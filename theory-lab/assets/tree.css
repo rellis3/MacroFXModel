@@ -245,3 +245,45 @@ a.tt-gate:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
   .tt-modes button{flex:1;text-align:center}
   .tl-tree-page .tl-footer-nav{flex-direction:column}
 }
+
+/* ── capstone + sync panel (what paths.html used to hold): a dialog over the tree; a bottom sheet on phones ── */
+.tt-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.tt-modal[hidden]{display:none}
+.tt-modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.tt-modal-box{position:relative;width:620px;max-width:100%;max-height:min(86vh,820px);overflow:auto;border:1px solid var(--line2);border-radius:14px;
+  background:radial-gradient(120% 50% at 50% 0%,rgba(var(--goldrgb),.07),transparent 60%),var(--bg1);box-shadow:0 18px 50px rgba(0,0,0,.45);padding:14px 18px 18px;outline:none}
+.tt-modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.tt-modal-h .tl-lbl.gold{color:var(--gold)}
+body.tt-modal-open{overflow:hidden}
+.tt-cap-t{font:600 21px/1.25 var(--sans);margin:2px 0 6px;color:var(--tx);padding:0}
+.tt-cap-what{font:14px/1.55 var(--sans);color:var(--tx2);margin:10px 0 12px}
+.tt-cap-done{border:1px solid var(--gold);background:var(--goldbg);color:var(--tx);border-radius:8px;padding:9px 12px;font-size:13.5px;margin-bottom:12px}
+.tt-cap-done b{color:var(--gold)}
+.tt-cap-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:0 0 16px}
+button.tt-fmt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;min-width:0}
+button.tt-fmt:hover{border-color:var(--pur);background:var(--purbg)}
+button.tt-fmt:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+button.tt-fmt:disabled{opacity:.7;cursor:progress}
+.tt-steps-k{margin-bottom:6px}
+.tt-steps{list-style:none;counter-reset:st;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.tt-steps li{counter-increment:st;position:relative;border:1px solid var(--line);border-radius:9px;padding:9px 12px 9px 42px;background:var(--bg2)}
+.tt-steps li::before{content:counter(st);position:absolute;left:11px;top:9px;width:20px;height:20px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font:600 11px/20px var(--mono);text-align:center}
+.tt-steps li.on{border-color:rgba(var(--goldrgb),.5)}
+.tt-steps li.on::before{background:var(--gold);color:var(--bg)}
+.tt-steps label{display:flex;gap:9px;align-items:flex-start;font:13.5px/1.5 var(--sans);color:var(--tx);cursor:pointer}
+.tt-steps input{margin:3px 0 0;accent-color:var(--gold);flex:none;width:15px;height:15px}
+.tt-steps li.on label span{color:var(--tx2)}
+.tt-steps a{display:block;margin:4px 0 0 24px;font:12px/1.4 var(--sans);color:var(--pur2);text-decoration:none}
+.tt-steps a:hover{color:var(--tx);text-decoration:underline}
+.tt-steps a em{font:10.5px var(--mono);font-style:normal;color:var(--tx3);margin-left:4px}
+.tt-cap-foot{border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.tt-cap-foot b{color:var(--gold)}
+.tt-modal .tl-sync{background:transparent;border:0;padding:0;margin:0}
+.tt-modal .tl-sync h2{font:600 21px/1.25 var(--sans);margin:2px 0 8px;padding:0}
+@media (max-width:560px){
+  .tt-modal{align-items:flex-end;padding:0}
+  .tt-modal-box{width:100%;max-height:88vh;border-radius:16px 16px 0 0;padding:12px 14px 18px}
+  .tt-cap-t{font-size:18px}
+  .tt-cap-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tt-steps li{padding-left:38px}
+}

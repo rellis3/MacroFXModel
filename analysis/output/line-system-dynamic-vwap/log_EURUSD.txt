@@ -1,0 +1,14 @@
+EURUSD: 1656 sessions, tick 5e-05, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), stop window 1m, dukascopy EURUSD
+pass 1: coverage {'base': 100.0, 'dyn': 90.9, 'vwap_fix': 95.1, 'vwap_dyn': 95.6}, missing hours 188, minutes tick/fallback 106390/1699140, sessions skipped (minute mismatch) 0, 3 min
+  fetched {'ok': 170, 'cached': 18}
+pass 2: coverage {'base': 100.0, 'dyn': 100.0, 'vwap_fix': 100.0, 'vwap_dyn': 100.0}, missing hours 0, minutes tick/fallback 117644/1687886, sessions skipped (minute mismatch) 0, 77 min
+final pass with fake lines
+EURUSD base     IS -0.145 (n 460) | OOS -0.239 [-0.341,-0.114] n 747 tot -178R w/o top1% -262R gross +0.017 L -0.319 S -0.171 | cov 100.0% | fake -0.394 p95 -0.305 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 203.0, -0.236], [2022.0, 257.0, -0.072], [2023.0, 245.0, -0.152], [2024.0, 210.0, -0.35], [2025.0, 180.0, -0.239], [2026.0, 112.0, -0.218]]
+EURUSD dyn      IS -0.154 (n 460) | OOS -0.215 [-0.328,-0.076] n 752 tot -162R w/o top1% -245R gross +0.037 L -0.266 S -0.172 | cov 100.0% | vs base [-0.022,+0.077] | fake -0.383 p95 -0.305 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 203.0, -0.228], [2022.0, 257.0, -0.096], [2023.0, 246.0, -0.125], [2024.0, 211.0, -0.424], [2025.0, 181.0, -0.114], [2026.0, 114.0, -0.184]]
+EURUSD vwap_fix IS -0.150 (n 460) | OOS -0.237 [-0.346,-0.113] n 744 tot -176R w/o top1% -269R gross +0.022 L -0.329 S -0.159 | cov 100.0% | vs base [-0.038,+0.030] | fake -0.414 p95 -0.347 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 203.0, -0.28], [2022.0, 257.0, -0.048], [2023.0, 245.0, -0.146], [2024.0, 208.0, -0.32], [2025.0, 179.0, -0.309], [2026.0, 112.0, -0.169]]
+EURUSD vwap_dyn IS -0.140 (n 460) | OOS -0.256 [-0.369,-0.119] n 747 tot -191R w/o top1% -277R gross +0.001 L -0.340 S -0.186 | cov 100.0% | vs base [-0.049,+0.011] | fake -0.412 p95 -0.335 (cov 44%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+    by year [[2021.0, 203.0, -0.265], [2022.0, 257.0, -0.04], [2023.0, 245.0, -0.171], [2024.0, 210.0, -0.392], [2025.0, 179.0, -0.269], [2026.0, 113.0, -0.168]]
+done in 90 min

@@ -1,0 +1,2042 @@
+{
+ "slug": "institutional-trade-classification",
+ "hash": "b8cc8d75",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1200.295,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.8,
+     "Here's a trade, exactly as the market reports it."
+    ],
+    [
+     6.08,
+     8.299,
+     "A price, a size, and a time."
+    ],
+    [
+     8.579,
+     10.136,
+     "That's all there is."
+    ]
+   ],
+   "end": 10.136
+  },
+  {
+   "start": 10.886,
+   "sents": [
+    [
+     10.886,
+     12.614,
+     "Notice what's missing."
+    ],
+    [
+     12.894,
+     16.563,
+     "Nothing says whether the buyer or the seller was the one in a hurry."
+    ],
+    [
+     16.843,
+     19.809,
+     "The one who showed up demanding to trade right now."
+    ]
+   ],
+   "end": 19.809
+  },
+  {
+   "start": 20.559,
+   "sents": [
+    [
+     20.559,
+     23.183,
+     "Picture a vending machine across the room."
+    ],
+    [
+     23.463,
+     27.409,
+     "You can't see whose hand feeds in the coins, but you can see the display."
+    ],
+    [
+     27.689,
+     33.193,
+     "If a purchase registers above the price just shown, someone probably paid up rather than wait."
+    ]
+   ],
+   "end": 33.193
+  },
+  {
+   "start": 33.943,
+   "sents": [
+    [
+     33.943,
+     37.421,
+     "Trade classification is that guessing game, made formal."
+    ],
+    [
+     37.701,
+     42.159,
+     "It looks at the print, and the quote standing just before it, and infers the side."
+    ],
+    [
+     42.439,
+     45.085,
+     "It's an inference, not a label in the data."
+    ]
+   ],
+   "end": 45.085
+  },
+  {
+   "start": 46.385,
+   "sents": [
+    [
+     46.385,
+     47.473,
+     "Why care?"
+    ],
+    [
+     47.753,
+     51.123,
+     "Because every order-flow number you'll meet needs that side."
+    ],
+    [
+     51.403,
+     54.326,
+     "Buy volume, sell volume, and the gap between them."
+    ]
+   ],
+   "end": 54.326
+  },
+  {
+   "start": 55.076,
+   "sents": [
+    [
+     55.076,
+     57.7,
+     "A toxicity score like VPIN."
+    ],
+    [
+     57.98,
+     61.308,
+     "The probability of informed trading, called PIN."
+    ],
+    [
+     61.588,
+     63.252,
+     "Order-flow imbalance."
+    ],
+    [
+     63.532,
+     66.903,
+     "All of them take signed buys and sells as their input."
+    ]
+   ],
+   "end": 66.903
+  },
+  {
+   "start": 67.653,
+   "sents": [
+    [
+     67.653,
+     73.69,
+     "So get the classifier wrong, and every metric built on top of it is measuring the classifier, not the market."
+    ]
+   ],
+   "end": 73.69
+  },
+  {
+   "start": 74.44,
+   "sents": [
+    [
+     74.44,
+     76.872,
+     "You've met one of these methods already."
+    ],
+    [
+     77.152,
+     81.632,
+     "The VPIN class split each bucket with bulk volume classification."
+    ],
+    [
+     81.912,
+     87.011,
+     "This class names it properly, and puts it beside the methods that sign one trade at a time."
+    ]
+   ],
+   "end": 87.011
+  },
+  {
+   "start": 88.311,
+   "sents": [
+    [
+     88.311,
+     93.729,
+     "The consolidated tape, the public record of every trade, reports price, size and time."
+    ],
+    [
+     94.009,
+     95.524,
+     "Not who started it."
+    ],
+    [
+     95.804,
+     99.111,
+     "And for years there was no agreed way to infer that sign."
+    ]
+   ],
+   "end": 99.111
+  },
+  {
+   "start": 99.861,
+   "sents": [
+    [
+     99.861,
+     104.319,
+     "In 1991, Charles Lee and Mark Ready published a method."
+    ],
+    [
+     104.599,
+     110.573,
+     "Use the quote first, the tick rule for ties, and compare each trade with the quote from five seconds earlier."
+    ]
+   ],
+   "end": 110.573
+  },
+  {
+   "start": 111.323,
+   "sents": [
+    [
+     111.323,
+     119.813,
+     "Once NYSE trade and quote data, called TAQ, arrived in 1993, it became the default way to sign trades."
+    ]
+   ],
+   "end": 119.813
+  },
+  {
+   "start": 120.563,
+   "sents": [
+    [
+     120.563,
+     125.043,
+     "Later work in 2000 and 2007 tuned it for Nasdaq."
+    ],
+    [
+     125.323,
+     132.918,
+     "And in 2012, Easley, López de Prado and O'Hara proposed bulk volume classification for high-frequency data."
+    ]
+   ],
+   "end": 132.918
+  },
+  {
+   "start": 133.668,
+   "sents": [
+    [
+     133.668,
+     138.617,
+     "Today it's a data-preparation step under order-flow signals and cost analysis."
+    ],
+    [
+     138.897,
+     144.465,
+     "And where a feed carries an aggressor flag, as CME futures data does, no guess is needed."
+    ]
+   ],
+   "end": 144.465
+  },
+  {
+   "start": 145.765,
+   "sents": [
+    [
+     145.765,
+     147.579,
+     "Start with the crudest rule."
+    ],
+    [
+     147.859,
+     155.048,
+     "Imagine guessing whether someone turned a speaker up or down, only by hearing whether it's louder or quieter than a second ago."
+    ],
+    [
+     155.328,
+     157.035,
+     "No dial to look at."
+    ]
+   ],
+   "end": 157.035
+  },
+  {
+   "start": 157.785,
+   "sents": [
+    [
+     157.785,
+     160.003,
+     "The tick rule does that with prices."
+    ],
+    [
+     160.283,
+     165.723,
+     "Compare this trade's price, P t, with the price of the trade just before it, P t minus one."
+    ],
+    [
+     166.003,
+     167.198,
+     "Nothing else."
+    ]
+   ],
+   "end": 167.198
+  },
+  {
+   "start": 167.948,
+   "sents": [
+    [
+     167.948,
+     170.913,
+     "Higher than before is an uptick: call it a buy."
+    ],
+    [
+     171.193,
+     173.54,
+     "Lower is a downtick: call it a sell."
+    ]
+   ],
+   "end": 173.54
+  },
+  {
+   "start": 174.29,
+   "sents": [
+    [
+     174.29,
+     175.911,
+     "Now the tricky case."
+    ],
+    [
+     176.191,
+     179.37,
+     "The price is exactly the same as the last trade."
+    ],
+    [
+     179.65,
+     182.018,
+     "How does the tick rule classify it?"
+    ],
+    [
+     182.298,
+     183.919,
+     "Pause and decide."
+    ]
+   ],
+   "end": 183.919,
+   "ask": {
+    "q": "Under the tick rule, how is a trade classified if its price is unchanged from the trade before?",
+    "at": 183.919,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 191.669,
+   "sents": [
+    [
+     191.669,
+     193.461,
+     "It copies the last sign."
+    ],
+    [
+     193.741,
+     198.819,
+     "A zero tick, an unchanged price, inherits whatever the trade before it was called."
+    ],
+    [
+     199.099,
+     203.259,
+     "It isn't left undecided, and it isn't automatically a buy or a sell."
+    ]
+   ],
+   "end": 203.259
+  },
+  {
+   "start": 204.559,
+   "sents": [
+    [
+     204.559,
+     206.948,
+     "That copying matters more than it looks."
+    ],
+    [
+     207.228,
+     210.769,
+     "On a quiet tape, many prints in a row land at the same price."
+    ]
+   ],
+   "end": 210.769
+  },
+  {
+   "start": 211.519,
+   "sents": [
+    [
+     211.519,
+     213.546,
+     "The first uptick is a buy."
+    ],
+    [
+     213.826,
+     216.535,
+     "Every print after it just repeats that sign."
+    ],
+    [
+     216.815,
+     219.93,
+     "The rule has no fresh information about any of them."
+    ]
+   ],
+   "end": 219.93
+  },
+  {
+   "start": 220.68,
+   "sents": [
+    [
+     220.68,
+     224.264,
+     "Its one honest selling point is that it needs only prices."
+    ],
+    [
+     224.544,
+     226.4,
+     "No quote data at all."
+    ],
+    [
+     226.68,
+     232.504,
+     "That's why it's kept as the fallback inside a better method, not used alone when better data exists."
+    ]
+   ],
+   "end": 232.504
+  },
+  {
+   "start": 233.804,
+   "sents": [
+    [
+     233.804,
+     236.385,
+     "The second rule looks at the display itself."
+    ],
+    [
+     236.665,
+     240.292,
+     "Picture a fruit stand showing a fair halfway price for apples."
+    ],
+    [
+     240.572,
+     243.964,
+     "Pay more than halfway, and you were probably in a rush to buy."
+    ],
+    [
+     244.244,
+     246.569,
+     "Pay less, and you were in a rush to sell."
+    ]
+   ],
+   "end": 246.569
+  },
+  {
+   "start": 247.319,
+   "sents": [
+    [
+     247.319,
+     249.687,
+     "The halfway price is the midpoint."
+    ],
+    [
+     249.967,
+     255.749,
+     "Add the best bid, the highest price on offer to buy, to the best ask, the lowest price on offer to sell."
+    ],
+    [
+     256.029,
+     257.266,
+     "Then halve it."
+    ],
+    [
+     257.546,
+     261.813,
+     "A quote of 99 and 101 gives a mid of 100."
+    ]
+   ],
+   "end": 261.813
+  },
+  {
+   "start": 262.563,
+   "sents": [
+    [
+     262.563,
+     265.059,
+     "Then compare the trade price with that mid."
+    ],
+    [
+     265.339,
+     269.669,
+     "Above it, call it a buy: a buyer was probably eager enough to lift the offer."
+    ],
+    [
+     269.949,
+     272.403,
+     "Below it, a sell: a seller hit the bid."
+    ]
+   ],
+   "end": 272.403
+  },
+  {
+   "start": 273.153,
+   "sents": [
+    [
+     273.153,
+     274.902,
+     "And exactly at the mid?"
+    ],
+    [
+     275.182,
+     277.102,
+     "Hold that thought for a moment."
+    ]
+   ],
+   "end": 277.102
+  },
+  {
+   "start": 277.852,
+   "sents": [
+    [
+     277.852,
+     282.908,
+     "It uses where buyers and sellers were actually waiting, not just where the last print landed."
+    ],
+    [
+     283.188,
+     287.732,
+     "So it's generally the stronger rule, when the quotes are reliable and correctly timed."
+    ]
+   ],
+   "end": 287.732
+  },
+  {
+   "start": 289.032,
+   "sents": [
+    [
+     289.032,
+     290.76,
+     "So here's the question."
+    ],
+    [
+     291.04,
+     294.027,
+     "A trade prints exactly at the bid-ask midpoint."
+    ],
+    [
+     294.307,
+     296.419,
+     "What does the quote rule conclude?"
+    ],
+    [
+     296.699,
+     298.32,
+     "Pause and decide."
+    ]
+   ],
+   "end": 298.32,
+   "ask": {
+    "q": "A trade prints exactly at the bid-ask midpoint. What does the quote rule alone conclude?",
+    "at": 298.32,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 306.07,
+   "sents": [
+    [
+     306.07,
+     307.03,
+     "Nothing."
+    ],
+    [
+     307.31,
+     310.83,
+     "A trade dead centre fits a buyer or a seller equally well."
+    ],
+    [
+     311.11,
+     314.289,
+     "The quote rule alone has no basis to pick a side."
+    ]
+   ],
+   "end": 314.289
+  },
+  {
+   "start": 315.039,
+   "sents": [
+    [
+     315.039,
+     317.449,
+     "That's the gap Lee and Ready filled."
+    ],
+    [
+     317.729,
+     322.145,
+     "Compare the trade with the mid of the quote in effect a short lag before it."
+    ],
+    [
+     322.425,
+     324.068,
+     "Above the mid: buy."
+    ],
+    [
+     324.348,
+     325.692,
+     "Below: sell."
+    ],
+    [
+     325.972,
+     328.233,
+     "Most trades are settled right there."
+    ]
+   ],
+   "end": 328.233
+  },
+  {
+   "start": 328.983,
+   "sents": [
+    [
+     328.983,
+     333.506,
+     "Only when the trade lands exactly on the mid does it fall back to the tick rule."
+    ],
+    [
+     333.786,
+     338.671,
+     "That's the tick rule's one and only job inside Lee-Ready: breaking that exact tie."
+    ]
+   ],
+   "end": 338.671
+  },
+  {
+   "start": 339.971,
+   "sents": [
+    [
+     339.971,
+     341.507,
+     "One more detail."
+    ],
+    [
+     341.787,
+     345.051,
+     "Lee-Ready doesn't use the quote stamped closest to the trade."
+    ],
+    [
+     345.331,
+     348.361,
+     "It uses the quote in effect a short lag earlier."
+    ],
+    [
+     348.641,
+     351.585,
+     "In the original paper, commonly five seconds."
+    ]
+   ],
+   "end": 351.585
+  },
+  {
+   "start": 352.335,
+   "sents": [
+    [
+     352.335,
+     353.188,
+     "Why?"
+    ],
+    [
+     353.468,
+     360.679,
+     "On the slower tapes of 1991, a trade and the quote update it caused could carry almost the same timestamp."
+    ]
+   ],
+   "end": 360.679
+  },
+  {
+   "start": 361.429,
+   "sents": [
+    [
+     361.429,
+     368.021,
+     "Compare against that update, and you'd be comparing the trade with a quote that had already moved because of the trade itself."
+    ],
+    [
+     368.301,
+     370.797,
+     "The effect would be standing in for the cause."
+    ]
+   ],
+   "end": 370.797
+  },
+  {
+   "start": 371.547,
+   "sents": [
+    [
+     371.547,
+     374.128,
+     "Stepping back a few seconds avoids that."
+    ],
+    [
+     374.408,
+     379.421,
+     "Hold on to this number, five seconds, because modern markets are about to make it a problem."
+    ]
+   ],
+   "end": 379.421
+  },
+  {
+   "start": 380.721,
+   "sents": [
+    [
+     380.721,
+     383.708,
+     "Let's run the rules on the lesson's toy tape."
+    ],
+    [
+     383.988,
+     388.063,
+     "A seed trade at 100 sets the start, then nine trades follow."
+    ],
+    [
+     388.343,
+     394.103,
+     "Each shaded bar is the quote just before that trade: bid at the bottom, ask at the top, the mid dashed."
+    ]
+   ],
+   "end": 394.103
+  },
+  {
+   "start": 394.853,
+   "sents": [
+    [
+     394.853,
+     397.413,
+     "Trade one prints at 101."
+    ],
+    [
+     397.693,
+     400.829,
+     "That's up from 100, so the tick rule says buy."
+    ],
+    [
+     401.109,
+     408.618,
+     "The quote is 99 and 101, mid 100, and 101 is above it, so the quote rule says buy too."
+    ],
+    [
+     408.898,
+     410.071,
+     "They agree."
+    ]
+   ],
+   "end": 410.071
+  },
+  {
+   "start": 410.821,
+   "sents": [
+    [
+     410.821,
+     415.984,
+     "Trade two also prints at 101, against 100 and 102."
+    ],
+    [
+     416.264,
+     419.997,
+     "The mid is 101, so the quote rule can't decide."
+    ],
+    [
+     420.277,
+     424.971,
+     "Lee-Ready reaches for the tick rule: a zero tick, so it inherits trade one's buy."
+    ]
+   ],
+   "end": 424.971
+  },
+  {
+   "start": 425.721,
+   "sents": [
+    [
+     425.721,
+     430.115,
+     "Trade three drops to 99, against 99 and 101."
+    ],
+    [
+     430.395,
+     433.041,
+     "A downtick, and below the mid of 100."
+    ],
+    [
+     433.321,
+     435.049,
+     "Both rules say sell."
+    ]
+   ],
+   "end": 435.049
+  },
+  {
+   "start": 435.799,
+   "sents": [
+    [
+     435.799,
+     437.292,
+     "Look at trade four."
+    ],
+    [
+     437.572,
+     440.58,
+     "It prints at 99 again, the same as trade three."
+    ],
+    [
+     440.86,
+     445.425,
+     "But the quote has dropped to 97 and 99, so the mid is now 98."
+    ],
+    [
+     445.705,
+     447.625,
+     "What does the tick rule say?"
+    ],
+    [
+     447.905,
+     449.292,
+     "And the quote rule?"
+    ],
+    [
+     449.572,
+     451.193,
+     "Pause and decide."
+    ]
+   ],
+   "end": 451.193,
+   "ask": {
+    "q": "Trade four prints at 99, same as trade three, but the quote is now 97/99. Tick rule? Quote rule?",
+    "at": 451.193,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 459.493,
+   "sents": [
+    [
+     459.493,
+     463.419,
+     "The tick rule sees no price change, so it copies trade three: sell."
+    ],
+    [
+     463.699,
+     468.051,
+     "The quote rule sees 99 sitting above the new mid of 98: buy."
+    ],
+    [
+     468.331,
+     471.317,
+     "They disagree, and Lee-Ready sides with the quote."
+    ],
+    [
+     471.597,
+     472.408,
+     "Buy."
+    ]
+   ],
+   "end": 472.408
+  },
+  {
+   "start": 473.158,
+   "sents": [
+    [
+     473.158,
+     475.355,
+     "Trades five and six are easy."
+    ],
+    [
+     475.635,
+     480.115,
+     "102 is an uptick and above the mid of 101: buy."
+    ],
+    [
+     480.395,
+     484.79,
+     "Then 100 is a downtick and below the mid of 101: sell."
+    ]
+   ],
+   "end": 484.79
+  },
+  {
+   "start": 485.54,
+   "sents": [
+    [
+     485.54,
+     487.908,
+     "Trade seven is trade four again."
+    ],
+    [
+     488.188,
+     491.857,
+     "The price stays at 100, so the tick rule copies the sell."
+    ],
+    [
+     492.137,
+     497.215,
+     "But the quote has slipped to 98 and 100, mid 99, so Lee-Ready says buy."
+    ]
+   ],
+   "end": 497.215
+  },
+  {
+   "start": 497.965,
+   "sents": [
+    [
+     497.965,
+     502.701,
+     "Trades eight and nine agree again: a sell at 97, then a buy at 98."
+    ]
+   ],
+   "end": 502.701
+  },
+  {
+   "start": 503.451,
+   "sents": [
+    [
+     503.451,
+     507.163,
+     "So, one tie, and two starred trades where the rules disagree."
+    ],
+    [
+     507.443,
+     510.877,
+     "At both, the price hadn't moved but the quote had drifted down."
+    ],
+    [
+     511.157,
+     515.872,
+     "Lee-Ready trusts the quote, on the idea that it carries more information than a tick."
+    ],
+    [
+     516.152,
+     519.949,
+     "Whether that still holds on modern markets is the open question."
+    ]
+   ],
+   "end": 519.949
+  },
+  {
+   "start": 521.249,
+   "sents": [
+    [
+     521.249,
+     525.601,
+     "Lee-Ready is still the academic standard on historical exchange data."
+    ],
+    [
+     525.881,
+     533.732,
+     "But published work, notably by Chakrabarty, Li, Nguyen and Van Ness, finds it gets more trades wrong on modern electronic markets."
+    ],
+    [
+     534.012,
+     536.487,
+     "That's a measured finding, not an opinion."
+    ]
+   ],
+   "end": 536.487
+  },
+  {
+   "start": 537.237,
+   "sents": [
+    [
+     537.237,
+     539.541,
+     "Can you name a reason it might slip?"
+    ],
+    [
+     539.821,
+     543.383,
+     "Think about what's changed since 1991."
+    ],
+    [
+     543.663,
+     545.285,
+     "Pause and decide."
+    ]
+   ],
+   "end": 545.285,
+   "ask": {
+    "q": "Name a specific reason Lee-Ready gets more trades wrong on modern electronic markets.",
+    "at": 545.285,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 553.035,
+   "sents": [
+    [
+     553.035,
+     554.784,
+     "The studies cite three."
+    ],
+    [
+     555.064,
+     559.459,
+     "Odd-lot trades, smaller than the standard lot, which are common now and were rare then."
+    ]
+   ],
+   "end": 559.459
+  },
+  {
+   "start": 560.209,
+   "sents": [
+    [
+     560.209,
+     567.654,
+     "Sub-penny pricing, which packs far more possible price levels into the same tick-size band the original algorithm assumed."
+    ]
+   ],
+   "end": 567.654
+  },
+  {
+   "start": 568.404,
+   "sents": [
+    [
+     568.404,
+     572.201,
+     "And quotes now updating in microseconds to low milliseconds."
+    ],
+    [
+     572.481,
+     577.665,
+     "Against that, a fixed five-second look-back is far too coarse to do the job it was built for."
+    ]
+   ],
+   "end": 577.665
+  },
+  {
+   "start": 578.415,
+   "sents": [
+    [
+     578.415,
+     583.77,
+     "The usual fix in modern research is a much shorter lag, or a more careful sequencing rule."
+    ],
+    [
+     584.05,
+     586.631,
+     "The underlying logic isn't abandoned."
+    ]
+   ],
+   "end": 586.631
+  },
+  {
+   "start": 587.931,
+   "sents": [
+    [
+     587.931,
+     589.659,
+     "Now a different approach."
+    ],
+    [
+     589.939,
+     592.905,
+     "Every rule so far signs one trade at a time."
+    ],
+    [
+     593.185,
+     597.985,
+     "Bulk volume classification, BVC for short, doesn't sign any single trade."
+    ]
+   ],
+   "end": 597.985
+  },
+  {
+   "start": 598.735,
+   "sents": [
+    [
+     598.735,
+     604.004,
+     "The everyday picture: don't ask each customer at an apple stall whether they were buying or selling."
+    ],
+    [
+     604.284,
+     607.057,
+     "Ask one question about the whole afternoon."
+    ],
+    [
+     607.337,
+     610.58,
+     "Did the apple price go up a lot, a little, or not at all?"
+    ]
+   ],
+   "end": 610.58
+  },
+  {
+   "start": 611.33,
+   "sents": [
+    [
+     611.33,
+     615.234,
+     "If it shot up, guess most of the afternoon's volume was eager buyers."
+    ],
+    [
+     615.514,
+     618.053,
+     "If it barely moved, guess an even mix."
+    ],
+    [
+     618.333,
+     620.573,
+     "It never checks any one customer."
+    ]
+   ],
+   "end": 620.573
+  },
+  {
+   "start": 621.323,
+   "sents": [
+    [
+     621.323,
+     624.544,
+     "It's exactly the split the VPIN class built."
+    ],
+    [
+     624.824,
+     628.451,
+     "Let's set it out again briefly, so you can compare it with Lee-Ready."
+    ]
+   ],
+   "end": 628.451
+  },
+  {
+   "start": 629.751,
+   "sents": [
+    [
+     629.751,
+     632.481,
+     "Start with the bar's price change, delta P."
+    ],
+    [
+     632.761,
+     635.705,
+     "That's the close minus the open, over one bar."
+    ]
+   ],
+   "end": 635.705
+  },
+  {
+   "start": 636.455,
+   "sents": [
+    [
+     636.455,
+     641.298,
+     "Divide it by sigma, the typical bar-to-bar move, estimated from recent history."
+    ],
+    [
+     641.578,
+     645.503,
+     "The result is a z-score: how many typical moves this bar made."
+    ]
+   ],
+   "end": 645.503
+  },
+  {
+   "start": 646.253,
+   "sents": [
+    [
+     646.253,
+     652.013,
+     "Then pass that z through phi, the standard normal curve's running total from the VPIN class."
+    ],
+    [
+     652.293,
+     655.536,
+     "It turns any z into a number between 0 and 1."
+    ],
+    [
+     655.816,
+     658.717,
+     "That number is the buy share of the bar's volume."
+    ]
+   ],
+   "end": 658.717
+  },
+  {
+   "start": 659.467,
+   "sents": [
+    [
+     659.467,
+     663.286,
+     "Multiply the bar's volume V by that share to get buy volume."
+    ],
+    [
+     663.566,
+     665.934,
+     "Whatever is left is sell volume."
+    ],
+    [
+     666.214,
+     671.846,
+     "BVC always splits the whole bar between the two sides, and never leaves any unclassified."
+    ]
+   ],
+   "end": 671.846
+  },
+  {
+   "start": 672.596,
+   "sents": [
+    [
+     672.596,
+     677.524,
+     "The trade-off: BVC needs no quotes at all, only price and volume in bars."
+    ],
+    [
+     677.804,
+     681.175,
+     "That's why VPIN chose it for fast futures data."
+    ]
+   ],
+   "end": 681.175
+  },
+  {
+   "start": 682.475,
+   "sents": [
+    [
+     682.475,
+     689.28,
+     "The lesson's example holds sigma fixed at 0.0004 for four bars, so only the price change varies."
+    ],
+    [
+     689.56,
+     693.251,
+     "Here is the normal curve that turns each z into a buy share."
+    ]
+   ],
+   "end": 693.251
+  },
+  {
+   "start": 694.001,
+   "sents": [
+    [
+     694.001,
+     695.771,
+     "Bar B closed flat."
+    ],
+    [
+     696.051,
+     699.465,
+     "z is zero, and phi of zero is exactly a half."
+    ],
+    [
+     699.745,
+     702.177,
+     "Fifty-fifty, the no-evidence case."
+    ],
+    [
+     702.457,
+     705.443,
+     "That's guaranteed by the curve's symmetry, not luck."
+    ]
+   ],
+   "end": 705.443
+  },
+  {
+   "start": 706.193,
+   "sents": [
+    [
+     706.193,
+     710.055,
+     "Bar D rose 0.0004, one typical move."
+    ],
+    [
+     710.335,
+     713.812,
+     "z is 1, and phi gives 0.8413."
+    ],
+    [
+     714.092,
+     718.913,
+     "So 84.13% buy, 15.87% sell."
+    ]
+   ],
+   "end": 718.913
+  },
+  {
+   "start": 719.663,
+   "sents": [
+    [
+     719.663,
+     723.162,
+     "Bar A rose 0.0008, twice as far."
+    ],
+    [
+     723.442,
+     729.714,
+     "z is 2, and phi gives 0.9772: 97.72% buy."
+    ],
+    [
+     729.994,
+     733.173,
+     "Notice it's more extreme, but not twice as extreme."
+    ],
+    [
+     733.453,
+     735.863,
+     "The curve flattens as it nears 1."
+    ]
+   ],
+   "end": 735.863
+  },
+  {
+   "start": 736.613,
+   "sents": [
+    [
+     736.613,
+     740.752,
+     "And bar C fell 0.0002, half a typical move."
+    ],
+    [
+     741.032,
+     745.021,
+     "z is minus a half, phi gives 0.3085."
+    ],
+    [
+     745.301,
+     748.928,
+     "So 30.85% buy, and mostly sell."
+    ]
+   ],
+   "end": 748.928
+  },
+  {
+   "start": 750.228,
+   "sents": [
+    [
+     750.228,
+     751.337,
+     "Your turn."
+    ],
+    [
+     751.617,
+     754.583,
+     "A bar has volume 2,000."
+    ],
+    [
+     754.863,
+     759.215,
+     "Its standardised price change gives phi equal to 0.30."
+    ],
+    [
+     759.495,
+     761.927,
+     "How much buy volume, and how much sell?"
+    ],
+    [
+     762.207,
+     763.892,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 763.892,
+   "ask": {
+    "q": "V = 2,000 and Φ = 0.30. What are buy volume and sell volume under BVC?",
+    "at": 763.892,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 771.642,
+   "sents": [
+    [
+     771.642,
+     776.805,
+     "Buy volume is 2,000 times 0.30, which is 600."
+    ],
+    [
+     777.085,
+     779.986,
+     "Sell volume is the rest: 1,400."
+    ],
+    [
+     780.266,
+     787.199,
+     "A share below a half means the price fell against its usual move, so most of the bar, 70% here, is called selling."
+    ]
+   ],
+   "end": 787.199
+  },
+  {
+   "start": 787.949,
+   "sents": [
+    [
+     787.949,
+     790.509,
+     "One more, from the lesson's calculator."
+    ],
+    [
+     790.789,
+     798.064,
+     "With bar D's numbers, 841.3 units of a 1,000-unit bar are called buys."
+    ],
+    [
+     798.344,
+     801.843,
+     "Now flip the move to minus 0.0004."
+    ],
+    [
+     802.123,
+     804.064,
+     "How many are called buys now?"
+    ],
+    [
+     804.344,
+     805.965,
+     "Pause and decide."
+    ]
+   ],
+   "end": 805.965,
+   "ask": {
+    "q": "Bar D with the move flipped to −0.0004. How many of 1,000 units are called buys?",
+    "at": 805.965,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 813.715,
+   "sents": [
+    [
+     813.715,
+     816.211,
+     "158.7."
+    ],
+    [
+     816.491,
+     819.67,
+     "z is now minus one, and the curve is symmetric."
+    ],
+    [
+     819.95,
+     826.286,
+     "So phi of minus one is one minus 0.8413, which is 0.1587."
+    ],
+    [
+     826.566,
+     828.87,
+     "The buy and sell shares simply swap."
+    ]
+   ],
+   "end": 828.87
+  },
+  {
+   "start": 830.17,
+   "sents": [
+    [
+     830.17,
+     831.471,
+     "Now the catch."
+    ],
+    [
+     831.751,
+     835.165,
+     "BVC labels the bar, never the trades inside it."
+    ],
+    [
+     835.445,
+     838.901,
+     "It only asks what share of the whole bar was probably buying."
+    ]
+   ],
+   "end": 838.901
+  },
+  {
+   "start": 839.651,
+   "sents": [
+    [
+     839.651,
+     842.936,
+     "Picture two bars that both rise one typical move."
+    ],
+    [
+     843.216,
+     846.715,
+     "In one, a wave of many small informed trades pushed it up."
+    ],
+    [
+     846.995,
+     851.539,
+     "In the other, one large resting order was lifted by a single counterparty."
+    ]
+   ],
+   "end": 851.539
+  },
+  {
+   "start": 852.289,
+   "sents": [
+    [
+     852.289,
+     856.555,
+     "BVC gives them the identical split, 84% buy."
+    ],
+    [
+     856.835,
+     860.078,
+     "It can't tell them apart, because it never looks below the bar."
+    ]
+   ],
+   "end": 860.078
+  },
+  {
+   "start": 860.828,
+   "sents": [
+    [
+     860.828,
+     865.884,
+     "It's a statistical proxy for the direction of the crowd, not a checked tag on each trade."
+    ],
+    [
+     866.164,
+     870.772,
+     "The VPIN class flagged the same caveat, because it's the same method."
+    ]
+   ],
+   "end": 870.772
+  },
+  {
+   "start": 872.072,
+   "sents": [
+    [
+     872.072,
+     874.291,
+     "So which method fits which market?"
+    ],
+    [
+     874.571,
+     880.309,
+     "Lee-Ready needs a true, correctly timed record of the best bid and ask at every single trade."
+    ]
+   ],
+   "end": 880.309
+  },
+  {
+   "start": 881.059,
+   "sents": [
+    [
+     881.059,
+     887.033,
+     "Exchange-listed stocks and futures publish exactly that, as one consolidated quote record."
+    ],
+    [
+     887.313,
+     889.702,
+     "TAQ is the classic example."
+    ]
+   ],
+   "end": 889.702
+  },
+  {
+   "start": 890.452,
+   "sents": [
+    [
+     890.452,
+     893.887,
+     "FX spot and most over-the-counter markets are different."
+    ],
+    [
+     894.167,
+     898.519,
+     "Trading is spread across many dealers and venues, each quoting its own book."
+    ],
+    [
+     898.799,
+     901.359,
+     "There's no single best bid and offer tape."
+    ]
+   ],
+   "end": 901.359
+  },
+  {
+   "start": 902.109,
+   "sents": [
+    [
+     902.109,
+     906.674,
+     "Rebuilding one trustworthy quote series from all of them is a much harder problem."
+    ],
+    [
+     906.954,
+     910.794,
+     "So a price-and-volume method like BVC suits FX."
+    ],
+    [
+     911.074,
+     914.935,
+     "And a feed that marks the aggressor directly leaves nothing to guess."
+    ]
+   ],
+   "end": 914.935
+  },
+  {
+   "start": 916.235,
+   "sents": [
+    [
+     916.235,
+     917.323,
+     "A drill."
+    ],
+    [
+     917.603,
+     922.531,
+     "You want buy and sell volume for a VPIN-style signal on EUR/USD spot."
+    ],
+    [
+     922.811,
+     930.363,
+     "You have trade prices and volumes from several liquidity providers, but quotes from only one, with timestamps sometimes out of order."
+    ]
+   ],
+   "end": 930.363
+  },
+  {
+   "start": 931.113,
+   "sents": [
+    [
+     931.113,
+     932.628,
+     "Which do you build on?"
+    ],
+    [
+     932.908,
+     934.423,
+     "Pause and choose."
+    ]
+   ],
+   "end": 934.423,
+   "ask": {
+    "q": "Lee-Ready, BVC on volume bars, the tick rule, or raw unsigned volume?",
+    "at": 934.423,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 942.173,
+   "sents": [
+    [
+     942.173,
+     943.133,
+     "B."
+    ],
+    [
+     943.413,
+     948.597,
+     "Bulk volume classification needs only price and volume, which you have for every venue."
+    ],
+    [
+     948.877,
+     951.501,
+     "That's why VPIN was built on it."
+    ],
+    [
+     951.781,
+     954.469,
+     "Just remember it signs bars, not trades."
+    ]
+   ],
+   "end": 954.469
+  },
+  {
+   "start": 955.219,
+   "sents": [
+    [
+     955.219,
+     961.896,
+     "A fails: one provider's book isn't the market, the timestamps are unreliable, and five seconds is far too coarse."
+    ],
+    [
+     962.176,
+     965.781,
+     "C runs, but unchanged prices just copy the last sign."
+    ],
+    [
+     966.061,
+     972.611,
+     "And D can't work: toxicity is about the gap between buying and selling, and unsigned volume rises with both."
+    ]
+   ],
+   "end": 972.611
+  },
+  {
+   "start": 973.911,
+   "sents": [
+    [
+     973.911,
+     979.756,
+     "In practice, the choice is driven by what data you have, not by an accuracy ranking in the abstract."
+    ]
+   ],
+   "end": 979.756
+  },
+  {
+   "start": 980.506,
+   "sents": [
+    [
+     980.506,
+     986.415,
+     "Lee-Ready is the default on historical exchange data with a real consolidated quote history."
+    ],
+    [
+     986.695,
+     989.831,
+     "It's the standard other studies can be compared against."
+    ],
+    [
+     990.111,
+     994.719,
+     "Its slip on modern markets is a caveat to handle, not a reason it was dropped."
+    ]
+   ],
+   "end": 994.719
+  },
+  {
+   "start": 995.469,
+   "sents": [
+    [
+     995.469,
+     1004.088,
+     "BVC is the natural choice when good trade-by-trade quotes aren't cheap, or when you want a real-time, volume-bucketed signal like VPIN."
+    ],
+    [
+     1004.368,
+     1007.419,
+     "Its cost is precision on any single trade."
+    ]
+   ],
+   "end": 1007.419
+  },
+  {
+   "start": 1008.169,
+   "sents": [
+    [
+     1008.169,
+     1012.393,
+     "Like interviewing every customer at the door, which needs a clerk there all day."
+    ],
+    [
+     1012.673,
+     1015.126,
+     "Versus checking the till once an hour."
+    ]
+   ],
+   "end": 1015.126
+  },
+  {
+   "start": 1016.426,
+   "sents": [
+    [
+     1016.426,
+     1017.813,
+     "Four pitfalls."
+    ],
+    [
+     1018.093,
+     1020.674,
+     "One: treating any of these as ground truth."
+    ],
+    [
+     1020.954,
+     1024.709,
+     "Even Lee-Ready, on the data it was built for, gets some trades wrong."
+    ]
+   ],
+   "end": 1024.709
+  },
+  {
+   "start": 1025.459,
+   "sents": [
+    [
+     1025.459,
+     1029.512,
+     "Two: using the five-second lag unexamined on fast modern data."
+    ],
+    [
+     1029.792,
+     1033.333,
+     "It was tuned to the tapes of 1991."
+    ]
+   ],
+   "end": 1033.333
+  },
+  {
+   "start": 1034.083,
+   "sents": [
+    [
+     1034.083,
+     1037.902,
+     "Three: forgetting that BVC classifies a bar, not a trade."
+    ],
+    [
+     1038.182,
+     1041.531,
+     "Many small trades and one big one get the same split."
+    ]
+   ],
+   "end": 1041.531
+  },
+  {
+   "start": 1042.281,
+   "sents": [
+    [
+     1042.281,
+     1045.481,
+     "Four: picking a method by tradition rather than data."
+    ],
+    [
+     1045.761,
+     1051.948,
+     "On data too sparse or too fast for it, Lee-Ready does worse than a properly set-up BVC, not better."
+    ]
+   ],
+   "end": 1051.948
+  },
+  {
+   "start": 1053.248,
+   "sents": [
+    [
+     1053.248,
+     1054.741,
+     "Now our own desk."
+    ],
+    [
+     1055.021,
+     1058.968,
+     "The lesson's status box says none of this is built or tested here."
+    ],
+    [
+     1059.248,
+     1060.741,
+     "That's out of date."
+    ],
+    [
+     1061.021,
+     1064.072,
+     "Lee-Ready and the quote rule still haven't been tested."
+    ],
+    [
+     1064.352,
+     1069.963,
+     "But the tick rule and a bulk-volume style split have been, against the exchange's own aggressor flag."
+    ]
+   ],
+   "end": 1069.963
+  },
+  {
+   "start": 1070.713,
+   "sents": [
+    [
+     1070.713,
+     1072.398,
+     "How good was the guess?"
+    ],
+    [
+     1072.678,
+     1077.862,
+     "Correlation scores how closely two series move together, from minus one to plus one."
+    ],
+    [
+     1078.142,
+     1084.414,
+     "On Nasdaq futures, tick-rule imbalance matched the true flagged imbalance closely: plus 0.91."
+    ],
+    [
+     1084.694,
+     1088.427,
+     "On euro and yen futures, only about 0.5."
+    ]
+   ],
+   "end": 1088.427
+  },
+  {
+   "start": 1089.177,
+   "sents": [
+    [
+     1089.177,
+     1092.633,
+     "A bulk-volume style split from one-minute bars did worse."
+    ],
+    [
+     1092.913,
+     1100.508,
+     "On index futures, about 0.50 per half hour, and only 0.15 to 0.25 around breakouts."
+    ],
+    [
+     1100.788,
+     1107.529,
+     "On one Nasdaq day, 0.60, but just 0.10 on the part the price move itself doesn't explain."
+    ]
+   ],
+   "end": 1107.529
+  },
+  {
+   "start": 1108.279,
+   "sents": [
+    [
+     1108.279,
+     1110.562,
+     "Did signed flow predict anything?"
+    ],
+    [
+     1110.842,
+     1115.429,
+     "A five-minute bar's imbalance was tested against the next five and fifteen minutes."
+    ],
+    [
+     1115.709,
+     1121.767,
+     "Nothing was found, with the tick rule on Nasdaq futures or the exchange flag on euro and yen futures."
+    ],
+    [
+     1122.047,
+     1124.65,
+     "Both tests were large enough to see an effect."
+    ]
+   ],
+   "end": 1124.65
+  },
+  {
+   "start": 1125.4,
+   "sents": [
+    [
+     1125.4,
+     1127.277,
+     "One reason is built in."
+    ],
+    [
+     1127.557,
+     1132.549,
+     "A tick-rule sign comes from the price itself, so it can't lead the price by construction."
+    ],
+    [
+     1132.829,
+     1136.904,
+     "The quote-matched version, Lee-Ready style, is the untested follow-up."
+    ],
+    [
+     1137.184,
+     1140.619,
+     "It needs bid and ask history the desk doesn't record yet."
+    ]
+   ],
+   "end": 1140.619
+  },
+  {
+   "start": 1141.369,
+   "sents": [
+    [
+     1141.369,
+     1144.398,
+     "So on this desk, signed flow describes the tape."
+    ],
+    [
+     1144.678,
+     1147.046,
+     "A forecast from it hasn't been shown."
+    ],
+    [
+     1147.326,
+     1151.806,
+     "And how far to trust the split depends on which rule made it, and on which market."
+    ]
+   ],
+   "end": 1151.806
+  },
+  {
+   "start": 1153.106,
+   "sents": [
+    [
+     1153.106,
+     1154.322,
+     "Let's recap."
+    ],
+    [
+     1154.602,
+     1156.863,
+     "A print never says who started it."
+    ],
+    [
+     1157.143,
+     1161.069,
+     "The tick rule compares with the last price, the quote rule with the mid."
+    ],
+    [
+     1161.349,
+     1165.807,
+     "Lee-Ready uses the quote first, and the tick rule only for exact ties."
+    ]
+   ],
+   "end": 1165.807
+  },
+  {
+   "start": 1166.557,
+   "sents": [
+    [
+     1166.557,
+     1172.339,
+     "Bulk volume classification splits a whole bar by phi of the price change over its typical move."
+    ],
+    [
+     1172.619,
+     1174.709,
+     "A flat bar is fifty-fifty."
+    ],
+    [
+     1174.989,
+     1178.424,
+     "It needs no quotes, but it labels the bar, not the trades."
+    ]
+   ],
+   "end": 1178.424
+  },
+  {
+   "start": 1179.174,
+   "sents": [
+    [
+     1179.174,
+     1181.777,
+     "And every signed-flow number is a guess."
+    ],
+    [
+     1182.057,
+     1187.753,
+     "On our data, the tick rule tracked the true flag well on Nasdaq futures, loosely on euro and yen."
+    ],
+    [
+     1188.033,
+     1190.891,
+     "And signed flow didn't forecast the next few minutes."
+    ]
+   ],
+   "end": 1190.891
+  },
+  {
+   "start": 1191.641,
+   "sents": [
+    [
+     1191.641,
+     1196.185,
+     "The full lesson has a live BVC calculator and three practice rounds."
+    ],
+    [
+     1196.465,
+     1197.895,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1197.895
+  }
+ ]
+}

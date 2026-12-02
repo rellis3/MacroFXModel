@@ -1,0 +1,2071 @@
+{
+ "slug": "sde-existence-uniqueness",
+ "hash": "93dc1e85",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1196.103,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.544,
+     "Imagine someone hands you driving directions."
+    ],
+    [
+     5.824,
+     9.152,
+     "Writing them down doesn't promise there is a road at the end."
+    ],
+    [
+     9.432,
+     12.696,
+     "And it doesn't promise there is only one way to follow them."
+    ]
+   ],
+   "end": 12.696
+  },
+  {
+   "start": 13.446,
+   "sents": [
+    [
+     13.446,
+     16.689,
+     "Equations for random prices have the same problem."
+    ],
+    [
+     16.969,
+     23.027,
+     "Ornstein-Uhlenbeck, Black-Scholes and Heston all quietly assume their equation has exactly one answer."
+    ]
+   ],
+   "end": 23.027
+  },
+  {
+   "start": 23.777,
+   "sents": [
+    [
+     23.777,
+     26.188,
+     "That assumption isn't automatic."
+    ],
+    [
+     26.468,
+     32.292,
+     "If an equation has no solution, or more than one, the Monte Carlo prices it produces are noise."
+    ],
+    [
+     32.572,
+     36.561,
+     "This class shows exactly when the assumption is safe, and where it breaks."
+    ]
+   ],
+   "end": 36.561
+  },
+  {
+   "start": 37.861,
+   "sents": [
+    [
+     37.861,
+     39.803,
+     "First, what is the equation?"
+    ],
+    [
+     40.083,
+     44.115,
+     "It's called a stochastic differential equation, an SDE for short."
+    ],
+    [
+     44.395,
+     50.176,
+     "d X is the tiny change in a random quantity, like a price, over a tiny slice of time."
+    ]
+   ],
+   "end": 50.176
+  },
+  {
+   "start": 50.926,
+   "sents": [
+    [
+     50.926,
+     53.017,
+     "Piece one is the drift, mu."
+    ],
+    [
+     53.297,
+     55.75,
+     "It's how the quantity moves on average."
+    ],
+    [
+     56.03,
+     59.827,
+     "It's allowed to depend on the current level X, and on the time t."
+    ]
+   ],
+   "end": 59.827
+  },
+  {
+   "start": 60.577,
+   "sents": [
+    [
+     60.577,
+     62.412,
+     "Piece two is the noise."
+    ],
+    [
+     62.692,
+     66.34,
+     "d W is a tiny random wiggle from Brownian motion."
+    ],
+    [
+     66.62,
+     72.828,
+     "Sigma, the diffusion coefficient, sets how big each wiggle is, and it can also depend on level and time."
+    ]
+   ],
+   "end": 72.828
+  },
+  {
+   "start": 73.578,
+   "sents": [
+    [
+     73.578,
+     76.351,
+     "Add a fixed, known starting value, x nought."
+    ],
+    [
+     76.631,
+     79.618,
+     "The question of this whole class is simple to say."
+    ],
+    [
+     79.898,
+     85.018,
+     "Given these two functions, is there exactly one process X that obeys the equation?"
+    ]
+   ],
+   "end": 85.018
+  },
+  {
+   "start": 86.318,
+   "sents": [
+    [
+     86.318,
+     89.539,
+     "In the Itô class, mu and sigma were plain constants."
+    ],
+    [
+     89.819,
+     95.387,
+     "Those are the simplest coefficients possible, and with them a unique solution is never in doubt."
+    ]
+   ],
+   "end": 95.387
+  },
+  {
+   "start": 96.137,
+   "sents": [
+    [
+     96.137,
+     98.761,
+     "Real models make them functions of the level."
+    ],
+    [
+     99.041,
+     101.687,
+     "OU's drift pulls back toward an average."
+    ],
+    [
+     101.967,
+     106.66,
+     "Geometric Brownian motion, GBM, uses a fixed percentage of the price."
+    ],
+    [
+     106.94,
+     109.372,
+     "And CIR uses a square root."
+    ]
+   ],
+   "end": 109.372
+  },
+  {
+   "start": 110.122,
+   "sents": [
+    [
+     110.122,
+     112.085,
+     "So which functions are safe?"
+    ],
+    [
+     112.365,
+     116.205,
+     "For the common families, the answer is reassuring, but not trivial."
+    ],
+    [
+     116.485,
+     119.45,
+     "The square root genuinely breaks the standard test."
+    ]
+   ],
+   "end": 119.45
+  },
+  {
+   "start": 120.75,
+   "sents": [
+    [
+     120.75,
+     124.867,
+     "Ordinary differential equations, ODEs, had this problem first."
+    ],
+    [
+     125.147,
+     128.987,
+     "Take d x d t equals f of x, with a starting point."
+    ],
+    [
+     129.267,
+     132.297,
+     "It's tempting to assume one curve solves it, forever."
+    ]
+   ],
+   "end": 132.297
+  },
+  {
+   "start": 133.047,
+   "sents": [
+    [
+     133.047,
+     136.311,
+     "The classical fix is the Picard-Lindelöf theorem."
+    ],
+    [
+     136.591,
+     143.012,
+     "If f has a bounded slope, and doesn't grow too explosively, a unique solution exists, at least for a while."
+    ]
+   ],
+   "end": 143.012
+  },
+  {
+   "start": 143.762,
+   "sents": [
+    [
+     143.762,
+     146.365,
+     "Without them, two different things can go wrong."
+    ],
+    [
+     146.645,
+     149.311,
+     "One: more than one curve fits the same start."
+    ],
+    [
+     149.591,
+     153.495,
+     "Two: the curve races off to infinity before you get where you wanted."
+    ]
+   ],
+   "end": 153.495
+  },
+  {
+   "start": 154.245,
+   "sents": [
+    [
+     154.245,
+     158.021,
+     "An SDE has both of these, plus a third source of trouble."
+    ],
+    [
+     158.301,
+     162.973,
+     "The noise term itself can misbehave, even when the drift is perfectly tame."
+    ]
+   ],
+   "end": 162.973
+  },
+  {
+   "start": 164.273,
+   "sents": [
+    [
+     164.273,
+     165.916,
+     "Here's failure one."
+    ],
+    [
+     166.196,
+     170.249,
+     "d x d t equals the square root of x, starting at zero."
+    ],
+    [
+     170.529,
+     172.449,
+     "One solution is easy."
+    ],
+    [
+     172.729,
+     174.777,
+     "x stays at zero forever."
+    ],
+    [
+     175.057,
+     179.132,
+     "The slope is zero and the square root of zero is zero, so it fits."
+    ]
+   ],
+   "end": 179.132
+  },
+  {
+   "start": 179.882,
+   "sents": [
+    [
+     179.882,
+     182.975,
+     "But x equals t squared over four also fits."
+    ],
+    [
+     183.255,
+     185.282,
+     "Check it at t equals 2."
+    ],
+    [
+     185.562,
+     187.077,
+     "There x is 1."
+    ],
+    [
+     187.357,
+     189.895,
+     "Its slope is t over 2, which is 1."
+    ],
+    [
+     190.175,
+     192.458,
+     "And the square root of 1 is 1."
+    ],
+    [
+     192.738,
+     193.805,
+     "They match."
+    ]
+   ],
+   "end": 193.805
+  },
+  {
+   "start": 194.555,
+   "sents": [
+    [
+     194.555,
+     199.163,
+     "Both curves obey the equation, from the very same start, and nothing picks one."
+    ],
+    [
+     199.443,
+     201.768,
+     "So 'the' solution isn't defined."
+    ],
+    [
+     202.048,
+     204.075,
+     "Keep an eye on that square root."
+    ]
+   ],
+   "end": 204.075
+  },
+  {
+   "start": 205.375,
+   "sents": [
+    [
+     205.375,
+     206.697,
+     "Failure two."
+    ],
+    [
+     206.977,
+     210.241,
+     "d X d t equals X squared, starting at 1."
+    ],
+    [
+     210.521,
+     213.124,
+     "The faster X is, the faster it grows."
+    ],
+    [
+     213.404,
+     217.244,
+     "The exact solution is X equals 1 over 1 minus t."
+    ]
+   ],
+   "end": 217.244
+  },
+  {
+   "start": 217.994,
+   "sents": [
+    [
+     217.994,
+     219.658,
+     "Put in some times."
+    ],
+    [
+     219.938,
+     222.754,
+     "At t equals 0.5, X is 2."
+    ],
+    [
+     223.034,
+     225.253,
+     "At 0.9, X is 10."
+    ],
+    [
+     225.533,
+     228.199,
+     "At 0.95, X is 20."
+    ]
+   ],
+   "end": 228.199
+  },
+  {
+   "start": 228.949,
+   "sents": [
+    [
+     228.949,
+     232.597,
+     "So what is X at t equals 1, and what happens after that?"
+    ],
+    [
+     232.877,
+     234.499,
+     "Pause and decide."
+    ]
+   ],
+   "end": 234.499,
+   "ask": {
+    "q": "dX/dt = X² from X(0) = 1 gives X = 1/(1 − t). What is X at t = 1, and what happens after?",
+    "at": 234.499,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 243.249,
+   "sents": [
+    [
+     243.249,
+     246.15,
+     "At t equals 1 you'd divide by zero."
+    ],
+    [
+     246.43,
+     249.801,
+     "X reaches infinity at that exact, finite moment."
+    ],
+    [
+     250.081,
+     253.174,
+     "After it, there is no solution at all, by any method."
+    ],
+    [
+     253.454,
+     255.31,
+     "It isn't hard to simulate."
+    ],
+    [
+     255.59,
+     257.83,
+     "The road itself stops existing."
+    ]
+   ],
+   "end": 257.83
+  },
+  {
+   "start": 259.13,
+   "sents": [
+    [
+     259.13,
+     261.562,
+     "Now the theorem that rules these out."
+    ],
+    [
+     261.842,
+     264.637,
+     "It asks two things of the drift and the noise."
+    ],
+    [
+     264.917,
+     267.839,
+     "Condition one is called the Lipschitz condition."
+    ]
+   ],
+   "end": 267.839
+  },
+  {
+   "start": 268.589,
+   "sents": [
+    [
+     268.589,
+     270.744,
+     "Pick two levels, x and y."
+    ],
+    [
+     271.024,
+     276.507,
+     "On the left is how much the drift changes between them, plus how much the noise size changes."
+    ]
+   ],
+   "end": 276.507
+  },
+  {
+   "start": 277.257,
+   "sents": [
+    [
+     277.257,
+     281.545,
+     "On the right is the gap between the two levels, times one fixed number, K."
+    ],
+    [
+     281.825,
+     286.241,
+     "So the coefficients can't change faster than K times the change in level."
+    ],
+    [
+     286.521,
+     288.654,
+     "That holds at every time, too."
+    ]
+   ],
+   "end": 288.654
+  },
+  {
+   "start": 289.404,
+   "sents": [
+    [
+     289.404,
+     290.833,
+     "Here's the picture."
+    ],
+    [
+     291.113,
+     293.951,
+     "It's like saying a hill can't be infinitely steep."
+    ],
+    [
+     294.231,
+     299.265,
+     "A ball can roll down fast, but it can never suddenly jump to a totally different spot."
+    ],
+    [
+     299.545,
+     302.959,
+     "That's what rules out two solutions splitting from one start."
+    ]
+   ],
+   "end": 302.959
+  },
+  {
+   "start": 304.259,
+   "sents": [
+    [
+     304.259,
+     306.861,
+     "Condition two is called linear growth."
+    ],
+    [
+     307.141,
+     311.813,
+     "On the left, the size of the drift plus the size of the noise, at one level x."
+    ]
+   ],
+   "end": 311.813
+  },
+  {
+   "start": 312.563,
+   "sents": [
+    [
+     312.563,
+     315.678,
+     "On the right, K times 1 plus the size of x."
+    ],
+    [
+     315.958,
+     317.558,
+     "That's a straight line."
+    ],
+    [
+     317.838,
+     322.254,
+     "So far out, the coefficients may grow, but no faster than a straight line."
+    ],
+    [
+     322.534,
+     324.731,
+     "And it's the same K as before."
+    ]
+   ],
+   "end": 324.731
+  },
+  {
+   "start": 325.481,
+   "sents": [
+    [
+     325.481,
+     328.02,
+     "Something like x squared isn't allowed."
+    ],
+    [
+     328.3,
+     331.436,
+     "It curves up and leaves every straight line behind."
+    ],
+    [
+     331.716,
+     335.94,
+     "Think of a car whose engine gets more powerful the faster it already goes."
+    ],
+    [
+     336.22,
+     340.849,
+     "It can hit infinite speed at a finite moment, which is the blow-up you just saw."
+    ]
+   ],
+   "end": 340.849
+  },
+  {
+   "start": 341.599,
+   "sents": [
+    [
+     341.599,
+     344.522,
+     "So each condition guards against one failure."
+    ],
+    [
+     344.802,
+     347.063,
+     "Lipschitz rules out two answers."
+    ],
+    [
+     347.343,
+     352.058,
+     "Linear growth rules out the race to infinity before your time horizon, T."
+    ]
+   ],
+   "end": 352.058
+  },
+  {
+   "start": 353.358,
+   "sents": [
+    [
+     353.358,
+     357.582,
+     "Put the two together, and you get the standard existence and uniqueness theorem."
+    ],
+    [
+     357.862,
+     362.385,
+     "You'll find it in Øksendal's textbook, as Theorem 5.2.1."
+    ]
+   ],
+   "end": 362.385
+  },
+  {
+   "start": 363.135,
+   "sents": [
+    [
+     363.135,
+     372.351,
+     "If both hold, with the same constant K working for both, then a unique strong solution exists on the interval from zero to T, for any fixed horizon T."
+    ],
+    [
+     372.631,
+     375.703,
+     "It's the SDE twin of Picard-Lindelöf."
+    ]
+   ],
+   "end": 375.703
+  },
+  {
+   "start": 376.453,
+   "sents": [
+    [
+     376.453,
+     378.671,
+     "Strong means something specific."
+    ],
+    [
+     378.951,
+     383.581,
+     "The solution is built as a function of the exact Brownian path you were handed."
+    ],
+    [
+     383.861,
+     387.487,
+     "That's the kind every simulation in this curriculum uses."
+    ]
+   ],
+   "end": 387.487
+  },
+  {
+   "start": 388.237,
+   "sents": [
+    [
+     388.237,
+     392.973,
+     "A weak solution only needs some Brownian motion, on some probability space."
+    ],
+    [
+     393.253,
+     398.224,
+     "That difference matters for the numerical schemes lesson, not for whether a solution exists."
+    ]
+   ],
+   "end": 398.224
+  },
+  {
+   "start": 399.524,
+   "sents": [
+    [
+     399.524,
+     400.932,
+     "How do you prove it?"
+    ],
+    [
+     401.212,
+     403.836,
+     "The same way as for ordinary equations."
+    ],
+    [
+     404.116,
+     406.207,
+     "It's called Picard iteration."
+    ],
+    [
+     406.487,
+     408.769,
+     "Start with a rough guess for the path."
+    ]
+   ],
+   "end": 408.769
+  },
+  {
+   "start": 409.519,
+   "sents": [
+    [
+     409.519,
+     412.421,
+     "Plug the guess into the right side of the equation."
+    ],
+    [
+     412.701,
+     414.791,
+     "Out comes a new path, guess one."
+    ],
+    [
+     415.071,
+     417.119,
+     "Plug that in, and get guess two."
+    ],
+    [
+     417.399,
+     418.423,
+     "Repeat."
+    ]
+   ],
+   "end": 418.423
+  },
+  {
+   "start": 419.173,
+   "sents": [
+    [
+     419.173,
+     423.547,
+     "The Lipschitz condition makes each round of guesses closer together than the last."
+    ],
+    [
+     423.827,
+     427.261,
+     "So they settle down, and converge to a genuine solution."
+    ],
+    [
+     427.541,
+     430.315,
+     "Mathematicians call that a Cauchy sequence."
+    ]
+   ],
+   "end": 430.315
+  },
+  {
+   "start": 431.065,
+   "sents": [
+    [
+     431.065,
+     433.881,
+     "The linear growth condition does the other job."
+    ],
+    [
+     434.161,
+     438.086,
+     "It stops that limit escaping to infinity before it reaches T."
+    ]
+   ],
+   "end": 438.086
+  },
+  {
+   "start": 439.386,
+   "sents": [
+    [
+     439.386,
+     443.418,
+     "Now let's test the most famous model, geometric Brownian motion."
+    ],
+    [
+     443.698,
+     446.471,
+     "It's the price process behind Black-Scholes."
+    ],
+    [
+     446.751,
+     451.125,
+     "Its drift is mu times x, and its noise size is sigma times x."
+    ]
+   ],
+   "end": 451.125
+  },
+  {
+   "start": 451.875,
+   "sents": [
+    [
+     451.875,
+     455.843,
+     "Here mu and sigma are fixed numbers, the drift and the volatility."
+    ],
+    [
+     456.123,
+     459.024,
+     "So both coefficients are straight lines in x."
+    ],
+    [
+     459.304,
+     461.139,
+     "Check Lipschitz directly."
+    ]
+   ],
+   "end": 461.139
+  },
+  {
+   "start": 461.889,
+   "sents": [
+    [
+     461.889,
+     464.129,
+     "Pull the common gap out of each term."
+    ],
+    [
+     464.409,
+     468.377,
+     "What's left in front is the size of mu plus the size of sigma."
+    ],
+    [
+     468.657,
+     472.241,
+     "That's exactly the Lipschitz form, with K equal to that sum."
+    ]
+   ],
+   "end": 472.241
+  },
+  {
+   "start": 472.991,
+   "sents": [
+    [
+     472.991,
+     476.852,
+     "It's the same K for every pair of levels, anywhere on the line."
+    ],
+    [
+     477.132,
+     479.5,
+     "And linear growth follows straight away."
+    ],
+    [
+     479.78,
+     487.247,
+     "The size of mu x plus sigma x is K times the size of x, which is at most K times 1 plus the size of x."
+    ]
+   ],
+   "end": 487.247
+  },
+  {
+   "start": 487.997,
+   "sents": [
+    [
+     487.997,
+     490.749,
+     "Both conditions hold, with room to spare."
+    ],
+    [
+     491.029,
+     495.487,
+     "That's the honest reason GBM is the field's default starting point."
+    ],
+    [
+     495.767,
+     498.37,
+     "Its well-posedness is essentially free."
+    ]
+   ],
+   "end": 498.37
+  },
+  {
+   "start": 499.67,
+   "sents": [
+    [
+     499.67,
+     501.27,
+     "Now real numbers."
+    ],
+    [
+     501.55,
+     507.822,
+     "Take an 8% yearly drift and a 20% yearly volatility, plausible for an equity index."
+    ],
+    [
+     508.102,
+     512.113,
+     "So mu is 0.08 and sigma is 0.20."
+    ],
+    [
+     512.393,
+     517.129,
+     "K is 0.08 plus 0.20, which is 0.28."
+    ]
+   ],
+   "end": 517.129
+  },
+  {
+   "start": 517.879,
+   "sents": [
+    [
+     517.879,
+     520.417,
+     "Check growth at a price of 100."
+    ],
+    [
+     520.697,
+     526.351,
+     "The left side is 0.08 times 100, plus 0.20 times 100."
+    ],
+    [
+     526.631,
+     529.148,
+     "That's 8 plus 20, so 28."
+    ]
+   ],
+   "end": 529.148
+  },
+  {
+   "start": 529.898,
+   "sents": [
+    [
+     529.898,
+     532.458,
+     "The bound is K times 1 plus x."
+    ],
+    [
+     532.738,
+     536.215,
+     "What is it at x equals 100, and does the check pass?"
+    ],
+    [
+     536.495,
+     538.181,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 538.181,
+   "ask": {
+    "q": "μ = 0.08, σ = 0.20, so K = 0.28. At x = 100 the left side is 28. What is the bound K(1 + |x|), and does it pass?",
+    "at": 538.181,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 548.931,
+   "sents": [
+    [
+     548.931,
+     553.133,
+     "0.28 times 101 is 28.28."
+    ],
+    [
+     553.413,
+     557.467,
+     "28 is under 28.28, so the condition holds."
+    ],
+    [
+     557.747,
+     561.523,
+     "The small margin comes entirely from the plus 1 in the bound."
+    ]
+   ],
+   "end": 561.523
+  },
+  {
+   "start": 562.823,
+   "sents": [
+    [
+     562.823,
+     567.708,
+     "At x equals 100, the margin between the two sides was 0.28."
+    ],
+    [
+     567.988,
+     572.169,
+     "Now move out to x equals 1000, with the same mu and sigma."
+    ],
+    [
+     572.449,
+     574.519,
+     "How big is the margin now?"
+    ],
+    [
+     574.799,
+     576.505,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 576.505,
+   "ask": {
+    "q": "Same μ = 0.08, σ = 0.20. At x = 100 the margin was 0.28. At x = 1000, how big is the margin between K(1 + |x|) and |μx| + |σx|?",
+    "at": 576.505,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 587.255,
+   "sents": [
+    [
+     587.255,
+     589.645,
+     "Exactly 0.28 again."
+    ],
+    [
+     589.925,
+     594.938,
+     "The left side is 0.28 times 1000, which is 280."
+    ],
+    [
+     595.218,
+     601.319,
+     "The right side is 0.28 times 1001, which is 280.28."
+    ],
+    [
+     601.599,
+     606.783,
+     "For straight-line coefficients the margin is always just K, however far out you go."
+    ]
+   ],
+   "end": 606.783
+  },
+  {
+   "start": 607.533,
+   "sents": [
+    [
+     607.533,
+     610.861,
+     "Now flip the sign of sigma to minus 0.20."
+    ],
+    [
+     611.141,
+     615.131,
+     "Nothing changes, because K uses sizes, absolute values."
+    ],
+    [
+     615.411,
+     617.821,
+     "The same goes for a negative drift."
+    ]
+   ],
+   "end": 617.821
+  },
+  {
+   "start": 619.121,
+   "sents": [
+    [
+     619.121,
+     623.495,
+     "Why is GBM's K one single number, whatever region you look at?"
+    ],
+    [
+     623.775,
+     628.596,
+     "Because its coefficients are exactly straight lines, with the same slope everywhere."
+    ]
+   ],
+   "end": 628.596
+  },
+  {
+   "start": 629.346,
+   "sents": [
+    [
+     629.346,
+     631.501,
+     "That's special to straight lines."
+    ],
+    [
+     631.781,
+     634.874,
+     "A curved coefficient can be only locally Lipschitz."
+    ],
+    [
+     635.154,
+     640.893,
+     "Its slope is bounded in every limited region, but the bound keeps growing as the region widens."
+    ]
+   ],
+   "end": 640.893
+  },
+  {
+   "start": 641.643,
+   "sents": [
+    [
+     641.643,
+     645.163,
+     "Then the clean global argument doesn't directly apply."
+    ],
+    [
+     645.443,
+     654.125,
+     "A proof on the whole real line needs a second ingredient: a non-explosion argument, showing the process can't escape to infinity in finite time."
+    ]
+   ],
+   "end": 654.125
+  },
+  {
+   "start": 654.875,
+   "sents": [
+    [
+     654.875,
+     657.243,
+     "One correction to the lesson's summary."
+    ],
+    [
+     657.523,
+     661.427,
+     "It says GBM's constant grows with the size of the region."
+    ],
+    [
+     661.707,
+     662.838,
+     "It doesn't."
+    ],
+    [
+     663.118,
+     667.726,
+     "For GBM one K works everywhere, and the theorem applies directly."
+    ],
+    [
+     668.006,
+     670.737,
+     "The extra step is for curved coefficients."
+    ]
+   ],
+   "end": 670.737
+  },
+  {
+   "start": 672.037,
+   "sents": [
+    [
+     672.037,
+     674.191,
+     "Now a coefficient that fails."
+    ],
+    [
+     674.471,
+     680.018,
+     "The CIR interest-rate model uses noise of size sigma times the square root of x."
+    ],
+    [
+     680.298,
+     682.325,
+     "Look at its graph near zero."
+    ],
+    [
+     682.605,
+     684.695,
+     "It rises almost straight up."
+    ]
+   ],
+   "end": 684.695
+  },
+  {
+   "start": 685.445,
+   "sents": [
+    [
+     685.445,
+     688.987,
+     "Test Lipschitz between zero and a tiny number, epsilon."
+    ],
+    [
+     689.267,
+     691.763,
+     "The change is sigma root epsilon."
+    ],
+    [
+     692.043,
+     696.373,
+     "Divide by the gap, epsilon, and the slope is sigma over root epsilon."
+    ]
+   ],
+   "end": 696.373
+  },
+  {
+   "start": 697.123,
+   "sents": [
+    [
+     697.123,
+     700.771,
+     "So what happens to that slope as epsilon shrinks toward zero?"
+    ],
+    [
+     701.051,
+     703.163,
+     "Can any one fixed K cover it?"
+    ],
+    [
+     703.443,
+     705.065,
+     "Pause and decide."
+    ]
+   ],
+   "end": 705.065,
+   "ask": {
+    "q": "Does σ(x) = σ√|x| satisfy the Lipschitz condition near x = 0? Think about σ/√ε as ε shrinks.",
+    "at": 705.065,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 713.815,
+   "sents": [
+    [
+     713.815,
+     714.668,
+     "No."
+    ],
+    [
+     714.948,
+     718.255,
+     "At epsilon 0.01 the slope is 10 sigma."
+    ],
+    [
+     718.535,
+     721.713,
+     "At 0.0001 it's 100 sigma."
+    ],
+    [
+     721.993,
+     725.705,
+     "At 0.000001 it's 1000 sigma."
+    ],
+    [
+     725.985,
+     729.441,
+     "It heads to infinity, so no finite K can bound it."
+    ],
+    [
+     729.721,
+     734.201,
+     "Lipschitz fails right at zero, the value that matters most for an interest rate."
+    ]
+   ],
+   "end": 734.201
+  },
+  {
+   "start": 735.501,
+   "sents": [
+    [
+     735.501,
+     738.872,
+     "So the standard theorem simply doesn't apply to CIR."
+    ],
+    [
+     739.152,
+     741.477,
+     "Here's a question the lesson asks."
+    ],
+    [
+     741.757,
+     744.915,
+     "A Lipschitz check on a proposed coefficient fails."
+    ],
+    [
+     745.195,
+     747.072,
+     "Should the model be abandoned?"
+    ],
+    [
+     747.352,
+     748.973,
+     "Pause and decide."
+    ]
+   ],
+   "end": 748.973,
+   "ask": {
+    "q": "A Lipschitz check on a proposed coefficient fails. Does that mean the model should be abandoned?",
+    "at": 748.973,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 757.723,
+   "sents": [
+    [
+     757.723,
+     759.323,
+     "Not necessarily."
+    ],
+    [
+     759.603,
+     764.702,
+     "CIR fails it, and is still one of the most widely used short-rate models there is."
+    ],
+    [
+     764.982,
+     767.371,
+     "The test is a sufficient condition."
+    ],
+    [
+     767.651,
+     771.769,
+     "Failing it means use a more careful theorem, not throw the model away."
+    ]
+   ],
+   "end": 771.769
+  },
+  {
+   "start": 772.519,
+   "sents": [
+    [
+     772.519,
+     777.831,
+     "That careful theorem came from Yamada and Watanabe, in 1971."
+    ],
+    [
+     778.111,
+     783.892,
+     "It swaps the Lipschitz rule for a weaker, Hölder-type condition, tailored to exactly this square-root shape."
+    ],
+    [
+     784.172,
+     788.247,
+     "It's what justifies that the CIR process is well defined."
+    ]
+   ],
+   "end": 788.247
+  },
+  {
+   "start": 788.997,
+   "sents": [
+    [
+     788.997,
+     794.01,
+     "A separate test, the Feller condition, decides whether the rate stays strictly above zero."
+    ],
+    [
+     794.29,
+     797.405,
+     "The short-rate models class works through it with numbers."
+    ]
+   ],
+   "end": 797.405
+  },
+  {
+   "start": 798.705,
+   "sents": [
+    [
+     798.705,
+     801.35,
+     "Let's put the two cases side by side."
+    ],
+    [
+     801.63,
+     808.393,
+     "In blue, one simulated GBM path, with 8% drift and 20% volatility, starting at 1."
+    ],
+    [
+     808.673,
+     811.169,
+     "Its coefficients pass linear growth."
+    ]
+   ],
+   "end": 811.169
+  },
+  {
+   "start": 811.919,
+   "sents": [
+    [
+     811.919,
+     815.161,
+     "It wanders, but stays in a narrow band near its start."
+    ],
+    [
+     815.441,
+     817.809,
+     "That's what the growth bound promises."
+    ]
+   ],
+   "end": 817.809
+  },
+  {
+   "start": 818.559,
+   "sents": [
+    [
+     818.559,
+     822.122,
+     "In red, the X squared equation again, with no noise at all."
+    ],
+    [
+     822.402,
+     825.389,
+     "Its right side grows faster than a straight line."
+    ],
+    [
+     825.669,
+     828.634,
+     "It races to infinity as t reaches 1."
+    ]
+   ],
+   "end": 828.634
+  },
+  {
+   "start": 829.384,
+   "sents": [
+    [
+     829.384,
+     832.328,
+     "That's the failure the growth condition rules out."
+    ]
+   ],
+   "end": 832.328
+  },
+  {
+   "start": 833.628,
+   "sents": [
+    [
+     833.628,
+     835.527,
+     "Here's a realistic case."
+    ],
+    [
+     835.807,
+     839.007,
+     "A desk considers a custom model for a currency pair."
+    ],
+    [
+     839.287,
+     845.473,
+     "Its noise size is sigma nought times x to the power 1.5, instead of GBM's plain x."
+    ],
+    [
+     845.753,
+     848.527,
+     "It's meant to fit the smile harder at high spot."
+    ]
+   ],
+   "end": 848.527
+  },
+  {
+   "start": 849.277,
+   "sents": [
+    [
+     849.277,
+     851.943,
+     "Away from zero it's locally Lipschitz."
+    ],
+    [
+     852.223,
+     856.959,
+     "Its slope, 1.5 times root x, is finite on any limited region."
+    ],
+    [
+     857.239,
+     859.693,
+     "So condition one is fine, locally."
+    ]
+   ],
+   "end": 859.693
+  },
+  {
+   "start": 860.443,
+   "sents": [
+    [
+     860.443,
+     862.917,
+     "But it grows faster than a straight line."
+    ],
+    [
+     863.197,
+     865.224,
+     "Compare it with 1 plus x."
+    ],
+    [
+     865.504,
+     868.832,
+     "At x equals 100 the ratio is about 10."
+    ],
+    [
+     869.112,
+     872.269,
+     "At x equals 10,000 it's about 100."
+    ],
+    [
+     872.549,
+     875.216,
+     "It keeps climbing, so no single K works."
+    ],
+    [
+     875.496,
+     877.736,
+     "Linear growth fails outright."
+    ]
+   ],
+   "end": 877.736
+  },
+  {
+   "start": 878.486,
+   "sents": [
+    [
+     878.486,
+     881.003,
+     "That doesn't mean the model is unusable."
+    ],
+    [
+     881.283,
+     884.099,
+     "It means the textbook guarantee doesn't cover it."
+    ],
+    [
+     884.379,
+     890.139,
+     "So someone must check, for these parameters, whether the process can reach infinity in finite time."
+    ],
+    [
+     890.419,
+     893.129,
+     "That's real due diligence, not a formality."
+    ]
+   ],
+   "end": 893.129
+  },
+  {
+   "start": 894.429,
+   "sents": [
+    [
+     894.429,
+     896.114,
+     "Now you're the reviewer."
+    ],
+    [
+     896.394,
+     901.237,
+     "That model's simulation ran overnight with no errors, and the prices look sensible."
+    ],
+    [
+     901.517,
+     902.839,
+     "Which do you do?"
+    ],
+    [
+     903.119,
+     904.613,
+     "Pause and pick one."
+    ]
+   ],
+   "end": 904.613,
+   "ask": {
+    "q": "The x^1.5 local-vol model ran overnight without errors. Approve, hold for a non-explosion check, reject, or cap the exponent?",
+    "at": 904.613,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 915.363,
+   "sents": [
+    [
+     915.363,
+     916.323,
+     "B."
+    ],
+    [
+     916.603,
+     924.005,
+     "Hold approval until someone shows the process can't explode in finite time for these parameters, or cites a result that does."
+    ],
+    [
+     924.285,
+     926.653,
+     "That's the gate this lesson describes."
+    ]
+   ],
+   "end": 926.653
+  },
+  {
+   "start": 927.403,
+   "sents": [
+    [
+     927.403,
+     928.321,
+     "Not A."
+    ],
+    [
+     928.601,
+     933.635,
+     "A fixed-step simulation can step straight over a blow-up and still print plausible paths."
+    ],
+    [
+     933.915,
+     935.046,
+     "Not C."
+    ],
+    [
+     935.326,
+     939.571,
+     "Failing a sufficient condition doesn't prove failure, as CIR shows."
+    ]
+   ],
+   "end": 939.571
+  },
+  {
+   "start": 940.321,
+   "sents": [
+    [
+     940.321,
+     941.772,
+     "D is tempting."
+    ],
+    [
+     942.052,
+     945.572,
+     "Capping does restore linear growth, so the theorem applies."
+    ],
+    [
+     945.852,
+     948.519,
+     "But it's a different model from the one that was fitted."
+    ],
+    [
+     948.799,
+     953.535,
+     "The high-spot smile, the reason for the change, now needs refitting and rechecking."
+    ]
+   ],
+   "end": 953.535
+  },
+  {
+   "start": 954.835,
+   "sents": [
+    [
+     954.835,
+     961.384,
+     "For Black-Scholes and for the Vasicek rate model from 1977, the question never arose."
+    ],
+    [
+     961.664,
+     967.211,
+     "Their coefficients are as tame as Itô's 1951 conditions require."
+    ]
+   ],
+   "end": 967.211
+  },
+  {
+   "start": 967.961,
+   "sents": [
+    [
+     967.961,
+     970.627,
+     "It became practical with the square-root models."
+    ],
+    [
+     970.907,
+     978.929,
+     "The Cox, Ingersoll and Ross short-rate model in 1985, and Heston's variance in 1993."
+    ],
+    [
+     979.209,
+     981.79,
+     "Their noise isn't Lipschitz at zero."
+    ]
+   ],
+   "end": 981.79
+  },
+  {
+   "start": 982.54,
+   "sents": [
+    [
+     982.54,
+     990.668,
+     "Yamada and Watanabe, with Feller's 1951 boundary condition, tell a desk whether the rate or variance can hit zero."
+    ],
+    [
+     990.948,
+     994.98,
+     "Heston settings fitted to real smiles often break Feller's condition."
+    ],
+    [
+     995.26,
+     999.825,
+     "That's why special schemes exist, such as Andersen's from 2008."
+    ]
+   ],
+   "end": 999.825
+  },
+  {
+   "start": 1000.575,
+   "sents": [
+    [
+     1000.575,
+     1002.623,
+     "Today it's a pre-flight check."
+    ],
+    [
+     1002.903,
+     1007.042,
+     "Before a new model is used, model validation asks three questions."
+    ],
+    [
+     1007.322,
+     1008.943,
+     "Is it well posed?"
+    ],
+    [
+     1009.223,
+     1010.909,
+     "Does it stay positive?"
+    ],
+    [
+     1011.189,
+     1013.173,
+     "Can its moments explode?"
+    ],
+    [
+     1013.453,
+     1017.399,
+     "That list is from Andersen and Piterbarg, 2007."
+    ]
+   ],
+   "end": 1017.399
+  },
+  {
+   "start": 1018.699,
+   "sents": [
+    [
+     1018.699,
+     1022.902,
+     "Almost nobody proves existence from scratch before pricing a trade."
+    ],
+    [
+     1023.182,
+     1028.75,
+     "The field settled on a short list of families, and their well-posedness was proved once, decades ago."
+    ],
+    [
+     1029.03,
+     1030.289,
+     "Desks cite it."
+    ]
+   ],
+   "end": 1030.289
+  },
+  {
+   "start": 1031.039,
+   "sents": [
+    [
+     1031.039,
+     1033.663,
+     "It's live due diligence in three places."
+    ],
+    [
+     1033.943,
+     1036.631,
+     "One: vetting a genuinely new coefficient."
+    ],
+    [
+     1036.911,
+     1041.113,
+     "Check the conditions, or cite a paper that has, before trusting the output."
+    ]
+   ],
+   "end": 1041.113
+  },
+  {
+   "start": 1041.863,
+   "sents": [
+    [
+     1041.863,
+     1046.834,
+     "Two: a Monte Carlo run that keeps producing broken numbers or diverging paths."
+    ],
+    [
+     1047.114,
+     1050.847,
+     "First ask whether the coefficients even meet a growth condition."
+    ],
+    [
+     1051.127,
+     1054.669,
+     "Sometimes the scheme isn't the bug, the specification is."
+    ]
+   ],
+   "end": 1054.669
+  },
+  {
+   "start": 1055.419,
+   "sents": [
+    [
+     1055.419,
+     1057.701,
+     "Three: choosing between model families."
+    ],
+    [
+     1057.981,
+     1066.621,
+     "Part of why CIR became the standard positive short-rate process is that a rigorous existence argument was actually worked out for its coefficients."
+    ]
+   ],
+   "end": 1066.621
+  },
+  {
+   "start": 1067.921,
+   "sents": [
+    [
+     1067.921,
+     1069.308,
+     "Four pitfalls."
+    ],
+    [
+     1069.588,
+     1072.916,
+     "One: treating 'the simulation ran without crashing' as proof."
+    ],
+    [
+     1073.196,
+     1076.076,
+     "A coarse time step can step right over a blow-up."
+    ],
+    [
+     1076.356,
+     1079.812,
+     "Well-posedness is about the true equation, not one run."
+    ]
+   ],
+   "end": 1079.812
+  },
+  {
+   "start": 1080.562,
+   "sents": [
+    [
+     1080.562,
+     1083.719,
+     "Two: thinking locally Lipschitz is as good as globally."
+    ],
+    [
+     1083.999,
+     1088.458,
+     "A perfectly smooth coefficient can still blow up if it grows fast enough."
+    ],
+    [
+     1088.738,
+     1091.447,
+     "Only the growth condition rules that out."
+    ]
+   ],
+   "end": 1091.447
+  },
+  {
+   "start": 1092.197,
+   "sents": [
+    [
+     1092.197,
+     1095.931,
+     "Three: reading a failed Lipschitz check as 'the model must be wrong'."
+    ],
+    [
+     1096.211,
+     1099.155,
+     "CIR fails it, and is well validated."
+    ],
+    [
+     1099.435,
+     1101.845,
+     "It means use the more careful theorem."
+    ]
+   ],
+   "end": 1101.845
+  },
+  {
+   "start": 1102.595,
+   "sents": [
+    [
+     1102.595,
+     1106.307,
+     "Four: forgetting that the theorem wants one K for both conditions."
+    ],
+    [
+     1106.587,
+     1108.934,
+     "Take the larger of the two constants."
+    ]
+   ],
+   "end": 1108.934
+  },
+  {
+   "start": 1110.234,
+   "sents": [
+    [
+     1110.234,
+     1112.389,
+     "What has this desk tested here?"
+    ],
+    [
+     1112.669,
+     1114.653,
+     "Nothing, and that's expected."
+    ],
+    [
+     1114.933,
+     1119.647,
+     "This is a concept lesson, mathematics about models, not a claim about markets."
+    ],
+    [
+     1119.927,
+     1122.893,
+     "The desk's evidence ledger has no entry for it."
+    ]
+   ],
+   "end": 1122.893
+  },
+  {
+   "start": 1123.643,
+   "sents": [
+    [
+     1123.643,
+     1125.904,
+     "So there's no signal to take from it."
+    ],
+    [
+     1126.184,
+     1129.917,
+     "It's a check you run on a model before you trust that model's numbers."
+    ]
+   ],
+   "end": 1129.917
+  },
+  {
+   "start": 1130.667,
+   "sents": [
+    [
+     1130.667,
+     1132.694,
+     "One name clash to avoid."
+    ],
+    [
+     1132.974,
+     1138.051,
+     "The desk's range-band code uses Feller's constants for the range of a random walk."
+    ],
+    [
+     1138.331,
+     1142.129,
+     "That's a different Feller result, not the boundary condition in this class."
+    ]
+   ],
+   "end": 1142.129
+  },
+  {
+   "start": 1143.429,
+   "sents": [
+    [
+     1143.429,
+     1144.645,
+     "Let's recap."
+    ],
+    [
+     1144.925,
+     1148.445,
+     "Writing an SDE down doesn't make a solution exist."
+    ],
+    [
+     1148.725,
+     1153.866,
+     "Lipschitz plus linear growth, with one constant K, gives exactly one strong solution."
+    ],
+    [
+     1154.146,
+     1156.13,
+     "Lipschitz stops two answers."
+    ],
+    [
+     1156.41,
+     1158.757,
+     "Growth stops a race to infinity."
+    ]
+   ],
+   "end": 1158.757
+  },
+  {
+   "start": 1159.507,
+   "sents": [
+    [
+     1159.507,
+     1161.747,
+     "GBM passes easily."
+    ],
+    [
+     1162.027,
+     1167.317,
+     "With 8% drift and 20% volatility, K is 0.28 everywhere."
+    ],
+    [
+     1167.597,
+     1171.821,
+     "At a price of 100, 28 sits under 28.28."
+    ]
+   ],
+   "end": 1171.821
+  },
+  {
+   "start": 1172.571,
+   "sents": [
+    [
+     1172.571,
+     1176.71,
+     "The square root fails Lipschitz at zero and needs Yamada-Watanabe."
+    ],
+    [
+     1176.99,
+     1182.558,
+     "Superlinear growth can end the solution at a finite time, like X squared at t equals 1."
+    ]
+   ],
+   "end": 1182.558
+  },
+  {
+   "start": 1183.308,
+   "sents": [
+    [
+     1183.308,
+     1187.404,
+     "The full lesson has the live condition checker and three practice rounds."
+    ],
+    [
+     1187.684,
+     1191.993,
+     "Next comes numerical schemes, for simulating a model once it passes."
+    ],
+    [
+     1192.273,
+     1193.703,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1193.703
+  }
+ ]
+}

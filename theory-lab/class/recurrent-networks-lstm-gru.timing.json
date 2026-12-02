@@ -1,0 +1,1856 @@
+{
+ "slug": "recurrent-networks-lstm-gru",
+ "hash": "2214c017",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1184.203,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.677,
+     "Take the last twenty days of returns, a return being how much the price moved that day."
+    ],
+    [
+     7.957,
+     11.243,
+     "In order, they show a slow build, then a sharp reversal."
+    ],
+    [
+     11.523,
+     14.04,
+     "The shape is made up, to show the idea."
+    ]
+   ],
+   "end": 14.04
+  },
+  {
+   "start": 14.79,
+   "sents": [
+    [
+     14.79,
+     20.102,
+     "Hand them to a tree model, like a random forest, as twenty columns, then shuffle the columns."
+    ],
+    [
+     20.382,
+     22.195,
+     "The model wouldn't notice."
+    ],
+    [
+     22.475,
+     25.163,
+     "To it, each column is just another number."
+    ]
+   ],
+   "end": 25.163
+  },
+  {
+   "start": 25.913,
+   "sents": [
+    [
+     25.913,
+     30.116,
+     "But in a price series, the order of the observations is the information."
+    ],
+    [
+     30.396,
+     34.62,
+     "A slow build and then a reversal is a shape that only exists in order."
+    ]
+   ],
+   "end": 34.62
+  },
+  {
+   "start": 35.37,
+   "sents": [
+    [
+     35.37,
+     40.767,
+     "Recurrent networks read day one, then day two, then day three, and carry forward what they learned."
+    ]
+   ],
+   "end": 40.767
+  },
+  {
+   "start": 42.067,
+   "sents": [
+    [
+     42.067,
+     43.987,
+     "Here's the everyday picture."
+    ],
+    [
+     44.267,
+     50.433,
+     "Read a sentence one word at a time, and after every word, squeeze everything so far into one short note."
+    ],
+    [
+     50.713,
+     53.593,
+     "You can't re-read, only carry the note forward."
+    ]
+   ],
+   "end": 53.593
+  },
+  {
+   "start": 54.343,
+   "sents": [
+    [
+     54.343,
+     56.476,
+     "Read the: a nearly blank note."
+    ],
+    [
+     56.756,
+     58.996,
+     "Read cat: now it mentions a cat."
+    ],
+    [
+     59.276,
+     63.564,
+     "Read sat: it updates again, blending the new word with what it already said."
+    ]
+   ],
+   "end": 63.564
+  },
+  {
+   "start": 64.314,
+   "sents": [
+    [
+     64.314,
+     68.879,
+     "That note is exactly a recurrent network's hidden state, written h sub t."
+    ],
+    [
+     69.159,
+     74.813,
+     "At each step it takes the old note and the new piece of information, and produces an updated note."
+    ]
+   ],
+   "end": 74.813
+  },
+  {
+   "start": 75.563,
+   "sents": [
+    [
+     75.563,
+     78.485,
+     "And here's the problem this whole lesson is about."
+    ],
+    [
+     78.765,
+     85.827,
+     "If each update dilutes old information a little, then fifty words in, anything from word three has faded to almost nothing."
+    ]
+   ],
+   "end": 85.827
+  },
+  {
+   "start": 87.127,
+   "sents": [
+    [
+     87.127,
+     89.025,
+     "How did this reach trading?"
+    ],
+    [
+     89.305,
+     96.175,
+     "Classical models like ARIMA and GARCH use a fixed number of past values, called lags, and a near straight-line rule."
+    ]
+   ],
+   "end": 96.175
+  },
+  {
+   "start": 96.925,
+   "sents": [
+    [
+     96.925,
+     101.597,
+     "If the shape of the recent path matters, someone has to hand-craft a feature for it."
+    ],
+    [
+     101.877,
+     109.279,
+     "The LSTM, built in 1997, carries a learned memory along the series and decides for itself what to keep."
+    ]
+   ],
+   "end": 109.279
+  },
+  {
+   "start": 110.029,
+   "sents": [
+    [
+     110.029,
+     120.717,
+     "Fischer and Krauss, in 2018, trained LSTMs on S&P 500 stocks from 1992 to 2015, to pick which would beat the median stock the next day."
+    ],
+    [
+     120.997,
+     125.413,
+     "It beat a random forest, a standard deep network and logistic regression."
+    ],
+    [
+     125.693,
+     129.021,
+     "But its returns faded sharply after about 2010."
+    ]
+   ],
+   "end": 129.021
+  },
+  {
+   "start": 129.771,
+   "sents": [
+    [
+     129.771,
+     138.625,
+     "Sirignano and Cont, in 2019, trained LSTMs on order-book data, the live queue of buy and sell orders, for hundreds of US stocks."
+    ],
+    [
+     138.905,
+     143.619,
+     "One universal model predicted price moves better than stock-by-stock models."
+    ]
+   ],
+   "end": 143.619
+  },
+  {
+   "start": 144.369,
+   "sents": [
+    [
+     144.369,
+     155.761,
+     "On desks they're used for order-book prediction, volatility forecasting and streaming signals, and judged against simpler models out of sample, because short, noisy price histories are easy to overfit."
+    ]
+   ],
+   "end": 155.761
+  },
+  {
+   "start": 157.061,
+   "sents": [
+    [
+     157.061,
+     159.493,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     159.773,
+     163.528,
+     "On the left, h sub t: the new note, the hidden state at time t."
+    ]
+   ],
+   "end": 163.528
+  },
+  {
+   "start": 164.278,
+   "sents": [
+    [
+     164.278,
+     169.035,
+     "Inside, the old note, h sub t minus one, times a learned weight, W h."
+    ],
+    [
+     169.315,
+     172.003,
+     "That weight says how much the old note counts."
+    ]
+   ],
+   "end": 172.003
+  },
+  {
+   "start": 172.753,
+   "sents": [
+    [
+     172.753,
+     177.895,
+     "Plus today's input, x sub t, say today's return, times its own weight, W x."
+    ],
+    [
+     178.175,
+     180.564,
+     "Plus b, a learned constant nudge."
+    ]
+   ],
+   "end": 180.564
+  },
+  {
+   "start": 181.314,
+   "sents": [
+    [
+     181.314,
+     186.839,
+     "Then tanh squashes the total, so every hidden-state value stays between minus one and one."
+    ]
+   ],
+   "end": 186.839
+  },
+  {
+   "start": 187.589,
+   "sents": [
+    [
+     187.589,
+     191.216,
+     "The key detail: the same two weights are reused at every step."
+    ],
+    [
+     191.496,
+     195.357,
+     "That sharing makes it recurrent, and it's the source of the trouble ahead."
+    ]
+   ],
+   "end": 195.357
+  },
+  {
+   "start": 196.107,
+   "sents": [
+    [
+     196.107,
+     199.905,
+     "A forecast is read off the hidden state through one more learned layer."
+    ]
+   ],
+   "end": 199.905
+  },
+  {
+   "start": 201.205,
+   "sents": [
+    [
+     201.205,
+     202.613,
+     "How does it learn?"
+    ],
+    [
+     202.893,
+     206.733,
+     "Training lays the recurrence out flat, one copy per time step."
+    ],
+    [
+     207.013,
+     208.911,
+     "This is called unrolling."
+    ]
+   ],
+   "end": 208.911
+  },
+  {
+   "start": 209.661,
+   "sents": [
+    [
+     209.661,
+     215.805,
+     "Each copy takes its own input from below, and passes its note to the right through the same weight, W h."
+    ]
+   ],
+   "end": 215.805
+  },
+  {
+   "start": 216.555,
+   "sents": [
+    [
+     216.555,
+     219.243,
+     "Say the model makes a mistake at step fifty."
+    ],
+    [
+     219.523,
+     224.046,
+     "To learn from it, the error signal must travel back through every step, to step two."
+    ]
+   ],
+   "end": 224.046
+  },
+  {
+   "start": 224.796,
+   "sents": [
+    [
+     224.796,
+     230.812,
+     "Sending the error back through every step is called backpropagation through time, or BPTT for short."
+    ]
+   ],
+   "end": 230.812
+  },
+  {
+   "start": 232.112,
+   "sents": [
+    [
+     232.112,
+     233.947,
+     "Here's the picture first."
+    ],
+    [
+     234.227,
+     237.235,
+     "A whispered message passes down a line of people."
+    ],
+    [
+     237.515,
+     241.824,
+     "Each person can only repeat about 70% of the volume they heard."
+    ]
+   ],
+   "end": 241.824
+  },
+  {
+   "start": 242.574,
+   "sents": [
+    [
+     242.574,
+     244.409,
+     "Nobody makes a mistake."
+    ],
+    [
+     244.689,
+     249.403,
+     "But by the tenth person, the message is down to about 4% of its first volume."
+    ],
+    [
+     249.683,
+     251.091,
+     "Nearly silent."
+    ]
+   ],
+   "end": 251.091
+  },
+  {
+   "start": 251.841,
+   "sents": [
+    [
+     251.841,
+     253.804,
+     "That's the vanishing gradient."
+    ],
+    [
+     254.084,
+     258.735,
+     "The signal about step one is multiplied down a little at every later step."
+    ],
+    [
+     259.015,
+     263.793,
+     "Now say each step keeps three quarters, and the signal travels back fifteen steps."
+    ],
+    [
+     264.073,
+     265.972,
+     "Roughly how much is left?"
+    ],
+    [
+     266.252,
+     267.66,
+     "Pause and guess."
+    ]
+   ],
+   "end": 267.66,
+   "ask": {
+    "q": "Three quarters kept per step, fifteen steps back: how much signal is left?",
+    "at": 267.66,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 274.41,
+   "sents": [
+    [
+     274.41,
+     275.967,
+     "About one percent."
+    ],
+    [
+     276.247,
+     281.431,
+     "Three quarters, multiplied by itself fifteen times, is about 0.013."
+    ],
+    [
+     281.711,
+     284.847,
+     "The early days can barely teach the network anything."
+    ]
+   ],
+   "end": 284.847
+  },
+  {
+   "start": 286.147,
+   "sents": [
+    [
+     286.147,
+     287.619,
+     "Now in symbols."
+    ],
+    [
+     287.899,
+     291.697,
+     "This asks how sensitive the last note is to the very first one."
+    ],
+    [
+     291.977,
+     294.793,
+     "Training needs that, to learn from that far back."
+    ]
+   ],
+   "end": 294.793
+  },
+  {
+   "start": 295.543,
+   "sents": [
+    [
+     295.543,
+     300.94,
+     "The chain rule turns it into a product, one term per step: forty-nine terms for fifty steps."
+    ],
+    [
+     301.22,
+     303.076,
+     "That's the big pi sign."
+    ]
+   ],
+   "end": 303.076
+  },
+  {
+   "start": 303.826,
+   "sents": [
+    [
+     303.826,
+     309.842,
+     "Each term holds the slope of tanh, never more than one, and W h, the same matrix, again and again."
+    ]
+   ],
+   "end": 309.842
+  },
+  {
+   "start": 310.592,
+   "sents": [
+    [
+     310.592,
+     315.051,
+     "A matrix has a main stretching factor, called its dominant eigenvalue."
+    ],
+    [
+     315.331,
+     321.453,
+     "If that factor, scaled by tanh's slope, is below one, the product shrinks toward zero exponentially."
+    ],
+    [
+     321.733,
+     323.696,
+     "That's the vanishing gradient."
+    ],
+    [
+     323.976,
+     326.045,
+     "What happens if it's above one?"
+    ],
+    [
+     326.325,
+     327.947,
+     "Pause and decide."
+    ]
+   ],
+   "end": 327.947,
+   "ask": {
+    "q": "If the per-step factor is above one, what does a product of many of them do?",
+    "at": 327.947,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 336.697,
+   "sents": [
+    [
+     336.697,
+     341.902,
+     "It grows exponentially: the exploding gradient, which makes training wildly unstable."
+    ],
+    [
+     342.182,
+     346.534,
+     "That side is easy to patch by capping the gradient's size, called clipping."
+    ],
+    [
+     346.814,
+     349.395,
+     "The vanishing side has no easy patch."
+    ],
+    [
+     349.675,
+     354.539,
+     "This is the core result of Bengio, Simard and Frasconi, in 1994."
+    ]
+   ],
+   "end": 354.539
+  },
+  {
+   "start": 355.839,
+   "sents": [
+    [
+     355.839,
+     357.418,
+     "So how do we fix it?"
+    ],
+    [
+     357.698,
+     359.021,
+     "Picture first."
+    ],
+    [
+     359.301,
+     364.805,
+     "Instead of a line of people re-whispering, imagine a conveyor belt running the whole length of the line."
+    ]
+   ],
+   "end": 364.805
+  },
+  {
+   "start": 365.555,
+   "sents": [
+    [
+     365.555,
+     368.776,
+     "Anyone can add a little to the belt, or scoop a little off."
+    ],
+    [
+     369.056,
+     373.408,
+     "But the belt itself just carries things forward, without fading at every stop."
+    ]
+   ],
+   "end": 373.408
+  },
+  {
+   "start": 374.158,
+   "sents": [
+    [
+     374.158,
+     378.126,
+     "That belt is the LSTM's cell state, written C sub t."
+    ],
+    [
+     378.406,
+     384.891,
+     "LSTM is short for long short-term memory, from Hochreiter and Schmidhuber in 1997."
+    ],
+    [
+     385.171,
+     388.67,
+     "It's a second, separate piece of state, next to the hidden state."
+    ]
+   ],
+   "end": 388.67
+  },
+  {
+   "start": 389.42,
+   "sents": [
+    [
+     389.42,
+     393.665,
+     "Gates, small learned networks of their own, decide what to add and scoop off."
+    ],
+    [
+     393.945,
+     399.257,
+     "The forget gate was added later, by Gers, Schmidhuber and Cummins, in 2000."
+    ]
+   ],
+   "end": 399.257
+  },
+  {
+   "start": 400.557,
+   "sents": [
+    [
+     400.557,
+     403.245,
+     "A gate is a dial that answers how much."
+    ],
+    [
+     403.525,
+     408.283,
+     "It uses the sigmoid curve, sigma, which squashes any number into zero to one."
+    ]
+   ],
+   "end": 408.283
+  },
+  {
+   "start": 409.033,
+   "sents": [
+    [
+     409.033,
+     410.505,
+     "Zero means shut."
+    ],
+    [
+     410.785,
+     412.577,
+     "One means fully open."
+    ],
+    [
+     412.857,
+     418.915,
+     "The purple tanh curve is the same shape, stretched from minus one to one, for content rather than fractions."
+    ]
+   ],
+   "end": 418.915
+  },
+  {
+   "start": 419.665,
+   "sents": [
+    [
+     419.665,
+     425.041,
+     "Every gate looks at the same thing: the old hidden state and today's input, glued into one list."
+    ],
+    [
+     425.321,
+     427.455,
+     "That's what the square brackets mean."
+    ]
+   ],
+   "end": 427.455
+  },
+  {
+   "start": 428.205,
+   "sents": [
+    [
+     428.205,
+     430.594,
+     "The input gate says how much to write."
+    ],
+    [
+     430.874,
+     435.503,
+     "And the candidate, C tilde, uses tanh to propose the new content itself."
+    ]
+   ],
+   "end": 435.503
+  },
+  {
+   "start": 436.253,
+   "sents": [
+    [
+     436.253,
+     442.099,
+     "Each gate has its own learned weights, and works slot by slot: each memory slot gets its own dial."
+    ],
+    [
+     442.379,
+     446.283,
+     "That slot-by-slot multiply is written as a dot in a circle."
+    ]
+   ],
+   "end": 446.283
+  },
+  {
+   "start": 447.583,
+   "sents": [
+    [
+     447.583,
+     450.783,
+     "Now let's build the belt's update, one term at a time."
+    ],
+    [
+     451.063,
+     456.097,
+     "Start with a memory that is simply carried forward: today's cell state equals yesterday's."
+    ]
+   ],
+   "end": 456.097
+  },
+  {
+   "start": 456.847,
+   "sents": [
+    [
+     456.847,
+     460.453,
+     "Let the forget gate decide how much of the old memory to keep."
+    ],
+    [
+     460.733,
+     463.207,
+     "A dial near one keeps nearly all of it."
+    ]
+   ],
+   "end": 463.207
+  },
+  {
+   "start": 463.957,
+   "sents": [
+    [
+     463.957,
+     467.797,
+     "Then add new content: the candidate, scaled by the input gate."
+    ],
+    [
+     468.077,
+     469.805,
+     "Notice the plus sign."
+    ],
+    [
+     470.085,
+     472.517,
+     "The old memory enters by addition."
+    ]
+   ],
+   "end": 472.517
+  },
+  {
+   "start": 473.267,
+   "sents": [
+    [
+     473.267,
+     476.062,
+     "Last, the output gate decides what to show."
+    ],
+    [
+     476.342,
+     481.675,
+     "The hidden state is a filtered view of the memory: the output gate times tanh of the cell state."
+    ]
+   ],
+   "end": 481.675
+  },
+  {
+   "start": 482.425,
+   "sents": [
+    [
+     482.425,
+     485.54,
+     "So the cell state is the belt, the long-term memory."
+    ],
+    [
+     485.82,
+     489.105,
+     "The hidden state is the summary card the next step sees."
+    ]
+   ],
+   "end": 489.105
+  },
+  {
+   "start": 490.405,
+   "sents": [
+    [
+     490.405,
+     492.603,
+     "Here's why the plus sign matters."
+    ],
+    [
+     492.883,
+     496.808,
+     "Ask how the new memory responds to the old memory, along the belt."
+    ],
+    [
+     497.088,
+     503.253,
+     "Because the old memory was simply added in, scaled by the forget gate, the answer is just the forget gate."
+    ]
+   ],
+   "end": 503.253
+  },
+  {
+   "start": 504.003,
+   "sents": [
+    [
+     504.003,
+     509.017,
+     "In the plain RNN, each step back multiplies in the same weight matrix again."
+    ],
+    [
+     509.297,
+     514.865,
+     "Here, each step back is one dial, which the network can learn to hold near one for things that matter."
+    ]
+   ],
+   "end": 514.865
+  },
+  {
+   "start": 515.615,
+   "sents": [
+    [
+     515.615,
+     518.964,
+     "Say the forget gate learns to stay at 0.95."
+    ],
+    [
+     519.244,
+     522.487,
+     "Fifteen steps back, how much of the signal survives?"
+    ],
+    [
+     522.767,
+     524.452,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 524.452,
+   "ask": {
+    "q": "Forget gate 0.95 per step, fifteen steps back: how much signal survives?",
+    "at": 524.452,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 533.202,
+   "sents": [
+    [
+     533.202,
+     538.514,
+     "About 0.46, almost half, against about one percent for the plain RNN."
+    ],
+    [
+     538.794,
+     541.269,
+     "One change, from multiply to add."
+    ],
+    [
+     541.549,
+     543.746,
+     "People call it an error highway."
+    ]
+   ],
+   "end": 543.746
+  },
+  {
+   "start": 544.496,
+   "sents": [
+    [
+     544.496,
+     546.053,
+     "One honest note."
+    ],
+    [
+     546.333,
+     550.685,
+     "The forget gate is at most one, so the signal still fades a little each step."
+    ],
+    [
+     550.965,
+     556.085,
+     "And this is only the path along the belt; the gates also depend on the old hidden state."
+    ]
+   ],
+   "end": 556.085
+  },
+  {
+   "start": 557.385,
+   "sents": [
+    [
+     557.385,
+     563.401,
+     "The whole idea in one picture: steps back through time along the bottom, training signal left up the side."
+    ]
+   ],
+   "end": 563.401
+  },
+  {
+   "start": 564.151,
+   "sents": [
+    [
+     564.151,
+     569.079,
+     "The plain RNN, losing a quarter every step, is all but gone by step fifteen."
+    ],
+    [
+     569.359,
+     571.514,
+     "About 0.01 left."
+    ]
+   ],
+   "end": 571.514
+  },
+  {
+   "start": 572.264,
+   "sents": [
+    [
+     572.264,
+     578.365,
+     "The LSTM belt, with its forget gate at 0.95, still has 0.46 left."
+    ]
+   ],
+   "end": 578.365
+  },
+  {
+   "start": 579.115,
+   "sents": [
+    [
+     579.115,
+     582.721,
+     "These factors are illustrative, not measured from a trained model."
+    ],
+    [
+     583.001,
+     587.843,
+     "The real point is the shape: multiplicative collapse, against a much gentler decay."
+    ]
+   ],
+   "end": 587.843
+  },
+  {
+   "start": 589.143,
+   "sents": [
+    [
+     589.143,
+     593.261,
+     "Let's run a tiny LSTM by hand, with one memory slot."
+    ],
+    [
+     593.541,
+     597.509,
+     "To keep the sums easy, every gate looks only at today's input."
+    ]
+   ],
+   "end": 597.509
+  },
+  {
+   "start": 598.259,
+   "sents": [
+    [
+     598.259,
+     600.285,
+     "Step one, x equals one."
+    ],
+    [
+     600.565,
+     605.472,
+     "Every gate is sigma of two times one, which is sigma of two, 0.881."
+    ],
+    [
+     605.752,
+     609.357,
+     "The candidate is tanh of one, 0.762."
+    ]
+   ],
+   "end": 609.357
+  },
+  {
+   "start": 610.107,
+   "sents": [
+    [
+     610.107,
+     613.243,
+     "The memory starts at zero, so there's nothing to keep."
+    ],
+    [
+     613.523,
+     622.078,
+     "C one is just the input gate times the candidate: 0.881 times 0.762, which is 0.671."
+    ]
+   ],
+   "end": 622.078
+  },
+  {
+   "start": 622.828,
+   "sents": [
+    [
+     622.828,
+     632.961,
+     "And the hidden state: the output gate times tanh of 0.671, which is 0.881 times 0.586, about 0.516."
+    ]
+   ],
+   "end": 632.961
+  },
+  {
+   "start": 634.261,
+   "sents": [
+    [
+     634.261,
+     636.864,
+     "Step two, x equals 0.5."
+    ],
+    [
+     637.144,
+     640.664,
+     "Now the gates are sigma of one, 0.731."
+    ],
+    [
+     640.944,
+     645.637,
+     "The candidate is tanh of 0.5, which is 0.462."
+    ]
+   ],
+   "end": 645.637
+  },
+  {
+   "start": 646.387,
+   "sents": [
+    [
+     646.387,
+     653.065,
+     "Keep part of the old memory: 0.731 times 0.671 is 0.490."
+    ],
+    [
+     653.345,
+     659.339,
+     "Add part of the new: 0.731 times 0.462 is 0.338."
+    ]
+   ],
+   "end": 659.339
+  },
+  {
+   "start": 660.089,
+   "sents": [
+    [
+     660.089,
+     662.884,
+     "So the memory grows to 0.828."
+    ],
+    [
+     663.164,
+     668.711,
+     "Because the forget gate stayed open, most of step one's content survived and blended with today's."
+    ]
+   ],
+   "end": 668.711
+  },
+  {
+   "start": 669.461,
+   "sents": [
+    [
+     669.461,
+     679.679,
+     "The hidden state is 0.731 times tanh of 0.828, which is 0.731 times 0.680, about 0.497."
+    ]
+   ],
+   "end": 679.679
+  },
+  {
+   "start": 680.979,
+   "sents": [
+    [
+     680.979,
+     682.153,
+     "Step three."
+    ],
+    [
+     682.433,
+     686.294,
+     "The cell is carrying 0.828 after two calm steps."
+    ],
+    [
+     686.574,
+     690.521,
+     "Now a sharp negative input arrives: x equals minus one."
+    ],
+    [
+     690.801,
+     692.827,
+     "What will the new memory be?"
+    ],
+    [
+     693.107,
+     694.814,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 694.814,
+   "ask": {
+    "q": "Memory 0.828, then x = −1 with the same weights: roughly what is the new cell state?",
+    "at": 694.814,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 705.564,
+   "sents": [
+    [
+     705.564,
+     706.972,
+     "Almost zero."
+    ],
+    [
+     707.252,
+     711.391,
+     "Every gate is sigma of minus two, just 0.119."
+    ],
+    [
+     711.671,
+     713.804,
+     "The forget gate has nearly shut."
+    ],
+    [
+     714.084,
+     718.649,
+     "The candidate is tanh of minus one, minus 0.762."
+    ]
+   ],
+   "end": 718.649
+  },
+  {
+   "start": 719.399,
+   "sents": [
+    [
+     719.399,
+     724.925,
+     "Keep: 0.119 times 0.828, about 0.0986."
+    ],
+    [
+     725.205,
+     731.989,
+     "Add: 0.119 times minus 0.762, about minus 0.0907."
+    ],
+    [
+     732.269,
+     735.426,
+     "They nearly cancel, leaving 0.008."
+    ]
+   ],
+   "end": 735.426
+  },
+  {
+   "start": 736.176,
+   "sents": [
+    [
+     736.176,
+     742.96,
+     "And the hidden state is 0.119 times tanh of 0.008, about 0.001."
+    ],
+    [
+     743.24,
+     747.656,
+     "One unusual input slammed the gates shut and flushed almost all the memory."
+    ],
+    [
+     747.936,
+     750.581,
+     "That's keep versus discard, in numbers."
+    ]
+   ],
+   "end": 750.581
+  },
+  {
+   "start": 751.881,
+   "sents": [
+    [
+     751.881,
+     753.865,
+     "Your turn, with the same rule."
+    ],
+    [
+     754.145,
+     759.948,
+     "The memory holds 0.5, the input is 0.5, gate weight two, candidate weight one."
+    ],
+    [
+     760.228,
+     767.353,
+     "The gates are 0.731, the candidate 0.462, and the new memory is 0.703."
+    ]
+   ],
+   "end": 767.353
+  },
+  {
+   "start": 768.103,
+   "sents": [
+    [
+     768.103,
+     774.61,
+     "One value is left to you: the hidden state, 0.731 times tanh of 0.703."
+    ],
+    [
+     774.89,
+     779.178,
+     "Tanh of 0.703 is about 0.606."
+    ],
+    [
+     779.458,
+     781.207,
+     "Pause and multiply."
+    ]
+   ],
+   "end": 781.207,
+   "ask": {
+    "q": "0.731 times 0.606: what is the hidden state?",
+    "at": 781.207,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 787.957,
+   "sents": [
+    [
+     787.957,
+     790.176,
+     "About 0.443."
+    ],
+    [
+     790.456,
+     794.275,
+     "Same rule as before: output gate, times tanh of the memory."
+    ]
+   ],
+   "end": 794.275
+  },
+  {
+   "start": 795.025,
+   "sents": [
+    [
+     795.025,
+     800.529,
+     "The lesson's third round: memory 1.0, input minus 0.5, both weights two."
+    ],
+    [
+     800.809,
+     809.235,
+     "The gates fall to 0.269, the candidate is minus 0.762, and the memory drops to 0.064."
+    ],
+    [
+     809.515,
+     812.097,
+     "Most of the stored 1.0 is gone."
+    ]
+   ],
+   "end": 812.097
+  },
+  {
+   "start": 813.397,
+   "sents": [
+    [
+     813.397,
+     818.645,
+     "Now the GRU, the gated recurrent unit, from Cho and colleagues in 2014."
+    ],
+    [
+     818.925,
+     829.399,
+     "If the LSTM keeps a long-term notebook plus a summary card, the GRU keeps one notebook, and decides page by page how much of the old page to keep or overwrite."
+    ]
+   ],
+   "end": 829.399
+  },
+  {
+   "start": 830.149,
+   "sents": [
+    [
+     830.149,
+     831.237,
+     "Two gates."
+    ],
+    [
+     831.517,
+     835.656,
+     "The update gate, z, says how much of the new candidate to blend in."
+    ],
+    [
+     835.936,
+     840.971,
+     "The reset gate, r, says how much of the old state to use when writing that candidate."
+    ]
+   ],
+   "end": 840.971
+  },
+  {
+   "start": 841.721,
+   "sents": [
+    [
+     841.721,
+     844.963,
+     "The candidate uses the old state, partly reset."
+    ],
+    [
+     845.243,
+     849.851,
+     "Then the new state is a blend: one minus z of the old, plus z of the new."
+    ]
+   ],
+   "end": 849.851
+  },
+  {
+   "start": 850.601,
+   "sents": [
+    [
+     850.601,
+     856.297,
+     "That blend is additive again: the old state is added in, not multiplied through the same matrix."
+    ],
+    [
+     856.577,
+     860.567,
+     "The LSTM's trick, with one fused state and one fewer gate."
+    ]
+   ],
+   "end": 860.567
+  },
+  {
+   "start": 861.867,
+   "sents": [
+    [
+     861.867,
+     863.168,
+     "So which one?"
+    ],
+    [
+     863.448,
+     868.504,
+     "The LSTM has three gates plus a cell state: four weight matrices per layer."
+    ],
+    [
+     868.784,
+     874.096,
+     "More parameters, and generally the safer default on bigger datasets or longer sequences."
+    ]
+   ],
+   "end": 874.096
+  },
+  {
+   "start": 874.846,
+   "sents": [
+    [
+     874.846,
+     879.646,
+     "The GRU has two gates and no separate cell state: three weight matrices."
+    ],
+    [
+     879.926,
+     885.217,
+     "Fewer parameters means faster training, and less risk of overfitting on small datasets."
+    ]
+   ],
+   "end": 885.217
+  },
+  {
+   "start": 885.967,
+   "sents": [
+    [
+     885.967,
+     889.444,
+     "Its performance is often comparable to an LSTM."
+    ],
+    [
+     889.724,
+     891.388,
+     "Often, not always."
+    ],
+    [
+     891.668,
+     894.207,
+     "Neither is a strict improvement on the other."
+    ]
+   ],
+   "end": 894.207
+  },
+  {
+   "start": 894.957,
+   "sents": [
+    [
+     894.957,
+     899.586,
+     "Which wins depends on the data and the task, so test both rather than assume."
+    ]
+   ],
+   "end": 899.586
+  },
+  {
+   "start": 900.886,
+   "sents": [
+    [
+     900.886,
+     902.401,
+     "A trading picture."
+    ],
+    [
+     902.681,
+     912.75,
+     "A small LSTM reads the last twenty daily EUR/USD returns, one bar at a time, and reads a next-day direction forecast off the final state, h twenty."
+    ]
+   ],
+   "end": 912.75
+  },
+  {
+   "start": 913.5,
+   "sents": [
+    [
+     913.5,
+     921.116,
+     "A plain feedforward network treats yesterday and twenty days ago as two more independent columns, with no idea which came first."
+    ]
+   ],
+   "end": 921.116
+  },
+  {
+   "start": 921.866,
+   "sents": [
+    [
+     921.866,
+     930.954,
+     "The LSTM reads in order, and its gates can, in principle, learn to hold on to a big early move, rather than treating it as one column among twenty."
+    ]
+   ],
+   "end": 930.954
+  },
+  {
+   "start": 931.704,
+   "sents": [
+    [
+     931.704,
+     938.552,
+     "But whether that beats a well-tuned feedforward or boosted-tree model on the same lags, out of sample, is a separate question."
+    ],
+    [
+     938.832,
+     943.141,
+     "Order mattering in principle is not the same as a model winning in practice."
+    ]
+   ],
+   "end": 943.141
+  },
+  {
+   "start": 944.441,
+   "sents": [
+    [
+     944.441,
+     948.644,
+     "LSTMs were the main sequence tool before 2017."
+    ],
+    [
+     948.924,
+     959.868,
+     "Then attention and transformers, the next lesson, largely took over for long sequences, because attention lets every output look directly at every input instead of relaying step by step."
+    ]
+   ],
+   "end": 959.868
+  },
+  {
+   "start": 960.618,
+   "sents": [
+    [
+     960.618,
+     964.586,
+     "That's a real trade-off, not a sign LSTMs are obsolete."
+    ],
+    [
+     964.866,
+     975.213,
+     "For shorter sequences, for streaming, where ticks or bars arrive one at a time, and for low-compute settings, a well-tuned LSTM or GRU is still a reasonable, current choice."
+    ]
+   ],
+   "end": 975.213
+  },
+  {
+   "start": 975.963,
+   "sents": [
+    [
+     975.963,
+     982.939,
+     "In practice people stack recurrent layers, add dropout between them, or read the sequence both ways, called bidirectional."
+    ],
+    [
+     983.219,
+     987.613,
+     "That only works when the whole sequence is there up front, not on live data."
+    ]
+   ],
+   "end": 987.613
+  },
+  {
+   "start": 988.363,
+   "sents": [
+    [
+     988.363,
+     990.838,
+     "None of these change the gates themselves."
+    ]
+   ],
+   "end": 990.838
+  },
+  {
+   "start": 992.138,
+   "sents": [
+    [
+     992.138,
+     994.314,
+     "Three quiet ways it goes wrong."
+    ],
+    [
+     994.594,
+     998.455,
+     "One: LSTM does not mean immune to vanishing gradients."
+    ],
+    [
+     998.735,
+     1004.645,
+     "Over extremely long sequences memory still degrades, which is the real motivation for attention."
+    ]
+   ],
+   "end": 1004.645
+  },
+  {
+   "start": 1005.395,
+   "sents": [
+    [
+     1005.395,
+     1011.133,
+     "Two: a small financial dataset plus a big recurrent model is a classic overfitting setup."
+    ],
+    [
+     1011.413,
+     1018.965,
+     "An LSTM has many more parameters than a feedforward model on the same window, and price series are short and very noisy."
+    ]
+   ],
+   "end": 1018.965
+  },
+  {
+   "start": 1019.715,
+   "sents": [
+    [
+     1019.715,
+     1021.934,
+     "Three: building the sequence can leak."
+    ],
+    [
+     1022.214,
+     1030.598,
+     "It's easy to include a bar that wasn't available yet at prediction time, especially around data revisions or reporting lags in macro data."
+    ]
+   ],
+   "end": 1030.598
+  },
+  {
+   "start": 1031.898,
+   "sents": [
+    [
+     1031.898,
+     1033.946,
+     "A drill, made up for practice."
+    ],
+    [
+     1034.226,
+     1040.221,
+     "Your small LSTM reads twenty daily EUR/USD returns and forecasts tomorrow's direction."
+    ],
+    [
+     1040.501,
+     1044.533,
+     "On your test period it beats the feedforward network you tried first."
+    ]
+   ],
+   "end": 1044.533
+  },
+  {
+   "start": 1045.283,
+   "sents": [
+    [
+     1045.283,
+     1049.443,
+     "A colleague wants to scale it up: more layers, more units, a longer window."
+    ],
+    [
+     1049.723,
+     1052.027,
+     "Another says switch to a transformer."
+    ],
+    [
+     1052.307,
+     1054.803,
+     "A third says swap in a GRU."
+    ],
+    [
+     1055.083,
+     1056.832,
+     "What's the right next step?"
+    ],
+    [
+     1057.112,
+     1058.733,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1058.733,
+   "ask": {
+    "q": "Scale it up, switch to a transformer, swap in a GRU, or something else?",
+    "at": 1058.733,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1069.483,
+   "sents": [
+    [
+     1069.483,
+     1071.169,
+     "None of those first."
+    ],
+    [
+     1071.449,
+     1074.521,
+     "Scaling up mostly buys more room to fit noise."
+    ],
+    [
+     1074.801,
+     1078.193,
+     "A transformer adds appetite for data, not evidence."
+    ],
+    [
+     1078.473,
+     1083.849,
+     "A GRU is a fair hedge against overfitting, but it's another model choice, not a test."
+    ]
+   ],
+   "end": 1083.849
+  },
+  {
+   "start": 1084.599,
+   "sents": [
+    [
+     1084.599,
+     1087.649,
+     "Instead, re-check the twenty-bar windows for leakage."
+    ],
+    [
+     1087.929,
+     1096.249,
+     "Then run a walk-forward test, training on the past and testing on the next stretch, against ARIMA or boosted trees on the same lags, after costs."
+    ]
+   ],
+   "end": 1096.249
+  },
+  {
+   "start": 1096.999,
+   "sents": [
+    [
+     1096.999,
+     1104.445,
+     "Remember Fischer and Krauss: their LSTM beat a random forest, yet its returns faded sharply after about 2010."
+    ]
+   ],
+   "end": 1104.445
+  },
+  {
+   "start": 1105.745,
+   "sents": [
+    [
+     1105.745,
+     1107.643,
+     "What has this desk found?"
+    ],
+    [
+     1107.923,
+     1110.462,
+     "Nothing, because nothing has been tested."
+    ],
+    [
+     1110.742,
+     1116.225,
+     "The evidence ledger has no entry for recurrent networks, LSTMs or GRUs."
+    ]
+   ],
+   "end": 1116.225
+  },
+  {
+   "start": 1116.975,
+   "sents": [
+    [
+     1116.975,
+     1122.436,
+     "The lesson calls itself a concept page: explained here, not built or tested in this repo."
+    ],
+    [
+     1122.716,
+     1124.785,
+     "We checked, and that still holds."
+    ],
+    [
+     1125.065,
+     1128.969,
+     "There's no LSTM or GRU model anywhere in the code."
+    ]
+   ],
+   "end": 1128.969
+  },
+  {
+   "start": 1129.719,
+   "sents": [
+    [
+     1129.719,
+     1133.687,
+     "So this class shows how the method works, not evidence of an edge."
+    ],
+    [
+     1133.967,
+     1135.845,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1135.845
+  },
+  {
+   "start": 1137.145,
+   "sents": [
+    [
+     1137.145,
+     1138.361,
+     "Let's recap."
+    ],
+    [
+     1138.641,
+     1142.886,
+     "A recurrent network carries a hidden state forward, one step at a time."
+    ],
+    [
+     1143.166,
+     1146.622,
+     "That gives it a sense of order that a feedforward network lacks."
+    ]
+   ],
+   "end": 1146.622
+  },
+  {
+   "start": 1147.372,
+   "sents": [
+    [
+     1147.372,
+     1152.684,
+     "Training multiplies the error by the same weight at every step, so it vanishes or explodes."
+    ],
+    [
+     1152.964,
+     1158.212,
+     "The LSTM's belt adds instead, so one step back costs only the forget gate."
+    ],
+    [
+     1158.492,
+     1161.244,
+     "The GRU does the same with two gates."
+    ]
+   ],
+   "end": 1161.244
+  },
+  {
+   "start": 1161.994,
+   "sents": [
+    [
+     1161.994,
+     1165.45,
+     "And they're still a fair choice for short or streaming sequences."
+    ],
+    [
+     1165.73,
+     1169.079,
+     "But on short, noisy price data they overfit easily."
+    ],
+    [
+     1169.359,
+     1173.263,
+     "So beat a simple baseline, out of sample, before you believe one."
+    ]
+   ],
+   "end": 1173.263
+  },
+  {
+   "start": 1174.013,
+   "sents": [
+    [
+     1174.013,
+     1180.093,
+     "The full lesson has a live calculator and three practice rounds, and next comes attention and transformers."
+    ],
+    [
+     1180.373,
+     1181.803,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1181.803
+  }
+ ]
+}

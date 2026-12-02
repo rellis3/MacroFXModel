@@ -1,0 +1,1814 @@
+{
+ "slug": "variance-risk-premium",
+ "hash": "9a642ab0",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1217.738,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.864,
+     "Let's start with something you already know: home insurance."
+    ],
+    [
+     6.144,
+     8.747,
+     "Every year you pay the insurer a premium."
+    ],
+    [
+     9.027,
+     12.547,
+     "If your house is badly damaged, the insurer pays out."
+    ]
+   ],
+   "end": 12.547
+  },
+  {
+   "start": 13.297,
+   "sents": [
+    [
+     13.297,
+     18.289,
+     "The insurer charges a bit more each year than it expects to pay in claims, on average."
+    ],
+    [
+     18.569,
+     20.851,
+     "That gap is how it stays in business."
+    ],
+    [
+     21.131,
+     24.331,
+     "You're paying for the right to be made whole after a bad year."
+    ]
+   ],
+   "end": 24.331
+  },
+  {
+   "start": 25.081,
+   "sents": [
+    [
+     25.081,
+     29.604,
+     "Now picture an insurer with thirty good years in a row, and wonderful accounts."
+    ],
+    [
+     29.884,
+     33.404,
+     "Then a hurricane takes back a decade of profit in a week."
+    ]
+   ],
+   "end": 33.404
+  },
+  {
+   "start": 34.154,
+   "sents": [
+    [
+     34.154,
+     36.522,
+     "Nothing about the good years was fake."
+    ],
+    [
+     36.802,
+     40.023,
+     "The average was real, and it was the price of the storm."
+    ],
+    [
+     40.303,
+     43.674,
+     "Selling options on a stock index is the same business."
+    ],
+    [
+     43.954,
+     46.898,
+     "And the gap has a name: the variance risk premium."
+    ]
+   ],
+   "end": 46.898
+  },
+  {
+   "start": 48.198,
+   "sents": [
+    [
+     48.198,
+     50.95,
+     "An option's price can be turned into a speed."
+    ],
+    [
+     51.23,
+     55.433,
+     "Implied volatility is the speed of movement an option is priced for."
+    ]
+   ],
+   "end": 55.433
+  },
+  {
+   "start": 56.183,
+   "sents": [
+    [
+     56.183,
+     64.161,
+     "Realised volatility is the speed the market then actually moved, measured from the daily moves that really happened over the same period."
+    ]
+   ],
+   "end": 64.161
+  },
+  {
+   "start": 64.911,
+   "sents": [
+    [
+     64.911,
+     67.386,
+     "You met the VIX in its own class."
+    ],
+    [
+     67.666,
+     72.317,
+     "It's the thirty-day implied volatility of S&P 500 options."
+    ]
+   ],
+   "end": 72.317
+  },
+  {
+   "start": 73.067,
+   "sents": [
+    [
+     73.067,
+     78.336,
+     "For S&P 500 options, the first has on average been higher than the second."
+    ],
+    [
+     78.616,
+     86.211,
+     "In one-month windows from 1990 to late 2025, the VIX averaged 19.3."
+    ],
+    [
+     86.491,
+     89.307,
+     "The index then realised 15.4."
+    ],
+    [
+     89.587,
+     92.253,
+     "That's a gap of about 3.9 points."
+    ]
+   ],
+   "end": 92.253
+  },
+  {
+   "start": 93.553,
+   "sents": [
+    [
+     93.553,
+     96.092,
+     "Here's the whole idea in one picture."
+    ],
+    [
+     96.372,
+     98.121,
+     "Each bar counts months."
+    ],
+    [
+     98.401,
+     102.711,
+     "Across the bottom is implied minus realised volatility, in points."
+    ],
+    [
+     102.991,
+     106.34,
+     "To the right of zero, the seller of the insurance was paid."
+    ]
+   ],
+   "end": 106.34
+  },
+  {
+   "start": 107.09,
+   "sents": [
+    [
+     107.09,
+     109.586,
+     "Most of the weight sits on the green side."
+    ],
+    [
+     109.866,
+     115.135,
+     "In 364 of 431 months, the seller came out ahead."
+    ],
+    [
+     115.415,
+     117.762,
+     "That's 84.5%."
+    ]
+   ],
+   "end": 117.762
+  },
+  {
+   "start": 118.512,
+   "sents": [
+    [
+     118.512,
+     119.835,
+     "Now look left."
+    ],
+    [
+     120.115,
+     123.123,
+     "There are 67 months where the seller lost."
+    ],
+    [
+     123.403,
+     125.92,
+     "The bars are thin, but the tail is long."
+    ],
+    [
+     126.2,
+     128.867,
+     "Six months lost by more than twenty points."
+    ]
+   ],
+   "end": 128.867
+  },
+  {
+   "start": 129.617,
+   "sents": [
+    [
+     129.617,
+     132.689,
+     "A few months cost far more than a typical month earns."
+    ],
+    [
+     132.969,
+     135.187,
+     "That's the whole story of this class."
+    ]
+   ],
+   "end": 135.187
+  },
+  {
+   "start": 136.487,
+   "sents": [
+    [
+     136.487,
+     138.962,
+     "Now, where does the seller's profit come from?"
+    ],
+    [
+     139.242,
+     144.127,
+     "Take a straddle: a call plus a put at the same strike, the fixed price in the contract."
+    ],
+    [
+     144.407,
+     148.077,
+     "Whichever way the price moves, it pays out the distance moved."
+    ]
+   ],
+   "end": 148.077
+  },
+  {
+   "start": 148.827,
+   "sents": [
+    [
+     148.827,
+     157.061,
+     "What the seller collects, the premium, is roughly a number, times the implied volatility, times the square root of the time to expiry, times the price."
+    ]
+   ],
+   "end": 157.061
+  },
+  {
+   "start": 157.811,
+   "sents": [
+    [
+     157.811,
+     163.955,
+     "That number is about 0.8: really the square root of two over pi, about 0.798."
+    ],
+    [
+     164.235,
+     169.825,
+     "It's the average size of a normal random move, so it turns a volatility into an average move."
+    ]
+   ],
+   "end": 169.825
+  },
+  {
+   "start": 170.575,
+   "sents": [
+    [
+     170.575,
+     173.668,
+     "At expiry the seller pays out the distance moved."
+    ],
+    [
+     173.948,
+     181.692,
+     "If the market then moves at its realised volatility, the average payout has the same form, with realised in place of implied."
+    ]
+   ],
+   "end": 181.692
+  },
+  {
+   "start": 182.442,
+   "sents": [
+    [
+     182.442,
+     184.383,
+     "Subtract one from the other."
+    ],
+    [
+     184.663,
+     192.557,
+     "The seller's average profit is 0.8, times the square root of time, times the price, times the gap between implied and realised."
+    ]
+   ],
+   "end": 192.557
+  },
+  {
+   "start": 193.307,
+   "sents": [
+    [
+     193.307,
+     195.675,
+     "On average that gap is positive."
+    ],
+    [
+     195.955,
+     198.856,
+     "In any one month, it can be large and negative."
+    ]
+   ],
+   "end": 198.856
+  },
+  {
+   "start": 200.156,
+   "sents": [
+    [
+     200.156,
+     201.756,
+     "Now real numbers."
+    ],
+    [
+     202.036,
+     209.161,
+     "Spot, today's price, is 100, with thirty days to expiry, so T is 30 over 365."
+    ],
+    [
+     209.441,
+     213.196,
+     "The straddle is priced at 20% implied volatility."
+    ]
+   ],
+   "end": 213.196
+  },
+  {
+   "start": 213.946,
+   "sents": [
+    [
+     213.946,
+     219.343,
+     "Using the exact Black-Scholes price, the seller collects 4.57% of spot."
+    ]
+   ],
+   "end": 219.343
+  },
+  {
+   "start": 220.093,
+   "sents": [
+    [
+     220.093,
+     222.824,
+     "Say the market then moves at 15%."
+    ],
+    [
+     223.104,
+     227.883,
+     "The average payout is the same formula at 15: 3.43%."
+    ]
+   ],
+   "end": 227.883
+  },
+  {
+   "start": 228.633,
+   "sents": [
+    [
+     228.633,
+     235.737,
+     "So the seller's average profit is 4.57 minus 3.43, which is 1.14% of spot."
+    ],
+    [
+     236.017,
+     242.651,
+     "The quick formula agrees: 0.798, times 0.2867, times 0.05."
+    ]
+   ],
+   "end": 242.651
+  },
+  {
+   "start": 243.401,
+   "sents": [
+    [
+     243.401,
+     252.724,
+     "The break-even range at expiry is 4.57% either side of spot: from 95.43 to 104.57."
+    ],
+    [
+     253.004,
+     255.649,
+     "Finish inside it, and the seller keeps money."
+    ]
+   ],
+   "end": 255.649
+  },
+  {
+   "start": 256.949,
+   "sents": [
+    [
+     256.949,
+     258.059,
+     "Your turn."
+    ],
+    [
+     258.339,
+     265.784,
+     "Implied is 24, realised is 20, and there are thirty days, so the square root of T is still 0.2867."
+    ],
+    [
+     266.064,
+     269.84,
+     "Roughly what is the seller's average profit, as a share of spot?"
+    ],
+    [
+     270.12,
+     271.805,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 271.805,
+   "ask": {
+    "q": "Implied 24, realised 20, 30 days (√T = 0.2867). What is the seller's average profit, as a % of spot?",
+    "at": 271.805,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 279.555,
+   "sents": [
+    [
+     279.555,
+     281.795,
+     "About 0.92%."
+    ],
+    [
+     282.075,
+     287.579,
+     "That's 0.798, times 0.2867, times 0.04."
+    ],
+    [
+     287.859,
+     294.281,
+     "In variance terms the gap is 24 squared minus 20 squared, which is 176 points."
+    ]
+   ],
+   "end": 294.281
+  },
+  {
+   "start": 295.031,
+   "sents": [
+    [
+     295.031,
+     297.164,
+     "And time works as a square root."
+    ],
+    [
+     297.444,
+     304.228,
+     "A six-point gap over only fifteen days pays just under 1%, less than a five-point gap over thirty days."
+    ]
+   ],
+   "end": 304.228
+  },
+  {
+   "start": 305.528,
+   "sents": [
+    [
+     305.528,
+     307.789,
+     "Here's a cleaner way to see the gap."
+    ],
+    [
+     308.069,
+     310.459,
+     "Variance is volatility squared."
+    ],
+    [
+     310.739,
+     319.037,
+     "A variance swap is a contract where, at the end, one side pays the other the difference between realised variance and a fixed price agreed at the start."
+    ]
+   ],
+   "end": 319.037
+  },
+  {
+   "start": 319.787,
+   "sents": [
+    [
+     319.787,
+     323.883,
+     "N is the variance notional: the money paid per point of variance."
+    ],
+    [
+     324.163,
+     328.345,
+     "Sigma squared is the realised variance over the life of the contract."
+    ],
+    [
+     328.625,
+     331.675,
+     "And K is the variance strike, the fixed price."
+    ]
+   ],
+   "end": 331.675
+  },
+  {
+   "start": 332.425,
+   "sents": [
+    [
+     332.425,
+     337.353,
+     "The swap costs nothing to enter, so its strike is the market's price for future variance."
+    ],
+    [
+     337.633,
+     341.452,
+     "Carr and Wu showed it can be built from options across many strikes."
+    ],
+    [
+     341.732,
+     347.577,
+     "The VIX uses the same idea: it's the thirty-day variance strike, quoted as a volatility."
+    ]
+   ],
+   "end": 347.577
+  },
+  {
+   "start": 348.327,
+   "sents": [
+    [
+     348.327,
+     351.698,
+     "So the variance risk premium has a precise definition."
+    ],
+    [
+     351.978,
+     356.906,
+     "It's the market's price of variance, minus the variance that then arrives, on average."
+    ],
+    [
+     357.186,
+     360.621,
+     "Roughly, implied variance minus realised variance."
+    ]
+   ],
+   "end": 360.621
+  },
+  {
+   "start": 361.371,
+   "sents": [
+    [
+     361.371,
+     363.12,
+     "A note on signs."
+    ],
+    [
+     363.4,
+     368.541,
+     "Carr and Wu quote realised minus the swap rate, which is negative when sellers are paid."
+    ],
+    [
+     368.821,
+     373.579,
+     "We use implied minus realised, so a positive number means the seller was paid."
+    ]
+   ],
+   "end": 373.579
+  },
+  {
+   "start": 374.879,
+   "sents": [
+    [
+     374.879,
+     380.148,
+     "Volatility is quoted in points: 20% implied volatility is 20 points."
+    ],
+    [
+     380.428,
+     383.564,
+     "Variance is the square, so the same gap looks bigger."
+    ]
+   ],
+   "end": 383.564
+  },
+  {
+   "start": 384.314,
+   "sents": [
+    [
+     384.314,
+     388.474,
+     "Twenty implied against fifteen realised is 5 volatility points."
+    ],
+    [
+     388.754,
+     394.535,
+     "In variance, it's 400 minus 225: 175 points."
+    ]
+   ],
+   "end": 394.535
+  },
+  {
+   "start": 395.285,
+   "sents": [
+    [
+     395.285,
+     397.12,
+     "Now the bad way round."
+    ],
+    [
+     397.4,
+     401.773,
+     "A realised 30 against 20 implied is only 10 points the wrong way."
+    ],
+    [
+     402.053,
+     406.491,
+     "In variance, it's 900 minus 400: 500 points."
+    ]
+   ],
+   "end": 406.491
+  },
+  {
+   "start": 407.241,
+   "sents": [
+    [
+     407.241,
+     410.142,
+     "Variance punishes large moves quadratically."
+    ],
+    [
+     410.422,
+     413.878,
+     "It's how a variance swap pays, and it's how the losses scale."
+    ]
+   ],
+   "end": 413.878
+  },
+  {
+   "start": 415.178,
+   "sents": [
+    [
+     415.178,
+     416.927,
+     "Back to the straddle seller."
+    ],
+    [
+     417.207,
+     421.111,
+     "In one month, the profit is the premium minus the distance moved."
+    ],
+    [
+     421.391,
+     425.743,
+     "The distance is never negative, so the profit can never be more than the premium."
+    ]
+   ],
+   "end": 425.743
+  },
+  {
+   "start": 426.493,
+   "sents": [
+    [
+     426.493,
+     428.605,
+     "But the distance has no ceiling."
+    ],
+    [
+     428.885,
+     436.459,
+     "If the index falls 10%, the seller pays 10: 4.57 minus 10 is minus 5.43%."
+    ],
+    [
+     436.739,
+     440.451,
+     "A 15% fall gives minus 10.43%."
+    ]
+   ],
+   "end": 440.451
+  },
+  {
+   "start": 441.201,
+   "sents": [
+    [
+     441.201,
+     446.193,
+     "One such month undoes about nine average months of 1.14%."
+    ]
+   ],
+   "end": 446.193
+  },
+  {
+   "start": 446.943,
+   "sents": [
+    [
+     446.943,
+     448.372,
+     "Here's a question."
+    ],
+    [
+     448.652,
+     453.495,
+     "A strategy wins in 85% of months, and its average is positive."
+    ],
+    [
+     453.775,
+     455.993,
+     "Why can it still ruin an account?"
+    ],
+    [
+     456.273,
+     457.895,
+     "Pause and decide."
+    ]
+   ],
+   "end": 457.895,
+   "ask": {
+    "q": "A strategy wins in 85% of months and has a positive average. Why can it still ruin an account?",
+    "at": 457.895,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 465.645,
+   "sents": [
+    [
+     465.645,
+     468.269,
+     "Because gains are capped and losses aren't."
+    ],
+    [
+     468.549,
+     475.397,
+     "A few losing months can be many times the typical gain, and margin calls can end the trade before the average arrives."
+    ],
+    [
+     475.677,
+     479.645,
+     "The hit rate says how often you win, not how much you lose when you don't."
+    ]
+   ],
+   "end": 479.645
+  },
+  {
+   "start": 480.945,
+   "sents": [
+    [
+     480.945,
+     484.486,
+     "The lesson runs a toy simulation: a model, not data."
+    ],
+    [
+     484.766,
+     488.627,
+     "Each month, you sell a one-month straddle at 19% implied."
+    ],
+    [
+     488.907,
+     495.755,
+     "Ordinary movement is 14%, with a 2% chance each month of a crash where the index falls 15%."
+    ]
+   ],
+   "end": 495.755
+  },
+  {
+   "start": 496.505,
+   "sents": [
+    [
+     496.505,
+     499.385,
+     "The thin lines are single simulated lives."
+    ],
+    [
+     499.665,
+     501.671,
+     "The green line is the median."
+    ],
+    [
+     501.951,
+     509.588,
+     "The median looks like a business: on average, plus 0.89% a month, and 70.6% of months make money."
+    ]
+   ],
+   "end": 509.588
+  },
+  {
+   "start": 510.338,
+   "sents": [
+    [
+     510.338,
+     515.522,
+     "But the thin lines show what living one of them is like: long climbs, then sudden steps down."
+    ],
+    [
+     515.802,
+     518.661,
+     "A drawdown is the fall from a previous high."
+    ],
+    [
+     518.941,
+     527.303,
+     "The median worst drawdown over ten years is 16.9%, and one path in ten does worse than 26.7%."
+    ]
+   ],
+   "end": 527.303
+  },
+  {
+   "start": 528.603,
+   "sents": [
+    [
+     528.603,
+     532.891,
+     "Now keep exactly the same edge and the same months, and triple the size."
+    ]
+   ],
+   "end": 532.891
+  },
+  {
+   "start": 533.641,
+   "sents": [
+    [
+     533.641,
+     536.031,
+     "The median path looks even nicer."
+    ],
+    [
+     536.311,
+     540.364,
+     "But more than four paths in ten fall by half at some point along the way."
+    ]
+   ],
+   "end": 540.364
+  },
+  {
+   "start": 541.114,
+   "sents": [
+    [
+     541.114,
+     544.271,
+     "Set the crash chance to zero, and the drawdowns shrink."
+    ],
+    [
+     544.551,
+     548.199,
+     "That's exactly the part of the world you can't observe in advance."
+    ],
+    [
+     548.479,
+     552.49,
+     "Size comes from the worst case you can survive, not from the average."
+    ]
+   ],
+   "end": 552.49
+  },
+  {
+   "start": 553.79,
+   "sents": [
+    [
+     553.79,
+     557.267,
+     "The research on this is old, and consistent in direction."
+    ],
+    [
+     557.547,
+     568.982,
+     "Carr and Wu, in 2009, found the premium in the seller's favour for the S&P 500, the S&P 100 and the Dow, and smaller for the Nasdaq 100 and most single stocks."
+    ]
+   ],
+   "end": 568.982
+  },
+  {
+   "start": 569.732,
+   "sents": [
+    [
+     569.732,
+     578.436,
+     "Coval and Shumway, in 2001, found that buyers of at-the-money straddles on the S&P 500 lost about 3% a week on average."
+    ],
+    [
+     578.716,
+     584.647,
+     "Bondarenko found S&P 500 puts look too expensive for standard pricing models."
+    ]
+   ],
+   "end": 584.647
+  },
+  {
+   "start": 585.397,
+   "sents": [
+    [
+     585.397,
+     589.642,
+     "Bakshi and Kapadia found hedged index option buyers lose on average."
+    ],
+    [
+     589.922,
+     594.85,
+     "Bollerslev, Tauchen and Zhou found the gap helps predict stock returns over a few months."
+    ]
+   ],
+   "end": 594.85
+  },
+  {
+   "start": 595.6,
+   "sents": [
+    [
+     595.6,
+     604.389,
+     "And Christensen and Prabhala found implied volatility forecasts realised volatility better than past volatility does, though it's a biased forecast."
+    ]
+   ],
+   "end": 604.389
+  },
+  {
+   "start": 605.689,
+   "sents": [
+    [
+     605.689,
+     619.087,
+     "The lesson's own count used daily closes of the VIX and the S&P 500, from 1990 to late 2025, cut into 431 separate windows of 21 trading days."
+    ]
+   ],
+   "end": 619.087
+  },
+  {
+   "start": 619.837,
+   "sents": [
+    [
+     619.837,
+     623.058,
+     "Average VIX at the start: 19.3."
+    ],
+    [
+     623.338,
+     627.519,
+     "Average realised over the next 21 days: 15.4."
+    ],
+    [
+     627.799,
+     632.898,
+     "The average gap is plus 3.9 points, and the median is plus 4.6."
+    ],
+    [
+     633.178,
+     638.298,
+     "Implied beat realised in 364 of the 431."
+    ]
+   ],
+   "end": 638.298
+  },
+  {
+   "start": 639.048,
+   "sents": [
+    [
+     639.048,
+     644.616,
+     "Realised beat implied by more than ten points in 12 windows, and by more than twenty in 6."
+    ],
+    [
+     644.896,
+     649.205,
+     "The average gap in variance points is about plus 101."
+    ]
+   ],
+   "end": 649.205
+  },
+  {
+   "start": 649.955,
+   "sents": [
+    [
+     649.955,
+     659.086,
+     "And the five worst windows lost 17,316 variance points: 57% of all the losses, and 23% of all the gains."
+    ],
+    [
+     659.366,
+     665.211,
+     "It's a rough check, not research grade, because the VIX isn't exactly an at-the-money volatility."
+    ]
+   ],
+   "end": 665.211
+  },
+  {
+   "start": 666.511,
+   "sents": [
+    [
+     666.511,
+     672.037,
+     "Each window is a dot: the VIX at the start across, realised volatility afterwards up."
+    ],
+    [
+     672.317,
+     674.962,
+     "Below the diagonal, the seller was paid."
+    ]
+   ],
+   "end": 674.962
+  },
+  {
+   "start": 675.712,
+   "sents": [
+    [
+     675.712,
+     680.021,
+     "In the lesson's chart, the cloud of dots sits under the line almost everywhere."
+    ],
+    [
+     680.301,
+     684.653,
+     "The average window sits here: 19.3, then 15.4."
+    ]
+   ],
+   "end": 684.653
+  },
+  {
+   "start": 685.403,
+   "sents": [
+    [
+     685.403,
+     689.649,
+     "The red dots above the line are few, and some are a very long way above it."
+    ],
+    [
+     689.929,
+     693.577,
+     "October 2008: 45, then 82."
+    ],
+    [
+     693.857,
+     697.334,
+     "March 2020: 54, then 89."
+    ],
+    [
+     697.614,
+     703.694,
+     "And February 2020 began with a VIX of only 15, then realised 51."
+    ]
+   ],
+   "end": 703.694
+  },
+  {
+   "start": 704.444,
+   "sents": [
+    [
+     704.444,
+     706.343,
+     "So read this carefully."
+    ],
+    [
+     706.623,
+     712.297,
+     "It's one market, one 35-year history, and the red dots are dominated by two crises."
+    ],
+    [
+     712.577,
+     715.18,
+     "If a bigger one arrives, the average moves."
+    ],
+    [
+     715.46,
+     719.513,
+     "If none had arrived, the premium would look larger and safer than it is."
+    ]
+   ],
+   "end": 719.513
+  },
+  {
+   "start": 720.813,
+   "sents": [
+    [
+     720.813,
+     725.528,
+     "A premium that big needs an explanation, or someone would sell it until it vanished."
+    ],
+    [
+     725.808,
+     728.133,
+     "So think of the insurance picture."
+    ],
+    [
+     728.413,
+     731.635,
+     "Why would buyers happily pay more than the average payout?"
+    ],
+    [
+     731.915,
+     733.643,
+     "Try to give two reasons."
+    ],
+    [
+     733.923,
+     735.544,
+     "Pause and decide."
+    ]
+   ],
+   "end": 735.544,
+   "ask": {
+    "q": "Why would option buyers pay more than the average payout? Give two reasons.",
+    "at": 735.544,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 743.294,
+   "sents": [
+    [
+     743.294,
+     745.641,
+     "Reason one: demand for protection."
+    ],
+    [
+     745.921,
+     750.635,
+     "Portfolio managers and pension funds buy index puts to cap their losses."
+    ],
+    [
+     750.915,
+     755.737,
+     "They aren't fussy about the price, because the alternative is explaining a large loss."
+    ]
+   ],
+   "end": 755.737
+  },
+  {
+   "start": 756.487,
+   "sents": [
+    [
+     756.487,
+     758.364,
+     "Reason two: dealer risk."
+    ],
+    [
+     758.644,
+     765.364,
+     "The dealer who sells you the option hedges by trading the underlying, which only works perfectly if prices move smoothly."
+    ],
+    [
+     765.644,
+     770.252,
+     "When prices jump, or gap overnight, the hedge slips, and the dealer charges for that."
+    ]
+   ],
+   "end": 770.252
+  },
+  {
+   "start": 771.002,
+   "sents": [
+    [
+     771.002,
+     773.733,
+     "Reason three: it pays out in bad times."
+    ],
+    [
+     774.013,
+     778.343,
+     "As the VIX class showed, volatility tends to rise when stocks fall."
+    ],
+    [
+     778.623,
+     782.762,
+     "So a variance buyer gains exactly when the rest of their wealth is falling."
+    ],
+    [
+     783.042,
+     787.287,
+     "That's what insurance is, and insurance costs more than its average payout."
+    ]
+   ],
+   "end": 787.287
+  },
+  {
+   "start": 788.037,
+   "sents": [
+    [
+     788.037,
+     789.723,
+     "Reason four: jumps."
+    ],
+    [
+     790.003,
+     795.848,
+     "Black-Scholes assumes smooth paths, real prices sometimes gap, and no hedge works against a gap."
+    ],
+    [
+     796.128,
+     798.731,
+     "The premium includes a price for that risk."
+    ]
+   ],
+   "end": 798.731
+  },
+  {
+   "start": 799.481,
+   "sents": [
+    [
+     799.481,
+     803.107,
+     "Each reason is pay for carrying a specific, unpleasant risk."
+    ],
+    [
+     803.387,
+     806.033,
+     "So the premium is compensation for a tail."
+    ],
+    [
+     806.313,
+     808.681,
+     "It isn't a mispricing you can lock in."
+    ]
+   ],
+   "end": 808.681
+  },
+  {
+   "start": 809.981,
+   "sents": [
+    [
+     809.981,
+     812.413,
+     "The premium isn't a law of nature."
+    ],
+    [
+     812.693,
+     818.474,
+     "Carr and Wu found it smaller for most of the single stocks in their sample than for the major indices."
+    ]
+   ],
+   "end": 818.474
+  },
+  {
+   "start": 819.224,
+   "sents": [
+    [
+     819.224,
+     828.547,
+     "Driessen, Maenhout and Vilkov trace the index premium largely to the price of correlation risk, the risk that stocks move together, not to single-stock variance."
+    ]
+   ],
+   "end": 828.547
+  },
+  {
+   "start": 829.297,
+   "sents": [
+    [
+     829.297,
+     835.825,
+     "FX variance premia are studied separately, and are generally smaller and less consistent than the equity-index one."
+    ]
+   ],
+   "end": 835.825
+  },
+  {
+   "start": 836.575,
+   "sents": [
+    [
+     836.575,
+     838.516,
+     "And it varies through time."
+    ],
+    [
+     838.796,
+     842.679,
+     "The gap is bigger after volatility spikes, but so is the risk."
+    ]
+   ],
+   "end": 842.679
+  },
+  {
+   "start": 843.979,
+   "sents": [
+    [
+     843.979,
+     845.877,
+     "Here's how it actually happened."
+    ],
+    [
+     846.157,
+     854.669,
+     "On 19 February 2020, the S&P 500 closed at a record, 3,386.15."
+    ],
+    [
+     854.949,
+     857.701,
+     "The VIX closed at 14.38."
+    ]
+   ],
+   "end": 857.701
+  },
+  {
+   "start": 858.451,
+   "sents": [
+    [
+     858.451,
+     862.334,
+     "On 10 February, the VIX had stood at 15.04."
+    ],
+    [
+     862.614,
+     868.673,
+     "A thirty-day straddle priced at that volatility cost about 3.4% of the index level."
+    ]
+   ],
+   "end": 868.673
+  },
+  {
+   "start": 869.423,
+   "sents": [
+    [
+     869.423,
+     872.132,
+     "Then Covid-19 spread outside China."
+    ],
+    [
+     872.412,
+     876.465,
+     "On 11 March, the World Health Organization called it a pandemic."
+    ],
+    [
+     876.745,
+     885.001,
+     "The index fell 7.6% on 9 March, 9.5% on 12 March, and 12.0% on 16 March."
+    ]
+   ],
+   "end": 885.001
+  },
+  {
+   "start": 885.751,
+   "sents": [
+    [
+     885.751,
+     894.349,
+     "The VIX closed at 82.69 on 16 March, the highest close in Cboe's daily history from 1990."
+    ],
+    [
+     894.629,
+     903.546,
+     "By 23 March the index was 33.9% below its February peak, and realised volatility had run at about 84%."
+    ]
+   ],
+   "end": 903.546
+  },
+  {
+   "start": 904.296,
+   "sents": [
+    [
+     904.296,
+     917.16,
+     "A seller on 10 February collected about 3.4% and paid out about 18.2%: a loss of roughly 15% of the index, about 13 months of the 1.14% average gain."
+    ],
+    [
+     917.44,
+     922.048,
+     "That treats the VIX as an at-the-money volatility, which it isn't exactly."
+    ]
+   ],
+   "end": 922.048
+  },
+  {
+   "start": 923.348,
+   "sents": [
+    [
+     923.348,
+     925.097,
+     "Here's a tempting rule."
+    ],
+    [
+     925.377,
+     929.388,
+     "The VIX is high, so the premium is bigger, so selling is safer."
+    ],
+    [
+     929.668,
+     931.289,
+     "Is that a good rule?"
+    ],
+    [
+     931.569,
+     933.191,
+     "Pause and decide."
+    ]
+   ],
+   "end": 933.191,
+   "ask": {
+    "q": "\"The VIX is high, so selling options is safer.\" Good rule or poor rule?",
+    "at": 933.191,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 940.941,
+   "sents": [
+    [
+     940.941,
+     945.25,
+     "It's a poor rule, because the premium and the risk both rise after a spike."
+    ],
+    [
+     945.53,
+     950.202,
+     "The largest positive gap in our count came after the 2008 spike."
+    ],
+    [
+     950.482,
+     958.375,
+     "A window starting in December 2008 had a VIX of 60.7, then realised only 35.8."
+    ]
+   ],
+   "end": 958.375
+  },
+  {
+   "start": 959.125,
+   "sents": [
+    [
+     959.125,
+     968.192,
+     "But the window that started on 11 March 2020 began with the VIX already at 53.9, and went on to realise 89."
+    ],
+    [
+     968.472,
+     971.523,
+     "High implied volatility has gone both ways."
+    ]
+   ],
+   "end": 971.523
+  },
+  {
+   "start": 972.273,
+   "sents": [
+    [
+     972.273,
+     975.217,
+     "And the average assumes you're still there to collect it."
+    ],
+    [
+     975.497,
+     980.958,
+     "Margin requirements rise with volatility, asking for money at exactly the wrong time."
+    ],
+    [
+     981.238,
+     983.99,
+     "Your account lives one path, not the average."
+    ]
+   ],
+   "end": 983.99
+  },
+  {
+   "start": 985.29,
+   "sents": [
+    [
+     985.29,
+     988.319,
+     "It's 3 November 2017."
+    ],
+    [
+     988.599,
+     993.463,
+     "You've sold a one-month straddle every month for two years, and every month made money."
+    ],
+    [
+     993.743,
+     999.525,
+     "Today the VIX closes at 9.14, the lowest close in Cboe's history."
+    ]
+   ],
+   "end": 999.525
+  },
+  {
+   "start": 1000.275,
+   "sents": [
+    [
+     1000.275,
+     1009.171,
+     "A thirty-day straddle at that volatility pays only about 2.1% of the index: the thinnest pay on offer, against a tail as large as ever."
+    ],
+    [
+     1009.451,
+     1016.512,
+     "The lesson's answer is to keep size set by the worst month you could survive, and consider capping the tail with bought options."
+    ]
+   ],
+   "end": 1016.512
+  },
+  {
+   "start": 1017.262,
+   "sents": [
+    [
+     1017.262,
+     1018.777,
+     "Here's what happened."
+    ],
+    [
+     1019.057,
+     1024.262,
+     "On 2 February 2018, the VIX closed at 17.31."
+    ],
+    [
+     1024.542,
+     1034.526,
+     "On Monday 5 February it closed at 37.32, up 115.6% in a day, and the S&P 500 fell 4.1%."
+    ]
+   ],
+   "end": 1034.526
+  },
+  {
+   "start": 1035.276,
+   "sents": [
+    [
+     1035.276,
+     1044.279,
+     "Realised volatility over the next 21 trading days was about 25%, against about 7% across 2017."
+    ],
+    [
+     1044.559,
+     1046.735,
+     "One episode can't prove a rule."
+    ],
+    [
+     1047.015,
+     1052.348,
+     "It shows the shape: calm months paid small amounts, then a few days took back many months of them."
+    ]
+   ],
+   "end": 1052.348
+  },
+  {
+   "start": 1053.648,
+   "sents": [
+    [
+     1053.648,
+     1055.483,
+     "Who deals with this premium?"
+    ],
+    [
+     1055.763,
+     1059.795,
+     "Dealers and market makers sit on the other side of end-user demand."
+    ],
+    [
+     1060.075,
+     1064.917,
+     "They earn it as part of the spread, and manage the tail with hedges and limits, not hope."
+    ]
+   ],
+   "end": 1064.917
+  },
+  {
+   "start": 1065.667,
+   "sents": [
+    [
+     1065.667,
+     1074.179,
+     "Systematic volatility funds sell index options on a schedule, size them against a loss budget, and often buy cheap far-out options as a floor."
+    ]
+   ],
+   "end": 1074.179
+  },
+  {
+   "start": 1074.929,
+   "sents": [
+    [
+     1074.929,
+     1084.423,
+     "Index products like the Cboe S&P 500 PutWrite and BuyWrite indices sell options systematically, and are used as benchmarks for the idea."
+    ]
+   ],
+   "end": 1084.423
+  },
+  {
+   "start": 1085.173,
+   "sents": [
+    [
+     1085.173,
+     1089.631,
+     "Funds and companies that need protection pay it, as a cost of insurance."
+    ],
+    [
+     1089.911,
+     1094.455,
+     "Retail traders most often meet it as covered calls and cash-secured puts."
+    ]
+   ],
+   "end": 1094.455
+  },
+  {
+   "start": 1095.205,
+   "sents": [
+    [
+     1095.205,
+     1100.944,
+     "On our desk, the FX and Gold Vol-Carry Backtester computes the same gap for FX and gold."
+    ],
+    [
+     1101.224,
+     1104.104,
+     "This lesson makes no claim about what it finds."
+    ]
+   ],
+   "end": 1104.104
+  },
+  {
+   "start": 1105.404,
+   "sents": [
+    [
+     1105.404,
+     1107.281,
+     "Now the common pitfalls."
+    ],
+    [
+     1107.561,
+     1110.057,
+     "One: confusing the hit rate with the edge."
+    ],
+    [
+     1110.337,
+     1115.969,
+     "Winning in 85% of months is compatible with a small, or even negative, total."
+    ]
+   ],
+   "end": 1115.969
+  },
+  {
+   "start": 1116.719,
+   "sents": [
+    [
+     1116.719,
+     1118.661,
+     "Two: sizing by the average."
+    ],
+    [
+     1118.941,
+     1121.799,
+     "Size comes from the worst case you can survive."
+    ],
+    [
+     1122.079,
+     1125.45,
+     "Three: treating a high VIX as a safe moment to sell."
+    ],
+    [
+     1125.73,
+     1130.039,
+     "Our own count has windows that started above 50 and still lost badly."
+    ]
+   ],
+   "end": 1130.039
+  },
+  {
+   "start": 1130.789,
+   "sents": [
+    [
+     1130.789,
+     1133.584,
+     "Four: counting the gap in points as the profit."
+    ],
+    [
+     1133.864,
+     1139.773,
+     "The profit is the gap, times root time, times about 0.8, before spreads, commissions and margin."
+    ],
+    [
+     1140.053,
+     1143.765,
+     "At edges of about 1% a month, those costs aren't small."
+    ]
+   ],
+   "end": 1143.765
+  },
+  {
+   "start": 1144.515,
+   "sents": [
+    [
+     1144.515,
+     1146.649,
+     "Five: assuming it carries over."
+    ],
+    [
+     1146.929,
+     1152.689,
+     "An equity-index premium doesn't tell you the size of an FX, rate or single-stock premium."
+    ],
+    [
+     1152.969,
+     1155.465,
+     "Measure it for what you trade, net of costs."
+    ]
+   ],
+   "end": 1155.465
+  },
+  {
+   "start": 1156.215,
+   "sents": [
+    [
+     1156.215,
+     1158.348,
+     "And what this lesson does not say."
+    ],
+    [
+     1158.628,
+     1163.535,
+     "It doesn't say selling options is a good idea for you, or that the premium is constant."
+    ],
+    [
+     1163.815,
+     1169.276,
+     "And it doesn't say high implied volatility is a signal to sell, or low a signal to buy."
+    ]
+   ],
+   "end": 1169.276
+  },
+  {
+   "start": 1170.576,
+   "sents": [
+    [
+     1170.576,
+     1171.792,
+     "Let's recap."
+    ],
+    [
+     1172.072,
+     1176.872,
+     "The variance risk premium is the gap between implied and realised volatility."
+    ],
+    [
+     1177.152,
+     1186.261,
+     "For S&P 500 options it's been positive on average: the VIX averaged 19.3, then the index realised 15.4."
+    ]
+   ],
+   "end": 1186.261
+  },
+  {
+   "start": 1187.011,
+   "sents": [
+    [
+     1187.011,
+     1189.486,
+     "It's insurance pricing, not a loophole."
+    ],
+    [
+     1189.766,
+     1195.441,
+     "Investors demand protection, dealers can't hedge jumps, and volatility rises when stocks fall."
+    ]
+   ],
+   "end": 1195.441
+  },
+  {
+   "start": 1196.191,
+   "sents": [
+    [
+     1196.191,
+     1198.409,
+     "And the average hides a left tail."
+    ],
+    [
+     1198.689,
+     1204.769,
+     "Gains are capped at the premium, losses aren't, and five windows made up 57% of all the losses."
+    ],
+    [
+     1205.049,
+     1208.591,
+     "Size for the worst month you can survive, not the average one."
+    ]
+   ],
+   "end": 1208.591
+  },
+  {
+   "start": 1209.341,
+   "sents": [
+    [
+     1209.341,
+     1213.629,
+     "The full lesson has a live calculator and the simulation to play with."
+    ],
+    [
+     1213.909,
+     1215.338,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1215.338
+  }
+ ]
+}

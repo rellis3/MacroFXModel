@@ -1,0 +1,1857 @@
+{
+ "slug": "policy-gradients-actor-critic",
+ "hash": "8132f19f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1146.826,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.12,
+     "In the last two lessons, the agent chose from a short menu."
+    ],
+    [
+     6.4,
+     7.915,
+     "Stay or open."
+    ],
+    [
+     8.195,
+     9.752,
+     "Hold or close."
+    ],
+    [
+     10.032,
+     13.168,
+     "To act, it scored every choice and took the best one."
+    ]
+   ],
+   "end": 13.168
+  },
+  {
+   "start": 13.918,
+   "sents": [
+    [
+     13.918,
+     16.691,
+     "But a real position size isn't a menu."
+    ],
+    [
+     16.971,
+     18.23,
+     "It's a dial."
+    ],
+    [
+     18.51,
+     21.646,
+     "Half a lot, one lot, two and a bit, any number at all."
+    ]
+   ],
+   "end": 21.646
+  },
+  {
+   "start": 22.396,
+   "sents": [
+    [
+     22.396,
+     24.06,
+     "So here's a question."
+    ],
+    [
+     24.34,
+     28.735,
+     "Why is 'score every choice and take the best' awkward when the choice is a dial?"
+    ],
+    [
+     29.015,
+     30.636,
+     "Pause and decide."
+    ]
+   ],
+   "end": 30.636,
+   "ask": {
+    "q": "Why is 'score every choice, take the best' awkward for a dial?",
+    "at": 30.636,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 39.386,
+   "sents": [
+    [
+     39.386,
+     41.733,
+     "Because a dial has endless settings."
+    ],
+    [
+     42.013,
+     47.133,
+     "Finding the best one is its own hard search, and you'd have to run it at every single step."
+    ],
+    [
+     47.413,
+     49.674,
+     "Policy gradients skip that search."
+    ],
+    [
+     49.954,
+     53.005,
+     "They learn the rule that outputs the size directly."
+    ]
+   ],
+   "end": 53.005
+  },
+  {
+   "start": 54.305,
+   "sents": [
+    [
+     54.305,
+     56.63,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     56.91,
+     58.979,
+     "A slot machine with a dial."
+    ],
+    [
+     59.259,
+     63.334,
+     "Turning the dial changes how likely the machine is to pick each action."
+    ]
+   ],
+   "end": 63.334
+  },
+  {
+   "start": 64.084,
+   "sents": [
+    [
+     64.084,
+     67.924,
+     "Start with the dial in the middle, so every action is equally likely."
+    ],
+    [
+     68.204,
+     69.42,
+     "Pull the lever."
+    ],
+    [
+     69.7,
+     72.708,
+     "See which action came out, and what return followed."
+    ]
+   ],
+   "end": 72.708
+  },
+  {
+   "start": 73.458,
+   "sents": [
+    [
+     73.458,
+     78.151,
+     "If the return beat what you usually get here, turn the dial a little toward that action."
+    ],
+    [
+     78.431,
+     80.757,
+     "If it was worse, turn it a little away."
+    ]
+   ],
+   "end": 80.757
+  },
+  {
+   "start": 81.507,
+   "sents": [
+    [
+     81.507,
+     86.264,
+     "Repeat that many times, and the dial settles on the actions that have been paying off."
+    ],
+    [
+     86.544,
+     88.251,
+     "That's the whole idea."
+    ],
+    [
+     88.531,
+     91.517,
+     "The rest of this class makes 'turn the dial' precise."
+    ]
+   ],
+   "end": 91.517
+  },
+  {
+   "start": 92.817,
+   "sents": [
+    [
+     92.817,
+     96.849,
+     "In maths, the dial is a set of numbers called theta, the parameters."
+    ],
+    [
+     97.129,
+     101.503,
+     "The policy, pi, gives the probability of each action a in each state s."
+    ]
+   ],
+   "end": 101.503
+  },
+  {
+   "start": 102.253,
+   "sents": [
+    [
+     102.253,
+     105.751,
+     "For a few separate actions, a common choice is a softmax."
+    ],
+    [
+     106.031,
+     108.719,
+     "Each action gets a score, called a logit."
+    ],
+    [
+     108.999,
+     113.842,
+     "Bigger scores become bigger probabilities, and two equal scores give fifty-fifty."
+    ]
+   ],
+   "end": 113.842
+  },
+  {
+   "start": 114.592,
+   "sents": [
+    [
+     114.592,
+     119.435,
+     "For a continuous action like a size, the common choice is a bell curve, a Gaussian."
+    ],
+    [
+     119.715,
+     123.939,
+     "Theta sets its centre, the mean, and its spread, the standard deviation."
+    ],
+    [
+     124.219,
+     126.843,
+     "Each trade draws a size from that curve."
+    ]
+   ],
+   "end": 126.843
+  },
+  {
+   "start": 128.143,
+   "sents": [
+    [
+     128.143,
+     129.913,
+     "What are we trying to make big?"
+    ],
+    [
+     130.193,
+     133.116,
+     "The expected total return under the policy."
+    ],
+    [
+     133.396,
+     135.252,
+     "It's called J of theta."
+    ]
+   ],
+   "end": 135.252
+  },
+  {
+   "start": 136.002,
+   "sents": [
+    [
+     136.002,
+     139.01,
+     "G nought is the return from one played-out run."
+    ],
+    [
+     139.29,
+     144.261,
+     "Each reward is discounted by gamma for every step you wait, and they're all added up."
+    ]
+   ],
+   "end": 144.261
+  },
+  {
+   "start": 145.011,
+   "sents": [
+    [
+     145.011,
+     147.485,
+     "We want to push theta uphill on J."
+    ],
+    [
+     147.765,
+     152.629,
+     "That's gradient ascent, the same uphill step used to train most models in this course."
+    ]
+   ],
+   "end": 152.629
+  },
+  {
+   "start": 153.379,
+   "sents": [
+    [
+     153.379,
+     154.873,
+     "Here's the snag."
+    ],
+    [
+     155.153,
+     161.318,
+     "Changing theta changes which states you visit, and the market's rules for moving between states are unknown."
+    ],
+    [
+     161.598,
+     165.438,
+     "So how can you take the slope of J without a model of the market?"
+    ]
+   ],
+   "end": 165.438
+  },
+  {
+   "start": 166.738,
+   "sents": [
+    [
+     166.738,
+     169.298,
+     "The answer is one clever identity."
+    ],
+    [
+     169.578,
+     171.775,
+     "Start from a fact about logs."
+    ],
+    [
+     172.055,
+     176.002,
+     "The slope of log f is the slope of f, divided by f."
+    ]
+   ],
+   "end": 176.002
+  },
+  {
+   "start": 176.752,
+   "sents": [
+    [
+     176.752,
+     178.075,
+     "Rearrange it."
+    ],
+    [
+     178.355,
+     183.261,
+     "The slope of a probability equals that probability, times the slope of its log."
+    ]
+   ],
+   "end": 183.261
+  },
+  {
+   "start": 184.011,
+   "sents": [
+    [
+     184.011,
+     185.441,
+     "Why does that help?"
+    ],
+    [
+     185.721,
+     191.438,
+     "A probability times something is exactly what an average over the policy's own actions looks like."
+    ],
+    [
+     191.718,
+     197.883,
+     "So the slope can be estimated from actions you actually sampled, with no exact sum over every action."
+    ]
+   ],
+   "end": 197.883
+  },
+  {
+   "start": 198.633,
+   "sents": [
+    [
+     198.633,
+     201.684,
+     "And nowhere did we need the slope of the market itself."
+    ],
+    [
+     201.964,
+     207.212,
+     "Only the policy's own log probability, which we know exactly, because we chose its form."
+    ]
+   ],
+   "end": 207.212
+  },
+  {
+   "start": 208.512,
+   "sents": [
+    [
+     208.512,
+     212.864,
+     "Here's the result, the policy gradient theorem, built one piece at a time."
+    ],
+    [
+     213.144,
+     217.859,
+     "On the left, the slope we want: which way to move theta to raise expected return."
+    ]
+   ],
+   "end": 217.859
+  },
+  {
+   "start": 218.609,
+   "sents": [
+    [
+     218.609,
+     220.358,
+     "First, the score function."
+    ],
+    [
+     220.638,
+     225.587,
+     "It's the direction in theta that would make this exact action more likely next time."
+    ]
+   ],
+   "end": 225.587
+  },
+  {
+   "start": 226.337,
+   "sents": [
+    [
+     226.337,
+     227.575,
+     "Then the weight."
+    ],
+    [
+     227.855,
+     230.948,
+     "Q, how good that action actually turned out to be."
+    ]
+   ],
+   "end": 230.948
+  },
+  {
+   "start": 231.698,
+   "sents": [
+    [
+     231.698,
+     237.629,
+     "Average that weighted direction over many samples, and you get an unbiased estimate of the true slope."
+    ],
+    [
+     237.909,
+     241.386,
+     "This is REINFORCE, from Williams in 1992."
+    ],
+    [
+     241.666,
+     245.719,
+     "In plain words: after each try, nudge your habits toward doing it again."
+    ],
+    [
+     245.999,
+     250.714,
+     "Harder if it went really well, softer if just okay, and backward if it went badly."
+    ]
+   ],
+   "end": 250.714
+  },
+  {
+   "start": 251.464,
+   "sents": [
+    [
+     251.464,
+     254.195,
+     "This is also why the dial is no problem."
+    ],
+    [
+     254.475,
+     259.083,
+     "For a bell-curve policy, the log probability and its slope are simple formulas."
+    ],
+    [
+     259.363,
+     262.371,
+     "No max over endless sizes appears anywhere."
+    ],
+    [
+     262.651,
+     265.488,
+     "Value methods must search over actions to act."
+    ],
+    [
+     265.768,
+     270.461,
+     "Policy gradients only evaluate and differentiate their own chosen curve."
+    ]
+   ],
+   "end": 270.461
+  },
+  {
+   "start": 271.761,
+   "sents": [
+    [
+     271.761,
+     274.215,
+     "Raw REINFORCE works, but it's noisy."
+    ],
+    [
+     274.495,
+     278.015,
+     "Its weight carries a whole run's worth of accumulated luck."
+    ]
+   ],
+   "end": 278.015
+  },
+  {
+   "start": 278.765,
+   "sents": [
+    [
+     278.765,
+     280.514,
+     "Here's a useful fact."
+    ],
+    [
+     280.794,
+     286.405,
+     "Subtract anything that doesn't depend on the action from the weight, and the average slope doesn't change."
+    ]
+   ],
+   "end": 286.405
+  },
+  {
+   "start": 287.155,
+   "sents": [
+    [
+     287.155,
+     288.008,
+     "Why?"
+    ],
+    [
+     288.288,
+     292.619,
+     "Take our two-action policy at fifty-fifty, and the large position's knob."
+    ],
+    [
+     292.899,
+     297.677,
+     "If the large position is sampled, the score for that knob is plus 0.5."
+    ],
+    [
+     297.957,
+     301.776,
+     "If the small one is sampled, the score is minus 0.5."
+    ]
+   ],
+   "end": 301.776
+  },
+  {
+   "start": 302.526,
+   "sents": [
+    [
+     302.526,
+     304.489,
+     "Each happens half the time."
+    ],
+    [
+     304.769,
+     306.817,
+     "What does the score average to?"
+    ],
+    [
+     307.097,
+     308.782,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 308.782,
+   "ask": {
+    "q": "Half the time +0.5, half the time −0.5. What is the average score?",
+    "at": 308.782,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 317.532,
+   "sents": [
+    [
+     317.532,
+     318.513,
+     "Zero."
+    ],
+    [
+     318.793,
+     323.38,
+     "Half of plus 0.5, plus half of minus 0.5, is zero."
+    ],
+    [
+     323.66,
+     327.692,
+     "The score always averages to zero over the policy's own actions."
+    ],
+    [
+     327.972,
+     332.26,
+     "So subtracting something that ignores the action adds nothing on average."
+    ],
+    [
+     332.54,
+     334.545,
+     "It only changes the noise."
+    ]
+   ],
+   "end": 334.545
+  },
+  {
+   "start": 335.845,
+   "sents": [
+    [
+     335.845,
+     340.176,
+     "Think of grading a test score against how the class usually does on that test."
+    ],
+    [
+     340.456,
+     344.595,
+     "The same score on an easy test and on a hard test shouldn't count the same."
+    ]
+   ],
+   "end": 344.595
+  },
+  {
+   "start": 345.345,
+   "sents": [
+    [
+     345.345,
+     349.142,
+     "For actions, the usual result is the state's value, V of s."
+    ],
+    [
+     349.422,
+     352.302,
+     "Subtract it from Q, and you get the advantage."
+    ],
+    [
+     352.582,
+     354.566,
+     "A equals Q minus V."
+    ]
+   ],
+   "end": 354.566
+  },
+  {
+   "start": 355.316,
+   "sents": [
+    [
+     355.316,
+     357.876,
+     "The advantage asks a sharper question."
+    ],
+    [
+     358.156,
+     362.444,
+     "Not 'was the outcome good?', but 'was it better than this state usually delivers?'"
+    ]
+   ],
+   "end": 362.444
+  },
+  {
+   "start": 363.194,
+   "sents": [
+    [
+     363.194,
+     367.887,
+     "In a great state where every action pays, raw returns would push every action up."
+    ],
+    [
+     368.167,
+     373.885,
+     "The advantage strips out the part all actions share, so only the choice that beat the usual gets pushed."
+    ],
+    [
+     374.165,
+     377.173,
+     "Same direction on average, far less noise."
+    ]
+   ],
+   "end": 377.173
+  },
+  {
+   "start": 378.473,
+   "sents": [
+    [
+     378.473,
+     381.118,
+     "In practice nobody hands you V of s."
+    ],
+    [
+     381.398,
+     384.598,
+     "So a second model learns it, alongside the policy."
+    ],
+    [
+     384.878,
+     386.926,
+     "That model is called the critic."
+    ]
+   ],
+   "end": 386.926
+  },
+  {
+   "start": 387.676,
+   "sents": [
+    [
+     387.676,
+     390.001,
+     "The actor is the policy itself."
+    ],
+    [
+     390.281,
+     393.119,
+     "It makes the decisions and chooses the size."
+    ],
+    [
+     393.399,
+     399.244,
+     "The critic is like a coach on the sidelines, keeping an opinion of how good this situation usually is."
+    ]
+   ],
+   "end": 399.244
+  },
+  {
+   "start": 399.994,
+   "sents": [
+    [
+     399.994,
+     401.231,
+     "Round the loop."
+    ],
+    [
+     401.511,
+     403.005,
+     "The actor acts."
+    ],
+    [
+     403.285,
+     405.482,
+     "The market answers with a return."
+    ],
+    [
+     405.762,
+     410.413,
+     "The critic says what was expected, and the difference, the advantage, pushes the actor."
+    ]
+   ],
+   "end": 410.413
+  },
+  {
+   "start": 411.163,
+   "sents": [
+    [
+     411.163,
+     416.005,
+     "The critic is usually trained with the TD zero update from the Q-learning lesson."
+    ],
+    [
+     416.285,
+     422.067,
+     "Move V of s part of the way toward one real reward, plus the discounted guess for the next state."
+    ]
+   ],
+   "end": 422.067
+  },
+  {
+   "start": 423.367,
+   "sents": [
+    [
+     423.367,
+     425.82,
+     "Look at the bracket in that critic update."
+    ],
+    [
+     426.1,
+     430.324,
+     "One reward, plus the discounted next value, minus this state's value."
+    ],
+    [
+     430.604,
+     433.975,
+     "A one-step guess of the advantage is exactly that."
+    ],
+    [
+     434.255,
+     436.452,
+     "What did the Q-learning lesson call it?"
+    ],
+    [
+     436.732,
+     438.353,
+     "Pause and decide."
+    ]
+   ],
+   "end": 438.353,
+   "ask": {
+    "q": "What did the Q-learning lesson call r + γV(s′) − V(s)?",
+    "at": 438.353,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 447.103,
+   "sents": [
+    [
+     447.103,
+     449.471,
+     "It's the TD error, called delta."
+    ],
+    [
+     449.751,
+     458.413,
+     "TD learning reads it as 'how wrong was my value guess?' Actor-critic reads the very same number as 'how much better than expected did this action do?'"
+    ]
+   ],
+   "end": 458.413
+  },
+  {
+   "start": 459.163,
+   "sents": [
+    [
+     459.163,
+     461.573,
+     "Two lessons, one number, two uses."
+    ],
+    [
+     461.853,
+     467.656,
+     "An actor-critic method is, in substance, TD learning's critic feeding a policy gradient actor."
+    ]
+   ],
+   "end": 467.656
+  },
+  {
+   "start": 468.956,
+   "sents": [
+    [
+     468.956,
+     471.281,
+     "Now let's do one update by hand."
+    ],
+    [
+     471.561,
+     475.423,
+     "One state, two actions: a small position and a large position."
+    ]
+   ],
+   "end": 475.423
+  },
+  {
+   "start": 476.173,
+   "sents": [
+    [
+     476.173,
+     480.205,
+     "The policy is a softmax with two scores, both starting at zero."
+    ],
+    [
+     480.485,
+     483.237,
+     "So each action has a fifty percent chance."
+    ]
+   ],
+   "end": 483.237
+  },
+  {
+   "start": 483.987,
+   "sents": [
+    [
+     483.987,
+     486.803,
+     "The critic expects a return of one from this state."
+    ],
+    [
+     487.083,
+     490.816,
+     "The agent samples the large position, and the return is two."
+    ]
+   ],
+   "end": 490.816
+  },
+  {
+   "start": 491.566,
+   "sents": [
+    [
+     491.566,
+     493.422,
+     "Step one, the advantage."
+    ],
+    [
+     493.702,
+     495.878,
+     "Two minus one is plus one."
+    ],
+    [
+     496.158,
+     501.214,
+     "The large position beat this state's own expectation by one full unit of return."
+    ]
+   ],
+   "end": 501.214
+  },
+  {
+   "start": 502.514,
+   "sents": [
+    [
+     502.514,
+     504.733,
+     "Step two, the score for each knob."
+    ],
+    [
+     505.013,
+     510.879,
+     "For a softmax, it's one for the action you took, zero for the other, minus that action's probability."
+    ]
+   ],
+   "end": 510.879
+  },
+  {
+   "start": 511.629,
+   "sents": [
+    [
+     511.629,
+     516.835,
+     "For the large position's knob: one minus 0.5, which is plus 0.5."
+    ],
+    [
+     517.115,
+     522.576,
+     "For the small position's knob: zero minus 0.5, which is minus 0.5."
+    ]
+   ],
+   "end": 522.576
+  },
+  {
+   "start": 523.326,
+   "sents": [
+    [
+     523.326,
+     527.081,
+     "So the update will push the large knob up and the small knob down."
+    ],
+    [
+     527.361,
+     530.433,
+     "The action you took gains, the one you didn't loses."
+    ]
+   ],
+   "end": 530.433
+  },
+  {
+   "start": 531.733,
+   "sents": [
+    [
+     531.733,
+     536.042,
+     "Step three, apply the update, with a step size, alpha, of 0.1."
+    ],
+    [
+     536.322,
+     541.058,
+     "Each new knob is the old knob, plus alpha, times its score, times the advantage."
+    ]
+   ],
+   "end": 541.058
+  },
+  {
+   "start": 541.808,
+   "sents": [
+    [
+     541.808,
+     547.525,
+     "Large: zero plus 0.1 times 0.5 times one, which is 0.05."
+    ],
+    [
+     547.805,
+     554.461,
+     "Small: zero plus 0.1 times minus 0.5 times one, which is minus 0.05."
+    ]
+   ],
+   "end": 554.461
+  },
+  {
+   "start": 555.211,
+   "sents": [
+    [
+     555.211,
+     558.177,
+     "Before we turn the knobs back into chances, predict."
+    ],
+    [
+     558.457,
+     562.233,
+     "Does the large position's chance go up or down from fifty percent?"
+    ],
+    [
+     562.513,
+     564.411,
+     "And by a lot, or a little?"
+    ],
+    [
+     564.691,
+     566.313,
+     "Pause and decide."
+    ]
+   ],
+   "end": 566.313,
+   "ask": {
+    "q": "After the nudge, does π(large) go up or down from 50%? A lot or a little?",
+    "at": 566.313,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 575.063,
+   "sents": [
+    [
+     575.063,
+     576.471,
+     "Up, by a little."
+    ],
+    [
+     576.751,
+     586.287,
+     "Through the softmax, e to the 0.05, over e to the 0.05 plus e to the minus 0.05, gives about 0.525."
+    ],
+    [
+     586.567,
+     593.671,
+     "So fifty percent becomes about 52.5 percent, and the small position drops to 47.5."
+    ]
+   ],
+   "end": 593.671
+  },
+  {
+   "start": 594.421,
+   "sents": [
+    [
+     594.421,
+     596.853,
+     "One good surprise, one small shift."
+    ],
+    [
+     597.133,
+     600.653,
+     "The action that beat expectations got a little more likely."
+    ]
+   ],
+   "end": 600.653
+  },
+  {
+   "start": 601.953,
+   "sents": [
+    [
+     601.953,
+     604.385,
+     "Now the lesson's predict-first question."
+    ],
+    [
+     604.665,
+     606.841,
+     "Keep the return at two, a profit."
+    ],
+    [
+     607.121,
+     610.406,
+     "But suppose the critic expected more from this state: three."
+    ]
+   ],
+   "end": 610.406
+  },
+  {
+   "start": 611.156,
+   "sents": [
+    [
+     611.156,
+     616.404,
+     "After one update, is the large position more likely or less likely than fifty percent?"
+    ],
+    [
+     616.684,
+     618.305,
+     "Pause and decide."
+    ]
+   ],
+   "end": 618.305,
+   "ask": {
+    "q": "R = 2, a profit, but V = 3. After one update, is π(large) above or below 50%?",
+    "at": 618.305,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 627.055,
+   "sents": [
+    [
+     627.055,
+     630.063,
+     "Less likely, about 0.475."
+    ],
+    [
+     630.343,
+     633.351,
+     "The advantage is two minus three, minus one."
+    ],
+    [
+     633.631,
+     640.181,
+     "So the large knob falls to minus 0.05, and the small knob rises to plus 0.05."
+    ]
+   ],
+   "end": 640.181
+  },
+  {
+   "start": 640.931,
+   "sents": [
+    [
+     640.931,
+     646.712,
+     "The trade made money, and still became less likely, because it did worse than this state usually delivers."
+    ]
+   ],
+   "end": 646.712
+  },
+  {
+   "start": 647.462,
+   "sents": [
+    [
+     647.462,
+     651.558,
+     "And if the critic expected exactly two, the advantage is zero."
+    ],
+    [
+     651.838,
+     653.566,
+     "Nothing moves at all."
+    ]
+   ],
+   "end": 653.566
+  },
+  {
+   "start": 654.866,
+   "sents": [
+    [
+     654.866,
+     657.191,
+     "The lesson has three practice rounds."
+    ],
+    [
+     657.471,
+     659.519,
+     "Here are the first two, solved."
+    ],
+    [
+     659.799,
+     669.229,
+     "Round one: start from zero, the critic expects 1.5, the agent samples the small position and gets 3.5, with a step size of 0.2."
+    ]
+   ],
+   "end": 669.229
+  },
+  {
+   "start": 669.979,
+   "sents": [
+    [
+     669.979,
+     671.749,
+     "The advantage is two."
+    ],
+    [
+     672.029,
+     676.915,
+     "The small knob goes to 0.2 and the large knob to minus 0.2."
+    ],
+    [
+     677.195,
+     681.355,
+     "The small position's chance rises to 0.5987."
+    ]
+   ],
+   "end": 681.355
+  },
+  {
+   "start": 682.105,
+   "sents": [
+    [
+     682.105,
+     687.374,
+     "Round two carries on from there, so the large position starts at 0.4013."
+    ],
+    [
+     687.654,
+     694.907,
+     "This time the agent samples large, the critic expects one, the return is 0.4, and the step size is 0.1."
+    ]
+   ],
+   "end": 694.907
+  },
+  {
+   "start": 695.657,
+   "sents": [
+    [
+     695.657,
+     698.473,
+     "The advantage is minus 0.6."
+    ],
+    [
+     698.753,
+     708.567,
+     "The large knob's score is 0.5987, so it moves to minus 0.2359, and the small knob rises to 0.2359."
+    ],
+    [
+     708.847,
+     716.335,
+     "The large position's chance falls to 0.3842, lower than before, as a worse-than-expected sample should leave it."
+    ]
+   ],
+   "end": 716.335
+  },
+  {
+   "start": 717.635,
+   "sents": [
+    [
+     717.635,
+     720.173,
+     "What if the same good surprise kept coming?"
+    ],
+    [
+     720.453,
+     724.4,
+     "Hold the advantage at plus one, and repeat the update ten times."
+    ]
+   ],
+   "end": 724.4
+  },
+  {
+   "start": 725.15,
+   "sents": [
+    [
+     725.15,
+     732.318,
+     "The large position's chance climbs: 0.525 after one update, and about 0.69 after ten."
+    ],
+    [
+     732.598,
+     739.254,
+     "Each nudge is a little smaller, because the score, one minus the probability, shrinks as the action becomes likely."
+    ]
+   ],
+   "end": 739.254
+  },
+  {
+   "start": 740.004,
+   "sents": [
+    [
+     740.004,
+     742.372,
+     "This is a deliberate simplification."
+    ],
+    [
+     742.652,
+     746.876,
+     "In a real run the advantage itself shrinks as the critic catches up."
+    ],
+    [
+     747.156,
+     751.124,
+     "So the curve shows the direction of the effect, not its real speed."
+    ]
+   ],
+   "end": 751.124
+  },
+  {
+   "start": 752.424,
+   "sents": [
+    [
+     752.424,
+     754.173,
+     "Now the trading picture."
+    ],
+    [
+     754.453,
+     763.968,
+     "A policy that outputs a size directly: a bell curve with a centre, the size it leans toward in this state, and a spread, how much it randomizes to keep exploring."
+    ]
+   ],
+   "end": 763.968
+  },
+  {
+   "start": 764.718,
+   "sents": [
+    [
+     764.718,
+     768.878,
+     "Each trade draws a size, sees a return, and the same machinery runs."
+    ],
+    [
+     769.158,
+     775.814,
+     "The critic sets the baseline, the advantage compares, and the centre shifts toward sizes that have beaten the baseline."
+    ]
+   ],
+   "end": 775.814
+  },
+  {
+   "start": 776.564,
+   "sents": [
+    [
+     776.564,
+     780.34,
+     "Seen this way, sizing and entry timing aren't two separate problems."
+    ],
+    [
+     780.62,
+     783.265,
+     "Both are actions inside one policy."
+    ],
+    [
+     783.545,
+     785.935,
+     "That's why it's attractive on paper."
+    ],
+    [
+     786.215,
+     788.924,
+     "Whether it works in practice is the next scene."
+    ]
+   ],
+   "end": 788.924
+  },
+  {
+   "start": 790.224,
+   "sents": [
+    [
+     790.224,
+     794.043,
+     "Think of reinforcement learning as an extremely obedient genie."
+    ],
+    [
+     794.323,
+     800.723,
+     "It grants exactly the wish you phrase, as literally as possible, with no judgement about whether it was a good wish."
+    ]
+   ],
+   "end": 800.723
+  },
+  {
+   "start": 801.473,
+   "sents": [
+    [
+     801.473,
+     808.641,
+     "Ask for raw profit with no penalty for risk, and it will learn to carry catastrophic tail risk, because nothing said not to."
+    ]
+   ],
+   "end": 808.641
+  },
+  {
+   "start": 809.391,
+   "sents": [
+    [
+     809.391,
+     815.791,
+     "Hand it a simulator with no costs, no market impact, or any peek at the future, and it will 'solve' it beautifully."
+    ],
+    [
+     816.071,
+     818.14,
+     "It did exactly what it was asked."
+    ],
+    [
+     818.42,
+     820.276,
+     "What it was asked was wrong."
+    ]
+   ],
+   "end": 820.276
+  },
+  {
+   "start": 821.026,
+   "sents": [
+    [
+     821.026,
+     822.946,
+     "So keep two claims apart."
+    ],
+    [
+     823.226,
+     827.962,
+     "Reinforcement learning solves a decision problem you have already specified correctly."
+    ],
+    [
+     828.242,
+     832.701,
+     "It can't supply a missing edge, a missing risk penalty, or missing realism."
+    ]
+   ],
+   "end": 832.701
+  },
+  {
+   "start": 834.001,
+   "sents": [
+    [
+     834.001,
+     836.006,
+     "This has reached real trading."
+    ],
+    [
+     836.286,
+     843.667,
+     "John Moody and Matthew Saffell brought 'direct reinforcement' to trading in papers from 1998 to 2001."
+    ]
+   ],
+   "end": 843.667
+  },
+  {
+   "start": 844.417,
+   "sents": [
+    [
+     844.417,
+     848.385,
+     "Their trader's position was a smooth function of recent returns."
+    ],
+    [
+     848.665,
+     853.487,
+     "Its knobs were trained by gradient ascent on a running Sharpe ratio, net of costs."
+    ],
+    [
+     853.767,
+     856.412,
+     "They found it more robust than Q-learning."
+    ]
+   ],
+   "end": 856.412
+  },
+  {
+   "start": 857.162,
+   "sents": [
+    [
+     857.162,
+     865.311,
+     "In 2019, Hans Buehler, Lukas Gonon, Josef Teichmann and Ben Wood, from JP Morgan and ETH Zurich, published Deep hedging."
+    ],
+    [
+     865.591,
+     868.322,
+     "A neural network chose the hedge at each step."
+    ],
+    [
+     868.602,
+     874.703,
+     "It was trained on simulated paths to minimise a risk measure of the hedged result, with costs included."
+    ]
+   ],
+   "end": 874.703
+  },
+  {
+   "start": 875.453,
+   "sents": [
+    [
+     875.453,
+     882.237,
+     "It showed how to hedge where Black-Scholes delta has no answer, such as with costs, or when no perfect hedge exists."
+    ],
+    [
+     882.517,
+     884.373,
+     "Notice what both did."
+    ],
+    [
+     884.653,
+     888.045,
+     "They put the costs and the risk inside the problem first."
+    ]
+   ],
+   "end": 888.045
+  },
+  {
+   "start": 889.345,
+   "sents": [
+    [
+     889.345,
+     900.311,
+     "On desks, these ideas show up in hedging exotic option books under costs, in execution-schedule research, and in allocation experiments with actor-critic methods such as PPO."
+    ]
+   ],
+   "end": 900.311
+  },
+  {
+   "start": 901.061,
+   "sents": [
+    [
+     901.061,
+     903.855,
+     "Modern methods rarely use plain REINFORCE."
+    ],
+    [
+     904.135,
+     911.367,
+     "PPO, from Schulman and colleagues in 2017, and TRPO limit how far each update can move the policy."
+    ],
+    [
+     911.647,
+     916.063,
+     "One big step can wreck the policy, and the very data used for the next step."
+    ]
+   ],
+   "end": 916.063
+  },
+  {
+   "start": 916.813,
+   "sents": [
+    [
+     916.813,
+     924.6,
+     "GAE, from 2016, blends multi-step returns with the critic's baseline, to balance bias and noise in the advantage."
+    ],
+    [
+     924.88,
+     931.109,
+     "All of these are elaborations on the same two ideas: a score-function gradient, and a learned baseline."
+    ]
+   ],
+   "end": 931.109
+  },
+  {
+   "start": 931.859,
+   "sents": [
+    [
+     931.859,
+     937.427,
+     "The same machinery trains large language models from human feedback, called RLHF."
+    ],
+    [
+     937.707,
+     943.809,
+     "A reward model learned from human comparisons stands in for the reward, and PPO updates the model."
+    ],
+    [
+     944.089,
+     949.849,
+     "Same caution: it optimizes the reward it's given, even if that reward is a flawed stand-in."
+    ]
+   ],
+   "end": 949.849
+  },
+  {
+   "start": 951.149,
+   "sents": [
+    [
+     951.149,
+     953.559,
+     "Three ways this quietly goes wrong."
+    ],
+    [
+     953.839,
+     958.106,
+     "First, a badly specified reward is invisible until it's too late."
+    ],
+    [
+     958.386,
+     964.722,
+     "A reward with no drawdown or tail-risk penalty looks excellent, right up to the tail event it never punished."
+    ],
+    [
+     965.002,
+     968.757,
+     "It's the most repeated failure in applied reinforcement learning."
+    ]
+   ],
+   "end": 968.757
+  },
+  {
+   "start": 969.507,
+   "sents": [
+    [
+     969.507,
+     975.096,
+     "Second, an unrealistic simulator gets optimized just as eagerly as a realistic one."
+    ],
+    [
+     975.376,
+     977.339,
+     "Free fills are not honest."
+    ],
+    [
+     977.619,
+     983.357,
+     "A policy gradient will actively search out and amplify any fake edge the simulator offers."
+    ]
+   ],
+   "end": 983.357
+  },
+  {
+   "start": 984.107,
+   "sents": [
+    [
+     984.107,
+     986.39,
+     "Third, noise and instability."
+    ],
+    [
+     986.67,
+     996.441,
+     "Even with a critic, these estimates are noisier than value methods in many settings, and one oversized update can throw the policy somewhere it struggles to recover from."
+    ],
+    [
+     996.721,
+     1000.006,
+     "That's what PPO and TRPO exist to limit."
+    ]
+   ],
+   "end": 1000.006
+  },
+  {
+   "start": 1001.306,
+   "sents": [
+    [
+     1001.306,
+     1004.207,
+     "A practice scenario, made up for illustration."
+    ],
+    [
+     1004.487,
+     1008.541,
+     "A colleague trained an actor-critic agent to size a futures position."
+    ],
+    [
+     1008.821,
+     1011.573,
+     "The reward is raw daily profit and loss."
+    ],
+    [
+     1011.853,
+     1015.799,
+     "The simulator fills every order at the mid price, with no costs."
+    ]
+   ],
+   "end": 1015.799
+  },
+  {
+   "start": 1016.549,
+   "sents": [
+    [
+     1016.549,
+     1022.672,
+     "The backtest Sharpe ratio is far above anything the team has run, and the agent sits near maximum size."
+    ],
+    [
+     1022.952,
+     1024.488,
+     "Which do you do first?"
+    ],
+    [
+     1024.768,
+     1026.389,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1026.389,
+   "ask": {
+    "q": "Brilliant backtest, raw profit reward, free fills. What do you do first?",
+    "at": 1026.389,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1036.139,
+   "sents": [
+    [
+     1036.139,
+     1037.099,
+     "B."
+    ],
+    [
+     1037.379,
+     1039.897,
+     "Fix the problem before trusting the answer."
+    ],
+    [
+     1040.177,
+     1047.131,
+     "Add costs and impact to the simulator, put a drawdown or tail-risk penalty in the reward, retrain, and test walk-forward."
+    ]
+   ],
+   "end": 1047.131
+  },
+  {
+   "start": 1047.881,
+   "sents": [
+    [
+     1047.881,
+     1050.74,
+     "Small size doesn't fix a wrong objective."
+    ],
+    [
+     1051.02,
+     1055.329,
+     "PPO optimizes the same flawed reward, just more smoothly."
+    ],
+    [
+     1055.609,
+     1059.769,
+     "And a better critic cuts noise, but doesn't change where the gradient points."
+    ],
+    [
+     1060.049,
+     1063.932,
+     "More training on the wrong goal gives a more confident wrong policy."
+    ]
+   ],
+   "end": 1063.932
+  },
+  {
+   "start": 1065.232,
+   "sents": [
+    [
+     1065.232,
+     1067.131,
+     "What has this desk found?"
+    ],
+    [
+     1067.411,
+     1069.949,
+     "Nothing, because nothing has been tested."
+    ],
+    [
+     1070.229,
+     1075.029,
+     "The evidence ledger has no entry for policy gradients or actor-critic methods."
+    ]
+   ],
+   "end": 1075.029
+  },
+  {
+   "start": 1075.779,
+   "sents": [
+    [
+     1075.779,
+     1081.241,
+     "The lesson calls itself a concept page: explained here, not built or tested in this repo."
+    ],
+    [
+     1081.521,
+     1083.057,
+     "That still holds."
+    ],
+    [
+     1083.337,
+     1089.801,
+     "There is a written plan to use PPO as a trade manager, choosing hold, take half, move the stop, or exit."
+    ],
+    [
+     1090.081,
+     1091.766,
+     "It has never been run."
+    ]
+   ],
+   "end": 1091.766
+  },
+  {
+   "start": 1092.516,
+   "sents": [
+    [
+     1092.516,
+     1098.233,
+     "So treat everything in this class as how the method works, not as evidence that it finds an edge."
+    ],
+    [
+     1098.513,
+     1100.391,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1100.391
+  },
+  {
+   "start": 1101.691,
+   "sents": [
+    [
+     1101.691,
+     1102.907,
+     "Let's recap."
+    ],
+    [
+     1103.187,
+     1110.312,
+     "Policy gradients tune the policy directly, so a continuous choice like a size needs no max over endless actions."
+    ]
+   ],
+   "end": 1110.312
+  },
+  {
+   "start": 1111.062,
+   "sents": [
+    [
+     1111.062,
+     1113.195,
+     "The critic supplies a baseline."
+    ],
+    [
+     1113.475,
+     1120.174,
+     "Subtracting it keeps the average and cuts the noise, and the advantage it gives is the TD error from the last lesson."
+    ],
+    [
+     1120.454,
+     1125.894,
+     "In our example, one better-than-expected trade moved fifty percent to 52.5."
+    ]
+   ],
+   "end": 1125.894
+  },
+  {
+   "start": 1126.644,
+   "sents": [
+    [
+     1126.644,
+     1129.012,
+     "And it's an optimizer, not an edge."
+    ],
+    [
+     1129.292,
+     1133.921,
+     "Put the costs and the risk into the reward, because it will find every gap you leave."
+    ]
+   ],
+   "end": 1133.921
+  },
+  {
+   "start": 1134.671,
+   "sents": [
+    [
+     1134.671,
+     1138.447,
+     "The full lesson has a live calculator and three practice rounds."
+    ],
+    [
+     1138.727,
+     1142.717,
+     "Next comes Deep Q-Networks, value learning when the state is large."
+    ],
+    [
+     1142.997,
+     1144.426,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1144.426
+  }
+ ]
+}

@@ -1,0 +1,1920 @@
+{
+ "slug": "mcmc-metropolis-gibbs",
+ "hash": "44c06f16",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1147.106,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.629,
+     "In the last lesson, updating a belief was easy."
+    ],
+    [
+     5.909,
+     11.776,
+     "For a short list of matched pairs, like Beta-Binomial, the new belief, the posterior, has a clean formula."
+    ]
+   ],
+   "end": 11.776
+  },
+  {
+   "start": 12.526,
+   "sents": [
+    [
+     12.526,
+     14.681,
+     "That's the exception, not the rule."
+    ],
+    [
+     14.961,
+     23.302,
+     "Give a model a few parameters that interact, and the bottom of this fraction, the total that makes it add up to one, becomes an integral nobody can solve."
+    ]
+   ],
+   "end": 23.302
+  },
+  {
+   "start": 24.052,
+   "sents": [
+    [
+     24.052,
+     29.343,
+     "Markov chain Monte Carlo, MCMC for short, computes it anyway, by simulation."
+    ]
+   ],
+   "end": 29.343
+  },
+  {
+   "start": 30.093,
+   "sents": [
+    [
+     30.093,
+     36.322,
+     "Instead of computing the shape, you build a random walk that visits each place in proportion to how likely it is."
+    ],
+    [
+     36.602,
+     39.823,
+     "Then the visit counts stand in for the distribution itself."
+    ]
+   ],
+   "end": 39.823
+  },
+  {
+   "start": 41.123,
+   "sents": [
+    [
+     41.123,
+     43.641,
+     "Picture the posterior as a landscape."
+    ],
+    [
+     43.921,
+     47.739,
+     "Hills where a parameter value is plausible, valleys where it isn't."
+    ],
+    [
+     48.019,
+     51.817,
+     "You're a hiker with no map, but you can measure the height where you stand."
+    ]
+   ],
+   "end": 51.817
+  },
+  {
+   "start": 52.567,
+   "sents": [
+    [
+     52.567,
+     56.065,
+     "You want to spend time at each spot in proportion to its height."
+    ],
+    [
+     56.345,
+     59.716,
+     "So from where you stand, propose a random nearby step."
+    ],
+    [
+     59.996,
+     62.343,
+     "If it goes uphill, always take it."
+    ]
+   ],
+   "end": 62.343
+  },
+  {
+   "start": 63.093,
+   "sents": [
+    [
+     63.093,
+     65.781,
+     "If it goes downhill, take it only sometimes."
+    ],
+    [
+     66.061,
+     69.261,
+     "The chance is the new height divided by the old one."
+    ]
+   ],
+   "end": 69.261
+  },
+  {
+   "start": 70.011,
+   "sents": [
+    [
+     70.011,
+     71.803,
+     "Why ever step downhill?"
+    ],
+    [
+     72.083,
+     76.52,
+     "Because if you only climbed, you'd march to the nearest hilltop and stay there forever."
+    ],
+    [
+     76.8,
+     78.784,
+     "You'd never find the second hill."
+    ]
+   ],
+   "end": 78.784
+  },
+  {
+   "start": 79.534,
+   "sents": [
+    [
+     79.534,
+     82.926,
+     "Take enough steps this way and keep a tally of where you stood."
+    ],
+    [
+     83.206,
+     88.603,
+     "That tally becomes a picture of the whole landscape, even though you only ever compared two heights."
+    ]
+   ],
+   "end": 88.603
+  },
+  {
+   "start": 89.903,
+   "sents": [
+    [
+     89.903,
+     91.247,
+     "Now the maths."
+    ],
+    [
+     91.527,
+     94.663,
+     "Theta is the parameter value where the walker stands."
+    ],
+    [
+     94.943,
+     97.546,
+     "Theta prime is the proposed new spot."
+    ],
+    [
+     97.826,
+     101.218,
+     "And p of theta is the target, the posterior we want."
+    ]
+   ],
+   "end": 101.218
+  },
+  {
+   "start": 101.968,
+   "sents": [
+    [
+     101.968,
+     103.909,
+     "Start by comparing heights."
+    ],
+    [
+     104.189,
+     107.496,
+     "Divide the height at the new spot by the height where you are now."
+    ]
+   ],
+   "end": 107.496
+  },
+  {
+   "start": 108.246,
+   "sents": [
+    [
+     108.246,
+     109.761,
+     "But there's a catch."
+    ],
+    [
+     110.041,
+     111.982,
+     "We can't compute p itself."
+    ],
+    [
+     112.262,
+     117.809,
+     "We only have f, prior times likelihood, and p is f divided by that unsolvable total."
+    ]
+   ],
+   "end": 117.809
+  },
+  {
+   "start": 118.559,
+   "sents": [
+    [
+     118.559,
+     121.396,
+     "So how can the walker still compute this ratio?"
+    ],
+    [
+     121.676,
+     123.297,
+     "Pause and decide."
+    ]
+   ],
+   "end": 123.297,
+   "ask": {
+    "q": "We only know f, and p = f ÷ an unknown total. Why is f enough to compute the ratio?",
+    "at": 123.297,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 131.047,
+   "sents": [
+    [
+     131.047,
+     136.551,
+     "Because the same unknown total sits on the top and on the bottom of the fraction, so it cancels."
+    ],
+    [
+     136.831,
+     140.714,
+     "The ratio of p values equals the ratio of f values."
+    ],
+    [
+     140.994,
+     143.234,
+     "You never need the integral at all."
+    ]
+   ],
+   "end": 143.234
+  },
+  {
+   "start": 144.534,
+   "sents": [
+    [
+     144.534,
+     148.758,
+     "Next, the proposal, called q: the rule that picks the candidate spot."
+    ],
+    [
+     149.038,
+     153.411,
+     "Usually it's a Normal bell curve centred where you stand, a random walk."
+    ]
+   ],
+   "end": 153.411
+  },
+  {
+   "start": 154.161,
+   "sents": [
+    [
+     154.161,
+     157.276,
+     "Hastings added a correction in 1970."
+    ],
+    [
+     157.556,
+     163.871,
+     "If the proposal makes some moves easier than their reverse, weight the ratio by how easy the reverse move is."
+    ]
+   ],
+   "end": 163.871
+  },
+  {
+   "start": 164.621,
+   "sents": [
+    [
+     164.621,
+     170.253,
+     "For a symmetric random walk, a step left is as likely as a step right, so the q terms cancel."
+    ],
+    [
+     170.533,
+     174.479,
+     "That leaves the original Metropolis rule from 1953."
+    ]
+   ],
+   "end": 174.479
+  },
+  {
+   "start": 175.229,
+   "sents": [
+    [
+     175.229,
+     177.0,
+     "Finally, cap it at one."
+    ],
+    [
+     177.28,
+     181.205,
+     "Uphill, the ratio is above one, so alpha is one: always go."
+    ],
+    [
+     181.485,
+     184.152,
+     "Downhill, alpha is the ratio itself."
+    ]
+   ],
+   "end": 184.152
+  },
+  {
+   "start": 184.902,
+   "sents": [
+    [
+     184.902,
+     193.115,
+     "In the lesson's worked example, one downhill move has alpha equal to 1.2032 divided by 1.2431."
+    ],
+    [
+     193.395,
+     198.302,
+     "That's 0.9679, about a 97% chance of going."
+    ]
+   ],
+   "end": 198.302
+  },
+  {
+   "start": 199.602,
+   "sents": [
+    [
+     199.602,
+     201.927,
+     "Here's one step of the algorithm."
+    ],
+    [
+     202.207,
+     207.562,
+     "First, propose: draw a candidate from the proposal, say your current spot plus a random step."
+    ]
+   ],
+   "end": 207.562
+  },
+  {
+   "start": 208.312,
+   "sents": [
+    [
+     208.312,
+     212.515,
+     "Second, compute alpha, the acceptance chance, with the rule we just built."
+    ]
+   ],
+   "end": 212.515
+  },
+  {
+   "start": 213.265,
+   "sents": [
+    [
+     213.265,
+     215.377,
+     "Third, flip a weighted coin."
+    ],
+    [
+     215.657,
+     220.03,
+     "Draw a random number u, equally likely to be anywhere between nought and one."
+    ]
+   ],
+   "end": 220.03
+  },
+  {
+   "start": 220.78,
+   "sents": [
+    [
+     220.78,
+     225.687,
+     "Fourth, accept if u is below alpha, so you move with probability exactly alpha."
+    ],
+    [
+     225.967,
+     230.212,
+     "If you reject, the chain stays put, and the current value is counted again."
+    ]
+   ],
+   "end": 230.212
+  },
+  {
+   "start": 230.962,
+   "sents": [
+    [
+     230.962,
+     234.311,
+     "That repeat is part of the answer, not a wasted step."
+    ],
+    [
+     234.591,
+     238.453,
+     "Do this thousands of times, and the visit counts trace out the target."
+    ]
+   ],
+   "end": 238.453
+  },
+  {
+   "start": 239.753,
+   "sents": [
+    [
+     239.753,
+     241.566,
+     "Now let's do it by hand."
+    ],
+    [
+     241.846,
+     244.491,
+     "Here's the lesson's target, a double well."
+    ],
+    [
+     244.771,
+     250.211,
+     "Its height is e to the power of minus theta to the fourth over four, plus theta squared over two."
+    ]
+   ],
+   "end": 250.211
+  },
+  {
+   "start": 250.961,
+   "sents": [
+    [
+     250.961,
+     258.321,
+     "It has two peaks, near minus one and plus one, each with height 1.284, and a dip at zero with height exactly one."
+    ],
+    [
+     258.601,
+     260.927,
+     "No standard family looks like this."
+    ]
+   ],
+   "end": 260.927
+  },
+  {
+   "start": 261.677,
+   "sents": [
+    [
+     261.677,
+     265.303,
+     "We start in the dip, at theta equals zero, where f is one."
+    ],
+    [
+     265.583,
+     270.341,
+     "The first proposed step is plus 0.8, so theta prime is 0.8."
+    ]
+   ],
+   "end": 270.341
+  },
+  {
+   "start": 271.091,
+   "sents": [
+    [
+     271.091,
+     278.429,
+     "Its height is e to the power of minus 0.1024 plus 0.32, which is 1.2431."
+    ],
+    [
+     278.709,
+     282.827,
+     "The ratio is 1.2431 over one, bigger than one."
+    ]
+   ],
+   "end": 282.827
+  },
+  {
+   "start": 283.577,
+   "sents": [
+    [
+     283.577,
+     286.478,
+     "So alpha is one, an automatic accept."
+    ],
+    [
+     286.758,
+     290.001,
+     "There's no coin flip, because u can never beat one."
+    ],
+    [
+     290.281,
+     293.566,
+     "The new state is 0.8, on the right-hand hill."
+    ]
+   ],
+   "end": 293.566
+  },
+  {
+   "start": 294.866,
+   "sents": [
+    [
+     294.866,
+     295.954,
+     "Step 2."
+    ],
+    [
+     296.234,
+     297.941,
+     "We're at 0.8."
+    ],
+    [
+     298.221,
+     305.581,
+     "The proposed step is minus 1.5, so theta prime is minus 0.7, across the dip on the left-hand hill."
+    ]
+   ],
+   "end": 305.581
+  },
+  {
+   "start": 306.331,
+   "sents": [
+    [
+     306.331,
+     310.811,
+     "The height there is 1.2032, a little lower, so this is downhill."
+    ],
+    [
+     311.091,
+     317.683,
+     "Alpha is 1.2032 over 1.2431, which is 0.9679."
+    ]
+   ],
+   "end": 317.683
+  },
+  {
+   "start": 318.433,
+   "sents": [
+    [
+     318.433,
+     319.777,
+     "Now the coin."
+    ],
+    [
+     320.057,
+     322.958,
+     "The draw is u equals 0.55."
+    ],
+    [
+     323.238,
+     326.779,
+     "That's below 0.9679, so we accept."
+    ],
+    [
+     327.059,
+     329.683,
+     "The new state is minus 0.7."
+    ]
+   ],
+   "end": 329.683
+  },
+  {
+   "start": 330.983,
+   "sents": [
+    [
+     330.983,
+     332.157,
+     "Step 3."
+    ],
+    [
+     332.437,
+     339.157,
+     "From minus 0.7, the proposed step is plus 0.3, so theta prime is minus 0.4."
+    ],
+    [
+     339.437,
+     341.805,
+     "That's back toward the dip, so downhill."
+    ]
+   ],
+   "end": 341.805
+  },
+  {
+   "start": 342.555,
+   "sents": [
+    [
+     342.555,
+     345.52,
+     "The height there is 1.0764."
+    ],
+    [
+     345.8,
+     352.563,
+     "Alpha is 1.0764 over 1.2032, which is 0.8946."
+    ]
+   ],
+   "end": 352.563
+  },
+  {
+   "start": 353.313,
+   "sents": [
+    [
+     353.313,
+     356.342,
+     "The coin comes up u equals 0.93."
+    ],
+    [
+     356.622,
+     360.889,
+     "Do we move to minus 0.4, or stay at minus 0.7?"
+    ],
+    [
+     361.169,
+     362.79,
+     "Pause and decide."
+    ]
+   ],
+   "end": 362.79,
+   "ask": {
+    "q": "α = 0.8946 and u = 0.93. Does the chain move to −0.4 or stay at −0.7?",
+    "at": 362.79,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 370.54,
+   "sents": [
+    [
+     370.54,
+     371.585,
+     "We stay."
+    ],
+    [
+     371.865,
+     377.007,
+     "0.93 is above 0.8946, so the move is rejected."
+    ],
+    [
+     377.287,
+     382.279,
+     "The chain repeats minus 0.7, and that spot gets counted a second time."
+    ]
+   ],
+   "end": 382.279
+  },
+  {
+   "start": 383.579,
+   "sents": [
+    [
+     383.579,
+     384.667,
+     "Step 4."
+    ],
+    [
+     384.947,
+     391.795,
+     "From minus 0.7, propose minus 0.9, landing at minus 1.6, out on the far slope."
+    ],
+    [
+     392.075,
+     400.672,
+     "Its height is only 0.6988, so alpha is 0.6988 over 1.2032: 0.5808."
+    ]
+   ],
+   "end": 400.672
+  },
+  {
+   "start": 401.422,
+   "sents": [
+    [
+     401.422,
+     406.841,
+     "The coin is u equals 0.21, below 0.5808, so we accept."
+    ],
+    [
+     407.121,
+     408.891,
+     "A real downhill move."
+    ],
+    [
+     409.171,
+     411.731,
+     "The new state is minus 1.6."
+    ]
+   ],
+   "end": 411.731
+  },
+  {
+   "start": 412.481,
+   "sents": [
+    [
+     412.481,
+     413.655,
+     "Step 5."
+    ],
+    [
+     413.935,
+     419.268,
+     "From minus 1.6, propose plus 0.5, landing at minus 1.1."
+    ],
+    [
+     419.548,
+     425.969,
+     "Its height is 1.2699, so the ratio is about 1.82, an automatic accept."
+    ]
+   ],
+   "end": 425.969
+  },
+  {
+   "start": 427.269,
+   "sents": [
+    [
+     427.269,
+     431.259,
+     "Here are the five steps as a trace: the value against the step number."
+    ]
+   ],
+   "end": 431.259
+  },
+  {
+   "start": 432.009,
+   "sents": [
+    [
+     432.009,
+     436.169,
+     "Two automatic uphill accepts, two downhill accepts, and one rejection."
+    ],
+    [
+     436.449,
+     439.883,
+     "The lesson's closing summary says one downhill accept."
+    ],
+    [
+     440.163,
+     443.854,
+     "Steps 2 and 4 were both downhill accepts, so the count is two."
+    ]
+   ],
+   "end": 443.854
+  },
+  {
+   "start": 444.604,
+   "sents": [
+    [
+     444.604,
+     447.313,
+     "Notice the chain never knew where the peaks were."
+    ],
+    [
+     447.593,
+     452.564,
+     "It only ever compared two nearby heights, and that alone pulled it toward high ground."
+    ]
+   ],
+   "end": 452.564
+  },
+  {
+   "start": 453.314,
+   "sents": [
+    [
+     453.314,
+     455.469,
+     "But there's a warning even here."
+    ],
+    [
+     455.749,
+     458.863,
+     "Ever since step 2, it has stayed on the left-hand hill."
+    ],
+    [
+     459.143,
+     462.877,
+     "Five steps is nowhere near enough to show it can visit both hills."
+    ]
+   ],
+   "end": 462.877
+  },
+  {
+   "start": 464.177,
+   "sents": [
+    [
+     464.177,
+     465.499,
+     "Try one more."
+    ],
+    [
+     465.779,
+     474.142,
+     "Stay at 0.8 on the right-hand hill, but take a big step, plus 1.2, so theta prime is 2.0, far out on the hill's outer slope."
+    ]
+   ],
+   "end": 474.142
+  },
+  {
+   "start": 474.892,
+   "sents": [
+    [
+     474.892,
+     477.089,
+     "What's the acceptance chance alpha?"
+    ],
+    [
+     477.369,
+     478.991,
+     "Pause and estimate."
+    ]
+   ],
+   "end": 478.991,
+   "ask": {
+    "q": "θ = 0.8 (height 1.2431), θ′ = 2.0. Roughly what is α?",
+    "at": 478.991,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 486.741,
+   "sents": [
+    [
+     486.741,
+     488.895,
+     "About 0.109."
+    ],
+    [
+     489.175,
+     494.295,
+     "The height at 2.0 is e to the minus two, which is 0.1353."
+    ],
+    [
+     494.575,
+     499.119,
+     "Divided by 1.2431, that's 0.1089."
+    ]
+   ],
+   "end": 499.119
+  },
+  {
+   "start": 499.869,
+   "sents": [
+    [
+     499.869,
+     506.355,
+     "With the default coin of 0.55, it's rejected, and roughly nine proposals in ten like it would be."
+    ],
+    [
+     506.635,
+     509.088,
+     "Too large a step makes the chain stall."
+    ]
+   ],
+   "end": 509.088
+  },
+  {
+   "start": 510.388,
+   "sents": [
+    [
+     510.388,
+     516.937,
+     "Now let a computer do it: 20,000 steps of this exact rule, and a histogram of everywhere the chain stood."
+    ]
+   ],
+   "end": 516.937
+  },
+  {
+   "start": 517.687,
+   "sents": [
+    [
+     517.687,
+     522.893,
+     "Now lay the true shape on top, worked out by brute force for this simple one-parameter case."
+    ],
+    [
+     523.173,
+     526.565,
+     "The bars trace it almost exactly, both hills included."
+    ]
+   ],
+   "end": 526.565
+  },
+  {
+   "start": 527.315,
+   "sents": [
+    [
+     527.315,
+     529.555,
+     "The chain never saw the whole shape."
+    ],
+    [
+     529.835,
+     536.832,
+     "In a real model with many parameters, that brute-force check is impossible, and the chain is the only way to get this picture."
+    ]
+   ],
+   "end": 536.832
+  },
+  {
+   "start": 538.132,
+   "sents": [
+    [
+     538.132,
+     540.351,
+     "Why does the tally match the shape?"
+    ],
+    [
+     540.631,
+     546.113,
+     "Picture two neighbouring towns joined by a road, with people moving back and forth every day."
+    ]
+   ],
+   "end": 546.113
+  },
+  {
+   "start": 546.863,
+   "sents": [
+    [
+     546.863,
+     549.637,
+     "Say town A is twice as high as town B."
+    ],
+    [
+     549.917,
+     552.861,
+     "Each walker always proposes the other town."
+    ],
+    [
+     553.141,
+     556.49,
+     "Going from A to B is downhill, accepted half the time."
+    ],
+    [
+     556.77,
+     559.927,
+     "Going from B to A is uphill, always accepted."
+    ]
+   ],
+   "end": 559.927
+  },
+  {
+   "start": 560.677,
+   "sents": [
+    [
+     560.677,
+     564.773,
+     "Now suppose two thirds of the people live in A, and one third in B."
+    ],
+    [
+     565.053,
+     569.405,
+     "Each day, two thirds times a half, a third of everyone, moves from A to B."
+    ],
+    [
+     569.685,
+     572.928,
+     "And one third times one, also a third, moves back."
+    ]
+   ],
+   "end": 572.928
+  },
+  {
+   "start": 573.678,
+   "sents": [
+    [
+     573.678,
+     579.417,
+     "The flows match, so both populations stay steady, two to one, exactly the ratio of the heights."
+    ],
+    [
+     579.697,
+     582.449,
+     "People keep moving, but the pattern doesn't change."
+    ]
+   ],
+   "end": 582.449
+  },
+  {
+   "start": 583.199,
+   "sents": [
+    [
+     583.199,
+     585.012,
+     "That's detailed balance."
+    ],
+    [
+     585.292,
+     591.521,
+     "T is the chance of moving, and the Metropolis-Hastings rule is built so this holds for every pair of spots."
+    ],
+    [
+     591.801,
+     597.284,
+     "Add that the chain can reach every plausible region, and it settles on the target from any start."
+    ]
+   ],
+   "end": 597.284
+  },
+  {
+   "start": 598.584,
+   "sents": [
+    [
+     598.584,
+     600.269,
+     "Now a special case."
+    ],
+    [
+     600.549,
+     604.88,
+     "Many models have several parameters, theta one, theta two, and so on."
+    ],
+    [
+     605.16,
+     607.912,
+     "Gibbs sampling updates them one at a time."
+    ]
+   ],
+   "end": 607.912
+  },
+  {
+   "start": 608.662,
+   "sents": [
+    [
+     608.662,
+     611.99,
+     "Hold every other parameter fixed at its current value."
+    ],
+    [
+     612.27,
+     617.433,
+     "The distribution of the one you're updating, given all the rest, is called its full conditional."
+    ]
+   ],
+   "end": 617.433
+  },
+  {
+   "start": 618.183,
+   "sents": [
+    [
+     618.183,
+     621.404,
+     "Often it's a standard shape you can draw from directly."
+    ],
+    [
+     621.684,
+     623.775,
+     "So draw theta one from it."
+    ],
+    [
+     624.055,
+     626.828,
+     "Then theta two, using the new theta one."
+    ],
+    [
+     627.108,
+     629.199,
+     "Then the next, and round again."
+    ]
+   ],
+   "end": 629.199
+  },
+  {
+   "start": 629.949,
+   "sents": [
+    [
+     629.949,
+     635.474,
+     "With two parameters, each move goes straight across or straight up, so the path looks like a staircase."
+    ],
+    [
+     635.754,
+     638.975,
+     "And it walks into the region where the parameters are plausible."
+    ]
+   ],
+   "end": 638.975
+  },
+  {
+   "start": 640.275,
+   "sents": [
+    [
+     640.275,
+     642.195,
+     "Here's the surprising part."
+    ],
+    [
+     642.475,
+     648.107,
+     "Gibbs is just Metropolis-Hastings, with the proposal chosen to be the true full conditional."
+    ],
+    [
+     648.387,
+     650.798,
+     "What do you think its acceptance chance is?"
+    ],
+    [
+     651.078,
+     652.699,
+     "Pause and decide."
+    ]
+   ],
+   "end": 652.699,
+   "ask": {
+    "q": "If the proposal q is the parameter's true full conditional, what is the acceptance chance α?",
+    "at": 652.699,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 660.449,
+   "sents": [
+    [
+     660.449,
+     662.711,
+     "It's exactly one, every time."
+    ],
+    [
+     662.991,
+     664.719,
+     "Write the ratio out."
+    ],
+    [
+     664.999,
+     670.46,
+     "On top, the new value's full conditional, times everything else, times the reverse proposal."
+    ],
+    [
+     670.74,
+     673.748,
+     "On the bottom, the same pieces for the current value."
+    ]
+   ],
+   "end": 673.748
+  },
+  {
+   "start": 674.498,
+   "sents": [
+    [
+     674.498,
+     680.791,
+     "The full conditional terms just swap places between top and bottom, and the everything-else term appears on both."
+    ],
+    [
+     681.071,
+     682.629,
+     "Everything cancels."
+    ]
+   ],
+   "end": 682.629
+  },
+  {
+   "start": 683.379,
+   "sents": [
+    [
+     683.379,
+     685.747,
+     "So every proposal is accepted."
+    ],
+    [
+     686.027,
+     691.296,
+     "It's the difference between guessing a friend's address and checking it, and simply being handed the address."
+    ]
+   ],
+   "end": 691.296
+  },
+  {
+   "start": 692.046,
+   "sents": [
+    [
+     692.046,
+     697.166,
+     "The price is that you need those full conditionals in a form you can sample from directly."
+    ],
+    [
+     697.446,
+     701.094,
+     "When you don't have them, you're back to generic Metropolis-Hastings."
+    ]
+   ],
+   "end": 701.094
+  },
+  {
+   "start": 702.394,
+   "sents": [
+    [
+     702.394,
+     705.594,
+     "The proposal's step size is a real tuning problem."
+    ],
+    [
+     705.874,
+     711.613,
+     "Here are the first 200 steps of three chains on our two hills, using the same random draws."
+    ]
+   ],
+   "end": 711.613
+  },
+  {
+   "start": 712.363,
+   "sents": [
+    [
+     712.363,
+     717.611,
+     "A tiny step of 0.1 is accepted 96% of the time, but it crawls."
+    ],
+    [
+     717.891,
+     722.563,
+     "Over 10,000 steps it's worth only about 28 independent draws."
+    ],
+    [
+     722.843,
+     725.061,
+     "That's the effective sample size."
+    ]
+   ],
+   "end": 725.061
+  },
+  {
+   "start": 725.811,
+   "sents": [
+    [
+     725.811,
+     728.329,
+     "So you'd think a big step would explore more."
+    ],
+    [
+     728.609,
+     730.998,
+     "Why might a huge step make things worse?"
+    ],
+    [
+     731.278,
+     732.899,
+     "Pause and decide."
+    ]
+   ],
+   "end": 732.899,
+   "ask": {
+    "q": "Big steps sound like they'd explore more. Why can a step size that's too large give a poorly mixing chain?",
+    "at": 732.899,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 740.649,
+   "sents": [
+    [
+     740.649,
+     746.26,
+     "Because a big step usually lands far downhill, so the ratio is tiny and the move is rejected."
+    ],
+    [
+     746.54,
+     750.38,
+     "With a step of 12, only about 11% are accepted."
+    ],
+    [
+     750.66,
+     754.137,
+     "The chain sits flat for long stretches, repeating itself."
+    ]
+   ],
+   "end": 754.137
+  },
+  {
+   "start": 754.887,
+   "sents": [
+    [
+     754.887,
+     761.821,
+     "In between, a step of 2.5 is accepted 46% of the time and moves freely between both hills."
+    ],
+    [
+     762.101,
+     769.418,
+     "A moderate acceptance rate, often around 20 to 50%, depending on the number of parameters, is the usual rule of thumb."
+    ]
+   ],
+   "end": 769.418
+  },
+  {
+   "start": 770.718,
+   "sents": [
+    [
+     770.718,
+     773.833,
+     "A chain that ran is not yet a chain you can trust."
+    ],
+    [
+     774.113,
+     775.755,
+     "First, the trace plot."
+    ],
+    [
+     776.035,
+     781.219,
+     "A healthy chain looks like noisy static around a stable band, a hairy caterpillar."
+    ]
+   ],
+   "end": 781.219
+  },
+  {
+   "start": 781.969,
+   "sents": [
+    [
+     781.969,
+     783.356,
+     "Second, burn-in."
+    ],
+    [
+     783.636,
+     785.983,
+     "This chain started far out at 4."
+    ],
+    [
+     786.263,
+     791.02,
+     "The first stretch reflects that arbitrary start more than the target, so you throw it away."
+    ],
+    [
+     791.3,
+     793.54,
+     "Here, about the first 20 steps."
+    ]
+   ],
+   "end": 793.54
+  },
+  {
+   "start": 794.29,
+   "sents": [
+    [
+     794.29,
+     796.551,
+     "Third, effective sample size."
+    ],
+    [
+     796.831,
+     799.306,
+     "Each draw resembles the one before it."
+    ],
+    [
+     799.586,
+     806.285,
+     "So a chain of 10,000 correlated draws might carry the information of only a few hundred independent ones."
+    ]
+   ],
+   "end": 806.285
+  },
+  {
+   "start": 807.585,
+   "sents": [
+    [
+     807.585,
+     812.171,
+     "The fourth check needs several chains, started from deliberately scattered points."
+    ],
+    [
+     812.451,
+     815.459,
+     "If they've all found the same target, they should agree."
+    ]
+   ],
+   "end": 815.459
+  },
+  {
+   "start": 816.209,
+   "sents": [
+    [
+     816.209,
+     818.769,
+     "W is the within-chain variance."
+    ],
+    [
+     819.049,
+     822.292,
+     "It's the average of how much each chain wiggles on its own."
+    ]
+   ],
+   "end": 822.292
+  },
+  {
+   "start": 823.042,
+   "sents": [
+    [
+     823.042,
+     825.41,
+     "B is the between-chain variance."
+    ],
+    [
+     825.69,
+     829.21,
+     "It's how much the chains' average levels disagree with each other."
+    ]
+   ],
+   "end": 829.21
+  },
+  {
+   "start": 829.96,
+   "sents": [
+    [
+     829.96,
+     833.8,
+     "Blend them into a pooled variance, mostly W with a little B."
+    ],
+    [
+     834.08,
+     838.005,
+     "R-hat is the square root of that pooled variance over W."
+    ]
+   ],
+   "end": 838.005
+  },
+  {
+   "start": 838.755,
+   "sents": [
+    [
+     838.755,
+     842.467,
+     "If the chains agree, B is small, and R-hat is close to one."
+    ],
+    [
+     842.747,
+     845.926,
+     "The usual bar is below about 1.01."
+    ],
+    [
+     846.206,
+     850.899,
+     "If they're stuck in different places, B is large, and R-hat sits well above one."
+    ]
+   ],
+   "end": 850.899
+  },
+  {
+   "start": 852.199,
+   "sents": [
+    [
+     852.199,
+     853.607,
+     "Let's compute it."
+    ],
+    [
+     853.887,
+     858.794,
+     "Four chains with a tiny step of 0.05, run for 300 steps."
+    ],
+    [
+     859.074,
+     861.954,
+     "Three started on the right hill, one on the left."
+    ],
+    [
+     862.234,
+     864.09,
+     "None of them crossed the dip."
+    ]
+   ],
+   "end": 864.09
+  },
+  {
+   "start": 864.84,
+   "sents": [
+    [
+     864.84,
+     871.048,
+     "The chains disagree about where the mass is, so B is large, and R-hat comes out at about 4.2."
+    ],
+    [
+     871.328,
+     873.035,
+     "That's a loud alarm."
+    ]
+   ],
+   "end": 873.035
+  },
+  {
+   "start": 873.785,
+   "sents": [
+    [
+     873.785,
+     879.95,
+     "Now four chains with a step of 2.5, from scattered starts, for 1,000 steps."
+    ],
+    [
+     880.23,
+     884.305,
+     "They all hop between both hills, and R-hat is 1.00."
+    ]
+   ],
+   "end": 884.305
+  },
+  {
+   "start": 885.055,
+   "sents": [
+    [
+     885.055,
+     888.297,
+     "Any one stuck chain, on its own, looks perfectly calm."
+    ],
+    [
+     888.577,
+     891.671,
+     "Only the comparison across chains gives it away."
+    ]
+   ],
+   "end": 891.671
+  },
+  {
+   "start": 892.971,
+   "sents": [
+    [
+     892.971,
+     895.872,
+     "An illustrative afternoon, not a real event."
+    ],
+    [
+     896.152,
+     901.912,
+     "You fit a three-parameter volatility model, and your first chain's trace looks like a hairy caterpillar."
+    ]
+   ],
+   "end": 901.912
+  },
+  {
+   "start": 902.662,
+   "sents": [
+    [
+     902.662,
+     905.051,
+     "You run three more from scattered starts."
+    ],
+    [
+     905.331,
+     906.59,
+     "Three agree."
+    ],
+    [
+     906.87,
+     912.651,
+     "The fourth settles in a clearly different band of the vol-of-vol parameter, and R-hat is well above one."
+    ],
+    [
+     912.931,
+     914.489,
+     "Pick one of these four."
+    ],
+    [
+     914.769,
+     916.39,
+     "Pause and decide."
+    ]
+   ],
+   "end": 916.39,
+   "ask": {
+    "q": "One clean chain, four chains disagree, R-hat well above 1. Use chain one, average all four, call it unconverged and fix the sampler, or drop the odd chain?",
+    "at": 916.39,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 927.14,
+   "sents": [
+    [
+     927.14,
+     927.929,
+     "C."
+    ],
+    [
+     928.209,
+     930.449,
+     "Treat the fit as unconverged."
+    ],
+    [
+     930.729,
+     935.316,
+     "Find out why the chains disagree, maybe a second mode or a poor step size."
+    ],
+    [
+     935.596,
+     940.716,
+     "Fix the sampler, and use the result only once R-hat is close to 1.00."
+    ]
+   ],
+   "end": 940.716
+  },
+  {
+   "start": 941.466,
+   "sents": [
+    [
+     941.466,
+     945.178,
+     "One clean chain can sit in the wrong mode with nothing to show it."
+    ],
+    [
+     945.458,
+     947.677,
+     "Averaging blends two stuck walks."
+    ],
+    [
+     947.957,
+     953.717,
+     "And dropping the odd chain deletes the evidence: it may have found part of the posterior the others missed."
+    ]
+   ],
+   "end": 953.717
+  },
+  {
+   "start": 955.017,
+   "sents": [
+    [
+     955.017,
+     956.894,
+     "Four pitfalls to remember."
+    ],
+    [
+     957.174,
+     960.374,
+     "First, it ran without error doesn't mean it converged."
+    ],
+    [
+     960.654,
+     966.222,
+     "A badly tuned chain will happily hand you ten thousand numbers that look like a posterior and aren't."
+    ]
+   ],
+   "end": 966.222
+  },
+  {
+   "start": 966.972,
+   "sents": [
+    [
+     966.972,
+     970.193,
+     "Second, the step size can be wrong in either direction."
+    ],
+    [
+     970.473,
+     974.121,
+     "Too small crawls, too big stalls, and both look like it's running."
+    ]
+   ],
+   "end": 974.121
+  },
+  {
+   "start": 974.871,
+   "sents": [
+    [
+     974.871,
+     977.111,
+     "Third, running only one chain."
+    ],
+    [
+     977.391,
+     982.917,
+     "A single chain can look perfect while stuck in the wrong mode, and nothing in its own history will tell you."
+    ]
+   ],
+   "end": 982.917
+  },
+  {
+   "start": 983.667,
+   "sents": [
+    [
+     983.667,
+     986.525,
+     "Fourth, R-hat near one is evidence, not proof."
+    ],
+    [
+     986.805,
+     991.477,
+     "If every chain shares the same blind spot, they can agree and still all be wrong."
+    ],
+    [
+     991.757,
+     993.891,
+     "Diagnostics reduce risk."
+    ],
+    [
+     994.171,
+     995.685,
+     "They don't remove it."
+    ]
+   ],
+   "end": 995.685
+  },
+  {
+   "start": 996.985,
+   "sents": [
+    [
+     996.985,
+     998.991,
+     "Where did this reach markets?"
+    ],
+    [
+     999.271,
+     1001.276,
+     "Stochastic volatility."
+    ],
+    [
+     1001.556,
+     1009.065,
+     "These models treat volatility as a hidden process with its own randomness, closer to how markets behave than one fixed number."
+    ]
+   ],
+   "end": 1009.065
+  },
+  {
+   "start": 1009.815,
+   "sents": [
+    [
+     1009.815,
+     1016.749,
+     "The catch is that the likelihood has to integrate over every possible hidden volatility path, which has no closed form."
+    ],
+    [
+     1017.029,
+     1022.298,
+     "The approximations of the 1980s could be poor in exactly the cases that matter."
+    ]
+   ],
+   "end": 1022.298
+  },
+  {
+   "start": 1023.048,
+   "sents": [
+    [
+     1023.048,
+     1031.88,
+     "The method itself was built for physics simulations in 1953, and brought into mainstream statistics by Gelfand and Smith in 1990."
+    ]
+   ],
+   "end": 1031.88
+  },
+  {
+   "start": 1032.63,
+   "sents": [
+    [
+     1032.63,
+     1042.017,
+     "Then in 1994, Jacquier, Polson and Rossi sampled the hidden volatilities and the parameters together with a Markov chain, giving full posteriors."
+    ],
+    [
+     1042.297,
+     1045.945,
+     "Kim, Shephard and Chib made it faster in 1998."
+    ],
+    [
+     1046.225,
+     1052.155,
+     "Gibbs samplers were also used for regime-switching models, by Albert and Chib in 1993."
+    ]
+   ],
+   "end": 1052.155
+  },
+  {
+   "start": 1052.905,
+   "sents": [
+    [
+     1052.905,
+     1055.657,
+     "On a desk today it's a research-stage tool."
+    ],
+    [
+     1055.937,
+     1065.473,
+     "It fits hidden-volatility, regime and pooled models, and it returns draws rather than one number, so the uncertainty in the fit can be carried into forecasts and risk."
+    ]
+   ],
+   "end": 1065.473
+  },
+  {
+   "start": 1066.773,
+   "sents": [
+    [
+     1066.773,
+     1068.907,
+     "The lesson is marked concept."
+    ],
+    [
+     1069.187,
+     1076.525,
+     "It's explained, not something this project has built or validated, and a search of the code finds no MCMC sampler here."
+    ],
+    [
+     1076.805,
+     1078.853,
+     "There's no desk test to report."
+    ]
+   ],
+   "end": 1078.853
+  },
+  {
+   "start": 1079.603,
+   "sents": [
+    [
+     1079.603,
+     1082.014,
+     "And it's a method, not a trading signal."
+    ],
+    [
+     1082.294,
+     1085.963,
+     "MCMC computes a posterior that has no formula."
+    ],
+    [
+     1086.243,
+     1091.619,
+     "Whatever model you run it on still has to earn its keep out of sample, like every other idea."
+    ]
+   ],
+   "end": 1091.619
+  },
+  {
+   "start": 1092.369,
+   "sents": [
+    [
+     1092.369,
+     1093.756,
+     "Why care, then?"
+    ],
+    [
+     1094.036,
+     1098.516,
+     "Volatility, regimes and pooled hit rates have no closed-form posterior."
+    ],
+    [
+     1098.796,
+     1103.511,
+     "MCMC gets you one, plus an honest picture of how unsure the fit is."
+    ]
+   ],
+   "end": 1103.511
+  },
+  {
+   "start": 1104.811,
+   "sents": [
+    [
+     1104.811,
+     1106.027,
+     "Let's recap."
+    ],
+    [
+     1106.307,
+     1109.72,
+     "When the posterior has no formula, walk on it instead."
+    ],
+    [
+     1110.0,
+     1116.016,
+     "Uphill always, downhill with chance new height over old, and the unknown total cancels in the ratio."
+    ]
+   ],
+   "end": 1116.016
+  },
+  {
+   "start": 1116.766,
+   "sents": [
+    [
+     1116.766,
+     1120.158,
+     "Detailed balance is why the visit counts match the target."
+    ],
+    [
+     1120.438,
+     1125.302,
+     "Gibbs is the special case that draws from each full conditional, so it never rejects."
+    ]
+   ],
+   "end": 1125.302
+  },
+  {
+   "start": 1126.052,
+   "sents": [
+    [
+     1126.052,
+     1129.039,
+     "And a chain that ran isn't a chain that converged."
+    ],
+    [
+     1129.319,
+     1135.441,
+     "Tune the step size, drop the burn-in, check the effective sample size, and run several chains for R-hat."
+    ]
+   ],
+   "end": 1135.441
+  },
+  {
+   "start": 1136.191,
+   "sents": [
+    [
+     1136.191,
+     1142.997,
+     "The full lesson has the live trace chart with a step-size slider, the single-step calculator, and three practice rounds."
+    ],
+    [
+     1143.277,
+     1144.706,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1144.706
+  }
+ ]
+}

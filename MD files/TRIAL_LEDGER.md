@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-11-30.
+Generated 2026-12-02.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **690** |
+| claims tested (validated + null + underpowered) | **703** |
 | validated | 198 |
-| null | 265 |
-| underpowered | 227 |
-| context (base rates, descriptions: not counted as tests) | 90 |
-| pre-registrations with no banked verdict (below) | 92 |
+| null | 274 |
+| underpowered | 231 |
+| context (base rates, descriptions: not counted as tests) | 91 |
+| pre-registrations with no banked verdict (below) | 91 |
 
-**What the count says (Lesson 02 §05).** If none of the 690 claims were real, tests at the usual 5% size would still pass
-about **34.5** of them by luck. 198 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 703 claims were real, tests at the usual 5% size would still pass
+about **35.2** of them by luck. 198 passed, so most passes are unlikely to be luck alone, but
 **roughly 35 of the 198 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -807,6 +807,20 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-11-28 | yield-move-fx-range | volatility | underpowered | MD files/YIELD_MOVE_FX_RANGE_PREREG.md |
 | 2026-11-28 | yields-to-fx-direction | macro | null | analysis/output/rerun-2026-11-28/RESULTS.md |
 | 2026-11-29 | gold-line-poke-size | volatility | null | forge/GOLD_LINE_POKE_SIZE_PREREG.md |
+| 2026-11-30 | oi-gold-magnet-m1 | positioning | null | forge/OI_GOLD_MAGNET_PREREG.md |
+| 2026-11-30 | oi-gold-magnet-m2 | positioning | null | forge/OI_GOLD_MAGNET_PREREG.md |
+| 2026-11-30 | oi-gold-magnet-m3 | positioning | null | forge/OI_GOLD_MAGNET_PREREG.md |
+| 2026-11-30 | oi-gold-magnet-m4 | positioning | underpowered | forge/OI_GOLD_MAGNET_PREREG.md |
+| 2026-11-30 | oi-gold-magnet-m5 | positioning | underpowered | forge/OI_GOLD_MAGNET_PREREG.md |
+| 2026-11-30 | oi-gold-vanna-v1 | positioning | null | forge/OI_GOLD_VANNA_PREREG.md |
+| 2026-11-30 | oi-gold-vanna-v2 | positioning | underpowered | forge/OI_GOLD_VANNA_PREREG.md |
+| 2026-11-30 | oi-gold-vanna-v3 | positioning | underpowered | forge/OI_GOLD_VANNA_PREREG.md |
+| 2026-12-01 | exhaustion-calc-timing | volatility | context | forge/EXHAUSTION_CALC_TIMING_PREREG.md |
+| 2026-12-01 | line-fill-path | volatility | null | forge/LINE_FILL_PATH_PREREG.md |
+| 2026-12-01 | line-system-dynamic-vwap | volatility | null | forge/LINE_SYSTEM_DYNAMIC_VWAP_PREREG.md |
+| 2026-12-01 | line-system-tick-3mkt | volatility | null | forge/LINE_SYSTEM_TICK_3MKT_PREREG.md |
+| 2026-12-01 | line-system-vwap-anchor | volatility | null | forge/LINE_SYSTEM_VWAP_ANCHOR_PREREG.md |
+| 2026-12-02 | line-system-target-stop-pick | volatility | null | forge/LINE_SYSTEM_TARGET_STOP_PICK_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -862,7 +876,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
 - `forge/LINE_CLUSTER_MFE_PREREG.md`: Clusters of the forecast lines, and fade MFE / MAE at every touch — pre-registration
 - `forge/LINE_REACTION_PREREG.md`: LINE-REACTION: how price approaches the chosen forecast's lines, and what it does next
-- `forge/LINE_SYSTEM_TICK_3MKT_PREREG.md`: LINE_SYSTEM_TICK_3MKT: pre-registration
 - `forge/LINE_TOUCH_ADAPTIVE_STOP_PREREG.md`: Pre-registration: stop sized to the context of the moment (time of day, current volatility)
 - `forge/LINE_TOUCH_COST_PREREG.md`: Pre-registration: the line-touch fade with a per-instrument cost and a stop sized to it
 - `forge/LINE_TOUCH_WIDE_SCAN_PREREG.md`: Pre-registration: wide scan of candle shape / position / time / regime at the forecast lines

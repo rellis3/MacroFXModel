@@ -1,0 +1,1842 @@
+{
+ "slug": "nlp-trading-signals-sentiment",
+ "hash": "68b3521f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1076.82,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.979,
+     "Picture an analyst reading a Fed statement, the short note a central bank publishes after each policy meeting."
+    ],
+    [
+     9.259,
+     11.691,
+     "They don't diagram every sentence."
+    ],
+    [
+     11.971,
+     15.448,
+     "They get a fast feel: this reads more hawkish than last time."
+    ]
+   ],
+   "end": 15.448
+  },
+  {
+   "start": 16.198,
+   "sents": [
+    [
+     16.198,
+     19.377,
+     "Hawkish means leaning towards raising interest rates."
+    ],
+    [
+     19.657,
+     23.731,
+     "Dovish is the opposite, leaning towards cutting them or keeping them low."
+    ],
+    [
+     24.011,
+     27.446,
+     "A trained reader picks this up by eye, from the words alone."
+    ]
+   ],
+   "end": 27.446
+  },
+  {
+   "start": 28.196,
+   "sents": [
+    [
+     28.196,
+     34.255,
+     "This lesson is about doing the same thing with a model: turning that feeling into a number a trading system can use."
+    ],
+    [
+     34.535,
+     38.097,
+     "It takes three steps, each reading more like the analyst does."
+    ]
+   ],
+   "end": 38.097
+  },
+  {
+   "start": 38.847,
+   "sents": [
+    [
+     38.847,
+     40.426,
+     "Out comes a score."
+    ],
+    [
+     40.706,
+     43.159,
+     "And here's the thread of this whole class."
+    ],
+    [
+     43.439,
+     46.106,
+     "Turning text into a number always works."
+    ],
+    [
+     46.386,
+     49.693,
+     "Whether that number predicts anything needs its own test."
+    ]
+   ],
+   "end": 49.693
+  },
+  {
+   "start": 50.993,
+   "sents": [
+    [
+     50.993,
+     52.913,
+     "Why bother with words at all?"
+    ],
+    [
+     53.193,
+     59.251,
+     "Because a central bank's real signal often lives in its language, not just in the headline rate decision."
+    ]
+   ],
+   "end": 59.251
+  },
+  {
+   "start": 60.001,
+   "sents": [
+    [
+     60.001,
+     62.625,
+     "Is the guidance firm, or data-dependent?"
+    ],
+    [
+     62.905,
+     65.657,
+     "Does a hold read as a hawkish surprise?"
+    ],
+    [
+     65.937,
+     70.033,
+     "Did the tone shift from last time, even though the rate itself didn't move?"
+    ]
+   ],
+   "end": 70.033
+  },
+  {
+   "start": 70.783,
+   "sents": [
+    [
+     70.783,
+     73.343,
+     "Central banks are only one example."
+    ],
+    [
+     73.623,
+     80.194,
+     "News headlines, earnings-call transcripts, analyst notes and social media all carry information in raw text."
+    ]
+   ],
+   "end": 80.194
+  },
+  {
+   "start": 80.944,
+   "sents": [
+    [
+     80.944,
+     87.877,
+     "A purely numeric feed, like the policy rate or a company's reported earnings per share, doesn't capture that on its own."
+    ]
+   ],
+   "end": 87.877
+  },
+  {
+   "start": 88.627,
+   "sents": [
+    [
+     88.627,
+     93.427,
+     "The Central Bank Policy class built the hawkish and dovish vocabulary by hand."
+    ],
+    [
+     93.707,
+     96.865,
+     "This class is the machinery that turns it into numbers."
+    ]
+   ],
+   "end": 96.865
+  },
+  {
+   "start": 98.165,
+   "sents": [
+    [
+     98.165,
+     101.471,
+     "Start with the crudest way a computer can hold a word."
+    ],
+    [
+     101.751,
+     104.951,
+     "Give every word in the vocabulary its own slot."
+    ],
+    [
+     105.231,
+     109.647,
+     "Hawkish becomes a long list of zeros, with a single one in its own slot."
+    ]
+   ],
+   "end": 109.647
+  },
+  {
+   "start": 110.397,
+   "sents": [
+    [
+     110.397,
+     112.531,
+     "This is called a one-hot vector."
+    ],
+    [
+     112.811,
+     117.739,
+     "A vector is just a list of numbers, and one-hot means exactly one of them is switched on."
+    ]
+   ],
+   "end": 117.739
+  },
+  {
+   "start": 118.489,
+   "sents": [
+    [
+     118.489,
+     120.601,
+     "Here are three words that way."
+    ],
+    [
+     120.881,
+     124.486,
+     "Inflation, risk and coffee, each with a one in a different place."
+    ]
+   ],
+   "end": 124.486
+  },
+  {
+   "start": 125.236,
+   "sents": [
+    [
+     125.236,
+     129.012,
+     "So, to this scheme, is inflation closer to risk than to coffee?"
+    ],
+    [
+     129.292,
+     130.145,
+     "No."
+    ],
+    [
+     130.425,
+     133.348,
+     "Every word is exactly as far from every other."
+    ],
+    [
+     133.628,
+     135.697,
+     "There's no meaning in it at all."
+    ]
+   ],
+   "end": 135.697
+  },
+  {
+   "start": 136.997,
+   "sents": [
+    [
+     136.997,
+     138.789,
+     "Now a better idea."
+    ],
+    [
+     139.069,
+     141.672,
+     "Imagine you'd never heard the word hawkish."
+    ],
+    [
+     141.952,
+     144.683,
+     "But you read a thousand sentences that use it."
+    ]
+   ],
+   "end": 144.683
+  },
+  {
+   "start": 145.433,
+   "sents": [
+    [
+     145.433,
+     150.105,
+     "Every single time, it shows up near words like raise, tighten and inflation."
+    ]
+   ],
+   "end": 150.105
+  },
+  {
+   "start": 150.855,
+   "sents": [
+    [
+     150.855,
+     157.745,
+     "Nobody defines it for you, yet you'd guess it means something to do with tightening policy, just from noticing its company."
+    ]
+   ],
+   "end": 157.745
+  },
+  {
+   "start": 158.495,
+   "sents": [
+    [
+     158.495,
+     161.909,
+     "Word2Vec does that trick automatically, at huge scale."
+    ],
+    [
+     162.189,
+     166.583,
+     "It came from Mikolov, Chen, Corrado and Dean, in 2013."
+    ]
+   ],
+   "end": 166.583
+  },
+  {
+   "start": 167.333,
+   "sents": [
+    [
+     167.333,
+     171.28,
+     "Instead of a fuzzy guess, each word gets an actual list of numbers."
+    ],
+    [
+     171.56,
+     175.699,
+     "It's dense: a few hundred real numbers, and every one carries some meaning."
+    ]
+   ],
+   "end": 175.699
+  },
+  {
+   "start": 176.449,
+   "sents": [
+    [
+     176.449,
+     181.078,
+     "That count, written d, is far smaller than the number of words in the vocabulary."
+    ],
+    [
+     181.358,
+     183.385,
+     "And nobody labels anything."
+    ],
+    [
+     183.665,
+     188.657,
+     "Hike and raise end up close together because they appear among similar neighbouring words."
+    ]
+   ],
+   "end": 188.657
+  },
+  {
+   "start": 189.957,
+   "sents": [
+    [
+     189.957,
+     191.983,
+     "How are those numbers learned?"
+    ],
+    [
+     192.263,
+     197.277,
+     "Word2Vec plays one of two guessing games, using nothing but raw, unlabelled text."
+    ]
+   ],
+   "end": 197.277
+  },
+  {
+   "start": 198.027,
+   "sents": [
+    [
+     198.027,
+     200.288,
+     "The first game is called skip-gram."
+    ],
+    [
+     200.568,
+     206.477,
+     "Give the model one target word, say hawkish, and ask it to predict the words around it, in a small window."
+    ]
+   ],
+   "end": 206.477
+  },
+  {
+   "start": 207.227,
+   "sents": [
+    [
+     207.227,
+     213.286,
+     "It's trained to give higher probability to tighten, rates and inflation than to unrelated words, like coffee."
+    ]
+   ],
+   "end": 213.286
+  },
+  {
+   "start": 214.036,
+   "sents": [
+    [
+     214.036,
+     220.799,
+     "Repeat that over millions of sentences, and the model is forced to place hawkish near the other words that share its company."
+    ]
+   ],
+   "end": 220.799
+  },
+  {
+   "start": 222.099,
+   "sents": [
+    [
+     222.099,
+     224.381,
+     "The second game is the mirror image."
+    ],
+    [
+     224.661,
+     227.968,
+     "It's called CBOW, short for continuous bag of words."
+    ]
+   ],
+   "end": 227.968
+  },
+  {
+   "start": 228.718,
+   "sents": [
+    [
+     228.718,
+     232.899,
+     "Now the model sees the surrounding words and must guess the one in the middle."
+    ],
+    [
+     233.179,
+     236.358,
+     "The committee remains, blank, about inflation risks."
+    ]
+   ],
+   "end": 236.358
+  },
+  {
+   "start": 237.108,
+   "sents": [
+    [
+     237.108,
+     242.953,
+     "It learns to put attentive or concerned in that slot, rather than words that would never plausibly fit."
+    ],
+    [
+     243.233,
+     246.945,
+     "Again, purely from how often each word turns up in that company."
+    ]
+   ],
+   "end": 246.945
+  },
+  {
+   "start": 247.695,
+   "sents": [
+    [
+     247.695,
+     250.639,
+     "So, skip-gram: from the word, predict its neighbours."
+    ],
+    [
+     250.919,
+     253.543,
+     "CBOW: from the neighbours, predict the word."
+    ],
+    [
+     253.823,
+     257.087,
+     "Two sides of the same signal, which words appear together."
+    ]
+   ],
+   "end": 257.087
+  },
+  {
+   "start": 258.387,
+   "sents": [
+    [
+     258.387,
+     261.289,
+     "Picture each word's vector as a point on a map."
+    ],
+    [
+     261.569,
+     266.07,
+     "Real vectors have hundreds of directions, but two are enough to see the idea."
+    ]
+   ],
+   "end": 266.07
+  },
+  {
+   "start": 266.82,
+   "sents": [
+    [
+     266.82,
+     272.196,
+     "Words that keep dovish company gather in one neighbourhood: ease, cut, stimulus, accommodative."
+    ]
+   ],
+   "end": 272.196
+  },
+  {
+   "start": 272.946,
+   "sents": [
+    [
+     272.946,
+     277.575,
+     "Hawkish words gather in another: tighten, raise, inflation risk, restrictive."
+    ],
+    [
+     277.855,
+     279.839,
+     "Nobody drew these clusters."
+    ],
+    [
+     280.119,
+     282.231,
+     "They fall out of the guessing games."
+    ]
+   ],
+   "end": 282.231
+  },
+  {
+   "start": 282.981,
+   "sents": [
+    [
+     282.981,
+     288.848,
+     "Distance on the map now means something: how similar two words are, worked out purely from how they're used."
+    ]
+   ],
+   "end": 288.848
+  },
+  {
+   "start": 289.598,
+   "sents": [
+    [
+     289.598,
+     292.457,
+     "The geometry even captures relationships."
+    ],
+    [
+     292.737,
+     297.089,
+     "The classic example: king, minus man, plus woman, lands close to queen."
+    ],
+    [
+     297.369,
+     301.145,
+     "Royalty and gender become roughly consistent directions."
+    ]
+   ],
+   "end": 301.145
+  },
+  {
+   "start": 302.445,
+   "sents": [
+    [
+     302.445,
+     305.197,
+     "But Word2Vec has a real limitation."
+    ],
+    [
+     305.477,
+     310.042,
+     "It gives each word exactly one fixed vector, whatever sentence it appears in."
+    ]
+   ],
+   "end": 310.042
+  },
+  {
+   "start": 310.792,
+   "sents": [
+    [
+     310.792,
+     314.525,
+     "Think of a dictionary that gives every word one definition card."
+    ],
+    [
+     314.805,
+     316.747,
+     "Now take two sentences."
+    ],
+    [
+     317.027,
+     318.776,
+     "The Fed will hold rates."
+    ],
+    [
+     319.056,
+     320.549,
+     "Hold my coffee."
+    ]
+   ],
+   "end": 320.549
+  },
+  {
+   "start": 321.299,
+   "sents": [
+    [
+     321.299,
+     323.774,
+     "So what goes wrong for a word like hold?"
+    ],
+    [
+     324.054,
+     326.486,
+     "And what would a better reader do differently?"
+    ],
+    [
+     326.766,
+     328.387,
+     "Pause and decide."
+    ]
+   ],
+   "end": 328.387,
+   "ask": {
+    "q": "Word2Vec gives 'hold' one fixed vector. What goes wrong, and what would a better reader do?",
+    "at": 328.387,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 337.137,
+   "sents": [
+    [
+     337.137,
+     342.919,
+     "Hold gets exactly the same numbers whether the committee holds rates steady, or someone hands you a coffee."
+    ],
+    [
+     343.199,
+     347.785,
+     "A better reader reads the whole sentence first, and gives each hold its own meaning."
+    ],
+    [
+     348.065,
+     349.687,
+     "That's what BERT does."
+    ]
+   ],
+   "end": 349.687
+  },
+  {
+   "start": 350.987,
+   "sents": [
+    [
+     350.987,
+     355.701,
+     "BERT came from Devlin, Chang, Lee and Toutanova, in 2019."
+    ],
+    [
+     355.981,
+     360.696,
+     "It's built on the transformer, a model design whose key part is called attention."
+    ]
+   ],
+   "end": 360.696
+  },
+  {
+   "start": 361.446,
+   "sents": [
+    [
+     361.446,
+     367.035,
+     "Attention lets every word's representation be informed by every other word in the sentence."
+    ],
+    [
+     367.315,
+     370.366,
+     "The model weighs how much each other word should matter."
+    ]
+   ],
+   "end": 370.366
+  },
+  {
+   "start": 371.116,
+   "sents": [
+    [
+     371.116,
+     378.561,
+     "It's bidirectional: it uses the words before a word and the words after it, at the same time, rather than strictly left to right."
+    ]
+   ],
+   "end": 378.561
+  },
+  {
+   "start": 379.311,
+   "sents": [
+    [
+     379.311,
+     382.597,
+     "So the vector for hold now depends on the whole sentence."
+    ],
+    [
+     382.877,
+     385.927,
+     "Hold rates and hold my coffee get different vectors."
+    ]
+   ],
+   "end": 385.927
+  },
+  {
+   "start": 386.677,
+   "sents": [
+    [
+     386.677,
+     394.421,
+     "Before any of that, BERT is pre-trained on a huge general corpus, like Wikipedia and books, partly by hiding words and predicting them."
+    ],
+    [
+     394.701,
+     398.157,
+     "Out of the box it knows nothing specific about finance."
+    ]
+   ],
+   "end": 398.157
+  },
+  {
+   "start": 399.457,
+   "sents": [
+    [
+     399.457,
+     403.575,
+     "Which brings us to FinBERT, from Araci, in 2019."
+    ],
+    [
+     403.855,
+     407.289,
+     "FinBERT is BERT, further trained on financial text."
+    ]
+   ],
+   "end": 407.289
+  },
+  {
+   "start": 408.039,
+   "sents": [
+    [
+     408.039,
+     409.938,
+     "This is called fine-tuning."
+    ],
+    [
+     410.218,
+     412.479,
+     "First pre-train on broad text."
+    ],
+    [
+     412.759,
+     419.01,
+     "Then keep training on a narrower set: finance documents, and financial sentences labelled with their sentiment."
+    ]
+   ],
+   "end": 419.01
+  },
+  {
+   "start": 419.76,
+   "sents": [
+    [
+     419.76,
+     420.827,
+     "Why bother?"
+    ],
+    [
+     421.107,
+     423.859,
+     "Because finance words carry precise meanings."
+    ],
+    [
+     424.139,
+     426.656,
+     "Bearish, guidance cut, beat estimates."
+    ],
+    [
+     426.936,
+     430.371,
+     "A general model was never trained to weight them correctly."
+    ]
+   ],
+   "end": 430.371
+  },
+  {
+   "start": 431.121,
+   "sents": [
+    [
+     431.121,
+     437.99,
+     "And in a Fed statement, the committee remains attentive to inflation risks is a loaded phrase, not a bland aside."
+    ]
+   ],
+   "end": 437.99
+  },
+  {
+   "start": 438.74,
+   "sents": [
+    [
+     438.74,
+     444.137,
+     "The output is a sentiment score, straight from raw text, with no human scoring that sentence."
+    ],
+    [
+     444.417,
+     450.455,
+     "For a central bank, a hawkish or dovish score, from minus one, fully dovish, to plus one, fully hawkish."
+    ]
+   ],
+   "end": 450.455
+  },
+  {
+   "start": 451.205,
+   "sents": [
+    [
+     451.205,
+     457.135,
+     "For headlines or company news, it can instead give probabilities for positive, negative and neutral."
+    ]
+   ],
+   "end": 457.135
+  },
+  {
+   "start": 458.435,
+   "sents": [
+    [
+     458.435,
+     459.737,
+     "Let's try it."
+    ],
+    [
+     460.017,
+     463.793,
+     "Here are three consecutive, illustrative statement excerpts."
+    ],
+    [
+     464.073,
+     468.019,
+     "This sketches the mechanism; it isn't a test on real Fed language."
+    ]
+   ],
+   "end": 468.019
+  },
+  {
+   "start": 468.769,
+   "sents": [
+    [
+     468.769,
+     472.695,
+     "Which do you think a finance-trained model scores as the most hawkish?"
+    ],
+    [
+     472.975,
+     476.367,
+     "Notice that only the third one actually says tightening."
+    ],
+    [
+     476.647,
+     478.268,
+     "Pause and decide."
+    ]
+   ],
+   "end": 478.268,
+   "ask": {
+    "q": "Which excerpt does a finance-trained model score as most hawkish?",
+    "at": 478.268,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 487.018,
+   "sents": [
+    [
+     487.018,
+     489.813,
+     "The middle one, at plus 0.55."
+    ],
+    [
+     490.093,
+     494.743,
+     "Highly attentive to inflation risks is a well-known hawkish hedge phrase."
+    ]
+   ],
+   "end": 494.743
+  },
+  {
+   "start": 495.493,
+   "sents": [
+    [
+     495.493,
+     501.787,
+     "The third says tightening out loud, but it's conditional on data, so it scores lower, plus 0.35."
+    ],
+    [
+     502.067,
+     504.776,
+     "The first sits at plus 0.10."
+    ]
+   ],
+   "end": 504.776
+  },
+  {
+   "start": 505.526,
+   "sents": [
+    [
+     505.526,
+     511.905,
+     "Reading the phrase in context, rather than spotting the word tightening, is the whole point of BERT-style models."
+    ]
+   ],
+   "end": 511.905
+  },
+  {
+   "start": 513.205,
+   "sents": [
+    [
+     513.205,
+     518.879,
+     "Now read the scores as a series, the way an analyst reads the Fed's dot plot, meeting by meeting."
+    ]
+   ],
+   "end": 518.879
+  },
+  {
+   "start": 519.629,
+   "sents": [
+    [
+     519.629,
+     525.24,
+     "From plus 0.10 to plus 0.55 is a meaningful hawkish shift in tone."
+    ]
+   ],
+   "end": 525.24
+  },
+  {
+   "start": 525.99,
+   "sents": [
+    [
+     525.99,
+     530.022,
+     "Then back to plus 0.35, a partial dovish retreat."
+    ],
+    [
+     530.302,
+     537.555,
+     "But the wording is data-dependent, a hedge the Central Bank Policy lesson treats as a tell for disagreement inside the committee."
+    ]
+   ],
+   "end": 537.555
+  },
+  {
+   "start": 538.305,
+   "sents": [
+    [
+     538.305,
+     540.481,
+     "Here's a question from the lesson."
+    ],
+    [
+     540.761,
+     545.945,
+     "Why track a score's trend across many meetings or documents, rather than trusting one reading?"
+    ],
+    [
+     546.225,
+     547.847,
+     "Pause and decide."
+    ]
+   ],
+   "end": 547.847,
+   "ask": {
+    "q": "Why track a sentiment score's trend across many documents, rather than trust one reading?",
+    "at": 547.847,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 556.597,
+   "sents": [
+    [
+     556.597,
+     558.751,
+     "One document's score is noisy."
+    ],
+    [
+     559.031,
+     562.893,
+     "One misread hedge, or one bit of sarcasm, can swing it a lot."
+    ],
+    [
+     563.173,
+     569.231,
+     "Across many documents, much of that noise partly cancels, so the trend tells you more than any single reading."
+    ]
+   ],
+   "end": 569.231
+  },
+  {
+   "start": 570.531,
+   "sents": [
+    [
+     570.531,
+     572.707,
+     "Here's where a score could slot in."
+    ],
+    [
+     572.987,
+     577.638,
+     "Picture a monitoring workflow that already tracks two inputs from elsewhere in this course."
+    ]
+   ],
+   "end": 577.638
+  },
+  {
+   "start": 578.388,
+   "sents": [
+    [
+     578.388,
+     582.804,
+     "The first is the median of the Fed's dot plot, from Central Bank Policy."
+    ],
+    [
+     583.084,
+     588.609,
+     "The second is the gap between the actual policy rate and what the Taylor Rule formula implies."
+    ]
+   ],
+   "end": 588.609
+  },
+  {
+   "start": 589.359,
+   "sents": [
+    [
+     589.359,
+     591.962,
+     "The Taylor Rule class builds that formula."
+    ],
+    [
+     592.242,
+     596.978,
+     "Here we only need one thing about it, and about the dots: both are built from numbers."
+    ]
+   ],
+   "end": 596.978
+  },
+  {
+   "start": 597.728,
+   "sents": [
+    [
+     597.728,
+     601.376,
+     "A text score, tracked meeting by meeting, could be a third input."
+    ],
+    [
+     601.656,
+     607.203,
+     "A real shift in tone can show up in the words before it reaches the dots or the Taylor Rule gap."
+    ]
+   ],
+   "end": 607.203
+  },
+  {
+   "start": 607.953,
+   "sents": [
+    [
+     607.953,
+     615.291,
+     "What this sketch does not claim: that such a pipeline has been built, backtested, or shown to add value over the other two inputs here."
+    ],
+    [
+     615.571,
+     618.046,
+     "It only shows where a text score would sit."
+    ]
+   ],
+   "end": 618.046
+  },
+  {
+   "start": 619.346,
+   "sents": [
+    [
+     619.346,
+     620.903,
+     "A word of warning."
+    ],
+    [
+     621.183,
+     623.338,
+     "Sentiment scores are noisy."
+    ],
+    [
+     623.618,
+     627.138,
+     "Models can miss sarcasm, negation and hedged language."
+    ]
+   ],
+   "end": 627.138
+  },
+  {
+   "start": 627.888,
+   "sents": [
+    [
+     627.888,
+     634.416,
+     "Compare: reasonable to expect inflation to moderate, and not unreasonable to expect inflation to moderate."
+    ],
+    [
+     634.696,
+     638.109,
+     "A model can read those very differently from a careful human."
+    ]
+   ],
+   "end": 638.109
+  },
+  {
+   "start": 638.859,
+   "sents": [
+    [
+     638.859,
+     642.443,
+     "Now, suppose a model outputs 0.72 hawkish."
+    ],
+    [
+     642.723,
+     645.881,
+     "Is that a 72% chance the Fed tightens?"
+    ],
+    [
+     646.161,
+     647.782,
+     "Pause and decide."
+    ]
+   ],
+   "end": 647.782,
+   "ask": {
+    "q": "A model says '0.72 hawkish'. Is that a 72% chance the Fed tightens?",
+    "at": 647.782,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 655.532,
+   "sents": [
+    [
+     655.532,
+     656.385,
+     "No."
+    ],
+    [
+     656.665,
+     660.761,
+     "It's the model's internal confidence, given its training and design."
+    ],
+    [
+     661.041,
+     664.177,
+     "It's useful for comparing documents against each other."
+    ]
+   ],
+   "end": 664.177
+  },
+  {
+   "start": 664.927,
+   "sents": [
+    [
+     664.927,
+     671.967,
+     "But it isn't a calibrated probability, meaning one where 72% really comes true 72% of the time."
+    ],
+    [
+     672.247,
+     675.063,
+     "A sentiment score was never built to mean that."
+    ]
+   ],
+   "end": 675.063
+  },
+  {
+   "start": 676.363,
+   "sents": [
+    [
+     676.363,
+     679.094,
+     "Has text ever actually worked as a signal?"
+    ],
+    [
+     679.374,
+     686.457,
+     "The famous case is a paper by Bollen, Mao and Zeng, posted in 2010 and published in 2011."
+    ],
+    [
+     686.737,
+     689.723,
+     "Its title: Twitter mood predicts the stock market."
+    ]
+   ],
+   "end": 689.723
+  },
+  {
+   "start": 690.473,
+   "sents": [
+    [
+     690.473,
+     696.745,
+     "They took about 9.8 million tweets from 2008, and turned each day's text into numbers."
+    ],
+    [
+     697.025,
+     699.82,
+     "Exactly this lesson's text in, number out."
+    ]
+   ],
+   "end": 699.82
+  },
+  {
+   "start": 700.57,
+   "sents": [
+    [
+     700.57,
+     704.73,
+     "They used two lexicon tools, which are word lists with scores attached."
+    ],
+    [
+     705.01,
+     708.039,
+     "One gave a plain positive or negative score."
+    ],
+    [
+     708.319,
+     712.607,
+     "The other scored six moods: calm, alert, sure, vital, kind and happy."
+    ]
+   ],
+   "end": 712.607
+  },
+  {
+   "start": 713.357,
+   "sents": [
+    [
+     713.357,
+     718.968,
+     "The plain positive and negative score did not help predict the Dow Jones Industrial Average."
+    ],
+    [
+     719.248,
+     722.427,
+     "But one mood, calm, seemed to lead the Dow by a few days."
+    ]
+   ],
+   "end": 722.427
+  },
+  {
+   "start": 723.177,
+   "sents": [
+    [
+     723.177,
+     730.195,
+     "Fed into a neural network, it called the direction of the Dow's daily close with 87.6% accuracy."
+    ]
+   ],
+   "end": 730.195
+  },
+  {
+   "start": 730.945,
+   "sents": [
+    [
+     730.945,
+     733.228,
+     "The test window behind that number?"
+    ],
+    [
+     733.508,
+     737.156,
+     "A few weeks of trading days, in December 2008."
+    ]
+   ],
+   "end": 737.156
+  },
+  {
+   "start": 738.456,
+   "sents": [
+    [
+     738.456,
+     742.573,
+     "The press loved it, and it became one of the most cited papers in the field."
+    ],
+    [
+     742.853,
+     747.525,
+     "In 2011 a London hedge fund launched to trade Twitter sentiment."
+    ],
+    [
+     747.805,
+     750.045,
+     "It closed within about a year."
+    ]
+   ],
+   "end": 750.045
+  },
+  {
+   "start": 750.795,
+   "sents": [
+    [
+     750.795,
+     755.553,
+     "In 2017, Lachanski and Pav tried to reproduce the result."
+    ],
+    [
+     755.833,
+     758.414,
+     "They could not recover the predictive power."
+    ]
+   ],
+   "end": 758.414
+  },
+  {
+   "start": 759.164,
+   "sents": [
+    [
+     759.164,
+     763.324,
+     "Think of seven lucky charms, checked against three weeks of football results."
+    ],
+    [
+     763.604,
+     766.164,
+     "One of them is right almost every time."
+    ],
+    [
+     766.444,
+     770.156,
+     "But with seven charms and three weeks, one was bound to look lucky."
+    ]
+   ],
+   "end": 770.156
+  },
+  {
+   "start": 770.906,
+   "sents": [
+    [
+     770.906,
+     777.263,
+     "Here it was seven series, at several lags, on a test set of weeks, with the choices made while looking at the results."
+    ],
+    [
+     777.543,
+     780.167,
+     "Many chances to find something by luck."
+    ],
+    [
+     780.447,
+     783.541,
+     "The Multiple Testing lesson covers exactly this."
+    ]
+   ],
+   "end": 783.541
+  },
+  {
+   "start": 784.291,
+   "sents": [
+    [
+     784.291,
+     786.317,
+     "The text-to-number step worked."
+    ],
+    [
+     786.597,
+     788.005,
+     "It always does."
+    ],
+    [
+     788.285,
+     793.981,
+     "What failed was whether the number added anything out of sample, on data the researchers never saw."
+    ]
+   ],
+   "end": 793.981
+  },
+  {
+   "start": 795.281,
+   "sents": [
+    [
+     795.281,
+     796.369,
+     "A drill."
+    ],
+    [
+     796.649,
+     798.697,
+     "It's 2011."
+    ],
+    [
+     798.977,
+     803.073,
+     "The new London fund will trade the calm signal, and asks you to allocate."
+    ],
+    [
+     803.353,
+     805.145,
+     "Here are four choices."
+    ]
+   ],
+   "end": 805.145
+  },
+  {
+   "start": 805.895,
+   "sents": [
+    [
+     805.895,
+     807.367,
+     "Which would you pick?"
+    ],
+    [
+     807.647,
+     809.269,
+     "Pause and decide."
+    ]
+   ],
+   "end": 809.269,
+   "ask": {
+    "q": "2011: a fund trading Twitter 'Calm' asks you to allocate. Which of the four would you pick?",
+    "at": 809.269,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 818.019,
+   "sents": [
+    [
+     818.019,
+     822.627,
+     "Press coverage measures attention, not evidence, so allocating on it is out."
+    ],
+    [
+     822.907,
+     827.899,
+     "And building more series and keeping the winner widens the very search that produced the luck."
+    ],
+    [
+     828.179,
+     830.589,
+     "A better text model doesn't fix that."
+    ]
+   ],
+   "end": 830.589
+  },
+  {
+   "start": 831.339,
+   "sents": [
+    [
+     831.339,
+     841.003,
+     "A small pilot does produce real out-of-sample evidence, but a fresh historical check could have come first, and a few months of daily calls is itself a noisy sample."
+    ]
+   ],
+   "end": 841.003
+  },
+  {
+   "start": 841.753,
+   "sents": [
+    [
+     841.753,
+     849.817,
+     "The best answer is two: ask for the signal's record on data the researchers never saw, with the number of series and lags counted against it."
+    ]
+   ],
+   "end": 849.817
+  },
+  {
+   "start": 851.117,
+   "sents": [
+    [
+     851.117,
+     852.845,
+     "Now, what our tests found."
+    ],
+    [
+     853.125,
+     856.496,
+     "The lesson's header says none of this machinery is built here."
+    ],
+    [
+     856.776,
+     861.832,
+     "But the desk did test its most tempting use, with a simple lexicon score, not FinBERT."
+    ]
+   ],
+   "end": 861.832
+  },
+  {
+   "start": 862.582,
+   "sents": [
+    [
+     862.582,
+     868.129,
+     "The question: does a hawkish or dovish shift in the Fed statement give a lean on the next day's dollar?"
+    ],
+    [
+     868.409,
+     870.905,
+     "It was tested on 82 meetings."
+    ]
+   ],
+   "end": 870.905
+  },
+  {
+   "start": 871.655,
+   "sents": [
+    [
+     871.655,
+     876.007,
+     "Each bar is a t value, how big a result is compared with its noise."
+    ],
+    [
+     876.287,
+     878.356,
+     "Near zero means no link."
+    ],
+    [
+     878.636,
+     882.604,
+     "Around two is the usual bar for a result that's probably not luck."
+    ]
+   ],
+   "end": 882.604
+  },
+  {
+   "start": 883.354,
+   "sents": [
+    [
+     883.354,
+     890.543,
+     "The first half hour's reaction agreed in sign with the next day only 46% of the time, t of 0.32."
+    ],
+    [
+     890.823,
+     894.898,
+     "The tone shift against the next day: minus 0.75."
+    ],
+    [
+     895.178,
+     900.063,
+     "The size of the shift against the size of the next day's move: 0.54."
+    ],
+    [
+     900.343,
+     901.709,
+     "Nothing found."
+    ]
+   ],
+   "end": 901.709
+  },
+  {
+   "start": 902.459,
+   "sents": [
+    [
+     902.459,
+     906.939,
+     "But the tone IS priced, inside thirty minutes, at a t of 2.04."
+    ],
+    [
+     907.219,
+     911.848,
+     "Text that matters is read by many machines at once, so it gets priced in minutes."
+    ]
+   ],
+   "end": 911.848
+  },
+  {
+   "start": 912.598,
+   "sents": [
+    [
+     912.598,
+     916.182,
+     "So don't carry the statement's tone forward as a next-day lean."
+    ],
+    [
+     916.462,
+     921.219,
+     "This is the current evidence ledger's verdict, and the lesson's box agrees with it."
+    ],
+    [
+     921.499,
+     927.771,
+     "On the desk, FOMC Sentiment charts the score meeting by meeting: read it as a trajectory, not a lean."
+    ]
+   ],
+   "end": 927.771
+  },
+  {
+   "start": 929.071,
+   "sents": [
+    [
+     929.071,
+     931.333,
+     "So how do practitioners use this?"
+    ],
+    [
+     931.613,
+     933.959,
+     "Text sentiment rarely stands alone."
+    ],
+    [
+     934.239,
+     937.589,
+     "It's usually one feature among many, feeding a broader model."
+    ]
+   ],
+   "end": 937.589
+  },
+  {
+   "start": 938.339,
+   "sents": [
+    [
+     938.339,
+     946.701,
+     "They average it across many documents: many headlines on one event, many analyst notes on one earnings call, successive statements from one committee."
+    ],
+    [
+     946.981,
+     948.901,
+     "The noise partly cancels."
+    ]
+   ],
+   "end": 948.901
+  },
+  {
+   "start": 949.651,
+   "sents": [
+    [
+     949.651,
+     952.873,
+     "And they validate it like any other candidate feature."
+    ],
+    [
+     953.153,
+     959.339,
+     "Does it add anything beyond the numeric data already in the model, over a genuinely out-of-sample period?"
+    ],
+    [
+     959.619,
+     962.947,
+     "Not trusting it because the model sounds sophisticated."
+    ]
+   ],
+   "end": 962.947
+  },
+  {
+   "start": 963.697,
+   "sents": [
+    [
+     963.697,
+     966.151,
+     "The machinery is also a building block."
+    ],
+    [
+     966.431,
+     969.823,
+     "Word vectors can feed a classifier or a clustering step."
+    ],
+    [
+     970.103,
+     975.927,
+     "FinBERT's inner representations, not just its final score, can be used as engineered features."
+    ]
+   ],
+   "end": 975.927
+  },
+  {
+   "start": 976.677,
+   "sents": [
+    [
+     976.677,
+     980.879,
+     "If you saw the feature engineering class, the same leakage rules apply."
+    ],
+    [
+     981.159,
+     985.746,
+     "And the lasso and ridge class shows how to keep many such features from overfitting."
+    ]
+   ],
+   "end": 985.746
+  },
+  {
+   "start": 987.046,
+   "sents": [
+    [
+     987.046,
+     988.731,
+     "Some common pitfalls."
+    ],
+    [
+     989.011,
+     991.529,
+     "One: trusting a single document's score."
+    ],
+    [
+     991.809,
+     996.011,
+     "One headline is a noisy read; the trend is far more informative."
+    ]
+   ],
+   "end": 996.011
+  },
+  {
+   "start": 996.761,
+   "sents": [
+    [
+     996.761,
+     999.599,
+     "Two: missing sarcasm, negation and hedges."
+    ],
+    [
+     999.879,
+     1003.932,
+     "Not unreasonable and reasonable are easy for a model to get wrong."
+    ]
+   ],
+   "end": 1003.932
+  },
+  {
+   "start": 1004.682,
+   "sents": [
+    [
+     1004.682,
+     1007.967,
+     "Three: reading a score as a calibrated probability."
+    ],
+    [
+     1008.247,
+     1012.834,
+     "0.72 hawkish is not a 72% chance of anything."
+    ]
+   ],
+   "end": 1012.834
+  },
+  {
+   "start": 1013.584,
+   "sents": [
+    [
+     1013.584,
+     1016.955,
+     "Four: using a general-purpose model on finance text."
+    ],
+    [
+     1017.235,
+     1023.272,
+     "Aggressive growth, bearish and beat expectations mean things a general model was never trained to weight."
+    ]
+   ],
+   "end": 1023.272
+  },
+  {
+   "start": 1024.022,
+   "sents": [
+    [
+     1024.022,
+     1026.454,
+     "Five: treating popularity as proof."
+    ],
+    [
+     1026.734,
+     1029.955,
+     "The technique is genuinely widely used in industry."
+    ],
+    [
+     1030.235,
+     1034.971,
+     "That says nothing about whether any specific pipeline has been shown to add value here."
+    ]
+   ],
+   "end": 1034.971
+  },
+  {
+   "start": 1036.271,
+   "sents": [
+    [
+     1036.271,
+     1037.487,
+     "Let's recap."
+    ],
+    [
+     1037.767,
+     1040.221,
+     "Text becomes numbers in three steps."
+    ],
+    [
+     1040.501,
+     1047.711,
+     "Word2Vec learns words from their company, BERT reads them in their sentence, and FinBERT reads finance as finance means it."
+    ]
+   ],
+   "end": 1047.711
+  },
+  {
+   "start": 1048.461,
+   "sents": [
+    [
+     1048.461,
+     1051.256,
+     "A score is noisy and not a probability."
+    ],
+    [
+     1051.536,
+     1055.781,
+     "Its trend across many documents or meetings is what carries information."
+    ]
+   ],
+   "end": 1055.781
+  },
+  {
+   "start": 1056.531,
+   "sents": [
+    [
+     1056.531,
+     1059.326,
+     "And turning text into a number always works."
+    ],
+    [
+     1059.606,
+     1062.507,
+     "Whether it predicts needs an out-of-sample test."
+    ],
+    [
+     1062.787,
+     1067.801,
+     "Twitter mood didn't survive one, and on this desk, Fed tone is priced within half an hour."
+    ]
+   ],
+   "end": 1067.801
+  },
+  {
+   "start": 1068.551,
+   "sents": [
+    [
+     1068.551,
+     1072.711,
+     "The full lesson has the word map, the worked table and the full self-test."
+    ],
+    [
+     1072.991,
+     1074.42,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1074.42
+  }
+ ]
+}

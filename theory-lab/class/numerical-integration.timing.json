@@ -1,0 +1,1856 @@
+{
+ "slug": "numerical-integration",
+ "hash": "beed85cb",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1091.393,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.584,
+     "Here's a surprising fact."
+    ],
+    [
+     4.864,
+     12.011,
+     "Lots of numbers in finance, a price, a probability, an expected value, are secretly the same thing: an area under a curve."
+    ]
+   ],
+   "end": 12.011
+  },
+  {
+   "start": 12.761,
+   "sents": [
+    [
+     12.761,
+     15.811,
+     "This bell curve shows how likely each outcome is."
+    ],
+    [
+     16.091,
+     20.998,
+     "The chance that an outcome lands between 0 and 1 is exactly the shaded area."
+    ]
+   ],
+   "end": 20.998
+  },
+  {
+   "start": 21.748,
+   "sents": [
+    [
+     21.748,
+     28.767,
+     "An option's fair value is its expected payoff: every possible payoff, weighted by how likely it is, all added up."
+    ],
+    [
+     29.047,
+     30.711,
+     "That's an area too."
+    ],
+    [
+     30.991,
+     34.169,
+     "Mathematicians call an area like this an integral."
+    ]
+   ],
+   "end": 34.169
+  },
+  {
+   "start": 34.919,
+   "sents": [
+    [
+     34.919,
+     41.234,
+     "Expected shortfall, the average loss in the worst tail, is the same again: an average over the tail of the curve."
+    ]
+   ],
+   "end": 41.234
+  },
+  {
+   "start": 42.534,
+   "sents": [
+    [
+     42.534,
+     46.737,
+     "For the simple textbook case, calculus hands you the area as a formula."
+    ],
+    [
+     47.017,
+     52.03,
+     "That's why Black-Scholes is a clean expression, not a number a computer has to grind out."
+    ]
+   ],
+   "end": 52.03
+  },
+  {
+   "start": 52.78,
+   "sents": [
+    [
+     52.78,
+     57.9,
+     "But make the payoff exotic, or use a curve with no neat formula, and the shortcut is gone."
+    ],
+    [
+     58.18,
+     61.167,
+     "Now the area has to be estimated with numbers."
+    ],
+    [
+     61.447,
+     63.431,
+     "That's numerical integration."
+    ]
+   ],
+   "end": 63.431
+  },
+  {
+   "start": 64.181,
+   "sents": [
+    [
+     64.181,
+     66.229,
+     "There are two families of tool."
+    ],
+    [
+     66.509,
+     70.861,
+     "The first lays down a fixed, evenly spaced grid and adds up the pieces."
+    ],
+    [
+     71.141,
+     72.741,
+     "That's called quadrature."
+    ],
+    [
+     73.021,
+     75.303,
+     "The second picks its points at random."
+    ],
+    [
+     75.583,
+     77.375,
+     "That's Monte Carlo."
+    ]
+   ],
+   "end": 77.375
+  },
+  {
+   "start": 78.125,
+   "sents": [
+    [
+     78.125,
+     84.035,
+     "By the end you'll see they're secretly doing the same job, and why that decides which one a desk reaches for."
+    ]
+   ],
+   "end": 84.035
+  },
+  {
+   "start": 85.335,
+   "sents": [
+    [
+     85.335,
+     86.7,
+     "A quick history."
+    ],
+    [
+     86.98,
+     92.036,
+     "In 1977, Phelim Boyle brought Monte Carlo to option pricing."
+    ]
+   ],
+   "end": 92.036
+  },
+  {
+   "start": 92.786,
+   "sents": [
+    [
+     92.786,
+     101.447,
+     "In 1995, Paskov and Traub priced a mortgage-backed security with three hundred and sixty dimensions, supplied by Goldman Sachs."
+    ],
+    [
+     101.727,
+     107.829,
+     "They used carefully structured quasi-random points, and it ran far faster than ordinary random draws."
+    ]
+   ],
+   "end": 107.829
+  },
+  {
+   "start": 108.579,
+   "sents": [
+    [
+     108.579,
+     118.52,
+     "For one-dimensional pricing integrals, like the ones in the Heston model, Gauss quadrature, a rule dating from 1814, became the usual choice."
+    ]
+   ],
+   "end": 118.52
+  },
+  {
+   "start": 119.27,
+   "sents": [
+    [
+     119.27,
+     130.598,
+     "And in 2016, the Basel market-risk rules, called FRTB, swapped 99% value at risk for 97.5% expected shortfall: a tail integral."
+    ],
+    [
+     130.878,
+     135.038,
+     "So how that tail gets integrated now feeds straight into a bank's capital."
+    ]
+   ],
+   "end": 135.038
+  },
+  {
+   "start": 136.338,
+   "sents": [
+    [
+     136.338,
+     138.919,
+     "The oldest trick is wonderfully simple."
+    ],
+    [
+     139.199,
+     141.525,
+     "A curved area is hard to measure."
+    ],
+    [
+     141.805,
+     144.151,
+     "A shape with straight edges is easy."
+    ]
+   ],
+   "end": 144.151
+  },
+  {
+   "start": 144.901,
+   "sents": [
+    [
+     144.901,
+     147.845,
+     "So chop the area into thin vertical strips."
+    ],
+    [
+     148.125,
+     151.837,
+     "Each strip is narrow enough that the curve barely bends inside it."
+    ]
+   ],
+   "end": 151.837
+  },
+  {
+   "start": 152.587,
+   "sents": [
+    [
+     152.587,
+     155.553,
+     "Now draw a straight line across the top of each strip."
+    ],
+    [
+     155.833,
+     159.673,
+     "Every strip becomes a trapezoid, a shape from school geometry."
+    ]
+   ],
+   "end": 159.673
+  },
+  {
+   "start": 160.423,
+   "sents": [
+    [
+     160.423,
+     164.007,
+     "Add up the strips and you have a very good stand-in for the true area."
+    ],
+    [
+     164.287,
+     166.783,
+     "The thinner the strips, the closer you get."
+    ],
+    [
+     167.063,
+     169.047,
+     "That's the trapezoidal rule."
+    ]
+   ],
+   "end": 169.047
+  },
+  {
+   "start": 169.797,
+   "sents": [
+    [
+     169.797,
+     174.618,
+     "If you watched the class on limits and integrals, it's the same thin-slices idea."
+    ],
+    [
+     174.898,
+     178.333,
+     "This time we stop at a handful of slices and get a number."
+    ]
+   ],
+   "end": 178.333
+  },
+  {
+   "start": 179.633,
+   "sents": [
+    [
+     179.633,
+     181.531,
+     "Zoom in on one strip."
+    ],
+    [
+     181.811,
+     184.435,
+     "Its width is called h, the step size."
+    ],
+    [
+     184.715,
+     189.025,
+     "Its left side is the curve's height at the left edge, written f of x i."
+    ],
+    [
+     189.305,
+     192.334,
+     "Its right side is the height at the next point along."
+    ]
+   ],
+   "end": 192.334
+  },
+  {
+   "start": 193.084,
+   "sents": [
+    [
+     193.084,
+     196.263,
+     "Replace the curve with a straight line between the two tops."
+    ],
+    [
+     196.543,
+     201.257,
+     "The area of that shape is the average of the two heights: left plus right, over two."
+    ]
+   ],
+   "end": 201.257
+  },
+  {
+   "start": 202.007,
+   "sents": [
+    [
+     202.007,
+     203.607,
+     "Times the width, h."
+    ],
+    [
+     203.887,
+     205.871,
+     "Average height times width."
+    ],
+    [
+     206.151,
+     208.178,
+     "That's all a trapezoid is."
+    ]
+   ],
+   "end": 208.178
+  },
+  {
+   "start": 208.928,
+   "sents": [
+    [
+     208.928,
+     212.853,
+     "The thin sliver between the straight top and the real curve is the error."
+    ],
+    [
+     213.133,
+     215.928,
+     "When the strip is narrow, that sliver is tiny."
+    ]
+   ],
+   "end": 215.928
+  },
+  {
+   "start": 217.228,
+   "sents": [
+    [
+     217.228,
+     219.169,
+     "Now add up all the strips."
+    ],
+    [
+     219.449,
+     224.143,
+     "The long S on the left is the integral sign: the area under f, from a to b."
+    ],
+    [
+     224.423,
+     228.583,
+     "The big Greek sigma on the right just means add up, over all n strips."
+    ]
+   ],
+   "end": 228.583
+  },
+  {
+   "start": 229.333,
+   "sents": [
+    [
+     229.333,
+     234.73,
+     "Every strip has the same width: the whole distance from a to b, divided by n, the number of strips."
+    ]
+   ],
+   "end": 234.73
+  },
+  {
+   "start": 235.48,
+   "sents": [
+    [
+     235.48,
+     237.187,
+     "Now notice something."
+    ],
+    [
+     237.467,
+     243.333,
+     "Each middle point is the right edge of one strip and the left edge of the next, so it gets counted twice."
+    ],
+    [
+     243.613,
+     247.347,
+     "The two end points belong to one strip each, so they count once."
+    ]
+   ],
+   "end": 247.347
+  },
+  {
+   "start": 248.097,
+   "sents": [
+    [
+     248.097,
+     251.553,
+     "Tidy that up and you get the composite trapezoidal rule."
+    ],
+    [
+     251.833,
+     255.971,
+     "It's h over two, times the two ends, plus twice every middle point."
+    ]
+   ],
+   "end": 255.971
+  },
+  {
+   "start": 257.271,
+   "sents": [
+    [
+     257.271,
+     258.871,
+     "Now real numbers."
+    ],
+    [
+     259.151,
+     263.93,
+     "We'll find the area under the standard bell curve, written phi, between 0 and 1."
+    ]
+   ],
+   "end": 263.93
+  },
+  {
+   "start": 264.68,
+   "sents": [
+    [
+     264.68,
+     266.088,
+     "Use four strips."
+    ],
+    [
+     266.368,
+     270.656,
+     "The distance is one, divided by four, so h is 0.25."
+    ]
+   ],
+   "end": 270.656
+  },
+  {
+   "start": 271.406,
+   "sents": [
+    [
+     271.406,
+     274.115,
+     "Read the curve's height at the five grid points."
+    ],
+    [
+     274.395,
+     277.446,
+     "At 0 it's 0.39894."
+    ],
+    [
+     277.726,
+     287.411,
+     "Then it falls: 0.38667, 0.35207, 0.30114, and finally 0.24197 at 1."
+    ]
+   ],
+   "end": 287.411
+  },
+  {
+   "start": 288.161,
+   "sents": [
+    [
+     288.161,
+     290.935,
+     "Those five readings are all the work there is."
+    ],
+    [
+     291.215,
+     295.46,
+     "Draw the straight tops, and the trapezoids sit almost exactly on the curve."
+    ]
+   ],
+   "end": 295.46
+  },
+  {
+   "start": 296.76,
+   "sents": [
+    [
+     296.76,
+     298.445,
+     "Plug them into the rule."
+    ],
+    [
+     298.725,
+     302.352,
+     "The two ends count once, and the three middle points count twice."
+    ],
+    [
+     302.632,
+     305.981,
+     "The bracket comes to 2.72067."
+    ]
+   ],
+   "end": 305.981
+  },
+  {
+   "start": 306.731,
+   "sents": [
+    [
+     306.731,
+     310.657,
+     "Multiply by h over two, which is 0.125."
+    ],
+    [
+     310.937,
+     314.051,
+     "The estimate is 0.34008."
+    ]
+   ],
+   "end": 314.051
+  },
+  {
+   "start": 314.801,
+   "sents": [
+    [
+     314.801,
+     318.172,
+     "And we can check it, because this area is known exactly."
+    ],
+    [
+     318.452,
+     322.676,
+     "It's the bell curve's running total at 1, minus its total at 0."
+    ],
+    [
+     322.956,
+     328.161,
+     "That's 0.84134 minus a half: 0.34134."
+    ]
+   ],
+   "end": 328.161
+  },
+  {
+   "start": 328.911,
+   "sents": [
+    [
+     328.911,
+     332.773,
+     "So four strips miss by just 0.00126."
+    ],
+    [
+     333.053,
+     337.319,
+     "That's under 0.4%, from five numbers and plain arithmetic."
+    ]
+   ],
+   "end": 337.319
+  },
+  {
+   "start": 338.619,
+   "sents": [
+    [
+     338.619,
+     339.729,
+     "Your turn."
+    ],
+    [
+     340.009,
+     343.593,
+     "Double the strips from four to eight, so h is cut in half."
+    ],
+    [
+     343.873,
+     346.987,
+     "Does the error halve, drop to a quarter, or something else?"
+    ],
+    [
+     347.267,
+     348.889,
+     "Pause and decide."
+    ]
+   ],
+   "end": 348.889,
+   "ask": {
+    "q": "Double the strips from 4 to 8, halving h. How many times smaller does the error get?",
+    "at": 348.889,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 356.639,
+   "sents": [
+    [
+     356.639,
+     358.004,
+     "About a quarter."
+    ],
+    [
+     358.284,
+     365.623,
+     "The error falls from 0.00126 to 0.00032, a ratio of about 3.9."
+    ],
+    [
+     365.903,
+     371.193,
+     "Go to sixteen strips and it falls to 0.00008, a quarter again."
+    ]
+   ],
+   "end": 371.193
+  },
+  {
+   "start": 371.943,
+   "sents": [
+    [
+     371.943,
+     374.951,
+     "Mathematicians write this as order h squared."
+    ],
+    [
+     375.231,
+     378.047,
+     "The error shrinks with the square of the step size."
+    ]
+   ],
+   "end": 378.047
+  },
+  {
+   "start": 378.797,
+   "sents": [
+    [
+     378.797,
+     379.651,
+     "Why?"
+    ],
+    [
+     379.931,
+     385.563,
+     "Over a short stretch, a smooth curve looks almost straight, so a straight top only misses by a sliver."
+    ],
+    [
+     385.843,
+     389.747,
+     "It's the same tangent-line idea from the Newton-Raphson class."
+    ]
+   ],
+   "end": 389.747
+  },
+  {
+   "start": 391.047,
+   "sents": [
+    [
+     391.047,
+     393.479,
+     "Here's one of the lesson's practice rounds."
+    ],
+    [
+     393.759,
+     399.177,
+     "The area under the bell curve from 1 to 2, with just two strips, so h is 0.5."
+    ]
+   ],
+   "end": 399.177
+  },
+  {
+   "start": 399.927,
+   "sents": [
+    [
+     399.927,
+     403.533,
+     "Out here the curve bends upward, like the inside of a bowl."
+    ],
+    [
+     403.813,
+     406.799,
+     "So will the straight tops sit above the curve or below it?"
+    ],
+    [
+     407.079,
+     409.981,
+     "Will the estimate come out too big or too small?"
+    ],
+    [
+     410.261,
+     411.882,
+     "Pause and decide."
+    ]
+   ],
+   "end": 411.882,
+   "ask": {
+    "q": "From 1 to 2 the curve bends upward. Will the trapezoid estimate be too big or too small?",
+    "at": 411.882,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 419.632,
+   "sents": [
+    [
+     419.632,
+     420.677,
+     "Too big."
+    ],
+    [
+     420.957,
+     425.267,
+     "A straight line between two points on an upward bend runs above the curve."
+    ],
+    [
+     425.547,
+     435.296,
+     "The bracket is 0.555, and times 0.25 that gives 0.13875, against a true 0.13591."
+    ],
+    [
+     435.576,
+     438.733,
+     "It's 0.00284 on the high side."
+    ]
+   ],
+   "end": 438.733
+  },
+  {
+   "start": 439.483,
+   "sents": [
+    [
+     439.483,
+     442.534,
+     "Between 0 and 1, the curve bends the other way."
+    ],
+    [
+     442.814,
+     446.569,
+     "There the straight tops sat below it, and the estimate came out low."
+    ],
+    [
+     446.849,
+     449.451,
+     "The bend decides the sign of the error."
+    ]
+   ],
+   "end": 449.451
+  },
+  {
+   "start": 450.751,
+   "sents": [
+    [
+     450.751,
+     453.994,
+     "A straight line is the simplest curve through two points."
+    ],
+    [
+     454.274,
+     460.311,
+     "Simpson's rule uses one more point, and fits a parabola, a gentle arc, through three points at a time."
+    ]
+   ],
+   "end": 460.311
+  },
+  {
+   "start": 461.061,
+   "sents": [
+    [
+     461.061,
+     465.349,
+     "Look how much closer the arc hugs the true curve than the straight lines do."
+    ],
+    [
+     465.629,
+     468.211,
+     "Same three readings, a far better shape."
+    ]
+   ],
+   "end": 468.211
+  },
+  {
+   "start": 468.961,
+   "sents": [
+    [
+     468.961,
+     473.441,
+     "Each arc covers two strips, so Simpson's rule needs an even number of strips."
+    ]
+   ],
+   "end": 473.441
+  },
+  {
+   "start": 474.741,
+   "sents": [
+    [
+     474.741,
+     477.087,
+     "Here's the composite Simpson's rule."
+    ],
+    [
+     477.367,
+     481.485,
+     "Out front, h over three, instead of the trapezoid's h over two."
+    ]
+   ],
+   "end": 481.485
+  },
+  {
+   "start": 482.235,
+   "sents": [
+    [
+     482.235,
+     484.859,
+     "Points in odd positions get a weight of four."
+    ],
+    [
+     485.139,
+     489.171,
+     "Middle points in even positions get two, and the two ends get one."
+    ]
+   ],
+   "end": 489.171
+  },
+  {
+   "start": 489.921,
+   "sents": [
+    [
+     489.921,
+     494.038,
+     "That one, four, two, four, one pattern isn't a convention someone picked."
+    ],
+    [
+     494.318,
+     500.121,
+     "It's exactly what you get when you fit a parabola through each triple of points and work out the area under it."
+    ]
+   ],
+   "end": 500.121
+  },
+  {
+   "start": 500.871,
+   "sents": [
+    [
+     500.871,
+     503.303,
+     "Try it on our five heights from before."
+    ],
+    [
+     503.583,
+     506.996,
+     "The weighted bracket is 4.09629."
+    ],
+    [
+     507.276,
+     511.991,
+     "Times 0.25 over three, that's 0.34136."
+    ]
+   ],
+   "end": 511.991
+  },
+  {
+   "start": 512.741,
+   "sents": [
+    [
+     512.741,
+     515.962,
+     "The true answer is 0.34134."
+    ],
+    [
+     516.242,
+     524.861,
+     "Simpson's error is about 0.00001, more than a hundred times smaller than the trapezoid's, from exactly the same five numbers."
+    ]
+   ],
+   "end": 524.861
+  },
+  {
+   "start": 526.161,
+   "sents": [
+    [
+     526.161,
+     527.441,
+     "Now predict."
+    ],
+    [
+     527.721,
+     530.75,
+     "Halving h cut the trapezoid's error to a quarter."
+    ],
+    [
+     531.03,
+     533.846,
+     "Simpson's error shrinks with h to the power four."
+    ],
+    [
+     534.126,
+     538.201,
+     "So halve h for Simpson: how many times smaller does its error get?"
+    ],
+    [
+     538.481,
+     540.166,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 540.166,
+   "ask": {
+    "q": "Simpson's error shrinks with h⁴. Halve h: how many times smaller is the error?",
+    "at": 540.166,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 547.916,
+   "sents": [
+    [
+     547.916,
+     549.004,
+     "Sixteen."
+    ],
+    [
+     549.284,
+     552.036,
+     "A half to the power four is one sixteenth."
+    ],
+    [
+     552.316,
+     558.076,
+     "On our example, going from four strips to eight really does cut Simpson's error about sixteen times."
+    ]
+   ],
+   "end": 558.076
+  },
+  {
+   "start": 558.826,
+   "sents": [
+    [
+     558.826,
+     560.341,
+     "But there's a catch."
+    ],
+    [
+     560.621,
+     563.245,
+     "The parabola assumes the curve is smooth."
+    ],
+    [
+     563.525,
+     570.607,
+     "Put a kink or a jump inside a panel, like the cliff in a digital option's payoff, and most of that advantage disappears."
+    ]
+   ],
+   "end": 570.607
+  },
+  {
+   "start": 571.357,
+   "sents": [
+    [
+     571.357,
+     576.819,
+     "The standard fix is simple: split the range at the kink, and integrate each smooth piece on its own."
+    ]
+   ],
+   "end": 576.819
+  },
+  {
+   "start": 578.119,
+   "sents": [
+    [
+     578.119,
+     580.615,
+     "Now a completely different-looking idea."
+    ],
+    [
+     580.895,
+     582.239,
+     "Forget the grid."
+    ],
+    [
+     582.519,
+     583.777,
+     "Throw darts."
+    ],
+    [
+     584.057,
+     588.089,
+     "Pick random spots along the bottom, and read the curve's height at each one."
+    ]
+   ],
+   "end": 588.089
+  },
+  {
+   "start": 588.839,
+   "sents": [
+    [
+     588.839,
+     592.103,
+     "Then average those heights, and multiply by the width."
+    ],
+    [
+     592.383,
+     595.818,
+     "Average height times width is exactly what an area is."
+    ],
+    [
+     596.098,
+     599.789,
+     "So random points estimate the same area, by a different route."
+    ]
+   ],
+   "end": 599.789
+  },
+  {
+   "start": 600.539,
+   "sents": [
+    [
+     600.539,
+     606.299,
+     "In probability language: the expected value of g of X, its long-run average, is an integral."
+    ],
+    [
+     606.579,
+     610.184,
+     "It's the function g weighted by the density p, added up."
+    ]
+   ],
+   "end": 610.184
+  },
+  {
+   "start": 610.934,
+   "sents": [
+    [
+     610.934,
+     616.63,
+     "The law of large numbers says: draw N random points from p, work out g at each one, and average."
+    ],
+    [
+     616.91,
+     620.238,
+     "As N grows, that average closes in on the integral."
+    ]
+   ],
+   "end": 620.238
+  },
+  {
+   "start": 620.988,
+   "sents": [
+    [
+     620.988,
+     624.231,
+     "It's the same Monte Carlo as in the bootstrapping class."
+    ],
+    [
+     624.511,
+     631.764,
+     "Simulating an option's expected payoff and integrating it against a density are the same arithmetic in different words."
+    ]
+   ],
+   "end": 631.764
+  },
+  {
+   "start": 633.064,
+   "sents": [
+    [
+     633.064,
+     637.693,
+     "Here are forty random darts on our example, the bell curve from 0 to 1."
+    ],
+    [
+     637.973,
+     640.981,
+     "Each dot is the curve's height at a random spot."
+    ]
+   ],
+   "end": 640.981
+  },
+  {
+   "start": 641.731,
+   "sents": [
+    [
+     641.731,
+     644.91,
+     "Their average height is 0.3358."
+    ],
+    [
+     645.19,
+     647.622,
+     "The width is one, so that's the estimate."
+    ],
+    [
+     647.902,
+     653.065,
+     "It's off by about 1.6%, rougher than the trapezoid's five tidy points."
+    ]
+   ],
+   "end": 653.065
+  },
+  {
+   "start": 653.815,
+   "sents": [
+    [
+     653.815,
+     656.076,
+     "Throw again and you'd get a different number."
+    ],
+    [
+     656.356,
+     662.479,
+     "Monte Carlo is noisy, and its error shrinks only with one over the square root of N, the number of darts."
+    ]
+   ],
+   "end": 662.479
+  },
+  {
+   "start": 663.229,
+   "sents": [
+    [
+     663.229,
+     666.557,
+     "In one dimension, that makes it lose to a grid badly."
+    ]
+   ],
+   "end": 666.557
+  },
+  {
+   "start": 667.857,
+   "sents": [
+    [
+     667.857,
+     670.587,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     670.867,
+     674.025,
+     "A Monte Carlo price uses one million paths."
+    ],
+    [
+     674.305,
+     677.355,
+     "To cut its error in half, how many paths do you need?"
+    ],
+    [
+     677.635,
+     679.257,
+     "Pause and decide."
+    ]
+   ],
+   "end": 679.257,
+   "ask": {
+    "q": "A Monte Carlo price uses 1 million paths. How many paths to cut its error in half?",
+    "at": 679.257,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 687.007,
+   "sents": [
+    [
+     687.007,
+     689.225,
+     "About four million, not two million."
+    ],
+    [
+     689.505,
+     694.199,
+     "The error goes with one over the square root of N, and the square root of four is two."
+    ]
+   ],
+   "end": 694.199
+  },
+  {
+   "start": 694.949,
+   "sents": [
+    [
+     694.949,
+     696.591,
+     "Run it the other way."
+    ],
+    [
+     696.871,
+     703.975,
+     "A thousand draws are about 32 times noisier than a million, because the square root of a thousand is about 32."
+    ]
+   ],
+   "end": 703.975
+  },
+  {
+   "start": 704.725,
+   "sents": [
+    [
+     704.725,
+     706.368,
+     "That's a real cost."
+    ],
+    [
+     706.648,
+     710.232,
+     "But look at what isn't in that rule: the number of dimensions."
+    ],
+    [
+     710.512,
+     712.069,
+     "Hold on to that."
+    ]
+   ],
+   "end": 712.069
+  },
+  {
+   "start": 713.369,
+   "sents": [
+    [
+     713.369,
+     715.801,
+     "So far everything had one axis."
+    ],
+    [
+     716.081,
+     720.348,
+     "But a basket option on ten stocks depends on ten prices at once."
+    ],
+    [
+     720.628,
+     723.316,
+     "Its price is a ten-dimensional area."
+    ]
+   ],
+   "end": 723.316
+  },
+  {
+   "start": 724.066,
+   "sents": [
+    [
+     724.066,
+     726.946,
+     "A grid uses ten points along each axis."
+    ],
+    [
+     727.226,
+     731.983,
+     "One dimension is ten points, and two dimensions is ten times ten, a hundred."
+    ],
+    [
+     732.263,
+     734.418,
+     "How many for ten dimensions?"
+    ],
+    [
+     734.698,
+     736.383,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 736.383,
+   "ask": {
+    "q": "Ten grid points per axis. One dimension = 10, two = 100. How many for ten dimensions?",
+    "at": 736.383,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 744.133,
+   "sents": [
+    [
+     744.133,
+     746.267,
+     "Ten to the power ten: ten billion."
+    ],
+    [
+     746.547,
+     750.024,
+     "Every extra dimension multiplies the cost by ten."
+    ],
+    [
+     750.304,
+     752.693,
+     "That's the curse of dimensionality."
+    ]
+   ],
+   "end": 752.693
+  },
+  {
+   "start": 753.443,
+   "sents": [
+    [
+     753.443,
+     755.427,
+     "Monte Carlo doesn't care."
+    ],
+    [
+     755.707,
+     760.55,
+     "A million random points in ten dimensions is still a million evaluations."
+    ],
+    [
+     760.83,
+     763.219,
+     "Each point just has more coordinates."
+    ]
+   ],
+   "end": 763.219
+  },
+  {
+   "start": 764.519,
+   "sents": [
+    [
+     764.519,
+     766.653,
+     "Here's the lesson's scenario."
+    ],
+    [
+     766.933,
+     770.559,
+     "A desk prices a basket call on seven correlated stocks."
+    ],
+    [
+     770.839,
+     776.898,
+     "The payoff depends on their weighted average at expiry, so the price is a seven-dimensional integral."
+    ]
+   ],
+   "end": 776.898
+  },
+  {
+   "start": 777.648,
+   "sents": [
+    [
+     777.648,
+     783.067,
+     "A junior quant who has just learned Simpson's rule suggests a grid, with fifteen points per axis."
+    ],
+    [
+     783.347,
+     789.341,
+     "Fifteen to the power seven is about 171 million evaluations, for one price."
+    ]
+   ],
+   "end": 789.341
+  },
+  {
+   "start": 790.091,
+   "sents": [
+    [
+     790.091,
+     794.038,
+     "Monte Carlo with a million draws costs a million evaluations."
+    ],
+    [
+     794.318,
+     801.123,
+     "So the grid is already 171 times bigger, and a risk run repeats it for every bump of every input."
+    ]
+   ],
+   "end": 801.123
+  },
+  {
+   "start": 801.873,
+   "sents": [
+    [
+     801.873,
+     807.911,
+     "Add three more stocks and the grid needs fifteen to the tenth: about 577 billion."
+    ],
+    [
+     808.191,
+     810.452,
+     "Monte Carlo is still a million."
+    ]
+   ],
+   "end": 810.452
+  },
+  {
+   "start": 811.202,
+   "sents": [
+    [
+     811.202,
+     815.895,
+     "Monte Carlo's cost grows politely: halving its error means four million draws."
+    ],
+    [
+     816.175,
+     818.522,
+     "The grid hits an exponential wall."
+    ]
+   ],
+   "end": 818.522
+  },
+  {
+   "start": 819.822,
+   "sents": [
+    [
+     819.822,
+     822.019,
+     "So how do practitioners choose?"
+    ],
+    [
+     822.299,
+     827.313,
+     "When a problem is one or two dimensions and smooth, quadrature is the quiet workhorse."
+    ],
+    [
+     827.593,
+     835.507,
+     "The Fourier integral behind Heston's option prices, normalising constants in model fitting, a risk number from a fitted density."
+    ]
+   ],
+   "end": 835.507
+  },
+  {
+   "start": 836.257,
+   "sents": [
+    [
+     836.257,
+     839.607,
+     "When there are many dimensions, Monte Carlo takes over."
+    ],
+    [
+     839.887,
+     844.004,
+     "Path-dependent options, where every monitoring date adds a dimension."
+    ],
+    [
+     844.284,
+     845.287,
+     "Baskets."
+    ],
+    [
+     845.567,
+     848.553,
+     "Risk measures across many risk factors at once."
+    ]
+   ],
+   "end": 848.553
+  },
+  {
+   "start": 849.303,
+   "sents": [
+    [
+     849.303,
+     850.413,
+     "Your turn."
+    ],
+    [
+     850.693,
+     856.751,
+     "A quant needs a vanilla option's price under an unusual distribution, but still just one underlying."
+    ],
+    [
+     857.031,
+     859.421,
+     "Simpson's rule, or Monte Carlo?"
+    ],
+    [
+     859.701,
+     861.322,
+     "Pause and decide."
+    ]
+   ],
+   "end": 861.322,
+   "ask": {
+    "q": "Vanilla option, unusual but one-dimensional distribution. Simpson's rule or Monte Carlo?",
+    "at": 861.322,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 869.072,
+   "sents": [
+    [
+     869.072,
+     870.48,
+     "Simpson's rule."
+    ],
+    [
+     870.76,
+     876.819,
+     "In one dimension, its error falls with h to the power four, far faster than Monte Carlo's square root."
+    ],
+    [
+     877.099,
+     881.984,
+     "Monte Carlo's big advantage, not caring about dimensions, buys nothing here."
+    ]
+   ],
+   "end": 881.984
+  },
+  {
+   "start": 882.734,
+   "sents": [
+    [
+     882.734,
+     885.251,
+     "In between sits quasi-Monte Carlo."
+    ],
+    [
+     885.531,
+     889.521,
+     "Sobol or Halton points are spread out on purpose, not at random."
+    ],
+    [
+     889.801,
+     895.283,
+     "They keep the dimension-free cost and often converge faster, but you lose the clean error bar."
+    ]
+   ],
+   "end": 895.283
+  },
+  {
+   "start": 896.583,
+   "sents": [
+    [
+     896.583,
+     898.354,
+     "A drill from the lesson."
+    ],
+    [
+     898.634,
+     903.967,
+     "A client wants a price on a basket call over ten correlated stocks, by tomorrow morning."
+    ],
+    [
+     904.247,
+     908.322,
+     "A colleague suggests Simpson's rule on a grid, ten points per axis."
+    ]
+   ],
+   "end": 908.322
+  },
+  {
+   "start": 909.072,
+   "sents": [
+    [
+     909.072,
+     913.744,
+     "That's ten billion evaluations, and ten points per axis is still a coarse grid."
+    ],
+    [
+     914.024,
+     918.291,
+     "Simpson's better rate per point doesn't matter once the point count explodes."
+    ]
+   ],
+   "end": 918.291
+  },
+  {
+   "start": 919.041,
+   "sents": [
+    [
+     919.041,
+     921.771,
+     "The defensible answer is Monte Carlo."
+    ],
+    [
+     922.051,
+     929.753,
+     "Draw a million scenarios from the calibrated model, average the discounted payoff, and report the standard error alongside the price."
+    ]
+   ],
+   "end": 929.753
+  },
+  {
+   "start": 930.503,
+   "sents": [
+    [
+     930.503,
+     936.625,
+     "Quasi-Monte Carlo is also a fair choice, as long as you check it against a plain Monte Carlo run."
+    ],
+    [
+     936.905,
+     942.623,
+     "But a thousand draws quoted to four decimal places is the right method with the wrong confidence."
+    ]
+   ],
+   "end": 942.623
+  },
+  {
+   "start": 943.923,
+   "sents": [
+    [
+     943.923,
+     945.843,
+     "Four mistakes people make."
+    ],
+    [
+     946.123,
+     949.813,
+     "One: using Simpson's rule straight across a kink or a jump."
+    ],
+    [
+     950.093,
+     951.928,
+     "Split the range at the kink."
+    ]
+   ],
+   "end": 951.928
+  },
+  {
+   "start": 952.678,
+   "sents": [
+    [
+     952.678,
+     957.137,
+     "Two: assuming a grid that works in two dimensions will just scale up to four."
+    ],
+    [
+     957.417,
+     961.833,
+     "The cost only looks impossible once someone runs it, after the work is sunk."
+    ]
+   ],
+   "end": 961.833
+  },
+  {
+   "start": 962.583,
+   "sents": [
+    [
+     962.583,
+     966.359,
+     "Three: quoting one Monte Carlo number without its standard error."
+    ],
+    [
+     966.639,
+     969.049,
+     "A single run still has real noise."
+    ]
+   ],
+   "end": 969.049
+  },
+  {
+   "start": 969.799,
+   "sents": [
+    [
+     969.799,
+     973.426,
+     "Four: confusing more accurate per point with cheaper overall."
+    ],
+    [
+     973.706,
+     977.695,
+     "In many dimensions, the number of points is what binds, not the rule."
+    ]
+   ],
+   "end": 977.695
+  },
+  {
+   "start": 978.445,
+   "sents": [
+    [
+     978.445,
+     981.24,
+     "And under all four: neither method checks the model."
+    ],
+    [
+     981.52,
+     984.763,
+     "Both faithfully integrate whatever curve you feed them."
+    ],
+    [
+     985.043,
+     988.008,
+     "Garbage in, precisely computed garbage out."
+    ]
+   ],
+   "end": 988.008
+  },
+  {
+   "start": 989.308,
+   "sents": [
+    [
+     989.308,
+     990.801,
+     "Now our own desk."
+    ],
+    [
+     991.081,
+     995.604,
+     "The lesson's badge says this is a concept, not built or tested in this repo."
+    ],
+    [
+     995.884,
+     998.167,
+     "On the building part, that's out of date."
+    ]
+   ],
+   "end": 998.167
+  },
+  {
+   "start": 998.917,
+   "sents": [
+    [
+     998.917,
+     1008.133,
+     "Our mean-reversion band calculator, which sets Leung-Li optimal entry and exit levels for currency crosses, contains an adaptive Simpson's rule."
+    ],
+    [
+     1008.413,
+     1011.783,
+     "It keeps halving each panel until two estimates agree."
+    ]
+   ],
+   "end": 1011.783
+  },
+  {
+   "start": 1012.533,
+   "sents": [
+    [
+     1012.533,
+     1019.019,
+     "Its integral misbehaves near zero, so the code splits the range at one and handles the awkward piece by hand."
+    ],
+    [
+     1019.299,
+     1022.477,
+     "That's the lesson's split-the-range fix, in real use."
+    ],
+    [
+     1022.757,
+     1027.643,
+     "Its band levels were checked against a scipy reference, to nine decimal places."
+    ]
+   ],
+   "end": 1027.643
+  },
+  {
+   "start": 1028.393,
+   "sents": [
+    [
+     1028.393,
+     1033.641,
+     "The strategy built on those bands was tested, and the evidence book says too small to tell."
+    ],
+    [
+     1033.921,
+     1040.662,
+     "It made 22 out-of-sample trades against a floor of 30, and only 4 of 68 trades reached their target."
+    ],
+    [
+     1040.942,
+     1043.289,
+     "So it's not evidence the bands work."
+    ],
+    [
+     1043.569,
+     1047.323,
+     "The integrator itself is plumbing, and no signal hangs on it."
+    ]
+   ],
+   "end": 1047.323
+  },
+  {
+   "start": 1048.623,
+   "sents": [
+    [
+     1048.623,
+     1049.839,
+     "Let's recap."
+    ],
+    [
+     1050.119,
+     1052.125,
+     "Slice the area into strips."
+    ],
+    [
+     1052.405,
+     1056.671,
+     "Straight tops give the trapezoidal rule, with error shrinking like h squared."
+    ],
+    [
+     1056.951,
+     1061.325,
+     "On the bell curve, four strips missed by only 0.00126."
+    ]
+   ],
+   "end": 1061.325
+  },
+  {
+   "start": 1062.075,
+   "sents": [
+    [
+     1062.075,
+     1068.155,
+     "Parabola tops give Simpson's rule, with error shrinking like h to the fourth, as long as the curve is smooth."
+    ]
+   ],
+   "end": 1068.155
+  },
+  {
+   "start": 1068.905,
+   "sents": [
+    [
+     1068.905,
+     1072.105,
+     "Monte Carlo is the same job with random points."
+    ],
+    [
+     1072.385,
+     1076.971,
+     "Its error shrinks like one over the square root of N, in any number of dimensions."
+    ],
+    [
+     1077.251,
+     1080.003,
+     "So one or two smooth dimensions, slice it."
+    ],
+    [
+     1080.283,
+     1082.502,
+     "Many dimensions, simulate it."
+    ]
+   ],
+   "end": 1082.502
+  },
+  {
+   "start": 1083.252,
+   "sents": [
+    [
+     1083.252,
+     1087.284,
+     "The full lesson has a strip slider and a live calculator to play with."
+    ],
+    [
+     1087.564,
+     1088.993,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1088.993
+  }
+ ]
+}

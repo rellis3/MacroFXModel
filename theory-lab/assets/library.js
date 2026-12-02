@@ -136,7 +136,7 @@
       '<th data-sort="pct" class="c-pg"><button type="button">Progress</button></th>' +
     '</tr></thead><tbody></tbody></table>' +
     '<div class="tl-lib-empty" hidden>No lesson matches these filters.</div>' +
-    '<p class="tl-lib-foot">Progress is saved on this device only (sync it from the <a href="paths.html#sync">paths page</a>). A lesson counts as done at 90% read.<button type="button" class="tl-lib-reset tl-lib-pgreset" hidden>Reset my progress</button></p></div>';
+    '<p class="tl-lib-foot">Progress is saved on this device only (sync it from the <a href="tree.html#sync">skill tree</a>). A lesson counts as done at 90% read.<button type="button" class="tl-lib-reset tl-lib-pgreset" hidden>Reset my progress</button></p></div>';
   mount.innerHTML = h;
   mount.hidden = false;
 
@@ -196,7 +196,7 @@
     rows.forEach(function (r) { if (isDone(r)) done++; else if (r.pct) started++; qs += r.q || 0; if (r.micro) slides++; });
     var t = [
       ['Lessons', rows.length, 'in <b>' + sections.length + '</b> sections' + (slides ? ' · <b>' + slides + '</b> with slides' : '')],
-      ['Routes', ROUTES.length, ROUTES.length ? 'Core + ' + (ROUTES.length - 1) + ' paths on the <a href="' + esc((window.TLTopbar && window.TLTopbar.treeHref) || 'paths.html') + '">skill tree</a>' : 'learning paths'],
+      ['Routes', ROUTES.length, ROUTES.length ? 'Core + ' + (ROUTES.length - 1) + ' paths on the <a href="' + esc((window.TLTopbar && window.TLTopbar.treeHref) || 'tree.html') + '">skill tree</a>' : 'learning paths'],
       ['Quiz questions', qs, 'self-tests at the end of each lesson'],
       ['Your progress', done, done || started ? '<b>' + done + '</b> done · <b>' + started + '</b> in progress' : 'nothing read on this device yet', done ? ' up' : '']
     ];

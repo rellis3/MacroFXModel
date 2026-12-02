@@ -1,0 +1,1884 @@
+{
+ "slug": "regime-switching-state-space",
+ "hash": "f3be7ca4",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1204.731,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.587,
+     "This class joins two ideas from other lessons."
+    ],
+    [
+     5.867,
+     8.939,
+     "Both are about tracking something you can't see directly."
+    ]
+   ],
+   "end": 8.939
+  },
+  {
+   "start": 9.689,
+   "sents": [
+    [
+     9.689,
+     13.123,
+     "The hidden Markov model lesson tracks a hidden regime."
+    ],
+    [
+     13.403,
+     17.243,
+     "That's a label, like calm or turbulent, that switches now and then."
+    ]
+   ],
+   "end": 17.243
+  },
+  {
+   "start": 17.993,
+   "sents": [
+    [
+     17.993,
+     20.852,
+     "The Kalman filter lesson tracks a hidden state."
+    ],
+    [
+     21.132,
+     27.553,
+     "That's a number that drifts smoothly over time, like a hedge ratio: how much of one market you hold against another."
+    ]
+   ],
+   "end": 27.553
+  },
+  {
+   "start": 28.303,
+   "sents": [
+    [
+     28.303,
+     31.717,
+     "A regime-switching state-space model does both at once."
+    ],
+    [
+     31.997,
+     35.965,
+     "The hidden regime decides how the hidden number is allowed to move."
+    ]
+   ],
+   "end": 35.965
+  },
+  {
+   "start": 36.715,
+   "sents": [
+    [
+     36.715,
+     38.507,
+     "It's a concept lesson."
+    ],
+    [
+     38.787,
+     44.205,
+     "Nothing in it is built or tested on this desk, and we'll be honest about what that means at the end."
+    ]
+   ],
+   "end": 44.205
+  },
+  {
+   "start": 45.505,
+   "sents": [
+    [
+     45.505,
+     47.297,
+     "Start with a real problem."
+    ],
+    [
+     47.577,
+     50.393,
+     "Picture a hedge ratio between two markets."
+    ],
+    [
+     50.673,
+     53.553,
+     "On calm days it drifts slowly and predictably."
+    ]
+   ],
+   "end": 53.553
+  },
+  {
+   "start": 54.303,
+   "sents": [
+    [
+     54.303,
+     58.655,
+     "Then a risk-off unwind arrives, when traders rush to close positions."
+    ],
+    [
+     58.935,
+     63.181,
+     "Now the ratio moves fast and erratically, and the link itself can weaken."
+    ]
+   ],
+   "end": 63.181
+  },
+  {
+   "start": 63.931,
+   "sents": [
+    [
+     63.931,
+     68.283,
+     "A single Kalman filter has one setting for how fast the hidden number moves."
+    ],
+    [
+     68.563,
+     71.997,
+     "Set it for calm days, and it lags behind in a crisis."
+    ]
+   ],
+   "end": 71.997
+  },
+  {
+   "start": 72.747,
+   "sents": [
+    [
+     72.747,
+     77.078,
+     "Set it for a crisis, and it twitches at every bit of noise on a calm day."
+    ],
+    [
+     77.358,
+     79.705,
+     "One gear can't serve both roads."
+    ]
+   ],
+   "end": 79.705
+  },
+  {
+   "start": 80.455,
+   "sents": [
+    [
+     80.455,
+     84.039,
+     "So the idea is simple: switch the settings with the regime."
+    ],
+    [
+     84.319,
+     88.18,
+     "The hard part, as we'll see, is that nobody tells you the regime."
+    ]
+   ],
+   "end": 88.18
+  },
+  {
+   "start": 89.48,
+   "sents": [
+    [
+     89.48,
+     91.208,
+     "Here's a picture for it."
+    ],
+    [
+     91.488,
+     94.581,
+     "Imagine playing two guessing games at the same time."
+    ]
+   ],
+   "end": 94.581
+  },
+  {
+   "start": 95.331,
+   "sents": [
+    [
+     95.331,
+     98.126,
+     "Game one: which weather are we in, calm or storm?"
+    ],
+    [
+     98.406,
+     100.262,
+     "That's the hidden regime."
+    ]
+   ],
+   "end": 100.262
+  },
+  {
+   "start": 101.012,
+   "sents": [
+    [
+     101.012,
+     103.401,
+     "Game two: where exactly is the boat?"
+    ],
+    [
+     103.681,
+     106.113,
+     "You only get noisy radar pings."
+    ],
+    [
+     106.393,
+     108.015,
+     "That's the hidden state."
+    ]
+   ],
+   "end": 108.015
+  },
+  {
+   "start": 108.765,
+   "sents": [
+    [
+     108.765,
+     110.877,
+     "The two guesses feed each other."
+    ],
+    [
+     111.157,
+     114.186,
+     "In calm weather you expect the boat to drift slowly."
+    ],
+    [
+     114.466,
+     117.666,
+     "In a storm you expect it to move fast and erratically."
+    ]
+   ],
+   "end": 117.666
+  },
+  {
+   "start": 118.416,
+   "sents": [
+    [
+     118.416,
+     120.421,
+     "And it works the other way too."
+    ],
+    [
+     120.701,
+     126.355,
+     "If the boat has been moving in a calm, predictable way, that is itself evidence the weather is calm."
+    ]
+   ],
+   "end": 126.355
+  },
+  {
+   "start": 127.105,
+   "sents": [
+    [
+     127.105,
+     130.049,
+     "Each guess sharpens the other, round after round."
+    ],
+    [
+     130.329,
+     135.342,
+     "That loop is what makes the model powerful, and also what makes it hard to compute exactly."
+    ]
+   ],
+   "end": 135.342
+  },
+  {
+   "start": 136.642,
+   "sents": [
+    [
+     136.642,
+     139.757,
+     "First, the Kalman filter's model, in two lines."
+    ],
+    [
+     140.037,
+     144.559,
+     "The first line says how the hidden state, x, moves from one step to the next."
+    ]
+   ],
+   "end": 144.559
+  },
+  {
+   "start": 145.309,
+   "sents": [
+    [
+     145.309,
+     148.36,
+     "Take the last value, times a coefficient A."
+    ],
+    [
+     148.64,
+     150.944,
+     "Then add a random nudge, w."
+    ],
+    [
+     151.224,
+     154.723,
+     "How big those nudges tend to be is a variance called Q."
+    ]
+   ],
+   "end": 154.723
+  },
+  {
+   "start": 155.473,
+   "sents": [
+    [
+     155.473,
+     158.523,
+     "The second line is what you actually observe, y."
+    ],
+    [
+     158.803,
+     164.67,
+     "It's the hidden state times a coefficient H, plus measurement noise v, whose variance is called R."
+    ]
+   ],
+   "end": 164.67
+  },
+  {
+   "start": 165.42,
+   "sents": [
+    [
+     165.42,
+     168.94,
+     "In the plain Kalman filter, A, H, Q and R are fixed."
+    ],
+    [
+     169.22,
+     171.78,
+     "One set of settings, for the whole history."
+    ]
+   ],
+   "end": 171.78
+  },
+  {
+   "start": 173.08,
+   "sents": [
+    [
+     173.08,
+     174.659,
+     "Now the one change."
+    ],
+    [
+     174.939,
+     179.12,
+     "Give every setting a label, S, for the regime that's active right now."
+    ],
+    [
+     179.4,
+     183.837,
+     "So A, Q, H and R each come in a calm version and a turbulent version."
+    ]
+   ],
+   "end": 183.837
+  },
+  {
+   "start": 184.587,
+   "sents": [
+    [
+     184.587,
+     189.387,
+     "A calm regime might pair small Q with small R: slow drift, clean readings."
+    ],
+    [
+     189.667,
+     193.55,
+     "A crisis regime gets a large Q: fast, erratic moves."
+    ]
+   ],
+   "end": 193.55
+  },
+  {
+   "start": 194.3,
+   "sents": [
+    [
+     194.3,
+     196.711,
+     "The regime S itself is hidden."
+    ],
+    [
+     196.991,
+     203.028,
+     "It hops between calm and turbulent by a Markov chain, exactly as in the hidden Markov model lesson."
+    ],
+    [
+     203.308,
+     207.703,
+     "A Markov chain means the next regime depends only on the current one."
+    ]
+   ],
+   "end": 207.703
+  },
+  {
+   "start": 208.453,
+   "sents": [
+    [
+     208.453,
+     212.378,
+     "The chances of staying or switching sit in a transition matrix."
+    ],
+    [
+     212.658,
+     217.351,
+     "Each row lists where you might go from one regime, so each row adds up to one."
+    ]
+   ],
+   "end": 217.351
+  },
+  {
+   "start": 218.101,
+   "sents": [
+    [
+     218.101,
+     222.069,
+     "So there are N complete sets of Kalman settings, one per regime."
+    ],
+    [
+     222.349,
+     224.504,
+     "The recursion's shape doesn't change."
+    ],
+    [
+     224.784,
+     227.195,
+     "Only which set is in charge does."
+    ]
+   ],
+   "end": 227.195
+  },
+  {
+   "start": 228.495,
+   "sents": [
+    [
+     228.495,
+     230.799,
+     "Suppose you could see the regime."
+    ],
+    [
+     231.079,
+     235.452,
+     "Then this would be easy: look up which regime is active, and use its settings."
+    ]
+   ],
+   "end": 235.452
+  },
+  {
+   "start": 236.202,
+   "sents": [
+    [
+     236.202,
+     242.879,
+     "So why can't the filter just do that: look up the regime, and run the ordinary Kalman filter with that regime's settings?"
+    ],
+    [
+     243.159,
+     244.781,
+     "Pause and decide."
+    ]
+   ],
+   "end": 244.781,
+   "ask": {
+    "q": "Why can't the filter just look up the regime and run a normal Kalman filter?",
+    "at": 244.781,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 253.531,
+   "sents": [
+    [
+     253.531,
+     255.536,
+     "Because the regime is hidden."
+    ],
+    [
+     255.816,
+     261.747,
+     "The filter only ever sees the observation y, which was shaped by whichever regime happened to be true."
+    ],
+    [
+     262.027,
+     264.309,
+     "It never learns which one that was."
+    ]
+   ],
+   "end": 264.309
+  },
+  {
+   "start": 265.059,
+   "sents": [
+    [
+     265.059,
+     270.158,
+     "So the regime and the state have to be inferred together, each from data shaped by the other."
+    ],
+    [
+     270.438,
+     272.486,
+     "That is the whole difficulty."
+    ]
+   ],
+   "end": 272.486
+  },
+  {
+   "start": 273.786,
+   "sents": [
+    [
+     273.786,
+     279.183,
+     "And the right estimate of x really does differ depending on which sequence of regimes happened."
+    ],
+    [
+     279.463,
+     284.093,
+     "So an exact filter must keep a separate estimate for every possible regime path."
+    ]
+   ],
+   "end": 284.093
+  },
+  {
+   "start": 284.843,
+   "sents": [
+    [
+     284.843,
+     288.235,
+     "After one step there are two paths: calm or turbulent."
+    ],
+    [
+     288.515,
+     291.885,
+     "After two steps, each one splits again, which makes four."
+    ]
+   ],
+   "end": 291.885
+  },
+  {
+   "start": 292.635,
+   "sents": [
+    [
+     292.635,
+     294.555,
+     "After three steps, eight."
+    ],
+    [
+     294.835,
+     296.713,
+     "Here's one to reason out."
+    ],
+    [
+     296.993,
+     302.539,
+     "With two regimes, how many paths after thirty steps: about a thousand, a million, or a billion?"
+    ],
+    [
+     302.819,
+     304.441,
+     "Pause and decide."
+    ]
+   ],
+   "end": 304.441,
+   "ask": {
+    "q": "Two regimes, thirty steps: about a thousand, a million, or a billion paths?",
+    "at": 304.441,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 313.191,
+   "sents": [
+    [
+     313.191,
+     314.577,
+     "Over a billion."
+    ],
+    [
+     314.857,
+     318.42,
+     "Every step multiplies the count by N; it doesn't add to it."
+    ],
+    [
+     318.7,
+     322.071,
+     "So after T steps there are N to the power T paths."
+    ],
+    [
+     322.351,
+     332.271,
+     "Think of following a friend through a city who might turn left or right at every block: to be exact you'd carry a separate map for every route, and after thirty blocks that's over a billion maps."
+    ]
+   ],
+   "end": 332.271
+  },
+  {
+   "start": 333.021,
+   "sents": [
+    [
+     333.021,
+     340.274,
+     "The hidden Markov model lesson met the same explosion, and its forward algorithm got round it with one running sum per regime."
+    ],
+    [
+     340.554,
+     342.218,
+     "Here that trick fails."
+    ],
+    [
+     342.498,
+     347.682,
+     "Each path carries its own Kalman mean and variance, and there's no exact way to merge them."
+    ]
+   ],
+   "end": 347.682
+  },
+  {
+   "start": 348.982,
+   "sents": [
+    [
+     348.982,
+     352.907,
+     "In 1994, Chang-Jin Kim found a practical way out."
+    ],
+    [
+     353.187,
+     355.001,
+     "Don't track every path."
+    ],
+    [
+     355.281,
+     356.433,
+     "Approximate."
+    ]
+   ],
+   "end": 356.433
+  },
+  {
+   "start": 357.183,
+   "sents": [
+    [
+     357.183,
+     360.319,
+     "Start each step with N estimates, one per regime."
+    ],
+    [
+     360.599,
+     364.033,
+     "Push each one forward through every regime it could move to."
+    ],
+    [
+     364.313,
+     367.407,
+     "With two regimes, that's four branches: N squared."
+    ]
+   ],
+   "end": 367.407
+  },
+  {
+   "start": 368.157,
+   "sents": [
+    [
+     368.157,
+     372.338,
+     "Each branch is named by where it came from, i, and where it is now, j."
+    ],
+    [
+     372.618,
+     375.413,
+     "Each one is an ordinary Kalman estimate."
+    ]
+   ],
+   "end": 375.413
+  },
+  {
+   "start": 376.163,
+   "sents": [
+    [
+     376.163,
+     377.443,
+     "Now the trick."
+    ],
+    [
+     377.723,
+     382.565,
+     "Take the branches that agree on today's regime, and merge them into one bell curve."
+    ],
+    [
+     382.845,
+     386.493,
+     "Two branches end up calm, so they become one calm estimate."
+    ]
+   ],
+   "end": 386.493
+  },
+  {
+   "start": 387.243,
+   "sents": [
+    [
+     387.243,
+     391.638,
+     "So you're back to N at the end of every step, however long the series runs."
+    ],
+    [
+     391.918,
+     395.609,
+     "The work grows in a straight line with time instead of exploding."
+    ],
+    [
+     395.889,
+     401.222,
+     "In city terms: at every corner, merge all the maps that agree where your friend is standing now."
+    ]
+   ],
+   "end": 401.222
+  },
+  {
+   "start": 402.522,
+   "sents": [
+    [
+     402.522,
+     404.975,
+     "How do you merge two bell curves into one?"
+    ],
+    [
+     405.255,
+     408.178,
+     "You match their moments: the mean and the variance."
+    ],
+    [
+     408.458,
+     409.93,
+     "Start with the mean."
+    ]
+   ],
+   "end": 409.93
+  },
+  {
+   "start": 410.68,
+   "sents": [
+    [
+     410.68,
+     416.845,
+     "The merged estimate for today's regime j, call it x hat j, is built from the branches feeding into it."
+    ]
+   ],
+   "end": 416.845
+  },
+  {
+   "start": 417.595,
+   "sents": [
+    [
+     417.595,
+     422.801,
+     "Each branch's own estimate, x hat i j, is weighted by pi of i given j."
+    ],
+    [
+     423.081,
+     427.731,
+     "That's the probability you came from regime i, given you're now in regime j."
+    ]
+   ],
+   "end": 427.731
+  },
+  {
+   "start": 428.481,
+   "sents": [
+    [
+     428.481,
+     431.617,
+     "Then add them up over i, which is what the sigma means."
+    ],
+    [
+     431.897,
+     437.295,
+     "The weights add up to one, so this is just a weighted average of where each branch thinks the state is."
+    ]
+   ],
+   "end": 437.295
+  },
+  {
+   "start": 438.595,
+   "sents": [
+    [
+     438.595,
+     440.6,
+     "Now the variance, called P."
+    ],
+    [
+     440.88,
+     443.205,
+     "It has two pieces added together."
+    ]
+   ],
+   "end": 443.205
+  },
+  {
+   "start": 443.955,
+   "sents": [
+    [
+     443.955,
+     448.67,
+     "Piece one: each branch's own variance, P i j, averaged with the same weights."
+    ],
+    [
+     448.95,
+     451.787,
+     "That's how unsure each branch already was."
+    ]
+   ],
+   "end": 451.787
+  },
+  {
+   "start": 452.537,
+   "sents": [
+    [
+     452.537,
+     454.009,
+     "Piece two is new."
+    ],
+    [
+     454.289,
+     459.281,
+     "It's the squared gap between each branch's mean and the merged mean, averaged the same way."
+    ],
+    [
+     459.561,
+     462.591,
+     "It exists only because the branches disagreed."
+    ]
+   ],
+   "end": 462.591
+  },
+  {
+   "start": 463.341,
+   "sents": [
+    [
+     463.341,
+     470.167,
+     "Statisticians call this the law of total variance: the average spread inside the branches, plus the spread between them."
+    ]
+   ],
+   "end": 470.167
+  },
+  {
+   "start": 470.917,
+   "sents": [
+    [
+     470.917,
+     472.645,
+     "Think of two witnesses."
+    ],
+    [
+     472.925,
+     476.616,
+     "One says your friend is at the corner, the other says a block away."
+    ],
+    [
+     476.896,
+     481.76,
+     "Boil that down to one guess, and you must admit you're less sure than either witness was."
+    ],
+    [
+     482.04,
+     485.112,
+     "Merging opinions that disagree is never free."
+    ]
+   ],
+   "end": 485.112
+  },
+  {
+   "start": 486.412,
+   "sents": [
+    [
+     486.412,
+     488.652,
+     "Now the lesson's worked example."
+    ],
+    [
+     488.932,
+     491.236,
+     "Two regimes, calm and turbulent."
+    ],
+    [
+     491.516,
+     494.865,
+     "At this step, two branches have both ended up in calm."
+    ]
+   ],
+   "end": 494.865
+  },
+  {
+   "start": 495.615,
+   "sents": [
+    [
+     495.615,
+     497.493,
+     "Branch one stayed calm."
+    ],
+    [
+     497.773,
+     503.085,
+     "It says the state is at 1.30, with a small variance of 0.004."
+    ],
+    [
+     503.365,
+     506.906,
+     "It carries three quarters of the weight: 0.75."
+    ]
+   ],
+   "end": 506.906
+  },
+  {
+   "start": 507.656,
+   "sents": [
+    [
+     507.656,
+     510.493,
+     "Branch two just switched from turbulent to calm."
+    ],
+    [
+     510.773,
+     516.875,
+     "It says 1.10, less sure, with variance 0.010 and weight 0.25."
+    ]
+   ],
+   "end": 516.875
+  },
+  {
+   "start": 517.625,
+   "sents": [
+    [
+     517.625,
+     523.235,
+     "The merged mean: 0.75 times 1.30 is 0.975."
+    ],
+    [
+     523.515,
+     528.635,
+     "Plus 0.25 times 1.10, which is 0.275."
+    ],
+    [
+     528.915,
+     531.283,
+     "Together, 1.250."
+    ]
+   ],
+   "end": 531.283
+  },
+  {
+   "start": 532.583,
+   "sents": [
+    [
+     532.583,
+     534.055,
+     "Now the variance."
+    ],
+    [
+     534.335,
+     543.807,
+     "Piece one, the average of the branches' own variances: 0.75 times 0.004, plus 0.25 times 0.010."
+    ],
+    [
+     544.087,
+     546.605,
+     "That's 0.0055."
+    ]
+   ],
+   "end": 546.605
+  },
+  {
+   "start": 547.355,
+   "sents": [
+    [
+     547.355,
+     558.512,
+     "Piece two, the disagreement: 0.75 times 1.25 minus 1.30, squared, plus 0.25 times 1.25 minus 1.10, squared."
+    ],
+    [
+     558.792,
+     561.331,
+     "That's 0.0075."
+    ]
+   ],
+   "end": 561.331
+  },
+  {
+   "start": 562.081,
+   "sents": [
+    [
+     562.081,
+     566.582,
+     "The branch variances were 0.004 and 0.010."
+    ],
+    [
+     566.862,
+     571.321,
+     "Will the merged variance be smaller than both, in between, or bigger than both?"
+    ],
+    [
+     571.601,
+     573.222,
+     "Pause and decide."
+    ]
+   ],
+   "end": 573.222,
+   "ask": {
+    "q": "Branch variances 0.004 and 0.010: is the merged variance smaller, in between, or bigger than both?",
+    "at": 573.222,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 581.972,
+   "sents": [
+    [
+     581.972,
+     583.38,
+     "Bigger than both."
+    ],
+    [
+     583.66,
+     589.548,
+     "0.0055 plus 0.0075 is 0.0130."
+    ],
+    [
+     589.828,
+     592.089,
+     "That's no arithmetic mistake."
+    ],
+    [
+     592.369,
+     600.156,
+     "The two branches disagreed by 0.20, and once they're forced into one bell curve, that disagreement becomes extra width."
+    ]
+   ],
+   "end": 600.156
+  },
+  {
+   "start": 600.906,
+   "sents": [
+    [
+     600.906,
+     604.213,
+     "That's a real, measurable cost of the approximation."
+    ],
+    [
+     604.493,
+     609.122,
+     "The merged estimate is wider than either branch, because its sources disagreed."
+    ]
+   ],
+   "end": 609.122
+  },
+  {
+   "start": 610.422,
+   "sents": [
+    [
+     610.422,
+     612.875,
+     "Suppose the branches nearly agreed."
+    ],
+    [
+     613.155,
+     618.809,
+     "Branch two says 1.28 instead of 1.10, and everything else is the same."
+    ],
+    [
+     619.089,
+     621.393,
+     "What happens to the merged variance?"
+    ],
+    [
+     621.673,
+     623.358,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 623.358,
+   "ask": {
+    "q": "Branch two's mean moves from 1.10 to 1.28. What is the merged variance now?",
+    "at": 623.358,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 633.108,
+   "sents": [
+    [
+     633.108,
+     635.476,
+     "About 0.0056."
+    ],
+    [
+     635.756,
+     640.172,
+     "The average of the branch variances is still 0.0055."
+    ],
+    [
+     640.452,
+     647.769,
+     "But the merged mean is 1.295, and the disagreement piece almost vanishes, to about 0.0001."
+    ]
+   ],
+   "end": 647.769
+  },
+  {
+   "start": 648.519,
+   "sents": [
+    [
+     648.519,
+     650.29,
+     "Now push the other way."
+    ],
+    [
+     650.57,
+     653.173,
+     "Make branch two say 0.90."
+    ],
+    [
+     653.453,
+     661.794,
+     "The merged mean drops to 1.20, and the disagreement piece jumps to 0.03, far bigger than either branch's own variance."
+    ]
+   ],
+   "end": 661.794
+  },
+  {
+   "start": 662.544,
+   "sents": [
+    [
+     662.544,
+     664.272,
+     "So the rule is simple."
+    ],
+    [
+     664.552,
+     667.581,
+     "When branches agree, merging costs almost nothing."
+    ],
+    [
+     667.861,
+     670.443,
+     "The more they disagree, the more it costs."
+    ]
+   ],
+   "end": 670.443
+  },
+  {
+   "start": 671.743,
+   "sents": [
+    [
+     671.743,
+     674.772,
+     "Back to markets, with the lesson's own illustration."
+    ],
+    [
+     675.052,
+     680.684,
+     "Take a hedge ratio between a carry-trade currency pair and a related rate-sensitive instrument."
+    ]
+   ],
+   "end": 680.684
+  },
+  {
+   "start": 681.434,
+   "sents": [
+    [
+     681.434,
+     688.197,
+     "In ordinary, low-volatility carry regimes, the relationship is stable and slow-drifting: small Q, tight R."
+    ]
+   ],
+   "end": 688.197
+  },
+  {
+   "start": 688.947,
+   "sents": [
+    [
+     688.947,
+     697.416,
+     "In a risk-off unwind, when carry trades get closed in a rush, it becomes fast-moving and noisier, and the relationship can temporarily weaken."
+    ]
+   ],
+   "end": 697.416
+  },
+  {
+   "start": 698.166,
+   "sents": [
+    [
+     698.166,
+     707.382,
+     "A regime-switching model lets the hidden regime, inferred from the data rather than set by a volatility threshold, pick which Q and R pair is in charge."
+    ],
+    [
+     707.662,
+     711.609,
+     "That beats one fixed Q serving calm and crisis equally badly."
+    ]
+   ],
+   "end": 711.609
+  },
+  {
+   "start": 712.359,
+   "sents": [
+    [
+     712.359,
+     713.959,
+     "Two honest flags."
+    ],
+    [
+     714.239,
+     717.972,
+     "This is an illustration, not something built or backtested here."
+    ],
+    [
+     718.252,
+     724.097,
+     "And it multiplies the Kalman filter's tuning problem: now you must choose Q and R for every regime."
+    ]
+   ],
+   "end": 724.097
+  },
+  {
+   "start": 725.397,
+   "sents": [
+    [
+     725.397,
+     727.275,
+     "Now a real episode."
+    ],
+    [
+     727.555,
+     734.317,
+     "In the US, recessions are dated by a committee of the National Bureau of Economic Research, the NBER."
+    ],
+    [
+     734.597,
+     737.115,
+     "It deliberately waits for revised data."
+    ]
+   ],
+   "end": 737.115
+  },
+  {
+   "start": 737.865,
+   "sents": [
+    [
+     737.865,
+     746.526,
+     "The recession that began in December 2007 was only announced on December 1, 2008, after Lehman Brothers had failed."
+    ],
+    [
+     746.806,
+     751.371,
+     "Its end, in June 2009, was announced in September 2010."
+    ]
+   ],
+   "end": 751.371
+  },
+  {
+   "start": 752.121,
+   "sents": [
+    [
+     752.121,
+     763.087,
+     "In 1989, James Hamilton showed that a two-regime Markov-switching model of US output growth could recover recession dates close to the NBER's, from the data alone."
+    ]
+   ],
+   "end": 763.087
+  },
+  {
+   "start": 763.837,
+   "sents": [
+    [
+     763.837,
+     769.17,
+     "Marcelle Chauvet then built this lesson's fusion: a dynamic-factor Markov-switching model."
+    ],
+    [
+     769.45,
+     778.986,
+     "A hidden, continuous business-cycle factor drives four monthly indicators, and that factor's dynamics switch between an expansion regime and a recession regime."
+    ]
+   ],
+   "end": 778.986
+  },
+  {
+   "start": 780.286,
+   "sents": [
+    [
+     780.286,
+     785.619,
+     "With Jeremy Piger, Chauvet tested the model in real time, in a 2008 paper."
+    ],
+    [
+     785.899,
+     792.939,
+     "It found the NBER's turning points accurately, with no false alarms, and called the ends of recessions much sooner."
+    ]
+   ],
+   "end": 792.939
+  },
+  {
+   "start": 793.689,
+   "sents": [
+    [
+     793.689,
+     797.636,
+     "Run live in 2008, though, the lead at the start was small."
+    ],
+    [
+     797.916,
+     803.868,
+     "A related model Chauvet posted signalled in August 2008 that a recession had begun."
+    ],
+    [
+     804.148,
+     812.255,
+     "Piger's monthly report first put the probability above 50% on 1 November 2008, a month before the NBER."
+    ]
+   ],
+   "end": 812.255
+  },
+  {
+   "start": 813.005,
+   "sents": [
+    [
+     813.005,
+     820.045,
+     "Then it fell back to 16% a month later, when October's data showed industrial production and income growing again."
+    ]
+   ],
+   "end": 820.045
+  },
+  {
+   "start": 820.795,
+   "sents": [
+    [
+     820.795,
+     829.861,
+     "Their stricter rule, three months above 80%, would have declared the recession only on 1 January 2009, a month after the NBER."
+    ],
+    [
+     830.141,
+     835.133,
+     "But it called the end in January 2010, eight months before the NBER did."
+    ]
+   ],
+   "end": 835.133
+  },
+  {
+   "start": 836.433,
+   "sents": [
+    [
+     836.433,
+     838.951,
+     "Two honest caveats come with the story."
+    ],
+    [
+     839.231,
+     845.055,
+     "First, the probability charts usually shown online are smoothed, and computed on revised data."
+    ]
+   ],
+   "end": 845.055
+  },
+  {
+   "start": 845.805,
+   "sents": [
+    [
+     845.805,
+     849.794,
+     "It's like a referee who only confirms a goal after three replays."
+    ],
+    [
+     850.074,
+     852.591,
+     "A fan in the stand can tell much sooner."
+    ],
+    [
+     852.871,
+     859.527,
+     "But watch only the highlights afterwards, and the fan's guesses look perfect, because the highlights already know how it ended."
+    ]
+   ],
+   "end": 859.527
+  },
+  {
+   "start": 860.277,
+   "sents": [
+    [
+     860.277,
+     864.693,
+     "Second, a two-regime model assumes the next recession looks like past ones."
+    ],
+    [
+     864.973,
+     872.461,
+     "In 2020, payrolls fell by more than 20 million in April alone, far outside anything either regime had been fitted on."
+    ],
+    [
+     872.741,
+     883.301,
+     "The recession probability still reached near certainty with the data available in May, and the NBER, moving unusually fast, announced on June 8 that the peak had come in February."
+    ]
+   ],
+   "end": 883.301
+  },
+  {
+   "start": 884.601,
+   "sents": [
+    [
+     884.601,
+     886.308,
+     "Try the lesson's drill."
+    ],
+    [
+     886.588,
+     891.857,
+     "It's 1 December 2008, and the NBER has just announced the recession."
+    ],
+    [
+     892.137,
+     898.068,
+     "You want a rule for next time: turn defensive when the model's recession probability crosses 50%."
+    ]
+   ],
+   "end": 898.068
+  },
+  {
+   "start": 898.818,
+   "sents": [
+    [
+     898.818,
+     903.447,
+     "To backtest that rule over past cycles, which probability history do you use?"
+    ],
+    [
+     903.727,
+     906.181,
+     "Smoothed, on today's revised data."
+    ],
+    [
+     906.461,
+     909.725,
+     "Filtered, recomputed from data as first released."
+    ],
+    [
+     910.005,
+     912.159,
+     "The NBER's own dates."
+    ],
+    [
+     912.439,
+     914.743,
+     "Or the smoothed ones delayed a month."
+    ],
+    [
+     915.023,
+     916.645,
+     "Pause and decide."
+    ]
+   ],
+   "end": 916.645,
+   "ask": {
+    "q": "Which history is the honest backtest of the 50% rule?",
+    "at": 916.645,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 926.395,
+   "sents": [
+    [
+     926.395,
+     928.656,
+     "The filtered, first-release history."
+    ],
+    [
+     928.936,
+     935.421,
+     "It's what a live model could actually have said each month, and it's how Chauvet and Piger judged real-time performance."
+    ]
+   ],
+   "end": 935.421
+  },
+  {
+   "start": 936.171,
+   "sents": [
+    [
+     936.171,
+     937.835,
+     "The others all peek."
+    ],
+    [
+     938.115,
+     941.187,
+     "Smoothed probabilities use data from later months."
+    ],
+    [
+     941.467,
+     945.286,
+     "The NBER's dates were fixed a year or more after the fact."
+    ],
+    [
+     945.566,
+     949.022,
+     "And a one-month delay just guesses at the size of the problem."
+    ]
+   ],
+   "end": 949.022
+  },
+  {
+   "start": 949.772,
+   "sents": [
+    [
+     949.772,
+     953.953,
+     "And even with the honest history, a regime call describes the backdrop."
+    ],
+    [
+     954.233,
+     957.199,
+     "Whether it pays as a trade is a separate test."
+    ]
+   ],
+   "end": 957.199
+  },
+  {
+   "start": 958.499,
+   "sents": [
+    [
+     958.499,
+     960.568,
+     "How is this used in practice?"
+    ],
+    [
+     960.848,
+     967.611,
+     "It's a standard tool in macro-econometrics, set out most fully in Kim and Nelson's 1999 textbook."
+    ]
+   ],
+   "end": 967.611
+  },
+  {
+   "start": 968.361,
+   "sents": [
+    [
+     968.361,
+     977.619,
+     "A classic use is GDP growth with a hidden expansion or recession regime, where the growth rate's own dynamics differ by regime, not just its average."
+    ],
+    [
+     977.899,
+     987.094,
+     "In finance, the same idea fits a factor loading, a hedge ratio, or a volatility-like state that behaves differently across a few distinct market conditions."
+    ]
+   ],
+   "end": 987.094
+  },
+  {
+   "start": 987.844,
+   "sents": [
+    [
+     987.844,
+     992.729,
+     "Kim's filter is the standard workhorse because fitting the model needs its likelihood."
+    ],
+    [
+     993.009,
+     1002.609,
+     "Fitting by maximum likelihood means searching for the settings that make the observed data most probable, and the collapse is what makes that likelihood quick enough to compute."
+    ]
+   ],
+   "end": 1002.609
+  },
+  {
+   "start": 1003.359,
+   "sents": [
+    [
+     1003.359,
+     1006.645,
+     "There's a genuine alternative: a particle filter."
+    ],
+    [
+     1006.925,
+     1016.418,
+     "It represents the uncertainty with a swarm of simulated particles instead of merging bell curves, trading Kim's approximation bias for random sampling noise."
+    ],
+    [
+     1016.698,
+     1019.066,
+     "Neither is free of approximation."
+    ]
+   ],
+   "end": 1019.066
+  },
+  {
+   "start": 1020.366,
+   "sents": [
+    [
+     1020.366,
+     1022.243,
+     "Now the common pitfalls."
+    ],
+    [
+     1022.523,
+     1025.019,
+     "One: treating Kim's filter as exact."
+    ],
+    [
+     1025.299,
+     1034.686,
+     "It loses information whenever the branches truly disagree, so when the regime is genuinely ambiguous, a model built on it can understate the true uncertainty."
+    ]
+   ],
+   "end": 1034.686
+  },
+  {
+   "start": 1035.436,
+   "sents": [
+    [
+     1035.436,
+     1037.911,
+     "Two: an explosion of free parameters."
+    ],
+    [
+     1038.191,
+     1043.951,
+     "Every regime needs its own Q and R, maybe its own A and H, plus the transition matrix."
+    ],
+    [
+     1044.231,
+     1050.055,
+     "And adding regimes always raises the fitted likelihood, without that proving the structure is real."
+    ]
+   ],
+   "end": 1050.055
+  },
+  {
+   "start": 1050.805,
+   "sents": [
+    [
+     1050.805,
+     1052.597,
+     "Three: the lookahead trap."
+    ],
+    [
+     1052.877,
+     1059.533,
+     "Run over a full history, the model gives smoothed regime probabilities and smoothed states, which use future data."
+    ],
+    [
+     1059.813,
+     1063.653,
+     "Never mistake them for what a live, forward-only filter would have said."
+    ]
+   ],
+   "end": 1063.653
+  },
+  {
+   "start": 1064.403,
+   "sents": [
+    [
+     1064.403,
+     1069.032,
+     "Four: reaching for it because it's more general, not because the data demands it."
+    ],
+    [
+     1069.312,
+     1073.045,
+     "A model that can represent more is not automatically better."
+    ],
+    [
+     1073.325,
+     1075.8,
+     "It is automatically more overfittable."
+    ]
+   ],
+   "end": 1075.8
+  },
+  {
+   "start": 1076.55,
+   "sents": [
+    [
+     1076.55,
+     1078.15,
+     "So be honest first."
+    ],
+    [
+     1078.43,
+     1082.27,
+     "Does the data support N separate regimes' worth of dynamics?"
+    ],
+    [
+     1082.55,
+     1088.886,
+     "Or does a single Kalman filter, or a simple hand-set regime rule feeding one, already capture what matters?"
+    ],
+    [
+     1089.166,
+     1093.198,
+     "Extra complexity has to beat the simpler incumbent out of sample."
+    ]
+   ],
+   "end": 1093.198
+  },
+  {
+   "start": 1094.498,
+   "sents": [
+    [
+     1094.498,
+     1096.994,
+     "What has this desk actually tested?"
+    ],
+    [
+     1097.274,
+     1099.215,
+     "The model itself: nothing."
+    ],
+    [
+     1099.495,
+     1102.781,
+     "It isn't built or tested anywhere in this repo."
+    ]
+   ],
+   "end": 1102.781
+  },
+  {
+   "start": 1103.531,
+   "sents": [
+    [
+     1103.531,
+     1106.923,
+     "But the desk did test the tempting trading use of regimes."
+    ],
+    [
+     1107.203,
+     1114.563,
+     "The idea: when two economies sit in different growth and inflation regimes, their currency pair runs wider, or tilts one way."
+    ]
+   ],
+   "end": 1114.563
+  },
+  {
+   "start": 1115.313,
+   "sents": [
+    [
+     1115.313,
+     1121.883,
+     "It labelled regimes for the dollar, pound, euro and Canadian dollar, from 2008 to 2026."
+    ],
+    [
+     1122.163,
+     1126.857,
+     "Then it compared months when two economies diverged with months when they were aligned."
+    ]
+   ],
+   "end": 1126.857
+  },
+  {
+   "start": 1127.607,
+   "sents": [
+    [
+     1127.607,
+     1128.972,
+     "Nothing found."
+    ],
+    [
+     1129.252,
+     1137.743,
+     "The euro-dollar range was 0.03 percentage points wider, with an interval from minus 0.48 to plus 0.52."
+    ],
+    [
+     1138.023,
+     1142.716,
+     "Pound-dollar was 0.33 narrower, and its interval spans zero too."
+    ],
+    [
+     1142.996,
+     1147.668,
+     "The other two were small, and the return differences all had intervals spanning zero."
+    ]
+   ],
+   "end": 1147.668
+  },
+  {
+   "start": 1148.418,
+   "sents": [
+    [
+     1148.418,
+     1152.706,
+     "Those labels aren't a Markov-switching filter, but the lesson is the same."
+    ],
+    [
+     1152.986,
+     1159.706,
+     "On this desk, a pair's two regimes are stated as the backdrop, and divergence is never called a setup or a warning."
+    ]
+   ],
+   "end": 1159.706
+  },
+  {
+   "start": 1161.006,
+   "sents": [
+    [
+     1161.006,
+     1162.222,
+     "Let's recap."
+    ],
+    [
+     1162.502,
+     1171.185,
+     "A regime-switching state-space model lets a hidden regime pick the Kalman filter's settings: how fast the state drifts, and how noisy the readings are."
+    ]
+   ],
+   "end": 1171.185
+  },
+  {
+   "start": 1171.935,
+   "sents": [
+    [
+     1171.935,
+     1175.433,
+     "Tracking it exactly means N to the power T regime paths."
+    ],
+    [
+     1175.713,
+     1181.004,
+     "Kim's filter merges the branches that share today's regime, so you only ever carry N."
+    ]
+   ],
+   "end": 1181.004
+  },
+  {
+   "start": 1181.754,
+   "sents": [
+    [
+     1181.754,
+     1183.674,
+     "And merging costs width."
+    ],
+    [
+     1183.954,
+     1191.655,
+     "Branches that disagree leave a wider bell: 0.0130, more than either 0.004 or 0.010."
+    ]
+   ],
+   "end": 1191.655
+  },
+  {
+   "start": 1192.405,
+   "sents": [
+    [
+     1192.405,
+     1196.032,
+     "A regime call describes the backdrop; it isn't a trade."
+    ],
+    [
+     1196.312,
+     1200.621,
+     "The full lesson has a live merging calculator and three practice rounds."
+    ],
+    [
+     1200.901,
+     1202.331,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1202.331
+  }
+ ]
+}

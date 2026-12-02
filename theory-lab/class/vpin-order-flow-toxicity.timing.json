@@ -1,0 +1,1836 @@
+{
+ "slug": "vpin-order-flow-toxicity",
+ "hash": "c5e48162",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1193.673,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.931,
+     "Picture a market maker: the firm that always stands ready to buy or sell."
+    ],
+    [
+     7.211,
+     11.755,
+     "In the market microstructure class we met the two kinds of trader it faces."
+    ]
+   ],
+   "end": 11.755
+  },
+  {
+   "start": 12.505,
+   "sents": [
+    [
+     12.505,
+     16.409,
+     "A noise trader trades for reasons that have nothing to do with value."
+    ],
+    [
+     16.689,
+     20.913,
+     "An informed trader knows something about what the asset is really worth."
+    ],
+    [
+     21.193,
+     23.731,
+     "They look exactly the same on the screen."
+    ]
+   ],
+   "end": 23.731
+  },
+  {
+   "start": 24.481,
+   "sents": [
+    [
+     24.481,
+     30.668,
+     "Glosten and Milgrom gave the market maker a belief called alpha: the share of the flow it thinks is informed."
+    ],
+    [
+     30.948,
+     33.359,
+     "The higher alpha, the wider the spread."
+    ],
+    [
+     33.639,
+     37.5,
+     "But that class simply assumed the market maker already knows alpha."
+    ]
+   ],
+   "end": 37.5
+  },
+  {
+   "start": 38.25,
+   "sents": [
+    [
+     38.25,
+     40.874,
+     "VPIN asks the obvious next question."
+    ],
+    [
+     41.154,
+     44.909,
+     "Where does that number come from, moment to moment, from real trades?"
+    ],
+    [
+     45.189,
+     47.557,
+     "It isn't a new theory of the spread."
+    ],
+    [
+     47.837,
+     53.17,
+     "It's a way of measuring, layered on top, and whether it works as advertised is still argued over."
+    ]
+   ],
+   "end": 53.17
+  },
+  {
+   "start": 54.47,
+   "sents": [
+    [
+     54.47,
+     55.878,
+     "Start with a shop."
+    ],
+    [
+     56.158,
+     60.318,
+     "One way to watch it is to check in every five minutes, no matter what."
+    ],
+    [
+     60.598,
+     66.721,
+     "Another is to check in every time a hundred more customers have walked through the door, however long that takes."
+    ]
+   ],
+   "end": 66.721
+  },
+  {
+   "start": 67.471,
+   "sents": [
+    [
+     67.471,
+     71.247,
+     "On a slow afternoon, a hundred customers might take an hour."
+    ],
+    [
+     71.527,
+     73.511,
+     "During a big sale, two minutes."
+    ],
+    [
+     73.791,
+     77.545,
+     "The second way measures by how much is happening, not by the clock."
+    ]
+   ],
+   "end": 77.545
+  },
+  {
+   "start": 78.295,
+   "sents": [
+    [
+     78.295,
+     80.301,
+     "Markets have the same problem."
+    ],
+    [
+     80.581,
+     85.125,
+     "On a quiet Tuesday afternoon a five-minute window holds almost no trading."
+    ],
+    [
+     85.405,
+     91.677,
+     "Thirty seconds after a surprise headline, the same window can hold more trading than the rest of the day combined."
+    ],
+    [
+     91.957,
+     94.858,
+     "A time bar counts both as one observation."
+    ]
+   ],
+   "end": 94.858
+  },
+  {
+   "start": 95.608,
+   "sents": [
+    [
+     95.608,
+     100.024,
+     "Time bars quietly assume information arrives at a steady rate all day."
+    ],
+    [
+     100.304,
+     101.435,
+     "It doesn't."
+    ],
+    [
+     101.715,
+     107.475,
+     "So VPIN flips the rule: close an observation every time a fixed amount of volume has traded."
+    ]
+   ],
+   "end": 107.475
+  },
+  {
+   "start": 108.775,
+   "sents": [
+    [
+     108.775,
+     111.783,
+     "Here are both clocks over the same made-up session."
+    ],
+    [
+     112.063,
+     115.945,
+     "On top, the time clock: seven bars, each exactly five minutes."
+    ],
+    [
+     116.225,
+     118.273,
+     "The height is how much traded."
+    ],
+    [
+     118.553,
+     120.964,
+     "It swings wildly when the news hits."
+    ]
+   ],
+   "end": 120.964
+  },
+  {
+   "start": 121.714,
+   "sents": [
+    [
+     121.714,
+     126.301,
+     "Below, the volume clock: seven buckets, each holding the exact same volume."
+    ],
+    [
+     126.581,
+     128.991,
+     "Now the width is how long each took."
+    ],
+    [
+     129.271,
+     133.495,
+     "Around the news, the buckets get very narrow, because volume piles up fast."
+    ]
+   ],
+   "end": 133.495
+  },
+  {
+   "start": 134.245,
+   "sents": [
+    [
+     134.245,
+     140.496,
+     "The claim behind the technique is that this keeps the amount of information in each observation roughly constant."
+    ],
+    [
+     140.776,
+     144.872,
+     "People with news act by trading more, not by trading on a timetable."
+    ]
+   ],
+   "end": 144.872
+  },
+  {
+   "start": 146.172,
+   "sents": [
+    [
+     146.172,
+     148.433,
+     "Building VPIN takes three steps."
+    ],
+    [
+     148.713,
+     151.615,
+     "Step one: pick a fixed bucket size, called V."
+    ],
+    [
+     151.895,
+     157.569,
+     "Walk through the trades in order, and close a bucket each time the volume since the last one reaches V."
+    ]
+   ],
+   "end": 157.569
+  },
+  {
+   "start": 158.319,
+   "sents": [
+    [
+     158.319,
+     161.391,
+     "V is the same for every bucket, by construction."
+    ],
+    [
+     161.671,
+     165.725,
+     "Tau is just the bucket's number: one, two, three, as they close in turn."
+    ]
+   ],
+   "end": 165.725
+  },
+  {
+   "start": 166.475,
+   "sents": [
+    [
+     166.475,
+     172.768,
+     "In practice V is often one fiftieth of a typical day's volume, so about fifty buckets fill a normal day."
+    ],
+    [
+     173.048,
+     178.915,
+     "If one trade would overshoot the boundary, it is split between the end of one bucket and the start of the next."
+    ]
+   ],
+   "end": 178.915
+  },
+  {
+   "start": 179.665,
+   "sents": [
+    [
+     179.665,
+     181.35,
+     "A self-test question."
+    ],
+    [
+     181.63,
+     186.814,
+     "What is the single mechanical difference between one of these buckets and an ordinary time bar?"
+    ],
+    [
+     187.094,
+     188.715,
+     "Pause and decide."
+    ]
+   ],
+   "end": 188.715,
+   "ask": {
+    "q": "What is the one mechanical difference between a volume bucket and a time bar?",
+    "at": 188.715,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 196.465,
+   "sents": [
+    [
+     196.465,
+     200.689,
+     "A time bar closes after a fixed amount of time, however much traded."
+    ],
+    [
+     200.969,
+     205.172,
+     "A bucket closes after a fixed amount of volume, however long that takes."
+    ],
+    [
+     205.452,
+     207.756,
+     "Only its length in time varies."
+    ],
+    [
+     208.036,
+     210.063,
+     "That is the whole innovation."
+    ]
+   ],
+   "end": 210.063
+  },
+  {
+   "start": 211.363,
+   "sents": [
+    [
+     211.363,
+     214.392,
+     "Step two splits each bucket into buying and selling."
+    ],
+    [
+     214.672,
+     219.984,
+     "A proper classifier, like the Lee-Ready tick rule, checks each trade against the quotes and tags it."
+    ],
+    [
+     220.264,
+     222.931,
+     "That needs quote data, trade by trade."
+    ]
+   ],
+   "end": 222.931
+  },
+  {
+   "start": 223.681,
+   "sents": [
+    [
+     223.681,
+     226.518,
+     "VPIN's original version skips all that."
+    ],
+    [
+     226.798,
+     230.574,
+     "It uses Bulk Volume Classification, BVC for short."
+    ],
+    [
+     230.854,
+     234.118,
+     "It never asks any trader whether they were buying or selling."
+    ]
+   ],
+   "end": 234.118
+  },
+  {
+   "start": 234.868,
+   "sents": [
+    [
+     234.868,
+     236.575,
+     "It just looks at the price."
+    ],
+    [
+     236.855,
+     239.863,
+     "Aggressive buyers lifting offers push the price up."
+    ],
+    [
+     240.143,
+     244.196,
+     "So if the price rose a lot over the bucket, call most of it buying."
+    ],
+    [
+     244.476,
+     247.079,
+     "If it closed flat, call it an even split."
+    ]
+   ],
+   "end": 247.079
+  },
+  {
+   "start": 247.829,
+   "sents": [
+    [
+     247.829,
+     251.626,
+     "It's a reasonable guess from the overall effect, not a headcount."
+    ],
+    [
+     251.906,
+     254.85,
+     "Keep that in mind: the critique later leans on it."
+    ]
+   ],
+   "end": 254.85
+  },
+  {
+   "start": 256.15,
+   "sents": [
+    [
+     256.15,
+     258.475,
+     "How lopsided should the guess be?"
+    ],
+    [
+     258.755,
+     262.553,
+     "That depends on the size of the move, compared with a normal move."
+    ],
+    [
+     262.833,
+     266.673,
+     "Delta P is the bucket's price change, close minus open."
+    ]
+   ],
+   "end": 266.673
+  },
+  {
+   "start": 267.423,
+   "sents": [
+    [
+     267.423,
+     272.649,
+     "Sigma is the typical size of a bucket's price change, measured over recent history."
+    ],
+    [
+     272.929,
+     277.836,
+     "Divide one by the other and you get a z-score: how many typical moves this move was."
+    ]
+   ],
+   "end": 277.836
+  },
+  {
+   "start": 278.586,
+   "sents": [
+    [
+     278.586,
+     283.301,
+     "Then the z-score goes through Z, the normal CDF from the statistics primer."
+    ],
+    [
+     283.581,
+     289.213,
+     "It turns any z-score into a number between nought and one: the share of the normal curve sitting below it."
+    ]
+   ],
+   "end": 289.213
+  },
+  {
+   "start": 289.963,
+   "sents": [
+    [
+     289.963,
+     292.565,
+     "A z of nought gives exactly one half."
+    ],
+    [
+     292.845,
+     302.019,
+     "A z of plus one gives 0.8413, plus two gives 0.9772, and minus one and a half gives 0.0668."
+    ],
+    [
+     302.299,
+     307.397,
+     "BVC uses that number directly as the share of the bucket that was buying."
+    ]
+   ],
+   "end": 307.397
+  },
+  {
+   "start": 308.697,
+   "sents": [
+    [
+     308.697,
+     310.297,
+     "Now put it together."
+    ],
+    [
+     310.577,
+     315.399,
+     "The buy volume in bucket tau is the bucket size V times Z of the z-score."
+    ]
+   ],
+   "end": 315.399
+  },
+  {
+   "start": 316.149,
+   "sents": [
+    [
+     316.149,
+     317.877,
+     "Read it inside out."
+    ],
+    [
+     318.157,
+     320.205,
+     "Standardise the price change."
+    ],
+    [
+     320.485,
+     322.981,
+     "Turn it into a share with the normal curve."
+    ],
+    [
+     323.261,
+     325.586,
+     "Multiply by the bucket's volume."
+    ]
+   ],
+   "end": 325.586
+  },
+  {
+   "start": 326.336,
+   "sents": [
+    [
+     326.336,
+     328.939,
+     "Whatever isn't called buying is called selling."
+    ],
+    [
+     329.219,
+     331.693,
+     "So the two always add back up to V."
+    ]
+   ],
+   "end": 331.693
+  },
+  {
+   "start": 332.443,
+   "sents": [
+    [
+     332.443,
+     334.129,
+     "A self-test question."
+    ],
+    [
+     334.409,
+     338.462,
+     "Why does a bucket that closes exactly flat get split fifty-fifty?"
+    ],
+    [
+     338.742,
+     340.363,
+     "Pause and decide."
+    ]
+   ],
+   "end": 340.363,
+   "ask": {
+    "q": "A bucket closes exactly flat. Why does BVC split it 50/50?",
+    "at": 340.363,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 348.113,
+   "sents": [
+    [
+     348.113,
+     351.228,
+     "A zero price change is a z-score of zero."
+    ],
+    [
+     351.508,
+     357.524,
+     "The normal curve is symmetric, so exactly half of it lies below zero: Z of nought is one half."
+    ],
+    [
+     357.804,
+     364.545,
+     "BVC reads a flat bucket as no directional evidence, and calls it even, whether or not the trades really were."
+    ]
+   ],
+   "end": 364.545
+  },
+  {
+   "start": 365.845,
+   "sents": [
+    [
+     365.845,
+     369.451,
+     "Step three starts with each bucket's order imbalance, OI."
+    ],
+    [
+     369.731,
+     373.379,
+     "It is the gap between buy and sell volume, with the sign dropped."
+    ]
+   ],
+   "end": 373.379
+  },
+  {
+   "start": 374.129,
+   "sents": [
+    [
+     374.129,
+     376.753,
+     "Those straight bars mean absolute value."
+    ],
+    [
+     377.033,
+     381.257,
+     "A bucket full of selling counts exactly the same as one full of buying."
+    ],
+    [
+     381.537,
+     384.523,
+     "VPIN measures lopsidedness, not direction."
+    ]
+   ],
+   "end": 384.523
+  },
+  {
+   "start": 385.273,
+   "sents": [
+    [
+     385.273,
+     387.833,
+     "A perfectly balanced bucket scores nought."
+    ],
+    [
+     388.113,
+     392.572,
+     "A bucket called entirely one-sided scores the maximum, the whole of V."
+    ]
+   ],
+   "end": 392.572
+  },
+  {
+   "start": 393.322,
+   "sents": [
+    [
+     393.322,
+     395.007,
+     "A self-test question."
+    ],
+    [
+     395.287,
+     399.319,
+     "A bucket of two thousand has a Z value of 0.90."
+    ],
+    [
+     399.599,
+     401.583,
+     "What is its order imbalance?"
+    ],
+    [
+     401.863,
+     403.549,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 403.549,
+   "ask": {
+    "q": "V = 2,000 and Z = 0.90. What is the bucket's order imbalance?",
+    "at": 403.549,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 413.299,
+   "sents": [
+    [
+     413.299,
+     418.461,
+     "Buy volume is two thousand times 0.90, which is 1,800."
+    ],
+    [
+     418.741,
+     421.173,
+     "Sell volume is the other 200."
+    ],
+    [
+     421.453,
+     426.595,
+     "The imbalance is 1,800 minus 200: 1,600."
+    ],
+    [
+     426.875,
+     431.845,
+     "That's 80% of the bucket called one-sided, ninety buying against ten selling."
+    ]
+   ],
+   "end": 431.845
+  },
+  {
+   "start": 433.145,
+   "sents": [
+    [
+     433.145,
+     437.135,
+     "VPIN is the average of that imbalance over the last n buckets."
+    ],
+    [
+     437.415,
+     439.527,
+     "First, add up the imbalances."
+    ]
+   ],
+   "end": 439.527
+  },
+  {
+   "start": 440.277,
+   "sents": [
+    [
+     440.277,
+     444.885,
+     "Adding them up means one noisy bucket matters less once it sits among others."
+    ],
+    [
+     445.165,
+     448.813,
+     "Then divide by n times V, the window's total volume."
+    ]
+   ],
+   "end": 448.813
+  },
+  {
+   "start": 449.563,
+   "sents": [
+    [
+     449.563,
+     454.384,
+     "Each imbalance is between nought and V, so VPIN is boxed in between nought and one."
+    ],
+    [
+     454.664,
+     457.224,
+     "Nought: every recent bucket was balanced."
+    ],
+    [
+     457.504,
+     461.173,
+     "One: every recent bucket was called entirely one-sided."
+    ]
+   ],
+   "end": 461.173
+  },
+  {
+   "start": 461.923,
+   "sents": [
+    [
+     461.923,
+     465.123,
+     "Why average at all, instead of reporting each bucket?"
+    ],
+    [
+     465.403,
+     470.459,
+     "A single bucket is noisy: one odd print or one big resting order can dominate it."
+    ],
+    [
+     470.739,
+     474.942,
+     "Averaging smooths that out, but the average lags a sudden real change."
+    ],
+    [
+     475.222,
+     480.043,
+     "A bigger n is smoother but slower; a smaller n reacts faster but is noisier."
+    ]
+   ],
+   "end": 480.043
+  },
+  {
+   "start": 481.343,
+   "sents": [
+    [
+     481.343,
+     483.583,
+     "Now the lesson's worked example."
+    ],
+    [
+     483.863,
+     487.255,
+     "Buckets of one thousand contracts, a window of five."
+    ],
+    [
+     487.535,
+     490.479,
+     "Each bucket's Z value has already been looked up."
+    ]
+   ],
+   "end": 490.479
+  },
+  {
+   "start": 491.229,
+   "sents": [
+    [
+     491.229,
+     496.093,
+     "Multiply each Z by one thousand to get the buy volume, and the rest is selling."
+    ],
+    [
+     496.373,
+     502.112,
+     "Bucket one: 841.3 buying, 158.7 selling."
+    ],
+    [
+     502.392,
+     509.176,
+     "Bucket two leans the other way: 308.5 buying, 691.5 selling."
+    ]
+   ],
+   "end": 509.176
+  },
+  {
+   "start": 509.926,
+   "sents": [
+    [
+     509.926,
+     513.446,
+     "Bucket three closed flat: 500 and 500."
+    ],
+    [
+     513.726,
+     520.574,
+     "Bucket four had the biggest move up: 977.2 buying, only 22.8 selling."
+    ],
+    [
+     520.854,
+     526.529,
+     "Bucket five fell hard: 66.8 buying, 933.2 selling."
+    ]
+   ],
+   "end": 526.529
+  },
+  {
+   "start": 527.279,
+   "sents": [
+    [
+     527.279,
+     530.329,
+     "Every bucket holds the same thousand contracts."
+    ],
+    [
+     530.609,
+     532.444,
+     "Only the split changes."
+    ]
+   ],
+   "end": 532.444
+  },
+  {
+   "start": 533.744,
+   "sents": [
+    [
+     533.744,
+     535.856,
+     "Now each bucket's imbalance."
+    ],
+    [
+     536.136,
+     543.923,
+     "Bucket one: 841.3 minus 158.7 is 682.6."
+    ],
+    [
+     544.203,
+     547.275,
+     "Bucket two: 383.0."
+    ],
+    [
+     547.555,
+     549.475,
+     "Bucket three: nothing at all."
+    ]
+   ],
+   "end": 549.475
+  },
+  {
+   "start": 550.225,
+   "sents": [
+    [
+     550.225,
+     555.899,
+     "Bucket four gives the biggest, 954.4, because it had the largest move."
+    ],
+    [
+     556.179,
+     559.657,
+     "Bucket five gives 866.4."
+    ]
+   ],
+   "end": 559.657
+  },
+  {
+   "start": 560.407,
+   "sents": [
+    [
+     560.407,
+     565.313,
+     "Add the five: 2,886.4 contracts of imbalance."
+    ],
+    [
+     565.593,
+     569.796,
+     "Divide by the window's volume, five times a thousand, five thousand."
+    ],
+    [
+     570.076,
+     573.084,
+     "VPIN is about 0.577."
+    ]
+   ],
+   "end": 573.084
+  },
+  {
+   "start": 573.834,
+   "sents": [
+    [
+     573.834,
+     580.149,
+     "So, averaged over the last five buckets, about 58% of the classified volume was one-sided."
+    ],
+    [
+     580.429,
+     581.687,
+     "Is that high?"
+    ],
+    [
+     581.967,
+     584.677,
+     "Only compared with this market's own history."
+    ],
+    [
+     584.957,
+     587.346,
+     "It never says who was buying, or why."
+    ]
+   ],
+   "end": 587.346
+  },
+  {
+   "start": 588.646,
+   "sents": [
+    [
+     588.646,
+     590.651,
+     "From the lesson's try-it box."
+    ],
+    [
+     590.931,
+     595.198,
+     "Suppose bucket four had closed flat instead, so its Z is one half."
+    ],
+    [
+     595.478,
+     597.334,
+     "What would VPIN be now?"
+    ],
+    [
+     597.614,
+     599.193,
+     "Pause and predict."
+    ]
+   ],
+   "end": 599.193,
+   "ask": {
+    "q": "Bucket 4 closes flat (Z = 0.5) instead. What is VPIN now?",
+    "at": 599.193,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 608.943,
+   "sents": [
+    [
+     608.943,
+     611.012,
+     "About 0.386."
+    ],
+    [
+     611.292,
+     615.921,
+     "A flat bucket splits 500 and 500, so its imbalance is zero."
+    ],
+    [
+     616.201,
+     622.537,
+     "Its 954.4 drops out of the sum, leaving 1,932.0."
+    ],
+    [
+     622.817,
+     626.017,
+     "Divide by five thousand: 0.386."
+    ]
+   ],
+   "end": 626.017
+  },
+  {
+   "start": 626.767,
+   "sents": [
+    [
+     626.767,
+     631.162,
+     "One lopsided bucket moved the whole window by about 0.19."
+    ],
+    [
+     631.442,
+     635.922,
+     "And if all five buckets closed flat, VPIN would fall all the way to nought."
+    ]
+   ],
+   "end": 635.922
+  },
+  {
+   "start": 637.222,
+   "sents": [
+    [
+     637.222,
+     640.166,
+     "Despite the name, VPIN is not a probability."
+    ],
+    [
+     640.446,
+     645.779,
+     "A reading of 0.6 does not mean a 60% chance the next trade is informed."
+    ],
+    [
+     646.059,
+     651.862,
+     "It means recent buckets, as BVC classified them, were on average 60% one-sided."
+    ]
+   ],
+   "end": 651.862
+  },
+  {
+   "start": 652.612,
+   "sents": [
+    [
+     652.612,
+     655.364,
+     "In practice it rarely gets near nought or one."
+    ],
+    [
+     655.644,
+     660.167,
+     "It's read against its own recent history: is it high or low for this market?"
+    ]
+   ],
+   "end": 660.167
+  },
+  {
+   "start": 660.917,
+   "sents": [
+    [
+     660.917,
+     667.423,
+     "This made-up path shows the shape of the claim: a rise ahead of a stress event, a sharp spike, then a slow fade."
+    ],
+    [
+     667.703,
+     671.543,
+     "But BVC turns big price moves straight into big imbalance."
+    ],
+    [
+     671.823,
+     677.263,
+     "So a rise like this might be a warning, or just what VPIN does whenever prices move a lot."
+    ]
+   ],
+   "end": 677.263
+  },
+  {
+   "start": 678.013,
+   "sents": [
+    [
+     678.013,
+     680.979,
+     "Think of a smoke alarm going off before a fire."
+    ],
+    [
+     681.259,
+     684.053,
+     "Smoke alarms also go off for burnt toast."
+    ],
+    [
+     684.333,
+     688.195,
+     "Before trusting the alarm, you'd want to know how often it goes off for nothing."
+    ]
+   ],
+   "end": 688.195
+  },
+  {
+   "start": 689.495,
+   "sents": [
+    [
+     689.495,
+     693.975,
+     "VPIN is famous for one day: 6 May 2010, the Flash Crash."
+    ],
+    [
+     694.255,
+     702.361,
+     "US index futures and a wide swath of stocks fell roughly 5 to 9% in minutes, then largely recovered in the same session."
+    ]
+   ],
+   "end": 702.361
+  },
+  {
+   "start": 703.111,
+   "sents": [
+    [
+     703.111,
+     714.93,
+     "Easley, López de Prado and O'Hara, who introduced VPIN, published research saying VPIN on E-mini S&P 500 futures rose to unusually high levels in the hours before the crash."
+    ]
+   ],
+   "end": 714.93
+  },
+  {
+   "start": 715.68,
+   "sents": [
+    [
+     715.68,
+     721.717,
+     "They framed it as toxic order flow: one-sided flow building faster than market makers could absorb it."
+    ],
+    [
+     721.997,
+     726.029,
+     "Toxic here means flow that hurts whoever is providing liquidity."
+    ],
+    [
+     726.309,
+     730.427,
+     "So, they argued, a live monitor could in principle have flagged a warning."
+    ]
+   ],
+   "end": 730.427
+  },
+  {
+   "start": 731.727,
+   "sents": [
+    [
+     731.727,
+     733.604,
+     "That is the famous half."
+    ],
+    [
+     733.884,
+     736.316,
+     "The other half matters just as much."
+    ],
+    [
+     736.596,
+     741.14,
+     "Andersen and Bondarenko re-examined the same data and pushed back hard."
+    ]
+   ],
+   "end": 741.14
+  },
+  {
+   "start": 741.89,
+   "sents": [
+    [
+     741.89,
+     744.109,
+     "First, the result is fragile."
+    ],
+    [
+     744.389,
+     753.519,
+     "Change the classification method, the bucket size V or the window n, all reasonable choices, and the VPIN path around the same event changes meaningfully."
+    ]
+   ],
+   "end": 753.519
+  },
+  {
+   "start": 754.269,
+   "sents": [
+    [
+     754.269,
+     758.877,
+     "Second, VPIN is similarly high at plenty of other times when nothing crashes."
+    ],
+    [
+     759.157,
+     766.56,
+     "Third, part of any pre-crash rise plausibly reflects ordinary, already-rising volatility, not a separate toxicity signal."
+    ]
+   ],
+   "end": 766.56
+  },
+  {
+   "start": 767.31,
+   "sents": [
+    [
+     767.31,
+     772.281,
+     "This is genuinely unresolved, not a case where one side was quietly proven right."
+    ],
+    [
+     772.561,
+     775.633,
+     "VPIN measures something real and well defined."
+    ],
+    [
+     775.913,
+     781.545,
+     "Whether its rise was advance warning, or a symptom arriving with the storm, is still an open question."
+    ]
+   ],
+   "end": 781.545
+  },
+  {
+   "start": 782.845,
+   "sents": [
+    [
+     782.845,
+     787.261,
+     "Here's something both sides take as given: what the flow that day actually was."
+    ],
+    [
+     787.541,
+     792.575,
+     "The SEC and CFTC staff report reconstructed it trade by trade."
+    ]
+   ],
+   "end": 792.575
+  },
+  {
+   "start": 793.325,
+   "sents": [
+    [
+     793.325,
+     797.955,
+     "The big seller was a mutual fund complex hedging a position it already held."
+    ],
+    [
+     798.235,
+     809.456,
+     "It sold 75,000 E-mini contracts, about $4.1 billion, through an algorithm set to sell a fixed share of the previous minute's volume, with no limit on price or time."
+    ]
+   ],
+   "end": 809.456
+  },
+  {
+   "start": 810.206,
+   "sents": [
+    [
+     810.206,
+     813.15,
+     "In Glosten-Milgrom terms, that's a noise trader."
+    ],
+    [
+     813.43,
+     816.523,
+     "It was trading for a reason unrelated to value."
+    ],
+    [
+     816.803,
+     819.662,
+     "Just a very large, very one-sided one."
+    ]
+   ],
+   "end": 819.662
+  },
+  {
+   "start": 820.412,
+   "sents": [
+    [
+     820.412,
+     826.897,
+     "Fast traders and other intermediaries bought the first contracts, then had to get rid of them, much of it to each other."
+    ],
+    [
+     827.177,
+     837.225,
+     "In one 14-second stretch they traded more than 27,000 contracts, about 49% of all volume, while their net holding changed by only about 200."
+    ]
+   ],
+   "end": 837.225
+  },
+  {
+   "start": 837.975,
+   "sents": [
+    [
+     837.975,
+     840.493,
+     "The report called it hot potato trading."
+    ],
+    [
+     840.773,
+     846.277,
+     "Volume exploded, and because the sell algorithm was keyed to volume, it sold faster too."
+    ]
+   ],
+   "end": 846.277
+  },
+  {
+   "start": 847.577,
+   "sents": [
+    [
+     847.577,
+     850.329,
+     "Now run that tape through this lesson's machine."
+    ],
+    [
+     850.609,
+     859.846,
+     "The volume clock closes a bucket every V contracts, so recycled hot-potato volume makes buckets close faster, even though no new information arrived."
+    ]
+   ],
+   "end": 859.846
+  },
+  {
+   "start": 860.596,
+   "sents": [
+    [
+     860.596,
+     863.391,
+     "Prices were falling hard inside each bucket."
+    ],
+    [
+     863.671,
+     867.169,
+     "So BVC labels most of every bucket as selling."
+    ],
+    [
+     867.449,
+     869.625,
+     "Both push VPIN toward one."
+    ]
+   ],
+   "end": 869.625
+  },
+  {
+   "start": 870.375,
+   "sents": [
+    [
+     870.375,
+     877.437,
+     "The flow really was toxic to market makers: buy-side depth in the E-mini fell to less than 1% of its morning level."
+    ],
+    [
+     877.717,
+     882.858,
+     "But it was toxic because it was one-sided and enormous, not because anybody knew anything."
+    ]
+   ],
+   "end": 882.858
+  },
+  {
+   "start": 884.158,
+   "sents": [
+    [
+     884.158,
+     887.849,
+     "VPIN inherits two assumptions, and that day broke both."
+    ],
+    [
+     888.129,
+     892.225,
+     "From Glosten and Milgrom: one-sided flow means informed flow."
+    ],
+    [
+     892.505,
+     898.905,
+     "On 6 May the biggest one-sided flow was an uninformed hedge, which hurt market makers just as badly."
+    ]
+   ],
+   "end": 898.905
+  },
+  {
+   "start": 899.655,
+   "sents": [
+    [
+     899.655,
+     903.473,
+     "From the volume clock: volume tracks the arrival of information."
+    ],
+    [
+     903.753,
+     909.748,
+     "Hot-potato trading is volume with no new information, and almost no change in anyone's position."
+    ]
+   ],
+   "end": 909.748
+  },
+  {
+   "start": 910.498,
+   "sents": [
+    [
+     910.498,
+     918.775,
+     "So a measure that rises mechanically with big one-way moves and recycled volume will look high in a crash, whether or not it carried advance warning."
+    ],
+    [
+     919.055,
+     921.85,
+     "That's exactly the gap the critique points at."
+    ]
+   ],
+   "end": 921.85
+  },
+  {
+   "start": 923.15,
+   "sents": [
+    [
+     923.15,
+     924.686,
+     "The lesson's drill."
+    ],
+    [
+     924.966,
+     929.937,
+     "You make markets in E-mini futures on the afternoon of 6 May 2010."
+    ],
+    [
+     930.217,
+     937.385,
+     "Volume is exploding, almost every bucket closes lower, and your VPIN-style monitor is near the top of its range."
+    ],
+    [
+     937.665,
+     939.883,
+     "You can't see who is selling, or why."
+    ],
+    [
+     940.163,
+     942.105,
+     "Which of these four do you do?"
+    ],
+    [
+     942.385,
+     944.006,
+     "Pause and decide."
+    ]
+   ],
+   "end": 944.006,
+   "ask": {
+    "q": "Your toxicity monitor is pinned high and the selling won't stop. Which response?",
+    "at": 944.006,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 953.756,
+   "sents": [
+    [
+     953.756,
+     954.545,
+     "C."
+    ],
+    [
+     954.825,
+     959.988,
+     "Widen and cut size, reading the monitor as a description of the flow now, not a forecast."
+    ],
+    [
+     960.268,
+     966.135,
+     "It's the Glosten-Milgrom response: protect yourself while one-sided flow is there, and stay in the market."
+    ]
+   ],
+   "end": 966.135
+  },
+  {
+   "start": 966.885,
+   "sents": [
+    [
+     966.885,
+     973.711,
+     "A ignores what the monitor does describe: one-sided flow runs over whoever provides liquidity, informed or not."
+    ],
+    [
+     973.991,
+     977.469,
+     "B treats lopsidedness as knowledge, which may not exist."
+    ],
+    [
+     977.749,
+     984.255,
+     "D protects one firm, but when everyone does it, nobody is left to absorb the selling, and that is how depth vanishes."
+    ]
+   ],
+   "end": 984.255
+  },
+  {
+   "start": 985.555,
+   "sents": [
+    [
+     985.555,
+     994.963,
+     "Whatever you conclude about the Flash Crash, a live order-flow imbalance monitor is genuinely used on desks, usually as one input, not a standalone signal."
+    ]
+   ],
+   "end": 994.963
+  },
+  {
+   "start": 995.713,
+   "sents": [
+    [
+     995.713,
+     997.889,
+     "One, market-making risk control."
+    ],
+    [
+     998.169,
+     1005.508,
+     "When a toxicity reading rises, a quoting engine can widen its spread or shrink its size: the same Glosten-Milgrom logic."
+    ]
+   ],
+   "end": 1005.508
+  },
+  {
+   "start": 1006.258,
+   "sents": [
+    [
+     1006.258,
+     1008.605,
+     "Two, slowing an execution schedule."
+    ],
+    [
+     1008.885,
+     1014.303,
+     "A desk working a large order may pause or slow down while flow is unusually one-sided."
+    ],
+    [
+     1014.583,
+     1017.506,
+     "That links to the execution algorithms class."
+    ]
+   ],
+   "end": 1017.506
+  },
+  {
+   "start": 1018.256,
+   "sents": [
+    [
+     1018.256,
+     1020.283,
+     "Three, one input among many."
+    ],
+    [
+     1020.563,
+     1028.52,
+     "VPIN-style measures sit alongside realised volatility, spread widening and order-book depth, in a combined market-is-stressed read."
+    ]
+   ],
+   "end": 1028.52
+  },
+  {
+   "start": 1029.82,
+   "sents": [
+    [
+     1029.82,
+     1031.633,
+     "Five common misreads."
+    ],
+    [
+     1031.913,
+     1034.857,
+     "One: treating VPIN as a real probability."
+    ],
+    [
+     1035.137,
+     1037.015,
+     "It's an average imbalance."
+    ]
+   ],
+   "end": 1037.015
+  },
+  {
+   "start": 1037.765,
+   "sents": [
+    [
+     1037.765,
+     1040.154,
+     "Two: forgetting BVC is a guess."
+    ],
+    [
+     1040.434,
+     1046.045,
+     "One large resting order being lifted can look exactly like a wave of small informed trades."
+    ],
+    [
+     1046.325,
+     1048.565,
+     "BVC can't tell them apart."
+    ]
+   ],
+   "end": 1048.565
+  },
+  {
+   "start": 1049.315,
+   "sents": [
+    [
+     1049.315,
+     1053.453,
+     "Three: ignoring that V and n are free choices, not given by theory."
+    ],
+    [
+     1053.733,
+     1057.723,
+     "A different V can give a meaningfully different series on the same tape."
+    ]
+   ],
+   "end": 1057.723
+  },
+  {
+   "start": 1058.473,
+   "sents": [
+    [
+     1058.473,
+     1061.161,
+     "Four: reading high VPIN as a crash coming."
+    ],
+    [
+     1061.441,
+     1066.689,
+     "High readings are far more common than crashes, and most one-sided spells end quietly."
+    ]
+   ],
+   "end": 1066.689
+  },
+  {
+   "start": 1067.439,
+   "sents": [
+    [
+     1067.439,
+     1068.932,
+     "Five: lookahead."
+    ],
+    [
+     1069.212,
+     1073.927,
+     "A window that includes data from after the decision isn't a live signal at all."
+    ]
+   ],
+   "end": 1073.927
+  },
+  {
+   "start": 1075.227,
+   "sents": [
+    [
+     1075.227,
+     1076.72,
+     "Now our own desk."
+    ],
+    [
+     1077.0,
+     1079.965,
+     "VPIN itself has never been computed here."
+    ],
+    [
+     1080.245,
+     1085.173,
+     "So the idea that a high reading warns of a rougher tape is untested on this desk."
+    ]
+   ],
+   "end": 1085.173
+  },
+  {
+   "start": 1085.923,
+   "sents": [
+    [
+     1085.923,
+     1088.825,
+     "One line in the lesson's box is out of date."
+    ],
+    [
+     1089.105,
+     1092.305,
+     "It says the desk has no trade-level futures tape."
+    ],
+    [
+     1092.585,
+     1100.243,
+     "Since then, tests have used the exchange's own buyer and seller flag on euro and yen futures, and tick data on Nasdaq futures."
+    ]
+   ],
+   "end": 1100.243
+  },
+  {
+   "start": 1100.993,
+   "sents": [
+    [
+     1100.993,
+     1107.372,
+     "The closest test asked whether one-sided, persistent flow over the last hour forecasts the next hour's range."
+    ],
+    [
+     1107.652,
+     1111.833,
+     "It did beat chance, but the gain was only about 0.2%."
+    ],
+    [
+     1112.113,
+     1116.209,
+     "Too small to use: volume and recent volatility already carry it."
+    ]
+   ],
+   "end": 1116.209
+  },
+  {
+   "start": 1116.959,
+   "sents": [
+    [
+     1116.959,
+     1122.997,
+     "Two more tests asked whether a five-minute bar's buy and sell imbalance predicts the next five or fifteen minutes."
+    ],
+    [
+     1123.277,
+     1129.57,
+     "Nothing was found, with the tick rule on Nasdaq futures or the exchange's flag on euro and yen futures."
+    ]
+   ],
+   "end": 1129.57
+  },
+  {
+   "start": 1130.32,
+   "sents": [
+    [
+     1130.32,
+     1136.549,
+     "And a bulk-volume style guess at flow, built from one-minute bars, added nothing to a Nasdaq value read."
+    ],
+    [
+     1136.829,
+     1140.392,
+     "Checked against true flow on one day, it matched only loosely."
+    ],
+    [
+     1140.672,
+     1144.832,
+     "So flow describes the tape now; a forecast from it hasn't been shown here."
+    ]
+   ],
+   "end": 1144.832
+  },
+  {
+   "start": 1146.132,
+   "sents": [
+    [
+     1146.132,
+     1147.348,
+     "Let's recap."
+    ],
+    [
+     1147.628,
+     1156.972,
+     "VPIN's real innovation is the volume clock: close a bucket every V contracts, not every few minutes, so each observation holds about the same information."
+    ]
+   ],
+   "end": 1156.972
+  },
+  {
+   "start": 1157.722,
+   "sents": [
+    [
+     1157.722,
+     1163.077,
+     "BVC guesses each bucket's split from its price move, V times Z of the z-score."
+    ],
+    [
+     1163.357,
+     1171.079,
+     "VPIN is the average imbalance over n buckets, divided by n times V: 0.577 in the worked example."
+    ]
+   ],
+   "end": 1171.079
+  },
+  {
+   "start": 1171.829,
+   "sents": [
+    [
+     1171.829,
+     1174.56,
+     "And it measures lopsidedness, not knowledge."
+    ],
+    [
+     1174.84,
+     1183.693,
+     "The Flash Crash warning is disputed, toxic is not informed, and on this desk VPIN is untested while simpler flow measures haven't shown a forecast."
+    ]
+   ],
+   "end": 1183.693
+  },
+  {
+   "start": 1184.443,
+   "sents": [
+    [
+     1184.443,
+     1189.563,
+     "The full lesson has a live VPIN calculator, three practice rounds and the whole drill."
+    ],
+    [
+     1189.843,
+     1191.273,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1191.273
+  }
+ ]
+}

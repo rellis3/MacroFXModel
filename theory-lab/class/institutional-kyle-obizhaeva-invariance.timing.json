@@ -1,0 +1,1667 @@
+{
+ "slug": "institutional-kyle-obizhaeva-invariance",
+ "hash": "9e7caa18",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 999.553,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.136,
+     "Picture two stocks."
+    ],
+    [
+     4.416,
+     6.208,
+     "Stock A is a giant."
+    ],
+    [
+     6.488,
+     9.155,
+     "It trades fifty million shares every day."
+    ],
+    [
+     9.435,
+     10.971,
+     "Stock B is small."
+    ],
+    [
+     11.251,
+     13.32,
+     "It trades two hundred thousand."
+    ]
+   ],
+   "end": 13.32
+  },
+  {
+   "start": 14.07,
+   "sents": [
+    [
+     14.07,
+     19.147,
+     "In A, big funds trade blocks of hundreds of thousands of shares, for a few basis points."
+    ],
+    [
+     19.427,
+     22.478,
+     "A basis point is one hundredth of one percent."
+    ],
+    [
+     22.758,
+     27.025,
+     "In B, trading the same share of its daily volume costs many times more."
+    ]
+   ],
+   "end": 27.025
+  },
+  {
+   "start": 27.775,
+   "sents": [
+    [
+     27.775,
+     31.359,
+     "So the obvious conclusion is that these are two different worlds."
+    ],
+    [
+     31.639,
+     36.119,
+     "You'd calibrate a cost model for each one separately, from its own trading history."
+    ]
+   ],
+   "end": 36.119
+  },
+  {
+   "start": 36.869,
+   "sents": [
+    [
+     36.869,
+     41.434,
+     "In 2016, Albert Kyle and Anna Obizhaeva asked a sharper question."
+    ],
+    [
+     41.714,
+     43.933,
+     "Are these markets really different?"
+    ],
+    [
+     44.213,
+     47.157,
+     "Or are we just measuring them with the wrong ruler?"
+    ]
+   ],
+   "end": 47.157
+  },
+  {
+   "start": 48.457,
+   "sents": [
+    [
+     48.457,
+     50.355,
+     "Here's an everyday picture."
+    ],
+    [
+     50.635,
+     54.646,
+     "Drop a bowling ball into a bathtub, and a pebble into a swimming pool."
+    ],
+    [
+     54.926,
+     58.147,
+     "Now measure only the height of each splash, in inches."
+    ]
+   ],
+   "end": 58.147
+  },
+  {
+   "start": 58.897,
+   "sents": [
+    [
+     58.897,
+     62.119,
+     "The two splashes tell you almost nothing you can compare."
+    ],
+    [
+     62.399,
+     66.58,
+     "The ruler ignores how big the object was, and how big the pool was."
+    ]
+   ],
+   "end": 66.58
+  },
+  {
+   "start": 67.33,
+   "sents": [
+    [
+     67.33,
+     68.994,
+     "Or think about hearts."
+    ],
+    [
+     69.274,
+     72.794,
+     "A mouse's heart races many times faster than an elephant's."
+    ],
+    [
+     73.074,
+     78.642,
+     "But count in the right unit, beats over a whole lifetime, and most mammals come out roughly the same."
+    ]
+   ],
+   "end": 78.642
+  },
+  {
+   "start": 79.392,
+   "sents": [
+    [
+     79.392,
+     82.741,
+     "Kyle and Obizhaeva say trading has the same problem."
+    ],
+    [
+     83.021,
+     85.517,
+     "Shares and dollars are the wrong ruler."
+    ],
+    [
+     85.797,
+     87.611,
+     "The right ruler is risk."
+    ]
+   ],
+   "end": 87.611
+  },
+  {
+   "start": 88.911,
+   "sents": [
+    [
+     88.911,
+     94.372,
+     "If you've watched the market microstructure class, you've met Kyle's lambda, from 1985."
+    ],
+    [
+     94.652,
+     99.004,
+     "It says how far the price moves for each unit you trade, in one market."
+    ]
+   ],
+   "end": 99.004
+  },
+  {
+   "start": 99.754,
+   "sents": [
+    [
+     99.754,
+     104.917,
+     "Its inputs are the uncertainty about the asset's true value, and the depth of noise trading."
+    ],
+    [
+     105.197,
+     108.375,
+     "Both are simply taken as given, for that one asset."
+    ]
+   ],
+   "end": 108.375
+  },
+  {
+   "start": 109.125,
+   "sents": [
+    [
+     109.125,
+     115.205,
+     "So it says nothing about how lambda, or the sizes traders choose, should compare from one asset to the next."
+    ]
+   ],
+   "end": 115.205
+  },
+  {
+   "start": 115.955,
+   "sents": [
+    [
+     115.955,
+     118.003,
+     "Invariance fills that gap."
+    ],
+    [
+     118.283,
+     120.95,
+     "It's a theory across many assets at once."
+    ],
+    [
+     121.23,
+     123.235,
+     "So it extends Kyle's model."
+    ],
+    [
+     123.515,
+     126.31,
+     "It doesn't replace it, and it doesn't contradict it."
+    ]
+   ],
+   "end": 126.31
+  },
+  {
+   "start": 127.61,
+   "sents": [
+    [
+     127.61,
+     129.061,
+     "First, a word."
+    ],
+    [
+     129.341,
+     132.477,
+     "A bet is one decision to buy or sell a position."
+    ],
+    [
+     132.757,
+     139.05,
+     "In practice it's often sliced into many smaller child orders, as in the execution algorithms class."
+    ]
+   ],
+   "end": 139.05
+  },
+  {
+   "start": 139.8,
+   "sents": [
+    [
+     139.8,
+     141.848,
+     "Start with the share count, Q."
+    ],
+    [
+     142.128,
+     147.973,
+     "Ten thousand shares means nothing comparable across a five dollar stock and a five hundred dollar stock."
+    ]
+   ],
+   "end": 147.973
+  },
+  {
+   "start": 148.723,
+   "sents": [
+    [
+     148.723,
+     151.582,
+     "So multiply by the price, P, to get dollars."
+    ],
+    [
+     151.862,
+     153.057,
+     "That's better."
+    ]
+   ],
+   "end": 153.057
+  },
+  {
+   "start": 153.807,
+   "sents": [
+    [
+     153.807,
+     155.983,
+     "But is a dollar size good enough?"
+    ],
+    [
+     156.263,
+     161.788,
+     "Think of a million dollars in a calm utility stock, and a million dollars in a wild small-cap."
+    ],
+    [
+     162.068,
+     164.863,
+     "Pause and decide whether they're the same bet."
+    ]
+   ],
+   "end": 164.863,
+   "ask": {
+    "q": "A million dollars in a calm utility, and a million in a wild small-cap. Same bet?",
+    "at": 164.863,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 172.613,
+   "sents": [
+    [
+     172.613,
+     173.743,
+     "They're not."
+    ],
+    [
+     174.023,
+     177.202,
+     "The wild one can lose far more on an ordinary day."
+    ],
+    [
+     177.482,
+     183.306,
+     "It's like ten thousand dollars in a savings account, against ten thousand on one spin of a roulette wheel."
+    ],
+    [
+     183.586,
+     189.026,
+     "So multiply by sigma, the daily volatility: how much the price typically moves in a day."
+    ]
+   ],
+   "end": 189.026
+  },
+  {
+   "start": 189.776,
+   "sents": [
+    [
+     189.776,
+     193.019,
+     "Now L is the bet in dollars of risk transferred."
+    ],
+    [
+     193.299,
+     197.075,
+     "It's how much genuine price risk you're asking someone else to carry."
+    ],
+    [
+     197.355,
+     201.195,
+     "Two bets with the same L carry the same risk, whatever the stock."
+    ]
+   ],
+   "end": 201.195
+  },
+  {
+   "start": 202.495,
+   "sents": [
+    [
+     202.495,
+     205.524,
+     "Now apply the same recipe to the whole market."
+    ],
+    [
+     205.804,
+     210.199,
+     "Price, times V, the average daily volume, times the daily volatility."
+    ]
+   ],
+   "end": 210.199
+  },
+  {
+   "start": 210.949,
+   "sents": [
+    [
+     210.949,
+     213.871,
+     "That's W, which they call trading activity."
+    ],
+    [
+     214.151,
+     220.487,
+     "It's how much dollar risk the market transfers on an ordinary day, just from everyone's regular buying and selling."
+    ]
+   ],
+   "end": 220.487
+  },
+  {
+   "start": 221.237,
+   "sents": [
+    [
+     221.237,
+     223.627,
+     "Think of it as the size of a hose."
+    ],
+    [
+     223.907,
+     227.363,
+     "A fire-hose market swallows a big bet without much fuss."
+    ],
+    [
+     227.643,
+     230.459,
+     "A garden-hose market chokes on the same bet."
+    ]
+   ],
+   "end": 230.459
+  },
+  {
+   "start": 231.209,
+   "sents": [
+    [
+     231.209,
+     237.182,
+     "Kyle and Obizhaeva also describe W as the speed of the market's own business-time clock."
+    ],
+    [
+     237.462,
+     239.275,
+     "And here's the bold part."
+    ],
+    [
+     239.555,
+     243.438,
+     "W is the only number about the asset that the theory needs."
+    ]
+   ],
+   "end": 243.438
+  },
+  {
+   "start": 244.738,
+   "sents": [
+    [
+     244.738,
+     246.722,
+     "Let's use the lesson's numbers."
+    ],
+    [
+     247.002,
+     253.807,
+     "Stock A: a price of 150 dollars, fifty million shares a day, and 25% volatility a year."
+    ]
+   ],
+   "end": 253.807
+  },
+  {
+   "start": 254.557,
+   "sents": [
+    [
+     254.557,
+     261.683,
+     "To get daily volatility, divide the yearly figure by the square root of 252, the trading days in a year."
+    ],
+    [
+     261.963,
+     265.504,
+     "For A, that's about 1.575% a day."
+    ]
+   ],
+   "end": 265.504
+  },
+  {
+   "start": 266.254,
+   "sents": [
+    [
+     266.254,
+     272.697,
+     "So W for A is 150, times fifty million, times 0.01575."
+    ],
+    [
+     272.977,
+     276.859,
+     "That's about 118 million dollars of risk a day."
+    ]
+   ],
+   "end": 276.859
+  },
+  {
+   "start": 277.609,
+   "sents": [
+    [
+     277.609,
+     284.991,
+     "Stock B: 20 dollars, two hundred thousand shares a day, and 45% a year, which is 2.835% a day."
+    ],
+    [
+     285.271,
+     289.111,
+     "W for B is about 113 thousand dollars."
+    ]
+   ],
+   "end": 289.111
+  },
+  {
+   "start": 289.861,
+   "sents": [
+    [
+     289.861,
+     291.738,
+     "Divide one by the other."
+    ],
+    [
+     292.018,
+     296.434,
+     "Stock A is roughly 1,042 times as active as stock B."
+    ]
+   ],
+   "end": 296.434
+  },
+  {
+   "start": 297.734,
+   "sents": [
+    [
+     297.734,
+     299.441,
+     "Here's the big question."
+    ],
+    [
+     299.721,
+     302.195,
+     "A is about a thousand times as active."
+    ],
+    [
+     302.475,
+     306.593,
+     "Common sense says its typical bet should be about a thousand times bigger."
+    ],
+    [
+     306.873,
+     307.769,
+     "Is it?"
+    ],
+    [
+     308.049,
+     309.67,
+     "Pause and decide."
+    ]
+   ],
+   "end": 309.67,
+   "ask": {
+    "q": "A market is 1,000 times as active. Is its typical bet 1,000 times bigger?",
+    "at": 309.67,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 317.42,
+   "sents": [
+    [
+     317.42,
+     318.273,
+     "No."
+    ],
+    [
+     318.553,
+     323.972,
+     "Invariance says the typical bet grows only as W to the power one-third, the cube root."
+    ],
+    [
+     324.252,
+     328.177,
+     "And the number of bets per day grows as W to the power two-thirds."
+    ]
+   ],
+   "end": 328.177
+  },
+  {
+   "start": 328.927,
+   "sents": [
+    [
+     328.927,
+     332.106,
+     "Gamma is the number of separate bets placed in a day."
+    ],
+    [
+     332.386,
+     335.842,
+     "L star is the typical bet size, in dollars of risk."
+    ]
+   ],
+   "end": 335.842
+  },
+  {
+   "start": 336.592,
+   "sents": [
+    [
+     336.592,
+     338.725,
+     "The two powers add up to one."
+    ],
+    [
+     339.005,
+     343.912,
+     "So bets per day, times the typical bet, still grows exactly in step with W."
+    ]
+   ],
+   "end": 343.912
+  },
+  {
+   "start": 344.662,
+   "sents": [
+    [
+     344.662,
+     348.459,
+     "For a thousand, the cube root is ten, and ten squared is a hundred."
+    ],
+    [
+     348.739,
+     352.857,
+     "So bets about ten times bigger, and about a hundred times more of them."
+    ],
+    [
+     353.137,
+     355.675,
+     "Ten times a hundred is a thousand."
+    ]
+   ],
+   "end": 355.675
+  },
+  {
+   "start": 356.975,
+   "sents": [
+    [
+     356.975,
+     358.746,
+     "Here it is on a chart."
+    ],
+    [
+     359.026,
+     363.634,
+     "Both axes are on a log scale, so each step is ten times bigger than the last."
+    ]
+   ],
+   "end": 363.634
+  },
+  {
+   "start": 364.384,
+   "sents": [
+    [
+     364.384,
+     368.437,
+     "If bets grew one for one with activity, you'd follow this dashed line."
+    ]
+   ],
+   "end": 368.437
+  },
+  {
+   "start": 369.187,
+   "sents": [
+    [
+     369.187,
+     372.387,
+     "The bets-per-day line climbs at two-thirds of that slope."
+    ],
+    [
+     372.667,
+     375.611,
+     "The typical bet line climbs at only one-third."
+    ]
+   ],
+   "end": 375.611
+  },
+  {
+   "start": 376.361,
+   "sents": [
+    [
+     376.361,
+     378.217,
+     "Now mark our two stocks."
+    ],
+    [
+     378.497,
+     381.975,
+     "B sits here, and A about three powers of ten further right."
+    ],
+    [
+     382.255,
+     389.401,
+     "Across that gap, the typical bet rises about 10.1 times, and bets per day about 102.8 times."
+    ],
+    [
+     389.681,
+     395.057,
+     "And 10.1 times 102.8 is about 1,042."
+    ]
+   ],
+   "end": 395.057
+  },
+  {
+   "start": 395.807,
+   "sents": [
+    [
+     395.807,
+     398.047,
+     "Even doubling activity shows it."
+    ],
+    [
+     398.327,
+     404.023,
+     "Bets get only 1.26 times bigger, but there are 1.587 times as many."
+    ],
+    [
+     404.303,
+     408.741,
+     "Most of a busier market's extra activity is more bets, not bigger ones."
+    ]
+   ],
+   "end": 408.741
+  },
+  {
+   "start": 410.041,
+   "sents": [
+    [
+     410.041,
+     412.601,
+     "Where do one-third and two-thirds come from?"
+    ],
+    [
+     412.881,
+     414.63,
+     "Start from business time."
+    ],
+    [
+     414.91,
+     418.366,
+     "A busy market's clock ticks faster, with one tick per bet."
+    ]
+   ],
+   "end": 418.366
+  },
+  {
+   "start": 419.116,
+   "sents": [
+    [
+     419.116,
+     425.281,
+     "Over one tick, the price moves about sigma divided by the square root of gamma, not a whole day's sigma."
+    ]
+   ],
+   "end": 425.281
+  },
+  {
+   "start": 426.031,
+   "sents": [
+    [
+     426.031,
+     433.711,
+     "The hypothesis is that the risk a bet carries per tick, L over the square root of gamma, has the same distribution in every market."
+    ]
+   ],
+   "end": 433.711
+  },
+  {
+   "start": 434.461,
+   "sents": [
+    [
+     434.461,
+     436.467,
+     "Add one accounting fact."
+    ],
+    [
+     436.747,
+     443.467,
+     "A day's activity is the number of bets times the typical bet, so W is proportional to gamma times L star."
+    ]
+   ],
+   "end": 443.467
+  },
+  {
+   "start": 444.217,
+   "sents": [
+    [
+     444.217,
+     449.955,
+     "If L star grows like the square root of gamma, then W grows like gamma to the power three-halves."
+    ],
+    [
+     450.235,
+     451.665,
+     "Turn that around."
+    ],
+    [
+     451.945,
+     456.979,
+     "Gamma grows as W to the two-thirds, and L star as W to the one-third."
+    ]
+   ],
+   "end": 456.979
+  },
+  {
+   "start": 457.729,
+   "sents": [
+    [
+     457.729,
+     459.82,
+     "Be honest about what that is."
+    ],
+    [
+     460.1,
+     467.588,
+     "The powers follow from the hypothesis, but the hypothesis itself is an empirical claim, tested on data rather than proven."
+    ],
+    [
+     467.868,
+     474.673,
+     "Their later work reaches the same powers another way: relabelling units, as a stock split does, shouldn't change the answer."
+    ]
+   ],
+   "end": 474.673
+  },
+  {
+   "start": 475.973,
+   "sents": [
+    [
+     475.973,
+     479.152,
+     "Now divide a typical bet by the whole day's volume."
+    ],
+    [
+     479.432,
+     481.331,
+     "That gives its share of the day."
+    ]
+   ],
+   "end": 481.331
+  },
+  {
+   "start": 482.081,
+   "sents": [
+    [
+     482.081,
+     487.691,
+     "Multiply top and bottom by price and volatility, and it becomes L star over W."
+    ]
+   ],
+   "end": 487.691
+  },
+  {
+   "start": 488.441,
+   "sents": [
+    [
+     488.441,
+     494.948,
+     "L star grows as W to the one-third, so dividing by W leaves W to the minus two-thirds."
+    ],
+    [
+     495.228,
+     498.001,
+     "The share shrinks as the market gets busier."
+    ]
+   ],
+   "end": 498.001
+  },
+  {
+   "start": 498.751,
+   "sents": [
+    [
+     498.751,
+     502.847,
+     "So in a busy market, a typical bet is a tiny slice of the day."
+    ],
+    [
+     503.127,
+     505.858,
+     "In a thin market, it's a much bigger slice."
+    ]
+   ],
+   "end": 505.858
+  },
+  {
+   "start": 506.608,
+   "sents": [
+    [
+     506.608,
+     514.843,
+     "For our two stocks, B's typical bet is about 103 times as large a share of B's volume as A's typical bet is of A's."
+    ]
+   ],
+   "end": 514.843
+  },
+  {
+   "start": 516.143,
+   "sents": [
+    [
+     516.143,
+     518.681,
+     "So far we've only placed the typical bet."
+    ],
+    [
+     518.961,
+     521.308,
+     "The full hypothesis is stronger."
+    ],
+    [
+     521.588,
+     525.641,
+     "It's about the whole spread of bet sizes, including the rare giant ones."
+    ],
+    [
+     525.921,
+     530.231,
+     "Take each bet's L, and divide it by its own market's W to the one-third."
+    ],
+    [
+     530.511,
+     533.22,
+     "Call that z, the standardized bet size."
+    ]
+   ],
+   "end": 533.22
+  },
+  {
+   "start": 533.97,
+   "sents": [
+    [
+     533.97,
+     538.493,
+     "Measured in dollars, bets from three markets sit in completely different places."
+    ],
+    [
+     538.773,
+     542.698,
+     "A micro-cap, a mid-cap and a mega-cap have no common scale."
+    ]
+   ],
+   "end": 542.698
+  },
+  {
+   "start": 543.448,
+   "sents": [
+    [
+     543.448,
+     547.309,
+     "Now divide each bet by its own market's W to the one-third."
+    ],
+    [
+     547.589,
+     554.032,
+     "The claim is they land on one shared shape: the same centre, spread and tails, across stocks, venues and decades."
+    ]
+   ],
+   "end": 554.032
+  },
+  {
+   "start": 554.782,
+   "sents": [
+    [
+     554.782,
+     558.259,
+     "These pictures are stylized, not fitted to real trades."
+    ],
+    [
+     558.539,
+     562.998,
+     "Real data shows genuine scatter around the overlap, not a perfect match."
+    ]
+   ],
+   "end": 562.998
+  },
+  {
+   "start": 564.298,
+   "sents": [
+    [
+     564.298,
+     565.493,
+     "Now cost."
+    ],
+    [
+     565.773,
+     568.994,
+     "The market impact class gave us the square-root law."
+    ],
+    [
+     569.274,
+     573.925,
+     "Cost grows with sigma, times the square root of trade size over daily volume."
+    ]
+   ],
+   "end": 573.925
+  },
+  {
+   "start": 574.675,
+   "sents": [
+    [
+     574.675,
+     577.427,
+     "Y is a constant a desk would calibrate."
+    ],
+    [
+     577.707,
+     580.416,
+     "The lesson sets it to one, for illustration."
+    ],
+    [
+     580.696,
+     586.093,
+     "In Kyle and Obizhaeva's own version, the W terms cancel and leave this same benchmark."
+    ]
+   ],
+   "end": 586.093
+  },
+  {
+   "start": 586.843,
+   "sents": [
+    [
+     586.843,
+     589.915,
+     "Trade 1% of a day's volume in each stock."
+    ],
+    [
+     590.195,
+     597.662,
+     "In A, that's 10,000 times 0.01575 times the square root of 0.01."
+    ],
+    [
+     597.942,
+     600.545,
+     "About 15.7 basis points."
+    ]
+   ],
+   "end": 600.545
+  },
+  {
+   "start": 601.295,
+   "sents": [
+    [
+     601.295,
+     604.516,
+     "In B, it's about 28.3 basis points."
+    ],
+    [
+     604.796,
+     610.897,
+     "The thin, volatile name costs about 1.8 times as much, before invariance even enters."
+    ]
+   ],
+   "end": 610.897
+  },
+  {
+   "start": 611.647,
+   "sents": [
+    [
+     611.647,
+     613.695,
+     "Here's what invariance adds."
+    ],
+    [
+     613.975,
+     617.495,
+     "The same 1% of volume is not the same-sized bet."
+    ],
+    [
+     617.775,
+     624.154,
+     "Measured by z, an order of 1% of volume is about 103 times bigger in A than in B."
+    ]
+   ],
+   "end": 624.154
+  },
+  {
+   "start": 624.904,
+   "sents": [
+    [
+     624.904,
+     628.019,
+     "So in thin B, it's an ordinary, everyday bet."
+    ],
+    [
+     628.299,
+     630.859,
+     "In busy A, it sits far out in the tail."
+    ]
+   ],
+   "end": 630.859
+  },
+  {
+   "start": 632.159,
+   "sents": [
+    [
+     632.159,
+     634.292,
+     "The lesson has a calculator."
+    ],
+    [
+     634.572,
+     643.767,
+     "Its default is a mid-cap: 50,000 shares out of a five million share day, which is 1% of volume, at 30% volatility a year."
+    ],
+    [
+     644.047,
+     648.1,
+     "The benchmark cost is about 18.90 basis points."
+    ]
+   ],
+   "end": 648.1
+  },
+  {
+   "start": 648.85,
+   "sents": [
+    [
+     648.85,
+     654.205,
+     "Now quadruple the trade to 200,000 shares, and change nothing else."
+    ],
+    [
+     654.485,
+     656.191,
+     "What will the cost be?"
+    ],
+    [
+     656.471,
+     658.157,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 658.157,
+   "ask": {
+    "q": "Quadruple the trade from 50,000 to 200,000 shares. What happens to the 18.90 bp cost?",
+    "at": 658.157,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 666.907,
+   "sents": [
+    [
+     666.907,
+     670.0,
+     "About 37.80 basis points."
+    ],
+    [
+     670.28,
+     673.715,
+     "Cost grows with the square root of size relative to volume."
+    ],
+    [
+     673.995,
+     678.859,
+     "The square root of four is two, so four times the shares costs twice as much per unit."
+    ]
+   ],
+   "end": 678.859
+  },
+  {
+   "start": 679.609,
+   "sents": [
+    [
+     679.609,
+     686.137,
+     "Put the size back to 50,000, and double volatility from 30% to 60%."
+    ],
+    [
+     686.417,
+     689.702,
+     "Then both the cost and the risk-sized bet L double."
+    ]
+   ],
+   "end": 689.702
+  },
+  {
+   "start": 691.002,
+   "sents": [
+    [
+     691.002,
+     695.141,
+     "Before this, pre-trade cost models had to be calibrated stock by stock."
+    ],
+    [
+     695.421,
+     701.565,
+     "That needs a history of large orders, which thin names, new listings and unfamiliar markets just don't have."
+    ]
+   ],
+   "end": 701.565
+  },
+  {
+   "start": 702.315,
+   "sents": [
+    [
+     702.315,
+     710.421,
+     "In 2016, Kyle and Obizhaeva tested invariance on a large dataset of US equity portfolio-transition orders."
+    ],
+    [
+     710.701,
+     715.971,
+     "Once rescaled by activity, order sizes and implied costs lined up across stocks."
+    ]
+   ],
+   "end": 715.971
+  },
+  {
+   "start": 716.721,
+   "sents": [
+    [
+     716.721,
+     724.657,
+     "Later, Andersen, Bondarenko, Kyle and Obizhaeva found the same scaling within the day in E-mini S&P 500 futures."
+    ],
+    [
+     724.937,
+     731.998,
+     "And Kyle and Obizhaeva used it to judge how large the sales behind historical crashes were, compared with normal bets."
+    ]
+   ],
+   "end": 731.998
+  },
+  {
+   "start": 732.748,
+   "sents": [
+    [
+     732.748,
+     736.652,
+     "Today it serves as a scaling template for pre-trade cost estimates."
+    ],
+    [
+     736.932,
+     740.985,
+     "It matters most when sizing an entry or exit in a thin instrument."
+    ]
+   ],
+   "end": 740.985
+  },
+  {
+   "start": 742.285,
+   "sents": [
+    [
+     742.285,
+     744.824,
+     "The big practical payoff is in the name."
+    ],
+    [
+     745.104,
+     750.715,
+     "It lets a desk carry conclusions across assets, instead of working them out from scratch for every one."
+    ]
+   ],
+   "end": 750.715
+  },
+  {
+   "start": 751.465,
+   "sents": [
+    [
+     751.465,
+     753.662,
+     "One: cross-asset cost prediction."
+    ],
+    [
+     753.942,
+     761.494,
+     "From only a price, a volume and a volatility, you get an expected bet size and cost profile, with no history of that name needed."
+    ]
+   ],
+   "end": 761.494
+  },
+  {
+   "start": 762.244,
+   "sents": [
+    [
+     762.244,
+     764.228,
+     "Two: sizing order slices."
+    ],
+    [
+     764.508,
+     767.644,
+     "Don't judge every order by one fixed share of volume."
+    ],
+    [
+     767.924,
+     773.769,
+     "The same share is routine in a thin name and outsized in a busy one, so compare orders by z."
+    ]
+   ],
+   "end": 773.769
+  },
+  {
+   "start": 774.519,
+   "sents": [
+    [
+     774.519,
+     780.493,
+     "Three: it extends Kyle's lambda across a whole universe of assets, as a theory you can actually check."
+    ],
+    [
+     780.773,
+     783.098,
+     "Four: a sanity check on outliers."
+    ],
+    [
+     783.378,
+     788.306,
+     "A trade's z tells you whether it's routine for that market, or genuinely unusual."
+    ]
+   ],
+   "end": 788.306
+  },
+  {
+   "start": 789.606,
+   "sents": [
+    [
+     789.606,
+     791.675,
+     "Here's a drill from the lesson."
+    ],
+    [
+     791.955,
+     796.67,
+     "Your desk trades stock A every day, with a cost model built on years of its fills."
+    ],
+    [
+     796.95,
+     803.478,
+     "Today it must buy 2,000 shares of stock B for the first time, with no history in B at all."
+    ]
+   ],
+   "end": 803.478
+  },
+  {
+   "start": 804.228,
+   "sents": [
+    [
+     804.228,
+     806.809,
+     "Which way would you set the expected cost?"
+    ],
+    [
+     807.089,
+     809.713,
+     "Copy A's cost per 1% of volume?"
+    ],
+    [
+     809.993,
+     812.34,
+     "Run tiny test orders for weeks?"
+    ],
+    [
+     812.62,
+     815.799,
+     "Or rescale the liquid-name model to B's activity?"
+    ],
+    [
+     816.079,
+     817.7,
+     "Pause and decide."
+    ]
+   ],
+   "end": 817.7,
+   "ask": {
+    "q": "No history in stock B. How do you set the expected cost of your first order?",
+    "at": 817.7,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 826.45,
+   "sents": [
+    [
+     826.45,
+     827.602,
+     "Rescale."
+    ],
+    [
+     827.882,
+     837.866,
+     "Work out B's activity from its price, volume and volatility, carry the calibrated shape across, and treat the answer as a starting estimate to check against your first fills."
+    ]
+   ],
+   "end": 837.866
+  },
+  {
+   "start": 838.616,
+   "sents": [
+    [
+     838.616,
+     840.728,
+     "Copying A's cost is wrong."
+    ],
+    [
+     841.008,
+     844.464,
+     "At the same share of volume, B costs nearly twice as much."
+    ],
+    [
+     844.744,
+     849.416,
+     "Tiny tests are safe but slow, and they tell you little about a real-sized bet."
+    ]
+   ],
+   "end": 849.416
+  },
+  {
+   "start": 850.166,
+   "sents": [
+    [
+     850.166,
+     853.195,
+     "It's a principled starting point, not a guarantee."
+    ],
+    [
+     853.475,
+     857.785,
+     "And it's an illustration built on the lesson's two stocks, not a real order."
+    ]
+   ],
+   "end": 857.785
+  },
+  {
+   "start": 859.085,
+   "sents": [
+    [
+     859.085,
+     862.285,
+     "Pitfall one: treating invariance as an exact law."
+    ],
+    [
+     862.565,
+     867.535,
+     "It's an empirical regularity, with real scatter in Kyle and Obizhaeva's own data."
+    ],
+    [
+     867.815,
+     873.511,
+     "Outliers, market quirks and a noisy estimate of W in a thin name can all break the pattern."
+    ]
+   ],
+   "end": 873.511
+  },
+  {
+   "start": 874.261,
+   "sents": [
+    [
+     874.261,
+     877.333,
+     "Pitfall two: confusing it with the square-root law."
+    ],
+    [
+     877.613,
+     881.432,
+     "That law is about one asset's cost against one trade's size."
+    ],
+    [
+     881.712,
+     885.168,
+     "Invariance compares typical bets across different assets."
+    ]
+   ],
+   "end": 885.168
+  },
+  {
+   "start": 885.918,
+   "sents": [
+    [
+     885.918,
+     887.305,
+     "Pitfall three."
+    ],
+    [
+     887.585,
+     890.443,
+     "Invariance sets the scale of a typical bet."
+    ],
+    [
+     890.723,
+     892.729,
+     "What does it say nothing about?"
+    ],
+    [
+     893.009,
+     894.353,
+     "Pause and think."
+    ]
+   ],
+   "end": 894.353,
+   "ask": {
+    "q": "Invariance sets the size of a typical bet. What does it say nothing about?",
+    "at": 894.353,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 902.103,
+   "sents": [
+    [
+     902.103,
+     909.463,
+     "It's silent on short-run dynamics: how impact decays once a bet stops trading, and how quickly a price concession reverts."
+    ],
+    [
+     909.743,
+     914.351,
+     "That's the next lesson in this category, Obizhaeva-Wang transient price impact."
+    ]
+   ],
+   "end": 914.351
+  },
+  {
+   "start": 915.101,
+   "sents": [
+    [
+     915.101,
+     918.749,
+     "Pitfall four: most of the evidence is from US equities."
+    ],
+    [
+     919.029,
+     924.362,
+     "In FX there isn't even one central volume figure, so carry it across with real caution."
+    ]
+   ],
+   "end": 924.362
+  },
+  {
+   "start": 925.662,
+   "sents": [
+    [
+     925.662,
+     927.71,
+     "So what has this desk found?"
+    ],
+    [
+     927.99,
+     930.635,
+     "Nothing yet, because it hasn't been tested here."
+    ]
+   ],
+   "end": 930.635
+  },
+  {
+   "start": 931.385,
+   "sents": [
+    [
+     931.385,
+     933.945,
+     "The lesson labels it a concept only."
+    ],
+    [
+     934.225,
+     938.449,
+     "A search found no invariance or bet-size code anywhere in the project."
+    ],
+    [
+     938.729,
+     942.783,
+     "And the Evidence Book has no entry for it, so that label is still current."
+    ]
+   ],
+   "end": 942.783
+  },
+  {
+   "start": 943.533,
+   "sents": [
+    [
+     943.533,
+     945.581,
+     "That's not a verdict against it."
+    ],
+    [
+     945.861,
+     949.274,
+     "It only means none of our own data has been checked against it."
+    ]
+   ],
+   "end": 949.274
+  },
+  {
+   "start": 950.024,
+   "sents": [
+    [
+     950.024,
+     954.248,
+     "And if it ever is tested in FX, the lesson's own warning applies."
+    ],
+    [
+     954.528,
+     958.283,
+     "There's no single clean volume number there to build W from."
+    ]
+   ],
+   "end": 958.283
+  },
+  {
+   "start": 959.583,
+   "sents": [
+    [
+     959.583,
+     960.799,
+     "Let's recap."
+    ],
+    [
+     961.079,
+     965.495,
+     "Measure a bet in dollars of risk: shares, times price, times volatility."
+    ],
+    [
+     965.775,
+     968.697,
+     "And measure the market the same way, as W."
+    ]
+   ],
+   "end": 968.697
+  },
+  {
+   "start": 969.447,
+   "sents": [
+    [
+     969.447,
+     972.882,
+     "A busier market mostly has more bets, not bigger ones."
+    ],
+    [
+     973.162,
+     978.922,
+     "Bets per day grow as W to the two-thirds, the typical bet only as W to the one-third."
+    ]
+   ],
+   "end": 978.922
+  },
+  {
+   "start": 979.672,
+   "sents": [
+    [
+     979.672,
+     985.325,
+     "Rescale every bet by its own market's activity, and the claim is one shared shape everywhere."
+    ],
+    [
+     985.605,
+     990.64,
+     "That lets a cost model travel to a thin name, as a starting point with real scatter."
+    ]
+   ],
+   "end": 990.64
+  },
+  {
+   "start": 991.39,
+   "sents": [
+    [
+     991.39,
+     995.443,
+     "The full lesson has the calculator, three practice rounds and the drill."
+    ],
+    [
+     995.723,
+     997.153,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 997.153
+  }
+ ]
+}

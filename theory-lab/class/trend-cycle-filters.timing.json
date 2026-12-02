@@ -1,0 +1,1971 @@
+{
+ "slug": "trend-cycle-filters",
+ "hash": "4c53a2fe",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1194.38,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.779,
+     "Picture the sea level at a pier, watched over a whole day."
+    ],
+    [
+     6.059,
+     8.576,
+     "Two things are layered on top of each other."
+    ]
+   ],
+   "end": 8.576
+  },
+  {
+   "start": 9.326,
+   "sents": [
+    [
+     9.326,
+     13.529,
+     "There's the tide, a slow, smooth rise and fall over about twelve hours."
+    ],
+    [
+     13.809,
+     17.691,
+     "And there are the waves, choppy ups and downs every few seconds on top."
+    ]
+   ],
+   "end": 17.691
+  },
+  {
+   "start": 18.441,
+   "sents": [
+    [
+     18.441,
+     25.119,
+     "If you squint and draw a smooth line through the waves, you've done by eye what a trend and cycle filter does with maths."
+    ],
+    [
+     25.399,
+     27.191,
+     "The tide is the trend."
+    ],
+    [
+     27.471,
+     29.348,
+     "The waves are the cycle."
+    ]
+   ],
+   "end": 29.348
+  },
+  {
+   "start": 30.098,
+   "sents": [
+    [
+     30.098,
+     33.085,
+     "The hard part is deciding how smooth is smooth."
+    ],
+    [
+     33.365,
+     36.095,
+     "Too wiggly, and some waves get called tide."
+    ],
+    [
+     36.375,
+     39.149,
+     "Too flat, and some tide gets called waves."
+    ],
+    [
+     39.429,
+     42.906,
+     "Every filter here is a precise rule for making that call."
+    ]
+   ],
+   "end": 42.906
+  },
+  {
+   "start": 44.206,
+   "sents": [
+    [
+     44.206,
+     47.47,
+     "A huge amount of economics rests on this one move."
+    ],
+    [
+     47.75,
+     52.763,
+     "Take one series, like GDP, the total output of the economy, or unemployment."
+    ]
+   ],
+   "end": 52.763
+  },
+  {
+   "start": 53.513,
+   "sents": [
+    [
+     53.513,
+     59.721,
+     "Split it into a slow trend, called potential output, and a faster part riding on top, called the output gap."
+    ],
+    [
+     60.001,
+     62.604,
+     "That's central-bank language for the cycle."
+    ]
+   ],
+   "end": 62.604
+  },
+  {
+   "start": 63.354,
+   "sents": [
+    [
+     63.354,
+     65.573,
+     "That split is never observed."
+    ],
+    [
+     65.853,
+     68.285,
+     "It has to be estimated by a rule."
+    ],
+    [
+     68.565,
+     72.618,
+     "And the rule matters, because policy is set on the gap's sign and size."
+    ],
+    [
+     72.898,
+     75.01,
+     "Is the economy overheating?"
+    ],
+    [
+     75.29,
+     77.807,
+     "Is there slack, spare capacity, to fill?"
+    ]
+   ],
+   "end": 77.807
+  },
+  {
+   "start": 78.557,
+   "sents": [
+    [
+     78.557,
+     80.755,
+     "This class covers two families."
+    ],
+    [
+     81.035,
+     84.085,
+     "Hodrick-Prescott, which punishes a trend for bending."
+    ],
+    [
+     84.365,
+     89.123,
+     "And band-pass filters, Butterworth and Baxter-King, which keep one band of cycle lengths."
+    ]
+   ],
+   "end": 89.123
+  },
+  {
+   "start": 90.423,
+   "sents": [
+    [
+     90.423,
+     92.684,
+     "Here's the idea as an equation."
+    ],
+    [
+     92.964,
+     95.972,
+     "On the left, y, the observed series at time t."
+    ],
+    [
+     96.252,
+     98.748,
+     "That's the one thing you can actually measure."
+    ]
+   ],
+   "end": 98.748
+  },
+  {
+   "start": 99.498,
+   "sents": [
+    [
+     99.498,
+     102.143,
+     "Tau is the trend, the slow-moving part."
+    ],
+    [
+     102.423,
+     106.05,
+     "And c is the cycle, the faster part riding on top of it."
+    ]
+   ],
+   "end": 106.05
+  },
+  {
+   "start": 106.8,
+   "sents": [
+    [
+     106.8,
+     108.549,
+     "Epsilon is noise."
+    ],
+    [
+     108.829,
+     110.536,
+     "It belongs to neither."
+    ]
+   ],
+   "end": 110.536
+  },
+  {
+   "start": 111.286,
+   "sents": [
+    [
+     111.286,
+     112.587,
+     "Now the catch."
+    ],
+    [
+     112.867,
+     115.406,
+     "Only the total, y, is ever seen."
+    ],
+    [
+     115.686,
+     117.947,
+     "Everything on the right is hidden."
+    ],
+    [
+     118.227,
+     123.923,
+     "A filter is a rule for estimating the trend, and then the cycle is just y minus that trend."
+    ]
+   ],
+   "end": 123.923
+  },
+  {
+   "start": 125.223,
+   "sents": [
+    [
+     125.223,
+     127.442,
+     "Here's the easy-to-forget point."
+    ],
+    [
+     127.722,
+     132.778,
+     "Nobody ever gets to see just the tide, or just the waves, to check an answer against."
+    ]
+   ],
+   "end": 132.778
+  },
+  {
+   "start": 133.528,
+   "sents": [
+    [
+     133.528,
+     135.896,
+     "The true split was never observed."
+    ],
+    [
+     136.176,
+     139.44,
+     "So there's no scorecard for which guess was exactly right."
+    ]
+   ],
+   "end": 139.44
+  },
+  {
+   "start": 140.19,
+   "sents": [
+    [
+     140.19,
+     144.67,
+     "Different rules make different guesses, built on different ideas of what trend means."
+    ],
+    [
+     144.95,
+     147.382,
+     "None of them recovers the true trend."
+    ]
+   ],
+   "end": 147.382
+  },
+  {
+   "start": 148.132,
+   "sents": [
+    [
+     148.132,
+     149.817,
+     "So keep this sentence."
+    ],
+    [
+     150.097,
+     153.041,
+     "A trend is a modelling choice, not a measurement."
+    ]
+   ],
+   "end": 153.041
+  },
+  {
+   "start": 154.341,
+   "sents": [
+    [
+     154.341,
+     163.728,
+     "The most used rule is the Hodrick-Prescott filter, HP for short, from a 1980 working paper, published in 1997."
+    ],
+    [
+     164.008,
+     167.677,
+     "It picks the trend that makes a total score as small as possible."
+    ],
+    [
+     167.957,
+     170.432,
+     "We'll build that score one piece at a time."
+    ]
+   ],
+   "end": 170.432
+  },
+  {
+   "start": 171.182,
+   "sents": [
+    [
+     171.182,
+     176.003,
+     "Start with y minus tau, the distance between the data and the trend at one quarter."
+    ]
+   ],
+   "end": 176.003
+  },
+  {
+   "start": 176.753,
+   "sents": [
+    [
+     176.753,
+     179.975,
+     "Square it, so being above or below both count as a cost."
+    ],
+    [
+     180.255,
+     183.839,
+     "Then add it up over every quarter, from the first to the last, T."
+    ],
+    [
+     184.119,
+     185.761,
+     "This is the fit term."
+    ]
+   ],
+   "end": 185.761
+  },
+  {
+   "start": 186.511,
+   "sents": [
+    [
+     186.511,
+     191.418,
+     "On its own, the fit term is smallest, zero, when the trend copies the data exactly."
+    ],
+    [
+     191.698,
+     194.173,
+     "Then the trend contains every wiggle."
+    ],
+    [
+     194.453,
+     196.266,
+     "That's no trend at all."
+    ]
+   ],
+   "end": 196.266
+  },
+  {
+   "start": 197.566,
+   "sents": [
+    [
+     197.566,
+     200.169,
+     "Piece two charges the trend for bending."
+    ],
+    [
+     200.449,
+     205.505,
+     "First, how much the trend rose this quarter: tau at t plus one, minus tau at t."
+    ],
+    [
+     205.785,
+     207.107,
+     "That's its slope."
+    ]
+   ],
+   "end": 207.107
+  },
+  {
+   "start": 207.857,
+   "sents": [
+    [
+     207.857,
+     212.551,
+     "Then how much it rose the quarter before: tau at t, minus tau at t minus one."
+    ],
+    [
+     212.831,
+     214.324,
+     "Subtract the two."
+    ],
+    [
+     214.604,
+     218.231,
+     "That's the second difference, how much the slope itself changed."
+    ]
+   ],
+   "end": 218.231
+  },
+  {
+   "start": 218.981,
+   "sents": [
+    [
+     218.981,
+     220.197,
+     "Some numbers."
+    ],
+    [
+     220.477,
+     226.151,
+     "A trend going 100, 102, 104 rises by 2, then by 2."
+    ],
+    [
+     226.431,
+     228.437,
+     "Two minus two is zero."
+    ],
+    [
+     228.717,
+     230.765,
+     "A straight line costs nothing."
+    ]
+   ],
+   "end": 230.765
+  },
+  {
+   "start": 231.515,
+   "sents": [
+    [
+     231.515,
+     235.013,
+     "Now 100, 102, 105."
+    ],
+    [
+     235.293,
+     237.768,
+     "It rises by 2, then by 3."
+    ],
+    [
+     238.048,
+     239.989,
+     "Three minus two is one."
+    ],
+    [
+     240.269,
+     242.253,
+     "The trend bent, so it pays."
+    ],
+    [
+     242.533,
+     245.456,
+     "Squaring makes a bend either way cost the same."
+    ]
+   ],
+   "end": 245.456
+  },
+  {
+   "start": 246.756,
+   "sents": [
+    [
+     246.756,
+     250.255,
+     "Put the pieces together, with lambda weighting the bending charge."
+    ],
+    [
+     250.535,
+     253.884,
+     "Lambda is the one dial that trades fit against smoothness."
+    ]
+   ],
+   "end": 253.884
+  },
+  {
+   "start": 254.634,
+   "sents": [
+    [
+     254.634,
+     256.575,
+     "Turn lambda close to zero."
+    ],
+    [
+     256.855,
+     260.695,
+     "Bending is free, so the trend just copies the data, every wiggle."
+    ]
+   ],
+   "end": 260.695
+  },
+  {
+   "start": 261.445,
+   "sents": [
+    [
+     261.445,
+     264.027,
+     "Now turn lambda up towards infinity."
+    ],
+    [
+     264.307,
+     266.696,
+     "What shape is the trend forced into?"
+    ],
+    [
+     266.976,
+     268.597,
+     "Pause and decide."
+    ]
+   ],
+   "end": 268.597,
+   "ask": {
+    "q": "λ → ∞: what shape must the trend take?",
+    "at": 268.597,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 277.347,
+   "sents": [
+    [
+     277.347,
+     278.777,
+     "A straight line."
+    ],
+    [
+     279.057,
+     285.265,
+     "Any bend now costs an endless amount, so the only shape allowed has a second difference of zero everywhere."
+    ],
+    [
+     285.545,
+     288.446,
+     "A single straight line, whatever the data does."
+    ]
+   ],
+   "end": 288.446
+  },
+  {
+   "start": 289.196,
+   "sents": [
+    [
+     289.196,
+     291.927,
+     "Neither extreme separates tide from waves."
+    ],
+    [
+     292.207,
+     298.884,
+     "Hodrick and Prescott's choice for quarterly US data is lambda equals 1600, the standard middle setting."
+    ],
+    [
+     299.164,
+     301.745,
+     "Now the trend follows the slow tide."
+    ]
+   ],
+   "end": 301.745
+  },
+  {
+   "start": 303.045,
+   "sents": [
+    [
+     303.045,
+     306.459,
+     "The trend is whichever series makes the total smallest."
+    ],
+    [
+     306.739,
+     308.851,
+     "We call it tau-hat, the estimate."
+    ],
+    [
+     309.131,
+     313.099,
+     "The cycle, the gap, is what's left over: the data minus tau-hat."
+    ]
+   ],
+   "end": 313.099
+  },
+  {
+   "start": 313.849,
+   "sents": [
+    [
+     313.849,
+     316.921,
+     "Hold on to one detail, because it matters later."
+    ],
+    [
+     317.201,
+     322.086,
+     "Every tau-hat uses data on both sides of its quarter, the past and the future."
+    ]
+   ],
+   "end": 322.086
+  },
+  {
+   "start": 322.836,
+   "sents": [
+    [
+     322.836,
+     326.569,
+     "And how much smoothing 1600 buys depends on the sample."
+    ],
+    [
+     326.849,
+     332.737,
+     "On the lesson's 24-quarter toy series, 1600 already smooths most of the wiggle away."
+    ],
+    [
+     333.017,
+     335.449,
+     "The trend is close to a straight line."
+    ]
+   ],
+   "end": 335.449
+  },
+  {
+   "start": 336.749,
+   "sents": [
+    [
+     336.749,
+     340.035,
+     "1600 is the number every textbook quotes."
+    ],
+    [
+     340.315,
+     342.576,
+     "But it's specific to quarterly data."
+    ],
+    [
+     342.856,
+     348.573,
+     "It is not a universal constant, and a common, real mistake is reusing it on monthly data."
+    ]
+   ],
+   "end": 348.573
+  },
+  {
+   "start": 349.323,
+   "sents": [
+    [
+     349.323,
+     352.843,
+     "Monthly data has three times as many points per quarter."
+    ],
+    [
+     353.123,
+     356.494,
+     "Should its lambda be bigger or smaller than 1600?"
+    ],
+    [
+     356.774,
+     358.395,
+     "Pause and decide."
+    ]
+   ],
+   "end": 358.395,
+   "ask": {
+    "q": "Monthly data: a bigger or a smaller λ than 1600?",
+    "at": 358.395,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 367.145,
+   "sents": [
+    [
+     367.145,
+     368.66,
+     "Bigger, much bigger."
+    ],
+    [
+     368.94,
+     375.425,
+     "A cycle of the same real length now spans three times as many points, so the same lambda smooths far too weakly."
+    ],
+    [
+     375.705,
+     382.276,
+     "Ravn and Uhlig, in 2002, gave the fix: scale lambda by the fourth power of the frequency ratio."
+    ]
+   ],
+   "end": 382.276
+  },
+  {
+   "start": 383.026,
+   "sents": [
+    [
+     383.026,
+     386.098,
+     "s is how many new periods fit in one quarter."
+    ],
+    [
+     386.378,
+     388.618,
+     "For monthly data, s is 3."
+    ],
+    [
+     388.898,
+     395.661,
+     "3 to the fourth is 81, and 1600 × 81 is 129,600."
+    ]
+   ],
+   "end": 395.661
+  },
+  {
+   "start": 396.411,
+   "sents": [
+    [
+     396.411,
+     402.32,
+     "Use 1600 unscaled on monthly data, and the smoothing is roughly 81 times too weak."
+    ],
+    [
+     402.6,
+     406.461,
+     "Far more month-to-month noise leaks into what should be the smooth trend."
+    ]
+   ],
+   "end": 406.461
+  },
+  {
+   "start": 407.761,
+   "sents": [
+    [
+     407.761,
+     409.98,
+     "Annual data goes the other way."
+    ],
+    [
+     410.26,
+     413.545,
+     "There are four quarters in a year, so s is 1/4."
+    ],
+    [
+     413.825,
+     422.871,
+     "A quarter to the fourth power is 1/256, and 1600 ÷ 256 is about 6.25."
+    ]
+   ],
+   "end": 422.871
+  },
+  {
+   "start": 423.621,
+   "sents": [
+    [
+     423.621,
+     424.901,
+     "Now predict."
+    ],
+    [
+     425.181,
+     428.189,
+     "Half-yearly data, two observations a year."
+    ],
+    [
+     428.469,
+     430.325,
+     "What lambda does it need?"
+    ],
+    [
+     430.605,
+     432.226,
+     "Pause and decide."
+    ]
+   ],
+   "end": 432.226,
+   "ask": {
+    "q": "Half-yearly data (2 a year): what λ?",
+    "at": 432.226,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 441.976,
+   "sents": [
+    [
+     441.976,
+     443.235,
+     "100."
+    ],
+    [
+     443.515,
+     446.096,
+     "The ratio is 2/4, a half."
+    ],
+    [
+     446.376,
+     452.392,
+     "A half to the fourth power is one sixteenth, and 1600 ÷ 16 is 100."
+    ],
+    [
+     452.672,
+     455.765,
+     "Halving the frequency divides lambda by 16."
+    ]
+   ],
+   "end": 455.765
+  },
+  {
+   "start": 456.515,
+   "sents": [
+    [
+     456.515,
+     458.905,
+     "Two more from the lesson's practice rounds."
+    ],
+    [
+     459.185,
+     468.635,
+     "Two-monthly data, six a year: the ratio is 6/4, 1.5 to the fourth is 5.0625, so lambda is 8100."
+    ],
+    [
+     468.915,
+     473.886,
+     "And quarterly 1600, monthly 129,600."
+    ]
+   ],
+   "end": 473.886
+  },
+  {
+   "start": 474.636,
+   "sents": [
+    [
+     474.636,
+     476.727,
+     "Watch the other direction too."
+    ],
+    [
+     477.007,
+     481.081,
+     "Some desks start from a monthly lambda of 14,400."
+    ],
+    [
+     481.361,
+     491.239,
+     "Rescaled to quarterly, that's 14,400 × 1/81, about 177.8, far below the 1600 convention."
+    ]
+   ],
+   "end": 491.239
+  },
+  {
+   "start": 492.539,
+   "sents": [
+    [
+     492.539,
+     493.904,
+     "Now the flaw."
+    ],
+    [
+     494.184,
+     501.843,
+     "In 2018 James Hamilton published a paper bluntly titled \"Why You Should Never Use the Hodrick-Prescott Filter\"."
+    ],
+    [
+     502.123,
+     504.896,
+     "It documents two specific, serious problems."
+    ]
+   ],
+   "end": 504.896
+  },
+  {
+   "start": 505.646,
+   "sents": [
+    [
+     505.646,
+     508.249,
+     "Problem one is end-of-sample bias."
+    ],
+    [
+     508.529,
+     510.342,
+     "HP is two-sided."
+    ],
+    [
+     510.622,
+     514.633,
+     "Its trend at a quarter in the middle uses data before it and after it."
+    ]
+   ],
+   "end": 514.633
+  },
+  {
+   "start": 515.383,
+   "sents": [
+    [
+     515.383,
+     517.964,
+     "At the newest quarter, there is no after yet."
+    ],
+    [
+     518.244,
+     522.212,
+     "The filter has to guess with half the information it normally uses."
+    ]
+   ],
+   "end": 522.212
+  },
+  {
+   "start": 522.962,
+   "sents": [
+    [
+     522.962,
+     527.378,
+     "And that newest reading is exactly the one a real-time decision uses."
+    ],
+    [
+     527.658,
+     531.178,
+     "It's the one most likely to swing once new data is appended."
+    ]
+   ],
+   "end": 531.178
+  },
+  {
+   "start": 532.478,
+   "sents": [
+    [
+     532.478,
+     533.63,
+     "Let's see it."
+    ],
+    [
+     533.91,
+     541.099,
+     "This is a made-up quarterly series, built so trend growth slows after quarter 20, as it did in the 1970s."
+    ],
+    [
+     541.379,
+     544.878,
+     "Stand at quarter 27, with data only up to there."
+    ]
+   ],
+   "end": 544.878
+  },
+  {
+   "start": 545.628,
+   "sents": [
+    [
+     545.628,
+     548.615,
+     "Run HP on data to quarter 27."
+    ],
+    [
+     548.895,
+     550.665,
+     "Growth has just slowed."
+    ],
+    [
+     550.945,
+     554.465,
+     "Will the newest trend point sit above the data, or below it?"
+    ],
+    [
+     554.745,
+     556.367,
+     "Pause and decide."
+    ]
+   ],
+   "end": 556.367,
+   "ask": {
+    "q": "Growth just slowed: does the newest trend point sit above or below the data?",
+    "at": 556.367,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 566.117,
+   "sents": [
+    [
+     566.117,
+     567.055,
+     "Above."
+    ],
+    [
+     567.335,
+     571.325,
+     "With no future to look at, the trend leans on the fast-growth past."
+    ],
+    [
+     571.605,
+     577.151,
+     "It ends at 123.5, while the data is 120.6."
+    ],
+    [
+     577.431,
+     580.461,
+     "So the real-time gap is minus 2.9."
+    ],
+    [
+     580.741,
+     582.618,
+     "It looks like a lot of slack."
+    ]
+   ],
+   "end": 582.618
+  },
+  {
+   "start": 583.368,
+   "sents": [
+    [
+     583.368,
+     587.251,
+     "Now let twelve more quarters arrive, and rerun the same filter."
+    ],
+    [
+     587.531,
+     594.379,
+     "The trend at quarter 27 drops to 121.7, and the gap shrinks to minus 1.1."
+    ]
+   ],
+   "end": 594.379
+  },
+  {
+   "start": 595.129,
+   "sents": [
+    [
+     595.129,
+     597.347,
+     "The early data never changed."
+    ],
+    [
+     597.627,
+     599.889,
+     "Only the end of the sample did."
+    ],
+    [
+     600.169,
+     604.115,
+     "The newest trend point is the least reliable, and policy uses it."
+    ]
+   ],
+   "end": 604.115
+  },
+  {
+   "start": 605.415,
+   "sents": [
+    [
+     605.415,
+     607.485,
+     "Problem two: spurious cycles."
+    ],
+    [
+     607.765,
+     609.749,
+     "Take a pure random walk."
+    ],
+    [
+     610.029,
+     612.738,
+     "Each quarter, a random step is added on."
+    ],
+    [
+     613.018,
+     615.45,
+     "There's no cycle built into it at all."
+    ]
+   ],
+   "end": 615.45
+  },
+  {
+   "start": 616.2,
+   "sents": [
+    [
+     616.2,
+     620.253,
+     "Now run HP, and look at what's left over, the so-called cycle."
+    ],
+    [
+     620.533,
+     624.843,
+     "It rises and falls in smooth swings that look just like booms and busts."
+    ]
+   ],
+   "end": 624.843
+  },
+  {
+   "start": 625.593,
+   "sents": [
+    [
+     625.593,
+     630.201,
+     "Those swings come from the filter's own smoothing, not from anything in the data."
+    ],
+    [
+     630.481,
+     636.625,
+     "Cogley and Nason showed a related result in 1995, and Hamilton builds on it."
+    ]
+   ],
+   "end": 636.625
+  },
+  {
+   "start": 637.375,
+   "sents": [
+    [
+     637.375,
+     642.217,
+     "So a smooth-looking cycle, on its own, is not proof that a real cycle exists."
+    ]
+   ],
+   "end": 642.217
+  },
+  {
+   "start": 643.517,
+   "sents": [
+    [
+     643.517,
+     648.68,
+     "Partly because of those flaws, there's a second family, defined in the frequency domain."
+    ],
+    [
+     648.96,
+     650.88,
+     "Think of a radio tuner."
+    ],
+    [
+     651.16,
+     656.408,
+     "You tell it which range of cycle lengths counts as the cycle, and it keeps only that range."
+    ]
+   ],
+   "end": 656.408
+  },
+  {
+   "start": 657.158,
+   "sents": [
+    [
+     657.158,
+     659.846,
+     "Gain says how much of each cycle survives."
+    ],
+    [
+     660.126,
+     662.067,
+     "One means kept as it is."
+    ],
+    [
+     662.347,
+     664.161,
+     "Zero means removed."
+    ],
+    [
+     664.441,
+     669.027,
+     "The classic band is 6 to 32 quarters, called the business-cycle band."
+    ]
+   ],
+   "end": 669.027
+  },
+  {
+   "start": 669.777,
+   "sents": [
+    [
+     669.777,
+     673.617,
+     "Cycles longer than 32 quarters are trend, and get damped."
+    ],
+    [
+     673.897,
+     677.673,
+     "Cycles shorter than 6 quarters are noise, and get damped too."
+    ],
+    [
+     677.953,
+     680.641,
+     "In between, they pass through nearly unchanged."
+    ]
+   ],
+   "end": 680.641
+  },
+  {
+   "start": 681.391,
+   "sents": [
+    [
+     681.391,
+     684.527,
+     "Left on this axis means slower, longer cycles."
+    ],
+    [
+     684.807,
+     687.09,
+     "Right means faster, shorter ones."
+    ],
+    [
+     687.37,
+     693.77,
+     "This is the Fourier lesson's language: a band-pass filter is defined entirely by which frequencies it keeps."
+    ]
+   ],
+   "end": 693.77
+  },
+  {
+   "start": 695.07,
+   "sents": [
+    [
+     695.07,
+     700.851,
+     "The Butterworth filter is borrowed from electrical engineering, first designed for analog circuits."
+    ],
+    [
+     701.131,
+     702.753,
+     "It has two settings."
+    ]
+   ],
+   "end": 702.753
+  },
+  {
+   "start": 703.503,
+   "sents": [
+    [
+     703.503,
+     707.023,
+     "The cutoff frequency marks where passing turns into blocking."
+    ],
+    [
+     707.303,
+     711.975,
+     "For a band-pass version, there are two cutoffs, here 32 and 6 quarters."
+    ]
+   ],
+   "end": 711.975
+  },
+  {
+   "start": 712.725,
+   "sents": [
+    [
+     712.725,
+     715.157,
+     "The order sets how sharp that turn is."
+    ],
+    [
+     715.437,
+     719.618,
+     "A higher order gives steeper shoulders, at the cost of more complexity."
+    ],
+    [
+     719.898,
+     722.629,
+     "A low order gives soft, gradual ones."
+    ]
+   ],
+   "end": 722.629
+  },
+  {
+   "start": 723.379,
+   "sents": [
+    [
+     723.379,
+     727.645,
+     "Its defining property is being maximally flat inside the passband."
+    ],
+    [
+     727.925,
+     731.68,
+     "It doesn't ripple or distort the cycles it's supposed to let through."
+    ]
+   ],
+   "end": 731.68
+  },
+  {
+   "start": 732.98,
+   "sents": [
+    [
+     732.98,
+     740.681,
+     "Baxter and King, in 1999, built a finite moving average designed to copy an ideal band-pass filter."
+    ],
+    [
+     740.961,
+     746.231,
+     "Ideally, it would pass 6 to 32 quarters perfectly, and block everything else completely."
+    ]
+   ],
+   "end": 746.231
+  },
+  {
+   "start": 746.981,
+   "sents": [
+    [
+     746.981,
+     751.631,
+     "A moving average means each filtered value is a weighted average of its neighbours."
+    ],
+    [
+     751.911,
+     755.495,
+     "Here it uses K quarters before and K quarters after."
+    ]
+   ],
+   "end": 755.495
+  },
+  {
+   "start": 756.245,
+   "sents": [
+    [
+     756.245,
+     759.211,
+     "At the edges, there aren't K neighbours on one side."
+    ],
+    [
+     759.491,
+     764.248,
+     "So the first K quarters and the last K quarters get no filtered value at all."
+    ]
+   ],
+   "end": 764.248
+  },
+  {
+   "start": 764.998,
+   "sents": [
+    [
+     764.998,
+     767.963,
+     "HP gives a shaky answer at the newest point."
+    ],
+    [
+     768.243,
+     770.889,
+     "Baxter-King gives no answer there at all."
+    ],
+    [
+     771.169,
+     773.814,
+     "How are those two costs different in kind?"
+    ],
+    [
+     774.094,
+     775.715,
+     "Pause and decide."
+    ]
+   ],
+   "end": 775.715,
+   "ask": {
+    "q": "HP: a shaky answer at the end. Baxter-King: no answer. How do they differ in kind?",
+    "at": 775.715,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 785.465,
+   "sents": [
+    [
+     785.465,
+     789.817,
+     "Baxter-King's cost is known data loss: no value for those quarters."
+    ],
+    [
+     790.097,
+     792.252,
+     "HP's cost is a bias."
+    ],
+    [
+     792.532,
+     797.908,
+     "It still gives an answer, but a less reliable one, likely to be revised, and nothing tells you so."
+    ]
+   ],
+   "end": 797.908
+  },
+  {
+   "start": 799.208,
+   "sents": [
+    [
+     799.208,
+     808.595,
+     "The lesson's trading scenario is a made-up one: a desk's 2019 gap shifts once 2020 and 2021 data arrive."
+    ],
+    [
+     808.875,
+     812.096,
+     "The best-documented real case is fifty years older."
+    ]
+   ],
+   "end": 812.096
+  },
+  {
+   "start": 812.846,
+   "sents": [
+    [
+     812.846,
+     818.649,
+     "In the 1970s, US policymakers judged the economy was running well below potential."
+    ],
+    [
+     818.929,
+     822.214,
+     "A large negative gap: plenty of spare capacity."
+    ],
+    [
+     822.494,
+     824.435,
+     "But trend growth had slowed."
+    ],
+    [
+     824.715,
+     831.542,
+     "Productivity growth fell from the late 1960s, and the 1973 oil shock hit supply."
+    ]
+   ],
+   "end": 831.542
+  },
+  {
+   "start": 832.292,
+   "sents": [
+    [
+     832.292,
+     838.628,
+     "A trend fitted to the strong 1950s and 1960s, carried to the newest quarter, sat too high."
+    ],
+    [
+     838.908,
+     841.084,
+     "So the gap looked deeply negative."
+    ],
+    [
+     841.364,
+     845.033,
+     "That's this lesson's link: the trend at the last observation."
+    ]
+   ],
+   "end": 845.033
+  },
+  {
+   "start": 845.783,
+   "sents": [
+    [
+     845.783,
+     850.242,
+     "Policy that believes there's lots of slack stays looser than it otherwise would."
+    ],
+    [
+     850.522,
+     854.639,
+     "Inflation rose through the decade, into double digits by its end."
+    ]
+   ],
+   "end": 854.639
+  },
+  {
+   "start": 855.939,
+   "sents": [
+    [
+     855.939,
+     858.158,
+     "How do we know the slack wasn't there?"
+    ],
+    [
+     858.438,
+     867.291,
+     "Athanasios Orphanides, then a Federal Reserve economist, rebuilt the numbers policymakers actually had at the time, published in 2001."
+    ]
+   ],
+   "end": 867.291
+  },
+  {
+   "start": 868.041,
+   "sents": [
+    [
+     868.041,
+     873.908,
+     "The real-time gaps were far more negative than the gaps economists estimate today for the same quarters."
+    ],
+    [
+     874.188,
+     876.641,
+     "Much of the slack had never existed."
+    ]
+   ],
+   "end": 876.641
+  },
+  {
+   "start": 877.391,
+   "sents": [
+    [
+     877.391,
+     881.338,
+     "Then, with Simon van Norden in 2002, he asked why."
+    ],
+    [
+     881.618,
+     887.933,
+     "Across many detrending methods, HP included, revisions to the gap were about as large as the gap itself."
+    ]
+   ],
+   "end": 887.933
+  },
+  {
+   "start": 888.683,
+   "sents": [
+    [
+     888.683,
+     892.011,
+     "And the main culprit wasn't revised GDP data."
+    ],
+    [
+     892.291,
+     897.368,
+     "It was the end of the sample: the trend at the newest point changing as later data arrived."
+    ],
+    [
+     897.648,
+     900.251,
+     "The same problem we just watched on the board."
+    ]
+   ],
+   "end": 900.251
+  },
+  {
+   "start": 901.001,
+   "sents": [
+    [
+     901.001,
+     904.67,
+     "Think of guessing how tall you should be from how fast you grew when little."
+    ],
+    [
+     904.95,
+     907.617,
+     "You've slowed down, so you seem far behind."
+    ],
+    [
+     907.897,
+     910.478,
+     "The full chart later shows you never were."
+    ]
+   ],
+   "end": 910.478
+  },
+  {
+   "start": 911.778,
+   "sents": [
+    [
+     911.778,
+     912.887,
+     "Your turn."
+    ],
+    [
+     913.167,
+     917.135,
+     "You advise a US policymaker in the mid-1970s."
+    ],
+    [
+     917.415,
+     923.282,
+     "Your trend, fitted mostly to the 1950s and 1960s, shows a large negative gap."
+    ],
+    [
+     923.562,
+     928.917,
+     "But productivity growth has been fading, oil has hit supply, and inflation is rising."
+    ]
+   ],
+   "end": 928.917
+  },
+  {
+   "start": 929.667,
+   "sents": [
+    [
+     929.667,
+     930.947,
+     "Four options."
+    ],
+    [
+     931.227,
+     933.68,
+     "A, the gap is big, keep policy loose."
+    ],
+    [
+     933.96,
+     940.36,
+     "B, the newest gap reading is the least reliable, so treat the slack as uncertain and weigh rising inflation."
+    ],
+    [
+     940.64,
+     944.203,
+     "C, switch to a 6 to 32 quarter band-pass filter."
+    ],
+    [
+     944.483,
+     946.275,
+     "D, raise the smoothing."
+    ],
+    [
+     946.555,
+     948.176,
+     "Pause and decide."
+    ]
+   ],
+   "end": 948.176,
+   "ask": {
+    "q": "What do you tell the policymaker: A, B, C or D?",
+    "at": 948.176,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 958.926,
+   "sents": [
+    [
+     958.926,
+     959.886,
+     "B."
+    ],
+    [
+     960.166,
+     966.971,
+     "The end of a trend revises the most, and a slowdown in trend growth shows up first as a gap that's too negative."
+    ],
+    [
+     967.251,
+     971.411,
+     "Rising inflation is direct evidence the slack may not be there."
+    ]
+   ],
+   "end": 971.411
+  },
+  {
+   "start": 972.161,
+   "sents": [
+    [
+     972.161,
+     975.169,
+     "A trusts the least reliable number in the series."
+    ],
+    [
+     975.449,
+     982.447,
+     "C is a fair instinct, but Baxter-King loses its last K quarters, so it has no reading for the newest quarter at all."
+    ],
+    [
+     982.727,
+     984.391,
+     "And D makes it worse."
+    ],
+    [
+     984.671,
+     990.153,
+     "More smoothing pulls the trend towards a straight line through the fast past, so it sits even higher."
+    ]
+   ],
+   "end": 990.153
+  },
+  {
+   "start": 991.453,
+   "sents": [
+    [
+     991.453,
+     998.003,
+     "For decades, HP has been the default tool for output gaps at central banks and international institutions."
+    ],
+    [
+     998.283,
+     1003.189,
+     "It's simple, needs no choice of cycle length, and draws a smooth, intuitive line."
+    ]
+   ],
+   "end": 1003.189
+  },
+  {
+   "start": 1003.939,
+   "sents": [
+    [
+     1003.939,
+     1007.182,
+     "That's why Hamilton's critique landed so hard."
+    ],
+    [
+     1007.462,
+     1009.51,
+     "It attacked the field's default."
+    ]
+   ],
+   "end": 1009.51
+  },
+  {
+   "start": 1010.26,
+   "sents": [
+    [
+     1010.26,
+     1014.761,
+     "Today many researchers report HP results next to a robustness check."
+    ],
+    [
+     1015.041,
+     1019.841,
+     "That's either Hamilton's own regression-based alternative, or a band-pass filter."
+    ]
+   ],
+   "end": 1019.841
+  },
+  {
+   "start": 1020.591,
+   "sents": [
+    [
+     1020.591,
+     1030.597,
+     "Baxter-King, and Christiano-Fitzgerald, a related asymmetric band-pass filter, are the standard citations when an explicit business-cycle band is what the work needs."
+    ],
+    [
+     1030.877,
+     1036.509,
+     "Butterworth is used more in engineering, and in economics mostly as one way to build a band-pass."
+    ]
+   ],
+   "end": 1036.509
+  },
+  {
+   "start": 1037.809,
+   "sents": [
+    [
+     1037.809,
+     1039.195,
+     "Six pitfalls."
+    ],
+    [
+     1039.475,
+     1042.825,
+     "One, reusing 1600 at the wrong frequency."
+    ],
+    [
+     1043.105,
+     1047.051,
+     "Two, trusting HP's most recent points, the ones that revise."
+    ]
+   ],
+   "end": 1047.051
+  },
+  {
+   "start": 1047.801,
+   "sents": [
+    [
+     1047.801,
+     1053.945,
+     "Three, mistaking an HP cycle for a real business cycle, since it can appear even in a random walk."
+    ],
+    [
+     1054.225,
+     1058.407,
+     "Four, treating the 6 to 32 quarter band as a law of nature."
+    ],
+    [
+     1058.687,
+     1061.268,
+     "It's Baxter and King's chosen convention."
+    ]
+   ],
+   "end": 1061.268
+  },
+  {
+   "start": 1062.018,
+   "sents": [
+    [
+     1062.018,
+     1065.602,
+     "Five, forgetting that Baxter-King loses K quarters at each end."
+    ],
+    [
+     1065.882,
+     1069.402,
+     "Six, treating any of this as a trading signal on its own."
+    ],
+    [
+     1069.682,
+     1075.613,
+     "A split is description, not edge, until a rule built on it passes an honest out-of-sample test."
+    ]
+   ],
+   "end": 1075.613
+  },
+  {
+   "start": 1076.363,
+   "sents": [
+    [
+     1076.363,
+     1078.709,
+     "One correction to the lesson's wording."
+    ],
+    [
+     1078.989,
+     1083.725,
+     "It calls the gap between the monthly and annual values an 80-fold-plus range."
+    ],
+    [
+     1084.005,
+     1091.451,
+     "Each is 81 times from 1600, so monthly over annual is 20,736 times."
+    ]
+   ],
+   "end": 1091.451
+  },
+  {
+   "start": 1092.751,
+   "sents": [
+    [
+     1092.751,
+     1094.649,
+     "Where does the textbook break?"
+    ],
+    [
+     1094.929,
+     1101.415,
+     "A real-time gap mixes a real cycle with a trend error of unknown size, which only later data can fix."
+    ]
+   ],
+   "end": 1101.415
+  },
+  {
+   "start": 1102.165,
+   "sents": [
+    [
+     1102.165,
+     1104.362,
+     "So what did our own tests find?"
+    ],
+    [
+     1104.642,
+     1107.095,
+     "Nothing, because it hasn't been tested here."
+    ],
+    [
+     1107.375,
+     1115.887,
+     "The desk has no real-time output-gap series, no HP or band-pass filter is built in this repo, and the evidence ledger has no entry."
+    ]
+   ],
+   "end": 1115.887
+  },
+  {
+   "start": 1116.637,
+   "sents": [
+    [
+     1116.637,
+     1118.643,
+     "The lesson sets out a test."
+    ],
+    [
+     1118.923,
+     1130.08,
+     "Rebuild the US gap each quarter from 1976, using only the GDP data published at the time, with a one-sided HP filter and Hamilton's regression."
+    ],
+    [
+     1130.36,
+     1134.776,
+     "Score its sign against the next quarter's move in the 2-year yield and the dollar."
+    ]
+   ],
+   "end": 1134.776
+  },
+  {
+   "start": 1135.526,
+   "sents": [
+    [
+     1135.526,
+     1143.761,
+     "Fixed in advance: beat a no-change call by at least 5 points of hit rate, with a bootstrap p-value below 0.05, after costs."
+    ],
+    [
+     1144.041,
+     1147.667,
+     "Until then, a gap reading is a description, not a forecast."
+    ]
+   ],
+   "end": 1147.667
+  },
+  {
+   "start": 1148.967,
+   "sents": [
+    [
+     1148.967,
+     1150.183,
+     "Let's recap."
+    ],
+    [
+     1150.463,
+     1154.965,
+     "A series is trend plus cycle plus noise, and only the total is seen."
+    ],
+    [
+     1155.245,
+     1158.402,
+     "Every filter is a modelling choice, not a measurement."
+    ]
+   ],
+   "end": 1158.402
+  },
+  {
+   "start": 1159.152,
+   "sents": [
+    [
+     1159.152,
+     1162.629,
+     "HP trades fit against bending with one dial, lambda."
+    ],
+    [
+     1162.909,
+     1165.491,
+     "1600 is for quarterly data."
+    ],
+    [
+     1165.771,
+     1172.277,
+     "Rescale by the fourth power: monthly 129,600, annual 6.25."
+    ]
+   ],
+   "end": 1172.277
+  },
+  {
+   "start": 1173.027,
+   "sents": [
+    [
+     1173.027,
+     1178.041,
+     "Its newest point is the least reliable, and it can invent cycles from a random walk."
+    ],
+    [
+     1178.321,
+     1183.483,
+     "Band-pass filters state the band openly, but Baxter-King loses K quarters at each end."
+    ]
+   ],
+   "end": 1183.483
+  },
+  {
+   "start": 1184.233,
+   "sents": [
+    [
+     1184.233,
+     1190.271,
+     "The full lesson has a live lambda slider, a rescaling calculator, practice rounds and the self-test."
+    ],
+    [
+     1190.551,
+     1191.98,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1191.98
+  }
+ ]
+}

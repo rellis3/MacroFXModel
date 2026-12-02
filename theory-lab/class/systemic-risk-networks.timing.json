@@ -1,0 +1,1739 @@
+{
+ "slug": "systemic-risk-networks",
+ "hash": "5a4c61c2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1087.594,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.712,
+     "Picture a row of dominoes."
+    ],
+    [
+     4.992,
+     10.027,
+     "Knock the first one over, and the ones after it fall, one at a time, in a predictable line."
+    ]
+   ],
+   "end": 10.027
+  },
+  {
+   "start": 10.777,
+   "sents": [
+    [
+     10.777,
+     13.571,
+     "A real financial system isn't a line."
+    ],
+    [
+     13.851,
+     15.174,
+     "It's a tangle."
+    ],
+    [
+     15.454,
+     24.35,
+     "Each bank is propped up partly by its own capital, its cushion of money to absorb losses, and partly by the expectation that others will pay what they owe it."
+    ]
+   ],
+   "end": 24.35
+  },
+  {
+   "start": 25.1,
+   "sents": [
+    [
+     25.1,
+     29.793,
+     "Knock one bank over, and everyone exposed to it absorbs a fraction of the loss."
+    ],
+    [
+     30.073,
+     36.324,
+     "Usually not the whole thing, but a real fraction, sized by how big that exposure was next to their own cushion."
+    ]
+   ],
+   "end": 36.324
+  },
+  {
+   "start": 37.074,
+   "sents": [
+    [
+     37.074,
+     42.365,
+     "Those banks are now a bit weaker, so the banks exposed to them take a smaller, second-round hit."
+    ],
+    [
+     42.645,
+     46.805,
+     "And so on, rippling outward, until the cushions soak it up, or they don't."
+    ]
+   ],
+   "end": 46.805
+  },
+  {
+   "start": 48.105,
+   "sents": [
+    [
+     48.105,
+     51.134,
+     "Earlier lessons in this group asked static questions."
+    ],
+    [
+     51.414,
+     54.123,
+     "Which bank in a network is most important?"
+    ],
+    [
+     54.403,
+     56.43,
+     "What is the network's backbone?"
+    ]
+   ],
+   "end": 56.43
+  },
+  {
+   "start": 57.18,
+   "sents": [
+    [
+     57.18,
+     59.591,
+     "This lesson asks a moving question."
+    ],
+    [
+     59.871,
+     66.079,
+     "If something goes wrong at one bank, how far does the damage travel, and how much worse does it get before it stops?"
+    ]
+   ],
+   "end": 66.079
+  },
+  {
+   "start": 66.829,
+   "sents": [
+    [
+     66.829,
+     70.327,
+     "That's the question regulators ask after every crisis."
+    ],
+    [
+     70.607,
+     78.202,
+     "The 2008 crisis showed that some firms that looked unremarkable by size were dangerous because of who they were tied to."
+    ]
+   ],
+   "end": 78.202
+  },
+  {
+   "start": 78.952,
+   "sents": [
+    [
+     78.952,
+     82.707,
+     "DebtRank, built after that crisis, is the best-known answer."
+    ],
+    [
+     82.987,
+     86.677,
+     "It turns the idea of too interconnected to fail into a number."
+    ]
+   ],
+   "end": 86.677
+  },
+  {
+   "start": 87.977,
+   "sents": [
+    [
+     87.977,
+     89.599,
+     "Let's build the picture."
+    ],
+    [
+     89.879,
+     92.503,
+     "Each bank is a node, a dot in the network."
+    ],
+    [
+     92.783,
+     96.836,
+     "Each exposure between two banks is an edge, a line joining them."
+    ]
+   ],
+   "end": 96.836
+  },
+  {
+   "start": 97.586,
+   "sents": [
+    [
+     97.586,
+     101.895,
+     "Every edge carries one number, the impact factor, written W i j."
+    ],
+    [
+     102.175,
+     107.594,
+     "It's the share of bank i's own capital that would be wiped out if bank j defaulted completely."
+    ]
+   ],
+   "end": 107.594
+  },
+  {
+   "start": 108.344,
+   "sents": [
+    [
+     108.344,
+     110.029,
+     "Two details matter."
+    ],
+    [
+     110.309,
+     116.069,
+     "First, edges have a direction: what B could lose on C is generally not what C could lose on B."
+    ]
+   ],
+   "end": 116.069
+  },
+  {
+   "start": 116.819,
+   "sents": [
+    [
+     116.819,
+     119.891,
+     "Second, it's measured against capital, not in dollars."
+    ],
+    [
+     120.171,
+     127.403,
+     "A ten million dollar exposure means a lot to a bank with fifty million of capital, and almost nothing to one with five billion."
+    ]
+   ],
+   "end": 127.403
+  },
+  {
+   "start": 128.153,
+   "sents": [
+    [
+     128.153,
+     134.297,
+     "In plain words: if my neighbour's house burned down completely, how much of my own house would catch fire too?"
+    ]
+   ],
+   "end": 134.297
+  },
+  {
+   "start": 135.597,
+   "sents": [
+    [
+     135.597,
+     138.883,
+     "Every bank also carries a distress level, called h."
+    ],
+    [
+     139.163,
+     141.872,
+     "Think of it as a dial from zero to one."
+    ]
+   ],
+   "end": 141.872
+  },
+  {
+   "start": 142.622,
+   "sents": [
+    [
+     142.622,
+     144.841,
+     "Zero means perfectly healthy."
+    ],
+    [
+     145.121,
+     147.147,
+     "One means fully defaulted."
+    ],
+    [
+     147.427,
+     153.635,
+     "Anything in between is partial distress: a big loss on paper, a credit downgrade, a squeeze on funding."
+    ]
+   ],
+   "end": 153.635
+  },
+  {
+   "start": 154.385,
+   "sents": [
+    [
+     154.385,
+     158.993,
+     "To start the exercise, you set one bank's dial to one, as if it has just failed."
+    ],
+    [
+     159.273,
+     161.513,
+     "Every other bank starts at zero."
+    ]
+   ],
+   "end": 161.513
+  },
+  {
+   "start": 162.263,
+   "sents": [
+    [
+     162.263,
+     164.141,
+     "Then you ask one question."
+    ],
+    [
+     164.421,
+     168.09,
+     "Round by round, how does the distress move across everyone else?"
+    ]
+   ],
+   "end": 168.09
+  },
+  {
+   "start": 169.39,
+   "sents": [
+    [
+     169.39,
+     171.737,
+     "Now the rule that moves the distress."
+    ],
+    [
+     172.017,
+     174.235,
+     "We'll build it one piece at a time."
+    ]
+   ],
+   "end": 174.235
+  },
+  {
+   "start": 174.985,
+   "sents": [
+    [
+     174.985,
+     177.993,
+     "On the left is bank i's distress next round."
+    ],
+    [
+     178.273,
+     181.303,
+     "It starts from what bank i already has this round."
+    ],
+    [
+     181.583,
+     184.313,
+     "Distress never heals during the cascade."
+    ]
+   ],
+   "end": 184.313
+  },
+  {
+   "start": 185.063,
+   "sents": [
+    [
+     185.063,
+     191.421,
+     "Then add a hit from a counterparty j, the bank on the other side of the exposure, scaled by the impact factor."
+    ]
+   ],
+   "end": 191.421
+  },
+  {
+   "start": 192.171,
+   "sents": [
+    [
+     192.171,
+     198.592,
+     "With the impact factor of C on B at 0.4, and C fully failed, B takes a hit of 0.40."
+    ]
+   ],
+   "end": 198.592
+  },
+  {
+   "start": 199.892,
+   "sents": [
+    [
+     199.892,
+     201.748,
+     "Here is the clever part."
+    ],
+    [
+     202.028,
+     205.42,
+     "Bank j doesn't pass on its whole distress every round."
+    ],
+    [
+     205.7,
+     209.945,
+     "It passes on only its newest distress, the change since last round."
+    ]
+   ],
+   "end": 209.945
+  },
+  {
+   "start": 210.695,
+   "sents": [
+    [
+     210.695,
+     211.549,
+     "Why?"
+    ],
+    [
+     211.829,
+     217.546,
+     "Otherwise the same loss would be counted again every time it echoed back and forth between two banks."
+    ]
+   ],
+   "end": 217.546
+  },
+  {
+   "start": 218.296,
+   "sents": [
+    [
+     218.296,
+     221.517,
+     "Next, add up the hits from every counterparty at once."
+    ],
+    [
+     221.797,
+     224.763,
+     "That's the big sigma, which means sum over all j."
+    ]
+   ],
+   "end": 224.763
+  },
+  {
+   "start": 225.513,
+   "sents": [
+    [
+     225.513,
+     230.142,
+     "Last, cap it at one, because a bank that has defaulted can't default any further."
+    ],
+    [
+     230.422,
+     233.835,
+     "Then run it, round after round, until nothing changes."
+    ]
+   ],
+   "end": 233.835
+  },
+  {
+   "start": 234.585,
+   "sents": [
+    [
+     234.585,
+     236.143,
+     "One honest note."
+    ],
+    [
+     236.423,
+     244.785,
+     "The published DebtRank tracks a state for each bank, untouched, distressed and passing it on, or already processed, so distress can never loop round twice."
+    ],
+    [
+     245.065,
+     248.607,
+     "Ours is a simplified teaching version of the same idea."
+    ]
+   ],
+   "end": 248.607
+  },
+  {
+   "start": 249.907,
+   "sents": [
+    [
+     249.907,
+     255.411,
+     "When the cascade has settled, at a round called T, we add up how much everyone's distress rose."
+    ],
+    [
+     255.691,
+     258.869,
+     "That total is the DebtRank of the bank that failed."
+    ]
+   ],
+   "end": 258.869
+  },
+  {
+   "start": 259.619,
+   "sents": [
+    [
+     259.619,
+     264.206,
+     "Each term is how much bank i's dial rose, from the start to the settled end."
+    ]
+   ],
+   "end": 264.206
+  },
+  {
+   "start": 264.956,
+   "sents": [
+    [
+     264.956,
+     270.46,
+     "And each rise can be weighted by v i, that bank's share of the system, so a big bank counts more."
+    ],
+    [
+     270.74,
+     273.876,
+     "The simplest version gives every bank the same weight."
+    ]
+   ],
+   "end": 273.876
+  },
+  {
+   "start": 274.626,
+   "sents": [
+    [
+     274.626,
+     276.695,
+     "The word rank is deliberate."
+    ],
+    [
+     276.975,
+     284.655,
+     "Run it once for each bank as the one that fails, and you can compare: if this one had failed instead, would the damage be bigger or smaller?"
+    ]
+   ],
+   "end": 284.655
+  },
+  {
+   "start": 285.955,
+   "sents": [
+    [
+     285.955,
+     290.03,
+     "If you watched the vectors and eigenvectors class, this may look familiar."
+    ],
+    [
+     290.31,
+     298.139,
+     "Eigenvector centrality scores a node by how important its neighbours are, computed by repeating a calculation until it settles."
+    ]
+   ],
+   "end": 298.139
+  },
+  {
+   "start": 298.889,
+   "sents": [
+    [
+     298.889,
+     304.009,
+     "DebtRank is the same kind of thing: an iterative, repeated calculation over the network."
+    ],
+    [
+     304.289,
+     305.953,
+     "So here's a question."
+    ],
+    [
+     306.233,
+     308.537,
+     "What's the big difference between the two?"
+    ],
+    [
+     308.817,
+     310.439,
+     "Pause and decide."
+    ]
+   ],
+   "end": 310.439,
+   "ask": {
+    "q": "Both repeat a calculation over a network until it settles. What is the fundamental difference?",
+    "at": 310.439,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 319.189,
+   "sents": [
+    [
+     319.189,
+     324.629,
+     "Eigenvector centrality describes a fixed property of the network, with no shock involved."
+    ],
+    [
+     324.909,
+     329.559,
+     "DebtRank plays out an event: one shock, moving forward in rounds, until it stops."
+    ]
+   ],
+   "end": 329.559
+  },
+  {
+   "start": 330.309,
+   "sents": [
+    [
+     330.309,
+     332.784,
+     "One is a photograph of the network."
+    ],
+    [
+     333.064,
+     335.795,
+     "The other is a film of something happening to it."
+    ]
+   ],
+   "end": 335.795
+  },
+  {
+   "start": 337.095,
+   "sents": [
+    [
+     337.095,
+     338.289,
+     "Let's run it."
+    ],
+    [
+     338.569,
+     342.409,
+     "Four banks, A, B, C and D, with invented numbers for teaching."
+    ],
+    [
+     342.689,
+     345.036,
+     "Each row is the bank that gets hurt."
+    ],
+    [
+     345.316,
+     347.705,
+     "Each column is the source of the hurt."
+    ]
+   ],
+   "end": 347.705
+  },
+  {
+   "start": 348.455,
+   "sents": [
+    [
+     348.455,
+     351.271,
+     "Read the B row, C column: 0.4."
+    ],
+    [
+     351.551,
+     357.034,
+     "If C fully defaulted, B would lose 40% of its own capital on that one exposure."
+    ],
+    [
+     357.314,
+     359.554,
+     "B is heavily exposed to C."
+    ]
+   ],
+   "end": 359.554
+  },
+  {
+   "start": 360.304,
+   "sents": [
+    [
+     360.304,
+     362.544,
+     "Now Bank C fails outright."
+    ],
+    [
+     362.824,
+     364.573,
+     "Its dial goes to one."
+    ],
+    [
+     364.853,
+     367.563,
+     "A, B and D all start healthy, at zero."
+    ]
+   ],
+   "end": 367.563
+  },
+  {
+   "start": 368.863,
+   "sents": [
+    [
+     368.863,
+     370.036,
+     "Round one."
+    ],
+    [
+     370.316,
+     374.881,
+     "Each bank takes its impact factor from C, times C's full distress of one."
+    ]
+   ],
+   "end": 374.881
+  },
+  {
+   "start": 375.631,
+   "sents": [
+    [
+     375.631,
+     379.386,
+     "So, before I show you: what is B's distress after round one?"
+    ],
+    [
+     379.666,
+     381.351,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 381.351,
+   "ask": {
+    "q": "C has failed (h = 1) and the impact factor of C on B is 0.4. What is B's distress after round one?",
+    "at": 381.351,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 389.101,
+   "sents": [
+    [
+     389.101,
+     392.131,
+     "It's 0.4 times one: 0.40."
+    ],
+    [
+     392.411,
+     395.589,
+     "A gets 0.1 times one, 0.10."
+    ],
+    [
+     395.869,
+     399.368,
+     "And D gets 0.3 times one, 0.30."
+    ],
+    [
+     399.648,
+     402.635,
+     "C stays at one, because a default can't get worse."
+    ]
+   ],
+   "end": 402.635
+  },
+  {
+   "start": 403.385,
+   "sents": [
+    [
+     403.385,
+     407.822,
+     "If the story stopped here, the total damage to the others would be 0.8."
+    ],
+    [
+     408.102,
+     409.595,
+     "But it doesn't stop."
+    ]
+   ],
+   "end": 409.595
+  },
+  {
+   "start": 410.895,
+   "sents": [
+    [
+     410.895,
+     412.111,
+     "Round two."
+    ],
+    [
+     412.391,
+     417.511,
+     "Now each bank also takes a hit from the banks that just got newly distressed in round one."
+    ]
+   ],
+   "end": 417.511
+  },
+  {
+   "start": 418.261,
+   "sents": [
+    [
+     418.261,
+     424.149,
+     "A is exposed to B, with an impact factor of 0.3, and B just rose by 0.40."
+    ],
+    [
+     424.429,
+     429.272,
+     "So A picks up 0.3 times 0.40, which is 0.12."
+    ],
+    [
+     429.552,
+     432.624,
+     "A goes from 0.10 to 0.22."
+    ]
+   ],
+   "end": 432.624
+  },
+  {
+   "start": 433.374,
+   "sents": [
+    [
+     433.374,
+     435.657,
+     "B is hit by both A and D."
+    ],
+    [
+     435.937,
+     443.595,
+     "0.2 times 0.10 is 0.02, and 0.1 times 0.30 is 0.03."
+    ],
+    [
+     443.875,
+     447.246,
+     "B goes from 0.40 to 0.45."
+    ]
+   ],
+   "end": 447.246
+  },
+  {
+   "start": 447.996,
+   "sents": [
+    [
+     447.996,
+     454.972,
+     "And D is hit by A: 0.1 times 0.10, so D goes from 0.30 to 0.31."
+    ],
+    [
+     455.252,
+     457.3,
+     "The hits are already shrinking."
+    ]
+   ],
+   "end": 457.3
+  },
+  {
+   "start": 458.6,
+   "sents": [
+    [
+     458.6,
+     461.501,
+     "From round three on, the same rule keeps running."
+    ],
+    [
+     461.781,
+     466.091,
+     "Each bank picks up smaller and smaller pieces of its neighbours' newest changes."
+    ]
+   ],
+   "end": 466.091
+  },
+  {
+   "start": 466.841,
+   "sents": [
+    [
+     466.841,
+     472.174,
+     "After about seven or eight rounds, the changes are too small to matter, and the system settles."
+    ],
+    [
+     472.454,
+     477.403,
+     "A ends near 0.24, B near 0.48, D near 0.32."
+    ]
+   ],
+   "end": 477.403
+  },
+  {
+   "start": 478.153,
+   "sents": [
+    [
+     478.153,
+     480.884,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     481.164,
+     485.196,
+     "Why does B end up the most distressed of the three, rather than A or D?"
+    ],
+    [
+     485.476,
+     487.097,
+     "Pause and decide."
+    ]
+   ],
+   "end": 487.097,
+   "ask": {
+    "q": "Why does Bank B settle highest of the three surviving banks?",
+    "at": 487.097,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 494.847,
+   "sents": [
+    [
+     494.847,
+     501.695,
+     "Because B had the biggest direct exposure to C, 0.4, against 0.1 for A and 0.3 for D."
+    ],
+    [
+     501.975,
+     507.181,
+     "B started far higher in round one, and the later rounds only add small pieces on top."
+    ],
+    [
+     507.461,
+     510.405,
+     "The direct hit decides most of where you settle."
+    ]
+   ],
+   "end": 510.405
+  },
+  {
+   "start": 511.705,
+   "sents": [
+    [
+     511.705,
+     519.001,
+     "Now add up the distress the failure caused in the other three: 0.24, plus 0.48, plus 0.32."
+    ]
+   ],
+   "end": 519.001
+  },
+  {
+   "start": 519.751,
+   "sents": [
+    [
+     519.751,
+     524.657,
+     "Before I add it: will the total be smaller than the one bank that failed, the same, or bigger?"
+    ],
+    [
+     524.937,
+     526.559,
+     "Pause and decide."
+    ]
+   ],
+   "end": 526.559,
+   "ask": {
+    "q": "The shock was one bank failing, a size of 1.00. Will the total induced distress be smaller, the same, or bigger?",
+    "at": 526.559,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 534.309,
+   "sents": [
+    [
+     534.309,
+     536.143,
+     "It's 1.04."
+    ],
+    [
+     536.423,
+     538.599,
+     "Bigger than the shock that started it."
+    ],
+    [
+     538.879,
+     541.29,
+     "The network didn't just share out the loss."
+    ],
+    [
+     541.57,
+     542.978,
+     "It added to it."
+    ]
+   ],
+   "end": 542.978
+  },
+  {
+   "start": 543.728,
+   "sents": [
+    [
+     543.728,
+     550.277,
+     "You might expect a failure to be like slicing a pie: the same amount of pain, cut into smaller pieces for everyone."
+    ],
+    [
+     550.557,
+     554.077,
+     "But each round of knock-on hits added a little extra on top."
+    ],
+    [
+     554.357,
+     557.259,
+     "That extra is what makes contagion dangerous."
+    ]
+   ],
+   "end": 557.259
+  },
+  {
+   "start": 558.009,
+   "sents": [
+    [
+     558.009,
+     560.398,
+     "And this is a tiny four-bank toy."
+    ],
+    [
+     560.678,
+     566.865,
+     "A bigger, more tightly connected network, with larger impact factors, can amplify one default far more."
+    ]
+   ],
+   "end": 566.865
+  },
+  {
+   "start": 568.165,
+   "sents": [
+    [
+     568.165,
+     570.234,
+     "Now a prediction from the lesson."
+    ],
+    [
+     570.514,
+     575.101,
+     "Bank A doesn't change anything: its exposure to C stays at 0.1."
+    ],
+    [
+     575.381,
+     579.69,
+     "But B halves its own exposure to C, from 0.4 to 0.2."
+    ]
+   ],
+   "end": 579.69
+  },
+  {
+   "start": 580.44,
+   "sents": [
+    [
+     580.44,
+     583.171,
+     "What is A's distress after round two now?"
+    ],
+    [
+     583.451,
+     585.136,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 585.136,
+   "ask": {
+    "q": "W(A,C) stays 0.1, W(B,C) falls to 0.2, and A's exposure to B is 0.3. What is A's distress after round two?",
+    "at": 585.136,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 594.886,
+   "sents": [
+    [
+     594.886,
+     596.721,
+     "It's 0.16."
+    ],
+    [
+     597.001,
+     601.971,
+     "Round one: A still takes 0.10, and B takes only 0.20."
+    ],
+    [
+     602.251,
+     607.265,
+     "Round two: A adds 0.3 times 0.20, which is 0.06."
+    ],
+    [
+     607.545,
+     610.595,
+     "So 0.16, not 0.22."
+    ]
+   ],
+   "end": 610.595
+  },
+  {
+   "start": 611.345,
+   "sents": [
+    [
+     611.345,
+     616.103,
+     "A did nothing, yet it's safer, because the bank it's exposed to is less exposed."
+    ],
+    [
+     616.383,
+     622.207,
+     "That's contagion in one line: your risk depends on your counterparties' exposures, not only your own."
+    ]
+   ],
+   "end": 622.207
+  },
+  {
+   "start": 622.957,
+   "sents": [
+    [
+     622.957,
+     625.175,
+     "The practice rounds push it further."
+    ],
+    [
+     625.455,
+     636.698,
+     "Give A an exposure to C of just 0.05, and B a big one of 0.5, and A's distress quadruples in round two, from 0.05 to 0.20, mostly through B."
+    ]
+   ],
+   "end": 636.698
+  },
+  {
+   "start": 637.998,
+   "sents": [
+    [
+     637.998,
+     640.302,
+     "Here's how the machinery gets used."
+    ],
+    [
+     640.582,
+     647.409,
+     "Picture a financial stability team at a central bank, with a deadline and time to stress-test only one of four banks."
+    ]
+   ],
+   "end": 647.409
+  },
+  {
+   "start": 648.159,
+   "sents": [
+    [
+     648.159,
+     653.705,
+     "Simple exposure totals, how much each bank is owed by everyone else, might rank them one way."
+    ]
+   ],
+   "end": 653.705
+  },
+  {
+   "start": 654.455,
+   "sents": [
+    [
+     654.455,
+     656.845,
+     "DebtRank asks a sharper question."
+    ],
+    [
+     657.125,
+     664.911,
+     "Run the cascade starting from each bank in turn, and flag the one whose failure causes the most downstream distress once it all settles."
+    ]
+   ],
+   "end": 664.911
+  },
+  {
+   "start": 665.661,
+   "sents": [
+    [
+     665.661,
+     673.747,
+     "The Federal Reserve, the Bank of England and other regulators run this kind of exercise on real exposure data that banks report to them."
+    ]
+   ],
+   "end": 673.747
+  },
+  {
+   "start": 675.047,
+   "sents": [
+    [
+     675.047,
+     676.732,
+     "This actually happened."
+    ],
+    [
+     677.012,
+     685.716,
+     "Through the mid-2000s, the insurer AIG, through its Financial Products unit, sold credit default swaps to large banks in the US and Europe."
+    ]
+   ],
+   "end": 685.716
+  },
+  {
+   "start": 686.466,
+   "sents": [
+    [
+     686.466,
+     690.434,
+     "A credit default swap is insurance against a bond going bad."
+    ],
+    [
+     690.714,
+     697.135,
+     "These swaps protected the banks' holdings of the top-rated slices of mortgage-backed bonds called CDOs."
+    ]
+   ],
+   "end": 697.135
+  },
+  {
+   "start": 697.885,
+   "sents": [
+    [
+     697.885,
+     703.048,
+     "With AIG standing behind them, the banks treated those positions as close to riskless."
+    ]
+   ],
+   "end": 703.048
+  },
+  {
+   "start": 703.798,
+   "sents": [
+    [
+     703.798,
+     705.782,
+     "But the contracts had a catch."
+    ],
+    [
+     706.062,
+     714.126,
+     "AIG had to post collateral, cash put up as security, if the protected bonds fell in value, or if AIG's own credit rating was cut."
+    ]
+   ],
+   "end": 714.126
+  },
+  {
+   "start": 715.426,
+   "sents": [
+    [
+     715.426,
+     723.277,
+     "As the US housing market turned in 2007 and 2008, those bonds lost value and the collateral calls grew."
+    ]
+   ],
+   "end": 723.277
+  },
+  {
+   "start": 724.027,
+   "sents": [
+    [
+     724.027,
+     732.475,
+     "On the fifteenth of September 2008, the same day Lehman Brothers filed for bankruptcy, the rating agencies downgraded AIG."
+    ],
+    [
+     732.755,
+     735.933,
+     "That triggered more collateral demands than it could meet."
+    ]
+   ],
+   "end": 735.933
+  },
+  {
+   "start": 736.683,
+   "sents": [
+    [
+     736.683,
+     745.409,
+     "The next day, the New York Fed agreed to lend AIG up to $85 billion, and the US government took a stake of about four-fifths of the company."
+    ],
+    [
+     745.689,
+     748.014,
+     "Support later grew well beyond that."
+    ]
+   ],
+   "end": 748.014
+  },
+  {
+   "start": 748.764,
+   "sents": [
+    [
+     748.764,
+     750.193,
+     "Why rescue it?"
+    ],
+    [
+     750.473,
+     757.215,
+     "Officials argued that a messy AIG failure would have pushed losses into every bank whose hedge it had written, all at once."
+    ],
+    [
+     757.495,
+     762.529,
+     "In network terms, AIG was a node with large impact factors into many banks."
+    ]
+   ],
+   "end": 762.529
+  },
+  {
+   "start": 763.279,
+   "sents": [
+    [
+     763.279,
+     764.922,
+     "Not too big to fail."
+    ],
+    [
+     765.202,
+     767.186,
+     "Too interconnected to fail."
+    ],
+    [
+     767.466,
+     769.535,
+     "Its own losses were one thing."
+    ],
+    [
+     769.815,
+     774.018,
+     "The distress it would cause across the network was the reason for the rescue."
+    ]
+   ],
+   "end": 774.018
+  },
+  {
+   "start": 775.318,
+   "sents": [
+    [
+     775.318,
+     777.515,
+     "Put yourself in the lesson's drill."
+    ],
+    [
+     777.795,
+     780.867,
+     "It's the fifteenth of September 2008."
+    ],
+    [
+     781.147,
+     783.387,
+     "You run risk at a big bank."
+    ],
+    [
+     783.667,
+     788.638,
+     "You hold those top-rated CDO slices, hedged with swaps bought from AIG."
+    ]
+   ],
+   "end": 788.638
+  },
+  {
+   "start": 789.388,
+   "sents": [
+    [
+     789.388,
+     792.801,
+     "AIG wrote the same protection for many other banks."
+    ],
+    [
+     793.081,
+     794.98,
+     "How do you treat your position?"
+    ],
+    [
+     795.26,
+     796.881,
+     "Pause and decide."
+    ]
+   ],
+   "end": 796.881,
+   "ask": {
+    "q": "Your hedge was written by AIG, which was just downgraded and wrote the same protection for many banks. How do you treat the position?",
+    "at": 796.881,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 806.631,
+   "sents": [
+    [
+     806.631,
+     810.087,
+     "The network view: treat the hedge as exposure to AIG."
+    ],
+    [
+     810.367,
+     816.618,
+     "Assume its failure would hit every bank it protected at once, and size the position as if it might be unhedged."
+    ]
+   ],
+   "end": 816.618
+  },
+  {
+   "start": 817.368,
+   "sents": [
+    [
+     817.368,
+     821.912,
+     "Saying nothing has changed misses that the hedge fails exactly when you need it."
+    ],
+    [
+     822.192,
+     829.957,
+     "And trusting AIG to absorb its own losses because it's huge is the too-big-to-fail view, the one this lesson is about getting past."
+    ]
+   ],
+   "end": 829.957
+  },
+  {
+   "start": 830.707,
+   "sents": [
+    [
+     830.707,
+     834.91,
+     "In the end, the bank counterparties were paid the full value of their protection."
+    ],
+    [
+     835.19,
+     839.073,
+     "Their hedges held because of the rescue, not because of AIG."
+    ]
+   ],
+   "end": 839.073
+  },
+  {
+   "start": 840.373,
+   "sents": [
+    [
+     840.373,
+     843.53,
+     "AIG also shows where the simple model breaks."
+    ],
+    [
+     843.81,
+     846.562,
+     "In our cascade the impact factors are fixed."
+    ],
+    [
+     846.842,
+     850.831,
+     "At AIG, the edges were contingent: they changed with events."
+    ]
+   ],
+   "end": 850.831
+  },
+  {
+   "start": 851.581,
+   "sents": [
+    [
+     851.581,
+     856.701,
+     "The collateral it owed jumped with every fall in the bonds' value and with its own downgrade."
+    ],
+    [
+     856.981,
+     859.883,
+     "So the weights grew exactly as distress rose."
+    ]
+   ],
+   "end": 859.883
+  },
+  {
+   "start": 860.633,
+   "sents": [
+    [
+     860.633,
+     863.363,
+     "And the first thing to travel wasn't a default."
+    ],
+    [
+     863.643,
+     868.294,
+     "It was cash, demanded immediately, which drained AIG before it ever failed."
+    ],
+    [
+     868.574,
+     872.713,
+     "The rehypothecation class shows how collateral calls travel as cash."
+    ]
+   ],
+   "end": 872.713
+  },
+  {
+   "start": 873.463,
+   "sents": [
+    [
+     873.463,
+     876.449,
+     "Nobody could run the cascade beforehand, either."
+    ],
+    [
+     876.729,
+     881.7,
+     "The swap exposures were private contracts that no single supervisor saw in full."
+    ],
+    [
+     881.98,
+     887.015,
+     "And because the rescue stopped the cascade, AIG's real DebtRank was never observed."
+    ]
+   ],
+   "end": 887.015
+  },
+  {
+   "start": 888.315,
+   "sents": [
+    [
+     888.315,
+     897.147,
+     "In practice, Battiston and colleagues' 2012 paper applied DebtRank to Federal Reserve data on emergency lending during the crisis."
+    ],
+    [
+     897.427,
+     901.8,
+     "A handful of institutions were far more central than their size suggested."
+    ]
+   ],
+   "end": 901.8
+  },
+  {
+   "start": 902.55,
+   "sents": [
+    [
+     902.55,
+     910.891,
+     "Since then, versions of it feed into stress tests, extra capital charges for the biggest global banks, and monitoring of bank-to-bank networks."
+    ],
+    [
+     911.171,
+     915.097,
+     "It is a regulator's tool, and it is not part of any strategy here."
+    ]
+   ],
+   "end": 915.097
+  },
+  {
+   "start": 915.847,
+   "sents": [
+    [
+     915.847,
+     920.049,
+     "Pitfall one: a correlation network says two things tend to move together."
+    ],
+    [
+     920.329,
+     924.148,
+     "An exposure network says if one fails, the other loses money."
+    ],
+    [
+     924.428,
+     928.823,
+     "Running a cascade over correlations treats co-movement as a loss channel."
+    ],
+    [
+     929.103,
+     930.895,
+     "That's a category error."
+    ]
+   ],
+   "end": 930.895
+  },
+  {
+   "start": 931.645,
+   "sents": [
+    [
+     931.645,
+     934.141,
+     "Pitfall two: here's a self-test question."
+    ],
+    [
+     934.421,
+     939.967,
+     "What stops anyone outside a regulator from running a real DebtRank on a real banking system?"
+    ],
+    [
+     940.247,
+     941.869,
+     "Pause and decide."
+    ]
+   ],
+   "end": 941.869,
+   "ask": {
+    "q": "What is the practical obstacle to anyone outside a regulator running a genuine DebtRank?",
+    "at": 941.869,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 949.619,
+   "sents": [
+    [
+     949.619,
+     950.707,
+     "The data."
+    ],
+    [
+     950.987,
+     955.808,
+     "You need exactly how much each bank is exposed to every other, against its capital."
+    ],
+    [
+     956.088,
+     959.48,
+     "That's confidential, reported only to regulators."
+    ],
+    [
+     959.76,
+     962.683,
+     "Understanding the algorithm doesn't help without it."
+    ]
+   ],
+   "end": 962.683
+  },
+  {
+   "start": 963.433,
+   "sents": [
+    [
+     963.433,
+     967.166,
+     "Pitfalls three and four: our rule is a teaching simplification."
+    ],
+    [
+     967.446,
+     975.553,
+     "And everything depends on the impact factors, which rest on assumptions, like how much is lost in a default and whether fire sales are counted."
+    ],
+    [
+     975.833,
+     979.075,
+     "Different reasonable choices can reorder the ranking."
+    ]
+   ],
+   "end": 979.075
+  },
+  {
+   "start": 980.375,
+   "sents": [
+    [
+     980.375,
+     982.743,
+     "What has this desk built or tested?"
+    ],
+    [
+     983.023,
+     984.965,
+     "DebtRank itself: nothing."
+    ],
+    [
+     985.245,
+     991.303,
+     "The desk has no exposure-network data, and the bilateral data it needs is held by regulators."
+    ]
+   ],
+   "end": 991.303
+  },
+  {
+   "start": 992.053,
+   "sents": [
+    [
+     992.053,
+     999.243,
+     "The lesson lists one idea as not tested here: that stress at a highly connected bank warns that markets will run wider next."
+    ],
+    [
+     999.523,
+     1003.896,
+     "The evidence ledger has no entry for it, so the lesson's box is still current."
+    ]
+   ],
+   "end": 1003.896
+  },
+  {
+   "start": 1004.646,
+   "sents": [
+    [
+     1004.646,
+     1018.662,
+     "The lesson sketches how it could be tested: days when a big-bank share index falls at least three standard deviations more than the S&P 500, then the next five sessions' range on SPX500 and EUR/USD, against matched control days."
+    ],
+    [
+     1018.942,
+     1021.843,
+     "Even a pass would test the proxy, not the network."
+    ]
+   ],
+   "end": 1021.843
+  },
+  {
+   "start": 1022.593,
+   "sents": [
+    [
+     1022.593,
+     1028.545,
+     "The nearest thing in the ledger is a different kind of network, built from how ten markets' ranges move together."
+    ],
+    [
+     1028.825,
+     1035.631,
+     "That one was tested, and it didn't predict the next day's range once VIX, correlation and recent ranges were in."
+    ],
+    [
+     1035.911,
+     1040.647,
+     "That's a co-movement network, not an exposure one, exactly the pitfall from before."
+    ]
+   ],
+   "end": 1040.647
+  },
+  {
+   "start": 1041.947,
+   "sents": [
+    [
+     1041.947,
+     1043.163,
+     "Let's recap."
+    ],
+    [
+     1043.443,
+     1046.024,
+     "Systemic risk is a network problem."
+    ],
+    [
+     1046.304,
+     1053.28,
+     "Banks are nodes, exposures are edges, and the impact factor is the share of capital one bank loses if another fails."
+    ]
+   ],
+   "end": 1053.28
+  },
+  {
+   "start": 1054.03,
+   "sents": [
+    [
+     1054.03,
+     1060.345,
+     "DebtRank passes only the newest distress along each edge, round by round, capped at one, until it settles."
+    ],
+    [
+     1060.625,
+     1062.609,
+     "Then it adds up the damage."
+    ],
+    [
+     1062.889,
+     1067.881,
+     "In our example, one failure of 1.00 caused 1.04 in the others."
+    ]
+   ],
+   "end": 1067.881
+  },
+  {
+   "start": 1068.631,
+   "sents": [
+    [
+     1068.631,
+     1070.273,
+     "And read it with care."
+    ],
+    [
+     1070.553,
+     1077.017,
+     "Real edges move with events, the data is held by regulators, and it's a stability tool, not a trading signal."
+    ]
+   ],
+   "end": 1077.017
+  },
+  {
+   "start": 1077.767,
+   "sents": [
+    [
+     1077.767,
+     1083.485,
+     "The full lesson has the live two-round calculator, three practice rounds and the AIG drill."
+    ],
+    [
+     1083.765,
+     1085.194,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1085.194
+  }
+ ]
+}

@@ -1,0 +1,1848 @@
+{
+ "slug": "primer-probability",
+ "hash": "acbf2dcc",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1099.47,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.8,
+     "Before you roll a die, you don't know what number will come up."
+    ],
+    [
+     6.08,
+     8.149,
+     "But you already know a lot about it."
+    ]
+   ],
+   "end": 8.149
+  },
+  {
+   "start": 8.899,
+   "sents": [
+    [
+     8.899,
+     11.779,
+     "A number you don't know yet, with rules you do know."
+    ],
+    [
+     12.059,
+     15.771,
+     "That is exactly what mathematicians call a random variable."
+    ]
+   ],
+   "end": 15.771
+  },
+  {
+   "start": 16.521,
+   "sents": [
+    [
+     16.521,
+     19.188,
+     "Tomorrow's weather is the same kind of thing."
+    ],
+    [
+     19.468,
+     22.604,
+     "So is tomorrow's move in the euro against the dollar."
+    ],
+    [
+     22.884,
+     25.295,
+     "You can't know the exact value today."
+    ],
+    [
+     25.575,
+     30.631,
+     "But you can describe its rules: usually small, centred near zero, now and then large."
+    ]
+   ],
+   "end": 30.631
+  },
+  {
+   "start": 31.381,
+   "sents": [
+    [
+     31.381,
+     39.722,
+     "In this class we'll build five ideas on top of that: expectation, variance, independence, the law of large numbers, and the central limit theorem."
+    ],
+    [
+     40.002,
+     42.093,
+     "No maths background needed."
+    ]
+   ],
+   "end": 42.093
+  },
+  {
+   "start": 43.393,
+   "sents": [
+    [
+     43.393,
+     45.419,
+     "Let's start at the ground floor."
+    ],
+    [
+     45.699,
+     49.241,
+     "The sample space is the list of every possible outcome."
+    ],
+    [
+     49.521,
+     52.038,
+     "It's written with the Greek letter omega."
+    ]
+   ],
+   "end": 52.038
+  },
+  {
+   "start": 52.788,
+   "sents": [
+    [
+     52.788,
+     55.817,
+     "An event is any group of outcomes you care about."
+    ],
+    [
+     56.097,
+     59.66,
+     "The die shows an even number is the event two, four, six."
+    ]
+   ],
+   "end": 59.66
+  },
+  {
+   "start": 60.41,
+   "sents": [
+    [
+     60.41,
+     64.293,
+     "A probability gives every event a number between 0 and 1."
+    ],
+    [
+     64.573,
+     67.751,
+     "0 means it can't happen, and 1 means it is certain."
+    ],
+    [
+     68.031,
+     73.087,
+     "The even event covers three faces out of six, so its probability is one half."
+    ]
+   ],
+   "end": 73.087
+  },
+  {
+   "start": 73.837,
+   "sents": [
+    [
+     73.837,
+     76.739,
+     "And every probability follows just three rules."
+    ],
+    [
+     77.019,
+     78.832,
+     "It is never negative."
+    ],
+    [
+     79.112,
+     83.571,
+     "The whole sample space has probability 1, because something always happens."
+    ],
+    [
+     83.851,
+     87.264,
+     "And for two events that can't overlap, you add their chances."
+    ],
+    [
+     87.544,
+     91.192,
+     "Everything else in probability is built from these three rules."
+    ]
+   ],
+   "end": 91.192
+  },
+  {
+   "start": 92.492,
+   "sents": [
+    [
+     92.492,
+     96.055,
+     "A random variable takes each outcome and gives it a number."
+    ],
+    [
+     96.335,
+     98.895,
+     "We write it with a capital letter, like X."
+    ]
+   ],
+   "end": 98.895
+  },
+  {
+   "start": 99.645,
+   "sents": [
+    [
+     99.645,
+     103.698,
+     "The simplest one just reads the face: roll a four, and X is four."
+    ],
+    [
+     103.978,
+     108.415,
+     "But X could just as well be 1 if the roll is even and 0 if it's odd."
+    ]
+   ],
+   "end": 108.415
+  },
+  {
+   "start": 109.165,
+   "sents": [
+    [
+     109.165,
+     114.243,
+     "Or, in a market, X could be tomorrow's percentage return of the euro against the dollar."
+    ],
+    [
+     114.523,
+     120.965,
+     "The random variable is the bridge from something that happens in the world to a number you can do arithmetic on."
+    ]
+   ],
+   "end": 120.965
+  },
+  {
+   "start": 121.715,
+   "sents": [
+    [
+     121.715,
+     123.529,
+     "They come in two flavours."
+    ],
+    [
+     123.809,
+     127.99,
+     "Discrete ones have a list of values, like a die face, or win and lose."
+    ],
+    [
+     128.27,
+     132.046,
+     "Continuous ones can take any value in a range, like a return."
+    ],
+    [
+     132.326,
+     136.465,
+     "This class sticks to the discrete kind, because the sums are easy to see."
+    ]
+   ],
+   "end": 136.465
+  },
+  {
+   "start": 137.215,
+   "sents": [
+    [
+     137.215,
+     139.391,
+     "Here's a question from the lesson."
+    ],
+    [
+     139.671,
+     143.255,
+     "Is the outcome of a die roll itself the random variable?"
+    ],
+    [
+     143.535,
+     145.305,
+     "Or is something missing?"
+    ],
+    [
+     145.585,
+     147.207,
+     "Pause and decide."
+    ]
+   ],
+   "end": 147.207,
+   "ask": {
+    "q": "Is “the outcome of a die roll” the random variable itself, or is something missing?",
+    "at": 147.207,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 154.957,
+   "sents": [
+    [
+     154.957,
+     156.962,
+     "Something's missing: the rule."
+    ],
+    [
+     157.242,
+     160.826,
+     "The outcome is the event in the world, which face lands up."
+    ],
+    [
+     161.106,
+     164.669,
+     "The random variable is the rule that turns it into a number."
+    ],
+    [
+     164.949,
+     169.727,
+     "For a plain die they look the same, but the even-or-odd rule shows they are different things."
+    ]
+   ],
+   "end": 169.727
+  },
+  {
+   "start": 171.027,
+   "sents": [
+    [
+     171.027,
+     176.361,
+     "The first summary number is the expectation, also called the expected value, or the mean."
+    ],
+    [
+     176.641,
+     178.475,
+     "It answers one question."
+    ],
+    [
+     178.755,
+     182.915,
+     "If I could repeat this a huge number of times, what would the average be?"
+    ]
+   ],
+   "end": 182.915
+  },
+  {
+   "start": 183.665,
+   "sents": [
+    [
+     183.665,
+     186.353,
+     "Here's how it's built, one piece at a time."
+    ],
+    [
+     186.633,
+     188.788,
+     "Start with each possible value."
+    ],
+    [
+     189.068,
+     190.924,
+     "Call one of them x i."
+    ]
+   ],
+   "end": 190.924
+  },
+  {
+   "start": 191.674,
+   "sents": [
+    [
+     191.674,
+     194.575,
+     "Multiply each value by its probability."
+    ],
+    [
+     194.855,
+     197.415,
+     "That probability is the value's weight."
+    ]
+   ],
+   "end": 197.415
+  },
+  {
+   "start": 198.165,
+   "sents": [
+    [
+     198.165,
+     200.341,
+     "Then add all those products up."
+    ],
+    [
+     200.621,
+     203.523,
+     "The big Greek S, sigma, just means add them all."
+    ]
+   ],
+   "end": 203.523
+  },
+  {
+   "start": 204.273,
+   "sents": [
+    [
+     204.273,
+     209.137,
+     "So it's a weighted average, like a grade average where some courses count more than others."
+    ],
+    [
+     209.417,
+     214.217,
+     "Here the weights are probabilities, and the rules make sure they add up to exactly 1."
+    ],
+    [
+     214.497,
+     219.574,
+     "And when every outcome is equally likely, it's just the ordinary average you already know."
+    ]
+   ],
+   "end": 219.574
+  },
+  {
+   "start": 220.874,
+   "sents": [
+    [
+     220.874,
+     222.879,
+     "Let's use it on a fair die."
+    ],
+    [
+     223.159,
+     225.677,
+     "Each face has probability one sixth."
+    ],
+    [
+     225.957,
+     228.303,
+     "Here they are as six equal bars."
+    ]
+   ],
+   "end": 228.303
+  },
+  {
+   "start": 229.053,
+   "sents": [
+    [
+     229.053,
+     231.912,
+     "Multiply each face by one sixth and add."
+    ],
+    [
+     232.192,
+     236.395,
+     "That's 1 plus 2 plus 3, all the way to 6, which makes 21."
+    ],
+    [
+     236.675,
+     239.469,
+     "Divided by 6, that's 3.5."
+    ]
+   ],
+   "end": 239.469
+  },
+  {
+   "start": 240.219,
+   "sents": [
+    [
+     240.219,
+     243.846,
+     "Notice that you can never actually roll a 3.5."
+    ],
+    [
+     244.126,
+     248.819,
+     "The expectation is the long-run average, not the most likely single result."
+    ],
+    [
+     249.099,
+     251.873,
+     "Think of it as the balance point of the bars."
+    ]
+   ],
+   "end": 251.873
+  },
+  {
+   "start": 252.623,
+   "sents": [
+    [
+     252.623,
+     255.609,
+     "And the even-or-odd random variable from before?"
+    ],
+    [
+     255.889,
+     259.025,
+     "It's 1 half of the time and 0 the other half."
+    ],
+    [
+     259.305,
+     264.255,
+     "So its expectation is one half, which is simply the chance of rolling an even number."
+    ]
+   ],
+   "end": 264.255
+  },
+  {
+   "start": 265.555,
+   "sents": [
+    [
+     265.555,
+     268.136,
+     "The expectation tells you where the middle is."
+    ],
+    [
+     268.416,
+     273.259,
+     "Variance answers a different question: how far do things usually wander from the middle?"
+    ],
+    [
+     273.539,
+     277.571,
+     "A die that always landed on the same face would have zero variance."
+    ]
+   ],
+   "end": 277.571
+  },
+  {
+   "start": 278.321,
+   "sents": [
+    [
+     278.321,
+     279.942,
+     "Here's the recipe."
+    ],
+    [
+     280.222,
+     282.718,
+     "Take each value's distance from the mean."
+    ]
+   ],
+   "end": 282.718
+  },
+  {
+   "start": 283.468,
+   "sents": [
+    [
+     283.468,
+     287.5,
+     "Square it, so that distances below and above both count as positive."
+    ]
+   ],
+   "end": 287.5
+  },
+  {
+   "start": 288.25,
+   "sents": [
+    [
+     288.25,
+     293.221,
+     "Then take the probability-weighted average of those squares, with the same E as before."
+    ]
+   ],
+   "end": 293.221
+  },
+  {
+   "start": 293.971,
+   "sents": [
+    [
+     293.971,
+     300.008,
+     "For the die, face 1 sits 2.5 below the mean, and 2.5 squared is 6.25."
+    ],
+    [
+     300.288,
+     305.173,
+     "Face 3 is only 0.5 away, so its square is just 0.25."
+    ],
+    [
+     305.453,
+     307.651,
+     "The far faces count much more."
+    ]
+   ],
+   "end": 307.651
+  },
+  {
+   "start": 308.401,
+   "sents": [
+    [
+     308.401,
+     312.838,
+     "Each face has weight one sixth, so add the six squares and divide by 6."
+    ],
+    [
+     313.118,
+     317.513,
+     "That's 17.5 divided by 6, about 2.92."
+    ]
+   ],
+   "end": 317.513
+  },
+  {
+   "start": 318.263,
+   "sents": [
+    [
+     318.263,
+     322.465,
+     "It's the same idea as the sample variance in the statistics primer."
+    ],
+    [
+     322.745,
+     325.476,
+     "That one is computed from data you've seen."
+    ],
+    [
+     325.756,
+     330.961,
+     "This one is the true fact about the random variable that the data is trying to estimate."
+    ]
+   ],
+   "end": 330.961
+  },
+  {
+   "start": 332.261,
+   "sents": [
+    [
+     332.261,
+     334.949,
+     "There's a shortcut that gives the same answer."
+    ],
+    [
+     335.229,
+     339.219,
+     "The expectation of the square, minus the square of the expectation."
+    ]
+   ],
+   "end": 339.219
+  },
+  {
+   "start": 339.969,
+   "sents": [
+    [
+     339.969,
+     344.619,
+     "First square every face: 1, 4, 9, 16, 25 and 36."
+    ],
+    [
+     344.899,
+     349.891,
+     "Average them: 91 divided by 6, which is about 15.17."
+    ]
+   ],
+   "end": 349.891
+  },
+  {
+   "start": 350.641,
+   "sents": [
+    [
+     350.641,
+     354.844,
+     "Then subtract 3.5 squared, which is 12.25."
+    ],
+    [
+     355.124,
+     357.684,
+     "That leaves about 2.92 again."
+    ],
+    [
+     357.964,
+     359.884,
+     "Same answer, fewer steps."
+    ]
+   ],
+   "end": 359.884
+  },
+  {
+   "start": 360.634,
+   "sents": [
+    [
+     360.634,
+     362.597,
+     "Why does the shortcut work?"
+    ],
+    [
+     362.877,
+     368.061,
+     "Expand the square in the first formula and tidy up, and you get this one, so they always agree."
+    ],
+    [
+     368.341,
+     373.759,
+     "It only needs two averages, of X and of X squared, instead of going back through every distance."
+    ]
+   ],
+   "end": 373.759
+  },
+  {
+   "start": 374.509,
+   "sents": [
+    [
+     374.509,
+     377.944,
+     "Variance comes in awkward units, die faces squared."
+    ],
+    [
+     378.224,
+     381.637,
+     "So take its square root, and you're back in ordinary units."
+    ],
+    [
+     381.917,
+     385.971,
+     "That's the standard deviation, sigma: about 1.71."
+    ],
+    [
+     386.251,
+     390.773,
+     "One roll typically lands about 1.71 away from 3.5."
+    ]
+   ],
+   "end": 390.773
+  },
+  {
+   "start": 392.073,
+   "sents": [
+    [
+     392.073,
+     393.332,
+     "Next idea."
+    ],
+    [
+     393.612,
+     398.284,
+     "Two events are independent when knowing about one tells you nothing new about the other."
+    ],
+    [
+     398.564,
+     400.185,
+     "Flip a coin twice."
+    ],
+    [
+     400.465,
+     405.031,
+     "The first landing heads doesn't make the second any more or less likely to be heads."
+    ]
+   ],
+   "end": 405.031
+  },
+  {
+   "start": 405.781,
+   "sents": [
+    [
+     405.781,
+     410.431,
+     "Formally, the chance that both happen equals their two chances multiplied together."
+    ]
+   ],
+   "end": 410.431
+  },
+  {
+   "start": 411.181,
+   "sents": [
+    [
+     411.181,
+     414.701,
+     "For two heads, that's one half times one half: one quarter."
+    ],
+    [
+     414.981,
+     416.261,
+     "You can check it."
+    ],
+    [
+     416.541,
+     420.403,
+     "The four outcomes are equally likely, and two heads is one of them."
+    ]
+   ],
+   "end": 420.403
+  },
+  {
+   "start": 421.153,
+   "sents": [
+    [
+     421.153,
+     425.697,
+     "Another way to say it: once you know B happened, your chance for A doesn't move at all."
+    ]
+   ],
+   "end": 425.697
+  },
+  {
+   "start": 426.447,
+   "sents": [
+    [
+     426.447,
+     427.727,
+     "Now the weather."
+    ],
+    [
+     428.007,
+     432.636,
+     "A hot, sunny day today does make tomorrow more likely to be hot and sunny too."
+    ],
+    [
+     432.916,
+     435.348,
+     "So weather days are not independent."
+    ]
+   ],
+   "end": 435.348
+  },
+  {
+   "start": 436.648,
+   "sents": [
+    [
+     436.648,
+     438.973,
+     "Here's another question from the lesson."
+    ],
+    [
+     439.253,
+     444.331,
+     "What's a concrete example of market data breaking independence, the way the weather does?"
+    ],
+    [
+     444.611,
+     445.955,
+     "Pause and think."
+    ]
+   ],
+   "end": 445.955,
+   "ask": {
+    "q": "What's a concrete example of market data breaking independence, the way the weather does?",
+    "at": 445.955,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 453.705,
+   "sents": [
+    [
+     453.705,
+     456.201,
+     "The answer is volatility clustering."
+    ],
+    [
+     456.481,
+     459.83,
+     "A big move today makes a big move tomorrow more likely."
+    ],
+    [
+     460.11,
+     463.118,
+     "And calm periods tend to be followed by more calm."
+    ]
+   ],
+   "end": 463.118
+  },
+  {
+   "start": 463.868,
+   "sents": [
+    [
+     463.868,
+     466.641,
+     "These two are simulated, just to show the look."
+    ],
+    [
+     466.921,
+     470.697,
+     "The top one is fair coin-flip style: every day a fresh draw."
+    ],
+    [
+     470.977,
+     475.436,
+     "The bottom one has quiet stretches and wild bunches, like real returns."
+    ]
+   ],
+   "end": 475.436
+  },
+  {
+   "start": 476.186,
+   "sents": [
+    [
+     476.186,
+     483.93,
+     "This matters because the next two big ideas, the law of large numbers and the central limit theorem, both quietly assume independence."
+    ],
+    [
+     484.21,
+     491.655,
+     "And with market data, that assumption breaks down worst during the volatility spikes, exactly when getting it right matters most."
+    ]
+   ],
+   "end": 491.655
+  },
+  {
+   "start": 492.955,
+   "sents": [
+    [
+     492.955,
+     496.411,
+     "Why is a casino calm about any single hand of cards?"
+    ],
+    [
+     496.691,
+     503.07,
+     "Because it knows that over enough hands, the average result gets closer and closer to the true expected average."
+    ],
+    [
+     503.35,
+     506.465,
+     "Any one game is pure luck, but the long run is not."
+    ]
+   ],
+   "end": 506.465
+  },
+  {
+   "start": 507.215,
+   "sents": [
+    [
+     507.215,
+     509.305,
+     "That's the law of large numbers."
+    ],
+    [
+     509.585,
+     513.852,
+     "Take n independent draws and average them, and call that X bar n."
+    ],
+    [
+     514.132,
+     518.313,
+     "As n grows without limit, X bar n heads to the true expectation."
+    ]
+   ],
+   "end": 518.313
+  },
+  {
+   "start": 519.063,
+   "sents": [
+    [
+     519.063,
+     523.607,
+     "Here's one person rolling a die a thousand times, keeping a running average."
+    ],
+    [
+     523.887,
+     526.042,
+     "After ten rolls it's way off."
+    ],
+    [
+     526.322,
+     529.053,
+     "Then it settles down onto 3.5."
+    ]
+   ],
+   "end": 529.053
+  },
+  {
+   "start": 529.803,
+   "sents": [
+    [
+     529.803,
+     532.533,
+     "The gap shrinks reliably, not just hopefully."
+    ],
+    [
+     532.813,
+     536.568,
+     "That's the formal reason the house always wins in the long run."
+    ]
+   ],
+   "end": 536.568
+  },
+  {
+   "start": 537.868,
+   "sents": [
+    [
+     537.868,
+     539.852,
+     "But read the promise carefully."
+    ],
+    [
+     540.132,
+     542.692,
+     "It says the average gets there eventually."
+    ],
+    [
+     542.972,
+     547.687,
+     "It says nothing about how close you are after five rolls, or after twenty trades."
+    ]
+   ],
+   "end": 547.687
+  },
+  {
+   "start": 548.437,
+   "sents": [
+    [
+     548.437,
+     551.445,
+     "Here are eight people, each rolling thirty times."
+    ],
+    [
+     551.725,
+     555.138,
+     "After five rolls their averages are all over the place."
+    ]
+   ],
+   "end": 555.138
+  },
+  {
+   "start": 555.888,
+   "sents": [
+    [
+     555.888,
+     558.811,
+     "The spread of an average does shrink as n grows."
+    ],
+    [
+     559.091,
+     562.504,
+     "Its variance is one die's variance divided by n."
+    ],
+    [
+     562.784,
+     568.437,
+     "For thirty rolls, 2.92 divided by 30 is about 0.097."
+    ]
+   ],
+   "end": 568.437
+  },
+  {
+   "start": 569.187,
+   "sents": [
+    [
+     569.187,
+     573.838,
+     "So a twenty-trade backtest can easily sit far from a strategy's true average."
+    ],
+    [
+     574.118,
+     579.302,
+     "That's why this site asks for at least thirty out-of-sample trades before trusting a result."
+    ],
+    [
+     579.582,
+     581.353,
+     "Thirty isn't magic."
+    ],
+    [
+     581.633,
+     586.539,
+     "It's a practical floor, so that a handful of lucky or unlucky trades can't dominate."
+    ]
+   ],
+   "end": 586.539
+  },
+  {
+   "start": 587.839,
+   "sents": [
+    [
+     587.839,
+     589.909,
+     "Let's put numbers on the spread."
+    ],
+    [
+     590.189,
+     595.01,
+     "The standard deviation of an average is sigma divided by the square root of n."
+    ],
+    [
+     595.29,
+     601.754,
+     "With 5 rolls, that's 1.71 divided by the square root of 5, about 0.76."
+    ]
+   ],
+   "end": 601.754
+  },
+  {
+   "start": 602.504,
+   "sents": [
+    [
+     602.504,
+     606.557,
+     "Now average four times as many rolls, 20 instead of 5."
+    ],
+    [
+     606.837,
+     608.693,
+     "What does that spread become?"
+    ],
+    [
+     608.973,
+     610.893,
+     "Pause and lock in a guess."
+    ]
+   ],
+   "end": 610.893,
+   "ask": {
+    "q": "With 5 rolls the average has σ ≈ 0.76. Average 20 rolls instead. What does σ become?",
+    "at": 610.893,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 618.643,
+   "sents": [
+    [
+     618.643,
+     620.542,
+     "About 0.38."
+    ],
+    [
+     620.822,
+     624.961,
+     "Four times the draws only halves the spread, because of the square root."
+    ],
+    [
+     625.241,
+     627.843,
+     "To halve it again, you'd need 80 draws."
+    ]
+   ],
+   "end": 627.843
+  },
+  {
+   "start": 629.143,
+   "sents": [
+    [
+     629.143,
+     631.021,
+     "Now a stranger fact."
+    ],
+    [
+     631.301,
+     634.757,
+     "The law of large numbers tells you where the average ends up."
+    ],
+    [
+     635.037,
+     639.133,
+     "The central limit theorem tells you the shape of the average along the way."
+    ]
+   ],
+   "end": 639.133
+  },
+  {
+   "start": 639.883,
+   "sents": [
+    [
+     639.883,
+     641.483,
+     "Start with one roll."
+    ],
+    [
+     641.763,
+     644.472,
+     "It's flat: every face is equally likely."
+    ],
+    [
+     644.752,
+     646.245,
+     "Nothing like a bell."
+    ]
+   ],
+   "end": 646.245
+  },
+  {
+   "start": 646.995,
+   "sents": [
+    [
+     646.995,
+     650.942,
+     "Average five rolls, and the shape already bends into a hump in the middle."
+    ]
+   ],
+   "end": 650.942
+  },
+  {
+   "start": 651.692,
+   "sents": [
+    [
+     651.692,
+     655.895,
+     "Average thirty, and it's a tall, narrow bell centred on 3.5."
+    ],
+    [
+     656.175,
+     659.759,
+     "These curves are computed exactly from the die, not sketched."
+    ]
+   ],
+   "end": 659.759
+  },
+  {
+   "start": 660.509,
+   "sents": [
+    [
+     660.509,
+     662.151,
+     "It's like mixing paints."
+    ],
+    [
+     662.431,
+     668.533,
+     "However odd each colour is on its own, mix enough of them together and you tend to get the same smooth grey."
+    ]
+   ],
+   "end": 668.533
+  },
+  {
+   "start": 669.833,
+   "sents": [
+    [
+     669.833,
+     671.987,
+     "Here's the theorem written down."
+    ],
+    [
+     672.267,
+     675.937,
+     "For large n, the average is roughly a normal distribution."
+    ],
+    [
+     676.217,
+     678.585,
+     "N stands for normal, the bell curve."
+    ]
+   ],
+   "end": 678.585
+  },
+  {
+   "start": 679.335,
+   "sents": [
+    [
+     679.335,
+     683.772,
+     "Its centre is the expectation, the same 3.5 as one roll."
+    ]
+   ],
+   "end": 683.772
+  },
+  {
+   "start": 684.522,
+   "sents": [
+    [
+     684.522,
+     690.154,
+     "Its variance is one roll's variance divided by n, so the bell gets narrower as n grows."
+    ],
+    [
+     690.434,
+     695.895,
+     "For 5 rolls, that's 2.92 divided by 5, about 0.583."
+    ],
+    [
+     696.175,
+     699.311,
+     "For 30 rolls, about 0.097."
+    ]
+   ],
+   "end": 699.311
+  },
+  {
+   "start": 700.061,
+   "sents": [
+    [
+     700.061,
+     702.365,
+     "And the shape of one draw doesn't matter."
+    ],
+    [
+     702.645,
+     705.12,
+     "It can be flat, lopsided, or lumpy."
+    ],
+    [
+     705.4,
+     710.051,
+     "It just needs a finite mean, a finite variance, and draws that are independent."
+    ]
+   ],
+   "end": 710.051
+  },
+  {
+   "start": 710.801,
+   "sents": [
+    [
+     710.801,
+     712.721,
+     "A question from the lesson."
+    ],
+    [
+     713.001,
+     717.417,
+     "What's the difference between the law of large numbers and the central limit theorem?"
+    ],
+    [
+     717.697,
+     719.83,
+     "What does each one actually promise?"
+    ],
+    [
+     720.11,
+     721.731,
+     "Pause and decide."
+    ]
+   ],
+   "end": 721.731,
+   "ask": {
+    "q": "Law of large numbers vs central limit theorem: what does each one promise?",
+    "at": 721.731,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 729.481,
+   "sents": [
+    [
+     729.481,
+     734.943,
+     "The law of large numbers is about where the average ends up: one number, the true expectation."
+    ],
+    [
+     735.223,
+     744.268,
+     "The central limit theorem is about the shape of the uncertainty that's left on the way: a bell, centred on the expectation, with variance shrinking as one over n."
+    ],
+    [
+     744.548,
+     747.684,
+     "Neither one promises how close you are at a small n."
+    ]
+   ],
+   "end": 747.684
+  },
+  {
+   "start": 748.984,
+   "sents": [
+    [
+     748.984,
+     753.016,
+     "Here's why this matters even if you never add anything up yourself."
+    ],
+    [
+     753.296,
+     757.136,
+     "A day's return is built from lots of small trades added together."
+    ],
+    [
+     757.416,
+     761.043,
+     "A portfolio's return is many positions added together."
+    ]
+   ],
+   "end": 761.043
+  },
+  {
+   "start": 761.793,
+   "sents": [
+    [
+     761.793,
+     765.014,
+     "The adding already happened, before you ever see the number."
+    ],
+    [
+     765.294,
+     769.475,
+     "That's why so many things in nature and markets look roughly bell-shaped."
+    ],
+    [
+     769.755,
+     772.763,
+     "It's not that every ingredient is secretly normal."
+    ]
+   ],
+   "end": 772.763
+  },
+  {
+   "start": 773.513,
+   "sents": [
+    [
+     773.513,
+     775.519,
+     "And that's the trap to avoid."
+    ],
+    [
+     775.799,
+     779.703,
+     "The average of many die rolls looks normal, but one roll is flat."
+    ],
+    [
+     779.983,
+     782.649,
+     "The theorem is about sums and averages."
+    ],
+    [
+     782.929,
+     786.087,
+     "It says nothing about the pieces themselves being normal."
+    ]
+   ],
+   "end": 786.087
+  },
+  {
+   "start": 787.387,
+   "sents": [
+    [
+     787.387,
+     789.733,
+     "These ideas aren't just for traders."
+    ],
+    [
+     790.013,
+     792.808,
+     "The same maths runs four quite different jobs."
+    ]
+   ],
+   "end": 792.808
+  },
+  {
+   "start": 793.558,
+   "sents": [
+    [
+     793.558,
+     797.761,
+     "Insurers price a policy near the expected payout, plus a margin."
+    ],
+    [
+     798.041,
+     805.977,
+     "Across thousands of independent customers, the law of large numbers makes the average payout predictable, even though one customer isn't."
+    ]
+   ],
+   "end": 805.977
+  },
+  {
+   "start": 806.727,
+   "sents": [
+    [
+     806.727,
+     811.079,
+     "Factories measure a sample of parts and treat the average as roughly normal."
+    ],
+    [
+     811.359,
+     817.119,
+     "That's what makes a rule like flag anything more than 3 standard deviations from target meaningful."
+    ]
+   ],
+   "end": 817.119
+  },
+  {
+   "start": 817.869,
+   "sents": [
+    [
+     817.869,
+     821.026,
+     "A poll's margin of error comes from the same theorem."
+    ],
+    [
+     821.306,
+     826.618,
+     "Each person answers yes or no, a 0 or a 1, and the poll is the average of all of them."
+    ]
+   ],
+   "end": 826.618
+  },
+  {
+   "start": 827.368,
+   "sents": [
+    [
+     827.368,
+     832.403,
+     "And in finance, expectation and variance are the two inputs to building a portfolio."
+    ],
+    [
+     832.683,
+     841.237,
+     "The central limit theorem is the reason to start by treating a combined return as roughly normal, and then correct it, for fat tails, skew, and clustering."
+    ]
+   ],
+   "end": 841.237
+  },
+  {
+   "start": 842.537,
+   "sents": [
+    [
+     842.537,
+     845.823,
+     "Every trade is a bet on something that hasn't happened yet."
+    ],
+    [
+     846.103,
+     850.839,
+     "Without probability, you could list scenarios, but you couldn't put one number on a position."
+    ],
+    [
+     851.119,
+     858.969,
+     "Expectation itself began in 1654, with Pascal and Fermat splitting the stakes of an unfinished game."
+    ]
+   ],
+   "end": 858.969
+  },
+  {
+   "start": 859.719,
+   "sents": [
+    [
+     859.719,
+     865.607,
+     "In 1900, Louis Bachelier priced options on French government bonds as an expected payoff."
+    ]
+   ],
+   "end": 865.607
+  },
+  {
+   "start": 866.357,
+   "sents": [
+    [
+     866.357,
+     874.293,
+     "In 1978, Breeden and Litzenberger showed the reverse: option prices reveal the probabilities the market implies."
+    ]
+   ],
+   "end": 874.293
+  },
+  {
+   "start": 875.043,
+   "sents": [
+    [
+     875.043,
+     886.755,
+     "And between 1979 and 1981, Harrison and Kreps, then Harrison and Pliska, proved that if there's no free lunch, every derivative price is a discounted expectation."
+    ],
+    [
+     887.035,
+     889.659,
+     "That's how derivatives are still priced today."
+    ]
+   ],
+   "end": 889.659
+  },
+  {
+   "start": 890.959,
+   "sents": [
+    [
+     890.959,
+     893.114,
+     "Imagine you run a quant fund."
+    ],
+    [
+     893.394,
+     897.895,
+     "For several days running, your daily loss has been many standard deviations."
+    ],
+    [
+     898.175,
+     902.57,
+     "Your risk model treats each day as an independent draw from a bell curve."
+    ],
+    [
+     902.85,
+     906.498,
+     "On that model, even one such day should essentially never happen."
+    ]
+   ],
+   "end": 906.498
+  },
+  {
+   "start": 907.248,
+   "sents": [
+    [
+     907.248,
+     912.645,
+     "A colleague says: a streak like this is so unlikely it can't go on, so today has to be calm."
+    ],
+    [
+     912.925,
+     914.419,
+     "What do you conclude?"
+    ],
+    [
+     914.699,
+     916.32,
+     "Pause and decide."
+    ]
+   ],
+   "end": 916.32,
+   "ask": {
+    "q": "After several 'impossible' loss days in a row, is a calm day due?",
+    "at": 916.32,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 924.07,
+   "sents": [
+    [
+     924.07,
+     925.521,
+     "Nothing is due."
+    ],
+    [
+     925.801,
+     930.259,
+     "If the days really were independent, the past would say nothing about today."
+    ],
+    [
+     930.539,
+     933.803,
+     "And they aren't independent: big days come in bunches."
+    ],
+    [
+     934.083,
+     937.475,
+     "So the safer reading of a streak is that it may carry on."
+    ],
+    [
+     937.755,
+     941.766,
+     "Expect more turbulence, and cut size until volatility settles."
+    ]
+   ],
+   "end": 941.766
+  },
+  {
+   "start": 942.516,
+   "sents": [
+    [
+     942.516,
+     947.38,
+     "That's what happened in August 2007, in what was later called the quant quake."
+    ],
+    [
+     947.66,
+     956.321,
+     "Goldman Sachs's finance chief, David Viniar, was reported as saying they were seeing 25-standard deviation moves, several days in a row."
+    ],
+    [
+     956.601,
+     960.249,
+     "On independent bell-curve days that is essentially impossible."
+    ],
+    [
+     960.529,
+     965.991,
+     "A run of them is the signature of dependence between days, and fatter tails than the bell allows."
+    ]
+   ],
+   "end": 965.991
+  },
+  {
+   "start": 967.291,
+   "sents": [
+    [
+     967.291,
+     970.469,
+     "Let's gather the mistakes people make with these ideas."
+    ],
+    [
+     970.749,
+     975.101,
+     "Number one: assuming returns are independent because the theorem needs it."
+    ],
+    [
+     975.381,
+     978.709,
+     "Volatility clustering breaks that, worst in a crisis."
+    ]
+   ],
+   "end": 978.709
+  },
+  {
+   "start": 979.459,
+   "sents": [
+    [
+     979.459,
+     983.534,
+     "Number two: thinking the average looks normal, so the pieces must be normal."
+    ],
+    [
+     983.814,
+     985.67,
+     "One die roll is flat."
+    ]
+   ],
+   "end": 985.67
+  },
+  {
+   "start": 986.42,
+   "sents": [
+    [
+     986.42,
+     990.516,
+     "Number three: expecting the law of large numbers to work at a small n."
+    ],
+    [
+     990.796,
+     993.441,
+     "Twenty trades can sit far from the truth."
+    ]
+   ],
+   "end": 993.441
+  },
+  {
+   "start": 994.191,
+   "sents": [
+    [
+     994.191,
+     997.263,
+     "Number four: treating variance as the whole of risk."
+    ],
+    [
+     997.543,
+     1000.359,
+     "Variance punishes moves up and down equally."
+    ],
+    [
+     1000.639,
+     1005.887,
+     "For a lopsided strategy, like rare big losses, it can understate the risk that matters."
+    ],
+    [
+     1006.167,
+     1008.898,
+     "That's what skew and fat-tail measures are for."
+    ]
+   ],
+   "end": 1008.898
+  },
+  {
+   "start": 1010.198,
+   "sents": [
+    [
+     1010.198,
+     1012.886,
+     "This lesson has no desk test of its own."
+    ],
+    [
+     1013.166,
+     1017.049,
+     "It's the vocabulary underneath almost everything else on this site."
+    ]
+   ],
+   "end": 1017.049
+  },
+  {
+   "start": 1017.799,
+   "sents": [
+    [
+     1017.799,
+     1021.532,
+     "A backtest's expected profit and hit rate are expectations."
+    ],
+    [
+     1021.812,
+     1025.972,
+     "The odds of a rate move, read off interest-rate futures, are probabilities."
+    ],
+    [
+     1026.252,
+     1029.516,
+     "And the loss limits on a desk come from the chance of a loss."
+    ]
+   ],
+   "end": 1029.516
+  },
+  {
+   "start": 1030.266,
+   "sents": [
+    [
+     1030.266,
+     1034.81,
+     "And knowing when independence fails tells you when those numbers will mislead you."
+    ],
+    [
+     1035.09,
+     1042.322,
+     "A result built on twenty trades, or a model that assumes calm days are independent of wild ones, deserves suspicion."
+    ]
+   ],
+   "end": 1042.322
+  },
+  {
+   "start": 1043.072,
+   "sents": [
+    [
+     1043.072,
+     1045.184,
+     "It's maths, not a trading signal."
+    ],
+    [
+     1045.464,
+     1053.677,
+     "But every later lesson that says assume normality, or the average converges, is now a claim you can check instead of a phrase you take on faith."
+    ]
+   ],
+   "end": 1053.677
+  },
+  {
+   "start": 1054.977,
+   "sents": [
+    [
+     1054.977,
+     1056.193,
+     "Let's recap."
+    ],
+    [
+     1056.473,
+     1060.975,
+     "A random variable is a rule that turns uncertain outcomes into numbers."
+    ],
+    [
+     1061.255,
+     1070.001,
+     "Its expectation is the probability-weighted average, 3.5 for a die, and its variance is the weighted squared spread, about 2.92."
+    ]
+   ],
+   "end": 1070.001
+  },
+  {
+   "start": 1070.751,
+   "sents": [
+    [
+     1070.751,
+     1076.917,
+     "Averaging many independent draws pulls you to the expectation, and the spread shrinks with the square root of n."
+    ],
+    [
+     1077.197,
+     1080.354,
+     "The shape becomes a bell, whatever one draw looks like."
+    ]
+   ],
+   "end": 1080.354
+  },
+  {
+   "start": 1081.104,
+   "sents": [
+    [
+     1081.104,
+     1085.947,
+     "Both of those promises lean on independence, which markets break when it hurts most."
+    ],
+    [
+     1086.227,
+     1088.744,
+     "So assume roughly normal, then correct."
+    ]
+   ],
+   "end": 1088.744
+  },
+  {
+   "start": 1089.494,
+   "sents": [
+    [
+     1089.494,
+     1095.361,
+     "The full lesson has the worked example, a slider that grows the bell, and practice rounds with other dice."
+    ],
+    [
+     1095.641,
+     1097.07,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1097.07
+  }
+ ]
+}

@@ -1,0 +1,1883 @@
+{
+ "slug": "short-premium-risk-and-sizing",
+ "hash": "482390b7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1190.597,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.499,
+     "Picture a flood insurer."
+    ],
+    [
+     4.779,
+     9.941,
+     "It collects small premiums from thousands of households, and most years it pays out very little."
+    ]
+   ],
+   "end": 9.941
+  },
+  {
+   "start": 10.691,
+   "sents": [
+    [
+     10.691,
+     14.937,
+     "Its real risk is the one year a storm floods a whole region at once."
+    ],
+    [
+     15.217,
+     18.993,
+     "The claims arrive together, and dwarf many years of premiums."
+    ]
+   ],
+   "end": 18.993
+  },
+  {
+   "start": 19.743,
+   "sents": [
+    [
+     19.743,
+     25.183,
+     "A careful insurer decides how many policies to write by asking what the worst storm costs."
+    ],
+    [
+     25.463,
+     28.876,
+     "Not by asking how much cash a regulator lets it hold."
+    ]
+   ],
+   "end": 28.876
+  },
+  {
+   "start": 29.626,
+   "sents": [
+    [
+     29.626,
+     33.551,
+     "Selling an option is writing a small insurance policy on a price."
+    ],
+    [
+     33.831,
+     36.199,
+     "The premium is the credit you collect."
+    ],
+    [
+     36.479,
+     40.469,
+     "The storm is a big price move, a jump in volatility, or both."
+    ]
+   ],
+   "end": 40.469
+  },
+  {
+   "start": 41.769,
+   "sents": [
+    [
+     41.769,
+     49.043,
+     "We'll use the lesson's example all the way through: a short strangle on an index at 100, 45 days from expiry."
+    ],
+    [
+     49.323,
+     54.038,
+     "You sell a put with strike 95 and a call with strike 105."
+    ],
+    [
+     54.318,
+     57.39,
+     "The strike is the fixed price written into the option."
+    ]
+   ],
+   "end": 57.39
+  },
+  {
+   "start": 58.14,
+   "sents": [
+    [
+     58.14,
+     61.895,
+     "For that one strangle you collect $198."
+    ],
+    [
+     62.175,
+     66.612,
+     "If the index stays calm, both options expire worthless and you keep it all."
+    ]
+   ],
+   "end": 66.612
+  },
+  {
+   "start": 67.362,
+   "sents": [
+    [
+     67.362,
+     70.562,
+     "Now run the position through a set of bad scenarios."
+    ],
+    [
+     70.842,
+     74.767,
+     "The worst one loses $1,651."
+    ],
+    [
+     75.047,
+     77.629,
+     "That's about 8.4 times the credit."
+    ]
+   ],
+   "end": 77.629
+  },
+  {
+   "start": 78.379,
+   "sents": [
+    [
+     78.379,
+     82.539,
+     "So the gain is capped at the credit, and the loss is many times larger."
+    ],
+    [
+     82.819,
+     86.168,
+     "One bad night can wipe out about eight cycles of income."
+    ]
+   ],
+   "end": 86.168
+  },
+  {
+   "start": 87.468,
+   "sents": [
+    [
+     87.468,
+     90.135,
+     "Now the maths, built one piece at a time."
+    ],
+    [
+     90.415,
+     92.953,
+     "When you sell an option you receive a price."
+    ],
+    [
+     93.233,
+     95.239,
+     "Call it c0, the credit."
+    ]
+   ],
+   "end": 95.239
+  },
+  {
+   "start": 95.989,
+   "sents": [
+    [
+     95.989,
+     99.871,
+     "To get out of the trade, you buy the option back at whatever it costs then."
+    ],
+    [
+     100.151,
+     101.602,
+     "Call that c1."
+    ],
+    [
+     101.882,
+     105.125,
+     "Your profit is the credit minus the buy-back price."
+    ]
+   ],
+   "end": 105.125
+  },
+  {
+   "start": 105.875,
+   "sents": [
+    [
+     105.875,
+     107.283,
+     "Then scale it up."
+    ],
+    [
+     107.563,
+     111.168,
+     "You sold n contracts, and each one controls m shares."
+    ],
+    [
+     111.448,
+     116.44,
+     "Here m is 100, so every dollar of option price is a hundred dollars to you."
+    ]
+   ],
+   "end": 116.44
+  },
+  {
+   "start": 117.19,
+   "sents": [
+    [
+     117.19,
+     121.179,
+     "The best case is that c1 falls to zero, so you keep c0."
+    ],
+    [
+     121.459,
+     122.675,
+     "That's the cap."
+    ],
+    [
+     122.955,
+     126.369,
+     "But nothing stops c1 growing far bigger than c0."
+    ]
+   ],
+   "end": 126.369
+  },
+  {
+   "start": 127.669,
+   "sents": [
+    [
+     127.669,
+     129.375,
+     "So what will c1 be?"
+    ],
+    [
+     129.655,
+     132.322,
+     "We ask the pricing model, in a scenario."
+    ]
+   ],
+   "end": 132.322
+  },
+  {
+   "start": 133.072,
+   "sents": [
+    [
+     133.072,
+     134.821,
+     "First, the price moves."
+    ],
+    [
+     135.101,
+     139.027,
+     "S is the index level and x is the move, as a proportion."
+    ],
+    [
+     139.307,
+     143.061,
+     "So x of minus 0.2 is a 20% fall."
+    ]
+   ],
+   "end": 143.061
+  },
+  {
+   "start": 143.811,
+   "sents": [
+    [
+     143.811,
+     145.838,
+     "Second, volatility jumps."
+    ],
+    [
+     146.118,
+     151.899,
+     "Sigma is the implied volatility, the market's priced-in guess of how much the index will swing."
+    ],
+    [
+     152.179,
+     155.657,
+     "Delta sigma is the jump in it, in volatility points."
+    ]
+   ],
+   "end": 155.657
+  },
+  {
+   "start": 156.407,
+   "sents": [
+    [
+     156.407,
+     158.113,
+     "Third, time passes."
+    ],
+    [
+     158.393,
+     165.156,
+     "Tau is the time to expiry, and h is the days that pass in the scenario, say one day for an overnight shock."
+    ]
+   ],
+   "end": 165.156
+  },
+  {
+   "start": 165.906,
+   "sents": [
+    [
+     165.906,
+     168.509,
+     "That's a full re-pricing, not a shortcut."
+    ],
+    [
+     168.789,
+     173.802,
+     "Try every cell of a grid of price moves and volatility jumps, and keep the worst loss."
+    ],
+    [
+     174.082,
+     177.005,
+     "That's L star, the worst-case loss per contract."
+    ]
+   ],
+   "end": 177.005
+  },
+  {
+   "start": 178.305,
+   "sents": [
+    [
+     178.305,
+     183.169,
+     "Here's part of that grid for our strangle, one day after the shock, in dollars per contract."
+    ],
+    [
+     183.449,
+     185.39,
+     "Columns are the price move."
+    ],
+    [
+     185.67,
+     188.209,
+     "Rows are the jump in volatility."
+    ]
+   ],
+   "end": 188.209
+  },
+  {
+   "start": 188.959,
+   "sents": [
+    [
+     188.959,
+     192.713,
+     "With no move and no volatility change, you're up five dollars."
+    ],
+    [
+     192.993,
+     196.428,
+     "A 20% move either way costs over twelve hundred."
+    ]
+   ],
+   "end": 196.428
+  },
+  {
+   "start": 197.178,
+   "sents": [
+    [
+     197.178,
+     199.311,
+     "Now add volatility jumps."
+    ],
+    [
+     199.591,
+     202.983,
+     "Every row down gets worse, even with no price move."
+    ],
+    [
+     203.263,
+     206.015,
+     "A seller loses when volatility rises."
+    ]
+   ],
+   "end": 206.015
+  },
+  {
+   "start": 206.765,
+   "sents": [
+    [
+     206.765,
+     213.891,
+     "The worst cell is spot up 20% with volatility up 30 points: minus $1,651."
+    ],
+    [
+     214.171,
+     221.168,
+     "The crash cell, spot down 20% and volatility up 20, loses $1,347."
+    ]
+   ],
+   "end": 221.168
+  },
+  {
+   "start": 221.918,
+   "sents": [
+    [
+     221.918,
+     226.718,
+     "A grid that only moves the price misses the biggest part of a short-volatility loss."
+    ]
+   ],
+   "end": 226.718
+  },
+  {
+   "start": 228.018,
+   "sents": [
+    [
+     228.018,
+     233.522,
+     "Here's the same story as curves: profit or loss on one strangle against the move in the index."
+    ]
+   ],
+   "end": 233.522
+  },
+  {
+   "start": 234.272,
+   "sents": [
+    [
+     234.272,
+     241.333,
+     "At expiry, it's a flat top of $198 between the two strikes, and straight lines down on either side."
+    ]
+   ],
+   "end": 241.333
+  },
+  {
+   "start": 242.083,
+   "sents": [
+    [
+     242.083,
+     246.329,
+     "One day after a shock, with volatility unchanged, the curve is smooth."
+    ],
+    [
+     246.609,
+     250.342,
+     "It bends down, faster and faster, the further the index moves."
+    ]
+   ],
+   "end": 250.342
+  },
+  {
+   "start": 251.092,
+   "sents": [
+    [
+     251.092,
+     254.633,
+     "With volatility up 20 points, the whole curve drops."
+    ],
+    [
+     254.913,
+     260.119,
+     "Price down and volatility up together is where a short-volatility book really lives."
+    ]
+   ],
+   "end": 260.119
+  },
+  {
+   "start": 261.419,
+   "sents": [
+    [
+     261.419,
+     263.979,
+     "Undefined risk means there's no cap."
+    ],
+    [
+     264.259,
+     269.613,
+     "A short call has none, because a price has no ceiling, and a strangle includes a short call."
+    ]
+   ],
+   "end": 269.613
+  },
+  {
+   "start": 270.363,
+   "sents": [
+    [
+     270.363,
+     274.758,
+     "A short put is capped, but only because the stock can't fall below zero."
+    ],
+    [
+     275.038,
+     278.686,
+     "The cap is the strike minus the credit, which is very large."
+    ]
+   ],
+   "end": 278.686
+  },
+  {
+   "start": 279.436,
+   "sents": [
+    [
+     279.436,
+     283.809,
+     "Defined risk means you also buy a cheaper option further out, a wing."
+    ],
+    [
+     284.089,
+     288.399,
+     "A put credit spread sells the 95 put and buys the 90."
+    ],
+    [
+     288.679,
+     291.473,
+     "The gap between strikes is the width, w."
+    ]
+   ],
+   "end": 291.473
+  },
+  {
+   "start": 292.223,
+   "sents": [
+    [
+     292.223,
+     295.402,
+     "The most you can lose is the width minus the credit."
+    ],
+    [
+     295.682,
+     304.834,
+     "The spread collects $0.67 on a width of $5, so its cap is $4.33 a share, $433 a contract."
+    ]
+   ],
+   "end": 304.834
+  },
+  {
+   "start": 305.584,
+   "sents": [
+    [
+     305.584,
+     308.037,
+     "An iron condor adds a call spread."
+    ],
+    [
+     308.317,
+     316.403,
+     "It collects $1.47, and only one wing can finish in the money, so its cap is $353 a contract."
+    ],
+    [
+     316.683,
+     320.203,
+     "The strangle has no cap, so its L star comes from the grid."
+    ]
+   ],
+   "end": 320.203
+  },
+  {
+   "start": 321.503,
+   "sents": [
+    [
+     321.503,
+     323.892,
+     "How high does a win rate need to be?"
+    ],
+    [
+     324.172,
+     328.076,
+     "You win the credit c with probability p, and lose L otherwise."
+    ]
+   ],
+   "end": 328.076
+  },
+  {
+   "start": 328.826,
+   "sents": [
+    [
+     328.826,
+     331.621,
+     "You break even when the wins pay for the losses."
+    ],
+    [
+     331.901,
+     336.061,
+     "Rearrange it, and the break-even win rate is L over L plus c."
+    ]
+   ],
+   "end": 336.061
+  },
+  {
+   "start": 336.811,
+   "sents": [
+    [
+     336.811,
+     338.773,
+     "Question one from the lesson."
+    ],
+    [
+     339.053,
+     346.093,
+     "Our strangle collects $198 and loses $1,651 in the worst square."
+    ],
+    [
+     346.373,
+     351.173,
+     "If every losing trade lost that much, what win rate would it need just to break even?"
+    ],
+    [
+     351.453,
+     353.139,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 353.139,
+   "ask": {
+    "q": "c = $198, L = $1,651. What win rate does the strangle need just to break even?",
+    "at": 353.139,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 361.889,
+   "sents": [
+    [
+     361.889,
+     371.339,
+     "1,651 divided by 1,651 plus 198 is about 89.3%."
+    ],
+    [
+     371.619,
+     374.457,
+     "Nearly nine wins in ten just to stand still."
+    ],
+    [
+     374.737,
+     381.862,
+     "Most losses are smaller, so that's the harsh end, but it shows why a 90% win rate can sit beside a losing strategy."
+    ]
+   ],
+   "end": 381.862
+  },
+  {
+   "start": 382.612,
+   "sents": [
+    [
+     382.612,
+     387.54,
+     "Win one sweet a day, but once in a while hand over a bag holding eight months of sweets."
+    ],
+    [
+     387.82,
+     390.956,
+     "Seven months of daily wins, and you're still behind."
+    ]
+   ],
+   "end": 390.956
+  },
+  {
+   "start": 392.256,
+   "sents": [
+    [
+     392.256,
+     396.587,
+     "Now, margin: the collateral your broker makes you post against a short option."
+    ],
+    [
+     396.867,
+     404.568,
+     "A common US rule of thumb is about 20% of the underlying price, less how far the option is out of the money, plus the premium."
+    ],
+    [
+     404.848,
+     410.544,
+     "Portfolio-style margin re-values the book under a few small shocks, and usually asks for less."
+    ]
+   ],
+   "end": 410.544
+  },
+  {
+   "start": 411.294,
+   "sents": [
+    [
+     411.294,
+     416.585,
+     "These rules protect the lender over a day or two, not you, and they can be raised in a crisis."
+    ],
+    [
+     416.865,
+     423.798,
+     "Our broker asks for $1,698 per strangle, and the account is $100,000."
+    ]
+   ],
+   "end": 423.798
+  },
+  {
+   "start": 424.548,
+   "sents": [
+    [
+     424.548,
+     425.871,
+     "Question two."
+    ],
+    [
+     426.151,
+     429.969,
+     "Why is using half the account as margin a poor sizing rule?"
+    ],
+    [
+     430.249,
+     434.473,
+     "Work out how many strangles it buys, and what they lose in the worst square."
+    ],
+    [
+     434.753,
+     436.375,
+     "Pause and decide."
+    ]
+   ],
+   "end": 436.375,
+   "ask": {
+    "q": "Half of $100,000 as margin at $1,698 each: how many strangles, and what do they lose in the worst square?",
+    "at": 436.375,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 445.125,
+   "sents": [
+    [
+     445.125,
+     447.898,
+     "Half the account buys 29 strangles."
+    ],
+    [
+     448.178,
+     456.882,
+     "Each loses $1,651 in the worst square, so the book loses about $47,866."
+    ],
+    [
+     457.162,
+     461.002,
+     "That's 47.9% of the account, in one night."
+    ]
+   ],
+   "end": 461.002
+  },
+  {
+   "start": 461.752,
+   "sents": [
+    [
+     461.752,
+     471.053,
+     "Portfolio-style margin asks for only about $226, allowing 220 strangles and a loss several times the account."
+    ],
+    [
+     471.333,
+     474.64,
+     "Margin says what you must post, not what you can lose."
+    ]
+   ],
+   "end": 474.64
+  },
+  {
+   "start": 475.94,
+   "sents": [
+    [
+     475.94,
+     477.796,
+     "Here's the sizing rule."
+    ],
+    [
+     478.076,
+     482.513,
+     "First choose a risk budget, B: the most you're willing to lose in the worst square."
+    ]
+   ],
+   "end": 482.513
+  },
+  {
+   "start": 483.263,
+   "sents": [
+    [
+     483.263,
+     489.173,
+     "In the lesson's example, the budget is 2% of $100,000, so $2,000."
+    ]
+   ],
+   "end": 489.173
+  },
+  {
+   "start": 489.923,
+   "sents": [
+    [
+     489.923,
+     494.253,
+     "Then divide by L star, the worst-case loss per contract, and round down."
+    ],
+    [
+     494.533,
+     497.307,
+     "Floor just means round down to a whole number."
+    ]
+   ],
+   "end": 497.307
+  },
+  {
+   "start": 498.057,
+   "sents": [
+    [
+     498.057,
+     503.262,
+     "2,000 divided by 1,651 is 1.21."
+    ],
+    [
+     503.542,
+     506.401,
+     "Round down, and the budget allows one strangle."
+    ],
+    [
+     506.681,
+     508.579,
+     "One, against twenty-nine."
+    ]
+   ],
+   "end": 508.579
+  },
+  {
+   "start": 509.329,
+   "sents": [
+    [
+     509.329,
+     517.223,
+     "It earns about a twenty-ninth of the premium: $198 a cycle against $5,730."
+    ],
+    [
+     517.503,
+     519.807,
+     "That's the real price of survival."
+    ]
+   ],
+   "end": 519.807
+  },
+  {
+   "start": 521.107,
+   "sents": [
+    [
+     521.107,
+     525.096,
+     "Repeat that for all four structures, same $2,000 budget."
+    ],
+    [
+     525.376,
+     528.491,
+     "For the spread and condor, L star is simply the cap."
+    ]
+   ],
+   "end": 528.491
+  },
+  {
+   "start": 529.241,
+   "sents": [
+    [
+     529.241,
+     532.014,
+     "The short put and the strangle each fit once."
+    ],
+    [
+     532.294,
+     535.387,
+     "The put spread fits four times, and the condor five."
+    ]
+   ],
+   "end": 535.387
+  },
+  {
+   "start": 536.137,
+   "sents": [
+    [
+     536.137,
+     544.244,
+     "So at the same worst case, the condor collects $736 a cycle, against the strangle's $198."
+    ],
+    [
+     544.524,
+     546.977,
+     "Capped wings let you hold more contracts."
+    ]
+   ],
+   "end": 546.977
+  },
+  {
+   "start": 547.727,
+   "sents": [
+    [
+     547.727,
+     549.093,
+     "Question three."
+    ],
+    [
+     549.373,
+     553.981,
+     "The condor's maximum loss is $353 a contract."
+    ],
+    [
+     554.261,
+     559.103,
+     "Sized by half the account as margin, you'd hold 141 of them."
+    ],
+    [
+     559.383,
+     561.922,
+     "Does defined risk make that book safe?"
+    ],
+    [
+     562.202,
+     563.823,
+     "Pause and decide."
+    ]
+   ],
+   "end": 563.823,
+   "ask": {
+    "q": "An iron condor can lose at most $353. Is a book of 141 condors safe?",
+    "at": 563.823,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 572.573,
+   "sents": [
+    [
+     572.573,
+     573.427,
+     "No."
+    ],
+    [
+     573.707,
+     582.539,
+     "141 times $353 is about $49,742, close to half the account."
+    ],
+    [
+     582.819,
+     586.893,
+     "Defined risk caps the loss per contract, not the number of contracts."
+    ]
+   ],
+   "end": 586.893
+  },
+  {
+   "start": 587.643,
+   "sents": [
+    [
+     587.643,
+     592.977,
+     "Sized by the budget, each of them puts no more than 2% of the account in the worst square."
+    ]
+   ],
+   "end": 592.977
+  },
+  {
+   "start": 594.277,
+   "sents": [
+    [
+     594.277,
+     598.33,
+     "Many risk reports use the Greeks instead of a full re-pricing."
+    ],
+    [
+     598.61,
+     602.514,
+     "This expansion estimates profit or loss from the sensitivities."
+    ]
+   ],
+   "end": 602.514
+  },
+  {
+   "start": 603.264,
+   "sents": [
+    [
+     603.264,
+     606.037,
+     "Delta times the move is the straight line."
+    ],
+    [
+     606.317,
+     609.283,
+     "Half gamma times the move squared is the curve."
+    ],
+    [
+     609.563,
+     614.469,
+     "Vega times the volatility change, and theta times the days, the seller's income."
+    ]
+   ],
+   "end": 614.469
+  },
+  {
+   "start": 615.219,
+   "sents": [
+    [
+     615.219,
+     628.595,
+     "For our strangle, per contract: delta minus 6.53 shares, gamma minus 8.79, vega minus $21.67 per volatility point, and theta plus $4.85 a day."
+    ]
+   ],
+   "end": 628.595
+  },
+  {
+   "start": 629.345,
+   "sents": [
+    [
+     629.345,
+     630.668,
+     "Question four."
+    ],
+    [
+     630.948,
+     639.012,
+     "For a 20% fall with volatility up 20 points, the Greek estimate says the strangle loses about $2,056."
+    ],
+    [
+     639.292,
+     643.495,
+     "A full re-pricing says $1,347."
+    ],
+    [
+     643.775,
+     646.292,
+     "Which one should you put a limit on, and why?"
+    ],
+    [
+     646.572,
+     648.193,
+     "Pause and decide."
+    ]
+   ],
+   "end": 648.193,
+   "ask": {
+    "q": "−20% with vol +20 pts: Greeks say −$2,056, full re-pricing says −$1,347. Which goes on the limit?",
+    "at": 648.193,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 656.943,
+   "sents": [
+    [
+     656.943,
+     658.821,
+     "Use the full re-pricing."
+    ],
+    [
+     659.101,
+     665.287,
+     "The Greeks are a local map around today's price, and gamma and vega change as an option goes deep in the money."
+    ],
+    [
+     665.567,
+     668.191,
+     "Here the map is too gloomy by about half."
+    ],
+    [
+     668.471,
+     670.839,
+     "In other books it errs the other way."
+    ]
+   ],
+   "end": 670.839
+  },
+  {
+   "start": 672.139,
+   "sents": [
+    [
+     672.139,
+     675.339,
+     "Now four ways a short position hurts you beyond the grid."
+    ],
+    [
+     675.619,
+     676.921,
+     "First, time."
+    ],
+    [
+     677.201,
+     681.446,
+     "Theta, the seller's income, grows near expiry, but gamma grows faster."
+    ]
+   ],
+   "end": 681.446
+  },
+  {
+   "start": 682.196,
+   "sents": [
+    [
+     682.196,
+     690.324,
+     "At 45 days, a day earns $6.21 of theta, and a 2% move costs $22.64."
+    ],
+    [
+     690.604,
+     698.817,
+     "At one day left, theta is $41.76, but a 2% move costs $152.42."
+    ]
+   ],
+   "end": 698.817
+  },
+  {
+   "start": 699.567,
+   "sents": [
+    [
+     699.567,
+     702.597,
+     "Gamma scales with one over the square root of time."
+    ],
+    [
+     702.877,
+     709.554,
+     "So from 45 days to one day, it rises by the square root of 45, about 6.7 times."
+    ],
+    [
+     709.834,
+     715.615,
+     "And the loss grows with the square of the move, so a 2% move costs four times a 1% move."
+    ]
+   ],
+   "end": 715.615
+  },
+  {
+   "start": 716.365,
+   "sents": [
+    [
+     716.365,
+     720.803,
+     "Day to day, theta only pays for a move of about 1.05%."
+    ],
+    [
+     721.083,
+     722.96,
+     "Anything bigger loses."
+    ]
+   ],
+   "end": 722.96
+  },
+  {
+   "start": 724.26,
+   "sents": [
+    [
+     724.26,
+     726.137,
+     "Second, early assignment."
+    ],
+    [
+     726.417,
+     732.455,
+     "A listed US stock option is American: the buyer can exercise any day, and you learn of it the next morning."
+    ]
+   ],
+   "end": 732.455
+  },
+  {
+   "start": 733.205,
+   "sents": [
+    [
+     733.205,
+     739.839,
+     "A classic case: the stock is at 100, and a 90 call with 10 days left has only 8 cents of time value."
+    ],
+    [
+     740.119,
+     745.005,
+     "A $1 dividend tomorrow is far bigger, so exercising today is rational."
+    ]
+   ],
+   "end": 745.005
+  },
+  {
+   "start": 745.755,
+   "sents": [
+    [
+     745.755,
+     750.0,
+     "Overnight, a short put becomes long stock, or a short call short stock."
+    ],
+    [
+     750.28,
+     755.08,
+     "Pin risk is when the price ends right on your strike and you don't know if you'll be assigned."
+    ],
+    [
+     755.36,
+     760.885,
+     "Index options like SPX are European and cash-settled, so this doesn't arise there."
+    ]
+   ],
+   "end": 760.885
+  },
+  {
+   "start": 761.635,
+   "sents": [
+    [
+     761.635,
+     762.915,
+     "Third, gaps."
+    ],
+    [
+     763.195,
+     767.633,
+     "A stop-loss and a delta hedge both assume you can trade on the way down."
+    ],
+    [
+     767.913,
+     769.939,
+     "A gap removes the way down."
+    ]
+   ],
+   "end": 769.939
+  },
+  {
+   "start": 770.689,
+   "sents": [
+    [
+     770.689,
+     774.039,
+     "A stop is an instruction to sell once a level trades."
+    ],
+    [
+     774.319,
+     778.287,
+     "After a gap, it fills wherever the market next trades, far below."
+    ]
+   ],
+   "end": 778.287
+  },
+  {
+   "start": 779.587,
+   "sents": [
+    [
+     779.587,
+     781.144,
+     "Fourth, correlation."
+    ],
+    [
+     781.424,
+     784.923,
+     "Ten positions on ten different stocks look diversified."
+    ],
+    [
+     785.203,
+     787.315,
+     "In a crash they fall together."
+    ]
+   ],
+   "end": 787.315
+  },
+  {
+   "start": 788.065,
+   "sents": [
+    [
+     788.065,
+     793.355,
+     "This gives the effective number of bets: how many truly independent positions the book is worth."
+    ],
+    [
+     793.635,
+     797.625,
+     "N is the number of positions, and rho their average correlation."
+    ]
+   ],
+   "end": 797.625
+  },
+  {
+   "start": 798.375,
+   "sents": [
+    [
+     798.375,
+     805.372,
+     "With correlation 0.25, a calm-day number, ten positions behave like 3.1 independent bets."
+    ]
+   ],
+   "end": 805.372
+  },
+  {
+   "start": 806.122,
+   "sents": [
+    [
+     806.122,
+     810.773,
+     "At correlation 0.8, a stress number, they behave like 1.2."
+    ],
+    [
+     811.053,
+     812.61,
+     "Barely more than one."
+    ],
+    [
+     812.89,
+     816.751,
+     "These are illustrative round numbers, not estimates for any market."
+    ]
+   ],
+   "end": 816.751
+  },
+  {
+   "start": 817.501,
+   "sents": [
+    [
+     817.501,
+     824.093,
+     "The lesson's illustration: ten short puts on ten stocks, earning about $846 a cycle."
+    ],
+    [
+     824.373,
+     828.363,
+     "Each put's worst square is $1,514."
+    ]
+   ],
+   "end": 828.363
+  },
+  {
+   "start": 829.113,
+   "sents": [
+    [
+     829.113,
+     837.518,
+     "In a market-wide shock the losses add: $15,143, about 17.9 cycles of premium in one night."
+    ],
+    [
+     837.798,
+     840.699,
+     "Ten baskets only help on ten different tables."
+    ]
+   ],
+   "end": 840.699
+  },
+  {
+   "start": 841.999,
+   "sents": [
+    [
+     841.999,
+     843.599,
+     "Now a real event."
+    ],
+    [
+     843.879,
+     853.223,
+     "In September 2011, the Swiss National Bank set a minimum of 1.20 Swiss francs per euro, and defended it by buying foreign currency."
+    ]
+   ],
+   "end": 853.223
+  },
+  {
+   "start": 853.973,
+   "sents": [
+    [
+     853.973,
+     857.984,
+     "For over three years the rate barely traded below 1.20."
+    ],
+    [
+     858.264,
+     861.229,
+     "Selling puts below the floor looked like free premium."
+    ],
+    [
+     861.509,
+     864.368,
+     "But those sellers were short a policy decision."
+    ]
+   ],
+   "end": 864.368
+  },
+  {
+   "start": 865.118,
+   "sents": [
+    [
+     865.118,
+     870.515,
+     "On 15 January 2015, the bank dropped the floor with immediate effect."
+    ],
+    [
+     870.795,
+     875.147,
+     "At one point that day the franc was up about 30% against the euro."
+    ],
+    [
+     875.427,
+     880.611,
+     "Later the rate was down about 13% to 14%, near 1.04."
+    ]
+   ],
+   "end": 880.611
+  },
+  {
+   "start": 881.361,
+   "sents": [
+    [
+     881.361,
+     884.967,
+     "Liquidity vanished, so stops were filled far from their levels."
+    ],
+    [
+     885.247,
+     888.831,
+     "Alpari UK, a London broker, went into insolvency."
+    ],
+    [
+     889.111,
+     893.975,
+     "FXCM, a large US broker, needed a $300 million rescue."
+    ],
+    [
+     894.255,
+     896.729,
+     "The clients had been sized by margin."
+    ]
+   ],
+   "end": 896.729
+  },
+  {
+   "start": 898.029,
+   "sents": [
+    [
+     898.029,
+     901.315,
+     "The lesson's worked example, with an illustrative premium."
+    ],
+    [
+     901.595,
+     903.685,
+     "Spot is 1.20."
+    ],
+    [
+     903.965,
+     910.024,
+     "You sell a one-month put struck at 1.15 on a million euros, and collect 1,000 francs."
+    ]
+   ],
+   "end": 910.024
+  },
+  {
+   "start": 910.774,
+   "sents": [
+    [
+     910.774,
+     917.622,
+     "After the gap, with the rate at 1.04, you owe a million times 1.15 minus 1.04."
+    ],
+    [
+     917.902,
+     922.361,
+     "That's 110,000 francs, 110 times the premium."
+    ]
+   ],
+   "end": 922.361
+  },
+  {
+   "start": 923.111,
+   "sents": [
+    [
+     923.111,
+     929.063,
+     "At the extreme, near 0.85, it's 300,000 francs, 300 times the premium."
+    ],
+    [
+     929.343,
+     934.1,
+     "On a 500,000 franc account that sold two, that's more than the whole account."
+    ]
+   ],
+   "end": 934.1
+  },
+  {
+   "start": 934.85,
+   "sents": [
+    [
+     934.85,
+     936.855,
+     "Here's where the textbook breaks."
+    ],
+    [
+     937.135,
+     942.149,
+     "A grid assumes you can trade at model prices, and Black-Scholes assumes smooth moves."
+    ],
+    [
+     942.429,
+     944.071,
+     "A gap is a jump."
+    ],
+    [
+     944.351,
+     949.727,
+     "So the worst cell is a floor on the damage, not a ceiling, and every can't-happen needs a row."
+    ]
+   ],
+   "end": 949.727
+  },
+  {
+   "start": 951.027,
+   "sents": [
+    [
+     951.027,
+     956.809,
+     "Professional sellers run the same loop at scale: re-price the whole book on a grid, and flag the worst cell."
+    ],
+    [
+     957.089,
+     959.606,
+     "A typical limit sheet has four lines."
+    ]
+   ],
+   "end": 959.606
+  },
+  {
+   "start": 960.356,
+   "sents": [
+    [
+     960.356,
+     963.023,
+     "The scenario loss is the binding limit."
+    ],
+    [
+     963.303,
+     965.756,
+     "Greek limits are cheap early warnings."
+    ]
+   ],
+   "end": 965.756
+  },
+  {
+   "start": 966.506,
+   "sents": [
+    [
+     966.506,
+     967.722,
+     "Here's why."
+    ],
+    [
+     968.002,
+     977.175,
+     "On our strangle, a vega limit of $100 per point, set so a 20-point shock costs no more than the $2,000 budget, would allow 4 contracts."
+    ],
+    [
+     977.455,
+     979.439,
+     "The full grid allows 1."
+    ],
+    [
+     979.719,
+     982.727,
+     "The Greek limit is about four times too generous."
+    ]
+   ],
+   "end": 982.727
+  },
+  {
+   "start": 983.477,
+   "sents": [
+    [
+     983.477,
+     986.741,
+     "And risk reports are only as honest as their writers."
+    ],
+    [
+     987.021,
+     997.645,
+     "In a 2022 case about funds called Structured Alpha, the SEC alleged a modelled crash loss of about 42% had been altered to about 4%."
+    ],
+    [
+     997.925,
+     1000.443,
+     "Those are allegations about one case."
+    ],
+    [
+     1000.723,
+     1003.389,
+     "The grid must be allowed to show a bad number."
+    ]
+   ],
+   "end": 1003.389
+  },
+  {
+   "start": 1004.689,
+   "sents": [
+    [
+     1004.689,
+     1008.273,
+     "The same arithmetic applies to short-volatility products."
+    ],
+    [
+     1008.553,
+     1015.743,
+     "XIV was a note that aimed to return the opposite of the daily move in an index of short-dated VIX futures."
+    ]
+   ],
+   "end": 1015.743
+  },
+  {
+   "start": 1016.493,
+   "sents": [
+    [
+     1016.493,
+     1021.485,
+     "Its terms let the issuer redeem it early after a fall of 80% or more in a day."
+    ],
+    [
+     1021.765,
+     1027.567,
+     "On 5 February 2018, the note lost about 96% of its value."
+    ]
+   ],
+   "end": 1027.567
+  },
+  {
+   "start": 1028.317,
+   "sents": [
+    [
+     1028.317,
+     1031.859,
+     "For sizing, the loss is the allocation times the move."
+    ],
+    [
+     1032.139,
+     1036.213,
+     "Ten percent of the account in the note lost 9.6% of it."
+    ],
+    [
+     1036.493,
+     1039.459,
+     "Half the account lost 48.1%."
+    ],
+    [
+     1039.739,
+     1044.027,
+     "The variance risk premium class covers that episode's VIX figures."
+    ]
+   ],
+   "end": 1044.027
+  },
+  {
+   "start": 1045.327,
+   "sents": [
+    [
+     1045.327,
+     1048.676,
+     "Six ways short-premium sizing quietly goes wrong."
+    ],
+    [
+     1048.956,
+     1051.644,
+     "One: sizing by margin or buying power."
+    ],
+    [
+     1051.924,
+     1055.935,
+     "The broker's number answers what you must hold, not what you can lose."
+    ]
+   ],
+   "end": 1055.935
+  },
+  {
+   "start": 1056.685,
+   "sents": [
+    [
+     1056.685,
+     1059.437,
+     "Two: treating defined risk as small risk."
+    ],
+    [
+     1059.717,
+     1062.426,
+     "Only your contract count limits the total."
+    ],
+    [
+     1062.706,
+     1065.735,
+     "Three: testing only the price, not volatility."
+    ],
+    [
+     1066.015,
+     1068.874,
+     "The grid's rows matter as much as its columns."
+    ]
+   ],
+   "end": 1068.874
+  },
+  {
+   "start": 1069.624,
+   "sents": [
+    [
+     1069.624,
+     1071.843,
+     "Four: sizing from a calm sample."
+    ],
+    [
+     1072.123,
+     1075.621,
+     "A quiet year says almost nothing about the width of the tail."
+    ],
+    [
+     1075.901,
+     1079.443,
+     "It's the same error as LTCM in the Kelly class."
+    ]
+   ],
+   "end": 1079.443
+  },
+  {
+   "start": 1080.193,
+   "sents": [
+    [
+     1080.193,
+     1082.539,
+     "Five: rolling a loser for a credit."
+    ],
+    [
+     1082.819,
+     1085.785,
+     "It makes the account feel better, and the risk larger."
+    ],
+    [
+     1086.065,
+     1088.753,
+     "Judge the new position as a fresh trade."
+    ]
+   ],
+   "end": 1088.753
+  },
+  {
+   "start": 1089.503,
+   "sents": [
+    [
+     1089.503,
+     1091.956,
+     "Six: mistaking carry for an edge."
+    ],
+    [
+     1092.236,
+     1097.697,
+     "A smooth curve can come from insurance sold at a fair price, with the cost arriving later."
+    ],
+    [
+     1097.977,
+     1102.009,
+     "Whether sellers are overpaid is the variance risk premium question."
+    ],
+    [
+     1102.289,
+     1106.108,
+     "Until you know, size as if the premium only just pays for the tail."
+    ]
+   ],
+   "end": 1106.108
+  },
+  {
+   "start": 1107.408,
+   "sents": [
+    [
+     1107.408,
+     1109.563,
+     "What has this desk tested here?"
+    ],
+    [
+     1109.843,
+     1112.467,
+     "Nothing in this lesson is a desk test."
+    ],
+    [
+     1112.747,
+     1120.085,
+     "It's a risk and sizing framework, built on model outputs from stated inputs, not a forecast and not a strategy to copy."
+    ]
+   ],
+   "end": 1120.085
+  },
+  {
+   "start": 1120.835,
+   "sents": [
+    [
+     1120.835,
+     1122.99,
+     "What the desk does have is a tool."
+    ],
+    [
+     1123.27,
+     1130.502,
+     "Book Stress recomputes the effective number of bets inside declared crisis windows, and compares it with a calm baseline."
+    ],
+    [
+     1130.782,
+     1135.027,
+     "That's the N-eff idea from this class, applied to a real book."
+    ]
+   ],
+   "end": 1135.027
+  },
+  {
+   "start": 1135.777,
+   "sents": [
+    [
+     1135.777,
+     1143.564,
+     "Where next: the Kelly class on why size ends accounts, the drawdowns class on the ride, and the tail-hedging class, the other side of this trade."
+    ]
+   ],
+   "end": 1143.564
+  },
+  {
+   "start": 1144.864,
+   "sents": [
+    [
+     1144.864,
+     1146.08,
+     "Let's recap."
+    ],
+    [
+     1146.36,
+     1151.48,
+     "Know the worst square before you trade: re-price on a grid of price and volatility shocks."
+    ],
+    [
+     1151.76,
+     1155.109,
+     "For our strangle, it's about 8.4 times the credit."
+    ]
+   ],
+   "end": 1155.109
+  },
+  {
+   "start": 1155.859,
+   "sents": [
+    [
+     1155.859,
+     1161.726,
+     "Size from the worst case, not from margin: the budget divided by the worst-case loss, rounded down."
+    ],
+    [
+     1162.006,
+     1166.529,
+     "At 2% of $100,000, one strangle or five condors."
+    ]
+   ],
+   "end": 1166.529
+  },
+  {
+   "start": 1167.279,
+   "sents": [
+    [
+     1167.279,
+     1173.551,
+     "And a high win rate, a defined-risk label, a long list of names, or a central bank's promise, is not safety."
+    ],
+    [
+     1173.831,
+     1176.945,
+     "Sellers collect for a long time, and pay in one night."
+    ]
+   ],
+   "end": 1176.945
+  },
+  {
+   "start": 1177.695,
+   "sents": [
+    [
+     1177.695,
+     1183.327,
+     "The full lesson has the whole scenario ladder, a live sizing calculator and practice rounds."
+    ],
+    [
+     1183.607,
+     1186.487,
+     "This is a description of the risk, not advice."
+    ],
+    [
+     1186.767,
+     1188.197,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1188.197
+  }
+ ]
+}

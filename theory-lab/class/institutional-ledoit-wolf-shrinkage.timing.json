@@ -1,0 +1,2106 @@
+{
+ "slug": "institutional-ledoit-wolf-shrinkage",
+ "hash": "fffa1542",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1199.865,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.099,
+     "Imagine you need a picture of one particular person's face."
+    ],
+    [
+     6.379,
+     9.643,
+     "All you have is a badly blurred, noisy photo of them."
+    ]
+   ],
+   "end": 9.643
+  },
+  {
+   "start": 10.393,
+   "sents": [
+    [
+     10.393,
+     12.91,
+     "Now someone hands you a second option."
+    ],
+    [
+     13.19,
+     15.345,
+     "A clean stock drawing of a face."
+    ],
+    [
+     15.625,
+     18.483,
+     "Smooth, no noise at all, but it isn't this person."
+    ],
+    [
+     18.763,
+     20.363,
+     "It's a generic face."
+    ]
+   ],
+   "end": 20.363
+  },
+  {
+   "start": 21.113,
+   "sents": [
+    [
+     21.113,
+     23.695,
+     "Neither one is a good answer on its own."
+    ],
+    [
+     23.975,
+     29.585,
+     "But blend them in the right proportion, and the mix can look more like the real person than either one alone."
+    ]
+   ],
+   "end": 29.585
+  },
+  {
+   "start": 30.335,
+   "sents": [
+    [
+     30.335,
+     34.346,
+     "That is the whole idea of today's class: Ledoit-Wolf shrinkage."
+    ],
+    [
+     34.626,
+     38.445,
+     "The blurry photo is a covariance matrix measured from data."
+    ],
+    [
+     38.725,
+     41.391,
+     "The drawing is a simple, stable stand-in."
+    ],
+    [
+     41.671,
+     44.914,
+     "And Ledoit and Wolf tell you how much of each to use."
+    ]
+   ],
+   "end": 44.914
+  },
+  {
+   "start": 46.214,
+   "sents": [
+    [
+     46.214,
+     47.985,
+     "First, what's being measured."
+    ],
+    [
+     48.265,
+     54.259,
+     "A covariance matrix is a table that says how much each asset moves, and how each pair moves together."
+    ],
+    [
+     54.539,
+     57.633,
+     "The Linear Algebra class covered tables like this."
+    ]
+   ],
+   "end": 57.633
+  },
+  {
+   "start": 58.383,
+   "sents": [
+    [
+     58.383,
+     60.388,
+     "We never see the true matrix."
+    ],
+    [
+     60.668,
+     64.828,
+     "We estimate it from history: T days of returns, across N assets."
+    ],
+    [
+     65.108,
+     69.631,
+     "That estimate is called the sample covariance matrix, written sigma hat."
+    ]
+   ],
+   "end": 69.631
+  },
+  {
+   "start": 70.381,
+   "sents": [
+    [
+     70.381,
+     75.181,
+     "The Random Matrix Theory lesson showed what goes wrong when N isn't tiny next to T."
+    ],
+    [
+     75.461,
+     78.127,
+     "The biggest eigenvalues come out too big."
+    ],
+    [
+     78.407,
+     80.541,
+     "The smallest come out too small."
+    ],
+    [
+     80.821,
+     85.258,
+     "Eigenvalues are the sizes of the matrix's main directions of risk."
+    ]
+   ],
+   "end": 85.258
+  },
+  {
+   "start": 86.008,
+   "sents": [
+    [
+     86.008,
+     92.899,
+     "That lesson's own example was 30 FX pairs and 250 days, so N over T is 0.12."
+    ],
+    [
+     93.179,
+     96.635,
+     "That is the kind of setting a real basket of pairs lives in."
+    ],
+    [
+     96.915,
+     99.219,
+     "That lesson diagnosed the problem."
+    ],
+    [
+     99.499,
+     100.928,
+     "This one treats it."
+    ]
+   ],
+   "end": 100.928
+  },
+  {
+   "start": 102.228,
+   "sents": [
+    [
+     102.228,
+     103.743,
+     "Here's the history."
+    ],
+    [
+     104.023,
+     110.615,
+     "Optimisers, the tools that pick portfolio weights, behaved badly when fed a raw sample covariance matrix."
+    ],
+    [
+     110.895,
+     115.609,
+     "They put the biggest bets on the assets whose risk happened to be most underestimated."
+    ]
+   ],
+   "end": 115.609
+  },
+  {
+   "start": 116.359,
+   "sents": [
+    [
+     116.359,
+     121.522,
+     "In 1989 Richard Michaud gave this a name: error maximisation."
+    ],
+    [
+     121.802,
+     126.666,
+     "And with more assets than the history can support, the matrix may not even be invertible."
+    ]
+   ],
+   "end": 126.666
+  },
+  {
+   "start": 127.416,
+   "sents": [
+    [
+     127.416,
+     133.176,
+     "In 2003 and 2004, Olivier Ledoit and Michael Wolf published a fix."
+    ],
+    [
+     133.456,
+     137.616,
+     "One paper was called Honey, I Shrunk the Sample Covariance Matrix."
+    ],
+    [
+     137.896,
+     143.208,
+     "It gave a closed-form way to choose how far to pull the sample matrix toward a simple target."
+    ]
+   ],
+   "end": 143.208
+  },
+  {
+   "start": 143.958,
+   "sents": [
+    [
+     143.958,
+     149.739,
+     "Because it needs no tuning, it spread fast, and it ships in standard software such as scikit-learn."
+    ],
+    [
+     150.019,
+     157.166,
+     "Today it's the routine first step before any portfolio optimisation, risk-parity weighting, or covariance-based VaR."
+    ]
+   ],
+   "end": 157.166
+  },
+  {
+   "start": 158.466,
+   "sents": [
+    [
+     158.466,
+     159.81,
+     "Now the maths."
+    ],
+    [
+     160.09,
+     163.034,
+     "Start with the plain sample matrix, sigma hat."
+    ],
+    [
+     163.314,
+     165.085,
+     "Unbiased, but noisy."
+    ]
+   ],
+   "end": 165.085
+  },
+  {
+   "start": 165.835,
+   "sents": [
+    [
+     165.835,
+     168.309,
+     "Now mix in a target matrix, F."
+    ],
+    [
+     168.589,
+     174.371,
+     "It's a structured matrix with very few numbers to estimate, so it barely moves from sample to sample."
+    ],
+    [
+     174.651,
+     176.805,
+     "It is stable, but generally wrong."
+    ]
+   ],
+   "end": 176.805
+  },
+  {
+   "start": 177.555,
+   "sents": [
+    [
+     177.555,
+     180.777,
+     "The Greek letter delta is the shrinkage intensity."
+    ],
+    [
+     181.057,
+     184.491,
+     "It's the weight on the target, somewhere between 0 and 1."
+    ]
+   ],
+   "end": 184.491
+  },
+  {
+   "start": 185.241,
+   "sents": [
+    [
+     185.241,
+     189.743,
+     "Whatever weight the target gets, the sample gets the rest: one minus delta."
+    ],
+    [
+     190.023,
+     195.057,
+     "The result, sigma shrunk, is what you hand to the optimiser instead of the raw matrix."
+    ]
+   ],
+   "end": 195.057
+  },
+  {
+   "start": 196.357,
+   "sents": [
+    [
+     196.357,
+     199.429,
+     "Here's the first question from the lesson's self-test."
+    ],
+    [
+     199.709,
+     204.253,
+     "What does the formula give at delta equals 0, and at delta equals 1?"
+    ],
+    [
+     204.533,
+     206.155,
+     "Pause and decide."
+    ]
+   ],
+   "end": 206.155,
+   "ask": {
+    "q": "What is Σ shrunk at δ = 0? And at δ = 1?",
+    "at": 206.155,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 214.905,
+   "sents": [
+    [
+     214.905,
+     219.363,
+     "At delta equals 0, it's zero times F plus one times sigma hat."
+    ],
+    [
+     219.643,
+     222.95,
+     "That's exactly the raw sample matrix, unchanged."
+    ]
+   ],
+   "end": 222.95
+  },
+  {
+   "start": 223.7,
+   "sents": [
+    [
+     223.7,
+     228.095,
+     "At delta equals 1, it's one times F plus zero times sigma hat."
+    ],
+    [
+     228.375,
+     230.359,
+     "That's exactly the target."
+    ],
+    [
+     230.639,
+     233.007,
+     "The data contributes nothing at all."
+    ]
+   ],
+   "end": 233.007
+  },
+  {
+   "start": 233.757,
+   "sents": [
+    [
+     233.757,
+     240.69,
+     "Anything in between is a real blend, applied entry by entry across the whole matrix, with the same weight everywhere."
+    ],
+    [
+     240.97,
+     244.405,
+     "It's like a dial between the blurry photo and the clean drawing."
+    ]
+   ],
+   "end": 244.405
+  },
+  {
+   "start": 245.705,
+   "sents": [
+    [
+     245.705,
+     248.926,
+     "Why would mixing in something you know is wrong ever help?"
+    ],
+    [
+     249.206,
+     252.449,
+     "Because there are two different ways an estimate can be wrong."
+    ]
+   ],
+   "end": 252.449
+  },
+  {
+   "start": 253.199,
+   "sents": [
+    [
+     253.199,
+     255.524,
+     "Bias means being off on average."
+    ],
+    [
+     255.804,
+     259.26,
+     "Variance means jumping around from one sample to the next."
+    ],
+    [
+     259.54,
+     262.996,
+     "Total expected error is bias squared plus variance."
+    ]
+   ],
+   "end": 262.996
+  },
+  {
+   "start": 263.746,
+   "sents": [
+    [
+     263.746,
+     266.327,
+     "The sample matrix has zero bias."
+    ],
+    [
+     266.607,
+     269.765,
+     "Average it over many histories and you'd get the truth."
+    ],
+    [
+     270.045,
+     274.077,
+     "But every entry comes from only T days, so its variance is large."
+    ]
+   ],
+   "end": 274.077
+  },
+  {
+   "start": 274.827,
+   "sents": [
+    [
+     274.827,
+     276.789,
+     "The target is the opposite."
+    ],
+    [
+     277.069,
+     280.867,
+     "Real returns almost never have its simple shape, so it's biased."
+    ],
+    [
+     281.147,
+     286.011,
+     "But it has so few free numbers, sometimes one or two, that its variance is nearly zero."
+    ]
+   ],
+   "end": 286.011
+  },
+  {
+   "start": 286.761,
+   "sents": [
+    [
+     286.761,
+     291.71,
+     "Turning the dial mixes some of the target's bias in, and a lot of the sample's noise out."
+    ]
+   ],
+   "end": 291.71
+  },
+  {
+   "start": 293.01,
+   "sents": [
+    [
+     293.01,
+     295.015,
+     "Second self-test question."
+    ],
+    [
+     295.295,
+     297.898,
+     "A biased target and an unbiased sample."
+    ],
+    [
+     298.178,
+     301.847,
+     "How can a blend of the two have lower total error than either one?"
+    ],
+    [
+     302.127,
+     304.773,
+     "Pause and think about the two kinds of wrong."
+    ]
+   ],
+   "end": 304.773,
+   "ask": {
+    "q": "How can mixing a biased F with an unbiased Σ̂ give lower total error than either alone?",
+    "at": 304.773,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 313.523,
+   "sents": [
+    [
+     313.523,
+     316.552,
+     "Here's an illustrative picture, not real data."
+    ],
+    [
+     316.832,
+     320.373,
+     "Across the bottom is the dial, delta, from 0 to 1."
+    ],
+    [
+     320.653,
+     323.064,
+     "The blue line is the noise left in."
+    ],
+    [
+     323.344,
+     326.501,
+     "It falls as you turn the dial toward the stable target."
+    ]
+   ],
+   "end": 326.501
+  },
+  {
+   "start": 327.251,
+   "sents": [
+    [
+     327.251,
+     329.918,
+     "The amber line is the bias you've mixed in."
+    ],
+    [
+     330.198,
+     332.353,
+     "It rises as you turn the dial."
+    ]
+   ],
+   "end": 332.353
+  },
+  {
+   "start": 333.103,
+   "sents": [
+    [
+     333.103,
+     335.577,
+     "Add them up and you get the green total."
+    ],
+    [
+     335.857,
+     338.417,
+     "It's high at both ends, and dips in the middle."
+    ],
+    [
+     338.697,
+     343.263,
+     "So at the right delta, the blend beats both the raw sample and the target alone."
+    ]
+   ],
+   "end": 343.263
+  },
+  {
+   "start": 344.013,
+   "sents": [
+    [
+     344.013,
+     348.194,
+     "Shrinkage isn't splitting the difference and doing worse than the better input."
+    ],
+    [
+     348.474,
+     352.335,
+     "A little deliberate bias pays for itself in noise removed."
+    ],
+    [
+     352.615,
+     356.37,
+     "That's not magic, it's the trade-off between bias and variance."
+    ]
+   ],
+   "end": 356.37
+  },
+  {
+   "start": 357.67,
+   "sents": [
+    [
+     357.67,
+     361.275,
+     "Knowing that some delta in the middle is better isn't enough."
+    ],
+    [
+     361.555,
+     363.283,
+     "You need to know which one."
+    ],
+    [
+     363.563,
+     365.867,
+     "Picking it by eye defeats the point."
+    ]
+   ],
+   "end": 365.867
+  },
+  {
+   "start": 366.617,
+   "sents": [
+    [
+     366.617,
+     368.9,
+     "Here's the goal, written as maths."
+    ],
+    [
+     369.18,
+     373.404,
+     "Delta star is the setting that makes the expected squared error smallest."
+    ]
+   ],
+   "end": 373.404
+  },
+  {
+   "start": 374.154,
+   "sents": [
+    [
+     374.154,
+     378.357,
+     "Inside the bars is the gap between the blend and the true matrix, sigma."
+    ],
+    [
+     378.637,
+     382.498,
+     "The double bars mean: square every entry's error and add them all up."
+    ],
+    [
+     382.778,
+     384.869,
+     "That's called the Frobenius norm."
+    ]
+   ],
+   "end": 384.869
+  },
+  {
+   "start": 385.619,
+   "sents": [
+    [
+     385.619,
+     389.885,
+     "The E means expected, averaged over all the histories you might have drawn."
+    ],
+    [
+     390.165,
+     393.28,
+     "And argmin means: the delta that makes it smallest."
+    ]
+   ],
+   "end": 393.28
+  },
+  {
+   "start": 394.03,
+   "sents": [
+    [
+     394.03,
+     395.545,
+     "But there's a catch."
+    ],
+    [
+     395.825,
+     399.963,
+     "That formula contains sigma, the true matrix, which nobody ever sees."
+    ],
+    [
+     400.243,
+     403.379,
+     "If we knew sigma, we wouldn't need to estimate anything."
+    ]
+   ],
+   "end": 403.379
+  },
+  {
+   "start": 404.679,
+   "sents": [
+    [
+     404.679,
+     406.983,
+     "This is where Ledoit and Wolf come in."
+    ],
+    [
+     407.263,
+     414.282,
+     "Their real contribution is a formula that estimates delta star from the sample alone, without knowing the true matrix."
+    ]
+   ],
+   "end": 414.282
+  },
+  {
+   "start": 415.032,
+   "sents": [
+    [
+     415.032,
+     417.955,
+     "The lesson gives its shape, not the full algebra."
+    ],
+    [
+     418.235,
+     419.685,
+     "First, pi hat."
+    ],
+    [
+     419.965,
+     423.507,
+     "Add up how noisy each entry of the sample matrix is."
+    ],
+    [
+     423.787,
+     425.92,
+     "That's the total sampling noise."
+    ]
+   ],
+   "end": 425.92
+  },
+  {
+   "start": 426.67,
+   "sents": [
+    [
+     426.67,
+     428.377,
+     "Subtract rho hat."
+    ],
+    [
+     428.657,
+     432.198,
+     "That's the part of the sample's noise the target already tracks."
+    ],
+    [
+     432.478,
+     435.465,
+     "So the top is the noise the target doesn't share."
+    ]
+   ],
+   "end": 435.465
+  },
+  {
+   "start": 436.215,
+   "sents": [
+    [
+     436.215,
+     439.777,
+     "Divide by gamma hat: how wrong the target is overall."
+    ],
+    [
+     440.057,
+     442.959,
+     "And divide by T, the number of days of history."
+    ]
+   ],
+   "end": 442.959
+  },
+  {
+   "start": 443.709,
+   "sents": [
+    [
+     443.709,
+     447.207,
+     "The blend formula itself is an old, simple idea."
+    ],
+    [
+     447.487,
+     453.034,
+     "What Ledoit and Wolf added is this: a number for delta you can compute from your own return data."
+    ]
+   ],
+   "end": 453.034
+  },
+  {
+   "start": 454.334,
+   "sents": [
+    [
+     454.334,
+     457.79,
+     "You don't need the symbols to read what this ratio is balancing."
+    ],
+    [
+     458.07,
+     460.502,
+     "On top, how noisy the sample is."
+    ],
+    [
+     460.782,
+     463.022,
+     "Underneath, how wrong the target is."
+    ]
+   ],
+   "end": 463.022
+  },
+  {
+   "start": 463.772,
+   "sents": [
+    [
+     463.772,
+     468.103,
+     "A noisy sample, next to a target that isn't too bad, pushes delta up."
+    ],
+    [
+     468.383,
+     469.599,
+     "Shrink more."
+    ],
+    [
+     469.879,
+     471.969,
+     "The data can't be trusted much."
+    ]
+   ],
+   "end": 471.969
+  },
+  {
+   "start": 472.719,
+   "sents": [
+    [
+     472.719,
+     477.349,
+     "A fairly reliable sample, next to a badly wrong target, pushes delta down."
+    ],
+    [
+     477.629,
+     478.823,
+     "Shrink less."
+    ],
+    [
+     479.103,
+     480.533,
+     "Trust the data."
+    ]
+   ],
+   "end": 480.533
+  },
+  {
+   "start": 481.283,
+   "sents": [
+    [
+     481.283,
+     483.949,
+     "And the divide by T matches common sense."
+    ],
+    [
+     484.229,
+     488.176,
+     "More history makes the sample less noisy, so it needs less rescue."
+    ],
+    [
+     488.456,
+     491.187,
+     "Short history and many assets: shrink more."
+    ]
+   ],
+   "end": 491.187
+  },
+  {
+   "start": 491.937,
+   "sents": [
+    [
+     491.937,
+     493.75,
+     "One practical detail."
+    ],
+    [
+     494.03,
+     499.385,
+     "Because the inputs are themselves estimated, the raw number can land outside 0 to 1."
+    ],
+    [
+     499.665,
+     502.289,
+     "It's clipped back into that range before use."
+    ]
+   ],
+   "end": 502.289
+  },
+  {
+   "start": 503.589,
+   "sents": [
+    [
+     503.589,
+     507.578,
+     "Back to the problem we started with: eigenvalues spread too wide."
+    ],
+    [
+     507.858,
+     510.311,
+     "Here's a schematic, not real data."
+    ],
+    [
+     510.591,
+     514.559,
+     "Each dot is one eigenvalue, small on the left, big on the right."
+    ]
+   ],
+   "end": 514.559
+  },
+  {
+   "start": 515.309,
+   "sents": [
+    [
+     515.309,
+     518.125,
+     "The sample's eigenvalues are spread widest."
+    ],
+    [
+     518.405,
+     521.947,
+     "That's the distortion from Random Matrix Theory in action."
+    ]
+   ],
+   "end": 521.947
+  },
+  {
+   "start": 522.697,
+   "sents": [
+    [
+     522.697,
+     525.427,
+     "The target's eigenvalues are nearly equal."
+    ],
+    [
+     525.707,
+     528.865,
+     "Tight, with almost no estimation noise, but biased."
+    ]
+   ],
+   "end": 528.865
+  },
+  {
+   "start": 529.615,
+   "sents": [
+    [
+     529.615,
+     531.94,
+     "The shrunk matrix sits in between."
+    ],
+    [
+     532.22,
+     535.079,
+     "Narrower than the sample, wider than the target."
+    ],
+    [
+     535.359,
+     538.601,
+     "Small eigenvalues are pulled up, big ones pulled down."
+    ]
+   ],
+   "end": 538.601
+  },
+  {
+   "start": 539.351,
+   "sents": [
+    [
+     539.351,
+     541.677,
+     "One honest caveat from the lesson."
+    ],
+    [
+     541.957,
+     548.677,
+     "Eigenvalues of a blend don't simply average point by point, unless the two matrices share the same directions."
+    ],
+    [
+     548.957,
+     552.669,
+     "This picture shows the general narrowing, not an exact formula."
+    ]
+   ],
+   "end": 552.669
+  },
+  {
+   "start": 553.969,
+   "sents": [
+    [
+     553.969,
+     559.046,
+     "The maths works for almost any target, as long as it has far less noise than the sample."
+    ],
+    [
+     559.326,
+     561.673,
+     "Three targets dominate in practice."
+    ]
+   ],
+   "end": 561.673
+  },
+  {
+   "start": 562.423,
+   "sents": [
+    [
+     562.423,
+     563.255,
+     "One."
+    ],
+    [
+     563.535,
+     565.711,
+     "The constant-correlation matrix."
+    ],
+    [
+     565.991,
+     568.295,
+     "Each asset keeps its own variance."
+    ],
+    [
+     568.575,
+     574.441,
+     "But every pairwise correlation is replaced by one number, the average correlation across all pairs."
+    ]
+   ],
+   "end": 574.441
+  },
+  {
+   "start": 575.191,
+   "sents": [
+    [
+     575.191,
+     577.517,
+     "Why touch only the correlations?"
+    ],
+    [
+     577.797,
+     581.445,
+     "Each asset's own variance is usually measured fairly well."
+    ],
+    [
+     581.725,
+     587.442,
+     "It's the huge number of pairs, growing like N squared, that makes the correlations the noisiest part."
+    ]
+   ],
+   "end": 587.442
+  },
+  {
+   "start": 588.192,
+   "sents": [
+    [
+     588.192,
+     589.152,
+     "Two."
+    ],
+    [
+     589.432,
+     591.672,
+     "A single-factor model matrix."
+    ],
+    [
+     591.952,
+     597.435,
+     "Fit one common factor, say a market or dollar factor, and use the covariance it implies."
+    ],
+    [
+     597.715,
+     602.067,
+     "It's the simplest case of the Barra-style risk model, with just one factor."
+    ]
+   ],
+   "end": 602.067
+  },
+  {
+   "start": 602.817,
+   "sents": [
+    [
+     602.817,
+     603.67,
+     "Three."
+    ],
+    [
+     603.95,
+     605.721,
+     "The scaled identity."
+    ],
+    [
+     606.001,
+     611.483,
+     "Every asset gets the same variance, the average one, and zero correlation with everything else."
+    ],
+    [
+     611.763,
+     613.79,
+     "Essentially one free number."
+    ],
+    [
+     614.07,
+     616.246,
+     "The most aggressive of the three."
+    ]
+   ],
+   "end": 616.246
+  },
+  {
+   "start": 617.546,
+   "sents": [
+    [
+     617.546,
+     619.423,
+     "Fourth self-test question."
+    ],
+    [
+     619.703,
+     625.271,
+     "Rank the three targets, from least aggressive, closest to the sample, to most aggressive, furthest from it."
+    ],
+    [
+     625.551,
+     627.173,
+     "Pause and decide."
+    ]
+   ],
+   "end": 627.173,
+   "ask": {
+    "q": "Rank constant correlation, single factor and scaled identity from closest to Σ̂ to furthest.",
+    "at": 627.173,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 635.923,
+   "sents": [
+    [
+     635.923,
+     638.568,
+     "Least aggressive is constant correlation."
+    ],
+    [
+     638.848,
+     643.349,
+     "It only changes the correlations, and keeps every asset's own variance."
+    ]
+   ],
+   "end": 643.349
+  },
+  {
+   "start": 644.099,
+   "sents": [
+    [
+     644.099,
+     646.361,
+     "In the middle is the single factor."
+    ],
+    [
+     646.641,
+     652.187,
+     "It keeps real common-factor structure, but throws away anything the one factor doesn't explain."
+    ]
+   ],
+   "end": 652.187
+  },
+  {
+   "start": 652.937,
+   "sents": [
+    [
+     652.937,
+     655.753,
+     "Most aggressive is the scaled identity."
+    ],
+    [
+     656.033,
+     661.239,
+     "Real assets are neither equally volatile nor uncorrelated, so it's the most biased."
+    ],
+    [
+     661.519,
+     663.375,
+     "But it has the least noise."
+    ]
+   ],
+   "end": 663.375
+  },
+  {
+   "start": 664.125,
+   "sents": [
+    [
+     664.125,
+     666.215,
+     "There's no single correct choice."
+    ],
+    [
+     666.495,
+     668.437,
+     "But here's a nice property."
+    ],
+    [
+     668.717,
+     672.109,
+     "Delta hat star is worked out for whichever target you picked."
+    ],
+    [
+     672.389,
+     677.359,
+     "A badly fitting target gets a smaller delta, so it down-weights itself automatically."
+    ]
+   ],
+   "end": 677.359
+  },
+  {
+   "start": 678.659,
+   "sents": [
+    [
+     678.659,
+     681.305,
+     "Now the lesson's worked example, by hand."
+    ],
+    [
+     681.585,
+     682.929,
+     "Three assets."
+    ],
+    [
+     683.209,
+     688.862,
+     "Their volatilities, how much each one wobbles, are 2, 3 and 1.5, in arbitrary units."
+    ]
+   ],
+   "end": 688.862
+  },
+  {
+   "start": 689.612,
+   "sents": [
+    [
+     689.612,
+     698.06,
+     "Their correlations are 0.30 between assets one and two, 0.30 between one and three, and 0.4667 between two and three."
+    ]
+   ],
+   "end": 698.06
+  },
+  {
+   "start": 698.81,
+   "sents": [
+    [
+     698.81,
+     705.125,
+     "On the diagonal, each asset's own variance is its volatility squared: 4, 9 and 2.25."
+    ]
+   ],
+   "end": 705.125
+  },
+  {
+   "start": 705.875,
+   "sents": [
+    [
+     705.875,
+     710.888,
+     "Off the diagonal, each covariance is the correlation times the two volatilities."
+    ],
+    [
+     711.168,
+     714.581,
+     "0.30 times 2 times 3 is 1.80."
+    ],
+    [
+     714.861,
+     718.851,
+     "0.30 times 2 times 1.5 is 0.90."
+    ],
+    [
+     719.131,
+     724.293,
+     "And 0.4667 times 3 times 1.5 is 2.10."
+    ]
+   ],
+   "end": 724.293
+  },
+  {
+   "start": 725.593,
+   "sents": [
+    [
+     725.593,
+     728.324,
+     "Now build the constant-correlation target."
+    ],
+    [
+     728.604,
+     731.249,
+     "Step one: average the three correlations."
+    ],
+    [
+     731.529,
+     739.337,
+     "0.30 plus 0.30 plus 0.4667, divided by three, is about 0.3556."
+    ]
+   ],
+   "end": 739.337
+  },
+  {
+   "start": 740.087,
+   "sents": [
+    [
+     740.087,
+     743.138,
+     "Step two: keep the diagonal exactly as it was."
+    ],
+    [
+     743.418,
+     745.722,
+     "Each asset keeps its own variance."
+    ]
+   ],
+   "end": 745.722
+  },
+  {
+   "start": 746.472,
+   "sents": [
+    [
+     746.472,
+     752.424,
+     "Step three: every off-diagonal entry becomes the average correlation times the two volatilities."
+    ],
+    [
+     752.704,
+     757.675,
+     "0.3556 times 2 times 3 is about 2.13."
+    ],
+    [
+     757.955,
+     761.645,
+     "Times 2 times 1.5, about 1.07."
+    ],
+    [
+     761.925,
+     765.04,
+     "Times 3 times 1.5, 1.60."
+    ]
+   ],
+   "end": 765.04
+  },
+  {
+   "start": 765.79,
+   "sents": [
+    [
+     765.79,
+     767.902,
+     "Notice what the target did."
+    ],
+    [
+     768.182,
+     770.699,
+     "It didn't bring in any outside assumption."
+    ],
+    [
+     770.979,
+     774.755,
+     "It pulled every pair toward this basket's own average correlation."
+    ]
+   ],
+   "end": 774.755
+  },
+  {
+   "start": 776.055,
+   "sents": [
+    [
+     776.055,
+     778.871,
+     "Now blend, at delta equals 0.30."
+    ],
+    [
+     779.151,
+     783.631,
+     "Thirty percent target, seventy percent sample, for every entry on its own."
+    ]
+   ],
+   "end": 783.631
+  },
+  {
+   "start": 784.381,
+   "sents": [
+    [
+     784.381,
+     785.896,
+     "Entry one-two."
+    ],
+    [
+     786.176,
+     790.635,
+     "0.30 times 2.1333 is 0.64."
+    ],
+    [
+     790.915,
+     794.755,
+     "0.70 times 1.80 is 1.26."
+    ],
+    [
+     795.035,
+     796.912,
+     "Together, 1.90."
+    ]
+   ],
+   "end": 796.912
+  },
+  {
+   "start": 797.662,
+   "sents": [
+    [
+     797.662,
+     799.241,
+     "Entry one-three."
+    ],
+    [
+     799.521,
+     804.15,
+     "0.32 plus 0.63, which is 0.95."
+    ],
+    [
+     804.43,
+     805.987,
+     "Entry two-three."
+    ],
+    [
+     806.267,
+     810.833,
+     "0.48 plus 1.47, which is 1.95."
+    ]
+   ],
+   "end": 810.833
+  },
+  {
+   "start": 811.583,
+   "sents": [
+    [
+     811.583,
+     813.055,
+     "Here's the result."
+    ],
+    [
+     813.335,
+     817.281,
+     "The diagonal didn't move at all: 4, 9 and 2.25."
+    ],
+    [
+     817.561,
+     821.145,
+     "For this target, the sample and the target already agree there."
+    ],
+    [
+     821.425,
+     823.9,
+     "Only the three correlations moved."
+    ]
+   ],
+   "end": 823.9
+  },
+  {
+   "start": 824.65,
+   "sents": [
+    [
+     824.65,
+     832.287,
+     "Every shrunk entry landed between its target value and its sample value, closer to the sample, which carries the seventy percent weight."
+    ]
+   ],
+   "end": 832.287
+  },
+  {
+   "start": 833.587,
+   "sents": [
+    [
+     833.587,
+     837.321,
+     "Let's follow just one entry, one-two, as the dial turns."
+    ],
+    [
+     837.601,
+     840.737,
+     "At delta 0 it's the sample's 1.80."
+    ],
+    [
+     841.017,
+     844.217,
+     "At delta 1 it's the target's 2.13."
+    ],
+    [
+     844.497,
+     847.185,
+     "At 30 percent, we got 1.90."
+    ]
+   ],
+   "end": 847.185
+  },
+  {
+   "start": 847.935,
+   "sents": [
+    [
+     847.935,
+     849.215,
+     "Now predict."
+    ],
+    [
+     849.495,
+     852.929,
+     "Keep the same numbers and turn the dial to 50 percent."
+    ],
+    [
+     853.209,
+     855.236,
+     "What will entry one-two be?"
+    ],
+    [
+     855.516,
+     857.201,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 857.201,
+   "ask": {
+    "q": "At δ = 50%, what is Σ12? (sample 1.80, target 2.1333)",
+    "at": 857.201,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 866.951,
+   "sents": [
+    [
+     866.951,
+     868.871,
+     "About 1.97."
+    ],
+    [
+     869.151,
+     875.061,
+     "Half of 2.1333 plus half of 1.80 is 1.9667."
+    ],
+    [
+     875.341,
+     880.141,
+     "Exactly halfway, because delta is a straight-line dial between the two matrices."
+    ]
+   ],
+   "end": 880.141
+  },
+  {
+   "start": 880.891,
+   "sents": [
+    [
+     880.891,
+     883.472,
+     "Your turn, from the lesson's practice round."
+    ],
+    [
+     883.752,
+     885.16,
+     "A new basket."
+    ],
+    [
+     885.44,
+     892.715,
+     "The sample entry is 0.75, the target entry is 1.3125, and delta is 0.40."
+    ],
+    [
+     892.995,
+     894.744,
+     "What's the shrunk entry?"
+    ],
+    [
+     895.024,
+     896.709,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 896.709,
+   "ask": {
+    "q": "0.40 × 1.3125 + 0.60 × 0.75 = ?",
+    "at": 896.709,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 907.459,
+   "sents": [
+    [
+     907.459,
+     912.217,
+     "0.40 times 1.3125 is 0.525."
+    ],
+    [
+     912.497,
+     916.699,
+     "0.60 times 0.75 is 0.45."
+    ],
+    [
+     916.979,
+     919.433,
+     "Add them: 0.975."
+    ]
+   ],
+   "end": 919.433
+  },
+  {
+   "start": 920.733,
+   "sents": [
+    [
+     920.733,
+     922.418,
+     "Why does a desk care?"
+    ],
+    [
+     922.698,
+     927.071,
+     "The Markowitz and Black-Litterman class showed how an optimiser picks weights."
+    ],
+    [
+     927.351,
+     930.381,
+     "Under the hood, it inverts the covariance matrix."
+    ]
+   ],
+   "end": 930.381
+  },
+  {
+   "start": 931.131,
+   "sents": [
+    [
+     931.131,
+     934.032,
+     "Inverting turns small numbers into big ones."
+    ],
+    [
+     934.312,
+     938.003,
+     "The smallest eigenvalues, the ones biased too low, blow up."
+    ],
+    [
+     938.283,
+     943.488,
+     "So the weights get huge and unstable, driven by estimation noise rather than insight."
+    ]
+   ],
+   "end": 943.488
+  },
+  {
+   "start": 944.238,
+   "sents": [
+    [
+     944.238,
+     947.097,
+     "The shrunk matrix is a drop-in replacement."
+    ],
+    [
+     947.377,
+     950.171,
+     "Same size, same meaning, just less noisy."
+    ],
+    [
+     950.451,
+     954.441,
+     "Anywhere you'd use the raw sample matrix, you can use it instead."
+    ]
+   ],
+   "end": 954.441
+  },
+  {
+   "start": 955.191,
+   "sents": [
+    [
+     955.191,
+     956.855,
+     "It's better conditioned."
+    ],
+    [
+     957.135,
+     961.849,
+     "Small eigenvalues pulled up, big ones pulled down, directly against the bias."
+    ],
+    [
+     962.129,
+     967.868,
+     "And it stays invertible even with more assets than days, where the raw matrix can't be inverted at all."
+    ]
+   ],
+   "end": 967.868
+  },
+  {
+   "start": 968.618,
+   "sents": [
+    [
+     968.618,
+     972.223,
+     "And it needs no eigenvalue-by-eigenvalue judgement calls."
+    ],
+    [
+     972.503,
+     976.13,
+     "That's why it's a standard default in portfolio software."
+    ]
+   ],
+   "end": 976.13
+  },
+  {
+   "start": 977.43,
+   "sents": [
+    [
+     977.43,
+     979.307,
+     "The lesson's scenario."
+    ],
+    [
+     979.587,
+     985.774,
+     "A desk builds an overlay across 40 FX pairs and macro factors, from two years of daily returns."
+    ],
+    [
+     986.054,
+     988.23,
+     "That's about 500 days."
+    ]
+   ],
+   "end": 988.23
+  },
+  {
+   "start": 988.98,
+   "sents": [
+    [
+     988.98,
+     991.412,
+     "N over T is 0.08."
+    ],
+    [
+     991.692,
+     997.815,
+     "Less severe than the 30-pair example, but still in the zone where the eigenvalues really are distorted."
+    ]
+   ],
+   "end": 997.815
+  },
+  {
+   "start": 998.565,
+   "sents": [
+    [
+     998.565,
+     1006.074,
+     "Fed the raw matrix, the optimiser wants huge longs and huge shorts, and they change sharply when the data window moves by a month."
+    ],
+    [
+     1006.354,
+     1008.146,
+     "Which fix do you reach for?"
+    ]
+   ],
+   "end": 1008.146
+  },
+  {
+   "start": 1008.896,
+   "sents": [
+    [
+     1008.896,
+     1013.995,
+     "Shrink the covariance with the Ledoit-Wolf intensity, say toward a single-factor target."
+    ],
+    [
+     1014.275,
+     1018.371,
+     "The weights become much less sensitive to which two years you happened to use."
+    ]
+   ],
+   "end": 1018.371
+  },
+  {
+   "start": 1019.121,
+   "sents": [
+    [
+     1019.121,
+     1020.806,
+     "But that's only half."
+    ],
+    [
+     1021.086,
+     1025.139,
+     "Shaky expected returns are a separate source of the same symptom."
+    ],
+    [
+     1025.419,
+     1028.193,
+     "That needs its own fix, such as Black-Litterman."
+    ],
+    [
+     1028.473,
+     1030.286,
+     "Neither alone solves it."
+    ],
+    [
+     1030.566,
+     1032.849,
+     "Together they cover both inputs."
+    ]
+   ],
+   "end": 1032.849
+  },
+  {
+   "start": 1034.149,
+   "sents": [
+    [
+     1034.149,
+     1036.026,
+     "Last self-test question."
+    ],
+    [
+     1036.306,
+     1041.938,
+     "A colleague shrinks the matrix, feeds it to the optimiser, and says our covariance problem is solved."
+    ],
+    [
+     1042.218,
+     1043.861,
+     "What's wrong with that?"
+    ],
+    [
+     1044.141,
+     1045.762,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1045.762,
+   "ask": {
+    "q": "Shrink, optimise, 'problem solved'. What's wrong with that claim?",
+    "at": 1045.762,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1055.512,
+   "sents": [
+    [
+     1055.512,
+     1058.051,
+     "First, a bad target is still bias."
+    ],
+    [
+     1058.331,
+     1061.659,
+     "Shrinkage controls how much, but it doesn't make it vanish."
+    ],
+    [
+     1061.939,
+     1066.44,
+     "Ledoit-Wolf picks the best delta for the target you chose, not the best target."
+    ]
+   ],
+   "end": 1066.44
+  },
+  {
+   "start": 1067.19,
+   "sents": [
+    [
+     1067.19,
+     1071.67,
+     "Second, shrinkage fixes estimation noise, not real structural breaks."
+    ],
+    [
+     1071.95,
+     1078.649,
+     "If a peg breaks, or correlations flip from risk-on to risk-off inside your window, no amount of shrinkage rescues it."
+    ]
+   ],
+   "end": 1078.649
+  },
+  {
+   "start": 1079.399,
+   "sents": [
+    [
+     1079.399,
+     1082.343,
+     "Third, delta hat star is itself an estimate."
+    ],
+    [
+     1082.623,
+     1086.655,
+     "Its uncertainty is much smaller than the matrix's, but not zero."
+    ],
+    [
+     1086.935,
+     1091.137,
+     "Treating it as exact is a small version of the same overconfidence."
+    ]
+   ],
+   "end": 1091.137
+  },
+  {
+   "start": 1091.887,
+   "sents": [
+    [
+     1091.887,
+     1095.087,
+     "And fourth, it says nothing about expected returns."
+    ],
+    [
+     1095.367,
+     1098.183,
+     "Better conditioned is not the same as solved."
+    ]
+   ],
+   "end": 1098.183
+  },
+  {
+   "start": 1098.933,
+   "sents": [
+    [
+     1098.933,
+     1100.235,
+     "One more note."
+    ],
+    [
+     1100.515,
+     1104.952,
+     "This lesson covers linear shrinkage only, one delta for the whole matrix."
+    ],
+    [
+     1105.232,
+     1110.48,
+     "Nonlinear shrinkage adjusts each eigenvalue by its own amount and can do better."
+    ],
+    [
+     1110.76,
+     1113.192,
+     "That's further reading, not covered here."
+    ]
+   ],
+   "end": 1113.192
+  },
+  {
+   "start": 1114.492,
+   "sents": [
+    [
+     1114.492,
+     1116.54,
+     "So what has this desk found?"
+    ],
+    [
+     1116.82,
+     1119.657,
+     "The honest answer: it hasn't been tested here."
+    ]
+   ],
+   "end": 1119.657
+  },
+  {
+   "start": 1120.407,
+   "sents": [
+    [
+     1120.407,
+     1122.647,
+     "The lesson's badge says concept."
+    ],
+    [
+     1122.927,
+     1129.839,
+     "Nothing in the repo builds a sample covariance matrix and shrinks it, and no portfolio optimiser runs here at all."
+    ],
+    [
+     1130.119,
+     1135.133,
+     "The current ledger agrees: no test either way, so nothing found and nothing ruled out."
+    ]
+   ],
+   "end": 1135.133
+  },
+  {
+   "start": 1135.883,
+   "sents": [
+    [
+     1135.883,
+     1138.464,
+     "One small update to the lesson's box."
+    ],
+    [
+     1138.744,
+     1143.821,
+     "The vol-layer research plan now lists Ledoit-Wolf shrunk correlation as a candidate."
+    ],
+    [
+     1144.101,
+     1146.789,
+     "It's marked open, which means not looked at yet."
+    ]
+   ],
+   "end": 1146.789
+  },
+  {
+   "start": 1147.539,
+   "sents": [
+    [
+     1147.539,
+     1153.086,
+     "On the site, the Correlation Lab shows the rolling sample correlation matrix across the pairs."
+    ],
+    [
+     1153.366,
+     1157.27,
+     "That raw heatmap is the noisy, unshrunk side of this lesson."
+    ],
+    [
+     1157.55,
+     1159.427,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1159.427
+  },
+  {
+   "start": 1160.727,
+   "sents": [
+    [
+     1160.727,
+     1161.943,
+     "Let's recap."
+    ],
+    [
+     1162.223,
+     1168.133,
+     "Shrinkage blends the noisy sample matrix with a simple, stable target, using one dial, delta."
+    ],
+    [
+     1168.413,
+     1171.399,
+     "At 0 you get the sample, at 1 the target."
+    ]
+   ],
+   "end": 1171.399
+  },
+  {
+   "start": 1172.149,
+   "sents": [
+    [
+     1172.149,
+     1176.565,
+     "A little bias buys a big cut in noise, so the right blend can beat both."
+    ],
+    [
+     1176.845,
+     1180.6,
+     "Ledoit and Wolf's formula sets the dial from the data alone."
+    ]
+   ],
+   "end": 1180.6
+  },
+  {
+   "start": 1181.35,
+   "sents": [
+    [
+     1181.35,
+     1184.038,
+     "It calms the risk side of an optimiser."
+    ],
+    [
+     1184.318,
+     1188.777,
+     "It doesn't fix expected returns, structural breaks, or a bad choice of target."
+    ]
+   ],
+   "end": 1188.777
+  },
+  {
+   "start": 1189.527,
+   "sents": [
+    [
+     1189.527,
+     1195.756,
+     "The full lesson has a live shrinkage calculator for your own numbers, more practice rounds, and the self-test."
+    ],
+    [
+     1196.036,
+     1197.465,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1197.465
+  }
+ ]
+}

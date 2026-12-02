@@ -4,19 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Library — MacroFX</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/library.css">
+<script>try{var __t=localStorage.getItem('deskTheme');if(__t==='light')__t='daylight';if(__t&&/^[a-z]{3,12}$/.test(__t)&&__t!=='default'){document.documentElement.setAttribute('data-theme',__t);if(__t==='console'){var __l=document.createElement('link');__l.id='themeFont';__l.rel='stylesheet';__l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap';document.head.appendChild(__l)}}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/library/terminal-themes.css?v=1">
+<link rel="stylesheet" href="css/library.css?v=2">
 </head>
 <body>
+<header class="lib-topbar"><div class="lib-topbar-in">
+  <a class="lib-brand" href="/" aria-label="MacroFX"><i></i><span>RESEARCH <b>LIBRARY</b></span></a>
+  <div class="lib-topbar-right">
+    <div class="lib-themewrap"><button type="button" id="libThemeBtn" class="lib-themebtn" aria-haspopup="true" aria-expanded="false" aria-controls="libThemePop" title="Colour theme (the same themes as the desk terminal)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg><span class="lib-themename">Theme</span></button><div id="libThemePop" class="lib-tpop" role="menu" aria-label="Colour theme" hidden></div></div>
+    <a class="lib-logout" href="/logout?zone=library">Log out</a>
+  </div>
+</div></header>
 <div id="page">
-  <div class="lib-crumb"><span><a href="/">MacroFX</a> · Library</span><a class="lib-logout" href="/logout?zone=library">Log out</a></div>
 
   <!-- list view -->
   <section id="listView">
     <div class="lib-kicker">Research</div>
     <h1 class="lib-title">Paper Library</h1>
     <p class="lib-dek">Every paper the desk holds. Search the full text, filter by area, read it here or listen to it. Private to you: nothing here calls a paid model except the Ask the librarian box on the Index tab (one small AI call each time).</p>
-    <p class="lib-dek"><a href="paper-synthesis.html" target="_blank" style="color:#5eead4">Cross-analysis: every paper against every other</a>: which papers fit together into one system, where they agree and where they disagree.</p>
+    <p class="lib-dek"><a href="paper-synthesis.html" target="_blank">Cross-analysis: every paper against every other</a>: which papers fit together into one system, where they agree and where they disagree.</p>
 
     <div id="readNext" class="lib-readnext" hidden></div>
 
@@ -111,6 +120,8 @@
   </div>
 </div>
 <div id="toast" class="lib-toast" role="status" hidden></div>
+<script src="js/library/terminal-themes.js?v=1"></script>
+<script src="js/library/theme.js?v=1"></script>
 <script type="module" src="js/library/app.js"></script>
 </body>
 </html>

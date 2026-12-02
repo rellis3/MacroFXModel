@@ -1,0 +1,1713 @@
+{
+ "slug": "sde-numerical-schemes",
+ "hash": "bdbcfbee",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1045.029,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.947,
+     "Here's a model for how a price moves."
+    ],
+    [
+     5.227,
+     9.707,
+     "Each tiny moment, it gets a steady push called the drift, plus a random kick."
+    ],
+    [
+     9.987,
+     14.04,
+     "This is a stochastic differential equation, an SDE for short."
+    ]
+   ],
+   "end": 14.04
+  },
+  {
+   "start": 14.79,
+   "sents": [
+    [
+     14.79,
+     19.398,
+     "An earlier lesson showed that an equation like this has one genuine solution."
+    ],
+    [
+     19.678,
+     22.131,
+     "But it never told us how to compute it."
+    ]
+   ],
+   "end": 22.131
+  },
+  {
+   "start": 22.881,
+   "sents": [
+    [
+     22.881,
+     26.081,
+     "For a few special cases there's an exact formula."
+    ],
+    [
+     26.361,
+     32.377,
+     "Geometric Brownian motion, or GBM, the textbook price model, is one, thanks to Itô's lemma."
+    ]
+   ],
+   "end": 32.377
+  },
+  {
+   "start": 33.127,
+   "sents": [
+    [
+     33.127,
+     40.381,
+     "For almost every other model worth building, stochastic volatility, local volatility, jumps, there's no formula at all."
+    ],
+    [
+     40.661,
+     45.418,
+     "The only way to get a number is to simulate it, one small time step at a time."
+    ]
+   ],
+   "end": 45.418
+  },
+  {
+   "start": 46.718,
+   "sents": [
+    [
+     46.718,
+     48.958,
+     "Start with no randomness at all."
+    ],
+    [
+     49.238,
+     52.822,
+     "Ordinary Euler's method traces out a curve you can't solve."
+    ],
+    [
+     53.102,
+     58.563,
+     "Stand where you are, read the slope the equation gives you, and take one small, straight step along it."
+    ],
+    [
+     58.843,
+     60.123,
+     "Then repeat."
+    ]
+   ],
+   "end": 60.123
+  },
+  {
+   "start": 60.873,
+   "sents": [
+    [
+     60.873,
+     64.308,
+     "The method assumes the slope stays fixed for the whole step."
+    ],
+    [
+     64.588,
+     67.511,
+     "That's wrong, which is why the red line falls short."
+    ],
+    [
+     67.791,
+     70.393,
+     "But take smaller steps and the error shrinks."
+    ]
+   ],
+   "end": 70.393
+  },
+  {
+   "start": 71.143,
+   "sents": [
+    [
+     71.143,
+     74.301,
+     "Its whole appeal is honesty about its own crudeness."
+    ],
+    [
+     74.581,
+     78.762,
+     "It is wrong in a way you can measure, and the wrongness shrinks as the steps do."
+    ]
+   ],
+   "end": 78.762
+  },
+  {
+   "start": 80.062,
+   "sents": [
+    [
+     80.062,
+     84.691,
+     "The lesson's picture for the random version: predict a drunk person's next stumble."
+    ]
+   ],
+   "end": 84.691
+  },
+  {
+   "start": 85.441,
+   "sents": [
+    [
+     85.441,
+     89.9,
+     "Take their current direction of travel, the drift, and move a small step along it."
+    ],
+    [
+     90.18,
+     91.737,
+     "That's the blue part."
+    ]
+   ],
+   "end": 91.737
+  },
+  {
+   "start": 92.487,
+   "sents": [
+    [
+     92.487,
+     95.943,
+     "Then add one random shove, sized by how wobbly they are."
+    ],
+    [
+     96.223,
+     97.887,
+     "That's the amber part."
+    ],
+    [
+     98.167,
+     100.045,
+     "Repeat, step after step."
+    ]
+   ],
+   "end": 100.045
+  },
+  {
+   "start": 100.795,
+   "sents": [
+    [
+     100.795,
+     104.016,
+     "You don't get their exact path, because the shoves are random."
+    ],
+    [
+     104.296,
+     106.024,
+     "You get a plausible one."
+    ],
+    [
+     106.304,
+     110.848,
+     "That's Euler-Maruyama: Euler's method with a random gust at every step."
+    ]
+   ],
+   "end": 110.848
+  },
+  {
+   "start": 112.148,
+   "sents": [
+    [
+     112.148,
+     113.769,
+     "Here's the recipe."
+    ],
+    [
+     114.049,
+     120.087,
+     "Chop the time from zero to T into N equal steps, each of length Δt, which is T over N."
+    ]
+   ],
+   "end": 120.087
+  },
+  {
+   "start": 120.837,
+   "sents": [
+    [
+     120.837,
+     127.493,
+     "From the current value Xₙ, the next value Xₙ₊₁ starts as plain Euler: add the drift times the step."
+    ]
+   ],
+   "end": 127.493
+  },
+  {
+   "start": 128.243,
+   "sents": [
+    [
+     128.243,
+     134.195,
+     "Then add the random shock: the diffusion, sigma, times ΔWₙ, a fresh random draw for this step."
+    ],
+    [
+     134.475,
+     137.995,
+     "That one term is the entire difference from ordinary Euler."
+    ]
+   ],
+   "end": 137.995
+  },
+  {
+   "start": 138.745,
+   "sents": [
+    [
+     138.745,
+     141.667,
+     "Both mu and sigma are read at where you are now."
+    ],
+    [
+     141.947,
+     144.87,
+     "Then you take the step, and do it again, N times."
+    ]
+   ],
+   "end": 144.87
+  },
+  {
+   "start": 146.17,
+   "sents": [
+    [
+     146.17,
+     148.325,
+     "How big is that random draw?"
+    ],
+    [
+     148.605,
+     156.05,
+     "In practice it's made as the square root of Δt, times Z, where Z is a standard bell-curve draw of typical size one."
+    ]
+   ],
+   "end": 156.05
+  },
+  {
+   "start": 156.8,
+   "sents": [
+    [
+     156.8,
+     162.965,
+     "The square root is the same fact Itô's lemma was built on: random moves grow with the square root of time."
+    ],
+    [
+     163.245,
+     165.4,
+     "Now here's a puzzle from the lesson."
+    ]
+   ],
+   "end": 165.4
+  },
+  {
+   "start": 166.15,
+   "sents": [
+    [
+     166.15,
+     172.273,
+     "The drift term is 0.10 times 100 times 0.01, which is 0.10."
+    ],
+    [
+     172.553,
+     176.755,
+     "The shock term is 0.30 times 100 times 0.1."
+    ],
+    [
+     177.035,
+     180.406,
+     "How big is the shock, and how does it compare with the drift?"
+    ],
+    [
+     180.686,
+     182.371,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 182.371,
+   "ask": {
+    "q": "Drift term = 0.10. Shock term = 0.30 × 100 × 0.1 = ? How many times the drift?",
+    "at": 182.371,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 191.121,
+   "sents": [
+    [
+     191.121,
+     193.788,
+     "The shock is 3, thirty times the drift."
+    ],
+    [
+     194.068,
+     200.297,
+     "Over a short step, the square root of Δt is far bigger than Δt itself, so the noise dominates."
+    ]
+   ],
+   "end": 200.297
+  },
+  {
+   "start": 201.597,
+   "sents": [
+    [
+     201.597,
+     204.477,
+     "Let's do the lesson's worked example by hand."
+    ],
+    [
+     204.757,
+     206.741,
+     "The model is GBM."
+    ],
+    [
+     207.021,
+     211.544,
+     "The drift is mu times the price, and the shock size is sigma times the price."
+    ]
+   ],
+   "end": 211.544
+  },
+  {
+   "start": 212.294,
+   "sents": [
+    [
+     212.294,
+     213.958,
+     "Start at 100."
+    ],
+    [
+     214.238,
+     217.31,
+     "Drift 0.10, or 10% a year."
+    ],
+    [
+     217.59,
+     220.854,
+     "Volatility 0.30, or 30%."
+    ],
+    [
+     221.134,
+     226.211,
+     "One year, in four steps of a quarter year each, so Δt is 0.25."
+    ]
+   ],
+   "end": 226.211
+  },
+  {
+   "start": 226.961,
+   "sents": [
+    [
+     226.961,
+     230.695,
+     "Then four random draws, from a fixed seed, honestly reported."
+    ],
+    [
+     230.975,
+     233.833,
+     "These are real numbers, not picked to look clean."
+    ]
+   ],
+   "end": 233.833
+  },
+  {
+   "start": 234.583,
+   "sents": [
+    [
+     234.583,
+     237.506,
+     "Notice the first draw is big and positive."
+    ],
+    [
+     237.786,
+     239.791,
+     "Keep an eye on what it does."
+    ]
+   ],
+   "end": 239.791
+  },
+  {
+   "start": 241.091,
+   "sents": [
+    [
+     241.091,
+     242.265,
+     "Step one."
+    ],
+    [
+     242.545,
+     247.259,
+     "The drift term is 0.10 times 100 times 0.25."
+    ]
+   ],
+   "end": 247.259
+  },
+  {
+   "start": 248.009,
+   "sents": [
+    [
+     248.009,
+     251.679,
+     "That's 2.50, a gentle blue slope on the chart."
+    ]
+   ],
+   "end": 251.679
+  },
+  {
+   "start": 252.429,
+   "sents": [
+    [
+     252.429,
+     258.125,
+     "The shock term is 0.30 times 100 times the draw, 0.8453."
+    ],
+    [
+     258.405,
+     261.797,
+     "That's 25.36, the tall amber jump."
+    ],
+    [
+     262.077,
+     265.383,
+     "Add them up: 127.86."
+    ]
+   ],
+   "end": 265.383
+  },
+  {
+   "start": 266.133,
+   "sents": [
+    [
+     266.133,
+     269.355,
+     "In one quarter year, the shock was ten times the drift."
+    ],
+    [
+     269.635,
+     271.853,
+     "That's the square-root rule at work."
+    ]
+   ],
+   "end": 271.853
+  },
+  {
+   "start": 273.153,
+   "sents": [
+    [
+     273.153,
+     279.66,
+     "Step two starts at 127.86, and the draw is minus 0.2330."
+    ],
+    [
+     279.94,
+     282.777,
+     "Same drift, same volatility, same step."
+    ]
+   ],
+   "end": 282.777
+  },
+  {
+   "start": 283.527,
+   "sents": [
+    [
+     283.527,
+     284.978,
+     "Where does it land?"
+    ],
+    [
+     285.258,
+     288.117,
+     "Pause and work out the drift term and the shock term."
+    ]
+   ],
+   "end": 288.117,
+   "ask": {
+    "q": "Step 2: X = 127.86, μ = 0.10, σ = 0.30, Δt = 0.25, ΔW = −0.2330. Where does it land?",
+    "at": 288.117,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 297.867,
+   "sents": [
+    [
+     297.867,
+     300.32,
+     "The drift still adds 3.20."
+    ],
+    [
+     300.6,
+     303.416,
+     "But the shock is minus 8.94."
+    ],
+    [
+     303.696,
+     307.173,
+     "So it lands at about 122.12."
+    ],
+    [
+     307.453,
+     310.376,
+     "A negative draw easily outweighs the drift."
+    ]
+   ],
+   "end": 310.376
+  },
+  {
+   "start": 311.126,
+   "sents": [
+    [
+     311.126,
+     316.651,
+     "Steps three and four use draws of 0.0164 and 0.2038."
+    ],
+    [
+     316.931,
+     324.377,
+     "They take the path to 125.77, then 136.60 at the end of the year."
+    ]
+   ],
+   "end": 324.377
+  },
+  {
+   "start": 325.677,
+   "sents": [
+    [
+     325.677,
+     330.263,
+     "GBM is one of the rare models with an exact answer, so we can check."
+    ],
+    [
+     330.543,
+     332.826,
+     "Itô's lemma gives this formula."
+    ]
+   ],
+   "end": 332.826
+  },
+  {
+   "start": 333.576,
+   "sents": [
+    [
+     333.576,
+     338.611,
+     "It needs W(T), the total random move over the year, on the same random path."
+    ],
+    [
+     338.891,
+     342.901,
+     "That's just the four draws added up: 0.8325."
+    ]
+   ],
+   "end": 342.901
+  },
+  {
+   "start": 343.651,
+   "sents": [
+    [
+     343.651,
+     344.974,
+     "Now plug in."
+    ],
+    [
+     345.254,
+     349.414,
+     "Mu minus sigma squared over two is 0.0550."
+    ],
+    [
+     349.694,
+     353.619,
+     "Sigma times W(T) is 0.2497."
+    ],
+    [
+     353.899,
+     361.558,
+     "So the exact value is 100 times e to the 0.3047, which is 135.63."
+    ]
+   ],
+   "end": 361.558
+  },
+  {
+   "start": 362.308,
+   "sents": [
+    [
+     362.308,
+     366.169,
+     "Euler-Maruyama said 136.60."
+    ],
+    [
+     366.449,
+     370.268,
+     "The exact answer is 135.63."
+    ],
+    [
+     370.548,
+     377.503,
+     "The error is 0.98, about 0.72% of the level, from a very coarse grid of just four steps."
+    ]
+   ],
+   "end": 377.503
+  },
+  {
+   "start": 378.253,
+   "sents": [
+    [
+     378.253,
+     380.599,
+     "One path is not proof of anything."
+    ],
+    [
+     380.879,
+     383.119,
+     "It shows the mechanics of the check."
+    ],
+    [
+     383.399,
+     387.751,
+     "Proving how fast the error shrinks needs many paths, at many step sizes."
+    ],
+    [
+     388.031,
+     389.269,
+     "We'll get there."
+    ]
+   ],
+   "end": 389.269
+  },
+  {
+   "start": 390.569,
+   "sents": [
+    [
+     390.569,
+     393.129,
+     "Your turn, with new numbers from the lesson."
+    ],
+    [
+     393.409,
+     395.073,
+     "The price is 80."
+    ],
+    [
+     395.353,
+     402.542,
+     "Drift 0.08, volatility 0.25, step 0.25, and the draw is minus 0.3."
+    ]
+   ],
+   "end": 402.542
+  },
+  {
+   "start": 403.292,
+   "sents": [
+    [
+     403.292,
+     406.556,
+     "Work out the drift term, the shock term, and the next value."
+    ],
+    [
+     406.836,
+     408.372,
+     "Pause and try it."
+    ]
+   ],
+   "end": 408.372,
+   "ask": {
+    "q": "X = 80, μ = 0.08, σ = 0.25, Δt = 0.25, ΔW = −0.3. Drift term, shock term, next value?",
+    "at": 408.372,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 419.122,
+   "sents": [
+    [
+     419.122,
+     424.925,
+     "The drift term is 0.08 times 80 times 0.25, which is 1.6."
+    ],
+    [
+     425.205,
+     431.114,
+     "The shock term is 0.25 times 80 times minus 0.3, which is minus 6."
+    ],
+    [
+     431.394,
+     434.125,
+     "So the next value is 75.6."
+    ]
+   ],
+   "end": 434.125
+  },
+  {
+   "start": 434.875,
+   "sents": [
+    [
+     434.875,
+     436.816,
+     "Same pattern as before."
+    ],
+    [
+     437.096,
+     440.701,
+     "The shock is much bigger than the drift, and it sets the direction."
+    ]
+   ],
+   "end": 440.701
+  },
+  {
+   "start": 442.001,
+   "sents": [
+    [
+     442.001,
+     450.428,
+     "Here is the true path, in blue, driven by exactly the same randomness, just filled in at fine time resolution between the four quarter points."
+    ]
+   ],
+   "end": 450.428
+  },
+  {
+   "start": 451.178,
+   "sents": [
+    [
+     451.178,
+     454.869,
+     "And here are Euler-Maruyama's four straight segments, in red."
+    ]
+   ],
+   "end": 454.869
+  },
+  {
+   "start": 455.619,
+   "sents": [
+    [
+     455.619,
+     458.947,
+     "The red path gets the overall drift and the rough shape."
+    ],
+    [
+     459.227,
+     463.259,
+     "But with only four straight lines, it can't follow the wiggles in between."
+    ],
+    [
+     463.539,
+     465.779,
+     "It even ends at a different value."
+    ]
+   ],
+   "end": 465.779
+  },
+  {
+   "start": 466.529,
+   "sents": [
+    [
+     466.529,
+     471.094,
+     "That gap, between the true path and its coarse copy, is what the next idea measures."
+    ]
+   ],
+   "end": 471.094
+  },
+  {
+   "start": 472.394,
+   "sents": [
+    [
+     472.394,
+     474.399,
+     "How accurate is this scheme?"
+    ],
+    [
+     474.679,
+     480.333,
+     "That is really two different questions, and mixing them up is the most common confusion in this subject."
+    ]
+   ],
+   "end": 480.333
+  },
+  {
+   "start": 481.083,
+   "sents": [
+    [
+     481.083,
+     486.501,
+     "Strong accuracy asks: did I get this one person's actual stumbling path right, step for step?"
+    ],
+    [
+     486.781,
+     493.096,
+     "It measures the average size of the gap between the simulated endpoint and the true one, on the same random path."
+    ]
+   ],
+   "end": 493.096
+  },
+  {
+   "start": 493.846,
+   "sents": [
+    [
+     493.846,
+     499.563,
+     "Weak accuracy only asks: if I simulate a thousand people, does the average outcome look right?"
+    ],
+    [
+     499.843,
+     505.582,
+     "It compares the average of some function of the endpoint, like an option payoff, not the paths themselves."
+    ]
+   ],
+   "end": 505.582
+  },
+  {
+   "start": 506.332,
+   "sents": [
+    [
+     506.332,
+     511.26,
+     "You can get the average right while getting nearly every single path wrong in its details."
+    ]
+   ],
+   "end": 511.26
+  },
+  {
+   "start": 512.56,
+   "sents": [
+    [
+     512.56,
+     515.376,
+     "Which one matters depends on what you're pricing."
+    ]
+   ],
+   "end": 515.376
+  },
+  {
+   "start": 516.126,
+   "sents": [
+    [
+     516.126,
+     519.689,
+     "If the payoff depends on the path, you need strong accuracy."
+    ],
+    [
+     519.969,
+     523.894,
+     "A barrier option, which switches on or off if the price touches a level."
+    ],
+    [
+     524.174,
+     527.225,
+     "An Asian option, which pays on an average price."
+    ],
+    [
+     527.505,
+     530.043,
+     "Or hedging along a simulated path."
+    ]
+   ],
+   "end": 530.043
+  },
+  {
+   "start": 530.793,
+   "sents": [
+    [
+     530.793,
+     536.34,
+     "If only the final price matters, like a plain European option, you need only weak accuracy."
+    ],
+    [
+     536.62,
+     541.463,
+     "The scheme may get every path wrong, as long as the spread of endpoints comes out right."
+    ]
+   ],
+   "end": 541.463
+  },
+  {
+   "start": 542.763,
+   "sents": [
+    [
+     542.763,
+     546.56,
+     "We measure how fast each error shrinks as the step gets smaller."
+    ],
+    [
+     546.84,
+     551.512,
+     "A scheme has order gamma if its error behaves like Δt to the power gamma."
+    ]
+   ],
+   "end": 551.512
+  },
+  {
+   "start": 552.262,
+   "sents": [
+    [
+     552.262,
+     561.457,
+     "The standard result, from Kloeden and Platen in 1992: Euler-Maruyama has strong order 0.5, and weak order 1.0."
+    ]
+   ],
+   "end": 561.457
+  },
+  {
+   "start": 562.207,
+   "sents": [
+    [
+     562.207,
+     563.871,
+     "So here's a question."
+    ],
+    [
+     564.151,
+     569.271,
+     "With strong order 0.5, if you halve the step, by how much does the path error shrink?"
+    ],
+    [
+     569.551,
+     571.172,
+     "Pause and decide."
+    ]
+   ],
+   "end": 571.172,
+   "ask": {
+    "q": "Strong order 0.5: halve the step size. The path error shrinks by what factor?",
+    "at": 571.172,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 579.922,
+   "sents": [
+    [
+     579.922,
+     583.741,
+     "Only by about 1.41 times, the square root of 2."
+    ],
+    [
+     584.021,
+     585.301,
+     "Slow going."
+    ],
+    [
+     585.581,
+     588.866,
+     "With order 1.0, halving the step halves the error."
+    ]
+   ],
+   "end": 588.866
+  },
+  {
+   "start": 589.616,
+   "sents": [
+    [
+     589.616,
+     595.035,
+     "That's why a vanilla pricer can live with a fairly coarse Euler grid, while a barrier pricer can't."
+    ],
+    [
+     595.315,
+     598.472,
+     "The average converges at double the rate of the path."
+    ]
+   ],
+   "end": 598.472
+  },
+  {
+   "start": 599.772,
+   "sents": [
+    [
+     599.772,
+     602.396,
+     "Can we make the path itself more accurate?"
+    ],
+    [
+     602.676,
+     605.641,
+     "Euler-Maruyama's weak spot is a term it drops."
+    ],
+    [
+     605.921,
+     611.596,
+     "Expand the equation the way Itô's lemma does, and the next term involves ΔW squared."
+    ],
+    [
+     611.876,
+     613.86,
+     "Euler simply discards it."
+    ]
+   ],
+   "end": 613.86
+  },
+  {
+   "start": 614.61,
+   "sents": [
+    [
+     614.61,
+     618.493,
+     "The Milstein scheme, from 1974, keeps it."
+    ],
+    [
+     618.773,
+     621.29,
+     "One extra correction, shown in green."
+    ]
+   ],
+   "end": 621.29
+  },
+  {
+   "start": 622.04,
+   "sents": [
+    [
+     622.04,
+     627.224,
+     "Here σ′ is how fast the volatility itself changes as the level moves."
+    ],
+    [
+     627.504,
+     631.067,
+     "Euler assumes the wobbliness stays constant through each step."
+    ],
+    [
+     631.347,
+     634.995,
+     "Milstein corrects for the wobbliness changing a little as you go."
+    ]
+   ],
+   "end": 634.995
+  },
+  {
+   "start": 635.745,
+   "sents": [
+    [
+     635.745,
+     638.646,
+     "Why ΔW squared minus Δt?"
+    ],
+    [
+     638.926,
+     643.598,
+     "The squared draw averages out to Δt, so the bracket averages zero."
+    ],
+    [
+     643.878,
+     648.849,
+     "It's the same flavour as Itô's extra term, but applied to the volatility itself."
+    ]
+   ],
+   "end": 648.849
+  },
+  {
+   "start": 649.599,
+   "sents": [
+    [
+     649.599,
+     653.695,
+     "The payoff: strong order rises from 0.5 to 1.0."
+    ],
+    [
+     653.975,
+     656.769,
+     "A real, provable gain in tracking the path."
+    ]
+   ],
+   "end": 656.769
+  },
+  {
+   "start": 658.069,
+   "sents": [
+    [
+     658.069,
+     660.288,
+     "For GBM this is easy."
+    ],
+    [
+     660.568,
+     666.029,
+     "Sigma of x is sigma times x, so its slope, σ′, is just the constant sigma."
+    ]
+   ],
+   "end": 666.029
+  },
+  {
+   "start": 666.779,
+   "sents": [
+    [
+     666.779,
+     669.638,
+     "Let's run it on the worked example's first step."
+    ],
+    [
+     669.918,
+     676.915,
+     "Half of 0.09, times 100, times 0.8453 squared minus 0.25."
+    ]
+   ],
+   "end": 676.915
+  },
+  {
+   "start": 677.665,
+   "sents": [
+    [
+     677.665,
+     687.244,
+     "So Milstein would add 2.09 to that first step, landing at 129.95 instead of 127.86."
+    ],
+    [
+     687.524,
+     692.793,
+     "The exact value at that moment, on the same draw, is 130.65."
+    ],
+    [
+     693.073,
+     695.441,
+     "Milstein's step lands much closer."
+    ]
+   ],
+   "end": 695.441
+  },
+  {
+   "start": 696.191,
+   "sents": [
+    [
+     696.191,
+     699.946,
+     "For a general local-volatility surface, the cost is real."
+    ],
+    [
+     700.226,
+     705.303,
+     "You must derive σ′, or estimate it numerically, which adds an error of its own."
+    ]
+   ],
+   "end": 705.303
+  },
+  {
+   "start": 706.603,
+   "sents": [
+    [
+     706.603,
+     719.809,
+     "Now the real test from the lesson: 20,000 simulated paths of GBM, with drift 0.08 and volatility 0.25, at six step counts from 4 to 128 steps a year."
+    ]
+   ],
+   "end": 719.809
+  },
+  {
+   "start": 720.559,
+   "sents": [
+    [
+     720.559,
+     726.041,
+     "Euler-Maruyama's average path error falls from 1.82 to 0.33."
+    ],
+    [
+     726.321,
+     729.756,
+     "About 1.4 times smaller each time the steps double."
+    ],
+    [
+     730.036,
+     734.729,
+     "The fitted slope is 0.49, right on the theory's 0.5."
+    ]
+   ],
+   "end": 734.729
+  },
+  {
+   "start": 735.479,
+   "sents": [
+    [
+     735.479,
+     739.511,
+     "Milstein falls from 0.42 to 0.014."
+    ],
+    [
+     739.791,
+     741.647,
+     "It halves every time."
+    ],
+    [
+     741.927,
+     746.13,
+     "Fitted slope 0.98, right on the theory's 1.0."
+    ]
+   ],
+   "end": 746.13
+  },
+  {
+   "start": 746.88,
+   "sents": [
+    [
+     746.88,
+     752.32,
+     "And Milstein's line sits below Euler's at every step size tested, not just in the limit."
+    ],
+    [
+     752.6,
+     758.168,
+     "A study exactly like this is how you check a new engine converges as the theory promises."
+    ]
+   ],
+   "end": 758.168
+  },
+  {
+   "start": 759.468,
+   "sents": [
+    [
+     759.468,
+     761.921,
+     "So why doesn't everyone use Milstein?"
+    ],
+    [
+     762.201,
+     763.353,
+     "Two costs."
+    ]
+   ],
+   "end": 763.353
+  },
+  {
+   "start": 764.103,
+   "sents": [
+    [
+     764.103,
+     767.965,
+     "First, it needs σ′, the derivative of the volatility."
+    ],
+    [
+     768.245,
+     774.346,
+     "That's trivial for GBM, but a real burden for a volatility surface defined only by numbers."
+    ]
+   ],
+   "end": 774.346
+  },
+  {
+   "start": 775.096,
+   "sents": [
+    [
+     775.096,
+     781.901,
+     "Second, with several correlated assets, the full Milstein scheme needs an extra random integral called the Lévy area."
+    ],
+    [
+     782.181,
+     784.72,
+     "It's expensive to simulate accurately."
+    ]
+   ],
+   "end": 784.72
+  },
+  {
+   "start": 785.47,
+   "sents": [
+    [
+     785.47,
+     789.438,
+     "So many multi-asset engines stay with plain Euler-Maruyama."
+    ],
+    [
+     789.718,
+     794.198,
+     "They accept the slower path accuracy, and use finer steps where the path matters."
+    ]
+   ],
+   "end": 794.198
+  },
+  {
+   "start": 795.498,
+   "sents": [
+    [
+     795.498,
+     797.823,
+     "How did this reach the trading floor?"
+    ],
+    [
+     798.103,
+     802.071,
+     "Closed formulas exist for European options under simple models."
+    ],
+    [
+     802.351,
+     807.365,
+     "But Asian options, barriers, and almost anything with stochastic volatility have none."
+    ]
+   ],
+   "end": 807.365
+  },
+  {
+   "start": 808.115,
+   "sents": [
+    [
+     808.115,
+     812.339,
+     "Milstein published his correction in 1974."
+    ],
+    [
+     812.619,
+     818.016,
+     "In 1977, Phelim Boyle priced options by simulating price paths."
+    ],
+    [
+     818.296,
+     823.501,
+     "In 1990, Kemna and Vorst used simulation for average-rate options."
+    ],
+    [
+     823.781,
+     829.883,
+     "In 2008, Andersen gave a special scheme for the Heston model, where plain Euler is biased."
+    ]
+   ],
+   "end": 829.883
+  },
+  {
+   "start": 830.633,
+   "sents": [
+    [
+     830.633,
+     840.126,
+     "Today the Euler step is the inner loop of exotic option pricers, of counterparty-exposure engines called CVA, and of simulated value-at-risk, VaR."
+    ]
+   ],
+   "end": 840.126
+  },
+  {
+   "start": 840.876,
+   "sents": [
+    [
+     840.876,
+     843.201,
+     "That makes the time step a risk choice."
+    ],
+    [
+     843.481,
+     846.063,
+     "Too coarse, and bias leaks into the price."
+    ]
+   ],
+   "end": 846.063
+  },
+  {
+   "start": 847.363,
+   "sents": [
+    [
+     847.363,
+     849.133,
+     "Here's the classic trap."
+    ],
+    [
+     849.413,
+     856.304,
+     "A desk prices vanilla currency calls with Euler-Maruyama on a daily grid, and the prices have converged nicely."
+    ]
+   ],
+   "end": 856.304
+  },
+  {
+   "start": 857.054,
+   "sents": [
+    [
+     857.054,
+     859.614,
+     "Now a client wants a down-and-in call."
+    ],
+    [
+     859.894,
+     864.225,
+     "It only comes alive if the price touches a lower barrier before expiry."
+    ],
+    [
+     864.505,
+     867.534,
+     "Look at this path: checked once a day, it never touches."
+    ]
+   ],
+   "end": 867.534
+  },
+  {
+   "start": 868.284,
+   "sents": [
+    [
+     868.284,
+     871.548,
+     "But the finer path in between dips right through the barrier."
+    ],
+    [
+     871.828,
+     874.047,
+     "The daily grid stepped over the touch."
+    ]
+   ],
+   "end": 874.047
+  },
+  {
+   "start": 874.797,
+   "sents": [
+    [
+     874.797,
+     879.234,
+     "A colleague says: run the barrier through the same engine and the same daily grid."
+    ],
+    [
+     879.514,
+     880.922,
+     "What should you do?"
+    ],
+    [
+     881.202,
+     882.823,
+     "Pause and decide."
+    ]
+   ],
+   "end": 882.823,
+   "ask": {
+    "q": "Same daily grid for the barrier? Or ten times more paths? Or Milstein? Or something else?",
+    "at": 882.823,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 892.573,
+   "sents": [
+    [
+     892.573,
+     895.091,
+     "Run a convergence study for the barrier."
+    ],
+    [
+     895.371,
+     899.189,
+     "Price it on finer and finer grids until the price stops moving."
+    ],
+    [
+     899.469,
+     903.48,
+     "More paths don't help, since every path still checks only once a day."
+    ],
+    [
+     903.76,
+     908.539,
+     "Milstein helps the path, but still only looks once a day, so you still check the step."
+    ]
+   ],
+   "end": 908.539
+  },
+  {
+   "start": 909.839,
+   "sents": [
+    [
+     909.839,
+     911.14,
+     "One more trap."
+    ],
+    [
+     911.42,
+     914.556,
+     "Shrinking Δt reduces one kind of error."
+    ],
+    [
+     914.836,
+     919.785,
+     "Does it also reduce the random noise from only simulating a limited number of paths?"
+    ],
+    [
+     920.065,
+     921.687,
+     "Pause and decide."
+    ]
+   ],
+   "end": 921.687,
+   "ask": {
+    "q": "Does a smaller time step also reduce Monte Carlo noise from a finite number of paths?",
+    "at": 921.687,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 929.437,
+   "sents": [
+    [
+     929.437,
+     930.29,
+     "No."
+    ],
+    [
+     930.57,
+     933.557,
+     "They're two separate errors with two separate levers."
+    ],
+    [
+     933.837,
+     939.127,
+     "A smaller step cuts the discretization bias, the error from chopping time into pieces."
+    ]
+   ],
+   "end": 939.127
+  },
+  {
+   "start": 939.877,
+   "sents": [
+    [
+     939.877,
+     944.037,
+     "Monte Carlo noise comes from averaging a finite number of paths."
+    ],
+    [
+     944.317,
+     949.907,
+     "Only more paths cut it, and its standard error shrinks like one over the square root of the number of paths."
+    ]
+   ],
+   "end": 949.907
+  },
+  {
+   "start": 950.657,
+   "sents": [
+    [
+     950.657,
+     956.331,
+     "And an order like 0.5 or 1.0 is about the average error across many runs."
+    ],
+    [
+     956.611,
+     960.729,
+     "It promises nothing about any single path, which can still be far off."
+    ]
+   ],
+   "end": 960.729
+  },
+  {
+   "start": 962.029,
+   "sents": [
+    [
+     962.029,
+     964.333,
+     "How do practitioners use all this?"
+    ],
+    [
+     964.613,
+     969.199,
+     "Euler-Maruyama is the default in almost every Monte Carlo library."
+    ],
+    [
+     969.479,
+     973.469,
+     "It's simple, and its weak order 1.0 is enough for plain pricing."
+    ]
+   ],
+   "end": 973.469
+  },
+  {
+   "start": 974.219,
+   "sents": [
+    [
+     974.219,
+     981.707,
+     "Milstein, or higher-order schemes built the same way, get saved for path-dependent products: barriers, Asians, and early exercise."
+    ]
+   ],
+   "end": 981.707
+  },
+  {
+   "start": 982.457,
+   "sents": [
+    [
+     982.457,
+     989.134,
+     "And before trusting a new pricer, they run a convergence study like the one we saw, and check the slope against the theory."
+    ]
+   ],
+   "end": 989.134
+  },
+  {
+   "start": 989.884,
+   "sents": [
+    [
+     989.884,
+     991.484,
+     "What about our own desk?"
+    ],
+    [
+     991.764,
+     993.641,
+     "This is a method lesson."
+    ],
+    [
+     993.921,
+     999.34,
+     "The evidence ledger has no desk test of these schemes, so there's no desk result to report."
+    ],
+    [
+     999.62,
+     1002.436,
+     "It's maths to understand, not a trade signal."
+    ]
+   ],
+   "end": 1002.436
+  },
+  {
+   "start": 1003.736,
+   "sents": [
+    [
+     1003.736,
+     1004.952,
+     "Let's recap."
+    ],
+    [
+     1005.232,
+     1011.291,
+     "Euler-Maruyama is Euler's method plus a random shock each step, sized by the square root of the step."
+    ]
+   ],
+   "end": 1011.291
+  },
+  {
+   "start": 1012.041,
+   "sents": [
+    [
+     1012.041,
+     1014.942,
+     "Strong accuracy asks whether the path matches."
+    ],
+    [
+     1015.222,
+     1017.697,
+     "Weak asks whether the average matches."
+    ],
+    [
+     1017.977,
+     1024.483,
+     "Euler-Maruyama is strong order 0.5, weak order 1.0, so match the step size to the payoff."
+    ]
+   ],
+   "end": 1024.483
+  },
+  {
+   "start": 1025.233,
+   "sents": [
+    [
+     1025.233,
+     1031.292,
+     "Milstein adds one term, a half sigma sigma prime, times ΔW squared minus Δt."
+    ],
+    [
+     1031.572,
+     1035.988,
+     "That lifts strong order to 1.0, at the cost of needing σ′."
+    ]
+   ],
+   "end": 1035.988
+  },
+  {
+   "start": 1036.738,
+   "sents": [
+    [
+     1036.738,
+     1040.919,
+     "The full lesson has a live calculator for one step, and practice rounds."
+    ],
+    [
+     1041.199,
+     1042.629,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1042.629
+  }
+ ]
+}

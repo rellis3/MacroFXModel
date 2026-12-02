@@ -26,7 +26,8 @@ import { validateNewsletterIssue, validateRedTeam, validateEconomist } from './d
 import { playbookText } from './releasePlaybook.js';
 import { checkBook } from './planCheck.js';
 import { buildBookPlans } from './planBuilder.js';
-import { holdUnexplained, yesterdaySection, YESTERDAY_TITLE } from './deskStability.js';
+import { holdUnexplained, yesterdaySection, YESTERDAY_TITLE, changedSection, CHANGED_TITLE } from './deskStability.js';
+import { anchorToFactors, derivePairCards, g10Legs } from './deskVoice.js';
 import { createHash } from 'node:crypto';
 
 export const DESK_RUN_VERSION = 1;
@@ -107,13 +108,16 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, changedFeeds = null }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   const head = roles.find(r => r.id === 'head_of_desk');
   if (!head) throw new Error('role head_of_desk is missing');
   const analysts = roles.filter(r => r.output === 'analyst_report');
   const startedAt = now();
   const counter = { resumed: 0 }, ask = checkpointed(checkpoint, counter);
+  // prereg A24: the feeds whose numbers changed since yesterday's pack, beside yesterday's book (null: yesterday's pack missing)
+  const changed = yesterday ? changedSection(changedFeeds, pack) : null;
+  const ydaySections = [...(yesterdaySection(yesterday) ? [[YESTERDAY_TITLE, yesterdaySection(yesterday)]] : []), ...(changed ? [[CHANGED_TITLE, changed]] : [])];
   const results = await pool(analysts, concurrency, async role => {
     const { system, prompt, meta } = buildAnalystPrompt({ role, pack, ledger });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[role.tier], system, prompt, maxTokens: CAPS.analyst, label: `desk:${role.id}`,
@@ -128,7 +132,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
   if (good.length < Math.ceil(analysts.length / 2)) {
     headOut = { ok: false, skipped: true, errors: [`only ${good.length} of ${analysts.length} analysts succeeded; the Head of Desk did not run`] };
   } else if (mode === 'full') {
-    debate = await runDebate({ pack, roles, ledger, callModel, parseJson, results, rounds, onProgress, retryDelayMs, askFn: ask, trackRecord, bookRisk, yesterday });
+    debate = await runDebate({ pack, roles, ledger, callModel, parseJson, results, rounds, onProgress, retryDelayMs, askFn: ask, trackRecord, bookRisk, yesterday, changed });
     // Phase 7: the red team attacks the draft book (the asset desks' ratings and the risk voices) before the Head
     // writes it; the Head must answer each challenge. One call; a failed red team leaves the Head unchallenged.
     const rtRole = roles.find(r => r.id === 'red_team');
@@ -159,7 +163,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
       ['Analysts\' headlines', Object.fromEntries(good.map(r => [r.id, r.report.headline]))],
       // single voice (prereg A19): the desk's rule engines are inputs the Head reconciles with, not rival calls (js/deskEngines.js)
       ...(engines ?? []),
-      ...(yesterdaySection(yesterday) ? [[YESTERDAY_TITLE, yesterdaySection(yesterday)]] : []),
+      ...ydaySections,
       ['Instruments (with the currency legs each is read from)', universeText()],
       ...(debate.redTeam?.view?.challenges?.length ? [['Red team challenges (answer each one)', debate.redTeam.view]] : []),
       ['Analyst track record (scorecard)', trackRecord?.head ?? null],   // js/analystScorecard.js; only when service analystScorecardFeedback is on (prereg A10)
@@ -172,7 +176,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
   } else {
     const reports = Object.fromEntries(good.map(r => [r.id, { skill: r.id, layer: r.layer, report: r.report }]));
-    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines: [...(engines ?? []), ...(yesterdaySection(yesterday) ? [[YESTERDAY_TITLE, yesterdaySection(yesterday)]] : [])] });
+    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines: [...(engines ?? []), ...ydaySections] });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
       validate: o => validateHeadBook(o, allInstruments()) });
     headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
@@ -181,8 +185,16 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
   // Today's forecast lines in price on every card (arithmetic, js/deskRoles.js priceLadder), for the newsletter's
   // ladder charts and the page.
   let px = {};   // the price at publication, shared by the Head's book and the control's (code-built plans, prereg A19)
-  // prereg A20: a change of side with no changed input named keeps yesterday's direction (js/deskStability.js); size stays the day's
-  if (headOut.ok && yesterday) headOut.book.stability = holdUnexplained(yesterday, headOut.book);
+  // prereg A20: a change of side with no changed input named keeps yesterday's direction (js/deskStability.js); size stays the day's.
+  // prereg A24 (js/deskVoice.js), in this order: (1) a currency bias against a clear factor composite that names no factor overruled goes to 0;
+  // (2) the A20 hold, a reason now counting only if it cites a feed that changed since yesterday's pack (changedFeeds; null keeps
+  // the A20 text check), G10 pair cards excepted; (3) the G10 pair cards take their direction from the final currency biases.
+  if (headOut.ok) {
+    const anchored = anchorToFactors(headOut.book, factors);
+    if (yesterday) headOut.book.stability = holdUnexplained(yesterday, headOut.book, { changedFeeds, skipCard: n => !!g10Legs(n) });
+    const d = derivePairCards(headOut.book);
+    headOut.book.voice = { anchored, derived: d.derived, derivedChanged: d.derivedChanged, changedFeeds: Array.isArray(changedFeeds) ? changedFeeds.length : null };
+  }
   if (headOut.ok) {
     const gd = groupData(pack, allInstruments());
     for (const [n, c] of Object.entries(headOut.book.instruments)) if (gd[n]?.levels) c.levels = gd[n].levels;
@@ -278,7 +290,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
  * Layers 2 and 3. Every stage reads the stage above it; a stage that fails is recorded and the next stage falls
  * back to the analysts' reports for that area, so one bad reply costs that stage, not the morning.
  */
-export async function runDebate({ pack, roles, ledger, callModel, parseJson, results, rounds = 2, onProgress = () => {}, retryDelayMs = 4000, askFn = askValidated, trackRecord = null, bookRisk = null, yesterday = null }) {
+export async function runDebate({ pack, roles, ledger, callModel, parseJson, results, rounds = 2, onProgress = () => {}, retryDelayMs = 4000, askFn = askValidated, trackRecord = null, bookRisk = null, yesterday = null, changed = null }) {
   const role = id => { const r = roles.find(x => x.id === id); if (!r) throw new Error(`role ${id} is missing`); return r; };
   const attempts = [];
   const ask = async (r, sections, validate, cap, tail = '') => {
@@ -312,7 +324,7 @@ export async function runDebate({ pack, roles, ledger, callModel, parseJson, res
   const yday = yesterdaySection(yesterday);   // prereg A20: the call stands unless an input changed
   const cSections = [['Global ruling', globalText], ['Currency-layer analyst reports', reportsText(results, 'currency')]];
   const cDebate = await argue('ccy_strengthen', 'ccy_weaken', DESK_CCYS, cSections, 'currency debate');
-  const cView = await ask(role('currency_manager'), [...cSections, ['Strengthen case', cDebate.ccy_strengthen.view], ['Weaken case', cDebate.ccy_weaken.view], ['Analyst track record (scorecard)', trackRecord?.currency ?? null], ...(yday?.currencies ? [["Yesterday's currency biases (each stands unless an input changed since: say which)", yday.currencies]] : [])], validateCurrencyViews, CAPS.manager);
+  const cView = await ask(role('currency_manager'), [...cSections, ['Strengthen case', cDebate.ccy_strengthen.view], ['Weaken case', cDebate.ccy_weaken.view], ['Analyst track record (scorecard)', trackRecord?.currency ?? null], ...(yday?.currencies ? [["Yesterday's currency biases (each stands unless an input changed since: say which)", yday.currencies]] : []), ...(yday?.currencies && changed ? [[CHANGED_TITLE, changed]] : [])], validateCurrencyViews, CAPS.manager);
   onProgress({ stage: 'currency ruling', label: 'currency ruling' });
   const currencyText = cView.view ?? `(the currency ruling failed today)\n${reportsText(results, 'currency')}`;
 

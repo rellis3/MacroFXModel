@@ -1,0 +1,1948 @@
+{
+ "slug": "loss-aversion-prospect-theory",
+ "hash": "2212233e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1170.166,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.477,
+     "Let's start with two days."
+    ],
+    [
+     4.757,
+     8.363,
+     "On Monday, you find $100 in an old coat pocket."
+    ],
+    [
+     8.643,
+     10.093,
+     "That feels good."
+    ]
+   ],
+   "end": 10.093
+  },
+  {
+   "start": 10.843,
+   "sents": [
+    [
+     10.843,
+     14.939,
+     "On Tuesday, $100 falls out of your wallet and is gone."
+    ],
+    [
+     15.219,
+     16.478,
+     "Same amount."
+    ],
+    [
+     16.758,
+     20.555,
+     "But for most people, losing it feels worse than finding it felt good."
+    ]
+   ],
+   "end": 20.555
+  },
+  {
+   "start": 21.305,
+   "sents": [
+    [
+     21.305,
+     22.799,
+     "Children know this."
+    ],
+    [
+     23.079,
+     25.319,
+     "Get a sticker and you're a bit happy."
+    ],
+    [
+     25.599,
+     29.311,
+     "Lose a sticker and you're much sadder than the sticker ever made you happy."
+    ]
+   ],
+   "end": 29.311
+  },
+  {
+   "start": 30.061,
+   "sents": [
+    [
+     30.061,
+     32.557,
+     "That gap has a name: loss aversion."
+    ],
+    [
+     32.837,
+     38.106,
+     "This class is about where it comes from, the shape it has, and what it does to a trader at the screen."
+    ],
+    [
+     38.386,
+     42.205,
+     "It's the first of six lessons on the person behind the trade."
+    ]
+   ],
+   "end": 42.205
+  },
+  {
+   "start": 43.505,
+   "sents": [
+    [
+     43.505,
+     45.147,
+     "Here's a simple bet."
+    ],
+    [
+     45.427,
+     46.75,
+     "Flip a coin."
+    ],
+    [
+     47.03,
+     49.462,
+     "Tails, you lose $100."
+    ],
+    [
+     49.742,
+     51.641,
+     "Heads, you win some amount."
+    ]
+   ],
+   "end": 51.641
+  },
+  {
+   "start": 52.391,
+   "sents": [
+    [
+     52.391,
+     57.852,
+     "A machine that only cares about averages would play for any win above $100."
+    ],
+    [
+     58.132,
+     61.503,
+     "How big would the win need to be before you'd happily play?"
+    ],
+    [
+     61.783,
+     63.404,
+     "Pause and decide."
+    ]
+   ],
+   "end": 63.404,
+   "ask": {
+    "q": "Tails you lose $100. What is the smallest win on heads that would make you happy to play?",
+    "at": 63.404,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 71.154,
+   "sents": [
+    [
+     71.154,
+     75.101,
+     "Most people want about $200 on heads before they'll play."
+    ],
+    [
+     75.381,
+     77.727,
+     "They demand roughly twice the loss."
+    ],
+    [
+     78.007,
+     82.594,
+     "That's where the slogan comes from: losses hurt about twice as much as gains."
+    ]
+   ],
+   "end": 82.594
+  },
+  {
+   "start": 83.344,
+   "sents": [
+    [
+     83.344,
+     85.2,
+     "Notice what that costs."
+    ],
+    [
+     85.48,
+     92.413,
+     "Asking for $200 means turning down every flip with a win between $100 and $200."
+    ],
+    [
+     92.693,
+     95.189,
+     "Every one of those pays money on average."
+    ]
+   ],
+   "end": 95.189
+  },
+  {
+   "start": 96.489,
+   "sents": [
+    [
+     96.489,
+     102.356,
+     "The older theory of choice, called expected utility, said you care about how much money you end up with."
+    ],
+    [
+     102.636,
+     113.793,
+     "An account worth $100,000 is worth the same to you whether it was $90,000 or $110,000 yesterday."
+    ]
+   ],
+   "end": 113.793
+  },
+  {
+   "start": 114.543,
+   "sents": [
+    [
+     114.543,
+     120.943,
+     "In 1979, Daniel Kahneman and Amos Tversky showed that people don't behave that way."
+    ],
+    [
+     121.223,
+     123.57,
+     "Their paper was called prospect theory."
+    ]
+   ],
+   "end": 123.57
+  },
+  {
+   "start": 124.32,
+   "sents": [
+    [
+     124.32,
+     128.117,
+     "Instead, you feel each outcome as a change from a reference point."
+    ],
+    [
+     128.397,
+     132.045,
+     "Call the money you end up with W, and the reference point r."
+    ]
+   ],
+   "end": 132.045
+  },
+  {
+   "start": 132.795,
+   "sents": [
+    [
+     132.795,
+     136.251,
+     "So x, the thing you actually feel, is W minus r."
+    ],
+    [
+     136.531,
+     140.201,
+     "It's a gain when x is above zero, and a loss when it's below."
+    ]
+   ],
+   "end": 140.201
+  },
+  {
+   "start": 140.951,
+   "sents": [
+    [
+     140.951,
+     144.705,
+     "For a trader, the reference point is almost always the entry price."
+    ],
+    [
+     144.985,
+     148.783,
+     "Your P&L column shows x directly, in red or green."
+    ],
+    [
+     149.063,
+     152.327,
+     "That's convenient, and it's also how the bias gets in."
+    ]
+   ],
+   "end": 152.327
+  },
+  {
+   "start": 153.627,
+   "sents": [
+    [
+     153.627,
+     159.045,
+     "Kahneman and Tversky drew how a gain or a loss feels as a curve, called the value function."
+    ],
+    [
+     159.325,
+     161.629,
+     "Across is the gain in dollars."
+    ],
+    [
+     161.909,
+     165.323,
+     "Up is how good it feels, in units of feeling, not dollars."
+    ]
+   ],
+   "end": 165.323
+  },
+  {
+   "start": 166.073,
+   "sents": [
+    [
+     166.073,
+     171.726,
+     "Their 1992 follow-up paper wrote the gain side as x to the power alpha."
+    ],
+    [
+     172.006,
+     173.841,
+     "Alpha is the curvature."
+    ]
+   ],
+   "end": 173.841
+  },
+  {
+   "start": 174.591,
+   "sents": [
+    [
+     174.591,
+     178.9,
+     "With alpha below 1, each extra dollar feels a little smaller than the last."
+    ],
+    [
+     179.18,
+     182.465,
+     "The typical value they found was 0.88."
+    ]
+   ],
+   "end": 182.465
+  },
+  {
+   "start": 183.215,
+   "sents": [
+    [
+     183.215,
+     187.269,
+     "So the first $500 feels like 237."
+    ],
+    [
+     187.549,
+     194.631,
+     "Doubling to $1,000 only takes you to 436, not 474."
+    ],
+    [
+     194.911,
+     196.703,
+     "The curve bends over."
+    ],
+    [
+     196.983,
+     199.074,
+     "That shape is called concave."
+    ]
+   ],
+   "end": 199.074
+  },
+  {
+   "start": 199.824,
+   "sents": [
+    [
+     199.824,
+     203.728,
+     "Concave means a sure gain beats a gamble with the same average."
+    ],
+    [
+     204.008,
+     205.715,
+     "So you lock gains in."
+    ],
+    [
+     205.995,
+     208.149,
+     "You're risk-averse when you're ahead."
+    ]
+   ],
+   "end": 208.149
+  },
+  {
+   "start": 209.449,
+   "sents": [
+    [
+     209.449,
+     212.031,
+     "Now the loss side, to the left of zero."
+    ],
+    [
+     212.311,
+     216.236,
+     "It mirrors the gain side: minus, minus x, to the power beta."
+    ],
+    [
+     216.516,
+     219.012,
+     "Beta was also 0.88."
+    ]
+   ],
+   "end": 219.012
+  },
+  {
+   "start": 219.762,
+   "sents": [
+    [
+     219.762,
+     223.922,
+     "So the second $100 lost hurts a little less than the first."
+    ],
+    [
+     224.202,
+     226.655,
+     "The curve flattens as losses grow."
+    ],
+    [
+     226.935,
+     232.951,
+     "On this side that shape is convex, and convex means a gamble beats a sure loss with the same average."
+    ],
+    [
+     233.231,
+     235.365,
+     "You're risk-seeking when you're behind."
+    ]
+   ],
+   "end": 235.365
+  },
+  {
+   "start": 236.115,
+   "sents": [
+    [
+     236.115,
+     239.955,
+     "Then the third ingredient: lambda, the loss-aversion coefficient."
+    ],
+    [
+     240.235,
+     242.859,
+     "Multiply the whole loss side by lambda."
+    ],
+    [
+     243.139,
+     247.256,
+     "The 1992 estimate was 2.25."
+    ]
+   ],
+   "end": 247.256
+  },
+  {
+   "start": 248.006,
+   "sents": [
+    [
+     248.006,
+     253.147,
+     "That makes losses steeper than gains, and it puts a kink at zero, right at your entry price."
+    ],
+    [
+     253.427,
+     257.353,
+     "The full curve is shaped like a lazy S, with a corner in the middle."
+    ]
+   ],
+   "end": 257.353
+  },
+  {
+   "start": 258.653,
+   "sents": [
+    [
+     258.653,
+     260.445,
+     "Let's put numbers on it."
+    ],
+    [
+     260.725,
+     265.354,
+     "A gain of $500 is 500 to the power 0.88."
+    ],
+    [
+     265.634,
+     268.813,
+     "That feels like 237.2."
+    ]
+   ],
+   "end": 268.813
+  },
+  {
+   "start": 269.563,
+   "sents": [
+    [
+     269.563,
+     276.197,
+     "A loss of $500 is minus 2.25, times that same 237.2."
+    ],
+    [
+     276.477,
+     280.019,
+     "It feels like minus 533.7."
+    ]
+   ],
+   "end": 280.019
+  },
+  {
+   "start": 280.769,
+   "sents": [
+    [
+     280.769,
+     282.731,
+     "Same $500."
+    ],
+    [
+     283.011,
+     286.041,
+     "The loss weighs 2.25 times the gain."
+    ],
+    [
+     286.321,
+     290.31,
+     "That's all lambda means: the size of the gap between the two sides."
+    ]
+   ],
+   "end": 290.31
+  },
+  {
+   "start": 291.61,
+   "sents": [
+    [
+     291.61,
+     293.615,
+     "Here's what that does to a bet."
+    ],
+    [
+     293.895,
+     298.247,
+     "A coin flip: win $150, or lose $100."
+    ],
+    [
+     298.527,
+     301.407,
+     "On average it pays $25 a flip."
+    ],
+    [
+     301.687,
+     303.778,
+     "Most people still turn it down."
+    ]
+   ],
+   "end": 303.778
+  },
+  {
+   "start": 304.528,
+   "sents": [
+    [
+     304.528,
+     305.381,
+     "Why?"
+    ],
+    [
+     305.661,
+     308.264,
+     "The win feels like 82.2."
+    ],
+    [
+     308.544,
+     312.0,
+     "The loss feels like 129.5."
+    ],
+    [
+     312.28,
+     316.632,
+     "The pain is bigger than the pleasure, so the flip feels bad, even though it pays."
+    ]
+   ],
+   "end": 316.632
+  },
+  {
+   "start": 317.382,
+   "sents": [
+    [
+     317.382,
+     320.838,
+     "How low would lambda have to be before the flip is accepted?"
+    ],
+    [
+     321.118,
+     323.742,
+     "The win must outweigh lambda times the loss."
+    ],
+    [
+     324.022,
+     327.222,
+     "That works out at lambda below about 1.43."
+    ]
+   ],
+   "end": 327.222
+  },
+  {
+   "start": 327.972,
+   "sents": [
+    [
+     327.972,
+     331.108,
+     "The typical 2.25 is far above that."
+    ],
+    [
+     331.388,
+     335.932,
+     "But treat 2.25 as a typical person in a laboratory, not a law."
+    ],
+    [
+     336.212,
+     344.319,
+     "Later studies find lambda anywhere from a little above 1 to well above 2, depending on the stakes, the people and how the question is framed."
+    ]
+   ],
+   "end": 344.319
+  },
+  {
+   "start": 345.619,
+   "sents": [
+    [
+     345.619,
+     348.157,
+     "Prospect theory has a second ingredient."
+    ],
+    [
+     348.437,
+     351.531,
+     "You don't weigh an outcome by its true probability, p."
+    ],
+    [
+     351.811,
+     356.525,
+     "You weigh it by how big the chance feels, a decision weight called w of p."
+    ]
+   ],
+   "end": 356.525
+  },
+  {
+   "start": 357.275,
+   "sents": [
+    [
+     357.275,
+     361.393,
+     "The 1992 paper bends it with one number, gamma."
+    ],
+    [
+     361.673,
+     363.849,
+     "Gamma of 1 means no bending."
+    ],
+    [
+     364.129,
+     369.121,
+     "Their estimate was 0.61 for gains, and 0.69 for losses."
+    ]
+   ],
+   "end": 369.121
+  },
+  {
+   "start": 369.871,
+   "sents": [
+    [
+     369.871,
+     374.735,
+     "With gamma below 1, small chances are overweighted, and big ones underweighted."
+    ],
+    [
+     375.015,
+     378.748,
+     "A 1% chance feels like about 5.5%."
+    ],
+    [
+     379.028,
+     383.231,
+     "A 99% chance feels like only about 91%."
+    ]
+   ],
+   "end": 383.231
+  },
+  {
+   "start": 383.981,
+   "sents": [
+    [
+     383.981,
+     387.842,
+     "That's the lottery ticket and the insurance policy in one curve."
+    ],
+    [
+     388.122,
+     390.191,
+     "Now a question from the lesson."
+    ],
+    [
+     390.471,
+     396.807,
+     "Why does this explain the pull of buying far out-of-the-money options, the cheap ones that only pay off on a huge move?"
+    ],
+    [
+     397.087,
+     398.709,
+     "Pause and decide."
+    ]
+   ],
+   "end": 398.709,
+   "ask": {
+    "q": "How does probability weighting explain the appeal of buying far out-of-the-money options?",
+    "at": 398.709,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 406.459,
+   "sents": [
+    [
+     406.459,
+     410.533,
+     "A small chance of a big payoff gets a weight bigger than its true size."
+    ],
+    [
+     410.813,
+     413.459,
+     "So it feels worth more than its average payoff."
+    ],
+    [
+     413.739,
+     416.341,
+     "It's the same reason lottery tickets sell."
+    ],
+    [
+     416.621,
+     420.141,
+     "On a screen, it's the pull of the setup that could go ten times."
+    ]
+   ],
+   "end": 420.141
+  },
+  {
+   "start": 421.441,
+   "sents": [
+    [
+     421.441,
+     423.596,
+     "Now put the two pieces together."
+    ],
+    [
+     423.876,
+     428.975,
+     "A bet's expected value, E V, weighs each dollar outcome by its true probability."
+    ],
+    [
+     429.255,
+     432.519,
+     "That's what a long run of the same bet pays on average."
+    ]
+   ],
+   "end": 432.519
+  },
+  {
+   "start": 433.269,
+   "sents": [
+    [
+     433.269,
+     436.362,
+     "Prospect value, V, swaps both parts for feelings."
+    ],
+    [
+     436.642,
+     441.527,
+     "The decision weight in place of the chance, and the value function in place of the dollars."
+    ],
+    [
+     441.807,
+     444.005,
+     "That's what you actually choose by."
+    ]
+   ],
+   "end": 444.005
+  },
+  {
+   "start": 444.755,
+   "sents": [
+    [
+     444.755,
+     449.256,
+     "Every trading mistake in this lesson lives in the gap between V and E V."
+    ]
+   ],
+   "end": 449.256
+  },
+  {
+   "start": 450.556,
+   "sents": [
+    [
+     450.556,
+     452.967,
+     "Here's the lesson's central example."
+    ],
+    [
+     453.247,
+     459.071,
+     "Choice one: a sure $500, or a coin flip for $1,000 or nothing."
+    ],
+    [
+     459.351,
+     462.273,
+     "Most people take the sure $500."
+    ]
+   ],
+   "end": 462.273
+  },
+  {
+   "start": 463.023,
+   "sents": [
+    [
+     463.023,
+     469.743,
+     "Choice two: a sure loss of $500, or a coin flip to lose $1,000 or nothing."
+    ],
+    [
+     470.023,
+     472.135,
+     "Now most people take the flip."
+    ],
+    [
+     472.415,
+     474.421,
+     "Same sizes, same odds."
+    ],
+    [
+     474.701,
+     478.327,
+     "Why does the same person play safe in one and gamble in the other?"
+    ],
+    [
+     478.607,
+     480.229,
+     "Pause and decide."
+    ]
+   ],
+   "end": 480.229,
+   "ask": {
+    "q": "Why does the same person take a sure +$500 over a flip for +$1,000, but a flip for −$1,000 over a sure −$500?",
+    "at": 480.229,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 487.979,
+   "sents": [
+    [
+     487.979,
+     488.96,
+     "Score it."
+    ],
+    [
+     489.24,
+     490.584,
+     "Gains first."
+    ],
+    [
+     490.864,
+     495.216,
+     "The sure $500 feels like 237.2."
+    ],
+    [
+     495.496,
+     503.347,
+     "The flip gets a weight of 0.421, times 436.5, which is 183.8."
+    ],
+    [
+     503.627,
+     505.653,
+     "The sure thing feels better."
+    ]
+   ],
+   "end": 505.653
+  },
+  {
+   "start": 506.403,
+   "sents": [
+    [
+     506.403,
+     507.705,
+     "Now losses."
+    ],
+    [
+     507.985,
+     512.209,
+     "The sure loss feels like minus 533.7."
+    ],
+    [
+     512.489,
+     521.513,
+     "The flip gets a weight of 0.454, times minus 982.2, which is minus 445.9."
+    ],
+    [
+     521.793,
+     523.734,
+     "The gamble feels less bad."
+    ]
+   ],
+   "end": 523.734
+  },
+  {
+   "start": 524.484,
+   "sents": [
+    [
+     524.484,
+     526.489,
+     "The answer is the curvature."
+    ],
+    [
+     526.769,
+     533.468,
+     "Gains flatten, so half the feeling of $1,000 is less than the feeling of $500."
+    ],
+    [
+     533.748,
+     541.407,
+     "Losses flatten too, so half the pain of losing $1,000 is less than the pain of losing $500."
+    ],
+    [
+     541.687,
+     543.82,
+     "Lambda isn't even needed for this."
+    ]
+   ],
+   "end": 543.82
+  },
+  {
+   "start": 545.12,
+   "sents": [
+    [
+     545.12,
+     548.448,
+     "Kahneman and Tversky called this the reflection effect."
+    ],
+    [
+     548.728,
+     551.48,
+     "Only the sign changed, and the choice flipped."
+    ]
+   ],
+   "end": 551.48
+  },
+  {
+   "start": 552.23,
+   "sents": [
+    [
+     552.23,
+     557.179,
+     "Their 1979 paper showed it in experiment after experiment."
+    ],
+    [
+     557.459,
+     563.923,
+     "A large majority took the sure gain, and a large majority took the gamble once the same numbers were losses."
+    ]
+   ],
+   "end": 563.923
+  },
+  {
+   "start": 564.673,
+   "sents": [
+    [
+     564.673,
+     567.191,
+     "For a trader, that's exactly backwards."
+    ],
+    [
+     567.471,
+     569.924,
+     "Safe when winning, reckless when losing."
+    ],
+    [
+     570.204,
+     576.22,
+     "'Cut your losses and let your winners run' is advice to do the opposite of what the curve pulls you toward."
+    ]
+   ],
+   "end": 576.22
+  },
+  {
+   "start": 577.52,
+   "sents": [
+    [
+     577.52,
+     579.355,
+     "Now the trading version."
+    ],
+    [
+     579.635,
+     580.68,
+     "You're long."
+    ],
+    [
+     580.96,
+     588.085,
+     "The trade is down $1,000, and price is sitting just above your stop, the exit you set in advance."
+    ]
+   ],
+   "end": 588.085
+  },
+  {
+   "start": 588.835,
+   "sents": [
+    [
+     588.835,
+     591.95,
+     "Or you pull the stop and hold through tomorrow's data."
+    ],
+    [
+     592.23,
+     597.585,
+     "You judge it fifty-fifty: back to breakeven, or taken out at minus $2,200."
+    ],
+    [
+     597.865,
+     601.15,
+     "On average, holding loses $1,100."
+    ],
+    [
+     601.43,
+     604.737,
+     "That's worse than the stop's $1,000."
+    ]
+   ],
+   "end": 604.737
+  },
+  {
+   "start": 605.487,
+   "sents": [
+    [
+     605.487,
+     607.599,
+     "So why does holding feel right?"
+    ],
+    [
+     607.879,
+     609.5,
+     "Pause and decide."
+    ]
+   ],
+   "end": 609.5,
+   "ask": {
+    "q": "Holding offers 50% back to even and 50% a loss of $2,200. Why does holding feel right?",
+    "at": 609.5,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 617.25,
+   "sents": [
+    [
+     617.25,
+     621.965,
+     "Measured from your entry price, the stop is a sure loss on the steep side of the curve."
+    ],
+    [
+     622.245,
+     625.146,
+     "It scores minus 982."
+    ],
+    [
+     625.426,
+     633.17,
+     "The hold scores 0.454 times the value of minus $2,200, which is minus 892."
+    ],
+    [
+     633.45,
+     636.266,
+     "The worse bet feels better, so you move the stop."
+    ]
+   ],
+   "end": 636.266
+  },
+  {
+   "start": 637.566,
+   "sents": [
+    [
+     637.566,
+     639.571,
+     "Same position, same odds."
+    ],
+    [
+     639.851,
+     645.995,
+     "Now measure from today's price instead, with the $1,000 already accepted as gone."
+    ]
+   ],
+   "end": 645.995
+  },
+  {
+   "start": 646.745,
+   "sents": [
+    [
+     646.745,
+     653.807,
+     "From here, holding is a brand new coin flip: win $1,000 back, or lose $1,200 more."
+    ],
+    [
+     654.087,
+     658.503,
+     "It scores minus 340, against zero for walking away."
+    ],
+    [
+     658.783,
+     661.001,
+     "Now it's obviously a bad bet."
+    ]
+   ],
+   "end": 661.001
+  },
+  {
+   "start": 661.751,
+   "sents": [
+    [
+     661.751,
+     664.759,
+     "The only thing that changed is where you measure from."
+    ],
+    [
+     665.039,
+     670.095,
+     "That's why professionals ask one question: would I open this trade, at this size, right now?"
+    ],
+    [
+     670.375,
+     673.959,
+     "It moves the reference point to today, where the curve stops lying."
+    ]
+   ],
+   "end": 673.959
+  },
+  {
+   "start": 675.259,
+   "sents": [
+    [
+     675.259,
+     680.955,
+     "In 1990, Richard Thaler and Eric Johnson named this pattern the break-even effect."
+    ],
+    [
+     681.235,
+     686.782,
+     "After a loss, people are unusually drawn to gambles that offer a chance to get back to where they started."
+    ],
+    [
+     687.062,
+     689.921,
+     "Here's the most expensive example on record."
+    ]
+   ],
+   "end": 689.921
+  },
+  {
+   "start": 690.671,
+   "sents": [
+    [
+     690.671,
+     694.468,
+     "Nick Leeson ran Barings bank's futures business in Singapore."
+    ],
+    [
+     694.748,
+     699.804,
+     "Unusually, he controlled both the trading and the back office that recorded those trades."
+    ]
+   ],
+   "end": 699.804
+  },
+  {
+   "start": 700.554,
+   "sents": [
+    [
+     700.554,
+     705.717,
+     "In 1992 an error account numbered 88888 was set up."
+    ],
+    [
+     705.997,
+     708.877,
+     "Leeson began parking losing positions in it."
+    ],
+    [
+     709.157,
+     712.058,
+     "First small errors, then his own losing trades."
+    ]
+   ],
+   "end": 712.058
+  },
+  {
+   "start": 712.808,
+   "sents": [
+    [
+     712.808,
+     715.304,
+     "London saw a profitable star trader."
+    ],
+    [
+     715.584,
+     717.44,
+     "The account held the truth."
+    ],
+    [
+     717.72,
+     720.6,
+     "Booking a loss meant a certain, visible loss."
+    ],
+    [
+     720.88,
+     724.912,
+     "Hiding it and trading bigger offered a chance of getting back to even."
+    ],
+    [
+     725.192,
+     729.181,
+     "So the hidden losses grew, and so did the size needed to recover them."
+    ]
+   ],
+   "end": 729.181
+  },
+  {
+   "start": 730.481,
+   "sents": [
+    [
+     730.481,
+     736.796,
+     "He had sold large amounts of Nikkei options, called straddles, which pay as long as the index stays in a range."
+    ],
+    [
+     737.076,
+     741.577,
+     "And he held a large long position in Nikkei 225 futures."
+    ]
+   ],
+   "end": 741.577
+  },
+  {
+   "start": 742.327,
+   "sents": [
+    [
+     742.327,
+     748.685,
+     "On 17 January 1995 the Kobe earthquake struck, and the Nikkei fell sharply."
+    ],
+    [
+     748.965,
+     752.463,
+     "The short options and the long futures lost money together."
+    ],
+    [
+     752.743,
+     756.135,
+     "Leeson bought more futures, as if to hold the market up."
+    ]
+   ],
+   "end": 756.135
+  },
+  {
+   "start": 756.885,
+   "sents": [
+    [
+     756.885,
+     761.92,
+     "The exchange made margin calls, demands for more cash against the losing positions."
+    ],
+    [
+     762.2,
+     767.427,
+     "They were met with money wired from Barings in London, which still believed the business was hedged."
+    ]
+   ],
+   "end": 767.427
+  },
+  {
+   "start": 768.177,
+   "sents": [
+    [
+     768.177,
+     770.822,
+     "In late February Leeson left Singapore."
+    ],
+    [
+     771.102,
+     776.478,
+     "The losses, roughly £827 million, were more than the bank's capital."
+    ],
+    [
+     776.758,
+     787.873,
+     "Barings, founded in 1762, went into administration on 26 February 1995, and was sold to the Dutch group ING for £1."
+    ]
+   ],
+   "end": 787.873
+  },
+  {
+   "start": 788.623,
+   "sents": [
+    [
+     788.623,
+     794.361,
+     "Leeson was arrested in Frankfurt and sentenced in Singapore to six and a half years in prison."
+    ],
+    [
+     794.641,
+     795.985,
+     "Now a question."
+    ],
+    [
+     796.265,
+     799.807,
+     "In this story, what did loss aversion supply, and what did it not?"
+    ],
+    [
+     800.087,
+     801.708,
+     "Pause and decide."
+    ]
+   ],
+   "end": 801.708,
+   "ask": {
+    "q": "In the Barings collapse, what did loss aversion supply and what did it not?",
+    "at": 801.708,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 810.008,
+   "sents": [
+    [
+     810.008,
+     812.291,
+     "Loss aversion supplied the motive."
+    ],
+    [
+     812.571,
+     817.584,
+     "Booking a visible loss felt worse than hiding it and betting bigger to get back to even."
+    ],
+    [
+     817.864,
+     821.661,
+     "Each larger loss pushed him further down the convex side of the curve."
+    ]
+   ],
+   "end": 821.661
+  },
+  {
+   "start": 822.411,
+   "sents": [
+    [
+     822.411,
+     824.715,
+     "It did not supply the opportunity."
+    ],
+    [
+     824.995,
+     828.814,
+     "That came from one person controlling both trading and settlement."
+    ],
+    [
+     829.094,
+     836.155,
+     "The Bank of England's inquiry that July put the failure on the absence of basic controls, starting with exactly that."
+    ]
+   ],
+   "end": 836.155
+  },
+  {
+   "start": 836.905,
+   "sents": [
+    [
+     836.905,
+     839.572,
+     "That's also where the textbook version breaks."
+    ],
+    [
+     839.852,
+     842.647,
+     "Prospect theory describes how people choose."
+    ],
+    [
+     842.927,
+     846.489,
+     "It doesn't say every trader who holds a loser is biased."
+    ],
+    [
+     846.769,
+     851.463,
+     "Sometimes holding is right: the idea is intact, and the stop was badly placed."
+    ]
+   ],
+   "end": 851.463
+  },
+  {
+   "start": 852.213,
+   "sents": [
+    [
+     852.213,
+     854.837,
+     "So the diagnosis isn't 'you held a loser'."
+    ],
+    [
+     855.117,
+     857.826,
+     "It's 'you changed the rule because you were losing'."
+    ]
+   ],
+   "end": 857.826
+  },
+  {
+   "start": 859.126,
+   "sents": [
+    [
+     859.126,
+     862.262,
+     "Loss aversion isn't only a trading-floor story."
+    ],
+    [
+     862.542,
+     870.542,
+     "David Genesove and Christopher Mayer studied flats in downtown Boston after prices fell in the early 1990s."
+    ],
+    [
+     870.822,
+     873.339,
+     "They published it in 2001."
+    ]
+   ],
+   "end": 873.339
+  },
+  {
+   "start": 874.089,
+   "sents": [
+    [
+     874.089,
+     881.279,
+     "Owners whose flats were now worth less than they had paid set higher asking prices than similar owners who weren't facing a loss."
+    ],
+    [
+     881.559,
+     883.713,
+     "And their flats took longer to sell."
+    ]
+   ],
+   "end": 883.713
+  },
+  {
+   "start": 884.463,
+   "sents": [
+    [
+     884.463,
+     888.261,
+     "The purchase price had nothing to do with what the flat was worth now."
+    ],
+    [
+     888.541,
+     890.717,
+     "But it acted as the reference point."
+    ],
+    [
+     890.997,
+     893.749,
+     "Ordinary people, real money, the same kink."
+    ]
+   ],
+   "end": 893.749
+  },
+  {
+   "start": 895.049,
+   "sents": [
+    [
+     895.049,
+     897.907,
+     "So how does the curve show up at a trading screen?"
+    ],
+    [
+     898.187,
+     899.403,
+     "Four habits."
+    ]
+   ],
+   "end": 899.403
+  },
+  {
+   "start": 900.153,
+   "sents": [
+    [
+     900.153,
+     901.796,
+     "One: moving the stop."
+    ],
+    [
+     902.076,
+     905.404,
+     "The stop is a sure loss, and moving it buys a gamble."
+    ],
+    [
+     905.684,
+     909.503,
+     "The convex loss side makes that gamble feel cheaper than it is."
+    ]
+   ],
+   "end": 909.503
+  },
+  {
+   "start": 910.253,
+   "sents": [
+    [
+     910.253,
+     912.599,
+     "Two: averaging down without a plan."
+    ],
+    [
+     912.879,
+     917.253,
+     "Adding to a loser lowers your break-even price, which feels like progress."
+    ],
+    [
+     917.533,
+     921.245,
+     "Often it's just a bigger bet, placed on the steep side of the curve."
+    ]
+   ],
+   "end": 921.245
+  },
+  {
+   "start": 921.995,
+   "sents": [
+    [
+     921.995,
+     924.149,
+     "Three: banking winners too early."
+    ],
+    [
+     924.429,
+     929.421,
+     "The gain side is concave, so a small sure profit beats a larger uncertain one."
+    ],
+    [
+     929.701,
+     935.205,
+     "The next lesson, on selling winners and holding losers, measures this in real brokerage accounts."
+    ]
+   ],
+   "end": 935.205
+  },
+  {
+   "start": 935.955,
+   "sents": [
+    [
+     935.955,
+     937.982,
+     "Four: lottery-ticket trades."
+    ],
+    [
+     938.262,
+     943.617,
+     "Overweighted small chances make far out-of-the-money options feel better value than they are."
+    ]
+   ],
+   "end": 943.617
+  },
+  {
+   "start": 944.917,
+   "sents": [
+    [
+     944.917,
+     947.519,
+     "The professional answer isn't willpower."
+    ],
+    [
+     947.799,
+     950.466,
+     "It's to decide before the curve is active."
+    ],
+    [
+     950.746,
+     954.927,
+     "You set exits and a maximum loss when you open the trade, while you're flat."
+    ]
+   ],
+   "end": 954.927
+  },
+  {
+   "start": 955.677,
+   "sents": [
+    [
+     955.677,
+     959.048,
+     "Then something other than you, in the moment, enforces them."
+    ],
+    [
+     959.328,
+     961.397,
+     "A hard stop held with the broker."
+    ],
+    [
+     961.677,
+     963.213,
+     "A risk manager."
+    ],
+    [
+     963.493,
+     966.267,
+     "A daily loss limit that closes the screen."
+    ],
+    [
+     966.547,
+     970.6,
+     "Banks separate trading from settlement because of cases like Barings."
+    ]
+   ],
+   "end": 970.6
+  },
+  {
+   "start": 971.35,
+   "sents": [
+    [
+     971.35,
+     972.971,
+     "And look less often."
+    ],
+    [
+     973.251,
+     984.11,
+     "In 1995, Shlomo Benartzi and Richard Thaler argued that checking results more often makes loss aversion bite harder, because more looks mean more small losses to feel."
+    ],
+    [
+     984.39,
+     989.574,
+     "Experiments since, by Gneezy and Potters in 1997, bore it out."
+    ]
+   ],
+   "end": 989.574
+  },
+  {
+   "start": 990.324,
+   "sents": [
+    [
+     990.324,
+     993.673,
+     "The lesson gives a five-box checklist to keep by the screen."
+    ],
+    [
+     993.953,
+     996.001,
+     "Would I open this trade now?"
+    ],
+    [
+     996.281,
+     999.567,
+     "Is the reason new information, not the size of the loss?"
+    ],
+    [
+     999.847,
+     1002.151,
+     "Am I not adding size to get even?"
+    ],
+    [
+     1002.431,
+     1004.649,
+     "Did I write the change down first?"
+    ],
+    [
+     1004.929,
+     1007.873,
+     "Is the new worst case inside my daily limit?"
+    ],
+    [
+     1008.153,
+     1010.82,
+     "If you can't tick every box, the stop stays."
+    ]
+   ],
+   "end": 1010.82
+  },
+  {
+   "start": 1012.12,
+   "sents": [
+    [
+     1012.12,
+     1014.232,
+     "So what has this desk measured?"
+    ],
+    [
+     1014.512,
+     1016.389,
+     "Here the answer is short."
+    ],
+    [
+     1016.669,
+     1023.432,
+     "The claim that loss aversion costs traders money, and that fixed exits beat discretionary ones, hasn't been tested here."
+    ]
+   ],
+   "end": 1023.432
+  },
+  {
+   "start": 1024.182,
+   "sents": [
+    [
+     1024.182,
+     1029.985,
+     "The desk's evidence ledger tests claims about markets, not the behaviour of the person trading them."
+    ],
+    [
+     1030.265,
+     1034.275,
+     "It has no entry that measures moved stops or break-even chasing."
+    ]
+   ],
+   "end": 1034.275
+  },
+  {
+   "start": 1035.025,
+   "sents": [
+    [
+     1035.025,
+     1037.244,
+     "What the desk does have is the guard."
+    ],
+    [
+     1037.524,
+     1044.031,
+     "Every study's rules, sample and kill criterion, the result that would end it, are written down before the data is seen."
+    ],
+    [
+     1044.311,
+     1046.679,
+     "And a null is logged as a null."
+    ],
+    [
+     1046.959,
+     1050.329,
+     "It's the research version of a stop you're not allowed to move."
+    ]
+   ],
+   "end": 1050.329
+  },
+  {
+   "start": 1051.079,
+   "sents": [
+    [
+     1051.079,
+     1057.543,
+     "You met the same habit in the class on judging the decision, not the result: write it down before the market answers."
+    ],
+    [
+     1057.823,
+     1061.898,
+     "And in the class on overconfidence: a rule the feeling has to pass."
+    ],
+    [
+     1062.178,
+     1064.525,
+     "That's a guard, not a measured effect."
+    ]
+   ],
+   "end": 1064.525
+  },
+  {
+   "start": 1065.825,
+   "sents": [
+    [
+     1065.825,
+     1067.211,
+     "Four pitfalls."
+    ],
+    [
+     1067.491,
+     1071.011,
+     "One: treating 2.25 as a constant of nature."
+    ],
+    [
+     1071.291,
+     1074.513,
+     "It's a median from lab experiments with modest stakes."
+    ],
+    [
+     1074.793,
+     1079.486,
+     "Your own number may differ, and it changes with mood, fatigue and recent results."
+    ]
+   ],
+   "end": 1079.486
+  },
+  {
+   "start": 1080.236,
+   "sents": [
+    [
+     1080.236,
+     1083.031,
+     "Two: thinking that knowing about the bias removes it."
+    ],
+    [
+     1083.311,
+     1084.441,
+     "It doesn't."
+    ],
+    [
+     1084.721,
+     1086.897,
+     "Rules set in advance work."
+    ],
+    [
+     1087.177,
+     1089.823,
+     "Good intentions in the moment mostly don't."
+    ]
+   ],
+   "end": 1089.823
+  },
+  {
+   "start": 1090.573,
+   "sents": [
+    [
+     1090.573,
+     1093.367,
+     "Three: over-correcting into 'never hold a loser'."
+    ],
+    [
+     1093.647,
+     1098.362,
+     "The goal is exits that follow the plan, not closing every red trade instantly."
+    ]
+   ],
+   "end": 1098.362
+  },
+  {
+   "start": 1099.112,
+   "sents": [
+    [
+     1099.112,
+     1101.459,
+     "Four: forgetting the house-money effect."
+    ],
+    [
+     1101.739,
+     1104.747,
+     "Thaler and Johnson also found the mirror image."
+    ],
+    [
+     1105.027,
+     1108.44,
+     "After a gain, people take more risk with the house's money."
+    ],
+    [
+     1108.72,
+     1112.091,
+     "A hot streak can loosen discipline as much as a loss can."
+    ]
+   ],
+   "end": 1112.091
+  },
+  {
+   "start": 1113.391,
+   "sents": [
+    [
+     1113.391,
+     1114.607,
+     "Let's recap."
+    ],
+    [
+     1114.887,
+     1116.977,
+     "You feel changes, not levels."
+    ],
+    [
+     1117.257,
+     1122.847,
+     "Gains and losses are measured from a reference point, and for a trader that's usually the entry price."
+    ]
+   ],
+   "end": 1122.847
+  },
+  {
+   "start": 1123.597,
+   "sents": [
+    [
+     1123.597,
+     1126.114,
+     "The value curve is S-shaped and kinked."
+    ],
+    [
+     1126.394,
+     1128.655,
+     "Flatter for gains, so you bank them."
+    ],
+    [
+     1128.935,
+     1131.986,
+     "Flattening for losses, so you gamble to avoid them."
+    ],
+    [
+     1132.266,
+     1135.957,
+     "And steeper for losses, with lambda about 2.25."
+    ],
+    [
+     1136.237,
+     1138.925,
+     "Small chances feel bigger than they are, too."
+    ]
+   ],
+   "end": 1138.925
+  },
+  {
+   "start": 1139.675,
+   "sents": [
+    [
+     1139.675,
+     1142.043,
+     "So move the reference point to today."
+    ],
+    [
+     1142.323,
+     1144.371,
+     "Would I open this trade now?"
+    ],
+    [
+     1144.651,
+     1149.536,
+     "Getting back to even is how small losses become fatal ones, as Barings found."
+    ],
+    [
+     1149.816,
+     1154.125,
+     "And on this desk it's untested: the guard is rules set in advance."
+    ]
+   ],
+   "end": 1154.125
+  },
+  {
+   "start": 1154.875,
+   "sents": [
+    [
+     1154.875,
+     1161.958,
+     "The full lesson has the value-function sliders, a gamble chooser that catches your own curve, and a tool to find your own lambda."
+    ],
+    [
+     1162.238,
+     1166.057,
+     "Decide your exits before the trade, while the curve has no vote."
+    ],
+    [
+     1166.337,
+     1167.766,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1167.766
+  }
+ ]
+}

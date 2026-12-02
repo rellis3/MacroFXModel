@@ -1,0 +1,1887 @@
+{
+ "slug": "stochastic-pdes",
+ "hash": "ced2e7de",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1120.903,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.603,
+     "Welcome."
+    ],
+    [
+     3.883,
+     8.811,
+     "This class is about stochastic partial differential equations, SPDEs for short."
+    ],
+    [
+     9.091,
+     11.267,
+     "We'll build every piece from zero."
+    ]
+   ],
+   "end": 11.267
+  },
+  {
+   "start": 12.017,
+   "sents": [
+    [
+     12.017,
+     17.627,
+     "Every random model so far in this series follows one number through time, like a stock price."
+    ],
+    [
+     17.907,
+     21.193,
+     "That's an SDE, a stochastic differential equation."
+    ],
+    [
+     21.473,
+     23.905,
+     "Picture one buoy bobbing on the sea."
+    ]
+   ],
+   "end": 23.905
+  },
+  {
+   "start": 24.655,
+   "sents": [
+    [
+     24.655,
+     27.513,
+     "An SPDE follows a whole curve at once."
+    ],
+    [
+     27.793,
+     31.441,
+     "Not one buoy, but the whole surface of the sea, rippling everywhere."
+    ]
+   ],
+   "end": 31.441
+  },
+  {
+   "start": 32.191,
+   "sents": [
+    [
+     32.191,
+     38.954,
+     "In finance, the curve that matters most is the yield curve: the interest rate at every maturity, all moving together."
+    ],
+    [
+     39.234,
+     41.773,
+     "A full model of it is an SPDE."
+    ]
+   ],
+   "end": 41.773
+  },
+  {
+   "start": 43.073,
+   "sents": [
+    [
+     43.073,
+     44.609,
+     "Let's climb a ladder."
+    ],
+    [
+     44.889,
+     46.915,
+     "A stock price is one number."
+    ],
+    [
+     47.195,
+     50.481,
+     "The Heston model tracks two: a price and its variance."
+    ]
+   ],
+   "end": 50.481
+  },
+  {
+   "start": 51.231,
+   "sents": [
+    [
+     51.231,
+     54.537,
+     "A basket of correlated FX pairs is n numbers."
+    ],
+    [
+     54.817,
+     57.783,
+     "However big n gets, it's still a finite list."
+    ]
+   ],
+   "end": 57.783
+  },
+  {
+   "start": 58.533,
+   "sents": [
+    [
+     58.533,
+     60.133,
+     "Here's one for you."
+    ],
+    [
+     60.413,
+     64.743,
+     "A model of fifty FX pairs, all moving at once, with correlated shocks."
+    ],
+    [
+     65.023,
+     67.605,
+     "Is that an SDE, or an SPDE?"
+    ],
+    [
+     67.885,
+     69.506,
+     "Pause and decide."
+    ]
+   ],
+   "end": 69.506,
+   "ask": {
+    "q": "Fifty FX pairs moving at once: an SDE or an SPDE?",
+    "at": 69.506,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 77.256,
+   "sents": [
+    [
+     77.256,
+     78.941,
+     "Still an SDE."
+    ],
+    [
+     79.221,
+     81.931,
+     "Fifty is a lot, but it's a finite list."
+    ],
+    [
+     82.211,
+     88.824,
+     "An SPDE starts when there's a value at every point of a continuous line, like the rate at every maturity."
+    ],
+    [
+     89.104,
+     92.709,
+     "That's a space of functions, with infinitely many dimensions."
+    ]
+   ],
+   "end": 92.709
+  },
+  {
+   "start": 94.009,
+   "sents": [
+    [
+     94.009,
+     97.188,
+     "Here's the curve we'll use all class: a forward curve."
+    ],
+    [
+     97.468,
+     102.311,
+     "A forward rate is the rate agreed today, for a loan that starts some years from now."
+    ],
+    [
+     102.591,
+     109.097,
+     "Three percent at the short end, 3.8 at five years, 4.2 at ten, and 4.35 at fifteen."
+    ]
+   ],
+   "end": 109.097
+  },
+  {
+   "start": 109.847,
+   "sents": [
+    [
+     109.847,
+     114.434,
+     "Now picture this curve as a rubber band, stretched from today out to the far future."
+    ]
+   ],
+   "end": 114.434
+  },
+  {
+   "start": 115.184,
+   "sents": [
+    [
+     115.184,
+     118.043,
+     "Over time, the whole band flexes and ripples."
+    ],
+    [
+     118.323,
+     120.243,
+     "Nearby points move alike."
+    ],
+    [
+     120.523,
+     122.699,
+     "Distant points move less alike."
+    ]
+   ],
+   "end": 122.699
+  },
+  {
+   "start": 123.449,
+   "sents": [
+    [
+     123.449,
+     128.974,
+     "That whole-band random motion, every maturity at once, is what an SPDE describes."
+    ]
+   ],
+   "end": 128.974
+  },
+  {
+   "start": 130.274,
+   "sents": [
+    [
+     130.274,
+     134.839,
+     "Before adding randomness, start with an old equation with none: the heat equation."
+    ],
+    [
+     135.119,
+     139.13,
+     "Heat a metal rod in the middle, and the hot spot spreads out and flattens."
+    ]
+   ],
+   "end": 139.13
+  },
+  {
+   "start": 139.88,
+   "sents": [
+    [
+     139.88,
+     145.149,
+     "u of t and x is the field: one number for every time, and every place along the rod."
+    ],
+    [
+     145.429,
+     148.864,
+     "On the left, how fast the temperature changes at one spot."
+    ]
+   ],
+   "end": 148.864
+  },
+  {
+   "start": 149.614,
+   "sents": [
+    [
+     149.614,
+     153.091,
+     "On the right is the curvature, how the curve bends in space."
+    ],
+    [
+     153.371,
+     156.038,
+     "At a peak, it's negative, so the peak falls."
+    ],
+    [
+     156.318,
+     159.07,
+     "In a dip, it's positive, so the dip fills in."
+    ],
+    [
+     159.35,
+     160.609,
+     "That's smoothing."
+    ]
+   ],
+   "end": 160.609
+  },
+  {
+   "start": 161.359,
+   "sents": [
+    [
+     161.359,
+     163.087,
+     "No luck involved."
+    ],
+    [
+     163.367,
+     166.78,
+     "Start in the same place, and you always get the same answer."
+    ]
+   ],
+   "end": 166.78
+  },
+  {
+   "start": 168.08,
+   "sents": [
+    [
+     168.08,
+     172.133,
+     "Now inject noise at every point along the rod, at every instant."
+    ],
+    [
+     172.413,
+     174.483,
+     "Sigma sets how strong it is."
+    ],
+    [
+     174.763,
+     179.115,
+     "This is the stochastic heat equation, the simplest SPDE there is."
+    ]
+   ],
+   "end": 179.115
+  },
+  {
+   "start": 179.865,
+   "sents": [
+    [
+     179.865,
+     187.203,
+     "The new piece, W dot, is called space-time white noise: fresh, independent randomness at every point and every instant."
+    ]
+   ],
+   "end": 187.203
+  },
+  {
+   "start": 187.953,
+   "sents": [
+    [
+     187.953,
+     191.985,
+     "Here's one simulated run, starting flat at zero, at two moments."
+    ],
+    [
+     192.265,
+     195.615,
+     "The smoothing irons it out, while the noise keeps crumpling it."
+    ],
+    [
+     195.895,
+     198.305,
+     "The result is jagged and restless."
+    ]
+   ],
+   "end": 198.305
+  },
+  {
+   "start": 199.605,
+   "sents": [
+    [
+     199.605,
+     202.272,
+     "Here's the strangest fact in the subject."
+    ],
+    [
+     202.552,
+     206.093,
+     "Space-time white noise has no value at any single point."
+    ],
+    [
+     206.373,
+     208.549,
+     "Pointwise, it's infinitely rough."
+    ]
+   ],
+   "end": 208.549
+  },
+  {
+   "start": 209.299,
+   "sents": [
+    [
+     209.299,
+     211.198,
+     "Think of radio static."
+    ],
+    [
+     211.478,
+     214.742,
+     "How loud it was at one exact instant means nothing."
+    ],
+    [
+     215.022,
+     217.838,
+     "Averaged over a short stretch, it means something."
+    ]
+   ],
+   "end": 217.838
+  },
+  {
+   "start": 218.588,
+   "sents": [
+    [
+     218.588,
+     220.913,
+     "Average the noise over a window."
+    ],
+    [
+     221.193,
+     223.817,
+     "Now shrink the window to a quarter of the width."
+    ],
+    [
+     224.097,
+     226.849,
+     "Does the average settle down, or get wilder?"
+    ],
+    [
+     227.129,
+     228.751,
+     "Pause and decide."
+    ]
+   ],
+   "end": 228.751,
+   "ask": {
+    "q": "Shrink the averaging window to a quarter. Does the average settle down or get wilder?",
+    "at": 228.751,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 236.501,
+   "sents": [
+    [
+     236.501,
+     237.503,
+     "Wilder."
+    ],
+    [
+     237.783,
+     243.053,
+     "A quarter of the width doubles the typical size, and a sixteenth makes it four times as big."
+    ],
+    [
+     243.333,
+     247.237,
+     "Shrink the window to one point, and the size runs off to infinity."
+    ]
+   ],
+   "end": 247.237
+  },
+  {
+   "start": 247.987,
+   "sents": [
+    [
+     247.987,
+     250.931,
+     "So the noise is defined only through averages."
+    ],
+    [
+     251.211,
+     254.389,
+     "Pick a smooth weighting curve, called a test function, phi."
+    ],
+    [
+     254.669,
+     257.272,
+     "Multiply the noise by it and add up."
+    ],
+    [
+     257.552,
+     261.947,
+     "That total is a perfectly good random number, in fact a Gaussian one."
+    ]
+   ],
+   "end": 261.947
+  },
+  {
+   "start": 262.697,
+   "sents": [
+    [
+     262.697,
+     269.161,
+     "An object defined only by how it acts on test functions is called a distribution, like the Dirac delta."
+    ],
+    [
+     269.441,
+     273.217,
+     "So an SPDE can't just add a Brownian step at every point."
+    ],
+    [
+     273.497,
+     275.715,
+     "The noise has to be built carefully."
+    ]
+   ],
+   "end": 275.715
+  },
+  {
+   "start": 277.015,
+   "sents": [
+    [
+     277.015,
+     278.807,
+     "Here's the working picture."
+    ],
+    [
+     279.087,
+     285.338,
+     "Take a set of basis waves, like sine waves of rising frequency: e one, e two, e three, and so on."
+    ]
+   ],
+   "end": 285.338
+  },
+  {
+   "start": 286.088,
+   "sents": [
+    [
+     286.088,
+     290.376,
+     "A Q-Wiener process, W, is built as a sum, one term per wave."
+    ],
+    [
+     290.656,
+     294.133,
+     "It's the proper version of Brownian motion for a whole field."
+    ]
+   ],
+   "end": 294.133
+  },
+  {
+   "start": 294.883,
+   "sents": [
+    [
+     294.883,
+     301.326,
+     "Each wave gets its own ordinary Brownian motion, beta k, wiggling in time, independent of all the others."
+    ]
+   ],
+   "end": 301.326
+  },
+  {
+   "start": 302.076,
+   "sents": [
+    [
+     302.076,
+     304.849,
+     "e k is the wave's fixed shape in space."
+    ],
+    [
+     305.129,
+     306.879,
+     "Nothing random about it."
+    ]
+   ],
+   "end": 306.879
+  },
+  {
+   "start": 307.629,
+   "sents": [
+    [
+     307.629,
+     312.813,
+     "And the square root of q k is that wave's volume knob: how much randomness it may carry."
+    ],
+    [
+     313.093,
+     316.869,
+     "Think of an orchestra, one note per wave, each with its own knob."
+    ]
+   ],
+   "end": 316.869
+  },
+  {
+   "start": 318.169,
+   "sents": [
+    [
+     318.169,
+     321.902,
+     "The knobs q k come from a covariance operator, called Q."
+    ],
+    [
+     322.182,
+     327.281,
+     "Q is the infinite-dimensional version of sigma squared in an ordinary SDE."
+    ],
+    [
+     327.561,
+     330.633,
+     "It sets how rough or smooth the random field is."
+    ]
+   ],
+   "end": 330.633
+  },
+  {
+   "start": 331.383,
+   "sents": [
+    [
+     331.383,
+     336.161,
+     "Turn the low notes up and the high notes down, and you get smooth, gentle randomness."
+    ]
+   ],
+   "end": 336.161
+  },
+  {
+   "start": 336.911,
+   "sents": [
+    [
+     336.911,
+     340.922,
+     "Now turn every knob to the same level, all the way up the scale, forever."
+    ],
+    [
+     341.202,
+     342.759,
+     "Smoother, or rougher?"
+    ],
+    [
+     343.039,
+     344.661,
+     "Pause and decide."
+    ]
+   ],
+   "end": 344.661,
+   "ask": {
+    "q": "Every knob at the same level, forever: smoother or rougher?",
+    "at": 344.661,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 352.411,
+   "sents": [
+    [
+     352.411,
+     354.416,
+     "Rougher, as rough as it gets."
+    ],
+    [
+     354.696,
+     358.557,
+     "With equal weights, the sum never settles into an ordinary function."
+    ],
+    [
+     358.837,
+     363.381,
+     "That case, Q equal to the identity, is exactly space-time white noise."
+    ],
+    [
+     363.661,
+     366.051,
+     "It's called a cylindrical Wiener process."
+    ]
+   ],
+   "end": 366.051
+  },
+  {
+   "start": 366.801,
+   "sents": [
+    [
+     366.801,
+     372.262,
+     "The full construction is graduate-level analysis, in Da Prato and Zabczyk, chapter 4."
+    ],
+    [
+     372.542,
+     374.761,
+     "The working picture is enough for us."
+    ]
+   ],
+   "end": 374.761
+  },
+  {
+   "start": 376.061,
+   "sents": [
+    [
+     376.061,
+     378.45,
+     "So how is an SPDE solved?"
+    ],
+    [
+     378.73,
+     380.757,
+     "Switch the noise off first."
+    ],
+    [
+     381.037,
+     385.005,
+     "The smoothing part alone carries any starting curve forward in time."
+    ],
+    [
+     385.285,
+     388.037,
+     "That rule is called the semigroup, S of t."
+    ]
+   ],
+   "end": 388.037
+  },
+  {
+   "start": 388.787,
+   "sents": [
+    [
+     388.787,
+     391.88,
+     "For the heat equation, S of t is just heat spreading."
+    ],
+    [
+     392.16,
+     395.787,
+     "Apply it to a jagged curve, and the jaggedness melts away."
+    ]
+   ],
+   "end": 395.787
+  },
+  {
+   "start": 396.537,
+   "sents": [
+    [
+     396.537,
+     402.915,
+     "It plays the same role as e to the a t in a one-number model, which carries a starting value forward in time."
+    ]
+   ],
+   "end": 402.915
+  },
+  {
+   "start": 404.215,
+   "sents": [
+    [
+     404.215,
+     407.159,
+     "Here's the full solution, one piece at a time."
+    ],
+    [
+     407.439,
+     412.431,
+     "First, S of t applied to the starting curve: where the start would go, with no noise."
+    ]
+   ],
+   "end": 412.431
+  },
+  {
+   "start": 413.181,
+   "sents": [
+    [
+     413.181,
+     416.019,
+     "Then the new piece, the stochastic convolution."
+    ],
+    [
+     416.299,
+     419.648,
+     "At every past moment s, a burst of noise lands."
+    ],
+    [
+     419.928,
+     423.576,
+     "Each burst is carried forward to now by S of t minus s."
+    ]
+   ],
+   "end": 423.576
+  },
+  {
+   "start": 424.326,
+   "sents": [
+    [
+     424.326,
+     426.971,
+     "So older bursts have been smoothed for longer."
+    ],
+    [
+     427.251,
+     432.201,
+     "Here are three bursts as they look today: an old one, a middle one, and one that just landed."
+    ]
+   ],
+   "end": 432.201
+  },
+  {
+   "start": 432.951,
+   "sents": [
+    [
+     432.951,
+     436.876,
+     "Add up every burst, plus the start, and you have the mild solution."
+    ],
+    [
+     437.156,
+     440.676,
+     "It's the standard practical way an SPDE is solved."
+    ]
+   ],
+   "end": 440.676
+  },
+  {
+   "start": 441.976,
+   "sents": [
+    [
+     441.976,
+     443.469,
+     "Here's the payoff."
+    ],
+    [
+     443.749,
+     448.741,
+     "Take a one-number SDE: d X equals a X d t plus sigma d W."
+    ],
+    [
+     449.021,
+     454.376,
+     "Its solution is the start, grown by e to the a t, plus every past kick, grown forward."
+    ]
+   ],
+   "end": 454.376
+  },
+  {
+   "start": 455.126,
+   "sents": [
+    [
+     455.126,
+     457.323,
+     "Line it up with the SPDE."
+    ],
+    [
+     457.603,
+     460.099,
+     "e to the a t becomes S of t."
+    ],
+    [
+     460.379,
+     465.009,
+     "The ordinary Itô integral becomes an integral against the Q-Wiener process."
+    ],
+    [
+     465.289,
+     467.849,
+     "Same bookkeeping, done for a whole curve."
+    ]
+   ],
+   "end": 467.849
+  },
+  {
+   "start": 468.599,
+   "sents": [
+    [
+     468.599,
+     474.081,
+     "Between the two sits the vector SDE, with a covariance matrix, sigma sigma transpose."
+    ],
+    [
+     474.361,
+     478.948,
+     "Q is that same idea, scaled from an n by n matrix up to infinity."
+    ]
+   ],
+   "end": 478.948
+  },
+  {
+   "start": 479.698,
+   "sents": [
+    [
+     479.698,
+     485.415,
+     "It's the variation-of-constants formula, from the existence and uniqueness lesson, one dimension up."
+    ]
+   ],
+   "end": 485.415
+  },
+  {
+   "start": 486.715,
+   "sents": [
+    [
+     486.715,
+     488.23,
+     "Now the finance."
+    ],
+    [
+     488.51,
+     494.291,
+     "In 1993, Musiela labelled the forward curve by time to maturity, x."
+    ],
+    [
+     494.571,
+     501.526,
+     "So x equals zero is the short rate, and x equals ten is the forward rate for a loan starting ten years from now."
+    ]
+   ],
+   "end": 501.526
+  },
+  {
+   "start": 502.276,
+   "sents": [
+    [
+     502.276,
+     505.817,
+     "With that labelling, the whole curve obeys one SPDE."
+    ],
+    [
+     506.097,
+     509.425,
+     "f of t and x is the curve at calendar time t."
+    ]
+   ],
+   "end": 509.425
+  },
+  {
+   "start": 510.175,
+   "sents": [
+    [
+     510.175,
+     518.751,
+     "The last piece is the volatility structure, sigma of t and x: how much randomness each tenor carries, and how the shocks at different tenors line up."
+    ]
+   ],
+   "end": 518.751
+  },
+  {
+   "start": 519.501,
+   "sents": [
+    [
+     519.501,
+     523.192,
+     "And inside the bracket sit two drifts that do very different jobs."
+    ],
+    [
+     523.472,
+     526.032,
+     "One is bookkeeping, and one is economics."
+    ],
+    [
+     526.312,
+     528.381,
+     "Let's take them one at a time."
+    ]
+   ],
+   "end": 528.381
+  },
+  {
+   "start": 529.681,
+   "sents": [
+    [
+     529.681,
+     532.988,
+     "The first drift, d f d x, isn't a model choice."
+    ],
+    [
+     533.268,
+     534.975,
+     "It's pure bookkeeping."
+    ],
+    [
+     535.255,
+     537.303,
+     "Picture one fixed loan date."
+    ],
+    [
+     537.583,
+     541.977,
+     "As time passes, that loan gets closer, so it slides toward the short end."
+    ]
+   ],
+   "end": 541.977
+  },
+  {
+   "start": 542.727,
+   "sents": [
+    [
+     542.727,
+     547.101,
+     "So the rate at a fixed tenor is taken over by the rate that sat just beyond it."
+    ],
+    [
+     547.381,
+     552.821,
+     "On an upward-sloping curve, that pulls each tenor's rate up, by the slope times the time that passed."
+    ]
+   ],
+   "end": 552.821
+  },
+  {
+   "start": 553.571,
+   "sents": [
+    [
+     553.571,
+     556.152,
+     "Traders call this rolling down the curve."
+    ],
+    [
+     556.432,
+     560.357,
+     "It would be there even with no risk premium, and no randomness at all."
+    ]
+   ],
+   "end": 560.357
+  },
+  {
+   "start": 561.657,
+   "sents": [
+    [
+     561.657,
+     566.884,
+     "The second drift, alpha, is the real economics: the correction that no-arbitrage demands."
+    ],
+    [
+     567.164,
+     573.351,
+     "With one source of randomness, under risk-neutral pricing, the HJM drift condition fixes it as this."
+    ]
+   ],
+   "end": 573.351
+  },
+  {
+   "start": 574.101,
+   "sents": [
+    [
+     574.101,
+     578.303,
+     "The integral adds up the volatility from the short end out to tenor x."
+    ],
+    [
+     578.583,
+     583.938,
+     "So the drift at any point depends on the whole volatility structure between it and the short rate."
+    ]
+   ],
+   "end": 583.938
+  },
+  {
+   "start": 584.688,
+   "sents": [
+    [
+     584.688,
+     586.075,
+     "A quick example."
+    ],
+    [
+     586.355,
+     590.771,
+     "If sigma were the same at every tenor, the integral is just sigma times x."
+    ],
+    [
+     591.051,
+     595.723,
+     "So alpha is sigma squared times x, and the drift grows steadily with tenor."
+    ]
+   ],
+   "end": 595.723
+  },
+  {
+   "start": 596.473,
+   "sents": [
+    [
+     596.473,
+     597.902,
+     "Here's a question."
+    ],
+    [
+     598.182,
+     601.062,
+     "You've chosen your volatility structure, sigma."
+    ],
+    [
+     601.342,
+     603.795,
+     "Can you now pick any drift alpha you like?"
+    ],
+    [
+     604.075,
+     605.697,
+     "Pause and decide."
+    ]
+   ],
+   "end": 605.697,
+   "ask": {
+    "q": "Once σ(t,x) is chosen, can you pick any drift α you like?",
+    "at": 605.697,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 613.447,
+   "sents": [
+    [
+     613.447,
+     614.3,
+     "No."
+    ],
+    [
+     614.58,
+     617.311,
+     "Once sigma is chosen, alpha is forced."
+    ],
+    [
+     617.591,
+     623.436,
+     "Pick it any other way, and the model contains an arbitrage, a riskless profit, so it isn't a valid model."
+    ],
+    [
+     623.716,
+     627.428,
+     "The full derivation is in Filipović, 2001."
+    ]
+   ],
+   "end": 627.428
+  },
+  {
+   "start": 628.728,
+   "sents": [
+    [
+     628.728,
+     630.435,
+     "Let's put numbers in."
+    ],
+    [
+     630.715,
+     636.539,
+     "Sample the curve every five years: 3.00, 3.80, 4.20 and 4.35 percent."
+    ],
+    [
+     636.819,
+     640.253,
+     "An upward-sloping curve, plausible for a normal market."
+    ]
+   ],
+   "end": 640.253
+  },
+  {
+   "start": 641.003,
+   "sents": [
+    [
+     641.003,
+     647.254,
+     "To approximate the slope d f d x, take the next point, subtract this one, and divide by the gap, five years."
+    ],
+    [
+     647.534,
+     649.987,
+     "That's called a forward finite difference."
+    ]
+   ],
+   "end": 649.987
+  },
+  {
+   "start": 650.737,
+   "sents": [
+    [
+     650.737,
+     658.951,
+     "At zero: 3.80 minus 3.00 is 0.80, and 0.80 over 5 is 0.16 percentage points per year of tenor."
+    ]
+   ],
+   "end": 658.951
+  },
+  {
+   "start": 659.701,
+   "sents": [
+    [
+     659.701,
+     663.157,
+     "At five: 0.40 over 5 is 0.08."
+    ],
+    [
+     663.437,
+     667.298,
+     "At ten: 0.15 over 5 is 0.03."
+    ]
+   ],
+   "end": 667.298
+  },
+  {
+   "start": 668.048,
+   "sents": [
+    [
+     668.048,
+     672.251,
+     "The curve flattens as it goes out, so the roll-down term shrinks with tenor."
+    ]
+   ],
+   "end": 672.251
+  },
+  {
+   "start": 673.551,
+   "sents": [
+    [
+     673.551,
+     674.66,
+     "Your turn."
+    ],
+    [
+     674.94,
+     679.612,
+     "Keep everything else, but raise the short rate from 3.00 to 3.50 percent."
+    ],
+    [
+     679.892,
+     682.153,
+     "What does the slope at zero become?"
+    ],
+    [
+     682.433,
+     684.119,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 684.119,
+   "ask": {
+    "q": "Short rate 3.00% → 3.50%, f(t,5) = 3.80%. New slope at x = 0?",
+    "at": 684.119,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 693.869,
+   "sents": [
+    [
+     693.869,
+     700.461,
+     "3.80 minus 3.50 is 0.30, and 0.30 over 5 is 0.06."
+    ],
+    [
+     700.741,
+     705.05,
+     "The front of the curve has flattened, so the roll-down there shrinks to under half."
+    ]
+   ],
+   "end": 705.05
+  },
+  {
+   "start": 705.8,
+   "sents": [
+    [
+     705.8,
+     710.707,
+     "Push the short rate to 4.00, and the slope turns negative, minus 0.04."
+    ],
+    [
+     710.987,
+     713.013,
+     "The front end is inverted."
+    ]
+   ],
+   "end": 713.013
+  },
+  {
+   "start": 713.763,
+   "sents": [
+    [
+     713.763,
+     719.011,
+     "One more: a fully inverted curve, 5.00, 4.60, 4.40 and 4.30."
+    ],
+    [
+     719.291,
+     725.243,
+     "The slopes are minus 0.08, minus 0.04, and minus 0.02."
+    ],
+    [
+     725.523,
+     729.918,
+     "Every sign is negative, so the roll-down now pulls each forward rate down."
+    ]
+   ],
+   "end": 729.918
+  },
+  {
+   "start": 731.218,
+   "sents": [
+    [
+     731.218,
+     734.994,
+     "Plug the slopes into Musiela's equation at each grid point."
+    ],
+    [
+     735.274,
+     739.349,
+     "The one SPDE becomes four linked SDEs, one per tenor."
+    ],
+    [
+     739.629,
+     742.039,
+     "Each one's drift uses its neighbour."
+    ]
+   ],
+   "end": 742.039
+  },
+  {
+   "start": 742.789,
+   "sents": [
+    [
+     742.789,
+     748.677,
+     "That's exactly the vector SDE from the multivariate lesson, with X made of the four forward rates."
+    ],
+    [
+     748.957,
+     753.096,
+     "A discretized SPDE is a coupled multivariate SDE."
+    ]
+   ],
+   "end": 753.096
+  },
+  {
+   "start": 753.846,
+   "sents": [
+    [
+     753.846,
+     755.617,
+     "One honest detail."
+    ],
+    [
+     755.897,
+     760.761,
+     "The fifteen-year point has no neighbour beyond it, so it needs an edge rule of its own."
+    ]
+   ],
+   "end": 760.761
+  },
+  {
+   "start": 761.511,
+   "sents": [
+    [
+     761.511,
+     764.433,
+     "Now keep only the zero point, the short rate."
+    ],
+    [
+     764.713,
+     769.769,
+     "Its bracket gets summarized by one mean-reverting drift, and what's left is Hull-White."
+    ]
+   ],
+   "end": 769.769
+  },
+  {
+   "start": 770.519,
+   "sents": [
+    [
+     770.519,
+     774.189,
+     "Strictly, that last move is a summary, not exact algebra."
+    ],
+    [
+     774.469,
+     779.567,
+     "But the message stands: a short-rate model is the curve with every tenor but one thrown away."
+    ]
+   ],
+   "end": 779.567
+  },
+  {
+   "start": 780.867,
+   "sents": [
+    [
+     780.867,
+     788.014,
+     "Here's one illustrative random draw of the whole curve, sliced at the short end, five years and ten years, and followed for a year."
+    ]
+   ],
+   "end": 788.014
+  },
+  {
+   "start": 788.764,
+   "sents": [
+    [
+     788.764,
+     796.785,
+     "The short end is the noisiest: 5.5 basis points a step, against 1.4 at ten years, with a faster pull-back at the front."
+    ],
+    [
+     797.065,
+     799.839,
+     "A basis point is a hundredth of a percent."
+    ],
+    [
+     800.119,
+     802.913,
+     "Short rates really do move more than long rates."
+    ]
+   ],
+   "end": 802.913
+  },
+  {
+   "start": 803.663,
+   "sents": [
+    [
+     803.663,
+     806.309,
+     "And these aren't three unrelated paths."
+    ],
+    [
+     806.589,
+     810.727,
+     "Their shocks are correlated, nearby tenors more alike than distant ones."
+    ],
+    [
+     811.007,
+     813.333,
+     "It's one field, sliced three times."
+    ]
+   ],
+   "end": 813.333
+  },
+  {
+   "start": 814.633,
+   "sents": [
+    [
+     814.633,
+     822.206,
+     "The second big use of SPDEs is filtering: estimating a hidden thing from noisy hints, as the Kalman and particle filters do."
+    ]
+   ],
+   "end": 822.206
+  },
+  {
+   "start": 822.956,
+   "sents": [
+    [
+     822.956,
+     825.388,
+     "Your best guess isn't a single number."
+    ],
+    [
+     825.668,
+     829.337,
+     "It's a whole curve: a density over where the hidden thing might be."
+    ],
+    [
+     829.617,
+     831.089,
+     "Call it pi t."
+    ]
+   ],
+   "end": 831.089
+  },
+  {
+   "start": 831.839,
+   "sents": [
+    [
+     831.839,
+     837.365,
+     "In 1969, Moshe Zakai showed this curve evolves by a linear SPDE."
+    ],
+    [
+     837.645,
+     843.383,
+     "The first term spreads and drifts the density by the hidden thing's own motion, with no new information."
+    ]
+   ],
+   "end": 843.383
+  },
+  {
+   "start": 844.133,
+   "sents": [
+    [
+     844.133,
+     850.747,
+     "The second term reshapes it with each new noisy observation, d y, weighted by the observation model, h."
+    ]
+   ],
+   "end": 850.747
+  },
+  {
+   "start": 851.497,
+   "sents": [
+    [
+     851.497,
+     855.358,
+     "Strictly, pi is unnormalized: its area isn't kept at one."
+    ],
+    [
+     855.638,
+     857.558,
+     "You rescale it when you read it."
+    ]
+   ],
+   "end": 857.558
+  },
+  {
+   "start": 858.858,
+   "sents": [
+    [
+     858.858,
+     863.807,
+     "When everything is linear, and every noise is Gaussian, the density stays a bell curve."
+    ],
+    [
+     864.087,
+     869.698,
+     "A bell is just a centre and a width, so the problem shrinks to a few equations: the Kalman filter."
+    ],
+    [
+     869.978,
+     872.282,
+     "It's exact, not an approximation."
+    ]
+   ],
+   "end": 872.282
+  },
+  {
+   "start": 873.032,
+   "sents": [
+    [
+     873.032,
+     877.491,
+     "When the world is messier, the density can grow two humps, and there's no shortcut."
+    ],
+    [
+     877.771,
+     886.112,
+     "The particle filter approximates it with a crowd of simulated guesses, 2,000 here, and gets closer as the crowd grows."
+    ]
+   ],
+   "end": 886.112
+  },
+  {
+   "start": 886.862,
+   "sents": [
+    [
+     886.862,
+     891.449,
+     "So the particle filter is a Monte Carlo solver for the Zakai equation."
+    ],
+    [
+     891.729,
+     894.651,
+     "Knowing an equation isn't the same as solving it."
+    ]
+   ],
+   "end": 894.651
+  },
+  {
+   "start": 895.951,
+   "sents": [
+    [
+     895.951,
+     904.933,
+     "The early models, Vasicek in 1977, and Cox, Ingersoll and Ross in 1985, modelled one short rate."
+    ],
+    [
+     905.213,
+     909.138,
+     "They couldn't match today's curve, and every point moved in lockstep."
+    ]
+   ],
+   "end": 909.138
+  },
+  {
+   "start": 909.888,
+   "sents": [
+    [
+     909.888,
+     918.933,
+     "In 1992, Heath, Jarrow and Morton started from the whole observed curve, and let no-arbitrage pin down how every forward rate drifts."
+    ]
+   ],
+   "end": 918.933
+  },
+  {
+   "start": 919.683,
+   "sents": [
+    [
+     919.683,
+     925.742,
+     "In 1993, Musiela rewrote it by time to maturity, giving one SPDE."
+    ],
+    [
+     926.022,
+     933.638,
+     "The same line of work gave the LIBOR market model in 1997, long a standard for swaptions and exotic rates."
+    ]
+   ],
+   "end": 933.638
+  },
+  {
+   "start": 934.388,
+   "sents": [
+    [
+     934.388,
+     943.135,
+     "On rates desks, this view sits under how curve risk is bucketed, how level, slope and curvature are simulated, and how callable rate products are priced."
+    ]
+   ],
+   "end": 943.135
+  },
+  {
+   "start": 944.435,
+   "sents": [
+    [
+     944.435,
+     946.12,
+     "Here's a scenario."
+    ],
+    [
+     946.4,
+     948.896,
+     "It's illustrative, not a dated event."
+    ],
+    [
+     949.176,
+     956.301,
+     "You put on a 2s10s steepener: long the two-year, short the ten-year, sized so a parallel move in rates nets to roughly zero."
+    ]
+   ],
+   "end": 956.301
+  },
+  {
+   "start": 957.051,
+   "sents": [
+    [
+     957.051,
+     963.153,
+     "Your risk system prices everything with a one-factor Hull-White model, and the report shows almost no risk."
+    ],
+    [
+     963.433,
+     965.374,
+     "What do you make of that report?"
+    ],
+    [
+     965.654,
+     967.275,
+     "Pause and decide."
+    ]
+   ],
+   "end": 967.275,
+   "ask": {
+    "q": "A one-factor model says your 2s10s steepener is almost riskless. Trust it?",
+    "at": 967.275,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 976.025,
+   "sents": [
+    [
+     976.025,
+     977.327,
+     "Don't trust it."
+    ],
+    [
+     977.607,
+     981.959,
+     "A one-factor model moves every tenor with the same shock, in a fixed shape."
+    ],
+    [
+     982.239,
+     986.975,
+     "It can't see the two-year and ten-year moving differently, which is all this trade is about."
+    ]
+   ],
+   "end": 986.975
+  },
+  {
+   "start": 987.725,
+   "sents": [
+    [
+     987.725,
+     991.97,
+     "Turning up its volatility doesn't help: everything still moves in lockstep."
+    ],
+    [
+     992.25,
+     996.538,
+     "Measure the trade against separate level, slope and curvature factors instead."
+    ],
+    [
+     996.818,
+     1000.722,
+     "That needs a small multi-factor model, not a full SPDE."
+    ]
+   ],
+   "end": 1000.722
+  },
+  {
+   "start": 1002.022,
+   "sents": [
+    [
+     1002.022,
+     1009.382,
+     "To be plain: full SPDE machinery is rare outside specialist curve-modelling desks and academic filtering research."
+    ]
+   ],
+   "end": 1009.382
+  },
+  {
+   "start": 1010.132,
+   "sents": [
+    [
+     1010.132,
+     1015.615,
+     "Most desks use the simplifications: short-rate models, and Kalman or particle filters."
+    ],
+    [
+     1015.895,
+     1021.441,
+     "The value of the SPDE view is judging when a simplification is good enough, and when it's stretched."
+    ]
+   ],
+   "end": 1021.441
+  },
+  {
+   "start": 1022.191,
+   "sents": [
+    [
+     1022.191,
+     1028.058,
+     "On our desk, the Rates and Policy page charts the 2s10s and 2s30s slopes over three years."
+    ],
+    [
+     1028.338,
+     1033.181,
+     "Whenever they move without the level, that's a shape move a one-factor model can't produce."
+    ]
+   ],
+   "end": 1033.181
+  },
+  {
+   "start": 1033.931,
+   "sents": [
+    [
+     1033.931,
+     1035.829,
+     "This is a concept lesson."
+    ],
+    [
+     1036.109,
+     1041.293,
+     "It cites no desk test, and our evidence ledger has none, so there's no verdict to report."
+    ]
+   ],
+   "end": 1041.293
+  },
+  {
+   "start": 1042.593,
+   "sents": [
+    [
+     1042.593,
+     1043.788,
+     "Four traps."
+    ],
+    [
+     1044.068,
+     1047.396,
+     "One: thinking the HJM drift is yours to choose."
+    ],
+    [
+     1047.676,
+     1050.129,
+     "It's forced by the volatility you picked."
+    ]
+   ],
+   "end": 1050.129
+  },
+  {
+   "start": 1050.879,
+   "sents": [
+    [
+     1050.879,
+     1055.061,
+     "Two: treating white noise as a function you can sample point by point."
+    ],
+    [
+     1055.341,
+     1059.501,
+     "It has to be integrated, or put on a grid with properly scaled noise."
+    ]
+   ],
+   "end": 1059.501
+  },
+  {
+   "start": 1060.251,
+   "sents": [
+    [
+     1060.251,
+     1062.021,
+     "Three: trusting any grid."
+    ],
+    [
+     1062.301,
+     1067.72,
+     "A coarser grid changes the slope estimate, and so the dynamics, not just the computing time."
+    ]
+   ],
+   "end": 1067.72
+  },
+  {
+   "start": 1068.47,
+   "sents": [
+    [
+     1068.47,
+     1072.779,
+     "Four: thinking that because the Zakai equation exists, filtering is solved."
+    ],
+    [
+     1073.059,
+     1076.366,
+     "Outside the linear-Gaussian case, there's no closed form."
+    ]
+   ],
+   "end": 1076.366
+  },
+  {
+   "start": 1077.666,
+   "sents": [
+    [
+     1077.666,
+     1078.818,
+     "To recap."
+    ],
+    [
+     1079.098,
+     1082.725,
+     "An SPDE moves a whole curve at once, not one number."
+    ],
+    [
+     1083.005,
+     1088.061,
+     "Its noise, space-time white noise, is a distribution, only meaningful when averaged."
+    ]
+   ],
+   "end": 1088.061
+  },
+  {
+   "start": 1088.811,
+   "sents": [
+    [
+     1088.811,
+     1095.488,
+     "It's solved by the mild solution: the start, plus every past burst of noise, each carried forward by the semigroup."
+    ],
+    [
+     1095.768,
+     1098.499,
+     "The one-number formula, one dimension up."
+    ]
+   ],
+   "end": 1098.499
+  },
+  {
+   "start": 1099.249,
+   "sents": [
+    [
+     1099.249,
+     1102.171,
+     "And in finance it's the moving forward curve."
+    ],
+    [
+     1102.451,
+     1105.801,
+     "Hull-White is that curve with only the short end kept."
+    ],
+    [
+     1106.081,
+     1109.75,
+     "Kalman and particle filters both solve Zakai's equation."
+    ]
+   ],
+   "end": 1109.75
+  },
+  {
+   "start": 1110.5,
+   "sents": [
+    [
+     1110.5,
+     1116.793,
+     "Next in the series is neural SDEs and SPDEs, and the full lesson has the live slope calculator."
+    ],
+    [
+     1117.073,
+     1118.503,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1118.503
+  }
+ ]
+}

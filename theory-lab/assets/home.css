@@ -1,0 +1,20 @@
+/* Theory Lab start page (index.html), cleared down to "what do you want to do?" (2026-11-30): the overview, the three
+   doors, the review widgets, two directions, a one-line status footnote and a slim row of links. Terminal tokens only. */
+.tl-home-also{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0 0}
+.tl-home-dir{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 40px 12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg1);color:var(--tx);text-decoration:none;transition:border-color .15s}
+.tl-home-dir:hover{border-color:var(--pur);color:var(--tx)}
+.tl-home-dir:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.tl-home-dir .tl-lbl{font-size:10px}
+.tl-home-dir b{font:600 15px/1.3 var(--sans);color:var(--tx)}
+.tl-home-dir span:not(.tl-lbl){font:12.5px/1.45 var(--sans);color:var(--tx3)}
+.tl-home-dir i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--tx3)}
+.tl-home-dir:hover i{color:var(--pur2)}
+.tl-home-foot-note{font:12px/1.6 var(--sans);color:var(--tx3);margin:26px 0 0;max-width:var(--tl-measure,72ch)}
+.tl-home-foot-note .tl-status{font-size:10px;padding:2px 7px;margin-right:4px;vertical-align:1px}
+.tl-home-links{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.tl-home-links a{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);text-decoration:none;padding:7px 9px;border-radius:6px}
+.tl-home-links a:hover{color:var(--pur2);background:var(--purbg)}
+.tl-home-links a:focus-visible{outline:2px solid var(--pur);outline-offset:1px}
+@media (max-width:700px){.tl-home-also{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.tl-home-dir{transition:none}}

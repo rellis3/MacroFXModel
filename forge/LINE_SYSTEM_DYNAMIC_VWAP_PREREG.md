@@ -43,3 +43,14 @@ fake-line p95; G4 IS mean ≥ 0. dyn also needs G5: OOS dyn − base CI lower bo
 → NULL; fewer than 100 OOS trades → UNDERPOWERED.
 
 ## Amendments
+
+- **A1 (PRE-RESULTS, 2026-11-30): the "fill-minute fault" does not exist; no extra lag.** Checked before the run
+  started: `sessions()` in `scripts/gold-line-target-stop/run.py` already builds `vb = np.r_[np.nan, run_[:-1]]`, so
+  VB[j] is the VWAP of the completed minutes before j. The extra one-minute lag in the first script would have used
+  VWAP through j−2. Removed. Consequences: base here is the line-system-tick-3mkt base exactly, so it must reproduce
+  those numbers (a check, not a result); the "fault size" comparison is dropped. dyn vs base and the gates are unchanged.
+- **A2 (PRE-RESULTS, 2026-12-01): two more arms, owner's request ("track vwap as a tp and shift the tp to match vwap as
+  the day progresses").** vwap_fix = target VWAP itself, set at the fill and frozen; vwap_dyn = target the current
+  VWAP every tick, live only on the profit side (as dyn). Read: vwap_dyn vs vwap_fix (day-block CI of the difference)
+  and each against base. Same gates per cell; 12 cells now (4 arms × 3 markets). No result had been seen for any
+  arm when this was added (gold and NQ runs start after this push; EUR/USD after its tick download).

@@ -1,0 +1,1945 @@
+{
+ "slug": "linear-algebra-matrices",
+ "hash": "74a996cf",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1075.305,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.483,
+     "Here's a secret about three of the harder lessons in this Theory Lab."
+    ],
+    [
+     6.763,
+     13.184,
+     "PCA, the Kalman filter, and hidden Markov models all speak one language, and none of them stops to teach it."
+    ]
+   ],
+   "end": 13.184
+  },
+  {
+   "start": 13.934,
+   "sents": [
+    [
+     13.934,
+     18.542,
+     "That language is linear algebra: vectors, matrices, and eigenvectors."
+    ],
+    [
+     18.822,
+     23.601,
+     "This class teaches it from zero, with pictures first and every sum worked by hand."
+    ]
+   ],
+   "end": 23.601
+  },
+  {
+   "start": 24.351,
+   "sents": [
+    [
+     24.351,
+     28.959,
+     "By the end, you'll see that a risk report for a whole book of trades is this same maths."
+    ],
+    [
+     29.239,
+     33.143,
+     "And it can tell you how many genuinely different bets you're really holding."
+    ]
+   ],
+   "end": 33.143
+  },
+  {
+   "start": 34.443,
+   "sents": [
+    [
+     34.443,
+     35.915,
+     "Start with a vector."
+    ],
+    [
+     36.195,
+     39.821,
+     "A vector is just an ordered list of numbers, like three, one."
+    ]
+   ],
+   "end": 39.821
+  },
+  {
+   "start": 40.571,
+   "sents": [
+    [
+     40.571,
+     42.598,
+     "You can picture it two ways."
+    ],
+    [
+     42.878,
+     47.315,
+     "First, as a point: walk three units along, one unit up, and put a dot there."
+    ]
+   ],
+   "end": 47.315
+  },
+  {
+   "start": 48.065,
+   "sents": [
+    [
+     48.065,
+     51.521,
+     "Or as an arrow from the middle, called the origin, to that point."
+    ],
+    [
+     51.801,
+     55.065,
+     "The arrow carries two things: a direction and a length."
+    ]
+   ],
+   "end": 55.065
+  },
+  {
+   "start": 55.815,
+   "sents": [
+    [
+     55.815,
+     59.805,
+     "In trading, a vector might be two currency pairs' returns on one day."
+    ],
+    [
+     60.085,
+     62.517,
+     "Different meaning, identical arithmetic."
+    ]
+   ],
+   "end": 62.517
+  },
+  {
+   "start": 63.817,
+   "sents": [
+    [
+     63.817,
+     65.246,
+     "Now a matrix."
+    ],
+    [
+     65.526,
+     69.451,
+     "It looks like a table of numbers, but think of it as a recipe card."
+    ]
+   ],
+   "end": 69.451
+  },
+  {
+   "start": 70.201,
+   "sents": [
+    [
+     70.201,
+     76.345,
+     "It takes a pair of numbers in, follows a fixed recipe of multiplying and adding, and hands a new pair out."
+    ],
+    [
+     76.625,
+     79.74,
+     "That's a new arrow, usually turned, and a different length."
+    ]
+   ],
+   "end": 79.74
+  },
+  {
+   "start": 80.49,
+   "sents": [
+    [
+     80.49,
+     85.525,
+     "Feed it every arrow in the plane at once, and the whole plane moves in one smooth motion."
+    ],
+    [
+     85.805,
+     87.703,
+     "Circles become ellipses."
+    ],
+    [
+     87.983,
+     90.223,
+     "Squares become parallelograms."
+    ]
+   ],
+   "end": 90.223
+  },
+  {
+   "start": 90.973,
+   "sents": [
+    [
+     90.973,
+     92.851,
+     "Two things never change."
+    ],
+    [
+     93.131,
+     96.395,
+     "Straight lines stay straight, which is what linear means."
+    ],
+    [
+     96.675,
+     99.277,
+     "And the origin, the middle point, never moves."
+    ]
+   ],
+   "end": 99.277
+  },
+  {
+   "start": 100.577,
+   "sents": [
+    [
+     100.577,
+     102.455,
+     "Let's work one by hand."
+    ],
+    [
+     102.735,
+     106.745,
+     "Here's a matrix A, with two, three on the top row and one, four below."
+    ],
+    [
+     107.025,
+     110.503,
+     "And a vector v, five, one, written standing up as a column."
+    ]
+   ],
+   "end": 110.503
+  },
+  {
+   "start": 111.253,
+   "sents": [
+    [
+     111.253,
+     114.474,
+     "The first number out is row one of A, matched with v."
+    ],
+    [
+     114.754,
+     119.362,
+     "Multiply the matching entries and add: two times five, plus three times one."
+    ]
+   ],
+   "end": 119.362
+  },
+  {
+   "start": 120.112,
+   "sents": [
+    [
+     120.112,
+     122.587,
+     "That's ten plus three, which is thirteen."
+    ]
+   ],
+   "end": 122.587
+  },
+  {
+   "start": 123.337,
+   "sents": [
+    [
+     123.337,
+     124.446,
+     "Your turn."
+    ],
+    [
+     124.726,
+     128.886,
+     "The second number out uses row two, one and four, matched with five and one."
+    ],
+    [
+     129.166,
+     130.275,
+     "What is it?"
+    ],
+    [
+     130.555,
+     132.241,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 132.241,
+   "ask": {
+    "q": "Row 2 of A is (1, 4) and v is (5, 1). What is the second number out?",
+    "at": 132.241,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 140.991,
+   "sents": [
+    [
+     140.991,
+     144.383,
+     "One times five is five, plus four times one is four."
+    ],
+    [
+     144.663,
+     146.092,
+     "That makes nine."
+    ],
+    [
+     146.372,
+     149.167,
+     "So A turns five, one into thirteen, nine."
+    ]
+   ],
+   "end": 149.167
+  },
+  {
+   "start": 149.917,
+   "sents": [
+    [
+     149.917,
+     153.565,
+     "As a picture: the input is mostly flat, barely tilted up."
+    ],
+    [
+     153.845,
+     156.682,
+     "The output is longer and points somewhere new."
+    ],
+    [
+     156.962,
+     160.461,
+     "Two multiplications and one addition per row, always."
+    ]
+   ],
+   "end": 160.461
+  },
+  {
+   "start": 161.761,
+   "sents": [
+    [
+     161.761,
+     164.534,
+     "Now line up two toy machines end to end."
+    ],
+    [
+     164.814,
+     168.142,
+     "Whatever pops out of the first drops straight into the second."
+    ]
+   ],
+   "end": 168.142
+  },
+  {
+   "start": 168.892,
+   "sents": [
+    [
+     168.892,
+     171.751,
+     "Together, the pair acts like one single machine."
+    ],
+    [
+     172.031,
+     175.721,
+     "We call it A B, and we read it right to left: B first, then A."
+    ]
+   ],
+   "end": 175.721
+  },
+  {
+   "start": 176.471,
+   "sents": [
+    [
+     176.471,
+     181.165,
+     "To build it, feed each column of B through A, and stack the answers back up as columns."
+    ],
+    [
+     181.445,
+     184.986,
+     "So each entry is a row of A matched with a column of B."
+    ]
+   ],
+   "end": 184.986
+  },
+  {
+   "start": 185.736,
+   "sents": [
+    [
+     185.736,
+     187.784,
+     "The sizes have to line up."
+    ],
+    [
+     188.064,
+     192.352,
+     "The number of columns in the first must match the number of rows in the second."
+    ],
+    [
+     192.632,
+     194.957,
+     "Two-by-two matrices always fit."
+    ]
+   ],
+   "end": 194.957
+  },
+  {
+   "start": 196.257,
+   "sents": [
+    [
+     196.257,
+     198.924,
+     "With ordinary numbers, order doesn't matter."
+    ],
+    [
+     199.204,
+     201.7,
+     "Three times five is five times three."
+    ],
+    [
+     201.98,
+     204.711,
+     "Let's test that with two machines, M and N."
+    ]
+   ],
+   "end": 204.711
+  },
+  {
+   "start": 205.461,
+   "sents": [
+    [
+     205.461,
+     206.933,
+     "Here's the question."
+    ],
+    [
+     207.213,
+     210.839,
+     "Will M times N give the same matrix as N times M?"
+    ],
+    [
+     211.119,
+     212.741,
+     "Pause and decide."
+    ]
+   ],
+   "end": 212.741,
+   "ask": {
+    "q": "M = (1 2 ; 0 1), N = (1 0 ; 1 1). Is MN the same matrix as NM?",
+    "at": 212.741,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 220.491,
+   "sents": [
+    [
+     220.491,
+     221.664,
+     "Work it out."
+    ],
+    [
+     221.944,
+     226.189,
+     "Row one of M, one and two, against column one of N, one and one, gives three."
+    ],
+    [
+     226.469,
+     229.157,
+     "Carry on, and M N is three, two, one, one."
+    ]
+   ],
+   "end": 229.157
+  },
+  {
+   "start": 229.907,
+   "sents": [
+    [
+     229.907,
+     232.809,
+     "Now N M comes out as one, two, one, three."
+    ],
+    [
+     233.089,
+     234.646,
+     "A different matrix."
+    ],
+    [
+     234.926,
+     236.334,
+     "Order matters."
+    ]
+   ],
+   "end": 236.334
+  },
+  {
+   "start": 237.084,
+   "sents": [
+    [
+     237.084,
+     241.287,
+     "Think of squish then twist versus twist then squish: not the same move."
+    ],
+    [
+     241.567,
+     246.9,
+     "That's why the Kalman filter lesson writes the order of its multiplications so carefully."
+    ],
+    [
+     247.18,
+     249.377,
+     "Swapping two is a real bug."
+    ]
+   ],
+   "end": 249.377
+  },
+  {
+   "start": 250.127,
+   "sents": [
+    [
+     250.127,
+     252.517,
+     "One machine changes nothing at all."
+    ],
+    [
+     252.797,
+     257.149,
+     "It's the identity, I, with ones down the diagonal and zeros elsewhere."
+    ],
+    [
+     257.429,
+     263.509,
+     "Like an empty tube: I times v is just v, the way multiplying a number by one leaves it alone."
+    ]
+   ],
+   "end": 263.509
+  },
+  {
+   "start": 264.809,
+   "sents": [
+    [
+     264.809,
+     268.009,
+     "Picture a room full of arrows pointing every which way."
+    ],
+    [
+     268.289,
+     270.763,
+     "A machine grabs every one and moves it."
+    ],
+    [
+     271.043,
+     274.307,
+     "Almost all of them get swung round to point somewhere new."
+    ]
+   ],
+   "end": 274.307
+  },
+  {
+   "start": 275.057,
+   "sents": [
+    [
+     275.057,
+     278.407,
+     "But one or two special arrows only get longer or shorter."
+    ],
+    [
+     278.687,
+     280.607,
+     "They stay on their own line."
+    ],
+    [
+     280.887,
+     285.089,
+     "Those are eigenvectors, and how much they stretch is the eigenvalue."
+    ]
+   ],
+   "end": 285.089
+  },
+  {
+   "start": 285.839,
+   "sents": [
+    [
+     285.839,
+     288.847,
+     "Written down, it's this: A v equals lambda v."
+    ],
+    [
+     289.127,
+     290.599,
+     "A is the machine."
+    ]
+   ],
+   "end": 290.599
+  },
+  {
+   "start": 291.349,
+   "sents": [
+    [
+     291.349,
+     293.312,
+     "v is the special arrow."
+    ],
+    [
+     293.592,
+     295.555,
+     "It isn't allowed to be zero."
+    ]
+   ],
+   "end": 295.555
+  },
+  {
+   "start": 296.305,
+   "sents": [
+    [
+     296.305,
+     299.099,
+     "And lambda is just a plain number: the stretch."
+    ]
+   ],
+   "end": 299.099
+  },
+  {
+   "start": 299.849,
+   "sents": [
+    [
+     299.849,
+     305.076,
+     "So read it as: for this one arrow, the full machine does exactly what plain stretching would do."
+    ]
+   ],
+   "end": 305.076
+  },
+  {
+   "start": 306.376,
+   "sents": [
+    [
+     306.376,
+     307.848,
+     "How do we find them?"
+    ],
+    [
+     308.128,
+     312.288,
+     "Start from A v equals lambda v, and move everything to one side."
+    ]
+   ],
+   "end": 312.288
+  },
+  {
+   "start": 313.038,
+   "sents": [
+    [
+     313.038,
+     317.475,
+     "Lambda is a number and A is a matrix, so we can't subtract them directly."
+    ],
+    [
+     317.755,
+     323.729,
+     "The trick: lambda v is the same as lambda times I times v, because the identity changes nothing."
+    ]
+   ],
+   "end": 323.729
+  },
+  {
+   "start": 324.479,
+   "sents": [
+    [
+     324.479,
+     326.441,
+     "Now pull v out to the right."
+    ],
+    [
+     326.721,
+     329.815,
+     "A minus lambda I, times v, equals zero."
+    ]
+   ],
+   "end": 329.815
+  },
+  {
+   "start": 330.565,
+   "sents": [
+    [
+     330.565,
+     332.314,
+     "Here's the key idea."
+    ],
+    [
+     332.594,
+     336.583,
+     "This shifted matrix crushes a non-zero arrow down to nothing."
+    ],
+    [
+     336.863,
+     341.791,
+     "The only way it can do that is by squashing a whole direction flat, like a pancake."
+    ]
+   ],
+   "end": 341.791
+  },
+  {
+   "start": 342.541,
+   "sents": [
+    [
+     342.541,
+     346.573,
+     "A matrix that flattens a direction has a determinant of zero."
+    ],
+    [
+     346.853,
+     352.421,
+     "For a two-by-two matrix with entries a, b, c, d, the determinant is a d minus b c."
+    ]
+   ],
+   "end": 352.421
+  },
+  {
+   "start": 353.171,
+   "sents": [
+    [
+     353.171,
+     357.459,
+     "So the hunt for special arrows becomes an equation for one number, lambda."
+    ],
+    [
+     357.739,
+     361.025,
+     "The determinant of A minus lambda I equals zero."
+    ]
+   ],
+   "end": 361.025
+  },
+  {
+   "start": 362.325,
+   "sents": [
+    [
+     362.325,
+     364.394,
+     "Write the shifted matrix out."
+    ],
+    [
+     364.674,
+     369.986,
+     "Subtract lambda from both diagonal entries: a minus lambda, and d minus lambda."
+    ]
+   ],
+   "end": 369.986
+  },
+  {
+   "start": 370.736,
+   "sents": [
+    [
+     370.736,
+     375.451,
+     "Its determinant is a minus lambda, times d minus lambda, minus b c."
+    ],
+    [
+     375.731,
+     377.373,
+     "Set that to zero."
+    ]
+   ],
+   "end": 377.373
+  },
+  {
+   "start": 378.123,
+   "sents": [
+    [
+     378.123,
+     381.153,
+     "Multiply out the brackets and collect the terms."
+    ],
+    [
+     381.433,
+     384.249,
+     "You get an ordinary quadratic in lambda."
+    ]
+   ],
+   "end": 384.249
+  },
+  {
+   "start": 384.999,
+   "sents": [
+    [
+     384.999,
+     387.943,
+     "The middle number, a plus d, is called the trace."
+    ],
+    [
+     388.223,
+     390.505,
+     "It's just the diagonal added up."
+    ]
+   ],
+   "end": 390.505
+  },
+  {
+   "start": 391.255,
+   "sents": [
+    [
+     391.255,
+     394.711,
+     "The last number, a d minus b c, is the determinant."
+    ],
+    [
+     394.991,
+     400.645,
+     "So the rule is: lambda squared, minus the trace times lambda, plus the determinant, equals zero."
+    ]
+   ],
+   "end": 400.645
+  },
+  {
+   "start": 401.945,
+   "sents": [
+    [
+     401.945,
+     403.545,
+     "Now real numbers."
+    ],
+    [
+     403.825,
+     406.747,
+     "Take A with three, one on top and one, three below."
+    ],
+    [
+     407.027,
+     411.273,
+     "It's the same if you flip it across its diagonal, and that's called symmetric."
+    ]
+   ],
+   "end": 411.273
+  },
+  {
+   "start": 412.023,
+   "sents": [
+    [
+     412.023,
+     414.625,
+     "The trace is three plus three, which is six."
+    ],
+    [
+     414.905,
+     419.044,
+     "The determinant is three times three, minus one times one, which is eight."
+    ]
+   ],
+   "end": 419.044
+  },
+  {
+   "start": 419.794,
+   "sents": [
+    [
+     419.794,
+     424.53,
+     "So the equation is lambda squared, minus six lambda, plus eight, equals zero."
+    ]
+   ],
+   "end": 424.53
+  },
+  {
+   "start": 425.28,
+   "sents": [
+    [
+     425.28,
+     429.525,
+     "To solve it, find two numbers that multiply to eight and add up to six."
+    ],
+    [
+     429.805,
+     433.304,
+     "That's the factoring trick from the algebra and functions class."
+    ],
+    [
+     433.584,
+     435.141,
+     "Pause and find them."
+    ]
+   ],
+   "end": 435.141,
+   "ask": {
+    "q": "Which two numbers multiply to 8 and add up to 6?",
+    "at": 435.141,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 442.891,
+   "sents": [
+    [
+     442.891,
+     444.214,
+     "Four and two."
+    ],
+    [
+     444.494,
+     448.291,
+     "It factors as lambda minus four, times lambda minus two."
+    ],
+    [
+     448.571,
+     451.003,
+     "So the eigenvalues are four and two."
+    ]
+   ],
+   "end": 451.003
+  },
+  {
+   "start": 452.303,
+   "sents": [
+    [
+     452.303,
+     455.397,
+     "Now find the arrow that goes with lambda equals four."
+    ],
+    [
+     455.677,
+     457.874,
+     "Subtract four from the diagonal."
+    ],
+    [
+     458.154,
+     460.97,
+     "You get minus one, one, and one, minus one."
+    ]
+   ],
+   "end": 460.97
+  },
+  {
+   "start": 461.72,
+   "sents": [
+    [
+     461.72,
+     465.112,
+     "Row one says minus v one plus v two is zero."
+    ],
+    [
+     465.392,
+     469.275,
+     "So the two entries are equal, and the simplest choice is one, one."
+    ]
+   ],
+   "end": 469.275
+  },
+  {
+   "start": 470.025,
+   "sents": [
+    [
+     470.025,
+     470.942,
+     "Check it."
+    ],
+    [
+     471.222,
+     475.147,
+     "A times one, one is three plus one, and one plus three: four, four."
+    ],
+    [
+     475.427,
+     477.71,
+     "Exactly four times one, one."
+    ]
+   ],
+   "end": 477.71
+  },
+  {
+   "start": 478.46,
+   "sents": [
+    [
+     478.46,
+     482.599,
+     "For lambda equals two, subtract two instead: one, one, and one, one."
+    ],
+    [
+     482.879,
+     487.337,
+     "Row one says v one plus v two is zero, so take one, minus one."
+    ]
+   ],
+   "end": 487.337
+  },
+  {
+   "start": 488.087,
+   "sents": [
+    [
+     488.087,
+     491.991,
+     "Check: three minus one is two, and one minus three is minus two."
+    ],
+    [
+     492.271,
+     494.703,
+     "That's two times one, minus one."
+    ],
+    [
+     494.983,
+     496.178,
+     "Confirmed."
+    ]
+   ],
+   "end": 496.178
+  },
+  {
+   "start": 497.478,
+   "sents": [
+    [
+     497.478,
+     500.017,
+     "Here's the whole idea in one picture."
+    ],
+    [
+     500.297,
+     504.926,
+     "This circle is every arrow of length one, pointing in every direction at once."
+    ]
+   ],
+   "end": 504.926
+  },
+  {
+   "start": 505.676,
+   "sents": [
+    [
+     505.676,
+     509.793,
+     "The matrix three, one, one, three sends that whole circle to this ellipse."
+    ]
+   ],
+   "end": 509.793
+  },
+  {
+   "start": 510.543,
+   "sents": [
+    [
+     510.543,
+     513.679,
+     "Follow the arrow pointing straight right, one, zero."
+    ],
+    [
+     513.959,
+     516.711,
+     "It lands on three, one, up and to the right."
+    ],
+    [
+     516.991,
+     518.314,
+     "It got turned."
+    ]
+   ],
+   "end": 518.314
+  },
+  {
+   "start": 519.064,
+   "sents": [
+    [
+     519.064,
+     524.717,
+     "But the arrow along the one, one direction lands four times as long, on exactly the same line."
+    ]
+   ],
+   "end": 524.717
+  },
+  {
+   "start": 525.467,
+   "sents": [
+    [
+     525.467,
+     530.139,
+     "And the arrow along one, minus one lands twice as long, again on its own line."
+    ],
+    [
+     530.419,
+     534.323,
+     "Those two special arrows are the long and short axes of the ellipse."
+    ],
+    [
+     534.603,
+     537.291,
+     "This picture is A v equals lambda v."
+    ]
+   ],
+   "end": 537.291
+  },
+  {
+   "start": 538.591,
+   "sents": [
+    [
+     538.591,
+     542.389,
+     "Look again at the two special arrows, one, one and one, minus one."
+    ],
+    [
+     542.669,
+     544.525,
+     "They meet at a right angle."
+    ]
+   ],
+   "end": 544.525
+  },
+  {
+   "start": 545.275,
+   "sents": [
+    [
+     545.275,
+     549.136,
+     "Check with the dot product: multiply the matching entries and add."
+    ],
+    [
+     549.416,
+     553.0,
+     "One times one, plus one times minus one, is zero."
+    ],
+    [
+     553.28,
+     555.435,
+     "And zero means perpendicular."
+    ]
+   ],
+   "end": 555.435
+  },
+  {
+   "start": 556.185,
+   "sents": [
+    [
+     556.185,
+     558.041,
+     "That's no coincidence."
+    ],
+    [
+     558.321,
+     563.185,
+     "Any symmetric matrix has real eigenvalues and perpendicular eigenvectors."
+    ],
+    [
+     563.465,
+     567.753,
+     "Think of a square napkin folded along its diagonal: both halves match."
+    ]
+   ],
+   "end": 567.753
+  },
+  {
+   "start": 568.503,
+   "sents": [
+    [
+     568.503,
+     571.596,
+     "And covariance matrices are always symmetric."
+    ],
+    [
+     571.876,
+     578.02,
+     "That's why the PCA lesson can promise its components come out perpendicular, with no extra assumption."
+    ]
+   ],
+   "end": 578.02
+  },
+  {
+   "start": 579.32,
+   "sents": [
+    [
+     579.32,
+     580.664,
+     "Two predictions."
+    ],
+    [
+     580.944,
+     584.08,
+     "First, double every entry, to six, two, two, six."
+    ],
+    [
+     584.36,
+     587.837,
+     "What happens to the eigenvalues, and to the eigenvectors?"
+    ],
+    [
+     588.117,
+     589.739,
+     "Pause and decide."
+    ]
+   ],
+   "end": 589.739,
+   "ask": {
+    "q": "A = (3 1 ; 1 3) has eigenvalues 4 and 2. What happens to them, and to the eigenvectors, for 2A = (6 2 ; 2 6)?",
+    "at": 589.739,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 598.489,
+   "sents": [
+    [
+     598.489,
+     601.177,
+     "The eigenvalues double, to eight and four."
+    ],
+    [
+     601.457,
+     604.059,
+     "The eigenvectors stay exactly the same."
+    ],
+    [
+     604.339,
+     607.987,
+     "Twice the machine means twice the stretch, along the same lines."
+    ]
+   ],
+   "end": 607.987
+  },
+  {
+   "start": 608.737,
+   "sents": [
+    [
+     608.737,
+     609.719,
+     "Second."
+    ],
+    [
+     609.999,
+     614.393,
+     "Go back to three, one, one, three, and raise the shared entry from one to two."
+    ],
+    [
+     614.673,
+     616.487,
+     "The trace is still six."
+    ],
+    [
+     616.767,
+     619.135,
+     "What's the bigger eigenvalue now?"
+    ],
+    [
+     619.415,
+     621.036,
+     "Pause and decide."
+    ]
+   ],
+   "end": 621.036,
+   "ask": {
+    "q": "Raise the shared entry to 2: (3 2 ; 2 3). The trace is still 6. What is the larger eigenvalue?",
+    "at": 621.036,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 629.786,
+   "sents": [
+    [
+     629.786,
+     631.791,
+     "Five, and the other one is one."
+    ],
+    [
+     632.071,
+     636.167,
+     "They still add up to six, but more of it now sits in the shared direction."
+    ],
+    [
+     636.447,
+     639.775,
+     "The eigenvectors are still one, one and one, minus one."
+    ]
+   ],
+   "end": 639.775
+  },
+  {
+   "start": 640.525,
+   "sents": [
+    [
+     640.525,
+     644.024,
+     "Raise it to three, and the small eigenvalue hits zero."
+    ],
+    [
+     644.304,
+     646.757,
+     "The ellipse squashes flat into a line."
+    ]
+   ],
+   "end": 646.757
+  },
+  {
+   "start": 648.057,
+   "sents": [
+    [
+     648.057,
+     649.892,
+     "Now the trading payoff."
+    ],
+    [
+     650.172,
+     656.103,
+     "Read that same matrix, three, one, one, three, as the risk of a book holding euro-dollar and sterling-dollar."
+    ]
+   ],
+   "end": 656.103
+  },
+  {
+   "start": 656.853,
+   "sents": [
+    [
+     656.853,
+     660.991,
+     "The diagonal is each pair's own variance, three each, in some units."
+    ],
+    [
+     661.271,
+     665.346,
+     "The off-diagonal one is how much they move together: their covariance."
+    ]
+   ],
+   "end": 665.346
+  },
+  {
+   "start": 666.096,
+   "sents": [
+    [
+     666.096,
+     670.533,
+     "That works out to a correlation of one over the square root of three times three."
+    ],
+    [
+     670.813,
+     674.568,
+     "A third, about 0.33: moderate, nothing extreme."
+    ]
+   ],
+   "end": 674.568
+  },
+  {
+   "start": 675.318,
+   "sents": [
+    [
+     675.318,
+     679.094,
+     "The book's total variance is the trace, three plus three, six."
+    ],
+    [
+     679.374,
+     683.982,
+     "And the eigenvalues split that six exactly along the two special directions."
+    ]
+   ],
+   "end": 683.982
+  },
+  {
+   "start": 684.732,
+   "sents": [
+    [
+     684.732,
+     689.041,
+     "Four sits along one, one: both pairs moving the same way, a shared dollar move."
+    ],
+    [
+     689.321,
+     693.119,
+     "That's four out of six, about 66.7 percent."
+    ]
+   ],
+   "end": 693.119
+  },
+  {
+   "start": 693.869,
+   "sents": [
+    [
+     693.869,
+     697.901,
+     "Two sits along one, minus one: the pairs diverging from each other."
+    ],
+    [
+     698.181,
+     700.549,
+     "That's 33.3 percent."
+    ],
+    [
+     700.829,
+     706.546,
+     "So if you're long both in equal size, about two-thirds of your daily swings come from one shared move."
+    ]
+   ],
+   "end": 706.546
+  },
+  {
+   "start": 707.846,
+   "sents": [
+    [
+     707.846,
+     711.281,
+     "We can boil that down to one number, called effective bets."
+    ],
+    [
+     711.561,
+     717.15,
+     "Add the eigenvalues and square the total, then divide by the sum of each eigenvalue squared."
+    ]
+   ],
+   "end": 717.15
+  },
+  {
+   "start": 717.9,
+   "sents": [
+    [
+     717.9,
+     721.591,
+     "On top: four plus two is six, and six squared is thirty-six."
+    ]
+   ],
+   "end": 721.591
+  },
+  {
+   "start": 722.341,
+   "sents": [
+    [
+     722.341,
+     725.221,
+     "Underneath: square each eigenvalue and add."
+    ],
+    [
+     725.501,
+     727.847,
+     "Sixteen plus four is twenty."
+    ]
+   ],
+   "end": 727.847
+  },
+  {
+   "start": 728.597,
+   "sents": [
+    [
+     728.597,
+     731.541,
+     "Thirty-six over twenty is 1.8."
+    ],
+    [
+     731.821,
+     735.683,
+     "Two positions, but only about 1.8 independent bets."
+    ]
+   ],
+   "end": 735.683
+  },
+  {
+   "start": 736.433,
+   "sents": [
+    [
+     736.433,
+     742.854,
+     "Size both legs as if they were independent, and you carry about 10 percent more shared exposure than you think."
+    ],
+    [
+     743.134,
+     747.209,
+     "Raise the shared entry to two, and it falls to about 1.4."
+    ],
+    [
+     747.489,
+     749.75,
+     "At three, it's exactly one bet."
+    ]
+   ],
+   "end": 749.75
+  },
+  {
+   "start": 751.05,
+   "sents": [
+    [
+     751.05,
+     754.165,
+     "Here's an illustrative Monday, not a real event."
+    ],
+    [
+     754.445,
+     762.445,
+     "You hold both pairs, and want to add a third dollar pair, Aussie-dollar, with the same variance, and the same covariance of one with each of the others."
+    ]
+   ],
+   "end": 762.445
+  },
+  {
+   "start": 763.195,
+   "sents": [
+    [
+     763.195,
+     768.293,
+     "A colleague says three pairs means three bets, so size each one as if it were independent."
+    ],
+    [
+     768.573,
+     769.768,
+     "Do you agree?"
+    ],
+    [
+     770.048,
+     771.669,
+     "Pause and decide."
+    ]
+   ],
+   "end": 771.669,
+   "ask": {
+    "q": "Three dollar pairs, each pair correlated about a third. Are they three independent bets?",
+    "at": 771.669,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 779.419,
+   "sents": [
+    [
+     779.419,
+     781.659,
+     "Work out the eigenvalues first."
+    ],
+    [
+     781.939,
+     786.739,
+     "Five along one, one, one, where all three move with the dollar, and two, twice, for the rest."
+    ],
+    [
+     787.019,
+     789.174,
+     "They add up to the trace, nine."
+    ]
+   ],
+   "end": 789.174
+  },
+  {
+   "start": 789.924,
+   "sents": [
+    [
+     789.924,
+     794.895,
+     "Effective bets is nine squared, over five squared plus two squared plus two squared."
+    ],
+    [
+     795.175,
+     798.865,
+     "That's 81 over 33, about 2.45."
+    ],
+    [
+     799.145,
+     803.348,
+     "The third pair adds about 0.65 of a bet, not a whole one."
+    ]
+   ],
+   "end": 803.348
+  },
+  {
+   "start": 804.098,
+   "sents": [
+    [
+     804.098,
+     808.493,
+     "And 5 of the 9 units, about 56 percent, is one single move."
+    ],
+    [
+     808.773,
+     812.122,
+     "Count bets with eigenvalues, not with position tickets."
+    ]
+   ],
+   "end": 812.122
+  },
+  {
+   "start": 813.422,
+   "sents": [
+    [
+     813.422,
+     815.47,
+     "This isn't just classroom maths."
+    ],
+    [
+     815.75,
+     823.835,
+     "A book with hundreds of positions has tens of thousands of co-movement numbers, and without matrices there's no practical way to combine them."
+    ]
+   ],
+   "end": 823.835
+  },
+  {
+   "start": 824.585,
+   "sents": [
+    [
+     824.585,
+     830.943,
+     "In 1952, Harry Markowitz put the covariance matrix at the centre of portfolio risk."
+    ],
+    [
+     831.223,
+     835.105,
+     "Portfolio variance is w transpose, sigma, w."
+    ]
+   ],
+   "end": 835.105
+  },
+  {
+   "start": 835.855,
+   "sents": [
+    [
+     835.855,
+     843.599,
+     "In the 1970s, Barr Rosenberg's Barra risk models shrank the problem, explaining returns with a handful of factors."
+    ]
+   ],
+   "end": 843.599
+  },
+  {
+   "start": 844.349,
+   "sents": [
+    [
+     844.349,
+     850.109,
+     "In 1991, Robert Litterman and José Scheinkman ran this on Treasury returns."
+    ],
+    [
+     850.389,
+     856.021,
+     "Three eigenvectors, level, slope and curvature, explained almost all of the yield curve's moves."
+    ]
+   ],
+   "end": 856.021
+  },
+  {
+   "start": 856.771,
+   "sents": [
+    [
+     856.771,
+     864.387,
+     "And in 1994, JP Morgan's RiskMetrics published daily covariance matrices for the whole industry."
+    ]
+   ],
+   "end": 864.387
+  },
+  {
+   "start": 865.687,
+   "sents": [
+    [
+     865.687,
+     868.759,
+     "Nobody on a trading desk solves these by hand."
+    ],
+    [
+     869.039,
+     871.109,
+     "Software does the arithmetic."
+    ],
+    [
+     871.389,
+     873.565,
+     "What matters is the intuition."
+    ]
+   ],
+   "end": 873.565
+  },
+  {
+   "start": 874.315,
+   "sents": [
+    [
+     874.315,
+     879.947,
+     "An eigenvector of a covariance matrix is a portfolio: a particular mix of the instruments."
+    ],
+    [
+     880.227,
+     884.109,
+     "Its eigenvalue is how much of the book's variance that mix carries."
+    ]
+   ],
+   "end": 884.109
+  },
+  {
+   "start": 884.859,
+   "sents": [
+    [
+     884.859,
+     890.022,
+     "Rank them, biggest first, and you get the fewest independent moves that describe the basket."
+    ],
+    [
+     890.302,
+     894.206,
+     "That's the PCA lesson, built out for a basket of currency pairs."
+    ]
+   ],
+   "end": 894.206
+  },
+  {
+   "start": 894.956,
+   "sents": [
+    [
+     894.956,
+     899.927,
+     "In the Kalman filter, a state vector is multiplied through matrices at every step."
+    ],
+    [
+     900.207,
+     902.831,
+     "That's just A v and A B, chained together."
+    ]
+   ],
+   "end": 902.831
+  },
+  {
+   "start": 903.581,
+   "sents": [
+    [
+     903.581,
+     908.445,
+     "And in hidden Markov models, each row of the transition matrix adds up to one."
+    ],
+    [
+     908.725,
+     911.839,
+     "That guarantees an eigenvalue of exactly one."
+    ],
+    [
+     912.119,
+     918.263,
+     "Its eigenvector is the long-run share of time spent in each regime, called the stationary distribution."
+    ]
+   ],
+   "end": 918.263
+  },
+  {
+   "start": 919.563,
+   "sents": [
+    [
+     919.563,
+     920.929,
+     "Now the traps."
+    ],
+    [
+     921.209,
+     922.681,
+     "First, a question."
+    ],
+    [
+     922.961,
+     928.55,
+     "Why must the matrix be square, with as many rows as columns, for eigenvectors to make sense?"
+    ],
+    [
+     928.83,
+     931.774,
+     "Think about what A v equals lambda v compares."
+    ],
+    [
+     932.054,
+     933.675,
+     "Pause and decide."
+    ]
+   ],
+   "end": 933.675,
+   "ask": {
+    "q": "Why must a matrix be square for Av = λv to make sense?",
+    "at": 933.675,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 942.425,
+   "sents": [
+    [
+     942.425,
+     946.991,
+     "Because it compares the output with the input, so they must live in the same space."
+    ],
+    [
+     947.271,
+     953.052,
+     "A three-by-two matrix turns two numbers into three, and that can't be a stretched copy of the original."
+    ],
+    [
+     953.332,
+     959.007,
+     "Non-square matrices use a cousin called singular value decomposition, outside this lesson."
+    ]
+   ],
+   "end": 959.007
+  },
+  {
+   "start": 959.757,
+   "sents": [
+    [
+     959.757,
+     966.882,
+     "Second, the neat picture, real eigenvalues and perpendicular axes, is guaranteed only for symmetric matrices."
+    ],
+    [
+     967.162,
+     973.221,
+     "And if the two eigenvalues come out equal, the ellipse is a circle and every arrow is an eigenvector."
+    ],
+    [
+     973.501,
+     977.49,
+     "That's two uncorrelated series with equal variance, not an error."
+    ]
+   ],
+   "end": 977.49
+  },
+  {
+   "start": 978.24,
+   "sents": [
+    [
+     978.24,
+     982.805,
+     "Third, an eigen-decomposition describes the window of returns you fed it."
+    ],
+    [
+     983.085,
+     988.803,
+     "Roll the window forward and the eigenvectors can shift, sharply when two eigenvalues are close."
+    ],
+    [
+     989.083,
+     991.109,
+     "It's a snapshot, not a law."
+    ]
+   ],
+   "end": 991.109
+  },
+  {
+   "start": 991.859,
+   "sents": [
+    [
+     991.859,
+     995.721,
+     "Fourth, stretch here is about the matrix, not about a price trending."
+    ],
+    [
+     996.001,
+     1000.395,
+     "It describes how instruments move together at one moment, not where they go next."
+    ]
+   ],
+   "end": 1000.395
+  },
+  {
+   "start": 1001.695,
+   "sents": [
+    [
+     1001.695,
+     1003.85,
+     "So what have our own tests found?"
+    ],
+    [
+     1004.13,
+     1007.351,
+     "This is a maths lesson, so there's nothing here to test."
+    ],
+    [
+     1007.631,
+     1011.066,
+     "It's not a market claim, and no desk verdict rides on it."
+    ]
+   ],
+   "end": 1011.066
+  },
+  {
+   "start": 1011.816,
+   "sents": [
+    [
+     1011.816,
+     1013.821,
+     "But the tool is on the desk."
+    ],
+    [
+     1014.101,
+     1021.269,
+     "The Combined Book Explorer shows effective bets, the same formula you just worked, computed on the desk's own strategy book."
+    ]
+   ],
+   "end": 1021.269
+  },
+  {
+   "start": 1022.019,
+   "sents": [
+    [
+     1022.019,
+     1025.625,
+     "Every risk report that adds up a book is matrix algebra."
+    ],
+    [
+     1025.905,
+     1030.278,
+     "The eigenvalues tell you how many genuinely different bets you really hold."
+    ],
+    [
+     1030.558,
+     1032.691,
+     "That's description, not advice."
+    ]
+   ],
+   "end": 1032.691
+  },
+  {
+   "start": 1033.991,
+   "sents": [
+    [
+     1033.991,
+     1035.207,
+     "Let's recap."
+    ],
+    [
+     1035.487,
+     1040.821,
+     "A vector is an arrow, and a matrix is a machine that moves every arrow by one fixed rule."
+    ],
+    [
+     1041.101,
+     1043.426,
+     "Order matters: A B isn't B A."
+    ]
+   ],
+   "end": 1043.426
+  },
+  {
+   "start": 1044.176,
+   "sents": [
+    [
+     1044.176,
+     1050.597,
+     "An eigenvector is a direction the machine only stretches, never turns, and the eigenvalue is the stretch."
+    ],
+    [
+     1050.877,
+     1056.381,
+     "Find them from lambda squared, minus the trace times lambda, plus the determinant, equals zero."
+    ]
+   ],
+   "end": 1056.381
+  },
+  {
+   "start": 1057.131,
+   "sents": [
+    [
+     1057.131,
+     1060.715,
+     "For a covariance matrix, the eigenvalues split the risk."
+    ],
+    [
+     1060.995,
+     1066.521,
+     "Four and two from a total of six means two positions are only about 1.8 bets."
+    ]
+   ],
+   "end": 1066.521
+  },
+  {
+   "start": 1067.271,
+   "sents": [
+    [
+     1067.271,
+     1071.196,
+     "The full lesson has a live matrix to play with, and practice rounds."
+    ],
+    [
+     1071.476,
+     1072.905,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1072.905
+  }
+ ]
+}

@@ -1,0 +1,2126 @@
+{
+ "slug": "mdp-bellman-equation",
+ "hash": "b0478bae",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1171.516,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.819,
+     "Most trading rules are one-shot."
+    ],
+    [
+     5.099,
+     7.147,
+     "A threshold, a size, done."
+    ],
+    [
+     7.427,
+     10.691,
+     "The rule is applied the same way, whatever happens next."
+    ]
+   ],
+   "end": 10.691
+  },
+  {
+   "start": 11.441,
+   "sents": [
+    [
+     11.441,
+     14.065,
+     "But some decisions change your own future."
+    ],
+    [
+     14.345,
+     17.523,
+     "If you hold a position today, you are still in it tomorrow."
+    ],
+    [
+     17.803,
+     20.043,
+     "If you close it, you are flat tomorrow."
+    ]
+   ],
+   "end": 20.043
+  },
+  {
+   "start": 20.793,
+   "sents": [
+    [
+     20.793,
+     27.3,
+     "For those, the right move can only be judged by its effect on the whole future path, not just on the next payoff."
+    ]
+   ],
+   "end": 27.3
+  },
+  {
+   "start": 28.05,
+   "sents": [
+    [
+     28.05,
+     33.17,
+     "The tool built for this is called a Markov Decision Process, an MDP for short."
+    ],
+    [
+     33.45,
+     36.309,
+     "Its key identity is the Bellman equation."
+    ],
+    [
+     36.589,
+     38.679,
+     "That's what this class is about."
+    ]
+   ],
+   "end": 38.679
+  },
+  {
+   "start": 39.979,
+   "sents": [
+    [
+     39.979,
+     42.305,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     42.585,
+     45.529,
+     "Don't grade a position by how it feels right now."
+    ]
+   ],
+   "end": 45.529
+  },
+  {
+   "start": 46.279,
+   "sents": [
+    [
+     46.279,
+     47.708,
+     "Grade it like this."
+    ],
+    [
+     47.988,
+     53.023,
+     "Starting from here, and playing well from here on, how much do I expect to make in total?"
+    ]
+   ],
+   "end": 53.023
+  },
+  {
+   "start": 53.773,
+   "sents": [
+    [
+     53.773,
+     60.429,
+     "Shrink each future payment a little for how far away it is, because a dollar next year is worth less than a dollar today."
+    ],
+    [
+     60.709,
+     62.202,
+     "Add them all up."
+    ],
+    [
+     62.482,
+     64.829,
+     "That single number is called a value."
+    ]
+   ],
+   "end": 64.829
+  },
+  {
+   "start": 65.579,
+   "sents": [
+    [
+     65.579,
+     68.992,
+     "A bond price does exactly this to a stream of coupons."
+    ],
+    [
+     69.272,
+     75.437,
+     "And the Kelly criterion, which has its own class, judged a bet by long-run growth, not by the next payoff."
+    ],
+    [
+     75.717,
+     77.125,
+     "Same instinct."
+    ]
+   ],
+   "end": 77.125
+  },
+  {
+   "start": 78.425,
+   "sents": [
+    [
+     78.425,
+     81.156,
+     "Writing the problem down takes five pieces."
+    ],
+    [
+     81.436,
+     84.935,
+     "First, S, the states: every situation you can be in."
+    ],
+    [
+     85.215,
+     87.924,
+     "In our example, that's flat, long or short."
+    ]
+   ],
+   "end": 87.924
+  },
+  {
+   "start": 88.674,
+   "sents": [
+    [
+     88.674,
+     92.109,
+     "Second, A, the actions: the choices you have in each state."
+    ],
+    [
+     92.389,
+     93.946,
+     "Hold or close."
+    ],
+    [
+     94.226,
+     95.826,
+     "Open or stay."
+    ]
+   ],
+   "end": 95.826
+  },
+  {
+   "start": 96.576,
+   "sents": [
+    [
+     96.576,
+     102.016,
+     "Third, P, the transition probabilities: the chance that an action lands you in each next state."
+    ]
+   ],
+   "end": 102.016
+  },
+  {
+   "start": 102.766,
+   "sents": [
+    [
+     102.766,
+     106.009,
+     "Fourth, R, the rewards: what each step pays or costs."
+    ],
+    [
+     106.289,
+     110.001,
+     "And fifth, gamma, the discount factor: one number for patience."
+    ]
+   ],
+   "end": 110.001
+  },
+  {
+   "start": 110.751,
+   "sents": [
+    [
+     110.751,
+     112.116,
+     "One more word."
+    ],
+    [
+     112.396,
+     116.535,
+     "A policy, written pi, is your rule for picking an action in each state."
+    ],
+    [
+     116.815,
+     119.481,
+     "It can even be random, like tossing a coin."
+    ]
+   ],
+   "end": 119.481
+  },
+  {
+   "start": 120.781,
+   "sents": [
+    [
+     120.781,
+     122.509,
+     "Why the word Markov?"
+    ],
+    [
+     122.789,
+     125.605,
+     "It's the assumption that makes all of this workable."
+    ],
+    [
+     125.885,
+     129.363,
+     "The current state captures everything relevant about the past."
+    ]
+   ],
+   "end": 129.363
+  },
+  {
+   "start": 130.113,
+   "sents": [
+    [
+     130.113,
+     134.059,
+     "What happens next depends only on where you are and what you do now."
+    ],
+    [
+     134.339,
+     136.963,
+     "Not on the whole history of how you got there."
+    ]
+   ],
+   "end": 136.963
+  },
+  {
+   "start": 137.713,
+   "sents": [
+    [
+     137.713,
+     140.38,
+     "For real markets that's a simplification."
+    ],
+    [
+     140.66,
+     145.609,
+     "Momentum, volatility clustering and regime memory all break it to some degree."
+    ]
+   ],
+   "end": 145.609
+  },
+  {
+   "start": 146.359,
+   "sents": [
+    [
+     146.359,
+     150.818,
+     "But it's a deliberate one, like the Kelly maths assuming you know your edge exactly."
+    ],
+    [
+     151.098,
+     154.149,
+     "Build the exact maths on the clean version first."
+    ],
+    [
+     154.429,
+     157.351,
+     "Then think hard about where the real world differs."
+    ]
+   ],
+   "end": 157.351
+  },
+  {
+   "start": 158.651,
+   "sents": [
+    [
+     158.651,
+     159.974,
+     "Now patience."
+    ],
+    [
+     160.254,
+     163.369,
+     "Would you rather have a dollar today, or a dollar next year?"
+    ],
+    [
+     163.649,
+     165.761,
+     "Most people would take it today."
+    ]
+   ],
+   "end": 165.761
+  },
+  {
+   "start": 166.511,
+   "sents": [
+    [
+     166.511,
+     169.241,
+     "So when you value a future reward, you shrink it."
+    ],
+    [
+     169.521,
+     172.401,
+     "The discount factor, gamma, says by how much."
+    ],
+    [
+     172.681,
+     175.391,
+     "In this lesson, gamma is 0.9."
+    ]
+   ],
+   "end": 175.391
+  },
+  {
+   "start": 176.141,
+   "sents": [
+    [
+     176.141,
+     180.023,
+     "A reward of 1, one step away, is worth 0.9 today."
+    ],
+    [
+     180.303,
+     182.821,
+     "So what is it worth if it's two steps away?"
+    ],
+    [
+     183.101,
+     184.722,
+     "Pause and decide."
+    ]
+   ],
+   "end": 184.722,
+   "ask": {
+    "q": "γ = 0.9. A reward of 1 two steps away is worth how much today?",
+    "at": 184.722,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 192.472,
+   "sents": [
+    [
+     192.472,
+     196.44,
+     "0.9 times 0.9, which is 0.81."
+    ],
+    [
+     196.72,
+     200.219,
+     "Each extra step multiplies by 0.9 again."
+    ],
+    [
+     200.499,
+     204.893,
+     "Three steps away, 0.729, and so on, shrinking forever."
+    ]
+   ],
+   "end": 204.893
+  },
+  {
+   "start": 205.643,
+   "sents": [
+    [
+     205.643,
+     207.393,
+     "Gamma does two jobs."
+    ],
+    [
+     207.673,
+     213.305,
+     "Economically, it says later money is worth less, the same reason you discount a bond's cash flows."
+    ],
+    [
+     213.585,
+     217.617,
+     "Mathematically, it stops an endless sum of rewards from being infinite."
+    ]
+   ],
+   "end": 217.617
+  },
+  {
+   "start": 218.367,
+   "sents": [
+    [
+     218.367,
+     221.545,
+     "Gamma near 1 is a very patient decision-maker."
+    ],
+    [
+     221.825,
+     225.303,
+     "Gamma near 0 only cares about the very next reward."
+    ]
+   ],
+   "end": 225.303
+  },
+  {
+   "start": 226.603,
+   "sents": [
+    [
+     226.603,
+     229.035,
+     "Now we can define value properly."
+    ],
+    [
+     229.315,
+     232.493,
+     "First, fix a policy: a rule for choosing actions."
+    ]
+   ],
+   "end": 232.493
+  },
+  {
+   "start": 233.243,
+   "sents": [
+    [
+     233.243,
+     237.211,
+     "V pi of s is the value of state s, under policy pi."
+    ]
+   ],
+   "end": 237.211
+  },
+  {
+   "start": 237.961,
+   "sents": [
+    [
+     237.961,
+     243.06,
+     "Inside, r t is the reward t steps from now, shrunk by gamma to the power t."
+    ],
+    [
+     243.34,
+     246.156,
+     "The big sigma adds up every one of them, forever."
+    ]
+   ],
+   "end": 246.156
+  },
+  {
+   "start": 246.906,
+   "sents": [
+    [
+     246.906,
+     251.151,
+     "The bar means: given that you start in state s and follow policy pi."
+    ],
+    [
+     251.431,
+     254.781,
+     "And E means the average, because the future is random."
+    ]
+   ],
+   "end": 254.781
+  },
+  {
+   "start": 255.531,
+   "sents": [
+    [
+     255.531,
+     258.475,
+     "So a whole endless future becomes one number."
+    ],
+    [
+     258.755,
+     262.019,
+     "And two numbers are easy to compare: pick the bigger one."
+    ]
+   ],
+   "end": 262.019
+  },
+  {
+   "start": 263.319,
+   "sents": [
+    [
+     263.319,
+     264.684,
+     "Let's try one."
+    ],
+    [
+     264.964,
+     268.569,
+     "Say being long pays 1 every step, and you hold forever."
+    ]
+   ],
+   "end": 268.569
+  },
+  {
+   "start": 269.319,
+   "sents": [
+    [
+     269.319,
+     275.826,
+     "Its value is 1, plus 0.9, plus 0.81, plus 0.729, and on and on."
+    ]
+   ],
+   "end": 275.826
+  },
+  {
+   "start": 276.576,
+   "sents": [
+    [
+     276.576,
+     280.373,
+     "Each piece is smaller than the one before, so the total stops growing."
+    ],
+    [
+     280.653,
+     282.211,
+     "It settles at 10."
+    ]
+   ],
+   "end": 282.211
+  },
+  {
+   "start": 282.961,
+   "sents": [
+    [
+     282.961,
+     289.702,
+     "There's a formula for it: 1 divided by 1 minus 0.9, which is 1 over 0.1, which is 10."
+    ],
+    [
+     289.982,
+     291.795,
+     "Hold on to that number."
+    ],
+    [
+     292.075,
+     294.827,
+     "In a minute we'll get it again, much more easily."
+    ]
+   ],
+   "end": 294.827
+  },
+  {
+   "start": 296.127,
+   "sents": [
+    [
+     296.127,
+     299.135,
+     "Adding up an endless sum looks hopeless in general."
+    ],
+    [
+     299.415,
+     301.719,
+     "Here's the trick that makes it easy."
+    ],
+    [
+     301.999,
+     304.517,
+     "Write the value out as the sum itself."
+    ]
+   ],
+   "end": 304.517
+  },
+  {
+   "start": 305.267,
+   "sents": [
+    [
+     305.267,
+     308.829,
+     "Now pull one gamma out of everything after the first reward."
+    ]
+   ],
+   "end": 308.829
+  },
+  {
+   "start": 309.579,
+   "sents": [
+    [
+     309.579,
+     311.734,
+     "Look at what's left in the bracket."
+    ],
+    [
+     312.014,
+     315.79,
+     "It's the same shape as the whole sum, just starting one step later."
+    ]
+   ],
+   "end": 315.79
+  },
+  {
+   "start": 316.54,
+   "sents": [
+    [
+     316.54,
+     320.721,
+     "So the bracket is simply the value of the next state, which we call s prime."
+    ]
+   ],
+   "end": 320.721
+  },
+  {
+   "start": 321.471,
+   "sents": [
+    [
+     321.471,
+     326.122,
+     "Value now equals reward now, plus the discounted value of what comes next."
+    ],
+    [
+     326.402,
+     328.237,
+     "That's the Bellman equation."
+    ],
+    [
+     328.517,
+     331.61,
+     "It's not a new assumption, just a sum split in two."
+    ]
+   ],
+   "end": 331.61
+  },
+  {
+   "start": 332.36,
+   "sents": [
+    [
+     332.36,
+     333.768,
+     "Check it on long."
+    ],
+    [
+     334.048,
+     338.357,
+     "The value of long is 1, plus 0.9 times the value of long."
+    ],
+    [
+     338.637,
+     342.541,
+     "So 0.1 times the value is 1, and the value is 10."
+    ],
+    [
+     342.821,
+     346.085,
+     "Same answer, one line of algebra, no endless sum."
+    ]
+   ],
+   "end": 346.085
+  },
+  {
+   "start": 347.385,
+   "sents": [
+    [
+     347.385,
+     350.329,
+     "The E, the average, hides two layers of chance."
+    ],
+    [
+     350.609,
+     352.081,
+     "Let's spell them out."
+    ]
+   ],
+   "end": 352.081
+  },
+  {
+   "start": 352.831,
+   "sents": [
+    [
+     352.831,
+     355.882,
+     "First, average over which action the policy picks."
+    ],
+    [
+     356.162,
+     360.002,
+     "That's the sum over actions a, weighted by pi of a, given s."
+    ]
+   ],
+   "end": 360.002
+  },
+  {
+   "start": 360.752,
+   "sents": [
+    [
+     360.752,
+     363.525,
+     "Then, average over where that action lands you."
+    ],
+    [
+     363.805,
+     367.645,
+     "That's the sum over next states, weighted by their probability P."
+    ]
+   ],
+   "end": 367.645
+  },
+  {
+   "start": 368.395,
+   "sents": [
+    [
+     368.395,
+     371.019,
+     "And inside the bracket, the same as before."
+    ],
+    [
+     371.299,
+     375.673,
+     "The reward for this step, plus gamma times the value of wherever you end up."
+    ]
+   ],
+   "end": 375.673
+  },
+  {
+   "start": 376.423,
+   "sents": [
+    [
+     376.423,
+     378.919,
+     "You get one of these equations per state."
+    ],
+    [
+     379.199,
+     388.777,
+     "So an endless future turns into a small set of equations, which you can solve by substitution, by repeating, or by a learning rule that only looks one step ahead."
+    ]
+   ],
+   "end": 388.777
+  },
+  {
+   "start": 390.077,
+   "sents": [
+    [
+     390.077,
+     393.299,
+     "So far we've graded a fixed policy, a fixed habit."
+    ],
+    [
+     393.579,
+     397.781,
+     "The more useful question is: what's the best you can possibly do from here?"
+    ]
+   ],
+   "end": 397.781
+  },
+  {
+   "start": 398.531,
+   "sents": [
+    [
+     398.531,
+     403.907,
+     "One change to this equation turns 'how good is my habit' into 'how good is the best move'."
+    ],
+    [
+     404.187,
+     405.915,
+     "Which part would you change?"
+    ],
+    [
+     406.195,
+     407.817,
+     "Pause and decide."
+    ]
+   ],
+   "end": 407.817,
+   "ask": {
+    "q": "Which one change turns \"how good is this policy\" into \"the best possible value\"?",
+    "at": 407.817,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 415.567,
+   "sents": [
+    [
+     415.567,
+     418.361,
+     "Swap the average over actions for the maximum."
+    ],
+    [
+     418.641,
+     422.695,
+     "Instead of averaging what you might do, take whichever action is best."
+    ]
+   ],
+   "end": 422.695
+  },
+  {
+   "start": 423.445,
+   "sents": [
+    [
+     423.445,
+     426.09,
+     "That's the Bellman optimality equation."
+    ],
+    [
+     426.37,
+     431.789,
+     "V star, the best possible value, appears on both sides, one step apart, just like before."
+    ]
+   ],
+   "end": 431.789
+  },
+  {
+   "start": 432.539,
+   "sents": [
+    [
+     432.539,
+     434.736,
+     "Averaging grades a strategy."
+    ],
+    [
+     435.016,
+     437.448,
+     "Maximising searches for the best one."
+    ],
+    [
+     437.728,
+     439.904,
+     "That swap is the whole difference."
+    ]
+   ],
+   "end": 439.904
+  },
+  {
+   "start": 441.204,
+   "sents": [
+    [
+     441.204,
+     442.847,
+     "Picture a crossroads."
+    ],
+    [
+     443.127,
+     447.735,
+     "V star grades the situation: how good is it to be standing at this crossroads?"
+    ]
+   ],
+   "end": 447.735
+  },
+  {
+   "start": 448.485,
+   "sents": [
+    [
+     448.485,
+     454.458,
+     "Q star grades one choice: how good is turning left from here, specifically, if I play my best after that?"
+    ]
+   ],
+   "end": 454.458
+  },
+  {
+   "start": 455.208,
+   "sents": [
+    [
+     455.208,
+     460.541,
+     "Written out, Q star is the reward for this move plus gamma times the best value of the next state."
+    ],
+    [
+     460.821,
+     463.979,
+     "And that best value is itself the best Q star there."
+    ]
+   ],
+   "end": 463.979
+  },
+  {
+   "start": 464.729,
+   "sents": [
+    [
+     464.729,
+     468.462,
+     "So the best value of a state is just the value of its best move."
+    ],
+    [
+     468.742,
+     472.07,
+     "V star equals the max, over moves, of Q star."
+    ]
+   ],
+   "end": 472.07
+  },
+  {
+   "start": 472.82,
+   "sents": [
+    [
+     472.82,
+     480.372,
+     "Writing Q star in terms of itself one step later is exactly the identity that the next lesson, Q-learning, is built from."
+    ]
+   ],
+   "end": 480.372
+  },
+  {
+   "start": 481.672,
+   "sents": [
+    [
+     481.672,
+     483.507,
+     "Now a worked example."
+    ],
+    [
+     483.787,
+     487.136,
+     "A tiny market with three states: flat, long and short."
+    ]
+   ],
+   "end": 487.136
+  },
+  {
+   "start": 487.886,
+   "sents": [
+    [
+     487.886,
+     490.467,
+     "From flat you can stay, which pays nothing."
+    ],
+    [
+     490.747,
+     493.393,
+     "Or you can open, which costs 0.1."
+    ],
+    [
+     493.673,
+     499.347,
+     "Opening lands you long or short, 50-50, because you don't know which way the market moves next."
+    ]
+   ],
+   "end": 499.347
+  },
+  {
+   "start": 500.097,
+   "sents": [
+    [
+     500.097,
+     502.892,
+     "Long can hold, which pays plus 1 a step."
+    ],
+    [
+     503.172,
+     507.076,
+     "Or it can close, for a cost of 0.1, and go back to flat."
+    ]
+   ],
+   "end": 507.076
+  },
+  {
+   "start": 507.826,
+   "sents": [
+    [
+     507.826,
+     510.791,
+     "Short can hold, which costs 0.5 a step."
+    ],
+    [
+     511.071,
+     514.378,
+     "Or it can close, for 0.1, and go back to flat."
+    ]
+   ],
+   "end": 514.378
+  },
+  {
+   "start": 515.128,
+   "sents": [
+    [
+     515.128,
+     519.032,
+     "Two moves per state, one coin flip, and gamma is 0.9."
+    ],
+    [
+     519.312,
+     522.384,
+     "Everything from here is solved from this one picture."
+    ]
+   ],
+   "end": 522.384
+  },
+  {
+   "start": 523.684,
+   "sents": [
+    [
+     523.684,
+     526.116,
+     "To solve it, we use value iteration."
+    ],
+    [
+     526.396,
+     528.807,
+     "Start every state's value at zero."
+    ],
+    [
+     529.087,
+     535.209,
+     "Then use the optimality equation as an update: plug in the last sweep's values, and get this sweep's values."
+    ]
+   ],
+   "end": 535.209
+  },
+  {
+   "start": 535.959,
+   "sents": [
+    [
+     535.959,
+     536.791,
+     "Flat."
+    ],
+    [
+     537.071,
+     540.421,
+     "Staying gives 0, plus 0.9 times 0."
+    ],
+    [
+     540.701,
+     544.711,
+     "Opening gives −0.1, whichever side you land on."
+    ],
+    [
+     544.991,
+     547.295,
+     "Staying wins, so flat is 0."
+    ]
+   ],
+   "end": 547.295
+  },
+  {
+   "start": 548.045,
+   "sents": [
+    [
+     548.045,
+     548.963,
+     "Long."
+    ],
+    [
+     549.243,
+     550.715,
+     "Holding gives 1."
+    ],
+    [
+     550.995,
+     553.469,
+     "Closing gives −0.1."
+    ],
+    [
+     553.749,
+     555.307,
+     "So long is 1."
+    ]
+   ],
+   "end": 555.307
+  },
+  {
+   "start": 556.057,
+   "sents": [
+    [
+     556.057,
+     556.867,
+     "Short."
+    ],
+    [
+     557.147,
+     559.729,
+     "Holding gives −0.5."
+    ],
+    [
+     560.009,
+     562.483,
+     "Closing gives −0.1."
+    ],
+    [
+     562.763,
+     566.39,
+     "Closing is less bad, so short is −0.1."
+    ]
+   ],
+   "end": 566.39
+  },
+  {
+   "start": 567.69,
+   "sents": [
+    [
+     567.69,
+     568.821,
+     "Sweep 2."
+    ],
+    [
+     569.101,
+     574.946,
+     "Long holds again: a reward of 1, plus 0.9 times last sweep's long value, which was 1."
+    ],
+    [
+     575.226,
+     577.21,
+     "What's the new value of long?"
+    ],
+    [
+     577.49,
+     579.175,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 579.175,
+   "ask": {
+    "q": "Sweep 2: Long's value = 1 + 0.9 × (last sweep's Long, which was 1) = ?",
+    "at": 579.175,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 586.925,
+   "sents": [
+    [
+     586.925,
+     589.827,
+     "1 plus 0.9 is 1.9."
+    ]
+   ],
+   "end": 589.827
+  },
+  {
+   "start": 590.577,
+   "sents": [
+    [
+     590.577,
+     593.542,
+     "Now flat's open branch sees the better values."
+    ],
+    [
+     593.822,
+     599.859,
+     "Half the time you land long: −0.1 plus 0.9 times 1, which is 0.8."
+    ],
+    [
+     600.139,
+     608.139,
+     "Half the time you land short: −0.1 plus 0.9 times −0.1, which is −0.19."
+    ]
+   ],
+   "end": 608.139
+  },
+  {
+   "start": 608.889,
+   "sents": [
+    [
+     608.889,
+     611.407,
+     "Average them: 0.305."
+    ],
+    [
+     611.687,
+     615.356,
+     "Staying is still 0.9 times 0, which is 0."
+    ],
+    [
+     615.636,
+     617.983,
+     "For the first time, opening wins."
+    ]
+   ],
+   "end": 617.983
+  },
+  {
+   "start": 618.733,
+   "sents": [
+    [
+     618.733,
+     626.221,
+     "Short: holding gives −0.5 plus 0.9 times −0.1, which is −0.59."
+    ],
+    [
+     626.501,
+     628.975,
+     "Closing gives −0.1."
+    ],
+    [
+     629.255,
+     630.557,
+     "Still close."
+    ]
+   ],
+   "end": 630.557
+  },
+  {
+   "start": 631.857,
+   "sents": [
+    [
+     631.857,
+     633.051,
+     "Keep sweeping."
+    ],
+    [
+     633.331,
+     639.838,
+     "Sweep 3 gives flat 0.71, long 2.71, short 0.1745."
+    ]
+   ],
+   "end": 639.838
+  },
+  {
+   "start": 640.588,
+   "sents": [
+    [
+     640.588,
+     646.156,
+     "Sweep 4 gives 1.198, 3.439 and 0.539."
+    ]
+   ],
+   "end": 646.156
+  },
+  {
+   "start": 646.906,
+   "sents": [
+    [
+     646.906,
+     648.741,
+     "Now look at the best moves."
+    ],
+    [
+     649.021,
+     651.197,
+     "Since sweep 2 they haven't changed."
+    ],
+    [
+     651.477,
+     654.229,
+     "Open at flat, hold at long, close at short."
+    ]
+   ],
+   "end": 654.229
+  },
+  {
+   "start": 654.979,
+   "sents": [
+    [
+     654.979,
+     657.603,
+     "The values are still climbing every sweep."
+    ],
+    [
+     657.883,
+     661.403,
+     "But the policy, the best move in each state, is already settled."
+    ]
+   ],
+   "end": 661.403
+  },
+  {
+   "start": 662.703,
+   "sents": [
+    [
+     662.703,
+     671.705,
+     "Run the sweeps on and on, and the three values climb toward a resting point: about 7.32 for flat, 10 for long, and 6.49 for short."
+    ]
+   ],
+   "end": 671.705
+  },
+  {
+   "start": 672.455,
+   "sents": [
+    [
+     672.455,
+     675.037,
+     "Why did the best moves settle so early?"
+    ],
+    [
+     675.317,
+     680.863,
+     "Once one action pulls clearly ahead, more sweeps just make all the estimates more accurate together."
+    ],
+    [
+     681.143,
+     683.405,
+     "The ranking was already decided."
+    ]
+   ],
+   "end": 683.405
+  },
+  {
+   "start": 684.155,
+   "sents": [
+    [
+     684.155,
+     685.456,
+     "Here's a check."
+    ],
+    [
+     685.736,
+     690.707,
+     "Do one backup at long: reward 1, plus 0.9 times a next value of 10."
+    ],
+    [
+     690.987,
+     692.267,
+     "What comes out?"
+    ],
+    [
+     692.547,
+     694.168,
+     "Pause and decide."
+    ]
+   ],
+   "end": 694.168,
+   "ask": {
+    "q": "One backup at Long: 1 + 0.9 × 10 = ?",
+    "at": 694.168,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 701.918,
+   "sents": [
+    [
+     701.918,
+     702.729,
+     "10."
+    ],
+    [
+     703.009,
+     705.334,
+     "You get back exactly what you put in."
+    ],
+    [
+     705.614,
+     709.39,
+     "That's what a fixed point is, and it's why the sweeps stop moving there."
+    ]
+   ],
+   "end": 709.39
+  },
+  {
+   "start": 710.14,
+   "sents": [
+    [
+     710.14,
+     713.745,
+     "Feed in a wrong guess, like 9, and you get 9.1."
+    ],
+    [
+     714.025,
+     717.545,
+     "Then 9.19, then 9.271."
+    ],
+    [
+     717.825,
+     720.769,
+     "Each backup pulls a wrong guess toward the answer."
+    ]
+   ],
+   "end": 720.769
+  },
+  {
+   "start": 722.069,
+   "sents": [
+    [
+     722.069,
+     726.699,
+     "Once the policy stops changing, its three equations are ordinary algebra."
+    ],
+    [
+     726.979,
+     729.795,
+     "Solving them is the same as sweeping forever."
+    ]
+   ],
+   "end": 729.795
+  },
+  {
+   "start": 730.545,
+   "sents": [
+    [
+     730.545,
+     734.683,
+     "Long holds: its value is 1 plus 0.9 times itself."
+    ],
+    [
+     734.963,
+     736.563,
+     "We've done this one."
+    ],
+    [
+     736.843,
+     737.889,
+     "It's 10."
+    ]
+   ],
+   "end": 737.889
+  },
+  {
+   "start": 738.639,
+   "sents": [
+    [
+     738.639,
+     741.54,
+     "Call flat's value x, and short's value y."
+    ],
+    [
+     741.82,
+     746.62,
+     "Short closes to flat, so y is −0.1 plus 0.9 x."
+    ]
+   ],
+   "end": 746.62
+  },
+  {
+   "start": 747.37,
+   "sents": [
+    [
+     747.37,
+     748.714,
+     "Flat opens."
+    ],
+    [
+     748.994,
+     755.842,
+     "So x is −0.1, plus half of 0.9 times long, plus half of 0.9 times short."
+    ],
+    [
+     756.122,
+     760.794,
+     "That's −0.1 plus 0.45 times, 10 plus y."
+    ]
+   ],
+   "end": 760.794
+  },
+  {
+   "start": 761.544,
+   "sents": [
+    [
+     761.544,
+     764.061,
+     "Put the short equation into the flat one."
+    ],
+    [
+     764.341,
+     767.733,
+     "x is 4.4 plus 0.45 y."
+    ],
+    [
+     768.013,
+     772.323,
+     "That becomes 4.355 plus 0.405 x."
+    ]
+   ],
+   "end": 772.323
+  },
+  {
+   "start": 773.073,
+   "sents": [
+    [
+     773.073,
+     779.963,
+     "So 0.595 x equals 4.355, and x is about 7.319."
+    ],
+    [
+     780.243,
+     787.433,
+     "Then y is −0.1 plus 0.9 times 7.319: about 6.487."
+    ]
+   ],
+   "end": 787.433
+  },
+  {
+   "start": 788.733,
+   "sents": [
+    [
+     788.733,
+     791.805,
+     "Now check each state's choice against these values."
+    ],
+    [
+     792.085,
+     793.983,
+     "At long: holding is 10."
+    ],
+    [
+     794.263,
+     801.197,
+     "Closing is −0.1 plus 0.9 times 7.319, about 6.487."
+    ],
+    [
+     801.477,
+     802.799,
+     "Hold wins."
+    ]
+   ],
+   "end": 802.799
+  },
+  {
+   "start": 803.549,
+   "sents": [
+    [
+     803.549,
+     804.659,
+     "Your turn."
+    ],
+    [
+     804.939,
+     806.027,
+     "You're short."
+    ],
+    [
+     806.307,
+     809.571,
+     "Holding costs 0.5 a step and keeps you short."
+    ],
+    [
+     809.851,
+     814.971,
+     "Closing costs 0.1 and puts you back flat, worth 7.319."
+    ],
+    [
+     815.251,
+     816.829,
+     "Hold or close?"
+    ],
+    [
+     817.109,
+     818.731,
+     "Pause and decide."
+    ]
+   ],
+   "end": 818.731,
+   "ask": {
+    "q": "You're short. Hold (−0.5 a step) or close (−0.1, back to flat, worth 7.319)?",
+    "at": 818.731,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 826.481,
+   "sents": [
+    [
+     826.481,
+     827.377,
+     "Close."
+    ],
+    [
+     827.657,
+     834.59,
+     "Closing is −0.1 plus 0.9 times 7.319, about 6.487."
+    ],
+    [
+     834.87,
+     842.187,
+     "Holding is −0.5 plus 0.9 times 6.487, only about 5.339."
+    ],
+    [
+     842.467,
+     847.353,
+     "Refusing to take a small loss is exactly what the equation prices as worse."
+    ]
+   ],
+   "end": 847.353
+  },
+  {
+   "start": 848.103,
+   "sents": [
+    [
+     848.103,
+     851.089,
+     "At flat: opening is 7.319."
+    ],
+    [
+     851.369,
+     856.98,
+     "Staying is 0.9 times 7.319, about 6.587."
+    ],
+    [
+     857.26,
+     858.668,
+     "Open wins."
+    ]
+   ],
+   "end": 858.668
+  },
+  {
+   "start": 859.418,
+   "sents": [
+    [
+     859.418,
+     861.189,
+     "Don't sit flat forever."
+    ],
+    [
+     861.469,
+     862.791,
+     "Hold winners."
+    ],
+    [
+     863.071,
+     864.309,
+     "Cut losers."
+    ],
+    [
+     864.589,
+     866.679,
+     "Nobody typed those rules in."
+    ],
+    [
+     866.959,
+     869.647,
+     "They came out of the rewards and the discount."
+    ]
+   ],
+   "end": 869.647
+  },
+  {
+   "start": 870.947,
+   "sents": [
+    [
+     870.947,
+     872.846,
+     "Now turn patience off."
+    ],
+    [
+     873.126,
+     877.691,
+     "Set gamma to 0: a trader who only cares about the very next reward."
+    ]
+   ],
+   "end": 877.691
+  },
+  {
+   "start": 878.441,
+   "sents": [
+    [
+     878.441,
+     882.729,
+     "At long, holding is worth just 1, and closing −0.1."
+    ],
+    [
+     883.009,
+     884.588,
+     "Hold still wins."
+    ],
+    [
+     884.868,
+     890.436,
+     "But the gap is tiny, compared with 10 against 6.49 when gamma is 0.9."
+    ]
+   ],
+   "end": 890.436
+  },
+  {
+   "start": 891.186,
+   "sents": [
+    [
+     891.186,
+     893.362,
+     "Now flat, with gamma at 0."
+    ],
+    [
+     893.642,
+     895.37,
+     "Staying pays 0."
+    ],
+    [
+     895.65,
+     898.295,
+     "Opening costs 0.1 right now."
+    ],
+    [
+     898.575,
+     901.157,
+     "Would this trader ever open a position?"
+    ],
+    [
+     901.437,
+     903.058,
+     "Pause and decide."
+    ]
+   ],
+   "end": 903.058,
+   "ask": {
+    "q": "γ = 0. At Flat, Stay pays 0 and Open costs 0.1 now. Does this trader ever open?",
+    "at": 903.058,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 910.808,
+   "sents": [
+    [
+     910.808,
+     911.661,
+     "No."
+    ],
+    [
+     911.941,
+     917.552,
+     "With no credit for the future, opening is just a cost, −0.1 against 0."
+    ],
+    [
+     917.832,
+     920.115,
+     "So this trader sits flat forever."
+    ],
+    [
+     920.395,
+     923.04,
+     "The patience number changed the best move."
+    ]
+   ],
+   "end": 923.04
+  },
+  {
+   "start": 923.79,
+   "sents": [
+    [
+     923.79,
+     926.691,
+     "That's why gamma isn't a free technical knob."
+    ],
+    [
+     926.971,
+     934.011,
+     "It says how much the future really matters to you, and a value function makes that patience an explicit number instead of a feeling."
+    ]
+   ],
+   "end": 934.011
+  },
+  {
+   "start": 935.311,
+   "sents": [
+    [
+     935.311,
+     937.295,
+     "How did this reach finance?"
+    ],
+    [
+     937.575,
+     940.37,
+     "Before it, portfolio choice was one-shot."
+    ],
+    [
+     940.65,
+     945.578,
+     "Markowitz, in 1952, chose weights for one period and stopped."
+    ]
+   ],
+   "end": 945.578
+  },
+  {
+   "start": 946.328,
+   "sents": [
+    [
+     946.328,
+     955.075,
+     "Richard Bellman built the recursion in the 1950s at RAND, for planning problems like inventory and scheduling, where the model really was known."
+    ]
+   ],
+   "end": 955.075
+  },
+  {
+   "start": 955.825,
+   "sents": [
+    [
+     955.825,
+     962.054,
+     "In 1969, Samuelson and Merton each used it to solve lifetime saving and investing."
+    ],
+    [
+     962.334,
+     972.425,
+     "Merton's 1971 paper made the continuous-time version, the Hamilton-Jacobi-Bellman equation, the standard tool for dynamic asset allocation."
+    ]
+   ],
+   "end": 972.425
+  },
+  {
+   "start": 973.175,
+   "sents": [
+    [
+     973.175,
+     980.833,
+     "In 1979, Cox, Ross and Rubinstein priced an American option on a tree, working backwards from expiry."
+    ],
+    [
+     981.113,
+     986.276,
+     "At every node, take the bigger of exercising now, or the discounted value of carrying on."
+    ],
+    [
+     986.556,
+     988.924,
+     "That max is the Bellman equation."
+    ]
+   ],
+   "end": 988.924
+  },
+  {
+   "start": 989.674,
+   "sents": [
+    [
+     989.674,
+     996.415,
+     "Bertsimas and Lo, in 1998, used the same recursion to split a large order over time."
+    ],
+    [
+     996.695,
+     1003.543,
+     "And Longstaff and Schwartz, in 2001, estimated the carry-on value by regression, inside a Monte Carlo."
+    ]
+   ],
+   "end": 1003.543
+  },
+  {
+   "start": 1004.843,
+   "sents": [
+    [
+     1004.843,
+     1011.499,
+     "Value iteration, and its close cousin policy iteration, are the textbook ways to solve an MDP exactly."
+    ],
+    [
+     1011.779,
+     1019.075,
+     "Policy iteration alternates: evaluate the current policy exactly, then improve it by picking the best action on those values."
+    ]
+   ],
+   "end": 1019.075
+  },
+  {
+   "start": 1019.825,
+   "sents": [
+    [
+     1019.825,
+     1023.623,
+     "But both need P and R up front: a full model of the world."
+    ],
+    [
+     1023.903,
+     1027.849,
+     "A market rarely hands you a table of transition probabilities."
+    ]
+   ],
+   "end": 1027.849
+  },
+  {
+   "start": 1028.599,
+   "sents": [
+    [
+     1028.599,
+     1031.287,
+     "That gap is what the next lessons are for."
+    ],
+    [
+     1031.567,
+     1035.301,
+     "Q-learning learns the values from experience, without the table."
+    ],
+    [
+     1035.581,
+     1040.551,
+     "Policy gradients, the lesson after, skip the max altogether for continuous actions."
+    ]
+   ],
+   "end": 1040.551
+  },
+  {
+   "start": 1041.301,
+   "sents": [
+    [
+     1041.301,
+     1043.819,
+     "Even without a model, desks keep the framing."
+    ],
+    [
+     1044.099,
+     1052.184,
+     "Every American or Bermudan option price, dynamic hedging, execution scheduling: compare acting now against the value of carrying on."
+    ]
+   ],
+   "end": 1052.184
+  },
+  {
+   "start": 1053.484,
+   "sents": [
+    [
+     1053.484,
+     1056.215,
+     "Three ways this framing quietly goes wrong."
+    ],
+    [
+     1056.495,
+     1059.14,
+     "One: assuming the market really is Markov."
+    ],
+    [
+     1059.42,
+     1065.436,
+     "A tiny state, like just your current position, misses momentum, volatility clustering and regimes."
+    ]
+   ],
+   "end": 1065.436
+  },
+  {
+   "start": 1066.186,
+   "sents": [
+    [
+     1066.186,
+     1071.157,
+     "The usual fix is a bigger state, with recent history or a regime label in it."
+    ],
+    [
+     1071.437,
+     1073.485,
+     "The cost is many more states."
+    ]
+   ],
+   "end": 1073.485
+  },
+  {
+   "start": 1074.235,
+   "sents": [
+    [
+     1074.235,
+     1077.2,
+     "Two: treating a value as something you'll actually get."
+    ],
+    [
+     1077.48,
+     1080.211,
+     "It's an average over a whole spread of futures."
+    ],
+    [
+     1080.491,
+     1085.547,
+     "A single real path can look nothing like it, the same trap the Kelly lesson warns about."
+    ]
+   ],
+   "end": 1085.547
+  },
+  {
+   "start": 1086.297,
+   "sents": [
+    [
+     1086.297,
+     1088.579,
+     "Three: picking gamma without thinking."
+    ],
+    [
+     1088.859,
+     1093.745,
+     "As we just saw, a short-sighted gamma and a patient one can pick completely different moves."
+    ]
+   ],
+   "end": 1093.745
+  },
+  {
+   "start": 1095.045,
+   "sents": [
+    [
+     1095.045,
+     1097.242,
+     "So what has this desk tested?"
+    ],
+    [
+     1097.522,
+     1099.442,
+     "Here the answer is simple."
+    ],
+    [
+     1099.722,
+     1101.749,
+     "This lesson is a concept."
+    ],
+    [
+     1102.029,
+     1105.741,
+     "It's explained here, not built or tested anywhere in this repo."
+    ]
+   ],
+   "end": 1105.741
+  },
+  {
+   "start": 1106.491,
+   "sents": [
+    [
+     1106.491,
+     1108.581,
+     "I checked the repo for this class."
+    ],
+    [
+     1108.861,
+     1112.019,
+     "There's still no test of it, and no evidence entry."
+    ],
+    [
+     1112.299,
+     1117.163,
+     "A written plan for trying reinforcement learning exists, but nothing from it has been run."
+    ]
+   ],
+   "end": 1117.163
+  },
+  {
+   "start": 1117.913,
+   "sents": [
+    [
+     1117.913,
+     1121.241,
+     "And the toy market's rewards were made up to teach the method."
+    ],
+    [
+     1121.521,
+     1125.723,
+     "So treat everything here as maths and description, not a trading signal."
+    ]
+   ],
+   "end": 1125.723
+  },
+  {
+   "start": 1127.023,
+   "sents": [
+    [
+     1127.023,
+     1128.239,
+     "Let's recap."
+    ],
+    [
+     1128.519,
+     1134.194,
+     "An MDP is five pieces: states, actions, transition chances, rewards and a discount."
+    ],
+    [
+     1134.474,
+     1140.298,
+     "And the Bellman equation says value now is reward now plus the discounted value of what comes next."
+    ]
+   ],
+   "end": 1140.298
+  },
+  {
+   "start": 1141.048,
+   "sents": [
+    [
+     1141.048,
+     1145.08,
+     "For the best possible value, swap the average over actions for the max."
+    ],
+    [
+     1145.36,
+     1151.077,
+     "V star is the max of Q star, and Q star in terms of itself is where Q-learning starts."
+    ]
+   ],
+   "end": 1151.077
+  },
+  {
+   "start": 1151.827,
+   "sents": [
+    [
+     1151.827,
+     1155.198,
+     "Value iteration sweeps the values up to a fixed point."
+    ],
+    [
+     1155.478,
+     1162.646,
+     "In our toy market, it says open from flat, hold the winner, cut the loser, all from the rewards and a gamma of 0.9."
+    ]
+   ],
+   "end": 1162.646
+  },
+  {
+   "start": 1163.396,
+   "sents": [
+    [
+     1163.396,
+     1167.407,
+     "The full lesson has a live backup to play with and three practice rounds."
+    ],
+    [
+     1167.687,
+     1169.116,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1169.116
+  }
+ ]
+}

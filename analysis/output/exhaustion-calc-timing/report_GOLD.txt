@@ -1,0 +1,31 @@
+GOLD: skill vs naive (1 - pinball / naive pinball), OOS 2021-2026-08
+  g2300 hl  n 1411: QLIKE pick +0.129 | pinball pick +0.129 | N7 +0.150 | SOFAR +nan | top [('N7_ALL', 0.15), ('V3', 0.102), ('HARCJ', 0.101)]
+  g2300 cup n 738: QLIKE pick +0.055 | pinball pick +0.067 | N7 +0.110 | SOFAR +nan | top [('N7_ALL', 0.11), ('V3', 0.092), ('V4', 0.09)]
+  g2300 cdn n 672: QLIKE pick +0.113 | pinball pick +0.120 | N7 +0.135 | SOFAR +nan | top [('N7_ALL', 0.135), ('R5', 0.129), ('R15', 0.129)]
+  0000  hl  n 1411: QLIKE pick +0.121 | pinball pick +0.121 | N7 +0.145 | SOFAR +0.076 | top [('N7_ALL', 0.145), ('V3', 0.106), ('V4', 0.102)]
+  0000  cup n 737: QLIKE pick +0.055 | pinball pick +0.050 | N7 +0.113 | SOFAR +0.041 | top [('N7_ALL', 0.113), ('V3', 0.093), ('V4', 0.092)]
+  0000  cdn n 665: QLIKE pick +0.096 | pinball pick +0.101 | N7 +0.117 | SOFAR +0.094 | top [('N7_ALL', 0.117), ('R5', 0.112), ('R15', 0.112)]
+  0700  hl  n 1385: QLIKE pick +0.089 | pinball pick +0.089 | N7 +0.120 | SOFAR +0.055 | top [('N7_ALL', 0.12), ('V4', 0.102), ('V3', 0.099)]
+  0700  cup n 706: QLIKE pick +0.020 | pinball pick +0.033 | N7 +0.094 | SOFAR +0.028 | top [('N7_ALL', 0.094), ('V4', 0.083), ('V3', 0.082)]
+  0700  cdn n 673: QLIKE pick +0.121 | pinball pick +0.122 | N7 +0.139 | SOFAR +0.103 | top [('N7_ALL', 0.139), ('V4', 0.125), ('V3', 0.123)]
+  0800  hl  n 1385: QLIKE pick +0.078 | pinball pick +0.075 | N7 +0.108 | SOFAR +0.046 | top [('N7_ALL', 0.108), ('V4', 0.097), ('V3', 0.094)]
+  0800  cup n 706: QLIKE pick +0.001 | pinball pick +0.028 | N7 +0.086 | SOFAR +0.015 | top [('N7_ALL', 0.086), ('V3', 0.079), ('V4', 0.079)]
+  0800  cdn n 678: QLIKE pick +0.133 | pinball pick +0.133 | N7 +0.151 | SOFAR +0.114 | top [('N7_ALL', 0.151), ('V4', 0.136), ('V3', 0.135)]
+  us    hl  n 1365: QLIKE pick +0.066 | pinball pick +0.086 | N7 +0.112 | SOFAR +0.072 | top [('N7_ALL', 0.112), ('V4', 0.096), ('V3', 0.092)]
+  us    cup n 684: QLIKE pick +0.024 | pinball pick +0.043 | N7 +0.095 | SOFAR +0.033 | top [('N7_ALL', 0.095), ('V4', 0.083), ('V3', 0.082)]
+  us    cdn n 673: QLIKE pick +0.068 | pinball pick +0.050 | N7 +0.097 | SOFAR +0.052 | top [('N7_ALL', 0.097), ('V4', 0.086), ('V3', 0.085)]
+tests (pooled over HL/Close+/Close-, share of naive pinball; negative diff = better):
+  g2300:pick_diff        -0.0020 [-0.0044,-0.0002] p 0.0710 halves {'2021-23': -0.0007, '2024-26': -0.003} n 1148
+  g2300:sofar_diff       +nan [+nan,+nan] p nan halves {'2021-23': nan, '2024-26': nan} n 0
+  0000:pick_diff         +0.0009 [-0.0030,+0.0039] p 0.9770 halves {'2021-23': 0.0039, '2024-26': -0.0014} n 1147
+  0000:sofar_diff        -0.0023 [-0.0086,+0.0025] p 0.3660 halves {'2021-23': 0.0047, '2024-26': -0.0077} n 1153
+  0700:pick_diff         -0.0048 [-0.0077,-0.0014] p 0.0070 halves {'2021-23': -0.0086, '2024-26': -0.0019} n 1132
+  0700:sofar_diff        -0.0097 [-0.0192,-0.0025] p 0.0170 halves {'2021-23': -0.0019, '2024-26': -0.0156} n 1136
+  0800:pick_diff         -0.0030 [-0.0064,+0.0025] p 0.4920 halves {'2021-23': -0.0048, '2024-26': -0.0016} n 1134
+  0800:sofar_diff        -0.0095 [-0.0194,-0.0025] p 0.0120 halves {'2021-23': -0.0014, '2024-26': -0.0155} n 1136
+  us:pick_diff           -0.0107 [-0.0244,-0.0002] p 0.0920 halves {'2021-23': -0.0026, '2024-26': -0.017} n 1116
+  us:sofar_diff          -0.0182 [-0.0394,-0.0038] p 0.0380 halves {'2021-23': 0.0049, '2024-26': -0.0358} n 1117
+  g2300:skill_vs_0000    +0.0096 [+0.0004,+0.0182] p 0.0830 halves {'2021-23': 0.0144, '2024-26': 0.0059} n 1149
+  0700:skill_vs_0000     -0.0097 [-0.0476,+0.0288] p 0.5270 halves {'2021-23': -0.0462, '2024-26': 0.0179} n 1131
+  0800:skill_vs_0000     -0.0180 [-0.0596,+0.0266] p 0.4340 halves {'2021-23': -0.0518, '2024-26': 0.0075} n 1130
+  us:skill_vs_0000       -0.0263 [-0.0896,+0.0302] p 0.4060 halves {'2021-23': -0.0835, '2024-26': 0.0173} n 1111

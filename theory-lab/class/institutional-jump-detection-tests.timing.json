@@ -1,0 +1,2039 @@
+{
+ "slug": "institutional-jump-detection-tests",
+ "hash": "2e06e2c5",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1258.584,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.464,
+     "In the Bipower Variation class, we split a day's total variance into two parts."
+    ],
+    [
+     7.744,
+     10.24,
+     "A smooth, wiggly part, and a jump part."
+    ],
+    [
+     10.52,
+     14.403,
+     "That gave us one number per day: how much of today was jumpy."
+    ]
+   ],
+   "end": 14.403
+  },
+  {
+   "start": 15.153,
+   "sents": [
+    [
+     15.153,
+     16.859,
+     "That number is useful."
+    ],
+    [
+     17.139,
+     19.294,
+     "But think about what it can't tell you."
+    ],
+    [
+     19.574,
+     22.667,
+     "Was it one enormous jump, or four modest ones?"
+    ]
+   ],
+   "end": 22.667
+  },
+  {
+   "start": 23.417,
+   "sents": [
+    [
+     23.417,
+     24.996,
+     "When did it happen?"
+    ],
+    [
+     25.276,
+     29.799,
+     "At the London open, around a data release, or in a quiet overnight session?"
+    ],
+    [
+     30.079,
+     32.468,
+     "And which return, exactly, was it?"
+    ]
+   ],
+   "end": 32.468
+  },
+  {
+   "start": 33.218,
+   "sents": [
+    [
+     33.218,
+     36.077,
+     "A daily ratio has already thrown that away."
+    ],
+    [
+     36.357,
+     38.81,
+     "This class builds the test that answers it."
+    ],
+    [
+     39.09,
+     44.338,
+     "It runs at every single return in the day and asks: is this one too big to be ordinary?"
+    ]
+   ],
+   "end": 44.338
+  },
+  {
+   "start": 45.638,
+   "sents": [
+    [
+     45.638,
+     48.582,
+     "Start with a friend who shows up 20 minutes late."
+    ],
+    [
+     48.862,
+     50.313,
+     "Is that alarming?"
+    ]
+   ],
+   "end": 50.313
+  },
+  {
+   "start": 51.063,
+   "sents": [
+    [
+     51.063,
+     53.495,
+     "It depends entirely on the friend."
+    ],
+    [
+     53.775,
+     58.255,
+     "For one who always runs 30 minutes behind, 20 minutes late is nothing."
+    ],
+    [
+     58.535,
+     62.737,
+     "For one who has never been more than 2 minutes late, it's a real red flag."
+    ]
+   ],
+   "end": 62.737
+  },
+  {
+   "start": 63.487,
+   "sents": [
+    [
+     63.487,
+     68.181,
+     "So you judge the lateness against a yardstick: how late this person usually is."
+    ],
+    [
+     68.461,
+     70.978,
+     "That's exactly the Lee-Mykland idea."
+    ],
+    [
+     71.258,
+     75.93,
+     "Judge each return against how big returns usually are right around that moment."
+    ]
+   ],
+   "end": 75.93
+  },
+  {
+   "start": 76.68,
+   "sents": [
+    [
+     76.68,
+     78.173,
+     "And one more rule."
+    ],
+    [
+     78.453,
+     82.848,
+     "Today's lateness must not be used to build the yardstick that judges today."
+    ],
+    [
+     83.128,
+     86.371,
+     "Otherwise one huge delay would make itself look normal."
+    ]
+   ],
+   "end": 86.371
+  },
+  {
+   "start": 87.671,
+   "sents": [
+    [
+     87.671,
+     89.057,
+     "A little history."
+    ],
+    [
+     89.337,
+     94.031,
+     "In 2006, Barndorff-Nielsen and Shephard built a day-level test."
+    ],
+    [
+     94.311,
+     99.836,
+     "It compares realized variance with bipower variation, and can say a session held a jump."
+    ],
+    [
+     100.116,
+     101.375,
+     "But not when."
+    ]
+   ],
+   "end": 101.375
+  },
+  {
+   "start": 102.125,
+   "sents": [
+    [
+     102.125,
+     107.479,
+     "In 2008, Suzanne Lee and Per Mykland tested each intraday return on its own."
+    ],
+    [
+     107.759,
+     112.346,
+     "Each one is judged against a local, jump-robust volatility estimate."
+    ]
+   ],
+   "end": 112.346
+  },
+  {
+   "start": 113.096,
+   "sents": [
+    [
+     113.096,
+     119.475,
+     "In 2011, Boudt, Croux and Laurent adjusted the test for the way volatility changes through the day."
+    ],
+    [
+     119.755,
+     125.685,
+     "And Lee, in 2012, used such tests to tie jumps to scheduled economic announcements."
+    ]
+   ],
+   "end": 125.685
+  },
+  {
+   "start": 126.435,
+   "sents": [
+    [
+     126.435,
+     128.889,
+     "Why would a desk want the exact return?"
+    ],
+    [
+     129.169,
+     130.513,
+     "Three uses."
+    ],
+    [
+     130.793,
+     133.459,
+     "Tag announcement jumps in event studies."
+    ],
+    [
+     133.739,
+     137.515,
+     "Strip jumps out of realized volatility before forecasting it."
+    ],
+    [
+     137.795,
+     142.147,
+     "And count how often and how big jumps are, for jump-diffusion option models."
+    ]
+   ],
+   "end": 142.147
+  },
+  {
+   "start": 142.897,
+   "sents": [
+    [
+     142.897,
+     152.113,
+     "Those cleaner inputs feed models you may have met already: HAR-RV for volatility forecasts, and the Merton jump-diffusion model for option prices."
+    ]
+   ],
+   "end": 152.113
+  },
+  {
+   "start": 153.413,
+   "sents": [
+    [
+     153.413,
+     155.845,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     156.125,
+     161.224,
+     "Call each short return r, numbered i equals 1, 2, 3, and so on through the day."
+    ],
+    [
+     161.504,
+     163.424,
+     "Think of five-minute bars."
+    ]
+   ],
+   "end": 163.424
+  },
+  {
+   "start": 164.174,
+   "sents": [
+    [
+     164.174,
+     166.201,
+     "On the left, sigma hat i."
+    ],
+    [
+     166.481,
+     171.409,
+     "That's the yardstick for return i: how big returns have typically been just around it."
+    ]
+   ],
+   "end": 171.409
+  },
+  {
+   "start": 172.159,
+   "sents": [
+    [
+     172.159,
+     175.423,
+     "The building block is borrowed from bipower variation."
+    ],
+    [
+     175.703,
+     180.545,
+     "Take two neighbouring returns, ignore their signs, and multiply their sizes together."
+    ]
+   ],
+   "end": 180.545
+  },
+  {
+   "start": 181.295,
+   "sents": [
+    [
+     181.295,
+     182.533,
+     "Why pairs?"
+    ],
+    [
+     182.813,
+     185.735,
+     "Because a jump's neighbours are usually ordinary."
+    ],
+    [
+     186.015,
+     192.138,
+     "A big jump times an ordinary neighbour hardly moves the average, the same trick as in the bipower class."
+    ]
+   ],
+   "end": 192.138
+  },
+  {
+   "start": 192.888,
+   "sents": [
+    [
+     192.888,
+     197.368,
+     "Add up those products over the K returns just before i, and average them."
+    ],
+    [
+     197.648,
+     200.784,
+     "K is the window: how many neighbours feed the yardstick."
+    ],
+    [
+     201.064,
+     207.869,
+     "At five-minute bars, Lee and Mykland recommend K equals 270, and that's what this repo uses."
+    ]
+   ],
+   "end": 207.869
+  },
+  {
+   "start": 209.169,
+   "sents": [
+    [
+     209.169,
+     211.367,
+     "Notice what the window leaves out."
+    ],
+    [
+     211.647,
+     214.249,
+     "It uses only the returns before i."
+    ],
+    [
+     214.529,
+     216.428,
+     "Never r i itself."
+    ]
+   ],
+   "end": 216.428
+  },
+  {
+   "start": 217.178,
+   "sents": [
+    [
+     217.178,
+     219.119,
+     "Why is that so important?"
+    ],
+    [
+     219.399,
+     222.813,
+     "Why must the yardstick leave out the very return it's judging?"
+    ],
+    [
+     223.093,
+     224.714,
+     "Pause and decide."
+    ]
+   ],
+   "end": 224.714,
+   "ask": {
+    "q": "Why does Lee-Mykland's local volatility estimate deliberately leave out the return being tested?",
+    "at": 224.714,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 232.464,
+   "sents": [
+    [
+     232.464,
+     237.968,
+     "Because if a real jump leaked into its own yardstick, the yardstick would swell right around the jump."
+    ],
+    [
+     238.248,
+     241.576,
+     "The jump would then look normal against an inflated measure."
+    ],
+    [
+     241.856,
+     245.483,
+     "The test would blind itself to the very thing it exists to catch."
+    ]
+   ],
+   "end": 245.483
+  },
+  {
+   "start": 246.783,
+   "sents": [
+    [
+     246.783,
+     248.297,
+     "Step two is short."
+    ],
+    [
+     248.577,
+     251.671,
+     "Divide the return being tested by its yardstick."
+    ]
+   ],
+   "end": 251.671
+  },
+  {
+   "start": 252.421,
+   "sents": [
+    [
+     252.421,
+     255.599,
+     "On top, the return r i, the one under suspicion."
+    ]
+   ],
+   "end": 255.599
+  },
+  {
+   "start": 256.349,
+   "sents": [
+    [
+     256.349,
+     260.915,
+     "Underneath, its local yardstick, sigma hat i, built only from its neighbours."
+    ]
+   ],
+   "end": 260.915
+  },
+  {
+   "start": 261.665,
+   "sents": [
+    [
+     261.665,
+     265.739,
+     "So L i says how many typical moves this one return is worth."
+    ],
+    [
+     266.019,
+     270.99,
+     "A large L says: this return is big compared with what has been normal right around it."
+    ],
+    [
+     271.27,
+     275.771,
+     "Back to the friend: L is today's lateness divided by their usual lateness."
+    ]
+   ],
+   "end": 275.771
+  },
+  {
+   "start": 276.521,
+   "sents": [
+    [
+     276.521,
+     281.769,
+     "The hard part, and the reason this needed a whole paper, is deciding how big L must be."
+    ],
+    [
+     282.049,
+     284.993,
+     "Because we compute it at every return in the day."
+    ]
+   ],
+   "end": 284.993
+  },
+  {
+   "start": 286.293,
+   "sents": [
+    [
+     286.293,
+     287.68,
+     "Here's the trap."
+    ],
+    [
+     287.96,
+     290.797,
+     "Flip one coin and get heads: no surprise."
+    ],
+    [
+     291.077,
+     294.619,
+     "Now ask a thousand people to flip a coin ten times each."
+    ]
+   ],
+   "end": 294.619
+  },
+  {
+   "start": 295.369,
+   "sents": [
+    [
+     295.369,
+     298.91,
+     "Someone getting ten heads in a row isn't surprising any more."
+    ],
+    [
+     299.19,
+     303.158,
+     "With a thousand tries, a run that rare is bound to show up somewhere."
+    ]
+   ],
+   "end": 303.158
+  },
+  {
+   "start": 303.908,
+   "sents": [
+    [
+     303.908,
+     306.98,
+     "Testing every return in a day is exactly this."
+    ],
+    [
+     307.26,
+     311.313,
+     "A full day of five-minute bars is 288 tests."
+    ],
+    [
+     311.593,
+     317.183,
+     "Even with no jumps at all, the biggest of 288 ordinary moves will look large."
+    ]
+   ],
+   "end": 317.183
+  },
+  {
+   "start": 317.933,
+   "sents": [
+    [
+     317.933,
+     321.73,
+     "So the bar for \"surprising\" has to rise with the number of tests."
+    ],
+    [
+     322.01,
+     323.546,
+     "It can't stay fixed."
+    ]
+   ],
+   "end": 323.546
+  },
+  {
+   "start": 324.846,
+   "sents": [
+    [
+     324.846,
+     331.971,
+     "Under the no-jump assumption, called the null hypothesis, each L on its own behaves roughly like a standard bell-curve score."
+    ],
+    [
+     332.251,
+     335.046,
+     "But the day's question is about the biggest one."
+    ]
+   ],
+   "end": 335.046
+  },
+  {
+   "start": 335.796,
+   "sents": [
+    [
+     335.796,
+     340.617,
+     "So if each score is roughly bell-shaped, why isn't the day's maximum bell-shaped too?"
+    ],
+    [
+     340.897,
+     342.519,
+     "Pause and decide."
+    ]
+   ],
+   "end": 342.519,
+   "ask": {
+    "q": "Why does the day's biggest |L| follow a different law from the bell curve, even though each single L is roughly normal?",
+    "at": 342.519,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 350.269,
+   "sents": [
+    [
+     350.269,
+     353.021,
+     "Because a maximum is a different kind of number."
+    ],
+    [
+     353.301,
+     363.541,
+     "A result from extreme value theory, the Fisher-Tippett-Gnedenko theorem, says the maximum of many bell-curve draws settles into a Gumbel distribution, not another bell curve."
+    ]
+   ],
+   "end": 363.541
+  },
+  {
+   "start": 364.291,
+   "sents": [
+    [
+     364.291,
+     366.808,
+     "Bell-curve tails thin out very fast."
+    ],
+    [
+     367.088,
+     373.168,
+     "So the biggest value grows, but only slowly, as you add tests: roughly with the square root of the log of n."
+    ],
+    [
+     373.448,
+     376.541,
+     "That slow, known growth is what sets the threshold."
+    ]
+   ],
+   "end": 376.541
+  },
+  {
+   "start": 377.841,
+   "sents": [
+    [
+     377.841,
+     379.249,
+     "Here's the rule."
+    ],
+    [
+     379.529,
+     384.777,
+     "Flag return i if the size of L i beats a critical value built from the Gumbel law."
+    ]
+   ],
+   "end": 384.777
+  },
+  {
+   "start": 385.527,
+   "sents": [
+    [
+     385.527,
+     390.775,
+     "C n is the Gumbel's location: where the day's biggest ordinary score usually lands."
+    ],
+    [
+     391.055,
+     392.805,
+     "S n is its spread."
+    ],
+    [
+     393.085,
+     396.754,
+     "Both depend only on n, the number of returns tested."
+    ]
+   ],
+   "end": 396.754
+  },
+  {
+   "start": 397.504,
+   "sents": [
+    [
+     397.504,
+     401.557,
+     "The last piece comes from alpha, the false-alarm rate you choose per day."
+    ],
+    [
+     401.837,
+     408.237,
+     "With alpha 1%, about one day in a hundred with no jumps at all would still show one, purely by chance."
+    ],
+    [
+     408.517,
+     410.736,
+     "This repo uses 1%."
+    ]
+   ],
+   "end": 410.736
+  },
+  {
+   "start": 411.486,
+   "sents": [
+    [
+     411.486,
+     418.569,
+     "The exact formula has a few logs and a constant, root two over pi, which corrects a small bias in the bipower average."
+    ],
+    [
+     418.849,
+     420.875,
+     "The full lesson writes it out."
+    ],
+    [
+     421.155,
+     423.182,
+     "What matters is what it gives."
+    ]
+   ],
+   "end": 423.182
+  },
+  {
+   "start": 423.932,
+   "sents": [
+    [
+     423.932,
+     426.961,
+     "For 10 returns, the bar is 4.80."
+    ],
+    [
+     427.241,
+     429.908,
+     "For 78, it's 5.10."
+    ],
+    [
+     430.188,
+     435.287,
+     "For a full day of 288 five-minute bars, it's 5.40."
+    ],
+    [
+     435.567,
+     437.551,
+     "More tests, a higher bar."
+    ]
+   ],
+   "end": 437.551
+  },
+  {
+   "start": 438.301,
+   "sents": [
+    [
+     438.301,
+     443.335,
+     "You'll often hear a rule of thumb: anything past about 4 or 5 is probably a jump."
+    ],
+    [
+     443.615,
+     445.386,
+     "That isn't arbitrary."
+    ],
+    [
+     445.666,
+     449.613,
+     "It's roughly where this curve happens to land for common sample sizes."
+    ],
+    [
+     449.893,
+     453.754,
+     "But it's a simplification riding on that coincidence, not the rule."
+    ],
+    [
+     454.034,
+     456.082,
+     "The real bar moves with n."
+    ]
+   ],
+   "end": 456.082
+  },
+  {
+   "start": 457.382,
+   "sents": [
+    [
+     457.382,
+     460.241,
+     "Now the problem a plain test walks straight into."
+    ],
+    [
+     460.521,
+     461.929,
+     "Back to our friend."
+    ],
+    [
+     462.209,
+     467.137,
+     "Suppose they're always 25 minutes late to breakfast, and always on time for dinner."
+    ]
+   ],
+   "end": 467.137
+  },
+  {
+   "start": 467.887,
+   "sents": [
+    [
+     467.887,
+     473.135,
+     "If you average the whole day into one yardstick, you'd call them suspiciously late at breakfast."
+    ],
+    [
+     473.415,
+     475.911,
+     "And a little lateness at dinner would hide."
+    ],
+    [
+     476.191,
+     479.433,
+     "Neither is unusual once you condition on the time."
+    ]
+   ],
+   "end": 479.433
+  },
+  {
+   "start": 480.183,
+   "sents": [
+    [
+     480.183,
+     482.914,
+     "Intraday volatility does exactly this."
+    ],
+    [
+     483.194,
+     489.189,
+     "It has a well-documented U-shape: busy at the open, quiet in the middle of the session, busy again into the close."
+    ]
+   ],
+   "end": 489.189
+  },
+  {
+   "start": 489.939,
+   "sents": [
+    [
+     489.939,
+     494.845,
+     "A plain test with a wide window blends this all together into one flat yardstick."
+    ],
+    [
+     495.125,
+     499.328,
+     "In the toy session, that's the session average, 10.2 basis points."
+    ]
+   ],
+   "end": 499.328
+  },
+  {
+   "start": 500.078,
+   "sents": [
+    [
+     500.078,
+     502.318,
+     "So which way does each error run?"
+    ],
+    [
+     502.598,
+     505.179,
+     "At the open, and at midday, what goes wrong?"
+    ],
+    [
+     505.459,
+     507.081,
+     "Pause and decide."
+    ]
+   ],
+   "end": 507.081,
+   "ask": {
+    "q": "Against one flat yardstick, what goes wrong at the busy open, and what goes wrong in the quiet middle?",
+    "at": 507.081,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 516.381,
+   "sents": [
+    [
+     516.381,
+     520.925,
+     "At the open and close, the flat yardstick is too small for what's normal there."
+    ],
+    [
+     521.205,
+     525.493,
+     "So a perfectly ordinary big open bar looks huge, and gets flagged."
+    ],
+    [
+     525.773,
+     527.266,
+     "A false alarm."
+    ]
+   ],
+   "end": 527.266
+  },
+  {
+   "start": 528.016,
+   "sents": [
+    [
+     528.016,
+     531.067,
+     "In the quiet middle, the flat yardstick is too big."
+    ],
+    [
+     531.347,
+     535.656,
+     "So a genuine jump, which only needs to be big for midday, hides underneath."
+    ],
+    [
+     535.936,
+     536.981,
+     "A miss."
+    ]
+   ],
+   "end": 536.981
+  },
+  {
+   "start": 537.731,
+   "sents": [
+    [
+     537.731,
+     539.843,
+     "Here's how big that swing is."
+    ],
+    [
+     540.123,
+     543.558,
+     "The standard bar of 5.40 never changes."
+    ],
+    [
+     543.838,
+     551.155,
+     "But in raw size, at the open's typical 18 basis points, a move needs about 97 basis points to clear it."
+    ]
+   ],
+   "end": 551.155
+  },
+  {
+   "start": 551.905,
+   "sents": [
+    [
+     551.905,
+     556.94,
+     "At midday's typical 4 basis points, it needs only about 21.6."
+    ],
+    [
+     557.22,
+     561.231,
+     "Against the flat 10.2, it needs about 55, everywhere."
+    ],
+    [
+     561.511,
+     566.908,
+     "So a plain test misses every midday jump between 22 and 55 basis points."
+    ]
+   ],
+   "end": 566.908
+  },
+  {
+   "start": 568.208,
+   "sents": [
+    [
+     568.208,
+     571.067,
+     "Boudt, Croux and Laurent's fix is simple to say."
+    ],
+    [
+     571.347,
+     575.912,
+     "Before testing, divide every return by its own time of day's typical size."
+    ]
+   ],
+   "end": 575.912
+  },
+  {
+   "start": 576.662,
+   "sents": [
+    [
+     576.662,
+     583.787,
+     "f is the periodicity factor for that time of day: how big returns typically run then, relative to the session average."
+    ],
+    [
+     584.067,
+     588.121,
+     "A factor of 1.8 means 1.8 times the average."
+    ],
+    [
+     588.401,
+     591.046,
+     "A factor of 0.5 means half."
+    ]
+   ],
+   "end": 591.046
+  },
+  {
+   "start": 591.796,
+   "sents": [
+    [
+     591.796,
+     596.319,
+     "The result, r tilde, is the deseasonalised return: the clock taken out."
+    ],
+    [
+     596.599,
+     601.228,
+     "That is what goes into the same Lee-Mykland test, yardstick and threshold and all."
+    ]
+   ],
+   "end": 601.228
+  },
+  {
+   "start": 601.978,
+   "sents": [
+    [
+     601.978,
+     604.538,
+     "Think of grading how loud a classroom is."
+    ],
+    [
+     604.818,
+     610.194,
+     "Grade recess against typical recess noise, and nap time against typical nap-time quiet."
+    ],
+    [
+     610.474,
+     613.461,
+     "Then ask whether a moment was unusually loud."
+    ]
+   ],
+   "end": 613.461
+  },
+  {
+   "start": 614.211,
+   "sents": [
+    [
+     614.211,
+     616.6,
+     "Estimating the factor takes some care."
+    ],
+    [
+     616.88,
+     622.917,
+     "The obvious way is the standard deviation of returns in each time slot, across many past days."
+    ],
+    [
+     623.197,
+     630.173,
+     "But that's the same contamination problem again, one level up: any jumps that landed in that slot would inflate its factor."
+    ]
+   ],
+   "end": 630.173
+  },
+  {
+   "start": 630.923,
+   "sents": [
+    [
+     630.923,
+     637.601,
+     "So the paper uses a weighted standard deviation, WSD: a spread that turns down the weight on outliers."
+    ],
+    [
+     637.881,
+     641.763,
+     "It's computed in each time slot across many historical days."
+    ]
+   ],
+   "end": 641.763
+  },
+  {
+   "start": 642.513,
+   "sents": [
+    [
+     642.513,
+     646.289,
+     "Then the factors are rescaled so they average 1 across the session."
+    ],
+    [
+     646.569,
+     649.556,
+     "Busy times sit above 1, quiet times below."
+    ]
+   ],
+   "end": 649.556
+  },
+  {
+   "start": 650.856,
+   "sents": [
+    [
+     650.856,
+     653.48,
+     "Let's see it work on the lesson's toy session."
+    ],
+    [
+     653.76,
+     661.632,
+     "Ten bars, with a U-shaped typical size: 18, 14, 9, 6, 4, then 4, 6, 9, 14, 18 basis points."
+    ],
+    [
+     661.912,
+     664.835,
+     "A basis point is one hundredth of a percent."
+    ]
+   ],
+   "end": 664.835
+  },
+  {
+   "start": 665.585,
+   "sents": [
+    [
+     665.585,
+     670.854,
+     "Every bar's actual return equals its own typical size, with alternating signs."
+    ],
+    [
+     671.134,
+     672.371,
+     "Except two."
+    ]
+   ],
+   "end": 672.371
+  },
+  {
+   "start": 673.121,
+   "sents": [
+    [
+     673.121,
+     676.044,
+     "Bar 1, the open, moves plus 55."
+    ],
+    [
+     676.324,
+     679.737,
+     "A big open bar, but nowhere near unheard of for an open."
+    ]
+   ],
+   "end": 679.737
+  },
+  {
+   "start": 680.487,
+   "sents": [
+    [
+     680.487,
+     684.007,
+     "Bar 6, deep in the quiet middle, moves plus 25."
+    ],
+    [
+     684.287,
+     689.45,
+     "That's the session's one genuine jump, planted exactly where ordinary moves are smallest."
+    ]
+   ],
+   "end": 689.45
+  },
+  {
+   "start": 690.75,
+   "sents": [
+    [
+     690.75,
+     693.523,
+     "First, the plain test on the raw returns."
+    ],
+    [
+     693.803,
+     697.473,
+     "With only 10 tests, the Gumbel bar is 4.80."
+    ]
+   ],
+   "end": 697.473
+  },
+  {
+   "start": 698.223,
+   "sents": [
+    [
+     698.223,
+     699.311,
+     "Bar 1."
+    ],
+    [
+     699.591,
+     705.457,
+     "Its yardstick, from the bipower pairs of the other nine bars, is 10.52 basis points."
+    ],
+    [
+     705.737,
+     710.153,
+     "55 divided by 10.52 is 5.23."
+    ],
+    [
+     710.433,
+     712.887,
+     "Over 4.80, so it's flagged."
+    ],
+    [
+     713.167,
+     715.833,
+     "A false alarm: it was just a busy open."
+    ]
+   ],
+   "end": 715.833
+  },
+  {
+   "start": 716.583,
+   "sents": [
+    [
+     716.583,
+     717.607,
+     "Bar 6."
+    ],
+    [
+     717.887,
+     722.73,
+     "Its yardstick is 14.17, far bigger than midday's usual 4."
+    ],
+    [
+     723.01,
+     728.109,
+     "25 divided by 14.17 is only 1.76."
+    ],
+    [
+     728.389,
+     730.181,
+     "The real jump is missed."
+    ]
+   ],
+   "end": 730.181
+  },
+  {
+   "start": 730.931,
+   "sents": [
+    [
+     730.931,
+     733.96,
+     "Both verdicts are wrong, and both for the same reason."
+    ],
+    [
+     734.24,
+     740.384,
+     "The whole-day yardstick doesn't know the open is supposed to run hot, or that midday is supposed to be quiet."
+    ]
+   ],
+   "end": 740.384
+  },
+  {
+   "start": 741.684,
+   "sents": [
+    [
+     741.684,
+     742.985,
+     "Now the fix."
+    ],
+    [
+     743.265,
+     746.572,
+     "The session's average typical size is 10.2."
+    ],
+    [
+     746.852,
+     752.484,
+     "So bar 1's factor is 18 over 10.2, which is 1.7647."
+    ],
+    [
+     752.764,
+     757.457,
+     "Bar 6's is 4 over 10.2, which is 0.3922."
+    ]
+   ],
+   "end": 757.457
+  },
+  {
+   "start": 758.207,
+   "sents": [
+    [
+     758.207,
+     760.661,
+     "Divide each return by its factor."
+    ],
+    [
+     760.941,
+     766.935,
+     "Every ordinary bar becomes exactly 10.2, because each already matched its own typical size."
+    ],
+    [
+     767.215,
+     770.053,
+     "Bar 1 becomes 31.17."
+    ],
+    [
+     770.333,
+     774.279,
+     "Bar 6 becomes 63.75: still enormous."
+    ]
+   ],
+   "end": 774.279
+  },
+  {
+   "start": 775.029,
+   "sents": [
+    [
+     775.029,
+     778.251,
+     "Bar 1's new yardstick is 15.51."
+    ],
+    [
+     778.531,
+     784.227,
+     "So L is 31.17 over 15.51, which is 2.01."
+    ],
+    [
+     784.507,
+     786.085,
+     "Cleared, comfortably."
+    ]
+   ],
+   "end": 786.085
+  },
+  {
+   "start": 786.835,
+   "sents": [
+    [
+     786.835,
+     789.886,
+     "Bar 6's yardstick is 11.60."
+    ],
+    [
+     790.166,
+     795.947,
+     "L is 63.75 over 11.60, which is 5.50."
+    ],
+    [
+     796.227,
+     798.574,
+     "Above 4.80: flagged."
+    ],
+    [
+     798.854,
+     801.457,
+     "The plain test got both bars backwards."
+    ],
+    [
+     801.737,
+     804.169,
+     "The corrected test gets both right."
+    ]
+   ],
+   "end": 804.169
+  },
+  {
+   "start": 805.469,
+   "sents": [
+    [
+     805.469,
+     807.986,
+     "Try one from the lesson's practice rounds."
+    ],
+    [
+     808.266,
+     812.191,
+     "A full day of five-minute bars, so the bar is 5.40."
+    ],
+    [
+     812.471,
+     816.055,
+     "The session's average typical move is 12 basis points."
+    ]
+   ],
+   "end": 816.055
+  },
+  {
+   "start": 816.805,
+   "sents": [
+    [
+     816.805,
+     822.139,
+     "A midday bar whose typical move is 4.8 basis points jumps plus 28."
+    ],
+    [
+     822.419,
+     824.851,
+     "Its yardstick is 12.5."
+    ],
+    [
+     825.131,
+     829.483,
+     "So the factor is 4.8 over 12, which is 0.40."
+    ],
+    [
+     829.763,
+     832.963,
+     "Divide, and the deseasonalised return is 70."
+    ],
+    [
+     833.243,
+     835.611,
+     "Is L above 5.40?"
+    ],
+    [
+     835.891,
+     837.576,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 837.576,
+   "ask": {
+    "q": "Factor 0.40, deseasonalised return 70, yardstick 12.5. What is L, and does it clear 5.40?",
+    "at": 837.576,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 846.326,
+   "sents": [
+    [
+     846.326,
+     850.465,
+     "70 divided by 12.5 is 5.60."
+    ],
+    [
+     850.745,
+     853.433,
+     "It clears 5.40, so it's flagged."
+    ],
+    [
+     853.713,
+     860.155,
+     "The plain read, 28 divided by 12.5, is only 2.24, and would have waved it through."
+    ]
+   ],
+   "end": 860.155
+  },
+  {
+   "start": 861.455,
+   "sents": [
+    [
+     861.455,
+     865.039,
+     "Unusually, this repo has a working version of both pieces."
+    ],
+    [
+     865.319,
+     868.69,
+     "It's a file called jump_detect_lm.py."
+    ]
+   ],
+   "end": 868.69
+  },
+  {
+   "start": 869.44,
+   "sents": [
+    [
+     869.44,
+     873.899,
+     "One function builds the yardstick from the K returns strictly before each one."
+    ],
+    [
+     874.179,
+     880.856,
+     "Another builds the Gumbel critical value, with the root two over pi constant folded in, just as the paper does."
+    ]
+   ],
+   "end": 880.856
+  },
+  {
+   "start": 881.606,
+   "sents": [
+    [
+     881.606,
+     884.059,
+     "A third is the time-of-day fix."
+    ],
+    [
+     884.339,
+     889.566,
+     "It uses 30-minute slots, 48 a day, with a median absolute return per slot."
+    ],
+    [
+     889.846,
+     895.03,
+     "That's a simpler stand-in, in the same spirit as the paper's weighted standard deviation."
+    ]
+   ],
+   "end": 895.03
+  },
+  {
+   "start": 895.78,
+   "sents": [
+    [
+     895.78,
+     902.543,
+     "The factors are fitted only on the first 60% of each instrument's history, and applied unchanged after that."
+    ],
+    [
+     902.823,
+     906.3,
+     "So the correction never peeks at the data it later judges."
+    ]
+   ],
+   "end": 906.3
+  },
+  {
+   "start": 907.05,
+   "sents": [
+    [
+     907.05,
+     915.285,
+     "The settings: five-minute bars, K equals 270, and alpha 1%, a stated false-alarm rate of 1% per day."
+    ],
+    [
+     915.565,
+     917.89,
+     "Two other modules use its output."
+    ]
+   ],
+   "end": 917.89
+  },
+  {
+   "start": 919.19,
+   "sents": [
+    [
+     919.19,
+     921.238,
+     "The first draft had two bugs."
+    ],
+    [
+     921.518,
+     923.95,
+     "Neither showed up in the overall numbers."
+    ],
+    [
+     924.23,
+     928.39,
+     "Both were caught only by plotting when in the day the detections landed."
+    ]
+   ],
+   "end": 928.39
+  },
+  {
+   "start": 929.14,
+   "sents": [
+    [
+     929.14,
+     932.596,
+     "Bug one: the yardstick window was rebuilt fresh each day."
+    ],
+    [
+     932.876,
+     939.468,
+     "With K equals 270 five-minute bars, it couldn't fill until about 11 hours into the session."
+    ],
+    [
+     939.748,
+     942.969,
+     "So the detector was blind to a London-open jump."
+    ]
+   ],
+   "end": 942.969
+  },
+  {
+   "start": 943.719,
+   "sents": [
+    [
+     943.719,
+     950.397,
+     "The fix: run the window continuously across the instrument's whole history, then map detections back to days afterwards."
+    ]
+   ],
+   "end": 950.397
+  },
+  {
+   "start": 951.147,
+   "sents": [
+    [
+     951.147,
+     954.261,
+     "Bug two: the time-of-day correction was simply missing."
+    ],
+    [
+     954.541,
+     957.507,
+     "The file's own self-test measures the damage."
+    ],
+    [
+     957.787,
+     963.781,
+     "Synthetic data, no jumps at all, with a busy window three times as volatile planted in each day."
+    ]
+   ],
+   "end": 963.781
+  },
+  {
+   "start": 964.531,
+   "sents": [
+    [
+     964.531,
+     968.009,
+     "The raw detector flagged 1,020 false jumps."
+    ],
+    [
+     968.289,
+     970.358,
+     "Deseasonalised, just 3."
+    ],
+    [
+     970.638,
+     973.689,
+     "That's the whole case for the correction, in one picture."
+    ]
+   ],
+   "end": 973.689
+  },
+  {
+   "start": 974.989,
+   "sents": [
+    [
+     974.989,
+     976.973,
+     "A scenario from the lesson."
+    ],
+    [
+     977.253,
+     981.391,
+     "You clean jumps out of your realized volatility before forecasting it."
+    ],
+    [
+     981.671,
+     989.885,
+     "Your detector runs the plain test on five-minute bars, with the 5.40 bar and one whole-session yardstick of about 10.2."
+    ]
+   ],
+   "end": 989.885
+  },
+  {
+   "start": 990.635,
+   "sents": [
+    [
+     990.635,
+     997.035,
+     "This morning it flagged a 60 basis point opening bar, L equals 5.88, as it does most mornings."
+    ],
+    [
+     997.315,
+     999.811,
+     "The open's typical move is 18."
+    ],
+    [
+     1000.091,
+     1006.0,
+     "Do you trust the flag, add the time-of-day correction, raise the bar to 6, or switch to one-minute bars?"
+    ],
+    [
+     1006.28,
+     1007.901,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1007.901,
+   "ask": {
+    "q": "Trust the flag, add the time-of-day correction, raise the threshold to 6, or switch to 1-minute bars?",
+    "at": 1007.901,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1016.651,
+   "sents": [
+    [
+     1016.651,
+     1018.038,
+     "Add the correction."
+    ],
+    [
+     1018.318,
+     1024.547,
+     "Against the open's own 18, the move scores about 3.33, nowhere near 5.40."
+    ],
+    [
+     1024.827,
+     1030.353,
+     "Trusting the flag would strip ordinary open bars every morning, and bias your forecast low."
+    ]
+   ],
+   "end": 1030.353
+  },
+  {
+   "start": 1031.103,
+   "sents": [
+    [
+     1031.103,
+     1036.052,
+     "Raising the bar to 6 stops this one false alarm, but makes the midday misses worse."
+    ],
+    [
+     1036.332,
+     1041.708,
+     "And one-minute bars with the same settings add noise and break the false-alarm rate you chose."
+    ],
+    [
+     1041.988,
+     1044.271,
+     "Fix the yardstick, not the threshold."
+    ]
+   ],
+   "end": 1044.271
+  },
+  {
+   "start": 1045.571,
+   "sents": [
+    [
+     1045.571,
+     1049.005,
+     "Two limits to keep in view every time this test is used."
+    ],
+    [
+     1049.285,
+     1052.101,
+     "First: the settings belong to one bar size."
+    ]
+   ],
+   "end": 1052.101
+  },
+  {
+   "start": 1052.851,
+   "sents": [
+    [
+     1052.851,
+     1056.606,
+     "K, n and the critical value are all tied to the bar size."
+    ],
+    [
+     1056.886,
+     1065.526,
+     "K equals 270 was chosen for five-minute bars, partly because one-minute FX returns carry extra microstructure noise."
+    ],
+    [
+     1065.806,
+     1074.062,
+     "That's the bid-ask flicker, measured in this repo at roughly 1.05 to 1.19 times the five-minute realized variance."
+    ]
+   ],
+   "end": 1074.062
+  },
+  {
+   "start": 1074.812,
+   "sents": [
+    [
+     1074.812,
+     1077.436,
+     "Second: a flag says nothing about why."
+    ],
+    [
+     1077.716,
+     1081.087,
+     "It says the return was implausibly large for that moment."
+    ],
+    [
+     1081.367,
+     1087.809,
+     "It can't tell a data release everyone was watching from a thin-liquidity flash move nobody was positioned for."
+    ]
+   ],
+   "end": 1087.809
+  },
+  {
+   "start": 1088.559,
+   "sents": [
+    [
+     1088.559,
+     1092.975,
+     "Suppose the detector flags a jump on a day with a major scheduled release."
+    ],
+    [
+     1093.255,
+     1095.431,
+     "Does that prove the release caused it?"
+    ],
+    [
+     1095.711,
+     1097.333,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1097.333,
+   "ask": {
+    "q": "The detector flags a jump on a day with a major release. Does the statistic prove the release caused it?",
+    "at": 1097.333,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1105.083,
+   "sents": [
+    [
+     1105.083,
+     1105.936,
+     "No."
+    ],
+    [
+     1106.216,
+     1113.789,
+     "In this repo's own checks, jump days are only 1.15 to 1.31 times more likely on major-event days."
+    ],
+    [
+     1114.069,
+     1119.445,
+     "And roughly a quarter to a third of a day's first jump lands within 5 minutes of a release."
+    ],
+    [
+     1119.725,
+     1123.48,
+     "That still leaves many jumps with no calendar explanation at all."
+    ]
+   ],
+   "end": 1123.48
+  },
+  {
+   "start": 1124.78,
+   "sents": [
+    [
+     1124.78,
+     1126.977,
+     "So what did our own tests find?"
+    ],
+    [
+     1127.257,
+     1131.46,
+     "The headline: jumps here describe the volatility regime, not direction."
+    ]
+   ],
+   "end": 1131.46
+  },
+  {
+   "start": 1132.21,
+   "sents": [
+    [
+     1132.21,
+     1134.279,
+     "The measurement itself held up."
+    ],
+    [
+     1134.559,
+     1136.927,
+     "Jumps are real and identifiable."
+    ],
+    [
+     1137.207,
+     1141.559,
+     "But splitting moves into jumps and diffusion didn't predict what comes next."
+    ],
+    [
+     1141.839,
+     1146.618,
+     "So use it to describe what kind of move just happened, not to forecast the next one."
+    ]
+   ],
+   "end": 1146.618
+  },
+  {
+   "start": 1147.368,
+   "sents": [
+    [
+     1147.368,
+     1156.328,
+     "After a five-minute Lee-Mykland burst, 8,385 first bursts across 34 markets, no follow and no fade paid after costs."
+    ],
+    [
+     1156.608,
+     1159.232,
+     "A burst is a description, not an entry."
+    ]
+   ],
+   "end": 1159.232
+  },
+  {
+   "start": 1159.982,
+   "sents": [
+    [
+     1159.982,
+     1164.462,
+     "The lesson says detected jumps are close to independent from day to day."
+    ],
+    [
+     1164.742,
+     1170.993,
+     "The evidence book now adds a small refinement: burst days follow burst days a little more than the calendar says."
+    ],
+    [
+     1171.273,
+     1175.39,
+     "That's description only, and the lesson's box is slightly behind on it."
+    ]
+   ],
+   "end": 1175.39
+  },
+  {
+   "start": 1176.14,
+   "sents": [
+    [
+     1176.14,
+     1181.367,
+     "And a jump-driven big day carries slightly less into tomorrow than a smooth one, a few percent."
+    ],
+    [
+     1181.647,
+     1187.62,
+     "That fits the lesson's point that jumps tell you something about how fast volatility calms down afterwards."
+    ],
+    [
+     1187.9,
+     1190.396,
+     "It doesn't mean widen tomorrow's lines."
+    ]
+   ],
+   "end": 1190.396
+  },
+  {
+   "start": 1191.146,
+   "sents": [
+    [
+     1191.146,
+     1193.407,
+     "None of this is a trading signal."
+    ],
+    [
+     1193.687,
+     1197.015,
+     "It's measurement: what kind of day it was, and when the jump came."
+    ]
+   ],
+   "end": 1197.015
+  },
+  {
+   "start": 1198.315,
+   "sents": [
+    [
+     1198.315,
+     1199.531,
+     "Let's recap."
+    ],
+    [
+     1199.811,
+     1202.649,
+     "Lee-Mykland tests one return at a time."
+    ],
+    [
+     1202.929,
+     1210.182,
+     "It divides the return by a local bipower yardstick that leaves that return out, so a jump can't hide inside its own measure."
+    ]
+   ],
+   "end": 1210.182
+  },
+  {
+   "start": 1210.932,
+   "sents": [
+    [
+     1210.932,
+     1214.601,
+     "The day's biggest score follows a Gumbel law, not a bell curve."
+    ],
+    [
+     1214.881,
+     1222.988,
+     "So the bar rises with the number of tests: 4.80 for 10 returns, 5.40 for a full day of 288."
+    ]
+   ],
+   "end": 1222.988
+  },
+  {
+   "start": 1223.738,
+   "sents": [
+    [
+     1223.738,
+     1226.49,
+     "And volatility is U-shaped through the day."
+    ],
+    [
+     1226.77,
+     1236.285,
+     "Divide each return by its own time of day's typical size first, the Boudt-Croux-Laurent fix, and the false alarms at the open and the misses at midday are fixed together."
+    ]
+   ],
+   "end": 1236.285
+  },
+  {
+   "start": 1237.035,
+   "sents": [
+    [
+     1237.035,
+     1239.296,
+     "That completes the four-part toolkit."
+    ],
+    [
+     1239.576,
+     1242.221,
+     "Merton models the possibility of jumps."
+    ],
+    [
+     1242.501,
+     1247.707,
+     "Realized variance, HAR-RV and bipower variation measure them in total."
+    ],
+    [
+     1247.987,
+     1250.376,
+     "And this test pins down the exact one."
+    ],
+    [
+     1250.656,
+     1254.475,
+     "The full lesson has the live calculator and more practice rounds."
+    ],
+    [
+     1254.755,
+     1256.184,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1256.184
+  }
+ ]
+}

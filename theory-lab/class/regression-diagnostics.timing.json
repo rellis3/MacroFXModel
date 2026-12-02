@@ -1,0 +1,2085 @@
+{
+ "slug": "regression-diagnostics",
+ "hash": "9372fda8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1184.405,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.477,
+     "Here's a puzzle to start."
+    ],
+    [
+     4.757,
+     7.317,
+     "You guess someone's height from their shoe size."
+    ],
+    [
+     7.597,
+     9.411,
+     "Big feet, taller person."
+    ],
+    [
+     9.691,
+     12.208,
+     "That guess is a line through some data."
+    ]
+   ],
+   "end": 12.208
+  },
+  {
+   "start": 12.958,
+   "sents": [
+    [
+     12.958,
+     15.966,
+     "The first thing a regression hands you is the slope."
+    ],
+    [
+     16.246,
+     19.574,
+     "For every extra shoe size, about this much more height."
+    ],
+    [
+     19.854,
+     21.539,
+     "That's the guess itself."
+    ]
+   ],
+   "end": 21.539
+  },
+  {
+   "start": 22.289,
+   "sents": [
+    [
+     22.289,
+     27.217,
+     "The second thing is a claim about the guess: and I'm ninety-nine percent sure it isn't zero."
+    ],
+    [
+     27.497,
+     30.953,
+     "That's the standard error, the t-statistic and the p-value."
+    ]
+   ],
+   "end": 30.953
+  },
+  {
+   "start": 31.703,
+   "sents": [
+    [
+     31.703,
+     33.837,
+     "Those two break in different ways."
+    ],
+    [
+     34.117,
+     37.039,
+     "The slope barely cares how clean your data was."
+    ],
+    [
+     37.319,
+     41.479,
+     "The confidence claim only holds if the data followed certain rules."
+    ],
+    [
+     41.759,
+     44.319,
+     "This class is about checking those rules."
+    ]
+   ],
+   "end": 44.319
+  },
+  {
+   "start": 45.619,
+   "sents": [
+    [
+     45.619,
+     47.134,
+     "First, one word."
+    ],
+    [
+     47.414,
+     51.083,
+     "Each data point sits a little above or below the fitted line."
+    ],
+    [
+     51.363,
+     55.481,
+     "That gap is the residual, the leftover: what the line didn't explain."
+    ]
+   ],
+   "end": 55.481
+  },
+  {
+   "start": 56.231,
+   "sents": [
+    [
+     56.231,
+     61.287,
+     "The software's confidence number quietly assumes three promises about those leftovers."
+    ],
+    [
+     61.567,
+     63.828,
+     "One: they have the same spread everywhere."
+    ]
+   ],
+   "end": 63.828
+  },
+  {
+   "start": 64.578,
+   "sents": [
+    [
+     64.578,
+     66.199,
+     "Two: they aren't sticky."
+    ],
+    [
+     66.479,
+     69.53,
+     "Today's leftover tells you nothing about tomorrow's."
+    ]
+   ],
+   "end": 69.53
+  },
+  {
+   "start": 70.28,
+   "sents": [
+    [
+     70.28,
+     73.779,
+     "Three: in a small sample, their shape is roughly a bell curve."
+    ],
+    [
+     74.059,
+     79.115,
+     "Break any promise and the printed standard error is the wrong number, most often too small."
+    ]
+   ],
+   "end": 79.115
+  },
+  {
+   "start": 80.415,
+   "sents": [
+    [
+     80.415,
+     83.785,
+     "So we ask the leftovers three questions, one test each."
+    ],
+    [
+     84.065,
+     86.412,
+     "They should look like structureless noise."
+    ],
+    [
+     86.692,
+     88.591,
+     "Not small, just patternless."
+    ]
+   ],
+   "end": 88.591
+  },
+  {
+   "start": 89.341,
+   "sents": [
+    [
+     89.341,
+     91.879,
+     "Durbin-Watson asks: are they sticky?"
+    ],
+    [
+     92.159,
+     96.405,
+     "Do they move in slow waves, a run of positives, then a run of negatives?"
+    ]
+   ],
+   "end": 96.405
+  },
+  {
+   "start": 97.155,
+   "sents": [
+    [
+     97.155,
+     99.693,
+     "Breusch-Pagan asks: do they fan out?"
+    ],
+    [
+     99.973,
+     103.536,
+     "Tight in one part of the data, wide and scattered in another?"
+    ]
+   ],
+   "end": 103.536
+  },
+  {
+   "start": 104.286,
+   "sents": [
+    [
+     104.286,
+     109.299,
+     "Jarque-Bera asks: is the overall shape lopsided, with a heavy tail on one side?"
+    ]
+   ],
+   "end": 109.299
+  },
+  {
+   "start": 110.049,
+   "sents": [
+    [
+     110.049,
+     112.289,
+     "Same object, three different angles."
+    ],
+    [
+     112.569,
+     118.82,
+     "Any pattern left in the leftovers is information the model missed, and it quietly corrupts the confidence number."
+    ]
+   ],
+   "end": 118.82
+  },
+  {
+   "start": 120.12,
+   "sents": [
+    [
+     120.12,
+     121.677,
+     "Start with stickiness."
+    ],
+    [
+     121.957,
+     123.728,
+     "Think of throwing darts."
+    ],
+    [
+     124.008,
+     127.656,
+     "If you overshoot today, are you likely to overshoot again tomorrow?"
+    ]
+   ],
+   "end": 127.656
+  },
+  {
+   "start": 128.406,
+   "sents": [
+    [
+     128.406,
+     131.926,
+     "If your misses are independent, they bounce around at random."
+    ],
+    [
+     132.206,
+     134.617,
+     "Up, down, down, up, with no memory."
+    ]
+   ],
+   "end": 134.617
+  },
+  {
+   "start": 135.367,
+   "sents": [
+    [
+     135.367,
+     137.436,
+     "If they're sticky, they drift."
+    ],
+    [
+     137.716,
+     140.532,
+     "A run above zero, then a long run below."
+    ],
+    [
+     140.812,
+     144.119,
+     "Whatever threw you off today is still throwing you off tomorrow."
+    ]
+   ],
+   "end": 144.119
+  },
+  {
+   "start": 144.869,
+   "sents": [
+    [
+     144.869,
+     148.047,
+     "Both pictures are simulated, a hundred days each."
+    ],
+    [
+     148.327,
+     151.634,
+     "Durbin-Watson is the number that tells these two apart."
+    ]
+   ],
+   "end": 151.634
+  },
+  {
+   "start": 152.934,
+   "sents": [
+    [
+     152.934,
+     154.534,
+     "Here's how it's built."
+    ],
+    [
+     154.814,
+     157.331,
+     "Line up the leftovers in time order."
+    ],
+    [
+     157.611,
+     160.171,
+     "e one, e two, all the way to e n."
+    ]
+   ],
+   "end": 160.171
+  },
+  {
+   "start": 160.921,
+   "sents": [
+    [
+     160.921,
+     165.615,
+     "On top: take each leftover, subtract yesterday's, square it, and add them all up."
+    ],
+    [
+     165.895,
+     169.393,
+     "That measures how much the misses change from one day to the next."
+    ]
+   ],
+   "end": 169.393
+  },
+  {
+   "start": 170.143,
+   "sents": [
+    [
+     170.143,
+     173.258,
+     "On the bottom: square every leftover and add them up."
+    ],
+    [
+     173.538,
+     175.97,
+     "That's how big the misses are overall."
+    ]
+   ],
+   "end": 175.97
+  },
+  {
+   "start": 176.72,
+   "sents": [
+    [
+     176.72,
+     180.475,
+     "So Durbin-Watson is a ratio: change, compared with size."
+    ],
+    [
+     180.755,
+     185.811,
+     "Sticky misses barely change from day to day, so the top is small and the ratio is small."
+    ]
+   ],
+   "end": 185.811
+  },
+  {
+   "start": 187.111,
+   "sents": [
+    [
+     187.111,
+     188.625,
+     "Let's compute one."
+    ],
+    [
+     188.905,
+     193.812,
+     "Here are six leftovers: two, one, a half, minus a half, minus one, minus two."
+    ],
+    [
+     194.092,
+     195.585,
+     "They drift downhill."
+    ]
+   ],
+   "end": 195.585
+  },
+  {
+   "start": 196.335,
+   "sents": [
+    [
+     196.335,
+     203.631,
+     "Now the very same six numbers, shuffled so they flip sign every day: two, minus two, one, minus one, a half, minus a half."
+    ]
+   ],
+   "end": 203.631
+  },
+  {
+   "start": 204.381,
+   "sents": [
+    [
+     204.381,
+     208.285,
+     "The bottom of the ratio is identical for both: ten and a half."
+    ],
+    [
+     208.565,
+     211.104,
+     "So which one has the smaller Durbin-Watson?"
+    ],
+    [
+     211.384,
+     213.005,
+     "Pause and decide."
+    ]
+   ],
+   "end": 213.005,
+   "ask": {
+    "q": "Same six misses. Which order gives the smaller Durbin-Watson: drifting or zig-zag?",
+    "at": 213.005,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 221.755,
+   "sents": [
+    [
+     221.755,
+     223.099,
+     "The drifting one."
+    ],
+    [
+     223.379,
+     230.163,
+     "Its day-to-day changes are small, adding to three and a half, so DW is 0.33, close to zero."
+    ],
+    [
+     230.443,
+     237.078,
+     "The zig-zag's changes add to 32.25, so DW is 3.07, close to four."
+    ]
+   ],
+   "end": 237.078
+  },
+  {
+   "start": 237.828,
+   "sents": [
+    [
+     237.828,
+     239.791,
+     "Same misses, same size."
+    ],
+    [
+     240.071,
+     244.252,
+     "Only the order changed, and that's exactly what Durbin-Watson reads."
+    ]
+   ],
+   "end": 244.252
+  },
+  {
+   "start": 245.552,
+   "sents": [
+    [
+     245.552,
+     247.643,
+     "Why does two mean no stickiness?"
+    ],
+    [
+     247.923,
+     249.459,
+     "Open up the top."
+    ],
+    [
+     249.739,
+     252.469,
+     "Each squared change splits into three pieces."
+    ]
+   ],
+   "end": 252.469
+  },
+  {
+   "start": 253.219,
+   "sents": [
+    [
+     253.219,
+     256.953,
+     "The two squares just repeat the bottom of the ratio, twice over."
+    ],
+    [
+     257.233,
+     259.451,
+     "The middle piece is the cross term."
+    ],
+    [
+     259.731,
+     263.401,
+     "If neighbours share a sign, it's positive, and it shrinks the top."
+    ]
+   ],
+   "end": 263.401
+  },
+  {
+   "start": 264.151,
+   "sents": [
+    [
+     264.151,
+     266.689,
+     "Add it all up and you get a neat shortcut."
+    ],
+    [
+     266.969,
+     276.015,
+     "Durbin-Watson is about two times one minus rho hat, where rho hat is the lag-one autocorrelation: how strongly each leftover tracks the one before."
+    ]
+   ],
+   "end": 276.015
+  },
+  {
+   "start": 276.765,
+   "sents": [
+    [
+     276.765,
+     279.133,
+     "So the scale runs from nought to four."
+    ],
+    [
+     279.413,
+     281.951,
+     "No stickiness, rho zero, gives two."
+    ],
+    [
+     282.231,
+     285.261,
+     "Very sticky, rho near one, gives nearly zero."
+    ],
+    [
+     285.541,
+     288.762,
+     "Misses that flip sign every time push it toward four."
+    ]
+   ],
+   "end": 288.762
+  },
+  {
+   "start": 289.512,
+   "sents": [
+    [
+     289.512,
+     295.379,
+     "In practice, a value roughly between 1.5 and 2.5 is usually read as fine."
+    ],
+    [
+     295.659,
+     300.565,
+     "The exact cut-offs depend on the sample size and come from a Durbin-Watson table."
+    ]
+   ],
+   "end": 300.565
+  },
+  {
+   "start": 301.865,
+   "sents": [
+    [
+     301.865,
+     303.465,
+     "Now the key question."
+    ],
+    [
+     303.745,
+     308.332,
+     "Why does stickiness make a p-value look too good, rather than just a bit messy?"
+    ]
+   ],
+   "end": 308.332
+  },
+  {
+   "start": 309.082,
+   "sents": [
+    [
+     309.082,
+     313.37,
+     "Picture asking the same person the same question five hundred times."
+    ],
+    [
+     313.65,
+     315.826,
+     "You don't have five hundred opinions."
+    ],
+    [
+     316.106,
+     319.69,
+     "You have one opinion, repeated, dressed up as a big survey."
+    ]
+   ],
+   "end": 319.69
+  },
+  {
+   "start": 320.44,
+   "sents": [
+    [
+     320.44,
+     322.339,
+     "Sticky days are like that."
+    ],
+    [
+     322.619,
+     325.392,
+     "Neighbouring days mostly echo the same miss."
+    ],
+    [
+     325.672,
+     332.115,
+     "But the textbook formula treats every row as fresh, independent evidence, and it divides by the full row count."
+    ]
+   ],
+   "end": 332.115
+  },
+  {
+   "start": 332.865,
+   "sents": [
+    [
+     332.865,
+     335.382,
+     "So the standard error comes out too small."
+    ],
+    [
+     335.662,
+     339.865,
+     "The t-statistic, the slope divided by that error, comes out too big."
+    ],
+    [
+     340.145,
+     343.281,
+     "And the p-value comes out too small: too impressive."
+    ]
+   ],
+   "end": 343.281
+  },
+  {
+   "start": 344.031,
+   "sents": [
+    [
+     344.031,
+     346.804,
+     "It's the mirror image of multiple testing."
+    ],
+    [
+     347.084,
+     349.943,
+     "There, you overcount how many chances you took."
+    ],
+    [
+     350.223,
+     353.764,
+     "Here, you overcount how much independent evidence you have."
+    ]
+   ],
+   "end": 353.764
+  },
+  {
+   "start": 355.064,
+   "sents": [
+    [
+     355.064,
+     358.157,
+     "We can put a number on how much evidence you really have."
+    ],
+    [
+     358.437,
+     360.784,
+     "It's called the effective sample size."
+    ]
+   ],
+   "end": 360.784
+  },
+  {
+   "start": 361.534,
+   "sents": [
+    [
+     361.534,
+     363.817,
+     "Start from n, the number of rows."
+    ],
+    [
+     364.097,
+     366.443,
+     "Then multiply by a shrink factor."
+    ],
+    [
+     366.723,
+     369.369,
+     "One minus rho, over one plus rho."
+    ],
+    [
+     369.649,
+     374.022,
+     "With no stickiness, rho is zero and the factor is one: every row counts."
+    ]
+   ],
+   "end": 374.022
+  },
+  {
+   "start": 374.772,
+   "sents": [
+    [
+     374.772,
+     379.7,
+     "As Durbin-Watson falls below two, the share of rows that really count drops fast."
+    ],
+    [
+     379.98,
+     382.369,
+     "It's a rule of thumb, but a telling one."
+    ]
+   ],
+   "end": 382.369
+  },
+  {
+   "start": 383.119,
+   "sents": [
+    [
+     383.119,
+     385.039,
+     "An example from the lesson."
+    ],
+    [
+     385.319,
+     387.965,
+     "Five hundred days, Durbin-Watson of one."
+    ],
+    [
+     388.245,
+     393.45,
+     "Rho is 0.5, so the factor is 0.5 over 1.5, a third."
+    ],
+    [
+     393.73,
+     397.293,
+     "About 167 days of real evidence."
+    ]
+   ],
+   "end": 397.293
+  },
+  {
+   "start": 398.593,
+   "sents": [
+    [
+     398.593,
+     400.833,
+     "Now the lesson's main scenario."
+    ],
+    [
+     401.113,
+     409.07,
+     "A researcher regresses tomorrow's FX return for a currency pair on a yield-spread signal: the gap between two countries' interest rates."
+    ]
+   ],
+   "end": 409.07
+  },
+  {
+   "start": 409.82,
+   "sents": [
+    [
+     409.82,
+     413.063,
+     "Two years of daily data, about five hundred days."
+    ],
+    [
+     413.343,
+     416.799,
+     "The slope comes back with a p-value of 0.01."
+    ],
+    [
+     417.079,
+     419.617,
+     "Way past the usual five percent bar."
+    ],
+    [
+     419.897,
+     421.732,
+     "It looks like a discovery."
+    ]
+   ],
+   "end": 421.732
+  },
+  {
+   "start": 422.482,
+   "sents": [
+    [
+     422.482,
+     426.258,
+     "Then the house rule kicks in, and the researcher checks the leftovers."
+    ],
+    [
+     426.538,
+     429.333,
+     "Durbin-Watson comes back at 0.6."
+    ],
+    [
+     429.613,
+     434.029,
+     "Roughly how many independent days of evidence does this sample really carry?"
+    ],
+    [
+     434.309,
+     435.994,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 435.994,
+   "ask": {
+    "q": "500 days, Durbin-Watson 0.6. How many independent days of evidence?",
+    "at": 435.994,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 446.744,
+   "sents": [
+    [
+     446.744,
+     448.237,
+     "About 88."
+    ],
+    [
+     448.517,
+     452.592,
+     "Rho is one minus 0.6 over two, so 0.7."
+    ],
+    [
+     452.872,
+     455.944,
+     "The factor is 0.3 over 1.7."
+    ],
+    [
+     456.224,
+     459.275,
+     "And 500 times that is about 88."
+    ]
+   ],
+   "end": 459.275
+  },
+  {
+   "start": 460.025,
+   "sents": [
+    [
+     460.025,
+     461.454,
+     "Why so sticky?"
+    ],
+    [
+     461.734,
+     467.942,
+     "A yield spread changes slowly, so when the model is wrong, it stays wrong in the same direction for a stretch."
+    ]
+   ],
+   "end": 467.942
+  },
+  {
+   "start": 469.242,
+   "sents": [
+    [
+     469.242,
+     470.885,
+     "Here's what that does."
+    ],
+    [
+     471.165,
+     475.111,
+     "The textbook standard error shrinks with the square root of the row count."
+    ],
+    [
+     475.391,
+     483.349,
+     "Using 500 rows instead of 88 makes it smaller by the square root of 500 over 88: about 2.4 times."
+    ]
+   ],
+   "end": 483.349
+  },
+  {
+   "start": 484.099,
+   "sents": [
+    [
+     484.099,
+     489.347,
+     "A p-value of 0.01 needs a t-statistic of about 2.58."
+    ],
+    [
+     489.627,
+     493.125,
+     "Divide by 2.4 and you get about 1.1."
+    ],
+    [
+     493.405,
+     496.477,
+     "That's a p-value somewhere near 0.28."
+    ],
+    [
+     496.757,
+     500.213,
+     "As rough as this is, it's nowhere near 0.01."
+    ]
+   ],
+   "end": 500.213
+  },
+  {
+   "start": 500.963,
+   "sents": [
+    [
+     500.963,
+     503.715,
+     "The proper fix doesn't use the rule of thumb."
+    ],
+    [
+     503.995,
+     511.227,
+     "It uses Newey-West standard errors, also called HAC: built to stay honest when misses are sticky and their spread changes."
+    ]
+   ],
+   "end": 511.227
+  },
+  {
+   "start": 511.977,
+   "sents": [
+    [
+     511.977,
+     514.9,
+     "Notice what didn't change: the slope itself."
+    ],
+    [
+     515.18,
+     517.74,
+     "It might still be a fair read of direction."
+    ],
+    [
+     518.02,
+     522.351,
+     "The confidence was manufactured by the stickiness, not earned by the data."
+    ]
+   ],
+   "end": 522.351
+  },
+  {
+   "start": 523.651,
+   "sents": [
+    [
+     523.651,
+     524.76,
+     "Your turn."
+    ],
+    [
+     525.04,
+     528.411,
+     "The recipe: rho is one minus DW over two."
+    ],
+    [
+     528.691,
+     532.957,
+     "Then multiply the rows by one minus rho, over one plus rho."
+    ]
+   ],
+   "end": 532.957
+  },
+  {
+   "start": 533.707,
+   "sents": [
+    [
+     533.707,
+     539.126,
+     "Three years of daily data: 750 rows, and Durbin-Watson of 1.2."
+    ],
+    [
+     539.406,
+     541.326,
+     "Rho is 0.4."
+    ],
+    [
+     541.606,
+     543.398,
+     "How many effective days?"
+    ],
+    [
+     543.678,
+     545.363,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 545.363,
+   "ask": {
+    "q": "750 rows, Durbin-Watson 1.2, so rho is 0.4. How many effective days?",
+    "at": 545.363,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 556.113,
+   "sents": [
+    [
+     556.113,
+     559.996,
+     "750 times 0.6 over 1.4."
+    ],
+    [
+     560.276,
+     562.665,
+     "About 321 days."
+    ],
+    [
+     562.945,
+     564.567,
+     "Under half the rows."
+    ]
+   ],
+   "end": 564.567
+  },
+  {
+   "start": 565.317,
+   "sents": [
+    [
+     565.317,
+     568.922,
+     "Four years, a thousand rows, Durbin-Watson 0.8."
+    ],
+    [
+     569.202,
+     575.559,
+     "Rho is 0.6, and a thousand times 0.4 over 1.6 is 250."
+    ],
+    [
+     575.839,
+     577.631,
+     "A quarter of the rows."
+    ]
+   ],
+   "end": 577.631
+  },
+  {
+   "start": 578.381,
+   "sents": [
+    [
+     578.381,
+     582.584,
+     "One year, 260 rows, Durbin-Watson 0.5."
+    ],
+    [
+     582.864,
+     589.2,
+     "Rho is 0.75, the factor is about 0.14, and that's about 37 days."
+    ],
+    [
+     589.48,
+     594.408,
+     "A whole year of rows carries the evidence of about seven weeks of independent trading."
+    ]
+   ],
+   "end": 594.408
+  },
+  {
+   "start": 595.708,
+   "sents": [
+    [
+     595.708,
+     597.628,
+     "A question from the lesson."
+    ],
+    [
+     597.908,
+     602.303,
+     "A regression fails Durbin-Watson but passes the other two tests cleanly."
+    ],
+    [
+     602.583,
+     604.823,
+     "Is its slope necessarily wrong?"
+    ],
+    [
+     605.103,
+     606.724,
+     "Pause and decide."
+    ]
+   ],
+   "end": 606.724,
+   "ask": {
+    "q": "A regression fails Durbin-Watson but passes the other two. Is the slope itself wrong?",
+    "at": 606.724,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 615.474,
+   "sents": [
+    [
+     615.474,
+     616.327,
+     "No."
+    ],
+    [
+     616.607,
+     621.194,
+     "The slope comes from one thing only: making the squared misses as small as possible."
+    ],
+    [
+     621.474,
+     625.463,
+     "That calculation assumes nothing about stickiness, spread or shape."
+    ]
+   ],
+   "end": 625.463
+  },
+  {
+   "start": 626.213,
+   "sents": [
+    [
+     626.213,
+     631.227,
+     "What breaks is the machine that turns the spread of the leftovers into confidence about the slope."
+    ],
+    [
+     631.507,
+     634.131,
+     "So you fix the inference, not the coefficient."
+    ]
+   ],
+   "end": 634.131
+  },
+  {
+   "start": 635.431,
+   "sents": [
+    [
+     635.431,
+     636.753,
+     "Second test."
+    ],
+    [
+     637.033,
+     643.113,
+     "Imagine a bathroom scale that's accurate to an ounce for light things, but wobbles by a whole pound for heavy ones."
+    ]
+   ],
+   "end": 643.113
+  },
+  {
+   "start": 643.863,
+   "sents": [
+    [
+     643.863,
+     648.301,
+     "One margin-of-error sticker on that scale would mislead you for heavy objects."
+    ],
+    [
+     648.581,
+     650.991,
+     "That's the problem of a changing spread."
+    ],
+    [
+     651.271,
+     653.938,
+     "Its long name is heteroskedasticity."
+    ]
+   ],
+   "end": 653.938
+  },
+  {
+   "start": 654.688,
+   "sents": [
+    [
+     654.688,
+     658.571,
+     "Here's what it looks like: leftovers plotted against the fitted value."
+    ],
+    [
+     658.851,
+     661.261,
+     "Tight on the left, fanning out on the right."
+    ]
+   ],
+   "end": 661.261
+  },
+  {
+   "start": 662.011,
+   "sents": [
+    [
+     662.011,
+     667.729,
+     "One standard error for the whole sample averages over rows that don't share the same amount of noise."
+    ],
+    [
+     668.009,
+     671.294,
+     "It understates the uncertainty where the spread is widest."
+    ]
+   ],
+   "end": 671.294
+  },
+  {
+   "start": 672.594,
+   "sents": [
+    [
+     672.594,
+     675.41,
+     "Breusch-Pagan catches this with a sly trick."
+    ],
+    [
+     675.69,
+     679.573,
+     "A squared leftover is a rough estimate of the spread at that point."
+    ],
+    [
+     679.853,
+     683.565,
+     "So if the spread depends on X, the squared leftovers should too."
+    ]
+   ],
+   "end": 683.565
+  },
+  {
+   "start": 684.315,
+   "sents": [
+    [
+     684.315,
+     687.749,
+     "Step one: fit the normal regression and keep the leftovers."
+    ],
+    [
+     688.029,
+     694.557,
+     "Step two: square them, and run a second regression, called the auxiliary regression, of those squares on the same X."
+    ]
+   ],
+   "end": 694.557
+  },
+  {
+   "start": 695.307,
+   "sents": [
+    [
+     695.307,
+     702.518,
+     "Step three: take that second regression's R squared, how much of the squares X can explain, and multiply by the number of rows."
+    ],
+    [
+     702.798,
+     705.187,
+     "That's the test statistic, LM."
+    ]
+   ],
+   "end": 705.187
+  },
+  {
+   "start": 705.937,
+   "sents": [
+    [
+     705.937,
+     711.377,
+     "If the spread is constant, X can't predict the squares, R squared is tiny, and LM is small."
+    ],
+    [
+     711.657,
+     717.225,
+     "Compare it with a chi-squared yardstick; with one X, the five percent line is 3.84."
+    ]
+   ],
+   "end": 717.225
+  },
+  {
+   "start": 717.975,
+   "sents": [
+    [
+     717.975,
+     723.565,
+     "In our simulated fan, with 500 rows, R squared comes out at 0.03."
+    ],
+    [
+     723.845,
+     726.895,
+     "500 times 0.03 is 15."
+    ],
+    [
+     727.175,
+     730.269,
+     "Well past 3.84: the spread changes."
+    ]
+   ],
+   "end": 730.269
+  },
+  {
+   "start": 731.569,
+   "sents": [
+    [
+     731.569,
+     733.339,
+     "A warning from the lesson."
+    ],
+    [
+     733.619,
+     736.286,
+     "A fan isn't always noise that changes."
+    ],
+    [
+     736.566,
+     740.001,
+     "Sometimes the line is simply the wrong shape for the data."
+    ]
+   ],
+   "end": 740.001
+  },
+  {
+   "start": 740.751,
+   "sents": [
+    [
+     740.751,
+     746.319,
+     "Force a straight line through a curve, and the leftovers bend: too high at both ends, too low in the middle."
+    ],
+    [
+     746.599,
+     748.753,
+     "That can trip Breusch-Pagan too."
+    ]
+   ],
+   "end": 748.753
+  },
+  {
+   "start": 749.503,
+   "sents": [
+    [
+     749.503,
+     752.469,
+     "So always look at the picture, not just the p-value."
+    ],
+    [
+     752.749,
+     756.269,
+     "Real changing noise fans out around a flat zero line."
+    ],
+    [
+     756.549,
+     759.471,
+     "A wrong shape shows a curve in the middle of the cloud."
+    ]
+   ],
+   "end": 759.471
+  },
+  {
+   "start": 760.221,
+   "sents": [
+    [
+     760.221,
+     761.779,
+     "The fixes differ."
+    ],
+    [
+     762.059,
+     764.448,
+     "Robust standard errors for the first."
+    ],
+    [
+     764.728,
+     767.16,
+     "Rethinking the model's shape for the second."
+    ]
+   ],
+   "end": 767.16
+  },
+  {
+   "start": 768.46,
+   "sents": [
+    [
+     768.46,
+     770.636,
+     "Third test: the overall shape."
+    ],
+    [
+     770.916,
+     776.207,
+     "Is it a symmetric bell curve, or lopsided, with more extreme outliers than a bell would have?"
+    ]
+   ],
+   "end": 776.207
+  },
+  {
+   "start": 776.957,
+   "sents": [
+    [
+     776.957,
+     778.749,
+     "Two measures do the work."
+    ],
+    [
+     779.029,
+     781.525,
+     "Skewness, S, measures lopsidedness."
+    ],
+    [
+     781.805,
+     786.306,
+     "Negative means a long tail to the left, the side that hurts a strategy most."
+    ]
+   ],
+   "end": 786.306
+  },
+  {
+   "start": 787.056,
+   "sents": [
+    [
+     787.056,
+     789.872,
+     "Excess kurtosis, K, measures fat tails."
+    ],
+    [
+     790.152,
+     792.157,
+     "A bell curve scores zero."
+    ],
+    [
+     792.437,
+     795.744,
+     "Positive means more extreme values than a bell would give."
+    ]
+   ],
+   "end": 795.744
+  },
+  {
+   "start": 796.494,
+   "sents": [
+    [
+     796.494,
+     800.654,
+     "Jarque-Bera squares both, weights them, and scales by the number of rows."
+    ],
+    [
+     800.934,
+     803.217,
+     "A big number means not bell-shaped."
+    ],
+    [
+     803.497,
+     809.534,
+     "The yardstick is chi-squared with two degrees of freedom; its five percent line is 5.99."
+    ]
+   ],
+   "end": 809.534
+  },
+  {
+   "start": 810.284,
+   "sents": [
+    [
+     810.284,
+     816.257,
+     "Both ingredients are already built into this project, a skewness function and an excess-kurtosis function."
+    ],
+    [
+     816.537,
+     819.887,
+     "Jarque-Bera just points them at a regression's leftovers."
+    ]
+   ],
+   "end": 819.887
+  },
+  {
+   "start": 821.187,
+   "sents": [
+    [
+     821.187,
+     824.088,
+     "Why does shape matter mostly in small samples?"
+    ],
+    [
+     824.368,
+     827.696,
+     "Because the slope is a kind of average over many rows."
+    ],
+    [
+     827.976,
+     831.859,
+     "With enough rows, averaging smooths odd shapes into a bell anyway."
+    ],
+    [
+     832.139,
+     834.229,
+     "That's the Central Limit Theorem."
+    ]
+   ],
+   "end": 834.229
+  },
+  {
+   "start": 834.979,
+   "sents": [
+    [
+     834.979,
+     836.558,
+     "So here's a test."
+    ],
+    [
+     836.838,
+     842.235,
+     "Sample one: 40 rows, skew minus 0.8, excess kurtosis 1.5."
+    ],
+    [
+     842.515,
+     844.777,
+     "Jarque-Bera is 8.0."
+    ],
+    [
+     845.057,
+     850.113,
+     "Sample two: ten thousand rows, skew 0.05, kurtosis 0.1."
+    ],
+    [
+     850.393,
+     852.675,
+     "Jarque-Bera is 8.3."
+    ]
+   ],
+   "end": 852.675
+  },
+  {
+   "start": 853.425,
+   "sents": [
+    [
+     853.425,
+     857.372,
+     "Both pass the 5.99 line, so both reject a bell."
+    ],
+    [
+     857.652,
+     859.7,
+     "Which one should actually worry you?"
+    ],
+    [
+     859.98,
+     861.601,
+     "Pause and decide."
+    ]
+   ],
+   "end": 861.601,
+   "ask": {
+    "q": "JB 8.0 on 40 rows, or JB 8.3 on 10,000 rows: which should worry you more?",
+    "at": 861.601,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 870.351,
+   "sents": [
+    [
+     870.351,
+     871.951,
+     "The forty-row one."
+    ],
+    [
+     872.231,
+     877.778,
+     "Its shape is really lopsided, and forty rows is too few for averaging to rescue the p-value."
+    ],
+    [
+     878.058,
+     880.981,
+     "The big sample is almost perfectly bell-shaped."
+    ],
+    [
+     881.261,
+     884.354,
+     "It only fails because Jarque-Bera grows with n."
+    ]
+   ],
+   "end": 884.354
+  },
+  {
+   "start": 885.104,
+   "sents": [
+    [
+     885.104,
+     889.925,
+     "And remember: a trading sample often has far fewer independent rows than it looks."
+    ],
+    [
+     890.205,
+     892.829,
+     "That's exactly when you're tempted to trust it."
+    ]
+   ],
+   "end": 892.829
+  },
+  {
+   "start": 894.129,
+   "sents": [
+    [
+     894.129,
+     897.457,
+     "When a test flags a problem, there's a standard fix for each."
+    ],
+    [
+     897.737,
+     900.02,
+     "None of them throws the slope away."
+    ]
+   ],
+   "end": 900.02
+  },
+  {
+   "start": 900.77,
+   "sents": [
+    [
+     900.77,
+     906.743,
+     "Sticky misses: use Newey-West standard errors, or add lagged terms to the model that soak up the stickiness."
+    ]
+   ],
+   "end": 906.743
+  },
+  {
+   "start": 907.493,
+   "sents": [
+    [
+     907.493,
+     912.464,
+     "Changing spread: use White's robust standard errors, or model the variance directly."
+    ],
+    [
+     912.744,
+     916.477,
+     "A GARCH model is the time-series version of exactly this."
+    ]
+   ],
+   "end": 916.477
+  },
+  {
+   "start": 917.227,
+   "sents": [
+    [
+     917.227,
+     927.403,
+     "Lopsided shape in a small sample: get more independent data, use a bootstrap that resamples the data instead of assuming a shape, or report the result with a clear caveat."
+    ]
+   ],
+   "end": 927.403
+  },
+  {
+   "start": 928.153,
+   "sents": [
+    [
+     928.153,
+     932.377,
+     "Run all three before you quote the p-value to anyone, including yourself."
+    ],
+    [
+     932.657,
+     935.559,
+     "They're a gate before trust, not a post-mortem."
+    ]
+   ],
+   "end": 935.559
+  },
+  {
+   "start": 936.859,
+   "sents": [
+    [
+     936.859,
+     939.376,
+     "These fixes went straight into finance."
+    ],
+    [
+     939.656,
+     944.221,
+     "Regress next month's return on a signal, and returns break both promises."
+    ],
+    [
+     944.501,
+     949.28,
+     "Volatility clusters, and overlapping returns make neighbouring misses stick together."
+    ]
+   ],
+   "end": 949.28
+  },
+  {
+   "start": 950.03,
+   "sents": [
+    [
+     950.03,
+     955.363,
+     "In 1980, Halbert White gave standard errors that survive a changing spread."
+    ]
+   ],
+   "end": 955.363
+  },
+  {
+   "start": 956.113,
+   "sents": [
+    [
+     956.113,
+     964.881,
+     "The same year, Lars Hansen and Robert Hodrick, testing whether forward exchange rates predict future spot rates, built errors for overlapping horizons."
+    ]
+   ],
+   "end": 964.881
+  },
+  {
+   "start": 965.631,
+   "sents": [
+    [
+     965.631,
+     972.586,
+     "In 1987, Whitney Newey and Kenneth West gave a general version that handles both problems at once."
+    ]
+   ],
+   "end": 972.586
+  },
+  {
+   "start": 973.336,
+   "sents": [
+    [
+     973.336,
+     977.432,
+     "Newey-West errors became standard in return-predictability work."
+    ],
+    [
+     977.712,
+     983.216,
+     "On a desk today, the leftovers get checked first, and the p-value you report is the robust one."
+    ]
+   ],
+   "end": 983.216
+  },
+  {
+   "start": 984.516,
+   "sents": [
+    [
+     984.516,
+     986.457,
+     "Two more traps from the lesson."
+    ],
+    [
+     986.737,
+     990.62,
+     "First: a Durbin-Watson near two does not mean the model is fine."
+    ]
+   ],
+   "end": 990.62
+  },
+  {
+   "start": 991.37,
+   "sents": [
+    [
+     991.37,
+     993.418,
+     "It only checks one day back."
+    ],
+    [
+     993.698,
+     997.175,
+     "A weekly pattern, five days back, can slip straight past it."
+    ],
+    [
+     997.455,
+     999.973,
+     "And it says nothing about spread or shape."
+    ],
+    [
+     1000.253,
+     1002.493,
+     "One check passed, not an all clear."
+    ]
+   ],
+   "end": 1002.493
+  },
+  {
+   "start": 1003.243,
+   "sents": [
+    [
+     1003.243,
+     1007.915,
+     "Second, and bigger: all three tests run on the same data the model was fitted on."
+    ],
+    [
+     1008.195,
+     1012.227,
+     "Passing them means the in-sample p-value is honestly computed."
+    ],
+    [
+     1012.507,
+     1013.616,
+     "That's all."
+    ]
+   ],
+   "end": 1013.616
+  },
+  {
+   "start": 1014.366,
+   "sents": [
+    [
+     1014.366,
+     1018.825,
+     "A model can have perfect leftovers and still fail completely on new data."
+    ],
+    [
+     1019.105,
+     1023.094,
+     "You need both checks: honest diagnostics, and an out-of-sample test."
+    ]
+   ],
+   "end": 1023.094
+  },
+  {
+   "start": 1024.394,
+   "sents": [
+    [
+     1024.394,
+     1025.93,
+     "Let's put it together."
+    ],
+    [
+     1026.21,
+     1031.501,
+     "A colleague brings you the 500-day regression with a p-value of 0.01."
+    ],
+    [
+     1031.781,
+     1037.498,
+     "Durbin-Watson is 0.6, Breusch-Pagan is unremarkable, Jarque-Bera shows mild skew."
+    ]
+   ],
+   "end": 1037.498
+  },
+  {
+   "start": 1038.248,
+   "sents": [
+    [
+     1038.248,
+     1040.659,
+     "Option A: go ahead, two of three pass."
+    ],
+    [
+     1040.939,
+     1043.008,
+     "Option B: drop it, it's fake."
+    ],
+    [
+     1043.288,
+     1048.664,
+     "Option C: redo the inference with Newey-West, and if anything survives, test it out of sample."
+    ],
+    [
+     1048.944,
+     1051.781,
+     "Option D: quote it with a caveat and move on."
+    ],
+    [
+     1052.061,
+     1053.576,
+     "Pause and choose."
+    ]
+   ],
+   "end": 1053.576,
+   "ask": {
+    "q": "A: go ahead. B: drop it. C: Newey-West, then out of sample. D: caveat and move on. Which?",
+    "at": 1053.576,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1064.326,
+   "sents": [
+    [
+     1064.326,
+     1065.115,
+     "C."
+    ],
+    [
+     1065.395,
+     1070.195,
+     "One failure is enough to sink A: 500 rows were really about 88."
+    ],
+    [
+     1070.475,
+     1073.121,
+     "B throws away a slope that may be fine."
+    ],
+    [
+     1073.401,
+     1076.814,
+     "D is honest, but doesn't say how much the evidence shrinks."
+    ]
+   ],
+   "end": 1076.814
+  },
+  {
+   "start": 1077.564,
+   "sents": [
+    [
+     1077.564,
+     1082.983,
+     "The lesson simulated exactly this setup, with no real link between the signal and returns."
+    ],
+    [
+     1083.263,
+     1087.807,
+     "The textbook test called the slope significant in about two samples out of five."
+    ],
+    [
+     1088.087,
+     1090.86,
+     "Newey-West cut that to about one in nine."
+    ]
+   ],
+   "end": 1090.86
+  },
+  {
+   "start": 1092.16,
+   "sents": [
+    [
+     1092.16,
+     1093.781,
+     "What about this project?"
+    ],
+    [
+     1094.061,
+     1095.683,
+     "The rule is real."
+    ],
+    [
+     1095.963,
+     1102.469,
+     "The house research rules say: run all three diagnostics on any regression signal before trusting its p-value."
+    ]
+   ],
+   "end": 1102.469
+  },
+  {
+   "start": 1103.219,
+   "sents": [
+    [
+     1103.219,
+     1108.809,
+     "And the skewness and excess-kurtosis functions the lesson mentions are in the project's metrics code."
+    ],
+    [
+     1109.089,
+     1111.819,
+     "The lesson itself doesn't cite a desk test."
+    ]
+   ],
+   "end": 1111.819
+  },
+  {
+   "start": 1112.569,
+   "sents": [
+    [
+     1112.569,
+     1115.727,
+     "One ledger entry shows why the error bar matters."
+    ],
+    [
+     1116.007,
+     1123.473,
+     "A volatility ratio result was first scored with Newey-West errors, at a t-statistic of about minus 3.07."
+    ]
+   ],
+   "end": 1123.473
+  },
+  {
+   "start": 1124.223,
+   "sents": [
+    [
+     1124.223,
+     1131.285,
+     "The November 2026 re-check swapped in a block bootstrap, which resamples whole stretches of sticky days."
+    ],
+    [
+     1131.565,
+     1141.378,
+     "The t-statistic shrank to about minus 2.65, it failed the multiple-testing bar, and the verdict dropped to underpowered: context only, not validated."
+    ]
+   ],
+   "end": 1141.378
+  },
+  {
+   "start": 1142.678,
+   "sents": [
+    [
+     1142.678,
+     1143.894,
+     "Let's recap."
+    ],
+    [
+     1144.174,
+     1147.118,
+     "A regression gives a slope and a confidence claim."
+    ],
+    [
+     1147.398,
+     1150.385,
+     "The slope needs no promises about the leftovers."
+    ],
+    [
+     1150.665,
+     1152.627,
+     "The confidence needs three."
+    ]
+   ],
+   "end": 1152.627
+  },
+  {
+   "start": 1153.377,
+   "sents": [
+    [
+     1153.377,
+     1155.489,
+     "Durbin-Watson checks stickiness."
+    ],
+    [
+     1155.769,
+     1157.369,
+     "About two is fine."
+    ],
+    [
+     1157.649,
+     1163.943,
+     "At 0.6, rho is 0.7, and 500 rows carry the evidence of about 88."
+    ]
+   ],
+   "end": 1163.943
+  },
+  {
+   "start": 1164.693,
+   "sents": [
+    [
+     1164.693,
+     1168.191,
+     "Breusch-Pagan checks a fanning spread with the squared-leftover trick."
+    ],
+    [
+     1168.471,
+     1172.375,
+     "Jarque-Bera checks the shape, and matters most when samples are small."
+    ]
+   ],
+   "end": 1172.375
+  },
+  {
+   "start": 1173.125,
+   "sents": [
+    [
+     1173.125,
+     1176.987,
+     "And passing all three only makes the in-sample p-value honest."
+    ],
+    [
+     1177.267,
+     1180.296,
+     "The full lesson has the practice rounds and the drill."
+    ],
+    [
+     1180.576,
+     1182.005,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1182.005
+  }
+ ]
+}

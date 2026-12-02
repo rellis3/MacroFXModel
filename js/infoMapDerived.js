@@ -4123,6 +4123,7 @@ export const DERIVED = {
      "js/terminal/jarvisViewSkew.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
+     "js/terminal/optionsGroups.js",
      "js/terminal/optionsView.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/volBoardView.js"
@@ -5804,5 +5805,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 272,
  "packFeeds": 115,
- "generatedAt": "2026-11-30"
+ "generatedAt": "2026-12-01"
 };

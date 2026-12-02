@@ -1,0 +1,22 @@
+EURUSD: 1656 sessions, stop windows R 1m / X 12m (sigma-scaled), costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05)
+pass 1: coverage {'R-T1': 100.0, 'R-T2': 100.0, 'R-T3': 100.0, 'R-T4': 93.5, 'R-T5': 91.7, 'X-T1': 88.9, 'X-T2': 89.7, 'X-T3': 89.5, 'X-T4': 81.9, 'X-T5': 82.0}, missing hours 405, minutes tick/fallback 131578/1673952, skipped 0, 2 min
+  fetched {'ok': 405}
+pass 2: coverage {'R-T1': 100.0, 'R-T2': 100.0, 'R-T3': 100.0, 'R-T4': 100.0, 'R-T5': 100.0, 'X-T1': 99.8, 'X-T2': 99.9, 'X-T3': 99.9, 'X-T4': 99.9, 'X-T5': 99.9}, missing hours 4, minutes tick/fallback 155653/1649877, skipped 0, 194 min
+  fetched {'ok': 4}
+pass 3: coverage {'R-T1': 100.0, 'R-T2': 100.0, 'R-T3': 100.0, 'R-T4': 100.0, 'R-T5': 100.0, 'X-T1': 100.0, 'X-T2': 100.0, 'X-T3': 100.0, 'X-T4': 100.0, 'X-T5': 100.0}, missing hours 0, minutes tick/fallback 155893/1649637, skipped 0, 196 min
+building fake-line stops and MFE
+final pass with fake lines (199 min)
+EURUSD 10-pair table (IS 2021-22 | OOS 2023-26):
+  R-T1  IS -0.177 n 470 | OOS -0.266 n 762 gross -0.005 tgt 12% stop 72% cov 100.0%
+  R-T2  IS -0.171 n 470 | OOS -0.267 n 765 gross -0.009 tgt 16% stop 71% cov 100.0%
+  R-T3  IS -0.178 n 468 | OOS -0.262 n 759 gross +0.002 tgt 6% stop 72% cov 100.0%
+  R-T4  IS -0.079 n 473 | OOS -0.211 n 778 gross +0.036 tgt 33% stop 60% cov 100.0%
+  R-T5  IS -0.092 n 470 | OOS -0.222 n 772 gross +0.027 tgt 27% stop 65% cov 100.0%
+  X-T1  IS -0.138 n 478 | OOS -0.198 n 774 gross -0.029 tgt 13% stop 68% cov 100.0%
+  X-T2  IS -0.140 n 478 | OOS -0.184 n 775 gross -0.018 tgt 17% stop 66% cov 100.0%
+  X-T3  IS -0.143 n 476 | OOS -0.203 n 773 gross -0.031 tgt 7% stop 68% cov 100.0%
+  X-T4  IS -0.037 n 481 | OOS -0.135 n 781 gross +0.020 tgt 38% stop 56% cov 100.0%
+  X-T5  IS -0.099 n 478 | OOS -0.125 n 779 gross +0.034 tgt 30% stop 59% cov 100.0%
+PICK X-T4: IS -0.037 | OOS -0.135 [-0.209,-0.047] n 781 w/o top1% -118R halves -0.192/-0.047 | fake picks mean -0.281 p95 -0.190 | Jordan R-T1 OOS -0.266 diff [0.018523567025123647, 0.2590795551469253] | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': True} -> NULL
+walk-forward [(2023, 'X-T4', 254, -27.437188582482115), (2024, 'R-T4', 220, -96.28001577385882), (2025, 'X-T4', 193, 5.869224967308904), (2026, 'X-T4', 118, -20.620138657222753)] -> OOS -0.176
+done in 206 min

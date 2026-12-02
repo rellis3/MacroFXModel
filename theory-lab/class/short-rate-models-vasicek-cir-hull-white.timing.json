@@ -1,0 +1,1950 @@
+{
+ "slug": "short-rate-models-vasicek-cir-hull-white",
+ "hash": "26d151aa",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1219.23,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.397,
+     "Every rates model you will meet starts with something called the short rate."
+    ],
+    [
+     6.677,
+     10.688,
+     "It is the interest rate on money lent for the shortest possible time."
+    ],
+    [
+     10.968,
+     13.912,
+     "Think of it as overnight, shrunk down to an instant."
+    ]
+   ],
+   "end": 13.912
+  },
+  {
+   "start": 14.662,
+   "sents": [
+    [
+     14.662,
+     16.411,
+     "Why does it need a model?"
+    ],
+    [
+     16.691,
+     20.638,
+     "Because every bond price is built from where you think that rate will go."
+    ],
+    [
+     20.918,
+     26.187,
+     "Bootstrapping the yield curve, from the yield curve classes, starts from exactly this building block."
+    ]
+   ],
+   "end": 26.187
+  },
+  {
+   "start": 26.937,
+   "sents": [
+    [
+     26.937,
+     29.689,
+     "So we need a story for how the short rate moves."
+    ],
+    [
+     29.969,
+     32.807,
+     "This class tells three such stories, in order."
+    ],
+    [
+     33.087,
+     35.775,
+     "Vasicek, then CIR, then Hull-White."
+    ],
+    [
+     36.055,
+     39.319,
+     "Each one fixes a specific flaw in the one before."
+    ]
+   ],
+   "end": 39.319
+  },
+  {
+   "start": 40.619,
+   "sents": [
+    [
+     40.619,
+     43.2,
+     "Here is the whole class in three pictures."
+    ],
+    [
+     43.48,
+     47.0,
+     "Vasicek says the interest rate is a ball on a string."
+    ],
+    [
+     47.28,
+     52.443,
+     "It is always pulled gently back toward an average level, but random jostles knock it about."
+    ]
+   ],
+   "end": 52.443
+  },
+  {
+   "start": 53.193,
+   "sents": [
+    [
+     53.193,
+     57.459,
+     "The trouble is that nothing stops a jostle from shoving the ball below zero."
+    ],
+    [
+     57.739,
+     60.598,
+     "For decades that looked like an obvious mistake."
+    ],
+    [
+     60.878,
+     62.649,
+     "Who would pay to lend money?"
+    ]
+   ],
+   "end": 62.649
+  },
+  {
+   "start": 63.399,
+   "sents": [
+    [
+     63.399,
+     68.796,
+     "CIR is like a car whose brakes get stronger and stronger the closer it gets to a wall."
+    ],
+    [
+     69.076,
+     74.132,
+     "As the rate nears zero, the jostling shrinks toward nothing, so it never gets pushed through."
+    ]
+   ],
+   "end": 74.132
+  },
+  {
+   "start": 74.882,
+   "sents": [
+    [
+     74.882,
+     77.015,
+     "Hull-White solves a different problem."
+    ],
+    [
+     77.295,
+     82.415,
+     "Fixed settings give one natural shape for the yield curve, and real curves rarely match it."
+    ],
+    [
+     82.695,
+     87.901,
+     "So Hull-White lets the target level move over time, dialled in to match today's curve."
+    ]
+   ],
+   "end": 87.901
+  },
+  {
+   "start": 89.201,
+   "sents": [
+    [
+     89.201,
+     92.422,
+     "Now let's build the equations, one piece at a time."
+    ],
+    [
+     92.702,
+     97.523,
+     "d r is the tiny change in the short rate over a tiny moment of time, d t."
+    ]
+   ],
+   "end": 97.523
+  },
+  {
+   "start": 98.273,
+   "sents": [
+    [
+     98.273,
+     99.767,
+     "Start with the pull."
+    ],
+    [
+     100.047,
+     103.332,
+     "b is the long-run level the rate is drawn back to."
+    ],
+    [
+     103.612,
+     106.876,
+     "b minus r is the gap to that level, with its sign."
+    ]
+   ],
+   "end": 106.876
+  },
+  {
+   "start": 107.626,
+   "sents": [
+    [
+     107.626,
+     111.871,
+     "When the rate sits above b, the gap is negative, so the pull drags it down."
+    ],
+    [
+     112.151,
+     116.034,
+     "When it sits below b, the gap is positive, so the pull pushes it up."
+    ],
+    [
+     116.314,
+     118.277,
+     "The pull always points home."
+    ]
+   ],
+   "end": 118.277
+  },
+  {
+   "start": 119.027,
+   "sents": [
+    [
+     119.027,
+     120.605,
+     "And a is the speed."
+    ],
+    [
+     120.885,
+     122.848,
+     "It sets how hard the pull is."
+    ],
+    [
+     123.128,
+     125.027,
+     "A big a is a stiff string."
+    ],
+    [
+     125.307,
+     127.248,
+     "A small a is a slack one."
+    ]
+   ],
+   "end": 127.248
+  },
+  {
+   "start": 128.548,
+   "sents": [
+    [
+     128.548,
+     130.66,
+     "Now add the random jostles."
+    ],
+    [
+     130.94,
+     133.116,
+     "Sigma times d W."
+    ],
+    [
+     133.396,
+     138.772,
+     "d W is the tiny random wiggle from Brownian motion, and sigma sets its size."
+    ],
+    [
+     139.052,
+     140.033,
+     "That's it."
+    ],
+    [
+     140.313,
+     142.511,
+     "This is the Vasicek model."
+    ]
+   ],
+   "end": 142.511
+  },
+  {
+   "start": 143.261,
+   "sents": [
+    [
+     143.261,
+     145.607,
+     "Notice one thing about this noise."
+    ],
+    [
+     145.887,
+     148.17,
+     "Its size is sigma, a constant."
+    ],
+    [
+     148.45,
+     153.122,
+     "The shove is just as big when the rate is at 5% as when it is at zero."
+    ]
+   ],
+   "end": 153.122
+  },
+  {
+   "start": 153.872,
+   "sents": [
+    [
+     153.872,
+     158.331,
+     "If you watched the Ornstein-Uhlenbeck class, this equation should look familiar."
+    ],
+    [
+     158.611,
+     161.64,
+     "How does Vasicek relate to the O U process?"
+    ],
+    [
+     161.92,
+     163.541,
+     "Pause and decide."
+    ]
+   ],
+   "end": 163.541,
+   "ask": {
+    "q": "How does the Vasicek short-rate model relate to the Ornstein-Uhlenbeck (OU) process?",
+    "at": 163.541,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 172.291,
+   "sents": [
+    [
+     172.291,
+     174.51,
+     "They are the identical equation."
+    ],
+    [
+     174.79,
+     180.529,
+     "O U was written d X equals theta, times mu minus X, d t, plus sigma d W."
+    ],
+    [
+     180.809,
+     185.587,
+     "Rename theta as a, mu as b, and X as the short rate, and you have Vasicek."
+    ]
+   ],
+   "end": 185.587
+  },
+  {
+   "start": 186.337,
+   "sents": [
+    [
+     186.337,
+     189.601,
+     "So everything from that class carries over unchanged."
+    ],
+    [
+     189.881,
+     194.532,
+     "The bell-shaped spread, the resting variance, and the half-life, the log of two over a."
+    ],
+    [
+     194.812,
+     197.564,
+     "Only the meaning of the variable changes."
+    ],
+    [
+     197.844,
+     199.764,
+     "We won't re-derive it here."
+    ]
+   ],
+   "end": 199.764
+  },
+  {
+   "start": 201.064,
+   "sents": [
+    [
+     201.064,
+     204.733,
+     "Here is Vasicek's well-known flaw, stated precisely."
+    ],
+    [
+     205.013,
+     208.875,
+     "At any fixed time, the rate has a bell-shaped, Gaussian distribution."
+    ],
+    [
+     209.155,
+     213.528,
+     "A bell curve has two tails, and one of them always reaches below zero."
+    ]
+   ],
+   "end": 213.528
+  },
+  {
+   "start": 214.278,
+   "sents": [
+    [
+     214.278,
+     219.718,
+     "You can make that chance small, by picking a long-run level b that is large compared with sigma."
+    ],
+    [
+     219.998,
+     222.473,
+     "But you can never make it exactly zero."
+    ]
+   ],
+   "end": 222.473
+  },
+  {
+   "start": 223.223,
+   "sents": [
+    [
+     223.223,
+     226.508,
+     "For decades this was treated as an obvious defect."
+    ],
+    [
+     226.788,
+     230.351,
+     "A policy rate at minus half a percent looked like nonsense."
+    ]
+   ],
+   "end": 230.351
+  },
+  {
+   "start": 231.101,
+   "sents": [
+    [
+     231.101,
+     240.594,
+     "Then, through the 2010s and into the 2020s, the European Central Bank and the Bank of Japan ran policy rates below zero for years."
+    ],
+    [
+     240.874,
+     243.349,
+     "Vasicek needed no change at all."
+    ],
+    [
+     243.629,
+     247.575,
+     "It was the models built to forbid negative rates that had to be patched."
+    ]
+   ],
+   "end": 247.575
+  },
+  {
+   "start": 248.325,
+   "sents": [
+    [
+     248.325,
+     250.373,
+     "So which behaviour is correct?"
+    ],
+    [
+     250.653,
+     255.219,
+     "It depends on the regime you are modelling, not on which equation looks more elegant."
+    ]
+   ],
+   "end": 255.219
+  },
+  {
+   "start": 256.519,
+   "sents": [
+    [
+     256.519,
+     258.119,
+     "Now the first fix."
+    ],
+    [
+     258.399,
+     264.692,
+     "Cox, Ingersoll and Ross, in 1985, kept Vasicek's pull exactly as it was."
+    ],
+    [
+     264.972,
+     267.105,
+     "They changed only the noise."
+    ]
+   ],
+   "end": 267.105
+  },
+  {
+   "start": 267.855,
+   "sents": [
+    [
+     267.855,
+     271.589,
+     "The shove is now sigma times the square root of the current rate."
+    ],
+    [
+     271.869,
+     273.917,
+     "Square root is the key piece."
+    ]
+   ],
+   "end": 273.917
+  },
+  {
+   "start": 274.667,
+   "sents": [
+    [
+     274.667,
+     276.139,
+     "Watch what it does."
+    ],
+    [
+     276.419,
+     279.384,
+     "At a healthy rate the shove is a decent size."
+    ],
+    [
+     279.664,
+     285.189,
+     "As the rate falls toward zero, the square root falls toward zero, and the shove shrinks to nothing."
+    ]
+   ],
+   "end": 285.189
+  },
+  {
+   "start": 285.939,
+   "sents": [
+    [
+     285.939,
+     290.249,
+     "Meanwhile the pull still points up, because below b the gap is positive."
+    ],
+    [
+     290.529,
+     295.99,
+     "So near zero there is almost no noise left to push the rate through, and a pull lifting it away."
+    ]
+   ],
+   "end": 295.99
+  },
+  {
+   "start": 297.29,
+   "sents": [
+    [
+     297.29,
+     300.661,
+     "Does the shrinking shove always keep the rate above zero?"
+    ],
+    [
+     300.941,
+     302.05,
+     "Not quite."
+    ],
+    [
+     302.33,
+     305.807,
+     "It only works if the pull is strong enough compared with the noise."
+    ],
+    [
+     306.087,
+     308.349,
+     "That check is the Feller condition."
+    ]
+   ],
+   "end": 308.349
+  },
+  {
+   "start": 309.099,
+   "sents": [
+    [
+     309.099,
+     315.349,
+     "On the left, twice the speed times the long-run level: the strength of the pull toward a comfortably positive level."
+    ],
+    [
+     315.629,
+     319.213,
+     "On the right, sigma squared: the variance of the random shocks."
+    ]
+   ],
+   "end": 319.213
+  },
+  {
+   "start": 319.963,
+   "sents": [
+    [
+     319.963,
+     323.867,
+     "If the left side wins, the rate never reaches exactly zero."
+    ],
+    [
+     324.147,
+     330.355,
+     "If it loses, the rate can touch zero, though it is usually reflected straight back up rather than going negative."
+    ]
+   ],
+   "end": 330.355
+  },
+  {
+   "start": 331.105,
+   "sents": [
+    [
+     331.105,
+     332.94,
+     "Now the lesson's numbers."
+    ],
+    [
+     333.22,
+     335.375,
+     "Speed a equals 0.20."
+    ],
+    [
+     335.655,
+     340.327,
+     "Long-run level b equals 0.005, which is half a percent."
+    ],
+    [
+     340.607,
+     344.745,
+     "Volatility sigma equals 0.010, which is 1%."
+    ]
+   ],
+   "end": 344.745
+  },
+  {
+   "start": 345.495,
+   "sents": [
+    [
+     345.495,
+     350.061,
+     "Twice 0.20 times 0.005 is 0.002."
+    ],
+    [
+     350.341,
+     353.967,
+     "And 0.010 squared is 0.0001."
+    ],
+    [
+     354.247,
+     358.087,
+     "So 0.002 is at least 0.0001."
+    ],
+    [
+     358.367,
+     361.055,
+     "The condition holds, by a factor of 20."
+    ]
+   ],
+   "end": 361.055
+  },
+  {
+   "start": 362.355,
+   "sents": [
+    [
+     362.355,
+     363.465,
+     "Your turn."
+    ],
+    [
+     363.745,
+     367.35,
+     "Keep a at 0.20 and b at 0.005."
+    ],
+    [
+     367.63,
+     372.771,
+     "How large can the volatility sigma get, in percent, before the Feller condition fails?"
+    ],
+    [
+     373.051,
+     374.758,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 374.758,
+   "ask": {
+    "q": "Keep a = 0.20 and b = 0.005. How large can σ get, in percent, before the Feller condition fails?",
+    "at": 374.758,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 385.508,
+   "sents": [
+    [
+     385.508,
+     387.897,
+     "About 4.47%."
+    ],
+    [
+     388.177,
+     391.825,
+     "Feller needs sigma squared to be at most 0.002."
+    ],
+    [
+     392.105,
+     397.951,
+     "So sigma can be at most the square root of 0.002, about 0.0447."
+    ]
+   ],
+   "end": 397.951
+  },
+  {
+   "start": 398.701,
+   "sents": [
+    [
+     398.701,
+     399.618,
+     "Check it."
+    ],
+    [
+     399.898,
+     405.253,
+     "At 0.044, sigma squared is 0.00194, so it passes."
+    ],
+    [
+     405.533,
+     410.162,
+     "At 0.045, it is 0.00203, so it fails."
+    ]
+   ],
+   "end": 410.162
+  },
+  {
+   "start": 410.912,
+   "sents": [
+    [
+     410.912,
+     412.427,
+     "Notice the trap."
+    ],
+    [
+     412.707,
+     420.664,
+     "The lesson's 1% sigma was 20 times inside in variance, but only about 4.5 times inside in volatility."
+    ],
+    [
+     420.944,
+     426.555,
+     "And if you halve b to 0.0025, the limit falls to about 3.2%."
+    ]
+   ],
+   "end": 426.555
+  },
+  {
+   "start": 427.855,
+   "sents": [
+    [
+     427.855,
+     430.137,
+     "Now let's see it in a simulation."
+    ],
+    [
+     430.417,
+     432.359,
+     "Two paths, ten years each."
+    ],
+    [
+     432.639,
+     439.295,
+     "Identical settings: a of 0.20, b of half a percent, sigma of 1%, both starting at half a percent."
+    ],
+    [
+     439.575,
+     442.305,
+     "And the identical sequence of random shocks."
+    ]
+   ],
+   "end": 442.305
+  },
+  {
+   "start": 443.055,
+   "sents": [
+    [
+     443.055,
+     445.871,
+     "Here is Vasicek, with its constant shove."
+    ],
+    [
+     446.151,
+     451.186,
+     "It dips to about minus 2%, and rises as high as about plus 2%."
+    ]
+   ],
+   "end": 451.186
+  },
+  {
+   "start": 451.936,
+   "sents": [
+    [
+     451.936,
+     455.371,
+     "And here is CIR, built from exactly the same shocks."
+    ],
+    [
+     455.651,
+     462.627,
+     "It never leaves a tight band, roughly 0.33% to 0.61%, and never goes negative."
+    ]
+   ],
+   "end": 462.627
+  },
+  {
+   "start": 463.377,
+   "sents": [
+    [
+     463.377,
+     466.683,
+     "That's the shrinking shove, shown rather than just asserted."
+    ],
+    [
+     466.963,
+     471.294,
+     "One honest warning: these settings were picked to make the contrast dramatic."
+    ],
+    [
+     471.574,
+     476.865,
+     "Real fitted settings often sit much closer to the Feller boundary, where the difference is subtle."
+    ]
+   ],
+   "end": 476.865
+  },
+  {
+   "start": 478.165,
+   "sents": [
+    [
+     478.165,
+     480.725,
+     "Now zoom out from one path to all of them."
+    ],
+    [
+     481.005,
+     485.826,
+     "Run either model for long enough and it settles into a resting spread of likely rates."
+    ],
+    [
+     486.106,
+     489.455,
+     "Here are both, with the same pull, level and volatility."
+    ]
+   ],
+   "end": 489.455
+  },
+  {
+   "start": 490.205,
+   "sents": [
+    [
+     490.205,
+     492.979,
+     "Vasicek's bell spills well below zero."
+    ],
+    [
+     493.259,
+     497.952,
+     "With these numbers, it is below 0% about 38% of the time."
+    ]
+   ],
+   "end": 497.952
+  },
+  {
+   "start": 498.702,
+   "sents": [
+    [
+     498.702,
+     501.646,
+     "CIR's square-root noise walls it off at zero."
+    ],
+    [
+     501.926,
+     505.147,
+     "Its spread is narrow, and all of it sits above zero."
+    ]
+   ],
+   "end": 505.147
+  },
+  {
+   "start": 505.897,
+   "sents": [
+    [
+     505.897,
+     507.711,
+     "Real rates did neither."
+    ],
+    [
+     507.991,
+     511.575,
+     "They found a soft floor, near minus three quarters of a percent."
+    ],
+    [
+     511.855,
+     515.033,
+     "Hold that thought, because it comes back later in this class."
+    ]
+   ],
+   "end": 515.033
+  },
+  {
+   "start": 516.333,
+   "sents": [
+    [
+     516.333,
+     519.192,
+     "There's a mathematical price for that square root."
+    ],
+    [
+     519.472,
+     525.723,
+     "An earlier lesson in this sequence, on existence and uniqueness, used a promise called the Lipschitz condition."
+    ],
+    [
+     526.003,
+     529.565,
+     "It says a coefficient's slope never gets infinitely steep."
+    ]
+   ],
+   "end": 529.565
+  },
+  {
+   "start": 530.315,
+   "sents": [
+    [
+     530.315,
+     532.577,
+     "Look at the square root right at zero."
+    ],
+    [
+     532.857,
+     534.947,
+     "The graph goes nearly vertical."
+    ],
+    [
+     535.227,
+     540.006,
+     "Its slope is sigma over twice root r, and that blows up as r goes to zero."
+    ]
+   ],
+   "end": 540.006
+  },
+  {
+   "start": 540.756,
+   "sents": [
+    [
+     540.756,
+     544.831,
+     "So the standard existence theorem simply doesn't apply to CIR."
+    ],
+    [
+     545.111,
+     555.287,
+     "Instead, CIR is shown to be a genuine, well-defined process by a separate, more forgiving result: the Yamada-Watanabe conditions, from 1971."
+    ]
+   ],
+   "end": 555.287
+  },
+  {
+   "start": 556.037,
+   "sents": [
+    [
+     556.037,
+     558.959,
+     "This isn't a technicality being glossed over."
+    ],
+    [
+     559.239,
+     563.485,
+     "It's the earlier lesson's caveat landing on a model that desks actually use."
+    ]
+   ],
+   "end": 563.485
+  },
+  {
+   "start": 564.785,
+   "sents": [
+    [
+     564.785,
+     567.835,
+     "Now the third model, and a completely different problem."
+    ],
+    [
+     568.115,
+     573.854,
+     "Give Vasicek or CIR fixed settings, and they draw one natural shape for the whole yield curve."
+    ]
+   ],
+   "end": 573.854
+  },
+  {
+   "start": 574.604,
+   "sents": [
+    [
+     574.604,
+     580.471,
+     "But the real curve, bootstrapped from today's market prices, rarely matches that shape on any given day."
+    ]
+   ],
+   "end": 580.471
+  },
+  {
+   "start": 581.221,
+   "sents": [
+    [
+     581.221,
+     587.663,
+     "A rates desk pricing a new instrument needs the model to at least agree with the market on things that already trade."
+    ],
+    [
+     587.943,
+     590.781,
+     "That is a hard, non-negotiable constraint."
+    ]
+   ],
+   "end": 590.781
+  },
+  {
+   "start": 592.081,
+   "sents": [
+    [
+     592.081,
+     593.446,
+     "Here's the trick."
+    ],
+    [
+     593.726,
+     596.606,
+     "Take Vasicek's pull and multiply it out."
+    ],
+    [
+     596.886,
+     600.321,
+     "a times b minus r becomes ab, minus a r."
+    ],
+    [
+     600.601,
+     605.038,
+     "That constant ab is the one fixed target the whole curve shape hangs on."
+    ]
+   ],
+   "end": 605.038
+  },
+  {
+   "start": 605.788,
+   "sents": [
+    [
+     605.788,
+     610.737,
+     "So, what single substitution would turn Vasicek into a model that can fit any curve?"
+    ],
+    [
+     611.017,
+     612.639,
+     "Pause and decide."
+    ]
+   ],
+   "end": 612.639,
+   "ask": {
+    "q": "What single substitution turns Vasicek into Hull-White, and what problem does it solve?",
+    "at": 612.639,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 621.389,
+   "sents": [
+    [
+     621.389,
+     625.314,
+     "Replace the constant ab with a function of time, theta of t."
+    ],
+    [
+     625.594,
+     627.621,
+     "That's the entire extension."
+    ]
+   ],
+   "end": 627.621
+  },
+  {
+   "start": 628.371,
+   "sents": [
+    [
+     628.371,
+     636.541,
+     "Theta of t is chosen, in closed form, from today's forward-rate curve, so the model's own bond prices reproduce today's curve exactly."
+    ],
+    [
+     636.821,
+     639.317,
+     "Then the randomness takes over from there."
+    ]
+   ],
+   "end": 639.317
+  },
+  {
+   "start": 640.067,
+   "sents": [
+    [
+     640.067,
+     642.414,
+     "Everything else is still Vasicek."
+    ],
+    [
+     642.694,
+     648.049,
+     "Constant a, constant sigma, a Gaussian rate, and the same ability to go below zero."
+    ]
+   ],
+   "end": 648.049
+  },
+  {
+   "start": 649.349,
+   "sents": [
+    [
+     649.349,
+     652.186,
+     "There's a tool on this site that shows this idea."
+    ],
+    [
+     652.466,
+     657.01,
+     "Fed path odds shows the policy path the futures market prices today."
+    ]
+   ],
+   "end": 657.01
+  },
+  {
+   "start": 657.76,
+   "sents": [
+    [
+     657.76,
+     663.456,
+     "A Hull-White model fitted to today's curve centres its paths on the forward rates behind those odds."
+    ],
+    [
+     663.736,
+     665.869,
+     "Then it adds noise around them."
+    ]
+   ],
+   "end": 665.869
+  },
+  {
+   "start": 666.619,
+   "sents": [
+    [
+     666.619,
+     671.483,
+     "That exact fit is what makes Hull-White usable for pricing interest-rate derivatives."
+    ],
+    [
+     671.763,
+     678.953,
+     "A model that already disagrees with today's market on plain instruments can't be trusted on anything more exotic built on top."
+    ]
+   ],
+   "end": 678.953
+  },
+  {
+   "start": 680.253,
+   "sents": [
+    [
+     680.253,
+     681.917,
+     "Now the real world."
+    ],
+    [
+     682.197,
+     689.194,
+     "In June 2014 the European Central Bank cut its deposit rate to minus 0.10%."
+    ],
+    [
+     689.474,
+     693.335,
+     "It was the first of the major central banks to go below zero."
+    ]
+   ],
+   "end": 693.335
+  },
+  {
+   "start": 694.085,
+   "sents": [
+    [
+     694.085,
+     697.285,
+     "Denmark had gone negative in 2012."
+    ],
+    [
+     697.565,
+     701.021,
+     "Switzerland and Sweden followed in 2015."
+    ],
+    [
+     701.301,
+     707.979,
+     "In January 2015 the Swiss National Bank's rate fell to minus 0.75%."
+    ],
+    [
+     708.259,
+     713.613,
+     "The Bank of Japan introduced minus 0.1% in 2016."
+    ]
+   ],
+   "end": 713.613
+  },
+  {
+   "start": 714.363,
+   "sents": [
+    [
+     714.363,
+     720.955,
+     "The ECB took its rate in steps to minus 0.50% by September 2019."
+    ],
+    [
+     721.235,
+     725.417,
+     "Overnight money-market rates and short swap rates fixed below zero."
+    ],
+    [
+     725.697,
+     730.731,
+     "By 2019, Germany's 10-year government bond yielded less than nothing."
+    ]
+   ],
+   "end": 730.731
+  },
+  {
+   "start": 731.481,
+   "sents": [
+    [
+     731.481,
+     738.393,
+     "Any desk marking risk with a model that assumed rates can't go negative had to patch it, or abandon it, for those currencies."
+    ]
+   ],
+   "end": 738.393
+  },
+  {
+   "start": 739.693,
+   "sents": [
+    [
+     739.693,
+     741.613,
+     "Put yourself on that desk."
+    ],
+    [
+     741.893,
+     744.901,
+     "It's the 5th of June 2014."
+    ],
+    [
+     745.181,
+     747.229,
+     "You run a euro rates book."
+    ],
+    [
+     747.509,
+     755.467,
+     "Your caps and swaptions are marked with a lognormal model, which assumes rates stay positive, and your short-rate scenarios come from CIR."
+    ]
+   ],
+   "end": 755.467
+  },
+  {
+   "start": 756.217,
+   "sents": [
+    [
+     756.217,
+     758.99,
+     "The ECB has just cut below zero."
+    ],
+    [
+     759.27,
+     763.665,
+     "A client asks you to price a floor struck at minus 0.25%."
+    ],
+    [
+     763.945,
+     765.801,
+     "What do you do with your models?"
+    ],
+    [
+     766.081,
+     767.702,
+     "Pause and decide."
+    ]
+   ],
+   "end": 767.702,
+   "ask": {
+    "q": "The ECB just went below zero. A client wants a floor struck at −0.25%. Your models are lognormal and CIR. What do you do?",
+    "at": 767.702,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 778.452,
+   "sents": [
+    [
+     778.452,
+     781.972,
+     "Keeping both models, and betting the blip snaps back, fails."
+    ],
+    [
+     782.252,
+     786.945,
+     "Neither can produce a rate below zero, so that strike has no sensible price."
+    ],
+    [
+     787.225,
+     790.639,
+     "Refitting CIR with a level near zero fails too."
+    ],
+    [
+     790.919,
+     793.372,
+     "A lower target doesn't move the wall."
+    ]
+   ],
+   "end": 793.372
+  },
+  {
+   "start": 794.122,
+   "sents": [
+    [
+     794.122,
+     802.805,
+     "The answer that fits the regime: move to models that allow negative rates, like Hull-White fitted to today's curve, and quote volatility in basis points."
+    ],
+    [
+     803.085,
+     807.159,
+     "Patching the lognormal model with a fixed shift is also defensible."
+    ],
+    [
+     807.439,
+     812.495,
+     "But the shift is a number someone picks, and if rates fall past it, the model breaks again."
+    ]
+   ],
+   "end": 812.495
+  },
+  {
+   "start": 813.795,
+   "sents": [
+    [
+     813.795,
+     816.27,
+     "Here is what the market actually did."
+    ],
+    [
+     816.55,
+     819.451,
+     "The first casualty was the quoting convention."
+    ],
+    [
+     819.731,
+     824.361,
+     "Swaptions and caps had long been quoted in lognormal, or Black, volatility."
+    ]
+   ],
+   "end": 824.361
+  },
+  {
+   "start": 825.111,
+   "sents": [
+    [
+     825.111,
+     828.673,
+     "A lognormal model has no answer for a strike below zero."
+    ],
+    [
+     828.953,
+     832.772,
+     "And as rates approach zero, its volatility numbers blow up."
+    ]
+   ],
+   "end": 832.772
+  },
+  {
+   "start": 833.522,
+   "sents": [
+    [
+     833.522,
+     838.599,
+     "So the market moved to normal, or Bachelier, volatility, quoted in basis points."
+    ],
+    [
+     838.879,
+     843.381,
+     "That is the Gaussian view of rates, the same one Vasicek and Hull-White take."
+    ]
+   ],
+   "end": 843.381
+  },
+  {
+   "start": 844.131,
+   "sents": [
+    [
+     844.131,
+     850.445,
+     "It also patched lognormal models with a fixed shift, so a shifted model allows rates down to minus the shift."
+    ],
+    [
+     850.725,
+     853.2,
+     "The shift is a number someone chooses."
+    ],
+    [
+     853.48,
+     855.763,
+     "It isn't estimated from anything."
+    ]
+   ],
+   "end": 855.763
+  },
+  {
+   "start": 857.063,
+   "sents": [
+    [
+     857.063,
+     860.903,
+     "What none of the models had was the shape the data actually showed."
+    ],
+    [
+     861.183,
+     863.956,
+     "Rates went below zero, but not far below."
+    ],
+    [
+     864.236,
+     872.748,
+     "The deepest major policy rates were around minus 0.75%, because past some point savers and banks would rather hold cash."
+    ]
+   ],
+   "end": 872.748
+  },
+  {
+   "start": 873.498,
+   "sents": [
+    [
+     873.498,
+     876.058,
+     "And they sat there, barely moving, for years."
+    ],
+    [
+     876.338,
+     885.767,
+     "The ECB went from minus 0.10% in June 2014 to minus 0.50% by September 2019."
+    ]
+   ],
+   "end": 885.767
+  },
+  {
+   "start": 886.517,
+   "sents": [
+    [
+     886.517,
+     888.501,
+     "Then the exit came quickly."
+    ],
+    [
+     888.781,
+     898.083,
+     "In July 2022 the ECB raised its deposit rate to zero, and kept going, to 4.00% by September 2023."
+    ],
+    [
+     898.363,
+     902.693,
+     "The Swiss left negative rates in September 2022."
+    ],
+    [
+     902.973,
+     907.475,
+     "The Bank of Japan, the last, ended them in March 2024."
+    ]
+   ],
+   "end": 907.475
+  },
+  {
+   "start": 908.225,
+   "sents": [
+    [
+     908.225,
+     912.022,
+     "From minus half a percent to 4% in about fourteen months."
+    ],
+    [
+     912.302,
+     914.542,
+     "Only the dated points are drawn."
+    ],
+    [
+     914.822,
+     917.873,
+     "The dashes just join them, they are not the real path."
+    ]
+   ],
+   "end": 917.873
+  },
+  {
+   "start": 919.173,
+   "sents": [
+    [
+     919.173,
+     921.626,
+     "So where does the textbook version break?"
+    ],
+    [
+     921.906,
+     925.49,
+     "Each model in this class builds its floor into the noise term."
+    ]
+   ],
+   "end": 925.49
+  },
+  {
+   "start": 926.24,
+   "sents": [
+    [
+     926.24,
+     929.291,
+     "CIR's square root puts a hard wall at zero."
+    ],
+    [
+     929.571,
+     935.757,
+     "Vasicek's constant sigma puts no wall anywhere, so it gives real probability to minus 3%."
+    ]
+   ],
+   "end": 935.757
+  },
+  {
+   "start": 936.507,
+   "sents": [
+    [
+     936.507,
+     941.457,
+     "The data had a soft floor somewhere below zero, set by the cost of holding cash."
+    ],
+    [
+     941.737,
+     946.046,
+     "Volatility collapsed near that floor, and came back when policy moved."
+    ]
+   ],
+   "end": 946.046
+  },
+  {
+   "start": 946.796,
+   "sents": [
+    [
+     946.796,
+     955.564,
+     "And mean reversion toward one fixed b fits badly when a rate sits pinned for eight years, then rises 4.5 percentage points in fourteen months."
+    ]
+   ],
+   "end": 955.564
+  },
+  {
+   "start": 956.314,
+   "sents": [
+    [
+     956.314,
+     961.178,
+     "The one line to remember: the noise term decides where a rate model thinks the floor is."
+    ],
+    [
+     961.458,
+     964.743,
+     "So check that floor against the regime you're actually in."
+    ]
+   ],
+   "end": 964.743
+  },
+  {
+   "start": 966.043,
+   "sents": [
+    [
+     966.043,
+     968.646,
+     "So how are these models used in practice?"
+    ],
+    [
+     968.926,
+     975.027,
+     "Vasicek and CIR are rarely used directly for pricing exotic derivatives on a modern desk."
+    ]
+   ],
+   "end": 975.027
+  },
+  {
+   "start": 975.777,
+   "sents": [
+    [
+     975.777,
+     979.404,
+     "But they are still the standard teaching and stress-testing baseline."
+    ],
+    [
+     979.684,
+     983.908,
+     "They are how people choose between a Gaussian view and a positive-only one."
+    ]
+   ],
+   "end": 983.908
+  },
+  {
+   "start": 984.658,
+   "sents": [
+    [
+     984.658,
+     991.399,
+     "Hull-White, and its extensions, are used for actual derivatives pricing, because of that exact fit to today's curve."
+    ]
+   ],
+   "end": 991.399
+  },
+  {
+   "start": 992.149,
+   "sents": [
+    [
+     992.149,
+     995.776,
+     "And the Feller condition is a routine check on fitted settings."
+    ],
+    [
+     996.056,
+     1001.069,
+     "That applies to CIR, and to CIR-style variance processes like Heston's."
+    ],
+    [
+     1001.349,
+     1003.867,
+     "A fit that fails it can still be used."
+    ],
+    [
+     1004.147,
+     1008.541,
+     "But touching zero then has to be handled explicitly, not assumed away."
+    ]
+   ],
+   "end": 1008.541
+  },
+  {
+   "start": 1009.841,
+   "sents": [
+    [
+     1009.841,
+     1011.228,
+     "Four pitfalls."
+    ],
+    [
+     1011.508,
+     1016.479,
+     "One: simulating CIR naively, step by step, with no handling at the boundary."
+    ],
+    [
+     1016.759,
+     1022.689,
+     "A single step can land below zero purely from the rounding of the time steps, even when Feller holds."
+    ],
+    [
+     1022.969,
+     1026.873,
+     "Then the square root of a negative number crashes the simulation."
+    ]
+   ],
+   "end": 1026.873
+  },
+  {
+   "start": 1027.623,
+   "sents": [
+    [
+     1027.623,
+     1031.549,
+     "The standard fixes are full truncation, or reflecting at zero."
+    ],
+    [
+     1031.829,
+     1036.735,
+     "The simulation you saw earlier uses full truncation, for exactly this reason."
+    ],
+    [
+     1037.015,
+     1040.173,
+     "Two: thinking Hull-White's exact fit makes it more correct."
+    ],
+    [
+     1040.453,
+     1042.927,
+     "It fits today's curve by construction."
+    ],
+    [
+     1043.207,
+     1047.815,
+     "That's a calibration convenience, not evidence about how rates really move."
+    ]
+   ],
+   "end": 1047.815
+  },
+  {
+   "start": 1048.565,
+   "sents": [
+    [
+     1048.565,
+     1052.107,
+     "Three: treating the Feller condition as a strict pass or fail."
+    ],
+    [
+     1052.387,
+     1054.307,
+     "Here's the lesson's question."
+    ],
+    [
+     1054.587,
+     1058.491,
+     "A CIR fit comes out with Feller only mildly violated."
+    ],
+    [
+     1058.771,
+     1060.691,
+     "Is the model unusable?"
+    ],
+    [
+     1060.971,
+     1062.592,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1062.592,
+   "ask": {
+    "q": "A CIR fit mildly violates the Feller condition (2ab slightly below σ²). Is the model unusable?",
+    "at": 1062.592,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1071.342,
+   "sents": [
+    [
+     1071.342,
+     1072.195,
+     "No."
+    ],
+    [
+     1072.475,
+     1076.315,
+     "The process is still well defined, thanks to Yamada-Watanabe."
+    ],
+    [
+     1076.595,
+     1081.374,
+     "It just touches zero now and then, usually bouncing straight back, instead of never."
+    ],
+    [
+     1081.654,
+     1084.79,
+     "Whether that matters depends on what you're using it for."
+    ]
+   ],
+   "end": 1084.79
+  },
+  {
+   "start": 1085.54,
+   "sents": [
+    [
+     1085.54,
+     1089.273,
+     "Four: picking settings to make one model look obviously better."
+    ],
+    [
+     1089.553,
+     1092.519,
+     "Our own simulation did that, honestly flagged."
+    ],
+    [
+     1092.799,
+     1097.62,
+     "Never mistake a demonstration chart for a general claim about realistic fits."
+    ]
+   ],
+   "end": 1097.62
+  },
+  {
+   "start": 1098.92,
+   "sents": [
+    [
+     1098.92,
+     1100.904,
+     "What has this desk tested?"
+    ],
+    [
+     1101.184,
+     1103.637,
+     "Vasicek invites a simple claim."
+    ],
+    [
+     1103.917,
+     1107.693,
+     "The short rate mean-reverts to b, so fade it when it's far away."
+    ],
+    [
+     1107.973,
+     1111.365,
+     "No entry in the desk's evidence ledger tests that."
+    ]
+   ],
+   "end": 1111.365
+  },
+  {
+   "start": 1112.115,
+   "sents": [
+    [
+     1112.115,
+     1117.939,
+     "The desk's mean-reversion results are about a yield spread between countries, and about currency crosses."
+    ],
+    [
+     1118.219,
+     1121.099,
+     "Those are different objects, so they aren't borrowed here."
+    ]
+   ],
+   "end": 1121.099
+  },
+  {
+   "start": 1121.849,
+   "sents": [
+    [
+     1121.849,
+     1124.58,
+     "Here's how the lesson says it would be tested."
+    ],
+    [
+     1124.86,
+     1129.617,
+     "Take daily 3-month bill and overnight rates for the US and the euro area."
+    ],
+    [
+     1129.897,
+     1134.911,
+     "Each month, fit a and b on the trailing ten years only, and forecast twelve months ahead."
+    ]
+   ],
+   "end": 1134.911
+  },
+  {
+   "start": 1135.661,
+   "sents": [
+    [
+     1135.661,
+     1147.607,
+     "It passes only if it beats both a no-change forecast and the forward curve's own forecast by at least 10%, in each currency, and across the 2014 to 2022 regime."
+    ],
+    [
+     1147.887,
+     1151.386,
+     "A fade trade is then charged 1 basis point each way."
+    ]
+   ],
+   "end": 1151.386
+  },
+  {
+   "start": 1152.136,
+   "sents": [
+    [
+     1152.136,
+     1157.704,
+     "Policy rates move in a handful of long regimes, so there are only a few cycles to learn from."
+    ],
+    [
+     1157.984,
+     1161.013,
+     "Expect the test to be underpowered before it's run."
+    ],
+    [
+     1161.293,
+     1164.067,
+     "Until then, it's a description, not a signal."
+    ]
+   ],
+   "end": 1164.067
+  },
+  {
+   "start": 1165.367,
+   "sents": [
+    [
+     1165.367,
+     1166.583,
+     "Let's recap."
+    ],
+    [
+     1166.863,
+     1173.305,
+     "Vasicek is the O U process pointed at the short rate: a pull toward b at speed a, plus a constant shove."
+    ],
+    [
+     1173.585,
+     1178.705,
+     "Its Gaussian rate can go below zero, which looked like a flaw until rates really did."
+    ]
+   ],
+   "end": 1178.705
+  },
+  {
+   "start": 1179.455,
+   "sents": [
+    [
+     1179.455,
+     1186.687,
+     "CIR shrinks the shove with the square root of the rate, so it can't be pushed through zero, as long as the Feller condition holds."
+    ],
+    [
+     1186.967,
+     1189.143,
+     "2ab at least σ²."
+    ],
+    [
+     1189.423,
+     1194.074,
+     "With the lesson's numbers, 0.002 against 0.0001."
+    ]
+   ],
+   "end": 1194.074
+  },
+  {
+   "start": 1194.824,
+   "sents": [
+    [
+     1194.824,
+     1199.901,
+     "Hull-White swaps the constant ab for theta of t, so it fits today's curve exactly."
+    ],
+    [
+     1200.181,
+     1206.24,
+     "And real rates had a soft floor near minus 0.75%, which none of these models has."
+    ],
+    [
+     1206.52,
+     1210.488,
+     "Short-rate mean reversion as a trade is untested on this desk."
+    ]
+   ],
+   "end": 1210.488
+  },
+  {
+   "start": 1211.238,
+   "sents": [
+    [
+     1211.238,
+     1215.121,
+     "The full lesson has the live Feller calculator and practice rounds."
+    ],
+    [
+     1215.401,
+     1216.83,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1216.83
+  }
+ ]
+}

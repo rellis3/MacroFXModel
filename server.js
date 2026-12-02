@@ -325,6 +325,8 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
+import { factorComposites as _deskFactorComposites } from './js/deskVoice.js';
+import { changedFeedIds as _deskChangedFeeds, eventFeedsOnly as _deskEventFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
 import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
@@ -1487,9 +1489,12 @@ async function reloadConfig() {
   state.tg      = tgRaw ? JSON.parse(tgRaw) : null;
 
   const cfgRaw  = await kv.get('ai_alert_cfg');
-  state.cfg     = cfgRaw
-    ? { ...DEFAULT_CFG, ...(JSON.parse(cfgRaw).data ?? {}) }
+  const cfgEnv  = cfgRaw ? JSON.parse(cfgRaw) : null;
+  state.cfg     = cfgEnv
+    ? { ...DEFAULT_CFG, ...(cfgEnv.data ?? {}) }
     : { ...DEFAULT_CFG };
+  // KV reads can lag a write by up to a minute: a terminal switch flipped since the stored copy keeps its in-memory value.
+  if (_tgSwitchLocal && !((cfgEnv?.timestamp ?? 0) >= _tgSwitchLocal.at)) state.cfg.tgMaster = { ..._tgSwitchLocal.tgMaster };
 
   // Merge KV cooldowns into in-memory state — never replace, only fill gaps.
   // Replacing would wipe cooldowns set since the last KV write (every 60 s reload
@@ -3524,16 +3529,24 @@ app.get('/api/telegram/senders', (_req, res) => {
 
 // POST /api/telegram/senders { key, on } → flip ONE sender's switch (the Desk Terminal's Telegram feeds panel). Owner only. Merged into
 // ai_alert_cfg.tgMaster in KV (the same store the ⚙ Alerts modal writes) and applied at once, not at the next 60 s reload.
+var _tgSwitchLocal = null;    // { at, tgMaster }: the last terminal switch write, authoritative until KV shows a copy at least as new
+var _tgSwitchChain = Promise.resolve();   // switch writes one at a time, so quick clicks never overwrite each other
 app.post('/api/telegram/senders', async (req, res) => {
   if (deskSessionRole(req) !== 'owner') return res.status(403).json({ ok: false, error: 'owner only' });
   const { key, on } = req.body ?? {};
   if (!Object.hasOwn(TG_SENDERS, key) || typeof on !== 'boolean') return res.status(400).json({ ok: false, error: 'send { "key": <a sender>, "on": true|false }' });
   try {
-    let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
-    const data = { ...(env.data ?? {}) };
-    data.tgMaster = _tgApplySwitch(data.tgMaster, key, on);
-    await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data, timestamp: Date.now() }));
-    state.cfg = { ...(state.cfg ?? {}), tgMaster: data.tgMaster };
+    const run = _tgSwitchChain.then(async () => {
+      let env = {}; try { env = JSON.parse(await kv.get('ai_alert_cfg') ?? '{}') ?? {}; } catch { env = {}; }
+      // the switches start from memory (newest), never from the KV read, which may predate the last click
+      const tgMaster = _tgApplySwitch(state.cfg?.tgMaster ?? env.data?.tgMaster, key, on);
+      const at = Date.now();
+      state.cfg = { ...(state.cfg ?? {}), tgMaster };
+      _tgSwitchLocal = { at, tgMaster };
+      await kv.put('ai_alert_cfg', JSON.stringify({ ...env, data: { ...(env.data ?? {}), tgMaster }, timestamp: at }));
+    });
+    _tgSwitchChain = run.catch(() => {});
+    await run;
     console.log(`[TG] ${key} switched ${on ? 'ON' : 'OFF'} (terminal)`);
     res.json({ ok: true, key, on, master: tgAllOn() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -5049,9 +5062,9 @@ let _drLatest = null, _drJob = null;
 const _DR_CKPT_KEY = date => `desk_run_ckpt_${date}`;
 const _DR_JOB_KV = 'desk_run_job';
 const _DR_CKPT_MAX_AGE_MS = 6 * 3600_000, _DR_MAX_RESUMES = 3;
-async function _drCheckpoint(date) {
+async function _drCheckpoint(date, key = _DR_CKPT_KEY(date)) {
   let saved = null;
-  try { const raw = await kv.get(_DR_CKPT_KEY(date)); if (raw) saved = JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')); } catch { saved = null; }
+  try { const raw = await kv.get(key); if (raw) saved = JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')); } catch { saved = null; }
   const fresh = saved && Date.now() - Date.parse(saved.startedAt) < _DR_CKPT_MAX_AGE_MS;
   const state = { startedAt: fresh ? saved.startedAt : new Date().toISOString(), entries: fresh ? (saved.entries ?? {}) : {} };
   let chain = Promise.resolve();
@@ -5059,8 +5072,8 @@ async function _drCheckpoint(date) {
     found: fresh ? Object.keys(state.entries).length : 0,
     get: k => state.entries[k],
     // Saves run one after another, each writing the whole store (about 40 stages at most).
-    put: (k, v) => { state.entries[k] = v; chain = chain.then(() => kv.put(_DR_CKPT_KEY(date), zlib.gzipSync(Buffer.from(JSON.stringify(state)), { level: 6 }).toString('base64'))).catch(e => console.warn('[desk-run] checkpoint save failed:', e.message)); return chain; },
-    clear: async () => { await chain; await kv.del(_DR_CKPT_KEY(date)).catch(() => {}); },
+    put: (k, v) => { state.entries[k] = v; chain = chain.then(() => kv.put(key, zlib.gzipSync(Buffer.from(JSON.stringify(state)), { level: 6 }).toString('base64'))).catch(e => console.warn('[desk-run] checkpoint save failed:', e.message)); return chain; },
+    clear: async () => { await chain; await kv.del(key).catch(() => {}); },
   };
 }
 function _deskLoadRoles() {
@@ -5113,14 +5126,21 @@ async function _deskRun(trigger, job, mode = 'full') {
       yesterday = { date: prev.date, book: { currencies: prev.head.book.currencies, instruments } };
     }
   } catch (e) { console.warn('[desk-run] yesterday:', e.message); }
+  // prereg A24: the feeds whose numbers changed between yesterday's book's Desk Pack and today's (hashes of each feed's data);
+  // a change of side must cite one, and only news feeds count (EVENT_FEEDS). null (yesterday's pack missing) keeps the A20 check.
+  let changedFeeds = null;
+  if (yesterday) {
+    try { changedFeeds = _deskEventFeeds(_deskChangedFeeds(await _dpLoad(yesterday.date), pack)); } catch (e) { console.warn('[desk-run] changed feeds:', e.message); }
+  }
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
-  let engines = [];
+  let engines = [], factors = null;
   try {
     const [be, bp, fxf] = await Promise.all(['bias-engine', 'desk-bias-process', 'fx-factors'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 90_000 })));
     engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
+    factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, changedFeeds,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
@@ -5236,15 +5256,28 @@ app.get('/api/desk-bias-record', async (_req, res) => {
 // desk_run_trial_<date> and never as the day's book. Measures how much of the day-to-day churn is the model's own noise
 // (js/deskConsistency.js). No yesterday, no engines, no newsletter or economist: the analysts, debate, Head and control only.
 let _dtJob = null;
+const _DT_PART_KEY = date => `desk_trial_partial_${date}`, _DT_JOB_KV = 'desk_trial_job';
 const _DT_KEY = date => `desk_run_trial_${date}`;
 async function _deskTrial(date, n, job) {
   const pack = await _dpLoad(date);
   if (!pack) throw new Error(`no saved desk pack for ${date}`);
   const roles = _deskLoadRoles().filter(r => !['newsletter_writer', 'economist'].includes(r.id));
-  const runs = [];
-  for (let i = 0; i < n; i++) {
+  // Restarts (every push to main redeploys) would kill a 40-minute trial held in memory (30 Nov: four deploys in one evening). Finished
+  // runs are kept in KV, each run checkpoints its stages like the morning run, and a restart picks the trial up (see the boot hook below).
+  let runs = [];
+  try { const raw = await kv.get(_DT_PART_KEY(date)); const p = raw ? JSON.parse(raw) : null; if (p?.n === n && Array.isArray(p.runs)) runs = p.runs; } catch { runs = []; }
+  // a saved trial with a failed run: keep its good runs and run only what is missing (30 Nov: "only 1 of 2 runs finished")
+  if (!runs.length && !job.fresh) {
+    try { const raw = await kv.get(_DT_KEY(date)); const t = raw ? JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')) : null; runs = (t?.runs ?? []).filter(r => r.headOk).slice(0, n); } catch { runs = []; }
+  }
+  for (let i = runs.length; i < n; i++) {
     job.stage = `run ${i + 1} of ${n}`;
-    const run = await _runDesk({
+    const checkpoint = await _drCheckpoint(date, `desk_trial_ckpt_${date}_${i}`);
+    let run = null;
+    // a failed Head (or failed stages) is asked once more: the checkpoint keeps every stage that succeeded, so only the failures are paid again
+    for (let attempt = 0; attempt < 2 && !run?.head?.ok; attempt++) {
+    if (attempt) job.stage = `run ${i + 1} of ${n}: retrying what failed`;
+    run = await _runDesk({ checkpoint,
       pack, roles, ledger: _DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
       bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
       parseJson: (txt, label) => _parseModelJson(txt, label),
@@ -5254,8 +5287,11 @@ async function _deskTrial(date, n, job) {
       },
       onProgress: p => { job.stage = `run ${i + 1} of ${n}: ${p.label ?? p.stage}`; },
     });
+    }
     const slim = b => (b ? { currencies: b.currencies, instruments: Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, size: c.size ?? null, conviction: c.conviction, why: c.why }])), headline: b.headline } : null);
-    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls });
+    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, headErrors: (run.head?.errors ?? []).slice(0, 4).map(e => String(e).slice(0, 300)), failedStages: [...(run.failed ?? []), ...(run.debate?.failed ?? [])].slice(0, 12), book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls, resumedStages: checkpoint.found });
+    await kv.put(_DT_PART_KEY(date), JSON.stringify({ n, runs })).catch(e => console.warn('[desk-trial] partial save failed:', e.message));
+    await checkpoint.clear();
   }
   const ok = runs.filter(r => r.headOk);
   const out = { date, packBuiltAt: pack.builtAt, startedAt: new Date(job.startedAt).toISOString(), finishedAt: new Date().toISOString(), rolesNote: 'role files as of the trial, not as of the date', runs,
@@ -5265,17 +5301,36 @@ async function _deskTrial(date, n, job) {
   await kv.put(_DT_KEY(date), zlib.gzipSync(Buffer.from(JSON.stringify(out))).toString('base64'));
   return out;
 }
+function _dtStart(date, n, { resumes = 0, fresh = false } = {}) {
+  const job = _dtJob = { status: 'running', date, n, fresh, stage: resumes ? 'resuming after a server restart' : 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null, resumes };
+  (async () => {
+    if (fresh) await kv.del(_DT_PART_KEY(date)).catch(() => {});
+    await kv.put(_DT_JOB_KV, JSON.stringify({ status: 'running', date, n, resumes })).catch(() => {});
+    return _deskTrial(date, n, job);
+  })().then(async r => { job.status = 'done'; job.summary = r.summary; await kv.del(_DT_PART_KEY(date)).catch(() => {}); })
+    .catch(e => { job.status = 'error'; job.error = e.message; console.error('[desk-trial]', e.message); })
+    .finally(async () => { job.finishedAt = Date.now(); await kv.del(_DT_JOB_KV).catch(() => {}); });
+  return job;
+}
+// On boot: a trial cut off by a restart carries on from its last finished run and stage. Up to 20 restarts: finished stages are
+// checkpointed, so a resume replays them free, and main can redeploy every few minutes during a publishing batch (30 Nov: 9 in an hour).
+setTimeout(async () => {
+  try {
+    const raw = await kv.get(_DT_JOB_KV); if (!raw) return;
+    const m = JSON.parse(raw);
+    if (m?.status !== 'running' || (m.resumes ?? 0) >= 20 || !_aiAnyKey() || _drJob?.status === 'running') { await kv.del(_DT_JOB_KV).catch(() => {}); return; }
+    _dtStart(m.date, m.n, { resumes: (m.resumes ?? 0) + 1 });
+    console.log(`[desk-trial] resuming the ${m.date} trial after a server restart`);
+  } catch (e) { console.warn('[desk-trial] resume check failed:', e.message); }
+}, 25_000);
 app.post('/api/desk-run/trial', _ownerOnly, (req, res) => {
   if (!_aiAnyKey()) return res.status(503).json({ ok: false, error: 'no model provider configured' });
   if (_dtJob?.status === 'running' || _drJob?.status === 'running') return res.status(409).json({ ok: false, error: 'a desk run or trial is already running', job: _dtJob });
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : null;
   if (!date) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD (a day with a saved desk pack) is required' });
   const n = Math.max(2, Math.min(3, Number(req.query.n) || 2));
-  const job = _dtJob = { status: 'running', date, n, stage: 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null };
-  _deskTrial(date, n, job).then(r => { job.status = 'done'; job.summary = r.summary; })
-    .catch(e => { job.status = 'error'; job.error = e.message; console.error('[desk-trial]', e.message); })
-    .finally(() => { job.finishedAt = Date.now(); });
-  res.status(202).json({ ok: true, job });
+  const fresh = req.query.fresh === '1';
+  res.status(202).json({ ok: true, job: _dtStart(date, n, { fresh }) });
 });
 app.get('/api/desk-run/trial', _ownerOnly, async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23848,7 +23903,10 @@ async function _refreshNowcast() {
       const last = {}; let asOf = null;
       for (const d of c.dataset) {
         const key = { 'CPI Inflation': 'cpi', 'Core CPI Inflation': 'core', 'PCE Inflation': 'pce', 'Core PCE Inflation': 'corepce' }[d.seriesname]; if (!key) continue;
-        for (let i = d.data.length - 1; i >= 0; i--) { const v = d.data[i]?.value; if (v !== '' && v != null) { last[key] = +(+v).toFixed(3); const m = labels[i]?.match?.(/^(\d{2})\/(\d{2})$/); if (m && !asOf) { let y = yy; const M = +m[1]; if (M < mm - 1) y = yy + 1; if (mm === 12 && M === 1) y = yy + 1; asOf = `${y}-${m[1]}-${m[2]}`; } break; } }
+        // Cleveland interleaves release-day columns labelled "CPI Oct" / "PCE Oct" between the dated ones, and the latest value can sit on one
+        // (2026-12-01: November's last value was on "PCE Oct", so asOf was null and the Atlas said "Nowcasts did not load"). Date it by the nearest dated column before it.
+        const dated = i => { for (let j = i; j >= 0; j--) { const m = labels[j]?.match?.(/^(\d{2})\/(\d{2})$/); if (m) return m; } return null; };
+        for (let i = d.data.length - 1; i >= 0; i--) { const v = d.data[i]?.value; if (v !== '' && v != null) { last[key] = +(+v).toFixed(3); const m = dated(i); if (m && !asOf) { let y = yy; const M = +m[1]; if (M < mm - 1) y = yy + 1; if (mm === 12 && M === 1) y = yy + 1; asOf = `${y}-${m[1]}-${m[2]}`; } break; } }
       }
       return { month: `${yy}-${String(mm).padStart(2, '0')}`, asOf, ...last };
     };
@@ -47930,10 +47988,11 @@ const HUB_CRUMB_WITH_LOGOUT = '<div class="tl-crumb" style="display:flex;justify
 
 // The per-request rewrites of a Theory Lab page, in one place so the desk strip below
 // and the micro/institutional/drill handler apply exactly the same ones.
-// The two pages a reader enters the lab through: the start page and the all-lessons list. Both carry
-// the desk-only practice cards / institutional filter between sentinels, and the start page carries the
-// sign-out link in its crumb.
-const THEORY_LAB_ENTRY_RE = /^\/theory-lab\/(?:hub|index)\.html$/;
+// The pages a reader enters the lab through: the start page, the all-lessons list and the Practice Lab
+// (practice.html holds the desk-only drill cards, Reading the Tape and Replay, between DRILL sentinels
+// since 2026-11-30). They carry desk-only cards / the institutional filter between sentinels, and the
+// start page carries the sign-out link in its crumb.
+const THEORY_LAB_ENTRY_RE = /^\/theory-lab\/(?:hub|index|practice)\.html$/;
 
 function educationPageTransforms(req, html, isHub) {
   const isAdmin = isEducationAdmin(req);
