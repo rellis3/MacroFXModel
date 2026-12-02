@@ -90,8 +90,40 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     - The "priced by 3 months" rung reads one quarterly contract, which averages over the quarter, instead of the meetings inside it (CAD 36 vs 57bp, EUR 20 vs 37bp). The Macro summary's 3-month column, Helix week and the fact-check read it.
     - The old ECB/BoE/BoJ meeting solve prices 22bp at the 17 Dec BoE meeting, against 4bp on the BoE's own OIS curve. Helix week reads it.
 
+- **2026-12-02/03, `yield-2y`:** 43 checks, 33 agree, 9 differ, 1 missing. On the same date and source every way matches exactly.
+  - Timing: the store is built at 05:30 London, so it is one print behind the boards for USD/EUR/CAD by the afternoon.
+  - Source: EUR Bund 2y on the world board vs euro AAA 2y, 4.5bp.
+  - **The "UK 2y" everywhere is the 5-year gilt** (BoE IUDSNPY). `js/yield2y.js` labels it 2y, so the bias engine V1/V2 GBP policy proxy reads a 5y. A true UK 2y needs a new source.
+  - **NZD 2y is held nowhere** (RBNZ returns 403).
+- **2026-12-02, `ccy-strength`:** 184 checks, 171 agree, 13 differ.
+  - World matrix 1W ranks: 8 of 8 exact. Replay 1D/1W: rho 1.00. Price read: identical.
+  - The since-the-open ways (live layer, Jarvis CURRENCIES, desk.html card) differ on GBP/JPY/AUD. That is a window difference, and it will be larger in the London morning. **The core has no since-the-open window**, so switching those readers needs one added, or they change meaning.
+- **2026-12-02, `surprise-z`:** 232 checks, 172 agree, 31 differ, 29 missing.
+  - fx-factors 8/8; release-history 19/19; macro board identical wherever it shows a z. It hides 27: 16 in-line, 11 whose sign contradicts the beat/miss arrow.
+  - The calendar grid, live reader, roll-up and bias surprise-rule use another scale (sample SD, not de-meaned). Payrolls: core -0.63 vs rule -0.04, so **the bias surprise-rule can effectively never fire on NFP**.
+  - The live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs -0.67).
+  - **Store fault:** 298 duplicate prints, double-counted in the per-currency index.
+- **2026-12-02, `cot`:** 136 checks, 106 agree, 30 differ.
+  - cot-state, bias engine, fx-factors and history readers agree exactly.
+  - **The raw-contract percentile (the second scale) differs for 8 of 14** (CAD 68 vs 30, CHF 25 vs 6). The Positioning heat map, Global Read alert, morning brief and Desk Pack read it.
+  - The old /api/cot pull is the futures+options combined report with gold from the legacy report (fallback only).
+- **2026-12-02, `risk-state`:** 14 checks, 11 agree, 3 differ.
+  - R -0.25 (neutral) agrees with the flags, barometer, Global Read, V2 and Through the day.
+  - World stress says STRESS (credit level and funding). It is a stress composite, so it stays its own board, not a switch.
+  - The core is the 05:30 issue and lags intraday credit.
+- **2026-12-02, `fundamental-core` (layer 2):** 64 checks, 51 agree, 12 differ, 1 missing. Rank rho: V1 0.72, V2 0.29, fx-factors 0.33.
+  - **JPY opposite to the factor scorecard:** the scorecard has no carry or price pillar, and the desk factor anchor reads fx-factors.
+  - V2's F1 data momentum drops quarterly dims that the scorecard keeps (a second staleness rule).
+  - V1 reads the core exactly (NZD dropped by its 120-day age rule).
+
 ## Log
 
 - **2026-12-02:** Owner chose layered APIs, built alongside and switched one reader at a time.
   - Step 1: `cb-pricing` core store and compare are live in shadow (commit 232095506). `core-brain.html` added.
   - Contract (`js/core/registry.js`), envelope, guard test and this tracker added.
+- **2026-12-02/03 overnight (owner asleep; brief: build it all, impact nothing):** every planned layer-1 dataset plus layer 2 is built in SHADOW.
+  - New: `yield-2y`, `ccy-strength`, `surprise-z`, `cot`, `risk-state`, `fundamental-core`.
+  - No reader switched, no existing calculation changed. The desk terminal, desk run, newsletters, Helix, Jarvis, podcast and videos read exactly what they read before.
+  - Shared plumbing: one compare registry in server.js (`_coreCompareFns`); the per-dataset log `core_compare_log_<dataset>` (90 days); the `coreCompare` service (every 6 h, one dataset at a time, plus one run 20 min after boot unless one ran in the last 5 h).
+  - `core-brain.html` renders every dataset from the registry.
+  - **Waiting on the owner:** the switches listed in the tracker's Next column, and the store faults above (UK 2y is a 5y, NZD 2y missing, surprise duplicates, the raw COT scale).
