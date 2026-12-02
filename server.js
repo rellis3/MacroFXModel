@@ -22424,49 +22424,69 @@ app.get('/api/cb-pricing', async (_req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // ── CORE BRAIN, shadow (owner 2026-12-02: build alongside, compare, switch one consumer at a time, then delete the old ways) ─────────────────────────────
-// /api/core/cb-pricing           the one central-bank pricing store (js/core/cbPricing.js coreStore over the /api/cb-pricing body; same 5-minute cache)
-// /api/core/compare/cb-pricing   every other way the terminal computes the same numbers, against the core: /api/cb-expectations (rungs, week change, meeting
-//                                solve), /api/fed-path zq, /api/cb-path/boe and the Jarvis lanes (js/terminal/ratePathsCore.js buildLanes), read through this
-//                                server's own routes so each is exactly what its readers see. One summary per London day is kept in KV core_compare_log_v1
-//                                (60 days) so "clean for two weeks" can be counted. Nothing reads either route to make a call yet.
-const _CORE_LOG_KV = 'core_compare_log_v1';
-let _coreCmpCache = { at: 0, body: null };
+// Contract: js/core/registry.js. Tracker: plans/CORE_BRAIN_ARCHITECTURE.md. Page: core-brain.html. NOTHING here feeds the desk terminal, the desk run, the
+// newsletters, Helix, Jarvis, the podcast or the videos: these routes only build each core store and compare it with the old ways.
+//   /api/core/registry             the contract: layers, envelope, every dataset and its migration status
+//   /api/core/<dataset>            the one store for that dataset (the envelope; data in .data)
+//   /api/core/compare/<dataset>    every old way against the core. The old ways are read through this server's own routes, so each is exactly what its readers
+//                                  see. One summary per London day per dataset in KV core_compare_log_<dataset> (90 days), so "clean for two weeks" can be
+//                                  counted; the coreCompare service runs every compare once every 6 hours so the log fills without anyone opening the page.
+const _CORE_LOG_OLD_KV = 'core_compare_log_v1', _CORE_LOG_DAYS = 90;
+const _coreLogKey = ds => `core_compare_log_${ds}`;
+const _coreLocal = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(45_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const _coreCompareFns = {};          // dataset -> async () => ({ cmp, core, inputs })
+const _coreCmpCache = new Map();     // dataset -> { at, body }
+async function _coreLogCompare(ds, version, cmp) {
+  let log = [];
+  try {
+    const raw = await kv.get(_coreLogKey(ds));
+    if (raw) log = JSON.parse(raw);
+    else { const old = await kv.get(_CORE_LOG_OLD_KV).catch(() => null); log = old ? JSON.parse(old).filter(x => x.dataset === ds) : []; }   // carry the first shared log across
+    const day = _dpLondonDate(Date.now()), e = { day, dataset: ds, version, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
+    log = [...log.filter(x => x.day !== day), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-_CORE_LOG_DAYS);
+    await kv.put(_coreLogKey(ds), JSON.stringify(log));
+  } catch (e) { console.warn(`[core-compare] ${ds} log:`, e.message); }
+  return log;
+}
+async function _coreCompare(ds, { force = false } = {}) {
+  const c = _coreCmpCache.get(ds);
+  if (!force && c?.body && Date.now() - c.at < 5 * 60_000) return c.body;
+  const fn = _coreCompareFns[ds]; if (!fn) throw new Error(`no compare for ${ds}`);
+  const { cmp, core, inputs } = await fn();
+  const log = await _coreLogCompare(ds, cmp.version, cmp);
+  const body = { ok: true, ...cmp, inputs, core, log };
+  _coreCmpCache.set(ds, { at: Date.now(), body });
+  return body;
+}
+const _coreStoreRoute = build => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await build()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+const _coreCompareRoute = ds => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _coreCompare(ds)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+app.get('/api/core/registry', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// every 6 hours, one dataset at a time (each reads several routes; never in parallel). After a deploy: one run 20 minutes after boot (out of the boot memory
+// peak), skipped when the last run was under 5 hours ago, so redeploys neither starve the log nor repeat it.
+const _coreCompareAll = async () => { for (const ds of Object.keys(_coreCompareFns)) { try { await _coreCompare(ds, { force: true }); } catch (e) { console.warn(`[core-compare] ${ds}:`, e.message); } } };
+svcInterval('coreCompare', _coreCompareAll, 6 * 3600_000);
+svcBoot('coreCompare', _coreCompareAll, 20 * 60_000, 5 * 3600_000);
+
+// ── dataset 1: central-bank pricing (js/core/cbPricing.js over /api/cb-pricing; same 5-minute cache) ──
 async function _coreCbpStore() {
   if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
   const CB = await import('./js/core/cbPricing.js');
   return CB.coreStore(_cbpCache.body, Date.now());
 }
-// /api/core/registry: the contract (js/core/registry.js): layers, the envelope, every dataset and its migration status (the tracker on core-brain.html)
-app.get('/api/core/registry', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.get('/api/core/cb-pricing', async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); res.json(await _coreCbpStore()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.get('/api/core/compare/cb-pricing', async (_req, res) => {
-  try {
-    res.set('Cache-Control', 'no-store');
-    if (!_coreCmpCache.body || Date.now() - _coreCmpCache.at > 5 * 60_000) {
-      const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
-      const local = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(30_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
-      const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), local('cb-expectations'), local('fed-path'), local('cb-path/boe')]);
-      const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
-      let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
-      const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
-      const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
-      // the daily log: one entry per London day, the latest of that day wins
-      let log = [];
-      try {
-        const raw = await kv.get(_CORE_LOG_KV); log = raw ? JSON.parse(raw) : [];
-        const day = _dpLondonDate(Date.now()), e = { day, dataset: CB.DATASET, version: CB.VERSION, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
-        log = [...log.filter(x => !(x.day === day && x.dataset === CB.DATASET)), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-60);
-        await kv.put(_CORE_LOG_KV, JSON.stringify(log));
-      } catch (e) { console.warn('[core-compare] log:', e.message); }
-      _coreCmpCache = { at: Date.now(), body: { ok: true, ...cmp, inputs, core, log: log.filter(x => x.dataset === CB.DATASET) } };
-    }
-    res.json(_coreCmpCache.body);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
+_coreCompareFns['cb-pricing'] = async () => {
+  const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
+  const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), _coreLocal('cb-expectations'), _coreLocal('fed-path'), _coreLocal('cb-path/boe')]);
+  const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
+  let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
+  const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
+  const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
+app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
+// @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
 // bias and why, the Currency Manager's ruling, the rates_cb analyst's report) and the saved run about a week before it (the bias then), for the week column.

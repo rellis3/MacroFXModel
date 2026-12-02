@@ -24,81 +24,100 @@
   .tile b { display: block; font-size: 20px; font-family: 'DM Mono', monospace; }
   .tile span { font-size: 11px; color: var(--text3); }
   label { font-size: 12px; color: var(--text3); }
+  details.ds { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  details.ds > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+  details.ds h3 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); }
 </style>
 </head>
 <body>
 <main>
   <h1>Core Brain: migration check</h1>
-  <div class="sub">The terminal is being rebuilt around one central brain: <b>one store per dataset</b>, everything else built on top of it. The new store is built <b>alongside</b> the old calculations and runs in shadow (nothing reads it to make a call yet).
-    This page compares every old way of computing a number with the core's. When a dataset agrees, or every difference is explained, its readers switch to the core one at a time, and the old way is deleted after about two weeks clean.
-    <br>Dataset 1: <b>central-bank pricing</b> (what futures and OIS price for each bank's meetings). The core is <code>/api/cb-pricing</code>, the meeting-by-meeting board, now in one fixed shape at <code>/api/core/cb-pricing</code>. <span id="meta" class="muted"></span></div>
+  <div class="sub">The terminal is being rebuilt around one central brain: <b>one store per dataset</b>, with every layer above it reading only the layer below. Each new store is built <b>alongside</b> the old calculations and runs in shadow, so nothing reads it to make a call yet.
+    This page compares every old way of computing a number with the core's. When a dataset agrees, or every difference is explained, its readers switch to the core one at a time. The old way is deleted after about two weeks clean.
+    The written record is <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>, and the contract is <code>js/core/registry.js</code>.</div>
 
   <section class="band">
     <h2>Build tracker: every layer and dataset</h2>
-    <div class="muted" style="font-size:12px;margin-bottom:6px">From the contract in <code>js/core/registry.js</code> (<code>/api/core/registry</code>). The written record is <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>.</div>
     <div class="scroll"><table id="tracker"></table></div>
   </section>
 
-  <div class="sub" style="margin-top:18px"><b>Dataset 1: central-bank pricing</b></div>
-  <section class="band">
-    <h2>Agreement today</h2>
-    <div class="tiles" id="tiles"></div>
-    <div class="muted" style="font-size:12px">"Agree" means within <span id="tol"></span>bp. A 25bp move is one step, so 5bp is a 20% chance of a step.</div>
-  </section>
-
-  <section class="band">
-    <h2>The old ways, and who reads them</h2>
-    <div class="scroll"><table id="ways"></table></div>
-  </section>
-
-  <section class="band">
-    <h2>The core store: one row per bank</h2>
-    <div class="scroll"><table id="core"></table></div>
-  </section>
-
-  <section class="band">
-    <h2>Every check</h2>
-    <label><input type="checkbox" id="onlyDiff" checked> only the ones that differ or are missing</label>
-    <div class="scroll"><table id="rows"></table></div>
-  </section>
-
-  <section class="band">
-    <h2>Daily log (counts toward "two weeks clean")</h2>
-    <div class="scroll"><table id="log"></table></div>
-  </section>
+  <div id="datasets"></div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const bp = v => v == null ? '<span class="muted">—</span>' : `${v > 0 ? '+' : ''}${(+v).toFixed(1)}`;
-const pct = v => v == null ? '<span class="muted">—</span>' : `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+const dash = '<span class="muted">—</span>';
+const num = (v, d = 1, sign = true) => v == null || v === '' || !Number.isFinite(+v) ? dash : `${sign && +v > 0 ? '+' : ''}${(+v).toFixed(d)}`;
+const num2 = v => num(v, 2, false);
+const pct = v => v == null || !Number.isFinite(+v) ? dash : `${+v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+const txt = v => v == null || v === '' ? dash : esc(v);
+const at = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const vcls = v => v === 'agree' ? 'ok' : v === 'differ' ? 'bad' : 'warn';
-let data = null;
-function render() {
-  const d = data, s = d.summary;
-  $('meta').textContent = `Built ${String(d.builtAt).slice(0, 16).replace('T', ' ')} UTC · core version ${d.version} · inputs: ${Object.entries(d.inputs ?? {}).map(([k, v]) => `${k} ${String(v).slice(0, 16)}`).join(', ')}`;
-  $('tol').textContent = d.tolBp;
-  $('tiles').innerHTML = [['checks', s.checks, ''], ['agree', s.agree, 'ok'], ['differ', s.differ, 'bad'], ['one side missing', s.missing, 'warn']].map(([k, v, c]) => `<div class="tile"><b class="${c}">${v}</b><span>${k}</span></div>`).join('');
-  $('ways').innerHTML = '<tr><th class="l">Old way</th><th>agree</th><th>differ</th><th>missing</th><th class="l">Read by (switches when adopted)</th></tr>' +
-    Object.entries(d.ways).map(([k, w]) => { const b = d.byWay[k] ?? { agree: 0, differ: 0, missing: 0 }; return `<tr><td class="l">${esc(w.label)}<br><span class="muted">${esc(w.file)}</span></td><td class="ok">${b.agree}</td><td class="bad">${b.differ}</td><td class="warn">${b.missing}</td><td class="wrap">${w.readers.map(esc).join('<br>')}</td></tr>`; }).join('');
-  $('core').innerHTML = '<tr><th class="l">Bank</th><th>Policy</th><th>Next meeting</th><th>step bp</th><th>chance</th><th>by ~3m</th><th>by ~6m</th><th>by ~12m</th><th>week Δ ~6m</th><th class="l">Source</th></tr>' +
-    Object.values(d.core.data.banks).map(b => `<tr><td class="l">${b.bank} (${b.ccy})</td><td>${b.policy ?? '—'}</td><td>${b.next?.date ?? '—'}</td><td>${bp(b.next?.stepBp)}</td><td>${pct(b.next?.prob)}</td><td>${bp(b.m3?.bp)}</td><td>${bp(b.m6?.bp)}</td><td>${bp(b.m12?.bp)}</td><td>${bp(b.m6?.w1Bp)}</td>` +
-      `<td class="wrap">${b.status === 'priced' ? `${esc(b.source?.label)}${b.source?.ageH != null ? ` · ${Math.round(b.source.ageH)}h old` : ''}${b.source?.laptop ? ' · laptop feed' : ''}` : esc(b.notes?.[0] ?? 'no pricing source')}</td></tr>`).join('');
-  const only = $('onlyDiff').checked, rows = d.rows.filter(r => !only || r.verdict !== 'agree').sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === 'differ' ? -1 : 1) || a.ccy.localeCompare(b.ccy));
-  $('rows').innerHTML = '<tr><th class="l">Bank</th><th class="l">Measure</th><th class="l">Old way</th><th>core</th><th>old</th><th>old − core</th><th class="l">Verdict</th><th class="l">Why it may differ</th></tr>' +
-    (rows.length ? rows.map(r => `<tr><td class="l">${r.ccy}</td><td class="l">${esc(r.measure)}</td><td class="l">${esc(r.way)}</td><td>${bp(r.core)}</td><td>${bp(r.other)}</td><td>${bp(r.diff)}</td><td class="l ${vcls(r.verdict)}">${r.verdict}</td><td class="wrap">${esc(r.note ?? '')}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">nothing to show</td></tr>');
-  $('log').innerHTML = '<tr><th class="l">Day</th><th>checks</th><th>agree</th><th>differ</th><th>missing</th><th class="l">What differed</th></tr>' +
-    [...(d.log ?? [])].reverse().map(e => `<tr><td class="l">${e.day}</td><td>${e.checks}</td><td class="ok">${e.agree}</td><td class="bad">${e.differ}</td><td class="warn">${e.missing}</td><td class="wrap">${esc((e.differences ?? []).join(' · '))}</td></tr>`).join('');
+const stcls = { planned: 'muted', shadow: 'warn', switching: 'warn', adopted: 'ok', retired: 'ok' };
+const sid = k => k.replace(/[^a-z0-9]/gi, '_');
+
+// The core table per dataset: rows = the object (or array) of records at core.data[rows]; cols = [label, path or fn(record), format fn, 'wrap'?].
+// A dataset without an entry here is drawn from its records' plain fields.
+const CORE_VIEW = {
+  'cb-pricing': { rows: 'banks', key: r => `${r.bank} (${r.ccy})`, cols: [['Policy', 'policy', txt], ['Next meeting', 'next.date', txt], ['step bp', 'next.stepBp', num], ['chance', 'next.prob', pct],
+    ['by ~3m', 'm3.bp', num], ['by ~6m', 'm6.bp', num], ['by ~12m', 'm12.bp', num], ['week Δ ~6m', 'm6.w1Bp', num],
+    ['Source', r => r.status === 'priced' ? `${esc(r.source?.label)}${r.source?.ageH != null ? ` · ${Math.round(r.source.ageH)}h old` : ''}${r.source?.laptop ? ' · laptop feed' : ''}` : esc(r.notes?.[0] ?? 'no pricing source'), null, 'wrap']] },
+  // @@CORE_VIEWS@@
+};
+function genericCore(data) {
+  const key = Object.keys(data ?? {}).find(k => data[k] && typeof data[k] === 'object' && Object.values(data[k]).length && Object.values(data[k]).every(v => v && typeof v === 'object'));
+  if (!key) return `<pre class="muted" style="font-size:11px;white-space:pre-wrap">${esc(JSON.stringify(data, null, 1).slice(0, 3000))}</pre>`;
+  const recs = data[key], fields = [...new Set(Object.values(recs).flatMap(r => Object.entries(r).filter(([, v]) => v == null || typeof v !== 'object').map(([k]) => k)))].slice(0, 12);
+  return `<table><tr><th class="l">${esc(key)}</th>${fields.map(f => `<th>${esc(f)}</th>`).join('')}</tr>` +
+    Object.entries(recs).map(([k, r]) => `<tr><td class="l">${esc(k)}</td>${fields.map(f => `<td>${typeof r[f] === 'number' ? num2(r[f]) : txt(r[f])}</td>`).join('')}</tr>`).join('') + '</table>';
 }
-$('onlyDiff').onchange = () => data && render();
+function coreTable(ds, core) {
+  const v = CORE_VIEW[ds], data = core?.data;
+  if (!v) return genericCore(data);
+  const recs = Object.values(at(data, v.rows) ?? {});
+  return `<table><tr><th class="l">${esc(v.keyLabel ?? '')}</th>` + v.cols.map(c => `<th class="${c[3] === 'wrap' ? 'l' : ''}">${esc(c[0])}</th>`).join('') + '</tr>' +
+    recs.map(r => `<tr><td class="l">${esc(v.key(r))}</td>` + v.cols.map(c => typeof c[1] === 'function'
+      ? `<td class="${c[3] === 'wrap' ? 'wrap' : ''}">${c[1](r)}</td>` : `<td class="${c[3] === 'wrap' ? 'wrap' : ''}">${(c[2] ?? txt)(at(r, c[1]))}</td>`).join('') + '</tr>').join('') + '</table>';
+}
+function datasetHtml(ds, meta, d) {
+  const s = d.summary, env = d.core ?? {};
+  const head = `<div class="muted" style="font-size:12px">Built ${esc(String(d.builtAt ?? '').slice(0, 16).replace('T', ' '))} UTC · core ${esc(d.version)} · as of ${esc(String(env.asOf ?? '—').slice(0, 16).replace('T', ' '))}` +
+    `${env.stale ? ` · <span class="warn">stale: ${esc(env.staleWhy)}</span>` : ''} · inputs: ${esc(Object.entries(d.inputs ?? {}).map(([k, v]) => `${k} ${String(v).slice(0, 16)}`).join(', '))}</div>` +
+    `<div class="muted" style="font-size:12px">Built on: ${esc(meta.builtOn ?? '')}</div>`;
+  const tiles = `<div class="tiles">${[['checks', s.checks, ''], ['agree', s.agree, 'ok'], ['differ', s.differ, 'bad'], ['one side missing', s.missing, 'warn']].map(([k, v, c]) => `<div class="tile"><b class="${c}">${v}</b><span>${k}</span></div>`).join('')}</div>` +
+    `${d.tolBp != null ? `<div class="muted" style="font-size:12px">"Agree" means within ${d.tolBp}bp.</div>` : d.tolNote ? `<div class="muted" style="font-size:12px">${esc(d.tolNote)}</div>` : ''}`;
+  const ways = '<table><tr><th class="l">Old way</th><th>agree</th><th>differ</th><th>missing</th><th class="l">Read by (switches when adopted)</th></tr>' +
+    Object.entries(d.ways ?? {}).map(([k, w]) => { const b = d.byWay?.[k] ?? { agree: 0, differ: 0, missing: 0 }; return `<tr><td class="l">${esc(w.label)}<br><span class="muted">${esc(w.file)}</span></td><td class="ok">${b.agree}</td><td class="bad">${b.differ}</td><td class="warn">${b.missing}</td><td class="wrap">${(w.readers ?? []).map(esc).join('<br>')}</td></tr>`; }).join('') + '</table>';
+  const rows = `<label><input type="checkbox" id="od_${sid(ds)}" checked> only the ones that differ or are missing</label><div class="scroll"><table id="rows_${sid(ds)}"></table></div>`;
+  const log = '<table><tr><th class="l">Day</th><th>checks</th><th>agree</th><th>differ</th><th>missing</th><th class="l">What differed</th></tr>' +
+    [...(d.log ?? [])].reverse().map(e => `<tr><td class="l">${e.day}</td><td>${e.checks}</td><td class="ok">${e.agree}</td><td class="bad">${e.differ}</td><td class="warn">${e.missing}</td><td class="wrap">${esc((e.differences ?? []).join(' · '))}</td></tr>`).join('') + '</table>';
+  return `${head}<h3>Agreement today</h3>${tiles}<h3>The old ways, and who reads them</h3><div class="scroll">${ways}</div><h3>The core store</h3><div class="scroll">${coreTable(ds, d.core)}</div>` +
+    `<h3>Every check</h3>${rows}<h3>Daily log (counts toward "two weeks clean")</h3><div class="scroll">${log}</div>` +
+    `${(meta.findings ?? []).length ? `<h3>Findings</h3><ul style="font-size:12px">${meta.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
+}
+function drawRows(ds, d) {
+  const only = $(`od_${sid(ds)}`).checked;
+  const fmt = v => (typeof v === 'number' ? num(v, Math.abs(v) < 10 && v % 1 ? 2 : 1) : txt(v));
+  const rows = (d.rows ?? []).filter(r => !only || r.verdict !== 'agree').sort((a, b) => (a.verdict === b.verdict ? 0 : a.verdict === 'differ' ? -1 : 1) || String(a.ccy).localeCompare(String(b.ccy)));
+  $(`rows_${sid(ds)}`).innerHTML = '<tr><th class="l">Item</th><th class="l">Measure</th><th class="l">Old way</th><th>core</th><th>old</th><th>old − core</th><th class="l">Verdict</th><th class="l">Why it may differ</th></tr>' +
+    (rows.length ? rows.map(r => `<tr><td class="l">${esc(r.ccy)}</td><td class="l">${esc(r.measure)}</td><td class="l">${esc(r.way)}</td><td>${fmt(r.core)}</td><td>${fmt(r.other)}</td><td>${fmt(r.diff)}</td><td class="l ${vcls(r.verdict)}">${r.verdict}</td><td class="wrap">${esc(r.note ?? '')}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">nothing to show</td></tr>');
+}
 fetch('/api/core/registry').then(r => r.json()).then(g => {
-  const sc = { planned: 'muted', shadow: 'warn', switching: 'warn', adopted: 'ok', retired: 'ok' };
+  const list = Object.entries(g.datasets).sort((a, b) => a[1].layer - b[1].layer);
   $('tracker').innerHTML = '<tr><th class="l">Layer</th><th class="l">Dataset</th><th class="l">Status</th><th class="l">Core</th><th class="l">Replaces</th></tr>' +
-    Object.entries(g.datasets).sort((a, b) => a[1].layer - b[1].layer).map(([k, d]) => `<tr><td class="l">${d.layer} ${esc(g.layers.find(l => l.n === d.layer)?.name)}</td><td class="l">${esc(d.name)} <span class="muted">${k}</span></td>` +
-      `<td class="l ${sc[d.status] ?? ''}">${d.status}${d.since ? ` <span class="muted">since ${d.since}</span>` : ''}</td><td class="l">${esc(d.routes?.core ?? '')}</td><td class="wrap">${esc((d.oldWays ?? []).join(' · '))}</td></tr>`).join('');
+    list.map(([k, d]) => `<tr><td class="l">${d.layer} ${esc(g.layers.find(l => l.n === d.layer)?.name)}</td><td class="l"><a href="#ds_${sid(k)}">${esc(d.name)}</a> <span class="muted">${k}</span></td>` +
+      `<td class="l ${stcls[d.status] ?? ''}">${d.status}${d.since ? ` <span class="muted">since ${d.since}</span>` : ''}</td><td class="l">${esc(d.routes?.core ?? '')}</td><td class="wrap">${esc((d.oldWays ?? []).join(' · '))}</td></tr>`).join('');
+  const built = list.filter(([, d]) => d.routes?.compare);
+  $('datasets').innerHTML = built.map(([k, d]) => `<details class="ds" id="ds_${sid(k)}"><summary>Layer ${d.layer} · ${esc(d.name)} <span class="muted" id="sum_${sid(k)}">loading…</span></summary><div id="body_${sid(k)}"></div></details>`).join('');
+  for (const [k, meta] of built) {
+    fetch(meta.routes.compare).then(r => r.json()).then(d => {
+      if (!d.ok) throw new Error(d.error || 'no data');
+      $(`sum_${sid(k)}`).innerHTML = ` · ${d.summary.agree} agree, <span class="${d.summary.differ ? 'bad' : ''}">${d.summary.differ} differ</span>, ${d.summary.missing} missing`;
+      $(`body_${sid(k)}`).innerHTML = datasetHtml(k, meta, d); drawRows(k, d);
+      $(`od_${sid(k)}`).onchange = () => drawRows(k, d);
+    }).catch(e => { $(`sum_${sid(k)}`).textContent = ` · could not load: ${e.message}`; });
+  }
 }).catch(() => { $('tracker').innerHTML = '<tr><td class="muted">registry not available</td></tr>'; });
-fetch('/api/core/compare/cb-pricing').then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'no data'); data = j; render(); })
-  .catch(e => { $('meta').textContent = `Could not load the comparison: ${e.message}`; });
 </script>
 </body>
 </html>
