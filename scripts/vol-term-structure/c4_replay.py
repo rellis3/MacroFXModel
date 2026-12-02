@@ -1,8 +1,8 @@
 """C4 replay data: out-of-sample odds at every line touch and gap jump, per day, for the replay page.
 Owner go 2026-12-01. Tool (presentation of C3/C3b output), not a new test.
 
-Odds come from the same walk-forward (each 6-month block fitted on the 3 years before it). Only REVIEW blocks are
-written (test start before 2025-04-01); the sealed blocks stay unseen. Models use C.OG's layers only (vol distribution
+Odds come from the same walk-forward (each 6-month block fitted on the 3 years before it). All blocks are written,
+2020-10 to the end of the data (2026-08-20; owner 2026-12-02: this is analysis, show everything). Lockbox untouched. Models use C.OG's layers only (vol distribution
 + speed) on top of base (forecast + hour + side) and, for touches, the touch layer (number, time since, pullback).
   touches (k = 0.1): which way over 4 h (breakout / reversion / neither), big move next 1 h (vol expansion)
   gap jumps (30m-1d >= 0.8): which way over 4 h, big move next 1 h
@@ -28,7 +28,7 @@ import c3b_touches as C3B
 from common import NMIN, ROOT
 
 OUT = ROOT / "analysis" / "output" / "vol-term-structure-surface" / "replay"
-SEAL = C3.SEAL
+SEAL = C1.LAST + pd.Timedelta(days=1)          # end of data: nothing held back (owner 2026-12-02)
 STRIP = ["5m", "30m", "2h", "1d", "1w", "2w", "4w"]
 LINEKEYS = [f"{s}_{p}" for s in ("oh", "ol", "oc") for p in ("p50", "p75", "p90")]
 
@@ -188,7 +188,7 @@ def write_index():
     I = {}
     for f in sorted(OUT.glob("*_*.json")):
         n, y = f.stem.rsplit("_", 1)
-        I.setdefault(n, {"years": [], "sealed_from": str(SEAL.date())})["years"].append(y)
+        I.setdefault(n, {"years": []})["years"].append(y)
     for n, v in I.items():
         v["years"].sort()
         d0 = json.loads((OUT / f"{n}_{v['years'][0]}.json").read_text())["days"]
