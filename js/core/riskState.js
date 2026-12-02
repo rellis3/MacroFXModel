@@ -30,7 +30,10 @@
 import { envelope } from './registry.js';
 import { labelOf } from '../biasEngine.js';
 
-export const DATASET = 'risk-state', VERSION = 'core-risk-1';
+export const DATASET = 'risk-state', VERSION = 'core-risk-2';
+/** Owner 2026-12-03: the neutral band is |R| < 0.3, the level at which R starts to move a risk-role currency in the bias engine (TH.roleR), so the word matches
+ *  the action. core-risk-1 used labelOf's 0.5 (strength <= 2). Coverage and the opposed-drivers rule still come from labelOf. */
+export const NEUTRAL_R = 0.3;
 export const STALE_ISSUE_H = 74;   // the bias engine issues once a weekday 05:30 London: Friday's issue is 72h old at Monday's; older than this = an issue missed
 export const STALE_DATA_H = 96;    // the market closes behind R and the alarms are US daily closes: a Monday read is ~3 days old by construction (Desk Pack allows 4 days)
 export const TOL_SCORE = 0.1;      // R is on -2..+2 in steps of 0.25 (one driver moving one notch): 0.1 means "the same notch"
@@ -55,11 +58,12 @@ export function parseComponent(key, reading) {
   return {};
 }
 
-/** R's direction word, by the bias engine's own label rule (neutral when |R| < 0.5, coverage < 0.5, or the two largest drivers pull opposite ways). */
+/** R's direction word: neutral when |R| < NEUTRAL_R (0.3), or by the bias engine's own rule when coverage < 0.5 or the two largest drivers pull opposite ways. */
 export function directionOf(risk) {
   if (!risk || !fin(num(risk.score))) return { direction: null, strength: null, neutralWhy: 'no risk score' };
-  const lab = labelOf(num(risk.score), num(risk.coverage ?? 0), (risk.drivers ?? []).map(d => num(d.contrib)));
-  return { direction: DIR_WORD[lab.dir], strength: lab.strength, neutralWhy: lab.neutral ?? null };
+  const R = num(risk.score), lab = labelOf(R, num(risk.coverage ?? 0), (risk.drivers ?? []).map(d => num(d.contrib)));
+  const why = /coverage|opposite/.test(lab.neutral ?? '') ? lab.neutral : Math.abs(R) < NEUTRAL_R ? `|R| ${Math.abs(R).toFixed(2)} < ${NEUTRAL_R}` : null;
+  return { direction: why ? 'neutral' : R > 0 ? 'risk-on' : 'risk-off', strength: lab.strength, neutralWhy: why };
 }
 
 /**
@@ -95,7 +99,7 @@ export function coreStore({ bias = null, flags = null } = {}, now = Date.now()) 
   else if (fin(flagT) && now - flagT > STALE_DATA_H * H) why.push(`risk flags' newest close ${Math.round((now - flagT) / H)}h old (max ${STALE_DATA_H}h)`);
   if (bias?.live) notes.push('The bias engine had no stored issue for today: this is its live read (computed now, not stored).');
   notes.push('Built on the bias engine risk score R (js/biasEngine.js riskScore): VIX 1y percentile, VIX/VIX3M, HY OAS 20-day change, S&P 500 20-day return, 25% each. A DESCRIPTION OF RISK APPETITE, NOT A FORECAST.');
-  notes.push('Direction by the bias engine\'s own label rule (labelOf): neutral when |R| < 0.5. For reference, R starts to move a full risk-role currency (AUD, NZD, JPY, CHF) at |R| >= 0.3 (TH.roleR).');
+  notes.push('Direction: neutral when |R| < 0.3 (owner 2026-12-03), the level at which R starts to move a full risk-role currency (AUD, NZD, JPY, CHF; TH.roleR); coverage and opposed-drivers rules from labelOf. core-risk-1 (to 2026-12-02) used labelOf’s 0.5.');
   notes.push('The alarm tier is /api/risk-flags unchanged: one-sided, so CALM means no alarm, not risk-on.');
 
   const asOfT = Math.max(fin(dataT) ? dataT : -Infinity, fin(flagT) ? flagT : -Infinity);

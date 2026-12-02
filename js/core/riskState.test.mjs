@@ -96,3 +96,15 @@ assert.equal(cmp.summary.agree + cmp.summary.differ + cmp.summary.missing, cmp.r
 assert.equal(cmp.byWay['world-stress'].differ, 2);
 assert.equal(compare({ core: empty }).summary.checks, 0);
 console.log('riskState core: ok');
+
+// owner 2026-12-03: the neutral band is |R| < 0.3
+{
+  const { directionOf, NEUTRAL_R } = await import('./riskState.js');
+  const assert = (await import('node:assert/strict')).default;
+  assert.equal(NEUTRAL_R, 0.3);
+  assert.equal(directionOf({ score: -0.25, coverage: 1, drivers: [{ contrib: -0.25 }] }).direction, 'neutral');
+  assert.equal(directionOf({ score: -0.4, coverage: 1, drivers: [{ contrib: -0.4 }] }).direction, 'risk-off');
+  assert.equal(directionOf({ score: 0.35, coverage: 1, drivers: [{ contrib: 0.35 }] }).direction, 'risk-on');
+  assert.equal(directionOf({ score: 0.6, coverage: 0.25, drivers: [{ contrib: 0.6 }] }).direction, 'neutral');
+  console.log('riskState band 0.3: ok');
+}
