@@ -187,6 +187,32 @@ export function conceptFor(dateIso, kind = 'daily') {
 
 // ── the banned-phrase lint (the gate) ──
 // Each rule names itself. Curve words the programme needs (the long end, short-dated, the inflation target, the Fed's target range) are allowed.
+// ── what listeners already know (owner, 2 Dec 2026: "we shouldn't need to unpack VIX each lesson") ──
+// R2 helix/podcast/taught.json = { terms: { 'the VIX': '2026-12-02', ... } }: the day each term was last EXPLAINED in a published episode. A term explained in the
+// last REEXPLAIN_DAYS is used freely (at most a few words of reminder); after that it is explained again for anyone new.
+export const REEXPLAIN_DAYS = 21;
+export const TAUGHT_KEY = 'helix/podcast/taught.json', TAUGHT_PENDING = 'helix/podcast/taught_pending/';
+/** The episode id the laptop gives a podcast (podcast_core.episode_id): '2026-12-02-podcast-flash-2026-12-02-chf-07-30'. */
+export const podEpisodeId = (kind, day, release = null) => `${day}-${PART_OF[kind] ?? `podcast-${kind}`}${release?.key ? `-${String(release.key).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}` : ''}`.slice(0, 64);
+const dayGap = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+/** Split a pack's glossary: { explain: [entries to define], known: [terms used freely] }. taught = { term: 'YYYY-MM-DD' }; today = London ISO date. */
+export function splitGlossary(glossary, taught, today, days = REEXPLAIN_DAYS) {
+  const t = taught && typeof taught === 'object' ? taught : {};
+  const explain = [], known = [];
+  for (const g of glossary ?? []) {
+    const last = typeof t[g.term] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t[g.term]) ? t[g.term] : null;
+    const gap = last ? dayGap(last, today) : null;
+    if (gap != null && gap >= 0 && gap < days) known.push(g.term); else explain.push(g);
+  }
+  return { explain, known };
+}
+/** The taught map after an episode that explained `terms` on `day` is published. Returns a new object. */
+export function markTaught(taught, terms, day) {
+  const out = { ...(taught && typeof taught === 'object' ? taught : {}) };
+  for (const term of terms ?? []) if (typeof term === 'string' && term) out[term] = day;
+  return out;
+}
+
 export const BANNED = [
   ['long', /(?<!\b(?:as|how|so|too|no|for a|any)\s)\blong\b(?![- ](?:end|dated|term|run|time|way|bonds?|history|weekend|ago|before|after|enough|stretch|story|period|while|list|arm))/i],
   ['short', /(?<!\bin\s)\bshort\b(?![- ](?:end|dated|term|run|while|list|answer|version|story|period|of|stretch|arm|rates?))/i],
@@ -607,6 +633,7 @@ export function dialoguePrompt(pack, violations = null) {
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
     'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${e.speaker}: ${e.text}`),
     'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.`),
+    pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so listeners know them: ${pack.known.join(', ')}. Use these freely and do NOT define them; at most a few words of reminder the first time ("the VIX, the fear gauge,").` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
@@ -666,6 +693,7 @@ export const POLISH_RULES = [
   'Humanise the stock phrases, never keep them word for word: "the clearest chain was different" → "the story was a different one"; "past its noise band" → "a bigger move than usual"; "13 of 19 testable links are holding" → "most of the links we track, 13 out of 19, are behaving"; "in line with forecasts" → "pretty much what people had pencilled in"; "a story touching OIL" → "one for the oil market"; "the market is not passing it on the usual way" → "the usual knock-on just isn\'t happening". Same facts, ordinary words.',
   'Keep every fact and every number exactly as written, in digits, with the same unit; never add, round differently, or move a number to a different claim (grouping identical moves into one sentence is fine). Add no new fact, number, date, time, event, name, quote or headline. Keep each Evidence Book grade and each outcome word (held, did not hold, not yet, could not check) as written.',
   'Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do. Description and education only.',
+  'Do not add definitions of terms that the script does not define; if a line explains a term the listeners already know (a basis point, the VIX), it may be cut down to a few words of reminder.',
   'No stage directions, no brackets, no sound effects, no laughter written out, no names for the presenters. Keep the chapters in the same order with the same chapter titles. Keep the length within 10 percent of the original. Do not write a sign-off.',
   'Reply with JSON only: {"segments":[{"chapter":"<the chapter title>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
 ].join('\n');

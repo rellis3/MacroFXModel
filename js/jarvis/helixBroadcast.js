@@ -23,6 +23,7 @@ import { DEFAULT_PUBLIC_BASE } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
 import { byteRange } from './helixMediaCore.js';
 import { cleanForward, R2_FORWARD } from './helixPodcastLookback.js';
+import { markTaught, TAUGHT_KEY, TAUGHT_PENDING } from './helixPodcastCore.js';
 
 const R2_PREFIX = 'helix/podcast/';
 const origin = req => { const h = String(req.get('host') ?? ''); return `${/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h) ? 'http' : 'https'}://${h}`; };      // Railway terminates TLS in front of us
@@ -45,6 +46,13 @@ export function feedKey(env = process.env) {
 }
 
 /** A published weekly's forward items: the upload's own `forward` metadata when valid, else what the script route stored; either way marked published. */
+export async function markTaughtPublished(r2, id) {
+  const p = await r2.getJSON(`${TAUGHT_PENDING}${id}.json`).catch(() => null);
+  if (!Array.isArray(p?.terms) || !p.terms.length) return false;
+  const cur = (await r2.getJSON(TAUGHT_KEY).catch(() => null)) ?? {};
+  await r2.putJSON(TAUGHT_KEY, { terms: markTaught(cur.terms, p.terms, String(id).slice(0, 10)), at: new Date().toISOString() });
+  return true;
+}
 export async function markForwardPublished(r2, id, forwardParam = null) {
   const key = `${R2_FORWARD}${id}.json`;
   let fw = null;
@@ -157,6 +165,8 @@ export async function mount(app, deps) {
         return { ...addItem(s, item, londonDay(deps)), item };
       });
       if (ep.part === 'podcast-weekly') await markForwardPublished(deps.r2, ep.id, req.query.forward).catch(e => console.warn('[helixBroadcast] forward items', e?.message));
+      // the terms this episode explained now count as taught (the script route left them pending), so the next episodes use them without defining them again
+      if (/^podcast-/.test(ep.part)) await markTaughtPublished(deps.r2, ep.id).catch(e => console.warn('[helixBroadcast] taught terms', e?.message));
       if (r.duplicate) return res.json({ ok: true, duplicate: true });
       // the note links to the friends' PLAYER page at this episode (a podcast-* show episode); the raw RSS feed is for podcast apps, not people (2026-11-28)
       const player = /^podcast-/.test(ep.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${base}/feed.xml`;

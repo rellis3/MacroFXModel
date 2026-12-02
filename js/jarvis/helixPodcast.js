@@ -15,7 +15,7 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, wordCount } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, wordCount, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
 import { gatherInputs, traderReadFrom } from './helixPodcastData.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { cleanForSpeech, cacheKey, capCheck, AudioCache } from './voiceCore.js';
@@ -94,6 +94,9 @@ export async function mount(app, deps) {
     // the pre-air fact check (helix/factcheck/_pre.json, written by js/helixMemoryRoutes.js): disputed numbers are kept out of the pack. Older than six hours = not used.
     let disputed = null; try { const fc = deps.r2?.configured?.() ? await deps.r2.getJSON('helix/factcheck/_pre.json').catch(() => null) : null; if (fc && Date.now() - Date.parse(fc.at) < 6 * 3600e3) disputed = fc.disputed ?? null; } catch { disputed = null; }
     const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed });
+    // terms explained in a recent published episode are used, not defined again (the glossary's numbers stay allowed: pack.allow is built from the full list)
+    const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
+    { const sp = splitGlossary(pack.glossary, taught, day()); pack.glossary = sp.explain; pack.known = sp.known; }
     pack.feedErrors = errors;
     const d = day(); if (calls.date !== d) calls = { date: d, n: 0 };
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
@@ -104,6 +107,9 @@ export async function mount(app, deps) {
     const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed, polishModel });
     if (useModel && !allowed) out.model.reason = calls.n + 2 > MODEL_DAY_CAP ? `the podcast's model budget for today (${MODEL_DAY_CAP} calls) is used` : out.model.reason;
     out.words = wordCount(out.segments);
+    out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
+    // what this episode explains is recorded only when it is PUBLISHED (helixBroadcast.js), so a failed build never counts as taught
+    if (r2) await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, day(), release)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
     if (kind === 'weekly') {
       out.forward = { episodeId, builtAt: pack.builtAt, kind: 'weekly', items: forwardItems(pack) };
       out.lookback = { prior: wk?.prior?.episodeId ?? null, source: wk?.prior?.source ?? null, results: wk?.results ?? [], picks: wk?.lookback?.picks ?? [] };

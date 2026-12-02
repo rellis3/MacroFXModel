@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
-  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript, polishScript, polishCheck, polishPrompt, POLISH_RULES,
+  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript, polishScript, polishCheck, polishPrompt, POLISH_RULES, splitGlossary, markTaught, podEpisodeId, REEXPLAIN_DAYS,
 } from './helixPodcastCore.js';
 import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -285,4 +285,16 @@ test('conversation pass: grouping the same move said three times into one senten
   const next = [s('HOST', 'What did oil do?'), s('ANALYST', 'Oil fell 1.9 percent, Brent and WTI alike.'), s('HOST', 'And inflation expectations?'), s('ANALYST', 'Up 3 basis points.')];
   assert.equal(polishCheck(orig, next, p).ok, true);
   assert.match(POLISH_RULES, /No repetition/); assert.match(POLISH_RULES, /Humanise the stock phrases/);
+});
+
+test('taught terms: explained in the last 21 days = used freely, older or never = explained; the prompt says so', () => {
+  const g = [{ term: 'the VIX', plain: 'x', why: 'y' }, { term: 'basis point', plain: 'x', why: 'y' }, { term: 'real yield', plain: 'x', why: 'y' }];
+  const sp = splitGlossary(g, { 'the VIX': '2026-11-30', 'basis point': '2026-11-01', junk: 5 }, '2026-12-02');
+  assert.deepEqual(sp.known, ['the VIX']); assert.deepEqual(sp.explain.map(x => x.term), ['basis point', 'real yield']);
+  assert.equal(REEXPLAIN_DAYS, 21);
+  assert.deepEqual(markTaught({ a: '2026-11-01' }, ['the VIX'], '2026-12-02'), { a: '2026-11-01', 'the VIX': '2026-12-02' });
+  const p = pack(); const pr = dialoguePrompt({ ...p, known: ['the VIX'] }).prompt;
+  assert.match(pr, /ALREADY EXPLAINED.*the VIX.*do NOT define/); assert.ok(!/ALREADY EXPLAINED/.test(dialoguePrompt(p).prompt));
+  assert.equal(podEpisodeId('flash', '2026-12-02', { key: '2026-12-02|CHF|07:30' }), '2026-12-02-podcast-flash-2026-12-02-chf-07-30');
+  assert.equal(podEpisodeId('weekly', '2026-12-06'), '2026-12-06-podcast-weekly');
 });
