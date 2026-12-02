@@ -79,6 +79,14 @@ const CORE_VIEW = {
     ['Net contracts', 'net', v => (v == null ? dash : Number(v).toLocaleString())], ['% of OI', 'netPctOI', v => num(v, 2)], ['Open interest', 'openInterest', v => (v == null ? dash : Number(v).toLocaleString())],
     ['Week Δ contracts', 'week.contracts', v => (v == null ? dash : `${v > 0 ? '+' : ''}${Number(v).toLocaleString()}`)], ['Week Δ pp', 'week.pp', v => num(v, 2)],
     ['Percentile (share of OI, 155 prior)', 'pct', v => num(v, 0, false)], ['z', 'z', v => num(v, 2)], ['Reports', 'histLen', txt]] },
+  'risk-state': { rows: 'components', keyLabel: 'Component', key: r => r.label ?? '', cols: [['d', 'd', v => num(v, 0)], ['contribution', 'contrib', v => num(v, 2)],
+    ['reading', r => esc([r.level != null ? `VIX ${r.level}` : '', r.pct1y != null ? `${r.pct1y}th pct 1y` : '', r.ratio != null ? `ratio ${r.ratio}` : '', r.hyOasPct != null ? `HY ${r.hyOasPct}%` : '', r.chg20bp != null ? `${r.chg20bp}bp 20d` : '', r.ret20Pct != null ? `${r.ret20Pct}% 20d` : ''].filter(Boolean).join(' · ') || (r.reading ?? '')), null, 'wrap'],
+    ['as of', 'asOf', txt], ['missing', 'missing', v => (v ? `<span class="warn">${esc(v === true ? 'yes' : v)}</span>` : '')]],
+    extra: d => `<table style="margin-bottom:8px"><tr><th class="l">Direction</th><th>R</th><th>strength</th><th>coverage</th><th class="l">Issue</th><th class="l">Alarm tier</th><th class="l">MOVE</th></tr>` +
+      `<tr><td class="l"><b>${esc(d.direction)}</b>${d.neutralWhy ? ` <span class="muted">${esc(d.neutralWhy)}</span>` : ''}</td><td>${num(d.score, 2)}</td><td>${txt(d.strength)}</td><td>${txt(d.coverage)}</td>` +
+      `<td class="l">${esc(d.issue?.date ?? '—')}${d.issue?.live ? ' (live)' : ''}</td><td class="l">${esc(d.alarm?.level ?? '—')} ${d.alarm ? `(${d.alarm.active ?? 0} of ${d.alarm.available ?? '—'} on)` : ''}</td>` +
+      `<td class="l">${d.alarm?.move ? `${esc(d.alarm.move.level)} (${esc(d.alarm.move.pct1y)}th pct)` : dash}</td></tr></table>` +
+      ((d.alarm?.flags ?? []).length ? `<table style="margin-bottom:8px"><tr><th class="l">Alarm flag</th><th>on</th><th>value</th><th class="l">as of</th></tr>${d.alarm.flags.map(f => `<tr><td class="l">${esc(f.label ?? f.key)}</td><td class="${f.on ? 'bad' : 'ok'}">${f.on ? 'ON' : 'off'}</td><td>${typeof f.value === 'number' ? num2(f.value) : txt(f.value)}</td><td class="l">${txt(f.asOf)}</td></tr>`).join('')}</table>` : '') },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {
@@ -92,7 +100,7 @@ function coreTable(ds, core) {
   const v = CORE_VIEW[ds], data = core?.data;
   if (!v) return genericCore(data);
   const recs = Object.values(at(data, v.rows) ?? {});
-  return `<table><tr><th class="l">${esc(v.keyLabel ?? '')}</th>` + v.cols.map(c => `<th class="${c[3] === 'wrap' ? 'l' : ''}">${esc(c[0])}</th>`).join('') + '</tr>' +
+  return (v.extra ? v.extra(data ?? {}) : '') + `<table><tr><th class="l">${esc(v.keyLabel ?? '')}</th>` + v.cols.map(c => `<th class="${c[3] === 'wrap' ? 'l' : ''}">${esc(c[0])}</th>`).join('') + '</tr>' +
     recs.map(r => `<tr><td class="l">${esc(v.key(r))}</td>` + v.cols.map(c => typeof c[1] === 'function'
       ? `<td class="${c[3] === 'wrap' ? 'wrap' : ''}">${c[1](r)}</td>` : `<td class="${c[3] === 'wrap' ? 'wrap' : ''}">${(c[2] ?? txt)(at(r, c[1]))}</td>`).join('') + '</tr>').join('') + '</table>';
 }

@@ -103,7 +103,17 @@ export const DATASETS = {
     findings: ['2026-12-02 23:05 UTC: 184 checks, 171 agree, 13 differ. World matrix 1W 8 of 8 exact ranks, 1D rho 0.95; replay 1D/1W rho 1.00; price read identical. The since-the-open ways (live layer rho 0.81, Jarvis 0.88, desk card 0.93) differ on GBP/JPY/AUD: a window difference (since 00:00 London vs rolling 24h), so they will differ much more in the London morning.',
       'Owner decision before switching the map today layer, live strip, broadcast tone, Jarvis CURRENCIES and the desk.html card: the core has no since-the-open window; add one to the core, or let those readers change meaning to rolling 24h.'],
   },
-  'risk-state': { layer: 1, status: 'planned', name: 'Risk state', oldWays: ['risk flags', 'world stress', 'regime board', 'HMM', 'global read', 'bias engine risk score'], readers: ['Desk Pack', 'bias engine', 'Through the day'] },
+  'risk-state': {
+    layer: 1, status: 'shadow', name: 'Risk state', since: '2026-12-03',
+    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', compare: '/api/core/compare/risk-state' },
+    shape: 'data: { direction (risk-on|neutral|risk-off), score R (-2..+2), strength, coverage, neutralWhy, issue {date, issuedAt, live, version}, components { vixLevel {d, contrib, level, pct1y, asOf}, vixTerm {d, contrib, ratio}, credit {d, contrib, hyOasPct, chg20bp}, spxTrend {d, contrib, ret20Pct} }, alarm { level CALM|CAUTION|RISK_OFF, active, available, flags[], move } } (one market state, not per currency)',
+    builtOn: 'the bias engine risk score R (js/biasEngine.js riskScore, stored issue KV bias_engine_<date>) + the risk flags unchanged as the alarm tier (server.js computeRiskFlags)',
+    oldWays: ['/api/risk-flags level as a direction (server.js computeRiskFlags)', '/api/world-stress overall (js/marketBoards.js worldStress)', '/api/regime-board risk-on/off barometer frame (js/statePlaybook.js riskBarometer)', '/api/global-read risk axis (js/globalReadCore.js)', '/api/bias-engine-v2 risk (js/biasEngineV2.js)', 'Through the day hourly R (js/biasIntraday.js)', 'HMM regimes /api/hmm/regimes, /api/hmm-daily-history (context only: variance, not direction)'],
+    readers: ['Desk Pack (risk-flags, world-stress, global-read, hmm/regimes)', 'Bias engine V1/V2 (Risk role x R)', 'Through the day', 'Helix broadcast MARKET TONE (risk-flags) and bias panels', 'Desk terminal flags panel, flag strip, stress strip, What changed, regime board, Global Read cards', 'live layer risk tape', 'newsletters (world-stress, regime-board)', 'chat context and morning brief prompt (risk-flags)'],
+    findings: ['2026-12-02: 14 checks, 11 agree, 3 differ. R -0.25 (neutral) agrees with the risk flags (CALM), the barometer frame (Mixed), the Global Read axis (+0.19, mixed), V2/v1r and Through the day.',
+      '2026-12-02: world stress says STRESS (credit level >= 90th pct of the year and 3 funding flags); R reads only the 20-day HY change and no funding. Not a switch: world stress answers a different question and should become a layer-3 board over the core alarm tier.',
+      '2026-12-02: the core is the 05:30 issue, so it lags the intraday boards (HY 20d +17bp vs +11bp after the 1 Dec print). The core neutral band is |R| < 0.5 (labelOf) while R moves a currency from 0.3: owner may prefer 0.3.'],
+  },
   'fundamental-core': {
     layer: 2, status: 'shadow', name: 'Core fundamental pillars', since: '2026-12-03',
     module: 'js/core/fundamentalCore.js', routes: { core: '/api/core/fundamental-core', compare: '/api/core/compare/fundamental-core' },

@@ -22591,6 +22591,36 @@ _coreCompareFns['cot'] = async () => {
 };
 app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
 app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
+// ── dataset 6: risk state (js/core/riskState.js over the bias engine's stored risk score R + computeRiskFlags() unchanged as the alarm tier; in process) ──
+// R: today's stored bias-engine issue, else the live read already in memory (under 6h old), else the newest stored issue (marked stale by age). Never calls
+// _beCompute. World stress is compared but is a stress composite, not risk-on/off: it stays its own board (a layer-3 reader of the alarm tier), not a switch.
+async function _coreRiskBias() {
+  const raw = await kv.get(_BE_KEY(_dpLondonDate(Date.now()))).catch(() => null);
+  if (raw) { try { return { ...JSON.parse(raw), live: false }; } catch { /* next */ } }
+  if (_beLive.rec && Date.now() - _beLive.at < 6 * 3600_000) return { ..._beLive.rec, live: true };
+  const last = (await _beLoadIndex()).map(r => r.date).filter(Boolean).sort().at(-1);
+  const old = last ? await kv.get(_BE_KEY(last)).catch(() => null) : null;
+  try { return old ? { ...JSON.parse(old), live: false } : null; } catch { return null; }
+}
+async function _coreRiskStore() {
+  const RS = await import('./js/core/riskState.js');
+  const [bias, flags] = await Promise.all([_coreRiskBias(), computeRiskFlags().then(d => ({ ok: true, ...d })).catch(() => null)]);
+  return RS.coreStore({ bias, flags }, Date.now());
+}
+_coreCompareFns['risk-state'] = async () => {
+  const RS = await import('./js/core/riskState.js'), ok = j => (j && j.ok !== false ? j : null);
+  const [core, flags, stress, regime, bev2, intraday] = await Promise.all([_coreRiskStore(), _coreLocal('risk-flags'), _coreLocal('world-stress'), _coreLocal('regime-board'),
+    _coreLocal(`bias-engine-v2?date=${_dpLondonDate(Date.now())}`), _coreLocal('bias-engine-v2/intraday?market=AUDUSD')]);
+  const gr = _grLatest ? { ok: true, ..._grLatest } : null;   // in process: /api/global-read would run a Global Read tick when none is held
+  const hmm = state.hmmRegimes ?? null;                       // context only (variance, not direction)
+  const cmp = RS.compare({ core, flags: ok(flags), stress: ok(stress), regime: ok(regime), gr, bev2: ok(bev2), intraday: ok(intraday), hmm, now: Date.now() });
+  const lastPt = (intraday?.points ?? []).filter(p => p.v1r).at(-1);
+  const inputs = { 'risk-flags': flags?.computed_at ?? 'missing', 'world-stress': stress?.at ?? 'missing', 'regime-board': regime?.builtAt ?? 'missing', 'global-read': gr?.meta?.asOf ?? 'missing',
+    'bias-engine-v2': bev2?.date ?? 'missing (no stored V2 record today)', 'bias-engine-v2/intraday': lastPt?.point ?? 'missing', 'hmm/regimes': hmm ? Object.keys(hmm).length : 'missing', biasIssue: core?.data?.issue?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
+app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
