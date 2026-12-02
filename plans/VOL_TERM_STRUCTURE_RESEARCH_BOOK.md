@@ -1517,3 +1517,41 @@ The owner pointed out that E2 (bracket tuning) and E3 (bid/ask fill check) drift
   3. EC vs implied vol (our reading of "no direction needed": not C.OG's words)
   4. EC combined with his other state variables (sigma vs long-run, regime, forecast error), incremental and overlap
   5. EC profile at line touches and sessions, descriptive only
+
+## 20. L1 run brief: expected change in vol at every horizon (written 2026-12-02, waiting for owner go)
+
+**What.** C.OG's state variable "expected change in volatility" across his whole range, "from 1-5 min all the way to
+1-4 weeks". E1 built it at 1 h and 4 h only. Information layer only: no entries, exits or costs.
+
+**Why.** The layer is meant to say, at any moment, how much vol is expected to change over each horizon and how sure
+that is. We need to know at which horizons it carries real information, where it is no better than "no change", and
+whether its stated spread of outcomes is honest.
+
+**How (rule fixed before the run).**
+- Instruments: EURUSD, GBPUSD, GOLD, NQ. Walk-forward as before (3-year calibration, 6-month test blocks), review
+  blocks only (test start < 2025-04-01); a sample whose target window crosses 2025-04-01 is dropped. Sealed blocks go to
+  `tables/l1_SEALED_<I>.json`, unopened. Lockbox untouched.
+- Intraday horizons H = 5, 15, 30, 60, 120, 240 min: every 5-minute mark 07:00-20:00, the E1 inputs (realised vol
+  last 5m to 5 sessions, forecaster's time-of-day-shaped expectation for the next H and the last H).
+- Multi-day horizons 1 day, 1 week, 2 weeks, 4 weeks (1 / 5 / 10 / 20 sessions): one reading per session at 22:00
+  London; inputs realised vol over the last 1 / 5 / 10 / 20 sessions plus the forecaster's daily σ² × N.
+- Same four models at every horizon: M0 no change, M1 raw rate of change, M2 forecaster only, M3 expected change.
+- Spread of outcomes: from each calibration window's residuals, a 10th-90th percentile band around M3's expected
+  change.
+
+**What we report (tool check, all of it, nothing dropped).**
+1. Share of the actual vol change explained, per horizon and model, pooled and per block (the "term structure of
+   skill").
+2. Calibration: actual change by fifth of expected change, per horizon.
+3. Band honesty: how often the actual change lands inside the 10-90 band (should be ~80%), by horizon, session and
+   vol regime.
+4. Smoothness: how much each signal jumps between readings, against its spread.
+
+**Possible outcomes.**
+- Skill high at short horizons, fading out by 1-4 weeks: the layer is mostly a time-of-day and session tool.
+- Skill holds at days/weeks: a regime-level layer too (sets up L3, expected change vs implied vol).
+- Band coverage well off 80% in some sessions or regimes: the stated distribution needs a regime adjustment before
+  it can be grouped with other layers.
+
+Script `scripts/vol-term-structure/l1_horizons.py`; output `tables/l1_horizons_<I>.json`; then a panel on
+`vol-term-structure.html`.
