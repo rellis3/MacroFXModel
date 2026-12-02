@@ -22486,6 +22486,18 @@ _coreCompareFns['cb-pricing'] = async () => {
 };
 app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
 app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
+// ── dataset 2: 2-year yields (js/core/yield2y.js over KV yield2y_daily_v1 via _y2Read: read only, never a rebuild from here) ──
+async function _coreY2Store() { const Y2 = await import('./js/core/yield2y.js'); return Y2.coreStore(await _y2Read(), Date.now()); }
+_coreCompareFns['yield-2y'] = async () => {
+  const Y2 = await import('./js/core/yield2y.js');
+  const [core, y2, gy, gys, g10, yc, rb] = await Promise.all([_coreY2Store(), _coreLocal('yield2y'), _coreLocal('global-yields'), _coreLocal('global-yields/series'), _coreLocal('g10-rates'), _coreLocal('yield-curve'), _coreLocal('rates-board')]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = Y2.compare({ core, y2: ok(y2), gy: ok(gy), gys: ok(gys), g10: ok(g10), yc: ok(yc), rb: ok(rb), now: Date.now() });
+  const inputs = { yield2y: y2?.generatedAt ?? 'missing', 'global-yields': gy?.fetchedAt ?? 'missing', 'global-yields/series': gys?.builtAt ?? 'missing', 'g10-rates': g10?.asOf ?? (g10?.ok ? 'ok' : 'missing'), 'yield-curve': yc?.generatedAt ?? 'missing', 'rates-board': rb?.asOf ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
+app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency

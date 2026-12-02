@@ -62,6 +62,9 @@ const CORE_VIEW = {
   'cb-pricing': { rows: 'banks', key: r => `${r.bank} (${r.ccy})`, cols: [['Policy', 'policy', txt], ['Next meeting', 'next.date', txt], ['step bp', 'next.stepBp', num], ['chance', 'next.prob', pct],
     ['by ~3m', 'm3.bp', num], ['by ~6m', 'm6.bp', num], ['by ~12m', 'm12.bp', num], ['week Δ ~6m', 'm6.w1Bp', num],
     ['Source', r => r.status === 'priced' ? `${esc(r.source?.label)}${r.source?.ageH != null ? ` · ${Math.round(r.source.ageH)}h old` : ''}${r.source?.laptop ? ' · laptop feed' : ''}` : esc(r.notes?.[0] ?? 'no pricing source'), null, 'wrap']] },
+  'yield-2y': { rows: 'ccys', key: r => r.ccy, cols: [['Tenor', r => r.tenor && r.tenor !== '2y' ? `<span class="warn" title="${esc(r.tenorNote)}">${esc(r.tenor)}</span>` : txt(r.tenor)], ['Level %', 'level', v => num(v, 3, false)],
+    ['Date', 'date', txt], ['Age d', 'ageD', v => num(v, 0, false)], ['1-day bp', 'chg1dBp', num], ['5-day bp', 'chg5dBp', num],
+    ['Source', r => `${esc(r.source?.label)}${r.source?.fetchOk === false ? ` · <span class="bad">${esc(r.source?.error ?? 'fetch failed')}</span>` : ''}${r.stale ? ' · <span class="warn">stale</span>' : ''}`, null, 'wrap']] },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {
