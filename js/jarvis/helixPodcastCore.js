@@ -662,7 +662,9 @@ export const POLISH_RULES = [
   'HOST is curious and quick, reacts, pushes back and sums up in plain words; ANALYST explains, cause to effect, warmly and without lecturing.',
   'How: use contractions (it\'s, that\'s, didn\'t, we\'ve). Start lines the way people do ("Right,", "Yeah,", "Well,", "OK, so", "Mm, and"). Let each line answer or pick up the words of the line before it. Break any explanation longer than about 45 words into an exchange: the other voice reacts, asks or finishes the thought. Add short reactions as their own lines ("Right.", "Huh.", "Wait, really?", "OK, that makes sense."), at most one every three or four lines. Vary sentence length. Turn read-out phrasing such as \'Yahoo ran: "headline", a story touching OIL\' into how a person mentions a news story.',
   'Reword freely: this is a rewrite, not a light edit. Say each point the way a person would say it out loud, not the way it is written. Drop read-aloud labels such as "Why it matters:", "On the geopolitical wire," or "That link is broken:" and say the point in a sentence instead ("and the reason that matters is..."). Avoid list-like sentences with colons. Let the voices share an explanation: one starts, the other finishes or adds the consequence. The host may say back what they heard in their own words before the analyst goes on.',
-  'Keep every fact and every number exactly as written, in digits, with the same unit; never add, round differently, drop or move a number to a different claim. Add no new fact, number, date, time, event, name, quote or headline. Keep each Evidence Book grade and each outcome word (held, did not hold, not yet, could not check) as written.',
+  'No repetition. Never read out a run of sentences built the same way ("the 2-year yield is down 6 basis points, the 10-year yield is down 6 basis points, the 30-year yield is down 6 basis points"). Group moves that are the same or close: "yields fell right along the curve, about 6 basis points at every maturity", or "the 2- and 10-year both fell 6 basis points, the 30-year a little less at 4". Lead with the one that stands out, then the rest together. Do not repeat a phrase the script has already used ("over the week", "past its noise band", "the clearest chain") more than once in a chapter; say it another way. A number said once does not need saying again.',
+  'Humanise the stock phrases, never keep them word for word: "the clearest chain was different" → "the story was a different one"; "past its noise band" → "a bigger move than usual"; "13 of 19 testable links are holding" → "most of the links we track, 13 out of 19, are behaving"; "in line with forecasts" → "pretty much what people had pencilled in"; "a story touching OIL" → "one for the oil market"; "the market is not passing it on the usual way" → "the usual knock-on just isn\'t happening". Same facts, ordinary words.',
+  'Keep every fact and every number exactly as written, in digits, with the same unit; never add, round differently, or move a number to a different claim (grouping identical moves into one sentence is fine). Add no new fact, number, date, time, event, name, quote or headline. Keep each Evidence Book grade and each outcome word (held, did not hold, not yet, could not check) as written.',
   'Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do. Description and education only.',
   'No stage directions, no brackets, no sound effects, no laughter written out, no names for the presenters. Keep the chapters in the same order with the same chapter titles. Keep the length within 10 percent of the original. Do not write a sign-off.',
   'Reply with JSON only: {"segments":[{"chapter":"<the chapter title>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
@@ -676,7 +678,7 @@ export function polishPrompt(segs, pack, prev = null) {
       prev ? `The line just before this chapter (for flow only, do not repeat it): ${prev.speaker}: ${prev.text}` : 'This chapter opens the episode.',
       JSON.stringify({ segments: own })].join('\n') };
 }
-/** Is the rewrite of a chapter acceptable against the original? { ok, why, gate }: the gate passes, every number of the original is still heard, length 80-130%. */
+/** Is the rewrite of a chapter acceptable against the original? { ok, why, gate }: the gate passes, every distinct number of the original is still heard, length 70-130%. */
 export function polishCheck(orig, next, pack) {
   const own = a => a.filter(s => s.chapter !== CHAPTERS.signoff);
   const gate = factGate(next, pack);
@@ -685,11 +687,12 @@ export function polishCheck(orig, next, pack) {
   const v = gate.violations.filter(x => !(oneVoice && x.token === 'both voices must speak'));
   if (v.length) return { ok: false, why: 'fact gate', gate: { ok: false, violations: v } };
   const vals = a => own(a).flatMap(s => numbersIn(s.text).map(n => (n.kind === 'time' ? n.value : String(Math.abs(n.value)))));
-  const have = new Map(); for (const x of vals(next)) have.set(x, (have.get(x) ?? 0) + 1);
-  const lost = []; for (const x of vals(orig)) { const c = have.get(x) ?? 0; if (c > 0) have.set(x, c - 1); else lost.push(x); }
+  // each distinct number must still be heard at least once (grouping "6, 6 and 6 basis points" into one "6 basis points at every maturity" is the point)
+  const have = new Set(vals(next));
+  const lost = [...new Set(vals(orig))].filter(x => !have.has(x));
   if (lost.length) return { ok: false, why: `numbers dropped: ${lost.slice(0, 8).join(', ')}`, gate };
   const w0 = wordCount(own(orig)), w1 = wordCount(own(next));
-  if (w1 < w0 * 0.8 || w1 > w0 * 1.3) return { ok: false, why: `length ${w1} words against ${w0}`, gate };
+  if (w1 < w0 * 0.7 || w1 > w0 * 1.3) return { ok: false, why: `length ${w1} words against ${w0}`, gate };
   return { ok: true, why: null, gate: { ok: true, violations: [] } };
 }
 /**

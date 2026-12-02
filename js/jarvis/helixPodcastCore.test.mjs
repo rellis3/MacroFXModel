@@ -278,3 +278,11 @@ test('the flash release from the query', () => {
   assert.equal(releaseFromQuery({}), null);
   assert.deepEqual(releaseFromQuery({ releaseMs: '1795613400000', releaseKey: 'k', releaseCcy: 'USD', releaseName: 'CPI <b>' }), { key: 'k', ccy: 'USD', ms: 1795613400000, name: 'CPI  b ' });
 });
+test('conversation pass: grouping the same move said three times into one sentence passes; the rules ask for it', () => {
+  const p = pack();
+  const s = (sp, t) => ({ chapter: 'The story', speaker: sp, text: t });
+  const orig = [s('HOST', 'What did oil do?'), s('ANALYST', 'Oil fell 1.9 percent. Brent fell 1.9 percent. WTI fell 1.9 percent. And inflation expectations rose 3 basis points.')];
+  const next = [s('HOST', 'What did oil do?'), s('ANALYST', 'Oil fell 1.9 percent, Brent and WTI alike.'), s('HOST', 'And inflation expectations?'), s('ANALYST', 'Up 3 basis points.')];
+  assert.equal(polishCheck(orig, next, p).ok, true);
+  assert.match(POLISH_RULES, /No repetition/); assert.match(POLISH_RULES, /Humanise the stock phrases/);
+});
