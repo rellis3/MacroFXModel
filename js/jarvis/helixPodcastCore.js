@@ -187,6 +187,32 @@ export function conceptFor(dateIso, kind = 'daily') {
 
 // ── the banned-phrase lint (the gate) ──
 // Each rule names itself. Curve words the programme needs (the long end, short-dated, the inflation target, the Fed's target range) are allowed.
+// ── what listeners already know (owner, 2 Dec 2026: "we shouldn't need to unpack VIX each lesson") ──
+// R2 helix/podcast/taught.json = { terms: { 'the VIX': '2026-12-02', ... } }: the day each term was last EXPLAINED in a published episode. A term explained in the
+// last REEXPLAIN_DAYS is used freely (at most a few words of reminder); after that it is explained again for anyone new.
+export const REEXPLAIN_DAYS = 21;
+export const TAUGHT_KEY = 'helix/podcast/taught.json', TAUGHT_PENDING = 'helix/podcast/taught_pending/';
+/** The episode id the laptop gives a podcast (podcast_core.episode_id): '2026-12-02-podcast-flash-2026-12-02-chf-07-30'. */
+export const podEpisodeId = (kind, day, release = null) => `${day}-${PART_OF[kind] ?? `podcast-${kind}`}${release?.key ? `-${String(release.key).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}` : ''}`.slice(0, 64);
+const dayGap = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+/** Split a pack's glossary: { explain: [entries to define], known: [terms used freely] }. taught = { term: 'YYYY-MM-DD' }; today = London ISO date. */
+export function splitGlossary(glossary, taught, today, days = REEXPLAIN_DAYS) {
+  const t = taught && typeof taught === 'object' ? taught : {};
+  const explain = [], known = [];
+  for (const g of glossary ?? []) {
+    const last = typeof t[g.term] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t[g.term]) ? t[g.term] : null;
+    const gap = last ? dayGap(last, today) : null;
+    if (gap != null && gap >= 0 && gap < days) known.push(g.term); else explain.push(g);
+  }
+  return { explain, known };
+}
+/** The taught map after an episode that explained `terms` on `day` is published. Returns a new object. */
+export function markTaught(taught, terms, day) {
+  const out = { ...(taught && typeof taught === 'object' ? taught : {}) };
+  for (const term of terms ?? []) if (typeof term === 'string' && term) out[term] = day;
+  return out;
+}
+
 export const BANNED = [
   ['long', /(?<!\b(?:as|how|so|too|no|for a|any)\s)\blong\b(?![- ](?:end|dated|term|run|time|way|bonds?|history|weekend|ago|before|after|enough|stretch|story|period|while|list|arm))/i],
   ['short', /(?<!\bin\s)\bshort\b(?![- ](?:end|dated|term|run|while|list|answer|version|story|period|of|stretch|arm|rates?))/i],
@@ -607,6 +633,7 @@ export function dialoguePrompt(pack, violations = null) {
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
     'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${e.speaker}: ${e.text}`),
     'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.`),
+    pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so listeners know them: ${pack.known.join(', ')}. Use these freely and do NOT define them; at most a few words of reminder the first time ("the VIX, the fear gauge,").` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
@@ -653,13 +680,94 @@ export function repairScript(segs, pack, gate) {
   return { segs: out, gate: g, dropped };
 }
 
+// ── the CONVERSATION PASS (owner, 2 Dec 2026: "pass the podcast into an LLM to make it more human back and forward") ──
+// A second model call rewrites a script that already passed the gate so it sounds like two presenters talking, not a briefing read in turns. It may only
+// re-say what is there: the same fact gate runs on the result, every number in the original must still be heard, the chapters stay in order and the
+// length stays within bounds. Anything else, or a call that throws (paid API: no retry), keeps the original script unchanged.
+export const POLISH_RULES = [
+  'You are the dialogue editor of H.E.L.I.X., a two-presenter markets programme for learners. You get a finished script that is accurate but sounds like a briefing read out in turns. Rewrite it so it sounds like two presenters who know each other well, talking.',
+  'HOST is curious and quick, reacts, pushes back and sums up in plain words; ANALYST explains, cause to effect, warmly and without lecturing.',
+  'How: use contractions (it\'s, that\'s, didn\'t, we\'ve). Start lines the way people do ("Right,", "Yeah,", "Well,", "OK, so", "Mm, and"). Let each line answer or pick up the words of the line before it. Break any explanation longer than about 45 words into an exchange: the other voice reacts, asks or finishes the thought. Add short reactions as their own lines ("Right.", "Huh.", "Wait, really?", "OK, that makes sense."), at most one every three or four lines. Vary sentence length. Turn read-out phrasing such as \'Yahoo ran: "headline", a story touching OIL\' into how a person mentions a news story.',
+  'Reword freely: this is a rewrite, not a light edit. Say each point the way a person would say it out loud, not the way it is written. Drop read-aloud labels such as "Why it matters:", "On the geopolitical wire," or "That link is broken:" and say the point in a sentence instead ("and the reason that matters is..."). Avoid list-like sentences with colons. Let the voices share an explanation: one starts, the other finishes or adds the consequence. The host may say back what they heard in their own words before the analyst goes on.',
+  'No repetition. Never read out a run of sentences built the same way ("the 2-year yield is down 6 basis points, the 10-year yield is down 6 basis points, the 30-year yield is down 6 basis points"). Group moves that are the same or close: "yields fell right along the curve, about 6 basis points at every maturity", or "the 2- and 10-year both fell 6 basis points, the 30-year a little less at 4". Lead with the one that stands out, then the rest together. Do not repeat a phrase the script has already used ("over the week", "past its noise band", "the clearest chain") more than once in a chapter; say it another way. A number said once does not need saying again.',
+  'Humanise the stock phrases, never keep them word for word: "the clearest chain was different" → "the story was a different one"; "past its noise band" → "a bigger move than usual"; "13 of 19 testable links are holding" → "most of the links we track, 13 out of 19, are behaving"; "in line with forecasts" → "pretty much what people had pencilled in"; "a story touching OIL" → "one for the oil market"; "the market is not passing it on the usual way" → "the usual knock-on just isn\'t happening". Same facts, ordinary words.',
+  'Keep every fact and every number exactly as written, in digits, with the same unit; never add, round differently, or move a number to a different claim (grouping identical moves into one sentence is fine). Add no new fact, number, date, time, event, name, quote or headline. Keep each Evidence Book grade and each outcome word (held, did not hold, not yet, could not check) as written.',
+  'Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do. Description and education only.',
+  'Do not add definitions of terms that the script does not define; if a line explains a term the listeners already know (a basis point, the VIX), it may be cut down to a few words of reminder.',
+  'No stage directions, no brackets, no sound effects, no laughter written out, no names for the presenters. Keep the chapters in the same order with the same chapter titles. Keep the length within 10 percent of the original. Do not write a sign-off.',
+  'Reply with JSON only: {"segments":[{"chapter":"<the chapter title>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
+].join('\n');
+/** { system, prompt, maxTokens } for the conversation pass over ONE chapter (a whole script in one go came back nearly unchanged). prev: the line before it, for flow. */
+export function polishPrompt(segs, pack, prev = null) {
+  const own = segs.filter(s => s.chapter !== CHAPTERS.signoff).map(s => ({ speaker: s.speaker, text: s.text }));
+  const title = segs[0]?.chapter ?? '';
+  return { system: POLISH_RULES, temperature: 0.9, maxTokens: Math.min(4000, 400 + wordCount(own) * 4),
+    prompt: [`One chapter of the ${KINDS[pack.kind] ?? ''} episode: "${title}", ${wordCount(own)} words. Rewrite it as described; every line you write belongs to this chapter.`,
+      prev ? `The line just before this chapter (for flow only, do not repeat it): ${prev.speaker}: ${prev.text}` : 'This chapter opens the episode.',
+      JSON.stringify({ segments: own })].join('\n') };
+}
+/** Is the rewrite of a chapter acceptable against the original? { ok, why, gate }: the gate passes, every distinct number of the original is still heard, length 70-130%. */
+export function polishCheck(orig, next, pack) {
+  const own = a => a.filter(s => s.chapter !== CHAPTERS.signoff);
+  const gate = factGate(next, pack);
+  // a one-voice chapter is fine when the original was one voice too (the both-voices rule is for the whole script)
+  const oneVoice = new Set(own(orig).map(x => x.speaker)).size < 2;
+  const v = gate.violations.filter(x => !(oneVoice && x.token === 'both voices must speak'));
+  if (v.length) return { ok: false, why: 'fact gate', gate: { ok: false, violations: v } };
+  const vals = a => own(a).flatMap(s => numbersIn(s.text).map(n => (n.kind === 'time' ? n.value : String(Math.abs(n.value)))));
+  // each distinct number must still be heard at least once (grouping "6, 6 and 6 basis points" into one "6 basis points at every maturity" is the point)
+  const have = new Set(vals(next));
+  const lost = [...new Set(vals(orig))].filter(x => !have.has(x));
+  if (lost.length) return { ok: false, why: `numbers dropped: ${lost.slice(0, 8).join(', ')}`, gate };
+  const w0 = wordCount(own(orig)), w1 = wordCount(own(next));
+  if (w1 < w0 * 0.7 || w1 > w0 * 1.3) return { ok: false, why: `length ${w1} words against ${w0}`, gate };
+  return { ok: true, why: null, gate: { ok: true, violations: [] } };
+}
+/**
+ * The conversation pass, chapter by chapter: { segs, gate, polished }. Each chapter is one call; a chapter whose rewrite fails a check keeps its own lines, the others
+ * keep their rewrite. A call that THROWS stops the pass (paid API: no retry) and every chapter after it keeps its original. The whole result must pass the full
+ * gate, or the original script comes back. Never throws.
+ */
+export async function polishScript(segs, gate, pack, { callModel, parseJson = null, label = null } = {}) {
+  const keepAll = (why, chapters = []) => ({ segs, gate, polished: { used: false, why, chapters } });
+  if (typeof callModel !== 'function') return keepAll('no model');
+  const own = segs.filter(s => s.chapter !== CHAPTERS.signoff), sign = segs.filter(s => s.chapter === CHAPTERS.signoff);
+  const groups = chaptersOf(own).map((c, i, a) => own.slice(c.index, a[i + 1]?.index ?? own.length));
+  const out = [], report = [];
+  let stopped = null;
+  for (const g of groups) {
+    const title = g[0].chapter;
+    if (stopped || g.length < 2) { out.push(...g); report.push({ chapter: title, used: false, why: stopped ? 'stopped' : 'one line' }); continue; }
+    const p = polishPrompt(g, pack, out.at(-1) ?? null);
+    let reply;
+    try { reply = await callModel({ task: 'helix-podcast', system: p.system, prompt: p.prompt, maxTokens: p.maxTokens, temperature: p.temperature, label: label ?? `helix-podcast-polish:${pack.kind}` }); }
+    catch (e) { stopped = `model failed: ${clip(e?.message ?? e, 160)}`; out.push(...g); report.push({ chapter: title, used: false, why: stopped }); continue; }
+    if (reply?.stop_reason === 'max_tokens') { out.push(...g); report.push({ chapter: title, used: false, why: 'reply cut off' }); continue; }
+    const next = parseDialogue(reply?.text ?? reply, parseJson).map(x => ({ ...x, chapter: title }));
+    const c = next.length ? polishCheck(g, next, pack) : { ok: false, why: 'no lines' };
+    if (!c.ok) { out.push(...g); report.push({ chapter: title, used: false, why: c.why, violations: (c.gate?.violations ?? []).slice(0, 4) }); continue; }
+    out.push(...next); report.push({ chapter: title, used: true, lines: [g.length, next.length] });
+  }
+  const used = report.filter(r => r.used).length;
+  if (!used) return keepAll(stopped ?? 'no chapter passed', report);
+  const final = [...out, ...sign], g2 = factGate(final, pack);
+  if (!g2.ok) return keepAll('the joined script failed the gate', report);
+  return { segs: final, gate: g2, polished: { used: true, chapters: report, chaptersRewritten: used, chaptersTotal: groups.length, linesBefore: segs.length, linesAfter: final.length } };
+}
+
 /**
  * The script: { segments, chapters, factPack, gate, model }. useModel false (or no callModel) gives the template. A model call that THROWS goes straight to the template
  * (no retry: the paid-API rule); a reply that fails the gate is retried ONCE with the violations listed, then the template. At most two calls, ever.
  */
-export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null } = {}) {
+export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null, polish = true, polishModel = null } = {}) {
   const template = () => { const segs = templateDialogue(pack); return { segs, gate: factGate(segs, pack) }; };
-  const done = (segs, gate, model) => ({ segments: segs, chapters: chaptersOf(segs), factPack: pack, gate, model });
+  const done0 = (segs, gate, model) => ({ segments: segs, chapters: chaptersOf(segs), factPack: pack, gate, model });
+  // a gate-passing MODEL script gets the conversation pass (one more call); the template and a thrown model call do not
+  const done = async (segs, gate, model) => {
+    if (!polish || !model?.used || !gate?.ok || typeof callModel !== 'function') return done0(segs, gate, model);
+    const p = await polishScript(segs, gate, pack, { callModel: polishModel ?? callModel, parseJson });
+    return done0(p.segs, p.gate, { ...model, polished: p.polished });
+  };
   if (!useModel || typeof callModel !== 'function') { const t = template(); return done(t.segs, t.gate, { used: false, tries: 0, fallback: 'template', reason: useModel ? 'no model available' : 'template asked for' }); }
   let violations = null, tries = 0, last = null;
   for (const attempt of [0, 1]) {

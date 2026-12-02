@@ -10,12 +10,12 @@
 //        1-14 days back; Episode 1's bundled seed when R2 has none) checked against the same inputs, the running record (forward/_record.json) updated, and this episode's own
 //        forward items stored as forward/<today>-podcast-weekly.json (published: false until its MP3 is uploaded, js/jarvis/helixBroadcast.js). The reply carries them as `forward`.
 //   POST /api/helix/podcast/forward?id=<episodeId>   { episodeId, builtAt, items } -> R2 forward/<id>.json as published (the seed route: Episode 1's items, or a re-upload)
-//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-GB-RyanNeural host, en-GB-LibbyNeural analyst; ElevenLabs when two voice ids are set)
+//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-US-AndrewMultilingualNeural host, en-US-AvaMultilingualNeural analyst, each falling back to en-GB-RyanNeural / en-GB-LibbyNeural; ElevenLabs when two voice ids are set)
 //   POST /api/helix/podcast/voice        { text, speaker: HOST|ANALYST, provider?: 'edge' } -> audio/mpeg, through the same voice code as /api/jarvis/voice (js/jarvis/jarvisVoice.js)
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, wordCount } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, wordCount, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
 import { gatherInputs, traderReadFrom } from './helixPodcastData.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { cleanForSpeech, cacheKey, capCheck, AudioCache } from './voiceCore.js';
@@ -23,17 +23,20 @@ import { pushOk } from './helixBroadcast.js';
 import { prepareWeekly, forwardItems, cleanForward, historyWanted, R2_FORWARD, RECORD_KEY } from './helixPodcastLookback.js';
 import { SEED_FORWARD } from './helixPodcastSeed.js';
 
+export const POLISH_DAY_CAP = 40;             // the conversation pass: one cheap call per chapter (about 9 for a weekly), counted apart from the script calls
 export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
-export const EDGE_HOST = 'en-GB-RyanNeural', EDGE_ANALYST = 'en-GB-LibbyNeural';      // 2026-11-28: Sonia sounded synthetic -> Libby. Andrew + Ava (US multilingual) sound most natural but failed every request the same afternoon, so not the default (HELIX_POD_VOICE_HOST / _ANALYST override)
+export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';   // 2026-12-02 owner picked these by ear over Ryan + Libby (more natural). They fail now and then, so each line is tried 3 times, then the fallback below
+export const EDGE_HOST_FALLBACK = 'en-GB-RyanNeural', EDGE_ANALYST_FALLBACK = 'en-GB-LibbyNeural';
 
 /** The two voices from the environment: { provider: 'edge' | 'eleven', HOST, ANALYST, dailyChars }. ElevenLabs only with its key AND both voice ids. */
 export function podcastVoices(env = {}) {
   const host = String(env.HELIX_POD_VOICE_HOST || EDGE_HOST), analyst = String(env.HELIX_POD_VOICE_ANALYST || EDGE_ANALYST);
+  const hostFb = String(env.HELIX_POD_VOICE_HOST_FALLBACK || EDGE_HOST_FALLBACK), analystFb = String(env.HELIX_POD_VOICE_ANALYST_FALLBACK || EDGE_ANALYST_FALLBACK);
   const eh = String(env.HELIX_POD_ELEVEN_HOST ?? '').trim(), ea = String(env.HELIX_POD_ELEVEN_ANALYST ?? '').trim();
   const cap = Number(env.HELIX_POD_ELEVEN_DAILY_CHARS);
   const eleven = !!String(env.ELEVENLABS_API_KEY ?? '').trim() && /^[A-Za-z0-9]{8,40}$/.test(eh) && /^[A-Za-z0-9]{8,40}$/.test(ea) && String(env.JARVIS_VOICE ?? '').toLowerCase() !== 'off';
-  return { provider: eleven ? 'eleven' : 'edge', HOST: { edge: host, eleven: eleven ? eh : null }, ANALYST: { edge: analyst, eleven: eleven ? ea : null }, dailyChars: Number.isFinite(cap) && cap >= 0 ? cap : 30_000, rate: Math.max(0.8, Math.min(1.3, Number(env.HELIX_POD_RATE) || 1)) };
+  return { provider: eleven ? 'eleven' : 'edge', HOST: { edge: host, edgeFallback: hostFb === host ? null : hostFb, eleven: eleven ? eh : null }, ANALYST: { edge: analyst, edgeFallback: analystFb === analyst ? null : analystFb, eleven: eleven ? ea : null }, dailyChars: Number.isFinite(cap) && cap >= 0 ? cap : 30_000, rate: Math.max(0.8, Math.min(1.3, Number(env.HELIX_POD_RATE) || 1)) };
 }
 
 /** May this request use the podcast routes? The owner's session, or a matching push token. */
@@ -68,7 +71,7 @@ export async function mount(app, deps) {
   const auth = (req, res, next) => (podAuthOk(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
   const day = () => (londonDate ? londonDate(Date.now()) : new Date().toISOString().slice(0, 10));
   const scripts = new Map();                     // `${kind}|${day}|${releaseKey}|${useModel}` -> { at, out }; at most 8
-  let calls = { date: null, n: 0 };
+  let calls = { date: null, n: 0 }, polishCalls = { date: null, n: 0 };
   const building = new Map();
 
   async function build(kind, useModel, release) {
@@ -91,14 +94,22 @@ export async function mount(app, deps) {
     // the pre-air fact check (helix/factcheck/_pre.json, written by js/helixMemoryRoutes.js): disputed numbers are kept out of the pack. Older than six hours = not used.
     let disputed = null; try { const fc = deps.r2?.configured?.() ? await deps.r2.getJSON('helix/factcheck/_pre.json').catch(() => null) : null; if (fc && Date.now() - Date.parse(fc.at) < 6 * 3600e3) disputed = fc.disputed ?? null; } catch { disputed = null; }
     const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed });
+    // terms explained in a recent published episode are used, not defined again (the glossary's numbers stay allowed: pack.allow is built from the full list)
+    const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
+    { const sp = splitGlossary(pack.glossary, taught, day()); pack.glossary = sp.explain; pack.known = sp.known; }
     pack.feedErrors = errors;
     const d = day(); if (calls.date !== d) calls = { date: d, n: 0 };
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
     // every call is counted BEFORE it is sent (a failed call can still bill)
     const callModel = allowed ? async args => { calls.n++; return deps.callModel(args); } : null;
-    const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed });
+    if (polishCalls.date !== d) polishCalls = { date: d, n: 0 };
+    const polishModel = allowed ? async args => { if (polishCalls.n >= POLISH_DAY_CAP) throw new Error(`the conversation pass budget for today (${POLISH_DAY_CAP} calls) is used`); polishCalls.n++; return deps.callModel(args); } : null;
+    const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed, polishModel });
     if (useModel && !allowed) out.model.reason = calls.n + 2 > MODEL_DAY_CAP ? `the podcast's model budget for today (${MODEL_DAY_CAP} calls) is used` : out.model.reason;
     out.words = wordCount(out.segments);
+    out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
+    // what this episode explains is recorded only when it is PUBLISHED (helixBroadcast.js), so a failed build never counts as taught
+    if (r2) await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, day(), release)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
     if (kind === 'weekly') {
       out.forward = { episodeId, builtAt: pack.builtAt, kind: 'weekly', items: forwardItems(pack) };
       out.lookback = { prior: wk?.prior?.episodeId ?? null, source: wk?.prior?.source ?? null, results: wk?.results ?? [], picks: wk?.lookback?.picks ?? [] };
@@ -151,7 +162,10 @@ export async function mount(app, deps) {
     const text = cleanForSpeech(req.body?.text); if (!text) return res.status(400).json({ ok: false, error: 'no text to speak' });
     // ElevenLabs is PAID: one failure switches it off for the rest of the London day (no retries), and the laptop asks for one provider for the whole episode
     const eleven = v.provider === 'eleven' && req.body?.provider !== 'edge' && elevenOffOn !== d;
-    const order = eleven ? [{ name: 'eleven', voice: v[who].eleven }, { name: 'edge', voice: v[who].edge }] : [{ name: 'edge', voice: v[who].edge }];
+    // Edge: the chosen voice up to 3 times (the Multilingual voices drop a request now and then), then the fallback voice
+    // the laptop sends fallback:false until its last attempt, so a burst of refusals is waited out in the chosen voice rather than one line in another voice
+    const edges = [{ name: 'edge', voice: v[who].edge, tries: 3 }, ...(v[who].edgeFallback && req.body?.fallback !== false ? [{ name: 'edge', voice: v[who].edgeFallback, tries: 2 }] : [])];
+    const order = eleven ? [{ name: 'eleven', voice: v[who].eleven }, ...edges] : edges;
     const send = hit => { res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Helix-Voice': `${hit.provider}:${hit.voice}` }); res.send(hit.buf); };
     for (const o of order) { const hit = cache.get(cacheKey(o.name, o.voice, v.rate, text)); if (hit) return send(hit); }
     const id = cacheKey(order[0].name, order[0].voice, v.rate, text);
@@ -166,7 +180,12 @@ export async function mount(app, deps) {
               if (!c.ok) { lastErr = `ElevenLabs podcast cap of ${v.dailyChars} characters reached`; continue; }
               cap = { ...cap, used: cap.used + text.length };          // counted before the call: a failed call can still bill
               buf = await m.elevenSpeak(text, { voice: o.voice, model: process.env.JARVIS_ELEVEN_MODEL || 'eleven_multilingual_v2' }, process.env.ELEVENLABS_API_KEY, { speed: v.rate });
-            } else buf = await m.edgeSpeak(text, o.voice, v.rate);
+            } else {
+              for (let k = 0; k < (o.tries ?? 1); k++) {
+                try { buf = await m.edgeSpeak(text, o.voice, v.rate); break; }
+                catch (e) { if (k + 1 >= (o.tries ?? 1)) throw e; await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+              }
+            }
             const hit = { buf, provider: o.name, voice: o.voice }; cache.set(cacheKey(o.name, o.voice, v.rate, text), hit); return hit;
           } catch (e) { lastErr = `${o.name}: ${String(e?.message ?? e).slice(0, 160)}`; if (o.name === 'eleven') elevenOffOn = d; console.warn('[helixPodcast] voice', lastErr); }
         }

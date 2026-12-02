@@ -136,16 +136,18 @@ def podcast_voice_info(base: str, **kw) -> dict | None:
 
 def podcast_voice(base: str, text: str, speaker: str, provider: str | None = None, *, retries: int = 8, timeout: float = 90, opener=None, sleep=time.sleep, log=print) -> bytes | None:
     """One line spoken by the server (free Edge voice unless ElevenLabs is configured): the MP3 bytes, or None. Network errors and 5xx are retried (2, 4, 8, 16, 32, 45, 45 s,
-    about 2.5 min: a push to main redeploys the server and a restart answers 502 for a minute or two; owner, 29 Nov 2026, line 14 of the weekly died on one); 4xx are not."""
+    about 2.5 min: a push to main redeploys the server and a restart answers 502 for a minute or two; owner, 29 Nov 2026, line 14 of the weekly died on one); 4xx are not.
+    The server may use the fallback voice (Ryan / Libby) only on the LAST attempt: the chosen voices refuse requests in short bursts, and one line in a different
+    voice mid-episode sounds wrong, so it is the last resort after the waits, not the first answer (owner, 2 Dec 2026)."""
     opener = opener or _open
-    body = json.dumps({'text': text, 'speaker': speaker, **({'provider': provider} if provider else {})}).encode('utf-8')
+    bodies = [json.dumps({'text': text, 'speaker': speaker, 'fallback': last, **({'provider': provider} if provider else {})}).encode('utf-8') for last in (False, True)]
     headers = {'User-Agent': UA, 'Accept': 'audio/mpeg', 'Content-Type': 'application/json'}
     sec = push_secret()
     if sec:
         headers['X-Auth-Token'] = sec
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(base.rstrip('/') + '/api/helix/podcast/voice', data=body, headers=headers, method='POST')
+            req = urllib.request.Request(base.rstrip('/') + '/api/helix/podcast/voice', data=bodies[attempt + 1 >= retries], headers=headers, method='POST')
             with opener(req, timeout) as r:
                 buf = r.read()
                 if buf and len(buf) > 500:

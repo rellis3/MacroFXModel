@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
-  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript,
+  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript, polishScript, polishCheck, polishPrompt, POLISH_RULES, splitGlossary, markTaught, podEpisodeId, REEXPLAIN_DAYS,
 } from './helixPodcastCore.js';
 import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -156,7 +156,7 @@ test('the prompt carries the rules, the exemplars, the glossary and the fact pac
 const good = p => JSON.stringify({ segments: [{ chapter: 'The story', speaker: 'HOST', text: 'Oil fell 1.9 percent.' }, { chapter: 'The story', speaker: 'ANALYST', text: 'And inflation expectations rose 3 basis points.' }] });
 test('scriptFor: a clean model script is used in one call, with the sign-off added', async () => {
   const p = pack(); let n = 0;
-  const out = await scriptFor(p, { callModel: async a => { n++; assert.equal(a.task, 'helix-podcast'); return { text: good(p), provider: 'deepseek', model: 'deepseek-chat', usage: { in: 1, out: 1 } }; } });
+  const out = await scriptFor(p, { callModel: async a => { n++; assert.equal(a.task, 'helix-podcast'); return { text: good(p), provider: 'deepseek', model: 'deepseek-chat', usage: { in: 1, out: 1 } }; }, polish: false });
   assert.equal(n, 1); assert.equal(out.model.used, true); assert.equal(out.gate.ok, true);
   assert.equal(out.segments.at(-2).chapter, 'Sign-off'); assert.equal(out.chapters[0].title, 'The story');
 });
@@ -174,10 +174,61 @@ test('scriptFor: a long script failing on a few phrases is REPAIRED (the failing
   const filler = i => ({ chapter: 'The story', speaker: i % 2 ? 'ANALYST' : 'HOST', text: 'That is the part a learner needs to hear, said slowly and plainly, one idea at a time for the ear.' });
   const segs = [{ chapter: 'The story', speaker: 'HOST', text: 'Oil fell 1.9 percent. You should watch that closely.' }, ...Array.from({ length: 20 }, (_, i) => filler(i)),
     { chapter: 'The story', speaker: 'ANALYST', text: 'We expect more of the same.' }];
-  const out = await scriptFor(p, { callModel: async () => { n++; return { text: JSON.stringify({ segments: segs }) }; } });
+  const out = await scriptFor(p, { callModel: async () => { n++; return { text: JSON.stringify({ segments: segs }) }; }, polish: false });
   assert.equal(n, 1); assert.equal(out.model.used, true); assert.ok(out.gate.ok); assert.equal(out.model.repaired.sentencesDropped, 2);
   assert.equal(out.segments[0].text, 'Oil fell 1.9 percent.'); assert.ok(!out.segments.some(s => /should|We expect/.test(s.text)));
   assert.equal(repairScript(segs, p, { ok: false, violations: [{ line: -1, type: 'shape', token: 'both voices must speak' }] }), null);
+});
+const talk = JSON.stringify({ segments: [{ chapter: 'The story', speaker: 'HOST', text: 'Oil fell 1.9 percent.' }, { chapter: 'The story', speaker: 'ANALYST', text: 'Huh.' },
+  { chapter: 'The story', speaker: 'ANALYST', text: 'Yeah, and inflation expectations rose 3 basis points.' }] });
+test('conversation pass: a clean rewrite is used (second call), sign-off kept, recorded on the model', async () => {
+  const p = pack(); const calls = [];
+  const out = await scriptFor(p, { callModel: async a => { calls.push(a); return { text: calls.length === 1 ? good(p) : talk, provider: 'deepseek' }; } });
+  assert.equal(calls.length, 2); assert.equal(calls[1].system, POLISH_RULES); assert.match(calls[1].prompt, /inflation expectations rose 3 basis points/);
+  assert.equal(out.model.polished.used, true); assert.ok(out.gate.ok);
+  assert.equal(out.segments[2].text, 'Yeah, and inflation expectations rose 3 basis points.'); assert.equal(out.segments.at(-2).chapter, 'Sign-off');
+});
+test('conversation pass: a dropped number, a banned word, a bad length or a thrown call keep the original (the reason is kept per chapter)', async () => {
+  const p = pack();
+  const base = await scriptFor(p, { callModel: async () => ({ text: good(p) }), polish: false });
+  const seg = (sp, t, ch = 'The story') => ({ chapter: ch, speaker: sp, text: t });
+  const run = async reply => polishScript(base.segments, base.gate, p, { callModel: async () => { if (reply instanceof Error) throw reply; return { text: JSON.stringify({ segments: reply }) }; } });
+  const why = r => r.polished.chapters[0].why;
+  let r = await run([seg('HOST', 'Oil fell quite a bit.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
+  assert.equal(r.polished.used, false); assert.match(why(r), /numbers dropped: 1\.9/); assert.equal(r.segs, base.segments);
+  r = await run([seg('HOST', 'Oil fell 1.9 percent, so you should watch it.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
+  assert.equal(why(r), 'fact gate');
+  r = await run([seg('HOST', 'Oil fell 1.9 percent.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.', 'The idea')]);
+  assert.equal(r.polished.used, true); assert.ok(r.segs.filter(s => s.chapter !== 'Sign-off').every(s => s.chapter === 'The story'), 'the chapter title is the original one, whatever the reply says');
+  r = await run([seg('HOST', 'Oil fell 1.9 percent, and that is a move people noticed all across the desk this week, plainly and clearly.'), seg('ANALYST', 'And inflation expectations rose 3 basis points.')]);
+  assert.match(why(r), /^length/);
+  r = await run(new Error('DeepSeek 502'));
+  assert.match(r.polished.why, /model failed: DeepSeek 502/); assert.equal(r.segs, base.segments);
+  assert.equal(polishCheck(base.segments, base.segments, p).ok, true);
+  assert.ok(!polishPrompt(base.segments, p).prompt.includes('Sign-off'));
+});
+test('conversation pass: chapter by chapter, a failing chapter keeps its lines, the others keep their rewrite; a thrown call stops the rest', async () => {
+  const p = pack();
+  const s = (ch, sp, t) => ({ chapter: ch, speaker: sp, text: t });
+  const orig = [s('The story', 'HOST', 'Oil fell 1.9 percent.'), s('The story', 'ANALYST', 'And inflation expectations rose 3 basis points.'),
+    s('The idea', 'HOST', 'Oil fell 1.9 percent again.'), s('The idea', 'ANALYST', 'And inflation expectations rose 3 basis points again.'),
+    s('What would change the picture', 'HOST', 'Oil fell 1.9 percent once more.'), s('What would change the picture', 'ANALYST', 'And expectations rose 3 basis points.')];
+  const gate0 = factGate(orig, p); assert.ok(gate0.ok);
+  const replies = [
+    [s('', 'HOST', "Oil's down 1.9 percent."), s('', 'ANALYST', 'Yeah, and inflation expectations rose 3 basis points.')],
+    [s('', 'HOST', 'Oil fell a lot again.'), s('', 'ANALYST', 'And inflation expectations rose 3 basis points again.')],   // drops 1.9: kept as written
+  ];
+  let n = 0;
+  const r = await polishScript(orig, gate0, p, { callModel: async () => { const i = n++; if (i === 2) throw new Error('DeepSeek 502'); return { text: JSON.stringify({ segments: replies[i] }) }; } });
+  assert.equal(n, 3); assert.equal(r.polished.used, true); assert.equal(r.polished.chaptersRewritten, 1);
+  assert.deepEqual(r.polished.chapters.map(c => c.used), [true, false, false]); assert.match(r.polished.chapters[2].why, /model failed/);
+  assert.equal(r.segs[0].text, "Oil's down 1.9 percent."); assert.equal(r.segs[2].text, 'Oil fell 1.9 percent again.'); assert.equal(r.segs[4].text, 'Oil fell 1.9 percent once more.');
+  assert.ok(r.gate.ok);
+});
+test('conversation pass: the template (model not used) is never sent for a rewrite', async () => {
+  const p = pack(); let n = 0;
+  const out = await scriptFor(p, { callModel: async () => { n++; throw new Error('down'); } });
+  assert.equal(n, 1); assert.equal(out.model.polished, undefined);
 });
 test('scriptFor: a model FAILURE stops at once and uses the template (no retry: the paid-API rule)', async () => {
   const p = pack(); let n = 0;
@@ -211,7 +262,8 @@ test('podcast parts: three new audio-only parts, kept out of the video lists, wi
 
 test('voices: Edge by default (two distinct natural voices), ElevenLabs only with a key and both ids', () => {
   const e = podcastVoices({});
-  assert.equal(e.provider, 'edge'); assert.notEqual(e.HOST.edge, e.ANALYST.edge); assert.match(e.HOST.edge, /^en-(GB|US)-/); assert.match(e.ANALYST.edge, /Ava|Libby|Emma/);
+  assert.equal(e.provider, 'edge'); assert.notEqual(e.HOST.edge, e.ANALYST.edge); assert.match(e.HOST.edge, /^en-(GB|US)-/); assert.match(e.ANALYST.edge, /Ava|Libby|Emma/); assert.match(e.HOST.edgeFallback, /RyanNeural/); assert.match(e.ANALYST.edgeFallback, /LibbyNeural/);
+  assert.equal(podcastVoices({ HELIX_POD_VOICE_HOST: 'en-GB-RyanNeural' }).HOST.edgeFallback, null, 'no fallback to the same voice');
   assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12' }).provider, 'edge');
   assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12', HELIX_POD_ELEVEN_ANALYST: 'zyxwvuts98' }).provider, 'eleven');
 });
@@ -225,4 +277,24 @@ test('auth: a matching push token only; nothing configured means owner session o
 test('the flash release from the query', () => {
   assert.equal(releaseFromQuery({}), null);
   assert.deepEqual(releaseFromQuery({ releaseMs: '1795613400000', releaseKey: 'k', releaseCcy: 'USD', releaseName: 'CPI <b>' }), { key: 'k', ccy: 'USD', ms: 1795613400000, name: 'CPI  b ' });
+});
+test('conversation pass: grouping the same move said three times into one sentence passes; the rules ask for it', () => {
+  const p = pack();
+  const s = (sp, t) => ({ chapter: 'The story', speaker: sp, text: t });
+  const orig = [s('HOST', 'What did oil do?'), s('ANALYST', 'Oil fell 1.9 percent. Brent fell 1.9 percent. WTI fell 1.9 percent. And inflation expectations rose 3 basis points.')];
+  const next = [s('HOST', 'What did oil do?'), s('ANALYST', 'Oil fell 1.9 percent, Brent and WTI alike.'), s('HOST', 'And inflation expectations?'), s('ANALYST', 'Up 3 basis points.')];
+  assert.equal(polishCheck(orig, next, p).ok, true);
+  assert.match(POLISH_RULES, /No repetition/); assert.match(POLISH_RULES, /Humanise the stock phrases/);
+});
+
+test('taught terms: explained in the last 21 days = used freely, older or never = explained; the prompt says so', () => {
+  const g = [{ term: 'the VIX', plain: 'x', why: 'y' }, { term: 'basis point', plain: 'x', why: 'y' }, { term: 'real yield', plain: 'x', why: 'y' }];
+  const sp = splitGlossary(g, { 'the VIX': '2026-11-30', 'basis point': '2026-11-01', junk: 5 }, '2026-12-02');
+  assert.deepEqual(sp.known, ['the VIX']); assert.deepEqual(sp.explain.map(x => x.term), ['basis point', 'real yield']);
+  assert.equal(REEXPLAIN_DAYS, 21);
+  assert.deepEqual(markTaught({ a: '2026-11-01' }, ['the VIX'], '2026-12-02'), { a: '2026-11-01', 'the VIX': '2026-12-02' });
+  const p = pack(); const pr = dialoguePrompt({ ...p, known: ['the VIX'] }).prompt;
+  assert.match(pr, /ALREADY EXPLAINED.*the VIX.*do NOT define/); assert.ok(!/ALREADY EXPLAINED/.test(dialoguePrompt(p).prompt));
+  assert.equal(podEpisodeId('flash', '2026-12-02', { key: '2026-12-02|CHF|07:30' }), '2026-12-02-podcast-flash-2026-12-02-chf-07-30');
+  assert.equal(podEpisodeId('weekly', '2026-12-06'), '2026-12-06-podcast-weekly');
 });
