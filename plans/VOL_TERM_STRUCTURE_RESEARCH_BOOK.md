@@ -1921,3 +1921,45 @@ scale with the regime; no extra multiplier is needed.
 **What it changes.** (a) Regime goes in the description as a size layer (range ratio by regime and the asymmetric decay).
 (b) The forecast's under-read on low-regime days (13-24%) is worth a small correction brief: the level forecast should
 lean wider when the 14-day ATR is in its bottom quartile. (c) Nothing for direction.
+
+## 26. Two briefs: the open as its own line (O1), and the touch odds on the QLIKE per-line lines (Q1) (written 2026-12-03, waiting for owner go)
+
+**Owner, 2026-12-03:** "Didn't we include a retouch of daily open?" ... "the qlike forecast lines ... all the lines would
+have the probability scored?" ... "can we do both without losing the data or lines we have?"
+
+**Where we are.** Every touch of a Forecast line (HL p50/p75 each side, Close± p50/p75 each side) already gets its own
+odds: breakout / reversion / neither over 4 h and big move next hour, walk-forward, 13 blocks. The open is used only as
+the reversion target of a p50 touch; it has no odds of its own. The lines are the Forecast export lines
+(`forecast_history`, one σ per day × fixed widths), not the QLIKE per-line lines (each line its own σ model).
+
+**Nothing is replaced.** Both runs write new files beside the old ones. The Forecast lines, `forecast_history`, the C2/C3/
+C3b/C4 outputs and the replay files stay as they are. The page gets switches; the default view is unchanged.
+
+### O1: the open as a line (tool + market finding, exploratory)
+- *Touch:* price trades back at the day's open after having been at least k × σ away (k = 0.1, the same re-arm rule as
+  the other lines), 02:00-20:00 London. Touch number 1, 2, 3, 4+; side = the side it came back from.
+- *Outcome* over 1 / 2 / 4 h from the minute after the touch: **rejects** (back out to the p50 line on the side it came
+  from first), **crosses** (on to the p50 line on the other side first), neither. Big move next hour as before.
+- *Layers:* base (forecast + hour + side) → touch (number, time since, pullback) → vol distribution → speed. Same
+  walk-forward, 13 blocks to 2026-12-01, bootstrap intervals, calibration table.
+- *Page:* the open's touches appear as "O" markers with their % on the chart and in the event list; the calibration
+  table gets "Open: rejects / crosses" rows. Written to new files `replay/open_<I>_<Y>.json`.
+- *Cost:* local, about 30 minutes.
+
+### Q1: the same touch odds on the QLIKE per-line lines (tool check first, then market finding)
+- *Build the QLIKE lines day by day, point in time,* for EURUSD, GBPUSD, GOLD, NQ (CFD track): each line (OH, OL,
+  Close+, Close−) uses the σ model with the best QLIKE on the years before (walk-forward picks from the
+  ladder-qlike-per-line-cfd race, site-computable models only), widths p50/p75/p90 fitted on the years before as well.
+  Written to `qlike_lines/<I>.csv`.
+- *Tool check:* with today's picks, the last session's lines must equal the live "QLIKE per-line · CFD" export. If they
+  don't, stop and report.
+- *Data end:* the QLIKE build stops at 2026-08-20 (the main minute cache). Extending it to 2026-12-01 uses the same
+  read-only OANDA minutes this programme already downloaded; if that can't be done cleanly, Q1 runs to 2026-08-20 and
+  says so.
+- *Then rerun* the touch odds (C3b layers) and the replay on the QLIKE lines, written with a `_qlike` suffix.
+- *Compare, side by side:* hit rates per line, how far apart the two line sets sit, and whether the odds are better
+  calibrated on one set than the other (same calibration table, both sets).
+- *Page:* a "Lines: Forecast / QLIKE" switch on the replay; both sets drawn if wanted.
+- *Cost:* local, about 1-2 hours (most of it the σ models per session).
+
+**Order.** O1 first (quick), then Q1. Each result gets its outcome written here.
