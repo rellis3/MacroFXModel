@@ -15,7 +15,7 @@
  *   ctx.me       /api/macro-engines-board  composite[ccy], cells[ccy][family]
  *   ctx.bc       /api/bank-credit      BIS borrowers
  *   ctx.fv       /api/fair-value       BIS real effective rates
- *   ctx.live     /api/market-live .ccy  [{ccy, score, rank, pairs}]  each currency's move since the open in u (js/terminal/liveLayer.js)
+ *   ctx.live     /api/market-live .ccy  [{ccy, score, rank, pairs}]  each currency's strength since 00:00 London in σ (the core today window since 2026-12-03; js/terminal/liveLayer.js)
  *   ctx.liveAt   that read's time
  *   ctx.iso2n    { ISO-2: numeric id } for the BIS borrower list
  *   ctx.fvIso    { BIS area: [numeric ids] } for the fair-value layer
@@ -116,7 +116,7 @@ const noFeed = (esc, nm, what) => `<b>${esc(nm)}</b><br><span class="muted">no f
 /** The hover tip for a country on one of this module's layers. */
 export function layerTip(layer, id, nm, ctx) {
   const esc = ctx.h?.esc ?? defEsc, sg = ctx.h?.sgn ?? sgnD, ccy = ctx.zone?.[id] ?? null;
-  if (layer === 'today') { const r = ccy ? liveOf(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'live strength covers the eight desk currencies'); return r ? `<b>${esc(nm)} · ${esc(ccy)}</b><br>since the open <b>${sg(r.score)}u</b> · ${r.rank} of 8<br><span class="muted">mean of ${r.pairs} pair${r.pairs === 1 ? '' : 's'} on the book</span>` : noFeed(esc, nm, 'no live read yet'); }
+  if (layer === 'today') { const r = ccy ? liveOf(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'live strength covers the eight desk currencies'); return r ? `<b>${esc(nm)} · ${esc(ccy)}</b><br>since 00:00 London <b>${sg(r.score)}σ</b> · ${r.rank} of 8<br><span class="muted">one fit across the 28 pairs, in normal moves</span>` : noFeed(esc, nm, 'no live read yet'); }
   if (layer === 'level') { const b = bankOf(id, ctx); return b ? `<b>${esc(nm)}</b><br>${esc(b.name)} policy rate <b>${b.rate}%</b> (${esc(b.asOf)})${b.stale ? '<br><span class="muted">stale</span>' : ''}<br><span class="muted">${esc(b.cycle)} · 12m ${sg(b.change12m)}pp</span>` : noFeed(esc, nm, 'no BIS policy rate'); }
   if (layer === 'priced') { const x = ccy ? ctx.cbx?.[ccy] : null; if (!x) return noFeed(esc, nm, ccy ? 'no futures pull for this bank' : 'only the eight desk banks have a futures-priced path'); const f = h => (h && fin(h.bp) ? `${sg(h.bp, 0)}bp` : '–'); return `<b>${esc(nm)} · ${ccy}</b><br>futures price <b>${f(x.m6)}</b> by ~6 months<br><span class="muted">~3m ${f(x.m3)} · ~12m ${f(x.m12)} · 25bp = one standard move</span>`; }
   if (layer === 'tone') { const b = ccy ? cbBank(ccy, ctx) : null; if (!ccy) return noFeed(esc, nm, 'statement tone is read for the eight desk banks only'); if (!b) return noFeed(esc, nm, 'no statement board'); if (b.status === 'read') return `<b>${esc(nm)} · ${esc(b.bank)}</b><br>tone <b>${sg(b.read.score)}</b> ${esc(String(b.read.regime ?? '').toLowerCase())}<br><span class="muted">${esc(b.read.date ?? '')}${b.change ? ` · ${sg(b.change.delta)} vs the meeting before` : ''}</span>`; return `<b>${esc(nm)} · ${esc(b.bank)}</b><br><span class="muted">${b.status === 'headline_only' ? esc(b.decision?.title ?? 'headline only') + ': statement blocked, no tone score' : 'no read for the latest meeting'}</span>`; }
@@ -130,7 +130,7 @@ export function layerTip(layer, id, nm, ctx) {
 const sw = (c, a, t) => `<span><i style="background:${rgba(c, a)}"></i>${t}</span>`;
 /** Legend of one of this module's layers: swatches with units. */
 export function legendHtml(layer) {
-  if (layer === 'today') return `${sw(UP, 0.7, 'stronger since the open')}${sw(DN, 0.7, 'weaker')}${sw(FLAT, 0.38, 'flat')}<span>mean move across each currency's pairs, in u (the day's p50 distance) · live, every minute · what the day has done, not what it will do</span>`;
+  if (layer === 'today') return `${sw(UP, 0.7, 'stronger since the open')}${sw(DN, 0.7, 'weaker')}${sw(FLAT, 0.38, 'flat')}<span>strength since 00:00 London, in σ (a normal move for the time of day), one fit across the 28 pairs · live, every minute · what the day has done, not what it will do</span>`;
   if (layer === 'level') return `${sw(GOLD, 0.25, 'lower policy rate')}${sw(GOLD, 0.8, 'higher (scaled to the 90th-percentile bank)')}<span>every BIS central bank, per cent</span>`;
   if (layer === 'priced') return `${sw(GOLD, 0.8, 'hikes priced by ~6 months')}${sw(BLUE, 0.8, 'cuts priced')}${sw(FLAT, 0.38, 'flat')}<span>25bp = one standard move · the eight desk banks · futures price, not a forecast</span>`;
   if (layer === 'tone') return `${sw(GOLD, 0.8, 'hawkish statement')}${sw(PUR, 0.8, 'dovish')}<span>latest statement tone, -1 to +1 · banks with a current read only · description, not a signal</span>`;
@@ -182,7 +182,7 @@ export function layerRanking(layer, ctx) {
   }
   if (layer === 'today') {
     for (const r of ctx.live ?? []) rows.push({ id: home(r.ccy, ctx), name: r.ccy, sub: CCY_BANK[r.ccy] ?? '', value: `${sg(r.score)}u`, note: `${r.pairs} pair${r.pairs === 1 ? '' : 's'}`, cls: r.score > 0.05 ? 'up' : r.score < -0.05 ? 'dn' : '' });
-    return { title: 'Strongest to weakest today', sub: 'since the open, live', rows, foot: 'Each currency\'s mean move across its pairs on the book, in u (base counts for, quote against). It describes the day so far and changes every minute.' };
+    return { title: 'Strongest to weakest today', sub: 'since the open, live', rows, foot: 'Each currency\'s strength since 00:00 London, in σ (a normal move for the time of day), from one fit across the 28 pairs (the core, /api/core/ccy-strength today). It describes the day so far and changes every minute.' };
   }
   if (layer === 'priced') {
     const r = Object.entries(ctx.cbx ?? {}).map(([c, x]) => ({ c, m6: x?.m6?.bp, m3: x?.m3?.bp, m12: x?.m12?.bp })).filter(x => fin(x.m6)).sort((a, b) => b.m6 - a.m6);

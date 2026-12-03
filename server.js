@@ -8726,9 +8726,13 @@ async function _mlTick() {
       ML.step(_ml.state, prices, now);
     }
     const prev = _ml.at ? { markets: _ml.view, ccy: _ml.ccy, tape: _ml.tape } : null;
-    _ml.view = ML.view(_ml.state, _ml.cards); _ml.ccy = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
+    _ml.view = ML.view(_ml.state, _ml.cards); _ml.ccyU = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
+    // currency strength = the core today window, since 00:00 London (owner 2026-12-03; js/core/ccyStrength.js todayRows). Core down -> [] (no fallback to the mean-u rows).
+    // Rebuilt at most every 5 minutes from here: each rebuild refreshes the strength feed's OANDA bars (28 M5 pulls), which otherwise only run while a tab is open.
+    try { const fresh = _coreCcysSc.body && Date.now() - _coreCcysSc.at < 5 * 60_000; _ml.ccy = (await import('./js/core/ccyStrength.js')).todayRows(fresh ? _coreCcysSc.body : await _coreCcysStore()); }
+    catch (e) { _ml.ccy = []; console.warn('[market-live] core ccy', e.message); }
     const nHist = _ml.tapeHist.length;
-    _ml.tape = ML.riskTape(_ml.view, _ml.ccy); ML.tapeHistory(_ml.tapeHist, _ml.tape, now);
+    _ml.tape = ML.riskTape(_ml.view, _ml.ccyU);   // the risk tape keeps the mean-u rows: its legs are averaged with the equity indices in u ML.tapeHistory(_ml.tapeHist, _ml.tape, now);
     _ml.tapeSince = ML.tapeSince(_ml.tapeHist, _ml.tapeFrom, _dsLondonMs(date, 0));
     if (_ml.tapeHist.length !== nHist) await kv.put(_ML_TAPE_KEY(date), JSON.stringify({ hist: _ml.tapeHist, from: _ml.tapeFrom }), { expirationTtl: 3 * 86400 }).catch(e => console.warn('[market-live] tape history', e.message));
     _ml.at = new Date(now).toISOString();
@@ -8747,7 +8751,7 @@ async function _mlTick() {
     }
   } finally { _mlBusy = false; }
 }
-const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy,
+const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy, ccyUnit: 'σ', ccySource: '/api/core/ccy-strength today (since 00:00 London)', ccyU: _ml.ccyU ?? [],
   tape: _ml.tape ? { ..._ml.tape, since: _ml.tapeHist?.at(-1)?.at ? new Date(_ml.tapeHist.at(-1).at).toISOString() : null, sinceAtLeast: !!_ml.tapeSince?.atLeast, history: (_ml.tapeHist ?? []).map(h => ({ at: new Date(h.at).toISOString(), label: h.label })) } : null,
   reactions: _ml.reactions ?? [], retail: _ml.retail ?? null, extra: Object.keys(_ml.cards ?? {}).filter(n => _ml.cards[n]?.extra),
   note: 'Where each market is now against the open, in u (the day\'s p50 distance; for the equity indices and gold off the book, half the median daily range). A description, not a forecast or a call.' });
@@ -22503,17 +22507,23 @@ app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
 // ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
 // The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
 // out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
+let _coreCcysSc = { at: 0, body: null };   // 50 s (the five-minute bars refresh every ~50 s); the live layer reuses it for up to 5 minutes (server.js _mlTick)
 async function _coreCcysStore() {
+  if (_coreCcysSc.body && Date.now() - _coreCcysSc.at < 50_000) return _coreCcysSc.body;
   const CS = await import('./js/core/ccyStrength.js'), feed = app.locals.strengthFeed;
   const body = feed ? await feed.get().catch(e => ({ ok: false, error: e.message })) : { ok: false, error: 'the strength feed is not mounted (no OANDA key)' };
-  return CS.coreStore(body, Date.now(), { bars: body?.ok && typeof feed?.bars === 'function' ? feed.bars() : null });   // fxday / london from the same bars (no second pull)
+  const core = CS.coreStore(body, Date.now(), { bars: body?.ok && typeof feed?.bars === 'function' ? feed.bars() : null });   // fxday / london / today from the same bars (no second pull)
+  _coreCcysSc = { at: Date.now(), body: core };
+  return core;
 }
 _coreCompareFns['ccy-strength'] = async () => {
   const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
   const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
   let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
   let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
-  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: ml?.ok ? ml : null, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
+  // since 2026-12-03 .ccy IS the core today window; the old mean-u rows (.ccyU, still the risk tape's input) are what the compare checks, like the old maths of jarvis-ccy and desk-oc
+  const mlOld = ml?.ok ? { ...ml, ccy: Array.isArray(ml.ccyU) ? ml.ccyU : ml.ccy } : null;
+  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: mlOld, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
   const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
     'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
   return { cmp, core, inputs };

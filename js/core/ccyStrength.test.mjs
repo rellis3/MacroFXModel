@@ -95,3 +95,34 @@ const raF = cmpA.rankAgreement.find(x => x.way === 'market-live' && x.window ===
 assert.equal(raF.spearman, 1); assert.equal(raD.ref, 'rolling, before'); assert.ok(raD.spearman < 1);
 assert.equal(compare({ core, marketLive: mlA, now }).rows.some(r => r.way === 'market-live' && r.measure === 'rank 1D'), true, 'no fxday: falls back to 1D as before');
 console.log('ccyStrength core: anchored ok');
+
+// core-ccys-3: the today window (since 00:00 London, owner 2026-12-03); the since-the-open readers are checked on today; the reader mappers
+import { todayRows, deskOcFromCore, VERSION, ANCHORED, WAYS } from './ccyStrength.js';
+assert.equal(VERSION, 'core-ccys-3'); assert.equal(ANCHORED.today, 'TODAY');
+const tdy = [['GBP', 1.1], ['AUD', 0.8], ['CAD', 0.3], ['USD', 0.1], ['NZD', -0.1], ['JPY', -0.4], ['CHF', -0.7], ['EUR', -1.1]];
+const anchoredT = { ...anchored, windows: { ...anchored.windows, TODAY: { available: true, label: 'since 00:00 London (today)', anchor: '2026-12-02T00:00:00.000Z', from: '2026-12-02T00:00:00.000Z', to: '2026-12-02T14:00:00.000Z', elapsedH: 14, varShare: 0.74, unitBasis: 'seasonal', pairs: 28, unitPct: 0.11, scores: sc(tdy), leader: 'GBP', laggard: 'EUR', spread: 2.2 } } };
+const coreT = coreStore(strength, now, { anchored: anchoredT });
+assert.deepEqual(checkEnvelope(coreT), []);
+assert.deepEqual(coreT.data.ccys.GBP.today, { score: 1.1, rank: 1, pct: 0.121 });
+assert.equal(coreT.data.windows.today.anchor, '2026-12-02T00:00:00.000Z'); assert.equal(coreT.data.windows.today.key, 'TODAY');
+assert.deepEqual(coreT.data.ccys.AUD.fxday, coreA.data.ccys.AUD.fxday, 'fxday unchanged');
+assert.equal(coreA.data.windows.today.available, false, 'a payload without TODAY says so');
+// the live layer's rows (market-live .ccy): same shape as before, σ, strongest first; 28 pairs -> 7 per currency
+const tr = todayRows(coreT);
+assert.deepEqual(tr[0], { ccy: 'GBP', score: 1.1, rank: 1, pairs: 7 }); assert.equal(tr.at(-1).ccy, 'EUR'); assert.equal(tr.length, 8);
+assert.deepEqual(tr.map(r => r.rank), [1, 2, 3, 4, 5, 6, 7, 8]);
+assert.deepEqual(todayRows(coreA), [], 'no today window: empty (no fallback)'); assert.deepEqual(todayRows(dead), []); assert.deepEqual(todayRows(null), []);
+// the desk card's rows: { cur, avg (%), n }
+const dr = deskOcFromCore(coreT);
+assert.deepEqual(dr[0], { cur: 'GBP', avg: 0.121, n: 7 }); assert.equal(dr.at(-1).cur, 'EUR'); assert.deepEqual(deskOcFromCore(coreA), []);
+// compare: the since-the-open readers on TODAY rows, 1D as the rolling reference
+const mlT = { date: '2026-12-02', ccy: tdy.map(([ccy, s]) => ({ ccy, score: s, pairs: 7 })) };
+const cmpT = compare({ core: coreT, marketLive: mlT, now });
+assert.equal(cmpT.rows.filter(r => r.way === 'market-live').every(r => r.measure.endsWith('TODAY')), true, 'rows on today only');
+assert.equal(cmpT.rankAgreement.find(x => x.way === 'market-live' && x.window === 'TODAY').spearman, 1);
+assert.equal(cmpT.rankAgreement.find(x => x.way === 'market-live' && x.window === '1D').ref, 'rolling, before');
+assert.match(cmpT.rows.find(r => r.way === 'market-live').note, /00:00 London\), the reader since 00:00 London/);
+assert.equal(compare({ core: coreA, marketLive: mlA, now }).rows.filter(r => r.way === 'market-live').every(r => r.measure.endsWith('FXDAY')), true, 'no today: fxday as before');
+for (const id of ['market-live', 'jarvis-ccy', 'desk-oc']) assert.equal(WAYS[id].coreWindow, 'today');
+assert.ok(WAYS['desk-oc'].switched.length && WAYS['jarvis-ccy'].switched.length && WAYS['market-live'].switched.length);
+console.log('ccyStrength core: today ok');

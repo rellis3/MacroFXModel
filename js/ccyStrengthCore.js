@@ -148,6 +148,9 @@ export function describeStrength(payload, hz) {
 // What a dealing desk means by "today" is not the last 24 hours but the move since an OPEN:
 //   FXDAY   since the FX trading day opened, 17:00 New York (the value-date roll; the World matrix's daily closes use the same instant)
 //   LONDON  since the London open, 08:00 London, inside the same FX day (before 08:00 London the window has not opened yet and is reported unavailable)
+//   TODAY   since 00:00 London, the London calendar day (OWNER DECISION 2026-12-03: "today" for currency strength stays anchored at midnight London, the
+//           day start of the live layer, the vol tracker, Jarvis and the desk card). Between 22:00 and 00:00 London it spans the 17:00 New York roll; on a
+//           Sunday evening (00:00 London fell inside the weekly closure) the start price is the Friday close and the unit counts variance from the reopen only.
 // Both are DST-correct by rule (US: second Sunday of March to first Sunday of November; UK: last Sunday of March to last Sunday of October), with no Intl
 // formatter per bar (the 2026-11-22 Railway memory root cause); js/ccyStrengthCore.test.mjs checks the rule against js/marketCalendars.js etToMs for two years.
 //
@@ -164,7 +167,7 @@ export function describeStrength(payload, hz) {
 // Fallback when the hourly bars are too thin for the profile: F = elapsed / 24 h (plain √time scaling), and the window says unitBasis 'sqrt-time'.
 // Monday: the FX day opens at the weekly reopen (Sunday 17:00 New York); the start price is then the Friday close, so the weekend gap is in the move (as it is
 // in the daily bars and the World matrix's 1d), and the window says sinceClose. The unit does not add weekend variance: a big gap reads as a big σ, on purpose.
-export const ANCHORS = [{ key: 'FXDAY', label: 'since 17:00 New York (the FX day)' }, { key: 'LONDON', label: 'since 08:00 London (the London open)' }];
+export const ANCHORS = [{ key: 'FXDAY', label: 'since 17:00 New York (the FX day)' }, { key: 'LONDON', label: 'since 08:00 London (the London open)' }, { key: 'TODAY', label: 'since 00:00 London (today)' }];
 const nthSunday = (y, m, n) => { const dow = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + ((7 - dow) % 7) + 7 * (n - 1); };
 const lastSundayOf = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); };
 /** US daylight time in force at instant ms (from 02:00 local on the second Sunday of March to 02:00 local on the first Sunday of November). */
@@ -188,6 +191,13 @@ export function fxDayOpenTs(ms) {
 export function londonOpenTs(fxOpen) {
   const d = new Date(fxOpen + 12 * HOUR), y = d.getUTCFullYear(), m = d.getUTCMonth(), day = d.getUTCDate();
   return Date.UTC(y, m, day, 8) - (ukDst(Date.UTC(y, m, day, 7)) ? HOUR : 0);
+}
+
+/** The most recent 00:00 London at or before ms (UK daylight time by rule: the change happens at 01:00 UTC, after midnight London, so the offset is the one in force 30 minutes before UTC midnight). */
+export function londonMidnightTs(ms) {
+  const d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth(), day = d.getUTCDate();
+  for (let k = -1; k <= 2; k++) { const u = Date.UTC(y, m, day - k), t = u - (ukDst(u - 30 * 60e3) ? HOUR : 0); if (t <= ms) return t; }
+  return null;
 }
 
 /**
@@ -228,7 +238,7 @@ export function varShare(share, fromH, hours) {
 
 /**
  * The session-anchored windows, on the SAME bars the feed holds (bars as in buildStrength) and the same fit. Returns
- *   { ok, builtAt, asOf, closed, unit, profile: { basis, n, minSlot, pairs, share }, windows: { FXDAY: w, LONDON: w } }
+ *   { ok, builtAt, asOf, closed, unit, profile: { basis, n, minSlot, pairs, share }, windows: { FXDAY: w, LONDON: w, TODAY: w } }
  * w = buildStrength's horizon shape (available, from, to, pairs, unitPct, concentration, scores, leader, laggard, spread, flat, sinceClose) plus
  *     anchor (ISO), elapsedH, varShare (F: the share of a normal day's variance the clock has covered), unitBasis ('seasonal' | 'sqrt-time'), label.
  */
@@ -244,15 +254,17 @@ export function buildAnchored({ bars, now = Date.now() } = {}) {
   if (!Object.keys(per).length) return { ok: false, error: 'no price bars yet' };
   const closed = !fxWeekOpen(now) || now - latest > 90 * 60e3, tEnd = closed ? Math.min(now, latest) : now;
   const prof = sessionProfile(Object.fromEntries(Object.entries(per).map(([p, x]) => [p, x.b.h1 ?? []])));
-  const fxOpen = fxDayOpenTs(tEnd - 1), ldnOpen = fxOpen != null ? londonOpenTs(fxOpen) : null;
+  const fxOpen = fxDayOpenTs(tEnd - 1), ldnOpen = fxOpen != null ? londonOpenTs(fxOpen) : null, midnight = londonMidnightTs(tEnd - 1);
   const windows = {};
   for (const a of ANCHORS) {
-    const t0 = a.key === 'FXDAY' ? fxOpen : ldnOpen;
-    if (t0 == null) { windows[a.key] = { available: false, reason: 'no anchor', label: a.label }; continue; }
-    const elapsedH = (tEnd - t0) / HOUR;
-    if (elapsedH < 5 / 60) { windows[a.key] = { available: false, reason: a.key === 'LONDON' && elapsedH < 0 ? 'London has not opened yet in this FX day (08:00 London)' : 'the window opened under five minutes ago', anchor: new Date(t0).toISOString(), label: a.label }; continue; }
-    const fromH = (t0 - fxOpen) / HOUR, F = prof ? varShare(prof.share, fromH, elapsedH) : Math.min(1, elapsedH / 24);
-    const reopen = !fxWeekOpen(t0 - 1), obs = [];
+    const t0 = a.key === 'FXDAY' ? fxOpen : a.key === 'LONDON' ? ldnOpen : midnight;
+    if (t0 == null || fxOpen == null) { windows[a.key] = { available: false, reason: 'no anchor', label: a.label }; continue; }
+    // TODAY only: when 00:00 London fell inside the weekly closure (Sunday evening), the variance clock starts at the reopen (no weekend variance in the unit)
+    const tv = a.key === 'TODAY' && !fxWeekOpen(t0) ? Math.min(nextOpenTs(t0) ?? t0, tEnd) : t0;
+    const elapsedH = (tEnd - t0) / HOUR, tradedH = (tEnd - tv) / HOUR;
+    if (tradedH < 5 / 60) { windows[a.key] = { available: false, reason: a.key === 'LONDON' && elapsedH < 0 ? 'London has not opened yet in this FX day (08:00 London)' : 'the window opened under five minutes ago', anchor: new Date(t0).toISOString(), label: a.label }; continue; }
+    const fromH = (tv - fxOpen) / HOUR, F = prof ? varShare(prof.share, fromH, tradedH) : Math.min(1, tradedH / 24);   // fromH < 0 (TODAY before the roll) wraps round the 24-hour profile
+    const reopen = !fxWeekOpen(t0 - 1) || !fxWeekOpen(t0), obs = [];
     let fellBack = 0;
     for (const p of Object.values(per)) {
       if (!fin(p.d1) || p.d1 <= 0 || !(F > 0)) continue;
@@ -266,7 +278,7 @@ export function buildAnchored({ bars, now = Date.now() } = {}) {
     const sorted = [...fit.scores].sort((x, y) => y.score - x.score).map((s, i) => ({ ...s, rank: i + 1 }));
     windows[a.key] = { available: true, label: a.label, anchor: new Date(t0).toISOString(), from: new Date(t0).toISOString(), to: new Date(tEnd).toISOString(),
       elapsedH: r2(elapsedH), varShare: Math.round(F * 1000) / 1000, unitBasis: prof ? 'seasonal' : 'sqrt-time', flat: obs.every(x => x.raw === 0),
-      ...(fellBack > 0 && fellBack >= obs.length / 2 ? { sinceClose: true, note: 'since the Friday close: the FX day opened at the weekly reopen' } : {}),
+      ...(fellBack > 0 && fellBack >= obs.length / 2 ? { sinceClose: true, note: a.key === 'TODAY' ? 'since the Friday close: 00:00 London fell inside the weekly closure' : 'since the Friday close: the FX day opened at the weekly reopen' } : {}),
       pairs: fit.n, unitPct: r2(fit.unit * 100 * 1000) / 1000, concentration: fit.concentration,
       scores: sorted, leader: sorted[0].ccy, laggard: sorted[sorted.length - 1].ccy, spread: r2(sorted[0].score - sorted[sorted.length - 1].score) };
   }
