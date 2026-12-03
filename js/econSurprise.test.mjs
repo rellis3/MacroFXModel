@@ -286,3 +286,24 @@ test('mergeReleases keeps the Nasdaq fetch log, and the FIRST fetch that filed a
   assert.equal(m2.updated, 0, 'a new fetch log alone is not an update (no extra store write)');
   assert.ok(!('fetch' in mergeReleases([], [row], { now: NOW + 60 * DAY }).rows[0]));
 });
+
+// 2026-12-03, BoC 2026-10-28: the same release a fraction of a second apart with two actuals (2.25% = the rate before the hike took effect;
+// 2.50% = the official target from 10-29). The merge now matches by minute; the read view resolves conflicting copies.
+test('conflicting copies of one release: official fill, then the latest read of the feed; undecided = both kept', async () => {
+  const { dedupeReleases } = await import('./econSurprise.js');
+  const t = Date.parse('2026-10-28T13:45:00Z');
+  const base = { country: 'CA', event: 'Overnight Rate', impact: 'high', estimate: '2.50%' };
+  const old = { ...base, ms: t, actual: '2.25%' }, fresh = { ...base, ms: t + 345, actual: '2.50%', fetch: { at: '2026-12-03T09:00:00.000Z', date: '2026-10-29' } };
+  assert.deepEqual(dedupeReleases([old, fresh]).map(r => r.actual), ['2.50%']);                       // the later read wins
+  const official = { ...base, ms: t, actual: '2.50%', src: 'boc:V39079' };
+  assert.deepEqual(dedupeReleases([official, { ...fresh, actual: '2.25%' }]).map(r => r.actual), ['2.50%']);   // the bank's own series wins
+  assert.equal(dedupeReleases([old, { ...base, ms: t + 345, actual: '2.50%' }]).length, 2);           // nothing decides: both stay (quality withholds both)
+  assert.equal(dedupeReleases([old, { ...base, ms: t + 7 * 864e5, actual: '2.50%' }]).length, 2);     // a week apart: two releases
+});
+test('the merge matches an incoming row to the stored release in the same minute (no second copy)', () => {
+  const t = Date.parse('2026-10-28T13:45:00Z');
+  const stored = [{ country: 'CA', event: 'Overnight Rate', impact: 'high', ms: t, estimate: '2.50%', actual: '2.25%' }];
+  const m = mergeReleases(stored, [{ country: 'CA', event: 'Overnight Rate', impact: 'high', ms: t + 345, estimate: '2.50%', actual: '2.50%' }], { now: t + 864e5 });
+  assert.equal(m.rows.length, 1); assert.equal(m.added, 0); assert.equal(m.updated, 1);
+  assert.equal(m.rows[0].actual, '2.50%'); assert.equal(m.rows[0].ms, t);                            // updated in place, the stored instant kept
+});

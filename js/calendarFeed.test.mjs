@@ -266,3 +266,13 @@ t('same side of DST: the fetch offset gives the same instant as before (live cal
 });
 
 console.log(`calendarFeed: ${n} groups, all passed`);
+
+// the New York offset is whole minutes, so a Nasdaq row read with fetchMs sits on its minute (2026-12-03: 13:45:00.345)
+{
+  const { etOffsetMs } = await import('./calendarFeed.js');
+  for (const ms of [Date.parse('2026-12-03T09:00:00.655Z'), Date.parse('2026-07-01T12:34:56.789Z')]) assert.ok(etOffsetMs(ms) % 60_000 === 0);
+  assert.equal(etOffsetMs(Date.parse('2026-12-03T09:00:00.655Z')), -5 * 3600e3);
+  const rows = parseNasdaq({ data: { rows: [{ gmt: '09:45', country: 'Canada', eventName: 'BoC Interest Rate Decision', actual: '2.50%', consensus: '2.50%', previous: '2.25%' }] } }, '2026-10-29', { fetchMs: Date.parse('2026-12-03T09:00:00.655Z') });
+  assert.ok(rows[0].ms % 60_000 === 0);
+  console.log('calendarFeed: whole-minute offset ok');
+}
