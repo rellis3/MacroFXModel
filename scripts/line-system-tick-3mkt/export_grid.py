@@ -21,6 +21,7 @@ M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
 ER, S, J = M.ER, M.S, M.J
 LEVELS, SHORT_V, IS_END = S.LEVELS, S.SHORT_V, S.IS_END
 OCN = ["target", "stop", "break-even", "time"]
+NEW_FROM = pd.Timestamp("2026-08-21")   # trades after this date were never used to choose anything ("NEW" on the page)
 FAM = {"oh": "OH", "ol": "OL", "cup": "Close+", "cdn": "Close-", "hlH": "HL up", "hlL": "HL down"}
 NAME = {"GOLD": ("Gold (GC futures)", 100.0, 2), "NQ": ("Nasdaq (NQ futures)", 20.0, 2),
         "EURUSD": ("EUR/USD (6E futures)", 125000.0, 5)}
@@ -150,7 +151,8 @@ def main(sym):
             s_ = span.setdefault(d, [max(ab - 30, 0), min(eb + 20, len(O) - 1)])
             s_[0] = min(s_[0], max(ab - 30, 0)); s_[1] = max(s_[1], min(eb + 20, len(O) - 1))
             trades.append(dict(
-                id=f"{d.date()}-{i}", date=str(d.date()), yr=int(d.year), split="IS" if d.year <= IS_END else "OOS",
+                id=f"{d.date()}-{i}", date=str(d.date()), yr=int(d.year),
+                split="IS" if d.year <= IS_END else ("NEW" if d > NEW_FROM else "OOS"),
                 arm=hm(mins[ab]), fill=hm(mins[fb]), exit_t=hm(mins[eb]), dur=int(mins[eb] - mins[fb]),
                 arm_m=int(mins[ab]), fill_m=int(mins[fb]), exit_m=int(mins[eb]),
                 level=lev, fam=FAM[lev[:-2]], tier="P" + lev[-2:], side="short" if sh else "long",
@@ -163,7 +165,7 @@ def main(sym):
                 bias=bias, ticks=cov if c[0] == "tick" else None))
         (out / key).mkdir(exist_ok=True)
         json.dump(trades, open(out / key / "trades.json", "w", newline="\n"), separators=(",", ":"))
-        R = np.array([t["R"] for t in trades if t["split"] == "OOS"]); Ri = np.array([t["R"] for t in trades if t["split"] == "IS"])
+        R = np.array([t["R"] for t in trades if t["split"] != "IS"]); Ri = np.array([t["R"] for t in trades if t["split"] == "IS"])
         summ[key] = dict(IS_n=len(Ri), IS_R=float(Ri.mean()) if len(Ri) else None, OOS_n=len(R),
                          OOS_R=float(R.mean()) if len(R) else None,
                          tick_cov=float(np.mean([t["ticks"] for t in trades]) * 100) if c[0] == "tick" and trades else None)
@@ -188,7 +190,8 @@ def main(sym):
                        "(arm 0.10 x stop through, fill on the retest, cancel 1.2 x stop, chase outward) + target + "
                        "rolling-MAE stop per line (5-tick floor), BE off, one trade at a time, flat 22:00 London",
                 prereg="forge/LINE_SYSTEM_TICK_3MKT_PREREG.md", results="analysis/output/line-system-tick-3mkt/RESULTS.md",
-                is_end=IS_END, years=sorted(int(y) for y in days), end="2026-08-21")
+                is_end=IS_END, years=sorted(int(y) for y in days), end=str(M.END.date()), new_from="2026-08-22",
+                bias_end="2026-08-21")
     json.dump(meta, open(out / "meta.json", "w", newline="\n"), indent=1)
     for k, v in summ.items():
         print(f"{k:24s} IS {v['IS_R'] if v['IS_R'] is None else round(v['IS_R'], 3)} (n {v['IS_n']}) "

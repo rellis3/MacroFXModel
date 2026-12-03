@@ -75,7 +75,7 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     </div>
     <div class="ctl">
       <span id="comboNote" class="note"></span>
-      <label>Sample <select id="sample"><option value="OOS">Out of sample (2023 → Aug 2026)</option><option value="IS">In sample (2021–22)</option><option value="ALL">All (2021 → Aug 2026)</option></select></label>
+      <label>Sample <select id="sample"><option value="OOS">Out of sample (2023 → latest)</option><option value="NEW">New data only (22 Aug 2026 → latest)</option><option value="IS">In sample (2021–22)</option><option value="ALL">All (2021 → latest)</option></select></label>
       <label>Costs <select id="costx"><option value="1">As tested (×1)</option><option value="0">None (×0)</option><option value="2">Double (×2)</option><option value="3">Triple (×3)</option></select></label>
       <label>Account <input type="number" id="acct" value="100000" step="10000" min="1000"></label>
       <label>Risk / trade % <input type="number" id="riskPct" value="0.5" step="0.1" min="0.05"></label>
@@ -280,7 +280,7 @@ function tog(set, v, b) { if (set.has(v)) { if (set.size > 1) set.delete(v); } e
 // ---------- core: sample, sizing, stats ----------
 function filtered(sample) {
   const on = new Set(INSTR.filter(i => i.on).map(i => i.sym)), side = $('side').value;
-  return D.trades.filter(t => on.has(t.sym) && (sample === 'ALL' || t.split === sample) && st.tiers.has(t.tier) && st.fams.has(t.fam) && (!side || t.side === side));
+  return D.trades.filter(t => on.has(t.sym) && (sample === 'ALL' || t.split === sample || (sample === 'OOS' && t.split === 'NEW')) && st.tiers.has(t.tier) && st.fams.has(t.fam) && (!side || t.side === side));
 }
 function sized(trades, cx) {
   const acct = +$('acct').value || 100000, rp = (+$('riskPct').value || 0.5) / 100, mode = $('sizing').value;
@@ -334,8 +334,8 @@ function render() {
   $('filterWarn').style.display = filt ? '' : 'none';
   st.cur = sized(filtered(sample), cx); st.all = sized(filtered('ALL'), cx); st.acct = acct;
   const s = stats(st.cur, acct);
-  $('hdrNote').textContent = `${st.cur.length.toLocaleString()} trades · ${INSTR.filter(i => i.on).map(i => i.sym).join(' + ')} · lockbox (after 21 Aug 2026) untouched`;
-  $('sumNote').textContent = `(${{ OOS: 'out of sample', IS: 'in sample', ALL: 'all years' }[sample]}, costs ×${cx}, ${$('sizing').value === 'contract' ? '1 contract' : $('riskPct').value + '% risk a trade'})`;
+  $('hdrNote').textContent = `${st.cur.length.toLocaleString()} trades · ${INSTR.filter(i => i.on).map(i => i.sym).join(' + ')} · to ${D.meta[INSTR[0].sym]?.end || ''} (after 21 Aug 2026 = new data, never used to choose anything)`;
+  $('sumNote').textContent = `(${{ OOS: 'out of sample', NEW: 'new data since 22 Aug 2026', IS: 'in sample', ALL: 'all years' }[sample]}, costs ×${cx}, ${$('sizing').value === 'contract' ? '1 contract' : $('riskPct').value + '% risk a trade'})`;
   if (!s) { $('kpis').innerHTML = '<p>No trades.</p>'; return; }
   const k = (l, v, sub = '', c = '') => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${sub}</div></div>`;
   $('kpis').innerHTML = [
@@ -355,7 +355,7 @@ function render() {
   // IS vs OOS
   const row = (lab, S) => { const x = stats(S, acct); return x ? `<tr><td>${lab}</td><td>${x.n}</td>${td(x.avgR, 3)}${td(x.totR, 1)}<td>${f(x.win, 1)}%</td><td>${f(x.pf, 2)}</td><td class="neg">${f(x.mddPct, 1)}%</td><td>${f(x.sharpe, 2)}</td></tr>` : ''; };
   const hdr = '<tr><th></th><th>Trades</th><th>Avg R</th><th>Total R</th><th>Win</th><th>PF</th><th>Max DD</th><th>Sharpe</th></tr>';
-  $('isoos').innerHTML = `<table>${hdr}${row('In sample 2021–22', sized(filtered('IS'), cx))}${row('Out of sample 2023 → Aug 2026', sized(filtered('OOS'), cx))}${row('All', st.all)}</table>`;
+  $('isoos').innerHTML = `<table>${hdr}${row('In sample 2021–22', sized(filtered('IS'), cx))}${row('Out of sample 2023 → latest', sized(filtered('OOS'), cx))}${row('of which new data (22 Aug 2026 → latest)', sized(filtered('NEW'), cx))}${row('All', st.all)}</table>`;
   $('costTab').innerHTML = `<table>${hdr.replace('<th></th>', '<th>Costs</th>')}${[0, 1, 2, 3].map(c => row(['None', 'As tested', 'Double', 'Triple'][c], sized(filtered(sample), c))).join('')}</table><p class="note">Costs as tested: ${costText()}.</p>`;
   drawEquity(); renderHeat(); renderBreakdowns(); renderRobust(); drawMae(); renderBlotter(); renderExpNote();
   if (!st.sel || !st.cur.some(t => t.id === st.sel.id)) pick(st.cur[st.cur.length - 1], false); else drawTrade(st.cur.find(t => t.id === st.sel.id));
@@ -373,7 +373,7 @@ function renderVerdict() {
   const tk = INSTR.filter(i => D.tick[i.sym]).flatMap(i => Object.entries(D.tick[i.sym].cells).map(([a, cc]) => cellRow(i.sym, a, cc))).join('');
   const tline = tk ? `<h3>Pre-registered tick-fill test (line-system-tick-3mkt, 2026-11-30)</h3><p>Fills on tick data, each market's own stop window (gold 2m, Nasdaq 2m, EUR/USD 1m; gold's 3-month stop shown as a descriptive row). Pass needs: 2023–26 above 0 with its 90% range above 0, still positive without the best 1% of trades, above the 95th percentile of fake lines, and 2021–22 not negative; a layer must also beat the no-layer version. Prereg <a href="forge/LINE_SYSTEM_TICK_3MKT_PREREG.md">LINE_SYSTEM_TICK_3MKT_PREREG.md</a>.</p><div class="scroll"><table><tr><th>Market</th><th>Version</th><th>2021–22 R/trade</th><th>n</th><th>2023 → Aug 2026 R/trade</th><th>90% range</th><th>n</th><th>w/o best 1%</th><th>fake lines p95</th><th>Verdict</th></tr>${tk}</table></div>` : '';
   const warn = c[0] === 'm1c' ? `<p class="warn" style="font-size:14px;border:2px solid var(--amber);padding:10px;border-radius:6px"><b>Lookahead: these fills are a best case.</b> In the minute price pokes the line, this setting fills only when that minute closes back inside, which a live trader doesn't know yet, so losing same-minute retouches are dropped. Switch Fills to "Tick" for the honest version.</p>` : c[0] === 'm1i' ? `<p class="warn">M1 with the same-minute retouch ignored: no lookahead, but it also throws away real same-minute fills. The honest version is Tick.</p>` : '';
-  $('verdict').innerHTML = `${warn}<h2>What this is</h2><p>The line system on <b>Jordan's 8 shadow lines</b> (HL projection up / down, Close+, Close−, at P75 and P90) → <b>Jordan's entry</b> (poke 10% of the stop through the line arms a stop order at the line; fill on the retest; cancel at 1.2× stop; chase outward) → target → <b>rolling-MAE stop</b> per line. Every trade 2021 → 21 Aug 2026 (lockbox untouched). Pick how finely fills are checked and the trading rules separately above.</p>${settings}${comboLine}${tline}<p class="note">VWAP check (2026-11-30): the session VWAP used for targets is built from completed minutes only (the value at a minute excludes that minute's own bar), so the target uses no future data. An earlier note here said otherwise; that was wrong.</p>`;
+  $('verdict').innerHTML = `${warn}<h2>What this is</h2><p>The line system on <b>Jordan's 8 shadow lines</b> (HL projection up / down, Close+, Close−, at P75 and P90) → <b>Jordan's entry</b> (poke 10% of the stop through the line arms a stop order at the line; fill on the retest; cancel at 1.2× stop; chase outward) → target → <b>rolling-MAE stop</b> per line. Every trade 2021 → ${m0.end || 'latest'}; trades after 21 Aug 2026 are new data that was never used to choose anything. Pick how finely fills are checked and the trading rules separately above.</p>${settings}${comboLine}${tline}<p class="note">VWAP check (2026-11-30): the session VWAP used for targets is built from completed minutes only (the value at a minute excludes that minute's own bar), so the target uses no future data. An earlier note here said otherwise; that was wrong.</p>`;
 }
 function renderResearch() {
   const M = [['GOLD', 'Gold'], ['NQ', 'Nasdaq'], ['EURUSD', 'EUR/USD']];
@@ -437,7 +437,7 @@ function renderHow() {
   $('howList').innerHTML = [
     `<b>System:</b> ${m.system}.`,
     `<b>Fills:</b> pessimistic. The stop counts on the fill bar; the target can't fill on the fill bar; a bar opening through the stop fills at its open.`,
-    `<b>Data:</b> NT8 GC futures M1, 00:00–22:00 London; shadow-line widths walk forward (no lookahead). In sample 2021–22, out of sample 2023 → ${m.end}. The lockbox after 21 Aug 2026 is untouched.`,
+    `<b>Data:</b> NT8 GC futures M1, 00:00–22:00 London; shadow-line widths walk forward (no lookahead). In sample 2021–22, out of sample 2023 → ${m.end}. Trades after 21 Aug 2026 are new data (never used to choose any setting); the bias layer has no data after 21 Aug 2026.`,
     `<b>Sizing:</b> R = net result ÷ that trade's own stop distance (the rolling-MAE stop, so the risk unit varies by trade). Account % = R × the risk % set above. "1 contract" uses the point value (GC $100 a point) with no scaling. Fractional contracts are allowed in the % modes.`,
     `<b>Daily Sharpe</b> uses every weekday in the span, with days without a trade counted as 0.`,
     `<b>Sources:</b> <a href="${m.prereg}">prereg</a> · <a href="${m.results}">results</a> · export script <code>scripts/line-system-tick-3mkt/export_grid.py</code> (every combination of the settings).`,
