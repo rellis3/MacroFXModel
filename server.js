@@ -9008,10 +9008,18 @@ _mbRoute('/api/fair-value', 'fairvalue', 24, async () => {
 async function _fxfvBuild() {
   const FV = await import('./js/fxFairValue.js');
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
-  const [us2, us10, de2, de10, gb2, gb10, jp, ca, au, vix] = await Promise.all([
+  let [us2, us10, de2, de10, gb2, gb10, jp, ca, au, vix] = await Promise.all([
     safe('US 2y', () => _mbFred('DGS2', 4)), safe('US 10y', () => _mbFred('DGS10', 4)), safe('Bund 2y', () => _yfBund('02')), safe('Bund 10y', () => _yfBund('10')),
     safe('Gilt 5y', () => _mbFred('BOE_IUDSNPY', 4)), safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 4)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada({ recent: 1000 })),
     safe('Australia', () => _yfAustralia()), safe('VIX', () => _mbFred('VIXCLS', 4))]);
+  // CORE BRAIN (2026-12-03): the 2y legs of USD, JPY, CAD and AUD are the core's (KV yield2y_daily_v1, js/core/yield2y.js), with older history only from
+  // the SAME issuer series (FRED DGS2, MoF, BoC, RBA: identical prints), as the global-yields board. EUR (Bund 2y vs the core's euro AAA) and GBP (5y par)
+  // are different instruments in the core, so they stay on their own pulls (like for like). An empty core leg keeps the issuer pull (the only source then).
+  { const Y2 = await import('./js/yield2y.js'), y2s = await _y2Read(), core = (c, older) => { const v = Y2.y2Series(y2s, c, { older }); return v.length ? v : older; };
+    us2 = core('USD', us2);
+    if (jp) jp = { ...jp, y2: core('JPY', jp.y2) };
+    if (ca) ca = { ...ca, y2: core('CAD', ca.y2) };
+    if (au) au = { ...au, y2: core('AUD', au.y2) }; }
   const fx = {};
   await Promise.all(FV.FV_PAIRS.map(async p => { try { fx[p.id] = await _gbD1(`${p.base}_${p.quote}`, 1000); } catch (e) { errors[p.id] = e.message; } }));
   const ev = _DESK_EVIDENCE.find(e => e.id === FV.EVIDENCE_ID) ?? null;
@@ -9156,6 +9164,11 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
     }),
   ]);
   if (jgb) { series.JGB2 = jgb.y2; series.JGB10 = jgb.y10; }
+  // CORE BRAIN (2026-12-03): the US and Japan 2y legs are the core's, older history from the same issuer series (FRED DGS2, MoF); Bund 2y and the gilt 5y
+  // are different instruments in the core and stay on their own pulls (like for like)
+  { const Y2 = await import('./js/yield2y.js'), y2s = await _y2Read(), core = (c, older) => { const v = Y2.y2Series(y2s, c, { older }); return v.length ? v : older; };
+    if (series.DGS2) series.DGS2 = core('USD', series.DGS2);
+    if (series.JGB2) series.JGB2 = core('JPY', series.JGB2); }
   const from = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
   for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
   const board = FCI.fciBoard(series, { errors });
