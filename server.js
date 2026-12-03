@@ -24141,7 +24141,16 @@ const _SURPRISE_REFRESH_MS = 60 * 60_000;   // releases print hourly at most; th
 // them back as [] through a swallowing catch, merged nothing into nothing, and wrote an
 // empty store over the top. A caller that merges MUST let a read failure throw so the
 // write never happens.
-async function _readSurpriseStore() {
+//
+// ONE PRINT PER RELEASE (from 2026-12-03): readers get the store with duplicate prints folded (js/econSurprise.js dedupeReleases: same
+// series, same actual, same consensus within 36 h = one release; most trusted source, then the latest instant). The stored rows are
+// untouched: the ingest below (refresh, backfills) reads with { raw: true } and merges into the full stored history, never the folded view.
+import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
+async function _readSurpriseStore({ raw: rawRows = false } = {}) {
+  const rows = await _readSurpriseStoreRaw();
+  return rawRows ? rows : _dedupeReleases(rows);
+}
+async function _readSurpriseStoreRaw() {
   const raw = await kv.getStrict(_SURPRISE_KV);   // 404 -> null; any real failure throws
   if (!raw) return [];
   let parsed;
@@ -24286,7 +24295,7 @@ async function _fillActualsFromFred(events, stored) {
 async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
   if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
-  const stored = await _readSurpriseStore();
+  const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
   const events = (r.events ?? []).map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
@@ -24366,7 +24375,7 @@ async function _backfillNasdaqSurprises(days = 460) {
   // Saved in 50-day chunks: a deploy restarts the server, and an all-at-the-end write lost every run to one.
   const flush = async () => {
     if (!rows.length) return;
-    const stored = await _readSurpriseStore();
+    const stored = await _readSurpriseStore({ raw: true });   // raw: merged and written back
     const merged = _mergeReleases(stored, _nqDedupe(rows, stored));
     await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows: merged.rows, updatedAt: Date.now() }, timestamp: Date.now() }));
     added += merged.added; candidates += rows.length; rows = [];
@@ -24408,7 +24417,7 @@ svcTimeout('econPollers', async () => {
 
 async function _backfillSurpriseStore({ force = false } = {}) {
   if (!fs.existsSync(_SURPRISE_BACKFILL)) return { skipped: 'no backfill file' };
-  const stored = await _readSurpriseStore();
+  const stored = await _readSurpriseStore({ raw: true });   // raw: merged and written back
   // Idempotent by row identity, but re-reading and re-merging 26k rows on every boot
   // is wasted work once it has landed.
   if (!force && stored.length > 20000) return { skipped: 'already backfilled', stored: stored.length };

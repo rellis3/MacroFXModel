@@ -136,7 +136,63 @@ export function canonicalReleases(events = []) {
     const id = `${seriesKey(row)}|${row.ms}`, had = out.get(id);
     if (!had || (to && !had.aliasOf)) out.set(id, row);
   }
-  return [...plain, ...out.values()];
+  return dedupeReleases([...plain, ...out.values()]);
+}
+
+/**
+ * ONE PRINT PER RELEASE (read-time rule, from 2026-12-03). The stored history is not changed; every reader gets this view.
+ *
+ * Rule: rows of the SAME series (seriesKey) with the SAME actual and the SAME consensus, all within SAME_RELEASE_MS (36 h) of the
+ * cluster's first row, are one release. The row kept is from the most trusted source (an official fill such as fred:/ons:/statcan:,
+ * then ForexFactory's own row, then Nasdaq), and among equals the LATEST instant.
+ *
+ * Why (2026-12-02 audit, production store): 298 duplicate prints in 205 of 275 recent series, all Nasdaq rows (js/nasdaqReleases.js):
+ *   - 1 h apart: Nasdaq's `gmt` clock is US Eastern at the offset of the day it is FETCHED, not of the release day, and
+ *     js/calendarFeed.js parseNasdaq converts with the release day's offset. The 2026-10-17 backfill (fetched in EDT) and the
+ *     2026-11-28 re-run (fetched in EST) stored every release from 2025-08 to 2026-10 twice: winter prints 1 h late from the first,
+ *     summer prints 1 h early from the second (UK claimant count 2026-07-21: 05:00 and 06:00 UTC, true 06:00).
+ *   - 24 h apart: a copy filed a day EARLY (ISM 2026-11-30 and 12-01, true 12-01 15:00; CH CPI 12-01 and 12-02, true 12-02).
+ * Latest, not earliest: the early copy dates a print before it happened, which leaks it into any reader that asks "what was known at
+ * T" (the bias surprise-rule's 07:00 state, the eco grid, release-history dates). The latest copy is the true instant in every 24 h
+ * pair and every summer 1 h pair, and at most 1 h late in a winter 1 h pair. Two genuine releases of one series with the same actual
+ * and consensus inside 36 h do not occur in the store's high/medium series (the shortest cadence is weekly).
+ * Rows with no numeric actual (unprinted, or a word such as a vote's 'Reject'), or no instant, pass through. Input order is kept; rows are returned as the same objects, never copied.
+ */
+export const SAME_RELEASE_MS = 36 * 3600e3;
+const _trust = src => (src == null || src === '' ? 1 : src === 'nasdaq' ? 2 : 0);   // lower = more trusted
+const _same = (a, b) => {
+  const x = parseCalNumber(a), y = parseCalNumber(b);
+  if (x != null && y != null) return Math.abs(x - y) < 1e-9;
+  return String(a ?? '').trim() === String(b ?? '').trim();
+};
+export function dedupeReleases(rows = []) {
+  const list = Array.isArray(rows) ? rows : [];
+  const bySeries = new Map();
+  for (const r of list) {
+    if (!r || r.ms == null || !Number.isFinite(Number(r.ms)) || parseCalNumber(r.actual) == null) continue;   // printed numbers only (a 'Reject' vote passes through)
+    const k = seriesKey(r);
+    if (!bySeries.has(k)) bySeries.set(k, []);
+    bySeries.get(k).push(r);
+  }
+  const drop = new Set();
+  for (const rs of bySeries.values()) {
+    if (rs.length < 2) continue;
+    rs.sort((a, b) => a.ms - b.ms);
+    const done = new Set();
+    for (let i = 0; i < rs.length; i++) {
+      if (done.has(rs[i])) continue;
+      const first = rs[i], cluster = [first];
+      for (let j = i + 1; j < rs.length && rs[j].ms - first.ms <= SAME_RELEASE_MS; j++) {
+        const r = rs[j];
+        if (!done.has(r) && _same(r.actual, first.actual) && _same(r.estimate, first.estimate)) cluster.push(r);
+      }
+      if (cluster.length < 2) continue;
+      for (const r of cluster) done.add(r);
+      const keep = cluster.reduce((best, r) => (_trust(r.src) < _trust(best.src) || (_trust(r.src) === _trust(best.src) && r.ms > best.ms) ? r : best));
+      for (const r of cluster) if (r !== keep) drop.add(r);
+    }
+  }
+  return drop.size ? list.filter(r => !drop.has(r)) : list;
 }
 
 /** +1 if higher is economically stronger, −1 if inverted. `matched` says which. */

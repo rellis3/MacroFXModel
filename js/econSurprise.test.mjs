@@ -239,3 +239,39 @@ test('a one-tick-miss series does not blow up the z (floating-point residue)', (
   const idx = buildSurpriseIndex(evs, { now: NOW, minRecentObs: 1 });
   assert.ok(idx.byCcy.CAD.score == null || Math.abs(idx.byCcy.CAD.score) < 1e3);
 });
+
+// 2026-12-02 audit: 298 duplicate prints (Nasdaq rows, same actual and consensus, 1 h or 24 h apart) in 205 of 275 recent series.
+// Read-time rule from 2026-12-03: one print per release, most trusted source then the latest instant; the stored rows are not changed.
+import { dedupeReleases, SAME_RELEASE_MS } from './econSurprise.js';
+test('dedupeReleases folds duplicate prints of one release and keeps the latest, most trusted copy', () => {
+  const H = 3600e3, t = Date.parse('2026-07-21T06:00:00Z');
+  const cc = (ms, extra = {}) => ({ country: 'GB', event: 'Claimant Count Change', impact: 'high', ms, actual: '6.7K', estimate: '29.4K', src: 'nasdaq', ...extra });
+  const rows = [cc(t - 25 * H), cc(t - H), cc(t), cc(t + 28 * 864e5, { actual: '6.7K' })];   // a day early, an hour early, the true one; next month same numbers
+  const out = dedupeReleases(rows);
+  assert.equal(out.length, 2, 'three copies of one release become one; next month stays');
+  assert.equal(out[0], rows[2], 'the latest copy is kept (an early copy would date the print before it happened)');
+  assert.equal(rows.length, 4, 'input is not mutated');
+  // a more trusted source wins over a later Nasdaq copy
+  const off = { country: 'US', event: 'ISM Manufacturing PMI', impact: 'high', ms: t, actual: '55.4', estimate: '55.0', src: 'fred:X' };
+  const nq = { ...off, ms: t + H, src: 'nasdaq' };
+  assert.deepEqual(dedupeReleases([off, nq]), [off]);
+  // different actual, different consensus, or further apart than 36 h: two releases
+  assert.equal(dedupeReleases([cc(t), cc(t + H, { actual: '6.8K' })]).length, 2);
+  assert.equal(dedupeReleases([cc(t), cc(t + H, { estimate: '29.5K' })]).length, 2);
+  assert.equal(dedupeReleases([cc(t), cc(t + SAME_RELEASE_MS + 1)]).length, 2);
+  // unprinted rows and other series pass through
+  const unprinted = { ...cc(t + H), actual: null };
+  assert.equal(dedupeReleases([cc(t), unprinted, { ...cc(t + H), event: 'Claimant Count Change y/y' }]).length, 3);
+  // numeric equality across formats ("0.2%" vs "0.20%")
+  assert.equal(dedupeReleases([cc(t, { actual: '0.2%', estimate: '0.1%' }), cc(t + H, { actual: '0.20%', estimate: '0.10%' })]).length, 1);
+});
+test('the index and series history count a duplicated release once', () => {
+  const H = 3600e3;
+  const evs = Array.from({ length: 8 }, (_, i) => ({ country: 'CH', event: 'CPI m/m', impact: 'high', ms: NOW - (200 - i * 25) * DAY, time: '', actual: `${(i % 3) * 0.1}%`, estimate: '0.1%', src: 'nasdaq' }));
+  const dup = evs.map(e => ({ ...e, ms: e.ms - 24 * H }));
+  const a = scoreReleases(evs, { now: NOW }), b = scoreReleases([...evs, ...dup], { now: NOW });
+  assert.equal(b.scored.length, a.scored.length, 'each release scored once');
+  assert.deepEqual(b.scored.map(r => r.z), a.scored.map(r => r.z), 'dispersion is not shrunk by copies');
+  const h = seriesHistory([...evs, ...dup], { now: NOW, perSeries: 100 });
+  assert.equal(h['CH|cpi m/m'].length, 8);
+});
