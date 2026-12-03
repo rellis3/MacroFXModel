@@ -231,11 +231,14 @@ export const STORES = {
 };
 
 
-// ── retired: stopped on purpose (owner, 2026-10-24: "mark the paused bots as retired"). Listed, never alarming. ──
-// These bots last wrote on 2026-09-29; only the OI-Gamma and OI-Vol bots are trading. If one is switched back on, delete
-// its key here and the Data Map watches it again.
-const PAUSED = 'paused since 2026-09-29; only the OI bots are trading';
+// ── retired: stopped on purpose (owner, 2026-10-24: "mark the paused bots as retired"; 2026-12-03: "atlas bots fib and vol are turned off.
+// Only things live are signal copier"). Listed, never alarming, on the Data Map and the data-health board. If one is switched back on,
+// delete its key here and both watch it again.
+const PAUSED = 'bot switched off (paused 2026-09-29); only the Signal Copier trades';
+const OFF = 'bot switched off; only the Signal Copier trades (owner, 2026-12-03)';
 const RETIRED = {
+  oi_bot_state: OFF, oi_bot_trade_log: OFF, oi_vol_bot_state: OFF, oi_vol_bot_trade_log: OFF, oi_conf_bot_state: OFF, oi_conf_bot_trade_log: OFF,
+  confluence_bot_trades: OFF, confluence_trade_log: OFF, range_line_trade_log: OFF, range_line_bot_audit_log: OFF,
   volatility_bot_v2_plan: PAUSED, volatility_bot_v2_state: PAUSED, volatility_bot_v2_trade_log: PAUSED,
   volatility_bot_v2_decision_log: PAUSED, volatility_bot_v2_drift_history: PAUSED,
   volatility_bot_v3_state: PAUSED, volatility_bot_v3_trade_log: PAUSED, volatility_bot_v3_decision_log: PAUSED,
@@ -244,6 +247,14 @@ const RETIRED = {
   motif_bot_plan: PAUSED, motif_bot_state: PAUSED, motif_bot_decision_log: PAUSED, motif_bot_spread_stats: PAUSED,
 };
 for (const [k, why] of Object.entries(RETIRED)) if (STORES[k]) STORES[k] = { ...STORES[k], retired: why };
+// ── on request: written when someone acts (a button, a page view, a hand entry), not on a schedule. An old last write is not a fault. ──
+const ON_REQUEST = {
+  cog_signal_log: 'C.OG calls are logged by hand on the COG page; it grows when an entry is added.',
+  fwd_fade_log: 'Written when the Forward-Track refresh button is pressed; each press rescans every session since the last one, so nothing is lost between presses.',
+  fwd_fade_meta: 'Written with the fade forward log, on its refresh button.',
+  terminal_stress_snaps_v1: 'Written the first time the Desk Terminal reads its What Changed tab each London day; a day nobody opens it has no snapshot.',
+};
+for (const [k, why] of Object.entries(ON_REQUEST)) if (STORES[k]) STORES[k] = { ...STORES[k], onRequest: why };
 // written by a hand-run research job or on rare events, not weekly: a loose bound, not an alarm
 for (const k of ['policy_v2', 'policy_v2_status', 'ledger_v2']) if (STORES[k]) STORES[k] = { ...STORES[k], cadenceDays: 120 };
 if (STORES.cot_factor_history_v1) STORES.cot_factor_history_v1 = { ...STORES.cot_factor_history_v1, cadenceDays: 120 };
@@ -263,5 +274,6 @@ export function storeFeeds(already = new Set()) {
       store: `KV ${key}`, refresh: `${s.kind}, expected within ${s.cadenceDays} day${s.cadenceDays === 1 ? '' : 's'}`,
       kvStamp: { key, cadenceDays: s.cadenceDays, market: s.market !== false },
       ...(s.retired ? { retired: s.retired } : {}),
+      ...(s.onRequest ? { onRequest: s.onRequest } : {}),
     }));
 }
