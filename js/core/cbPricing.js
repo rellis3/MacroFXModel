@@ -19,6 +19,18 @@
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/cbPricing.test.mjs.
 
 import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+/** The quant check on every bank's priced path (js/core/quality.js). fail = withheld (status 'withheld', next / m3 / m6 / m12 null, meetings []). */
+export const QUALITY = [
+  { id: 'schedule', what: 'the pricing source updated as often as it should (the futures pull and the BoE curve: daily, business days)', warn: '2-30 cadences behind', fail: 'over 30 (discontinued)' },
+  { id: 'future', what: 'the source time is not after now', fail: 'dated in the future' },
+  { id: 'order', what: 'meetings run strictly forward and none has already happened', fail: 'out of order, repeated, or a past meeting still priced' },
+  { id: 'path', what: 'the cumulative path adds up: each meeting\'s cumulative bp = the previous one + its step (0.5bp rounding)', fail: 'it does not add up' },
+  { id: 'step', what: 'each meeting step is a size a central bank moves by', warn: 'over 75bp', fail: 'over 500bp (units fault)' },
+  { id: 'cum', what: 'the cumulative path stays inside what is priced in practice', warn: 'over 300bp', fail: 'over 1000bp (units fault)' },
+  { id: 'week', what: 'the 12-month week change', warn: 'over 75bp in a week (possible in a shock: check)' },
+];
 
 export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
 export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
@@ -41,11 +53,11 @@ export function priceBy(meetings, days, now) {
 
 /** /api/cb-pricing body -> the core store. */
 export function coreStore(pricing, now = Date.now()) {
-  const banks = {};
+  const banks = {}, qItems = {};
   for (const b of pricing?.banks ?? []) {
     const meetings = (b.meetings ?? []).map(m => ({ date: m.date, rate: m.rate ?? null, stepBp: r1(num(m.stepBp)), cumBp: r1(num(m.cumBp)), prob: fin(num(m.prob)) ? num(m.prob) : null, w1Bp: r1(num(m.w1Bp)), sinceBp: r1(num(m.sinceBp)) }));
     const priced = b.status === 'priced' && meetings.length > 0, n0 = meetings[0];
-    banks[b.ccy] = {
+    const bank = {
       ccy: b.ccy, bank: b.bank, policy: b.policy ?? null, status: priced ? 'priced' : 'calendar-only',
       source: b.source ? { label: b.source.label ?? null, asOf: b.source.asOf ?? null, ageH: fin(num(b.source.ageH)) ? num(b.source.ageH) : null, laptop: !!b.source.laptop } : null,
       next: priced ? { date: n0.date, stepBp: n0.stepBp, prob: n0.prob, cumBp: n0.cumBp } : (b.calendar?.[0] ? { date: b.calendar[0].date, stepBp: null, prob: null, cumBp: null } : null),
@@ -54,6 +66,11 @@ export function coreStore(pricing, now = Date.now()) {
       m12: priced ? priceBy(meetings, HORIZONS.m12, now) : null,
       meetings, notes: b.notes ?? [],
     };
+    const qi = priced ? qualityOf(bank, now) : null;
+    if (qi) qItems[b.ccy] = qi;
+    banks[b.ccy] = qi?.status === 'fail'
+      ? { ...bank, status: 'withheld', next: null, m3: null, m6: null, m12: null, meetings: [], withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') }
+      : bank;
   }
   // sources: one per distinct feed behind the banks; asOf: the newest of them; stale: any priced bank's source past STALE_H
   const srcMap = new Map();
@@ -61,9 +78,30 @@ export function coreStore(pricing, now = Date.now()) {
   const sources = [...srcMap.values()], times = sources.map(x => Date.parse(String(x.asOf ?? ''))).filter(fin);
   const old = Object.values(banks).filter(b => b.status === 'priced' && fin(b.source?.ageH) && b.source.ageH > STALE_H).map(b => `${b.bank} ${Math.round(b.source.ageH)}h`);
   const asOfIso = times.length ? new Date(Math.max(...times)).toISOString() : null;
-  return envelope(DATASET, { ok: !!pricing?.ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: asOfIso, stale: old.length > 0,
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: !!pricing?.ok, version: VERSION, builtAt: new Date(now).toISOString(), asOf: asOfIso, stale: old.length > 0,
     staleWhy: old.length ? `pricing older than ${STALE_H}h: ${old.join(', ')}` : null, sources, data: { banks },
     notes: ['Built on /api/cb-pricing (js/terminal/cbPricingCore.js). PRICED, NOT FORECAST.', ...(banks.NZD?.status !== 'priced' ? ['RBNZ: no market pricing source held.'] : [])] });
+}
+
+/** One priced bank's checks (rules: QUALITY). */
+export function qualityOf(bank, now) {
+  const ms = bank.meetings ?? [], today = iso(now);
+  let pathBad = null;
+  for (let i = 1; i < ms.length; i++) {
+    const a = ms[i - 1], b = ms[i];
+    if (fin(a.cumBp) && fin(b.cumBp) && fin(b.stepBp) && Math.abs(b.cumBp - a.cumBp - b.stepBp) > 0.5) { pathBad = `${b.date}: ${a.cumBp} + ${b.stepBp} != ${b.cumBp}`; break; }
+  }
+  const steps = ms.map(m => Math.abs(m.stepBp)).filter(fin), cums = ms.map(m => Math.abs(m.cumBp)).filter(fin);
+  return Q.item([
+    Q.onSchedule('schedule', { last: bank.source?.asOf ?? null, cadenceDays: 1, market: true, label: `${bank.bank} pricing` }, now),
+    Q.notFuture('future', bank.source?.asOf, now),
+    Q.ascending('order', ms.map(m => m.date)),
+    ms[0]?.date && ms[0].date < today ? Q.res('order', 'fail', `the first priced meeting ${ms[0].date} has already happened`) : null,
+    pathBad ? Q.res('path', 'fail', `the cumulative path does not add up (${pathBad})`) : Q.res('path', 'pass'),
+    steps.length ? Q.inRange('step', Math.max(...steps), { soft: [0, 75], hard: [0, 500], unit: 'bp' }) : null,
+    cums.length ? Q.inRange('cum', Math.max(...cums), { soft: [0, 300], hard: [0, 1000], unit: 'bp' }) : null,
+    fin(bank.m12?.w1Bp) ? Q.inRange('week', Math.abs(bank.m12.w1Bp), { soft: [0, 75], unit: 'bp' }) : null,
+  ]);
 }
 
 // ── the comparison: every other way the terminal computes the same numbers, against the core ──────────────────────────────────────────────────────────

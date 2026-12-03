@@ -49,3 +49,21 @@ assert.equal(get('jarvis-lanes', 'priced by ~12 months').verdict, 'agree');
 assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.byWay['cbx-rung'].differ, 1);
 console.log('cbPricing core: ok');
+
+// the quant check (js/core/quality.js): a path that does not add up, or a meeting already held, is withheld; a big week only warns
+{
+  const { qualityOf, coreStore: cs } = await import('./cbPricing.js');
+  const NOW = Date.parse('2026-12-03T12:00:00Z');
+  const src = { label: 'IBKR futures', asOf: '2026-12-03T06:30:00Z', ageH: 5.5, laptop: true };
+  const good = { ccy: 'USD', bank: 'Fed', source: src, m12: { w1Bp: -90 }, meetings: [{ date: '2026-12-09', stepBp: -20, cumBp: -20 }, { date: '2027-01-27', stepBp: -10, cumBp: -30 }] };
+  const q1 = qualityOf(good, NOW);
+  assert.equal(q1.status, 'warn'); assert.equal(q1.issues[0].id, 'week');
+  assert.equal(qualityOf({ ...good, meetings: [{ date: '2026-12-09', stepBp: -20, cumBp: -20 }, { date: '2027-01-27', stepBp: -10, cumBp: -45 }] }, NOW).status, 'fail');
+  assert.equal(qualityOf({ ...good, meetings: [{ date: '2026-12-01', stepBp: -20, cumBp: -20 }] }, NOW).status, 'fail');
+  assert.equal(qualityOf({ ...good, meetings: [{ date: '2026-12-09', stepBp: -2500, cumBp: -2500 }] }, NOW).status, 'fail');   // bp held as hundredths
+  const body = { ok: true, banks: [{ ccy: 'USD', bank: 'Fed', status: 'priced', source: src, meetings: [{ date: '2026-12-09', stepBp: -20, cumBp: -20 }, { date: '2027-01-27', stepBp: -10, cumBp: -45 }] }] };
+  const c = cs(body, NOW);
+  assert.equal(c.data.banks.USD.status, 'withheld'); assert.equal(c.data.banks.USD.m3, null); assert.match(c.data.banks.USD.withheld, /does not add up/);
+  assert.equal(c.quality.status, 'fail');
+  console.log('cbPricing quality: ok');
+}
