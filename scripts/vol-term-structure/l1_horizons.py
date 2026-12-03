@@ -216,7 +216,7 @@ def run(name):
     F["date"] = X["dates"][ss]
     F["regime"] = V.regime[ss]
     log(f"  {name}: {len(F)} intraday marks  {time.time() - t0:.0f}s")
-    out = {"instrument": name, "label": "L1 expected change in vol by horizon (tool check), REVIEW blocks only",
+    out = {"instrument": name, "label": "L1 expected change in vol by horizon (tool check), all blocks (seal off: VTS_SEAL unset)",
            "review_until": str(SEAL.date()), "intraday": {}, "multiday": {}}
     sealed = {"instrument": name, "label": "L1 SEALED blocks: open once, for recorded picks only", "intraday": {}, "multiday": {}}
     every = lambda F_, tb: np.ones(len(F_), bool)

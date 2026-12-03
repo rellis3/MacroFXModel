@@ -1,5 +1,5 @@
 """S1: the shared vol state, layers 1-6 (C.OG 28/09; owner go 2026-12-02). Book section 21. Tool check.
-All blocks 2020-10 to 2026-08-20 (analysis shows everything; lockbox untouched, not on this machine).
+All blocks 2020-10 to 2026-12-01 (analysis shows everything; lockbox untouched, not on this machine).
 
 Variables, all point-in-time:
   EC   L1's expected change (M3: realised 5m-5d, forecaster sigma^2, forecaster time-of-day shape)
@@ -293,7 +293,7 @@ def run(name):
         log(f"    block {tb.date()} done {time.time() - t0:.0f}s")
 
     keys = ["EC"] + [f"+{g}" for g in GROUPS] + ["ALL"] + [f"ALL-{g}" for g in GROUPS]
-    out = {"instrument": name, "label": "S1 shared vol state (tool check), all blocks 2020-10 to 2026-08-20",
+    out = {"instrument": name, "label": "S1 shared vol state (tool check), all blocks 2020-10 to 2026-12-01",
            "hmm": hmm_info, "intraday": {}, "touch": {}, "daily": {}, "since_2025_04": {}}
     for H in HI:
         out["intraday"][f"{H}m"] = score(res["intraday"][H], keys)

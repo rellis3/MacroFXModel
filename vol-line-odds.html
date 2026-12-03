@@ -54,7 +54,7 @@
 <body>
 <div class="hdr">
   <h1>Vol Line Odds</h1>
-  <span class="chip c-explo">exploratory · replay · 2020-10 to 2026-08</span>
+  <span class="chip c-explo">exploratory · replay · 2020-10 to 2026-12</span>
   <span class="sp"></span>
   <span class="st" id="stamp"></span>
   <a class="btn" href="vol-term-structure.html">Research book page</a>
@@ -63,7 +63,7 @@
   <div class="card">
     <h2>What this is</h2>
     <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to; at line touches the bar also uses the touch pattern (touch number, time since the last touch, pullback depth).</div>
-    <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Every day from 2020-10 to the end of the data (2026-08-20). The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
+    <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Every day from 2020-10 to the end of the data (1 Dec 2026). The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
   </div>
 
   <div class="card">
@@ -98,8 +98,8 @@
   </div>
 
   <div class="card">
-    <h2>Full calibration grid (C3, review blocks)</h2>
-    <div class="p">Every combination tried, nothing filtered. <b>C.OG layers</b> = vol distribution + speed (+ acceleration in sweep B), % better than the forecast alone, with the 95% range and the review blocks positive. <b>Ours</b> = what our price-side layer adds on top. Click a column to sort.</div>
+    <h2>Full calibration grid (C3, all 13 blocks to 1 Dec 2026)</h2>
+    <div class="p">Every combination tried, nothing filtered. <b>C.OG layers</b> = vol distribution + speed (+ acceleration in sweep B), % better than the forecast alone, with the 95% range and the test blocks positive (13, nothing held back). <b>Ours</b> = what our price-side layer adds on top. Click a column to sort.</div>
     <div class="bar">
       <select id="gInst"><option value="">all instruments</option><option>EURUSD</option><option>GBPUSD</option><option>GOLD</option><option>NQ</option></select>
       <select id="gOut"><option value="">both outcomes</option><option value="vol_expansion">big move (vol expansion)</option><option value="which_way">which way</option></select>

@@ -1,52 +1,52 @@
 {
  "instrument": "EURUSD",
  "worst_bucket_london_min": 810,
- "worst_value": 1.4510154717279538,
+ "worst_value": 1.5383388649101508,
  "quietest_bucket_london_min": 55,
- "quietest_value": 0.8304756479176388,
+ "quietest_value": 0.8330541373386691,
  "split": {
   "no listed release": {
-   "sessions": 865,
-   "mean_norm_r2": 1.650910446365878,
-   "median": 0.7833827731170249,
-   "share_of_bucket_excess": 0.4872667569772808
+   "sessions": 938,
+   "mean_norm_r2": 1.8806302265596595,
+   "median": 0.7665906214785321,
+   "share_of_bucket_excess": 0.5823178090743739
   },
   "nfp": {
    "sessions": 175,
-   "mean_norm_r2": 0.9325592297916946,
-   "median": 0.5172479040402417,
-   "share_of_bucket_excess": -0.010213862440809473
+   "mean_norm_r2": 0.9325682360545777,
+   "median": 0.5172897506680709,
+   "share_of_bucket_excess": -0.008318905965677779
   },
   "us_cpi": {
    "sessions": 113,
-   "mean_norm_r2": 1.3014292172240383,
-   "median": 0.6924395922943529,
-   "share_of_bucket_excess": 0.02947767481191749
+   "mean_norm_r2": 1.301424985251164,
+   "median": 0.6924499317855419,
+   "share_of_bucket_excess": 0.02401161314798553
   },
   "cb_local": {
    "sessions": 70,
-   "mean_norm_r2": 2.8683935021389644,
-   "median": 0.8229988722954447,
-   "share_of_bucket_excess": 0.1131868106322396
+   "mean_norm_r2": 2.8684047508466644,
+   "median": 0.823000571082673,
+   "share_of_bucket_excess": 0.0922003668223732
   },
   "us_major": {
    "sessions": 423,
-   "mean_norm_r2": 0.9488855596060041,
-   "median": 0.47078118727337437,
-   "share_of_bucket_excess": -0.018711707162504598
+   "mean_norm_r2": 0.9488881690277741,
+   "median": 0.4707807646776884,
+   "share_of_bucket_excess": -0.015241420750765313
   },
   "us_moderate": {
    "sessions": 850,
-   "mean_norm_r2": 1.5519800204123824,
-   "median": 0.7097925222564969,
-   "share_of_bucket_excess": 0.40604271053425545
+   "mean_norm_r2": 1.5520226157518844,
+   "median": 0.7097931112996196,
+   "share_of_bucket_excess": 0.3307801519449762
   },
   "local_moderate": {
    "sessions": 65,
-   "mean_norm_r2": 0.8596404125734214,
-   "median": 0.6799795758809741,
-   "share_of_bucket_excess": -0.007895595192787324
+   "mean_norm_r2": 0.8594591173386186,
+   "median": 0.679965438618812,
+   "share_of_bucket_excess": -0.006439908241724052
   }
  },
- "bucket_mean_without_top1pct_sessions": 1.085813280150306
+ "bucket_mean_without_top1pct_sessions": 1.1055437241081496
 }

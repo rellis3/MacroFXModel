@@ -247,7 +247,7 @@ def run(name):
             tool[H]["rows"].append(pr)
         log(f"    block {t0b.date()} fitted")
     # tool-check summary
-    out = {"instrument": name, "label": "E1 expected change in vol (exploratory), REVIEW blocks only", "review_until": str(SEAL.date())}
+    out = {"instrument": name, "label": "E1 expected change in vol (exploratory), all blocks (seal off: VTS_SEAL unset)", "review_until": str(SEAL.date())}
     sealed_out = {"instrument": name, "label": "E1 SEALED blocks: open once, for the recorded picks only"}
     for H in HS:
         for sealed, dst in ((False, out), (True, sealed_out)):

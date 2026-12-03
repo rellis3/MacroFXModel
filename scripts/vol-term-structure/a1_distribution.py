@@ -16,7 +16,7 @@ corr of log vol with the next window (clustering), and a histogram of vol / medi
 """
 import numpy as np
 
-from common import DATA, INSTRUMENTS, TABLES, save_json
+from common import DATA_END, DATA, INSTRUMENTS, TABLES, save_json
 
 HZ = [("5m", 5), ("30m", 30), ("2h", 120), ("1d", 1320), ("1w", 6600), ("2w", 13200), ("4w", 26400)]
 BINS = np.linspace(-3, 3, 49)        # log2(vol / median), 1/8x .. 8x
@@ -34,7 +34,7 @@ def windows(r, h):
 for name in INSTRUMENTS:
     g = np.load(DATA / f"a1_grid_{name}.npz", allow_pickle=True)
     d = np.array([str(x) for x in g["dates"]])
-    keep = (d >= "2016-10-03") & (d <= "2026-08-20") & (g["present"].mean(1) >= 0.5)
+    keep = (d >= "2016-10-03") & (d <= str(DATA_END.date())) & (g["present"].mean(1) >= 0.5)
     r = np.nan_to_num(g["r"][keep])
     out = {"instrument": name, "label": "exploratory, not pre-registered; raw (not deseasonalised) vol",
            "sessions": int(keep.sum()), "bins_log2": BINS.tolist(), "horizons": {}}

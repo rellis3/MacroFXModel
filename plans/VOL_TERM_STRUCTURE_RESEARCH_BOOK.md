@@ -1656,3 +1656,35 @@ Extra share of the vol change explained on top of L1's expected change (points o
 jumps the day-to-week add-on, long-run level and regime odds matter for gold and NQ over days, and all of it sits on
 top of expected change. "Use its errors as a feedback loop": forecast error so far today is the most reliable
 intraday addition. Next: the uses (conditional views, sizing, regime playbook), and a touch-specific fit for item 3.
+
+## 22. Everything rerun to 1 Dec 2026 (owner, 2026-12-02: "Unlock August to now for everything!")
+
+**Decision (owner).** The lockbox (data after 2026-08-21) is opened for this programme. It is analysis, so every
+day is shown; a held-back confirm comes back only if the owner asks for one before trading. 2026-12-02 is a part
+session, so the data ends at **2026-12-01**, the last complete session.
+
+**Data extension (tool check).**
+- M1 for EURUSD, GBPUSD, GOLD, NQ from 2026-08-20 to 2026-12-02 ~19:30 UTC, downloaded read-only from OANDA
+  (`fetch_m1_forward`, `--no-upload`; nothing written to R2 or any production store) and appended to the worktree
+  cache. Seam check: the overlap day 2026-08-20 matches the existing cache exactly.
+- Forecast history rebuilt to 2026-12-01 (`scripts/forecast_history/build.mjs`): 73 new sessions per instrument; every
+  older row identical (max difference 0.0).
+- One end date in `common.py` (`DATA_END`, env `VTS_END`, default 2026-12-01) used by every script; the C3/L1/E1 seal is
+  off (`VTS_SEAL` unset = 2099). Walk-forward now has **13 blocks**, the last 2026-10-01 to 2026-12-01 (2 months).
+- Known limit: release-event tags after 2026-07-02 come from the older calendar copy (proxy), as before.
+
+**Rerun:** A1 surface, A1 distribution, A1b, A2 (base and run 3) + release diagnostic, A3, C1, C2, C3 sweep and
+flatten, C3b, the replay (C4) and its index, E1, L1, S1. Everything ran without errors.
+
+**Results to 2026-12-01: the picture is unchanged.** The numbers move by tenths.
+- C1 vol expansion over the forecast: EURUSD +4.6, GBPUSD +4.8, gold +3.9, NQ +9.4 (13 blocks); continue/revert
+  +0.9 to +1.6. Acceleration still adds nothing.
+- C2: vol keeps expanding after a line touch +11.7 EURUSD, +12.2 GBPUSD, +3.3 gold, +11.6 NQ (12-13/13 for the FX
+  pairs and NQ); which way at the line still ~0; slight lean after gap jumps on EURUSD (+0.8, 12/13).
+- L1: expected change explains 30-72% of vol change from 5 min to 4 h, every block, all four; 19-30% at 1 day; 12-15%
+  at 1 week; at 4 weeks only gold and NQ (9-14%). Its single range is still too wide in London (85-86%) and too narrow in NY
+  (73-79%).
+- S1: forecast error +0.7 to +1.0 points at 1 h, 13/13 on all four; jumps the day-week add-on (EURUSD +3.4 at 1 d,
+  +7.4 at 1 w); long-run level and regime odds help gold and NQ at 1 d-1 w. Gold at 1 w is unsteady: each helps alone
+  but all together overfit (−3.2). Range per session x regime: 77-82% in every cell.
+- Replay page (`vol-line-odds.html`) now runs to 1 Dec 2026.
