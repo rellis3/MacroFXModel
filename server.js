@@ -3448,8 +3448,9 @@ app.use(express.json({ limit: '25mb' }));
 // whole site reads through the layered registry. Only the quality and as-of are kept (never the payload: memory). The body is sent unchanged.
 const _coreEnginePaths = new Map(Object.entries(_CORE_ENGINES).map(([k, e]) => [e.path, k]));
 const _coreEngineLast = new Map();   // key -> { at, status, asOf, quality }
+const _coreTapOn = svcEnabled('coreTap');   // the off switch (js/serviceFlags.js coreTap): off = every engine route answers exactly as before, with no check
 app.use((req, res, next) => {
-  const key = req.method === 'GET' ? _coreEnginePaths.get(req.path) : null;
+  const key = _coreTapOn && req.method === 'GET' ? _coreEnginePaths.get(req.path) : null;
   if (!key) return next();
   const send = res.json.bind(res);
   res.json = body => {

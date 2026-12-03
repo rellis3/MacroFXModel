@@ -79,7 +79,8 @@ export const QUALITY = [
   { id: 'empty', what: 'it holds something', fail: 'an empty answer' },
 ];
 
-const STAMPS = ['asOf', 'fetchedAt', 'builtAt', 'generated_at', 'generatedAt', 'updatedAt', 'at', 'date', 'session_date'];
+// build times only: a session date can name tomorrow (the vol forecast is for the next session), which read as a future-dated fault (2026-12-03)
+const STAMPS = ['asOf', 'fetchedAt', 'builtAt', 'computed_at', 'computedAt', 'generated_at', 'generatedAt', 'updatedAt', 'at'];
 /** The engine's own time stamp: the first of the usual fields that parses. */
 export function asOfOf(p) {
   for (const k of STAMPS) { const v = p?.[k]; if (v == null) continue; const t = typeof v === 'number' ? v : Date.parse(String(v)); if (Number.isFinite(t) && t > 0) return new Date(t).toISOString(); }
