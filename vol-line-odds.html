@@ -79,11 +79,13 @@
       <button class="btn" id="next">▶</button>
       <button class="btn" id="nextEv">day with events ▶</button>
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
+      <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
     </div>
     <div class="grid2">
       <div>
         <div id="chart"><div id="ohlc"></div></div>
         <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump (click one for its odds)</span></div>
+        <div class="note" style="margin-top:0">Numbers on the chart: <b>%</b> = chance of a big move (vol expansion) in the next hour; <b>B / R</b> at a line touch = breakout to the next line / reversion to the line inside within 4 h; <b>C / R</b> at a ⚡ gap jump = carries on / reverses. Choose which with the "on chart" menu.</div>
         <div class="note" style="margin-top:0">TradingView chart (Lightweight Charts): the whole year is loaded. Scroll or pinch to zoom, drag to pan, double-click the time axis to reset. Times are London. The day picker jumps to a day; panning updates the day, strip and event list to the middle of the screen.</div>
         <div id="strip"></div>
         <div class="note">Vol strip: where vol sits on each timeframe against its own past year (0 = quietest, 1 = busiest), every 30 minutes. Bottom row: the 30m-vs-1d gap; ⚡ marks its jump into the top fifth.</div>
@@ -133,6 +135,7 @@ async function init(){
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); loadYear(IDX[inst].years.at(-1)); };
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };
+  $('labs').onchange = () => setMarks();
   $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
   $('prevEv').onclick = () => { for(let i=dayI-1;i>=0;i--) if(DATA.days[days[i]].ev.length){ go(i); return; } };
   $('nextEv').onclick = () => { for(let i=dayI+1;i<days.length;i++) if(DATA.days[days[i]].ev.length){ go(i); return; } };
@@ -220,9 +223,20 @@ function buildChart(){
     LS[k].setData(data);
   }
   MARK.sort((a,b) => a.time - b.time);
-  CS.setMarkers(MARK.map(m => { const e = m.e, gap = e.kind === 'gap';
-    return gap ? { time: m.time, position: e.side > 0 ? 'belowBar' : 'aboveBar', shape: e.side > 0 ? 'arrowUp' : 'arrowDown', color: css('--warn'), text: '⚡' }
-               : { time: m.time, position: e.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css(e.line.endsWith('50') ? '--l50' : '--l75'), size: 0.8 }; }));
+  setMarks();
+}
+
+// Odds written next to each marker. Big move = chance of a vol expansion in the next hour; B / R = breakout (or carries on) / reversion (or reverses) within 4 h.
+function markText(e){
+  const m = $('labs').value, P = x => x == null ? '–' : Math.round(x*100);
+  const big = P(e.big), way = `${e.kind === 'gap' ? 'C' : 'B'}${P(e.p[0])} R${P(e.p[1])}`;
+  return m === 'big' ? `${big}%` : m === 'way' ? way : m === 'both' ? `${way} · ${big}%` : '';
+}
+function setMarks(){
+  if(!CS) return;
+  CS.setMarkers(MARK.map(m => { const e = m.e, gap = e.kind === 'gap', t = markText(e);
+    return gap ? { time: m.time, position: e.side > 0 ? 'belowBar' : 'aboveBar', shape: e.side > 0 ? 'arrowUp' : 'arrowDown', color: css('--warn'), text: '⚡' + (t ? ' ' + t : '') }
+               : { time: m.time, position: e.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css(e.line.endsWith('50') ? '--l50' : '--l75'), size: 0.8, text: t }; }));
 }
 
 function strip(D){
