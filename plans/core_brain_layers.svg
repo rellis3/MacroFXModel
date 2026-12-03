@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" width="1200" height="1120" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Core Brain: the layers (2026-12-03)</title>
+  <rect width="1200" height="1120" fill="#0b1220"/>
+  <text x="40" y="44" fill="#e2e8f0" font-size="24" font-weight="700">Core Brain: the layers</text>
+  <text x="40" y="68" fill="#94a3b8" font-size="13">2026-12-03 · [R] rebuilt on the core: clean, one number per thing, impossible values withheld · [W] wrapped like for like: maths unchanged, quality checked on every answer, never withheld · ✗ down</text>
+
+  <!-- layer bands: x=40 w=860 ; right column = cross-cutting -->
+  <g font-size="13" fill="#e2e8f0">
+    <!-- L6 -->
+    <rect x="40" y="90" width="860" height="84" rx="8" fill="#1e293b" stroke="#a78bfa"/>
+    <text x="56" y="114" font-size="15" font-weight="700" fill="#c4b5fd">6 · VIEWS</text>
+    <text x="56" y="136">275 pages · Desk Terminal tabs · Core Brain page (registry, quality, tracker, this diagram)</text>
+    <text x="56" y="156" fill="#94a3b8">Pages read their engines’ own routes; each of the 46 [W] routes is tapped (quality check) on the way out</text>
+
+    <!-- L5 -->
+    <rect x="40" y="190" width="860" height="84" rx="8" fill="#1e293b" stroke="#f472b6"/>
+    <text x="56" y="214" font-size="15" font-weight="700" fill="#f9a8d4">5 · NARRATIVE</text>
+    <text x="56" y="236">[W] daily-brief · [W] morning-brief · [W] desk-pack (the desk run’s inputs)</text>
+    <text x="56" y="256" fill="#94a3b8">Helix · Jarvis · evening issue · newsletters: explain the calls, never originate numbers</text>
+
+    <!-- L4 -->
+    <rect x="40" y="290" width="860" height="84" rx="8" fill="#1e293b" stroke="#fb923c"/>
+    <text x="56" y="314" font-size="15" font-weight="700" fill="#fdba74">4 · DECISION RULES</text>
+    <text x="56" y="336">[W] bias-engine (V1) · [W] bias-engine-v2 · [W] range-calls</text>
+    <text x="56" y="356" fill="#94a3b8">V1 / V2 inputs frozen by owner rule: wrapped, never rewired</text>
+
+    <!-- L3 -->
+    <rect x="40" y="390" width="860" height="200" rx="8" fill="#1e293b" stroke="#facc15"/>
+    <text x="56" y="414" font-size="15" font-weight="700" fill="#fde047">3 · DERIVED ENGINES</text>
+    <text x="56" y="438"><tspan fill="#94a3b8">Factors, value  </tspan>[W] fx-factors · fx-fair-value · fair-value · tot-board · commodity-fx · carry-vol · copper-gold</text>
+    <text x="56" y="462"><tspan fill="#94a3b8">Rates, policy   </tspan>[W] taylor-board · term-premium · cb-expectations · fed-path · rates-board · rates-regime</text>
+    <text x="56" y="486"><tspan fill="#94a3b8">Conditions      </tspan>[W] fci-board · funding-read · world-stress · risk-flags · leading-indicators</text>
+    <text x="56" y="510"><tspan fill="#94a3b8">Regime, stats   </tspan>[W] regime · macro-regime-fx · autocorrelation · lead-lag · session-heat</text>
+    <text x="56" y="534"><tspan fill="#94a3b8">Vol             </tspan>[W] vol-forecast</text>
+    <text x="56" y="558"><tspan fill="#94a3b8">Boards          </tspan>[W] wider-market · world-monitor</text>
+    <text x="56" y="580" fill="#94a3b8" font-size="12">Next: move each engine’s raw inputs onto layer 1 datasets, one at a time</text>
+
+    <!-- L2 -->
+    <rect x="40" y="606" width="860" height="84" rx="8" fill="#1e293b" stroke="#4ade80"/>
+    <text x="56" y="630" font-size="15" font-weight="700" fill="#86efac">2 · FUNDAMENTAL ENGINE</text>
+    <text x="56" y="652">[R] fundamental-core: six pillars per currency (shadow) · [W] macro-scorecard (the same maths, unchanged)</text>
+    <text x="56" y="672" fill="#94a3b8">rates · inflation · growth · labour · demand · external</text>
+
+    <!-- L1 -->
+    <rect x="40" y="706" width="860" height="150" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+    <text x="56" y="730" font-size="15" font-weight="700" fill="#7dd3fc">1 · CORE DATASETS</text>
+    <text x="56" y="754"><tspan fill="#94a3b8">Rebuilt   </tspan><tspan font-weight="600">[R] cb-pricing · yield-2y · surprise-z · cot · ccy-strength · risk-state · cb-language</tspan></text>
+    <text x="56" y="780"><tspan fill="#94a3b8">Wrapped   </tspan>[W] policy-rates · global-yields · world-rates · <tspan fill="#f87171">xccy-basis ✗</tspan> · em-gauges · credit-board · liquidity-board</text>
+    <text x="56" y="802"><tspan fill="#94a3b8">          </tspan>[W] econ-surprise · calendar-feed · cvol · oi-today · oi-levels · ohlc-range</text>
+    <text x="56" y="836" fill="#94a3b8" font-size="12">Not yet held: economic level series · curve shape · credit and flows · fiscal and news · intraday levels</text>
+
+    <!-- L0 -->
+    <rect x="40" y="872" width="860" height="104" rx="8" fill="#1e293b" stroke="#64748b"/>
+    <text x="56" y="896" font-size="15" font-weight="700" fill="#cbd5e1">0 · RAW STORES</text>
+    <text x="56" y="920">OANDA · FRED · <tspan fill="#f87171">IBKR ✗ (gateway not running)</tspan> · NT8 · Cboe · CME OI and CVOL · CFTC</text>
+    <text x="56" y="942">Bank feeds (BoC, BoE, RBA, SNB, BoJ, RBNZ) · Nasdaq and ForexFactory calendar · statistics offices</text>
+    <text x="56" y="964" fill="#94a3b8">KV and R2 stores · laptop pulls</text>
+  </g>
+
+  <!-- arrows up the stack -->
+  <g stroke="#475569" stroke-width="2" fill="#475569">
+    <line x1="470" y1="872" x2="470" y2="860"/><polygon points="464,862 476,862 470,856"/>
+    <line x1="470" y1="706" x2="470" y2="694"/><polygon points="464,696 476,696 470,690"/>
+    <line x1="470" y1="606" x2="470" y2="594"/><polygon points="464,596 476,596 470,590"/>
+    <line x1="470" y1="390" x2="470" y2="378"/><polygon points="464,380 476,380 470,374"/>
+    <line x1="470" y1="290" x2="470" y2="278"/><polygon points="464,280 476,280 470,274"/>
+    <line x1="470" y1="190" x2="470" y2="178"/><polygon points="464,180 476,180 470,174"/>
+  </g>
+
+  <!-- cross-cutting column -->
+  <g font-size="12.5" fill="#e2e8f0">
+    <rect x="920" y="90" width="240" height="300" rx="8" fill="#111827" stroke="#22d3ee" stroke-dasharray="5 4"/>
+    <text x="934" y="114" font-size="14" font-weight="700" fill="#67e8f9">QUALITY (every layer)</text>
+    <text x="934" y="138">Plain code, no model call</text>
+    <text x="934" y="162">pass = used</text>
+    <text x="934" y="182">warn = used, flagged</text>
+    <text x="934" y="202">fail = withheld [R]</text>
+    <text x="934" y="222" fill="#94a3b8">          reported [W]</text>
+    <text x="934" y="250">A big real move only warns</text>
+    <text x="934" y="274">8 rebuilt + 46 wrapped</text>
+    <text x="934" y="298" fill="#94a3b8">/api/core/quality</text>
+    <text x="934" y="318" fill="#94a3b8">Core Brain page</text>
+    <text x="934" y="346" fill="#94a3b8">Data health board:</text>
+    <text x="934" y="366" fill="#94a3b8">232 sources, retired listed</text>
+
+    <rect x="920" y="406" width="240" height="300" rx="8" fill="#111827" stroke="#a3e635" stroke-dasharray="5 4"/>
+    <text x="934" y="430" font-size="14" font-weight="700" fill="#bef264">SNAPSHOTS (a save,</text>
+    <text x="934" y="448" font-size="14" font-weight="700" fill="#bef264">not a layer)</text>
+    <text x="934" y="474">Write-once, dated, never edited</text>
+    <text x="934" y="502">desk_anchor_&lt;date&gt;</text>
+    <text x="934" y="520" fill="#94a3b8">06:00 London · layers 2 + 3</text>
+    <text x="934" y="548">core_ccy_london_&lt;date&gt;</text>
+    <text x="934" y="566" fill="#94a3b8">21:00 London · layer 1</text>
+    <text x="934" y="594">Bias issues</text>
+    <text x="934" y="612" fill="#94a3b8">morning · layer 4</text>
+    <text x="934" y="640">Desk Pack and desk run</text>
+    <text x="934" y="658" fill="#94a3b8">after the OI run · layers 1-5</text>
+    <text x="934" y="690" fill="#94a3b8" font-size="11.5">Read live = now; saved = as known then</text>
+
+    <rect x="920" y="722" width="240" height="254" rx="8" fill="#111827" stroke="#94a3b8" stroke-dasharray="5 4"/>
+    <text x="934" y="746" font-size="14" font-weight="700" fill="#cbd5e1">THE RULES</text>
+    <text x="934" y="770">Each layer reads the one below</text>
+    <text x="934" y="790">One envelope everywhere:</text>
+    <text x="934" y="808" fill="#94a3b8">asOf · stale · sources ·</text>
+    <text x="934" y="826" fill="#94a3b8">version · quality</text>
+    <text x="934" y="852">Shadow → compare → switch</text>
+    <text x="934" y="870" fill="#94a3b8">one reader at a time</text>
+    <text x="934" y="896">History never rewritten</text>
+    <text x="934" y="920">Scorecard maths unchanged</text>
+    <text x="934" y="944">Bias V1 / V2 inputs frozen</text>
+    <text x="934" y="964" fill="#94a3b8">plans/CORE_BRAIN_ARCHITECTURE.md</text>
+  </g>
+
+  <text x="40" y="1010" fill="#94a3b8" font-size="12">Registry: js/core/registry.js (+ js/core/engines.js) · envelopes: /api/core/&lt;dataset&gt; and /api/core/e/&lt;engine&gt; · tracker and log: plans/CORE_BRAIN_ARCHITECTURE.md</text>
+  <text x="40" y="1032" fill="#94a3b8" font-size="12">Live state (statuses, quality, what each check found) is on the Core Brain page; this picture is the map as of 2026-12-03 and is redrawn when a layer changes.</text>
+</svg>

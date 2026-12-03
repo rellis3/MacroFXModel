@@ -32,6 +32,7 @@
 <body>
 <main>
   <h1>Core Brain: migration check</h1>
+  <section class="band"><h2>The layers</h2><a href="plans/core_brain_layers.svg" target="_blank" title="Open full size"><img src="plans/core_brain_layers.svg" alt="Core Brain: the layers, from raw stores (0) up to views (6), with quality, snapshots and the rules alongside" style="width:100%;max-width:1200px;height:auto;border-radius:8px"></a></section>
   <div class="sub">The terminal is being rebuilt around one central brain: <b>one store per dataset</b>, with every layer above it reading only the layer below. Each new store is built <b>alongside</b> the old calculations and runs in shadow, so nothing reads it to make a call yet.
     This page compares every old way of computing a number with the core's. When a dataset agrees, or every difference is explained, its readers switch to the core one at a time. The old way is deleted after about two weeks clean.
     The written record is <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>, and the contract is <code>js/core/registry.js</code>.</div>

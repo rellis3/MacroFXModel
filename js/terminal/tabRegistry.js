@@ -74,6 +74,7 @@ export const SURFACES = [
   mk('nav.research-tab', 'nav', 'Research link (tab bar)', 'Links', C, 'research.html: expensive paid model work'),
   mk('nav.research', 'nav', 'Research (top bar)', 'Links', C, 'research.html: expensive paid model work'),
   mk('nav.deskoffice', 'nav', 'Desk Office (top bar)', 'Links', I, 'desk-office.html: the desk\'s admin and ops'),
+  mk('nav.corebrain', 'nav', 'Core Brain (top bar)', 'Links', I, 'core-brain.html: the layer diagram, the migration tracker and data quality (owner tooling)'),
   mk('nav.deskrun', 'nav', 'Desk Run (top bar)', 'Links', I, 'desk-run.html: runs the desk (paid model calls)'),
   mk('nav.access', 'nav', 'Access (admin panel link)', 'Links', I, 'desk-admin.html: only the owner ever sees this one'),
   // ── widgets in the shell ──
