@@ -584,3 +584,29 @@ derivative noisy) with next-step options, and asked whether the forecast levels 
 `education/cog_inbox/2026-09-28-market-movers-vol-forecaster-as-a-layer.md`) from the forecaster rather than the raw
 rate of change of realised vol. The returns he describes come without a direction view. Programme:
 `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §16.
+
+## 15. "Always leave holdouts… compare forecasts vs actual… what do I have statistical evidence for above a control variable?" (DM to Rich, 2026-12-03)
+
+**Context (DM screenshots shared by Rich, 22:03-22:11).** Rich asked how to know he is not pushing a result that is
+overfit, and said it may be an experience thing or a run book run across many analyses.
+
+> **C.OG (22:03):** Very easy solution to this / 1) always leave holdouts / If you overfit / It won't hold up on the
+> holdout/walkforward
+>
+> **C.OG (22:04):** You want to compare forecasts vs actual / And then look at the residuals between them / If all of
+> the residuals on a scatter plot are around 0 / Very good sign / If not, then we can do targeted recalibration /
+> Control variables and benchmarks are also incredibly important
+>
+> **C.OG (22:05):** And for context, the project we were speaking about would take a least a few weeks to setup / And
+> at first it also leads to a dead end, that's sort of how the game goes / But that's then where you taken your data
+> that you have so far and reset and view / What do I have that I have statistical evidence to support above a control
+> variable / What am I missing to translate this into a form of system / Then once you can answer those questions, you
+> can act on them / And that's where it all starts coming together very very well
+>
+> **C.OG (22:11):** Llms can help with answering those questions / Because many people out there have ran into similar
+> issues and then posted their results into research papers / All you need to do initially is to connect the pieces
+
+**Reading (ours).** Three working rules: (1) a holdout or walk-forward for every claim; (2) a residual check of
+forecast vs actual, recalibrating only where the residuals drift from 0; (3) every result judged against a control
+variable and a benchmark. Then the reset: list what beats the control, list what is missing for a system, and use the
+research literature to connect the pieces. Programme response: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §27.

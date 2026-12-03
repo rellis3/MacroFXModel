@@ -351,9 +351,22 @@
     <div class="p"><b>Q1, QLIKE lines.</b> Tool check: today's picks match the live QLIKE export on 23 of 24 lines (EURUSD Close&minus; is a tie that flips). The two line sets sit within a few % and both hit their targets. Scoring every touch on the QLIKE lines gives the same picture: big-move odds improve 3-13%, no reliable which-way edge. On the replay: "Open touches" and "lines: QLIKE per-line". Book &sect;26.</div>
   </div>
 
+  <div class="card" id="ledger">
+    <h2>The reset: what beats the control, what is missing <span class="chip c-done">ledger</span></h2>
+    <div class="p">C.OG, 3 Dec: "What do I have that I have statistical evidence to support above a control variable / What am I missing to translate this into a form of system." Control = the forecast lines + time of day. Walk-forward, 13 blocks to 1 Dec.</div>
+    <div class="tw"><table><tr><th>What</th><th>Beats the control?</th><th>Evidence</th></tr>
+    <tr><td class="wrapc">Big move next hour (vol distribution + speed)</td><td class="wrapc"><b>Yes, strong</b></td><td class="wrapc">5-13% better, 11-13 of 13 blocks, all four</td></tr>
+    <tr><td class="wrapc">Range scales with his regime</td><td class="wrapc"><b>Yes</b></td><td class="wrapc">high 1.46-1.79x, low 0.86-0.94x; busy calms slower</td></tr>
+    <tr><td class="wrapc">Range per session and regime</td><td class="wrapc"><b>Yes</b></td><td class="wrapc">77-82% inside in every cell</td></tr>
+    <tr><td class="wrapc">Forecast on calm-regime days</td><td class="wrapc"><b>Misses its target</b></td><td class="wrapc">days 13-24% bigger than the p50 says: first residual to fix</td></tr>
+    <tr><td class="wrapc">Which way (touches, jumps, open, regimes)</td><td class="wrapc"><b>No</b></td><td class="wrapc">every test; NQ ~1% only</td></tr></table></div>
+    <div class="p" style="margin-top:8px"><b>Missing for a system:</b> a direction source, or a way to earn from size alone (stops and targets scaled to the expected move, position size scaled by the vol forecast, standing aside in quiet states); costs and fills; a forward holdout (every session from 4 Dec is untouched). Book &sect;27.</div>
+  </div>
+
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Next <span class="chip c-wait">brief next</span></h2>
-    <div class="p">Order from here: rerun the vol surface itself to the latest day (so every card and the replay run to today, not 1 Dec) &rarr; calm-regime correction to the level forecast &rarr; Track B outcome labels &rarr; lead time &rarr; forecast error as a line update &rarr; jumps &rarr; expected change vs implied vol &rarr; the forecast race. Each gets a run brief and your go. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
+    <h2>Next: four briefs, as separate layers <span class="chip c-wait">waiting for go</span></h2>
+    <div class="p">Base = the forecast lines, never edited. Each layer is its own script and files, with a switch, a with/without table, a placebo and a forward-holdout check.</div>
+    <div class="p"><b>R1</b> C.OG's residual check: actual &divide; forecast by regime, weekday, vol state, events, session; around 0 = good. <b>R2</b> one recalibration layer per cut R1 flags (calm regime expected). <b>G1</b> dealer gamma as a calm-regime range layer for NQ (library paper). <b>I1</b> intraday momentum (rest of day &rarr; last 30 minutes, library papers) as a separate direction layer, net of spread. Book &sect;27. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
   <div class="qbox">

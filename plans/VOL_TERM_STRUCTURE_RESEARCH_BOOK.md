@@ -2005,3 +2005,92 @@ About 12,000-13,500 returns to the open per instrument (8,000-9,200 with odds fr
 
 **Reading.** The open behaves like the other lines: the vol layer tells you how much is coming, not which way it
 goes. A return to the open in a quiet session mostly stalls; in NY it is a coin flip with a real move behind it.
+
+## 27. The reset C.OG describes: ledger, layer structure, and four briefs (written 2026-12-03, waiting for owner go)
+
+**Source.** C.OG DM 2026-12-03 22:03-22:11 (`education/cog-snippets.md` §15): always leave holdouts; compare
+forecasts vs actual and check the residuals sit around 0, recalibrate only where they don't; control variables and
+benchmarks; then reset: "what do I have statistical evidence to support above a control variable / what am I
+missing to translate this into a form of system"; use the research papers to connect the pieces.
+Owner, 2026-12-03: "we need layers we can add / remove, so the analysis needs to be separate."
+
+### The ledger (from results already run; nothing new computed)
+
+**Control** in every result below = the Forecast lines + time of day ("normal" odds). Walk-forward: each 6-month
+block scored by a model fitted on the 3 years before it, 13 blocks to 2026-12-01.
+
+| What | Beats the control? | Evidence |
+|---|---|---|
+| Big move next hour at a line touch / gap jump / return to the open (vol distribution 5m-4w + speed) | **Yes, strong** | log-loss 5-13% better, 11-13 of 13 blocks, all four instruments (C1-C3b, O1, Q1) |
+| Range scales with C.OG's regime (14-day ATR percentile) | **Yes** | high days 1.46-1.79x the 1-year median, low 0.86-0.94x; high→low slower than low→high (P1) |
+| Week ≈ 2.2 days | **Yes** | 2.16-2.22x (P1) |
+| Range per session and regime | **Yes** | 77-82% inside in every cell (S1) |
+| Forecast error intraday; jumps over days-week | **Yes, as add-ons** | S1 |
+| Our forecast on calm-regime days | **Fails its own target** | days run 13-24% bigger than the p50 says (P1): the first residual to fix |
+| Which way after a touch, a jump, a return to the open, by regime, by regime change | **No** | C2, C3b, A4, P1, O1, Q1; NQ ~1% only |
+| QLIKE per-line lines instead of Forecast lines | **Same picture** | Q1 |
+
+**Missing for a system:** (1) a direction source (none from vol); or (2) a way to earn from size without direction:
+stops/targets scaled to the expected move, position size scaled by the vol forecast (Moreira-Muir, library), stand
+aside on quiet states; (3) costs and fills on whichever is chosen; (4) a forward holdout (from 2026-12-04: no session
+after 2026-12-03 has been looked at).
+
+### The layer structure (applies to everything below)
+
+- **Base** = the Forecast lines (`analysis/output/forecast_history/<I>.csv`). Never edited.
+- **Each layer is its own script and its own files:** `scripts/vol-term-structure/layer_<name>.py` writes
+  `analysis/output/vol-term-structure-surface/layers/<name>/<I>.csv` (date + what it changes: a multiplier per line,
+  or a probability) and `layers/<name>/meta.json` (what it is, parameters, how it was fitted, verdict word, default
+  on/off). A layer reads the base and its own inputs only, never another layer's output.
+- **One combiner** (`layers.py`): base + any chosen set (`VTS_LAYERS=calm,gex`), and a with/without table: each layer
+  alone on the base, and each layer removed from the full stack. A layer that adds nothing when removed from the
+  stack is marked redundant, not deleted.
+- **Every layer gets:** walk-forward fitting (3 years, 6-month blocks), a placebo (the layer's values shuffled across
+  days: its gain must vanish), the session bootstrap, and a forward-holdout check from 2026-12-04 before it is used.
+- **Page:** a switch per layer on the replay and the cards, default off until its verdict is in.
+
+### R1 brief: C.OG's residual check (tool check + market finding; a diagnostic, not a layer)
+
+- Residual per day and line = log(actual ÷ forecast p50) for HL, O-H, O-L and |O-C| (Close±), 2018-01 → 2026-12-02,
+  the Forecast lines, and the QLIKE lines beside them as a benchmark. Around 0 = good.
+- Cuts: C.OG regime (low / normal / high), weekday, month, year, vol state at the open (1-day and 4-week percentile),
+  event days (major releases) vs not, Monday after a weekend gap. Intraday: the share of the day's range made in Asia /
+  London / NY vs the share the forecast expected.
+- Shown: the scatter (forecast vs actual), the residual by cut with 95% bootstrap ranges; a cut is "off" only if its
+  range excludes 0 and it holds in 2018-22 and 2023-26.
+- All four instruments first; then the same table for all 34 (the forecast history now covers them, cheap).
+- Cost: local, about 15 minutes. Output `tables/r1_residuals_<I>.json`, a page card.
+
+### R2 brief: targeted recalibration, one layer per cut R1 flags (layer `calm` expected first)
+
+- For each cut R1 flags (calm regime expected): a multiplier on the lines for that cut, fitted walk-forward on the 3
+  years before each block. Nothing else changes.
+- Scored against the base: p50/p75/p90 hit rates closer to 50/25/10, QLIKE better, residual nearer 0; placebo with
+  shuffled regime labels; then the touch odds re-run with the layer on (does the big-move edge survive or grow?).
+- Cost: local, about 30 minutes per layer.
+
+### G1 brief: dealer gamma as a calm-regime range layer for NQ (library: "Dealer Gamma Exposure and Overnight Gap Risk")
+
+- The paper: gamma adds range information only in calm regimes, where the standard forecast is miscalibrated, the
+  same place our P1 residual sits. The repo's own record rates GEX → next-day NQ range as real.
+- First a data check: GEX history coverage, point-in-time (known before the London open), 2018 → now. If it cannot be
+  made point in time, stop and report.
+- Then layer `gex`: multiplier on NQ lines in the calm regime only, walk-forward, placebo, with/without vs `calm`.
+- Cost: data check 15 minutes; layer about 30 minutes.
+
+### I1 brief: intraday momentum as a separate direction layer (library: Gao et al. 2014, Baltussen et al. 2021)
+
+- Their finding: the move from the previous close to 30 minutes before the close predicts the last 30 minutes
+  (60+ futures, 1974-2020, Sharpe 0.87-1.73 per asset class before costs), stronger when vol is high; explained by
+  hedgers who must trade with the day's move into the close.
+- Test at each market's real close: NQ cash 21:00 London (window 20:30-21:00), gold COMEX settlement 18:30 (18:00-
+  18:30), EURUSD / GBPUSD CME settlement 20:00 (19:30-20:00). Rest of day = previous close → window start.
+- Layers: base (sign and size of the rest-of-day move) → + our vol state (1-day level, 30m-1d gap) → + C.OG regime.
+- Outcome: share of last-30-minute moves in the rest-of-day direction, mean move in points/pips, then **net of the
+  spread** (`data/m1_bidask`) and a fill at the window start (no use of the trigger bar's close). The 3-day reversal
+  they report checked too.
+- Placebo: the same rule on a random 30-minute window earlier in the day; the effect should vanish.
+- Walk-forward, bootstrap, 2018-22 vs 2023-26; confirm only on the forward holdout.
+- Cost: local, about 30 minutes.
+
+**Order proposed:** R1 → R2 (the layer R1 points to) → G1 → I1. Each waits for the owner's go.
