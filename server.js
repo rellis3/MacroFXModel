@@ -22646,6 +22646,44 @@ _coreCompareFns['risk-state'] = async () => {
 };
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
 app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
+// ── dataset 7: central-bank language (js/core/cbLanguage.js over the stored model reads of every bank document + the speech log; in process) ──
+// Reads only the KV keys the core needs (statements for the last 10 meetings, every kind for the last 4, the Beige Book) and the speech log.
+// A scored read never changes once written, so non-null reads are kept for 6 hours; a missing read is asked again at each build (15-minute store cache).
+const _coreCblReads = new Map(), _CBL_READ_TTL = 6 * 3600_000;
+let _coreCblSc = { at: 0, body: null };
+async function _coreCblGet(key) {
+  const hit = _coreCblReads.get(key);
+  if (hit && Date.now() - hit.at < _CBL_READ_TTL) return hit.v;
+  let v = null;
+  try { const raw = await kv.get(key); v = raw ? (await import('./js/core/cbLanguage.js')).compact(JSON.parse(raw)) : null; } catch { v = null; }
+  if (v) _coreCblReads.set(key, { at: Date.now(), v });
+  return v;
+}
+async function _coreCblStore() {
+  if (_coreCblSc.body && Date.now() - _coreCblSc.at < 15 * 60_000) return _coreCblSc.body;
+  const CL = await import('./js/core/cbLanguage.js'), now = Date.now(), reads = {}, beige = {};
+  await Promise.all(CL.BANKS.map(async b => {
+    reads[b.id] = {};
+    await Promise.all(CL.keysFor(b, now).map(async k => { (reads[b.id][k.meetingDate] ??= {})[k.kind] = await _coreCblGet(k.key); }));
+  }));
+  await Promise.all(CL.keysFor({ ...CL.BEIGE, stmt: 'beigebook', kinds: ['beigebook'] }, now).map(async k => { beige[k.meetingDate] = await _coreCblGet(k.key); }));
+  const speech = await _cbspLoad().catch(() => null);
+  const core = CL.coreStore({ reads, beige, speechLog: speech?.log ?? null }, now);
+  _coreCblSc = { at: now, body: core };
+  return core;
+}
+_coreCompareFns['cb-language'] = async () => {
+  const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
+  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentiment().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
+  const history = {};
+  await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
+  const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
+  const inputs = { scorecard: scorecard ? `${Object.keys(scorecard).length} currencies` : 'missing', 'cb-board': board?.asOf ?? 'missing', 'speech-drift': drift?.at ?? 'missing',
+    history: `${Object.values(history).filter(Boolean).length} of ${CL.BANKS.length} banks` };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
+app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
@@ -40630,14 +40668,10 @@ async function _cbspLoad() {
   return { log: j.log ?? [], budget: j.budget ?? {}, runs: j.runs ?? [], fails: j.fails ?? {} };
 }
 /** Each bank's last scored statement: { CCY: { score, meetingDate, regime, headline } } (the same keys _loadCbSentiment reads). */
+// CORE BRAIN (2026-12-03): the statements come from the core central-bank language store (js/core/cbLanguage.js statementsOf: the newest past
+// meeting's scored statement, the rule this function had; compare 14 of 14 identical). Core down = no statements = "no statement to compare with".
 async function _cbspStatements() {
-  const out = {};
-  await Promise.all(_CB_SENTIMENT.map(async ({ ccy, meetings, prefix }) => {
-    const latest = meetings.filter(m => Date.parse(m.date) <= Date.now()).at(-1); if (!latest) return;
-    try { const raw = await kv.get(`${prefix}${latest.date}`); const a = raw ? JSON.parse(raw).analysis : null; if (a?.hawkishScore != null) out[ccy] = { score: a.hawkishScore, meetingDate: latest.date, regime: a.regime ?? null, headline: a.headline ?? null }; }
-    catch { /* that bank reads as "no statement to compare with" */ }
-  }));
-  return out;
+  try { return (await import('./js/core/cbLanguage.js')).statementsOf((await _coreCblStore())?.data?.banks); } catch { return {}; }
 }
 async function _cbspPdf(buf) {
   return _pdfText(buf, { max: 30, timeoutMs: 60_000 });

@@ -88,6 +88,15 @@ const CORE_VIEW = {
       `<td class="l">${esc(d.issue?.date ?? '—')}${d.issue?.live ? ' (live)' : ''}</td><td class="l">${esc(d.alarm?.level ?? '—')} ${d.alarm ? `(${d.alarm.active ?? 0} of ${d.alarm.available ?? '—'} on)` : ''}</td>` +
       `<td class="l">${d.alarm?.move ? `${esc(d.alarm.move.level)} (${esc(d.alarm.move.pct1y)}th pct)` : dash}</td></tr></table>` +
       ((d.alarm?.flags ?? []).length ? `<table style="margin-bottom:8px"><tr><th class="l">Alarm flag</th><th>on</th><th>value</th><th class="l">as of</th></tr>${d.alarm.flags.map(f => `<tr><td class="l">${esc(f.label ?? f.key)}</td><td class="${f.on ? 'bad' : 'ok'}">${f.on ? 'ON' : 'off'}</td><td>${typeof f.value === 'number' ? num2(f.value) : txt(f.value)}</td><td class="l">${txt(f.asOf)}</td></tr>`).join('')}</table>` : '') },
+  'cb-language': { rows: 'banks', keyLabel: 'Bank', key: r => `${r.bank} (${r.ccy})`, cols: [['Status', r => (r.status === 'read' ? '<span class="ok">read</span>' : `<span class="warn">${esc(r.status)}</span>`)],
+    ['Statement', r => r.statement ? `${esc(r.statement.meetingDate)} <b>${num(r.statement.score, 2)}</b> ${esc(r.statement.stance ?? '')}` : dash],
+    ['vs previous', 'change.delta', v => num(v, 2)],
+    ['Scored', r => r.statement ? `${esc(String(r.statement.scoredAt ?? '').slice(0, 10))}${r.statement.backfilled ? ' <span class="warn" title="scored more than 2 days after publication">late</span>' : ''}` : dash],
+    ['Follow-ups vs statement', r => esc((r.followUps ?? []).map(f => `${f.kind} ${f.vsStatement > 0 ? '+' : ''}${f.vsStatement}`).join(' · ')) || dash, null, 'wrap'],
+    ['Newest word', r => r.latest ? `${esc(r.latest.kind)} ${esc(String(r.latest.publishedAt ?? '').slice(0, 10))} <span class="muted">(${esc(r.latest.publishedBasis)})</span> ${num(r.latest.score, 2)}` : dash, null, 'wrap'],
+    ['Speakers drift', r => (r.speakers?.drift != null ? `${num(r.speakers.drift, 2)} <span class="muted">${esc(r.speakers.label ?? '')}, ${r.speakers.speeches} speeches</span>` : dash), null, 'wrap'],
+    ['Next meeting', r => (r.next ? `${esc(r.next.date)} <span class="muted">${r.next.days}d</span>` : dash)]],
+    extra: d => (d.beige?.statement ? `<p class="muted">Beige Book: ${esc(d.beige.statement.meetingDate)} ${num(d.beige.statement.score, 2)} (${esc(d.beige.status)}). Publication dates: calendar = the bank's release time; url = the day in the document's link; window = the latest it can have been. Use knownAt (later of published and scored) to replay a past call.</p>` : '') },
   // @@CORE_VIEWS@@
 };
 function genericCore(data) {
