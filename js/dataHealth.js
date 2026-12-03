@@ -23,7 +23,8 @@
 //
 // Pure: values in, plain object out. No fetch, no DOM.
 
-export const STATES = ['fresh', 'lagging', 'stale', 'dead', 'snapshot', 'unknown'];
+// RETIRED (2026-12-03): stopped on purpose (a bot switched off, a source its publisher closed). Listed with its last write, never alarming.
+export const STATES = ['fresh', 'lagging', 'stale', 'dead', 'snapshot', 'unknown', 'retired'];
 
 /** Weekdays strictly between two instants — Sat/Sun excluded. Holidays are not modelled. */
 export function businessDaysBetween(fromMs, toMs) {
@@ -48,7 +49,8 @@ export function businessDaysBetween(fromMs, toMs) {
  * @param {string} s.label
  * @param {string|number} s.last        ISO date/instant, or ms, of the last real update
  * @param {number} [s.cadenceDays=1]    how often it is SUPPOSED to update
- * @param {string} [s.kind='feed']      'feed' | 'snapshot' | 'manual'
+ * @param {string} [s.kind='feed']      'feed' | 'snapshot' | 'manual' | 'retired'
+ * @param {string} [s.retiredNote]     for kind 'retired': why it stopped (shown in the row)
  * @param {string} [s.manualNote]      for kind 'manual': why it is only updated by hand (shown in the row)
  * @param {string} [s.updatedBy]       who refreshes it, e.g. 'a task on your laptop' (shown when it is stale)
  * @param {boolean} [s.market=true]     market data (count business days) vs wall-clock
@@ -58,6 +60,10 @@ export function classify(s, now = Date.now()) {
   const base = { id: s?.id ?? null, label: s?.label ?? s?.id ?? null, kind: s?.kind ?? 'feed',
                  cadenceDays: s?.cadenceDays ?? 1, last: s?.last ?? null };
   const ms = typeof s?.last === 'number' ? s.last : Date.parse(String(s?.last ?? ''));
+  if (base.kind === 'retired') {
+    return { ...base, state: 'retired', ageDays: Number.isFinite(ms) ? +((now - ms) / 86400000).toFixed(2) : null, overdue: null,
+      why: `Retired: ${s?.retiredNote ?? 'stopped on purpose'}.${Number.isFinite(ms) ? ` Last written ${new Date(ms).toISOString().slice(0, 10)}.` : ''} Not failing.` };
+  }
   if (!Number.isFinite(ms)) {
     // "unknown" is usually not a fault: most of these caches live in memory and refill on
     // a 6- or 24-hour job, so every deploy empties them. Saying "no timestamp" about a
@@ -101,7 +107,7 @@ export function classify(s, now = Date.now()) {
   return { ...base, state, ageDays: ageExact, overdue, why };
 }
 
-const RANK = { dead: 0, stale: 1, lagging: 2, unknown: 3, snapshot: 4, fresh: 5 };
+const RANK = { dead: 0, stale: 1, lagging: 2, unknown: 3, snapshot: 4, fresh: 5, retired: 6 };
 
 /**
  * Classify a list and summarise it.

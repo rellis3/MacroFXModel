@@ -131,3 +131,13 @@ test('nothing in, nothing claimed', () => {
   if (!/check the job/.test(plain.why)) throw new Error('unchanged for the rest');
   console.log('dataHealth: who-updates wording ok');
 }
+
+test('a retired source (a bot switched off, a closed index) is listed, never alarming', () => {
+  const now = Date.parse('2026-12-03T12:00:00Z');
+  const r = classify({ id: 'kv:fib_atlas_bot_state', label: 'Fib', last: '2026-09-29T07:05:00Z', cadenceDays: 3, kind: 'retired', retiredNote: 'bot switched off' }, now);
+  assert.equal(r.state, 'retired');
+  assert.match(r.why, /^Retired: bot switched off\. Last written 2026-09-29\. Not failing\.$/);
+  const h = health([r && { id: 'kv:fib_atlas_bot_state', label: 'Fib', last: '2026-09-29T07:05:00Z', cadenceDays: 3, kind: 'retired' }, { id: 'a', label: 'a', last: '2026-12-03T08:00:00Z', cadenceDays: 1 }], now);
+  assert.equal(h.needsEyes, 0); assert.equal(h.worst, 'fresh'); assert.equal(h.counts.retired, 1);
+  assert.equal(classify({ id: 'x', kind: 'retired' }, now).state, 'retired');   // no last write at all: still retired, not unknown
+});

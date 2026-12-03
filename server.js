@@ -41,7 +41,7 @@ import { travelRead } from './js/travelRead.js';
 import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
-import { health as _dataHealth } from './js/dataHealth.js';
+import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
 import { FEEDS as _DATA_FEEDS, FEED_CATEGORIES as _DATA_FEED_CATEGORIES, IGNORE_HOSTS as _DATA_IGNORE_HOSTS } from './js/dataFeeds.js';
 import { CATALOGUE as _SERIES_CATALOGUE } from './js/dataCatalogue.js';
@@ -22767,12 +22767,19 @@ async function _buildDataHealth() {
     const d = _drillBundle.data;
     if (d?.series) {
       const dates = d.dates ?? [];
-      let worst = null, worstKey = null;
+      // each leg judged on its own publisher's cadence (2026-12-03): the Fed's broad dollar index (DTWEXBGS) is published weekly, a week
+      // behind, so on a daily cadence it read the whole bundle as late while every daily leg was current
+      const LEG_CADENCE = { dxy: 5 };
+      let worst = null, worstKey = null, worstOver = -1;
       for (const [k, arr] of Object.entries(d.series)) {
         if (!Array.isArray(arr)) continue;
-        for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) { const dt = dates[i]; if (dt && (!worst || dt < worst)) { worst = dt; worstKey = k; } break; }
+        for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) {
+          const dt = dates[i], over = dt ? _dhBizDays(Date.parse(`${dt}T00:00:00Z`), Date.now()) / (LEG_CADENCE[k] ?? 1) : -1;
+          if (dt && over > worstOver) { worst = dt; worstKey = k; worstOver = over; }
+          break;
+        }
       }
-      push('drill', `Drill bundle (71 series, worst leg: ${worstKey ?? '?'})`, worst, 1);
+      push('drill', `Drill bundle (71 series, worst leg: ${worstKey ?? '?'})`, worst, LEG_CADENCE[worstKey] ?? 1);
     } else push('drill', 'Drill bundle (71 series)', null, 1, { refreshEveryH: 24 });
   } catch { push('drill', 'Drill bundle (71 series)', null, 1, { refreshEveryH: 24 }); }
 
@@ -22805,7 +22812,8 @@ async function _buildDataHealth() {
     const cv = await _getCvol();
     for (const [sid, when] of Object.entries(cv.asOf ?? {})) {
       const isSnap = sid.startsWith('CME_');
-      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : {});
+      // EVZ: Cboe retired the FX vol index family (FRED EVZCLS last printed 2025-03-11; see _getCvol). Gone at source, not late.
+      push(`cvol:${sid}`, `Implied vol · ${sid}`, when, 1, isSnap ? { kind: 'snapshot' } : sid === 'EVZCLS' ? { kind: 'retired', retiredNote: 'Cboe retired the FX vol index family; FX implied vol comes from CME CVOL' } : {});
     }
   } catch {}
 
@@ -22894,7 +22902,9 @@ async function _buildDataHealth() {
     let last = null;
     if (f.id.startsWith('store:')) last = wt[key] ? new Date(wt[key]).toISOString() : null;
     else try { const raw = await kv.get(key); if (raw) last = _dcStampOf(typeof raw === 'string' ? JSON.parse(raw) : raw); } catch {}
-    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market });
+    // retired (a bot switched off) and on-request stores (js/storeRegistry.js) are listed, never alarming
+    srcs.push({ id: `kv:${key}`, label: `${f.name} (KV ${key})`, last, cadenceDays, market,
+      ...(f.retired ? { kind: 'retired', retiredNote: f.retired } : f.onRequest ? { kind: 'manual', manualNote: f.onRequest } : {}) });
   }
 
   // the Desk Terminal time machine: judged on the last time each step WORKED, not on its run count. A capture that never succeeds has no timestamp at all, so after 20

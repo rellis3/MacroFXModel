@@ -44,4 +44,5 @@ sweeps held the CPU at 100% and the 21:00 recording failed: its browser could no
   - cmd: `start "" /belownormal /b python script.py ARGS`
   - Inside Python, first lines: `import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)`
 - Children of a below-normal process inherit it, so a launcher that fans out workers needs setting only once.
-- Never lower the live bots (signal copier, the atlas and vol bots): they trade.
+- Never lower the live bot, the signal copier: it trades. The atlas, fib, vol, motif and OI bots are switched off (owner, 2026-12-03);
+  never start one without being asked.
