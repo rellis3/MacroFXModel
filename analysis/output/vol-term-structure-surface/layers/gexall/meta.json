@@ -1,0 +1,12 @@
+{
+ "layer": "gexall",
+ "instrument": "NQ",
+ "what": "dealer gamma sign, every regime (G2 reference)",
+ "changes": "m_<line>_p<q> multipliers",
+ "fit": "walk-forward as layers.fit_cut, min 30 days per label",
+ "placebo": "labels shuffled across days",
+ "default": "off",
+ "verdict": "hurts",
+ "data_check": "layers/gex/data_check.json",
+ "forward_holdout_from": "2026-12-04 (no GEX after 2026-08-20 yet: silent)"
+}

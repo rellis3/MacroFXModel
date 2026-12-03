@@ -1,0 +1,1804 @@
+{
+ "AUDCAD": {
+  "n": 2314,
+  "flags": 18,
+  "tested": 172,
+  "hl_all": [
+   0.7779,
+   -1.2965,
+   2.6361,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    6.3187,
+    true
+   ],
+   "normal": [
+    0.9434,
+    false
+   ],
+   "high": [
+    -7.2243,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    2.7473,
+    false
+   ],
+   "normal": [
+    1.4151,
+    false
+   ],
+   "high": [
+    -4.7529,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    6.1466,
+    true
+   ],
+   "mid third": [
+    0.0,
+    false
+   ],
+   "high third": [
+    -5.0,
+    true
+   ]
+  }
+ },
+ "AUDCHF": {
+  "n": 2314,
+  "flags": 17,
+  "tested": 172,
+  "hl_all": [
+   1.2965,
+   -0.6914,
+   3.2422,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    7.551,
+    true
+   ],
+   "normal": [
+    -0.1901,
+    false
+   ],
+   "high": [
+    -4.4592,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    3.6054,
+    false
+   ],
+   "normal": [
+    -2.2814,
+    false
+   ],
+   "high": [
+    -3.1309,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    6.8736,
+    true
+   ],
+   "mid third": [
+    -2.518,
+    false
+   ],
+   "high third": [
+    -2.0223,
+    false
+   ]
+  }
+ },
+ "AUDJPY": {
+  "n": 2314,
+  "flags": 15,
+  "tested": 172,
+  "hl_all": [
+   -0.2593,
+   -2.3336,
+   1.7297,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    3.6859,
+    false
+   ],
+   "normal": [
+    -0.9039,
+    false
+   ],
+   "high": [
+    -3.0516,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.6026,
+    false
+   ],
+   "normal": [
+    -1.1893,
+    false
+   ],
+   "high": [
+    3.2081,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    3.8283,
+    false
+   ],
+   "mid third": [
+    -0.8148,
+    false
+   ],
+   "high third": [
+    -4.3115,
+    true
+   ]
+  }
+ },
+ "AUDNZD": {
+  "n": 2314,
+  "flags": 22,
+  "tested": 172,
+  "hl_all": [
+   -3.2844,
+   -5.3587,
+   -1.2522,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    1.257,
+    false
+   ],
+   "normal": [
+    -3.2505,
+    true
+   ],
+   "high": [
+    -9.2391,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.5363,
+    false
+   ],
+   "normal": [
+    -1.5296,
+    false
+   ],
+   "high": [
+    -3.2609,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    1.1364,
+    false
+   ],
+   "mid third": [
+    -1.1111,
+    false
+   ],
+   "high third": [
+    -10.9244,
+    true
+   ]
+  }
+ },
+ "AUDUSD": {
+  "n": 2314,
+  "flags": 22,
+  "tested": 172,
+  "hl_all": [
+   0.605,
+   -1.4261,
+   2.7226,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    6.4576,
+    true
+   ],
+   "normal": [
+    -0.7538,
+    false
+   ],
+   "high": [
+    -6.1265,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    3.2595,
+    false
+   ],
+   "normal": [
+    -0.9548,
+    false
+   ],
+   "high": [
+    -2.7668,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    5.8969,
+    true
+   ],
+   "mid third": [
+    -1.9934,
+    false
+   ],
+   "high third": [
+    -4.7653,
+    true
+   ]
+  }
+ },
+ "CADCHF": {
+  "n": 2314,
+  "flags": 19,
+  "tested": 172,
+  "hl_all": [
+   -1.5125,
+   -3.4572,
+   0.5618,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    -2.5896,
+    false
+   ],
+   "low": [
+    5.5152,
+    true
+   ],
+   "high": [
+    -11.2371,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    -3.6853,
+    true
+   ],
+   "low": [
+    2.6061,
+    false
+   ],
+   "high": [
+    -7.9381,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    -2.8121,
+    false
+   ],
+   "high third": [
+    -8.7057,
+    true
+   ],
+   "low third": [
+    4.4872,
+    true
+   ]
+  }
+ },
+ "CADJPY": {
+  "n": 2314,
+  "flags": 13,
+  "tested": 172,
+  "hl_all": [
+   -1.1236,
+   -2.9829,
+   0.8643,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    3.6193,
+    false
+   ],
+   "normal": [
+    -0.5895,
+    false
+   ],
+   "high": [
+    -7.4803,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.2064,
+    false
+   ],
+   "normal": [
+    -1.2326,
+    false
+   ],
+   "high": [
+    -0.2362,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    4.2576,
+    true
+   ],
+   "mid third": [
+    -1.5008,
+    false
+   ],
+   "high third": [
+    -7.2549,
+    true
+   ]
+  }
+ },
+ "CHFJPY": {
+  "n": 2314,
+  "flags": 29,
+  "tested": 172,
+  "hl_all": [
+   -5.3155,
+   -7.3898,
+   -3.2411,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -0.3012,
+    false
+   ],
+   "normal": [
+    -4.5267,
+    false
+   ],
+   "high": [
+    -11.3569,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.8072,
+    false
+   ],
+   "normal": [
+    0.9259,
+    false
+   ],
+   "high": [
+    -4.8673,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    -2.6208,
+    false
+   ],
+   "mid third": [
+    -2.8897,
+    false
+   ],
+   "high third": [
+    -10.5195,
+    true
+   ]
+  }
+ },
+ "DE30": {
+  "n": 2270,
+  "flags": 36,
+  "tested": 172,
+  "hl_all": [
+   3.7004,
+   1.7159,
+   5.7709,
+   2270
+  ],
+  "regime_hl": {
+   "normal": [
+    4.7325,
+    true
+   ],
+   "high": [
+    -3.8564,
+    true
+   ],
+   "low": [
+    12.2711,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    3.4979,
+    true
+   ],
+   "high": [
+    0.5319,
+    false
+   ],
+   "low": [
+    6.2271,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "high third": [
+    -2.445,
+    false
+   ],
+   "mid third": [
+    2.5148,
+    false
+   ],
+   "low third": [
+    11.2113,
+    true
+   ]
+  }
+ },
+ "DOW": {
+  "n": 2306,
+  "flags": 41,
+  "tested": 172,
+  "hl_all": [
+   3.2958,
+   1.3877,
+   5.2472,
+   2306
+  ],
+  "regime_hl": {
+   "high": [
+    -4.1899,
+    false
+   ],
+   "normal": [
+    3.5185,
+    true
+   ],
+   "low": [
+    13.3333,
+    true
+   ]
+  },
+  "regime_oc": {
+   "high": [
+    -0.6983,
+    false
+   ],
+   "normal": [
+    2.1296,
+    false
+   ],
+   "low": [
+    5.2941,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "high third": [
+    -3.0178,
+    false
+   ],
+   "mid third": [
+    2.352,
+    false
+   ],
+   "low third": [
+    10.7232,
+    true
+   ]
+  }
+ },
+ "EURAUD": {
+  "n": 2314,
+  "flags": 24,
+  "tested": 172,
+  "hl_all": [
+   2.4633,
+   0.5175,
+   4.624,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    7.8815,
+    true
+   ],
+   "normal": [
+    3.2778,
+    false
+   ],
+   "high": [
+    -6.6071,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.8285,
+    false
+   ],
+   "normal": [
+    0.4683,
+    false
+   ],
+   "high": [
+    -3.0357,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    6.5686,
+    true
+   ],
+   "mid third": [
+    5.6082,
+    true
+   ],
+   "high third": [
+    -6.8835,
+    true
+   ]
+  }
+ },
+ "EURCAD": {
+  "n": 2314,
+  "flags": 23,
+  "tested": 172,
+  "hl_all": [
+   2.5065,
+   0.4743,
+   4.2783,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    1.8135,
+    false
+   ],
+   "high": [
+    -3.125,
+    false
+   ],
+   "low": [
+    6.3867,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    0.7772,
+    false
+   ],
+   "high": [
+    -3.5417,
+    false
+   ],
+   "low": [
+    2.8193,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    1.2915,
+    false
+   ],
+   "low third": [
+    4.6931,
+    true
+   ],
+   "high third": [
+    -0.1506,
+    false
+   ]
+  }
+ },
+ "EURCHF": {
+  "n": 2314,
+  "flags": 19,
+  "tested": 172,
+  "hl_all": [
+   -0.5186,
+   -2.4201,
+   1.5125,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    0.3435,
+    false
+   ],
+   "high": [
+    -7.4956,
+    true
+   ],
+   "low": [
+    3.7088,
+    false
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    1.6192,
+    false
+   ],
+   "high": [
+    -4.321,
+    true
+   ],
+   "low": [
+    4.1209,
+    true
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    0.9985,
+    false
+   ],
+   "high third": [
+    -6.6887,
+    true
+   ],
+   "low third": [
+    3.5242,
+    false
+   ]
+  }
+ },
+ "EURGBP": {
+  "n": 2314,
+  "flags": 25,
+  "tested": 172,
+  "hl_all": [
+   2.204,
+   0.3025,
+   4.1919,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    8.1994,
+    true
+   ],
+   "normal": [
+    0.2884,
+    false
+   ],
+   "high": [
+    -5.4475,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    3.269,
+    true
+   ],
+   "normal": [
+    1.4418,
+    false
+   ],
+   "high": [
+    -1.1673,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    7.2856,
+    true
+   ],
+   "mid third": [
+    -0.5176,
+    false
+   ],
+   "high third": [
+    -5.3968,
+    true
+   ]
+  }
+ },
+ "EURJPY": {
+  "n": 2314,
+  "flags": 11,
+  "tested": 172,
+  "hl_all": [
+   -1.0804,
+   -3.1979,
+   0.9939,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -2.9197,
+    false
+   ],
+   "normal": [
+    3.528,
+    false
+   ],
+   "high": [
+    -4.4776,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    -0.6083,
+    false
+   ],
+   "normal": [
+    2.1898,
+    false
+   ],
+   "high": [
+    -3.7313,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    -0.5859,
+    false
+   ],
+   "mid third": [
+    1.8519,
+    false
+   ],
+   "high third": [
+    -3.668,
+    true
+   ]
+  }
+ },
+ "EURNZD": {
+  "n": 2314,
+  "flags": 11,
+  "tested": 172,
+  "hl_all": [
+   2.5065,
+   0.4743,
+   4.624,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    3.0784,
+    false
+   ],
+   "low": [
+    3.5099,
+    false
+   ],
+   "high": [
+    -0.308,
+    false
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    0.3731,
+    false
+   ],
+   "low": [
+    1.3907,
+    false
+   ],
+   "high": [
+    -2.5667,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    3.3153,
+    false
+   ],
+   "low third": [
+    3.5124,
+    false
+   ],
+   "high third": [
+    -0.0824,
+    false
+   ]
+  }
+ },
+ "EURUSD": {
+  "n": 2314,
+  "flags": 45,
+  "tested": 344,
+  "hl_all": [
+   0.9507,
+   -1.1679,
+   2.9818,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    1.2224,
+    false
+   ],
+   "low": [
+    1.8433,
+    false
+   ],
+   "high": [
+    -0.7666,
+    false
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    0.5239,
+    false
+   ],
+   "low": [
+    1.0369,
+    false
+   ],
+   "high": [
+    -0.7666,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    1.5426,
+    false
+   ],
+   "mid third": [
+    1.5152,
+    false
+   ],
+   "high third": [
+    -0.3487,
+    false
+   ]
+  }
+ },
+ "GBPAUD": {
+  "n": 2314,
+  "flags": 44,
+  "tested": 172,
+  "hl_all": [
+   -7.7355,
+   -9.7234,
+   -5.7476,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -18.2278,
+    true
+   ],
+   "normal": [
+    -5.9433,
+    true
+   ],
+   "high": [
+    3.2125,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    -6.962,
+    true
+   ],
+   "normal": [
+    -0.9269,
+    false
+   ],
+   "high": [
+    2.5535,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    -17.9353,
+    true
+   ],
+   "mid third": [
+    -2.2936,
+    false
+   ],
+   "high third": [
+    3.0641,
+    false
+   ]
+  }
+ },
+ "GBPCAD": {
+  "n": 2314,
+  "flags": 30,
+  "tested": 172,
+  "hl_all": [
+   -5.3155,
+   -7.2602,
+   -3.2411,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -9.0226,
+    false
+   ],
+   "normal": [
+    -5.3589,
+    true
+   ],
+   "high": [
+    0.7014,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    -5.1378,
+    true
+   ],
+   "normal": [
+    -1.1308,
+    false
+   ],
+   "high": [
+    1.1022,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    -7.0968,
+    true
+   ],
+   "low third": [
+    -7.6415,
+    false
+   ],
+   "high third": [
+    0.3155,
+    false
+   ]
+  }
+ },
+ "GBPCHF": {
+  "n": 2314,
+  "flags": 23,
+  "tested": 172,
+  "hl_all": [
+   0.5186,
+   -1.3829,
+   2.5065,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    4.4767,
+    true
+   ],
+   "normal": [
+    1.0511,
+    false
+   ],
+   "high": [
+    -6.5134,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    3.5939,
+    true
+   ],
+   "normal": [
+    -1.4515,
+    false
+   ],
+   "high": [
+    -1.9157,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    5.176,
+    true
+   ],
+   "mid third": [
+    0.4425,
+    false
+   ],
+   "high third": [
+    -6.1194,
+    true
+   ]
+  }
+ },
+ "GBPJPY": {
+  "n": 2314,
+  "flags": 14,
+  "tested": 172,
+  "hl_all": [
+   0.2161,
+   -1.815,
+   2.204,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -1.9359,
+    false
+   ],
+   "normal": [
+    3.2928,
+    false
+   ],
+   "high": [
+    -2.2491,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    -1.6689,
+    false
+   ],
+   "normal": [
+    -0.152,
+    false
+   ],
+   "high": [
+    1.5571,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    1.8557,
+    false
+   ],
+   "mid third": [
+    0.0,
+    false
+   ],
+   "high third": [
+    -1.8156,
+    false
+   ]
+  }
+ },
+ "GBPNZD": {
+  "n": 2314,
+  "flags": 24,
+  "tested": 172,
+  "hl_all": [
+   1.5557,
+   -0.4754,
+   3.5026,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    3.4553,
+    false
+   ],
+   "low": [
+    1.625,
+    false
+   ],
+   "high": [
+    -2.0755,
+    false
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    1.4228,
+    false
+   ],
+   "low": [
+    2.125,
+    false
+   ],
+   "high": [
+    -1.1321,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    7.9032,
+    true
+   ],
+   "low third": [
+    0.2352,
+    false
+   ],
+   "high third": [
+    -2.4564,
+    false
+   ]
+  }
+ },
+ "GBPUSD": {
+  "n": 2314,
+  "flags": 48,
+  "tested": 344,
+  "hl_all": [
+   2.0743,
+   0.0432,
+   4.1065,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    5.6235,
+    true
+   ],
+   "normal": [
+    1.6613,
+    false
+   ],
+   "high": [
+    -2.3979,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    2.2005,
+    false
+   ],
+   "normal": [
+    0.4823,
+    false
+   ],
+   "high": [
+    0.6217,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    6.8627,
+    true
+   ],
+   "mid third": [
+    0.7092,
+    false
+   ],
+   "high third": [
+    -3.5616,
+    false
+   ]
+  }
+ },
+ "GOLD": {
+  "n": 2303,
+  "flags": 73,
+  "tested": 344,
+  "hl_all": [
+   3.1915,
+   1.1062,
+   5.0586,
+   2303
+  ],
+  "regime_hl": {
+   "low": [
+    12.8821,
+    true
+   ],
+   "normal": [
+    4.0816,
+    true
+   ],
+   "high": [
+    -3.8462,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    4.1485,
+    false
+   ],
+   "normal": [
+    3.154,
+    true
+   ],
+   "high": [
+    0.8475,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    9.1922,
+    true
+   ],
+   "mid third": [
+    4.902,
+    true
+   ],
+   "high third": [
+    -3.6585,
+    true
+   ]
+  }
+ },
+ "NQ": {
+  "n": 2306,
+  "flags": 50,
+  "tested": 344,
+  "hl_all": [
+   2.3851,
+   0.4326,
+   4.4232,
+   2306
+  ],
+  "regime_hl": {
+   "normal": [
+    3.9139,
+    true
+   ],
+   "high": [
+    -3.6855,
+    false
+   ],
+   "low": [
+    9.5745,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    0.4892,
+    false
+   ],
+   "high": [
+    1.1057,
+    false
+   ],
+   "low": [
+    2.5532,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "high third": [
+    -2.7943,
+    false
+   ],
+   "mid third": [
+    3.3951,
+    false
+   ],
+   "low third": [
+    6.9155,
+    true
+   ]
+  }
+ },
+ "NZDCAD": {
+  "n": 2314,
+  "flags": 13,
+  "tested": 172,
+  "hl_all": [
+   0.0864,
+   -1.9879,
+   2.1175,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    3.211,
+    false
+   ],
+   "normal": [
+    -0.1927,
+    false
+   ],
+   "high": [
+    -3.9961,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    2.4246,
+    false
+   ],
+   "normal": [
+    -1.0597,
+    false
+   ],
+   "high": [
+    -0.6823,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    3.3333,
+    false
+   ],
+   "mid third": [
+    1.1218,
+    false
+   ],
+   "high third": [
+    -5.0685,
+    true
+   ]
+  }
+ },
+ "NZDJPY": {
+  "n": 2314,
+  "flags": 14,
+  "tested": 172,
+  "hl_all": [
+   -2.2472,
+   -4.3658,
+   -0.1718,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    -2.1173,
+    false
+   ],
+   "normal": [
+    -2.2066,
+    false
+   ],
+   "high": [
+    -2.4409,
+    false
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    1.7915,
+    false
+   ],
+   "normal": [
+    -0.7981,
+    false
+   ],
+   "high": [
+    3.0709,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    -2.3627,
+    false
+   ],
+   "mid third": [
+    -2.6245,
+    false
+   ],
+   "high third": [
+    -1.7766,
+    false
+   ]
+  }
+ },
+ "NZDUSD": {
+  "n": 2315,
+  "flags": 25,
+  "tested": 172,
+  "hl_all": [
+   1.9222,
+   -0.2376,
+   3.9093,
+   2315
+  ],
+  "regime_hl": {
+   "low": [
+    7.625,
+    true
+   ],
+   "normal": [
+    0.9415,
+    false
+   ],
+   "high": [
+    -5.1383,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    2.5,
+    false
+   ],
+   "normal": [
+    0.1487,
+    false
+   ],
+   "high": [
+    -2.9644,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    7.0131,
+    true
+   ],
+   "mid third": [
+    2.3962,
+    false
+   ],
+   "high third": [
+    -5.7307,
+    true
+   ]
+  }
+ },
+ "SPX500": {
+  "n": 2306,
+  "flags": 37,
+  "tested": 172,
+  "hl_all": [
+   2.6019,
+   0.4337,
+   4.8146,
+   2306
+  ],
+  "regime_hl": {
+   "normal": [
+    2.7482,
+    false
+   ],
+   "high": [
+    -3.0758,
+    false
+   ],
+   "low": [
+    10.5428,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    2.305,
+    false
+   ],
+   "high": [
+    1.3591,
+    false
+   ],
+   "low": [
+    3.6534,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    1.9824,
+    false
+   ],
+   "low third": [
+    8.2324,
+    true
+   ],
+   "high third": [
+    -2.6909,
+    false
+   ]
+  }
+ },
+ "UK100": {
+  "n": 2255,
+  "flags": 22,
+  "tested": 172,
+  "hl_all": [
+   1.4856,
+   -0.5987,
+   3.5698,
+   2255
+  ],
+  "regime_hl": {
+   "normal": [
+    1.9559,
+    false
+   ],
+   "low": [
+    12.0818,
+    true
+   ],
+   "high": [
+    -7.0833,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    1.655,
+    false
+   ],
+   "low": [
+    3.9033,
+    false
+   ],
+   "high": [
+    -2.5,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "mid third": [
+    3.0303,
+    false
+   ],
+   "high third": [
+    -5.8426,
+    true
+   ],
+   "low third": [
+    7.8005,
+    true
+   ]
+  }
+ },
+ "US2000": {
+  "n": 2306,
+  "flags": 35,
+  "tested": 172,
+  "hl_all": [
+   3.3825,
+   1.2576,
+   5.4217,
+   2306
+  ],
+  "regime_hl": {
+   "normal": [
+    3.4173,
+    true
+   ],
+   "low": [
+    12.475,
+    true
+   ],
+   "high": [
+    -3.2468,
+    false
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    -0.3597,
+    false
+   ],
+   "low": [
+    5.8882,
+    true
+   ],
+   "high": [
+    -2.2367,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "high third": [
+    -3.2623,
+    false
+   ],
+   "low third": [
+    9.9515,
+    true
+   ],
+   "mid third": [
+    2.8044,
+    false
+   ]
+  }
+ },
+ "USDCAD": {
+  "n": 2314,
+  "flags": 26,
+  "tested": 172,
+  "hl_all": [
+   2.4633,
+   0.3446,
+   4.624,
+   2314
+  ],
+  "regime_hl": {
+   "normal": [
+    2.4262,
+    false
+   ],
+   "high": [
+    -5.9006,
+    true
+   ],
+   "low": [
+    7.0781,
+    true
+   ]
+  },
+  "regime_oc": {
+   "normal": [
+    3.1646,
+    true
+   ],
+   "high": [
+    -2.381,
+    false
+   ],
+   "low": [
+    1.7554,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "high third": [
+    -3.9496,
+    true
+   ],
+   "mid third": [
+    2.6235,
+    false
+   ],
+   "low third": [
+    5.929,
+    true
+   ]
+  }
+ },
+ "USDCHF": {
+  "n": 2314,
+  "flags": 20,
+  "tested": 172,
+  "hl_all": [
+   -1.1668,
+   -3.199,
+   0.9939,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    5.8704,
+    true
+   ],
+   "normal": [
+    -1.1443,
+    false
+   ],
+   "high": [
+    -10.3873,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    3.7112,
+    true
+   ],
+   "normal": [
+    -1.6418,
+    false
+   ],
+   "high": [
+    -1.7606,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    2.4184,
+    false
+   ],
+   "mid third": [
+    1.1561,
+    false
+   ],
+   "high third": [
+    -7.708,
+    true
+   ]
+  }
+ },
+ "USDJPY": {
+  "n": 2314,
+  "flags": 21,
+  "tested": 172,
+  "hl_all": [
+   -3.2411,
+   -5.2301,
+   -1.21,
+   2314
+  ],
+  "regime_hl": {
+   "low": [
+    0.3303,
+    false
+   ],
+   "normal": [
+    -4.232,
+    false
+   ],
+   "high": [
+    -6.1667,
+    true
+   ]
+  },
+  "regime_oc": {
+   "low": [
+    -0.0661,
+    false
+   ],
+   "normal": [
+    -0.7837,
+    false
+   ],
+   "high": [
+    -2.6667,
+    false
+   ]
+  },
+  "vol4w_hl": {
+   "low third": [
+    -1.346,
+    false
+   ],
+   "mid third": [
+    -0.8532,
+    false
+   ],
+   "high third": [
+    -7.7931,
+    true
+   ]
+  }
+ }
+}

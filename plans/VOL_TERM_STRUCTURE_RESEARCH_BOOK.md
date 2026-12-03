@@ -2094,3 +2094,58 @@ after 2026-12-03 has been looked at).
 - Cost: local, about 30 minutes.
 
 **Order proposed:** R1 → R2 (the layer R1 points to) → G1 → I1. Each waits for the owner's go.
+
+### §27 outcomes (run 2026-12-03, owner go "Start them all"). R1 tool check + market finding; R2, G1, I1 market findings, exploratory
+
+**R1, the residual check** (`r1_residuals.py`, `tables/r1_residuals_<I>.json`, `r1_residuals_summary.json`; Forecast
+lines 2018-01 → 2026-12-02, QLIKE lines beside them for the four). Measure: how often the day beat the p50 line, minus
+50 (in points), with a 95% session-bootstrap range; a cut is "off" only if the range excludes 0 and both halves
+(2018-22, 2023-26) agree.
+- **Calm regime = the lines are too narrow.** HL beyond p50 on low-regime days: gold +12.9 (both halves +12 / +15), NQ
+  +9.6, GBPUSD +5.6, EURUSD +1.8 (not off). All 34: median +5.6, positive in 28/34, off in 20/34.
+- **High regime = slightly too wide:** gold −3.8, NQ −3.7; all 34 median −4.3, positive in 2/34, off in 18/34.
+- Mondays after a small weekend gap too wide (−8 to −9 on HL in all four); NFP / CPI days too narrow (+10 to +19 on
+  HL for NQ and gold); Thursdays a little narrow.
+- **The QLIKE lines mostly don't have the regime bias** (EURUSD, GBPUSD and gold low-regime within ±2; NQ still +7):
+  per-line sigma models already absorb most of it.
+- Flags: 45-73 of 344 levels per instrument, far above chance (about 4). Intraday shares: on calm days NY makes
+  +2 to +3 points more of the range than usual, Asia less.
+
+**R2, the cut layers** (`layers.py` combiner, `layer_cuts.py` → `layers/calm|weekday|event/`). Walk-forward
+multiplier per line, quantile and label (3 years before each of 13 blocks), placebo with shuffled labels, scored by
+pinball loss (the proper score for a quantile line) over HL, O-H, O-L, |O-C| × p50/p75/p90.
+- `calm`: fixes what R1 saw on the line it saw it on: on calm test days HL beyond p50 goes gold 64.5% → 54.7%, NQ
+  59.7% → 54.0%; HL p50 pinball −1.5% (gold), −1.0% (NQ). But over all 12 lines it is **no clear change** on all four
+  (+0.06 to +0.33%, ranges cover 0): the tails and the O-L / |O-C| lines get worse. v1 (one median multiplier for all
+  quantiles) and v2 (one per quantile) give the same picture.
+- `weekday`, `event`: no clear change (gold `event` hurts, +0.5%).
+- Placebos are worse than the real layers each time (+0.4 to +1.0%), so the cuts hold some information, not enough to
+  beat the base out of sample. With/without (`layers/combined_<I>.json`): the stack of all three is worse than any one
+  alone (+0.5 to +1.1%); every layer marked redundant.
+- **Reading:** the calm-day bias is real and broad, but a walk-forward multiplier on the Forecast lines is too noisy
+  to fix it (calm days cluster by year: gold had 3-9 a year in 2020, 2024, 2025). The QLIKE per-line lines already
+  fix most of it. Candidate for the forward holdout only: `calm` on HL p50, gold and NQ.
+
+**G1, dealer gamma for NQ** (`layer_gex.py`, `layers/gex/data_check.json`). Data check: **point in time** (OI of
+CME trade date D used from the London session D + 2 business days; no future date found), but **thin**: 2020-09-04 →
+2026-08-20, about 130 dates a year, 877 London sessions with GEX, only 211 calm, 38 calm and short gamma. Layer `gex`
+(calm only) acts on 113 test days and is **worse** there (+1.9%, range +0.1 to +3.9); the all-regime reference
+`gexall` is worse too (+1.0%). With/without vs `calm`: redundant. **Verdict: underpowered.** More data needs a paid
+Databento pull (not done, ask first).
+
+**I1, intraday momentum** (`i1_intraday_momentum.py`, `tables/i1_momentum_<I>.json`, direction layer `layers/i1/`).
+Windows in New York time (follow DST), signal from the bar before the window, entry at the window's first bid/ask
+open, net of spread. Data 2017-03 → 2026-12-02, bid/ask seam with the forward download exact (0 difference).
+- **FX: the effect is there but smaller than the spread.** Last 30 minutes in the rest-of-day direction 52% (EURUSD,
+  GBPUSD), +0.4 / +0.7 bp gross (ranges above 0); placebo window 48-49%, gross ≈ 0 (vanishes, as it should). Spread
+  1.3 bp → net −0.8 / −1.0 bp.
+- **Gold: nothing** (51%, gross +0.1 bp; spread 1.7 bp).
+- **NQ: only in the high regime** (as Baltussen et al.): 54% in direction, +3.8 bp gross on high-regime days, nothing
+  in low / normal; spread 0.43 bp. Walk-forward L3 (size + vol state + regime): 699 test days, **+1.9 bp net per
+  trade (range −0.4 to +4.3), 8/13 blocks positive, both halves positive (+4.4 / +0.2)**. Placebo flat. Exploratory,
+  range covers 0: **candidate for the forward holdout**, not a result.
+- 3-day reversal: NQ after a large rest-of-day move −13.8 bp over the next 3 days (range covers 0); FX / gold nothing.
+
+**Forward holdout (from 2026-12-04), pre-registered here:** (1) `calm` on HL p50 for gold and NQ: beyond-p50 nearer
+50% than the base on calm days; (2) I1 NQ L3 (`layers/i1/NQ.csv` `trade_L3`): mean net > 0 over the first 120 traded
+days. Nothing else is promoted. All layers default off.

@@ -1,0 +1,26 @@
+{
+ "layer": "i1",
+ "type": "direction (never changes the lines)",
+ "what": "intraday momentum into each market's close (Gao et al. 2014; Baltussen et al. 2021)",
+ "windows_et": {
+  "NQ": [
+   "15:30",
+   "16:00"
+  ],
+  "GOLD": [
+   "13:00",
+   "13:30"
+  ],
+  "EURUSD": [
+   "14:30",
+   "15:00"
+  ],
+  "GBPUSD": [
+   "14:30",
+   "15:00"
+  ]
+ },
+ "columns": "rod_bp (rest-of-day move), side (+1 long / -1 short), pred_L1..L3 (walk-forward predicted net bp), trade_L3 (side if pred_L3 > 0 else 0)",
+ "default": "off",
+ "forward_holdout_from": "2026-12-04"
+}
