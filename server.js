@@ -3455,7 +3455,8 @@ app.use((req, res, next) => {
   const send = res.json.bind(res);
   res.json = body => {
     try {
-      if (res.statusCode < 500 || body) {
+      // a refused request (401/403/404: the caller, not the engine) is not recorded; an engine error (5xx) is
+      if (res.statusCode < 400 || res.statusCode >= 500) {
         const now = Date.now(), it = _coreEngineQ(key, body, now);
         _coreEngineLast.set(key, { at: new Date(now).toISOString(), status: it.status, asOf: _coreAsOf(body), quality: _coreQSummarise({ [key]: it }, { now }) });
       }
@@ -22747,13 +22748,40 @@ app.get('/api/core/quality', async (_req, res) => {
     }
     // the wrapped engines: the check recorded on the last answer each route served (since this restart; an engine nobody has asked for is not listed)
     const engines = Object.fromEntries([..._coreEngineLast.entries()].map(([k, v]) => [k, { ...v.quality, asOf: v.asOf, lastServed: v.at, layer: _CORE_ENGINES[k]?.layer ?? null }]));
+    let engineHistory = {}; try { engineHistory = JSON.parse((await kv.get(_CORE_ENG_KV)) ?? '{}') ?? {}; } catch { engineHistory = {}; }
+    for (const [k, h] of Object.entries(engineHistory)) if (!engines[k] && h.length) { const last = h.at(-1); engines[k] = { status: last.status, issues: last.issues.map(t => ({ key: k, id: 'day', status: t.split(' ')[0], why: t })), fromSweepDay: last.day, layer: _CORE_ENGINES[k]?.layer ?? null }; }
     const status = Object.values(datasets).reduce((w, d) => (rank[d.status] > rank[w] ? d.status : w), 'pass');
     const engineStatus = Object.values(engines).reduce((w, d) => (rank[d.status] > rank[w] ? d.status : w), 'pass');
-    res.json({ ok: true, checkedAt: new Date().toISOString(), status, datasets, history, engines, engineStatus,
+    res.json({ ok: true, checkedAt: new Date().toISOString(), status, datasets, history, engines, engineStatus, engineHistory: Object.fromEntries(Object.entries(engineHistory).map(([k, h]) => [k, h.slice(-14).map(x => ({ day: x.day, status: x.status }))])),
       engineNote: 'Wrapped engines (js/core/engines.js): maths unchanged; quality reported, never withheld. Listed once a reader has asked for them since the last restart.',
       rules: 'pass = used as is; warn = used, flagged with the reason; fail = withheld (null in data, the reason here). A big real move only warns. Plain code, no model call.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// THE ENGINE SWEEP (2026-12-03 night, owner: "get all the layers built so we can see the issues"): every wrapped engine is asked once, one at a time,
+// every 6 hours (+ 25 min after boot), so its quality shows on /api/core/quality even when no page has opened it since the restart. The tap records
+// each answer; the sweep keeps one summary per engine per London day (worst status, its issues) in KV core_engine_quality_v1 (30 days), so a restart
+// does not blank the record. Reads only (self-fetch through localhost, one engine at a time, 3 s apart).
+const _CORE_ENG_KV = 'core_engine_quality_v1';
+let _coreSweepBusy = false;
+async function _coreEngineSweep() {
+  if (_coreSweepBusy || !_coreTapOn) return;
+  _coreSweepBusy = true;
+  try {
+    for (const e of Object.values(_CORE_ENGINES)) { await _dpFetchFeed({ path: e.path.replace(/^\/api\//, ''), timeoutMs: 120_000 }); await new Promise(r => setTimeout(r, 3000)); }
+    const day = _dpLondonDate(Date.now()), rank = { pass: 0, warn: 1, fail: 2 };
+    let hist = {}; try { hist = JSON.parse((await kv.get(_CORE_ENG_KV)) ?? '{}') ?? {}; } catch { hist = {}; }
+    for (const [k, v] of _coreEngineLast) {
+      const h = (hist[k] ??= []), prev = h.at(-1)?.day === day ? h.pop() : null;
+      const worse = prev && rank[prev.status] > rank[v.status];
+      h.push({ day, status: worse ? prev.status : v.status, issues: [...new Set([...(prev?.issues ?? []), ...(v.quality?.issues ?? []).map(i => `${i.status} ${i.id}: ${i.why}`)])].slice(0, 6) });
+      hist[k] = h.slice(-30);
+    }
+    await kv.put(_CORE_ENG_KV, JSON.stringify(hist));
+    console.log(`[core-sweep] ${_coreEngineLast.size} engines checked`);
+  } finally { _coreSweepBusy = false; }
+}
+svcInterval('coreEngineSweep', () => _coreEngineSweep().catch(e => console.warn('[core-sweep]', e.message)), 6 * 3600_000);
+svcTimeout('coreEngineSweep', () => _coreEngineSweep().catch(e => console.warn('[core-sweep]', e.message)), 25 * 60_000);
 // GET /api/core/e/:key: a wrapped engine's answer in the core envelope (js/core/engines.js wrap; data = the engine's own payload, unchanged).
 // Reads the engine's own route once (a self-fetch, on request only: pages and the desk keep reading the engine's route, which the tap above checks).
 app.get('/api/core/e/:key', async (req, res) => {

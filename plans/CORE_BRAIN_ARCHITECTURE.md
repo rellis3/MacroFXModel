@@ -141,7 +141,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 
 ### Wrapped engines (2026-12-03, like for like)
 
-Owner: "like for like ... just migrate it to the brand new architecture". Every engine below is registered on its layer with its maths, inputs and output unchanged (js/core/engines.js). Its own route is tapped (server.js), so every page, Helix, Jarvis and the desk read through the registry and each answer gets the quant check (reported on /api/core/quality and the Core Brain page, never withheld). Envelope at /api/core/e/<key>. Status: adopted (wrapped). Next for each: move its raw inputs onto layer 1 datasets, one at a time.
+Owner: "like for like ... just migrate it to the brand new architecture". Every engine below (66) is registered on its layer with its maths, inputs and output unchanged (js/core/engines.js). Its own route is tapped (server.js), so every page, Helix, Jarvis and the desk read through the registry and each answer gets the quant check (reported on /api/core/quality and the Core Brain page, never withheld). Envelope at /api/core/e/<key>. Status: adopted (wrapped). Next for each: move its raw inputs onto layer 1 datasets, one at a time.
 
 | Engine | Layer | What | Route (tapped) |
 |---|---|---|---|
@@ -191,6 +191,26 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `daily-brief` | 5 | Daily brief | /api/daily-brief |
 | `morning-brief` | 5 | Morning brief | /api/morning-brief |
 | `desk-pack` | 5 | Desk Pack (the desk run’s inputs) | /api/desk-pack |
+| `desk-bias-process` | 4 | Desk bias process (V1 against V2, rechecks) | /api/desk-bias-process |
+| `global-read` | 4 | Global read (the world axis) | /api/global-read |
+| `hedge-today` | 4 | Hedge today (session hedge card) | /api/hedge-today |
+| `trade-watch` | 4 | Trade Watch | /api/trade-watch |
+| `weekmap` | 4 | The week, scored | /api/weekmap |
+| `helix-bundle` | 5 | H.E.L.I.X. bundle (what each broadcast reads) | /api/helix/bundle |
+| `helix-week` | 5 | H.E.L.I.X. week | /api/helix/week |
+| `helix-week-ahead` | 5 | H.E.L.I.X. week ahead | /api/helix/week-ahead |
+| `helix-factcheck` | 5 | H.E.L.I.X. fact check | /api/helix/factcheck |
+| `newsletter` | 5 | Newsletter (the issues sent) | /api/newsletter/archive |
+| `desk-run` | 5 | Desk run (the desk’s written call) | /api/desk-run |
+| `desk-weekly` | 5 | Desk weekly | /api/desk-weekly |
+| `desk-news` | 5 | Desk news | /api/desk-news |
+| `news-channel` | 5 | News channel | /api/news-channel |
+| `helix-scorecard` | 6 | H.E.L.I.X. track record | /api/helix/scorecard |
+| `analyst-scorecard` | 6 | Analyst track record | /api/analyst-scorecard |
+| `forecast-scorecard` | 6 | Forecast track record | /api/forecast-scorecard |
+| `desk-bias-record` | 6 | Desk bias track record | /api/desk-bias-record |
+| `news-outcome` | 6 | News outcome record | /api/news-outcome |
+| `data-health` | 6 | Data health board (every source on its own cadence) | /api/data-health |
 
 Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
 
