@@ -88,7 +88,7 @@ class Book:
         return unpriced if len(unpriced) == 1 else []
 
     # ── mutations ──────────────────────────────────────────────────────
-    def apply(self, events, msg_id, posted_utc):
+    def apply(self, events, msg_id, posted_utc, hold_on_target=None):
         """Apply one message's events. Returns a list of transitions:
         (action, order, detail) with action in place/cancel/close/warn."""
         out = []
@@ -110,6 +110,10 @@ class Book:
                     if k == 'cancel' and o['status'] == 'expired':
                         continue                 # already cancelled by its own cancel-at time
                     reason = ev.get('reason') or ('channel cancel' if k == 'cancel' else 'channel close')
+                    if k == 'close' and reason == 'target hit' and hold_on_target and hold_on_target(o):
+                        # his "target hit" is for followers on the set-and-forget TP: we hold for his CLOSE
+                        out.append(('hold', o, reason))
+                        continue
                     self._end(o, 'cancelled' if k == 'cancel' else 'closed', posted_utc, reason)
                     out.append((k, o, reason))
             elif k == 'review':

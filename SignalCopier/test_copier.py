@@ -536,6 +536,58 @@ def test_catch_up_rereads_a_message_the_old_parser_missed():
     assert len([o for o in cp.book.orders.values() if o["msg_id"] == 11140]) == 4
 
 
+HOLD_MSG = ("SELL GBPJPY now at 211.20\nStop loss (SL) 211.60\n"
+            "Hold option (recommended): no TP set, hold until I post the close\n"
+            "Set and forget option: TP 210.80 (1:1)")
+
+
+def test_target_hit_is_ignored_on_the_hold_option():
+    """3 Dec 2026: with Set-and-forget TP off, his "Target hit" (meant for the 1:1 TP followers)
+    closed our hold-option trades. Now we hold for his CLOSE; Signal Outcomes score the hold too."""
+    now = datetime.now(timezone.utc)
+    cp, _ = make()
+    cp.on_message(701, HOLD_MSG, now)
+    cp.on_message(702, "\u2705 Target hit on the GBPJPY SELL from 211.20", now + timedelta(minutes=30))
+    assert statuses(cp)["701:0"] == "open" and cp.book.orders["701:0"]["status"] == "open"
+    assert cp.broker.serialize_open_positions(), "position must stay open"
+    assert cp.decisions[-1]["status"] == "kept" and "holding for his CLOSE" in cp.decisions[-1]["reason"]
+    assert not cp.signals["701:0"].get("close_ts")
+    cp.on_message(703, "CLOSE the GBPJPY SELL from 211.20, done for the day", now + timedelta(hours=2))
+    assert statuses(cp)["701:0"] == "closed" and not cp.broker.serialize_open_positions()
+    # with Set-and-forget TP on, his target hit closes it as before
+    cp2, _ = make({"use_set_and_forget_tp": True})
+    cp2.on_message(701, HOLD_MSG, now)
+    cp2.on_message(702, "\u2705 Target hit on the GBPJPY SELL from 211.20", now + timedelta(minutes=30))
+    assert statuses(cp2)["701:0"] == "closed"
+    # "stopped out" still closes a hold-option trade
+    cp3, _ = make()
+    cp3.on_message(701, HOLD_MSG, now)
+    cp3.on_message(702, "\u274c GBPJPY SELL from 211.20 stopped out", now + timedelta(minutes=30))
+    assert statuses(cp3)["701:0"] == "closed"
+
+
+class _Info:
+    trade_tick_value, trade_tick_size, volume_min = 50.0, 1.0, 0.01
+
+
+class _SizeData:
+    class mt5:
+        @staticmethod
+        def symbol_info(sym):
+            return _Info()
+
+
+def test_allow_min_lot_takes_the_minimum_on_a_small_account():
+    """Risk 0.25% of 10,000 = 25; 0.01 lot over a 100-point stop at 50/point risks 50 (2x)."""
+    cp, _ = make({"risk_pct": 0.25})
+    cp.data = _SizeData()
+    lots, why = cp._size("NAS100", 100.0)
+    assert lots == 0 and "account too small" in why
+    cp.cfg["allow_min_lot"] = True
+    lots, why = cp._size("NAS100", 100.0)
+    assert lots == 0.01 and "2.0× the 25.00 target" in why and "Allow min lot" in why
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for f in fns:

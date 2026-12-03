@@ -83,6 +83,8 @@ DEFAULT_CFG = {
     "max_spread_r": 0.20,           # skip if the spread is more than this fraction of the stop distance (live: real MT5 spread)
     "limit_through": "market",      # limit already traded through (better price): "market" = take it now, "skip"
     "use_set_and_forget_tp": False, # his "Set and forget option: TP …" -- off = hold for his close, as he recommends
+                                    # (and his "Target hit" on such a trade is ignored: we hold for his CLOSE)
+    "allow_min_lot": False,         # take the broker's minimum lot even when it risks more than Risk % (small account)
     "catchup_on_start": True,       # at start, read the topic back to the session start for messages missed while off
     "tg_poll_secs": 60,             # also read the topic's newest messages this often: Telegram's push can go quiet
     "tg_chat": DEFAULT_CHAT,
@@ -377,7 +379,7 @@ class Copier:
             return
         self.book.seen[key] = sig
         self.dirty["state"] = True
-        trans = self.book.apply(events, msg_id, posted.astimezone(timezone.utc))
+        trans = self.book.apply(events, msg_id, posted.astimezone(timezone.utc), self.holds_on_target)
         if catchup is not None:
             return self.apply_missed(trans, catchup)
         self.apply(trans, execute)
@@ -410,6 +412,9 @@ class Copier:
         per-signal alert, and waits on the page for "Send to MT5"."""
         now = _now()
         for action, o, detail in transitions:
+            if action == "hold":
+                self._hold(o, detail)
+                continue
             if action == "warn":
                 self.alert(f"⚠️ (caught up) {detail}")
                 continue
@@ -441,8 +446,29 @@ class Copier:
         if transitions:
             self.dirty["state"] = True
 
+    def holds_on_target(self, o) -> bool:
+        """His "Target hit" on a trade posted with "Hold option (recommended): no TP
+        set" and a "Set and forget option: TP …" is news for the set-and-forget
+        followers. With Set-and-forget TP off we are on the hold option, so we keep
+        the trade for his CLOSE (or the SL). A trade with a real TP, or no 1:1
+        option, still closes on it."""
+        return (not self.cfg.get("use_set_and_forget_tp") and o.get("tp") is None
+                and o.get("tp_option") is not None)
+
+    def _hold(self, o, detail, execute=True):
+        if not execute:                          # history replay: the book keeps it open, nothing to log
+            return
+        why = (f"he reports his 1:1 set-and-forget target hit — holding for his CLOSE or the SL "
+               f"(Set-and-forget TP is off)")
+        self.decide(o, "kept", why)
+        if (self.execs.get(o["id"]) or {}).get("status") in LIVE_EXEC:
+            self.alert(f"ℹ️ {o['side']} {o['symbol']} from {o.get('entry')}: {why}")
+
     def apply(self, transitions, execute=True):
         for action, o, detail in transitions:
+            if action == "hold":
+                self._hold(o, detail, execute)
+                continue
             if action == "warn":
                 if execute:                      # history replays log, they don't alert
                     self.alert(f"⚠️ {detail}")
@@ -615,6 +641,8 @@ class Copier:
         lots, why = self._size(pair, abs(px - o["sl"]) if as_market else risk_dist)
         if not lots:
             return self._skip(o, why)
+        if why:
+            self.decide(o, "note", why)
 
         tp = o.get("tp")
         if tp is None and cfg.get("use_set_and_forget_tp") and o.get("tp_option") is not None:
@@ -680,8 +708,12 @@ class Copier:
             vmin = getattr(info, "volume_min", 0.01) or 0.01
             if lots < vmin:
                 if vmin * per_lot > 1.5 * risk_money:
-                    return 0, (f"min lot {vmin} risks {vmin * per_lot:.2f} > 1.5× the "
-                               f"{risk_money:.2f} target — account too small for this stop")
+                    if not cfg.get("allow_min_lot"):
+                        return 0, (f"min lot {vmin} risks {vmin * per_lot:.2f} > 1.5× the "
+                                   f"{risk_money:.2f} target — account too small for this stop")
+                    return vmin, (f"min lot {vmin} risks {vmin * per_lot:.2f}, "
+                                  f"{vmin * per_lot / risk_money:.1f}× the {risk_money:.2f} target "
+                                  f"(Allow min lot is on)")
                 lots = vmin
             return round(lots, 2), None
         try:
@@ -1182,7 +1214,7 @@ def replay_history(cp: Copier, messages, record=True):
                     rep[k + "s"] += 1
                 elif k == "review":
                     rep["unparsed"].append({"msg_id": mid, "t": int(posted.timestamp()), "text": e["text"][:600]})
-            for action, o, detail in book.apply(events, mid, posted):
+            for action, o, detail in book.apply(events, mid, posted, cp.holds_on_target):
                 if action == "warn" and "no matching live order" in (detail or "") and not cp.ignored(detail.split(" @ ")[0].split()[-1]):
                     rep["unmatched"].append({"msg_id": mid, "t": int(posted.timestamp()), "detail": detail})
                 cp.apply([(action, o, detail)], execute=False)
