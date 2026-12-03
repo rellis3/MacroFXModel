@@ -78,6 +78,25 @@ const nodeSay = s => SAY_LABEL[s?.key] ?? String(s?.label ?? '').replace(/\s*\(.
 const PAIR_SAY = { EURUSD: 'euro-dollar', GBPUSD: 'sterling', USDJPY: 'dollar-yen', AUDUSD: 'the Australian dollar', NZDUSD: 'the New Zealand dollar', USDCAD: 'dollar-Canada', USDCHF: 'dollar-Swiss franc', GOLD: 'gold', NQ: 'the Nasdaq', SPX500: 'the S&P 500', WTI: 'oil', COPPER: 'copper', BTC: 'bitcoin' };
 const CCY_SAY = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', CHF: 'the Swiss franc', CAD: 'the Canadian dollar', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CNY: 'the Chinese yuan' };
 const CCY_NAME = { USD: 'US', EUR: 'euro area', GBP: 'UK', JPY: 'Japanese', CHF: 'Swiss', CAD: 'Canadian', AUD: 'Australian', NZD: 'New Zealand' };
+/**
+ * CORE BRAIN (2026-12-03): the core central-bank pricing store (/api/core/cb-pricing, js/core/cbPricing.js) in the shape the priced facts and the weekly
+ * look-back read: { ok, asOf, core: true, banks: { CCY: { source, policy, asOf, m12: { bp, date }, path: { meetings: [{ date, stepBp, cumBp, rate, probMove,
+ * direction }] } } } }. Every priced bank carries its meeting path (the old /api/cb-expectations solve had one for the ECB, BoE and BoJ only); the chance of
+ * a move is |step| / 25bp, capped at 100%, as the old solve counted it. null when the core is down: the facts are then left out, never read from the old feed.
+ */
+export function cbFromCore(core) {
+  const banks = core?.ok !== false ? core?.data?.banks : null;
+  if (!banks || typeof banks !== 'object') return null;
+  const out = {};
+  for (const [c, b] of Object.entries(banks)) {
+    if (b?.status !== 'priced') continue;
+    const meetings = (b.meetings ?? []).filter(m => m && fin(m.stepBp)).map(m => ({ date: m.date, stepBp: m.stepBp, cumBp: m.cumBp ?? null, rate: m.rate ?? null,
+      probMove: Math.round(Math.min(1, Math.abs(m.stepBp) / 25) * 100) / 100, direction: Math.abs(m.stepBp) < 2 ? 'none' : m.stepBp > 0 ? 'hike' : 'cut' }));
+    out[c] = { source: b.source?.label ?? null, policy: fin(b.policy) ? b.policy : null, asOf: b.source?.asOf ?? null, m12: fin(b.m12?.bp) ? { bp: b.m12.bp, date: b.m12.date ?? null } : null, path: meetings.length ? { meetings } : null };
+  }
+  return { ok: true, asOf: core.asOf ?? null, core: true, banks: out };
+}
+
 const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
 const CTRY_CCY = { US: 'USD', EU: 'EUR', EZ: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', CH: 'CHF', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CN: 'CNY', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR' };
 
@@ -421,17 +440,21 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   const sumAll = /ALL: (\d+) releases[^.]*\. 30 min: moved as expected (\d+)% of (\d+), priced in (\d+)% of (\d+) clear surprises/.exec(String(rr?.summaryText ?? ''));
   if (sumAll && (weekly || flash)) push(flash ? 'release' : 'news', 'rx-summary', `Across the ${sumAll[1]} releases on the desk's record, the first half hour moved the way past surprises suggest ${sumAll[2]} percent of the time, and in ${sumAll[4]} percent of ${sumAll[5]} clear surprises the move looked already priced in.`, '/api/release-reactions (summary)', raw.rr?.lastRun?.at ?? null);
 
-  // WHAT IS PRICED (question 4): rates paths, implied vol, positioning
-  const banks = raw.cb?.banks ?? {};
+  // WHAT IS PRICED (question 4): rates paths, implied vol, positioning. The path-* and m12-* facts read the core pricing store (cbFromCore, 2026-12-03).
+  const cbv = cbFromCore(raw.core), banks = cbv?.banks ?? {};
+  if (!cbv) missing.push('priced: the core central-bank pricing store (/api/core/cb-pricing) did not answer');
   const want = flash && release?.ccy ? [release.ccy, ...(release.ccy === 'USD' ? [] : ['USD'])] : weekly ? ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF'] : ['USD', 'EUR', 'GBP', 'JPY'];
   for (const c of want) {
     const b = banks[c]; if (!b) continue;
     const m0 = b.path?.meetings?.[0];
     if (m0 && fin(m0.stepBp) && fin(m0.probMove)) {
-      push('priced', `path-${c}`, `For ${BANK[c]}'s meeting on ${isoDayWords(m0.date)}, futures price about ${bpWords(m0.stepBp)} of ${m0.direction === 'cut' ? 'cutting' : 'hiking'}, and put the chance of a move at roughly ${earNum(m0.probMove * 100)} percent.`, `/api/cb-expectations (${clip(b.source, 60)})`, raw.cb?.asOf ?? null,
+      // a step under 2bp is no move priced (every priced bank has a path since the core switch, so the Fed, the RBA and the SNB can be near zero): said as such
+      const flat = m0.direction === 'none' || Math.abs(m0.stepBp) < 2;
+      push('priced', `path-${c}`, flat ? `For ${BANK[c]}'s meeting on ${isoDayWords(m0.date)}, futures price almost no change, putting the chance of a move at roughly ${earNum(m0.probMove * 100)} percent.`
+        : `For ${BANK[c]}'s meeting on ${isoDayWords(m0.date)}, futures price about ${bpWords(Math.abs(m0.stepBp))} of ${m0.direction === 'cut' ? 'cutting' : 'hiking'}, and put the chance of a move at roughly ${earNum(m0.probMove * 100)} percent.`, `/api/core/cb-pricing (${clip(b.source, 60)})`, b.asOf ?? cbv.asOf ?? null,
         { kind: 'cb_meeting', ccy: c, date: String(m0.date).slice(0, 10), pricedBp: r((m0.direction === 'cut' ? -1 : 1) * Math.abs(m0.stepBp), 1), probMove: r(m0.probMove, 3), policy: fin(b.policy) ? +b.policy : null });
     }
-    if (fin(b.m12?.bp)) push('priced', `m12-${c}`, `Over the next twelve months, ${c === 'USD' ? 'US' : CCY_NAME[c]} rate futures price about ${bpWords(b.m12.bp)} of ${b.m12.bp < 0 ? 'cuts' : 'hikes'} from today's policy rate${fin(b.policy) ? ` of ${rateNum(b.policy)} percent` : ''}.`, `/api/cb-expectations (${clip(b.source, 60)})`, raw.cb?.asOf ?? null);
+    if (fin(b.m12?.bp)) push('priced', `m12-${c}`, `Over the next twelve months, ${c === 'USD' ? 'US' : CCY_NAME[c]} rate futures price about ${bpWords(b.m12.bp)} of ${b.m12.bp < 0 ? 'cuts' : 'hikes'} from today's policy rate${fin(b.policy) ? ` of ${rateNum(b.policy)} percent` : ''}.`, `/api/core/cb-pricing (${clip(b.source, 60)})`, b.asOf ?? cbv.asOf ?? null);
   }
   const fw = raw.fed?.ok ? raw.fed.windows?.[0] : null;
   if (fw && fin(fw.hike) && fin(fw.cut) && (!flash || release?.ccy === 'USD')) push('priced', 'fed-window', `Options on US short-rate futures put about ${earNum(fw.hike)} percent on the Fed's rate being higher by ${isoDayWords(fw.ref)}, and about ${earNum(fw.cut)} percent on lower, from a current range of ${String(raw.fed.currentRange ?? '').replace(/bps/g, ' basis points').replace(' - ', ' to ')}.`, '/api/fed-path (Atlanta Fed market probability tracker)', raw.fed.asOf ?? null,

@@ -165,8 +165,9 @@ async function loadChain() {
 async function loadFedPath() {
   if (T.chain.fed) return T.chain.fed;
   try {
-    const [fp, rb, tp] = await Promise.all([J('/api/fed-path'), J('/api/rates-board'), J('/api/term-premium')]);
-    T.chain.fed = fedPathYields({ fp, board: rb, tp });
+    // CORE BRAIN (2026-12-03): the priced path reads the core central-bank pricing store (/api/core/cb-pricing), not the /api/fed-path zq pull
+    const [fp, rb, tp, cp] = await Promise.all([J('/api/fed-path'), J('/api/rates-board'), J('/api/term-premium'), J('/api/core/cb-pricing')]);
+    T.chain.fed = fedPathYields({ fp, board: rb, tp, core: cp?.ok ? cp.data?.banks ?? null : null });
   } catch (e) { console.warn('fed path yields', e); T.chain.fed = { ok: false, windows: [] }; }
   return T.chain.fed;
 }
@@ -1132,7 +1133,7 @@ globalThis.ccyStrengthSummary();   // a slot the page drew before this module lo
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
 globalThis.boePathHtml = doc => { try { return BOEV.boePathHtml(doc, { esc }); } catch (e) { console.warn('boe path', e); return ''; } };
-globalThis.fedYieldsHtml = (fp, rb, tp) => { try { return FYV.boardHtml(fp, rb, tp, { esc }); } catch (e) { console.warn('fed path yields', e); return ''; } };
+globalThis.fedYieldsHtml = (fp, rb, tp, core) => { try { return FYV.boardHtml(fp, rb, tp, { esc, ...(core !== undefined ? { core } : {}) }); } catch (e) { console.warn('fed path yields', e); return ''; } };
 // a "source stale since" chip on the boards whose feed the Info map flags (js/terminal/staleChips.js), once the page has settled
 setTimeout(() => import('./staleChips.js').then(m => m.install(document, window)).catch(e => console.warn('stale chips', e)), 8000);
 dispatchEvent(new Event('terminalmodule'));   // every hook above now exists: the classic page repaints what it drew before they did (the Macro sections need macroSubs)

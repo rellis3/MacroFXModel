@@ -6,7 +6,7 @@ import * as CB from '../terminal/chainBoard.js';
 import * as TR from '../traderRead.js';
 
 export const PATHS = {
-  news: '/api/desk-news', gpr: '/api/gpr', events: '/api/events', rr: '/api/release-reactions', cb: '/api/cb-expectations', fed: '/api/fed-path',
+  news: '/api/desk-news', gpr: '/api/gpr', events: '/api/events', rr: '/api/release-reactions', core: '/api/core/cb-pricing', fed: '/api/fed-path',   // core: the central-bank pricing store (replaced /api/cb-expectations, 2026-12-03)
   cot: '/api/cot-state', g10: '/api/g10-rates', real: '/api/real-yields',
   fred: `/api/fredhistory?keys=${CB.CHAIN_FRED_KEYS}`, intl: '/api/intl-yields', extra: '/api/chain-extra', crack: '/api/crack', live: '/api/chain-live?anchor=session',
 };

@@ -108,3 +108,12 @@ console.log('riskState core: ok');
   assert.equal(directionOf({ score: 0.6, coverage: 0.25, drivers: [{ contrib: 0.6 }] }).direction, 'neutral');
   console.log('riskState band 0.3: ok');
 }
+
+{ // 2026-12-03: the Global Read risk axis is switched to the core; the compare reads the axis's own direction word when it carries one
+  const core = { data: { direction: 'risk-off', score: -0.5, components: {} } };
+  const sw = compare({ core, gr: { ok: true, axes: { risk: { score: -0.25, direction: 'risk-off', inputs: [], source: 'core risk state' } } } });
+  assert.equal(sw.rows.find(r => r.way === 'global-read' && r.measure === 'risk direction').verdict, 'agree');
+  const old = compare({ core, gr: { ok: true, axes: { risk: { score: 0.21, inputs: [] } } } });
+  assert.equal(old.rows.find(r => r.way === 'global-read' && r.measure === 'risk direction').verdict, 'differ');
+  console.log('riskState global-read switched: ok');
+}

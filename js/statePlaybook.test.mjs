@@ -39,3 +39,14 @@ test('missing inputs give a null state with a reason, never a guess; overall sco
   assert.match(riskBarometer(doc([r('spx', 3), r('hy', -10), r('vix', -2), r('audusd', 1)])).state, /Risk-on/);
   for (const f of playbook(doc([r('spx', 3)])).frames) assert.ok(f.evidence?.status || f.state === null, f.id);
 });
+
+test('risk frame reads the core risk state when given (2026-12-03); null core = no state, never the vote', () => {
+  const d = doc([r('spx', 3), r('hy', -10), r('vix', -2), r('audusd', 1)]);
+  const core = { data: { direction: 'risk-off', score: -0.5, issue: { date: '2026-12-03' }, neutralWhy: null } };
+  const f = riskBarometer(d, { coreRisk: core });
+  assert.match(f.state, /^Risk-off \(core risk state, R -0\.50\)/); assert.match(f.why, /4 of 4 moving barometers/); assert.equal(f.votes.length, 7); assert.equal(f.barometers.riskOn, 4);
+  assert.match(riskBarometer(d, { coreRisk: { data: { direction: 'neutral', score: 0.25, neutralWhy: '|R| 0.25 < 0.3' } } }).state, /^Mixed: core risk state neutral/);
+  assert.match(riskBarometer(d, { coreRisk: { data: { direction: 'risk-on', score: 1 } } }).state, /^Risk-on/);
+  const down = riskBarometer(d, { coreRisk: null }); assert.equal(down.state, null); assert.match(down.why, /unavailable/);
+  assert.match(playbook(d, { coreRisk: core }).frames.find(x => x.id === 'risk').state, /^Risk-off/);
+});

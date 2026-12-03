@@ -94,15 +94,15 @@ export const WAYS = {
   'y2-route': { label: 'y2 store as served (/api/yield2y week; the bias engine V1 proxy runs the same function with the issue date)', file: 'js/yield2y.js, server.js /api/yield2y + _beGather',
     readers: ['Bias engine V1 policy driver, 2y proxy when futures are missing or stale (server.js _beGather -> js/biasEngine.js fillPolicyFallback)', 'Bias engine V2 2y repricing proxy and pair y2 gap (server.js _bev2Snapshot extra.y2 -> js/biasEngineV2.js y2Reading)', 'Service flags page (/api/yield2y)'] },
   'gy-board': { label: 'World yield board, latest 2y as displayed (/api/global-yields)', file: 'server.js _mbGlobalYields, js/marketBoards.js yieldBoard, js/yieldFeeds.js',
-    readers: ['Desk Terminal Macro tab yields panel + map layers (desk-terminal.html E[\'global-yields\'])', 'Rates board view (js/terminal/ratesBoardView.js)', 'Desk Pack feed global-yields (yields_curve analyst)', 'Desk snapshot yields (js/deskSnapshot.js)', 'Currency card (js/terminal/ccyCardCore.js)'] },
+    readers: [], switched: '2026-12-03: every 2y leg is the core store\'s (server.js _mbGlobalYields via js/yield2y.js y2Series; same-issuer history before the store for USD/JPY/CAD/AUD only); readers: Desk Terminal Macro yields panel + map layers, Rates board gap strip, Desk Pack global-yields, desk snapshot, currency card' },
   'gy-series': { label: 'World yield board raw series, same date as the core (/api/global-yields/series)', file: 'server.js _mbYieldRaw',
-    readers: ['Chart tab yield-spread overlays (js/terminal/macroOverlayCore.js, kchartMacroView.js)', 'FX factor scorecard rates momentum (/api/fx-factors, factorScorecardCore.ratesMomentum)', 'World monitor 1d/1w/YTD (/api/world-monitor)'] },
+    readers: [], switched: '2026-12-03: same series as the board (core 2y legs); readers: Chart tab yield-spread overlays, FX factor scorecard rates momentum (+ CHF straight from the store), World monitor 1d/1w/YTD' },
   'g10-archive': { label: 'Helix G10 rates from the R2 archive (/api/g10-rates)', file: 'js/helixData.js, js/helixRoutes.js',
-    readers: ['Helix G10 RATES view (js/terminal/jarvisViewG10.js)', 'Helix podcast US 2y line (js/jarvis/helixPodcastCore.js)', 'Helix fact-check g10_2y (js/terminal/helixFactCheckCore.js)', 'Helix memory (js/helixMemoryRoutes.js)', 'Helix week 2y moves (helixWeekCore G10_2Y, same archive)'] },
+    readers: [], switched: '2026-12-03: /api/g10-rates and Helix week 2y legs from the core store (js/helixData.js core2ySeries; archive history of the same series before it; GBP now a true 2y, CHF added; archive not rewritten); readers: Helix G10 RATES view, podcast US 2y line, fact-check g10_2y, Helix memory, Helix week' },
   'yield-curve': { label: 'Yield curve short leg, US only, FRED GS2 monthly average (/api/yield-curve)', file: 'js/yieldCurveEngine.js',
     readers: ['yield-curve.html', 'World economies page + Economies view', 'Global read (js/globalReadInputs.js)', 'Desk Pack feed yield-curve', 'Desk data-quality critical feed'] },
   'rates-board': { label: 'Treasury rates board, US 2y (/api/rates-board)', file: 'js/terminal/ratesBoardCore.js',
-    readers: ['Desk Terminal Macro tab Rates & policy board'] },
+    readers: [], switched: '2026-12-03: the 2y tenor is the core store\'s USD series (FRED DGS2 before the store\'s first point, for the 1y/5y percentiles); reader: Desk Terminal Macro tab Rates & policy board' },
 };
 
 /** One check: the core's number against another way's. Levels are compared in bp. */

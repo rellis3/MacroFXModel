@@ -74,4 +74,13 @@ await ok('payload: GBP points from the old 5y series (IUDSNPY) are never carried
   assert.equal(p.byCcy.GBP.tenor, '2y'); assert.equal(p.byCcy.GBP.series, SOURCES.GBP.series);
   for (const c of Object.keys(SOURCES)) assert.equal(p.byCcy[c].tenor, '2y');
 });
+await ok('y2Series: the store points, older same-series history only before them, [] with no store (core brain readers, 2026-12-03)', async () => {
+  const { y2Series } = await import('./yield2y.js');
+  const store = { byCcy: { USD: { points: [{ date: '2026-11-03', value: 4.1 }, { date: '2026-11-02', value: 4.0 }] }, GBP: { points: [] } } };
+  const older = [{ date: '2026-10-31', value: 3.9 }, { date: '2026-11-02', value: 9.9 }, { date: '2026-11-04', value: 9.9 }];
+  assert.deepEqual(y2Series(store, 'USD', { older }), [{ date: '2026-10-31', value: 3.9 }, { date: '2026-11-02', value: 4.0 }, { date: '2026-11-03', value: 4.1 }]);
+  assert.deepEqual(y2Series(store, 'GBP', { older }), []);   // no store points = nothing, never the older series
+  assert.deepEqual(y2Series(null, 'USD', { older }), []);
+  assert.deepEqual(y2Series(store, 'USD').length, 2);
+});
 console.log(`yield2y: ${n} tests passed`);

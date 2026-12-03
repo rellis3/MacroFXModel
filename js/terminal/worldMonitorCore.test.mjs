@@ -66,7 +66,7 @@ test('the payload: five sections, labelled dollar rows, UK yield labelled 5y, so
   assert.equal(sec('commodities').rows.length, COMMODITIES.length); assert.equal(sec('fx').rows.length, FX.length);
   assert.deepEqual(sec('dollar').rows.map(r => r.id), ['DXY', 'BROAD']);
   assert.match(sec('dollar').rows[0].label, /ICE/); assert.match(sec('dollar').rows[1].label, /Fed/);
-  assert.ok(sec('rates').rows.some(r => r.label === 'UK 5y') && !sec('rates').rows.some(r => r.label === 'UK 2y'));
+  assert.ok(sec('rates').rows.some(r => r.label === 'UK 2y') && !sec('rates').rows.some(r => r.label === 'UK 5y'));   // core 2y store since 2026-12-03
   assert.ok(sec('rates').rows.every(r => r.unit === 'bp'));
   assert.equal(d.sources.find(s => s.id === 'broad').stale, false);   // weekly: 4 weekdays behind is normal
   assert.equal(d.sources.find(s => s.id === 'oanda').asOf, '2026-11-27');

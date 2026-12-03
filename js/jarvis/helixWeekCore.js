@@ -268,7 +268,9 @@ function weekChange(pts, end) {
   const at = d => { let v = null; for (const p of a) { if (p.date <= d) v = p; else break; } return v; };
   const e = at(end), s = at(addDays(end, -7)); return e && s ? { value: e.value, date: e.date, start: s.value, chg: e.value - s.value } : e ? { value: e.value, date: e.date, start: null, chg: null } : null;
 }
-export const G10_2Y = [['USD', 'fred/DGS2', '2y'], ['EUR', 'g10_yields/EA_2Y', '2y'], ['GBP', 'g10_yields/UK_5Y', '5y'], ['JPY', 'g10_yields/JP_2Y', '2y'], ['CAD', 'g10_yields/CA_2Y', '2y'], ['AUD', 'g10_yields/AU_2Y', '2y'], ['NZD', 'g10_yields/NZ_2Y', '2y'], ['CHF', 'g10_yields/CH_2Y', '2y']];
+// CORE BRAIN (2026-12-03): js/helixRoutes.js fills these keys from the core 2y store (js/helixData.js core2ySeries: archive history of the same series before the
+// store's first point). GBP and CHF have no same-series archive key ('core/...' = the store only); the archive's UK 5y is no longer read. NZD: neither holds one.
+export const G10_2Y = [['USD', 'fred/DGS2', '2y'], ['EUR', 'g10_yields/EA_2Y', '2y'], ['GBP', 'core/GBP', '2y'], ['JPY', 'g10_yields/JP_2Y', '2y'], ['CAD', 'g10_yields/CA_2Y', '2y'], ['AUD', 'g10_yields/AU_2Y', '2y'], ['NZD', 'g10_yields/NZ_2Y', '2y'], ['CHF', 'core/CHF', '2y']];
 export function ratesWeek({ weekmap = null, g10Series = {}, vixHist = null, end }) {
   const us2y = pickWm(weekmap, 'us2y'), us10y = pickWm(weekmap, 'us10y'), s2s10 = pickWm(weekmap, 's2s10'), hy = pickWm(weekmap, 'hy'), vix = pickWm(weekmap, 'vix'), dxy = pickWm(weekmap, 'dxy');
   const g10 = G10_2Y.map(([ccy, k, tenor]) => { const w = weekChange(g10Series?.[k], end); return w && fin(w.chg) ? { ccy, tenor, value: r(w.value, 3), chgBp: r(w.chg * 100, 0), date: w.date } : null; }).filter(Boolean);
@@ -282,8 +284,15 @@ export function ratesWeek({ weekmap = null, g10Series = {}, vixHist = null, end 
 
 // ── positioning (CFTC, /api/desk-cot-history) ──
 export const COT_CCY = ['EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
-/** The latest report's speculator net share of open interest per currency and its change on the report before. Description only. */
-export function cotWeek(hist, { asOf = null } = {}) {
+/**
+ * The latest report's speculator net share of open interest per currency and its change on the report before. Description only.
+ * CORE BRAIN (2026-12-03): with `core` (the /api/core/cot envelope, js/core/cot.js) the rows are the core's netPctOI and week.pp, in "long the
+ * currency" terms. Until then they were recomputed here from /api/desk-cot-history, whose JPY / CAD / CHF series are in USD-pair terms, so the
+ * programme said "the yen ... to a net long" for a book long USD/JPY: those three now carry the currency's own sign. `core: null` (core down) = no
+ * positioning block (no fallback to the series). Without the `core` key the old series path runs (tests, older callers).
+ */
+export function cotWeek(hist, { asOf = null, core } = {}) {
+  if (core !== undefined) return cotWeekFromCore(core, hist, { asOf });
   const rows = [];
   let reportDate = null, prevDate = null;
   for (const ccy of COT_CCY) {
@@ -292,6 +301,23 @@ export function cotWeek(hist, { asOf = null } = {}) {
     reportDate = reportDate && reportDate > s.dates[k] ? reportDate : s.dates[k]; prevDate = s.dates[k - 1];
     rows.push({ ccy, share: r(s.specShare[k], 1), chg: r(s.specShare[k] - s.specShare[k - 1], 1) });
   }
+  return cotWeekOut(rows, reportDate, prevDate, asOf);
+}
+/** cotWeek's core path: the core store's markets (currency terms), the report before from the history series when it has one, else 7 days back. */
+function cotWeekFromCore(core, hist, { asOf = null } = {}) {
+  const M = core?.ok ? core?.data?.markets : null; if (!M) return null;
+  const rows = [];
+  let reportDate = null;
+  for (const ccy of COT_CCY) {
+    const m = M[ccy]; if (!m || !fin(m.netPctOI) || !fin(m.week?.pp) || !m.reportDate) continue;
+    reportDate = reportDate && reportDate > m.reportDate ? reportDate : m.reportDate;
+    rows.push({ ccy, share: r(m.netPctOI, 1), chg: r(m.week.pp, 1) });
+  }
+  if (!reportDate) return null;
+  const d = hist?.series?.[COT_CCY.find(c => hist?.series?.[c]?.dates?.includes(reportDate))]?.dates ?? [], i = d.indexOf(reportDate);
+  return cotWeekOut(rows, reportDate, i >= 1 ? d[i - 1] : addDays(reportDate, -7), asOf);
+}
+function cotWeekOut(rows, reportDate, prevDate, asOf) {
   rows.sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
   const ageDays = reportDate && asOf ? Math.round((Date.parse(`${asOf}T12:00:00Z`) - Date.parse(`${reportDate}T12:00:00Z`)) / DAY) : null;
   if (!rows.length) return null;
@@ -427,7 +453,7 @@ export function buildWeek(inp = {}) {
   const priced = cbPriced(inp.cbx, inp.core); if (!priced.length && !decisions.length) missing.push('cb');
   const cbEv = cbEvents(inp.events ?? [], mon, fri), nextDec = nextDecisions(fri, inp.cbx, { core: inp.core });
   const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: inp.g10Series, vixHist: inp.vixHist, end: fri }); if (!rates.us2y && !rates.g10.length) missing.push('rates');
-  const cot = cotWeek(inp.cot, { asOf: fri }); if (!cot) missing.push('cot');
+  const cot = cotWeek(inp.cot, { asOf: fri, ...('cotCore' in inp ? { core: inp.cotCore } : {}) }); if (!cot) missing.push('cot');   // core cot (2026-12-03) when the route passes it
   const chain = dg.ok && dg.chain?.days?.length ? { broke: dg.chain.broke, healed: dg.chain.healed, stillBroken: dg.chain.stillBroken, days: dg.chain.days } : null; if (!chain) missing.push('chain');
   const score = scoreWeek(inp.scores); if (!score) missing.push('score');
   const next = dg.ok ? topEvents(calendarRows(inp.events ?? [], addDays(fri, 3), addDays(fri, 7)), 3) : [];
@@ -445,7 +471,7 @@ export function buildWeekAhead(inp = {}) {
   const priced = cbPriced(inp.cbx, inp.core);
   const meetings = rows.filter(x => x.cb).map(x => ({ ...x, bank: BANK[x.ccy] ?? x.ccy, priced: priced.find(p => p.ccy === x.ccy) ?? null }));
   const closures = (Array.isArray(inp.closures) ? inp.closures : []).filter(c => c?.date >= mon && c?.date <= fri).slice(0, 12);
-  const cot = cotWeek(inp.cot, { asOf: addDays(mon, -3) }); if (!cot) missing.push('cot');
+  const cot = cotWeek(inp.cot, { asOf: addDays(mon, -3), ...('cotCore' in inp ? { core: inp.cotCore } : {}) }); if (!cot) missing.push('cot');
   const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: {}, vixHist: inp.vixHist, end: addDays(mon, -3) });
   const vol = rates.vix || rates.curve ? { vix: rates.vix, curve: rates.curve, move: inp.move ?? null } : null; if (!vol) missing.push('vol');
   const evidence = evidenceFor(rows, mon, fri, { inverted: !!rates.curve?.inverted });

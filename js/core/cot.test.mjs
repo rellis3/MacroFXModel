@@ -1,6 +1,6 @@
 // node js/core/cot.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, compare, check, parseReading, STALE_H } from './cot.js';
+import { coreStore, compare, check, parseReading, STALE_H, sharePct } from './cot.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
@@ -72,4 +72,15 @@ assert.equal(get('JPY', 'bias-engine', 'net % of OI').other, -1.6);
 assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.summary.agree + cmp.summary.differ + cmp.summary.missing, cmp.rows.length);
 assert.ok(cmp.ways['cot-state'].readers.length > 0);
+// sharePct: the core's percentile rule, the one the history readers use since 2026-12-03 (cotHoloCore.pctRank, desk-terminal COT grid)
+{
+  const prior = Array.from({ length: 100 }, (_, i) => i);
+  assert.equal(sharePct(prior, 50), 50); assert.equal(sharePct(prior, 1000), 100); assert.equal(sharePct(prior, -1), 0);
+  assert.equal(sharePct(prior.slice(0, 50), 5), null, '50 prior + current = 51 < 52 reports');
+  assert.equal(sharePct(prior.slice(0, 51), 5), 10);
+  assert.equal(sharePct(prior, null), null); assert.equal(sharePct([1, NaN, null, 2, ...prior], 50), 51, "non-numbers dropped: 52 of 102 below");
+  // only the last 155 prior reports count (156 with the current): 45 old highs outside the window do not drag the rank down
+  const long = [...Array(45).fill(1e6), ...Array.from({ length: 155 }, (_, i) => i)];
+  assert.equal(sharePct(long, 155), 100);
+}
 console.log('cot core: ok');

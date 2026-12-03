@@ -148,7 +148,7 @@ export function canonicalReleases(events = []) {
  *
  * Why (2026-12-02 audit, production store): 298 duplicate prints in 205 of 275 recent series, all Nasdaq rows (js/nasdaqReleases.js):
  *   - 1 h apart: Nasdaq's `gmt` clock is US Eastern at the offset of the day it is FETCHED, not of the release day, and
- *     js/calendarFeed.js parseNasdaq converts with the release day's offset. The 2026-10-17 backfill (fetched in EDT) and the
+ *     js/calendarFeed.js parseNasdaq converted with the release day's offset (fixed 2026-12-03: every live caller passes fetchMs). The 2026-10-17 backfill (fetched in EDT) and the
  *     2026-11-28 re-run (fetched in EST) stored every release from 2025-08 to 2026-10 twice: winter prints 1 h late from the first,
  *     summer prints 1 h early from the second (UK claimant count 2026-07-21: 05:00 and 06:00 UTC, true 06:00).
  *   - 24 h apart: a copy filed a day EARLY (ISM 2026-11-30 and 12-01, true 12-01 15:00; CH CPI 12-01 and 12-02, true 12-02).
@@ -407,6 +407,7 @@ export function mergeReleases(stored = [], incoming = [], opts = {}) {
       ...(e.src ? { src: e.src } : {}),
       ...(e.srcV ? { srcV: e.srcV } : {}),   // fill-logic version (2 = FRED priors found by date)   // where the actual came from ('fred:CPIAUCSL'); absent for the feed's own
       ...(e.revision ? { revision: e.revision } : {}),   // this release revised the previous print: {of, was, now, delta}
+      ...(e.fetch ? { fetch: e.fetch } : {}),   // Nasdaq rows: { at, date } of the fetch that filed it (2026-12-03, to pin the 24 h early copies)
     };
     if (map.has(id)) {
       const prevRow = map.get(id);
@@ -415,6 +416,7 @@ export function mergeReleases(stored = [], incoming = [], opts = {}) {
       if (prevRow.revised != null && keep.revised == null) { keep.revised = prevRow.revised; keep.revisedAt = prevRow.revisedAt; keep.revisedDelta = prevRow.revisedDelta; }
       if (prevRow.revision && !keep.revision) keep.revision = prevRow.revision;
       if (prevRow.src && !keep.src) keep.src = prevRow.src;
+      if (prevRow.fetch) keep.fetch = prevRow.fetch;   // the FIRST fetch that filed the row is the one the log is for
     } else added++;
     map.set(id, keep);
   }

@@ -19,8 +19,8 @@ const spark = (s, n = 60) => (s ?? []).slice(-n).map(p => p.value);
 // ── 1. The global yield board ────────────────────────────────────────────────────────────────────────────────────
 export const YIELD_COUNTRIES = [
   { ccy: 'USD', name: 'United States', short: 'US', y2: 'Treasury 2Y', y10: 'Treasury 10Y' },
-  { ccy: 'EUR', name: 'Germany', short: 'DE', y2: 'Bund 2Y', y10: 'Bund 10Y' },
-  { ccy: 'GBP', name: 'United Kingdom', short: 'UK', y2: 'Gilt 5Y', y10: 'Gilt 10Y', note: 'the BoE publishes no clean 2-year gilt series: the 5-year stands in for the front end' },
+  { ccy: 'EUR', name: 'Germany', short: 'DE', y2: 'Euro AAA 2Y', y10: 'Bund 10Y', note: 'the 2y is the core 2y store\'s euro-area AAA curve (ECB), the 10y the Bund (Bundesbank)' },
+  { ccy: 'GBP', name: 'United Kingdom', short: 'UK', y2: 'Gilt 2Y', y10: 'Gilt 10Y', note: 'the 2y is the core 2y store\'s BoE fitted nominal curve at 2 years (until 2026-12-03 this board showed the 5-year par yield)' },
   { ccy: 'JPY', name: 'Japan', short: 'JP', y2: 'JGB 2Y', y10: 'JGB 10Y' },
   { ccy: 'CAD', name: 'Canada', short: 'CA', y2: 'Canada 2Y', y10: 'Canada 10Y' },
   { ccy: 'AUD', name: 'Australia', short: 'AU', y2: 'ACGB 2Y', y10: 'ACGB 10Y' },

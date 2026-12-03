@@ -254,3 +254,17 @@ _t('the chosen lines with nothing on top are a 25% by construction, and the plan
   _assert.match(plan.lines, /by construction, not a call/);
   _assert.equal(_tp({ sym: 'NZDUSD', range: null, behaviour: { label: 'unknown' }, direction: { pUp: 0.5, shown: [] } }).stance, 'NO RANGE READ');
 });
+
+t('risk axis = the core risk state when input.coreRisk is given (2026-12-03)', () => {
+  const core = { data: { direction: 'risk-off', score: -0.5, issue: { date: '2026-12-03' }, components: {
+    vixLevel: { d: 0, reading: 'VIX 19.3, 60th percentile of the year' }, vixTerm: { d: 0, reading: '0.93 (contango)' },
+    credit: { d: -1, reading: 'HY OAS 2.85% +11bp in 20 days' }, spxTrend: { d: -1, reading: '-2.1% in 20 sessions' } } } };
+  const obs = { crossAssetRiskOnShare: 0.83, vix: 19, vix3m: 21 };
+  const R = buildGlobalRead({ obs, coreRisk: core });
+  assert.equal(R.axes.risk.score, -0.25); assert.equal(R.axes.risk.direction, 'risk-off'); assert.equal(R.axes.risk.agree, '2/4'); assert.equal(R.axes.risk.inputs.length, 4);
+  assert.match(R.envLabel, /risk-off/);
+  const neutral = buildGlobalRead({ obs, coreRisk: { data: { ...core.data, direction: 'neutral', score: 0.25 } } });
+  assert.match(neutral.envLabel, /mixed risk appetite/);
+  const down = buildGlobalRead({ obs, coreRisk: null }); assert.equal(down.axes.risk, undefined);   // core down: no risk axis, never the old votes
+  const old = buildGlobalRead({ obs }); assert.ok(old.axes.risk.score > 0.25); assert.equal(old.axes.risk.direction, undefined);   // no key: the old four votes
+});

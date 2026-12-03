@@ -17,6 +17,9 @@
 // The probability shown is |step| / 25bp (one 25bp move of one size, FedWatch style; capped at 100%; above it the label counts moves instead).
 // RBNZ has no futures strip in the pull (IBKR lists none for the account), so its lane is reported missing, never filled in.
 //
+// CORE BRAIN (2026-12-03): Jarvis now draws lanesFromCore (the core central-bank pricing store, /api/core/cb-pricing); buildLanes below is the old way, kept
+// for the core's comparison (/api/core/compare/cb-pricing, way 'jarvis-lanes') until the old ways are deleted.
+//
 // DESCRIPTION ONLY: what futures / OIS price at each meeting today. Market pricing, never a forecast of what a bank does.
 import { meetingProbabilities } from '../fedPathZq.js';
 
@@ -209,6 +212,43 @@ export function buildLanes({ cbx = null, fed = null, boe = null, calendars = {},
   return { lanes, missing, dropped, asOf: cbx?.asOf ?? fed?.zq?.asOf ?? boe?.asOf ?? null, horizonDays, scaleBp: sc.scaleBp, capped: sc.capped };
 }
 
+/**
+ * CORE BRAIN (2026-12-03): every bank's lane from the core central-bank pricing store (js/core/cbPricing.js; banks = /api/core/cb-pricing data.banks, or
+ * cbSummaryCore.coreBanksOf(/api/cb-pricing)), the one answer the Macro summary, Helix week and the fact check already read. Same model shape as buildLanes:
+ * { lanes, missing, dropped, asOf, horizonDays, scaleBp, capped } plus core: true. Each lane: the core's meeting rows inside the window (stepBp, cumBp from the
+ * policy rate, the chance of a move |step| / 25bp capped at 100%), the policy rate, the core's source label and as-of; the ghost is the same path a week ago
+ * (cumBp less the core's week change w1Bp, where every meeting carries one). The sanity guard (SANE_BP) still drops a bad print and every meeting after it.
+ * banks null (the core is down): no lanes, every bank missing with that reason; never the old feeds.
+ */
+export function lanesFromCore(banks, { now = Date.now(), horizonDays = HORIZON_DAYS, asOf = null } = {}) {
+  const lanes = [], missing = [], dropped = [], t0 = todayIso(now), end = todayIso(now + horizonDays * DAY);
+  for (const meta of BANKS) {
+    const c = meta.ccy, b = banks?.[c] ?? null;
+    let lane = null, why = null;
+    try {
+      if (!banks) why = 'the core central-bank pricing store is not loaded';
+      else if (!b) why = 'not in the core central-bank pricing store';
+      else if (b.status !== 'priced') why = 'no market pricing source held';
+      else {
+        const rows = (b.meetings ?? []).filter(m => String(m?.date) > t0 && String(m?.date) <= end && fin(num(m?.stepBp)) && fin(num(m?.cumBp))).slice(0, MAX_MEETINGS);
+        const bad = rows.findIndex(m => Math.abs(num(m.cumBp)) > SANE_BP);
+        if (bad >= 0) { for (const m of rows.slice(bad)) dropped.push({ ccy: c, local: `core ${m.date}`, why: `implies ${Math.round(num(m.cumBp))}bp, past +-${SANE_BP}bp` }); rows.length = bad; }
+        if (!rows.length) why = bad >= 0 ? 'the pricing failed the sanity guard' : 'no upcoming meetings inside the window';
+        else {
+          const steps = rows.map(m => ({ date: m.date, stepBp: r1(num(m.stepBp)), cumBp: r1(num(m.cumBp)), prob: fin(num(m.prob)) ? Math.abs(num(m.prob)) : null }));
+          const ghost = rows.every(m => fin(num(m.w1Bp))) ? rows.map(m => ({ date: m.date, cumBp: r1(num(m.cumBp) - num(m.w1Bp)) })) : null;
+          const policy = fin(num(b.policy)) ? num(b.policy) : null;
+          lane = finishLane(meta, policy, steps, ghost, { src: b.source?.label ?? 'core central-bank pricing', ghostLabel: ghost ? '1 week ago' : null, asOf: b.source?.asOf ?? null });
+        }
+      }
+    } catch { lane = null; why = 'the data could not be read'; }
+    if (lane && lane.meetings.length) lanes.push(lane); else missing.push({ ccy: c, bank: meta.bank, why: why ?? 'no pricing in the core store' });
+  }
+  lanes.sort((a, b) => a.totalBp - b.totalBp || a.ccy.localeCompare(b.ccy));
+  const sc = scaleOf(lanes);
+  return { lanes, missing, dropped, asOf: asOf ?? lanes.map(l => l.asOf).filter(Boolean).sort().at(-1) ?? null, horizonDays, scaleBp: sc.scaleBp, capped: sc.capped, core: true };
+}
+
 /** The vertical scale: the biggest |cumBp| (path or ghost) across lanes, floored at 25bp and capped at 200bp; values beyond the cap are clamped and MARKED. */
 export function scaleOf(lanes) {
   let m = 0; for (const l of lanes ?? []) { for (const s of l.meetings ?? []) if (fin(s.cumBp)) m = Math.max(m, Math.abs(s.cumBp)); for (const g of l.ghost ?? []) if (fin(g)) m = Math.max(m, Math.abs(g)); }
@@ -269,7 +309,7 @@ export function ratePathsScript(model) {
 
 /** FACT CHECK (helixFactCheckCore.js): the Fed's priced path as ratePathsScript speaks it (ZQ; held against the Atlanta Fed tracker by the day's feed check). Cue: the Fed's name. */
 export function ratePathsFacts(model) {
-  const f = (model?.lanes ?? []).find(l => l?.ccy === 'USD' && Number.isFinite(l.totalBp)); return f ? [{ kind: 'fed_path', key: 'USD', value: f.totalBp, cue: 'the Fed', src: '/api/cb-expectations (ZQ)' }] : [];
+  const f = (model?.lanes ?? []).find(l => l?.ccy === 'USD' && Number.isFinite(l.totalBp)); return f ? [{ kind: 'fed_path', key: 'USD', value: f.totalBp, cue: 'the Fed', src: model.core ? '/api/core/cb-pricing (core, ZQ meeting path)' : '/api/cb-expectations (ZQ)' }] : [];
 }
 /**
  * The SHOW's camera plan for this view, by progress p (0..1): a short overview, then a low flight down the side of the lane with the most

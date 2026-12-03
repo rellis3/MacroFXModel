@@ -7,6 +7,7 @@
 // Extreme = 90th percentile or above (stretched long against its own history) or 10th or below (stretched short), the same 90/10 thresholds cot-extremes.html uses.
 // DESCRIPTION ONLY: where positioning sits against its own past. Nothing here is a forecast, a signal or a trade.
 import { COT_MARKETS } from '../cotArchive.js';
+import { sharePct } from '../core/cot.js';   // core brain (2026-12-03): the percentile is the core COT store's own rule (js/core/cot.js LOOKBACK)
 
 export const WEEKS = 156, MIN_HISTORY = 52, EXT_HI = 90, EXT_LO = 10;
 /** Asset-class groups in screen order (left to right), with their on-screen names. */
@@ -28,11 +29,7 @@ export const spokenOf = (sym, label) => SPOKEN[sym] ?? String(label ?? sym ?? ''
 export const groupName = k => GROUPS.find(([g]) => g === k)?.[1] ?? 'OTHER';
 
 /** The cot-extremes rank: share of the prior values strictly below cur, 0..100 rounded; null with under MIN_HISTORY values in all (prior + current) or no current value. */
-export function pctRank(prior, cur, minHist = MIN_HISTORY) {
-  if (!fin(cur)) return null; const h = (prior ?? []).filter(fin);
-  if (h.length + 1 < minHist || !h.length) return null;
-  return Math.round(h.filter(v => v < cur).length / h.length * 100);
-}
+export function pctRank(prior, cur, minHist = MIN_HISTORY) { return sharePct(prior, cur, minHist); }   // the core's rule (js/core/cot.js sharePct), not a copy
 /** Ordinal: 97 -> '97th', 1 -> '1st', 12 -> '12th'. */
 export function ordinal(n) {
   if (!fin(n)) return '–'; const v = Math.round(n), t = v % 100, u = v % 10;

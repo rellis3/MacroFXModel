@@ -30,7 +30,6 @@
 
 import { envelope } from './registry.js';
 import { toCcyRow, FLIPPED } from '../cotState.js';
-import { pctRank } from '../terminal/cotHoloCore.js';
 
 export const DATASET = 'cot', VERSION = 'core-cot-1';
 // The report is Tuesday's; it is published the Friday after (the Monday after in a federal-holiday week, so up to 13 days after the report). The next
@@ -57,6 +56,18 @@ export const MARKETS = {
   YM: { sym: 'YM', pair: 'US30', pairSign: 1, terms: 'own' },
   RTY: { sym: 'RTY', pair: 'US2000', pairSign: 1, terms: 'own' },
 };
+
+/**
+ * THE CORE'S PERCENTILE RULE (LOOKBACK), one function every reader of a share series uses (2026-12-03: the history readers switched to it: Jarvis COT
+ * terrain via js/terminal/cotHoloCore.js pctRank, the desk-terminal COT grid). Same rule as _worker.js specSharePct, the number coreStore serves:
+ * share of the prior reports (the last up to 155) strictly below the current one, x100, rounded; null under 52 reports in all, or no current value.
+ */
+export function sharePct(prior, cur, minReports = LOOKBACK.minReports) {
+  if (typeof cur !== 'number' || !Number.isFinite(cur)) return null;
+  const h = (prior ?? []).filter(v => typeof v === 'number' && Number.isFinite(v)).slice(-LOOKBACK.prior);
+  if (h.length + 1 < minReports || !h.length) return null;
+  return Math.round(h.filter(v => v < cur).length / h.length * 100);
+}
 
 const DAY = 864e5, fin = Number.isFinite, num = v => (v == null || v === '' ? NaN : Number(v));
 const nOr = v => (fin(num(v)) ? num(v) : null);
@@ -114,8 +125,7 @@ export const WAYS = {
   // has no share rank (no open interest that week, or no share fields in the snapshot).
   'extremes-raw': { label: 'Raw-contract percentile (/api/cot-extremes specPct), the second scale: RETIRED 2026-12-03', file: '_worker.js processTFF / processDisagg',
     readers: ['cot-extremes.html "Where the two rankings disagree" panel (comparison only, labelled retired)',
-      'Fallback only, when the share rank is null: server.js COT weekly read and per-pair cotMarket pctOf (specSharePct ?? specPct)',
-      'Fallback only, when a snapshot has no share fields: Python bot cot_filter (bot/modules/cot_filter.py)'] },
+      'Fallback only, when a snapshot has no share fields: Python bot cot_filter (bot/modules/cot_filter.py; live trading bot, left alone)'] },
   // Switched 2026-12-03 from 'extremes-raw': these read specSharePct / specShareZ off the same /api/cot-extremes row the core wraps, so their
   // percentile IS the core's pct (currency terms for currency cards; JPY/CAD/CHF rows shown as USDJPY/USDCAD/USDCHF read 100 minus it).
   'extremes-share': { label: 'Share-of-OI percentile read straight off /api/cot-extremes (specSharePct), the number the core serves', file: '_worker.js specSharePct (the field the core wraps)',
@@ -123,9 +133,15 @@ export const WAYS = {
       'Global Read currency COT + the 95/5 extreme alert (js/globalReadInputs.js)', 'desk.html COT card + exceptions (js/deskApp.js)',
       'Per-pair AI snap (server levPct = net % of OI, crowdSharePct = the percentile; today.html snap the same)', 'Morning brief + C+Z export (_cotForExport, no raw fallback)',
       'cot-extremes.html (only basis; toggle removed)', 'Desk Pack feed cot_positioning (cot-extremes, raw fields cut by js/deskPack.js cotOneScale)',
-      'index COT card + levels alert COT pill (js/cot.js, js/levels.js)', 'Atlas positioning (js/atlasPosition.js)'] },
-  'cot-history': { label: 'Weekly share series (/api/desk-cot-history), percentile and week change recomputed by the reader', file: 'server.js /api/desk-cot-history, js/terminal/cotHoloCore.js, js/jarvis/helixWeekCore.js',
-    readers: ['Jarvis COT terrain (js/terminal/jarvisViewCot.js)', 'desk-terminal COT grid', 'desk-terminal pair Positioning sparkline', 'Helix week positioning (helixRoutes, weeks=26)'] },
+      'index COT card + levels alert COT pill (js/cot.js, js/levels.js)', 'Atlas positioning (js/atlasPosition.js)',
+      'server.js COT weekly-read AI (_buildCotAnalysis) and per-pair cotMarket: share only since 2026-12-03 (the specPct / commPct / specZ fallbacks removed; no share = not ranked)'] },
+  // 2026-12-03: the percentile these readers recompute now comes from this file's rule (sharePct, the rule the worker's specSharePct uses), and Helix week
+  // reads the core store itself (netPctOI + week.pp, currency terms). The series is still the drawing: the readers below draw it, they no longer rank it their own way.
+  'cot-history': { label: 'Weekly share series (/api/desk-cot-history): drawn by the readers; percentile = the core rule (sharePct) since 2026-12-03', file: 'server.js /api/desk-cot-history, js/terminal/cotHoloCore.js',
+    readers: ['Jarvis COT terrain (js/terminal/jarvisViewCot.js; pct via cotHoloCore.pctRank = core sharePct; its 4-week change is its own measure)', 'desk-terminal COT grid (crowded chip = core sharePct >= 90 / <= 10, was the window decile)',
+      'desk-terminal pair Positioning sparkline (draws the series only; its pct is /api/cot-state, already the core number)'] },
+  'cot-core-direct': { label: 'Reads the core store (/api/core/cot or _coreCotStore in process)', file: 'js/core/cot.js',
+    readers: ['Helix week + week-ahead positioning (js/jarvis/helixWeekCore.js cotWeek, js/helixRoutes.js coreCot; was recomputed from /api/desk-cot-history in USD-pair terms for JPY/CAD/CHF)'] },
   'cot-legacy': { label: 'Old manual CFTC text-file pull (/api/cot, KV cot_urls)', file: '_worker.js parseCFTCFile / parseCFTCDisaggFile',
     readers: ['index COT card fallback (js/cot.js)', 'gold-app.js', 'Global Read COT live feed (js/globalReadInputs.js)'] },
   'fx-factors': { label: 'Factor scorecard positioning column (/api/fx-factors)', file: 'js/terminal/factorScorecardCore.js positioningFactor',
@@ -181,10 +197,10 @@ export function compare({ core, state = null, extremes = null, history = null, l
     const s = history?.series?.[k.sym];
     if (s?.dates?.length && s?.specShare?.length) {
       const n = Math.min(s.dates.length, s.specShare.length), i = s.dates.lastIndexOf(k.reportDate), j = i >= 0 ? i : n - 1, sh = s.specShare.slice(0, n).map(num);
-      const note = (i < 0 ? `series ends ${s.dates[n - 1]}, core report ${k.reportDate}; ` : '') + 'series rounded to 3dp, ranked by the reader (cotHoloCore pctRank)';
+      const note = (i < 0 ? `series ends ${s.dates[n - 1]}, core report ${k.reportDate}; ` : '') + 'series rounded to 3dp, ranked with the core rule (sharePct) as the history readers now do';
       push(check(key, 'net % of OI', 'cot-history', k.netPctOI, toC(sh[j]), { tol: TOL.sharePp, note }));
       push(check(key, 'week change, pp of OI', 'cot-history', k.week.pp, j >= 1 && fin(sh[j]) && fin(sh[j - 1]) ? toC(sh[j] - sh[j - 1]) : null, { tol: TOL.sharePp, note: 'Helix week computes it this way' }));
-      push(check(key, 'percentile', 'cot-history', k.pct, pToC(pctRank(sh.slice(0, j), sh[j])), { tol: TOL.pct, note }));
+      push(check(key, 'percentile', 'cot-history', k.pct, pToC(sharePct(sh.slice(0, j), sh[j])), { tol: TOL.pct, note }));
     }
     // E: the old manual pull (pair terms: USD/JPY, USD/CHF, USD/CAD flipped; gold from the legacy report)
     const lg = legacy?.data?.[LEGACY_KEY[key]];

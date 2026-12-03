@@ -67,3 +67,23 @@ test('funding board: spreads in bp, units to $bn, fallbacks, calendar always att
   assert.match(B.label, /NULL/); assert.equal(B.evidence[0].id, 'funding-stress');
   assert.ok(FUNDING_KEYS.includes('nyfed/SOFR_P99'));
 });
+
+test('core 2y (2026-12-03): short legs from the y2 store, same-series archive history before it, GBP a true 2y, CHF added, no archive fallback', async () => {
+  const { core2ySeries, CORE2Y } = await import('./helixData.js');
+  const d = weekdays(120), early = d.slice(0, 60), late = d.slice(60);
+  const series = { 'fred/DGS2': series_(d, i => 4 + i / 1000), 'fred/DGS10': series_(d, () => 4.5), 'g10_yields/UK_5Y': series_(d, () => 3.9), 'g10_yields/UK_10Y': series_(d, () => 4.6),
+    'g10_yields/EA_2Y': series_(d, () => 2), 'g10_yields/EA_10Y': series_(d, () => 2.7) };
+  const store = { byCcy: { USD: { points: late.map(x => ({ date: x, value: 5 })) }, GBP: { points: late.slice(-30).map(x => ({ date: x, value: 3.7 })) }, CHF: { points: late.map(x => ({ date: x, value: 0.4 })) }, EUR: { points: [] } } };
+  const c = core2ySeries(store, series);
+  assert.equal(c.USD.length, 120); assert.equal(c.USD[0].value, 4); assert.equal(c.USD.at(-1).value, 5);   // archive before the store, store inside its window
+  assert.equal(c.GBP.length, 30); assert.equal(c.CHF.length, 60); assert.equal(c.EUR, undefined);
+  const B = buildG10Rates(series, { nowMs: Date.parse(`${d.at(-1)}T12:00:00Z`), core2y: c }), row = k => B.rows.find(x => x.ccy === k);
+  assert.equal(row('USD').short.value, 5); assert.equal(row('GBP').short.tenor, '2y'); assert.equal(row('GBP').short.value, 3.7); assert.equal(row('GBP').short.id, CORE2Y.GBP[1]);
+  assert.equal(row('GBP').long.value, 4.6); assert.match(row('GBP').note, /core 2y store/);
+  assert.equal(row('CHF').missing, false); assert.equal(row('CHF').short.value, 0.4); assert.equal(row('CHF').long, null); assert.equal(row('CHF').gapLong, null);
+  assert.equal(row('EUR').short.value, null); assert.equal(row('EUR').long.value, 2.7);   // the store holds no EUR: empty leg, not the archive's
+  assert.equal(row('NZD').missing, true);
+  const old = buildG10Rates(series, { nowMs: Date.parse(`${d.at(-1)}T12:00:00Z`) });   // without core2y: the archive, unchanged
+  assert.equal(old.rows.find(x => x.ccy === 'GBP').short.tenor, '5y'); assert.equal(old.rows.find(x => x.ccy === 'CHF').missing, true);
+});
+const series_ = (dates, f) => ({ points: dates.map((x, i) => [x, f(i)]) });

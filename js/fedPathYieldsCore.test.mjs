@@ -179,3 +179,42 @@ test('flow: one bp scale for every row; an opposite-signed rest is drawn dashed 
   assert.equal(flowSvg({ windows: [{ available: false }] }), '');
   assert.match(smooth([[0, 0], [10, 5], [20, 0]]), /^M0,0C/);
 });
+
+// CORE BRAIN (2026-12-03): the path reads the core central-bank pricing store (/api/core/cb-pricing data.banks.USD)
+const CORE_USD = { status: 'priced', policy: 3.75, source: { label: '30-day fed funds (ZQ, CBOT)', asOf: '2026-11-13T06:30:00Z', laptop: true }, meetings: [
+  { date: '2026-12-09', rate: 3.95, stepBp: 20, cumBp: 20, prob: 0.8, w1Bp: 10 }, { date: '2027-01-27', rate: 4.0, stepBp: 5, cumBp: 25, prob: 0.2, w1Bp: 15 },
+  { date: '2027-03-17', rate: 4.0, stepBp: 0, cumBp: 25, prob: 0, w1Bp: 15 }, { date: '2027-04-28', rate: 4.0, stepBp: 0, cumBp: 25, prob: 0, w1Bp: 15 }, { date: '2027-06-16', rate: 4.0, stepBp: 0, cumBp: 25, prob: 0, w1Bp: 15 }] };
+
+test('zqFromCore: the core Fed path in the zq shape, the week-ago strip from the core week change, no 1- or 28-day strip', () => {
+  const z = C.zqFromCore(CORE_USD);
+  assert.equal(z.asOf, '2026-11-13T06:30:00Z'); assert.equal(z.core, true);
+  assert.deepEqual(z.meetings.map(m => [m.meeting, m.rBefore, m.rAfter, m.moveBp, m.probPct, m.direction, m.thin]).slice(0, 2), [['2026-12-09', 3.75, 3.95, 20, 80, 'hike', false], ['2027-01-27', 3.95, 4, 5, 20, 'hike', false]]);
+  assert.equal(z.weekAgo.asOf, '2026-11-06T06:30:00.000Z');
+  assert.deepEqual(z.weekAgo.meetings.map(m => m.rAfter), [3.85, 3.85, 3.85, 3.85, 3.85]);
+  assert.deepEqual(z.ago, {}); assert.match(z.agoWhy, /week change only/);
+  assert.equal(C.zqFromCore({ status: 'calendar-only', meetings: [] }), null); assert.equal(C.zqFromCore(null), null);
+  const noWeek = C.zqFromCore({ ...CORE_USD, meetings: CORE_USD.meetings.map((m, i) => (i === 2 ? { ...m, w1Bp: null } : m)) });
+  assert.equal(noWeek.weekAgo, null, 'a partial week change is no week-ago strip');
+});
+
+test('fedPathYields with the core: path, 5D and the proxy from the core; 1D and 20D whole from the second pull; the core down says so', () => {
+  const fp = FP({ ago: { 1: strip('2026-11-12T21:00:00Z', 3.75, [18, 5, 0, 0, 0]), 28: strip('2026-10-16T21:00:00Z', 3.75, [0, 0, 0, 0, 0]) } });
+  const r = C.fedPathYields({ fp, board: BOARD(20), now: NOW, core: { USD: CORE_USD } });
+  assert.equal(r.ok, true); assert.equal(r.src, 'core'); assert.equal(r.zq.core, true);
+  const w = Object.fromEntries(r.windows.map(x => [x.win, x]));
+  assert.equal(w[5].src, 'core'); assert.equal(w[5].available, true); assert.equal(w[5].agoAsOf, '2026-11-06');
+  assert.equal(w[5].horizons[0].rateAfter, 3.95); assert.equal(w[5].horizons[0].dBp, 10, 'December: the core week change');
+  assert.equal(w[1].src, 'zq'); assert.equal(w[1].available, true); assert.equal(w[20].src, 'zq');
+  const old = C.fedPathYields({ fp, board: BOARD(20), now: NOW });
+  assert.deepEqual(w[1], { ...old.windows.find(x => x.win === 1), src: 'zq' }, 'the 1D window is the old pull end to end, never core now against an old then');
+  assert.ok(r.notes.some(n => /1D and 20D windows read the second fed funds pull/.test(n)));
+  // no second pull: those windows say why
+  const only = C.fedPathYields({ fp: { ok: false }, board: BOARD(20), now: NOW, core: { USD: CORE_USD } });
+  assert.equal(only.ok, true); assert.equal(only.windows.find(x => x.win === 1).available, false); assert.match(only.windows.find(x => x.win === 1).reason, /week change only/);
+  assert.match(C.fedPathYields({ fp, board: BOARD(), now: NOW, core: null }).error, /core central-bank pricing store is not loaded/);
+  assert.match(C.fedPathYields({ fp, board: BOARD(), now: NOW, core: { USD: { status: 'calendar-only' } } }).error, /no Fed path/);
+  // the board draws the core strip and says so when the core is down
+  assert.match(boardHtml(fp, { ...BOARD(20), asOf: '2026-11-12' }, null, { core: { USD: CORE_USD } }, NOW), /The Fed path against the yields/);
+  assert.match(boardHtml(fp, BOARD(20), null, { core: null }, NOW), /core central-bank pricing store is not loaded/);
+  assert.equal(C.fpWithCore(fp, { USD: CORE_USD }).windows.length, 2, 'the Atlanta Fed windows are kept');
+});

@@ -64,6 +64,14 @@ test('pricing, rates, positioning and the scorecard read their routes; nothing i
   assert.deepEqual(tg.next, { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: 'Thanksgiving', out: false });
   assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-12-01' }).late, true, 'by Tuesday 1 Dec the 24 Nov report is out, so a store still on 17 Nov is late');
   assert.equal(cotWeek(null), null);
+  // core brain (2026-12-03): with the core COT store the rows are its netPctOI + week.pp in currency terms (JPY long the yen), prevDate from the series
+  const cc = { ok: true, data: { markets: { EUR: { reportDate: '2026-11-17', netPctOI: -8.8, week: { pp: -0.4 } }, JPY: { reportDate: '2026-11-17', netPctOI: -6.14, week: { pp: -1.83 } } } } };
+  const ck = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] }, JPY: { dates: ['2026-11-10', '2026-11-17'], specShare: [4.3, 6.1] } } }, { asOf: '2026-11-20', core: cc });
+  assert.deepEqual(ck.rows, [{ ccy: 'JPY', share: -6.1, chg: -1.8 }, { ccy: 'EUR', share: -8.8, chg: -0.4 }]);
+  assert.deepEqual([ck.reportDate, ck.prevDate, ck.published, ck.late], ['2026-11-17', '2026-11-10', '2026-11-20', false]);
+  assert.equal(cotWeek(null, { asOf: '2026-11-20', core: cc }).prevDate, '2026-11-10', 'no series: the report a week before');
+  assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { core: null }), null, 'core down: no block, no fallback to the series');
+  assert.equal(buildWeekAhead({ start: '2026-11-30', now: Date.parse('2026-11-29T18:00:00Z'), events: [], cot: null, cotCore: cc }).cot.rows[0].ccy, 'JPY');
   assert.deepEqual(scoreWeek({ '2026-11-24': { results: [{ hit: true }, { hit: false }, { hit: null }] } }), { days: ['2026-11-24'], hit: 1, miss: 1, n: 2 }); assert.equal(scoreWeek({}), null);
 });
 

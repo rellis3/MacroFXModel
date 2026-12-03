@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
   conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript, polishScript, polishCheck, polishPrompt, POLISH_RULES, splitGlossary, markTaught, podEpisodeId, REEXPLAIN_DAYS,
+  cbFromCore,
 } from './helixPodcastCore.js';
 import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -27,10 +28,12 @@ const RAW = {
       markets: [{ id: 'eurusd', label: 'EUR/USD', unit: '%', m30: -0.31, usual30: 0.18 }, { id: 'zt', label: 'US 2y note', unit: '%', m30: -0.09, usual30: 0.05 }] },
     ...[1, 2, 3].map(i => ({ family: 'NFP', country: 'US', ccy: 'USD', event: 'Non-farm payrolls', ms: NOW - i * 30 * 864e5, surprise: {}, markets: [{ id: 'eurusd', label: 'EUR/USD', unit: '%', m30: 0.2 + i / 100 }] })),
   ] },
-  cb: { ok: true, asOf: '2026-11-27', banks: {
-    USD: { source: '30-day fed funds', policy: 3.875, m12: { bp: 70 } },
-    EUR: { source: '3M ESTR', policy: 2.5, m12: { bp: 52 }, path: { meetings: [{ date: '2026-12-17', stepBp: 21.9, probMove: 0.88, direction: 'hike' }] } },
-  } },
+  // the core central-bank pricing store (/api/core/cb-pricing; the podcast's priced facts read it since 2026-12-03)
+  core: { ok: true, dataset: 'cb-pricing', asOf: '2026-11-27T06:30:00Z', data: { banks: {
+    USD: { status: 'priced', source: { label: '30-day fed funds', asOf: '2026-11-27T06:30:00Z' }, policy: 3.875, m12: { bp: 70, date: '2027-10-27' }, meetings: [] },
+    EUR: { status: 'priced', source: { label: '3M ESTR', asOf: '2026-11-27T06:30:00Z' }, policy: 2.5, m12: { bp: 52, date: '2027-10-28' }, meetings: [{ date: '2026-12-17', stepBp: 21.9, cumBp: 21.9, rate: 2.719, prob: 0.88 }] },
+    NZD: { status: 'calendar-only', source: null, policy: 2.75, m12: null, meetings: [] },
+  } } },
   fed: { ok: true, asOf: '2026-11-25', currentRange: '375bps - 400bps', windows: [{ ref: '2026-12-16', hike: 96.9, cut: 1.39 }] },
   cot: { ok: true, reportDate: '2026-11-17', instruments: { EURUSD: { crowd: -1, pct: 1 }, GOLD: { crowd: 0 } } },
   g10: { ok: true, rows: [{ ccy: 'USD', src: 'FRED', short: { value: 4.61, chg20bp: -9, date: '2026-11-25' }, long: { value: 4.85, chg20bp: -14 } }] },
@@ -297,4 +300,25 @@ test('taught terms: explained in the last 21 days = used freely, older or never 
   assert.match(pr, /ALREADY EXPLAINED.*the VIX.*do NOT define/); assert.ok(!/ALREADY EXPLAINED/.test(dialoguePrompt(p).prompt));
   assert.equal(podEpisodeId('flash', '2026-12-02', { key: '2026-12-02|CHF|07:30' }), '2026-12-02-podcast-flash-2026-12-02-chf-07-30');
   assert.equal(podEpisodeId('weekly', '2026-12-06'), '2026-12-06-podcast-weekly');
+});
+
+test('CORE BRAIN (2026-12-03): the priced facts read the core pricing store; every priced bank has a path; the core down = no priced facts, said in missing', () => {
+  const v = cbFromCore(RAW.core);
+  assert.deepEqual(Object.keys(v.banks).sort(), ['EUR', 'USD'], 'calendar-only banks are left out');
+  assert.deepEqual(v.banks.EUR.path.meetings[0], { date: '2026-12-17', stepBp: 21.9, cumBp: 21.9, rate: 2.719, probMove: 0.88, direction: 'hike' });
+  assert.equal(v.banks.USD.path, null); assert.equal(v.banks.EUR.m12.bp, 52);
+  assert.equal(cbFromCore({ ok: true, data: { banks: { USD: { status: 'priced', meetings: [{ date: '2026-12-09', stepBp: 31 }] } } } }).banks.USD.path.meetings[0].probMove, 1, 'capped at 100%');
+  assert.equal(cbFromCore(null), null); assert.equal(cbFromCore({ ok: false, error: 'x' }), null);
+  const p = pack();
+  assert.match(p.facts.find(f => f.id === 'm12-USD').src, /^\/api\/core\/cb-pricing \(30-day fed funds\)$/);
+  const down = buildFactPack({ kind: 'daily', nowMs: NOW, raw: { ...RAW, core: null }, tr: TR, scorecard: SCORE, evidence: DESK_EVIDENCE });
+  assert.ok(!down.facts.some(f => /^(path|m12)-/.test(f.id)), 'no priced facts without the core (never the old feed)');
+  assert.ok(down.missing.some(m => /core central-bank pricing store/.test(m)));
+  const usd = { ...RAW, core: { ok: true, asOf: '2026-11-27T06:30:00Z', data: { banks: { USD: { ...RAW.core.data.banks.USD, meetings: [{ date: '2026-12-09', stepBp: 28.5, cumBp: 28.5, rate: 4.16, prob: 1.14 }] } } } } };
+  const f = buildFactPack({ kind: 'daily', nowMs: NOW, raw: usd, tr: TR, scorecard: SCORE, evidence: DESK_EVIDENCE }).facts.find(x => x.id === 'path-USD');
+  assert.match(f.say, /about 29 basis points of hiking.*roughly 100 percent/);
+  assert.equal(f.data.probMove, 1);
+  const say = (stepBp) => buildFactPack({ kind: 'daily', nowMs: NOW, raw: { ...RAW, core: { ok: true, data: { banks: { USD: { ...RAW.core.data.banks.USD, meetings: [{ date: '2026-12-09', stepBp }] } } } } }, tr: TR, scorecard: SCORE, evidence: DESK_EVIDENCE }).facts.find(x => x.id === 'path-USD');
+  assert.match(say(-0.7).say, /futures price almost no change, putting the chance of a move at roughly 3 percent/);
+  assert.match(say(-20).say, /about 20 basis points of cutting/); assert.equal(say(-20).data.pricedBp, -20);
 });

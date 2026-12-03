@@ -85,7 +85,8 @@ ${dimsHtml(r.dims)}
 ${r.whatChanged ? `<p class="muted" style="margin:10px 0 0;font-size:12px"><b>What changed:</b> ${esc(r.whatChanged)}</p>` : ''}${TT.stripHtml(b, { beige })}${foot}</div>`;
 }
 
-/** What the futures price over about six months, per bank, as the strip's last column (cbx = /api/cb-expectations .banks). */
+/** What the futures price over about six months, per bank, as the strip's last column. cbx = { CCY: { m6: { bp } } }: since 2026-12-03 the desk terminal passes the
+ *  core central-bank pricing store's banks (/api/core/cb-pricing data.banks, m6 = the change priced by the last meeting inside ~6 months), not /api/cb-expectations .banks. */
 const pricedOf = (cbx, ccy) => { const h = cbx?.[ccy]?.m6; return h && fin(h.bp) ? +h.bp : null; };
 
 /** The ranking strip: hawkish to dovish, tone change, priced path. */

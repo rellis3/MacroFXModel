@@ -233,4 +233,36 @@ t('parseNasdaq: "&nbsp;" in actual means not released yet, a real figure means r
   assert.equal(out.find(x => x.event === 'Trade').released, false);
 });
 
+// Nasdaq's clock is Eastern at the FETCH day's offset (2026-12-03). Fixtures across DST, both ways.
+t('fetched in SUMMER (EDT) for a WINTER release: the clock is read with the fetch day\'s -4h', () => {
+  // US CPI 2026-01-13 08:30 EST = 13:30 UTC. Fetched in EDT, Nasdaq shows 09:30 (13:30 - 4h); list ?date=2026-01-14 is NY 01-13
+  const rows = parseNasdaq({ data: { rows: [
+    { gmt: '09:30', country: 'United States', eventName: 'CPI', actual: '0.3%', consensus: '0.3%' },
+    { gmt: '21:30', country: 'Australia', eventName: 'Employment Change', actual: '20K' },   // 02:30 AEDT-day print at 01:30 UTC on 01-14
+  ] } }, '2026-01-14', { fetchMs: Date.UTC(2026, 6, 20, 12) });
+  assert.equal(new Date(rows.find(r => r.country === 'United States').ms).toISOString(), '2026-01-13T13:30:00.000Z');
+  assert.equal(new Date(rows.find(r => r.country === 'Australia').ms).toISOString(), '2026-01-14T01:30:00.000Z');
+  // the old reading (release day's own -5h) put it at 14:30: the 1 h copy
+  assert.equal(new Date(parseNasdaq({ data: { rows: [{ gmt: '09:30', country: 'United States', eventName: 'CPI', actual: '0.3%' }] } }, '2026-01-14')[0].ms).toISOString(), '2026-01-13T14:30:00.000Z');
+});
+t('fetched in WINTER (EST) for a SUMMER release: the clock is read with the fetch day\'s -5h (UK claimant count 2026-07-21)', () => {
+  // true 06:00 UTC; fetched 2026-11-28 (EST) Nasdaq shows 01:00 on NY 07-21 (list ?date=2026-07-22)
+  const rows = parseNasdaq({ data: { rows: [{ gmt: '01:00', country: 'United Kingdom', eventName: 'Claimant Count Change', actual: '20K', consensus: '25K' }] } },
+    '2026-07-22', { fetchMs: Date.UTC(2026, 10, 28, 15) });
+  assert.equal(new Date(rows[0].ms).toISOString(), '2026-07-21T06:00:00.000Z');
+  assert.deepEqual(rows[0].fetch, { at: '2026-11-28T15:00:00.000Z', date: '2026-07-22' }, 'the fetch log rides on the row');
+});
+t('same side of DST: the fetch offset gives the same instant as before (live calendar pages unchanged)', () => {
+  const fixture = { data: { rows: [
+    { gmt: '09:45', country: 'United States', eventName: 'S&P Global Manufacturing PMI', actual: '57.0', consensus: '53.6' },
+    { gmt: '21:30', country: 'Australia', eventName: 'Employment Change', actual: '39.5K' },
+    { gmt: '00:00', country: 'Japan', eventName: 'Holiday', actual: '' },
+  ] } };
+  for (const [d, fetchMs] of [['2026-09-24', Date.UTC(2026, 8, 23, 14)], ['2026-12-03', Date.UTC(2026, 11, 3, 10)], ['2026-03-05', Date.UTC(2026, 2, 4, 20)]]) {
+    const a = parseNasdaq(fixture, d), b = parseNasdaq(fixture, d, { fetchMs });
+    assert.deepEqual(b.map(r => r.ms), a.map(r => r.ms), d);
+    assert.ok(b.every(r => r.fetch?.date === d) && a.every(r => !('fetch' in r)), 'no fetch log without fetchMs');
+  }
+});
+
 console.log(`calendarFeed: ${n} groups, all passed`);

@@ -35,7 +35,9 @@
 
 export const YIELD2Y_KV = 'yield2y_daily_v1';
 export const YIELD2Y_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
-export const KEEP_POINTS = 60;
+// 90 (was 60 to 2026-12-03): the core's readers (the global-yields board/series, the fx-factors 3-month rates momentum, Helix G10) need just over 3 months; the
+// 120-day fetch window holds ~85 business days, so 90 keeps all of it. The bias engines read only the last few weeks, so their numbers do not move.
+export const KEEP_POINTS = 90;
 export const BOE_GLC_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
 export const BOE_GLC_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip';
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -223,6 +225,18 @@ export async function fetchUk2y({ fetchImpl = fetch, loadXlsx = () => import('xl
 }
 
 /** The 2y change over the last 5 observations (business days) dated before `beforeDate` (YYYY-MM-DD), in bp. */
+/**
+ * CORE BRAIN readers (2026-12-03): one currency's 2y series from the store (the payload of KV yield2y_daily_v1), ascending [{date, value}].
+ * `older`: the SAME issuer series from another pull (e.g. the world board's FRED DGS2), used ONLY for dates before the store's first point, so a
+ * reader that needs more history than KEEP_POINTS keeps it. Never mixed inside the store's window. No store points -> [] (no fallback).
+ */
+export function y2Series(store, ccy, { older = null } = {}) {
+  const clean = a => sortDedupe((Array.isArray(a) ? a : []).filter(p => p && p.value != null && p.value !== '').map(p => ({ date: String(p.date ?? ''), value: Number(p.value) })));
+  const pts = clean(store?.byCcy?.[ccy]?.points);
+  if (!pts.length) return [];
+  return [...clean(older).filter(p => p.date < pts[0].date), ...pts];
+}
+
 export function yieldWeekChange(points, beforeDate, { maxSpanDays = 12 } = {}) {
   const pts = (points ?? []).filter(p => p && isoOk(p.date) && Number.isFinite(p.value) && (!beforeDate || p.date < beforeDate));
   if (pts.length < 6) return { ok: false, why: `only ${pts.length} daily 2y points` };

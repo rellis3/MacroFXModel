@@ -162,7 +162,8 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
       const names = { TU: '2-year note', TY: '10-year note', US: 'Treasury bond' };
       doc.plumbing.treasuryFutures = doc.history.cot.filter(r => names[r.sym]).map(r => ({ sym: r.sym, label: names[r.sym], share: r.share, pctAll: r.pctAll, pct3y: r.pct3y, asOf: r.asOf, since: r.since }));
     }
-    doc.playbook = playbook(doc);
+    // CORE BRAIN (2026-12-03): the risk frame reads the core risk state (readers.coreRisk = server.js _coreRiskStore); no reader = the old barometer vote
+    doc.playbook = playbook(doc, typeof readers.coreRisk === 'function' ? { coreRisk: await read('core risk-state', readers.coreRisk, 20_000) } : {});
     doc.errors = errors;
     return doc;
   }

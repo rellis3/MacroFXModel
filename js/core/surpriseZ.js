@@ -98,10 +98,13 @@ export const WAYS = {
   'eco-grid': { label: 'Calendar grid z (/api/eco-grid, surpriseReader.surprise)', file: 'js/terminal/ecoGridCore.js',
     readers: ['Desk Terminal Calendar tab grid (js/terminal/ecoGridView.js)', '/api/event-moves (eventMovesCore)', '/api/moved-why cause weights (movedWhyCore)', 'Desk snapshot'] },
   'live-reader': { label: 'Live surprise reader log (/api/release-surprises, KV release_surprise_log_v1)', file: 'js/surpriseReader.js',
+    // 2026-12-03: its history read (server.js _lsrStore) is now the deduped store read (_readSurpriseStore), so a release's past prints are no longer
+    // double-counted in its z. The z itself is still this way's own scale (raw / SD of prior surprises, raw sign, at read time).
     readers: ['Telegram live surprise messages (tgMaster.surpriseReader)', 'Calendar tab "Live surprises" card', 'release reactions (/api/release-reactions) -> Helix week z', 'live layer reactions (_mlReactions)', 'Desk Pack release-surprises'] },
   'rollup': { label: 'Surprise roll-up, 24h summed z per currency (surpriseRollup)', file: 'js/terminal/surpriseRollup.js',
     readers: ['Calendar tab "Live surprises" strip (ttSurpriseStripHtml)', 'Pair tab surprise card (pairStripHtml)'] },
-  'fx-factors': { label: 'FX factor scorecard, data surprise column (/api/fx-factors)', file: 'js/terminal/factorScorecardCore.js',
+  // SWITCHED 2026-12-03: server.js _fxFactorsBuild reads the index off _coreSzStore (data.ccys), no longer rebuilds it; the compare keeps checking it.
+  'fx-factors': { label: 'FX factor scorecard, data surprise column (/api/fx-factors): reads the core index since 2026-12-03', file: 'js/terminal/factorScorecardCore.js (input from server.js _coreSzStore)',
     readers: ['Currencies tab factor scorecard', 'factor composite'] },
   'bias-releasez': { label: 'Bias surprise-rule releaseZ (US tier-1)', file: 'js/biasForecasters.js',
     readers: ['Bias snapshot forecaster surprise-rule (07:00 London)'] },

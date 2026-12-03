@@ -67,20 +67,21 @@ export function coreStore(pricing, now = Date.now()) {
 }
 
 // ── the comparison: every other way the terminal computes the same numbers, against the core ──────────────────────────────────────────────────────────
-/** Who reads each old way today: the products that switch when the core is adopted. Kept by hand; checked against the code on 2026-12-02. */
+/** Who reads each old way today: the products that switch when the core is adopted. Kept by hand; checked against the code on 2026-12-02.
+ *  2026-12-03: the switched readers moved out (they read the core now); what is left still reads the old way. */
 export const WAYS = {
   'cbx-rung': { label: 'Futures rung nearest the horizon (/api/cb-expectations m3 / m12)', file: 'js/cbExpectations.js',
-    readers: ['Taylor board fallback', 'Desk Pack feed cb-expectations', 'Helix podcast path/m12 facts (js/jarvis/helixPodcastCore.js)', 'Macro statements board + futures card (cbBoardHtml, cbExpectCard)'] },
+    readers: [] },   // switched 2026-12-03: Taylor board market column, Desk Pack cb-expectations, Helix podcast path/m12 facts + weekly look-back, statements board ~6m column, futures card
   'cbx-week6': { label: 'Week change of the 6-month rung (/api/cb-expectations m6.weekBp)', file: 'js/cbExpectations.js',
-    readers: ['Bias engine V1 and V2 policy driver (server.js inputs.policy)'] },
+    readers: ['Bias engine V1 and V2 policy driver (server.js inputs.policy): FROZEN, a forward-scored record, not switched'] },
   'cbx-path': { label: 'ECB / BoE / BoJ meeting solve (/api/cb-expectations path)', file: 'js/cbMeetingPath.js',
-    readers: ['Jarvis rate paths fallback'] },
+    readers: [] },   // switched 2026-12-03: Jarvis lanes (lanesFromCore), futures card meeting rows (cbPathHtml), Helix podcast path facts
   'fed-zq': { label: 'Fed per FOMC meeting, second fed funds pull (/api/fed-path zq, KV zq_path_v1)', file: 'js/fedPathZq.js',
-    readers: ['Jarvis rate paths (USD lane)', 'fed-path.html', 'Desk Pack feed fed-path', 'Fed path to yields join'] },
+    readers: ['Fed path to yields join: the 1D and 20D windows only (the core keeps a week change, no 1- or 28-day strip)', 'Rates and policy board Fed rows (ratesBoardCore.fedPathRows, desk-terminal ratesBoardHtml): not in this switch'] },   // switched 2026-12-03: Jarvis USD lane, fed-path.html per-meeting panel + week curve, Desk Pack fed-path zq, the join's path / 5D / horizons / proxy
   'boe-ois': { label: 'Bank of England OIS path (/api/cb-path/boe)', file: 'js/boePath.js',
-    readers: ['Jarvis rate paths (GBP lane)', 'BoE path view; the core already uses it for the BoE'] },
+    readers: ['BoE path view; the core already uses it for the BoE'] },   // switched 2026-12-03: Jarvis GBP lane
   'jarvis-lanes': { label: 'Jarvis rate paths lanes (ratePathsCore buildLanes)', file: 'js/terminal/ratePathsCore.js',
-    readers: ['Jarvis RATE PATHS hologram and script', 'Helix rate-path cue'] },
+    readers: [] },   // switched 2026-12-03: the RATE PATHS hologram, script and Helix cue draw ratePathsCore.lanesFromCore
 };
 
 /** One check: the core's number against another way's. */

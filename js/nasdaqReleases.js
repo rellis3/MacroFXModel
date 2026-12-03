@@ -110,7 +110,8 @@ export function toSurpriseRows(parsed = [], { reference = [] } = {}) {
     const event = names.get(r) ?? String(r.event).trim(), impact = impactOf(event);
     if (impact === 'low') continue;
     out.push({ country, event, impact, time: utcStr(r.ms), ms: r.ms,
-      estimate, prev: clean(r.raw?.previous), actual, src: SRC });
+      estimate, prev: clean(r.raw?.previous), actual, src: SRC,
+      ...(r.fetch ? { fetch: r.fetch } : {}) });   // fetch log (calendarFeed.parseNasdaq): the fetch instant + ?date that filed this row
   }
   return out;
 }

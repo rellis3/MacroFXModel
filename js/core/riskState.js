@@ -119,15 +119,14 @@ export const WAYS = {
   'risk-flags': { label: 'Risk flags: six stress alarms, CALM / CAUTION / RISK_OFF (/api/risk-flags)', file: 'server.js computeRiskFlags',
     readers: ['Desk Pack feed risk-flags (js/deskPack.js) and desk snapshot "risk" (js/deskSnapshot.js)', 'market state document global.risk (js/stateLayers.js) -> regime board risk panel',
       'world-stress "Risk flags" tile', 'Desk terminal flags panel and flag strip (js/terminal/flagsView.js, flagStrip.js)', 'live layer top-bar risk tape (js/terminal/liveLayer.js)',
-      'Helix broadcast MARKET TONE panel (js/terminal/broadcastPanels.js)', 'chat context (server.js _injectServerContext)', 'morning brief / newsletter column prompt (server.js _buildMorningBrief)',
-      'desk app (js/deskApp.js)', 'today.html', 'atlas.html'] },
+      'Helix broadcast MARKET TONE panel (js/terminal/broadcastPanels.js)', 'desk app (js/deskApp.js)', 'today.html', 'atlas.html'] },
   'world-stress': { label: 'World stress strip: calm / watch / stress over eight boards (/api/world-stress)', file: 'js/marketBoards.js worldStress',
     readers: ['Desk Pack feed world-stress', 'desk snapshot "stress"', 'Desk terminal world-stress strip and What changed (js/terminal/terminalTabs.js, whatChanged.js, /api/terminal/stress-snap)',
       'Desk terminal glance (js/terminal/flowView.js)', 'newsletters (js/newsletterTerminal.js, newsletterTermV2.js, newsletterPicto.js)', 'paper boards (js/paperBoardsRoutes.js)', 'release reaction (js/releaseReaction.js)', 'atlas.html'] },
   'regime-barometer': { label: 'Regime board "Risk-on / risk-off" frame: 7 barometers vote (/api/regime-board frames.risk)', file: 'js/statePlaybook.js riskBarometer',
-    readers: ['Desk terminal Macro > Markets regime board (js/terminal/regimeBoardView.js)', 'desk snapshot "regime" (js/deskSnapshot.js)', 'newsletter V2 (js/newsletterTermV2.js REG)', 'market state document playbook'] },
+    readers: [], switched: '2026-12-03: the frame state is the core direction (js/statePlaybook.js riskBarometer ctx.coreRisk); the seven votes stay as context' },
   'global-read': { label: 'Global Read risk axis, -1..+1 (/api/global-read axes.risk)', file: 'js/globalReadCore.js',
-    readers: ['Desk Pack feed global-read', 'Desk terminal Global Read cards (js/terminal/terminalTabs.js)', 'market state document global (envLabel, axes)', 'trade plan (getGr)', 'direction score (server.js external.gr)', 'atlas position (js/atlasPosition.js)'] },
+    readers: [], switched: '2026-12-03: axes.risk is the core (js/globalReadCore.js coreRiskAxis: score R / 2, the four core drivers, direction); envLabel uses the core word' },
   'bev2': { label: 'Bias engine V2 risk score (/api/bias-engine-v2 variants v2 and v1r)', file: 'js/biasEngineV2.js buildVariant',
     readers: ['Bias engine V2 shadow record and compare page (owner only)'] },
   'through-day': { label: 'Through the day: hourly v1r re-run, R from the "Risk role x R" driver (/api/bias-engine-v2/intraday)', file: 'js/biasIntraday.js (server.js _bevIntradayTick)',
@@ -137,7 +136,12 @@ export const WAYS = {
 };
 /** Readers of the core itself (E): every bias-engine call carries R through its "Risk role x R" driver. */
 export const CORE_READERS = ['Bias engine V1 issue: every currency and market (Risk role x R)', 'Bias engine V2 (variants)', 'Through the day hourly re-runs',
-  'Helix broadcast bias panels (js/terminal/broadcastPanels.js reads /api/bias-engine)', 'Desk terminal bias pages'];
+  'Helix broadcast bias panels (js/terminal/broadcastPanels.js reads /api/bias-engine)', 'Desk terminal bias pages',
+  // switched 2026-12-03 (read /api/core/risk-state in process: server.js _coreRiskStore)
+  'Regime board risk-on / risk-off frame (js/statePlaybook.js riskBarometer): Desk terminal Macro > Markets regime board, desk snapshot "regime", newsletter V2 REG, market state document playbook',
+  'Global Read risk axis + envLabel (js/globalReadCore.js coreRiskAxis): Desk Pack feed global-read, Desk terminal Global Read cards, market state document global, trade plan, direction score, atlas position',
+  'Morning brief / newsletter column prompt risk line (server.js _buildMorningBrief: core direction + flags as the alarm tier)',
+  'Per-pair AI prompt CROSS-ASSET RISK FLAGS block (server.js _injectServerContext s.riskFlags.core)'];
 
 /** One numeric check (same row shape as js/core/cbPricing.js check). */
 export function check(ccy, measure, way, core, other, { tol = TOL_SCORE, note = null } = {}) {
@@ -206,7 +210,7 @@ export function compare({ core, flags = null, stress = null, regime = null, gr =
   // D: the Global Read risk axis
   const ax = gr?.axes?.risk;
   if (ax && gr.ok !== false) {
-    push(dirCheck('risk direction', 'global-read', cdir, globalReadDir(ax.score), null, `risk axis ${ax.score} on -1..+1 (${ax.agree ?? '?'} inputs agree); different inputs: cross-asset share and stock-bond corr, no VIX level or S&P trend`));
+    push(dirCheck('risk direction', 'global-read', cdir, ax.direction ?? globalReadDir(ax.score), null, ax.direction ? `risk axis ${ax.score} on -1..+1: the core's own (switched 2026-12-03, ${ax.source ?? ''})` : `risk axis ${ax.score} on -1..+1 (${ax.agree ?? '?'} inputs agree); different inputs: cross-asset share and stock-bond corr, no VIX level or S&P trend`));
     const inp = id => (ax.inputs ?? []).find(x => x.id === id)?.text;
     const vt = m1(inp('VIX term'), /VIX\s+([\d.]+)\s+vs\s+VIX3M\s+([\d.]+)/);
     if (vt && vt[1] > 0) push(check('ALL', 'VIX / VIX3M', 'global-read', comp.vixTerm?.ratio, vt[0] / vt[1], { tol: TOL_RATIO, note: inp('VIX term') }));

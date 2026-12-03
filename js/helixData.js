@@ -59,6 +59,23 @@ export const G10_SOURCES = [
   { ccy: 'SEK', short: ['g10_yields', 'SE_2Y', '2y'], long: ['g10_yields', 'SE_10Y', '10y'], src: 'Riksbank SWEA' },
   { ccy: 'NOK', short: ['g10_yields', 'NO_3Y', '3y'], long: ['g10_yields', 'NO_10Y', '10y'], src: 'Norges Bank', note: 'Norway publishes no 2y; the 3y stands in for the short end' },
 ];
+/**
+ * CORE BRAIN (2026-12-03): the short (2y) leg comes from the core 2y store (KV yield2y_daily_v1, js/core/yield2y.js), the archive is not rewritten.
+ * CORE2Y: the archive key that is the SAME issuer series as the store (used only for dates before the store's first point, so z20 keeps its 250 sessions);
+ * null = the archive holds a different series (GBP: the 5y par; CHF: none), so that currency starts at the store's first point. NZD: neither holds one.
+ */
+export const CORE2Y = { USD: ['fred/DGS2', 'DGS2'], EUR: ['g10_yields/EA_2Y', 'EA_2Y'], GBP: [null, 'BOE_GLC_2Y'], JPY: ['g10_yields/JP_2Y', 'JP_2Y'],
+  CAD: ['g10_yields/CA_2Y', 'CA_2Y'], AUD: ['g10_yields/AU_2Y', 'AU_2Y'], CHF: [null, 'SNB_2Y'] };
+export const CORE2Y_SRC = { GBP: 'BoE GLC nominal curve, 2y (core 2y store)', CHF: 'SNB rendoeid, 2y (core 2y store)' };
+/** store = the y2 store payload ({ byCcy: { CCY: { points } } }); series = the archive series by 'family/id'. -> { CCY: [{date, value}] } for every currency the store holds. */
+export function core2ySeries(store, series = {}) {
+  const out = {};
+  for (const [ccy, [key]] of Object.entries(CORE2Y)) {
+    const pts = toPts(store?.byCcy?.[ccy]?.points ?? []); if (!pts.length) continue;
+    out[ccy] = [...(key ? toPts(series?.[key]).filter(p => p.date < pts[0].date) : []), ...pts];
+  }
+  return out;
+}
 /** The archive keys the board reads, as 'family/id'. */
 export const G10_KEYS = [...new Set(G10_SOURCES.flatMap(s => [s.short, s.long].filter(Boolean).map(([f, id]) => `${f}/${id}`)))];
 const daysOld = (date, nowMs) => (date ? Math.floor((nowMs - Date.parse(`${date}T00:00:00Z`)) / 864e5) : null);
@@ -78,15 +95,19 @@ function gap(pts, us, tenor, usTenor, nowMs) {
  * series: { 'family/id': points (any shape toPts reads) }. Returns the board: per currency its short and long yield (latest, 20-session change in bp, z-score of that change
  * against the previous 250 sessions' 20-session changes) and the gap of each to the US yield of the same leg (bp, same change and z). Description only.
  */
-export function buildG10Rates(series, { nowMs = Date.now() } = {}) {
-  const P = k => toPts(series?.[k]);
-  const usS = P('fred/DGS2'), usL = P('fred/DGS10');
+export function buildG10Rates(series, { nowMs = Date.now(), core2y = null } = {}) {
+  // core2y (core2ySeries output): when given, every CORE2Y currency's short leg is the core's 2y, also where the store holds none (empty leg, no archive fallback)
+  const P = k => toPts(series?.[k]), C = core2y && typeof core2y === 'object' ? core2y : null;
+  const usS = C ? (C.USD ?? []) : P('fred/DGS2'), usL = P('fred/DGS10');
   const rows = G10_SOURCES.map(s => {
-    if (!s.short) return { ccy: s.ccy, short: null, long: null, gapShort: null, gapLong: null, src: null, note: s.note, missing: true };
-    const ps = P(`${s.short[0]}/${s.short[1]}`), pl = P(`${s.long[0]}/${s.long[1]}`);
-    const row = { ccy: s.ccy, src: s.src, note: s.note ?? null, short: leg(ps, s.short[2], s.short[1], nowMs), long: leg(pl, s.long[2], s.long[1], nowMs) };
-    if (s.ccy !== 'USD') { row.gapShort = gap(ps, usS, s.short[2], '2y', nowMs); row.gapLong = gap(pl, usL, s.long[2], '10y', nowMs); }
-    row.missing = row.short.value == null && row.long.value == null;
+    const cs = C && CORE2Y[s.ccy] ? CORE2Y[s.ccy] : null;
+    if (!s.short && !(cs && C[s.ccy]?.length)) return { ccy: s.ccy, short: null, long: null, gapShort: null, gapLong: null, src: null, note: s.note, missing: true };
+    const ps = cs ? (C[s.ccy] ?? []) : P(`${s.short[0]}/${s.short[1]}`), pl = s.long ? P(`${s.long[0]}/${s.long[1]}`) : [];
+    const sTenor = cs ? '2y' : s.short[2], sId = cs ? cs[1] : s.short[1];
+    const note = cs && !cs[0] ? (s.ccy === 'GBP' ? 'the 2y is the core 2y store\'s BoE fitted nominal curve (the archive\'s 5y is no longer shown); its z20 needs 80 sessions of the store' : 'the 2y is the core 2y store\'s (SNB); no Swiss 10y is captured') : (s.note ?? null);
+    const row = { ccy: s.ccy, src: cs && !cs[0] ? (s.src ? `${s.src}; 2y: ${CORE2Y_SRC[s.ccy]}` : CORE2Y_SRC[s.ccy]) : s.src, note, short: leg(ps, sTenor, sId, nowMs), long: s.long ? leg(pl, s.long[2], s.long[1], nowMs) : null };
+    if (s.ccy !== 'USD') { row.gapShort = gap(ps, usS, sTenor, '2y', nowMs); row.gapLong = s.long ? gap(pl, usL, s.long[2], '10y', nowMs) : null; }
+    row.missing = row.short.value == null && (row.long?.value ?? null) == null;
     return row;
   });
   const dates = rows.flatMap(x => [x.short?.date, x.long?.date]).filter(Boolean).sort();

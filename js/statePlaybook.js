@@ -110,14 +110,28 @@ export function curveRegime(doc) {
     expectations: rows, conformity: score(rows), evidence: { status: 'theory', note: 'Curve-shape → asset direction tested only as single-instrument time series (rate-curve-structure, null); the regime map is theory.' } };
 }
 
-/** 6. Risk-on / risk-off: do the classic barometers agree? */
-export function riskBarometer(doc) {
+/**
+ * 6. Risk-on / risk-off. CORE BRAIN (2026-12-03): when ctx carries `coreRisk` (the /api/core/risk-state body, js/core/riskState.js), the frame's state is the
+ * core's direction (bias engine R, neutral |R| < 0.3) and the seven barometers stay beside it as context (votes, barometers). coreRisk null = the core is
+ * down: no state (no fallback to the vote). Without the key (tests, offline builds) the frame is the old vote: >= 70% on = risk-on, <= 30% = risk-off.
+ */
+export function riskBarometer(doc, ctx = {}) {
   const votes = [['spx', UP], ['hy', DOWN], ['vix', DOWN], ['audusd', UP], ['usdjpy', UP], ['copper', UP], ['gold', DOWN]]
     .map(([k, w]) => { const r = R(doc, k); const d = r ? dir(r) : null; return { key: k, label: r?.label ?? k, riskOn: d == null || d === 'flat' ? null : d === w }; });
   const v = votes.filter(x => x.riskOn !== null), on = v.filter(x => x.riskOn).length;
-  const state = !v.length ? null : on / v.length >= 0.7 ? 'Risk-on (broad agreement)' : on / v.length <= 0.3 ? 'Risk-off (broad agreement)' : 'Mixed: barometers disagree';
-  return { id: 'risk', name: 'Risk-on / risk-off', state, why: `${on} of ${v.length} moving barometers read risk-on`, votes,
+  const baro = `${on} of ${v.length} moving barometers read risk-on`;
+  let state = !v.length ? null : on / v.length >= 0.7 ? 'Risk-on (broad agreement)' : on / v.length <= 0.3 ? 'Risk-off (broad agreement)' : 'Mixed: barometers disagree', why = baro;
+  if (ctx && Object.prototype.hasOwnProperty.call(ctx, 'coreRisk')) ({ state, why } = coreRiskFrame(ctx.coreRisk, baro));
+  return { id: 'risk', name: 'Risk-on / risk-off', state, why, votes,
     expectations: [], conformity: null, barometers: { riskOn: on, moving: v.length, of: votes.length }, evidence: { status: 'theory', note: 'A description of agreement, not a lean.' } };
+}
+/** The core risk state (envelope or its data) -> the frame's state words (same openings the readers parse: Risk-on / Risk-off / Mixed) and why. */
+export function coreRiskFrame(core, baro = '') {
+  const k = core?.data ?? core ?? null, R = Number(k?.score), dirn = k?.direction ?? null;
+  if (!dirn || !Number.isFinite(R)) return { state: null, why: `core risk state unavailable${baro ? `; context: ${baro}` : ''}` };
+  const rs = `R ${R > 0 ? '+' : ''}${R.toFixed(2)}`, iss = k.issue?.date ? `, issue ${k.issue.date}` : '';
+  const state = dirn === 'risk-on' ? `Risk-on (core risk state, ${rs})` : dirn === 'risk-off' ? `Risk-off (core risk state, ${rs})` : `Mixed: core risk state neutral (${rs})`;
+  return { state, why: `core risk state ${dirn}: ${rs} on -2..+2 (VIX level, VIX curve, HY 20-day change, S&P 20-day return${iss})${k.neutralWhy ? `; neutral because ${k.neutralWhy}` : ''}${baro ? `. Context: ${baro}` : ''}` };
 }
 
 /** 7. Capital-flow order (C.OG hierarchy): did information move the way the hierarchy says? From doc.flow. */
@@ -127,8 +141,8 @@ export function flowOrder(doc) {
     expectations: [], conformity: null, evidence: { status: 'theory', note: 'Same-bar coupling, not a tested lead (rates-pivot-lead: null; capital-flow-lags: exploratory).' } };
 }
 
-export function playbook(doc) {
-  const frames = [quadrant, dollarSmile, creditCycle, volRegime, curveRegime, riskBarometer, flowOrder].map(f => { try { return f(doc); } catch (e) { return { id: f.name, state: null, why: `error: ${e.message}` }; } });
+export function playbook(doc, ctx = {}) {   // ctx.coreRisk: the core risk state for the risk frame (riskBarometer)
+  const frames = [quadrant, dollarSmile, creditCycle, volRegime, curveRegime, riskBarometer, flowOrder].map(f => { try { return f(doc, ctx); } catch (e) { return { id: f.name, state: null, why: `error: ${e.message}` }; } });
   const judged = frames.filter(f => f.conformity?.judged);
   const met = judged.reduce((a, f) => a + f.conformity.met, 0), of = judged.reduce((a, f) => a + f.conformity.judged, 0);
   return { frames, overall: of ? { met, of, pct: Math.round(100 * met / of) } : null,

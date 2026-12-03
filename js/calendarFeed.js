@@ -127,14 +127,28 @@ const _prevDay = iso => new Date(Date.parse(iso + 'T12:00:00Z') - 864e5).toISOSt
  * the news-outcome join never found today's US actuals. An overnight Asian print still lands on D: 21:30 New
  * York on D-1 is 01:30 UTC on D.
  */
-export function parseNasdaq(json, isoDate) {
+/**
+ * THE CLOCK IS EASTERN AT THE OFFSET OF THE DAY THE LIST IS FETCHED, not of the release day (2026-12-03, surprise store audit): the
+ * 2026-10-17 backfill (fetched in EDT, -4h) and the 2026-11-28 re-run (fetched in EST, -5h) filed every release from 2025-08 to 2026-10
+ * twice, 1 h apart (UK claimant count 2026-07-21 at 05:00 and 06:00 UTC, true 06:00: fetched in EST, Nasdaq shows "01:00"). So with
+ * `fetchMs` (the instant the list was fetched) the wall clock is turned to UTC with New York's offset AT THAT INSTANT. Without it (fixtures,
+ * old callers) the release day's own offset is used, as before; the two agree whenever the fetch and the release sit on the same side of a
+ * DST change, i.e. every live fetch of today's list except across the two changeover weekends.
+ * With `fetchMs` every row also carries `fetch: { at, date }` (the fetch instant and the ?date asked for), so a row filed on the wrong day
+ * (the 24 h early copies in the surprise store, cause not yet proven) can be traced to the request that made it. No effect on the times.
+ */
+export function parseNasdaq(json, isoDate, { fetchMs = null } = {}) {
   const rows = json?.data?.rows ?? [];
   const out = [];
   const etDate = isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? _prevDay(isoDate) : null;
+  const fetchOff = Number.isFinite(fetchMs) ? etOffsetMs(fetchMs) : null;
+  const fetchLog = fetchOff != null ? { at: new Date(fetchMs).toISOString(), date: isoDate } : null;
   for (const r of rows) {
     const t = String(r?.gmt ?? '').match(/^(\d{1,2}):(\d{2})/);
     if (!t || !etDate) continue;
-    const ms = etWallToUtcMs(etDate, t[1], t[2]);
+    const ms = fetchOff != null
+      ? Date.parse(`${etDate}T${String(t[1]).padStart(2, '0')}:${t[2]}:00Z`) - fetchOff
+      : etWallToUtcMs(etDate, t[1], t[2]);
     if (!Number.isFinite(ms)) continue;
     const actual = num(r.actual), consensus = num(r.consensus), previous = num(r.previous);
     out.push({
@@ -152,6 +166,7 @@ export function parseNasdaq(json, isoDate) {
       // row read as RELEASED and the forward calendar filtered them all out (the weekly newsletter had nothing after this week).
       released: String(r.actual ?? '').replace(/&nbsp;|&#160;|\u00a0/gi, '').trim() !== '',
       source: 'nasdaq',
+      ...(fetchLog ? { fetch: fetchLog } : {}),
     });
   }
   return out.sort((a, b) => a.ms - b.ms);

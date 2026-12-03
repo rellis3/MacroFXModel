@@ -275,3 +275,14 @@ test('the index and series history count a duplicated release once', () => {
   const h = seriesHistory([...evs, ...dup], { now: NOW, perSeries: 100 });
   assert.equal(h['CH|cpi m/m'].length, 8);
 });
+
+test('mergeReleases keeps the Nasdaq fetch log, and the FIRST fetch that filed a row wins (2026-12-03)', () => {
+  const row = { country: 'GB', event: 'CPI y/y', impact: 'high', time: '2026-10-15 06:00:00', ms: Date.parse('2026-10-15T06:00:00Z'), estimate: '3.5%', actual: '3.6%', src: 'nasdaq' };
+  const f1 = { at: '2026-10-16T12:00:00.000Z', date: '2026-10-16' }, f2 = { at: '2026-11-28T12:00:00.000Z', date: '2026-10-16' };
+  const m1 = mergeReleases([], [{ ...row, fetch: f1 }], { now: NOW + 60 * DAY });
+  assert.deepEqual(m1.rows[0].fetch, f1);
+  const m2 = mergeReleases(m1.rows, [{ ...row, fetch: f2 }], { now: NOW + 60 * DAY });
+  assert.deepEqual(m2.rows[0].fetch, f1);
+  assert.equal(m2.updated, 0, 'a new fetch log alone is not an update (no extra store write)');
+  assert.ok(!('fetch' in mergeReleases([], [row], { now: NOW + 60 * DAY }).rows[0]));
+});
