@@ -79,7 +79,7 @@ export const WAYS = {
   'fed-zq': { label: 'Fed per FOMC meeting, second fed funds pull (/api/fed-path zq, KV zq_path_v1)', file: 'js/fedPathZq.js',
     readers: ['Fed path to yields join: the 1D and 20D windows only (the core keeps a week change, no 1- or 28-day strip)'] },   // switched 2026-12-03: Rates and policy board Fed rows (ratesBoardHtml via fpWithCore), Jarvis USD lane, fed-path.html per-meeting panel + week curve, Desk Pack fed-path zq, the join's path / 5D / horizons / proxy
   'boe-ois': { label: 'Bank of England OIS path (/api/cb-path/boe)', file: 'js/boePath.js',
-    readers: ['BoE path view; the core already uses it for the BoE'] },   // switched 2026-12-03: Jarvis GBP lane
+    readers: [] },   // not a duplicate: /api/cb-path/boe is the Bank's own OIS curve, the core's BoE source; its page is that source's view (2026-12-03)   // switched 2026-12-03: Jarvis GBP lane
   'jarvis-lanes': { label: 'Jarvis rate paths lanes (ratePathsCore buildLanes)', file: 'js/terminal/ratePathsCore.js',
     readers: [] },   // switched 2026-12-03: the RATE PATHS hologram, script and Helix cue draw ratePathsCore.lanesFromCore
 };

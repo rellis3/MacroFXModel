@@ -22276,7 +22276,11 @@ app.get('/api/fed-path', async (_req, res) => {
     const ageDays = d.asOf
       ? Math.round((Date.now() - Date.parse(d.asOf + 'T00:00:00Z')) / 86400000)
       : null;
-    res.json({ ok: true, ...d, ageDays, zq });
+    // CORE BRAIN (2026-12-03): the core Fed path beside the second pull (additive; js/fedPathYieldsCore.js zqFromCore over /api/core/cb-pricing USD), read by the
+    // desk snapshot's fed section (js/deskSnapshot.js). null when the core is not loaded.
+    let core = null;
+    try { const cb = await _coreCbpStore(); core = (await import('./js/fedPathYieldsCore.js')).zqFromCore(cb?.data?.banks?.USD); } catch { core = null; }
+    res.json({ ok: true, ...d, ageDays, zq, core });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }

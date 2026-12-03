@@ -61,8 +61,10 @@ export const CORE_FEEDS = [
     gateZ: j.gateZ ? { netliq: rd(j.gateZ.netliq), curve: rd(j.gateZ.curve), credit: rd(j.gateZ.credit), asOf: j.gateZ.asOf ?? null } : null } } : null) },
   { id: 'creditBoard', path: 'credit-board', every: 15, extract: j => (j?.rows ? { asOf: j.fetchedAt ?? null, data: { state: j.state ?? null, oas: Object.fromEntries(j.rows.map(r => [r.id, [rd(r.oas, 0), rd(r.z1y), rd(r.chg20d, 0), r.asOf ?? null]])) } } : null) },
   { id: 'liquidity', path: 'liquidity-board', every: 30, extract: j => (j?.items ? { asOf: j.fetchedAt ?? null, data: { state: j.state ?? null, items: j.items.map(i => [str(i.label, 40), rd(i.value, 1), rd(i.chg4w, 1), num(i.pctile), i.asOf ?? null]) } } : null) },
-  { id: 'fed', path: 'fed-path', every: 10, extract: j => (j?.zq || j?.windows ? { asOf: j.zq?.asOf ?? j.asOf ?? null, data: { zqAsOf: j.zq?.asOf ?? null, mptAsOf: j.asOf ?? null, range: j.currentRange ?? null,
-    meetings: (j.zq?.meetings ?? []).map(m => [m.meeting, rd(m.moveBp, 1), rd(m.probPct, 1), m.thin ? 1 : 0]),
+  // CORE BRAIN (2026-12-03): the meetings are the core Fed path (/api/fed-path .core = the core central-bank pricing store's USD meetings), src 'core'; records
+  // before the switch carry no src (the second fed funds pull, .zq). A reader comparing two records skips the meetings when src differs. Core missing = no meetings.
+  { id: 'fed', path: 'fed-path', every: 10, extract: j => (j?.zq || j?.core || j?.windows ? { asOf: j.core?.asOf ?? j.asOf ?? null, data: { src: 'core', zqAsOf: j.core?.asOf ?? null, mptAsOf: j.asOf ?? null, range: j.currentRange ?? null,
+    meetings: (j.core?.meetings ?? []).map(m => [m.meeting, rd(m.moveBp, 1), rd(m.probPct, 1), m.thin ? 1 : 0]),
     windows: (j.windows ?? []).map(w => [w.ref, rd(w.hike, 1), rd(w.cut, 1), rd(w.mean, 1)]) } } : null) },
   { id: 'regime', path: 'regime-board', every: 10, extract: j => (j?.frames ? { asOf: j.builtAt ?? null, data: { quadrant: j.quadrant?.cell ?? null, qName: j.quadrant?.name ?? null, overall: j.overall ? { met: num(j.overall.met), of: num(j.overall.of) } : null,
     corr: j.corr ? { state: j.corr.state ?? null, mean: rd(j.corr.mean), z: rd(j.corr.z) } : null, risk: j.risk?.level ?? null,

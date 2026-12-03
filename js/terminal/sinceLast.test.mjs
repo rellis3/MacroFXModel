@@ -100,3 +100,13 @@ test('the SINCE command, and the wiring: preview surface, loader, status panel, 
   const feel = fs.readFileSync(new URL('./terminalFeel.js', import.meta.url), 'utf8'); assert.match(feel, /sinceLast: on\('panel\.changed\.since'\)/); assert.match(feel, /import\('\.\/sinceLast\.js'\)/);
   assert.match(fs.readFileSync(new URL('./commandLine.js', import.meta.url), 'utf8'), /case 'since'/); assert.doesNotMatch(fs.readFileSync(new URL('./commandCore.js', import.meta.url), 'utf8'), /from '\.\/sinceLast\.js'/);
 });
+
+// CORE BRAIN (2026-12-03): two snapshots on different Fed path sources (the second pull before the switch, the core after) are not compared
+test('compare: the Fed path is not compared across the core switch', () => {
+  const fedItem = items => items.find(x => x.kind === 'fed');
+  assert.ok(fedItem(C.compare(A, B, {})), 'same source (both before the switch): compared');
+  const Bc = mk(T1, { fed: { src: 'core', meetings: [['2026-12-09', 28, 114, 0]] } });
+  assert.equal(fedItem(C.compare(A, Bc, {})), undefined, 'old pull vs core: not compared');
+  const Ac = mk(T0, { fed: { src: 'core', meetings: [['2026-12-09', 20, 80, 0]] } });
+  assert.ok(fedItem(C.compare(Ac, Bc, {})), 'both core: compared');
+});

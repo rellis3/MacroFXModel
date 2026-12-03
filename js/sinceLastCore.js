@@ -84,7 +84,9 @@ export function compare(a, b, ctx = {}) {
     }
   }
   // the Fed path's next meeting
-  const fa = A.fed?.meetings?.[0], fb = B.fed?.meetings?.[0];
+  // two records on different sources (the core Fed path from 2026-12-03, src 'core'; the second fed funds pull before it) are not compared
+  const sameSrc = (A.fed?.src ?? 'zq') === (B.fed?.src ?? 'zq');
+  const fa = sameSrc ? A.fed?.meetings?.[0] : null, fb = sameSrc ? B.fed?.meetings?.[0] : null;
   if (fa && fb && fa[0] === fb[0] && fin(fa[2]) && fin(fb[2]) && Math.abs(fb[2] - fa[2]) >= 5) push('fed', 'fed', 5 + Math.min(3, Math.abs(fb[2] - fa[2]) / 8), `The Fed path's chance of a move at ${fb[0]} went from ${fa[2]}% to ${fb[2]}%`, `priced, not forecast: the futures-implied move is ${sg(fb[1])} bp`);
   // the regime
   if (A.regime && B.regime) {

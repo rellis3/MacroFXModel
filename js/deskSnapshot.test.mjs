@@ -48,7 +48,8 @@ t('the sections carry what the replay needs', () => {
   assert.equal(x('strength').h['1D'].s.JPY, 1.17); assert.equal(x('strength').h['1D'].lead, 'JPY'); assert.ok(x('strength').h['1W'].na);
   assert.equal(x('yields').EUR.gap, -173);
   assert.equal(x('credit').csi.v, -0.89); assert.equal(x('credit').g4.phase, 'Falling');
-  assert.deepEqual(x('fed').meetings[0], ['2026-12-09', 27.1, 108.5, 0]); assert.equal(x('fed').zqAsOf, '2026-11-13T21:45:00Z');
+  // CORE BRAIN 2026-12-03: the meetings are the core Fed path (.core), tagged src 'core'; the second pull (.zq) is no longer recorded
+  assert.deepEqual(x('fed').meetings[0], ['2026-12-09', 28.5, 114, 0]); assert.equal(x('fed').zqAsOf, '2026-11-14T06:30:00Z'); assert.equal(x('fed').src, 'core');
   assert.equal(x('regime').quadrant, 'reflation'); assert.equal(x('regime').corr.state, 'NORMAL');
   assert.equal(x('cb').fomc.regime, 'HAWKISH');
   assert.equal(x('desk').instruments.EURUSD.rating, 'SHORT'); assert.equal(x('desk').ccy.USD, 2); assert.equal(x('desk').tone, 'risk_off');
