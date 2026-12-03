@@ -96,13 +96,20 @@ Every item would be point-in-time (`asOf` = the moment of publication, never the
    - Old derived series keep the `version` that made them, and can be recomputed from raw data and shown side by side.
 6. **The fundamental engine's maths does not change during the migration.** Improvements come later, chosen by the owner, with evidence from the per-layer records.
 7. **Products keep their routes.** The desk run, newsletters, Helix and Jarvis keep their names and shapes. Behind them, they start reading the core.
+8. **Every value is checked before anything reads it (owner, 2026-12-03: "a quantitative engineer in front of every engine").** Plain code in `js/core/quality.js`, no model call.
+   - Each dataset module exports `QUALITY`, its rule list (`{ id, what, warn, fail }`), and puts `quality` (`Q.summarise`) in its envelope. The registry guard fails a built dataset without both.
+   - The primitives: on schedule against the source's own cadence (`js/dataHealth.js classify`, business days for market data), not dated in the future, inside the range it can take (soft = warn, hard = fail), a change against its own past changes (robust z, warn only), two sources agree, the arithmetic adds up, keys unique, dates ascending.
+   - **pass** = used as is. **warn** = used, flagged with the reason. **fail** = withheld: null in `data`, the reason in `quality` and on the item (`withheld`). Readers already treat null as missing.
+   - **Fail only for what cannot be right** (outside what is possible, dated in the future, a duplicate, broken arithmetic, a dead feed). A big real move only warns, so a 2022 gilt day or April 2020 payrolls still reaches the readers.
+   - Before a new fail rule ships, run it on production data; a fail rule that fires on good data withholds good data.
+   - `GET /api/core/quality` gathers every dataset's stamp; the compare log keeps each day's worst run and every issue seen that day; `core-brain.html` shows both.
 
 ## Adding a dataset (checklist)
 
 1. Add an entry to `DATASETS` in `js/core/registry.js`. Give it: layer, status `shadow`, module, routes, shape, builtOn, oldWays, readers.
 2. Write `js/core/<name>.js`. It must be pure, take `now` as a parameter, and return `envelope(...)`. Add a `compare()` covering every old way, plus a test.
 3. Add routes `/api/core/<dataset>` and `/api/core/compare/<dataset>` in server.js, next to the cb-pricing ones. Write the compare summary to `core_compare_log_v1`.
-4. Add a section to `core-brain.html`.
+4. Add a section to `core-brain.html`, and the `QUALITY` rules with their tests (rule 8); dry-run them on production data.
 5. Update the tracker table and the log below.
 6. Run `node js/core/registry.test.mjs`, then the pre-push guard.
 
@@ -193,3 +200,4 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - **cb-language shadow → switching:** the statement board (/api/cb-board) reads through the core loader; rebuilt on production data, all eight bank tiles identical, so its readers (Desk terminal board + bank summary, Desk Pack, desk snapshot, currency card, map stance) are on the core with no number changed.
   - **cb-pricing round 4:** the desk snapshot's fed section records the core Fed path (/api/fed-path gains an additive `core` field), tagged `src: 'core'`; Since you last looked skips the Fed comparison across the switch. BoE path view = the core's BoE source, not a duplicate. Every non-frozen reader is now on the core.
   - **ccy-strength 21:00 snapshot:** write-once `core_ccy_london_<date>` (London + since-midnight windows) at 21:00–21:30 London weekdays; `/api/core/ccy-strength/london`; the evening writer gets the core ranking as its own line beside the u chart (the chart stays u, matching every market tile).
+  - **Data quality layer (owner: "a quant in front of every engine"):** `js/core/quality.js` + a `QUALITY` rule list in all eight datasets; fail = withheld, warn = flagged; `/api/core/quality`; daily worst-run in the compare log; Core Brain page panel. Production dry runs before shipping: cb-pricing 7/7, COT 14/14, risk 5/5, cb-language 73/73 pass; yield-2y CHF 3 sessions late (warn); fundamentals AUD/CAD retail sales + NZD CPI discontinued (warn); surprise-z found the BoC 2026-10-28 decision held twice with conflicting actuals (2.50% hold vs 2.25% cut, 0.3 s apart; the cut copy was in the CAD index at -3.9σ): both withheld. Currency strength (56-triangle cross-rate check on the live bars) is verified after deploy (the bars live in the server).

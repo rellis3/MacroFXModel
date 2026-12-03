@@ -22459,13 +22459,19 @@ const _coreLogKey = ds => `core_compare_log_${ds}`;
 const _coreLocal = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(45_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
 const _coreCompareFns = {};          // dataset -> async () => ({ cmp, core, inputs })
 const _coreCmpCache = new Map();     // dataset -> { at, body }
-async function _coreLogCompare(ds, version, cmp) {
+async function _coreLogCompare(ds, version, cmp, quality = null) {
   let log = [];
   try {
     const raw = await kv.get(_coreLogKey(ds));
     if (raw) log = JSON.parse(raw);
     else { const old = await kv.get(_CORE_LOG_OLD_KV).catch(() => null); log = old ? JSON.parse(old).filter(x => x.dataset === ds) : []; }   // carry the first shared log across
     const day = _dpLondonDate(Date.now()), e = { day, dataset: ds, version, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
+    // the day's quality (js/core/quality.js): the WORST of the day's runs, and every issue seen that day (a 10:00 fail is not erased by a 16:00 pass)
+    if (quality) {
+      const prev = log.find(x => x.day === day)?.quality ?? null, rank = { pass: 0, warn: 1, fail: 2 };
+      const issues = [...new Set([...(prev?.issues ?? []), ...(quality.issues ?? []).map(i => `${i.status} ${i.key} ${i.id}: ${i.why ?? ''}`.trim())])].slice(0, 80);
+      e.quality = { status: prev && rank[prev.status] > rank[quality.status] ? prev.status : quality.status, counts: quality.counts, checks: quality.checks, runs: (prev?.runs ?? 0) + 1, issues };
+    }
     log = [...log.filter(x => x.day !== day), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-_CORE_LOG_DAYS);
     await kv.put(_coreLogKey(ds), JSON.stringify(log));
   } catch (e) { console.warn(`[core-compare] ${ds} log:`, e.message); }
@@ -22476,7 +22482,7 @@ async function _coreCompare(ds, { force = false } = {}) {
   if (!force && c?.body && Date.now() - c.at < 5 * 60_000) return c.body;
   const fn = _coreCompareFns[ds]; if (!fn) throw new Error(`no compare for ${ds}`);
   const { cmp, core, inputs } = await fn();
-  const log = await _coreLogCompare(ds, cmp.version, cmp);
+  const log = await _coreLogCompare(ds, cmp.version, cmp, core?.quality ?? null);
   const body = { ok: true, ...cmp, inputs, core, log };
   _coreCmpCache.set(ds, { at: Date.now(), body });
   return body;
@@ -22688,6 +22694,25 @@ _coreCompareFns['cb-language'] = async () => {
 };
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
 app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
+// CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
+// dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
+const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
+  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore });
+app.get('/api/core/quality', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const rank = { pass: 0, warn: 1, fail: 2 }, datasets = {}, history = {};
+    for (const [ds, build] of Object.entries(_coreQualityStores())) {   // one at a time: each store reads its own caches
+      try { const c = await build(); datasets[ds] = c?.quality ? { ...c.quality, asOf: c.asOf ?? null, stale: !!c.stale } : { status: 'warn', error: 'no quality block' }; }
+      catch (e) { datasets[ds] = { status: 'fail', error: e.message }; }
+      try { const raw = await kv.get(_coreLogKey(ds)); history[ds] = raw ? JSON.parse(raw).filter(x => x.quality).map(x => ({ day: x.day, status: x.quality.status, counts: x.quality.counts, runs: x.quality.runs, issues: x.quality.issues })).slice(-30) : []; }
+      catch { history[ds] = []; }
+    }
+    const status = Object.values(datasets).reduce((w, d) => (rank[d.status] > rank[w] ? d.status : w), 'pass');
+    res.json({ ok: true, checkedAt: new Date().toISOString(), status, datasets, history,
+      rules: 'pass = used as is; warn = used, flagged with the reason; fail = withheld (null in data, the reason here). A big real move only warns. Plain code, no model call.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
