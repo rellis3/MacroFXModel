@@ -18,7 +18,7 @@ The aim is one central brain. Fundamentals sit at the base, analysis is layered 
 
 ![Core Brain: the layers (2026-12-03)](core_brain_layers.svg)
 
-The picture (`plans/core_brain_layers.svg`) is also on the Core Brain page (Desk Terminal top bar: Core Brain). Redraw it when a layer changes.
+The picture (`plans/core_brain_layers.svg`) is also on the Core Brain page (Access page, desk-admin.html: Core Brain button, owner only). Redraw it when a layer changes.
 
 | # | Layer | What it holds | Reads |
 |---|---|---|---|
