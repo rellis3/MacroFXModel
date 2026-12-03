@@ -29,6 +29,17 @@
 
 import { envelope } from './registry.js';
 import { labelOf } from '../biasEngine.js';
+import * as Q from './quality.js';
+
+/** The quant check on every driver behind R and on R itself (js/core/quality.js). A fail withholds the direction and score (null, reason in quality):
+ *  R is the bias engine's own number (frozen), so the core does not recompute it, it refuses to pass on one it cannot trust. */
+export const QUALITY = [
+  { id: 'schedule', what: 'each driver\'s close is as recent as a daily market series (business days)', warn: '2-30 sessions behind', fail: 'over 30 (discontinued)' },
+  { id: 'future', what: 'no driver is dated after now', fail: 'dated in the future' },
+  { id: 'range', what: 'each reading inside what it can be: VIX 5-150 (usual 9-45), VIX/VIX3M 0.4-2 (0.75-1.15), HY OAS 1-25% (2.5-9%), its 20-day change +-1500bp (+-150), S&P 20-day +-60% (+-12%), percentile 0-100', warn: 'outside the usual range', fail: 'outside what is possible' },
+  { id: 'cross-vix', what: 'the VIX behind R agrees with the risk flags\' VIX on the same date', warn: 'more than 0.3 apart' },
+  { id: 'score', what: 'R is inside -2..+2 and equals the sum of its drivers\' contributions', fail: 'it does not' },
+];
 
 export const DATASET = 'risk-state', VERSION = 'core-risk-2';
 /** Owner 2026-12-03: the neutral band is |R| < 0.3, the level at which R starts to move a risk-role currency in the bias engine (TH.roleR), so the word matches
@@ -75,7 +86,10 @@ export function coreStore({ bias = null, flags = null } = {}, now = Date.now()) 
   for (const d of R?.drivers ?? []) comps[d.key] = { label: d.label ?? d.key, d: fin(num(d.d)) ? num(d.d) : null, contrib: fin(num(d.contrib)) ? num(d.contrib) : null,
     w: fin(num(d.w)) ? num(d.w) : null, asOf: d.asOf ?? null, source: d.source ?? null, reading: d.reading ?? null, ...parseComponent(d.key, d.reading) };
   for (const m of R?.missing ?? []) comps[m.key] = { label: m.label ?? m.key, d: null, contrib: null, w: fin(num(m.w)) ? num(m.w) : null, asOf: null, source: null, reading: null, missing: m.why ?? 'no data' };
-  const dir = directionOf(R);
+  let dir = directionOf(R);
+  const qItems = qualityItems(R, comps, flags, now);
+  const qFail = Object.values(qItems).flatMap(x => x?.issues ?? []).filter(x => x.status === 'fail');
+  if (qFail.length) dir = { direction: null, strength: null, neutralWhy: `withheld: ${qFail.map(x => x.why).join('; ')}` };
   const issueT = ms(bias?.issuedAt ?? bias?.asOf), dataT = Math.max(...Object.values(comps).map(c => ms(c.asOf)).filter(fin), -Infinity);
 
   const fl = flags && flags.ok !== false && Array.isArray(flags.flags) ? flags : null;
@@ -103,14 +117,38 @@ export function coreStore({ bias = null, flags = null } = {}, now = Date.now()) 
   notes.push('The alarm tier is /api/risk-flags unchanged: one-sided, so CALM means no alarm, not risk-on.');
 
   const asOfT = Math.max(fin(dataT) ? dataT : -Infinity, fin(flagT) ? flagT : -Infinity);
-  return envelope(DATASET, { ok: !!R, version: VERSION, builtAt: new Date(now).toISOString(), asOf: isoOrNull(asOfT), stale: why.length > 0, staleWhy: why.length ? why.join('; ') : null,
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: !!R, version: VERSION, builtAt: new Date(now).toISOString(), asOf: isoOrNull(asOfT), stale: why.length > 0, staleWhy: why.length ? why.join('; ') : null,
     sources, notes,
     data: {
-      direction: dir.direction, score: fin(num(R?.score)) ? num(R.score) : null, scale: '-2..+2 (bias engine R; + = risk-on)', strength: dir.strength, neutralWhy: dir.neutralWhy,
+      direction: dir.direction, score: qFail.length ? null : fin(num(R?.score)) ? num(R.score) : null, ...(qFail.length ? { withheld: dir.neutralWhy } : {}), scale: '-2..+2 (bias engine R; + = risk-on)', strength: dir.strength, neutralWhy: dir.neutralWhy,
       coverage: fin(num(R?.coverage)) ? num(R.coverage) : null,
       issue: bias ? { date: bias.date ?? null, issuedAt: bias.issuedAt ?? bias.asOf ?? null, live: !!bias.live, version: bias.version ?? null } : null,
       components: comps, alarm,
     } });
+}
+
+const RANGES = {
+  level: { soft: [9, 45], hard: [5, 150], unit: '' }, pct1y: { hard: [0, 100] }, ratio: { soft: [0.75, 1.15], hard: [0.4, 2] },
+  hyOasPct: { soft: [2.5, 9], hard: [1, 25], unit: '%' }, chg20bp: { soft: [-150, 150], hard: [-1500, 1500], unit: 'bp' }, ret20Pct: { soft: [-12, 12], hard: [-60, 60], unit: '%' },
+};
+/** The checks per driver and on R (rules: QUALITY). */
+export function qualityItems(R, comps, flags, now) {
+  const items = {};
+  for (const [key, c] of Object.entries(comps ?? {})) {
+    if (c.missing) continue;
+    const list = [Q.onSchedule('schedule', { last: c.asOf, cadenceDays: 1, market: true, label: c.label }, now), Q.notFuture('future', c.asOf, now)];
+    for (const [f, r] of Object.entries(RANGES)) if (fin(c[f])) list.push(Q.inRange('range', c[f], r));
+    if (key === 'vixLevel' && fin(c.level)) {
+      const fv = (flags?.flags ?? []).find(x => x.key === 'vix_level');
+      if (fv && fin(num(fv.value)) && String(fv.asOf ?? '').slice(0, 10) === String(c.asOf ?? '').slice(0, 10)) list.push(Q.agree('cross-vix', c.level, num(fv.value), { tol: 0.3, what: 'the risk flags' }));
+    }
+    items[key] = Q.item(list);
+  }
+  if (R && fin(num(R.score))) {
+    const sum = (R.drivers ?? []).reduce((s, d) => s + (fin(num(d.contrib)) ? num(d.contrib) : 0), 0);
+    items.R = Q.item([Q.inRange('score', num(R.score), { hard: [-2, 2] }), Q.arithmetic('score', num(R.score), sum, { tol: 0.002, what: 'R against the sum of its contributions' })]);
+  }
+  return items;
 }
 
 // ── the comparison: every other way the terminal reads the same state, against the core ─────────────────────────────────────────────────────────────
