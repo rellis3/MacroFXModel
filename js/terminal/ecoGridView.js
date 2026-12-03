@@ -18,7 +18,9 @@ export function rowHtml(r, { drill = false, moves = null } = {}) {
   const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
-  const z = r.held ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="against ${r.zN} past surprises of this release">${zTxt(r.z)}</span>` : r.noZ ? `<span class="muted" title="${esc(r.noZ)}">n/a</span>` : '';
+  const z0 = r.held ? '' : fin(r.z) ? `<span class="mono eco-z${Math.abs(r.z) >= 2 ? ' eco-zbig' : ''}" title="against ${r.zN} past surprises of this release">${zTxt(r.z)}</span>` : r.noZ ? `<span class="muted" title="${esc(r.noZ)}">n/a</span>` : '';
+  // the core's point-in-time z beside it (2026-12-03, side by side until one scale is chosen): robust, signed by economic strength
+  const z = z0 + (!r.held && fin(r.zCore) ? ` <span class="mono muted" style="font-size:11px" title="Core z: robust scale, signed by economic strength (+ = stronger economy), against ${r.zCoreN ?? 'its'} earlier prints only. The z beside it is the grid's own and is unchanged.">c${zTxt(r.zCore)}</span>` : '');
   const st = r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
 <td class="n">${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev">${esc(r.event)}${st}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>

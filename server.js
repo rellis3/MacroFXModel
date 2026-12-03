@@ -41359,6 +41359,15 @@ async function _wbEcoGet(back = 4, ahead = 8) {
     _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
   ]);
   const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
+  // CORE BRAIN SIDE BY SIDE (2026-12-03): each printed row also carries the core's point-in-time z (zCore: js/core/surpriseZ.js zPit, robust, signed by
+  // economic strength, earlier prints only) beside the grid's own z, which is unchanged. Additive: nothing reads zCore to make a call; the two are shown
+  // together until the owner chooses one scale. A print the core withheld or does not hold has no zCore.
+  try {
+    const SZ = await import('./js/core/surpriseZ.js'), c = await _coreSzStore(), by = new Map();
+    for (const p of c?.data?.releases ?? []) if (Number.isFinite(p.zPit)) by.set(SZ.printKey(p.country, p.event, p.ms), p);
+    for (const r of data.rows ?? []) { const p = r?.ms != null ? by.get(SZ.printKey(r.country, r.event, r.ms)) : null; if (p) { r.zCore = p.zPit; r.zCoreN = p.zPitN ?? null; } }
+    data.zCoreNote = 'zCore: the core point-in-time z (robust scale, signed by economic strength: + = stronger, so unemployment above consensus is negative), shown beside the grid z, which is unchanged';
+  } catch (e) { errors.core = e.message; }
   _wbEcoCache = { at: Date.now(), key, data };
   return data;
 }
