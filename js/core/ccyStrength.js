@@ -122,6 +122,32 @@ export function todayRows(core, k = TODAY) {
 }
 
 /**
+ * THE 21:00 LONDON SNAPSHOT (core brain, 2026-12-03): the core's LONDON window (since 08:00 London) and TODAY window (since 00:00 London), written once each
+ * London weekday between 21:00 and 21:30 (server.js _ccyLondonTick, KV core_ccy_london_<date>), so the evening issue (built later, catch-up runs hours late)
+ * reads the core's day as it stood at 21:00. Never back-filled; a missed window is a gap. Shape: { version, date, storedAt, coreVersion, coreBuiltAt,
+ * windows { london, today: { label, from, to, pairs, leader, laggard, spread, available } }, ccys [{ ccy, london { score, rank, pct }, today { ... } }]
+ * strongest over the London window first, missing [] (the windows that were not available).
+ */
+export const LONDON_SNAP = { version: 'core-ccy-london-1', prefix: 'core_ccy_london_', index: 'core_ccy_london_index', hour: 21, untilMin: 30 };
+export const londonSnapKey = date => `${LONDON_SNAP.prefix}${date}`;
+export function londonSnapshot(core, { date, now = Date.now() } = {}) {
+  const W = core?.data?.windows ?? {}, keys = { london: ANCHORED.london, today: ANCHORED.today };
+  const meta = k => { const w = W[k]; return w?.available ? { label: w.label ?? null, from: w.from ?? null, to: w.to ?? null, pairs: w.pairs ?? null, leader: w.leader ?? null, laggard: w.laggard ?? null, spread: w.spread ?? null, available: true } : { available: false, why: w?.reason ?? 'not available' }; };
+  const windows = { london: meta(keys.london), today: meta(keys.today) };
+  const cell = (c, k) => { const x = core?.data?.ccys?.[c]?.[k]; return x && fin(num(x.score)) ? { score: x.score, rank: x.rank ?? null, pct: x.pct ?? null } : null; };
+  const ccys = CCYS.map(c => ({ ccy: c, london: cell(c, keys.london), today: cell(c, keys.today) }))
+    .sort((a, b) => (b.london?.score ?? -Infinity) - (a.london?.score ?? -Infinity));
+  return { version: LONDON_SNAP.version, date, storedAt: new Date(now).toISOString(), coreVersion: core?.version ?? null, coreBuiltAt: core?.builtAt ?? null, unit: core?.data?.unit ?? null,
+    windows, ccys, missing: Object.entries(windows).filter(([, w]) => !w.available).map(([k]) => k) };
+}
+/** The evening writer's line from a stored snapshot: "CHF +2.10σ, ... (core, since 08:00 London, at 21:00)". null when none. */
+export function londonSnapLine(snap) {
+  if (!snap?.ccys?.length || !snap.windows?.london?.available) return null;
+  const sg = v => `${v > 0 ? '+' : ''}${(+v).toFixed(2)}`;
+  return `${snap.ccys.filter(r => r.london).map(r => `${r.ccy} ${sg(r.london.score)}σ`).join(', ')} (core currency strength, ${snap.windows.london.label ?? 'since 08:00 London'}, stored ${String(snap.storedAt).slice(11, 16)} UTC; σ = the move against the basket in units of a normal day's spread so far, not u)`;
+}
+
+/**
  * The desk.html / indexv2.html strength card's rows from the core TODAY window (js/deskApp.js currencyStrength, since 2026-12-03): the card's old shape
  * [{ cur, avg (%), n }] strongest first, avg = pct (score × unitPct, ≈ the currency's log % move against the basket since 00:00 London; was the mean % open-to-now
  * move across its pairs), n = fitted pairs × 2 ÷ 8. No today window = [] (the card hides; no fallback to the old mean-%).
@@ -164,7 +190,7 @@ export const WAYS = {
     status: 'not switched', why: 'not a duplicate: the same fit also splits each pair into base / quote / residual in that pair’s own expected-day-range unit (a stale-price data check) on the page’s own prices; core scores would not reconcile with the split' },
   'evening': { label: 'Evening issue: mean move in u, 08:00-21:00 London of the run date (js/newsletterEvening.js currencyStrength, server.js _evCcy)', file: 'js/newsletterEvening.js', compared: false, coreWindow: 'london',
     readers: ['Evening issue currency chart and the evening writer’s prompt line'],
-    status: 'not switched', why: 'the natural reader of the london window, but the core is live-only: the issue is a fixed 08:00-21:00 window of the run date (catch-up runs can be hours late) next to every market in u from the same bars. Needs a write-once core london snapshot at 21:00 London first' },
+    status: 'plugged in beside', why: 'the chart stays the mean move in u (it sits beside every market tile in u from the same bars: a different unit, not a duplicate). Since 2026-12-03 the evening writer also reads the core LONDON window as stored at 21:00 London (londonSnapshot, KV core_ccy_london_<date>), so the issue can quote the desk terminal’s own measure for the day' },
 };
 
 /** One value check: the core's number against another way's, in the same unit. */

@@ -5530,6 +5530,8 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     day = _evDayBuild({ date: run.date, wire: st.wire, events: st.events, scorecards: st.scorecards, bursts: st.bursts, bars, cards, tr, nextEvents: st.nextEvents,
       noteFn: e => { const n = eventNote({ event: e.event, ccy: CCY[String(e.country ?? '').toUpperCase()] }, null, keys); return n?.measured ? n : null; }, now: Date.now() });
   } catch (e) { console.warn('[desk-score] evening look-back pages:', e.message); }
+  let _evCoreLine = null;
+  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evCoreLine = raw ? CS.londonSnapLine(JSON.parse(raw)) : null; } catch { _evCoreLine = null; }
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: [
     ...(day?.timeline ? [['THE DAY IN ORDER (rule-built, London time: the story you tell must follow this; a cause only where a headline or print here supports it)', _evTlText(day.timeline)]] : []),
@@ -5539,6 +5541,8 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     ['When the big moves happened (each market\'s busiest 30 minutes, from the M1 bars)', facts.timing],
     ['The morning\'s timed events, which have now happened', facts.past],
     ['The currencies today, strongest to weakest (the average move in u across each one\'s pairs; the issue draws this chart)', _evCcy(moves).map(c => `${c.ccy} ${c.v > 0 ? '+' : ''}${c.v} u (${c.n} pairs)`).join(', ')],
+    // CORE BRAIN (2026-12-03): the core currency strength as stored at 21:00 London (the chart above stays in u, beside every market's u tile)
+    ['The core currency strength at 21:00 London, since the London open (σ, the desk terminal\'s own measure; the chart above is u, a different unit)', _evCoreLine ?? '(the core snapshot was not stored for this date)'],
     ['Every market, 08:00 to 21:00 London (move, in u, range in u, the morning view)', _evMovesText(moves, cards)],
     ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary } : run.head.book.global],
     ["The morning's currency ranking", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
@@ -31657,6 +31661,39 @@ async function _deskAnchorTick() {
   } finally { _daBusy = false; }
 }
 svcInterval('deskAnchor', () => _deskAnchorTick().catch(e => console.error('[desk-anchor]', e.message)), 5 * 60_000);
+// CORE BRAIN (2026-12-03): the 21:00 London currency-strength snapshot (js/core/ccyStrength.js londonSnapshot). Write once per London weekday, 21:00-21:30:
+// the core's London window (since 08:00) and today window (since 00:00) as they stood, so the evening issue (catch-up runs can be hours late) reads the core's
+// day at 21:00. Never back-filled; a missed window is a gap. KV core_ccy_london_<date> + core_ccy_london_index (kv.js prefix rule).
+let _clBusy = false; const _clDone = new Set();
+async function _ccyLondonTick() {
+  const CS = await import('./js/core/ccyStrength.js'), L = CS.LONDON_SNAP;
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, L.hour) || now >= _bsLondonMs(date, L.hour, L.untilMin) || _clDone.has(date) || _clBusy) return;
+  _clBusy = true;
+  try {
+    if (await kv.get(CS.londonSnapKey(date))) { _clDone.add(date); return; }   // write-once
+    const core = await _coreCcysStore().catch(e => ({ ok: false, staleWhy: e.message }));
+    const rec = CS.londonSnapshot(core, { date, now: Date.now() });
+    if (Date.now() >= _bsLondonMs(date, L.hour, L.untilMin)) { console.warn(`[ccy-london] ${date}: finished after 21:30, not stored`); return; }
+    await kv.put(CS.londonSnapKey(date), JSON.stringify(rec));
+    let idx = []; try { idx = JSON.parse((await kv.get(L.index)) ?? '[]'); } catch { idx = []; }
+    idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
+    idx.push({ date, storedAt: rec.storedAt, missing: rec.missing });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(L.index, JSON.stringify(idx.slice(-2000)));
+    _clDone.add(date);
+    console.log(`[ccy-london] ${date} stored${rec.missing.length ? ` (missing ${rec.missing.join(', ')})` : ''}`);
+  } finally { _clBusy = false; }
+}
+svcInterval('ccyLondonSnap', () => _ccyLondonTick().catch(e => console.error('[ccy-london]', e.message)), 5 * 60_000);
+// GET /api/core/ccy-strength/london: ?date=YYYY-MM-DD for one stored day, else the index.
+app.get('/api/core/ccy-strength/london', async (req, res) => {
+  try {
+    const CS = await import('./js/core/ccyStrength.js'), d = String(req.query.date ?? '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { const raw = await kv.get(CS.londonSnapKey(d)); return res.json(raw ? { ok: true, ...JSON.parse(raw) } : { ok: false, error: `no snapshot for ${d}` }); }
+    const raw = await kv.get(CS.LONDON_SNAP.index); res.json({ ok: true, index: raw ? JSON.parse(raw) : [] });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/desk-anchor: ?date=YYYY-MM-DD for one stored day, else the index.
 app.get('/api/desk-anchor', async (req, res) => {
   try {

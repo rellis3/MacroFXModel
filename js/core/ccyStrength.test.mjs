@@ -126,3 +126,20 @@ assert.equal(compare({ core: coreA, marketLive: mlA, now }).rows.filter(r => r.w
 for (const id of ['market-live', 'jarvis-ccy', 'desk-oc']) assert.equal(WAYS[id].coreWindow, 'today');
 assert.ok(WAYS['desk-oc'].switched.length && WAYS['jarvis-ccy'].switched.length && WAYS['market-live'].switched.length);
 console.log('ccyStrength core: today ok');
+
+// the 21:00 London snapshot
+{
+  const { londonSnapshot, londonSnapLine, londonSnapKey } = await import('./ccyStrength.js');
+  const core = { ok: true, version: 'core-ccys-3', builtAt: '2026-12-03T21:01:00Z', data: { unit: 'σ', windows: {
+    LONDON: { available: true, label: 'since 08:00 London (the London open)', from: '2026-12-03T08:00:00Z', to: '2026-12-03T21:00:00Z', pairs: 28, leader: 'CHF', laggard: 'AUD', spread: 4 },
+    TODAY: { available: false, reason: 'no bars' } },
+    ccys: { CHF: { LONDON: { score: 2.1, rank: 1, pct: 0.3 } }, AUD: { LONDON: { score: -1.9, rank: 8, pct: -0.2 } }, USD: { LONDON: { score: 0.2, rank: 3 } } } } };
+  const s = londonSnapshot(core, { date: '2026-12-03', now: Date.parse('2026-12-03T21:02:00Z') });
+  assert.equal(londonSnapKey('2026-12-03'), 'core_ccy_london_2026-12-03');
+  assert.deepEqual(s.ccys.slice(0, 3).map(r => r.ccy), ['CHF', 'USD', 'AUD']);
+  assert.deepEqual(s.missing, ['today']);
+  assert.equal(s.windows.london.leader, 'CHF');
+  assert.match(londonSnapLine(s), /^CHF \+2\.10σ, USD \+0\.20σ, AUD -1\.90σ \(core currency strength, since 08:00 London/);
+  assert.equal(londonSnapLine(null), null);
+  console.log('ccyStrength core: london snapshot ok');
+}
