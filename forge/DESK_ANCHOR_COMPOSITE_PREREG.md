@@ -244,4 +244,25 @@ falls to 0.05, recomputed at each checkpoint from the arms' observed signal rank
 
 ## Amendments
 
+Implementation notes for the history run (2026-12-03). None changes a rule above; each fills in something the text left open.
+
+- **A1 (2026-12-03, PRE-RESULTS).** Block bootstrap: block = max(h, 21) as written, capped at floor(n/2) when the series
+  is shorter than two blocks (V1, V2, b at 20 days). Without the cap a circular block as long as the series returns the
+  same mean every draw (a zero-width interval). Circular moving blocks.
+- **A2 (2026-12-03, PRE-RESULTS).** The 17:00 New York daily close is taken from H1 bars (close of the hour ending at
+  17:00 New York, `priceAt`), because `/api/ohlc-range` serves D bars aligned to London midnight, not 17:00 New York, and
+  no local OANDA key exists. Same price as the D close. Trading days = New York weekdays with at least 10 EUR_USD H1
+  bars in the 24 hours before the close.
+- **A3 (2026-12-03, PRE-RESULTS).** 17:00-start sensitivity: start = d's own 17:00 New York close, end = the close h
+  trading days after it.
+- **A4 (2026-12-03, PRE-RESULTS).** Placebo: each arm's dated signal is moved back by k x 21 London weekdays
+  (k = 1..30, 30 draws) onto older outcomes, same clock time, same pipeline. Tool-check bar set before the run: the draws'
+  mean within ±0.05 and their 2.5-97.5% range spans 0.
+- **A5 (2026-12-03, POST-HOC, results of the first tool-check run seen, arms not yet read).** Positive control: CI
+  coverage over 200 replicate runs added as a diagnostic. It found the bootstrap CIs undercover (75-84% instead of 95%).
+  Describes only; it promotes nothing.
+
 ## RESULTS
+
+History part (descriptive) run 2026-12-03: `analysis/output/desk-anchor-composite/RESULTS.md`. Verdict for the
+history cells: CONTEXT. The six scored cells (b − a, c − a) are forward only and not yet read.
