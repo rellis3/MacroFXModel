@@ -177,8 +177,40 @@ export function policyActualFrom(spec, releaseMs, obs) {
   const day0 = iso(new Date(releaseMs));
   const rows = (Array.isArray(obs) ? obs : []).filter(o => o && o.date > day0 && Number.isFinite(o.value) && Date.parse(o.date) <= releaseMs + 6 * DAY).sort((a, b) => a.date < b.date ? -1 : 1);
   if (!rows.length) return null;
+  // Two observations after the decision day that agree (2026-12-03): the BoC's 2026-10-28 hike was stored as 2.25%, the rate before it, because
+  // the first read after the decision still carried the old rate. One new observation alone is not yet the bank's settled rate.
+  if (rows.length < 2 || rows[rows.length - 1].value !== rows[rows.length - 2].value) return null;
   const v = rows[rows.length - 1].value;
   return { actual: `${v.toFixed(spec.dp ?? 2)}%`, prior: null, refDate: rows[rows.length - 1].date, publishedOn: rows[rows.length - 1].date };
+}
+
+/**
+ * The policy-rate check (2026-12-03). Every stored rate decision filled from a bank's own daily series (src 'boc:V39079' etc.) is read again
+ * against that series once the decision is a week old; a stored actual that differs from what the series now says is a wrong early read.
+ * Returns { '<src>|<ms>': { was, now, refDate } }. The stored rows are never rewritten: the reader folds these in (applyPolicyCorrections).
+ * obsBySource: { boc: [{date, value}], ... }, each fetched once.
+ */
+export function policyCorrections(rows, obsBySource, { now = Date.now(), minAgeDays = 7 } = {}) {
+  const out = {};
+  for (const r of rows ?? []) {
+    if (!r || typeof r.src !== 'string' || !Number.isFinite(Number(r.ms)) || now - Number(r.ms) < minAgeDays * DAY) continue;
+    const spec = fredSpecFor(r.country, r.event);
+    if (!spec || r.src !== `${spec.source}:${spec.id}` || !obsBySource?.[spec.source]) continue;
+    const a = policyActualFrom(spec, Number(r.ms), obsBySource[spec.source]);
+    if (!a?.actual || parseFloat(a.actual) === parseFloat(r.actual)) continue;
+    out[`${r.src}|${r.ms}`] = { was: String(r.actual), now: a.actual, refDate: a.refDate };
+  }
+  return out;
+}
+
+/** The rows with the policy-rate check folded in: a corrected row carries the series' value and corrected: { was, refDate, checkedAt }. */
+export function applyPolicyCorrections(rows, check) {
+  const c = check?.corrections;
+  if (!c || !Object.keys(c).length) return rows;
+  return (rows ?? []).map(r => {
+    const x = r && c[`${r.src}|${r.ms}`];
+    return x && String(r.actual) === x.was ? { ...r, actual: x.now, corrected: { was: x.was, refDate: x.refDate, checkedAt: check.checkedAt ?? null } } : r;
+  });
 }
 
 const iso = d => d.toISOString().slice(0, 10);

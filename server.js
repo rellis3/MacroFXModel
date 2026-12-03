@@ -254,7 +254,7 @@ import { crackHistory as _crackHistory, crackContext as _crackContext } from './
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe } from './js/nasdaqReleases.js';
-import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
+import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller, latestObservationDate as _latestObs, isLate as _releaseIsLate } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, describeRegime as _describeRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
 import { EVIDENCE_AUDIT as _EVIDENCE_AUDIT } from './js/evidenceAudit.js';
@@ -24247,7 +24247,41 @@ const _SURPRISE_REFRESH_MS = 60 * 60_000;   // releases print hourly at most; th
 import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
-  return rawRows ? rows : _dedupeReleases(rows);
+  if (rawRows) return rows;
+  return _dedupeReleases(_applyPolicyCorrections(rows, await _policyCheckLoad()));
+}
+// THE POLICY-RATE CHECK (2026-12-03). Each rate decision filled from the bank's own daily series is read again against that series once it is a week
+// old (js/fredActuals.js policyCorrections): the BoC's 2026-10-28 hike was stored as 2.25%, the rate before it, from a read made before the series
+// showed 2.50%, and the six-day re-ask had closed before that was found. The stored rows are never rewritten: the corrections live in their own
+// key (re-derivable from the banks' series) and every read folds them in, so the raw store keeps what was read and when.
+const _POLICY_CHECK_KV = 'econ_surprise_policy_check_v1';
+let _policyCheck = null, _policyCheckLoaded = false;
+async function _policyCheckLoad() {
+  if (_policyCheck || _policyCheckLoaded) return _policyCheck;
+  _policyCheckLoaded = true;
+  try { const raw = await kv.get(_POLICY_CHECK_KV); _policyCheck = raw ? JSON.parse(raw) : null; } catch { _policyCheck = null; }
+  return _policyCheck;
+}
+async function _policyCheckRun(rows, { force = false } = {}) {
+  const prev = await _policyCheckLoad();
+  if (!force && prev?.checkedAt && Date.now() - Date.parse(prev.checkedAt) < 12 * 3600_000) return prev;
+  const since = Date.now() - 400 * 864e5;
+  const cand = (rows ?? []).filter(r => typeof r?.src === 'string' && /^(boc|boe|rba):/.test(r.src) && Number(r.ms) >= since);
+  const obsBySource = {}, errors = [];
+  for (const src of [...new Set(cand.map(r => r.src))]) {
+    const [source, id] = src.split(':');
+    const from = new Date(Math.min(...cand.filter(r => r.src === src).map(r => Number(r.ms))) - 10 * 864e5).toISOString().slice(0, 10);
+    try { obsBySource[source] = await _fetchPolicySeries(source, id, from); } catch (e) { errors.push(`${src}: ${e.message}`); }
+  }
+  // a source that could not be read keeps its earlier corrections rather than dropping them
+  const kept = Object.fromEntries(Object.entries(prev?.corrections ?? {}).filter(([k]) => !obsBySource[k.split(':')[0]]));
+  const corrections = { ...kept, ...(await import('./js/fredActuals.js')).policyCorrections(cand, obsBySource) };
+  _policyCheck = { checkedAt: new Date().toISOString(), checked: cand.length, sources: Object.keys(obsBySource), errors, corrections };
+  await kv.put(_POLICY_CHECK_KV, JSON.stringify(_policyCheck)).catch(e => console.warn('[policy-check] save:', e.message));
+  _relHistCache = { at: 0, rows: null };
+  const n = Object.keys(corrections).length;
+  console.log(`[policy-check] ${cand.length} bank-filled decisions read again${n ? `: ${n} corrected (${Object.entries(corrections).map(([k, v]) => `${k} ${v.was} -> ${v.now}`).join('; ')})` : ', all agree'}${errors.length ? `; unread ${errors.join('; ')}` : ''}`);
+  return _policyCheck;
 }
 async function _readSurpriseStoreRaw() {
   const raw = await kv.getStrict(_SURPRISE_KV);   // 404 -> null; any real failure throws
@@ -24413,6 +24447,7 @@ async function _refreshSurpriseStore() {
     events.push(...nq);
   } catch (e) { console.warn('[surprise] nasdaq rows:', e.message); }
   const merged = _mergeReleases(stored, events);
+  await _policyCheckRun(merged.rows).catch(e => console.warn('[policy-check]', e.message));   // twice a day at most
   // The store carries ~26k backfilled releases, so it is a multi-megabyte value.
   // Rewriting it hourly when nothing printed is pure churn — most hours the calendar
   // has no new actuals at all.
