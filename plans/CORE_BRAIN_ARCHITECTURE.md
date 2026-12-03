@@ -139,6 +139,7 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     - The old ECB/BoE/BoJ meeting solve prices 22bp at the 17 Dec BoE meeting, against 4bp on the BoE's own OIS curve. Helix week reads it.
 
 - **2026-12-02/03, `yield-2y`:** 43 checks, 33 agree, 9 differ, 1 missing. On the same date and source every way matches exactly.
+- **2026-12-03, `yield-2y` not switched by design:** FX fair value (250-day regression, forward-recorded) and financial conditions (756-session z, UK leg the 5y gilt) keep their own long-history pulls; the core holds 90 points.
   - Timing: the store is built at 05:30 London, so it is one print behind the boards for USD/EUR/CAD by the afternoon.
   - Source: EUR Bund 2y on the world board vs euro AAA 2y, 4.5bp.
   - **The "UK 2y" everywhere is the 5-year gilt** (BoE IUDSNPY). `js/yield2y.js` labels it 2y, so the bias engine V1/V2 GBP policy proxy reads a 5y. A true UK 2y needs a new source.
