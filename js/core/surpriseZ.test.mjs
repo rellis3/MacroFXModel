@@ -91,3 +91,26 @@ console.log('surpriseZ core: ok');
   assert.ok(Date.now() - t < 5000, `pitZ too slow: ${Date.now() - t} ms`);
   console.log(`pitZ: ok (${Date.now() - t} ms for 275 x 600)`);
 }
+
+// the quant check (js/core/quality.js): conflicting copies of one print, a lost unit and a future stamp are withheld; a huge z only warns
+{
+  const { coreStore: cs, printQuality } = await import('./surpriseZ.js');
+  const NOW = Date.parse('2026-12-03T12:00:00Z'), t = Date.parse('2026-10-28T13:45:00Z');
+  const es = { ok: true, health: { latestPrintAt: '2026-12-03T10:00:00Z' }, byCcy: { CAD: { score: 0.2, n: 10, nRecent: 5, nSeries: 3, lastAsOf: '2026-12-03 10:00:00' } }, series: {
+    'CA|overnight rate': [{ ms: t + 345, actual: '2.50%', estimate: '2.50%', z: -0.09, zPit: -0.09 }, { ms: t, actual: '2.25%', estimate: '2.50%', z: -3.87, zPit: -4.27 }],
+    'CA|trade balance': [{ ms: t - 864e5, actual: '-6.3B', estimate: '-5.9', z: -0.4 }],
+    'US|nonfarm payrolls': [{ ms: t, actual: '-20537K', estimate: '-100K', z: -60, zPit: -60 }],
+  } };
+  const c = cs(es, NOW);
+  assert.deepEqual(checkEnvelope(c), []);
+  const rows = c.data.releases.filter(r => r.event === 'overnight rate');
+  assert.equal(rows.length, 2); assert.ok(rows.every(r => r.z == null && /held twice/.test(r.withheld)));
+  assert.equal(c.quality.byKey.CAD, 'warn');
+  assert.equal(c.data.releases.find(r => r.event === 'trade balance').z, null);                       // -6.3B vs -5.9: a lost B
+  const nfp = c.data.releases.find(r => r.event === 'nonfarm payrolls');
+  assert.equal(nfp.z, -60); assert.equal(c.quality.byKey[nfp.key], 'warn');                            // huge but kept
+  assert.equal(printQuality({ ms: NOW + 3600e3, actual: '1', estimate: '1', z: 0 }, false, NOW).status, 'fail');
+  assert.equal(printQuality({ ms: t, actual: '0.3%', estimate: '0.3', z: 0 }, false, NOW).status, 'fail');
+  assert.equal(printQuality({ ms: t, actual: '2.0%', estimate: '0.1%', z: 3 }, false, NOW).status, 'pass');   // 20x on small percentages is real
+  console.log('surpriseZ quality: ok');
+}
