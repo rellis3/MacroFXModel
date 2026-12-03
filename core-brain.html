@@ -41,6 +41,13 @@
     <div class="scroll"><table id="tracker"></table></div>
   </section>
 
+  <section class="band">
+    <h2>Data quality: a quant check on every value</h2>
+    <div class="sub" style="margin-bottom:8px">Every core dataset checks each value as it is built, in plain code (no model call): on schedule for its own publisher, not dated in the future, inside what it can be, no duplicates, the arithmetic adds up, and where two sources exist they agree.
+      <b class="ok">pass</b> = used as is · <b class="warn">warn</b> = used, flagged with the reason · <b class="bad">fail</b> = withheld (readers see it as missing). A big real move only warns. The rules per dataset are in each module's <code>QUALITY</code> list (<code>js/core/</code>).</div>
+    <div class="scroll"><table id="quality"><tr><td class="muted">loading…</td></tr></table></div>
+  </section>
+
   <div id="datasets"></div>
 </main>
 <script>
@@ -55,13 +62,15 @@ const at = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]),
 const vcls = v => v === 'agree' ? 'ok' : v === 'differ' ? 'bad' : 'warn';
 const stcls = { planned: 'muted', shadow: 'warn', switching: 'warn', adopted: 'ok', retired: 'ok' };
 const sid = k => k.replace(/[^a-z0-9]/gi, '_');
+const qcls = s => (s === 'pass' ? 'ok' : s === 'fail' ? 'bad' : 'warn');
+const qIssues = (issues, n = 8) => (issues ?? []).slice(0, n).map(i => typeof i === 'string' ? esc(i) : `<span class="${qcls(i.status)}">${i.status}</span> ${esc(i.key)} · ${esc(i.id)}${i.why ? `: ${esc(i.why)}` : ''}`).join('<br>');
 
 // The core table per dataset: rows = the object (or array) of records at core.data[rows]; cols = [label, path or fn(record), format fn, 'wrap'?].
 // A dataset without an entry here is drawn from its records' plain fields.
 const CORE_VIEW = {
   'cb-pricing': { rows: 'banks', key: r => `${r.bank} (${r.ccy})`, cols: [['Policy', 'policy', txt], ['Next meeting', 'next.date', txt], ['step bp', 'next.stepBp', num], ['chance', 'next.prob', pct],
     ['by ~3m', 'm3.bp', num], ['by ~6m', 'm6.bp', num], ['by ~12m', 'm12.bp', num], ['week Δ ~6m', 'm6.w1Bp', num],
-    ['Source', r => r.status === 'priced' ? `${esc(r.source?.label)}${r.source?.ageH != null ? ` · ${Math.round(r.source.ageH)}h old` : ''}${r.source?.laptop ? ' · laptop feed' : ''}` : esc(r.notes?.[0] ?? 'no pricing source'), null, 'wrap']] },
+    ['Source', r => r.status === 'withheld' ? `<span class="bad">withheld: ${esc(r.withheld)}</span>` : r.status === 'priced' ? `${esc(r.source?.label)}${r.source?.ageH != null ? ` · ${Math.round(r.source.ageH)}h old` : ''}${r.source?.laptop ? ' · laptop feed' : ''}` : esc(r.notes?.[0] ?? 'no pricing source'), null, 'wrap']] },
   'yield-2y': { rows: 'ccys', key: r => r.ccy, cols: [['Tenor', r => r.tenor && r.tenor !== '2y' ? `<span class="warn" title="${esc(r.tenorNote)}">${esc(r.tenor)}</span>` : txt(r.tenor)], ['Level %', 'level', v => num(v, 3, false)],
     ['Date', 'date', txt], ['Age d', 'ageD', v => num(v, 0, false)], ['1-day bp', 'chg1dBp', num], ['5-day bp', 'chg5dBp', num],
     ['Source', r => `${esc(r.source?.label)}${r.source?.fetchOk === false ? ` · <span class="bad">${esc(r.source?.error ?? 'fetch failed')}</span>` : ''}${r.stale ? ' · <span class="warn">stale</span>' : ''}`, null, 'wrap']] },
@@ -126,7 +135,10 @@ function datasetHtml(ds, meta, d) {
   const rows = `<label><input type="checkbox" id="od_${sid(ds)}" checked> only the ones that differ or are missing</label><div class="scroll"><table id="rows_${sid(ds)}"></table></div>`;
   const log = '<table><tr><th class="l">Day</th><th>checks</th><th>agree</th><th>differ</th><th>missing</th><th class="l">What differed</th></tr>' +
     [...(d.log ?? [])].reverse().map(e => `<tr><td class="l">${e.day}</td><td>${e.checks}</td><td class="ok">${e.agree}</td><td class="bad">${e.differ}</td><td class="warn">${e.missing}</td><td class="wrap">${esc((e.differences ?? []).join(' · '))}</td></tr>`).join('') + '</table>';
-  return `${head}<h3>Agreement today</h3>${tiles}<h3>The old ways, and who reads them</h3><div class="scroll">${ways}</div><h3>The core store</h3><div class="scroll">${coreTable(ds, d.core)}</div>` +
+  const q = env.quality, qual = q ? `<h3>Quality of this build: <span class="${qcls(q.status)}">${q.status}</span></h3><div class="muted" style="font-size:12px">${q.checks} checks on ${q.items} items · ${q.counts.pass} pass, ${q.counts.warn} warn, ${q.counts.fail} fail (withheld)</div>` +
+    `<div style="font-size:12px;margin-top:4px">${qIssues(q.issues, 40) || '<span class="ok">every value passed</span>'}${q.more ? `<br><span class="muted">and ${q.more} more</span>` : ''}</div>` +
+    `<div class="muted" style="font-size:12px;margin-top:4px">Day by day (the worst run of each day): ${[...(d.log ?? [])].filter(e => e.quality).slice(-14).map(e => `<span class="${qcls(e.quality.status)}">${e.day.slice(5)} ${e.quality.status}</span>`).join(' · ') || 'from the next comparison run'}</div>` : '';
+  return `${head}${qual}<h3>Agreement today</h3>${tiles}<h3>The old ways, and who reads them</h3><div class="scroll">${ways}</div><h3>The core store</h3><div class="scroll">${coreTable(ds, d.core)}</div>` +
     `<h3>Every check</h3>${rows}<h3>Daily log (counts toward "two weeks clean")</h3><div class="scroll">${log}</div>` +
     `${(meta.findings ?? []).length ? `<h3>Findings</h3><ul style="font-size:12px">${meta.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}`;
 }
@@ -147,12 +159,21 @@ fetch('/api/core/registry').then(r => r.json()).then(g => {
   for (const [k, meta] of built) {
     fetch(meta.routes.compare).then(r => r.json()).then(d => {
       if (!d.ok) throw new Error(d.error || 'no data');
-      $(`sum_${sid(k)}`).innerHTML = ` · ${d.summary.agree} agree, <span class="${d.summary.differ ? 'bad' : ''}">${d.summary.differ} differ</span>, ${d.summary.missing} missing`;
+      const qs = d.core?.quality?.status;
+      $(`sum_${sid(k)}`).innerHTML = `${qs ? ` · quality <span class="${qcls(qs)}">${qs}</span>` : ''} · ${d.summary.agree} agree, <span class="${d.summary.differ ? 'bad' : ''}">${d.summary.differ} differ</span>, ${d.summary.missing} missing`;
       $(`body_${sid(k)}`).innerHTML = datasetHtml(k, meta, d); drawRows(k, d);
       $(`od_${sid(k)}`).onchange = () => drawRows(k, d);
     }).catch(e => { $(`sum_${sid(k)}`).textContent = ` · could not load: ${e.message}`; });
   }
 }).catch(() => { $('tracker').innerHTML = '<tr><td class="muted">registry not available</td></tr>'; });
+fetch('/api/core/quality').then(r => r.json()).then(g => {
+  if (!g.ok) throw new Error(g.error || 'no data');
+  $('quality').innerHTML = `<tr><th class="l">Dataset</th><th class="l">Now</th><th>checks</th><th>items pass</th><th>warn</th><th>fail</th><th class="l">Last 14 days</th><th class="l">What it found</th></tr>` +
+    Object.entries(g.datasets).map(([k, q]) => `<tr><td class="l"><a href="#ds_${sid(k)}">${esc(k)}</a></td><td class="l ${qcls(q.status)}">${q.status}</td><td>${q.checks ?? dash}</td>` +
+      `<td class="ok">${q.counts?.pass ?? dash}</td><td class="warn">${q.counts?.warn ?? dash}</td><td class="bad">${q.counts?.fail ?? dash}</td>` +
+      `<td class="l">${(g.history?.[k] ?? []).slice(-14).map(h => `<span class="${qcls(h.status)}" title="${esc(h.day)}">■</span>`).join('') || '<span class="muted">from the next run</span>'}</td>` +
+      `<td class="wrap">${q.error ? `<span class="bad">${esc(q.error)}</span>` : qIssues(q.issues, 4) || '<span class="ok">every value passed</span>'}${(q.issues?.length ?? 0) > 4 ? `<br><span class="muted">+${q.issues.length - 4 + (q.more ?? 0)} more in the dataset below</span>` : ''}</td></tr>`).join('');
+}).catch(e => { $('quality').innerHTML = `<tr><td class="muted">quality not available: ${esc(e.message)}</td></tr>`; });
 </script>
 </body>
 </html>

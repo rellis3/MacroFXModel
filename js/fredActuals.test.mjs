@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fredSpecFor, referenceDate, vintageWindow, actualFromVintage, priorAgrees, pendingRows, fetchStart, revisionOf, policyActualFrom, onsSeries } from './fredActuals.js';
+import { fredSpecFor, referenceDate, vintageWindow, actualFromVintage, priorAgrees, pendingRows, fetchStart, revisionOf, policyActualFrom, policyCorrections, applyPolicyCorrections, onsSeries } from './fredActuals.js';
 
 const ms = s => Date.parse(s);
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
@@ -98,9 +98,26 @@ t('non-US policy rates: mapped by country, joined on the day after the decision'
   assert.equal(fredSpecFor('EU', 'Main Refinancing Rate').source, 'fred');
   assert.equal(fredSpecFor('GB', 'Halifax HPI m/m'), null);
   const spec = fredSpecFor('AU', 'Cash Rate'); const rel = ms('2026-09-15T04:30:00Z');
-  const obs = [{ date: '2026-09-14', value: 4.35 }, { date: '2026-09-15', value: 4.35 }, { date: '2026-09-16', value: 4.10 }];
+  const obs = [{ date: '2026-09-14', value: 4.35 }, { date: '2026-09-15', value: 4.35 }, { date: '2026-09-16', value: 4.10 }, { date: '2026-09-17', value: 4.10 }];
   assert.equal(policyActualFrom(spec, rel, obs).actual, '4.10%');
   assert.equal(policyActualFrom(spec, rel, obs.slice(0, 2)), null);   // nothing dated after the decision yet
+  assert.equal(policyActualFrom(spec, rel, obs.slice(0, 3)), null);   // one new observation is not yet settled
+  assert.equal(policyActualFrom(spec, rel, [...obs.slice(0, 2), { date: '2026-09-16', value: 4.35 }, { date: '2026-09-17', value: 4.10 }]), null);   // the two disagree
+});
+t('policy-rate check: a wrong early read is corrected at read, the stored row untouched (BoC 2026-10-28)', () => {
+  const rel = ms('2026-10-28T13:45:00Z'), now = ms('2026-12-03T12:00:00Z');
+  const row = { country: 'CA', event: 'Overnight Rate', ms: rel, actual: '2.25%', estimate: '2.50%', src: 'boc:V39079' };
+  const boc = [{ date: '2026-10-28', value: 2.25 }, { date: '2026-10-29', value: 2.5 }, { date: '2026-10-30', value: 2.5 }];
+  const corr = policyCorrections([row, { ...row, src: 'nasdaq' }], { boc }, { now });
+  assert.deepEqual(Object.keys(corr), [`boc:V39079|${rel}`]);
+  assert.deepEqual(corr[`boc:V39079|${rel}`], { was: '2.25%', now: '2.50%', refDate: '2026-10-30' });
+  assert.deepEqual(policyCorrections([row], { boc }, { now: rel + 3 * 864e5 }), {});   // under a week old: the ingest still asks again
+  assert.deepEqual(policyCorrections([{ ...row, actual: '2.50%' }], { boc }, { now }), {});   // agrees: nothing
+  const rows = [row];
+  const out = applyPolicyCorrections(rows, { corrections: corr, checkedAt: 'T' });
+  assert.equal(out[0].actual, '2.50%'); assert.deepEqual(out[0].corrected, { was: '2.25%', refDate: '2026-10-30', checkedAt: 'T' });
+  assert.equal(rows[0].actual, '2.25%');   // the stored row is not touched
+  assert.equal(applyPolicyCorrections(rows, null), rows);
   assert.equal(pendingRows([{ country: 'GB', event: 'Official Bank Rate', ms: rel, actual: null }], rel + 3 * 3600e3).length, 1);
 });
 t('NZ official cash rate: mapped to the RBNZ headline source, and pending until filled', () => {

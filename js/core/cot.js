@@ -29,6 +29,19 @@
 // The answer is the standard core envelope (js/core/registry.js ENVELOPE). Pure: no fetch, no clock (now is passed in). Tested in js/core/cot.test.mjs.
 
 import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+/** The quant check on every market's positioning (js/core/quality.js). fail = withheld (net, share, percentile, z and week null; reason in quality). */
+export const QUALITY = [
+  { id: 'schedule', what: 'a report released each week (Friday 15:30 New York for the Tuesday before), calendar days', warn: 'one or more weekly releases missed', fail: 'over 30 weeks behind (discontinued)' },
+  { id: 'report-day', what: 'the report date is a Tuesday', warn: 'another weekday (a holiday shift: check)' },
+  { id: 'behind', what: 'the market carries the newest report date', warn: 'it is a week or more behind the other markets (carried forward)' },
+  { id: 'share', what: 'net speculative position as a share of open interest', warn: 'beyond +-60%', fail: 'beyond +-100% (impossible)' },
+  { id: 'net-vs-oi', what: 'the share equals net / open interest x 100 (0.1pp rounding)', fail: 'it does not (a field from another week or contract)' },
+  { id: 'pct', what: 'the percentile is 0-100', fail: 'outside it' },
+  { id: 'week', what: 'the week change in share', warn: 'over 15pp in a week', fail: 'over 100pp (impossible)' },
+  { id: 'history', what: 'the percentile ranks at least 52 reports', warn: 'fewer: the percentile is thin' },
+];
 import { toCcyRow, FLIPPED } from '../cotState.js';
 
 export const DATASET = 'cot', VERSION = 'core-cot-1';
@@ -78,6 +91,7 @@ const releaseOf = d => (isDay(d) ? new Date(Date.parse(`${d}T20:30:00Z`) + 3 * D
 
 /** /api/cot-extremes body ({ instruments, reportDate }) or the KV cot_extremes_v3 value ({ ts, data }) -> the core store. */
 export function coreStore(extremes, now = Date.now()) {
+  const qItems = {};
   const body = extremes?.data && !Array.isArray(extremes.data) ? extremes.data : extremes;
   const rows = Array.isArray(body?.instruments) ? body.instruments : [];
   const bySym = Object.fromEntries(rows.filter(x => x?.sym).map(x => [x.sym, x]));
@@ -95,6 +109,11 @@ export function coreStore(extremes, now = Date.now()) {
       pct: nOr(c.specSharePct), z: nOr(c.specShareZ), histLen: nOr(raw.histLen),
     };
   }
+  const newestReport = Object.values(markets).map(x => x.reportDate).filter(Boolean).sort().at(-1) ?? null;
+  for (const [key, m] of Object.entries(markets)) {
+    const qi = qualityOf(m, newestReport, now); qItems[key] = qi;
+    if (qi.status === 'fail') markets[key] = { ...m, net: null, netPctOI: null, pct: null, z: null, week: { contracts: null, pp: null }, withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') };
+  }
   const dates = Object.values(markets).map(x => x.reportDate).filter(Boolean).sort();
   const reportDate = dates.at(-1) ?? (isDay(body?.reportDate) ? body.reportDate : null);
   const asOf = reportDate ? `${reportDate}T00:00:00.000Z` : null;
@@ -102,7 +121,7 @@ export function coreStore(extremes, now = Date.now()) {
   const behind = Object.values(markets).filter(x => x.reportDate && reportDate && x.reportDate < reportDate).map(x => `${x.key} ${x.reportDate}`);
   const stale = ageH == null || ageH > STALE_H;
   const missing = CCYS.filter(c => !markets[c]);
-  return envelope(DATASET, { ok: Object.keys(markets).length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf, stale,
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: Object.keys(markets).length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf, stale,
     staleWhy: stale ? (ageH == null ? 'no COT report held' : `report ${reportDate} is ${Math.round(ageH / 24)} days old (more than ${STALE_H / 24}): a release has been missed`) : null,
     sources: [{ id: 'cot_extremes_v3', label: 'CFTC COT via /api/cot-extremes (_worker.js, Socrata TFF + Disaggregated)', asOf, ageH }],
     data: { reportDate, release: releaseOf(reportDate), percentile: LOOKBACK, markets },
@@ -111,6 +130,22 @@ export function coreStore(extremes, now = Date.now()) {
       'Percentile = share of open interest ranked against the prior up to 155 reports. Context, not a direction: the COT positioning factor tested null (cot-positioning-factor).',
       ...(behind.length ? [`Behind the newest report: ${behind.join(', ')} (carried forward by the worker).`] : []),
       ...(missing.length ? [`No row: ${missing.join(', ')}.`] : [])] });
+}
+
+/** One market's checks (rules: QUALITY). */
+export function qualityOf(m, newestReport, now) {
+  const share = m.netPctOI, recomputed = fin(m.net) && fin(m.openInterest) && m.openInterest > 0 ? (m.net / m.openInterest) * 100 : NaN;
+  const wd = isDay(m.reportDate) ? new Date(`${m.reportDate}T00:00:00Z`).getUTCDay() : null;
+  return Q.item([
+    Q.onSchedule('schedule', { last: m.release, cadenceDays: 7, market: false, label: `${m.key} COT` }, now),
+    wd == null ? null : Q.rule('report-day', wd === 2, 'warn', `report dated ${m.reportDate}, not a Tuesday (a holiday shift: check)`),
+    m.reportDate && newestReport ? Q.rule('behind', m.reportDate >= newestReport, 'warn', `report ${m.reportDate}, behind the newest ${newestReport} (carried forward)`) : null,
+    Q.inRange('share', share, { soft: [-60, 60], hard: [-100, 100], unit: '%' }),
+    fin(recomputed) && fin(share) ? (Math.abs(Math.abs(recomputed) - Math.abs(share)) > 0.1 ? Q.res('net-vs-oi', 'fail', `share ${share}% held, net / open interest = ${r2(recomputed)}%`) : Q.res('net-vs-oi', 'pass')) : null,
+    Q.inRange('pct', m.pct, { hard: [0, 100] }),
+    Q.inRange('week', fin(m.week?.pp) ? Math.abs(m.week.pp) : NaN, { soft: [0, 15], hard: [0, 100], unit: 'pp' }),
+    fin(m.histLen) ? Q.rule('history', m.histLen >= LOOKBACK.minReports, 'warn', `the percentile ranks ${m.histLen} reports (${LOOKBACK.minReports} wanted)`) : null,
+  ]);
 }
 
 // ── the comparison: every other way the terminal reads the same numbers, against the core ──────────────────────────────────────────────────────────

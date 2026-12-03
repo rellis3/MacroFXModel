@@ -23,6 +23,19 @@
 // The answer is the standard core envelope (js/core/registry.js ENVELOPE). Pure: no fetch, no clock (now is passed in). Tested in js/core/cbLanguage.test.mjs.
 
 import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+/** The quant check on every scored document and every bank (js/core/quality.js). A failed document is withheld (out of docs, follow-ups and the
+ *  timeline; a failed statement turns the bank to status 'withheld', which readers treat like no read). */
+export const QUALITY = [
+  { id: 'score', what: 'the score is inside -1..+1', fail: 'outside it (a parse fault)' },
+  { id: 'order', what: 'a document is published before it is scored', fail: 'scored more than an hour before its publication time (the meeting date or the calendar is wrong)' },
+  { id: 'future', what: 'the publication time is not after now', fail: 'dated in the future' },
+  { id: 'dup', what: 'one document per kind and meeting', fail: 'the same document twice' },
+  { id: 'published-basis', what: 'the publication time is known (calendar, URL day or the publication window)', warn: 'only the scoring time is known' },
+  { id: 'schedule', what: 'the newest meeting\'s statement has been read (RBNZ excepted: its pages answer 403)', warn: 'unread three days after the meeting' },
+  { id: 'speakers', what: 'the officials\' average is inside -1..+1', fail: 'outside it' },
+];
 import { FOMC_MEETINGS, releasesForMeeting as fomcRel } from '../fomcCalendar.js';
 import { ECB_MEETINGS, releasesForMeeting as ecbRel, accountsWindow } from '../ecbCalendar.js';
 import { BOE_MEETINGS, releasesForMeeting as boeRel } from '../boeCalendar.js';
@@ -183,12 +196,20 @@ export function coreStore({ reads = {}, beige = {}, speechLog = null } = {}, now
   const C = o => Object.fromEntries(Object.entries(o ?? {}).map(([d, ks]) => [d, Object.fromEntries(Object.entries(ks ?? {}).map(([k, p]) => [k, compact(p)]))]));
   const banks = {};
   for (const b of BANKS) banks[b.id] = bankOf(b, C(reads[b.id]), now);
+  // the quant check (before the drift, so a withheld statement is never its baseline): every document and bank; failed documents are withheld
+  const qItems = {};
+  for (const b of BANKS) qualityBank(banks[b.id], now, qItems, b.id !== 'rbnz');
   // speaker drift: the same function as /api/speech-drift, against the CORE's statements
   const drift = Array.isArray(speechLog) ? speakerDrift(speechLog, statementsOf(banks), now) : null;
-  if (drift) for (const b of BANKS) banks[b.id].speakers = speakersOf(drift.banks?.[b.bank]);
+  if (drift) for (const b of BANKS) {
+    banks[b.id].speakers = speakersOf(drift.banks?.[b.bank]);
+    const avg = banks[b.id].speakers?.speechAvg, it = qItems[b.id];
+    if (Number.isFinite(avg) && it) { const r = Q.inRange('speakers', avg, { hard: [-1, 1] }); qItems[b.id] = Q.extend(it, [r]); if (r.status === 'fail') banks[b.id].speakers = { ...banks[b.id].speakers, speechAvg: null, drift: null, withheld: r.why }; }
+  }
   const beigeReads = Object.fromEntries(Object.entries(beige ?? {}).map(([d, p]) => [d, { beigebook: compact(p) }]));
   const bb = bankOf({ ...BEIGE, stmt: 'beigebook', kinds: ['beigebook'], windows: {} }, beigeReads, now);
 
+  qualityBank(bb, now, qItems, false);
   const all = [...Object.values(banks), bb].flatMap(x => x.docs);
   const pubs = all.map(x => Date.parse(x.publishedAt ?? '')).filter(Number.isFinite);
   const late = Object.values(banks).filter(x => x.status !== 'read' && x.id !== 'rbnz' && x.meetingAgeDays != null && x.meetingAgeDays >= STALE_DAYS);
@@ -201,9 +222,42 @@ export function coreStore({ reads = {}, beige = {}, speechLog = null } = {}, now
     'Descriptive: the statement tone is priced within 30 minutes and does not predict the next-day dollar (Evidence Book cb-tone-direction, NULL).',
     'RBNZ: the statement pages answer 403 (firewall); no statement has been read.'];
   if (!drift) notes.push('speech log not loaded: no speaker drift');
-  return envelope(DATASET, { ok: Object.values(banks).some(x => x.status === 'read'), version: VERSION, builtAt: iso(now), asOf: pubs.length ? iso(Math.max(...pubs.filter(t => t <= now))) : null,
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: Object.values(banks).some(x => x.status === 'read'), version: VERSION, builtAt: iso(now), asOf: pubs.length ? iso(Math.max(...pubs.filter(t => t <= now))) : null,
     stale: late.length > 0, staleWhy: late.length ? `newest meeting unread: ${late.map(x => `${x.bank} ${x.meeting}`).join(', ')}` : null,
     sources, data: { banks, beige: bb, byCcy: Object.fromEntries(BANKS.map(b => [b.ccy, b.id])), params: { statementHistory: STATEMENT_HISTORY, docMeetings: DOC_MEETINGS, backfillDays: BACKFILL_DAYS }, driftParams: drift?.params ?? null }, notes });
+}
+
+/** One document's checks (rules: QUALITY). */
+export function docQuality(d, repeated, now) {
+  const pub = Date.parse(d.publishedAt ?? ''), sc = Date.parse(d.scoredAt ?? '');
+  return Q.item([
+    Q.inRange('score', d.score, { hard: [-1, 1] }),
+    Number.isFinite(pub) && Number.isFinite(sc) ? Q.rule('order', pub <= sc + 3600e3, 'fail', `scored ${d.scoredAt}, before its publication time ${d.publishedAt} (${d.publishedBasis})`) : null,
+    Q.notFuture('future', d.publishedAt, now),
+    Q.rule('dup', !repeated, 'fail', 'the same document is held twice'),
+    Q.rule('published-basis', d.publishedBasis !== 'scored', 'warn', 'publication time unknown: the scoring time stands in'),
+  ]);
+}
+/** A bank's checks; withholds failed documents in place. bank = bankOf(...); qItems collects { 'fomc statement 2026-10-28': item, fomc: item }. */
+export function qualityBank(bank, now, qItems, scheduled = true) {
+  if (!bank) return;
+  const all = [...(bank.docs ?? []), ...(bank.statement && !(bank.docs ?? []).includes(bank.statement) ? [bank.statement] : [])];
+  const count = new Map(); for (const d of bank.docs ?? []) { const k = `${d.kind}|${d.meetingDate}`; count.set(k, (count.get(k) ?? 0) + 1); }
+  const failed = new Set();
+  for (const d of all) {
+    const it = docQuality(d, (count.get(`${d.kind}|${d.meetingDate}`) ?? 0) > 1, now);
+    qItems[`${bank.id} ${d.kind} ${d.meetingDate}`] = it;
+    if (it.status === 'fail') failed.add(`${d.kind}|${d.meetingDate}`);
+  }
+  qItems[bank.id] = Q.item([
+    scheduled && bank.status !== 'read' && bank.meetingAgeDays != null ? Q.rule('schedule', bank.meetingAgeDays < STALE_DAYS, 'warn', `the ${bank.meeting} meeting has no statement read (${bank.meetingAgeDays} days)`) : null,
+  ]);
+  if (!failed.size) return;
+  const ok = d => !failed.has(`${d.kind}|${d.meetingDate}`);
+  bank.docs = bank.docs.filter(ok); bank.latest = bank.docs[0] ?? null;
+  bank.followUps = (bank.followUps ?? []).filter(f => !failed.has(`${f.kind}|${bank.statement?.meetingDate}`));
+  bank.timeline = (bank.timeline ?? []).filter(t => !failed.has(`${bank.statementKind}|${t.meetingDate}`));
+  if (bank.statement && !ok(bank.statement)) { bank.withheld = `statement ${bank.statement.meetingDate} failed its checks`; bank.statement = null; bank.change = null; bank.followUps = []; bank.status = 'withheld'; }
 }
 
 // ── compare ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

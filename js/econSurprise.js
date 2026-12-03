@@ -191,6 +191,20 @@ export function dedupeReleases(rows = []) {
       const keep = cluster.reduce((best, r) => (_trust(r.src) < _trust(best.src) || (_trust(r.src) === _trust(best.src) && r.ms > best.ms) ? r : best));
       for (const r of cluster) if (r !== keep) drop.add(r);
     }
+    // CONFLICTING COPIES (2026-12-03): two rows of one series inside the same minute that disagree on the actual. One is wrong (BoC 2026-10-28:
+    // 2.25% = the rate before the hike took effect, and 2.50% = the official target from 10-29). Kept: an official fill (bank or statistics
+    // office) over a feed row; else the copy from the LATEST read of the feed (rows carry fetch.at from 2026-12-03), since a later read of the
+    // same source supersedes an earlier one. Neither rule decides -> both stay, and the core's quality check withholds both.
+    const left = rs.filter(r => !drop.has(r));
+    for (let i = 0; i < left.length; i++) {
+      const a = left[i]; if (drop.has(a)) continue;
+      const group = left.filter(b => !drop.has(b) && Math.abs(Number(b.ms) - Number(a.ms)) < 60_000);
+      if (group.length < 2 || group.every(b => _same(b.actual, a.actual))) continue;
+      const official = group.filter(b => _trust(b.src) === 0);
+      const fetched = group.filter(b => b.fetch?.at).sort((x, y) => String(y.fetch.at).localeCompare(String(x.fetch.at)));
+      const keep = official.length === 1 ? official[0] : !official.length && fetched.length ? fetched[0] : null;
+      if (keep) for (const b of group) if (b !== keep) drop.add(b);
+    }
   }
   return drop.size ? list.filter(r => !drop.has(r)) : list;
 }
@@ -425,16 +439,21 @@ export function mergeReleases(stored = [], incoming = [], opts = {}) {
   const o = { ...DEFAULTS, ...opts };
   const now = o.now ?? Date.now();
   const idOf = e => `${seriesKey(e)}|${e.ms}`;
-  const map = new Map();
+  // the same release can arrive a fraction of a second off its stored instant (2026-12-03: a sub-second Nasdaq offset): an incoming row is
+  // matched to a stored row of the same series in the same MINUTE and updates it (keeping the stored instant). Stored rows are never folded here.
+  const minuteOf = e => `${seriesKey(e)}|${Math.round(Number(e.ms) / 60_000)}`;
+  const map = new Map(), byMinute = new Map();
   for (const e of Array.isArray(stored) ? stored : []) {
     if (e?.ms == null) continue;
     map.set(idOf(e), e);
+    if (!byMinute.has(minuteOf(e))) byMinute.set(minuteOf(e), idOf(e));
   }
   let added = 0, updated = 0;
-  for (const e of Array.isArray(incoming) ? incoming : []) {
+  for (let e of Array.isArray(incoming) ? incoming : []) {
     if (!e || e.ms == null) continue;
     if (e.actual == null || e.actual === '') continue;      // not out yet — nothing to score
-    const id = idOf(e);
+    let id = idOf(e);
+    if (!map.has(id) && byMinute.has(minuteOf(e))) { id = byMinute.get(minuteOf(e)); e = { ...e, ms: map.get(id).ms }; }
     const keep = {
       country: String(e.country ?? '').toUpperCase(), event: e.event ?? '',
       impact: String(e.impact ?? '').toLowerCase(), time: e.time ?? null, ms: e.ms,

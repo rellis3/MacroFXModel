@@ -91,10 +91,13 @@ export function num(v) {
  */
 const _ET = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false,
   year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-/** How far New York's wall clock is from UTC at this instant, in ms (negative). */
-function etOffsetMs(ms) {
+/** How far New York's wall clock is from UTC at this instant, in ms (negative), in WHOLE MINUTES. formatToParts drops the milliseconds, so
+ *  the raw difference carried the instant's sub-second remainder: with parseNasdaq's fetchMs (2026-12-03) every row landed a fraction of a
+ *  second off its minute (BoC 2026-10-28 at 13:45:00.345), the store's exact-ms merge no longer matched the stored release and filed a second
+ *  copy. Offsets are whole minutes, so rounding is exact. */
+export function etOffsetMs(ms) {
   const p = Object.fromEntries(_ET.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
-  return Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second) - ms;
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second) - ms) / 60_000) * 60_000;
 }
 export function etClockToUtcMs(isoDate, hh, mm) {
   const guess = Date.parse(`${isoDate}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00Z`);

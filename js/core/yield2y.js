@@ -25,6 +25,19 @@
 
 import { envelope } from './registry.js';
 import { yieldWeekChange } from '../yield2y.js';
+import * as Q from './quality.js';
+
+/** The quant check on every currency's 2y (js/core/quality.js). fail = withheld (ok false, level and changes null, reason in quality). */
+export const QUALITY = [
+  { id: 'range', what: 'level inside what a 2-year yield can be', warn: 'outside -1% to 12%', fail: 'outside -5% to 30% (units or parse fault)' },
+  { id: 'future', what: 'the newest observation is not dated after today', fail: 'dated in the future' },
+  { id: 'dup-dates', what: 'one value per date', warn: 'a date repeated with the same value', fail: 'a date repeated with different values' },
+  { id: 'schedule', what: 'the newest observation is as recent as the issuer publishes (daily; RBA F2 about weekly), business days', warn: '2-30 cadences behind', fail: 'over 30 cadences behind (discontinued)' },
+  { id: 'jump-1d', what: 'the 1-day change against the series\' own daily changes (robust z)', warn: '6x its typical move or more (never a fail: big days are real)' },
+  { id: 'fetch', what: 'the last fetch from the issuer worked', warn: 'it failed: the last good points are held' },
+  { id: 'store', what: 'the store itself was rebuilt on schedule (twice per London weekday)', warn: 'a rebuild missed', fail: 'no rebuild in over 30 cadences' },
+];
+export const Y2_CADENCE_D = { AUD: 5 };   // RBA F2 is published about weekly
 
 export const DATASET = 'yield-2y', VERSION = 'core-y2-1';
 export const STORE_KV = 'yield2y_daily_v1';
@@ -65,8 +78,13 @@ export function rowOf(ccy, pts, now, meta = {}) {
 
 /** KV yield2y_daily_v1 payload (or the /api/yield2y body, which carries it) -> the core store. */
 export function coreStore(store, now = Date.now()) {
-  const ccys = {};
-  for (const c of CCYS) { const v = store?.byCcy?.[c]; ccys[c] = rowOf(c, v?.points, now, v ?? {}); }
+  const ccys = {}, qItems = {};
+  for (const c of CCYS) { const v = store?.byCcy?.[c]; ccys[c] = rowOf(c, v?.points, now, v ?? {}); qItems[c] = qualityOf(c, ccys[c], v, now); }
+  qItems.store = Q.item([Q.onSchedule('store', { last: store?.generatedAt ?? null, cadenceDays: 0.5, market: true, label: 'y2 store' }, now)]);
+  for (const c of CCYS) if (qItems[c]?.status === 'fail') {
+    const r = ccys[c];
+    ccys[c] = { ...r, ok: false, level: null, chg1dBp: null, chg5dBp: null, withheld: qItems[c].issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') };
+  }
   const genMs = Date.parse(String(store?.generatedAt ?? '')), storeAgeH = fin(genMs) ? (now - genMs) / 3600e3 : null;
   const monday = new Date(now).getUTCDay() === 1, storeLimit = monday ? 80 : STALE_STORE_H;
   const held = Object.values(ccys).filter(r => r.ok), missing = Object.values(ccys).filter(r => !r.ok);
@@ -80,12 +98,30 @@ export function coreStore(store, now = Date.now()) {
     ...held.map(r => ({ id: `${STORE_KV}:${r.ccy}`, label: r.source.label, asOf: `${r.date}T00:00:00.000Z`, ageH: r.ageD == null ? null : r.ageD * 24 })),
   ];
   const newest = held.map(r => r.date).sort().at(-1) ?? null;
-  return envelope(DATASET, { ok: held.length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf: newest ? `${newest}T00:00:00.000Z` : null,
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: held.length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf: newest ? `${newest}T00:00:00.000Z` : null,
     stale: why.length > 0, staleWhy: why.length ? why.join('; ') : null, sources, data: { ccys },
     notes: ['Built on KV yield2y_daily_v1 (js/yield2y.js; /api/yield2y). Levels in %, changes in bp. 5-day change = the bias engine\'s own yieldWeekChange.',
       'asOf is the newest observation DATE (yields are daily closes; times are not published).',
       TENOR_NOTE.GBP,
       ...missing.map(r => `${r.ccy}: no 2y series held (${r.source.error ?? 'not fetched'}).`)] });
+}
+
+/** One currency's checks (rules: QUALITY). v = the store entry (raw points, fetch state). */
+export function qualityOf(ccy, row, v, now) {
+  if (!row?.ok) return null;
+  const raw = (v?.points ?? []).filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(String(p.date)) && fin(num(p.value)));
+  const byDate = new Map(); let same = 0; const diff = [];
+  for (const p of raw) { const d = String(p.date), x = num(p.value); if (byDate.has(d)) { if (byDate.get(d) === x) same++; else diff.push(d); } else byDate.set(d, x); }
+  const s = clean(raw).filter(p => p.date <= isoD(now)), chg = [];
+  for (let i = 1; i < s.length - 1; i++) if (s[i].date !== s[i - 1].date) chg.push((s[i].value - s[i - 1].value) * 100);   // past daily changes, bp (the newest left out)
+  return Q.item([
+    Q.inRange('range', row.level, { soft: [-1, 12], hard: [-5, 30], unit: '%' }),
+    row.date > isoD(now) ? Q.res('future', 'fail', `newest observation dated ${row.date}, after today`) : Q.res('future', 'pass'),
+    diff.length ? Q.res('dup-dates', 'fail', `dates held twice with different values: ${diff.slice(0, 3).join(', ')}`) : same ? Q.res('dup-dates', 'warn', `${same} date(s) held twice with the same value`) : Q.res('dup-dates', 'pass'),
+    Q.onSchedule('schedule', { last: `${row.date}T23:59:00Z`, cadenceDays: Y2_CADENCE_D[ccy] ?? 1, market: true, label: `${ccy} 2y` }, now),
+    Q.jump('jump-1d', row.chg1dBp, chg, { warnZ: 6, minObs: 20, unit: 'bp' }),
+    v?.ok === false ? Q.res('fetch', 'warn', `the last fetch failed${v.error ? ` (${String(v.error).slice(0, 120)})` : ''}; the last good points are held`) : Q.res('fetch', 'pass'),
+  ]);
 }
 
 // ── the comparison: every other way the terminal reads the same numbers, against the core ──────────────────────────────────────────────────────────────

@@ -6,11 +6,11 @@ import { checkEnvelope } from './registry.js';
 const now = Date.parse('2026-12-02T12:00:00Z');
 const row = (sym, o) => ({ sym, label: sym, group: 'fx', reportDate: '2026-11-24', histLen: 156, openInterest: 100000, ...o });
 const extremes = { reportDate: '2026-11-24', instruments: [
-  row('EUR', { specNet: -56223, specShare: -6.07, specShareChg: 2.772, weeklyChg: 20364, specSharePct: 11, specPct: 6, specShareZ: -1.48 }),
+  row('EUR', { openInterest: 926089, specNet: -56223, specShare: -6.07, specShareChg: 2.772, weeklyChg: 20364, specSharePct: 11, specPct: 6, specShareZ: -1.48 }),
   // JPY arrives in USD-pair terms: +1.61% = long USDJPY = short the yen; 17th percentile in pair terms = 83rd in yen terms
-  row('JPY', { specNet: 7682, specShare: 1.61, specShareChg: -4.485, weeklyChg: -16108, specSharePct: 17, specPct: 19, specShareZ: -1.09 }),
-  row('USD', { specNet: -565, specShare: -1.05, specShareChg: 1.194, weeklyChg: 686, specSharePct: 56, specPct: 55, specShareZ: 0.22 }),
-  row('GOLD', { group: 'metals', specNet: 101411, specShare: 27.15, specShareChg: 1.906, weeklyChg: -1531, specSharePct: 39, specPct: 19, specShareZ: -0.3 }),
+  row('JPY', { openInterest: 477143, specNet: 7682, specShare: 1.61, specShareChg: -4.485, weeklyChg: -16108, specSharePct: 17, specPct: 19, specShareZ: -1.09 }),
+  row('USD', { openInterest: 53810, specNet: -565, specShare: -1.05, specShareChg: 1.194, weeklyChg: 686, specSharePct: 56, specPct: 55, specShareZ: 0.22 }),
+  row('GOLD', { openInterest: 373521, group: 'metals', specNet: 101411, specShare: 27.15, specShareChg: 1.906, weeklyChg: -1531, specSharePct: 39, specPct: 19, specShareZ: -0.3 }),
 ] };
 
 // the store: currency terms, one percentile, envelope
@@ -84,3 +84,18 @@ assert.ok(cmp.ways['cot-state'].readers.length > 0);
   assert.equal(sharePct(long, 155), 100);
 }
 console.log('cot core: ok');
+
+// the quant check (js/core/quality.js): a share that does not match net / open interest is withheld; a big week only warns
+{
+  const q = coreStore({ reportDate: '2026-11-24', instruments: [
+    row('EUR', { openInterest: 926089, specNet: -56223, specShare: -6.07, specShareChg: 18, weeklyChg: 20364, specSharePct: 11, specShareZ: -1.48 }),   // 18pp week: warn
+    row('GBP', { openInterest: 100000, specNet: -56223, specShare: -6.07, specShareChg: 1, weeklyChg: 1, specSharePct: 11, specShareZ: -1.48 }),       // share from another contract
+    row('AUD', { openInterest: 200000, specNet: 20000, specShare: 10, specShareChg: 1, weeklyChg: 1, specSharePct: 140, specShareZ: 1 }),               // percentile 140
+  ] }, now);
+  assert.deepEqual(checkEnvelope(q), []);
+  assert.equal(q.quality.byKey.EUR, 'warn'); assert.equal(q.data.markets.EUR.pct, 11);
+  assert.equal(q.quality.byKey.GBP, 'fail'); assert.equal(q.data.markets.GBP.pct, null); assert.match(q.data.markets.GBP.withheld, /net \/ open interest/);
+  assert.equal(q.quality.byKey.AUD, 'fail'); assert.equal(q.data.markets.AUD.netPctOI, null);
+  assert.equal(core.quality.status, 'pass');
+  console.log('cot quality: ok');
+}

@@ -74,8 +74,8 @@ test('core brain (2026-12-03): the ~3m and ~12m columns read the core store, nev
 
 test('coreBanksOf: the page\'s /api/cb-pricing body through the core store (the same answer as /api/core/cb-pricing)', () => {
   const now = Date.parse('2026-12-02T12:00:00Z');
-  const body = { ok: true, banks: [{ ccy: 'CAD', bank: 'BoC', status: 'priced', policy: 2.5, source: { label: 'CRA', asOf: '2026-12-02T17:30:05Z', ageH: 6, laptop: true },
-    meetings: [{ date: '2026-12-09', stepBp: 19.7, cumBp: 19.7, prob: 0.79 }, { date: '2027-01-28', stepBp: 20, cumBp: 39.7 }, { date: '2027-03-03', stepBp: 17.6, cumBp: 57.3 }, { date: '2027-10-27', stepBp: 5, cumBp: 95.5 }] }] };
+  const body = { ok: true, banks: [{ ccy: 'CAD', bank: 'BoC', status: 'priced', policy: 2.5, source: { label: 'CRA', asOf: '2026-12-02T07:30:05Z', ageH: 4.5, laptop: true },   // before now (a later stamp is withheld as future-dated)
+    meetings: [{ date: '2026-12-09', stepBp: 19.7, cumBp: 19.7, prob: 0.79 }, { date: '2027-01-28', stepBp: 20, cumBp: 39.7 }, { date: '2027-03-03', stepBp: 17.6, cumBp: 57.3 }, { date: '2027-10-27', stepBp: 38.2, cumBp: 95.5 }] }] };   // the path adds up (js/core/cbPricing.js QUALITY 'path')
   const b = coreBanksOf(body, now);
   assert.equal(b.CAD.m3.bp, 57.3); assert.equal(b.CAD.m12.bp, 95.5);
   assert.equal(coreBanksOf({ ok: false }), null); assert.equal(coreBanksOf(null), null);

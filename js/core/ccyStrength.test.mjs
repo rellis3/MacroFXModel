@@ -143,3 +143,31 @@ console.log('ccyStrength core: today ok');
   assert.equal(londonSnapLine(null), null);
   console.log('ccyStrength core: london snapshot ok');
 }
+
+// the quant check (js/core/quality.js): a bad tick in one cross fails its triangles and is dropped; a stuck quote warns; consistent bars pass
+{
+  const { barsQuality, coreStore: cs } = await import('./ccyStrength.js');
+  const { PAIRS } = await import('../ccyStrengthCore.js');
+  const NOW = Date.parse('2026-12-02T14:02:00Z');                                  // a Wednesday, FX open
+  const inUsd = { USD: 1, EUR: 1.16, GBP: 1.33, JPY: 1 / 155, CHF: 1.25, CAD: 0.72, AUD: 0.65, NZD: 0.58 };
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+  const path = Object.fromEntries(Object.keys(inUsd).map(c => [c, Array.from({ length: 100 }, () => 0)]));
+  for (const c of Object.keys(inUsd)) if (c !== 'USD') for (let i = 1; i < 100; i++) path[c][i] = path[c][i - 1] + rnd() * 0.0008;
+  const t0 = Math.floor(NOW / 300e3) * 300e3 - 99 * 300e3;
+  const mk = () => Object.fromEntries(PAIRS.map(p => { const [b, q] = p.split('_');
+    return [p, { m5: Array.from({ length: 100 }, (_, i) => ({ t: t0 + i * 300e3, c: (inUsd[b] * Math.exp(path[b][i])) / (inUsd[q] * Math.exp(path[q][i])) })), h1: [], d: [] }]; }));
+  const good = barsQuality(mk(), NOW);
+  assert.deepEqual(good.failed, []); assert.ok(Object.values(good.items).every(x => x.status === 'pass'), JSON.stringify(Object.entries(good.items).filter(([, x]) => x.status !== 'pass')));
+  const bad = mk(); bad.EUR_JPY.m5.at(-1).c *= 1.02;                               // a 200bp bad tick
+  bad.NZD_CHF.m5 = bad.NZD_CHF.m5.slice(0, -8);                                    // 40 minutes stale
+  const q = barsQuality(bad, NOW);
+  assert.deepEqual(q.failed, ['EUR_JPY']);
+  assert.equal(q.items.EUR_JPY.issues.find(x => x.id === 'triangle').status, 'fail');
+  assert.ok(q.items.EUR_JPY.issues.some(x => x.id === 'spike'));
+  assert.equal(q.items.EUR_USD.status, 'pass');                                     // its neighbours are not blamed
+  assert.equal(q.items.NZD_CHF.issues.find(x => x.id === 'stuck').status, 'warn');
+  const c = cs({ ok: true, asOf: new Date(NOW - 60e3).toISOString(), horizons: {} }, NOW, { bars: bad });
+  assert.deepEqual(checkEnvelope(c), []);
+  assert.equal(c.quality.byKey.EUR_JPY, 'fail'); assert.equal(c.quality.status, 'fail');
+  console.log('ccyStrength quality: ok');
+}

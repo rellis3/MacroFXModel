@@ -25,6 +25,18 @@
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/fundamentalCore.test.mjs.
 
 import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+/** The quant check on every currency's pillars (js/core/quality.js). The scorecard's maths is untouched: a currency that fails is withheld here
+ *  (composite, direction and rank null, reason in quality), never recomputed. */
+export const QUALITY = [
+  { id: 'range', what: 'pillar scores and the composite are inside -1..+1', fail: 'outside it' },
+  { id: 'composite', what: 'the composite equals the mean of the pillars that have data (0.011 rounding)', fail: 'it does not' },
+  { id: 'schedule', what: 'the newest input period is as recent as monthly data allows: a month plus the usual publication lag (45 days a cadence, calendar days)', warn: 'two or more months behind', fail: 'over 30 months behind (discontinued)' },
+  { id: 'future', what: 'no input period is after this month', fail: 'an input dated in a future month' },
+  { id: 'thin', what: 'at least 3 of the 6 pillars scored', warn: 'fewer: a thin read' },
+  { id: 'discontinued', what: 'no input source discontinued', warn: 'a source the scorecard marks discontinued' },
+];
 
 export const DATASET = 'fundamental-core', VERSION = 'core-fund-1';
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
@@ -101,6 +113,22 @@ export function coreStore(sc, now = Date.now()) {
     };
   }
   for (const v of Object.values(sc?.cbSentiment ?? {})) if (isoDay(v?.meetingDate)) { const k = DIM_KV.cbSentiment; if (!srcDates[k] || v.meetingDate > srcDates[k]) srcDates[k] = isoDay(v.meetingDate); }
+  const qItems = {};
+  for (const ccy of CCYS) {
+    const c = currencies[ccy]; if (c.composite == null) continue;
+    const ps = PILLARS.map(p => c.pillars[p]?.score).filter(fin), mean = ps.length ? ps.reduce((a, x) => a + x, 0) / ps.length : NaN;
+    const month = new Date(now).toISOString().slice(0, 7), future = Object.entries(c.dimAsOf ?? {}).filter(([, d]) => isoDay(d) && isoDay(d).slice(0, 7) > month).map(([k, d]) => `${k} ${d}`);
+    const disc = Object.entries(sc?.discontinued ?? {}).filter(([, byC]) => byC?.[ccy]).map(([dim, byC]) => `${dim} since ${byC[ccy].since}`);
+    qItems[ccy] = Q.item([
+      Q.inRange('range', Math.max(...ps.map(Math.abs), Math.abs(c.composite)), { hard: [0, 1] }),
+      Q.arithmetic('composite', c.composite, mean, { tol: 0.011, what: 'composite against the mean of its pillars' }),
+      c.asOf ? Q.onSchedule('schedule', { last: `${c.asOf}T00:00:00Z`, cadenceDays: 45, market: false, label: `${ccy} inputs` }, now) : null,   // 45 = a month plus the publication lag (asOf is the PERIOD date)
+      Q.rule('future', !future.length, 'fail', `inputs dated after this month: ${future.join(', ')}`),
+      fin(c.factorsScored) ? Q.rule('thin', c.factorsScored >= 3, 'warn', `${c.factorsScored} of 6 pillars scored`) : null,
+      Q.rule('discontinued', !disc.length, 'warn', `discontinued: ${disc.join(', ')}`),
+    ]);
+    if (qItems[ccy].status === 'fail') currencies[ccy] = { ...c, composite: null, dir: null, rank: null, withheld: qItems[ccy].issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') };
+  }
   const sources = Object.entries(srcDates).map(([id, d]) => ({ id, label: Object.entries(DIM_KV).find(([, k]) => k === id)?.[0] ?? id, asOf: toIso(d), ageH: Math.round((now - Date.parse(`${d}T00:00:00Z`)) / 3600000) }));
   sources.unshift({ id: '/api/macro-scorecard', label: 'macro scorecard (js/macroScorecardEngine.js, maths unchanged)', asOf: sc?.generatedAt ?? null, ageH: sc?.generatedAt ? Math.round((now - Date.parse(sc.generatedAt)) / 3600000) : null });
   const old = Object.values(currencies).filter(c => fin(c.ageDays) && c.ageDays > STALE_DAYS).map(c => `${c.ccy} newest input ${c.asOf} (${c.ageDays}d)`);
@@ -117,6 +145,7 @@ export function coreStore(sc, now = Date.now()) {
   };
   const thin = Object.values(currencies).filter(c => fin(c.factorsScored) && c.factorsScored < 3).map(c => `${c.ccy} ${c.factorsScored}/6`);
   return envelope(DATASET, {
+    quality: Q.summarise(qItems, { now }),
     ok: !!sc?.ok && (sc?.ranked?.length ?? 0) > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf: toIso(newest),
     stale: old.length > 0 || uncovered.length > 0, staleWhy: [old.length ? `no new input for over ${STALE_DAYS} days: ${old.join(', ')}` : null, uncovered.length ? `no composite: ${uncovered.join(', ')}` : null].filter(Boolean).join('; ') || null,
     sources, data: { currencies, board },

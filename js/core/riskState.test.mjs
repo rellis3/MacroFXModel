@@ -117,3 +117,23 @@ console.log('riskState core: ok');
   assert.equal(old.rows.find(r => r.way === 'global-read' && r.measure === 'risk direction').verdict, 'differ');
   console.log('riskState global-read switched: ok');
 }
+
+// the quant check (js/core/quality.js): an impossible VIX withholds the direction; R must equal the sum of its contributions
+{
+  const { coreStore: cs } = await import('./riskState.js');
+  const NOW = Date.parse('2026-12-03T12:00:00Z');
+  const drv = (key, d, reading, asOf = '2026-12-02T23:59:00Z') => ({ key, label: key, d, w: 0.25, contrib: d * 0.25, asOf, reading });
+  const mk = (vix, score) => ({ date: '2026-12-03', issuedAt: '2026-12-03T05:32:00Z', risk: { score, coverage: 1, drivers: [
+    drv('vixLevel', -1, `VIX ${vix}, 63th percentile of the year`), drv('vixTerm', 0, '0.91 (contango)'), drv('credit', 0, 'HY OAS 3.51% +11bp in 20 days'), drv('spxTrend', -1, '−2.6% in 20 sessions')], missing: [] } });
+  const flags = { ok: true, flags: [{ key: 'vix_level', value: 18.4, asOf: '2026-12-02' }] };
+  const ok = cs({ bias: mk(18.4, -0.5), flags }, NOW);
+  assert.equal(ok.quality.status, 'pass'); assert.equal(ok.data.direction, 'risk-off');
+  const bad = cs({ bias: mk(0.184, -0.5), flags }, NOW);                                // VIX held as a fraction
+  assert.equal(bad.quality.status, 'fail'); assert.equal(bad.data.direction, null); assert.equal(bad.data.score, null); assert.match(bad.data.withheld, /outside what is possible/);
+  const sum = cs({ bias: mk(18.4, -0.75), flags }, NOW);                                // R does not add up
+  assert.equal(sum.quality.byKey.R, 'fail'); assert.equal(sum.data.direction, null);
+  const xv = cs({ bias: mk(19.4, -0.5), flags }, NOW);                                 // flags disagree by 1 point on the same date
+  assert.equal(xv.quality.byKey.vixLevel, 'warn'); assert.equal(xv.data.direction, 'risk-off');
+  assert.deepEqual(checkEnvelope(bad), []);
+  console.log('riskState quality: ok');
+}

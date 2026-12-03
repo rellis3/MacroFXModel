@@ -43,6 +43,13 @@ export const ENVELOPE = {
   data: 'the dataset itself',
   notes: 'array of plain-words caveats',
 };
+/** Optional envelope fields: checked when present. quality = js/core/quality.js summarise (2026-12-03: the quant check on every value; fail = withheld). */
+export const ENVELOPE_OPTIONAL = {
+  quality: '{ version, checkedAt, status pass|warn|fail, items, checks, counts {pass, warn, fail}, issues [{ key, id, status, why }], more, byKey }',
+};
+/** Shared helpers in js/core that are not a dataset's module, and core routes that belong to no one dataset. */
+export const SHARED_MODULES = ['js/core/quality.js'];
+export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality'];
 
 /**
  * Every dataset, by layer. status moves planned -> shadow -> switching -> adopted -> retired; the log on plans/CORE_BRAIN_ARCHITECTURE.md records each move.
@@ -81,7 +88,7 @@ export const DATASETS = {
     findings: ['2026-12-02: 232 checks, 172 agree, 31 differ, 29 missing. Index = fx-factors 8/8; release-history 19/19; macro board 109/109 where it shows a z (it hides 27: 16 in-line, 11 whose sign contradicts the beat/miss arrow).',
       '2026-12-02: the eco grid, live reader, roll-up and bias rule use a different scale by design (sample SD, not de-meaned, point in time). Payrolls: core z -0.63 vs bias rule -0.04, so the rule (gate 0.5) can effectively never fire on NFP. AU services PMI flips sign.',
       '2026-12-02: the live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs core -0.67), so the Telegram history and release reactions carry them.',
-      '2026-12-02 STORE FAULT (inherited, not fixed): 298 duplicate prints (same actual and consensus, 1h or ~24h apart) in 205 of 275 recent series, double-counted in the index and its top lists. Owner decision whether to dedupe in mergeReleases/canonicalReleases (moves every reader at once).', '2026-12-03 FIXED AT READ (owner): full count 3,754 duplicate Nasdaq prints (719 in 209 series in the last 120 days), all from 2025-08 on. Deduped at read (same series + same actual + same consensus within 36 h = one release; keep the most trusted source (official > ForexFactory > Nasdaq), then the LATEST instant, because the early copies sit a day before the print); js/econSurprise.js dedupeReleases in canonicalReleases and _readSurpriseStore; stored history untouched, ingest reads raw. 1 h copies: Nasdaq clock is Eastern at the FETCH date offset, parsed at the release date offset (calendarFeed parseNasdaq). 24 h copies: cause not proven, still written. Live surprise reader _lsrStore still reads KV raw.', '2026-12-03 SWITCHED: live reader _lsrStore reads the deduped store; parseNasdaq reads the clock at the FETCH instant New York offset (every live caller passes fetchMs; DST fixtures), so no new 1 h copies; Nasdaq rows carry fetch {at, date} to pin the 24 h early copies; fx-factors surprise column reads the core index (8/8 identical). Not switched: macro board and release-history (same maths, need older prints than the core carries), eco grid / live reader z / roll-up (raw-sign point-in-time scale by design; need a core point-in-time z), bias rule (frozen). Core polarity does not invert the UK claimant count.', '2026-12-03 BUILT (shadow field): zPit per print, the same robust scale and polarity measured only against the series’ earlier prints (>= 6), so it is fixed once printed (js/econSurprise.js pitZ, O(n) MAD per print; on /api/econ-surprise series rows and core data.releases). The compare reports it against the eco grid and live reader as context.pointInTime (sign, size bucket, median gap) so their switch can be judged like for like.'],
+      '2026-12-02 STORE FAULT (inherited, not fixed): 298 duplicate prints (same actual and consensus, 1h or ~24h apart) in 205 of 275 recent series, double-counted in the index and its top lists. Owner decision whether to dedupe in mergeReleases/canonicalReleases (moves every reader at once).', '2026-12-03 FIXED AT READ (owner): full count 3,754 duplicate Nasdaq prints (719 in 209 series in the last 120 days), all from 2025-08 on. Deduped at read (same series + same actual + same consensus within 36 h = one release; keep the most trusted source (official > ForexFactory > Nasdaq), then the LATEST instant, because the early copies sit a day before the print); js/econSurprise.js dedupeReleases in canonicalReleases and _readSurpriseStore; stored history untouched, ingest reads raw. 1 h copies: Nasdaq clock is Eastern at the FETCH date offset, parsed at the release date offset (calendarFeed parseNasdaq). 24 h copies: cause not proven, still written. Live surprise reader _lsrStore still reads KV raw.', '2026-12-03 SWITCHED: live reader _lsrStore reads the deduped store; parseNasdaq reads the clock at the FETCH instant New York offset (every live caller passes fetchMs; DST fixtures), so no new 1 h copies; Nasdaq rows carry fetch {at, date} to pin the 24 h early copies; fx-factors surprise column reads the core index (8/8 identical). Not switched: macro board and release-history (same maths, need older prints than the core carries), eco grid / live reader z / roll-up (raw-sign point-in-time scale by design; need a core point-in-time z), bias rule (frozen). Core polarity does not invert the UK claimant count.', '2026-12-03 BUILT (shadow field): zPit per print, the same robust scale and polarity measured only against the series’ earlier prints (>= 6), so it is fixed once printed (js/econSurprise.js pitZ, O(n) MAD per print; on /api/econ-surprise series rows and core data.releases). The compare reports it against the eco grid and live reader as context.pointInTime (sign, size bucket, median gap) so their switch can be judged like for like.', '2026-12-03 FIXED (owner: yes): the BoC 2026-10-28 decision was held twice, 0.3 s apart: 2.25% (the rate before the hike took effect) and 2.50% (Bank of Canada V39079: 2.25 to 10-28, 2.50 from 10-29; consensus 2.50, so in line, not a -3.9 sigma miss). Cause: this morning’s parseNasdaq fetchMs offset kept the fetch instant’s sub-second remainder, so the exact-ms merge filed a second copy. Fixed: etOffsetMs whole minutes; mergeReleases matches a stored release in the same minute; dedupeReleases resolves same-minute copies that disagree (official fill, then the latest read of the feed; undecided = both stay and quality withholds both). Stored history untouched.'],
   },
   'cot': {
     layer: 1, status: 'switching', name: 'COT positioning', since: '2026-12-03',
@@ -142,10 +149,10 @@ export const DATASETS = {
 const isIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
 
 /** Build an envelope. Everything not given gets its empty value, so readers never meet a missing field. */
-export function envelope(dataset, { ok = true, version, builtAt, asOf = null, stale = false, staleWhy = null, sources = [], data = null, notes = [] } = {}) {
+export function envelope(dataset, { ok = true, version, builtAt, asOf = null, stale = false, staleWhy = null, sources = [], data = null, notes = [], quality = null } = {}) {
   const d = DATASETS[dataset];
   if (!d) throw new Error(`core: dataset ${dataset} is not in js/core/registry.js`);
-  return { ok: !!ok, dataset, layer: d.layer, version, builtAt, asOf, stale: !!stale, staleWhy: stale ? (staleWhy ?? 'an input is stale') : null, sources, data, notes };
+  return { ok: !!ok, dataset, layer: d.layer, version, builtAt, asOf, stale: !!stale, staleWhy: stale ? (staleWhy ?? 'an input is stale') : null, sources, data, notes, ...(quality ? { quality } : {}) };
 }
 
 /** The problems with an answer's envelope ([] = fine). */
@@ -162,6 +169,12 @@ export function checkEnvelope(a) {
   if (!Array.isArray(a.sources)) p.push('sources must be an array');
   else a.sources.forEach((s, i) => { if (!s?.id) p.push(`sources[${i}] has no id`); });
   if (!Array.isArray(a.notes)) p.push('notes must be an array');
+  if (a.quality != null) {
+    const q = a.quality;
+    if (!['pass', 'warn', 'fail'].includes(q.status)) p.push('quality.status must be pass, warn or fail');
+    if (!q.counts || !['pass', 'warn', 'fail'].every(k => Number.isInteger(q.counts[k]))) p.push('quality.counts must hold pass, warn and fail counts');
+    if (!Array.isArray(q.issues)) p.push('quality.issues must be an array');
+  }
   return p;
 }
 
