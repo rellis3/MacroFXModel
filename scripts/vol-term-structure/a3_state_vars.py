@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 import a2_seasonal as A2
-from common import DATA, INSTRUMENTS, NMIN, TABLES, london_minutes_to_key, save_json
+from common import DATA_END, DATA, INSTRUMENTS, NMIN, TABLES, london_minutes_to_key, save_json
 
 A2.RUN = 3
 HZ = {"30m": 30, "2h": 120, "1d": NMIN, "1w": 5 * NMIN, "2w": 10 * NMIN, "4w": 20 * NMIN}
@@ -151,7 +151,7 @@ def load(name, cut=None):
         r, present, utc0, dates = r[:k], present[:k], utc0[:k], dates[:k]
         rt, _, _ = A2.deseasonalise(r, present, dates, utc0, INSTRUMENTS[name][1], A2.N_MAIN)   # rebuilt from cut data
     warm = np.arange(len(dates)) < A2.N_MAIN
-    valid_s = (dates >= STATS_FROM) & (dates <= pd.Timestamp("2026-08-20")) & (present.mean(1) >= 0.5)
+    valid_s = (dates >= STATS_FROM) & (dates <= DATA_END) & (present.mean(1) >= 0.5)
     return Inputs(r, rt, warm, dates, valid_s), rt
 
 

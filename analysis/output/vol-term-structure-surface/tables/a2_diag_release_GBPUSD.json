@@ -1,46 +1,46 @@
 {
  "instrument": "GBPUSD",
  "worst_bucket_london_min": 810,
- "worst_value": 1.4404139314999187,
- "quietest_bucket_london_min": 55,
- "quietest_value": 0.8228830002343519,
+ "worst_value": 1.507827452319154,
+ "quietest_bucket_london_min": 1310,
+ "quietest_value": 0.8280383956045505,
  "split": {
   "no listed release": {
-   "sessions": 900,
-   "mean_norm_r2": 1.5010468750001833,
-   "median": 0.7840992317425989,
-   "share_of_bucket_excess": 0.3996508062029418
+   "sessions": 973,
+   "mean_norm_r2": 1.6790203424117645,
+   "median": 0.7674743430629233,
+   "share_of_bucket_excess": 0.4937405898886218
   },
   "nfp": {
    "sessions": 181,
-   "mean_norm_r2": 1.0889903725433898,
-   "median": 0.5618493685555137,
-   "share_of_bucket_excess": 0.014275174503952945
+   "mean_norm_r2": 1.0890353427690724,
+   "median": 0.5618447338459086,
+   "share_of_bucket_excess": 0.012043264257297627
   },
   "us_cpi": {
    "sessions": 114,
-   "mean_norm_r2": 1.7280746748756877,
-   "median": 0.877390892203103,
-   "share_of_bucket_excess": 0.07355981061330483
+   "mean_norm_r2": 1.7281810561128121,
+   "median": 0.8774005588836407,
+   "share_of_bucket_excess": 0.062036520877479975
   },
   "us_major": {
    "sessions": 449,
-   "mean_norm_r2": 0.9941986277593402,
-   "median": 0.5679305195148602,
-   "share_of_bucket_excess": -0.002308537319509323
+   "mean_norm_r2": 0.9941880754462061,
+   "median": 0.5680852199205536,
+   "share_of_bucket_excess": -0.0019501567250606363
   },
   "us_moderate": {
    "sessions": 884,
-   "mean_norm_r2": 1.6407462703679523,
-   "median": 0.9156890911638589,
-   "share_of_bucket_excess": 0.5019935974724128
+   "mean_norm_r2": 1.6407735726805404,
+   "median": 0.9155392987952713,
+   "share_of_bucket_excess": 0.42331149605042573
   },
   "local_moderate": {
    "sessions": 30,
-   "mean_norm_r2": 1.5416840064912405,
-   "median": 0.879694358732158,
-   "share_of_bucket_excess": 0.014402142174913576
+   "mean_norm_r2": 1.5417031235766296,
+   "median": 0.8796878178576812,
+   "share_of_bucket_excess": 0.012144672296110442
   }
  },
- "bucket_mean_without_top1pct_sessions": 1.1349883579312352
+ "bucket_mean_without_top1pct_sessions": 1.1479057182335475
 }

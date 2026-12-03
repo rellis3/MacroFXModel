@@ -26,7 +26,7 @@ Steps (as briefed):
 import numpy as np
 import pandas as pd
 
-from common import DATA, INSTRUMENTS, NMIN, TABLES, WINDOW_START, london_minutes_to_key, rolling_sum, save_json
+from common import DATA_END, DATA, INSTRUMENTS, NMIN, TABLES, WINDOW_START, london_minutes_to_key, rolling_sum, save_json
 
 HZ = {"5m": 5, "30m": 30, "2h": 120, "1d": NMIN, "1w": 5 * NMIN, "2w": 10 * NMIN, "4w": 20 * NMIN}
 SNAP = np.arange(420, 1291, 30)          # 07:00 .. 21:30 London
@@ -111,7 +111,7 @@ def run(name):
     cov = g["present"][gi].mean(1)
     rt = np.nan_to_num(z["rt"])
     dates = pd.DatetimeIndex(pd.to_datetime(zd))
-    valid = (dates >= WINDOW_START) & (dates <= pd.Timestamp("2026-08-20")) & (cov >= 0.5)
+    valid = (dates >= WINDOW_START) & (dates <= DATA_END) & (cov >= 0.5)
     S = len(zd)
 
     raw, adj = vol_all(r ** 2), vol_all(rt ** 2)

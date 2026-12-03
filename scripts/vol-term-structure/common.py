@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import os
 import numpy as np
 import pandas as pd
 
@@ -36,7 +37,10 @@ INSTRUMENTS = {          # name -> (file key, currencies whose Major releases co
     "NQ": ("nq", ("USD",)),
 }
 WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2016 data is warm-up only
-LOCKBOX_LAST = pd.Timestamp("2026-08-21")   # last London date allowed
+# Owner 2026-12-02: "Unlock August to now for everything". DATA_END = last complete London session in the extended
+# M1 (2026-08-20 + forward download to 2026-12-02 19:30 UTC). VTS_END=2026-08-20 reproduces the pre-unlock runs.
+DATA_END = pd.Timestamp(os.environ.get("VTS_END", "2026-12-01"))
+LOCKBOX_LAST = DATA_END   # last London date read
 NMIN = 1320                                  # 00:00-22:00 London
 MIN_COVERAGE = 0.5                           # sessions with < 50% of grid minutes are dropped (holidays, stubs)
 

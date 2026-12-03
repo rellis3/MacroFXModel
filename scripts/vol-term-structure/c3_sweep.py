@@ -28,7 +28,9 @@ import c1_calibration as C1
 from common import NMIN, TABLES, save_json
 
 SMOKE = C1.SMOKE
-SEAL = pd.Timestamp("2025-04-01")
+# Owner 2026-12-02: this is analysis, nothing held back. All blocks to the end of the data are scored; the old
+# 2025-04-01 split is kept only via VTS_SEAL=2025-04-01 for reproducing the earlier review-only tables.
+SEAL = pd.Timestamp(os.environ.get("VTS_SEAL", "2099-01-01"))   # nothing sealed
 WINS = (60, 120, 240)
 PAIRS = ["5m-2h", "30m-1d", "2h-1w", "1d-4w"]
 THRS = (0.7, 0.8, 0.9)

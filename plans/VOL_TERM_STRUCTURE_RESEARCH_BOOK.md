@@ -1595,3 +1595,96 @@ beats "no change":
 **Against C.OG's words.** "Expected change in volatility" across "1-5 min all the way to 1-4 weeks": the layer carries
 real information from minutes to about 1-2 weeks, most from 5 min to 4 h; at 1-4 weeks it needs a regime correction
 (the calm/stress lean) before it is useful. Next layer (§19 item 2): fix the range by session and regime.
+
+## 21. S1 brief: the shared vol state, layers 1-6 (owner go 2026-12-02: "layer in 1-6 if they are complementary ... run up to present day")
+
+**Source.** C.OG 28/09 (screenshot re-shared 2026-12-02): make volatility a shared state variable with current
+conditional vol, expected change in vol, vol relative to its long-run level, probability of each vol regime, forecast
+error; use its errors as a feedback loop; research jump intensity and jump diffusion. His 2026-12-01 reply picked
+expected change first (L1); this run adds the other four plus jumps and tests whether each is complementary.
+
+**Span.** All data, 2020-10 to 2026-08-20 (the end of the local M1 data; owner 2026-12-02: analysis shows everything,
+nothing sealed). Sessions after 2026-08-21 are the repo lockbox and are not on this machine; extending to today needs the
+owner to release the lockbox and new data fetched (asked separately).
+
+**Variables (all from data before the reading).**
+- current conditional vol: forecaster sigma^2 and recent realised vol (already in L1's expected change, M3)
+- long-run: log(sigma^2 / mean daily variance of the last 252 sessions)
+- regime probabilities: 3-state hidden Markov model on log daily realised variance, fitted on each calibration window,
+  filtered forward only (probability of calm / stressed for today given data to yesterday's close)
+- forecast error: yesterday's and the last 5 days' log(realised / forecast); today so far, log(realised so far /
+  forecaster's expected so far)
+- jumps: a minute is a jump if |return| > 5x the forecaster's expected per-minute sigma at that time; intensity = jumps per
+  session over the last 20; jump share of variance over the last 5; jumps so far today; a jump in the last 30 minutes
+
+**Tests (tool check).**
+1. Range fix: the 10-90 band from calibration residuals per session x regime cell instead of one band; coverage before /
+   after by cell.
+2. Complementarity: out-of-sample R^2 of the next-H vol change (H = 1 h, 4 h every 5 min 07:00-20:00; 1 day, 1 week at
+   the session end) for L1's expected change alone, plus each new group, all together, and all minus each (overlap).
+   Gain in points and test blocks with a gain, of 12. Also on line-touch minutes only (first touch of HL p50 / p75).
+3. How the variables overlap: correlation matrix.
+
+Script `scripts/vol-term-structure/s1_shared_state.py`; tables `tables/s1_shared_state_<I>.json`.
+
+**Outcome (run 2026-12-02; all 12 blocks 2020-10 to 2026-08-20; tool check).** Tables `tables/s1_shared_state_<I>.json`.
+
+Extra share of the vol change explained on top of L1's expected change (points of R^2; blocks with a gain of 12):
+
+| Added | 1 hour | 4 hours | 1 day | 1 week |
+|---|---|---|---|---|
+| Long-run level | ~0 | 0 to +0.2 | ~0 FX; +0.8 to +1.2 gold/NQ | −1.7 to −0.3 FX; +3.6 to +3.9 gold/NQ |
+| Regime odds | ~0 | ~0 | 0 to +0.8 | mixed; +3.5 NQ |
+| Forecast error | **+0.7 to +1.0, 12/12 all four** | ~0 | 0 to +0.6 | 0 to +1.5 |
+| Jumps | +0.3 to +0.5 (gold, NQ 12/12) | 0 to +0.35 | **+1.3 to +3.5, 10-11/12** | **+3.2 to +7.6, 9-10/12** |
+| All together | +0.6 to +1.2, 12/12 | 0 to +0.3 | +1.0 to +2.8 | −0.9 to +4.8 (overfits) |
+
+1. **Complementary, by horizon.** Intraday, *today's forecast error so far* is the one that adds (realised vol so far
+   today against what the forecaster expected by now); dropping it from the full set loses most of the gain, so it is
+   not covered by the others. Day to week, *jumps* add the most (how often price has jumped lately, and how much of the
+   variance came from jumps), and the long-run level and regime odds add on gold and NQ but not on the FX pairs.
+   Long-run level and regime odds mostly overlap with current vol (correlation 0.7-0.85 with the forecaster's sigma).
+2. **Since 2025-04** (3 blocks): same picture at 1 h (forecast error +1.1 to +1.7, all 3 blocks).
+3. **At line-touch minutes** the extra variables do not help (all together −1.8 to +0.5 at 1 h): fitted on all minutes,
+   they don't carry over to the touch moment. Expected change alone explains 32-43% there.
+4. **Range fix works.** One band: London 84-88% inside, NY 72-80%, late 75-80%. Band per session x regime cell: 77-83%
+   in every cell, all four. London's band narrows ~10%, NY's widens ~10-20%.
+5. **Regimes:** the HMM finds three states per instrument, calm and normal very sticky (stay 93-97% a day), stressed
+   shorter on the FX pairs. Jumps: about 3 per session, ~7-9% of daily variance.
+
+**Against C.OG's words.** The shared state is complementary in a clear pattern: forecast error is the intraday add-on,
+jumps the day-to-week add-on, long-run level and regime odds matter for gold and NQ over days, and all of it sits on
+top of expected change. "Use its errors as a feedback loop": forecast error so far today is the most reliable
+intraday addition. Next: the uses (conditional views, sizing, regime playbook), and a touch-specific fit for item 3.
+
+## 22. Everything rerun to 1 Dec 2026 (owner, 2026-12-02: "Unlock August to now for everything!")
+
+**Decision (owner).** The lockbox (data after 2026-08-21) is opened for this programme. It is analysis, so every
+day is shown; a held-back confirm comes back only if the owner asks for one before trading. 2026-12-02 is a part
+session, so the data ends at **2026-12-01**, the last complete session.
+
+**Data extension (tool check).**
+- M1 for EURUSD, GBPUSD, GOLD, NQ from 2026-08-20 to 2026-12-02 ~19:30 UTC, downloaded read-only from OANDA
+  (`fetch_m1_forward`, `--no-upload`; nothing written to R2 or any production store) and appended to the worktree
+  cache. Seam check: the overlap day 2026-08-20 matches the existing cache exactly.
+- Forecast history rebuilt to 2026-12-01 (`scripts/forecast_history/build.mjs`): 73 new sessions per instrument; every
+  older row identical (max difference 0.0).
+- One end date in `common.py` (`DATA_END`, env `VTS_END`, default 2026-12-01) used by every script; the C3/L1/E1 seal is
+  off (`VTS_SEAL` unset = 2099). Walk-forward now has **13 blocks**, the last 2026-10-01 to 2026-12-01 (2 months).
+- Known limit: release-event tags after 2026-07-02 come from the older calendar copy (proxy), as before.
+
+**Rerun:** A1 surface, A1 distribution, A1b, A2 (base and run 3) + release diagnostic, A3, C1, C2, C3 sweep and
+flatten, C3b, the replay (C4) and its index, E1, L1, S1. Everything ran without errors.
+
+**Results to 2026-12-01: the picture is unchanged.** The numbers move by tenths.
+- C1 vol expansion over the forecast: EURUSD +4.6, GBPUSD +4.8, gold +3.9, NQ +9.4 (13 blocks); continue/revert
+  +0.9 to +1.6. Acceleration still adds nothing.
+- C2: vol keeps expanding after a line touch +11.7 EURUSD, +12.2 GBPUSD, +3.3 gold, +11.6 NQ (12-13/13 for the FX
+  pairs and NQ); which way at the line still ~0; slight lean after gap jumps on EURUSD (+0.8, 12/13).
+- L1: expected change explains 30-72% of vol change from 5 min to 4 h, every block, all four; 19-30% at 1 day; 12-15%
+  at 1 week; at 4 weeks only gold and NQ (9-14%). Its single range is still too wide in London (85-86%) and too narrow in NY
+  (73-79%).
+- S1: forecast error +0.7 to +1.0 points at 1 h, 13/13 on all four; jumps the day-week add-on (EURUSD +3.4 at 1 d,
+  +7.4 at 1 w); long-run level and regime odds help gold and NQ at 1 d-1 w. Gold at 1 w is unsteady: each helps alone
+  but all together overfit (−3.2). Range per session x regime: 77-82% in every cell.
+- Replay page (`vol-line-odds.html`) now runs to 1 Dec 2026.

@@ -187,6 +187,8 @@ def shares(d, ycol, ecol):
 def describe(D, sealed):
     d = D[(D.k == 0.1) & (D.y240 >= 0) & (D.date >= C1.FIRST_TEST)]
     d = d[(d.date >= SEAL) if sealed else (d.date < SEAL)].copy()
+    if d.empty:
+        return None
     d["tnl"] = d["tn"].map({1: "1st", 2: "2nd", 3: "3rd", 4: "4th+"})
     d["sess"] = pd.cut(d["m"], [s[1] for s in SESS] + [SESS[-1][2]], right=False, labels=[s[0] for s in SESS])
     ter = lambda x: pd.cut(x, [-0.01, 1 / 3, 2 / 3, 1.01], labels=["low", "mid", "high"])

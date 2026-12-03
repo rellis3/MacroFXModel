@@ -43,7 +43,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 import a3_state_vars as A3
-from common import DATA, NMIN, ROOT, TABLES, save_json
+from common import DATA_END, DATA, NMIN, ROOT, TABLES, save_json
 
 warnings.filterwarnings("ignore")
 # inputs (gitignored arrays, forecast history) can live in another checkout of the repo: VTS_INPUT_ROOT=<repo root>
@@ -58,7 +58,7 @@ SPAN = 5
 HORIZON_O1 = 240
 COST = {"EURUSD": 0.008, "GBPUSD": 0.010, "GOLD": 0.020, "NQ": 0.008}   # % round trip
 FIRST_TEST = pd.Timestamp("2020-10-01")
-LAST = pd.Timestamp("2026-08-20")
+LAST = DATA_END
 CAL_YEARS = 3
 CS = (0.001, 0.01, 0.1, 1.0)
 LAYERS = ["base", "dist", "speed", "accel", "open"]
