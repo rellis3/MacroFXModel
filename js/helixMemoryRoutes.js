@@ -10,7 +10,7 @@
 //   POST /api/helix/factcheck                  owner-only: run today's post-air fact check now
 //   GET  /api/helix/calibration                owner-only: the monthly calibration report: per claim kind hit rate, n, interval, trend and wording level; fact-check disagreements per feed
 // FACT CHECK (js/terminal/helixFactCheckCore.js): second sources are ones the server already reads, no paid API: Yahoo daily closes (FX, futures, cash indices, ^FVX/^TNX/^TYX),
-// Cboe's VIX close, the Atlanta Fed tracker (/api/fed-path) against the ZQ strip (/api/cb-expectations). The pre-air result is also kept at helix/factcheck/_pre.json for the podcast.
+// Cboe's VIX close, the Atlanta Fed tracker (/api/fed-path) against the core Fed path (js/core/cbPricing.js, /api/core/cb-pricing; the ZQ strip of /api/cb-expectations until 2026-12-02). The pre-air result is also kept at helix/factcheck/_pre.json for the podcast.
 // The job (service 'helixScore'): every 10 minutes; from 22:10 London it scores the day once, from the live session's close. DESCRIPTION ONLY: calibration of what Helix said, not a
 // trading record; no P&L. Caches are bounded (a 160-day LRU of parsed records, one key listing, one summary).
 import { scoreDay, closeRows, mergeSummary, CLAIM_KINDS, cleanClaims } from './terminal/helixScoreCore.js';
@@ -43,7 +43,7 @@ export function lru(cap = 160, now = () => Date.now()) {
 
 export function mountHelixMemory(app, deps) {
   const { ownerOnly, r2GetJSON, r2PutJSON, r2ListKeys = async () => [], r2Ok = () => true, sessionStatus = async () => null, selfJson = async () => null, svcInterval = null, now = () => Date.now(), log = console,
-    yahooDaily = null, cboeDaily = null } = deps;
+    yahooDaily = null, cboeDaily = null, coreCbp = null } = deps;
   const cache = lru(160, now);
   const todayOf = () => londonClock(now()).date;
   const getRec = async (key, date) => {
@@ -110,9 +110,11 @@ export function mountHelixMemory(app, deps) {
   const drillKeys = Object.values(MARKET_SECOND).map(m => m.drill).join(',');
   async function primaryFeeds() {
     const get = async p => { try { const j = await selfJson(p); return j?.ok === false ? null : j; } catch (e) { return null; } };
-    const [drill, rates, credit, fred, cbx, fedPath, g10] = await Promise.all([get(`/api/drill-series?keys=${drillKeys}&tail=15`), get('/api/rates-board'), get('/api/credit-board'),
-      get('/api/fredhistory?keys=vix'), get('/api/cb-expectations'), get('/api/fed-path'), get('/api/g10-rates')]);
-    return { drill, rates, credit, vix: fred?.vix ?? null, cbx, fedPath, g10 };
+    // the fed_path primary: the core central-bank pricing store, in process when server.js passes coreCbp, else its route (core brain, 2026-12-03)
+    const core = async () => { try { const j = coreCbp ? await coreCbp() : await selfJson('/api/core/cb-pricing'); return j?.ok === false ? null : j; } catch (e) { return null; } };
+    const [drill, rates, credit, fred, cbCore, fedPath, g10] = await Promise.all([get(`/api/drill-series?keys=${drillKeys}&tail=15`), get('/api/rates-board'), get('/api/credit-board'),
+      get('/api/fredhistory?keys=vix'), core(), get('/api/fed-path'), get('/api/g10-rates')]);
+    return { drill, rates, credit, vix: fred?.vix ?? null, core: cbCore ?? { data: { banks: {} } }, fedPath, g10 };
   }
   let pre = null, preAt = 0, preRun = null, lastPost = null;
   const publicPre = p => { if (!p) return p; const { S: _s, ...rest } = p; return rest; };

@@ -76,6 +76,7 @@ const _CF_EXACT = new Set([
   'spread_episodes_v1',     // spread-turn episodes forward record (forge/SPREAD_EPISODES_PREREG.md): every confirmed turn since
                              // 2026-10-20 and its outcome; not re-derivable once the live window moves on. Must also be in _worker.js PERMANENT_KEYS.
   'cb_rate_futures_v1',     // the other central banks' rate futures, pushed from the owner's TWS by scripts/rates_line/refresh_cb_expectations.py
+  'core_compare_log_v1',    // core brain shadow: one old-vs-core comparison summary per London day per dataset (server.js /api/core/compare/*), 60 days; written by server.js directly
   'residual_fx8_forward_v1', // FX8 residual book forward paper record (forge/RESIDUAL_FX8_FORWARD_PREREG.md), pushed nightly by scripts/residual-fx8-forward/record.py. Also in _worker.js (both lists).
   // The Railway recorder (server.js _rfx8Tick) keeps the record's own files here between runs: written by server.js directly, so
   // _worker.js is not involved. Without these the container-local store would lose them on every redeploy, and the financing
@@ -617,6 +618,11 @@ function isCfKey(key) {
   // 5-minute CORE points per UTC hour (16-day expiration set on the write) and one FULL snapshot a day (20 days). Written only by server.js straight to this REST API with its
   // own expirationTtl, so _worker.js (the second TTL gate, which only governs writes that come through the worker) is not involved. Each finished day is copied to R2 for good.
   if (key.startsWith('desk_snap_')) return true;
+  // core_compare_log_<dataset> - the core brain migration log (server.js _coreLogCompare): one old-vs-core summary per London day, 90 days. Written by server.js directly.
+  if (key.startsWith('core_compare_log_')) return true;
+  // desk_anchor_<date> and desk_anchor_index: the desk-anchor snapshot (js/deskAnchor.js, forge/DESK_ANCHOR_COMPOSITE_PREREG.md): write-once each London
+  // weekday 06:00-06:30, the factor scorecard and the fundamental pillars per currency; the factor scorecard's only history, never back-filled.
+  if (key.startsWith('desk_anchor_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 

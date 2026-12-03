@@ -1,7 +1,7 @@
 // Tests for js/terminal/ratePathsCore.js (RATE PATHS hologram): parsing the real API shapes (/api/cb-expectations, /api/fed-path, /api/cb-path/boe),
 // the strip solvers, sorting, the scale cap, label placement and the spoken line. Run: node js/terminal/ratePathsCore.test.mjs
 import assert from 'node:assert/strict';
-import { buildLanes, stripSteps3m, stripSteps1m, stepWords, heightOf, scaleOf, windowDates, monthTicks, placeLabels, ratePathsScript, dateLabel, depthOf, showAct } from './ratePathsCore.js';
+import { buildLanes, lanesFromCore, ratePathsFacts, stripSteps3m, stripSteps1m, stepWords, heightOf, scaleOf, windowDates, monthTicks, placeLabels, ratePathsScript, dateLabel, depthOf, showAct } from './ratePathsCore.js';
 
 const DAY = 864e5, NOW = Date.parse('2026-11-20T12:00:00Z');
 let n = 0; const t = (name, fn) => { fn(); n++; };
@@ -144,5 +144,35 @@ t('the spoken line: biggest easer and tightener, the next meetings of the bigges
   assert.equal(showAct(0.5, []).act, 'overview'); assert.equal(showAct(NaN, L).act, 'overview');
   n++;
 }
+
+// CORE BRAIN (2026-12-03): Jarvis draws the core central-bank pricing store's meetings, same model shape as buildLanes
+t('lanesFromCore: the core meetings inside the window, chance |step|/25 capped, ghost = a week ago, NZD missing, sorted, the sanity guard, the core down', () => {
+  const CORE = {
+    USD: { status: 'priced', policy: 3.875, source: { label: '30-day fed funds (ZQ, CBOT)', asOf: '2026-11-20T06:30:00Z', laptop: true }, meetings: [
+      { date: '2026-10-28', stepBp: 0, cumBp: 0, prob: 0, w1Bp: 0 }, { date: '2026-12-09', rate: 4.16, stepBp: 28.5, cumBp: 28.5, prob: 1.14, w1Bp: 3.8 }, { date: '2027-01-27', rate: 4.345, stepBp: 18.5, cumBp: 47, prob: 0.74, w1Bp: 5.5 },
+      { date: '2028-06-01', stepBp: 5, cumBp: 52, prob: 0.2, w1Bp: 0 }] },
+    AUD: { status: 'priced', policy: 4.85, source: { label: '30-day interbank cash rate', asOf: '2026-11-20T06:30:00Z' }, meetings: [{ date: '2026-12-08', stepBp: -10, cumBp: -10, prob: -0.4, w1Bp: 2 }, { date: '2027-02-09', stepBp: -5, cumBp: -15, prob: -0.2 }] },
+    CAD: { status: 'priced', policy: 2.5, source: { label: 'CORRA' }, meetings: [{ date: '2026-12-09', stepBp: 20, cumBp: 20, prob: 0.8, w1Bp: 1 }, { date: '2027-01-27', stepBp: 400, cumBp: 420, prob: 16, w1Bp: 1 }] },
+    NZD: { status: 'calendar-only', policy: 2.75, source: null, meetings: [] },
+  };
+  const m = lanesFromCore(CORE, { now: NOW });
+  assert.equal(m.core, true);
+  assert.deepEqual(m.lanes.map(l => l.ccy), ['AUD', 'CAD', 'USD'], 'most easing first');
+  const usd = m.lanes.find(l => l.ccy === 'USD');
+  assert.deepEqual(usd.meetings.map(x => x.date), ['2026-12-09', '2027-01-27'], 'past meetings and meetings past the window are left out');
+  assert.equal(usd.meetings[0].prob, 1); assert.equal(usd.meetings[1].prob, 0.74); assert.equal(usd.meetings[0].rate, 4.16); assert.equal(usd.totalBp, 47);
+  assert.deepEqual(usd.ghost, [24.7, 41.5]); assert.equal(usd.ghostLabel, '1 week ago'); assert.equal(usd.movedBp, 5.5);
+  assert.equal(usd.src, '30-day fed funds (ZQ, CBOT)'); assert.equal(usd.asOf, '2026-11-20T06:30:00Z');
+  const aud = m.lanes.find(l => l.ccy === 'AUD');
+  assert.equal(aud.meetings[0].prob, 0.4, 'a cut: the chance is positive'); assert.equal(aud.ghost, null, 'no ghost when a meeting has no week change');
+  const cad = m.lanes.find(l => l.ccy === 'CAD');
+  assert.equal(cad.meetings.length, 1); assert.ok(m.dropped.some(d => d.ccy === 'CAD' && /past \+-150bp/.test(d.why)));
+  assert.deepEqual(m.missing.map(x => [x.ccy, x.why]).filter(([c]) => c === 'NZD' || c === 'EUR'), [['EUR', 'not in the core central-bank pricing store'], ['NZD', 'no market pricing source held']]);
+  assert.ok(Number.isFinite(m.scaleBp));
+  assert.equal(ratePathsFacts(m)[0].src, '/api/core/cb-pricing (core, ZQ meeting path)'); assert.equal(ratePathsFacts(m)[0].value, 47);
+  assert.match(ratePathsScript(m), /the most tightening for the Fed, about 45 basis points of hikes/);
+  const down = lanesFromCore(null, { now: NOW });
+  assert.deepEqual(down.lanes, []); assert.equal(down.missing.length, 8); assert.ok(down.missing.every(x => /not loaded/.test(x.why)));
+});
 
 console.log(`ratePathsCore: ${n} tests passed`);

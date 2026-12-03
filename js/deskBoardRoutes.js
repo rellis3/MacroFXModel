@@ -32,7 +32,9 @@ export function makeStrengthFeed(fetchCandles, { slowMs = 15 * 60e3, fastMs = 50
     if (!st.inflight) st.inflight = refresh().finally(() => { st.inflight = null; });
     await st.inflight;
     return buildStrength({ bars: Object.fromEntries(PAIRS.map(p => [p, { m5: st.m5[p] ?? [], h1: st.h1[p] ?? [], d: st.d[p] ?? [] }])), now: now() });
-  }, state: st };
+  }, state: st,
+  // the bars the last get() refreshed, in buildStrength's shape (read-only use: the core brain's session-anchored windows, js/core/ccyStrength.js). No fetch.
+  bars: () => Object.fromEntries(PAIRS.map(p => [p, { m5: st.m5[p] ?? [], h1: st.h1[p] ?? [], d: st.d[p] ?? [] }])) };
 }
 
 export function mountDeskBoards(app, d) {

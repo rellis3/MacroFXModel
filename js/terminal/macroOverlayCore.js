@@ -109,11 +109,11 @@ export function corrLatest(price, overlay, win = 20, { priceMode = 'log', overla
 }
 
 // ── what is on offer ──
-/** The six yield countries the global-yields board carries. GBP's short leg is the BoE 5y par yield: the BoE publishes no 2y on that service. */
+/** The six yield countries the global-yields board carries. Every 2y leg is the core 2y store's since 2026-12-03 (GBP: BoE GLC 2y, was the 5y par; EUR: euro AAA). */
 export const YIELD_CCYS = {
   USD: { short: 'US', t2: '2y', src: 'FRED DGS2 / DGS10 (US Treasury constant maturity, the Fed\'s H.15)', pub: 'fred' },
-  EUR: { short: 'DE', t2: '2y', src: 'Bundesbank Bund yields', pub: 'nextDay' },
-  GBP: { short: 'UK', t2: '5y', src: 'Bank of England gilt yields (5y nominal par, 10y)', pub: 'nextDay' },
+  EUR: { short: 'DE', t2: '2y', src: 'ECB euro-area AAA 2y (core 2y store), Bundesbank Bund 10y', pub: 'nextDay' },
+  GBP: { short: 'UK', t2: '2y', src: 'Bank of England gilt yields (GLC nominal 2y from the core 2y store, 10y par)', pub: 'nextDay' },
   JPY: { short: 'JP', t2: '2y', src: 'Japan Ministry of Finance JGB yields', pub: 'nextDay' },
   CAD: { short: 'CA', t2: '2y', src: 'Bank of Canada benchmark bond yields', pub: 'nextDay' },
   AUD: { short: 'AU', t2: '2y', src: 'Reserve Bank of Australia (table F2)', pub: 'nextDay' },

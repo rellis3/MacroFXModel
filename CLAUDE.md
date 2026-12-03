@@ -32,3 +32,16 @@ every push after yours fails as well.
 3. Don't push with `--no-verify` to get past a red guard. The run fails in CI anyway, along with every push after it.
 
 The full suite is `node scripts/run_tests.mjs` (what CI runs). Files listed in `tests/KNOWN_FAILING.json` don't fail the job.
+
+## Run long research scripts at below-normal priority
+
+The laptop also records the H.E.L.I.X. broadcasts (07:00, 21:00, Sunday 18:00, release specials). On 2 Dec 2026, eight research
+sweeps held the CPU at 100% and the 21:00 recording failed: its browser could not even start.
+
+- Launch any research, sweep or backtest run that takes more than a few minutes at below-normal priority. It still gets all
+  idle CPU, but the recorder comes first.
+  - PowerShell: `Start-Process python -ArgumentList 'script.py','ARGS' -NoNewWindow -PassThru | % { $_.PriorityClass = 'BelowNormal' }`
+  - cmd: `start "" /belownormal /b python script.py ARGS`
+  - Inside Python, first lines: `import psutil; psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)`
+- Children of a below-normal process inherit it, so a launcher that fans out workers needs setting only once.
+- Never lower the live bots (signal copier, the atlas and vol bots): they trade.

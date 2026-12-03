@@ -66,3 +66,12 @@ console.log('nasdaqReleases: ambiguity guard passed');
   assert.equal(nameAmbiguous(ca, [], 'CA').size, 0, 'no known short-period series: dropped');
   console.log('nasdaqReleases: size-named pairs passed');
 }
+{
+  // 2026-12-03: the fetch log (calendarFeed.parseNasdaq fetch: { at, date }) rides through to the store row; rows without one are unchanged
+  const fetch = { at: '2026-11-28T15:00:00.000Z', date: '2026-07-22' };
+  const [a] = toSurpriseRows([{ ms, country: 'United Kingdom', event: 'CPI (YoY)', raw: { actual: '3.6%', consensus: '3.5%' }, fetch }]);
+  assert.deepEqual(a.fetch, fetch);
+  const [b] = toSurpriseRows([{ ms, country: 'United Kingdom', event: 'CPI (YoY)', raw: { actual: '3.6%', consensus: '3.5%' } }]);
+  assert.ok(!('fetch' in b));
+  console.log('nasdaqReleases: fetch log passed');
+}

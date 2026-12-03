@@ -58,7 +58,7 @@ ok(laterPub('fred', 'nextDay') === 'fred' && laterPub('nextDay', 'nextDay') === 
   const usDates = new Set(us2.map(o => o.date));
   ok(sp.every(o => usDates.has(o.date)), 'only dates both legs printed (a US holiday is not a spread)');
   ok(spreadOf([{ date: '2026-01-02', value: 3 }], [{ date: '2026-01-02', value: 4.25 }])[0].value === -125, '3.00% − 4.25% = −125 bp');
-  ok(spreadLabel('EUR', 'USD', '2y') === 'DE 2y − US 2y' && spreadLabel('GBP', 'USD', '2y') === 'UK 5y − US 2y' && spreadLabel('USD', 'JPY', '10y') === 'US 10y − JP 10y', 'labels name the countries and the UK\'s 5y short leg');
+  ok(spreadLabel('EUR', 'USD', '2y') === 'DE 2y − US 2y' && spreadLabel('GBP', 'USD', '2y') === 'UK 2y − US 2y' && spreadLabel('USD', 'JPY', '10y') === 'US 10y − JP 10y', 'labels name the countries and the UK\'s 2y short leg (core 2y store since 2026-12-03)');
 }
 
 // ── rebasing ──

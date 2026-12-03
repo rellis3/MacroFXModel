@@ -54,7 +54,7 @@ const meetingsOf = strip => thinFlags((strip?.meetings ?? []).filter(m => m && f
 export function lookbackFor(zq, w) {
   if (!zq?.meetings?.length) return { strip: null, reason: 'the per-meeting strip is not loaded' };
   const s = w.win === 5 ? zq.weekAgo : zq.ago?.[w.span];     // zq.ago is keyed by calendar days: { 1: strip, 28: strip }
-  if (!s?.meetings?.length) return { strip: null, reason: w.win === 5 ? 'no week-ago strip in the pull' : `the archive does not serve a ${w.label} strip yet` };
+  if (!s?.meetings?.length) return { strip: null, reason: w.win === 5 ? 'no week-ago strip in the pull' : zq.agoWhy ?? `the archive does not serve a ${w.label} strip yet` };
   const lag = (ts(zq.asOf) - ts(s.asOf)) / DAY;
   if (!fin(lag) || Math.abs(lag - w.span) > SPAN_SLACK) return { strip: null, reason: `the earlier strip is ${fin(lag) ? Math.round(lag) : '?'} days back, not ~${w.span}` };
   return { strip: s, lagDays: Math.round(lag), reason: null };
@@ -123,11 +123,58 @@ export function windowSentence(w) {
   return `2Y ${sgn0(y2)} ${when}; the futures path accounts for ${sgn0(path)}, the rest (${sgn0(remainder)}) is term premium / inflation compensation.`;
 }
 
+// ── CORE BRAIN (2026-12-03): the Fed's per-meeting path from the core central-bank pricing store (js/core/cbPricing.js, /api/core/cb-pricing data.banks.USD),
+// not the second fed funds pull (/api/fed-path zq, KV zq_path_v1). The core keeps today's path and each meeting's change over a week (w1Bp), so the
+// week-ago strip is rebuilt from w1Bp; it keeps no 1-day or 28-day strip (those two windows are taken whole from the second pull, see fedPathYields).
+const CORE_AGO_WHY = 'the core pricing store keeps a week change only';
+/**
+ * The core store's USD bank (/api/core/cb-pricing data.banks.USD) -> the zq strip shape ({ asOf, source, meetings: [{ meeting, rBefore, rAfter, moveBp,
+ * probPct, direction, thin }], weekAgo, ago }). null when the core has no priced Fed path. The week-ago strip only when every meeting carries a week change.
+ */
+export function zqFromCore(usd) {
+  const rows = (usd?.status === 'priced' ? usd.meetings ?? [] : []).filter(m => m && /^\d{4}-\d{2}-\d{2}$/.test(String(m.date)) && fin(m.rate) && fin(m.stepBp));
+  if (!rows.length) return null;
+  const asOf = usd.source?.asOf ?? null;
+  const strip = (rs, first) => { let prev = first; return rs.map(r => { const rBefore = prev; prev = r.rAfter; const moveBp = +((r.rAfter - rBefore) * 100).toFixed(2);
+    return { meeting: r.meeting, ym: r.meeting.slice(0, 7), combined: null, rBefore, rAfter: r.rAfter, moveBp, probPct: +(moveBp / 25 * 100).toFixed(1), direction: moveBp > 0 ? 'hike' : moveBp < 0 ? 'cut' : 'hold', volumeHint: null, thin: false }; }); };
+  const first = +(+rows[0].rate - +rows[0].stepBp / 100).toFixed(4);
+  const meetings = strip(rows.map(m => ({ meeting: m.date, rAfter: +m.rate })), first);
+  const weekAgo = rows.every(m => fin(m.w1Bp)) && fin(Date.parse(String(asOf)))
+    ? { asOf: new Date(Date.parse(asOf) - 7 * DAY).toISOString(), meetings: strip(rows.map(m => ({ meeting: m.date, rAfter: +(+m.rate - +m.w1Bp / 100).toFixed(4) })), first) } : null;
+  return { asOf, source: `${usd.source?.label ?? 'fed funds futures'} (core central-bank pricing store)`, core: true, meetings, weekAgo, ago: {}, agoWhy: CORE_AGO_WHY };
+}
+/** /api/fed-path with its zq strip replaced by the core's Fed path (banks = /api/core/cb-pricing data.banks). The Atlanta Fed windows are kept (another dataset). */
+export function fpWithCore(fp, banks) {
+  return { ...(fp?.ok ? fp : {}), ok: true, zq: zqFromCore(banks?.USD) };
+}
+
 /**
  * The whole join. Returns { ok, asOf, ageDays, stale, windows: [...], proxy, horizonNote, notes[] }. Never throws; a missing input
  * gives ok:false with a reason, and a missing lookback gives that window available:false with its reason.
+ * core (switched 2026-12-03): /api/core/cb-pricing data.banks. When passed, the path, the 5D window, the horizons and the 2Y proxy read the core; the 1D and
+ * 20D windows need a 1-day and a 28-day strip the core does not keep, so they are taken whole (both ends) from the second pull and marked src 'zq' (never a
+ * core "now" against an old-pull "then"). core null = the core is down: the board says so, no fall back to the second pull for the path. core left out
+ * (undefined): the old way, for older callers.
  */
-export function fedPathYields({ fp, board, tp = null, now = Date.now() } = {}) {
+export function fedPathYields({ fp, board, tp = null, now = Date.now(), core } = {}) {
+  if (core === undefined) return fedPathYieldsOf({ fp, board, tp, now });
+  if (!core) return { ok: false, error: 'the core central-bank pricing store is not loaded', windows: [] };
+  const cfp = fpWithCore(fp, core);
+  if (!cfp.zq) return { ok: false, error: 'the core central-bank pricing store has no Fed path', windows: [] };
+  const res = fedPathYieldsOf({ fp: cfp, board, tp, now });
+  if (!res.ok) return res;
+  const old = fp?.ok && fp.zq ? fedPathYieldsOf({ fp, board, tp, now }) : null;
+  let fromZq = 0;
+  const windows = res.windows.map(w => {
+    const o = w.win !== 5 && !w.available ? old?.windows?.find(x => x.win === w.win && x.available) : null;
+    if (o) { fromZq++; return { ...o, src: 'zq' }; }
+    return { ...w, src: 'core' };
+  });
+  const notes = [...res.notes, ...(fromZq ? ['the 1D and 20D windows read the second fed funds pull end to end (the core pricing store keeps a week change only)'] : [])];
+  return { ...res, windows, notes, src: 'core', zq: cfp.zq };
+}
+
+function fedPathYieldsOf({ fp, board, tp = null, now = Date.now() } = {}) {
   const zq = fp?.ok ? fp.zq : null;
   if (!board?.ok) return { ok: false, error: 'the Treasury curve is not loaded', windows: [] };
   const nowM = meetingsOf(zq).filter(m => m.meeting >= String(zq?.asOf ?? '').slice(0, 10));

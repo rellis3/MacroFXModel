@@ -1,0 +1,140 @@
+# Core Brain: architecture and build tracker
+
+**Read this first before any work on the desk terminal's data, engines or calls.** This file is the living record of the migration to one layered brain: what each layer is, the contract every layer follows, what has been built, and what is next. Update the tracker and the log in the same commit as the code.
+
+- **Started:** 2026-12-02 (owner decision).
+- **Owner's doc (pictures, before and after):** https://claude.ai/artifact/BypcfDhksF1HAeFDPnekaG
+- **Contract in code:** `js/core/registry.js`, served at `/api/core/registry`.
+- **Guard:** `js/core/registry.test.mjs`. It fails if a core module or route is unregistered, or if a dataset is missing from the tracker below.
+- **Migration check page:** `core-brain.html`.
+
+## Why
+
+The terminal is a flat fan of about 15 engines. Each reads the raw stores on its own, and the same number is calculated several ways. For example, central-bank pricing is calculated 5 or 6 ways, and on 2026-12-02 they disagreed by up to 21bp. Pages, the desk run, Helix and Jarvis can therefore say different things.
+
+The aim is one central brain. Fundamentals sit at the base, analysis is layered on top, and every product gives the same message in the same structure. There is one visualisation per dataset.
+
+## The layers
+
+| # | Layer | What it holds | Reads |
+|---|---|---|---|
+| 0 | Raw stores | Feeds as fetched: KV, R2, FRED, OANDA, IBKR pulls, scraped releases | (outside) |
+| 1 | Core datasets | One store per dataset: one number per thing | 0 |
+| 2 | Core fundamental engine | Per-currency pillars. Today this is the macro scorecard, with its maths **unchanged** | 1 |
+| 3 | Derived engines | Factor scorecard, terms of trade, financial conditions, Taylor, regimes | 1–2 |
+| 4 | Decision rules | Rules start the call; the desk argues adjustments | 1–3 |
+| 5 | Narrative | Desk write-up, newsletters, Helix, Jarvis explain the call | 1–4 |
+| 6 | Views | One visualisation per dataset, plus a track record per layer | any API |
+
+## The rules
+
+1. **Each layer reads only the layer below it, through that layer's API.** Nothing reaches past a layer to the raw stores or recomputes its numbers.
+2. **Every core answer has the same envelope:**
+   - `ok`, `dataset`, `layer`, `version`, `builtAt`, `asOf`, `stale`, `staleWhy`;
+   - `sources` [{id, label, asOf, ageH}];
+   - `data`;
+   - `notes`.
+
+   Build it with `envelope()` and check it with `checkEnvelope()`, both in `js/core/registry.js`. Readers never meet a missing field.
+3. **Build alongside, compare, switch, delete.**
+   - A new store is built next to the old code and runs in shadow.
+   - `/api/core/compare/<dataset>` checks every old way against it daily, with one summary per day in KV `core_compare_log_v1`.
+   - Readers switch one at a time, one push each.
+   - The old ways are deleted after about two weeks clean.
+   - Never a big-bang cutover, never a cloned terminal.
+4. **In-server calls use functions, not HTTP.** Routes are for pages and outside readers. Self-fetch costs memory on Railway. The shadow compare route self-fetches only so that it sees exactly what the old readers see.
+5. **History is never rewritten.**
+   - Saved desk runs, newsletters, Helix, Jarvis and the records stay as they are.
+   - A record that spans a switch is split at the switch date, not pooled.
+   - Old derived series keep the `version` that made them, and can be recomputed from raw data and shown side by side.
+6. **The fundamental engine's maths does not change during the migration.** Improvements come later, chosen by the owner, with evidence from the per-layer records.
+7. **Products keep their routes.** The desk run, newsletters, Helix and Jarvis keep their names and shapes. Behind them, they start reading the core.
+
+## Adding a dataset (checklist)
+
+1. Add an entry to `DATASETS` in `js/core/registry.js`. Give it: layer, status `shadow`, module, routes, shape, builtOn, oldWays, readers.
+2. Write `js/core/<name>.js`. It must be pure, take `now` as a parameter, and return `envelope(...)`. Add a `compare()` covering every old way, plus a test.
+3. Add routes `/api/core/<dataset>` and `/api/core/compare/<dataset>` in server.js, next to the cb-pricing ones. Write the compare summary to `core_compare_log_v1`.
+4. Add a section to `core-brain.html`.
+5. Update the tracker table and the log below.
+6. Run `node js/core/registry.test.mjs`, then the pre-push guard.
+
+## Switching a reader (checklist)
+
+1. Confirm the reader's numbers in the compare. Each difference must be explained, or the core must be right.
+2. Point the reader at the core function (in the server) or the route (pages). One reader per push.
+3. Move the dataset's status to `switching`, then to `adopted` once all readers are moved. Log the date. Split any record that spans the switch date.
+4. After about 14 days clean on the compare log, delete the old way. Set the status to `retired` and log it.
+
+## Tracker
+
+Status values: `planned` → `shadow` → `switching` → `adopted` → `retired`.
+
+| Dataset | Layer | Status | Core | Replaces | Next |
+|---|---|---|---|---|---|
+| `cb-pricing` Central-bank pricing | 1 | switching (2026-12-03) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Round 2 done 2026-12-03 (Jarvis lanes, Desk Pack, Taylor, fed-path page, Fed→yields join, Helix podcast, statements board). Next: Rates board Fed rows, map-layer cbx context; ~2 weeks clean then retire cbx-rung, cbx-path, buildLanes |
+| `yield-2y` 2-year yields | 1 | switching (2026-12-03); UK 2y fixed + 18:30 build (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-factors pull | Boards, series, fx-factors, g10-rates, Helix week, world monitor, rates-board switched 2026-12-03. Next: yield-curve US leg (daily slope design, scorecard input frozen); fx-fair-value + financial conditions own pulls; NZD source |
+| `surprise-z` Data surprise z | 1 | switching (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Live reader + fx-factors switched; Nasdaq offset fixed + fetch log 2026-12-03. Next: core point-in-time per-print z so eco grid / live reader / roll-up can switch; ingest guard once the fetch log pins the 24 h copies; claimant-count polarity |
+| `cot` COT positioning | 1 | switching (2026-12-03) | `js/core/cot.js`, `/api/core/cot` | cot-state, the raw-contract percentile, history readers, old /api/cot pull, fx-factors, bias engine driver | One scale + history readers + Helix week on core 2026-12-03. Next: bot fallback (owner, live bot); delete specPct from the worker after ~2 weeks clean |
+| `ccy-strength` Currency strength | 1 | switching (2026-12-03) | `js/core/ccyStrength.js`, `/api/core/ccy-strength` | replay, World matrix, live layer, Jarvis CURRENCIES, desk.html card, price-read rule, Market Read, evening issue | today window (00:00 London) live; live layer, Jarvis CURRENCIES, desk card switched 2026-12-03. Next: 21:00 london snapshot so the evening issue can switch; risk tape to σ (new thresholds) |
+| `risk-state` Risk state | 1 | switching (2026-12-03) | `js/core/riskState.js`, `/api/core/risk-state` | risk flags as direction, world stress, regime barometer, Global Read axis, V2 / Through the day R, HMM (context) | Regime frame, Global Read axis, morning brief + per-pair prompt switched 2026-12-03. Next: intraday core window for the live tape; V2 / Through the day frozen |
+| `fundamental-core` Core fundamental pillars | 2 | shadow (2026-12-03) | `js/core/fundamentalCore.js`, `/api/core/fundamental-core` (macro scorecard, unchanged) | bias engine V1/V2 composites, factor scorecard composite (as the de facto core) | Owner: which composite anchors the desk (today fx-factors); V2's second staleness rule |
+
+Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
+
+## Findings
+
+- **2026-12-02, `cb-pricing`:** 38 checks, 29 agree, 9 differ.
+  - **Agree:** the week change at 6 months (the bias engine's input, 7 of 7); the second fed funds pull (within 2bp); the BoE OIS path (exact); the Jarvis lanes (10 of 10).
+  - **Differ:**
+    - The "priced by 3 months" rung reads one quarterly contract, which averages over the quarter, instead of the meetings inside it (CAD 36 vs 57bp, EUR 20 vs 37bp). The Macro summary's 3-month column, Helix week and the fact-check read it.
+    - The old ECB/BoE/BoJ meeting solve prices 22bp at the 17 Dec BoE meeting, against 4bp on the BoE's own OIS curve. Helix week reads it.
+
+- **2026-12-02/03, `yield-2y`:** 43 checks, 33 agree, 9 differ, 1 missing. On the same date and source every way matches exactly.
+  - Timing: the store is built at 05:30 London, so it is one print behind the boards for USD/EUR/CAD by the afternoon.
+  - Source: EUR Bund 2y on the world board vs euro AAA 2y, 4.5bp.
+  - **The "UK 2y" everywhere is the 5-year gilt** (BoE IUDSNPY). `js/yield2y.js` labels it 2y, so the bias engine V1/V2 GBP policy proxy reads a 5y. A true UK 2y needs a new source.
+  - **NZD 2y is held nowhere** (RBNZ returns 403).
+- **2026-12-02, `ccy-strength`:** 184 checks, 171 agree, 13 differ.
+  - World matrix 1W ranks: 8 of 8 exact. Replay 1D/1W: rho 1.00. Price read: identical.
+  - The since-the-open ways (live layer, Jarvis CURRENCIES, desk.html card) differ on GBP/JPY/AUD. That is a window difference, and it will be larger in the London morning. **The core has no since-the-open window**, so switching those readers needs one added, or they change meaning.
+- **2026-12-02, `surprise-z`:** 232 checks, 172 agree, 31 differ, 29 missing.
+  - fx-factors 8/8; release-history 19/19; macro board identical wherever it shows a z. It hides 27: 16 in-line, 11 whose sign contradicts the beat/miss arrow.
+  - The calendar grid, live reader, roll-up and bias surprise-rule use another scale (sample SD, not de-meaned). Payrolls: core -0.63 vs rule -0.04, so **the bias surprise-rule can effectively never fire on NFP**.
+  - The live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs -0.67).
+  - **Store fault:** 298 duplicate prints, double-counted in the per-currency index.
+- **2026-12-02, `cot`:** 136 checks, 106 agree, 30 differ.
+  - cot-state, bias engine, fx-factors and history readers agree exactly.
+  - **The raw-contract percentile (the second scale) differs for 8 of 14** (CAD 68 vs 30, CHF 25 vs 6). The Positioning heat map, Global Read alert, morning brief and Desk Pack read it.
+  - The old /api/cot pull is the futures+options combined report with gold from the legacy report (fallback only).
+- **2026-12-02, `risk-state`:** 14 checks, 11 agree, 3 differ.
+  - R -0.25 (neutral) agrees with the flags, barometer, Global Read, V2 and Through the day.
+  - World stress says STRESS (credit level and funding). It is a stress composite, so it stays its own board, not a switch.
+  - The core is the 05:30 issue and lags intraday credit.
+- **2026-12-02, `fundamental-core` (layer 2):** 64 checks, 51 agree, 12 differ, 1 missing. Rank rho: V1 0.72, V2 0.29, fx-factors 0.33.
+  - **JPY opposite to the factor scorecard:** the scorecard has no carry or price pillar, and the desk factor anchor reads fx-factors.
+  - V2's F1 data momentum drops quarterly dims that the scorecard keeps (a second staleness rule).
+  - V1 reads the core exactly (NZD dropped by its 120-day age rule).
+
+## Log
+
+- **2026-12-02:** Owner chose layered APIs, built alongside and switched one reader at a time.
+  - Step 1: `cb-pricing` core store and compare are live in shadow (commit 232095506). `core-brain.html` added.
+  - Contract (`js/core/registry.js`), envelope, guard test and this tracker added.
+- **2026-12-02/03 overnight (owner asleep; brief: build it all, impact nothing):** every planned layer-1 dataset plus layer 2 is built in SHADOW.
+  - New: `yield-2y`, `ccy-strength`, `surprise-z`, `cot`, `risk-state`, `fundamental-core`.
+  - No reader switched, no existing calculation changed. The desk terminal, desk run, newsletters, Helix, Jarvis, podcast and videos read exactly what they read before.
+  - Shared plumbing: one compare registry in server.js (`_coreCompareFns`); the per-dataset log `core_compare_log_<dataset>` (90 days); the `coreCompare` service (every 6 h, one dataset at a time, plus one run 20 min after boot unless one ran in the last 5 h).
+  - `core-brain.html` renders every dataset from the registry.
+  - **Waiting on the owner:** the switches listed in the tracker's Next column, and the store faults above (UK 2y is a 5y, NZD 2y missing, surprise duplicates, the raw COT scale).
+- **2026-12-03 (owner approved items 1, 2, 4 and 6):**
+  - **y2 store:** GBP switched from IUDSNPY (the 5y) to the BoE GLC 2y. Every entry carries `series`/`tenor`; old 5y points are never carried. Second build at 18:30 London weekdays. Bias engine GBP proxy reads the 2y from this date, so its record is split at 2026-12-03. NZD: none found (RBNZ 403).
+  - **risk-state:** neutral band |R| < 0.3 (core-risk-2).
+  - **cb-pricing: shadow -> switching.** Macro summary ~3m/~12m, Helix week (priced path, next decisions) and Helix fact-check fed_path now read the core. CAD 3m 36->57bp, BoE 17 Dec 22bp->4bp; fed_path within 1.3bp and still agrees with the Atlanta Fed. No old fallback: if /api/cb-pricing is down those show dashes. Remaining readers listed in the tracker.
+  - **surprise-z: store deduped at read** (dedupeReleases, 36 h rule, latest most-trusted copy; 3,754 copies dropped of 17,270). Index moves: CAD −0.11→−0.20, CHF −0.02→−0.13, JPY −0.25→−0.31; recent counts roughly halve; bias releaseZ unchanged; stored KV unchanged.
+  - **ccy-strength: core-ccys-2** adds `fxday` (since 17:00 NY) and `london` (since 08:00 London) windows: same WLS fit on the feed's cached bars (`feed.bars()`, no new fetch), σ scaled by a pooled 24-hour variance profile. Compare checks market-live, jarvis-ccy and desk-oc on FXDAY rows (rolling 1D kept as reference), so those check counts change from this date. Replay: readers' rank rho 0.70 vs rolling 1D → 0.92-0.93 vs fxday (01:00-21:00 London); 22:00-00:00 London disagrees by design (FX day has rolled).
+  - **cot: one scale (owner).** Raw contract-count percentile retired; 13 readers moved to share of OI (the core's pct). Global Read 95/5: ES, 10Y, palladium off; cocoa on. AI per-pair prompt fixed: 'Net % of OI' was printing a percentile.
+  - **desk-anchor-composite registered** (forge/DESK_ANCHOR_COMPOSITE_PREREG.md); daily snapshot desk_anchor_<date> from 2026-12-04. History run waits for the owner's go.
+  - **ccy-strength core-ccys-3:** `today` (since 00:00 London, owner) added; live layer, Jarvis CURRENCIES and the desk card read it (σ; old u rows kept as market-live ccyU for the risk tape and compare). Replay, price-read and the /api/ccy-strength readers adopted; World matrix, Market Read and evening issue not switched (not duplicates / need a snapshot). The live layer now rebuilds the core at most every 5 minutes in the FX week (about 9 free OANDA calls a minute).
+  - **desk-anchor-composite history (descriptive, CONTEXT):** pillars 1d +0.05, 5d +0.10, 20d +0.24 rank IC (57/53/38 days); V1 1d +0.29 (13); V2 1d +0.22 (10). No decision; factors vs fundamentals is forward-only from 2026-12-04.
+  - **Owner: "smash through them all" — round 2 switches:** cb-pricing (Jarvis lanes, Desk Pack, Taylor, fed-path page, Fed→yields join, Helix podcast, statements board); surprise-z (live reader deduped, Nasdaq fetch-offset fix + fetch log, fx-factors on core); cot (fallbacks removed, history readers + Helix week on core; JPY/CAD/CHF sign fixed in Helix); risk-state shadow→switching (regime frame, Global Read axis, morning brief + per-pair prompt; 12-03 Mixed→Risk-off); yield-2y shadow→switching (boards, fx-factors incl. CHF, g10-rates, Helix week; store keeps 90 points). Frozen: bias engines V1/V2/intraday. Not touched: vol pipeline.

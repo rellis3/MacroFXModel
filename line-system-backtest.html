@@ -152,6 +152,9 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     <h3>Target: Jordan's VWAP line, fixed at the fill vs moving with the day, and where VWAP resets</h3>
     <div class="scroll" id="vwapTargets"></div>
     <p class="note">Avg R per trade out of sample, after costs (90% day-block interval). "Midnight" = VWAP reset at 00:00 London (what every other number on this page uses); "Futures open" = reset at the 18:00 New York Globex open. The two VWAPs differ by a median 0.02–0.04 σ, so the results barely move. Verdict: NULL on all three markets — no target choice turns the system positive in both halves.</p>
+    <h3>Wider stop: rolling 75th / 90th percentile of MAE instead of the median (2023–26)</h3>
+    <div class="scroll" id="pctTable"></div>
+    <p class="note">Jordan's setup with only the stop changed: P50 = rolling median MAE per line (today), P75 / P90 = the rolling 75th / 90th percentile, JF = Jordan's fixed stops (GC 75, NQ 150, 6E 24 ticks; descriptive). Net = after costs, gross = before. Verdict: NULL on all three. On gold and Nasdaq the median stop is best; on EUR/USD a wider stop loses less but gross R is about 0. <a href="analysis/output/line-system-mae-pct-stop/RESULTS.md">results</a></p>
     <h3>Each market picks its own target and stop (2021–22), scored on 2023–26</h3>
     <div class="scroll" id="pickTable"></div>
     <p class="note">10 pairs per market: stop R = rolling-MAE per line (Jordan's), X = σ-scaled; target T1 = VWAP line (Jordan's), T2 = VWAP ± 0.5σ, T3 = previous-day POC, T4 = rolling median best move per line, T5 = halfway to VWAP. The pair with the best 2021–22 avg R (≥ 100 trades) is picked, then scored on 2023 → Aug 2026; the same pick is made on 20 sets of fake lines. Bold = the picked pair. Verdict: NULL on all three. Gold keeps Jordan's setup; on EUR/USD the σ stop with the best-move target loses about half as much as Jordan's setup but still loses, because costs take the whole gross edge. <a href="analysis/output/line-system-target-stop-pick/RESULTS.md">results</a></p>
@@ -233,7 +236,7 @@ async function init() {
   [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = (dim === 'stop' ? '<option value="own" selected>Each market\'s own tested window (gold 2m, Nasdaq 2m, EUR/USD 1m)</option>' : '') + g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] && dim !== 'stop' ? 'selected' : ''}>${l}</option>`).join(''); });
   $('gBias').checked = def[3] === 'b1'; $('vwapF').checked = def[4] === 'f1';
   $('fMonth').innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</option>`).join('');
-  wire(); renderHow(); renderResearch(); renderPick(); await loadTrades();
+  wire(); renderHow(); renderResearch(); renderPick(); renderPct(); await loadTrades();
 }
 async function loadTrades() {
   const v = comboKey(); D.trades = [];
@@ -389,6 +392,23 @@ function renderResearch() {
     let h = '<table><tr><th>Target</th>' + M.map(([, l]) => `<th>${l}: midnight</th><th>${l}: futures open</th>`).join('') + '</tr>';
     for (const [k, l] of A) h += `<tr><td>${l}</td>` + R.map(([lo, gl]) => cell(lo && lo.cells[k]) + cell(gl && gl.cells[k])).join('') + '</tr>';
     $('vwapTargets').innerHTML = h + '</table>';
+  });
+}
+function renderPct() {
+  const M = [['GOLD', 'Gold'], ['NQ', 'Nasdaq'], ['EURUSD', 'EUR/USD']];
+  const NAME = { P50: 'P50 median (today)', P75: 'P75', P90: 'P90', JF: "Jordan's fixed stop" };
+  Promise.all(M.map(([s]) => getJSON(`analysis/output/line-system-mae-pct-stop/results_${s}.json`).catch(() => null))).then(R => {
+    if (!R.some(Boolean)) return;
+    let h = '<table><tr><th>Stop</th>' + M.map(([, l]) => `<th>${l}: stop · stopped</th><th>${l}: net (gross)</th><th>${l}: gates</th>`).join('') + '</tr>';
+    for (const k of ['P50', 'P75', 'P90', 'JF']) {
+      h += `<tr><td>${NAME[k]}</td>` + R.map(r => {
+        const c = r && r.arms[k]; if (!c) return '<td>–</td><td>–</td><td>–</td>';
+        const g = c.gates ? Object.entries(c.gates).map(([n, v]) => `<span class="${v ? 'pos' : 'neg'}">${n}${v ? '✓' : '✗'}</span>`).join(' ') + ` → ${c.verdict}` : '<span class="note">–</span>';
+        return `<td>${Math.round(c.stop_ticks_med)}t · ${Math.round(c.stop_pct)}%</td><td class="${cls(c.OOS_R)}">${fs(c.OOS_R, 3)} <span class="note">(${fs(c.OOS_gross, 3)}) [${fs(c.OOS_ci[0], 2)}, ${fs(c.OOS_ci[1], 2)}]</span></td><td>${g}</td>`;
+      }).join('') + '</tr>';
+    }
+    h += '<tr><td>Fake lines p95 (P50 arm)</td>' + R.map(r => r ? `<td colspan="3">${fs(r.arms.P50.fake_p95, 3)}</td>` : '<td colspan="3">–</td>').join('') + '</tr>';
+    $('pctTable').innerHTML = h + '</table>';
   });
 }
 function renderPick() {

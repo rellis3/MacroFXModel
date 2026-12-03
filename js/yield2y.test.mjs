@@ -1,7 +1,7 @@
 // node js/yield2y.test.mjs — the 2y yield parsers (js/yield2y.js), on snippets of each source's real format (2026-11-16),
 // and the 5-business-day change the bias engine's policy fallback reads.
 import assert from 'node:assert/strict';
-import { parseEcbCsv, parseIadbCsv, parseMofCsv, parseSnbRendoeid, parseValetJson, parseRbaF2, parseFredGraphCsv, parseRbnzRows, yieldWeekChange, buildYield2yPayload } from './yield2y.js';
+import { parseEcbCsv, parseIadbCsv, parseMofCsv, parseSnbRendoeid, parseValetJson, parseRbaF2, parseFredGraphCsv, parseRbnzRows, yieldWeekChange, buildYield2yPayload, parseGlcSpotRows, pickGlcSpotSheet, fetchUk2y, storedSeries, SOURCES } from './yield2y.js';
 
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('  ok ', name); };
 
@@ -42,5 +42,45 @@ await ok('payload: a failed currency keeps its last good points and carries the 
   const p = await buildYield2yPayload(prev, { fetchImpl: fail, fredObs: fail, loadXlsx: fail, now: Date.parse('2026-11-16T05:00:00Z') });
   assert.equal(p.byCcy.GBP.ok, false); assert.equal(p.byCcy.GBP.points.length, 1); assert.match(p.byCcy.GBP.error, /403/);
   assert.equal(p.byCcy.NZD.ok, false); assert.deepEqual(p.byCcy.NZD.points, []); assert.equal(p.byCcy.NZD.last, null);
+});
+// UK 2y: BoE GLC nominal '4. spot curve' (layout read from latest-yield-curve-data.zip and glcnominalddata.zip, 2026-12-02)
+const glcRowsFix = [[null, 'UK nominal spot curve'], [], ['Maturity'], ['years:', 0.5, 1, 1.5, 2, 2.5], ['Refresh', 'Refresh', 'Refresh', 'Refresh', 'Refresh', 'Refresh'],
+  [46356, 4.33, 4.48, 4.6, 4.677298502695773, 4.75], [46357, 4.338672864333253, 4.484742600108583, 4.630023256087685, 4.7218820850994225, 4.777382479585006], [46358, null, null, null, '', null]];
+await ok('BoE GLC spot curve: the 2 years column, Excel serial dates, blanks and the Refresh row skipped', () => {
+  assert.deepEqual(parseGlcSpotRows(glcRowsFix), [{ date: '2026-11-30', value: 4.6773 }, { date: '2026-12-01', value: 4.7219 }]);
+  assert.equal(pickGlcSpotSheet(['info', '1. fwds, short end', '2. fwd curve', '3. spot, short end', '4. spot curve']), '4. spot curve');
+  assert.throws(() => parseGlcSpotRows([['years:', 0.5, 1]]), /no 2 years column/);
+});
+const fakeXlsx = rows => async () => ({ read: () => ({ SheetNames: ['4. spot curve'], Sheets: { '4. spot curve': {} } }), utils: { sheet_to_json: () => rows } });
+const zipResp = (status, lm = 'Wed, 02 Dec 2026 11:31:14 GMT') => ({ status, ok: status === 200, headers: { get: k => (k === 'last-modified' ? lm : null) }, arrayBuffer: async () => { const b = Buffer.alloc(2000); b[0] = 0x50; b[1] = 0x4b; return b; } });
+await ok('UK 2y fetch: first build backfills from the archive; a later 304 keeps the held points and reads no archive', async () => {
+  const archRows = [['years:', 1, 2], ...['2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].map((d, i) => [Date.parse(d) / 864e5 + 25569, 4.4, 4.6 + i / 100])];
+  let archiveReads = 0;
+  const u = await fetchUk2y({ fetchImpl: async () => zipResp(200), loadXlsx: async () => { const X = await fakeXlsx(archiveReads ? archRows : glcRowsFix)(); return X; }, readEntry: () => ({ data: Buffer.alloc(1) }),
+    readRemoteEntry: async () => { archiveReads++; return { data: Buffer.alloc(1), bytesFetched: 1900000 }; }, now: Date.parse('2026-12-02T23:00:00Z'), from: '2026-08-04' });
+  assert.equal(archiveReads, 1); assert.equal(u.points.length, 8); assert.equal(u.points.at(-1).date, '2026-12-01'); assert.equal(u.zipLastModified, 'Wed, 02 Dec 2026 11:31:14 GMT');
+  let sentIms = null;
+  const prev = { points: Array.from({ length: 40 }, (_, i) => ({ date: new Date(Date.parse('2026-10-01') + i * 864e5).toISOString().slice(0, 10), value: 4.5 })), zipLastModified: u.zipLastModified };
+  const v = await fetchUk2y({ fetchImpl: async (_u, o) => { sentIms = o.headers['If-Modified-Since']; return zipResp(304); }, loadXlsx: fakeXlsx([]), readEntry: () => { throw new Error('no body on a 304'); },
+    readRemoteEntry: async () => { throw new Error('archive must not be read'); }, now: Date.parse('2026-11-10T06:00:00Z'), from: '2026-07-01', prev });
+  assert.equal(sentIms, u.zipLastModified); assert.equal(v.notModified, true); assert.equal(v.archive, null); assert.equal(v.points.length, 40);
+});
+await ok('payload: GBP points from the old 5y series (IUDSNPY) are never carried under the new 2y label', async () => {
+  const fail = async () => { throw new Error('HTTP 500'); };
+  const prev = { byCcy: { GBP: { ok: true, source: 'BoE IADB IUDSNPY', points: [{ date: '2026-11-27', value: 4.8496 }], last: { date: '2026-11-27', value: 4.8496 } } } };
+  assert.equal(storedSeries('GBP', prev.byCcy.GBP), 'BOE:IUDSNPY');
+  const p = await buildYield2yPayload(prev, { fetchImpl: fail, fredObs: fail, loadXlsx: fail, now: Date.parse('2026-12-03T05:30:00Z') });
+  assert.equal(p.byCcy.GBP.ok, false); assert.deepEqual(p.byCcy.GBP.points, []); assert.equal(p.byCcy.GBP.replaced, 'BOE:IUDSNPY');
+  assert.equal(p.byCcy.GBP.tenor, '2y'); assert.equal(p.byCcy.GBP.series, SOURCES.GBP.series);
+  for (const c of Object.keys(SOURCES)) assert.equal(p.byCcy[c].tenor, '2y');
+});
+await ok('y2Series: the store points, older same-series history only before them, [] with no store (core brain readers, 2026-12-03)', async () => {
+  const { y2Series } = await import('./yield2y.js');
+  const store = { byCcy: { USD: { points: [{ date: '2026-11-03', value: 4.1 }, { date: '2026-11-02', value: 4.0 }] }, GBP: { points: [] } } };
+  const older = [{ date: '2026-10-31', value: 3.9 }, { date: '2026-11-02', value: 9.9 }, { date: '2026-11-04', value: 9.9 }];
+  assert.deepEqual(y2Series(store, 'USD', { older }), [{ date: '2026-10-31', value: 3.9 }, { date: '2026-11-02', value: 4.0 }, { date: '2026-11-03', value: 4.1 }]);
+  assert.deepEqual(y2Series(store, 'GBP', { older }), []);   // no store points = nothing, never the older series
+  assert.deepEqual(y2Series(null, 'USD', { older }), []);
+  assert.deepEqual(y2Series(store, 'USD').length, 2);
 });
 console.log(`yield2y: ${n} tests passed`);

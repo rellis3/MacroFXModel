@@ -64,6 +64,14 @@ test('pricing, rates, positioning and the scorecard read their routes; nothing i
   assert.deepEqual(tg.next, { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: 'Thanksgiving', out: false });
   assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-12-01' }).late, true, 'by Tuesday 1 Dec the 24 Nov report is out, so a store still on 17 Nov is late');
   assert.equal(cotWeek(null), null);
+  // core brain (2026-12-03): with the core COT store the rows are its netPctOI + week.pp in currency terms (JPY long the yen), prevDate from the series
+  const cc = { ok: true, data: { markets: { EUR: { reportDate: '2026-11-17', netPctOI: -8.8, week: { pp: -0.4 } }, JPY: { reportDate: '2026-11-17', netPctOI: -6.14, week: { pp: -1.83 } } } } };
+  const ck = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] }, JPY: { dates: ['2026-11-10', '2026-11-17'], specShare: [4.3, 6.1] } } }, { asOf: '2026-11-20', core: cc });
+  assert.deepEqual(ck.rows, [{ ccy: 'JPY', share: -6.1, chg: -1.8 }, { ccy: 'EUR', share: -8.8, chg: -0.4 }]);
+  assert.deepEqual([ck.reportDate, ck.prevDate, ck.published, ck.late], ['2026-11-17', '2026-11-10', '2026-11-20', false]);
+  assert.equal(cotWeek(null, { asOf: '2026-11-20', core: cc }).prevDate, '2026-11-10', 'no series: the report a week before');
+  assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { core: null }), null, 'core down: no block, no fallback to the series');
+  assert.equal(buildWeekAhead({ start: '2026-11-30', now: Date.parse('2026-11-29T18:00:00Z'), events: [], cot: null, cotCore: cc }).cot.rows[0].ccy, 'JPY');
   assert.deepEqual(scoreWeek({ '2026-11-24': { results: [{ hit: true }, { hit: false }, { hit: null }] } }), { days: ['2026-11-24'], hit: 1, miss: 1, n: 2 }); assert.equal(scoreWeek({}), null);
 });
 
@@ -144,4 +152,28 @@ test('weekRanges and the week-ahead block carry the explained releases, the spea
   assert.equal(A.explain[0].event, 'Nonfarm Payrolls'); assert.equal(A.explain[0].hist, null, 'no study rows and no bars: the history is left out');
   assert.deepEqual(A.cbEvents.speakers.map(x => [x.event, x.time]), [['ECB President Lagarde Speaks', '10:00']]); assert.deepEqual(A.ranges.map(x => x.key), ['GOLD', 'NQ']);
   assert.ok(!A.missing.includes('explain') && !A.missing.includes('ranges')); assert.ok(buildWeekAhead({ start: '2026-11-30', events: [] }).missing.includes('explain'));
+});
+
+// ── core brain (2026-12-03, owner approved): the priced path and the next decisions read the core central-bank pricing store (/api/core/cb-pricing) ──
+test('core brain: cbPriced and nextDecisions read the core store (m3/m6/m12 bp and w1Bp; the meeting row {stepBp, prob}), never the /api/cb-expectations solve', () => {
+  // production numbers, 2026-12-02: the old BoE meeting solve priced 22bp at 17 Dec; the core (BoE OIS curve) 4bp
+  const cbx = { banks: { GBP: { kind: '3m', policy: 4, m3: { bp: 28, weekBp: -1 }, m6: { bp: 60, weekBp: 0 }, rungs: [], path: { meetings: [{ date: '2026-12-17', stepBp: 22.3, probMove: 0.89, direction: 'hike' }] } } } };
+  const core = { ok: true, dataset: 'cb-pricing', data: { banks: {
+    GBP: { ccy: 'GBP', status: 'priced', policy: 4, source: { label: 'Bank of England OIS curve (SONIA swaps), daily' },
+      m3: { bp: 19.6, date: '2027-02-04', w1Bp: -1.9 }, m6: { bp: 49.1, date: '2027-04-29', w1Bp: 1.6 }, m12: { bp: 77.5, date: '2027-11-04', w1Bp: 6.8 },
+      next: { date: '2026-12-17', stepBp: 4.1, prob: 0.17 }, meetings: [{ date: '2026-12-17', stepBp: 4.1, cumBp: 4.1, prob: 0.17 }, { date: '2027-02-04', stepBp: 15.5, cumBp: 19.6, prob: 0.62 }] },
+    AUD: { ccy: 'AUD', status: 'priced', policy: 4.85, source: { label: 'IB' }, m3: { bp: 1.7, date: '2027-02-09', w1Bp: 2.2 }, meetings: [{ date: '2026-12-08', stepBp: -0.7, cumBp: -0.7, prob: -0.03 }] },
+    NZD: { ccy: 'NZD', status: 'calendar-only', policy: 2.75, next: { date: '2026-12-09' }, m3: null, meetings: [] } } } };
+  const p = cbPriced(cbx, core);
+  assert.deepEqual(p.map(x => x.ccy), ['GBP', 'AUD'], 'a calendar-only bank has no priced path');
+  assert.deepEqual(p[0].m3, { bp: 19.6, weekBp: -1.9, month: '202702', date: '2027-02-04' }); assert.equal(p[0].m6.weekBp, 1.6); assert.equal(p[0].policy, 4);
+  assert.equal(p[0].source, 'Bank of England OIS curve (SONIA swaps), daily');
+  assert.deepEqual(cbPriced(cbx, core.data.banks), p, 'the envelope or its data.banks');
+  const n = nextDecisions('2026-11-27', cbx, { core });
+  assert.deepEqual(n.find(x => x.ccy === 'GBP').priced, { kind: 'meeting', bp: 4, prob: 0.17, dir: 'hike' }, 'the core\'s 4bp, not the old solve\'s 22bp');
+  assert.deepEqual(n.find(x => x.ccy === 'AUD').priced, { kind: 'meeting', bp: -1, prob: 0.03, dir: 'none' }, 'prob as a 0..1 chance of a move, as the old probMove');
+  assert.equal(n.find(x => x.ccy === 'NZD').priced, null); assert.equal(n.find(x => x.ccy === 'USD').priced, null, 'no core row for that meeting: nothing invented');
+  assert.equal(n.length, 8);
+  const W = buildWeekAhead({ start: '2026-11-30', now: Date.parse('2026-11-29T18:00:00Z'), events: [], core });
+  assert.equal(W.priced[0].m3.bp, 19.6); assert.equal(W.nextDecisions.find(x => x.ccy === 'GBP').priced.bp, 4);
 });

@@ -2,7 +2,7 @@
 //   node --test js/terminal/cbSummary.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rows, summaryHtml, bpText, pathWord, stanceWord, dayMonth } from './cbSummaryCore.js';
+import { rows, summaryHtml, bpText, pathWord, stanceWord, dayMonth, coreBanksOf } from './cbSummaryCore.js';
 import { stanceOf, STANCE_TH } from './cbBoardCore.js';
 
 test('the stance word is the statement board\'s own rule', () => {
@@ -29,8 +29,8 @@ test('rows: one per currency in order; the board, the futures and the policy rat
     { id: 'beige', ccy: 'USD', bank: 'Beige Book', status: 'read', read: { score: -0.9 }, next: { date: '2026-12-02', days: 3 } },
     { id: 'boj', ccy: 'JPY', bank: 'BoJ', status: 'no_read', read: { score: 0.8 }, next: { date: '2026-12-18', days: 19 } },
   ] };
-  const cbx = { USD: { m3: { bp: -14 }, m12: { bp: -52 } }, GBP: { m3: { bp: 3 }, m12: { bp: 5 } } };
-  const r = rows({ ccys: ['USD', 'GBP', 'JPY'], policy: c => (c === 'USD' ? { text: '3.50–3.75%', asOf: '2026-10-29' } : null), board, cbx, bankName: { GBP: 'BoE' } });
+  const core = { USD: { m3: { bp: -14, date: '2027-01-27' }, m12: { bp: -52, date: '2027-10-27' }, source: { label: 'ZQ' } }, GBP: { m3: { bp: 3 }, m12: { bp: 5 } } };
+  const r = rows({ ccys: ['USD', 'GBP', 'JPY'], policy: c => (c === 'USD' ? { text: '3.50–3.75%', asOf: '2026-10-29' } : null), board, core, bankName: { GBP: 'BoE' } });
   assert.deepEqual(r.map(x => x.ccy), ['USD', 'GBP', 'JPY']);
   assert.equal(r[0].bank, 'Fed', 'the Beige Book tile is never the Fed row');
   assert.equal(r[0].stance, 'HAWKISH'); assert.deepEqual(r[0].next, { date: '2026-12-10', days: 11 });
@@ -40,7 +40,7 @@ test('rows: one per currency in order; the board, the futures and the policy rat
 });
 
 test('the card: a row per bank that opens the currency card; nothing at all when no source has a number', () => {
-  const r = rows({ ccys: ['USD', 'EUR'], policy: c => (c === 'USD' ? { text: '3.63%', asOf: 'x' } : null), board: null, cbx: { USD: { m3: { bp: -14 }, m12: { bp: -52 } } } });
+  const r = rows({ ccys: ['USD', 'EUR'], policy: c => (c === 'USD' ? { text: '3.63%', asOf: 'x' } : null), board: null, core: { USD: { m3: { bp: -14 }, m12: { bp: -52 } } } });
   const h = summaryHtml(r, { flag: { USD: 'US' } });
   assert.equal((h.match(/<tr class="click"/g) ?? []).length, 2);
   assert.match(h, /data-ccy="USD"/);
@@ -59,4 +59,24 @@ test('the next-meeting cell carries the chance priced at that meeting (js/termin
   const h = summaryHtml(r);
   assert.match(h, /9 Dec · in 10 days<br><span[^>]*>72% chance of a 25bp hike<\/span>/);
   assert.match(h, />17 Dec: no move priced</);
+});
+
+test('core brain (2026-12-03): the ~3m and ~12m columns read the core store, never the /api/cb-expectations rung', () => {
+  const cbx = { CAD: { m3: { bp: 36 }, m12: { bp: 89 } } };   // the rung nearest 3 months: one contract month (production, 2026-12-02)
+  const core = { CAD: { m3: { bp: 57.3, date: '2027-03-03' }, m12: { bp: 95.5, date: '2027-10-27' }, source: { label: '3M CORRA (CRA, CDE)' } } };
+  const [r] = rows({ ccys: ['CAD'], cbx, core });
+  assert.equal(r.m3, 57.3); assert.equal(r.m12, 95.5);
+  assert.equal(r.m12Source, 'meeting by meeting, by the 2027-10-27 meeting (3M CORRA (CRA, CDE))');
+  const [old] = rows({ ccys: ['CAD'], cbx });
+  assert.equal(old.m3, null, 'no core: a dash, not the old rung'); assert.equal(old.m12, null);
+  assert.equal(rows({ ccys: ['CAD'], priced12: { CAD: { bp: 95.5, date: '2027-10-27' } } })[0].m12, 95.5, 'no core: the meeting-by-meeting board\'s own 12-month figure');
+});
+
+test('coreBanksOf: the page\'s /api/cb-pricing body through the core store (the same answer as /api/core/cb-pricing)', () => {
+  const now = Date.parse('2026-12-02T12:00:00Z');
+  const body = { ok: true, banks: [{ ccy: 'CAD', bank: 'BoC', status: 'priced', policy: 2.5, source: { label: 'CRA', asOf: '2026-12-02T17:30:05Z', ageH: 6, laptop: true },
+    meetings: [{ date: '2026-12-09', stepBp: 19.7, cumBp: 19.7, prob: 0.79 }, { date: '2027-01-28', stepBp: 20, cumBp: 39.7 }, { date: '2027-03-03', stepBp: 17.6, cumBp: 57.3 }, { date: '2027-10-27', stepBp: 5, cumBp: 95.5 }] }] };
+  const b = coreBanksOf(body, now);
+  assert.equal(b.CAD.m3.bp, 57.3); assert.equal(b.CAD.m12.bp, 95.5);
+  assert.equal(coreBanksOf({ ok: false }), null); assert.equal(coreBanksOf(null), null);
 });

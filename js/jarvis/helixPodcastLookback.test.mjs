@@ -56,7 +56,7 @@ const BARS = bars('2026-06-15', 25);         // Mondays 15 Jun .. 30 Nov: 25 ord
 const RAW = {
   events: [{ country: 'US', event: 'Nonfarm Payrolls', impact: 'High', time: '2026-12-04 13:30:00', ms: NFP_MS, estimate: '90K', prev: '165K' }],
   rr: { ok: true, recent: [1, 2, 3].map(k => ({ family: 'NFP', country: 'US', event: 'Nonfarm Payrolls', ms: NFP_MS - k * 30 * 864e5, markets: [{ label: 'EUR/USD', unit: '%', m30: 0.2 + k * 0.01 }] })) },
-  cb: { asOf: '2026-11-28T06:30:00Z', banks: { EUR: { policy: 2.5, source: 'ST3', path: { meetings: [{ date: '2026-12-17', stepBp: 22, probMove: 0.88, direction: 'hike' }] } } } },
+  core: { ok: true, asOf: '2026-11-28T06:30:00Z', data: { banks: { EUR: { status: 'priced', policy: 2.5, source: { label: 'ST3', asOf: '2026-11-28T06:30:00Z' }, meetings: [{ date: '2026-12-17', stepBp: 22, cumBp: 22, prob: 0.88 }] } } } },   // /api/core/cb-pricing
   cot: { reportDate: '2026-11-17', instruments: { EURUSD: { crowd: -1 } } },
   'ohlc:gold': { values: bars('2026-06-01', 26, { hl: 4 }) }, 'ohlc:eurusd': { values: BARS },
 };

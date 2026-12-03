@@ -10,7 +10,7 @@
 //   POST /api/helix/record       owner-only: one broadcast run into helix/days/<date>.json (inputs, headline, plan, scene texts, watcher summary)
 //   GET  /api/helix/record       owner-only: ?date=YYYY-MM-DD, the day's record
 // Every cache is a single slot with one shared promise in flight, so a burst of requests costs one build. Read-only except the record. DESCRIPTION ONLY.
-import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS } from './helixData.js';
+import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS, core2ySeries, CORE2Y } from './helixData.js';
 import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates } from './jarvis/helixWeekCore.js';
 import { closuresBetween } from './marketCalendars.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
@@ -32,7 +32,7 @@ export function slot(build, ttlMs, { now = () => Date.now(), keepMs = 24 * 3600e
 
 const POINTS_KEEP = 400, ROWS_KEEP = 40;
 export function mountHelixRoutes(app, deps) {
-  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now() } = deps;
+  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now(), coreCbp = null, coreY2 = null } = deps;
   const seriesOf = async keys => {
     const out = {};
     await Promise.all(keys.map(async k => { try { const j = await r2GetJSON(`archive/series/${k}.json`); if (j?.points) out[k] = j.points.slice(-POINTS_KEEP); } catch (e) { /* missing series = empty row */ } }));
@@ -42,7 +42,11 @@ export function mountHelixRoutes(app, deps) {
 
   const g10 = slot(async () => {
     if (!r2Ok()) return { ok: false, error: 'R2 not configured' };
-    return { ...buildG10Rates(await seriesOf([...G10_KEYS, 'fred/DGS2', 'fred/DGS10']), { nowMs: now() }), builtAt: new Date(now()).toISOString(), source: 'R2 archive/series (js/macroCapture.js, FRED archive)' };
+    // CORE BRAIN (2026-12-03): with coreY2 (server.js passes the y2 store read), every 2y leg is the core 2y store's (archive history of the same series before
+    // its first point; GBP is now a true 2y, CHF gains a 2y); the archive is not rewritten. No store = empty 2y legs (no archive fallback).
+    const series = await seriesOf([...G10_KEYS, 'fred/DGS2', 'fred/DGS10']);
+    const core2y = coreY2 ? core2ySeries(await Promise.resolve().then(coreY2).catch(() => null), series) : null;
+    return { ...buildG10Rates(series, { nowMs: now(), core2y }), builtAt: new Date(now()).toISOString(), source: coreY2 ? 'R2 archive/series (js/macroCapture.js, FRED archive); every 2y leg: the core 2y store (KV yield2y_daily_v1)' : 'R2 archive/series (js/macroCapture.js, FRED archive)' };
   }, 3600e3, { now });
   const funding = slot(async () => {
     if (!r2Ok()) return { ok: false, error: 'R2 not configured' };
@@ -92,6 +96,20 @@ export function mountHelixRoutes(app, deps) {
     weekCache.set(key, { ...(hit ?? {}), p }); return p;
   };
   const self = (cookie, u) => selfFetch(u, { cookie }).catch(() => null);
+  // CORE BRAIN (2026-12-03): central-bank pricing for the week blocks from the core store (js/core/cbPricing.js): in process when server.js passes coreCbp
+  // (its _coreCbpStore), else the route /api/core/cb-pricing. Until 2026-12-02 these blocks read /api/cb-expectations.
+  const cbCore = cookie => (coreCbp ? Promise.resolve().then(coreCbp).catch(() => null) : self(cookie, '/api/core/cb-pricing'));
+  // CORE BRAIN (2026-12-03): the week's G10 2y moves from the core 2y store (helixWeekCore G10_2Y keys; 'core/...' keys are the store only, never read from R2)
+  const g10Week = async () => {
+    const s = r2Ok() ? await seriesOf(G10_2Y.map(x => x[1]).filter(k => !k.startsWith('core/'))) : {};
+    if (!coreY2) return s;
+    const c = core2ySeries(await Promise.resolve().then(coreY2).catch(() => null), s), out = { ...s };
+    for (const [ccy, k] of G10_2Y) if (CORE2Y[ccy]) out[k] = c[ccy] ?? [];
+    return out;
+  };
+  // CORE BRAIN (2026-12-03): positioning for the week blocks from the core COT store (js/core/cot.js): in process when server.js passes deps.coreCot
+  // (its _coreCotStore), else the route /api/core/cot. Null when the core is down (no positioning block; no fallback to the series).
+  const cotCore = cookie => (deps.coreCot ? Promise.resolve().then(deps.coreCot).catch(() => null) : self(cookie, '/api/core/cot'));
   const evList = j => (Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []);
   const iso = ms => new Date(ms).toISOString().slice(0, 10);
   async function barsFor(markets, gran, fromIso, toIso) {
@@ -103,12 +121,12 @@ export function mountHelixRoutes(app, deps) {
   function weekBlock(end, cookie) {
     return cached(`w|${end}`, 30 * 60e3, async () => {
       const t = now(), wk = lastWeek(end), mon = wk[0], fri = wk[4], addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
-      const [daily, m15, recs, scores, ev, wm, cbx, cot, vixHist, rr, g10Series, feed] = await Promise.all([
+      const [daily, m15, recs, scores, ev, wm, core, cot, vixHist, rr, g10Series, feed] = await Promise.all([
         barsFor(TERRAIN_MARKETS, 'D', addD(mon, -200), addD(fri, 1)),
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(mon, -1), addD(fri, 1)),
         Promise.all(wk.map(async d => [d, await r2day(`helix/days/${d}.json`)])), Promise.all(wk.map(async d => [d, await r2day(`helix/scores/${d}.json`)])),
-        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
-        self(cookie, '/api/release-reactions'), r2Ok() ? seriesOf(G10_2Y.map(x => x[1])) : {}, self(cookie, '/api/calendar-feed'),
+        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
+        self(cookie, '/api/release-reactions'), g10Week(), self(cookie, '/api/calendar-feed'),
       ]);
       // the actuals the calendar no longer carries: each past high-impact print looked up once in the surprise store (/api/release-history; at most 12 lookups, inside this 30-minute cache)
       const history = {};
@@ -116,7 +134,8 @@ export function mountHelixRoutes(app, deps) {
         const j = await self(cookie, `/api/release-history?country=${encodeURIComponent(c.country)}&event=${encodeURIComponent(c.event)}&n=4`);
         if (j?.found && Array.isArray(j.rows)) history[`${c.country}|${c.event}`] = j.rows.slice(0, 4).map(x => ({ ms: x.ms, actual: x.actual ?? null, z: x.z ?? null }));
       }
-      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, cbx, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
+      const cotC = await cotCore(cookie);   // core cot (2026-12-03): the positioning block's numbers
+      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, core, cot, cotCore: cotC, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
     });
   }
   app.get('/api/helix/week', ownerOnly, (req, res) => {
@@ -131,12 +150,13 @@ export function mountHelixRoutes(app, deps) {
       // plus (owner, 29 Nov 2026: the first run explained nothing) the release study's rows for the usual 30-minute move after each big release, and four weeks of 15-minute bars
       // for the release markets: the size of an ordinary half hour that move is measured against
       const addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
-      const [ev, cbx, cot, vixHist, wm, rr, st, last, rel, m15] = await Promise.all([self(cookie, '/api/events'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'),
+      const [ev, core, cot, vixHist, wm, rr, st, last, rel, m15] = await Promise.all([self(cookie, '/api/events'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'),
         self(cookie, '/api/fredhistory?keys=vix,vix3m'), self(cookie, '/api/weekmap'), self(cookie, '/api/release-reactions'), stress().catch(() => null),
         weekBlock(iso(Date.parse(`${wk[0]}T12:00:00Z`) - 2 * 864e5), cookie).catch(() => null), self(cookie, '/api/release-layer1'),
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(wk[0], -29), addD(wk[0], -2)).catch(() => ({}))]);
       const mv = st?.series?.MOVE, move = mv?.ok && Number.isFinite(+mv.last) ? { value: +mv.last } : null;
-      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), cbx, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
+      const cotC = await cotCore(cookie);   // core cot (2026-12-03): the positioning block's numbers
+      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
         relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
     }).then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
   });

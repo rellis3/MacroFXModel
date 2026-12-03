@@ -11,7 +11,7 @@ console.log('[cotPairBias — GBP overcrowded long + JPY heavily short => positi
   // Note JPY's 12 sits just OUTSIDE the strict <=10 extreme band — a good
   // edge case: the score still leans hard positive, but `extreme` correctly
   // stays false rather than flagging on an almost-but-not-quite reading.
-  const cotByCcy = { GBP: { specZ: 2.4, specPct: 95 }, JPY: { specZ: -1.9, specPct: 12 } };
+  const cotByCcy = { GBP: { specShareZ: 2.4, specSharePct: 95 }, JPY: { specShareZ: -1.9, specSharePct: 12 } };
   const r = cotPairBias('GBP', 'JPY', cotByCcy);
   ok('score is positive (base favored)', r.score > 0, r.score);
   ok('score saturates at 1 (raw (2.4-(-1.9))/4 = 1.075, clipped)', r.score === 1, r.score);
@@ -21,7 +21,7 @@ console.log('[cotPairBias — GBP overcrowded long + JPY heavily short => positi
 
 console.log('[cotPairBias — reversed extremes flip the sign, extreme still flags]');
 {
-  const cotByCcy = { EUR: { specZ: -2.1, specPct: 8 }, AUD: { specZ: 2.0, specPct: 93 } };
+  const cotByCcy = { EUR: { specShareZ: -2.1, specSharePct: 8 }, AUD: { specShareZ: 2.0, specSharePct: 93 } };
   const r = cotPairBias('EUR', 'AUD', cotByCcy);
   ok('score is negative (quote favored)', r.score < 0, r.score);
   ok('extreme flag set (base<=10, quote>=90)', r.extreme === true);
@@ -29,7 +29,7 @@ console.log('[cotPairBias — reversed extremes flip the sign, extreme still fla
 
 console.log('[cotPairBias — not extreme when neither leg clears 90/10]');
 {
-  const cotByCcy = { USD: { specZ: 0.8, specPct: 65 }, CAD: { specZ: -0.5, specPct: 40 } };
+  const cotByCcy = { USD: { specShareZ: 0.8, specSharePct: 65 }, CAD: { specShareZ: -0.5, specSharePct: 40 } };
   const r = cotPairBias('USD', 'CAD', cotByCcy);
   ok('extreme flag is false', r.extreme === false);
   ok('still returns a mild score', r.score != null && Math.abs(r.score) < 0.5, r.score);
@@ -37,17 +37,29 @@ console.log('[cotPairBias — not extreme when neither leg clears 90/10]');
 
 console.log('[cotPairBias — saturates at +/-1, never exceeds it]');
 {
-  const cotByCcy = { CHF: { specZ: 5, specPct: 99 }, NZD: { specZ: -5, specPct: 1 } };
+  const cotByCcy = { CHF: { specShareZ: 5, specSharePct: 99 }, NZD: { specShareZ: -5, specSharePct: 1 } };
   const r = cotPairBias('CHF', 'NZD', cotByCcy);
   ok('clipped to exactly 1', r.score === 1, r.score);
 }
 
 console.log('[cotPairBias — one leg missing is still usable, not treated as flat]');
 {
-  const cotByCcy = { GBP: { specZ: 1.6, specPct: 88 } };
+  const cotByCcy = { GBP: { specShareZ: 1.6, specSharePct: 88 } };
   const r = cotPairBias('GBP', 'JPY', cotByCcy);
   ok('score derived from the one known leg', r.score > 0, r.score);
   ok('quote leg reported as null, not zero', r.quote === null);
+}
+
+console.log('[cotPairBias — one scale: the retired raw-contract fields are never read (owner 2026-12-03)]');
+{
+  // Raw says crowded (99 / 1, z +-5); share of OI says ordinary. The share read must win, with no raw fallback.
+  const cotByCcy = { CHF: { specZ: 5, specPct: 99, specShareZ: 0.2, specSharePct: 60 }, NZD: { specZ: -5, specPct: 1, specShareZ: -0.2, specSharePct: 40 } };
+  const r = cotPairBias('CHF', 'NZD', cotByCcy);
+  ok('score from the share z only', r.score === 0.1, r.score);
+  ok('extreme from the share percentile only (60/40 is not extreme)', r.extreme === false);
+  ok('reads carry the share percentile', r.base.pctile === 60 && r.quote.pctile === 40);
+  const rawOnly = cotPairBias('CHF', 'NZD', { CHF: { specZ: 5, specPct: 99 } });
+  ok('a raw-only row gives no read (null score, no extreme)', rawOnly.score === null && rawOnly.extreme === false);
 }
 
 console.log('[cotPairBias — both legs entirely missing -> null, not a crash]');

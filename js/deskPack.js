@@ -30,6 +30,8 @@
  * Tested in js/deskPack.test.mjs.
  */
 
+import { zqFromCore } from './fedPathYieldsCore.js';
+
 export const DESK_PACK_VERSION = 1;
 
 /**
@@ -105,6 +107,43 @@ export function dailyReadSlice(j, n = 10) {
   const keys = Object.keys(j.days).sort().slice(-n);
   return { ...j, days: Object.fromEntries(keys.map(k => [k, j.days[k]])), daysKept: keys.length, daysTotal: Object.keys(j.days).length };
 }
+/** /api/cot-extremes on ONE scale (owner 2026-12-03): drop the retired raw contract-count percentiles and z (specPct, specZ, commPct, commZ) so the
+ *  analyst reads only the share-of-open-interest percentile, the number the core COT store (js/core/cot.js) serves. Every other field is kept. */
+export const COT_RAW_RETIRED = ['specPct', 'specZ', 'commPct', 'commZ'];
+export function cotOneScale(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.instruments)) return j;
+  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
+  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. JPY, CAD and CHF rows are in USD-pair terms (long = long USDJPY).' };
+}
+// ── CORE BRAIN (2026-12-03): the analysts read the core central-bank pricing store's numbers (js/core/cbPricing.js, /api/core/cb-pricing) under the SAME feed
+// keys and shapes. A feed with `join: 'core/cb-pricing'` is fetched with the core alongside (server.js _dpFetchFeed) and its trim(json, core) swaps the numbers.
+// The core down = the numbers go null (a gap the analyst sees), never the old reading.
+const finN = v => v != null && v !== '' && Number.isFinite(+v);
+const coreBanksOf = core => (core && core.ok !== false && core.data?.banks && typeof core.data.banks === 'object' ? core.data.banks : null);
+const coreNote = (core, what) => ({ dataset: 'cb-pricing', route: '/api/core/cb-pricing', ok: !!coreBanksOf(core), asOf: core?.asOf ?? null, note: what });
+/** /api/cb-expectations with every bank's ~3/6/12-month read and the meeting path taken from the core: each horizon is the cumulative change priced by the last
+ *  meeting inside it (date = that meeting; month = its YYYYMM; local = null, no contract), weekBp = the core's week change at that horizon (null where it has
+ *  none). The raw futures rungs and the policy rates are kept as pulled. */
+export function cbxWithCore(j, core) {
+  if (!j || typeof j !== 'object' || !j.banks || typeof j.banks !== 'object') return j;
+  const K = coreBanksOf(core), banks = {};
+  for (const [c, b] of Object.entries(j.banks)) {
+    const k = K?.[c]?.status === 'priced' ? K[c] : null, pol = finN(k?.policy) ? +k.policy : b?.policy;
+    const hz = h => { const bp = finN(h?.bp) ? +h.bp : null; return { month: h?.date ? String(h.date).slice(0, 7).replace('-', '') : null, date: h?.date ?? null, local: null, rate: bp != null && finN(pol) ? +(+pol + bp / 100).toFixed(3) : null, bp, steps: bp != null ? +(bp / 25).toFixed(1) : null, weekBp: finN(h?.w1Bp) ? +h.w1Bp : null }; };
+    const nb = { ...b, m3: k ? hz(k.m3) : null, m6: k ? hz(k.m6) : null, m12: k ? hz(k.m12) : null };
+    if (b?.path) nb.path = { ...b.path, meetings: k ? (k.meetings ?? []).filter(m => finN(m?.stepBp)).map(m => ({ date: m.date, stepBp: m.stepBp, cumBp: m.cumBp ?? null, rate: m.rate ?? null, probMove: Math.round(Math.min(1, Math.abs(m.stepBp) / 25) * 100) / 100, direction: Math.abs(m.stepBp) < 2 ? 'none' : m.stepBp > 0 ? 'hike' : 'cut' })) : [],
+      method: 'meeting rows from the core central-bank pricing store (/api/core/cb-pricing); the BoE from its own OIS curve' };
+    banks[c] = nb;
+  }
+  return { ...j, banks, core: coreNote(core, 'm3/m6/m12 and path.meetings are the core central-bank pricing store, meeting by meeting (not the contract nearest the horizon); rungs are the raw futures pull') };
+}
+/** /api/fed-path with zq (the per-FOMC path) taken from the core's Fed path (fedPathYieldsCore.zqFromCore: meetings, and the week-ago strip from the core's week
+ *  change). The core keeps no 1-day or 28-day strip, so zq.ago is empty; the Atlanta Fed window odds (another dataset) are kept as served. */
+export function fedPathWithCore(j, core) {
+  if (!j || typeof j !== 'object') return j;
+  const zq = zqFromCore(coreBanksOf(core)?.USD);
+  return { ...j, zq, core: coreNote(core, 'zq is the Fed path from the core central-bank pricing store (fed funds futures, per FOMC meeting); windows are the Atlanta Fed tracker') };
+}
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
 
 export const DESK_FEEDS = [
@@ -155,13 +194,13 @@ export const DESK_FEEDS = [
   F('rates_cb', 'rates', 4 * D),
   F('rates_cb', 'rate-diff', 4 * D),
   F('rates_cb', 'rates-regime', 4 * D),
-  F('rates_cb', 'fed-path', 6 * D),   // the Atlanta Fed tracker publishes ~2 business days late (asOf); the fresh leg is zq (fed funds futures, nightly)
+  F('rates_cb', 'fed-path', 6 * D, { join: 'core/cb-pricing', trim: fedPathWithCore }),   // zq from the core pricing store (2026-12-03); the Atlanta Fed tracker publishes ~2 business days late (asOf); the fresh leg is zq (fed funds futures, nightly)
   F('rates_cb', 'fed-speakers', 7 * D),
   F('rates_cb', 'speech-drift', null),          // build list 4: each bank's speakers against its last statement (js/cbSpeeches.js); dated per speech inside
   ...['fomc', 'ecb', 'boe', 'boj', 'boc', 'rba', 'rbnz', 'snb'].map(b => F('rates_cb', `${b}/latest`, null)),
   F('rates_cb', 'beigebook/latest', null),
   F('rates_cb', 'policy-rates', 4 * D),        // §9aa: every bank's own policy rate with its date (not the 3m interbank rate)
-  F('rates_cb', 'cb-expectations', 3 * D),     // §9aa: what short-rate futures price for every bank (laptop IBKR pull)
+  F('rates_cb', 'cb-expectations', 3 * D, { join: 'core/cb-pricing', trim: cbxWithCore }),     // numbers from the core pricing store (2026-12-03); §9aa: what short-rate futures price for every bank (laptop IBKR pull)
   F('rates_cb', 'world-rates', 100 * D),   // dated by the month's first day and published weeks after the month ends        // §9af: the world's policy-rate cycle (BIS, ~39 banks, monthly): who is hiking, who is cutting
   F('rates_cb', 'rbnz/decisions', 120 * D),   // OCR decisions from RSS headlines: the RBNZ statements are firewalled from the server
   F('rates_cb', 'treasury-auctions', 10 * D, { keep: 'first' }),
@@ -180,7 +219,7 @@ export const DESK_FEEDS = [
   F('macro_economy', 'macro-scorecard', 4 * D),
   F('macro_economy', 'macro-changes', 7 * D),
   F('cot_positioning', 'cot-state', 10 * D),
-  F('cot_positioning', 'cot-extremes', 10 * D),
+  F('cot_positioning', 'cot-extremes', 10 * D, { trim: cotOneScale }),   // one scale: the raw contract-count percentile is cut (2026-12-03)
   F('cot_positioning', 'oanda-book/history', 2 * D),
   // ── asset ───────────────────────────────────────────────────────────────────
   F('vol_iv', 'vol-forecast', 1 * D, { maxBytes: 400_000 }),   // the core vol feed: every instrument's lines; ~200 KB raw
@@ -344,7 +383,7 @@ export function packEntry(feed, result, now, { maxBytes = feed.maxBytes ?? 150_0
     const err = result.error ?? (typeof result.json?.error === 'string' ? result.json.error : `HTTP ${result.httpStatus}`);
     return { ...base, status: 'error', httpStatus: result.httpStatus ?? null, error: String(err).slice(0, 300), asOf: null, data: null };
   }
-  const json = feed.trim ? feed.trim(result.json) : result.json;
+  const json = feed.trim ? feed.trim(result.json, result.join) : result.json;   // result.join: the feed's `join` route body (server.js _dpFetchFeed)
   if (isEmptyPayload(json)) {
     const why = ['error', 'message', 'reason', 'note'].map(k => json?.[k]).find(v => typeof v === 'string' && v) ?? null;
     return { ...base, status: 'empty', ...(why ? { error: why.slice(0, 300) } : {}), asOf: null, data: null };

@@ -189,3 +189,55 @@ console.log(`deskPack: ${n} tests passed`);
   if (Object.keys(s.days).at(-1) !== '2026-10-40') throw new Error('keeps the newest');
   console.log('deskPack: daily-read slice ok');
 }
+
+// One COT scale (owner 2026-12-03): the cot-extremes feed reaches the analyst without the retired raw contract-count percentile
+{
+  const { cotOneScale, packEntry, DESK_FEEDS } = await import('./deskPack.js');
+  const body = { ok: true, reportDate: '2026-11-24', instruments: [{ sym: 'ES', specPct: 95, specZ: 1.6, commPct: 5, commZ: -1.6, specSharePct: 94, specShareZ: 1.58, commSharePct: 6, specShare: 17.2, reportDate: '2026-11-24' }] };
+  const s = cotOneScale(body);
+  const r = s.instruments[0];
+  if ('specPct' in r || 'specZ' in r || 'commPct' in r || 'commZ' in r) throw new Error('cotOneScale drops the raw contract-count fields');
+  if (r.specSharePct !== 94 || r.specShareZ !== 1.58 || r.commSharePct !== 6 || r.specShare !== 17.2) throw new Error('cotOneScale keeps the share-of-OI fields');
+  if (!/share of open interest/i.test(s.scale)) throw new Error('cotOneScale says which scale it is');
+  if (body.instruments[0].specPct !== 95) throw new Error('cotOneScale does not mutate its input');
+  const f = DESK_FEEDS.find(x => x.id === 'cot-extremes');
+  if (f?.trim !== cotOneScale) throw new Error('the cot-extremes desk feed is trimmed to one scale');
+  const e = packEntry(f, { json: body, httpStatus: 200, ms: 5 }, Date.parse('2026-11-30T07:00:00Z'));
+  if (e.data.instruments[0].specPct !== undefined || e.data.instruments[0].specSharePct !== 94) throw new Error('packEntry applies the one-scale trim');
+  console.log('deskPack: cot-extremes one scale ok');
+}
+// CORE BRAIN (2026-12-03): cb-expectations and fed-path carry the core central-bank pricing store's numbers under the same keys and shapes
+{
+  const { cbxWithCore, fedPathWithCore, packEntry, DESK_FEEDS } = await import('./deskPack.js');
+  const core = { ok: true, dataset: 'cb-pricing', asOf: '2026-12-03T06:30:20.000Z', data: { banks: {
+    USD: { status: 'priced', policy: 3.875, source: { label: '30-day fed funds (ZQ, CBOT)', asOf: '2026-12-03T06:30:20Z' }, m3: { bp: 47, date: '2027-01-27', w1Bp: 5.5 }, m6: { bp: 84.7, date: '2027-06-09', w1Bp: 12.8 }, m12: { bp: 87.5, date: '2027-10-27', w1Bp: null },
+      meetings: [{ date: '2026-12-09', rate: 4.16, stepBp: 28.5, cumBp: 28.5, prob: 1.14, w1Bp: 3.8 }, { date: '2027-01-27', rate: 4.345, stepBp: 18.5, cumBp: 47, prob: 0.74, w1Bp: 5.5 }] },
+    EUR: { status: 'priced', policy: 2.5, source: { label: '3M ESTR' }, m3: { bp: 37.2, date: '2027-02-04', w1Bp: 2.1 }, m6: { bp: 0, date: null, w1Bp: 0, noMeeting: true }, m12: { bp: 63.4, date: '2027-10-28', w1Bp: 6.2 },
+      meetings: [{ date: '2026-12-17', rate: 2.733, stepBp: 23.3, cumBp: 23.3, prob: 0.93 }] } } } };
+  const cbx = { ok: true, asOf: '2026-12-03T06:30:20Z', policy: { USD: { rate: 3.875 } }, banks: {
+    USD: { source: 'ZQ', kind: '1m', against: 'policy rate', policy: 3.875, rungs: [{ month: '202703', rate: 4.425 }], m3: { month: '202703', local: 'ZQH7', rate: 4.425, bp: 55, steps: 2.2, weekBp: 5 }, m6: { bp: 82 }, m12: { bp: 84, weekBp: 18 } },
+    EUR: { source: 'ST3', kind: '3m', policy: 2.5, m3: { bp: 21 }, m6: { bp: 40 }, m12: { bp: 59 }, path: { bank: 'ECB', meetings: [{ date: '2026-12-17', stepBp: 23.2, probMove: 0.93, direction: 'hike' }] } },
+    GBP: { source: 'SO3', kind: '3m', policy: 4, m3: { bp: 29 }, m6: { bp: 61 }, m12: { bp: 89 } } } };
+  const s = cbxWithCore(cbx, core);
+  assert.deepEqual(s.banks.USD.m3, { month: '202701', date: '2027-01-27', local: null, rate: 4.345, bp: 47, steps: 1.9, weekBp: 5.5 });
+  assert.equal(s.banks.USD.m12.weekBp, null, 'no core week change -> null');
+  assert.equal(s.banks.EUR.m6.bp, 0); assert.equal(s.banks.EUR.m6.date, null);
+  assert.deepEqual(s.banks.EUR.path.meetings, [{ date: '2026-12-17', stepBp: 23.3, cumBp: 23.3, rate: 2.733, probMove: 0.93, direction: 'hike' }]);
+  assert.equal(s.banks.GBP.m3, null, 'a bank the core does not price: null, never the contract read');
+  assert.deepEqual(s.banks.USD.rungs, cbx.banks.USD.rungs, 'the raw futures rungs are kept'); assert.equal(s.asOf, cbx.asOf); assert.equal(s.core.ok, true);
+  assert.equal(cbx.banks.USD.m3.bp, 55, 'no mutation');
+  const down = cbxWithCore(cbx, null);
+  assert.equal(down.banks.USD.m3, null); assert.equal(down.core.ok, false);
+  const fp = { ok: true, asOf: '2026-11-30', windows: [{ ref: '2026-12-16', hike: 98 }], zq: { asOf: '2026-12-01T21:45:00Z', meetings: [{ meeting: '2026-12-09', rAfter: 4.157 }] } };
+  const f = fedPathWithCore(fp, core);
+  assert.equal(f.zq.asOf, '2026-12-03T06:30:20Z'); assert.deepEqual(f.zq.meetings.map(m => [m.meeting, m.rAfter, m.moveBp]), [['2026-12-09', 4.16, 28.5], ['2027-01-27', 4.345, 18.5]]);
+  assert.deepEqual(f.windows, fp.windows, 'the Atlanta Fed windows are kept');
+  assert.equal(fedPathWithCore(fp, null).zq, null, 'the core down: no zq, never the second pull');
+  for (const [id, fn] of [['cb-expectations', cbxWithCore], ['fed-path', fedPathWithCore]]) {
+    const feed = DESK_FEEDS.find(x => x.id === id);
+    assert.equal(feed.join, 'core/cb-pricing'); assert.equal(feed.trim, fn);
+  }
+  const e = packEntry(DESK_FEEDS.find(x => x.id === 'cb-expectations'), { json: cbx, join: core, httpStatus: 200, ms: 5 }, Date.parse('2026-12-03T07:00:00Z'));
+  assert.equal(e.data.banks.USD.m3.bp, 47, 'packEntry hands the joined core to the trim');
+  console.log('deskPack: core cb-pricing joins ok');
+}

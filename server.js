@@ -2883,10 +2883,12 @@ async function _injectServerContext(pair, s) {
 
   if (!s.riskFlags) {
     try {
-      const rf = await computeRiskFlags();
+      const [rf, crs] = await Promise.all([computeRiskFlags(), _coreRiskStore().catch(() => null)]);
+      const ck = crs?.data;   // core brain (2026-12-03): the risk direction is the core risk state; the flags are its one-sided alarm tier
       s.riskFlags = {
         active: rf.active, available: rf.available, level: rf.level, note: rf.note,
         flags: rf.flags.filter(f => f.on != null).map(f => `${f.on ? '⚠ ON ' : '· off '} ${f.label}: ${f.detail}`),
+        core: ck?.direction && Number.isFinite(ck.score) ? `${ck.direction}, R ${ck.score > 0 ? '+' : ''}${ck.score.toFixed(2)} on -2..+2 (core risk state, issue ${ck.issue?.date ?? '?'})` : 'unavailable',
       };
     } catch { /* left absent — prompt tolerates it */ }
   }
@@ -3259,7 +3261,7 @@ ${s.impliedVol ? `${s.impliedVol.index} ${s.impliedVol.level}  |  ${s.impliedVol
 ${s.impliedVol.realized != null ? `Our realized/forecast σ (annualised): ${s.impliedVol.realized}%  →  implied ${s.impliedVol.level >= s.impliedVol.realized ? 'ABOVE realized — options market paying up for protection/movement' : 'BELOW realized — options cheap vs what the market is actually doing'}` : ''}` : '  Not available'}
 
 CROSS-ASSET RISK FLAGS (daily risk dashboard — condition of the whole tape)
-${s.riskFlags ? `${s.riskFlags.active}/${s.riskFlags.available} flags active  →  ${s.riskFlags.level}
+${s.riskFlags ? `${s.riskFlags.core ? `Risk state (the desk's one risk direction): ${s.riskFlags.core}\nAlarm tier (one-sided; CALM = no alarm, not risk-on): ` : ''}${s.riskFlags.active}/${s.riskFlags.available} flags active  →  ${s.riskFlags.level}
 ${(s.riskFlags.flags || []).join('\n')}
 ${s.riskFlags.note ?? ''}` : '  Not available'}
 
@@ -4891,7 +4893,8 @@ async function _globalReadTick() {
       const downs = await Promise.all(idx.map(async s => { const b = (await _btFetchD1(s, 4)).sort((x, y) => (x.date < y.date ? -1 : 1)); return b.length >= 2 ? b.at(-1).close < b.at(-2).close : null; }));
       D._allDown = downs.every(x => x === true) ? true : downs.some(x => x === null) ? null : false;
     } catch { D._allDown = null; }
-    const read = _buildGlobalRead(_grAssemble(D, { skip: [..._GR_SKIP] }));
+    // core brain (2026-12-03): the risk axis is the core risk state (js/core/riskState.js); null = core down, the axis is left out (no fallback)
+    const read = _buildGlobalRead({ ..._grAssemble(D, { skip: [..._GR_SKIP] }), coreRisk: await _coreRiskStore().catch(() => null) });
     delete read.registry;
     _grLatest = read; _grError = null;
     // the forward record
@@ -4945,7 +4948,9 @@ async function _dpFetchFeed(feed) {
   try {
     const r = await fetch(`http://127.0.0.1:${PORT}/api/${feed.path}`, { signal: AbortSignal.timeout(feed.timeoutMs ?? _DP_TIMEOUT_MS) });
     let json = null; try { json = await r.json(); } catch { json = null; }
-    return { json, httpStatus: r.status, ms: Date.now() - t0, ...(json == null && r.ok ? { error: 'not JSON' } : {}) };
+    // core brain (2026-12-03): a feed with `join` (js/deskPack.js, e.g. core/cb-pricing) gets that route's body too, for its trim to read the core's numbers
+    let join; if (feed.join) { try { const rj = await fetch(`http://127.0.0.1:${PORT}/api/${feed.join}`, { signal: AbortSignal.timeout(30_000) }); join = rj.ok ? await rj.json() : null; } catch { join = null; } }
+    return { json, httpStatus: r.status, ms: Date.now() - t0, ...(feed.join ? { join } : {}), ...(json == null && r.ok ? { error: 'not JSON' } : {}) };
   } catch (e) {
     const timedOut = e?.name === 'TimeoutError' || e?.name === 'AbortError';
     return { timedOut, error: e?.message ?? String(e), ms: Date.now() - t0 };
@@ -8726,9 +8731,13 @@ async function _mlTick() {
       ML.step(_ml.state, prices, now);
     }
     const prev = _ml.at ? { markets: _ml.view, ccy: _ml.ccy, tape: _ml.tape } : null;
-    _ml.view = ML.view(_ml.state, _ml.cards); _ml.ccy = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
+    _ml.view = ML.view(_ml.state, _ml.cards); _ml.ccyU = ML.ccyStrength(Object.fromEntries(Object.entries(_ml.view).filter(([n]) => !_ml.cards[n]?.extra)));
+    // currency strength = the core today window, since 00:00 London (owner 2026-12-03; js/core/ccyStrength.js todayRows). Core down -> [] (no fallback to the mean-u rows).
+    // Rebuilt at most every 5 minutes from here: each rebuild refreshes the strength feed's OANDA bars (28 M5 pulls), which otherwise only run while a tab is open.
+    try { const fresh = _coreCcysSc.body && Date.now() - _coreCcysSc.at < 5 * 60_000; _ml.ccy = (await import('./js/core/ccyStrength.js')).todayRows(fresh ? _coreCcysSc.body : await _coreCcysStore()); }
+    catch (e) { _ml.ccy = []; console.warn('[market-live] core ccy', e.message); }
     const nHist = _ml.tapeHist.length;
-    _ml.tape = ML.riskTape(_ml.view, _ml.ccy); ML.tapeHistory(_ml.tapeHist, _ml.tape, now);
+    _ml.tape = ML.riskTape(_ml.view, _ml.ccyU);   // the risk tape keeps the mean-u rows: its legs are averaged with the equity indices in u ML.tapeHistory(_ml.tapeHist, _ml.tape, now);
     _ml.tapeSince = ML.tapeSince(_ml.tapeHist, _ml.tapeFrom, _dsLondonMs(date, 0));
     if (_ml.tapeHist.length !== nHist) await kv.put(_ML_TAPE_KEY(date), JSON.stringify({ hist: _ml.tapeHist, from: _ml.tapeFrom }), { expirationTtl: 3 * 86400 }).catch(e => console.warn('[market-live] tape history', e.message));
     _ml.at = new Date(now).toISOString();
@@ -8747,7 +8756,7 @@ async function _mlTick() {
     }
   } finally { _mlBusy = false; }
 }
-const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy,
+const _mlPayload = () => ({ ok: !!_ml.at, date: _ml.date, runDate: _ml.runDate, at: _ml.at, open: _fxWeekOpen(Date.now()), markets: _ml.view, ccy: _ml.ccy, ccyUnit: 'σ', ccySource: '/api/core/ccy-strength today (since 00:00 London)', ccyU: _ml.ccyU ?? [],
   tape: _ml.tape ? { ..._ml.tape, since: _ml.tapeHist?.at(-1)?.at ? new Date(_ml.tapeHist.at(-1).at).toISOString() : null, sinceAtLeast: !!_ml.tapeSince?.atLeast, history: (_ml.tapeHist ?? []).map(h => ({ at: new Date(h.at).toISOString(), label: h.label })) } : null,
   reactions: _ml.reactions ?? [], retail: _ml.retail ?? null, extra: Object.keys(_ml.cards ?? {}).filter(n => _ml.cards[n]?.extra),
   note: 'Where each market is now against the open, in u (the day\'s p50 distance; for the equity indices and gold off the book, half the median daily range). A description, not a forecast or a call.' });
@@ -8856,19 +8865,24 @@ let _mbYieldRaw = null;
 async function _mbGlobalYields() {
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const cut = s => (s ?? []).slice(-400);
-  const [us2, us10, de2, de10, gb5, gb10, jp, ca, au] = await Promise.all([
-    safe('US 2y', () => _mbFred('DGS2', 2)), safe('US 10y', () => _mbFred('DGS10', 2)), safe('Bund 2y', () => _yfBund('02')), safe('Bund 10y', () => _yfBund('10')),
-    safe('Gilt 5y', () => _mbFred('BOE_IUDSNPY', 2)), safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 2)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada()), safe('Australia', () => _yfAustralia())]);
+  // CORE BRAIN (2026-12-03): every 2y leg is the core's (KV yield2y_daily_v1, js/core/yield2y.js); the board no longer pulls a Bund 2y or the UK 5y. Older history
+  // than the store holds comes only from the SAME issuer series (US FRED DGS2, MoF, BoC, RBA: identical prints); EUR (euro AAA vs Bund) and GBP (GLC 2y vs 5y par)
+  // are different series, so they start at the store's first point. No fallback: a currency the store does not hold has an empty 2y leg.
+  const [us2, us10, de10, gb10, jp, ca, au, y2s] = await Promise.all([
+    safe('US 2y', () => _mbFred('DGS2', 2)), safe('US 10y', () => _mbFred('DGS10', 2)), safe('Bund 10y', () => _yfBund('10')),
+    safe('Gilt 10y', () => _mbFred('BOE_IUDMNZC', 2)), safe('JGB', () => _yfJgb()), safe('Canada', () => _yfCanada()), safe('Australia', () => _yfAustralia()), _y2Read()]);
+  const Y2 = await import('./js/yield2y.js'), y2c = (c, older = null) => Y2.y2Series(y2s, c, { older });
+  if (!y2s) errors['core 2y'] = 'the y2 store (yield2y_daily_v1) is not held';
   const fx = {}, FX = { EUR: ['EUR_USD', false], GBP: ['GBP_USD', false], JPY: ['USD_JPY', true], CAD: ['USD_CAD', true], AUD: ['AUD_USD', false] };
   await Promise.all(Object.entries(FX).map(async ([c, [sym, inv]]) => { try { fx[c] = (await _btFetchD1(sym, 160)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, value: inv ? 1 / b.close : b.close })); } catch (e) { errors[`FX ${c}`] = e.message; } }));
-  const raw = { USD: { y2: cut(us2), y10: cut(us10) }, EUR: { y2: cut(de2), y10: cut(de10) }, GBP: { y2: cut(gb5), y10: cut(gb10) }, JPY: { y2: cut(jp?.y2), y10: cut(jp?.y10) }, CAD: { y2: cut(ca?.y2), y10: cut(ca?.y10) }, AUD: { y2: cut(au?.y2), y10: cut(au?.y10) } };
+  const raw = { USD: { y2: cut(y2c('USD', us2)), y10: cut(us10) }, EUR: { y2: cut(y2c('EUR')), y10: cut(de10) }, GBP: { y2: cut(y2c('GBP')), y10: cut(gb10) }, JPY: { y2: cut(y2c('JPY', jp?.y2)), y10: cut(jp?.y10) }, CAD: { y2: cut(y2c('CAD', ca?.y2)), y10: cut(ca?.y10) }, AUD: { y2: cut(y2c('AUD', au?.y2)), y10: cut(au?.y10) } };
   _mbYieldRaw = { at: Date.now(), series: raw, errors };   // the same series, for the world monitor's 1d / 1w / YTD changes in bp (/api/world-monitor)
   const board = _mbYields(raw, fx);
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
 }
 _mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
 // GET /api/global-yields/series: the DATED 2y and 10y series behind that board (the same cached pull, the last ~400 prints per leg: US FRED, DE Bundesbank,
-// UK BoE 5y par and 10y, JP MoF, CA BoC, AU RBA), for the Chart tab's yield-spread overlays (js/terminal/macroOverlayCore.js). No fetch of its own.
+// UK 10y, JP MoF, CA BoC, AU RBA; every 2y leg from the core y2 store since 2026-12-03), for the Chart tab's yield-spread overlays (js/terminal/macroOverlayCore.js). No fetch of its own.
 app.get('/api/global-yields/series', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -9125,17 +9139,16 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
 _mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
   const TR = await import('./js/taylorRuleCore.js');
   const rd = async k => { const raw = await kv.get(k).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
-  const [cpiStore, labourStore, pr, fut] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} })), rd('cb_rate_futures_v1')]);
-  const payload = fut?.data ?? fut, policy = pr?.rates ?? {};
-  let cbx = null; try { cbx = payload?.banks ? _cbExpect(payload, Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, v.rate]))) : null; } catch { cbx = null; }
-  // one voice: the market column is the central-bank pricing panel's 12-month figure (/api/cb-pricing) where it has one, else the futures pull
+  const [cpiStore, labourStore, pr] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} }))]);
+  const policy = pr?.rates ?? {};
+  // CORE BRAIN (2026-12-03): the market column is the core central-bank pricing store's ~12-month figure (js/core/cbPricing.js m12, in process), nothing else:
+  // the futures-rung fallback (/api/cb-expectations m12 contract, used where /api/cb-pricing had no 12-month figure) is gone. Core down = no market column.
+  let cbx = null;
   try {
-    if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
-    const CP = await import('./js/terminal/cbPricingCore.js'), m12 = CP.m12Priced(_cbpCache.body);
-    const banks = { ...(cbx?.banks ?? {}) };
-    for (const [ccy, m] of Object.entries(m12)) { const r = policy?.[ccy]?.rate; if (Number.isFinite(r)) banks[ccy] = { ...(banks[ccy] ?? {}), source: m.source ?? 'cb-pricing', m12: { rate: +(r + m.bp / 100).toFixed(3), month: m.date ?? null } }; }
-    cbx = { ...(cbx ?? {}), asOf: cbx?.asOf ?? _cbpCache.body?.at ?? null, banks };
-  } catch (e) { console.warn('[taylor-board] cb-pricing:', e.message); }
+    const core = await _coreCbpStore(), banks = {};
+    for (const [ccy, b] of Object.entries(core?.data?.banks ?? {})) { const r = policy?.[ccy]?.rate; if (Number.isFinite(b?.m12?.bp) && Number.isFinite(r)) banks[ccy] = { source: b.source?.label ?? 'core cb-pricing', m12: { rate: +(r + b.m12.bp / 100).toFixed(3), month: b.m12.date ?? null } }; }
+    cbx = { asOf: core?.asOf ?? null, banks };
+  } catch (e) { console.warn('[taylor-board] core cb-pricing:', e.message); }
   const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
   return { ok: board.covered > 0, fetchedAt: new Date().toISOString(), cpiAt: cpiStore?.generatedAt ?? null, labourAt: labourStore?.generatedAt ?? null, ...board };
 });
@@ -11285,8 +11298,11 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
   // column, fed as data so the model grounds the "risk mood" in them.
   let riskLine = '', ivLine = '';
   try {
-    const rf = await computeRiskFlags();
-    riskLine = `Risk flags: ${rf.active}/${rf.available} active (${rf.level}) — ` +
+    // core brain (2026-12-03): the risk DIRECTION is the core risk state (js/core/riskState.js); the flags stay as its one-sided alarm tier
+    const [rf, crs] = await Promise.all([computeRiskFlags(), _coreRiskStore().catch(() => null)]);
+    const ck = crs?.data, cR = ck && Number.isFinite(ck.score) ? `${ck.score > 0 ? '+' : ''}${ck.score.toFixed(2)}` : null;
+    riskLine = `Risk state (core): ${ck?.direction && cR ? `${ck.direction}, R ${cR} on -2..+2 (VIX level, VIX curve, HY 20d, S&P 20d; issue ${ck.issue?.date ?? '?'})` : 'unavailable'}. ` +
+      `Alarm tier, risk flags: ${rf.active}/${rf.available} active (${rf.level}; one-sided, CALM = no alarm, not risk-on) — ` +
       rf.flags.filter(f => f.on != null).map(f => `${f.on ? '⚠' : '·'} ${f.detail}`).join(' | ');
   } catch { /* omitted from prompt when unavailable */ }
   try {
@@ -12276,8 +12292,9 @@ async function _buildCotAnalysis() {
   if (!all.length) throw new Error('COT payload has no instruments');
   const reportDate = all[0]?.reportDate ?? cd.data?.reportDate ?? null;
 
-  const pctOf = x => x.specSharePct ?? x.specPct;
-  const commOf = x => x.commSharePct ?? x.commPct;
+  // core cot (2026-12-03): share of open interest only (the core's pct); the raw contract-count percentile is retired, so no share = not ranked
+  const pctOf = x => x.specSharePct ?? null;
+  const commOf = x => x.commSharePct ?? null;
   const ranked = all.filter(x => pctOf(x) != null);
   const ext = ranked.filter(x => pctOf(x) >= 90 || pctOf(x) <= 10)
     .sort((a, b) => Math.abs(50 - pctOf(b)) - Math.abs(50 - pctOf(a)));
@@ -12483,7 +12500,7 @@ function _cotPairView(c, inverted) {
   const f = v => (v == null ? null : (inverted ? -v : v));
   const fp = v => (v == null ? null : (inverted ? 100 - v : v));
   return { reportDate: c.reportDate, openInterest: c.openInterest ?? 0,
-    net: f(c.specNet ?? 0), weeklyChg: c.weeklyChg, pct: fp(c.specPct),
+    net: f(c.specNet ?? 0), weeklyChg: c.weeklyChg,   // no raw contract-count percentile: retired 2026-12-03 (one scale, share of OI)
     share: f(c.specShare), sharePct: fp(c.specSharePct), shareZ: f(c.specShareZ),
     inverted: !!inverted };
 }
@@ -12503,7 +12520,7 @@ async function _cotForExport(now = Date.now()) {
     for (const [canon, m] of Object.entries(_COT_MAP)) {
       const v = _cotPairView(list.find(x => x.sym === m[0]), m[1]);
       if (!v) continue;
-      const pct = v.sharePct != null ? v.sharePct : v.pct;   // OI-normalised first
+      const pct = v.sharePct;   // the one scale: share-of-OI percentile (the raw-contract fallback is retired, 2026-12-03)
       if (pct == null) continue;
       const t = v.reportDate ? Date.parse(`${v.reportDate}T00:00:00Z`) : NaN;
       out[canon] = { pct: Math.round(pct), share: v.share, reportDate: v.reportDate,
@@ -12608,13 +12625,15 @@ async function _serverSnapshotFor(name, sym) {
         // Pair-terms normalisation lives in `_cotPairView` (shared with the C+Z export).
         const v = _cotPairView(c, m[1]);
         snap.cot = { reportDate: v.reportDate, openInterest: v.openInterest, levNet: v.net,
-          levNetChg: v.weeklyChg, levPct: v.pct,
+          // levPct = net % of open interest (what the prompt's "Net % of OI" label and js/cot.js mean); it carried the raw
+          // contract-count percentile until the one-scale switch (owner 2026-12-03). The percentile is crowdSharePct below.
+          levNetChg: v.weeklyChg, levPct: v.share,
           // OI-normalised crowding — share of open interest AND its percentile, which is
           // the read that survives open interest itself changing over the window.
           crowdShare: v.share, crowdSharePct: v.sharePct, crowdShareZ: v.shareZ,
           inverted: v.inverted,
           // Magnitude, not direction — so this one is deliberately sign-free/unflipped.
-          crowdingPct: v.openInterest > 0 ? +(Math.abs(c.specNet ?? 0) / v.openInterest * 100).toFixed(1) : c.specPct };
+          crowdingPct: v.openInterest > 0 ? +(Math.abs(c.specNet ?? 0) / v.openInterest * 100).toFixed(1) : null };
       }
     }
   } catch {}
@@ -12627,7 +12646,7 @@ async function _serverSnapshotFor(name, sym) {
     if (cotRaw2) {
       const cd = JSON.parse(cotRaw2); const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
       const list = (Array.isArray(arr) ? arr : []).filter(x => x && x.sym);
-      const pctOf = x => (x.specSharePct != null ? x.specSharePct : x.specPct);
+      const pctOf = x => x.specSharePct ?? null;   // core cot (2026-12-03): share of OI only; raw contract-count percentile retired, null when no share
       const ext = list.filter(x => pctOf(x) != null && (pctOf(x) >= 90 || pctOf(x) <= 10))
         .sort((a, b) => Math.abs(50 - pctOf(b)) - Math.abs(50 - pctOf(a)))
         .slice(0, 8)
@@ -12636,7 +12655,7 @@ async function _serverSnapshotFor(name, sym) {
         .map(x => { const sg = x.specShare ?? x.specNet, p = pctOf(x), agree = (p >= 90 && sg > 0) || (p <= 10 && sg < 0);
           return { sym: _COT_FLIPPED.has(x.sym) ? 'USD' + x.sym : x.sym, group: x.group, pct: p,
             side: agree ? (p >= 90 ? 'crowded long' : 'crowded short') : 'trimmed (net on the other side)',
-            z: x.specShareZ ?? x.specZ, wkChg: x.weeklyChg }; });
+            z: x.specShareZ ?? null, wkChg: x.weeklyChg }; });
       if (list.length) {
         snap.cotMarket = { reportDate: list[0].reportDate, n: list.length, extremes: ext,
           // Direction of the crowd BY GROUP, so "risk-on positioning" is visible rather
@@ -22423,6 +22442,211 @@ app.get('/api/cb-pricing', async (_req, res) => {
     res.json(_cbpCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── CORE BRAIN, shadow (owner 2026-12-02: build alongside, compare, switch one consumer at a time, then delete the old ways) ─────────────────────────────
+// Contract: js/core/registry.js. Tracker: plans/CORE_BRAIN_ARCHITECTURE.md. Page: core-brain.html. NOTHING here feeds the desk terminal, the desk run, the
+// newsletters, Helix, Jarvis, the podcast or the videos: these routes only build each core store and compare it with the old ways.
+//   /api/core/registry             the contract: layers, envelope, every dataset and its migration status
+//   /api/core/<dataset>            the one store for that dataset (the envelope; data in .data)
+//   /api/core/compare/<dataset>    every old way against the core. The old ways are read through this server's own routes, so each is exactly what its readers
+//                                  see. One summary per London day per dataset in KV core_compare_log_<dataset> (90 days), so "clean for two weeks" can be
+//                                  counted; the coreCompare service runs every compare once every 6 hours so the log fills without anyone opening the page.
+const _CORE_LOG_OLD_KV = 'core_compare_log_v1', _CORE_LOG_DAYS = 90;
+const _coreLogKey = ds => `core_compare_log_${ds}`;
+const _coreLocal = async p => { try { const r = await fetch(`http://127.0.0.1:${PORT}/api/${p}`, { signal: AbortSignal.timeout(45_000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const _coreCompareFns = {};          // dataset -> async () => ({ cmp, core, inputs })
+const _coreCmpCache = new Map();     // dataset -> { at, body }
+async function _coreLogCompare(ds, version, cmp) {
+  let log = [];
+  try {
+    const raw = await kv.get(_coreLogKey(ds));
+    if (raw) log = JSON.parse(raw);
+    else { const old = await kv.get(_CORE_LOG_OLD_KV).catch(() => null); log = old ? JSON.parse(old).filter(x => x.dataset === ds) : []; }   // carry the first shared log across
+    const day = _dpLondonDate(Date.now()), e = { day, dataset: ds, version, ...cmp.summary, byWay: cmp.byWay, differences: cmp.rows.filter(r => r.verdict === 'differ').map(r => `${r.ccy} ${r.measure} ${r.way} ${r.diff}`) };
+    log = [...log.filter(x => x.day !== day), e].sort((a, b) => a.day.localeCompare(b.day)).slice(-_CORE_LOG_DAYS);
+    await kv.put(_coreLogKey(ds), JSON.stringify(log));
+  } catch (e) { console.warn(`[core-compare] ${ds} log:`, e.message); }
+  return log;
+}
+async function _coreCompare(ds, { force = false } = {}) {
+  const c = _coreCmpCache.get(ds);
+  if (!force && c?.body && Date.now() - c.at < 5 * 60_000) return c.body;
+  const fn = _coreCompareFns[ds]; if (!fn) throw new Error(`no compare for ${ds}`);
+  const { cmp, core, inputs } = await fn();
+  const log = await _coreLogCompare(ds, cmp.version, cmp);
+  const body = { ok: true, ...cmp, inputs, core, log };
+  _coreCmpCache.set(ds, { at: Date.now(), body });
+  return body;
+}
+const _coreStoreRoute = build => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await build()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+const _coreCompareRoute = ds => async (_req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await _coreCompare(ds)); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } };
+app.get('/api/core/registry', async (_req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json({ ok: true, ...(await import('./js/core/registry.js')).registry() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// every 6 hours, one dataset at a time (each reads several routes; never in parallel). After a deploy: one run 20 minutes after boot (out of the boot memory
+// peak), skipped when the last run was under 5 hours ago, so redeploys neither starve the log nor repeat it.
+const _coreCompareAll = async () => { for (const ds of Object.keys(_coreCompareFns)) { try { await _coreCompare(ds, { force: true }); } catch (e) { console.warn(`[core-compare] ${ds}:`, e.message); } } };
+svcInterval('coreCompare', _coreCompareAll, 6 * 3600_000);
+svcBoot('coreCompare', _coreCompareAll, 20 * 60_000, 5 * 3600_000);
+
+// ── dataset 1: central-bank pricing (js/core/cbPricing.js over /api/cb-pricing; same 5-minute cache) ──
+async function _coreCbpStore() {
+  if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+  const CB = await import('./js/core/cbPricing.js');
+  return CB.coreStore(_cbpCache.body, Date.now());
+}
+_coreCompareFns['cb-pricing'] = async () => {
+  const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
+  const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), _coreLocal('cb-expectations'), _coreLocal('fed-path'), _coreLocal('cb-path/boe')]);
+  const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
+  let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
+  const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
+  const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
+app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
+// ── dataset 2: 2-year yields (js/core/yield2y.js over KV yield2y_daily_v1 via _y2Read: read only, never a rebuild from here) ──
+async function _coreY2Store() { const Y2 = await import('./js/core/yield2y.js'); return Y2.coreStore(await _y2Read(), Date.now()); }
+_coreCompareFns['yield-2y'] = async () => {
+  const Y2 = await import('./js/core/yield2y.js');
+  const [core, y2, gy, gys, g10, yc, rb] = await Promise.all([_coreY2Store(), _coreLocal('yield2y'), _coreLocal('global-yields'), _coreLocal('global-yields/series'), _coreLocal('g10-rates'), _coreLocal('yield-curve'), _coreLocal('rates-board')]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = Y2.compare({ core, y2: ok(y2), gy: ok(gy), gys: ok(gys), g10: ok(g10), yc: ok(yc), rb: ok(rb), now: Date.now() });
+  const inputs = { yield2y: y2?.generatedAt ?? 'missing', 'global-yields': gy?.fetchedAt ?? 'missing', 'global-yields/series': gys?.builtAt ?? 'missing', 'g10-rates': g10?.asOf ?? (g10?.ok ? 'ok' : 'missing'), 'yield-curve': yc?.generatedAt ?? 'missing', 'rates-board': rb?.asOf ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
+app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
+// ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
+// The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
+// out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
+let _coreCcysSc = { at: 0, body: null };   // 50 s (the five-minute bars refresh every ~50 s); the live layer reuses it for up to 5 minutes (server.js _mlTick)
+async function _coreCcysStore() {
+  if (_coreCcysSc.body && Date.now() - _coreCcysSc.at < 50_000) return _coreCcysSc.body;
+  const CS = await import('./js/core/ccyStrength.js'), feed = app.locals.strengthFeed;
+  const body = feed ? await feed.get().catch(e => ({ ok: false, error: e.message })) : { ok: false, error: 'the strength feed is not mounted (no OANDA key)' };
+  const core = CS.coreStore(body, Date.now(), { bars: body?.ok && typeof feed?.bars === 'function' ? feed.bars() : null });   // fxday / london / today from the same bars (no second pull)
+  _coreCcysSc = { at: Date.now(), body: core };
+  return core;
+}
+_coreCompareFns['ccy-strength'] = async () => {
+  const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
+  const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
+  let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
+  let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
+  // since 2026-12-03 .ccy IS the core today window; the old mean-u rows (.ccyU, still the risk tape's input) are what the compare checks, like the old maths of jarvis-ccy and desk-oc
+  const mlOld = ml?.ok ? { ...ml, ccy: Array.isArray(ml.ccyU) ? ml.ccyU : ml.ccy } : null;
+  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: mlOld, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
+  const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
+    'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/ccy-strength', _coreStoreRoute(_coreCcysStore));
+app.get('/api/core/compare/ccy-strength', _coreCompareRoute('ccy-strength'));
+
+// ── layer 2: core fundamental pillars (js/core/fundamentalCore.js over _buildMacroScorecard(), the macro scorecard's maths UNCHANGED; 5-minute cache) ──
+// Compared with the other per-currency composites: bias engine V1 and V2 (their STORED issues only, never a live gather) and the factor scorecard.
+let _coreFundSc = { at: 0, body: null };
+async function _coreFundStore() {
+  if (!_coreFundSc.body || Date.now() - _coreFundSc.at > 5 * 60_000) _coreFundSc = { at: Date.now(), body: { ok: true, ...(await _buildMacroScorecard()) } };
+  const FC = await import('./js/core/fundamentalCore.js');
+  return FC.coreStore(_coreFundSc.body, Date.now());
+}
+_coreCompareFns['fundamental-core'] = async () => {
+  const FC = await import('./js/core/fundamentalCore.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, d2 = (await _bev2LoadIndex()).at(-1)?.date ?? null;
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, v1, v2, fxf] = await Promise.all([_coreFundStore(), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null, d2 ? _coreLocal(`bias-engine-v2?date=${d2}`) : null, fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const cmp = FC.compare({ core, v1: v1?.currencies ? v1 : null, v2: v2?.variants?.v2 ? v2 : null, fxf: fxf?.composite ? fxf : null, now: Date.now() });
+  const inputs = { 'bias-engine': v1?.asOf ?? 'missing', 'bias-engine-v2': v2?.issuedAt ?? v2?.asOf ?? 'missing', 'fx-factors': fxf?.at ?? 'missing', scorecard: core.data?.board?.generatedAt ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
+app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
+// ── dataset 4: data surprise z (js/core/surpriseZ.js over the /api/econ-surprise body, built in-process from the surprise store; rows share /api/release-history's
+// 10-minute cache). The store's duplicate prints are inherited unchanged (owner decision whether to dedupe the store: it moves every reader at once).
+let _coreSzCache = { at: 0, body: null };
+async function _coreSzRows() {
+  if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() };
+  return _relHistCache.rows;
+}
+async function _coreSzStore() {
+  const SZ = await import('./js/core/surpriseZ.js');
+  if (!_coreSzCache.body || Date.now() - _coreSzCache.at > 10 * 60_000) {
+    const rows = await _coreSzRows(), idx = _buildSurpriseIndex(rows), series = _seriesHistory(rows, { perSeries: 4 });
+    const backfillEnd = Date.parse('2025-04-05T00:00:00Z'), latest = rows.reduce((m, x) => (x.ms > backfillEnd && x.actual != null && x.actual !== '' && x.ms > m ? x.ms : m), 0);
+    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' }, generatedAt: new Date().toISOString() } };
+  }
+  return SZ.coreStore(_coreSzCache.body, Date.now());
+}
+_coreCompareFns['surprise-z'] = async () => {
+  const SZ = await import('./js/core/surpriseZ.js'), BF = await import('./js/biasForecasters.js');
+  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, board, grid, live, fxf] = await Promise.all([_coreSzStore(), _coreLocal('macro-engines-board'), _coreLocal('eco-grid'), _coreLocal('release-surprises?n=300'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
+  const rows = await _coreSzRows();   // the bias surprise-rule's own z, in-process over the same rows (US tier-1 only, all the rule reads)
+  const biasZ = core.data.releases.filter(r => r.country === 'US' && BF.tier1Of({ country: 'US', event: r.event }))
+    .map(r => ({ country: 'US', event: r.event, ms: r.ms, z: BF.releaseZ(rows, { country: 'US', event: r.event, ms: r.ms, actual: r.actual, estimate: r.estimate }) })).filter(x => x.z != null);
+  const picks = [...new Map((grid?.rows ?? []).filter(g => g.status === 'released' && g.impact === 'high' && !g.numberless).map(g => [`${g.country}|${g.event}`, g])).values()].slice(0, 8);
+  const relHist = (await Promise.all(picks.map(g => _coreLocal(`release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(g.event)}&n=6`)))).filter(Boolean);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = SZ.compare({ core, board: ok(board), grid: ok(grid), live: ok(live), fxf: ok(fxf), biasZ, relHist, now: Date.now() });
+  const inputs = { 'macro-engines-board': board?.generatedAt ?? 'missing', 'eco-grid': grid?.at ?? 'missing', 'release-surprises': live?.lastRun ?? (live?.ok ? 'ok' : 'missing'), 'fx-factors': fxf?.at ?? 'missing', 'bias-releasez': biasZ.length, 'release-history': relHist.length };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
+app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
+// ── dataset 5: COT positioning (js/core/cot.js over KV cot_extremes_v3, the cache /api/cot-extremes writes; read only, never a CFTC pull from here) ──
+// The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
+async function _coreCotStore() {
+  const CT = await import('./js/core/cot.js');
+  let body = null; try { const raw = await kv.get(COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+  return CT.coreStore(body, Date.now());
+}
+_coreCompareFns['cot'] = async () => {
+  const CT = await import('./js/core/cot.js');
+  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
+  const [core, state, extremes, history, legacy, factors, bias] = await Promise.all([_coreCotStore(), _coreLocal('cot-state'), _coreLocal('cot-extremes'),
+    _coreLocal('desk-cot-history?weeks=156'), _coreLocal('cot'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors'), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null]);
+  const ok = j => (j && j.ok !== false ? j : null);
+  const cmp = CT.compare({ core, state: ok(state), extremes: ok(extremes), history: ok(history), legacy: ok(legacy), factors: ok(factors), bias: ok(bias), now: Date.now() });
+  const inputs = { 'cot-state': state?.reportDate ?? 'missing', 'cot-extremes': extremes?.reportDate ?? 'missing',
+    'desk-cot-history': history?.ok ? `${Object.keys(history.series ?? {}).length} series` : 'missing', cot: legacy?.ok ? (legacy.reportDate ?? 'no report date') : 'missing',
+    'fx-factors': factors?.at ?? (factors?.ok ? 'ok' : 'missing'), 'bias-engine': bias?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
+app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
+// ── dataset 6: risk state (js/core/riskState.js over the bias engine's stored risk score R + computeRiskFlags() unchanged as the alarm tier; in process) ──
+// R: today's stored bias-engine issue, else the live read already in memory (under 6h old), else the newest stored issue (marked stale by age). Never calls
+// _beCompute. World stress is compared but is a stress composite, not risk-on/off: it stays its own board (a layer-3 reader of the alarm tier), not a switch.
+async function _coreRiskBias() {
+  const raw = await kv.get(_BE_KEY(_dpLondonDate(Date.now()))).catch(() => null);
+  if (raw) { try { return { ...JSON.parse(raw), live: false }; } catch { /* next */ } }
+  if (_beLive.rec && Date.now() - _beLive.at < 6 * 3600_000) return { ..._beLive.rec, live: true };
+  const last = (await _beLoadIndex()).map(r => r.date).filter(Boolean).sort().at(-1);
+  const old = last ? await kv.get(_BE_KEY(last)).catch(() => null) : null;
+  try { return old ? { ...JSON.parse(old), live: false } : null; } catch { return null; }
+}
+async function _coreRiskStore() {
+  const RS = await import('./js/core/riskState.js');
+  const [bias, flags] = await Promise.all([_coreRiskBias(), computeRiskFlags().then(d => ({ ok: true, ...d })).catch(() => null)]);
+  return RS.coreStore({ bias, flags }, Date.now());
+}
+_coreCompareFns['risk-state'] = async () => {
+  const RS = await import('./js/core/riskState.js'), ok = j => (j && j.ok !== false ? j : null);
+  const [core, flags, stress, regime, bev2, intraday] = await Promise.all([_coreRiskStore(), _coreLocal('risk-flags'), _coreLocal('world-stress'), _coreLocal('regime-board'),
+    _coreLocal(`bias-engine-v2?date=${_dpLondonDate(Date.now())}`), _coreLocal('bias-engine-v2/intraday?market=AUDUSD')]);
+  const gr = _grLatest ? { ok: true, ..._grLatest } : null;   // in process: /api/global-read would run a Global Read tick when none is held
+  const hmm = state.hmmRegimes ?? null;                       // context only (variance, not direction)
+  const cmp = RS.compare({ core, flags: ok(flags), stress: ok(stress), regime: ok(regime), gr, bev2: ok(bev2), intraday: ok(intraday), hmm, now: Date.now() });
+  const lastPt = (intraday?.points ?? []).filter(p => p.v1r).at(-1);
+  const inputs = { 'risk-flags': flags?.computed_at ?? 'missing', 'world-stress': stress?.at ?? 'missing', 'regime-board': regime?.builtAt ?? 'missing', 'global-read': gr?.meta?.asOf ?? 'missing',
+    'bias-engine-v2': bev2?.date ?? 'missing (no stored V2 record today)', 'bias-engine-v2/intraday': lastPt?.point ?? 'missing', 'hmm/regimes': hmm ? Object.keys(hmm).length : 'missing', biasIssue: core?.data?.issue?.date ?? 'missing' };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
+app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
+// @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
 // bias and why, the Currency Manager's ruling, the rates_cb analyst's report) and the saved run about a week before it (the bias then), for the week column.
@@ -23178,7 +23402,14 @@ app.get('/api/rates-board', async (_req, res) => {
   try {
     if (Date.now() - _rates.at > 6 * 3600_000 || !_rates.series) await _refreshRates();
     if (!_rates.series) return res.status(503).json({ ok: false, error: _rates.error ?? 'no rates yet' });
-    if (_ratesBoard.at !== _rates.at || !_ratesBoard.payload) _ratesBoard = { at: _rates.at, payload: _buildRatesBoard(_rates.series) };
+    // CORE BRAIN (2026-12-03): the 2y is the core 2y store's USD series (FRED DGS2, the same series); /api/rates' own DGS2 only for dates before the store's
+    // first point (the 1y/5y percentiles need years). The one fallback: a store holding no USD points at all keeps the old DGS2, because the board (10y, 30y,
+    // slopes) cannot be built without a 2y and the series is the same. Rebuilt when either the rates or the store moves.
+    const y2s = await _y2Read(), key = `${_rates.at}|${y2s?.generatedAt ?? 'none'}`;
+    if (_ratesBoard.at !== key || !_ratesBoard.payload) {
+      const core2 = (await import('./js/yield2y.js')).y2Series(y2s, 'USD', { older: _rates.series.us2y }), us2y = core2.length ? core2 : _rates.series.us2y;
+      _ratesBoard = { at: key, payload: _buildRatesBoard({ ..._rates.series, us2y }) };
+    }
     res.json(_ratesBoard.payload);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -23942,7 +24173,16 @@ const _SURPRISE_REFRESH_MS = 60 * 60_000;   // releases print hourly at most; th
 // them back as [] through a swallowing catch, merged nothing into nothing, and wrote an
 // empty store over the top. A caller that merges MUST let a read failure throw so the
 // write never happens.
-async function _readSurpriseStore() {
+//
+// ONE PRINT PER RELEASE (from 2026-12-03): readers get the store with duplicate prints folded (js/econSurprise.js dedupeReleases: same
+// series, same actual, same consensus within 36 h = one release; most trusted source, then the latest instant). The stored rows are
+// untouched: the ingest below (refresh, backfills) reads with { raw: true } and merges into the full stored history, never the folded view.
+import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
+async function _readSurpriseStore({ raw: rawRows = false } = {}) {
+  const rows = await _readSurpriseStoreRaw();
+  return rawRows ? rows : _dedupeReleases(rows);
+}
+async function _readSurpriseStoreRaw() {
   const raw = await kv.getStrict(_SURPRISE_KV);   // 404 -> null; any real failure throws
   if (!raw) return [];
   let parsed;
@@ -24087,7 +24327,7 @@ async function _fillActualsFromFred(events, stored) {
 async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
   if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
-  const stored = await _readSurpriseStore();
+  const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
   const events = (r.events ?? []).map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
@@ -24167,7 +24407,7 @@ async function _backfillNasdaqSurprises(days = 460) {
   // Saved in 50-day chunks: a deploy restarts the server, and an all-at-the-end write lost every run to one.
   const flush = async () => {
     if (!rows.length) return;
-    const stored = await _readSurpriseStore();
+    const stored = await _readSurpriseStore({ raw: true });   // raw: merged and written back
     const merged = _mergeReleases(stored, _nqDedupe(rows, stored));
     await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows: merged.rows, updatedAt: Date.now() }, timestamp: Date.now() }));
     added += merged.added; candidates += rows.length; rows = [];
@@ -24178,7 +24418,7 @@ async function _backfillNasdaqSurprises(days = 460) {
       const d = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
       try {
         const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-        if (r.ok) { rows.push(..._nqRows(_calParseNasdaq(await r.json(), d), { reference })); _nqBackfill.last.fetched++; } else _nqBackfill.last.failed++;
+        if (r.ok) { rows.push(..._nqRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }), { reference })); _nqBackfill.last.fetched++; } else _nqBackfill.last.failed++;
       } catch { _nqBackfill.last.failed++; }
       _nqBackfill.last.at = d;
       if (k % 50 === 0) await flush();
@@ -24209,7 +24449,7 @@ svcTimeout('econPollers', async () => {
 
 async function _backfillSurpriseStore({ force = false } = {}) {
   if (!fs.existsSync(_SURPRISE_BACKFILL)) return { skipped: 'no backfill file' };
-  const stored = await _readSurpriseStore();
+  const stored = await _readSurpriseStore({ raw: true });   // raw: merged and written back
   // Idempotent by row identity, but re-reading and re-merging 26k rows on every boot
   // is wasted work once it has landed.
   if (!force && stored.length > 20000) return { skipped: 'already backfilled', stored: stored.length };
@@ -31161,9 +31401,10 @@ async function _bsRoute(req, res) {
 
 // ── 2y government yields, daily (js/yield2y.js) ─────────────────────────────────────────────────────────────────
 // The bias engine's laptop-independent policy fallback: each currency's 2y government yield from its official free
-// source (FRED DGS2, ECB YC, BoE IADB IUDSNPY, MoF JGB, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), the last ~60
-// business days, in KV yield2y_daily_v1 with a per-currency status. Fetched once per London weekday from 05:30 (before
-// the 07:00 issue) and on demand by the bias engine's gather when the store is older than 20 hours.
+// source (FRED DGS2, ECB YC, BoE GLC nominal spot 2y, MoF JGB, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), the last ~60
+// business days, in KV yield2y_daily_v1 with a per-currency status. Fetched twice per London weekday, from 05:30 (before
+// the 07:00 issue) and again from 18:30 (so afternoon/evening readers see that day's prints), and on demand by the bias
+// engine's gather when the store is older than 20 hours. GBP was BoE IADB IUDSNPY (the 5-year par yield) until 2026-12-03.
 let _y2Inflight = null;
 async function _y2Read() { try { const raw = await kv.get(_Y2_KV); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 function _y2Build() {
@@ -31171,7 +31412,7 @@ function _y2Build() {
   _y2Inflight = (async () => {
     const prev = await _y2Read();
     const fredObs = process.env.FRED_KEY ? (id, from) => fetchFredObservations(id, from, process.env.FRED_KEY) : null;
-    const payload = await _y2Payload(prev, { fredObs });
+    const payload = await _y2Payload(prev, { fredObs, readEntry: _zipReadEntry, readRemoteEntry: _zipReadRemote });
     await kv.put(_Y2_KV, JSON.stringify(payload));
     console.log(`[yield2y] ${Object.entries(payload.byCcy).map(([c, v]) => `${c} ${v.ok ? `${v.last?.date} ${v.last?.value}` : `FAIL ${v.error}`}`).join('; ')}`);
     return payload;
@@ -31186,9 +31427,10 @@ async function _y2Ensure(maxAgeMs = 20 * 3600e3) {
 }
 async function _y2Tick() {
   const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 5, 30)) return;
+  const due = [_bsLondonMs(date, 5, 30), _bsLondonMs(date, 18, 30)].filter(t => now >= t).at(-1);   // the morning run, then the evening run
+  if (!_bsIsWeekday(date) || due == null) return;
   const cur = await _y2Read();
-  if (cur?.generatedAt && _dpLondonDate(Date.parse(cur.generatedAt)) === date && Date.parse(cur.generatedAt) >= _bsLondonMs(date, 5, 30)) return;   // once per London weekday
+  if (cur?.generatedAt && Date.parse(cur.generatedAt) >= due) return;   // once per slot per London weekday
   await _y2Build();
 }
 svcInterval('yield2y', () => _y2Tick().catch(e => console.error('[yield2y]', e.message)), 15 * 60_000);
@@ -31348,6 +31590,43 @@ async function _biasEngineTick() {
   } finally { _beIssuing = false; }
 }
 svcInterval('biasEngine', () => _biasEngineTick().catch(e => console.error('[bias-engine]', e.message)), 5 * 60_000);
+
+// ── Desk-anchor snapshot (js/deskAnchor.js; forge/DESK_ANCHOR_COMPOSITE_PREREG.md, owner 2026-12-03) ──────────────────────────────────
+// Write once per London weekday, 06:00-06:30 (after the V1/V2 issues, before the 06:45 desk run): what the factor scorecard (today's desk
+// anchor) and the core fundamental pillars said per currency. The factor scorecard was never stored before; this is its only history.
+// Never back-filled; a missed window is a gap. KV desk_anchor_<date> + desk_anchor_index (kv.js prefix rule).
+let _daBusy = false; const _daDone = new Set();
+async function _deskAnchorTick() {
+  const DA = await import('./js/deskAnchor.js');
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 6) || now >= _bsLondonMs(date, 6, 30) || _daDone.has(date) || _daBusy) return;
+  _daBusy = true;
+  try {
+    if (await kv.get(DA.key(date))) { _daDone.add(date); return; }   // write-once
+    if (!_fxfCache.data || Date.now() - _fxfCache.at > 15 * 60_000) { try { _fxfCache = { at: Date.now(), data: await _fxFactorsBuild() }; } catch (e) { console.warn('[desk-anchor] fx-factors', e.message); } }
+    const core = await _coreFundStore().catch(e => ({ ok: false, staleWhy: e.message }));
+    const v1Date = (await _beLoadIndex()).at(-1)?.date ?? null, v2Date = (await _bev2LoadIndex()).at(-1)?.date ?? null;
+    const rec = DA.snapshot({ date, fxf: _fxfCache.data, core, refs: { v1Date: v1Date === date ? v1Date : null, v2Date: v2Date === date ? v2Date : null }, now: Date.now() });
+    if (Date.now() >= _bsLondonMs(date, 6, 30)) { console.warn(`[desk-anchor] ${date}: finished after 06:30, not stored`); return; }
+    await kv.put(DA.key(date), JSON.stringify(rec));
+    let idx = []; try { idx = JSON.parse((await kv.get(DA.INDEX_KEY)) ?? '[]'); } catch { idx = []; }
+    idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
+    idx.push({ date, storedAt: rec.storedAt, missing: rec.missing });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(DA.INDEX_KEY, JSON.stringify(idx.slice(-2000)));
+    _daDone.add(date);
+    console.log(`[desk-anchor] ${date} stored${rec.missing.length ? ` (missing ${rec.missing.join(', ')})` : ''}`);
+  } finally { _daBusy = false; }
+}
+svcInterval('deskAnchor', () => _deskAnchorTick().catch(e => console.error('[desk-anchor]', e.message)), 5 * 60_000);
+// GET /api/desk-anchor: ?date=YYYY-MM-DD for one stored day, else the index.
+app.get('/api/desk-anchor', async (req, res) => {
+  try {
+    const DA = await import('./js/deskAnchor.js'), d = String(req.query.date ?? '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { const raw = await kv.get(DA.key(d)); return res.json(raw ? { ok: true, ...JSON.parse(raw) } : { ok: false, error: `no record for ${d}` }); }
+    const raw = await kv.get(DA.INDEX_KEY); res.json({ ok: true, index: raw ? JSON.parse(raw) : [] });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/bias-engine            today's stored issue, or (none yet) a live read marked live: true and not stored
 // GET /api/bias-engine?date=D     the stored issue for D (404 when none: nothing is back-issued)
 // GET /api/bias-engine?market=X   one market (any cross of the eight, e.g. NZDCHF / CHFNZD, a currency, or an asset)
@@ -38058,6 +38337,7 @@ async function _stateEtfGamma() {
 }
 const _stateRoutes = createStateRoutes({ kv, port: PORT, fetchD1: _btFetchD1, readers: {   // in-memory reads only; never trigger the heavy builds
   globalRead: () => _grLatest, riskFlags: () => computeRiskFlags(), funding: () => _frLast?.read ?? null, nowcast: () => _nowcast,
+  coreRisk: () => _coreRiskStore(),   // core brain (2026-12-03): the playbook's risk-on / risk-off frame (regime board) reads the core risk state (js/core/riskState.js)
   oiToday: () => _oiTodayCache?.payload ?? null, volForecast: () => forecastState.latest ?? null,
   // The COT cache (KV cot_extremes_v3) is filled by the worker's /api/cot-extremes, which only ran when someone opened
   // cot-extremes.html. Warm it from here when it is empty, then build.
@@ -38129,6 +38409,9 @@ _mountGhostWalk(app, {
 try {
   mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
+    coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
+    coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history
+    coreY2: () => _y2Read(),          // core brain (2026-12-03): /api/g10-rates and Helix week 2y legs from the core 2y store (KV yield2y_daily_v1), not the archive's
     drill: async () => { if (!_drillBundle.data || Date.now() - _drillBundle.at > 24 * 3600_000) await _refreshDrillBundle().catch(() => {}); return _drillBundle.data; },
     fetchRange: process.env.OANDA_KEY ? (sym, gran, fromISO, toISO) => fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO) : null,
     selfFetch: async (p, { cookie = '' } = {}) => {
@@ -38148,6 +38431,7 @@ try {
   _helixMemory = mountHelixMemory(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2PutJSON: _r2PutJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, sessionStatus: () => getSessionStatus(),
     yahooDaily: (ticker, days) => _fetchYahooDaily(ticker, days), cboeDaily: sym => _fetchCboe(sym),
+    coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): the fact check's fed_path primary, in process (js/core/cbPricing.js), not /api/cb-expectations ZQ
     selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
     svcInterval: fn => svcInterval('helixScore', fn, 10 * 60_000),
   });
@@ -40096,7 +40380,7 @@ async function _refreshCalFeed() {
     try {
       const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`,
         { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas = [...(nas ?? []), ..._calParseNasdaq(await r.json(), d)];
+      if (r.ok) nas = [...(nas ?? []), ..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })];   // fetchMs: Nasdaq's clock is Eastern at the fetch day's offset
     } catch (e) { console.warn('[calendar] nasdaq:', d, e.message); }
   }
   if (nas) nas.sort((a, b) => a.ms - b.ms);
@@ -40122,7 +40406,7 @@ async function _calAheadRows() {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
       const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas.push(..._calParseNasdaq(await r.json(), d));
+      if (r.ok) nas.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }));
     } catch (e) { console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
@@ -40456,7 +40740,7 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
   for (const d of [today, tomorrow]) {   // Nasdaq's list for date D is New York's D-1 (js/calendarFeed.js parseNasdaq)
     try {
       const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
-      if (r.ok) rows.push(..._calParseNasdaq(await r.json(), d)); else _lsr0.lastErr = `nasdaq ${d} HTTP ${r.status}`;
+      if (r.ok) rows.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })); else _lsr0.lastErr = `nasdaq ${d} HTTP ${r.status}`;
     } catch (e) { _lsr0.lastErr = `nasdaq ${d}: ${e.message}`; }
   }
   _lsr0.nas = { at: Date.now(), rows };
@@ -40464,7 +40748,8 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
 }
 async function _lsrStore() {   // read-only use of the surprise store (econ_surprise_v1) for each release's own history
   if (Date.now() - _lsr0.store.at < 6 * 3600e3) return _lsr0.store.rows;
-  try { const raw = await kv.get(_SURPRISE_KV); const j = raw ? JSON.parse(raw) : null; _lsr0.store = { at: Date.now(), rows: (r => (Array.isArray(r) ? r : []))(j?.data?.rows ?? j?.rows ?? j?.data ?? j) }; }
+  // core surprise-z (2026-12-03): the deduped read (one print per release), so a release's history is no longer double-counted in its z
+  try { _lsr0.store = { at: Date.now(), rows: await _readSurpriseStore() }; }
   catch (e) { _lsr0.store = { at: Date.now() - 5 * 3600e3, rows: _lsr0.store.rows }; console.warn('[surprise-reader] store:', e.message); }
   return _lsr0.store.rows;
 }
@@ -40825,7 +41110,8 @@ async function _fxFactorsBuild() {
     safe('yields', () => _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw)),
     safe('fair value', async () => { const r = await _dpFetchFeed({ path: 'fair-value', timeoutMs: 120_000 }); if (!r.json?.ok) throw new Error(r.json?.error ?? r.error ?? `HTTP ${r.httpStatus}`); return r.json; }),
     safe('COT', () => _buildCotState()),
-    safe('surprise', async () => _buildSurpriseIndex(await _readSurpriseStore())),
+    // core surprise-z (2026-12-03): the per-currency index read off the core store (js/core/surpriseZ.js), not rebuilt here; no fallback (core down -> no column)
+    safe('surprise', async () => { const c = await _coreSzStore(); if (!c?.ok) throw new Error('core surprise-z unavailable'); return { byCcy: Object.fromEntries(Object.entries(c.data.ccys).map(([k, x]) => [k, { score: x.score, n: x.n, nRecent: x.nRecent, lastAsOf: x.lastPrint, recencyDays: _coreSzCache.body?.recencyDays ?? 120 }])) }; }),
     safe('retail', async () => {
       const st = _bookParse(await kv.getStrict(BOOK_HISTORY_KV)); if (!st) return null;
       const i = (st.cols ?? []).indexOf('longPct'), out = {}, at = {};
@@ -40837,15 +41123,18 @@ async function _fxFactorsBuild() {
     ...syms.map(s => safe(`OANDA ${s}`, () => _wbBars(s))),
   ]);
   const fxBars = Object.fromEntries(syms.slice(0, -1).map((s, i) => [s, bars[i] ?? []]));
-  const b = FS.buildScorecard({ policyRates: pr?.rates, y2: Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2])), fairValueRows: fv?.rows, fxBars,
+  // y2 (CORE BRAIN 2026-12-03): the board's series are the core 2y store's (see _mbGlobalYields); CHF, which the board does not carry, straight from the same store
+  const y2In = Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2]));
+  if (!y2In.CHF) { try { const ch = (await import('./js/yield2y.js')).y2Series(await _y2Read(), 'CHF'); if (ch.length) y2In.CHF = ch; } catch { /* CHF stays without a 2y */ } }
+  const b = FS.buildScorecard({ policyRates: pr?.rates, y2: y2In, fairValueRows: fv?.rows, fxBars,
     spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy, totRows: tot?.rows }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
   const sources = {
     carry: { from: '/api/policy-rates', fetchedAt: pr?.fetchedAt ?? null, note: 'each bank\'s own published policy rate; the Fed is the midpoint of its target range' },
-    ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'FRED DGS2 (US), Bundesbank 2y (EUR), BoE 5y par (UK), MoF (JP), Bank of Canada, RBA; none for NZ or CH' },
+    ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'core 2y store (js/core/yield2y.js, since 2026-12-03): FRED DGS2 (US), ECB euro AAA 2y (EUR), BoE GLC 2y (UK), MoF (JP), Bank of Canada, RBA, SNB (CH, from the store directly); none for NZ' },
     value: { from: '/api/fair-value', fetchedAt: fv?.fetchedAt ?? null, period: fv?.asOf ?? null, note: fv?.source ?? 'BIS WS_EER' },
     priceMom: { from: 'OANDA daily closes (17:00 New York), the World tab cache', lastClose: b.asOf.priceMom.USD },
     positioning: { from: '/api/cot-state', reportDate: cot?.reportDate ?? null, retailAt: retail?.at ?? null, note: 'CFTC, percentile against its own history; retail = OANDA position book, % of accounts long' },
-    surprise: { from: '/api/econ-surprise index', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
+    surprise: { from: '/api/core/surprise-z index (same as /api/econ-surprise)', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
     risk: { from: 'OANDA daily closes (FX legs and SPX500_USD); FRED VIXCLS', days: b.riskDays, vixLast: Array.isArray(vix) ? vix.at(-1)?.date ?? null : null },
     tot: { from: '/api/tot-board (js/termsOfTradeCore.js), read in-process', fetchedAt: tot?.fetchedAt ?? null, note: 'export-weighted commodity index, z against its own three years; AUD, NZD, CAD only' },
   };

@@ -10,14 +10,15 @@
 //   orbit speed   = DECORATION only: every sphere turns at the same slow rate, nothing about the motion is data (the key says so). Reduced motion stops it.
 // Click a sphere or a bar row to light its ring and its pairs and open a card of its biggest pair moves. Drag/zoom orbit the camera. SHOW: the camera drops from a high overview onto the
 // strongest currency's sphere, flies out to the weakest one, then pulls back low over the tubes.
-// Data: /api/vol-forecast/live (instruments: oc and forecast.oc_median per pair); maths in jarvisCcyCore.js.
+// Data (since 2026-12-03, core brain switch): the ranking and strengths from /api/core/ccy-strength (today window, since 00:00 London, σ); the pair tubes from
+// /api/vol-forecast/live (instruments: oc and forecast.oc_median per pair); maths in jarvisCcyCore.js fromCore. Core down = the no-data state (no fallback).
 // DESCRIPTION ONLY: how far each currency has travelled so far today, never a forecast.
 import { marketName, currencyName, getNameStyle } from './jarvisNames.js';
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView, orbitPos as camOrbit, ease } from './jarvisGL.js';
 import { placeLabels } from './fxHoloCore.js';
-import { CAP, ccyStrength, ccyScript, orbitPos, ringRadius, sizeOf, signed, dirOf, arrowOf } from './jarvisCcyCore.js';
+import { CAP, fromCore, ccyScript, orbitPos, ringRadius, sizeOf, signed, dirOf, arrowOf } from './jarvisCcyCore.js';
 
 const TAU = Math.PI * 2, SC = 1.85, RMAX = 0.36, NARC = 8, ARC = 28, NP = 14, SEG = 96, TABLE_Y = -1.55;
 const KEY = 'ring = rank (strongest inside) · sphere size = size of the move, up or down · ▲ green up, ▼ red down · tubes = biggest pair moves · orbit motion is decoration · description only, not a forecast';
@@ -32,8 +33,9 @@ export function loadCcy(api, force = false) {
   if (!force && S.R && Date.now() - S.at < 300000) return Promise.resolve(S.R);
   if (S.busy) return S.busy;
   S.busy = (async () => {
-    let v = null; try { v = await api.jf('/api/vol-forecast/live'); } catch (e) { /* null below */ }
-    S.R = ccyStrength(v?.instruments); S.label = String(v?.session_label ?? ''); S.err = !S.R; S.at = Date.now(); return S.R;
+    const get = u => Promise.resolve().then(() => api.jf(u)).catch(() => null);
+    const [core, v] = await Promise.all([get('/api/core/ccy-strength'), get('/api/vol-forecast/live')]);
+    S.R = fromCore(core, v?.instruments); S.label = String(v?.session_label ?? ''); S.err = !S.R; S.at = Date.now(); return S.R;
   })().finally(() => { S.busy = null; });
   return S.busy;
 }
@@ -218,7 +220,7 @@ function build(L, H, api) {
     const { C, fade } = g, q = geo(g), cp = g.compact; ctx.textAlign = 'left';
     ctx.globalAlpha = fade; ctx.fillStyle = C.gold; ctx.font = `600 ${cp ? 12 : 14}px ui-monospace,monospace`; ctx.fillText(/^LAST SESSION/.test(S.label) ? 'CURRENCIES · the eight majors, last session' : 'CURRENCIES · the eight majors, so far today', q.hx, q.hy);
     ctx.globalAlpha = fade * 0.85; ctx.fillStyle = C.tx2; ctx.font = `${cp ? 10 : 11}px ui-monospace,monospace`;
-    ctx.fillText(`${S.label && !cp ? S.label + ' · ' : ''}strength = avg pair move vs its usual move`, q.hx, q.hy + (cp ? 14 : 17));
+    ctx.fillText(`${S.label && !cp ? S.label + ' · ' : ''}strength = σ since 00:00 London, one fit across 28 pairs`, q.hx, q.hy + (cp ? 14 : 17));
   }
   /** The ranked strength readout: eight signed bars from a centre line, one fixed scale (the biggest |strength| on the list). */
   function bars(ctx, g, R, sel) {

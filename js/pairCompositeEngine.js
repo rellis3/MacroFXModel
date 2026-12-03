@@ -28,8 +28,11 @@ const round2 = v => (v == null ? null : +v.toFixed(2));
 // extremes — and the `extreme` flag below reproduces that exact binary read
 // for callers that just want the alert, using the identical 90/10 threshold.
 //
-// `cotByCcy` = { CCY: { specZ, specPct } | undefined, ... } — a currency-keyed
-// snapshot. A currency absent from this map means "no positioning read for
+// `cotByCcy` = { CCY: { specShareZ, specSharePct } | undefined, ... } — a currency-keyed
+// snapshot of /api/cot-extremes rows in "long the currency" terms (js/cotState.js toCcyRow).
+// ONE SCALE (owner 2026-12-03): the read is the SHARE-OF-OPEN-INTEREST percentile and z, the
+// number the core COT store serves (js/core/cot.js pct / z). The raw contract-count fields
+// (specPct / specZ) are retired and deliberately NOT read here, not even as a fallback. A currency absent from this map means "no positioning read for
 // that leg" (e.g. this feed has no direct USD-index future) and is treated
 // as missing, never as a zero/flat reading.
 export function cotPairBias(baseCcy, quoteCcy, cotByCcy = {}) {
@@ -39,17 +42,18 @@ export function cotPairBias(baseCcy, quoteCcy, cotByCcy = {}) {
   // project's saturation point for "maximally stretched" — the same
   // zToScore convention every numeric engine here uses) reads as a full
   // +/-1 on its own.
-  const bz = b?.specZ ?? 0, qz = q?.specZ ?? 0;
-  const score = (b?.specZ == null && q?.specZ == null) ? null : round2(clip((bz - qz) / 4));
+  const zOf = x => x?.specShareZ ?? null, pOf = x => x?.specSharePct ?? null;
+  const bz = zOf(b) ?? 0, qz = zOf(q) ?? 0;
+  const score = (zOf(b) == null && zOf(q) == null) ? null : round2(clip((bz - qz) / 4));
   const long90 = p => p != null && p >= 90;
   const short10 = p => p != null && p <= 10;
   const extreme =
-    (long90(b?.specPct) && short10(q?.specPct)) ||
-    (short10(b?.specPct) && long90(q?.specPct));
+    (long90(pOf(b)) && short10(pOf(q))) ||
+    (short10(pOf(b)) && long90(pOf(q)));
   return {
     score, extreme,
-    base: b ? { z: b.specZ ?? null, pctile: b.specPct ?? null } : null,
-    quote: q ? { z: q.specZ ?? null, pctile: q.specPct ?? null } : null,
+    base: b ? { z: zOf(b), pctile: pOf(b) } : null,
+    quote: q ? { z: zOf(q), pctile: pOf(q) } : null,
   };
 }
 

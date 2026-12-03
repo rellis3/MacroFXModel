@@ -1,7 +1,7 @@
 // js/terminal/helixFactCheck.test.mjs: the H.E.L.I.X. FACT CHECK (helixFactCheckCore.js) and how the planner, the record and the podcast respect it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FACT_KINDS, cleanFact, collectFacts, feedFacts, zqWindowBp, secondValue, withinTol, checkFact, checkFeeds, checkRecord, mergeFactSummary, isDisputed, dropSentences, podcastDropIds, disputedText } from './helixFactCheckCore.js';
+import { FACT_KINDS, cleanFact, collectFacts, feedFacts, zqWindowBp, coreWindowBp, secondValue, withinTol, checkFact, checkFeeds, checkRecord, mergeFactSummary, isDisputed, dropSentences, podcastDropIds, disputedText } from './helixFactCheckCore.js';
 import { headlineCard } from './broadcastHeadline.js';
 import { curveFacts, stressFacts } from './broadcastPanels.js';
 import { yieldsFacts } from './jarvisYieldsCore.js';
@@ -158,4 +158,23 @@ test('PRE-AIR in the podcast: a disputed number never enters the fact pack', () 
   const b = buildFactPack({ kind: 'daily', nowMs, raw, disputed: [{ kind: 'vix', key: 'VIX' }] });
   assert.ok(!b.facts.some(f => f.id === 'vix'));
   assert.ok(b.missing.some(m => /^vix: dropped \(a second source disputes/.test(m)));
+});
+
+test('core brain (2026-12-03): the fed_path primary is the core Fed meeting path, the same 91-day window from each tracker meeting; never the old ZQ rung once a core is passed', () => {
+  // production, 2026-12-02 (/api/core/cb-pricing USD meetings: rate after each FOMC)
+  const meetings = [{ date: '2026-12-09', rate: 4.157, stepBp: 28.2 }, { date: '2027-01-27', rate: 4.335, stepBp: 17.8 }, { date: '2027-03-17', rate: 4.523, stepBp: 18.8 }, { date: '2027-04-28', rate: 4.605, stepBp: 8.2 },
+    { date: '2027-06-09', rate: 4.705, stepBp: 10 }, { date: '2027-07-28', rate: 4.735, stepBp: 3 }];
+  // 2027-03-17 window: 1 day at 4.335 (the decision takes effect the next day), 42 days at 4.523, 42 at 4.605, 6 at 4.705
+  const want = Math.round(((4.335 + 42 * 4.523 + 42 * 4.605 + 6 * 4.705) / 91) * 1000) / 10;
+  assert.equal(coreWindowBp(meetings, '2027-03-17'), want);
+  assert.equal(coreWindowBp(meetings, '2026-12-01', 10), Math.round(((9 * (4.157 - 0.282) + 4.157) / 10) * 1000) / 10, 'before the first meeting: its rate less its step');
+  assert.equal(coreWindowBp(meetings, '2027-06-16'), null, 'the path stops before the window ends: no number');
+  const cbx = { asOf: '2026-11-27T10:00:00Z', banks: { USD: { rungs: [{ month: '202703', rate: 4.37 }, { month: '202704', rate: 4.455 }, { month: '202705', rate: 4.515 }, { month: '202706', rate: 4.57 }] } } };
+  const fedPath = { ok: true, windows: [{ ref: '2027-03-17', mean: 455.98 }] };
+  const core = { ok: true, asOf: '2026-12-02T17:30:05Z', data: { banks: { USD: { status: 'priced', source: { asOf: '2026-12-02T17:30:05Z' }, meetings } } } };
+  const f = feedFacts({ cbx, core, fedPath }).filter(x => x.kind === 'fed_path');
+  assert.deepEqual(f.map(x => [x.key, x.value, x.date]), [['USD@2027-03-17', want, '2026-12-02']]);
+  assert.match(f[0].src, /core\/cb-pricing/);
+  assert.deepEqual(feedFacts({ cbx, core: { data: { banks: {} } }, fedPath }).filter(x => x.kind === 'fed_path'), [], 'core down: no Fed fact, not the old rung');
+  assert.match(FACT_KINDS.fed_path.primary, /core\/cb-pricing/); assert.match(FACT_KINDS.fed_path.second, /Atlanta Fed/);
 });

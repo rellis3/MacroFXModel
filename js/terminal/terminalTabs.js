@@ -165,8 +165,9 @@ async function loadChain() {
 async function loadFedPath() {
   if (T.chain.fed) return T.chain.fed;
   try {
-    const [fp, rb, tp] = await Promise.all([J('/api/fed-path'), J('/api/rates-board'), J('/api/term-premium')]);
-    T.chain.fed = fedPathYields({ fp, board: rb, tp });
+    // CORE BRAIN (2026-12-03): the priced path reads the core central-bank pricing store (/api/core/cb-pricing), not the /api/fed-path zq pull
+    const [fp, rb, tp, cp] = await Promise.all([J('/api/fed-path'), J('/api/rates-board'), J('/api/term-premium'), J('/api/core/cb-pricing')]);
+    T.chain.fed = fedPathYields({ fp, board: rb, tp, core: cp?.ok ? cp.data?.banks ?? null : null });
   } catch (e) { console.warn('fed path yields', e); T.chain.fed = { ok: false, windows: [] }; }
   return T.chain.fed;
 }
@@ -343,7 +344,7 @@ function drawGR(g) {
   const axes = Object.entries(g.axes ?? {}).map(([k, a]) => { const [name, pos, neg] = AXES[k] ?? [k, '+', '−']; const wd = Math.abs(a.score) < 0.15 ? 'neutral' : a.score > 0 ? pos : neg;
     return `<tr><td><b>${h(name)}</b></td><td class="n" style="color:${Math.abs(a.score) < 0.15 ? 'var(--tx2)' : 'var(--pur2)'}">${sg(a.score)} · ${h(wd)}</td><td class="n">${h(a.agree ?? '')}</td><td class="muted" style="font-size:12px">${h((a.inputs ?? []).map(i => i.text).join(' · '))}</td></tr>`; }).join('');
   const ccys = Object.values(g.currencies ?? {}).map(x => { const s = x.state ?? {};
-    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td>${ccyLean(x)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
+    return `<tr class="tt-click" data-ccy2="${h(x.ccy)}" tabindex="0"><td><b>${FLAG[x.ccy] ?? ''} ${h(x.ccy)}</b></td><td class="n">${pctTxt(x.rangePressure)}</td><td>${ccyLean(x)}</td><td class="n ${dirCls(s.move20Pct)}">${s.move20Pct != null ? `${sg(s.move20Pct)}%` : '–'}</td><td class="n">${s.cb ? `${h(s.cb.regime)} ${s.cb.score}` : '–'}</td><td class="n">${s.cot ? `${ordinal(s.cot.pct ?? s.cot.specPct)}` : '–'}</td><td class="n">${s.realYield != null ? `${s.realYield}%` : '–'}</td><td class="n">${sg(s.spreadZ)}</td><td class="muted" style="font-size:12px">${h((x.notes ?? []).join(' · '))}</td></tr>`; }).join('');
   const pairs = (g.ranked ?? []).map(rk => { const k = g.cards[rk.sym]; if (!k) return '';
     return `<tr class="tt-click" data-pair="${h(rk.sym)}" tabindex="0"><td><b>${h(nice(rk.sym))}</b></td><td>${stanceChip(k.plan?.stance)}</td><td class="n"${isLinesDefault(k.range) ? ' title="The chosen lines already carry implied vol and nothing is added on top: 25% is how the p75 line is drawn, not a reading"' : ''}>${pctTxt(k.range?.pAbove75)}${isLinesDefault(k.range) ? ' <span class="muted">by def.</span>' : ''}</td><td class="n">${k.range?.mult != null ? `×${k.range.mult}` : '—'}</td><td>${dirChip(k.direction, rk.sym)}</td><td class="muted" style="font-size:12px;min-width:220px">${h(isLinesDefault(k.range) ? String(k.plan?.lines ?? '').replace(/^Normal day \(beyond p75 25%\)\./, 'The size is in the lines (they already carry implied vol); beyond p75 is 25% by construction, not a call.') : (k.plan?.lines ?? ''))}</td></tr>`; }).join('');
   box.innerHTML = `<div class="card glow"><div class="synth" style="font-style:normal;margin-top:0"><b>${h(g.headline)}</b>${g.meta?.asOf ? ` <span class="muted">· ${h(hm(Date.parse(g.meta.asOf)))} London · <a href="/api/global-read/record" target="_blank" rel="noopener">forward record →</a></span>` : ''}</div>
@@ -1132,7 +1133,7 @@ globalThis.ccyStrengthSummary();   // a slot the page drew before this module lo
 let FXM = null;
 globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
 globalThis.boePathHtml = doc => { try { return BOEV.boePathHtml(doc, { esc }); } catch (e) { console.warn('boe path', e); return ''; } };
-globalThis.fedYieldsHtml = (fp, rb, tp) => { try { return FYV.boardHtml(fp, rb, tp, { esc }); } catch (e) { console.warn('fed path yields', e); return ''; } };
+globalThis.fedYieldsHtml = (fp, rb, tp, core) => { try { return FYV.boardHtml(fp, rb, tp, { esc, ...(core !== undefined ? { core } : {}) }); } catch (e) { console.warn('fed path yields', e); return ''; } };
 // a "source stale since" chip on the boards whose feed the Info map flags (js/terminal/staleChips.js), once the page has settled
 setTimeout(() => import('./staleChips.js').then(m => m.install(document, window)).catch(e => console.warn('stale chips', e)), 8000);
 dispatchEvent(new Event('terminalmodule'));   // every hook above now exists: the classic page repaints what it drew before they did (the Macro sections need macroSubs)

@@ -37,3 +37,16 @@ test('ccyScript: no strongest / weakest is named when every currency is flat (He
   assert.match(flat, /^There is no clear leader among the eight majors so far today/); assert.doesNotMatch(flat, /strongest|weakest/);
   assert.match(ccyScript(ccyStrength(mk({ USD: 0, EUR: 0, GBP: 0, JPY: 0, AUD: 0, NZD: 0, CAD: 0, CHF: -3 }))), /strongest.*and the Swiss franc the weakest/, 'a real move still names both');
 });
+import { fromCore, pairMoves } from './jarvisCcyCore.js';
+test('fromCore (core brain switch 2026-12-03): the ranking is the core today window (σ since 00:00 London); the tubes stay the vol tracker pair moves; no core = null', () => {
+  const ccys = { USD: -0.4, EUR: 1.3, GBP: 0.2, JPY: -1.6, AUD: 0.5, NZD: 0.1, CAD: -0.3, CHF: 0.2 };
+  const core = { ok: true, data: { windows: { today: { available: true, pairs: 28 } }, ccys: Object.fromEntries(Object.entries(ccys).map(([c, s]) => [c, { today: { score: s } }])) } };
+  const R = fromCore(core, mk({ USD: 3, EUR: 2, GBP: 1, JPY: -3, AUD: 0, NZD: -1, CAD: 0.5, CHF: -0.5 }));
+  assert.deepEqual(R.list.map(r => r.ccy), ['EUR', 'AUD', 'GBP', 'CHF', 'NZD', 'CAD', 'USD', 'JPY']);
+  assert.deepEqual(R.list[0], { ccy: 'EUR', s: 1.3, n: 7 }); assert.equal(R.minPairs, 7);
+  assert.equal(R.pairs[0].key, 'USDJPY', 'tubes from the vol tracker'); assert.deepEqual(R.pairs, pairMoves(mk({ USD: 3, EUR: 2, GBP: 1, JPY: -3, AUD: 0, NZD: -1, CAD: 0.5, CHF: -0.5 })));
+  assert.match(ccyScript(R), /one fit across all twenty-eight pairs since midnight London/);
+  const noVol = fromCore(core, null); assert.deepEqual(noVol.pairs, []); assert.doesNotMatch(ccyScript(noVol), /biggest single pair/, 'no tubes: the script skips the pair line');
+  assert.equal(fromCore({ ok: true, data: { windows: { today: { available: false } }, ccys: {} } }, null), null);
+  assert.equal(fromCore({ ok: false }, null), null); assert.equal(fromCore(null, null), null);
+});

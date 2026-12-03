@@ -99,6 +99,7 @@
       <a class="chub-item" href="evidence.html" target="_blank" data-href="evidence.html"><span class="ci-txt">📗 Evidence Book</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('evidence.html')" data-href="evidence.html">☆</button></a>
       <a class="chub-item" href="desk-office.html" target="_blank" data-href="desk-office.html"><span class="ci-txt">🗂 Desk Office (internal analysis)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('desk-office.html')" data-href="desk-office.html">☆</button></a>
       <a class="chub-item" href="desk-run.html" target="_blank" data-href="desk-run.html"><span class="ci-txt">🧠 Desk Run (analysts → newsletter)</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('desk-run.html')" data-href="desk-run.html">☆</button></a>
+      <a class="chub-item" href="core-brain.html" target="_blank" data-href="core-brain.html"><span class="ci-txt">🧬 Core Brain: migration check</span><button class="chub-star" onclick="event.preventDefault();event.stopPropagation();chubToggleFav('core-brain.html')" data-href="core-brain.html">☆</button></a>
     </div>
   </div>
 

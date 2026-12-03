@@ -4,7 +4,9 @@
 //   mkt_move / mkt_close  OANDA daily closes (/api/drill-series)  vs  Yahoo daily closes (=X spot FX, futures and cash indices)
 //   us_yield              FRED DGS5/DGS10/DGS30 (rates board)     vs  Yahoo ^FVX / ^TNX / ^TYX; the 2-year has no free second source (single-source)
 //   us_curve (2s10s)      FRED                                    single-source (its 2-year leg has no second source)
-//   fed_path              ZQ fed funds futures (cb-expectations)  vs  the Atlanta Fed market probability tracker (/api/fed-path, 3-month SOFR options)
+//   fed_path              the core Fed path (/api/core/cb-pricing, ZQ meetings) vs  the Atlanta Fed market probability tracker (/api/fed-path, 3-month SOFR options)
+//                         (CORE BRAIN, 2026-12-03: the primary was the /api/cb-expectations ZQ month rungs until 2026-12-02; the horizon is unchanged: the average
+//                         rate priced over the 91 days from each tracker window's meeting, day by day, in bp)
 //   vix                   FRED VIXCLS                             vs  Cboe's own VIX close
 //   hy_oas                FRED (ICE BofA US high yield OAS)       single-source
 //   g10_2y                the G10 capture (ECB, BoE, ...)         single-source (US 2y is FRED, the same as us_yield 2y)
@@ -23,7 +25,7 @@ export const FACT_KINDS = {
   mkt_close: { label: 'Market close (spot FX)', unit: 'price', tol: { rel: 0.0015 }, feed: 'oanda-daily', primary: 'OANDA daily closes (/api/drill-series)', second: 'Yahoo daily close (=X)' },
   us_yield: { label: 'US Treasury yield', unit: '%', tol: { abs: 0.03 }, feed: 'fred-yields', primary: 'FRED constant maturity (rates board)', second: 'Yahoo ^FVX / ^TNX / ^TYX' },
   us_curve: { label: 'US 2s10s slope', unit: 'bp', tol: { abs: 3 }, feed: 'fred-yields', primary: 'FRED DGS10 - DGS2 (rates board)', second: null },
-  fed_path: { label: 'Fed path priced', unit: 'bp', tol: { abs: 7 }, feed: 'zq-fedpath', primary: 'ZQ 30-day fed funds futures (/api/cb-expectations)', second: 'Atlanta Fed market probability tracker (/api/fed-path)' },
+  fed_path: { label: 'Fed path priced', unit: 'bp', tol: { abs: 7 }, feed: 'zq-fedpath', primary: 'core central-bank pricing, the Fed meeting path from ZQ 30-day fed funds futures (/api/core/cb-pricing)', second: 'Atlanta Fed market probability tracker (/api/fed-path)' },
   vix: { label: 'VIX close', unit: 'pts', tol: { abs: 0.3 }, feed: 'fred-vix', primary: 'FRED VIXCLS', second: 'Cboe VIX daily close' },
   hy_oas: { label: 'US high-yield OAS', unit: 'bp', tol: { abs: 3 }, feed: 'fred-credit', primary: 'FRED ICE BofA US HY OAS (/api/credit-board)', second: null },
   g10_2y: { label: 'G10 2-year yield', unit: '%', tol: { abs: 0.03 }, feed: 'g10-capture', primary: 'G10 capture (/api/g10-rates)', second: null },
@@ -95,8 +97,24 @@ export function zqWindowBp(rungs, fromIso, days = 91) {
   return Math.round((s / days) * 1000) / 10;
 }
 /**
+ * The core Fed meeting path (/api/core/cb-pricing data.banks.USD.meetings: { date, rate (% after that meeting), stepBp }) averaged day by day over [fromIso, fromIso + days),
+ * the same window as zqWindowBp: bp, or null. A decision takes effect the day after it; before the first meeting the rate is the first meeting's rate less its step.
+ * null when the path does not reach the window's last day (a meeting could fall inside it) or a rate is missing.
+ */
+export function coreWindowBp(meetings, fromIso, days = 91) {
+  const rows = (Array.isArray(meetings) ? meetings : []).filter(m => ISO.test(String(m?.date ?? '').slice(0, 10))).map(m => ({ date: String(m.date).slice(0, 10), rate: +m.rate, step: +m.stepBp }))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!rows.length || !ISO.test(String(fromIso)) || rows.some(m => !fin(m.rate)) || !fin(rows[0].step)) return null;
+  const t0 = Date.parse(`${fromIso}T12:00:00Z`), last = new Date(t0 + (days - 1) * 864e5).toISOString().slice(0, 10);
+  if (rows.at(-1).date < last) return null;
+  const base = rows[0].rate - rows[0].step / 100;
+  let s = 0, j = -1;
+  for (let k = 0; k < days; k++) { const d = new Date(t0 + k * 864e5).toISOString().slice(0, 10); while (j + 1 < rows.length && rows[j + 1].date < d) j++; s += j < 0 ? base : rows[j].rate; }
+  return Math.round((s / days) * 1000) / 10;
+}
+/**
  * The primary numbers the programmes read, newest of each: feeds = { drill (/api/drill-series), rates (/api/rates-board), credit (/api/credit-board), vix ([{date,value}] FRED VIXCLS),
- * cbx (/api/cb-expectations), fedPath (/api/fed-path), g10 (/api/g10-rates) }. Returns facts [{ kind, key, value, date, horizon, src, ref? }].
+ * core (/api/core/cb-pricing; cbx, /api/cb-expectations, only when no core is passed), fedPath (/api/fed-path), g10 (/api/g10-rates) }. Returns facts [{ kind, key, value, date, horizon, src, ref? }].
  */
 export function feedFacts(feeds = {}) {
   const out = [], push = f => { const c = cleanFact(f); if (c) out.push(c); };
@@ -110,9 +128,15 @@ export function feedFacts(feeds = {}) {
   const sl = (feeds.rates?.slopes ?? []).find(x => x?.k === '2s10s'); if (sl && fin(sl.bp)) push({ kind: 'us_curve', key: '2s10s', value: sl.bp, date: sl.asOf, horizon: 'level', src: '/api/rates-board (FRED)' });
   const hy = (feeds.credit?.rows ?? []).find(r => /high yield/i.test(r?.label ?? '') && /US/.test(r?.label ?? '')); if (hy && fin(hy.oas)) push({ kind: 'hy_oas', key: 'US', value: hy.oas, date: hy.asOf, horizon: 'level', src: '/api/credit-board (FRED)' });
   const vx = Array.isArray(feeds.vix) ? feeds.vix.filter(p => fin(p?.value)).at(-1) : null; if (vx) push({ kind: 'vix', key: 'VIX', value: vx.value, date: vx.date, horizon: 'level', src: '/api/fredhistory (VIXCLS)' });
-  const usd = feeds.cbx?.banks?.USD;
+  const usd = feeds.cbx?.banks?.USD, core = feeds.core ? (feeds.core.data?.banks?.USD ?? null) : undefined;
   for (const w of (feeds.fedPath?.ok !== false ? feeds.fedPath?.windows ?? [] : []).slice(0, 3)) {
-    const ref = String(w?.ref ?? '').slice(0, 10), bp = zqWindowBp(usd?.rungs, ref);
+    const ref = String(w?.ref ?? '').slice(0, 10);
+    if (core !== undefined) {   // the core (since 2026-12-03); a core with no priced USD gives no fact, never the old rung
+      const bp = core?.status === 'priced' ? coreWindowBp(core.meetings, ref) : null;
+      if (bp != null) push({ kind: 'fed_path', key: `USD@${ref}`, ref, value: bp, date: String(core.source?.asOf ?? feeds.core.asOf ?? '').slice(0, 10), horizon: 'level', src: '/api/core/cb-pricing (core, ZQ meeting path), 3-month average from the meeting' });
+      continue;
+    }
+    const bp = zqWindowBp(usd?.rungs, ref);
     if (bp != null) push({ kind: 'fed_path', key: `USD@${ref}`, ref, value: bp, date: String(feeds.cbx?.asOf ?? '').slice(0, 10), horizon: 'level', src: '/api/cb-expectations (ZQ), 3-month average from the meeting' });
   }
   for (const r of feeds.g10?.rows ?? []) if (r?.ccy && r.ccy !== 'USD' && fin(r.short?.value) && r.short?.tenor === '2y') push({ kind: 'g10_2y', key: r.ccy, value: r.short.value, date: r.short.date, horizon: 'level', src: `/api/g10-rates (${String(r.src ?? '').slice(0, 40)})` });
@@ -197,7 +221,7 @@ export function checkFeeds(feeds, S, { now = Date.now() } = {}) {
 
 /**
  * POST-AIR: the facts a day's record spoke (helix/days/<date>.json runs[part].facts, plus the headline card's facts on older records) checked against the second sources.
- * A Fed fact spoken as a total ("about 70 basis points of hikes") takes the day's feed check for the ZQ strip (the two sources price different windows). feedCheck: checkFeeds() of the evening.
+ * A Fed fact spoken as a total ("about 70 basis points of hikes") takes the day's feed check for the priced Fed path (the two sources price different windows). feedCheck: checkFeeds() of the evening.
  * Returns { date, at, spoken: [...], counts, byFeed, feed: feedCheck summary, disputedFeeds: [feed ids] }.
  */
 export function checkRecord(record, S, { feedCheck = null, now = Date.now() } = {}) {
@@ -209,9 +233,9 @@ export function checkRecord(record, S, { feedCheck = null, now = Date.now() } = 
   const fedFeed = (feedCheck?.items ?? []).filter(x => x.kind === 'fed_path' && (x.outcome === 'agrees' || x.outcome === 'disagrees'));
   const spoken = facts.map(f => {
     if (f.kind === 'fed_path' && !f.ref && !String(f.key).includes('@')) {
-      if (!fedFeed.length) return { ...f, feed: FACT_KINDS.fed_path.feed, outcome: 'no second source', why: 'no window of the ZQ strip could be held against the Atlanta Fed tracker today' };
+      if (!fedFeed.length) return { ...f, feed: FACT_KINDS.fed_path.feed, outcome: 'no second source', why: 'no window of the priced Fed path could be held against the Atlanta Fed tracker today' };
       const bad = fedFeed.filter(x => x.outcome === 'disagrees');
-      return { ...f, feed: FACT_KINDS.fed_path.feed, outcome: bad.length ? 'disagrees' : 'agrees', why: bad.length ? `the ZQ strip disagrees with the Atlanta Fed tracker at ${bad.map(x => x.ref).join(', ')}` : `the ZQ strip agrees with the Atlanta Fed tracker at ${fedFeed.length} window(s)` };
+      return { ...f, feed: FACT_KINDS.fed_path.feed, outcome: bad.length ? 'disagrees' : 'agrees', why: bad.length ? `the priced Fed path disagrees with the Atlanta Fed tracker at ${bad.map(x => x.ref).join(', ')}` : `the priced Fed path agrees with the Atlanta Fed tracker at ${fedFeed.length} window(s)` };
     }
     return checkFact(f, S);
   }).filter(Boolean);

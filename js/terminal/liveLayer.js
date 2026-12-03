@@ -176,14 +176,15 @@ export function movedHtml(points) {
 /** A currency card's line: its strength since the open and its rank of 8. */
 export function ccyHtml(row, at) {
   if (!row) return '';
-  return `<div class="lv-row lv-sub" title="Live: the mean move since the open across this currency's pairs on the book, in u (base counts for, quote against). Updated ${E(hhmm(at))} London."><span class="lv-tag">NOW</span><b class="${cls(row.score)}">${sg(row.score)}u</b><span class="muted">today, in typical moves (u) · ${row.rank === 1 ? 'strongest' : row.rank === 8 ? 'weakest' : `${row.rank} of 8`} · ${row.pairs} pair${row.pairs === 1 ? '' : 's'}</span></div>`;
+  return `<div class="lv-row lv-sub" title="Live: this currency's strength since 00:00 London, in σ (normal moves for the time of day), one fit across the 28 pairs (the core, /api/core/ccy-strength today). Updated ${E(hhmm(at))} London."><span class="lv-tag">NOW</span><b class="${cls(row.score)}">${sg(row.score)}σ</b><span class="muted">today, in normal moves (σ) · ${row.rank === 1 ? 'strongest' : row.rank === 8 ? 'weakest' : `${row.rank} of 8`} · ${row.pairs} pair${row.pairs === 1 ? '' : 's'}</span></div>`;
 }
 
-/** The ranked strength strip: one bar per currency, strongest first. */
-export function stripHtml(rows, at) {
+/** The ranked strength strip: one bar per currency, strongest first. unit 'σ' = the live rows (core today, since 2026-12-03); 'u' = a stored day replayed from its paths. */
+export function stripHtml(rows, at, unit = 'σ') {
   if (!rows?.length) return '';
   const max = Math.max(0.25, ...rows.map(r => Math.abs(r.score)));
-  return `<div class="card lv-strip"><div class="ch"><span class="lbl">Currency strength today · live</span><span class="r muted">since the open, in u across each currency's pairs · ${E(hhmm(at))} London</span></div>
+  const how = unit === 'u' ? 'since the open, in u across each currency\'s pairs' : 'since 00:00 London, in σ (normal moves), one fit across 28 pairs';
+  return `<div class="card lv-strip"><div class="ch"><span class="lbl">Currency strength today · live</span><span class="r muted">${how} · ${E(hhmm(at))} London</span></div>
 <div class="lv-bars">${rows.map(r => `<div class="lv-bar" data-ccy="${E(r.ccy)}"><span class="mono">${E(r.ccy)}</span><span class="lv-track"><i class="${r.score >= 0 ? 'up' : 'dn'}" style="${r.score >= 0 ? 'left:50%' : `left:${50 - (Math.abs(r.score) / max) * 50}%`};width:${(Math.abs(r.score) / max) * 50}%"></i></span><b class="mono ${cls(r.score)}">${sg(r.score)}</b></div>`).join('')}</div>
 <p class="muted" style="margin:6px 0 0;font-size:11.5px">What the day has done, not what it will do.</p></div>`;
 }
@@ -251,7 +252,7 @@ function replayFrameHtml(day, t) {
   const r = replayAt(day, t), movers = Object.entries(r.markets).filter(([, m]) => fin(m.nowU)).sort((a, b) => Math.abs(b[1].nowU) - Math.abs(a[1].nowU)).slice(0, 10);
   const tape = (day.tape?.history ?? []).filter(h => Date.parse(h.at) <= t).at(-1);
   const prints = (day.reactions ?? []).filter(x => x.ms <= t).slice(0, 5);
-  return `<p style="margin:6px 0"><b class="mono">${hhmm(new Date(t).toISOString())}</b> London${tape ? ` · tape <b class="${tape.label === 'risk-on' ? 'up' : tape.label === 'risk-off' ? 'dn' : ''}">${E(tape.label)}</b>` : ''}</p>${stripHtml(r.ccy, new Date(t).toISOString())}
+  return `<p style="margin:6px 0"><b class="mono">${hhmm(new Date(t).toISOString())}</b> London${tape ? ` · tape <b class="${tape.label === 'risk-on' ? 'up' : tape.label === 'risk-off' ? 'dn' : ''}">${E(tape.label)}</b>` : ''}</p>${stripHtml(r.ccy, new Date(t).toISOString(), 'u')}
 <div class="lbl" style="margin-top:8px">Biggest moves so far</div><div class="drv">${movers.map(([n, m]) => `<span>${E(n)} <b class="${cls(m.nowU)}">${sg(m.nowU)}u</b></span>`).join('') || '<span class="muted">none yet</span>'}</div>
 ${prints.length ? `<div class="lbl" style="margin-top:8px">Prints so far</div><div class="drv">${prints.map(p => `<span>${E(p.ccy)} ${E(p.event)}${fin(p.m15) ? ` <b class="${cls(p.m15)}">${sg(p.m15)}u</b> at 15m` : ''}</span>`).join('')}</div>` : ''}`;
 }

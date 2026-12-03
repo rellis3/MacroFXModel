@@ -208,8 +208,8 @@ test('single voice: the summary row\'s 12-month path is the panel\'s number (BoE
   const gbp = r.find(x => x.ccy === 'GBP');
   assert.equal(gbp.m12, 64); assert.equal(P.banks.find(b => b.ccy === 'GBP').m12.bp, 64);
   assert.match(gbp.m12Source, /Bank of England OIS curve/);
-  // no 12-month figure on the panel (the RBNZ): the old source stays, and says so
+  // no 12-month figure on the panel (the RBNZ): a dash since the core brain switch (2026-12-03); the /api/cb-expectations rung is no longer read
   const nzd = r.find(x => x.ccy === 'NZD');
-  assert.equal(nzd.m12, -20); assert.match(nzd.m12Source, /cb-expectations/);
+  assert.equal(nzd.m12, null); assert.equal(nzd.m12Source, null);
   assert.match(summaryHtml(r), /title="meeting by meeting, by the 2027-11-04 meeting \(Bank of England OIS curve/);
 });

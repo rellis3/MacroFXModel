@@ -27,6 +27,7 @@ import { resolveKey, pipSize, priceDigits } from './instrumentRegistry.js';
 import { S as IX } from './state.js';
 import { PAIRS } from './config.js';
 import { calculateTierScores } from './macro.js';
+import { deskOcFromCore } from './core/ccyStrength.js';   // the strength card reads the core today window (2026-12-03)
 // JPY/CAD/CHF feed rows are in USD-pair terms (positive = long USDJPY; js/cotState.js), so name them as the pair.
 const cotName = c => ['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : (c.label || c.sym);
 
@@ -35,6 +36,7 @@ const cotName = c => ['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : (c.
 const S = {
   forecast: null,      // /api/vol-forecast
   live: null,          // /api/vol-forecast/live
+  ccyCore: null,       // /api/core/ccy-strength (the strength card's today window, since 2026-12-03)
   brief: null,         // /api/daily-brief
   cones: null,         // /api/forecast-path/summary .pairs
   hmm5: null, hmm1h: null,
@@ -488,7 +490,8 @@ function renderExceptions() {
   if (cs && cs.exposure < 1) items.push({ cls: cs.exposure === 0 ? 'c-red' : 'c-amber', txt: `Credit stress: CSI ${fmt(cs.csi, 2)}σ → exposure tier ${cs.exposure} (${cs.date})` });
 
   for (const c of (S.cot?.instruments || [])) {
-    if (Math.abs(c.specZ ?? 0) >= 2) items.push({ cls: 'c-blue', txt: `COT extreme: ${cotName(c)} spec ${c.specZ > 0 ? 'long' : 'short'} z ${fmt(c.specZ, 1)} (pct ${fmt(c.specPct, 0)}) — ${c.reportDate}` });
+    // one scale (owner 2026-12-03): z and percentile of net as a share of open interest; the raw contract-count read is retired
+    if (Math.abs(c.specShareZ ?? 0) >= 2) items.push({ cls: 'c-blue', txt: `COT extreme: ${cotName(c)} spec ${c.specShareZ > 0 ? 'long' : 'short'} z ${fmt(c.specShareZ, 1)} (pct ${fmt(c.specSharePct, 0)}, share of OI) — ${c.reportDate}` });
   }
 
   const ev = Array.isArray(S.events) ? S.events : [];
@@ -512,21 +515,11 @@ function renderExceptions() {
 
 /* ─────────────── G½. macro tier scores + currency strength ─────────────── */
 
-// Today's currency strength, derived from the session tracker's open→current
-// moves (S.live): for pair XXXYYY moving +0.3%, XXX gets +0.3 and YYY −0.3;
-// average per currency across its pairs. Display arithmetic only — no new math.
-function currencyStrength() {
-  const acc = {};
-  for (const [name, lv] of Object.entries(S.live?.instruments || {})) {
-    if (!/^[A-Z]{6}$/.test(name) || lv?.error || !Number.isFinite(lv?.oc)) continue;
-    const base = name.slice(0, 3), quote = name.slice(3);
-    (acc[base] ??= { sum: 0, n: 0 }); acc[base].sum += lv.oc; acc[base].n++;
-    (acc[quote] ??= { sum: 0, n: 0 }); acc[quote].sum -= lv.oc; acc[quote].n++;
-  }
-  return Object.entries(acc).filter(([, v]) => v.n >= 2)
-    .map(([cur, v]) => ({ cur, avg: v.sum / v.n, n: v.n }))
-    .sort((a, b) => b.avg - a.avg);
-}
+// Today's currency strength (core brain switch, owner 2026-12-03): the core's TODAY window (/api/core/ccy-strength, since 00:00 London, one weighted fit
+// across the 28 pairs). Same rows as before, { cur, avg (%), n }: avg = the core's pct (score × the window's unitPct, ≈ the currency's log % move against the
+// basket; was the mean % open-to-now move across its pairs in the vol tracker), n = the window's fitted pairs × 2 ÷ 8. No core = no card (no fallback).
+// The old mean-% maths lives on only in the core compare (js/core/ccyStrength.js deskOcRows); the mapping is js/core/ccyStrength.js deskOcFromCore (tested there).
+function currencyStrength() { return deskOcFromCore(S.ccyCore); }
 
 function strengthCard() {
   const rows = currencyStrength();
@@ -536,13 +529,13 @@ function strengthCard() {
     const w = Math.abs(r.avg) / maxAbs * 50;
     const note = i === 0 ? 'strongest today' : i === rows.length - 1 ? 'weakest today' : '';
     return `<tr><td><b>${esc(r.cur)}</b></td>
-      <td><div class="zbar" title="average of today's %-moves across its ${r.n} pairs"><div class="zbar-f ${r.avg >= 0 ? 'zb-pos' : 'zb-neg'}" style="${r.avg >= 0 ? 'left:50%' : 'right:50%'};width:${w.toFixed(0)}%"></div></div></td>
+      <td><div class="zbar" title="% move against the basket since 00:00 London (one fit across ${r.n * 4} pairs; the core today window)"><div class="zbar-f ${r.avg >= 0 ? 'zb-pos' : 'zb-neg'}" style="${r.avg >= 0 ? 'left:50%' : 'right:50%'};width:${w.toFixed(0)}%"></div></div></td>
       <td class="num ${r.avg > 0 ? 'pos' : 'neg'}">${(r.avg > 0 ? '+' : '') + fmt(r.avg)}%</td>
       <td class="dim sm">${note}</td></tr>`;
   }).join('');
   return `<div class="card"><div class="card-hd">Currency strength today ${TRUST.ctx}</div>
     <div class="scroll"><table class="tbl sm"><tbody>${body}</tbody></table></div>
-    <div class="dim sm pad">= each currency's average % move across its pairs since the session open (from the live session tracker). A quick "who's bid, who's offered" read — not a signal.</div></div>`;
+    <div class="dim sm pad">= each currency's % move against the basket since 00:00 London (one fit across the 28 pairs, the core strength store). A quick "who's bid, who's offered" read — not a signal.</div></div>`;
 }
 
 // Plain-English verdict from the tier total — same thresholds index.html uses
@@ -655,8 +648,8 @@ function renderContext() {
     cards.push(`<div class="card"><div class="card-hd">COT positioning ${TRUST.ctx} <span class="dim sm">${esc(S.cot.reportDate || '')}</span>
       <a class="dim sm" href="cot-extremes.html" target="_blank">↗</a></div>
       <table class="tbl sm"><tbody>${fx.map(c => `<tr><td class="dim">${esc(cotName(c))}</td>
-        <td><div class="pbar" title="spec percentile ${fmt(c.specPct, 0)} · z ${fmt(c.specZ, 1)}"><div class="pbar-f ${c.specPct >= 85 ? 'ub-over' : c.specPct <= 15 ? 'ub-hot' : 'ub-ok'}" style="width:${Math.max(2, Math.min(100, c.specPct ?? 0)).toFixed(0)}%"></div></div></td>
-        <td class="num">${fmt(c.specPct, 0)}</td></tr>`).join('')}</tbody></table></div>`);
+        <td><div class="pbar" title="spec percentile, net as a share of open interest ${fmt(c.specSharePct, 0)} · z ${fmt(c.specShareZ, 1)}"><div class="pbar-f ${c.specSharePct >= 85 ? 'ub-over' : c.specSharePct <= 15 ? 'ub-hot' : 'ub-ok'}" style="width:${Math.max(2, Math.min(100, c.specSharePct ?? 0)).toFixed(0)}%"></div></div></td>
+        <td class="num">${fmt(c.specSharePct, 0)}</td></tr>`).join('')}</tbody></table></div>`);
   }
 
   const sn = S.sentiment;
@@ -685,11 +678,12 @@ function renderContext() {
 
 async function loadFast() {   // 60s cadence — the live read
   const names = () => Object.keys(S.forecast?.instruments || {}).map(n => n.toLowerCase()).join(',');
-  [S.live, S.monitor, S.hmm5, S.hmm1h] = await Promise.all([
+  [S.live, S.monitor, S.hmm5, S.hmm1h, S.ccyCore] = await Promise.all([
     safe(j('/api/vol-forecast/live')),
     safe(j('/api/monitor/status')),
     safe(j('/api/hmm5m-v2')),
     safe(j('/api/hmm1h-v2')),
+    safe(j('/api/core/ccy-strength')),
   ]);
   if (S.forecast?.instruments) S.cones = (await safe(j(`/api/forecast-path/summary?pairs=${names()}`)))?.pairs ?? S.cones;
   renderWeather(); renderBoard(); renderExceptions();

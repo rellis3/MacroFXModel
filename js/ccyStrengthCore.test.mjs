@@ -228,3 +228,136 @@ test('a window that starts three hours after the reopen is untouched (no anchor 
   assert.equal(p.horizons['1D'].available, true);
   assert.equal(p.horizons['1D'].sinceClose, undefined, 'three hours after the reopen the 1D window has a price of its own');
 });
+
+// ── the session-anchored windows (core brain only; buildStrength does not call these) ──
+import { usDst, ukDst, nyRollTs, fxDayOpenTs, londonOpenTs, londonMidnightTs, sessionProfile, varShare, buildAnchored, ANCHORS } from './ccyStrengthCore.js';
+import { etToMs } from './marketCalendars.js';
+
+test('the 17:00 New York roll and 08:00 London follow daylight time by rule (checked against Intl for 2026-2027, every day)', () => {
+  const ldnHm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  for (let t = Date.parse('2026-01-02T12:00:00Z'); t < Date.parse('2027-12-30T12:00:00Z'); t += 24 * H) {
+    const date = new Date(t).toISOString().slice(0, 10), five = etToMs(date, 17);
+    assert.equal(nyRollTs(five), five, `17:00 New York on ${date}`);
+    assert.equal(nyRollTs(five - 1), etToMs(new Date(t - 24 * H).toISOString().slice(0, 10), 17), `the minute before is the previous day's roll (${date})`);
+    assert.equal(ldnHm.format(new Date(londonOpenTs(five))), '08:00', `08:00 London after the ${date} roll`);
+  }
+  assert.equal(usDst(Date.parse('2026-07-01T12:00:00Z')), true); assert.equal(usDst(Date.parse('2026-12-01T12:00:00Z')), false);
+  assert.equal(ukDst(Date.parse('2026-07-01T12:00:00Z')), true); assert.equal(ukDst(Date.parse('2026-12-01T12:00:00Z')), false);
+});
+
+test('the FX day: weekdays from the 17:00 New York roll, the weekend belongs to Friday, Monday starts at the Sunday reopen', () => {
+  assert.equal(new Date(fxDayOpenTs(Date.parse('2026-12-02T14:00:00Z'))).toISOString(), '2026-12-01T22:00:00.000Z', 'Wednesday afternoon: Tuesday 17:00 New York (winter)');
+  assert.equal(new Date(fxDayOpenTs(Date.parse('2026-12-02T23:52:00Z'))).toISOString(), '2026-12-02T22:00:00.000Z', 'after the roll the new FX day has begun');
+  assert.equal(new Date(fxDayOpenTs(Date.parse('2026-12-05T12:00:00Z'))).toISOString(), '2026-12-03T22:00:00.000Z', 'Saturday: Friday\'s FX day (opened Thursday 17:00)');
+  assert.equal(new Date(fxDayOpenTs(Date.parse('2026-12-07T09:00:00Z'))).toISOString(), '2026-12-06T22:00:00.000Z', 'Monday: the Sunday reopen');
+  assert.equal(new Date(fxDayOpenTs(Date.parse('2026-07-08T09:00:00Z'))).toISOString(), '2026-07-07T21:00:00.000Z', 'summer: 21:00 UTC');
+  assert.equal(new Date(londonOpenTs(Date.parse('2026-12-01T22:00:00Z'))).toISOString(), '2026-12-02T08:00:00.000Z');
+  assert.equal(new Date(londonOpenTs(Date.parse('2026-07-07T21:00:00Z'))).toISOString(), '2026-07-08T07:00:00.000Z');
+  assert.equal(new Date(londonOpenTs(Date.parse('2026-03-16T21:00:00Z'))).toISOString(), '2026-03-17T08:00:00.000Z', 'US on daylight time, UK not yet: 08:00 London is 11 h after the roll');
+});
+
+test('00:00 London follows UK daylight time by rule (checked against Intl for 2026-2027, every hour)', () => {
+  const ldn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' });
+  for (let t = Date.parse('2026-01-01T00:30:00Z'); t < Date.parse('2027-12-31T00:00:00Z'); t += 3 * H + 17 * 60e3) {
+    const m = londonMidnightTs(t);
+    assert.ok(m <= t && t - m < 25 * H, `within a London day before (25 h on the autumn change day) (${new Date(t).toISOString()})`);
+    assert.match(ldn.format(new Date(m)), /00:00$/, `00:00 London (${new Date(t).toISOString()})`);
+    assert.equal(ldn.format(new Date(m)).slice(0, 10), ldn.format(new Date(t)).slice(0, 10), `the same London date (${new Date(t).toISOString()})`);
+  }
+  assert.equal(new Date(londonMidnightTs(Date.parse('2026-07-08T09:00:00Z'))).toISOString(), '2026-07-07T23:00:00.000Z', 'summer: 23:00 UTC the day before');
+  assert.equal(new Date(londonMidnightTs(Date.parse('2026-07-07T23:00:00Z'))).toISOString(), '2026-07-07T23:00:00.000Z', 'at the instant itself');
+  assert.equal(new Date(londonMidnightTs(Date.parse('2026-12-02T23:59:00Z'))).toISOString(), '2026-12-02T00:00:00.000Z');
+});
+
+test('varShare: uniform profile is plain elapsed/24; a seasonal one weights the busy hours; capped at a full day', () => {
+  const flat = Array(24).fill(1 / 24);
+  assert.ok(Math.abs(varShare(flat, 0, 6) - 0.25) < 1e-12);
+  assert.ok(Math.abs(varShare(flat, 10, 30) - 1) < 1e-12);
+  const busy = Array.from({ length: 24 }, (_, k) => (k >= 10 && k < 19 ? 3 : 1)), tot = busy.reduce((a, b) => a + b, 0), sh = busy.map(x => x / tot);
+  assert.ok(Math.abs(varShare(sh, 0, 1.5) - 1.5 / tot) < 1e-12, 'linear within the hour');
+  assert.ok(varShare(sh, 10, 2) > 2 * varShare(sh, 0, 2), 'two London hours carry three times the variance of two Asian hours');
+  assert.ok(Math.abs(varShare(sh, 22, 4) - (sh[22] + sh[23] + sh[0] + sh[1])) < 1e-12, 'wraps past the roll');
+});
+
+// hourly / five-minute / daily bars on real clock times: a seasonal wobble (big in London and New York hours, small in Asia), flat before `t0`, then a
+// linear trend to `truth` by `now`. log price of base_quote = strength(base) − strength(quote).
+function anchoredBars(truth, t0, now) {
+  const out = {}, slot = t => Math.floor((t - nyRollTs(t)) / H), amp = t => (slot(t) >= 9 && slot(t) < 20 ? 3 : 1);
+  for (const pair of PAIRS) {
+    const [b, q] = pair.split('_'), size = pair.includes('JPY') ? 150 : 1.2, diff = (truth[b] ?? 0) - (truth[q] ?? 0);
+    const px = (t, i, step) => size * Math.exp(0.0004 * amp(t) * Math.sin(i * 2.3 + pair.length) * Math.sqrt(step / H) + (t + step > t0 ? 0.002 * diff * Math.min(1, (t + step - t0) / (now - t0)) : 0));
+    const mk = (step, n) => { const a = []; for (let t = Math.floor(now / step) * step - n * step, i = 0; t < now; t += step, i++) if (fxWeekOpenT(t)) a.push({ t, c: px(t, i, step) }); return a.filter(x => x.t + step <= now); };
+    out[pair] = { m5: mk(300e3, 100), h1: mk(H, 900).slice(-600), d: mk(24 * H, 260) };
+  }
+  return out;
+}
+// the December weekly closure by arithmetic (Friday 22:00 UTC to Sunday 22:00 UTC): calling the Intl-based clock per synthetic bar is far too slow
+const fxWeekOpenT = t => { const d = new Date(t), dow = d.getUTCDay(), h = d.getUTCHours(); return !(dow === 6 || (dow === 5 && h >= 22) || (dow === 0 && h < 22)); };
+
+test('buildAnchored: the same fit since 17:00 New York and since 08:00 London, seasonal unit, ranks recovered', () => {
+  const now = Date.parse('2026-12-02T14:00:00Z'), t0 = Date.parse('2026-12-02T08:00:00Z');
+  const truth = { USD: 1, EUR: -1, GBP: 0.4, JPY: -0.6, CHF: 0, CAD: 0.2, AUD: -0.3, NZD: 0.3 };
+  const p = buildAnchored({ bars: anchoredBars(truth, t0, now), now });
+  assert.equal(p.ok, true); assert.equal(p.profile.basis, 'seasonal'); assert.equal(p.profile.pairs, 28);
+  assert.ok(Math.abs(p.profile.share.reduce((a, b) => a + b, 0) - 1) < 1e-3);
+  assert.ok(p.profile.share[12] > 2 * p.profile.share[3], 'a London hour carries more variance than an Asian hour');
+  const fx = p.windows.FXDAY, ld = p.windows.LONDON;
+  assert.equal(fx.available, true); assert.equal(fx.anchor, '2026-12-01T22:00:00.000Z'); assert.equal(fx.elapsedH, 16);
+  assert.equal(ld.available, true); assert.equal(ld.anchor, '2026-12-02T08:00:00.000Z'); assert.equal(ld.elapsedH, 6);
+  assert.ok(fx.varShare > ld.varShare && ld.varShare > 6 / 24, 'six London hours are more than a quarter of the day\'s variance');
+  for (const w of [fx, ld]) {
+    assert.equal(w.pairs, 28); assert.equal(w.unitBasis, 'seasonal');
+    assert.deepEqual([w.leader, w.laggard], ['USD', 'EUR']);
+    assert.ok(Math.abs(w.scores.reduce((a, s) => a + s.score, 0)) < 0.05, 'sums to zero');
+  }
+  assert.deepEqual(ANCHORS.map(a => a.key), ['FXDAY', 'LONDON', 'TODAY']);
+  const td = p.windows.TODAY;
+  assert.equal(td.available, true); assert.equal(td.anchor, '2026-12-02T00:00:00.000Z'); assert.equal(td.elapsedH, 14); assert.equal(td.unitBasis, 'seasonal');
+  assert.deepEqual([td.leader, td.laggard], ['USD', 'EUR']);
+  assert.ok(td.varShare < fx.varShare && td.varShare > ld.varShare, 'since midnight covers less of the day than since the roll, more than since 08:00');
+});
+
+test('buildAnchored: before 08:00 London the London window is not open yet; the FX day is', () => {
+  const now = Date.parse('2026-12-02T05:00:00Z'), p = buildAnchored({ bars: anchoredBars({ USD: 1, EUR: -1 }, Date.parse('2026-12-01T22:00:00Z'), now), now });
+  assert.equal(p.windows.FXDAY.available, true); assert.equal(p.windows.FXDAY.elapsedH, 7);
+  assert.equal(p.windows.LONDON.available, false); assert.match(p.windows.LONDON.reason, /London has not opened yet/);
+});
+
+test('buildAnchored TODAY: between 22:00 and 00:00 London it still runs from 00:00 London, across the 17:00 New York roll', () => {
+  const now = Date.parse('2026-12-02T23:00:00Z'), p = buildAnchored({ bars: anchoredBars({ GBP: 1, JPY: -1 }, Date.parse('2026-12-02T08:00:00Z'), now), now });
+  assert.equal(p.windows.FXDAY.anchor, '2026-12-02T22:00:00.000Z', 'the FX day has rolled');
+  const td = p.windows.TODAY;
+  assert.equal(td.available, true); assert.equal(td.anchor, '2026-12-02T00:00:00.000Z'); assert.equal(td.elapsedH, 23); assert.ok(td.varShare > 0.9 && td.varShare <= 1);
+  assert.deepEqual([td.leader, td.laggard], ['GBP', 'JPY']);
+});
+
+test('buildAnchored TODAY on a Sunday evening: 00:00 London fell in the closure, so the Friday close is the start price and the unit counts from the reopen', () => {
+  const now = Date.parse('2026-12-06T23:30:00Z'), p = buildAnchored({ bars: anchoredBars({ JPY: 1, USD: -1 }, Date.parse('2026-12-06T22:00:00Z'), now), now });
+  const td = p.windows.TODAY;
+  assert.equal(td.available, true); assert.equal(td.anchor, '2026-12-06T00:00:00.000Z'); assert.equal(td.sinceClose, true); assert.match(td.note, /00:00 London fell inside the weekly closure/);
+  assert.equal(td.leader, 'JPY');
+  assert.ok(td.varShare < 0.15, `only the 90 minutes since the reopen count as variance time (${td.varShare})`);
+});
+
+test('buildAnchored: Monday morning runs from the Sunday reopen, with the Friday close as the start price', () => {
+  const now = Date.parse('2026-12-07T06:00:00Z'), p = buildAnchored({ bars: anchoredBars({ JPY: 1, USD: -1 }, Date.parse('2026-12-06T22:00:00Z'), now), now });
+  const fx = p.windows.FXDAY;
+  assert.equal(fx.available, true); assert.equal(fx.anchor, '2026-12-06T22:00:00.000Z'); assert.equal(fx.sinceClose, true); assert.equal(fx.leader, 'JPY');
+});
+
+test('buildAnchored: no hourly history -> the window falls back to square-root-of-time, and says so; no bars -> not ok', () => {
+  const now = Date.parse('2026-12-02T14:00:00Z'), bars = anchoredBars({ USD: 1, EUR: -1 }, Date.parse('2026-12-02T08:00:00Z'), now);
+  for (const p of Object.keys(bars)) bars[p].h1 = bars[p].h1.slice(-40);   // too thin for the profile (and for the 08:00 price, which the 5-minute bars still hold)
+  const p = buildAnchored({ bars, now });
+  assert.equal(p.profile.basis, 'sqrt-time'); assert.equal(p.windows.LONDON.unitBasis, 'sqrt-time'); assert.equal(p.windows.LONDON.varShare, 0.25);
+  assert.equal(buildAnchored({ bars: {}, now }).ok, false);
+  assert.equal(sessionProfile({}), null);
+});
+
+test('the feed exposes its bars for the core without a second pull', async () => {
+  let calls = 0;
+  const feed = makeStrengthFeed(async () => { calls++; return [{ time: '2026-12-02T13:00:00Z', close: 1.1 }]; }, { now: () => Date.parse('2026-12-02T14:00:00Z') });
+  await feed.get(); const n = calls, b = feed.bars();
+  assert.equal(calls, n, 'bars() fetches nothing');
+  assert.equal(Object.keys(b).length, 28); assert.equal(b.EUR_USD.h1[0].c, 1.1); assert.ok(Array.isArray(b.EUR_USD.m5) && Array.isArray(b.EUR_USD.d));
+});

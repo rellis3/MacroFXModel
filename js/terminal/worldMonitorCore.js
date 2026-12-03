@@ -25,9 +25,9 @@ export const OANDA_OF = {
   GOLD: 'XAU_USD', SILVER: 'XAG_USD', WTI: 'WTICO_USD', BRENT: 'BCO_USD', COPPER: 'XCU_USD', NATGAS: 'NATGAS_USD',
   EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_JPY', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF', USDSEK: 'USD_SEK',
 };
-/** The yield rows: /api/global-yields carries the UK 5y in the 2y slot (the Bank of England publishes no 2y nominal par yield on the free path), so it is labelled 5y. */
+/** The yield rows. Every 2y is the core 2y store's since 2026-12-03 (/api/global-yields), so the UK row is a true 2y (BoE GLC; until then the 5y par, labelled 5y). */
 export const YIELDS = [
-  ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y'], ['GBP', 'UK', 'Gilt', '5y', '10y'],
+  ['USD', 'US', 'Treasury', '2y', '10y'], ['EUR', 'Germany', 'Bund', '2y', '10y'], ['GBP', 'UK', 'Gilt', '2y', '10y'],
   ['JPY', 'Japan', 'JGB', '2y', '10y'], ['CAD', 'Canada', 'GoC', '2y', '10y'], ['AUD', 'Australia', 'ACGB', '2y', '10y'],
 ];
 export const STALE_AFTER = { oanda: 0, yields: 2, broad: 7, dxy: 0 };

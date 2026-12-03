@@ -205,7 +205,9 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
       macroScore: scRow[c]?.composite ?? null, macroStale: Object.entries(D['macro-scorecard']?.staleDims ?? {}).flatMap(([dim, v]) => v.filter(x => x.ccy === c).map(x => `${dim} ${x.ageDays}d`)),
       surprise: es[c] ? { score: es[c].score, stale: !!es[c].staleOnly, lastAsOf: es[c].lastAsOf } : null,
       cb: cb[c] ? { score: cb[c].score, regime: cb[c].regime, meeting: cb[c].meetingDate } : null,
-      cot: cotRow ? { specPct: pctToCcyTerms(c, cotRow.specPct), z: toCcyTerms(c, cotRow.specShareZ) } : null,
+      // ONE SCALE (owner 2026-12-03): the share-of-open-interest percentile, currency terms = the core COT store's pct
+      // (js/core/cot.js). Was `specPct` (the retired raw contract-count rank); renamed so a stored read says which scale it holds.
+      cot: cotRow ? { pct: pctToCcyTerms(c, cotRow.specSharePct), z: toCcyTerms(c, cotRow.specShareZ), basis: 'share of OI' } : null,
       realYield: ry[c]?.latestReal ?? null, curveSlope: yc[c]?.latestSlope ?? null,
       // oriented: + = the short-rate spread favours THIS currency (the raw z is the pair's, US minus foreign)
       spreadZ: y ? +(y.z * (y.inverted ? -1 : 1) * (GR_PAIRS[pairKey][0] === c ? 1 : -1)).toFixed(2) : null, trend: trend[c] ?? null,
@@ -260,7 +262,8 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     cr?.hook ? `Chain read: ${cr.hook}` : null,
     ...(cr?.stories ?? []).map(s => `Story: ${s.name} (${s.status}).`),
     D['morning-brief']?.analysis?.headline ? `Brief: ${D['morning-brief'].analysis.headline}` : null,
-    ...((D['cot-extremes']?.instruments ?? []).filter(c => c.specPct >= 95 || c.specPct <= 5).map(c => `COT extreme: ${['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : c.label} specs at the ${c.specPct}th percentile (context; COT direction is a banked null).`)),
+    // the 95/5 alert, on the one scale (share of OI percentile, owner 2026-12-03; was the raw contract-count specPct)
+    ...((D['cot-extremes']?.instruments ?? []).filter(c => c.specSharePct != null && (c.specSharePct >= 95 || c.specSharePct <= 5)).map(c => `COT extreme: ${['JPY', 'CAD', 'CHF'].includes(c.sym) ? 'USD' + c.sym : c.label} specs at the ${c.specSharePct}th percentile of net as a share of open interest (context; COT direction is a banked null).`)),
     mrfx?.policy ? `Front end: 2Y ${mrfx.policy.twoYear}% vs policy ${mrfx.policy.policyRate}%, ${mrfx.policy.movesPriced} ${mrfx.policy.direction} priced.` : null,
   ].filter(Boolean);
 

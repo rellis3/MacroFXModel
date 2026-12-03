@@ -9,45 +9,36 @@
 //                   (floored at 25bp, capped at 200bp; anything past the cap is clamped and labelled "capped"). Colour by direction (up token = hike,
 //                   dn token = cut, neutral when under 2bp) AND the step direction itself (a riser up or down) as the second cue. A faint curtain
 //                   fills between the rail and the staircase so the area reads at a glance.
-//   ghost           a faint dashed staircase: the same path from the earlier snapshot the feed carries (4 weeks ago for the strips and the Fed, 1 month
-//                   for the BoE curve), so you can see how pricing moved.
+//   ghost           a faint dashed staircase: the same path a week ago (the core store's week change per meeting; until 2026-12-02 it was
+//                   4 weeks ago for the strips and the Fed, 1 month for the BoE curve), so you can see how pricing moved.
 //   labels          the next meeting's step on each lane ("-18bp, 72% of a cut priced"), only where they fit (collision-avoided); a click on a lane head
 //                   focuses it: the camera flies along that lane, the others dim, and every meeting on it is labelled.
-// DATA  /api/cb-expectations (IBKR short-rate futures strips + policy rates), /api/fed-path (ZQ per-FOMC path), /api/cb-path/boe (Bank of England OIS);
-//       meeting calendars from js/*Calendar.js and js/cbMeetingPath.js. The maths (strip -> per-meeting steps, sorting, scale, label placement, the
-//       spoken line) lives in js/terminal/ratePathsCore.js. A 10-minute cache; any feed that fails is simply left out and its lane says so in words.
+// DATA  CORE BRAIN (2026-12-03): /api/core/cb-pricing, the core central-bank pricing store (js/core/cbPricing.js), one feed for every bank's meetings
+//       (ratePathsCore.lanesFromCore). Until 2026-12-02 the lanes were solved here from /api/cb-expectations strips, /api/fed-path (ZQ) and
+//       /api/cb-path/boe (ratePathsCore.buildLanes, still exported for the core's comparison). The ghost is now the path a week ago (the core's week
+//       change). Sorting, scale, label placement and the spoken line live in js/terminal/ratePathsCore.js. A 10-minute cache; the core down = no lanes.
 // DESCRIPTION ONLY: market pricing at each meeting, never a forecast of what a bank will do, never a signal.
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView } from './jarvisGL.js';
-import { buildLanes, heightOf, depthOf, monthTicks, placeLabels, stepWords, bpText, dateLabel, ratePathsScript, ratePathsFacts, showAct } from './ratePathsCore.js';
-import { FOMC_MEETINGS } from '../fomcCalendar.js';
-import { ECB_MEETINGS } from '../ecbCalendar.js';
-import { BOE_MEETINGS } from '../boeCalendar.js';
-import { BOJ_MEETINGS } from '../bojCalendar.js';
-import { SNB_MEETINGS } from '../snbCalendar.js';
-import { BOC_MEETINGS } from '../bocCalendar.js';
-import { RBA_MEETINGS } from '../rbaCalendar.js';
-import { RBNZ_MEETINGS } from '../rbnzCalendar.js';
-import { MEETINGS as STRIP_CAL } from '../cbMeetingPath.js';
+import { lanesFromCore, heightOf, depthOf, monthTicks, placeLabels, stepWords, bpText, dateLabel, ratePathsScript, ratePathsFacts, showAct } from './ratePathsCore.js';
 
 const ID = 'cbpaths', TTL = 10 * 60_000, DEPTH = 10, SP = 1.3, HU = 2.1, Z0 = 0.45;
-const CALS = { fomc: FOMC_MEETINGS, ecb: [...ECB_MEETINGS, ...(STRIP_CAL.EUR?.dates ?? [])], boe: [...BOE_MEETINGS, ...(STRIP_CAL.GBP?.dates ?? [])], boj: [...BOJ_MEETINGS, ...(STRIP_CAL.JPY?.dates ?? [])], snb: SNB_MEETINGS, boc: BOC_MEETINGS, rba: RBA_MEETINGS, rbnz: RBNZ_MEETINGS };
 const S = { model: null, status: 'idle', at: 0, busy: null, focus: null, focusT: 0, showP: -1, showAt: 0, builtFor: null, spin: null };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fin = Number.isFinite;
 const HEAD_TRIES = [0, 1, 2, -1, 3, -2];
 const BOX = Array.from({ length: 64 }, () => ({ x: 0, y: 0, w: 0, h: 0, pri: 0, ok: false, text: '', sub: '', col: '', ax: 0, ay: 0, kind: '', rec: null })), ORD = [], KEPT = [];
 
-/** Read the three feeds once per ten minutes. Never throws; S.status is 'loading' | 'ok' | 'empty' | 'fail'. */
+/** Read the core pricing store once per ten minutes. Never throws; S.status is 'loading' | 'ok' | 'empty' | 'fail'. */
 export function loadPaths(api, force) {
   if (S.busy) return S.busy; if (S.model && !force && Date.now() - S.at < TTL) return Promise.resolve(S.model);
   S.status = S.model ? S.status : 'loading';
   S.busy = (async () => {
     const ok = u => Promise.resolve().then(() => api.jf(u)).catch(() => null);
-    const [cbx, fed, boe] = await Promise.all([ok('/api/cb-expectations'), ok('/api/fed-path'), ok('/api/cb-path/boe')]);
-    let m = null; try { m = buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars: CALS, now: Date.now() }); } catch (e) { m = null; }
+    const core = await ok('/api/core/cb-pricing');
+    let m = null; try { m = lanesFromCore(core?.ok ? core.data?.banks ?? null : null, { now: Date.now(), asOf: core?.asOf ?? null }); } catch (e) { m = null; }
     if (m?.dropped?.length) console.warn('[rate paths] rungs dropped by the sanity guard', m.dropped);
-    if (m?.lanes?.length) { S.model = m; S.status = 'ok'; } else if (!S.model) S.status = (cbx || fed || boe) ? 'empty' : 'fail';
+    if (m?.lanes?.length) { S.model = m; S.status = 'ok'; } else if (!S.model) S.status = core ? 'empty' : 'fail';
     S.at = Date.now(); S.busy = null; return S.model;
   })();
   return S.busy;

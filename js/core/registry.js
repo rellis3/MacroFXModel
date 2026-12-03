@@ -1,0 +1,157 @@
+// js/core/registry.js: THE CORE BRAIN CONTRACT. The one list of layers, datasets and the shape every core answer takes.
+// Living tracker for humans: plans/CORE_BRAIN_ARCHITECTURE.md (read it first). Guarded by js/core/registry.test.mjs: every core module and route must be
+// registered here, and every core answer must pass checkEnvelope().
+//
+// THE RULES (owner, 2026-12-02):
+//   1. Each layer reads only the layer below it, through that layer's API. Nothing reaches past a layer to the raw stores or recomputes its numbers.
+//   2. Every core answer has the same envelope (ENVELOPE below): the value plus as-of, sources, stale flag, version and notes.
+//   3. New layers are built ALONGSIDE the old code, compared (/api/core/compare/<dataset>), readers switched one at a time, old ways deleted after ~2 weeks clean.
+//   4. Inside the server, layers call each other's FUNCTIONS; the HTTP routes are for pages and outside readers (self-fetch costs memory on Railway).
+//   5. Saved history is never rewritten. A record that spans a switch is split at the switch date; old derived series keep the version that made them.
+//   6. The core fundamental engine's maths (layer 2, the macro scorecard) is not changed by the migration; improvements come later, with evidence.
+
+export const LAYERS = [
+  { n: 0, id: 'raw', name: 'Raw stores', what: 'Feeds as fetched: KV, R2, FRED, OANDA, IBKR pulls, scraped releases. Never read by a view or an engine above layer 1.' },
+  { n: 1, id: 'datasets', name: 'Core datasets', what: 'One store per dataset (central-bank pricing, 2y yields, surprise z, COT, currency strength, risk state ...). One number per thing.' },
+  { n: 2, id: 'fundamental', name: 'Core fundamental engine', what: 'Per-currency fundamental pillars (today: the macro scorecard, js/macroScorecardEngine.js). Named on the core, maths unchanged for now.' },
+  { n: 3, id: 'derived', name: 'Derived engines', what: 'Factor scorecard, terms of trade, financial conditions, Taylor rule, regimes: read layers 1-2 only.' },
+  { n: 4, id: 'decision', name: 'Decision rules', what: 'Rules start the call (currency bias, pair direction from legs, "did an input change"); the desk argues adjustments.' },
+  { n: 5, id: 'narrative', name: 'Narrative', what: 'The desk write-up, newsletters, Helix and Jarvis explain the calls and flag disagreement. They do not originate numbers.' },
+  { n: 6, id: 'views', name: 'Views', what: 'One visualisation per dataset; duplicate panels become links to it; each layer shows its own track record.' },
+];
+
+/** Where a dataset is in the migration. */
+export const STATUS = {
+  planned: 'not started',
+  shadow: 'built alongside the old ways; compared daily; nothing reads it to make a call',
+  switching: 'readers moving to it one at a time',
+  adopted: 'every reader on the core; old ways waiting out the clean period',
+  retired: 'old ways deleted',
+};
+
+/** The envelope every core answer carries. `data` holds the dataset's own shape (documented on its entry below). */
+export const ENVELOPE = {
+  ok: 'boolean: the store could be built',
+  dataset: 'the DATASETS key',
+  layer: 'the layer number',
+  version: 'the code version that made it (bump when the maths changes; saved records keep it)',
+  builtAt: 'ISO time this answer was built',
+  asOf: 'ISO time of the newest input it reflects (null when nothing is held)',
+  stale: 'boolean: an input is older than its dataset allows',
+  staleWhy: 'plain words when stale, else null',
+  sources: 'array of { id, label, asOf, ageH }',
+  data: 'the dataset itself',
+  notes: 'array of plain-words caveats',
+};
+
+/**
+ * Every dataset, by layer. status moves planned -> shadow -> switching -> adopted -> retired; the log on plans/CORE_BRAIN_ARCHITECTURE.md records each move.
+ *   module   the core file (js/core/...)          routes   the core route and the comparison route
+ *   oldWays  what it replaces (deleted at retirement)   readers  the products that switch to it
+ */
+export const DATASETS = {
+  'cb-pricing': {
+    layer: 1, status: 'switching', name: 'Central-bank pricing', since: '2026-12-02',
+    module: 'js/core/cbPricing.js', routes: { core: '/api/core/cb-pricing', compare: '/api/core/compare/cb-pricing' },
+    shape: 'data.banks[CCY]: { bank, policy, status, source, next {date, stepBp, prob, cumBp}, m3/m6/m12 {bp, date, w1Bp}, meetings[], notes }',
+    builtOn: '/api/cb-pricing (js/terminal/cbPricingCore.js): futures strips (laptop IBKR) + the BoE OIS curve',
+    oldWays: ['/api/cb-expectations m3/m12 rungs (js/cbExpectations.js)', '/api/cb-expectations meeting solve (js/cbMeetingPath.js)', '/api/fed-path zq second fed funds pull (js/fedPathZq.js)', 'Jarvis lanes (js/terminal/ratePathsCore.js buildLanes)'],
+    readers: ['Macro tab central-bank summary', 'Helix week', 'Helix fact-check', 'Taylor board', 'Bias engine V1/V2 policy driver', 'Jarvis rate paths', 'Desk Pack (cb-expectations, fed-path)', 'priced vs desk'],
+    findings: ['2026-12-02: 38 checks, 29 agree, 9 differ. The 3-month rung reads one quarterly contract, not the meetings (CAD 36 vs 57bp); the old BoE meeting solve prices 22bp at 17 Dec vs 4bp on the BoE OIS curve (Helix week reads it).', '2026-12-03 SWITCHED (owner): Macro summary ~3m/~12m (js/terminal/cbSummaryCore.js via coreBanksOf), Helix week priced path + next decisions (js/jarvis/helixWeekCore.js, in process via _coreCbpStore), Helix fact-check fed_path primary (js/terminal/helixFactCheckCore.js coreWindowBp, same 91-day window) now read the core. Production change: CAD 3m 36->57bp, EUR 20->37, USD 54->46; BoE 17 Dec next decision 22bp->4bp; fed_path within 1.3bp of before. Still on old ways: bias engine week change, Jarvis lanes, Desk Pack feeds, Taylor fallback, fed-path page, Helix podcast priced facts, Macro statements board.', '2026-12-03 SWITCHED round 2: Jarvis RATE PATHS lanes/script/cue (lanesFromCore; ghost = 1 week from w1Bp; CHF and CAD lanes now drawn), Desk Pack cb-expectations + fed-path (same keys, core numbers via join trims), Taylor market column (core m12 only), fed-path.html per-meeting panel + week curve, Fed path to yields join (path/5D/horizons/proxy; 1D/20D stay on the zq pull end to end: the core has no 1- or 28-day strip), Helix podcast path/m12 facts + weekly look-back, Macro statements board ~6m + futures card + meeting rows. Production: futures card USD m3 55->47, CAD 36->57, GBP m12 89->78; podcast BoE next meeting 23bp->4bp; Jarvis Fed total 85.8->87.5. Frozen: bias engine V1/V2 cbx-week6. Left: Rates board Fed rows, map-layer cbx context, deskSnapshot fed extract, BoE path view.'],
+  },
+  'yield-2y': {
+    layer: 1, status: 'switching', name: '2-year yields', since: '2026-12-03',
+    module: 'js/core/yield2y.js', routes: { core: '/api/core/yield-2y', compare: '/api/core/compare/yield-2y' },
+    shape: 'data.ccys[CCY]: { ccy, ok, tenor, tenorNote, level (%), date, chg1dBp, prevDate, chg5dBp, from5dDate, chg5dWhy, source {label, url, fetchOk, error, lastOkAt, fetchedAt}, ageD, stale }',
+    builtOn: 'KV yield2y_daily_v1 (js/yield2y.js; /api/yield2y): each issuer\'s official daily 2y (FRED DGS2, ECB AAA SR_2Y, BoE GLC nominal spot 2y, MoF, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), built twice per London weekday (05:30 and 18:30)',
+    oldWays: ['/api/global-yields board and /api/global-yields/series (server.js _mbGlobalYields; Bundesbank 2y for EUR, no CHF/NZD)', '/api/g10-rates R2 archive board (js/helixData.js; Helix week G10_2Y)', '/api/yield-curve US short leg (FRED GS2 monthly, js/yieldCurveEngine.js)', '/api/rates-board US 2y (js/terminal/ratesBoardCore.js)', '/api/fx-fair-value own pull of the same series (server.js _fxfvBuild)'],
+    readers: ['Bias engine V1 policy proxy', 'Bias engine V2 2y repricing proxy and pair y2 gap', 'Desk Terminal Macro yields panel and map layers', 'Desk Pack (global-yields, yield-curve)', 'Chart tab yield-spread overlays', 'FX factor scorecard rates momentum', 'World monitor', 'Helix G10 view, podcast, fact-check, week', 'Rates & policy board', 'yield-curve.html, world economies, global read'],
+    findings: ['2026-12-03: 43 checks, 33 agree, 9 differ, 1 missing. Same date + same source = exact match everywhere. Differences are timing (the store is built at 05:30 London, one print behind the boards for USD/EUR/CAD by the afternoon) and source (EUR Bund 2y vs euro AAA 2y, 4.5bp).',
+      '2026-12-03: the "UK 2y" everywhere is BoE IUDSNPY, the 5-YEAR par yield; js/yield2y.js labels it 2y, so bias engine V1/V2 read a 5y as a 2y for GBP (no call affected today: V1 used futures). A true UK 2y needs a new source (owner decision).',
+      '2026-12-03 FIXED (owner): GBP in the y2 store is now a true 2-year, the BoE GLC nominal spot curve at 2y (5y 4.8496 on 11-27 -> 2y 4.7219 on 12-01; same window 11-20 to 11-27 the 5y moved -2.0bp and the 2y +0.4bp). Bias engine V1/V2 GBP proxy reads the 2y from this date. The world board and G10 archive still hold the UK 5y, so their GBP rows now differ by design. Second daily build at 18:30 London added.',
+      '2026-12-03: NZD 2y is held nowhere (RBNZ returns 403), so the bias engine\'s NZD policy proxy is empty. Switching afternoon readers needs a second daily build of the store (owner decision).', '2026-12-03 SWITCHED: global-yields board + series, fx-factors ratesMom (+CHF), g10-rates + Helix week (GBP true 2y, CHF added), world monitor, chart overlays and rates-board 2y read the y2 store; same-issuer history only before the store first point; store KEEP_POINTS 60->90. GBP board 4.85 (5y)->4.72 (2y), EUR 3.15 (Bund)->3.07 (AAA); factor composite moves (USD ratesMom z 1.31->1.16). Not switched: yield-curve US leg (monthly slope; scorecard input), fx-fair-value and financial conditions own pulls.'],
+  },
+  'surprise-z': {
+    layer: 1, status: 'switching', name: 'Data surprise z', since: '2026-12-03',
+    module: 'js/core/surpriseZ.js', routes: { core: '/api/core/surprise-z', compare: '/api/core/compare/surprise-z' },
+    shape: 'data.ccys[CCY]: { score (sigma), status scored|stale-only|collecting|none, n, nRecent, nSeries, lastPrint, assumedPolarity, top[{event, at, z, actual, estimate, polarity}] }; data.releases[]: { key, series, ccy, country, event, at, ms, actual, estimate, beat, z, polarity, sign } (last 120 days, the route’s last 4 per series); data.scale (the documented z)',
+    builtOn: '/api/econ-surprise (js/econSurprise.js scoreReleases + buildSurpriseIndex + seriesHistory) over KV econ_surprise_v1: z = (raw - series median surprise) / (1.4826 x MAD), whole history, polarity applied; index = 60-day half-life mean',
+    oldWays: ['/api/macro-engines-board cell z (js/terminal/macroEnginesCore.js)', '/api/eco-grid z (js/terminal/ecoGridCore.js via js/surpriseReader.js surprise())', '/api/release-surprises live reader log (js/surpriseReader.js, KV release_surprise_log_v1)', 'surprise roll-up (js/terminal/surpriseRollup.js)', '/api/fx-factors surprise column (js/terminal/factorScorecardCore.js)', 'bias surprise-rule releaseZ (js/biasForecasters.js)', '/api/release-history z (js/releaseHistory.js)'],
+    readers: ['Desk Pack (econ-surprise, release-surprises)', 'Morning brief', 'FX factor scorecard', 'Macro tab Economy board', 'Currency card macro strip', 'Jarvis SURPRISE hologram', 'Calendar grid', 'Calendar live surprises + strip', 'Pair tab surprise card', 'Telegram live surprises', 'moved-why', 'event-moves', 'Bias surprise-rule', 'Helix week / podcast', 'state.html', 'global read'],
+    findings: ['2026-12-02: 232 checks, 172 agree, 31 differ, 29 missing. Index = fx-factors 8/8; release-history 19/19; macro board 109/109 where it shows a z (it hides 27: 16 in-line, 11 whose sign contradicts the beat/miss arrow).',
+      '2026-12-02: the eco grid, live reader, roll-up and bias rule use a different scale by design (sample SD, not de-meaned, point in time). Payrolls: core z -0.63 vs bias rule -0.04, so the rule (gate 0.5) can effectively never fire on NFP. AU services PMI flips sign.',
+      '2026-12-02: the live reader log still holds bad z from before the 27/28 Nov matcher fixes (CA trimmed CPI +7.13 vs core -0.67), so the Telegram history and release reactions carry them.',
+      '2026-12-02 STORE FAULT (inherited, not fixed): 298 duplicate prints (same actual and consensus, 1h or ~24h apart) in 205 of 275 recent series, double-counted in the index and its top lists. Owner decision whether to dedupe in mergeReleases/canonicalReleases (moves every reader at once).', '2026-12-03 FIXED AT READ (owner): full count 3,754 duplicate Nasdaq prints (719 in 209 series in the last 120 days), all from 2025-08 on. Deduped at read (same series + same actual + same consensus within 36 h = one release; keep the most trusted source (official > ForexFactory > Nasdaq), then the LATEST instant, because the early copies sit a day before the print); js/econSurprise.js dedupeReleases in canonicalReleases and _readSurpriseStore; stored history untouched, ingest reads raw. 1 h copies: Nasdaq clock is Eastern at the FETCH date offset, parsed at the release date offset (calendarFeed parseNasdaq). 24 h copies: cause not proven, still written. Live surprise reader _lsrStore still reads KV raw.', '2026-12-03 SWITCHED: live reader _lsrStore reads the deduped store; parseNasdaq reads the clock at the FETCH instant New York offset (every live caller passes fetchMs; DST fixtures), so no new 1 h copies; Nasdaq rows carry fetch {at, date} to pin the 24 h early copies; fx-factors surprise column reads the core index (8/8 identical). Not switched: macro board and release-history (same maths, need older prints than the core carries), eco grid / live reader z / roll-up (raw-sign point-in-time scale by design; need a core point-in-time z), bias rule (frozen). Core polarity does not invert the UK claimant count.'],
+  },
+  'cot': {
+    layer: 1, status: 'switching', name: 'COT positioning', since: '2026-12-03',
+    module: 'js/core/cot.js', routes: { core: '/api/core/cot', compare: '/api/core/compare/cot' },
+    shape: 'data: { reportDate, release, percentile {basis, reports:156, prior:155, minReports:52, rule}, markets[KEY]: { key, sym, contract, group, pair, pairSign, terms, flippedFromFeed, trader, reportDate, release, net, netPctOI, openInterest, week {contracts, pp}, pct, z, histLen } } KEY = USD (ICE DXY future) EUR GBP JPY CHF CAD AUD NZD MXN GOLD NQ ES YM RTY; currencies long-the-currency, assets own terms',
+    builtOn: '/api/cot-extremes (_worker.js processTFF/processDisagg, KV cot_extremes_v3): CFTC Socrata TFF + Disaggregated, 156 weekly reports; the share-of-open-interest fields (one percentile scale)',
+    oldWays: ['/api/cot-state pct/share (server.js _buildCotState, js/cotState.js)', '/api/cot-extremes specPct raw-contract percentile (the second scale)', '/api/desk-cot-history reader-side percentile + week change (js/terminal/cotHoloCore.js, js/jarvis/helixWeekCore.js)', '/api/cot old manual CFTC text pull, futures+options combined (KV cot_urls, _worker.js parseCFTCFile)', '/api/fx-factors positioning (USD derived 100 - mean of seven)', 'bias engine V1/V2 positioning driver'],
+    readers: ['Bias engine V1/V2 positioning driver', 'Factor scorecard positioning', 'Desk run external.cot', 'Desk Pack (cot-state, cot-extremes)', 'desk-terminal Positioning heat map + pair card + COT grid', 'today.html drawer + pair composite', 'Global Read', 'desk.html', 'Morning brief / per-pair AI', 'C+Z export', 'Atlas newsletter', 'Jarvis COT terrain', 'Helix week + podcast', 'gold card', 'cot-extremes.html'],
+    findings: ['2026-12-02 (report 2026-11-24): 136 checks, 106 agree, 30 differ. cot-state, bias engine, fx-factors and the history readers agree exactly, so switching them changes no numbers.',
+      '2026-12-02: the raw-contract percentile (the second scale) differs for 8 of 14 (CAD 68 vs 30, NZD 41 vs 12, MXN 55 vs 80, GOLD 39 vs 19, CHF 25 vs 6: raw contracts mix crowding with market size). Read by the desk-terminal Positioning heat map, today.html, Global Read and its 95/5 alert, desk.html, the morning brief, and the Desk Pack, so the analysts see both scales.',
+      '2026-12-02: the old /api/cot pull is the futures+options combined report with gold from the legacy report (gold -22.5% of OI vs +27.15%): 22 of 24 differ. Used only as a fallback card and by gold-app.js.', '2026-12-03 SWITCHED (owner): raw contract-count percentile (specPct) retired. 13 readers read share of OI off /api/cot-extremes (specSharePct = core pct by construction): desk-terminal heat map, today.html drawer + pair COT bias + cross composite, Global Read (currency pct and 95/5 alert), desk.html, per-pair AI snap (levPct now net % of OI, as labelled), morning brief / C+Z export, cot-extremes.html (toggle removed), Desk Pack cot-extremes (raw fields trimmed), index COT card, levels.js, atlasPosition. On report 2026-11-24 the Global Read alert lost ES (95->94), 10Y and palladium and gained cocoa; USDCAD COT composite leg flipped sign. Left: cot-extremes comparison panel, two server.js null-share fallbacks, the Python bot fallback.', '2026-12-03 round 2: server.js COT weekly-read AI and per-pair cotMarket read share only (fallbacks removed; 0 of 36 rows affected). Core percentile rule exported (cot.js sharePct): Jarvis terrain and the desk-terminal COT grid chip use it; Helix week/week-ahead positioning reads the core store in process: JPY/CAD/CHF now in currency terms (the programme said the yen was net long for a long-USD/JPY book). Left: the Python bot fallback, the cot-extremes comparison panel.'],
+  },
+  'ccy-strength': {
+    layer: 1, status: 'switching', name: 'Currency strength', since: '2026-12-03',
+    module: 'js/core/ccyStrength.js', routes: { core: '/api/core/ccy-strength', compare: '/api/core/compare/ccy-strength' },
+    shape: 'data.ccys[CCY].{h1,h4,d1,w1,today,fxday,london}: { score (σ), rank 1..8, pct (score × unitPct, ≈ log % vs the basket) }; data.windows[k]: { key, available, from, to, pairs, unitPct, flat, sinceClose, leader, laggard, spread, concentration } (+ for fxday/london: label, anchor, elapsedH, varShare, unitBasis seasonal|sqrt-time); data.profile: { basis, n, minSlot, pairs, share[24] }; data.main = d1; data.closed/anchored/closeLabel. today = since 00:00 London (the desk day, owner 2026-12-03), fxday = since 17:00 New York (FX day), london = since 08:00 London (unavailable before it opens); same WLS fit on the feed bars (strengthFeed.bars()); σ = pair 1D normal move × √(share of a normal FX day variance since the open, pooled 24-hour seasonality profile)',
+    builtOn: '/api/ccy-strength (js/ccyStrengthCore.js buildStrength via js/deskBoardRoutes.js makeStrengthFeed, app.locals.strengthFeed): 28 OANDA pairs, weighted least squares, σ units, rolling 1H/4H/1D/1W; fxday/london from js/ccyStrengthCore.js buildAnchored on the same cached bars',
+    oldWays: ['/api/replay/strength (js/replayStrength.js: same engine, truncated bars)', '/api/fx-performance World matrix row average (js/terminal/fxPerfCore.js)', '/api/market-live .ccy (js/marketLive.js: mean u since the open)', 'Jarvis CURRENCIES (js/terminal/jarvisCcyCore.js)', 'desk.html strength card (js/deskApp.js currencyStrength)', 'price-read rule (js/liveLayerCore.js priceRead)', 'today.html Market Read (currencyStrengthReturns)', 'evening issue (js/newsletterEvening.js currencyStrength)'],
+    readers: ['Currencies tab strength board + Overview summary line', 'Insight Currency rates matrix', 'Jarvis FX MATRIX', 'Overview price read', 'Flow at-a-glance', 'Terminal newsletter V2', 'Desk snapshot strength', 'World tab FX matrix', 'Overview map today layer', 'Live strip', 'Broadcast MARKET TONE', 'Jarvis CURRENCIES', 'desk.html strength card', 'Replay tab strength'],
+    findings: ['2026-12-02 23:05 UTC: 184 checks, 171 agree, 13 differ. World matrix 1W 8 of 8 exact ranks, 1D rho 0.95; replay 1D/1W rho 1.00; price read identical. The since-the-open ways (live layer rho 0.81, Jarvis 0.88, desk card 0.93) differ on GBP/JPY/AUD: a window difference (since 00:00 London vs rolling 24h), so they will differ much more in the London morning.',
+      'Owner decision before switching the map today layer, live strip, broadcast tone, Jarvis CURRENCIES and the desk.html card: the core has no since-the-open window; add one to the core, or let those readers change meaning to rolling 24h.', '2026-12-03 (owner: institutional choice) core-ccys-2: session-anchored windows fxday (since 17:00 New York) and london (since 08:00 London), seasonal variance-time σ. The since-the-open readers all anchor at 00:00 London (live layer; vol tracker behind Jarvis and the desk card); fxday is their match. Replayed hourly on production bars 30 Nov-2 Dec, 01:00-21:00 London: rank rho vs rolling 1D 0.70, vs fxday 0.92-0.93; 08:00-21:00 0.96-0.98. From 22:00 to 00:00 London fxday has rolled and the readers have not (rho ~0.41) by design. Compare now checks market-live, jarvis-ccy, desk-oc on FXDAY rows, rolling 1D kept as rank reference. Next: switch those readers to core fxday (their day start moves 00:00 London -> 17:00 New York).', '2026-12-03 SWITCHED (owner: today = 00:00 London) core-ccys-3: today window since 00:00 London, same fit, seasonal σ (variance from the reopen on Sunday evenings). Production 09:16 UTC estimate: rank rho vs live layer, Jarvis and desk card all 1.00 (vs fxday 0.76). Switched: market-live .ccy (map today layer, live strip, broadcast tone, nudges, day record), Jarvis CURRENCIES, desk.html card (8 majors; NOK/SEK rows dropped). Old rows kept as market-live .ccyU for the risk tape and the compare. Adopted, no code change: replay, price-read, Currencies board, Overview, Insight matrix, Jarvis FX MATRIX, Flow, newsletter V2, desk snapshot. Not switched: risk tape (u thresholds), stored-day replay, Jarvis weather, World matrix (1m/YTD cells), Market Read (residual check), evening issue (needs a 21:00 london snapshot).'],
+  },
+  'risk-state': {
+    layer: 1, status: 'switching', name: 'Risk state', since: '2026-12-03',
+    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', compare: '/api/core/compare/risk-state' },
+    shape: 'data: { direction (risk-on|neutral|risk-off), score R (-2..+2), strength, coverage, neutralWhy, issue {date, issuedAt, live, version}, components { vixLevel {d, contrib, level, pct1y, asOf}, vixTerm {d, contrib, ratio}, credit {d, contrib, hyOasPct, chg20bp}, spxTrend {d, contrib, ret20Pct} }, alarm { level CALM|CAUTION|RISK_OFF, active, available, flags[], move } } (one market state, not per currency)',
+    builtOn: 'the bias engine risk score R (js/biasEngine.js riskScore, stored issue KV bias_engine_<date>) + the risk flags unchanged as the alarm tier (server.js computeRiskFlags)',
+    oldWays: ['/api/risk-flags level as a direction (server.js computeRiskFlags)', '/api/world-stress overall (js/marketBoards.js worldStress)', '/api/regime-board risk-on/off barometer frame (js/statePlaybook.js riskBarometer)', '/api/global-read risk axis (js/globalReadCore.js)', '/api/bias-engine-v2 risk (js/biasEngineV2.js)', 'Through the day hourly R (js/biasIntraday.js)', 'HMM regimes /api/hmm/regimes, /api/hmm-daily-history (context only: variance, not direction)'],
+    readers: ['Desk Pack (risk-flags, world-stress, global-read, hmm/regimes)', 'Bias engine V1/V2 (Risk role x R)', 'Through the day', 'Helix broadcast MARKET TONE (risk-flags) and bias panels', 'Desk terminal flags panel, flag strip, stress strip, What changed, regime board, Global Read cards', 'live layer risk tape', 'newsletters (world-stress, regime-board)', 'chat context and morning brief prompt (risk-flags)'],
+    findings: ['2026-12-02: 14 checks, 11 agree, 3 differ. R -0.25 (neutral) agrees with the risk flags (CALM), the barometer frame (Mixed), the Global Read axis (+0.19, mixed), V2/v1r and Through the day.',
+      '2026-12-02: world stress says STRESS (credit level >= 90th pct of the year and 3 funding flags); R reads only the 20-day HY change and no funding. Not a switch: world stress answers a different question and should become a layer-3 board over the core alarm tier.',
+      '2026-12-02: the core is the 05:30 issue, so it lags the intraday boards (HY 20d +17bp vs +11bp after the 1 Dec print). The core neutral band is |R| < 0.5 (labelOf) while R moves a currency from 0.3: owner may prefer 0.3.', '2026-12-03 SWITCHED: regime board risk frame (statePlaybook ctx.coreRisk), Global Read risk axis + envLabel (coreRiskAxis: R/2, core drivers, direction), morning-brief risk line and per-pair prompt read the core; flags kept as the alarm tier. On 12-03 the frame went Mixed->Risk-off and the axis +0.21->-0.25 (R -0.50). Not switched: live tape (needs an intraday core window), desk tone (a ruling), world stress (layer 3), HMM, V2 / Through the day (frozen).'],
+  },
+  'fundamental-core': {
+    layer: 2, status: 'shadow', name: 'Core fundamental pillars', since: '2026-12-03',
+    module: 'js/core/fundamentalCore.js', routes: { core: '/api/core/fundamental-core', compare: '/api/core/compare/fundamental-core' },
+    shape: 'data.currencies[CCY]: { composite, dimMeanComposite, rank, dir, factorsScored, factorsTotal, dominant, pillars { rates|inflation|growth|labour|demand|external: { label, score, dims[], coverage, of, excludedStale[], asOf } }, dataMomentum, cbSentiment { score, meetingDate, regime, inComposite:false }, dims, dimAsOf, stale[], asOf, ageDays }; data.board: { ranking, pair, driver, pillarSpread, uncovered, staleCount, staleDims, discontinued, generatedAt }',
+    builtOn: '/api/macro-scorecard (js/macroScorecardEngine.js via server.js _buildMacroScorecard), maths UNCHANGED. Six pillars; no risk pillar.',
+    oldWays: ['Bias engine V1 currency score and direction (/api/bias-engine, js/biasEngine.js)', 'Bias engine V1 data-momentum input (server.js _beGather step scorecard)', 'Bias engine V2 currency score (/api/bias-engine-v2, js/biasEngineV2.js; shadow)', 'Bias engine V2 F1 data momentum recompute (js/biasEngineV2.js dataF1)', 'Factor scorecard composite z (/api/fx-factors, js/terminal/factorScorecardCore.js)'],
+    readers: ['Bias engine V1/V2 data and stance drivers', 'Morning brief (scorecard lines and board-gate support)', 'AI per-pair analysis prompt (_macroScorecardBlockFor)', 'Desk Pack macro_economy feed (desk run)', 'Global read (js/globalReadInputs.js)', 'Macro engines board (Macro tab)', 'Currency modal and card', 'World economies (Insight tab)', 'today.html currency drawer', 'atlas.html Pairs card', 'indexv2.html pair edge', 'macro-scorecard.html', 'scorecard history (2-hourly KV)'],
+    findings: ['2026-12-02: 64 checks, 51 agree, 12 differ, 1 missing. Rank rho vs V1 0.72, V2 0.29, fx-factors 0.33. One opposite direction: JPY (core +0.18 vs fx-factors z -0.32), because the factor scorecard weighs carry and the scorecard has no carry or price pillar. The desk factor anchor (js/deskVoice.js) reads fx-factors, not this core.',
+      '2026-12-02: V1 reads the core’s data momentum exactly (7 of 7; NZD dropped by V1’s flat 120-day age rule). V2’s F1 recompute differs for 5 of 8: its frozen cadence table treats JPY/CAD ism, GBP/CHF labour and NZD/CHF confidence as monthly and drops them (a second staleness rule on the same numbers).'],
+  },
+};
+
+const isIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
+
+/** Build an envelope. Everything not given gets its empty value, so readers never meet a missing field. */
+export function envelope(dataset, { ok = true, version, builtAt, asOf = null, stale = false, staleWhy = null, sources = [], data = null, notes = [] } = {}) {
+  const d = DATASETS[dataset];
+  if (!d) throw new Error(`core: dataset ${dataset} is not in js/core/registry.js`);
+  return { ok: !!ok, dataset, layer: d.layer, version, builtAt, asOf, stale: !!stale, staleWhy: stale ? (staleWhy ?? 'an input is stale') : null, sources, data, notes };
+}
+
+/** The problems with an answer's envelope ([] = fine). */
+export function checkEnvelope(a) {
+  const p = [];
+  if (!a || typeof a !== 'object') return ['not an object'];
+  for (const k of Object.keys(ENVELOPE)) if (!(k in a)) p.push(`missing ${k}`);
+  if (!DATASETS[a.dataset]) p.push(`dataset ${a.dataset} not registered`);
+  else if (a.layer !== DATASETS[a.dataset].layer) p.push(`layer ${a.layer} does not match the registry (${DATASETS[a.dataset].layer})`);
+  if (typeof a.version !== 'string' || !a.version) p.push('version must be a non-empty string');
+  if (!isIso(a.builtAt)) p.push('builtAt must be an ISO time');
+  if (a.asOf != null && !isIso(a.asOf)) p.push('asOf must be an ISO time or null');
+  if (typeof a.stale !== 'boolean') p.push('stale must be boolean');
+  if (!Array.isArray(a.sources)) p.push('sources must be an array');
+  else a.sources.forEach((s, i) => { if (!s?.id) p.push(`sources[${i}] has no id`); });
+  if (!Array.isArray(a.notes)) p.push('notes must be an array');
+  return p;
+}
+
+/** The registry as served by /api/core/registry (the tracker on core-brain.html). */
+export const registry = () => ({ layers: LAYERS, status: STATUS, envelope: ENVELOPE, datasets: DATASETS });

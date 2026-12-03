@@ -6355,7 +6355,9 @@ function currencyDetail(ccy) {
     cotInfo = {
       specNet: c.specNet ?? null, oi,
       pct: oi > 0 ? +(Math.abs(c.specNet ?? 0) / oi * 100).toFixed(1) : null,
-      z: c.specZ ?? null, pctile: c.specPct ?? null, wkChg: c.weeklyChg ?? null,
+      // ONE SCALE (owner 2026-12-03): z and percentile of net as a SHARE of open interest, the core COT store's number
+      // (js/core/cot.js pct, currency terms). The raw contract-count percentile (specPct) is retired.
+      z: c.specShareZ ?? null, pctile: c.specSharePct ?? null, wkChg: c.weeklyChg ?? null,
       reportDate: c.reportDate ?? null, derived: false, series,
     };
   } else if (ccy === 'USD') {
@@ -7427,7 +7429,7 @@ function globalReadCcyHtml(ccy) {
     ${f('Macro scorecard', s.macroScore)}
     ${f('Surprise index', s.surprise ? `${s.surprise.score ?? '—'}${s.surprise.stale ? ' (stale)' : ''}` : null)}
     ${f('Central bank', s.cb ? `${s.cb.regime} ${s.cb.score} (${s.cb.meeting})` : null)}
-    ${f('COT speculators', s.cot ? `${s.cot.specPct}th percentile` : null)}
+    ${f('COT speculators', s.cot ? (s.cot.pct != null ? `${s.cot.pct}th percentile (share of OI)` : `${s.cot.specPct}th percentile`) : null)}
     ${f('Real 10Y', s.realYield != null ? `${s.realYield}%` : null)}
     ${f('Curve slope', s.curveSlope != null ? `${s.curveSlope}pp` : null)}
     ${f('2Y spread z vs USD', s.spreadZ)}
@@ -7817,15 +7819,15 @@ function cotFor(name) {
     // at its 32nd percentile because its structural spec length is large. Absolute share only as a fallback.
     // Ranked on share of open interest (the COT page's default) and only crowded when the sign AGREES: an extreme
     // percentile with the net on the other side is a trimmed book, the opposite of crowded (14% of extremes).
-    const pc = c.specSharePct ?? c.specPct;
+    const pc = c.specSharePct ?? null;   // one scale (2026-12-03): share of OI only, no raw-contract fallback
     const sgn = c.specShare ?? specNet;
     const agrees = pc != null && ((pc >= 50 && sgn > 0) || (pc < 50 && sgn < 0));
     const trimmed = pc != null && (pc >= 90 || pc <= 10) && !agrees;
     const level = pc != null ? (agrees && (pc >= 90 || pc <= 10) ? 'EXTREME' : agrees && (pc >= 80 || pc <= 20) ? 'ELEVATED' : null)
       : (crowd >= 20 ? 'EXTREME' : crowd >= 10 ? 'ELEVATED' : null);
-    const zClip = Math.max(-1, Math.min(1, (c.specZ ?? 0) / 4));
+    const zClip = Math.max(-1, Math.min(1, (c.specShareZ ?? 0) / 4));   // z of the share of OI (the raw-contract z is retired)
     return { dir: pairNet > 0 ? 'long' : pairNet < 0 ? 'short' : 'flat', crowd, level, trimmed,
-      pct: oi > 0 ? Math.abs(specNet) / oi * 100 : null, z: c.specZ ?? null,
+      pct: oi > 0 ? Math.abs(specNet) / oi * 100 : null, z: c.specShareZ ?? null,
       pctile: pc ?? null, wkChg: c.weeklyChg ?? null, reportDate: c.reportDate ?? null,
       bias: m.flip ? -zClip : zClip, derived: false, state: cotStates?.[name] ?? null };
   }
@@ -7844,8 +7846,8 @@ function cotFor(name) {
   // them back first (z negates, percentiles flip around 50); otherwise every JPY/CAD/CHF cross reads inverted.
   const FL = window.cotStateBrick?.FLIPPED ?? new Set(['JPY', 'CAD', 'CHF']);
   const cotCcy = Object.fromEntries(Object.entries(cot).map(([k, v]) => [k, FL.has(k) ? { ...v,
-    specZ: v.specZ == null ? null : -v.specZ, specPct: v.specPct == null ? null : 100 - v.specPct,
-    specSharePct: v.specSharePct == null ? null : 100 - v.specSharePct } : v]));
+    specShareZ: v.specShareZ == null ? null : -v.specShareZ,
+    specSharePct: v.specSharePct == null ? null : 100 - v.specSharePct } : v]));   // cotPairBias reads the share-of-OI fields only (one scale, 2026-12-03)
   const r = window.pairCompositeBrick.cotPairBias(base, quote, cotCcy);
   if (r.score == null) return null;
   const level = r.extreme ? 'EXTREME' : (Math.abs(r.score) >= 0.5 ? 'ELEVATED' : null);
@@ -13487,8 +13489,12 @@ function assembleSnapshot(r) {
     const rawCot = cot?.[COT_MAP[r.name]?.sym];
     if (rawCot) {
       const flip = COT_MAP[r.name]?.flip, net = flip ? -(rawCot.specNet ?? 0) : (rawCot.specNet ?? 0);
+      // One scale (owner 2026-12-03): levPct is net % of open interest (the prompt's "Net % of OI" line; it used to carry a
+      // percentile here), and the percentile goes in crowdSharePct, the share-of-OI rank the server prompt prints.
+      const shr = rawCot.specShare != null ? (flip ? -rawCot.specShare : rawCot.specShare) : null;
       s.cot = { reportDate: ct.reportDate, openInterest: rawCot.openInterest, levNet: net,
-        levNetChg: ct.wkChg, levPct: ct.pctile, crowdingPct: ct.crowd != null ? +ct.crowd.toFixed(1) : undefined };
+        levNetChg: ct.wkChg, levPct: shr, crowdShare: shr, crowdSharePct: ct.pctile, crowdShareZ: ct.z,
+        crowdingPct: ct.crowd != null ? +ct.crowd.toFixed(1) : undefined };
     } else if (ct.derived) {
       // Cross pair — no single CFTC contract for it; derived from both legs'
       // own positioning (js/pairCompositeEngine.js's cotPairBias).

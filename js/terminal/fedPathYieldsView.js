@@ -49,11 +49,12 @@ function atlantaCard(a, esc) {
 
 /**
  * The whole board. fp = /api/fed-path, rb = /api/rates-board, tp = /api/term-premium (optional).
- * h = { esc } from the page; the default makes it testable on its own.
+ * h = { esc, core } from the page; the default makes it testable on its own. core (CORE BRAIN, 2026-12-03) = /api/core/cb-pricing data.banks (the page
+ * passes cbSummaryCore.coreBanksOf(/api/cb-pricing)): the priced path reads the core, not the second fed funds pull (fedPathYieldsCore.fedPathYields).
  */
 export function boardHtml(fp, rb, tp, h = {}, now = Date.now()) {
   const esc = h.esc ?? defEsc;
-  const res = fedPathYields({ fp, board: rb, tp, now });
+  const res = fedPathYields({ fp, board: rb, tp, now, ...('core' in h ? { core: h.core } : {}) });
   const head = `<div class="sec"><h2>The Fed path against the yields</h2><span class="lbl">does the priced policy path move the 2Y, the curve and the 10Y? · same dates for both · context, not a signal</span></div>`;
   if (!res.ok) return `${head}<div class="card"><p class="muted">${esc(res.error ?? 'not loaded')}. The curve and policy board above stand on their own.</p></div>`;
   const avail = res.windows.filter(w => w.available);
@@ -74,7 +75,7 @@ ${missing ? `<div class="muted" style="font-size:12px;margin-top:6px">Not shown:
 ${proxyLine}${notes}
 <p class="muted" style="font-size:12px;margin-top:8px">1D, 5D and 20D are the chain's windows (1, 5 and 20 trading days: 1, 7 and 28 calendar days here, for both the strip and the yields). "The futures path accounts for" is the change in the average policy rate priced over the next two years (the 2Y's horizon), taking the strip as far as its liquid contracts and holding the last liquid rate flat; it is an approximation, not a decomposition. The rest is everything else in the 2Y, mainly term premium and inflation compensation. Yields are daily prints (the prior close). A priced hike is red, a priced cut green; yields carry no colour.${esc(term)}${link}</p>${stamp}</div>`;
   // the drawings: the priced path as a ribbon, the curve with a switchable ghost, the 2Y split as a flow (js/terminal/fedPathYieldsViz.js)
-  const ribbon = pathRibbonSvg(res, fp.zq), curve = curveSvg(rb), flow = flowSvg(res);
+  const ribbon = pathRibbonSvg(res, res.zq ?? fp.zq), curve = curveSvg(rb), flow = flowSvg(res);
   const vizCards = `${ribbon || curve ? `<div class="grid g2">${ribbon ? `<div class="card"><div class="ch"><span class="lbl">The priced path · fed funds after each meeting</span><span class="r muted">solid = liquid contracts, dashed = held flat</span></div>${ribbon}</div>` : ''}${curve ? `<div class="card"><div class="ch"><span class="lbl">The curve · now against the pill's date</span><span class="r muted">${esc(rb.asOf ?? '')}</span></div>${curve}</div>` : ''}</div>` : ''}${flow ? `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Where the 2Y's move came from</span><span class="r muted">the futures path against the rest</span></div>${flow}</div>` : ''}`;
   return `<div class="sfc" data-surface="panel.macro.fedyields">${head}${vizCards}<div class="grid g2" style="margin-top:14px">${card}${atlantaCard(atlantaWindows(fp), esc)}</div></div>`;
 }

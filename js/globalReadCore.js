@@ -300,6 +300,20 @@ export function stateAxes(o = {}) {
   return out;
 }
 
+/**
+ * CORE BRAIN (2026-12-03): the risk axis from the core risk state (/api/core/risk-state, js/core/riskState.js), not the axis's own four votes.
+ * score = R / 2 (R is -2..+2, the mean of four drivers d on -2..+2, so R / 2 is the mean of d / 2 on this page's -1..+1); inputs = the four core drivers
+ * (v = d / 2, text = the bias engine's reading); direction = the core's word (neutral |R| < 0.3 = |score| < 0.15). Core down -> null (the axis is left out).
+ */
+const CORE_RISK_IDS = { vixLevel: 'VIX level', vixTerm: 'VIX term', credit: 'HY 20d', spxTrend: 'S&P 500 20d' };
+export function coreRiskAxis(core) {
+  const k = core?.data ?? null, R = Number(k?.score);
+  if (!k?.direction || !Number.isFinite(R)) return null;
+  const xs = Object.entries(CORE_RISK_IDS).map(([key, id]) => { const c = k.components?.[key]; return c && Number.isFinite(c.d) ? { id, v: r2(clamp(c.d / 2, -1, 1)), text: c.reading ?? `${id} d ${c.d}` } : null; }).filter(Boolean);
+  const score = r2(clamp(R / 2, -1, 1)), sgn = Math.sign(score), agree = xs.filter(x => Math.sign(x.v) === sgn && Math.abs(x.v) > 0.1).length;
+  return { score, agree: `${agree}/${xs.length}`, inputs: xs, direction: k.direction, source: `core risk state ${k.issue?.date ?? ''} (R ${R > 0 ? '+' : ''}${R.toFixed(2)} on -2..+2)`.replace('  ', ' ') };
+}
+
 export function environmentLabel(ax) {
   const g = k => ax[k]?.score ?? 0;
   const parts = [];
@@ -309,7 +323,8 @@ export function environmentLabel(ax) {
   parts.push(g('vol') < -0.3 ? 'compressed volatility' : g('vol') > 0.3 ? 'elevated volatility' : 'normal volatility');
   if (g('credit') > 0.3 && g('vol') < 0) parts.push('credit widening under a calm tape');
   else if (g('credit') > 0.3) parts.push('credit stress');
-  parts.push(g('risk') > 0.25 ? 'risk-on' : g('risk') < -0.25 ? 'risk-off' : 'mixed risk appetite');
+  const cd = ax.risk?.direction;   // the core risk state's word when the axis is the core's (coreRiskAxis)
+  parts.push(cd ? (cd === 'neutral' ? 'mixed risk appetite' : cd) : g('risk') > 0.25 ? 'risk-on' : g('risk') < -0.25 ? 'risk-off' : 'mixed risk appetite');
   return parts.join(' · ');
 }
 
@@ -458,6 +473,8 @@ export function buildGlobalRead(input) {
   const { obs = {}, rows = [], flags = {}, dir = {}, tags = {}, hmm = {}, health = [], checks = [], persist = {}, eventsDue = [], context = [], invalidation = [], currencies = {}, meta = {} } = input;
   const dq = dataQuality({ health, checks });
   const ax = stateAxes(obs);
+  // CORE BRAIN (2026-12-03): input.coreRisk present (server.js passes the core risk state) -> the risk axis is the core's; null core -> no risk axis (no fallback)
+  if (Object.prototype.hasOwnProperty.call(input, 'coreRisk')) { const cr = coreRiskAxis(input.coreRisk); if (cr) ax.risk = cr; else delete ax.risk; }
   const envLabel = environmentLabel(ax);
   const cards = {};
   for (const row of rows) cards[row.sym] = instrumentCard(row.sym, { row, flags, dirSignals: dir[row.sym] ?? [], tag: tags[row.sym], hmmRange: hmm[row.sym] === 'RANGE' });

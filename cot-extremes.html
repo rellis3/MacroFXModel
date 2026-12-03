@@ -275,7 +275,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
     <div class="sub" id="sub">loading…</div>
     <div class="right">
       <button class="btn" id="explainBtn" title="Show or hide the plain-English explainer at the top of every panel. Your choice is remembered on this device.">&#128214; Explain: ON</button>
-      <button class="btn" id="basisBtn">Ranking: % OF OI</button>
+      <span class="btn" id="basisBtn" title="One scale since 2026-12-03: net position as a share of open interest, ranked against the last 156 reports (the core COT store, /api/core/cot). The raw contract-count ranking is retired.">Ranking: % OF OI</span>
       <button class="btn" id="reload">Reload</button>
       <button class="btn" id="freshBtn" title="Re-fetch from the CFTC, bypassing the 7-day cache. Needed once to populate the 200-week series.">Refresh CFTC</button>
       <button class="btn" id="factorBtn" title="Pull FULL CFTC history (2006→) for the 8 factor-test contracts, OI-normalised and publication-lagged, for the pre-registered positioning-factor test. Separate from the display cache above — this one is not capped at 156 weeks. Takes ~1 minute.">⏬ Factor history</button>
@@ -302,7 +302,8 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 // CFTC Commitments of Traders. Weekly: a TUESDAY snapshot released FRIDAY, so it is always
 // several days old. That is stamped across the top rather than left for the reader to work
 // out, because every number here is a positioning conditioner and none is a timing signal.
-let DATA = null, SEL = null, HIST = {}, BASIS = 'share', PANELS = {};
+let DATA = null, SEL = null, HIST = {}, PANELS = {};
+const BASIS = 'share';   // one scale (owner 2026-12-03): the raw contract-count ranking is retired, the toggle removed
 
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fN  = n => !Number.isFinite(n) ? '—' : Math.abs(n)>=1e6 ? (n/1e6).toFixed(2)+'M'
@@ -313,11 +314,12 @@ const sgn = n => (Number.isFinite(n) && n>0 ? '+' : '');
 const ord = n => { const v = Math.abs(n) % 100, d = v % 10;
   return n + (v >= 11 && v <= 13 ? 'th' : d === 1 ? 'st' : d === 2 ? 'nd' : d === 3 ? 'rd' : 'th'); };
 
-// Ranking basis. 'share' = net as % of open interest, then ranked — the read that survives
-// open interest itself changing over the window. 'raw' = the old contract-count ranking,
-// kept switchable because the two disagree materially (ES, MXN) and seeing that is useful.
-const pctOf = x => BASIS==='share' ? (x.specSharePct ?? x.specPct) : x.specPct;
-const zOf   = x => BASIS==='share' ? (x.specShareZ  ?? x.specZ)   : x.specZ;
+// Ranking basis: net as % of open interest, then ranked (the read that survives open interest itself changing over the
+// window). ONE SCALE since 2026-12-03: the raw contract-count ranking (specPct) is retired and the page toggle removed; this is
+// the same number the core COT store serves (js/core/cot.js pct). Raw survives only in the 'Where the two rankings disagree'
+// panel, labelled retired. No fallback to raw: a row with no share rank (under 52 reports, or no open interest) shows none.
+const pctOf = x => x.specSharePct ?? null;
+const zOf   = x => x.specShareZ ?? null;
 // The same reads in "long the currency" terms, for currency cards and cross legs (a no-op except JPY/CAD/CHF).
 const ccyPctOf = x => { const p = pctOf(x); return p == null || !COT_FLIPPED.has(x.sym) ? p : 100 - p; };
 const ccyZOf = x => { const z = zOf(x); return z == null || !COT_FLIPPED.has(x.sym) ? z : -z; };
@@ -339,7 +341,7 @@ const HELP = {
   spec:['Speculators','Managed money and leveraged funds — the trend-followers. They are usually <b>with</b> the trend, so extreme spec positioning marks a crowded trade rather than a clever one.'],
   comm:['Commercials','Producers, merchants and hedgers with real exposure to the underlying. They sit on the <b>other</b> side of specs, so their net is roughly the mirror image and extremes tend to appear together.'],
   pct:['Crowding percentile','Where current positioning sits in its own <b>200-week</b> range. 100th = the most crowded long seen in that window, 0th = the most crowded short.','Ranked on net as a SHARE of open interest rather than raw contracts — see the ranking note.'],
-  basis:['Ranking basis','<b>% of OI</b> divides net position by open interest, then ranks. <b>Raw</b> ranks the contract count directly.','Raw conflates "more crowded" with "bigger market". ES is the live case: the biggest absolute short on the board, but open interest sits at the 9th percentile of its own range, so the position is about 17% of a thin market while raw ranking calls it a middling 64th.'],
+  basis:['Ranking basis','<b>% of OI</b> divides net position by open interest, then ranks: the one scale used everywhere. <b>Raw</b> (retired 2026-12-03) ranked the contract count directly and is shown here only for comparison.','Raw conflates "more crowded" with "bigger market". ES is the live case: the biggest absolute short on the board, but open interest sits at the 9th percentile of its own range, so the position is about 17% of a thin market while raw ranking calls it a middling 64th.'],
   z:['Z-score','How many standard deviations current positioning sits from its 200-week mean. Beyond plus or minus 2 is genuinely unusual.'],
   oi:['Open interest','Total contracts outstanding, and its own percentile. The same net position is far more crowded in a thin market than a busy one — which is exactly why the default ranking normalises by it.'],
   wk:['Weekly change','Net contracts added or removed since last week — the direction of travel. A stretched reading still <b>growing</b> is a different situation from one already unwinding.'],
@@ -633,11 +635,11 @@ basis: {
   how: [
     'A large gap alongside a <b>low OI percentile</b> means a thin market: the position is far more crowded than the '
     + 'raw count admits.',
-    'The <b>Ranking</b> button at the top of the page switches the entire page between the two bases, so you can watch '
-    + 'the effect rather than take it on trust.',
+    'The raw ranking was retired on 2026-12-03: every page, the Global Read and the desk run now read % of OI only. '
+    + 'This panel keeps the retired raw rank so the effect can still be checked rather than taken on trust.',
   ],
-  not: 'Neither ranking is "wrong". % of OI is the default because it answers the question actually being asked; raw is '
-     + 'kept so you can check it.',
+  not: '% of OI is the one scale because it answers the question actually being asked; the retired raw rank is '
+     + 'kept in this panel only so you can check it.',
 },
 
 more: {
@@ -1568,8 +1570,8 @@ function disagree(){
     .map(x=>({...x,gap:Math.abs(x.specSharePct-x.specPct)}))
     .sort((a,b)=>b.gap-a.gap).slice(0,8);
   if(!rows.length) return '<div class="empty">The OI-normalised percentiles are not in this payload yet —'
-    +' they appear after the next COT refresh. Until then the ranking falls back to raw contracts.</div>';
-  return '<table><thead><tr><th>Market</th><th>% of OI rank</th><th>Raw rank</th><th>Gap</th><th>OI pct</th></tr></thead><tbody>'
+    +' they appear after the next COT refresh.</div>';
+  return '<table><thead><tr><th>Market</th><th>% of OI rank</th><th>Raw rank (retired)</th><th>Gap</th><th>OI pct</th></tr></thead><tbody>'
     + rows.map(x=>'<tr class="clk" onclick="pick(\''+esc(x.sym)+'\')"><td>'+esc(dispSym(x))+'</td><td><b>'+x.specSharePct+'</b></td>'
       +'<td class="muted">'+x.specPct+'</td>'
       +'<td style="color:'+(x.gap>=20?'var(--warn)':'var(--tx3)')+'">'+x.gap+'</td>'
@@ -2055,7 +2057,6 @@ function render(){
     document.getElementById('sub').textContent='load failed';
     return;
   }
-  document.getElementById('basisBtn').textContent='Ranking: '+(BASIS==='share'?'% OF OI':'RAW CONTRACTS');
   document.getElementById('explainBtn').innerHTML='&#128214; Explain: '+(EXPLAIN?'ON':'OFF');
   const rd=(DATA.instruments&&DATA.instruments[0]&&DATA.instruments[0].reportDate)||DATA.reportDate;
   const age=rd?Math.round((Date.now()-Date.parse(rd))/864e5):null;
@@ -2086,7 +2087,7 @@ function render(){
     + panel('c5','evr','Event-risk overlay','evrisk',eventRisk,true)
     + panel('c12','alerts','Reinforcing FX pairs (specs vs. specs, cross-currency)','paira',crowdingCards,true)
     + panel('c7','scat','Specs vs commercials','scatter',scatter)
-    + panel('c5','dis','Where the two rankings disagree','basis',disagree,true)
+    + panel('c5','dis','Where the two rankings disagree (raw rank retired)','basis',disagree,true)
     + panel('c12','oix','COT vs options positioning','oixchk',oiCrossCheck,true)
     + panel('c12','hist','200-week history'+(SEL?' \u2014 '+esc(SEL==='US'?'US30Y':SEL):''),'hist',history)
     + panel('c12','all','All markets','spec',allTable,true)
@@ -2099,7 +2100,6 @@ document.getElementById('explainBtn').onclick=()=>{
   LSN_OPEN.clear();   // the global switch wins; per-panel overrides start clean again
   render();
 };
-document.getElementById('basisBtn').onclick=()=>{BASIS=(BASIS==='share')?'raw':'share';render();};
 document.getElementById('reload').onclick=()=>boot();
 // The lean payload is cached for 7 days and the series lives in its own key. If that key
 // predates the series existing, history stays empty until something forces a recompute —

@@ -10,7 +10,7 @@
 //   weeklyRanges(raw, ms)   each chain market's usual weekly high-to-low range (median of the previous 26 complete weeks, point-in-time) for the weekly fact pack
 //
 // DESCRIPTION ONLY: an outcome describes what happened against what was said or priced. No calls, no P&L, no "we were right to...".
-import { london, earNum, rateNum, SAY_LABEL } from './helixPodcastCore.js';
+import { london, earNum, rateNum, SAY_LABEL, cbFromCore } from './helixPodcastCore.js';
 import { weekMoves, londonIso, londonMs, comingWeek, lastWeek } from './helixWeekCore.js';
 
 export const R2_FORWARD = 'helix/podcast/forward/';
@@ -143,7 +143,8 @@ export function cleanForward(j) {
 
 // ── 2. CHECKING ──
 /**
- * The check context from the podcast's own inputs (helixPodcastData.gatherInputs().raw and traderReadFrom) plus `history`: { 'US|Nonfarm Payrolls': [{ ms, actual }] } from
+ * The check context from the podcast's own inputs (helixPodcastData.gatherInputs().raw and traderReadFrom; cb = the core central-bank pricing store via
+ * cbFromCore since 2026-12-03, the same numbers the episode's priced facts read) plus `history`: { 'US|Nonfarm Payrolls': [{ ms, actual }] } from
  * /api/release-history for past-due releases (the caller fetches at most a few).
  */
 export function checkContext(raw = {}, tr = null, nowMs, history = {}) {
@@ -151,7 +152,7 @@ export function checkContext(raw = {}, tr = null, nowMs, history = {}) {
   const evs = (Array.isArray(raw.events) ? raw.events : raw.events?.events ?? []).map(e => ({ ...e, ms: fin(e?.ms) ? +e.ms : Date.parse(String(e?.time ?? '').replace(' ', 'T') + 'Z') })).filter(e => fin(e.ms));
   const bars = {}; for (const [k, v] of Object.entries(raw)) if (k.startsWith('ohlc:')) { const vals = Array.isArray(v?.values) ? v.values : Array.isArray(v) ? v : null; if (vals) bars[k.slice(5)] = vals; }
   return { nowMs, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])].filter(x => fin(x?.ms)), events: evs, printed: Array.isArray(raw.calendarFeed?.printed?.rows) ? raw.calendarFeed.printed.rows : [],
-    cb: raw.cb ?? null, fed: raw.fed?.ok ? raw.fed : null, links: tr?.linkStates ?? {}, bars, history };
+    cb: cbFromCore(raw.core), fed: raw.fed?.ok ? raw.fed : null, links: tr?.linkStates ?? {}, bars, history };
 }
 /** The releases that need a surprise-store look-up: past-due release_priced items, at most `cap`: [{ country, event }]. */
 export function historyWanted(items, nowMs, cap = 6) {

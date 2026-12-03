@@ -233,8 +233,8 @@ export function renderCOTCard(sym) {
 
   ${crowded ? `<div class="cot-crowding">⚠ Spec positioning at ${d.crowdingPct}% of OI — watch for crowded-trade unwind risk</div>` : ''}
 
-  ${d.specPct != null ? (() => {
-    const pct = d.specPct;
+  ${d.specSharePct != null ? (() => {
+    const pct = d.specSharePct;   // one scale (owner 2026-12-03): share-of-OI percentile; the raw contract-count specPct is retired
     const col = pct >= 80 ? '#34d399' : pct <= 20 ? '#f87171' : '#4f7df0';
     const label = pct >= 90 ? 'CROWDED LONG' : pct <= 10 ? 'CROWDED SHORT' : pct >= 80 ? 'ELEVATED LONG' : pct <= 20 ? 'ELEVATED SHORT' : '';
     return `<div style="display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid var(--border)">

@@ -2528,7 +2528,7 @@ export const DERIVED = {
     {
      "file": "vol-forecast-v3.html",
      "exists": true,
-     "lastModified": "2026-11-28",
+     "lastModified": "2026-11-30",
      "hub": [
       "live"
      ]
@@ -5803,7 +5803,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 272,
+ "rootPageCount": 275,
  "packFeeds": 115,
- "generatedAt": "2026-12-01"
+ "generatedAt": "2026-12-03"
 };

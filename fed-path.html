@@ -85,10 +85,10 @@ tbody tr:hover td{background:#141921}
 
   <div class="panel" id="zqPanel" style="display:none">
     <h2>Per-meeting odds — fed funds futures</h2>
-    <p class="dek">From this desk’s own CBOT ZQ pull, priced <b>per FOMC decision</b> rather than per
-      three-month window. This is the CME FedWatch calculation; on 2026-10-08 it put October at 18.8%
-      against FedWatch’s 19.4% two days earlier. Thin contracts are marked — the back of the strip
-      barely trades and its odds are stale prints.</p>
+    <p class="dek">From the desk’s core central-bank pricing store (<code>/api/core/cb-pricing</code>: CBOT ZQ
+      30-day fed funds futures from the laptop’s IBKR pull), priced <b>per FOMC decision</b> rather than per
+      three-month window. This is the CME FedWatch calculation. The same numbers feed the Desk Terminal,
+      Jarvis and Helix. The core keeps no contract volumes, so the back of the strip is not marked thin here.</p>
     <div id="zqTbl"></div>
   </div>
 
@@ -138,9 +138,28 @@ function delta(now, then) {
   return fmt(then) + ' <span class="' + cls + '">(' + (d > 0 ? '+' : '') + d.toFixed(1) + ')</span>';
 }
 
-function renderZq(z) {
+// CORE BRAIN (2026-12-03): the per-meeting panel and the week-ago curve read the core central-bank pricing store (/api/core/cb-pricing data.banks.USD), not
+// the second fed funds pull (/api/fed-path zq). Same shape as zq: rAfter = the core's rate after the meeting, the week-ago strip = rate less the core's week
+// change (only when every meeting has one). The core down = the panel says so, never the old pull. The Atlanta Fed windows below still read /api/fed-path.
+function zqFromCore(core) {
+  const u = core && core.ok !== false && core.data && core.data.banks ? core.data.banks.USD : null;
+  const rows = u && u.status === 'priced' ? (u.meetings || []).filter(m => Number.isFinite(m.rate) && Number.isFinite(m.stepBp)) : [];
+  if (!rows.length) return null;
+  const strip = (rates, first) => { let prev = first; return rows.map((m, i) => { const rBefore = prev, rAfter = rates[i], moveBp = +((rAfter - rBefore) * 100).toFixed(1); prev = rAfter;
+    return { meeting: m.date, rBefore, rAfter, moveBp, probPct: +(moveBp / 25 * 100).toFixed(1), volumeHint: null, thin: false }; }); };
+  const first = +(rows[0].rate - rows[0].stepBp / 100).toFixed(4), asOf = (u.source && u.source.asOf) || core.asOf || '';
+  const week = rows.every(m => Number.isFinite(m.w1Bp)) && Date.parse(asOf)
+    ? { asOf: new Date(Date.parse(asOf) - 7 * 864e5).toISOString(), meetings: strip(rows.map(m => +(m.rate - m.w1Bp / 100).toFixed(4)), first) } : null;
+  return { asOf, source: (u.source && u.source.label) || 'fed funds futures', meetings: strip(rows.map(m => m.rate), first), weekAgo: week };
+}
+
+function renderZq(z, coreAnswered) {
   const el = document.getElementById('zqTbl'), panel = document.getElementById('zqPanel');
-  if (!z?.meetings?.length) return;                 // absent is silent, never a broken panel
+  if (!z?.meetings?.length) {
+    panel.style.display = '';
+    el.innerHTML = '<span class="err">' + (coreAnswered ? 'The core central-bank pricing store holds no Fed path right now.' : 'The core central-bank pricing store (/api/core/cb-pricing) did not answer.') + '</span>';
+    return;
+  }
   panel.style.display = '';
   let h = '<table><thead><tr><th>FOMC decision</th><th>Priced move</th><th>% of 25bp</th>'
         + '<th>Rate after</th><th>Volume</th></tr></thead><tbody>';
@@ -160,7 +179,7 @@ function renderZq(z) {
 // Expected rate after each decision, today's strip against the same strip a week earlier.
 // Same contracts and same arithmetic on both, so a gap between the lines is a repricing.
 function renderCurve(z) {
-  const ago = z.weekAgo?.meetings || [];
+  const ago = z.weekAgo?.meetings || [];   // the core: the week change per meeting
   const now = z.meetings.filter(m => m.rAfter != null);
   if (now.length < 2 || !ago.length) return;
   const byM = Object.fromEntries(ago.map(m => [m.meeting, m.rAfter]));
@@ -196,8 +215,8 @@ function renderCurve(z) {
   $('curveDek').innerHTML = 'Rate the futures imply after each FOMC decision. Against a week earlier the strip is '
     + (Math.abs(big.d) < 1 ? 'essentially unchanged' : 'moved most at <b>' + big.m + '</b> (' + sg(big.d) + ')')
     + (last ? ', and <b>' + last.m + '</b> is ' + sg(last.d) : '')
-    + '. Futures strip as of ' + (z.asOf || '').slice(0, 10) + '; the older line is the same contracts on '
-    + (z.weekAgo.asOf || '').slice(0, 10) + '. Describes repricing, not direction.';
+    + '. Core pricing as of ' + (z.asOf || '').slice(0, 10) + '; the older line is the same meetings a week earlier (the core’s week change, about '
+    + (z.weekAgo.asOf || '').slice(0, 10) + '). Describes repricing, not direction.';
   $('curvePanel').style.display = '';
 }
 
@@ -290,7 +309,8 @@ function renderNote() {
 
 (async () => {
   try {
-    const r = await fetch('/api/fed-path');
+    const [r, core] = await Promise.all([fetch('/api/fed-path'), fetch('/api/core/cb-pricing').then(x => x.ok ? x.json() : null).catch(() => null)]);
+    renderZq(zqFromCore(core), !!core);
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || 'no capture');
     STORE = d;
@@ -299,7 +319,7 @@ function renderNote() {
     $('asof').className = 'badge ' + (late ? 'late' : 'fresh');
     $('asof').textContent = 'as of ' + d.asOf + (d.ageDays != null ? ' · ' + d.ageDays + 'd' : '') +
                             ' · ' + (d.currentRange || '').replace(/bps/g, '');
-    renderZq(d.zq); renderTable(); renderDist(); renderChart(); renderNote();
+    renderTable(); renderDist(); renderChart(); renderNote();
   } catch (e) {
     $('asof').className = 'badge late';
     $('asof').textContent = 'unavailable';

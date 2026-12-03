@@ -89,7 +89,8 @@ export function crowding(ce, cs = null) {
   const bySym = {};
   for (const [inst, v] of Object.entries(cs?.instruments ?? {})) if (v?.sym) bySym[v.sym] = { inst, ...v };
   return (ce?.instruments ?? []).filter(i => i.group === 'fx' || ['NQ', 'ES', 'YM', 'RTY', 'GOLD', 'BTC', 'WTI'].includes(i.sym)).map(i => {
-    const pct = num(i.specSharePct ?? i.specPct), share = num(i.specShare), net = num(i.specNet);
+    // one scale (owner 2026-12-03): the share-of-OI percentile only, no fallback to the retired raw contract-count specPct
+    const pct = num(i.specSharePct), share = num(i.specShare), net = num(i.specNet);
     const sign = share ?? net; if (pct == null || sign == null) return null;
     const long = sign > 0, extreme = (pct >= 90 && long) || (pct <= 10 && !long);
     const trimmed = (pct >= 90 && !long) || (pct <= 10 && long);   // percentile and sign disagree: positions already cut
