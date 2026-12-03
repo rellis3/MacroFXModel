@@ -32,6 +32,7 @@
 <body>
 <main>
   <h1>Core Brain: migration check</h1>
+  <section class="band"><h2>The layers</h2><a href="plans/core_brain_layers.svg" target="_blank" title="Open full size"><img src="plans/core_brain_layers.svg" alt="Core Brain: the layers, from raw stores (0) up to views (6), with quality, snapshots and the rules alongside" style="width:100%;max-width:1200px;height:auto;border-radius:8px"></a></section>
   <div class="sub">The terminal is being rebuilt around one central brain: <b>one store per dataset</b>, with every layer above it reading only the layer below. Each new store is built <b>alongside</b> the old calculations and runs in shadow, so nothing reads it to make a call yet.
     This page compares every old way of computing a number with the core's. When a dataset agrees, or every difference is explained, its readers switch to the core one at a time. The old way is deleted after about two weeks clean.
     The written record is <code>plans/CORE_BRAIN_ARCHITECTURE.md</code>, and the contract is <code>js/core/registry.js</code>.</div>
@@ -173,6 +174,10 @@ fetch('/api/core/quality').then(r => r.json()).then(g => {
       `<td class="ok">${q.counts?.pass ?? dash}</td><td class="warn">${q.counts?.warn ?? dash}</td><td class="bad">${q.counts?.fail ?? dash}</td>` +
       `<td class="l">${(g.history?.[k] ?? []).slice(-14).map(h => `<span class="${qcls(h.status)}" title="${esc(h.day)}">■</span>`).join('') || '<span class="muted">from the next run</span>'}</td>` +
       `<td class="wrap">${q.error ? `<span class="bad">${esc(q.error)}</span>` : qIssues(q.issues, 4) || '<span class="ok">every value passed</span>'}${(q.issues?.length ?? 0) > 4 ? `<br><span class="muted">+${q.issues.length - 4 + (q.more ?? 0)} more in the dataset below</span>` : ''}</td></tr>`).join('');
+  // the wrapped engines (js/core/engines.js, like for like): the check on the last answer each route served since the restart
+  const eng = Object.entries(g.engines ?? {}).sort((x, y) => (x[1].layer ?? 9) - (y[1].layer ?? 9) || x[0].localeCompare(y[0]));
+  if (eng.length) $('quality').innerHTML += `<tr><th class="l" colspan="8">Wrapped engines (maths unchanged; quality reported, never withheld) · ${eng.length} served since the restart · worst: <span class="${qcls(g.engineStatus)}">${esc(g.engineStatus)}</span></th></tr>` +
+    eng.map(([k, q]) => `<tr><td class="l">L${q.layer ?? '?'} ${esc(k)}</td><td class="l ${qcls(q.status)}">${q.status}</td><td>${q.checks ?? dash}</td><td colspan="3" class="l muted">as of ${esc(String(q.asOf ?? 'no stamp').slice(0, 16))}</td><td class="l muted">${esc(String(q.lastServed ?? '').slice(11, 16))}</td><td class="wrap">${qIssues(q.issues, 3) || '<span class="ok">passed</span>'}</td></tr>`).join('');
 }).catch(e => { $('quality').innerHTML = `<tr><td class="muted">quality not available: ${esc(e.message)}</td></tr>`; });
 </script>
 </body>

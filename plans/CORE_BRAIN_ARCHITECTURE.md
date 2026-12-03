@@ -16,6 +16,10 @@ The aim is one central brain. Fundamentals sit at the base, analysis is layered 
 
 ## The layers
 
+![Core Brain: the layers (2026-12-03)](core_brain_layers.svg)
+
+The picture (`plans/core_brain_layers.svg`) is also on the Core Brain page (Access page, desk-admin.html: Core Brain button, owner only). Redraw it when a layer changes.
+
 | # | Layer | What it holds | Reads |
 |---|---|---|---|
 | 0 | Raw stores | Feeds as fetched: KV, R2, FRED, OANDA, IBKR pulls, scraped releases | (outside) |
@@ -134,6 +138,59 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `risk-state` Risk state | 1 | switching (2026-12-03) | `js/core/riskState.js`, `/api/core/risk-state` | risk flags as direction, world stress, regime barometer, Global Read axis, V2 / Through the day R, HMM (context) | Regime frame, Global Read axis, morning brief + per-pair prompt switched 2026-12-03. Next: intraday core window for the live tape; V2 / Through the day frozen |
 | `cb-language` Central-bank language | 1 | switching (2026-12-03) | `js/core/cbLanguage.js`, `/api/core/cb-language` | scorecard cbSentiment, statement board, speech-drift statements, per-bank history | Speech drift and the statement board (with all its readers) switched 2026-12-03. Next: scorecard cbSentiment only with the owner's OK (feeds the frozen bias stance); RBNZ statement source |
 | `fundamental-core` Core fundamental pillars | 2 | shadow (2026-12-03) | `js/core/fundamentalCore.js`, `/api/core/fundamental-core` (macro scorecard, unchanged) | bias engine V1/V2 composites, factor scorecard composite (as the de facto core) | Owner: which composite anchors the desk (today fx-factors); V2's second staleness rule |
+
+### Wrapped engines (2026-12-03, like for like)
+
+Owner: "like for like ... just migrate it to the brand new architecture". Every engine below is registered on its layer with its maths, inputs and output unchanged (js/core/engines.js). Its own route is tapped (server.js), so every page, Helix, Jarvis and the desk read through the registry and each answer gets the quant check (reported on /api/core/quality and the Core Brain page, never withheld). Envelope at /api/core/e/<key>. Status: adopted (wrapped). Next for each: move its raw inputs onto layer 1 datasets, one at a time.
+
+| Engine | Layer | What | Route (tapped) |
+|---|---|---|---|
+| `policy-rates` | 1 | Policy rates (each bank’s own series) | /api/policy-rates |
+| `global-yields` | 1 | Global yields board (2y from the core, 10y legs) | /api/global-yields |
+| `world-rates` | 1 | World rates and cycle | /api/world-rates |
+| `xccy-basis` | 1 | Cross-currency basis | /api/xccy-basis |
+| `em-gauges` | 1 | EM carry gauges | /api/em-gauges |
+| `credit-board` | 1 | Credit board (HY, IG, CCC spreads) | /api/credit-board |
+| `liquidity-board` | 1 | Liquidity board | /api/liquidity-board |
+| `econ-surprise` | 1 | Economic surprise index | /api/econ-surprise |
+| `calendar-feed` | 1 | Calendar with actuals | /api/calendar-feed |
+| `cvol` | 1 | Implied vol (CVOL, VIX family) | /api/cvol |
+| `oi-today` | 1 | Options open interest today | /api/oi-today |
+| `oi-levels` | 1 | Options open-interest levels | /api/oi-levels |
+| `ohlc-range` | 1 | Daily ranges (OHLC) | /api/ohlc-range |
+| `macro-scorecard` | 2 | Macro scorecard (the fundamental pillars’ engine) | /api/macro-scorecard |
+| `fx-factors` | 3 | Factor scorecard | /api/fx-factors |
+| `tot-board` | 3 | Terms of trade | /api/tot-board |
+| `fci-board` | 3 | Financial conditions | /api/fci-board |
+| `taylor-board` | 3 | Taylor rule | /api/taylor-board |
+| `fair-value` | 3 | Real effective exchange rates (BIS) | /api/fair-value |
+| `fx-fair-value` | 3 | FX fair value | /api/fx-fair-value |
+| `term-premium` | 3 | Term premium | /api/term-premium |
+| `leading-indicators` | 3 | Leading indicators (OECD) | /api/leading-indicators |
+| `commodity-fx` | 3 | Commodity currencies | /api/commodity-fx |
+| `carry-vol` | 3 | Carry against vol | /api/carry-vol |
+| `copper-gold` | 3 | Copper / gold | /api/copper-gold |
+| `session-heat` | 3 | Session heat | /api/session-heat |
+| `autocorrelation` | 3 | Autocorrelation board | /api/autocorrelation |
+| `lead-lag` | 3 | Lead-lag board | /api/lead-lag |
+| `regime` | 3 | Regime | /api/regime |
+| `macro-regime-fx` | 3 | Currency regime table | /api/macro-regime-fx |
+| `rates-regime` | 3 | Rates regime | /api/rates-regime |
+| `world-stress` | 3 | World stress | /api/world-stress |
+| `risk-flags` | 3 | Risk flags | /api/risk-flags |
+| `funding-read` | 3 | Dollar funding read | /api/funding-read |
+| `cb-expectations` | 3 | Central-bank expectations board | /api/cb-expectations |
+| `fed-path` | 3 | Fed path | /api/fed-path |
+| `rates-board` | 3 | Rates board | /api/rates-board |
+| `vol-forecast` | 3 | Vol forecast | /api/vol-forecast |
+| `wider-market` | 3 | Wider market board | /api/wider-market |
+| `world-monitor` | 3 | World monitor | /api/world-monitor |
+| `bias-engine` | 4 | Bias engine V1 | /api/bias-engine |
+| `bias-engine-v2` | 4 | Bias engine V2 | /api/bias-engine-v2 |
+| `range-calls` | 4 | Range calls | /api/range-calls |
+| `daily-brief` | 5 | Daily brief | /api/daily-brief |
+| `morning-brief` | 5 | Morning brief | /api/morning-brief |
+| `desk-pack` | 5 | Desk Pack (the desk run’s inputs) | /api/desk-pack |
 
 Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
 

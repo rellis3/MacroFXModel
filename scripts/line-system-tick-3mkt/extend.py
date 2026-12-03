@@ -17,9 +17,12 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-EXT = ROOT / "analysis/output/line-system-tick-3mkt/ext_build"
-NEW_LOCK = pd.Timestamp("2026-11-18")        # last full London session in the NT8 files (they end 2026-11-19 ~09:00 UTC)
-NEW_CUT = "2026-11-20"
+# Default = the line-system-holdout build (NT8 files ended 2026-11-19 ~09:00 UTC). LS_EXT_TO=YYYY-MM-DD (last full London
+# session) builds a separate, later copy in ext_build_<date>/ for the backtest page (owner 2026-12-03: trade up to today).
+_TO = os.environ.get("LS_EXT_TO")
+EXT = ROOT / ("analysis/output/line-system-tick-3mkt/ext_build" + (f"_{_TO}" if _TO else ""))
+NEW_LOCK = pd.Timestamp(_TO or "2026-11-18")
+NEW_CUT = str((NEW_LOCK + pd.Timedelta(days=2)).date())
 
 
 def apply():
@@ -28,8 +31,10 @@ def apply():
     if getattr(L, "_EXTENDED", False):
         return L
     src = inspect.getsource(L.load_m1)
-    assert src.count('"2026-08-23"') == 1
-    exec(compile(src.replace('"2026-08-23"', f'"{NEW_CUT}"'), L.__file__, "exec"), L.__dict__)
+    if src.count('"2026-08-23"') == 1:                  # older ladder.py: hard-coded cut
+        exec(compile(src.replace('"2026-08-23"', f'"{NEW_CUT}"'), L.__file__, "exec"), L.__dict__)
+    else:                                                # ladder.py from 2026-12-03: the cut is LOCK + 2 days
+        assert "LOCK + pd.Timedelta(days=2)" in src, "ladder.load_m1 cut changed again; check extend.py"
     L.LOCK = NEW_LOCK
     real = L.cboe
 
@@ -49,7 +54,7 @@ def apply():
 
 
 def build_dir(sym):
-    return f"analysis/output/line-system-tick-3mkt/ext_build/{sym.lower()}"
+    return str((EXT / sym.lower()).relative_to(ROOT)).replace("\\", "/")
 
 
 if __name__ == "__main__":
