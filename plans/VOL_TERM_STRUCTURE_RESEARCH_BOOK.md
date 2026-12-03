@@ -1844,3 +1844,80 @@ states carries no information beyond where vol sits now on each timeframe. Outco
 not the change. Against C.OG's "the change between volatility regimes offers big opportunities": in this build the
 opportunity is being in the right state (and its persistence), not the moment of switching. Next per the brief: his
 regime playbook (fade in low, trend in normal, breakouts in high); Track B keeps state entries as an event set.
+
+## 25. P1 brief: his regime playbook, tested claim by claim (owner go 2026-12-03: "go for it, as long as this is in line with cog")
+
+**Source, his words** (Volatility Intelligence, Lesson 03 "Weekly Regimes & Multi-Day Structure",
+`education/bank-verbatim/Weekly-Regimes-Multi-Day-Structure/PAGE_TEXT.md`):
+- Regime = "where today's ATR sits relative to the last 6-12 months", "10 or 14-day ATR"; "Below 25th = Low Vol.
+  25th-75th = Normal. Above 75th = High Vol."; "Check regime weekly. Daily fluctuations are noise."
+- Low: "Daily Range 0.5-0.7x normal", "Typical Duration weeks to months", "Strategy Type: Mean reversion works —
+  range-bound conditions favor fading", "Stop distance tighter — 0.75x ATR, less noise to filter out".
+- Normal: "Daily Range near average", "Strategy Type: Trend following shines — trends develop and follow through",
+  "Stop 1x ATR".
+- High: "Daily Range 1.5-3x normal", "Typical Duration days to weeks", "Strategy Type: Momentum, breakouts — big moves,
+  continuation patterns", "Reversals come fast", "Stop wider — 1.5-2x ATR, more noise, avoid whipsaws".
+- "Low volatility regimes tend to be longer and more stable. High volatility regimes are shorter but more intense. The
+  transition from low to high is often sudden, while the transition from high to low is usually gradual."
+- "Weekly range is typically 2-3x daily range, not 5x."
+
+**Note on A4.** A4's daily clock used one day's realised vol, not his 14-day ATR, which is why it flipped every 1-2 days.
+This run uses his definition.
+
+**Type.** Market finding, descriptive (information layer: no entries, exits or costs). All data 2017-10 to 2026-12-01
+(the first 6-12 months build the history), four instruments.
+
+**Regime.** ATR(14) of London-session daily bars (true range with the previous session's close), percentile against the
+previous 252 sessions (main) and 126 (6 months), bands 25 / 75. Known at the previous session's close (no lookahead).
+Two clocks: daily, and his "check weekly" (Monday's regime held all week).
+
+**Each claim, the check:**
+1. *Range by regime:* today's range ÷ the median daily range of the last 252 sessions; does low sit at 0.5-0.7x and
+   high at 1.5-3x? Also against our forecast's median line (does the regime still matter once the forecast is known?).
+2. *Duration and asymmetry:* length of regime runs (days, weekly clock in weeks); low longer than high? Days from the
+   low band to the high band vs from high back to low (sudden vs gradual).
+3. *Weekly vs daily:* weekly range ÷ the average daily range that week (2-3x?).
+4. *Strategy type at the lines* (the same first touches of the forecast HL p50/p75 lines as C2): reversion share
+   ("fading"), breakout share, by regime. Claim: reversion highest in low, breakout highest in high.
+5. *Trend follow-through:* the day's move from the open to 12:00 London, does it carry on to the close (same sign,
+   and by how much in ATR)? And does yesterday's direction carry into today? Claim: strongest in normal.
+6. *Continuation after vol jumps* (C2's gap events): share that carries on vs reverses, by regime. Claim: carries on in
+   high.
+7. *Noise and stops:* share of days that trade both open + k×ATR and open − k×ATR (whipsaw), k = 0.75 / 1 / 1.5 / 2, by
+   regime. Claim: in high vol a 1x ATR band gets whipsawed more and needs 1.5-2x; in low 0.75x is enough.
+
+Each share with a 95% session-bootstrap interval, and the difference against "normal". Splits: 2017-22 vs 2023-26.
+
+**What it leads to.** Claims that hold become the regime layer's description (what each regime is for). Claims that
+fail are recorded against his words. If 4-6 show no regime difference beyond chance, the regime is a size/stop layer
+(claims 1, 2, 7), not a strategy-type switch, consistent with the vol layer saying "how big", not "which way".
+
+**Cost.** Local, about 15 minutes. Script `scripts/vol-term-structure/p1_regime_playbook.py`, tables
+`tables/p1_regime_playbook_<I>.json`.
+
+### P1 outcome (run 2026-12-03, owner go). Market finding, descriptive, 2018-10 to 2026-12-01, four instruments
+
+Regime known at the previous close (his 14-day ATR, percentile against the last 252 sessions, bands 25/75). Shares of
+days: low 18-40%, normal 35-48%, high 25-35%. The 126-session history and his "check weekly" clock give the same picture
+on every claim below (all in `tables/p1_regime_playbook_<I>.json`). Numbers are daily252, low / normal / high, 95%
+session-bootstrap intervals about ±0.03 on shares.
+
+| # | His claim | What we found | Verdict |
+|---|---|---|---|
+| 1 | Low range 0.5-0.7x normal, high 1.5-3x | Range ÷ 252-day median: low 0.86-0.94, normal 1.04-1.17, high 1.46-1.79 | **Direction holds, size smaller.** Low days are only 6-14% below normal, not 30-50%; high sits at the bottom of his band. Against our forecast's p50 line: low 1.13-1.24, high 1.06-1.08, so the forecast already carries most of it and **under-reads low-regime days by 13-24%**. That is a useful correction for the forecast. |
+| 2 | Low lasts longer; low→high sudden, high→low gradual | Daily clock median runs are short (3-12 days) and low is NOT longer (EUR 3.5 vs high 7; NQ 9 vs 11). Low→high median 6-13.5 days, high→low 8-20.5: slower on all four | **Asymmetry holds; "low lasts longer" does not.** Weekly clock: runs about 1.5-4 weeks either way, high→low slower on 3 of 4 (GBP the exception). |
+| 3 | Weekly range 2-3x daily, not 5x | 2.16-2.22x median (quartiles 1.85-2.66) | **Holds.** |
+| 4 | Fade in low, breakouts in high | Reversion at the HL p50/p75 lines ~26% in every regime for FX; gold 29/28/**21** (less reversion in high), NQ **33**/27/29. Breakout is **higher in low**: EUR 35/31/31, GBP 35/32/32, gold 38/31/28, NQ 35/35/27 | **Fade-in-low: only NQ, weakly. Breakouts-in-high: reversed**, breakouts through the lines are most common in low regimes (the lines are set from a forecast that under-reads low days, claim 1, which likely explains it). Same in 2017-22 and 2023-26. |
+| 5 | Trend follows through in normal | Open-to-noon move carries to the close 49-53% in every regime; extra move ~0 ATR (gold low +0.07, the one exception). Yesterday's direction repeats 46-54% | **Not supported.** No regime has trend follow-through. |
+| 6 | Continuation in high vol (momentum) | Vol jumps carry on: EUR 44/41/45, GBP 44/44/42, gold 41/40/40, NQ 34/34/35 | **Not supported.** No regime difference. |
+| 7 | High needs 1.5-2x ATR stops, low 0.75x | Adverse move from the open before the day's direction: low 0.26-0.29 ATR, normal 0.23-0.25, high 0.23-0.24. A stop from the open at 0.75 ATR is hit on 2-5% of right-way days, about 0 at 1 ATR or more | **Not supported in ATR units**; noise is if anything slightly larger in low. Tool limit: this measures from the London open only, not from a mid-move entry, so it tests his stop rule only partly. |
+
+**Reading.** His regime is real as a **size** layer: range scales with it (smaller than he says), weekly ≈ 2.2 days, and
+busy spells take longer to calm down than calm spells take to ignite. The **strategy-type switch** (fade in calm, trend
+in normal, breakouts and momentum in busy) does not show up at the lines, in noon follow-through, after jumps, or in stop
+noise. This matches every earlier result: vol tells you how big, not which way. Measured in ATR, his stop sizes already
+scale with the regime; no extra multiplier is needed.
+
+**What it changes.** (a) Regime goes in the description as a size layer (range ratio by regime and the asymmetric decay).
+(b) The forecast's under-read on low-regime days (13-24%) is worth a small correction brief: the level forecast should
+lean wider when the 14-day ATR is in its bottom quartile. (c) Nothing for direction.
