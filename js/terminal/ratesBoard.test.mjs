@@ -142,3 +142,19 @@ test('5d / 20d are 5 and 20 trading days (7 and 28 calendar days), the windows o
   const old = { ...b, tenors: b.tenors.map(t => ({ ...t, chg5d: 999 })) };
   assert.doesNotMatch(boardHtml(old, null, null), /\+999bp/);
 });
+
+// CORE BRAIN (2026-12-03): the policy-path card reads the core Fed path (fpWithCore over /api/core/cb-pricing data.banks)
+test('policy path card from the core central-bank pricing store', async () => {
+  const { fpWithCore } = await import('../fedPathYieldsCore.js');
+  const banks = { USD: { status: 'priced', source: { asOf: '2026-12-03T06:30:00Z' }, meetings: [
+    { date: '2026-12-09', rate: 3.90, stepBp: 25, w1Bp: 2 }, { date: '2027-01-27', rate: 3.70, stepBp: -20, w1Bp: 3 }] } };
+  const rb = { ok: true, asOf: '2026-12-02', tenors: [{ k: '2y', level: 3.5, chg1d: 1, chg7d: 2, chg28d: 3, asOf: '2026-12-02', ageDays: 1, spark: [] }], slopes: [], curve: null };
+  const zq = fpWithCore({ ok: true, zq: { meetings: [{ meeting: '2026-12-09', rBefore: 3.6, rAfter: 3.6, moveBp: 0 }] } }, banks).zq;
+  const p = C.fedPathRows(zq, rb);
+  assert.equal(p.rows[0].meeting, '2026-12-09');
+  assert.equal(p.rows[0].moveBp, 25);
+  assert.equal(p.rows[1].cumBp, 5);
+  assert.match(boardHtml(rb, fpWithCore(null, banks), null), /2027-01-27/);
+  const down = boardHtml(rb, fpWithCore({ ok: true, zq: { asOf: '2026-12-01', meetings: [{ meeting: '2027-01-27', rBefore: 3.6, rAfter: 3.4, moveBp: -20 }] } }, null), null);
+  assert.doesNotMatch(down, /2027-01-27/); assert.match(down, /not loaded/);   // core down: no meeting rows, no fall back to the old pull
+});

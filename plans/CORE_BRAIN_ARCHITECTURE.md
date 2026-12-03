@@ -26,6 +26,52 @@ The aim is one central brain. Fundamentals sit at the base, analysis is layered 
 | 5 | Narrative | Desk write-up, newsletters, Helix, Jarvis explain the call | 1–4 |
 | 6 | Views | One visualisation per dataset, plus a track record per layer | any API |
 
+### Snapshots: a save, not a layer (owner, 2026-12-03)
+
+A snapshot is not a layer of its own. Any layer can be snapshotted, so there can be bias snapshots, volatility snapshots, Fed snapshots and so on.
+
+1. **Ask.** A service asks a layer for "now", through the layer's function or API. For example, at 06:00 London the desk-anchor service asks the factor scorecard (layer 3) and the fundamental pillars (layer 2).
+2. **Answer.** The layer works out the answer as of now and returns its usual envelope: the data, `asOf`, `stale`, `sources` and `version`.
+3. **Save.** The service saves that envelope **write-once** under a dated key (`<name>_<date>`, plus an index). It is never edited after that, because history is never rewritten.
+4. **Read.** Readers choose one of two questions:
+   - Read live for "what is happening now".
+   - Read the saved copy for "what did we know at 06:00". The saved copy is what lets us grade a call fairly later.
+
+Layer 1 cleans the data once (duplicates, time zones, one scale), and every engine above reads those clean numbers. The engine that is being snapshotted does not clean anything again.
+
+| Snapshot | Layer saved | When |
+|---|---|---|
+| Bias engine issue (V1 / V2) | 4 decision rules | Morning issue |
+| Desk run and Desk Pack | 1–5 (the pack is the inputs, the run is the call) | After the OI run |
+| Market-live day record | 1 (currency strength, risk) | Through the day |
+| Desk anchor (`desk_anchor_<date>`) | 2 fundamental pillars + 3 factor scorecard | 06:00–06:30 London weekdays, from 2026-12-04 |
+| *Possible next:* central-bank pricing at the London close, currency strength at 21:00 London (for the evening issue), the vol forecast at issue time | 1 / 3 | Each would be added only when a reader needs the "as known then" copy |
+
+## Layer 0 coverage: what is held, and how much has reached layer 1 (2026-12-03)
+
+Layer 1 so far holds six **number** datasets. A large part of layer 0 is still read straight from its raw store by the engines above. That works, but it means each reader cleans the data in its own way.
+
+| Layer 0 family | What is held | In layer 1? |
+|---|---|---|
+| Short-rate futures, OIS | 8 banks' meeting paths (IBKR strip, ZQ pull, BoE OIS) | **Yes**, `cb-pricing` |
+| Government yields | 2y per currency, curves | **Yes**, `yield-2y`; curve shape not yet |
+| Economic releases | Calendar prints, consensus, actuals | **Partly**: `surprise-z` holds the surprise, not the level series the scorecard reads |
+| Positioning | CFTC COT | **Yes**, `cot` |
+| FX prices | OANDA intraday | **Yes**, for `ccy-strength` and `risk-state` |
+| **Central-bank language** | Statements, minutes and accounts, press-conference transcripts, outlook and policy reports, plus each bank's own document types (BoJ opinions, RBA SMP, ECB projections, BoE MPR, FOMC SEP, BoC remarks, RBNZ MPS and deliberations, SNB). Each document is scored by the model on a hawkish–dovish scale from -1 to +1 and stored in KV as `<bank>_analysis_<kind>_<date>`. Also held: the FOMC statement redline (`js/fomcDiff.js`), the central-bank lexicon (`js/cbLexicon.js`), officials' speeches and speaker drift for 7 banks (`/api/cb-speeches`, `/api/speech-drift`), the Beige Book, and the FOMC backfill scores. | **No.** The scorecard's `cbSentiment` pillar reads the raw scores directly through `_loadCbSentiment`, which skips layer 1. |
+| Fiscal, geopolitics, news | Fiscal event analysis, GPR, news outcome | No |
+| Volatility and options | IV, vol forecast, OI, GEX, chains | **Deliberately not touched** (owner: no impact on the vol work) |
+| Credit, flows, terms of trade | BIS credit, commodities | No; layer 3 engines read them directly |
+
+**Proposed next dataset: `cb-language` (layer 1).** This would give one store for everything the banks say. For each bank it would hold:
+- the latest score for each document type;
+- the change since the last statement;
+- the tone of the minutes or accounts;
+- speaker drift;
+- the Beige Book for the Fed.
+
+Every item would be point-in-time (`asOf` = the moment of publication, never the moment we scored it) and carry the model and prompt version that scored it. Readers that would switch to it: the scorecard's `cbSentiment` input (a reader change only; the maths stays the same), Helix, Jarvis, the desk run and the statements board. It waits for the owner's go.
+
 ## The rules
 
 1. **Each layer reads only the layer below it, through that layer's API.** Nothing reaches past a layer to the raw stores or recomputes its numbers.
@@ -72,7 +118,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 
 | Dataset | Layer | Status | Core | Replaces | Next |
 |---|---|---|---|---|---|
-| `cb-pricing` Central-bank pricing | 1 | switching (2026-12-03) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Round 2 done 2026-12-03 (Jarvis lanes, Desk Pack, Taylor, fed-path page, Fed→yields join, Helix podcast, statements board). Next: Rates board Fed rows, map-layer cbx context; ~2 weeks clean then retire cbx-rung, cbx-path, buildLanes |
+| `cb-pricing` Central-bank pricing | 1 | switching (2026-12-03) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Round 2 + 3 done 2026-12-03 (adds the Rates board Fed path card and the Overview map priced layer). Next: deskSnapshot fed extract, BoE path view; ~2 weeks clean then retire cbx-rung, cbx-path, buildLanes |
 | `yield-2y` 2-year yields | 1 | switching (2026-12-03); UK 2y fixed + 18:30 build (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-factors pull | Boards, series, fx-factors, g10-rates, Helix week, world monitor, rates-board switched 2026-12-03. Next: yield-curve US leg (daily slope design, scorecard input frozen); fx-fair-value + financial conditions own pulls; NZD source |
 | `surprise-z` Data surprise z | 1 | switching (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Live reader + fx-factors switched; Nasdaq offset fixed + fetch log 2026-12-03. Next: core point-in-time per-print z so eco grid / live reader / roll-up can switch; ingest guard once the fetch log pins the 24 h copies; claimant-count polarity |
 | `cot` COT positioning | 1 | switching (2026-12-03) | `js/core/cot.js`, `/api/core/cot` | cot-state, the raw-contract percentile, history readers, old /api/cot pull, fx-factors, bias engine driver | One scale + history readers + Helix week on core 2026-12-03. Next: bot fallback (owner, live bot); delete specPct from the worker after ~2 weeks clean |
@@ -138,3 +184,4 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - **ccy-strength core-ccys-3:** `today` (since 00:00 London, owner) added; live layer, Jarvis CURRENCIES and the desk card read it (σ; old u rows kept as market-live ccyU for the risk tape and compare). Replay, price-read and the /api/ccy-strength readers adopted; World matrix, Market Read and evening issue not switched (not duplicates / need a snapshot). The live layer now rebuilds the core at most every 5 minutes in the FX week (about 9 free OANDA calls a minute).
   - **desk-anchor-composite history (descriptive, CONTEXT):** pillars 1d +0.05, 5d +0.10, 20d +0.24 rank IC (57/53/38 days); V1 1d +0.29 (13); V2 1d +0.22 (10). No decision; factors vs fundamentals is forward-only from 2026-12-04.
   - **Owner: "smash through them all" — round 2 switches:** cb-pricing (Jarvis lanes, Desk Pack, Taylor, fed-path page, Fed→yields join, Helix podcast, statements board); surprise-z (live reader deduped, Nasdaq fetch-offset fix + fetch log, fx-factors on core); cot (fallbacks removed, history readers + Helix week on core; JPY/CAD/CHF sign fixed in Helix); risk-state shadow→switching (regime frame, Global Read axis, morning brief + per-pair prompt; 12-03 Mixed→Risk-off); yield-2y shadow→switching (boards, fx-factors incl. CHF, g10-rates, Helix week; store keeps 90 points). Frozen: bias engines V1/V2/intraday. Not touched: vol pipeline.
+  - **cb-pricing round 3 + docs (owner):** the Rates and policy board's Fed path card reads the core (fpWithCore; core down = "not loaded", no fall back), and so does the Overview map's priced layer (core m3/m6/m12; age chip = the futures strip). Docs: snapshots are a per-engine save, not a layer; layer 0 coverage map added; `cb-language` proposed as the next layer-1 dataset.

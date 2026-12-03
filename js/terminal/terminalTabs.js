@@ -69,7 +69,7 @@ import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
 import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, fillStrengthSummaries, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
-import { fedPathYields, chainLine as fedPathChainLine } from '../fedPathYieldsCore.js';
+import { fedPathYields, fpWithCore, chainLine as fedPathChainLine } from '../fedPathYieldsCore.js';
 import * as ML from './mapLayers.js';
 import { cellHtml as macroCellHtml } from './macroEngines.js';
 import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
@@ -1108,7 +1108,8 @@ globalThis.cbToneStrip = CBV.toneStrip;   // the Currency modal's tone timeline 
 globalThis.acBoardHtml = ACV.boardHtml;
 globalThis.llGridHtml = LLV.gridHtml;
 // the Macro tab's Rates & policy board (desk-terminal.html enrichMacro): the curve, its slopes, the priced Fed path beside them
-globalThis.ratesBoardHtml = (rb, fp, gy) => { try { return RBV.boardHtml(rb, fp, gy, { esc, spk, sgn }); } catch (e) { console.warn('rates board', e); return ''; } };
+// CORE BRAIN (2026-12-03): core = /api/core/cb-pricing data.banks; the policy-path card reads the core's Fed path (fpWithCore); core null = no path card
+globalThis.ratesBoardHtml = (rb, fp, gy, core) => { try { return RBV.boardHtml(rb, core === undefined ? fp : fpWithCore(fp, core), gy, { esc, spk, sgn }); } catch (e) { console.warn('rates board', e); return ''; } };
 // ...and the Fed path against the yields (js/fedPathYieldsCore.js): the priced path, the 2Y / 2s10s / 10Y and the Atlanta window odds, same dates
 // the real-yield layer (js/terminal/realYieldsView.js): TIPS, breakevens and the AU indexed bond beside the nominal boards, behind a toggle
 globalThis.realYieldsHtml = ry => { try { return RYV.boardHtml(ry); } catch (e) { console.warn('real yields', e); return ''; } };
