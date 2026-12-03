@@ -31558,6 +31558,43 @@ async function _biasEngineTick() {
   } finally { _beIssuing = false; }
 }
 svcInterval('biasEngine', () => _biasEngineTick().catch(e => console.error('[bias-engine]', e.message)), 5 * 60_000);
+
+// ── Desk-anchor snapshot (js/deskAnchor.js; forge/DESK_ANCHOR_COMPOSITE_PREREG.md, owner 2026-12-03) ──────────────────────────────────
+// Write once per London weekday, 06:00-06:30 (after the V1/V2 issues, before the 06:45 desk run): what the factor scorecard (today's desk
+// anchor) and the core fundamental pillars said per currency. The factor scorecard was never stored before; this is its only history.
+// Never back-filled; a missed window is a gap. KV desk_anchor_<date> + desk_anchor_index (kv.js prefix rule).
+let _daBusy = false; const _daDone = new Set();
+async function _deskAnchorTick() {
+  const DA = await import('./js/deskAnchor.js');
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 6) || now >= _bsLondonMs(date, 6, 30) || _daDone.has(date) || _daBusy) return;
+  _daBusy = true;
+  try {
+    if (await kv.get(DA.key(date))) { _daDone.add(date); return; }   // write-once
+    if (!_fxfCache.data || Date.now() - _fxfCache.at > 15 * 60_000) { try { _fxfCache = { at: Date.now(), data: await _fxFactorsBuild() }; } catch (e) { console.warn('[desk-anchor] fx-factors', e.message); } }
+    const core = await _coreFundStore().catch(e => ({ ok: false, staleWhy: e.message }));
+    const v1Date = (await _beLoadIndex()).at(-1)?.date ?? null, v2Date = (await _bev2LoadIndex()).at(-1)?.date ?? null;
+    const rec = DA.snapshot({ date, fxf: _fxfCache.data, core, refs: { v1Date: v1Date === date ? v1Date : null, v2Date: v2Date === date ? v2Date : null }, now: Date.now() });
+    if (Date.now() >= _bsLondonMs(date, 6, 30)) { console.warn(`[desk-anchor] ${date}: finished after 06:30, not stored`); return; }
+    await kv.put(DA.key(date), JSON.stringify(rec));
+    let idx = []; try { idx = JSON.parse((await kv.get(DA.INDEX_KEY)) ?? '[]'); } catch { idx = []; }
+    idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
+    idx.push({ date, storedAt: rec.storedAt, missing: rec.missing });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(DA.INDEX_KEY, JSON.stringify(idx.slice(-2000)));
+    _daDone.add(date);
+    console.log(`[desk-anchor] ${date} stored${rec.missing.length ? ` (missing ${rec.missing.join(', ')})` : ''}`);
+  } finally { _daBusy = false; }
+}
+svcInterval('deskAnchor', () => _deskAnchorTick().catch(e => console.error('[desk-anchor]', e.message)), 5 * 60_000);
+// GET /api/desk-anchor: ?date=YYYY-MM-DD for one stored day, else the index.
+app.get('/api/desk-anchor', async (req, res) => {
+  try {
+    const DA = await import('./js/deskAnchor.js'), d = String(req.query.date ?? '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { const raw = await kv.get(DA.key(d)); return res.json(raw ? { ok: true, ...JSON.parse(raw) } : { ok: false, error: `no record for ${d}` }); }
+    const raw = await kv.get(DA.INDEX_KEY); res.json({ ok: true, index: raw ? JSON.parse(raw) : [] });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/bias-engine            today's stored issue, or (none yet) a live read marked live: true and not stored
 // GET /api/bias-engine?date=D     the stored issue for D (404 when none: nothing is back-issued)
 // GET /api/bias-engine?market=X   one market (any cross of the eight, e.g. NZDCHF / CHFNZD, a currency, or an asset)
