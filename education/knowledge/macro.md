@@ -28,3 +28,14 @@ premium +0.43 (peak 1.10% on 5 Oct, with the 10-year at 5.31%). The page reads t
 (oil worked through CPI and the September hike), not an inflation scare.
 Status: PARTLY ON FILE (`yield-ladder-*` UNDERPOWERED: the legs explain the same day, no lead shown). Tags: mechanism, rates.
 Source: [note](../intake/informational/pasted-explainers/2026-11-30-refinancing-wall.md)
+
+### Credit default swaps: who pays whom, and how to read the spread (2026-12-03, Jessinskip, informational)
+A CDS passes a bond's default risk from the protection buyer to the protection seller. The buyer pays a quarterly premium
+(quoted as a spread in bp; 5 years is the standard term). On default, the seller pays the loss: face value minus
+recovery, which the market usually assumes is about 40%. Read it three ways: the level against peers (Nov 2026 5y:
+MSFT 49, NVDA 143, ORCL 371 bp), the speed of widening (ORCL ~76 → 371 bp in a year), and the curve (when short-dated
+protection costs more than long-dated, the curve is inverted and the risk is near-term). Desk addition (not JS's): spread ≈ default
+probability × (1 − recovery), so 371 bp at 40% recovery is about a 6% a year risk-neutral default intensity.
+Status: PARTLY ON FILE at index level only: `credit-leads-equities` NULL (Baa spreads don't lead NAS100/SPX at 1–20
+sessions); `mv-creditstack-range` CONTEXT. Single-name CDS is UNTESTED (no data feed). Tags: mechanism, credit, equities.
+Source: [note](../intake/informational/jessinskip/2026-12-03-credit-default-swaps-explained.md)
