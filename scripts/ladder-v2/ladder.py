@@ -6,11 +6,13 @@
 Which sigma keeps an instrument's daily reach ladder (OH/OL/HL/OC p50/75/90, % of the London-midnight open) on target
 in every sigma regime, walk-forward, CFD (C) and futures (F)? Rules: forge/LADDER_V2_<SYM>_PREREG.md, which follows
 forge/LADDER_V2_NQ_PREREG.md plus the standards from its amendment A2 (3-month blocks; stress windows left out in
-turn; data-fault days left out; price-move flags descriptive only). Sessions after 2026-08-21 are never scored.
+turn; data-fault days left out; price-move flags descriptive only). Sessions after LOCK are never scored (default: the last complete
+London session; LADDER_LOCK=2026-08-21 reproduces the pre-2026-12-03 runs).
 """
 from __future__ import annotations
 
 import json
+import os
 import warnings
 import subprocess
 import sys
@@ -26,7 +28,14 @@ from forge import vol as V  # noqa: E402
 from forge.run_combined_range import asof_before, cboe  # noqa: E402
 from forge.data_screens import input_hashes  # noqa: E402
 
-LOCK = pd.Timestamp("2026-08-21")
+def _last_complete_session():
+    """Owner 2026-12-03: research runs to today. Last London session whose 22:00 close has passed."""
+    now = pd.Timestamp.now(tz="Europe/London")
+    return (now.normalize() if now.hour >= 22 else now.normalize() - pd.Timedelta(days=1)).tz_localize(None)
+
+
+# LADDER_LOCK=2026-08-21 reproduces the runs made before the caches were extended (2026-12-03).
+LOCK = pd.Timestamp(os.environ["LADDER_LOCK"]) if os.environ.get("LADDER_LOCK") else _last_complete_session()
 EST = ["yz_10", "ewma_094", "ewma_090", "yz_20", "yz_30", "naive", "har_rv_log"]
 # c: OANDA M1 cache; f: NT8 root; iv: CBOE index or None; ref: ladder_candidates d1 name (positive control 1);
 # live: live estimator (js/forecastLadderIvAdjParams.js); invert: futures quoted the other way up (6J/6S/6C).
@@ -171,7 +180,7 @@ def load_m1(sym, track, kind="unadj"):
     else:
         d.index = pd.to_datetime(d.pop("timestamp"), utc=True) - pd.Timedelta(minutes=1)   # NT8 end-stamped
     d = d[~d.index.duplicated()].sort_index()
-    d = d[d.index < pd.Timestamp("2026-08-23", tz="UTC")][["open", "high", "low", "close"]].astype(float)
+    d = d[d.index < (LOCK + pd.Timedelta(days=2)).tz_localize("UTC")][["open", "high", "low", "close"]].astype(float)
     if track == "F" and SYMS[sym]["invert"]:
         d = pd.DataFrame({"open": 1 / d["open"], "high": 1 / d["low"], "low": 1 / d["high"], "close": 1 / d["close"]})
     return d

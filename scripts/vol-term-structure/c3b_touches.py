@@ -56,7 +56,7 @@ def build(X, fc):
     hi, lo, cl, r = X["hi"], X["lo"], X["cl"], X["r"]
     op = fc["open"].to_numpy()
     sig = fc["pit_sig_daily"].to_numpy() / 100
-    L = {(s, p): fc[f"pit_{s}_{p}"].to_numpy() / 100 for s in ("oh", "ol", "oc") for p in ("p50", "p75", "p90")}
+    L = {(s, p): fc[f"pit_{s}_{p}"].to_numpy() / 100 for s in C3.LKEYS for p in ("p50", "p75", "p90")}
     hl50 = fc["pit_hl_p50"].to_numpy() / 100
     r2 = r ** 2
     day = r2.sum(1)
@@ -81,7 +81,7 @@ def build(X, fc):
 
     for s in range(S):
         if not (X["valid"][s] and np.isfinite(op[s]) and np.isfinite(sig[s]) and np.isfinite(L[("oh", "p50")][s])
-                and np.isfinite(L[("oc", "p90")][s])):
+                and np.isfinite(L[(C3._CD, "p90")][s])):
             continue
         o, sg = op[s], sig[s]
         Hs = np.where(np.isfinite(hi[s]), hi[s], -np.inf)

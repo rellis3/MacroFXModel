@@ -1,0 +1,168 @@
+{
+ "instrument": "GBPUSD",
+ "note": "out-of-sample replay odds; lift = % lower log-loss of the vol-layer odds vs normal (forecast + time) on the same touches",
+ "forecast": {
+  "hl50": {
+   "touches": 5295,
+   "sessions": 1406,
+   "breakout": 0.351,
+   "reversion": 0.208,
+   "neither": 0.441,
+   "logloss_way_vol": 1.0192,
+   "logloss_way_normal": 1.0152,
+   "lift_way_pct": [
+    -0.4,
+    -1.39,
+    0.44
+   ],
+   "big_move_rate": 0.337,
+   "lift_big_pct": [
+    6.08,
+    4.08,
+    7.97
+   ]
+  },
+  "hl75": {
+   "touches": 2513,
+   "sessions": 786,
+   "breakout": 0.298,
+   "reversion": 0.332,
+   "neither": 0.37,
+   "logloss_way_vol": 1.0754,
+   "logloss_way_normal": 1.0627,
+   "lift_way_pct": [
+    -1.2,
+    -2.37,
+    0.05
+   ],
+   "big_move_rate": 0.429,
+   "lift_big_pct": [
+    1.86,
+    -2.26,
+    6.12
+   ]
+  },
+  "oc50": {
+   "touches": 5332,
+   "sessions": 1417,
+   "breakout": 0.339,
+   "reversion": 0.214,
+   "neither": 0.448,
+   "logloss_way_vol": 1.0214,
+   "logloss_way_normal": 1.0198,
+   "lift_way_pct": [
+    -0.16,
+    -0.91,
+    0.66
+   ],
+   "big_move_rate": 0.335,
+   "lift_big_pct": [
+    7.47,
+    5.4,
+    9.42
+   ]
+  },
+  "oc75": {
+   "touches": 2508,
+   "sessions": 793,
+   "breakout": 0.304,
+   "reversion": 0.315,
+   "neither": 0.382,
+   "logloss_way_vol": 1.0626,
+   "logloss_way_normal": 1.0526,
+   "lift_way_pct": [
+    -0.95,
+    -2.25,
+    0.38
+   ],
+   "big_move_rate": 0.426,
+   "lift_big_pct": [
+    2.3,
+    -1.76,
+    5.92
+   ]
+  }
+ },
+ "qlike": {
+  "hl50": {
+   "touches": 5063,
+   "sessions": 1388,
+   "breakout": 0.325,
+   "reversion": 0.181,
+   "neither": 0.494,
+   "logloss_way_vol": 1.0074,
+   "logloss_way_normal": 1.0027,
+   "lift_way_pct": [
+    -0.46,
+    -1.14,
+    0.19
+   ],
+   "big_move_rate": 0.325,
+   "lift_big_pct": [
+    5.45,
+    3.29,
+    7.48
+   ]
+  },
+  "hl75": {
+   "touches": 2341,
+   "sessions": 753,
+   "breakout": 0.272,
+   "reversion": 0.323,
+   "neither": 0.405,
+   "logloss_way_vol": 1.0675,
+   "logloss_way_normal": 1.0649,
+   "lift_way_pct": [
+    -0.24,
+    -1.31,
+    0.77
+   ],
+   "big_move_rate": 0.431,
+   "lift_big_pct": [
+    4.78,
+    1.58,
+    8.22
+   ]
+  },
+  "oc50": {
+   "touches": 5322,
+   "sessions": 1418,
+   "breakout": 0.325,
+   "reversion": 0.192,
+   "neither": 0.483,
+   "logloss_way_vol": 1.0143,
+   "logloss_way_normal": 1.0103,
+   "lift_way_pct": [
+    -0.4,
+    -1.16,
+    0.23
+   ],
+   "big_move_rate": 0.313,
+   "lift_big_pct": [
+    5.93,
+    4.02,
+    7.69
+   ]
+  },
+  "oc75": {
+   "touches": 2453,
+   "sessions": 786,
+   "breakout": 0.265,
+   "reversion": 0.333,
+   "neither": 0.402,
+   "logloss_way_vol": 1.0696,
+   "logloss_way_normal": 1.0651,
+   "lift_way_pct": [
+    -0.42,
+    -1.45,
+    0.6
+   ],
+   "big_move_rate": 0.427,
+   "lift_big_pct": [
+    3.36,
+    0.4,
+    6.31
+   ]
+  }
+ }
+}

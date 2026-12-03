@@ -27,10 +27,10 @@ import c3_sweep as C3
 import c3b_touches as C3B
 from common import NMIN, ROOT
 
-OUT = ROOT / "analysis" / "output" / "vol-term-structure-surface" / "replay"
+OUT = ROOT / "analysis" / "output" / "vol-term-structure-surface" / ("replay_qlike" if C3.QLIKE else "replay")
 SEAL = C1.LAST + pd.Timedelta(days=1)          # end of data: nothing held back (owner 2026-12-02)
 STRIP = ["5m", "30m", "2h", "1d", "1w", "2w", "4w"]
-LINEKEYS = [f"{s}_{p}" for s in ("oh", "ol", "oc") for p in ("p50", "p75", "p90")]
+LINEKEYS = [f"{s}_{p}" for s in C3.LKEYS for p in ("p50", "p75", "p90")]
 
 
 def oos(D, ycol, K, layers):
@@ -67,6 +67,8 @@ def prep(D, X, Fd):
     for h in range(3, 20):
         D[f"hr_{h}"] = (hr == h).astype(float)
     D = C3.attach(X, D, Fd)
+    num = D.select_dtypes("number").columns
+    D[num] = D[num].replace([np.inf, -np.inf], np.nan)   # no bars before the moment (gold/NQ daily break): dropped like other gaps
     return D
 
 

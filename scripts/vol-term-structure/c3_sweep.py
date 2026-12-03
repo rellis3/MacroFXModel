@@ -34,8 +34,13 @@ SEAL = pd.Timestamp(os.environ.get("VTS_SEAL", "2099-01-01"))   # nothing sealed
 WINS = (60, 120, 240)
 PAIRS = ["5m-2h", "30m-1d", "2h-1w", "1d-4w"]
 THRS = (0.7, 0.8, 0.9)
+# Line set (book section 26, Q1): VTS_LINES=qlike swaps the Forecast lines for the QLIKE per-line lines
+# (qlike_lines/<I>.csv); Close+ / Close- are then separate lines (cup / cdn). Default: Forecast, unchanged.
+QLIKE = os.environ.get("VTS_LINES", "") == "qlike"
+_CU, _CD = ("cup", "cdn") if QLIKE else ("oc", "oc")
 LINESETS = {"hl50": ("oh", "ol", "p50", "p75", None), "hl75": ("oh", "ol", "p75", "p90", "p50"),
-            "oc50": ("oc", "oc", "p50", "p75", None), "oc75": ("oc", "oc", "p75", "p90", "p50")}
+            "oc50": (_CU, _CD, "p50", "p75", None), "oc75": (_CU, _CD, "p75", "p90", "p50")}
+LKEYS = sorted({k for v in LINESETS.values() for k in v[:2]})
 SPANS = (3, 5, 10)
 BLAGS = (0.25, 0.5, 1.0, 2.0, 4.0)
 SHORT = {"5m-2h": 5, "30m-1d": 30, "2h-1w": 120, "1d-4w": NMIN}
@@ -52,8 +57,10 @@ def log(*a):
 
 
 def forecast(name, dates):
-    cols = ["date", "open", "pit_sig_daily", "pit_hl_p50"] + [f"pit_{s}_{p}" for s in ("oh", "ol", "oc") for p in ("p50", "p75", "p90")]
-    f = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{name}.csv", usecols=cols)
+    cols = ["date", "open", "pit_sig_daily", "pit_hl_p50"] + [f"pit_{s}_{p}" for s in LKEYS for p in ("p50", "p75", "p90")]
+    src = (C1.IN_ROOT / "analysis" / "output" / "vol-term-structure-surface" / "qlike_lines" if QLIKE
+           else C1.IN_ROOT / "analysis" / "output" / "forecast_history")
+    f = pd.read_csv(src / f"{name}.csv", usecols=cols)
     f["date"] = pd.to_datetime(f["date"])
     return f.set_index("date").reindex(dates)
 
@@ -77,7 +84,7 @@ def build(X, fc):
     hi, lo, cl, r = X["hi"], X["lo"], X["cl"], X["r"]
     op = fc["open"].to_numpy()
     sig = fc["pit_sig_daily"].to_numpy() / 100
-    L = {(s, p): fc[f"pit_{s}_{p}"].to_numpy() / 100 for s in ("oh", "ol", "oc") for p in ("p50", "p75", "p90")}
+    L = {(s, p): fc[f"pit_{s}_{p}"].to_numpy() / 100 for s in LKEYS for p in ("p50", "p75", "p90")}
     hl50 = fc["pit_hl_p50"].to_numpy() / 100
     r2 = r ** 2
     day = r2.sum(1)
@@ -108,7 +115,7 @@ def build(X, fc):
 
     for s in range(S):
         if not (X["valid"][s] and np.isfinite(op[s]) and np.isfinite(sig[s]) and np.isfinite(L[("oh", "p50")][s])
-                and np.isfinite(L[("oc", "p90")][s])):
+                and np.isfinite(L[(_CD, "p90")][s])):
             continue
         o = op[s]
         Hs = np.where(np.isfinite(hi[s]), hi[s], -np.inf)

@@ -69,6 +69,7 @@
     <h2>What this is</h2>
     <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to; at line touches the bar also uses the touch pattern (touch number, time since the last touch, pullback depth).</div>
     <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Every day from 2020-10 to the end of the data (1 Dec 2026). The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
+    <div class="p"><b>Two additions (3 Dec 2026, book &sect;26).</b> <b>■ Returns to the open</b> now carry their own odds (O1): cross on to the far p50 line, reject back to the near one, or neither within 4 h, plus big move next hour. <b>lines: QLIKE per-line</b> (Q1) rescores every touch on Jordan's per-line lines (each line its own &sigma; model, picked and fitted on the years before each day only; today's picks match the live QLIKE export); the Forecast lines stay the default and are unchanged.</div>
   </div>
 
   <div class="card">
@@ -81,13 +82,15 @@
       <button class="btn" id="next">▶</button>
       <button class="btn" id="nextEv">day with events ▶</button>
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
+      <label class="btn" style="cursor:pointer" title="O1: returns to the day's open, with their own odds"><input type="checkbox" id="showOpen" checked> Open touches</label>
+      <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="">lines: Forecast</option><option value="qlike">lines: QLIKE per-line</option></select>
       <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
     </div>
     <div class="grid2">
       <div>
         <div id="chart"><div id="ohlc"></div><div id="loading">Loading…</div></div>
-        <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump (click one for its odds)</span></div>
-        <div class="note" style="margin-top:0">Numbers on the chart: <b>%</b> = chance of a big move (vol expansion) in the next hour; <b>B / R</b> at a line touch = breakout to the next line / reversion to the line inside within 4 h; <b>C / R</b> at a ⚡ gap jump = carries on / reverses. Choose which with the "on chart" menu.</div>
+        <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ■ return to the open · ⚡ vol-gap jump (click one for its odds)</span></div>
+        <div class="note" style="margin-top:0">Numbers on the chart: <b>%</b> = chance of a big move (vol expansion) in the next hour; <b>B / R</b> at a line touch = breakout to the next line / reversion to the line inside within 4 h; <b>C / R</b> at a ⚡ gap jump = carries on / reverses; <b>X / J</b> at a ■ return to the open = crosses to the far p50 line / rejects back to the near p50 line. Choose which with the "on chart" menu.</div>
         <div class="note" style="margin-top:0">TradingView chart (Lightweight Charts): the whole year is loaded. Scroll or pinch to zoom, drag to pan, double-click the time axis to reset. Times are London. The day picker jumps to a day; panning updates the day, strip and event list to the middle of the screen.</div>
         <div id="strip"></div>
         <div class="note">Vol strip: where vol sits on each timeframe against its own past year (0 = quietest, 1 = busiest), every 30 minutes. Bottom row: the 30m-vs-1d gap; ⚡ marks its jump into the top fifth.</div>
@@ -121,17 +124,22 @@
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
 let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
-let showOC = false, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let showOC = false, showOpen = true, LSET = '', IDXF = null, IDXQ = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
 const pct = x => x == null ? '–' : Math.round(x*100) + '%';
-const LN = {hl50:'HL p50', hl75:'HL p75', oc50:'Close± p50', oc75:'Close± p75', 'gap 30m-1d':'vol gap 30m-1d'};
+const LN = {hl50:'HL p50', hl75:'HL p75', oc50:'Close± p50', oc75:'Close± p75', 'gap 30m-1d':'vol gap 30m-1d', open:'Open'};
+const RDIR = () => LSET === 'qlike' ? 'replay_qlike/' : 'replay/';
 
 async function j(u){ const r = await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); }
 
 async function init(){
-  try { IDX = await j(R + 'replay/index.json'); } catch(e){ $('chart').innerHTML = '<div class="err">Replay data not found: ' + e.message + '</div>'; return; }
+  try { IDX = IDXF = await j(R + 'replay/index.json'); } catch(e){ $('chart').innerHTML = '<div class="err">Replay data not found: ' + e.message + '</div>'; return; }
+  try { IDXQ = await j(R + 'replay_qlike/index.json'); } catch(e){ IDXQ = null; $('lineset').querySelector('[value=qlike]').disabled = true; }
+  $('lineset').onchange = () => { LSET = $('lineset').value; IDX = LSET === 'qlike' && IDXQ ? IDXQ : IDXF; if(!IDX[inst]) inst = INST.find(i => IDX[i]);
+    const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
+  $('showOpen').onchange = () => { showOpen = $('showOpen').checked; buildChart(); go(dayI); };
   if(!IDX[inst]) inst = INST.find(i => IDX[i]);
   $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
@@ -152,7 +160,9 @@ async function loadYear(y, want){
   const tok = ++loadTok, want_i = inst;
   panLock = Date.now() + 60000; $('loading').textContent = `Loading ${inst} ${y}…`; $('loading').style.display = 'flex';
   let got;
-  try { got = await j(R + `replay/${inst}_${y}.json`); } catch(e){ if(tok === loadTok){ $('loading').textContent = 'Could not load: ' + e.message; } return; }
+  let opn = null;
+  try { [got, opn] = await Promise.all([j(R + RDIR() + `${inst}_${y}.json`), j(R + `replay_open/${inst}_${y}.json`).catch(() => null)]); }
+  catch(e){ if(tok === loadTok){ $('loading').textContent = 'Could not load: ' + e.message; } return; }
   if(tok !== loadTok || want_i !== inst) return;          // a later click superseded this one
   DATA = got; $('loading').style.display = 'none'; panLock = Date.now();
   const VH = ['5m','30m','2h','1d','1w','2w','4w'], pc = x => x == null ? null : x/100, od = x => x == null ? null : x/1000;
@@ -162,6 +172,9 @@ async function loadYear(y, want){
     for(const e of D.ev){ e.p = e.p.map(od); e.p0 = e.p0.map(od); e.big = od(e.big); e.big0 = od(e.big0); e.gap = pc(e.gap); const v = e.vol; e.vol = {}; VH.forEach((h,i) => e.vol[h] = pc(v[i])); }
     D.v = 1;
   }
+  if(opn){ for(const [d, evs] of Object.entries(opn.days)){ const D = got.days[d]; if(!D || D.openDone) continue;
+    for(const e of evs){ e.p = e.p.map(od); e.p0 = e.p0.map(od); e.big = od(e.big); e.big0 = od(e.big0); e.vol = {}; e.gap = null; D.ev.push(e); }
+    D.ev.sort((a,b) => a.t - b.t); D.openDone = true; } }
   days = Object.keys(DATA.days).sort();
   $('day').min = IDX[inst].first; $('day').max = IDX[inst].last;
   let i = want ? days.findIndex(x => x >= want) : days.length - 1;
@@ -175,9 +188,10 @@ function go(i, scroll = true){
   const D = dayView(d); strip(D); list(D);
   const firstBig = D.ev.find(e => e.kind==='gap') || D.ev[0];
   if(firstBig) show(D, D.ev.indexOf(firstBig)); else $('odds').innerHTML = '<div class="p">No touches or gap jumps on this day.</div>';
-  if(scroll && CH){ const t0 = dayT(d); panLock = Date.now(); CH.timeScale().setVisibleRange({from: t0 - 3600, to: t0 + 22*3600}); }
+  if(scroll && CH){ const t0 = dayT(d); panLock = Date.now() + 3000; CH.timeScale().setVisibleRange({from: t0 - 3600, to: t0 + 22*3600}); }
 }
-const dayView = d => { const D0 = DATA.days[d]; return {...D0, ev: D0.ev.filter(e => showOC || !e.line.startsWith('oc'))}; };
+const evOn = e => (showOC || !e.line.startsWith('oc')) && (showOpen || e.kind !== 'open');
+const dayView = d => { const D0 = DATA.days[d]; return {...D0, ev: D0.ev.filter(evOn)}; };
 const dayT = d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) / 1000;   // London clock shown as-is
 
 function buildChart(){
@@ -201,10 +215,11 @@ function buildChart(){
       if(!b){ $('ohlc').textContent = ''; return; }
       const dg = b.close > 1000 ? 1 : b.close > 50 ? 2 : 5, f = v => v.toFixed(dg);
       $('ohlc').textContent = `${inst} 5m · ${new Date(p.time*1000).toISOString().slice(0,16).replace('T',' ')} London · O ${f(b.open)} H ${f(b.high)} L ${f(b.low)} C ${f(b.close)}`; });
-    CH.timeScale().subscribeVisibleTimeRangeChange(r => { if(!r || Date.now() - panLock < 600) return; clearTimeout(panT);
+    CH.timeScale().subscribeVisibleTimeRangeChange(r => { if(!r || Date.now() < panLock) return; clearTimeout(panT);
       panT = setTimeout(() => { const mid = (r.from + r.to) / 2, ds = new Date(mid*1000).toISOString().slice(0,10);
         let i = days.findIndex(x => x >= ds); if(i < 0) i = days.length - 1; if(i !== dayI) go(i, false); }, 250); });
   }
+  panLock = Date.now() + 3000;                       // a redraw is not a user pan
   const o0 = DATA.days[days[0]].open, dp = o0 > 1000 ? 1 : o0 > 50 ? 2 : 5;
   PF = {type: 'price', precision: dp, minMove: Math.pow(10, -dp)};
   CS.applyOptions({priceFormat: PF});
@@ -219,9 +234,10 @@ function buildChart(){
       C.push({time: t0 + i*300, open: P(o), high: P(hi), low: P(lo), close: P(D.c[i])}); }
     const L = D.lines, tE = t0 + (n-1)*300, lv = {open: 0};
     for(const q of ['50','75','90']){ if(L['oh_p'+q]!=null) lv['h'+q] = L['oh_p'+q]*1000; if(L['ol_p'+q]!=null) lv['l'+q] = -L['ol_p'+q]*1000;
-      if(showOC && q !== '90' && L['oc_p'+q]!=null){ lv['cp'+q] = L['oc_p'+q]*1000; lv['cm'+q] = -L['oc_p'+q]*1000; } }
+      const cu = L['cup_p'+q] ?? L['oc_p'+q], cd = L['cdn_p'+q] ?? L['oc_p'+q];     // QLIKE: Close+ and Close- are separate lines
+      if(showOC && q !== '90' && cu!=null && cd!=null){ lv['cp'+q] = cu*1000; lv['cm'+q] = -cd*1000; } }
     for(const [k,v] of Object.entries(lv)){ add(k, t0, P(v)); add(k, tE, P(v), 'rgba(0,0,0,0)'); }   // a point's colour styles the segment after it: transparent day-end = no join to the next day
-    D.ev.forEach((e,k) => { if(!showOC && e.line.startsWith('oc')) return;
+    D.ev.forEach((e,k) => { if(!evOn(e)) return;
       const bi = Math.min(n-1, Math.max(0, Math.floor(e.t/5))); MARK.push({time: t0 + bi*300, day: d, k, e}); });
   }
   CS.setData(C);
@@ -240,12 +256,13 @@ function buildChart(){
 // Odds written next to each marker. Big move = chance of a vol expansion in the next hour; B / R = breakout (or carries on) / reversion (or reverses) within 4 h.
 function markText(e){
   const m = $('labs').value, P = x => x == null ? '–' : Math.round(x*100);
-  const big = P(e.big), way = `${e.kind === 'gap' ? 'C' : 'B'}${P(e.p[0])} R${P(e.p[1])}`;
+  const big = P(e.big), way = e.kind === 'open' ? `X${P(e.p[0])} J${P(e.p[1])}` : `${e.kind === 'gap' ? 'C' : 'B'}${P(e.p[0])} R${P(e.p[1])}`;
   return m === 'big' ? `${big}%` : m === 'way' ? way : m === 'both' ? `${way} · ${big}%` : '';
 }
 function setMarks(){
   if(!CS) return;
   CS.setMarkers(MARK.map(m => { const e = m.e, gap = e.kind === 'gap', t = markText(e);
+    if(e.kind === 'open') return { time: m.time, position: e.side > 0 ? 'belowBar' : 'aboveBar', shape: 'square', color: css('--loc'), size: 0.8, text: t };
     return gap ? { time: m.time, position: e.side > 0 ? 'belowBar' : 'aboveBar', shape: e.side > 0 ? 'arrowUp' : 'arrowDown', color: css('--warn'), text: '⚡' + (t ? ' ' + t : '') }
                : { time: m.time, position: e.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css(e.line.endsWith('50') ? '--l50' : '--l75'), size: 0.8, text: t }; }));
 }
@@ -268,7 +285,7 @@ function strip(D){
 }
 
 function list(D){
-  $('evlist').innerHTML = D.ev.map((e,k) => `<div data-k="${k}">${hhmm(e.t)} · ${e.kind==='gap' ? '⚡ ' : ''}${LN[e.line]||e.line}${e.kind==='touch' ? ` ${e.side>0?'up':'down'} · touch ${e.n}` : ` · ${e.side>0?'rising':'falling'}`} → <span class="mut">${e.out}</span></div>`).join('') || '';
+  $('evlist').innerHTML = D.ev.map((e,k) => `<div data-k="${k}">${hhmm(e.t)} · ${e.kind==='gap' ? '⚡ ' : e.kind==='open' ? '■ ' : ''}${LN[e.line]||e.line}${e.kind==='touch' ? ` ${e.side>0?'up':'down'} · touch ${e.n}` : e.kind==='open' ? ` from ${e.side>0?'below':'above'} · return ${e.n}` : ` · ${e.side>0?'rising':'falling'}`} → <span class="mut">${e.out ?? '– (too late in the day)'}</span></div>`).join('') || '';
   $('evlist').querySelectorAll('[data-k]').forEach(el => el.onclick = () => show(D, +el.dataset.k));
 }
 
@@ -280,17 +297,18 @@ function orow(lab, p, p0, col){
 function show(D, k){
   selEv = k; const e = D.ev[k];
   [...$('evlist').children].forEach(x => x.classList.toggle('sel', +x.dataset.k === k));
-  const head = e.kind==='gap' ? `⚡ Vol gap jump (30m vs 1d) at ${hhmm(e.t)}, price ${e.side>0?'rising':'falling'}` : `${LN[e.line]} ${e.side>0?'upper':'lower'} line · touch ${e.n} · ${hhmm(e.t)}`;
-  const bo = e.kind==='gap' ? 'Carries on' : 'Breakout', rv = e.kind==='gap' ? 'Reverses' : 'Reversion';
-  const vol = ['5m','30m','2h','1d','1w','2w','4w'].map(h => `${h} ${e.vol[h]==null?'–':Math.round(e.vol[h]*100)}`).join(' · ');
+  const op = e.kind==='open';
+  const head = e.kind==='gap' ? `⚡ Vol gap jump (30m vs 1d) at ${hhmm(e.t)}, price ${e.side>0?'rising':'falling'}` : op ? `■ Back at the open from ${e.side>0?'below':'above'} · return ${e.n} · ${hhmm(e.t)}` : `${LN[e.line]} ${e.side>0?'upper':'lower'} line · touch ${e.n} · ${hhmm(e.t)}`;
+  const bo = e.kind==='gap' ? 'Carries on' : op ? 'Crosses' : 'Breakout', rv = e.kind==='gap' ? 'Reverses' : op ? 'Rejects' : 'Reversion';
+  const vol = op ? '' : ['5m','30m','2h','1d','1w','2w','4w'].map(h => `${h} ${e.vol[h]==null?'–':Math.round(e.vol[h]*100)}`).join(' · ');
   $('odds').innerHTML = `<h3>${head}</h3>
-    <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers${e.kind==='touch' ? ' + touch pattern' : ''}; tick = normal (forecast + time only); right = change in points.</div>
+    <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers${e.kind!=='gap' ? ' + touch pattern' : ''}; tick = normal (forecast + time only); right = change in points.</div>
     ${orow(bo, e.p[0], e.p0[0], css('--good'))}${orow(rv, e.p[1], e.p0[1], css('--bad'))}${orow('Neither', e.p[2], e.p0[2], css('--text3'))}
     <div class="note" style="margin:8px 0 4px">Big move in the next hour (vol expansion)</div>
     ${e.big==null ? '<div class="mut">–</div>' : orow('Big move', e.big, e.big0, css('--warn'))}
-    <div class="note" style="margin-top:8px">Vol percentile now: ${vol} · gap ${e.gap==null?'–':Math.round(e.gap*100)}</div>
+    ${op ? '' : `<div class="note" style="margin-top:8px">Vol percentile now: ${vol} · gap ${e.gap==null?'–':Math.round(e.gap*100)}</div>`}
     <div class="p" style="margin-top:8px"><b>What happened:</b> ${e.out}${e.bigout==null?'':' · big move next hour: ' + (e.bigout ? 'yes' : 'no')}</div>
-    <div class="note">${e.kind==='touch' ? (e.line.endsWith('50') ? `Breakout = reaches the ${e.line.startsWith('hl')?'p75':'Close p75'} line first; reversion = back to the open first.` : `Breakout = reaches the p90 line first; reversion = back to the p50 line first.`) : 'Carries on / reverses = moves ±0.5 × the median forecast line in / against the last 30 minutes\' direction first.'}</div>`;
+    <div class="note">${op ? `Crosses = goes on to the Forecast p50 line on the far side (${e.side>0?'O-H':'O-L'} p50) first; rejects = back to the p50 line on the side it came from first. Scored on the Forecast lines in both line views.` : e.kind==='touch' ? (e.line.endsWith('50') ? `Breakout = reaches the ${e.line.startsWith('hl')?'p75':'Close p75'} line first; reversion = back to the open first.` : `Breakout = reaches the p90 line first; reversion = back to the p50 line first.`) : 'Carries on / reverses = moves ±0.5 × the median forecast line in / against the last 30 minutes\' direction first.'}</div>`;
 }
 
 function calib(){
@@ -303,12 +321,16 @@ function calib(){
     return `<tr><td>${title}</td><td>${xs.length}</td>${out.map(o=>`<td>${o}</td>`).join('')}</tr>`;
   };
   $('calib').innerHTML = `<table><tr><th>Odds of</th><th>events</th><th>lowest fifth: said → happened</th><th>2nd</th><th>3rd</th><th>4th</th><th>highest fifth</th></tr>
-    ${block('Big move next 1h (vol layers)', e=>e.big, e=>e.big0, e=>e.bigout)}
-    ${block('Big move next 1h (normal only)', e=>e.big0, e=>e.big0, e=>e.bigout)}
+    ${block('Big move next 1h (vol layers)', e=>e.kind!=='open'?e.big:null, e=>e.big0, e=>e.bigout)}
+    ${block('Big move next 1h (normal only)', e=>e.kind!=='open'?e.big0:null, e=>e.big0, e=>e.bigout)}
+    ${block('Big move next 1h, open returns (vol layers)', e=>e.kind==='open'?e.big:null, e=>e.big0, e=>e.bigout)}
     ${block('Reversion, touches (vol layers)', e=>e.kind==='touch'?e.p[1]:null, e=>e.p0[1], e=>e.out==='reversion'?1:0)}
     ${block('Reversion, touches (normal only)', e=>e.kind==='touch'?e.p0[1]:null, e=>e.p0[1], e=>e.out==='reversion'?1:0)}
     ${block('Breakout, touches (vol layers)', e=>e.kind==='touch'?e.p[0]:null, e=>e.p0[0], e=>e.out==='breakout'?1:0)}
-    ${block('Carries on, gap jumps (vol layers)', e=>e.kind==='gap'?e.p[0]:null, e=>e.p0[0], e=>e.out==='breakout'?1:0)}</table>`;
+    ${block('Carries on, gap jumps (vol layers)', e=>e.kind==='gap'?e.p[0]:null, e=>e.p0[0], e=>e.out==='breakout'?1:0)}
+    ${block('Open: rejects (vol layers)', e=>e.kind==='open'?e.p[1]:null, e=>e.p0[1], e=>e.out==null?null:e.out==='rejects'?1:0)}
+    ${block('Open: rejects (normal only)', e=>e.kind==='open'?e.p0[1]:null, e=>e.p0[1], e=>e.out==null?null:e.out==='rejects'?1:0)}
+    ${block('Open: crosses (vol layers)', e=>e.kind==='open'?e.p[0]:null, e=>e.p0[0], e=>e.out==null?null:e.out==='crosses'?1:0)}</table>`;
 }
 
 function drawGrid(){

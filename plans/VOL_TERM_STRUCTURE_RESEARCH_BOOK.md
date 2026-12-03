@@ -1963,3 +1963,45 @@ C3b/C4 outputs and the replay files stay as they are. The page gets switches; th
 - *Cost:* local, about 1-2 hours (most of it the σ models per session).
 
 **Order.** O1 first (quick), then Q1. Each result gets its outcome written here.
+
+### Data unblocked to today (2026-12-03, owner: "push through to today ... I hate the fact all analysis ends in August")
+
+The blocker was the laptop minute caches (`VolRangeForecaster/data/m1`, `portfolioBacktest/cache`), last filled
+2026-08-21, plus a hard-coded 2026-08-21 cap in `scripts/ladder-v2/ladder.py` (the QLIKE build).
+- All 34 OANDA CFDs downloaded 2026-08-20 → 2026-12-03 ~20:00 (`railway run python scripts/fetch_m1_forward.py --refetch`;
+  the key stays in Railway). Overlap day 2026-08-20 identical to the cache on every instrument (max diff 0.0).
+- `scripts/extend_m1_cache.py` (new) appends them to both caches: originals copied once to
+  `C:\Users\relli\m1_cache_backup_2026-08-20`, temp-file swap, seam check, log in `<cache>/_extended.json`. Laptop
+  only: no R2, no Railway. Rerun both steps any day to bring the caches to that day.
+- `ladder.py` LOCK now defaults to the last complete London session (`LADDER_LOCK=2026-08-21` reproduces old runs).
+- `analysis/output/forecast_history` (the Forecast lines, main repo) rebuilt from the extended caches: every instrument to 2026-12-02 except DOW (its own older file; US30 is extended).
+
+### Q1 outcome (run 2026-12-03). Tool check, then market finding (exploratory), 2018-01 → 2026-12-02
+
+**Tool check.** Full-period QLIKE pick per line on sessions ≤ 2026-08-21 vs the live `QLIKE per-line · CFD` params:
+GOLD 6/6, NQ 6/6, GBPUSD 6/6, EURUSD 5/6. EURUSD Close− is a tie (banked board HARCJ 1.31135 vs R15 1.31147); with
+the last partial August sessions now complete it flips to R15. Opens equal the Forecast history's (max 6e-8).
+Walk-forward picks each year from the years before only; 2018-19 (calibration only, never scored) use the 2020 pick.
+
+**The lines.** QLIKE and Forecast lines sit within a few % of each other (median ratio 0.92-1.09, most 0.97-1.05).
+Both hit their targets (p50 ~50%, p75 ~25%, p90 ~10%). Notable: EURUSD QLIKE Close+ is ~8% tight (exceeded
+54/29/12%); NQ QLIKE Close+ p90 is 10% tighter (11.5% vs Forecast 7.4%, target 10: QLIKE closer), Close− p75/p90 wider.
+
+**The touch odds on each set** (out-of-sample replay, `tables/q1_compare_<I>.json`): touch counts and breakout /
+reversion shares are close; the vol layers improve the big-move odds by 3-13% on both sets; neither set gives a
+reliable which-way edge (lifts −3 to +0.5, ranges cross 0). The QLIKE lines do not change the picture: the vol layer
+is a size layer at either set of lines. Replay switch: "lines: QLIKE per-line" (`replay_qlike/`).
+
+### O1 outcome (run 2026-12-03). Market finding, exploratory, 13 blocks to 2026-12-01
+
+About 12,000-13,500 returns to the open per instrument (8,000-9,200 with odds from 2020-10).
+- **Within 4 h, most returns go nowhere:** neither p50 line reached 58-64%. Crosses and rejects are a coin flip:
+  EUR 19/18, GBP 19/19, GOLD 18/18, NQ 22/21%.
+- **Later returns move more:** the 1st return reaches neither 72-76%; the 4th+ 48-57% (NQ most).
+- **Session:** Asia returns are dead (79-91% neither); NY returns move most (41-54% neither).
+- **Which way:** the vol layers add nothing on FX or gold. NQ only: touch pattern +0.37% [0.12, 0.61] 12/13 blocks,
+  speed +1.06% [0.17, 2.02] 11/13: small.
+- **Big move next hour:** the vol state sharpens it 4-7% (gold 4.4-4.7, NQ 7.1-7.4, FX 6-7), 11-13 of 13 blocks.
+
+**Reading.** The open behaves like the other lines: the vol layer tells you how much is coming, not which way it
+goes. A return to the open in a quiet session mostly stalls; in NY it is a coin flip with a real move behind it.

@@ -1,0 +1,252 @@
+{
+ "instrument": "GBPUSD",
+ "sessions": [
+  "2018-01-02",
+  "2026-12-02"
+ ],
+ "n": 2314,
+ "lock": "2026-12-02",
+ "positive_control_1": [
+  2757,
+  2758
+ ],
+ "tool_check_picks": {
+  "hl": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 0.2879,
+   "live_qlike_board": 0.288
+  },
+  "oh": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 1.3417,
+   "live_qlike_board": 1.3424
+  },
+  "ol": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 1.401,
+   "live_qlike_board": 1.4011
+  },
+  "oc": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 1.4026,
+   "live_qlike_board": 1.4021
+  },
+  "cup": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 1.3078,
+   "live_qlike_board": 1.3068
+  },
+  "cdn": {
+   "ours": "HARCJ",
+   "live": "HARCJ",
+   "match": true,
+   "ours_qlike": 1.511,
+   "live_qlike_board": 1.511
+  }
+ },
+ "tool_check_pass": true,
+ "open_max_rel_diff_vs_forecast_history": 0.0,
+ "walk_forward_picks": {
+  "hl": {
+   "2020": "SHAR",
+   "2021": "SHAR",
+   "2022": "SHAR",
+   "2023": "SHAR",
+   "2024": "SHAR",
+   "2025": "HARCJ",
+   "2026": "HARCJ"
+  },
+  "oh": {
+   "2020": "SHAR",
+   "2021": "SHAR",
+   "2022": "SHAR",
+   "2023": "SHAR",
+   "2024": "SHAR",
+   "2025": "HARCJ",
+   "2026": "HARCJ"
+  },
+  "ol": {
+   "2020": "R15",
+   "2021": "R15",
+   "2022": "HARCJ",
+   "2023": "R15",
+   "2024": "SHAR",
+   "2025": "HARCJ",
+   "2026": "HARCJ"
+  },
+  "oc": {
+   "2020": "SHAR",
+   "2021": "SHAR",
+   "2022": "SHAR",
+   "2023": "SHAR",
+   "2024": "SHAR",
+   "2025": "HARCJ",
+   "2026": "HARCJ"
+  },
+  "cup": {
+   "2020": "SHAR",
+   "2021": "SHAR",
+   "2022": "SHAR",
+   "2023": "SHAR",
+   "2024": "SHAR",
+   "2025": "HARCJ",
+   "2026": "HARCJ"
+  },
+  "cdn": {
+   "2020": "R5",
+   "2021": "R15",
+   "2022": "HARCJ",
+   "2023": "SHAR",
+   "2024": "SHAR",
+   "2025": "SHAR",
+   "2026": "HARCJ"
+  }
+ },
+ "hit_rates_pct": {
+  "oh_p50": {
+   "n": 1795,
+   "qlike": 49.6,
+   "forecast": 50.8,
+   "target": 50
+  },
+  "oh_p75": {
+   "n": 1795,
+   "qlike": 25.2,
+   "forecast": 25.6,
+   "target": 25
+  },
+  "oh_p90": {
+   "n": 1795,
+   "qlike": 10.9,
+   "forecast": 11.3,
+   "target": 10
+  },
+  "ol_p50": {
+   "n": 1795,
+   "qlike": 48.9,
+   "forecast": 50.0,
+   "target": 50
+  },
+  "ol_p75": {
+   "n": 1795,
+   "qlike": 25.1,
+   "forecast": 25.5,
+   "target": 25
+  },
+  "ol_p90": {
+   "n": 1795,
+   "qlike": 9.7,
+   "forecast": 10.7,
+   "target": 10
+  },
+  "cup_p50": {
+   "n": 901,
+   "qlike": 51.8,
+   "forecast": 51.5,
+   "target": 50
+  },
+  "cup_p75": {
+   "n": 901,
+   "qlike": 27.3,
+   "forecast": 27.6,
+   "target": 25
+  },
+  "cup_p90": {
+   "n": 901,
+   "qlike": 9.9,
+   "forecast": 10.4,
+   "target": 10
+  },
+  "cdn_p50": {
+   "n": 891,
+   "qlike": 50.4,
+   "forecast": 50.4,
+   "target": 50
+  },
+  "cdn_p75": {
+   "n": 891,
+   "qlike": 26.8,
+   "forecast": 26.7,
+   "target": 25
+  },
+  "cdn_p90": {
+   "n": 891,
+   "qlike": 11.2,
+   "forecast": 11.6,
+   "target": 10
+  }
+ },
+ "qlike_vs_forecast_line_ratio": {
+  "oh_p50": {
+   "median_qlike_over_forecast": 1.052,
+   "p10": 0.857,
+   "p90": 1.282
+  },
+  "oh_p75": {
+   "median_qlike_over_forecast": 1.02,
+   "p10": 0.836,
+   "p90": 1.252
+  },
+  "oh_p90": {
+   "median_qlike_over_forecast": 1.003,
+   "p10": 0.82,
+   "p90": 1.229
+  },
+  "ol_p50": {
+   "median_qlike_over_forecast": 1.027,
+   "p10": 0.838,
+   "p90": 1.252
+  },
+  "ol_p75": {
+   "median_qlike_over_forecast": 1.029,
+   "p10": 0.84,
+   "p90": 1.258
+  },
+  "ol_p90": {
+   "median_qlike_over_forecast": 1.015,
+   "p10": 0.826,
+   "p90": 1.242
+  },
+  "cup_p50": {
+   "median_qlike_over_forecast": 0.993,
+   "p10": 0.8,
+   "p90": 1.215
+  },
+  "cup_p75": {
+   "median_qlike_over_forecast": 0.988,
+   "p10": 0.793,
+   "p90": 1.21
+  },
+  "cup_p90": {
+   "median_qlike_over_forecast": 1.013,
+   "p10": 0.823,
+   "p90": 1.259
+  },
+  "cdn_p50": {
+   "median_qlike_over_forecast": 1.033,
+   "p10": 0.842,
+   "p90": 1.261
+  },
+  "cdn_p75": {
+   "median_qlike_over_forecast": 1.012,
+   "p10": 0.829,
+   "p90": 1.238
+  },
+  "cdn_p90": {
+   "median_qlike_over_forecast": 1.003,
+   "p10": 0.814,
+   "p90": 1.23
+  }
+ },
+ "note": "hit = share of sessions where the realised move went beyond the line; Close+ on up-close days, Close- on down-close days; Forecast Close+/- = its OC line"
+}
