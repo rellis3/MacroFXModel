@@ -1083,10 +1083,11 @@ function mxFoldToggled(ev) {
 }
 // a board that wraps itself in its own surface (the Fed path board): its inner part, so the fold sits inside ONE surface wrapper
 const mxUnwrap = (id, h) => { const open = `<div class="sfc" data-surface="${id}">`; return h.startsWith(open) && h.endsWith('</div>') ? h.slice(open.length, -6) : h; };
-// the summary row per bank (js/terminal/cbSummaryCore.js), from the numbers the folded boards draw
+// the summary row per bank (js/terminal/cbSummaryCore.js), from the numbers the folded boards draw. The ~3m and ~12m columns read the core pricing store
+// (js/core/cbPricing.js over the /api/cb-pricing body this page already holds, the same answer as /api/core/cb-pricing; switched 2026-12-03 from /api/cb-expectations)
 function mxBankSummary() {
   const C = globalThis.cbSummary; if (!C) return '';
-  try { return C.summaryHtml(C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, cbx: D.cbx?.ok ? D.cbx.banks : null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null, priced12: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.m12Priced?.(E['cb-pricing']) : null }), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
+  try { return C.summaryHtml(C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, core: C.coreBanksOf?.(E?.['cb-pricing'], Date.now()) ?? null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null, priced12: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.m12Priced?.(E['cb-pricing']) : null }), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
 }
 const MM = () => globalThis.ttMacroModels;   // js/terminal/macroModelsView.js via terminalTabs.js: terms of trade, financial conditions, the Taylor rule
 function mxSection(sub) {

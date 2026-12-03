@@ -70,11 +70,11 @@ export function coreStore(pricing, now = Date.now()) {
 /** Who reads each old way today: the products that switch when the core is adopted. Kept by hand; checked against the code on 2026-12-02. */
 export const WAYS = {
   'cbx-rung': { label: 'Futures rung nearest the horizon (/api/cb-expectations m3 / m12)', file: 'js/cbExpectations.js',
-    readers: ['Macro tab central-bank summary, 3-month column (js/terminal/cbSummaryCore.js)', 'Helix week: priced path (js/jarvis/helixWeekCore.js)', 'Helix fact-check (js/terminal/helixFactCheckCore.js)', 'Taylor board fallback', 'Desk Pack feed cb-expectations'] },
+    readers: ['Taylor board fallback', 'Desk Pack feed cb-expectations', 'Helix podcast path/m12 facts (js/jarvis/helixPodcastCore.js)', 'Macro statements board + futures card (cbBoardHtml, cbExpectCard)'] },
   'cbx-week6': { label: 'Week change of the 6-month rung (/api/cb-expectations m6.weekBp)', file: 'js/cbExpectations.js',
     readers: ['Bias engine V1 and V2 policy driver (server.js inputs.policy)'] },
   'cbx-path': { label: 'ECB / BoE / BoJ meeting solve (/api/cb-expectations path)', file: 'js/cbMeetingPath.js',
-    readers: ['Helix week: next decisions', 'Jarvis rate paths fallback'] },
+    readers: ['Jarvis rate paths fallback'] },
   'fed-zq': { label: 'Fed per FOMC meeting, second fed funds pull (/api/fed-path zq, KV zq_path_v1)', file: 'js/fedPathZq.js',
     readers: ['Jarvis rate paths (USD lane)', 'fed-path.html', 'Desk Pack feed fed-path', 'Fed path to yields join'] },
   'boe-ois': { label: 'Bank of England OIS path (/api/cb-path/boe)', file: 'js/boePath.js',

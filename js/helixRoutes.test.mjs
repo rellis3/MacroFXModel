@@ -55,3 +55,19 @@ test('routes: g10, funding, roll health, stress, vol terrain, bundle, record (fa
   assert.equal(ok.ok, true); assert.equal(ok.wrote, true); assert.equal(store.get('helix/days/2026-11-27.json').runs.morning.watcher.alerts.length, 1);
   const rec = (await call(app, 'GET /api/helix/record', { query: { date: '2026-11-27' } })).out; assert.equal(rec.ok, true); assert.equal(rec.runs.morning.plan[0].text, 'Good morning.');
 });
+
+test('core brain (2026-12-03): the week-ahead block reads central-bank pricing from the core store (in process via coreCbp, else /api/core/cb-pricing), never /api/cb-expectations', async () => {
+  const core = { ok: true, dataset: 'cb-pricing', data: { banks: { GBP: { ccy: 'GBP', status: 'priced', policy: 4, source: { label: 'BoE OIS' }, m3: { bp: 19.6, date: '2027-02-04', w1Bp: -1.9 },
+    meetings: [{ date: '2026-12-17', stepBp: 4.1, cumBp: 4.1, prob: 0.17 }] } } } };
+  for (const inProcess of [true, false]) {
+    const calls = [];
+    const selfFetch = async u => { calls.push(u); if (u === '/api/core/cb-pricing') return core; if (u === '/api/cb-expectations') throw new Error('must not be read'); return null; };
+    const app = fakeApp();
+    mountHelixRoutes(app, { ownerOnly: (q, s, n) => n(), r2GetJSON: async () => null, r2ListKeys: async () => [], r2Ok: () => false, selfFetch, now: () => Date.parse('2026-11-29T18:00:00Z'), ...(inProcess ? { coreCbp: async () => core } : {}) });
+    const { out } = await call(app, 'GET /api/helix/week-ahead', { query: { start: '2026-11-30' } });
+    assert.equal(out?.priced?.[0]?.m3?.bp, 19.6, `priced path from the core (${inProcess ? 'in process' : 'route'})`);
+    assert.equal(out.nextDecisions.find(x => x.ccy === 'GBP').priced.bp, 4);
+    assert.ok(!calls.includes('/api/cb-expectations'));
+    assert.equal(calls.includes('/api/core/cb-pricing'), !inProcess);
+  }
+});

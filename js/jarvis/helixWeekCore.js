@@ -184,9 +184,25 @@ export function weekReleases(events, mon, fri, m15ByKey = {}, { now = Date.now()
 }
 
 // ── central banks ──
-/** The priced path per bank (/api/cb-expectations banks): basis points above or below the policy rate 3, 6 and 12 months out, and the change over the past week. */
-export function cbPriced(cbx) {
-  const out = [];
+// CORE BRAIN (2026-12-03, owner approved): the priced path and the next decisions read the core central-bank pricing store (js/core/cbPricing.js,
+// /api/core/cb-pricing; passed in as `core`, the envelope or its data.banks): m3/m6/m12 = the cumulative bp at the last meeting inside about 3, 6 and 12 months,
+// weekBp = that figure's change on the week (w1Bp); the next decision = the core's own row for that meeting (stepBp, prob). Until 2026-12-02 these read
+// /api/cb-expectations (the futures rung nearest each horizon, and the ECB/BoE/BoJ meeting solve, which priced 22bp at the 17 Dec BoE meeting vs 4bp on the BoE
+// OIS curve). With no core passed the old /api/cb-expectations read below still runs (older callers and tests); the Helix routes pass the core.
+const coreBanks = core => (core?.data?.banks ?? (core && !core.dataset ? core : null)) || null;
+const ymOf = d => (ISO.test(String(d ?? '')) ? String(d).slice(0, 4) + String(d).slice(5, 7) : null);
+/** The priced path per bank: basis points above or below the policy rate 3, 6 and 12 months out, and the change over the past week. From the core when given, else /api/cb-expectations. */
+export function cbPriced(cbx, core = null) {
+  const out = [], K = coreBanks(core);
+  if (K) {
+    for (const [ccy, b] of Object.entries(K)) {
+      if (!b || b.status !== 'priced') continue;
+      const leg = k => (b[k] && fin(b[k].bp) ? { bp: +b[k].bp, weekBp: num(b[k].w1Bp), month: ymOf(b[k].date), date: b[k].date ?? null } : null);
+      const row = { ccy, bank: BANK[ccy] ?? ccy, policy: num(b.policy), m3: leg('m3'), m6: leg('m6'), m12: leg('m12'), source: b.source?.label ?? null };
+      if (row.m3 || row.m6 || row.m12) out.push(row);
+    }
+    return out;
+  }
   for (const [ccy, b] of Object.entries(cbx?.banks ?? {})) {
     if (!b) continue; const leg = k => (b[k] && fin(b[k].bp) ? { bp: +b[k].bp, weekBp: num(b[k].weekBp), month: b[k].month ?? null } : null);
     const row = { ccy, bank: BANK[ccy] ?? ccy, policy: num(b.policy ?? cbx?.policy?.[ccy]?.rate), m3: leg('m3'), m6: leg('m6'), m12: leg('m12'), source: b.source ?? null };
@@ -215,14 +231,21 @@ export const DECISION_DATES = {
 };
 const MON_NAME = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /**
- * The next decision of each G10 bank after a date, with what the futures price for it (/api/cb-expectations): the meeting's own step where the bank has a meeting-by-meeting path
+ * The next decision of each G10 bank after a date, with what the futures price for it: the core store's own row for that meeting when `core` is given (since
+ * 2026-12-03; null when the core has no row for that date, never a guess). Without a core, the old read (/api/cb-expectations): the meeting's own step where the bank has a meeting-by-meeting path
  * (ECB, BoE, BoJ: js/cbMeetingPath.js), else the first contract that ends after the meeting, against the policy rate (a 1-month contract for the month after; a 3-month strip
  * rung otherwise). PRICED, NOT FORECAST. Sorted soonest first.
  */
-export function nextDecisions(afterIso, cbx, { calendars = DECISION_DATES } = {}) {
-  const out = [];
+export function nextDecisions(afterIso, cbx, { calendars = DECISION_DATES, core = null } = {}) {
+  const out = [], K = coreBanks(core);
   for (const [ccy, dates] of Object.entries(calendars ?? {})) {
     const date = (dates ?? []).filter(d => ISO.test(String(d)) && d > afterIso).sort()[0]; if (!date) continue;
+    if (K) {   // the core: its own row for that meeting (the same {date, stepBp, prob} as its `next` when the meeting is the next one); prob as the old probMove (0..1)
+      const k = K[ccy] ?? null, m = k?.status === 'priced' ? (k.meetings ?? []).find(x => String(x?.date).slice(0, 10) === date) : null;
+      const priced = m && fin(m.stepBp) ? { kind: 'meeting', bp: r(m.stepBp, 0), prob: fin(m.prob) ? r(Math.min(1, Math.abs(+m.prob)), 2) : null, dir: Math.abs(+m.stepBp) < 2 ? 'none' : +m.stepBp > 0 ? 'hike' : 'cut' } : null;
+      out.push({ ccy, bank: BANK[ccy] ?? ccy, date, policy: num(k?.policy), priced, source: k?.source?.label ?? null });
+      continue;
+    }
     const b = cbx?.banks?.[ccy] ?? null, ym = date.slice(0, 4) + date.slice(5, 7);
     let priced = null;
     const pm = Array.isArray(b?.path?.meetings) ? b.path.meetings.find(m => m?.date === date) : null;
@@ -383,7 +406,7 @@ export function weekRanges(moves, keys = RANGE_KEYS) {
 const CAP = { moves: 30, days: 5, cot: 7, cb: 9 };
 /**
  * THE WEEK IN REVIEW. inp = { end (the Friday, ISO), now, daily: { KEY: daily bars }, m15: { KEY: 15-min bars }, records: { date: helix day record }, scores: { date: score file },
- * events, weekmap, g10Series, vixHist, cbx, cot, reactions, items (published list) }. Every block that has no data is null and listed in `missing`.
+ * events, weekmap, g10Series, vixHist, core (the core central-bank pricing store; cbx only when no core), cot, reactions, items (published list) }. Every block that has no data is null and listed in `missing`.
  */
 export function buildWeek(inp = {}) {
   const week = weekDates(inp.end ?? ''); if (!week.length) return { ok: false, error: 'end=YYYY-MM-DD' };
@@ -401,8 +424,8 @@ export function buildWeek(inp = {}) {
   if (!days.length) missing.push('days');
   const releases = weekReleases(inp.events ?? [], mon, fri, inp.m15 ?? {}, { now, reactions: inp.reactions ?? [], printed: inp.printed ?? [], history: inp.history ?? {} }); if (!releases.length) missing.push('releases');
   const decisions = releases.filter(x => x.cb).map(x => ({ date: x.date, time: x.time, ccy: x.ccy, bank: BANK[x.ccy] ?? x.ccy, event: x.event, actual: x.actual, forecast: x.forecast, previous: x.previous }));
-  const priced = cbPriced(inp.cbx); if (!priced.length && !decisions.length) missing.push('cb');
-  const cbEv = cbEvents(inp.events ?? [], mon, fri), nextDec = nextDecisions(fri, inp.cbx);
+  const priced = cbPriced(inp.cbx, inp.core); if (!priced.length && !decisions.length) missing.push('cb');
+  const cbEv = cbEvents(inp.events ?? [], mon, fri), nextDec = nextDecisions(fri, inp.cbx, { core: inp.core });
   const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: inp.g10Series, vixHist: inp.vixHist, end: fri }); if (!rates.us2y && !rates.g10.length) missing.push('rates');
   const cot = cotWeek(inp.cot, { asOf: fri }); if (!cot) missing.push('cot');
   const chain = dg.ok && dg.chain?.days?.length ? { broke: dg.chain.broke, healed: dg.chain.healed, stillBroken: dg.chain.stillBroken, days: dg.chain.days } : null; if (!chain) missing.push('chain');
@@ -413,13 +436,13 @@ export function buildWeek(inp = {}) {
     moves: mv.rows.slice(0, CAP.moves), breadth: mv.breadth, days: days.slice(0, CAP.days), releases, cb: { decisions: decisions.slice(0, CAP.cb), priced: priced.slice(0, CAP.cb), events: cbEv.events, speakers: cbEv.speakers, speakerCount: cbEv.speakerCount, next: nextDec.slice(0, CAP.cb) },
     rates, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, chain, score, next, missing, recordDays: week.filter(d => inp.records?.[d]) };
 }
-/** THE WEEK AHEAD. inp = { start (the Monday, ISO), now, events, cbx, cot, vixHist, weekmap, reactions, closures: [{date, market, name, kind}], last: buildWeek() of the week before or null, move: { value, chg } or null,
+/** THE WEEK AHEAD. inp = { start (the Monday, ISO), now, events, core (cbx only when no core), cot, vixHist, weekmap, reactions, closures: [{date, market, name, kind}], last: buildWeek() of the week before or null, move: { value, chg } or null,
  *  relRows: the release study's rows (/api/release-layer1), m15: { KEY: 15-minute bars of the four weeks before } for an ordinary half hour at each release's clock time }. */
 export function buildWeekAhead(inp = {}) {
   const week = weekDates(inp.start ?? ''); if (!week.length) return { ok: false, error: 'start=YYYY-MM-DD' };
   const mon = week[0], fri = week[4], now = inp.now ?? Date.now(), missing = [];
   const rows = calendarRows(inp.events ?? [], mon, fri, { reactions: inp.reactions ?? [] }); if (!rows.length) missing.push('calendar');
-  const priced = cbPriced(inp.cbx);
+  const priced = cbPriced(inp.cbx, inp.core);
   const meetings = rows.filter(x => x.cb).map(x => ({ ...x, bank: BANK[x.ccy] ?? x.ccy, priced: priced.find(p => p.ccy === x.ccy) ?? null }));
   const closures = (Array.isArray(inp.closures) ? inp.closures : []).filter(c => c?.date >= mon && c?.date <= fri).slice(0, 12);
   const cot = cotWeek(inp.cot, { asOf: addDays(mon, -3) }); if (!cot) missing.push('cot');
@@ -433,6 +456,6 @@ export function buildWeekAhead(inp = {}) {
   const cbev = cbEvents(inp.events ?? [], mon, fri), ranges = weekRanges(L?.moves); if (!ranges.length) missing.push('ranges');
   return { ok: true, kind: 'weekahead', from: mon, to: fri, label: weekAheadLabel(mon, fri), builtAt: new Date(now).toISOString(),
     events: rows.slice(0, 40), top: topEvents(rows, 3), counts: { high: rows.length, byDay: week.map(d => ({ date: d, day: dayLabel(d), n: rows.filter(x => x.date === d).length })) },
-    meetings, priced: priced.slice(0, CAP.cb), nextDecisions: nextDecisions(addDays(mon, -1), inp.cbx).slice(0, CAP.cb), closures, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, vol, evidence, last,
+    meetings, priced: priced.slice(0, CAP.cb), nextDecisions: nextDecisions(addDays(mon, -1), inp.cbx, { core: inp.core }).slice(0, CAP.cb), closures, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, vol, evidence, last,
     explain, cbEvents: cbev, ranges, missing };
 }

@@ -32,7 +32,7 @@ export function slot(build, ttlMs, { now = () => Date.now(), keepMs = 24 * 3600e
 
 const POINTS_KEEP = 400, ROWS_KEEP = 40;
 export function mountHelixRoutes(app, deps) {
-  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now() } = deps;
+  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now(), coreCbp = null } = deps;
   const seriesOf = async keys => {
     const out = {};
     await Promise.all(keys.map(async k => { try { const j = await r2GetJSON(`archive/series/${k}.json`); if (j?.points) out[k] = j.points.slice(-POINTS_KEEP); } catch (e) { /* missing series = empty row */ } }));
@@ -92,6 +92,9 @@ export function mountHelixRoutes(app, deps) {
     weekCache.set(key, { ...(hit ?? {}), p }); return p;
   };
   const self = (cookie, u) => selfFetch(u, { cookie }).catch(() => null);
+  // CORE BRAIN (2026-12-03): central-bank pricing for the week blocks from the core store (js/core/cbPricing.js): in process when server.js passes coreCbp
+  // (its _coreCbpStore), else the route /api/core/cb-pricing. Until 2026-12-02 these blocks read /api/cb-expectations.
+  const cbCore = cookie => (coreCbp ? Promise.resolve().then(coreCbp).catch(() => null) : self(cookie, '/api/core/cb-pricing'));
   const evList = j => (Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []);
   const iso = ms => new Date(ms).toISOString().slice(0, 10);
   async function barsFor(markets, gran, fromIso, toIso) {
@@ -103,11 +106,11 @@ export function mountHelixRoutes(app, deps) {
   function weekBlock(end, cookie) {
     return cached(`w|${end}`, 30 * 60e3, async () => {
       const t = now(), wk = lastWeek(end), mon = wk[0], fri = wk[4], addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
-      const [daily, m15, recs, scores, ev, wm, cbx, cot, vixHist, rr, g10Series, feed] = await Promise.all([
+      const [daily, m15, recs, scores, ev, wm, core, cot, vixHist, rr, g10Series, feed] = await Promise.all([
         barsFor(TERRAIN_MARKETS, 'D', addD(mon, -200), addD(fri, 1)),
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(mon, -1), addD(fri, 1)),
         Promise.all(wk.map(async d => [d, await r2day(`helix/days/${d}.json`)])), Promise.all(wk.map(async d => [d, await r2day(`helix/scores/${d}.json`)])),
-        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
+        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
         self(cookie, '/api/release-reactions'), r2Ok() ? seriesOf(G10_2Y.map(x => x[1])) : {}, self(cookie, '/api/calendar-feed'),
       ]);
       // the actuals the calendar no longer carries: each past high-impact print looked up once in the surprise store (/api/release-history; at most 12 lookups, inside this 30-minute cache)
@@ -116,7 +119,7 @@ export function mountHelixRoutes(app, deps) {
         const j = await self(cookie, `/api/release-history?country=${encodeURIComponent(c.country)}&event=${encodeURIComponent(c.event)}&n=4`);
         if (j?.found && Array.isArray(j.rows)) history[`${c.country}|${c.event}`] = j.rows.slice(0, 4).map(x => ({ ms: x.ms, actual: x.actual ?? null, z: x.z ?? null }));
       }
-      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, cbx, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
+      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, core, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
     });
   }
   app.get('/api/helix/week', ownerOnly, (req, res) => {
@@ -131,12 +134,12 @@ export function mountHelixRoutes(app, deps) {
       // plus (owner, 29 Nov 2026: the first run explained nothing) the release study's rows for the usual 30-minute move after each big release, and four weeks of 15-minute bars
       // for the release markets: the size of an ordinary half hour that move is measured against
       const addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
-      const [ev, cbx, cot, vixHist, wm, rr, st, last, rel, m15] = await Promise.all([self(cookie, '/api/events'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'),
+      const [ev, core, cot, vixHist, wm, rr, st, last, rel, m15] = await Promise.all([self(cookie, '/api/events'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'),
         self(cookie, '/api/fredhistory?keys=vix,vix3m'), self(cookie, '/api/weekmap'), self(cookie, '/api/release-reactions'), stress().catch(() => null),
         weekBlock(iso(Date.parse(`${wk[0]}T12:00:00Z`) - 2 * 864e5), cookie).catch(() => null), self(cookie, '/api/release-layer1'),
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(wk[0], -29), addD(wk[0], -2)).catch(() => ({}))]);
       const mv = st?.series?.MOVE, move = mv?.ok && Number.isFinite(+mv.last) ? { value: +mv.last } : null;
-      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), cbx, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
+      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), core, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
         relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
     }).then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
   });

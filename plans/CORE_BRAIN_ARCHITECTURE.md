@@ -72,7 +72,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 
 | Dataset | Layer | Status | Core | Replaces | Next |
 |---|---|---|---|---|---|
-| `cb-pricing` Central-bank pricing | 1 | shadow (2026-12-02) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Switch the Macro summary 3m column, Helix week, Helix fact-check |
+| `cb-pricing` Central-bank pricing | 1 | switching (2026-12-03) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Done 2026-12-03: Macro summary, Helix week, Helix fact-check. Next: bias engine week change, Jarvis lanes, Desk Pack feeds, Taylor fallback, fed-path page, Helix podcast facts |
 | `yield-2y` 2-year yields | 1 | shadow (2026-12-03); UK 2y fixed + 18:30 build (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-factors pull | Switch the afternoon readers (store now fresh at 18:30); NZD 2y: no free source reachable |
 | `surprise-z` Data surprise z | 1 | shadow (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Owner: dedupe the store (298 duplicate prints); one z scale for the calendar and live readers |
 | `cot` COT positioning | 1 | shadow (2026-12-03) | `js/core/cot.js`, `/api/core/cot` | cot-state, the raw-contract percentile, history readers, old /api/cot pull, fx-factors, bias engine driver | Owner: retire the raw-contract scale (heat map, Global Read alert, morning brief read it) |
@@ -130,3 +130,4 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
 - **2026-12-03 (owner approved items 1, 2, 4 and 6):**
   - **y2 store:** GBP switched from IUDSNPY (the 5y) to the BoE GLC 2y. Every entry carries `series`/`tenor`; old 5y points are never carried. Second build at 18:30 London weekdays. Bias engine GBP proxy reads the 2y from this date, so its record is split at 2026-12-03. NZD: none found (RBNZ 403).
   - **risk-state:** neutral band |R| < 0.3 (core-risk-2).
+  - **cb-pricing: shadow -> switching.** Macro summary ~3m/~12m, Helix week (priced path, next decisions) and Helix fact-check fed_path now read the core. CAD 3m 36->57bp, BoE 17 Dec 22bp->4bp; fed_path within 1.3bp and still agrees with the Atlanta Fed. No old fallback: if /api/cb-pricing is down those show dashes. Remaining readers listed in the tracker.

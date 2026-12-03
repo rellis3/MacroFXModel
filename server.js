@@ -38330,6 +38330,7 @@ _mountGhostWalk(app, {
 try {
   mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
+    coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     drill: async () => { if (!_drillBundle.data || Date.now() - _drillBundle.at > 24 * 3600_000) await _refreshDrillBundle().catch(() => {}); return _drillBundle.data; },
     fetchRange: process.env.OANDA_KEY ? (sym, gran, fromISO, toISO) => fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO) : null,
     selfFetch: async (p, { cookie = '' } = {}) => {
@@ -38349,6 +38350,7 @@ try {
   _helixMemory = mountHelixMemory(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2PutJSON: _r2PutJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, sessionStatus: () => getSessionStatus(),
     yahooDaily: (ticker, days) => _fetchYahooDaily(ticker, days), cboeDaily: sym => _fetchCboe(sym),
+    coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): the fact check's fed_path primary, in process (js/core/cbPricing.js), not /api/cb-expectations ZQ
     selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
     svcInterval: fn => svcInterval('helixScore', fn, 10 * 60_000),
   });

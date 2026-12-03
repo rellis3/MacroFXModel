@@ -51,13 +51,13 @@ export const ENVELOPE = {
  */
 export const DATASETS = {
   'cb-pricing': {
-    layer: 1, status: 'shadow', name: 'Central-bank pricing', since: '2026-12-02',
+    layer: 1, status: 'switching', name: 'Central-bank pricing', since: '2026-12-02',
     module: 'js/core/cbPricing.js', routes: { core: '/api/core/cb-pricing', compare: '/api/core/compare/cb-pricing' },
     shape: 'data.banks[CCY]: { bank, policy, status, source, next {date, stepBp, prob, cumBp}, m3/m6/m12 {bp, date, w1Bp}, meetings[], notes }',
     builtOn: '/api/cb-pricing (js/terminal/cbPricingCore.js): futures strips (laptop IBKR) + the BoE OIS curve',
     oldWays: ['/api/cb-expectations m3/m12 rungs (js/cbExpectations.js)', '/api/cb-expectations meeting solve (js/cbMeetingPath.js)', '/api/fed-path zq second fed funds pull (js/fedPathZq.js)', 'Jarvis lanes (js/terminal/ratePathsCore.js buildLanes)'],
     readers: ['Macro tab central-bank summary', 'Helix week', 'Helix fact-check', 'Taylor board', 'Bias engine V1/V2 policy driver', 'Jarvis rate paths', 'Desk Pack (cb-expectations, fed-path)', 'priced vs desk'],
-    findings: ['2026-12-02: 38 checks, 29 agree, 9 differ. The 3-month rung reads one quarterly contract, not the meetings (CAD 36 vs 57bp); the old BoE meeting solve prices 22bp at 17 Dec vs 4bp on the BoE OIS curve (Helix week reads it).'],
+    findings: ['2026-12-02: 38 checks, 29 agree, 9 differ. The 3-month rung reads one quarterly contract, not the meetings (CAD 36 vs 57bp); the old BoE meeting solve prices 22bp at 17 Dec vs 4bp on the BoE OIS curve (Helix week reads it).', '2026-12-03 SWITCHED (owner): Macro summary ~3m/~12m (js/terminal/cbSummaryCore.js via coreBanksOf), Helix week priced path + next decisions (js/jarvis/helixWeekCore.js, in process via _coreCbpStore), Helix fact-check fed_path primary (js/terminal/helixFactCheckCore.js coreWindowBp, same 91-day window) now read the core. Production change: CAD 3m 36->57bp, EUR 20->37, USD 54->46; BoE 17 Dec next decision 22bp->4bp; fed_path within 1.3bp of before. Still on old ways: bias engine week change, Jarvis lanes, Desk Pack feeds, Taylor fallback, fed-path page, Helix podcast priced facts, Macro statements board.'],
   },
   'yield-2y': {
     layer: 1, status: 'shadow', name: '2-year yields', since: '2026-12-03',
