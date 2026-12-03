@@ -9,7 +9,7 @@ const ser = vals => days.map((date, i) => ({ date, value: vals[i] }));
 const usd = ser([4.60, 4.62, 4.63, 4.61, 4.61, 4.69, 4.74, 4.84]);
 const store = { generatedAt: '2026-12-02T05:37:50.018Z', byCcy: {
   USD: { ok: true, source: 'FRED DGS2', url: 'u', points: usd, last: usd.at(-1), error: null, lastOkAt: '2026-12-02T05:37:50.018Z' },
-  GBP: { ok: true, source: 'BoE IADB IUDSNPY', points: ser([4.80, 4.81, 4.80, 4.75, 4.79, 4.85, 4.85, 4.86]) },
+  GBP: { ok: true, tenor: '2y', source: 'BoE GLC nominal spot 2y', points: ser([4.80, 4.81, 4.80, 4.75, 4.79, 4.85, 4.85, 4.86]) },
   AUD: { ok: true, source: 'RBA F2', points: [{ date: '2026-11-18', value: 4.8 }, { date: '2026-11-19', value: 4.7 }, { date: '2026-11-20', value: 4.7 }, { date: '2026-11-21', value: 4.6 }, { date: '2026-11-24', value: 4.58 }, { date: '2026-11-25', value: 4.586 }] },
   NZD: { ok: false, source: 'RBNZ B2', points: [], error: 'HTTP 403 (RBNZ firewall block page)' },
   JPY: { ok: true, source: 'MoF', points: [...ser([1.7, 1.7, 1.7, 1.7, 1.7, 1.76, 1.80, 1.81]), { date: '2026-12-03', value: 9 }] },   // a future-dated print is ignored
@@ -32,7 +32,7 @@ assert.deepEqual(checkEnvelope(core), []);
 assert.equal(core.dataset, 'yield-2y');
 assert.equal(core.asOf, '2026-12-01T00:00:00.000Z');
 assert.equal(core.sources[0].id, 'yield2y_daily_v1');
-assert.equal(core.data.ccys.GBP.tenor, '5y');
+assert.equal(core.data.ccys.GBP.tenor, '2y');
 assert.equal(core.data.ccys.JPY.date, '2026-12-01');
 assert.equal(core.data.ccys.NZD.ok, false);
 assert.equal(core.data.ccys.NZD.level, null);

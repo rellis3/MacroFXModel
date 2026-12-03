@@ -31360,9 +31360,10 @@ async function _bsRoute(req, res) {
 
 // ── 2y government yields, daily (js/yield2y.js) ─────────────────────────────────────────────────────────────────
 // The bias engine's laptop-independent policy fallback: each currency's 2y government yield from its official free
-// source (FRED DGS2, ECB YC, BoE IADB IUDSNPY, MoF JGB, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), the last ~60
-// business days, in KV yield2y_daily_v1 with a per-currency status. Fetched once per London weekday from 05:30 (before
-// the 07:00 issue) and on demand by the bias engine's gather when the store is older than 20 hours.
+// source (FRED DGS2, ECB YC, BoE GLC nominal spot 2y, MoF JGB, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), the last ~60
+// business days, in KV yield2y_daily_v1 with a per-currency status. Fetched twice per London weekday, from 05:30 (before
+// the 07:00 issue) and again from 18:30 (so afternoon/evening readers see that day's prints), and on demand by the bias
+// engine's gather when the store is older than 20 hours. GBP was BoE IADB IUDSNPY (the 5-year par yield) until 2026-12-03.
 let _y2Inflight = null;
 async function _y2Read() { try { const raw = await kv.get(_Y2_KV); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 function _y2Build() {
@@ -31370,7 +31371,7 @@ function _y2Build() {
   _y2Inflight = (async () => {
     const prev = await _y2Read();
     const fredObs = process.env.FRED_KEY ? (id, from) => fetchFredObservations(id, from, process.env.FRED_KEY) : null;
-    const payload = await _y2Payload(prev, { fredObs });
+    const payload = await _y2Payload(prev, { fredObs, readEntry: _zipReadEntry, readRemoteEntry: _zipReadRemote });
     await kv.put(_Y2_KV, JSON.stringify(payload));
     console.log(`[yield2y] ${Object.entries(payload.byCcy).map(([c, v]) => `${c} ${v.ok ? `${v.last?.date} ${v.last?.value}` : `FAIL ${v.error}`}`).join('; ')}`);
     return payload;
@@ -31385,9 +31386,10 @@ async function _y2Ensure(maxAgeMs = 20 * 3600e3) {
 }
 async function _y2Tick() {
   const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 5, 30)) return;
+  const due = [_bsLondonMs(date, 5, 30), _bsLondonMs(date, 18, 30)].filter(t => now >= t).at(-1);   // the morning run, then the evening run
+  if (!_bsIsWeekday(date) || due == null) return;
   const cur = await _y2Read();
-  if (cur?.generatedAt && _dpLondonDate(Date.parse(cur.generatedAt)) === date && Date.parse(cur.generatedAt) >= _bsLondonMs(date, 5, 30)) return;   // once per London weekday
+  if (cur?.generatedAt && Date.parse(cur.generatedAt) >= due) return;   // once per slot per London weekday
   await _y2Build();
 }
 svcInterval('yield2y', () => _y2Tick().catch(e => console.error('[yield2y]', e.message)), 15 * 60_000);

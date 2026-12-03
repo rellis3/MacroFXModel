@@ -17,7 +17,7 @@
 // SHADOW ONLY. Nothing reads this file's output to make a call yet. The maths of A is not changed here: the 5-day change is A's own yieldWeekChange
 // (js/yield2y.js: the last observation against the 6th from last, refused when the span is over 12 days), imported, not rewritten.
 //
-// THE ONE SHAPE, per currency (data.ccys[CCY]): tenor actually held (GBP's series IUDSNPY is the BoE 5-year par yield, not a 2y: said, not hidden), latest
+// THE ONE SHAPE, per currency (data.ccys[CCY]): tenor actually held (GBP was the BoE 5-year IUDSNPY until 2026-12-02; the GLC 2y since), latest
 // level (%) and its date, 1-day change (bp, against the previous observation), 5-business-day change (bp) and its start date, source (issuer series, url,
 // whether the last fetch worked, its error, when it last worked), age of the observation in days and a per-currency stale flag.
 //
@@ -33,9 +33,9 @@ export const STALE_OBS_D = 6;      // a daily series whose newest print is more 
 export const TOL_BP = 3;           // agreement band for levels and changes, bp (Helix fact-check uses 0.03 percentage points for the same yields)
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 /** The tenor each currency's series really is (js/yield2y.js SOURCES). BoE IUDSNPY = nominal 5-year par yield (js/macroCapture.js UK_GILT_CODES says so too). */
-export const TENOR = { USD: '2y', EUR: '2y', GBP: '5y', JPY: '2y', CHF: '2y', CAD: '2y', AUD: '2y', NZD: '2y' };
+export const TENOR = { USD: '2y', EUR: '2y', GBP: '2y', JPY: '2y', CHF: '2y', CAD: '2y', AUD: '2y', NZD: '2y' };
 export const TENOR_NOTE = {
-  GBP: 'BoE IUDSNPY is the 5-year nominal par gilt yield, not a 2-year: the y2 store, the world yield board and the G10 archive all hold the 5y for the UK',
+  GBP: 'BoE GLC fitted nominal spot curve at 2 years (from 2026-12-03; before that the store held IUDSNPY, the 5-year par yield). The world yield board and the G10 archive still hold the UK 5y.',
   EUR: 'euro-area AAA spot curve (ECB YC SR_2Y), not the German Schatz',
   CHF: 'interpolated to 2 years from individual Confederation bond yields (SNB rendoeid)',
   AUD: 'RBA F2 is published about weekly, so the newest print is often several days old',
@@ -54,7 +54,7 @@ export function rowOf(ccy, pts, now, meta = {}) {
   const w = yieldWeekChange(s, isoD(now + DAY));
   const age = ageDays(last?.date, now);
   return {
-    ccy, ok: !!last, tenor: TENOR[ccy] ?? '2y', tenorNote: TENOR_NOTE[ccy] ?? null,
+    ccy, ok: !!last, tenor: meta.tenor ?? TENOR[ccy] ?? '2y', tenorNote: TENOR_NOTE[ccy] ?? null,
     level: last ? last.value : null, date: last?.date ?? null,
     chg1dBp: last && prev ? bp(last.value, prev.value) : null, prevDate: prev?.date ?? null,
     chg5dBp: w.ok ? w.weekBp : null, from5dDate: w.ok ? w.fromDate : null, chg5dWhy: w.ok ? null : w.why,

@@ -73,7 +73,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | Dataset | Layer | Status | Core | Replaces | Next |
 |---|---|---|---|---|---|
 | `cb-pricing` Central-bank pricing | 1 | shadow (2026-12-02) | `js/core/cbPricing.js`, `/api/core/cb-pricing` | cb-expectations rungs + meeting solve, fed-path zq, Jarvis lanes | Switch the Macro summary 3m column, Helix week, Helix fact-check |
-| `yield-2y` 2-year yields | 1 | shadow (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-fair-value pull | Owner: a true UK 2y (today it is the 5y), and a second daily build before afternoon readers switch |
+| `yield-2y` 2-year yields | 1 | shadow (2026-12-03); UK 2y fixed + 18:30 build (2026-12-03) | `js/core/yield2y.js`, `/api/core/yield-2y` | global-yields board + series, g10-rates archive, yield-curve US leg, rates-board, fx-factors pull | Switch the afternoon readers (store now fresh at 18:30); NZD 2y: no free source reachable |
 | `surprise-z` Data surprise z | 1 | shadow (2026-12-03) | `js/core/surpriseZ.js`, `/api/core/surprise-z` | macro board z, eco grid z, live reader log, roll-up, fx-factors column, bias surprise-rule, release-history | Owner: dedupe the store (298 duplicate prints); one z scale for the calendar and live readers |
 | `cot` COT positioning | 1 | shadow (2026-12-03) | `js/core/cot.js`, `/api/core/cot` | cot-state, the raw-contract percentile, history readers, old /api/cot pull, fx-factors, bias engine driver | Owner: retire the raw-contract scale (heat map, Global Read alert, morning brief read it) |
 | `ccy-strength` Currency strength | 1 | shadow (2026-12-03) | `js/core/ccyStrength.js`, `/api/core/ccy-strength` | replay, World matrix, live layer, Jarvis CURRENCIES, desk.html card, price-read rule, Market Read, evening issue | Owner: a since-the-open window in the core, or those readers move to rolling 24h |
@@ -127,3 +127,6 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - Shared plumbing: one compare registry in server.js (`_coreCompareFns`); the per-dataset log `core_compare_log_<dataset>` (90 days); the `coreCompare` service (every 6 h, one dataset at a time, plus one run 20 min after boot unless one ran in the last 5 h).
   - `core-brain.html` renders every dataset from the registry.
   - **Waiting on the owner:** the switches listed in the tracker's Next column, and the store faults above (UK 2y is a 5y, NZD 2y missing, surprise duplicates, the raw COT scale).
+- **2026-12-03 (owner approved items 1, 2, 4 and 6):**
+  - **y2 store:** GBP switched from IUDSNPY (the 5y) to the BoE GLC 2y. Every entry carries `series`/`tenor`; old 5y points are never carried. Second build at 18:30 London weekdays. Bias engine GBP proxy reads the 2y from this date, so its record is split at 2026-12-03. NZD: none found (RBNZ 403).
+  - **risk-state:** neutral band |R| < 0.3 (core-risk-2).

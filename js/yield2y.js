@@ -14,7 +14,14 @@
 // Sources (checked from the dev sandbox 2026-11-16; the server's network may differ, the per-currency status says):
 //   USD  FRED DGS2 (H.15 2-year Treasury constant maturity), via the server's FRED helper; fredgraph.csv without a key
 //   EUR  ECB yield curve YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y (euro-area AAA spot, 2y), csvdata
-//   GBP  Bank of England IADB IUDSNPY (nominal 2y spot, daily), the _iadb-fromshowcolumns CSV form
+//   GBP  Bank of England fitted nominal gilt curve (GLC), the 2-year point of the spot curve ('4. spot curve', the 2 years column),
+//        from latest-yield-curve-data.zip ('GLC Nominal daily data current month.xlsx', ~190 KB, fetched with If-Modified-Since so
+//        it is downloaded once per publication; the Bank publishes each business day's curve by about noon the next business
+//        day). History that the current month's file does not hold (a first build, early in a month, or a gap) is read once
+//        from the archive glcnominalddata.zip ('GLC Nominal daily data_2025 to present.xlsx', ~1.9 MB by HTTP range, never
+//        the 39 MB zip). Until 2026-12-03 this slot held BoE IADB IUDSNPY, which is the 5-YEAR nominal par yield, labelled
+//        2y by mistake; the IADB has no 2-year gilt series. Entries now carry `tenor` and `series`, and points from a
+//        different series are never mixed in (a failed fetch never falls back to the old 5y points).
 //   JPY  Japan MoF jgbcme.csv (this month) + historical/jgbcme_all.csv (to the end of last month), the 2Y column
 //   CHF  SNB data portal cube rendoeid (yield and residual maturity of each Confederation bond issue), linearly
 //        interpolated to 2 years. The fitted 2y spot cube rendoblid stopped at 2025-07-31; rendoeid is published
@@ -29,6 +36,8 @@
 export const YIELD2Y_KV = 'yield2y_daily_v1';
 export const YIELD2Y_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 export const KEEP_POINTS = 60;
+export const BOE_GLC_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
+export const BOE_GLC_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip';
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 const MON_NAMES = Object.keys(MON);
@@ -39,16 +48,19 @@ const sortDedupe = pts => { const m = new Map(); for (const p of pts) if (isoOk(
 const csvSplit = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(s => s.trim()); };
 const lines = t => String(t ?? '').replace(/^﻿/, '').split(/\r?\n/);
 
+// `series` identifies what the points are: stored points are only ever carried forward under the same series.
 export const SOURCES = {
-  USD: { source: 'FRED DGS2', url: 'https://api.stlouisfed.org/fred/series/observations?series_id=DGS2' },
-  EUR: { source: 'ECB YC SR_2Y (euro-area AAA)', url: 'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata' },
-  GBP: { source: 'BoE IADB IUDSNPY', url: 'https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&SeriesCodes=IUDSNPY' },
-  JPY: { source: 'Japan MoF JGB 2Y', url: 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv' },
-  CHF: { source: 'SNB rendoeid (Confederation bonds, interpolated 2y)', url: 'https://data.snb.ch/api/cube/rendoeid/data/csv/en' },
-  CAD: { source: 'BoC Valet BD.CDN.2YR.DQ.YLD', url: 'https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json' },
-  AUD: { source: 'RBA F2 FCMYGBAG2D', url: 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv' },
-  NZD: { source: 'RBNZ B2 2y government bond', url: 'https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily.xlsx' },
+  USD: { source: 'FRED DGS2', series: 'FRED:DGS2', tenor: '2y', url: 'https://api.stlouisfed.org/fred/series/observations?series_id=DGS2' },
+  EUR: { source: 'ECB YC SR_2Y (euro-area AAA)', series: 'ECB:YC.SR_2Y', tenor: '2y', url: 'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata' },
+  GBP: { source: 'BoE GLC nominal spot curve, 2y (fitted gilt curve)', series: 'BOE:GLC_NOMINAL_SPOT_2Y', tenor: '2y', url: BOE_GLC_ZIP_URL },
+  JPY: { source: 'Japan MoF JGB 2Y', series: 'MOF:JGBCME_2Y', tenor: '2y', url: 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv' },
+  CHF: { source: 'SNB rendoeid (Confederation bonds, interpolated 2y)', series: 'SNB:RENDOEID_2Y', tenor: '2y', url: 'https://data.snb.ch/api/cube/rendoeid/data/csv/en' },
+  CAD: { source: 'BoC Valet BD.CDN.2YR.DQ.YLD', series: 'BOC:BD.CDN.2YR.DQ.YLD', tenor: '2y', url: 'https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json' },
+  AUD: { source: 'RBA F2 FCMYGBAG2D', series: 'RBA:FCMYGBAG2D', tenor: '2y', url: 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv' },
+  NZD: { source: 'RBNZ B2 2y government bond', series: 'RBNZ:B2_2Y', tenor: '2y', url: 'https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily.xlsx' },
 };
+/** The series a stored entry holds: its `series`, or for entries written before 2026-12-03 (no `series`), read from the label (GBP was IUDSNPY, the 5y). */
+export const storedSeries = (ccy, e) => e?.series ?? (ccy === 'GBP' && /IUDSNPY/.test(String(e?.source ?? '')) ? 'BOE:IUDSNPY' : SOURCES[ccy]?.series ?? null);
 
 // ── parsers (pure) ──────────────────────────────────────────────────────────────────────────────────────────────
 /** ECB csvdata: header row with TIME_PERIOD and OBS_VALUE. */
@@ -144,6 +156,72 @@ export function parseRbnzRows(rows) {
   return sortDedupe(rows.map(r => ({ date: excelDate(r?.[0]), value: num(r?.[col]) })).filter(p => p.date));
 }
 
+/**
+ * BoE GLC nominal workbook, sheet '4. spot curve' as rows (sheet_to_json header:1, raw:true): a 'years:' header row
+ * (0.5, 1, 1.5, 2, ...), then one row per business day with an Excel serial date in column A. The value at `tenor` years.
+ * Blank cells (holidays, the 'Refresh' row) are skipped, never filled.
+ */
+export function parseGlcSpotRows(rows, tenor = 2) {
+  const hi = (rows ?? []).findIndex(r => /^years/i.test(String(r?.[0] ?? '').trim()));
+  if (hi < 0) throw new Error('BoE GLC: no "years:" header row');
+  const col = rows[hi].findIndex((v, j) => j > 0 && typeof v === 'number' && Math.abs(v - tenor) < 1e-6);
+  if (col < 0) throw new Error(`BoE GLC: no ${tenor} years column`);
+  return sortDedupe(rows.slice(hi + 1).map(r => {
+    const a = r?.[0], v = r?.[col];
+    if (!(typeof a === 'number' || a instanceof Date) || typeof v !== 'number') return null;
+    return { date: excelDate(a), value: Math.round(v * 10000) / 10000 };
+  }).filter(p => p && p.date));
+}
+/** The spot-curve sheet name ('4. spot curve', not the short end). */
+export const pickGlcSpotSheet = names => names.find(n => /spot curve/i.test(n) && !/short/i.test(n)) ?? null;
+/** Rows of the spot-curve sheet of a GLC nominal workbook; only that sheet is parsed (the 2025-to-present workbook is 1.9 MB). */
+async function glcRows(buf, loadXlsx) {
+  const X = await loadXlsx(), XL = X.default ?? X;
+  const name = pickGlcSpotSheet(XL.read(buf, { type: 'buffer', bookSheets: true }).SheetNames);
+  if (!name) throw new Error('BoE GLC workbook: no spot curve sheet');
+  return XL.utils.sheet_to_json(XL.read(buf, { type: 'buffer', sheets: [name] }).Sheets[name], { header: 1, raw: true, defval: null });
+}
+/** True when the last `n` points hold a calendar gap longer than `maxDays` (a missed stretch the current month's file cannot fill). */
+const hasGap = (pts, n = 30, maxDays = 7) => { const t = pts.slice(-n); for (let i = 1; i < t.length; i++) if ((Date.parse(t[i].date) - Date.parse(t[i - 1].date)) / 864e5 > maxDays) return true; return false; };
+
+/**
+ * UK 2y: the Bank of England's fitted nominal spot curve at 2 years. `prev` is the stored GBP entry (same series only):
+ * its points are kept and merged, and its zipLastModified makes the daily file a 304 when nothing new is published.
+ * The archive's 2025-to-present workbook is read by range only when the held points are too few (< 30) or hold a gap
+ * longer than 7 days; at most once per UTC day (prev.archiveTriedOn).
+ * Returns { points, zipLastModified, notModified, archive: { triedOn, points, bytes, error } | null }.
+ */
+export async function fetchUk2y({ fetchImpl = fetch, loadXlsx = () => import('xlsx'), readEntry = null, readRemoteEntry = null, now = Date.now(), from, prev = null } = {}) {
+  const Z = (!readEntry || !readRemoteEntry) ? await import('./zipRead.js') : null;
+  const rdEntry = readEntry ?? Z.readEntry, rdRemote = readRemoteEntry ?? Z.readRemoteEntry;
+  const held = (prev?.points ?? []).filter(p => isoOk(p?.date) && Number.isFinite(p?.value));
+  const ims = held.length >= 6 ? (prev?.zipLastModified ?? null) : null;
+  const r = await fetchImpl(BOE_GLC_ZIP_URL, { headers: { 'User-Agent': BROWSER_UA, ...(ims ? { 'If-Modified-Since': ims } : {}) }, redirect: 'follow', signal: AbortSignal.timeout(45_000) });
+  let cur = [], notModified = false, zipLastModified = prev?.zipLastModified ?? null;
+  if (r.status === 304) notModified = true;
+  else {
+    if (!r.ok) throw new Error(`BoE GLC zip: HTTP ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length < 1000 || buf[0] !== 0x50 || buf[1] !== 0x4b) throw new Error('BoE GLC zip: the answer was not a zip file');
+    cur = parseGlcSpotRows(await glcRows(rdEntry(buf, /^GLC Nominal daily data current month/i).data, loadXlsx));
+    zipLastModified = r.headers?.get?.('last-modified') ?? null;
+  }
+  let pts = sortDedupe([...held, ...cur]);
+  let archive = null;
+  const today = ymd(now);
+  if ((pts.length < 30 || hasGap(pts)) && prev?.archiveTriedOn !== today) {
+    archive = { triedOn: today, points: 0, bytes: 0, error: null };
+    try {
+      const got = await rdRemote(BOE_GLC_ARCHIVE_URL, /^GLC Nominal daily data.*present/i, { fetchImpl, headers: { 'User-Agent': BROWSER_UA } });
+      const a = parseGlcSpotRows(await glcRows(got.data, loadXlsx)).filter(p => !from || p.date >= from);
+      archive.points = a.length; archive.bytes = got.bytesFetched ?? null;
+      pts = sortDedupe([...a, ...pts]);
+    } catch (e) { archive.error = String(e?.message ?? e).slice(0, 200); }
+  }
+  if (!pts.length) throw new Error(archive?.error ? `BoE GLC: no points (archive: ${archive.error})` : 'BoE GLC: no points');
+  return { points: pts, zipLastModified, notModified, archive };
+}
+
 /** The 2y change over the last 5 observations (business days) dated before `beforeDate` (YYYY-MM-DD), in bp. */
 export function yieldWeekChange(points, beforeDate, { maxSpanDays = 12 } = {}) {
   const pts = (points ?? []).filter(p => p && isoOk(p.date) && Number.isFinite(p.value) && (!beforeDate || p.date < beforeDate));
@@ -175,13 +253,8 @@ export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loa
       return parseFredGraphCsv(await (await get().catch(get)).text());   // one retry: fredgraph drops connections now and then
     }
     case 'EUR': return parseEcbCsv(await (await getText(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv' })).text());
-    case 'GBP': {
-      const d = new Date(from + 'T00:00:00Z'), f = `${p2(d.getUTCDate())}/${MON_NAMES[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
-      const r = await getText(fetchImpl, `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${f}&Dateto=now&SeriesCodes=IUDSNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`);
-      const t = await r.text();
-      if (/<html/i.test(t.slice(0, 500))) throw new Error('BoE returned an HTML page, not the CSV');
-      return parseIadbCsv(t);
-    }
+    // GBP: the BoE fitted nominal spot curve at 2y (history from 2025-01 at most: the archive's 2025-to-present workbook)
+    case 'GBP': return (await fetchUk2y({ fetchImpl, loadXlsx, now, from })).points.filter(p => p.date >= from);
     case 'JPY': {
       // this month's file, plus the all-history file only when this month has too few days
       const cur = parseMofCsv(await (await getText(fetchImpl, SOURCES.JPY.url)).text());
@@ -210,14 +283,22 @@ export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loa
 export async function buildYield2yPayload(prev, opts = {}) {
   const now = opts.now ?? Date.now(), byCcy = {};
   await Promise.all(YIELD2Y_CCYS.map(async c => {
-    const old = prev?.byCcy?.[c], meta = { source: SOURCES[c].source + (c === 'USD' && !opts.fredObs ? ' (fredgraph.csv)' : ''), url: SOURCES[c].url, fetchedAt: new Date(now).toISOString() };
+    const raw = prev?.byCcy?.[c], old = storedSeries(c, raw) === SOURCES[c].series ? raw : null;   // another series' points are never carried forward
+    const meta = { source: SOURCES[c].source + (c === 'USD' && !opts.fredObs ? ' (fredgraph.csv)' : ''), series: SOURCES[c].series, tenor: SOURCES[c].tenor, url: SOURCES[c].url, fetchedAt: new Date(now).toISOString() };
+    let extra = {};
     try {
-      const pts = (await fetchYield2y(c, { ...opts, now })).filter(p => p.date <= ymd(now)).slice(-KEEP_POINTS);
+      let got;
+      if (c === 'GBP') {
+        const u = await fetchUk2y({ ...opts, now, from: ymd(now - (opts.days ?? 120) * 864e5), prev: old });
+        got = u.points;
+        extra = { zipLastModified: u.zipLastModified, notModified: u.notModified, archiveTriedOn: u.archive?.triedOn ?? old?.archiveTriedOn ?? null, archive: u.archive ?? old?.archive ?? null };
+      } else got = await fetchYield2y(c, { ...opts, now });
+      const pts = got.filter(p => p.date <= ymd(now)).slice(-KEEP_POINTS);
       if (!pts.length) throw new Error('no observations in the window');
-      byCcy[c] = { ok: true, ...meta, points: pts, last: pts.at(-1), lastOkAt: meta.fetchedAt, error: null };
+      byCcy[c] = { ok: true, ...meta, ...extra, points: pts, last: pts.at(-1), lastOkAt: meta.fetchedAt, error: null };
     } catch (e) {
       const err = String(e?.message ?? e).slice(0, 300);
-      byCcy[c] = old?.points?.length ? { ...old, ...meta, ok: false, error: err } : { ok: false, ...meta, points: [], last: null, lastOkAt: null, error: err };
+      byCcy[c] = old?.points?.length ? { ...old, ...meta, ok: false, error: err } : { ok: false, ...meta, points: [], last: null, lastOkAt: null, error: err, ...(raw && !old ? { replaced: storedSeries(c, raw) } : {}) };
     }
   }));
   return { version: 1, generatedAt: new Date(now).toISOString(), byCcy };
