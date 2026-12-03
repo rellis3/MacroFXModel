@@ -1,0 +1,13 @@
+NQ: 1681 sessions, window 2m, arms ['P50', 'P75', 'P90', 'JF'], JF 150 ticks, costs (0.25, 0.25, 0.25)
+pass 1: coverage {'P50': 84.8, 'P75': 72.2, 'P90': 60.0, 'JF': 66.1}, missing hours 348, minutes tick/fallback 115198/1746270, skipped 0, 9 min
+  fetched {'ok': 348}
+pass 2: coverage {'P50': 85.0, 'P75': 79.5, 'P90': 73.5, 'JF': 77.2}, missing hours 4, minutes tick/fallback 131821/1729647, skipped 0, 145 min
+  fetched {'ok': 4}
+pass 3: coverage {'P50': 85.0, 'P75': 79.5, 'P90': 73.8, 'JF': 77.2}, missing hours 0, minutes tick/fallback 132016/1729452, skipped 0, 151 min
+building fake-line stops
+final pass with fake lines (174 min)
+  P50 IS -0.312 (gross -0.261) n 496 | OOS -0.000 [-0.218,+0.179] gross +0.051 n 770 w/o top1% -138R halves -0.103/+0.174 | stop 75t, stopped 79% tgt 9% | fake -0.400 p95 -0.254 | vs P50 None
+  P75 IS -0.318 (gross -0.289) n 486 | OOS -0.134 [-0.286,+0.012] gross -0.104 n 747 w/o top1% -179R halves -0.221/+0.011 | stop 127t, stopped 72% tgt 11% | fake -0.239 p95 -0.168 | vs P50 [-0.20618718572282804, -0.027633957877664903] | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+  P90 IS -0.241 (gross -0.219) n 459 | OOS -0.113 [-0.221,+0.011] gross -0.092 n 719 w/o top1% -146R halves -0.191/+0.013 | stop 190t, stopped 63% tgt 14% | fake -0.178 p95 -0.130 | vs P50 [-0.2156544744713253, 0.03388329574252603] | {'G1': False, 'G2': False, 'G3': True, 'G4': False, 'G5': False} -> NULL
+  JF  IS -0.269 (gross -0.250) n 494 | OOS -0.047 [-0.199,+0.078] gross -0.028 n 762 w/o top1% -111R halves -0.175/+0.146 | stop 150t, stopped 67% tgt 13% | fake -0.217 p95 -0.172 | vs P50 [-0.1365736220039082, 0.05642124890720152]
+done in 205 min

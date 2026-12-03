@@ -5244,6 +5244,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'NAS100', 'EURUSD'],
   },
   {
+    id: 'line-system-mae-pct-stop', domain: 'volatility', verdict: 'null', date: '2026-12-03', doc: 'forge/LINE_SYSTEM_MAE_PCT_STOP_PREREG.md', also: ['analysis/output/line-system-mae-pct-stop/RESULTS.md', 'line-system-backtest.html'],
+    claim: "On Jordan's 8-line system with tick fills, a stop at the rolling 75th or 90th percentile of each line's MAE (instead of the median, about half of Jordan's own stop sizes) makes money in 2023-26 and beats the median stop on GC, NQ and 6E",
+    result: "NULL on all 3. OOS net (gross): GC P50 +0.121 (+0.240), P75 +0.076 (+0.151), P90 +0.058 (+0.113); NQ P50 -0.000 (+0.051), P75 -0.134, P90 -0.113; 6E P50 -0.275 (-0.014), P75 -0.171 (+0.027), P90 -0.130 (+0.042). Jordan's fixed stops (75/150/24 ticks, descriptive): GC -0.083, NQ -0.047, 6E -0.115. Wider stops beat P50 only on 6E (G5), where costs shrink from 0.26R to ~0.13R a trade. Real lines beat fake p95 on GC and NQ for every arm. method: rolling-MAE quantile per line, 20 shuffled-line runs per arm, 63-session block bootstrap B 2000, OOS 2023 -> 2026-08-21, tick fills.",
+    use: "Keep the median rolling-MAE stop on GC and NQ; stop size is not the gap to Jordan. On 6E a wider stop cuts the cost drag, but gross R is about 0 there.",
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
     id: 'oi-gold-magnet-m4', domain: 'positioning', verdict: 'underpowered', date: '2026-11-30', doc: 'forge/OI_GOLD_MAGNET_PREREG.md', also: ['analysis/output/oi-gold-magnet/RESULTS.md', 'analysis/output/oi-gold-magnet/results.json'],
     claim: 'On gold expiry day (and the day before), the session close pins within 0.1 sigma of the gamma peak or max pain more often than distance-matched placebos',
     result: '+5.67pp [-4.04, +16.29] on 54 real sites (79 sessions); first-half estimate not computable (too few placebos per bin). method: Databento CME gold monthly options (OG) 2022-11 to 2026-04, OI from two business days before each session, rebuilt through the live OI Profile build (877 sessions, 07:00-22:00 London on OANDA M1); reach = any M1 bar touches the line 07:00-22:00; expected = placebo sites (lines shifted +-0.25/0.5 sigma) in the same 0.1-sigma signed-distance bin; date-clustered bootstrap B 2000; zero control passed (-0.16pp).',
@@ -5595,6 +5602,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'line-system-mae-pct-stop': { n: 'GC 751-819 / NQ 719-770 / 6E 735-768 OOS trades per arm, 20 placebo runs per arm', note: 'CI half-width ~0.10-0.20R; paired vs P50 ~0.07-0.11R' },
   'line-system-target-stop-pick': { n: 'GC 819 / NQ 764 / 6E 781 OOS trades of the picked pair, 20 placebo picks per market', note: 'CI half-width ~0.08-0.16R; paired vs Jordan ~0.12R' },
   'line-system-tick-3mkt': { n: 'GC 819 / NQ 739 / 6E 747 OOS trades 2023-2026.08, 63-session blocks B 2000, 20 placebo runs', note: 'CI half-width ~0.12-0.19R; 6E bias cells 25 trades' },
   'line-system-dynamic-vwap': { n: 'same trades as line-system-tick-3mkt, 4 target arms x 3 markets', note: 'paired difference CI half-width ~0.04R' },
