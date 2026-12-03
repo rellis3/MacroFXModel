@@ -623,6 +623,8 @@ function isCfKey(key) {
   // desk_anchor_<date> and desk_anchor_index: the desk-anchor snapshot (js/deskAnchor.js, forge/DESK_ANCHOR_COMPOSITE_PREREG.md): write-once each London
   // weekday 06:00-06:30, the factor scorecard and the fundamental pillars per currency; the factor scorecard's only history, never back-filled.
   if (key.startsWith('desk_anchor_')) return true;
+  // core_ccy_london_<date> and core_ccy_london_index: the 21:00 London core currency-strength snapshot (js/core/ccyStrength.js londonSnapshot), write-once, kept
+  if (key.startsWith('core_ccy_london_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 

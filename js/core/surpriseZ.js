@@ -41,6 +41,7 @@ export const SCALE = {
   history: 'the series\' whole stored history (in-sample, back to ~2015), at least 6 prints with a consensus; high and medium impact rows only',
   sign: 'polarity applied: + = stronger economy than expected (unemployment, claims, inventories, trade deficit inverted; anything else assumed higher = stronger)',
   index: 'per currency: weighted mean of z, weight 0.5^(age days / 60); null with < 4 prints or < 3 in the last 120 days',
+  zPit: 'point in time (2026-12-03): the same robust scale and polarity as z, measured only against the series’ EARLIER prints (at least 6); fixed once printed, safe for back-tests',
 };
 
 const DAY = 864e5, fin = Number.isFinite, num = v => (v == null || v === '' ? NaN : Number(v));
@@ -74,7 +75,7 @@ export function coreStore(es, now = Date.now()) {
       if (!fin(p?.ms) || p.ms < from || p.ms > now) continue;
       const pol = polarityFor(key.slice(i + 1));
       releases.push({ key: printKey(country, key.slice(i + 1), p.ms), series: key, ccy, country, event: key.slice(i + 1), at: new Date(p.ms).toISOString(), ms: p.ms,
-        actual: p.actual ?? null, estimate: p.estimate ?? null, beat: p.beat ?? null, z: fin(num(p.z)) ? num(p.z) : null, polarity: pol.matched ? 'known' : 'assumed', sign: pol.sign });
+        actual: p.actual ?? null, estimate: p.estimate ?? null, beat: p.beat ?? null, z: fin(num(p.z)) ? num(p.z) : null, zPit: fin(num(p.zPit)) ? num(p.zPit) : null, zPitN: p.zPitN ?? null, polarity: pol.matched ? 'known' : 'assumed', sign: pol.sign });
     }
   }
   releases.sort((a, b) => b.ms - a.ms);
@@ -189,9 +190,21 @@ export function compare({ core, board = null, grid = null, live = null, fxf = nu
       push(check(k.ccy, `print z: ${label(k)}`, 'rel-history', k.z, p.z, { note: 'same robust scale over this series alone, every impact (low-impact rows join the dispersion)' }));
     }
   }
+  // context (not a check): the core's point-in-time z against the two point-in-time ways, so a switch can be judged on the same footing
+  const pitCtx = (pairs) => {
+    const ok = pairs.filter(([a, b]) => fin(a) && fin(b));
+    if (!ok.length) return { n: 0 };
+    const d = ok.map(([a, b]) => Math.abs(a - b)).sort((x, y) => x - y), sizeOf = z => (Math.abs(z) >= 2 ? 3 : Math.abs(z) >= 1 ? 2 : Math.abs(z) >= 0.5 ? 1 : 0);
+    return { n: ok.length, signAgree: ok.filter(([a, b]) => Math.sign(a) === Math.sign(b) || (Math.abs(a) < 0.05 && Math.abs(b) < 0.05)).length,
+      sizeAgree: ok.filter(([a, b]) => sizeOf(a) === sizeOf(b)).length, medAbsDiff: r2(d[Math.floor(d.length / 2)]), within: ok.filter(([a, b]) => Math.abs(a - b) <= TOL_Z + 1e-9).length };
+  };
+  const pitGrid = [], pitLive = [];
+  for (const g of grid?.rows ?? []) { if (g?.status !== 'released' || g.held) continue; const k = byKey.get(printKey(g.country, g.event, g.ms)); if (k && CCYS.includes(k.ccy)) pitGrid.push([k.zPit, fin(num(g.z)) ? num(g.z) * k.sign : null]); }
+  for (const l of live?.log ?? []) { if (l?.rejected || !l?.surprise?.ok) continue; const k = byKey.get(printKey(l.country, l.event, l.ms)); if (k && CCYS.includes(k.ccy)) pitLive.push([k.zPit, fin(num(l.surprise.z)) ? num(l.surprise.z) * k.sign : null]); }
+  const context = { pointInTime: { 'eco-grid': pitCtx(pitGrid), 'live-reader': pitCtx(pitLive), note: 'core zPit (robust, earlier prints only) vs each way’s z turned to the core polarity; size = the reader’s buckets 0.5/1/2' } };
   const byWay = {};
   for (const r of rows) { const w = (byWay[r.way] ??= { agree: 0, differ: 0, missing: 0 }); if (r.verdict === 'agree') w.agree++; else if (r.verdict === 'differ') w.differ++; else w.missing++; }
   const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), tolZ: TOL_Z, tolIndex: TOL_INDEX, rows, byWay, ways: WAYS,
+  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), tolZ: TOL_Z, tolIndex: TOL_INDEX, rows, byWay, ways: WAYS, context,
     summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
 }

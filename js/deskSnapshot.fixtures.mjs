@@ -15,7 +15,9 @@ export const FIXTURES = {
   creditBoard: { ok: true, fetchedAt: '2026-11-14T15:00:47.915Z', rows: [{ id: 'BAMLC0A0CM', label: 'US investment grade', oas: 89, asOf: '2026-11-12', chg20d: 5, z1y: 1.75, spark: [1, 2] }, { id: 'BAMLH0A0HYM2', label: 'US high yield', oas: 330, asOf: '2026-11-12', chg20d: 14, z1y: 1.2 }], state: 'widening' },
   liquidity: { ok: true, fetchedAt: '2026-11-14T15:00:49.389Z', items: [{ label: 'Net liquidity', value: 5844.3, asOf: '2026-11-11', chg4w: -27.7, pctile: 21, spark: [1] }], state: 'steady' },
   fed: { ok: true, asOf: '2026-11-12', currentRange: '375bps - 400bps', windows: [{ ref: '2026-12-16', hike: 98.38, cut: 1.21, mean: 431.48, dist: {} }],
-    zq: { asOf: '2026-11-13T21:45:00Z', meetings: [{ meeting: '2026-12-09', ym: '2026-12', combined: null, moveBp: 27.13, probPct: 108.5, direction: 'hike', volumeHint: 45, thin: false }, { meeting: '2027-06-16', moveBp: 3.1, probPct: 12, thin: true }] } },
+    zq: { asOf: '2026-11-13T21:45:00Z', meetings: [{ meeting: '2026-12-09', ym: '2026-12', combined: null, moveBp: 27.13, probPct: 108.5, direction: 'hike', volumeHint: 45, thin: false }, { meeting: '2027-06-16', moveBp: 3.1, probPct: 12, thin: true }] },
+    // the core Fed path (/api/fed-path .core, 2026-12-03): what the snapshot's meetings read now
+    core: { asOf: '2026-11-14T06:30:00Z', meetings: [{ meeting: '2026-12-09', moveBp: 28.5, probPct: 114, direction: 'hike', thin: false }] } },
   regime: { ok: true, builtAt: '2026-11-14T17:20:51.121Z', frames: [{ id: 'quadrant', state: 'Reflation' }, { id: 'corr', state: 'NORMAL' }], overall: { met: 4, of: 8, pct: 50 }, quadrant: { name: 'Reflation', cell: 'reflation' }, risk: { level: 'CALM' },
     corr: { state: 'NORMAL', mean: 0.33, z: 0.14, n: 325 }, vol: { n: 51, hot: 9, cold: 8 }, hmm: { n: 29, quiet: 20, active: 9, rows: [] } },
   cb: { ok: true, asOf: '2026-11-14T17:20:50.478Z', banks: [{ id: 'fomc', ccy: 'USD', bank: 'Fed', read: { date: '2026-10-28', score: 0.72, regime: 'HAWKISH' }, change: { delta: 0.17 }, next: { date: '2026-12-09' } }, { id: 'rbnz', ccy: 'NZD', bank: 'RBNZ', read: null }] },

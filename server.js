@@ -5530,6 +5530,8 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     day = _evDayBuild({ date: run.date, wire: st.wire, events: st.events, scorecards: st.scorecards, bursts: st.bursts, bars, cards, tr, nextEvents: st.nextEvents,
       noteFn: e => { const n = eventNote({ event: e.event, ccy: CCY[String(e.country ?? '').toUpperCase()] }, null, keys); return n?.measured ? n : null; }, now: Date.now() });
   } catch (e) { console.warn('[desk-score] evening look-back pages:', e.message); }
+  let _evCoreLine = null;
+  try { const CS = await import('./js/core/ccyStrength.js'), raw = await kv.get(CS.londonSnapKey(run.date)); _evCoreLine = raw ? CS.londonSnapLine(JSON.parse(raw)) : null; } catch { _evCoreLine = null; }
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date: run.date }, ledger: DESK_EVIDENCE, sections: [
     ...(day?.timeline ? [['THE DAY IN ORDER (rule-built, London time: the story you tell must follow this; a cause only where a headline or print here supports it)', _evTlText(day.timeline)]] : []),
@@ -5539,6 +5541,8 @@ async function _dsEvening(run, score, reflection, bars, idx) {
     ['When the big moves happened (each market\'s busiest 30 minutes, from the M1 bars)', facts.timing],
     ['The morning\'s timed events, which have now happened', facts.past],
     ['The currencies today, strongest to weakest (the average move in u across each one\'s pairs; the issue draws this chart)', _evCcy(moves).map(c => `${c.ccy} ${c.v > 0 ? '+' : ''}${c.v} u (${c.n} pairs)`).join(', ')],
+    // CORE BRAIN (2026-12-03): the core currency strength as stored at 21:00 London (the chart above stays in u, beside every market's u tile)
+    ['The core currency strength at 21:00 London, since the London open (σ, the desk terminal\'s own measure; the chart above is u, a different unit)', _evCoreLine ?? '(the core snapshot was not stored for this date)'],
     ['Every market, 08:00 to 21:00 London (move, in u, range in u, the morning view)', _evMovesText(moves, cards)],
     ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary } : run.head.book.global],
     ["The morning's currency ranking", d.currency?.view ? { ranking: d.currency.view.ranking, biases: Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) } : run.head.book.currencies],
@@ -15138,11 +15142,9 @@ app.get('/api/rbnz/decisions', async (req, res) => {
 // decision headline from its news RSS (cached by /api/rbnz/decisions, 6 h) stands in and the tile says so. 10-minute cache.
 let _cbBoardCache = { at: 0, data: null };
 const _CB_BOARD_TTL_MS = 10 * 60_000;
-// The board reads ten past meetings a bank (the tone timeline). Only the newest two need the whole stored payload (the vote, the word-level diff,
-// the theme scores for the change); older meetings need their score, regime, headline and themes, and a past analysis does not change, so those
-// are kept compact in memory after the first read (the Beige Book payloads alone are ~350 KB each).
-const _cbBoardOld = new Map();
-const _cbBoardCompact = p => (p?.analysis ? { kind: p.kind ?? null, analysis: { hawkishScore: p.analysis.hawkishScore, regime: p.analysis.regime, confidence: p.analysis.confidence, headline: p.analysis.headline, dimensions: p.analysis.dimensions } } : null);
+// CORE BRAIN (2026-12-03): the board reads each statement through the core central-bank language loader (server.js _coreCblGet: the stored read
+// compacted once by js/core/cbLanguage.js compact, kept 6 hours, the diff's top phrases kept pre-cut), the same reads /api/core/cb-language is built
+// from. Checked on production: all eight bank tiles identical to the old KV read. Its own in-memory copy of old meetings is gone.
 const _CB_BOARD_MEETINGS = () => ({ fomc: FOMC_MEETINGS, ecb: ECB_MEETINGS, boe: BOE_MEETINGS, boj: BOJ_MEETINGS, rba: RBA_MEETINGS, rbnz: RBNZ_MEETINGS, boc: BOC_MEETINGS, snb: SNB_MEETINGS, beige: BEIGE_BOOK_RELEASES });
 async function _cbBoardRbnzHeadline(meetingDate) {
   try {
@@ -15161,10 +15163,8 @@ async function _cbBoardBuild() {
   const rbnzBlocked = /403|restricted|firewall/i.test((rbnzLog?.log ?? []).join(' · '));
   const banks = await Promise.all(_CB_BOARD_BANKS.map(async meta => {
     const meetings = M[meta.id] ?? [], dates = _cbbPastDates(meetings, now, _CB_BOARD_HISTORY), reads = {};
-    await Promise.all(dates.map(async (d, i) => {
-      const key = `${meta.prefix}${d}`, old = i < dates.length - 2;
-      if (old && _cbBoardOld.has(key)) { reads[d] = _cbBoardOld.get(key); return; }
-      try { const raw = await kv.get(key); const p = raw ? JSON.parse(raw) : null; reads[d] = old ? _cbBoardCompact(p) : p; if (old && reads[d]) _cbBoardOld.set(key, reads[d]); } catch { reads[d] = null; }
+    await Promise.all(dates.map(async d => {
+      reads[d] = await _coreCblGet(`${meta.prefix}${d}`);
     }));
     const newest = dates.at(-1), noRead = newest && !reads[newest]?.analysis;
     const headline = meta.id === 'rbnz' && noRead ? await _cbBoardRbnzHeadline(newest) : null;
@@ -22280,7 +22280,11 @@ app.get('/api/fed-path', async (_req, res) => {
     const ageDays = d.asOf
       ? Math.round((Date.now() - Date.parse(d.asOf + 'T00:00:00Z')) / 86400000)
       : null;
-    res.json({ ok: true, ...d, ageDays, zq });
+    // CORE BRAIN (2026-12-03): the core Fed path beside the second pull (additive; js/fedPathYieldsCore.js zqFromCore over /api/core/cb-pricing USD), read by the
+    // desk snapshot's fed section (js/deskSnapshot.js). null when the core is not loaded.
+    let core = null;
+    try { const cb = await _coreCbpStore(); core = (await import('./js/fedPathYieldsCore.js')).zqFromCore(cb?.data?.banks?.USD); } catch { core = null; }
+    res.json({ ok: true, ...d, ageDays, zq, core });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -22646,6 +22650,44 @@ _coreCompareFns['risk-state'] = async () => {
 };
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
 app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
+// ── dataset 7: central-bank language (js/core/cbLanguage.js over the stored model reads of every bank document + the speech log; in process) ──
+// Reads only the KV keys the core needs (statements for the last 10 meetings, every kind for the last 4, the Beige Book) and the speech log.
+// A scored read never changes once written, so non-null reads are kept for 6 hours; a missing read is asked again at each build (15-minute store cache).
+const _coreCblReads = new Map(), _CBL_READ_TTL = 6 * 3600_000;
+let _coreCblSc = { at: 0, body: null };
+async function _coreCblGet(key) {
+  const hit = _coreCblReads.get(key);
+  if (hit && Date.now() - hit.at < _CBL_READ_TTL) return hit.v;
+  let v = null;
+  try { const raw = await kv.get(key); v = raw ? (await import('./js/core/cbLanguage.js')).compact(JSON.parse(raw)) : null; } catch { v = null; }
+  if (v) _coreCblReads.set(key, { at: Date.now(), v });
+  return v;
+}
+async function _coreCblStore() {
+  if (_coreCblSc.body && Date.now() - _coreCblSc.at < 15 * 60_000) return _coreCblSc.body;
+  const CL = await import('./js/core/cbLanguage.js'), now = Date.now(), reads = {}, beige = {};
+  await Promise.all(CL.BANKS.map(async b => {
+    reads[b.id] = {};
+    await Promise.all(CL.keysFor(b, now).map(async k => { (reads[b.id][k.meetingDate] ??= {})[k.kind] = await _coreCblGet(k.key); }));
+  }));
+  await Promise.all(CL.keysFor({ ...CL.BEIGE, stmt: 'beigebook', kinds: ['beigebook'] }, now).map(async k => { beige[k.meetingDate] = await _coreCblGet(k.key); }));
+  const speech = await _cbspLoad().catch(() => null);
+  const core = CL.coreStore({ reads, beige, speechLog: speech?.log ?? null }, now);
+  _coreCblSc = { at: now, body: core };
+  return core;
+}
+_coreCompareFns['cb-language'] = async () => {
+  const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
+  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentiment().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
+  const history = {};
+  await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
+  const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
+  const inputs = { scorecard: scorecard ? `${Object.keys(scorecard).length} currencies` : 'missing', 'cb-board': board?.asOf ?? 'missing', 'speech-drift': drift?.at ?? 'missing',
+    history: `${Object.values(history).filter(Boolean).length} of ${CL.BANKS.length} banks` };
+  return { cmp, core, inputs };
+};
+app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
+app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
 // Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
@@ -31619,6 +31661,39 @@ async function _deskAnchorTick() {
   } finally { _daBusy = false; }
 }
 svcInterval('deskAnchor', () => _deskAnchorTick().catch(e => console.error('[desk-anchor]', e.message)), 5 * 60_000);
+// CORE BRAIN (2026-12-03): the 21:00 London currency-strength snapshot (js/core/ccyStrength.js londonSnapshot). Write once per London weekday, 21:00-21:30:
+// the core's London window (since 08:00) and today window (since 00:00) as they stood, so the evening issue (catch-up runs can be hours late) reads the core's
+// day at 21:00. Never back-filled; a missed window is a gap. KV core_ccy_london_<date> + core_ccy_london_index (kv.js prefix rule).
+let _clBusy = false; const _clDone = new Set();
+async function _ccyLondonTick() {
+  const CS = await import('./js/core/ccyStrength.js'), L = CS.LONDON_SNAP;
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, L.hour) || now >= _bsLondonMs(date, L.hour, L.untilMin) || _clDone.has(date) || _clBusy) return;
+  _clBusy = true;
+  try {
+    if (await kv.get(CS.londonSnapKey(date))) { _clDone.add(date); return; }   // write-once
+    const core = await _coreCcysStore().catch(e => ({ ok: false, staleWhy: e.message }));
+    const rec = CS.londonSnapshot(core, { date, now: Date.now() });
+    if (Date.now() >= _bsLondonMs(date, L.hour, L.untilMin)) { console.warn(`[ccy-london] ${date}: finished after 21:30, not stored`); return; }
+    await kv.put(CS.londonSnapKey(date), JSON.stringify(rec));
+    let idx = []; try { idx = JSON.parse((await kv.get(L.index)) ?? '[]'); } catch { idx = []; }
+    idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
+    idx.push({ date, storedAt: rec.storedAt, missing: rec.missing });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(L.index, JSON.stringify(idx.slice(-2000)));
+    _clDone.add(date);
+    console.log(`[ccy-london] ${date} stored${rec.missing.length ? ` (missing ${rec.missing.join(', ')})` : ''}`);
+  } finally { _clBusy = false; }
+}
+svcInterval('ccyLondonSnap', () => _ccyLondonTick().catch(e => console.error('[ccy-london]', e.message)), 5 * 60_000);
+// GET /api/core/ccy-strength/london: ?date=YYYY-MM-DD for one stored day, else the index.
+app.get('/api/core/ccy-strength/london', async (req, res) => {
+  try {
+    const CS = await import('./js/core/ccyStrength.js'), d = String(req.query.date ?? '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { const raw = await kv.get(CS.londonSnapKey(d)); return res.json(raw ? { ok: true, ...JSON.parse(raw) } : { ok: false, error: `no snapshot for ${d}` }); }
+    const raw = await kv.get(CS.LONDON_SNAP.index); res.json({ ok: true, index: raw ? JSON.parse(raw) : [] });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/desk-anchor: ?date=YYYY-MM-DD for one stored day, else the index.
 app.get('/api/desk-anchor', async (req, res) => {
   try {
@@ -40630,14 +40705,10 @@ async function _cbspLoad() {
   return { log: j.log ?? [], budget: j.budget ?? {}, runs: j.runs ?? [], fails: j.fails ?? {} };
 }
 /** Each bank's last scored statement: { CCY: { score, meetingDate, regime, headline } } (the same keys _loadCbSentiment reads). */
+// CORE BRAIN (2026-12-03): the statements come from the core central-bank language store (js/core/cbLanguage.js statementsOf: the newest past
+// meeting's scored statement, the rule this function had; compare 14 of 14 identical). Core down = no statements = "no statement to compare with".
 async function _cbspStatements() {
-  const out = {};
-  await Promise.all(_CB_SENTIMENT.map(async ({ ccy, meetings, prefix }) => {
-    const latest = meetings.filter(m => Date.parse(m.date) <= Date.now()).at(-1); if (!latest) return;
-    try { const raw = await kv.get(`${prefix}${latest.date}`); const a = raw ? JSON.parse(raw).analysis : null; if (a?.hawkishScore != null) out[ccy] = { score: a.hawkishScore, meetingDate: latest.date, regime: a.regime ?? null, headline: a.headline ?? null }; }
-    catch { /* that bank reads as "no statement to compare with" */ }
-  }));
-  return out;
+  try { return (await import('./js/core/cbLanguage.js')).statementsOf((await _coreCblStore())?.data?.banks); } catch { return {}; }
 }
 async function _cbspPdf(buf) {
   return _pdfText(buf, { max: 30, timeoutMs: 60_000 });

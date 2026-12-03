@@ -259,14 +259,16 @@ export function scoreReleases(events = [], opts = {}) {
       skipped.push({ series: key, n: rows.length, reason: 'series never surprises — zero dispersion' });
       continue;
     }
+    const pit = pitZ(rows, o.minSeriesObs);
     for (const r of rows) {
       const pol = polarityFor(r.ev.event);
       const z = ((r.raw - centre) / scale) * pol.sign;
+      const zp = pit.get(r);
       scored.push({
         series: key, country: String(r.ev.country ?? '').toUpperCase(), event: r.ev.event,
         time: r.ev.time ?? null, ms: r.ev.ms, impact: r.ev.impact ?? null,
         actual: r.ev.actual, estimate: r.ev.estimate,
-        raw: round2(r.raw), z: round2(z), ageDays: Math.round(r.ageDays),
+        raw: round2(r.raw), z: round2(z), zPit: zp ? round2(zp.z * pol.sign) : null, zPitN: zp ? zp.n : null, ageDays: Math.round(r.ageDays),
         weight: round2(Math.pow(0.5, r.ageDays / o.halfLifeDays)),
         polarity: pol.matched ? 'known' : 'assumed',
       });
@@ -274,6 +276,38 @@ export function scoreReleases(events = [], opts = {}) {
   }
   scored.sort((a, b) => b.ms - a.ms);
   return { scored, skipped, seriesCount: bySeries.size };
+}
+
+/**
+ * Point-in-time z per print (core brain, 2026-12-03): the same robust scale as `z` (median surprise, 1.4826 x MAD, the sample SD only when the MAD is 0),
+ * but each print measured only against the prints BEFORE it in its series, so an old print's z never moves as history grows and a back-test can use it.
+ * At least `minObs` earlier prints, else none. Polarity is applied by the caller. rows: [{ ev: { ms }, raw }] -> Map(row -> { z (raw sign), n }).
+ */
+export function pitZ(rows, minObs = 6) {
+  const out = new Map(), byTime = [...rows].sort((a, b) => a.ev.ms - b.ev.ms), prior = [];
+  const med = a => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
+  // median of |x - m| over a SORTED array in O(n): walk two pointers outward from m, taking the nearer each step
+  const madSorted = (a, m) => {
+    const n = a.length; let hi = 0; while (hi < n && a[hi] < m) hi++; let lo = hi - 1;
+    const next = () => (lo < 0 ? a[hi++] - m : hi >= n ? m - a[lo--] : (m - a[lo] <= a[hi] - m ? m - a[lo--] : a[hi++] - m));
+    const k = Math.floor((n - 1) / 2); let d = 0; for (let i = 0; i <= k; i++) d = next();
+    return n % 2 ? d : (d + next()) / 2;
+  };
+  for (let i = 0; i < byTime.length; i++) {
+    const r = byTime[i];
+    // prints sharing this instant are not "before" each other
+    const before = prior.length;
+    if (before >= minObs) {
+      const m = med(prior), mad = madSorted(prior, m);
+      let centre = m, scale = 1.4826 * mad;
+      if (!(mad > 0)) { const mean = prior.reduce((a, x) => a + x, 0) / before; centre = mean; scale = Math.sqrt(prior.reduce((a, x) => a + (x - mean) ** 2, 0) / Math.max(1, before - 1)); }
+      if (scale > 0) out.set(r, { z: (r.raw - centre) / scale, n: before });
+    }
+    if (i + 1 >= byTime.length || byTime[i + 1].ev.ms !== r.ev.ms) {
+      for (let j = i; j >= 0 && byTime[j].ev.ms === r.ev.ms; j--) { const v = byTime[j].raw; let k = prior.length; prior.push(v); while (k > 0 && prior[k - 1] > v) { prior[k] = prior[k - 1]; k--; } prior[k] = v; }
+    }
+  }
+  return out;
 }
 
 /** Finnhub-style country code → currency. Mirrors econCalendar's CCY_TO_COUNTRY. */
@@ -353,7 +387,8 @@ export function seriesHistory(events = [], opts = {}) {
   const n = o.perSeries ?? 4;
   const { scored } = scoreReleases(events, o);
   const zBy = new Map();
-  for (const r of scored) zBy.set(`${r.series}|${r.ms}`, r.z);
+  const pitBy = new Map();
+  for (const r of scored) { zBy.set(`${r.series}|${r.ms}`, r.z); pitBy.set(`${r.series}|${r.ms}`, r); }
 
   const bySeries = new Map();
   for (const ev of events) {
@@ -364,7 +399,7 @@ export function seriesHistory(events = [], opts = {}) {
     bySeries.get(k).push({
       time: ev.time ?? null, ms: ev.ms, actual: ev.actual, estimate: ev.estimate,
       beat: (act != null && est != null) ? (act > est ? 'above' : act < est ? 'below' : 'inline') : null,
-      z: zBy.get(`${k}|${ev.ms}`) ?? null,
+      z: zBy.get(`${k}|${ev.ms}`) ?? null, zPit: pitBy.get(`${k}|${ev.ms}`)?.zPit ?? null, zPitN: pitBy.get(`${k}|${ev.ms}`)?.zPitN ?? null,
       ...(ev.revised != null ? { revised: ev.revised, revisedAt: ev.revisedAt ?? null, revisedDelta: ev.revisedDelta ?? null } : {}),
       ...(ev.revision ? { revision: ev.revision } : {}),
     });
