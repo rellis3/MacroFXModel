@@ -76,6 +76,22 @@ def last_close(ib, c, what):
     return {}
 
 
+def oanda_closes(pair):
+    """Spot when the IBKR account has no IDEALPRO market-data permission (Error 162; found 2026-12-03): OANDA's completed 1-hour mid
+    closes from the server (/api/desk-bars, the same OANDA feed the desk reads), keyed by the bar's UTC start, so they join the
+    future's IBKR 1-hour bar at the same hour. The only other spot source we hold, so it is used only when IDEALPRO returns nothing."""
+    try:
+        with urllib.request.urlopen(f'{BASE}/api/desk-bars?inst={pair}&tf=1h&days=3', timeout=60) as r:
+            j = json.loads(r.read().decode('utf-8'))
+    except Exception as e:
+        print(f'  {pair} OANDA spot: {type(e).__name__} {e}')
+        return {}
+    bars = j.get('bars') or []
+    if j.get('forming') and bars:
+        bars = bars[:-1]   # the hour still forming is not a close
+    return {datetime.fromtimestamp(b['time'], tz=timezone.utc): b['close'] for b in bars if b.get('close')}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--push', action='store_true')
@@ -89,7 +105,7 @@ def main():
         sys.exit(2)
     today = datetime.now(timezone.utc).date()
     value = add_bdays(today, 2)
-    legs, errors = {}, {}
+    legs, errors, spot_src = {}, {}, {}
     for ccy, (sym, spot_pair, invert) in LEGS.items():
         try:
             det = ib.reqContractDetails(Future(symbol=sym, exchange='CME', currency='USD'))
@@ -111,19 +127,24 @@ def main():
             time.sleep(10.5)
             sc = last_close(ib, Forex(spot_pair), 'MIDPOINT')
             time.sleep(10.5)
+            if not sc:
+                sc = oanda_closes(spot_pair)
+                spot_src[ccy] = 'OANDA'
+            else:
+                spot_src[ccy] = 'IDEALPRO'
             common = sorted(set(fc) & set(sc))
             if not common:
                 errors[ccy] = 'no common bar between the future and spot'
                 continue
             at = common[-1]
             s = sc[at]
-            legs[ccy] = {'F': fc[at], 'S': (1 / s) if invert else s, 't': t, 'contract': dlv.strftime('%Y-%m'), 'bar': str(at), 'spotQuoted': s}
+            legs[ccy] = {'F': fc[at], 'S': (1 / s) if invert else s, 't': t, 'contract': dlv.strftime('%Y-%m'), 'bar': str(at), 'spotQuoted': s, 'spotSource': spot_src.get(ccy)}
             print(f'{ccy}: {fut.localSymbol} F {fc[at]} S {legs[ccy]["S"]:.6f} t {t}d at {at}')
         except Exception as e:
             errors[ccy] = f'{type(e).__name__}: {e}'
             print(f'{ccy}: {errors[ccy]}')
     ib.disconnect()
-    payload = {'asOf': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'source': 'IBKR CME FX futures + IDEALPRO spot (scripts/rates_line/refresh_xccy_basis.py)', 'legs': legs, 'errors': errors}
+    payload = {'asOf': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'source': 'IBKR CME FX futures + spot (IDEALPRO, else OANDA 1h mid at the same bar; scripts/rates_line/refresh_xccy_basis.py)', 'legs': legs, 'errors': errors}
     print(json.dumps(payload, indent=1))
     if a.push:
         if not legs:
