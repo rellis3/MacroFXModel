@@ -60,3 +60,21 @@ assert.equal(cmp.summary.differ, 1);
 assert.equal(cmp.rows.find(r => r.verdict === 'differ').way, 'speech-drift');
 assert.equal(cmp.context.backfilled, 1);                              // the 10-28 statement (scored 19 days late); the minutes were scored the next day
 console.log('cbLanguage core: ok');
+
+// the quant check (js/core/quality.js): a statement scored before it was published is withheld (bank status 'withheld'); an out-of-range score likewise
+{
+  const { docQuality } = await import('./cbLanguage.js');
+  const ok = { kind: 'statement', meetingDate: '2026-10-28', score: 0.35, publishedAt: '2026-10-28T18:05:00.000Z', publishedBasis: 'calendar', scoredAt: '2026-11-17T04:17:10.000Z' };
+  assert.equal(docQuality(ok, false, NOW).status, 'pass');
+  assert.equal(docQuality({ ...ok, score: 3.5 }, false, NOW).status, 'fail');
+  assert.equal(docQuality({ ...ok, scoredAt: '2026-10-27T10:00:00.000Z' }, false, NOW).status, 'fail');
+  assert.equal(docQuality({ ...ok, publishedBasis: 'scored' }, false, NOW).status, 'warn');
+  assert.equal(docQuality(ok, true, NOW).status, 'fail');
+  const early = { fomc: { ...reads.fomc, '2026-10-28': { statement: p('statement', '2026-10-28', 0.35, '2026-10-27T10:00:00Z') } } };   // scored the day before the meeting
+  const c = M.coreStore({ reads: early, speechLog: log }, NOW);
+  assert.equal(c.data.banks.fomc.status, 'withheld'); assert.equal(c.data.banks.fomc.statement, null);
+  assert.ok(!M.statementsOf(c.data.banks).USD, 'a withheld statement is never the speech-drift baseline');
+  assert.equal(c.quality.status, 'fail'); assert.deepEqual(checkEnvelope(c), []);
+  assert.equal(core.quality.byKey.fomc, 'pass');
+  console.log('cbLanguage quality: ok');
+}

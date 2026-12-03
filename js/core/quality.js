@@ -31,6 +31,12 @@ export function item(checks) {
   return { status: worst(list), n: list.length, issues: list.filter(r => r.status !== 'pass') };
 }
 
+/** An item with more results added (a check that runs later in the build). */
+export function extend(it, more) {
+  const add = (more ?? []).filter(Boolean);
+  return { status: worst([{ status: it?.status ?? 'pass' }, ...add]), n: (it?.n ?? 0) + add.length, issues: [...(it?.issues ?? []), ...add.filter(r => r.status !== 'pass')] };
+}
+
 /** The dataset's quality block from { key: item }. issues: fails first, then warns, capped. */
 export function summarise(items, { now = Date.now(), cap = 60 } = {}) {
   const entries = Object.entries(items ?? {}).filter(([, v]) => v);
