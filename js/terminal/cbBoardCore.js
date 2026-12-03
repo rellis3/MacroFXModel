@@ -163,7 +163,7 @@ export function readOf(date, payload, now) {
     headline: clip(a.headline, 220), whatChanged: clip(a.whatChanged, 260), voteNote: clip(a.voteNote, 200),
     vote: voteText(payload.vote ?? a.vote),
     dims: dimsOf(a), dimsRaw: dimsRaw(a),
-    phrases: phrasesOf(payload.diffSegments),
+    phrases: Array.isArray(payload.phrases) ? payload.phrases : phrasesOf(payload.diffSegments),   // the core read (js/core/cbLanguage.js compact) carries them pre-cut
     ageDays: Number.isFinite(now) ? Math.max(0, Math.floor((now - Date.parse(date)) / DAY)) : null,
   };
 }

@@ -32,7 +32,7 @@ import { BOC_MEETINGS, releasesForMeeting as bocRel, deliberationsWindow } from 
 import { SNB_MEETINGS, releasesForMeeting as snbRel } from '../snbCalendar.js';
 import { RBNZ_MEETINGS, releasesForMeeting as rbnzRel } from '../rbnzCalendar.js';
 import { BEIGE_BOOK_RELEASES, releasesForMeeting as beigeRel } from '../beigeBookCalendar.js';
-import { stanceOf, pastDates, nextMeeting } from '../terminal/cbBoardCore.js';
+import { stanceOf, pastDates, nextMeeting, phrasesOf } from '../terminal/cbBoardCore.js';
 import { speakerDrift } from '../cbSpeeches.js';
 
 export const DATASET = 'cb-language', VERSION = 'core-cbl-1';
@@ -72,12 +72,15 @@ const r2 = v => (fin(v) ? Math.round(+v * 100) / 100 : null);
 const iso = t => (Number.isFinite(t) ? new Date(t).toISOString() : null);
 const clip = (s, n) => (typeof s === 'string' ? (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s) : null);
 
-/** A stored payload cut to what the core keeps (the big diff arrays and quotes stay in KV). null when it carries no score. */
+/** A stored payload cut to what the core keeps (the big diff arrays and quotes stay in KV; the diff's top wording changes are kept as `phrases`, the
+ *  statement board's own phrasesOf). null when it carries no score. Idempotent: a compacted read compacts to itself. */
 export function compact(p) {
   const a = p?.analysis;
   if (!a || !fin(a.hawkishScore)) return null;
-  return { kind: p.kind ?? null, meetingDate: p.meetingDate ?? null, sourceUrl: p.sourceUrl ?? null, generatedAt: p.generatedAt ?? null, vote: p.vote ?? null,
-    analysis: { hawkishScore: +a.hawkishScore, regime: a.regime ?? null, confidence: a.confidence ?? null, headline: clip(a.headline, 240), whatChanged: clip(a.whatChanged, 280), dimensions: a.dimensions ?? null } };
+  return { kind: p.kind ?? null, meetingDate: p.meetingDate ?? null, sourceUrl: p.sourceUrl ?? null, generatedAt: p.generatedAt ?? null, vote: p.vote ?? a.vote ?? null,
+    phrases: Array.isArray(p.phrases) ? p.phrases : phrasesOf(p.diffSegments),
+    analysis: { hawkishScore: +a.hawkishScore, regime: a.regime ?? null, confidence: a.confidence ?? null, headline: clip(a.headline, 240), whatChanged: clip(a.whatChanged, 280),
+      voteNote: clip(a.voteNote, 220), dimensions: a.dimensions ?? null } };
 }
 
 /** The window a released-in-a-window document fell in, from its URL when the URL carries the day (ECB accounts: ...mgYYMMDD...). */
@@ -210,11 +213,12 @@ export const WAYS = {
   scorecard: { label: 'Macro scorecard cbSentiment: newest past meeting statement only (server.js _loadCbSentiment)', file: 'server.js',
     readers: ['Macro scorecard cbSentiment dimension (layer 2)', 'Bias engine V1 and V2 "stance" (server.js inputs.stance from the scorecard): FROZEN forward records, not switched'] },
   'cb-board': { label: 'Statement board, last 10 meetings + change (/api/cb-board, js/terminal/cbBoardCore.js over KV)', file: 'js/terminal/cbBoardCore.js',
-    readers: ['Desk terminal Macro statements board + bank summary', 'Desk Pack and desk snapshot cb feeds', 'currency card, map layer stance'] },
+    readers: [] },   // switched 2026-12-03: the board's reads come through the core loader (all eight tiles identical); its shaping (tone timeline, themes, RBNZ headline) stays the view's
   'speech-drift': { label: 'Speaker drift against the last statement (/api/speech-drift; server.js _cbspStatements)', file: 'js/cbSpeeches.js', readers: [] },
   history: { label: 'Per-bank statement history (/api/<bank>/history)', file: 'server.js', readers: ['the per-bank sentiment pages'] },
 };
-export const CORE_READERS = ['Speech drift statements (server.js _cbspStatements -> statementsOf(core)): /api/speech-drift, the Macro speakers card, Helix week'];
+export const CORE_READERS = ['Speech drift statements (server.js _cbspStatements -> statementsOf(core)): /api/speech-drift, the Macro speakers card, Helix week',
+  'Statement board reads (server.js _cbBoardBuild -> _coreCblGet, the core compacted reads): /api/cb-board, its Desk terminal board and bank summary, Desk Pack, desk snapshot, currency card, map stance'];
 
 function check(ccy, measure, way, core, other, { tol = TOL_SCORE, note = null } = {}) {
   const c = fin(core) ? +core : null, o = fin(other) ? +other : null;
