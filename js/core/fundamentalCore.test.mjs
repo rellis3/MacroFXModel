@@ -73,3 +73,17 @@ assert.equal(typeof cmp.summary.rankRho['bias-v1'], 'number');
 assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.summary.checks, cmp.summary.agree + cmp.summary.differ + cmp.summary.missing);
 console.log('fundamentalCore core: ok');
+
+// the quant check (js/core/quality.js): a composite that is not the mean of its pillars is withheld (the scorecard's maths is never recomputed here)
+{
+  const { coreStore: cs, PILLARS: P } = await import('./fundamentalCore.js');
+  const NOW = Date.parse('2026-12-03T12:00:00Z');
+  const row = (ccy, comp, scores) => ({ ccy, composite: comp, factorsScored: scores.filter(x => x != null).length, factorsTotal: 6,
+    factors: Object.fromEntries(P.map((p, i) => [p, scores[i] == null ? null : { label: p, score: scores[i], dims: [p], coverage: 1 }])), asOf: Object.fromEntries(P.map(p => [p, '2026-10-01'])), dims: Object.fromEntries(P.map(p => [p, 0.1])) });
+  const sc = { ok: true, generatedAt: '2026-12-03T06:00:00Z', ranked: [row('USD', 0.2, [0.1, 0.3, null, null, null, null]), row('EUR', 0.9, [0.1, 0.3, null, null, null, null])] };
+  const c = cs(sc, NOW);
+  assert.equal(c.quality.byKey.USD, 'warn');                                     // 2 of 6 pillars: thin, kept
+  assert.equal(c.data.currencies.USD.composite, 0.2);
+  assert.equal(c.quality.byKey.EUR, 'fail'); assert.equal(c.data.currencies.EUR.composite, null); assert.match(c.data.currencies.EUR.withheld, /mean of its pillars/);
+  console.log('fundamentalCore quality: ok');
+}
