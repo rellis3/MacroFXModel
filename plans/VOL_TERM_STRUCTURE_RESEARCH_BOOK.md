@@ -1688,3 +1688,105 @@ flatten, C3b, the replay (C4) and its index, E1, L1, S1. Everything ran without 
   +7.4 at 1 w); long-run level and regime odds help gold and NQ at 1 d-1 w. Gold at 1 w is unsteady: each helps alone
   but all together overfit (−3.2). Range per session x regime: 77-82% in every cell.
 - Replay page (`vol-line-odds.html`) now runs to 1 Dec 2026.
+
+## 23. Completeness review against C.OG's words (owner request, 2026-12-03: "have we completed it all, to a high enough level, or a fast just-enough level")
+
+Sources re-read: the DM (§0.1), the 28/09 thread (`education/cog_inbox/2026-09-28-...`), snippets 5, 7, 10, 11 and 14,
+and his Volatility Intelligence lessons as summarised in §15. Every plan item in §5-§7 and §19 checked against what ran.
+
+**Done to a good standard** (walk-forward, 13 blocks, session bootstrap, four instruments, live-exact check):
+vol distribution 5m-4w (A1, A1 distribution, A1b); short-vs-long gap as a vol event (C1-C3b); first derivative,
+raw (A3, C1, C3 sweep B) and as a forecast (expected change, E1/L1); his shared state, five variables plus jumps (S1);
+range calibration by session and regime (S1); "size, not direction" at lines and gap jumps (C2-C3b).
+
+**Done, but only to a just-enough level:**
+- Second derivative: tested on realised vol at 15 settings, on 4 outcome cells only; never on expected change.
+- Regime probabilities: one 3-state HMM, one setting, used only as an add-on predictor; his own 25/75 regimes on
+  6-12 months, and his playbook (low: fade, normal: trend, high: breakouts), were never tested.
+- Jumps: a single fixed 5σ rule; no jump-diffusion split (diffusive vol vs jump size and intensity).
+- Forecast error: shown to predict next-hour vol change, not used as the "feedback loop" (does updating the day's
+  lines with the error so far make them better calibrated?).
+- Second baseline (hot vs forecast) as an event trigger: used as a predictor in S1, never as an event definition in C2/C3.
+- No family-wise correction over the C3/C3b grids (the book promised Holm); 4 core instruments only, mirror set not run.
+
+**Not done:**
+1. **A4 regime map and transitions** (his "the change between volatility regimes offers big opportunities"): no
+   transition matrix, dwell times or typical paths (compression, ignition, expansion, cooling). The page card still
+   says "not started".
+2. **Track B as designed** ("what tends to lead to what"; "characteristics point to reversion vs continuation"):
+   σ-barrier labels with reversal vs reversion to the anchor vs VWAP vs fizzle, placebo ignitions, time to exhaustion,
+   efficiency ratio, MFE/MAE, the jump-vs-diffusive and release-vs-not splits, cross-asset confirmation.
+3. **Pre-positioning lead time**: whether the vol signals fire before the big move and by how much. The build-up
+   variable was never brought into an outcome run.
+4. **A5 forecast race** against HAR-RV and GARCH (QLIKE), and line-quantile calibration by state cell.
+5. **Expected change vs implied vol** (§19 item 3) and the descriptive EC profile at touches and sessions (§19 item 5);
+   the touch-specific fit S1 called for.
+6. **His external factor for pinning vs acceleration** (snippet 7: open interest) as a layer in this programme.
+7. Filing the source DM in `education/cog-snippets.md` (to-do from §0.1).
+
+**Consequence of opening the lockbox (2026-12-02).** Every day to 2026-12-01 is now in sample. Any later confirm can
+only use days from 2026-12-02 on (forward record).
+
+**Verdict.** The size side of his message ("how big, how soon") is done well. The parts he puts most weight on for
+opportunities, regime *changes* and "what leads to what", were run as simpler, faster versions (C1-C3b) rather than the A4 and
+Track B designs in §5-§6. Proposed order (each with a brief and the owner's go): A4 transitions → Track B labels at
+ignitions and touches → lead time → his regime playbook → forecast error as a line update → jump diffusion → EC vs
+implied (NQ, gold) → A5 race.
+
+## 24. A4 brief: vol regimes and how they change (written 2026-12-03, waiting for owner go)
+
+**Source.** C.OG, DM (§0.1): "the change between volatility regimes offers big opportunities … if there's a
+significant increase in short term volatility relative to the longer term baseline then you have an indication of a
+developing vol event … solve historically for what tends to lead to what". His lessons (§15): regime = vol percentile
+against the last 6-12 months, low < 25th, normal 25-75th, high > 75th; low → high is sudden; normal → low "prepare for
+eventual breakout". First gap in the §23 review.
+
+**Type.** Part 1 description (no outcome looked at). Part 2 market finding (exploratory, all data 2020-10 to 2026-12-01,
+same walk-forward as C1-S1, nothing sealed). Information layer only: no entries, exits or costs.
+
+**How it moves us toward his output.** It builds the "change between regimes" object his message is about, which C1-C3b
+never did (they read the state, not where it came from), and asks whether the change itself says more than the state.
+
+**Part 1, the map (description).**
+- *States.* Short vol = 30m level percentile; long vol = 1d level percentile (intraday clock, every 5 minutes 07:00-20:00
+  London); each against its own trailing year, banded his way: low < 25, normal 25-75, high > 75. 3 × 3 = 9 states,
+  named on the 2×2 corners: compression (low/low), ignition (high short / low or normal long), expansion (high/high),
+  cooling (low or normal short / high long). Each gets a speed tag (the gap's speed percentile: rising > 80, falling
+  < 20, flat). Second clock, daily: his single regime (1d vol percentile on the last 252 sessions; also 126 to cover
+  "6-12 months") at the session end, plus the 1w-vs-4w pair.
+- *What we report.* How much time each state takes; transition matrix at 5 min, 30 min, 1 h and (daily clock) 1
+  session; dwell time (median and 90th percentile) per state; the most common 3- and 4-step paths, and how often the
+  textbook loop compression → ignition → expansion → cooling → compression actually occurs vs other loops; where
+  ignitions start from (compression vs normal vs cooling) and at what time of day; whether the map is the same in calm
+  and busy years (by 4-week regime) and in 2025-26.
+
+**Part 2, does the change matter? (market finding).** At each **entry** into a state (the first 5-minute mark in the
+new state after at least 15 minutes in another), score the next 1 h, 2 h and 4 h:
+1. big move: realised vol ≥ 1.5 × the forecast for those slots (as C1);
+2. range: does price reach the next forecast line out (p50 → p75 → p90) from where it is;
+3. which way: breakout / reversion / neither, ±0.5 × the median forecast line, oriented by the last 30 minutes (as C2's gap events).
+Compare **the same state reached from different places** (e.g. ignition from compression vs ignition from expansion)
+and against **sitting in that state without a change** (marks inside the state for ≥ 30 minutes). Model lift: base
+(forecast + time + current state) → + where it came from → + how fast it changed (minutes since the last state, gap speed);
+log-loss lift, session bootstrap, blocks positive of 13, per instrument. Daily clock: after each change of his regime
+(low ↔ normal ↔ high), next 1 and 5 sessions' range vs the forecast's p50 / p75 lines.
+
+**What counts as worth carrying forward (fixed now).** "Where it came from" adds over the current state with the
+interval above zero and positive in at least 9 of 13 blocks, on at least 2 of the 4 instruments, for any of the three
+outcomes. Otherwise: the state is what matters, not the change, recorded as such (and it is still the map for Track B).
+
+**What each outcome leads to.** Change adds → those transitions become the event set for Track B (proper outcome labels
+and placebo ignitions) and for the lead-time question. Change adds nothing → Track B uses state entries as events
+anyway; the opportunity in his words is then "being in the right state", and the regime playbook (fade in low, trend in
+normal, breakouts in high) is the next run.
+
+**One idea worth learning: a transition matrix.** A table with "state now" down the side, "state 30 minutes later"
+across the top, and each row adding up to 100%. The diagonal is how sticky a state is; the off-diagonal cells are
+the doors between states. A sticky state with one wide door (compression mostly leading to ignition) is exactly the
+"what tends to lead to what" he means.
+
+**Limits.** Gold and NQ 30m readings are "partly clock" (A3); 5m stays out of the state (slot-relative 5m is used only
+inside its own pair). Event tags after 2026-07-02 come from the older calendar copy.
+
+**Cost.** Local CPU, about 1-2 hours for all four; nothing written to R2 or live stores. Script
+`scripts/vol-term-structure/a4_transitions.py`, tables `tables/a4_transitions_<I>.json`, page card A4.
