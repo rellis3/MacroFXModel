@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LAYERS, STATUS, DATASETS, ENVELOPE, SHARED_MODULES, GLOBAL_ROUTES, envelope, checkEnvelope } from './registry.js';
+import { LAYERS, STATUS, DATASETS, ENVELOPE, SHARED_MODULES, GLOBAL_ROUTES, WRAPPED_ROUTE, envelope, checkEnvelope } from './registry.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -29,6 +29,9 @@ for (const f of fs.readdirSync(here).filter(f => f.endsWith('.js') && f !== 'reg
 // every registered route is served, and every /api/core route is registered
 const server = read('server.js'), served = new Set([...server.matchAll(/app\.get\('(\/api\/core\/[^']+)'/g)].map(m => m[1]));
 const registered = new Set([...GLOBAL_ROUTES, ...Object.values(DATASETS).flatMap(d => Object.values(d.routes ?? {}))]);
+// wrapped engines (js/core/engines.js) are served by the one generic route /api/core/e/:key
+if (served.has(WRAPPED_ROUTE)) for (const r of [...registered]) if (r.startsWith('/api/core/e/')) served.add(r);
+served.delete(WRAPPED_ROUTE);
 for (const r of registered) if (!served.has(r)) problems.push(`${r} is registered but server.js does not serve it`);
 for (const r of served) if (!registered.has(r)) problems.push(`${r} is served but not registered in js/core/registry.js`);
 

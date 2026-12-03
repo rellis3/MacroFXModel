@@ -42,6 +42,8 @@ import { crossSourceRead } from './js/sourceConflict.js';
 import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
+import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
+import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
 import { FEEDS as _DATA_FEEDS, FEED_CATEGORIES as _DATA_FEED_CATEGORIES, IGNORE_HOSTS as _DATA_IGNORE_HOSTS } from './js/dataFeeds.js';
 import { CATALOGUE as _SERIES_CATALOGUE } from './js/dataCatalogue.js';
@@ -3441,6 +3443,27 @@ const app = express();
 app.use(egressMiddleware);
 app.use(compression());
 app.use(express.json({ limit: '25mb' }));
+// CORE BRAIN TAP (2026-12-03, owner: "like for like ... migrate it to the brand new architecture"). Every wrapped engine (js/core/engines.js ENGINES)
+// keeps its maths and its route; this records the quant check on each answer the route serves (to every page, Helix, Jarvis and the desk), so the
+// whole site reads through the layered registry. Only the quality and as-of are kept (never the payload: memory). The body is sent unchanged.
+const _coreEnginePaths = new Map(Object.entries(_CORE_ENGINES).map(([k, e]) => [e.path, k]));
+const _coreEngineLast = new Map();   // key -> { at, status, asOf, quality }
+app.use((req, res, next) => {
+  const key = req.method === 'GET' ? _coreEnginePaths.get(req.path) : null;
+  if (!key) return next();
+  const send = res.json.bind(res);
+  res.json = body => {
+    try {
+      if (res.statusCode < 500 || body) {
+        const now = Date.now(), it = _coreEngineQ(key, body, now);
+        _coreEngineLast.set(key, { at: new Date(now).toISOString(), status: it.status, asOf: _coreAsOf(body), quality: _coreQSummarise({ [key]: it }, { now }) });
+      }
+      res.set('X-Core-Dataset', key);
+    } catch { /* the tap never blocks the answer */ }
+    return send(body);
+  };
+  next();
+});
 // A request that carries a DESK cookie (and not the owner's) is a read-only viewer: held to js/deskAccess.js (owner-data routes, ops paths, every
 // POST except the shared once-a-day reads). Requests with no cookie are unchanged: /api/* is ungated by design, so this governs the desk login, it is
 // not a wall. A request with both cookies is the owner.
@@ -22708,10 +22731,27 @@ app.get('/api/core/quality', async (_req, res) => {
       try { const raw = await kv.get(_coreLogKey(ds)); history[ds] = raw ? JSON.parse(raw).filter(x => x.quality).map(x => ({ day: x.day, status: x.quality.status, counts: x.quality.counts, runs: x.quality.runs, issues: x.quality.issues })).slice(-30) : []; }
       catch { history[ds] = []; }
     }
+    // the wrapped engines: the check recorded on the last answer each route served (since this restart; an engine nobody has asked for is not listed)
+    const engines = Object.fromEntries([..._coreEngineLast.entries()].map(([k, v]) => [k, { ...v.quality, asOf: v.asOf, lastServed: v.at, layer: _CORE_ENGINES[k]?.layer ?? null }]));
     const status = Object.values(datasets).reduce((w, d) => (rank[d.status] > rank[w] ? d.status : w), 'pass');
-    res.json({ ok: true, checkedAt: new Date().toISOString(), status, datasets, history,
+    const engineStatus = Object.values(engines).reduce((w, d) => (rank[d.status] > rank[w] ? d.status : w), 'pass');
+    res.json({ ok: true, checkedAt: new Date().toISOString(), status, datasets, history, engines, engineStatus,
+      engineNote: 'Wrapped engines (js/core/engines.js): maths unchanged; quality reported, never withheld. Listed once a reader has asked for them since the last restart.',
       rules: 'pass = used as is; warn = used, flagged with the reason; fail = withheld (null in data, the reason here). A big real move only warns. Plain code, no model call.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// GET /api/core/e/:key: a wrapped engine's answer in the core envelope (js/core/engines.js wrap; data = the engine's own payload, unchanged).
+// Reads the engine's own route once (a self-fetch, on request only: pages and the desk keep reading the engine's route, which the tap above checks).
+app.get('/api/core/e/:key', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const key = String(req.params.key), e = _CORE_ENGINES[key];
+    if (!e) return res.status(404).json({ ok: false, error: `${key} is not a wrapped engine (js/core/engines.js)` });
+    const r = await _dpFetchFeed({ path: e.path.replace(/^\/api\//, ''), timeoutMs: 120_000 });
+    const { envelope } = await import('./js/core/registry.js');
+    if (r.json == null) return res.status(502).json({ ok: false, dataset: key, error: r.error ?? `HTTP ${r.httpStatus}` });
+    res.json(_coreWrapEngine(key, r.json, { envelope }));
+  } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
 // @@CORE_DATASETS@@ (the next datasets are added above this line)
 // ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────

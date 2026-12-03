@@ -49,6 +49,7 @@ export const ENVELOPE_OPTIONAL = {
 };
 /** Shared helpers in js/core that are not a dataset's module, and core routes that belong to no one dataset. */
 export const SHARED_MODULES = ['js/core/quality.js'];
+import { engineDatasets } from './engines.js';
 export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality'];
 
 /**
@@ -145,6 +146,13 @@ export const DATASETS = {
       '2026-12-02: V1 reads the core’s data momentum exactly (7 of 7; NZD dropped by V1’s flat 120-day age rule). V2’s F1 recompute differs for 5 of 8: its frozen cadence table treats JPY/CAD ism, GBP/CHF labour and NZD/CHF confidence as monthly and drops them (a second staleness rule on the same numbers).'],
   },
 };
+
+// THE WRAPPED ENGINES (2026-12-03, owner: "like for like, just migrate it"): every other engine the site runs, registered on its layer with maths,
+// inputs and output unchanged (js/core/engines.js). Served at /api/core/e/<key>; their own routes are tapped, so each answer's quality is recorded.
+// A rebuilt dataset above (cb-pricing, ...) keeps its own entry; a wrapped key never overrides one.
+for (const [k, d] of Object.entries(engineDatasets())) if (!DATASETS[k]) DATASETS[k] = d;
+/** The one route that serves every wrapped engine's envelope (generic over js/core/engines.js ENGINES). */
+export const WRAPPED_ROUTE = '/api/core/e/:key';
 
 const isIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
 
