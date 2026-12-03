@@ -18,7 +18,7 @@
   code{font-size:11.5px;background:var(--card2);border-radius:4px;padding:1px 4px}
   .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .hdr h1{font-size:17px;font-weight:700}.hdr .sp{flex:1}.hdr .st{font-size:11px;color:var(--text3)}
-  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .wrap{max-width:1500px;margin:0 auto;padding:16px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
   .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
   .p{color:var(--text2);margin-bottom:8px}.p b{color:var(--text)}
@@ -50,7 +50,9 @@
   .evlist div{padding:3px 6px;border-radius:6px;cursor:pointer}.evlist div:hover,.evlist div.sel{background:var(--blue-bg)}
   .note{font-size:11.5px;color:var(--text3);margin-top:6px}
   .err{color:var(--bad)}
-  #chart{height:460px;position:relative}
+  #chart{height:660px;position:relative}
+  @media (max-width:860px){#chart{height:440px}}
+  #loading{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.25);color:#fff;font-weight:700;font-size:14px}
   #ohlc{position:absolute;left:8px;top:6px;z-index:5;font-size:11.5px;color:var(--text2);pointer-events:none;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -83,7 +85,7 @@
     </div>
     <div class="grid2">
       <div>
-        <div id="chart"><div id="ohlc"></div></div>
+        <div id="chart"><div id="ohlc"></div><div id="loading">Loading…</div></div>
         <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump (click one for its odds)</span></div>
         <div class="note" style="margin-top:0">Numbers on the chart: <b>%</b> = chance of a big move (vol expansion) in the next hour; <b>B / R</b> at a line touch = breakout to the next line / reversion to the line inside within 4 h; <b>C / R</b> at a ⚡ gap jump = carries on / reverses. Choose which with the "on chart" menu.</div>
         <div class="note" style="margin-top:0">TradingView chart (Lightweight Charts): the whole year is loaded. Scroll or pinch to zoom, drag to pan, double-click the time axis to reset. Times are London. The day picker jumps to a day; panning updates the day, strip and event list to the middle of the screen.</div>
@@ -118,7 +120,7 @@
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
-let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null;
+let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
 let showOC = false, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -132,7 +134,7 @@ async function init(){
   try { IDX = await j(R + 'replay/index.json'); } catch(e){ $('chart').innerHTML = '<div class="err">Replay data not found: ' + e.message + '</div>'; return; }
   if(!IDX[inst]) inst = INST.find(i => IDX[i]);
   $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
-  $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); loadYear(IDX[inst].years.at(-1)); };
+  $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };
   $('labs').onchange = () => setMarks();
@@ -147,7 +149,12 @@ async function init(){
 async function loadYear(y, want){
   $('year').innerHTML = IDX[inst].years.map(x => `<option ${x===y?'selected':''}>${x}</option>`).join('');
   $('stamp').textContent = `${inst}: ${IDX[inst].first} → ${IDX[inst].last}`;
-  try { DATA = await j(R + `replay/${inst}_${y}.json`); } catch(e){ $('chart').innerHTML = '<div class="err">' + e.message + '</div>'; return; }
+  const tok = ++loadTok, want_i = inst;
+  panLock = Date.now() + 60000; $('loading').textContent = `Loading ${inst} ${y}…`; $('loading').style.display = 'flex';
+  let got;
+  try { got = await j(R + `replay/${inst}_${y}.json`); } catch(e){ if(tok === loadTok){ $('loading').textContent = 'Could not load: ' + e.message; } return; }
+  if(tok !== loadTok || want_i !== inst) return;          // a later click superseded this one
+  DATA = got; $('loading').style.display = 'none'; panLock = Date.now();
   const VH = ['5m','30m','2h','1d','1w','2w','4w'], pc = x => x == null ? null : x/100, od = x => x == null ? null : x/1000;
   for(const D of Object.values(DATA.days)){
     if(D.v !== 2) continue;
@@ -198,6 +205,9 @@ function buildChart(){
       panT = setTimeout(() => { const mid = (r.from + r.to) / 2, ds = new Date(mid*1000).toISOString().slice(0,10);
         let i = days.findIndex(x => x >= ds); if(i < 0) i = days.length - 1; if(i !== dayI) go(i, false); }, 250); });
   }
+  const o0 = DATA.days[days[0]].open, dp = o0 > 1000 ? 1 : o0 > 50 ? 2 : 5;
+  PF = {type: 'price', precision: dp, minMove: Math.pow(10, -dp)};
+  CS.applyOptions({priceFormat: PF});
   const C = [], LD = {}, keys = [];
   const add = (k, t, v, c) => { (LD[k] = LD[k] || []).push(c ? {time: t, value: v, color: c} : {time: t, value: v}); };
   MARK = [];
@@ -219,7 +229,8 @@ function buildChart(){
                cp50: ['--l50', 2, 1], cm50: ['--l50', 2, 1], cp75: ['--l75', 2, 1], cm75: ['--l75', 2, 1]};
   for(const k of Object.keys(LS)) if(!LD[k]){ CH.removeSeries(LS[k]); delete LS[k]; }
   for(const [k, data] of Object.entries(LD)){
-    if(!LS[k]) LS[k] = CH.addLineSeries({ color: css(sty[k][0]), lineStyle: sty[k][1], lineWidth: sty[k][2], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    if(!LS[k]) LS[k] = CH.addLineSeries({ priceFormat: PF, color: css(sty[k][0]), lineStyle: sty[k][1], lineWidth: sty[k][2], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LS[k].applyOptions({priceFormat: PF});
     LS[k].setData(data);
   }
   MARK.sort((a,b) => a.time - b.time);
