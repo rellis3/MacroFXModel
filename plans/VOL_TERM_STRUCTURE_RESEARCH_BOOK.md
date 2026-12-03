@@ -1688,3 +1688,47 @@ flatten, C3b, the replay (C4) and its index, E1, L1, S1. Everything ran without 
   +7.4 at 1 w); long-run level and regime odds help gold and NQ at 1 d-1 w. Gold at 1 w is unsteady: each helps alone
   but all together overfit (−3.2). Range per session x regime: 77-82% in every cell.
 - Replay page (`vol-line-odds.html`) now runs to 1 Dec 2026.
+
+## 23. Completeness review against C.OG's words (owner request, 2026-12-03: "have we completed it all, to a high enough level, or a fast just-enough level")
+
+Sources re-read: the DM (§0.1), the 28/09 thread (`education/cog_inbox/2026-09-28-...`), snippets 5, 7, 10, 11 and 14,
+and his Volatility Intelligence lessons as summarised in §15. Every plan item in §5-§7 and §19 checked against what ran.
+
+**Done to a good standard** (walk-forward, 13 blocks, session bootstrap, four instruments, live-exact check):
+vol distribution 5m-4w (A1, A1 distribution, A1b); short-vs-long gap as a vol event (C1-C3b); first derivative,
+raw (A3, C1, C3 sweep B) and as a forecast (expected change, E1/L1); his shared state, five variables plus jumps (S1);
+range calibration by session and regime (S1); "size, not direction" at lines and gap jumps (C2-C3b).
+
+**Done, but only to a just-enough level:**
+- Second derivative: tested on realised vol at 15 settings, on 4 outcome cells only; never on expected change.
+- Regime probabilities: one 3-state HMM, one setting, used only as an add-on predictor; his own 25/75 regimes on
+  6-12 months, and his playbook (low: fade, normal: trend, high: breakouts), were never tested.
+- Jumps: a single fixed 5σ rule; no jump-diffusion split (diffusive vol vs jump size and intensity).
+- Forecast error: shown to predict next-hour vol change, not used as the "feedback loop" (does updating the day's
+  lines with the error so far make them better calibrated?).
+- Second baseline (hot vs forecast) as an event trigger: used as a predictor in S1, never as an event definition in C2/C3.
+- No family-wise correction over the C3/C3b grids (the book promised Holm); 4 core instruments only, mirror set not run.
+
+**Not done:**
+1. **A4 regime map and transitions** (his "the change between volatility regimes offers big opportunities"): no
+   transition matrix, dwell times or typical paths (compression, ignition, expansion, cooling). The page card still
+   says "not started".
+2. **Track B as designed** ("what tends to lead to what"; "characteristics point to reversion vs continuation"):
+   σ-barrier labels with reversal vs reversion to the anchor vs VWAP vs fizzle, placebo ignitions, time to exhaustion,
+   efficiency ratio, MFE/MAE, the jump-vs-diffusive and release-vs-not splits, cross-asset confirmation.
+3. **Pre-positioning lead time**: whether the vol signals fire before the big move and by how much. The build-up
+   variable was never brought into an outcome run.
+4. **A5 forecast race** against HAR-RV and GARCH (QLIKE), and line-quantile calibration by state cell.
+5. **Expected change vs implied vol** (§19 item 3) and the descriptive EC profile at touches and sessions (§19 item 5);
+   the touch-specific fit S1 called for.
+6. **His external factor for pinning vs acceleration** (snippet 7: open interest) as a layer in this programme.
+7. Filing the source DM in `education/cog-snippets.md` (to-do from §0.1).
+
+**Consequence of opening the lockbox (2026-12-02).** Every day to 2026-12-01 is now in sample. Any later confirm can
+only use days from 2026-12-02 on (forward record).
+
+**Verdict.** The size side of his message ("how big, how soon") is done well. The parts he puts most weight on for
+opportunities, regime *changes* and "what leads to what", were run as simpler, faster versions (C1-C3b) rather than the A4 and
+Track B designs in §5-§6. Proposed order (each with a brief and the owner's go): A4 transitions → Track B labels at
+ignitions and touches → lead time → his regime playbook → forecast error as a line update → jump diffusion → EC vs
+implied (NQ, gold) → A5 race.

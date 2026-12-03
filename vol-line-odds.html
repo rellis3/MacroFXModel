@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vol Line Odds</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
     --good:#10b981;--warn:#d29922;--bad:#f85149;--blue:#4f7df0;--good-bg:rgba(16,185,129,.12);--warn-bg:rgba(210,153,34,.12);--bad-bg:rgba(248,81,73,.12);--blue-bg:rgba(79,125,240,.12);
@@ -49,6 +50,8 @@
   .evlist div{padding:3px 6px;border-radius:6px;cursor:pointer}.evlist div:hover,.evlist div.sel{background:var(--blue-bg)}
   .note{font-size:11.5px;color:var(--text3);margin-top:6px}
   .err{color:var(--bad)}
+  #chart{height:460px;position:relative}
+  #ohlc{position:absolute;left:8px;top:6px;z-index:5;font-size:11.5px;color:var(--text2);pointer-events:none;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -79,8 +82,9 @@
     </div>
     <div class="grid2">
       <div>
-        <div id="chart"></div>
-        <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump</span></div>
+        <div id="chart"><div id="ohlc"></div></div>
+        <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ⚡ vol-gap jump (click one for its odds)</span></div>
+        <div class="note" style="margin-top:0">TradingView chart (Lightweight Charts): the whole year is loaded. Scroll or pinch to zoom, drag to pan, double-click the time axis to reset. Times are London. The day picker jumps to a day; panning updates the day, strip and event list to the middle of the screen.</div>
         <div id="strip"></div>
         <div class="note">Vol strip: where vol sits on each timeframe against its own past year (0 = quietest, 1 = busiest), every 30 minutes. Bottom row: the 30m-vs-1d gap; ⚡ marks its jump into the top fifth.</div>
       </div>
@@ -112,6 +116,7 @@
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
+let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null;
 let showOC = false, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -127,7 +132,7 @@ async function init(){
   $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); loadYear(IDX[inst].years.at(-1)); };
   $('year').onchange = () => loadYear($('year').value);
-  $('showOC').onchange = () => { showOC = $('showOC').checked; go(dayI); };
+  $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };
   $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
   $('prevEv').onclick = () => { for(let i=dayI-1;i>=0;i--) if(DATA.days[days[i]].ev.length){ go(i); return; } };
   $('nextEv').onclick = () => { for(let i=dayI+1;i<days.length;i++) if(DATA.days[days[i]].ev.length){ go(i); return; } };
@@ -151,74 +156,73 @@ async function loadYear(y, want){
   $('day').min = IDX[inst].first; $('day').max = IDX[inst].last;
   let i = want ? days.findIndex(x => x >= want) : days.length - 1;
   if(!want){ while(i > 0 && !DATA.days[days[i]].ev.length) i--; }
-  calib(); go(i < 0 ? 0 : i);
+  calib(); buildChart(); go(i < 0 ? 0 : i);
 }
 
-function go(i){
+function go(i, scroll = true){
   if(i < 0 || i >= days.length) return;
   dayI = i; const d = days[i]; $('day').value = d; selEv = null;
-  const D0 = DATA.days[d], D = {...D0, ev: D0.ev.filter(e => showOC || !e.line.startsWith('oc'))}; draw(D); strip(D); list(D);
+  const D = dayView(d); strip(D); list(D);
   const firstBig = D.ev.find(e => e.kind==='gap') || D.ev[0];
   if(firstBig) show(D, D.ev.indexOf(firstBig)); else $('odds').innerHTML = '<div class="p">No touches or gap jumps on this day.</div>';
+  if(scroll && CH){ const t0 = dayT(d); panLock = Date.now(); CH.timeScale().setVisibleRange({from: t0 - 3600, to: t0 + 22*3600}); }
 }
+const dayView = d => { const D0 = DATA.days[d]; return {...D0, ev: D0.ev.filter(e => showOC || !e.line.startsWith('oc'))}; };
+const dayT = d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) / 1000;   // London clock shown as-is
 
-function lineLevels(D){
-  const L = D.lines, o = 1000;   // % -> 0.1bp units: v% = v*1000
-  const out = [];
-  for(const p of ['p50','p75','p90']){
-    const col = p==='p50' ? '--l50' : p==='p75' ? '--l75' : '--l90';
-    if(L['oh_'+p] != null) out.push({y: L['oh_'+p]*o, col, dash:'', lab:'H '+p});
-    if(L['ol_'+p] != null) out.push({y: -L['ol_'+p]*o, col, dash:'', lab:'L '+p});
-    if(showOC && p !== 'p90' && L['oc_'+p] != null){ out.push({y: L['oc_'+p]*o, col, dash:'4 3', lab:'C+ '+p}); out.push({y: -L['oc_'+p]*o, col, dash:'4 3', lab:'C− '+p}); }
+function buildChart(){
+  if(!window.LightweightCharts){ $('chart').innerHTML = '<div class="err">The chart library did not load (unpkg.com). Check the connection and reload.</div>'; return; }
+  const el = $('chart');
+  if(!CH){
+    CH = LightweightCharts.createChart(el, { autoSize: true,
+      layout: { background: { type: 'solid', color: css('--card') }, textColor: css('--text2'), fontSize: 11 },
+      grid: { vertLines: { color: css('--grid') }, horzLines: { color: css('--grid') } },
+      rightPriceScale: { borderColor: css('--border') },
+      timeScale: { borderColor: css('--border'), timeVisible: true, secondsVisible: false, rightOffset: 4 },
+      crosshair: { mode: 0 },
+      localization: { timeFormatter: t => new Date(t*1000).toISOString().slice(0,16).replace('T',' ') } });
+    CS = CH.addCandlestickSeries({ upColor: css('--up'), downColor: css('--dn'), borderVisible: false, wickUpColor: css('--up'), wickDownColor: css('--dn'), priceLineVisible: false, lastValueVisible: false });
+    CH.subscribeClick(p => { if(!p.time) return; let best = null;
+      for(const m of MARK){ const dt = Math.abs(m.time - p.time); if(dt <= 600 && (!best || dt < best.dt)) best = {...m, dt}; }
+      if(!best) return; const i = days.indexOf(best.day); if(i < 0) return;
+      if(i !== dayI) go(i, false);
+      const D = dayView(best.day), k = D.ev.indexOf(DATA.days[best.day].ev[best.k]); if(k >= 0) show(D, k); });
+    CH.subscribeCrosshairMove(p => { const b = p.time && p.seriesData.get(CS);
+      if(!b){ $('ohlc').textContent = ''; return; }
+      const dg = b.close > 1000 ? 1 : b.close > 50 ? 2 : 5, f = v => v.toFixed(dg);
+      $('ohlc').textContent = `${inst} 5m · ${new Date(p.time*1000).toISOString().slice(0,16).replace('T',' ')} London · O ${f(b.open)} H ${f(b.high)} L ${f(b.low)} C ${f(b.close)}`; });
+    CH.timeScale().subscribeVisibleTimeRangeChange(r => { if(!r || Date.now() - panLock < 600) return; clearTimeout(panT);
+      panT = setTimeout(() => { const mid = (r.from + r.to) / 2, ds = new Date(mid*1000).toISOString().slice(0,10);
+        let i = days.findIndex(x => x >= ds); if(i < 0) i = days.length - 1; if(i !== dayI) go(i, false); }, 250); });
   }
-  return out;
-}
-
-function evY(D, e){
-  const L = D.lines, key = e.line;
-  if(e.kind === 'gap'){ const k = Math.floor((e.t-1)/5); return D.c[k]; }
-  const pfx = key.startsWith('hl') ? (e.side>0 ? 'oh_' : 'ol_') : 'oc_';
-  const p = key.endsWith('50') ? 'p50' : 'p75';
-  return e.side * L[pfx+p] * 1000;
-}
-
-function draw(D){
-  const W = 760, H = 340, pl = 8, pr = 84, pt = 10, pb = 22;
-  const lv = lineLevels(D), vals = [...D.h, ...D.l].filter(v => v != null);
-  let lo = Math.min(...vals, 0), hi = Math.max(...vals, 0);
-  for(const l of lv){ if(l.y > lo - (hi-lo)*0.6 && l.y < hi + (hi-lo)*0.6){ lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); } }
-  const pad = (hi-lo)*0.05 || 10; lo -= pad; hi += pad;
-  const n = D.c.length, x = i => pl + (W-pl-pr) * (i+0.5) / n, y = v => pt + (H-pt-pb) * (hi - v) / (hi - lo);
-  const price = v => (DATA ? (D.open * (1 + v/1e5)) : 0);
-  const dig = D.open > 1000 ? 1 : D.open > 50 ? 2 : 5;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${inst} ${days[dayI]} price with forecast lines and events">`;
-  for(let h=2; h<=22; h+=2){ const xx = pl + (W-pl-pr)*(h*12)/n; s += `<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="${css('--grid')}"/><text x="${xx}" y="${H-6}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`; }
-  const labs = [{yy: y(0), t: 'open ' + D.open.toFixed(dig)}];
-  for(const l of lv){ if(l.y < lo || l.y > hi) continue; s += `<line x1="${pl}" x2="${W-pr}" y1="${y(l.y)}" y2="${y(l.y)}" stroke="${css(l.col)}" stroke-width="1.2" stroke-dasharray="${l.dash}" opacity=".85"/>`; labs.push({yy: y(l.y), t: l.lab}); }
-  s += `<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--loc')}" stroke-width="1.6"/>`;
-  labs.sort((a,b) => a.yy - b.yy); let lastY = -99;
-  for(const L of labs){ const yy = Math.max(L.yy, lastY + 11); s += `<text x="${W-pr+4}" y="${yy+3}">${L.t}</text>`; lastY = yy; }
-  const bw = Math.max(1, (W-pl-pr)/n*0.6);
-  for(let i=0;i<n;i++){
-    if(D.h[i]==null) continue;
-    const op = i ? D.c[i-1] : 0, cl = D.c[i], up = cl >= (op ?? cl), col = css(up ? '--up' : '--dn');
-    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(D.h[i])}" y2="${y(D.l[i])}" stroke="${col}" opacity=".8"/>`;
-    s += `<rect x="${x(i)-bw/2}" y="${y(Math.max(op??cl,cl))}" width="${bw}" height="${Math.max(1, Math.abs(y(op??cl)-y(cl)))}" fill="${col}"/>`;
+  const C = [], LD = {}, keys = [];
+  const add = (k, t, v, c) => { (LD[k] = LD[k] || []).push(c ? {time: t, value: v, color: c} : {time: t, value: v}); };
+  MARK = [];
+  for(const d of days){
+    const D = DATA.days[d], t0 = dayT(d), P = v => D.open * (1 + v/1e5), n = D.c.length;
+    for(let i=0;i<n;i++){ if(D.h[i]==null || D.c[i]==null) continue;
+      let o = 0; for(let j=i-1;j>=0;j--) if(D.c[j]!=null){ o = D.c[j]; break; }
+      const hi = Math.max(D.h[i], o, D.c[i]), lo = Math.min(D.l[i], o, D.c[i]);
+      C.push({time: t0 + i*300, open: P(o), high: P(hi), low: P(lo), close: P(D.c[i])}); }
+    const L = D.lines, tE = t0 + (n-1)*300, lv = {open: 0};
+    for(const q of ['50','75','90']){ if(L['oh_p'+q]!=null) lv['h'+q] = L['oh_p'+q]*1000; if(L['ol_p'+q]!=null) lv['l'+q] = -L['ol_p'+q]*1000;
+      if(showOC && q !== '90' && L['oc_p'+q]!=null){ lv['cp'+q] = L['oc_p'+q]*1000; lv['cm'+q] = -L['oc_p'+q]*1000; } }
+    for(const [k,v] of Object.entries(lv)){ add(k, t0, P(v)); add(k, tE, P(v), 'rgba(0,0,0,0)'); }   // a point's colour styles the segment after it: transparent day-end = no join to the next day
+    D.ev.forEach((e,k) => { if(!showOC && e.line.startsWith('oc')) return;
+      const bi = Math.min(n-1, Math.max(0, Math.floor(e.t/5))); MARK.push({time: t0 + bi*300, day: d, k, e}); });
   }
-  D.ev.forEach((e,k) => {
-    const yy = evY(D,e); if(yy == null) return;
-    const xx = pl + (W-pl-pr) * (e.t/5) / n, c = e.kind==='gap' ? css('--warn') : css(e.line.endsWith('50') ? '--l50' : '--l75');
-    s += e.kind==='gap'
-      ? `<text data-k="${k}" x="${xx}" y="${y(yy)-6}" text-anchor="middle" style="font-size:15px;cursor:pointer;fill:${c}">⚡</text>`
-      : `<circle data-k="${k}" cx="${xx}" cy="${y(yy)}" r="${k===selEv?7:5}" fill="${c}" stroke="${css('--card')}" stroke-width="1.5" style="cursor:pointer"/>`;
-  });
-  if(selEv != null && D.ev[selEv]){ const e = D.ev[selEv], yy = evY(D,e); if(yy != null){ const xx = pl + (W-pl-pr) * (e.t/5) / n, tx = Math.min(Math.max(xx, 70), W-pr-70), up = e.side > 0;
-    const t = e.kind==='gap' ? `→ carries on ${pct(e.p[0])} · ↩ reverses ${pct(e.p[1])}` : `↩ reversal ${pct(e.p[1])} · → continue ${pct(e.p[0])} · big move ${pct(e.big)}`;
-    const ty = Math.min(Math.max(y(yy) + (up ? -14 : 20), pt+10), H-pb-4);
-    s += `<rect x="${tx-118}" y="${ty-11}" width="236" height="16" rx="4" fill="${css('--card')}" stroke="${css('--border')}"/><text x="${tx}" y="${ty+1}" text-anchor="middle" style="fill:${css('--text')};font-size:11px;font-weight:600">${t}</text>`; } }
-  s += '</svg>';
-  $('chart').innerHTML = s;
-  $('chart').querySelectorAll('[data-k]').forEach(el => el.onclick = () => show(D, +el.dataset.k));
+  CS.setData(C);
+  const sty = {open: ['--loc', 0, 2], h50: ['--l50', 0, 1], l50: ['--l50', 0, 1], h75: ['--l75', 0, 1], l75: ['--l75', 0, 1], h90: ['--l90', 0, 1], l90: ['--l90', 0, 1],
+               cp50: ['--l50', 2, 1], cm50: ['--l50', 2, 1], cp75: ['--l75', 2, 1], cm75: ['--l75', 2, 1]};
+  for(const k of Object.keys(LS)) if(!LD[k]){ CH.removeSeries(LS[k]); delete LS[k]; }
+  for(const [k, data] of Object.entries(LD)){
+    if(!LS[k]) LS[k] = CH.addLineSeries({ color: css(sty[k][0]), lineStyle: sty[k][1], lineWidth: sty[k][2], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    LS[k].setData(data);
+  }
+  MARK.sort((a,b) => a.time - b.time);
+  CS.setMarkers(MARK.map(m => { const e = m.e, gap = e.kind === 'gap';
+    return gap ? { time: m.time, position: e.side > 0 ? 'belowBar' : 'aboveBar', shape: e.side > 0 ? 'arrowUp' : 'arrowDown', color: css('--warn'), text: '⚡' }
+               : { time: m.time, position: e.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css(e.line.endsWith('50') ? '--l50' : '--l75'), size: 0.8 }; }));
 }
 
 function strip(D){
@@ -251,7 +255,6 @@ function orow(lab, p, p0, col){
 function show(D, k){
   selEv = k; const e = D.ev[k];
   [...$('evlist').children].forEach(x => x.classList.toggle('sel', +x.dataset.k === k));
-  draw(D);
   const head = e.kind==='gap' ? `⚡ Vol gap jump (30m vs 1d) at ${hhmm(e.t)}, price ${e.side>0?'rising':'falling'}` : `${LN[e.line]} ${e.side>0?'upper':'lower'} line · touch ${e.n} · ${hhmm(e.t)}`;
   const bo = e.kind==='gap' ? 'Carries on' : 'Breakout', rv = e.kind==='gap' ? 'Reverses' : 'Reversion';
   const vol = ['5m','30m','2h','1d','1w','2w','4w'].map(h => `${h} ${e.vol[h]==null?'–':Math.round(e.vol[h]*100)}`).join(' · ');
