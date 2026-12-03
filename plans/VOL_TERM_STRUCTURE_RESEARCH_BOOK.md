@@ -1790,3 +1790,57 @@ inside its own pair). Event tags after 2026-07-02 come from the older calendar c
 
 **Cost.** Local CPU, about 1-2 hours for all four; nothing written to R2 or live stores. Script
 `scripts/vol-term-structure/a4_transitions.py`, tables `tables/a4_transitions_<I>.json`, page card A4.
+
+### A4 outcome (run 2026-12-03, owner go). Part 1 description; part 2 market finding, exploratory, 13 blocks to 2026-12-01
+
+Script `scripts/vol-term-structure/a4_transitions.py`; tables `tables/a4_transitions_<I>.json` (base = forecast + time +
+9-state) and `tables/a4_transitions_<I>_vsdist.json` (robustness: base also has the continuous vol distribution, C1's
+dist layer). ~54,000 rows per instrument (15,000-21,000 entries, 33,000-39,000 stays). Regularisation picked per block on
+the +from layer and reused (speed); C1 picked per layer.
+
+**Part 1, the map (test period 2020-10 to 2026-12-01).**
+- Time in each group: middle 45-50%, compression 13-22%, expansion 15-17%, ignition 8-11%, cooling 8-11%.
+- 30-minute transitions, average of the four (rows = now, columns = 30 min later, %):
+
+| now \ later | compression | middle | ignition | expansion | cooling |
+|---|---|---|---|---|---|
+| compression | 70 | 28 | 2 | 0 | 0 |
+| middle | 12 | 78 | 10 | 0 | 0 |
+| ignition | 2 | 55 | 41 | 2 | 0 |
+| expansion | 0 | 0 | 0 | 79 | 20 |
+| cooling | 0 | 2 | 0 | 34 | 63 |
+
+- Dwell (median / 90th percentile, minutes): ignition 20-25 / 50-65; compression 20-25 / 100-155; expansion 30-35 /
+  145-220; cooling 15-20 / 80-110.
+- **Two loops, not one.** A calm loop (compression <-> middle <-> ignition, daily vol low or normal) and a busy loop
+  (expansion <-> cooling, daily vol high). The textbook path compression -> ignition -> expansion -> cooling occurred
+  0-1 times in ~9,000 four-step paths per instrument. Expansion is entered from cooling 12-25x more often than from
+  ignition. Most common 3-step paths: middle > compression > middle, middle > ignition > middle, expansion > cooling >
+  expansion.
+- **Ignitions start from middle**, rarely from compression: one hour before an ignition the market was in compression
+  3-9% of the time, middle 70-80%. Spread through the day (13:30 hour busiest on EURUSD, GBPUSD, NQ).
+- In a high 4-week regime the busy loop dominates (expansion 29-43% of the time, compression 2-6%); in a low one the calm
+  loop (compression 21-34%, expansion 2-4%). Since 2025 the same shape.
+- **Daily clock, his single regime** (daily RV percentile on 252 sessions; 126 in the file): very short-lived on one
+  day's RV (median 1-2 days). After a step up (low to normal), the next day's range passed the forecast median more often
+  than in the steady state (FX and NQ 53-61% vs 48-55%); after a step down (high to normal, normal to low) less often on NQ
+  (36-37% vs 50-55%). Gold mixed. About 100-180 changes per type, so roughly +-4-5 points of noise per share.
+
+**Part 2, does the change matter?**
+- Against the brief's base (forecast + time + the 9 banded states), "where it came from" passes the fixed rule on all four:
+  big move next 1 h +0.27 to +1.07 (9-12/13 blocks); NQ also which way 1-4 h (+0.13 to +0.25, 11-12/13), EURUSD 1 h.
+  Range to the next line: nothing anywhere.
+- Plain shares show what it is: **vol memory and staying power, not a fresh-breakout effect.** A fresh ignition has
+  *lower* big-move odds (23-28% next hour) than one held 30+ minutes (32-42%); middle just after an ignition 18-22% vs
+  ordinary middle 10-13%; expansion re-entered from cooling 16-23% vs held expansion 28-40%; expansion straight out of
+  ignition ~50% but only 66-101 cases per instrument.
+- **Robustness (decisive):** with the continuous vol distribution in the base, "where it came from" adds nothing: big
+  move −0.15 to +0.15, which way −0.05 to −0.01; only 1 of 36 cells passes (gold big move 4 h, +0.15, 9/13), about what
+  chance gives. The first pass was the banding throwing away detail that the previous state put back.
+
+**Verdict (tool check + market finding, exploratory).** The map is real and useful as a description: states are
+short, ignitions mostly fade back within the hour, and the market lives in two separate loops. But the *change* between
+states carries no information beyond where vol sits now on each timeframe. Outcome (b) of the brief: the state matters,
+not the change. Against C.OG's "the change between volatility regimes offers big opportunities": in this build the
+opportunity is being in the right state (and its persistence), not the moment of switching. Next per the brief: his
+regime playbook (fade in low, trend in normal, breakouts in high); Track B keeps state entries as an event set.
