@@ -43,6 +43,13 @@ export const ENVELOPE = {
   data: 'the dataset itself',
   notes: 'array of plain-words caveats',
 };
+/** Optional envelope fields: checked when present. quality = js/core/quality.js summarise (2026-12-03: the quant check on every value; fail = withheld). */
+export const ENVELOPE_OPTIONAL = {
+  quality: '{ version, checkedAt, status pass|warn|fail, items, checks, counts {pass, warn, fail}, issues [{ key, id, status, why }], more, byKey }',
+};
+/** Shared helpers in js/core that are not a dataset's module, and core routes that belong to no one dataset. */
+export const SHARED_MODULES = ['js/core/quality.js'];
+export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality'];
 
 /**
  * Every dataset, by layer. status moves planned -> shadow -> switching -> adopted -> retired; the log on plans/CORE_BRAIN_ARCHITECTURE.md records each move.
@@ -142,10 +149,10 @@ export const DATASETS = {
 const isIso = v => typeof v === 'string' && Number.isFinite(Date.parse(v));
 
 /** Build an envelope. Everything not given gets its empty value, so readers never meet a missing field. */
-export function envelope(dataset, { ok = true, version, builtAt, asOf = null, stale = false, staleWhy = null, sources = [], data = null, notes = [] } = {}) {
+export function envelope(dataset, { ok = true, version, builtAt, asOf = null, stale = false, staleWhy = null, sources = [], data = null, notes = [], quality = null } = {}) {
   const d = DATASETS[dataset];
   if (!d) throw new Error(`core: dataset ${dataset} is not in js/core/registry.js`);
-  return { ok: !!ok, dataset, layer: d.layer, version, builtAt, asOf, stale: !!stale, staleWhy: stale ? (staleWhy ?? 'an input is stale') : null, sources, data, notes };
+  return { ok: !!ok, dataset, layer: d.layer, version, builtAt, asOf, stale: !!stale, staleWhy: stale ? (staleWhy ?? 'an input is stale') : null, sources, data, notes, ...(quality ? { quality } : {}) };
 }
 
 /** The problems with an answer's envelope ([] = fine). */
@@ -162,6 +169,12 @@ export function checkEnvelope(a) {
   if (!Array.isArray(a.sources)) p.push('sources must be an array');
   else a.sources.forEach((s, i) => { if (!s?.id) p.push(`sources[${i}] has no id`); });
   if (!Array.isArray(a.notes)) p.push('notes must be an array');
+  if (a.quality != null) {
+    const q = a.quality;
+    if (!['pass', 'warn', 'fail'].includes(q.status)) p.push('quality.status must be pass, warn or fail');
+    if (!q.counts || !['pass', 'warn', 'fail'].every(k => Number.isInteger(q.counts[k]))) p.push('quality.counts must hold pass, warn and fail counts');
+    if (!Array.isArray(q.issues)) p.push('quality.issues must be an array');
+  }
   return p;
 }
 

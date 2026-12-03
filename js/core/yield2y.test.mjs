@@ -75,3 +75,26 @@ assert.equal(get('gy-board', 'level', 'EUR').verdict, 'core-missing');
 assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.byWay['yield-curve'].differ, 1);
 console.log('yield2y core: ok');
+
+// the quant check (js/core/quality.js): every row stamped; an impossible level is withheld; a repeated date with two values is withheld; a big day only warns
+{
+  assert.ok(core.quality && ['pass', 'warn', 'fail'].includes(core.quality.status));
+  assert.deepEqual(checkEnvelope(core), []);
+  assert.equal(core.quality.byKey.USD, 'pass');
+  const long = Array.from({ length: 40 }, (_, i) => ({ date: new Date(Date.parse('2026-10-01T00:00:00Z') + i * 864e5).toISOString().slice(0, 10), value: 4 + (i % 3) * 0.02 }))
+    .filter(p => ![0, 6].includes(new Date(`${p.date}T00:00:00Z`).getUTCDay()));
+  const n2 = Date.parse(long.at(-1).date + 'T12:00:00Z') + 864e5 * (new Date(long.at(-1).date + 'T00:00:00Z').getUTCDay() === 5 ? 3 : 1);
+  const bad = coreStore({ generatedAt: new Date(n2 - 3600e3).toISOString(), byCcy: {
+    USD: { ok: true, points: [...long.slice(0, -1), { date: long.at(-1).date, value: 450 }] },                                   // bp held as %
+    EUR: { ok: true, points: [...long, { date: long.at(-1).date, value: 4.5 }] },                                                // same date, two values
+    GBP: { ok: true, points: [...long.slice(0, -1), { date: long.at(-1).date, value: long.at(-2).value + 0.6 }] },              // +60bp in a day
+    CAD: { ok: false, error: 'HTTP 500', points: long },
+  } }, n2);
+  assert.equal(bad.data.ccys.USD.ok, false); assert.equal(bad.data.ccys.USD.level, null); assert.match(bad.data.ccys.USD.withheld, /outside what is possible/);
+  assert.equal(bad.data.ccys.EUR.level, null); assert.match(bad.data.ccys.EUR.withheld, /different values/);
+  assert.equal(bad.quality.byKey.GBP, 'warn'); assert.ok(bad.data.ccys.GBP.level > 4.5);                                      // kept, flagged
+  assert.ok(bad.quality.issues.some(x => x.key === 'GBP' && x.id === 'jump-1d'));
+  assert.ok(bad.quality.issues.some(x => x.key === 'CAD' && x.id === 'fetch' && x.status === 'warn'));
+  assert.equal(bad.quality.status, 'fail'); assert.equal(bad.quality.counts.fail, 2);
+  console.log('yield2y quality: ok');
+}
