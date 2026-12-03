@@ -74,3 +74,24 @@ assert.equal(ra.spearman, 1); assert.equal(ra.exact, 8); assert.equal(ra.top.sam
 assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.byWay['market-live'].differ >= 1, true);
 console.log('ccyStrength core: ok');
+
+// session-anchored windows: fxday / london from a buildAnchored payload; the since-the-open readers are checked on fxday, 1D kept as a reference
+const fxd = [['AUD', 1.2], ['CAD', 0.9], ['NZD', 0.5], ['JPY', 0.1], ['USD', -0.2], ['GBP', -0.4], ['CHF', -0.9], ['EUR', -1.2]];
+const anchored = { ok: true, profile: { basis: 'seasonal', n: 16000, minSlot: 600, pairs: 28 }, windows: {
+  FXDAY: { available: true, label: 'since 17:00 New York (the FX day)', anchor: '2026-12-01T22:00:00.000Z', from: '2026-12-01T22:00:00.000Z', to: '2026-12-02T14:00:00.000Z', elapsedH: 16, varShare: 0.81, unitBasis: 'seasonal', pairs: 28, unitPct: 0.12, scores: sc(fxd), leader: 'AUD', laggard: 'EUR', spread: 2.4 },
+  LONDON: { available: false, reason: 'London has not opened yet in this FX day (08:00 London)' } } };
+const coreA = coreStore(strength, now, { anchored });
+assert.deepEqual(checkEnvelope(coreA), []);
+assert.deepEqual(coreA.data.ccys.AUD.fxday, { score: 1.2, rank: 1, pct: 0.144 });
+assert.equal(coreA.data.windows.fxday.varShare, 0.81); assert.equal(coreA.data.windows.fxday.key, 'FXDAY');
+assert.equal(coreA.data.windows.london.available, false); assert.equal(coreA.data.ccys.USD.london, null);
+assert.equal(coreA.data.profile.basis, 'seasonal');
+assert.equal(core.data.windows.fxday.available, false, 'no bars passed: the anchored windows say so, the rest is unchanged');
+assert.deepEqual(core.data.ccys.CAD.d1, coreA.data.ccys.CAD.d1);
+const mlA = { date: '2026-12-02', ccy: fxd.map(([ccy, s]) => ({ ccy, score: s, pairs: 7 })) };
+const cmpA = compare({ core: coreA, marketLive: mlA, now });
+assert.equal(cmpA.rows.filter(r => r.way === 'market-live').every(r => r.measure.endsWith('FXDAY')), true, 'rows on the anchored window only');
+const raF = cmpA.rankAgreement.find(x => x.way === 'market-live' && x.window === 'FXDAY'), raD = cmpA.rankAgreement.find(x => x.way === 'market-live' && x.window === '1D');
+assert.equal(raF.spearman, 1); assert.equal(raD.ref, 'rolling, before'); assert.ok(raD.spearman < 1);
+assert.equal(compare({ core, marketLive: mlA, now }).rows.some(r => r.way === 'market-live' && r.measure === 'rank 1D'), true, 'no fxday: falls back to 1D as before');
+console.log('ccyStrength core: anchored ok');

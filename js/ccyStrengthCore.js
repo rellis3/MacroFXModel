@@ -142,3 +142,134 @@ export function describeStrength(payload, hz) {
   if (h.concentration != null) s += h.concentration >= 0.4 ? ` One currency is doing most of the moving (${Math.round(h.concentration * 100)}% of the board's strength).` : ' The move is spread across currencies, not one story.';
   return s;
 }
+
+// ── Session-anchored windows: for the core brain only (js/core/ccyStrength.js). buildStrength and /api/ccy-strength do NOT call anything below. ──────────────
+//
+// What a dealing desk means by "today" is not the last 24 hours but the move since an OPEN:
+//   FXDAY   since the FX trading day opened, 17:00 New York (the value-date roll; the World matrix's daily closes use the same instant)
+//   LONDON  since the London open, 08:00 London, inside the same FX day (before 08:00 London the window has not opened yet and is reported unavailable)
+// Both are DST-correct by rule (US: second Sunday of March to first Sunday of November; UK: last Sunday of March to last Sunday of October), with no Intl
+// formatter per bar (the 2026-11-22 Railway memory root cause); js/ccyStrengthCore.test.mjs checks the rule against js/marketCalendars.js etToMs for two years.
+//
+// THE UNIT, and why it is not plain square-root-of-time. The same engine (fitStrength: weighted least squares on the 28 crosses, scores sum to zero) needs each
+// pair's NORMAL move over the elapsed span. A window that opened at 17:00 New York and has run 7 hours has covered the Asian session, which carries far less of a
+// day's variance than 7/24: scaling the 1D normal move by √(elapsed/24) would make a quiet Asian morning read as a large σ move, and London's first hour as a small
+// one. So the elapsed span is measured in VARIANCE TIME (intraday seasonality, as in Andersen & Bollerslev 1997):
+//   σ_pair(window) = σ_pair(1D) × √F,   F = the share of a normal FX day's variance that falls between the anchor and now on the clock
+//   σ_pair(1D)     = the same 1D normal move /api/ccy-strength uses (median |daily log move| on the feed's daily bars, aligned at 00:00 London: a full day's
+//                    move is the same size wherever the day starts), so at a full FX day F = 1 and the FXDAY window's unit IS the 1D unit
+//   F              from a 24-slot profile of the FX day (slot k = the hour that starts k hours after 17:00 New York), pooled over the 28 pairs' hourly bars
+//                  (about five weeks): each hourly |log move| divided by its own pair's median hourly |move|, the slot's median of that, squared; slots sum to 1.
+//                  Pooled because one pair's five weeks give ~25 moves a slot; 28 pairs give ~700. Within an hour F grows linearly with the minutes elapsed.
+// Fallback when the hourly bars are too thin for the profile: F = elapsed / 24 h (plain √time scaling), and the window says unitBasis 'sqrt-time'.
+// Monday: the FX day opens at the weekly reopen (Sunday 17:00 New York); the start price is then the Friday close, so the weekend gap is in the move (as it is
+// in the daily bars and the World matrix's 1d), and the window says sinceClose. The unit does not add weekend variance: a big gap reads as a big σ, on purpose.
+export const ANCHORS = [{ key: 'FXDAY', label: 'since 17:00 New York (the FX day)' }, { key: 'LONDON', label: 'since 08:00 London (the London open)' }];
+const nthSunday = (y, m, n) => { const dow = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + ((7 - dow) % 7) + 7 * (n - 1); };
+const lastSundayOf = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); };
+/** US daylight time in force at instant ms (from 02:00 local on the second Sunday of March to 02:00 local on the first Sunday of November). */
+export function usDst(ms) { const y = new Date(ms).getUTCFullYear(); return ms >= Date.UTC(y, 2, nthSunday(y, 2, 2), 7) && ms < Date.UTC(y, 10, nthSunday(y, 10, 1), 6); }
+/** UK summer time in force at instant ms (01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October). */
+export function ukDst(ms) { const y = new Date(ms).getUTCFullYear(); return ms >= Date.UTC(y, 2, lastSundayOf(y, 2), 1) && ms < Date.UTC(y, 9, lastSundayOf(y, 9), 1); }
+const nyFive = (y, m, d) => Date.UTC(y, m, d, 17) + (usDst(Date.UTC(y, m, d, 21)) ? 4 : 5) * HOUR;   // 17:00 New York on that New York date
+/** The most recent 17:00 New York at or before ms (no weekend logic: the raw daily roll). */
+export function nyRollTs(ms) {
+  const d = new Date(ms);
+  for (let k = 0; k <= 2; k++) { const t = nyFive(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - k); if (t <= ms) return t; }
+  return null;
+}
+/** The open of the FX trading day that contains ms: the most recent 17:00 New York that starts a trading day (Friday and Saturday 17:00 are inside the weekly closure, so step back). */
+export function fxDayOpenTs(ms) {
+  let t = nyRollTs(ms);
+  for (let i = 0; i < 3 && t != null && !fxWeekOpen(t + 1); i++) t = nyRollTs(t - 1);
+  return t;
+}
+/** 08:00 London inside the FX day that opened at fxOpen (the London date of fxOpen + 12 h). */
+export function londonOpenTs(fxOpen) {
+  const d = new Date(fxOpen + 12 * HOUR), y = d.getUTCFullYear(), m = d.getUTCMonth(), day = d.getUTCDate();
+  return Date.UTC(y, m, day, 8) - (ukDst(Date.UTC(y, m, day, 7)) ? HOUR : 0);
+}
+
+/**
+ * The FX day's intraday variance profile from hourly bars: h1ByPair = { pair: [{ t, c }] ascending }. Slot k = the hour starting k hours after 17:00 New York.
+ * Returns { share: [24 numbers summing to 1], n (moves used), minSlot (fewest moves in a slot), pairs } or null when any slot has under minPerSlot moves.
+ */
+export function sessionProfile(h1ByPair, { minPerSlot = 30 } = {}) {
+  const slots = Array.from({ length: 24 }, () => []);
+  let pairs = 0;
+  for (const bars of Object.values(h1ByPair ?? {})) {
+    if (!Array.isArray(bars) || bars.length < 60) continue;
+    const mv = [];
+    for (let i = 1; i < bars.length; i++) {
+      if (bars[i].t - bars[i - 1].t !== HOUR) continue;
+      const r = Math.abs(Math.log(bars[i].c / bars[i - 1].c)); if (!Number.isFinite(r)) continue;
+      const k = Math.floor((bars[i].t - nyRollTs(bars[i].t)) / HOUR); if (k >= 0 && k < 24) mv.push([k, r]);
+    }
+    const scale = median(mv.map(x => x[1]));
+    if (!(scale > 0)) continue;
+    pairs++;
+    for (const [k, r] of mv) slots[k].push(r / scale);
+  }
+  const minSlot = Math.min(...slots.map(s => s.length));
+  if (minSlot < minPerSlot) return null;
+  const v = slots.map(s => median(s) ** 2), tot = v.reduce((a, b) => a + b, 0);
+  if (!(tot > 0)) return null;
+  return { share: v.map(x => x / tot), n: slots.reduce((a, s) => a + s.length, 0), minSlot, pairs };
+}
+/** Share of a normal FX day's variance between clock position fromH (hours after 17:00 New York, may be fractional) and fromH + hours (capped at 24 h). */
+export function varShare(share, fromH, hours) {
+  let F = 0, pos = fromH, rem = Math.min(24, Math.max(0, hours));
+  while (rem > 1e-9) {
+    const k = Math.floor(pos + 1e-9), take = Math.min(rem, k + 1 - pos);
+    F += share[((k % 24) + 24) % 24] * take; pos += take; rem -= take;
+  }
+  return F;
+}
+
+/**
+ * The session-anchored windows, on the SAME bars the feed holds (bars as in buildStrength) and the same fit. Returns
+ *   { ok, builtAt, asOf, closed, unit, profile: { basis, n, minSlot, pairs, share }, windows: { FXDAY: w, LONDON: w } }
+ * w = buildStrength's horizon shape (available, from, to, pairs, unitPct, concentration, scores, leader, laggard, spread, flat, sinceClose) plus
+ *     anchor (ISO), elapsedH, varShare (F: the share of a normal day's variance the clock has covered), unitBasis ('seasonal' | 'sqrt-time'), label.
+ */
+export function buildAnchored({ bars, now = Date.now() } = {}) {
+  const per = {};
+  let latest = 0;
+  for (const [pair, b] of Object.entries(bars ?? {})) {
+    if (!PAIRS.includes(pair) || !b?.m5?.length) continue;
+    const [base, quote] = pair.split('_'), last = b.m5[b.m5.length - 1];
+    latest = Math.max(latest, last.t + 300e3);
+    per[pair] = { base, quote, last, b, d1: normalMoves(b.h1 ?? [], b.d ?? [])['1D'] };
+  }
+  if (!Object.keys(per).length) return { ok: false, error: 'no price bars yet' };
+  const closed = !fxWeekOpen(now) || now - latest > 90 * 60e3, tEnd = closed ? Math.min(now, latest) : now;
+  const prof = sessionProfile(Object.fromEntries(Object.entries(per).map(([p, x]) => [p, x.b.h1 ?? []])));
+  const fxOpen = fxDayOpenTs(tEnd - 1), ldnOpen = fxOpen != null ? londonOpenTs(fxOpen) : null;
+  const windows = {};
+  for (const a of ANCHORS) {
+    const t0 = a.key === 'FXDAY' ? fxOpen : ldnOpen;
+    if (t0 == null) { windows[a.key] = { available: false, reason: 'no anchor', label: a.label }; continue; }
+    const elapsedH = (tEnd - t0) / HOUR;
+    if (elapsedH < 5 / 60) { windows[a.key] = { available: false, reason: a.key === 'LONDON' && elapsedH < 0 ? 'London has not opened yet in this FX day (08:00 London)' : 'the window opened under five minutes ago', anchor: new Date(t0).toISOString(), label: a.label }; continue; }
+    const fromH = (t0 - fxOpen) / HOUR, F = prof ? varShare(prof.share, fromH, elapsedH) : Math.min(1, elapsedH / 24);
+    const reopen = !fxWeekOpen(t0 - 1), obs = [];
+    let fellBack = 0;
+    for (const p of Object.values(per)) {
+      if (!fin(p.d1) || p.d1 <= 0 || !(F > 0)) continue;
+      let then = priceAt(p.b.m5 ?? [], 300e3, t0); if (then == null) then = priceAt(p.b.h1 ?? [], HOUR, t0);
+      if (then == null && reopen) { const h = (p.b.h1 ?? []).filter(x => x.t + HOUR <= t0).at(-1); if (h) { then = h.c; fellBack++; } }
+      if (!fin(then) || !fin(p.last.c)) continue;
+      obs.push({ base: p.base, quote: p.quote, raw: Math.log(p.last.c / then), sigma: p.d1 * Math.sqrt(F) });
+    }
+    const fit = fitStrength(obs);
+    if (!fit) { windows[a.key] = { available: false, reason: `only ${obs.length} of 28 pairs had prices at the anchor and a normal move`, pairs: obs.length, anchor: new Date(t0).toISOString(), label: a.label }; continue; }
+    const sorted = [...fit.scores].sort((x, y) => y.score - x.score).map((s, i) => ({ ...s, rank: i + 1 }));
+    windows[a.key] = { available: true, label: a.label, anchor: new Date(t0).toISOString(), from: new Date(t0).toISOString(), to: new Date(tEnd).toISOString(),
+      elapsedH: r2(elapsedH), varShare: Math.round(F * 1000) / 1000, unitBasis: prof ? 'seasonal' : 'sqrt-time', flat: obs.every(x => x.raw === 0),
+      ...(fellBack > 0 && fellBack >= obs.length / 2 ? { sinceClose: true, note: 'since the Friday close: the FX day opened at the weekly reopen' } : {}),
+      pairs: fit.n, unitPct: r2(fit.unit * 100 * 1000) / 1000, concentration: fit.concentration,
+      scores: sorted, leader: sorted[0].ccy, laggard: sorted[sorted.length - 1].ccy, spread: r2(sorted[0].score - sorted[sorted.length - 1].score) };
+  }
+  return { ok: true, builtAt: new Date(now).toISOString(), asOf: latest ? new Date(latest).toISOString() : null, closed, unit: 'σ',
+    profile: prof ? { basis: 'seasonal', n: prof.n, minSlot: prof.minSlot, pairs: prof.pairs, share: prof.share.map(x => Math.round(x * 10000) / 10000) } : { basis: 'sqrt-time' }, windows };
+}

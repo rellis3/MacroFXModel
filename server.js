@@ -22504,7 +22504,7 @@ app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
 async function _coreCcysStore() {
   const CS = await import('./js/core/ccyStrength.js'), feed = app.locals.strengthFeed;
   const body = feed ? await feed.get().catch(e => ({ ok: false, error: e.message })) : { ok: false, error: 'the strength feed is not mounted (no OANDA key)' };
-  return CS.coreStore(body, Date.now());
+  return CS.coreStore(body, Date.now(), { bars: body?.ok && typeof feed?.bars === 'function' ? feed.bars() : null });   // fxday / london from the same bars (no second pull)
 }
 _coreCompareFns['ccy-strength'] = async () => {
   const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
