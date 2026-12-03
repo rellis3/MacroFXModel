@@ -12483,7 +12483,7 @@ function _cotPairView(c, inverted) {
   const f = v => (v == null ? null : (inverted ? -v : v));
   const fp = v => (v == null ? null : (inverted ? 100 - v : v));
   return { reportDate: c.reportDate, openInterest: c.openInterest ?? 0,
-    net: f(c.specNet ?? 0), weeklyChg: c.weeklyChg, pct: fp(c.specPct),
+    net: f(c.specNet ?? 0), weeklyChg: c.weeklyChg,   // no raw contract-count percentile: retired 2026-12-03 (one scale, share of OI)
     share: f(c.specShare), sharePct: fp(c.specSharePct), shareZ: f(c.specShareZ),
     inverted: !!inverted };
 }
@@ -12503,7 +12503,7 @@ async function _cotForExport(now = Date.now()) {
     for (const [canon, m] of Object.entries(_COT_MAP)) {
       const v = _cotPairView(list.find(x => x.sym === m[0]), m[1]);
       if (!v) continue;
-      const pct = v.sharePct != null ? v.sharePct : v.pct;   // OI-normalised first
+      const pct = v.sharePct;   // the one scale: share-of-OI percentile (the raw-contract fallback is retired, 2026-12-03)
       if (pct == null) continue;
       const t = v.reportDate ? Date.parse(`${v.reportDate}T00:00:00Z`) : NaN;
       out[canon] = { pct: Math.round(pct), share: v.share, reportDate: v.reportDate,
@@ -12608,13 +12608,15 @@ async function _serverSnapshotFor(name, sym) {
         // Pair-terms normalisation lives in `_cotPairView` (shared with the C+Z export).
         const v = _cotPairView(c, m[1]);
         snap.cot = { reportDate: v.reportDate, openInterest: v.openInterest, levNet: v.net,
-          levNetChg: v.weeklyChg, levPct: v.pct,
+          // levPct = net % of open interest (what the prompt's "Net % of OI" label and js/cot.js mean); it carried the raw
+          // contract-count percentile until the one-scale switch (owner 2026-12-03). The percentile is crowdSharePct below.
+          levNetChg: v.weeklyChg, levPct: v.share,
           // OI-normalised crowding — share of open interest AND its percentile, which is
           // the read that survives open interest itself changing over the window.
           crowdShare: v.share, crowdSharePct: v.sharePct, crowdShareZ: v.shareZ,
           inverted: v.inverted,
           // Magnitude, not direction — so this one is deliberately sign-free/unflipped.
-          crowdingPct: v.openInterest > 0 ? +(Math.abs(c.specNet ?? 0) / v.openInterest * 100).toFixed(1) : c.specPct };
+          crowdingPct: v.openInterest > 0 ? +(Math.abs(c.specNet ?? 0) / v.openInterest * 100).toFixed(1) : null };
       }
     }
   } catch {}

@@ -8,8 +8,8 @@
 //                             INTEREST. JPY / CAD / CHF rows arrive in USD-pair terms (long = long USDJPY = short the yen).
 //   B  /api/cot-state         A's row + a trend read, the crowding-map state (server.js _buildCotState, js/cotState.js). pct = A.specSharePct, instrument terms.
 //                             Feeds the bias engines V1/V2 (inputs.cot, turned to currency terms), the factor scorecard, the desk run's external block.
-//   C  /api/cot-extremes      specPct: the RAW-CONTRACT percentile (the second scale), read by today.html, the pair composite, Global Read, desk.html,
-//                             the desk terminal's Positioning heat map and the morning brief's levPct.
+//   C  /api/cot-extremes      specPct: the RAW-CONTRACT percentile (the second scale). RETIRED 2026-12-03 (owner): today.html, the pair composite,
+//                             Global Read, desk.html, the desk terminal heat map, the AI snap / morning brief and the Desk Pack now read specSharePct.
 //   D  /api/desk-cot-history  A's weekly share series (KV cot_series_v2); readers recompute the percentile (js/terminal/cotHoloCore.js pctRank) and the
 //                             week change (js/jarvis/helixWeekCore.js) from it themselves.
 //   E  /api/cot               the OLD manual pull: CFTC current-week text files from saved URLs (KV cot_urls, _worker.js parseCFTCFile). Gold from the
@@ -109,9 +109,21 @@ export const WAYS = {
     readers: ['Bias engine V1 and V2 positioning driver (server.js inputs.cot)', 'Factor scorecard positioning (/api/fx-factors)', 'Desk run external.cot (_dlExternal)',
       'Desk Pack feed cot_positioning (cot-state)', 'desk-terminal pair Positioning card (js/terminal/terminalTabs.js pairPos)', 'today.html per-pair drawer', 'Atlas newsletter (atlas.html)',
       'Gold card (js/terminal/goldCore.js)', 'Trader read (js/traderRead.js)', 'Broadcast stress panel (js/terminal/broadcastPanels.js)', 'Helix podcast data', '/api/state cot-state'] },
-  'extremes-raw': { label: 'Raw-contract percentile (/api/cot-extremes specPct), the second scale', file: '_worker.js processTFF / processDisagg',
-    readers: ['desk-terminal Positioning heat map (desk-terminal.html enrichPos)', 'today.html COT pctile + pair composite (js/pairCompositeEngine.js)', 'Global Read (js/globalReadInputs.js)',
-      'desk.html context (js/deskApp.js)', 'Morning brief / per-pair AI snap levPct', 'cot-extremes.html when the basis toggle is "raw"', 'Desk Pack feed cot_positioning (cot-extremes)'] },
+  // RETIRED 2026-12-03 (owner: one scale). The worker still computes specPct (the compare below keeps checking it so the gap stays visible), but no
+  // product reads it for a number any more. Left: the comparison panel on cot-extremes.html (labelled retired) and fallbacks that fire only when a row
+  // has no share rank (no open interest that week, or no share fields in the snapshot).
+  'extremes-raw': { label: 'Raw-contract percentile (/api/cot-extremes specPct), the second scale: RETIRED 2026-12-03', file: '_worker.js processTFF / processDisagg',
+    readers: ['cot-extremes.html "Where the two rankings disagree" panel (comparison only, labelled retired)',
+      'Fallback only, when the share rank is null: server.js COT weekly read and per-pair cotMarket pctOf (specSharePct ?? specPct)',
+      'Fallback only, when a snapshot has no share fields: Python bot cot_filter (bot/modules/cot_filter.py)'] },
+  // Switched 2026-12-03 from 'extremes-raw': these read specSharePct / specShareZ off the same /api/cot-extremes row the core wraps, so their
+  // percentile IS the core's pct (currency terms for currency cards; JPY/CAD/CHF rows shown as USDJPY/USDCAD/USDCHF read 100 minus it).
+  'extremes-share': { label: 'Share-of-OI percentile read straight off /api/cot-extremes (specSharePct), the number the core serves', file: '_worker.js specSharePct (the field the core wraps)',
+    readers: ['desk-terminal Positioning heat map (desk-terminal.html enrichPos)', 'today.html currency drawer COT pctile + z, pair COT bias and cross composite (js/pairCompositeEngine.js)',
+      'Global Read currency COT + the 95/5 extreme alert (js/globalReadInputs.js)', 'desk.html COT card + exceptions (js/deskApp.js)',
+      'Per-pair AI snap (server levPct = net % of OI, crowdSharePct = the percentile; today.html snap the same)', 'Morning brief + C+Z export (_cotForExport, no raw fallback)',
+      'cot-extremes.html (only basis; toggle removed)', 'Desk Pack feed cot_positioning (cot-extremes, raw fields cut by js/deskPack.js cotOneScale)',
+      'index COT card + levels alert COT pill (js/cot.js, js/levels.js)', 'Atlas positioning (js/atlasPosition.js)'] },
   'cot-history': { label: 'Weekly share series (/api/desk-cot-history), percentile and week change recomputed by the reader', file: 'server.js /api/desk-cot-history, js/terminal/cotHoloCore.js, js/jarvis/helixWeekCore.js',
     readers: ['Jarvis COT terrain (js/terminal/jarvisViewCot.js)', 'desk-terminal COT grid', 'desk-terminal pair Positioning sparkline', 'Helix week positioning (helixRoutes, weeks=26)'] },
   'cot-legacy': { label: 'Old manual CFTC text-file pull (/api/cot, KV cot_urls)', file: '_worker.js parseCFTCFile / parseCFTCDisaggFile',

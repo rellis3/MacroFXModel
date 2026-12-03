@@ -392,8 +392,9 @@ function buildCardModel(pair, quote, tierData, volRegime, bayes, posSize, f, s, 
   // COT crowding modifier — downgrade ACT→WATCH when specs are crowded in the
   // direction we're trading; note contrarian fuel when they're crowded against us.
   const cotData = getCOTForPair(sym);
-  if (cotData?.specPct != null && dir !== 0) {
-    const sp = cotData.specPct;
+  // one scale (owner 2026-12-03): the share-of-open-interest percentile (raw contract-count specPct retired)
+  if (cotData?.specSharePct != null && dir !== 0) {
+    const sp = cotData.specSharePct;
     const crowdedWith    = (dir > 0 && sp >= 80) || (dir < 0 && sp <= 20);
     const crowdedAgainst = (dir > 0 && sp <= 20) || (dir < 0 && sp >= 80);
     const side = dir > 0 ? 'long' : 'short';
@@ -497,9 +498,9 @@ function zScoreRowHtml(m) {
   if (m.cot) {
     const net = m.cot.levNet ?? 0;
     const dir = net > 0 ? '↑' : net < 0 ? '↓' : '—';
-    const pct = m.cot.specPct != null ? ` ${m.cot.specPct}%ile` : '';
+    const pct = m.cot.specSharePct != null ? ` ${m.cot.specSharePct}%ile` : '';
     const crowd = m.cot.crowdingPct >= 20 ? ' ⚠' : '';
-    parts.push(`<span class="al-z-pill" title="COT: spec net ${net > 0 ? '+' : ''}${net} contracts (${m.cot.levNetChg != null ? (m.cot.levNetChg >= 0 ? '+' : '') + m.cot.levNetChg + ' wk' : '—'}) · ${m.cot.crowdingPct ?? 0}% of OI${m.cot.specPct != null ? ` · ${m.cot.specPct}th pctile (3yr)` : ''}">📋 COT ${dir}${pct}${crowd}</span>`);
+    parts.push(`<span class="al-z-pill" title="COT: spec net ${net > 0 ? '+' : ''}${net} contracts (${m.cot.levNetChg != null ? (m.cot.levNetChg >= 0 ? '+' : '') + m.cot.levNetChg + ' wk' : '—'}) · ${m.cot.crowdingPct ?? 0}% of OI${m.cot.specSharePct != null ? ` · ${m.cot.specSharePct}th pctile of share of OI (3yr)` : ''}">📋 COT ${dir}${pct}${crowd}</span>`);
   }
   return parts.length ? `<div class="al-macro-row">${parts.join('')}</div>` : '';
 }

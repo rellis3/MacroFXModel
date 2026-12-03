@@ -105,6 +105,14 @@ export function dailyReadSlice(j, n = 10) {
   const keys = Object.keys(j.days).sort().slice(-n);
   return { ...j, days: Object.fromEntries(keys.map(k => [k, j.days[k]])), daysKept: keys.length, daysTotal: Object.keys(j.days).length };
 }
+/** /api/cot-extremes on ONE scale (owner 2026-12-03): drop the retired raw contract-count percentiles and z (specPct, specZ, commPct, commZ) so the
+ *  analyst reads only the share-of-open-interest percentile, the number the core COT store (js/core/cot.js) serves. Every other field is kept. */
+export const COT_RAW_RETIRED = ['specPct', 'specZ', 'commPct', 'commZ'];
+export function cotOneScale(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.instruments)) return j;
+  const instruments = j.instruments.map(r => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !COT_RAW_RETIRED.includes(k))) : r));
+  return { ...j, instruments, scale: 'percentiles are net as a SHARE of open interest ranked against the prior up to 155 weekly reports (specSharePct, commSharePct); the raw contract-count ranking is retired. JPY, CAD and CHF rows are in USD-pair terms (long = long USDJPY).' };
+}
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
 
 export const DESK_FEEDS = [
@@ -180,7 +188,7 @@ export const DESK_FEEDS = [
   F('macro_economy', 'macro-scorecard', 4 * D),
   F('macro_economy', 'macro-changes', 7 * D),
   F('cot_positioning', 'cot-state', 10 * D),
-  F('cot_positioning', 'cot-extremes', 10 * D),
+  F('cot_positioning', 'cot-extremes', 10 * D, { trim: cotOneScale }),   // one scale: the raw contract-count percentile is cut (2026-12-03)
   F('cot_positioning', 'oanda-book/history', 2 * D),
   // ── asset ───────────────────────────────────────────────────────────────────
   F('vol_iv', 'vol-forecast', 1 * D, { maxBytes: 400_000 }),   // the core vol feed: every instrument's lines; ~200 KB raw

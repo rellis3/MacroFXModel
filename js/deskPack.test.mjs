@@ -189,3 +189,20 @@ console.log(`deskPack: ${n} tests passed`);
   if (Object.keys(s.days).at(-1) !== '2026-10-40') throw new Error('keeps the newest');
   console.log('deskPack: daily-read slice ok');
 }
+
+// One COT scale (owner 2026-12-03): the cot-extremes feed reaches the analyst without the retired raw contract-count percentile
+{
+  const { cotOneScale, packEntry, DESK_FEEDS } = await import('./deskPack.js');
+  const body = { ok: true, reportDate: '2026-11-24', instruments: [{ sym: 'ES', specPct: 95, specZ: 1.6, commPct: 5, commZ: -1.6, specSharePct: 94, specShareZ: 1.58, commSharePct: 6, specShare: 17.2, reportDate: '2026-11-24' }] };
+  const s = cotOneScale(body);
+  const r = s.instruments[0];
+  if ('specPct' in r || 'specZ' in r || 'commPct' in r || 'commZ' in r) throw new Error('cotOneScale drops the raw contract-count fields');
+  if (r.specSharePct !== 94 || r.specShareZ !== 1.58 || r.commSharePct !== 6 || r.specShare !== 17.2) throw new Error('cotOneScale keeps the share-of-OI fields');
+  if (!/share of open interest/i.test(s.scale)) throw new Error('cotOneScale says which scale it is');
+  if (body.instruments[0].specPct !== 95) throw new Error('cotOneScale does not mutate its input');
+  const f = DESK_FEEDS.find(x => x.id === 'cot-extremes');
+  if (f?.trim !== cotOneScale) throw new Error('the cot-extremes desk feed is trimmed to one scale');
+  const e = packEntry(f, { json: body, httpStatus: 200, ms: 5 }, Date.parse('2026-11-30T07:00:00Z'));
+  if (e.data.instruments[0].specPct !== undefined || e.data.instruments[0].specSharePct !== 94) throw new Error('packEntry applies the one-scale trim');
+  console.log('deskPack: cot-extremes one scale ok');
+}
