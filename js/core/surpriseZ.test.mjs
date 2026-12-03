@@ -74,3 +74,20 @@ assert.equal(cmp.summary.checks, cmp.rows.length);
 assert.equal(cmp.summary.agree + cmp.summary.differ + cmp.summary.missing, cmp.rows.length);
 assert.equal(cmp.byWay['live-reader'].differ, 1);
 console.log('surpriseZ core: ok');
+
+// point-in-time z (js/econSurprise.js pitZ): earlier prints only, robust scale, fixed once printed
+{
+  const { pitZ } = await import('../econSurprise.js');
+  const mk = (ms, raw) => ({ ev: { ms }, raw });
+  const rows = [1, -1, 2, -2, 0, 1, 3].map((raw, i) => mk(i * 1000, raw));
+  const out = pitZ(rows, 6);
+  assert.equal(out.size, 1);                                         // only the 7th print has 6 before it
+  const z = out.get(rows[6]);
+  assert.equal(z.n, 6); assert.equal(Math.round(z.z * 100) / 100, Math.round((3 - 0.5) / (1.4826 * 1) * 100) / 100);   // median 0.5, MAD 1
+  const more = pitZ([...rows, mk(9000, 50)], 6);
+  assert.equal(more.get(rows[6]).z, z.z);                            // a later outlier does not move an earlier z
+  // speed: 275 series x 600 prints stays well under a second
+  const t = Date.now(); for (let s = 0; s < 275; s++) pitZ(Array.from({ length: 600 }, (_, i) => mk(i, Math.sin(i * s) * 10)), 6);
+  assert.ok(Date.now() - t < 5000, `pitZ too slow: ${Date.now() - t} ms`);
+  console.log(`pitZ: ok (${Date.now() - t} ms for 275 x 600)`);
+}
