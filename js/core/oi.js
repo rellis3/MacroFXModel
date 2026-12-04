@@ -1,0 +1,131 @@
+// js/core/oi.js: CORE BRAIN, layer 1. Dataset: OPTIONS OPEN INTEREST (CME settlements per market: walls, max pain, gamma, P/C, implied move).
+//
+// WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md family 4; owner: "Lego bricks plugged into an underlying architecture of data").
+// The OI store (KV oi_store, 1.4 MB: FX, gold, indices; KV oi_store_cmdty: oil, gas, grains, metals) is written by the OI paste/scrape pipeline and
+// read by 19 separate pieces of code (desk, vol forecast zones, OI levels/today, SR zones, hedging, morning brief, the switched-off OI bots ...),
+// each parsing the blob itself. This file is the data layer's ONE read of it: the same fields, values copied unchanged (no maths), one shape, with
+// the quant check in front. Readers move onto it one at a time, proven identical first. The OI maths that WRITE the store are not touched here.
+//
+// THE ONE SHAPE, per market (data.markets[KEY], KEY as the store keys it: 'EUR/USD', 'XAU/USD', 'NAS100_USD', ...): settlement day (oiAsOf), saved time,
+// spot and futures (basis, price scale), the primary expiry and its days to expiry, max pain, call and put walls (strike and OI), gamma flip, GEX/DEX,
+// the full-book GEX regime, put/call ratio and totals, the implied move, ATM IV, risk reversal and term-structure shape.
+// Commodities from oi_store_cmdty are added only where oi_store has no such key (the rule /api/oi-store?cmdty=1 uses).
+//
+// The answer is the standard core envelope (js/core/registry.js). Pure: no fetch, no clock (now passed in). Tested in js/core/oi.test.mjs.
+import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+export const DATASET = 'oi', VERSION = 'core-oi-1';
+export const STORE_KV = 'oi_store', CMDTY_KV = 'oi_store_cmdty';
+export const STALE_H = 4 * 24;   // settlements post each CME business day; past 4 calendar days (a long weekend) a day has been missed
+
+/** The quant check on every market (js/core/quality.js). fail = withheld (the levels are nulled, the reason kept). */
+export const QUALITY = [
+  { id: 'schedule', what: 'a CME settlement each business day (oiAsOf)', warn: '2-30 business days behind', fail: 'over 30 (discontinued)' },
+  { id: 'book', what: 'the book holds open interest (calls + puts > 0)', fail: 'empty: no OI parsed' },
+  { id: 'walls', what: 'call and put walls within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
+  { id: 'max-pain', what: 'max pain within 25% of spot', warn: 'beyond 25%', fail: 'beyond 60% (a price-scale or contract fault)' },
+  { id: 'pc', what: 'the put/call ratio is 0-20', warn: 'above 20', fail: 'negative (impossible)' },
+  { id: 'basis', what: 'the store’s futures basis within 10% of spot (commodity carry between contract months is real)', warn: 'beyond 10% (a roll or a stale leg)' },
+  { id: 'warning', what: 'the pipeline raised no data warning', warn: 'it did (shown as written)' },
+];
+
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+const n = v => (fin(v) ? v : null);
+const dist = (x, spot) => (fin(x) && fin(spot) && spot > 0 ? Math.abs(x / spot - 1) * 100 : null);
+const parse = raw => { if (!raw) return null; try { const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; } catch { return null; } };
+
+/** Layer 0 -> core: the one read of the OI stores, parsed exactly as the readers do (JSON, then .data when wrapped). A failed read is null. */
+export async function readStores(kv, { cmdty = true } = {}) {
+  const [a, b] = await Promise.all([kv.get(STORE_KV).catch(() => null), cmdty ? kv.get(CMDTY_KV).catch(() => null) : null]);
+  return { store: parse(a), cmdty: parse(b) };
+}
+
+/** The readers' own read of the main store, kept exactly: null when empty, else JSON then .data ?? p; a KV or JSON error throws (each reader's own try decides). */
+export async function readStore(kv, { kvSafe = false } = {}) {   // kvSafe: a failed KV read is null (the readers' .catch(() => null)); bad JSON still throws
+  const raw = await (kvSafe ? kv.get(STORE_KV).catch(() => null) : kv.get(STORE_KV));
+  if (!raw) return null;
+  const p = JSON.parse(raw);
+  return p.data ?? p;
+}
+
+/** One market's fields, copied unchanged from the store row. */
+export function marketOf(key, v) {
+  return {
+    key, pair: v.pair ?? key, oiAsOf: v.oiAsOf ?? null, savedAt: fin(v.savedAtMs) ? new Date(v.savedAtMs).toISOString() : null,
+    spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), priceScale: n(v.priceScale) ?? 1, futuresSource: v.futuresSource ?? null,
+    expiry: v.primaryExpiry?.code ?? null, dte: n(v.dte),
+    maxPain: n(v.maxPain), callWall: n(v.callWall), putWall: n(v.putWall), callWallOI: n(v.callWallOI), putWallOI: n(v.putWallOI),
+    gammaFlip: n(v.gammaFlip), gexFlip: n(v.gexFlip), gex: n(v.exposures?.gex), dex: n(v.exposures?.dex),
+    fullBookGex: n(v.fullBook?.gex), regime: v.fullBook?.regime ?? null,
+    pcRatio: n(v.pcRatio), totalCallOI: n(v.totalCallOI), totalPutOI: n(v.totalPutOI),
+    expectedMove: v.expectedMove ? { move: n(v.expectedMove.move), pct: n(v.expectedMove.pct), upper: n(v.expectedMove.upper), lower: n(v.expectedMove.lower), dte: n(v.expectedMove.dte) } : null,
+    atmIV: n(v.ivDynamics?.atmIV), riskReversal: n(v.riskReversal?.rr), termShape: v.ivTermStructure?.shape ?? null,
+    dataWarning: v.dataWarning ?? null,
+  };
+}
+
+export function qualityOf(m, now = Date.now()) {
+  const wall = Math.max(dist(m.callWall, m.spot) ?? 0, dist(m.putWall, m.spot) ?? 0);
+  const basisPct = fin(m.basis) && fin(m.spot) && m.spot > 0 ? Math.abs(m.basis / m.spot) * 100 : null;   // the store's own basis (pair terms; inverted futures already turned)
+  return Q.item([
+    m.oiAsOf ? Q.onSchedule('schedule', { last: `${m.oiAsOf}T22:00:00Z`, cadenceDays: 1, market: true, label: `${m.key} OI` }, now) : Q.res('schedule', 'warn', 'no settlement day held'),
+    Q.rule('book', (m.totalCallOI ?? 0) + (m.totalPutOI ?? 0) > 0, 'fail', 'no open interest parsed'),
+    fin(m.callWall) || fin(m.putWall) ? Q.inRange('walls', wall, { soft: [0, 25], hard: [0, 60], unit: '% from spot' }) : null,
+    Q.inRange('max-pain', dist(m.maxPain, m.spot), { soft: [0, 25], hard: [0, 60], unit: '% from spot' }),
+    Q.inRange('pc', m.pcRatio, { soft: [0, 20], hard: [0, Infinity] }),
+    basisPct == null ? null : Q.rule('basis', basisPct <= 10, 'warn', `futures basis ${basisPct.toFixed(2)}% of spot`),
+    Q.rule('warning', !m.dataWarning, 'warn', String(m.dataWarning ?? '').slice(0, 200)),
+  ]);
+}
+
+const LEVELS = ['maxPain', 'callWall', 'putWall', 'callWallOI', 'putWallOI', 'gammaFlip', 'gexFlip', 'gex', 'dex', 'fullBookGex', 'pcRatio', 'expectedMove'];
+
+/** The core store from the parsed stores ({store, cmdty} from readStores). */
+export function coreStore({ store, cmdty } = {}, now = Date.now()) {
+  const rows = { ...(store ?? {}) };
+  const fromCmdty = [];
+  for (const [k, v] of Object.entries(cmdty ?? {})) if (!(k in rows)) { rows[k] = v; fromCmdty.push(k); }
+  const markets = {}, qItems = {};
+  for (const [k, v] of Object.entries(rows)) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const m = marketOf(k, v), qi = qualityOf(m, now);
+    qItems[k] = qi;
+    markets[k] = qi.status === 'fail' ? { ...m, ...Object.fromEntries(LEVELS.map(f => [f, null])), withheld: qi.issues.filter(x => x.status === 'fail').map(x => x.why).join('; ') } : m;
+  }
+  const days = Object.values(markets).map(m => m.oiAsOf).filter(Boolean).sort();
+  const newest = days.at(-1) ?? null, asOf = newest ? `${newest}T22:00:00.000Z` : null;
+  const ageH = asOf ? Math.round((now - Date.parse(asOf)) / 36e5) : null;
+  const stale = ageH == null || ageH > STALE_H;
+  const behind = Object.values(markets).filter(m => m.oiAsOf && newest && m.oiAsOf < newest).map(m => `${m.key} ${m.oiAsOf}`);
+  return envelope(DATASET, { quality: Q.summarise(qItems, { now }), ok: Object.keys(markets).length > 0, version: VERSION, builtAt: new Date(now).toISOString(), asOf, stale,
+    staleWhy: stale ? (ageH == null ? 'no OI held' : `newest settlement ${newest} is ${Math.round(ageH / 24)} days old`) : null,
+    sources: [{ id: STORE_KV, label: 'CME options settlements (OI pipeline, KV oi_store)', asOf, ageH }, ...(fromCmdty.length ? [{ id: CMDTY_KV, label: 'CME commodity options (KV oi_store_cmdty)', asOf: null }] : [])],
+    data: { newest, markets },
+    notes: ['Values copied unchanged from the OI store (the pipeline computes them); this dataset adds one shape and the quality check.',
+      'Walls, max pain and gamma are context: the OI profile lines tested as placebo (project_oi_profile_lines).',
+      ...(fromCmdty.length ? [`Commodities from oi_store_cmdty: ${fromCmdty.join(', ')}.`] : []),
+      ...(behind.length ? [`Behind the newest settlement: ${behind.join(', ')}.`] : [])] });
+}
+
+/**
+ * Compare: the core's fields against what /api/oi-store serves (the old way), field by field, in the standard compare shape (rows with
+ * ccy=market, measure, way, core, other, diff, verdict; byWay; summary). Exact by construction (the same store, copied): any difference is a fault.
+ */
+export const COMPARE_FIELDS = ['spot', 'maxPain', 'callWall', 'putWall', 'gammaFlip', 'gex', 'pcRatio', 'atmIV', 'oiAsOf'];
+export function compare(core, oiStoreBody, now = Date.now()) {
+  const old = oiStoreBody?.data ?? oiStoreBody ?? {}, rows = [];
+  for (const [k, m] of Object.entries(core?.data?.markets ?? {})) {
+    if (m.withheld) continue;
+    const v = old[k];
+    for (const f of COMPARE_FIELDS) {
+      const a = m[f], b = v ? marketOf(k, v)[f] : undefined;
+      const same = a === b || (fin(a) && fin(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
+      rows.push({ ccy: k, measure: f, way: 'oi-store', core: a ?? null, other: b ?? null, diff: fin(a) && fin(b) ? a - b : null,
+        verdict: b === undefined ? 'missing' : same ? 'agree' : 'differ' });
+    }
+  }
+  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
+  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'oi-store': { agree, differ, missing: rows.length - agree - differ } },
+    ways: { 'oi-store': '/api/oi-store?cmdty=1 (the old route, same KV)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
+}

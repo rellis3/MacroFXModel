@@ -67,3 +67,15 @@ console.log('cbPricing core: ok');
   assert.equal(c.quality.status, 'fail');
   console.log('cbPricing quality: ok');
 }
+
+// readFutures: the core's one read of the futures pull, parsed exactly as the old readers did (wrapped or bare, failed read = null)
+{
+  const { readFutures } = await import('./cbPricing.js');
+  const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return v; } });
+  const assert = (await import('node:assert/strict')).default;
+  assert.deepEqual(await readFutures(fake(JSON.stringify({ data: { banks: { USD: {} } } }))), { banks: { USD: {} } });
+  assert.deepEqual(await readFutures(fake(JSON.stringify({ banks: { EUR: {} } }))), { banks: { EUR: {} } });
+  assert.equal(await readFutures(fake(null)), null);
+  assert.equal(await readFutures(fake(new Error('kv down'))), null);
+  console.log('cbPricing readFutures: ok');
+}
