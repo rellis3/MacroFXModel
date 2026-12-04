@@ -2208,3 +2208,21 @@ C.OG's own test (snippet 15) is now drawn: `r1_scatter.py` → `tables/r1_scatte
 vol-term-structure.html (forecast HL p50 across, log actual ÷ forecast up, coloured by regime, regime medians dashed,
 Forecast / QLIKE switch). Gold: Forecast lines beaten on 62.9% of calm days (median 1.13×), QLIKE lines 51.7% (1.03×).
 Every question and check he set is tracked on research-board.html ("C.OG's questions and checks").
+
+### Q2: are the QLIKE lines right? (2026-12-04, owner: "worried the qlike calculations are not correct ... you are using them like they are nothing"). Tool check, then market finding
+`q2_live_check.py`, `tables/q2_live_check_<I>.json`. The LIVE QLIKE per-line CFD lines replayed day by day from the
+site's own params (arm per line, sigma spec, widths) with `build_params.spec_sigma` (the function the site's parity test
+checks), inputs to 2026-12-02.
+- **Tool check:** replayed sigma vs the site fixture (2026-08-21): gold HARCJ 1.33515 vs 1.33325, R15 1.31919 vs
+  1.31788; NQ SHAR 1.16006 vs 1.15858, HARCJ 1.12494 vs 1.12390 (0.10-0.15%, from the refetched minute data; the site
+  test's tolerance is 0.1%). EURUSD / GBPUSD have no fixture entry. **The calculation is right.**
+- **Our point-in-time QLIKE lines (Q1) are a slightly worse copy:** widths refitted yearly on earlier years only; gold
+  3-8% narrower than live (O-H 0.91-0.95×), NQ Close± 5-9% wider. Mean miss from target over 15 line-quantiles, 2020 →
+  2026-08-20: live 0.35-0.89 points, ours 0.91-2.01, Forecast 0.51-1.92 (live widths fitted on these days).
+- **The live QLIKE lines carry no regime bias:** HL p50 beyond on calm days gold 51.8% (Forecast 64.9%), NQ 55.9%
+  (59.9%), EURUSD 49.8% (51.9%), GBPUSD 51.1% (55.0%); normal and high all 48.8-53.3%. This is C.OG's "residuals around
+  0" for the regimes.
+- Unseen by all three (2026-08-21 → 12-02, 74 sessions): mean miss 4.4-7.3 points for each; no winner at this n.
+- **Consequence:** the base for this programme should be the live QLIKE lines (C.OG's test passes on them; the `calm`
+  layer becomes unnecessary). Report history with the live params as headline and the point-in-time copy as the honest
+  bound (the live widths saw 2020-2026.08).

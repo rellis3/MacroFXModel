@@ -13,7 +13,7 @@
    {
     "name": "Where size is wrong",
     "state": "done",
-    "note": "R1: on calm days the lines are too narrow (28 of 34 instruments); the QLIKE lines mostly fix it."
+    "note": "R1: the Forecast lines are too narrow on calm days (28 of 34); Q2: the live QLIKE lines have no such bias."
    },
    {
     "name": "Direction: which way",
@@ -591,12 +591,12 @@
   {
    "id": "vts-qbase",
    "programme": "Vol term structure",
-   "column": "idea",
+   "column": "brief",
    "verdict": "",
    "title": "QLIKE lines as the base, all 34",
    "theory": "The QLIKE per-line lines are more accurate and mostly free of the calm-day bias, so they make the better base.",
    "why": "Q1 + R1 (2026-12-03).",
-   "objective": "QLIKE lines for all 34, R1 rerun on them: bias gone?",
+   "objective": "Live QLIKE lines as the base for every layer, all 34 instruments; history with live params as headline and the point-in-time copy as the honest bound.",
    "steps": [
     {
      "t": "Brief",
@@ -618,11 +618,14 @@
     [
      "2026-12-04",
      "Added."
+    ],
+    [
+     "2026-12-04",
+     "Q2: the live QLIKE lines pass C.OG's regime test; recommended as the base."
     ]
    ],
    "from": [
-    "vts-q1",
-    "vts-r1"
+    "vts-q2"
    ]
   },
   {
@@ -1631,6 +1634,53 @@
    "from": [
     "cog-s15"
    ]
+  },
+  {
+   "id": "vts-q2",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "works",
+   "title": "Are the QLIKE lines right? (Q2)",
+   "theory": "The QLIKE per-line lines are the best vol-forecast lines we found; check our copies match the site and score them fairly.",
+   "why": "Owner 2026-12-04: worried the QLIKE calcs are wrong and that they were being treated as nothing.",
+   "objective": "Site calc replayed exactly; live vs our point-in-time copy vs Forecast lines, by regime and on unseen days.",
+   "steps": [
+    {
+     "t": "Replay the live lines from the site params",
+     "done": true
+    },
+    {
+     "t": "Tool check vs the site fixture",
+     "done": true
+    },
+    {
+     "t": "Hit rates by regime",
+     "done": true
+    },
+    {
+     "t": "Unseen days (Aug 21 → Dec 2)",
+     "done": true
+    }
+   ],
+   "outcome": "Calc right (sigmas within 0.1-0.15% of the site check). Live QLIKE lines have no regime bias (gold calm 51.8% vs Forecast 64.9%). Our point-in-time copy was a slightly worse version (gold 3-8% too narrow). 74 unseen days: no winner yet.",
+   "next": "Switch the base to the live QLIKE lines and rerun what depends on the base (R1 view, S1 target, forward check).",
+   "decision": "Switch the programme's base to the live QLIKE lines and rerun S1 + the forward check on them?",
+   "links": [
+    [
+     "Book §28 Q2",
+     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-04",
+     "Run."
+    ]
+   ],
+   "from": [
+    "vts-q1",
+    "vts-r1"
+   ]
   }
  ],
  "cog_questions": {
@@ -1724,7 +1774,7 @@
       "q": "Residuals on a scatter plot around 0?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Scatter on the vol page (4 instruments, Forecast vs QLIKE switch): not around 0 on calm days for the Forecast lines (gold median 1.13x); the QLIKE lines sit near 0.",
+      "answer": "Scatter on the vol page (4 instruments, Forecast vs QLIKE switch): not around 0 on calm days for the Forecast lines (gold median 1.13x); the QLIKE lines sit near 0. Q2: the live QLIKE lines sit around 0 in every regime (gold calm 51.8% beyond p50).",
       "where": "vol-term-structure.html#r1scatter",
       "card": "vts-r1"
      },
