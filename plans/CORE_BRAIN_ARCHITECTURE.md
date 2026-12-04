@@ -141,7 +141,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 
 ### Wrapped engines (2026-12-03, like for like)
 
-Owner: "like for like ... just migrate it to the brand new architecture". Every engine below is registered on its layer with its maths, inputs and output unchanged (js/core/engines.js). Its own route is tapped (server.js), so every page, Helix, Jarvis and the desk read through the registry and each answer gets the quant check (reported on /api/core/quality and the Core Brain page, never withheld). Envelope at /api/core/e/<key>. Status: adopted (wrapped). Next for each: move its raw inputs onto layer 1 datasets, one at a time.
+Owner: "like for like ... just migrate it to the brand new architecture". Every engine below (66) is registered on its layer with its maths, inputs and output unchanged (js/core/engines.js). Its own route is tapped (server.js), so every page, Helix, Jarvis and the desk read through the registry and each answer gets the quant check (reported on /api/core/quality and the Core Brain page, never withheld). Envelope at /api/core/e/<key>. Status: adopted (wrapped). Next for each: move its raw inputs onto layer 1 datasets, one at a time.
 
 | Engine | Layer | What | Route (tapped) |
 |---|---|---|---|
@@ -191,6 +191,26 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `daily-brief` | 5 | Daily brief | /api/daily-brief |
 | `morning-brief` | 5 | Morning brief | /api/morning-brief |
 | `desk-pack` | 5 | Desk Pack (the desk run’s inputs) | /api/desk-pack |
+| `desk-bias-process` | 4 | Desk bias process (V1 against V2, rechecks) | /api/desk-bias-process |
+| `global-read` | 4 | Global read (the world axis) | /api/global-read |
+| `hedge-today` | 4 | Hedge today (session hedge card) | /api/hedge-today |
+| `trade-watch` | 4 | Trade Watch | /api/trade-watch |
+| `weekmap` | 4 | The week, scored | /api/weekmap |
+| `helix-bundle` | 5 | H.E.L.I.X. bundle (what each broadcast reads) | /api/helix/bundle |
+| `helix-week` | 5 | H.E.L.I.X. week | /api/helix/week |
+| `helix-week-ahead` | 5 | H.E.L.I.X. week ahead | /api/helix/week-ahead |
+| `helix-factcheck` | 5 | H.E.L.I.X. fact check | /api/helix/factcheck |
+| `newsletter` | 5 | Newsletter (the issues sent) | /api/newsletter/archive |
+| `desk-run` | 5 | Desk run (the desk’s written call) | /api/desk-run |
+| `desk-weekly` | 5 | Desk weekly | /api/desk-weekly |
+| `desk-news` | 5 | Desk news | /api/desk-news |
+| `news-channel` | 5 | News channel | /api/news-channel |
+| `helix-scorecard` | 6 | H.E.L.I.X. track record | /api/helix/scorecard |
+| `analyst-scorecard` | 6 | Analyst track record | /api/analyst-scorecard |
+| `forecast-scorecard` | 6 | Forecast track record | /api/forecast-scorecard |
+| `desk-bias-record` | 6 | Desk bias track record | /api/desk-bias-record |
+| `news-outcome` | 6 | News outcome record | /api/news-outcome |
+| `data-health` | 6 | Data health board (every source on its own cadence) | /api/data-health |
 
 Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's doc).
 
@@ -258,3 +278,8 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - **cb-pricing round 4:** the desk snapshot's fed section records the core Fed path (/api/fed-path gains an additive `core` field), tagged `src: 'core'`; Since you last looked skips the Fed comparison across the switch. BoE path view = the core's BoE source, not a duplicate. Every non-frozen reader is now on the core.
   - **ccy-strength 21:00 snapshot:** write-once `core_ccy_london_<date>` (London + since-midnight windows) at 21:00–21:30 London weekdays; `/api/core/ccy-strength/london`; the evening writer gets the core ranking as its own line beside the u chart (the chart stays u, matching every market tile).
   - **Data quality layer (owner: "a quant in front of every engine"):** `js/core/quality.js` + a `QUALITY` rule list in all eight datasets; fail = withheld, warn = flagged; `/api/core/quality`; daily worst-run in the compare log; Core Brain page panel. Production dry runs before shipping: cb-pricing 7/7, COT 14/14, risk 5/5, cb-language 73/73 pass; yield-2y CHF 3 sessions late (warn); fundamentals AUD/CAD retail sales + NZD CPI discontinued (warn); surprise-z found the BoC 2026-10-28 decision held twice with conflicting actuals (2.50% hold vs 2.25% cut, 0.3 s apart; the cut copy was in the CAD index at -3.9σ): both withheld. Currency strength (56-triangle cross-rate check on the live bars) is verified after deploy (the bars live in the server).
+  - **BoC 2026-10-28 fixed (policy-rate check):** the stored 2.25% was the bank fill read before Valet showed the hike; bank fills now need two agreeing observations, and every bank-filled decision over a week old is re-read twice a day, corrections folded in at read (stored rows untouched). Production: 2.50%, in line.
+  - **Wrapped engines (owner: "like for like, just migrate"):** 46 engines registered on layers 1–5 (`js/core/engines.js`), maths unchanged; each route tapped for the quant check (reported, never withheld); `/api/core/e/<key>`; off switch `SVC_CORE_TAP=0`. Data health gains a `retired` state (switched-off bots, EVZ).
+  - **yield-2y readers:** FX fair value (USD, JPY, CAD, AUD) and financial conditions (US, JP) read the core 2y, older history from the same issuer only; EUR/GBP stay (different instruments).
+  - **surprise-z side by side:** the calendar grid shows the core point-in-time z (`zCore`, "c±x") beside its own z, which is unchanged. The live reader, Telegram and the bias rule keep their scale: switching would change sign for inverted series and the alert timing (owner to choose the scale after seeing both).
+  - **Layer diagram:** `plans/core_brain_layers.svg`, in this doc and on the Core Brain page (Access page link, owner only).

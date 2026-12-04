@@ -68,6 +68,29 @@ export const ENGINES = {
   'daily-brief': E('/api/daily-brief', 5, 'Daily brief', 72),
   'morning-brief': E('/api/morning-brief', 5, 'Morning brief', 24 * 7, false),
   'desk-pack': E('/api/desk-pack', 5, 'Desk Pack (the desk run’s inputs)', 72),
+  // layer 4 (added 2026-12-03 night, owner: "get all the layers built"): the desk's decision process and the rule-based reads
+  'desk-bias-process': E('/api/desk-bias-process', 4, 'Desk bias process (V1 against V2, rechecks)', 72),
+  'global-read': E('/api/global-read', 4, 'Global read (the world axis)', 72),
+  'hedge-today': E('/api/hedge-today', 4, 'Hedge today (session hedge card)', 72),
+  'trade-watch': E('/api/trade-watch', 4, 'Trade Watch', 72),
+  'weekmap': E('/api/weekmap', 4, 'The week, scored', 72),
+  // layer 5: narrative (explains the calls, originates no numbers)
+  'helix-bundle': E('/api/helix/bundle', 5, 'H.E.L.I.X. bundle (what each broadcast reads)', 48),
+  'helix-week': E('/api/helix/week', 5, 'H.E.L.I.X. week', 24 * 8, false),
+  'helix-week-ahead': E('/api/helix/week-ahead', 5, 'H.E.L.I.X. week ahead', 24 * 8, false),
+  'helix-factcheck': E('/api/helix/factcheck', 5, 'H.E.L.I.X. fact check', 72),
+  'newsletter': E('/api/newsletter/archive', 5, 'Newsletter (the issues sent)', 72),
+  'desk-run': E('/api/desk-run', 5, 'Desk run (the desk’s written call)', 72),
+  'desk-weekly': E('/api/desk-weekly', 5, 'Desk weekly', 24 * 8, false),
+  'desk-news': E('/api/desk-news', 5, 'Desk news', 24),
+  'news-channel': E('/api/news-channel', 5, 'News channel', 24),
+  // layer 6: views that grade the layers below (each layer's track record)
+  'helix-scorecard': E('/api/helix/scorecard', 6, 'H.E.L.I.X. track record', 24 * 8, false),
+  'analyst-scorecard': E('/api/analyst-scorecard', 6, 'Analyst track record', 24 * 8, false),
+  'forecast-scorecard': E('/api/forecast-scorecard', 6, 'Forecast track record', 24 * 8, false),
+  'desk-bias-record': E('/api/desk-bias-record', 6, 'Desk bias track record', 72),
+  'news-outcome': E('/api/news-outcome', 6, 'News outcome record', 72),
+  'data-health': E('/api/data-health', 6, 'Data health board (every source on its own cadence)', 24, false),
 };
 
 export const QUALITY = [
