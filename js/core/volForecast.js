@@ -44,6 +44,14 @@ const plain = (raw, jsonSafe) => { if (!raw) return null; if (!jsonSafe) return 
 export async function readIndex(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, INDEX_KV, kvSafe), jsonSafe); }
 export async function readReferenceIndex(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, REF_INDEX_KV, kvSafe), jsonSafe); }
 export async function readReference(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, refKey(date), kvSafe), jsonSafe); }
+/** The same three stores read PLAIN (JSON only, no .data unwrap), for the readers that never unwrapped them (server.js archive routes, the
+ *  scheduler's warm-up, the forecast card, the event study ...); same kvSafe / jsonSafe options. */
+export async function readLatestPlain(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, LATEST_KV, kvSafe), jsonSafe); }
+export async function readDayPlain(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, dayKey(date), kvSafe), jsonSafe); }
+export async function readSessionPlain(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, sessionKey(date), kvSafe), jsonSafe); }
+/** The level hit-rate study (KV vol_hit_rates, server.js computeHitRates, daily), plain JSON. */
+export const HIT_RATES_KV = 'vol_hit_rates';
+export async function readHitRates(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, HIT_RATES_KV, kvSafe), jsonSafe); }
 
 export const FIELDS = ['vol_annual', 'vol_pct', 'vol_vov', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75',
   'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75', 'news_mult', 'drift_d'];

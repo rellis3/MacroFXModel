@@ -29,7 +29,7 @@ import { londonMidnightSec } from './volBacktestEngine.js';
 import { pathEfficiency, touchProbability, amihudIlliquidity } from './volStateEngine.js';
 import { resolveCarryDrift } from './carryDrift.js';
 import { RATE_DIFF_UNIVERSE } from './rateDiffEngine.js';
-import { readIndex as readForecastIndex } from './core/volForecast.js';   // the core read of the forecast archive index
+import { readIndex as readForecastIndex, readLatestPlain as readForecastLatestPlain, readDayPlain as readForecastDayPlain } from './core/volForecast.js';   // the core read of the forecast archive index
 
 // HAR-RV shadow forecast (challenger σ through the incumbent band math, stored
 // as `f.har` per instrument — purely additive). Kill switch: VOL_FORECAST_HAR=0.
@@ -1068,9 +1068,8 @@ function _applicableSessionDate(now) {
 export async function startVolForecastScheduler() {
   // Warm up from KV — latest entry first, then fill history from archive index
   try {
-    const raw = await kv.get('vol_forecast_latest');
-    if (raw) {
-      const cached = JSON.parse(raw);
+    const cached = await readForecastLatestPlain(kv);   // core read (js/core/volForecast.js), same plain parse
+    if (cached) {
       forecastState.latest  = cached;
       forecastState.history = [cached];
       console.log(`[VOL-FORECAST] Warm from KV: ${cached.session_date}`);
@@ -1084,8 +1083,7 @@ export async function startVolForecastScheduler() {
           idx
             .filter(e => e.date !== cached.session_date)
             .slice(0, 4)
-            .map(e => kv.get(`vol_forecast_${e.date}`)
-              .then(r => r ? JSON.parse(r) : null)
+            .map(e => readForecastDayPlain(kv, e.date)
               .catch(() => null))
         );
         const valid = extra.filter(Boolean);
