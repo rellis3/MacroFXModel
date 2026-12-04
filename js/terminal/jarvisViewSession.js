@@ -424,6 +424,32 @@ registerShowScene({
   },
 });
 
+// THE RELEASE SPECIAL's reaction (owner 4 Dec 2026: "it's the same information from this morning"): the snapshot taken as the special is made (/api/helix/release-snapshot,
+// js/jarvis/releaseSnapCore.js), one market per scene over its 5-minute chart, the most unusual move first. The first scene also says what printed. No release, no scenes.
+const SNAP = { key: null, p: null };
+function loadSnap(api) {
+  const rel = api.win?.__helixRelease; if (!rel?.key) return Promise.resolve(null);
+  if (SNAP.key === rel.key && SNAP.p) return SNAP.p;
+  SNAP.key = rel.key;
+  SNAP.p = Promise.resolve().then(() => api.jf(`/api/helix/release-snapshot?key=${encodeURIComponent(rel.key)}&name=${encodeURIComponent(rel.name ?? '')}`, { cache: 'no-store', timeoutMs: 40_000 })).then(j => (j?.ok ? j : null)).catch(() => null);
+  return SNAP.p;
+}
+[1, 2, 3].forEach(n => registerShowScene({
+  id: `relsnap${n}`, after: n === 1 ? 'session' : `relsnap${n - 1}`,
+  async prepare(api) {
+    const s = await loadSnap(api), key = s?.order?.[n - 1]; if (!key || !s.lines?.[key]) return null;
+    const e = await loadChart(key, '5m', api); if (e?.status !== 'ok' || e.tf === '1d') return null;
+    return { key, r: s.markets?.[key] ?? null, text: [n === 1 ? s.printLine : null, n === 1 ? s.shared : null, s.lines[key]].filter(Boolean).join(' ') };
+  },
+  build(inp, data) {
+    if (!data?.text) return null; const v = Number.isFinite(data.r?.m5) ? data.r.m5 : data.r?.now;
+    return { title: 'The reaction', view: 'session', cam: null, text: data.text,
+      figure: Number.isFinite(v) ? { value: `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`, label: `${marketName(data.key, { short: true })} first 5 min` } : null,
+      enter(api) { api.st.sel = data.key; api.st.spin = false; S.key = null; S.tf = '5m'; S.replay = false; S.t0 = null; S.dolly = S.dollyT = 0; S.showP = 0; S.showAt = Date.now(); },
+      motion(api, p) { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
+  },
+}));
+
 // the EVENING's move of the day: the same chart, on the biggest mover of the Nasdaq, gold and the dollar majors (intraday bars only: a daily chart is not "the day")
 registerShowScene({
   id: 'daymove', after: 'session',

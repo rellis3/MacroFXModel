@@ -301,7 +301,8 @@ export const SEGMENTS = [
 ];
 /** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */
 export const SPECIAL_SEGMENTS = [
-  { id: 'sprint', name: 'The Reaction', keep: 1, words: 75, segue: '', tiers: [['shocktoday'], ['dayreview']] },
+  // THE REACTION (owner 4 Dec 2026): the snapshot taken when the special is made (jarvisViewSession.js relsnap1-3, /api/helix/release-snapshot): the print, then the three most unusual moves on their 5-minute charts
+  { id: 'sprint', name: 'The Reaction', keep: 3, words: 110, segue: '', tiers: [['relsnap1', 'relsnap2', 'relsnap3'], ['shocktoday'], ['dayreview']] },
   { id: 'sphist', name: 'Against History', keep: 1, words: 70, segue: '', tiers: [['shockwave']] },
   { id: 'spsurp', name: 'The Surprise Map', keep: 1, words: 60, segue: '', tiers: [['surprise']] },
 ];
@@ -478,10 +479,10 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     segs.push({ id: s.id, name: s.name, segue: s.segue, scenes });
   }
   const part = partOfDay(date.hour), when = part === 'morning' ? 'this morning' : part === 'afternoon' ? 'this afternoon' : 'tonight';
-  const head0 = !guide && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
+  const head0 = !guide && programme !== 'special' && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
   const head = head0 && disputed.length && (head0.facts ?? []).some(f => isDisputed(disputed, f.kind, f.key)) ? null : head0;      // a disputed headline number: the headline is left out
   const leadMovers = disputed.length ? (inp.movers ?? []).filter(m => !isDisputed(disputed, 'mkt_move', m?.key)) : inp.movers;
-  let lead = guide ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
+  let lead = guide || programme === 'special' ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
   const lines = leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
   const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {

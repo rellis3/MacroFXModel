@@ -322,3 +322,10 @@ test('CORE BRAIN (2026-12-03): the priced facts read the core pricing store; eve
   assert.match(say(-0.7).say, /futures price almost no change, putting the chance of a move at roughly 3 percent/);
   assert.match(say(-20).say, /about 20 basis points of cutting/); assert.equal(say(-20).data.pricedBp, -20);
 });
+
+test('speakable: grunts the voices would spell out ("Mm." heard as letters) never reach the audio', async () => {
+  const { speakable } = await import('./helixPodcastCore.js');
+  const out = speakable([{ speaker: 'HOST', text: 'Mm.' }, { speaker: 'HOST', text: 'Huh.' }, { speaker: 'HOST', text: 'Mm, and how did price react?' }, { speaker: 'ANALYST', text: 'Right. Hmm, so what next?' }, { speaker: 'ANALYST', text: 'The summer figure held.' }]);
+  assert.deepEqual(out.map(x => x.text), ['Right.', 'Right.', 'And how did price react?', 'Right. So what next?', 'The summer figure held.']);
+  assert.equal(out[0].speaker, 'HOST');
+});

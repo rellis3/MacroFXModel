@@ -38,6 +38,7 @@ export const ENGINES = {
   'tot-board': E('/api/tot-board', 3, 'Terms of trade', 72),
   'fci-board': E('/api/fci-board', 3, 'Financial conditions', 72),
   'taylor-board': E('/api/taylor-board', 3, 'Taylor rule', 24 * 45, false),
+  'jobs-read': E('/api/jobs-read', 3, 'Jobs-report read (one score per employment report: US, GB, CA, AU, NZ)', 24 * 40, false),
   'fair-value': E('/api/fair-value', 3, 'Real effective exchange rates (BIS)', 24 * 45, false),
   'fx-fair-value': E('/api/fx-fair-value', 3, 'FX fair value', 72),
   'term-premium': E('/api/term-premium', 3, 'Term premium', 24 * 10, false),

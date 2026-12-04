@@ -71,7 +71,8 @@ def all_events(include_ahead=True, usdjpy=None):
     if include_ahead:
         ev += [e for e in cb if e['t'] > now]
         have = {(e['t'], e['family']) for e in ev}
-        ev += [e for e in upcoming_events() if (e['t'], e['family']) not in have and e['t'] > pd.Timestamp.now(tz='UTC')]
+        # a release that has printed but is not in the surprise store yet stays in (its 4 h 10 min window), so the minute bars are pulled straight after the print (4 Dec 2026: payrolls fell in that gap)
+        ev += [e for e in upcoming_events() if (e['t'], e['family']) not in have and e['t'] > pd.Timestamp.now(tz='UTC') - pd.Timedelta(minutes=255)]
     seen = set(); res = []
     for e in sorted(ev, key=lambda z: z['t']):
         k = (e['t'], e['family'])

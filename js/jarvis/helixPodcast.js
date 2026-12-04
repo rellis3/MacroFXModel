@@ -93,7 +93,10 @@ export async function mount(app, deps) {
     }
     // the pre-air fact check (helix/factcheck/_pre.json, written by js/helixMemoryRoutes.js): disputed numbers are kept out of the pack. Older than six hours = not used.
     let disputed = null; try { const fc = deps.r2?.configured?.() ? await deps.r2.getJSON('helix/factcheck/_pre.json').catch(() => null) : null; if (fc && Date.now() - Date.parse(fc.at) < 6 * 3600e3) disputed = fc.disputed ?? null; } catch { disputed = null; }
-    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed });
+    // THE RELEASE SNAPSHOT (flash): what printed and how gold, the Nasdaq and the currency moved after it, measured now (js/jarvis/releaseSnapCore.js); optional
+    let snap = null;
+    if (kind === 'flash' && release?.ms && release?.ccy) { try { const j = await deps.selfJson(`/api/helix/release-snapshot?ms=${release.ms}&ccy=${release.ccy}&name=${encodeURIComponent(release.name ?? '')}`); snap = j?.ok ? j : null; } catch { snap = null; } }
+    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed, snap });
     // terms explained in a recent published episode are used, not defined again (the glossary's numbers stay allowed: pack.allow is built from the full list)
     const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
     { const sp = splitGlossary(pack.glossary, taught, day()); pack.glossary = sp.explain; pack.known = sp.known; }

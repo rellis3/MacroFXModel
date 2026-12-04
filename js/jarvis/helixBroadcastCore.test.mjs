@@ -53,6 +53,13 @@ due = specialsDue([{ ms: nfp, country: 'US', impact: 'High', event: 'Federal Fun
 assert.equal(due.length, 2); assert.equal(due[0].name, 'Federal Funds Rate and FOMC Statement');
 assert.equal(specialsDue([{ ms: nfp, country: 'US', impact: 'High', event: 'CPI m/m' }], nfp + 31 * 60e3).length, 1);
 assert.deepEqual(specialsDue(null, nfp), []);
+// Canada's and Australia's jobs reports earn their own special (a separate key from US payrolls at the same minute); other currencies' "Employment Change" does not
+due = specialsDue([{ ms: nfp, country: 'US', impact: 'High', event: 'Non-Farm Employment Change' }, { ms: nfp, country: 'CA', impact: 'High', event: 'Employment Change' }, { ms: nfp, country: 'CA', impact: 'High', event: 'Unemployment Rate' }, { ms: nfp, country: 'AU', impact: 'High', event: 'Employment Change' }, { ms: nfp, country: 'GB', impact: 'High', event: 'Claimant Count Change' }, { ms: nfp, country: 'EU', impact: 'High', event: 'Employment Change q/q' }], nfp + 35 * 60e3);
+assert.equal(due.length, 1, 'one programme for the minute');
+assert.equal(due[0].ccy, 'USD'); assert.deepEqual(due[0].ccys, ['USD', 'CAD', 'AUD']); assert.equal(due[0].key, releaseKey(nfp, 'USD'));
+assert.equal(due[0].name, "Non-Farm Employment Change, with Canada's Employment Change and Australia's Employment Change");
+// published under any one of its currencies' keys: done
+assert.deepEqual(specialsDue([{ ms: nfp, country: 'US', impact: 'High', event: 'Non-Farm Employment Change' }, { ms: nfp, country: 'CA', impact: 'High', event: 'Employment Change' }], nfp + 35 * 60e3, new Set([releaseKey(nfp, 'CAD')])), []);
 
 // ── podcast ──
 assert.ok(validateEpisode({ id: '2026-11-27-morning', title: 'Morning', part: 'morning', seconds: '300' }, 5000).ok);
