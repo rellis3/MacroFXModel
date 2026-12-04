@@ -43,14 +43,17 @@ export function createHarShadow({ kv, log = console }) {
     if (!process.env.OANDA_KEY) return { h1, error: 'no OANDA_KEY' };
     const byName = new Map(INSTRUMENTS.map(c => [c.name, c.oandaInstrument]));
     const from = midnightOf(SHADOW_START);
-    const list = syms.filter(s => byName.has(s) && travelClass(s));
+    const list = syms.filter(s => byName.has(s) && travelClass(s)), failed = [];
     for (let i = 0; i < list.length; i += 6) {
       await Promise.all(list.slice(i, i + 6).map(async s => {
         try { h1.set(s, await fetchH1(byName.get(s), from)); }
-        catch (e) { log.warn?.(`[har-shadow] ${e.message}`); }
+        catch (e) { failed.push(s); log.warn?.(`[har-shadow] ${e.message}`); }
       }));
     }
-    return { h1, error: null };
+    // a symbol whose candles failed is named, and no day is cached without it (2026-12-04: one failed USDJPY fetch after a restart dropped its
+    // 637 travel rows for the life of the process); the next request fetches again
+    h1.failed = failed;
+    return { h1, error: failed.length ? `hourly candles failed for ${failed.join(', ')} (retried on the next request)` : null };
   }
   const sessionBars = (bars, date) => {
     const a = midnightOf(date), b = midnightOf(nextDate(date));
@@ -76,7 +79,7 @@ export function createHarShadow({ kv, log = console }) {
     else rows = syms.filter(harParamsFor).map(s => scoreInstrument(s, fc.instruments[s], sess.instruments[s])).filter(Boolean);
     if (!rows.length && !travel.length) return null;
     const day = { rows, travel, skipped, auditedAt: sess?.audited_at ?? null, forecastAt: fc.computed_at ?? null };
-    if (date < londonDate() && (travel.length || !h1.size)) scored.set(date, day);   // finished days only
+    if (date < londonDate() && (travel.length || !h1.size) && !h1.failed?.length) scored.set(date, day);   // finished days only, never with a symbol's candles missing
     return day;
   }
 
