@@ -172,6 +172,15 @@ export const DATASETS = {
     readers: [],
     findings: ['2026-12-04: production 56/56 equal to /api/yield-curve; 8/8 currencies pass.'],
   },
+  'econ-levels': {
+    layer: 1, status: 'shadow', name: 'Economic level series', since: '2026-12-04',
+    module: 'js/core/econLevels.js', routes: { core: '/api/core/econ-levels', compare: '/api/core/compare/econ-levels' },
+    shape: 'data: { newest, ccys[CCY]: { cpiHeadline, cpiCore, gdpGrowth, unemployment, wageGrowth, participation, retailYoy, confidence, ppiHeadline, ppiCore: { value, date, unit, cadence } }, levels[] }',
+    builtOn: 'KV stores of the release engines (cpi_v1, gdp_v1, ism_v1, labor_market_v1, retail_sales_v1, consumer_confidence_v1, ppi_v1; server.js _build*Scores); values copied unchanged',
+    oldWays: ['each store parsed separately: the scorecard (11 reads), the Taylor board, the state page (kvJson), world economies (over HTTP), the route and refresh-status of each engine'],
+    readers: [],
+    findings: [],
+  },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
     module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },

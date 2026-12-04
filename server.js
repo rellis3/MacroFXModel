@@ -47,6 +47,7 @@ import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/o
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
+import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -9200,8 +9201,8 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
 // reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
 _mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
   const TR = await import('./js/taylorRuleCore.js');
-  const rd = async k => { const raw = await kv.get(k).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
-  const [cpiStore, labourStore, pr] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} }))]);
+  const rd = async e => { try { return await _coreElRead(kv, e, { kvSafe: true }); } catch { return null; } };   // core read (js/core/econLevels.js); bad JSON is null, as before
+  const [cpiStore, labourStore, pr] = await Promise.all([rd('cpi'), rd('labor'), _policyRatesNow().catch(() => ({ rates: {} }))]);
   const policy = pr?.rates ?? {};
   // CORE BRAIN (2026-12-03): the market column is the core central-bank pricing store's ~12-month figure (js/core/cbPricing.js m12, in process), nothing else:
   // the futures-rung fallback (/api/cb-expectations m12 contract, used where /api/cb-pricing had no 12-month figure) is gone. Core down = no market column.
@@ -15653,30 +15654,30 @@ const _dim = (score, node) =>
 
 async function _buildMacroScorecard() {
   const [cpiRaw, gdpRaw, ismRaw, laborRaw, retailRaw, tradeRaw, realYieldRaw, ppiRaw, yieldCurveRaw, confidenceRaw, rateDiffRaw, cbSentiment] = await Promise.all([
-    kv.get(_CPI_KV).catch(() => null),
-    kv.get(_GDP_KV).catch(() => null),
-    kv.get(_ISM_KV).catch(() => null),
-    kv.get(_LABOR_MARKET_KV).catch(() => null),
-    kv.get(_RETAIL_SALES_KV).catch(() => null),
-    kv.get(_TRADE_BALANCE_KV).catch(() => null),
-    kv.get(_REAL_YIELD_KV).catch(() => null),
-    kv.get(_PPI_KV).catch(() => null),
-    kv.get(_YIELD_CURVE_KV).catch(() => null),
-    kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null),
-    kv.get(_RATE_DIFF_KV).catch(() => null),
-    _loadCbSentiment(),
+    _coreElRead(kv, 'cpi', { kvSafe: true }),
+    _coreElRead(kv, 'gdp', { kvSafe: true }),
+    _coreElRead(kv, 'ism', { kvSafe: true }),
+    _coreElRead(kv, 'labor', { kvSafe: true }),
+    _coreElRead(kv, 'retail', { kvSafe: true }),
+    _coreElRead(kv, 'trade', { kvSafe: true }),
+    _coreElRead(kv, 'realYield', { kvSafe: true }),
+    _coreElRead(kv, 'ppi', { kvSafe: true }),
+    _coreElRead(kv, 'yieldCurve', { kvSafe: true }),
+    _coreElRead(kv, 'confidence', { kvSafe: true }),
+    _coreElRead(kv, 'rateDiff', { kvSafe: true }),
+    _loadCbSentiment(),   // the 11 engine stores above: one core read each (js/core/econLevels.js readEngine, same plain parse, same null on a failed read)
   ]);
-  const cpi = cpiRaw ? JSON.parse(cpiRaw).byCcy : {};
-  const gdp = gdpRaw ? JSON.parse(gdpRaw).byCcy : {};
-  const ism = ismRaw ? JSON.parse(ismRaw).byCcy : {};
-  const labor = laborRaw ? JSON.parse(laborRaw).byCcy : {};
-  const retail = retailRaw ? JSON.parse(retailRaw).byCcy : {};
-  const trade = tradeRaw ? JSON.parse(tradeRaw).byCcy : {};
-  const realYield = realYieldRaw ? JSON.parse(realYieldRaw).byCcy : {};
-  const ppi = ppiRaw ? JSON.parse(ppiRaw).byCcy : {};
-  const yieldCurve = yieldCurveRaw ? JSON.parse(yieldCurveRaw).byCcy : {};
-  const confidence = confidenceRaw ? JSON.parse(confidenceRaw).byCcy : {};
-  const rateDiff = rateDiffRaw ? JSON.parse(rateDiffRaw).byCcy : {};
+  const cpi = cpiRaw ? cpiRaw.byCcy : {};
+  const gdp = gdpRaw ? gdpRaw.byCcy : {};
+  const ism = ismRaw ? ismRaw.byCcy : {};
+  const labor = laborRaw ? laborRaw.byCcy : {};
+  const retail = retailRaw ? retailRaw.byCcy : {};
+  const trade = tradeRaw ? tradeRaw.byCcy : {};
+  const realYield = realYieldRaw ? realYieldRaw.byCcy : {};
+  const ppi = ppiRaw ? ppiRaw.byCcy : {};
+  const yieldCurve = yieldCurveRaw ? yieldCurveRaw.byCcy : {};
+  const confidence = confidenceRaw ? confidenceRaw.byCcy : {};
+  const rateDiff = rateDiffRaw ? rateDiffRaw.byCcy : {};
 
   const byCcyDims = {};
   for (const ccy of ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD']) {
@@ -22907,11 +22908,21 @@ _coreCompareFns['macro-series'] = async () => {
 };
 app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
 app.get('/api/core/compare/macro-series', _coreCompareRoute('macro-series'));
+// ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
+async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
+_coreCompareFns['econ-levels'] = async () => {
+  const EL = await import('./js/core/econLevels.js');
+  const core = await _coreEconLevelsStore();
+  const routes = Object.fromEntries(await Promise.all(Object.entries(EL.ROUTE_OF).map(async ([e, r]) => [e, await _coreLocal(r)])));
+  return { cmp: EL.compare(core, routes, Date.now()), core, inputs: Object.fromEntries(Object.entries(routes).map(([e, v]) => [e, v?.generatedAt ?? 'missing'])) };
+};
+app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
+app.get('/api/core/compare/econ-levels', _coreCompareRoute('econ-levels'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
-  'macro-series': _coreMacroSeriesStore });
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
