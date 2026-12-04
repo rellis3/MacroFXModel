@@ -8176,7 +8176,7 @@ const SC_DEFAULTS = {
   kill_switch: false, paper_mode: true, risk_pct: 0.5, record_risk_pct: 1.0, max_lot: 5.0, max_open: 12,
   copy_swing: true, copy_day: true, copy_single: true, ignore_crypto: true, symbol_map: {}, skip_symbols: [],
   max_signal_age_secs: 300, max_entry_drift_r: 0.25, max_spread_r: 0.20, limit_through: 'market',
-  use_set_and_forget_tp: false, catchup_on_start: true,
+  use_set_and_forget_tp: false, catchup_on_start: true, allow_min_lot: false,
   tg_chat: -1001606516039, tg_topic: null, tg_senders: '',
   risk_guard_enabled: true, ddlimit: 3.0, monthlydd: 6.0, lockout: 3, cooldown: 0, retry_rejects: 3,
   poll_secs: 5, status_secs: 30, resolve_secs: 60, tg_enabled: true, tg_token: '', tg_chat_id: '',
@@ -8192,7 +8192,7 @@ const _scNum = (v, d = 2) => v == null || v === '' ? '—' : Number(v).toFixed(d
 function renderScForm() {
   const c = _scCfg, chk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
   ['paper_mode', 'kill_switch', 'copy_swing', 'copy_day', 'copy_single', 'ignore_crypto', 'tg_enabled', 'risk_guard_enabled',
-   'use_set_and_forget_tp', 'catchup_on_start'].forEach(k => chk(`sc_${k}`, c[k]));
+   'use_set_and_forget_tp', 'catchup_on_start', 'allow_min_lot'].forEach(k => chk(`sc_${k}`, c[k]));
   ['risk_pct', 'record_risk_pct', 'max_lot', 'max_open', 'max_signal_age_secs', 'max_entry_drift_r', 'max_spread_r',
    'limit_through', 'tg_chat', 'tg_senders', 'tg_token', 'tg_chat_id',
    'ddlimit', 'monthlydd', 'lockout', 'cooldown', 'retry_rejects'].forEach(k => setVal(`sc_${k}`, c[k] ?? ''));
@@ -8219,6 +8219,7 @@ function readScForm() {
     ignore_crypto: chk('sc_ignore_crypto', 'ignore_crypto'),
     use_set_and_forget_tp: chk('sc_use_set_and_forget_tp', 'use_set_and_forget_tp'),
     catchup_on_start: chk('sc_catchup_on_start', 'catchup_on_start'),
+    allow_min_lot: chk('sc_allow_min_lot', 'allow_min_lot'),
     symbol_map: map,
     skip_symbols: (get('sc_skip_symbols')?.value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
     max_signal_age_secs: num('sc_max_signal_age_secs', SC_DEFAULTS.max_signal_age_secs),
