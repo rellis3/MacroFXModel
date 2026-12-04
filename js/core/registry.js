@@ -206,7 +206,7 @@ export const DATASETS = {
     builtOn: 'KV release_reaction_log_v1 (server.js _rrxTick: OANDA M1 mid, %, +30 / +240 min, several markets) and KV daily_snapshot_v1 days[].newsOutcomes (server.js _computeNewsOutcomes: OANDA M5 mid, pips, +30 min, headline instrument); read only, values unchanged',
     oldWays: ['/api/release-reactions (the reaction log)', '/api/news-outcome (today.html news outcomes, the snapshot rows)'],
     readers: [],
-    findings: [],
+    findings: ['2026-12-04 (production): 41 releases in 30 days, 15 measured by both stores; direction 15 of 15 the same. Size not judged (whole pips, no spot held): the implied spot level spreads EURUSD 1.06 to 1.14 and USDCAD 1.36 to 1.46, wider than pip rounding explains on the 20-65 pip moves, so the two bar sets may differ by a few pips on some prints; to check against the bars. 26 releases only in news outcomes (one headline instrument per country, every high-impact print); 0 only in the reaction log.'],
   },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',

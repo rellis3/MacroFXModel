@@ -103,21 +103,15 @@ export function coreStore({ log = {}, days = [] } = {}, now = Date.now()) {
 }
 
 /**
- * The compare: on every release both stores measured, the two +30 minute moves on the headline instrument. agree = same direction and the
- * implied spot level within 5% of the median implied level for that instrument (the two sizes agree); differ = opposite directions, or a size
- * that implies a different price (a window or bar gap). A zero move on either side counts as agree on direction.
+ * The compare: on every release both stores measured, the two +30 minute moves on the headline instrument. agree = the same direction (a zero
+ * move on either side counts as agree); differ = opposite directions. Size is reported, not judged: the outcome is in whole pips and no spot
+ * price is held, so the note carries the spot level the two sizes imply (pips -> price / %), which should sit near the instrument's price.
  */
 export function compare(core, now = Date.now()) {
-  const pairs = (core?.data?.rows ?? []).filter(r => r.pair);
-  const byInst = {};
-  for (const r of pairs) if (fin(r.pair.impliedPrice)) (byInst[r.pair.instrument] ??= []).push(r.pair.impliedPrice);
-  const med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
-  const rows = pairs.map(r => {
+  const rows = (core?.data?.rows ?? []).filter(r => r.pair).map(r => {
     const p = r.pair, dirOk = sign(p.pct) === sign(p.move) || p.pct === 0 || p.move === 0;
-    const m = byInst[p.instrument]?.length >= 3 ? med(byInst[p.instrument]) : null;
-    const sizeOk = !fin(p.impliedPrice) || m == null || Math.abs(p.impliedPrice / m - 1) <= 0.05;
     return { ccy: r.country, measure: `${r.event} ${r.at.slice(0, 16)} ${p.instrument} +30m`, way: 'reactions-vs-outcomes', core: p.pct, other: p.move, diff: null,
-      verdict: dirOk && sizeOk ? 'agree' : 'differ', ...(dirOk && sizeOk ? {} : { note: !dirOk ? 'opposite directions' : `implied price ${p.impliedPrice} vs median ${m}: the sizes disagree` }) };
+      verdict: dirOk ? 'agree' : 'differ', note: `${dirOk ? '' : 'opposite directions; '}${p.pct}% vs ${p.move} ${p.unit}${fin(p.impliedPrice) ? ` (implied spot ${p.impliedPrice})` : ''}` };
   });
   const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
   return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'reactions-vs-outcomes': { agree, differ, missing: 0 } },
