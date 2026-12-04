@@ -30,6 +30,28 @@ const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' 
 
 /** Layer 0 -> core: the one read of the latest forecast, parsed exactly as the readers did (a KV or JSON error throws, as theirs did). */
 export async function readLatest(kv) { return parse(await kv.get(LATEST_KV)); }
+/** The dated forecast (KV vol_forecast_<date>) and the session audit (KV vol_session_<date>), the same parse rule; kvSafe: a failed KV read is null
+ *  (the readers' own .catch(() => null)), bad JSON still throws. */
+export const dayKey = date => `vol_forecast_${date}`, sessionKey = date => `vol_session_${date}`;
+const getK = (kv, k, kvSafe) => (kvSafe ? kv.get(k).catch(() => null) : kv.get(k));
+export async function readDay(kv, date, { kvSafe = false } = {}) { return parse(await getK(kv, dayKey(date), kvSafe)); }
+export async function readSession(kv, date, { kvSafe = false } = {}) { return parse(await getK(kv, sessionKey(date), kvSafe)); }
+/** The forecast archive index (KV vol_forecast_index: [{ date, label, computed_at, SYM: {...} }], newest first, 120 kept) and C.OG's saved reference
+ *  exports (KV vol_reference_index [{ date }] and vol_reference_<date> { date, text, saved_at }). Plain JSON, NOT unwrapped (the readers never did):
+ *  null when absent; kvSafe: a failed KV read is null; jsonSafe: bad JSON is null (for readers that skip a malformed day), otherwise it throws. */
+export const INDEX_KV = 'vol_forecast_index', REF_INDEX_KV = 'vol_reference_index', refKey = date => `vol_reference_${date}`;
+const plain = (raw, jsonSafe) => { if (!raw) return null; if (!jsonSafe) return JSON.parse(raw); try { return JSON.parse(raw); } catch { return null; } };
+export async function readIndex(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, INDEX_KV, kvSafe), jsonSafe); }
+export async function readReferenceIndex(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, REF_INDEX_KV, kvSafe), jsonSafe); }
+export async function readReference(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, refKey(date), kvSafe), jsonSafe); }
+/** The same three stores read PLAIN (JSON only, no .data unwrap), for the readers that never unwrapped them (server.js archive routes, the
+ *  scheduler's warm-up, the forecast card, the event study ...); same kvSafe / jsonSafe options. */
+export async function readLatestPlain(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, LATEST_KV, kvSafe), jsonSafe); }
+export async function readDayPlain(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, dayKey(date), kvSafe), jsonSafe); }
+export async function readSessionPlain(kv, date, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, sessionKey(date), kvSafe), jsonSafe); }
+/** The level hit-rate study (KV vol_hit_rates, server.js computeHitRates, daily), plain JSON. */
+export const HIT_RATES_KV = 'vol_hit_rates';
+export async function readHitRates(kv, { kvSafe = false, jsonSafe = false } = {}) { return plain(await getK(kv, HIT_RATES_KV, kvSafe), jsonSafe); }
 
 export const FIELDS = ['vol_annual', 'vol_pct', 'vol_vov', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75',
   'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75', 'news_mult', 'drift_d'];

@@ -11,7 +11,7 @@ import { ladders, scoreInstrument, scorecard, harParamsFor, auditUsable, harSigm
          travelClass, travelRows, travelLevels, travelScorecard, CHECKPOINTS } from './harShadowCore.js';
 import { INSTRUMENTS } from './volForecastScheduler.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
-import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -68,7 +68,7 @@ export function createHarShadow({ kv, log = console }) {
 
   async function scoreDate(date, h1) {
     if (scored.has(date)) return scored.get(date);
-    const [sess, fc] = [parse(await kv.get(`vol_session_${date}`)), parse(await kv.get(`vol_forecast_${date}`))];
+    const [sess, fc] = [await readVolSession(kv, date), await readVolDay(kv, date)];
     if (!fc?.instruments) return null;
     const syms = Object.keys(fc.instruments);
     // layer 5 — needs only that day's σ and the hourly candles, so it scores even when the session audit was bad
@@ -102,7 +102,7 @@ export function createHarShadow({ kv, log = console }) {
       catch (e) { log.warn?.(`[har-shadow] ${d}: ${e.message}`); }
     }
     // today's remaining-travel levels from the latest checkpoint already passed
-    const tDate = londonDate(), fcToday = parse(await kv.get(`vol_forecast_${tDate}`));
+    const tDate = londonDate(), fcToday = await readVolDay(kv, tDate);
     const nowSec = Date.now() / 1000, mid = midnightOf(tDate);
     const hNow = [...CHECKPOINTS].reverse().find(h => mid + h * 3600 <= nowSec) ?? null;
     const travelToday = [];

@@ -34,4 +34,38 @@ const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return 
 assert.equal((await VF.readLatest(fake(JSON.stringify(fc())))).session_date, '2026-12-04');
 await assert.rejects(VF.readLatest(fake(new Error('down'))));   // throws, as the readers' own read did
 assert.equal((await VF.readLatest(fake(JSON.stringify({ data: fc() })))).session_date, '2026-12-04');
+// the dated reads: same parse, keyed by date, kvSafe swallows only the KV failure
+{
+  const store = { 'vol_forecast_2026-12-03': JSON.stringify(fc()), 'vol_session_2026-12-03': JSON.stringify({ data: { audited_at: 'x' } }) };
+  const kv = { get: async k => (k === 'vol_forecast_2026-12-05' ? Promise.reject(new Error('down')) : k === 'vol_session_bad' ? '{bad' : store[k] ?? null) };
+  assert.equal((await VF.readDay(kv, '2026-12-03')).session_date, '2026-12-04');
+  assert.deepEqual(await VF.readSession(kv, '2026-12-03'), { audited_at: 'x' });
+  assert.equal(await VF.readDay(kv, '2026-12-04'), null);
+  await assert.rejects(VF.readDay(kv, '2026-12-05'));
+  assert.equal(await VF.readDay(kv, '2026-12-05', { kvSafe: true }), null);
+  await assert.rejects(VF.readSession(kv, 'bad', { kvSafe: true }));
+}
+// the archive index and C.OG reference reads: plain JSON, never unwrapped; jsonSafe skips a malformed day; kvSafe a failed read
+{
+  const store = { vol_forecast_index: JSON.stringify([{ date: '2026-12-03' }]), vol_reference_index: JSON.stringify([{ date: '2026-12-02' }]),
+    'vol_reference_2026-12-02': JSON.stringify({ date: '2026-12-02', text: 'x', data: 'not unwrapped' }), 'vol_reference_2026-12-01': '{bad' };
+  const k = { get: async key => store[key] ?? null }, dn = { get: async () => { throw new Error('down'); } };
+  assert.deepEqual(await VF.readIndex(k), [{ date: '2026-12-03' }]);
+  assert.deepEqual(await VF.readReferenceIndex(k), [{ date: '2026-12-02' }]);
+  assert.equal((await VF.readReference(k, '2026-12-02')).data, 'not unwrapped');
+  assert.equal(await VF.readReference(k, '2026-11-30'), null);
+  await assert.rejects(VF.readReference(k, '2026-12-01'));
+  assert.equal(await VF.readReference(k, '2026-12-01', { jsonSafe: true }), null);
+  await assert.rejects(VF.readIndex(dn)); assert.equal(await VF.readIndex(dn, { kvSafe: true }), null);
+}
+// plain reads: never unwrap .data (the archive routes and the scheduler never did)
+{
+  const k = { get: async key => ({ vol_forecast_latest: JSON.stringify({ data: 1, session_date: 'x' }), 'vol_forecast_2026-12-03': JSON.stringify({ data: 2 }), 'vol_session_2026-12-03': '{bad', vol_hit_rates: JSON.stringify({ computed_at: 'y' }) })[key] ?? null };
+  assert.deepEqual(await VF.readLatestPlain(k), { data: 1, session_date: 'x' });
+  assert.deepEqual(await VF.readDayPlain(k, '2026-12-03'), { data: 2 });
+  assert.equal(await VF.readDayPlain(k, '2026-12-02'), null);
+  await assert.rejects(VF.readSessionPlain(k, '2026-12-03'));
+  assert.equal(await VF.readSessionPlain(k, '2026-12-03', { jsonSafe: true }), null);
+  assert.equal((await VF.readHitRates(k)).computed_at, 'y');
+}
 console.log('core vol-forecast: ok');

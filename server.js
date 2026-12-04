@@ -43,7 +43,12 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
-import { readStore as _coreOiRead } from './js/core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
+import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
+import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
+import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
+import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
+import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -2904,8 +2909,7 @@ async function _injectServerContext(pair, s) {
   // not just today's static levels. Absent on the first day (no prior) — prompt tolerates it.
   if (s.oi && !s.oiChange) {
     try {
-      const raw = await kv.get('oi_history').catch(() => null);
-      const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
       const norm = x => String(x).toLowerCase().replace(/[\/_\s]/g, '');
       const pk = Object.keys(hist).find(k => norm(k) === norm(pair) || norm(k) === norm(_forecastKeyForPair(pair) || pair));
       const perPair = pk ? hist[pk] : null;
@@ -2961,8 +2965,7 @@ async function _injectServerContext(pair, s) {
         const rolloff = rolloffSummary(inst.termStructure);
         let drift = null;
         try {
-          const hraw = await kv.get('oi_history').catch(() => null);
-          const hist = hraw ? (JSON.parse(hraw).data ?? JSON.parse(hraw)) : {};
+          const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
           const hk = Object.keys(hist).find(k => norm(k) === norm(pair) || norm(k) === norm(_forecastKeyForPair(pair) || pair));
           const per = hk ? hist[hk] : null;
           if (per) drift = flipDrift(Object.keys(per).sort().slice(-10).map(dt => ({ date: dt, flip: per[dt]?.gammaFlip, spot: per[dt]?.spot })));
@@ -4545,7 +4548,7 @@ async function _dailySnapshotTick() {
   // one-week window still knows what news came (the surprise store only carries
   // prints with actuals; the live feed rarely supplies them).
   try { const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }); const d0 = Date.parse(day + 'T00:00:00Z'); row.released = (r.events ?? []).filter(e => e.ms >= d0 && e.ms < d0 + 864e5 && e.impact === 'high' && e.ms <= Date.now()).slice(0, 12).map(e => ({ country: e.country, event: e.event, ms: e.ms, estimate: e.estimate ?? null, prev: e.prev ?? null, actual: e.actual ?? null })); } catch { /* skipped */ }
-  try { const raw = await kv.get(_FRED_DASH_KV); const f = raw ? (JSON.parse(raw)?.d ?? JSON.parse(raw)) : {}; row.levels = Object.fromEntries(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'wti'].map(k => [k, f?.[k]?.value ?? null])); } catch { /* skipped */ }
+  try { const fp = await _coreMsDash(kv); const f = fp ? (fp?.d ?? fp) : {}; row.levels = Object.fromEntries(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'wti'].map(k => [k, f?.[k]?.value ?? null])); } catch { /* skipped */ }
   const i = store.days.findIndex(d => d.day === day);
   if (i >= 0) store.days[i] = { ...store.days[i], ...row }; else store.days.push(row);
   store.days.sort((a, b) => a.day < b.day ? -1 : 1);
@@ -4756,10 +4759,10 @@ async function _fetchVwapStretchInputs(nowMs) {
 }
 
 async function _watchInputs() {
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fredP = await _coreMsDash(kv, { kvSafe: true });
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const hist = {};
-  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) hist[k] = JSON.parse(raw); } catch { /* skipped */ } }));
+  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* skipped */ } }));
   const series = {};
   for (const [k, sym] of Object.entries(_WATCH_SERIES)) {
     try { const bars = await _btFetchD1(sym, 60); series[k] = bars.sort((a, b) => a.date < b.date ? -1 : 1).map(b => ({ date: b.date, value: b.close, high: b.high, low: b.low })); }
@@ -4775,7 +4778,7 @@ async function _watchInputs() {
   // funding (SOFR − the Fed floor), the crack spread, and the gilt/Bund/JGB − UST 10Y gaps. Same maths as today.html.
   let fundingSeries = null;
   try {
-    const fh = {}; await Promise.all(['sofr', 'iorb', 'ioer'].map(async k => { try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) fh[k] = JSON.parse(raw); } catch { /* skip */ } }));
+    const fh = {}; await Promise.all(['sofr', 'iorb', 'ioer'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) fh[k] = v; } catch { /* skip */ } }));
     if (fh.sofr?.length && (fh.iorb?.length || fh.ioer?.length)) {
       const fl = new Map([...(fh.ioer ?? []).map(p => [p.date, p.value]), ...(fh.iorb ?? []).map(p => [p.date, p.value])]);
       let lastFloor = null; const spread = fh.sofr.map(p => { if (fl.has(p.date)) lastFloor = fl.get(p.date); return lastFloor == null ? null : { date: p.date, value: p.value - lastFloor }; }).filter(Boolean);
@@ -5760,7 +5763,7 @@ async function _trLoad() { try { const raw = await kv.get(_TR_KV); const st = ra
 // the day's vol forecast (London-day high-to-low p50/p75, % of the open) and the realised range from H1 bars (js/volCheck.js)
 async function _trVol(date, insts) {
   let fc = null;
-  try { const raw = await kv.get(`vol_forecast_${date}`); fc = raw ? JSON.parse(raw).instruments ?? null : null; } catch { fc = null; }
+  try { const p = await _coreVfDay(kv, date); fc = p ? p.instruments ?? null : null; } catch { fc = null; }
   if (!fc) return null;
   const { realisedDays } = await import('./js/volCheck.js');
   const from = new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString().slice(0, 10) + 'T00:00:00Z';
@@ -9199,8 +9202,8 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
 // reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
 _mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
   const TR = await import('./js/taylorRuleCore.js');
-  const rd = async k => { const raw = await kv.get(k).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
-  const [cpiStore, labourStore, pr] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} }))]);
+  const rd = async e => { try { return await _coreElRead(kv, e, { kvSafe: true }); } catch { return null; } };   // core read (js/core/econLevels.js); bad JSON is null, as before
+  const [cpiStore, labourStore, pr] = await Promise.all([rd('cpi'), rd('labor'), _policyRatesNow().catch(() => ({ rates: {} }))]);
   const policy = pr?.rates ?? {};
   // CORE BRAIN (2026-12-03): the market column is the core central-bank pricing store's ~12-month figure (js/core/cbPricing.js m12, in process), nothing else:
   // the futures-rung fallback (/api/cb-expectations m12 contract, used where /api/cb-pricing had no 12-month figure) is gone. Core down = no market column.
@@ -9411,11 +9414,11 @@ app.get('/api/desk-volcheck', async (req, res) => {
     const days = Math.min(Math.max(parseInt(req.query.days, 10) || 60, 10), 120), key = `${inst}|${days}`, hit = _vcCache.get(key);
     if (hit && Date.now() - hit.at < 60 * 60_000) return res.json(hit.data);
     const today = _dpLondonDate(Date.now()), from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-    const idx = JSON.parse((await kv.get('vol_forecast_index').catch(() => null)) ?? '[]');
+    const idx = (await _coreVfIndex(kv, { kvSafe: true })) ?? [];
     const dates = [...new Set(idx.map(e => e.date))].filter(d => d && d >= from && d < today).sort();
     const forecasts = {};
     // the archived days are read in parallel (one at a time took ~14 s for 90 days and the terminal gave up waiting)
-    await Promise.all(dates.filter(d => !_vcFcCache.has(d)).map(async d => { const raw = await kv.get(`vol_forecast_${d}`).catch(() => null); let fc = null; try { fc = raw ? JSON.parse(raw).instruments ?? null : null; } catch { /* unreadable day */ } _vcFcCache.set(d, fc); }));
+    await Promise.all(dates.filter(d => !_vcFcCache.has(d)).map(async d => { const p = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }); let fc = null; try { fc = p ? p.instruments ?? null : null; } catch { /* unreadable day */ } _vcFcCache.set(d, fc); }));
     for (const d of dates) {
       const ins = _vcFcCache.get(d); const k = ins && Object.keys(ins).find(x => x.toUpperCase() === inst);
       if (k && !ins[k].stale) forecasts[d] = { hl_median: ins[k].hl_median, hl_75: ins[k].hl_75 };
@@ -11386,7 +11389,7 @@ async function _loadMacroChanges() {
   const keys = Object.keys(_MACRO_CHANGE_SPEC);
   const hist = {};
   await Promise.all(keys.map(async k => {
-    try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) hist[k] = JSON.parse(raw); } catch { /* series skipped */ }
+    try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* series skipped */ }
   }));
   const data = _buildMacroChanges(hist, _MACRO_CHANGE_SPEC);
   _macroChangeCache = { at: Date.now(), data };
@@ -11449,9 +11452,9 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
   // Was ANT_KEY-only. callModel picks the provider for this task and throws if
   // THAT one has no key, so gating on Anthropic would 503 a working DeepSeek setup.
   if (!_aiAnyKey()) throw new Error('no model provider configured');
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
+  const fredP = await _coreMsDash(kv, { kvSafe: true });   // core macro-series: same read and parse
   // Stored shape is { d: series, t: epoch } — read .d, tolerate a legacy flat blob.
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const headlines = await _fetchYahooHeadlines();
   const fc = forecastState.latest;
   const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
@@ -11565,9 +11568,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
   // with no verdict beside it is exactly how a dead EVZ ended up driving a risk flag.
   let fedPathLine = '';
   try {
-    const raw = await kv.get('mpt_store_v1').catch(() => null);
-    const parsed = raw ? JSON.parse(raw) : null;
-    const d = parsed?.data ?? parsed;
+    const d = await _coreMptRead(kv, { kvSafe: true });   // core read (js/core/cbPricing.js), same unwrap
     const w = d?.windows?.[0];
     if (w && Number.isFinite(w.hike)) {
       const a = w.hikeAgo || {};
@@ -11861,9 +11862,9 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
         bits.push('COT: nothing at an extreme \u2014 speculative positioning is mid-range across the board, so no market has a crowded side today.');
       }
     }
-    const oiRaw = await kv.get('oi_store').catch(() => null);
-    if (oiRaw) {
-      const od = JSON.parse(oiRaw); const data = od.data ?? od;
+    const oiData = await _coreOiRead(kv, { kvSafe: true });   // core read, same parse
+    if (oiData) {
+      const data = oiData;
       // Keys are NOT consistently spelled: the store holds EUR/USD and XAU/USD with a
       // slash but NAS100_USD with an underscore. A hardcoded 'NAS100/USD' silently finds
       // nothing and the brief just never mentions the index -- the exact silent-miss this
@@ -12151,8 +12152,8 @@ app.get('/api/newsletter/archive', async (req, res) => {
     let changed = false;
     for (const i of issues) {
       if (i.kind !== 'daily' || i.score || i.score === false || i.date >= today) continue;
-      const raw = await kv.get(`vol_session_${i.date}`).catch(() => null);
-      const sc = raw ? scoreIssue(i.snapshot, JSON.parse(raw)) : null;
+      const sess = await _coreVfSession(kv, i.date, { kvSafe: true });
+      const sc = sess ? scoreIssue(i.snapshot, sess) : null;
       if (sc) { i.score = sc; changed = true; } else if (Date.parse(today) - Date.parse(i.date) > 5 * 864e5) { i.score = false; changed = true; }   // no audit after 5 days: stop looking
     }
     if (changed) await kv.put(_NL_KEY, JSON.stringify({ issues })).catch(() => {});
@@ -12510,8 +12511,8 @@ async function _buildCotAnalysis() {
   // Cross-asset backdrop — same FRED cache the morning brief reads, for the dollar-regime context.
   let macroLine = '';
   try {
-    const fredRaw = await kv.get(_FRED_DASH_KV);
-    const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+    const fredP = await _coreMsDash(kv);
+    const fred = fredP ? (fredP?.d ?? fredP) : {};
     const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
     if (g('dxy') != null) {
       macroLine = `VIX ${g('vix')} (prev ${gp('vix')}) · broad $ index (Fed) ${g('dxy')} (prev ${gp('dxy')}) · US 2Y ${g('us2y')} · US10Y ${g('us10y')} · HY spread ${g('hy')}% (prev ${gp('hy')}%)`;
@@ -12714,9 +12715,9 @@ const _aiKvKey = (name, sym) => 'ai_' + _aiPairName(name, sym).replace('/', '');
 // Assemble a per-pair snapshot server-side (partial — buildAnalysisPrompt is N/A-tolerant).
 async function _serverSnapshotFor(name, sym) {
   const fc = forecastState.latest?.instruments?.[name];
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
+  const fredP = await _coreMsDash(kv, { kvSafe: true });   // core macro-series: same read and parse
   // Stored shape is { d: series, t: epoch } — read .d, tolerate a legacy flat blob.
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
   let session = null; try { const st = await getSessionStatus(); session = st?.instruments?.[name] ?? null; } catch {}
   let price = null;
@@ -15654,30 +15655,30 @@ const _dim = (score, node) =>
 
 async function _buildMacroScorecard() {
   const [cpiRaw, gdpRaw, ismRaw, laborRaw, retailRaw, tradeRaw, realYieldRaw, ppiRaw, yieldCurveRaw, confidenceRaw, rateDiffRaw, cbSentiment] = await Promise.all([
-    kv.get(_CPI_KV).catch(() => null),
-    kv.get(_GDP_KV).catch(() => null),
-    kv.get(_ISM_KV).catch(() => null),
-    kv.get(_LABOR_MARKET_KV).catch(() => null),
-    kv.get(_RETAIL_SALES_KV).catch(() => null),
-    kv.get(_TRADE_BALANCE_KV).catch(() => null),
-    kv.get(_REAL_YIELD_KV).catch(() => null),
-    kv.get(_PPI_KV).catch(() => null),
-    kv.get(_YIELD_CURVE_KV).catch(() => null),
-    kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null),
-    kv.get(_RATE_DIFF_KV).catch(() => null),
-    _loadCbSentiment(),
+    _coreElRead(kv, 'cpi', { kvSafe: true }),
+    _coreElRead(kv, 'gdp', { kvSafe: true }),
+    _coreElRead(kv, 'ism', { kvSafe: true }),
+    _coreElRead(kv, 'labor', { kvSafe: true }),
+    _coreElRead(kv, 'retail', { kvSafe: true }),
+    _coreElRead(kv, 'trade', { kvSafe: true }),
+    _coreElRead(kv, 'realYield', { kvSafe: true }),
+    _coreElRead(kv, 'ppi', { kvSafe: true }),
+    _coreElRead(kv, 'yieldCurve', { kvSafe: true }),
+    _coreElRead(kv, 'confidence', { kvSafe: true }),
+    _coreElRead(kv, 'rateDiff', { kvSafe: true }),
+    _loadCbSentiment(),   // the 11 engine stores above: one core read each (js/core/econLevels.js readEngine, same plain parse, same null on a failed read)
   ]);
-  const cpi = cpiRaw ? JSON.parse(cpiRaw).byCcy : {};
-  const gdp = gdpRaw ? JSON.parse(gdpRaw).byCcy : {};
-  const ism = ismRaw ? JSON.parse(ismRaw).byCcy : {};
-  const labor = laborRaw ? JSON.parse(laborRaw).byCcy : {};
-  const retail = retailRaw ? JSON.parse(retailRaw).byCcy : {};
-  const trade = tradeRaw ? JSON.parse(tradeRaw).byCcy : {};
-  const realYield = realYieldRaw ? JSON.parse(realYieldRaw).byCcy : {};
-  const ppi = ppiRaw ? JSON.parse(ppiRaw).byCcy : {};
-  const yieldCurve = yieldCurveRaw ? JSON.parse(yieldCurveRaw).byCcy : {};
-  const confidence = confidenceRaw ? JSON.parse(confidenceRaw).byCcy : {};
-  const rateDiff = rateDiffRaw ? JSON.parse(rateDiffRaw).byCcy : {};
+  const cpi = cpiRaw ? cpiRaw.byCcy : {};
+  const gdp = gdpRaw ? gdpRaw.byCcy : {};
+  const ism = ismRaw ? ismRaw.byCcy : {};
+  const labor = laborRaw ? laborRaw.byCcy : {};
+  const retail = retailRaw ? retailRaw.byCcy : {};
+  const trade = tradeRaw ? tradeRaw.byCcy : {};
+  const realYield = realYieldRaw ? realYieldRaw.byCcy : {};
+  const ppi = ppiRaw ? ppiRaw.byCcy : {};
+  const yieldCurve = yieldCurveRaw ? yieldCurveRaw.byCcy : {};
+  const confidence = confidenceRaw ? confidenceRaw.byCcy : {};
+  const rateDiff = rateDiffRaw ? rateDiffRaw.byCcy : {};
 
   const byCcyDims = {};
   for (const ccy of ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD']) {
@@ -16172,14 +16173,12 @@ app.get('/api/oi-reachability', async (req, res) => {
     if (!pair) return res.json({ ok: false, error: 'pair param required' });
     const H = Math.max(4, Math.min(96, parseInt(req.query.h, 10) || 12));
 
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
     const norm = x => String(x).toLowerCase().replace(/[/_]/g, '');
     // Commodities live in their own key (oi_store_cmdty) — look there when the pair is one.
     const _cm = Object.keys(_OI_SPEC).find(k => norm(k) === norm(pair));
     if (_cm) {
-      const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-      Object.assign(store, rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {});
+      Object.assign(store, (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {});
     }
     const key = Object.keys(store).find(k => norm(k) === norm(pair));
     const inst = key ? store[key] : null;
@@ -19712,14 +19711,12 @@ app.get('/api/vol-forecast/archive/range', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'from & to required as YYYY-MM-DD' });
   }
   try {
-    const raw = await kv.get('vol_forecast_index');
-    const entries = raw ? JSON.parse(raw) : [];
+    const entries = (await _coreVfIndex(kv)) ?? [];
     const dates = entries.map(e => e.date).filter(d => d && d >= from && d <= to).sort();
     const days = {};
     for (const d of dates) {
-      const fcRaw = await kv.get(`vol_forecast_${d}`);
-      if (!fcRaw) continue;
-      let fc; try { fc = JSON.parse(fcRaw); } catch { continue; }
+      const fc = await _coreVfDay(kv, d, { jsonSafe: true });   // core read; bad JSON skips the day, as before
+      if (!fc) continue;
       const instKey = Object.keys(fc.instruments ?? {}).find(k => k.toLowerCase() === pair.toLowerCase());
       const inst = instKey ? fc.instruments[instKey] : null;
       if (!inst) continue;
@@ -21075,9 +21072,8 @@ app.get('/api/cog-rep/oi-signal-check', async (req, res) => {
   if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
   try {
     const pairQ = req.query.pair || 'NAS100';
-    const raw = await kv.get('oi_history').catch(() => null);
-    if (!raw) return res.json({ ok: false, error: 'oi_history empty — nothing archived yet' });
-    const hist = JSON.parse(raw).data ?? JSON.parse(raw);
+    const hist = await _coreOiReadKey(kv, 'oi_history', { kvSafe: true });
+    if (!hist) return res.json({ ok: false, error: 'oi_history empty — nothing archived yet' });
     const norm = x => String(x).toLowerCase().replace(/[\/_\s]/g, '');
     const key = Object.keys(hist).find(k => norm(k) === norm(pairQ));
     if (!key) return res.json({ ok: false, error: `no archive for ${pairQ}`, available: Object.keys(hist) });
@@ -22403,12 +22399,9 @@ async function _briefIvLive() {
 // being papered over with the last good numbers.
 app.get('/api/fed-path', async (_req, res) => {
   try {
-    const raw = await kv.get('mpt_store_v1');
-    if (!raw) return res.json({ ok: false, error: 'no capture yet', store: null });
-    // The store is written as {key, data, timestamp}; every other reader here
-    // unwraps `.data` with a fallback for anything written flat.
-    const parsed = JSON.parse(raw);
-    const d = parsed?.data ?? parsed;
+    // The store is written as {key, data, timestamp}; the core read (js/core/cbPricing.js readMpt) unwraps `.data` with a fallback for anything written flat.
+    const d = await _coreMptRead(kv);
+    if (d == null) return res.json({ ok: false, error: 'no capture yet', store: null });
     if (!d || !d.asOf) return res.json({ ok: false, error: 'capture present but empty', store: null });
     // ZQ: the PER-MEETING path, from the owner's own TWS pull. Served alongside the
     // Atlanta Fed window series rather than replacing it -- they measure different
@@ -22893,10 +22886,62 @@ _coreCompareFns['vol-forecast'] = async () => {
 };
 app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
 app.get('/api/core/compare/vol-forecast', _coreCompareRoute('vol-forecast'));
+// ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
+async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
+_coreCompareFns['curve'] = async () => {
+  const CV = await import('./js/core/curve.js');
+  const [core, old] = await Promise.all([_coreCurveStore(), _coreLocal('yield-curve')]);
+  return { cmp: CV.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'yield-curve': old?.generatedAt ?? 'missing' } };
+};
+app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
+app.get('/api/core/compare/curve', _coreCompareRoute('curve'));
+// ── dataset: macro market series (js/core/macroSeries.js over KV fredhistory_series_*; values copied unchanged; refreshFredHistory untouched). Shadow. ──
+let _coreMsCache = null;
+async function _coreMacroSeriesStore() {
+  if (_coreMsCache && Date.now() - _coreMsCache.at < 10 * 60_000) return _coreMsCache.env;
+  const MS = await import('./js/core/macroSeries.js'), env = MS.coreStore(await MS.readAll(kv), Date.now());
+  _coreMsCache = { at: Date.now(), env }; return env;
+}
+_coreCompareFns['macro-series'] = async () => {
+  const MS = await import('./js/core/macroSeries.js');
+  const [core, dash] = await Promise.all([_coreMacroSeriesStore(), _coreLocal('fred')]);
+  return { cmp: MS.compare(core, dash, Date.now()), core, inputs: { fred: dash ? 'ok' : 'missing' } };
+};
+app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
+app.get('/api/core/compare/macro-series', _coreCompareRoute('macro-series'));
+// ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
+async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
+_coreCompareFns['econ-levels'] = async () => {
+  const EL = await import('./js/core/econLevels.js');
+  const core = await _coreEconLevelsStore();
+  const routes = Object.fromEntries(await Promise.all(Object.entries(EL.ROUTE_OF).map(async ([e, r]) => [e, await _coreLocal(r)])));
+  return { cmp: EL.compare(core, routes, Date.now()), core, inputs: Object.fromEntries(Object.entries(routes).map(([e, v]) => [e, v?.generatedAt ?? 'missing'])) };
+};
+app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
+app.get('/api/core/compare/econ-levels', _coreCompareRoute('econ-levels'));
+// ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
+async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
+_coreCompareFns['intraday-levels'] = async () => {
+  const IL = await import('./js/core/intradayLevels.js');
+  const [core, old] = await Promise.all([_coreIntradayLevelsStore(), _coreLocal('range-line-bot/confluence')]);
+  return { cmp: IL.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'range-line-bot/confluence': old?.confluence?.generatedAt ?? 'missing' } };
+};
+app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+app.get('/api/core/compare/intraday-levels', _coreCompareRoute('intraday-levels'));
+// ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
+async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
+_coreCompareFns['event-calendar'] = async () => {
+  const EC = await import('./js/core/eventCalendar.js');
+  const [core, feed] = await Promise.all([_coreEventCalendarStore(), _coreLocal('calendar-feed')]);
+  return { cmp: EC.compare(core, feed, Date.now()), core, inputs: { 'calendar-feed': feed?.at ?? 'missing' } };
+};
+app.get('/api/core/event-calendar', _coreStoreRoute(_coreEventCalendarStore));
+app.get('/api/core/compare/event-calendar', _coreCompareRoute('event-calendar'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
-  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore });
+  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23090,12 +23135,11 @@ async function _buildDataHealth() {
   // afternoon triggers can also land before the file does -- another reason not to
   // judge it on one day.
   try {
-    const raw = await kv.get('mpt_store_v1');
-    const parsed = raw ? JSON.parse(raw) : null;
+    const mptD = await _coreMptRead(kv);   // core read (js/core/cbPricing.js), same unwrap
     // {key, data, timestamp} — the SAME unwrap the route needs. Missing it here is
     // how this row silently did not appear at all, and a row that is absent reads
     // as "fine", which is the worst of the three possible answers.
-    const mpt = parsed?.data ?? parsed;
+    const mpt = mptD;
     push('mpt', 'Fed path odds (Atlanta Fed MPT)', mpt?.asOf ?? null, 2, { refreshEveryH: 24 });
   } catch {}
 
@@ -23107,11 +23151,11 @@ async function _buildDataHealth() {
   // written is not a set of series that printed.
   let fredWorst = null, fredWorstKey = null;
   try {
-    const raw = await kv.get('fred_data_v3');
-    const p = raw ? JSON.parse(raw) : null;
-    const rows = p?.data ?? p ?? {};
+    const p = await _coreMsDash(kv);
+    const rows = p?.d ?? p?.data ?? p ?? {};   // FIX 2026-12-04: the store is { d, t }; reading .data left this leg 'unknown' forever
     for (const [k, v] of Object.entries(rows)) {
       const a = v?.asOf; if (!a || !/^\d{4}-\d{2}-\d{2}/.test(String(a))) continue;
+      if (v?.prevAsOf && (Date.parse(a) - Date.parse(v.prevAsOf)) / 864e5 > 5) continue;   // weekly / monthly legs (OECD 10y, NFCI, WALCL) are not judged on a daily clock
       if (!fredWorst || a < fredWorst) { fredWorst = a; fredWorstKey = k; }
     }
   } catch {}
@@ -23336,11 +23380,10 @@ async function computeRiskFlags() {
   const age = Date.now() - _RISK_FLAGS_CACHE.fetchedAt;
   if (_RISK_FLAGS_CACHE.data && age < _RISK_FLAGS_TTL) return _RISK_FLAGS_CACHE.data;
 
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
-  const fred    = fredRaw ? (JSON.parse(fredRaw).d ?? {}) : {};
+  const fredP   = await _coreMsDash(kv, { kvSafe: true });
+  const fred    = fredP ? (fredP.d ?? {}) : {};
   const hist    = async k => {
-    const raw = await kv.get(`fredhistory_series_${k}`).catch(() => null);
-    return raw ? JSON.parse(raw) : null;          // [{date, value}] ascending
+    return _coreMsRead(kv, k, { kvSafe: true });   // [{date, value}] ascending (core macro-series: same read, same parse)
   };
   // % / absolute change over the last n observations of a fredhistory series
   const lastChange = (pts, n, pctChange) => {
@@ -26848,9 +26891,8 @@ app.post('/api/range-line-bot/refresh-confluence', (_req, res) => {
 });
 app.get('/api/range-line-bot/confluence', async (_req, res) => {
   try {
-    const raw = await kv.get('range_line_confluence');
-    if (!raw) return res.status(404).json({ ok: false, error: 'No confluence artifact yet — POST /api/range-line-bot/refresh-confluence (needs M1 data)' });
-    const parsed = JSON.parse(raw);
+    const parsed = await _coreIlArtifact(kv);   // core read (js/core/intradayLevels.js), same parse
+    if (!parsed) return res.status(404).json({ ok: false, error: 'No confluence artifact yet — POST /api/range-line-bot/refresh-confluence (needs M1 data)' });
     res.json({ ok: true, confluence: parsed?.data ?? parsed, timestamp: parsed?.timestamp ?? null });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -26879,9 +26921,9 @@ svcInterval('rangeLineConfluence', () => {
 app.get('/api/range-line-bot/zones', async (req, res) => {
   try {
     const unwrap = raw => { if (!raw) return null; const p = JSON.parse(raw); return p?.data ?? p; };
-    const [status, plan, confluence] = (await Promise.all([
-      kv.get('range_line_bot_status'), kv.get('range_line_bot_plan'), kv.get('range_line_confluence'),
-    ])).map(unwrap);
+    const [[status, plan], confluence] = await Promise.all([
+      Promise.all([kv.get('range_line_bot_status'), kv.get('range_line_bot_plan')]).then(rs => rs.map(unwrap)), _coreIlConfluence(kv),   // confluence: core read, same unwrap
+    ]);
     const confluenceMin = (req.query.confluenceMin != null && req.query.confluenceMin !== '')
       ? parseInt(req.query.confluenceMin) : 2;
     const vm = buildRangeZones({ status, plan, confluence }, {
@@ -27118,9 +27160,8 @@ setTimeout(_confluenceAccumulateTradeLog, 40_000);
 // entered manually (those slots are preserved — only analyser pairs are refreshed).
 async function _rlSnapshotOIFromStore() {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    if (!raw) return 0;
-    const oiStore = JSON.parse(raw).data ?? JSON.parse(raw);
+    const oiStore = await _coreOiRead(kv, { kvSafe: true });   // core read, same parse
+    if (oiStore == null) return 0;
     if (!oiStore || typeof oiStore !== 'object') return 0;
     const day = _rlSessionDate(null);
     // getStrict — same reasoning as the manual-paste route above: this key
@@ -27456,8 +27497,7 @@ setTimeout(_snapshotOIHistory, 50_000);
 // single `oiDeltas` brick — no client re-implementation.
 app.get('/api/oi-history', async (req, res) => {
   try {
-    const raw = await kv.get('oi_history').catch(() => null);
-    const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
     const norm = s => String(s).toLowerCase().replace(/[/_]/g, '');
     const latestDelta = (perPair) => {
       const dates = Object.keys(perPair).sort();
@@ -27498,8 +27538,7 @@ app.get('/api/options-history', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const data = await _mbCached('optionshistory', 1, async () => {
-      const raw = await kv.get('oi_history').catch(() => null);
-      const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
       const wk = d => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay());
       const markets = {};
       for (const [pair, per] of Object.entries(hist)) {
@@ -28167,9 +28206,8 @@ setTimeout(() => _refreshOIVolBotZones(), 90_000);
 // Own plan (`oi_conf_bot_zones`), config (`oi_conf_bot_config`), bot and MAGIC; paper by default. A forward experiment, not a validated edge.
 async function _refreshOIConfBotZones() {
   try {
-    const [oiRaw, cfgRaw] = await Promise.all([kv.get('oi_store').catch(() => null), kv.get('oi_conf_bot_config').catch(() => null)]);
-    if (!oiRaw || !forecastState.latest) return 0;
-    const store = JSON.parse(oiRaw).data ?? JSON.parse(oiRaw);
+    const [store, cfgRaw] = await Promise.all([_coreOiRead(kv, { kvSafe: true }), kv.get('oi_conf_bot_config').catch(() => null)]);   // core read, same parse
+    if (store == null || !forecastState.latest) return 0;
     const saved = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
     const cfg = { ...OI_CONF_DEFAULTS, ...saved };
     const want = new Set((cfg.pairs || []).map(x => String(x).toLowerCase()));
@@ -30787,8 +30825,7 @@ app.get('/api/oi-today', async (req, res) => {
 
 app.get('/api/oi-levels', async (_req, res) => {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
     const byInstrument = {};
     // Today's options-implied move per instrument (js/ivMetrics.js impliedDayMove) — a few
     // numbers each, so vol-forecast-v3's cards can show it beside the O-C row without
@@ -32332,7 +32369,7 @@ async function _dbpGather(issueMs, engineRec, { markets = _DBP_MARKETS, m5From =
   let calendar = null;
   try { const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }); calendar = { ok: r.ok !== false, events: r.events ?? [], source: r.source ?? 'ForexFactory', error: r.error ?? null, coversFrom: _dbpWeekStart(date) }; status.calendar = calendar.ok ? `ok (${calendar.events.length} events)` : `error: ${calendar.error}`; }
   catch (e) { calendar = { ok: false, error: e.message }; status.calendar = `error: ${e.message}`; }
-  try { const raw = await kv.get(`vol_forecast_${date}`); const fc = raw ? JSON.parse(raw).instruments ?? {} : {}; for (const m of markets) { const k = Object.keys(fc).find(x => x.toUpperCase() === m); if (k) vol[m] = fc[k]; } status.vol = raw ? `ok (${Object.keys(vol).length})` : `no vol_forecast_${date}`; }
+  try { const raw = await _coreVfDay(kv, date); const fc = raw ? raw.instruments ?? {} : {}; for (const m of markets) { const k = Object.keys(fc).find(x => x.toUpperCase() === m); if (k) vol[m] = fc[k]; } status.vol = raw ? `ok (${Object.keys(vol).length})` : `no vol_forecast_${date}`; }
   catch (e) { status.vol = `error: ${e.message}`; }
   const errs = [];
   // 2026-11-18: the first stored issue lost 20 of 52 pulls to OANDA 504s (blank structure on 9 markets), so each pull
@@ -33595,8 +33632,8 @@ async function _fcardTick() {
   for (let k = 0; k <= 5; k++) {
     const ds = _fcardDate(now.date, -k);
     if (store.days[ds] || (ds === now.date && now.hour < 22.25)) continue;
-    const raw = await kv.get(`vol_forecast_${ds}`).catch(() => null);
-    if (raw) todo.push([ds, JSON.parse(raw)]);
+    const fcP = await _coreVfDay(kv, ds, { kvSafe: true });
+    if (fcP) todo.push([ds, fcP]);
   }
   if (todo.length) {
     const barsByName = {};
@@ -33608,8 +33645,8 @@ async function _fcardTick() {
       // 3. the week, scored on its Friday session
       if (new Date(`${ds}T12:00:00Z`).getUTCDay() === 5) {
         const monday = _fcardDate(ds, -4);
-        const mraw = store.weeks[monday] ? null : await kv.get(`vol_forecast_${monday}`).catch(() => null);
-        if (mraw) store.weeks[monday] = scoreWeek({ dates: [0, 1, 2, 3, 4].map(i => _fcardDate(monday, i)), forecast: JSON.parse(mraw), barsByName });
+        const mfc = store.weeks[monday] ? null : await _coreVfDay(kv, monday, { kvSafe: true });
+        if (mfc) store.weeks[monday] = scoreWeek({ dates: [0, 1, 2, 3, 4].map(i => _fcardDate(monday, i)), forecast: mfc, barsByName });
       }
     }
     dirty = true;
@@ -33829,7 +33866,7 @@ async function _faTag(sc, A) {
   const bars = {};
   for (const date of todo) {
     let fc = null;
-    try { fc = JSON.parse(await kv.get(`vol_forecast_${date}`) || 'null'); } catch { /* no archive -> event unknown */ }
+    try { fc = await _coreVfDay(kv, date); } catch { /* no archive -> event unknown */ }
     const T = (A.tags[date] ??= {});
     for (const inst of Object.keys(sc.days[date] ?? {})) {
       if (T[inst]) continue;
@@ -34168,8 +34205,7 @@ app.get('/api/oi-profile/export', async (req, res) => {
     const wantRaw = String(req.query.pair || '').split(',').map(s => s.trim()).filter(Boolean);
     const wantCore = (wantRaw[0] || '').toLowerCase() === 'core';   // pair=core: FX + gold + indices, no commodities (all other pair= values behave as before)
     if (!wantCore) {
-      const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-      const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+      const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
       for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     }
     const windowSig = Math.min(5, Math.max(1.5, parseFloat(req.query.window) || 3));   // ±N one-day σ around price
@@ -34254,8 +34290,7 @@ app.get('/api/oi-tiers/export', async (req, res) => {
   try {
     if (!forecastState.ohlcCache || !Object.keys(forecastState.ohlcCache).length) { try { await ensureOhlcCache(); } catch { /* CZ legs just absent */ } }
     const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
-    const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-    const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+    const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
     for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     const terms = String(req.query.terms || '') === 'futures' ? 'futures' : 'spot';
     const mode = String(req.query.mode || '') === 'today' ? 'today' : 'full';
@@ -34373,8 +34408,7 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
       // Commodities (oi_store_cmdty, the secondary pull) join the export; the indicator
       // draws each block only on its own chart (XAGUSD, CORNUSD, ...). `?cmdty=0` leaves them out.
       if (String(req.query.cmdty || '') !== '0') {
-        const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-        const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+        const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
         for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
       }
       // '?src=cboe' (the export's Cboe tick): the index pairs take their walls / max pain /
@@ -34496,9 +34530,9 @@ app.get('/api/vol-forecast/session', async (req, res) => {
   if (date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
     try {
-      const raw = await kv.get(`vol_session_${date}`);
-      if (!raw) return res.status(404).json({ ok: false, error: `No session data for ${date}` });
-      return res.json({ ok: true, date, ...JSON.parse(raw) });
+      const sess = await _coreVfSession(kv, date);
+      if (!sess) return res.status(404).json({ ok: false, error: `No session data for ${date}` });
+      return res.json({ ok: true, date, ...sess });
     } catch (e) {
       return res.status(500).json({ ok: false, error: e.message });
     }
@@ -34544,7 +34578,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
       _fetchSpreads(VOL_INSTRUMENTS.map(i => i.oandaInstrument)).catch(() => ({ ok: false, pairs: {} })),
       getSessionStatus().catch(() => null),
       _getCvol().catch(() => null),
-      kv.get('oi_store').catch(() => null),
+      _coreOiRead(kv, { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
       kv.get(_RATE_DIFF_KV).catch(() => null),
     ]);
 
@@ -34554,7 +34588,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
     // entry and the SAME normalised-key match _injectServerContext already
     // uses for the AI-analysis prompt, rather than a second lookup convention.
     let oiStore = {};
-    try { if (oiStoreRaw) oiStore = JSON.parse(oiStoreRaw).data ?? JSON.parse(oiStoreRaw); } catch { /* degrades to empty */ }
+    if (oiStoreRaw) oiStore = oiStoreRaw;   // already parsed by the core read (null on any failure: degrades to empty, as before)
     const _normPair = x => String(x).toLowerCase().replace(/[/_]/g, '');
     const oiKeys = Object.keys(oiStore);
 
@@ -34738,9 +34772,9 @@ app.get('/api/vol-forecast/live/export', async (_req, res) => {
 // GET /api/vol-forecast/archive
 app.get('/api/vol-forecast/archive', async (_req, res) => {
   try {
-    const raw = await kv.get('vol_forecast_index');
-    if (!raw) return res.json({ ok: true, entries: [] });
-    res.json({ ok: true, entries: JSON.parse(raw) });
+    const idxP = await _coreVfIndex(kv);
+    if (!idxP) return res.json({ ok: true, entries: [] });
+    res.json({ ok: true, entries: idxP });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34748,13 +34782,14 @@ app.get('/api/vol-forecast/archive', async (_req, res) => {
 
 // Archive — retrieve a stored daily forecast from KV by date (path param).
 // GET /api/vol-forecast/archive/:date  (date = YYYY-MM-DD)
-app.get('/api/vol-forecast/archive/:date', async (req, res) => {
+app.get('/api/vol-forecast/archive/:date', async (req, res, next) => {
+  if (req.params.date === 'bulk-export') return next();   // FIX 2026-12-04: this route was registered first and swallowed /archive/bulk-export (400 'date must be YYYY-MM-DD')
   try {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const raw = await kv.get(`vol_forecast_${date}`);
-    if (!raw) return res.status(404).json({ ok: false, error: `No forecast found for ${date}` });
-    res.json(JSON.parse(raw));
+    const fcP = await _coreVfDay(kv, date);
+    if (!fcP) return res.status(404).json({ ok: false, error: `No forecast found for ${date}` });
+    res.json(fcP);
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34768,9 +34803,9 @@ app.get('/api/vol-forecast/by-date', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Provide ?date=YYYY-MM-DD' });
   }
   try {
-    const raw = await kv.get(`vol_forecast_${date}`);
-    if (!raw) return res.status(404).json({ ok: false, error: `No forecast stored for ${date}` });
-    res.json(JSON.parse(raw));
+    const fcP = await _coreVfDay(kv, date);
+    if (!fcP) return res.status(404).json({ ok: false, error: `No forecast stored for ${date}` });
+    res.json(fcP);
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34782,9 +34817,9 @@ app.get('/api/vol-forecast/archive/:date/export', async (req, res) => {
   try {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).type('text/plain').send('date must be YYYY-MM-DD');
-    const raw = await kv.get(`vol_forecast_${date}`);
-    if (!raw) return res.status(404).type('text/plain').send(`No forecast found for ${date}`);
-    res.type('text/plain').send(_fmtForecastText(JSON.parse(raw)));
+    const fcP = await _coreVfDay(kv, date);
+    if (!fcP) return res.status(404).type('text/plain').send(`No forecast found for ${date}`);
+    res.type('text/plain').send(_fmtForecastText(fcP));
   } catch (e) {
     res.status(500).type('text/plain').send(`Error: ${e.message}`);
   }
@@ -34794,15 +34829,14 @@ app.get('/api/vol-forecast/archive/:date/export', async (req, res) => {
 // GET /api/vol-forecast/archive/bulk-export
 app.get('/api/vol-forecast/archive/bulk-export', async (_req, res) => {
   try {
-    const raw = await kv.get('vol_forecast_index');
-    if (!raw) return res.type('text/plain').send('No archive index found.');
-    const index = JSON.parse(raw);
+    const index = await _coreVfIndex(kv);
+    if (!index) return res.type('text/plain').send('No archive index found.');
     const parts = [];
     for (const entry of index) {
-      const dr = await kv.get(`vol_forecast_${entry.date}`).catch(() => null);
+      const dr = await _coreVfDay(kv, entry.date, { kvSafe: true });   // core read (bad JSON fails the route, as the parse below did)
       if (!dr) continue;
       parts.push(`${'═'.repeat(60)}\n  ${entry.date}\n${'═'.repeat(60)}`);
-      parts.push(_fmtForecastText(JSON.parse(dr)));
+      parts.push(_fmtForecastText(dr));
     }
     res.type('text/plain').send(parts.join('\n\n'));
   } catch (e) {
@@ -34821,8 +34855,7 @@ app.post('/api/vol-forecast/reference/:date', async (req, res) => {
     if (!text) return res.status(400).json({ ok: false, error: 'body.text required' });
     await kv.put(`vol_reference_${date}`, JSON.stringify({ date, text, saved_at: new Date().toISOString() }));
     // Add to reference index
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const idx = idxRaw ? JSON.parse(idxRaw) : [];
+    const idx = (await _coreVfRefIndex(kv, { kvSafe: true })) ?? [];
     if (!idx.find(e => e.date === date)) { idx.unshift({ date }); if (idx.length > 120) idx.pop(); }
     await kv.put('vol_reference_index', JSON.stringify(idx));
     res.json({ ok: true, date });
@@ -34836,9 +34869,9 @@ app.get('/api/vol-forecast/reference/:date', async (req, res) => {
   try {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const raw = await kv.get(`vol_reference_${date}`);
-    if (!raw) return res.status(404).json({ ok: false, error: `No reference data for ${date}` });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const ref = await _coreVfRef(kv, date);
+    if (!ref) return res.status(404).json({ ok: false, error: `No reference data for ${date}` });
+    res.json({ ok: true, ...ref });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34851,13 +34884,13 @@ app.get('/api/vol-forecast/reference/:date', async (req, res) => {
 // runs on local price history; only COG's values need to come from KV).
 app.get('/api/vol-forecast/reference-dump', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     const ref = {};
     for (const d of dates) {
-      const raw = await kv.get(`vol_reference_${d}`).catch(() => null);
-      if (!raw) continue;
-      try { ref[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { ref[d] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     res.json({ ok: true, dates: Object.keys(ref).length, ref });
   } catch (e) {
@@ -34883,13 +34916,13 @@ const _OVL_LAMBDAS = [0, 0.25, 0.5, 0.75, 1.0];
 app.get('/api/cog-overlay-test', async (_req, res) => {
   if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not configured' });
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     if (!dates.length) return res.json({ ok: true, dates: 0, note: 'No COG reference data stored.' });
     const cogByDate = {};
     for (const d of dates) {
-      const raw = await kv.get(`vol_reference_${d}`).catch(() => null);
-      if (raw) { try { cogByDate[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip */ } }
+      const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true });
+      if (rec) { try { cogByDate[d] = _parseExportText(rec.text); } catch { /* skip */ } }
     }
     // Per-instrument CC-HV(20) + vol-momentum(10/60) from London-aligned D1, session-
     // dated with the +1 evening rule so keys line up with the reference/archive dates.
@@ -34918,9 +34951,9 @@ app.get('/api/cog-overlay-test', async (_req, res) => {
     const acc = {}, rows = [];
     for (const d of dates) {
       const cog = cogByDate[d]; if (!cog) continue;
-      const ourRaw = await kv.get(`vol_forecast_${d}`).catch(() => null);
-      if (!ourRaw) continue;
-      let ours; try { ours = JSON.parse(ourRaw).instruments || {}; } catch { continue; }
+      const ourFcP = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true });
+      if (!ourFcP) continue;
+      let ours; try { ours = ourFcP.instruments || {}; } catch { continue; }
       const ourUC = {}; for (const k of Object.keys(ours)) ourUC[k.toUpperCase()] = ours[k];
       for (const it of _OVL_INST) {
         const c = cog[it.name], o = ourUC[it.name], sig = sigMaps[it.name]?.[d];
@@ -34971,22 +35004,22 @@ app.get('/api/cog-overlay-test', async (_req, res) => {
 // day-of-week weight; a consistent Mon<1, Wed/Thu>1 tilt across metrics ⇒ he does.
 app.get('/api/cog-dow', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     if (!dates.length) return res.json({ ok: true, dates: 0, note: 'No COG reference data stored yet.' });
     const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const METRICS = [['vol', 'vol_annual'], ['hl_med', 'hl_median'], ['hl_75', 'hl_75'], ['oc_med', 'oc_median'], ['oc_75', 'oc_75']];
     const rows = [];   // { metric, wd, inst, r }
     let matchedDates = 0;
     for (const d of dates) {
-      const [refRaw, ourRaw] = await Promise.all([
-        kv.get(`vol_reference_${d}`).catch(() => null),
-        kv.get(`vol_forecast_${d}`).catch(() => null),
+      const [refRec, ourRaw] = await Promise.all([
+        _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true }),
+        _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }),
       ]);
-      if (!refRaw || !ourRaw) continue;
+      if (!refRec || !ourRaw) continue;
       let cog, ours;
-      try { cog = _parseExportText(JSON.parse(refRaw).text); } catch { continue; }
-      try { ours = JSON.parse(ourRaw).instruments || {}; } catch { continue; }
+      try { cog = _parseExportText(refRec.text); } catch { continue; }
+      try { ours = ourRaw.instruments || {}; } catch { continue; }
       const ourUC = {}; for (const k of Object.keys(ours)) ourUC[k.toUpperCase()] = ours[k];
       const wd = new Date(d + 'T00:00:00Z').getUTCDay();
       if (wd < 1 || wd > 5) continue;
@@ -35062,15 +35095,15 @@ async function _fetchOandaM5(sym, fromSec, toSec) {
 app.get('/api/cog-level-poc', async (_req, res) => {
   try {
     // 1. COG reference dates (newest first, from the index).
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean) : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean) : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, results: [], note: 'No COG reference data stored yet (paste some on vol-forecast → Ref Data).' });
     // 2. Parse each stored COG export into per-instrument levels.
     const cogByDate = {};
     for (const date of dates) {
-      const raw = await kv.get(`vol_reference_${date}`).catch(() => null);
-      if (!raw) continue;
-      try { cogByDate[date] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, date, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { cogByDate[date] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     const _cog = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of _COG_ALIASES[name]) if (rec[a]) return rec[a]; return null; };
     // 3. Per pair: fetch OANDA M5 for the COG date range (the parquet lags weeks),
@@ -35172,14 +35205,14 @@ async function _fetchOandaD1Aligned(sym, count, tz, hour) {
 // his levels from his own vol × the back-solved COG constants. Railway only (KV + OANDA).
 app.get('/api/cog-reverse-engineer', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean) : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean) : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, results: [], note: 'No COG reference data stored yet.' });
     const cogByDate = {};
     for (const date of dates) {
-      const raw = await kv.get(`vol_reference_${date}`).catch(() => null);
-      if (!raw) continue;
-      try { cogByDate[date] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, date, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { cogByDate[date] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     const _cog = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of _COG_ALIASES[name]) if (rec[a]) return rec[a]; return null; };
     const PAIRS = [{ name: 'EURUSD', sym: 'EUR_USD', cls: 'fx' }, { name: 'NQ', sym: 'NAS100_USD', cls: 'index' }, { name: 'GOLD', sym: 'XAU_USD', cls: 'commodity' }];
@@ -35261,15 +35294,12 @@ app.get('/api/vol-forecast/compare/:date', async (req, res) => {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
 
-    const [ourRaw, refRaw] = await Promise.all([
-      kv.get(`vol_forecast_${date}`).catch(() => null),
-      kv.get(`vol_reference_${date}`).catch(() => null),
+    const [ourFc, refData] = await Promise.all([
+      _coreVfDay(kv, date, { kvSafe: true }),   // core reads; bad JSON throws to the 500 below, as the parse here did
+      _coreVfRef(kv, date, { kvSafe: true }),
     ]);
 
-    if (!ourRaw && !refRaw) return res.status(404).json({ ok: false, error: `No data found for ${date}` });
-
-    const ourFc   = ourRaw ? JSON.parse(ourRaw) : null;
-    const refData = refRaw ? JSON.parse(refRaw) : null;
+    if (!ourFc && !refData) return res.status(404).json({ ok: false, error: `No data found for ${date}` });
     const refInst = refData ? _parseExportText(refData.text) : {};
 
     // Compute shadow estimators from cached OHLC bars (populated by runVolForecast).
@@ -35416,9 +35446,9 @@ app.get('/api/vol-forecast/audit/:date?', async (req, res) => {
   try {
     const date = req.params.date ?? new Date().toISOString().split('T')[0];
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const raw = await kv.get(`vol_session_${date}`);
-    if (!raw) return res.status(404).json({ ok: false, error: `No session audit found for ${date}` });
-    res.json({ ok: true, date, ...JSON.parse(raw) });
+    const sess = await _coreVfSession(kv, date);
+    if (!sess) return res.status(404).json({ ok: false, error: `No session audit found for ${date}` });
+    res.json({ ok: true, date, ...sess });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -35755,13 +35785,13 @@ app.get('/api/vol-forecast/weekly/export', async (_req, res) => {
 app.get('/api/vol-forecast/levels-history', async (req, res) => {
   try {
     const days   = Math.min(365, Math.max(7, parseInt(req.query.days ?? 90)));
-    const idxRaw = await kv.get('vol_forecast_index');
-    if (!idxRaw) return res.json({ ok: true, sessions: 0, instruments: {} });
+    const idxP = await _coreVfIndex(kv);
+    if (!idxP) return res.json({ ok: true, sessions: 0, instruments: {} });
 
-    const idx    = JSON.parse(idxRaw).slice(0, days);
+    const idx    = idxP.slice(0, days);
     const audits = await Promise.all(
-      idx.map(e => kv.get(`vol_session_${e.date}`)
-        .then(r => r ? { date: e.date, d: JSON.parse(r) } : null)
+      idx.map(e => _coreVfSession(kv, e.date)
+        .then(d => d ? { date: e.date, d } : null)
         .catch(() => null))
     );
     const valid = audits.filter(Boolean);
@@ -35896,7 +35926,7 @@ async function _computeEventImpact() {
   // Gather session audits from KV that overlap with event dates
   const eventDates = [...eventsByDate.keys()];
   const audits = await Promise.all(
-    eventDates.map(d => kv.get(`vol_session_${d}`).then(r => r ? { date: d, data: JSON.parse(r) } : null).catch(() => null))
+    eventDates.map(d => _coreVfSession(kv, d).then(r => r ? { date: d, data: r } : null).catch(() => null))
   );
 
   // Per event type, per instrument: collect expansion ratios
@@ -35956,18 +35986,17 @@ app.post('/api/vol-forecast/event-impact/refresh', async (_req, res) => {
 app.get('/api/vol-forecast/hit-rates', async (_req, res) => {
   try {
     if (isHitRatesComputing()) return res.status(202).json({ ok: false, status: 'computing', message: 'Computation in progress — check back in a few minutes.' });
-    const raw = await kv.get('vol_hit_rates');
-    if (!raw) return res.status(404).json({ ok: false, error: 'Not yet computed — POST /api/vol-forecast/hit-rates/compute to start.' });
-    res.json(JSON.parse(raw));
+    const hr = await _coreVfHit(kv);
+    if (!hr) return res.status(404).json({ ok: false, error: 'Not yet computed — POST /api/vol-forecast/hit-rates/compute to start.' });
+    res.json(hr);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // TXT export of per-day hit log — same ──── NAME ──── style as forecast exports
 app.get('/api/vol-forecast/hit-rates/export.txt', async (_req, res) => {
   try {
-    const raw = await kv.get('vol_hit_rates');
-    if (!raw) return res.status(404).type('text/plain').send('Not yet computed — run ↻ Compute first.');
-    const data = JSON.parse(raw);
+    const data = await _coreVfHit(kv);
+    if (!data) return res.status(404).type('text/plain').send('Not yet computed — run ↻ Compute first.');
     const LVLS = ['oh_med','oh_75','ol_med','ol_75','hl_med','hl_75'];
     const LBL  = { oh_med:'↑ Upper (med)', oh_75:'↑ Upper (75th)', ol_med:'↓ Lower (med)', ol_75:'↓ Lower (75th)', hl_med:'↔ Range  (med)', hl_75:'↔ Range  (75th)' };
     const LW   = 32;
@@ -36010,8 +36039,8 @@ app.post('/api/vol-forecast/hit-rates/compute', async (req, res) => {
   // Load existing data for incremental extension
   let existingData = null;
   try {
-    const raw = await kv.get('vol_hit_rates');
-    if (raw) existingData = JSON.parse(raw);
+    const hr = await _coreVfHit(kv);
+    if (hr) existingData = hr;
   } catch {}
   const mode = existingData ? 'incremental (extending existing data)' : 'full';
   res.json({ ok: true, message: `Computing hit rates over ${days} days — ${mode} — takes 5–10 min. GET /api/vol-forecast/hit-rates when done.` });
@@ -36075,8 +36104,8 @@ async function computeDailyBrief() {
   // Hit rates from KV (optional)
   let hitRates = null;
   try {
-    const raw = await kv.get('vol_hit_rates');
-    if (raw) hitRates = JSON.parse(raw);
+    const hr = await _coreVfHit(kv);
+    if (hr) hitRates = hr;
   } catch {}
 
   // Live prices from Oanda (optional)
@@ -38620,7 +38649,7 @@ const levelScenarioShadow = createLevelScenarioShadow({
   putJSON: (k, v) => (_ipsWrites ? _r2PutJSON(k, v) : Promise.resolve(false)),
   fetchM1: (inst, from, to) => fetchOandaCandleRange(inst, 'M1', from, to),
   getForecast: () => forecastState.latest,
-  getConfluence: async () => { const raw = await kv.get('range_line_confluence'); const p = raw ? JSON.parse(raw) : null; return p?.data ?? p; },
+  getConfluence: () => _coreIlConfluence(kv),   // core read (js/core/intradayLevels.js): same parse and unwrap
   instruments: VOL_INSTRUMENTS,
   codeCommit: process.env.RAILWAY_GIT_COMMIT_SHA ?? null,
 });
@@ -41337,7 +41366,7 @@ async function _rrxVix() {   // the VIX close before each release: the regime, r
   if (_rrx0.vix.pts && Date.now() - _rrx0.vix.at < 6 * 3600e3) return _rrx0.vix.pts;
   let pts = null;
   try { pts = await _deepFredSeries('vix'); } catch { /* fall back below */ }
-  if (!pts?.length) { try { const raw = await kv.get('fredhistory_series_vix'); pts = raw ? JSON.parse(raw) : null; } catch { /* no regime */ } }
+  if (!pts?.length) { try { pts = await _coreMsRead(kv, 'vix'); } catch { /* no regime */ } }
   if (!pts?.length) { try { pts = await _fredCsv('VIXCLS'); } catch { pts = null; } }
   _rrx0.vix = { at: Date.now(), pts: pts?.length ? pts : _rrx0.vix.pts };
   return _rrx0.vix.pts;
@@ -42179,13 +42208,13 @@ app.get('/api/vol-forecast/cog-window-review', async (req, res) => {
   try {
     const WINDOWS = [10, 14, 20, 30];
     const names = req.query.inst ? String(req.query.inst).split(',').map(s => s.trim().toUpperCase()).filter(Boolean) : ['NQ'];
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? [...new Set(JSON.parse(idxRaw).map(e => e.date).filter(Boolean))].sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? [...new Set(idxP.map(e => e.date).filter(Boolean))].sort() : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, note: 'No COG reference data stored yet (paste some on vol-forecast → Ref Data).' });
     if (!process.env.OANDA_KEY) return res.status(500).json({ ok: false, error: 'OANDA_KEY not set — window review needs OANDA M5' });
     // COG's published vol per date (from the parsed export).
     const cogByDate = {};
-    for (const d of dates) { const raw = await kv.get(`vol_reference_${d}`).catch(() => null); if (raw) { try { cogByDate[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ } } }
+    for (const d of dates) { const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true }); if (rec) { try { cogByDate[d] = _parseExportText(rec.text); } catch { /* skip malformed */ } } }
     const cogVol = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of (_COG_ALIASES[name] || [name])) if (rec[a]?.vol > 0) return rec[a].vol; return null; };
     const fromSec = Math.floor(new Date(dates[0] + 'T00:00:00Z').getTime() / 1000) - 75 * 86400;   // ≥30 trading days of history before the first COG date
     const toSec   = Math.floor(new Date(dates.at(-1) + 'T00:00:00Z').getTime() / 1000) + 2 * 86400;
@@ -42716,8 +42745,8 @@ app.post('/api/expected-moves/run', express.json({ limit: '256kb' }), (req, res)
 
       let oiStore = {};
       try {
-        const raw = await kv.get('oi_store');
-        if (raw) { const parsed = JSON.parse(raw); oiStore = parsed.data ?? parsed ?? {}; }
+        const oiP = await _coreOiRead(kv);   // core read, same parse
+        if (oiP) oiStore = oiP;
       } catch { /* OI data is optional context — never fail the job for it */ }
 
       const lookbackDays = gran === 'M5' ? 70 : 260;
@@ -47609,9 +47638,7 @@ let _tdeMacroHist = null, _tdeMacroHistAt = 0;
 async function _tdeMacroHistory() {
   if (_tdeMacroHist && Date.now() - _tdeMacroHistAt < 10 * 60_000) return _tdeMacroHist;
   try {
-    const [vixRaw, hyRaw] = await Promise.all([
-      kv.get('fredhistory_series_vix'), kv.get('fredhistory_series_hy'),
-    ]);
+    const [vixRaw, hyRaw] = await Promise.all([_coreMsRead(kv, 'vix'), _coreMsRead(kv, 'hy')]);   // core macro-series read; the parse below is unchanged
     const parse = raw => { const d = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(d) ? d : (d?.data ?? null); };
     const vix = parse(vixRaw), hy = parse(hyRaw);
     _tdeMacroHist = vix?.length && hy?.length ? { vix, hy } : null;
@@ -47665,9 +47692,7 @@ let _tdeOiStore = null, _tdeOiStoreAt = 0;
 async function _tdeOiStoreCached() {
   if (_tdeOiStore && Date.now() - _tdeOiStoreAt < 10 * 60_000) return _tdeOiStore;
   try {
-    const raw = await kv.get('oi_store');
-    const parsed = raw ? JSON.parse(raw) : null;
-    _tdeOiStore = parsed ? (parsed.data ?? parsed) : {};
+    _tdeOiStore = (await _coreOiRead(kv)) ?? {};   // core read, same parse
   } catch (e) {
     console.warn('[trade-decision] OI store read failed (fail-neutral):', e.message ?? e);
     _tdeOiStore = {};
@@ -47682,9 +47707,7 @@ let _tdeOiHistoryCache = null, _tdeOiHistoryCacheAt = 0;
 async function _tdeOiHistoryCached() {
   if (_tdeOiHistoryCache && Date.now() - _tdeOiHistoryCacheAt < 10 * 60_000) return _tdeOiHistoryCache;
   try {
-    const raw = await kv.get('oi_history');
-    const parsed = raw ? JSON.parse(raw) : null;
-    _tdeOiHistoryCache = parsed ? (parsed.data ?? parsed) : {};
+    _tdeOiHistoryCache = (await _coreOiReadKey(kv, 'oi_history')) ?? {};   // core read, same parse
   } catch (e) {
     console.warn('[tde-backfill] oi_history read failed (fail-neutral):', e.message ?? e);
     _tdeOiHistoryCache = {};
@@ -48232,8 +48255,7 @@ async function _archiveDaily() {
     try { const d = await _swingMapData(inst); if (d.ok) out.swingWalks++; } catch (e) { out.failed.push(`swing walk ${inst}: ${e.message}`); }
   }
   try {
-    const raw = await kv.get('oi_history');
-    const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const hist = (await _coreOiReadKey(kv, 'oi_history')) ?? {};
     const byDay = {};
     for (const [pair, days] of Object.entries(hist)) for (const [d, v] of Object.entries(days ?? {})) (byDay[d] ??= {})[pair] = v;
     out.oiSummary = (await _archive.backfill('oi_summary', Object.keys(byDay).sort(), async d => byDay[d])).length;
@@ -50431,10 +50453,10 @@ function _sessionStatsAgeMs() {
   await new Promise(r => setTimeout(r, 3 * 60_000));
   if (isHitRatesComputing()) return;
   try {
-    const raw = await kv.get('vol_hit_rates');
+    const hrP = await _coreVfHit(kv);
     let existingData = null;
-    if (raw) {
-      existingData = JSON.parse(raw);
+    if (hrP) {
+      existingData = hrP;
       const age = Date.now() - new Date(existingData.computed_at ?? 0).getTime();
       if (age < 86_400_000) return; // < 1 day old — already current
     }
@@ -50459,8 +50481,7 @@ svcInterval('volDataDaily', async () => {
   _volDataDailyDate = today;
 
   if (!isHitRatesComputing()) {
-    const raw = await kv.get('vol_hit_rates').catch(() => null);
-    const existingData = raw ? JSON.parse(raw) : null;
+    const existingData = await _coreVfHit(kv, { kvSafe: true });
     console.log('[HIT-RATES] Daily incremental refresh…');
     computeHitRates(90, existingData)
       .then(r => kv.put('vol_hit_rates', JSON.stringify(r)))

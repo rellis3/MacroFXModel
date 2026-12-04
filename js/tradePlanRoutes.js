@@ -16,7 +16,7 @@ import { RULE, decisionOf, coinSide, b0Side, buildPlans, scoreSide, summarise } 
 import { marketScore } from './directionScore.js';
 import { costForPair } from './perLineStrategy.js';
 import { oandaCandles, londonDate, midnightOf } from './volStateRoutes.js';
-import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const PREFIX = 'forward/trade_plan/';
 const DL_PREFIX = 'forward/direction_ledger/';
@@ -82,7 +82,7 @@ export function createTradePlan({ store, kv, volState = null, getGr = () => null
 
   /** Build the six rows for session D. Returns { rows, missing } (missing = why the plan cannot be written yet). */
   async function buildRows(D, { preview = false } = {}) {
-    let fc = parse(await kv.get(`vol_forecast_${D}`).catch(() => null));
+    let fc = await readVolDay(kv, D, { kvSafe: true });
     if (!fc?.instruments) { const l = await readLatestForecast(kv).catch(() => null); if (l?.session_date === D) fc = l; }
     if (!fc?.instruments) return { rows: null, missing: `no vol forecast for ${D}` };
     const stress = await fetchLocal('/api/stress-shadow').catch(() => null);

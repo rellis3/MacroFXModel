@@ -78,4 +78,11 @@ console.log('cbPricing core: ok');
   assert.equal(await readFutures(fake(null)), null);
   assert.equal(await readFutures(fake(new Error('kv down'))), null);
   console.log('cbPricing readFutures: ok');
+  const { readMpt } = await import('./cbPricing.js');
+  assert.deepEqual(await readMpt(fake(JSON.stringify({ key: 'mpt', data: { asOf: '2026-12-03' }, timestamp: 1 }))), { asOf: '2026-12-03' });
+  assert.deepEqual(await readMpt(fake(JSON.stringify({ asOf: 'flat' }))), { asOf: 'flat' });
+  assert.equal(await readMpt(fake(null)), null);
+  await assert.rejects(readMpt(fake(new Error('kv down'))));
+  assert.equal(await readMpt(fake(new Error('kv down')), { kvSafe: true }), null);
+  console.log('cbPricing readMpt: ok');
 }

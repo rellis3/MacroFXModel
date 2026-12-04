@@ -41,13 +41,18 @@ export async function readStores(kv, { cmdty = true } = {}) {
   return { store: parse(a), cmdty: parse(b) };
 }
 
-/** The readers' own read of the main store, kept exactly: null when empty, else JSON then .data ?? p; a KV or JSON error throws (each reader's own try decides). */
-export async function readStore(kv, { kvSafe = false } = {}) {   // kvSafe: a failed KV read is null (the readers' .catch(() => null)); bad JSON still throws
-  const raw = await (kvSafe ? kv.get(STORE_KV).catch(() => null) : kv.get(STORE_KV));
+export const HISTORY_KV = 'oi_history';
+export const KEYS = new Set([STORE_KV, CMDTY_KV, HISTORY_KV]);
+/** The readers' own read of an OI key (oi_store, oi_store_cmdty, oi_history), kept exactly: null when empty, else JSON then .data ?? p.
+ *  A KV or JSON error throws (each reader's own try decides); kvSafe: a failed KV read is null (their .catch(() => null)), bad JSON still throws. */
+export async function readKey(kv, key, { kvSafe = false } = {}) {
+  if (!KEYS.has(key)) throw new Error(`core oi: ${key} is not an OI key`);
+  const raw = await (kvSafe ? kv.get(key).catch(() => null) : kv.get(key));
   if (!raw) return null;
   const p = JSON.parse(raw);
   return p.data ?? p;
 }
+export const readStore = (kv, opts) => readKey(kv, STORE_KV, opts);
 
 /** One market's fields, copied unchanged from the store row. */
 export function marketOf(key, v) {
