@@ -29,6 +29,7 @@ import { londonMidnightSec } from './volBacktestEngine.js';
 import { pathEfficiency, touchProbability, amihudIlliquidity } from './volStateEngine.js';
 import { resolveCarryDrift } from './carryDrift.js';
 import { RATE_DIFF_UNIVERSE } from './rateDiffEngine.js';
+import { readIndex as readForecastIndex } from './core/volForecast.js';   // the core read of the forecast archive index
 
 // HAR-RV shadow forecast (challenger σ through the incumbent band math, stored
 // as `f.har` per instrument — purely additive). Kill switch: VOL_FORECAST_HAR=0.
@@ -672,8 +673,7 @@ export async function runVolForecast(targetDate) {
       if (f.stale) continue;   // carried-forward copy of an older session — don't record it as this session's forecast
       indexEntry[sym] = { vol: f.vol_annual, hl_med: f.hl_median, hl_75: f.hl_75, oc_med: f.oc_median, oc_75: f.oc_75 };
     }
-    const rawIdx = await kv.get('vol_forecast_index');
-    const idx    = rawIdx ? JSON.parse(rawIdx) : [];
+    const idx    = (await readForecastIndex(kv)) ?? [];   // core read (js/core/volForecast.js), same parse
     const deduped = [indexEntry, ...idx.filter(e => e.date !== sessionDate)].slice(0, 120);
     await kv.put('vol_forecast_index', JSON.stringify(deduped));
   } catch (err) {
@@ -1077,9 +1077,9 @@ export async function startVolForecastScheduler() {
 
       // Restore history from archive so the history table shows on first page load.
       // Fetch last 5 index entries (most-recent first) that aren't already loaded.
-      const idxRaw = await kv.get('vol_forecast_index');
-      if (idxRaw) {
-        const idx = JSON.parse(idxRaw).slice(0, 5);
+      const idxP = await readForecastIndex(kv);   // core read, same parse
+      if (idxP) {
+        const idx = idxP.slice(0, 5);
         const extra = await Promise.all(
           idx
             .filter(e => e.date !== cached.session_date)

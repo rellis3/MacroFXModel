@@ -44,7 +44,8 @@ import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
-import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
+import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef } from './js/core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -9410,7 +9411,7 @@ app.get('/api/desk-volcheck', async (req, res) => {
     const days = Math.min(Math.max(parseInt(req.query.days, 10) || 60, 10), 120), key = `${inst}|${days}`, hit = _vcCache.get(key);
     if (hit && Date.now() - hit.at < 60 * 60_000) return res.json(hit.data);
     const today = _dpLondonDate(Date.now()), from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-    const idx = JSON.parse((await kv.get('vol_forecast_index').catch(() => null)) ?? '[]');
+    const idx = (await _coreVfIndex(kv, { kvSafe: true })) ?? [];
     const dates = [...new Set(idx.map(e => e.date))].filter(d => d && d >= from && d < today).sort();
     const forecasts = {};
     // the archived days are read in parallel (one at a time took ~14 s for 90 days and the terminal gave up waiting)
@@ -19710,8 +19711,7 @@ app.get('/api/vol-forecast/archive/range', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'from & to required as YYYY-MM-DD' });
   }
   try {
-    const raw = await kv.get('vol_forecast_index');
-    const entries = raw ? JSON.parse(raw) : [];
+    const entries = (await _coreVfIndex(kv)) ?? [];
     const dates = entries.map(e => e.date).filter(d => d && d >= from && d <= to).sort();
     const days = {};
     for (const d of dates) {
@@ -34752,9 +34752,9 @@ app.get('/api/vol-forecast/live/export', async (_req, res) => {
 // GET /api/vol-forecast/archive
 app.get('/api/vol-forecast/archive', async (_req, res) => {
   try {
-    const raw = await kv.get('vol_forecast_index');
-    if (!raw) return res.json({ ok: true, entries: [] });
-    res.json({ ok: true, entries: JSON.parse(raw) });
+    const idxP = await _coreVfIndex(kv);
+    if (!idxP) return res.json({ ok: true, entries: [] });
+    res.json({ ok: true, entries: idxP });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34808,9 +34808,8 @@ app.get('/api/vol-forecast/archive/:date/export', async (req, res) => {
 // GET /api/vol-forecast/archive/bulk-export
 app.get('/api/vol-forecast/archive/bulk-export', async (_req, res) => {
   try {
-    const raw = await kv.get('vol_forecast_index');
-    if (!raw) return res.type('text/plain').send('No archive index found.');
-    const index = JSON.parse(raw);
+    const index = await _coreVfIndex(kv);
+    if (!index) return res.type('text/plain').send('No archive index found.');
     const parts = [];
     for (const entry of index) {
       const dr = await kv.get(`vol_forecast_${entry.date}`).catch(() => null);
@@ -34835,8 +34834,7 @@ app.post('/api/vol-forecast/reference/:date', async (req, res) => {
     if (!text) return res.status(400).json({ ok: false, error: 'body.text required' });
     await kv.put(`vol_reference_${date}`, JSON.stringify({ date, text, saved_at: new Date().toISOString() }));
     // Add to reference index
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const idx = idxRaw ? JSON.parse(idxRaw) : [];
+    const idx = (await _coreVfRefIndex(kv, { kvSafe: true })) ?? [];
     if (!idx.find(e => e.date === date)) { idx.unshift({ date }); if (idx.length > 120) idx.pop(); }
     await kv.put('vol_reference_index', JSON.stringify(idx));
     res.json({ ok: true, date });
@@ -34850,9 +34848,9 @@ app.get('/api/vol-forecast/reference/:date', async (req, res) => {
   try {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
-    const raw = await kv.get(`vol_reference_${date}`);
-    if (!raw) return res.status(404).json({ ok: false, error: `No reference data for ${date}` });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const ref = await _coreVfRef(kv, date);
+    if (!ref) return res.status(404).json({ ok: false, error: `No reference data for ${date}` });
+    res.json({ ok: true, ...ref });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -34865,13 +34863,13 @@ app.get('/api/vol-forecast/reference/:date', async (req, res) => {
 // runs on local price history; only COG's values need to come from KV).
 app.get('/api/vol-forecast/reference-dump', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     const ref = {};
     for (const d of dates) {
-      const raw = await kv.get(`vol_reference_${d}`).catch(() => null);
-      if (!raw) continue;
-      try { ref[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { ref[d] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     res.json({ ok: true, dates: Object.keys(ref).length, ref });
   } catch (e) {
@@ -34897,13 +34895,13 @@ const _OVL_LAMBDAS = [0, 0.25, 0.5, 0.75, 1.0];
 app.get('/api/cog-overlay-test', async (_req, res) => {
   if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not configured' });
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     if (!dates.length) return res.json({ ok: true, dates: 0, note: 'No COG reference data stored.' });
     const cogByDate = {};
     for (const d of dates) {
-      const raw = await kv.get(`vol_reference_${d}`).catch(() => null);
-      if (raw) { try { cogByDate[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip */ } }
+      const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true });
+      if (rec) { try { cogByDate[d] = _parseExportText(rec.text); } catch { /* skip */ } }
     }
     // Per-instrument CC-HV(20) + vol-momentum(10/60) from London-aligned D1, session-
     // dated with the +1 evening rule so keys line up with the reference/archive dates.
@@ -34985,21 +34983,21 @@ app.get('/api/cog-overlay-test', async (_req, res) => {
 // day-of-week weight; a consistent Mon<1, Wed/Thu>1 tilt across metrics ⇒ he does.
 app.get('/api/cog-dow', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean).sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean).sort() : [];
     if (!dates.length) return res.json({ ok: true, dates: 0, note: 'No COG reference data stored yet.' });
     const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const METRICS = [['vol', 'vol_annual'], ['hl_med', 'hl_median'], ['hl_75', 'hl_75'], ['oc_med', 'oc_median'], ['oc_75', 'oc_75']];
     const rows = [];   // { metric, wd, inst, r }
     let matchedDates = 0;
     for (const d of dates) {
-      const [refRaw, ourRaw] = await Promise.all([
-        kv.get(`vol_reference_${d}`).catch(() => null),
+      const [refRec, ourRaw] = await Promise.all([
+        _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true }),
         kv.get(`vol_forecast_${d}`).catch(() => null),
       ]);
-      if (!refRaw || !ourRaw) continue;
+      if (!refRec || !ourRaw) continue;
       let cog, ours;
-      try { cog = _parseExportText(JSON.parse(refRaw).text); } catch { continue; }
+      try { cog = _parseExportText(refRec.text); } catch { continue; }
       try { ours = JSON.parse(ourRaw).instruments || {}; } catch { continue; }
       const ourUC = {}; for (const k of Object.keys(ours)) ourUC[k.toUpperCase()] = ours[k];
       const wd = new Date(d + 'T00:00:00Z').getUTCDay();
@@ -35076,15 +35074,15 @@ async function _fetchOandaM5(sym, fromSec, toSec) {
 app.get('/api/cog-level-poc', async (_req, res) => {
   try {
     // 1. COG reference dates (newest first, from the index).
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean) : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean) : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, results: [], note: 'No COG reference data stored yet (paste some on vol-forecast → Ref Data).' });
     // 2. Parse each stored COG export into per-instrument levels.
     const cogByDate = {};
     for (const date of dates) {
-      const raw = await kv.get(`vol_reference_${date}`).catch(() => null);
-      if (!raw) continue;
-      try { cogByDate[date] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, date, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { cogByDate[date] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     const _cog = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of _COG_ALIASES[name]) if (rec[a]) return rec[a]; return null; };
     // 3. Per pair: fetch OANDA M5 for the COG date range (the parquet lags weeks),
@@ -35186,14 +35184,14 @@ async function _fetchOandaD1Aligned(sym, count, tz, hour) {
 // his levels from his own vol × the back-solved COG constants. Railway only (KV + OANDA).
 app.get('/api/cog-reverse-engineer', async (_req, res) => {
   try {
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? JSON.parse(idxRaw).map(e => e.date).filter(Boolean) : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? idxP.map(e => e.date).filter(Boolean) : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, results: [], note: 'No COG reference data stored yet.' });
     const cogByDate = {};
     for (const date of dates) {
-      const raw = await kv.get(`vol_reference_${date}`).catch(() => null);
-      if (!raw) continue;
-      try { cogByDate[date] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ }
+      const rec = await _coreVfRef(kv, date, { kvSafe: true, jsonSafe: true });
+      if (!rec) continue;
+      try { cogByDate[date] = _parseExportText(rec.text); } catch { /* skip malformed */ }
     }
     const _cog = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of _COG_ALIASES[name]) if (rec[a]) return rec[a]; return null; };
     const PAIRS = [{ name: 'EURUSD', sym: 'EUR_USD', cls: 'fx' }, { name: 'NQ', sym: 'NAS100_USD', cls: 'index' }, { name: 'GOLD', sym: 'XAU_USD', cls: 'commodity' }];
@@ -35275,15 +35273,14 @@ app.get('/api/vol-forecast/compare/:date', async (req, res) => {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
 
-    const [ourRaw, refRaw] = await Promise.all([
+    const [ourRaw, refData] = await Promise.all([
       kv.get(`vol_forecast_${date}`).catch(() => null),
-      kv.get(`vol_reference_${date}`).catch(() => null),
+      _coreVfRef(kv, date, { kvSafe: true }),   // core read; bad JSON throws to the 500 below, as the parse here did
     ]);
 
-    if (!ourRaw && !refRaw) return res.status(404).json({ ok: false, error: `No data found for ${date}` });
+    if (!ourRaw && !refData) return res.status(404).json({ ok: false, error: `No data found for ${date}` });
 
     const ourFc   = ourRaw ? JSON.parse(ourRaw) : null;
-    const refData = refRaw ? JSON.parse(refRaw) : null;
     const refInst = refData ? _parseExportText(refData.text) : {};
 
     // Compute shadow estimators from cached OHLC bars (populated by runVolForecast).
@@ -35769,10 +35766,10 @@ app.get('/api/vol-forecast/weekly/export', async (_req, res) => {
 app.get('/api/vol-forecast/levels-history', async (req, res) => {
   try {
     const days   = Math.min(365, Math.max(7, parseInt(req.query.days ?? 90)));
-    const idxRaw = await kv.get('vol_forecast_index');
-    if (!idxRaw) return res.json({ ok: true, sessions: 0, instruments: {} });
+    const idxP = await _coreVfIndex(kv);
+    if (!idxP) return res.json({ ok: true, sessions: 0, instruments: {} });
 
-    const idx    = JSON.parse(idxRaw).slice(0, days);
+    const idx    = idxP.slice(0, days);
     const audits = await Promise.all(
       idx.map(e => kv.get(`vol_session_${e.date}`)
         .then(r => r ? { date: e.date, d: JSON.parse(r) } : null)
@@ -42193,13 +42190,13 @@ app.get('/api/vol-forecast/cog-window-review', async (req, res) => {
   try {
     const WINDOWS = [10, 14, 20, 30];
     const names = req.query.inst ? String(req.query.inst).split(',').map(s => s.trim().toUpperCase()).filter(Boolean) : ['NQ'];
-    const idxRaw = await kv.get('vol_reference_index').catch(() => null);
-    const dates = idxRaw ? [...new Set(JSON.parse(idxRaw).map(e => e.date).filter(Boolean))].sort() : [];
+    const idxP = await _coreVfRefIndex(kv, { kvSafe: true });
+    const dates = idxP ? [...new Set(idxP.map(e => e.date).filter(Boolean))].sort() : [];
     if (!dates.length) return res.json({ ok: true, cogDates: 0, note: 'No COG reference data stored yet (paste some on vol-forecast → Ref Data).' });
     if (!process.env.OANDA_KEY) return res.status(500).json({ ok: false, error: 'OANDA_KEY not set — window review needs OANDA M5' });
     // COG's published vol per date (from the parsed export).
     const cogByDate = {};
-    for (const d of dates) { const raw = await kv.get(`vol_reference_${d}`).catch(() => null); if (raw) { try { cogByDate[d] = _parseExportText(JSON.parse(raw).text); } catch { /* skip malformed */ } } }
+    for (const d of dates) { const rec = await _coreVfRef(kv, d, { kvSafe: true, jsonSafe: true }); if (rec) { try { cogByDate[d] = _parseExportText(rec.text); } catch { /* skip malformed */ } } }
     const cogVol = (date, name) => { const rec = cogByDate[date]; if (!rec) return null; for (const a of (_COG_ALIASES[name] || [name])) if (rec[a]?.vol > 0) return rec[a].vol; return null; };
     const fromSec = Math.floor(new Date(dates[0] + 'T00:00:00Z').getTime() / 1000) - 75 * 86400;   // ≥30 trading days of history before the first COG date
     const toSec   = Math.floor(new Date(dates.at(-1) + 'T00:00:00Z').getTime() / 1000) + 2 * 86400;

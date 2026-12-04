@@ -45,4 +45,17 @@ assert.equal((await VF.readLatest(fake(JSON.stringify({ data: fc() })))).session
   assert.equal(await VF.readDay(kv, '2026-12-05', { kvSafe: true }), null);
   await assert.rejects(VF.readSession(kv, 'bad', { kvSafe: true }));
 }
+// the archive index and C.OG reference reads: plain JSON, never unwrapped; jsonSafe skips a malformed day; kvSafe a failed read
+{
+  const store = { vol_forecast_index: JSON.stringify([{ date: '2026-12-03' }]), vol_reference_index: JSON.stringify([{ date: '2026-12-02' }]),
+    'vol_reference_2026-12-02': JSON.stringify({ date: '2026-12-02', text: 'x', data: 'not unwrapped' }), 'vol_reference_2026-12-01': '{bad' };
+  const k = { get: async key => store[key] ?? null }, dn = { get: async () => { throw new Error('down'); } };
+  assert.deepEqual(await VF.readIndex(k), [{ date: '2026-12-03' }]);
+  assert.deepEqual(await VF.readReferenceIndex(k), [{ date: '2026-12-02' }]);
+  assert.equal((await VF.readReference(k, '2026-12-02')).data, 'not unwrapped');
+  assert.equal(await VF.readReference(k, '2026-11-30'), null);
+  await assert.rejects(VF.readReference(k, '2026-12-01'));
+  assert.equal(await VF.readReference(k, '2026-12-01', { jsonSafe: true }), null);
+  await assert.rejects(VF.readIndex(dn)); assert.equal(await VF.readIndex(dn, { kvSafe: true }), null);
+}
 console.log('core vol-forecast: ok');
