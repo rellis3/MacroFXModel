@@ -10,6 +10,19 @@ deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB m
 - Don't push between 00:00 and 00:45 London (the overnight rebuild window).
 - Exception: if something on the live site is broken, push the fix straight away, at any hour.
 
+## Build on the core (one true analysis)
+
+Owner, 2026-12-04: every build follows the layered core so there is one true analysis. Read `plans/CORE_BRAIN_ARCHITECTURE.md` first.
+
+- Layers: 0 raw stores, 1 core datasets, 2 fundamentals, 3 derived engines, 4 decision rules, 5 narrative (Helix, newsletter, desk run),
+  6 views. Each layer reads the one below through the core (`js/core/registry.js` datasets, `/api/core/*`), never a raw store, when the core holds it.
+- A new analysis route is registered on the core: a wrapped engine in `js/core/engines.js` (path, layer, cadence) or a core dataset in
+  `js/core/registry.js`. `js/core/routeGuard.test.mjs` fails a push that adds a GET route without it.
+- Migrating an existing reader: move its calculation into the core unchanged, prove it gives identical numbers on production, then switch the
+  reader. Never change a reader's scale, units or meaning on the way (owner: "use data in the same way as previously, just coupled").
+- Research and backtests read data the core holds from the core (its datasets and envelopes), so studies and the desk see the same numbers.
+- The migration board (Claude artifact `96808ff3-62f2-4815-9782-24ca31c7229a`) is updated when a step lands.
+
 ## Before you push to main
 
 Every push to `main` runs the GitHub "Tests" job, deploys to Railway, and sends the owner an email if the job fails.
