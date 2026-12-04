@@ -22838,7 +22838,8 @@ async function _coreEngineSweep() {
   if (_coreSweepBusy || !_coreTapOn) return;
   _coreSweepBusy = true;
   try {
-    for (const e of Object.values(_CORE_ENGINES)) { await _dpFetchFeed({ path: e.path.replace(/^\/api\//, ''), timeoutMs: 120_000 }); await new Promise(r => setTimeout(r, 3000)); }
+    const { NO_SWEEP } = await import('./js/core/engines.js');   // paid model calls and login-only routes are never asked
+    for (const [k, e] of Object.entries(_CORE_ENGINES)) { if (NO_SWEEP.has(k)) continue; await _dpFetchFeed({ path: e.path.replace(/^\/api\//, ''), timeoutMs: 120_000 }); await new Promise(r => setTimeout(r, 3000)); }
     const day = _dpLondonDate(Date.now()), rank = { pass: 0, warn: 1, fail: 2 };
     let hist = {}; try { hist = JSON.parse((await kv.get(_CORE_ENG_KV)) ?? '{}') ?? {}; } catch { hist = {}; }
     for (const [k, v] of _coreEngineLast) {
