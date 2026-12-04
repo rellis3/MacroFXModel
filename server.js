@@ -22947,12 +22947,38 @@ _coreCompareFns['release-outcomes'] = async () => {
 };
 app.get('/api/core/release-outcomes', _coreStoreRoute(_coreReleaseOutcomesStore));
 app.get('/api/core/compare/release-outcomes', _coreCompareRoute('release-outcomes'));
+// CORE BRAIN L1 session-refs (js/core/sessionRefs.js): each named session reference as its live readers compute it, from one M1 pull per instrument
+// (plus the digest's own Asia 00-06 pull and the D1 bars), cached 5 minutes. Compare = /api/asia-today and /api/market-live.
+let _coreSrCache = { at: 0, body: null };
+async function _coreSessionRefsStore() {
+  if (_coreSrCache.body && Date.now() - _coreSrCache.at < 5 * 60_000) return _coreSrCache.body;
+  const SR = await import('./js/core/sessionRefs.js');
+  const now = Date.now(), midSec = _btLondonMidnightSec(), nowSec = Math.floor(now / 1000);
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(now));
+  const byInst = {}, errors = {}, list = Object.entries(SR.INSTRUMENTS); let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const [name, sym] = list[next++];
+    try {
+      const asiaEnd = Math.min(midSec + 6 * 3600, nowSec);   // exactly as server.js _asiaRangeToday pulls it
+      const [m1, asiaBars, d1] = await Promise.all([_btFetchM1Range(sym, midSec, nowSec), asiaEnd <= midSec + 1800 ? null : _btFetchM1Range(sym, midSec, asiaEnd), _btFetchD1(sym, 8)]);
+      byInst[name] = { m1, asiaBars, d1 };
+    } catch (e) { errors[name] = e.message; } } }));
+  const body = SR.coreStore({ byInst, errors, date, midSec }, now);
+  _coreSrCache = { at: Date.now(), body };
+  return body;
+}
+_coreCompareFns['session-refs'] = async () => {
+  const SR = await import('./js/core/sessionRefs.js');
+  const [core, asiaToday, marketLive] = await Promise.all([_coreSessionRefsStore(), _coreLocal('asia-today'), _coreLocal('market-live')]);
+  return { cmp: SR.compare(core, { asiaToday, marketLive }, Date.now()), core, inputs: { 'asia-today': asiaToday?.asOf ?? 'missing', 'market-live': marketLive?.at ?? 'missing' } };
+};
+app.get('/api/core/session-refs', _coreStoreRoute(_coreSessionRefsStore));
+app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'release-outcomes': _coreReleaseOutcomesStore });
+  'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart

@@ -199,6 +199,16 @@ export const DATASETS = {
     readers: [],
     findings: [],
   },
+  'session-refs': {
+    layer: 1, status: 'shadow', name: 'Session references (day open, Asia, London, New York, 08:00 open, yesterday)', since: '2026-12-04',
+    module: 'js/core/sessionRefs.js', routes: { core: '/api/core/session-refs', compare: '/api/core/compare/session-refs' },
+    shape: 'data: { date, defs { id: { what, readers[] } }, instruments[NAME]: { date, dayOpen, open0800, asia0006 { high, low, open, last, netPct, rangePct }, asia0007 { high, low }, london0712 { high, low }, ny12 { high, low }, prior { pdh, pdl, pdc, pdDate, wo }, partial { id: bool } }, errors }',
+    builtOn: 'OANDA M1 mid complete bars from 00:00 London (js/volBacktestEngine.js fetchM1Range), the digest Asia pull made exactly as server.js _asiaRangeToday makes it, OANDA D at 17:00 New York (fetchD1) through js/marketLive.js refLevels; each named definition copied from its live readers',
+    oldWays: ['server.js _asiaRangeToday (digest, /api/asia-today: Asia 00-06 London)', 'js/marketLive.js sessions by London wall hour and refLevels (/api/market-live)', 'js/levelReach.js Asia 00-07 / London 07-12 (level-scenario shadow)', 'js/deskScore.js and js/deskUpdate.js 08:00 London open', 'server.js QMR gates (21:00-08:59 UTC H1 overnight, 07:00 UTC H1 London open)', 'levelsV2Engine.js 22:00 UTC + 6h body range', 'Trade_Decision_Engine featureState first-bar + 6h body range', 'js/ccyStrengthCore.js 08:00 London last-M5 close', 'js/asiaFibAtlasEngine.js 00-06 London body range (bot off)'],
+    readers: [],
+    findings: ['2026-12-04 map of the live code: about 7 Asia definitions, 4 London opens, 9+ day-open copies and 4 prior-day definitions live at once; three modules call the 00:00 London open the London open (levelReach, tradePlanRoutes, srZones). The dataset holds each definition by name; readers switch only to the one they already use.',
+      '2026-12-04 fixed on the way: the vol-level alerts took the session high/low from 150 M5 bars (~12.5h), dropping early Asia after ~12:30 London; now 300 bars (25h).'],
+  },
   'release-outcomes': {
     layer: 3, status: 'shadow', name: 'Release outcomes (the move after each high-impact print)', since: '2026-12-04',
     module: 'js/core/releaseOutcomes.js', routes: { core: '/api/core/release-outcomes', compare: '/api/core/compare/release-outcomes' },
