@@ -170,7 +170,7 @@ export const DATASETS = {
     builtOn: 'KV yield_curve_v1 (server.js _buildYieldCurveScores: monthly FRED / OECD short and long rates per currency); values copied unchanged',
     oldWays: ['/api/yield-curve (the store served raw)'],
     readers: [],
-    findings: [],
+    findings: ['2026-12-04: production 56/56 equal to /api/yield-curve; 8/8 currencies pass.'],
   },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
@@ -178,8 +178,8 @@ export const DATASETS = {
     shape: 'data: { newest, series[key]: { key, id (FRED id), cadence daily|monthly|discontinued, n, from, last {date, value}, prev {date, value}, chg } } (values in each series\' own units)',
     builtOn: 'KV fredhistory_series_<key> (server.js refreshFredHistory, 31 series, last 90 observations each, every 6h); values copied unchanged',
     oldWays: ['about a dozen own reads of fredhistory_series_<key>: /api/fredhistory, /api/macro-changes, the risk flags, the chain, stateRoutes, the bias engines\' VIX/VIX3M/HY fallbacks and US real yield, the regime read', '/api/fred (KV fred_data_v3, a second pull of the same series for the dashboard)'],
-    readers: [],
-    findings: [],
+    readers: ['chain watch inputs (_watchInputs)', 'funding floor (SOFR/IORB/IOER)', '/api/macro-changes', 'risk flags (HY, USD/JPY, VIX, VIX3M)', '/api/state'],
+    findings: ['2026-12-04: production 22/22 same-day values equal to /api/fred (fred_data_v3), 0 differ, 4 a day apart; 29 pass, 2 warn (ECB and BoJ short-rate steps). Five readers switched (same read and parse): macro-changes identical, risk flags and state differ only in live prices.'],
   },
 };
 
