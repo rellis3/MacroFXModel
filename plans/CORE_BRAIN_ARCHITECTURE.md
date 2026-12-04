@@ -140,6 +140,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `fundamental-core` Core fundamental pillars | 2 | shadow (2026-12-03) | `js/core/fundamentalCore.js`, `/api/core/fundamental-core` (macro scorecard, unchanged) | bias engine V1/V2 composites, factor scorecard composite (as the de facto core) | Owner: which composite anchors the desk (today fx-factors); V2's second staleness rule |
 | `oi` Options open interest | 1 | shadow (2026-12-04) | `js/core/oi.js`, `/api/core/oi` (KV oi_store + oi_store_cmdty, values unchanged) | 19 separate parses of the 1.4 MB store (OI levels/today/reachability, vol zones, SR zones, hedging, morning brief, IV live, data health, OI bots) | Compare exact on production, then switch readers one at a time |
 | `vol-forecast` Daily vol forecast | 1 | shadow (2026-12-04) | `js/core/volForecast.js`, `/api/core/vol-forecast` (KV vol_forecast_latest, values unchanged) | 15 separate parses of the forecast store (daily read, trade plan, vol state, shadows, desk vol check, archive routes) | Compare against the in-memory forecast, then switch readers one at a time |
+| `curve` Yield-curve shape | 1 | shadow (2026-12-04) | `js/core/curve.js`, `/api/core/curve` (KV yield_curve_v1, values unchanged) | /api/yield-curve read raw by the yield-curve page, atlas, world economies | Compare, then switch readers |
 
 ### Wrapped engines (2026-12-03, like for like)
 

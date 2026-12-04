@@ -22889,10 +22889,19 @@ _coreCompareFns['vol-forecast'] = async () => {
 };
 app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
 app.get('/api/core/compare/vol-forecast', _coreCompareRoute('vol-forecast'));
+// ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
+async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
+_coreCompareFns['curve'] = async () => {
+  const CV = await import('./js/core/curve.js');
+  const [core, old] = await Promise.all([_coreCurveStore(), _coreLocal('yield-curve')]);
+  return { cmp: CV.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'yield-curve': old?.generatedAt ?? 'missing' } };
+};
+app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
+app.get('/api/core/compare/curve', _coreCompareRoute('curve'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
-  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore });
+  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');

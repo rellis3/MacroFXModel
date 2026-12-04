@@ -163,6 +163,15 @@ export const DATASETS = {
     readers: [],
     findings: [],
   },
+  curve: {
+    layer: 1, status: 'shadow', name: 'Yield-curve shape', since: '2026-12-04',
+    module: 'js/core/curve.js', routes: { core: '/api/core/curve', compare: '/api/core/compare/curve' },
+    shape: 'data: { newest, ccys[CCY]: { ccy, slope (pp, long - short), long (%), short (%), date (month), longDate, shortDate, z, score, inverted }, availability }',
+    builtOn: 'KV yield_curve_v1 (server.js _buildYieldCurveScores: monthly FRED / OECD short and long rates per currency); values copied unchanged',
+    oldWays: ['/api/yield-curve (the store served raw)'],
+    readers: [],
+    findings: [],
+  },
 };
 
 // THE WRAPPED ENGINES (2026-12-03, owner: "like for like, just migrate it"): every other engine the site runs, registered on its layer with maths,
