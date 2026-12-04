@@ -55,7 +55,7 @@ export function shapeHtml(m) {
   const rng = x => (fin(x?.loU) ? `${sg(x.loU)} to ${sg(x.hiU)}u` : fin(x?.lo) ? `${px(x.lo)}–${px(x.hi)}` : '');
   const ss = SESS.filter(([k]) => m.sess?.[k]).map(([k, l]) => `${l} ${rng(m.sess[k])}`);
   const dt = m.dayType ? `<b class="${/up/.test(m.dayType) ? 'up' : /down/.test(m.dayType) ? 'dn' : ''}">${E(m.dayType === 'quiet' ? 'quiet so far' : `${m.dayType} so far`)}</b>` : '';
-  return `<div class="lv-row lv-sub" title="Day type, the day forecaster's rule: a trend day is at least half its range from the open; under half a unit of range it is too early to say. Sessions by London hour: Asia 00-07, London 07-12, New York 12-21.">${dt}${ss.length ? `<span class="muted">${E(ss.join(' · '))}</span>` : ''}</div>`;
+  return `<div class="lv-row lv-sub" title="Day type, the day forecaster's rule: a trend day is at least half its range from the open; under half a unit of range it is too early to say. Sessions by London hour: Asia 00-06, London 07-12, New York 12-21.">${dt}${ss.length ? `<span class="muted">${E(ss.join(' · '))}</span>` : ''}</div>`;
 }
 
 const DIRN = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };

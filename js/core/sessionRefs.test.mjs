@@ -15,20 +15,20 @@ ok('each definition as its readers compute it', () => {
   const r = refsOf({ m1, asiaBars, d1, date, midSec: mid, nowSec: now / 1000 });
   assert.equal(r.dayOpen, 1.10); assert.equal(r.open0800, 1.105);
   assert.deepEqual([r.asia0006.high, r.asia0006.low, r.asia0006.open, r.asia0006.last], [1.104, 1.099, 1.10, 1.103]);
-  assert.deepEqual(r.asia0007, { high: 1.106, low: 1.099 });
+  assert.equal(r.asia0007, undefined);   // retired: one Asia, 00-06 London (owner 2026-12-04)
   assert.deepEqual(r.london0712, { high: 1.107, low: 1.104 });
   assert.deepEqual(r.ny12, { high: 1.110, low: 1.095 });
   assert.deepEqual(r.prior, { pdh: 1.102, pdl: 1.093, pdc: 1.1, pdDate: '2026-12-03', wo: 1.09 });
   assert.equal(r.partial.asia0006, false); assert.equal(r.partial.ny12, true);
 });
 ok('a high below its low is withheld', () => {
-  const c = coreStore({ byInst: { EURUSD: { m1: [bar(1, 0, 1.1, 1.09, 1.11, 1.1)], asiaBars: null, d1 } }, date, midSec: mid }, now);
+  const c = coreStore({ byInst: { EURUSD: { m1: [bar(8, 0, 1.1, 1.09, 1.11, 1.1)], asiaBars: null, d1 } }, date, midSec: mid }, now);
   assert.ok(c.data.instruments.EURUSD.withheld);
 });
 ok('compare: exact against the digest and market-live refs; sessions in u', () => {
   const c = coreStore({ byInst: { EURUSD: { m1, asiaBars, d1 } }, date, midSec: mid }, now);
   const u = 0.002, open = 1.10;
-  const ml = { markets: { EURUSD: { open, u, ref: { pdh: 1.102, pdl: 1.093, pdc: 1.1, wo: 1.09 }, sess: { asia: { hiU: 3, loU: -0.5 }, london: { hiU: 3.5, loU: 2 }, ny: { hiU: 5, loU: -2.5 } } } } };
+  const ml = { markets: { EURUSD: { open, u, ref: { pdh: 1.102, pdl: 1.093, pdc: 1.1, wo: 1.09 }, sess: { asia: { hiU: 2, loU: -0.5 }, london: { hiU: 3.5, loU: 2 }, ny: { hiU: 5, loU: -2.5 } } } } };
   const cmp = compare(c, { asiaToday: { instruments: { EURUSD: { high: 1.104, low: 1.099 } } }, marketLive: ml }, now);
   assert.equal(cmp.summary.differ, 0, JSON.stringify(cmp.rows.filter(r => r.verdict !== 'agree')));
   assert.equal(cmp.summary.agree, 12);

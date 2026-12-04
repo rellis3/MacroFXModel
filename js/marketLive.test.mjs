@@ -65,6 +65,8 @@ test('dayType: the day forecaster\'s rule', () => {
 
 test('sessionOf: London wall hours', () => {
   assert.equal(sessionOf(Date.parse('2026-11-23T03:00:00Z')), 'asia');
+  assert.equal(sessionOf(Date.parse('2026-11-23T05:59:00Z')), 'asia');   // owner 2026-12-04: Asia is 00:00-06:00 London
+  assert.equal(sessionOf(Date.parse('2026-11-23T06:30:00Z')), null);    // 06:00-07:00: no session
   assert.equal(sessionOf(Date.parse('2026-11-23T09:00:00Z')), 'london');
   assert.equal(sessionOf(Date.parse('2026-11-23T15:00:00Z')), 'ny');
   assert.equal(sessionOf(Date.parse('2026-07-01T06:30:00Z')), 'london');   // BST: 07:30 London
