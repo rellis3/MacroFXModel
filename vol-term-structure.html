@@ -372,6 +372,16 @@
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
+  <div class="card" id="u1levels" style="border-color:var(--blue)">
+    <h2>U1: every level is a level (QLIKE system) <span class="chip c-done">done 4 Dec</span></h2>
+    <div class="p"><b>Owner, 4 Dec:</b> "surely all levels are just levels with the right distribution, probabilities etc rated on them"; "in the qlike system we only care about the high low which are a dynamic level per day and then the close + and -, median, 75th and 90th".</div>
+    <div class="p"><b>Levels:</b> Open; Proj H / Proj L p50 / p75 / p90 (session low so far + HL width / high so far &minus; HL width, exactly as v3); Close+ / Close&minus; p50 / p75 / p90. All from the daily-rebuilt QLIKE lines. O-H / O-L dropped. <b>One rule:</b> through to the next level out, rejected to the level behind, or neither, within 4 h; plus big move next hour. <b>One model</b> for all levels (level type is an input), C.OG's vol layers on top, walk-forward 2020-10 &rarr; 2026-12. About 24-27k touches per instrument.</div>
+    <div class="tw"><table><tr><th>Out of sample, vol layers vs normal</th><th>Open</th><th>Close&plusmn;</th><th>Proj H/L</th></tr>
+    <tr><td>Big move next hour: GOLD / NQ / EURUSD / GBPUSD</td><td>+7 / +15 / +9 / +8%</td><td>+11 / +17 / +11 / +10%</td><td><b>+13 / +24 / +15 / +11%</b></td></tr>
+    <tr><td>Which way (through / rejected): GOLD / NQ / EURUSD / GBPUSD</td><td>0.2 / &minus;0.4 / 0.4 / &minus;0.3%</td><td>0.1 / 0.3 / 0.3 / 0.2%</td><td><b>1.1</b> / 0.3 / <b>1.6</b> / 0.4%</td></tr></table></div>
+    <div class="p" style="margin-top:6px">Bold = the 95% range clears 0. All big-move rows clear 0; of the 12 which-way cells only gold and EURUSD at Proj H/L do, and both are small (12 tries, so treat as a lead). <b>What it says:</b> the levels are where the vol layer is most useful for <i>how big</i> the next hour is, especially once the day has filled its expected range (Proj H/L). Which way is still close to a coin flip, except a faint edge at Proj H/L. Base rates at Proj H/L: through 32-38%, rejected 20-26%. A day that has filled its p50 range tends to extend rather than return to the open. Exploratory. <a href="vol-line-odds.html">Replay &rarr;</a> (default view).</div>
+  </div>
+
   <div class="card" id="q3daily" style="border-color:var(--blue)">
     <h2>Q3: the QLIKE lines rebuilt every day, now the base <span class="chip c-done">done 4 Dec</span></h2>
     <div class="p"><b>What changed.</b> The QLIKE per-line lines (Jordan's method: each line uses the &sigma; model with the best QLIKE for that line) are now rebuilt <b>every day from the days before it</b>. That covers the regression models refitted, the per-line race rerun and the widths re-measured, on both tracks: CFD (EURUSD, GBPUSD, GOLD, NQ) and futures (NQ, GOLD, EURUSD, USDJPY; same CFD-bar &sigma; as the site, widths on the futures' own ranges). The live export on Vol Forecast v3 is <b>unchanged</b>; this is the honest, point-in-time copy that the research now stands on.</div>

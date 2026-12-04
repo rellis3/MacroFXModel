@@ -1819,6 +1819,53 @@
      "Built and scored."
     ]
    ]
+  },
+  {
+   "id": "vts-u1",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "partly",
+   "title": "Every level is a level: QLIKE system levels (U1)",
+   "theory": "Open, dynamic Proj H/L and Close± p50/75/90 are one family; one rule (through / rejected / neither) and one odds model; C.OG's vol layers rate each touch.",
+   "why": "Owner 2026-12-04: 'surely all levels are just levels'; 'in the qlike system we only care about the high low (dynamic) and close + and -, median, 75th, 90th'.",
+   "objective": "Vol layers beat normal at the levels, out of sample, for big move and for which way.",
+   "steps": [
+    {
+     "t": "Level set + one rule",
+     "done": true
+    },
+    {
+     "t": "Walk-forward odds, 4 CFD",
+     "done": true
+    },
+    {
+     "t": "Replay default view",
+     "done": true
+    },
+    {
+     "t": "Futures NQ / GC / 6E",
+     "done": false
+    }
+   ],
+   "outcome": "Big move next hour: +7-24% vs normal at every level type (best Proj H/L, NQ +24%). Which way: ~0 at open and Close±; small lift at Proj H/L gold +1.1%, EURUSD +1.6%. Proj H/L p50 reached -> through 32-38% vs rejected 20-26%.",
+   "next": "Futures NQ / GC / 6E through the same engine; follow the Proj H/L which-way lead (pre-registered, forward).",
+   "from": "vts-q3",
+   "links": [
+    {
+     "t": "Replay",
+     "u": "vol-line-odds.html"
+    },
+    {
+     "t": "U1 card",
+     "u": "vol-term-structure.html#u1levels"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-04",
+     "Built and run on 4 CFD."
+    ]
+   ]
   }
  ],
  "cog_questions": {
