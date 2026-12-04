@@ -372,6 +372,19 @@
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
+  <div class="card" id="r1scatter">
+    <h2>C.OG's residual scatter: forecast vs actual (R1)</h2>
+    <div class="p">His test (DM 3 Dec): "compare forecasts vs actual, look at the residuals; if they sit around 0 on a scatter plot, very good sign; if not, targeted recalibration." Each dot is one day since 2018. Across: the forecast HL p50 line. Up and down: how far the day's real high-low range landed from it (log of actual &divide; forecast; 0 = exactly on the line, +0.69 = twice the line, &minus;0.69 = half). The dashed lines show the median of each regime; on a good forecast all three sit on 0.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <select id="scI" class="hbtn"><option>EURUSD</option><option>GBPUSD</option><option selected>GOLD</option><option>NQ</option></select>
+      <select id="scL" class="hbtn"><option value="f">Forecast lines</option><option value="q">QLIKE per-line lines</option></select>
+      <span class="p" style="margin:0" id="scLeg"></span>
+    </div>
+    <div id="scBox" style="position:relative"></div>
+    <div id="scTip" style="position:absolute;display:none;pointer-events:none;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;z-index:5"></div>
+    <div id="scTab" style="margin-top:8px"></div>
+  </div>
+
   <div class="card" id="forward" style="border-color:var(--blue)">
     <h2>Forward check from 4 Dec 2026 <span class="chip c-wait">running</span></h2>
     <div class="p">Two candidates, scored only on days after the fits were frozen (3 Dec). Nothing is refitted. <b>1</b> the calm layer on NQ's HL p50 line: on calm days, is the share of days beyond the line nearer 50% than the base? Needs 30 calm days. (Gold dropped out: it had too few calm days in the last 3 years for the layer to fit.) <b>2</b> NQ momentum into the close on the frozen rule: mean net per trade above 0 after 120 trades.</div>
@@ -418,6 +431,46 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
     (c.calm_days ? ` (beyond p50: base ${c.beyond_p50_base_pct}%, layer ${c.beyond_p50_layer_pct}%)` : '') + ` &mdash; ${c.status}. ` +
     `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.`;
 }).catch(() => { document.getElementById('fwdTally').textContent = 'Tally not available yet.'; });
+</script>
+<script>
+(function () {
+  const COL = ['#6b93ff', '#9da7b3', '#f0883e'], NM = ['calm', 'normal', 'high'], cache = {};
+  const box = document.getElementById('scBox'), tip = document.getElementById('scTip');
+  document.getElementById('scLeg').innerHTML = NM.map((n, i) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[i]};margin:0 4px 0 10px"></span>${n} regime`).join('');
+  const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
+  async function draw() {
+    const I = document.getElementById('scI').value, L = document.getElementById('scL').value;
+    const D = cache[I] || (cache[I] = await (await fetch(`analysis/output/vol-term-structure-surface/tables/r1_scatter_${I}.json`)).json());
+    const pts = [];
+    D.d.forEach((d, i) => { const p = D[L][i], a = D.a[i]; if (p > 0 && a > 0 && D.r[i] >= 0) pts.push({ d, p, a, r: D.r[i], y: Math.log(a / p) }); });
+    const W = 900, H = 340, l = 52, r = 14, t = 12, b = 40, Y = 1.6;
+    const xs = pts.map(q => q.p).sort((x, y) => x - y), x0 = 0, x1 = xs[Math.floor(xs.length * 0.995)] * 1.05;
+    const X = v => l + (Math.min(v, x1) - x0) / (x1 - x0) * (W - l - r), YY = v => t + (Y - Math.max(-Y, Math.min(Y, v))) / (2 * Y) * (H - t - b);
+    let g = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Residual scatter ${I}">`;
+    [-1, -0.69, 0, 0.69, 1].forEach(v => { g += `<line x1="${l}" x2="${W - r}" y1="${YY(v)}" y2="${YY(v)}" stroke="var(--grid)" ${v === 0 ? 'stroke="var(--text3)" stroke-width="1.5"' : ''}/><text x="${l - 6}" y="${YY(v) + 4}" text-anchor="end" font-size="11" fill="var(--text3)">${v === 0.69 ? '2×' : v === -0.69 ? '½×' : v.toFixed(0)}</text>`; });
+    for (let k = 0; k <= 5; k++) { const v = x0 + (x1 - x0) * k / 5; g += `<text x="${X(v)}" y="${H - b + 16}" text-anchor="middle" font-size="11" fill="var(--text3)">${v.toFixed(2)}%</text>`; }
+    g += `<text x="${(W + l) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--text3)">forecast HL p50 (% of the open)</text>`;
+    [1, 0, 2].forEach(k => pts.filter(q => q.r === k).forEach(q => { g += `<circle cx="${X(q.p).toFixed(1)}" cy="${YY(q.y).toFixed(1)}" r="2.2" fill="${COL[k]}" fill-opacity=".55"/>`; }));
+    const rows = [0, 1, 2].map(k => { const ys = pts.filter(q => q.r === k).map(q => q.y); return { k, n: ys.length, m: med(ys), beyond: ys.filter(v => v > 0).length / Math.max(ys.length, 1) }; });
+    rows.forEach(o => { if (o.n) g += `<line x1="${l}" x2="${W - r}" y1="${YY(o.m)}" y2="${YY(o.m)}" stroke="${COL[o.k]}" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - r - 4}" y="${YY(o.m) - 4}" text-anchor="end" font-size="11" fill="var(--text2)">${NM[o.k]} median ${o.m >= 0 ? '+' : ''}${o.m.toFixed(2)}</text>`; });
+    box.innerHTML = g + '</svg>';
+    const svg = box.querySelector('svg');
+    svg.onmousemove = e => {
+      const R = svg.getBoundingClientRect(), mx = (e.clientX - R.left) * W / R.width, my = (e.clientY - R.top) * H / R.height;
+      let best = null, bd = 120;
+      for (const q of pts) { const dx = X(q.p) - mx, dy = YY(q.y) - my, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = q; } }
+      if (!best) { tip.style.display = 'none'; return; }
+      tip.style.display = 'block'; tip.style.left = (e.clientX - box.parentElement.getBoundingClientRect().left + 14) + 'px'; tip.style.top = (e.clientY - box.parentElement.getBoundingClientRect().top + 10) + 'px';
+      tip.innerHTML = `<b>${best.d}</b> (${NM[best.r]})<br>forecast ${best.p.toFixed(2)}% · actual ${best.a.toFixed(2)}%<br>actual ÷ forecast ${(best.a / best.p).toFixed(2)}`;
+    };
+    svg.onmouseleave = () => { tip.style.display = 'none'; };
+    document.getElementById('scTab').innerHTML = `<table style="font-size:12px;border-collapse:collapse"><tr style="color:var(--text3)"><td style="padding:2px 10px 2px 0">regime</td><td style="padding:2px 10px">days</td><td style="padding:2px 10px">days beyond the line (50% = on target)</td><td style="padding:2px 10px">median actual ÷ forecast</td></tr>` +
+      rows.map(o => `<tr><td style="padding:2px 10px 2px 0"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[o.k]};margin-right:6px"></span>${NM[o.k]}</td><td style="padding:2px 10px">${o.n}</td><td style="padding:2px 10px">${(100 * o.beyond).toFixed(1)}%</td><td style="padding:2px 10px">${Math.exp(o.m).toFixed(2)}</td></tr>`).join('') + '</table>';
+  }
+  document.getElementById('scI').onchange = draw; document.getElementById('scL').onchange = draw;
+  document.getElementById('r1scatter').style.position = 'relative';
+  draw().catch(e => { box.textContent = 'Scatter data not available: ' + e; });
+})();
 </script>
 <script src="js/commandHub.js"></script>
 <script>

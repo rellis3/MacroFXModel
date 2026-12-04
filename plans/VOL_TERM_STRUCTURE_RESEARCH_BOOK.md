@@ -2202,3 +2202,9 @@ days. Nothing else is promoted. All layers default off.
 - **NQ on high-vol days** is the one positive corner (b0.1 other stop +0.12R, b0.25 1σ stop +0.05R, range −0.00 to
   +0.09): the same place as the I1 momentum lead. Not tested as a rule; noted for the next brief.
 - Outcome against the brief: "negative → size alone at these lines does not pay." Kept on file; no layer.
+
+### R1 scatter (added 2026-12-04, owner: "a track of all COG's questions ... scatterplot")
+C.OG's own test (snippet 15) is now drawn: `r1_scatter.py` → `tables/r1_scatter_<I>.json`, card `#r1scatter` on
+vol-term-structure.html (forecast HL p50 across, log actual ÷ forecast up, coloured by regime, regime medians dashed,
+Forecast / QLIKE switch). Gold: Forecast lines beaten on 62.9% of calm days (median 1.13×), QLIKE lines 51.7% (1.03×).
+Every question and check he set is tracked on research-board.html ("C.OG's questions and checks").

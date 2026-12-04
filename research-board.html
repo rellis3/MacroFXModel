@@ -49,6 +49,10 @@
   .kc.open .more{display:block}
   .more dt{font-weight:700;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
   .more ul{margin-left:16px}.more li.ok{color:var(--good)}.more li.no{color:var(--text3)}
+  details.qg{border-top:1px solid var(--border);padding:6px 0}details.qg summary{cursor:pointer;font-weight:650}
+  .qi{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:5px 0 5px 4px;border-bottom:1px dashed var(--border)}
+  .qi .q{font-weight:600}.qi .a{color:var(--text2);font-size:12px}
+  .s-done{background:var(--good-bg);color:var(--good)}.s-partly{background:var(--warn-bg);color:var(--warn)}.s-open{background:var(--bad-bg);color:var(--bad)}.s-ask{background:var(--blue-bg);color:var(--blue)}
   .dec{margin-top:6px;font-size:11.5px;color:var(--warn);font-weight:600}
 </style>
 </head>
@@ -61,6 +65,7 @@
 </div>
 <div class="wrap">
   <div class="panel" id="objective"></div>
+  <div class="panel" id="cogq"></div>
   <div class="strips">
     <div class="panel strip"><h2>Doing now</h2><ul id="now"></ul></div>
     <div class="panel strip"><h2>Waiting on you</h2><ul id="you"></ul></div>
@@ -87,6 +92,22 @@ function objective(o) {
      <h2>What a system needs: ${c('done')} of ${n} in place, ${c('running')} being proved, ${c('missing')} missing</h2>
      <div class="sysbar">${seg('done', '--good')}${seg('running', '--warn')}${seg('missing', '--bad')}</div>
      <div class="needs">${o.needs.map(x => `<div class="need ${x.state}"><b>${x.state === 'done' ? '✓' : x.state === 'running' ? '…' : '✗'} ${esc(x.name)}</b><span>${esc(x.note)}</span></div>`).join('')}</div>`;
+}
+
+function cogq(Q) {
+  if (!Q) return;
+  const all = Q.groups.flatMap(g => g.items), n = all.length, c = s => all.filter(x => x.status === s).length;
+  const SN = { done: 'done', partly: 'partly', open: 'open', ask: 'ask him' };
+  const seg = (k, col) => `<i style="width:${100 * c(k) / n}%;background:var(${col})"></i>`;
+  document.getElementById('cogq').innerHTML = `<h2>C.OG's questions and checks: ${c('done')} done, ${c('partly')} partly, ${c('open')} open, ${c('ask')} to ask him</h2>
+    <div class="sysbar">${seg('done', '--good')}${seg('partly', '--warn')}${seg('open', '--bad')}${seg('ask', '--blue')}</div>
+    <div class="obj-p">${esc(Q.note)}</div>` + Q.groups.map(g => {
+      const d = g.items.filter(x => x.status === 'done').length;
+      return `<details class="qg" ${g.items.some(x => x.status !== 'done') ? 'open' : ''}><summary>${esc(g.name)} <span class="st">(${d}/${g.items.length} done)</span></summary>` +
+        g.items.map(x => `<div class="qi"><span><span class="chip s-${x.status}">${SN[x.status]}</span></span><div><div class="q">${esc(x.q)}</div>
+          <div class="a">${esc(x.said)}${x.answer && x.answer !== '-' ? ' · ' + esc(x.answer) : ''}
+          ${x.where ? ` · <a href="${href(x.where)}" target="_blank">source</a>` : ''}${x.card ? ` · ${lnk(x.card)}` : ''}</div></div></div>`).join('') + '</details>';
+    }).join('');
 }
 
 function card(k) {
@@ -129,6 +150,7 @@ fetch('analysis/output/research-board/board.json', { cache: 'no-store' }).then(r
   B.cards.forEach(k => { BYID[k.id] = k; (k.from || []).forEach(f => (KIDS[f] = KIDS[f] || []).push(k.id)); });
   document.getElementById('upd').textContent = 'updated ' + b.updated;
   objective(b.objective);
+  cogq(b.cog_questions);
   render();
 }).catch(e => { document.getElementById('board').textContent = 'Board data not available: ' + e; });
 </script>

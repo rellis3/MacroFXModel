@@ -1589,6 +1589,333 @@
    ],
    "log": [],
    "from": []
+  },
+  {
+   "id": "cog-ask",
+   "programme": "C.OG messages",
+   "column": "idea",
+   "verdict": "",
+   "title": "Send him the open questions (book §9)",
+   "theory": "His answers narrow the search (fewer choices to sweep, smaller multiple-testing penalty).",
+   "why": "Nine questions written 2026-11-29; no answers on record.",
+   "objective": "Answers to the 9 questions.",
+   "steps": [
+    {
+     "t": "Questions written",
+     "done": true
+    },
+    {
+     "t": "Sent",
+     "done": false
+    },
+    {
+     "t": "Answers filed",
+     "done": false
+    }
+   ],
+   "outcome": "-",
+   "next": "You send them (or a short version).",
+   "decision": "Send C.OG the open questions (book §9)?",
+   "links": [
+    [
+     "Book §9",
+     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-04",
+     "Added from the questions checklist."
+    ]
+   ],
+   "from": [
+    "cog-s15"
+   ]
   }
- ]
+ ],
+ "cog_questions": {
+  "note": "Every question or check C.OG set us, where he said it, and where it stands. done = answered with evidence; partly = run at a just-enough level or only some of it; open = not yet done; ask = a question for him, no answer on record.",
+  "groups": [
+   {
+    "name": "His DM of 29 Nov: the claims to test (book §0.2)",
+    "items": [
+     {
+      "q": "M1 The forecaster is an information layer, not the alpha engine",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Yes: the vol layer gives size (big-move odds +3-13%), not direction.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M2 A vol distribution from 1-5 minutes to 1-4 weeks",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built (A1, A1b): every horizon as a percentile of its own history.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M3 First derivative: the rate of change of vol",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M4 Second derivative: how fast the rate of change is changing",
+      "said": "DM 2026-11-29",
+      "status": "partly",
+      "answer": "Tested on realised vol only, 15 settings, 4 outcome cells; never on expected change.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "M5 The change between vol regimes offers big opportunities",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "A4 (2026-12-03): the state says more than the change; P1: the regime sets size, not the rule.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "cog-l3"
+     },
+     {
+      "q": "M6 Short-term vol jumping above the long baseline = a developing vol event",
+      "said": "DM 2026-11-29",
+      "status": "done",
+      "answer": "Yes for size: big-move odds better after gap jumps and at touches (C1-C3b).",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-c1"
+     },
+     {
+      "q": "M7 Pre-position before large breakouts or mean reversion (lead time)",
+      "said": "DM 2026-11-29",
+      "status": "open",
+      "answer": "Never measured: how early the vol signals fire before the big move.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "M8 Solve for what leads to what: which characteristics point to reversion vs continuation",
+      "said": "DM 2026-11-29",
+      "status": "partly",
+      "answer": "Direction a coin flip in every simple version (C2-C3b, O1, P1). The full Track B labels (reversal / VWAP / fizzle, time to exhaustion) never run.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-dir"
+     }
+    ]
+   },
+   {
+    "name": "His checklist of 3 Dec (snippet 15)",
+    "items": [
+     {
+      "q": "Always leave holdouts / walk-forward",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Walk-forward on every result; forward holdout from 2026-12-04 with fits frozen.",
+      "card": "vts-calm-fwd"
+     },
+     {
+      "q": "Compare forecasts vs actual and look at the residuals",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "R1 on all 34 instruments.",
+      "card": "vts-r1"
+     },
+     {
+      "q": "Residuals on a scatter plot around 0?",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Scatter on the vol page (4 instruments, Forecast vs QLIKE switch): not around 0 on calm days for the Forecast lines (gold median 1.13x); the QLIKE lines sit near 0.",
+      "where": "vol-term-structure.html#r1scatter",
+      "card": "vts-r1"
+     },
+     {
+      "q": "If not, targeted recalibration",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "R2 layers: fixes HL p50 on calm days but not all lines out of sample; NQ calm on HL p50 in the forward check.",
+      "card": "vts-r2"
+     },
+     {
+      "q": "Control variables and benchmarks",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Placebos (shuffled labels, random windows), base vs layer, both halves on every result."
+     },
+     {
+      "q": "What do I have statistical evidence for above a control?",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Ledger (book §27) and the objective panel on this board.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "What am I missing to translate this into a system?",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Direction, and a trade from size alone: both still missing (objective panel).",
+      "card": "vts-nq-hv"
+     },
+     {
+      "q": "Use the research papers to connect the pieces",
+      "said": "DM 2026-12-03",
+      "status": "done",
+      "answer": "Library: intraday momentum (I1), dealer gamma (G1), QLIKE robustness (Patton).",
+      "card": "vts-i1"
+     }
+    ]
+   },
+   {
+    "name": "His reply of 1 Dec (snippet 14)",
+    "items": [
+     {
+      "q": "Build expected change in vol from the forecaster first",
+      "said": "DM 2026-12-01",
+      "status": "done",
+      "answer": "E1 / L1 built.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "cog-s14"
+     },
+     {
+      "q": "Positive returns without pricing a direction",
+      "said": "DM 2026-12-01",
+      "status": "partly",
+      "answer": "E3: NQ bracket +0.23R on bid/ask (review blocks); FX / gold negative; S1 calm bracket negative. Rerun of E3 on all data waiting on you.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "cog-s14"
+     }
+    ]
+   },
+   {
+    "name": "Still not done from the completeness review (book §23)",
+    "items": [
+     {
+      "q": "Lead time before big moves (M7)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Track B resolution labels at ignitions and touches (M8)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Forecast error as a live update to the day's lines (his feedback loop)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Jump diffusion (diffusive vol vs jump size and intensity)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Expected change vs implied vol (NQ, gold)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "A5 forecast race (HAR, GARCH, QLIKE)",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "Parked: you said no A5 until told.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-a5"
+     },
+     {
+      "q": "Open interest as the pinning vs acceleration factor (snippet 7)",
+      "said": "review 2026-12-03",
+      "status": "partly",
+      "answer": "G1 dealer-gamma layer for NQ: underpowered (data to Aug 2026).",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+      "card": "vts-g1"
+     },
+     {
+      "q": "File his 29 Nov DM in the snippets file",
+      "said": "review 2026-12-03",
+      "status": "open",
+      "answer": "Quoted in the book §0.1, not yet in education/cog-snippets.md.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     }
+    ]
+   },
+   {
+    "name": "Our questions for him (book §9): no answers on record",
+    "items": [
+     {
+      "q": "Is the longer-term baseline a long realised window or your forecaster's expected vol?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "His 1 Dec reply points to the forecaster, not confirmed.",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Derivatives in clock time or per bar, and how smoothed?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Time-of-day adjustment before comparing short vol to the baseline?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Which characteristics point to reversion vs continuation (vol path, cross-asset, price vs lines)?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Over what holding horizon do you judge breakout vs reversion?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "How do you estimate vol at each horizon, and on one scale?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Do you differentiate the vol level or the short/long ratio?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "What does the layer output: a distribution, a regime label or a lean?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     },
+     {
+      "q": "Is it for forecasting, filtering trades, sizing, or all three?",
+      "said": "book §9",
+      "status": "ask",
+      "answer": "-",
+      "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+     }
+    ]
+   }
+  ]
+ }
 }
