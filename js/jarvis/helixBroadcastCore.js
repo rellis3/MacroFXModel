@@ -99,6 +99,8 @@ export function addFailure(store, date) {
 // ── release specials ──
 /** The releases that earn a special: payrolls, CPI, the Fed's decision and the other central banks' rate decisions. Minutes, speeches and testimony do not. */
 export const SPECIAL_RE = /\b(non-?farm|payrolls?|cpi\b|consumer price index|fomc|federal funds rate|fed funds|rate decision|rate statement|cash rate|official bank rate|bank rate|main refinancing|deposit facility rate|overnight rate|policy rate|monetary policy statement)/i;
+// Canada's and Australia's monthly jobs reports (owner, 4 Dec 2026: Canada's printed with US payrolls and got nothing): ForexFactory names them "Employment Change".
+export const SPECIAL_JOBS_RE = /\bemployment change\b/i, SPECIAL_JOBS_CCY = new Set(['CAD', 'AUD']);
 export const SPECIAL_SKIP_RE = /\b(minutes|speaks|speech|testimony|press conference|meeting minutes|expectations)\b/i;
 export const SPECIAL_FROM_MIN = 30, SPECIAL_TO_MIN = 80;      // record 30 minutes after the print; the laptop checks every 10 minutes, so the window is generous
 const CCY = { USD: 'USD', US: 'USD', EUR: 'EUR', EU: 'EUR', GBP: 'GBP', GB: 'GBP', UK: 'GBP', JPY: 'JPY', JP: 'JPY', AUD: 'AUD', AU: 'AUD', NZD: 'NZD', NZ: 'NZD', CAD: 'CAD', CA: 'CAD', CHF: 'CHF', CH: 'CHF' };
@@ -116,8 +118,9 @@ export function specialsDue(events, nowMs, done = new Set(), { fromMin = SPECIAL
     const ms = Number.isFinite(+e?.ms) ? +e.ms : Date.parse(e?.date ?? ''); if (!Number.isFinite(ms)) continue;
     const rank = Number.isFinite(+e?.rank) ? +e.rank : { high: 3, medium: 2, low: 1 }[String(e?.impact ?? '').toLowerCase()] ?? 0;
     if (rank < 3) continue;
-    const name = String(e?.event ?? e?.title ?? '').trim(); if (!SPECIAL_RE.test(name) || SPECIAL_SKIP_RE.test(name)) continue;
+    const name = String(e?.event ?? e?.title ?? '').trim();
     const ccy = CCY[String(e?.ccy ?? e?.country ?? '').toUpperCase()]; if (!ccy) continue;
+    if (!(SPECIAL_RE.test(name) || (SPECIAL_JOBS_CCY.has(ccy) && SPECIAL_JOBS_RE.test(name))) || SPECIAL_SKIP_RE.test(name)) continue;
     const age = (nowMs - ms) / 60_000; if (age < fromMin || age > toMin) continue;
     const key = releaseKey(ms, ccy); if (done.has(key)) continue;
     const x = out.get(key); if (x) { if (!x.names.includes(name)) x.names.push(name); } else out.set(key, { key, ccy, ms, names: [name] });
