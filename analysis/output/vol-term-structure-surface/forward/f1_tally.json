@@ -35,7 +35,91 @@
  "qlike_daily": {
   "rule": "read once >= 60 forward days: daily QLIKE nearer 50 / 25 / 10 than the Forecast lines",
   "tracks": {
+   "cfd_AUDCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_AUDCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_AUDJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_AUDNZD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_AUDUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_CADCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_CADJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_CHFJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_DE30": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_DOW": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURAUD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURGBP": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_EURNZD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
    "cfd_EURUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPAUD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPNZD": {
     "forward_days": 0,
     "status": "waiting (need 60 forward days)"
    },
@@ -51,7 +135,59 @@
     "forward_days": 0,
     "status": "waiting (need 60 forward days)"
    },
-   "fut_NQ": {
+   "cfd_NZDCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_NZDJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_NZDUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_SPX500": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_UK100": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_US2000": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_USDCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_USDCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_USDJPY": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_AUDUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_DE30": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_DOW": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_EURUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_GBPUSD": {
     "forward_days": 0,
     "status": "waiting (need 60 forward days)"
    },
@@ -59,7 +195,31 @@
     "forward_days": 0,
     "status": "waiting (need 60 forward days)"
    },
-   "fut_EURUSD": {
+   "fut_NQ": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_NZDUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_SPX500": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_US2000": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_USDCAD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_USDCHF": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_USDJPY": {
     "forward_days": 0,
     "status": "waiting (need 60 forward days)"
    }

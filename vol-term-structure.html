@@ -386,6 +386,8 @@
     <tr><td>EURUSD futures</td><td><b>50.2%</b></td><td>&ndash;</td><td>53.7%</td></tr>
     <tr><td>USDJPY futures</td><td><b>52.6%</b></td><td>&ndash;</td><td>48.0%</td></tr></table></div>
     <div class="p" style="margin-top:6px">* the live params were fitted on these same days, so they flatter themselves here. Across all lines and quantiles the daily build misses its targets by 0.8-1.9 points (the Forecast lines by 0.5-3.6). On the 74 days since 21 Aug, which none of the three line sets has seen, they are level (misses 5-7 points each on a small sample).</div>
+    <div class="p"><b>All 34 instruments (built 4 Dec), plus futures for the 13 that have them</b> (6A, 6B, 6C, 6E, 6J, 6N, 6S, ES, NQ, RTY, YM, FDAX, GC; most futures files end 18-19 Nov, NQ / GC / 6E run to 3 Dec). Tool check: daily picks = live export on 155 of 204 CFD lines and 53 of 78 futures lines. Calm days, HL p50 beyond (median of 34 CFD): <b>daily QLIKE 50.6%</b>, live params 50.3% (in sample), Forecast 54.9%. The daily lines are nearer 50% than the Forecast on calm days for 26 of 34 CFDs and 11 of 13 futures. Two places they still miss: <b>US indices</b> stay too narrow on calm days (US2000 63.5%, NQ / SPX500 / DOW about 58%), and a few quiet crosses swing too wide (AUDNZD 41%, EURGBP 43%, GBPCHF 44%). On the unseen days since 21 Aug they beat the Forecast lines on 22 of 34 CFDs and 5 of 13 futures (small samples). Every instrument is on the scatter below.</div>
+    <div class="p"><b>Why the futures lines look like the CFD lines.</b> As on the site, the futures track takes its &sigma; from the CFD bars and only the widths and model race use the futures' own ranges. Futures and CFD daily ranges correlate at 0.998, so for EURUSD and NQ the two sets come out within 1% of each other (gold 4%, its futures drift from the CFD more). A futures-own &sigma; would be a separate calc: offered as its own track.</div>
     <div class="p"><b>Layers on the new base.</b> Rerun of every cut layer with the daily QLIKE lines as the base (layers_qlike/, kept apart from the Forecast-base layers). None helps; the calm layer now <b>hurts</b> on EURUSD, gold and NQ. The daily QLIKE lines already do what the calm layer was for. Calm layer retired; the forward check now scores the daily QLIKE lines themselves (block 3 below).</div>
     <div class="p" id="q3s1"><b>S1 rerun with the QLIKE HL p50 as the target</b> (tables_qlike/). Same answer as on the Forecast lines: the range-completion bracket does not pay on calm days. Walk-forward per trade: gold &minus;0.12R (0 of 8 blocks positive), NQ &minus;0.04R, EURUSD &minus;0.10R, GBPUSD &minus;0.05R. NQ on high-vol days stays the one slightly positive corner (+0.04R, range &minus;0.01 to +0.09, 802 trades), the same place as the momentum lead.</div>
   </div>
@@ -448,7 +450,7 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
   document.getElementById('fwdTally').innerHTML = `Data to <b>${t.as_of}</b>. <b>1</b> NQ calm days so far: ${c.calm_days} of 30` +
     (c.calm_days ? ` (beyond p50: base ${c.beyond_p50_base_pct}%, layer ${c.beyond_p50_layer_pct}%)` : '') + ` &mdash; ${c.status}. ` +
     `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.` +
-    (t.qlike_daily ? ` <b>3</b> daily QLIKE lines, forward days so far: ` + Object.entries(t.qlike_daily.tracks).map(([k, v]) => `${k.replace('_', ' ')} ${v.forward_days}` + (v.all ? ` (beyond HL p50 ${v.all.qlike_p50}% vs Forecast ${v.all.forecast_p50}%)` : '')).join(', ') + ` of 60 &mdash; waiting.` : '');
+    (t.qlike_daily ? ` <b>3</b> daily QLIKE lines, forward days so far: ` + (() => { const v = Object.values(t.qlike_daily.tracks), d = v.map(x => x.forward_days); return `${v.length} instrument tracks, ${Math.min(...d)}-${Math.max(...d)} forward days each of 60 &mdash; waiting.`; })() : '');
 }).catch(() => { document.getElementById('fwdTally').textContent = 'Tally not available yet.'; });
 </script>
 <script>
@@ -461,7 +463,7 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
     const I = document.getElementById('scI').value, L = document.getElementById('scL').value;
     const D = cache[I] || (cache[I] = await (await fetch(`analysis/output/vol-term-structure-surface/tables/r1_scatter_${I}.json`)).json());
     const pts = [];
-    if (!D[L] || !D[L].some(v => v > 0)) { box.innerHTML = '<div class="p">No futures QLIKE track for this instrument (futures: NQ, GOLD, EURUSD).</div>'; document.getElementById('scTab').innerHTML = ''; return; }
+    if (!D[L] || !D[L].some(v => v > 0)) { box.innerHTML = L !== 'qf' ? '<div class="p">This line set was only built for EURUSD, GBPUSD, GOLD and NQ.</div>' : '<div class="p">No futures for this instrument (futures exist for 13: AUDUSD, DE30, DOW, EURUSD, GBPUSD, GOLD, NQ, NZDUSD, SPX500, US2000, USDCAD, USDCHF, USDJPY).</div>'; document.getElementById('scTab').innerHTML = ''; return; }
     D.d.forEach((d, i) => { const p = D[L][i], a = L === 'qf' ? D.af[i] : D.a[i]; if (p > 0 && a > 0 && D.r[i] >= 0) pts.push({ d, p, a, r: D.r[i], y: Math.log(a / p) }); });
     const W = 900, H = 340, l = 52, r = 14, t = 12, b = 40, Y = 1.6;
     const xs = pts.map(q => q.p).sort((x, y) => x - y), x0 = 0, x1 = xs[Math.floor(xs.length * 0.995)] * 1.05;

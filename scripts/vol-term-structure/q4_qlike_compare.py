@@ -16,12 +16,16 @@ import q3_qlike_daily as Q3
 import r1_residuals as R1
 
 SPLIT, T0 = pd.Timestamp("2026-08-21"), pd.Timestamp("2020-01-01")
-JOBS = [("C", s) for s in ("EURUSD", "GBPUSD", "GOLD", "NQ")] + [("F", s) for s in ("NQ", "GOLD", "EURUSD", "USDJPY")]
+ALIAS = {"DOW": "US30"}                     # forecast_history name -> ladder name
+JOBS = [(t, p.stem) for t, d in (("C", "cfd"), ("F", "fut")) for p in sorted((Q3.OUT / d).glob("*.csv")) if p.stem != "US30"]
 TGT = {50: 50, 75: 25, 90: 10}
 LN = ("hl", "oh", "ol", "cup", "cdn")
 
 
 def live_cfd(sym, idx):
+    sym = ALIAS.get(sym, sym)
+    if sym not in Q2.LIVE:
+        return None
     bd = Q1.BUILD / sym.lower()
     Q2.BP.base = lambda s: bd
     rows = pd.read_parquet(bd / "rows_C.parquet").set_index("date")
@@ -37,7 +41,7 @@ def live_cfd(sym, idx):
 
 def run(track, sym):
     d = pd.read_csv(Q3.OUT / ("cfd" if track == "C" else "fut") / f"{sym}.csv", parse_dates=["date"]).set_index("date")
-    X = Q3.sessions(sym, track)
+    X = Q3.sessions(ALIAS.get(sym, sym), track)
     f = R1.frame(sym).set_index("date")
     idx = d.index.intersection(X.index).intersection(f.index)
     idx = idx[idx >= T0]

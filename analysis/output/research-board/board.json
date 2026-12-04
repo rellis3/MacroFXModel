@@ -599,8 +599,8 @@
   {
    "id": "vts-qbase",
    "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "works",
    "title": "QLIKE lines as the base: all 34 instruments",
    "theory": "The QLIKE per-line lines are more accurate and mostly free of the calm-day bias, so they make the better base.",
    "why": "Q1 + R1 (2026-12-03).",
@@ -615,16 +615,20 @@
      "done": true
     },
     {
-     "t": "Build for the other 30",
-     "done": false
+     "t": "Build for the other 30 (CFD)",
+     "done": true
     },
     {
-     "t": "R1 on them",
-     "done": false
+     "t": "Futures for all 13 that have data",
+     "done": true
+    },
+    {
+     "t": "Regime compare + scatter for all 34",
+     "done": true
     }
    ],
-   "outcome": "-",
-   "next": "Waiting for your go (Q3 done on the four; the other 30 are about 30 s each).",
+   "outcome": "Calm-day HL p50 beyond, median of 34 CFD: daily QLIKE 50.6%, Forecast 54.9%; daily nearer 50 on 26/34 CFD, 11/13 futures. Still off: US indices too narrow on calm days (US2000 63.5%, NQ/SPX/DOW ~58%); quiet crosses too wide (AUDNZD 41%, EURGBP 43%, GBPCHF 44%).",
+   "next": "Possible layer: calm-day index widening on the QLIKE base. Futures-own sigma as its own track (offered). Most NT8 futures end 18-19 Nov: needs a fresh NT8 export.",
    "links": [],
    "log": [
     [
@@ -638,6 +642,10 @@
     [
      "2026-12-04",
      "Q3 done on the four main instruments: the daily-rebuilt QLIKE lines are now the base. 30 remain."
+    ],
+    [
+     "2026-12-04",
+     "Built all 34 CFD + 13 futures (owner: 'yes build'; owner spotted futures were missing for most: 6B, 6A, 6N, 6C, 6S, ES, RTY, YM, FDAX added)."
     ]
    ],
    "from": [
@@ -1734,7 +1742,7 @@
     },
     {
      "t": "Replay page QLIKE set rebuilt",
-     "done": false
+     "done": true
     },
     {
      "t": "Scatter: daily CFD + futures options",
@@ -1766,6 +1774,10 @@
     [
      "2026-12-04",
      "Built 8 tracks; Q4 compare; layers, S1, scatter, forward check switched to the daily QLIKE base."
+    ],
+    [
+     "2026-12-04",
+     "Replay rebuilt on daily lines; extended to all 34 (vts-qbase)."
     ]
    ]
   }

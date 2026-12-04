@@ -15,8 +15,8 @@ Bring the data up to the last complete session first (all read-only on outside s
     railway run python scripts/fetch_m1_forward.py --refetch      (main repo; OANDA, free)
     python scripts/extend_m1_cache.py                             (main repo)
     node scripts/forecast_history/build.mjs                       (main repo)
-    python scripts/vol-term-structure/q3_qlike_daily.py C EURUSD GBPUSD GOLD NQ   (main repo cwd; extends the daily QLIKE lines)
-    python scripts/vol-term-structure/q3_qlike_daily.py F NQ GOLD EURUSD
+    python scripts/vol-term-structure/q3_qlike_daily.py C <all 34, DOW as US30>   (main repo cwd; extends the daily QLIKE lines)
+    python scripts/vol-term-structure/q3_qlike_daily.py F <the 13 with futures>   (NT8 futures need a fresh export past 2026-11-19)
 then
     python scripts/vol-term-structure/f1_forward.py               (writes forward/f1_tally.json)
     python scripts/vol-term-structure/f1_forward.py --freeze      (once, 2026-12-03 data: stores the frozen fits)
@@ -111,14 +111,14 @@ def qlike_forward():
     """Block 3: daily-rebuilt QLIKE lines vs Forecast lines on forward days, by regime."""
     import q3_qlike_daily as Q3
     out = {"rule": "read once >= 60 forward days: daily QLIKE nearer 50 / 25 / 10 than the Forecast lines", "tracks": {}}
-    for tr, syms in (("cfd", ("EURUSD", "GBPUSD", "GOLD", "NQ")), ("fut", ("NQ", "GOLD", "EURUSD"))):
-        for sym in syms:
+    for tr in ("cfd", "fut"):
+        for sym in sorted(p.stem for p in (Q3.OUT / tr).glob("*.csv") if p.stem != "US30"):
             p = Q3.OUT / tr / f"{sym}.csv"
             if not p.exists():
                 continue
             q = pd.read_csv(p, parse_dates=["date"]).set_index("date")
             f = R1.frame(sym).set_index("date")
-            act = f["r_hl"] if tr == "cfd" else Q3.sessions(sym, "F")["hl"]
+            act = f["r_hl"] if tr == "cfd" else Q3.sessions({"DOW": "US30"}.get(sym, sym), "F")["hl"]
             idx = q.index[q.index >= LY.FWD].intersection(f.index).intersection(act.dropna().index)
             row = {"forward_days": int(len(idx)), "status": "waiting (need 60 forward days)" if len(idx) < 60 else "readable"}
             for band in ("all", "low", "normal", "high"):

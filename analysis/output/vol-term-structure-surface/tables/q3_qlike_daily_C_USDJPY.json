@@ -1,0 +1,374 @@
+{
+ "instrument": "USDJPY",
+ "track": "CFD",
+ "sessions": [
+  "2018-01-02",
+  "2026-12-03"
+ ],
+ "n": 2315,
+ "arms": [
+  "A0",
+  "E_yz_10",
+  "E_ewma_090",
+  "E_yz_20",
+  "E_yz_30",
+  "E_naive",
+  "E_har_rv_log",
+  "R5",
+  "R15",
+  "SHAR",
+  "HARCJ",
+  "G_garch",
+  "G_garch_t",
+  "G_gjr",
+  "G_egarch",
+  "B_har_garcht"
+ ],
+ "garch": "yearly refit (fit for the session's year, on earlier data)",
+ "picks_by_year": {
+  "hl_race_start": "2017-03-31",
+  "hl": {
+   "2018": {
+    "R15": 212,
+    "HARCJ": 34,
+    "R5": 8
+   },
+   "2019": {
+    "HARCJ": 248,
+    "SHAR": 11
+   },
+   "2020": {
+    "HARCJ": 260
+   },
+   "2021": {
+    "HARCJ": 260
+   },
+   "2022": {
+    "HARCJ": 258,
+    "SHAR": 1
+   },
+   "2023": {
+    "HARCJ": 252,
+    "SHAR": 7
+   },
+   "2024": {
+    "SHAR": 158,
+    "HARCJ": 102
+   },
+   "2025": {
+    "SHAR": 153,
+    "HARCJ": 106
+   },
+   "2026": {
+    "HARCJ": 130,
+    "SHAR": 110
+   }
+  },
+  "oh_race_start": "2017-03-31",
+  "oh": {
+   "2018": {
+    "E_yz_20": 113,
+    "E_har_rv_log": 75,
+    "B_har_garcht": 66
+   },
+   "2019": {
+    "B_har_garcht": 144,
+    "HARCJ": 111,
+    "E_yz_20": 4
+   },
+   "2020": {
+    "HARCJ": 260
+   },
+   "2021": {
+    "HARCJ": 260
+   },
+   "2022": {
+    "HARCJ": 259
+   },
+   "2023": {
+    "HARCJ": 217,
+    "SHAR": 42
+   },
+   "2024": {
+    "SHAR": 193,
+    "HARCJ": 67
+   },
+   "2025": {
+    "SHAR": 213,
+    "HARCJ": 46
+   },
+   "2026": {
+    "HARCJ": 240
+   }
+  },
+  "ol_race_start": "2017-03-31",
+  "ol": {
+   "2018": {
+    "R15": 254
+   },
+   "2019": {
+    "HARCJ": 158,
+    "SHAR": 72,
+    "R15": 29
+   },
+   "2020": {
+    "HARCJ": 200,
+    "SHAR": 60
+   },
+   "2021": {
+    "HARCJ": 235,
+    "SHAR": 25
+   },
+   "2022": {
+    "SHAR": 224,
+    "HARCJ": 35
+   },
+   "2023": {
+    "HARCJ": 259
+   },
+   "2024": {
+    "HARCJ": 260
+   },
+   "2025": {
+    "HARCJ": 249,
+    "SHAR": 10
+   },
+   "2026": {
+    "SHAR": 90,
+    "HARCJ": 85,
+    "B_har_garcht": 65
+   }
+  },
+  "oc_race_start": "2017-03-31",
+  "oc": {
+   "2018": {
+    "R15": 252,
+    "R5": 2
+   },
+   "2019": {
+    "HARCJ": 96,
+    "R5": 86,
+    "R15": 55
+   },
+   "2020": {
+    "HARCJ": 255,
+    "SHAR": 5
+   },
+   "2021": {
+    "HARCJ": 260
+   },
+   "2022": {
+    "HARCJ": 191,
+    "SHAR": 68
+   },
+   "2023": {
+    "HARCJ": 217,
+    "SHAR": 42
+   },
+   "2024": {
+    "SHAR": 259,
+    "HARCJ": 1
+   },
+   "2025": {
+    "R15": 137,
+    "SHAR": 122
+   },
+   "2026": {
+    "R15": 240
+   }
+  },
+  "cup_race_start": "2017-06-15",
+  "cup": {
+   "2018": {
+    "G_gjr": 3,
+    "G_garch_t": 2
+   },
+   "2019": {
+    "B_har_garcht": 193,
+    "G_garch_t": 62,
+    "G_gjr": 4
+   },
+   "2020": {
+    "HARCJ": 139,
+    "G_gjr": 86,
+    "B_har_garcht": 35
+   },
+   "2021": {
+    "HARCJ": 260
+   },
+   "2022": {
+    "HARCJ": 259
+   },
+   "2023": {
+    "HARCJ": 217,
+    "R5": 42
+   },
+   "2024": {
+    "R15": 176,
+    "R5": 84
+   },
+   "2025": {
+    "R15": 259
+   },
+   "2026": {
+    "R15": 240
+   }
+  },
+  "cdn_race_start": "2017-06-05",
+  "cdn": {
+   "2018": {
+    "R15": 2
+   },
+   "2019": {
+    "HARCJ": 106,
+    "SHAR": 88,
+    "R15": 65
+   },
+   "2020": {
+    "HARCJ": 205,
+    "SHAR": 55
+   },
+   "2021": {
+    "HARCJ": 235,
+    "SHAR": 25
+   },
+   "2022": {
+    "SHAR": 246,
+    "HARCJ": 13
+   },
+   "2023": {
+    "HARCJ": 259
+   },
+   "2024": {
+    "HARCJ": 260
+   },
+   "2025": {
+    "HARCJ": 259
+   },
+   "2026": {
+    "R15": 90,
+    "HARCJ": 85,
+    "B_har_garcht": 65
+   }
+  }
+ },
+ "tool_check_picks_vs_live": {
+  "hl": {
+   "daily_pick_2026-08-21": "SHAR",
+   "live_param": "SHAR"
+  },
+  "oh": {
+   "daily_pick_2026-08-21": "HARCJ",
+   "live_param": "R15"
+  },
+  "ol": {
+   "daily_pick_2026-08-21": "SHAR",
+   "live_param": "R15"
+  },
+  "oc": {
+   "daily_pick_2026-08-21": "R15",
+   "live_param": "R15"
+  },
+  "cup": {
+   "daily_pick_2026-08-21": "R15",
+   "live_param": "R15"
+  },
+  "cdn": {
+   "daily_pick_2026-08-21": "R15",
+   "live_param": "R15"
+  }
+ },
+ "hit_rates_2020_on": {
+  "hl_p50": {
+   "n": 1797,
+   "beyond_pct": 50.4,
+   "target": 50
+  },
+  "hl_p75": {
+   "n": 1797,
+   "beyond_pct": 27.0,
+   "target": 25
+  },
+  "hl_p90": {
+   "n": 1797,
+   "beyond_pct": 11.7,
+   "target": 10
+  },
+  "oh_p50": {
+   "n": 1797,
+   "beyond_pct": 49.9,
+   "target": 50
+  },
+  "oh_p75": {
+   "n": 1797,
+   "beyond_pct": 25.2,
+   "target": 25
+  },
+  "oh_p90": {
+   "n": 1797,
+   "beyond_pct": 10.7,
+   "target": 10
+  },
+  "ol_p50": {
+   "n": 1797,
+   "beyond_pct": 49.5,
+   "target": 50
+  },
+  "ol_p75": {
+   "n": 1797,
+   "beyond_pct": 25.6,
+   "target": 25
+  },
+  "ol_p90": {
+   "n": 1797,
+   "beyond_pct": 10.3,
+   "target": 10
+  },
+  "oc_p50": {
+   "n": 1797,
+   "beyond_pct": 51.2,
+   "target": 50
+  },
+  "oc_p75": {
+   "n": 1797,
+   "beyond_pct": 25.7,
+   "target": 25
+  },
+  "oc_p90": {
+   "n": 1797,
+   "beyond_pct": 11.6,
+   "target": 10
+  },
+  "cup_p50": {
+   "n": 998,
+   "beyond_pct": 49.5,
+   "target": 50
+  },
+  "cup_p75": {
+   "n": 998,
+   "beyond_pct": 24.9,
+   "target": 25
+  },
+  "cup_p90": {
+   "n": 998,
+   "beyond_pct": 11.1,
+   "target": 10
+  },
+  "cdn_p50": {
+   "n": 796,
+   "beyond_pct": 52.3,
+   "target": 50
+  },
+  "cdn_p75": {
+   "n": 796,
+   "beyond_pct": 27.6,
+   "target": 25
+  },
+  "cdn_p90": {
+   "n": 796,
+   "beyond_pct": 12.1,
+   "target": 10
+  }
+ },
+ "mean_abs_miss_pts": 1.04
+}
