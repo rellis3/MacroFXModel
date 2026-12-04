@@ -9259,7 +9259,7 @@ app.get('/api/policy-rates', async (_req, res) => { try { res.set('Cache-Control
 app.get('/api/cb-expectations', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const raw = await kv.get('cb_rate_futures_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, payload = p?.data ?? p;
+    const payload = await (await import('./js/core/cbPricing.js')).readFutures(kv);   // core brain: the core's one read of the futures pull, same parse
     const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
     if (!payload?.banks) return res.json({ ok: false, error: 'no futures pull yet: run scripts/rates_line/run_cb_expectations.bat on the laptop (IB Gateway open)', policy: pr.rates ?? {} });
     res.json({ ok: true, policy: pr.rates ?? {}, ..._cbExpect(payload, Object.fromEntries(Object.entries(pr.rates ?? {}).map(([k, v]) => [k, v.rate]))) });
@@ -22547,7 +22547,7 @@ async function _cbpSnapshotBefore(meetingIso) {
   return found;
 }
 async function _cbpBuild(now = Date.now()) {
-  const raw = await kv.get('cb_rate_futures_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, futures = p?.data ?? p;
+  const futures = await (await import('./js/core/cbPricing.js')).readFutures(kv);   // core brain: the core's one read of the futures pull, same parse
   const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
   const cals = Object.fromEntries(Object.entries(_cbpCal()).map(([c, l]) => [c, _cbpDatesOf(l)]));
   const today = new Date(now).toISOString().slice(0, 10), dayBefore = d => new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);

@@ -33,6 +33,13 @@ export const QUALITY = [
 ];
 
 export const DATASET = 'cb-pricing', VERSION = 'core-cbp-1';
+export const FUTURES_KV = 'cb_rate_futures_v1';
+/** Layer 0 -> core: the one read of the laptop's short-rate futures pull (KV cb_rate_futures_v1), parsed and unwrapped exactly as every
+ *  reader did it before (2026-12-04, plans/core_duplicate_reads.md family 1). A failed read is null, as before. */
+export async function readFutures(kv) {
+  const raw = await kv.get(FUTURES_KV).catch(() => null), p = raw ? JSON.parse(raw) : null;
+  return p?.data ?? p;
+}
 export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
 export const HORIZONS = { m3: 92, m6: 183, m12: 366 };   // days
 export const TOL_BP = 5, TOL_STEP_BP = 5;                 // agreement bands for the comparison (a 25bp step is the unit, so 5bp = a 20% chance)
