@@ -1,0 +1,346 @@
+{
+ "instrument": "US2000",
+ "track": "futures (futures-own sigma)",
+ "sessions": [
+  "2018-01-02",
+  "2026-11-19"
+ ],
+ "n": 2253,
+ "arms": [
+  "A0",
+  "E_ewma_094",
+  "E_ewma_090",
+  "E_yz_20",
+  "E_yz_30",
+  "E_naive",
+  "E_har_rv_log",
+  "R5",
+  "R15",
+  "SHAR",
+  "HARCJ",
+  "G_garch",
+  "G_garch_t",
+  "G_gjr",
+  "G_egarch",
+  "B_har_garcht"
+ ],
+ "garch": "yearly refit (fit for the session's year, on earlier data)",
+ "picks_by_year": {
+  "hl_race_start": "2018-10-12",
+  "hl": {
+   "2018": {},
+   "2019": {
+    "R5": 80,
+    "SHAR": 30
+   },
+   "2020": {
+    "SHAR": 210,
+    "R15": 48
+   },
+   "2021": {
+    "R15": 153,
+    "SHAR": 105
+   },
+   "2022": {
+    "SHAR": 258
+   },
+   "2023": {
+    "SHAR": 251
+   },
+   "2024": {
+    "SHAR": 219,
+    "HARCJ": 30
+   },
+   "2025": {
+    "SHAR": 209,
+    "HARCJ": 36
+   },
+   "2026": {
+    "SHAR": 226
+   }
+  },
+  "oh_race_start": "2018-10-12",
+  "oh": {
+   "2018": {},
+   "2019": {
+    "G_gjr": 89,
+    "SHAR": 14,
+    "R5": 7
+   },
+   "2020": {
+    "SHAR": 251,
+    "G_gjr": 7
+   },
+   "2021": {
+    "SHAR": 249,
+    "R15": 9
+   },
+   "2022": {
+    "SHAR": 258
+   },
+   "2023": {
+    "SHAR": 191,
+    "R5": 39,
+    "HARCJ": 21
+   },
+   "2024": {
+    "R5": 197,
+    "HARCJ": 52
+   },
+   "2025": {
+    "R5": 147,
+    "HARCJ": 98
+   },
+   "2026": {
+    "HARCJ": 146,
+    "R5": 80
+   }
+  },
+  "ol_race_start": "2018-10-12",
+  "ol": {
+   "2018": {},
+   "2019": {
+    "E_har_rv_log": 110
+   },
+   "2020": {
+    "R15": 174,
+    "HARCJ": 33,
+    "SHAR": 29
+   },
+   "2021": {
+    "R15": 219,
+    "SHAR": 39
+   },
+   "2022": {
+    "SHAR": 258
+   },
+   "2023": {
+    "SHAR": 251
+   },
+   "2024": {
+    "SHAR": 249
+   },
+   "2025": {
+    "SHAR": 245
+   },
+   "2026": {
+    "SHAR": 226
+   }
+  },
+  "oc_race_start": "2018-10-12",
+  "oc": {
+   "2018": {},
+   "2019": {
+    "R5": 61,
+    "R15": 37,
+    "SHAR": 12
+   },
+   "2020": {
+    "SHAR": 119,
+    "R15": 96,
+    "HARCJ": 28
+   },
+   "2021": {
+    "SHAR": 131,
+    "R15": 127
+   },
+   "2022": {
+    "SHAR": 258
+   },
+   "2023": {
+    "SHAR": 251
+   },
+   "2024": {
+    "SHAR": 211,
+    "HARCJ": 38
+   },
+   "2025": {
+    "HARCJ": 245
+   },
+   "2026": {
+    "HARCJ": 226
+   }
+  },
+  "cup_race_start": "2019-01-09",
+  "cup": {
+   "2018": {},
+   "2019": {},
+   "2020": {
+    "R5": 93,
+    "SHAR": 48
+   },
+   "2021": {
+    "R5": 206,
+    "SHAR": 52
+   },
+   "2022": {
+    "SHAR": 257,
+    "R5": 1
+   },
+   "2023": {
+    "SHAR": 223,
+    "HARCJ": 28
+   },
+   "2024": {
+    "HARCJ": 212,
+    "SHAR": 33,
+    "R5": 4
+   },
+   "2025": {
+    "HARCJ": 245
+   },
+   "2026": {
+    "HARCJ": 226
+   }
+  },
+  "cdn_race_start": "2018-12-18",
+  "cdn": {
+   "2018": {},
+   "2019": {},
+   "2020": {
+    "R15": 70,
+    "G_gjr": 28
+   },
+   "2021": {
+    "R15": 219,
+    "G_gjr": 39
+   },
+   "2022": {
+    "SHAR": 196,
+    "HARCJ": 32,
+    "R15": 30
+   },
+   "2023": {
+    "SHAR": 251
+   },
+   "2024": {
+    "SHAR": 249
+   },
+   "2025": {
+    "SHAR": 245
+   },
+   "2026": {
+    "SHAR": 226
+   }
+  }
+ },
+ "tool_check_picks_vs_live": {
+  "hl": {
+   "daily_pick_2026-08-21": "SHAR",
+   "live_param": "HARCJ"
+  },
+  "oh": {
+   "daily_pick_2026-08-21": "HARCJ",
+   "live_param": "HARCJ"
+  },
+  "ol": {
+   "daily_pick_2026-08-21": "SHAR",
+   "live_param": "SHAR"
+  },
+  "oc": {
+   "daily_pick_2026-08-21": "HARCJ",
+   "live_param": "HARCJ"
+  },
+  "cup": {
+   "daily_pick_2026-08-21": "HARCJ",
+   "live_param": "HARCJ"
+  },
+  "cdn": {
+   "daily_pick_2026-08-21": "SHAR",
+   "live_param": "SHAR"
+  }
+ },
+ "hit_rates_2020_on": {
+  "hl_p50": {
+   "n": 1745,
+   "beyond_pct": 52.1,
+   "target": 50
+  },
+  "hl_p75": {
+   "n": 1745,
+   "beyond_pct": 26.7,
+   "target": 25
+  },
+  "hl_p90": {
+   "n": 1745,
+   "beyond_pct": 10.0,
+   "target": 10
+  },
+  "oh_p50": {
+   "n": 1745,
+   "beyond_pct": 50.3,
+   "target": 50
+  },
+  "oh_p75": {
+   "n": 1745,
+   "beyond_pct": 26.0,
+   "target": 25
+  },
+  "oh_p90": {
+   "n": 1745,
+   "beyond_pct": 11.2,
+   "target": 10
+  },
+  "ol_p50": {
+   "n": 1745,
+   "beyond_pct": 52.4,
+   "target": 50
+  },
+  "ol_p75": {
+   "n": 1745,
+   "beyond_pct": 25.7,
+   "target": 25
+  },
+  "ol_p90": {
+   "n": 1745,
+   "beyond_pct": 9.9,
+   "target": 10
+  },
+  "oc_p50": {
+   "n": 1745,
+   "beyond_pct": 50.9,
+   "target": 50
+  },
+  "oc_p75": {
+   "n": 1745,
+   "beyond_pct": 25.8,
+   "target": 25
+  },
+  "oc_p90": {
+   "n": 1745,
+   "beyond_pct": 10.3,
+   "target": 10
+  },
+  "cup_p50": {
+   "n": 825,
+   "beyond_pct": 48.8,
+   "target": 50
+  },
+  "cup_p75": {
+   "n": 825,
+   "beyond_pct": 26.4,
+   "target": 25
+  },
+  "cup_p90": {
+   "n": 825,
+   "beyond_pct": 10.5,
+   "target": 10
+  },
+  "cdn_p50": {
+   "n": 778,
+   "beyond_pct": 52.8,
+   "target": 50
+  },
+  "cdn_p75": {
+   "n": 778,
+   "beyond_pct": 26.5,
+   "target": 25
+  },
+  "cdn_p90": {
+   "n": 778,
+   "beyond_pct": 10.4,
+   "target": 10
+  }
+ },
+ "mean_abs_miss_pts": 1.07
+}

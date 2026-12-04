@@ -1780,6 +1780,45 @@
      "Replay rebuilt on daily lines; extended to all 34 (vts-qbase)."
     ]
    ]
+  },
+  {
+   "id": "vts-q5",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "no",
+   "title": "Futures-own sigma vs the v3 futures QLIKE export (Q5)",
+   "theory": "Futures lines built from the futures' own bars beat the export's CFD-bar sigma.",
+   "why": "Owner 2026-12-04: futures track against the futures QLIKE calc on the Vol Forecast v3 export.",
+   "objective": "13 contracts, scored on futures ranges: export replay vs daily CFD-sigma vs daily futures-own sigma vs Forecast.",
+   "steps": [
+    {
+     "t": "Futures-own track (FO) built, 13",
+     "done": true
+    },
+    {
+     "t": "Export replayed, tool check vs fixture",
+     "done": true
+    },
+    {
+     "t": "Pinball + beyond rates by regime",
+     "done": true
+    }
+   ],
+   "outcome": "All three QLIKE versions within ~1% (export best 2020-Aug but in sample; level on unseen days). Own sigma slightly better on FX, CFD sigma on indices/gold. Forecast lines 1.5-10% worse. Live export stays.",
+   "next": "-",
+   "from": "vts-q3",
+   "links": [
+    {
+     "t": "Q3 card",
+     "u": "vol-term-structure.html#q3daily"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-04",
+     "Built and scored."
+    ]
+   ]
   }
  ],
  "cog_questions": {

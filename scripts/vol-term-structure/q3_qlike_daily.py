@@ -10,7 +10,8 @@ For each session D (from 2018-01-01), using only sessions before D:
   widths        p50 / p75 / p90 = quantile of realised / sigma over every earlier session, sigma under D's model.
 Lines: HL, O-H, O-L, |O-C|, Close+ (up-close days), Close- (down-close days); % of the session open.
 Tracks: C = OANDA CFD (sigma inputs and ranges from the CFD); F = futures (NT8 continuous: same CFD-bar sigma models, as
-the site computes them; picks and widths on the futures' own London-session ranges).
+the site computes them; picks and widths on the futures' own London-session ranges); FO (added 2026-12-04, owner) = futures
+with sigma from the futures' OWN bars (ladder.build(sym, "F")), race and widths on the futures' ranges. Output fut_own/.
 
 Writes analysis/output/vol-term-structure-surface/qlike_daily/<track>/<I>.csv and tables/q3_qlike_daily_<track>_<I>.json.
 
@@ -55,21 +56,23 @@ def sessions(sym, track):
                          "oc": soc.abs(), "cup": soc.where(soc > 0), "cdn": (-soc).where(soc < 0)})
 
 
-def build_rows(sym):
+def build_rows(sym, src="C"):
+    """sigma inputs: src C = the CFD's own bars (as the site); src F = the futures' own NT8 bars (track FO)."""
     bd = Q1.BUILD / sym.lower()
-    if not (bd / "rows_C.parquet").exists():
+    if not (bd / f"rows_{src}.parquet").exists():
         bd.mkdir(parents=True, exist_ok=True)
         os.environ["LADDER_OUT"] = str(bd)
-        S, _ = L.build(sym, "C")
-        S.to_parquet(bd / "rows_C.parquet")
-    return bd, pd.read_parquet(bd / "rows_C.parquet").sort_values("date").reset_index(drop=True)
+        S, _ = L.build(sym, src)
+        S.to_parquet(bd / f"rows_{src}.parquet")
+    return bd, pd.read_parquet(bd / f"rows_{src}.parquet").sort_values("date").reset_index(drop=True)
 
 
 def run(track, sym):
     t0 = time.time()
-    bd, S = build_rows(sym)
+    src = "F" if track == "FO" else "C"
+    bd, S = build_rows(sym, src)
     D = pd.DatetimeIndex(S["date"])
-    X = sessions(sym, track).reindex(D)
+    X = sessions(sym, "C" if track == "C" else "F").reindex(D)
     n = len(S)
     yrs = D.year.to_numpy()
     arms = [a for a in L.arms_for(sym) if a not in RC.NO_SITE and a not in ("V3", "V4", "B_har_iv")]
@@ -86,7 +89,7 @@ def run(track, sym):
         pit["B_har_garcht"] = 0.5 * (S[harc].to_numpy(float) + pit["G_garch_t"])
     coefs = {}
     for a in [x for x in REGC if x in arms]:
-        f = pd.read_parquet(bd / f"rvfeat_C_{a}.parquet")
+        f = pd.read_parquet(bd / f"rvfeat_{src}_{a}.parquet")
         cols = REGC[a]
         f = f[np.isfinite(f[cols + ["y_next"]]).all(axis=1)].sort_values("next_date")
         nd = pd.DatetimeIndex(f["next_date"]).to_numpy()
@@ -190,7 +193,7 @@ def run(track, sym):
         picks_log[q + "_race_start"] = str(D[min(rs, n - 1)].date())
         picks_log[q] = {str(y): pd.Series(g[f"arm_{q}"]).value_counts().head(3).to_dict() for y, g in yy.groupby(yy["date"].dt.year)}
     res_lines = res_lines[res_lines["date"] >= START].reset_index(drop=True)
-    od = OUT / ("cfd" if track == "C" else "fut")
+    od = OUT / {"C": "cfd", "F": "fut", "FO": "fut_own"}[track]
     od.mkdir(parents=True, exist_ok=True)
     res_lines.assign(date=res_lines["date"].dt.strftime("%Y-%m-%d")).to_csv(od / f"{sym}.csv", index=False)
     # tool checks + hit rates (2020+)
@@ -206,7 +209,7 @@ def run(track, sym):
             a, b = Xs[q].to_numpy(), res_lines[f"pit_{q}_p{t}"].to_numpy()
             m = k20 & np.isfinite(a) & np.isfinite(b)
             hits[f"{q}_p{t}"] = {"n": int(m.sum()), "beyond_pct": round(float((a[m] > b[m]).mean() * 100), 1), "target": {50: 50, 75: 25, 90: 10}[t]}
-    res = {"instrument": sym, "track": "CFD" if track == "C" else "futures", "sessions": [str(res_lines.date.min().date()), str(res_lines.date.max().date())],
+    res = {"instrument": sym, "track": {"C": "CFD", "F": "futures (CFD sigma, as the site)", "FO": "futures (futures-own sigma)"}[track], "sessions": [str(res_lines.date.min().date()), str(res_lines.date.max().date())],
            "n": int(len(res_lines)), "arms": arms, "garch": "yearly refit (fit for the session's year, on earlier data)",
            "picks_by_year": picks_log, "tool_check_picks_vs_live": chk, "hit_rates_2020_on": hits,
            "mean_abs_miss_pts": round(float(np.mean([abs(v["beyond_pct"] - v["target"]) for v in hits.values()])), 2)}
