@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Labor Market Strength</title>
+<title>Labor Market: jobs reports and strength</title>
 <style>
   :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;
     --text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
@@ -54,6 +54,15 @@
   .trapflag{font-size:11px;color:var(--amber);background:var(--amber-bg);border-radius:6px;padding:6px 9px;margin-top:6px;line-height:1.4}
   .coverage-note{font-size:10px;color:var(--text3);margin-top:6px}
 
+  .jhead{font-size:12.5px;color:var(--text2);margin-bottom:4px;line-height:1.45}
+  .jhead b{color:var(--text)}
+  .jmeta{font-size:10.5px;color:var(--text3);margin-bottom:6px}
+  .hist{display:flex;gap:3px;align-items:stretch;height:44px;margin-top:8px}
+  .hist .hb{flex:1;position:relative;background:var(--bg);border-radius:3px;min-width:6px}
+  .hist .hb .mid{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
+  .hist .hb .f{position:absolute;left:0;right:0;border-radius:3px}
+  .hist .hb .f.pos{bottom:50%;background:var(--bull)} .hist .hb .f.neg{top:50%;background:var(--bear)}
+  .histlbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text3);margin-top:2px}
   .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--text3);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -61,7 +70,7 @@
 <body>
 
 <div class="hdr">
-  <h1>💼 Labor Market Strength</h1>
+  <h1>💼 Labor Market: jobs reports and strength</h1>
   <div class="spacer"></div>
   <span class="stamp" id="lastCheck"></span>
   <button class="hbtn primary" id="refreshBtn" onclick="refreshNow()">⟳ Refresh</button>
@@ -92,7 +101,12 @@
 
 <div class="wrap">
   <div class="card">
-    <h2>Per-currency labor market read</h2>
+    <h2>Latest jobs report vs expectations</h2>
+    <div id="jobs" class="empty">Loading…</div>
+    <div class="note">Each report read as one score, −1 weaker … +1 stronger than expected. Every part (payrolls, unemployment, wages, claimants, participation) is its actual minus consensus, sized against that release's own last 60 surprises (a robust spread, so the 2020 prints don't shrink it), signed so + is a stronger labour market; a two-spread surprise is a full point. The report is the weighted mean of the parts that printed (weights fixed in js/jobsReportRead.js). US numbers come from the BLS within a minute of the print. It describes the report, not the market's move. Below it: the slower trend read against each currency's own history.</div>
+  </div>
+  <div class="card">
+    <h2>Per-currency labor market read (trend)</h2>
     <div id="body" class="empty">Loading…</div>
     <div class="note">Numeric composition, not an AI text read: each dimension is scored independently (-1 weak to +1 strong) against its own trailing history, then combined into a strength composite from payrolls + hiring breadth + job openings + quits rate + unemployment + participation — wage growth and revision surprise are shown separately, not blended in, since fast wage growth is a strong-labor signal AND an inflation-risk signal at once, and a revision is a verdict on the PRIOR month's print, not this one. "Hiring breadth" is BLS's own diffusion-index framing (% of the 10 major industry sectors adding jobs, this month's) plus which single sector carried the most of the net change. "Revision surprise" compares the current, most-revised payrolls figure against what was FIRST reported for that same month (FRED's vintage/ALFRED data), so a print that looked weak on release day but got revised up shows up here. "Quits rate" (JOLTS) is the standard worker-confidence proxy — people quit voluntarily when they're confident of finding something else; "Job openings" (JOLTS) is the standard labor-demand read. USD has full coverage; EUR/GBP/JPY/AUD/CAD/NZD get unemployment + participation + wage-growth depth (wages there are manufacturing-sector earnings, not the whole-economy headline number — see the note on each card); CHF stays unemployment-only (no confirmed wage series exists for it). New Zealand's data (unemployment, participation, wages) is quarterly across the board, consistent with its CPI/GDP data — each dimension's lookback window adjusts for that automatically. Refreshes automatically once/day; source is FRED (needs FRED_KEY on the server).</div>
   </div>
@@ -173,6 +187,39 @@ async function load() {
   $('body').innerHTML = `<div class="grid">${order.filter(c => r.byCcy?.[c]).map(c => renderCcy(c, r.byCcy[c], c === 'USD', r.unemploymentUnits?.[c])).join('')}</div>`;
 }
 
+const JOBS_ORDER = ['US', 'GB', 'CA', 'AU', 'NZ'];
+function jobsWordChip(r) {
+  if (r.score == null) return '<span class="chip na">no consensus</span>';
+  const s = r.score, t = s >= 0.5 ? 'CLEARLY STRONGER' : s >= 0.2 ? 'STRONGER' : s > -0.2 ? 'AS EXPECTED' : s > -0.5 ? 'WEAKER' : 'CLEARLY WEAKER';
+  return `<span class="chip ${s >= 0.2 ? 'strong' : s <= -0.2 ? 'weak' : 'neu'}">${t}</span>${r.mixed ? ' <span class="chip na">MIXED</span>' : ''}`;
+}
+function jobsPart(x) {
+  const s = x.score, pct = s == null ? 0 : Math.min(50, Math.abs(s) * 50);
+  const det = `${esc(x.actual)}${x.key === 'revision' ? ` (first printed ${esc(x.estimate)})` : x.estimate != null ? ` vs ${esc(x.estimate)}` : ''}${x.z != null ? ` · z ${x.z > 0 ? '+' : ''}${x.z}` : ''}${x.note && x.score == null ? ` · ${esc(x.note)}` : ''} · weight ${Math.round(x.weight * 100)}%`;
+  return `<div class="dim-row"><span class="dim-lbl">${esc(x.label)}</span><div class="dim-track">${s != null ? `<div class="dim-fill ${s >= 0 ? 'pos' : 'neg'}" style="width:${pct}%"></div>` : ''}</div><span class="dim-val">${s != null ? s.toFixed(2) : '—'}</span></div><div class="dim-detail">${det}</div>`;
+}
+function jobsCard(cc, reps) {
+  const r = reps[0]; if (!r) return '';
+  const old = reps.slice().reverse();
+  const hist = old.length > 1 ? `<div class="hist">${old.map(h => { const v = h.score ?? 0, pct = Math.min(50, Math.abs(v) * 50); return `<div class="hb" title="${esc(h.at.slice(0, 10))}: ${esc(h.word)}${h.score != null ? ` (${h.score > 0 ? '+' : ''}${h.score})` : ''}"><div class="mid"></div><div class="f ${v >= 0 ? 'pos' : 'neg'}" style="height:${pct}%"></div></div>`; }).join('')}</div><div class="histlbl"><span>${esc(old[0].at.slice(0, 7))}</span><span>last ${old.length} reports</span><span>${esc(r.at.slice(0, 7))}</span></div>` : '';
+  return `<div class="ccard${cc === 'US' ? ' usd' : ''}">
+    <div class="ctitle"><span class="ccy">${esc(r.label)}</span>${jobsWordChip(r)}</div>
+    <div class="jmeta">${esc(new Date(r.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))} · score ${r.score != null ? (r.score > 0 ? '+' : '') + r.score.toFixed(2) : '—'} · parts printed ${Math.round((r.coverage ?? 0) * 100)}% of the weight</div>
+    ${r.score != null ? `<div class="gauge"><div class="mid"></div><div class="fill ${r.score >= 0 ? 'pos' : 'neg'}" style="width:${Math.min(50, Math.abs(r.score) * 50)}%"></div></div>` : ''}
+    ${r.mixed ? `<div class="jhead">⚖️ ${esc(r.mixedText)}</div>` : ''}
+    ${r.parts.map(jobsPart).join('')}
+    ${hist}
+  </div>`;
+}
+async function loadJobs() {
+  try {
+    const j = await jget('/api/jobs-read?n=12');
+    if (!j.ok) { $('jobs').innerHTML = `<div class="empty">${esc(j.error || 'No jobs reports yet')}</div>`; return; }
+    const cards = JOBS_ORDER.filter(c => j.countries?.[c]?.length).map(c => jobsCard(c, j.countries[c])).join('');
+    $('jobs').className = ''; $('jobs').innerHTML = cards ? `<div class="grid">${cards}</div>` : '<div class="empty">No jobs reports in the store yet.</div>';
+  } catch (e) { $('jobs').innerHTML = `<div class="empty">Could not load the jobs read: ${esc(e.message)}</div>`; }
+}
+
 async function refreshNow() {
   const btn = $('refreshBtn');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Refreshing…';
@@ -192,6 +239,7 @@ async function refreshNow() {
 }
 
 load();
+loadJobs();
 </script>
 </body>
 </html>
