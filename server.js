@@ -22828,10 +22828,44 @@ _coreCompareFns['cb-language'] = async () => {
 };
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
 app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
+// ── dataset: options open interest (js/core/oi.js over KV oi_store + oi_store_cmdty; values copied unchanged, one shape, quality in front) ──
+// The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
+let _coreOiCache = { at: 0, body: null };
+async function _coreOiStore() {
+  if (_coreOiCache.body && Date.now() - _coreOiCache.at < 5 * 60_000) return _coreOiCache.body;
+  const OI = await import('./js/core/oi.js');
+  const body = OI.coreStore(await OI.readStores(kv), Date.now());
+  _coreOiCache = { at: Date.now(), body };
+  return body;
+}
+_coreCompareFns['oi'] = async () => {
+  const OI = await import('./js/core/oi.js');
+  const [core, old] = await Promise.all([_coreOiStore(), _coreLocal('oi-store?cmdty=1')]);
+  return { cmp: OI.compare(core, old?.data ? old : null, Date.now()), core, inputs: { 'oi-store': old?.data ? `${Object.keys(old.data).length} markets` : 'missing' } };
+};
+app.get('/api/core/oi', _coreStoreRoute(_coreOiStore));
+app.get('/api/core/compare/oi', _coreCompareRoute('oi'));
+// ── dataset: the daily vol forecast (js/core/volForecast.js over KV vol_forecast_latest; values copied unchanged; the forecaster is untouched) ──
+// Built from the stored copy the module readers parse; compared against the in-memory forecast /api/vol-forecast serves. Shadow: nothing reads it yet.
+let _coreVfCache = { at: 0, body: null };
+async function _coreVfStore() {
+  if (_coreVfCache.body && Date.now() - _coreVfCache.at < 5 * 60_000) return _coreVfCache.body;
+  const VF = await import('./js/core/volForecast.js');
+  const body = VF.coreStore(await VF.readLatest(kv), Date.now());
+  _coreVfCache = { at: Date.now(), body };
+  return body;
+}
+_coreCompareFns['vol-forecast'] = async () => {
+  const VF = await import('./js/core/volForecast.js');
+  const core = await _coreVfStore(), mem = forecastState.latest ?? null;
+  return { cmp: VF.compare(core, mem, Date.now()), core, inputs: { 'vol-forecast': mem?.session_date ?? 'not computed yet' } };
+};
+app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
+app.get('/api/core/compare/vol-forecast', _coreCompareRoute('vol-forecast'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
-  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore });
+  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');

@@ -1,0 +1,36 @@
+// js/core/volForecast.test.mjs: the core vol-forecast dataset (js/core/volForecast.js). Run: node js/core/volForecast.test.mjs
+import assert from 'node:assert/strict';
+import * as VF from './volForecast.js';
+import { checkEnvelope } from './registry.js';
+
+const now = Date.parse('2026-12-04T12:00:00Z');
+const ins = (o = {}) => ({ vol_annual: 12, vol_pct: 40, vol_vov: 10, hl_median: 0.6, hl_75: 0.8, oc_median: 0.3, oc_75: 0.5, oh_median: 0.3, oh_75: 0.5, ol_median: 0.3, ol_75: 0.5,
+  news_mult: 1.1, ladder: { sigma_daily_pct: 0.5, sigma_used_pct: 0.52, event_tag: 'NFP', event_mult: 1.04, params_source: 'fitted' }, drift_read: { text: 'Neutral' }, data_source: 'oanda', ...o });
+const fc = (o = {}) => ({ ok: true, session_date: '2026-12-04', session_label: 'Fri', computed_at: '2026-12-04T05:30:00Z', instruments: { EURUSD: ins(), ...o } });
+
+const c = VF.coreStore(fc(), now);
+assert.deepEqual(checkEnvelope(c), []);
+const e = c.data.instruments.EURUSD;
+assert.equal(e.vol_annual, 12); assert.equal(e.hl_median, 0.6); assert.equal(e.ladder.event_tag, 'NFP'); assert.equal(e.drift, 'Neutral');
+assert.equal(c.quality.status, 'pass'); assert.equal(c.stale, false);
+
+// out-of-order lines are withheld; a units fault on vol is withheld; a high but possible vol only warns
+const bad = VF.coreStore(fc({ A: ins({ hl_median: 0.9, hl_75: 0.8 }), B: ins({ vol_annual: 900 }), C: ins({ vol_annual: 180 }) }), now);
+assert.equal(bad.data.instruments.A.hl_median, null); assert.ok(bad.data.instruments.A.withheld);
+assert.equal(bad.data.instruments.B.vol_annual, null);
+assert.equal(bad.data.instruments.C.vol_annual, 180);
+
+// stale and future
+assert.equal(VF.coreStore({ ...fc(), session_date: '2026-11-25' }, now).stale, true);
+assert.equal(VF.coreStore({ ...fc(), computed_at: '2026-12-05T05:30:00Z' }, now).quality.status, 'fail');
+
+// compare: exact against the same forecast, a changed value differs, a different session is flagged
+assert.equal(VF.compare(c, fc(), now).summary.differ, 0);
+assert.equal(VF.compare(c, fc({ EURUSD: ins({ hl_median: 0.61 }) }), now).summary.differ, 1);
+assert.equal(VF.compare(c, { ...fc(), session_date: '2026-12-03' }, now).summary.differ, 1);
+
+// the one read
+const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return v; } });
+assert.equal((await VF.readLatest(fake(JSON.stringify(fc())))).session_date, '2026-12-04');
+assert.equal(await VF.readLatest(fake(new Error('down'))), null);
+console.log('core vol-forecast: ok');

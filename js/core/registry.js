@@ -145,6 +145,24 @@ export const DATASETS = {
     findings: ['2026-12-02: 64 checks, 51 agree, 12 differ, 1 missing. Rank rho vs V1 0.72, V2 0.29, fx-factors 0.33. One opposite direction: JPY (core +0.18 vs fx-factors z -0.32), because the factor scorecard weighs carry and the scorecard has no carry or price pillar. The desk factor anchor (js/deskVoice.js) reads fx-factors, not this core.',
       '2026-12-02: V1 reads the core’s data momentum exactly (7 of 7; NZD dropped by V1’s flat 120-day age rule). V2’s F1 recompute differs for 5 of 8: its frozen cadence table treats JPY/CAD ism, GBP/CHF labour and NZD/CHF confidence as monthly and drops them (a second staleness rule on the same numbers).'],
   },
+  oi: {
+    layer: 1, status: 'shadow', name: 'Options open interest', since: '2026-12-04',
+    module: 'js/core/oi.js', routes: { core: '/api/core/oi', compare: '/api/core/compare/oi' },
+    shape: 'data: { newest, markets[KEY]: { key, pair, oiAsOf, savedAt, spot, futures, basis, priceScale, futuresSource, expiry, dte, maxPain, callWall, putWall, callWallOI, putWallOI, gammaFlip, gexFlip, gex, dex, fullBookGex, regime, pcRatio, totalCallOI, totalPutOI, expectedMove {move, pct, upper, lower, dte}, atmIV, riskReversal, termShape, dataWarning } } KEY as the store keys it (EUR/USD, XAU/USD, NAS100_USD, BCO_USD ...)',
+    builtOn: 'KV oi_store (FX, gold, indices) + oi_store_cmdty (commodities, only where oi_store has no key): the OI pipeline writes it; values copied unchanged',
+    oldWays: ['19 separate readers of KV oi_store, each parsing the 1.4 MB blob itself (plans/core_duplicate_reads.md family 4): /api/oi-store, /api/oi-levels, /api/oi-today, /api/oi-reachability, vol-forecast zones/intelligence/ivadj-ladder, SR zones, swing map, hedging summary, morning brief, IV live, data health, paper record, the switched-off OI bots'],
+    readers: [],
+    findings: [],
+  },
+  'vol-forecast': {
+    layer: 1, status: 'shadow', name: 'Daily vol forecast', since: '2026-12-04',
+    module: 'js/core/volForecast.js', routes: { core: '/api/core/vol-forecast', compare: '/api/core/compare/vol-forecast' },
+    shape: 'data: { sessionDate, sessionLabel, computedAt, instruments[KEY]: { key, vol_annual, vol_pct, vol_vov, hl_median, hl_75, oc_median, oc_75, oh_median, oh_75, ol_median, ol_75, hl_5d, hl_5d_75, hl_20d, hl_20d_75, news_mult, drift_d, ladder {sigma_daily_pct, sigma_used_pct, event_tag, event_mult, params_source}, drift, data_source } } (range lines in % of price)',
+    builtOn: 'KV vol_forecast_latest (js/volForecastScheduler.js, each session); values copied unchanged; the forecaster is not touched',
+    oldWays: ['15 separate readers of the forecast store (plans/core_duplicate_reads.md family 5): daily read, trade plan, vol state, HAR / stress / drawdown shadows, desk vol check, vol-forecast archive / compare / levels-history, cog-dow, the scheduler itself'],
+    readers: [],
+    findings: [],
+  },
 };
 
 // THE WRAPPED ENGINES (2026-12-03, owner: "like for like, just migrate it"): every other engine the site runs, registered on its layer with maths,
