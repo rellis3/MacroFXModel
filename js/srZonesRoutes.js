@@ -5,6 +5,7 @@
 //   GET /api/sr-zones/export?pair=<oi key | forecast name | comma list | all>   text for pine/SR Zones.pine (one block for every instrument; parts only past 40,000 characters)
 //   GET /api/sr-zones?pair=...                                                    the same as JSON, for the pages
 import { oiStoreToLevels } from './oiConfluence.js';
+import { readKey as readOiKey } from './core/oi.js';
 import { oiFuturesTermsPrice } from './oi.js';
 import { priceDigits } from './hedgingBooks.js';
 import { tvTickers } from './deskBookPine.js';
@@ -47,8 +48,8 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
   const once = async (ref, fn) => { if (ref.v && Date.now() - ref.at < TTL) return ref.v; const v = await fn(); ref.at = Date.now(); ref.v = v; return v; };
 
   async function loadStore() {
-    const store = parse(await kv.get('oi_store').catch(() => null));
-    const cm = parse(await kv.get('oi_store_cmdty').catch(() => null));
+    const store = parse(await readOiKey(kv, 'oi_store', { kvSafe: true }));   // core read (js/core/oi.js); parse keeps its {} fallback
+    const cm = parse(await readOiKey(kv, 'oi_store_cmdty', { kvSafe: true }));
     for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     return store;
   }

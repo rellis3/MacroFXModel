@@ -11860,9 +11860,9 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
         bits.push('COT: nothing at an extreme \u2014 speculative positioning is mid-range across the board, so no market has a crowded side today.');
       }
     }
-    const oiRaw = await kv.get('oi_store').catch(() => null);
-    if (oiRaw) {
-      const od = JSON.parse(oiRaw); const data = od.data ?? od;
+    const oiData = await _coreOiRead(kv, { kvSafe: true });   // core read, same parse
+    if (oiData) {
+      const data = oiData;
       // Keys are NOT consistently spelled: the store holds EUR/USD and XAU/USD with a
       // slash but NAS100_USD with an underscore. A hardcoded 'NAS100/USD' silently finds
       // nothing and the brief just never mentions the index -- the exact silent-miss this
@@ -16171,8 +16171,7 @@ app.get('/api/oi-reachability', async (req, res) => {
     if (!pair) return res.json({ ok: false, error: 'pair param required' });
     const H = Math.max(4, Math.min(96, parseInt(req.query.h, 10) || 12));
 
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
     const norm = x => String(x).toLowerCase().replace(/[/_]/g, '');
     // Commodities live in their own key (oi_store_cmdty) — look there when the pair is one.
     const _cm = Object.keys(_OI_SPEC).find(k => norm(k) === norm(pair));
@@ -27132,9 +27131,8 @@ setTimeout(_confluenceAccumulateTradeLog, 40_000);
 // entered manually (those slots are preserved — only analyser pairs are refreshed).
 async function _rlSnapshotOIFromStore() {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    if (!raw) return 0;
-    const oiStore = JSON.parse(raw).data ?? JSON.parse(raw);
+    const oiStore = await _coreOiRead(kv, { kvSafe: true });   // core read, same parse
+    if (oiStore == null) return 0;
     if (!oiStore || typeof oiStore !== 'object') return 0;
     const day = _rlSessionDate(null);
     // getStrict — same reasoning as the manual-paste route above: this key
@@ -28179,9 +28177,8 @@ setTimeout(() => _refreshOIVolBotZones(), 90_000);
 // Own plan (`oi_conf_bot_zones`), config (`oi_conf_bot_config`), bot and MAGIC; paper by default. A forward experiment, not a validated edge.
 async function _refreshOIConfBotZones() {
   try {
-    const [oiRaw, cfgRaw] = await Promise.all([kv.get('oi_store').catch(() => null), kv.get('oi_conf_bot_config').catch(() => null)]);
-    if (!oiRaw || !forecastState.latest) return 0;
-    const store = JSON.parse(oiRaw).data ?? JSON.parse(oiRaw);
+    const [store, cfgRaw] = await Promise.all([_coreOiRead(kv, { kvSafe: true }), kv.get('oi_conf_bot_config').catch(() => null)]);   // core read, same parse
+    if (store == null || !forecastState.latest) return 0;
     const saved = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
     const cfg = { ...OI_CONF_DEFAULTS, ...saved };
     const want = new Set((cfg.pairs || []).map(x => String(x).toLowerCase()));
@@ -30799,8 +30796,7 @@ app.get('/api/oi-today', async (req, res) => {
 
 app.get('/api/oi-levels', async (_req, res) => {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};   // core read, same parse
     const byInstrument = {};
     // Today's options-implied move per instrument (js/ivMetrics.js impliedDayMove) — a few
     // numbers each, so vol-forecast-v3's cards can show it beside the O-C row without
@@ -34553,7 +34549,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
       _fetchSpreads(VOL_INSTRUMENTS.map(i => i.oandaInstrument)).catch(() => ({ ok: false, pairs: {} })),
       getSessionStatus().catch(() => null),
       _getCvol().catch(() => null),
-      kv.get('oi_store').catch(() => null),
+      _coreOiRead(kv, { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
       kv.get(_RATE_DIFF_KV).catch(() => null),
     ]);
 
@@ -34563,7 +34559,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
     // entry and the SAME normalised-key match _injectServerContext already
     // uses for the AI-analysis prompt, rather than a second lookup convention.
     let oiStore = {};
-    try { if (oiStoreRaw) oiStore = JSON.parse(oiStoreRaw).data ?? JSON.parse(oiStoreRaw); } catch { /* degrades to empty */ }
+    if (oiStoreRaw) oiStore = oiStoreRaw;   // already parsed by the core read (null on any failure: degrades to empty, as before)
     const _normPair = x => String(x).toLowerCase().replace(/[/_]/g, '');
     const oiKeys = Object.keys(oiStore);
 
@@ -42722,8 +42718,8 @@ app.post('/api/expected-moves/run', express.json({ limit: '256kb' }), (req, res)
 
       let oiStore = {};
       try {
-        const raw = await kv.get('oi_store');
-        if (raw) { const parsed = JSON.parse(raw); oiStore = parsed.data ?? parsed ?? {}; }
+        const oiP = await _coreOiRead(kv);   // core read, same parse
+        if (oiP) oiStore = oiP;
       } catch { /* OI data is optional context — never fail the job for it */ }
 
       const lookbackDays = gran === 'M5' ? 70 : 260;
@@ -47669,9 +47665,7 @@ let _tdeOiStore = null, _tdeOiStoreAt = 0;
 async function _tdeOiStoreCached() {
   if (_tdeOiStore && Date.now() - _tdeOiStoreAt < 10 * 60_000) return _tdeOiStore;
   try {
-    const raw = await kv.get('oi_store');
-    const parsed = raw ? JSON.parse(raw) : null;
-    _tdeOiStore = parsed ? (parsed.data ?? parsed) : {};
+    _tdeOiStore = (await _coreOiRead(kv)) ?? {};   // core read, same parse
   } catch (e) {
     console.warn('[trade-decision] OI store read failed (fail-neutral):', e.message ?? e);
     _tdeOiStore = {};
@@ -47686,9 +47680,7 @@ let _tdeOiHistoryCache = null, _tdeOiHistoryCacheAt = 0;
 async function _tdeOiHistoryCached() {
   if (_tdeOiHistoryCache && Date.now() - _tdeOiHistoryCacheAt < 10 * 60_000) return _tdeOiHistoryCache;
   try {
-    const raw = await kv.get('oi_history');
-    const parsed = raw ? JSON.parse(raw) : null;
-    _tdeOiHistoryCache = parsed ? (parsed.data ?? parsed) : {};
+    _tdeOiHistoryCache = (await _coreOiReadKey(kv, 'oi_history')) ?? {};   // core read, same parse
   } catch (e) {
     console.warn('[tde-backfill] oi_history read failed (fail-neutral):', e.message ?? e);
     _tdeOiHistoryCache = {};
