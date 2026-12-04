@@ -43,6 +43,7 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
+import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
 import { FEEDS as _DATA_FEEDS, FEED_CATEGORIES as _DATA_FEED_CATEGORIES, IGNORE_HOSTS as _DATA_IGNORE_HOSTS } from './js/dataFeeds.js';
@@ -3449,10 +3450,26 @@ app.use(express.json({ limit: '25mb' }));
 // whole site reads through the layered registry. Only the quality and as-of are kept (never the payload: memory). The body is sent unchanged.
 const _coreEnginePaths = new Map(Object.entries(_CORE_ENGINES).map(([k, e]) => [e.path, k]));
 const _coreEngineLast = new Map();   // key -> { at, status, asOf, quality }
+const _coreCatMatch = _coreCatalogueMatcher();   // the catalogue (js/core/catalogue.js): every older analysis route on its layer, checked light
+const _coreCatLast = new Map();   // route -> { at, status, asOf, issues } (no payload; no schedule check: each route's cadence is not catalogued yet)
 const _coreTapOn = svcEnabled('coreTap');   // the off switch (js/serviceFlags.js coreTap): off = every engine route answers exactly as before, with no check
 app.use((req, res, next) => {
   const key = _coreTapOn && req.method === 'GET' ? _coreEnginePaths.get(req.path) : null;
-  if (!key) return next();
+  if (!key) {
+    const route = _coreTapOn && req.method === 'GET' && req.path.startsWith('/api/') ? _coreCatMatch(req.path) : null;
+    if (!route) return next();
+    const sendC = res.json.bind(res);
+    res.json = body => {
+      try {
+        if (res.statusCode < 400 || res.statusCode >= 500) {
+          const it = _coreEngineQ(route, body, Date.now(), { schedule: false });
+          _coreCatLast.set(route, { at: new Date().toISOString(), status: it.status, asOf: _coreAsOf(body), issues: (it.issues ?? []).map(x => `${x.status} ${x.why}`).slice(0, 3) });
+        }
+      } catch { /* the tap never blocks the answer */ }
+      return sendC(body);
+    };
+    return next();
+  }
   const send = res.json.bind(res);
   res.json = body => {
     try {
@@ -15544,7 +15561,15 @@ const _CB_SENTIMENT = [
   { ccy: 'CAD', meetings: BOC_MEETINGS, prefix: 'boc_analysis_statement_' },
   { ccy: 'CHF', meetings: SNB_MEETINGS, prefix: 'snb_analysis_statement_' },
 ];
+// CORE BRAIN (2026-12-04, owner: "all layers use data in the same way as previously, just coupled"): the scorecard's central-bank input is read from the
+// core cb-language store (js/core/cbLanguage.js scorecardStance: the same latest statement score, meeting date, 0.5 stance rule and model regime). Proven
+// identical before the switch: 14 of 14 checks (7 currencies, score and meeting date) agree on production. The old KV read below stays as the compare's
+// reference only (_loadCbSentimentDirect); a statement the core withholds (quality fail) is left out, as a missing statement always was.
 async function _loadCbSentiment() {
+  const CL = await import('./js/core/cbLanguage.js');
+  return CL.scorecardStance(await _coreCblStore());
+}
+async function _loadCbSentimentDirect() {
   const out = {};
   await Promise.all(_CB_SENTIMENT.map(async ({ ccy, meetings, prefix }) => {
     const past = meetings.filter(m => Date.parse(m.date) <= Date.now());
@@ -22793,7 +22818,7 @@ async function _coreCblStore() {
 }
 _coreCompareFns['cb-language'] = async () => {
   const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentiment().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
+  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentimentDirect().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
   const history = {};
   await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
   const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
@@ -22807,6 +22832,14 @@ app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore });
+// the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
+app.get('/api/core/catalogue', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const routes = Object.fromEntries(Object.entries(_CORE_CATALOGUE).map(([p, l]) => [p, { layer: l, ...(_coreCatLast.get(p) ?? {}) }]));
+  const seen = [..._coreCatLast.values()], st = s => seen.filter(x => x.status === s).length;
+  res.json({ ok: true, asOf: new Date().toISOString(), layers: _CORE_LAYER_NAMES, counts: _coreCatCounts(), served: { total: seen.length, pass: st('pass'), warn: st('warn'), fail: st('fail') }, routes,
+    note: 'Layer 0 = ops (settings, status, admin, actions), not analysis. Layers assigned by route name on 2026-12-04, corrected by hand as each brick migrates.' });
+});
 app.get('/api/core/quality', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');

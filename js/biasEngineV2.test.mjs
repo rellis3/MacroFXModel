@@ -152,6 +152,8 @@ ok('A14 no production reads: only V2\'s own files, its server section, its panel
     'js/terminal/biasEngineV2View.js', 'js/terminal/biasEngineV2View.test.mjs', 'js/terminal/terminalTabs.js', 'js/terminal/tabRegistry.js', 'js/deskAccess.js', 'js/serviceFlags.js', 'js/storeRegistry.js', 'js/deskSnapshot.js', 'kv.js', '_worker.js', 'desk-terminal.html', 'js/biasForecasters.test.mjs',
     // core brain 2026-12-03: js/core/engines.js wraps /api/bias-engine-v2 like for like (quality check on its answer, never a consumer of its calls)
     'js/core/engines.js',
+    // core catalogue 2026-12-04: lists the V2 sub-routes with their layer (route guard + light tap check), never reads them
+    'js/core/catalogue.js',
     // owner 2026-11-22: V2 sits next to V1 in the Desk Bias Process head to head (scoring display only, not a consumer of its calls)
     'js/deskBiasH2H.js', 'js/deskBiasH2H.test.mjs', 'js/terminal/deskBiasProcessView.js',
     // 2026-11-23: the hourly "Through the day" re-run of V2's own panel (display only, produces V2's intraday record, read by the V2 view); not a production consumer
