@@ -30,7 +30,8 @@ t('an empty env leaves every service in its documented default state', () => {
 const DEFAULT_OFF = ['volatilityV2Plan',   // owner, 2026-11-23: the Vote Atlas bot is not trading; its 45 s producer warmed every pair's live cache (memory)
   'hmm5m', 'hmm5mV2', 'hmm1h', 'hmm30m', 'hmm2h',   // owner, 2026-09-16
   'deskRun',    // 2026-11-03: paid model calls every morning; on demand until the owner sets SVC_DESKRUN=1
-  'analystScorecardFeedback'];   // 2026-11-04: changes what the rulings read while the prereg test runs (amendment A10)
+  'analystScorecardFeedback',   // 2026-11-04: changes what the rulings read while the prereg test runs (amendment A10)
+  'biasEngineV2', 'biasEngineIntraday'];   // owner, 2026-12-04: three biases is too many; V1 and the Desk Bias Process stay (records kept)
 
 t('exactly the documented services default OFF — a new one must be deliberate', () => {
   const off = servicesSnapshot({}).filter(s => !s.enabled).map(s => s.id).sort();

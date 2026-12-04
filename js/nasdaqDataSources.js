@@ -46,6 +46,7 @@ async function cached(key, ttlSeconds, fetcher) {
 // ── FRED ─────────────────────────────────────────────────────────────────────
 
 const FRED_BASE = 'https://api.stlouisfed.org/fred/series/observations';
+import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
 
 export async function fetchFredSeries(seriesId, { start = DATA_DEFAULTS.backtestStart, end } = {}) {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
@@ -59,7 +60,7 @@ export async function fetchFredSeries(seriesId, { start = DATA_DEFAULTS.backtest
       observation_start: start,
     });
     if (end) params.set('observation_end', end);
-    const r = await fetch(`${FRED_BASE}?${params.toString()}`);
+    const r = await fredFetch(`${FRED_BASE}?${params.toString()}`);
     if (!r.ok) throw new Error(`FRED ${seriesId}: HTTP ${r.status}`);
     const json = await r.json();
     return (json.observations || [])

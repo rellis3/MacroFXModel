@@ -48,6 +48,7 @@ import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/ma
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -17230,7 +17231,7 @@ async function fetchFredSeries(seriesId, fromDate, fredKey) {
   const url = `https://api.stlouisfed.org/fred/series/observations`
             + `?series_id=${seriesId}&api_key=${fredKey}&file_type=json`
             + `&observation_start=${fromDate}&sort_order=asc`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(25_000) });
+  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(25_000) });
   if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
   const json = await r.json();
   const out = new Map();
@@ -20145,7 +20146,7 @@ async function _fetchFredDaily(seriesId, start = '2004-01-01') {
   if (!process.env.FRED_KEY) throw new Error('FRED_KEY not configured (set in Railway)');
   const url = `https://api.stlouisfed.org/fred/series/observations`
             + `?series_id=${seriesId}&api_key=${process.env.FRED_KEY}&file_type=json&observation_start=${start}`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!r.ok) throw new Error(`FRED ${seriesId} ${r.status}`);
   const d = await r.json();
   return (d.observations || [])
@@ -22937,11 +22938,49 @@ _coreCompareFns['event-calendar'] = async () => {
 };
 app.get('/api/core/event-calendar', _coreStoreRoute(_coreEventCalendarStore));
 app.get('/api/core/compare/event-calendar', _coreCompareRoute('event-calendar'));
+// CORE BRAIN L3 release-outcomes (js/core/releaseOutcomes.js): the two stores that measure the move after a print, side by side, read only (no OANDA
+// pull, no backfill, no write). Compare = the same release's +30 minute move on the headline instrument in both (direction and implied price).
+async function _coreReleaseOutcomesStore() { const RO = await import('./js/core/releaseOutcomes.js'); const [log, days] = await Promise.all([RO.readLog(kv, { kvSafe: true }), RO.readSnapDays(kv, { kvSafe: true })]); return RO.coreStore({ log, days }, Date.now()); }
+_coreCompareFns['release-outcomes'] = async () => {
+  const RO = await import('./js/core/releaseOutcomes.js'), core = await _coreReleaseOutcomesStore();
+  return { cmp: RO.compare(core, Date.now()), core, inputs: { both: core.data?.both ?? 0 } };
+};
+app.get('/api/core/release-outcomes', _coreStoreRoute(_coreReleaseOutcomesStore));
+app.get('/api/core/compare/release-outcomes', _coreCompareRoute('release-outcomes'));
+// CORE BRAIN L1 session-refs (js/core/sessionRefs.js): each named session reference as its live readers compute it, from one M1 pull per instrument
+// (plus the digest's own Asia 00-06 pull and the D1 bars), cached 5 minutes. Compare = /api/asia-today and /api/market-live.
+let _coreSrCache = { at: 0, body: null };
+async function _coreSessionRefsStore() {
+  if (_coreSrCache.body && Date.now() - _coreSrCache.at < 5 * 60_000) return _coreSrCache.body;
+  const SR = await import('./js/core/sessionRefs.js');
+  const now = Date.now(), midSec = _btLondonMidnightSec(), nowSec = Math.floor(now / 1000);
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(now));
+  const byInst = {}, errors = {}, list = Object.entries(SR.INSTRUMENTS); let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const [name, sym] = list[next++];
+    try {
+      const asiaEnd = Math.min(midSec + 6 * 3600, nowSec);   // exactly as server.js _asiaRangeToday pulls it
+      const [m1, asiaBars, d1] = await Promise.all([_btFetchM1Range(sym, midSec, nowSec), asiaEnd <= midSec + 1800 ? null : _btFetchM1Range(sym, midSec, asiaEnd), _btFetchD1(sym, 8)]);
+      byInst[name] = { m1, asiaBars, d1 };
+    } catch (e) { errors[name] = e.message; } } }));
+  const body = SR.coreStore({ byInst, errors, date, midSec }, now);
+  _coreSrCache = { at: Date.now(), body };
+  return body;
+}
+_coreCompareFns['session-refs'] = async () => {
+  const SR = await import('./js/core/sessionRefs.js');
+  const [core, asiaToday, marketLive] = await Promise.all([_coreSessionRefsStore(), _coreLocal('asia-today'), _coreLocal('market-live')]);
+  return { cmp: SR.compare(core, { asiaToday, marketLive }, Date.now()), core, inputs: { 'asia-today': asiaToday?.asOf ?? 'missing', 'market-live': marketLive?.at ?? 'missing' } };
+};
+app.get('/api/core/session-refs', _coreStoreRoute(_coreSessionRefsStore));
+app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
-  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore });
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
+  'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
+// the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
+app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23561,7 +23600,7 @@ const _REGIME_FX = {
 async function _fredSeries(id, from) {
   const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}` +
     `&api_key=${process.env.FRED_KEY}&file_type=json&observation_start=${from}`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
   const d = await r.json();
   return (d.observations || [])
@@ -23679,7 +23718,7 @@ let _macroRegime = { at: 0, history: null, now: null, error: null };
 // while curl worked). Send a named user-agent on every fredgraph request.
 const _FRED_CSV_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFXModel/1.0; +fredgraph.csv)' };
 async function _fredCsv(id) {
-  const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
+  const r = await _coreFredFetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
   const pts = (await r.text()).trim().split('\n').slice(1).map(l => { const [d, v] = l.split(','); return { date: d, value: parseFloat(v) }; }).filter(o => Number.isFinite(o.value));
   // Keep the whole history we just downloaded (it used to be trimmed in memory and lost on every deploy).
   // Throttled per series inside the archive; best-effort, never blocks the caller.
@@ -24517,7 +24556,7 @@ async function _refreshNowcast() {
     out.cleveland = latest.length ? latest[latest.length - 1] : null; if (latest.length === 2) out.cleveland.previousMonth = latest[0];
   } catch (e) { out.error = e.message; }
   try {
-    const r = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPNOW', { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(20_000) });
+    const r = await _coreFredFetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPNOW', { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(20_000) });
     if (r.ok) { const lines = (await r.text()).trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.'); const [date, v] = lines[lines.length - 1] ?? []; if (date) out.gdpnow = { quarter: date, value: +(+v).toFixed(2) }; }
   } catch (e) { out.error = (out.error ? out.error + '; ' : '') + e.message; }
   if (out.cleveland || out.gdpnow) { _nowcast = out; _archive.snapshot('nowcast', new Date().toISOString().slice(0, 10), { cleveland: out.cleveland, gdpnow: out.gdpnow }).catch(() => {}); }
@@ -24705,7 +24744,7 @@ async function _fillActualsFromFred(events, stored) {
       }
       const w = _fredVintageWindow(ev.ms, Date.now(), spec.lagDays ?? 0);
       const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${spec.id}&api_key=${key}&file_type=json&observation_start=${_fredFetchStart(spec, ev.ms)}&realtime_start=${w.realtime_start}&realtime_end=${w.realtime_end}`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      const res = await _coreFredFetch(url, { signal: AbortSignal.timeout(20_000) });
       if (!res.ok) { notes.push(`${ev.event}: HTTP ${res.status}`); if (res.status === 429) break; continue; }
       const j = await res.json();
       const obs = (j.observations ?? []).map(o => ({ date: o.date, value: o.value === '.' ? NaN : parseFloat(o.value), realtime_start: o.realtime_start }));
@@ -44217,7 +44256,7 @@ async function _restoreVolatilityV2Config() {
 async function _fetchVolLevelCandles(sym, gran = 'M5', count = 150) {
   if (!process.env.OANDA_KEY) return null;
   const instrument = _liqGateOandaSym(sym.replace('/', '_'));
-  const cacheKey   = `vlcandles_${gran}_${instrument}`;
+  const cacheKey   = count === 150 ? `vlcandles_${gran}_${instrument}` : `vlcandles_${gran}_${count}_${instrument}`;   // the count in the key: a 300-bar session pull must not be served a 150-bar cache
   const cached     = _m5SrvCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < 45_000) return cached.data;
   try {
@@ -44343,8 +44382,11 @@ async function checkVolLevelAlertsNow() {
     // input is unavailable the alert simply omits that part.
     let dispersion = null;
     try {
+      // session high/low since 00:00 London: 300 M5 bars (25h). The 150 used for the level check cover ~12.5h, so after ~12:30 London the
+      // early-Asia bars fell out and the range used was understated (found 2026-12-04, core session-reference map).
+      const sessAll = await _fetchVolLevelCandles(sym, 'M5', 300).catch(() => null);
       const sessOpenSec = _btLondonMidnightSec(new Date(now));
-      const sessBars = Array.isArray(bars) ? bars.filter(b => b.t >= sessOpenSec) : [];
+      const sessBars = Array.isArray(sessAll) ? sessAll.filter(b => b.t >= sessOpenSec) : [];
       let sessionHigh = null, sessionLow = null;
       if (sessBars.length) {
         sessionHigh = Math.max(...sessBars.map(b => b.high));
@@ -44421,8 +44463,11 @@ app.get('/api/vol-forecast/level-alerts/preview', async (req, res) => {
       const bars = await _fetchVolLevelCandles(sym);
       let dispersion = null;
       try {
+        // session high/low since 00:00 London: 300 M5 bars (25h). The 150 used for the level check cover ~12.5h, so after ~12:30 London the
+        // early-Asia bars fell out and the range used was understated (found 2026-12-04, core session-reference map).
+        const sessAll = await _fetchVolLevelCandles(sym, 'M5', 300).catch(() => null);
         const sessOpenSec = _btLondonMidnightSec(new Date());
-        const sessBars = Array.isArray(bars) ? bars.filter(b => b.t >= sessOpenSec) : [];
+        const sessBars = Array.isArray(sessAll) ? sessAll.filter(b => b.t >= sessOpenSec) : [];
         let sessionHigh = null, sessionLow = null;
         if (sessBars.length) { sessionHigh = Math.max(...sessBars.map(b => b.high)); sessionLow = Math.min(...sessBars.map(b => b.low)); }
         const regime = await _volLevelDailyRegime(sym, inst.ac ?? 'fx', brief.session_date);
@@ -47943,7 +47988,7 @@ async function _loadMacroFredHistoryFull(onLog = () => {}) {
   for (const [key, id] of Object.entries(_MACRO_FRED_SERIES)) {
     const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}` +
       `&api_key=${process.env.FRED_KEY}&file_type=json&observation_start=2012-01-01`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
     const d = await r.json();
     out[key] = (d.observations || [])
@@ -49405,7 +49450,7 @@ async function refreshFredHistory(retry = 0) {
           `&api_key=${process.env.FRED_KEY}&file_type=json&sort_order=desc&limit=90`;
         const r = _isBoeSeries(id)
           ? await (async () => { const pts = await _fetchBoeSeries(id, '2018-01-01'); return { ok: true, status: 200, json: async () => ({ observations: pts.reverse().slice(0, 90).map(p => ({ date: p.date, value: String(p.value) })) }) }; })()
-          : await fetch(url);
+          : await _coreFredFetch(url);
         if (!r.ok) { fail++; console.warn(`[FRED] fredhistory ${key}: HTTP ${r.status}`); }
         else {
           const d = await r.json();
@@ -49482,7 +49527,7 @@ async function refreshFredDashboard(retry = 0) {
       try {
         const d = _isBoeSeries(id)
           ? { observations: (await _fetchBoeSeries(id, new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10))).reverse().slice(0, 5).map(p => ({ date: p.date, value: String(p.value) })) }
-          : await (await fetch(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}` +
+          : await (await _coreFredFetch(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}` +
               `&api_key=${process.env.FRED_KEY}&file_type=json&sort_order=desc&limit=5`)).json();
         const valid = (d.observations || [])
           .filter(o => o.value && o.value !== '.')

@@ -8,19 +8,23 @@
 // 403s bursts — memory project_macro_feed_health).
 
 import { FLOW_SERIES } from './flowChain.js';
+import { fredFetch } from './core/fred.js';
 import { parseBubaCsv, parseMofCsv, parseBoeCsv } from './intlYields.js';
 
 const UA = { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' };
 const text = async (url, ms = 60_000) => { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
 const json = async (url, opts = {}, ms = 60_000) => { const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// FRED through the one door (js/core/fred.js, core layer 0): the same request, timeout, headers and error message as text()/json() above
+const fredText = async (url, ms = 60_000) => { const r = await fredFetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
+const fredJson = async (url, opts = {}, ms = 60_000) => { const r = await fredFetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 
 async function fred(id, from, key) {
   if (key) {
-    const d = await json(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&observation_start=${from}`);
+    const d = await fredJson(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&observation_start=${from}`);
     return (d.observations || []).filter(o => o.value && o.value !== '.').map(o => ({ date: o.date, value: +o.value }));
   }
-  const t = await text(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`);
+  const t = await fredText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`);
   return t.trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.').map(([date, v]) => ({ date, value: +v }));
 }
 async function ecb(key, from) {

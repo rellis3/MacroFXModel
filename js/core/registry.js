@@ -48,9 +48,9 @@ export const ENVELOPE_OPTIONAL = {
   quality: '{ version, checkedAt, status pass|warn|fail, items, checks, counts {pass, warn, fail}, issues [{ key, id, status, why }], more, byKey }',
 };
 /** Shared helpers in js/core that are not a dataset's module, and core routes that belong to no one dataset. */
-export const SHARED_MODULES = ['js/core/quality.js', 'js/core/catalogue.js'];   // catalogue: every older route on its layer (route guard + tap)
+export const SHARED_MODULES = ['js/core/quality.js', 'js/core/catalogue.js', 'js/core/fred.js'];   // fred: the one door to FRED (layer 0 transport); catalogue: every older route on its layer (route guard + tap)
 import { engineDatasets } from './engines.js';
-export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality', '/api/core/catalogue'];
+export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality', '/api/core/catalogue', '/api/core/fred-pulls'];
 
 /**
  * Every dataset, by layer. status moves planned -> shadow -> switching -> adopted -> retired; the log on plans/CORE_BRAIN_ARCHITECTURE.md records each move.
@@ -198,6 +198,25 @@ export const DATASETS = {
     oldWays: ['a second ForexFactory pull on its own clock and parser: server.js _refreshCalFeed (js/calendarFeed.js parseForexFactory) behind /api/calendar-feed, the macro engines board and news outcomes'],
     readers: [],
     findings: [],
+  },
+  'session-refs': {
+    layer: 1, status: 'shadow', name: 'Session references (day open, Asia, London, New York, 08:00 open, yesterday)', since: '2026-12-04',
+    module: 'js/core/sessionRefs.js', routes: { core: '/api/core/session-refs', compare: '/api/core/compare/session-refs' },
+    shape: 'data: { date, defs { id: { what, readers[] } }, instruments[NAME]: { date, dayOpen, open0800, asia0006 { high, low, open, last, netPct, rangePct }, asia0007 { high, low }, london0712 { high, low }, ny12 { high, low }, prior { pdh, pdl, pdc, pdDate, wo }, partial { id: bool } }, errors }',
+    builtOn: 'OANDA M1 mid complete bars from 00:00 London (js/volBacktestEngine.js fetchM1Range), the digest Asia pull made exactly as server.js _asiaRangeToday makes it, OANDA D at 17:00 New York (fetchD1) through js/marketLive.js refLevels; each named definition copied from its live readers',
+    oldWays: ['server.js _asiaRangeToday (digest, /api/asia-today: Asia 00-06 London)', 'js/marketLive.js sessions by London wall hour and refLevels (/api/market-live)', 'js/levelReach.js Asia 00-07 / London 07-12 (level-scenario shadow)', 'js/deskScore.js and js/deskUpdate.js 08:00 London open', 'server.js QMR gates (21:00-08:59 UTC H1 overnight, 07:00 UTC H1 London open)', 'levelsV2Engine.js 22:00 UTC + 6h body range', 'Trade_Decision_Engine featureState first-bar + 6h body range', 'js/ccyStrengthCore.js 08:00 London last-M5 close', 'js/asiaFibAtlasEngine.js 00-06 London body range (bot off)'],
+    readers: [],
+    findings: ['2026-12-04 map of the live code: about 7 Asia definitions, 4 London opens, 9+ day-open copies and 4 prior-day definitions live at once; three modules call the 00:00 London open the London open (levelReach, tradePlanRoutes, srZones). The dataset holds each definition by name; readers switch only to the one they already use.',
+      '2026-12-04 fixed on the way: the vol-level alerts took the session high/low from 150 M5 bars (~12.5h), dropping early Asia after ~12:30 London; now 300 bars (25h).'],
+  },
+  'release-outcomes': {
+    layer: 3, status: 'shadow', name: 'Release outcomes (the move after each high-impact print)', since: '2026-12-04',
+    module: 'js/core/releaseOutcomes.js', routes: { core: '/api/core/release-outcomes', compare: '/api/core/compare/release-outcomes' },
+    shape: 'data: { days, n, both, reactionsOnly, outcomesOnly, rows[{ key, country, event, ms, at, reaction { source, family, ccy, surprise, markets[{ id, inst, unit, m30, m240, label30 }] }, outcome { kind, actual, estimate, instrument, side, moved { move, unit, dir, ratio, ordinary }, claimHeld, sizeWord }, pair { instrument, pct, move, unit, impliedPrice } }] }',
+    builtOn: 'KV release_reaction_log_v1 (server.js _rrxTick: OANDA M1 mid, %, +30 / +240 min, several markets) and KV daily_snapshot_v1 days[].newsOutcomes (server.js _computeNewsOutcomes: OANDA M5 mid, pips, +30 min, headline instrument); read only, values unchanged',
+    oldWays: ['/api/release-reactions (the reaction log)', '/api/news-outcome (today.html news outcomes, the snapshot rows)'],
+    readers: [],
+    findings: ['2026-12-04 (production): 41 releases in 30 days, 15 measured by both stores; direction 15 of 15 the same. Size not judged (whole pips, no spot held): the implied spot level spreads EURUSD 1.06 to 1.14 and USDCAD 1.36 to 1.46, wider than pip rounding explains on the 20-65 pip moves, so the two bar sets may differ by a few pips on some prints; to check against the bars. 26 releases only in news outcomes (one headline instrument per country, every high-impact print); 0 only in the reaction log.'],
   },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',

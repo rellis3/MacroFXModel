@@ -9,6 +9,7 @@
 // live results — every other pair's convention is unconfirmed, so
 // `opts.invert.<pairKey>` lets the UI flip any of them without a redeploy.
 import { isBoeSeries, fetchBoeSeries } from './boeSeries.js';
+import { fredFetch } from './core/fred.js';
 import { loadM1ForPair } from './volBacktestM1Engine.js';
 
 export const ZSCORE_PAIRS = {
@@ -97,7 +98,7 @@ const _fredSleep = ms => new Promise(r => setTimeout(r, ms));
 async function _fredFetchJson(url, label, attempt = 0) {
   await _fredAcquire();
   let r;
-  try { r = await fetch(url, { signal: AbortSignal.timeout(25_000) }); }
+  try { r = await fredFetch(url, { signal: AbortSignal.timeout(25_000) }); }   // the one door to FRED (js/core/fred.js): same request, same Response
   finally { _fredRelease(); }
   if (r.ok) return r.json();
   const transient = r.status === 403 || r.status === 429 || r.status >= 500;
