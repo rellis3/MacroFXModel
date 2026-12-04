@@ -989,6 +989,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>Kelly is optimal only when its inputs are true. In practice they never are. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: You know your edge and your odds exactly.</span><span class="tl-breaks-real">In practice: Edges are estimated with noise, and overbetting costs far more than underbetting: bet on an edge you overestimated by 50% and you give up a quarter of your growth rate; overestimate it by 100% (betting twice Kelly) and expected log growth falls to zero.</span><span class="tl-breaks-so">So: Bet a fraction of Kelly (a half or a quarter), sized to how unsure you are about the edge.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Drawdowns along the way are acceptable.</span><span class="tl-breaks-real">In practice: Even with the edge known exactly, full Kelly gives about a 50% chance of falling to half your starting bankroll at some point, and about a 20% chance of falling to a fifth (in the continuous approximation).</span><span class="tl-breaks-so">So: Decide the drawdown you can live with first, then pick the fraction that fits it.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Bets are independent and outcomes are as modelled.</span><span class="tl-breaks-real">In practice: Correlated positions and fat tails make the real distribution worse than the one Kelly was computed on: several "independent" bets can fail on the same day.</span><span class="tl-breaks-so">So: Size on the combined portfolio, not bet by bet, and stress-test the result.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: MacLean, Thorp &amp; Ziemba (2010), "Long-term capital growth: the good and bad properties of the Kelly and fractional Kelly capital growth criteria", <em>Quantitative Finance</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why does betting exactly full Kelly, repeatedly, still produce large, painful drawdowns even though it's growth-optimal?</summary>

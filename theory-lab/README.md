@@ -116,6 +116,16 @@ Details in the style guide (§5.18).
 - **Spaced review** — the hub and Start page show a "Due for review" card
   with three self-test questions from lessons you finished a week or more
   ago (`assets/review.js`, this browser only).
+- **Prerequisites and gaps** — each lesson's "Prereqs:" line is resolved to
+  lessons (`js/buildPracticeIndex.mjs` → `lesson-index.js`). A lesson shows
+  "Before this lesson" with your standing on each prerequisite and a
+  one-question quick check; the skill tree marks the lesson you are on with an
+  amber "!" when a prerequisite is not mastered; practice.html's "Fix my gaps"
+  ranks weak lessons and unmastered prerequisites, foundations first
+  (`assets/prereq.js`, style guide §5.27). Nothing is locked.
+- **Where it breaks** (`.tl-breaks`) — in 9 core-model lessons (normal/CLT,
+  correlation, Black-Scholes, GARCH, Heston, Kelly, Markowitz, cointegration,
+  VaR): each assumption, the dated episode that broke it, and what to do.
 - **"How it reached trading"** (`.tl-origin` + `.tl-role`) — in 59 maths/ML
   lessons: who brought the idea into markets and what it let traders do, plus
   its job in the analysis pipeline (Data → Model → Signal → Test → Size & risk

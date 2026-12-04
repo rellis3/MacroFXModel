@@ -960,6 +960,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>The normal curve and the central limit theorem are the right place to start and the wrong place to stop. Each line below is an assumption the textbook result needs, and what markets did to it. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: Returns are independent draws from one fixed distribution.</span><span class="tl-breaks-real">In practice: Volatility clusters: calm weeks follow calm weeks and wild days follow wild days, so today's draw is not independent of yesterday's and the distribution itself shifts over time.</span><span class="tl-breaks-so">So: Treat σ as something that changes. Measure it over a recent window, and check whether a result holds in calm and stressed periods separately.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: The tails thin out as fast as the bell curve says.</span><span class="tl-breaks-real">In practice: On 19 October 1987 the S&amp;P 500 fell 20.5% in one day. With daily volatility of about 1%, a normal model puts that move about 20 standard deviations out, an event it says should essentially never happen in the life of the universe. Mandelbrot pointed out fat tails in cotton prices back in 1963.</span><span class="tl-breaks-so">So: Use the normal for the middle of the distribution, never for the tails. For tail risk, look at the empirical tail or use a fat-tailed model.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: With enough data the sample mean is normal, so you can trust it.</span><span class="tl-breaks-real">In practice: The CLT says how the <em>average</em> behaves, not how one bad day behaves, and it needs finite variance and enough independent data. Thirty correlated, clustered observations are not thirty independent ones.</span><span class="tl-breaks-so">So: Know what the CLT does and does not tell you: it is about averages. Count your effective sample size, not just the number of rows.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Mandelbrot (1963), "The Variation of Certain Speculative Prices", <em>Journal of Business</em>; Cont (2001), "Empirical properties of asset returns: stylized facts and statistical issues", <em>Quantitative Finance</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why do we square deviations from the mean instead of just averaging \(|x_i - \bar{x}|\)?</summary>

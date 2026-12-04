@@ -736,6 +736,38 @@ example. Each `.tl-blank` becomes an input with Check / Show buttons:
 and fails when a number written in a readout, chart, box or slide differs from what the page's own
 script computes on load. Write static readouts by running the calculator, not by hand.
 
+### 5.26 Where it breaks — `.tl-breaks`
+
+A lesson on a core model can carry a "Where it breaks" section between Key Takeaways and the Self-test. It separates
+knowing a result from mastering it: each row is an assumption the model needs, what happens in practice when markets break it
+(a dated, sourced episode or a published finding), and what to do about it. Three rows is the norm. Sources go in the
+`.tl-breaks-src` line, real and correctly attributed. Red frame, because each row is a way the model fails. Added
+2026-12-04 to primer-stats-normal, primer-correlation-regression, black-scholes, garch-volatility, heston-model,
+kelly-criterion, markowitz-black-litterman, cointegration and coherent-risk-measures.
+
+```html
+<h2 id="where-it-breaks">Where it breaks</h2>
+<div class="tl-breaks">
+  <p>One line on what this model gets right and where it stops. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+  <ul class="tl-breaks-list">
+    <li><span class="tl-breaks-assume">Assumes: …</span><span class="tl-breaks-real">In practice: …</span><span class="tl-breaks-so">So: …</span></li>
+  </ul>
+  <p class="tl-breaks-src">Sources: …</p>
+</div>
+```
+
+### 5.27 Prerequisites — the "Prereqs:" line and `#tl-prereq` (no extra markup)
+
+The `<span>Prereqs: …</span>` in `.tl-meta` is read by `js/buildPracticeIndex.mjs`, which resolves it to lesson slugs
+(from `<a href>` links, bare `slug.html`, lesson titles and the short names in its `ALIAS` table) and writes them to
+`lesson-index.js` as `p` (needed) and `h` (helpful: the clause says "helpful", "not required", "loosely" and so on).
+`node js/buildPracticeIndex.mjs --report` prints what every line resolved to: run it after writing a new Prereqs line,
+and link the prerequisite (`<a href="slug.html">`) if a name does not resolve. `assets/prereq.js` (loaded by `vark.js`)
+then shows "Before this lesson" under `.tl-meta`: each prerequisite with your standing on it (mastered at 70%+ on its
+self-test) and a one-question "Quick check" drawn from that lesson's own self-test. The grade is saved under that lesson.
+The skill tree flags the lesson you are on or open next with an amber "!" when a prerequisite is not mastered, and
+practice.html's "Fix my gaps" turns the same data into a study order. Nothing is locked.
+
 ## 6. Color system — what each color means
 
 There's no single universal meaning across every component (a few are purely

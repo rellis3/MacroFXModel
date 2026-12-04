@@ -697,6 +697,10 @@ body.tl-tts-open #page{padding-bottom:calc(var(--tl-tts-bar-h, 90px) + 20px)}
 .pr-bar i{display:block;height:100%;background:var(--amber)}
 .pr-mas tr.ok .pr-bar i{background:var(--green)}
 .pr-missed{margin:6px 0 8px 20px;font-size:13.5px}
+.pr-gaps{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--border)}
+.pr-gaplist{margin:10px 0 8px 20px;font-size:13.5px}
+.pr-gaplist li{margin:0 0 10px}
+.pr-gap-st{font-size:12px;color:var(--amber);margin-left:4px}
 
 /* Cheat sheet (cheatsheet.html) */
 .cs-grid{columns:2 340px;column-gap:18px;margin-top:18px}
@@ -915,3 +919,30 @@ body.tl-wide #page{max-width:var(--tl-frame)}
 @media (max-width:860px){.tl-home-hero{grid-template-columns:1fr}.tl-doors{grid-template-columns:1fr}}
 @media (max-width:560px){.tl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tl-home-hero h1{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.tl-door,.tl-card{transition:none}.tl-door:hover,.tl-card:hover{transform:none}}
+
+/* Prerequisites: "Before this lesson" (assets/prereq.js). Amber while a prerequisite is unmastered, green once all are. */
+.tl-prereq{background:var(--amber-bg);border:1px solid var(--amber-bd);border-left:3px solid var(--amber);border-radius:var(--rl);padding:12px 16px;margin:14px 0 18px;font-size:13.5px;color:var(--text2)}
+.tl-prereq.ok{background:var(--green-bg);border-color:var(--green-bd);border-left-color:var(--green)}
+.tl-prereq-head{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.tl-prereq.ok .tl-prereq-head{color:var(--green)}
+.tl-prereq-sub{margin:0 0 8px}
+.tl-prereq-list{list-style:none;margin:0;padding:0}
+.tl-prereq-row{padding:6px 0;border-top:1px solid var(--border)}
+.tl-prereq-row:first-child{border-top:0}
+.tl-prereq-st{font-size:12px;color:var(--text3);margin-left:4px}
+.tl-prereq-row.is-mastered .tl-prereq-st{color:var(--green)}
+.tl-prereq-row.is-low .tl-prereq-st{color:var(--red)}
+.tl-prereq-soft{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);border:1px solid var(--border);border-radius:99px;padding:0 6px}
+.tl-prereq-check{margin-left:8px;padding:2px 10px;font-size:12px}
+.tl-prereq-q{margin-top:8px}
+@media print{.tl-prereq{display:none!important}}
+
+/* "Where it breaks": the assumptions a model leans on and what happened when markets broke them. */
+.tl-breaks{background:var(--s1);border:1px solid var(--red-bd);border-left:3px solid var(--red);border-radius:var(--rl);padding:14px 18px;margin:22px 0}
+.tl-breaks-list{margin:8px 0 0;padding-left:0;list-style:none}
+.tl-breaks-list li{padding:8px 0;border-top:1px solid var(--border)}
+.tl-breaks-list li:first-child{border-top:0}
+.tl-breaks-assume{display:block;font-weight:600;color:var(--text)}
+.tl-breaks-real{display:block;margin-top:2px}
+.tl-breaks-so{display:block;margin-top:4px;color:var(--green)}
+.tl-breaks-src{font-size:12px;color:var(--text3);margin:10px 0 0}

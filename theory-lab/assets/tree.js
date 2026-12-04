@@ -8,7 +8,9 @@
  * trees as compact mini trees plus the focus sidebar.
  *
  * Connectors are the honest structure only: each gate fans out to every tile in its stage, and the stage's tiles fan in
- * to the next gate. There are no lesson-to-lesson prerequisites, and nothing is locked. "Open next" is only a
+ * to the next gate. Nothing is locked. Lesson-to-lesson prerequisites (each lesson's own "Prereqs:" line, resolved into
+ * lesson-index.js) show as an amber "!" on the tile you are on or open next when one is not mastered, and as "Builds on"
+ * in the lesson card (assets/prereq.js, window.TLPrereq). "Open next" is only a
  * suggestion: the lesson after one you have done on that route.
  *
  * Progress is read, never invented: localStorage theoryLabProgress, written by progress.js (full lesson) and deck.js
@@ -163,8 +165,11 @@
     // a long single word (Overconfidence, Probability) would split mid-word at this size: shrink its type instead
     var longest = Math.max.apply(null, txt.split(/[\s\/-]+/).map(function (w) { return w.replace(/[^A-Za-z0-9]/g, '').length; }));
     var lng = longest > ({ big: 10, small: 9, mini: 8 })[size];
-    return '<button type="button" class="tt-tile st-' + k + (isF ? ' focus' : '') + (lng ? ' tt-long' : '') + '" data-lane="' + l.id + '" data-i="' + i + '" title="' + esc(full) + '" aria-label="' +
-      esc(full + ' (' + n.stage + ', ' + lbl + ')') + '"><span class="tt-tt">' + esc(size === 'mini' ? miniTitle(n.slug) : shortTitle(n.slug)) + '</span>' + badge(n.slug, k) + '</button>';
+    // On the lesson you are reading or open next, flag a prerequisite you have not mastered (assets/prereq.js). A warning, never a lock.
+    var gap = (k === 'open' || k === 'started') && window.TLPrereq ? TLPrereq.unmet(n.slug).length : 0;
+    if (gap) lbl += ', ' + gap + ' prerequisite' + (gap > 1 ? 's' : '') + ' not mastered';
+    return '<button type="button" class="tt-tile st-' + k + (isF ? ' focus' : '') + (lng ? ' tt-long' : '') + (gap ? ' tt-gap' : '') + '" data-lane="' + l.id + '" data-i="' + i + '" title="' + esc(full + (gap ? ' · builds on ' + gap + ' lesson' + (gap > 1 ? 's' : '') + ' you have not mastered yet' : '')) + '" aria-label="' +
+      esc(full + ' (' + n.stage + ', ' + lbl + ')') + '">' + (gap ? '<i class="tt-gapmark" aria-hidden="true">!</i>' : '') + '<span class="tt-tt">' + esc(size === 'mini' ? miniTitle(n.slug) : shortTitle(n.slug)) + '</span>' + badge(n.slug, k) + '</button>';
   }
   function tree(l, st, size) {
     var h = '<div class="tt-t tt-t-' + size + '" data-lane="' + l.id + '"><svg class="tt-wires" aria-hidden="true"></svg>';
@@ -299,8 +304,16 @@
     if (qi && qi.q) links.push('<a class="tt-fmt" href="lessons/' + n.slug + '.html#practice"><b>Practice</b><span>' + qi.q + ' questions</span></a>');
     return '<div class="tt-box tt-detail" tabindex="-1" role="dialog" aria-label="Lesson: ' + esc(title(n.slug)) + '"><div class="tt-detail-h"><span class="tl-lbl">Lesson</span><button type="button" class="tt-x" aria-label="Close the lesson card">×</button></div>' +
       '<h3>' + esc(title(n.slug)) + '</h3><div class="tt-row"><span>' + esc(short(l) + ' · ' + n.stage) + '</span></div>' +
-      '<div class="tt-chips">' + chip + '</div><div class="tt-fmts">' + links.join('') + '</div>' +
+      '<div class="tt-chips">' + chip + '</div>' + prereqs(n.slug) + '<div class="tt-fmts">' + links.join('') + '</div>' +
       (also.length ? '<p class="tt-small">Also on: ' + also.join(', ') + '</p>' : '') + '</div>';
+  }
+  // "Builds on": the lesson's prerequisites and how you stand on each (70%+ self-test = mastered).
+  function prereqs(slug) {
+    var P = window.TLPrereq; if (!P) return '';
+    var need = P.needs(slug); if (!need.length) return '';
+    var miss = P.unmet(slug).length;
+    return '<div class="tt-pre' + (miss ? ' gap' : '') + '"><span class="tl-lbl">' + (miss ? '⚠ Builds on, ' + miss + ' not mastered' : '✓ Builds on') + '</span><ul>' +
+      need.map(function (s) { var st = P.state(s); return '<li class="is-' + st.k + '"><a href="lessons/' + esc(s) + '.html">' + title(s) + '</a> <span>' + esc(P.label(st)) + '</span></li>'; }).join('') + '</ul></div>';
   }
   function paintCard(states) {
     var c = document.getElementById('tt-card'); if (!c) return;

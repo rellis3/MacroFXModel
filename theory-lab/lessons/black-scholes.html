@@ -1004,6 +1004,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>Black-Scholes is exact inside its assumptions. These are the ones markets break, and how each break shows up in prices. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: Volatility is one constant number.</span><span class="tl-breaks-real">In practice: Before October 1987 S&amp;P index options were priced with a nearly flat implied volatility across strikes. After the crash a permanent skew appeared, with downside puts priced at much higher implied vol (Rubinstein, 1994).</span><span class="tl-breaks-so">So: Read the smile as the market's correction to the model. Price and hedge with the implied vol at that strike and expiry, not one σ.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: You can rehedge continuously, at prices close to the last one.</span><span class="tl-breaks-real">In practice: On 19 October 1987 portfolio insurers' deltas told them to keep selling as prices fell. The Dow dropped 22.6% and their sell orders were filled far below the prices the model assumed (Brady Report, 1988).</span><span class="tl-breaks-so">So: Size short-gamma positions for gaps, not only for the daily standard deviation.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Prices move continuously, with no jumps.</span><span class="tl-breaks-real">In practice: On 15 January 2015 the Swiss National Bank dropped its 1.20 floor on EUR/CHF, and the pair traded below 0.90 within minutes. No delta hedge could be rebalanced across that gap.</span><span class="tl-breaks-so">So: Know which of your positions depend on a policy or a level holding. Jump-diffusion models such as Merton's put a price on this risk.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Rubinstein (1994), "Implied Binomial Trees", <em>Journal of Finance</em>; Report of the Presidential Task Force on Market Mechanisms (Brady Report, 1988).</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why doesn't the underlying's real-world expected return \(\mu\) appear anywhere in the Black-Scholes formula, even though it's part of the assumed GBM model of the underlying?</summary>

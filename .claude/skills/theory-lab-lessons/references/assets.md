@@ -15,3 +15,4 @@
 | `whiteboard.css` / `whiteboard.js` | "▶ Watch it" animations (`<div class="wb">` with JSON). Inserted by `education/tools/build_whiteboards.py` | CSS in head, JS defer at the end, only with a board |
 | `capstone.js` | `capstone-vol.html` / `capstone-macro.html` only | never in lessons |
 | `sync.js` | Cross-device progress sync, loaded by progress.js/deck.js | never include directly |
+| `prereq.js` | "Before this lesson" box under `.tl-meta` (prerequisites from `lesson-index.js` `p`/`h`, your standing on each, a one-question Quick check); exposes `window.TLPrereq` (state, needs, unmet, dependents) | loaded by `vark.js` on full lessons; tree.html and practice.html load it directly |

@@ -87,7 +87,12 @@ messages it had to recover.
 
 **Set-and-forget TP:** his newer posts offer "Hold option (recommended): no TP set" and "Set and forget option: TP …
 (1:1)". The bot follows the hold option by default, with no TP: the trade exits on his close or the SL. Tick
-**Set-and-forget TP** to send the 1:1 TP instead. Signal Outcomes always score the hold option.
+**Set-and-forget TP** to send the 1:1 TP instead. Signal Outcomes always score the hold option. With it off, his "Target hit" on such a
+trade is for the set-and-forget followers, so the bot logs "kept" and holds for his CLOSE or the SL. "Stopped out"
+still closes, and so does "Target hit" on a trade with a real TP or no 1:1 option.
+
+**Allow min lot** (off by default): when the broker's minimum lot risks more than 1.5× Risk % on his stop, the bot
+skips the trade as "account too small". Tick it to take the minimum lot anyway; the decision notes the real risk.
 
 It behaves like the other pylego bots (Vote Atlas / Motif / Fib Atlas):
 - **Risk guard:** the shared `pylego.risk_guard` daily/monthly drawdown lockout. It's on by default; the cooldown defaults to 0.
