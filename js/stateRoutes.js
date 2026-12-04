@@ -11,6 +11,7 @@
 //
 //   GET /api/state            the state document (cached 10 minutes; ?force=1 rebuilds)
 import { buildState } from './stateEngine.js';
+import { readSeries as readFredSeries } from './core/macroSeries.js';   // the FRED history cache via the core (same read and parse)
 import { assembleChainSeries, CHAIN_OHLC, FRED_KEYS, YAHOO_FALLBACK } from './stateSources.js';
 import { summariseGlobal, summariseEconomies, summariseLayers, activeEdges, todayRegimes, edgeRegimeContext } from './stateLayers.js';
 import { summariseLiquidity, summarisePlumbing } from './stateLiquidity.js';
@@ -34,7 +35,7 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
     const errors = [];
     const fredHist = {};
     await Promise.all([...FRED_KEYS, 'gb10y', 'de10y', 'jp10y', 'au10y', 'ca10y', 'ch10y'].map(async k => {
-      try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) fredHist[k] = JSON.parse(raw); } catch (e) { errors.push({ source: `FRED ${k}`, error: e.message }); }
+      try { const v = await readFredSeries(kv, k); if (v) fredHist[k] = v; } catch (e) { errors.push({ source: `FRED ${k}`, error: e.message }); }
     }));
     if (!Object.keys(fredHist).length) errors.push({ source: 'FRED', error: 'no fredhistory_series_* in KV' });
     // Deep history: the R2 archive (js/dataArchive.js) holds each series at full FRED depth; the KV copy is 90 prints.

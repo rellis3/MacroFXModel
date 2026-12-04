@@ -172,6 +172,15 @@ export const DATASETS = {
     readers: [],
     findings: [],
   },
+  'macro-series': {
+    layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
+    module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },
+    shape: 'data: { newest, series[key]: { key, id (FRED id), cadence daily|monthly|discontinued, n, from, last {date, value}, prev {date, value}, chg } } (values in each series\' own units)',
+    builtOn: 'KV fredhistory_series_<key> (server.js refreshFredHistory, 31 series, last 90 observations each, every 6h); values copied unchanged',
+    oldWays: ['about a dozen own reads of fredhistory_series_<key>: /api/fredhistory, /api/macro-changes, the risk flags, the chain, stateRoutes, the bias engines\' VIX/VIX3M/HY fallbacks and US real yield, the regime read', '/api/fred (KV fred_data_v3, a second pull of the same series for the dashboard)'],
+    readers: [],
+    findings: [],
+  },
 };
 
 // THE WRAPPED ENGINES (2026-12-03, owner: "like for like, just migrate it"): every other engine the site runs, registered on its layer with maths,

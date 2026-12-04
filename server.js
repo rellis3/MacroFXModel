@@ -43,7 +43,8 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
-import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
+import { readSeries as _coreMsRead } from './js/core/macroSeries.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -4757,7 +4758,7 @@ async function _watchInputs() {
   const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
   const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
   const hist = {};
-  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) hist[k] = JSON.parse(raw); } catch { /* skipped */ } }));
+  await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* skipped */ } }));
   const series = {};
   for (const [k, sym] of Object.entries(_WATCH_SERIES)) {
     try { const bars = await _btFetchD1(sym, 60); series[k] = bars.sort((a, b) => a.date < b.date ? -1 : 1).map(b => ({ date: b.date, value: b.close, high: b.high, low: b.low })); }
@@ -4773,7 +4774,7 @@ async function _watchInputs() {
   // funding (SOFR − the Fed floor), the crack spread, and the gilt/Bund/JGB − UST 10Y gaps. Same maths as today.html.
   let fundingSeries = null;
   try {
-    const fh = {}; await Promise.all(['sofr', 'iorb', 'ioer'].map(async k => { try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) fh[k] = JSON.parse(raw); } catch { /* skip */ } }));
+    const fh = {}; await Promise.all(['sofr', 'iorb', 'ioer'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) fh[k] = v; } catch { /* skip */ } }));
     if (fh.sofr?.length && (fh.iorb?.length || fh.ioer?.length)) {
       const fl = new Map([...(fh.ioer ?? []).map(p => [p.date, p.value]), ...(fh.iorb ?? []).map(p => [p.date, p.value])]);
       let lastFloor = null; const spread = fh.sofr.map(p => { if (fl.has(p.date)) lastFloor = fl.get(p.date); return lastFloor == null ? null : { date: p.date, value: p.value - lastFloor }; }).filter(Boolean);
@@ -11384,7 +11385,7 @@ async function _loadMacroChanges() {
   const keys = Object.keys(_MACRO_CHANGE_SPEC);
   const hist = {};
   await Promise.all(keys.map(async k => {
-    try { const raw = await kv.get(`fredhistory_series_${k}`); if (raw) hist[k] = JSON.parse(raw); } catch { /* series skipped */ }
+    try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* series skipped */ }
   }));
   const data = _buildMacroChanges(hist, _MACRO_CHANGE_SPEC);
   _macroChangeCache = { at: Date.now(), data };
@@ -22898,10 +22899,25 @@ _coreCompareFns['curve'] = async () => {
 };
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
 app.get('/api/core/compare/curve', _coreCompareRoute('curve'));
+// ── dataset: macro market series (js/core/macroSeries.js over KV fredhistory_series_*; values copied unchanged; refreshFredHistory untouched). Shadow. ──
+let _coreMsCache = null;
+async function _coreMacroSeriesStore() {
+  if (_coreMsCache && Date.now() - _coreMsCache.at < 10 * 60_000) return _coreMsCache.env;
+  const MS = await import('./js/core/macroSeries.js'), env = MS.coreStore(await MS.readAll(kv), Date.now());
+  _coreMsCache = { at: Date.now(), env }; return env;
+}
+_coreCompareFns['macro-series'] = async () => {
+  const MS = await import('./js/core/macroSeries.js');
+  const [core, dash] = await Promise.all([_coreMacroSeriesStore(), _coreLocal('fred')]);
+  return { cmp: MS.compare(core, dash, Date.now()), core, inputs: { fred: dash ? 'ok' : 'missing' } };
+};
+app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
+app.get('/api/core/compare/macro-series', _coreCompareRoute('macro-series'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
-  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore });
+  'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
+  'macro-series': _coreMacroSeriesStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23344,8 +23360,7 @@ async function computeRiskFlags() {
   const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
   const fred    = fredRaw ? (JSON.parse(fredRaw).d ?? {}) : {};
   const hist    = async k => {
-    const raw = await kv.get(`fredhistory_series_${k}`).catch(() => null);
-    return raw ? JSON.parse(raw) : null;          // [{date, value}] ascending
+    return _coreMsRead(kv, k, { kvSafe: true });   // [{date, value}] ascending (core macro-series: same read, same parse)
   };
   // % / absolute change over the last n observations of a fredhistory series
   const lastChange = (pts, n, pctChange) => {
