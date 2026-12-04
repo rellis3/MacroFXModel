@@ -102,7 +102,7 @@ def _meta_esc(s: str) -> str:
 def ffmetadata(chapters: list[dict], title: str, artist: str = 'H.E.L.I.X.') -> str:
     """The ffmetadata file that carries the chapters into the MP3's ID3v2 tag (milliseconds)."""
     out = [';FFMETADATA1', f'title={_meta_esc(title)}', f'artist={_meta_esc(artist)}', 'album=H.E.L.I.X. Podcast', 'genre=Podcast',
-           'comment=Description and education only. Not a forecast, not advice, not a trade call.']
+           'comment=Educational market commentary, description only. Not financial advice, not a forecast, no recommendation to buy or sell. The author may hold positions in markets discussed.']
     for c in chapters:
         out += ['[CHAPTER]', 'TIMEBASE=1/1000', f"START={int(round(c['start'] * 1000))}", f"END={int(round((c['end'] or c['start']) * 1000))}", f"title={_meta_esc(c['title'])}"]
     return '\n'.join(out) + '\n'

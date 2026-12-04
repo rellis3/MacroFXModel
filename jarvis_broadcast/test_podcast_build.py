@@ -57,7 +57,7 @@ def test_ffmetadata_chapters_in_milliseconds_and_escaped():
     txt = pc.ffmetadata([{'title': 'The story; = #1', 'start': 0.0, 'end': 12.3456}, {'title': 'Sign-off', 'start': 12.3456, 'end': 20.0}], 'H.E.L.I.X. Daily · Mon 30 Nov')
     assert txt.startswith(';FFMETADATA1\n')
     assert 'START=0\nEND=12346\ntitle=The story\\; \\= \\#1' in txt and 'START=12346\nEND=20000\ntitle=Sign-off' in txt
-    assert txt.count('[CHAPTER]') == 2 and 'not a trade call' in txt
+    assert txt.count('[CHAPTER]') == 2 and 'Not financial advice' in txt
 
 
 def test_concat_order_and_list():

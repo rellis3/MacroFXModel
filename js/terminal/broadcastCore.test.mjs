@@ -333,3 +333,13 @@ test('the move against the usual move BY THIS HOUR, beside the full-day ratio (H
   assert.doesNotMatch(pickLead({ now: new Date('2026-11-18T07:00:00Z'), movers: [{ key: 'GOLD', ratio: 1.5, oc: 0.6, tone: 'up' }] })[0].text, /this hour/, 'no profile: the full-day line only');
   assert.match(pickLead({ now: new Date('2026-11-18T07:00:00Z'), todShare: 0.2, board: { n: 30, quiet: 25, up: 3, dn: 2 } })[0].text, /a usual day has done only about 20 percent of its moving, so part of the quiet is the clock/);
 });
+
+test('the desk\'s long/short readings (The Desk\'s View, The Desk\'s Reading) are never in a published programme, wide or guide (owner, 4 Dec 2026)', () => {
+  const H = [...HOOKS, hook('deskview', 'globe', 'The desk\'s view: positive on the euro.'), hook('biasboard', 'globe', 'The desk reads Nasdaq lower.')];
+  const have = new Set(['reactor', 'chainfly', 'cbpaths', 'yields', 'ccy', 'vol', 'gpillar', 'gterrain', 'gamma', 'ahead', 'globe']);
+  for (const mode of ['quick', 'full']) {
+    const P = planBroadcast(inp, { hooks: H, have, mode });
+    assert.ok(!P.segments.some(s => ['deskview', 'bias'].includes(s.id) || s.scenes.includes('deskview') || s.scenes.includes('biasboard')), mode);
+    assert.ok(!P.items.some(x => /positive on the euro|reads Nasdaq lower/.test(x.text ?? '')), mode);
+  }
+});

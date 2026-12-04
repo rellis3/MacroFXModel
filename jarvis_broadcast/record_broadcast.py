@@ -46,7 +46,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from broadcast_core import (concat_list, max_volume, is_silent, title_for, description_for, short_warning, part_of_day, voiced_problem, resolve_part, PART_TITLES,  # noqa: E402
+from broadcast_core import (DISCLAIMER, concat_list, max_volume, is_silent, title_for, description_for, short_warning, part_of_day, voiced_problem, resolve_part, PART_TITLES,  # noqa: E402
                             PAGE_PROGRAMME, tags_for, chapters_text, srt_text, loudnorm_first, loudnorm_measured, loudnorm_second, detect_problem, short_window, desk_run_state,
                             queue_push, queue_due, queue_after_fail, queue_done, QUEUE_MAX_TRIES, podcast_id,
                             machine_busy, backoff_s, is_page_load_error)
@@ -810,7 +810,7 @@ def main() -> None:
             meta = {'part': 'guide', 'format': a.format, 'title': 'H.E.L.I.X. Visual Guide · how to read the briefings', 'mp4': str(mp4), 'seconds': round(cap['seconds'], 1),
                     'description': ('Every picture in the H.E.L.I.X. morning and evening briefings: what it shows and how to read it. '
                                     'The briefings themselves skip the explanations and go straight to the analysis; keep this one for reference.\n\n'
-                                    'Description only. Not a forecast, not advice, not a trade.'),
+                                    DISCLAIMER),
                     'tags': tags_for([], 'guide'), 'srt': None, 'thumbAt': None, 'marks': [], 'releaseKey': None, 'audio': '', 'date': now.date().isoformat()}
         else:
             gu = guide_file.read_text(encoding='utf-8').strip() if guide_file.exists() else None

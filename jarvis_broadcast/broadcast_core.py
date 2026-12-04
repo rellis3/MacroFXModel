@@ -159,6 +159,11 @@ WHAT = {
 }
 
 
+# Every published description carries this (owner, 4 Dec 2026, after C.OG's advice to cross-check the videos against basic financial-advice rules).
+DISCLAIMER = ('Educational market commentary: description only. Not financial advice and not a forecast; no recommendation to buy or sell anything. '
+              'The author may hold positions in markets discussed.')
+
+
 def description_for(d: date, voice: str | None = None, seconds: float | None = None, part: str = 'morning', chapters: str = '', headline: str | None = None,
                     release: str | None = None, guide_url: str | None = None) -> str:
     """The description. 4.5: chapters from the bumper times, and no "N s · voice:" line (voice and seconds are kept as arguments for the callers, not printed)."""
@@ -173,7 +178,7 @@ def description_for(d: date, voice: str | None = None, seconds: float | None = N
     parts += [f"The desk's {kind} for {when}{f' on {release}' if release else ''}, narrated by H.E.L.I.X. (Holistic Economic Links & Intermarket Xplorer) over the desk's own hologram views."]
     if headline:
         parts += ['', f'The headline: {headline}']
-    parts += ['', what, '', 'Description only. Not a forecast, not advice, not a trade.']
+    parts += ['', what, '', DISCLAIMER]
     if chapters:
         parts += ['', chapters]
     parts += ['', '#Shorts']
