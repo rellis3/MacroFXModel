@@ -10619,7 +10619,14 @@ async function _eventDayRead() {
   const v = { rows, ahead, front: _evdFrontEnds(legs) };
   _evdCache = { at: Date.now(), v }; return v;
 }
-async function _eventDayLines(ccys = null) { const r = await _eventDayRead(); return { events: _evdBuild(r.rows, r.ahead, { ccys }), front: r.front }; }
+async function _eventDayLines(ccys = null) {
+  const r = await _eventDayRead(), events = _evdBuild(r.rows, r.ahead, { ccys });
+  for (const ev of events) {   // a released US jobs report: the whole report read as one score (js/jobsReportRead.js), after the history line
+    if (ev.family !== 'NFP' || !ev.released) continue;
+    try { const j = await _jobsReadFor('US', Date.parse(ev.t)); if (j?.score != null && Math.abs(Date.parse(j.at) - Date.parse(ev.t)) <= 90 * 60_000) { ev.jobs = j; ev.line = `${ev.line} ${_jobsText(j)}`; } } catch { /* the history line stands alone */ }
+  }
+  return { events, front: r.front };
+}
 app.get('/api/event-day', async (req, res) => {
   try {
     const ccys = req.query.ccy ? String(req.query.ccy).split(',').map(x => x.trim().toUpperCase()).filter(Boolean) : null;
@@ -40972,6 +40979,8 @@ app.get('/api/fed-speakers', async (_req, res) => {
 //                   speaker drift → one Telegram line per state change (tgMaster.deskAlerts), KV desk_alerts_v1; GET /api/desk-alerts
 import * as _cbsp from './js/cbSpeeches.js';
 import * as _lsr from './js/surpriseReader.js';
+import { BLS_SERIES as _BLS_SERIES, blsReport as _blsReport, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { JOBS_COUNTRIES as _JOBS_CC, JOBS_VERSION as _JOBS_V, jobsPartOf as _jobsPartOf, readReport as _jobsReadReport, readReports as _jobsReadReports, readText as _jobsText, jobsMessage as _jobsMsg } from './js/jobsReportRead.js';
 import * as _cah from './js/calendarAhead.js';
 import * as _dal from './js/deskAlerts.js';
 import { pageText as _cbspPageText } from './js/cbPageText.js';
@@ -41098,6 +41107,27 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
   _lsr0.nas = { at: Date.now(), rows };
   return rows;
 }
+// The US jobs report from the BLS API (js/blsJobs.js): within a minute of 08:30 New York, where Nasdaq takes 40-55. Asked only while a US jobs
+// part is waiting (the reader's 3-hour watch): every minute for 6 minutes, then every 10. Keyless v1 allows 25 a day per IP, so at most 20 here (BLS_KEY: v2).
+const _bls0 = { day: '', n: 0, at: 0, rep: null, repFor: 0, err: null };
+async function _lsrBls(due, now) {
+  const want = due.filter(e => e.actual == null && _blsKeyOf(e) && now >= Number(e.ms) && now - Number(e.ms) < _lsr.WATCH_AFTER_MS);
+  if (!want.length) return null;
+  const rel = Math.min(...want.map(e => Number(e.ms)));
+  if (_bls0.rep && _bls0.repFor === rel) return _bls0.rep;
+  const day = new Date(now).toISOString().slice(0, 10), key = process.env.BLS_KEY;
+  if (_bls0.day !== day) Object.assign(_bls0, { day, n: 0 });
+  if (_bls0.n >= (key ? 400 : 20) || now - _bls0.at < (now - rel < 6 * 60_000 ? 55_000 : 10 * 60_000)) return null;
+  _bls0.at = now; _bls0.n++;
+  try {
+    const y = new Date(rel).getUTCFullYear(), body = { seriesid: Object.values(_BLS_SERIES), startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
+    const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
+    if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
+    const rep = _blsReport(await r.json(), rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
+    if (rep) Object.assign(_bls0, { rep, repFor: rel });
+    return rep;
+  } catch (e) { _bls0.err = e.message; return null; }
+}
 async function _lsrStore() {   // read-only use of the surprise store (econ_surprise_v1) for each release's own history
   if (Date.now() - _lsr0.store.at < 6 * 3600e3) return _lsr0.store.rows;
   // core surprise-z (2026-12-03): the deduped read (one print per release), so a release's history is no longer double-counted in its z
@@ -41124,9 +41154,9 @@ async function _lsrTick() {
   if (!due.length) return { ok: true, due: 0 };
   const waiting = due.filter(e => e.actual == null), nas = waiting.length ? await _lsrNasdaq(waiting.some(e => now - Number(e.ms) < 45 * 60_000) ? 40_000 : 4 * 60_000) : [];
   let studyRows = []; try { studyRows = (await _rlRows()).rows; } catch (e) { console.warn('[surprise-reader] release study:', e.message); }
-  const store = await _lsrStore(), fresh = [];
+  const store = await _lsrStore(), fresh = [], bls = await _lsrBls(due, now);
   for (const ev of due) {
-    const row = ev.actual != null ? null : _lsr.matchActual(ev, nas);
+    const row = ev.actual != null ? null : (_blsRowFor(ev, bls) ?? _lsr.matchActual(ev, nas));
     if (ev.actual == null && !row) {
       if (now > Number(ev.ms) + _lsr.WATCH_AFTER_MS - 90_000) {   // the window is closing: record it once, quietly
         const rec = { ..._lsr.readRelease(ev, null, { store, studyRows, now }), missed: true };
@@ -41136,6 +41166,7 @@ async function _lsrTick() {
       continue;
     }
     const rec = _lsr.readRelease(ev, row, { store, studyRows, now });
+    if (row?.source === 'bls') rec.source = 'bls';
     _lsr0.sent[rec.key] = now; _lsr0.log = _lsr.addToLog(_lsr0.log, rec); fresh.push(rec);
   }
   await _lsrSave();   // the dedupe is saved BEFORE the send: a crash mid-send can lose a message but never repeat one
@@ -41145,7 +41176,8 @@ async function _lsrTick() {
     console.log(`[surprise-reader] ${rec.country} ${rec.event}: ${rec.surprise.diffText} (z ${rec.surprise.z ?? '–'}) ${rec.lagSec}s after the print`);
   }
   if (fresh.length) await _lsrSave();
-  _lsr0.lastRun = { at: new Date(now).toISOString(), due: due.length, read: fresh.length, error: _lsr0.lastErr ?? null };
+  try { await _jobsTick(feed.events ?? [], store, now); } catch (e) { console.warn('[jobs-read]', e.message); }
+  _lsr0.lastRun = { at: new Date(now).toISOString(), due: due.length, read: fresh.length, error: _lsr0.lastErr ?? null, bls: _bls0.day ? { asksToday: _bls0.n, month: _bls0.rep?.month ?? null, error: _bls0.err } : undefined };
   return { ok: true, due: due.length, read: fresh.length };
 }
 svcInterval('surpriseReader', () => _lsrTick().catch(e => { _lsr0.lastRun = { at: new Date().toISOString(), error: e.message }; console.warn('[surprise-reader]', e.message); }), 60_000);
@@ -41156,6 +41188,46 @@ app.get('/api/release-surprises', async (req, res) => {
     await _lsrEnsureLog();
     res.json({ ok: true, lastRun: _lsr0.lastRun, muted: !tgOn('surpriseReader'), log: _lsr0.log.slice(0, Math.min(300, parseInt(req.query.n) || 30)),
       note: 'surprise = actual - consensus in the release\'s own units; z against that release\'s own past surprises (the surprise store); playbook = the release study\'s history for the family, with its count. Not a forecast.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// ── Jobs-report read (js/jobsReportRead.js): one score for a whole employment report (US, GB, CA, AU, NZ), its parts shown ──
+// The surprise store's prints plus the live reader's log (prints the store has not caught up with yet), one row per release and minute.
+function _jobsRows(store = [], log = []) {
+  const k = r => `${String(r.country).toUpperCase()}|${String(r.event ?? '').trim().toLowerCase()}|${Math.round(Number(r.ms) / 60_000)}`, seen = new Set(store.map(k)), out = [...store];
+  for (const r of log ?? []) if (r && !r.rejected && !r.missed && r.actual != null && !seen.has(k(r))) { seen.add(k(r)); out.push({ country: r.country, event: r.event, ms: Number(r.ms), actual: r.actual, estimate: r.estimate, prev: r.prev ?? null }); }
+  return out;
+}
+// One Telegram message per report, once every high-impact part of it on the calendar has been read (or marked missed after 30 minutes).
+async function _jobsTick(events, store, now) {
+  for (const cc of _JOBS_CC) {
+    const recent = (_lsr0.log ?? []).filter(r => String(r.country).toUpperCase() === cc && !r.rejected && !r.missed && r.actual != null && now - Number(r.ms) < 3 * 3600e3 && _jobsPartOf(cc, r.event));
+    if (!recent.length) continue;
+    const t = Math.min(...recent.map(r => Number(r.ms))), key = `jobs|${cc}|${Math.round(t / 60_000)}`;
+    if (_lsr0.sent[key]) continue;
+    const waiting = events.some(e => String(e.country).toUpperCase() === cc && /high/i.test(String(e.impact ?? '')) && _jobsPartOf(cc, e.event) && Math.abs(Number(e.ms) - t) <= 90 * 60_000 && !_lsr0.sent[_lsr.releaseKey(e)]);
+    if (waiting) continue;
+    const r = _jobsReadReport(_jobsRows(store, _lsr0.log), cc, t);
+    _lsr0.sent[key] = now; await _lsrSave();   // saved before the send, as above
+    if (!r || r.score == null) continue;
+    if (tgOn('surpriseReader') && state.tg?.token && state.tg?.chatId) await sendTelegram(state.tg.token, state.tg.chatId, _jobsMsg(r));
+    console.log(`[jobs-read] ${_jobsText(r)}`);
+  }
+}
+async function _jobsReadFor(country, at) {   // the report nearest an instant (the event-day line); null when none printed
+  await _lsrEnsureLog();
+  return _jobsReadReport(_jobsRows(await _lsrStore(), _lsr0.log), country, at);
+}
+// GET /api/jobs-read?country=US&n=6: the latest jobs reports read as one score each (-1 weaker .. +1 stronger), with every part
+app.get('/api/jobs-read', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    await _lsrEnsureLog();
+    const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(24, Math.max(1, parseInt(req.query.n) || 6));
+    const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
+    const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
+    res.json({ ok: true, version: _JOBS_V, countries,
+      note: 'Each part: actual - consensus over a robust scale of that release\'s last 60 surprises (1.4826 x MAD), signed so + = a stronger labour market, score = z/2 clipped to +/-1; the report = the weighted mean of the parts present. Describes the report, not the market\'s move.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
