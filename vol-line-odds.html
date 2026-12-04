@@ -69,7 +69,7 @@
     <h2>What this is</h2>
     <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to; at line touches the bar also uses the touch pattern (touch number, time since the last touch, pullback depth).</div>
     <div class="p"><b>Honest status.</b> Out-of-sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, not confirmed. Every day from 2020-10 to the end of the data (1 Dec 2026). The "big move" odds are where the vol layer is strongest; the which-way odds mostly stay close to normal (NQ at the 75th line is the exception). Not a live signal.</div>
-    <div class="p"><b>Two additions (3 Dec 2026, book &sect;26).</b> <b>■ Returns to the open</b> now carry their own odds (O1): cross on to the far p50 line, reject back to the near one, or neither within 4 h, plus big move next hour. <b>lines: QLIKE per-line</b> (Q1) rescores every touch on Jordan's per-line lines (each line its own &sigma; model, picked and fitted on the years before each day only; today's picks match the live QLIKE export); the Forecast lines stay the default and are unchanged.</div>
+    <div class="p"><b>Two additions (3 Dec 2026, book &sect;26).</b> <b>■ Returns to the open</b> now carry their own odds (O1): cross on to the far p50 line, reject back to the near one, or neither within 4 h, plus big move next hour. <b>lines: QLIKE per-line</b> rescores every touch on Jordan's per-line lines. Since 4 Dec (book &sect;28, Q3) these are rebuilt <b>every day</b> from the days before it: models refitted, per-line race rerun, widths re-measured. Before that they were a yearly copy. The Forecast lines stay the default and are unchanged.</div>
   </div>
 
   <div class="card">
@@ -83,7 +83,7 @@
       <button class="btn" id="nextEv">day with events ▶</button>
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
       <label class="btn" style="cursor:pointer" title="O1: returns to the day's open, with their own odds"><input type="checkbox" id="showOpen" checked> Open touches</label>
-      <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="">lines: Forecast</option><option value="qlike">lines: QLIKE per-line</option></select>
+      <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="">lines: Forecast</option><option value="qlike">lines: QLIKE per-line (rebuilt daily)</option></select>
       <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
     </div>
     <div class="grid2">

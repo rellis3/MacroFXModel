@@ -41,7 +41,8 @@ HERE = Path(__file__).resolve().parents[2]
 MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 FH = MAIN / "analysis" / "output" / "forecast_history"
 OUT = HERE / "analysis" / "output" / "vol-term-structure-surface"
-TABLES = OUT / "tables"
+BASE = os.environ.get("VTS_BASE", "forecast")              # forecast (default) | qlike: the daily-rebuilt QLIKE CFD lines (Q3)
+TABLES = OUT / ("tables" if BASE == "forecast" else "tables_qlike")
 RNG = np.random.default_rng(20261203)
 B = 1000
 START = pd.Timestamp("2018-01-01")
@@ -73,10 +74,22 @@ def boot(v):
     return [round(float(v.mean()), 4), round(float(np.percentile(bs, 2.5)), 4), round(float(np.percentile(bs, 97.5)), 4), int(len(v))]
 
 
+def swap_base(f, name):
+    """VTS_BASE=qlike: replace the HL / O-H / O-L / |O-C| p50/p75/p90 lines with the daily-rebuilt QLIKE CFD lines
+    (qlike_daily/cfd/<I>.csv, each day fitted on the days before it). Realised ranges, sigma and regime stay as they are."""
+    if BASE == "forecast":
+        return f
+    q = pd.read_csv(OUT / "qlike_daily" / "cfd" / f"{name}.csv", parse_dates=["date"]).set_index("date")
+    for ln in ("hl", "oh", "ol", "oc"):
+        for t in (50, 75, 90):
+            f[f"pit_{ln}_p{t}"] = q[f"pit_{ln}_p{t}"].reindex(f["date"]).to_numpy()
+    return f
+
+
 def frame(name):
     f = pd.read_csv(FH / f"{name}.csv")
     f["date"] = pd.to_datetime(f["date"])
-    f = f.sort_values("date").reset_index(drop=True).copy()
+    f = swap_base(f.sort_values("date").reset_index(drop=True).copy(), name)
     o = f["open"]
     H, L, C = o * (1 + f["r_oh"] / 100), o * (1 - f["r_ol"] / 100), o * (1 + f["r_ocs"] / 100)
     Cp = C.shift(1)

@@ -31,5 +31,38 @@
    "rule": "pass if mean net > 0 after >= 120 trades",
    "status": "waiting (need 120 trades)"
   }
+ },
+ "qlike_daily": {
+  "rule": "read once >= 60 forward days: daily QLIKE nearer 50 / 25 / 10 than the Forecast lines",
+  "tracks": {
+   "cfd_EURUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GBPUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_GOLD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "cfd_NQ": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_NQ": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_GOLD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   },
+   "fut_EURUSD": {
+    "forward_days": 0,
+    "status": "waiting (need 60 forward days)"
+   }
+  }
  }
 }

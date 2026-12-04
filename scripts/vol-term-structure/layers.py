@@ -1,6 +1,7 @@
 """Layer combiner and the shared walk-forward fit for cut layers (book section 27, the layer structure).
 
-Base = the Forecast lines (analysis/output/forecast_history/<I>.csv, main repo copy, never edited).
+Base = the Forecast lines (analysis/output/forecast_history/<I>.csv, main repo copy, never edited), or with VTS_BASE=qlike
+the daily-rebuilt QLIKE CFD lines (Q3); those layers go to layers_qlike/ so the two bases never mix.
 A layer = layers/<name>/<I>.csv (date, m_<line>_p<50|75|90>: a multiplier on that line and quantile, 1 = no change)
 plus layers/<name>/meta.json. Layers multiply; a layer never reads another layer's output.
 
@@ -22,7 +23,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parents[2]
 MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 FH = MAIN / "analysis" / "output" / "forecast_history"
-LDIR = HERE / "analysis" / "output" / "vol-term-structure-surface" / "layers"
+BASE = os.environ.get("VTS_BASE", "forecast")              # forecast | qlike (daily-rebuilt QLIKE CFD lines; own folder)
+LDIR = HERE / "analysis" / "output" / "vol-term-structure-surface" / ("layers" if BASE == "forecast" else "layers_qlike")
 LINES = ["hl", "oh", "ol", "oc"]
 TAUS = {50: 0.5, 75: 0.75, 90: 0.9}
 MCOLS = [f"m_{ln}_p{t}" for ln in LINES for t in TAUS]
@@ -33,9 +35,10 @@ RNG = np.random.default_rng(20261203)
 
 
 def base(name):
+    import r1_residuals as R1
     f = pd.read_csv(FH / f"{name}.csv")
     f["date"] = pd.to_datetime(f["date"])
-    return f.sort_values("date").reset_index(drop=True).copy()
+    return R1.swap_base(f.sort_values("date").reset_index(drop=True).copy(), name)
 
 
 def blocks(last):

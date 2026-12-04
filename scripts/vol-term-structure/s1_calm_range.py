@@ -37,7 +37,7 @@ BS = (0.10, 0.25, 0.50)
 STOPS = ("other", 0.5, 1.0)
 T_ON, T_OFF, T_EXIT = 5, 960, 1200          # London minutes: 00:05, 16:00, 20:00
 RNG = np.random.default_rng(20261204)
-TABLES = I1.TABLES
+TABLES = R1.TABLES                      # tables/ (Forecast base) or tables_qlike/ (VTS_BASE=qlike)
 
 
 def grids(a):

@@ -1,0 +1,32 @@
+{
+ "source": "oi_research_book\\data\\gex_range_es\\nyc\\daily_master_near_nas100_usd.parquet",
+ "rows": 782,
+ "first": "2020-09-04",
+ "last": "2026-08-20",
+ "per_year": {
+  "2020": 43,
+  "2021": 132,
+  "2022": 132,
+  "2023": 132,
+  "2024": 131,
+  "2025": 133,
+  "2026": 79
+ },
+ "short_gamma_share_per_year": {
+  "2020": 0.23,
+  "2021": 0.3,
+  "2022": 0.69,
+  "2023": 0.3,
+  "2024": 0.05,
+  "2025": 0.16,
+  "2026": 0.39
+ },
+ "timing": "OI(D) usable from London session D + 2 business days (published ~15-16 UTC on D+1); max age 5 business days",
+ "point_in_time": true,
+ "london_sessions_with_gex": 877,
+ "of_which_calm": 211,
+ "calm_short": 38,
+ "calm_long": 173,
+ "check_no_future": true,
+ "coverage_gap": "no GEX after 2026-08-20 and before 2020-09-04; those days get multiplier 1 (layer silent)"
+}

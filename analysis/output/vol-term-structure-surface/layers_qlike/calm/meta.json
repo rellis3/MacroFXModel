@@ -1,0 +1,15 @@
+{
+ "layer": "calm",
+ "what": "C.OG regime multiplier (low / normal / high, ATR(14) percentile vs 252 sessions at yesterday's close)",
+ "changes": "m_<line>_p<q> multipliers, one per line (HL, O-H, O-L, |O-C|) and quantile (p50, p75, p90)",
+ "fit": "walk-forward, 3 years before each 6-month block from 2020-10-01; forward rows (from 2026-12-04) use the 3 years to 2026-12-03",
+ "placebo": "labels shuffled across days",
+ "default": "off",
+ "verdict": {
+  "EURUSD": "hurts",
+  "GBPUSD": "no clear change",
+  "GOLD": "hurts",
+  "NQ": "hurts"
+ },
+ "forward_holdout_from": "2026-12-04"
+}

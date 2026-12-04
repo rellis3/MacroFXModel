@@ -372,12 +372,30 @@
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
+  <div class="card" id="q3daily" style="border-color:var(--blue)">
+    <h2>Q3: the QLIKE lines rebuilt every day, now the base <span class="chip c-done">done 4 Dec</span></h2>
+    <div class="p"><b>What changed.</b> The QLIKE per-line lines (Jordan's method: each line uses the &sigma; model with the best QLIKE for that line) are now rebuilt <b>every day from the days before it</b>. That covers the regression models refitted, the per-line race rerun and the widths re-measured, on both tracks: CFD (EURUSD, GBPUSD, GOLD, NQ) and futures (NQ, GOLD, EURUSD, USDJPY; same CFD-bar &sigma; as the site, widths on the futures' own ranges). The live export on Vol Forecast v3 is <b>unchanged</b>; this is the honest, point-in-time copy that the research now stands on.</div>
+    <div class="p"><b>Tool check.</b> On 21 Aug 2026 (the live params' last day) the daily build picks the same model as the live export on 35 of 48 lines. Where it differs, the two models score within a whisker of each other (SHAR vs R15, SHAR vs HAR-CJ).</div>
+    <div class="tw"><table><tr><th>Days beyond the HL p50 line on calm days (target 50%), 2020 &rarr; 20 Aug 2026</th><th>QLIKE rebuilt daily</th><th>QLIKE live params</th><th>Forecast lines</th></tr>
+    <tr><td>GOLD CFD</td><td><b>54.6%</b></td><td>50.9%*</td><td>64.6%</td></tr>
+    <tr><td>NQ CFD</td><td><b>57.8%</b></td><td>55.1%*</td><td>59.4%</td></tr>
+    <tr><td>EURUSD CFD</td><td><b>49.8%</b></td><td>50.0%*</td><td>52.4%</td></tr>
+    <tr><td>GBPUSD CFD</td><td><b>51.6%</b></td><td>51.9%*</td><td>55.2%</td></tr>
+    <tr><td>GOLD futures</td><td><b>55.3%</b></td><td>&ndash;</td><td>69.5%</td></tr>
+    <tr><td>NQ futures</td><td><b>57.6%</b></td><td>&ndash;</td><td>59.9%</td></tr>
+    <tr><td>EURUSD futures</td><td><b>50.2%</b></td><td>&ndash;</td><td>53.7%</td></tr>
+    <tr><td>USDJPY futures</td><td><b>52.6%</b></td><td>&ndash;</td><td>48.0%</td></tr></table></div>
+    <div class="p" style="margin-top:6px">* the live params were fitted on these same days, so they flatter themselves here. Across all lines and quantiles the daily build misses its targets by 0.8-1.9 points (the Forecast lines by 0.5-3.6). On the 74 days since 21 Aug, which none of the three line sets has seen, they are level (misses 5-7 points each on a small sample).</div>
+    <div class="p"><b>Layers on the new base.</b> Rerun of every cut layer with the daily QLIKE lines as the base (layers_qlike/, kept apart from the Forecast-base layers). None helps; the calm layer now <b>hurts</b> on EURUSD, gold and NQ. The daily QLIKE lines already do what the calm layer was for. Calm layer retired; the forward check now scores the daily QLIKE lines themselves (block 3 below).</div>
+    <div class="p" id="q3s1"><b>S1 rerun with the QLIKE HL p50 as the target</b> (tables_qlike/). Same answer as on the Forecast lines: the range-completion bracket does not pay on calm days. Walk-forward per trade: gold &minus;0.12R (0 of 8 blocks positive), NQ &minus;0.04R, EURUSD &minus;0.10R, GBPUSD &minus;0.05R. NQ on high-vol days stays the one slightly positive corner (+0.04R, range &minus;0.01 to +0.09, 802 trades), the same place as the momentum lead.</div>
+  </div>
+
   <div class="card" id="r1scatter">
     <h2>C.OG's residual scatter: forecast vs actual (R1)</h2>
-    <div class="p">His test (DM 3 Dec): "compare forecasts vs actual, look at the residuals; if they sit around 0 on a scatter plot, very good sign; if not, targeted recalibration." Each dot is one day since 2018. Across: the forecast HL p50 line. Up and down: how far the day's real high-low range landed from it (log of actual &divide; forecast; 0 = exactly on the line, +0.69 = twice the line, &minus;0.69 = half). The dashed lines show the median of each regime; on a good forecast all three sit on 0.</div>
+    <div class="p">His test (DM 3 Dec): "compare forecasts vs actual, look at the residuals; if they sit around 0 on a scatter plot, very good sign; if not, targeted recalibration." Each dot is one day since 2018. Across: the forecast HL p50 line (default: the QLIKE lines rebuilt every day from the days before it; the futures choice is scored on the futures' own range). Up and down: how far the day's real high-low range landed from it (log of actual &divide; forecast; 0 = exactly on the line, +0.69 = twice the line, &minus;0.69 = half). The dashed lines show the median of each regime; on a good forecast all three sit on 0.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <select id="scI" class="hbtn"><option>EURUSD</option><option>GBPUSD</option><option selected>GOLD</option><option>NQ</option></select>
-      <select id="scL" class="hbtn"><option value="f">Forecast lines</option><option value="q">QLIKE per-line lines</option></select>
+      <select id="scL" class="hbtn"><option value="qc" selected>QLIKE, rebuilt daily (CFD)</option><option value="qf">QLIKE, rebuilt daily (futures)</option><option value="f">Forecast lines</option><option value="q">QLIKE, yearly copy (old)</option></select>
       <span class="p" style="margin:0" id="scLeg"></span>
     </div>
     <div id="scBox" style="position:relative"></div>
@@ -387,7 +405,7 @@
 
   <div class="card" id="forward" style="border-color:var(--blue)">
     <h2>Forward check from 4 Dec 2026 <span class="chip c-wait">running</span></h2>
-    <div class="p">Two candidates, scored only on days after the fits were frozen (3 Dec). Nothing is refitted. <b>1</b> the calm layer on NQ's HL p50 line: on calm days, is the share of days beyond the line nearer 50% than the base? Needs 30 calm days. (Gold dropped out: it had too few calm days in the last 3 years for the layer to fit.) <b>2</b> NQ momentum into the close on the frozen rule: mean net per trade above 0 after 120 trades.</div>
+    <div class="p">Three checks, scored only on days from 4 Dec. <b>3</b> (added 4 Dec) the daily-rebuilt QLIKE lines: are they nearer 50 / 25 / 10% than the Forecast lines, calm days included, once 60 days are in? Candidates 1 and 2 use fits frozen on 3 Dec; nothing is refitted. <b>1</b> the calm layer on NQ's HL p50 line: on calm days, is the share of days beyond the line nearer 50% than the base? Needs 30 calm days. (Gold dropped out: it had too few calm days in the last 3 years for the layer to fit.) <b>2</b> NQ momentum into the close on the frozen rule: mean net per trade above 0 after 120 trades.</div>
     <div class="p" id="fwdTally">Loading the tally&hellip;</div>
     <div class="p"><b>Size-only test (S1), 4 Dec:</b> a bracket from the open aiming to complete the HL p50 range does <b>not</b> pay. Calm days are its worst days: the range grows, but the first break is often the wrong side (gold &minus;0.24R per trade on calm days, walk-forward negative on all four). NQ on high-vol days is the one slightly positive corner, the same place as the momentum lead. Book &sect;28.</div>
   </div>
@@ -429,7 +447,8 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
   const c = t.calm.NQ, i = t.i1.NQ, n = i.net_bp_per_trade;
   document.getElementById('fwdTally').innerHTML = `Data to <b>${t.as_of}</b>. <b>1</b> NQ calm days so far: ${c.calm_days} of 30` +
     (c.calm_days ? ` (beyond p50: base ${c.beyond_p50_base_pct}%, layer ${c.beyond_p50_layer_pct}%)` : '') + ` &mdash; ${c.status}. ` +
-    `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.`;
+    `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.` +
+    (t.qlike_daily ? ` <b>3</b> daily QLIKE lines, forward days so far: ` + Object.entries(t.qlike_daily.tracks).map(([k, v]) => `${k.replace('_', ' ')} ${v.forward_days}` + (v.all ? ` (beyond HL p50 ${v.all.qlike_p50}% vs Forecast ${v.all.forecast_p50}%)` : '')).join(', ') + ` of 60 &mdash; waiting.` : '');
 }).catch(() => { document.getElementById('fwdTally').textContent = 'Tally not available yet.'; });
 </script>
 <script>
@@ -442,7 +461,8 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
     const I = document.getElementById('scI').value, L = document.getElementById('scL').value;
     const D = cache[I] || (cache[I] = await (await fetch(`analysis/output/vol-term-structure-surface/tables/r1_scatter_${I}.json`)).json());
     const pts = [];
-    D.d.forEach((d, i) => { const p = D[L][i], a = D.a[i]; if (p > 0 && a > 0 && D.r[i] >= 0) pts.push({ d, p, a, r: D.r[i], y: Math.log(a / p) }); });
+    if (!D[L] || !D[L].some(v => v > 0)) { box.innerHTML = '<div class="p">No futures QLIKE track for this instrument (futures: NQ, GOLD, EURUSD).</div>'; document.getElementById('scTab').innerHTML = ''; return; }
+    D.d.forEach((d, i) => { const p = D[L][i], a = L === 'qf' ? D.af[i] : D.a[i]; if (p > 0 && a > 0 && D.r[i] >= 0) pts.push({ d, p, a, r: D.r[i], y: Math.log(a / p) }); });
     const W = 900, H = 340, l = 52, r = 14, t = 12, b = 40, Y = 1.6;
     const xs = pts.map(q => q.p).sort((x, y) => x - y), x0 = 0, x1 = xs[Math.floor(xs.length * 0.995)] * 1.05;
     const X = v => l + (Math.min(v, x1) - x0) / (x1 - x0) * (W - l - r), YY = v => t + (Y - Math.max(-Y, Math.min(Y, v))) / (2 * Y) * (H - t - b);

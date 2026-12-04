@@ -6,11 +6,17 @@ nothing is refitted on new days).
      calm multiplier. Pass: the layer nearer 50% than the base, once >= 30 calm days.
   2  I1 NQ `trade_L3`: trade the ROD direction when the frozen L3 prediction > 0; mean net bp per trade.
      Pass: mean > 0 after >= 120 trades.
+  3  (added 2026-12-04, owner: the QLIKE lines are the base) the daily-rebuilt QLIKE lines (Q3; each day fitted only on the
+     days before it, so nothing needs freezing): share of forward days beyond HL p50 / p75 / p90 (target 50 / 25 / 10),
+     overall and by regime, CFD (EURUSD, GBPUSD, GOLD, NQ) and futures (NQ, GOLD, EURUSD), next to the Forecast lines.
+     Read once >= 60 forward days: nearer the targets than the Forecast lines, calm days included.
 
 Bring the data up to the last complete session first (all read-only on outside sources):
     railway run python scripts/fetch_m1_forward.py --refetch      (main repo; OANDA, free)
     python scripts/extend_m1_cache.py                             (main repo)
     node scripts/forecast_history/build.mjs                       (main repo)
+    python scripts/vol-term-structure/q3_qlike_daily.py C EURUSD GBPUSD GOLD NQ   (main repo cwd; extends the daily QLIKE lines)
+    python scripts/vol-term-structure/q3_qlike_daily.py F NQ GOLD EURUSD
 then
     python scripts/vol-term-structure/f1_forward.py               (writes forward/f1_tally.json)
     python scripts/vol-term-structure/f1_forward.py --freeze      (once, 2026-12-03 data: stores the frozen fits)
@@ -93,11 +99,38 @@ def score():
                          "trades_list": [{"date": str(d.date()), "side": int(s), "net_bp": float(n)} for d, s, n in zip(fw["date"][tr], fw["side"][tr], net)],
                          "rule": "pass if mean net > 0 after >= 120 trades",
                          "status": ("waiting (need 120 trades)" if tr.sum() < 120 else ("pass" if net.mean() > 0 else "fail"))}
+    tally["qlike_daily"] = qlike_forward()
     tally["as_of"] = str(min(last).date())
     FDIR.mkdir(parents=True, exist_ok=True)
     (FDIR / "f1_tally.json").write_text(json.dumps(tally, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in tally.items() if k != "i1"}, indent=1))
     print("I1 NQ:", {k: v for k, v in tally["i1"]["NQ"].items() if k != "trades_list"})
+
+
+def qlike_forward():
+    """Block 3: daily-rebuilt QLIKE lines vs Forecast lines on forward days, by regime."""
+    import q3_qlike_daily as Q3
+    out = {"rule": "read once >= 60 forward days: daily QLIKE nearer 50 / 25 / 10 than the Forecast lines", "tracks": {}}
+    for tr, syms in (("cfd", ("EURUSD", "GBPUSD", "GOLD", "NQ")), ("fut", ("NQ", "GOLD", "EURUSD"))):
+        for sym in syms:
+            p = Q3.OUT / tr / f"{sym}.csv"
+            if not p.exists():
+                continue
+            q = pd.read_csv(p, parse_dates=["date"]).set_index("date")
+            f = R1.frame(sym).set_index("date")
+            act = f["r_hl"] if tr == "cfd" else Q3.sessions(sym, "F")["hl"]
+            idx = q.index[q.index >= LY.FWD].intersection(f.index).intersection(act.dropna().index)
+            row = {"forward_days": int(len(idx)), "status": "waiting (need 60 forward days)" if len(idx) < 60 else "readable"}
+            for band in ("all", "low", "normal", "high"):
+                m = np.ones(len(idx), bool) if band == "all" else (f.loc[idx, "regime"].to_numpy() == R1.BANDS.index(band))
+                if not m.any():
+                    continue
+                a = act.loc[idx[m]].to_numpy()
+                row[band] = {"n": int(m.sum()), **{f"{k}_p{t}": round(float((a > src.loc[idx[m], c].to_numpy()).mean() * 100), 1)
+                                                   for k, src, cf in (("qlike", q, "pit_hl_p{}"), ("forecast", f, "pit_hl_p{}"))
+                                                   for t in (50, 75, 90) for c in [cf.format(t)]}}
+            out["tracks"][f"{tr}_{sym}"] = row
+    return out
 
 
 if __name__ == "__main__":

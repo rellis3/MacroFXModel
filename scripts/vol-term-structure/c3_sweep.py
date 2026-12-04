@@ -15,6 +15,7 @@ Sweep B (vol measurement): smoothing span 3 / 5 / 10 x derivative lag 0.25 / 0.5
   python scripts/vol-term-structure/c3_sweep.py [INSTR ...]
 """
 import os
+from pathlib import Path
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import sys
@@ -34,8 +35,9 @@ SEAL = pd.Timestamp(os.environ.get("VTS_SEAL", "2099-01-01"))   # nothing sealed
 WINS = (60, 120, 240)
 PAIRS = ["5m-2h", "30m-1d", "2h-1w", "1d-4w"]
 THRS = (0.7, 0.8, 0.9)
-# Line set (book section 26, Q1): VTS_LINES=qlike swaps the Forecast lines for the QLIKE per-line lines
-# (qlike_lines/<I>.csv); Close+ / Close- are then separate lines (cup / cdn). Default: Forecast, unchanged.
+# Line set (book section 26, Q1; section 28 Q3): VTS_LINES=qlike swaps the Forecast lines for the QLIKE per-line lines
+# rebuilt every day from the days before it (qlike_daily/cfd/<I>.csv; until 2026-12-04 the yearly copy qlike_lines/);
+# Close+ / Close- are then separate lines (cup / cdn). Default: Forecast, unchanged.
 QLIKE = os.environ.get("VTS_LINES", "") == "qlike"
 _CU, _CD = ("cup", "cdn") if QLIKE else ("oc", "oc")
 LINESETS = {"hl50": ("oh", "ol", "p50", "p75", None), "hl75": ("oh", "ol", "p75", "p90", "p50"),
@@ -58,11 +60,17 @@ def log(*a):
 
 def forecast(name, dates):
     cols = ["date", "open", "pit_sig_daily", "pit_hl_p50"] + [f"pit_{s}_{p}" for s in LKEYS for p in ("p50", "p75", "p90")]
-    src = (C1.IN_ROOT / "analysis" / "output" / "vol-term-structure-surface" / "qlike_lines" if QLIKE
-           else C1.IN_ROOT / "analysis" / "output" / "forecast_history")
-    f = pd.read_csv(src / f"{name}.csv", usecols=cols)
-    f["date"] = pd.to_datetime(f["date"])
-    return f.set_index("date").reindex(dates)
+    fh_ = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{name}.csv", usecols=lambda c: c in cols)
+    fh_["date"] = pd.to_datetime(fh_["date"])
+    fh_ = fh_.set_index("date")
+    if QLIKE:                                        # daily QLIKE lines; sigma (speed scale) stays the Forecast's
+        q = pd.read_csv(Path(__file__).resolve().parents[2] / "analysis" / "output" / "vol-term-structure-surface" / "qlike_daily" / "cfd" / f"{name}.csv")
+        q["date"] = pd.to_datetime(q["date"])
+        q = q.set_index("date")
+        out = q[[c for c in cols if c not in ("date", "pit_sig_daily")]].copy()
+        out["pit_sig_daily"] = fh_["pit_sig_daily"].reindex(out.index)
+        return out.reindex(dates)
+    return fh_.reindex(dates)
 
 
 def fh(a):

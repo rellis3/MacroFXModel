@@ -358,8 +358,8 @@
   {
    "id": "vts-calm-fwd",
    "programme": "Vol term structure",
-   "column": "forward",
-   "verdict": "waiting",
+   "column": "parked",
+   "verdict": "no",
    "title": "Calm layer on NQ's HL p50 line: forward check",
    "theory": "Widening NQ's HL p50 by 11% on calm days brings it back to 50%.",
    "why": "R2: the one place the calm layer clearly helped (2026-12-03).",
@@ -382,8 +382,8 @@
      "done": false
     }
    ],
-   "outcome": "Waiting. Gold dropped out: too few calm days in its last 3 years for the layer to fit.",
-   "next": "Run the forward scorer as data comes in (months: calm days are rare lately).",
+   "outcome": "Retired 2026-12-04: on the daily QLIKE base the calm layer hurts (EURUSD, gold, NQ); the QLIKE lines already fix calm days. Still scored by the frozen rule for the record.",
+   "next": "Forward block 3 scores the daily QLIKE lines instead.",
    "links": [
     [
      "Tally",
@@ -394,6 +394,10 @@
     [
      "2026-12-04",
      "Scorer built; 0 forward days."
+    ],
+    [
+     "2026-12-04",
+     "Retired: Q3 base makes it redundant (owner step 2)."
     ]
    ],
    "from": [
@@ -543,6 +547,10 @@
     [
      "2026-12-04",
      "Run."
+    ],
+    [
+     "2026-12-04",
+     "Rerun on the QLIKE HL p50 target: same verdict (gold -0.12R, NQ -0.04R walk-forward on calm days; NQ high-vol +0.04R)."
     ]
    ],
    "from": [
@@ -593,17 +601,21 @@
    "programme": "Vol term structure",
    "column": "brief",
    "verdict": "",
-   "title": "QLIKE lines as the base, all 34",
+   "title": "QLIKE lines as the base: all 34 instruments",
    "theory": "The QLIKE per-line lines are more accurate and mostly free of the calm-day bias, so they make the better base.",
    "why": "Q1 + R1 (2026-12-03).",
-   "objective": "Live QLIKE lines as the base for every layer, all 34 instruments; history with live params as headline and the point-in-time copy as the honest bound.",
+   "objective": "Daily-rebuilt QLIKE lines (Q3) for all 34 instruments, both tracks where futures exist; R1 rerun on them.",
    "steps": [
     {
      "t": "Brief",
-     "done": false
+     "done": true
     },
     {
-     "t": "Build for 34",
+     "t": "Daily engine (Q3) on the four",
+     "done": true
+    },
+    {
+     "t": "Build for the other 30",
      "done": false
     },
     {
@@ -612,7 +624,7 @@
     }
    ],
    "outcome": "-",
-   "next": "Brief.",
+   "next": "Waiting for your go (Q3 done on the four; the other 30 are about 30 s each).",
    "links": [],
    "log": [
     [
@@ -622,6 +634,10 @@
     [
      "2026-12-04",
      "Q2: the live QLIKE lines pass C.OG's regime test; recommended as the base."
+    ],
+    [
+     "2026-12-04",
+     "Q3 done on the four main instruments: the daily-rebuilt QLIKE lines are now the base. 30 remain."
     ]
    ],
    "from": [
@@ -1681,6 +1697,77 @@
     "vts-q1",
     "vts-r1"
    ]
+  },
+  {
+   "id": "vts-q3",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "works",
+   "title": "QLIKE lines rebuilt every day, CFD + futures (Q3)",
+   "theory": "The walk-forward must recalculate the QLIKE lines each day from the days before it (not one fit scored on every day), on both the CFD and futures tracks, then stack layers on that.",
+   "why": "Owner 2026-12-04: 'make sure the walk forward re-calculates the qlike lines each day for that day ... both futures and CFD ... then stack that'.",
+   "objective": "Daily point-in-time QLIKE lines for EURUSD, GBPUSD, GOLD, NQ (CFD) and NQ, GOLD, EURUSD, USDJPY (futures); compared with live params and Forecast by regime; every page that uses QLIKE switched to them.",
+   "steps": [
+    {
+     "t": "Daily engine: regressions refitted, race rerun, widths re-measured each day",
+     "done": true
+    },
+    {
+     "t": "Tool check: picks vs live export (35 of 48 lines same)",
+     "done": true
+    },
+    {
+     "t": "CFD 4 + futures 4 built",
+     "done": true
+    },
+    {
+     "t": "Q4: by regime vs live + Forecast",
+     "done": true
+    },
+    {
+     "t": "Layers rerun on the QLIKE base",
+     "done": true
+    },
+    {
+     "t": "S1 rerun on the QLIKE target",
+     "done": true
+    },
+    {
+     "t": "Replay page QLIKE set rebuilt",
+     "done": false
+    },
+    {
+     "t": "Scatter: daily CFD + futures options",
+     "done": true
+    },
+    {
+     "t": "Forward check block 3",
+     "done": true
+    }
+   ],
+   "outcome": "Calm-day HL p50 beyond: gold CFD 54.6% (Forecast 64.6%), gold futures 55.3% (69.5%), NQ 57.8% (59.4%), EURUSD 49.8%, GBPUSD 51.6%. Ties the Forecast on unseen days (small sample). On this base no layer helps and the calm layer hurts: retired. S1 still does not pay.",
+   "next": "Forward check block 3 (60 days). Then QLIKE for all 34 (vts-qbase).",
+   "from": "vts-q2",
+   "links": [
+    {
+     "t": "Vol term structure: Q3 card",
+     "u": "vol-term-structure.html#q3daily"
+    },
+    {
+     "t": "Book §28",
+     "u": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-04",
+     "Brief + owner go."
+    ],
+    [
+     "2026-12-04",
+     "Built 8 tracks; Q4 compare; layers, S1, scatter, forward check switched to the daily QLIKE base."
+    ]
+   ]
   }
  ],
  "cog_questions": {
@@ -1774,16 +1861,16 @@
       "q": "Residuals on a scatter plot around 0?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Scatter on the vol page (4 instruments, Forecast vs QLIKE switch): not around 0 on calm days for the Forecast lines (gold median 1.13x); the QLIKE lines sit near 0. Q2: the live QLIKE lines sit around 0 in every regime (gold calm 51.8% beyond p50).",
+      "answer": "Scatter on the vol page, default now the QLIKE lines rebuilt every day (CFD and futures), with Forecast and the old yearly copy as switches. Daily QLIKE: calm-day medians near 0 (gold CFD 54.6% beyond p50 vs Forecast 64.6%); Forecast lines too narrow on calm days.",
       "where": "vol-term-structure.html#r1scatter",
-      "card": "vts-r1"
+      "card": "vts-q3"
      },
      {
       "q": "If not, targeted recalibration",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "R2 layers: fixes HL p50 on calm days but not all lines out of sample; NQ calm on HL p50 in the forward check.",
-      "card": "vts-r2"
+      "answer": "R2 layers on the Forecast base fixed calm HL p50 only. With the daily QLIKE lines as the base (Q3), calm days are already fixed and no layer helps; calm layer retired.",
+      "card": "vts-q3"
      },
      {
       "q": "Control variables and benchmarks",

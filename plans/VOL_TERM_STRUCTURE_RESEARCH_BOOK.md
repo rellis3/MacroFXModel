@@ -2226,3 +2226,46 @@ checks), inputs to 2026-12-02.
 - **Consequence:** the base for this programme should be the live QLIKE lines (C.OG's test passes on them; the `calm`
   layer becomes unnecessary). Report history with the live params as headline and the point-in-time copy as the honest
   bound (the live widths saw 2020-2026.08).
+
+### Q3 brief: the QLIKE lines rebuilt every day, both tracks, as the base (owner go 2026-12-04: "make sure the walk forward re-calculates the qlike lines each day for that day ... futures and CFD ... take that calc and run it properly each day then stack that ... update all pages which use the qlike ... and the scatter graph")
+- **What:** for every session from 2018, the QLIKE per-line lines rebuilt from scratch using only the days before it:
+  each regression sigma model (R5, R15, SHAR, HAR-CJ) refitted that day; the model per line picked that day by the
+  lowest QLIKE of each model's own earlier daily forecasts (site-computable models only); the p50 / p75 / p90 widths
+  fitted that day on every earlier session. GARCH models keep their yearly refit (each year's fit uses earlier data
+  only; a daily GARCH refit costs hours). Two tracks, as on the Vol forecast v3 page: **CFD** (OANDA: EURUSD, GBPUSD,
+  GOLD, NQ; sigma and lines on the CFD) and **futures** (NQ, GC, 6E, 6J: the same CFD-bar sigma models, the race and
+  widths on the futures' own London-session ranges).
+- **Then:** these lines become the base. Rerun on them: the regime check (scatter + hit rates, vs the live params and
+  the Forecast lines), the touch-odds replay (vol-line-odds "QLIKE" set), the cut layers stacked on the new base, S1
+  with the QLIKE HL target, and the forward scorer (QLIKE calibration on new days). Pages updated: vol-term-structure
+  (scatter, cards), vol-line-odds, research board. The live Vol forecast v3 ladder is not changed (owner rule: live
+  calcs side by side only); the daily-rebuilt lines are offered beside it.
+- **Tool checks:** a day's line uses no session on or after it (asserted in code); the daily picks on 2026-08-21
+  compared with the live params; the live-param replay (Q2) beside it.
+- Cost: local, about an hour of compute in all.
+
+### Q3 outcome (run 2026-12-04). Tool check, then market finding (exploratory)
+
+**Tool.** `q3_qlike_daily.py`. For each session D from 2018, using only sessions before D: regression arms (R5, R15, SHAR, HARCJ) refitted by OLS on feature rows whose target day closed before D (asserted); GARCH arms use the fit for D's year; per-line QLIKE race over each arm's own earlier daily forecasts (from 2017, starting once every arm has a scored forecast); widths p50 / p75 / p90 = quantiles of realised / sigma over all earlier sessions (min 250). Lines HL, O-H, O-L, |O-C|, Close+, Close-. Tracks: CFD (EURUSD, GBPUSD, GOLD, NQ) and futures (NQ, GOLD, EURUSD, USDJPY; CFD-bar sigma as the site computes it, race and widths on the NT8 futures' London sessions). Output `qlike_daily/{cfd,fut}/<I>.csv`, `tables/q3_qlike_daily_<track>_<I>.json`.
+Tool check: on 2026-08-21 (the live params' end) the daily picks equal the live export's arm on 35 of 48 lines (CFD 16/24, futures 19/24); where they differ the two arms are close runners (SHAR vs R15 / HARCJ). A first run picked E_har_rv_log everywhere because the race counted regression warm-up days as missing; fixed (race starts on the first day every arm has a scored forecast).
+
+**Q4 compare** (`q4_qlike_compare.py`, `tables/q4_qlike_compare_<track>_<I>.json`). Share of days beyond the HL p50 line on calm-regime days, 2020-01 -> 2026-08-20 (target 50):
+
+| | daily QLIKE | live params (in sample) | Forecast |
+|---|---|---|---|
+| GOLD CFD | 54.6 | 50.9 | 64.6 |
+| NQ CFD | 57.8 | 55.1 | 59.4 |
+| EURUSD CFD | 49.8 | 50.0 | 52.4 |
+| GBPUSD CFD | 51.6 | 51.9 | 55.2 |
+| GOLD fut | 55.3 | - | 69.5 |
+| NQ fut | 57.6 | - | 59.9 |
+| EURUSD fut | 50.2 | - | 53.7 |
+| USDJPY fut | 52.6 | - | 48.0 |
+
+Mean miss from target over all lines and quantiles, all days: daily 0.8-1.9 points, Forecast 0.5-3.6, live 0.4-0.9 (in sample, flatters itself). On the 74 days from 2026-08-21 (unseen by all three) they are level (5-7 points each; small sample).
+
+**Layers on the QLIKE base** (`VTS_BASE=qlike`; `layers_qlike/`, `tables_qlike/`; the Forecast-base layers untouched). Pinball change vs base, out of sample: calm hurts on EURUSD +0.43% [0.12, 0.73], GOLD +0.45% [0.15, 0.76], NQ +0.37% [0.16, 0.59] (GBPUSD no clear change); weekday and event no clear change (weekday hurts NQ); gex / gexall no clear change / hurt; stacking calm+weekday+event worse on all four. Reading: the daily QLIKE lines already do what the calm layer did. Calm layer retired; forward candidate 1 kept for the record only.
+
+**S1 on the QLIKE target** (`tables_qlike/s1_calm_range_<I>.json`): same verdict. Walk-forward calm days: gold -0.12R (0/8 blocks positive), NQ -0.04R, EURUSD -0.10R, GBPUSD -0.05R. NQ high-vol b0.25 stop 1.0: +0.042R [-0.007, +0.093], 802 trades, unchanged corner.
+
+**Switched to the daily QLIKE lines:** R1 scatter (default; futures option scored on the futures' own HL), replay page "lines: QLIKE per-line" (C4 rerun into `replay_qlike/`), forward scorer block 3 (daily QLIKE vs Forecast beyond rates by regime, read at 60 forward days; no freezing needed since each day is fitted only on earlier days). Vol Forecast v3 live ladder and exports unchanged (side-by-side rule); switching the live export to a daily refit is the owner's call.
