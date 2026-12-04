@@ -187,8 +187,8 @@ export const DATASETS = {
     shape: 'data: { generatedAt, strategy, tolFrac, confLookback, instruments[key]: { key, date, pip, n, bySource, levels[{ price, source }] } }',
     builtOn: 'KV range_line_confluence (js/rangeLineConfluenceProducer.js over js/levelSources.js, each market morning); values copied unchanged',
     oldWays: ['three own parses of range_line_confluence: the level-scenario shadow (getConfluence), /api/range-line-bot/confluence (feeds level-scenarios.html), /api/range-line-bot/zones'],
-    readers: [],
-    findings: [],
+    readers: ['level-scenario shadow (getConfluence)', '/api/range-line-bot/confluence (level-scenarios.html)', '/api/range-line-bot/zones'],
+    findings: ['2026-12-04: production 19/19 equal to the old route; 20/20 pass; the three readers byte-identical after the switch (the shadow differs only in lastTick after the restart).'],
   },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
