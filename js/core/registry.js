@@ -199,6 +199,15 @@ export const DATASETS = {
     readers: [],
     findings: [],
   },
+  'release-outcomes': {
+    layer: 3, status: 'shadow', name: 'Release outcomes (the move after each high-impact print)', since: '2026-12-04',
+    module: 'js/core/releaseOutcomes.js', routes: { core: '/api/core/release-outcomes', compare: '/api/core/compare/release-outcomes' },
+    shape: 'data: { days, n, both, reactionsOnly, outcomesOnly, rows[{ key, country, event, ms, at, reaction { source, family, ccy, surprise, markets[{ id, inst, unit, m30, m240, label30 }] }, outcome { kind, actual, estimate, instrument, side, moved { move, unit, dir, ratio, ordinary }, claimHeld, sizeWord }, pair { instrument, pct, move, unit, impliedPrice } }] }',
+    builtOn: 'KV release_reaction_log_v1 (server.js _rrxTick: OANDA M1 mid, %, +30 / +240 min, several markets) and KV daily_snapshot_v1 days[].newsOutcomes (server.js _computeNewsOutcomes: OANDA M5 mid, pips, +30 min, headline instrument); read only, values unchanged',
+    oldWays: ['/api/release-reactions (the reaction log)', '/api/news-outcome (today.html news outcomes, the snapshot rows)'],
+    readers: [],
+    findings: [],
+  },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
     module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },
