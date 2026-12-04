@@ -190,6 +190,15 @@ export const DATASETS = {
     readers: ['level-scenario shadow (getConfluence)', '/api/range-line-bot/confluence (level-scenarios.html)', '/api/range-line-bot/zones'],
     findings: ['2026-12-04: production 19/19 equal to the old route; 20/20 pass; the three readers byte-identical after the switch (the shadow differs only in lastTick after the restart).'],
   },
+  'event-calendar': {
+    layer: 1, status: 'shadow', name: 'Economic calendar (this week)', since: '2026-12-04',
+    module: 'js/core/eventCalendar.js', routes: { core: '/api/core/event-calendar', compare: '/api/core/compare/event-calendar' },
+    shape: 'data: { source, n, released, byImpact, nextHigh[], events[{ country, event, impact, time, ms, estimate, prev, actual }] }',
+    builtOn: 'js/econCalendar.js fetchWeekEvents (ForexFactory this week, Finnhub fallback, 30-minute cache shared by ~20 readers); values copied unchanged',
+    oldWays: ['a second ForexFactory pull on its own clock and parser: server.js _refreshCalFeed (js/calendarFeed.js parseForexFactory) behind /api/calendar-feed, the macro engines board and news outcomes'],
+    readers: [],
+    findings: [],
+  },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
     module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },

@@ -22928,11 +22928,20 @@ _coreCompareFns['intraday-levels'] = async () => {
 };
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
 app.get('/api/core/compare/intraday-levels', _coreCompareRoute('intraday-levels'));
+// ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
+async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
+_coreCompareFns['event-calendar'] = async () => {
+  const EC = await import('./js/core/eventCalendar.js');
+  const [core, feed] = await Promise.all([_coreEventCalendarStore(), _coreLocal('calendar-feed')]);
+  return { cmp: EC.compare(core, feed, Date.now()), core, inputs: { 'calendar-feed': feed?.at ?? 'missing' } };
+};
+app.get('/api/core/event-calendar', _coreStoreRoute(_coreEventCalendarStore));
+app.get('/api/core/compare/event-calendar', _coreCompareRoute('event-calendar'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
-  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore });
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
