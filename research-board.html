@@ -36,6 +36,8 @@
   .col h3{font-size:12px;font-weight:700;display:flex;justify-content:space-between}.col .hint{font-size:11px;color:var(--text3);margin-bottom:8px}
   .kc{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
   .kc:hover{border-color:var(--blue)}
+  .kc.flash{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn-bg)}
+  .lin a{margin-right:8px}
   .kc .prog{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
   .kc .tt{font-weight:650;font-size:12.5px;margin:2px 0 6px}
   .bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden;margin:4px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
@@ -71,7 +73,10 @@
 const GH = 'https://github.com/rellis3/MacroFXModel/blob/main/';
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const href = u => /\.md$/.test(u) ? GH + u : u;
-const vclass = v => /works|size/.test(v) ? 'v-works' : /^no$|not a system/.test(v) ? 'v-no' : /cand|underpowered/.test(v) ? 'v-cand' : 'v-wait';
+const vclass = v => /works|size|principle/.test(v) ? 'v-works' : /^no$|not a system/.test(v) ? 'v-no' : /cand|underpowered|context/.test(v) ? 'v-cand' : 'v-wait';
+let KIDS = {}, BYID = {};
+function jump(id) { if (filt !== 'All') { filt = 'All'; render(); } const e = document.getElementById('k-' + id); if (!e) return; e.classList.add('open', 'flash'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => e.classList.remove('flash'), 2500); }
+const lnk = id => BYID[id] ? `<a href="#" onclick="event.preventDefault();event.stopPropagation();jump('${id}')">${esc(BYID[id].title)}</a>` : esc(id);
 let B, filt = 'All';
 
 function objective(o) {
@@ -87,7 +92,8 @@ function objective(o) {
 function card(k) {
   const st = k.steps || [], d = st.filter(s => s.done).length, pct = st.length ? Math.round(100 * d / st.length) : 0;
   const links = (k.links || []).map(([t, u]) => `<a href="${href(u)}" target="_blank" onclick="event.stopPropagation()">${esc(t)}</a>`).join(' · ');
-  return `<div class="kc" onclick="this.classList.toggle('open')">
+  const from = (k.from || []).map(lnk).join(''), kids = (KIDS[k.id] || []).map(lnk).join('');
+  return `<div class="kc" id="k-${k.id}" onclick="this.classList.toggle('open')">
     <div class="prog">${esc(k.programme)}</div><div class="tt">${esc(k.title)}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="meta"><span>${d}/${st.length} steps</span>${k.verdict ? `<span class="chip ${vclass(k.verdict)}">${esc(k.verdict)}</span>` : ''}</div>
@@ -97,6 +103,8 @@ function card(k) {
       <dt>Objective</dt><dd>${esc(k.objective)}</dd>
       <dt>Steps</dt><dd><ul>${st.map(s => `<li class="${s.done ? 'ok' : 'no'}">${s.done ? '✓' : '○'} ${esc(s.t)}</li>`).join('')}</ul></dd>
       <dt>Outcome so far</dt><dd>${esc(k.outcome)}</dd><dt>Next</dt><dd>${esc(k.next)}</dd>
+      ${from ? `<dt>Came from</dt><dd class="lin">${from}</dd>` : ''}
+      ${kids ? `<dt>Led to</dt><dd class="lin">${kids}</dd>` : ''}
       ${links ? `<dt>Links</dt><dd>${links}</dd>` : ''}
       ${(k.log || []).length ? `<dt>Log</dt><dd><ul>${k.log.map(([dt, t]) => `<li>${esc(dt)}: ${esc(t)}</li>`).join('')}</ul></dd>` : ''}
     </dl></div></div>`;
@@ -118,6 +126,7 @@ function render() {
 
 fetch('analysis/output/research-board/board.json', { cache: 'no-store' }).then(r => r.json()).then(b => {
   B = b;
+  B.cards.forEach(k => { BYID[k.id] = k; (k.from || []).forEach(f => (KIDS[f] = KIDS[f] || []).push(k.id)); });
   document.getElementById('upd').textContent = 'updated ' + b.updated;
   objective(b.objective);
   render();
