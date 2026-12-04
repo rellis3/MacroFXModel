@@ -22839,7 +22839,7 @@ async function _coreOiStore() {
 }
 _coreCompareFns['oi'] = async () => {
   const OI = await import('./js/core/oi.js');
-  const [core, old] = await Promise.all([_coreOiStore(), _coreLocal('oi-store?cmdty=1')]);
+  const old = await _coreLocal('oi-store?cmdty=1'), OIm = OI, core = OIm.coreStore(await OIm.readStores(kv), Date.now());   // read together, no cache: the ticker re-bases the store every few minutes
   return { cmp: OI.compare(core, old?.data ? old : null, Date.now()), core, inputs: { 'oi-store': old?.data ? `${Object.keys(old.data).length} markets` : 'missing' } };
 };
 app.get('/api/core/oi', _coreStoreRoute(_coreOiStore));

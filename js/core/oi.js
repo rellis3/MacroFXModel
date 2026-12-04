@@ -53,7 +53,7 @@ export async function readStore(kv, { kvSafe = false } = {}) {   // kvSafe: a fa
 export function marketOf(key, v) {
   return {
     key, pair: v.pair ?? key, oiAsOf: v.oiAsOf ?? null, savedAt: fin(v.savedAtMs) ? new Date(v.savedAtMs).toISOString() : null,
-    spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), priceScale: n(v.priceScale) ?? 1, futuresSource: v.futuresSource ?? null,
+    spot: n(v.spot), futures: n(v.futures), basis: n(v.basis), basisAt: n(v.basisAt) ?? n(v.basisAtMs),   // the live ticker re-bases these every few minutes priceScale: n(v.priceScale) ?? 1, futuresSource: v.futuresSource ?? null,
     expiry: v.primaryExpiry?.code ?? null, dte: n(v.dte),
     maxPain: n(v.maxPain), callWall: n(v.callWall), putWall: n(v.putWall), callWallOI: n(v.callWallOI), putWallOI: n(v.putWallOI),
     gammaFlip: n(v.gammaFlip), gexFlip: n(v.gexFlip), gex: n(v.exposures?.gex), dex: n(v.exposures?.dex),
@@ -117,12 +117,14 @@ export function compare(core, oiStoreBody, now = Date.now()) {
   const old = oiStoreBody?.data ?? oiStoreBody ?? {}, rows = [];
   for (const [k, m] of Object.entries(core?.data?.markets ?? {})) {
     if (m.withheld) continue;
-    const v = old[k];
+    const v = old[k], ref = v ? marketOf(k, v) : null;
+    // the live ticker rewrites spot and basis every few minutes: two reads of different versions are not a disagreement
+    const moved = ref && ref.basisAt !== m.basisAt;
     for (const f of COMPARE_FIELDS) {
-      const a = m[f], b = v ? marketOf(k, v)[f] : undefined;
+      const a = m[f], b = ref ? ref[f] : undefined;
       const same = a === b || (fin(a) && fin(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
       rows.push({ ccy: k, measure: f, way: 'oi-store', core: a ?? null, other: b ?? null, diff: fin(a) && fin(b) ? a - b : null,
-        verdict: b === undefined ? 'missing' : same ? 'agree' : 'differ' });
+        verdict: b === undefined || (moved && !same) ? 'missing' : same ? 'agree' : 'differ', ...(moved && !same ? { note: 'store re-based between the two reads' } : {}) });
     }
   }
   const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
