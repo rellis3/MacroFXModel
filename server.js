@@ -31885,13 +31885,16 @@ async function _beGather(issueMs) {
       if (pts.length < 21) { status.usReal = 'too few TIPS points'; return; }
       inputs.usReal = { level: pts.at(-1).value, chg20bp: Math.round((pts.at(-1).value - pts.at(-21).value) * 100), asOf: _beDayEnd(pts.at(-1).date), source: 'FRED DFII10 (fredhistory cache)' };
     }),
-    step('cot', async () => {   // /api/cot-state: currencies in "long the currency" terms, assets in their own
-      const st = await _buildCotState(); inputs.cot = {};
-      for (const [inst, v] of Object.entries(st.instruments ?? {})) {
+    step('cot', async () => {   // CORE BRAIN (2026-12-04): the core COT store (js/core/cot.js), currencies in "long the currency" terms, assets in their own.
+      // Same numbers as the /api/cot-state read it replaces (share-of-OI percentile and share, flipped pairs 100 - pct and -share; 24 of 24 identical on
+      // production), the same twelve markets under the same names. USD (the dollar index future) and MXN are core-only and stay out, as before.
+      const st = await _coreCotStore(); inputs.cot = {};
+      const NAME = { EUR: 'EUR', GBP: 'GBP', AUD: 'AUD', NZD: 'NZD', JPY: 'JPY', CAD: 'CAD', CHF: 'CHF', GOLD: 'GOLD', NQ: 'NQ', ES: 'SPX500', YM: 'US30', RTY: 'US2000' };
+      for (const [key, v] of Object.entries(st?.data?.markets ?? {})) {
+        const name = NAME[key]; if (!name) continue;
         if (!Number.isFinite(v?.pct) || !v.reportDate) continue;
         const rel = new Date(Date.parse(`${v.reportDate}T20:30:00Z`) + 3 * 864e5).toISOString();   // Friday release, after the Tuesday report
-        const ccy = _BE_COT_CCY[inst], name = ccy ?? inst;
-        inputs.cot[name] = { pct: ccy ? _cotPctToCcy(v.sym, v.pct) : v.pct, share: ccy ? _cotToCcy(v.sym, v.share) : v.share, asOf: rel, source: `/api/cot-state (${v.sym}, report ${v.reportDate})` };
+        inputs.cot[name] = { pct: v.pct, share: v.netPctOI, asOf: rel, source: `core cot (js/core/cot.js: ${v.sym}, report ${v.reportDate})` };
       }
     }),
     step('risk', async () => {   // CBOE VIX / VIX3M daily files (FRED cache as fallback), HY OAS from the FRED cache
