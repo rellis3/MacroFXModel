@@ -15544,7 +15544,15 @@ const _CB_SENTIMENT = [
   { ccy: 'CAD', meetings: BOC_MEETINGS, prefix: 'boc_analysis_statement_' },
   { ccy: 'CHF', meetings: SNB_MEETINGS, prefix: 'snb_analysis_statement_' },
 ];
+// CORE BRAIN (2026-12-04, owner: "all layers use data in the same way as previously, just coupled"): the scorecard's central-bank input is read from the
+// core cb-language store (js/core/cbLanguage.js scorecardStance: the same latest statement score, meeting date, 0.5 stance rule and model regime). Proven
+// identical before the switch: 14 of 14 checks (7 currencies, score and meeting date) agree on production. The old KV read below stays as the compare's
+// reference only (_loadCbSentimentDirect); a statement the core withholds (quality fail) is left out, as a missing statement always was.
 async function _loadCbSentiment() {
+  const CL = await import('./js/core/cbLanguage.js');
+  return CL.scorecardStance(await _coreCblStore());
+}
+async function _loadCbSentimentDirect() {
   const out = {};
   await Promise.all(_CB_SENTIMENT.map(async ({ ccy, meetings, prefix }) => {
     const past = meetings.filter(m => Date.parse(m.date) <= Date.now());
@@ -22793,7 +22801,7 @@ async function _coreCblStore() {
 }
 _coreCompareFns['cb-language'] = async () => {
   const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentiment().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
+  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentimentDirect().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
   const history = {};
   await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
   const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
