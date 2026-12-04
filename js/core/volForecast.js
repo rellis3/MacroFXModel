@@ -25,10 +25,11 @@ export const QUALITY = [
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const n = v => (fin(v) ? v : null);
-const parse = raw => { if (!raw) return null; try { const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data && !p.instruments ? p.data : p; } catch { return null; } };
+// the readers' own rule, kept exactly (js/dailyReadRoutes.js and the shadows): JSON, then .data when present; no catch
+const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
 
-/** Layer 0 -> core: the one read of the latest forecast, parsed as the readers do. A failed read is null. */
-export async function readLatest(kv) { return parse(await kv.get(LATEST_KV).catch(() => null)); }
+/** Layer 0 -> core: the one read of the latest forecast, parsed exactly as the readers did (a KV or JSON error throws, as theirs did). */
+export async function readLatest(kv) { return parse(await kv.get(LATEST_KV)); }
 
 export const FIELDS = ['vol_annual', 'vol_pct', 'vol_vov', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75',
   'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75', 'news_mult', 'drift_d'];

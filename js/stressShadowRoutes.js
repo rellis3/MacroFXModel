@@ -11,6 +11,7 @@ import { classOf } from './drawdownShadowCore.js';
 import { auditUsable } from './harShadowCore.js';
 import { flattenLadder } from './forecastLadder.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
+import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -72,7 +73,7 @@ export function createStressShadow({ kv, log = console }) {
   async function build() {
     const [spx, vix, vix3m] = await Promise.all([spxDaily(), yahooDaily('^VIX'), yahooDaily('^VIX3M')]);
     const data = { spx, vix, vix3m };
-    const fc = parse(await kv.get('vol_forecast_latest'));
+    const fc = await readLatestForecast(kv);
     const sessionDate = fc?.session_date ?? londonDate();
     const { inputs, cond, monthEnd } = stateFor(sessionDate, data);
     const today = Object.keys(fc?.instruments ?? {}).filter(classOf).map(s => {

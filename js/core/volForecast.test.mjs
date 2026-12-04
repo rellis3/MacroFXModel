@@ -32,5 +32,6 @@ assert.equal(VF.compare(c, { ...fc(), session_date: '2026-12-03' }, now).summary
 // the one read
 const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return v; } });
 assert.equal((await VF.readLatest(fake(JSON.stringify(fc())))).session_date, '2026-12-04');
-assert.equal(await VF.readLatest(fake(new Error('down'))), null);
+await assert.rejects(VF.readLatest(fake(new Error('down'))));   // throws, as the readers' own read did
+assert.equal((await VF.readLatest(fake(JSON.stringify({ data: fc() })))).session_date, '2026-12-04');
 console.log('core vol-forecast: ok');

@@ -12,6 +12,7 @@ import { paramsFor } from './forecastLadder.js';
 import { SIGMA_ESTIMATORS } from './forecastSigma.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
 import { INSTRUMENTS as FC_INSTRUMENTS } from './volForecastScheduler.js';
+import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -70,7 +71,7 @@ export function createVolState({ kv, getHmmStore = async () => null, hmmKeys = {
   }
 
   async function build() {
-    const fcAll = parse(await kv.get('vol_forecast_latest'));
+    const fcAll = await readLatestForecast(kv);
     if (!fcAll?.instruments) throw new Error('no vol forecast in KV');
     const sessionDate = fcAll.session_date ?? londonDate();
     const cutMs = midnightOf(sessionDate) * 1000;

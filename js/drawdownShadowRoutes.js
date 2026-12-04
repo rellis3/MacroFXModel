@@ -9,6 +9,7 @@ import { RULE, classOf, spx20AsOf, isTrigger, shadowLadder, scoreRow, scorecard 
 import { auditUsable } from './harShadowCore.js';
 import { flattenLadder } from './forecastLadder.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
+import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -51,7 +52,7 @@ export function createDrawdownShadow({ kv, log = console }) {
 
   async function build() {
     const candles = await spxDaily();
-    const fc = parse(await kv.get('vol_forecast_latest'));
+    const fc = await readLatestForecast(kv);
     const sessionDate = fc?.session_date ?? londonDate();
     const spx20 = spx20AsOf(candles, midnightOf(sessionDate));
     const today = Object.keys(fc?.instruments ?? {}).filter(classOf).map(s => {

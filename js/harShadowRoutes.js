@@ -11,6 +11,7 @@ import { ladders, scoreInstrument, scorecard, harParamsFor, auditUsable, harSigm
          travelClass, travelRows, travelLevels, travelScorecard, CHECKPOINTS } from './harShadowCore.js';
 import { INSTRUMENTS } from './volForecastScheduler.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
+import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -80,7 +81,7 @@ export function createHarShadow({ kv, log = console }) {
   }
 
   async function build() {
-    const fc = parse(await kv.get('vol_forecast_latest'));
+    const fc = await readLatestForecast(kv);
     const today = (fc?.instruments ? Object.keys(fc.instruments) : []).filter(harParamsFor)
       .map(s => ladders(s, fc.instruments[s])).filter(Boolean);
     const syms = Object.keys(fc?.instruments ?? {});
