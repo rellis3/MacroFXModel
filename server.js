@@ -44,7 +44,7 @@ import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
-import { readSeries as _coreMsRead } from './js/core/macroSeries.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -4544,7 +4544,7 @@ async function _dailySnapshotTick() {
   // one-week window still knows what news came (the surprise store only carries
   // prints with actuals; the live feed rarely supplies them).
   try { const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }); const d0 = Date.parse(day + 'T00:00:00Z'); row.released = (r.events ?? []).filter(e => e.ms >= d0 && e.ms < d0 + 864e5 && e.impact === 'high' && e.ms <= Date.now()).slice(0, 12).map(e => ({ country: e.country, event: e.event, ms: e.ms, estimate: e.estimate ?? null, prev: e.prev ?? null, actual: e.actual ?? null })); } catch { /* skipped */ }
-  try { const raw = await kv.get(_FRED_DASH_KV); const f = raw ? (JSON.parse(raw)?.d ?? JSON.parse(raw)) : {}; row.levels = Object.fromEntries(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'wti'].map(k => [k, f?.[k]?.value ?? null])); } catch { /* skipped */ }
+  try { const fp = await _coreMsDash(kv); const f = fp ? (fp?.d ?? fp) : {}; row.levels = Object.fromEntries(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy', 'wti'].map(k => [k, f?.[k]?.value ?? null])); } catch { /* skipped */ }
   const i = store.days.findIndex(d => d.day === day);
   if (i >= 0) store.days[i] = { ...store.days[i], ...row }; else store.days.push(row);
   store.days.sort((a, b) => a.day < b.day ? -1 : 1);
@@ -4755,8 +4755,8 @@ async function _fetchVwapStretchInputs(nowMs) {
 }
 
 async function _watchInputs() {
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fredP = await _coreMsDash(kv, { kvSafe: true });
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const hist = {};
   await Promise.all(['vix', 'vix3m', 'us2y', 'us10y', 'us30y', 'tips', 'bei', 'hy', 'dxy'].map(async k => { try { const v = await _coreMsRead(kv, k); if (v) hist[k] = v; } catch { /* skipped */ } }));
   const series = {};
@@ -11448,9 +11448,9 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
   // Was ANT_KEY-only. callModel picks the provider for this task and throws if
   // THAT one has no key, so gating on Anthropic would 503 a working DeepSeek setup.
   if (!_aiAnyKey()) throw new Error('no model provider configured');
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
+  const fredP = await _coreMsDash(kv, { kvSafe: true });   // core macro-series: same read and parse
   // Stored shape is { d: series, t: epoch } — read .d, tolerate a legacy flat blob.
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const headlines = await _fetchYahooHeadlines();
   const fc = forecastState.latest;
   const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
@@ -12509,8 +12509,8 @@ async function _buildCotAnalysis() {
   // Cross-asset backdrop — same FRED cache the morning brief reads, for the dollar-regime context.
   let macroLine = '';
   try {
-    const fredRaw = await kv.get(_FRED_DASH_KV);
-    const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+    const fredP = await _coreMsDash(kv);
+    const fred = fredP ? (fredP?.d ?? fredP) : {};
     const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
     if (g('dxy') != null) {
       macroLine = `VIX ${g('vix')} (prev ${gp('vix')}) · broad $ index (Fed) ${g('dxy')} (prev ${gp('dxy')}) · US 2Y ${g('us2y')} · US10Y ${g('us10y')} · HY spread ${g('hy')}% (prev ${gp('hy')}%)`;
@@ -12713,9 +12713,9 @@ const _aiKvKey = (name, sym) => 'ai_' + _aiPairName(name, sym).replace('/', '');
 // Assemble a per-pair snapshot server-side (partial — buildAnalysisPrompt is N/A-tolerant).
 async function _serverSnapshotFor(name, sym) {
   const fc = forecastState.latest?.instruments?.[name];
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
+  const fredP = await _coreMsDash(kv, { kvSafe: true });   // core macro-series: same read and parse
   // Stored shape is { d: series, t: epoch } — read .d, tolerate a legacy flat blob.
-  const fred = fredRaw ? (() => { const p = JSON.parse(fredRaw); return p?.d ?? p; })() : {};
+  const fred = fredP ? (fredP?.d ?? fredP) : {};
   const g = k => fred?.[k]?.value, gp = k => fred?.[k]?.prev;
   let session = null; try { const st = await getSessionStatus(); session = st?.instruments?.[name] ?? null; } catch {}
   let price = null;
@@ -23128,9 +23128,8 @@ async function _buildDataHealth() {
   // written is not a set of series that printed.
   let fredWorst = null, fredWorstKey = null;
   try {
-    const raw = await kv.get('fred_data_v3');
-    const p = raw ? JSON.parse(raw) : null;
-    const rows = p?.data ?? p ?? {};
+    const p = await _coreMsDash(kv);
+    const rows = p?.d ?? p?.data ?? p ?? {};   // FIX 2026-12-04: the store is { d, t }; reading .data left this leg 'unknown' forever
     for (const [k, v] of Object.entries(rows)) {
       const a = v?.asOf; if (!a || !/^\d{4}-\d{2}-\d{2}/.test(String(a))) continue;
       if (!fredWorst || a < fredWorst) { fredWorst = a; fredWorstKey = k; }
@@ -23357,8 +23356,8 @@ async function computeRiskFlags() {
   const age = Date.now() - _RISK_FLAGS_CACHE.fetchedAt;
   if (_RISK_FLAGS_CACHE.data && age < _RISK_FLAGS_TTL) return _RISK_FLAGS_CACHE.data;
 
-  const fredRaw = await kv.get(_FRED_DASH_KV).catch(() => null);
-  const fred    = fredRaw ? (JSON.parse(fredRaw).d ?? {}) : {};
+  const fredP   = await _coreMsDash(kv, { kvSafe: true });
+  const fred    = fredP ? (fredP.d ?? {}) : {};
   const hist    = async k => {
     return _coreMsRead(kv, k, { kvSafe: true });   // [{date, value}] ascending (core macro-series: same read, same parse)
   };
@@ -41352,7 +41351,7 @@ async function _rrxVix() {   // the VIX close before each release: the regime, r
   if (_rrx0.vix.pts && Date.now() - _rrx0.vix.at < 6 * 3600e3) return _rrx0.vix.pts;
   let pts = null;
   try { pts = await _deepFredSeries('vix'); } catch { /* fall back below */ }
-  if (!pts?.length) { try { const raw = await kv.get('fredhistory_series_vix'); pts = raw ? JSON.parse(raw) : null; } catch { /* no regime */ } }
+  if (!pts?.length) { try { pts = await _coreMsRead(kv, 'vix'); } catch { /* no regime */ } }
   if (!pts?.length) { try { pts = await _fredCsv('VIXCLS'); } catch { pts = null; } }
   _rrx0.vix = { at: Date.now(), pts: pts?.length ? pts : _rrx0.vix.pts };
   return _rrx0.vix.pts;
@@ -47624,9 +47623,7 @@ let _tdeMacroHist = null, _tdeMacroHistAt = 0;
 async function _tdeMacroHistory() {
   if (_tdeMacroHist && Date.now() - _tdeMacroHistAt < 10 * 60_000) return _tdeMacroHist;
   try {
-    const [vixRaw, hyRaw] = await Promise.all([
-      kv.get('fredhistory_series_vix'), kv.get('fredhistory_series_hy'),
-    ]);
+    const [vixRaw, hyRaw] = await Promise.all([_coreMsRead(kv, 'vix'), _coreMsRead(kv, 'hy')]);   // core macro-series read; the parse below is unchanged
     const parse = raw => { const d = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(d) ? d : (d?.data ?? null); };
     const vix = parse(vixRaw), hy = parse(hyRaw);
     _tdeMacroHist = vix?.length && hy?.length ? { vix, hy } : null;

@@ -40,4 +40,9 @@ const down = { get: async () => { throw new Error('down'); } };
 await assert.rejects(MS.readSeries(down, 'vix'));
 assert.equal(await MS.readSeries(down, 'vix', { kvSafe: true }), null);
 const all = await MS.readAll(down); assert.equal(all.errors.vix, 'down');
+// the dashboard cache: parsed, not unwrapped
+assert.deepEqual(await MS.readDash({ get: async () => JSON.stringify({ d: { vix: { value: 18 } }, t: 1 }) }), { d: { vix: { value: 18 } }, t: 1 });
+assert.equal(await MS.readDash({ get: async () => null }), null);
+assert.equal(await MS.readDash(down, { kvSafe: true }), null);
+await assert.rejects(MS.readDash(down));
 console.log('core macro-series: ok');

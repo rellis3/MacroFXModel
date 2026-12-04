@@ -43,6 +43,13 @@ export async function readSeries(kv, key, { kvSafe = false } = {}) {
   const raw = await (kvSafe ? kv.get(keyOf(key)).catch(() => null) : kv.get(keyOf(key)));
   return raw ? JSON.parse(raw) : null;
 }
+/** The FRED dashboard cache (KV fred_data_v3, server.js refreshFredDashboard: { d: { key: { value, prev, asOf, prevAsOf } }, t }), parsed and NOT
+ * unwrapped: each reader keeps its own unwrap (.d, a legacy flat blob). A KV or JSON error throws; kvSafe: a failed KV read is null. */
+export const DASH_KV = 'fred_data_v3';
+export async function readDash(kv, { kvSafe = false } = {}) {
+  const raw = await (kvSafe ? kv.get(DASH_KV).catch(() => null) : kv.get(DASH_KV));
+  return raw ? JSON.parse(raw) : null;
+}
 /** Every series (one at a time: 31 small reads); a series that fails to read is null and named. */
 export async function readAll(kv) {
   const out = {}, errors = {};

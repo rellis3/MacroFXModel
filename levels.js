@@ -28,6 +28,7 @@
 
 import * as kv from './kv.js';
 import { fitHMM, hmmSignalScore, compute30mSwingRegime } from './hmm.js';
+import { readSeries as readFredSeries, readDash as readFredDash } from './js/core/macroSeries.js';
 import { gradeEntry } from './js/trade-grade.js';
 import { detectConfluencesCore, mergeCrossSessionConfs } from './js/confluence-core.js';
 import { pipSize as regPipSize, priceDigits as regPriceDigits } from './js/instrumentRegistry.js';
@@ -170,9 +171,9 @@ export async function fetchGlobalMacro() {
   // This avoids 5 concurrent FRED API requests on every 30-min levels refresh, which
   // competed with the sequential startup refresh and caused rate-limit failures.
   try {
-    const raw = await kv.get('fred_data_v3');
-    if (raw) {
-      const { d } = JSON.parse(raw);
+    const p = await readFredDash(kv);   // core macro-series: same read and parse
+    if (p) {
+      const { d } = p;
       if (d) {
         const toVal = k => d[k]?.value != null ? { current: d[k].value, prev: d[k].prev ?? d[k].value } : null;
         return { vix: toVal('vix'), hy: toVal('hy'), nfci: toVal('nfci'), gs10: toVal('us10y'), gs2: toVal('us2y') };
@@ -225,13 +226,8 @@ async function computeYieldSpreadZ(sym, caps) {
   if (!series) return null;
   const [aKey, bKey] = series;
   try {
-    const [aRaw, bRaw] = await Promise.all([
-      kv.get(`fredhistory_series_${aKey}`),
-      kv.get(`fredhistory_series_${bKey}`),
-    ]);
-    if (!aRaw || !bRaw) return null;
-    const aObs = JSON.parse(aRaw);
-    const bObs = JSON.parse(bRaw);
+    const [aObs, bObs] = await Promise.all([readFredSeries(kv, aKey), readFredSeries(kv, bKey)]);   // core macro-series: same read and parse
+    if (!aObs || !bObs) return null;
     if (!aObs?.length || !bObs?.length) return null;
 
     const aMap  = new Map(aObs.map(o => [o.date, o.value]));
