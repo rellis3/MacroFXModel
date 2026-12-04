@@ -716,7 +716,7 @@ export function repairScript(segs, pack, gate) {
 export const POLISH_RULES = [
   'You are the dialogue editor of H.E.L.I.X., a two-presenter markets programme for learners. You get a finished script that is accurate but sounds like a briefing read out in turns. Rewrite it so it sounds like two presenters who know each other well, talking.',
   'HOST is curious and quick, reacts, pushes back and sums up in plain words; ANALYST explains, cause to effect, warmly and without lecturing.',
-  'How: use contractions (it\'s, that\'s, didn\'t, we\'ve). Start lines the way people do ("Right,", "Yeah,", "Well,", "OK, so", "Mm, and"). Let each line answer or pick up the words of the line before it. Break any explanation longer than about 45 words into an exchange: the other voice reacts, asks or finishes the thought. Add short reactions as their own lines ("Right.", "Huh.", "Wait, really?", "OK, that makes sense."), at most one every three or four lines. Vary sentence length. Turn read-out phrasing such as \'Yahoo ran: "headline", a story touching OIL\' into how a person mentions a news story.',
+  'How: use contractions (it\'s, that\'s, didn\'t, we\'ve). Start lines the way people do ("Right,", "Yeah,", "Well,", "OK, so", "And"). Let each line answer or pick up the words of the line before it. Break any explanation longer than about 45 words into an exchange: the other voice reacts, asks or finishes the thought. Add short reactions as their own lines ("Right.", "Huh.", "Wait, really?", "OK, that makes sense."), at most one every three or four lines. Vary sentence length. Turn read-out phrasing such as \'Yahoo ran: "headline", a story touching OIL\' into how a person mentions a news story.',
   'Reword freely: this is a rewrite, not a light edit. Say each point the way a person would say it out loud, not the way it is written. Drop read-aloud labels such as "Why it matters:", "On the geopolitical wire," or "That link is broken:" and say the point in a sentence instead ("and the reason that matters is..."). Avoid list-like sentences with colons. Let the voices share an explanation: one starts, the other finishes or adds the consequence. The host may say back what they heard in their own words before the analyst goes on.',
   'No repetition. Never read out a run of sentences built the same way ("the 2-year yield is down 6 basis points, the 10-year yield is down 6 basis points, the 30-year yield is down 6 basis points"). Group moves that are the same or close: "yields fell right along the curve, about 6 basis points at every maturity", or "the 2- and 10-year both fell 6 basis points, the 30-year a little less at 4". Lead with the one that stands out, then the rest together. Do not repeat a phrase the script has already used ("over the week", "past its noise band", "the clearest chain") more than once in a chapter; say it another way. A number said once does not need saying again.',
   'Humanise the stock phrases, never keep them word for word: "the clearest chain was different" → "the story was a different one"; "past its noise band" → "a bigger move than usual"; "13 of 19 testable links are holding" → "most of the links we track, 13 out of 19, are behaving"; "in line with forecasts" → "pretty much what people had pencilled in"; "a story touching OIL" → "one for the oil market"; "the market is not passing it on the usual way" → "the usual knock-on just isn\'t happening". Same facts, ordinary words.',
@@ -788,9 +788,19 @@ export async function polishScript(segs, gate, pack, { callModel, parseJson = nu
  * The script: { segments, chapters, factPack, gate, model }. useModel false (or no callModel) gives the template. A model call that THROWS goes straight to the template
  * (no retry: the paid-API rule); a reply that fails the gate is retried ONCE with the violations listed, then the template. At most two calls, ever.
  */
+// SPEAKABLE (owner 4 Dec 2026: "the man host keeps saying ML"): the voices spell out grunts such as "Mm." as letters, so they never reach the audio.
+// A line that is only a grunt becomes "Right."; a grunt opening a sentence ("Mm, and ...") is dropped.
+const GRUNT = '(?:m{2,}|hm+|hmm+|huh|uh+|um+|mhm+)';
+export function speakable(segs) {
+  return (segs ?? []).map(s => {
+    const t0 = String(s?.text ?? '');
+    const t = new RegExp('^\\s*' + GRUNT + '[.!?,]*\\s*$', 'i').test(t0) ? 'Right.' : t0.replace(new RegExp('(^|[.!?]\\s+)' + GRUNT + '[,.!]?\\s+(\\S)', 'gi'), (m, a, c) => a + c.toUpperCase());
+    return t === t0 ? s : { ...s, text: t };
+  });
+}
 export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null, polish = true, polishModel = null } = {}) {
   const template = () => { const segs = templateDialogue(pack); return { segs, gate: factGate(segs, pack) }; };
-  const done0 = (segs, gate, model) => ({ segments: segs, chapters: chaptersOf(segs), factPack: pack, gate, model });
+  const done0 = (segs, gate, model) => ({ segments: speakable(segs), chapters: chaptersOf(segs), factPack: pack, gate, model });
   // a gate-passing MODEL script gets the conversation pass (one more call); the template and a thrown model call do not
   const done = async (segs, gate, model) => {
     if (!polish || !model?.used || !gate?.ok || typeof callModel !== 'function') return done0(segs, gate, model);
