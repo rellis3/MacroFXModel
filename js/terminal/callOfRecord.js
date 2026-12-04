@@ -15,7 +15,7 @@
   var g = typeof globalThis !== 'undefined' ? globalThis : window;
   if (g.callOfRecord) return;
   var DIR = { STRONG_LONG: 1, LONG: 1, FLAT: 0, NEUTRAL: 0, SHORT: -1, STRONG_SHORT: -1 };
-  var SLOT_LABEL = { book: 'morning book', london: 'London open update', ny: 'New York open update' };
+  var SLOT_LABEL = { book: 'morning book', london: 'London open update', ny: 'New York open update', evening: 'evening update' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var fin = function (x) { return typeof x === 'number' && isFinite(x); };
   var has = function (o, k) { return o != null && Object.prototype.hasOwnProperty.call(o, k); };
