@@ -154,6 +154,7 @@ export const EXCLUDED_PAGES = {
   'tpo-research.html': 'research view: TPO / initial-balance study (tpo-initial-balance)',
   'desk-admin.html': 'owner admin: which Desk Terminal surfaces the desk login sees (js/terminal/tabRegistry.js)',
   'daily-open-fib.html': 'tool: fib tracker',
+  'research-board.html': 'research view: rolling kanban of the theories being worked on, their steps, status and outcomes (reads analysis/output/research-board/board.json), not a feed',
   'vol-term-structure.html': 'research view: vol term structure book Phase 1 (vol-term-structure-surface, exploratory; reads analysis/output/vol-term-structure-surface/page_data.json), not a feed',
   'vol-line-odds.html': 'research view: vol term structure replay, out-of-sample odds at each forecast-line touch and vol-gap jump (reads analysis/output/vol-term-structure-surface/replay/*.json and tables/c3_grid_review.json), exploratory, not a feed',
   'vol-layer-day.html': 'research view: how the vol layer is used through a trading day (static explainer, no data feed)',

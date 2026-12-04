@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Research Board</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --good:#10b981;--warn:#d29922;--bad:#f85149;--blue:#4f7df0;--good-bg:rgba(16,185,129,.12);--warn-bg:rgba(210,153,34,.12);--bad-bg:rgba(248,81,73,.12);--blue-bg:rgba(79,125,240,.12)}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781}}
+  :root[data-theme="light"]{--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:60px}
+  a{color:var(--blue);text-decoration:none}
+  .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;font-weight:700}.hdr .sp{flex:1}.hdr .st{font-size:11px;color:var(--text3)}
+  .wrap{padding:16px;max-width:1700px;margin:0 auto}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
+  .panel h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+  .obj-t{font-size:16px;font-weight:700;margin-bottom:4px}.obj-p{color:var(--text2);max-width:980px;margin-bottom:12px}
+  .needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+  .need{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--card2)}
+  .need b{display:block;font-size:12.5px;margin-bottom:2px}.need span{color:var(--text2);font-size:12px}
+  .need.done{border-left:4px solid var(--good)}.need.missing{border-left:4px solid var(--bad)}.need.running{border-left:4px solid var(--warn)}
+  .sysbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:4px 0 12px;background:var(--card2)}
+  .sysbar i{display:block;height:100%}
+  .strips{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:800px){.strips{grid-template-columns:1fr}}
+  .strip li{margin:0 0 6px 18px;color:var(--text2)}.strip li b{color:var(--text)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .fbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:14px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .fbtn.on{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+  .board{display:grid;grid-template-columns:repeat(6,minmax(230px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+  .col{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;min-width:230px}
+  .col h3{font-size:12px;font-weight:700;display:flex;justify-content:space-between}.col .hint{font-size:11px;color:var(--text3);margin-bottom:8px}
+  .kc{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+  .kc:hover{border-color:var(--blue)}
+  .kc .prog{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+  .kc .tt{font-weight:650;font-size:12.5px;margin:2px 0 6px}
+  .bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden;margin:4px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text3)}
+  .chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:700}
+  .v-works,.v-size{background:var(--good-bg);color:var(--good)}.v-no{background:var(--bad-bg);color:var(--bad)}
+  .v-wait{background:var(--card);color:var(--text3)}.v-cand{background:var(--warn-bg);color:var(--warn)}
+  .kc .more{display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;font-size:12px;color:var(--text2)}
+  .kc.open .more{display:block}
+  .more dt{font-weight:700;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+  .more ul{margin-left:16px}.more li.ok{color:var(--good)}.more li.no{color:var(--text3)}
+  .dec{margin-top:6px;font-size:11.5px;color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Research Board</h1>
+  <span class="st" id="upd"></span>
+  <span class="sp"></span>
+  <span class="st">Click a card for the why, the steps, the outcome and its log</span>
+</div>
+<div class="wrap">
+  <div class="panel" id="objective"></div>
+  <div class="strips">
+    <div class="panel strip"><h2>Doing now</h2><ul id="now"></ul></div>
+    <div class="panel strip"><h2>Waiting on you</h2><ul id="you"></ul></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="board" id="board"></div>
+</div>
+<script src="js/commandHub.js"></script>
+<script>
+const GH = 'https://github.com/rellis3/MacroFXModel/blob/main/';
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const href = u => /\.md$/.test(u) ? GH + u : u;
+const vclass = v => /works|size/.test(v) ? 'v-works' : /^no$|not a system/.test(v) ? 'v-no' : /cand|underpowered/.test(v) ? 'v-cand' : 'v-wait';
+let B, filt = 'All';
+
+function objective(o) {
+  const n = o.needs.length, c = s => o.needs.filter(x => x.state === s).length;
+  const seg = (k, col) => `<i style="width:${100 * c(k) / n}%;background:var(${col})"></i>`;
+  document.getElementById('objective').innerHTML =
+    `<h2>Objective</h2><div class="obj-t">${esc(o.title)}</div><div class="obj-p">${esc(o.text)}</div>
+     <h2>What a system needs: ${c('done')} of ${n} in place, ${c('running')} being proved, ${c('missing')} missing</h2>
+     <div class="sysbar">${seg('done', '--good')}${seg('running', '--warn')}${seg('missing', '--bad')}</div>
+     <div class="needs">${o.needs.map(x => `<div class="need ${x.state}"><b>${x.state === 'done' ? '✓' : x.state === 'running' ? '…' : '✗'} ${esc(x.name)}</b><span>${esc(x.note)}</span></div>`).join('')}</div>`;
+}
+
+function card(k) {
+  const st = k.steps || [], d = st.filter(s => s.done).length, pct = st.length ? Math.round(100 * d / st.length) : 0;
+  const links = (k.links || []).map(([t, u]) => `<a href="${href(u)}" target="_blank" onclick="event.stopPropagation()">${esc(t)}</a>`).join(' · ');
+  return `<div class="kc" onclick="this.classList.toggle('open')">
+    <div class="prog">${esc(k.programme)}</div><div class="tt">${esc(k.title)}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="meta"><span>${d}/${st.length} steps</span>${k.verdict ? `<span class="chip ${vclass(k.verdict)}">${esc(k.verdict)}</span>` : ''}</div>
+    ${k.decision ? `<div class="dec">? ${esc(k.decision)}</div>` : ''}
+    <div class="more"><dl>
+      <dt>Theory</dt><dd>${esc(k.theory)}</dd><dt>Why we added it</dt><dd>${esc(k.why)}</dd>
+      <dt>Objective</dt><dd>${esc(k.objective)}</dd>
+      <dt>Steps</dt><dd><ul>${st.map(s => `<li class="${s.done ? 'ok' : 'no'}">${s.done ? '✓' : '○'} ${esc(s.t)}</li>`).join('')}</ul></dd>
+      <dt>Outcome so far</dt><dd>${esc(k.outcome)}</dd><dt>Next</dt><dd>${esc(k.next)}</dd>
+      ${links ? `<dt>Links</dt><dd>${links}</dd>` : ''}
+      ${(k.log || []).length ? `<dt>Log</dt><dd><ul>${k.log.map(([dt, t]) => `<li>${esc(dt)}: ${esc(t)}</li>`).join('')}</ul></dd>` : ''}
+    </dl></div></div>`;
+}
+
+function render() {
+  const progs = ['All', ...new Set(B.cards.map(k => k.programme))];
+  document.getElementById('filters').innerHTML = progs.map(p => `<button class="fbtn ${p === filt ? 'on' : ''}" onclick="filt='${p}';render()">${esc(p)}</button>`).join('');
+  const ks = B.cards.filter(k => filt === 'All' || k.programme === filt);
+  document.getElementById('board').innerHTML = B.columns.map(c => {
+    const cs = ks.filter(k => k.column === c.id);
+    return `<div class="col"><h3><span>${esc(c.name)}</span><span>${cs.length}</span></h3><div class="hint">${esc(c.hint)}</div>${cs.map(card).join('')}</div>`;
+  }).join('');
+  const now = B.cards.filter(k => k.column === 'running' || k.column === 'forward');
+  document.getElementById('now').innerHTML = now.map(k => `<li><b>${esc(k.title)}</b>: ${esc(k.next)}</li>`).join('') || '<li>Nothing running.</li>';
+  const you = B.cards.filter(k => k.decision);
+  document.getElementById('you').innerHTML = you.map(k => `<li><b>${esc(k.decision)}</b> (${esc(k.title)})</li>`).join('') || '<li>Nothing waiting.</li>';
+}
+
+fetch('analysis/output/research-board/board.json', { cache: 'no-store' }).then(r => r.json()).then(b => {
+  B = b;
+  document.getElementById('upd').textContent = 'updated ' + b.updated;
+  objective(b.objective);
+  render();
+}).catch(e => { document.getElementById('board').textContent = 'Board data not available: ' + e; });
+</script>
+</body>
+</html>
