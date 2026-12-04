@@ -32,7 +32,7 @@ export function reactionOf(bars, ms, nowMs, { days = 20 } = {}) {
   const after = B.filter(b => b.t >= ms && b.t < nowMs); if (!after.length) return null;
   const at = m => (nowMs >= ms + m * 60e3 ? pct(upto(m)?.c) : null);
   let peak = null;
-  for (const b of after) for (const v of [b.h, b.l]) { const p = pct(v); if (fin(p) && (!peak || Math.abs(p) > Math.abs(peak.pct))) peak = { pct: p, min: Math.round((b.t - ms) / 60e3) + 5 }; }
+  for (const b of after) for (const v of [b.h, b.l]) { const p = pct(v); if (fin(p) && (!peak || Math.abs(p) > Math.abs(peak.pct))) peak = { pct: p, min: Math.min(Math.round((b.t - ms) / 60e3) + 5, Math.round((nowMs - ms) / 60e3)) }; }
   // the usual: the same half hour on the previous weekdays (the bar that ends at the release minute to the bar that ends 30 minutes later)
   const sizes = [];
   for (let d = 1; d <= days * 1.6 && sizes.length < days; d++) {
@@ -82,12 +82,17 @@ export function sizeSay(v, usual) {
   if (r < 1.8) return 'about one and a half times its usual half hour at this time of day';
   return `about ${r < 2.5 ? 'twice' : `${Math.round(r)} times`} its usual half hour at this time of day`;
 }
+const strong = (base, up) => (up ? `the ${base} stronger against the dollar` : `the ${base} weaker against the dollar`);
+const PAIR_MEANS = { USDCAD: v => strong('Canadian dollar', v < 0), USDJPY: v => strong('yen', v < 0), USDCHF: v => strong('Swiss franc', v < 0),
+  EURUSD: v => strong('euro', v > 0), GBPUSD: v => strong('pound', v > 0), AUDUSD: v => strong('Aussie dollar', v > 0), NZDUSD: v => strong('Kiwi dollar', v > 0) };
 /** One market told: the first five minutes, the half hour (or so far), the furthest point and where it stands now. */
 export function marketLine(key, r) {
   if (!r) return null; const nm = SNAP_NAME[key] ?? key, s = [];
   const first = fin(r.m5) ? r.m5 : null, half = fin(r.m30) ? r.m30 : r.now, halfWhen = fin(r.m30) ? 'after half an hour' : `${r.nowMin} minutes in`;
   const big = fin(r.usual30) && r.usual30 > 0 && fin(first) && Math.abs(first) >= 2 * r.usual30;
-  if (fin(first) && Math.abs(first) >= 0.05) s.push(`In the first five minutes ${nm} ${verb(first, big)} ${pctSay(first)}${sizeSay(first, r.usual30) ? `, ${sizeSay(first, r.usual30)}` : ''}.`);
+  // a dollar pair is said with what it means for the currency (owner, 4 Dec 2026: the flash read 'dollar Canada dropped' as the Canadian dollar falling)
+  const means = fin(first) && PAIR_MEANS[key] ? ` (${PAIR_MEANS[key](first)})` : '';
+  if (fin(first) && Math.abs(first) >= 0.05) s.push(`In the first five minutes ${nm} ${verb(first, big)} ${pctSay(first)}${means}${sizeSay(first, r.usual30) ? `, ${sizeSay(first, r.usual30)}` : ''}.`);
   else s.push(`${nm.charAt(0).toUpperCase()}${nm.slice(1)} barely moved in the first five minutes.`);
   if (fin(half)) s.push(Math.sign(half) !== Math.sign(first ?? half) && Math.abs(half) >= 0.05 ? `It had turned ${half > 0 ? 'up' : 'down'} ${pctSay(half)} ${halfWhen}.` : `It was ${half >= 0 ? 'up' : 'down'} ${pctSay(half)} ${halfWhen}.`);
   if (r.peak && fin(r.peak.pct) && Math.abs(r.peak.pct) >= Math.abs(half ?? 0) * 1.25 && Math.abs(r.peak.pct) >= 0.1) s.push(`At its furthest it was ${r.peak.pct > 0 ? 'up' : 'down'} ${pctSay(r.peak.pct)}, ${r.peak.min} minutes after the print.`);
