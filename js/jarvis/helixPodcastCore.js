@@ -346,7 +346,7 @@ const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.leng
  * release (flash: { key, ccy, ms, name }) }. Returns { kind, builtAt, date, facts: [{ id, seg, say, src, asOf }], concept, glossary: [terms], plan, sources, missing }.
  * Every number the episode may say is inside a fact's `say`, a full spoken sentence; the template speaks these sentences and the model may only rephrase them.
  */
-export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null, disputed = null } = {}) {
+export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null, disputed = null, snap = null } = {}) {
   if (!KINDS[kind]) throw new Error(`unknown kind ${kind}`);
   const facts = [], sources = new Map(), missing = [];
   // FACT CHECK (optional, js/terminal/helixFactCheckCore.js): a number a second source disputes never enters the pack, so the fact gate keeps it off the air
@@ -358,6 +358,12 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   const weekly = kind === 'weekly', flash = kind === 'flash';
 
   push('intro', 'date', `It is ${L.weekday} ${L.day} ${L.month}.`, 'clock', L.date);
+  // THE RELEASE SNAPSHOT (flash; js/jarvis/releaseSnapCore.js): the print against expectations, then each market's move after it, measured when the flash is made. First in the release chapter.
+  if (flash && snap?.ok) {
+    if (snap.printLine) push('release', 'snap-print', snap.printLine, '/api/helix/release-snapshot (surprise store)', snap.at);
+    if (snap.shared) push('release', 'snap-shared', snap.shared, '/api/helix/release-snapshot (surprise store)', snap.at);
+    for (const k of (snap.order ?? []).slice(0, 4)) if (snap.lines?.[k]) push('release', `snap-${k}`, snap.lines[k], '/api/helix/release-snapshot (OANDA 5-minute bars)', snap.at);
+  }
 
   // LAST WEEK WE SAID (weekly): the previous episode's forward items checked against what happened (js/jarvis/helixPodcastLookback.js lookbackFacts; already spoken sentences)
   if (weekly) for (const f of (Array.isArray(lookback?.facts) ? lookback.facts : []).slice(0, 12)) { push('lookback', f.id, f.say, f.src, f.asOf ?? null); if (f.speaker && facts.at(-1)?.id === f.id) facts.at(-1).speaker = f.speaker; }
@@ -436,7 +442,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     if (mk.length) push(flash ? 'release' : 'news', `rx-${nRx}-m`, `In the half hour after: ${mk.map(m => `${m.label} ${upDown(m.m30)} ${m.unit === 'bp' ? bpWords(m.m30) : pctWords(m.m30)}${fin(m.usual30) && m.usual30 > 0 ? ` against a usual first half hour of about ${m.unit === 'bp' ? bpWords(m.usual30) : pctWords(m.usual30)}` : ''}`).join('; ')}.`, '/api/release-reactions', x.at ?? null);
     if (++nRx >= (weekly ? 6 : flash ? 1 : 3)) break;
   }
-  if (flash && !nRx) missing.push('release: no measured reaction for the release yet');
+  if (flash && !nRx && !(snap?.ok && snap.order?.length)) missing.push('release: no measured reaction for the release yet');
   const sumAll = /ALL: (\d+) releases[^.]*\. 30 min: moved as expected (\d+)% of (\d+), priced in (\d+)% of (\d+) clear surprises/.exec(String(rr?.summaryText ?? ''));
   if (sumAll && (weekly || flash)) push(flash ? 'release' : 'news', 'rx-summary', `Across the ${sumAll[1]} releases on the desk's record, the first half hour moved the way past surprises suggest ${sumAll[2]} percent of the time, and in ${sumAll[4]} percent of ${sumAll[5]} clear surprises the move looked already priced in.`, '/api/release-reactions (summary)', raw.rr?.lastRun?.at ?? null);
 

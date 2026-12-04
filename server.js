@@ -373,6 +373,7 @@ import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
 import { runImpulseEmaRange } from './js/impulseEmaRangeV1Engine.js';
 import { runLiveValidation } from './js/liveValidationCore.js';
 import { OANDA_INSTRUMENT_MAP, clampToNow, fetchIntradayOnce, fetchIntraday } from './js/oandaIntraday.js';
+import { buildSnapshot as _buildReleaseSnapshot, snapMarkets as _snapMarkets, parseReleaseKey as _parseReleaseKey } from './js/jarvis/releaseSnapCore.js';
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
 import { parquetRead as gliParquetRead, parquetMetadataAsync as gliParquetMeta } from 'hyparquet';
@@ -9985,6 +9986,30 @@ app.get('/api/cog-chart/candles', async (req, res) => {
     const bars = await fetchIntraday(spec[0], gran, { count, incomplete: true });
     const v = { ok: true, asset, instrument: spec[0], tf, asOf: new Date().toISOString(), candles: bars.map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })) };
     _ccCandleCache.set(key, { at: Date.now(), v }); res.json(v);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// ── H.E.L.I.X. RELEASE SNAPSHOT (js/jarvis/releaseSnapCore.js; owner 4 Dec 2026): a fresh cut of the market when a release special or flash is made, so it says what
+// printed and how far gold, the Nasdaq and the currency moved after it (OANDA 5-minute bars, sized against each market's usual half hour at that time of day), not the
+// morning's snapshot. ?key=2026-12-04|USD|13:30 (special-due's key) or ?ms=&ccy=; &name= the release (its surprise-store event, so its print is read first). Read-only, 60 s cache.
+const _rsCache = new Map();
+app.get('/api/helix/release-snapshot', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const k = _parseReleaseKey(req.query.key) ?? (Number.isFinite(+req.query.ms) && +req.query.ms > 0 && /^[A-Z]{3}$/.test(String(req.query.ccy || '')) ? { ms: +req.query.ms, ccy: String(req.query.ccy) } : null);
+    if (!k) return res.status(400).json({ ok: false, error: 'need key=YYYY-MM-DD|CCY|HH:MM or ms= and ccy=' });
+    const nowMs = Date.now(); if (nowMs < k.ms || nowMs - k.ms > 3 * 864e5) return res.status(400).json({ ok: false, error: 'the release is not in the last three days' });
+    if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+    const name = String(req.query.name || '').toLowerCase().replace(/[^\w\s/&().,'-]/g, ' ').trim().slice(0, 80), ck = `${k.ms}|${k.ccy}|${name}`, hit = _rsCache.get(ck);
+    if (hit && nowMs - hit.at < 60_000) return res.json(hit.v);
+    const bars = {};
+    await Promise.all(_snapMarkets(k.ccy).map(async key => {
+      const spec = _CC_ASSETS[key === 'NQ' ? 'NAS100' : key]; if (!spec) return;
+      try { bars[key] = (await fetchIntraday(spec[0], 'M5', { count: 5000, incomplete: true })).map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })); } catch { /* that market is left out */ }
+    }));
+    let series = {}; try { series = _seriesHistory(await _readSurpriseStore(), { perSeries: 4 }); } catch { series = {}; }
+    const v = { ok: true, ..._buildReleaseSnapshot({ ms: k.ms, ccy: k.ccy, name, nowMs, bars, series }), source: 'OANDA 5-minute bars (mid); prints from the surprise store' };
+    _rsCache.set(ck, { at: nowMs, v }); if (_rsCache.size > 20) _rsCache.delete(_rsCache.keys().next().value);
+    res.json(v);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // ── Yield legs for the chart page (js/yieldLegs.js): US and German government yields in %, beside the futures legs ──

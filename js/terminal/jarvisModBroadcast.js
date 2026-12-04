@@ -443,6 +443,7 @@ registerJarvisModule({
     // picture from Chrome's own frame feed. Returns the audio (base64) with the wall-clock start/end so the job can line the two up. engine: 'server' (default, steady) or 'kokoro'.
     api.win.__jarvisBroadcastAuto = async ({ len = 'quick', engine = 'server', kokoroWaitMs = 180000, rate = 1, budgetSec, programme = 'briefing', pod = null, release = null, chainWin = null, prerender = true } = {}) => {
       shortSec = budgetSec; prog = { programme, pod, release }; api.win.__jarvisVoiceProvider = null;
+      api.win.__helixRelease = programme === 'special' ? release : null;      // the release special's snapshot scenes (jarvisViewSession.js relsnap) read it
       if (chainWin && st.win !== chainWin) { try { api.$('win')?.querySelector(`[data-w="${chainWin}"]`)?.click(); } catch (e) { /* the 1-day chain stays */ } await sleep(5000); }      // the weekly recap reads the 5-day chain
       let gap = null, forced = null;
       // before going on air: is the ElevenLabs day budget enough for the whole script (else the free voice throughout, never a switch mid-programme), then render EVERY line;
