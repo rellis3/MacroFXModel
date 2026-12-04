@@ -42,8 +42,8 @@ export async function readStores(kv, { cmdty = true } = {}) {
 }
 
 /** The readers' own read of the main store, kept exactly: null when empty, else JSON then .data ?? p; a KV or JSON error throws (each reader's own try decides). */
-export async function readStore(kv) {
-  const raw = await kv.get(STORE_KV);
+export async function readStore(kv, { kvSafe = false } = {}) {   // kvSafe: a failed KV read is null (the readers' .catch(() => null)); bad JSON still throws
+  const raw = await (kvSafe ? kv.get(STORE_KV).catch(() => null) : kv.get(STORE_KV));
   if (!raw) return null;
   const p = JSON.parse(raw);
   return p.data ?? p;

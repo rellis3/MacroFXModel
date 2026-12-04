@@ -50,6 +50,12 @@ export function createHarShadow({ kv, log = console }) {
         catch (e) { failed.push(s); log.warn?.(`[har-shadow] ${e.message}`); }
       }));
     }
+    // one more try for each failed symbol, one at a time after a pause (a burst of ~40 fetches right after boot gets throttled)
+    for (const s of failed.splice(0)) {
+      await new Promise(r => setTimeout(r, 1500));
+      try { h1.set(s, await fetchH1(byName.get(s), from)); }
+      catch (e) { failed.push(s); log.warn?.(`[har-shadow] retry: ${e.message}`); }
+    }
     // a symbol whose candles failed is named, and no day is cached without it (2026-12-04: one failed USDJPY fetch after a restart dropped its
     // 637 travel rows for the life of the process); the next request fetches again
     h1.failed = failed;

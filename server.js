@@ -2949,8 +2949,7 @@ async function _injectServerContext(pair, s) {
   // gexProfile/termStructure and oi_history for the flip series. Best-effort.
   if (s.oi && !s.oiGamma) {
     try {
-      const raw = await kv.get('oi_store').catch(() => null);
-      const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
       const norm = x => String(x).toLowerCase().replace(/[/_]/g, '');
       const ik = Object.keys(store).find(k => norm(k) === norm(pair) || norm(k) === norm(_forecastKeyForPair(pair) || pair));
       const inst = ik ? store[ik] : null;
@@ -20919,9 +20918,8 @@ async function _cogFred(id, fromDate, scale = 1) {
   } catch { return []; }
 }
 async function _cogOiFor(pairKey) {
-  const raw = await kv.get('oi_store').catch(() => null);
-  if (!raw) return null;
-  const store = JSON.parse(raw).data ?? JSON.parse(raw);
+  const store = await _coreOiRead(kv, { kvSafe: true });
+  if (!store) return null;
   const norm = x => String(x).toLowerCase().replace(/[\/_\s]/g, '');
   const k = Object.keys(store || {}).find(x => norm(x) === norm(pairKey));
   return k ? store[k] : null;
@@ -23045,8 +23043,7 @@ async function _buildDataHealth() {
   // exactly the row that must not be wrong.
   let oiLast = null;
   try {
-    const raw = await kv.get('oi_store');
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : null;
+    const store = await _coreOiRead(kv);
     if (store) for (const v of Object.values(store)) {
       const t = ukStamp(v?.savedAt); if (t && (!oiLast || t > oiLast)) oiLast = t;
     }
@@ -27224,9 +27221,8 @@ const _OI_RAW_KEEP_DAYS = 365;   // the raw ladder is the irreplaceable capture 
 // lean summary (`oi_history`) and the full raw ladder (`oi_history_raw`) in one pass.
 async function _snapshotOIHistory(force = false) {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    if (!raw) return { n: 0, wrote: false, day: null };
-    const store = JSON.parse(raw).data ?? JSON.parse(raw);
+    const store = await _coreOiRead(kv, { kvSafe: true });
+    if (!store) return { n: 0, wrote: false, day: null };
     if (!store || typeof store !== 'object') return { n: 0, wrote: false, day: null };
     const day = _rlSessionDate(null);
     // STRICT read. kv.get() returns null both when a key is absent and when Cloudflare
@@ -30668,8 +30664,7 @@ app.get('/api/oi-today', async (req, res) => {
       return res.json({ ..._oiTodayCache.payload, cached: true });
     }
 
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
 
     // P(touch) per pair, same path the zones export uses. Fail-safe: any pair that
     // errors simply has no touch labels — a missing probability is honest, a wrong
@@ -32842,9 +32837,8 @@ function _cboeSessionDay(asOfMs) {
 
 let _oiCboePlanAt = 0;
 async function _refreshOIBotZonesCboe() {
-  const raw = await kv.get('oi_store').catch(() => null);
-  if (!raw) return 0;
-  const cme = JSON.parse(raw).data ?? JSON.parse(raw);
+  const cme = await _coreOiRead(kv, { kvSafe: true });
+  if (!cme) return 0;
   // In the cash session Cboe moves every few minutes; outside it Cboe serves the close,
   // so one fetch an hour is plenty (4 chains, a few MB each).
   const ttlMs = _usCashSessionNow() ? _CBOE_TTL_MS : 60 * 60_000;
@@ -33355,8 +33349,7 @@ app.get('/api/vol-forecast/iv-ladder/export', async (_req, res) => {
   try {
     let oiStore = {};
     try {
-      const raw = await kv.get('oi_store');
-      if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; }
+      const p = await _coreOiRead(kv); if (p) oiStore = p;
     } catch { /* no OI -> every block falls back to realized */ }
     const gvz = await _ivGvzLatest();
     const { text, swapped, skipped } = buildIvLadderExportText(forecastState.latest, oiStore, VOL_INSTRUMENTS, Date.now(), { gvz });
@@ -33412,8 +33405,7 @@ app.get('/api/vol-forecast/ivadj-ladder/export', async (_req, res) => {
     const ohlc = await ensureLadderOhlcCache();   // OANDA bars for the cash indices (DATA_SPEC fault 2)
     let oiStore = {};
     try {
-      const raw = await kv.get('oi_store');
-      if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; }
+      const p = await _coreOiRead(kv); if (p) oiStore = p;
     } catch { /* no OI -> FX and crosses fall back to the production block */ }
     const cboe = await _ivAdjCboeLatest();
     const { text, adjusted, skipped } = buildIvAdjExportText(forecastState.latest, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), cboe);
@@ -34137,8 +34129,7 @@ app.get('/api/vol-forecast/export', (_req, res) => {
 // (the same calibrated reachability as the other exports). Read-only; nothing here trades.
 app.get('/api/oi-profile/export', async (req, res) => {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
     const wantRaw = String(req.query.pair || '').split(',').map(s => s.trim()).filter(Boolean);
     const wantCore = (wantRaw[0] || '').toLowerCase() === 'core';   // pair=core: FX + gold + indices, no commodities (all other pair= values behave as before)
     if (!wantCore) {
@@ -34227,8 +34218,7 @@ app.get('/api/oi-tiers/export', async (req, res) => {
   if (!forecastState.latest) return res.status(202).type('text/plain').send('Forecast not yet available — check back in 60s.');
   try {
     if (!forecastState.ohlcCache || !Object.keys(forecastState.ohlcCache).length) { try { await ensureOhlcCache(); } catch { /* CZ legs just absent */ } }
-    const raw = await kv.get('oi_store').catch(() => null);
-    const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
     const rawC = await kv.get('oi_store_cmdty').catch(() => null);
     const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
     for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
@@ -34344,8 +34334,7 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
     // volume + per-pair gamma regime) from the OI analyser store, via the shared
     // `oiStoreToLevels` brick — one paste, one indicator. Silent if no OI pasted yet.
     try {
-      const raw = await kv.get('oi_store').catch(() => null);
-      const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
       // Commodities (oi_store_cmdty, the secondary pull) join the export; the indicator
       // draws each block only on its own chart (XAGUSD, CORNUSD, ...). `?cmdty=0` leaves them out.
       if (String(req.query.cmdty || '') !== '0') {
@@ -48324,8 +48313,7 @@ async function _swingMapData(inst) {
     // Context: the wall placebo test found walls behave like ordinary levels.
     if (m.ok) {
       try {
-        const raw = await kv.get('oi_store');
-        const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : null;
+        const store = await _coreOiRead(kv);
         const key = cfg.oi.find(k => store?.[k]);
         const sm = key ? _oiHistorySummary(store[key]) : null;
         if (sm) m.oiLines = { pair: key, asOf: sm.asOf ?? null, spot: sm.spot ?? null, maxPain: sm.maxPain ?? null, gammaFlip: sm.gammaFlip ?? null,
