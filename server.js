@@ -48,6 +48,7 @@ import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/ma
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
+import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -22918,11 +22919,20 @@ _coreCompareFns['econ-levels'] = async () => {
 };
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
 app.get('/api/core/compare/econ-levels', _coreCompareRoute('econ-levels'));
+// ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
+async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
+_coreCompareFns['intraday-levels'] = async () => {
+  const IL = await import('./js/core/intradayLevels.js');
+  const [core, old] = await Promise.all([_coreIntradayLevelsStore(), _coreLocal('range-line-bot/confluence')]);
+  return { cmp: IL.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'range-line-bot/confluence': old?.confluence?.generatedAt ?? 'missing' } };
+};
+app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+app.get('/api/core/compare/intraday-levels', _coreCompareRoute('intraday-levels'));
 // CORE BRAIN data quality (owner 2026-12-03, js/core/quality.js): every dataset stamps its envelope; this gathers the stamps in one place, with each
 // dataset's day-by-day quality from the compare log (the worst run of each day). GET /api/core/quality.
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
-  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore });
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -26872,9 +26882,8 @@ app.post('/api/range-line-bot/refresh-confluence', (_req, res) => {
 });
 app.get('/api/range-line-bot/confluence', async (_req, res) => {
   try {
-    const raw = await kv.get('range_line_confluence');
-    if (!raw) return res.status(404).json({ ok: false, error: 'No confluence artifact yet — POST /api/range-line-bot/refresh-confluence (needs M1 data)' });
-    const parsed = JSON.parse(raw);
+    const parsed = await _coreIlArtifact(kv);   // core read (js/core/intradayLevels.js), same parse
+    if (!parsed) return res.status(404).json({ ok: false, error: 'No confluence artifact yet — POST /api/range-line-bot/refresh-confluence (needs M1 data)' });
     res.json({ ok: true, confluence: parsed?.data ?? parsed, timestamp: parsed?.timestamp ?? null });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -26903,9 +26912,9 @@ svcInterval('rangeLineConfluence', () => {
 app.get('/api/range-line-bot/zones', async (req, res) => {
   try {
     const unwrap = raw => { if (!raw) return null; const p = JSON.parse(raw); return p?.data ?? p; };
-    const [status, plan, confluence] = (await Promise.all([
-      kv.get('range_line_bot_status'), kv.get('range_line_bot_plan'), kv.get('range_line_confluence'),
-    ])).map(unwrap);
+    const [[status, plan], confluence] = await Promise.all([
+      Promise.all([kv.get('range_line_bot_status'), kv.get('range_line_bot_plan')]).then(rs => rs.map(unwrap)), _coreIlConfluence(kv),   // confluence: core read, same unwrap
+    ]);
     const confluenceMin = (req.query.confluenceMin != null && req.query.confluenceMin !== '')
       ? parseInt(req.query.confluenceMin) : 2;
     const vm = buildRangeZones({ status, plan, confluence }, {
@@ -38631,7 +38640,7 @@ const levelScenarioShadow = createLevelScenarioShadow({
   putJSON: (k, v) => (_ipsWrites ? _r2PutJSON(k, v) : Promise.resolve(false)),
   fetchM1: (inst, from, to) => fetchOandaCandleRange(inst, 'M1', from, to),
   getForecast: () => forecastState.latest,
-  getConfluence: async () => { const raw = await kv.get('range_line_confluence'); const p = raw ? JSON.parse(raw) : null; return p?.data ?? p; },
+  getConfluence: () => _coreIlConfluence(kv),   // core read (js/core/intradayLevels.js): same parse and unwrap
   instruments: VOL_INSTRUMENTS,
   codeCommit: process.env.RAILWAY_GIT_COMMIT_SHA ?? null,
 });

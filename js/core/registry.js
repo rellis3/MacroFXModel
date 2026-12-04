@@ -181,6 +181,15 @@ export const DATASETS = {
     readers: ['macro scorecard (11 store reads; feeds fundamental-core, the morning brief and the frozen bias engines)', 'Taylor board'],
     findings: ['2026-12-04: production 53/53 equal to the engine routes; 49 pass, 4 warn (AUD and JPY unemployment / participation on September). The before/after diff found rate_diff_v1 on the Railway file store: every redeploy dropped the scorecard rates factor for ~2 minutes until the boot poller rebuilt it; moved to Cloudflare KV (kv.js _CF_EXACT). Scorecard identical once rebuilt.'],
   },
+  'intraday-levels': {
+    layer: 1, status: 'shadow', name: 'Intraday structural levels', since: '2026-12-04',
+    module: 'js/core/intradayLevels.js', routes: { core: '/api/core/intraday-levels', compare: '/api/core/compare/intraday-levels' },
+    shape: 'data: { generatedAt, strategy, tolFrac, confLookback, instruments[key]: { key, date, pip, n, bySource, levels[{ price, source }] } }',
+    builtOn: 'KV range_line_confluence (js/rangeLineConfluenceProducer.js over js/levelSources.js, each market morning); values copied unchanged',
+    oldWays: ['three own parses of range_line_confluence: the level-scenario shadow (getConfluence), /api/range-line-bot/confluence (feeds level-scenarios.html), /api/range-line-bot/zones'],
+    readers: [],
+    findings: [],
+  },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
     module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },
