@@ -40,6 +40,13 @@ export async function readFutures(kv) {
   const raw = await kv.get(FUTURES_KV).catch(() => null), p = raw ? JSON.parse(raw) : null;
   return p?.data ?? p;
 }
+/** Layer 0 -> core: the Atlanta Fed market probability tracker capture (KV mpt_store_v1, fedwatch/run_daily.bat each business day: { key, data,
+ *  timestamp }), unwrapped exactly as its three readers did (data, else a flat blob). null when absent; a KV error throws unless kvSafe; bad JSON throws. */
+export const MPT_KV = 'mpt_store_v1';
+export async function readMpt(kv, { kvSafe = false } = {}) {
+  const raw = await (kvSafe ? kv.get(MPT_KV).catch(() => null) : kv.get(MPT_KV)), p = raw ? JSON.parse(raw) : null;
+  return p?.data ?? p;
+}
 export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
 export const HORIZONS = { m3: 92, m6: 183, m12: 366 };   // days
 export const TOL_BP = 5, TOL_STEP_BP = 5;                 // agreement bands for the comparison (a 25bp step is the unit, so 5bp = a 20% chance)

@@ -45,7 +45,8 @@ import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/d
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
 import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
-import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef } from './js/core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef } from './js/core/volForecast.js';
+import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -11565,9 +11566,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
   // with no verdict beside it is exactly how a dead EVZ ended up driving a risk flag.
   let fedPathLine = '';
   try {
-    const raw = await kv.get('mpt_store_v1').catch(() => null);
-    const parsed = raw ? JSON.parse(raw) : null;
-    const d = parsed?.data ?? parsed;
+    const d = await _coreMptRead(kv, { kvSafe: true });   // core read (js/core/cbPricing.js), same unwrap
     const w = d?.windows?.[0];
     if (w && Number.isFinite(w.hike)) {
       const a = w.hikeAgo || {};
@@ -22400,12 +22399,9 @@ async function _briefIvLive() {
 // being papered over with the last good numbers.
 app.get('/api/fed-path', async (_req, res) => {
   try {
-    const raw = await kv.get('mpt_store_v1');
-    if (!raw) return res.json({ ok: false, error: 'no capture yet', store: null });
-    // The store is written as {key, data, timestamp}; every other reader here
-    // unwraps `.data` with a fallback for anything written flat.
-    const parsed = JSON.parse(raw);
-    const d = parsed?.data ?? parsed;
+    // The store is written as {key, data, timestamp}; the core read (js/core/cbPricing.js readMpt) unwraps `.data` with a fallback for anything written flat.
+    const d = await _coreMptRead(kv);
+    if (d == null) return res.json({ ok: false, error: 'no capture yet', store: null });
     if (!d || !d.asOf) return res.json({ ok: false, error: 'capture present but empty', store: null });
     // ZQ: the PER-MEETING path, from the owner's own TWS pull. Served alongside the
     // Atlanta Fed window series rather than replacing it -- they measure different
@@ -23111,12 +23107,11 @@ async function _buildDataHealth() {
   // afternoon triggers can also land before the file does -- another reason not to
   // judge it on one day.
   try {
-    const raw = await kv.get('mpt_store_v1');
-    const parsed = raw ? JSON.parse(raw) : null;
+    const mptD = await _coreMptRead(kv);   // core read (js/core/cbPricing.js), same unwrap
     // {key, data, timestamp} — the SAME unwrap the route needs. Missing it here is
     // how this row silently did not appear at all, and a row that is absent reads
     // as "fine", which is the worst of the three possible answers.
-    const mpt = parsed?.data ?? parsed;
+    const mpt = mptD;
     push('mpt', 'Fed path odds (Atlanta Fed MPT)', mpt?.asOf ?? null, 2, { refreshEveryH: 24 });
   } catch {}
 
