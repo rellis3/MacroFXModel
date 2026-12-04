@@ -44,7 +44,7 @@ Number the sections with `tl-section-mark` ("Section 01", "Section 02", …).
   <div class="tl-meta">
     <span class="tl-status concept">CONCEPT — what this is and isn't</span>  <!-- concept | candidate | course -->
     <span>~16 min read</span>                                            <!-- progress.js parses this -->
-    <span>Prereqs: <a href="primer-probability.html">Probability</a></span>
+    <span>Prereqs: <a href="primer-probability.html">Probability</a></span>  <!-- resolved to slugs by buildPracticeIndex.mjs: link them; "(helpful)" marks a nice-to-have -->
   </div>
 
   <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>

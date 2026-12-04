@@ -34,3 +34,8 @@ Add a line whenever a new one bites.
   arguments at the end to regenerate the index and badges.
 - **`vark.js` without `tts.js?v=6`.** The spoken blocks borrow the LaTeX-to-speech helpers from `tts.js` v6
   (`window.TLSpeech`); load `tts.js` first. An old `?v=5` cache-buster can serve the pre-export script.
+
+- **A new or changed "Prereqs:" line needs `node js/buildPracticeIndex.mjs`.** The prerequisites live in
+  `lesson-index.js` (CI's `--check` fails if it is stale). Run it with `--report` and confirm each name resolved to a
+  slug: a name that is neither linked nor a lesson title is silently dropped, so the "Before this lesson" box, the skill
+  tree flag and "Fix my gaps" won't know about it. Link it with `<a href="slug.html">`, or add a short name to `ALIAS`.

@@ -7,7 +7,8 @@
  *                 the lesson they came from and show as done there too.
  *   #pr-calib     every predict-first guess and drill call you made with a "How sure?" level,
  *                 bucketed by confidence: hit rate against confidence, plus the Brier score.
- *   #pr-mastery   your self-test grades per lesson (theoryLabQuiz) and the questions you missed.
+ *   #pr-mastery   your self-test grades per lesson (theoryLabQuiz) and the questions you missed, plus "Fix my gaps":
+ *                 a study order of your weak lessons and unmastered prerequisites (assets/prereq.js), foundations first.
  * All of it reads this browser's localStorage only.
  */
 (function () {
@@ -119,9 +120,11 @@
       if (n) rows.push({ slug: slug, t: info.t, got: got, n: n, q: info.q || n, pct: got / (info.q || n) });
     });
     var total = Object.keys(L).length, mastered = rows.filter(function (r) { return r.pct >= 0.7; }).length;
-    if (!rows.length) { masBox.innerHTML = '<p class="tl-hint">No self-tests graded yet. At the end of each lesson, type an answer, open the question, then mark yourself Got it, Partly or Missed. Lessons where you score 70% or more show here as mastered.</p>'; return; }
+    var h = '';
+    if (!rows.length) h = '<p class="tl-hint">No self-tests graded yet. At the end of each lesson, type an answer, open the question, then mark yourself Got it, Partly or Missed. Lessons where you score 70% or more show here as mastered.</p>';
+    else {
     rows.sort(function (a, b) { return a.pct - b.pct; });
-    var h = '<div class="pr-mas-head"><div class="pr-big">' + mastered + ' <span>of ' + total + '</span></div><div class="tl-hint">lessons mastered (70%+ on the self-test). ' + rows.length + ' tested so far.</div></div>';
+    h = '<div class="pr-mas-head"><div class="pr-big">' + mastered + ' <span>of ' + total + '</span></div><div class="tl-hint">lessons mastered (70%+ on the self-test). ' + rows.length + ' tested so far.</div></div>';
     h += '<table class="pr-mas"><thead><tr><th>Lesson</th><th>Score</th><th></th></tr></thead><tbody>' + rows.map(function (r) {
       var w = Math.round(100 * Math.min(1, r.pct));
       return '<tr' + (r.pct >= 0.7 ? ' class="ok"' : '') + '><td><a href="lessons/' + esc(r.slug) + '.html#tl-selftest">' + r.t + '</a></td><td class="pr-num">' + r.got + ' / ' + r.q + '</td><td><span class="pr-bar"><i style="width:' + w + '%"></i></span></td></tr>';
@@ -132,6 +135,43 @@
         return '<li><a href="lessons/' + esc(x.slug) + '.html">' + x.t + '</a>, question ' + (x.i + 1) + (x.g ? ' (partly)' : '') + '</li>';
       }).join('') + '</ul><p class="tl-hint">Missed questions also come back first in "Due for review" on the hub.</p>';
     }
+    }
+    h += '<div class="pr-gaps"><button type="button" class="tl-btn" id="pr-gaps-btn">🔧 Fix my gaps</button> <span class="tl-hint">A study order: the lessons where you are shaky, foundations first.</span><div id="pr-gaps-out" hidden></div></div>';
     masBox.innerHTML = h;
+    var gb = document.getElementById('pr-gaps-btn'), go = document.getElementById('pr-gaps-out');
+    gb.addEventListener('click', function () { go.hidden = !go.hidden; if (!go.hidden) go.innerHTML = gapPlan(q); });
   })();
+
+  // ── Fix my gaps ─────────────────────────────────────────────────────────────────
+  // A gap is (a) a lesson whose self-test is under 70%, or (b) an unmastered prerequisite of a lesson you have
+  // started, read or tested but not mastered. Ranked foundations first: a gap that more of your lessons build on (directly or down
+  // the chain) comes before one fewer do, then the lower score first. Prerequisites come from lesson-index.js via
+  // assets/prereq.js (window.TLPrereq).
+  function gapPlan(q) {
+    var P = window.TLPrereq;
+    var prog = (function () { try { return JSON.parse(localStorage.getItem('theoryLabProgress') || '{}') || {}; } catch (e) { return {}; } })();
+    var touched = Object.keys(L).filter(function (s) { return q[s] || (prog[s] && prog[s].percent > 0) || (prog[s + '-micro'] && prog[s + '-micro'].percent > 0); });
+    var gaps = {};
+    function add(s, why) { if (!L[s]) return; (gaps[s] = gaps[s] || { slug: s, why: [] }).why.push(why); }
+    touched.forEach(function (s) {
+      var st = P ? P.state(s) : null;
+      if (st && st.k === 'low') add(s, 'self-test ' + st.got + ' / ' + st.q);
+      // A prerequisite of a lesson you have already mastered is not a gap: you got there anyway.
+      if (P && (!st || st.k !== 'mastered')) P.unmet(s).forEach(function (pre) { add(pre, 'needed by <a href="lessons/' + esc(s) + '.html">' + L[s].t + '</a>'); });
+    });
+    var list = Object.keys(gaps).map(function (s) {
+      var g = gaps[s], st = P ? P.state(s) : { k: 'low', pct: 0 }, deps = P ? P.dependents(s).filter(function (d) { return touched.indexOf(d) >= 0; }).length : 0;
+      var miss = Object.keys(q[s] || {}).filter(function (i) { return q[s][i] && q[s][i].g < 1; }).map(function (i) { return +i + 1; }).sort(function (a, b) { return a - b; });
+      return { slug: s, st: st, deps: deps, why: g.why, miss: miss };
+    });
+    if (!P) return '<p class="tl-hint">Could not load the prerequisite map. Reload the page to try again.</p>';
+    if (!list.length) return '<p class="tl-hint">No gaps found: every lesson you have tested is at 70% or more, and everything your lessons build on is mastered. Keep going.</p>';
+    list.sort(function (a, b) { return b.deps - a.deps || a.st.pct - b.st.pct || (L[a.slug].t < L[b.slug].t ? -1 : 1); });
+    return '<ol class="pr-gaplist">' + list.slice(0, 12).map(function (x) {
+      var why = x.why.slice(0, 3).join('; ') + (x.why.length > 3 ? '; and ' + (x.why.length - 3) + ' more' : '');
+      return '<li><a href="lessons/' + esc(x.slug) + '.html#tl-selftest"><b>' + L[x.slug].t + '</b></a> <span class="pr-gap-st">' + esc(P.label(x.st)) + '</span>' +
+        '<div class="tl-hint">' + why + (x.deps ? '. ' + x.deps + ' of the lessons you have opened build on it' : '') +
+        (x.miss.length ? '. Go back to question' + (x.miss.length > 1 ? 's ' : ' ') + x.miss.join(', ') : '') + '.</div></li>';
+    }).join('') + '</ol><p class="tl-hint">Work top to bottom. Reread the parts behind the questions you missed, redo the self-test until you get every question, then move on: a gap left at 80% turns into a bigger one in the next lesson.</p>';
+  }
 })();

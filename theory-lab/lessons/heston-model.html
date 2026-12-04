@@ -666,6 +666,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>Heston is the classic step beyond constant volatility, and the starting point for rough volatility. Here is where it stops fitting the market. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: Volatility follows a smooth diffusion.</span><span class="tl-breaks-real">In practice: Measured from high-frequency data, volatility is much rougher than a diffusion: the Hurst exponent of log-volatility is around 0.1, not 0.5 (Gatheral, Jaisson &amp; Rosenbaum, 2018).</span><span class="tl-breaks-so">So: This is the starting point of rough volatility models (rough Heston and its relatives), which replace the diffusion with a fractional kernel.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: One set of parameters fits short and long expiries.</span><span class="tl-breaks-real">In practice: In Heston the at-the-money skew levels off as expiry shrinks. In S&amp;P options the short-dated skew keeps steepening, roughly like a power of 1/T, so a calibration that fits one-month options misses one-week options, and very short-dated options even more.</span><span class="tl-breaks-so">So: Check the fit expiry by expiry, not just the total error. A large miss at the short end is the model's known limit, not noise.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Calibrated parameters describe a sensible process.</span><span class="tl-breaks-real">In practice: Fitted parameters often break the Feller condition 2κθ ≥ ξ², so the variance process can reach zero. And the fitted parameters often move a lot from one day to the next.</span><span class="tl-breaks-so">So: Track the calibrated parameters over time. If they jump around from day to day, the model is being bent to fit, not describing the market.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Gatheral, Jaisson &amp; Rosenbaum (2018), "Volatility is rough", <em>Quantitative Finance</em>; Gatheral, Jusselin &amp; Rosenbaum (2020), "The quadratic rough Heston model and the joint S&amp;P 500/VIX smile calibration problem", <em>Risk</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why can constant-σ Black-Scholes never generate a volatility smile at all, structurally, regardless of what σ value is chosen?</summary>

@@ -1820,3 +1820,18 @@ vol-neutral, "each serves a different purpose". Dollar-neutral is only neutral w
 NVDA/SPY not: beta ~2.1, see 11-03). "The market is about to get narrower" → calls to score. Owner flagged hedging as worth
 taking further: carded as `portfolio-construction` Q5, *which hedge ratio stays neutral a month after you set it*. Note:
 `education/intake/informational/crown/2026-11-15-relative-value-weightings.md`. Pair builder (11-03 §4) still unbuilt.
+
+## 2026-12-04 — "Short-dated upside in yen futures" (the $250 one-day lotto ticket, posted 2026-12-03)
+
+Clip (30 s): buy one-day options on yen upside (USD/JPY down) into "one of the most headline-driven two days in dollar yen",
+risking "250 bucks per option"; "a lotto ticket, but your hand is kind of on the scale". Checked:
+(1) "usually so expensive" is misleading: a one-day option is cheap in dollars because it is short (about 1/4.6 of a one-month one),
+and CME lists yen weeklies for every weekday, so one-day options are always there;
+(2) $250 = 0.32% of the futures price, which is ≈13% implied vol at the money and a break-even of about 0.5 yen lower by the
+09:00 CT Friday expiry: the event premium is already in the price;
+(3) the setup was real: USD/JPY ~161, payrolls Fri 4 Dec, Katayama's intervention warning, a September joint intervention toward 150;
+(4) the "hand on the scale" (buyer's edge) is not shown: intervention risk is one-sided, but the market prices it in the vol and
+the risk reversal. Nothing on file tests FX event-option P&L, and our CME IV archive starts on 2026-07-30 (~4 payroll days), so not carded.
+**Call to score:** long one-day yen upside into 4 Dec payrolls. A hit only if 6J settles above strike + 0.000020 at Friday's
+09:00 CT expiry (≈ USD/JPY 0.5 lower than Thursday's entry if bought at the money).
+Note: `education/intake/informational/crown/2026-12-04-yen-1dte-lotto.md`.

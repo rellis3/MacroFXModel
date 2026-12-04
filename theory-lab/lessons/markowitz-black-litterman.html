@@ -1009,6 +1009,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>This lesson already shows why naive mean-variance fails. This box collects the failures in one place. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: Expected returns are known.</span><span class="tl-breaks-real">In practice: Expected returns are estimated with large error, and the optimiser puts the most weight where the errors flatter it. Michaud (1989) called it "error maximisation".</span><span class="tl-breaks-so">So: Shrink the inputs (Black-Litterman, shrinkage estimators), constrain the weights, or skip return forecasts altogether (minimum variance, risk parity).</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Optimised beats simple out of sample.</span><span class="tl-breaks-real">In practice: DeMiguel, Garlappi &amp; Uppal (2009) tested 14 optimised portfolio models against simply putting 1/N in each asset. None beat 1/N consistently out of sample.</span><span class="tl-breaks-so">So: Always compare with 1/N. If your optimiser does not beat it out of sample, it is adding noise.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Correlations are stable.</span><span class="tl-breaks-real">In practice: Correlations tend to rise in sell-offs, when diversification is needed most: in late 2008 most risky assets fell together.</span><span class="tl-breaks-so">So: Stress the covariance matrix with crisis-period correlations before you trust the diversification figure.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Michaud (1989), "The Markowitz Optimization Enigma: Is 'Optimized' Optimal?", <em>Financial Analysts Journal</em>; DeMiguel, Garlappi &amp; Uppal (2009), "Optimal Versus Naive Diversification", <em>Review of Financial Studies</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why does portfolio variance, \(w^\top \Sigma w\), depend on more than just each instrument's own variance and its weight?</summary>
