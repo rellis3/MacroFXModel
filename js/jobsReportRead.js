@@ -9,8 +9,9 @@
  * blown up by the 2020 prints, which put a 36K payrolls miss at z -0.03), turned the labour-market way round
  * (a HIGHER unemployment rate or claimant count is WEAKER), then score = clip(z / 2, -1, 1): a two-SD surprise is a full
  * point. With fewer than six past surprises there is no z: the part counts at half a point the way it went, and says so.
- * The US revision: the change to the previous month's payrolls (the feed's revised "previous" against what was printed),
- * in units of the payroll surprise scale, the same clip; only when that print is the month before (25-45 days earlier).
+ * The US revision: last month's payrolls as revised in this report (BLS, row.revised) against their first print (the calendar's
+ * "previous", row.prev), in units of the payroll surprise scale, the same clip. Only BLS gives the revised figure: the calendar feeds'
+ * "previous" is the first print, and the store's earlier print can be a different month (2025-26 shutdown delays), so neither is used alone.
  *
  * The score is the weighted mean of the parts present (weights fixed here, written before any result was looked at,
  * renormalised over the parts that printed). It describes the report; it is NOT a forecast of the market's move, and
@@ -104,18 +105,17 @@ export function readReport(rows, country, at) {
     if (!s.ok) { parts.push({ key: p.key, label: p.label, event: row.event, actual: row.actual, estimate: row.estimate ?? null, score: null, weight: p.w, note: s.why }); continue; }
     const scale = robustScale(h); s.sd = scale == null ? null : +scale.toPrecision(3); s.n = h.length;
     const z = scale == null ? null : p.sign * s.diff / scale, score = z == null ? (s.diff === 0 ? 0 : 0.5 * p.sign * Math.sign(s.diff)) : clip(z / 2);
-    parts.push({ key: p.key, label: p.label, event: row.event, ms: Number(row.ms), actual: row.actual, estimate: row.estimate, prev: row.prev ?? null, diffText: s.diffText, z: r2(z), n: s.n ?? 0, sd: s.sd ?? null,
+    parts.push({ key: p.key, label: p.label, event: row.event, ms: Number(row.ms), actual: row.actual, estimate: row.estimate, prev: row.prev ?? null, revised: row.revised ?? null, diffText: s.diffText, z: r2(z), n: s.n ?? 0, sd: s.sd ?? null,
       score: r2(score), weight: p.w, note: z == null ? `only ${s.n ?? 0} past surprises, so no z: counted at half a point the way it went` : null });
   }
-  // the revision (US): the feed's revised "previous" against the print it revises, in payroll-surprise SDs
+  // the revision (US): last month as revised (BLS) against its first print (the calendar's "previous"), in payroll-surprise SDs
   const rev = C.parts.find(p => p.revisionOf), base = rev && parts.find(x => x.key === rev.revisionOf);
-  if (rev && base?.prev != null) {
-    const before = rows.filter(r => String(r.country).toUpperCase() === country && rev && C.parts.find(p => p.key === rev.revisionOf).re.test(String(r.event ?? '').trim()) && Number(r.ms) < at - CLUSTER_MS && parseValue(r.actual)).sort((a, b) => b.ms - a.ms)[0];
-    const now = parseValue(base.prev), was = before ? parseValue(before.actual) : null, gapDays = before ? (base.ms - before.ms) / 864e5 : null;
-    if (now && was && base.sd > 0 && gapDays >= 25 && gapDays <= 45) {
+  if (rev && base?.revised != null && base.prev != null) {
+    const now = parseValue(base.revised), was = parseValue(base.prev);
+    if (now && was && now.unit === was.unit && base.sd > 0) {
       const delta = +(now.v - was.v).toFixed(6), z = rev.sign * delta / base.sd;
-      parts.push({ key: rev.key, label: rev.label, actual: base.prev, estimate: before.actual, diffText: `${delta > 0 ? '+' : ''}${r2(delta)}${now.unit || ''}`, z: r2(z), score: r2(clip(z / 2)), weight: rev.w,
-        note: `last month's payrolls now ${base.prev}, first printed ${before.actual}` });
+      parts.push({ key: rev.key, label: rev.label, actual: base.revised, estimate: base.prev, diffText: `${delta > 0 ? '+' : ''}${r2(delta)}${now.unit || ''}`, z: r2(z), score: r2(clip(z / 2)), weight: rev.w,
+        note: `last month's payrolls now ${base.revised}, first printed ${base.prev}` });
     }
   }
   const scored = parts.filter(x => Number.isFinite(x.score)), wsum = scored.reduce((s, x) => s + x.weight, 0);

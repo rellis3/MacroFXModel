@@ -28,7 +28,7 @@ test('the parts are recognised by name in either feed\'s spelling, and nothing e
 
 test('a clearly weak report: payrolls miss, unemployment up, wages soft, last month revised down', () => {
   const rows = [...hist,
-    { country: 'US', event: 'Non-Farm Employment Change', ms: T0, actual: '-30K', estimate: '120K', prev: `${parseInt(lastNfp.actual) - 60}K` },
+    { country: 'US', event: 'Non-Farm Employment Change', ms: T0, actual: '-30K', estimate: '120K', prev: lastNfp.actual, revised: `${parseInt(lastNfp.actual) - 60}K` },
     { country: 'US', event: 'Unemployment Rate', ms: T0, actual: '4.5%', estimate: '4.2%' },
     { country: 'US', event: 'Average Hourly Earnings m/m', ms: T0, actual: '0.1%', estimate: '0.3%' }];
   const r = readReport(rows, 'US', T0);
@@ -51,7 +51,9 @@ test('a mixed report says so: strong payrolls, soft wages', () => {
     { country: 'US', event: 'Average Hourly Earnings m/m', ms: T0, actual: '0.1%', estimate: '0.3%' }];
   const r = readReport(rows, 'US', T0);
   assert.equal(r.mixed, true); assert.match(r.mixedText, /payrolls stronger; hourly earnings m\/m weaker/);
-  assert.ok(!r.parts.some(p => p.key === 'revision'), 'no feed "previous", so no revision part');
+  assert.ok(!r.parts.some(p => p.key === 'revision'), 'no BLS revised figure, so no revision part');
+  const r2 = readReport(rows.map(x => x.event === 'Non-Farm Employment Change' && x.ms === T0 ? { ...x, prev: '165K' } : x), 'US', T0);
+  assert.ok(!r2.parts.some(p => p.key === 'revision'), "the calendar's previous alone is a first print, not a revision");
   assert.equal(r.coverage, 0.9, 'weights renormalised over the parts present');
 });
 

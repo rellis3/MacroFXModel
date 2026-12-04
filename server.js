@@ -41166,7 +41166,7 @@ async function _lsrTick() {
       continue;
     }
     const rec = _lsr.readRelease(ev, row, { store, studyRows, now });
-    if (row?.source === 'bls') rec.source = 'bls';
+    if (row?.source === 'bls') Object.assign(rec, { source: 'bls', prev: ev.prev ?? null, revised: row.raw.previous ?? null, blsMonth: row.month });   // prev = the first print (calendar), revised = BLS
     _lsr0.sent[rec.key] = now; _lsr0.log = _lsr.addToLog(_lsr0.log, rec); fresh.push(rec);
   }
   await _lsrSave();   // the dedupe is saved BEFORE the send: a crash mid-send can lose a message but never repeat one
@@ -41195,7 +41195,7 @@ app.get('/api/release-surprises', async (req, res) => {
 // The surprise store's prints plus the live reader's log (prints the store has not caught up with yet), one row per release and minute.
 function _jobsRows(store = [], log = []) {
   const k = r => `${String(r.country).toUpperCase()}|${String(r.event ?? '').trim().toLowerCase()}|${Math.round(Number(r.ms) / 60_000)}`, seen = new Set(store.map(k)), out = [...store];
-  for (const r of log ?? []) if (r && !r.rejected && !r.missed && r.actual != null && !seen.has(k(r))) { seen.add(k(r)); out.push({ country: r.country, event: r.event, ms: Number(r.ms), actual: r.actual, estimate: r.estimate, prev: r.prev ?? null }); }
+  for (const r of log ?? []) if (r && !r.rejected && !r.missed && r.actual != null && !seen.has(k(r))) { seen.add(k(r)); out.push({ country: r.country, event: r.event, ms: Number(r.ms), actual: r.actual, estimate: r.estimate, prev: r.prev ?? null, revised: r.revised ?? null }); }
   return out;
 }
 // One Telegram message per report, once every high-impact part of it on the calendar has been read (or marked missed after 30 minutes).
