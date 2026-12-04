@@ -41226,7 +41226,8 @@ app.get('/api/jobs-read', async (req, res) => {
     const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(24, Math.max(1, parseInt(req.query.n) || 6));
     const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
     const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
-    res.json({ ok: true, version: _JOBS_V, countries,
+    const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)
+    res.json({ ok: true, version: _JOBS_V, asOf, countries,
       note: 'Each part: actual - consensus over a robust scale of that release\'s last 60 surprises (1.4826 x MAD), signed so + = a stronger labour market, score = z/2 clipped to +/-1; the report = the weighted mean of the parts present. Describes the report, not the market\'s move.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

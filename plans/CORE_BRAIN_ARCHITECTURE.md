@@ -165,6 +165,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `tot-board` | 3 | Terms of trade | /api/tot-board |
 | `fci-board` | 3 | Financial conditions | /api/fci-board |
 | `taylor-board` | 3 | Taylor rule | /api/taylor-board |
+| `jobs-read` | 3 | Jobs-report read (one score per employment report, new 2026-12-04) | /api/jobs-read |
 | `fair-value` | 3 | Real effective exchange rates (BIS) | /api/fair-value |
 | `fx-fair-value` | 3 | FX fair value | /api/fx-fair-value |
 | `term-premium` | 3 | Term premium | /api/term-premium |
