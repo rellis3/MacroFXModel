@@ -23126,6 +23126,7 @@ async function _buildDataHealth() {
     const rows = p?.d ?? p?.data ?? p ?? {};   // FIX 2026-12-04: the store is { d, t }; reading .data left this leg 'unknown' forever
     for (const [k, v] of Object.entries(rows)) {
       const a = v?.asOf; if (!a || !/^\d{4}-\d{2}-\d{2}/.test(String(a))) continue;
+      if (v?.prevAsOf && (Date.parse(a) - Date.parse(v.prevAsOf)) / 864e5 > 5) continue;   // weekly / monthly legs (OECD 10y, NFCI, WALCL) are not judged on a daily clock
       if (!fredWorst || a < fredWorst) { fredWorst = a; fredWorstKey = k; }
     }
   } catch {}
