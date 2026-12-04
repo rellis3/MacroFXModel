@@ -14790,9 +14790,9 @@ async function _buildLaborMarketScores() {
 }
 app.get('/api/labor-market', async (_req, res) => {
   try {
-    const raw = await kv.get(_LABOR_MARKET_KV);
-    if (!raw) return res.json({ ok: false, error: 'No labor market data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'labor');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No labor market data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Fire-and-forget + poll, same shape as /api/fomc/fetch-now — 8 currencies x
@@ -14807,8 +14807,8 @@ app.post('/api/labor-market/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/labor-market/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_LABOR_MARKET_KV).catch(() => null);
-  res.json({ ok: true, running: _laborMarketRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'labor', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _laborMarketRunning, last });
 });
 // laborMarket — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_laborMarketLastRun === today) return`: one fetch per calendar day, taken
@@ -14818,7 +14818,7 @@ app.get('/api/labor-market/refresh-status', async (_req, res) => {
 const _laborMarketPoller = _createReleasePoller({
   name: 'laborMarket', dueAfterDays: 35,   // monthly cadence
   build: async () => { _laborMarketRunning = true; try { await _buildLaborMarketScores(); } finally { _laborMarketRunning = false; } },
-  read: async () => { const r = await kv.get(_LABOR_MARKET_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'labor', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _laborMarketPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14856,9 +14856,9 @@ async function _buildCpiScores() {
 }
 app.get('/api/cpi', async (_req, res) => {
   try {
-    const raw = await kv.get(_CPI_KV);
-    if (!raw) return res.json({ ok: false, error: 'No CPI data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'cpi');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No CPI data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _cpiRunning = false;
@@ -14869,8 +14869,8 @@ app.post('/api/cpi/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/cpi/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_CPI_KV).catch(() => null);
-  res.json({ ok: true, running: _cpiRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'cpi', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _cpiRunning, last });
 });
 // cpi — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_cpiLastRun === today) return`: one fetch per calendar day, taken
@@ -14880,7 +14880,7 @@ app.get('/api/cpi/refresh-status', async (_req, res) => {
 const _cpiPoller = _createReleasePoller({
   name: 'cpi', dueAfterDays: 35,   // monthly cadence
   build: async () => { _cpiRunning = true; try { await _buildCpiScores(); } finally { _cpiRunning = false; } },
-  read: async () => { const r = await kv.get(_CPI_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'cpi', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _cpiPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14913,9 +14913,9 @@ async function _buildGdpScores() {
 }
 app.get('/api/gdp', async (_req, res) => {
   try {
-    const raw = await kv.get(_GDP_KV);
-    if (!raw) return res.json({ ok: false, error: 'No GDP data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'gdp');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No GDP data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _gdpRunning = false;
@@ -14926,8 +14926,8 @@ app.post('/api/gdp/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/gdp/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_GDP_KV).catch(() => null);
-  res.json({ ok: true, running: _gdpRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'gdp', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _gdpRunning, last });
 });
 // gdp — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_gdpLastRun === today) return`: one fetch per calendar day, taken
@@ -14937,7 +14937,7 @@ app.get('/api/gdp/refresh-status', async (_req, res) => {
 const _gdpPoller = _createReleasePoller({
   name: 'gdp', dueAfterDays: 100,   // quarterly cadence
   build: async () => { _gdpRunning = true; try { await _buildGdpScores(); } finally { _gdpRunning = false; } },
-  read: async () => { const r = await kv.get(_GDP_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'gdp', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _gdpPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14970,9 +14970,9 @@ async function _buildIsmScores() {
 }
 app.get('/api/ism', async (_req, res) => {
   try {
-    const raw = await kv.get(_ISM_KV);
-    if (!raw) return res.json({ ok: false, error: 'No business activity data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'ism');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No business activity data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _ismRunning = false;
@@ -14983,8 +14983,8 @@ app.post('/api/ism/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/ism/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_ISM_KV).catch(() => null);
-  res.json({ ok: true, running: _ismRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'ism', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _ismRunning, last });
 });
 // ism — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_ismLastRun === today) return`: one fetch per calendar day, taken
@@ -14994,7 +14994,7 @@ app.get('/api/ism/refresh-status', async (_req, res) => {
 const _ismPoller = _createReleasePoller({
   name: 'ism', dueAfterDays: 35,   // monthly cadence
   build: async () => { _ismRunning = true; try { await _buildIsmScores(); } finally { _ismRunning = false; } },
-  read: async () => { const r = await kv.get(_ISM_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'ism', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _ismPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15111,9 +15111,9 @@ async function _buildRetailSalesScores() {
 }
 app.get('/api/retail-sales', async (_req, res) => {
   try {
-    const raw = await kv.get(_RETAIL_SALES_KV);
-    if (!raw) return res.json({ ok: false, error: 'No retail sales data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'retail');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No retail sales data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _retailSalesRunning = false;
@@ -15124,8 +15124,8 @@ app.post('/api/retail-sales/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/retail-sales/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_RETAIL_SALES_KV).catch(() => null);
-  res.json({ ok: true, running: _retailSalesRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'retail', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _retailSalesRunning, last });
 });
 // retailSales — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_retailSalesLastRun === today) return`: one fetch per calendar day, taken
@@ -15135,7 +15135,7 @@ app.get('/api/retail-sales/refresh-status', async (_req, res) => {
 const _retailSalesPoller = _createReleasePoller({
   name: 'retailSales', dueAfterDays: 35,   // monthly cadence
   build: async () => { _retailSalesRunning = true; try { await _buildRetailSalesScores(); } finally { _retailSalesRunning = false; } },
-  read: async () => { const r = await kv.get(_RETAIL_SALES_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'retail', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _retailSalesPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15166,9 +15166,9 @@ async function _buildTradeBalanceScores() {
 }
 app.get('/api/trade-balance', async (_req, res) => {
   try {
-    const raw = await kv.get(_TRADE_BALANCE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No trade balance data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'trade');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No trade balance data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _tradeBalanceRunning = false;
@@ -15179,8 +15179,8 @@ app.post('/api/trade-balance/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/trade-balance/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_TRADE_BALANCE_KV).catch(() => null);
-  res.json({ ok: true, running: _tradeBalanceRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'trade', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _tradeBalanceRunning, last });
 });
 // tradeBalance — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_tradeBalanceLastRun === today) return`: one fetch per calendar day, taken
@@ -15190,7 +15190,7 @@ app.get('/api/trade-balance/refresh-status', async (_req, res) => {
 const _tradeBalancePoller = _createReleasePoller({
   name: 'tradeBalance', dueAfterDays: 35,   // monthly cadence
   build: async () => { _tradeBalanceRunning = true; try { await _buildTradeBalanceScores(); } finally { _tradeBalanceRunning = false; } },
-  read: async () => { const r = await kv.get(_TRADE_BALANCE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'trade', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _tradeBalancePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15223,9 +15223,9 @@ async function _buildRealYieldScores() {
 }
 app.get('/api/real-yield', async (_req, res) => {
   try {
-    const raw = await kv.get(_REAL_YIELD_KV);
-    if (!raw) return res.json({ ok: false, error: 'No real yield data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'realYield');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No real yield data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _realYieldRunning = false;
@@ -15236,8 +15236,8 @@ app.post('/api/real-yield/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/real-yield/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_REAL_YIELD_KV).catch(() => null);
-  res.json({ ok: true, running: _realYieldRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'realYield', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _realYieldRunning, last });
 });
 // realYield — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_realYieldLastRun === today) return`: one fetch per calendar day, taken
@@ -15247,7 +15247,7 @@ app.get('/api/real-yield/refresh-status', async (_req, res) => {
 const _realYieldPoller = _createReleasePoller({
   name: 'realYield', dueAfterDays: 1,   // daily cadence
   build: async () => { _realYieldRunning = true; try { await _buildRealYieldScores(); } finally { _realYieldRunning = false; } },
-  read: async () => { const r = await kv.get(_REAL_YIELD_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'realYield', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _realYieldPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15344,9 +15344,9 @@ app.get('/api/cb-board', async (_req, res) => {
 
 app.get('/api/rate-diff', async (_req, res) => {
   try {
-    const raw = await kv.get(_RATE_DIFF_KV);
-    if (!raw) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'rateDiff');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _rateDiffRunning = false;
@@ -15357,8 +15357,8 @@ app.post('/api/rate-diff/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/rate-diff/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_RATE_DIFF_KV).catch(() => null);
-  res.json({ ok: true, running: _rateDiffRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'rateDiff', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _rateDiffRunning, last });
 });
 // rateDiff — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_rateDiffLastRun === today) return`: one fetch per calendar day, taken
@@ -15368,7 +15368,7 @@ app.get('/api/rate-diff/refresh-status', async (_req, res) => {
 const _rateDiffPoller = _createReleasePoller({
   name: 'rateDiff', dueAfterDays: 1,   // daily cadence
   build: async () => { _rateDiffRunning = true; try { await _buildRateDiffScores(); } finally { _rateDiffRunning = false; } },
-  read: async () => { const r = await kv.get(_RATE_DIFF_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'rateDiff', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _rateDiffPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15399,9 +15399,9 @@ async function _buildPpiScores() {
 }
 app.get('/api/ppi', async (_req, res) => {
   try {
-    const raw = await kv.get(_PPI_KV);
-    if (!raw) return res.json({ ok: false, error: 'No PPI data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'ppi');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No PPI data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _ppiRunning = false;
@@ -15412,8 +15412,8 @@ app.post('/api/ppi/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/ppi/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_PPI_KV).catch(() => null);
-  res.json({ ok: true, running: _ppiRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'ppi', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _ppiRunning, last });
 });
 // PPI refresh — "once per calendar day" systematically MISSED THE RELEASE.
 //
@@ -15436,8 +15436,8 @@ async function _ppiTick() {
   // already had and re-poll aggressively for a month.
   if (_ppiLastObs === null) {
     try {
-      const raw = await kv.get(_PPI_KV);
-      _ppiLastObs = raw ? (JSON.parse(raw)?.byCcy?.USD?.headline?.latestDate ?? null) : null;
+      const p = await _coreElRead(kv, 'ppi');   // core read, same parse
+      _ppiLastObs = p ? (p?.byCcy?.USD?.headline?.latestDate ?? null) : null;
     } catch { _ppiLastObs = null; }
   }
   // How overdue is the print? PPI is monthly and lands mid-month for the prior month,
@@ -15456,8 +15456,8 @@ async function _ppiTick() {
   _ppiRunning = true;
   try {
     await _buildPpiScores();
-    const raw = await kv.get(_PPI_KV).catch(() => null);
-    const obs = raw ? (JSON.parse(raw)?.byCcy?.USD?.headline?.latestDate ?? null) : null;
+    const p = await _coreElRead(kv, 'ppi', { kvSafe: true });   // core read, same parse
+    const obs = p ? (p?.byCcy?.USD?.headline?.latestDate ?? null) : null;
     if (obs && obs !== _ppiLastObs) {
       console.log(`[ppi] new print landed: ${_ppiLastObs ?? 'none'} -> ${obs}`);
       _ppiLastObs = obs;
@@ -15494,9 +15494,9 @@ async function _buildYieldCurveScores() {
 }
 app.get('/api/yield-curve', async (_req, res) => {
   try {
-    const raw = await kv.get(_YIELD_CURVE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No yield curve data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'yieldCurve');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No yield curve data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _yieldCurveRunning = false;
@@ -15507,8 +15507,8 @@ app.post('/api/yield-curve/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/yield-curve/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_YIELD_CURVE_KV).catch(() => null);
-  res.json({ ok: true, running: _yieldCurveRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'yieldCurve', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _yieldCurveRunning, last });
 });
 // yieldCurve — poll until the OBSERVATION advances (js/releasePoller.js), same fix as the
 // other macro feeds: a once-per-calendar-day fetch lands before the release and then
@@ -15516,7 +15516,7 @@ app.get('/api/yield-curve/refresh-status', async (_req, res) => {
 const _yieldCurvePoller = _createReleasePoller({
   name: 'yieldCurve', dueAfterDays: 1,   // derived from daily rates
   build: async () => { _yieldCurveRunning = true; try { await _buildYieldCurveScores(); } finally { _yieldCurveRunning = false; } },
-  read: async () => { const r = await kv.get(_YIELD_CURVE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'yieldCurve', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _yieldCurvePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15547,9 +15547,9 @@ async function _buildConsumerConfidenceScores() {
 }
 app.get('/api/consumer-confidence', async (_req, res) => {
   try {
-    const raw = await kv.get(_CONSUMER_CONFIDENCE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No consumer confidence data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'confidence');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No consumer confidence data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _consumerConfidenceRunning = false;
@@ -15560,8 +15560,8 @@ app.post('/api/consumer-confidence/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/consumer-confidence/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null);
-  res.json({ ok: true, running: _consumerConfidenceRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'confidence', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _consumerConfidenceRunning, last });
 });
 // consumerConfidence — poll until the OBSERVATION advances (js/releasePoller.js), same fix as the
 // other macro feeds: a once-per-calendar-day fetch lands before the release and then
@@ -15569,7 +15569,7 @@ app.get('/api/consumer-confidence/refresh-status', async (_req, res) => {
 const _consumerConfidencePoller = _createReleasePoller({
   name: 'consumerConfidence', dueAfterDays: 35,   // monthly
   build: async () => { _consumerConfidenceRunning = true; try { await _buildConsumerConfidenceScores(); } finally { _consumerConfidenceRunning = false; } },
-  read: async () => { const r = await kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'confidence', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _consumerConfidencePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -34614,7 +34614,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
       getSessionStatus().catch(() => null),
       _getCvol().catch(() => null),
       _coreOiRead(kv, { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
-      kv.get(_RATE_DIFF_KV).catch(() => null),
+      _coreElRead(kv, 'rateDiff', { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
     ]);
 
     // IV term structure (all-day-automated CME QuikStrike 'settles' sweep) and
@@ -34637,7 +34637,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
     // have no currency-pair carry leg, _ccyPairFrom returns null for those
     // and the loop below skips them, not a fabricated zero.
     let rateDiffByCcy = {};
-    try { if (rateDiffRaw) rateDiffByCcy = JSON.parse(rateDiffRaw).byCcy ?? {}; } catch { /* degrades to empty */ }
+    try { if (rateDiffRaw) rateDiffByCcy = rateDiffRaw.byCcy ?? {}; } catch { /* degrades to empty */ }
 
     const instruments = {};
     const volRanking = [];
