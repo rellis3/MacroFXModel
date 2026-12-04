@@ -114,7 +114,7 @@ export function asOfOf(p) {
 }
 
 /** The quant check on one answer (rules: QUALITY). */
-export function engineQuality(key, p, now = Date.now()) {
+export function engineQuality(key, p, now = Date.now(), { schedule = true } = {}) {
   const e = ENGINES[key], asOf = asOfOf(p);
   const errs = p?.errors && typeof p.errors === 'object' ? Object.keys(p.errors).length : Array.isArray(p?.errors) ? p.errors.length : 0;
   const empty = p == null || (typeof p === 'object' && !Array.isArray(p) && Object.keys(p).filter(k => !['ok', 'error', 'errors', 'warning'].includes(k)).length === 0);
@@ -123,7 +123,7 @@ export function engineQuality(key, p, now = Date.now()) {
     Q.rule('cached-after-failure', !p?.warning, 'warn', `an older copy, served after a rebuild failed: ${String(p?.warning ?? '').slice(0, 160)}`),
     Q.rule('errors', errs === 0, 'warn', `${errs} input${errs === 1 ? '' : 's'} failed: ${Array.isArray(p?.errors) ? p.errors.slice(0, 3).join('; ') : Object.entries(p?.errors ?? {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join('; ')}`.slice(0, 300)),
     asOf ? Q.notFuture('future', asOf, now) : null,
-    asOf ? Q.onSchedule('schedule', { last: asOf, cadenceDays: (e?.cadenceH ?? 24) / 24, market: e?.market ?? true, label: e?.name ?? key }, now) : null,
+    asOf && schedule ? Q.onSchedule('schedule', { last: asOf, cadenceDays: (e?.cadenceH ?? 24) / 24, market: e?.market ?? true, label: e?.name ?? key }, now) : null,
     Q.rule('empty', !empty, 'fail', 'the engine answered with nothing'),
   ]);
 }

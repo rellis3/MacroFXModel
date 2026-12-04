@@ -17,7 +17,8 @@ Owner, 2026-12-04: every build follows the layered core so there is one true ana
 - Layers: 0 raw stores, 1 core datasets, 2 fundamentals, 3 derived engines, 4 decision rules, 5 narrative (Helix, newsletter, desk run),
   6 views. Each layer reads the one below through the core (`js/core/registry.js` datasets, `/api/core/*`), never a raw store, when the core holds it.
 - A new analysis route is registered on the core: a wrapped engine in `js/core/engines.js` (path, layer, cadence) or a core dataset in
-  `js/core/registry.js`. `js/core/routeGuard.test.mjs` fails a push that adds a GET route without it.
+  `js/core/registry.js`. A settings/status/admin route goes in `js/core/catalogue.js` with layer 0. `js/core/routeGuard.test.mjs` fails a
+  push that adds a GET route without one of these. Every older route sits in the catalogue on its layer (served by `/api/core/catalogue`).
 - Migrating an existing reader: move its calculation into the core unchanged, prove it gives identical numbers on production, then switch the
   reader. Never change a reader's scale, units or meaning on the way (owner: "use data in the same way as previously, just coupled").
 - Research and backtests read data the core holds from the core (its datasets and envelopes), so studies and the desk see the same numbers.
