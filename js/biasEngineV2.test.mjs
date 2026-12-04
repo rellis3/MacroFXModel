@@ -166,7 +166,9 @@ ok('A14 no production reads: only V2\'s own files, its server section, its panel
     'js/terminal/broadcastPanels.js',
     // owner 2026-12-02 (core brain migration, plans/CORE_BRAIN_ARCHITECTURE.md): the shadow core stores COMPARE against V2's issued numbers on
     // core-brain.html; comparison only, nothing reads the core to make a call
-    'js/core/registry.js', 'js/core/fundamentalCore.js', 'js/core/riskState.js', 'js/core/yield2y.js']);
+    'js/core/registry.js', 'js/core/fundamentalCore.js', 'js/core/riskState.js', 'js/core/yield2y.js',
+    // owner 2026-12-04 (V2 switched off): the service-flag test lists biasEngineV2 in DEFAULT_OFF; names the flag, never reads V2
+    'js/serviceFlags.test.mjs']);
   const hits = [];
   const walkDir = d => { for (const e of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
     const rel = path.join(d, e.name);
