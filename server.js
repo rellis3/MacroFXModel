@@ -22950,8 +22950,8 @@ app.get('/api/core/compare/release-outcomes', _coreCompareRoute('release-outcome
 // CORE BRAIN L1 session-refs (js/core/sessionRefs.js): each named session reference as its live readers compute it, from one M1 pull per instrument
 // (plus the digest's own Asia 00-06 pull and the D1 bars), cached 5 minutes. Compare = /api/asia-today and /api/market-live.
 let _coreSrCache = { at: 0, body: null };
-async function _coreSessionRefsStore() {
-  if (_coreSrCache.body && Date.now() - _coreSrCache.at < 5 * 60_000) return _coreSrCache.body;
+async function _coreSessionRefsStore({ maxAgeMs = 5 * 60_000 } = {}) {   // the digest's Asia read asks for 60s (it pulled fresh before the switch)
+  if (_coreSrCache.body && Date.now() - _coreSrCache.at < maxAgeMs) return _coreSrCache.body;
   const SR = await import('./js/core/sessionRefs.js');
   const now = Date.now(), midSec = _btLondonMidnightSec(), nowSec = Math.floor(now / 1000);
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(now));
@@ -24374,18 +24374,14 @@ let _digestSentDay = null;
 // measured. The study bucketed sessions into terciles of exactly this number, and
 // stores the cut-points, so a live morning can be placed against the same
 // boundaries. Returns { atr, band: 'narrow'|'middle'|'wide' } or null.
+// SWITCHED 2026-12-04 to the core (js/core/sessionRefs.js asia0006, THE Asia: 00:00-06:00 London, owner ruling): the same pull and arithmetic moved
+// into the core unchanged, 16/16 identical on production before the switch. Same answer shape; null when too early (before 00:30) or no bars.
 async function _asiaRangeToday(sym, atr) {
   if (!(atr > 0)) return null;
-  const mid = _btLondonMidnightSec();
-  const end = Math.min(mid + 6 * 3600, Math.floor(Date.now() / 1000));
-  if (end <= mid + 1800) return null;                       // too early to judge
-  const bars = await _btFetchM1Range(sym, mid, end).catch(() => null);
-  if (!bars?.length) return null;
-  let hi = -Infinity, lo = Infinity;
-  for (const b of bars) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; }
-  if (!(hi > -Infinity) || !(lo < Infinity)) return null;
-  const open = bars[0].open, last = bars[bars.length - 1].close;   // the session's own open and latest close: the net move and the range, in percent
-  return { atr: (hi - lo) / atr, high: hi, low: lo, netPct: open > 0 ? 100 * (last - open) / open : null, rangePct: open > 0 ? 100 * (hi - lo) / open : null };
+  const name = Object.keys(_DIGEST_INSTR_SYM).find(k => _DIGEST_INSTR_SYM[k] === sym); if (!name) return null;
+  const a = (await _coreSessionRefsStore({ maxAgeMs: 60_000 }))?.data?.instruments?.[name]?.asia0006;
+  if (!a || !Number.isFinite(a.high) || !Number.isFinite(a.low)) return null;
+  return { atr: (a.high - a.low) / atr, high: a.high, low: a.low, netPct: a.netPct, rangePct: a.rangePct };
 }
 // Which side is likelier to be TAGGED from here, given Asia. Never a close-direction
 // call: the measured quantity is "was this line reached after 07:00", and direction
