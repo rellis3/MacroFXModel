@@ -41334,7 +41334,7 @@ async function _dalTick(trigger = 'poll') {
   const now = Date.now(), errors = {};
   try {
     const st = await _dalLoad();   // throws on a failed read: better to skip a check than to forget what was already sent
-    const BOARDS = { stress: 'world-stress', skew: 'options-skew', fair: 'fair-value', carry: 'carry-vol', cli: 'leading-indicators', drift: 'speech-drift', chainstats: 'chain-stats', health: 'data-health' }, boards = {};
+    const BOARDS = { stress: 'world-stress', skew: 'options-skew', fair: 'fair-value', carry: 'carry-vol', cli: 'leading-indicators', drift: 'speech-drift', chainstats: 'chain-stats', health: 'data-health', core: 'core/quality' }, boards = {};
     await Promise.all(Object.entries(BOARDS).map(async ([k, path]) => {
       const r = await _dpFetchFeed({ path, timeoutMs: 120_000 });
       if (r.json && r.json.ok !== false) boards[k] = r.json; else errors[k] = r.error ?? r.json?.error ?? (r.json ? 'the board answered ok:false (no data yet)' : `HTTP ${r.httpStatus ?? '?'}`);

@@ -31,7 +31,7 @@ export const ALERT_DEFAULTS = { minGapH: 6, maxPerHour: 6, skewLo: 5, skewHi: 95
 const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 
 /** Board payloads → { key: { state, alert (bool: is this an alerting state), text, data } }. Missing boards contribute nothing. */
-export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, health } = {}, carryHist = {}, o = ALERT_DEFAULTS) {
+export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, health, core } = {}, carryHist = {}, o = ALERT_DEFAULTS) {
   const out = {};
   if (stress?.overall) {
     const reds = (stress.tiles ?? []).filter(t => t.level !== 'ok').map(t => `${t.label} ${t.level}`).join(', ');
@@ -89,6 +89,15 @@ export function readStates({ stress, skew, fair, carry, cli, drift, chainstats, 
     const stopped = r.state === 'stale' || r.state === 'dead';
     out[`feed:${r.id}`] = { state: stopped ? 'stopped' : 'live', alert: stopped, data: { last: r.last ?? null, ageDays: r.ageDays ?? null },
       text: `Data feed stopped: <b>${r.label ?? r.id}</b>, last ${r.last ? String(r.last).slice(0, 10) : 'unknown'}${r.why ? `. ${r.why}` : ''}` };
+  }
+  // CORE BRAIN quality (2026-12-04, /api/core/quality): a core dataset that withholds a value (its quant check failed: an impossible number, a units
+  // fault, a dead series). A warn is not an alert (a late print, a big real move); a fail is, because readers of that item now get nothing.
+  for (const [ds, q] of Object.entries(core?.datasets ?? {})) {
+    if (!q?.status) continue;
+    const fails = (q.issues ?? []).filter(x => x.status === 'fail');
+    const withheld = q.status === 'fail';
+    out[`core:${ds}`] = { state: withheld ? 'withheld' : 'ok', alert: withheld, data: { fails: fails.length },
+      text: `Core data <b>${ds}</b> withholds ${fails.length || 'a'} value${fails.length === 1 ? '' : 's'}${fails[0] ? `: ${fails[0].key ? `${fails[0].key}: ` : ''}${fails[0].why ?? ''}` : ''}` };
   }
   return out;
 }

@@ -102,3 +102,12 @@ console.log(`deskAlerts: ${n} tests passed`);
   if (r.events.length !== 1 || r.events[0].send) throw new Error('a feed that comes back is logged, not sent');
   console.log('deskAlerts: data feed stops passed');
 }
+
+// CORE BRAIN quality (2026-12-04): a withheld core dataset is an alerting state; a warn is not
+{
+  const { readStates } = await import('./deskAlerts.js');
+  const st = readStates({ core: { datasets: { oi: { status: 'fail', issues: [{ key: 'GOLD', status: 'fail', why: 'price not finite' }] }, curve: { status: 'warn', issues: [] } } } });
+  if (st['core:oi']?.state !== 'withheld' || !st['core:oi'].alert || !/GOLD: price not finite/.test(st['core:oi'].text)) throw new Error('core withheld state');
+  if (st['core:curve']?.alert !== false) throw new Error('a core warn is not an alert');
+  console.log('  ok  core quality: withheld is an alert, warn is not');
+}

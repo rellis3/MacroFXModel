@@ -105,6 +105,9 @@ export function mountHelixMemory(app, deps) {
     for (let i = 0; i < YAHOO_TICKERS.length; i += 4) await Promise.all(YAHOO_TICKERS.slice(i, i + 4).map(async t => { S.yahoo[t] = await yahoo(t); }));
     if (!vixCache.pts || now() - vixCache.at > 3 * 3600e3) { try { vixCache = { at: now(), pts: cboeDaily ? (await cboeDaily('VIX')).slice(-60) : null }; } catch (e) { vixCache = { at: now(), pts: vixCache.pts }; } }
     S.cboe.VIX = vixCache.pts;
+    // CORE BRAIN quality gate (2026-12-04): each source dataset's per-item verdict; a fact whose item the core withholds is not spoken (helixFactCheckCore coreWithheld)
+    S.core = {};
+    for (const ds of ['macro-series', 'cb-pricing', 'yield-2y']) { try { const j = await selfJson(`/api/core/${ds}`); if (j?.quality?.byKey) S.core[ds] = j.quality.byKey; } catch (e) { /* no verdict held: no gate */ } }
     return S;
   }
   const drillKeys = Object.values(MARKET_SECOND).map(m => m.drill).join(',');

@@ -194,10 +194,24 @@ export function withinTol(kind, a, b) {
   const lim = Math.max(t.abs ?? 0, (t.rel ?? 0) * Math.abs(b));
   return { ok: Math.abs(a - b) <= lim + 1e-9, diff: r4(a - b), lim: r4(lim) };
 }
+// CORE BRAIN quality gate (2026-12-04): the core dataset item each fact's number comes from. When the core WITHHOLDS that item (its quality check failed: an
+// impossible value, a units fault, a dead series) the fact is not spoken, whatever the second source says. S.core = { dataset: quality.byKey } (pass | warn | fail).
+export const CORE_ITEM = {
+  us_yield: f => [['macro-series', `us${f.key}`]], us_curve: () => [['macro-series', 'us2y'], ['macro-series', 'us10y']], vix: () => [['macro-series', 'vix']],
+  hy_oas: () => [['macro-series', 'hy']], fed_path: () => [['cb-pricing', 'USD']], g10_2y: f => [['yield-2y', String(f.key ?? '').toUpperCase()]],
+};
+/** 'dataset item' when the core withholds the fact's item, else null (no core verdict held = no gate). */
+export function coreWithheld(f, core) {
+  const m = CORE_ITEM[f?.kind]; if (!m || !core) return null;
+  for (const [ds, k] of m(f)) if (core[ds]?.[k] === 'fail') return `${ds} ${k}`;
+  return null;
+}
 /** One fact against its second source: { ...fact, outcome, second, secondSrc, diff, tol, why, feed }. */
 export function checkFact(f, S = {}) {
   const K = FACT_KINDS[f?.kind]; if (!K) return null;
   const base = { ...f, feed: K.feed };
+  const held = coreWithheld(f, S.core);
+  if (held) return { ...base, outcome: 'disagrees', second: null, secondSrc: 'core quality check', why: `the core withholds ${held} (its quality check failed): not spoken` };
   const s = secondValue(f, S);
   if (s.single) return { ...base, outcome: 'single-source', why: s.single };
   if (s.none) return { ...base, outcome: 'no second source', why: s.none };
