@@ -849,6 +849,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>A correlation or a regression slope is a summary of one sample. Here is where that summary stops describing the next sample. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: The relationship is stable.</span><span class="tl-breaks-real">In practice: For two decades US stocks and bonds tended to move in opposite directions, which is why bonds hedged equity portfolios. In 2022 both fell together: the S&amp;P 500 lost about 19% and the Bloomberg US Aggregate bond index about 13%, as inflation drove both.</span><span class="tl-breaks-so">So: Measure correlation on rolling windows and ask what regime produced it before you rely on it.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: A high R² on trending data means a real link.</span><span class="tl-breaks-real">In practice: Regress one random walk on another, independent one and you routinely get a "significant" slope and a high R². Granger and Newbold showed this in 1974: the result is spurious.</span><span class="tl-breaks-so">So: Test for stationarity first. Regress changes, not levels, unless the series are cointegrated.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: One number captures the relationship.</span><span class="tl-breaks-real">In practice: Anscombe's quartet is four data sets with the same means, variances, correlation and regression line, and completely different shapes: one is curved, one is a straight line with one outlier.</span><span class="tl-breaks-so">So: Always plot the scatter before quoting the number.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Granger &amp; Newbold (1974), "Spurious regressions in econometrics", <em>Journal of Econometrics</em>; Anscombe (1973), "Graphs in Statistical Analysis", <em>The American Statistician</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why does \(R^2 = r^2\) hold for simple linear regression (one predictor), and why does that identity break once a second predictor is added?</summary>

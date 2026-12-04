@@ -22,6 +22,17 @@
     document.head.appendChild(s);
   } catch (e) {}
 })();
+// "Before this lesson" prerequisite check (assets/prereq.js): full lessons only. Pages that need
+// window.TLPrereq without the box (tree.html, practice.html) load prereq.js themselves.
+(function () {
+  try {
+    var p = location.pathname;
+    if (window.TLPrereq || !/\/theory-lab\/lessons\/[^\/]+$/.test(p) || /-micro(\.html?)?$/i.test(p)) return;
+    var me = document.currentScript; if (!me || !me.src) return;
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'prereq.js?v=1');
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
 // The lesson format switch and tools sidebar (assets/lessonfmt.js): full Theory Lab lessons only, not the -micro decks.
 (function () {
   try {

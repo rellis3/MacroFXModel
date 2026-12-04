@@ -966,6 +966,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>A cointegration test describes the past. This is how the spread stops reverting. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: The long-run relationship holds in future.</span><span class="tl-breaks-real">In practice: Relationships break when the economics behind them change: a merger, a change of index rules, a central bank decision. The test only tells you the spread reverted in the sample you tested.</span><span class="tl-breaks-so">So: Write down why the two series should be tied together. Re-test on rolling windows, and set a stop for when the relationship breaks.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: Your trade is independent of everyone else's.</span><span class="tl-breaks-real">In practice: In August 2007 many quant equity market-neutral funds held similar positions. When some cut them at once, the spreads widened together and the funds lost heavily over a few days (Khandani &amp; Lo, 2007).</span><span class="tl-breaks-so">So: Ask who else is likely to hold the same trade. Crowded spreads can widen together, against all of you at once.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: The test result is reliable.</span><span class="tl-breaks-real">In practice: Engle-Granger tests have low power in short samples, and screening many pairs guarantees some false "cointegrated" results by chance.</span><span class="tl-breaks-so">So: Correct for the number of pairs you screened, and keep data back to confirm the result.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Khandani &amp; Lo (2007), "What Happened to the Quants in August 2007?", <em>Journal of Investment Management</em>; Engle &amp; Granger (1987), "Co-integration and Error Correction", <em>Econometrica</em>.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. Why can two completely unrelated random walks show a high R² when you regress one on the other in levels?</summary>

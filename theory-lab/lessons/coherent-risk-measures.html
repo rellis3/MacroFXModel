@@ -670,6 +670,17 @@
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2 id="where-it-breaks">Where it breaks</h2>
+  <div class="tl-breaks">
+    <p>VaR answers a narrow question. These are the ways that narrow answer has misled. Knowing a result is the first step. Knowing where it fails is what mastery looks like.</p>
+    <ul class="tl-breaks-list">
+      <li><span class="tl-breaks-assume">Assumes: Losses beyond the threshold do not matter.</span><span class="tl-breaks-real">In practice: VaR says how often you lose more than a given amount, not how much you lose when you do. Two books with the same 99% VaR can have very different worst days.</span><span class="tl-breaks-so">So: Report Expected Shortfall next to VaR. The Basel market-risk rules (FRTB, 2016) replaced 99% VaR with 97.5% Expected Shortfall for this reason.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: The past window covers the risks.</span><span class="tl-breaks-real">In practice: In August 2007 Goldman Sachs' CFO said the firm had seen "25-standard deviation moves, several days in a row". The models were calibrated on a calm window.</span><span class="tl-breaks-so">So: Run stressed VaR on a crisis window, and reverse stress tests that start from the loss you cannot survive.</span></li>
+      <li><span class="tl-breaks-assume">Assumes: The model is a neutral measurement.</span><span class="tl-breaks-real">In practice: In January 2012 a new VaR model roughly halved the reported risk of JPMorgan's CIO credit book (the London Whale episode, covered above).</span><span class="tl-breaks-so">So: Treat a sudden change in measured risk with no change in positions as a red flag.</span></li>
+    </ul>
+    <p class="tl-breaks-src">Sources: Basel Committee on Banking Supervision (2016), <em>Minimum capital requirements for market risk</em>; Financial Times, 13 August 2007.</p>
+  </div>
+
   <h2>Self-test</h2>
   <details class="tl-quiz">
     <summary>Q1. What, precisely, does \(\text{VaR}_{0.99}(L)\) tell you, and what does it explicitly NOT tell you?</summary>
