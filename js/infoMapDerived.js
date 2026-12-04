@@ -1188,7 +1188,7 @@ export const DERIVED = {
     {
      "file": "fed-path.html",
      "exists": true,
-     "lastModified": "2026-10-29",
+     "lastModified": "2026-12-03",
      "hub": [
       "macro"
      ]
@@ -1293,6 +1293,7 @@ export const DERIVED = {
      "js/terminal/ccyCardCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/factorScorecardCore.js",
+     "js/terminal/fedPathYieldsView.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/macroSubtabs.js",
@@ -3056,7 +3057,7 @@ export const DERIVED = {
     {
      "file": "cot-extremes.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-03",
      "hub": [
       "macro"
      ]
@@ -4775,7 +4776,6 @@ export const DERIVED = {
    ],
    "names": {
     "terminal": [
-     "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/paperBoardsView.js",
      "js/terminal/terminalTabs.js"
@@ -5805,5 +5805,5 @@ export const DERIVED = {
  "unclassified": [],
  "rootPageCount": 275,
  "packFeeds": 115,
- "generatedAt": "2026-12-03"
+ "generatedAt": "2026-12-04"
 };
