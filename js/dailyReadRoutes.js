@@ -11,7 +11,7 @@
 import { DAILY_READ_KV, TAGS, EXPECT_P75, setupRow, scoreRow, tally, pickLesson, auditUsable } from './dailyReadCore.js';
 import { INSTRUMENTS as PAPER_INSTRUMENTS } from './paperRecordCore.js';
 import { PAPER_KV } from './paperRecordRoutes.js';
-import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const KEEP_DAYS = 400, SCORE_LOOKBACK = 12, RETRY_MS = 60 * 60e3;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -52,7 +52,7 @@ export function createDailyRead({ kv, log = console }) {
   async function scoreDay(store, date) {
     if (store.days[date]?.score || store.days[date]?.skipped) return false;
     if (Date.now() - (tried.get(date) ?? 0) < RETRY_MS) return false;
-    const [sess, fc] = [parse(await kv.get(`vol_session_${date}`)), parse(await kv.get(`vol_forecast_${date}`))];
+    const [sess, fc] = [await readVolSession(kv, date), await readVolDay(kv, date)];
     if (!sess?.instruments || !fc?.instruments) { tried.set(date, Date.now()); return false; }
     // The 22:00 UTC audit is taken ~45 min before the London session ends (complete:false). Wait for the final
     // audit the scheduler takes after London midnight (late_audit), unless the session is long gone without one.

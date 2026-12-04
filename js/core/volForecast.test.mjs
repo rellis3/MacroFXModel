@@ -34,4 +34,15 @@ const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return 
 assert.equal((await VF.readLatest(fake(JSON.stringify(fc())))).session_date, '2026-12-04');
 await assert.rejects(VF.readLatest(fake(new Error('down'))));   // throws, as the readers' own read did
 assert.equal((await VF.readLatest(fake(JSON.stringify({ data: fc() })))).session_date, '2026-12-04');
+// the dated reads: same parse, keyed by date, kvSafe swallows only the KV failure
+{
+  const store = { 'vol_forecast_2026-12-03': JSON.stringify(fc()), 'vol_session_2026-12-03': JSON.stringify({ data: { audited_at: 'x' } }) };
+  const kv = { get: async k => (k === 'vol_forecast_2026-12-05' ? Promise.reject(new Error('down')) : k === 'vol_session_bad' ? '{bad' : store[k] ?? null) };
+  assert.equal((await VF.readDay(kv, '2026-12-03')).session_date, '2026-12-04');
+  assert.deepEqual(await VF.readSession(kv, '2026-12-03'), { audited_at: 'x' });
+  assert.equal(await VF.readDay(kv, '2026-12-04'), null);
+  await assert.rejects(VF.readDay(kv, '2026-12-05'));
+  assert.equal(await VF.readDay(kv, '2026-12-05', { kvSafe: true }), null);
+  await assert.rejects(VF.readSession(kv, 'bad', { kvSafe: true }));
+}
 console.log('core vol-forecast: ok');

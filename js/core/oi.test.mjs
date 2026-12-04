@@ -42,4 +42,10 @@ assert.equal(moved.summary.differ, 0); assert.equal(moved.summary.missing, 1);
 const fake = map => ({ get: async k => { const v = map[k]; if (v instanceof Error) throw v; return v ?? null; } });
 assert.deepEqual(await OI.readStores(fake({ oi_store: JSON.stringify({ data: { X: 1 } }), oi_store_cmdty: JSON.stringify({ Y: 2 }) })), { store: { X: 1 }, cmdty: { Y: 2 } });
 assert.deepEqual(await OI.readStores(fake({ oi_store: new Error('down') })), { store: null, cmdty: null });
+// readKey: only the OI keys; kvSafe swallows only the KV failure
+await assert.rejects(OI.readKey(fake({}), 'other_key'));
+assert.deepEqual(await OI.readKey(fake({ oi_history: JSON.stringify({ data: { EURUSD: [1] } }) }), 'oi_history'), { EURUSD: [1] });
+assert.equal(await OI.readKey(fake({ oi_history: new Error('down') }), 'oi_history', { kvSafe: true }), null);
+await assert.rejects(OI.readKey(fake({ oi_history: new Error('down') }), 'oi_history'));
+await assert.rejects(OI.readKey(fake({ oi_store_cmdty: '{bad' }), 'oi_store_cmdty', { kvSafe: true }));
 console.log('core oi: ok');

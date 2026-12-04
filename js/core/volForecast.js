@@ -30,6 +30,12 @@ const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' 
 
 /** Layer 0 -> core: the one read of the latest forecast, parsed exactly as the readers did (a KV or JSON error throws, as theirs did). */
 export async function readLatest(kv) { return parse(await kv.get(LATEST_KV)); }
+/** The dated forecast (KV vol_forecast_<date>) and the session audit (KV vol_session_<date>), the same parse rule; kvSafe: a failed KV read is null
+ *  (the readers' own .catch(() => null)), bad JSON still throws. */
+export const dayKey = date => `vol_forecast_${date}`, sessionKey = date => `vol_session_${date}`;
+const getK = (kv, k, kvSafe) => (kvSafe ? kv.get(k).catch(() => null) : kv.get(k));
+export async function readDay(kv, date, { kvSafe = false } = {}) { return parse(await getK(kv, dayKey(date), kvSafe)); }
+export async function readSession(kv, date, { kvSafe = false } = {}) { return parse(await getK(kv, sessionKey(date), kvSafe)); }
 
 export const FIELDS = ['vol_annual', 'vol_pct', 'vol_vov', 'hl_median', 'hl_75', 'oc_median', 'oc_75', 'oh_median', 'oh_75', 'ol_median', 'ol_75',
   'hl_5d', 'hl_5d_75', 'hl_20d', 'hl_20d_75', 'news_mult', 'drift_d'];

@@ -43,7 +43,7 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
-import { readStore as _coreOiRead } from './js/core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
+import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -2904,8 +2904,7 @@ async function _injectServerContext(pair, s) {
   // not just today's static levels. Absent on the first day (no prior) — prompt tolerates it.
   if (s.oi && !s.oiChange) {
     try {
-      const raw = await kv.get('oi_history').catch(() => null);
-      const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
       const norm = x => String(x).toLowerCase().replace(/[\/_\s]/g, '');
       const pk = Object.keys(hist).find(k => norm(k) === norm(pair) || norm(k) === norm(_forecastKeyForPair(pair) || pair));
       const perPair = pk ? hist[pk] : null;
@@ -2961,8 +2960,7 @@ async function _injectServerContext(pair, s) {
         const rolloff = rolloffSummary(inst.termStructure);
         let drift = null;
         try {
-          const hraw = await kv.get('oi_history').catch(() => null);
-          const hist = hraw ? (JSON.parse(hraw).data ?? JSON.parse(hraw)) : {};
+          const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
           const hk = Object.keys(hist).find(k => norm(k) === norm(pair) || norm(k) === norm(_forecastKeyForPair(pair) || pair));
           const per = hk ? hist[hk] : null;
           if (per) drift = flipDrift(Object.keys(per).sort().slice(-10).map(dt => ({ date: dt, flip: per[dt]?.gammaFlip, spot: per[dt]?.spot })));
@@ -16178,8 +16176,7 @@ app.get('/api/oi-reachability', async (req, res) => {
     // Commodities live in their own key (oi_store_cmdty) — look there when the pair is one.
     const _cm = Object.keys(_OI_SPEC).find(k => norm(k) === norm(pair));
     if (_cm) {
-      const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-      Object.assign(store, rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {});
+      Object.assign(store, (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {});
     }
     const key = Object.keys(store).find(k => norm(k) === norm(pair));
     const inst = key ? store[key] : null;
@@ -21075,9 +21072,8 @@ app.get('/api/cog-rep/oi-signal-check', async (req, res) => {
   if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
   try {
     const pairQ = req.query.pair || 'NAS100';
-    const raw = await kv.get('oi_history').catch(() => null);
-    if (!raw) return res.json({ ok: false, error: 'oi_history empty — nothing archived yet' });
-    const hist = JSON.parse(raw).data ?? JSON.parse(raw);
+    const hist = await _coreOiReadKey(kv, 'oi_history', { kvSafe: true });
+    if (!hist) return res.json({ ok: false, error: 'oi_history empty — nothing archived yet' });
     const norm = x => String(x).toLowerCase().replace(/[\/_\s]/g, '');
     const key = Object.keys(hist).find(k => norm(k) === norm(pairQ));
     if (!key) return res.json({ ok: false, error: `no archive for ${pairQ}`, available: Object.keys(hist) });
@@ -27456,8 +27452,7 @@ setTimeout(_snapshotOIHistory, 50_000);
 // single `oiDeltas` brick — no client re-implementation.
 app.get('/api/oi-history', async (req, res) => {
   try {
-    const raw = await kv.get('oi_history').catch(() => null);
-    const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
     const norm = s => String(s).toLowerCase().replace(/[/_]/g, '');
     const latestDelta = (perPair) => {
       const dates = Object.keys(perPair).sort();
@@ -27498,8 +27493,7 @@ app.get('/api/options-history', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const data = await _mbCached('optionshistory', 1, async () => {
-      const raw = await kv.get('oi_history').catch(() => null);
-      const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+      const hist = (await _coreOiReadKey(kv, 'oi_history', { kvSafe: true })) ?? {};
       const wk = d => ![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay());
       const markets = {};
       for (const [pair, per] of Object.entries(hist)) {
@@ -34168,8 +34162,7 @@ app.get('/api/oi-profile/export', async (req, res) => {
     const wantRaw = String(req.query.pair || '').split(',').map(s => s.trim()).filter(Boolean);
     const wantCore = (wantRaw[0] || '').toLowerCase() === 'core';   // pair=core: FX + gold + indices, no commodities (all other pair= values behave as before)
     if (!wantCore) {
-      const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-      const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+      const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
       for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     }
     const windowSig = Math.min(5, Math.max(1.5, parseFloat(req.query.window) || 3));   // ±N one-day σ around price
@@ -34254,8 +34247,7 @@ app.get('/api/oi-tiers/export', async (req, res) => {
   try {
     if (!forecastState.ohlcCache || !Object.keys(forecastState.ohlcCache).length) { try { await ensureOhlcCache(); } catch { /* CZ legs just absent */ } }
     const store = (await _coreOiRead(kv, { kvSafe: true })) ?? {};
-    const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-    const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+    const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
     for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
     const terms = String(req.query.terms || '') === 'futures' ? 'futures' : 'spot';
     const mode = String(req.query.mode || '') === 'today' ? 'today' : 'full';
@@ -34373,8 +34365,7 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
       // Commodities (oi_store_cmdty, the secondary pull) join the export; the indicator
       // draws each block only on its own chart (XAGUSD, CORNUSD, ...). `?cmdty=0` leaves them out.
       if (String(req.query.cmdty || '') !== '0') {
-        const rawC = await kv.get('oi_store_cmdty').catch(() => null);
-        const cm = rawC ? (JSON.parse(rawC).data ?? JSON.parse(rawC)) : {};
+        const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};
         for (const [k, v] of Object.entries(cm || {})) if (!(k in store)) store[k] = v;
       }
       // '?src=cboe' (the export's Cboe tick): the index pairs take their walls / max pain /
@@ -48232,8 +48223,7 @@ async function _archiveDaily() {
     try { const d = await _swingMapData(inst); if (d.ok) out.swingWalks++; } catch (e) { out.failed.push(`swing walk ${inst}: ${e.message}`); }
   }
   try {
-    const raw = await kv.get('oi_history');
-    const hist = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+    const hist = (await _coreOiReadKey(kv, 'oi_history')) ?? {};
     const byDay = {};
     for (const [pair, days] of Object.entries(hist)) for (const [d, v] of Object.entries(days ?? {})) (byDay[d] ??= {})[pair] = v;
     out.oiSummary = (await _archive.backfill('oi_summary', Object.keys(byDay).sort(), async d => byDay[d])).length;

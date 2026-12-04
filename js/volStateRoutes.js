@@ -12,7 +12,7 @@ import { paramsFor } from './forecastLadder.js';
 import { SIGMA_ESTIMATORS } from './forecastSigma.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
 import { INSTRUMENTS as FC_INSTRUMENTS } from './volForecastScheduler.js';
-import { readLatest as readLatestForecast } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
 
 const TTL_MS = 10 * 60e3;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -43,7 +43,7 @@ export function createVolState({ kv, getHmmStore = async () => null, hmmKeys = {
 
   async function audited(date) {
     if (auditCache.has(date)) return auditCache.get(date);
-    const [sess, fc] = [parse(await kv.get(`vol_session_${date}`)), parse(await kv.get(`vol_forecast_${date}`))];
+    const [sess, fc] = [await readVolSession(kv, date), await readVolDay(kv, date)];
     const v = { sess, fc };
     if (sess?.instruments) auditCache.set(date, v);
     if (auditCache.size > 120) auditCache.delete(auditCache.keys().next().value);
