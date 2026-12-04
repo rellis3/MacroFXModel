@@ -8,6 +8,7 @@
 //   3. Re-score every unfinished trade; a trade is final once its London day is over (or every variant has hit).
 // Storage: KV `paper_record_v1` = { days: { 'YYYY-MM-DD': { flags, flagsAt, trades: [...] , notes: [] } }, log: [] }.
 // No orders, no bots, no alerts.
+import { readStore as readOiStore } from './core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse)
 import { v4Days, nyCloseDailyBars } from './voteAtlasV4Lines.js';
 import { constantMaturityIV } from './ivMetrics.js';
 import { assetClassFor } from './forecastAnalyserStore.js';
@@ -89,7 +90,7 @@ export function createPaperRecord({ kv, getFastLive, liveCache, fetchImpl = fetc
   // on 2026-10-28 the single pass left 8 of 11 unflagged and they could not trade the next day.
   async function setFlags(store, forDate, only = null) {
     let oiStore = null;
-    try { const raw = await kv.get('oi_store'); if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; } } catch {}
+    try { const p = await readOiStore(kv); if (p) oiStore = p; } catch {}
     const cboe = {}, flags = only ? { ...store.days[forDate].flags } : {};
     for (const inst of INSTRUMENTS) {
       if (only && !only.includes(inst.key)) continue;

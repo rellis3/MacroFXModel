@@ -43,6 +43,7 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
+import { readStore as _coreOiRead } from './js/core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse, same errors)
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
 import { buildInfo as _buildInfo } from './js/buildInfo.js';
@@ -30914,7 +30915,7 @@ async function _cboeSnapshotTick() {
   if (Date.now() - _cboeSnapLastMs < 2 * 60 * 60_000) return;
   _cboeSnapLastMs = Date.now();
   let cme = {};
-  try { const raw = await kv.get('oi_store'); cme = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {}; } catch { cme = {}; }
+  try { cme = (await _coreOiRead(kv)) ?? {}; } catch { cme = {}; }
   let book = {};
   try { const raw = await kv.get(_CBOE_SNAP_KEY); book = raw ? (JSON.parse(raw).data ?? {}) : {}; } catch { book = {}; }
   const day = now.toISOString().slice(0, 10);
@@ -31246,7 +31247,7 @@ async function _buildHedgingSummary() {
     } catch (e) { out.push({ pair: m.pair, name: m.name, error: e.message }); }
   }
   let store = {};
-  try { const raw = await kv.get('oi_store'); if (raw) { const j = JSON.parse(raw); store = j.data ?? j; } } catch { store = {}; }
+  try { const j = await _coreOiRead(kv); if (j) store = j; } catch { store = {}; }
   for (const m of _HS_CME) {
     try {
       const e = store[m.key];
@@ -33432,7 +33433,7 @@ app.get('/api/vol-forecast/ivadj-ladder/json', async (_req, res) => {
   try {
     const ohlc = await ensureLadderOhlcCache();   // OANDA bars for the cash indices (DATA_SPEC fault 2)
     let oiStore = {};
-    try { const raw = await kv.get('oi_store'); if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; } } catch { /* FX falls back */ }
+    try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* FX falls back */ }
     const { instruments, adjusted, skipped } = buildIvAdjInstruments(forecastState.latest, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), await _ivAdjCboeLatest());
     res.json({ ok: true, session_date: forecastState.latest.session_date,
                instruments: Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder])), adjusted, skipped });
@@ -33453,7 +33454,7 @@ app.get('/api/vol-forecast/ivadj-ladder/json', async (_req, res) => {
 async function _persistIvByName(ohlc) {
   try {
     let oiStore = {};
-    try { const raw = await kv.get('oi_store'); if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; } } catch { /* no OI -> FX falls back */ }
+    try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* no OI -> FX falls back */ }
     // Never block on a CBOE re-download (5 files, 25 s timeout each): use the last closes and refresh in the background.
     const stale = !_ivAdjCboe.v || Date.now() - _ivAdjCboe.at > 6 * 3600_000;
     const cboe = _ivAdjCboe.v ?? await _ivAdjCboeLatest();
@@ -33541,7 +33542,7 @@ async function _fcardTick() {
   if (L.session_date === now.date && now.hour >= 7 && !store.snap[now.date]) {
     const ohlc = await ensureOhlcCache();
     let oiStore = {};
-    try { const raw = await kv.get('oi_store'); if (raw) { const p = JSON.parse(raw); oiStore = p.data ?? p; } } catch { /* no OI -> FX arms skipped */ }
+    try { const p = await _coreOiRead(kv); if (p) oiStore = p; } catch { /* no OI -> FX arms skipped */ }
     const { instruments, adjusted } = buildIvAdjInstruments(L, ohlc, oiStore, VOL_INSTRUMENTS, Date.now(), await _ivAdjCboeLatest());
     store.snap[now.date] = Object.fromEntries(adjusted.map(a => [a.name, instruments[a.name].ladder]));
     dirty = true;

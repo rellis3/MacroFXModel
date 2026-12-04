@@ -41,6 +41,14 @@ export async function readStores(kv, { cmdty = true } = {}) {
   return { store: parse(a), cmdty: parse(b) };
 }
 
+/** The readers' own read of the main store, kept exactly: null when empty, else JSON then .data ?? p; a KV or JSON error throws (each reader's own try decides). */
+export async function readStore(kv) {
+  const raw = await kv.get(STORE_KV);
+  if (!raw) return null;
+  const p = JSON.parse(raw);
+  return p.data ?? p;
+}
+
 /** One market's fields, copied unchanged from the store row. */
 export function marketOf(key, v) {
   return {
