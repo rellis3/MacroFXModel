@@ -44230,7 +44230,7 @@ async function _restoreVolatilityV2Config() {
 async function _fetchVolLevelCandles(sym, gran = 'M5', count = 150) {
   if (!process.env.OANDA_KEY) return null;
   const instrument = _liqGateOandaSym(sym.replace('/', '_'));
-  const cacheKey   = `vlcandles_${gran}_${instrument}`;
+  const cacheKey   = count === 150 ? `vlcandles_${gran}_${instrument}` : `vlcandles_${gran}_${count}_${instrument}`;   // the count in the key: a 300-bar session pull must not be served a 150-bar cache
   const cached     = _m5SrvCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < 45_000) return cached.data;
   try {
@@ -44356,8 +44356,11 @@ async function checkVolLevelAlertsNow() {
     // input is unavailable the alert simply omits that part.
     let dispersion = null;
     try {
+      // session high/low since 00:00 London: 300 M5 bars (25h). The 150 used for the level check cover ~12.5h, so after ~12:30 London the
+      // early-Asia bars fell out and the range used was understated (found 2026-12-04, core session-reference map).
+      const sessAll = await _fetchVolLevelCandles(sym, 'M5', 300).catch(() => null);
       const sessOpenSec = _btLondonMidnightSec(new Date(now));
-      const sessBars = Array.isArray(bars) ? bars.filter(b => b.t >= sessOpenSec) : [];
+      const sessBars = Array.isArray(sessAll) ? sessAll.filter(b => b.t >= sessOpenSec) : [];
       let sessionHigh = null, sessionLow = null;
       if (sessBars.length) {
         sessionHigh = Math.max(...sessBars.map(b => b.high));
@@ -44434,8 +44437,11 @@ app.get('/api/vol-forecast/level-alerts/preview', async (req, res) => {
       const bars = await _fetchVolLevelCandles(sym);
       let dispersion = null;
       try {
+        // session high/low since 00:00 London: 300 M5 bars (25h). The 150 used for the level check cover ~12.5h, so after ~12:30 London the
+        // early-Asia bars fell out and the range used was understated (found 2026-12-04, core session-reference map).
+        const sessAll = await _fetchVolLevelCandles(sym, 'M5', 300).catch(() => null);
         const sessOpenSec = _btLondonMidnightSec(new Date());
-        const sessBars = Array.isArray(bars) ? bars.filter(b => b.t >= sessOpenSec) : [];
+        const sessBars = Array.isArray(sessAll) ? sessAll.filter(b => b.t >= sessOpenSec) : [];
         let sessionHigh = null, sessionLow = null;
         if (sessBars.length) { sessionHigh = Math.max(...sessBars.map(b => b.high)); sessionLow = Math.min(...sessBars.map(b => b.low)); }
         const regime = await _volLevelDailyRegime(sym, inst.ac ?? 'fx', brief.session_date);
