@@ -278,6 +278,7 @@ import { reflectionSections as _dsReflectSections, memoryFeed as _dsMemoryFeed, 
 import { scoreRunDay as _ascScoreRunDay, compactDay as _ascCompact, upsertDay as _ascUpsert, scorecard as _ascCard, trackRecordSections as _ascSections, trackRecordText as _ascText } from './js/analystScorecard.js';
 import { validateReflection as _dsValidateReflection, validateNewsletterIssue as _dsValidateIssue, validateSessionUpdate as _duValidate } from './js/deskSchemas.js';
 import { SLOTS as _DU_SLOTS, slotMs as _duSlotMs, marketSince as _duMarketSince, marketText as _duMarketText, liveView as _duLiveView, scoreUpdates as _duScoreUpdates } from './js/deskUpdate.js';
+import { TRACK_VERSION as _SW_VERSION, decisionTimes as _swTimes, replay as _swReplay, summarise as _swSummarise, byInstrument as _swByInst } from './js/deskSwingTrack.js';
 import { sliceFeed as _deskSliceFeed } from './js/deskSlices.js';
 import { paperDay as _dppDay, cardsAsTheDayWent as _dppAsTheDayWent, runningTotal as _dppTotal, dayComplete as _dppComplete, pipOf as _dppPipOf, PAPER_VERSION as _DPP_VERSION, PAPER_LABEL as _DPP_LABEL } from './js/deskPaperTrades.js';
 import { assess as _dqAssess, afterRun as _dqAfterRun } from './js/deskDataQuality.js';
@@ -9615,18 +9616,88 @@ app.get('/api/desk-quality', async (req, res) => {
 app.get('/api/desk-update', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : _dpLondonDate(Date.now());
+    // no date: the book on show (the latest run), not the London date. Between midnight and the next morning book the
+    // terminal still shows yesterday's book, and before 2026-12-04 it then read today's (empty) updates and dropped the
+    // 08:05 / 14:35 / evening changes: the cards reverted to the morning book overnight.
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : (_drLatest?.date ?? (await _drLoadIndex()).at(-1)?.date ?? _dpLondonDate(Date.now()));
     const updates = await _duLoad(date), run = await _dsRunFor(date);
     res.json({ ok: true, date, slots: updates.slots ?? {}, live: run?.head?.ok ? _duLiveView(run.head.book, updates) : null, job: _duJob });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
-// POST /api/desk-update/run?slot=london|ny: run a session update now (any time after its slot opens)
+// POST /api/desk-update/run?slot=london|ny|evening: run a session update now (any time after its slot opens)
 app.post('/api/desk-update/run', (req, res) => {
-  const slot = req.query.slot === 'ny' ? 'ny' : 'london', date = _dpLondonDate(Date.now());
+  const slot = Object.hasOwn(_DU_SLOTS, String(req.query.slot)) ? String(req.query.slot) : 'london', date = _dpLondonDate(Date.now());
   if (Date.now() < _duSlotMs(date, slot)) return res.status(409).json({ ok: false, error: `the ${_DU_SLOTS[slot].label} update opens at ${_DU_SLOTS[slot].hh}:${String(_DU_SLOTS[slot].mm).padStart(2, '0')} London` });
   const job = _duStart(slot, date);
   if (!job) return res.status(409).json({ ok: false, error: 'an update is already running', job: _duJob });
   res.status(202).json({ ok: true, job });
+});
+// GET /api/desk-swing-track: the desk's call traded from midnight London and held while it keeps its side, closed when the
+// side changes (owner 2026-12-03; js/deskSwingTrack.js). Rebuilt on request from the stored books (the copy the terminal
+// shows, _dsRunFor) and session updates, both written at the time, and OANDA hourly bid/ask bars: nothing is stored and
+// nothing can be edited after the fact. Books are read one at a time and cut to rating + levels (a full run is large).
+// Cached 30 minutes. ?from=YYYY-MM-DD starts later (default: the first stored book). Description, not a pre-registered test.
+const _swBooks = new Map();   // date -> compact book; past days only (a re-run can still replace today's)
+let _swCache = null, _swBusy = null;
+async function _swFetchH1(sym, fromMs) {
+  const base = _oandaBaseMe(), out = [];
+  for (let from = fromMs, pages = 0; pages < 6; pages++) {
+    const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
+      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) throw new Error(`OANDA H1 ${r.status}`);
+    const cs = ((await r.json()).candles ?? []).filter(c => c.mid);
+    for (const c of cs) out.push({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c, sp: c.ask && c.bid ? _swR6(+c.ask.o - +c.bid.o) : null });
+    if (cs.length < 5000) break;
+    from = Date.parse(cs.at(-1).time) + 36e5;
+  }
+  return out;
+}
+const _swR6 = x => +x.toFixed(6);
+async function _swCompute(from) {
+  const idx = await _drLoadIndex(), today = _dpLondonDate(Date.now()), books = [], updates = {};
+  for (const r of idx) {
+    let b = r.date < today ? _swBooks.get(r.date) : null;
+    if (!b) {
+      const run = await _dsRunFor(r.date);
+      if (!run?.head?.ok) continue;
+      b = { date: run.date, finishedAt: run.finishedAt, instruments: Object.fromEntries(Object.entries(run.head.book.instruments ?? {}).map(([n, c]) => [n, { rating: c.rating, size: c.size ?? null, levels: c.levels ?? null }])) };
+      if (r.date < today) _swBooks.set(r.date, b);
+    }
+    books.push(b);
+    const u = await _duLoad(r.date); if (Object.keys(u.slots ?? {}).length) updates[r.date] = { slots: u.slots };
+  }
+  if (!books.length) return { ok: false, error: 'no desk books yet' };
+  const start = from ?? books[0].date, times = _swTimes(start, today), insts = [...new Set(books.flatMap(b => Object.keys(b.instruments)))];
+  const bars = {}, barErr = {}, fromMs = (times[0]?.ms ?? Date.now()) - 36e5;
+  let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (next < insts.length) {
+      const n = insts[next++], sym = _dsOanda[n]; if (!sym) { barErr[n] = 'no OANDA symbol'; continue; }
+      try { bars[n] = await _swFetchH1(sym, fromMs); } catch (e) { barErr[n] = e.message; }
+    }
+  }));
+  const now = Date.now(), r = _swReplay({ books, updates, bars, times, nowMs: now });
+  const eveningSince = Object.entries(updates).filter(([, u]) => u.slots.evening).map(([d]) => d).sort()[0] ?? null;
+  return {
+    ok: true, version: _SW_VERSION, label: 'description, not a pre-registered test: the desk call held from midnight London until its side changes; no stop, no target',
+    rule: 'Each trading midnight (00:00 London; Monday acts on Friday\'s call) read the call standing then: the latest book with its session updates written before midnight. Open on a side, hold while the side stays, close when it changes or goes flat (and open the other way on a flip). Fills at the first hourly bar at or after midnight; costs = half the bid/ask spread at each end.',
+    from: start, asOf: new Date(now).toISOString(), books: books.length, eveningSince,
+    unit: 'u = the entry book\'s card unit (the morning p50 distance, about one normal day\'s move); percent of price as well',
+    total: _swSummarise(r.trades), open: r.open, trades: r.trades.slice().reverse(), byInstrument: _swByInst(r.trades, r.open),
+    decisions: r.decisions.slice().reverse(), gaps: r.gaps.slice(-60), barErrors: barErr,
+  };
+}
+app.get('/api/desk-swing-track', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from ?? '')) ? String(req.query.from) : null;
+    if (!process.env.OANDA_KEY) return res.status(503).json({ ok: false, error: 'OANDA_KEY not set' });
+    const key = `${from ?? ''}|${_dpLondonDate(Date.now())}`;
+    if (_swCache?.key === key && Date.now() - _swCache.at < 30 * 60_000) return res.json({ ..._swCache.body, cached: true });
+    if (_swBusy?.key !== key) { const p = _swCompute(from).then(b => { if (b.ok) _swCache = { key, at: Date.now(), body: b }; return b; }).finally(() => { if (_swBusy?.p === p) _swBusy = null; }); _swBusy = { key, p }; }
+    const body = await _swBusy.p;
+    res.status(body.ok ? 200 : 404).json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Every 5 min on weekdays: each slot once, within 90 minutes of its time, and only over a book written before it.
 svcInterval('deskUpdate', async () => {

@@ -1,6 +1,8 @@
 /**
  * Phase 5: session updates (plans/DESK_ANALYST_PIPELINE.md §9m). At the London open (08:05) and the New York open
- * (14:35) the desk re-reads what changed since the morning book and changes only the cards it must.
+ * (14:35) the desk re-reads what changed since the morning book and changes only the cards it must. Owner 2026-12-03:
+ * a third, evening slot after the US close (22:15) sets the call carried overnight into Asia and the next morning, the
+ * call the swing track (js/deskSwingTrack.js) acts on at midnight. It is not in the evening score (it comes after 21:00).
  *
  * The morning book is never edited: the pre-registered test (forge/DESK_ANALYST_PIPELINE_PREREG.md, amendment A2)
  * scores the book as written before 08:00. Updates are stored beside it, shown as the live view, and scored on their
@@ -11,7 +13,9 @@
  */
 import { cardDir, londonMs, unitOf } from './deskScore.js';
 
-export const SLOTS = { london: { hh: 8, mm: 5, label: 'London open' }, ny: { hh: 14, mm: 35, label: 'New York open' } };
+export const SLOTS = { london: { hh: 8, mm: 5, label: 'London open' }, ny: { hh: 14, mm: 35, label: 'New York open' }, evening: { hh: 22, mm: 15, label: 'Evening (after the US close)' } };
+/** The slots inside the scored day (before 21:00 London): the evening slot is judged by the swing track instead. */
+export const DAY_SLOTS = ['london', 'ny'];
 export const slotMs = (date, slot) => londonMs(date, SLOTS[slot].hh, SLOTS[slot].mm);
 const r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const LINES = ['p50', 'p75', 'p90'];
@@ -54,7 +58,7 @@ export function liveView(book, updates) {
 export function scoreUpdates(run, updates, barsByInst, date) {
   const cards = run?.head?.book?.instruments ?? {}, exitMs = londonMs(date, 21), out = {};
   const prev = Object.fromEntries(Object.entries(cards).map(([n, c]) => [n, c.rating])), prevSize = Object.fromEntries(Object.entries(cards).map(([n, c]) => [n, Number.isFinite(c.size) ? c.size : 1]));
-  for (const slot of Object.keys(SLOTS)) {
+  for (const slot of DAY_SLOTS) {
     const up = updates?.slots?.[slot]; if (!up?.changes?.length) continue;
     const from = Date.parse(up.at ?? '') || slotMs(date, slot), rows = [];
     for (const ch of up.changes) {
