@@ -93,6 +93,9 @@ export const ENGINES = {
   'data-health': E('/api/data-health', 6, 'Data health board (every source on its own cadence)', 24, false),
 };
 
+/** Never asked by the sweep (server.js _coreEngineSweep): routes that run a paid model call or need a login. The tap still checks them when a reader asks. */
+export const NO_SWEEP = new Set(['helix-bundle', 'helix-week', 'helix-week-ahead', 'helix-factcheck', 'helix-scorecard', 'news-channel']);
+
 export const QUALITY = [
   { id: 'built', what: 'the engine answered (no error, ok is not false)', fail: 'it returned an error or ok: false' },
   { id: 'cached-after-failure', what: 'the answer is fresh, not an older copy served after a failed rebuild', warn: 'an older copy (warning field set)' },
