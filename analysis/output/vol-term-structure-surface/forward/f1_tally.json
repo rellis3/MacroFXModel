@@ -1,0 +1,35 @@
+{
+ "as_of": "2026-12-02",
+ "forward_from": "2026-12-04",
+ "frozen_on": "2026-12-03",
+ "calm": {
+  "GOLD": {
+   "forward_days": 0,
+   "calm_days": 0,
+   "beyond_p50_base_pct": null,
+   "beyond_p50_layer_pct": null,
+   "calm_multiplier_hl_p50": null,
+   "rule": "pass if |layer - 50| < |base - 50| once calm_days >= 30",
+   "status": "waiting (need 30 calm days)"
+  },
+  "NQ": {
+   "forward_days": 0,
+   "calm_days": 0,
+   "beyond_p50_base_pct": null,
+   "beyond_p50_layer_pct": null,
+   "calm_multiplier_hl_p50": 1.1123,
+   "rule": "pass if |layer - 50| < |base - 50| once calm_days >= 30",
+   "status": "waiting (need 30 calm days)"
+  }
+ },
+ "i1": {
+  "NQ": {
+   "forward_days": 0,
+   "trades": 0,
+   "net_bp_per_trade": null,
+   "trades_list": [],
+   "rule": "pass if mean net > 0 after >= 120 trades",
+   "status": "waiting (need 120 trades)"
+  }
+ }
+}

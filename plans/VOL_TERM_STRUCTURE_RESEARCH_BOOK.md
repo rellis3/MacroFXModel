@@ -2149,3 +2149,56 @@ open, net of spread. Data 2017-03 → 2026-12-02, bid/ask seam with the forward 
 **Forward holdout (from 2026-12-04), pre-registered here:** (1) `calm` on HL p50 for gold and NQ: beyond-p50 nearer
 50% than the base on calm days; (2) I1 NQ L3 (`layers/i1/NQ.csv` `trade_L3`): mean net > 0 over the first 120 traded
 days. Nothing else is promoted. All layers default off.
+
+## 28. Forward scorer and the size-only trade (briefs, owner go 2026-12-04 "Yes")
+
+### F1 brief: the forward scorer (tool)
+- What: one command that brings the data to the last complete session and scores the two candidates pre-registered in
+  §27 on days from 2026-12-04 only, with the fits frozen as they stood on 2026-12-03 (nothing refitted).
+- Steps: `railway run python scripts/fetch_m1_forward.py --refetch` (OANDA, free) → `python scripts/extend_m1_cache.py`
+  → `node scripts/forecast_history/build.mjs` → `python scripts/vol-term-structure/f1_forward.py`.
+- Candidate 1 (`calm`, HL p50, gold and NQ): on calm-regime days, share beyond p50 with the layer vs the base; pass if
+  nearer 50% than the base once at least 30 calm days are in. Candidate 2 (I1 NQ `trade_L3`): mean net bp per trade,
+  pass if above 0 after 120 trades. Running tally in `forward/f1_tally.json` and a page card; no verdict before the counts.
+- Outcomes: either passes → the layer becomes a candidate to switch on (owner decides); fails → stays off, kept.
+
+### S1 brief: earning from size alone on calm days (market finding, exploratory)
+- Why: R1 says on calm days the day's range beats the HL p50 line 60%+ of the time on gold and NQ (the lines are too
+  narrow there). A trade that needs only "the range gets bigger", not a direction, could use it.
+- Rule ("range completion"): from the London-midnight open, a buy stop at open + b·σ and a sell stop at open − b·σ
+  (σ = the forecast's daily sigma), live 00:05-16:00 London. First fill wins. Target: the price that makes the day's
+  range equal the HL p50 line (long: day's low so far + HL p50; short: day's high so far − HL p50), fixed at the fill.
+  Stop: the other trigger, or 0.5σ / 1σ from entry. Out at 20:00 London at the last quote.
+- Grid: b 0.1 / 0.25 / 0.5 σ × stop (other trigger / 0.5σ / 1σ) = 9 designs, all kept.
+- Fills: real bid/ask (buy at the ask, sell at the bid, gaps fill at the open); pessimistic (both triggers in one
+  minute = filled and stopped; stop before target inside a minute) is the headline, optimistic shown beside it.
+- Cuts: calm vs normal vs high regime (regime known at yesterday's close) = the control; walk-forward choice of the
+  design on calm days (3 years before each 6-month block); bootstrap; halves 2018-22 / 2023-26.
+- Instruments: gold and NQ (where R1 is strongest), EURUSD and GBPUSD beside them.
+- Outcomes: positive net on calm days only, both halves, walk-forward > 0 → candidate for the forward holdout;
+  positive on all regimes alike → it is not the calm-day bias; negative → size alone at these lines does not pay.
+- Cost: local, about 20 minutes.
+
+### F1 outcome (built 2026-12-04). Tool
+- `f1_forward.py --freeze` stored the fits as they stood on 2026-12-03 (data to 2026-12-02) in
+  `forward/frozen_2026-12-03.json`; `f1_forward.py` scores days from 2026-12-04 with them and writes
+  `forward/f1_tally.json` (page card reads it). Nothing is refitted.
+- **Gold drops out of candidate 1:** gold had fewer than 60 calm-regime days in the 3 years to 2026-12-03, so its frozen
+  `calm` layer has no calm multiplier (it equals the base there). Candidate 1 runs on NQ only (HL p50 × 1.112 on calm days).
+- Smoke test on 2026-01 → 2026-12 (tool check only, those days are not forward): the scorer produces counts (NQ 19 calm
+  days, 40 I1 trades) and the frozen L3 prediction agrees in sign with the stored block prediction on 92% of days
+  (expected: the stored one comes from the 2026 block's own fit).
+- Run it after bringing the data up: fetch_m1_forward (railway run) → extend_m1_cache → forecast_history/build.mjs →
+  f1_forward.py. Status today: waiting (0 forward days).
+
+### S1 outcome (run 2026-12-04). Market finding, exploratory: **size alone does not pay with this bracket**
+`s1_calm_range.py`, `tables/s1_calm_range_<I>.json`; 2016-10 → 2026-12-03, real bid/ask, pessimistic fills headline
+(optimistic within 0.02R everywhere).
+- **Calm days are the worst days for it, not the best.** Gold b0.1 / other-trigger stop: −0.24R on calm days (range
+  −0.40 to −0.06) vs −0.04R on high-vol days; EURUSD and GBPUSD calm days negative in 8-9 of 9 designs. Walk-forward
+  design choice on calm days: gold −0.10R, NQ −0.02R, EURUSD −0.09R, GBPUSD −0.06R per trade; 3-5 blocks of 8-13 positive.
+- Reading (ours): on calm days the range does end bigger than the line, but the first break from the open is often the
+  wrong one; the range then completes the other way after the stop. Matches P1's whipsaw-on-calm-days result.
+- **NQ on high-vol days** is the one positive corner (b0.1 other stop +0.12R, b0.25 1σ stop +0.05R, range −0.00 to
+  +0.09): the same place as the I1 momentum lead. Not tested as a rule; noted for the next brief.
+- Outcome against the brief: "negative → size alone at these lines does not pay." Kept on file; no layer.

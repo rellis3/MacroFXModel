@@ -372,6 +372,13 @@
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
   </div>
 
+  <div class="card" id="forward" style="border-color:var(--blue)">
+    <h2>Forward check from 4 Dec 2026 <span class="chip c-wait">running</span></h2>
+    <div class="p">Two candidates, scored only on days after the fits were frozen (3 Dec). Nothing is refitted. <b>1</b> the calm layer on NQ's HL p50 line: on calm days, is the share of days beyond the line nearer 50% than the base? Needs 30 calm days. (Gold dropped out: it had too few calm days in the last 3 years for the layer to fit.) <b>2</b> NQ momentum into the close on the frozen rule: mean net per trade above 0 after 120 trades.</div>
+    <div class="p" id="fwdTally">Loading the tally&hellip;</div>
+    <div class="p"><b>Size-only test (S1), 4 Dec:</b> a bracket from the open aiming to complete the HL p50 range does <b>not</b> pay. Calm days are its worst days: the range grows, but the first break is often the wrong side (gold &minus;0.24R per trade on calm days, walk-forward negative on all four). NQ on high-vol days is the one slightly positive corner, the same place as the momentum lead. Book &sect;28.</div>
+  </div>
+
   <div class="qbox">
     <h2>Questions for the owner</h2>
     <ol>
@@ -404,6 +411,14 @@
     </dl>
   </div>
 </div>
+<script>
+fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r => r.json()).then(t => {
+  const c = t.calm.NQ, i = t.i1.NQ, n = i.net_bp_per_trade;
+  document.getElementById('fwdTally').innerHTML = `Data to <b>${t.as_of}</b>. <b>1</b> NQ calm days so far: ${c.calm_days} of 30` +
+    (c.calm_days ? ` (beyond p50: base ${c.beyond_p50_base_pct}%, layer ${c.beyond_p50_layer_pct}%)` : '') + ` &mdash; ${c.status}. ` +
+    `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.`;
+}).catch(() => { document.getElementById('fwdTally').textContent = 'Tally not available yet.'; });
+</script>
 <script src="js/commandHub.js"></script>
 <script>
 const NS = 'http://www.w3.org/2000/svg';

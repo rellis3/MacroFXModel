@@ -1,0 +1,94 @@
+{
+ "frozen_on": "2026-12-03",
+ "forward_from": "2026-12-04",
+ "calm": {
+  "GOLD": {
+   "data_last": "2026-12-02",
+   "multipliers": {
+    "hl_p50|normal": 1.0408,
+    "hl_p75|normal": 1.0187,
+    "hl_p90|normal": 0.9996,
+    "hl_p50|high": 0.9343,
+    "hl_p75|high": 0.9609,
+    "hl_p90|high": 0.9798,
+    "oh_p50|normal": 1.0718,
+    "oh_p75|normal": 1.0707,
+    "oh_p90|normal": 1.0495,
+    "oh_p50|high": 0.9382,
+    "oh_p75|high": 0.9028,
+    "oh_p90|high": 0.9213,
+    "ol_p50|normal": 1.0467,
+    "ol_p75|normal": 1.0234,
+    "ol_p90|normal": 0.9959,
+    "ol_p50|high": 0.9502,
+    "ol_p75|high": 0.9468,
+    "ol_p90|high": 0.9982,
+    "oc_p50|normal": 1.0222,
+    "oc_p75|normal": 0.9969,
+    "oc_p90|normal": 1.0131,
+    "oc_p50|high": 0.9061,
+    "oc_p75|high": 0.9976,
+    "oc_p90|high": 0.9931
+   }
+  },
+  "NQ": {
+   "data_last": "2026-12-02",
+   "multipliers": {
+    "hl_p50|low": 1.1123,
+    "hl_p75|low": 1.0425,
+    "hl_p90|low": 0.9144,
+    "hl_p50|normal": 1.044,
+    "hl_p75|normal": 1.0703,
+    "hl_p90|normal": 1.0153,
+    "hl_p50|high": 0.8826,
+    "hl_p75|high": 0.9412,
+    "hl_p90|high": 0.9966,
+    "oh_p50|low": 1.2111,
+    "oh_p75|low": 1.1311,
+    "oh_p90|low": 1.0166,
+    "oh_p50|normal": 1.0622,
+    "oh_p75|normal": 1.0724,
+    "oh_p90|normal": 1.0695,
+    "oh_p50|high": 0.8694,
+    "oh_p75|high": 0.8784,
+    "oh_p90|high": 0.9139,
+    "ol_p50|low": 1.1745,
+    "ol_p75|low": 1.0662,
+    "ol_p90|low": 1.0387,
+    "ol_p50|normal": 1.0413,
+    "ol_p75|normal": 1.019,
+    "ol_p90|normal": 1.0677,
+    "ol_p50|high": 0.901,
+    "ol_p75|high": 0.9605,
+    "ol_p90|high": 0.9464,
+    "oc_p50|low": 1.1964,
+    "oc_p75|low": 1.0462,
+    "oc_p90|low": 0.9117,
+    "oc_p50|normal": 1.0332,
+    "oc_p75|normal": 1.042,
+    "oc_p90|normal": 1.0441,
+    "oc_p50|high": 0.9456,
+    "oc_p75|high": 0.9079,
+    "oc_p90|high": 0.9772
+   }
+  }
+ },
+ "i1": {
+  "NQ": {
+   "data_last": "2026-12-02",
+   "beta_L3": [
+    17.294809639438622,
+    -12.834025837890882,
+    -0.5563533254430895,
+    0.6363991209374684,
+    -13.628487427756372,
+    7.723356748095302,
+    1.247910787010598,
+    -6.756560240577773,
+    -1.1247528853659785,
+    4.116332058034981
+   ],
+   "features": "x0=1, z=|ROD|/sigma, vol1d low, vol1d high, range so far/sigma, z*range so far, regime low, regime high, z*low, z*high"
+  }
+ }
+}

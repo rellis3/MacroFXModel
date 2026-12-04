@@ -46,13 +46,14 @@ TABLES = LY.HERE / "analysis" / "output" / "vol-term-structure-surface" / "table
 OUTL = LY.LDIR / "i1"
 RNG = np.random.default_rng(20261203)
 HALF = pd.Timestamp("2023-01-01")
+FWD_BETA = {}          # the forward block's fit (3 years before 2026-12-04), per layer, for the forward scorer (f1_forward.py)
 
 
-def load(inst):
+def load(inst, cols=("open", "high", "low", "close", "bid_o", "bid_c", "ask_o", "ask_c")):
     key, fk, _, _ = KEYS[inst]
     a = pd.read_parquet(MAIN / "data" / "m1_bidask" / f"{key}_m1.parquet")
     a.index = pd.DatetimeIndex(pd.to_datetime(a.pop("time"), utc=True))
-    cols = ["open", "high", "low", "close", "bid_o", "bid_c", "ask_o", "ask_c"]
+    cols = list(cols)
     a = a[cols]
     seam = None
     fp = MAIN / "data" / "m1_forward" / f"{fk}_m1.parquet"
@@ -61,7 +62,7 @@ def load(inst):
         b.index = b.index.tz_convert("UTC")
         ov = a.index.intersection(b.index)
         if len(ov):
-            seam = {"overlap_bars": int(len(ov)), "max_rel_diff_close": float((a.loc[ov, "close"] / b.loc[ov, "close"] - 1).abs().max())}
+            seam = {"overlap_bars": int(len(ov)), "max_rel_diff_bid_close": float((a.loc[ov, "bid_c"] / b.loc[ov, "bid_c"] - 1).abs().max())}
         a = pd.concat([a, b[b.index > a.index.max()]])
     a = a[~a.index.duplicated()].sort_index()
     return a, seam
@@ -130,18 +131,21 @@ def summ(net, gross, side, rtn_dir, m, dates):
             "net_2018_22": boot(net[m & (dates < HALF)]), "net_2023_26": boot(net[m & (dates >= HALF)])}
 
 
-def ols_walk(X, y, dates, ok):
+def ols_walk(X, y, dates, ok, nm=None):
     """walk-forward OLS: pred for test rows from the 3 years before each block."""
     pred = np.full(len(y), np.nan)
     last = dates.max()
     for s, e in LY.blocks(last) + [(LY.FWD, LY.FWD + pd.Timedelta(days=3650))]:
         cal = ok & (dates >= s - pd.DateOffset(years=3)) & (dates < s) & (dates < LY.FWD)
         te = ok & (dates >= s) & (dates < e)
-        if cal.sum() < 200 or not te.any():
+        if cal.sum() < 200 or (not te.any() and s != LY.FWD):
             continue
         A = X[cal]
         beta = np.linalg.lstsq(A, y[cal], rcond=None)[0]
-        pred[te] = X[te] @ beta
+        if te.any():
+            pred[te] = X[te] @ beta
+        if s == LY.FWD and nm:
+            FWD_BETA[nm] = [float(x) for x in beta]
     return pred
 
 
@@ -183,7 +187,7 @@ def run(inst):
            "test_days_from_2020_10": {"L0_every_day": summ(net, gross, side, None, test, days)}}
     preds = {}
     for nm, F in (("L1_size", F1), ("L2_vol_state", F2), ("L3_regime", F3)):
-        p = ols_walk(F.astype(float), np.where(ok, net, 0.0), days, ok)
+        p = ols_walk(F.astype(float), np.where(ok, net, 0.0), days, ok, nm)
         preds[nm] = p
         m = test & np.isfinite(p) & (p > 0)
         r = summ(net, gross, side, None, m, days)
@@ -216,7 +220,12 @@ def run(inst):
     L = pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "rod_bp": np.round(rod, 2), "side": side,
                       "pred_L1": np.round(preds["L1_size"], 3), "pred_L2": np.round(preds["L2_vol_state"], 3), "pred_L3": np.round(preds["L3_regime"], 3)})
     L["trade_L3"] = np.where(np.isfinite(preds["L3_regime"]) & (preds["L3_regime"] > 0), side, 0)
+    L["net_bp"] = np.round(net, 3)                                    # realised after the window (for scoring only)
+    for j in range(F3.shape[1]):
+        L[f"x{j}"] = np.round(F3[:, j].astype(float), 6)              # L3 features x0.. (x0 = 1); pred_L3 = x . beta
     L[ok].to_csv(OUTL / f"{inst}.csv", index=False)
+    (OUTL / f"beta_fit_{inst}.json").write_text(json.dumps({"forward_block_from": str(LY.FWD.date()), "fit_on": "3 years before, dates < forward start",
+                                                             "data_last": str(days[ok].max().date()), "beta": FWD_BETA}, indent=1), encoding="utf-8")
     TABLES.mkdir(parents=True, exist_ok=True)
     (TABLES / f"i1_momentum_{inst}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     t = res["test_days_from_2020_10"]
