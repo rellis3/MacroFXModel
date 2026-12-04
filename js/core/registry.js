@@ -178,8 +178,8 @@ export const DATASETS = {
     shape: 'data: { newest, ccys[CCY]: { cpiHeadline, cpiCore, gdpGrowth, unemployment, wageGrowth, participation, retailYoy, confidence, ppiHeadline, ppiCore: { value, date, unit, cadence } }, levels[] }',
     builtOn: 'KV stores of the release engines (cpi_v1, gdp_v1, ism_v1, labor_market_v1, retail_sales_v1, consumer_confidence_v1, ppi_v1; server.js _build*Scores); values copied unchanged',
     oldWays: ['each store parsed separately: the scorecard (11 reads), the Taylor board, the state page (kvJson), world economies (over HTTP), the route and refresh-status of each engine'],
-    readers: [],
-    findings: [],
+    readers: ['macro scorecard (11 store reads; feeds fundamental-core, the morning brief and the frozen bias engines)', 'Taylor board'],
+    findings: ['2026-12-04: production 53/53 equal to the engine routes; 49 pass, 4 warn (AUD and JPY unemployment / participation on September). The before/after diff found rate_diff_v1 on the Railway file store: every redeploy dropped the scorecard rates factor for ~2 minutes until the boot poller rebuilt it; moved to Cloudflare KV (kv.js _CF_EXACT). Scorecard identical once rebuilt.'],
   },
   'macro-series': {
     layer: 1, status: 'shadow', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
