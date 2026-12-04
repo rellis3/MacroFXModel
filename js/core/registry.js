@@ -48,9 +48,9 @@ export const ENVELOPE_OPTIONAL = {
   quality: '{ version, checkedAt, status pass|warn|fail, items, checks, counts {pass, warn, fail}, issues [{ key, id, status, why }], more, byKey }',
 };
 /** Shared helpers in js/core that are not a dataset's module, and core routes that belong to no one dataset. */
-export const SHARED_MODULES = ['js/core/quality.js', 'js/core/catalogue.js'];   // catalogue: every older route on its layer (route guard + tap)
+export const SHARED_MODULES = ['js/core/quality.js', 'js/core/catalogue.js', 'js/core/fred.js'];   // fred: the one door to FRED (layer 0 transport); catalogue: every older route on its layer (route guard + tap)
 import { engineDatasets } from './engines.js';
-export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality', '/api/core/catalogue'];
+export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality', '/api/core/catalogue', '/api/core/fred-pulls'];
 
 /**
  * Every dataset, by layer. status moves planned -> shadow -> switching -> adopted -> retired; the log on plans/CORE_BRAIN_ARCHITECTURE.md records each move.

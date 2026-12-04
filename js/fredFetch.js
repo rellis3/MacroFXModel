@@ -10,12 +10,14 @@
 
 // Fetch a FRED daily series → Map<'YYYY-MM-DD', number>. Throws on HTTP error;
 // returns an empty Map if the response has no usable observations.
+import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
+
 export async function fetchFredSeries(seriesId, fromDate, fredKey, { timeoutMs = 25_000 } = {}) {
   if (!fredKey) throw new Error('FRED key not set');
   const url = 'https://api.stlouisfed.org/fred/series/observations'
             + `?series_id=${encodeURIComponent(seriesId)}&api_key=${fredKey}&file_type=json`
             + `&observation_start=${fromDate}&sort_order=asc`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  const r = await fredFetch(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
   const json = await r.json();
   const out = new Map();
