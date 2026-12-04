@@ -1,7 +1,7 @@
 // node js/jarvis/releaseSnapCore.test.mjs: the release snapshot (what printed and how markets moved after it) on synthetic 5-minute bars
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseReleaseKey, reactionOf, printsAt, printLine, valSay, marketLine, buildSnapshot, snapMarkets, sizeSay } from './releaseSnapCore.js';
+import { parseReleaseKey, reactionOf, printsAt, printLine, valSay, marketLine, buildSnapshot, snapMarkets, sizeSay, snapPlan } from './releaseSnapCore.js';
 
 const MS = Date.parse('2026-12-04T13:30:00Z');
 /** 5-minute bars over `days` weekdays before the release with a small regular wiggle, then the release day: flat until the print, a jump, a partial fade. */
@@ -74,8 +74,11 @@ test('the snapshot ranks the most unusual move first and notes another big relea
   const s = buildSnapshot({ ms: MS, ccy: 'CAD', name: 'employment change', nowMs: MS + 60 * 60e3, bars: B, series });
   assert.deepEqual(snapMarkets('CAD'), ['GOLD', 'NQ', 'USDCAD']);
   assert.equal(s.order[0], 'USDCAD', 'the quiet pair with a big move ranks first');
-  assert.match(s.printLine, /^Employment came in at 24 thousand against 19\.2 thousand expected\./);
-  assert.match(s.shared, /^US data came out at the same minute/);
+  assert.match(s.printLine, /^In Canada, employment came in at 24 thousand against 19\.2 thousand expected\. In the US, payrolls came in at minus 6 thousand/);
+  assert.match(s.shared, /^They came out at the same minute/);
+  assert.deepEqual(s.ccys, ['CAD', 'USD']);
+  assert.deepEqual(snapPlan({ ms: MS, ccy: 'CAD', series }).markets, ['GOLD', 'NQ', 'USDCAD', 'EURUSD', 'USDJPY'], 'every printing currency brings its dollar pairs');
+  assert.equal(printsAt(series, MS, 'USD', "non-farm employment change, with canada's employment change")[0].main, true, 'a joined name still finds its release');
   assert.ok(s.lines.GOLD && s.lines.NQ);
   assert.equal(buildSnapshot({ ms: MS, ccy: 'USD', name: 'non-farm employment change', nowMs: MS + 60 * 60e3, bars: B, series: { 'US|non-farm employment change': series['US|non-farm employment change'] } }).shared, null);
 });

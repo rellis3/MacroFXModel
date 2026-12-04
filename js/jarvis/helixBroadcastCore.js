@@ -102,6 +102,9 @@ export const SPECIAL_RE = /\b(non-?farm|payrolls?|cpi\b|consumer price index|fom
 // Canada's and Australia's monthly jobs reports (owner, 4 Dec 2026: Canada's printed with US payrolls and got nothing): ForexFactory names them "Employment Change".
 export const SPECIAL_JOBS_RE = /\bemployment change\b/i, SPECIAL_JOBS_CCY = new Set(['CAD', 'AUD']);
 export const SPECIAL_SKIP_RE = /\b(minutes|speaks|speech|testimony|press conference|meeting minutes|expectations)\b/i;
+/** Which currency leads a shared minute (its key, its pairs first in the snapshot), and how the others are named: "Non-Farm Employment Change, with Canada's Employment Change". */
+const SPECIAL_LEAD = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'NZD'];
+const SPECIAL_PLACE = { USD: 'the US', EUR: 'the euro area', GBP: 'the UK', JPY: 'Japan', CAD: 'Canada', AUD: 'Australia', CHF: 'Switzerland', NZD: 'New Zealand' };
 export const SPECIAL_FROM_MIN = 30, SPECIAL_TO_MIN = 80;      // record 30 minutes after the print; the laptop checks every 10 minutes, so the window is generous
 const CCY = { USD: 'USD', US: 'USD', EUR: 'EUR', EU: 'EUR', GBP: 'GBP', GB: 'GBP', UK: 'GBP', JPY: 'JPY', JP: 'JPY', AUD: 'AUD', AU: 'AUD', NZD: 'NZD', NZ: 'NZD', CAD: 'CAD', CA: 'CAD', CHF: 'CHF', CH: 'CHF' };
 
@@ -122,10 +125,18 @@ export function specialsDue(events, nowMs, done = new Set(), { fromMin = SPECIAL
     const ccy = CCY[String(e?.ccy ?? e?.country ?? '').toUpperCase()]; if (!ccy) continue;
     if (!(SPECIAL_RE.test(name) || (SPECIAL_JOBS_CCY.has(ccy) && SPECIAL_JOBS_RE.test(name))) || SPECIAL_SKIP_RE.test(name)) continue;
     const age = (nowMs - ms) / 60_000; if (age < fromMin || age > toMin) continue;
-    const key = releaseKey(ms, ccy); if (done.has(key)) continue;
-    const x = out.get(key); if (x) { if (!x.names.includes(name)) x.names.push(name); } else out.set(key, { key, ccy, ms, names: [name] });
+    // ONE programme per minute (owner, 4 Dec 2026: Canada's jobs and US payrolls at 13:30 "could've been a single podcast"): the releases of every currency at that minute share it
+    const x = out.get(ms) ?? { ms, by: new Map() }; out.set(ms, x);
+    const names = x.by.get(ccy) ?? []; if (!names.includes(name)) names.push(name); x.by.set(ccy, names);
   }
-  return [...out.values()].sort((a, b) => a.ms - b.ms).map(x => ({ key: x.key, ccy: x.ccy, ms: x.ms, name: x.names.join(' and ') }));
+  const res = [];
+  for (const x of out.values()) {
+    const ccys = [...x.by.keys()].sort((a, b) => SPECIAL_LEAD.indexOf(a) - SPECIAL_LEAD.indexOf(b)), lead = ccys[0];
+    if (ccys.some(c => done.has(releaseKey(x.ms, c)))) continue;      // published under any of its currencies' keys (before 4 Dec 2026 each currency had its own)
+    const rest = ccys.slice(1).map(c => `${SPECIAL_PLACE[c] ?? c}'s ${x.by.get(c).join(' and ')}`);
+    res.push({ key: releaseKey(x.ms, lead), ccy: lead, ccys, ms: x.ms, name: `${x.by.get(lead).join(' and ')}${rest.length ? `, with ${rest.join(' and ')}` : ''}` });
+  }
+  return res.sort((a, b) => a.ms - b.ms);
 }
 
 // ── the podcast ──

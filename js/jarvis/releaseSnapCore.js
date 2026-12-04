@@ -50,7 +50,7 @@ export function printsAt(series, ms, ccy, name = '') {
   for (const [k, rows] of Object.entries(series ?? {})) {
     const [c, ev] = k.split('|'); if (!pre.has(c) || !ev) continue;
     const x = (rows ?? []).find(r => r && fin(+r.ms) && Math.abs(+r.ms - ms) <= 2 * 60e3 && r.actual != null && r.actual !== ''); if (!x) continue;
-    out.push({ event: ev, actual: String(x.actual), estimate: x.estimate == null || x.estimate === '' ? null : String(x.estimate), main: !!want && ev === want });
+    out.push({ event: ev, actual: String(x.actual), estimate: x.estimate == null || x.estimate === '' ? null : String(x.estimate), main: !!want && (want === ev || want.startsWith(`${ev},`) || want.startsWith(`${ev} and`)) });
   }
   return out.sort((a, b) => (b.main - a.main) || a.event.localeCompare(b.event));
 }
@@ -104,14 +104,23 @@ export function rankMarkets(markets) {
   const score = r => { const v = fin(r?.m5) ? r.m5 : r?.now; return fin(v) ? Math.abs(v) / (fin(r.usual30) && r.usual30 > 0 ? r.usual30 : 0.2) : -1; };
   return Object.entries(markets ?? {}).filter(([, r]) => r).sort((a, b) => score(b[1]) - score(a[1])).map(([key, r]) => ({ key, r }));
 }
-const SAME_MINUTE_BIG = /non-farm|employment change|cpi|consumer price|federal funds|rate decision|bank rate|cash rate|overnight rate|policy rate|refinancing|deposit facility|gdp|retail sales/i;
-const CCY_SAY = { USD: 'US', EUR: 'Euro area', GBP: 'UK', JPY: 'Japanese', CAD: 'Canadian', AUD: 'Australian', NZD: 'New Zealand', CHF: 'Swiss' };
-/** The whole snapshot: { at, ms, ccy, name, prints, markets: { KEY: reaction }, order: [keys], printLine, shared (another big release at the same minute, or null), lines: { KEY: text } }. */
+export const SAME_MINUTE_BIG = /non-farm|employment change|cpi|consumer price|federal funds|rate decision|bank rate|cash rate|overnight rate|policy rate|refinancing|deposit facility|gdp|retail sales/i;
+const CCY_PLACE = { USD: 'the US', EUR: 'the euro area', GBP: 'the UK', JPY: 'Japan', CAD: 'Canada', AUD: 'Australia', NZD: 'New Zealand', CHF: 'Switzerland' };
+/** The other currencies with a big release at the same minute (Canada's jobs with US payrolls, 4 Dec 2026): one programme covers them all. */
+export function coReleases(series, ms, ccy) { return Object.keys(CCY_COUNTRY).filter(c => c !== ccy && printsAt(series, ms, c).some(p => SAME_MINUTE_BIG.test(p.event))); }
+/** The markets a snapshot measures: gold, the Nasdaq and every printing currency's dollar pair, once each. */
+export function snapPlan({ ms, ccy, series = {} }) { const co = coReleases(series, ms, ccy); return { ccys: [ccy, ...co], markets: [...new Set([...snapMarkets(ccy), ...co.flatMap(c => PAIR[c] ?? [])])] }; }
+const lower1 = t => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+/**
+ * The whole snapshot: { at, ms, ccy, ccys, name, prints, markets: { KEY: reaction }, order: [keys], printLine, shared, lines: { KEY: text } }.
+ * With a big release from another currency at the same minute, printLine says both ("... In Canada, employment came in at ...") and shared says the moves carry both.
+ */
 export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {} }) {
-  const markets = {}; for (const k of snapMarkets(ccy)) markets[k] = reactionOf(bars[k], ms, nowMs);
-  const prints = printsAt(series, ms, ccy, name), order = rankMarkets(markets).map(x => x.key);
-  // another big release at the same minute (Canada's jobs with US payrolls): the moves carry both, said plainly
-  const others = Object.keys(CCY_COUNTRY).filter(c => c !== ccy && printsAt(series, ms, c).some(p => SAME_MINUTE_BIG.test(p.event)));
-  const shared = others.length ? `${others.map(c => CCY_SAY[c] ?? c).join(' and ')} data came out at the same minute, so these moves carry both releases, not this one alone.` : null;
-  return { at: new Date(nowMs).toISOString(), ms, ccy, name, prints, markets, order, printLine: printLine(prints), shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
+  const plan = snapPlan({ ms, ccy, series }), markets = {};
+  for (const k of plan.markets) markets[k] = reactionOf(bars[k], ms, nowMs);
+  const prints = printsAt(series, ms, ccy, name), order = rankMarkets(markets).map(x => x.key), co = plan.ccys.slice(1);
+  const coLines = co.map(c => { const l = printLine(printsAt(series, ms, c).sort((a, b) => SAME_MINUTE_BIG.test(b.event) - SAME_MINUTE_BIG.test(a.event))); return l ? `In ${CCY_PLACE[c] ?? c}, ${lower1(l)}` : null; }).filter(Boolean);
+  const main = printLine(prints), line = [co.length && main ? `In ${CCY_PLACE[ccy] ?? ccy}, ${lower1(main)}` : main, ...coLines].filter(Boolean).join(' ') || null;
+  const shared = co.length ? 'They came out at the same minute, so the moves after carry all of them together.' : null;
+  return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
 }
