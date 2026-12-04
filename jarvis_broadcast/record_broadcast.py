@@ -810,7 +810,7 @@ def main() -> None:
             meta = {'part': 'guide', 'format': a.format, 'title': 'H.E.L.I.X. Visual Guide · how to read the briefings', 'mp4': str(mp4), 'seconds': round(cap['seconds'], 1),
                     'description': ('Every picture in the H.E.L.I.X. morning and evening briefings: what it shows and how to read it. '
                                     'The briefings themselves skip the explanations and go straight to the analysis; keep this one for reference.\n\n'
-                                    DISCLAIMER),
+                                    + DISCLAIMER),
                     'tags': tags_for([], 'guide'), 'srt': None, 'thumbAt': None, 'marks': [], 'releaseKey': None, 'audio': '', 'date': now.date().isoformat()}
         else:
             gu = guide_file.read_text(encoding='utf-8').strip() if guide_file.exists() else None
