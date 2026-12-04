@@ -14,7 +14,7 @@
 export const HOSTS = new Set(['api.stlouisfed.org', 'fred.stlouisfed.org']);
 const KEEP = 200;   // the most recent pulls kept in the log
 
-const stats = { since: null, pulls: 0, ok: 0, failed: 0, thrown: 0, byStatus: {}, bySeries: {}, recent: [] };
+const stats = { since: null, pulls: 0, succeeded: 0, failed: 0, thrown: 0, byStatus: {}, bySeries: {}, recent: [] };
 
 /** The series id a FRED URL asks for (series_id= on the API, id= on the CSV), or null. */
 export function seriesOf(url) {
@@ -25,7 +25,7 @@ function note(url, status, ms, error) {
   const id = seriesOf(url) ?? '?', kind = /fredgraph\.csv/.test(url) ? 'csv' : 'api', now = Date.now();
   stats.since ??= new Date(now).toISOString();
   stats.pulls++;
-  if (error) stats.thrown++; else if (status >= 200 && status < 300) stats.ok++; else stats.failed++;
+  if (error) stats.thrown++; else if (status >= 200 && status < 300) stats.succeeded++; else stats.failed++;
   const k = error ? 'error' : String(status);
   stats.byStatus[k] = (stats.byStatus[k] ?? 0) + 1;
   const s = (stats.bySeries[id] ??= { pulls: 0, failed: 0, last: null, lastStatus: null });
@@ -55,4 +55,4 @@ export function transportStats() {
   return JSON.parse(JSON.stringify({ ...stats, series: Object.keys(stats.bySeries).length }));
 }
 /** Test seam. */
-export function _resetStats() { Object.assign(stats, { since: null, pulls: 0, ok: 0, failed: 0, thrown: 0, byStatus: {}, bySeries: {}, recent: [] }); }
+export function _resetStats() { Object.assign(stats, { since: null, pulls: 0, succeeded: 0, failed: 0, thrown: 0, byStatus: {}, bySeries: {}, recent: [] }); }

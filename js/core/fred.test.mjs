@@ -28,7 +28,7 @@ await ok('a thrown fetch error is rethrown unchanged', async () => {
 });
 await ok('the log counts pulls by status and series, never the key', async () => {
   const s = transportStats();
-  assert.equal(s.pulls, 3); assert.equal(s.ok, 1); assert.equal(s.failed, 1); assert.equal(s.thrown, 1);
+  assert.equal(s.pulls, 3); assert.equal(s.succeeded, 1); assert.equal(s.failed, 1); assert.equal(s.thrown, 1);
   assert.deepEqual(s.byStatus, { 200: 1, 400: 1, error: 1 });
   assert.equal(s.bySeries.DGS2.pulls, 1); assert.equal(s.bySeries.BAD.failed, 1); assert.equal(s.bySeries.VIXCLS.lastStatus, 'error');
   assert.ok(!JSON.stringify(s).includes('SECRET'));
