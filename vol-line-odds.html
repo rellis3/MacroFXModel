@@ -123,7 +123,7 @@
 
 <script>
 const R = 'analysis/output/vol-term-structure-surface/';
-const INST = ['EURUSD','GBPUSD','GOLD','NQ'];
+const INST = ['EURUSD','GBPUSD','GOLD','NQ','EURUSD_F','GOLD_F','NQ_F'];  // _F = futures (NT8 6E/GC/NQ), levels view only
 let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
 let showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
@@ -148,7 +148,7 @@ async function init(){
     const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
   $('showOpen').onchange = () => { showOpen = $('showOpen').checked; buildChart(); go(dayI); };
   if(!IDX[inst]) inst = INST.find(i => IDX[i]);
-  $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i}</button>`).join('');
+  $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i.endsWith('_F') ? i.slice(0,-2) + ' fut' : i}</button>`).join('');
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };

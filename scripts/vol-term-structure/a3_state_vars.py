@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 import a2_seasonal as A2
-from common import DATA_END, DATA, INSTRUMENTS, NMIN, TABLES, london_minutes_to_key, save_json
+from common import DATA_END, DATA, FUT_CFD, INSTRUMENTS, NMIN, TABLES, london_minutes_to_key, save_json
 
 A2.RUN = 3
 HZ = {"30m": 30, "2h": 120, "1d": NMIN, "1w": 5 * NMIN, "2w": 10 * NMIN, "4w": 20 * NMIN}
@@ -327,8 +327,9 @@ def run(name, live=True):
     res["build_up"] = bu
 
     # forecast-baseline availability (amendment 3): list only
-    fh = pd.read_csv(TABLES.parents[1] / "forecast_history" / f"{name}.csv", usecols=["date", "oos", "pit_sig_daily"])
-    res["forecast_baseline"] = {"file": f"analysis/output/forecast_history/{name}.csv", "first": str(fh["date"].min()),
+    fhn = FUT_CFD.get(name, name)  # futures use their CFD twin's forecast history (sigma source)
+    fh = pd.read_csv(TABLES.parents[1] / "forecast_history" / f"{fhn}.csv", usecols=["date", "oos", "pit_sig_daily"])
+    res["forecast_baseline"] = {"file": f"analysis/output/forecast_history/{fhn}.csv", "first": str(fh["date"].min()),
                                 "last": str(fh["date"].max()), "rows": int(len(fh)),
                                 "out_of_sample_from": str(fh.loc[fh["oos"] == 1, "date"].min()),
                                 "pit_sigma_missing": int(fh["pit_sig_daily"].isna().sum())}

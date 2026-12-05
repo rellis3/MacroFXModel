@@ -224,5 +224,22 @@
     "status": "waiting (need 60 forward days)"
    }
   }
+ },
+ "u1_proj": {
+  "rule": "pass if log-loss lift (vol layers vs normal) > 0 on forward Proj H/L touches, GOLD and EURUSD, once each has >= 300",
+  "instruments": {
+   "GOLD": {
+    "forward_proj_touches": 0,
+    "lift_pct": null,
+    "data_last": "2026-12-01",
+    "status": "waiting (need 300 touches)"
+   },
+   "EURUSD": {
+    "forward_proj_touches": 0,
+    "lift_pct": null,
+    "data_last": "2026-12-01",
+    "status": "waiting (need 300 touches)"
+   }
+  }
  }
 }

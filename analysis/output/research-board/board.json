@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -8,22 +8,22 @@
    {
     "name": "Size: how far the day / the next hours move",
     "state": "done",
-    "note": "Forecast and QLIKE lines hit their targets; vol readings add 3-13% to the big-move odds at line touches and the open."
+    "note": "QLIKE lines rebuilt daily hit their targets in every regime (34 CFD, 13 futures). At the QLIKE system levels the vol layers add 7-24% to the big-move odds (strongest at Proj H/L)."
    },
    {
     "name": "Where size is wrong",
     "state": "done",
-    "note": "R1: the Forecast lines are too narrow on calm days (28 of 34); Q2: the live QLIKE lines have no such bias."
+    "note": "Forecast lines too narrow on calm days (28 of 34); fixed by the daily QLIKE lines except US indices (still narrow on calm days) and a few quiet crosses (too wide)."
    },
    {
     "name": "Direction: which way",
     "state": "missing",
-    "note": "Every test a coin flip so far. One lead: NQ momentum into the close on high-vol days (forward check)."
+    "note": "Coin flip at the open and Close±. Two faint leads: Proj H/L on gold / EURUSD (+1.1 / +1.6%) and NQ momentum into the close on high-vol days. Both in the forward check."
    },
    {
     "name": "A trade from size alone",
     "state": "missing",
-    "note": "S1 range-completion bracket does not pay; calm days are its worst days."
+    "note": "S1 range-completion bracket does not pay (both line sets). Next brief: use the big-move odds at Proj H/L to size and set stops (C.OG: expected change in vol is valuable without direction)."
    },
    {
     "name": "Honest fills and costs",
@@ -33,7 +33,7 @@
    {
     "name": "Forward proof on unseen days",
     "state": "running",
-    "note": "From 2026-12-04: calm layer on NQ HL p50, and NQ momentum into the close."
+    "note": "From 2026-12-04: daily QLIKE calibration (47 tracks), NQ momentum into the close, Proj H/L which-way on gold / EURUSD. Calm layer retired."
    }
   ]
  },
@@ -411,7 +411,7 @@
    "verdict": "underpowered",
    "title": "Dealer gamma as a calm-regime range layer for NQ (G1)",
    "theory": "Library paper: gamma adds range information only in calm regimes.",
-   "why": "Library paper + the repo's G2 range result (2026-12-03).",
+   "why": "Not from C.OG's vol messages. Added by us on 2026-12-03 from a library paper ('Dealer Gamma Exposure and Overnight Gap Risk') plus the repo's earlier GEX range result (cog-g2, our reconstruction of his Nasdaq alert gates).",
    "objective": "Better NQ lines on calm days with gamma sign.",
    "steps": [
     {
@@ -428,8 +428,7 @@
     }
    ],
    "outcome": "Point in time, but GEX only to 2026-08-20 and 38 calm short-gamma days; worse where it acts.",
-   "next": "Needs a paid Databento pull: your decision.",
-   "decision": "Buy more GEX history (paid) or leave it?",
+   "next": "Parked: off C.OG's vol path. No purchase needed. The laptop already holds: NQ GEX for all expiries, 2020-09 to 2026-08-20 (1,505 days; G1 used only the near-expiry file, 782 days); gold 2022-11 to 2026-04 (866 days); EURUSD net GEX 2020-09 to 2026-09-04 (1,511 days, gamma_iv_eur_usd).",
    "links": [
     [
      "Book §27",
@@ -440,6 +439,10 @@
     [
      "2026-12-03",
      "Underpowered."
+    ],
+    [
+     "2026-12-05",
+     "Owner asked why GEX: decision to buy data removed; parked as off-path; data on laptop noted."
     ]
    ],
    "from": [
@@ -483,7 +486,7 @@
     }
    ],
    "outcome": "FX: real but smaller than the spread. Gold: nothing. NQ high-vol: +1.9 bp net per trade (range −0.4 to +4.3), 8/13 blocks.",
-   "next": "Forward scorer; about 6-9 months to 120 trades.",
+   "next": "Off C.OG's path (a library idea, and it is a direction signal; he said no direction is needed). The forward scorer keeps scoring it quietly, with no further work on it.",
    "links": [
     [
      "Book §27",
@@ -506,6 +509,10 @@
     [
      "2026-12-04",
      "Fits frozen; forward check started."
+    ],
+    [
+     "2026-12-05",
+     "Marked off-path."
     ]
    ],
    "from": [
@@ -581,13 +588,16 @@
     }
    ],
    "outcome": "-",
-   "next": "Write the brief.",
-   "decision": "Write the NQ high-vol brief?",
+   "next": "Part of vts-size-trade.",
    "links": [],
    "log": [
     [
      "2026-12-04",
      "Added."
+    ],
+    [
+     "2026-12-05",
+     "Folded into the size-trade brief (vts-size-trade): NQ high-vol corner and the E3 rerun on all data go there."
     ]
    ],
    "from": [
@@ -650,7 +660,8 @@
    ],
    "from": [
     "vts-q2"
-   ]
+   ],
+   "decision": "Export fresh NT8 futures from NinjaTrader (10 contracts stop at 19 Nov: 6A 6B 6C 6J 6N 6S ES RTY YM FDAX)?"
   },
   {
    "id": "vts-surface",
@@ -1495,7 +1506,7 @@
     }
    ],
    "outcome": "FX and gold negative after spreads; NQ stayed positive: b0.10, 3R target +0.23R per trade [+0.06] on bid/ask (review blocks only). Parked by you 2026-12-01: it drifted into system building.",
-   "next": "Fits the NQ corner; never rerun after the lockbox opened.",
+   "next": "Part of vts-size-trade.",
    "links": [
     [
      "Book §18",
@@ -1506,12 +1517,15 @@
     [
      "2026-12-01",
      "Parked by owner."
+    ],
+    [
+     "2026-12-05",
+     "Folded into the size-trade brief (vts-size-trade): NQ high-vol corner and the E3 rerun on all data go there."
     ]
    ],
    "from": [
     "cog-lines"
-   ],
-   "decision": "Rerun E3 (NQ bracket) on all data now the lockbox is open, as part of the NQ high-vol brief?"
+   ]
   },
   {
    "id": "cog-s15",
@@ -1688,7 +1702,6 @@
    ],
    "outcome": "Calc right (sigmas within 0.1-0.15% of the site check). Live QLIKE lines have no regime bias (gold calm 51.8% vs Forecast 64.9%). Our point-in-time copy was a slightly worse version (gold 3-8% too narrow). 74 unseen days: no winner yet.",
    "next": "Switch the base to the live QLIKE lines and rerun what depends on the base (R1 view, S1 target, forward check).",
-   "decision": "Switch the programme's base to the live QLIKE lines and rerun S1 + the forward check on them?",
    "links": [
     [
      "Book §28 Q2",
@@ -1847,8 +1860,8 @@
      "done": false
     }
    ],
-   "outcome": "Big move next hour: +7-24% vs normal at every level type (best Proj H/L, NQ +24%). Which way: ~0 at open and Close±; small lift at Proj H/L gold +1.1%, EURUSD +1.6%. Proj H/L p50 reached -> through 32-38% vs rejected 20-26%.",
-   "next": "Futures NQ / GC / 6E through the same engine; follow the Proj H/L which-way lead (pre-registered, forward).",
+   "outcome": "Size yes at every level type on 4 CFDs + NQ/GC/6E futures (Proj H/L strongest: NQ +23-24%). Which way ~0 except Proj H/L on gold and EURUSD (+1.1 to +1.6%, CFD and futures alike).",
+   "next": "Proj H/L which-way lead goes to the forward check (vts-u1-fwd).",
    "from": "vts-q3",
    "links": [
     {
@@ -1864,6 +1877,182 @@
     [
      "2026-12-04",
      "Built and run on 4 CFD."
+    ],
+    [
+     "2026-12-05",
+     "Owner 'Ok run': futures chain started (a1 grid, a2, a3, U1 on NT8 bars); Proj H/L lead added to forward scorer block 4."
+    ],
+    [
+     "2026-12-05",
+     "Futures NQ/GC/6E run: same picture as CFDs."
+    ]
+   ]
+  },
+  {
+   "id": "vts-u1-fwd",
+   "programme": "Vol term structure",
+   "column": "forward",
+   "verdict": "waiting",
+   "title": "Proj H/L which-way lead: forward check",
+   "theory": "At Proj H/L touches on gold and EURUSD, C.OG's vol layers improve the which-way odds (through / rejected / neither).",
+   "why": "U1 (2026-12-04): +1.1% gold, +1.6% EURUSD out of sample, 2 of 12 cells; a lead, not a result.",
+   "objective": "Lift > 0 on forward Proj touches of both, once each has >= 300.",
+   "steps": [
+    {
+     "t": "Rule written (f1 block 4)",
+     "done": true
+    },
+    {
+     "t": "300 forward touches each",
+     "done": false
+    },
+    {
+     "t": "Verdict",
+     "done": false
+    }
+   ],
+   "outcome": "Waiting.",
+   "next": "Needs the U1 data chain rerun on new days (weekly).",
+   "from": "vts-u1",
+   "links": [
+    {
+     "t": "Forward card",
+     "u": "vol-term-structure.html#forward"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-05",
+     "Added (owner 'Ok run')."
+    ]
+   ]
+  },
+  {
+   "id": "vts-size-trade",
+   "programme": "Vol term structure",
+   "column": "parked",
+   "verdict": "",
+   "title": "Earn from size: big-move odds at Proj H/L for sizing and stops",
+   "theory": "Where the vol layers say a big move is coming at a level, wider stops / larger targets (or standing aside when quiet) beat a fixed rule, without needing direction.",
+   "why": "C.OG 2026-12-01: 'Expected change in vol is still very valuable, because you don't even need to price an expected direction at all'. U1: big-move odds are the strongest result (+7-24%).",
+   "objective": "Net R after costs better than the same entries with a fixed stop/target, walk-forward, both halves.",
+   "steps": [
+    {
+     "t": "Brief",
+     "done": false
+    }
+   ],
+   "outcome": "-",
+   "next": "Parked until the layers are built: earning from size is the configuration stage (course correction §19). Reopen after L1, Track B and lead time.",
+   "from": "vts-u1",
+   "links": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Added."
+    ],
+    [
+     "2026-12-05",
+     "Owner: are we drifting from C.OG? Parked: Parked until the layers are built: earning from size is the configuration stage (course correction §19). Reopen after L1, Track B and lead time."
+    ]
+   ]
+  },
+  {
+   "id": "vts-idx-calm",
+   "programme": "Vol term structure",
+   "column": "parked",
+   "verdict": "",
+   "title": "US indices: calm-day widening on the QLIKE base",
+   "theory": "US2000, NQ, SPX500, DOW still beat the QLIKE HL p50 on 58-64% of calm days; a removable layer for those four fixes it.",
+   "why": "Q3 all-34 result (2026-12-04).",
+   "objective": "Calm-day beyond rate nearer 50% out of sample, pinball not worse.",
+   "steps": [
+    {
+     "t": "Brief",
+     "done": false
+    }
+   ],
+   "outcome": "-",
+   "next": "Parked: a fix to one corner of the base, not a C.OG question. Reopen after his core items.",
+   "from": "vts-qbase",
+   "links": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Added."
+    ],
+    [
+     "2026-12-05",
+     "Owner: are we drifting from C.OG? Parked: Parked: a fix to one corner of the base, not a C.OG question. Reopen after his core items."
+    ]
+   ]
+  },
+  {
+   "id": "vts-l1",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": "",
+   "title": "Expected change in vol at every horizon, 5m to 4w (L1)",
+   "theory": "C.OG vol message (book §0.2)",
+   "why": "C.OG's own pick (DM 2026-12-01: 'option one … expected change in vol … you don't even need to price an expected direction'). E1 ran it at one horizon only; the L1 brief (§20) was written but never run.",
+   "objective": "Close a C.OG item still open in the §23 completeness review",
+   "steps": [],
+   "outcome": "-",
+   "next": "Brief → owner go → run on the QLIKE base.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Added when the owner asked whether we were drifting from C.OG."
+    ]
+   ]
+  },
+  {
+   "id": "vts-trackb",
+   "programme": "Vol term structure",
+   "column": "idea",
+   "verdict": "",
+   "title": "What leads to what: reversion vs continuation (Track B)",
+   "theory": "C.OG vol message (book §0.2)",
+   "why": "His words: 'solve historically for what tends to lead to what … characteristics point to a mean reversion opportunity vs continuation'. Only simpler versions ran (C1-C3b); the designed outcome labels, placebo events and the jump-vs-diffusive split never did (§23).",
+   "objective": "Close a C.OG item still open in the §23 completeness review",
+   "steps": [],
+   "outcome": "-",
+   "next": "Brief after L1.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Added when the owner asked whether we were drifting from C.OG."
+    ]
+   ]
+  },
+  {
+   "id": "vts-lead",
+   "programme": "Vol term structure",
+   "column": "idea",
+   "verdict": "",
+   "title": "Pre-positioning: do the vol signals fire before the big move, and how early?",
+   "theory": "C.OG vol message (book §0.2)",
+   "why": "His words: 'pre positioning before large breakouts or large mean reversion'. Never brought into an outcome run (§23 item 3).",
+   "objective": "Close a C.OG item still open in the §23 completeness review",
+   "steps": [],
+   "outcome": "-",
+   "next": "Brief after Track B.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Added when the owner asked whether we were drifting from C.OG."
     ]
    ]
   }

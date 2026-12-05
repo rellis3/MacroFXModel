@@ -10,6 +10,11 @@ nothing is refitted on new days).
      days before it, so nothing needs freezing): share of forward days beyond HL p50 / p75 / p90 (target 50 / 25 / 10),
      overall and by regime, CFD (EURUSD, GBPUSD, GOLD, NQ) and futures (NQ, GOLD, EURUSD), next to the Forecast lines.
      Read once >= 60 forward days: nearer the targets than the Forecast lines, calm days included.
+  4  (added 2026-12-05, owner "Ok run") U1 lead: at Proj H / Proj L touches on GOLD and EURUSD, the which-way odds with
+     C.OG's vol layers beat the normal odds (log-loss, through / rejected / neither within 4 h). Each day's odds come from
+     the walk-forward model fitted only on earlier blocks, so new days are scored as they come (no freeze needed).
+     Pass: lift > 0 on the forward Proj touches of both, once each has >= 300. Needs the U1 chain rerun on new data
+     (a1_surface, a2_seasonal --run 3, a3_state_vars, VTS_LINES=qlike u1_levels.py).
 
 Bring the data up to the last complete session first (all read-only on outside sources):
     railway run python scripts/fetch_m1_forward.py --refetch      (main repo; OANDA, free)
@@ -100,11 +105,39 @@ def score():
                          "rule": "pass if mean net > 0 after >= 120 trades",
                          "status": ("waiting (need 120 trades)" if tr.sum() < 120 else ("pass" if net.mean() > 0 else "fail"))}
     tally["qlike_daily"] = qlike_forward()
+    tally["u1_proj"] = u1_forward()
     tally["as_of"] = str(min(last).date())
     FDIR.mkdir(parents=True, exist_ok=True)
     (FDIR / "f1_tally.json").write_text(json.dumps(tally, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in tally.items() if k != "i1"}, indent=1))
     print("I1 NQ:", {k: v for k, v in tally["i1"]["NQ"].items() if k != "trades_list"})
+
+
+def u1_forward():
+    """Block 4: U1 Proj H/L which-way, vol layers vs normal, on forward days."""
+    import glob
+    out = {"rule": "pass if log-loss lift (vol layers vs normal) > 0 on forward Proj H/L touches, GOLD and EURUSD, once each has >= 300",
+           "instruments": {}}
+    for inst in ("GOLD", "EURUSD"):
+        lf, lb = [], []
+        last = None
+        for fpath in sorted(glob.glob(str(LY.HERE / "analysis" / "output" / "vol-term-structure-surface" / "replay_levels" / f"{inst}_*.json"))):
+            J = json.loads(open(fpath, encoding="utf-8").read())
+            for d, D in J["days"].items():
+                last = max(last or d, d)
+                if pd.Timestamp(d) < LY.FWD:
+                    continue
+                for e in D["ev"]:
+                    if not e["line"].startswith("P") or e.get("out") is None:
+                        continue
+                    k = ["through", "rejected", "neither"].index(e["out"])
+                    lf.append(-np.log(max(e["p"][k] / 1000, 1e-6)))
+                    lb.append(-np.log(max(e["p0"][k] / 1000, 1e-6)))
+        n = len(lf)
+        lift = round(float((1 - np.sum(lf) / np.sum(lb)) * 100), 2) if n else None
+        out["instruments"][inst] = {"forward_proj_touches": n, "lift_pct": lift, "data_last": last,
+                                    "status": "waiting (need 300 touches)" if n < 300 else ("pass" if lift > 0 else "fail")}
+    return out
 
 
 def qlike_forward():

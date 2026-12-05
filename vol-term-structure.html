@@ -74,23 +74,28 @@
 <div class="wrap">
 
   <div class="card">
-    <h2>Where we are</h2>
-    <div class="lead">So far this has been preparation: building the vol numbers and making sure they're right. Nothing has been tested against what happens next. After a line-by-line check of C.OG's message (new card below), the plan has four fixes, A1b (how the timeframes relate to each other) is done, and C.OG's 5-minute short end passed in its new form. A3 is done: every reading is exactly what you'd have seen live, and speed is measurable from 1 day up. Acceleration, C.OG's second derivative, gives a different answer depending on the lag you choose, so under the rules set beforehand it's dropped from A4. Everything so far checks the tools; the next step is the first look at the market.</div>
-    <div class="p">New today: the <b>vol distribution at each timeframe</b> (A1 card) and the <b>C.OG coverage check</b>. The short end ("1-5 min") comes back in a simpler form, there's a "build-up" variable for his "pre-positioning", a second baseline (our forecast), and the fade-or-continuation tests no longer depend on beating the HAR model first. Earlier:</div>
-    <div class="p">A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. A second round of data checks found the prices match a separately downloaded copy on 100% of shared minutes, with no impossible bars or crossed quotes, and the release calendar's clock is right. The only fix was taking five NQ days when US markets were shut out of the data. A2 got three tries at removing the daily rhythm. The third, with the top 1% of surprise days set aside, came close on FX (EURUSD 1.41, GBPUSD 1.35 against a 1.5 limit) but missed the daily-cycle check by a hair (0.053 and 0.055 against 0.05). Gold (1.54) and NQ (3.91) missed clearly. We said run 3 was the last, so the 5-minute horizon is recorded as too clock-driven to use in that form.</div>
+    <h2>Where we are <span class="chip c-done">updated 5 Dec 2026</span></h2>
+    <div class="lead">The base is now the owner's QLIKE system: each line uses the vol calc that scored best for that line, rebuilt every day from earlier days only, for CFDs and futures. The levels are Open, Proj H/L (the day's dynamic high-low line) and Close+/Close&minus; at p50/75/90, all judged by one rule. On top of that base, C.OG's vol readings beat the normal odds on <b>how big</b> the next move is, at every level type and on all instruments. They still say nothing reliable about <b>which way</b>. That matches his words: an information layer, no direction needed.</div>
+    <div class="p"><b>Proven above the control</b> (the lines plus time of day): big-move odds at level touches and vol jumps; range scales with his ATR regime; range by session and regime holds; the residual check flagged calm days, now fixed by the daily rebuild on most instruments. <b>Not proven:</b> direction from any vol reading (one exception being watched forward: which way after a Proj H/L touch on gold and EURUSD).</div>
     <div class="steps">
-      <div class="step"><b>A1 · Build the vol surface</b><span class="chip c-done">done + distribution shown</span></div>
-      <div class="step"><b>C.OG coverage check</b><span class="chip c-done">done: 4 fixes</span></div>
-      <div class="step"><b>A1b · Timeframes against each other</b><span class="chip c-done">done: 5 min back</span></div>
-      <div class="step"><b>Data checks, round 2</b><span class="chip c-done">done: prices clean</span></div>
-      <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">closed: 5-min horizon dropped</span></div>
-      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-done">done: speed yes, acceleration no</span></div>
-      <div class="step"><b>C1 · Vol states → what follows (calibration)</b><span class="chip c-done">done: vol events yes, direction not yet</span></div>
-      <div class="step"><b>C2 · Which way and how big, at lines and gap jumps</b><span class="chip c-done">done: how big yes (+12% on 3 of 4), which way no</span></div>
-      <div class="step"><b>C3 · Calibration sweep: full grid</b><span class="chip c-done">done: big move yes (NQ, EURUSD best), which way NQ p75 only</span></div>
-      <div class="step"><b>C3b · Every line touch: touch number, time of day, vol distribution</b><span class="chip c-done">done: touch pattern + vol layer say how big; which way no</span></div>
+      <div class="step"><b>Vol surface 5m&ndash;4w, speed, acceleration (A1&ndash;A3)</b><span class="chip c-done">done: speed yes, acceleration unstable</span></div>
+      <div class="step"><b>Vol events and what follows (C1&ndash;C3b)</b><span class="chip c-done">done: how big yes, which way no</span></div>
+      <div class="step"><b>His regimes and playbook (A4, P1)</b><span class="chip c-done">done: size by regime yes</span></div>
+      <div class="step"><b>His residual check (R1) and fixes (R2)</b><span class="chip c-done">done</span></div>
+      <div class="step"><b>QLIKE lines rebuilt daily, 34 CFD + 13 futures (Q3, Q5)</b><span class="chip c-done">done: the new base</span></div>
+      <div class="step"><b>Every level is a level: QLIKE system levels (U1)</b><span class="chip c-done">done: CFDs + NQ/GC/6E futures, same picture</span></div>
+      <div class="step"><b>Forward checks: daily QLIKE calibration, Proj H/L which-way lead</b><span class="chip c-wait">scoring new days from 4 Dec</span></div>
     </div>
-    <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-12-01 (the last complete session). The lockbox was opened by the owner on 2026-12-02: this is analysis, so every day is shown.</div>
+    <div class="p"><b>What's left, in order</b> (5 Dec: re-ordered back to C.OG's own items; side branches parked):</div>
+    <div class="steps">
+      <div class="step"><b>1. Expected change in vol at every horizon, 5m&ndash;4w (L1)</b><span class="chip c-wait">his chosen route; brief next</span></div>
+      <div class="step"><b>2. What leads to what: reversion vs continuation (Track B)</b><span class="chip c-wait">not started</span></div>
+      <div class="step"><b>3. Pre-positioning: how early the vol signals fire before the big move</b><span class="chip c-wait">not started</span></div>
+      <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
+      <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov); send C.OG the open questions</b><span class="chip c-wait">owner</span></div>
+      <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), US index calm fix, earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
+    </div>
+    <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Every day to the latest complete session is shown; forward checks score only days from 2026-12-04. Full history of the phases is in the cards below.</div>
   </div>
 
   <div class="card">
@@ -380,6 +385,11 @@
     <tr><td>Big move next hour: GOLD / NQ / EURUSD / GBPUSD</td><td>+7 / +15 / +9 / +8%</td><td>+11 / +17 / +11 / +10%</td><td><b>+13 / +24 / +15 / +11%</b></td></tr>
     <tr><td>Which way (through / rejected): GOLD / NQ / EURUSD / GBPUSD</td><td>0.2 / &minus;0.4 / 0.4 / &minus;0.3%</td><td>0.1 / 0.3 / 0.3 / 0.2%</td><td><b>1.1</b> / 0.3 / <b>1.6</b> / 0.4%</td></tr></table></div>
     <div class="p" style="margin-top:6px">Bold = the 95% range clears 0. All big-move rows clear 0; of the 12 which-way cells only gold and EURUSD at Proj H/L do, and both are small (12 tries, so treat as a lead). <b>What it says:</b> the levels are where the vol layer is most useful for <i>how big</i> the next hour is, especially once the day has filled its expected range (Proj H/L). Which way is still close to a coin flip, except a faint edge at Proj H/L. Base rates at Proj H/L: through 32-38%, rejected 20-26%. A day that has filled its p50 range tends to extend rather than return to the open. Exploratory. <a href="vol-line-odds.html">Replay &rarr;</a> (default view).</div>
+    <div class="p"><b>Futures (5 Dec): same picture on the NT8 futures</b> (NQ, GC, 6E; lines from the futures QLIKE track; about 24-28k touches each).</div>
+    <div class="tw"><table><tr><th>Lift vs normal odds</th><th>Close&plusmn;</th><th>Open</th><th>Proj H/L</th></tr>
+    <tr><td>Big move next hour: NQ / GOLD / EURUSD fut</td><td><b>16.8 / 11.0 / 10.9%</b></td><td><b>14.6 / 8.1 / 8.4%</b></td><td><b>22.9 / 14.0 / 14.4%</b></td></tr>
+    <tr><td>Which way: NQ / GOLD / EURUSD fut</td><td>0.3 / 0.4 / 0.4%</td><td><b>&minus;1.1</b> / 0.7 / 0.3%</td><td>0.6 / <b>1.1</b> / <b>1.2</b>%</td></tr></table></div>
+    <div class="p" style="margin-top:6px">Big move: every cell clears 0 and Proj H/L is again the strongest. Which way: the same two cells clear 0 as on the CFDs (gold and EURUSD at Proj H/L, about +1%), which makes the lead a little more believable, though futures and CFD prices move almost together, so this is a repeat on near-identical data, not independent proof. NQ futures at the open come out slightly <i>worse</i> than normal odds (&minus;1.1%). Proj H/L base rates: through 32-39%, rejected 20-26%, as on the CFDs. Replay: the NQ fut / GOLD fut / EURUSD fut tabs.</div>
   </div>
 
   <div class="card" id="q3daily" style="border-color:var(--blue)">
@@ -461,7 +471,8 @@ fetch('analysis/output/vol-term-structure-surface/forward/f1_tally.json').then(r
   document.getElementById('fwdTally').innerHTML = `Data to <b>${t.as_of}</b>. <b>1</b> NQ calm days so far: ${c.calm_days} of 30` +
     (c.calm_days ? ` (beyond p50: base ${c.beyond_p50_base_pct}%, layer ${c.beyond_p50_layer_pct}%)` : '') + ` &mdash; ${c.status}. ` +
     `<b>2</b> NQ momentum trades so far: ${i.trades} of 120` + (n ? ` (mean net ${n[0]} bp)` : '') + ` &mdash; ${i.status}.` +
-    (t.qlike_daily ? ` <b>3</b> daily QLIKE lines, forward days so far: ` + (() => { const v = Object.values(t.qlike_daily.tracks), d = v.map(x => x.forward_days); return `${v.length} instrument tracks, ${Math.min(...d)}-${Math.max(...d)} forward days each of 60 &mdash; waiting.`; })() : '');
+    (t.qlike_daily ? ` <b>3</b> daily QLIKE lines, forward days so far: ` + (() => { const v = Object.values(t.qlike_daily.tracks), d = v.map(x => x.forward_days); return `${v.length} instrument tracks, ${Math.min(...d)}-${Math.max(...d)} forward days each of 60 &mdash; waiting.`; })() : '') +
+    (t.u1_proj ? ` <b>4</b> Proj H/L which-way lead, forward touches so far: ` + Object.entries(t.u1_proj.instruments).map(([k, x]) => `${k} ${x.forward_proj_touches} of 300` + (x.lift_pct != null && x.forward_proj_touches >= 300 ? ` (lift ${x.lift_pct}%)` : '')).join(', ') + ' &mdash; waiting.' : '');
 }).catch(() => { document.getElementById('fwdTally').textContent = 'Tally not available yet.'; });
 </script>
 <script>

@@ -30,12 +30,22 @@ CHARTS = OUT / "charts"
 for d in (OUT, DATA, TABLES, CHARTS):
     d.mkdir(parents=True, exist_ok=True)
 
-INSTRUMENTS = {          # name -> (file key, currencies whose Major releases count)
+class _Instruments(dict):
+    """the four CFDs; futures names (book section 28, U1 futures) resolve by lookup but are not iterated by default."""
+    def __missing__(self, k):
+        return FUTURES[k]
+
+
+INSTRUMENTS = _Instruments({          # name -> (file key, currencies whose Major releases count)
     "EURUSD": ("eurusd", ("USD", "EUR")),
     "GBPUSD": ("gbpusd", ("USD", "GBP")),
     "GOLD": ("gold", ("USD",)),
     "NQ": ("nq", ("USD",)),
-}
+})
+# NT8 continuous futures (unadjusted; rolls fall on Sunday evenings, outside the 00:00-22:00 London weekday grid)
+FUTURES = {"NQ_F": ("nt8:NQ", ("USD",)), "GOLD_F": ("nt8:GC", ("USD",)), "EURUSD_F": ("nt8:6E", ("USD", "EUR"))}
+FUT_CFD = {"NQ_F": "NQ", "GOLD_F": "GOLD", "EURUSD_F": "EURUSD"}
+MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2016 data is warm-up only
 # Owner 2026-12-02: "Unlock August to now for everything". DATA_END = last complete London session in the extended
 # M1 (2026-08-20 + forward download to 2026-12-02 19:30 UTC). VTS_END=2026-08-20 reproduces the pre-unlock runs.
@@ -54,6 +64,10 @@ CANON = (1.0, 5)                # canonical (lag mult, span steps) used for tabl
 
 def load_m1(name: str) -> pd.DataFrame:
     key = INSTRUMENTS[name][0]
+    if key.startswith("nt8:"):                      # NT8 bars are end-stamped: minute start = stamp - 1 min
+        df = pd.read_parquet(MAIN / "analysis" / "output" / "nt8" / "continuous" / f"{key[4:]}_1m_unadj.parquet")
+        df.index = pd.DatetimeIndex(pd.to_datetime(df.pop("timestamp"), utc=True)) - pd.Timedelta(minutes=1)
+        return df[["open", "high", "low", "close"]].astype("float64")
     df = pd.read_parquet(M1_DIR / f"{key}_m1.parquet")
     if isinstance(df.index, pd.DatetimeIndex):
         t = df.index.tz_localize("UTC") if df.index.tz is None else df.index.tz_convert("UTC")

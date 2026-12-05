@@ -2285,3 +2285,23 @@ big move next hour: open GOLD 7.1 [5.1, 9.1], NQ 15.1, EURUSD 9.3, GBPUSD 8.1; C
 which way: open 0.17 / -0.43 / 0.36 / -0.32; Close+- 0.12 / 0.33 / 0.32 / 0.19; Proj H/L 1.06 [0.22, 1.80] / 0.25 / 1.57 [0.58, 2.61] / 0.41. 2 of 12 clear 0 (no multiplicity correction; lead only).
 Base rates: Proj H/L through 32-38%, rejected 20-26%, neither 36-47%; Close+- through 29-32%, rejected 23-29%; open 17-20% each way, neither 61-65%.
 Reading: size, not direction, again, now at the owner's level set; the vol layer matters most once the day has filled its expected range. Next: futures (NQ, GC, 6E) through the same engine; Proj H/L which-way as a pre-registered forward candidate if the owner wants.
+
+### U1 on futures (run 2026-12-05). Market finding, exploratory, walk-forward 2020-10 → 2026-12-03
+
+NT8 continuous NQ, GC, 6E (`NQ_F`, `GOLD_F`, `EURUSD_F`), lines from `qlike_daily/fut` (CFD-bar sigma, futures widths), surface rebuilt
+on the futures' own bars (a2 run 3, a3; a3 reads the CFD twin's forecast_history for its availability note only). Lift vs normal odds (day bootstrap):
+
+| | Close± | Open | Proj H/L |
+|---|---|---|---|
+| Big move, NQ / GOLD / EURUSD fut | 16.8 / 11.0 / 10.9% | 14.6 / 8.1 / 8.4% | 22.9 / 14.0 / 14.4% |
+| Which way, NQ / GOLD / EURUSD fut | 0.3 / 0.4 / 0.4 | **−1.07 [−1.77, −0.40]** / 0.7 / 0.3 | 0.6 / **1.08 [0.27, 1.92]** / **1.17 [0.16, 2.18]** |
+
+Same picture as the CFDs: size yes everywhere, Proj H/L strongest; which way only gold and EURUSD at Proj H/L. Futures and CFD prices
+move almost together, so this is a repeat on near-identical data, not independent confirmation; the forward check (F1 block 4) stays the test.
+
+### Drift check (2026-12-05, owner: "are we pulling away from cog's analysis by adding in lots of noise analysis?")
+
+Yes, partly. G1 (dealer gamma, a library paper), I1 (momentum, a direction signal), the US-index calm fix and the size-only trade brief were
+not from C.OG. Parked (I1 is still scored forward but gets no more work). The queue goes back to his open items from §23: L1 (expected change in vol at every horizon,
+his own pick on 2026-12-01), Track B (what leads to what: reversion vs continuation), pre-positioning lead time. The daily QLIKE base and U1
+levels stay: they are the owner's pipeline that his analysis runs on.

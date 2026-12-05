@@ -47,7 +47,7 @@ import c1_calibration as C1
 import c3_sweep as C3
 import c3b_touches as C3B
 import c4_replay as C4
-from common import NMIN, ROOT
+from common import FUT_CFD, NMIN, ROOT
 
 SURF = Path(__file__).resolve().parents[2] / "analysis" / "output" / "vol-term-structure-surface"
 OUT = SURF / "replay_levels"
@@ -60,8 +60,11 @@ OUTN = ["through", "rejected", "neither"]
 
 
 def lines(name, dates):
-    q = pd.read_csv(SURF / "qlike_daily" / "cfd" / f"{name}.csv", parse_dates=["date"]).set_index("date")
-    fh = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{name}.csv", usecols=["date", "pit_sig_daily"],
+    """CFD: qlike_daily/cfd/<I>; futures (NQ_F, GOLD_F, EURUSD_F): qlike_daily/fut/<CFD twin> (Q3 track F, as the v3
+    futures export: CFD-bar sigma, widths and race on the futures' own ranges; open = the futures' own London open)."""
+    cfd = FUT_CFD.get(name, name)
+    q = pd.read_csv(SURF / "qlike_daily" / ("fut" if name in FUT_CFD else "cfd") / f"{cfd}.csv", parse_dates=["date"]).set_index("date")
+    fh = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{cfd}.csv", usecols=["date", "pit_sig_daily"],
                      parse_dates=["date"]).set_index("date")
     cols = ["open"] + [f"pit_{s}_{p}" for s in ("hl", "cup", "cdn") for p in QS]
     f = q[cols].copy()
