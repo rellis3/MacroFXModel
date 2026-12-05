@@ -258,6 +258,7 @@ import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeRelea
 import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
+import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 import { statFetch as _osFetch, URLS as _osUrls, HOSTS as _osHosts } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
@@ -24735,8 +24736,7 @@ async function _backfillNasdaqSurprises(days = 460) {
     for (let k = days; k >= 0; k--) {
       const d = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
       try {
-        const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-        if (r.ok) { rows.push(..._nqRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }), { reference })); _nqBackfill.last.fetched++; } else _nqBackfill.last.failed++;
+        rows.push(..._nqRows(_calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }), { reference })); _nqBackfill.last.fetched++;
       } catch { _nqBackfill.last.failed++; }
       _nqBackfill.last.at = d;
       if (k % 50 === 0) await flush();
@@ -35675,10 +35675,7 @@ async function _computeEventImpact() {
   // Fetch Finnhub calendar for the past 18 months
   const to   = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.now() - 548 * 864e5).toISOString().slice(0, 10);
-  const calUrl = `https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${key}`;
-  const calRes  = await fetch(calUrl);
-  if (!calRes.ok) throw new Error(`Finnhub calendar ${calRes.status}`);
-  const calData = await calRes.json();
+  const calData = await _calFinnhub(from, to, { key, timeoutMs: 300_000, label: 'Finnhub calendar' });
   const events  = (calData.economicCalendar ?? []).filter(e =>
     e.country === 'US' && e.impact?.toLowerCase() === 'high'
   );
@@ -40551,19 +40548,16 @@ async function _refreshCalFeed() {
   const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' };
   let ff = null, nas = null;
   try {
-    const r = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',
-      { headers: H, signal: AbortSignal.timeout(20_000) });
-    if (r.ok) ff = _calParseFF(await r.json());
-  } catch (e) { console.warn('[calendar] forexfactory:', e.message); }
+    ff = _calParseFF(await _calFF({ headers: H }));
+  } catch (e) { if (!e.status) console.warn('[calendar] forexfactory:', e.message); }
   // Nasdaq's list for date D is New York's D-1 (js/calendarFeed.js parseNasdaq), so today's US releases sit in
   // TOMORROW's list: fetch both and merge.
   const tomorrow = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
   for (const d of [today, tomorrow]) {
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`,
-        { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas = [...(nas ?? []), ..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })];   // fetchMs: Nasdaq's clock is Eastern at the fetch day's offset
-    } catch (e) { console.warn('[calendar] nasdaq:', d, e.message); }
+      const j = await _calNasdaq(d, { headers: H });
+      nas = [...(nas ?? []), ..._calParseNasdaq(j, d, { fetchMs: Date.now() })];   // fetchMs: Nasdaq's clock is Eastern at the fetch day's offset
+    } catch (e) { if (!e.status) console.warn('[calendar] nasdaq:', d, e.message); }
   }
   if (nas) nas.sort((a, b) => a.ms - b.ms);
   _calNasRaw = nas ?? _calNasRaw;   // the parsed rows, kept for the surprise store (non-US actual + consensus)
@@ -40587,9 +40581,8 @@ async function _calAheadRows() {
   for (let k = 0; k <= 9; k++) {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }));
-    } catch (e) { console.warn('[calendar-ahead]', d, e.message); }
+      nas.push(..._calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }));
+    } catch (e) { if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   let index = {}; try { index = _cah.impactIndex(await _readSurpriseStore(), { since: Date.parse('2025-04-05T00:00:00Z') }); } catch (e) { console.warn('[calendar-ahead] store:', e.message); }
@@ -40704,8 +40697,8 @@ app.get('/api/earnings-ahead', async (_req, res) => {
       for (let k = 0; k <= 8; k++) {
         const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
         if ([0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay())) continue;
-        try { const r = await fetch(`https://api.nasdaq.com/api/calendar/earnings?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (r.ok) rows.push(...parseEarnings(await r.json(), d)); else failed++; }
-        catch (e) { failed++; console.warn('[earnings-ahead]', d, e.message); }
+        try { rows.push(...parseEarnings(await _calNasdaqEarn(d, { headers: H }), d)); }
+        catch (e) { failed++; if (!e.status) console.warn('[earnings-ahead]', d, e.message); }
         await new Promise(r => setTimeout(r, 250));
       }
       if (rows.length || failed === 0) { c.rows = rows; c.at = Date.now(); } else throw new Error('Nasdaq earnings calendar unavailable');
@@ -40726,20 +40719,20 @@ async function _loadEarningsReported() {
     const now = Date.now(), days = [...new Set([etDay(now - 86400e3), etDay(now)])], rows = []; let failed = 0;
     for (const d of days) {
       if ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) continue;
-      try { const r = await fetch(`https://api.nasdaq.com/api/calendar/earnings?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (r.ok) rows.push(...parseEarnings(await r.json(), d)); else failed++; }
-      catch (e) { failed++; console.warn('[earnings-reported]', d, e.message); }
+      try { rows.push(...parseEarnings(await _calNasdaqEarn(d, { headers: H }), d)); }
+      catch (e) { failed++; if (!e.status) console.warn('[earnings-reported]', d, e.message); }
       await new Promise(r => setTimeout(r, 250));
     }
     const due = dueRows(rows, now).slice(0, 25), items = []; let fh = [], viaFinnhub = 0;
     if (process.env.FINNHUB_KEY && due.length) {
-      try { const r = await fetch(`https://finnhub.io/api/v1/calendar/earnings?from=${days[0]}&to=${days[days.length - 1]}&token=${process.env.FINNHUB_KEY}`, { signal: AbortSignal.timeout(20_000) }); if (r.ok) fh = (await r.json())?.earningsCalendar ?? []; else console.warn('[earnings-reported] finnhub', r.status); }
-      catch (e) { console.warn('[earnings-reported] finnhub', e.message); }
+      try { fh = (await _calFinnhubEarn(days[0], days[days.length - 1]))?.earningsCalendar ?? []; }
+      catch (e) { console.warn('[earnings-reported] finnhub', e.status ?? e.message); }
     }
     for (const row of due) {
       const f = fromFinnhub(fh, row);
       if (f) { items.push(reportedItem(row, f)); viaFinnhub++; continue; }
-      try { const r = await fetch(`https://api.nasdaq.com/api/company/${encodeURIComponent(row.symbol)}/earnings-surprise`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (!r.ok) { failed++; continue; } const sp = parseSurprise(await r.json(), row.date); if (sp) items.push(reportedItem(row, sp)); }
-      catch (e) { failed++; console.warn('[earnings-reported]', row.symbol, e.message); }
+      try { const sp = parseSurprise(await _calNasdaqSurprise(row.symbol, { headers: H }), row.date); if (sp) items.push(reportedItem(row, sp)); }
+      catch (e) { failed++; if (!e.status) console.warn('[earnings-reported]', row.symbol, e.message); }
       await new Promise(r => setTimeout(r, 200));
     }
     if (items.length || failed === 0) { _earnRep.v = { ok: true, at: new Date().toISOString(), items, due: rows.length, failed, viaFinnhub }; _earnRep.at = Date.now() - (failed ? 5 * 60e3 : 0); }
@@ -40915,9 +40908,8 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
   const today = new Date().toISOString().slice(0, 10), tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10), rows = [];
   for (const d of [today, tomorrow]) {   // Nasdaq's list for date D is New York's D-1 (js/calendarFeed.js parseNasdaq)
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
-      if (r.ok) rows.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })); else _lsr0.lastErr = `nasdaq ${d} HTTP ${r.status}`;
-    } catch (e) { _lsr0.lastErr = `nasdaq ${d}: ${e.message}`; }
+      rows.push(..._calParseNasdaq(await _calNasdaq(d, { timeoutMs: 12_000 }), d, { fetchMs: Date.now() }));
+    } catch (e) { _lsr0.lastErr = e.status ? `nasdaq ${d} HTTP ${e.status}` : `nasdaq ${d}: ${e.message}`; }
   }
   _lsr0.nas = { at: Date.now(), rows };
   return rows;
@@ -50359,12 +50351,7 @@ async function nqFetchNewsRisk(dateStr) {
   const key = process.env.FINNHUB_KEY;
   if (!key) return { blocked: false, events: [] };
   try {
-    const r = await fetch(
-      `https://finnhub.io/api/v1/calendar/economic?from=${dateStr}&to=${dateStr}&token=${key}`,
-      { signal: AbortSignal.timeout(10_000) }
-    );
-    if (!r.ok) return { blocked: false, events: [] };
-    const d = await r.json();
+    const d = await _calFinnhub(dateStr, dateStr, { key });
     const events = (d.economicCalendar ?? []).filter(e => {
       if (e.country !== 'US') return false;
       if ((e.impact ?? '').toLowerCase() !== 'high') return false;

@@ -86,3 +86,19 @@ report pulls, copies and lines before and after.
 
 Method notes: the scans are in the session scratchpad (pulls.mjs, bytype.mjs, routeuse.mjs). Function names come from the
 nearest declaration above each URL, so a few labels are approximate; the counts per file are exact.
+
+## 5. Progress
+
+- 2026-12-05 17:06, step 1 done: `js/core/oanda.js` is the one OANDA price service. About 60 server sites and 15 modules
+  moved onto it (20 files, +331 / -773). On production, 7 price routes and 6 bias routes were byte-identical before and after;
+  OANDA made 240 pulls with 0 failed. Not moved: `_worker.js` (`/api/quote`, the signal copier's path), cron-worker.
+- 2026-12-05 17:24, step 2 done: `js/core/officialStats.js` is the one door to the official statistics files (MoF, Bundesbank,
+  BoE IADB, BoC Valet, RBA, ECB, SNB, RBNZ).
+  - Moved onto it: yieldFeeds, intlYields, yield2y, flowChainSources, paperBoardsRoutes, macroCapture, boeSeries,
+    marketHistory, and server.js (yield legs, policy series, commodity FX, the policy-rate fetchers).
+  - What it does: one address per source; identical requests in flight share one download; the MoF history file is
+    pulled once per 6 h per month instead of by each of its 8 readers.
+  - Proof: the old and new code were run side by side against the live sources, 20 of 20 identical.
+  - Left as is: the BoE curve zips (yield2y fetchUk2y with If-Modified-Since, boePath, g10FreeCapture), Riksbank and
+    Norges in macroCapture (one reader each), and the central-bank text fetchers (statements, calendars: one per bank,
+    as planned).
