@@ -931,6 +931,12 @@
    "md5": "8eceb95b8eefc36df58fcee8af04808d",
    "timing": "689d72f9"
   },
+  "reading-macro-research": {
+   "bytes": 5851839,
+   "sha256": "86e7f7216555dc1b30bc1bc4d44cd391757d85001cde13f6ce4d7be1ca849200",
+   "md5": "d5bfebd26be66c27aed446c1b053ba4b",
+   "timing": "305e9563"
+  },
   "recurrent-networks-lstm-gru": {
    "bytes": 7040002,
    "sha256": "88697ce6f722cf129d5f9f50cfed19ec5f75cdb24bf2cd996e25eb43a74a5f26",

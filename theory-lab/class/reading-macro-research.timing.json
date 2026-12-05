@@ -1,0 +1,1809 @@
+{
+ "slug": "reading-macro-research",
+ "hash": "305e9563",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1002.547,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.267,
+     "Someone sends you a macro research page."
+    ],
+    [
+     5.547,
+     10.133,
+     "It joins funding, government debt and gold into one story, and it looks finished."
+    ]
+   ],
+   "end": 10.133
+  },
+  {
+   "start": 10.883,
+   "sents": [
+    [
+     10.883,
+     13.081,
+     "It has three strong-looking numbers."
+    ],
+    [
+     13.361,
+     17.755,
+     "Gold tracks a debt-based model with a correlation of 0.89."
+    ],
+    [
+     18.035,
+     20.041,
+     "Funding is flagged Scarce."
+    ],
+    [
+     20.321,
+     23.435,
+     "And gold trades at 4.05 times the model."
+    ]
+   ],
+   "end": 23.435
+  },
+  {
+   "start": 24.185,
+   "sents": [
+    [
+     24.185,
+     28.324,
+     "This class is the routine for checking a page like that before you lean on it."
+    ],
+    [
+     28.604,
+     30.097,
+     "You don't rebuild it."
+    ],
+    [
+     30.377,
+     33.876,
+     "You look for the places where a number could be big for a dull reason."
+    ]
+   ],
+   "end": 33.876
+  },
+  {
+   "start": 34.626,
+   "sents": [
+    [
+     34.626,
+     37.442,
+     "The numbers come from two real research pages."
+    ],
+    [
+     37.722,
+     41.711,
+     "The author isn't named, because the point is the checks, not the person."
+    ]
+   ],
+   "end": 41.711
+  },
+  {
+   "start": 43.011,
+   "sents": [
+    [
+     43.011,
+     44.59,
+     "Start with a story."
+    ],
+    [
+     44.87,
+     48.603,
+     "A friend says: my plant grows taller every time I sing to it."
+    ]
+   ],
+   "end": 48.603
+  },
+  {
+   "start": 49.353,
+   "sents": [
+    [
+     49.353,
+     51.657,
+     "Before you believe it, you ask one thing."
+    ],
+    [
+     51.937,
+     54.199,
+     "Did the plant grow when nobody sang?"
+    ],
+    [
+     54.479,
+     56.697,
+     "Plants grow anyway, every week."
+    ]
+   ],
+   "end": 56.697
+  },
+  {
+   "start": 57.447,
+   "sents": [
+    [
+     57.447,
+     61.437,
+     "So the singing has to beat the boring explanation, plants just grow."
+    ],
+    [
+     61.717,
+     66.325,
+     "That is all checking research is: making the exciting reason beat the boring one."
+    ]
+   ],
+   "end": 66.325
+  },
+  {
+   "start": 67.625,
+   "sents": [
+    [
+     67.625,
+     70.803,
+     "Every number on a research page has a boring rival."
+    ],
+    [
+     71.083,
+     72.833,
+     "Two questions find it."
+    ]
+   ],
+   "end": 72.833
+  },
+  {
+   "start": 73.583,
+   "sents": [
+    [
+     73.583,
+     75.716,
+     "Question one: compared with what?"
+    ],
+    [
+     75.996,
+     79.303,
+     "A number means little until it beats a simple benchmark."
+    ]
+   ],
+   "end": 79.303
+  },
+  {
+   "start": 80.053,
+   "sents": [
+    [
+     80.053,
+     82.57,
+     "Question two: how many independent points?"
+    ],
+    [
+     82.85,
+     87.757,
+     "A pattern means little until it beats the noise chance would give you from that many points."
+    ]
+   ],
+   "end": 87.757
+  },
+  {
+   "start": 88.507,
+   "sents": [
+    [
+     88.507,
+     96.251,
+     "Those two questions point at four usual suspects: trending levels, too few points, the calendar, and a premium that is really the model's error."
+    ],
+    [
+     96.531,
+     98.621,
+     "We will take them one at a time."
+    ]
+   ],
+   "end": 98.621
+  },
+  {
+   "start": 99.921,
+   "sents": [
+    [
+     99.921,
+     102.076,
+     "Suspect one needs two words."
+    ],
+    [
+     102.356,
+     106.921,
+     "A level is the value of a series at a date: the gold price at the end of a year."
+    ]
+   ],
+   "end": 106.921
+  },
+  {
+   "start": 107.671,
+   "sents": [
+    [
+     107.671,
+     112.898,
+     "A change is how much it moved since the last date: this year's value minus last year's."
+    ]
+   ],
+   "end": 112.898
+  },
+  {
+   "start": 113.648,
+   "sents": [
+    [
+     113.648,
+     118.043,
+     "Written down, the change is X at time t, minus X one step earlier."
+    ]
+   ],
+   "end": 118.043
+  },
+  {
+   "start": 118.793,
+   "sents": [
+    [
+     118.793,
+     123.614,
+     "Many macro series drift up for decades: prices, debt, money, nominal growth."
+    ],
+    [
+     123.894,
+     125.451,
+     "Their levels climb."
+    ],
+    [
+     125.731,
+     128.782,
+     "Their changes go up and down around some average."
+    ]
+   ],
+   "end": 128.782
+  },
+  {
+   "start": 130.082,
+   "sents": [
+    [
+     130.082,
+     133.367,
+     "Here are two series that both drift up over twenty years."
+    ],
+    [
+     133.647,
+     135.546,
+     "Watch what their levels do."
+    ]
+   ],
+   "end": 135.546
+  },
+  {
+   "start": 136.296,
+   "sents": [
+    [
+     136.296,
+     139.645,
+     "They rise together, so their levels correlation is high."
+    ],
+    [
+     139.925,
+     142.741,
+     "On the research page it was 0.89."
+    ],
+    [
+     143.021,
+     144.813,
+     "That looks like a tight link."
+    ]
+   ],
+   "end": 144.813
+  },
+  {
+   "start": 145.563,
+   "sents": [
+    [
+     145.563,
+     148.209,
+     "But think about you and the trees in the park."
+    ],
+    [
+     148.489,
+     151.113,
+     "You get taller every year, and so do they."
+    ],
+    [
+     151.393,
+     153.846,
+     "Write both down and you look connected."
+    ],
+    [
+     154.126,
+     155.15,
+     "You aren't."
+    ],
+    [
+     155.43,
+     157.201,
+     "You're both just growing."
+    ]
+   ],
+   "end": 157.201
+  },
+  {
+   "start": 158.501,
+   "sents": [
+    [
+     158.501,
+     161.701,
+     "So what is the boring rival for a levels correlation?"
+    ],
+    [
+     161.981,
+     163.282,
+     "Time itself."
+    ],
+    [
+     163.562,
+     166.677,
+     "A plain straight line: year 1, year 2, year 3."
+    ]
+   ],
+   "end": 166.677
+  },
+  {
+   "start": 167.427,
+   "sents": [
+    [
+     167.427,
+     170.776,
+     "Gold against that straight line scores 0.86."
+    ],
+    [
+     171.056,
+     172.187,
+     "Pause here."
+    ],
+    [
+     172.467,
+     178.867,
+     "If time alone scores 0.86, what does the 0.89 against the debt model really tell you?"
+    ],
+    [
+     179.147,
+     180.768,
+     "Pause and decide."
+    ]
+   ],
+   "end": 180.768,
+   "ask": {
+    "q": "Gold vs the model: 0.89. Gold vs a plain time trend: 0.86. What does the 0.89 tell you?",
+    "at": 180.768,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 189.518,
+   "sents": [
+    [
+     189.518,
+     191.267,
+     "It tells you very little."
+    ],
+    [
+     191.547,
+     196.603,
+     "The model adds 0.03 over the plain fact that gold went up during those years."
+    ],
+    [
+     196.883,
+     199.913,
+     "Most of the 0.89 is shared drift."
+    ]
+   ],
+   "end": 199.913
+  },
+  {
+   "start": 201.213,
+   "sents": [
+    [
+     201.213,
+     203.431,
+     "The fair test uses changes."
+    ],
+    [
+     203.711,
+     207.957,
+     "In the years when debt grew faster than usual, did gold grow faster too?"
+    ]
+   ],
+   "end": 207.957
+  },
+  {
+   "start": 208.707,
+   "sents": [
+    [
+     208.707,
+     212.355,
+     "On quarterly changes the correlation is 0.24."
+    ],
+    [
+     212.635,
+     217.008,
+     "On yearly changes it is 0.16, from twenty years of data."
+    ]
+   ],
+   "end": 217.008
+  },
+  {
+   "start": 217.758,
+   "sents": [
+    [
+     217.758,
+     220.83,
+     "From 0.89 down to 0.16."
+    ],
+    [
+     221.11,
+     224.267,
+     "The shared drift has gone, and almost nothing is left."
+    ],
+    [
+     224.547,
+     227.065,
+     "Is 0.16 anything at all?"
+    ],
+    [
+     227.345,
+     230.417,
+     "That is suspect two, and we will answer it in a moment."
+    ]
+   ],
+   "end": 230.417
+  },
+  {
+   "start": 231.167,
+   "sents": [
+    [
+     231.167,
+     232.959,
+     "One fair point first."
+    ],
+    [
+     233.239,
+     236.097,
+     "This doesn't prove debt is irrelevant to gold."
+    ],
+    [
+     236.377,
+     239.94,
+     "It shows the 0.89 isn't the evidence for the link."
+    ]
+   ],
+   "end": 239.94
+  },
+  {
+   "start": 241.24,
+   "sents": [
+    [
+     241.24,
+     243.501,
+     "Here is the trap at its purest."
+    ],
+    [
+     243.781,
+     245.296,
+     "Two random walks."
+    ],
+    [
+     245.576,
+     249.309,
+     "Each one adds a fresh random step every day, built separately."
+    ],
+    [
+     249.589,
+     251.381,
+     "They share nothing at all."
+    ]
+   ],
+   "end": 251.381
+  },
+  {
+   "start": 252.131,
+   "sents": [
+    [
+     252.131,
+     255.673,
+     "Yet their levels correlation here is 0.83."
+    ],
+    [
+     255.953,
+     258.299,
+     "They happen to have wandered the same way."
+    ]
+   ],
+   "end": 258.299
+  },
+  {
+   "start": 259.049,
+   "sents": [
+    [
+     259.049,
+     262.42,
+     "Their changes correlate at −0.03."
+    ],
+    [
+     262.7,
+     264.897,
+     "Next to nothing, as it should be."
+    ]
+   ],
+   "end": 264.897
+  },
+  {
+   "start": 265.647,
+   "sents": [
+    [
+     265.647,
+     268.954,
+     "The lesson's chart lets you draw a thousand pairs like this."
+    ],
+    [
+     269.234,
+     273.117,
+     "The levels land outside the noise band about two times in three."
+    ],
+    [
+     273.397,
+     277.855,
+     "The changes, about one time in twenty, which is what a fair test should do."
+    ]
+   ],
+   "end": 277.855
+  },
+  {
+   "start": 279.155,
+   "sents": [
+    [
+     279.155,
+     281.118,
+     "Suspect two: too few points."
+    ],
+    [
+     281.398,
+     284.086,
+     "Flip a coin three times and get three heads."
+    ],
+    [
+     284.366,
+     286.073,
+     "Is the coin magic?"
+    ]
+   ],
+   "end": 286.073
+  },
+  {
+   "start": 286.823,
+   "sents": [
+    [
+     286.823,
+     288.103,
+     "Probably not."
+    ],
+    [
+     288.383,
+     290.601,
+     "That happens one time in eight."
+    ],
+    [
+     290.881,
+     294.551,
+     "Small samples make wild-looking results all by themselves."
+    ]
+   ],
+   "end": 294.551
+  },
+  {
+   "start": 295.301,
+   "sents": [
+    [
+     295.301,
+     297.498,
+     "Correlations work the same way."
+    ],
+    [
+     297.778,
+     301.831,
+     "With a few unrelated points, chance alone throws up big numbers."
+    ],
+    [
+     302.111,
+     307.551,
+     "The quick rule for the edge of that noise is two divided by the square root of the number of points."
+    ]
+   ],
+   "end": 307.551
+  },
+  {
+   "start": 308.301,
+   "sents": [
+    [
+     308.301,
+     311.16,
+     "Here n is the number of independent points."
+    ],
+    [
+     311.44,
+     317.563,
+     "The exact version uses Student's t, but for checking a page in your head, two over root n is close enough."
+    ]
+   ],
+   "end": 317.563
+  },
+  {
+   "start": 318.863,
+   "sents": [
+    [
+     318.863,
+     320.655,
+     "Let's put numbers on it."
+    ],
+    [
+     320.935,
+     324.711,
+     "Nine points: two divided by three is 0.67."
+    ],
+    [
+     324.991,
+     329.983,
+     "Twenty points: about 0.45, and the exact cut-off is 0.44."
+    ],
+    [
+     330.263,
+     332.695,
+     "A hundred points: 0.20."
+    ]
+   ],
+   "end": 332.695
+  },
+  {
+   "start": 333.445,
+   "sents": [
+    [
+     333.445,
+     338.863,
+     "Now draw the band for twenty points, from minus 0.44 to plus 0.44."
+    ],
+    [
+     339.143,
+     342.023,
+     "Anything inside it is what chance produces."
+    ]
+   ],
+   "end": 342.023
+  },
+  {
+   "start": 342.773,
+   "sents": [
+    [
+     342.773,
+     345.632,
+     "The yearly changes scored 0.16."
+    ],
+    [
+     345.912,
+     348.024,
+     "It sits well inside the band."
+    ],
+    [
+     348.304,
+     349.691,
+     "That is noise."
+    ]
+   ],
+   "end": 349.691
+  },
+  {
+   "start": 350.441,
+   "sents": [
+    [
+     350.441,
+     352.553,
+     "Here is a self-test question."
+    ],
+    [
+     352.833,
+     357.057,
+     "A page shows a correlation of 0.5 from twelve monthly points."
+    ],
+    [
+     357.337,
+     359.363,
+     "Is that evidence of a link?"
+    ],
+    [
+     359.643,
+     361.329,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 361.329,
+   "ask": {
+    "q": "A page shows r = 0.5 from 12 monthly points. Is that evidence of a link?",
+    "at": 361.329,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 370.079,
+   "sents": [
+    [
+     370.079,
+     376.649,
+     "Two divided by the root of twelve is about 0.58, and the exact cut-off is 0.58 too."
+    ],
+    [
+     376.929,
+     379.596,
+     "So 0.5 is inside the noise."
+    ],
+    [
+     379.876,
+     381.839,
+     "Not evidence on its own."
+    ]
+   ],
+   "end": 381.839
+  },
+  {
+   "start": 383.139,
+   "sents": [
+    [
+     383.139,
+     386.061,
+     "The n in that rule counts independent points."
+    ],
+    [
+     386.341,
+     388.859,
+     "Pages often have fewer than they seem."
+    ]
+   ],
+   "end": 388.859
+  },
+  {
+   "start": 389.609,
+   "sents": [
+    [
+     389.609,
+     393.619,
+     "Five daily readings of a five-day average share most of their days."
+    ],
+    [
+     393.899,
+     396.523,
+     "They are closer to one reading than to five."
+    ]
+   ],
+   "end": 396.523
+  },
+  {
+   "start": 397.273,
+   "sents": [
+    [
+     397.273,
+     402.649,
+     "Twenty years of yearly data are twenty points, not the two hundred and forty months inside them."
+    ]
+   ],
+   "end": 402.649
+  },
+  {
+   "start": 403.399,
+   "sents": [
+    [
+     403.399,
+     408.583,
+     "And weekly data inside one long trend is closer to one episode than to fifty-two."
+    ],
+    [
+     408.863,
+     412.575,
+     "When in doubt, count the number of times the thing could have come out differently."
+    ]
+   ],
+   "end": 412.575
+  },
+  {
+   "start": 413.875,
+   "sents": [
+    [
+     413.875,
+     416.03,
+     "Suspect three is the calendar."
+    ],
+    [
+     416.31,
+     419.915,
+     "Picture an ice-cream shop that is always busy on Saturdays."
+    ]
+   ],
+   "end": 419.915
+  },
+  {
+   "start": 420.665,
+   "sents": [
+    [
+     420.665,
+     424.335,
+     "Visit only on Saturdays and you'll think it's packed every week."
+    ],
+    [
+     424.615,
+     430.46,
+     "To know if it's really getting busier, compare this Saturday with last Saturday, not with a quiet Tuesday."
+    ]
+   ],
+   "end": 430.46
+  },
+  {
+   "start": 431.21,
+   "sents": [
+    [
+     431.21,
+     433.813,
+     "Overnight funding has its own Saturdays."
+    ],
+    [
+     434.093,
+     437.527,
+     "Mid-month, tax payments pull cash out of money market funds."
+    ],
+    [
+     437.807,
+     441.647,
+     "At month-ends, some banks shrink their balance sheets for reporting dates."
+    ],
+    [
+     441.927,
+     444.061,
+     "Quarter-ends are stronger still."
+    ]
+   ],
+   "end": 444.061
+  },
+  {
+   "start": 444.811,
+   "sents": [
+    [
+     444.811,
+     449.781,
+     "So a funding reading has a calendar part, which happens every month, and a part left over."
+    ],
+    [
+     450.061,
+     452.877,
+     "Only the leftover says anything about stress."
+    ]
+   ],
+   "end": 452.877
+  },
+  {
+   "start": 454.177,
+   "sents": [
+    [
+     454.177,
+     455.585,
+     "Back to the page."
+    ],
+    [
+     455.865,
+     462.329,
+     "It flagged funding as Scarce from a five-day average of SOFR over IORB, the rate the Fed pays banks."
+    ],
+    [
+     462.609,
+     466.641,
+     "The five readings were 5, 8, 13, 12 and 9 basis points."
+    ]
+   ],
+   "end": 466.641
+  },
+  {
+   "start": 467.391,
+   "sents": [
+    [
+     467.391,
+     469.29,
+     "Add them up: 47."
+    ],
+    [
+     469.57,
+     472.578,
+     "Divide by five: 9.4 basis points."
+    ],
+    [
+     472.858,
+     474.33,
+     "That is the badge."
+    ]
+   ],
+   "end": 474.33
+  },
+  {
+   "start": 475.08,
+   "sents": [
+    [
+     475.08,
+     479.155,
+     "But those five days spanned the Thanksgiving holiday and the month-end turn."
+    ],
+    [
+     479.435,
+     480.395,
+     "Pause."
+    ],
+    [
+     480.675,
+     483.555,
+     "What comparison would make this badge meaningful?"
+    ],
+    [
+     483.835,
+     485.456,
+     "Pause and decide."
+    ]
+   ],
+   "end": 485.456,
+   "ask": {
+    "q": "A Scarce badge from a five-day average that includes a month-end. What comparison makes it meaningful?",
+    "at": 485.456,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 494.206,
+   "sents": [
+    [
+     494.206,
+     497.321,
+     "The same five-day window around earlier month-ends."
+    ],
+    [
+     497.601,
+     503.894,
+     "If those also averaged high single digits, 9.4 is an ordinary month-end, not scarcity."
+    ]
+   ],
+   "end": 503.894
+  },
+  {
+   "start": 504.644,
+   "sents": [
+    [
+     504.644,
+     506.799,
+     "That is a check, not a verdict."
+    ],
+    [
+     507.079,
+     513.223,
+     "Reserves really were lower than a year before, and a month-end in a tighter system can be bigger than older ones."
+    ],
+    [
+     513.503,
+     516.425,
+     "The badge just can't tell those stories apart yet."
+    ]
+   ],
+   "end": 516.425
+  },
+  {
+   "start": 517.725,
+   "sents": [
+    [
+     517.725,
+     519.048,
+     "Suspect four."
+    ],
+    [
+     519.328,
+     524.405,
+     "Many pages build a fair value from a model, then report how far the price sits above it."
+    ],
+    [
+     524.685,
+     526.627,
+     "A premium, or a multiple."
+    ]
+   ],
+   "end": 526.627
+  },
+  {
+   "start": 527.377,
+   "sents": [
+    [
+     527.377,
+     528.977,
+     "The sum is simple."
+    ],
+    [
+     529.257,
+     532.585,
+     "The premium is the price divided by the model's value."
+    ]
+   ],
+   "end": 532.585
+  },
+  {
+   "start": 533.335,
+   "sents": [
+    [
+     533.335,
+     534.636,
+     "Now the catch."
+    ],
+    [
+     534.916,
+     538.969,
+     "The premium is everything about the price that the model doesn't explain."
+    ],
+    [
+     539.249,
+     542.385,
+     "Statisticians call that a residual, the leftover."
+    ]
+   ],
+   "end": 542.385
+  },
+  {
+   "start": 543.135,
+   "sents": [
+    [
+     543.135,
+     547.231,
+     "So if the model leaves out something that matters, the premium soaks it up."
+    ],
+    [
+     547.511,
+     555.341,
+     "A premium can rise because the market got excited, or because the model is missing a driver, or because the model's input was revised."
+    ]
+   ],
+   "end": 555.341
+  },
+  {
+   "start": 556.091,
+   "sents": [
+    [
+     556.091,
+     563.515,
+     "A page that names the premium after one cause, a debt premium or a fear premium, is stating a hypothesis, not a finding."
+    ]
+   ],
+   "end": 563.515
+  },
+  {
+   "start": 564.815,
+   "sents": [
+    [
+     564.815,
+     568.911,
+     "The page showed gold at 4.05 times its debt-based model."
+    ],
+    [
+     569.191,
+     573.756,
+     "Then the model value fell 17 percent and gold fell 21 percent."
+    ]
+   ],
+   "end": 573.756
+  },
+  {
+   "start": 574.506,
+   "sents": [
+    [
+     574.506,
+     576.618,
+     "Here is a self-test question."
+    ],
+    [
+     576.898,
+     578.605,
+     "Did the premium collapse?"
+    ],
+    [
+     578.885,
+     580.57,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 580.57,
+   "ask": {
+    "q": "Gold is 4.05 times the model. The model falls 17% and gold falls 21%. Did the premium collapse?",
+    "at": 580.57,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 589.32,
+   "sents": [
+    [
+     589.32,
+     590.579,
+     "Work it through."
+    ],
+    [
+     590.859,
+     599.008,
+     "Multiply 4.05 by what is left of gold, 0.79, and divide by what is left of the model, 0.83."
+    ]
+   ],
+   "end": 599.008
+  },
+  {
+   "start": 599.758,
+   "sents": [
+    [
+     599.758,
+     601.785,
+     "About 3.85."
+    ],
+    [
+     602.065,
+     605.862,
+     "The page printed 3.83, the small gap is rounding."
+    ],
+    [
+     606.142,
+     609.022,
+     "The premium moved only about five percent."
+    ]
+   ],
+   "end": 609.022
+  },
+  {
+   "start": 609.772,
+   "sents": [
+    [
+     609.772,
+     614.145,
+     "Both fell by about a fifth, so gold did roughly what the model said it should."
+    ],
+    [
+     614.425,
+     619.46,
+     "And the premium still can't tell you why gold sits at four times the model in the first place."
+    ]
+   ],
+   "end": 619.46
+  },
+  {
+   "start": 620.76,
+   "sents": [
+    [
+     620.76,
+     622.467,
+     "Two quick ones to try."
+    ],
+    [
+     622.747,
+     627.163,
+     "First: a page reports a correlation from 25 independent points."
+    ],
+    [
+     627.443,
+     629.299,
+     "What is the noise edge?"
+    ]
+   ],
+   "end": 629.299,
+   "ask": {
+    "q": "25 points: what is the quick noise edge, 2 divided by root 25?",
+    "at": 629.299,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 636.049,
+   "sents": [
+    [
+     636.049,
+     638.694,
+     "Two divided by five: 0.4."
+    ]
+   ],
+   "end": 638.694
+  },
+  {
+   "start": 639.444,
+   "sents": [
+    [
+     639.444,
+     642.708,
+     "Second: a price sits at 3.0 times its model."
+    ],
+    [
+     642.988,
+     646.828,
+     "The model rises 10 percent and the price rises 4 percent."
+    ],
+    [
+     647.108,
+     648.921,
+     "What is the new premium?"
+    ]
+   ],
+   "end": 648.921,
+   "ask": {
+    "q": "A price at 3.0 times its model. The model rises 10%, the price 4%. New premium?",
+    "at": 648.921,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 657.671,
+   "sents": [
+    [
+     657.671,
+     663.986,
+     "3.0 times 1.04, divided by 1.10, is about 2.84."
+    ],
+    [
+     664.266,
+     670.623,
+     "If a page calls that the premium collapsing, the honest description is that the model rose faster than the price."
+    ]
+   ],
+   "end": 670.623
+  },
+  {
+   "start": 671.923,
+   "sents": [
+    [
+     671.923,
+     673.609,
+     "None of this is new."
+    ],
+    [
+     673.889,
+     683.062,
+     "In 1926 the statistician Udny Yule gave a lecture with a pointed title: why do we sometimes get nonsense correlations between time series?"
+    ]
+   ],
+   "end": 683.062
+  },
+  {
+   "start": 683.812,
+   "sents": [
+    [
+     683.812,
+     689.423,
+     "His example used official figures for England and Wales from 1866 to 1911."
+    ],
+    [
+     689.703,
+     693.479,
+     "The death rate, and the share of marriages held in the Church of England."
+    ]
+   ],
+   "end": 693.479
+  },
+  {
+   "start": 694.229,
+   "sents": [
+    [
+     694.229,
+     697.087,
+     "They correlated at plus 0.95."
+    ]
+   ],
+   "end": 697.087
+  },
+  {
+   "start": 697.837,
+   "sents": [
+    [
+     697.837,
+     701.08,
+     "Nobody believed church weddings kept people alive."
+    ],
+    [
+     701.36,
+     705.307,
+     "Both series had simply drifted down over the same 46 years."
+    ],
+    [
+     705.587,
+     708.296,
+     "That is suspect one, nearly a century ago."
+    ]
+   ],
+   "end": 708.296
+  },
+  {
+   "start": 709.596,
+   "sents": [
+    [
+     709.596,
+     716.935,
+     "In 1974 two econometricians, Clive Granger and Paul Newbold, ran the random walk experiment you saw earlier."
+    ]
+   ],
+   "end": 716.935
+  },
+  {
+   "start": 717.685,
+   "sents": [
+    [
+     717.685,
+     725.493,
+     "They regressed pairs of independent random walks on each other, and counted how often the standard 5 percent test called the link significant."
+    ]
+   ],
+   "end": 725.493
+  },
+  {
+   "start": 726.243,
+   "sents": [
+    [
+     726.243,
+     729.357,
+     "A fair test does that about one time in twenty."
+    ],
+    [
+     729.637,
+     732.923,
+     "For random walks it did it roughly three times in four."
+    ]
+   ],
+   "end": 732.923
+  },
+  {
+   "start": 733.673,
+   "sents": [
+    [
+     733.673,
+     738.771,
+     "Their paper warned that a high fit on trending levels is a warning sign, not a result."
+    ],
+    [
+     739.051,
+     744.854,
+     "Granger later shared the 2003 Nobel prize for methods for series that trend together."
+    ]
+   ],
+   "end": 744.854
+  },
+  {
+   "start": 746.154,
+   "sents": [
+    [
+     746.154,
+     747.754,
+     "Now a real morning."
+    ],
+    [
+     748.034,
+     751.277,
+     "It is Monday 3 November 2025."
+    ],
+    [
+     751.557,
+     757.786,
+     "SOFR for Friday 31 October, a month-end, has just printed 4.22 percent."
+    ]
+   ],
+   "end": 757.786
+  },
+  {
+   "start": 758.536,
+   "sents": [
+    [
+     758.536,
+     766.493,
+     "IORB is 3.90 percent, and the Standing Repo Facility, the Fed's ceiling, lends at 4.00 percent."
+    ],
+    [
+     766.773,
+     773.323,
+     "So SOFR printed above the ceiling itself, and $50.35 billion was taken from the facility."
+    ]
+   ],
+   "end": 773.323
+  },
+  {
+   "start": 774.073,
+   "sents": [
+    [
+     774.073,
+     780.174,
+     "Two days earlier the Fed cut rates and said it would stop shrinking its bond holdings on 1 December."
+    ],
+    [
+     780.454,
+     783.739,
+     "Reserves were about $2.85 trillion."
+    ],
+    [
+     784.019,
+     787.134,
+     "A note in your inbox says the plumbing is breaking."
+    ],
+    [
+     787.414,
+     788.843,
+     "How do you read it?"
+    ],
+    [
+     789.123,
+     790.745,
+     "Pause and decide."
+    ]
+   ],
+   "end": 790.745,
+   "ask": {
+    "q": "Month-end SOFR above the ceiling and a record facility draw. How do you read the note?",
+    "at": 790.745,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 800.495,
+   "sents": [
+    [
+     800.495,
+     802.82,
+     "The good read uses the routine."
+    ],
+    [
+     803.1,
+     805.383,
+     "Compare it with earlier month-ends."
+    ],
+    [
+     805.663,
+     808.351,
+     "Note the Fed has already said runoff ends."
+    ],
+    [
+     808.631,
+     813.473,
+     "And watch whether SOFR falls back toward IORB in the first days of November."
+    ]
+   ],
+   "end": 813.473
+  },
+  {
+   "start": 814.223,
+   "sents": [
+    [
+     814.223,
+     822.415,
+     "What happened: SOFR fell to 4.13 percent on 3 November, 4.00 on the 4th and 3.91 on the 5th."
+    ],
+    [
+     822.695,
+     827.602,
+     "Facility use dropped to $22 billion, then $4.8 billion."
+    ],
+    [
+     827.882,
+     831.381,
+     "A bigger month-end on a thinner system, and still a month-end."
+    ]
+   ],
+   "end": 831.381
+  },
+  {
+   "start": 832.681,
+   "sents": [
+    [
+     832.681,
+     836.222,
+     "Our own desk has tested the claims funding pages lean on."
+    ],
+    [
+     836.502,
+     837.782,
+     "Three results."
+    ]
+   ],
+   "end": 837.782
+  },
+  {
+   "start": 838.532,
+   "sents": [
+    [
+     838.532,
+     839.364,
+     "One."
+    ],
+    [
+     839.644,
+     842.737,
+     "SOFR above the floor is the calendar, not stress."
+    ],
+    [
+     843.017,
+     851.252,
+     "With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the 14th to the 18th of a month, the tax dates."
+    ],
+    [
+     851.532,
+     852.897,
+     "Nothing found."
+    ]
+   ],
+   "end": 852.897
+  },
+  {
+   "start": 853.647,
+   "sents": [
+    [
+     853.647,
+     854.607,
+     "Two."
+    ],
+    [
+     854.887,
+     858.663,
+     "The 99th-percentile SOFR spike is month-end plumbing."
+    ],
+    [
+     858.943,
+     863.125,
+     "Over 26 episodes, the following days were no wilder than normal."
+    ],
+    [
+     863.405,
+     865.623,
+     "That is a base rate, not a signal."
+    ]
+   ],
+   "end": 865.623
+  },
+  {
+   "start": 866.373,
+   "sents": [
+    [
+     866.373,
+     867.227,
+     "Three."
+    ],
+    [
+     867.507,
+     874.12,
+     "A thinner reverse repo buffer goes with bigger quarter-end spikes, but 33 quarter-ends are too few to confirm it."
+    ],
+    [
+     874.4,
+     881.995,
+     "The correlation was minus 0.32, and its range runs from minus 0.65 to plus 0.07."
+    ],
+    [
+     882.275,
+     883.789,
+     "Too small to tell."
+    ]
+   ],
+   "end": 883.789
+  },
+  {
+   "start": 884.539,
+   "sents": [
+    [
+     884.539,
+     892.966,
+     "So we wrote a dated prediction down instead: about 15 basis points over the recent norm at 31 December 2026."
+    ],
+    [
+     893.246,
+     895.401,
+     "Whatever prints, it gets scored."
+    ]
+   ],
+   "end": 895.401
+  },
+  {
+   "start": 896.701,
+   "sents": [
+    [
+     896.701,
+     899.239,
+     "Here is the routine as a checklist."
+    ],
+    [
+     899.519,
+     904.789,
+     "For every headline number, name the boring benchmark and see how much the number beats it by."
+    ]
+   ],
+   "end": 904.789
+  },
+  {
+   "start": 905.539,
+   "sents": [
+    [
+     905.539,
+     909.037,
+     "Count the independent points, then apply two over root n."
+    ]
+   ],
+   "end": 909.037
+  },
+  {
+   "start": 909.787,
+   "sents": [
+    [
+     909.787,
+     914.779,
+     "Put every funding window on a calendar: month-ends, quarter-ends, tax dates, holidays."
+    ]
+   ],
+   "end": 914.779
+  },
+  {
+   "start": 915.529,
+   "sents": [
+    [
+     915.529,
+     919.753,
+     "Ask what a premium's residual could contain before accepting its name."
+    ]
+   ],
+   "end": 919.753
+  },
+  {
+   "start": 920.503,
+   "sents": [
+    [
+     920.503,
+     923.042,
+     "Then write down what you think, with a date."
+    ],
+    [
+     923.322,
+     925.498,
+     "Funding is scarce can't be checked."
+    ],
+    [
+     925.778,
+     929.938,
+     "SOFR more than 15 basis points over its norm at quarter-end can."
+    ],
+    [
+     930.218,
+     934.058,
+     "A dated forecast is the one claim the market will grade for you."
+    ]
+   ],
+   "end": 934.058
+  },
+  {
+   "start": 935.358,
+   "sents": [
+    [
+     935.358,
+     937.918,
+     "Five ways checking a page goes wrong."
+    ],
+    [
+     938.198,
+     940.267,
+     "Trusting a levels correlation."
+    ],
+    [
+     940.547,
+     943.491,
+     "Counting overlapping points as independent."
+    ]
+   ],
+   "end": 943.491
+  },
+  {
+   "start": 944.241,
+   "sents": [
+    [
+     944.241,
+     947.292,
+     "Comparing a month-end with a quiet mid-month day."
+    ],
+    [
+     947.572,
+     950.175,
+     "Taking a premium's name as its cause."
+    ]
+   ],
+   "end": 950.175
+  },
+  {
+   "start": 950.925,
+   "sents": [
+    [
+     950.925,
+     953.591,
+     "And the last one: swinging to the page is wrong."
+    ],
+    [
+     953.871,
+     956.837,
+     "A weak number isn't evidence against the idea."
+    ],
+    [
+     957.117,
+     959.207,
+     "It just isn't evidence for it."
+    ],
+    [
+     959.487,
+     962.623,
+     "The fix is a better test, or a dated prediction."
+    ]
+   ],
+   "end": 962.623
+  },
+  {
+   "start": 963.923,
+   "sents": [
+    [
+     963.923,
+     965.139,
+     "Let's recap."
+    ],
+    [
+     965.419,
+     970.411,
+     "Two questions check most pages: compared with what, and how many independent points?"
+    ]
+   ],
+   "end": 970.411
+  },
+  {
+   "start": 971.161,
+   "sents": [
+    [
+     971.161,
+     973.231,
+     "Trending levels always agree."
+    ],
+    [
+     973.511,
+     982.257,
+     "Benchmark against time and test the changes: 0.89 on levels was 0.86 against time and 0.16 on the changes."
+    ],
+    [
+     982.537,
+     986.271,
+     "And chance gives you correlations up to about two over root n."
+    ]
+   ],
+   "end": 986.271
+  },
+  {
+   "start": 987.021,
+   "sents": [
+    [
+     987.021,
+     993.613,
+     "Funding readings need their own calendar slot as a baseline, and a premium over a model is the model's leftover."
+    ]
+   ],
+   "end": 993.613
+  },
+  {
+   "start": 994.363,
+   "sents": [
+    [
+     994.363,
+     998.437,
+     "The full lesson has the interactive charts, both stories and the drill."
+    ],
+    [
+     998.717,
+     1000.147,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1000.147
+  }
+ ]
+}
