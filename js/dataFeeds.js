@@ -231,7 +231,7 @@ const HAND_FEEDS = [
     hosts: ['federalreserve.gov', 'www.ecb.europa.eu', 'www.bankofengland.co.uk', 'boj.or.jp', 'www.bankofcanada.ca', 'www.rba.gov.au', 'www.snb.ch'] },
   { id: 'release_surprises', name: 'Live release surprises', provider: 'ForexFactory · Nasdaq · BLS', category: 'macro',
     purpose: 'Within a minute of a high-impact print: the surprise against consensus, its size against that release\'s own history, and the playbook\'s usual move.',
-    details: 'ForexFactory week (times, consensus) and Nasdaq economic events (actuals; the US jobs report from api.bls.gov within a minute, js/blsJobs.js; the release's notes from bls.gov via the Internet Archive, js/empsitNotes.js), the surprise store for history and the release study for the playbook (js/surpriseReader.js).',
+    details: 'ForexFactory week (times, consensus) and Nasdaq economic events (actuals; the US jobs report from api.bls.gov within a minute, js/blsJobs.js; the release notes from bls.gov via the Internet Archive, js/empsitNotes.js), the surprise store for history and the release study for the playbook (js/surpriseReader.js).',
     refresh: 'Every 60 s, active only around high-impact release times (serviceFlags surpriseReader). KV persists.', store: 'KV release_surprise_log_v1',
     endpoints: ['/api/release-surprises', '/api/jobs-read'], kvStamp: { key: 'release_surprise_log_v1', cadenceDays: 7, market: true }, hosts: ['nasdaq.com', 'faireconomy.media', 'api.bls.gov', 'archive.org', 'web.archive.org'] },
   { id: 'release_reactions', name: 'Release reactions: expectations vs reality', provider: 'OANDA · release study', category: 'macro',
