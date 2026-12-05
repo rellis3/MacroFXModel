@@ -13,6 +13,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
 export const CBOE_INDICES = ['VIX', 'VIX9D', 'VIX1D', 'VIX3M', 'VIX6M', 'VIX1Y', 'VVIX', 'SKEW', 'VXN', 'RVX', 'VXD', 'GVZ', 'OVX',
   'VXTLT', 'VXEEM', 'VXEWZ', 'VXFXI', 'VXGDX', 'VXSLV', 'VXAPL', 'VXAZN'];
@@ -99,15 +100,13 @@ export async function fetchYahooLong(id, { fetchImpl = fetch, range = 'max' } = 
 /** €STR (ECB Data Portal, from its 2019 start) and CORRA (Bank of Canada Valet). */
 export const OVERNIGHT = {
   ESTR: { label: '€STR', fetch: async (fetchImpl = fetch) => {
-    const r = await fetchImpl('https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT?format=csvdata&startPeriod=2019-10-01', { signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`ECB €STR HTTP ${r.status}`);
-    const rows = (await r.text()).trim().split('\n'), h = rows[0].split(','), di = h.indexOf('TIME_PERIOD'), vi = h.indexOf('OBS_VALUE');
+    const t = await statFetch(URLS.ecb('EST/B.EU000A2X2A25.WT', 'startPeriod=2019-10-01'), { timeoutMs: 30_000, headers: {}, label: 'ECB €STR HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
+    const rows = t.trim().split('\n'), h = rows[0].split(','), di = h.indexOf('TIME_PERIOD'), vi = h.indexOf('OBS_VALUE');
     return rows.slice(1).map(l => l.split(',')).map(c => ({ date: c[di], value: +c[vi] })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.date) && Number.isFinite(o.value));
   } },
   CORRA: { label: 'CORRA', fetch: async (fetchImpl = fetch) => {
-    const r = await fetchImpl('https://www.bankofcanada.ca/valet/observations/AVG.INTWO/json?start_date=1997-01-01', { signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`BoC CORRA HTTP ${r.status}`);
-    return ((await r.json()).observations ?? []).map(o => ({ date: o.d, value: Number(o['AVG.INTWO']?.v) })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.date) && Number.isFinite(o.value));
+    const j = await statFetch(URLS.valet('AVG.INTWO', 'start_date=1997-01-01'), { as: 'json', timeoutMs: 30_000, headers: {}, label: 'BoC CORRA HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
+    return (j.observations ?? []).map(o => ({ date: o.d, value: Number(o['AVG.INTWO']?.v) })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.date) && Number.isFinite(o.value));
   } },
 };
 

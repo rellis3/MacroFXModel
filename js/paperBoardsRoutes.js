@@ -15,7 +15,7 @@ import { zonedEpoch } from './yieldLegs.js';
 import { computeBands, volSigmaSeries } from './forecastCore.js';
 import { INSTRUMENTS as BT_INSTRUMENTS, fetchD1 } from './volBacktestEngine.js';
 
-const MOF = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
+import { statFetch, jgbHistory, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0): the MoF JGB files
 const TD = 'https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json';
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFXModel/1.0)' };
 const text = async (url, ms = 45_000) => { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
@@ -36,7 +36,7 @@ export function mountPaperBoards(app, d) {
 
   // ── data feeds ──────────────────────────────────────────────────────────────────────────────────────────────
   const jgb = async () => {
-    const cur = await text(MOF + 'jgbcme.csv'), all = await text(MOF + 'historical/jgbcme_all.csv', 60_000).catch(() => '');
+    const cur = await statFetch(URLS.mofJgb, { timeoutMs: 45_000 }), all = await jgbHistory({ timeoutMs: 60_000 }).catch(() => '');
     const merged = new Map([...C.parseMofCurve(all), ...C.parseMofCurve(cur)].map(r => [r.date, r])), rows = [...merged.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
     return { ok: true, at: new Date().toISOString(), source: 'Japan Ministry of Finance, JGB interest rates (jgbcme)', fileTenors: C.mofTenors(cur), asOf: rows.at(-1)?.date ?? null, n: rows.length, rows: rows.slice(-400), shock: C.jgbShock(rows) };
   };

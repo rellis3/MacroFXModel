@@ -40,6 +40,7 @@ export const YIELD2Y_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'C
 export const KEEP_POINTS = 90;
 export const BOE_GLC_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
 export const BOE_GLC_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip';
+import { statFetch, jgbHistory } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 const MON_NAMES = Object.keys(MON);
@@ -252,6 +253,10 @@ async function getText(fetchImpl, url, { ua = BROWSER_UA, accept, ms = 30_000 } 
   if (!r.ok) { const body = await r.text().catch(() => ''); throw new Error(`HTTP ${r.status}${/Website unavailable|access to the Reserve Bank/i.test(body) ? ' (RBNZ firewall block page)' : ''}`); }
   return r;
 }
+// The central banks' and MoF files through the one door (js/core/officialStats.js, core layer 0): the same headers, timeout and error text as getText.
+const getStat = (fetchImpl, url, { ua = BROWSER_UA, accept, ms = 30_000, as = 'text' } = {}) => statFetch(url, { as, timeoutMs: ms,
+  headers: { 'User-Agent': ua, ...(accept ? { Accept: accept } : {}) }, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+  label: (s, _u, body) => `HTTP ${s}${/Website unavailable|access to the Reserve Bank/i.test(body) ? ' (RBNZ firewall block page)' : ''}` });
 
 /**
  * One currency's daily 2y closes since ~`days` calendar days ago. `fredObs(id, fromIso)` -> Map(date -> value) is the
@@ -266,21 +271,21 @@ export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loa
       const u = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`, get = () => getText(fetchImpl, u, { ua: 'MacroFXDashboard/1.0' });
       return parseFredGraphCsv(await (await get().catch(get)).text());   // one retry: fredgraph drops connections now and then
     }
-    case 'EUR': return parseEcbCsv(await (await getText(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv' })).text());
+    case 'EUR': return parseEcbCsv(await getStat(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv' }));
     // GBP: the BoE fitted nominal spot curve at 2y (history from 2025-01 at most: the archive's 2025-to-present workbook)
     case 'GBP': return (await fetchUk2y({ fetchImpl, loadXlsx, now, from })).points.filter(p => p.date >= from);
     case 'JPY': {
       // this month's file, plus the all-history file only when this month has too few days
-      const cur = parseMofCsv(await (await getText(fetchImpl, SOURCES.JPY.url)).text());
+      const cur = parseMofCsv(await getStat(fetchImpl, SOURCES.JPY.url));
       if (cur.length >= 25) return cur;
-      const all = parseMofCsv(await (await getText(fetchImpl, 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv', { ms: 60_000 })).text());
+      const all = parseMofCsv(await jgbHistory({ timeoutMs: 60_000, headers: { 'User-Agent': BROWSER_UA }, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: s => `HTTP ${s}` }));
       return sortDedupe([...all.filter(p => p.date >= from), ...cur]);
     }
-    case 'CHF': return parseSnbRendoeid(await (await getText(fetchImpl, `${SOURCES.CHF.url}?fromDate=${from}`)).text());
-    case 'CAD': return parseValetJson(await (await getText(fetchImpl, `${SOURCES.CAD.url}?start_date=${from}`, { accept: 'application/json' })).json());
-    case 'AUD': return parseRbaF2(await (await getText(fetchImpl, SOURCES.AUD.url)).text()).filter(p => p.date >= from);
+    case 'CHF': return parseSnbRendoeid(await getStat(fetchImpl, `${SOURCES.CHF.url}?fromDate=${from}`));
+    case 'CAD': return parseValetJson(await getStat(fetchImpl, `${SOURCES.CAD.url}?start_date=${from}`, { accept: 'application/json', as: 'json' }));
+    case 'AUD': return parseRbaF2(await getStat(fetchImpl, SOURCES.AUD.url)).filter(p => p.date >= from);
     case 'NZD': {
-      const buf = Buffer.from(await (await getText(fetchImpl, SOURCES.NZD.url)).arrayBuffer());
+      const buf = await getStat(fetchImpl, SOURCES.NZD.url, { as: 'buffer' });
       if (buf.slice(0, 2).toString() !== 'PK') throw new Error('RBNZ did not return an xlsx file');
       const X = await loadXlsx(), XL = X.default ?? X, wb = XL.read(buf, { type: 'buffer' });
       const name = wb.SheetNames.find(n => /data/i.test(n)) ?? wb.SheetNames[0];

@@ -258,6 +258,7 @@ import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeRelea
 import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
+import { statFetch as _osFetch, URLS as _osUrls, HOSTS as _osHosts } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
 import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
@@ -8797,8 +8798,10 @@ async function _policyRatesNow() {
   const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' };
   const r = await _prRates({
     fred: id => fetchFredObservations(id, new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY),
-    getText: u => fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.text(); }),
-    getJson: u => fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }),
+    getText: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { headers: UA, timeoutMs: 20_000, label: 'HTTP' })
+      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.text(); }),
+    getJson: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { as: 'json', headers: UA, timeoutMs: 20_000, label: 'HTTP' })
+      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }),
     rbnz: () => _dpFetchFeed({ id: 'rbnz-decisions', path: 'rbnz/decisions', timeoutMs: 30_000 }).then(f => f.json),
   });
   // One bank's source failing (the BoJ API returned HTTP 500 once on 2026-11-27) used to blank that bank for the whole 6-hour cache: the Macro
@@ -9064,8 +9067,8 @@ _mbRoute('/api/leading-indicators', 'cli', 24, async () => {
 _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const [rba, bcpi, brent, aud, cad, nok] = await Promise.all([
-    safe('RBA I2', async () => _gbRba(await _gbText('https://www.rba.gov.au/statistics/tables/csv/i2-data.csv'))),
-    safe('BoC BCPI', async () => _yfValet(JSON.parse(await _gbText('https://www.bankofcanada.ca/valet/observations/M.BCPI/json?recent=72')), ['M.BCPI'])['M.BCPI'].map(x => ({ date: x.date.slice(0, 7), value: x.value }))),
+    safe('RBA I2', async () => _gbRba(await _osFetch(_osUrls.rba('i2'), { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 60_000 }))),
+    safe('BoC BCPI', async () => _yfValet(JSON.parse(await _osFetch(_osUrls.valet('M.BCPI', 'recent=72'), { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 60_000 })), ['M.BCPI'])['M.BCPI'].map(x => ({ date: x.date.slice(0, 7), value: x.value }))),
     safe('Brent', async () => _gbMonthly(await _gbD1('BCO_USD', 1500))),
     safe('AUD/USD', async () => _gbMonthly(await _gbD1('AUD_USD', 1500))), safe('USD/CAD', async () => _gbMonthly(await _gbD1('USD_CAD', 1500))), safe('USD/NOK', async () => _gbMonthly(await _gbD1('USD_NOK', 1500)))]);
   const rows = [
@@ -9965,9 +9968,7 @@ async function _ylOfficial(spec) {
   let rows;
   if (spec.src === 'fred') rows = await _fredCsv(spec.id);
   else {
-    const r = await fetch(`https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.${spec.id}.R.A.A._Z._Z.A?format=csv&lang=en`, { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`Bundesbank ${spec.id} HTTP ${r.status}`);
-    rows = _parseBubaCsv(await r.text());
+    rows = _parseBubaCsv(await _osFetch(_osUrls.buba(spec.id), { timeoutMs: 30_000, label: `Bundesbank ${spec.id} HTTP` }));
   }
   rows = rows.filter(o => o.date >= '2015-01-01');
   _ylDaily.v[k] = rows; return rows;
@@ -24527,21 +24528,17 @@ async function _readSurpriseStoreRaw() {
 const _FRED_FILL_MAX = 40;   // lookups per hourly pass; FRED allows 120/min
 // The central banks' own daily policy-rate feeds (BoE IADB, BoC Valet, RBA F1),
 // parsed to [{date, value}]. One fetch per source per pass.
-async function _fetchPolicySeries(source, id, fromIso) {
-  const ua = { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(25_000) };
+async function _fetchPolicySeries(source, id, fromIso) {   // through the one door (js/core/officialStats.js): same UA, timeout and error text
   if (source === 'boc') {
-    const r = await fetch(`https://www.bankofcanada.ca/valet/observations/${id}/json?start_date=${fromIso}`, ua); if (!r.ok) throw new Error(`BoC HTTP ${r.status}`);
-    const j = await r.json(); return (j.observations ?? []).map(o => ({ date: o.d, value: parseFloat(o[id]?.v) })).filter(o => Number.isFinite(o.value));
+    const j = await _osFetch(_osUrls.valet(id, `start_date=${fromIso}`), { as: 'json', timeoutMs: 25_000, label: 'BoC HTTP' }); return (j.observations ?? []).map(o => ({ date: o.d, value: parseFloat(o[id]?.v) })).filter(o => Number.isFinite(o.value));
   }
   if (source === 'boe') {
-    const d = new Date(fromIso); const from = `${String(d.getUTCDate()).padStart(2, '0')}/${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]}/${d.getUTCFullYear()}`;
-    const r = await fetch(`https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${from}&Dateto=now&SeriesCodes=${id}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`, ua); if (!r.ok) throw new Error(`BoE HTTP ${r.status}`);
+    const text = await _osFetch(_osUrls.boeIadb(id, fromIso), { timeoutMs: 25_000, label: 'BoE HTTP' });
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
-    return (await r.text()).trim().split('\n').slice(1).map(l => { const [dt, v] = l.split(','); const m = String(dt).trim().match(/^(\d{2}) (\w{3}) (\d{4})$/); return m ? { date: `${m[3]}-${MON[m[2]]}-${m[1]}`, value: parseFloat(v) } : null; }).filter(o => o && Number.isFinite(o.value));
+    return text.trim().split('\n').slice(1).map(l => { const [dt, v] = l.split(','); const m = String(dt).trim().match(/^(\d{2}) (\w{3}) (\d{4})$/); return m ? { date: `${m[3]}-${MON[m[2]]}-${m[1]}`, value: parseFloat(v) } : null; }).filter(o => o && Number.isFinite(o.value));
   }
   if (source === 'rba') {
-    const r = await fetch('https://www.rba.gov.au/statistics/tables/csv/f1-data.csv', ua); if (!r.ok) throw new Error(`RBA HTTP ${r.status}`);
-    const lines = (await r.text()).split('\n'); const hdr = lines.find(l => l.startsWith('Series ID')); if (!hdr) throw new Error('RBA: no Series ID row');
+    const lines = (await _osFetch(_osUrls.rba('f1'), { timeoutMs: 25_000, label: 'RBA HTTP' })).split('\n'); const hdr = lines.find(l => l.startsWith('Series ID')); if (!hdr) throw new Error('RBA: no Series ID row');
     const col = hdr.split(',').indexOf(id); if (col < 0) throw new Error(`RBA: ${id} not in file`);
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
     return lines.map(l => { const c = l.split(','); const m = String(c[0]).match(/^(\d{2})-(\w{3})-(\d{4})$/); if (!m) return null; const date = `${m[3]}-${MON[m[2]]}-${m[1]}`; return date >= fromIso ? { date, value: parseFloat(c[col]) } : null; }).filter(o => o && Number.isFinite(o.value));
