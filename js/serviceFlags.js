@@ -75,10 +75,12 @@ export const SERVICES = [
     cadence: 'every REFRESH_LEVELS_MS (30 min default)', cost: 'high', lean: true, on: true,
     feeds: 'levels.html, indexv2, every level-consuming bot via KV, Telegram v2 zones' },
   { id: 'levelsV2Alerts', where: 'server', label: 'Telegram v2 zone-proximity scan',
-    cadence: 'every V2_ALERT_MS (90s default)', cost: 'low', lean: true, on: true,
+    cadence: 'every V2_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram is off; the 90 s scan sent nothing (the level engine itself, levels, stays on). SERVICES_ON=levelsV2Alerts restores it
+    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s v2 zone-proximity scan (its Telegram was already off). SERVICES_ON=levelsV2Alerts restores it.',
     feeds: 'Telegram v2 alerts only — no-op unless tgOn(levelsV2)' },
   { id: 'volLevelAlerts', where: 'server', label: 'Vol-forecast level-proximity scan',
-    cadence: 'every VOL_LEVEL_ALERT_MS (90s default)', cost: 'low', lean: true, on: true,
+    cadence: 'every VOL_LEVEL_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram was superseded and off; the 90 s scan sent nothing. SERVICES_ON=volLevelAlerts restores it
+    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s vol-level proximity scan (its Telegram was already off). SERVICES_ON=volLevelAlerts restores it.',
     feeds: 'Telegram vol-level alerts — no-op unless a dedicated bot is configured' },
 
   // ── HMM regime family ────────────────────────────────────────────────────
@@ -474,7 +476,8 @@ export const SERVICES = [
     note: 'OFF since 2026-11-23 (owner: the bot is not trading). Each tick cold-warmed the live cache of every enabled pair (a ~15 MB R2 snapshot parse per pair, ~1.5 GB of memory churn Railway kept billing). While off, volatility_bot_v2 gets no fresh plan from the server. Set SVC_VOLATILITY_V2_PLAN=1 to turn it back on.',
     feeds: 'KV plan read by volatility_bot_v2 — 80 wake-ups/hour against the live ladder cache' },
   { id: 'fibAtlasPlan', where: 'server', label: 'Fib Atlas plan producer',
-    cadence: 'every 45s', legacyEnv: ['FIB_ATLAS_PLAN_REFRESH'], cost: 'high', lean: false, on: true,
+    cadence: 'every 45s', legacyEnv: ['FIB_ATLAS_PLAN_REFRESH'], cost: 'high', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its only reader, fib_atlas_bot, is off (owner 2026-12-03); the 45 s producer warmed caches for nobody. SERVICES_ON=fibAtlasPlan restores it
+    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 45 s Fib Atlas plan producer (its bot is off). SERVICES_ON=fibAtlasPlan restores it.',
     feeds: 'KV plan read by fib_atlas_bot' },
   { id: 'atlasSnapshots', where: 'server', label: 'Level/Fib Atlas live-cache R2 snapshots',
     cadence: '3 jobs, each every 6h + a stale-only pass 5 min after boot (was 15 min: ~90 GB/day of egress, 2026-09-17)', cost: 'low', lean: false, on: true,
@@ -489,7 +492,8 @@ export const SERVICES = [
     cadence: '60s clock, fires once/day at 06:00 London', cost: 'low', lean: false, on: true,
     feeds: 'range_line_bot confluence gate' },
   { id: 'tde', where: 'server', label: 'Trade Decision Engine (tick, shadow book, daily backfill)',
-    cadence: 'tick every TDE_REFRESH_MIN (5 min), shadow every 7 min, backfill daily', cost: 'high', lean: false, on: true,
+    cadence: 'tick every TDE_REFRESH_MIN (5 min), shadow every 7 min, backfill daily', cost: 'high', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): idle: no desk, Helix or terminal reader; its pages keep the last stored state. SERVICES_ON=tde restores it
+    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the TDE tick, shadow book and daily backfill; trade-decision-engine.html and upcoming-trades.html show the last stored state. SERVICES_ON=tde restores it.',
     feeds: 'trade-decision-engine.html, upcoming-trades.html, TDE shadow book' },
   { id: 'yieldSpread', where: 'server', label: 'Yield-spread daily plan',
     cadence: '5 min clock, produces one plan/day', cost: 'low', lean: false, on: true, feeds: 'yield-spread.html, YieldSpreadBot' },
@@ -502,7 +506,8 @@ export const SERVICES = [
     cadence: '5 min clock, fires in the 22:30–22:45 UTC window on weekdays', cost: 'med', lean: false, on: true,
     feeds: 'vol_hit_rates + session_stats KV for the forecast pages' },
   { id: 'qmrMonitors', where: 'server', label: 'Index QMR live monitors (NQ/SPX/DOW/DAX)',
-    cadence: '60s clock, gate checks at fixed times', cost: 'low', lean: false, on: true,
+    cadence: '60s clock, gate checks at fixed times', cost: 'low', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram gate alerts were retired (QMR_ALERTS_RETIRED); the 60 s clock only rewrote *_qmr_status KV that nothing on the desk, Helix or the terminal reads. SERVICES_ON=qmrMonitors restores it
+    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 60 s QMR gate clock and the *_qmr_status KV writes (alerts were already retired). SERVICES_ON=qmrMonitors restores it.',
     feeds: 'Telegram QMR gate alerts + *_qmr_status KV' },
 
   // ── Supervised bot processes (start.sh) ──────────────────────────────────

@@ -27,7 +27,8 @@ t('an empty env leaves every service in its documented default state', () => {
 // The default-off list is spelled out here on purpose. Flipping a default is a
 // real behaviour change on the next deploy, so it should fail this test and be
 // changed deliberately, with the reason recorded in the registry's `note`.
-const DEFAULT_OFF = ['volatilityV2Plan',   // owner, 2026-11-23: the Vote Atlas bot is not trading; its 45 s producer warmed every pair's live cache (memory)
+const DEFAULT_OFF = ['qmrMonitors', 'levelsV2Alerts', 'volLevelAlerts', 'tde', 'fibAtlasPlan',   // owner, 2026-12-05: the dormant systems switched off (no reader; alerts already off)
+  'volatilityV2Plan',   // owner, 2026-11-23: the Vote Atlas bot is not trading; its 45 s producer warmed every pair's live cache (memory)
   'hmm5m', 'hmm5mV2', 'hmm1h', 'hmm30m', 'hmm2h',   // owner, 2026-09-16
   'deskRun',    // 2026-11-03: paid model calls every morning; on demand until the owner sets SVC_DESKRUN=1
   'analystScorecardFeedback',   // 2026-11-04: changes what the rulings read while the prereg test runs (amendment A10)
