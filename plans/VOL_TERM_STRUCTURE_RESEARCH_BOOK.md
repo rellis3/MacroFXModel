@@ -2374,3 +2374,31 @@ early.
 4. Jump diffusion split.
 5. Expected change vs implied vol (NQ, gold).
 6. The 9 questions only he can answer (§9): the owner sends them.
+
+### B1 and B2 outcome (run 2026-12-05, owner go). Market finding, exploratory, 2020-10 → end of data, daily QLIKE base
+
+Scripts `b1_resolution.py`, `b2_lead.py`; tables `tables/b1_resolution_<I>.json`, `tables/b2_lead_<I>.json` (4 CFDs + NQ_F,
+GOLD_F, EURUSD_F). Ambiguous endings (both barriers in one minute): 0.0% everywhere.
+
+**B1. The written gate passes on 5 cells** (same cell on ≥2 of 4 CFDs, Holm over 104 cells per instrument, both halves):
+touch 1σ/60m level=high (EURUSD, NQ); touch 1σ/240m accel=decel, trend=with, release=none (EURUSD, NQ); touch 1σ/60m
+trend=with (GBPUSD, NQ). The NQ futures repeat all five; EURUSD futures repeat level=high. Lift over the move-only model is small: family-wide
++0.1 to +0.6% log-loss (largest NQ touch 1σ/240m +0.56 [0.27, 0.82]); 0.5σ barriers mostly ~0.
+
+**What the lift is made of.** Real events vs dummy moments (touch, 1σ, 4 h; EURUSD/GBPUSD/GOLD/NQ): carry on 31-32% vs 24-25%,
+reverse 29-31% vs 23-25%, back to start ~17% vs 15-18%, fizzle 5-6% vs 8-11%. Both directions rise together: size, again.
+By separator, the share reaching ±1σ moves a lot (timeframes agreeing 71-79% vs alone 55-60%; high vol level 63-72% vs calm
+56-62%; release in the 30 min before 66-73%), while carry-on minus reversal stays within about ±3 points and does not line up
+across instruments. **Answer to M8 (ours):** his characteristics sort *whether* a move resolves (reaches a barrier or fizzles / comes
+back), not *which way*. That is consistent with every earlier which-way result and with his 1 Dec "no direction needed".
+
+**B2. Fails the gate.** Precision lift vs dummy times (pp), gap / build / expected change top fifth:
+EURUSD −0.8 / −0.3 / −5.4; GBPUSD +0.3 / −0.1 / −3.0; GOLD −0.9 / −1.6 / −0.9; NQ **+1.4 [0.19, 2.72]** / −1.7 / −0.7. NQ's vol event
+passes on its own (both halves, median 40 min from the last firing; NQ futures +1.49 [0.18, 2.82]), so it is one instrument, not the gate.
+Recall within 60 min ≈ dummy everywhere (e.g. EURUSD 34.6% vs 35.3%). A high expected change on FX is followed by fewer big
+hours than its dummies (it fires when vol is low against the forecaster's time-of-day rise, which often doesn't come). **Answer to M7 (ours):**
+the vol signals say a move is under way and how big it may get; they do not give advance warning, except a faint NQ lead to
+watch forward.
+
+**Next (C.OG queue):** index calm-day recalibration (his residual rule) → forecast error as a live line update → second
+derivative on expected change → jump split → expected change vs implied.

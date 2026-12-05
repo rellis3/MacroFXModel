@@ -1994,15 +1994,15 @@
   {
    "id": "vts-trackb",
    "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "pass (size, not direction)",
    "title": "What leads to what: reversion vs continuation (Track B)",
    "theory": "C.OG vol message (book §0.2)",
    "why": "His words: 'solve historically for what tends to lead to what … characteristics point to a mean reversion opportunity vs continuation'. Only simpler versions ran (C1-C3b); the designed outcome labels, placebo events and the jump-vs-diffusive split never did (§23).",
    "objective": "Close a C.OG item still open in the §23 completeness review",
    "steps": [],
-   "outcome": "-",
-   "next": "Brief in book §29: waiting for the owner's go.",
+   "outcome": "Gate passes on 5 touch cells (EURUSD+NQ, GBPUSD+NQ; NQ futures repeat) but lift is small (+0.1-0.6%). His characteristics sort whether a move resolves (agree 71-79% reach ±1σ vs 55-60% alone), not which way (carry-on minus reversal within ±3 pts).",
+   "next": "Done. Feeds the size layer; no direction layer from it.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2015,21 +2015,29 @@
     [
      "2026-12-05",
      "Brief written (book §29)."
+    ],
+    [
+     "2026-12-05",
+     "Owner go; run started."
+    ],
+    [
+     "2026-12-05",
+     "Run done: pass on the written gate, content is size."
     ]
    ]
   },
   {
    "id": "vts-lead",
    "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "fail (NQ lead only)",
    "title": "Pre-positioning: do the vol signals fire before the big move, and how early?",
    "theory": "C.OG vol message (book §0.2)",
    "why": "His words: 'pre positioning before large breakouts or large mean reversion'. Never brought into an outcome run (§23 item 3).",
    "objective": "Close a C.OG item still open in the §23 completeness review",
    "steps": [],
-   "outcome": "-",
-   "next": "Brief in book §29: waiting for the owner's go.",
+   "outcome": "No advance warning on EURUSD/GBPUSD/GOLD. NQ vol event: +1.4 pp precision [0.2, 2.7], both halves, 40 min median lead, repeats on NQ futures. Expected change top fifth is worse than dummy on FX.",
+   "next": "NQ vol-event lead: to add to the forward scorer (F1 block 5) with the next data refresh.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2042,6 +2050,14 @@
     [
      "2026-12-05",
      "Brief written (book §29)."
+    ],
+    [
+     "2026-12-05",
+     "Owner go; run started."
+    ],
+    [
+     "2026-12-05",
+     "Run done: fails the gate; NQ-only lead."
     ]
    ]
   }
@@ -2102,15 +2118,15 @@
      {
       "q": "M7 Pre-position before large breakouts or mean reversion (lead time)",
       "said": "DM 2026-11-29",
-      "status": "open",
-      "answer": "Never measured: how early the vol signals fire before the big move.",
+      "status": "done",
+      "answer": "B2 (2026-12-05): no advance warning on EURUSD/GBPUSD/GOLD; only NQ's vol event fires early (+1.4 pp, 40 min, repeats on futures). The vol signals confirm a move, they don't foresee it.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "M8 Solve for what leads to what: which characteristics point to reversion vs continuation",
       "said": "DM 2026-11-29",
-      "status": "partly",
-      "answer": "Direction a coin flip in every simple version (C2-C3b, O1, P1). The full Track B labels (reversal / VWAP / fizzle, time to exhaustion) never run.",
+      "status": "done",
+      "answer": "B1 (2026-12-05): his characteristics sort whether a move resolves (timeframes agreeing: 71-79% reach ±1σ vs 55-60%), not which way (carry-on minus reversal within ±3 pts). Gate passes on 5 touch cells, lift +0.1-0.6%.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-dir"
      }
@@ -2204,15 +2220,15 @@
      {
       "q": "Lead time before big moves (M7)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "-",
+      "status": "done",
+      "answer": "B2 (2026-12-05): no advance warning on EURUSD/GBPUSD/GOLD; only NQ's vol event fires early (+1.4 pp, 40 min, repeats on futures). The vol signals confirm a move, they don't foresee it.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Track B resolution labels at ignitions and touches (M8)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "-",
+      "status": "done",
+      "answer": "B1 (2026-12-05): his characteristics sort whether a move resolves (timeframes agreeing: 71-79% reach ±1σ vs 55-60%), not which way (carry-on minus reversal within ±3 pts). Gate passes on 5 touch cells, lift +0.1-0.6%.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {

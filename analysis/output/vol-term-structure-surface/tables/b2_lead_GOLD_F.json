@@ -1,0 +1,130 @@
+{
+ "instrument": "GOLD_F",
+ "lines": "daily-rebuilt QLIKE (Q3)",
+ "onsets": 3422,
+ "signals": {
+  "gap": {
+   "firings": 8011,
+   "recall": {
+    "15m": {
+     "recall_pct": 12.6,
+     "placebo_pct": 11.8
+    },
+    "30m": {
+     "recall_pct": 19.3,
+     "placebo_pct": 19.7
+    },
+    "60m": {
+     "recall_pct": 31.5,
+     "placebo_pct": 33.7
+    },
+    "120m": {
+     "recall_pct": 48.2,
+     "placebo_pct": 48.9
+    }
+   },
+   "precision": {
+    "pct": 16.5,
+    "placebo_pct": 16.9,
+    "lift_pp": -0.37,
+    "ci": [
+     -1.67,
+     0.84
+    ],
+    "halves_pp": [
+     -0.02,
+     -0.75
+    ]
+   },
+   "lead_min": {
+    "n": 1648,
+    "median_latest": 45.0,
+    "median_earliest": 75.0,
+    "share_at_onset_pct": 8.9
+   },
+   "pass": false
+  },
+  "build": {
+   "firings": 5268,
+   "recall": {
+    "15m": {
+     "recall_pct": 7.2,
+     "placebo_pct": 8.6
+    },
+    "30m": {
+     "recall_pct": 13.0,
+     "placebo_pct": 13.6
+    },
+    "60m": {
+     "recall_pct": 22.7,
+     "placebo_pct": 23.8
+    },
+    "120m": {
+     "recall_pct": 37.1,
+     "placebo_pct": 37.2
+    }
+   },
+   "precision": {
+    "pct": 15.8,
+    "placebo_pct": 16.2,
+    "lift_pp": -0.44,
+    "ci": [
+     -1.84,
+     1.02
+    ],
+    "halves_pp": [
+     -0.43,
+     -0.44
+    ]
+   },
+   "lead_min": {
+    "n": 1271,
+    "median_latest": 50.0,
+    "median_earliest": 65.0,
+    "share_at_onset_pct": 4.4
+   },
+   "pass": false
+  },
+  "expchg": {
+   "firings": 6390,
+   "recall": {
+    "15m": {
+     "recall_pct": 11.7,
+     "placebo_pct": 13.0
+    },
+    "30m": {
+     "recall_pct": 18.0,
+     "placebo_pct": 19.3
+    },
+    "60m": {
+     "recall_pct": 27.9,
+     "placebo_pct": 29.8
+    },
+    "120m": {
+     "recall_pct": 46.1,
+     "placebo_pct": 48.5
+    }
+   },
+   "precision": {
+    "pct": 18.7,
+    "placebo_pct": 20.0,
+    "lift_pp": -1.35,
+    "ci": [
+     -2.72,
+     0.0
+    ],
+    "halves_pp": [
+     -1.49,
+     -1.18
+    ]
+   },
+   "lead_min": {
+    "n": 1576,
+    "median_latest": 45.0,
+    "median_earliest": 60.0,
+    "share_at_onset_pct": 10.2
+   },
+   "pass": false
+  }
+ }
+}

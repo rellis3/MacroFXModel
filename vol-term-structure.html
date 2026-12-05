@@ -88,9 +88,9 @@
     </div>
     <div class="p"><b>What's left, in order</b> (5 Dec: re-ordered back to C.OG's own items; side branches parked):</div>
     <div class="steps">
-      <div class="step"><b>1. What leads to what: reversion vs continuation (Track B)</b><span class="chip c-wait">brief written, waiting for go</span></div>
-      <div class="step"><b>2. Pre-positioning: how early the vol signals fire before the big move</b><span class="chip c-wait">brief written, waiting for go</span></div>
-      <div class="step"><b>3. His residual rule: US indices run 6&ndash;10% above the p50 on calm days (scatter), a small targeted recalibration</b><span class="chip c-wait">after 1-2</span></div>
+      <div class="step"><b>1. What leads to what: reversion vs continuation (B1)</b><span class="chip c-done">done: says whether it resolves, not which way</span></div>
+      <div class="step"><b>2. Pre-positioning: how early the vol signals fire before the big move (B2)</b><span class="chip c-fail">fails: only an NQ lead (+1.4 pp, 40 min)</span></div>
+      <div class="step"><b>3. His residual rule: US indices run 6&ndash;10% above the p50 on calm days (scatter), a small targeted recalibration</b><span class="chip c-wait">next</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
       <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov); send C.OG the open questions</b><span class="chip c-wait">owner</span></div>
       <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
@@ -375,6 +375,22 @@
     <div class="p"><b>G1, dealer gamma for NQ.</b> Point in time, but thin (GEX to 20 Aug 2026, only 38 calm short-gamma days). The layer is worse where it acts: underpowered.</div>
     <div class="p"><b>I1, momentum into the close</b> (direction layer, net of spread). FX: real but smaller than the spread (52% in the day's direction, +0.4 to +0.7 bp, spread 1.3 bp). Gold: nothing. <b>NQ on high-vol days:</b> 54% in the day's direction; the walk-forward layer makes +1.9 bp net per trade (range &minus;0.4 to +4.3), 8 of 13 blocks positive. A candidate for the forward check from 4 Dec, not a result.</div>
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
+  </div>
+
+  <div class="card" id="b1b2" style="border-color:var(--blue)">
+    <h2>What leads to what (B1) and pre-positioning (B2) <span class="chip c-explo">run 5 Dec: exploratory</span></h2>
+    <div class="p"><b>His words:</b> "solve historically for what tends to lead to what … certain characteristics … will point to a mean reversion opportunity vs continuation" and "pre positioning before large breakouts or large mean reversion". Brief and rules: book &sect;29, fixed before the run. Daily QLIKE base, 2020-10 &rarr; 2026-12, walk-forward, 4 CFDs plus NQ / GC / 6E futures as a repeat.</div>
+    <div class="p"><b>B1: how each event ends.</b> Every vol event (short/long gap jump) and every level touch gets one of seven endings: carries on (+1&sigma;), reverses (&minus;1&sigma;), back to where the move started, back to VWAP, fizzles quietly, chops, or drifts. These are compared with dummy moments at the same minute and vol level, and against a model that only knows the move into the event.</div>
+    <div class="tw"><table><tr><th>Level touches, 1&sigma; barrier, 4 h</th><th>Carries on</th><th>Reverses</th><th>Back to start</th><th>Fizzles</th></tr>
+    <tr><td>Real touches (EURUSD / GBPUSD / GOLD / NQ)</td><td>32 / 31 / 31 / 31%</td><td>29 / 31 / 29 / 31%</td><td>17 / 17 / 17 / 16%</td><td>6 / 5 / 6 / 6%</td></tr>
+    <tr><td>Dummy moments, same time and vol</td><td>25 / 25 / 24 / 24%</td><td>24 / 25 / 23 / 24%</td><td>18 / 17 / 17 / 15%</td><td>9 / 8 / 10 / 11%</td></tr></table></div>
+    <div class="p" style="margin-top:6px"><b>What it says.</b> Events and touches go further <i>both ways</i>: carry-on and reversal both rise by about 6-9 points, and fizzles fall by a third to a half. That is size again. <b>The written gate passes on 5 cells</b> (touches at the 1&sigma; barrier: high vol level, slowing acceleration, with the 1-week trend, no release; on EURUSD + NQ or GBPUSD + NQ, and again on NQ futures). The gain over the move-only model is small (+0.1 to +0.6% log-loss). Looking inside, his characteristics sort <b>whether it resolves</b>, not which way. When the timeframes agree, 71-79% of touches reach &plusmn;1&sigma; (55-60% when the short gap is alone); a high vol level gives 63-72% vs 56-62% when calm; a release in the 30 min before gives 66-73%. Carry-on minus reversal stays within about &plusmn;3 points and does not line up across instruments.</div>
+    <div class="p"><b>B2: did the vol signals fire before the big 1-hour moves?</b> Precision = share of firings followed by a big move within 60 min, against dummy times at the same minute and vol level.</div>
+    <div class="tw"><table><tr><th>Precision lift vs dummy (pp)</th><th>EURUSD</th><th>GBPUSD</th><th>GOLD</th><th>NQ</th></tr>
+    <tr><td>Vol event (gap through 0.8)</td><td>&minus;0.8</td><td>+0.3</td><td>&minus;0.9</td><td><b>+1.4</b> [0.2, 2.7]</td></tr>
+    <tr><td>Build-up</td><td>&minus;0.3</td><td>&minus;0.1</td><td>&minus;1.6</td><td>&minus;1.7</td></tr>
+    <tr><td>Expected change in vol, top fifth</td><td>&minus;5.4</td><td>&minus;3.0</td><td>&minus;0.9</td><td>&minus;0.7</td></tr></table></div>
+    <div class="p" style="margin-top:6px"><b>What it says.</b> <b>Fails the gate</b> (needs 2 of 4). Only NQ's vol event fires ahead of big moves more often than chance: +1.4 points (17.6% vs 16.2%), in both halves, again on NQ futures (+1.5), with a median of 40 min between the last firing and the move. Elsewhere the signals come no earlier than random times. A high expected change on FX is followed by <i>fewer</i> big moves than its dummies. So the vol signals tell you a move is under way and how big it may get; they don't let you pre-position, except a faint NQ lead.</div>
   </div>
 
   <div class="card" id="u1levels" style="border-color:var(--blue)">
