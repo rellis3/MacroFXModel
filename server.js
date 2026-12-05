@@ -22733,7 +22733,7 @@ async function _coreSzStore() {
   if (!_coreSzCache.body || Date.now() - _coreSzCache.at > 10 * 60_000) {
     const rows = await _coreSzRows(), idx = _buildSurpriseIndex(rows), series = _seriesHistory(rows, { perSeries: 4 });
     const backfillEnd = Date.parse('2025-04-05T00:00:00Z'), latest = rows.reduce((m, x) => (x.ms > backfillEnd && x.actual != null && x.actual !== '' && x.ms > m ? x.ms : m), 0);
-    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' }, generatedAt: new Date().toISOString() } };
+    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory/Nasdaq consensus; actuals from Nasdaq, statistics offices, FRED vintages and BLS (US jobs)' }, generatedAt: new Date().toISOString() } };
   }
   return SZ.coreStore(_coreSzCache.body, Date.now());
 }
@@ -25027,7 +25027,7 @@ app.get('/api/econ-surprise', async (req, res) => {
     const backfillEnd = Date.parse('2025-04-05T00:00:00Z');
     const live = rows.filter(x => x.ms > backfillEnd && x.actual != null && x.actual !== '');
     const latest = live.length ? live.reduce((m, x) => x.ms > m ? x.ms : m, 0) : null;
-    const health = { livePrints: live.length, last30d: live.filter(x => x.ms > Date.now() - 30 * 864e5).length, latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' };
+    const health = { livePrints: live.length, last30d: live.filter(x => x.ms > Date.now() - 30 * 864e5).length, latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory/Nasdaq consensus; actuals from Nasdaq, statistics offices, FRED vintages and BLS (US jobs)' };
     res.json({ ok: true, storedReleases: rows.length, ...idx, series, health, generatedAt: new Date().toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

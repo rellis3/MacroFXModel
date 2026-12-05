@@ -43,6 +43,7 @@ test('econSurprise', async t => {
   await t.test('polarity is a table, and says when it guessed', () => {
     assert.deepEqual(polarityFor('Unemployment Rate'), { sign: -1, matched: true });
     assert.deepEqual(polarityFor('Unemployment Claims'), { sign: -1, matched: true });
+    assert.deepEqual(polarityFor('Claimant Count Change'), { sign: -1, matched: true }, 'UK: more claimants is weaker');
     assert.deepEqual(polarityFor('GDP q/q'), { sign: 1, matched: false });
   });
 

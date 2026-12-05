@@ -66,6 +66,8 @@ export const DEFAULTS = {
 export const INVERTED_HINTS = [
   'unemployment rate', 'unemployment change', 'unemployment claims',
   'continuing claims', 'initial jobless claims', 'jobless claims',
+  // UK claimant count change: more claimants is weaker (missing until 2026-12-05; 89 GB prints had been scored the wrong way round)
+  'claimant count',
   'inventories', 'trade deficit',
 ];
 
