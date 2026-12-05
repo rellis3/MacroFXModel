@@ -39,3 +39,9 @@ Add a line whenever a new one bites.
   `lesson-index.js` (CI's `--check` fails if it is stale). Run it with `--report` and confirm each name resolved to a
   slug: a name that is neither linked nor a lesson title is silently dropped, so the "Before this lesson" box, the skill
   tree flag and "Fix my gaps" won't know about it. Link it with `<a href="slug.html">`, or add a short name to `ALIAS`.
+- **Don't run `build_whiteboards.py` without `--no-index` (found 2026-12-05).** The full run regenerates `watch.html` from
+  an out-of-date template: its crumb links to `hub.html` (fails `js/hubStructure.test.mjs`, which wants the start page) and
+  it drops several categories. It also rewrites the boards of five lessons whose pages drifted from their scene files
+  (black-scholes, institutional-trade-classification, options-spreads-and-structures, time-value-of-money,
+  trend-cycle-filters). Build only your board with `--no-index <name>`, then hand-add its card to `watch.html` (count in
+  the hero line too). The hub's ▶ badge still has to be added by hand in that case: copy the `tl-card-wb-badge` span.

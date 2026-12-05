@@ -1,0 +1,2934 @@
+{
+ "slug": "reading-macro-research",
+ "title": "Reading macro research, from scratch",
+ "lesson": "lessons/reading-macro-research.html",
+ "minutes": 20,
+ "blurb": "How to check a funding, debt or gold research page: two questions and four usual suspects, on real numbers, with the nonsense correlation of 1926 and a month-end in 2025.",
+ "sources": [
+  "lessons/reading-macro-research.html",
+  "js/deskEvidence.js: funding-stress, repo-stress-range, quarter-end-funding-spike"
+ ],
+ "scenes": [
+  {
+   "title": "A page that looks finished",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Someone sends you a macro research page. It joins funding, government debt and gold into one story, and it looks finished.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a macro research page",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "icon": "pg",
+       "name": "scroll",
+       "x": 70,
+       "y": 110,
+       "s": 1.6,
+       "tone": "blue",
+       "label": "the page"
+      }
+     ]
+    },
+    {
+     "say": "It has three strong-looking numbers. Gold tracks a debt-based model with a correlation of 0.89. Funding is flagged Scarce. And gold trades at 4.05 times the model.",
+     "speak": "It has three strong-looking numbers. Gold tracks a debt-based model with a correlation of nought point eight nine. Funding is flagged Scarce. And gold trades at four point nought five times the model.",
+     "do": [
+      {
+       "chip": "k1",
+       "x": 330,
+       "y": 120,
+       "text": "gold vs debt model: r = 0.89",
+       "tone": "amber"
+      },
+      {
+       "chip": "k2",
+       "x": 330,
+       "y": 200,
+       "text": "funding: Scarce",
+       "tone": "amber"
+      },
+      {
+       "chip": "k3",
+       "x": 330,
+       "y": 280,
+       "text": "gold = 4.05× the model",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class is the routine for checking a page like that before you lean on it. You don't rebuild it. You look for the places where a number could be big for a dull reason.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 400,
+       "text": "check it before you lean on it",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The numbers come from two real research pages. The author isn't named, because the point is the checks, not the person.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The singing plant",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a story. A friend says: my plant grows taller every time I sing to it.",
+     "do": [
+      {
+       "icon": "pl",
+       "name": "up",
+       "x": 80,
+       "y": 120,
+       "s": 1.4,
+       "tone": "green",
+       "label": "the plant grows"
+      },
+      {
+       "icon": "sg",
+       "name": "megaphone",
+       "x": 560,
+       "y": 120,
+       "s": 1.4,
+       "tone": "amber",
+       "label": "singing"
+      }
+     ]
+    },
+    {
+     "say": "Before you believe it, you ask one thing. Did the plant grow when nobody sang? Plants grow anyway, every week.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 340,
+       "text": "did it grow when nobody sang?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the singing has to beat the boring explanation, plants just grow. That is all checking research is: making the exciting reason beat the boring one.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 375,
+       "w": 320,
+       "h": 60,
+       "text": "exciting: the singing",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 375,
+       "w": 320,
+       "h": 60,
+       "text": "boring rival: plants grow",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every number on a research page has a boring rival. Two questions find it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two questions for every number",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Question one: compared with what? A number means little until it beats a simple benchmark.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 90,
+       "text": "Compared with what?",
+       "size": 28,
+       "tone": "blue",
+       "sub": "beat a simple benchmark first"
+      }
+     ]
+    },
+    {
+     "say": "Question two: how many independent points? A pattern means little until it beats the noise chance would give you from that many points.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 90,
+       "text": "How many independent points?",
+       "size": 28,
+       "tone": "green",
+       "sub": "beat the noise chance gives you"
+      }
+     ]
+    },
+    {
+     "say": "Those two questions point at four usual suspects: trending levels, too few points, the calendar, and a premium that is really the model's error. We will take them one at a time.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 370,
+       "text": "trending levels · too few points\nthe calendar · the model's error",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Levels and changes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suspect one needs two words. A level is the value of a series at a date: the gold price at the end of a year.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "level",
+       "size": 26,
+       "tone": "blue",
+       "sub": "the value at a date"
+      }
+     ]
+    },
+    {
+     "say": "A change is how much it moved since the last date: this year's value minus last year's.",
+     "do": [
+      {
+       "box": "ch",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "change",
+       "size": 26,
+       "tone": "green",
+       "sub": "the move since last time"
+      }
+     ]
+    },
+    {
+     "say": "Written down, the change is X at time t, minus X one step earlier.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 260,
+       "size": 44,
+       "parts": [
+        [
+         "ΔXₜ",
+         "d",
+         "green"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "Xₜ",
+         "x",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "Xₜ₋₁",
+         "x1",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Many macro series drift up for decades: prices, debt, money, nominal growth. Their levels climb. Their changes go up and down around some average.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "d",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "levels climb; changes wobble around an average",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trending things agree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are two series that both drift up over twenty years. Watch what their levels do.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 370,
+       "title": "Two series, yearly levels (a sketch)",
+       "xd": [
+        1,
+        20
+       ],
+       "yd": [
+        0.5,
+        6.2
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "year 1"
+        ],
+        [
+         10,
+         "year 10"
+        ],
+        [
+         20,
+         "year 20"
+        ]
+       ],
+       "pl": 48,
+       "pr": 28
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         3,
+         1.3
+        ],
+        [
+         5,
+         1.5
+        ],
+        [
+         7,
+         2.0
+        ],
+        [
+         9,
+         2.2
+        ],
+        [
+         11,
+         2.9
+        ],
+        [
+         13,
+         3.3
+        ],
+        [
+         15,
+         4.0
+        ],
+        [
+         17,
+         4.6
+        ],
+        [
+         19,
+         5.4
+        ],
+        [
+         20,
+         5.9
+        ]
+       ],
+       "ms": 1400,
+       "tone": "amber"
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.2
+        ],
+        [
+         3,
+         1.4
+        ],
+        [
+         5,
+         1.9
+        ],
+        [
+         7,
+         2.1
+        ],
+        [
+         9,
+         2.7
+        ],
+        [
+         11,
+         3.0
+        ],
+        [
+         13,
+         3.6
+        ],
+        [
+         15,
+         4.1
+        ],
+        [
+         17,
+         4.9
+        ],
+        [
+         19,
+         5.3
+        ],
+        [
+         20,
+         5.6
+        ]
+       ],
+       "ms": 1400,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They rise together, so their levels correlation is high. On the research page it was 0.89. That looks like a tight link.",
+     "speak": "They rise together, so their levels correlation is high. On the research page it was nought point eight nine. That looks like a tight link.",
+     "do": [
+      {
+       "note": "r",
+       "chart": "c",
+       "at": [
+        6,
+        5.3
+       ],
+       "text": "levels: r = 0.89",
+       "tone": "amber",
+       "size": 22,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "But think about you and the trees in the park. You get taller every year, and so do they. Write both down and you look connected. You aren't. You're both just growing.",
+     "do": [
+      {
+       "note": "tr",
+       "chart": "c",
+       "at": [
+        14,
+        1.6
+       ],
+       "text": "you and the trees both grow",
+       "tone": "red",
+       "size": 20,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The time benchmark",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what is the boring rival for a levels correlation? Time itself. A plain straight line: year 1, year 2, year 3.",
+     "speak": "So what is the boring rival for a levels correlation? Time itself. A plain straight line: year one, year two, year three.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 370,
+       "title": "Gold against a straight line of years",
+       "xd": [
+        1,
+        20
+       ],
+       "yd": [
+        0.5,
+        6.2
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "year 1"
+        ],
+        [
+         10,
+         "year 10"
+        ],
+        [
+         20,
+         "year 20"
+        ]
+       ],
+       "pl": 48,
+       "pr": 28
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         3,
+         1.3
+        ],
+        [
+         5,
+         1.5
+        ],
+        [
+         7,
+         2.0
+        ],
+        [
+         9,
+         2.2
+        ],
+        [
+         11,
+         2.9
+        ],
+        [
+         13,
+         3.3
+        ],
+        [
+         15,
+         4.0
+        ],
+        [
+         17,
+         4.6
+        ],
+        [
+         19,
+         5.4
+        ],
+        [
+         20,
+         5.9
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "series": "t",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         0.9
+        ],
+        [
+         20,
+         5.6
+        ]
+       ],
+       "dash": true,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "Gold against that straight line scores 0.86. Pause here. If time alone scores 0.86, what does the 0.89 against the debt model really tell you? Pause and decide.",
+     "speak": "Gold against that straight line scores nought point eight six. Pause here. If time alone scores nought point eight six, what does the nought point eight nine against the debt model really tell you? Pause and decide.",
+     "ask": {
+      "q": "Gold vs the model: 0.89. Gold vs a plain time trend: 0.86. What does the 0.89 tell you?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "r",
+       "chart": "c",
+       "at": [
+        6,
+        5.3
+       ],
+       "text": "gold vs time: r = 0.86",
+       "tone": "red",
+       "size": 22,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "It tells you very little. The model adds 0.03 over the plain fact that gold went up during those years. Most of the 0.89 is shared drift.",
+     "speak": "It tells you very little. The model adds nought point nought three over the plain fact that gold went up during those years. Most of the nought point eight nine is shared drift.",
+     "do": [
+      {
+       "note": "d",
+       "chart": "c",
+       "at": [
+        13,
+        1.6
+       ],
+       "text": "the model adds 0.03",
+       "tone": "amber",
+       "size": 22,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fair test: changes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fair test uses changes. In the years when debt grew faster than usual, did gold grow faster too?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the fair test: correlate the changes",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 130,
+       "size": 44,
+       "parts": [
+        [
+         "ρ(",
+         "p"
+        ],
+        [
+         "ΔX",
+         "x",
+         "green"
+        ],
+        [
+         ", ",
+         "c"
+        ],
+        [
+         "ΔY",
+         "y",
+         "green"
+        ],
+        [
+         ")",
+         "q"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On quarterly changes the correlation is 0.24. On yearly changes it is 0.16, from twenty years of data.",
+     "speak": "On quarterly changes the correlation is nought point two four. On yearly changes it is nought point one six, from twenty years of data.",
+     "do": [
+      {
+       "box": "q",
+       "x": 80,
+       "y": 210,
+       "w": 300,
+       "h": 90,
+       "text": "quarterly changes",
+       "size": 24,
+       "tone": "blue",
+       "sub": "r = 0.24"
+      },
+      {
+       "box": "y",
+       "x": 420,
+       "y": 210,
+       "w": 300,
+       "h": 90,
+       "text": "yearly changes, 20 points",
+       "size": 22,
+       "tone": "blue",
+       "sub": "r = 0.16"
+      }
+     ]
+    },
+    {
+     "say": "From 0.89 down to 0.16. The shared drift has gone, and almost nothing is left. Is 0.16 anything at all? That is suspect two, and we will answer it in a moment.",
+     "speak": "From nought point eight nine down to nought point one six. The shared drift has gone, and almost nothing is left. Is nought point one six anything at all? That is suspect two, and we will answer it in a moment.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "0.89 on levels → 0.16 on changes",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One fair point first. This doesn't prove debt is irrelevant to gold. It shows the 0.89 isn't the evidence for the link.",
+     "speak": "One fair point first. This doesn't prove debt is irrelevant to gold. It shows the nought point eight nine isn't the evidence for the link.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 415,
+       "text": "not wrong, just not evidence",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two walks that share nothing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the trap at its purest. Two random walks. Each one adds a fresh random step every day, built separately. They share nothing at all.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 370,
+       "title": "Two independent random walks, rescaled",
+       "xd": [
+        0,
+        59
+       ],
+       "yd": [
+        -0.05,
+        1.05
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         59,
+         "step 60"
+        ]
+       ],
+       "pl": 30,
+       "pr": 28
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.006
+        ],
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         0.102
+        ],
+        [
+         3,
+         0.052
+        ],
+        [
+         4,
+         0.018
+        ],
+        [
+         5,
+         0.179
+        ],
+        [
+         6,
+         0.256
+        ],
+        [
+         7,
+         0.232
+        ],
+        [
+         8,
+         0.297
+        ],
+        [
+         9,
+         0.29
+        ],
+        [
+         10,
+         0.296
+        ],
+        [
+         11,
+         0.329
+        ],
+        [
+         12,
+         0.225
+        ],
+        [
+         13,
+         0.112
+        ],
+        [
+         14,
+         0.108
+        ],
+        [
+         15,
+         0.323
+        ],
+        [
+         16,
+         0.43
+        ],
+        [
+         17,
+         0.389
+        ],
+        [
+         18,
+         0.184
+        ],
+        [
+         19,
+         0.351
+        ],
+        [
+         20,
+         0.318
+        ],
+        [
+         21,
+         0.336
+        ],
+        [
+         22,
+         0.32
+        ],
+        [
+         23,
+         0.345
+        ],
+        [
+         24,
+         0.298
+        ],
+        [
+         25,
+         0.407
+        ],
+        [
+         26,
+         0.321
+        ],
+        [
+         27,
+         0.29
+        ],
+        [
+         28,
+         0.346
+        ],
+        [
+         29,
+         0.428
+        ],
+        [
+         30,
+         0.576
+        ],
+        [
+         31,
+         0.712
+        ],
+        [
+         32,
+         0.747
+        ],
+        [
+         33,
+         0.644
+        ],
+        [
+         34,
+         0.633
+        ],
+        [
+         35,
+         0.617
+        ],
+        [
+         36,
+         0.634
+        ],
+        [
+         37,
+         0.637
+        ],
+        [
+         38,
+         0.64
+        ],
+        [
+         39,
+         0.641
+        ],
+        [
+         40,
+         0.748
+        ],
+        [
+         41,
+         0.749
+        ],
+        [
+         42,
+         0.877
+        ],
+        [
+         43,
+         0.915
+        ],
+        [
+         44,
+         0.935
+        ],
+        [
+         45,
+         0.966
+        ],
+        [
+         46,
+         1.0
+        ],
+        [
+         47,
+         0.918
+        ],
+        [
+         48,
+         0.957
+        ],
+        [
+         49,
+         0.905
+        ],
+        [
+         50,
+         0.887
+        ],
+        [
+         51,
+         0.899
+        ],
+        [
+         52,
+         0.991
+        ],
+        [
+         53,
+         0.955
+        ],
+        [
+         54,
+         0.917
+        ],
+        [
+         55,
+         0.81
+        ],
+        [
+         56,
+         0.87
+        ],
+        [
+         57,
+         0.873
+        ],
+        [
+         58,
+         0.886
+        ],
+        [
+         59,
+         0.81
+        ]
+       ],
+       "ms": 1600,
+       "tone": "amber"
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.022
+        ],
+        [
+         2,
+         0.206
+        ],
+        [
+         3,
+         0.206
+        ],
+        [
+         4,
+         0.256
+        ],
+        [
+         5,
+         0.205
+        ],
+        [
+         6,
+         0.107
+        ],
+        [
+         7,
+         0.054
+        ],
+        [
+         8,
+         0.032
+        ],
+        [
+         9,
+         0.145
+        ],
+        [
+         10,
+         0.145
+        ],
+        [
+         11,
+         0.276
+        ],
+        [
+         12,
+         0.277
+        ],
+        [
+         13,
+         0.193
+        ],
+        [
+         14,
+         0.297
+        ],
+        [
+         15,
+         0.223
+        ],
+        [
+         16,
+         0.264
+        ],
+        [
+         17,
+         0.429
+        ],
+        [
+         18,
+         0.408
+        ],
+        [
+         19,
+         0.399
+        ],
+        [
+         20,
+         0.478
+        ],
+        [
+         21,
+         0.505
+        ],
+        [
+         22,
+         0.565
+        ],
+        [
+         23,
+         0.536
+        ],
+        [
+         24,
+         0.476
+        ],
+        [
+         25,
+         0.487
+        ],
+        [
+         26,
+         0.62
+        ],
+        [
+         27,
+         0.609
+        ],
+        [
+         28,
+         0.606
+        ],
+        [
+         29,
+         0.647
+        ],
+        [
+         30,
+         0.646
+        ],
+        [
+         31,
+         0.646
+        ],
+        [
+         32,
+         0.713
+        ],
+        [
+         33,
+         0.765
+        ],
+        [
+         34,
+         0.747
+        ],
+        [
+         35,
+         0.793
+        ],
+        [
+         36,
+         0.877
+        ],
+        [
+         37,
+         0.937
+        ],
+        [
+         38,
+         0.891
+        ],
+        [
+         39,
+         0.873
+        ],
+        [
+         40,
+         0.841
+        ],
+        [
+         41,
+         0.912
+        ],
+        [
+         42,
+         0.952
+        ],
+        [
+         43,
+         0.9
+        ],
+        [
+         44,
+         1.0
+        ],
+        [
+         45,
+         0.943
+        ],
+        [
+         46,
+         0.928
+        ],
+        [
+         47,
+         0.89
+        ],
+        [
+         48,
+         0.88
+        ],
+        [
+         49,
+         0.771
+        ],
+        [
+         50,
+         0.846
+        ],
+        [
+         51,
+         0.764
+        ],
+        [
+         52,
+         0.816
+        ],
+        [
+         53,
+         0.681
+        ],
+        [
+         54,
+         0.627
+        ],
+        [
+         55,
+         0.61
+        ],
+        [
+         56,
+         0.615
+        ],
+        [
+         57,
+         0.531
+        ],
+        [
+         58,
+         0.556
+        ],
+        [
+         59,
+         0.662
+        ]
+       ],
+       "ms": 1600,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Yet their levels correlation here is 0.83. They happen to have wandered the same way.",
+     "speak": "Yet their levels correlation here is nought point eight three. They happen to have wandered the same way.",
+     "do": [
+      {
+       "note": "r",
+       "chart": "c",
+       "at": [
+        12,
+        0.95
+       ],
+       "text": "levels: r = 0.83",
+       "tone": "red",
+       "size": 22,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Their changes correlate at −0.03. Next to nothing, as it should be.",
+     "speak": "Their changes correlate at minus nought point nought three. Next to nothing, as it should be.",
+     "do": [
+      {
+       "note": "c2",
+       "chart": "c",
+       "at": [
+        12,
+        0.82
+       ],
+       "text": "changes: r = −0.03",
+       "tone": "green",
+       "size": 22,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "The lesson's chart lets you draw a thousand pairs like this. The levels land outside the noise band about two times in three. The changes, about one time in twenty, which is what a fair test should do.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "How big is big enough?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suspect two: too few points. Flip a coin three times and get three heads. Is the coin magic?",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 120,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber"
+      },
+      {
+       "icon": "c2",
+       "name": "coin",
+       "x": 260,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber"
+      },
+      {
+       "icon": "c3",
+       "name": "coin",
+       "x": 400,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Probably not. That happens one time in eight. Small samples make wild-looking results all by themselves.",
+     "do": [
+      {
+       "note": "n",
+       "x": 600,
+       "y": 140,
+       "text": "1 time in 8",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Correlations work the same way. With a few unrelated points, chance alone throws up big numbers. The quick rule for the edge of that noise is two divided by the square root of the number of points.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 300,
+       "size": 48,
+       "parts": [
+        [
+         "noise edge ≈ ",
+         "a"
+        ],
+        [
+         "2",
+         "t",
+         "amber"
+        ],
+        [
+         " / √",
+         "r"
+        ],
+        [
+         "n",
+         "n",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here n is the number of independent points. The exact version uses Student's t, but for checking a page in your head, two over root n is close enough.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "n",
+       "tone": "green"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 400,
+       "text": "n = independent points",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The noise band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put numbers on it. Nine points: two divided by three is 0.67. Twenty points: about 0.45, and the exact cut-off is 0.44. A hundred points: 0.20.",
+     "speak": "Let's put numbers on it. Nine points: two divided by three is nought point six seven. Twenty points: about nought point four five, and the exact cut-off is nought point four four. A hundred points: nought point two nought.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 210,
+       "h": 90,
+       "text": "9 points",
+       "size": 24,
+       "tone": "red",
+       "sub": "needs 0.67"
+      },
+      {
+       "box": "b",
+       "x": 295,
+       "y": 70,
+       "w": 210,
+       "h": 90,
+       "text": "20 points",
+       "size": 24,
+       "tone": "amber",
+       "sub": "needs 0.44"
+      },
+      {
+       "box": "c",
+       "x": 530,
+       "y": 70,
+       "w": 210,
+       "h": 90,
+       "text": "100 points",
+       "size": 24,
+       "tone": "green",
+       "sub": "needs 0.20"
+      }
+     ]
+    },
+    {
+     "say": "Now draw the band for twenty points, from minus 0.44 to plus 0.44. Anything inside it is what chance produces.",
+     "speak": "Now draw the band for twenty points, from minus nought point four four to plus nought point four four. Anything inside it is what chance produces.",
+     "do": [
+      {
+       "chart": "ch",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 240,
+       "title": "Noise bands: 20 points (red), 12 points (amber)",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         -0.44,
+         "−0.44"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.44,
+         "+0.44"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "pl": 30,
+       "pr": 30
+      },
+      {
+       "gap": "band",
+       "chart": "ch",
+       "top": [
+        [
+         -0.44,
+         0.9
+        ],
+        [
+         0.44,
+         0.9
+        ]
+       ],
+       "bot": [
+        [
+         -0.44,
+         0.1
+        ],
+        [
+         0.44,
+         0.1
+        ]
+       ],
+       "tone": "red",
+       "op": 0.2
+      }
+     ]
+    },
+    {
+     "say": "The yearly changes scored 0.16. It sits well inside the band. That is noise.",
+     "speak": "The yearly changes scored nought point one six. It sits well inside the band. That is noise.",
+     "do": [
+      {
+       "dot": "d",
+       "chart": "ch",
+       "at": [
+        0.16,
+        0.5
+       ],
+       "text": "0.16",
+       "tone": "amber",
+       "dy": -24
+      }
+     ]
+    },
+    {
+     "say": "Here is a self-test question. A page shows a correlation of 0.5 from twelve monthly points. Is that evidence of a link? Pause and work it out.",
+     "speak": "Here is a self-test question. A page shows a correlation of nought point five from twelve monthly points. Is that evidence of a link? Pause and work it out.",
+     "ask": {
+      "q": "A page shows r = 0.5 from 12 monthly points. Is that evidence of a link?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Two divided by the root of twelve is about 0.58, and the exact cut-off is 0.58 too. So 0.5 is inside the noise. Not evidence on its own.",
+     "speak": "Two divided by the root of twelve is about nought point five eight, and the exact cut-off is nought point five eight too. So nought point five is inside the noise. Not evidence on its own.",
+     "do": [
+      {
+       "gap": "b12",
+       "chart": "ch",
+       "top": [
+        [
+         -0.58,
+         0.95
+        ],
+        [
+         0.58,
+         0.95
+        ]
+       ],
+       "bot": [
+        [
+         -0.58,
+         0.05
+        ],
+        [
+         0.58,
+         0.05
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.14
+      },
+      {
+       "dot": "d2",
+       "chart": "ch",
+       "at": [
+        0.5,
+        0.3
+       ],
+       "text": "12 points: 0.5 < 0.58",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 0,
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting the real points",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The n in that rule counts independent points. Pages often have fewer than they seem.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "independent points, not rows",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five daily readings of a five-day average share most of their days. They are closer to one reading than to five.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 70,
+       "text": "five days of a 5-day average ≈ one reading",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Twenty years of yearly data are twenty points, not the two hundred and forty months inside them.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 70,
+       "text": "20 years = 20 points, not 240",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And weekly data inside one long trend is closer to one episode than to fifty-two. When in doubt, count the number of times the thing could have come out differently.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 70,
+       "text": "one long trend ≈ one episode",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "how many times could it have come out differently?",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The calendar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suspect three is the calendar. Picture an ice-cream shop that is always busy on Saturdays.",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "house",
+       "x": 80,
+       "y": 90,
+       "s": 1.3,
+       "tone": "amber",
+       "label": "the shop on Saturday"
+      }
+     ]
+    },
+    {
+     "say": "Visit only on Saturdays and you'll think it's packed every week. To know if it's really getting busier, compare this Saturday with last Saturday, not with a quiet Tuesday.",
+     "do": [
+      {
+       "note": "s",
+       "x": 520,
+       "y": 150,
+       "text": "compare Saturday with Saturday",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Overnight funding has its own Saturdays. Mid-month, tax payments pull cash out of money market funds. At month-ends, some banks shrink their balance sheets for reporting dates. Quarter-ends are stronger still.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 290,
+       "w": 230,
+       "h": 80,
+       "text": "mid-month",
+       "size": 24,
+       "tone": "amber",
+       "sub": "tax dates"
+      },
+      {
+       "box": "m2",
+       "x": 285,
+       "y": 290,
+       "w": 230,
+       "h": 80,
+       "text": "month-end",
+       "size": 24,
+       "tone": "amber",
+       "sub": "balance sheets"
+      },
+      {
+       "box": "m3",
+       "x": 530,
+       "y": 290,
+       "w": 230,
+       "h": 80,
+       "text": "quarter-end",
+       "size": 24,
+       "tone": "red",
+       "sub": "stronger still"
+      }
+     ]
+    },
+    {
+     "say": "So a funding reading has a calendar part, which happens every month, and a part left over. Only the leftover says anything about stress.",
+     "do": [
+      {
+       "note": "l",
+       "x": 400,
+       "y": 410,
+       "text": "only the leftover is news",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A Scarce badge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the page. It flagged funding as Scarce from a five-day average of SOFR over IORB, the rate the Fed pays banks. The five readings were 5, 8, 13, 12 and 9 basis points.",
+     "speak": "Back to the page. It flagged funding as Scarce from a five-day average of Sofer over I O R B, the rate the Fed pays banks. The five readings were five, eight, thirteen, twelve and nine basis points.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 370,
+       "title": "SOFR minus IORB, basis points, the five days",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         2,
+         "day 2"
+        ],
+        [
+         3,
+         "day 3"
+        ],
+        [
+         4,
+         "day 4"
+        ],
+        [
+         5,
+         "day 5"
+        ]
+       ],
+       "pl": 44,
+       "pr": 28
+      },
+      {
+       "bars": "br",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         5,
+         "5",
+         "amber"
+        ],
+        [
+         2,
+         8,
+         "8",
+         "amber"
+        ],
+        [
+         3,
+         13,
+         "13",
+         "amber"
+        ],
+        [
+         4,
+         12,
+         "12",
+         "amber"
+        ],
+        [
+         5,
+         9,
+         "9",
+         "amber"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Add them up: 47. Divide by five: 9.4 basis points. That is the badge.",
+     "speak": "Add them up: forty-seven. Divide by five: nine point four basis points. That is the badge.",
+     "do": [
+      {
+       "series": "av",
+       "chart": "c",
+       "pts": [
+        [
+         0.6,
+         9.4
+        ],
+        [
+         5.4,
+         9.4
+        ]
+       ],
+       "dash": true,
+       "tone": "blue"
+      },
+      {
+       "note": "avn",
+       "chart": "c",
+       "at": [
+        5.4,
+        9.4
+       ],
+       "text": "average 9.4",
+       "tone": "blue",
+       "size": 20,
+       "anchor": "end",
+       "dx": 0,
+       "dy": -14
+      }
+     ]
+    },
+    {
+     "say": "But those five days spanned the Thanksgiving holiday and the month-end turn. Pause. What comparison would make this badge meaningful? Pause and decide.",
+     "ask": {
+      "q": "A Scarce badge from a five-day average that includes a month-end. What comparison makes it meaningful?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "cal",
+       "chart": "c",
+       "at": [
+        3,
+        18.6
+       ],
+       "text": "holiday + month-end",
+       "tone": "red",
+       "size": 20,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "The same five-day window around earlier month-ends. If those also averaged high single digits, 9.4 is an ordinary month-end, not scarcity.",
+     "speak": "The same five-day window around earlier month-ends. If those also averaged high single digits, nine point four is an ordinary month-end, not scarcity.",
+     "do": [
+      {
+       "note": "fair",
+       "chart": "c",
+       "at": [
+        3,
+        16.4
+       ],
+       "text": "compare with earlier month-ends",
+       "tone": "green",
+       "size": 20,
+       "anchor": "middle",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "That is a check, not a verdict. Reserves really were lower than a year before, and a month-end in a tighter system can be bigger than older ones. The badge just can't tell those stories apart yet.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "A premium is a residual",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suspect four. Many pages build a fair value from a model, then report how far the price sits above it. A premium, or a multiple.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a premium over a model",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The sum is simple. The premium is the price divided by the model's value.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 140,
+       "size": 44,
+       "parts": [
+        [
+         "premium",
+         "p",
+         "amber"
+        ],
+        [
+         " = ",
+         "q"
+        ],
+        [
+         "price",
+         "x",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "model",
+         "m",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the catch. The premium is everything about the price that the model doesn't explain. Statisticians call that a residual, the leftover.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 160,
+       "y": 220,
+       "w": 480,
+       "h": 70,
+       "text": "premium = what the model can't explain",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So if the model leaves out something that matters, the premium soaks it up. A premium can rise because the market got excited, or because the model is missing a driver, or because the model's input was revised.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 320,
+       "w": 230,
+       "h": 70,
+       "text": "excitement?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 320,
+       "w": 230,
+       "h": 70,
+       "text": "missing driver?",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 320,
+       "w": 230,
+       "h": 70,
+       "text": "revised input?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A page that names the premium after one cause, a debt premium or a fear premium, is stating a hypothesis, not a finding.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 425,
+       "text": "the name is a hypothesis",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 4.05 times",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The page showed gold at 4.05 times its debt-based model. Then the model value fell 17 percent and gold fell 21 percent.",
+     "speak": "The page showed gold at four point nought five times its debt-based model. Then the model value fell seventeen percent and gold fell twenty-one percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "model −17%",
+       "size": 28,
+       "tone": "purple"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "gold −21%",
+       "size": 28,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here is a self-test question. Did the premium collapse? Pause and work it out.",
+     "ask": {
+      "q": "Gold is 4.05 times the model. The model falls 17% and gold falls 21%. Did the premium collapse?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Work it through. Multiply 4.05 by what is left of gold, 0.79, and divide by what is left of the model, 0.83.",
+     "speak": "Work it through. Multiply four point nought five by what is left of gold, nought point seven nine, and divide by what is left of the model, nought point eight three.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 230,
+       "size": 42,
+       "parts": [
+        [
+         "4.05",
+         "a",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "0.79",
+         "g",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "0.83",
+         "m",
+         "purple"
+        ],
+        [
+         " ≈ 3.85×",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 3.85. The page printed 3.83, the small gap is rounding. The premium moved only about five percent.",
+     "speak": "About three point eight five. The page printed three point eight three, the small gap is rounding. The premium moved only about five percent.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "r"
+      },
+      {
+       "hl": "e",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Both fell by about a fifth, so gold did roughly what the model said it should. And the premium still can't tell you why gold sits at four times the model in the first place.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "both fell a fifth: no collapse",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two quick ones to try. First: a page reports a correlation from 25 independent points. What is the noise edge?",
+     "speak": "Two quick ones to try. First: a page reports a correlation from twenty-five independent points. What is the noise edge?",
+     "ask": {
+      "q": "25 points: what is the quick noise edge, 2 divided by root 25?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "25 points: noise edge = 2 / √25 = ?",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two divided by five: 0.4.",
+     "speak": "Two divided by five: nought point four.",
+     "do": [
+      {
+       "sub": "q1",
+       "text": "= 0.4"
+      }
+     ]
+    },
+    {
+     "say": "Second: a price sits at 3.0 times its model. The model rises 10 percent and the price rises 4 percent. What is the new premium?",
+     "speak": "Second: a price sits at three point nought times its model. The model rises ten percent and the price rises four percent. What is the new premium?",
+     "ask": {
+      "q": "A price at 3.0 times its model. The model rises 10%, the price 4%. New premium?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q2",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 80,
+       "text": "3.0× · model +10% · price +4%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "3.0 times 1.04, divided by 1.10, is about 2.84. If a page calls that the premium collapsing, the honest description is that the model rose faster than the price.",
+     "speak": "three point nought times one point nought four, divided by one point one nought, is about two point eight four. If a page calls that the premium collapsing, the honest description is that the model rose faster than the price.",
+     "do": [
+      {
+       "sub": "q2",
+       "text": "3.0 × 1.04 ÷ 1.10 ≈ 2.84×"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the model rose faster than the price",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 1926",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "None of this is new. In 1926 the statistician Udny Yule gave a lecture with a pointed title: why do we sometimes get nonsense correlations between time series?",
+     "speak": "None of this is new. In nineteen twenty-six the statistician Udny Yule gave a lecture with a pointed title: why do we sometimes get nonsense correlations between time series?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1926: the nonsense correlation",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "icon": "y",
+       "name": "scroll",
+       "x": 60,
+       "y": 90,
+       "s": 1.2,
+       "tone": "blue",
+       "label": "Yule, 1926"
+      }
+     ]
+    },
+    {
+     "say": "His example used official figures for England and Wales from 1866 to 1911. The death rate, and the share of marriages held in the Church of England.",
+     "speak": "His example used official figures for England and Wales from eighteen sixty-six to nineteen eleven. The death rate, and the share of marriages held in the Church of England.",
+     "do": [
+      {
+       "box": "a",
+       "x": 250,
+       "y": 100,
+       "w": 500,
+       "h": 70,
+       "text": "death rate per 1,000",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 250,
+       "y": 190,
+       "w": 500,
+       "h": 70,
+       "text": "share of Church of England weddings",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They correlated at plus 0.95.",
+     "speak": "They correlated at plus nought point nine five.",
+     "do": [
+      {
+       "note": "r",
+       "x": 500,
+       "y": 310,
+       "text": "r = +0.95",
+       "size": 34,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nobody believed church weddings kept people alive. Both series had simply drifted down over the same 46 years. That is suspect one, nearly a century ago.",
+     "speak": "Nobody believed church weddings kept people alive. Both series had simply drifted down over the same forty-six years. That is suspect one, nearly a century ago.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "both just drifted down",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 1974",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1974 two econometricians, Clive Granger and Paul Newbold, ran the random walk experiment you saw earlier.",
+     "speak": "In nineteen seventy-four two econometricians, Clive Granger and Paul Newbold, ran the random walk experiment you saw earlier.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1974: putting a number on it",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They regressed pairs of independent random walks on each other, and counted how often the standard 5 percent test called the link significant.",
+     "speak": "They regressed pairs of independent random walks on each other, and counted how often the standard five percent test called the link significant.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 70,
+       "text": "independent random walks, regressed on each other",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A fair test does that about one time in twenty. For random walks it did it roughly three times in four.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 90,
+       "text": "a fair test",
+       "size": 26,
+       "tone": "green",
+       "sub": "1 in 20"
+      },
+      {
+       "box": "g",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 90,
+       "text": "random walks",
+       "size": 26,
+       "tone": "red",
+       "sub": "about 3 in 4"
+      }
+     ]
+    },
+    {
+     "say": "Their paper warned that a high fit on trending levels is a warning sign, not a result. Granger later shared the 2003 Nobel prize for methods for series that trend together.",
+     "speak": "Their paper warned that a high fit on trending levels is a warning sign, not a result. Granger later shared the two thousand and three Nobel prize for methods for series that trend together.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "a high fit on levels is a warning sign",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 3 November 2025",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real morning. It is Monday 3 November 2025. SOFR for Friday 31 October, a month-end, has just printed 4.22 percent.",
+     "speak": "Now a real morning. It is Monday the third of November twenty twenty-five. Sofer for Friday the thirty-first of October, a month-end, has just printed four point two two percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Monday 3 November 2025",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "SOFR 4.22%",
+       "size": 28,
+       "tone": "red",
+       "sub": "31 October, month-end"
+      }
+     ]
+    },
+    {
+     "say": "IORB is 3.90 percent, and the Standing Repo Facility, the Fed's ceiling, lends at 4.00 percent. So SOFR printed above the ceiling itself, and $50.35 billion was taken from the facility.",
+     "speak": "I O R B is three point nine nought percent, and the Standing Repo Facility, the Fed's ceiling, lends at four point nought nought percent. So Sofer printed above the ceiling itself, and fifty point three five billion dollars was taken from the facility.",
+     "do": [
+      {
+       "box": "i",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "IORB 3.90%",
+       "size": 26,
+       "tone": "green",
+       "sub": "repo facility 4.00%"
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 70,
+       "text": "facility take-up: $50.35bn, a record",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two days earlier the Fed cut rates and said it would stop shrinking its bond holdings on 1 December. Reserves were about $2.85 trillion. A note in your inbox says the plumbing is breaking. How do you read it? Pause and decide.",
+     "speak": "Two days earlier the Fed cut rates and said it would stop shrinking its bond holdings on the first of December. Reserves were about two point eight five trillion dollars. A note in your inbox says the plumbing is breaking. How do you read it? Pause and decide.",
+     "ask": {
+      "q": "Month-end SOFR above the ceiling and a record facility draw. How do you read the note?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 310,
+       "text": "\"the plumbing is breaking\"?",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The good read uses the routine. Compare it with earlier month-ends. Note the Fed has already said runoff ends. And watch whether SOFR falls back toward IORB in the first days of November.",
+     "speak": "The good read uses the routine. Compare it with earlier month-ends. Note the Fed has already said runoff ends. And watch whether Sofer falls back toward I O R B in the first days of November.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 370,
+       "text": "compare month-ends · watch the next days",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "What happened: SOFR fell to 4.13 percent on 3 November, 4.00 on the 4th and 3.91 on the 5th. Facility use dropped to $22 billion, then $4.8 billion. A bigger month-end on a thinner system, and still a month-end.",
+     "speak": "What happened: Sofer fell to four point one three percent on the third of November, four point nought nought on the fourth and three point nine one on the fifth. Facility use dropped to twenty-two billion dollars, then four point eight billion dollars. A bigger month-end on a thinner system, and still a month-end.",
+     "do": [
+      {
+       "note": "o",
+       "x": 400,
+       "y": 420,
+       "text": "3.91% by 5 November",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Our own desk has tested the claims funding pages lean on. Three results.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One. SOFR above the floor is the calendar, not stress. With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the 14th to the 18th of a month, the tax dates. Nothing found.",
+     "speak": "One. Sofer above the floor is the calendar, not stress. With month-ends taken out, only fifteen episodes were left, and twelve of the fifteen fell on the fourteenth to the eighteenth of a month, the tax dates. Nothing found.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "SOFR over the floor = the calendar",
+       "size": 24,
+       "tone": "red",
+       "sub": "12 of 15 on the 14th–18th · nothing found"
+      }
+     ]
+    },
+    {
+     "say": "Two. The 99th-percentile SOFR spike is month-end plumbing. Over 26 episodes, the following days were no wilder than normal. That is a base rate, not a signal.",
+     "speak": "Two. The ninety-ninth-percentile Sofer spike is month-end plumbing. Over twenty-six episodes, the following days were no wilder than normal. That is a base rate, not a signal.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "the big SOFR spike = month-end",
+       "size": 24,
+       "tone": "blue",
+       "sub": "26 episodes · a base rate"
+      }
+     ]
+    },
+    {
+     "say": "Three. A thinner reverse repo buffer goes with bigger quarter-end spikes, but 33 quarter-ends are too few to confirm it. The correlation was minus 0.32, and its range runs from minus 0.65 to plus 0.07. Too small to tell.",
+     "speak": "Three. A thinner reverse repo buffer goes with bigger quarter-end spikes, but thirty-three quarter-ends are too few to confirm it. The correlation was minus nought point three two, and its range runs from minus nought point six five to plus nought point nought seven. Too small to tell.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "thin buffer → bigger quarter-end spike?",
+       "size": 24,
+       "tone": "amber",
+       "sub": "33 quarter-ends · too small to tell"
+      }
+     ]
+    },
+    {
+     "say": "So we wrote a dated prediction down instead: about 15 basis points over the recent norm at 31 December 2026. Whatever prints, it gets scored.",
+     "speak": "So we wrote a dated prediction down instead: about fifteen basis points over the recent norm at the thirty-first of December twenty twenty-six. Whatever prints, it gets scored.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 425,
+       "text": "dated forecast: about +15bp at 31 Dec 2026",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the routine as a checklist. For every headline number, name the boring benchmark and see how much the number beats it by.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 90,
+       "text": "compared with what?",
+       "size": 24,
+       "tone": "blue",
+       "sub": "time · calendar · last year"
+      }
+     ]
+    },
+    {
+     "say": "Count the independent points, then apply two over root n.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 90,
+       "text": "count the real points",
+       "size": 24,
+       "tone": "green",
+       "sub": "then 2 / √n"
+      }
+     ]
+    },
+    {
+     "say": "Put every funding window on a calendar: month-ends, quarter-ends, tax dates, holidays.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "mark the calendar",
+       "size": 22,
+       "tone": "amber",
+       "sub": "month-end · tax · holidays"
+      }
+     ]
+    },
+    {
+     "say": "Ask what a premium's residual could contain before accepting its name.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "what does the residual hold?",
+       "size": 22,
+       "tone": "purple",
+       "sub": "list the other drivers"
+      }
+     ]
+    },
+    {
+     "say": "Then write down what you think, with a date. Funding is scarce can't be checked. SOFR more than 15 basis points over its norm at quarter-end can. A dated forecast is the one claim the market will grade for you.",
+     "speak": "Then write down what you think, with a date. Funding is scarce can't be checked. Sofer more than fifteen basis points over its norm at quarter-end can. A dated forecast is the one claim the market will grade for you.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "write it down, with a date",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways checking a page goes wrong. Trusting a levels correlation. Counting overlapping points as independent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 70,
+       "text": "trusting levels",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 70,
+       "text": "overlapping points",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Comparing a month-end with a quiet mid-month day. Taking a premium's name as its cause.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 70,
+       "text": "month-end vs mid-month",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 70,
+       "text": "premium name = cause",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the last one: swinging to the page is wrong. A weak number isn't evidence against the idea. It just isn't evidence for it. The fix is a better test, or a dated prediction.",
+     "do": [
+      {
+       "box": "e",
+       "x": 160,
+       "y": 260,
+       "w": 480,
+       "h": 70,
+       "text": "swinging to \"the page is wrong\"",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "weak number ≠ wrong idea",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Two questions check most pages: compared with what, and how many independent points?",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 80,
+       "text": "compared with what? · how many real points?",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Trending levels always agree. Benchmark against time and test the changes: 0.89 on levels was 0.86 against time and 0.16 on the changes. And chance gives you correlations up to about two over root n.",
+     "speak": "Trending levels always agree. Benchmark against time and test the changes: nought point eight nine on levels was nought point eight six against time and nought point one six on the changes. And chance gives you correlations up to about two over root n.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 80,
+       "text": "test the changes · noise edge ≈ 2 / √n",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Funding readings need their own calendar slot as a baseline, and a premium over a model is the model's leftover.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 80,
+       "text": "same calendar slot · premium = residual",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the interactive charts, both stories and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: Reading Macro Research",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

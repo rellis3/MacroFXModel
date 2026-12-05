@@ -7,6 +7,11 @@
   if (!D) return;
   var ADD = {
  "stages": {
+  "plumbing": [
+   "action-base-rates",
+   "action-combining-signals",
+   "action-calibration-scoring"
+  ],
   "foundations": [
    "action-expected-value",
    "action-base-rates",

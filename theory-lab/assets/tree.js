@@ -44,7 +44,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  var SHORT = { core: 'Core', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', systems: 'Systems',
+  var SHORT = { core: 'Core', volatility: 'Volatility', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
     risk: 'Risk', foundations: 'Maths', stochastic: 'Stochastic', quantml: 'Quant ML' };
 
   // ── Routes ────────────────────────────────────────────────────────────────

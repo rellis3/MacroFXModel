@@ -63,7 +63,7 @@
 
   // routes (Core + the paths; admin stages come from paths-admin.js, which only the admin's page loads)
   var P = window.TL_PATHS || {}, ROUTES = [];
-  var SHORT = { core: 'Core', volatility: 'Vol & Options', 'options-practice': 'Options', macro: 'Macro & FX', systems: 'Systems',
+  var SHORT = { core: 'Core', volatility: 'Vol & Options', 'options-practice': 'Options', macro: 'Macro & FX', plumbing: 'Plumbing', systems: 'Systems',
     risk: 'Risk', foundations: 'Maths', stochastic: 'Stochastic', quantml: 'Quant ML' };
   function addRoute(id, name, slugs) {
     var rt = { id: id, name: name, short: SHORT[id] || name, n: 0 };
