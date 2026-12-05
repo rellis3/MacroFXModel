@@ -63,6 +63,13 @@
   .hist .hb .f{position:absolute;left:0;right:0;border-radius:3px}
   .hist .hb .f.pos{bottom:50%;background:var(--bull)} .hist .hb .f.neg{top:50%;background:var(--bear)}
   .histlbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text3);margin-top:2px}
+  .ctx{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+  .ctx th{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border)}
+  .ctx td{padding:5px 6px;border-bottom:1px solid rgba(48,54,61,.5);vertical-align:top}
+  .ctx td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ctx .up{color:var(--bull)} .ctx .dn{color:var(--bear)} .ctx .fl{color:var(--text3)}
+  .ctx .nt{color:var(--text3);font-size:10.5px}
+  .ctxh{font-size:10.5px;color:var(--text3);margin-top:12px;text-transform:uppercase;letter-spacing:.06em}
   .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--text3);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -198,6 +205,13 @@ function jobsPart(x) {
   const det = `${esc(x.actual)}${x.key === 'revision' ? ` (first printed ${esc(x.estimate)})` : x.estimate != null ? ` vs ${esc(x.estimate)}` : ''}${x.z != null ? ` · z ${x.z > 0 ? '+' : ''}${x.z}` : ''}${x.note && x.score == null ? ` · ${esc(x.note)}` : ''} · weight ${Math.round(x.weight * 100)}%`;
   return `<div class="dim-row"><span class="dim-lbl">${esc(x.label)}</span><div class="dim-track">${s != null ? `<div class="dim-fill ${s >= 0 ? 'pos' : 'neg'}" style="width:${pct}%"></div>` : ''}</div><span class="dim-val">${s != null ? s.toFixed(2) : '—'}</span></div><div class="dim-detail">${det}</div>`;
 }
+function ctxTable(c) {
+  if (!c?.items?.length) return '';
+  const f = (v, u) => (v == null ? '—' : u === 'K' ? `${v > 0 ? '+' : ''}${v}K` : u === 'M' ? `${v.toFixed(2)}M` : u === 'h' ? `${v.toFixed(1)}h` : `${v.toFixed(1)}%`);
+  const word = d => (d > 0 ? '<span class="up">stronger</span>' : d < 0 ? '<span class="dn">weaker</span>' : '<span class="fl">unchanged</span>');
+  return `<div class="ctxh">The rest of the report (${esc(c.month)}) · against last month, no consensus, not in the score</div>
+  <table class="ctx"><thead><tr><th>Measure</th><th style="text-align:right">This month</th><th style="text-align:right">Last month</th><th>Read</th></tr></thead><tbody>${c.items.map(x => `<tr><td>${esc(x.label)}${x.note ? `<div class="nt">${esc(x.note)}</div>` : ''}</td><td class="n">${f(x.value, x.unit)}</td><td class="n">${x.prev == null ? '—' : f(x.prev, x.unit)}</td><td>${word(x.dir)}</td></tr>`).join('')}</tbody></table>`;
+}
 function jobsCard(cc, reps) {
   const r = reps[0]; if (!r) return '';
   const old = reps.slice().reverse();
@@ -209,6 +223,7 @@ function jobsCard(cc, reps) {
     ${r.mixed ? `<div class="jhead">⚖️ ${esc(r.mixedText)}</div>` : ''}
     ${r.parts.map(jobsPart).join('')}
     ${hist}
+    ${ctxTable(r.context)}
   </div>`;
 }
 async function loadJobs() {

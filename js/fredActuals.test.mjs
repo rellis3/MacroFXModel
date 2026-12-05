@@ -15,9 +15,17 @@ t('reference periods (documentation helpers)', () => {
   assert.equal(referenceDate(ms('2025-10-30T12:30:00Z'), 'q1'), '2025-07-01');
   assert.equal(referenceDate(ms('2025-09-18T12:30:00Z'), 'wk'), '2025-09-13');
 });
-t('vintage window: release day to three days later, capped at now', () => {
-  assert.deepEqual(vintageWindow(ms('2025-09-11T12:30:00Z'), ms('2025-09-20T00:00:00Z')), { realtime_start: '2025-09-11', realtime_end: '2025-09-14' });
-  assert.deepEqual(vintageWindow(ms('2025-09-11T12:30:00Z'), ms('2025-09-11T14:00:00Z')), { realtime_start: '2025-09-11', realtime_end: '2025-09-11' });
+t('vintage window: from the day before the release to three days later, capped at now', () => {
+  assert.deepEqual(vintageWindow(ms('2025-09-11T12:30:00Z'), ms('2025-09-20T00:00:00Z')), { realtime_start: '2025-09-10', realtime_end: '2025-09-14', releaseDay: '2025-09-11' });
+  assert.deepEqual(vintageWindow(ms('2025-09-11T12:30:00Z'), ms('2025-09-11T14:00:00Z')), { realtime_start: '2025-09-10', realtime_end: '2025-09-11', releaseDay: '2025-09-11' });
+});
+t('a fill before FRED posts the new month is refused: ALFRED stamps old observations with the query start (the day before)', () => {
+  // the 2026-11-06 payrolls fill: asked before FRED posted October, the newest row is September, stamped with the query's start
+  const spec = fredSpecFor('US', 'Non-Farm Employment Change'), rel = ms('2026-11-06T13:30:00Z');
+  const early = [{ date: '2026-08-01', value: 159015, realtime_start: '2026-11-05' }, { date: '2026-09-01', value: 159044, realtime_start: '2026-11-05' }];
+  assert.equal(actualFromVintage(spec, rel, early), null);
+  const posted = [{ date: '2026-08-01', value: 159068, realtime_start: '2026-11-06' }, { date: '2026-09-01', value: 159128, realtime_start: '2026-11-06' }, { date: '2026-10-01', value: 159293, realtime_start: '2026-11-06' }];
+  assert.equal(actualFromVintage(spec, rel, posted).actual, '165K');
 });
 t('cpi m/m from the vintage: first print, prior as the market had it', () => {
   const spec = fredSpecFor('US', 'CPI m/m'); const rel = ms('2025-09-11T12:30:00Z');

@@ -10,6 +10,8 @@
 // No key: v1 allows 25 queries a day per IP, so the server asks only in the first hour after a US jobs release (BLS_KEY uses v2, 500 a day).
 
 export const BLS_SERIES = { level: 'CES0000000001', unemployment: 'LNS14000000', ahe: 'CES0500000003' };
+// The rest of the report, asked in the same query (v1 takes up to 25 series): context against last month, no consensus, never in the score.
+export const BLS_CONTEXT_SERIES = { private: 'CES0500000001', hours: 'CES0500000002', u6: 'LNS13327709', participation: 'LNS11300000', household: 'LNS12000000', partTimeEcon: 'LNS12032194' };
 export const BLS_EVENTS = [
   { key: 'jobs', re: /^non-?farm (employment change|payrolls)$/i },
   { key: 'unemployment', re: /^unemployment rate$/i },
@@ -52,4 +54,46 @@ export function blsKeyOf(ev) {
 export function blsRowFor(ev, report) {
   const k = blsKeyOf(ev); if (!k || !report?.[k]) return null;
   return { raw: { actual: report[k].actual, previous: report[k].previous }, source: 'bls', month: report.month };
+}
+
+/**
+ * The rest of the report against last month (no consensus exists for these, so they are context and never scored).
+ * dir: +1 a stronger labour market than last month, -1 weaker, 0 unchanged. prevVintage (optional): payroll levels as
+ * published BEFORE this release (FRED's vintage from the day before: [{date:'YYYY-MM-01', value}]), for the two-month
+ * net revision BLS reports (the change to the two previous months' payroll gains).
+ */
+export function blsContext(json, releaseMs, prevVintage = null) {
+  if (json?.status !== 'REQUEST_SUCCEEDED') return null;
+  const d = new Date(releaseMs), want = d.getUTCFullYear() * 12 + d.getUTCMonth() - 1;
+  const ser = Object.fromEntries((json.Results?.series ?? []).map(s => [s.seriesID, new Map((s.data ?? []).filter(x => /^M(0[1-9]|1[0-2])$/.test(x.period))
+    .map(x => [monthIdx(x.year, x.period), Number(x.value)]).filter(([, v]) => Number.isFinite(v)))]));
+  const at = (id, m) => ser[id]?.get(m);
+  if (at(BLS_SERIES.level, want) == null) return null;
+  const C = BLS_CONTEXT_SERIES, out = [];
+  const sgn = (x, eps = 1e-9) => (x > eps ? 1 : x < -eps ? -1 : 0);
+  const add = (key, label, value, prev, unit, dp, better, note) => {
+    if (value == null || prev == null) return;
+    const ch = +(value - prev).toFixed(dp + 1);
+    out.push({ key, label, value: +value.toFixed(dp), prev: +prev.toFixed(dp), unit, change: ch, dir: better * sgn(ch, 0.5 * Math.pow(10, -dp)), note: note ?? null });
+  };
+  const chg = (id, m) => (at(id, m) != null && at(id, m - 1) != null ? at(id, m) - at(id, m - 1) : null);
+  add('private', 'Private payrolls', chg(C.private, want), chg(C.private, want - 1), 'K', 0, 1, 'change in the month vs last month\'s change');
+  add('household', 'Household survey employment', chg(C.household, want), chg(C.household, want - 1), 'K', 0, 1, 'the second survey; noisier, often disagrees with payrolls');
+  const yoy = m => (at(BLS_SERIES.ahe, m) != null && at(BLS_SERIES.ahe, m - 12) != null ? (at(BLS_SERIES.ahe, m) / at(BLS_SERIES.ahe, m - 12) - 1) * 100 : null);
+  add('aheYoy', 'Hourly earnings y/y', yoy(want), yoy(want - 1), '%', 1, 1, null);
+  add('hours', 'Average weekly hours', at(C.hours, want), at(C.hours, want - 1), 'h', 1, 1, 'hours move before headcount');
+  add('u6', 'U6 (broad unemployment)', at(C.u6, want), at(C.u6, want - 1), '%', 1, -1, 'includes part-timers who want full-time work');
+  add('participation', 'Participation rate', at(C.participation, want), at(C.participation, want - 1), '%', 1, 1, 'a falling rate can flatter unemployment');
+  const pt = m => (at(C.partTimeEcon, m) != null ? at(C.partTimeEcon, m) / 1000 : null);
+  add('partTimeEcon', 'Part-time for economic reasons', pt(want), pt(want - 1), 'M', 2, -1, null);
+  if (Array.isArray(prevVintage) && prevVintage.length) {
+    const was = new Map(prevVintage.map(o => { const [y, mo] = String(o.date).split('-').map(Number); return [y * 12 + mo - 1, Number(o.value)]; }));
+    const gain = (src, m) => (src(m) != null && src(m - 1) != null ? src(m) - src(m - 1) : null);
+    const nowG = m => gain(x => at(BLS_SERIES.level, x), m), wasG = m => gain(x => was.get(x), m);
+    const r1 = nowG(want - 1) != null && wasG(want - 1) != null ? nowG(want - 1) - wasG(want - 1) : null;
+    const r2 = nowG(want - 2) != null && wasG(want - 2) != null ? nowG(want - 2) - wasG(want - 2) : null;
+    if (r1 != null && r2 != null) out.unshift({ key: 'netRevision', label: 'Two-month net revision', value: Math.round(r1 + r2), prev: null, unit: 'K', change: null, dir: Math.sign(Math.round(r1 + r2)),
+      note: `the two previous months' payroll gains as revised today against as published before: ${Math.round(r1) > 0 ? '+' : ''}${Math.round(r1)}K and ${Math.round(r2) > 0 ? '+' : ''}${Math.round(r2)}K` });
+  }
+  return { month: `${Math.floor(want / 12)}-${String((want % 12) + 1).padStart(2, '0')}`, items: out };
 }

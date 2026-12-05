@@ -263,7 +263,8 @@ import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buil
 import { crackHistory as _crackHistory, crackContext as _crackContext } from './js/crackSpread.js';
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
-import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe } from './js/nasdaqReleases.js';
+import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
+import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller, latestObservationDate as _latestObs, isLate as _releaseIsLate } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, describeRegime as _describeRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
@@ -24587,8 +24588,98 @@ import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
   if (rawRows) return rows;
-  return _dedupeReleases(_applyPolicyCorrections(rows, await _policyCheckLoad()));
+  return _dedupeReleases(_applyFredCheck(_applyPolicyCorrections(rows, await _policyCheckLoad()), await _fredCheckLoad()));
 }
+// THE FRED RE-CHECK (2026-12-05, js/fredRecheck.js): rows filled from FRED before the day-before vintage fix could hold the previous release's
+// number (US payrolls 2026-11-06 = 29K, September's print). Like the policy check, the corrections live in their own key and are folded in on
+// every read; the raw store is not rewritten. Run by hand: POST /api/econ-surprise/fred-recheck (?dry=1 to see the changes without saving).
+const _FRED_CHECK_KV = 'econ_surprise_fred_check_v1';
+let _fredCheck = null, _fredCheckLoaded = false, _fredCheckJob = { running: false, last: null };
+async function _fredCheckLoad() {
+  if (_fredCheck || _fredCheckLoaded) return _fredCheck;
+  _fredCheckLoaded = true;
+  try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
+  return _fredCheck;
+}
+async function _fredRecheckRun({ dry = false } = {}) {
+  const key = process.env.FRED_KEY; if (!key) throw new Error('FRED_KEY not set');
+  const job = _fredCheckJob = { running: true, last: { startedAt: new Date().toISOString(), dry, checked: 0, unresolved: [], errors: [] } };
+  try {
+    const rows = await _readSurpriseStore({ raw: true });
+    const cand = rows.filter(r => typeof r?.src === 'string' && r.src.startsWith('fred:') && r.actual != null && r.actual !== '');
+    job.last.candidates = cand.length;
+    const results = new Map();
+    for (const r of cand) {
+      const spec = _fredSpecFor(r.country, r.event); if (!spec || (spec.source && spec.source !== 'fred')) continue;
+      const w = _fredVintageWindow(Number(r.ms), Date.now(), spec.lagDays ?? 0);
+      try {
+        const res = await _coreFredFetch(`https://api.stlouisfed.org/fred/series/observations?series_id=${spec.id}&api_key=${key}&file_type=json&observation_start=${_fredFetchStart(spec, Number(r.ms))}&realtime_start=${w.realtime_start}&realtime_end=${w.realtime_end}`, { signal: AbortSignal.timeout(20_000) });
+        if (!res.ok) { job.last.errors.push(`${r.event} ${r.time ?? r.ms}: HTTP ${res.status}`); if (res.status === 429) await new Promise(x => setTimeout(x, 30_000)); continue; }
+        const obs = ((await res.json()).observations ?? []).map(o => ({ date: o.date, value: o.value === '.' ? NaN : parseFloat(o.value), realtime_start: o.realtime_start }));
+        const a = _fredActual(spec, Number(r.ms), obs);
+        job.last.checked++;
+        if (a?.actual) results.set(_fredRowKey(r), { actual: a.actual, prior: a.prior }); else job.last.unresolved.push(`${r.country} ${r.event} ${new Date(Number(r.ms)).toISOString().slice(0, 10)}`);
+      } catch (e) { job.last.errors.push(`${r.event}: ${e.message}`); }
+      await new Promise(x => setTimeout(x, 700));
+    }
+    const { patches, changed } = _fredCheckPatches(rows, results);
+    Object.assign(job.last, { patched: Object.keys(patches).length, changed: changed.map(c => ({ ...c, at: new Date(Number(c.key.split('|').at(-1))).toISOString().slice(0, 16) })) });
+    if (!dry) {
+      _fredCheck = { checkedAt: new Date().toISOString(), rule: 'vintage from the day before the release (js/fredActuals.js vintageWindow)', checked: job.last.checked, patches, changed: job.last.changed };
+      await kv.put(_FRED_CHECK_KV, JSON.stringify(_fredCheck));
+      _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
+    }
+    job.last.done = new Date().toISOString();
+    console.log(`[fred-recheck] ${dry ? 'dry run: ' : ''}${job.last.checked} FRED-filled rows read again, ${changed.length} actuals corrected, ${Object.keys(patches).length} rows patched`);
+  } catch (e) { job.last.error = e.message; console.warn('[fred-recheck]', e.message); }
+  finally { job.running = false; }
+  return job.last;
+}
+app.post('/api/econ-surprise/fred-recheck', (req, res) => {
+  if (req.query.status === '1') return res.json({ ok: true, running: _fredCheckJob.running, last: _fredCheckJob.last, saved: _fredCheck ? { checkedAt: _fredCheck.checkedAt, patched: Object.keys(_fredCheck.patches ?? {}).length } : null });
+  if (!_fredCheckJob.running) _fredRecheckRun({ dry: req.query.dry === '1' }).catch(() => {});
+  res.json({ ok: true, started: true, dry: req.query.dry === '1' });
+});
+// THE US JOBS GAP (2026-12-05): payrolls, unemployment and hourly earnings had no rows from 2025-04 to 2026-09 (their consensus comes from the
+// ForexFactory week, not captured then). Nasdaq's daily lists carry actual and consensus; js/nasdaqReleases.js usJobsRows names them as
+// ForexFactory does so they join the same series. A row is added only where the store has none for that release (same series within 10 min).
+let _usJobsGap = { running: false, last: null };
+async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = false } = {}) {
+  const job = _usJobsGap = { running: true, last: { startedAt: new Date().toISOString(), from, to, dry, fetched: 0, failed: 0, found: [] } };
+  try {
+    const rows = [];
+    for (let t = Date.parse(from); t <= Date.parse(to); t += 864e5) {
+      const d = new Date(t).toISOString().slice(0, 10);
+      try {
+        const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+        if (r.ok) { rows.push(..._nqUsJobsRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }))); job.last.fetched++; } else job.last.failed++;
+      } catch { job.last.failed++; }
+      job.last.at = d;
+      await new Promise(x => setTimeout(x, 250));
+    }
+    const stored = await _readSurpriseStore({ raw: true });
+    const sk = r => `${String(r.country).toUpperCase()}|${String(r.event ?? '').trim().toLowerCase()}`;
+    const fresh = rows.filter(r => !stored.some(x => sk(x) === sk(r) && Math.abs(Number(x.ms) - r.ms) <= 10 * 60_000))
+      .filter((r, i, a) => a.findIndex(y => sk(y) === sk(r) && y.ms === r.ms) === i);
+    job.last.found = fresh.map(r => `${r.time.slice(0, 16)} ${r.event} ${r.actual} vs ${r.estimate ?? '-'}`);
+    if (!dry && fresh.length) {
+      const now = await _readSurpriseStore({ raw: true });
+      const merged = _mergeReleases(now, fresh);
+      await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows: merged.rows, updatedAt: Date.now() }, timestamp: Date.now() }));
+      Object.assign(job.last, { added: merged.added, stored: merged.rows.length });
+      _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
+    }
+    job.last.done = new Date().toISOString();
+    console.log(`[us-jobs-gap] ${dry ? 'dry run: ' : ''}${fresh.length} rows ${dry ? 'found' : 'added'} (${job.last.fetched} days read, ${job.last.failed} failed)`);
+  } catch (e) { job.last.error = e.message; console.warn('[us-jobs-gap]', e.message); }
+  finally { job.running = false; }
+  return job.last;
+}
+app.post('/api/econ-surprise/us-jobs-gap', (req, res) => {
+  if (req.query.status === '1') return res.json({ ok: true, running: _usJobsGap.running, last: _usJobsGap.last });
+  if (!_usJobsGap.running) _usJobsGapRun({ dry: req.query.dry === '1', from: req.query.from || undefined, to: req.query.to || undefined }).catch(() => {});
+  res.json({ ok: true, started: true, dry: req.query.dry === '1' });
+});
 // THE POLICY-RATE CHECK (2026-12-03). Each rate decision filled from the bank's own daily series is read again against that series once it is a week
 // old (js/fredActuals.js policyCorrections): the BoC's 2026-10-28 hike was stored as 2.25%, the rate before it, from a read made before the series
 // showed 2.50%, and the six-day re-ask had closed before that was found. The stored rows are never rewritten: the corrections live in their own
@@ -41071,7 +41162,7 @@ app.get('/api/fed-speakers', async (_req, res) => {
 //                   speaker drift → one Telegram line per state change (tgMaster.deskAlerts), KV desk_alerts_v1; GET /api/desk-alerts
 import * as _cbsp from './js/cbSpeeches.js';
 import * as _lsr from './js/surpriseReader.js';
-import { BLS_SERIES as _BLS_SERIES, blsReport as _blsReport, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { BLS_SERIES as _BLS_SERIES, BLS_CONTEXT_SERIES as _BLS_CTX_SERIES, blsReport as _blsReport, blsContext as _blsContext, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
 import { JOBS_COUNTRIES as _JOBS_CC, JOBS_VERSION as _JOBS_V, jobsPartOf as _jobsPartOf, readReport as _jobsReadReport, readReports as _jobsReadReports, readText as _jobsText, jobsMessage as _jobsMsg } from './js/jobsReportRead.js';
 import * as _cah from './js/calendarAhead.js';
 import * as _dal from './js/deskAlerts.js';
@@ -41202,6 +41293,44 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
 // The US jobs report from the BLS API (js/blsJobs.js): within a minute of 08:30 New York, where Nasdaq takes 40-55. Asked only while a US jobs
 // part is waiting (the reader's 3-hour watch): every minute for 6 minutes, then every 10. Keyless v1 allows 25 a day per IP, so at most 20 here (BLS_KEY: v2).
 const _bls0 = { day: '', n: 0, at: 0, rep: null, repFor: 0, err: null };
+async function _blsQuery(rel) {   // one BLS query: the three headline series and the context series (v1 takes 25 per query)
+  const key = process.env.BLS_KEY, y = new Date(rel).getUTCFullYear();
+  const body = { seriesid: [...Object.values(_BLS_SERIES), ...Object.values(_BLS_CTX_SERIES)], startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
+  const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
+  return r.json();
+}
+// The rest of the US report (js/blsJobs.js blsContext), kept per report month in KV: private payrolls, household survey, hours, U6, participation,
+// involuntary part-time, hourly earnings y/y, each against last month, and the two-month net revision against FRED's vintage from the day before.
+const _BLS_CTX_KV = 'bls_jobs_context_v1';
+let _blsCtx = { v: null, loaded: false, tried: 0 };
+async function _blsContextSave(j, rel) {
+  let prev = null;
+  const fk = process.env.FRED_KEY;
+  if (fk) {
+    try {
+      const day = new Date(rel - 864e5).toISOString().slice(0, 10), from = new Date(rel - 130 * 864e5).toISOString().slice(0, 8) + '01';
+      const res = await _coreFredFetch(`https://api.stlouisfed.org/fred/series/observations?series_id=PAYEMS&api_key=${fk}&file_type=json&observation_start=${from}&realtime_start=${day}&realtime_end=${day}`, { signal: AbortSignal.timeout(20_000) });
+      if (res.ok) prev = ((await res.json()).observations ?? []).map(o => ({ date: o.date, value: parseFloat(o.value) })).filter(o => Number.isFinite(o.value));
+    } catch { /* no net revision this time */ }
+  }
+  const c = _blsContext(j, rel, prev); if (!c) return null;
+  _blsCtx.v = { ...c, releaseAt: new Date(rel).toISOString(), builtAt: new Date().toISOString() };
+  await kv.put(_BLS_CTX_KV, JSON.stringify(_blsCtx.v));
+  return _blsCtx.v;
+}
+// The context for the latest US report: from KV, or built once (one BLS query, counted in the day's allowance) when the report is newer.
+async function _blsContextFor(reportAt) {
+  if (!_blsCtx.loaded) { _blsCtx.loaded = true; try { const raw = await kv.get(_BLS_CTX_KV); _blsCtx.v = raw ? JSON.parse(raw) : null; } catch { /* rebuilt below */ } }
+  const rel = Date.parse(reportAt); if (!Number.isFinite(rel)) return null;
+  if (_blsCtx.v && Math.abs(Date.parse(_blsCtx.v.releaseAt) - rel) < 36e5 * 6) return _blsCtx.v;
+  if (Date.now() - _blsCtx.tried < 6 * 3600e3) return null;
+  const day = new Date().toISOString().slice(0, 10);
+  if (_bls0.day !== day) Object.assign(_bls0, { day, n: 0 });
+  if (_bls0.n >= (process.env.BLS_KEY ? 400 : 20)) return null;
+  _blsCtx.tried = Date.now(); _bls0.n++;
+  try { const j = await _blsQuery(rel); return j ? await _blsContextSave(j, rel) : null; } catch (e) { _bls0.err = e.message; return null; }
+}
 async function _lsrBls(due, now) {
   const want = due.filter(e => e.actual == null && _blsKeyOf(e) && now >= Number(e.ms) && now - Number(e.ms) < _lsr.WATCH_AFTER_MS);
   if (!want.length) return null;
@@ -41212,11 +41341,10 @@ async function _lsrBls(due, now) {
   if (_bls0.n >= (key ? 400 : 20) || now - _bls0.at < (now - rel < 6 * 60_000 ? 55_000 : 10 * 60_000)) return null;
   _bls0.at = now; _bls0.n++;
   try {
-    const y = new Date(rel).getUTCFullYear(), body = { seriesid: Object.values(_BLS_SERIES), startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
-    const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
-    if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
-    const rep = _blsReport(await r.json(), rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
-    if (rep) Object.assign(_bls0, { rep, repFor: rel });
+    const j = await _blsQuery(rel);
+    if (!j) return null;
+    const rep = _blsReport(j, rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
+    if (rep) { Object.assign(_bls0, { rep, repFor: rel }); _blsContextSave(j, rel).catch(e => console.warn('[bls] context:', e.message)); }
     return rep;
   } catch (e) { _bls0.err = e.message; return null; }
 }
@@ -41319,6 +41447,8 @@ app.get('/api/jobs-read', async (req, res) => {
     const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
     const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
     const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)
+    const us = countries.US?.[0];
+    if (us) { try { const c = await _blsContextFor(us.at); if (c) us.context = c; } catch { /* the read stands without it */ } }
     res.json({ ok: true, version: _JOBS_V, asOf, countries,
       note: 'Each part: actual - consensus over a robust scale of that release\'s last 60 surprises (1.4826 x MAD), signed so + = a stronger labour market, score = z/2 clipped to +/-1; the report = the weighted mean of the parts present. Describes the report, not the market\'s move.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

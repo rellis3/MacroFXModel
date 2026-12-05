@@ -75,3 +75,22 @@ console.log('nasdaqReleases: ambiguity guard passed');
   assert.ok(!('fetch' in b));
   console.log('nasdaqReleases: fetch log passed');
 }
+
+{
+  const { usJobsRows } = await import('./nasdaqReleases.js');
+  const t = Date.parse('2025-05-02T12:30:00Z'), raw = (a, c, p) => ({ actual: a, consensus: c, previous: p });
+  const rows = usJobsRows([
+    { ms: t, country: 'United States', event: 'Average Hourly Earnings', raw: raw('0.2%', '0.3%', '0.3%') },
+    { ms: t, country: 'United States', event: 'Average Hourly Earnings', raw: raw('3.8%', '3.9%', '3.8%') },
+    { ms: t, country: 'United States', event: 'Nonfarm Payrolls', raw: raw('177K', '138K', '120K') },
+    { ms: t, country: 'United States', event: 'Private Nonfarm Payrolls', raw: raw('167K', '125K', '') },
+    { ms: t, country: 'United States', event: 'U6 Unemployment Rate', raw: raw('7.8%', '&nbsp;', '7.9%') },
+    { ms: t, country: 'United States', event: 'Unemployment Rate', raw: raw('4.2%', '4.2%', '4.2%') },
+    { ms: t, country: 'Canada', event: 'Unemployment Rate', raw: raw('6.9%', '6.8%', '6.7%') },
+  ]);
+  assert.deepEqual(rows.map(r => [r.event, r.actual, r.estimate]), [['Non-Farm Employment Change', '177K', '138K'], ['Unemployment Rate', '4.2%', '4.2%'], ['Average Hourly Earnings m/m', '0.2%', '0.3%']]);
+  assert.ok(rows.every(r => r.country === 'US' && r.src === 'nasdaq-usjobs' && r.ms === t));
+  // one hourly-earnings row alone is not nameable (could be either), so it is left out
+  assert.equal(usJobsRows([{ ms: t, country: 'United States', event: 'Average Hourly Earnings', raw: raw('3.8%', '3.9%', '3.8%') }]).length, 0);
+  console.log('nasdaqReleases: US jobs gap rows passed');
+}
