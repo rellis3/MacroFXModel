@@ -14,6 +14,14 @@
  * recorder starts with window.__classGo() so the narration can be laid under the capture afterwards.
  * Description only: the classes teach the ideas and quote the desk's own tests; nothing here is a trade signal.
  */
+// Cross-device sync (assets/sync.js) loads only once this browser has linked a sync code on tree.html, as on the lessons.
+(function () { try {
+  var me = document.currentScript;
+  if (me && localStorage.getItem('theoryLabSyncCode') && !window.TLSync) {
+    var s = document.createElement('script'); s.src = me.src.replace(/[^\/?#]+(\?.*)?$/, 'sync.js'); s.async = true;
+    document.head.appendChild(s);
+  }
+} catch (e) {} })();
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search);
@@ -98,6 +106,37 @@
     function showAsk(q, n) { askQ.textContent = q; askN.textContent = n == null ? '' : n; askBox.hidden = false; }
     function hideAsk() { askBox.hidden = true; }
 
+    // ── lesson progress: watching the class counts like reading the lesson (owner 2026-12-05) ────────────────
+    // Same localStorage key and record as assets/progress.js and deck.js (theoryLabProgress[slug], percent is a
+    // high-water mark), so the hub rings, paths and skill tree count a watched class as a read lesson. Credit is
+    // what was actually heard: a step counts once ~80% of its narration has played (seeking past it earns nothing);
+    // the steps heard are kept, so a class watched over several sittings adds up. 90% of the narration = complete.
+    var PKEY = 'theoryLabProgress', heard = {}, stepDur = [], durAll = 0;
+    function pstore() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } }
+    (function () {
+      var r = pstore()[SLUG] || {};
+      (r.classSteps || []).forEach(function (j) { heard[j] = true; });
+      steps.forEach(function (s, j) {
+        var d = TM && TM.steps[j] ? Math.max(0.5, TM.steps[j].end - TM.steps[j].start) : Math.max(1, s.say.split(/\s+/).length * 0.36);
+        stepDur.push(d); durAll += d;
+      });
+    })();
+    function markHeard(j) { if (j >= 0 && j < steps.length && !heard[j]) { heard[j] = true; saveProgress(); } }
+    function saveProgress() {
+      if (VIDEO || !SLUG) return;
+      var got = 0; Object.keys(heard).forEach(function (j) { got += stepDur[j] || 0; });
+      var frac = durAll ? got / durAll : 0, live = frac >= 0.9 ? 100 : Math.round(100 * frac);
+      var store = pstore(), r = store[SLUG] || {};
+      var rec = { scrollPct: Number(r.scrollPct) || 0, activeSec: Number(r.activeSec) || 0, percent: Math.max(Number(r.percent) || 0, live),
+        firstVisit: r.firstVisit || Date.now(), completedAt: r.completedAt || null, updatedAt: Date.now(),
+        classSteps: Object.keys(heard).map(Number).sort(function (a, b) { return a - b; }) };
+      if (rec.percent >= 100 && !rec.completedAt) rec.completedAt = Date.now();
+      store[SLUG] = rec;
+      try { localStorage.setItem(PKEY, JSON.stringify(store)); } catch (e) {}
+    }
+    window.addEventListener('pagehide', saveProgress);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveProgress(); });
+
     var seekStep = function () {};
     if (TM) audioMode(); else voiceMode();
 
@@ -114,9 +153,14 @@
           for (var k = 0; k < ss.length; k++) if (t >= ss[k][0] - 0.05 && t < ss[k][1] + 0.6) return ss[k][2]; }
         return '';
       }
-      var bar = $('#cl-prog i'), clock = $('#cl-time');
+      var bar = $('#cl-prog i'), clock = $('#cl-time'), lastT = null, inStep = {};
       (function tick() {
         var t = now();
+        if (!VIDEO && !A.paused) {                 // count only narration actually played, not seeks
+          var d = lastT === null ? 0 : t - lastT, js = stepAt(t);
+          if (d > 0 && d < 1.5 && js >= 0) { inStep[js] = (inStep[js] || 0) + d; if (inStep[js] >= 0.8 * stepDur[js]) markHeard(js); }
+          lastT = t;
+        } else lastT = null;
         card.hidden = !(t < TM.steps[0].start - 0.05 || t > total - 0.4);
         var j = stepAt(t); if (j !== cur) enter(j, true);
         var ak = null; for (var i2 = 0; i2 < TM.steps.length; i2++) { var a2 = TM.steps[i2].ask; if (a2 && t >= a2.at - 0.02 && t < a2.at + a2.wait) ak = a2; }
@@ -157,6 +201,7 @@
         (function next() {
           if (my !== tok || !playing) return;
           if (i >= parts.length) {
+            markHeard(j);
             if (steps[j].ask) { showAsk(steps[j].ask.q, null); askGo.onclick = function () { hideAsk(); askGo.onclick = null; if (my === tok && playing) run(j + 1); }; return; }
             setTimeout(function () { if (my === tok && playing) run(j + 1); }, 700); return;
           }
