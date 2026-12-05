@@ -2357,7 +2357,7 @@
       "q": "If not, targeted recalibration",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "R2 layers on the Forecast base fixed calm HL p50 only. With the daily QLIKE lines as the base (Q3), calm days are already fixed and no layer helps; calm layer retired.",
+      "answer": "R2 on the old Forecast lines fixed calm HL p50 only. On the daily QLIKE base calm days are already centred; R3 (2026-12-05) tried a targeted fix for the US indices' calm-day tilt: p50 moved to ~50% but total error didn't beat noise, so no layer.",
       "card": "vts-q3"
      },
      {
@@ -2377,7 +2377,7 @@
       "q": "What am I missing to translate this into a system?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Direction, and a trade from size alone: both still missing (objective panel).",
+      "answer": "Direction: none of his vol readings gives it (C2-C3b, U1, B1). So the missing piece is his own answer: earning from size without a direction (stops, targets and size scaled to the expected move; stand aside when a fizzle is likely). That is the next brief.",
       "card": "vts-nq-hv"
      },
      {
@@ -2404,7 +2404,7 @@
       "q": "Positive returns without pricing a direction",
       "said": "DM 2026-12-01",
       "status": "partly",
-      "answer": "E3: NQ bracket +0.23R on bid/ask (review blocks); FX / gold negative; S1 calm bracket negative. Rerun of E3 on all data waiting on you.",
+      "answer": "Partly: early bracket tests (E2/E3) were parked as system-building on 2 Dec (NQ +0.23R on bid/ask, FX/gold negative). Now the layers are built and tested, this is the next brief: the configuration stage, using only what passed (size odds, resolve vs fizzle, the 14:00 range update, implied vol).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "cog-s14"
      }
@@ -2460,7 +2460,7 @@
       "q": "Open interest as the pinning vs acceleration factor (snippet 7)",
       "said": "review 2026-12-03",
       "status": "partly",
-      "answer": "G1 dealer-gamma layer for NQ: underpowered (data to Aug 2026).",
+      "answer": "Partly, parked by choice: one test (G1, dealer gamma on calm NQ days) had too few days to judge. Data is on the laptop (NQ, gold, EURUSD GEX); not on C.OG's vol path, so off the queue unless reopened.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-g1"
      },
