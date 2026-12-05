@@ -76,10 +76,13 @@ export function runRangeFibVwap(packed, cfg = {}) {
     const entries = calcFibs(low, range, c.fibLevels).map(l => ({ lv: l.level, price: l.price }));
     return { validFrom, until, entries, prices: entries.map(e => e.price).sort((a, b) => a - b) };
   };
+  // 2026-12-05: these passed 'Europe/London', which dayStartEpoch does not know (it takes 'london' | 'utc'), so the Asia and Monday ranges
+  // have always run on the UTC day (Asia 00:00-06:00 UTC), whatever the label said. Made explicit ('utc', the same numbers) so results stay
+  // reproducible; the owner's Asia is 00:00-06:00 London (2026-12-04): a study that re-runs should pass 'london' and say so in its results.
   const sources = [
-    ..._buildAsiaSessions(packed, 'Europe/London')
+    ..._buildAsiaSessions(packed, 'utc')
       .map(s => mkSource(s.low, s.range, s.epoch + 6 * 3600, s.epoch + 24 * 3600)),
-    ..._buildMondayRanges(packed, 'Europe/London', 15)
+    ..._buildMondayRanges(packed, 'utc', 15)
       .map(m => mkSource(m.low, m.range, m.epoch + 24 * 3600, m.epoch + 7 * DAY)),
   ].sort((a, b) => a.validFrom - b.validFrom);
 

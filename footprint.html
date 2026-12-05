@@ -218,13 +218,13 @@ async function refresh() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.doc?.live) refresh(); });
 setInterval(chip, 10_000);
 
-// New York 09:30-16:00 in UTC minutes (DST-aware), London 07:00-16:30 local, Asia 00:00-07:00 UTC.
+// New York 09:30-16:00 in UTC minutes (DST-aware), London 07:00-16:30 local, Asia 00:00-06:00 London (owner ruling 2026-12-04; was 00:00-07:00 UTC).
 const zoneOffset = (day, zone) => { const d = new Date(day + 'T12:00:00Z'); return Math.round((new Date(d.toLocaleString('en-US', { timeZone: zone })) - new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }))) / 60000); };
 function sessionRange() {
   const day = S.doc.day, v = P.sess;
   if (v === 'rth') { const o = zoneOffset(day, 'America/New_York'); return [570 - o, 960 - o]; }
   if (v === 'eu') { const o = zoneOffset(day, 'Europe/London'); return [420 - o, 990 - o]; }
-  if (v === 'asia') return [0, 420];
+  if (v === 'asia') { const o = zoneOffset(day, 'Europe/London'); return [0 - o, 360 - o]; }
   return [0, 1440];
 }
 function barsFor(rt) {

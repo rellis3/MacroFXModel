@@ -84,6 +84,7 @@ export function dayStartEpoch(dateStr, tz) {
   const [y, mo, d] = dateStr.split('-').map(Number);
   const utcMidnight = Date.UTC(y, mo - 1, d) / 1000;
   if (tz === 'london') return utcMidnight - _londonOffsetHours(y, mo, d) * 3600;
+  if (tz !== 'utc') throw new Error(`dayStartEpoch: tz must be 'london' or 'utc', got ${tz}`);   // 2026-12-05: an unknown tz ('Europe/London') used to fall through to UTC silently
   return utcMidnight;
 }
 // Day-of-week (0=Sun..6=Sat) of a calendar date in tz (date-only → tz-agnostic).
