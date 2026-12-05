@@ -10654,7 +10654,7 @@ async function _eventDayLines(ccys = null) {
   const r = await _eventDayRead(), events = _evdBuild(r.rows, r.ahead, { ccys });
   for (const ev of events) {   // a released US jobs report: the whole report read as one score (js/jobsReportRead.js), after the history line
     if (ev.family !== 'NFP' || !ev.released) continue;
-    try { const j = await _jobsReadFor('US', Date.parse(ev.t)); if (j?.score != null && Math.abs(Date.parse(j.at) - Date.parse(ev.t)) <= 90 * 60_000) { ev.jobs = j; ev.line = `${ev.line} ${_jobsText(j)}`; } } catch { /* the history line stands alone */ }
+    try { const j = await _jobsReadFor('US', Date.parse(ev.t)); if (j?.score != null && Math.abs(Date.parse(j.at) - Date.parse(ev.t)) <= 90 * 60_000) { await _empsitFor([j]).catch(() => {}); ev.jobs = j; ev.line = `${ev.line} ${_jobsText(j)}${j.notes?.line ? ` BLS notes: ${j.notes.line}.` : ''}`; } } catch { /* the history line stands alone */ }
   }
   return { events, front: r.front };
 }
@@ -41225,6 +41225,7 @@ app.get('/api/fed-speakers', async (_req, res) => {
 import * as _cbsp from './js/cbSpeeches.js';
 import * as _lsr from './js/surpriseReader.js';
 import { BLS_SERIES as _BLS_SERIES, BLS_CONTEXT_SERIES as _BLS_CTX_SERIES, blsReport as _blsReport, blsContext as _blsContext, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { parseEmpsit as _parseEmpsit, notesLine as _empsitLine } from './js/empsitNotes.js';
 import { JOBS_COUNTRIES as _JOBS_CC, JOBS_VERSION as _JOBS_V, jobsPartOf as _jobsPartOf, readReport as _jobsReadReport, readReports as _jobsReadReports, readText as _jobsText, jobsMessage as _jobsMsg } from './js/jobsReportRead.js';
 import * as _cah from './js/calendarAhead.js';
 import * as _dal from './js/deskAlerts.js';
@@ -41500,6 +41501,43 @@ async function _jobsReadFor(country, at) {   // the report nearest an instant (t
   await _lsrEnsureLog();
   return _jobsReadReport(_jobsRows(await _lsrStore(), _lsr0.log), country, at);
 }
+// The BLS release's notes for each US report (js/empsitNotes.js): hurricanes, strikes, shutdowns, benchmarks, the revisions paragraph. History from
+// backfill/bls_empsit_notes.json (scripts/bls_empsit_notes/scrape.mjs); the newest release from the Internet Archive's copy of bls.gov's current page
+// (bls.gov refuses automated fetches), asked at most every 2 h for 10 days after a report until the copy carries it. KV keeps what was read.
+const _EMPSIT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'backfill', 'bls_empsit_notes.json'), _EMPSIT_KV = 'bls_empsit_notes_live_v1';
+let _empsit = { file: null, live: null, loaded: false, tried: 0, err: null };
+async function _empsitLoad() {
+  if (_empsit.loaded) return;
+  _empsit.loaded = true;
+  try { _empsit.file = JSON.parse(fs.readFileSync(_EMPSIT_FILE, 'utf8')).releases ?? {}; } catch { _empsit.file = {}; }
+  try { const raw = await kv.get(_EMPSIT_KV); _empsit.live = raw ? JSON.parse(raw) : {}; } catch { _empsit.live = {}; }
+}
+async function _empsitLatest(date) {   // the archive's copy of the current release page, if it is the release of `date`
+  if (Date.now() - _empsit.tried < 2 * 3600e3) return null;
+  _empsit.tried = Date.now();
+  try {
+    const H = { 'User-Agent': 'macro-research-script/1.0' };
+    const a = await (await fetch('https://archive.org/wayback/available?url=bls.gov/news.release/empsit.nr0.htm', { headers: H, signal: AbortSignal.timeout(20_000) })).json();
+    const snap = a?.archived_snapshots?.closest; if (!snap?.available || String(snap.timestamp).slice(0, 8) < date.replace(/-/g, '')) { _empsit.err = 'no copy since the release yet'; return null; }
+    const r = await fetch(`https://web.archive.org/web/${snap.timestamp}id_/https://www.bls.gov/news.release/empsit.nr0.htm`, { headers: H, signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) { _empsit.err = `archive HTTP ${r.status}`; return null; }
+    const n = _parseEmpsit(await r.text());
+    if (n.releaseDate !== date) { _empsit.err = `the copy is the ${n.releaseDate} release`; return null; }
+    const rec = { month: n.month, headline: n.headline, boxes: n.boxes, effects: n.effects, revision: n.revision, tags: n.tags, distortion: n.distortion, method: n.method, readAt: new Date().toISOString() };
+    _empsit.live[date] = rec; _empsit.err = null;
+    await kv.put(_EMPSIT_KV, JSON.stringify(_empsit.live));
+    return rec;
+  } catch (e) { _empsit.err = e.message; return null; }
+}
+async function _empsitFor(reports) {   // attach notes to US reports (by release date, New York = UTC date at 08:30 ET)
+  await _empsitLoad();
+  for (const r of reports ?? []) {
+    const d = String(r.at).slice(0, 10);
+    let n = _empsit.live?.[d] ?? _empsit.file?.[d] ?? null;
+    if (!n && r === reports[0] && Date.now() - Date.parse(r.at) < 10 * 864e5) n = await _empsitLatest(d);
+    if (n && !n.missing) r.notes = { ...n, line: _empsitLine(n) };
+  }
+}
 // GET /api/jobs-read?country=US&n=6: the latest jobs reports read as one score each (-1 weaker .. +1 stronger), with every part
 app.get('/api/jobs-read', async (req, res) => {
   try {
@@ -41511,6 +41549,7 @@ app.get('/api/jobs-read', async (req, res) => {
     const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)
     const us = countries.US?.[0];
     if (us) { try { const c = await _blsContextFor(us.at); if (c) us.context = c; } catch { /* the read stands without it */ } }
+    if (countries.US?.length) { try { await _empsitFor(countries.US); } catch { /* the reads stand without notes */ } }
     res.json({ ok: true, version: _JOBS_V, asOf, countries,
       note: 'Each part: actual - consensus over a robust scale of that release\'s last 60 surprises (1.4826 x MAD), signed so + = a stronger labour market, score = z/2 clipped to +/-1; the report = the weighted mean of the parts present. Describes the report, not the market\'s move.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
