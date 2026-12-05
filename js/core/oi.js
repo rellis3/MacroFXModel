@@ -53,6 +53,11 @@ export async function readKey(kv, key, { kvSafe = false } = {}) {
   return p.data ?? p;
 }
 export const readStore = (kv, opts) => readKey(kv, STORE_KV, opts);
+/** The whole parsed store, its envelope too ({ data, savedAt, at, ... }), for a reader that also needs when it was saved. Same parse. */
+export async function readStoreWhole(kv, { kvSafe = false } = {}) {
+  const raw = await (kvSafe ? kv.get(STORE_KV).catch(() => null) : kv.get(STORE_KV));
+  return raw ? JSON.parse(raw) : null;
+}
 
 /** One market's fields, copied unchanged from the store row. */
 export function marketOf(key, v) {

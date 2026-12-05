@@ -70,6 +70,15 @@ export const BANKS = [
 export const BEIGE = { id: 'beige', ccy: 'USD', bank: 'Beige Book', prefix: 'beigebook_analysis_', meetings: BEIGE_BOOK_RELEASES, rel: beigeRel };
 
 /** The KV key of one stored read. */
+// THE ONE DOOR TO THE CENTRAL-BANK READS (2026-12-05): every server read of a stored model read of a bank document (<bank>_analysis_<kind>_<date>,
+// beigebook_analysis_<date>) comes through readDoc, the same store this dataset is built from. It returns kv.get's own answer (the raw text, or
+// null) untouched, so each page keeps its own parse and its numbers cannot change. Writes stay with the pollers that score the documents.
+export const DOC_KEY = /^(fomc|ecb|boe|boj|rba|rbnz|boc|snb|[a-z]{2,6})_analysis_[a-z_]+_\d{4}-\d{2}-\d{2}$|^beigebook_analysis_\d{4}-\d{2}-\d{2}$/;
+export const docReads = { total: 0, offPattern: 0 };   // how many reads came through the door; offPattern = a key outside DOC_KEY (passed through as before)
+export function readDoc(kv, key) {
+  docReads.total++; if (!DOC_KEY.test(String(key))) docReads.offPattern++;
+  return kv.get(key);   // never throws on its own: a bad key reads as kv.get always read it (null)
+}
 export const keyOf = (id, kind, meetingDate) => (id === 'beige' ? `beigebook_analysis_${meetingDate}` : `${id}_analysis_${kind}_${meetingDate}`);
 
 /** Which (kind, meetingDate) keys the server must load for one bank at `now`: statements for the last STATEMENT_HISTORY meetings, every kind for the last DOC_MEETINGS. */

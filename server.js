@@ -43,7 +43,9 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
-import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
+import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
+import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
+import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
@@ -1808,7 +1810,7 @@ const COT_CCY_GROUP = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD', 'MXN'];
 
 async function computeCotCorrelations() {
   let raw;
-  try { raw = await kv.get(COT_KV.series); } catch { return null; }
+  try { raw = await _coreCotRead(kv, COT_KV.series); } catch { return null; }
   if (!raw) return null;
   let series;
   try { series = JSON.parse(raw)?.series; } catch { return null; }
@@ -9369,7 +9371,7 @@ app.get('/api/desk-cot-history', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const weeks = Math.min(Math.max(parseInt(req.query.weeks, 10) || 156, 26), 520);
-    const raw = await kv.get(COT_KV.series).catch(() => null);
+    const raw = await _coreCotRead(kv, COT_KV.series).catch(() => null);
     const all = raw ? JSON.parse(raw)?.series ?? {} : {};
     const out = {};
     for (const [sym, s] of Object.entries(all)) {
@@ -9618,7 +9620,7 @@ app.get('/api/cot-source', async (_req, res) => {
       else { const j = await r.json(); atSource = String(j?.[0]?.report_date_as_yyyy_mm_dd ?? '').slice(0, 10) || null; if (!atSource) reason = 'CFTC API returned no report date'; }
     } catch (e) { reason = `CFTC API unreachable: ${e.message}`; }
     let held = null;
-    try { const raw = await kv.get('cot_extremes_v3'); held = raw ? (JSON.parse(raw)?.data?.reportDate ?? null) : null; } catch { /* leave null */ }
+    try { const raw = await _coreCotRead(kv, COT_KV.extremes); held = raw ? (JSON.parse(raw)?.data?.reportDate ?? null) : null; } catch { /* leave null */ }
     const expected = _cotExpectedReportDate(Date.now());
     const data = { ok: true, checkedAt: new Date().toISOString(), expected, atSource, held, ..._cotSourceState({ expected, atSource, held }), ...(reason ? { reason } : {}) };
     if (atSource) _cotSrcCache = { at: Date.now(), data };      // a failed probe is not cached, so the next request tries again
@@ -11980,7 +11982,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
     if (mDate && ageH != null && ageH > -12 && ageH < 7 * 24) {
       const parts = [];
       for (const kind of ['statement', 'sep', 'transcript', 'minutes']) {
-        const raw = await kv.get(`fomc_analysis_${kind}_${mDate}`).catch(() => null);
+        const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${mDate}`).catch(() => null);
         if (!raw) continue;
         const a = JSON.parse(raw)?.analysis;
         if (!a) continue;
@@ -12450,7 +12452,7 @@ async function _buildCotAnalysis() {
   // Was ANT_KEY-only. callModel picks the provider for this task and throws if
   // THAT one has no key, so gating on Anthropic would 503 a working DeepSeek setup.
   if (!_aiAnyKey()) throw new Error('no model provider configured');
-  const raw = await kv.get(COT_KV.extremes);
+  const raw = await _coreCotRead(kv, COT_KV.extremes);
   if (!raw) throw new Error('No COT data cached yet — load cot-extremes.html once (or hit Refresh CFTC) first.');
   const cd = JSON.parse(raw);
   const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12582,13 +12584,13 @@ Respond with ONLY valid JSON, no markdown:
 // On demand only (no timer); cached in memory per COT report date for 6 hours.
 let _cotStateCache = null;
 async function _buildCotState() {
-  const raw = await kv.get(COT_KV.extremes);
+  const raw = await _coreCotRead(kv, COT_KV.extremes);
   if (!raw) throw new Error('No COT data cached yet; load cot-extremes.html once first.');
   const cd = JSON.parse(raw);
   const rows = cd.data?.instruments ?? cd.instruments ?? [];
   const bySym = Object.fromEntries(rows.filter(x => x && x.sym).map(x => [x.sym, x]));
   let series = {};
-  try { series = JSON.parse((await kv.get(COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
+  try { series = JSON.parse((await _coreCotRead(kv, COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
   const reportDate = rows.find(x => x.reportDate)?.reportDate ?? null;
   if (_cotStateCache && _cotStateCache.reportDate === reportDate && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
   const out = {}, errors = [];
@@ -12621,7 +12623,7 @@ app.get('/api/cot-analysis', async (_req, res) => {
     // without re-running the model just to find out.
     let currentReportDate = null;
     try {
-      const cotRaw = await kv.get(COT_KV.extremes);
+      const cotRaw = await _coreCotRead(kv, COT_KV.extremes);
       if (cotRaw) {
         const cd = JSON.parse(cotRaw);
         const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12678,7 +12680,7 @@ function _cotPairView(c, inverted) {
 // the export must never invent positioning.
 async function _cotForExport(now = Date.now()) {
   try {
-    const raw = await kv.get(COT_KV.extremes); if (!raw) return null;
+    const raw = await _coreCotRead(kv, COT_KV.extremes); if (!raw) return null;
     const cd = JSON.parse(raw);
     const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
     const list = Array.isArray(arr) ? arr : []; if (!list.length) return null;
@@ -12747,10 +12749,9 @@ async function _serverSnapshotFor(name, sym) {
   //   • basisAgeH — every price here is `strike − basis`, and the basis drifts
   //     intraday; without it the model cannot know the prices may have moved under it.
   try {
-    const oiRaw = await kv.get('oi_store');
-    if (oiRaw) {
-      const od = JSON.parse(oiRaw);
-      const o = od.data?.[sym.replace('_', '/')] ?? od.data?.[sym];
+    const od = await _coreOiRead(kv);   // core read, same parse (js/core/oi.js: the store's .data)
+    if (od) {
+      const o = od[sym.replace('_', '/')] ?? od[sym];
       if (o) {
         const gexv = o.exposures?.gex;
         const de = o.dayExpiry;
@@ -12782,7 +12783,7 @@ async function _serverSnapshotFor(name, sym) {
   try { const { events } = await _eventDayLines(_ccyPairFrom(sym) ?? ['USD']); if (events.length) snap.eventDay = events.map(e => e.line); } catch {}
   // COT positioning (real spec/leveraged-fund data) — same shape the prompt reads.
   try {
-    const cotRaw = await kv.get(COT_KV.extremes);
+    const cotRaw = await _coreCotRead(kv, COT_KV.extremes);
     const m = _COT_MAP[name];
     if (cotRaw && m) {
       const cd = JSON.parse(cotRaw); const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12808,7 +12809,7 @@ async function _serverSnapshotFor(name, sym) {
   // what tells you whether one crowded pair is idiosyncratic or part of a broad
   // risk-on/risk-off crowding. Extremes are taken on the OI-NORMALISED percentile.
   try {
-    const cotRaw2 = await kv.get(COT_KV.extremes);
+    const cotRaw2 = await _coreCotRead(kv, COT_KV.extremes);
     if (cotRaw2) {
       const cd = JSON.parse(cotRaw2); const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
       const list = (Array.isArray(arr) ? arr : []).filter(x => x && x.sym);
@@ -13071,13 +13072,13 @@ app.get('/api/fomc/latest', async (_req, res) => {
     // 09-16 was analysed. Statement first, then the other kinds; the pointer only as a fallback.
     const past = FOMC_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-6).reverse();
     for (const m of past) for (const kind of ['statement', 'minutes', 'transcript', 'sep']) {
-      const r = await kv.get(`fomc_analysis_${kind}_${m.date}`).catch(() => null);
+      const r = await _coreCblRead(kv, `fomc_analysis_${kind}_${m.date}`).catch(() => null);
       if (r) return res.json({ ok: true, ...JSON.parse(r) });
     }
     const ptr = await kv.get('fomc_latest');
     if (!ptr) return res.json({ ok: false, error: 'No FOMC analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`fomc_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13086,7 +13087,7 @@ app.get('/api/fomc/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'transcript', 'minutes', 'sep']) {
-    const raw = await kv.get(`fomc_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13099,7 +13100,7 @@ app.get('/api/fomc/history', async (req, res) => {
   const past = FOMC_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`fomc_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `fomc_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -13197,7 +13198,7 @@ async function _fomcBackfillJob(withLlm) {
     let built = 0, failed = 0;
     for (const row of rows) {
       if (row.missing) continue;
-      const existing = await kv.get(`fomc_analysis_statement_${row.date}`).catch(() => null);
+      const existing = await _coreCblRead(kv, `fomc_analysis_statement_${row.date}`).catch(() => null);
       if (existing) continue;
       try { await _buildFomcAnalysis('statement', row.date); built++; }
       catch (e) { failed++; log.push(`${row.date} llm ✗ ${e.message}`); }
@@ -13214,7 +13215,7 @@ async function _fomcBackfillJob(withLlm) {
   // both scorers' meeting-over-meeting deltas vs the previous SCORED meeting.
   for (const row of rows) {
     if (row.missing) continue;
-    const rawA = await kv.get(`fomc_analysis_statement_${row.date}`).catch(() => null);
+    const rawA = await _coreCblRead(kv, `fomc_analysis_statement_${row.date}`).catch(() => null);
     if (rawA) { try { row.llmScore = JSON.parse(rawA).analysis?.hawkishScore ?? null; } catch { row.llmScore = null; } }
   }
   let prevLex = null, prevLlm = null;
@@ -13668,12 +13669,12 @@ app.get('/api/ecb/calendar', (_req, res) => {
 app.get('/api/ecb/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: ECB_MEETINGS, kindsOrder: ['statement', 'projections', 'accounts'], get: async (kind, date) => { const r = await kv.get(`ecb_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: ECB_MEETINGS, kindsOrder: ['statement', 'projections', 'accounts'], get: async (kind, date) => { const r = await _coreCblRead(kv, `ecb_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('ecb_latest');
     if (!ptr) return res.json({ ok: false, error: 'No ECB analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`ecb_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `ecb_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13682,7 +13683,7 @@ app.get('/api/ecb/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'accounts']) {
-    const raw = await kv.get(`ecb_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `ecb_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13692,7 +13693,7 @@ app.get('/api/ecb/history', async (req, res) => {
   const past = ECB_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`ecb_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `ecb_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -13861,12 +13862,12 @@ app.get('/api/boe/calendar', (_req, res) => {
 app.get('/api/boe/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: BOE_MEETINGS, kindsOrder: ['summary', 'report', 'transcript'], get: async (kind, date) => { const r = await kv.get(`boe_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: BOE_MEETINGS, kindsOrder: ['summary', 'report', 'transcript'], get: async (kind, date) => { const r = await _coreCblRead(kv, `boe_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('boe_latest');
     if (!ptr) return res.json({ ok: false, error: 'No BoE analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`boe_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `boe_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13875,7 +13876,7 @@ app.get('/api/boe/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['summary', 'report', 'transcript']) {
-    const raw = await kv.get(`boe_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boe_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13885,7 +13886,7 @@ app.get('/api/boe/history', async (req, res) => {
   const past = BOE_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`boe_analysis_summary_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boe_analysis_summary_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -14030,12 +14031,12 @@ app.get('/api/boj/calendar', (_req, res) => {
 app.get('/api/boj/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: BOJ_MEETINGS, kindsOrder: ['statement', 'outlook', 'opinions', 'minutes'], get: async (kind, date) => { const r = await kv.get(`boj_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: BOJ_MEETINGS, kindsOrder: ['statement', 'outlook', 'opinions', 'minutes'], get: async (kind, date) => { const r = await _coreCblRead(kv, `boj_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('boj_latest');
     if (!ptr) return res.json({ ok: false, error: 'No BoJ analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`boj_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `boj_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -14044,7 +14045,7 @@ app.get('/api/boj/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'outlook', 'opinions', 'minutes']) {
-    const raw = await kv.get(`boj_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boj_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -14054,7 +14055,7 @@ app.get('/api/boj/history', async (req, res) => {
   const past = BOJ_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`boj_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boj_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -14303,7 +14304,7 @@ Respond with ONLY valid JSON, no markdown:
     const docs = [];
     for (const r of rels) {
       if (r.expectedAt > now) continue;
-      const a = await kv.get(`${key}_analysis_${r.kind}_${r.meetingDate}`).catch(() => null);
+      const a = await _coreCblRead(kv, `${key}_analysis_${r.kind}_${r.meetingDate}`).catch(() => null);
       if (!a) continue;
       docs.push({ kind: r.kind, meetingDate: r.meetingDate, publishedOn: rawPublishedOn(await getRaw(r.kind, r.meetingDate).catch(() => null)) });
     }
@@ -14351,7 +14352,7 @@ Respond with ONLY valid JSON, no markdown:
       const ptr = await kv.get(`${key}_latest`);
       if (!ptr) return res.json({ ok: false, error: `No ${cfg.name} analysis yet — click Fetch now.` });
       const { kind, meetingDate } = JSON.parse(ptr);
-      const raw = await kv.get(`${key}_analysis_${kind}_${meetingDate}`);
+      const raw = await _coreCblRead(kv, `${key}_analysis_${kind}_${meetingDate}`);
       if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
       res.json({ ok: true, ...JSON.parse(raw) });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -14360,7 +14361,7 @@ Respond with ONLY valid JSON, no markdown:
     const date = req.params.date;
     const out = {};
     for (const kind of cfg.kinds) {
-      const raw = await kv.get(`${key}_analysis_${kind}_${date}`).catch(() => null);
+      const raw = await _coreCblRead(kv, `${key}_analysis_${kind}_${date}`).catch(() => null);
       if (raw) out[kind] = JSON.parse(raw);
     }
     res.json({ ok: true, meetingDate: date, releases: out });
@@ -14370,7 +14371,7 @@ Respond with ONLY valid JSON, no markdown:
     const past = cfg.meetings.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
     const out = [];
     for (const m of past) {
-      const raw = await kv.get(`${key}_analysis_statement_${m.date}`).catch(() => null);
+      const raw = await _coreCblRead(kv, `${key}_analysis_statement_${m.date}`).catch(() => null);
       if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
       else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
     }
@@ -14665,14 +14666,14 @@ app.get('/api/beigebook/latest', async (_req, res) => {
     const ptr = await kv.get('beigebook_latest');
     if (!ptr) return res.json({ ok: false, error: 'No Beige Book analysis yet — click Fetch now.' });
     const { meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`beigebook_analysis_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `beigebook_analysis_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/beigebook/release/:date', async (req, res) => {
   const date = req.params.date;
-  const raw = await kv.get(`beigebook_analysis_${date}`).catch(() => null);
+  const raw = await _coreCblRead(kv, `beigebook_analysis_${date}`).catch(() => null);
   res.json({ ok: true, meetingDate: date, release: raw ? JSON.parse(raw) : null });
 });
 app.get('/api/beigebook/history', async (req, res) => {
@@ -14680,7 +14681,7 @@ app.get('/api/beigebook/history', async (req, res) => {
   const past = BEIGE_BOOK_RELEASES.filter(r => Date.parse(r.date) <= Date.now()).slice(-n);
   const out = [];
   for (const r of past) {
-    const raw = await kv.get(`beigebook_analysis_${r.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `beigebook_analysis_${r.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: r.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: r.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -22345,9 +22346,8 @@ async function _fxImpliedVol(cv) {
  * back to the static CME export and says plainly that it is a snapshot.
  */
 async function _briefIvLive() {
-  const raw = await kv.get('oi_store');
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
+  const parsed = await _coreOiReadWhole(kv);   // core read, same parse (js/core/oi.js readStoreWhole)
+  if (!parsed) return null;
   const store = parsed.data ?? parsed;
   const asOf = parsed.savedAt ?? parsed.at ?? null;
   const pick = want => {
@@ -22757,7 +22757,7 @@ app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
 // The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
 async function _coreCotStore() {
   const CT = await import('./js/core/cot.js');
-  let body = null; try { const raw = await kv.get(COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+  let body = null; try { const raw = await _coreCotRead(kv, COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
   return CT.coreStore(body, Date.now());
 }
 _coreCompareFns['cot'] = async () => {

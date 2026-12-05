@@ -45,6 +45,14 @@ export const QUALITY = [
 import { toCcyRow, FLIPPED } from '../cotState.js';
 
 export const DATASET = 'cot', VERSION = 'core-cot-1';
+// THE ONE DOOR TO THE COT STORES (2026-12-05): every server read of the CFTC stores the _worker.js COT engine writes comes through readKey, so the
+// core knows each reader of positioning. It returns kv.get's own answer (the raw text, or null) untouched: each reader keeps its own parse and its
+// own failure handling, so its numbers cannot change. KV keys: cot_extremes_v3 (the reports, held by this dataset), cot_series_v2 (weekly history).
+export const STORE_KEYS = { extremes: 'cot_extremes_v3', series: 'cot_series_v2' };
+export function readKey(kv, key) {
+  if (!Object.values(STORE_KEYS).includes(key)) return Promise.reject(new Error(`core cot: ${key} is not a COT store`));   // callers only pass COT_KV keys
+  return kv.get(key);
+}
 // The report is Tuesday's; it is published the Friday after (the Monday after in a federal-holiday week, so up to 13 days after the report). The next
 // report is then due 7 days later. Past 14 days from the report date, one release has been missed.
 export const STALE_H = 14 * 24;
