@@ -1,0 +1,38 @@
+{
+ "instrument": "NQ",
+ "M4b": {
+  "k15": {
+   "blocks": 13,
+   "speed_gain_pp": 0.041,
+   "speed_share_positive": 0.85,
+   "accel_gain_pp": -0.004,
+   "accel_share_positive": 0.38
+  },
+  "k30": {
+   "blocks": 13,
+   "speed_gain_pp": 0.021,
+   "speed_share_positive": 0.77,
+   "accel_gain_pp": 0.224,
+   "accel_share_positive": 0.77
+  },
+  "k60": {
+   "blocks": 13,
+   "speed_gain_pp": 0.152,
+   "speed_share_positive": 0.69,
+   "accel_gain_pp": -0.01,
+   "accel_share_positive": 0.46
+  }
+ },
+ "J1": {
+  "60m": {
+   "blocks": 13,
+   "mean_gain_pp": 1.558,
+   "share_blocks_positive": 1.0
+  },
+  "240m": {
+   "blocks": 13,
+   "mean_gain_pp": 0.517,
+   "share_blocks_positive": 0.92
+  }
+ }
+}

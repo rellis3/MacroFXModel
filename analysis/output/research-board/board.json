@@ -1964,8 +1964,8 @@
   {
    "id": "vts-idx-calm",
    "programme": "Vol term structure",
-   "column": "idea",
-   "verdict": "",
+   "column": "done",
+   "verdict": "fail",
    "title": "US indices: calm-day widening on the QLIKE base",
    "theory": "US2000, NQ, SPX500, DOW still beat the QLIKE HL p50 on 58-64% of calm days; a removable layer for those four fixes it.",
    "why": "Q3 all-34 result (2026-12-04).",
@@ -1976,8 +1976,8 @@
      "done": false
     }
    ],
-   "outcome": "-",
-   "next": "Back in the queue (5 Dec): this IS C.OG's own rule (snippet 15: residuals not around 0 -> targeted recalibration). Daily QLIKE scatter: 34 of 34 instruments centred within 5% overall, but on calm days US indices run 6-10% above the p50 (DOW +9.5, US2000 +6.9, SPX +6.0, NQ +5.3; futures similar) and gold +4.8. Small layer after L1.",
+   "outcome": "R3: p50 hit rate fixed toward 50% on indices but pinball not clear of 0 (0 of 4); EURUSD/EURCAD worse. No layer.",
+   "next": "Closed.",
    "from": "vts-qbase",
    "links": [],
    "log": [
@@ -1992,6 +1992,10 @@
     [
      "2026-12-05",
      "Un-parked: it is his residual-recalibration step, not noise."
+    ],
+    [
+     "2026-12-05",
+     "R3 run: fail."
     ]
    ]
   },
@@ -2157,6 +2161,98 @@
      "Owner asked; rules fixed, lines replayed to 2026-12-03, run once: NULL."
     ]
    ]
+  },
+  {
+   "id": "vts-fe1",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "pass from 14:00",
+   "title": "Today's forecast error updates the lines (FE1)",
+   "theory": "C.OG open items (book §23, §30)",
+   "why": "C.OG question list",
+   "objective": "Close a C.OG item",
+   "steps": [],
+   "outcome": "Day-range squared log error 7-25% lower than max(range so far, p50) at 14:00/16:00 on EURUSD, GBPUSD, GOLD, NQ; ~2% (not clear) at 10:00/12:00.",
+   "next": "Candidate layer for Vol Forecast v3 (research; live export unchanged).",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Brief §30 and run, owner go 'Ok do all 5'."
+    ]
+   ]
+  },
+  {
+   "id": "vts-m4b",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "fail",
+   "title": "Second derivative of expected change (M4b)",
+   "theory": "C.OG open items (book §23, §30)",
+   "why": "C.OG question list",
+   "objective": "Close a C.OG item",
+   "steps": [],
+   "outcome": "Only k=30 on EURUSD/GBPUSD (+0.2-0.3 pp R2); lag-dependent like A3.",
+   "next": "Closed.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Brief §30 and run, owner go 'Ok do all 5'."
+    ]
+   ]
+  },
+  {
+   "id": "vts-j1",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "fail (NQ only)",
+   "title": "Jump vs steady vol split (J1)",
+   "theory": "C.OG open items (book §23, §30)",
+   "why": "C.OG question list",
+   "objective": "Close a C.OG item",
+   "steps": [],
+   "outcome": "NQ +1.56 pp R2 next hour in 13/13 blocks; others 46-85% of blocks.",
+   "next": "NQ-only input to the expected-change layer.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Brief §30 and run, owner go 'Ok do all 5'."
+    ]
+   ]
+  },
+  {
+   "id": "vts-iv1",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "pass",
+   "title": "Expected change vs implied vol (IV1)",
+   "theory": "C.OG open items (book §23, §30)",
+   "why": "C.OG question list",
+   "objective": "Close a C.OG item",
+   "steps": [],
+   "outcome": "VXN/GVZ/CME iv30 add +10.6 to +17.3 pp R2 at 1-2 weeks (75-92% of blocks) on NQ, GOLD, EURUSD.",
+   "next": "Add implied vol to the expected-change layer; keep VXN/GVZ/iv30 feeds current (end Oct/Sep 2026).",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-05",
+     "Brief §30 and run, owner go 'Ok do all 5'."
+    ]
+   ]
   }
  ],
  "cog_questions": {
@@ -2192,8 +2288,8 @@
      {
       "q": "M4 Second derivative: how fast the rate of change is changing",
       "said": "DM 2026-11-29",
-      "status": "partly",
-      "answer": "Tested on realised vol only, 15 settings, 4 outcome cells; never on expected change.",
+      "status": "done",
+      "answer": "A3 on realised vol, then M4b on expected change (2026-12-05): lag-dependent, tiny; closed.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -2250,7 +2346,7 @@
       "q": "Residuals on a scatter plot around 0?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Yes on the daily QLIKE lines: median residual over 34 CFDs is -0.4% calm / -0.4% normal / +0.3% high, all 34 within 5% overall (the old Forecast lines: +4.8% calm, -5.3% high, i.e. too narrow when quiet, too wide when busy). Futures the same. One tilt left: US indices on calm days run 6-10% above the p50 (gold +5%): the targeted recalibration card vts-idx-calm.",
+      "answer": "Yes on the daily QLIKE lines: median residual over 34 CFDs is -0.4% calm / -0.4% normal / +0.3% high, all 34 within 5% overall (the old Forecast lines: +4.8% calm, -5.3% high, i.e. too narrow when quiet, too wide when busy). Futures the same. One tilt left: US indices on calm days run 6-10% above the p50 (gold +5%): the targeted recalibration card vts-idx-calm. R3 (2026-12-05): the targeted fix moves the indices' p50 to ~50% but doesn't beat noise on total error; no layer.",
       "where": "vol-term-structure.html#r1scatter",
       "card": "vts-q3"
      },
@@ -2331,29 +2427,29 @@
      {
       "q": "Forecast error as a live update to the day's lines (his feedback loop)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "-",
+      "status": "done",
+      "answer": "FE1 (2026-12-05): passes from 14:00 on all four (error 7-25% lower than the dynamic line); not before midday.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Jump diffusion (diffusive vol vs jump size and intensity)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "-",
+      "status": "done",
+      "answer": "J1 (2026-12-05): fails the gate; strong on NQ only (+1.6 pp R2, 13/13 blocks).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Expected change vs implied vol (NQ, gold)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "-",
+      "status": "done",
+      "answer": "IV1 (2026-12-05): pass: implied vol adds +10 to +17 pp at 1-2 weeks on NQ, GOLD, EURUSD.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "A5 forecast race (HAR, GARCH, QLIKE)",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "Parked: you said no A5 until told.",
+      "status": "done",
+      "answer": "Covered by Q3 (2026-12-04): the daily QLIKE per-line race between HAR, SHAR, HAR-CJ, regression and GARCH arms, rebuilt every day on 34 CFDs + 13 futures. The race winner per line is the base.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "vts-a5"
      },

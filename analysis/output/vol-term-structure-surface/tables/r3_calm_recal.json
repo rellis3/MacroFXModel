@@ -1,0 +1,722 @@
+{
+ "rule": "pass if pinball CI > 0 on >= 3 of DOW/SPX500/US2000/NQ and no instrument worse than -1%",
+ "index_passes": 0,
+ "worst_pct": -1.47,
+ "pass": false,
+ "instruments": {
+  "AUDCAD": {
+   "instrument": "AUDCAD",
+   "calm_days": 509,
+   "layer_on_days": 134,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.3,
+   "ci": [
+    -1.06,
+    0.47
+   ],
+   "beyond_base": {
+    "p50": 51.1,
+    "p75": 23.6,
+    "p90": 8.6
+   },
+   "beyond_layer": {
+    "p50": 52.5,
+    "p75": 24.0,
+    "p90": 9.6
+   }
+  },
+  "AUDCHF": {
+   "instrument": "AUDCHF",
+   "calm_days": 529,
+   "layer_on_days": 14,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.15,
+   "ci": [
+    -0.26,
+    -0.05
+   ],
+   "beyond_base": {
+    "p50": 51.6,
+    "p75": 22.1,
+    "p90": 8.7
+   },
+   "beyond_layer": {
+    "p50": 51.0,
+    "p75": 21.9,
+    "p90": 8.7
+   }
+  },
+  "AUDJPY": {
+   "instrument": "AUDJPY",
+   "calm_days": 432,
+   "layer_on_days": 25,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.03,
+   "ci": [
+    -0.26,
+    0.17
+   ],
+   "beyond_base": {
+    "p50": 48.8,
+    "p75": 23.4,
+    "p90": 12.5
+   },
+   "beyond_layer": {
+    "p50": 48.8,
+    "p75": 23.6,
+    "p90": 12.5
+   }
+  },
+  "AUDNZD": {
+   "instrument": "AUDNZD",
+   "calm_days": 441,
+   "layer_on_days": 327,
+   "factor_last": 0.95,
+   "pinball_better_pct": 0.54,
+   "ci": [
+    -0.35,
+    1.45
+   ],
+   "beyond_base": {
+    "p50": 40.6,
+    "p75": 20.9,
+    "p90": 7.9
+   },
+   "beyond_layer": {
+    "p50": 44.9,
+    "p75": 22.9,
+    "p90": 9.5
+   }
+  },
+  "AUDUSD": {
+   "instrument": "AUDUSD",
+   "calm_days": 585,
+   "layer_on_days": 297,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.07,
+   "ci": [
+    -0.74,
+    0.62
+   ],
+   "beyond_base": {
+    "p50": 52.3,
+    "p75": 28.4,
+    "p90": 12.1
+   },
+   "beyond_layer": {
+    "p50": 51.1,
+    "p75": 26.5,
+    "p90": 11.3
+   }
+  },
+  "CADCHF": {
+   "instrument": "CADCHF",
+   "calm_days": 552,
+   "layer_on_days": 0,
+   "factor_last": 1.0,
+   "pinball_better_pct": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "beyond_base": {
+    "p50": 46.2,
+    "p75": 27.0,
+    "p90": 10.1
+   },
+   "beyond_layer": {
+    "p50": 46.2,
+    "p75": 27.0,
+    "p90": 10.1
+   }
+  },
+  "CADJPY": {
+   "instrument": "CADJPY",
+   "calm_days": 507,
+   "layer_on_days": 51,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.09,
+   "ci": [
+    -0.39,
+    0.23
+   ],
+   "beyond_base": {
+    "p50": 48.5,
+    "p75": 25.8,
+    "p90": 10.7
+   },
+   "beyond_layer": {
+    "p50": 48.5,
+    "p75": 25.6,
+    "p90": 10.5
+   }
+  },
+  "CHFJPY": {
+   "instrument": "CHFJPY",
+   "calm_days": 443,
+   "layer_on_days": 149,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.21,
+   "ci": [
+    -0.81,
+    0.42
+   ],
+   "beyond_base": {
+    "p50": 53.0,
+    "p75": 28.4,
+    "p90": 12.4
+   },
+   "beyond_layer": {
+    "p50": 56.2,
+    "p75": 29.6,
+    "p90": 13.1
+   }
+  },
+  "DE30": {
+   "instrument": "DE30",
+   "calm_days": 426,
+   "layer_on_days": 340,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.52,
+   "ci": [
+    -2.04,
+    0.87
+   ],
+   "beyond_base": {
+    "p50": 49.1,
+    "p75": 25.8,
+    "p90": 11.3
+   },
+   "beyond_layer": {
+    "p50": 44.4,
+    "p75": 23.0,
+    "p90": 9.4
+   }
+  },
+  "DOW": {
+   "instrument": "DOW",
+   "calm_days": 428,
+   "layer_on_days": 428,
+   "factor_last": 1.098,
+   "pinball_better_pct": 0.23,
+   "ci": [
+    -2.48,
+    2.55
+   ],
+   "beyond_base": {
+    "p50": 57.2,
+    "p75": 30.1,
+    "p90": 11.2
+   },
+   "beyond_layer": {
+    "p50": 50.7,
+    "p75": 19.6,
+    "p90": 8.2
+   }
+  },
+  "EURAUD": {
+   "instrument": "EURAUD",
+   "calm_days": 568,
+   "layer_on_days": 122,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.22,
+   "ci": [
+    -0.89,
+    0.44
+   ],
+   "beyond_base": {
+    "p50": 51.1,
+    "p75": 25.5,
+    "p90": 10.0
+   },
+   "beyond_layer": {
+    "p50": 51.6,
+    "p75": 26.6,
+    "p90": 10.7
+   }
+  },
+  "EURCAD": {
+   "instrument": "EURCAD",
+   "calm_days": 582,
+   "layer_on_days": 563,
+   "factor_last": 0.961,
+   "pinball_better_pct": -1.47,
+   "ci": [
+    -2.97,
+    0.01
+   ],
+   "beyond_base": {
+    "p50": 48.3,
+    "p75": 24.7,
+    "p90": 10.3
+   },
+   "beyond_layer": {
+    "p50": 54.3,
+    "p75": 29.0,
+    "p90": 11.9
+   }
+  },
+  "EURCHF": {
+   "instrument": "EURCHF",
+   "calm_days": 486,
+   "layer_on_days": 95,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.3,
+   "ci": [
+    -0.76,
+    0.13
+   ],
+   "beyond_base": {
+    "p50": 51.4,
+    "p75": 25.5,
+    "p90": 8.8
+   },
+   "beyond_layer": {
+    "p50": 50.6,
+    "p75": 24.9,
+    "p90": 7.8
+   }
+  },
+  "EURGBP": {
+   "instrument": "EURGBP",
+   "calm_days": 708,
+   "layer_on_days": 188,
+   "factor_last": 0.961,
+   "pinball_better_pct": -0.33,
+   "ci": [
+    -0.95,
+    0.29
+   ],
+   "beyond_base": {
+    "p50": 41.8,
+    "p75": 18.9,
+    "p90": 8.3
+   },
+   "beyond_layer": {
+    "p50": 42.4,
+    "p75": 18.5,
+    "p90": 8.2
+   }
+  },
+  "EURJPY": {
+   "instrument": "EURJPY",
+   "calm_days": 564,
+   "layer_on_days": 209,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.08,
+   "ci": [
+    -0.69,
+    0.56
+   ],
+   "beyond_base": {
+    "p50": 49.8,
+    "p75": 22.9,
+    "p90": 10.8
+   },
+   "beyond_layer": {
+    "p50": 51.8,
+    "p75": 24.6,
+    "p90": 12.1
+   }
+  },
+  "EURNZD": {
+   "instrument": "EURNZD",
+   "calm_days": 540,
+   "layer_on_days": 85,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.34,
+   "ci": [
+    -0.84,
+    0.15
+   ],
+   "beyond_base": {
+    "p50": 50.6,
+    "p75": 25.2,
+    "p90": 10.4
+   },
+   "beyond_layer": {
+    "p50": 51.3,
+    "p75": 26.1,
+    "p90": 10.7
+   }
+  },
+  "EURUSD": {
+   "instrument": "EURUSD",
+   "calm_days": 628,
+   "layer_on_days": 424,
+   "factor_last": 0.97,
+   "pinball_better_pct": -1.05,
+   "ci": [
+    -1.94,
+    -0.11
+   ],
+   "beyond_base": {
+    "p50": 49.2,
+    "p75": 26.6,
+    "p90": 12.4
+   },
+   "beyond_layer": {
+    "p50": 51.6,
+    "p75": 28.8,
+    "p90": 14.0
+   }
+  },
+  "GBPAUD": {
+   "instrument": "GBPAUD",
+   "calm_days": 610,
+   "layer_on_days": 233,
+   "factor_last": 0.965,
+   "pinball_better_pct": -0.13,
+   "ci": [
+    -0.64,
+    0.36
+   ],
+   "beyond_base": {
+    "p50": 45.4,
+    "p75": 23.4,
+    "p90": 10.8
+   },
+   "beyond_layer": {
+    "p50": 46.2,
+    "p75": 25.1,
+    "p90": 11.3
+   }
+  },
+  "GBPCAD": {
+   "instrument": "GBPCAD",
+   "calm_days": 603,
+   "layer_on_days": 0,
+   "factor_last": 1.0,
+   "pinball_better_pct": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "beyond_base": {
+    "p50": 47.4,
+    "p75": 22.6,
+    "p90": 7.0
+   },
+   "beyond_layer": {
+    "p50": 47.4,
+    "p75": 22.6,
+    "p90": 7.0
+   }
+  },
+  "GBPCHF": {
+   "instrument": "GBPCHF",
+   "calm_days": 574,
+   "layer_on_days": 175,
+   "factor_last": 0.968,
+   "pinball_better_pct": -0.51,
+   "ci": [
+    -1.23,
+    0.29
+   ],
+   "beyond_base": {
+    "p50": 42.9,
+    "p75": 20.9,
+    "p90": 8.0
+   },
+   "beyond_layer": {
+    "p50": 42.2,
+    "p75": 20.2,
+    "p90": 7.8
+   }
+  },
+  "GBPJPY": {
+   "instrument": "GBPJPY",
+   "calm_days": 540,
+   "layer_on_days": 12,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.05,
+   "ci": [
+    -0.14,
+    0.02
+   ],
+   "beyond_base": {
+    "p50": 48.9,
+    "p75": 24.4,
+    "p90": 9.6
+   },
+   "beyond_layer": {
+    "p50": 48.7,
+    "p75": 24.4,
+    "p90": 9.6
+   }
+  },
+  "GBPNZD": {
+   "instrument": "GBPNZD",
+   "calm_days": 594,
+   "layer_on_days": 7,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.05,
+   "ci": [
+    -0.12,
+    0.01
+   ],
+   "beyond_base": {
+    "p50": 46.8,
+    "p75": 23.6,
+    "p90": 10.1
+   },
+   "beyond_layer": {
+    "p50": 46.8,
+    "p75": 23.6,
+    "p90": 10.3
+   }
+  },
+  "GBPUSD": {
+   "instrument": "GBPUSD",
+   "calm_days": 664,
+   "layer_on_days": 0,
+   "factor_last": 1.0,
+   "pinball_better_pct": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "beyond_base": {
+    "p50": 50.9,
+    "p75": 25.3,
+    "p90": 9.6
+   },
+   "beyond_layer": {
+    "p50": 50.9,
+    "p75": 25.3,
+    "p90": 9.6
+   }
+  },
+  "GOLD": {
+   "instrument": "GOLD",
+   "calm_days": 296,
+   "layer_on_days": 296,
+   "factor_last": 1.047,
+   "pinball_better_pct": -1.04,
+   "ci": [
+    -2.91,
+    0.6
+   ],
+   "beyond_base": {
+    "p50": 54.4,
+    "p75": 26.0,
+    "p90": 8.1
+   },
+   "beyond_layer": {
+    "p50": 49.7,
+    "p75": 19.9,
+    "p90": 7.1
+   }
+  },
+  "NQ": {
+   "instrument": "NQ",
+   "calm_days": 387,
+   "layer_on_days": 186,
+   "factor_last": 1.053,
+   "pinball_better_pct": -0.29,
+   "ci": [
+    -1.15,
+    0.49
+   ],
+   "beyond_base": {
+    "p50": 57.9,
+    "p75": 27.1,
+    "p90": 10.3
+   },
+   "beyond_layer": {
+    "p50": 55.3,
+    "p75": 24.8,
+    "p90": 9.8
+   }
+  },
+  "NZDCAD": {
+   "instrument": "NZDCAD",
+   "calm_days": 515,
+   "layer_on_days": 0,
+   "factor_last": 1.0,
+   "pinball_better_pct": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "beyond_base": {
+    "p50": 45.0,
+    "p75": 23.3,
+    "p90": 10.5
+   },
+   "beyond_layer": {
+    "p50": 45.0,
+    "p75": 23.3,
+    "p90": 10.5
+   }
+  },
+  "NZDJPY": {
+   "instrument": "NZDJPY",
+   "calm_days": 434,
+   "layer_on_days": 330,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.3,
+   "ci": [
+    -2.09,
+    1.32
+   ],
+   "beyond_base": {
+    "p50": 47.7,
+    "p75": 24.2,
+    "p90": 14.3
+   },
+   "beyond_layer": {
+    "p50": 43.5,
+    "p75": 21.2,
+    "p90": 11.5
+   }
+  },
+  "NZDUSD": {
+   "instrument": "NZDUSD",
+   "calm_days": 547,
+   "layer_on_days": 547,
+   "factor_last": 1.046,
+   "pinball_better_pct": -0.16,
+   "ci": [
+    -2.09,
+    1.57
+   ],
+   "beyond_base": {
+    "p50": 52.5,
+    "p75": 26.9,
+    "p90": 12.4
+   },
+   "beyond_layer": {
+    "p50": 45.0,
+    "p75": 22.1,
+    "p90": 9.5
+   }
+  },
+  "SPX500": {
+   "instrument": "SPX500",
+   "calm_days": 422,
+   "layer_on_days": 415,
+   "factor_last": 1.064,
+   "pinball_better_pct": 1.06,
+   "ci": [
+    -1.29,
+    3.2
+   ],
+   "beyond_base": {
+    "p50": 56.2,
+    "p75": 32.5,
+    "p90": 13.3
+   },
+   "beyond_layer": {
+    "p50": 48.3,
+    "p75": 26.3,
+    "p90": 9.7
+   }
+  },
+  "UK100": {
+   "instrument": "UK100",
+   "calm_days": 438,
+   "layer_on_days": 27,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.2,
+   "ci": [
+    -0.54,
+    0.12
+   ],
+   "beyond_base": {
+    "p50": 50.0,
+    "p75": 24.2,
+    "p90": 10.3
+   },
+   "beyond_layer": {
+    "p50": 49.8,
+    "p75": 24.2,
+    "p90": 10.3
+   }
+  },
+  "US2000": {
+   "instrument": "US2000",
+   "calm_days": 403,
+   "layer_on_days": 365,
+   "factor_last": 1.067,
+   "pinball_better_pct": 0.87,
+   "ci": [
+    -1.14,
+    2.72
+   ],
+   "beyond_base": {
+    "p50": 61.5,
+    "p75": 32.3,
+    "p90": 11.9
+   },
+   "beyond_layer": {
+    "p50": 53.1,
+    "p75": 26.6,
+    "p90": 9.7
+   }
+  },
+  "USDCAD": {
+   "instrument": "USDCAD",
+   "calm_days": 538,
+   "layer_on_days": 0,
+   "factor_last": 1.0,
+   "pinball_better_pct": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "beyond_base": {
+    "p50": 52.4,
+    "p75": 27.0,
+    "p90": 11.0
+   },
+   "beyond_layer": {
+    "p50": 52.4,
+    "p75": 27.0,
+    "p90": 11.0
+   }
+  },
+  "USDCHF": {
+   "instrument": "USDCHF",
+   "calm_days": 495,
+   "layer_on_days": 495,
+   "factor_last": 1.05,
+   "pinball_better_pct": 0.85,
+   "ci": [
+    -0.94,
+    2.45
+   ],
+   "beyond_base": {
+    "p50": 54.1,
+    "p75": 31.1,
+    "p90": 13.9
+   },
+   "beyond_layer": {
+    "p50": 48.9,
+    "p75": 24.8,
+    "p90": 10.5
+   }
+  },
+  "USDJPY": {
+   "instrument": "USDJPY",
+   "calm_days": 485,
+   "layer_on_days": 93,
+   "factor_last": 1.0,
+   "pinball_better_pct": -0.22,
+   "ci": [
+    -0.61,
+    0.19
+   ],
+   "beyond_base": {
+    "p50": 51.5,
+    "p75": 28.0,
+    "p90": 12.6
+   },
+   "beyond_layer": {
+    "p50": 52.6,
+    "p75": 28.9,
+    "p90": 12.8
+   }
+  }
+ }
+}

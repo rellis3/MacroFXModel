@@ -2402,3 +2402,100 @@ watch forward.
 
 **Next (C.OG queue):** index calm-day recalibration (his residual rule) → forecast error as a live line update → second
 derivative on expected change → jump split → expected change vs implied.
+
+## 30. Five briefs: the rest of C.OG's open items (written 2026-12-05; owner go the same day: "Ok do all 5")
+
+Rules fixed here before any of them runs. All use the daily QLIKE base, walk-forward (3-year calibration, 6-month blocks,
+2020-10 → end of data, every day shown), below-normal priority. "Core 4" = EURUSD, GBPUSD, GOLD, NQ.
+
+### R3: calm-day recalibration (his residual rule, snippet 15: "if not, then we can do targeted recalibration")
+**What.** The scatter shows US indices' day ranges running 6-10% above the HL p50 on calm days (his ATR regime < 25th pct).
+**Layer.** On a calm day, multiply the HL p50/p75/p90 widths by exp(median log(actual/p50)) over the previous calm days
+(expanding, all earlier calm days, at least 60). It applies only when that trailing median is beyond ±3% (targeted: no change where the
+residuals already sit at 0). The base lines are never changed: this is a removable layer.
+**Score.** Calm days from 2020-10, all 34 CFDs: pinball loss at p50/75/90 (layer vs base, day bootstrap) and the beyond rates
+(target 50 / 25 / 10%).
+**Pass.** Pinball better with the interval clear of 0 on at least 3 of the 4 US indices (DOW, SPX500, US2000, NQ), and no instrument
+worse by more than 1% (the guard against a layer that helps some and hurts others).
+
+### FE1: forecast error as a live update to the day's lines (his "feedback loop")
+**What.** At 10:00, 12:00, 14:00 and 16:00 London, the error so far = realised variance since 00:00 ÷ the forecaster's
+expected variance for that part of the day (the trailing time-of-day share). Updated HL p50 = max(range so far, p50 × ratio^β).
+β is fitted walk-forward per checkpoint: the slope of log(final HL / p50) on log(ratio) over the calibration window.
+**Benchmarks.** (a) The static p50. (b) The naive dynamic line max(range so far, p50), which is what Proj H/L already uses.
+**Score.** Mean squared log error of the final day's HL, and the p50 beyond rate (target 50%).
+**Pass.** Beats (b) with the day-bootstrap interval clear of 0, in both halves (split 2023-10-01), on at least 3 of the core 4.
+
+### M4b: second derivative of expected change
+**What.** L1's expected change in vol over the next hour (M3) at every 5-minute mark. Its first difference (speed) and second
+difference (acceleration) over k ∈ {15, 30, 60} min.
+**Test.** Does adding them to M3 improve the share of next-hour vol change explained? Out of sample, M3 vs M3 + speed vs
+M3 + speed + acceleration. Within each block, stage 1 is fitted on the calibration window only.
+**Pass.** Acceleration adds R² > 0 in at least 80% of blocks on at least 3 of the core 4, at all three k. A2/A3 dropped acceleration
+for giving different answers at different lags, so stability across k is part of the rule.
+
+### J1: jump split (diffusive vol vs jumps)
+**What.** Split each recent window's realised variance into a steady part (bipower) and a jump part (max(RV − BV, 0)), for the
+last 60 min, 240 min and the previous session.
+**Test.** Added to L1's M3 at the 1-hour and 4-hour horizons: does the split explain more of the next vol change than total
+variance alone?
+**Pass.** R² gain > 0 in at least 80% of blocks on at least 3 of the core 4, at both horizons.
+
+### IV1: expected change vs implied vol (NQ via VXN, GOLD via GVZ, EURUSD via CME iv30)
+**What.** At the 22:00 London reading, the implied variance for the next 30 days (IV²/12, from that day's Cboe close at 21:15
+London, so no lookahead) next to L1's daily model.
+**Test.** Does IV (and IV² minus the forecaster's variance, the variance risk premium) add to expected change in vol at 1 day,
+1 week and 2 weeks? Out of sample.
+**Pass.** R² gain > 0 in at least 70% of blocks at 1 week and 2 weeks, on at least 2 of the 3. The data ends 2026-10-20 (Cboe)
+and 2026-09-04 (CME), so the last block is short.
+
+### What each outcome leads to
+- **R3 pass:** the index calm layer goes on the base, with a switch.
+- **FE1 pass:** a live "update the lines with today's error" layer, a candidate for the v3 page later. This is research only; the live export is unchanged.
+- **M4b / J1 / IV1 pass:** extra inputs to the expected-change layer.
+- **Any fail:** banked, and that C.OG item is closed with the reason.
+
+### §30 outcomes (run 2026-12-05). Market findings, exploratory
+
+**R3 calm-day recalibration: fail.** `r3_calm_recal.py`, `tables/r3_calm_recal.json`. The layer moves the indices' calm-day
+p50 beyond rate toward 50% (DOW 57.2→50.7, SPX500 56.2→48.3, US2000 61.5→53.1, NQ 57.9→55.3, GOLD 54.4→49.7), but total pinball
+(p50/75/90) gains are small and not clear of 0 (SPX500 +1.06 [−1.29, 3.20], US2000 +0.87, DOW +0.23, NQ −0.29), and EURCAD −1.47 / EURUSD
+−1.05 get worse. 0 of 4 indices; no layer. Reading: the tilt is real at p50 but too small and too noisy to fix without hurting the wider quantiles.
+
+**FE1 forecast error as a live update: pass at 14:00 and 16:00 (4 of 4), not earlier.** `fe1_live_update.py`,
+`tables/fe1_live_update.json`. Squared log error of the final day range vs the naive dynamic line (max(range so far, p50)):
+
+| | 10:00 | 12:00 | 14:00 | 16:00 |
+|---|---|---|---|---|
+| EURUSD | +1.9 [−0.8, 4.7] | +2.0 | **+12.2 [7.3, 16.9]** | **+21.2 [15.4, 26.7]** |
+| GBPUSD | +2.5 | +2.7 [0.0, 5.7] | **+10.2** | **+16.9** |
+| GOLD | +1.6 | +1.9 | **+9.3** | **+24.7** |
+| NQ | +2.6 [0.7, 4.5] (one half <0) | +2.8 | **+6.9** | **+17.7** |
+
+β (how much of the error carries into the rest of the day) 0.16-0.42, rising through the day. Beyond rates late in the day
+are not informative (the line sits on the range so far). Reading: from midday on, today's vol error is the single most useful update to the
+day's HL expectation; earlier, it barely beats the dynamic line already on the site. Candidate layer for Vol Forecast v3
+(research only; live export unchanged).
+
+**M4b second derivative of expected change: fail.** `l2_augment.py`, `tables/l2_augment_<I>.json`. Acceleration adds R² in
+≥80% of blocks only at k = 30 min and only on EURUSD (92%) and GBPUSD (100%); GOLD and NQ 77%. At k = 15 and 60 it is near zero.
+Gains are tiny (+0.2-0.3 pp R²). Same as A3: the second derivative depends on the lag chosen. Closed.
+
+**J1 jump split: fail on the gate, strong on NQ.** Blocks with gain at 60m / 240m: EURUSD 77 / 85%, GBPUSD 69 / 77%,
+GOLD 62 / 46%, NQ **100 / 92%** (NQ +1.56 pp R² at 1 h). On NQ, steady vol and jumps carry different information about the next
+hour (US data opens); elsewhere the split adds little. NQ-only input to the expected-change layer.
+
+**IV1 implied vol: pass.** `iv1_implied.py`, `tables/iv1_implied.json`. R² gain over L1's daily model (share of blocks positive):
+
+| | 1 day | 1 week | 2 weeks |
+|---|---|---|---|
+| NQ (VXN) | +4.6 pp (92%) | **+10.6 (83%)** | **+15.1 (75%)** |
+| GOLD (GVZ) | +7.6 (92%) | **+17.3 (92%)** | **+15.3 (92%)** |
+| EURUSD (CME iv30) | +5.8 (90%) | **+13.1 (90%)** | **+12.7 (80%)** |
+
+The options market's vol and its premium over our forecaster roughly double what we can explain of vol change at 1-2 weeks,
+which is exactly where L1 faded. Implied vol becomes an input to the expected-change layer at multi-day horizons. Data ends 2026-10-20
+(Cboe) / 2026-09-04 (CME): a feed to keep current.
+
+**C.OG list after §29-§30.** Answered: M1-M8 and his whole 3 Dec checklist. Open only: the 9 questions to him (§9) and
+"positive returns without a direction" (configuration stage).

@@ -1,0 +1,425 @@
+{
+ "rule": "pass at a checkpoint if it beats naive dynamic (CI > 0, both halves) on >= 3 of the core 4",
+ "passes_by_checkpoint": {
+  "10:00": 0,
+  "12:00": 0,
+  "14:00": 4,
+  "16:00": 4
+ },
+ "pass": {
+  "10:00": false,
+  "12:00": false,
+  "14:00": true,
+  "16:00": true
+ },
+ "instruments": {
+  "EURUSD": {
+   "instrument": "EURUSD",
+   "checkpoints": {
+    "10:00": {
+     "days": 1600,
+     "beta_last": 0.219,
+     "msle": {
+      "updated": 0.1267,
+      "naive": 0.1292,
+      "static": 0.1419
+     },
+     "better_than_naive_pct": 1.93,
+     "ci": [
+      -0.78,
+      4.68
+     ],
+     "halves": [
+      0.6,
+      3.02
+     ],
+     "beyond_p50_pct": {
+      "updated": 50.7,
+      "naive": 48.4,
+      "static": 49.8
+     },
+     "pass": false
+    },
+    "12:00": {
+     "days": 1600,
+     "beta_last": 0.247,
+     "msle": {
+      "updated": 0.1211,
+      "naive": 0.1235,
+      "static": 0.1419
+     },
+     "better_than_naive_pct": 1.95,
+     "ci": [
+      -1.13,
+      5.15
+     ],
+     "halves": [
+      0.14,
+      3.38
+     ],
+     "beyond_p50_pct": {
+      "updated": 49.9,
+      "naive": 46.7,
+      "static": 49.8
+     },
+     "pass": false
+    },
+    "14:00": {
+     "days": 1600,
+     "beta_last": 0.35,
+     "msle": {
+      "updated": 0.091,
+      "naive": 0.1037,
+      "static": 0.1419
+     },
+     "better_than_naive_pct": 12.24,
+     "ci": [
+      7.32,
+      16.87
+     ],
+     "halves": [
+      9.31,
+      14.61
+     ],
+     "beyond_p50_pct": {
+      "updated": 45.8,
+      "naive": 42.4,
+      "static": 49.8
+     },
+     "pass": true
+    },
+    "16:00": {
+     "days": 1600,
+     "beta_last": 0.391,
+     "msle": {
+      "updated": 0.0651,
+      "naive": 0.0826,
+      "static": 0.1419
+     },
+     "better_than_naive_pct": 21.19,
+     "ci": [
+      15.35,
+      26.65
+     ],
+     "halves": [
+      13.62,
+      26.71
+     ],
+     "beyond_p50_pct": {
+      "updated": 32.2,
+      "naive": 30.4,
+      "static": 49.8
+     },
+     "pass": true
+    }
+   },
+   "pass_all_checkpoints": false
+  },
+  "GBPUSD": {
+   "instrument": "GBPUSD",
+   "checkpoints": {
+    "10:00": {
+     "days": 1600,
+     "beta_last": 0.237,
+     "msle": {
+      "updated": 0.1225,
+      "naive": 0.1256,
+      "static": 0.1362
+     },
+     "better_than_naive_pct": 2.52,
+     "ci": [
+      -0.15,
+      4.99
+     ],
+     "halves": [
+      0.64,
+      4.06
+     ],
+     "beyond_p50_pct": {
+      "updated": 49.8,
+      "naive": 49.2,
+      "static": 50.2
+     },
+     "pass": false
+    },
+    "12:00": {
+     "days": 1600,
+     "beta_last": 0.275,
+     "msle": {
+      "updated": 0.116,
+      "naive": 0.1192,
+      "static": 0.1362
+     },
+     "better_than_naive_pct": 2.69,
+     "ci": [
+      0.02,
+      5.65
+     ],
+     "halves": [
+      -0.92,
+      5.54
+     ],
+     "beyond_p50_pct": {
+      "updated": 48.8,
+      "naive": 47.8,
+      "static": 50.2
+     },
+     "pass": false
+    },
+    "14:00": {
+     "days": 1600,
+     "beta_last": 0.36,
+     "msle": {
+      "updated": 0.0885,
+      "naive": 0.0985,
+      "static": 0.1362
+     },
+     "better_than_naive_pct": 10.17,
+     "ci": [
+      6.26,
+      13.68
+     ],
+     "halves": [
+      4.39,
+      14.48
+     ],
+     "beyond_p50_pct": {
+      "updated": 44.6,
+      "naive": 42.8,
+      "static": 50.2
+     },
+     "pass": true
+    },
+    "16:00": {
+     "days": 1600,
+     "beta_last": 0.417,
+     "msle": {
+      "updated": 0.064,
+      "naive": 0.077,
+      "static": 0.1362
+     },
+     "better_than_naive_pct": 16.88,
+     "ci": [
+      12.05,
+      21.69
+     ],
+     "halves": [
+      5.77,
+      24.57
+     ],
+     "beyond_p50_pct": {
+      "updated": 31.3,
+      "naive": 29.9,
+      "static": 50.2
+     },
+     "pass": true
+    }
+   },
+   "pass_all_checkpoints": false
+  },
+  "GOLD": {
+   "instrument": "GOLD",
+   "checkpoints": {
+    "10:00": {
+     "days": 1592,
+     "beta_last": 0.225,
+     "msle": {
+      "updated": 0.1378,
+      "naive": 0.1401,
+      "static": 0.1595
+     },
+     "better_than_naive_pct": 1.63,
+     "ci": [
+      -1.13,
+      4.16
+     ],
+     "halves": [
+      1.41,
+      1.87
+     ],
+     "beyond_p50_pct": {
+      "updated": 55.6,
+      "naive": 52.3,
+      "static": 54.4
+     },
+     "pass": false
+    },
+    "12:00": {
+     "days": 1592,
+     "beta_last": 0.239,
+     "msle": {
+      "updated": 0.1311,
+      "naive": 0.1336,
+      "static": 0.1595
+     },
+     "better_than_naive_pct": 1.88,
+     "ci": [
+      -1.22,
+      4.99
+     ],
+     "halves": [
+      1.52,
+      2.28
+     ],
+     "beyond_p50_pct": {
+      "updated": 55.1,
+      "naive": 51.2,
+      "static": 54.4
+     },
+     "pass": false
+    },
+    "14:00": {
+     "days": 1592,
+     "beta_last": 0.301,
+     "msle": {
+      "updated": 0.0982,
+      "naive": 0.1083,
+      "static": 0.1595
+     },
+     "better_than_naive_pct": 9.32,
+     "ci": [
+      4.54,
+      13.93
+     ],
+     "halves": [
+      9.6,
+      9.0
+     ],
+     "beyond_p50_pct": {
+      "updated": 52.0,
+      "naive": 47.1,
+      "static": 54.4
+     },
+     "pass": true
+    },
+    "16:00": {
+     "days": 1592,
+     "beta_last": 0.337,
+     "msle": {
+      "updated": 0.0569,
+      "naive": 0.0756,
+      "static": 0.1595
+     },
+     "better_than_naive_pct": 24.72,
+     "ci": [
+      17.81,
+      30.97
+     ],
+     "halves": [
+      23.47,
+      26.05
+     ],
+     "beyond_p50_pct": {
+      "updated": 36.0,
+      "naive": 31.9,
+      "static": 54.4
+     },
+     "pass": true
+    }
+   },
+   "pass_all_checkpoints": false
+  },
+  "NQ": {
+   "instrument": "NQ",
+   "checkpoints": {
+    "10:00": {
+     "days": 1590,
+     "beta_last": 0.162,
+     "msle": {
+      "updated": 0.1541,
+      "naive": 0.1582,
+      "static": 0.1642
+     },
+     "better_than_naive_pct": 2.61,
+     "ci": [
+      0.68,
+      4.54
+     ],
+     "halves": [
+      -1.03,
+      5.77
+     ],
+     "beyond_p50_pct": {
+      "updated": 55.7,
+      "naive": 52.8,
+      "static": 53.1
+     },
+     "pass": false
+    },
+    "12:00": {
+     "days": 1590,
+     "beta_last": 0.173,
+     "msle": {
+      "updated": 0.151,
+      "naive": 0.1554,
+      "static": 0.1642
+     },
+     "better_than_naive_pct": 2.83,
+     "ci": [
+      0.67,
+      4.85
+     ],
+     "halves": [
+      -0.78,
+      5.97
+     ],
+     "beyond_p50_pct": {
+      "updated": 56.0,
+      "naive": 52.6,
+      "static": 53.1
+     },
+     "pass": false
+    },
+    "14:00": {
+     "days": 1590,
+     "beta_last": 0.212,
+     "msle": {
+      "updated": 0.1372,
+      "naive": 0.1474,
+      "static": 0.1642
+     },
+     "better_than_naive_pct": 6.93,
+     "ci": [
+      3.85,
+      9.9
+     ],
+     "halves": [
+      2.61,
+      10.51
+     ],
+     "beyond_p50_pct": {
+      "updated": 56.5,
+      "naive": 51.9,
+      "static": 53.1
+     },
+     "pass": true
+    },
+    "16:00": {
+     "days": 1590,
+     "beta_last": 0.263,
+     "msle": {
+      "updated": 0.0936,
+      "naive": 0.1137,
+      "static": 0.1642
+     },
+     "better_than_naive_pct": 17.69,
+     "ci": [
+      13.07,
+      22.03
+     ],
+     "halves": [
+      13.43,
+      21.24
+     ],
+     "beyond_p50_pct": {
+      "updated": 49.8,
+      "naive": 45.7,
+      "static": 53.1
+     },
+     "pass": true
+    }
+   },
+   "pass_all_checkpoints": false
+  }
+ }
+}

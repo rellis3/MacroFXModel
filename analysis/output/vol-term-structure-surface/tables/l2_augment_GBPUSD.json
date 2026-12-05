@@ -1,0 +1,38 @@
+{
+ "instrument": "GBPUSD",
+ "M4b": {
+  "k15": {
+   "blocks": 13,
+   "speed_gain_pp": 0.001,
+   "speed_share_positive": 0.62,
+   "accel_gain_pp": 0.017,
+   "accel_share_positive": 0.85
+  },
+  "k30": {
+   "blocks": 13,
+   "speed_gain_pp": 0.011,
+   "speed_share_positive": 0.46,
+   "accel_gain_pp": 0.323,
+   "accel_share_positive": 1.0
+  },
+  "k60": {
+   "blocks": 13,
+   "speed_gain_pp": 0.348,
+   "speed_share_positive": 0.92,
+   "accel_gain_pp": 0.064,
+   "accel_share_positive": 0.85
+  }
+ },
+ "J1": {
+  "60m": {
+   "blocks": 13,
+   "mean_gain_pp": 0.244,
+   "share_blocks_positive": 0.69
+  },
+  "240m": {
+   "blocks": 13,
+   "mean_gain_pp": 0.436,
+   "share_blocks_positive": 0.77
+  }
+ }
+}

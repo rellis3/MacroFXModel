@@ -1,0 +1,38 @@
+{
+ "instrument": "EURUSD",
+ "M4b": {
+  "k15": {
+   "blocks": 13,
+   "speed_gain_pp": -0.002,
+   "speed_share_positive": 0.46,
+   "accel_gain_pp": 0.012,
+   "accel_share_positive": 0.69
+  },
+  "k30": {
+   "blocks": 13,
+   "speed_gain_pp": 0.001,
+   "speed_share_positive": 0.46,
+   "accel_gain_pp": 0.264,
+   "accel_share_positive": 0.92
+  },
+  "k60": {
+   "blocks": 13,
+   "speed_gain_pp": 0.233,
+   "speed_share_positive": 0.85,
+   "accel_gain_pp": 0.025,
+   "accel_share_positive": 0.62
+  }
+ },
+ "J1": {
+  "60m": {
+   "blocks": 13,
+   "mean_gain_pp": 0.196,
+   "share_blocks_positive": 0.77
+  },
+  "240m": {
+   "blocks": 13,
+   "mean_gain_pp": 0.281,
+   "share_blocks_positive": 0.85
+  }
+ }
+}

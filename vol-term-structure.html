@@ -90,7 +90,8 @@
     <div class="steps">
       <div class="step"><b>1. What leads to what: reversion vs continuation (B1)</b><span class="chip c-done">done: says whether it resolves, not which way</span></div>
       <div class="step"><b>2. Pre-positioning: how early the vol signals fire before the big move (B2)</b><span class="chip c-fail">fails: only an NQ lead (+1.4 pp, 40 min)</span></div>
-      <div class="step"><b>3. His residual rule: US indices run 6&ndash;10% above the p50 on calm days (scatter), a small targeted recalibration</b><span class="chip c-wait">next</span></div>
+      <div class="step"><b>3. His residual rule: US index calm-day fix (R3)</b><span class="chip c-fail">fail: no layer</span></div>
+      <div class="step"><b>4b. Today's error updates the lines (FE1) / jump split (J1) / second derivative (M4b) / implied vol (IV1)</b><span class="chip c-done">done: FE1 + IV1 pass, J1 NQ only, M4b fail</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
       <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov); send C.OG the open questions</b><span class="chip c-wait">owner</span></div>
       <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
@@ -375,6 +376,18 @@
     <div class="p"><b>G1, dealer gamma for NQ.</b> Point in time, but thin (GEX to 20 Aug 2026, only 38 calm short-gamma days). The layer is worse where it acts: underpowered.</div>
     <div class="p"><b>I1, momentum into the close</b> (direction layer, net of spread). FX: real but smaller than the spread (52% in the day's direction, +0.4 to +0.7 bp, spread 1.3 bp). Gold: nothing. <b>NQ on high-vol days:</b> 54% in the day's direction; the walk-forward layer makes +1.9 bp net per trade (range &minus;0.4 to +4.3), 8 of 13 blocks positive. A candidate for the forward check from 4 Dec, not a result.</div>
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
+  </div>
+
+  <div class="card" id="five" style="border-color:var(--blue)">
+    <h2>The last five C.OG items <span class="chip c-explo">run 5 Dec: exploratory</span></h2>
+    <div class="p">Rules fixed before the run (book &sect;30). Daily QLIKE base, walk-forward, 2020-10 &rarr; end of data.</div>
+    <div class="tw"><table><tr><th>Item</th><th>His words</th><th>Result</th></tr>
+    <tr><td>Calm-day fix (R3)</td><td>"if not [around 0], targeted recalibration"</td><td><span class="chip c-fail">fail</span> Moves the indices' calm p50 hit rate to ~50% (DOW 57&rarr;51%, US2000 62&rarr;53%) but total error doesn't improve beyond noise; no layer.</td></tr>
+    <tr><td>Today's error updates the lines (FE1)</td><td>his feedback loop</td><td><span class="chip c-done">pass from 14:00</span> Day-range error 7-25% lower than the dynamic line at 14:00 and 16:00 on all four; at 10:00-12:00 only ~2% (not clear).</td></tr>
+    <tr><td>Second derivative of expected change (M4b)</td><td>"how fast the rate of change … is changing"</td><td><span class="chip c-fail">fail</span> Helps only at a 30-min lag on EURUSD/GBPUSD, tiny; depends on the lag, as before. Closed.</td></tr>
+    <tr><td>Jumps vs steady vol (J1)</td><td>(book: jump-diffusion split)</td><td><span class="chip c-fail">fail on the gate</span> but strong on NQ: +1.6 pp of next-hour vol change explained, all 13 blocks. NQ-only input.</td></tr>
+    <tr><td>Expected change vs implied vol (IV1)</td><td>(book: options vol as a second view)</td><td><span class="chip c-done">pass</span> VXN / GVZ / CME iv30 add +10 to +17 pp at 1-2 weeks on NQ, gold, EURUSD (75-92% of blocks), exactly where our own model faded.</td></tr></table></div>
+    <div class="p" style="margin-top:6px"><b>Where that leaves C.OG's list:</b> every point in his 29 Nov message and 3 Dec checklist now has a tested answer. Still open: the 9 questions only he can answer, and "positive returns without a direction", which is the configuration stage.</div>
   </div>
 
   <div class="card" id="b1b2" style="border-color:var(--blue)">
