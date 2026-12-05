@@ -24591,15 +24591,24 @@ async function _fredCheckLoad() {
   try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
   return _fredCheck;
 }
-async function _fredRecheckRun({ dry = false } = {}) {
+// Both one-off jobs below keep their progress in KV every few steps and carry on after a restart (a deploy restarts the server, and other
+// sessions deploy often): _ECON_FIX_KV.<job> = { last, cursor, results | rows }; the boot timer resumes any job not done.
+const _ECON_FIX_KV = 'econ_fix_jobs_v1';
+async function _econFixLoad() { try { const raw = await kv.get(_ECON_FIX_KV); return raw ? JSON.parse(raw) : {}; } catch { return {}; } }
+async function _econFixSave(name, state) { const all = await _econFixLoad(); all[name] = state; await kv.put(_ECON_FIX_KV, JSON.stringify(all)); }
+async function _fredRecheckRun({ dry = false, resume = null } = {}) {
   const key = process.env.FRED_KEY; if (!key) throw new Error('FRED_KEY not set');
-  const job = _fredCheckJob = { running: true, last: { startedAt: new Date().toISOString(), dry, checked: 0, unresolved: [], errors: [] } };
+  const job = _fredCheckJob = { running: true, last: resume?.last ?? { startedAt: new Date().toISOString(), dry, checked: 0, unresolved: [], errors: [] } };
+  dry = job.last.dry;
   try {
     const rows = await _readSurpriseStore({ raw: true });
-    const cand = rows.filter(r => typeof r?.src === 'string' && r.src.startsWith('fred:') && r.actual != null && r.actual !== '');
+    const cand = rows.filter(r => typeof r?.src === 'string' && r.src.startsWith('fred:') && r.actual != null && r.actual !== '').sort((a, b) => (_fredRowKey(a) < _fredRowKey(b) ? -1 : 1));
     job.last.candidates = cand.length;
-    const results = new Map();
-    for (const r of cand) {
+    const results = new Map(Object.entries(resume?.results ?? {}));
+    let cursor = resume?.cursor ?? 0;
+    for (; cursor < cand.length; cursor++) {
+      if (cursor % 15 === 0) await _econFixSave('fredRecheck', { last: job.last, cursor, results: Object.fromEntries(results) }).catch(() => {});
+      const r = cand[cursor];
       const spec = _fredSpecFor(r.country, r.event); if (!spec || (spec.source && spec.source !== 'fred')) continue;
       const w = _fredVintageWindow(Number(r.ms), Date.now(), spec.lagDays ?? 0);
       try {
@@ -24620,13 +24629,14 @@ async function _fredRecheckRun({ dry = false } = {}) {
       _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
     }
     job.last.done = new Date().toISOString();
+    await _econFixSave('fredRecheck', { last: job.last, cursor: cand.length }).catch(() => {});
     console.log(`[fred-recheck] ${dry ? 'dry run: ' : ''}${job.last.checked} FRED-filled rows read again, ${changed.length} actuals corrected, ${Object.keys(patches).length} rows patched`);
   } catch (e) { job.last.error = e.message; console.warn('[fred-recheck]', e.message); }
   finally { job.running = false; }
   return job.last;
 }
 app.post('/api/econ-surprise/fred-recheck', (req, res) => {
-  if (req.query.status === '1') return res.json({ ok: true, running: _fredCheckJob.running, last: _fredCheckJob.last, saved: _fredCheck ? { checkedAt: _fredCheck.checkedAt, patched: Object.keys(_fredCheck.patches ?? {}).length } : null });
+  if (req.query.status === '1') return _econFixLoad().then(all => res.json({ ok: true, running: _fredCheckJob.running, last: _fredCheckJob.last ?? all.fredRecheck?.last ?? null, cursor: all.fredRecheck?.cursor ?? null, saved: _fredCheck ? { checkedAt: _fredCheck.checkedAt, patched: Object.keys(_fredCheck.patches ?? {}).length } : null }));
   if (!_fredCheckJob.running) _fredRecheckRun({ dry: req.query.dry === '1' }).catch(() => {});
   res.json({ ok: true, started: true, dry: req.query.dry === '1' });
 });
@@ -24634,11 +24644,13 @@ app.post('/api/econ-surprise/fred-recheck', (req, res) => {
 // ForexFactory week, not captured then). Nasdaq's daily lists carry actual and consensus; js/nasdaqReleases.js usJobsRows names them as
 // ForexFactory does so they join the same series. A row is added only where the store has none for that release (same series within 10 min).
 let _usJobsGap = { running: false, last: null };
-async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = false } = {}) {
-  const job = _usJobsGap = { running: true, last: { startedAt: new Date().toISOString(), from, to, dry, fetched: 0, failed: 0, found: [] } };
+async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = false, resume = null } = {}) {
+  const job = _usJobsGap = { running: true, last: resume?.last ?? { startedAt: new Date().toISOString(), from, to, dry, fetched: 0, failed: 0, found: [] } };
+  ({ from, to, dry } = job.last);
   try {
-    const rows = [];
-    for (let t = Date.parse(from); t <= Date.parse(to); t += 864e5) {
+    const rows = resume?.rows ?? [];
+    for (let t = resume?.cursor ?? Date.parse(from), k = 0; t <= Date.parse(to); t += 864e5, k++) {
+      if (k % 20 === 0) await _econFixSave('usJobsGap', { last: job.last, cursor: t, rows }).catch(() => {});
       const d = new Date(t).toISOString().slice(0, 10);
       try {
         const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
@@ -24660,16 +24672,24 @@ async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = fal
       _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
     }
     job.last.done = new Date().toISOString();
+    await _econFixSave('usJobsGap', { last: job.last, cursor: Date.parse(to) + 864e5, rows: [] }).catch(() => {});
     console.log(`[us-jobs-gap] ${dry ? 'dry run: ' : ''}${fresh.length} rows ${dry ? 'found' : 'added'} (${job.last.fetched} days read, ${job.last.failed} failed)`);
   } catch (e) { job.last.error = e.message; console.warn('[us-jobs-gap]', e.message); }
   finally { job.running = false; }
   return job.last;
 }
 app.post('/api/econ-surprise/us-jobs-gap', (req, res) => {
-  if (req.query.status === '1') return res.json({ ok: true, running: _usJobsGap.running, last: _usJobsGap.last });
+  if (req.query.status === '1') return _econFixLoad().then(all => res.json({ ok: true, running: _usJobsGap.running, last: _usJobsGap.last ?? all.usJobsGap?.last ?? null }));
   if (!_usJobsGap.running) _usJobsGapRun({ dry: req.query.dry === '1', from: req.query.from || undefined, to: req.query.to || undefined }).catch(() => {});
   res.json({ ok: true, started: true, dry: req.query.dry === '1' });
 });
+// after a restart: carry on with any job that was cut off (not done, no error)
+svcTimeout('econPollers', async () => {
+  const all = await _econFixLoad();
+  const live = st => st?.last && !st.last.done && !st.last.error && Date.now() - Date.parse(st.last.startedAt) < 2 * 864e5;
+  if (live(all.fredRecheck) && !_fredCheckJob.running) { console.log('[fred-recheck] resuming at', all.fredRecheck.cursor); _fredRecheckRun({ resume: all.fredRecheck }).catch(() => {}); }
+  if (live(all.usJobsGap) && !_usJobsGap.running) { console.log('[us-jobs-gap] resuming at', new Date(all.usJobsGap.cursor).toISOString().slice(0, 10)); _usJobsGapRun({ resume: all.usJobsGap }).catch(() => {}); }
+}, 2 * 60_000);
 // THE POLICY-RATE CHECK (2026-12-03). Each rate decision filled from the bank's own daily series is read again against that series once it is a week
 // old (js/fredActuals.js policyCorrections): the BoC's 2026-10-28 hike was stored as 2.25%, the rate before it, from a read made before the series
 // showed 2.50%, and the six-day re-ask had closed before that was found. The stored rows are never rewritten: the corrections live in their own
