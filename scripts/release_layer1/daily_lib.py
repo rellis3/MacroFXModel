@@ -17,7 +17,8 @@ MINUTE_DAILY = ['eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'gilt', 'bund', 'fts
 DLABEL = {'sofr': 'SOFR Sep26 leg (bp)', 'eur': 'Euribor Mar27 leg (bp)', 'spr': 'SOFR - Euribor line (bp)', 'y2': 'US 2y yield (bp)', 'y10': 'US 10y yield (bp)',
           'real10': '10y real yield (bp)', 'be10': '10y breakeven (bp)', 'dx': 'Dollar index (%)', 'nq': 'Nasdaq-100 (%)',
           'eurusd': 'EUR/USD (%)', 'gbpusd': 'GBP/USD (%)', 'usdjpy': 'USD/JPY (%)', 'gold': 'Gold (%)', 'es': 'S&P 500 (%)', 'vix': 'VIX (points)', 'vxn': 'VXN (points)',
-          'gilt': 'UK 10y gilt price (%)', 'bund': 'German 10y Bund price (%)', 'ftse': 'FTSE 100 (%)', 'dax': 'DAX (%)', 'nikkei': 'Nikkei 225 (%)'}
+          'gilt': 'UK 10y gilt price (%)', 'bund': 'German 10y Bund price (%)', 'ftse': 'FTSE 100 (%)', 'dax': 'DAX (%)', 'nikkei': 'Nikkei 225 (%)',
+          'audusd': 'AUD/USD (%)', 'usdcad': 'USD/CAD (%)', 'nzdusd': 'NZD/USD (%)'}
 MIN_ET = {'gilt': 10.0, 'bund': 10.0}      # the gilt and Bund CFDs stop with the London / Frankfurt session (about 11:00-12:00 New York), so their daily close is the last bar of that session
 TREASURY = {'y2': ('daily_treasury_yield_curve', '2 Yr'), 'y10': ('daily_treasury_yield_curve', '10 Yr'), 'real10': ('daily_treasury_real_yield_curve', '10 YR'), 'y3m': ('daily_treasury_yield_curve', '3 Mo')}
 YAHOO = {'dx': 'DX-Y.NYB', 'nq': '^NDX', 'vix': '^VIX', 'vxn': '^VXN'}
