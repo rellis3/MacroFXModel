@@ -30,7 +30,6 @@ export const BOT_BASIS = {
   dow_qmr_status: { idea: 'QMR-gated Dow days', evidence: ['qmr-direction-vs-geometry'] },
   dax_qmr_status: { idea: 'QMR-gated DAX days', evidence: ['qmr-direction-vs-geometry'] },
   yield_spread_status: { idea: 'the yield-spread sleeve', evidence: ['yield-spread-sleeve', 'ys-long-confirm', 'meta-label-long'] },
-  motif_bot_status: { idea: 'motif touches', evidence: ['motif-regime-lookahead'] },
   confluence_bot_status: { idea: 'macro confluence direction', evidence: ['macro-confluence-direction', 'macro-confluence-baa-credit'] },
   volatility_bot_status: { idea: 'trades at the vol lines', evidence: ['live-range-line-race', 'line-touch-reach'] },
   volatility_ride_status: { idea: 'ride breaks of the vol lines', evidence: ['live-range-line-race', 'line-touch-reach'] },

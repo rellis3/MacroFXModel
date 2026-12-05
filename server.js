@@ -397,7 +397,8 @@ import { bucketM1IntoSessions as _bucketM1IntoSessions } from './js/forecastAnal
 import { recordsForPair, touchesForPair, extractTouches, runPerLine, costForPair, runRigor, runSensitivity, deflatedSharpe, eRatioByCell, runExitAB, runHeldPosition, runBadLevelScan, runZoneWalk, runConfluenceFilter, runVolSizing } from './js/rangeLineAnalyser.js';
 import { runLiquidityAB } from './js/liquidityBacktestEngine.js';
 import { pipSize as _pipSize, instrument, oandaSymbol, resolveKey } from './js/instrumentRegistry.js';
-import { buildLiveVsBacktestReport, countMotifCandidates as _countMotifCandidates, normPair as _normPair } from './js/motifLiveVsBacktest.js';
+// normPair, as js/motifLiveVsBacktest.js had it (that module went with the motif bot, 2026-12-05): instrument key, else lower-cased.
+const _normPair = symbol => resolveKey(symbol) || String(symbol || '').toLowerCase();
 import { refreshRangeLineBotPlan } from './js/rangeLineBotProducer.js';
 import { refreshRangeLineConfluence, packLiveM1 } from './js/rangeLineConfluenceProducer.js';
 import { parseOILevels, oiAudit, oiStoreToLevels, oiDeltas, classifyOIChange, oiWallStability, oiPriceConfirmation } from './js/oiConfluence.js';
@@ -448,7 +449,6 @@ import { sizePortfolio as _sizePortfolio } from './js/positionSizerEngine.js';  
 import { exhaustionForecast as _exhaustionForecast } from './js/exhaustionForecastEngine.js';   // fade-back line + range-budget-gated fade
 import { exhaustionLadder as _exhaustionLadder } from './js/exhaustionLadderEngine.js';   // layered turn ladder (session/ordinal/side) + hazard curve
 import { newsExhaustion as _newsExhaustion } from './js/newsExhaustionEngine.js';   // does news predict fade@median vs blow-through@75th
-import { vumanchuFade as _vumanchuFade } from './js/vumanchuFadeEngine.js';   // WaveTrend-confirmed fade at median/75th vs blind
 import { forecastStyleFade as _forecastStyleFade } from './js/forecastStyleFadeEngine.js';   // which forecaster's lines fade best (basis × line × fade/follow)
 import { pooledFade as _pooledFade, poolPortfolio as _poolPortfolio, inspectSession as _inspectSession, sigmaSeriesForSessions as _sigmaSeriesForSessions } from './js/pooledFadeEngine.js';   // pooled VuManChu fade w/ trader's real exit + cost sensitivity; single-session inspector for the viewer
 import { sessionsAt as _sessionsAt } from './js/fillRealismEngine.js';   // 22:00-UTC broker-day session grouping (for the fade viewer)
@@ -28701,82 +28701,6 @@ async function _readTradeHistFor(botKey, date) {
   } catch { return []; }
 }
 
-// Motif Touch's own reconciliation module (js/motifLiveVsBacktest.js) already
-// existed before this feature -- already wired to /api/motif-bot/live-vs-
-// backtest, no R2/M1 dependency (pure KV + a static backtest JSON file), so
-// this is genuinely cheap next to Vote Atlas's loadM1ForPair-per-pair cost.
-// Its MATCH/DIVERGENCE/UNRESOLVED/UNMATCHED verdict is coarser than Vote
-// Atlas's split (one verdict covers BOTH direction and outcome agreement at
-// once) -- mapped onto the same decisionMatchRate/winLossMatchRate field
-// names for a uniform table, both reading the same underlying MATCH count
-// since Motif's own report can't separate the two.
-async function _computeMotifDailyReconciliation(date) {
-  const raw = await kv.get(`trade_hist_motif_bot_status_${date}`).catch(() => null);
-  const rawLiveTrades = raw ? JSON.parse(raw) : [];
-
-  let enteredEvents = [], dayEvents = [];
-  try {
-    const logRaw = await kv.get('motif_bot_decision_log');
-    const log = logRaw ? (JSON.parse(logRaw).data ?? JSON.parse(logRaw)) : {};
-    const events = log.events || [];
-    enteredEvents = events.filter(e => e.status === 'entered');
-    const start = new Date(`${date}T00:00:00Z`).getTime() / 1000;
-    dayEvents = events.filter(e => e.t >= start && e.t < start + 86400);
-  } catch { /* no decision log yet */ }
-
-  const backtest = await _loadAnalogMLJson(ANALOGML_MOTIF_TRADES_PATH, 'analogml/motif_trades.json');
-  const motifCfg = await _readBotConfig('motif_bot_config');
-
-  // Population, not just output -- same principle as Vote Atlas. Computed
-  // even on a zero-real-trade day: a day with real candidates but zero real
-  // trades is exactly the case worth surfacing, not silently skipping.
-  let backtestCandidateCount = null, candidatesByPair = null, allCandidates = [];
-  try {
-    const c = _countMotifCandidates(backtest?.trades || [], date, { maxConcurrent: motifCfg?.max_concurrent_per_pair ?? 2 });
-    backtestCandidateCount = c.total;
-    candidatesByPair = c.byPair;
-    allCandidates = c.allCandidates || [];
-  } catch (e) { console.warn('[daily-recon] motif_touch candidate count failed:', e.message); }
-
-  if (!rawLiveTrades.length) {
-    const missedCandidates = _explainGapsFromDecisionLog(allCandidates.slice(0, 30), dayEvents);
-    return { bot: 'motif_touch', date, tradeCount: 0, backtestCandidateCount, candidatesByPair, missedCandidates,
-      note: backtestCandidateCount ? `no closed trades this date, but the backtest found ${backtestCandidateCount} candidate(s) — worth checking why none were taken` : 'no closed trades this date' };
-  }
-  const realPnl = rawLiveTrades.reduce((s, t) => s + (t.profit || 0) + (t.swap || 0) + (t.commission || 0), 0);
-
-  const report = buildLiveVsBacktestReport(rawLiveTrades, enteredEvents, backtest?.trades || []);
-  const s = report.summary;
-  const checked = s.MATCH + s.DIVERGENCE; // UNRESOLVED/UNMATCHED excluded from the rate, same discipline as Vote Atlas's thin-margin exclusion
-
-  // Candidates a real trade actually consumed -- motif_key is already a
-  // stable identity (unlike Vote Atlas's pair+time), so this is a direct
-  // set match, no time-window heuristic needed.
-  const consumed = new Set(report.trades.map(t => t.motif_key).filter(Boolean));
-  const missedCandidatesRaw = allCandidates.filter(c => !consumed.has(c.motif_key)).slice(0, 30);
-  const missedCandidates = _explainGapsFromDecisionLog(missedCandidatesRaw, dayEvents);
-
-  // The other direction: a real fill with no decision-log "entered" event
-  // close enough to identify which motif it was (verdict UNMATCHED) --
-  // cross-referenced the same way, keyed by time_open.
-  const unmatchedRealTrades = _explainGapsFromDecisionLog(
-    report.trades.filter(t => t.verdict === 'UNMATCHED').map(t => ({ ...t, pair: _normPair(t.symbol) })).slice(0, 30),
-    dayEvents
-  );
-
-  return {
-    bot: 'motif_touch', date, tradeCount: rawLiveTrades.length, realPnl: +realPnl.toFixed(2),
-    backtestCandidateCount, candidatesByPair, missedCandidates, unmatchedRealTrades,
-    decisionMatchRate: checked ? +(s.MATCH / checked * 100).toFixed(1) : null,
-    decisionMatches: s.MATCH, decisionChecked: checked,
-    winLossMatchRate: checked ? +(s.MATCH / checked * 100).toFixed(1) : null,
-    winLossMatches: s.MATCH, winLossChecked: checked,
-    unresolvedInBacktest: s.UNRESOLVED, thinMarginOrNoVote: s.UNMATCHED,
-    expectedPnlPctTotal: null, // Motif's report doesn't compute a priceBarrierTrade-style expected-% -- not available from this source
-    mismatchDetail: report.trades.filter(t => t.verdict === 'DIVERGENCE').slice(0, 10),
-  };
-}
-
 // Signal Copier: live trades vs his signals. The reference is the bot's own
 // per-signal outcome record (signal_copier_signals), matched by the SC[tag]
 // comment = signal id, so no pair/time heuristic (js/signalCopierRecon.js).
@@ -28908,8 +28832,6 @@ async function _computeDailyReconciliation(date) {
       mismatchDetail: report.mismatchDetail.slice(0, 10),
     });
   }
-  try { out.push(await _computeMotifDailyReconciliation(date)); }
-  catch (e) { out.push({ bot: 'motif_touch', date, note: `audit failed: ${e.message}` }); }
   try { out.push(await _computeSignalCopierDailyReconciliation(date)); }
   catch (e) { out.push({ bot: 'signal_copier', date, note: `audit failed: ${e.message}` }); }
   return { date, generatedAt: new Date().toISOString(), bots: out };
@@ -39101,53 +39023,6 @@ app.get('/api/analogml/motif-state', async (_req, res) => {
   return res.json(out);
 });
 
-// ── AnalogML: Telegram alert-funnel backtest (motif-alert-backtest.html) ───
-// motif_alert_backtest.py replays the ALERT path, not the raw signal
-// motif_track.py trades on (see its own docstring) -- a separate, much
-// larger historical study for "how often does the alert arrive and what
-// happens when it does", not the live-vs-backtest ground truth (that's
-// motif_trades.json above). Until 2026-09-22 this was a purely-manual
-// script whose output was ALSO committed to git -- the exact "stale
-// committed snapshot shadows the live copy after every deploy" bug fixed
-// for motif_trades.json/motif_state.json/paper_trades.json/shape_state.json
-// (see .gitignore's note). Fixed the same way here: untracked, R2-mirrored
-// by the script itself, and now kept current by a scheduled daily run
-// instead of relying on someone remembering to re-run it by hand.
-const ANALOGML_MOTIF_ALERT_BACKTEST_PATH = path.join(ANALOGML_DATA_DIR, 'motif_alert_backtest.json');
-
-app.get('/api/analogml/motif-alert-backtest', async (_req, res) => {
-  const out = await _loadAnalogMLJson(ANALOGML_MOTIF_ALERT_BACKTEST_PATH, 'analogml/motif_alert_backtest.json');
-  if (!out) return res.status(404).json({ ok: false, error: 'no motif_alert_backtest.json yet -- run AnalogML/motif_alert_backtest.py --all-pairs' });
-  return res.json(out);
-});
-
-// Heavy: shape-matches + M1-path-races every pair's full history (~26 pairs,
-// years of H1/M1 bars) -- same cost class as sessionResearchFull, so it gets
-// the same treatment: fire once on boot (so a fresh deploy self-heals within
-// minutes instead of waiting up to a day), then daily.
-let _motifAlertBacktestBusy = false;
-async function _motifAlertBacktestTick() {
-  if (_motifAlertBacktestBusy) { console.warn('[motif-alert-backtest] tick still running, skipping this interval'); return; }
-  _motifAlertBacktestBusy = true;
-  const startedAt = Date.now();
-  console.log(`[motif-alert-backtest] regen starting ${new Date().toISOString()}`);
-  try {
-    // --include-indices (2026-09-28): index CFDs, backtest-only (unticked by
-    // default in the viewer, never in ⭐ Best Config). Skipped with a log line
-    // -- not fatal -- until this host has their M1 in AnalogML/data/m1.
-    await _execFileAsync(BT_PYTHON, [path.join(__dirname, 'AnalogML', 'motif_alert_backtest.py'), '--all-pairs', '--include-indices'],
-      { cwd: __dirname, timeout: 20 * 60_000, maxBuffer: 16 * 1024 * 1024 });
-    console.log(`[motif-alert-backtest] regen done in ${((Date.now() - startedAt) / 60_000).toFixed(1)}min`);
-  } catch (e) {
-    console.warn(`[motif-alert-backtest] regen failed: ${e.message}`);
-  } finally {
-    _motifAlertBacktestBusy = false;
-  }
-}
-const MOTIF_ALERT_BACKTEST_INTERVAL_MS = (parseInt(process.env.MOTIF_ALERT_BACKTEST_INTERVAL_SECONDS, 10) || 86400) * 1000;
-if (svcEnabled('motifAlertBacktest')) svcRun('motifAlertBacktest', _motifAlertBacktestTick);
-svcInterval('motifAlertBacktest', _motifAlertBacktestTick, MOTIF_ALERT_BACKTEST_INTERVAL_MS);
-
 // ── SessionResearch: per-pair Asia/London/overlap/NY session-handoff,
 // day-flow, walk-forward-model, and impulse-reversal research, distilled to
 // ONE small combined file by SessionResearch/dashboard_export.py (full
@@ -39499,72 +39374,6 @@ app.get('/api/analogml/motif-trades', async (_req, res) => {
   const out = await _loadAnalogMLJson(ANALOGML_MOTIF_TRADES_PATH, 'analogml/motif_trades.json');
   if (!out) return res.status(404).json({ ok: false, error: 'no motif_trades.json yet -- run AnalogML/motif_track.py' });
   return res.json(out);
-});
-
-// ── Motif Bot: live-vs-backtest reconciliation ──────────────────────────────
-// Answers "did the live bot take the same trades, with the same win/loss,
-// the backtest says it should have" -- automatically, from data that is
-// ALREADY accumulating with zero extra wiring, not a script someone has to
-// remember to run: `trade_hist_motif_bot_status_<date>` (every status push
-// carrying today_closed_trades already merges in here -- motif_bot_status is
-// in STATUS_KEYS, see /api/kv/set above), `motif_bot_decision_log` (the
-// bot's own "entered" events, which carry the motif_key a raw MT5 fill can't
-// -- the order comment is a short hash since the comment-length fix, not the
-// motif_key), and motif_trades.json (motif_track.py's own forward-tracked
-// signal record, raced by the SAME pylego.barrier_race code the backtest
-// uses -- this IS the backtest, kept current, no separate run needed).
-//
-// Match/compare logic lives in js/motifLiveVsBacktest.js (unit tested,
-// js/motifLiveVsBacktest.test.mjs) -- a JS port of scripts/verify_motif_
-// live_vs_backtest.py's pure functions (that script exists separately for a
-// deeper, MT5-deal-history-level audit on the machine that runs the bot;
-// this route answers the same question from what the dashboard already
-// has, for anyone, anytime, no MT5 terminal required). Keep the two in step
-// if the verdict rules ever change.
-
-// GET ?days=N (default 14, max 90) -- how far back to pull trade_hist_ buckets.
-app.get('/api/motif-bot/live-vs-backtest', async (req, res) => {
-  try {
-    const days = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 90);
-    const dates = [];
-    for (let i = 0; i < days; i++) {
-      const d = new Date(); d.setUTCDate(d.getUTCDate() - i);
-      dates.push(d.toISOString().slice(0, 10));
-    }
-    const perDate = await Promise.all(dates.map(async dt => {
-      try {
-        const raw = await kv.get(`trade_hist_motif_bot_status_${dt}`);
-        return raw ? JSON.parse(raw) : [];
-      } catch { return []; }
-    }));
-    const rawLiveTrades = perDate.flat();
-
-    let enteredEvents = [];
-    try {
-      const raw = await kv.get('motif_bot_decision_log');
-      // motif_bot.py's KvClient writes through /api/kv/set, which the worker
-      // wraps as {data, timestamp} -- unwrap .data the same way every other
-      // decision-log reader does (e.g. /api/fib-atlas-bot/rung-diagnostic),
-      // or every event is silently invisible here (log.events is undefined
-      // on the wrapper itself) -- this was the actual cause of the live
-      // dashboard showing 19/19 trades UNMATCHED: enteredEvents was always [].
-      const log = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
-      enteredEvents = (log.events || []).filter(e => e.status === 'entered');
-    } catch { /* no decision log yet */ }
-
-    const backtest = await _loadAnalogMLJson(ANALOGML_MOTIF_TRADES_PATH, 'analogml/motif_trades.json');
-    const report = buildLiveVsBacktestReport(rawLiveTrades, enteredEvents, backtest?.trades || []);
-
-    res.json({
-      ok: true, from: dates[dates.length - 1], to: dates[0],
-      trades: report.trades, summary: report.summary,
-      backtest_src: backtest?.src || null,
-      backtest_motifs: report.backtest_motifs,
-      decision_log_entered: enteredEvents.length,
-    });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
 });
 
 app.post('/api/vol-forecast-research/run', express.json({ limit: '64kb' }), (req, res) => {
@@ -41388,52 +41197,6 @@ app.post('/api/news-exhaustion/run', express.json({ limit: '8kb' }), (req, res) 
 });
 app.get('/api/news-exhaustion/status/:jobId', (req, res) => {
   const job = newsJobs.get(req.params.jobId);
-  if (!job) return res.status(404).json({ ok: false, error: 'Job not found or expired' });
-  if (job.status === 'running') return res.json({ ok: true, status: 'running', elapsed: Math.round((Date.now() - job.startedAt) / 1000) });
-  if (job.status === 'done') return res.json({ ok: true, status: 'done', ...job.result });
-  return res.status(500).json({ ok: false, status: 'error', error: job.error, log: job.log });
-});
-
-// ── VuManChu-Confirmed Fade — the trader's ACTUAL read at the line, tested ─────
-// Fade the median/75th ONLY when WaveTrend confirms exhaustion (momentum turning)
-// vs the blind fade baseline. Honest 1-min-ish fills, IS/OOS, + volatility split.
-const vmcJobs = new Map();
-app.post('/api/vumanchu-fade/run', express.json({ limit: '8kb' }), (req, res) => {
-  if (!process.env.OANDA_KEY && !fs.existsSync(BT_M1_DIR)) return res.status(500).json({ ok: false, error: 'No M1 source (OANDA_KEY / R2 / local parquet)' });
-  const { pair = '', isFrac, stopMult, requireVwap } = req.body || {};
-  const insts = pair ? WBT_INSTRUMENTS.filter(i => i.name === pair.toUpperCase()) : WBT_INSTRUMENTS;
-  if (!insts.length) return res.status(400).json({ ok: false, error: `Unknown pair: ${pair}` });
-  const jobId = `vmc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  const startedAt = Date.now();
-  for (const [id, j] of vmcJobs) if (j.startedAt < Date.now() - 60 * 60_000) vmcJobs.delete(id);
-  vmcJobs.set(jobId, { status: 'running', startedAt });
-  const opts = {
-    isFrac: Number.isFinite(+isFrac) ? +isFrac : 0.5,
-    stopMult: Number.isFinite(+stopMult) ? +stopMult : 1.0,
-    requireVwap: requireVwap === true,
-  };
-  (async () => {
-    const perPair = {}, log = [];
-    try {
-      for (const cfg of insts) {
-        try {
-          const { bars, src } = await _intradayForAB(cfg);
-          const r = _vumanchuFade(bars, { ...opts, pair: cfg.name, assetClass: cfg.assetClass || 'fx' });
-          if (r.insufficient) { log.push(`${cfg.name}: insufficient (${r.nSessions}d)`); continue; }
-          r.src = src; perPair[cfg.name] = r;
-          const m = r.median.oos, p = r.p75.oos;
-          log.push(`${cfg.name}: MED conf exp ${m.confirmed.exp}(${m.confirmed.n}) vs blind ${m.blind.exp} (lift ${r.lift.median}) · 75 conf ${p.confirmed.exp}(${p.confirmed.n}) vs blind ${p.blind.exp} · edge ${r.edge.median || r.edge.p75 ? 'YES' : 'no'} (src ${src})`);
-        } catch (e) { log.push(`${cfg.name}: ${e?.message}`); }
-      }
-      const names = Object.keys(perPair);
-      if (!names.length) { vmcJobs.set(jobId, { status: 'error', error: 'No pairs evaluated', log, startedAt }); return; }
-      vmcJobs.set(jobId, { status: 'done', startedAt, result: { ok: true, ...opts, perPair, pairs: names, log } });
-    } catch (e) { vmcJobs.set(jobId, { status: 'error', error: e?.message || String(e), log, startedAt }); }
-  })();
-  res.json({ ok: true, jobId });
-});
-app.get('/api/vumanchu-fade/status/:jobId', (req, res) => {
-  const job = vmcJobs.get(req.params.jobId);
   if (!job) return res.status(404).json({ ok: false, error: 'Job not found or expired' });
   if (job.status === 'running') return res.json({ ok: true, status: 'running', elapsed: Math.round((Date.now() - job.startedAt) / 1000) });
   if (job.status === 'done') return res.json({ ok: true, status: 'done', ...job.result });
