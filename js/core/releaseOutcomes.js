@@ -104,8 +104,8 @@ export function coreStore({ log = {}, days = [] } = {}, now = Date.now()) {
 
 /**
  * The compare: on every release both stores measured, the two +30 minute moves on the headline instrument. agree = the same direction (a zero
- * move on either side counts as agree); differ = opposite directions. Size is reported, not judged: the outcome is in whole pips and no spot
- * price is held, so the note carries the spot level the two sizes imply (pips -> price / %), which should sit near the instrument's price.
+ * move on either side counts as agree); differ = opposite directions. Size is reported, not judged: the outcome is in whole pips and the % to 3 decimals, so
+ * the spot level the two imply (pips -> price / %) is only as good as that rounding (2026-12-05: both stores matched the raw M1 bars exactly).
  */
 export function compare(core, now = Date.now()) {
   const rows = (core?.data?.rows ?? []).filter(r => r.pair).map(r => {
