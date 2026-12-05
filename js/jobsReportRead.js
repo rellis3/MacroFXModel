@@ -77,8 +77,47 @@ export function jobsPartOf(country, event) {
   return c.parts.find(p => p.re && p.re.test(String(event ?? '').trim())) ?? null;
 }
 
+/**
+ * THE RELEASE CLOCK (2026-12-05). Each report prints at one local time: US 08:30 New York, UK 07:00 London, Canada 08:30 Toronto,
+ * Australia 11:30 Sydney, NZ 10:45 Auckland. Two stored-time faults split a report and put it at the wrong minute:
+ *   - the ForexFactory archive's date-only rows sit at 19:30 / 20:30 UTC the evening BEFORE (data-rules fault #27; e.g. Canada's
+ *     unemployment rate 2024-10-10 20:30, its employment change 2024-10-11 12:30): moved to the country's next release minute (within 30 h);
+ *   - the 2025 Nasdaq backfill's rows an hour off (Canada 2025-04-04 11:30, true 12:30): moved to the release minute within 75 minutes.
+ * Any other time is left as stored (the UK printed at 09:30 before 2020). The store is not changed; the read aligns its own copy.
+ */
+const CLOCK = { US: ['America/New_York', 8, 30], GB: ['Europe/London', 7, 0], CA: ['America/Toronto', 8, 30], AU: ['Australia/Sydney', 11, 30], NZ: ['Pacific/Auckland', 10, 45] };
+const FMT = new Map(), DAY = 864e5, MIN = 60_000;
+function localParts(tz, ms) {   // one formatter per zone, reused (a formatter per call is the 2026-11-22 Railway memory fault)
+  let f = FMT.get(tz);
+  if (!f) { f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); FMT.set(tz, f); }
+  const p = Object.fromEntries(f.formatToParts(ms).map(x => [x.type, x.value]));
+  return { y: +p.year, mo: +p.month - 1, d: +p.day, h: +p.hour, mi: +p.minute };
+}
+const offsetOf = (tz, ms) => { const p = localParts(tz, ms); return Date.UTC(p.y, p.mo, p.d, p.h, p.mi) - Math.floor(ms / MIN) * MIN; };
+function clockOn(tz, h, mi, y, mo, d) { const g = Date.UTC(y, mo, d, h, mi); return g - offsetOf(tz, g - offsetOf(tz, g)); }
+/** The stored instant moved onto the country's release clock where it is one of the two known faults; otherwise unchanged. */
+export function onClock(country, ms) {
+  const c = CLOCK[String(country ?? '').toUpperCase()], t = Number(ms); if (!c || !Number.isFinite(t)) return ms;
+  const [tz, h, mi] = c, inst = [-1, 0, 1, 2].map(k => { const p = localParts(tz, t + k * DAY); return clockOn(tz, h, mi, p.y, p.mo, p.d); });
+  if (inst.some(i => Math.abs(i - t) < MIN)) return t;
+  const u = new Date(t), hm = u.getUTCHours() * 60 + u.getUTCMinutes();
+  if (hm === 19 * 60 + 30 || hm === 20 * 60 + 30) { const next = inst.filter(i => i > t && i - t <= 30 * 3600e3).sort((a, b) => a - b)[0]; return next ?? t; }
+  return inst.find(i => Math.abs(i - t) <= 75 * MIN) ?? t;
+}
+const ALIGNED = new WeakMap();
+/** The rows with this country's jobs parts on the release clock (msStored keeps the stored instant); cached per rows array. */
+export function alignRows(rows, country) {
+  let byC = ALIGNED.get(rows); if (!byC) { byC = new Map(); ALIGNED.set(rows, byC); }
+  if (!byC.has(country)) byC.set(country, rows.map(r => {
+    if (String(r?.country).toUpperCase() !== country || !jobsPartOf(country, r.event)) return r;
+    const m = onClock(country, r.ms); return m === Number(r.ms) || m === r.ms ? r : { ...r, ms: m, msStored: r.ms };
+  }));
+  return byC.get(country);
+}
+
 /** The times of a country's jobs reports in the rows (newest first): each cluster of its parts' prints. */
 export function reportTimes(rows, country) {
+  rows = alignRows(rows, country);
   const ms = rows.filter(r => String(r.country).toUpperCase() === country && jobsPartOf(country, r.event) && parseValue(r.actual)).map(r => Number(r.ms)).sort((a, b) => b - a), out = [];
   for (const t of ms) if (!out.length || out.at(-1) - t > CLUSTER_MS) out.push(t);
   return out;
@@ -94,6 +133,7 @@ const partWord = s => (s >= 0.25 ? 'stronger' : s <= -0.25 ? 'weaker' : 'as expe
  */
 export function readReport(rows, country, at) {
   const C = JOBS[country]; if (!C) return null;
+  rows = alignRows(rows, country);
   const inCluster = rows.filter(r => String(r.country).toUpperCase() === country && Math.abs(Number(r.ms) - at) <= CLUSTER_MS);
   const parts = [];
   for (const p of C.parts) {

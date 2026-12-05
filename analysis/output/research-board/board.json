@@ -738,7 +738,7 @@
     }
    ],
    "outcome": "Tick check 2026-11-29: out of sample +0.08R (VWAP2 +0.13), in sample negative: not a system yet.",
-   "next": "Start from plans/GOLD_LINE_SYSTEM_HANDOFF.md.",
+   "next": "Template tuning stopped 2026-12-05 (line-reaction-decomp NULL). Use the lines as stall/reach context; Jordan's answers pending.",
    "links": [
     [
      "Handoff",
@@ -753,6 +753,10 @@
     [
      "2026-11-29",
      "Tick check."
+    ],
+    [
+     "2026-12-05",
+     "Template tests 2026-12-02/03: target/stop pick NULL, wider MAE stop NULL; page runs to 2026-12-02, new data flat on gold. Template tuning stopped; see line-reaction-decomp."
     ]
    ],
    "from": [
@@ -2058,6 +2062,99 @@
     [
      "2026-12-05",
      "Run done: fails the gate; NQ-only lead."
+    ]
+   ]
+  },
+  {
+   "id": "line-reaction-decomp",
+   "programme": "Gold line system",
+   "column": "done",
+   "verdict": "no",
+   "title": "Is there a tradable reaction at Jordan's lines at all?",
+   "theory": "Price reacts at Jordan's 8 lines (real lines beat shuffled ones by 0.3-0.45R on gold and Nasdaq); the question is whether that reaction pays on its own, without his entry rules.",
+   "why": "Seven tests of the full trade template each came out worse; new data since August is flat on gold (owner 2026-12-05: 'getting worse test by test').",
+   "objective": "Simplest fade (line -> VWAP, fixed stop in sigma) makes money after costs on 2023 -> 2026-12-02, beats fake lines, both halves positive.",
+   "steps": [
+    {
+     "t": "Prereg + run brief",
+     "done": true
+    },
+    {
+     "t": "Run GC/NQ/6E",
+     "done": true
+    },
+    {
+     "t": "Results + page",
+     "done": true
+    },
+    {
+     "t": "Bank",
+     "done": true
+    }
+   ],
+   "outcome": "NULL on all 9 cells (GC/NQ/6E x 3 stops). Price does not return to VWAP more from real lines than shuffled; real lines more often end the day stalled. Gold's edge over fakes = 65 Asia touches (lead only).",
+   "next": "Lines become where-the-move-stalls context for the level engine; no more fade templates. Waiting on Jordan's answers.",
+   "links": [
+    [
+     "Prereg",
+     "forge/LINE_REACTION_DECOMP_PREREG.md"
+    ],
+    [
+     "Backtest",
+     "line-system-backtest.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-05",
+     "Brief written, owner go; also asking Jordan: stop percentile, before/after costs, live gold results."
+    ],
+    [
+     "2026-12-05",
+     "Run: NULL x9; banked line-reaction-decomp; box on line-system-backtest.html."
+    ]
+   ],
+   "from": [
+    "gold-lines"
+   ],
+   "decision": "Owner: send Jordan the 3 questions (stop percentile, before/after costs, live gold results)."
+  },
+  {
+   "id": "oi-line-close-entry",
+   "programme": "OI levels",
+   "column": "done",
+   "verdict": "no",
+   "title": "Enter on a 1-minute close through an OI line, or on its retest",
+   "theory": "When a 1-minute candle closes through an OI line (wall, zero gamma, GEX flip, max pain), follow it; or wait for price to come back to the line and enter when a candle closes away from it again.",
+   "why": "Owner 2026-12-05, after the OI Gamma bot review: 'could we test if a retest of a line or enter long/short if the 1m candle closes above/below the line' with the data from our own scrapes.",
+   "objective": "Average R per trade on the real lines minus the same rules on lines shifted 0.25/0.5 of a day's move, same days, honest fills, costs on.",
+   "steps": [
+    {
+     "t": "Rules written before the run (scripts/oi-line-close-entry/README.md)",
+     "done": true
+    },
+    {
+     "t": "Lines rebuilt for 84 capture days with the indicator code (matches Level Lab on 550 overlapping days)",
+     "done": true
+    },
+    {
+     "t": "Backtest + mechanics checks (gross R ~0 on random lines)",
+     "done": true
+    }
+   ],
+   "outcome": "NULL. Close-through: -0.080R on 1,233 trades vs -0.104R on shifted lines, diff +0.024 [-0.057,+0.103]. Retest: -0.068R on 1,041 vs -0.110R, diff +0.042 [-0.044,+0.130]. Both are zero before costs; the ~0.11R spread is the loss.",
+   "next": "Nothing to build. Only lean: breaks on short-gamma days, indices (+0.09 [-0.02,+0.21]); worth a prereg only once the archive is much longer.",
+   "from": "oi-bots-forward-audit",
+   "links": [
+    {
+     "t": "Results",
+     "u": "analysis/output/oi-line-close-entry/RESULTS.md"
+    }
+   ],
+   "log": [
+    [
+     "2026-12-05",
+     "Owner asked; rules fixed, lines replayed to 2026-12-03, run once: NULL."
     ]
    ]
   }

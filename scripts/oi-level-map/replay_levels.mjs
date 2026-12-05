@@ -14,11 +14,11 @@ import { hedgingScenario } from '../../js/hedgingScenario.js';
 import { hedgeFlow } from '../../js/greekLayers.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ');
-const OUT = join(ROOT, 'analysis/output/oi-level-map');
+const OUT = process.env.OI_LEVELS_OUT ? join(ROOT, process.env.OI_LEVELS_OUT) : join(ROOT, 'analysis/output/oi-level-map');   // env override: oi-line-close-entry reuses this replay
 const spots = JSON.parse(readFileSync(join(OUT, 'spots.json'), 'utf8'));
 const SYMS = { EUR_USD: 'EUR/USD', GBP_USD: 'GBP/USD', USD_JPY: 'USD/JPY', AUD_USD: 'AUD/USD', USD_CAD: 'USD/CAD', USD_CHF: 'USD/CHF', XAU_USD: 'XAU/USD',
   NAS100_USD: 'NAS100_USD', SPX500_USD: 'SPX500_USD', US30_USD: 'US30_USD', US2000_USD: 'US2000_USD' };
-const LAST = '2026-10-17';
+const LAST = process.env.OI_LEVELS_LAST || '2026-10-17';
 const bucketOf = dte => (Number.isFinite(dte) ? RIPPLE_BUCKETS.find(b => dte <= b.max) : null) || RIPPLE_BUCKETS[RIPPLE_BUCKETS.length - 1];
 const r = (v, d = 6) => (Number.isFinite(v) ? +(+v).toPrecision(d) : null);
 

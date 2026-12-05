@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TIMEFRAMES, TF_KEYS, DEFAULT_TF, tfOf, clampDays, barCount, shapeCandles, describeBars, candlesUrl } from './deskBarsCore.js';
+import { TIMEFRAMES, TF_KEYS, DEFAULT_TF, tfOf, clampDays, barCount, shapeCandles, describeBars, candlesQuery } from './deskBarsCore.js';
 
 const iso = s => Date.parse(s);
 const mid = (t, o, h, l, c, complete = true) => ({ time: t, complete, volume: 10, mid: { o: String(o), h: String(h), l: String(l), c: String(c) } });
@@ -26,7 +26,7 @@ test('days are clamped per timeframe and the bar count never passes the 5,000 OA
   for (const t of TIMEFRAMES) assert.ok(barCount(t, t.maxDays) <= 5000, `${t.key} at max days`);
   assert.equal(barCount(m5, 10), 2890);                   // 10 days of 288 five-minute bars, +10 spare
   assert.equal(barCount({ sec: 60 }, 20), 5000);          // capped
-  assert.match(candlesUrl('https://x', 'EUR_USD', h4, 20), /granularity=H4&count=130&price=M$/);
+  assert.deepEqual(candlesQuery(h4, 20), { granularity: 'H4', count: 130, price: 'M' });
 });
 
 test('candles become bars stamped at their OPEN, ascending, with the forming one flagged not dropped', () => {

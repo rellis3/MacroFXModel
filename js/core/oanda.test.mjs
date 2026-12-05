@@ -11,6 +11,8 @@ await ok('readOf: candles with granularity, pricing with its instruments, nothin
   assert.deepEqual(readOf(C), { kind: 'candles', instrument: 'EUR_USD', gran: 'M1' });
   assert.deepEqual(readOf(P), { kind: 'pricing', instrument: 'EUR_USD,XAU_USD', gran: null });
   assert.equal(readOf('https://api-fxtrade.oanda.com/v3/accounts/001-1/orders'), null);
+  assert.equal(readOf('https://api-fxtrade.oanda.com/v3/instruments/EUR_USD/positionBook').kind, 'positionBook');
+  assert.equal(readOf('https://api-fxtrade.oanda.com/v3/accounts/001-1/instruments').kind, 'instruments');
   assert.equal(readOf('https://api-fxtrade.oanda.com/v3/accounts/001-1/trades/5/close'), null);
   assert.equal(readOf('https://example.com/v3/instruments/EUR_USD/candles'), null);
 });
@@ -41,5 +43,44 @@ await ok('the log counts by status, kind and instrument; never the key or the ac
   assert.deepEqual(s.byKind, { 'candles M1': 3, pricing: 1 });
   assert.equal(s.byInstrument.EUR_USD.pulls, 4); assert.equal(s.byInstrument.XAU_USD.pulls, 1);
   assert.ok(!JSON.stringify(s).includes('SECRET') && !JSON.stringify(s).includes('Bearer'));
+});
+// ── the price service ──
+import { candles, pricing, oandaBase, queryOf } from './oanda.js';
+const CS = [{ time: '2026-12-05T10:00:00Z', complete: true, mid: { o: '1', h: '2', l: '0.5', c: '1.5' } }];
+const counting = () => { const f = async (url, init) => { f.calls.push({ url, init }); await new Promise(r => setTimeout(r, 5)); return { status: 200, ok: true, json: async () => ({ candles: CS, prices: [{ instrument: 'EUR_USD' }] }) }; }; f.calls = []; return f; };
+process.env.OANDA_KEY = 'K'; process.env.OANDA_ACCOUNT_ID = 'ACC'; delete process.env.OANDA_ENV;
+await ok('the host follows OANDA_ENV; the query keeps the caller order and encodes values', () => {
+  assert.equal(oandaBase(), 'https://api-fxtrade.oanda.com');
+  process.env.OANDA_ENV = 'practice'; assert.equal(oandaBase(), 'https://api-fxpractice.oanda.com'); delete process.env.OANDA_ENV;
+  assert.equal(queryOf({ granularity: 'M1', price: 'M', from: '2026-12-05T10:00:00.000Z', count: 3, to: null }), 'granularity=M1&price=M&from=2026-12-05T10%3A00%3A00.000Z&count=3');
+});
+await ok('candles: the same URL and key the hand-built sites sent; OANDA\'s array back', async () => {
+  _resetStats(); const f = counting();
+  const c = await candles('EUR_USD', { granularity: 'M5', count: 2000, price: 'M' }, { timeoutMs: 12_000, fetchImpl: f });
+  assert.equal(f.calls[0].url, 'https://api-fxtrade.oanda.com/v3/instruments/EUR_USD/candles?granularity=M5&count=2000&price=M');
+  assert.equal(f.calls[0].init.headers.Authorization, 'Bearer K'); assert.ok(f.calls[0].init.signal);
+  assert.deepEqual(c, CS);
+});
+await ok('identical requests at the same moment share one pull; maxAgeMs reads the shared cache; 0 always pulls', async () => {
+  _resetStats(); const f = counting(), q = { granularity: 'M5', count: 2000, price: 'M' };
+  await Promise.all([candles('XAU_USD', q, { fetchImpl: f }), candles('XAU_USD', q, { fetchImpl: f }), candles('XAU_USD', q, { fetchImpl: f })]);
+  assert.equal(f.calls.length, 1);
+  await candles('XAU_USD', q, { fetchImpl: f, maxAgeMs: 60_000 }); assert.equal(f.calls.length, 1);
+  await candles('XAU_USD', q, { fetchImpl: f }); assert.equal(f.calls.length, 2);
+});
+await ok('a non-2xx throws with its status; a missing key throws before any request', async () => {
+  _resetStats();
+  await assert.rejects(candles('EUR_USD', { granularity: 'D' }, { fetchImpl: fake(404) }), e => e.status === 404);
+  const said = async () => ({ status: 403, ok: false, text: async () => 'not allowed' });
+  await assert.rejects(candles('EUR_USD', { granularity: 'D' }, { fetchImpl: said, label: (st, b) => `OANDA ${st}: ${b}` }), e => e.message === 'OANDA 403: not allowed' && e.body === 'not allowed');
+  const f = counting(); delete process.env.OANDA_KEY;
+  await assert.rejects(candles('EUR_USD', { granularity: 'D' }, { fetchImpl: f }), /OANDA_KEY/); assert.equal(f.calls.length, 0);
+  process.env.OANDA_KEY = 'K';
+});
+await ok('pricing: one call for the list, the account in the path, OANDA\'s prices back', async () => {
+  _resetStats(); const f = counting();
+  const p = await pricing(['EUR_USD', 'XAU_USD'], { fetchImpl: f });
+  assert.equal(f.calls[0].url, 'https://api-fxtrade.oanda.com/v3/accounts/ACC/pricing?instruments=EUR_USD%2CXAU_USD');
+  assert.equal(p[0].instrument, 'EUR_USD');
 });
 console.log(`${n} passed`);

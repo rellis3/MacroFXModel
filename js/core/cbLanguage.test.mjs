@@ -53,12 +53,6 @@ assert.equal(core.stale, true); assert.match(core.staleWhy, /ECB 2026-10-29/);
 assert.deepEqual(M.scorecardStance(core), { USD: { score: 0.35, meetingDate: '2026-10-28', regime: 'NEUTRAL', aiRegime: 'MIXED' } });
 assert.deepEqual(Object.keys(M.statementsOf(core.data.banks)), ['USD']);
 
-// compare: agree on the same numbers, differ when the old way reads another
-const cmp = M.compare({ core, scorecard: { USD: { score: 0.35, meetingDate: '2026-10-28' } }, board: { banks: [{ id: 'fomc', status: 'read', read: { score: 0.35 }, change: { delta: -0.35 } }] },
-  drift: { banks: { Fed: { statement: { score: 0.45 }, drift: 0.4 } } }, now: NOW });
-assert.equal(cmp.summary.differ, 1);
-assert.equal(cmp.rows.find(r => r.verdict === 'differ').way, 'speech-drift');
-assert.equal(cmp.context.backfilled, 1);                              // the 10-28 statement (scored 19 days late); the minutes were scored the next day
 console.log('cbLanguage core: ok');
 
 // the quant check (js/core/quality.js): a statement scored before it was published is withheld (bank status 'withheld'); an out-of-range score likewise

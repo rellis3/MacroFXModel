@@ -15,13 +15,8 @@
  * Anchor open = open price of first H1 bar on that London date.
  */
 
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); host from OANDA_ENV (production sets it)
 import { computeForecast } from './volForecast.js';
-
-const OANDA_ENV  = process.env.OANDA_ENV || 'practice';
-const OANDA_BASE = OANDA_ENV === 'practice'
-  ? 'https://api-fxpractice.oanda.com'
-  : 'https://api-fxtrade.oanda.com';
 
 function _oandaKey() {
   const k = process.env.OANDA_KEY;
@@ -99,22 +94,15 @@ function _median(arr) {
 // ── Oanda fetch ───────────────────────────────────────────────────────────────
 
 async function _fetchChunk(sym, gran, from, count = 5000) {
-  const url = new URL(`${OANDA_BASE}/v3/instruments/${sym}/candles`);
-  url.searchParams.set('granularity', gran);
-  url.searchParams.set('count', String(count));
-  url.searchParams.set('price', 'M');
-  url.searchParams.set('from', from.toISOString().replace(/\.\d+Z$/, '.000000000Z'));
+  const q = { granularity: gran, count: String(count), price: 'M', from: from.toISOString().replace(/\.\d+Z$/, '.000000000Z') };
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await oandaRead(url.toString(), {
-        headers: { Authorization: `Bearer ${_oandaKey()}` },
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (res.status === 404 || res.status === 422) return [];
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      return (data.candles ?? []).filter(c => c.complete !== false && c.mid).map(c => ({
+      _oandaKey();
+      let cs;
+      try { cs = await oandaCandlesRaw(sym, q, { timeoutMs: 30_000, label: 'HTTP' }); }
+      catch (e) { if (e.status === 404 || e.status === 422) return []; throw e; }
+      return cs.filter(c => c.complete !== false && c.mid).map(c => ({
         time:  c.time,
         open:  parseFloat(c.mid.o),
         high:  parseFloat(c.mid.h),

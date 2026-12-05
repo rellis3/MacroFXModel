@@ -6,13 +6,14 @@
 // days live in process memory and rebuild after a redeploy. The live ladder is never modified.
 //
 //   GET /api/stress-shadow   today's conditions + shadow factors, and the forward scorecard since RULE.start
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { RULE, inputsAsOf, conditions, isMonthEnd, factorFor, shadowLadder, scoreRow, scorecard } from './stressShadowCore.js';
 import { classOf } from './drawdownShadowCore.js';
 import { auditUsable } from './harShadowCore.js';
 import { flattenLadder } from './forecastLadder.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
 import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -24,24 +25,17 @@ function bizDates(from, to) {
   while (d <= end && out.length < MAX_DAYS) { if (![0, 6].includes(d.getUTCDay())) out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
   return out;
 }
-const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com');
 
 async function spxDaily() {
   if (!process.env.OANDA_KEY) throw new Error('no OANDA_KEY');
-  const url = `${oandaBase()}/v3/instruments/SPX500_USD/candles?granularity=D&price=M&count=150`;
-  const res = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`OANDA D SPX500 HTTP ${res.status}`);
   // OANDA stamps a daily candle at its open; it closes one day later
-  return ((await res.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000) + 86400, c: +c.mid.c }));
+  return (await oandaCandlesRaw('SPX500_USD', { granularity: 'D', price: 'M', count: 150 }, { timeoutMs: 20_000, label: 'OANDA D SPX500 HTTP' })).filter(c => c.complete && c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000) + 86400, c: +c.mid.c }));
 }
 
 // Yahoo daily bars are stamped at the US open, so the UTC date is the trading date; the bar for today is still forming
 // and is dropped by inputsAsOf (date < session date only).
 async function yahooDaily(sym) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=6mo`;
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`Yahoo ${sym} HTTP ${r.status}`);
-  const res = (await r.json())?.chart?.result?.[0];
+  const res = (await yahooChart(sym, 'interval=1d&range=6mo', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: `Yahoo ${sym} HTTP` }))?.chart?.result?.[0];
   const ts = res?.timestamp ?? [], cl = res?.indicators?.quote?.[0]?.close ?? [];
   const out = ts.map((t, i) => ({ date: new Date(t * 1000).toISOString().slice(0, 10), value: cl[i] })).filter(x => Number.isFinite(x.value));
   if (!out.length) throw new Error(`Yahoo ${sym}: no closes`);

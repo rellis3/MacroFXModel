@@ -1,6 +1,6 @@
 // node js/core/yield2y.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, rowOf, compare, check } from './yield2y.js';
+import { coreStore, rowOf } from './yield2y.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');   // a Wednesday
@@ -46,34 +46,6 @@ assert.equal(coreStore({ generatedAt: '2026-12-02T05:30:00Z', byCcy: { USD: stor
 assert.equal(coreStore(null, now).ok, false);
 assert.deepEqual(checkEnvelope(coreStore(null, now)), []);
 
-// checks (levels compared in bp)
-assert.equal(check('USD', 'level', 'w', 4.84, 4.86, { scale: 100 }).verdict, 'agree');
-assert.equal(check('USD', 'level', 'w', 4.84, 4.90, { scale: 100 }).diff, 6);
-assert.equal(check('USD', 'x', 'w', 10, null).verdict, 'old-missing');
-assert.equal(check('USD', 'x', 'w', null, null), null);
-
-const cmp = compare({ core, now,
-  y2: { byCcy: store.byCcy, week: { USD: { ok: true, weekBp: 21, level: 4.84, date: '2026-12-01' } } },
-  gy: { rows: [{ ccy: 'USD', y2: 4.84, asOf: '2026-12-01' }, { ccy: 'EUR', y2: 3.0, asOf: '2026-12-01' }, { ccy: 'GBP', y2: 4.86, asOf: '2026-12-01', note: '5y' }] },
-  gys: { series: { USD: { y2: usd }, EUR: { y2: ser([3, 3, 3, 3, 3, 3, 3, 3]) } } },
-  g10: { rows: [{ ccy: 'USD', short: { tenor: '2y', value: 4.74, date: '2026-11-30' } }, { ccy: 'NZD', short: null, note: 'no New Zealand yields' }] },
-  yc: { byCcy: { USD: { latestShort: 4.68, shortDate: '2026-11-01' } } },
-  rb: { tenors: [{ k: '2y', level: 4.84, asOf: '2026-12-01', chg1d: 10, chg5d: 19 }] } });
-const get = (way, m, c = 'USD') => cmp.rows.find(r => r.way === way && r.measure === m && r.ccy === c);
-assert.equal(get('y2-route', '5-day change').verdict, 'agree');
-assert.equal(get('gy-board', 'level').verdict, 'agree');
-assert.equal(get('gy-series', 'level, same date').diff, 0);
-assert.equal(get('gy-series', '5-day change, same end date').other, 21);
-assert.equal(get('g10-archive', 'level').diff, -10);
-assert.match(get('g10-archive', 'level').note, /different dates/);
-assert.equal(get('g10-archive', 'level', 'NZD'), undefined);       // neither side has a number: no row
-assert.equal(get('yield-curve', 'level').verdict, 'differ');
-assert.equal(get('rates-board', '5-day change').diff, -2);
-assert.equal(get('rates-board', '1-day change').verdict, 'agree');
-assert.equal(get('gy-series', 'level, same date', 'EUR'), undefined);   // the core holds no EUR print, so there is no date to match
-assert.equal(get('gy-board', 'level', 'EUR').verdict, 'core-missing');
-assert.equal(cmp.summary.checks, cmp.rows.length);
-assert.equal(cmp.byWay['yield-curve'].differ, 1);
 console.log('yield2y core: ok');
 
 // the quant check (js/core/quality.js): every row stamped; an impossible level is withheld; a repeated date with two values is withheld; a big day only warns

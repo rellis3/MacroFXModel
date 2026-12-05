@@ -9,6 +9,8 @@
 //   loadTrainedParams()                         — loads params + macro from KV
 
 import * as kv from './kv.js';
+import { candles as oandaCandlesRaw } from './js/core/oanda.js';   // the one OANDA price service (core layer 0)
+import { fredFetch } from './js/core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
 import { HMM_V2_CONFIG, extractFeatures, computeMacroContext } from './hmm5m-v2.js';
 
 const K               = 4;
@@ -42,18 +44,9 @@ function lseK(vals) {
 // ── OANDA bar fetcher ──────────────────────────────────────────────────────────
 
 async function fetchTrainingBars(sym, oandaKey, oandaEnv, count = 5000) {
-  const instrument = sym.replace('/', '_');
-  const base = (oandaEnv || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
+  // oandaKey / oandaEnv: the server passes process.env's own values, which the price service reads
   try {
-    const r = await fetch(
-      `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M1&count=${count}&price=M`,
-      { headers: { Authorization: `Bearer ${oandaKey}` }, signal: AbortSignal.timeout(30_000) }
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    return (d.candles ?? [])
+    return (await oandaCandlesRaw(sym.replace('/', '_'), { granularity: 'M1', count, price: 'M' }, { timeoutMs: 30_000 }))
       .filter(c => c.complete !== false && c.mid)
       .map(c => ({ open: c.mid.o, high: c.mid.h, low: c.mid.l, close: c.mid.c }));
   } catch {
@@ -75,7 +68,7 @@ export async function fetchFredMacro(fredKey) {
     const results = await Promise.all(
       Object.entries(seriesMap).map(async ([key, id]) => {
         const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${fredKey}&file_type=json&sort_order=desc&limit=2`;
-        const r   = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+        const r   = await fredFetch(url, { signal: AbortSignal.timeout(10_000) });
         if (!r.ok) return [key, null];
         const d = await r.json();
         // Find first observation with a valid numeric value

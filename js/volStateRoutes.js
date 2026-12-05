@@ -5,7 +5,7 @@
 // candles for the long-run σ series. Writes nothing. The live forecast, ladder and shadows are never modified.
 //
 //   GET /api/vol-state[?sym=NQ]   one vector per forecast instrument for the current forecast session
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { buildVector, hmmHighVolProb } from './volStateVector.js';
 import { classOf } from './drawdownShadowCore.js';
 import { auditUsable } from './harShadowCore.js';
@@ -19,15 +19,11 @@ const TTL_MS = 10 * 60e3;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
 export const londonDate = (ms = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(ms));
 export const midnightOf = date => londonMidnightSec(new Date(`${date}T00:30:00Z`));
-const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com');
 
 /** OANDA mid candles -> [{t (open sec), o, h, l, c, complete}]. */
 export async function oandaCandles(instrument, query, fetchImpl = fetch) {
   if (!process.env.OANDA_KEY) throw new Error('no OANDA_KEY');
-  const r = await oandaRead(`${oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles?price=M&${query}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) }, { fetchImpl });
-  if (!r.ok) throw new Error(`OANDA ${instrument} HTTP ${r.status}`);
-  return ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c, complete: !!c.complete }));
+  return (await oandaCandlesRaw(instrument, { price: 'M', ...Object.fromEntries(new URLSearchParams(query)) }, { timeoutMs: 20_000, label: `OANDA ${instrument} HTTP`, fetchImpl })).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c, complete: !!c.complete }));
 }
 
 function weekdaysBefore(date, n) {

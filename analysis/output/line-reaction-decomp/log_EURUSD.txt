@@ -1,0 +1,27 @@
+EURUSD: 1470 sessions 2021-01-04 -> 2026-12-02, costs (4.999999999988347e-05, 4.999999999988347e-05, 4.999999999988347e-05), tick 4.999999999988347e-05, new-data sessions 68
+check: sessions whose London-minute index length differs from the bars: 0
+  fake 1/20 (0 min)
+  fake 2/20 (0 min)
+  fake 3/20 (0 min)
+  fake 4/20 (0 min)
+  fake 5/20 (0 min)
+  fake 6/20 (0 min)
+  fake 7/20 (0 min)
+  fake 8/20 (0 min)
+  fake 9/20 (0 min)
+  fake 10/20 (0 min)
+  fake 11/20 (0 min)
+  fake 12/20 (0 min)
+  fake 13/20 (0 min)
+  fake 14/20 (0 min)
+  fake 15/20 (0 min)
+  fake 16/20 (0 min)
+  fake 17/20 (0 min)
+  fake 18/20 (0 min)
+  fake 19/20 (0 min)
+  fake 20/20 (0 min)
+ d 0.10s: n 1121 net -0.394 [-0.502,-0.265] gross -0.058 halves -0.409/-0.374 | fake -0.354 p95 -0.242 | hit 0.071 vs no-drift 0.112 (fake excess p95 -0.021) | new -0.650 n 74 | {'G1': False, 'G2': False, 'G3': False} comp False
+ d 0.20s: n 1121 net -0.209 [-0.292,-0.138] gross -0.044 halves -0.196/-0.228 | fake -0.200 p95 -0.143 | hit 0.122 vs no-drift 0.200 (fake excess p95 -0.058) | new -0.079 n 74 | {'G1': False, 'G2': False, 'G3': False} comp False
+ d 0.30s: n 1121 net -0.135 [-0.191,-0.073] gross -0.026 halves -0.100/-0.180 | fake -0.145 p95 -0.112 | hit 0.153 vs no-drift 0.271 (fake excess p95 -0.091) | new -0.109 n 74 | {'G1': False, 'G2': False, 'G3': False} comp False
+ goes (scored): {'vwap': 0.16057091882247992, 'outer': 0.49687778768956287, 'neither': 0.34255129348795715} | fake {'vwap': 0.1816326530612245, 'outer': 0.5115132845591066, 'neither': 0.30685406237966883}
+done in 0 min

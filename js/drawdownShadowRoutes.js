@@ -5,7 +5,7 @@
 // days live in process memory and rebuild after a redeploy. The live ladder is never modified.
 //
 //   GET /api/drawdown-shadow   today's trigger state + shadow lines, and the forward scorecard since RULE.start
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { RULE, classOf, spx20AsOf, isTrigger, shadowLadder, scoreRow, scorecard } from './drawdownShadowCore.js';
 import { auditUsable } from './harShadowCore.js';
 import { flattenLadder } from './forecastLadder.js';
@@ -22,15 +22,11 @@ function bizDates(from, to) {
   while (d <= end && out.length < MAX_DAYS) { if (![0, 6].includes(d.getUTCDay())) out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
   return out;
 }
-const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com');
 
 async function spxDaily() {
   if (!process.env.OANDA_KEY) throw new Error('no OANDA_KEY');
-  const url = `${oandaBase()}/v3/instruments/SPX500_USD/candles?granularity=D&price=M&count=120`;
-  const res = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`OANDA D SPX500 HTTP ${res.status}`);
   // OANDA stamps a daily candle at its open; it closes one day later
-  return ((await res.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000) + 86400, c: +c.mid.c }));
+  return (await oandaCandlesRaw('SPX500_USD', { granularity: 'D', price: 'M', count: 120 }, { timeoutMs: 20_000, label: 'OANDA D SPX500 HTTP' })).filter(c => c.complete && c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000) + 86400, c: +c.mid.c }));
 }
 
 export function createDrawdownShadow({ kv, log = console }) {

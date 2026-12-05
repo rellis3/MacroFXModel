@@ -41,7 +41,6 @@ every push after yours fails as well.
    - `js/infoMap.js` `EXCLUDED_PAGES`: a new research page
    - `js/deskSnapshot.js` `FULL_EXCLUDED`: a new /api route not in the snapshot
    - `js/dataFeeds.js`: a new external host the server fetches from (a feed's `hosts`)
-   - `js/biasEngineV2.test.mjs` A14: a new file that mentions Bias Engine V2
    - `js/commandHub.js`, `js/terminal/tabRegistry.js`, `js/serviceFlags.js`: new pages, tabs and services
 3. Don't push with `--no-verify` to get past a red guard. The run fails in CI anyway, along with every push after it.
 

@@ -11,16 +11,18 @@ ROOT = Path(__file__).resolve().parents[2]
 AO = ROOT / 'analysis' / 'output'
 DEEP, BONDS, S1M = AO / 'stir_1m_deep', AO / 'stir_1m_bonds', AO / 'stir_1m'
 OFFS = list(range(-30, 241))                       # minutes from the release
-KEYS = ['sofr', 'eur', 'spr', 'zt', 'zn', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei']
-ASSETS = ['sofr', 'eur', 'zt', 'zn', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei']      # the ones measured directly (the line is built from sofr and eur)
+KEYS = ['sofr', 'eur', 'spr', 'zt', 'zn', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei', 'audusd', 'usdcad', 'nzdusd']
+ASSETS = ['sofr', 'eur', 'zt', 'zn', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei', 'audusd', 'usdcad', 'nzdusd']      # the ones measured directly (the line is built from sofr and eur)
 LABEL = {'sofr': 'SOFR Sep26 leg (bp)', 'eur': 'Euribor Mar27 leg (bp)', 'spr': 'SOFR - Euribor line (bp)', 'zt': 'US 2y note future (%)', 'zn': 'US 10y note future (%)', 'dx': 'Dollar index future (%)', 'nq': 'Nasdaq (%)',
          'eurusd': 'EUR/USD (%)', 'gbpusd': 'GBP/USD (%)', 'usdjpy': 'USD/JPY (%)', 'gold': 'Gold (%)', 'es': 'S&P 500 (%)', 'vix': 'VIX (points)', 'vxn': 'VXN (points)',
-         'gilt': 'UK 10y gilt (%)', 'bund': 'German 10y Bund (%)', 'ftse': 'FTSE 100 (%)', 'dax': 'DAX (%)', 'nikkei': 'Nikkei 225 (%)'}
-UNIT = {'sofr': 'bp', 'eur': 'bp', 'spr': 'bp', 'zt': '%', 'zn': '%', 'dx': '%', 'nq': '%', 'eurusd': '%', 'gbpusd': '%', 'usdjpy': '%', 'gold': '%', 'es': '%', 'vix': 'pt', 'vxn': 'pt', 'gilt': '%', 'bund': '%', 'ftse': '%', 'dax': '%', 'nikkei': '%'}
+         'gilt': 'UK 10y gilt (%)', 'bund': 'German 10y Bund (%)', 'ftse': 'FTSE 100 (%)', 'dax': 'DAX (%)', 'nikkei': 'Nikkei 225 (%)',
+         'audusd': 'AUD/USD (%)', 'usdcad': 'USD/CAD (%)', 'nzdusd': 'NZD/USD (%)'}
+UNIT = {'sofr': 'bp', 'eur': 'bp', 'spr': 'bp', 'zt': '%', 'zn': '%', 'dx': '%', 'nq': '%', 'eurusd': '%', 'gbpusd': '%', 'usdjpy': '%', 'gold': '%', 'es': '%', 'vix': 'pt', 'vxn': 'pt', 'gilt': '%', 'bund': '%', 'ftse': '%', 'dax': '%', 'nikkei': '%', 'audusd': '%', 'usdcad': '%', 'nzdusd': '%'}
 # rates direction: +1 means "a rise in the number is a rise in rates / hawkish". Bond futures are PRICES, so price down = yields up.
 RATES_SIGN = {'sofr': 1, 'eur': 1, 'spr': 1, 'zt': -1, 'zn': -1, 'gilt': -1, 'bund': -1}
 # the market whose largest 1-minute move is used for the clock check, by family (the SOFR leg for the US releases)
-JUMP_ON = {'ECB': 'eur', 'BOE': 'gilt', 'BOJ': 'usdjpy', 'UKFISCAL': 'gilt', 'REFUNDING': 'zn'}
+JUMP_ON = {'ECB': 'eur', 'BOE': 'gilt', 'BOJ': 'usdjpy', 'UKFISCAL': 'gilt', 'REFUNDING': 'zn',
+           'GBJOBS': 'gbpusd', 'CAJOBS': 'usdcad', 'AUJOBS': 'audusd', 'NZJOBS': 'nzdusd'}      # the jobs reports (2026-12-05): the home currency
 
 
 def _rd(p, cols=('time', 'close')):
@@ -83,6 +85,10 @@ def load_sources():
         'eurusd': Src('eurusd', [('oanda_cfd', _rd_ba('eurusd'))] + _chain([DEEP / 'CME_6EZ6.parquet', *_next('6E', '6EZ6')]), logp),
         'gbpusd': Src('gbpusd', [('oanda_cfd', _rd_ba('gbpusd'))] + _chain([DEEP / 'CME_6BZ6.parquet', *_next('6B', '6BZ6')]), logp),
         'usdjpy': Src('usdjpy', [('oanda_cfd', _rd_ba('usdjpy'))] + [(n, _inv(x)) for n, x in _chain([DEEP / 'CME_6JZ6.parquet', *_next('6J', '6JZ6')])], logp),        # the yen future is USD per JPY: invert to USD/JPY
+        # the commodity-bloc pairs for the CA / AU / NZ jobs reports (2026-12-05): the OANDA archive, then the futures (6A and 6N are USD per unit, as quoted; 6C is USD per CAD: inverted)
+        'audusd': Src('audusd', [('oanda_cfd', _rd_ba('audusd'))] + _chain([DEEP / 'CME_6AZ6.parquet', DEEP / 'CME_6AH7.parquet', *_next('6A', '6AH7')]), logp),
+        'nzdusd': Src('nzdusd', [('oanda_cfd', _rd_ba('nzdusd'))] + _chain([DEEP / 'CME_6NZ6.parquet', DEEP / 'CME_6NH7.parquet', *_next('6N', '6NH7')]), logp),
+        'usdcad': Src('usdcad', [('oanda_cfd', _rd_ba('usdcad'))] + [(n, _inv(x)) for n, x in _chain([DEEP / 'CME_6CZ6.parquet', DEEP / 'CME_6CH7.parquet', *_next('6C', '6CH7')])], logp),
         'gold': Src('gold', [('oanda_cfd', _rd_ba('gold'))] + _chain([DEEP / 'COMEX_GCZ6.parquet', *_next('GC', 'GCZ6')]), logp),
         'es': Src('es', [('oanda_cfd', _rd_ba('spx'))] + _chain([DEEP / 'CME_ESZ6.parquet', *_next('ES', 'ESZ6')]), logp),
         'vix': Src('vix', _chain([DEEP / 'CBOE_VIX.parquet']), ident),

@@ -10,7 +10,7 @@
  * the vol-forecast scheduler already uses.
  */
 
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); host from OANDA_ENV (production sets it)
 import fs   from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -27,10 +27,6 @@ export { SESSIONS, _londonParts };
 const __dirname  = path.dirname(fileURLToPath(import.meta.url));
 const OUTFILE    = path.join(__dirname, '..', 'VolRangeForecaster', 'data', 'session_stats.json');
 
-const OANDA_ENV  = process.env.OANDA_ENV || 'practice';
-const OANDA_BASE = OANDA_ENV === 'practice'
-  ? 'https://api-fxpractice.oanda.com'
-  : 'https://api-fxtrade.oanda.com';
 
 const BARS_PER_REQUEST = 5000;
 const DEFAULT_YEARS    = 5;
@@ -78,23 +74,15 @@ function _oandaKey() {
 }
 
 async function _fetchChunk(instrument, fromDate) {
-  const url = new URL(`${OANDA_BASE}/v3/instruments/${instrument}/candles`);
-  url.searchParams.set('granularity', 'H1');
-  url.searchParams.set('count',       String(BARS_PER_REQUEST));
-  url.searchParams.set('price',       'M');
-  url.searchParams.set('from',        fromDate.toISOString().replace(/\.\d+Z$/, '.000000000Z'));
+  const q = { granularity: 'H1', count: String(BARS_PER_REQUEST), price: 'M', from: fromDate.toISOString().replace(/\.\d+Z$/, '.000000000Z') };
 
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const res = await oandaRead(url.toString(), {
-        headers: { Authorization: `Bearer ${_oandaKey()}` },
-        signal:  AbortSignal.timeout(30_000),
-      });
-      if (res.status === 404 || res.status === 422) return [];
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-
-      const data = await res.json();
-      return (data.candles ?? [])
+      _oandaKey();
+      let cs;
+      try { cs = await oandaCandlesRaw(instrument, q, { timeoutMs: 30_000, label: (st, b) => `HTTP ${st}: ${b}` }); }
+      catch (e) { if (e.status === 404 || e.status === 422) return []; throw e; }
+      return cs
         .filter(c => c.complete !== false && c.mid)
         .map(c => ({
           open:  parseFloat(c.mid.o),

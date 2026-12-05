@@ -8,14 +8,16 @@
 // 403s bursts — memory project_macro_feed_health).
 
 import { FLOW_SERIES } from './flowChain.js';
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); key and host from process.env, as the caller passed
 import { fredFetch } from './core/fred.js';
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { parseBubaCsv, parseMofCsv, parseBoeCsv } from './intlYields.js';
+import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
 const UA = { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' };
-const text = async (url, ms = 60_000) => { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
 const json = async (url, opts = {}, ms = 60_000) => { const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// FRED through the one door (js/core/fred.js, core layer 0): the same request, timeout, headers and error message as text()/json() above
+// FRED through the one door (js/core/fred.js, core layer 0): the same request, timeout, headers and error message as json() above
 const fredText = async (url, ms = 60_000) => { const r = await fredFetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
 const fredJson = async (url, opts = {}, ms = 60_000) => { const r = await fredFetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 
@@ -28,22 +30,21 @@ async function fred(id, from, key) {
   return t.trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.').map(([date, v]) => ({ date, value: +v }));
 }
 async function ecb(key, from) {
-  const t = await text(`https://data-api.ecb.europa.eu/service/data/${key}?format=csvdata&startPeriod=${from}`);
+  const t = await statFetch(URLS.ecb(key, `startPeriod=${from}`), { timeoutMs: 60_000 });
   const rows = t.trim().split('\n'), h = rows[0].split(','), di = h.indexOf('TIME_PERIOD'), vi = h.indexOf('OBS_VALUE');
   return rows.slice(1).map(l => l.split(',')).map(c => ({ date: c[di], value: +c[vi] })).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o.date) && Number.isFinite(o.value));
 }
-const buba = code => text(`https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.${code}.R.A.A._Z._Z.A?format=csv&lang=en`).then(parseBubaCsv);
+const buba = code => statFetch(URLS.buba(code), { timeoutMs: 60_000 }).then(parseBubaCsv);
 let _mofAll = null;
 async function mof(tenor) {
-  const base = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
-  _mofAll ??= Promise.all([text(base + 'historical/jgbcme_all.csv', 90_000), text(base + 'jgbcme.csv')]);
-  const [all, cur] = await _mofAll;
+  _mofAll ??= jgbFiles({ timeoutMs: 60_000 });
+  const { all, cur } = await _mofAll;
   const m = new Map(); for (const o of [...parseMofCsv(all, tenor), ...parseMofCsv(cur, tenor)]) m.set(o.date, o.value);
   return [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value }));
 }
 const boe = (code, from) => {
   const d = new Date(from); const mon = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()];
-  return text(`https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/${mon}/${d.getUTCFullYear()}&Dateto=now&SeriesCodes=${code}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`).then(parseBoeCsv);
+  return statFetch(URLS.boeIadb(code, `01/${mon}/${d.getUTCFullYear()}`), { timeoutMs: 60_000 }).then(parseBoeCsv);
 };
 
 // OANDA daily mid candles, paged. Date = the session the 17:00 NY close ends (21:00/22:00 UTC → next date),
@@ -51,8 +52,7 @@ const boe = (code, from) => {
 async function oandaD1(instrument, from, { key, base }) {
   const out = []; let cursor = `${from}T00:00:00.000000000Z`;
   for (let page = 0; page < 12; page++) {
-    const d = await json(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&from=${encodeURIComponent(cursor)}&count=4500&price=M`, { headers: { Authorization: `Bearer ${key}` } });
-    const cs = (d.candles ?? []).filter(c => c.complete !== false && c.mid);
+    const cs = (await oandaCandlesRaw(instrument, { granularity: 'D', from: cursor, count: 4500, price: 'M' }, { timeoutMs: 60_000, label: `${new URL(base).host} HTTP` })).filter(c => c.complete !== false && c.mid);
     for (const c of cs) {
       const t = new Date(c.time); if (t.getUTCHours() >= 20) t.setUTCDate(t.getUTCDate() + 1);
       out.push({ date: t.toISOString().slice(0, 10), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c });
@@ -64,7 +64,7 @@ async function oandaD1(instrument, from, { key, base }) {
 }
 async function yahooD1(ticker, from) {
   const p1 = Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), p2 = Math.floor(Date.now() / 1000);
-  const d = await json(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=${p1}&period2=${p2}&interval=1d`, { headers: UA });
+  const d = await yahooChart(ticker, `period1=${p1}&period2=${p2}&interval=1d`, { headers: UA, timeoutMs: 60_000 });
   const r = d?.chart?.result?.[0], q = r?.indicators?.quote?.[0], ts = r?.timestamp;
   if (!ts || !q) throw new Error(`yahoo ${ticker}: no series`);
   return ts.map((t, k) => ({ date: new Date(t * 1000).toISOString().slice(0, 10), o: q.open[k], h: q.high[k], l: q.low[k], c: q.close[k] }))

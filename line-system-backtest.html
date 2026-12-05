@@ -152,6 +152,9 @@ svg text{font:11px var(--mono);fill:var(--text2)}
     <h3>Target: Jordan's VWAP line, fixed at the fill vs moving with the day, and where VWAP resets</h3>
     <div class="scroll" id="vwapTargets"></div>
     <p class="note">Avg R per trade out of sample, after costs (90% day-block interval). "Midnight" = VWAP reset at 00:00 London (what every other number on this page uses); "Futures open" = reset at the 18:00 New York Globex open. The two VWAPs differ by a median 0.02–0.04 σ, so the results barely move. Verdict: NULL on all three markets — no target choice turns the system positive in both halves.</p>
+    <h3>No template: fade each line straight to VWAP with a fixed stop (2023 → latest)</h3>
+    <div class="scroll" id="reactTable"></div>
+    <p class="note">First touch of each of Jordan's 8 lines: enter at the line, target VWAP at the touch, stop 0.10 / 0.20 / 0.30σ beyond, flat 22:00. No poke, retest or chase. "Where it goes" (no stop): VWAP first / next line out first / neither by 22:00. Verdict: NULL on all three. Price does not return to VWAP more from real lines than from shuffled ones; it more often stalls between the line and the next one. <a href="analysis/output/line-reaction-decomp/RESULTS.md">results</a></p>
     <h3>Wider stop: rolling 75th / 90th percentile of MAE instead of the median (2023–26)</h3>
     <div class="scroll" id="pctTable"></div>
     <p class="note">Jordan's setup with only the stop changed: P50 = rolling median MAE per line (today), P75 / P90 = the rolling 75th / 90th percentile, JF = Jordan's fixed stops (GC 75, NQ 150, 6E 24 ticks; descriptive). Net = after costs, gross = before. Verdict: NULL on all three. On gold and Nasdaq the median stop is best; on EUR/USD a wider stop loses less but gross R is about 0. <a href="analysis/output/line-system-mae-pct-stop/RESULTS.md">results</a></p>
@@ -236,7 +239,7 @@ async function init() {
   [['gFill', 'fill', 0], ['gStop', 'stop', 1], ['gTarget', 'target', 2]].forEach(([id, dim, n]) => { $(id).innerHTML = (dim === 'stop' ? '<option value="own" selected>Each market\'s own tested window (gold 2m, Nasdaq 2m, EUR/USD 1m)</option>' : '') + g[dim].map(([k, l]) => `<option value="${k}" ${k === def[n] && dim !== 'stop' ? 'selected' : ''}>${l}</option>`).join(''); });
   $('gBias').checked = def[3] === 'b1'; $('vwapF').checked = def[4] === 'f1';
   $('fMonth').innerHTML += Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</option>`).join('');
-  wire(); renderHow(); renderResearch(); renderPick(); renderPct(); await loadTrades();
+  wire(); renderHow(); renderResearch(); renderPick(); renderPct(); renderReact(); await loadTrades();
 }
 async function loadTrades() {
   const v = comboKey(); D.trades = [];
@@ -392,6 +395,24 @@ function renderResearch() {
     let h = '<table><tr><th>Target</th>' + M.map(([, l]) => `<th>${l}: midnight</th><th>${l}: futures open</th>`).join('') + '</tr>';
     for (const [k, l] of A) h += `<tr><td>${l}</td>` + R.map(([lo, gl]) => cell(lo && lo.cells[k]) + cell(gl && gl.cells[k])).join('') + '</tr>';
     $('vwapTargets').innerHTML = h + '</table>';
+  });
+}
+function renderReact() {
+  const M = [['GOLD', 'Gold'], ['NQ', 'Nasdaq'], ['EURUSD', 'EUR/USD']];
+  Promise.all(M.map(([s]) => getJSON(`analysis/output/line-reaction-decomp/results_${s}.json`).catch(() => null))).then(R => {
+    if (!R.some(Boolean)) return;
+    const NEW = 'new 2026-08-22 -> 2026-12-02';
+    let h = '<table><tr><th>Stop</th>' + M.map(([, l]) => `<th>${l}: net (gross) [90%]</th><th>${l}: fake p95 · new data</th>`).join('') + '</tr>';
+    for (const k of ['0.10', '0.20', '0.30']) {
+      h += `<tr><td>${k}σ</td>` + R.map(r => {
+        const c = r && r.cells[k]; if (!c) return '<td>–</td><td>–</td>';
+        const nw = c.by_period[NEW];
+        return `<td class="${cls(c.net)}">${fs(c.net, 3)} <span class="note">(${fs(c.gross, 3)}) [${fs(c.ci[0], 2)}, ${fs(c.ci[1], 2)}] n ${c.n}</span></td><td>${fs(c.fake_p95, 3)} · <span class="${cls(nw.net)}">${fs(nw.net, 3)}</span> <span class="note">n ${nw.n}</span></td>`;
+      }).join('') + '</tr>';
+    }
+    const pc = v => Math.round(100 * v) + '%';
+    h += '<tr><td>Where it goes: real (fake)</td>' + R.map(r => { if (!r) return '<td colspan="2">–</td>'; const g = r.goes['scored 2023 -> 2026-12-02'], f = r.goes_fake_scored; return `<td colspan="2">VWAP ${pc(g.vwap)} (${pc(f.vwap)}) · next line ${pc(g.outer)} (${pc(f.outer)}) · neither ${pc(g.neither)} (${pc(f.neither)})</td>`; }).join('') + '</tr>';
+    $('reactTable').innerHTML = h + '</table>';
   });
 }
 function renderPct() {

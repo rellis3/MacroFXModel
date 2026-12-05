@@ -49,9 +49,6 @@ export async function readMpt(kv, { kvSafe = false } = {}) {
 }
 export const STALE_H = 50;   // the laptop futures pull runs once a day: older than this it has missed one (weekends excepted; the age is always shown)
 export const HORIZONS = { m3: 92, m6: 183, m12: 366 };   // days
-export const TOL_BP = 5, TOL_STEP_BP = 5;                 // agreement bands for the comparison (a 25bp step is the unit, so 5bp = a 20% chance)
-export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
-export const LANE_CAL = { USD: 'fomc', EUR: 'ecb', GBP: 'boe', JPY: 'boj', CHF: 'snb', CAD: 'boc', AUD: 'rba', NZD: 'rbnz' };
 
 const DAY = 86400000, fin = Number.isFinite, num = v => (v == null || v === '' ? NaN : Number(v));
 const iso = t => new Date(t).toISOString().slice(0, 10);
@@ -116,85 +113,4 @@ export function qualityOf(bank, now) {
     cums.length ? Q.inRange('cum', Math.max(...cums), { soft: [0, 300], hard: [0, 1000], unit: 'bp' }) : null,
     fin(bank.m12?.w1Bp) ? Q.inRange('week', Math.abs(bank.m12.w1Bp), { soft: [0, 75], unit: 'bp' }) : null,
   ]);
-}
-
-// ── the comparison: every other way the terminal computes the same numbers, against the core ──────────────────────────────────────────────────────────
-/** Who reads each old way today: the products that switch when the core is adopted. Kept by hand; checked against the code on 2026-12-02.
- *  2026-12-03: the switched readers moved out (they read the core now); what is left still reads the old way. */
-export const WAYS = {
-  'cbx-rung': { label: 'Futures rung nearest the horizon (/api/cb-expectations m3 / m12)', file: 'js/cbExpectations.js',
-    readers: [] },   // switched 2026-12-03: Taylor board market column, Desk Pack cb-expectations, Helix podcast path/m12 facts + weekly look-back, statements board ~6m column, futures card, Overview map priced layer (m3 / m6 / m12, mapCbx)
-  'cbx-week6': { label: 'Week change of the 6-month rung (/api/cb-expectations m6.weekBp)', file: 'js/cbExpectations.js',
-    readers: ['Bias engine V1 and V2 policy driver (server.js inputs.policy): FROZEN, a forward-scored record, not switched'] },
-  'cbx-path': { label: 'ECB / BoE / BoJ meeting solve (/api/cb-expectations path)', file: 'js/cbMeetingPath.js',
-    readers: [] },   // switched 2026-12-03: Jarvis lanes (lanesFromCore), futures card meeting rows (cbPathHtml), Helix podcast path facts
-  'fed-zq': { label: 'Fed per FOMC meeting, second fed funds pull (/api/fed-path zq, KV zq_path_v1)', file: 'js/fedPathZq.js',
-    readers: ['Fed path to yields join: the 1D and 20D windows only (the core keeps a week change, no 1- or 28-day strip)'] },   // switched 2026-12-03: Rates and policy board Fed rows (ratesBoardHtml via fpWithCore), Jarvis USD lane, fed-path.html per-meeting panel + week curve, Desk Pack fed-path zq, the join's path / 5D / horizons / proxy
-  'boe-ois': { label: 'Bank of England OIS path (/api/cb-path/boe)', file: 'js/boePath.js',
-    readers: [] },   // not a duplicate: /api/cb-path/boe is the Bank's own OIS curve, the core's BoE source; its page is that source's view (2026-12-03)   // switched 2026-12-03: Jarvis GBP lane
-  'jarvis-lanes': { label: 'Jarvis rate paths lanes (ratePathsCore buildLanes)', file: 'js/terminal/ratePathsCore.js',
-    readers: [] },   // switched 2026-12-03: the RATE PATHS hologram, script and Helix cue draw ratePathsCore.lanesFromCore
-};
-
-/** One check: the core's number against another way's. */
-export function check(ccy, measure, way, core, other, { tol = TOL_BP, note = null } = {}) {
-  const c = num(core), o = num(other);
-  if (!fin(c) && !fin(o)) return null;
-  const diff = fin(c) && fin(o) ? r1(o - c) : null;
-  const verdict = diff == null ? (fin(c) ? 'old-missing' : 'core-missing') : Math.abs(diff) <= tol ? 'agree' : 'differ';
-  return { ccy, measure, way, core: r1(c), other: r1(o), diff, verdict, note };
-}
-
-/** The meeting nearest to (and not before) the core's next meeting in a list of {date, stepBp}. */
-const sameMeeting = (rows, date) => (rows ?? []).find(r => String(r.date).slice(0, 10) === String(date).slice(0, 10)) ?? null;
-
-/**
- * Every check for every bank.
- *   core   coreStore(...)        cbx  /api/cb-expectations body      fed  /api/fed-path body      boe  /api/cb-path/boe body
- *   lanes  ratePathsCore.buildLanes(...) output
- * -> { rows: [check], byWay: { way: { agree, differ, missing } }, summary }
- */
-export function compare({ core, cbx = null, fed = null, boe = null, lanes = null, now = Date.now() } = {}) {
-  const rows = [], push = r => { if (r) rows.push(r); };
-  const asOfNote = (a, b) => (a && b && String(a).slice(0, 10) !== String(b).slice(0, 10) ? `different as-of: core ${String(a).slice(0, 10)}, old ${String(b).slice(0, 10)}` : null);
-  for (const ccy of CCYS) {
-    const k = core?.data?.banks?.[ccy]; if (!k) continue;
-    const cAsOf = k.source?.asOf ?? null;
-    // B: the rung nearest 3 and 12 months (cbExpectations.at: nearest contract month, within two months)
-    const xb = cbx?.banks?.[ccy];
-    if (xb) {
-      const n = xb.kind === 'bill' ? 'bill strip: read against the front contract, not the policy rate' : 'one contract month, not the meetings inside the horizon';
-      push(check(ccy, 'priced by ~3 months', 'cbx-rung', k.m3?.bp, xb.m3?.bp, { note: n }));
-      push(check(ccy, 'priced by ~12 months', 'cbx-rung', k.m12?.bp, xb.m12?.bp, { note: n }));
-      push(check(ccy, 'week change, ~6 months', 'cbx-week6', k.m6?.w1Bp, xb.m6?.weekBp, { note: 'the bias engine reads this one' }));
-      // C: the meeting solve, next meeting step
-      const pm = sameMeeting((xb.path?.meetings ?? []).map(m => ({ date: m.date, stepBp: m.stepBp })), k.next?.date);
-      if (xb.path) push(check(ccy, 'next meeting step', 'cbx-path', k.next?.stepBp, pm?.stepBp, { tol: TOL_STEP_BP, note: pm ? null : 'the solve has no row for the core\'s next meeting' }));
-    }
-    // D: the Fed from the second fed funds pull
-    if (ccy === 'USD' && Array.isArray(fed?.zq?.meetings)) {
-      const zr = fed.zq.meetings.map(r => ({ date: r.meeting, stepBp: num(r.moveBp), cumBp: fin(num(r.rAfter)) && fin(num(fed.zq.meetings[0]?.rBefore)) ? (num(r.rAfter) - num(fed.zq.meetings[0].rBefore)) * 100 : NaN }));
-      const nx = sameMeeting(zr, k.next?.date), m12d = k.m12?.date ? sameMeeting(zr, k.m12.date) : null, note = asOfNote(cAsOf, fed.zq.asOf) ?? 'a second fed funds futures pull (zq_path_v1), not the IBKR strip the core reads';
-      push(check(ccy, 'next meeting step', 'fed-zq', k.next?.stepBp, nx?.stepBp, { tol: TOL_STEP_BP, note }));
-      push(check(ccy, 'priced by ~12 months', 'fed-zq', k.m12?.bp, m12d?.cumBp, { note }));
-    }
-    // E: the BoE path (the core uses it for the BoE, so these should agree exactly)
-    if (ccy === 'GBP' && boe?.ok && Array.isArray(boe.meetings)) {
-      const nx = sameMeeting(boe.meetings, k.next?.date), m12d = k.m12?.date ? sameMeeting(boe.meetings, k.m12.date) : null;
-      push(check(ccy, 'next meeting step', 'boe-ois', k.next?.stepBp, nx?.stepBp, { tol: TOL_STEP_BP }));
-      push(check(ccy, 'priced by ~12 months', 'boe-ois', k.m12?.bp, m12d?.cumBp, { note: 'the BoE path measures against its own Bank Rate series; the core against /api/policy-rates' }));
-    }
-    // F: Jarvis lanes
-    const ln = (lanes?.lanes ?? []).find(l => l?.ccy === ccy);
-    if (ln) {
-      const nx = sameMeeting(ln.meetings, k.next?.date), m12d = k.m12?.date ? sameMeeting(ln.meetings, k.m12.date) : null, note = ln.src ? `Jarvis reads: ${ln.src}` : null;
-      push(check(ccy, 'next meeting step', 'jarvis-lanes', k.next?.stepBp, nx?.stepBp, { tol: TOL_STEP_BP, note }));
-      push(check(ccy, 'priced by ~12 months', 'jarvis-lanes', k.m12?.bp, m12d?.cumBp, { note }));
-    }
-  }
-  const byWay = {};
-  for (const r of rows) { const w = (byWay[r.way] ??= { agree: 0, differ: 0, missing: 0 }); if (r.verdict === 'agree') w.agree++; else if (r.verdict === 'differ') w.differ++; else w.missing++; }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), tolBp: TOL_BP, rows, byWay, ways: WAYS,
-    summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
 }

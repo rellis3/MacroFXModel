@@ -27,8 +27,10 @@
 //                    aren't covered — no rate-differential equivalent exists for them)
 
 import * as kv from './kv.js';
+import { candles as oandaCandlesRaw, pricing as oandaPricing } from './js/core/oanda.js';   // the one OANDA price service (core layer 0)
 import { fitHMM, hmmSignalScore, compute30mSwingRegime } from './hmm.js';
 import { readSeries as readFredSeries, readDash as readFredDash } from './js/core/macroSeries.js';
+import { fredFetch } from './js/core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
 import { gradeEntry } from './js/trade-grade.js';
 import { detectConfluencesCore, mergeCrossSessionConfs } from './js/confluence-core.js';
 import { pipSize as regPipSize, priceDigits as regPriceDigits } from './js/instrumentRegistry.js';
@@ -129,22 +131,8 @@ function convertBars(candles) {
     }));
 }
 
-function oandaBase() {
-  return (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
-
 async function fetchOandaBars(sym, granularity, count) {
-  const instrument = sym.replace('/', '_');
-  const url = `${oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles?count=${count}&granularity=${granularity}&price=M`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`OANDA ${sym} ${granularity}: ${r.status}`);
-  const d = await r.json();
-  return convertBars(d.candles || []);
+  return convertBars(await oandaCandlesRaw(sym.replace('/', '_'), { count, granularity, price: 'M' }, { timeoutMs: 20_000, label: `OANDA ${sym} ${granularity}:` }));
   // Bars are returned OLDEST-FIRST (ascending time) from OANDA REST API
 }
 
@@ -154,7 +142,7 @@ async function fetchFredLatest(seriesId) {
   if (!process.env.FRED_KEY) return null;
   try {
     const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${process.env.FRED_KEY}&file_type=json&sort_order=desc&limit=2`;
-    const r = await fetch(url);
+    const r = await fredFetch(url);
     if (!r.ok) return null;
     const d = await r.json();
     const obs = (d.observations ?? []).filter(o => o.value !== '.' && o.value !== 'NA');
@@ -424,28 +412,14 @@ function computeServerSignalScore(direction, sym, hmmData, rbias, emaRsiResult, 
 
 async function fetchCurrentPrice(sym) {
   const instrument = sym.replace('/', '_');
-  const auth = { Authorization: `Bearer ${process.env.OANDA_KEY}` };
   if (process.env.OANDA_ACCOUNT_ID) {
     try {
-      const r = await fetch(
-        `${oandaBase()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(instrument)}`,
-        { headers: auth }
-      );
-      if (r.ok) {
-        const d = await r.json();
-        const p = d.prices?.[0];
-        if (p?.bids?.[0] && p?.asks?.[0]) return (parseFloat(p.bids[0].price) + parseFloat(p.asks[0].price)) / 2;
-      }
+      const p = (await oandaPricing(instrument))[0];
+      if (p?.bids?.[0] && p?.asks?.[0]) return (parseFloat(p.bids[0].price) + parseFloat(p.asks[0].price)) / 2;
     } catch {}
   }
   try {
-    const r = await fetch(
-      `${oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles?count=2&granularity=M1&price=M`,
-      { headers: auth }
-    );
-    if (!r.ok) return null;
-    const d   = await r.json();
-    const last = d.candles?.slice(-1)[0];
+    const last = (await oandaCandlesRaw(instrument, { count: 2, granularity: 'M1', price: 'M' })).slice(-1)[0];
     return last?.mid?.c ? parseFloat(last.mid.c) : null;
   } catch { return null; }
 }

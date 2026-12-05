@@ -5251,6 +5251,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'NAS100', 'EURUSD'],
   },
   {
+    id: 'line-reaction-decomp', domain: 'volatility', verdict: 'null', date: '2026-12-05', doc: 'forge/LINE_REACTION_DECOMP_PREREG.md', also: ['analysis/output/line-reaction-decomp/RESULTS.md', 'line-system-backtest.html'],
+    claim: "With Jordan's trade template stripped away, fading the first touch of each of his 8 lines straight to VWAP (fixed stop 0.10/0.20/0.30 sigma, flat 22:00) makes money after costs on GC, NQ and 6E in 2023 -> 2026-12-02, beats shuffled lines and is positive in both halves",
+    result: "NULL on all 9 cells. Net (gross) at 0.10 sigma: GC +0.064 (+0.192) [-0.108, +0.227] n 1094, NQ -0.087 (-0.049), 6E -0.394 (-0.058); new data 22 Aug -> 2 Dec negative on every cell. GC beats the fake p95 at every stop but its edge is 65 Asia touches (+1.04R; rest ~0, post-hoc). Price returns to VWAP no more often from real lines than shuffled ones (GC 16% vs 19%); real lines more often end the day stalled between the line and the next (GC 39% vs 34%, NQ 38% vs 29%). Component (race odds vs no-drift, real vs fake) fails everywhere. method: first touch per line per session, minute bars with the stop counted on the touch bar, 20 same-year shuffles, 63-session block bootstrap B 2000, data to 2026-12-02.",
+    use: "Stop building fade trades on Jordan's lines; treat them as where-the-move-stalls context for the level engine. Gold Asia-touch lead needs fresh data before use.",
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
     id: 'oi-gold-magnet-m4', domain: 'positioning', verdict: 'underpowered', date: '2026-11-30', doc: 'forge/OI_GOLD_MAGNET_PREREG.md', also: ['analysis/output/oi-gold-magnet/RESULTS.md', 'analysis/output/oi-gold-magnet/results.json'],
     claim: 'On gold expiry day (and the day before), the session close pins within 0.1 sigma of the gamma peak or max pain more often than distance-matched placebos',
     result: '+5.67pp [-4.04, +16.29] on 54 real sites (79 sessions); first-half estimate not computable (too few placebos per bin). method: Databento CME gold monthly options (OG) 2022-11 to 2026-04, OI from two business days before each session, rebuilt through the live OI Profile build (877 sessions, 07:00-22:00 London on OANDA M1); reach = any M1 bar touches the line 07:00-22:00; expected = placebo sites (lines shifted +-0.25/0.5 sigma) in the same 0.1-sigma signed-distance bin; date-clustered bootstrap B 2000; zero control passed (-0.16pp).',
@@ -5602,6 +5609,7 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },
   'line-system-mae-pct-stop': { n: 'GC 751-819 / NQ 719-770 / 6E 735-768 OOS trades per arm, 20 placebo runs per arm', note: 'CI half-width ~0.10-0.20R; paired vs P50 ~0.07-0.11R' },
   'line-system-target-stop-pick': { n: 'GC 819 / NQ 764 / 6E 781 OOS trades of the picked pair, 20 placebo picks per market', note: 'CI half-width ~0.08-0.16R; paired vs Jordan ~0.12R' },
   'line-system-tick-3mkt': { n: 'GC 819 / NQ 739 / 6E 747 OOS trades 2023-2026.08, 63-session blocks B 2000, 20 placebo runs', note: 'CI half-width ~0.12-0.19R; 6E bias cells 25 trades' },

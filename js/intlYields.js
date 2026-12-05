@@ -10,16 +10,13 @@
  *   de10y  Bundesbank BBSIS ...R10XX  10-year Federal securities same day
  */
 
-const UA = { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' };
+import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 const _num = v => { const x = parseFloat(String(v).replace(',', '.')); return Number.isFinite(x) ? x : null; };
 const _sortDedupe = rows => { const m = new Map(); for (const r of rows) if (r && r.value != null) m.set(r.date, r.value); return [...m].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([date, value]) => ({ date, value })); };
 
-async function _text(url, timeoutMs = 30_000) {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeoutMs) });
-  if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`);
-  return r.text();
-}
+const _text = (url, timeoutMs = 30_000) => statFetch(url, { timeoutMs });
 
 /** BoE IADB CSV: "DATE,IUDMNZC" then "02 Jan 2008,4.4603". */
 export function parseBoeCsv(text) {
@@ -29,8 +26,7 @@ export function parseBoeCsv(text) {
   }));
 }
 export async function fetchGilt10(fromIso = '2008-01-01') {
-  const d = new Date(fromIso); const from = `${String(d.getUTCDate()).padStart(2, '0')}/${Object.keys(MON)[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
-  return parseBoeCsv(await _text(`https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${from}&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`));
+  return parseBoeCsv(await _text(URLS.boeIadb('IUDMNZC', fromIso)));
 }
 
 /** MoF CSV: a title row, then "Date,1Y,2Y,...,10Y,...", rows "2026/9/17,1.581,...". Trailing note rows are skipped. */
@@ -44,11 +40,10 @@ export function parseMofCsv(text, tenor = '10Y') {
   }));
 }
 export async function fetchJgb10({ history = true } = {}) {
-  const base = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
-  const cur = parseMofCsv(await _text(base + 'jgbcme.csv'));
+  const f = await jgbFiles({ history, timeoutMs: 30_000, historyTimeoutMs: 60_000 });
+  const cur = parseMofCsv(f.cur);
   if (!history) return cur;
-  const all = parseMofCsv(await _text(base + 'historical/jgbcme_all.csv', 60_000));
-  return _sortDedupe([...all, ...cur]);
+  return _sortDedupe([...parseMofCsv(f.all), ...cur]);
 }
 
 /** Bundesbank CSV: header rows (name, decimals, ...), then "2026-09-18,3.52," — "." is a missing value. */
@@ -59,7 +54,7 @@ export function parseBubaCsv(text) {
   }));
 }
 export async function fetchBund10() {
-  return parseBubaCsv(await _text('https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en'));
+  return parseBubaCsv(await _text(URLS.buba('R10XX')));
 }
 
 export const INTL_YIELDS = {

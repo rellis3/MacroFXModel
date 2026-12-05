@@ -36,10 +36,10 @@ import { PROVIDERS as AI_PROVIDERS, buildRequest as aiBuildRequest, authHeaders 
          costOf as aiCostOf, TASK_CLASS as AI_TASKS, retryCap as aiRetryCap } from './js/modelRouter.js';
 import { cotFactorSeries, qualifies, COT_FACTOR_UNIVERSE, COT_DATASETS, COT_WINDOW_WEEKS, MIN_WEEKS_QUALIFY } from './js/cotFactorCore.js';
 import { refreshAllPairs } from './levels.js';
-import { fitHMM, hmmSignalScore } from './hmm.js';
+import { fitHMM } from './hmm.js';
 import { travelRead } from './js/travelRead.js';
 import { crossSourceRead } from './js/sourceConflict.js';
-import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/impliedVolCore.js';
+import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
@@ -50,7 +50,7 @@ import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/ma
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
-import { oandaRead as _coreOandaRead, transportStats as _coreOandaStats } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
+import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _pxPricing, oandaBase as _pxBase, book as _pxBook, accountInstruments as _pxAccountInstruments } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
 import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
@@ -112,8 +112,8 @@ import { buildFundamentals as buildEconFundamentals, ECON_UNIVERSE } from './js/
 import { buildCsi, runCsiOverlay, evaluateCsi, creditVega, CSI_DEFAULTS } from './js/creditStressCore.js';
 import { buildCsiInputs } from './js/creditStressEngine.js';
 import { runCarryBasket, financingHaircut, alignSeries as _carryAlignSeries } from './js/carryEngine.js';
-import { combineFactors as _combineFactors, MF_DEFAULTS as _MF_DEFAULTS } from './js/multiFactorEngine.js';
-import { runForecastV2Suite, V2_INSTRUMENTS, HORIZONS as V2_HORIZONS } from './js/volBacktestV2Engine.js';
+import { combineFactors as _combineFactors } from './js/multiFactorEngine.js';
+import { runForecastV2Suite, V2_INSTRUMENTS } from './js/volBacktestV2Engine.js';
 import { runZoneSuite, ZONE_INSTRUMENTS } from './js/macroFxZoneEngine.js';
 import { runDecisionSuite, DECISION_INSTRUMENTS } from './js/macroFxDecisionEngine.js';
 import { runMaxCopierSuite, traceMaxCopierPair, MAXCOPIER_INSTRUMENTS, MAXCOPIER_DEFAULTS, EXIT_MODES as MAXCOPIER_EXIT_MODES } from './js/maxCopierEngine.js';
@@ -124,7 +124,7 @@ import { mountSessionHandoffRoutes, startRunJob as _startSessionHandoffRunJob } 
 import { mountAsiaFibAtlasRoutes, startRunJob as _startAsiaFibAtlasRunJob, asiaLivePlanZones, asiaAllLines, liveCache as _faAsiaLiveCache, liveWarming as _faAsiaLiveWarming, saveAllLiveSnapshots as _faAsiaSaveAllLiveSnapshots } from './js/asiaFibAtlasRoutes.js';
 import { mountBotAuditRoutes } from './js/botAuditRoutes.js';
 import { createPaperRecord } from './js/paperRecordRoutes.js';
-import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle, TOGGLES as _AG_TOGGLES } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
+import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
 import * as _AGR from './js/agentRegistry.js';
 import { createBriefService as _createBriefService } from './js/researchBrief.js';   // the brief translator (one capped model call; KV research_brief_v1)
 import { CATALOGUE as _QT_CATALOGUE } from './js/quickTest.js';
@@ -258,6 +258,9 @@ import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeRelea
 import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
+import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
+import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
+import { statFetch as _osFetch, URLS as _osUrls, HOSTS as _osHosts } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
 import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
@@ -269,14 +272,14 @@ import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from '
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
 import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
-import { createReleasePoller as _createReleasePoller, latestObservationDate as _latestObs, isLate as _releaseIsLate } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
-import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, describeRegime as _describeRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
+import { createReleasePoller as _createReleasePoller } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
+import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
 import { EVIDENCE_AUDIT as _EVIDENCE_AUDIT } from './js/evidenceAudit.js';
 import { DESK_EVIDENCE as _DESK_EVIDENCE, evidenceForPrompt as _evidenceForPrompt, evidenceBrief as _evidenceBrief, lessonSafe as _lessonSafe } from './js/deskEvidence.js';
 import { stripDesk as _stripDesk } from './js/deskStrip.js';
 import { normaliseTheoryLabPath } from './js/theoryLabUrl.js';
 import { buildEodReviewPrompt } from './js/eodReview.js';
-import { scoreRelease as _scoreRelease, claimTally as _claimTally, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
+import { scoreRelease as _scoreRelease, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
 // the equity half of the board, summarised server-side for today.html (see /api/wider-market)
 import { scanBoard as _msScanBoard, scanLinks as _msScanLinks, boardFreshness as _msBoardFreshness, THRESHOLDS as _msTHRESHOLDS } from './js/marketScan.js';
 import { marketState as _mtMarketState, sectorBoard as _mtSectorBoard } from './js/marketState.js';
@@ -303,9 +306,9 @@ import { expectations as _cbExpect } from './js/cbExpectations.js';   // what th
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
-import { NEWS_SOURCES as _NW_SOURCES, POLL_MIN as _NW_POLL_MIN, backoff as _nwBackoff, dueSources as _nwDue, allowAlert as _nwAllowAlert, breakingCandidates as _nwBreaking, breakingMessage as _nwBreakingMsg } from './js/newsOps.js';
+import { NEWS_SOURCES as _NW_SOURCES, POLL_MIN as _NW_POLL_MIN, backoff as _nwBackoff, dueSources as _nwDue, breakingCandidates as _nwBreaking } from './js/newsOps.js';
 import { parseRegistry as _rkParseRegistry, rulesReport as _rkReport } from './js/rulesKeeper.js';   // agent 20
-import { RESEARCHERS as _RP_RESEARCHERS, WEB_SOURCES as _RP_WEB, parseFeed as _rpParseFeed, feedItems as _rpFeedItems, webDigest as _rpWebDigest, validateProposals as _rpValidate, applyFeedback as _rpApplyFeedback, feedbackBrief as _rpFeedbackBrief, buildList as _rpBuildList, mergeLibrary as _rpMerge, validateCard as _rpValidateCard, cardPrereg as _rpPrereg, slug as _rpSlug, lifecycle as _rpLifecycle, setLink as _rpSetLink, outcomesBrief as _rpOutcomes, scorecard as _rpScorecard, validateReply as _rpValidateReply, applyRevision as _rpApplyRevision, threadText as _rpThreadText } from './js/researchPod.js';   // Phases 23-25
+import { RESEARCHERS as _RP_RESEARCHERS, WEB_SOURCES as _RP_WEB, feedItems as _rpFeedItems, webDigest as _rpWebDigest, validateProposals as _rpValidate, applyFeedback as _rpApplyFeedback, feedbackBrief as _rpFeedbackBrief, buildList as _rpBuildList, mergeLibrary as _rpMerge, validateCard as _rpValidateCard, cardPrereg as _rpPrereg, slug as _rpSlug, lifecycle as _rpLifecycle, setLink as _rpSetLink, outcomesBrief as _rpOutcomes, scorecard as _rpScorecard, validateReply as _rpValidateReply, applyRevision as _rpApplyRevision, threadText as _rpThreadText } from './js/researchPod.js';   // Phases 23-25
 import * as _RCS from './js/researchCase.js';   // research cases: one per question to the pod, in a loop with the Head of Research
 import * as _RHUB from './js/researchHub.js';   // research hub: the loop map, the drop box queue, the shared read route
 import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown as a conversation at a table (guests, bench, short remarks)
@@ -387,12 +390,12 @@ import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseRel
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
 import { parquetRead as gliParquetRead, parquetMetadataAsync as gliParquetMeta } from 'hyparquet';
-import { runFullAsiaRangeBacktest, runAsiaRangeBacktest, ASIA_INSTRUMENTS } from './js/asiaRangeEngine.js';
+import { runFullAsiaRangeBacktest, ASIA_INSTRUMENTS } from './js/asiaRangeEngine.js';
 import { runRangeExtBacktest, summarizeRangeExt, RANGE_EXT_INSTRUMENTS } from './js/rangeExtEngine.js';
 import { runOvernightHoldBacktest, DEFAULT_RULESET as OH_DEFAULT_RULESET, DEFAULT_ACCOUNT_SIZE as OH_DEFAULT_ACCOUNT_SIZE } from './js/overnightHoldEngine.js';
 import { bucketM1IntoSessions as _bucketM1IntoSessions } from './js/forecastAnalyser.js';
 import { recordsForPair, touchesForPair, extractTouches, runPerLine, costForPair, runRigor, runSensitivity, deflatedSharpe, eRatioByCell, runExitAB, runHeldPosition, runBadLevelScan, runZoneWalk, runConfluenceFilter, runVolSizing } from './js/rangeLineAnalyser.js';
-import { runLiquidityAB, runLiquidityABSuite } from './js/liquidityBacktestEngine.js';
+import { runLiquidityAB } from './js/liquidityBacktestEngine.js';
 import { pipSize as _pipSize, instrument, oandaSymbol, resolveKey } from './js/instrumentRegistry.js';
 import { buildLiveVsBacktestReport, countMotifCandidates as _countMotifCandidates, normPair as _normPair } from './js/motifLiveVsBacktest.js';
 import { refreshRangeLineBotPlan } from './js/rangeLineBotProducer.js';
@@ -430,7 +433,7 @@ import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummar
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
 import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
-import { refreshAllPairsV2, checkV2AlertsNow, loadV2Creds, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
+import { refreshAllPairsV2, checkV2AlertsNow, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
 import { DEFAULT_V2_ALERT_CFG } from './js/alertV2Core.js';
 import { evaluatePair as evaluateVolLevelPair, ALERT_LEVEL_KEYS as VOL_LEVEL_KEYS, dispersionContext as volDispersionContext, wtZone as volWtZone } from './js/volLevelAlertCore.js';
@@ -490,9 +493,11 @@ import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET 
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
 import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
 import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
-import { biasEngine as _bsBiasEngine, biasEngineV2 as _bsBiasEngineV2, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
-import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION, AI_PROMPT_VERSION as _DBP_PROMPT } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
-import { buildV2Record as _bev2Build, CONFIG as _BEV2_CONFIG, CONFIG_HASH as _BEV2_CONFIG_HASH, V2_VERSION as _BEV2_VERSION, SPEC_VERSION as _BEV2_SPEC, VARIANTS as _BEV2_VARIANTS, canonicalJson as _bev2Canon, sha256 as _bev2Sha } from './js/biasEngineV2.js';   // Bias Engine V2, shadow only (plans/BIAS_ENGINE_V2_SPEC.md); no production consumer reads it
+import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
+import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
+// Bias Engine V2's frozen identity, as its stored records carry it (the engine and its compute were removed 2026-12-05; V2 was off
+// from 2026-12-04, owner: three biases is too many). Served by GET /api/bias-engine-v2?index=1 and /compare unchanged.
+const _BEV2_META = { version: 'bias-engine-v2-shadow', spec: '1.1', configHash: '2a9a89046f9b0f60021ed3f7189aa26e88a2b77399131142ca9b756ce4e9a5ad', forwardStart: '2026-11-23' };
 import { slotsFor as _rcSlots, dueSlot as _rcDue, stateFor as _rcState, invalidationHit as _rcInvalid, reactionOf as _rcReaction, systemUpdate as _rcUpdate, needsAi as _rcNeedsAi, buildRecheckPack as _rcPack, RECHECK_SYSTEM_PROMPT as _RC_SYSTEM, recheckPromptOf as _rcPrompt, slotRow as _rcRow, slotRecord as _rcRecord, recheckCalls as _rcCalls, timeline as _rcTimeline, RECHECK_VERSION as _RC_VERSION, RECHECK_PROMPT_VERSION as _RC_PROMPT, SLOT_WINDOW_MS as _RC_WINDOW } from './js/deskBiasRecheck.js';   // Desk Bias Process intraday rechecks
 import { headToHead as _h2hRun, processCalls as _h2hProcessCalls, ledgerCalls as _h2hLedgerCalls, engineV2Calls as _h2hEngineV2Calls, callOutcome as _h2hOutcome, H2H_VERSION as _H2H_VERSION } from './js/deskBiasH2H.js';   // the Desk Bias Process head to head (GET /api/desk-bias-process/h2h)
 import { weeklyReview as _dbpWeeklyReview } from './js/terminal/deskBiasProcessView.js';   // its weekly review of wrong calls (pure)
@@ -504,7 +509,7 @@ import { buildHedgePlanText as _hpText, orderStates as _hpStates, HEDGE_BLOCK as
 import { cmeBookContracts as _cmeBook, priceDigits as _priceDigits } from './js/hedgingBooks.js';
 import { buildOiProfile, buildProfileText, shiftProfilePrices, chunkText } from './js/oiProfile.js';   // OI Profile indicator export   // CME listed book → hedging contracts (FX, US30)
 import compression from 'compression';
-import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesUrl as _dbCandlesUrl, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
+import { tfOf as _dbTfOf, clampDays as _dbClampDays, candlesQuery as _dbCandlesQuery, shapeCandles as _dbShape, describeBars as _dbDescribe } from './js/deskBarsCore.js';
 import { egressMiddleware, egressSnapshot, egressPersist, noteBytes as _egressNoteBytes } from './js/egressMeter.js';
 import { spreadProfileInit, spreadProfileSample, spreadProfileFlush, spreadProfileReport, MOTIF_UNIVERSE as _SPREAD_UNIVERSE } from './js/spreadProfile.js';
 import { loadM1Resampled as _loadM1ForAB } from './js/weeklyVolBacktestEngine.js';
@@ -528,7 +533,7 @@ import { runFullMacroDirection, MACRO_DIR_DEFAULTS } from './js/macroDirectionEn
 import { runFullRangeLevelEdge, RANGE_LEVEL_DEFAULTS } from './js/rangeLevelEdgeEngine.js';
 import { runFullYieldSpread, runYieldSpreadSweep, computeYieldSpreadSignals, YIELD_SPREAD_DEFAULTS } from './js/yieldSpreadEngine.js';
 import { runMultiSpreadSleeve, runSpreadSweep, SPREAD_TYPES as _SPREAD_TYPES, SPREAD_DEFS as _SPREAD_DEFS } from './js/multiSpreadEngine.js';
-import { refreshYieldSpreadPlan, YIELD_SPREAD_BOT_DEFAULTS } from './js/yieldSpreadProducer.js';
+import { refreshYieldSpreadPlan } from './js/yieldSpreadProducer.js';
 import { buildConfluenceZoneText, computeZonesForInstrument } from './js/confluenceZoneExport.js';
 import { runFullBacktest as runNasdaqBacktest, loadDailyDataset as loadNasdaqDataset } from './js/nasdaqBacktest.js';
 import { computePerformanceReport as computeNasdaqPerformanceReport, monteCarloBootstrap as nasdaqMonteCarloBootstrap, walkForwardStability as nasdaqWalkForwardStability, outOfSampleSplit as nasdaqOutOfSampleSplit } from './js/nasdaqPerformance.js';
@@ -544,9 +549,7 @@ import { runV2Backtest } from './js/cogStateEngine.js';
 import { loadHistoricalCogDataset } from './js/cogHistoricalDataLoader.js';
 import { runCogV3 } from './js/cogV3Engine.js';
 import { serviceEnabled, servicesSnapshot, SERVICES } from './js/serviceFlags.js';
-import { dayKey as _svcDayKey, emptyStore as _svcEmptyStore, normalizeStore as _svcNormalizeStore,
-         mergeDeltas as _svcMergeDeltas, rollup as _svcRollup, pendingDeltas as _svcPendingDeltas,
-         DEFAULT_KEEP_DAYS as _SVC_KEEP_DAYS } from './js/serviceStats.js';
+import { emptyStore as _svcEmptyStore, normalizeStore as _svcNormalizeStore, mergeDeltas as _svcMergeDeltas, rollup as _svcRollup, pendingDeltas as _svcPendingDeltas, DEFAULT_KEEP_DAYS as _SVC_KEEP_DAYS } from './js/serviceStats.js';
 import { runQmrV2 } from './js/qmrV2Engine.js';
 import { checkOISignals } from './cog-replication/engine/oiSignalCheck.js';
 import { computeG1 as computeCogG1, computeG2 as computeCogG2, computeG3 as computeCogG3, combine as combineCogGates } from './cog-replication/engine/cogShadow.js';
@@ -1572,23 +1575,14 @@ async function reloadLevels() {
 // Called at the start of every monitorTick so price is never more than ~3s stale.
 // Falls back to per-pair M1 candle for any pair not returned by the pricing endpoint.
 async function fetchAllPrices(pairs) {
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-  const auth = { Authorization: `Bearer ${process.env.OANDA_KEY}` };
   const now  = Date.now();
 
   if (process.env.OANDA_ACCOUNT_ID) {
     try {
-      const instruments = pairs.map(s => s.replace('/', '_')).join('%2C');
-      const r = await _coreOandaRead(
-        `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${instruments}`,
-        { headers: auth, signal: AbortSignal.timeout(8_000) }
-      );
-      if (r.ok) {
-        const d = await r.json();
+      const prices = await _pxPricing(pairs.map(s => s.replace('/', '_')), { timeoutMs: 8_000 }).catch(() => null);
+      if (prices) {
         const fetched = new Set();
-        for (const p of (d.prices ?? [])) {
+        for (const p of prices) {
           if (p.bids?.[0] && p.asks?.[0]) {
             const sym      = p.instrument.replace('_', '/');
             const bid      = parseFloat(p.bids[0].price);
@@ -1602,7 +1596,7 @@ async function fetchAllPrices(pairs) {
         }
         // Per-pair M1 fallback for any pair the endpoint didn't return
         for (const sym of pairs) {
-          if (!fetched.has(sym)) await fetchPriceFallback(sym, base, auth, now);
+          if (!fetched.has(sym)) await fetchPriceFallback(sym, now);
         }
         return;
       }
@@ -1610,19 +1604,13 @@ async function fetchAllPrices(pairs) {
   }
 
   // No account ID — fetch each pair individually via M1 candle
-  for (const sym of pairs) await fetchPriceFallback(sym, base, auth, now);
+  for (const sym of pairs) await fetchPriceFallback(sym, now);
 }
 
-async function fetchPriceFallback(sym, base, auth, now) {
+async function fetchPriceFallback(sym, now) {
   try {
-    const instrument = sym.replace('/', '_');
-    const r = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?count=2&granularity=M1&price=M`,
-      { headers: auth, signal: AbortSignal.timeout(8_000) }
-    );
-    if (!r.ok) return;
-    const d     = await r.json();
-    const last  = d.candles?.slice(-1)[0];
+    const cs    = await _pxCandles(sym.replace('/', '_'), { count: 2, granularity: 'M1', price: 'M' }, { timeoutMs: 8_000 });
+    const last  = cs.slice(-1)[0];
     const price = last?.mid?.c ? parseFloat(last.mid.c) : null;
     if (price != null) state.prices[sym] = { price, at: now };
   } catch {}
@@ -1643,25 +1631,16 @@ async function tickPrice(displaySym, oandaSym) {
   const cached = state.prices[displaySym];
   if (cached && Date.now() - cached.at < ZONE_DUEL_TICK_MS) return cached.price;
   if (!process.env.OANDA_KEY) return cached?.price ?? null;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const auth = { Authorization: `Bearer ${process.env.OANDA_KEY}` };
   try {
     if (process.env.OANDA_ACCOUNT_ID) {
-      const r = await _coreOandaRead(
-        `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oandaSym)}`,
-        { headers: auth, signal: AbortSignal.timeout(6_000) });
-      if (r.ok) {
-        const d = await r.json();
-        const p = d.prices?.[0];
-        if (p?.bids?.[0] && p?.asks?.[0]) {
-          const price = (+p.bids[0].price + +p.asks[0].price) / 2;
-          state.prices[displaySym] = { price, at: Date.now() };
-          return price;
-        }
+      const p = (await _pxPricing(oandaSym, { timeoutMs: 6_000 }).catch(e => { if (e.status) return null; throw e; }))?.[0];
+      if (p?.bids?.[0] && p?.asks?.[0]) {
+        const price = (+p.bids[0].price + +p.asks[0].price) / 2;
+        state.prices[displaySym] = { price, at: Date.now() };
+        return price;
       }
     }
-    await fetchPriceFallback(displaySym, base, auth, Date.now());  // M1-candle fallback (existing helper)
+    await fetchPriceFallback(displaySym, Date.now());  // M1-candle fallback (existing helper)
     return state.prices[displaySym]?.price ?? (cached?.price ?? null);
   } catch {
     return cached?.price ?? null;
@@ -1672,33 +1651,16 @@ async function tickPrice(displaySym, oandaSym) {
 const OANDA_ALIAS = { DE30_USD: 'DE30_EUR' };
 async function fetchDailyCandles(sym, count = 60) {
   const instrument = OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_');
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` } }
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    return d.candles?.filter(c => c.complete && c.mid).map(c => parseFloat(c.mid.c)) ?? null;
+    const cs = await _pxCandles(instrument, { granularity: 'D', count, price: 'M' });
+    return cs.filter(c => c.complete && c.mid).map(c => parseFloat(c.mid.c));
   } catch { return null; }
 }
 
 async function fetchHMMBars(sym, count = 300) {
-  const instrument = sym.replace('/', '_');
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M1&count=${count}&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    return (d.candles ?? [])
+    const cs = await _pxCandles(sym.replace('/', '_'), { granularity: 'M1', count, price: 'M' }, { timeoutMs: 10_000 });
+    return cs
       .filter(c => c.complete !== false && c.mid)
       .map(c => ({ open: c.mid.o, high: c.mid.h, low: c.mid.l, close: c.mid.c }));
   } catch { return null; }
@@ -1760,8 +1722,6 @@ function _h4OandaSym(sym) {
 async function fetchH4Bars(sym, years = CORR_YEARS) {
   const osym = _h4OandaSym(sym);
   if (!osym || !process.env.OANDA_KEY) return null;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   const closes = [], timestamps = [];
   let chunkFrom = new Date(Date.now() - years * 365.25 * 86400_000);
   const now = new Date();
@@ -1769,24 +1729,14 @@ async function fetchH4Bars(sym, years = CORR_YEARS) {
     const chunkTo = new Date(Math.min(chunkFrom.getTime() + CORR_CHUNK * 4 * 3600_000, now.getTime()));
     // OANDA rejects requests that include from, to, AND count simultaneously.
     // Use from+to only; chunk size ensures we stay well under the 5000 bar limit.
-    const url = `${base}/v3/instruments/${encodeURIComponent(osym)}/candles`
-      + `?granularity=H4&price=M`
-      + `&from=${chunkFrom.toISOString().slice(0,19)+'Z'}`
-      + `&to=${chunkTo.toISOString().slice(0,19)+'Z'}`;
     try {
-      const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-                                   signal: AbortSignal.timeout(30_000) });
-      if (r.ok) {
-        const d = await r.json();
-        for (const c of (d.candles || []).filter(c => c.mid)) {
-          closes.push(parseFloat(c.mid.c));
-          timestamps.push(new Date(c.time));
-        }
-      } else {
-        const errText = await r.text().catch(() => '');
-        console.warn(`[CORR] OANDA H4 ${sym}: HTTP ${r.status} — ${errText.slice(0,200)}`);
+      const cs = await _pxCandles(osym, { granularity: 'H4', price: 'M', from: chunkFrom.toISOString().slice(0,19)+'Z', to: chunkTo.toISOString().slice(0,19)+'Z' },
+        { timeoutMs: 30_000, label: `OANDA H4 ${sym}: HTTP` });
+      for (const c of cs.filter(c => c.mid)) {
+        closes.push(parseFloat(c.mid.c));
+        timestamps.push(new Date(c.time));
       }
-    } catch (e) { console.warn(`[CORR] H4 chunk ${sym}: ${e.message}`); }
+    } catch (e) { console.warn(e.status ? `[CORR] ${e.message}` : `[CORR] H4 chunk ${sym}: ${e.message}`); }
     chunkFrom = chunkTo;
     await new Promise(r => setTimeout(r, 250)); // polite gap between OANDA requests
   }
@@ -1999,16 +1949,9 @@ function _kalmanStep(kf, pairRet, factorRet) {
 async function fetchH4BarsShort(sym) {
   const osym = _h4OandaSym(sym);
   if (!osym || !process.env.OANDA_KEY) return null;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=H4&price=M&count=${BETA_BAR_COUNT}`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) }
-    );
-    if (!r.ok) return null;
-    const data = await r.json();
-    const closes = (data.candles || [])
+    const cs = await _pxCandles(osym, { granularity: 'H4', price: 'M', count: BETA_BAR_COUNT }, { timeoutMs: 15_000 });
+    const closes = cs
       .filter(c => c.complete !== false)
       .map(c => parseFloat(c.mid?.c))
       .filter(v => isFinite(v) && v > 0);
@@ -2243,10 +2186,6 @@ async function sendVumanchuChart(sym, extraCaption = '') {
     const caption = [vumanchuCaption(bars, opts), extraCaption].filter(Boolean).join('\n');
     return await sendTelegramPhoto(state.tg.token, state.tg.chatId, png, caption);
   } catch (e) { console.error('[VM CHART]', e.message); return false; }
-}
-
-function _gradeColor(grade) {
-  return grade === 'A+' ? '#22c55e' : grade === 'A' ? '#4ade80' : grade === 'B' ? '#f59e0b' : grade === 'C' ? '#94a3b8' : '#ef4444';
 }
 
 function computeGrade(entry, hmmData, swing30m = null) {
@@ -4603,11 +4542,8 @@ app.post('/api/daily-snapshot/plan', async (req, res) => {
 const _SC_MAX_INSTRUMENTS = 6;
 const _scM30Cache = new Map();   // name -> { at, bars }
 async function _scCandles(sym, gran, params) {
-  if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
-  const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${gran}&price=M&${params}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`OANDA ${sym} ${gran} HTTP ${r.status}`);
-  return ((await r.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ time: Date.parse(c.time), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
+  const cs = await _pxCandles(sym, { granularity: gran, price: 'M', ...Object.fromEntries(new URLSearchParams(params)) }, { timeoutMs: 20_000, label: `OANDA ${sym} ${gran} HTTP` });
+  return cs.filter(c => c.complete && c.mid).map(c => ({ time: Date.parse(c.time), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
 }
 async function _scReaction(name, releaseMs) {
   const sym = _scSym(name);
@@ -8157,10 +8093,8 @@ app.get('/api/desk-bars', async (req, res) => {
     let job = _dbInflight.get(key);
     if (!job) {
       job = (async () => {
-        const url = _dbCandlesUrl(_oandaBaseMe(), sym, tf, days);
-        const r = await _coreOandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-        if (!r.ok) throw new Error(`OANDA ${sym} ${tf.gran} HTTP ${r.status}`);
-        const now = Date.now(), bars = _dbShape((await r.json()).candles, now, days), d = _dbDescribe(bars, tf, now);
+        const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
+        const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
         return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
       })().finally(() => _dbInflight.delete(key));
       _dbInflight.set(key, job);
@@ -8860,8 +8794,10 @@ async function _policyRatesNow() {
   const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' };
   const r = await _prRates({
     fred: id => fetchFredObservations(id, new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY),
-    getText: u => fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.text(); }),
-    getJson: u => fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }),
+    getText: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { headers: UA, timeoutMs: 20_000, label: 'HTTP' })
+      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.text(); }),
+    getJson: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { as: 'json', headers: UA, timeoutMs: 20_000, label: 'HTTP' })
+      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }),
     rbnz: () => _dpFetchFeed({ id: 'rbnz-decisions', path: 'rbnz/decisions', timeoutMs: 30_000 }).then(f => f.json),
   });
   // One bank's source failing (the BoJ API returned HTTP 500 once on 2026-11-27) used to blank that bank for the whole 6-hour cache: the Macro
@@ -9127,8 +9063,8 @@ _mbRoute('/api/leading-indicators', 'cli', 24, async () => {
 _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
   const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
   const [rba, bcpi, brent, aud, cad, nok] = await Promise.all([
-    safe('RBA I2', async () => _gbRba(await _gbText('https://www.rba.gov.au/statistics/tables/csv/i2-data.csv'))),
-    safe('BoC BCPI', async () => _yfValet(JSON.parse(await _gbText('https://www.bankofcanada.ca/valet/observations/M.BCPI/json?recent=72')), ['M.BCPI'])['M.BCPI'].map(x => ({ date: x.date.slice(0, 7), value: x.value }))),
+    safe('RBA I2', async () => _gbRba(await _osFetch(_osUrls.rba('i2'), { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 60_000 }))),
+    safe('BoC BCPI', async () => _yfValet(JSON.parse(await _osFetch(_osUrls.valet('M.BCPI', 'recent=72'), { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 60_000 })), ['M.BCPI'])['M.BCPI'].map(x => ({ date: x.date.slice(0, 7), value: x.value }))),
     safe('Brent', async () => _gbMonthly(await _gbD1('BCO_USD', 1500))),
     safe('AUD/USD', async () => _gbMonthly(await _gbD1('AUD_USD', 1500))), safe('USD/CAD', async () => _gbMonthly(await _gbD1('USD_CAD', 1500))), safe('USD/NOK', async () => _gbMonthly(await _gbD1('USD_NOK', 1500)))]);
   const rows = [
@@ -9666,12 +9602,9 @@ app.post('/api/desk-update/run', (req, res) => {
 const _swBooks = new Map();   // date -> compact book; past days only (a re-run can still replace today's)
 let _swCache = null, _swBusy = null;
 async function _swFetchH1(sym, fromMs) {
-  const base = _oandaBaseMe(), out = [];
+  const out = [];
   for (let from = fromMs, pages = 0; pages < 6; pages++) {
-    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) throw new Error(`OANDA H1 ${r.status}`);
-    const cs = ((await r.json()).candles ?? []).filter(c => c.mid);
+    const cs = (await _pxCandles(sym, { granularity: 'H1', price: 'MBA', from: new Date(from).toISOString(), count: 5000 }, { timeoutMs: 20_000, label: 'OANDA H1' })).filter(c => c.mid);
     for (const c of cs) out.push({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c, sp: c.ask && c.bid ? _swR6(+c.ask.o - +c.bid.o) : null });
     if (cs.length < 5000) break;
     from = Date.parse(cs.at(-1).time) + 36e5;
@@ -10031,9 +9964,7 @@ async function _ylOfficial(spec) {
   let rows;
   if (spec.src === 'fred') rows = await _fredCsv(spec.id);
   else {
-    const r = await fetch(`https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.${spec.id}.R.A.A._Z._Z.A?format=csv&lang=en`, { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`Bundesbank ${spec.id} HTTP ${r.status}`);
-    rows = _parseBubaCsv(await r.text());
+    rows = _parseBubaCsv(await _osFetch(_osUrls.buba(spec.id), { timeoutMs: 30_000, label: `Bundesbank ${spec.id} HTTP` }));
   }
   rows = rows.filter(o => o.date >= '2015-01-01');
   _ylDaily.v[k] = rows; return rows;
@@ -10322,26 +10253,17 @@ const _DOF_INST = [
 const _DOF_BT_KEY = { XAU_USD: 'gold', NAS100_USD: 'nq', EUR_USD: 'eurusd' };
 let _dof = { loaded: false, rows: new Map(), lastTick: 0, error: null, running: false, lastWrite: 0, dirty: false, adr: new Map(), bars: new Map() };
 async function _dofCandles(inst, fromMs, count, price = 'BA') {
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=${price}&from=${encodeURIComponent(new Date(fromMs).toISOString())}&count=${count}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-  if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
-  return (await r.json()).candles ?? [];
+  return _pxCandles(inst, { granularity: 'M1', price, from: new Date(fromMs).toISOString(), count }, { timeoutMs: 12_000, label: `OANDA M1 ${inst}` });
 }
 // the last `count` bars that traded before `toMs` (whatever the clock: before a Sunday open these are Friday's)
 async function _dofCandlesBefore(inst, toMs, count) {
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=BA&to=${encodeURIComponent(new Date(toMs).toISOString())}&count=${count}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-  if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
-  return (await r.json()).candles ?? [];
+  return _pxCandles(inst, { granularity: 'M1', price: 'BA', to: new Date(toMs).toISOString(), count }, { timeoutMs: 12_000, label: `OANDA M1 ${inst}` });
 }
 // ADR = median range of the previous 20 sessions (OANDA D mid candles, 17:00 New York; the backtest's Days.adr20)
 async function _dofAdr(inst, anchorMs) {
   const key = `${inst}|${anchorMs}`, hit = _dof.adr.get(key);
   if (hit != null) return hit;
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=D&price=M&count=40&to=${encodeURIComponent(new Date(anchorMs).toISOString())}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-  if (!r.ok) throw new Error(`OANDA D ${inst} ${r.status}`);
-  const d = ((await r.json()).candles ?? []).filter(c => c.mid && c.complete !== false && Date.parse(c.time) < anchorMs - 3600e3);
+  const d = (await _pxCandles(inst, { granularity: 'D', price: 'M', count: 40, to: new Date(anchorMs).toISOString() }, { timeoutMs: 12_000, label: `OANDA D ${inst}` })).filter(c => c.mid && c.complete !== false && Date.parse(c.time) < anchorMs - 3600e3);
   const adr = _dofAdrFrom(d.map(c => +c.mid.h - +c.mid.l));
   if (adr != null) { _dof.adr.set(key, adr); if (_dof.adr.size > 2000) _dof.adr.delete(_dof.adr.keys().next().value); }
   return adr;
@@ -12727,9 +12649,7 @@ async function _serverSnapshotFor(name, sym) {
   let session = null; try { const st = await getSessionStatus(); session = st?.instruments?.[name] ?? null; } catch {}
   let price = null;
   try {
-    const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(sym)}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8000) });
-    if (r.ok) { const d = await r.json(); const p = d.prices?.[0]; if (p?.asks?.[0] && p?.bids?.[0]) price = (+p.asks[0].price + +p.bids[0].price) / 2; }
+    const p = (await _pxPricing(sym, { timeoutMs: 8000 }))[0]; if (p?.asks?.[0] && p?.bids?.[0]) price = (+p.asks[0].price + +p.bids[0].price) / 2;
   } catch {}
   const snap = {
     price, vix: g('vix'), vixPrev: gp('vix'),
@@ -15741,12 +15661,8 @@ async function _buildMacroScorecard() {
 // once a minute anyway.
 const _tapeCache = new Map();
 async function _fetchOandaCandles(instrument, gran, count) {
-  const base = _oandaBaseMe();
-  const align = gran === 'D' ? '&alignmentTimezone=Europe%2FLondon&dailyAlignment=0' : '';
-  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) });
-  if (!r.ok) throw new Error(`OANDA ${gran} ${r.status}`);
-  return ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({
+  const align = gran === 'D' ? { alignmentTimezone: 'Europe/London', dailyAlignment: 0 } : {};
+  return (await _pxCandles(instrument, { granularity: gran, count, price: 'M', ...align }, { timeoutMs: 10_000, label: `OANDA ${gran}` })).filter(c => c.mid).map(c => ({
     time: c.time, complete: c.complete !== false,
     open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
   }));
@@ -15804,11 +15720,7 @@ app.get('/api/tape-speed', async (req, res) => {
 // and keeps it once. 16 requests per 10 minutes is well inside OANDA's limits.
 let _bookHistRunning = false;
 async function _fetchBookSnapshot(instrument) {
-  const base = process.env.OANDA_ENV === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(instrument)}/positionBook`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-  if (!r.ok) throw new Error(`OANDA ${r.status}`);
-  return (await r.json()).positionBook;
+  return _pxBook(instrument, 'positionBook', { timeoutMs: 15_000, label: 'OANDA' });
 }
 // OANDA serves a byte-identical frozen book from Friday 21:00 UTC to Sunday 21:00
 // UTC, with the snapshot time still advancing on the grid. Recording it stores 144
@@ -16196,17 +16108,7 @@ app.get('/api/oi-reachability', async (req, res) => {
     if (!osym) return res.json({ ok: false, error: `no OANDA mapping for ${key}` });
     if (!process.env.OANDA_KEY) return res.json({ ok: false, error: 'OANDA_KEY not configured' });
 
-    const base = (process.env.OANDA_ENV || 'live') === 'practice'
-      ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const cr = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-    if (!cr.ok) return res.json({ ok: false, error: `OANDA ${cr.status}` });
-    const cj = await cr.json();
-    const bars = (cj.candles || []).filter(c => c.complete && c.mid).map(c => ({
-      time: Math.floor(new Date(c.time).getTime() / 1000),
-      open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
-    }));
+    let bars; try { bars = await _m5Bars2000(osym, { timeoutMs: 20_000 }); } catch (e) { if (!e.status) throw e; return res.json({ ok: false, error: e.message }); }
     if (bars.length < 400) return res.json({ ok: false, error: `only ${bars.length} bars` });
 
     const ctx = _fpBuildCtx(bars, {});
@@ -16357,11 +16259,7 @@ app.get('/api/futures-quote', async (req, res) => {
   const oandaSpot = async () => {
     if (!oSym || !process.env.OANDA_KEY || !process.env.OANDA_ACCOUNT_ID) return null;
     try {
-      const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-      const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oSym)}`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
-      if (!r.ok) return null;
-      const d = await r.json(); const p = d.prices?.[0];
+      const p = (await _pxPricing(oSym, { timeoutMs: 6_000 }))[0];
       if (p?.asks?.[0] && p?.bids?.[0]) return { price: (+p.asks[0].price + +p.bids[0].price) / 2, symbol: oSym, source: 'oanda' };
     } catch { /* ignore */ }
     return null;
@@ -16372,12 +16270,8 @@ app.get('/api/futures-quote', async (req, res) => {
   const oandaSpotAt = async (tSec) => {
     if (!oSym || !process.env.OANDA_KEY || !(tSec > 0)) return null;
     try {
-      const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
       const from = new Date((tSec - 120) * 1000).toISOString();
-      const r = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=M1&price=M&count=5&from=${encodeURIComponent(from)}`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
-      if (!r.ok) return null;
-      const c = ((await r.json()).candles || []).find(c => c?.mid?.c && Math.abs(Date.parse(c.time) / 1000 - tSec) < 1);
+      const c = (await _pxCandles(oSym, { granularity: 'M1', price: 'M', count: 5, from }, { timeoutMs: 6_000 })).find(c => c?.mid?.c && Math.abs(Date.parse(c.time) / 1000 - tSec) < 1);
       return c ? +c.mid.c : null;
     } catch { return null; }
   };
@@ -16556,11 +16450,7 @@ app.get('/api/vix-vol-carry-backtest/results', (_req, res) => {
 const ME_RAW_CACHE = { data: null, fetchedAt: null };
 const ME_CACHE_TTL = 22 * 60 * 60 * 1000; // 22h — FRED updates ~once/day
 
-function _oandaBaseMe() {
-  return (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
+const _oandaBaseMe = _pxBase;   // the price service's host (js/core/oanda.js)
 
 // Paginated OANDA D1 fetch from a start date until today (handles >5000 bars).
 // Fresh OANDA M1 over a time window (epoch-second `sinceSec` → now), forward-
@@ -16568,20 +16458,10 @@ function _oandaBaseMe() {
 // close,volume}] — the raw shape packLiveM1 packs. Used by the range-line
 // confluence producer so it runs on CURRENT data, not the stale M1 store.
 async function fetchOandaM1Range(instrument, sinceSec) {
-  const key  = process.env.OANDA_KEY;
-  const base = _oandaBaseMe();
   let from   = new Date(sinceSec * 1000).toISOString();
   const out  = [];
   for (let page = 0; page < 14; page++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=M1&from=${encodeURIComponent(from)}&count=5000&price=M`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}` },
-      signal:  AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) throw new Error(`OANDA ${instrument} M1 HTTP ${r.status}`);
-    const data    = await r.json();
-    const candles = data.candles ?? [];
+    const candles = await _pxCandles(instrument, { granularity: 'M1', from, count: 5000, price: 'M' }, { timeoutMs: 30_000, label: `OANDA ${instrument} M1 HTTP` });
     for (const c of candles) {
       if (c.complete === false || !c.mid) continue;    // skip the forming minute
       out.push({
@@ -16598,21 +16478,11 @@ async function fetchOandaM1Range(instrument, sinceSec) {
 }
 
 async function fetchOandaD1Range(instrument, fromDate) {
-  const key  = process.env.OANDA_KEY;
-  const base = _oandaBaseMe();
   let from = `${fromDate}T00:00:00.000000000Z`;
   const bars = [];
 
   for (let page = 0; page < 10; page++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=D&from=${encodeURIComponent(from)}&count=4500&price=M`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}` },
-      signal:  AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) throw new Error(`OANDA ${instrument} HTTP ${r.status}`);
-    const data   = await r.json();
-    const candles = (data.candles ?? []).filter(c => c.complete !== false && c.mid);
+    const candles = (await _pxCandles(instrument, { granularity: 'D', from, count: 4500, price: 'M' }, { timeoutMs: 30_000, label: `OANDA ${instrument} HTTP` })).filter(c => c.complete !== false && c.mid);
     for (const c of candles) {
       const t = new Date(c.time);
       if (t.getUTCHours() >= 20) t.setUTCDate(t.getUTCDate() + 1);
@@ -16633,21 +16503,11 @@ async function fetchOandaD1Range(instrument, fromDate) {
 
 // Paginated OANDA H1 fetch — used by NQ-QMR backtest engine.
 async function fetchOandaH1Range(instrument, fromDate) {
-  const key  = process.env.OANDA_KEY;
-  const base = _oandaBaseMe();
   let from = `${fromDate}T00:00:00.000000000Z`;
   const bars = [];
 
   for (let page = 0; page < 30; page++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=H1&from=${encodeURIComponent(from)}&count=5000&price=M`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}` },
-      signal:  AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) throw new Error(`OANDA H1 ${instrument} HTTP ${r.status}`);
-    const data    = await r.json();
-    const candles = (data.candles ?? []).filter(c => c.complete !== false && c.mid);
+    const candles = (await _pxCandles(instrument, { granularity: 'H1', from, count: 5000, price: 'M' }, { timeoutMs: 30_000, label: `OANDA H1 ${instrument} HTTP` })).filter(c => c.complete !== false && c.mid);
     for (const c of candles) {
       bars.push({
         t: c.time.substring(0, 16), // "2024-01-15T09:00"
@@ -17180,14 +17040,7 @@ function _computeNqQmr(bars, cfg = {}) {
 // Fetch ^VIX from Yahoo Finance v8 chart endpoint
 async function fetchVixYahoo(fromUnix) {
   const toUnix = Math.floor(Date.now() / 1000);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX`
-            + `?interval=1d&period1=${fromUnix}&period2=${toUnix}`;
-  const r = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`VIX Yahoo HTTP ${r.status}`);
-  const json = await r.json();
+  const json = await _yahooChart('^VIX', `interval=1d&period1=${fromUnix}&period2=${toUnix}`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: 'VIX Yahoo HTTP' });
   const result = json?.chart?.result?.[0];
   if (!result) throw new Error('VIX: unexpected Yahoo response');
   const timestamps = result.timestamp ?? [];
@@ -17205,14 +17058,7 @@ async function fetchVixYahoo(fromUnix) {
 // Returns a Map<date, { open, close }>.
 async function fetchYahooOHLC(ticker, fromUnix) {
   const toUnix = Math.floor(Date.now() / 1000);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}`
-            + `?interval=1d&period1=${fromUnix}&period2=${toUnix}`;
-  const r = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`Yahoo ${ticker} HTTP ${r.status}`);
-  const json = await r.json();
+  const json = await _yahooChart(ticker, `interval=1d&period1=${fromUnix}&period2=${toUnix}`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: `Yahoo ${ticker} HTTP` });
   const result = json?.chart?.result?.[0];
   if (!result) throw new Error(`Yahoo ${ticker}: unexpected response`);
   const timestamps = result.timestamp ?? [];
@@ -18243,18 +18089,12 @@ app.get('/api/oanda_ohlc5m', async (req, res) => {
   const cached     = _m5SrvCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < ttl) return res.json(cached.data);
   try {
-    const base = _oandaBaseMe();
     // Daily candles are aligned to London midnight so each bar spans one London day
     // (matches the forecaster's London-midnight anchor and clean YYYY-MM-DD dates).
-    const align = gran === 'D' ? '&alignmentTimezone=Europe%2FLondon&dailyAlignment=0' : '';
-    const url  = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal:  AbortSignal.timeout(20_000),
-    });
-    if (!r.ok) { const t = await r.text().catch(() => 'err'); return res.status(502).json({ error: `OANDA ${r.status}: ${t.slice(0,200)}` }); }
-    const data = await r.json();
-    if (!data.candles) return res.status(502).json({ error: 'No candles returned' });
+    const align = gran === 'D' ? { alignmentTimezone: 'Europe/London', dailyAlignment: 0 } : {};
+    let data;
+    try { data = { candles: await _pxCandles(instrument, { granularity: gran, count, price: 'M', ...align }, { timeoutMs: 20_000 }) }; }
+    catch (e) { if (!e.status) throw e; return res.status(502).json({ error: `OANDA ${e.status}: ${(e.body || 'err').slice(0,200)}` }); }
     // For D, keep today's still-forming bar (incomplete) so the monthly view reaches
     // "now"; for intraday granularities only completed bars are used (the live latest
     // M5 bar is streamed in separately by the chart's rescan loop).
@@ -18297,16 +18137,8 @@ const _vmChartCache = new Map();
 
 async function _fetchVumanchuBars(symbol, gran, count) {
   const instrument = _liqGateOandaSym(symbol.replace('/', '_'));
-  const url = `${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=${gran}&count=${Math.min(4900, count)}&price=M`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`OANDA ${r.status}: ${(await r.text().catch(() => 'err')).slice(0, 160)}`);
-  const d = await r.json();
-  if (!d.candles) throw new Error('No candles returned');
-  return d.candles.filter(c => c.mid && c.complete !== false).map(c => ({
+  const cs = await _pxCandles(instrument, { granularity: gran, count: Math.min(4900, count), price: 'M' }, { timeoutMs: 20_000, label: (st, b) => `OANDA ${st}: ${(b || 'err').slice(0, 160)}` });
+  return cs.filter(c => c.mid && c.complete !== false).map(c => ({
     open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
     volume: c.volume ?? 1,
     t: Math.floor(new Date(c.time).getTime() / 1000),
@@ -19547,10 +19379,9 @@ async function _probeEarliestBarCached(instrument, gran) {
 // granularity (OANDA caps 5000 candles/request → forward-paginate). Returns
 // ascending values in the same London-datetime shape as /api/oanda_ohlc5m.
 async function fetchOandaCandleRange(instrument, gran, fromISO, toISO) {
-  const key = process.env.OANDA_KEY, base = _oandaBaseMe();
   const toMs = Date.parse(toISO);
   // Daily candles align to London midnight (matches the forecaster's anchor).
-  const align = gran === 'D' ? '&alignmentTimezone=Europe%2FLondon&dailyAlignment=0' : '';
+  const align = gran === 'D' ? { alignmentTimezone: 'Europe/London', dailyAlignment: 0 } : {};
   // CFD/index instruments (gold, NAS100, etc.) were listed on OANDA much later
   // than FX spot pairs and can have a materially shorter history ceiling — see
   // _probeEarliestBar's own comment. Clamp `from` to that ceiling up front so a
@@ -19562,19 +19393,9 @@ async function fetchOandaCandleRange(instrument, gran, fromISO, toISO) {
   if (earliest && Date.parse(earliest) > Date.parse(from)) from = earliest;
   const out = [];
   for (let page = 0; page < 40; page++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=${gran}&from=${encodeURIComponent(from)}&count=5000&price=M${align}`;
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(30_000) });
-    // Capture OANDA's actual response body on failure (matches _fetchCouplingRange's
-    // pattern below) instead of swallowing it into a bare status code — a 403 vs a
-    // 400 vs a "instrument not available for this account" message all look
-    // identical as `HTTP ${r.status}` alone, which is exactly what made the
-    // gold/NAS100 403 unexplainable from the client error message so far.
-    if (!r.ok) {
-      const bodyText = await r.text().catch(() => '');
-      throw new Error(`OANDA ${instrument} ${gran} HTTP ${r.status}${bodyText ? `: ${bodyText.slice(0, 200)}` : ''}`);
-    }
-    const candles = (await r.json()).candles ?? [];
+    // OANDA's reply body goes into the error (a 403 vs a 400 vs "instrument not available for this account").
+    const candles = await _pxCandles(instrument, { granularity: gran, from, count: 5000, price: 'M', ...align },
+      { timeoutMs: 30_000, label: (st, b) => `OANDA ${instrument} ${gran} HTTP ${st}${b ? `: ${b.slice(0, 200)}` : ''}` });
     let lastTime = null, stop = false;
     for (const c of candles) {
       if (!c.mid) continue;
@@ -19835,12 +19656,9 @@ app.get('/api/vol-forecast/backtest-range', async (req, res) => {
     // the London-midnight bar lands on the prior UTC date and never matches).
     if (_REPLAY_CCHV_USE.has((pair || '').toLowerCase())) {
       try {
-        const base = _oandaBaseMe();
-        const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-                  + `?granularity=D&count=2600&price=M&dailyAlignment=0&alignmentTimezone=Europe%2FLondon`;
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-        if (r.ok) {
-          const lon = ((await r.json()).candles ?? [])
+        const cs = await _pxCandles(instrument, { granularity: 'D', count: 2600, price: 'M', dailyAlignment: 0, alignmentTimezone: 'Europe/London' }, { timeoutMs: 30_000 }).catch(e => { if (e.status) return null; throw e; });
+        if (cs) {
+          const lon = cs
             .filter(c => c.complete !== false && c.mid)
             .map(c => {
               const t = new Date(c.time);
@@ -19906,17 +19724,9 @@ const YIELD_COUPLING_LEGS = {
 
 const _yieldCoupCache = new Map();
 async function _fetchCouplingCandles(instrument, gran, count) {
-  const base = _oandaBaseMe();
-  const url  = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) { const t = await r.text().catch(() => 'err'); throw new Error(`OANDA ${r.status}: ${t.slice(0, 160)}`); }
-  const data = await r.json();
-  if (!data.candles) throw new Error('No candles returned');
+  const cs = await _pxCandles(instrument, { granularity: gran, count, price: 'M' }, { timeoutMs: 20_000, label: (st, b) => `OANDA ${st}: ${(b || 'err').slice(0, 160)}` });
   // Ascending [{ t:ISO, v:close }]. `t` is the raw OANDA ISO time (a shared join key).
-  return data.candles
+  return cs
     .filter(c => c.complete && c.mid)
     .map(c => ({ t: c.time, v: Number(c.mid.c) }));
 }
@@ -19926,19 +19736,10 @@ async function _fetchCouplingCandles(instrument, gran, count) {
 // history ceiling: if fromISO precedes the instrument's inception, OANDA clamps
 // to the earliest available bar, so out[0].t is that ceiling.
 async function _fetchCouplingRange(instrument, gran, fromISO, maxBars) {
-  const base = _oandaBaseMe();
   const out = [];
   let from = fromISO;
   for (let page = 0; page < 60 && out.length < maxBars; page++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=${gran}&from=${encodeURIComponent(from)}&count=5000&price=M`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal:  AbortSignal.timeout(25_000),
-    });
-    if (!r.ok) { const t = await r.text().catch(() => 'err'); throw new Error(`OANDA ${r.status}: ${t.slice(0, 160)}`); }
-    const data = await r.json();
-    const candles = (data.candles || []).filter(c => c.complete && c.mid);
+    const candles = (await _pxCandles(instrument, { granularity: gran, from, count: 5000, price: 'M' }, { timeoutMs: 25_000, label: (st, b) => `OANDA ${st}: ${(b || 'err').slice(0, 160)}` })).filter(c => c.complete && c.mid);
     if (!candles.length) break;
     for (const c of candles) out.push({ t: c.time, v: Number(c.mid.c) });
     if (candles.length < 5000) break;                       // reached the present
@@ -19953,17 +19754,8 @@ async function _fetchCouplingRange(instrument, gran, fromISO, maxBars) {
 // handful of candles from long before inception; OANDA returns the oldest it
 // has. Returns the ISO time of the first bar, or null on error / no data.
 async function _probeEarliestBar(instrument, gran) {
-  const base = _oandaBaseMe();
-  const url  = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-             + `?granularity=${gran}&from=2005-01-01T00:00:00Z&count=5&price=M`;
   try {
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal:  AbortSignal.timeout(15_000),
-    });
-    if (!r.ok) return null;
-    const data = await r.json();
-    return (data.candles || []).filter(c => c.mid)[0]?.time ?? null;
+    return (await _pxCandles(instrument, { granularity: gran, from: '2005-01-01T00:00:00Z', count: 5, price: 'M' }, { timeoutMs: 15_000 })).filter(c => c.mid)[0]?.time ?? null;
   } catch { return null; }
 }
 
@@ -20537,15 +20329,8 @@ const _carryCache = new Map();
 async function fetchOandaFinancing() {
   const accountId = process.env.OANDA_ACCOUNT_ID;
   if (!accountId) return {};
-  const base = _oandaBaseMe();
-  const r = await fetch(`${base}/v3/accounts/${accountId}/instruments`, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!r.ok) throw new Error(`OANDA instruments HTTP ${r.status}`);
-  const data = await r.json();
   const out = {};
-  for (const i of (data.instruments || [])) {
+  for (const i of await _pxAccountInstruments({ timeoutMs: 15_000, label: 'OANDA instruments HTTP' })) {
     const f = i.financing || {};
     out[i.name] = { longRate: parseFloat(f.longRate), shortRate: parseFloat(f.shortRate) };
   }
@@ -20832,14 +20617,7 @@ async function _fetchNqM5Day(date) {
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   const to = nextDay.toISOString().substring(0, 10) + 'T00:00:00.000000000Z';
 
-  const key  = process.env.OANDA_KEY;
-  const base = _oandaBaseMe();
-  const url  = `${base}/v3/instruments/NAS100_USD/candles`
-             + `?granularity=M5&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&price=M`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`OANDA M5 HTTP ${r.status}`);
-  const data = await r.json();
-  return (data.candles ?? []).filter(c => c.mid).map(c => ({
+  return (await _pxCandles('NAS100_USD', { granularity: 'M5', from, to, price: 'M' }, { timeoutMs: 20_000, label: 'OANDA M5 HTTP' })).filter(c => c.mid).map(c => ({
     t: c.time.substring(0, 16),
     o: parseFloat(c.mid.o),
     h: parseFloat(c.mid.h),
@@ -21248,18 +21026,10 @@ app.get('/api/nq-qmr/spread-check', async (req, res) => {
   try {
     const instrument = NQ_QMR_INSTRUMENTS.has(req.query.instrument) ? req.query.instrument : 'NAS100_USD';
     const count = Math.min(Math.max(parseInt(req.query.count) || 2500, 200), 5000);
-    const base = _oandaBaseMe();
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=H1&count=${count}&price=BA`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) throw new Error(`OANDA BA HTTP ${r.status}`);
-    const d = await r.json();
+    const cs = await _pxCandles(instrument, { granularity: 'H1', count, price: 'BA' }, { timeoutMs: 30_000, label: 'OANDA BA HTTP' });
 
     const byHour = {};
-    for (const c of (d.candles ?? [])) {
+    for (const c of cs) {
       if (!c.complete || !c.bid || !c.ask) continue;
       const hour = parseInt(c.time.substring(11, 13));
       const bidO = parseFloat(c.bid.o), askO = parseFloat(c.ask.o);
@@ -21334,19 +21104,15 @@ app.get('/api/level-atlas/spread-check', async (req, res) => {
     if (!raw.length) return res.status(400).json({ ok: false, error: 'instruments query param required (comma-separated)' });
     const count = Math.min(Math.max(parseInt(req.query.count) || 2500, 200), 5000);
     const gran = (req.query.granularity || 'H1').toUpperCase();
-    const base = _oandaBaseMe();
     const spreads = {}, errors = {};
     for (const alias of raw) {
       const pair = resolveKey(alias) || String(alias).toLowerCase();
       try {
         const oSym = oandaSymbol(pair);
-        const url = `${base}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=${gran}&count=${count}&price=BA`;
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-        if (!r.ok) throw new Error(`OANDA BA HTTP ${r.status}`);
-        const d = await r.json();
+        const cs = await _pxCandles(oSym, { granularity: gran, count, price: 'BA' }, { timeoutMs: 30_000, label: 'OANDA BA HTTP' });
         const pip = _pipSize(pair) || 0.0001;
         const spreadsPips = [];
-        for (const c of (d.candles ?? [])) {
+        for (const c of cs) {
           if (!c.complete || !c.bid || !c.ask) continue;
           const bidC = parseFloat(c.bid.c), askC = parseFloat(c.ask.c);
           if (!(askC > bidC)) continue;   // a non-positive spread reading is a bad tick, not a real 0-spread market
@@ -22652,29 +22418,10 @@ async function _coreCbpStore() {
   const CB = await import('./js/core/cbPricing.js');
   return CB.coreStore(_cbpCache.body, Date.now());
 }
-_coreCompareFns['cb-pricing'] = async () => {
-  const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
-  const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), _coreLocal('cb-expectations'), _coreLocal('fed-path'), _coreLocal('cb-path/boe')]);
-  const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
-  let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
-  const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
-  const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
-app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
 // ── dataset 2: 2-year yields (js/core/yield2y.js over KV yield2y_daily_v1 via _y2Read: read only, never a rebuild from here) ──
 async function _coreY2Store() { const Y2 = await import('./js/core/yield2y.js'); return Y2.coreStore(await _y2Read(), Date.now()); }
-_coreCompareFns['yield-2y'] = async () => {
-  const Y2 = await import('./js/core/yield2y.js');
-  const [core, y2, gy, gys, g10, yc, rb] = await Promise.all([_coreY2Store(), _coreLocal('yield2y'), _coreLocal('global-yields'), _coreLocal('global-yields/series'), _coreLocal('g10-rates'), _coreLocal('yield-curve'), _coreLocal('rates-board')]);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = Y2.compare({ core, y2: ok(y2), gy: ok(gy), gys: ok(gys), g10: ok(g10), yc: ok(yc), rb: ok(rb), now: Date.now() });
-  const inputs = { yield2y: y2?.generatedAt ?? 'missing', 'global-yields': gy?.fetchedAt ?? 'missing', 'global-yields/series': gys?.builtAt ?? 'missing', 'g10-rates': g10?.asOf ?? (g10?.ok ? 'ok' : 'missing'), 'yield-curve': yc?.generatedAt ?? 'missing', 'rates-board': rb?.asOf ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
-app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
 // ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
 // The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
 // out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
@@ -22687,20 +22434,7 @@ async function _coreCcysStore() {
   _coreCcysSc = { at: Date.now(), body: core };
   return core;
 }
-_coreCompareFns['ccy-strength'] = async () => {
-  const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
-  const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
-  let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
-  let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
-  // since 2026-12-03 .ccy IS the core today window; the old mean-u rows (.ccyU, still the risk tape's input) are what the compare checks, like the old maths of jarvis-ccy and desk-oc
-  const mlOld = ml?.ok ? { ...ml, ccy: Array.isArray(ml.ccyU) ? ml.ccyU : ml.ccy } : null;
-  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: mlOld, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
-  const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
-    'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/ccy-strength', _coreStoreRoute(_coreCcysStore));
-app.get('/api/core/compare/ccy-strength', _coreCompareRoute('ccy-strength'));
 
 // ── layer 2: core fundamental pillars (js/core/fundamentalCore.js over _buildMacroScorecard(), the macro scorecard's maths UNCHANGED; 5-minute cache) ──
 // Compared with the other per-currency composites: bias engine V1 and V2 (their STORED issues only, never a live gather) and the factor scorecard.
@@ -22710,17 +22444,7 @@ async function _coreFundStore() {
   const FC = await import('./js/core/fundamentalCore.js');
   return FC.coreStore(_coreFundSc.body, Date.now());
 }
-_coreCompareFns['fundamental-core'] = async () => {
-  const FC = await import('./js/core/fundamentalCore.js');
-  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, d2 = (await _bev2LoadIndex()).at(-1)?.date ?? null;
-  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, v1, v2, fxf] = await Promise.all([_coreFundStore(), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null, d2 ? _coreLocal(`bias-engine-v2?date=${d2}`) : null, fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
-  const cmp = FC.compare({ core, v1: v1?.currencies ? v1 : null, v2: v2?.variants?.v2 ? v2 : null, fxf: fxf?.composite ? fxf : null, now: Date.now() });
-  const inputs = { 'bias-engine': v1?.asOf ?? 'missing', 'bias-engine-v2': v2?.issuedAt ?? v2?.asOf ?? 'missing', 'fx-factors': fxf?.at ?? 'missing', scorecard: core.data?.board?.generatedAt ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
-app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
 // ── dataset 4: data surprise z (js/core/surpriseZ.js over the /api/econ-surprise body, built in-process from the surprise store; rows share /api/release-history's
 // 10-minute cache). The store's duplicate prints are inherited unchanged (owner decision whether to dedupe the store: it moves every reader at once).
 let _coreSzCache = { at: 0, body: null };
@@ -22737,22 +22461,7 @@ async function _coreSzStore() {
   }
   return SZ.coreStore(_coreSzCache.body, Date.now());
 }
-_coreCompareFns['surprise-z'] = async () => {
-  const SZ = await import('./js/core/surpriseZ.js'), BF = await import('./js/biasForecasters.js');
-  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, board, grid, live, fxf] = await Promise.all([_coreSzStore(), _coreLocal('macro-engines-board'), _coreLocal('eco-grid'), _coreLocal('release-surprises?n=300'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
-  const rows = await _coreSzRows();   // the bias surprise-rule's own z, in-process over the same rows (US tier-1 only, all the rule reads)
-  const biasZ = core.data.releases.filter(r => r.country === 'US' && BF.tier1Of({ country: 'US', event: r.event }))
-    .map(r => ({ country: 'US', event: r.event, ms: r.ms, z: BF.releaseZ(rows, { country: 'US', event: r.event, ms: r.ms, actual: r.actual, estimate: r.estimate }) })).filter(x => x.z != null);
-  const picks = [...new Map((grid?.rows ?? []).filter(g => g.status === 'released' && g.impact === 'high' && !g.numberless).map(g => [`${g.country}|${g.event}`, g])).values()].slice(0, 8);
-  const relHist = (await Promise.all(picks.map(g => _coreLocal(`release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(g.event)}&n=6`)))).filter(Boolean);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = SZ.compare({ core, board: ok(board), grid: ok(grid), live: ok(live), fxf: ok(fxf), biasZ, relHist, now: Date.now() });
-  const inputs = { 'macro-engines-board': board?.generatedAt ?? 'missing', 'eco-grid': grid?.at ?? 'missing', 'release-surprises': live?.lastRun ?? (live?.ok ? 'ok' : 'missing'), 'fx-factors': fxf?.at ?? 'missing', 'bias-releasez': biasZ.length, 'release-history': relHist.length };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
-app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
 // ── dataset 5: COT positioning (js/core/cot.js over KV cot_extremes_v3, the cache /api/cot-extremes writes; read only, never a CFTC pull from here) ──
 // The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
 async function _coreCotStore() {
@@ -22760,20 +22469,7 @@ async function _coreCotStore() {
   let body = null; try { const raw = await _coreCotRead(kv, COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
   return CT.coreStore(body, Date.now());
 }
-_coreCompareFns['cot'] = async () => {
-  const CT = await import('./js/core/cot.js');
-  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, state, extremes, history, legacy, factors, bias] = await Promise.all([_coreCotStore(), _coreLocal('cot-state'), _coreLocal('cot-extremes'),
-    _coreLocal('desk-cot-history?weeks=156'), _coreLocal('cot'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors'), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null]);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = CT.compare({ core, state: ok(state), extremes: ok(extremes), history: ok(history), legacy: ok(legacy), factors: ok(factors), bias: ok(bias), now: Date.now() });
-  const inputs = { 'cot-state': state?.reportDate ?? 'missing', 'cot-extremes': extremes?.reportDate ?? 'missing',
-    'desk-cot-history': history?.ok ? `${Object.keys(history.series ?? {}).length} series` : 'missing', cot: legacy?.ok ? (legacy.reportDate ?? 'no report date') : 'missing',
-    'fx-factors': factors?.at ?? (factors?.ok ? 'ok' : 'missing'), 'bias-engine': bias?.date ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
-app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
 // ── dataset 6: risk state (js/core/riskState.js over the bias engine's stored risk score R + computeRiskFlags() unchanged as the alarm tier; in process) ──
 // R: today's stored bias-engine issue, else the live read already in memory (under 6h old), else the newest stored issue (marked stale by age). Never calls
 // _beCompute. World stress is compared but is a stress composite, not risk-on/off: it stays its own board (a layer-3 reader of the alarm tier), not a switch.
@@ -22790,20 +22486,7 @@ async function _coreRiskStore() {
   const [bias, flags] = await Promise.all([_coreRiskBias(), computeRiskFlags().then(d => ({ ok: true, ...d })).catch(() => null)]);
   return RS.coreStore({ bias, flags }, Date.now());
 }
-_coreCompareFns['risk-state'] = async () => {
-  const RS = await import('./js/core/riskState.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, flags, stress, regime, bev2, intraday] = await Promise.all([_coreRiskStore(), _coreLocal('risk-flags'), _coreLocal('world-stress'), _coreLocal('regime-board'),
-    _coreLocal(`bias-engine-v2?date=${_dpLondonDate(Date.now())}`), _coreLocal('bias-engine-v2/intraday?market=AUDUSD')]);
-  const gr = _grLatest ? { ok: true, ..._grLatest } : null;   // in process: /api/global-read would run a Global Read tick when none is held
-  const hmm = state.hmmRegimes ?? null;                       // context only (variance, not direction)
-  const cmp = RS.compare({ core, flags: ok(flags), stress: ok(stress), regime: ok(regime), gr, bev2: ok(bev2), intraday: ok(intraday), hmm, now: Date.now() });
-  const lastPt = (intraday?.points ?? []).filter(p => p.v1r).at(-1);
-  const inputs = { 'risk-flags': flags?.computed_at ?? 'missing', 'world-stress': stress?.at ?? 'missing', 'regime-board': regime?.builtAt ?? 'missing', 'global-read': gr?.meta?.asOf ?? 'missing',
-    'bias-engine-v2': bev2?.date ?? 'missing (no stored V2 record today)', 'bias-engine-v2/intraday': lastPt?.point ?? 'missing', 'hmm/regimes': hmm ? Object.keys(hmm).length : 'missing', biasIssue: core?.data?.issue?.date ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
-app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
 // ── dataset 7: central-bank language (js/core/cbLanguage.js over the stored model reads of every bank document + the speech log; in process) ──
 // Reads only the KV keys the core needs (statements for the last 10 meetings, every kind for the last 4, the Beige Book) and the speech log.
 // A scored read never changes once written, so non-null reads are kept for 6 hours; a missing read is asked again at each build (15-minute store cache).
@@ -22830,18 +22513,7 @@ async function _coreCblStore() {
   _coreCblSc = { at: now, body: core };
   return core;
 }
-_coreCompareFns['cb-language'] = async () => {
-  const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentimentDirect().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
-  const history = {};
-  await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
-  const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
-  const inputs = { scorecard: scorecard ? `${Object.keys(scorecard).length} currencies` : 'missing', 'cb-board': board?.asOf ?? 'missing', 'speech-drift': drift?.at ?? 'missing',
-    history: `${Object.values(history).filter(Boolean).length} of ${CL.BANKS.length} banks` };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
-app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
 // ── dataset: options open interest (js/core/oi.js over KV oi_store + oi_store_cmdty; values copied unchanged, one shape, quality in front) ──
 // The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
 let _coreOiCache = { at: 0, body: null };
@@ -22852,13 +22524,7 @@ async function _coreOiStore() {
   _coreOiCache = { at: Date.now(), body };
   return body;
 }
-_coreCompareFns['oi'] = async () => {
-  const OI = await import('./js/core/oi.js');
-  const old = await _coreLocal('oi-store?cmdty=1'), OIm = OI, core = OIm.coreStore(await OIm.readStores(kv), Date.now());   // read together, no cache: the ticker re-bases the store every few minutes
-  return { cmp: OI.compare(core, old?.data ? old : null, Date.now()), core, inputs: { 'oi-store': old?.data ? `${Object.keys(old.data).length} markets` : 'missing' } };
-};
 app.get('/api/core/oi', _coreStoreRoute(_coreOiStore));
-app.get('/api/core/compare/oi', _coreCompareRoute('oi'));
 // ── dataset: the daily vol forecast (js/core/volForecast.js over KV vol_forecast_latest; values copied unchanged; the forecaster is untouched) ──
 // Built from the stored copy the module readers parse; compared against the in-memory forecast /api/vol-forecast serves. Shadow: nothing reads it yet.
 let _coreVfCache = { at: 0, body: null };
@@ -22869,22 +22535,10 @@ async function _coreVfStore() {
   _coreVfCache = { at: Date.now(), body };
   return body;
 }
-_coreCompareFns['vol-forecast'] = async () => {
-  const VF = await import('./js/core/volForecast.js');
-  const core = await _coreVfStore(), mem = forecastState.latest ?? null;
-  return { cmp: VF.compare(core, mem, Date.now()), core, inputs: { 'vol-forecast': mem?.session_date ?? 'not computed yet' } };
-};
 app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
-app.get('/api/core/compare/vol-forecast', _coreCompareRoute('vol-forecast'));
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
-_coreCompareFns['curve'] = async () => {
-  const CV = await import('./js/core/curve.js');
-  const [core, old] = await Promise.all([_coreCurveStore(), _coreLocal('yield-curve')]);
-  return { cmp: CV.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'yield-curve': old?.generatedAt ?? 'missing' } };
-};
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
-app.get('/api/core/compare/curve', _coreCompareRoute('curve'));
 // ── dataset: macro market series (js/core/macroSeries.js over KV fredhistory_series_*; values copied unchanged; refreshFredHistory untouched). Shadow. ──
 let _coreMsCache = null;
 async function _coreMacroSeriesStore() {
@@ -22892,32 +22546,13 @@ async function _coreMacroSeriesStore() {
   const MS = await import('./js/core/macroSeries.js'), env = MS.coreStore(await MS.readAll(kv), Date.now());
   _coreMsCache = { at: Date.now(), env }; return env;
 }
-_coreCompareFns['macro-series'] = async () => {
-  const MS = await import('./js/core/macroSeries.js');
-  const [core, dash] = await Promise.all([_coreMacroSeriesStore(), _coreLocal('fred')]);
-  return { cmp: MS.compare(core, dash, Date.now()), core, inputs: { fred: dash ? 'ok' : 'missing' } };
-};
 app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
-app.get('/api/core/compare/macro-series', _coreCompareRoute('macro-series'));
 // ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
 async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
-_coreCompareFns['econ-levels'] = async () => {
-  const EL = await import('./js/core/econLevels.js');
-  const core = await _coreEconLevelsStore();
-  const routes = Object.fromEntries(await Promise.all(Object.entries(EL.ROUTE_OF).map(async ([e, r]) => [e, await _coreLocal(r)])));
-  return { cmp: EL.compare(core, routes, Date.now()), core, inputs: Object.fromEntries(Object.entries(routes).map(([e, v]) => [e, v?.generatedAt ?? 'missing'])) };
-};
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
-app.get('/api/core/compare/econ-levels', _coreCompareRoute('econ-levels'));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
-_coreCompareFns['intraday-levels'] = async () => {
-  const IL = await import('./js/core/intradayLevels.js');
-  const [core, old] = await Promise.all([_coreIntradayLevelsStore(), _coreLocal('range-line-bot/confluence')]);
-  return { cmp: IL.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'range-line-bot/confluence': old?.confluence?.generatedAt ?? 'missing' } };
-};
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
-app.get('/api/core/compare/intraday-levels', _coreCompareRoute('intraday-levels'));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -23532,16 +23167,10 @@ async function _fetchSpreads(symbols) {
   if (!process.env.OANDA_KEY || !process.env.OANDA_ACCOUNT_ID) {
     return { ok: false, reason: 'OANDA credentials not configured', pairs: {} };
   }
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await _coreOandaRead(
-    `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${symbols.map(encodeURIComponent).join('%2C')}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) }
-  );
-  if (!r.ok) return { ok: false, reason: `OANDA ${r.status}`, pairs: {} };
-  const d = await r.json();
+  let prices;
+  try { prices = await _pxPricing(symbols, { timeoutMs: 8_000 }); } catch (e) { if (!e.status) throw e; return { ok: false, reason: `OANDA ${e.status}`, pairs: {} }; }
   const pairs = {};
-  for (const p of (d.prices ?? [])) {
+  for (const p of prices) {
     const bid = parseFloat(p.bids?.[0]?.price ?? NaN);
     const ask = parseFloat(p.asks?.[0]?.price ?? NaN);
     if (!Number.isFinite(bid) || !Number.isFinite(ask)) continue;
@@ -24003,10 +23632,7 @@ const _YAHOO_STOCK = {
   xom: 'XOM', brk: 'BRK-B',
 };
 async function _yahooDaily(ticker, range = '6y') {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=1d`;
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`yahoo ${ticker} HTTP ${r.status}`);
-  const res = (await r.json())?.chart?.result?.[0];
+  const res = (await _yahooChart(ticker, `range=${range}&interval=1d`, { timeoutMs: 25_000, label: `yahoo ${ticker} HTTP` }))?.chart?.result?.[0];
   const ts = res?.timestamp, close = res?.indicators?.quote?.[0]?.close;
   if (!Array.isArray(ts) || !Array.isArray(close)) throw new Error(`yahoo ${ticker}: no series`);
   const out = [];
@@ -24750,21 +24376,17 @@ async function _readSurpriseStoreRaw() {
 const _FRED_FILL_MAX = 40;   // lookups per hourly pass; FRED allows 120/min
 // The central banks' own daily policy-rate feeds (BoE IADB, BoC Valet, RBA F1),
 // parsed to [{date, value}]. One fetch per source per pass.
-async function _fetchPolicySeries(source, id, fromIso) {
-  const ua = { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(25_000) };
+async function _fetchPolicySeries(source, id, fromIso) {   // through the one door (js/core/officialStats.js): same UA, timeout and error text
   if (source === 'boc') {
-    const r = await fetch(`https://www.bankofcanada.ca/valet/observations/${id}/json?start_date=${fromIso}`, ua); if (!r.ok) throw new Error(`BoC HTTP ${r.status}`);
-    const j = await r.json(); return (j.observations ?? []).map(o => ({ date: o.d, value: parseFloat(o[id]?.v) })).filter(o => Number.isFinite(o.value));
+    const j = await _osFetch(_osUrls.valet(id, `start_date=${fromIso}`), { as: 'json', timeoutMs: 25_000, label: 'BoC HTTP' }); return (j.observations ?? []).map(o => ({ date: o.d, value: parseFloat(o[id]?.v) })).filter(o => Number.isFinite(o.value));
   }
   if (source === 'boe') {
-    const d = new Date(fromIso); const from = `${String(d.getUTCDate()).padStart(2, '0')}/${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]}/${d.getUTCFullYear()}`;
-    const r = await fetch(`https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${from}&Dateto=now&SeriesCodes=${id}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`, ua); if (!r.ok) throw new Error(`BoE HTTP ${r.status}`);
+    const text = await _osFetch(_osUrls.boeIadb(id, fromIso), { timeoutMs: 25_000, label: 'BoE HTTP' });
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
-    return (await r.text()).trim().split('\n').slice(1).map(l => { const [dt, v] = l.split(','); const m = String(dt).trim().match(/^(\d{2}) (\w{3}) (\d{4})$/); return m ? { date: `${m[3]}-${MON[m[2]]}-${m[1]}`, value: parseFloat(v) } : null; }).filter(o => o && Number.isFinite(o.value));
+    return text.trim().split('\n').slice(1).map(l => { const [dt, v] = l.split(','); const m = String(dt).trim().match(/^(\d{2}) (\w{3}) (\d{4})$/); return m ? { date: `${m[3]}-${MON[m[2]]}-${m[1]}`, value: parseFloat(v) } : null; }).filter(o => o && Number.isFinite(o.value));
   }
   if (source === 'rba') {
-    const r = await fetch('https://www.rba.gov.au/statistics/tables/csv/f1-data.csv', ua); if (!r.ok) throw new Error(`RBA HTTP ${r.status}`);
-    const lines = (await r.text()).split('\n'); const hdr = lines.find(l => l.startsWith('Series ID')); if (!hdr) throw new Error('RBA: no Series ID row');
+    const lines = (await _osFetch(_osUrls.rba('f1'), { timeoutMs: 25_000, label: 'RBA HTTP' })).split('\n'); const hdr = lines.find(l => l.startsWith('Series ID')); if (!hdr) throw new Error('RBA: no Series ID row');
     const col = hdr.split(',').indexOf(id); if (col < 0) throw new Error(`RBA: ${id} not in file`);
     const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
     return lines.map(l => { const c = l.split(','); const m = String(c[0]).match(/^(\d{2})-(\w{3})-(\d{4})$/); if (!m) return null; const date = `${m[3]}-${MON[m[2]]}-${m[1]}`; return date >= fromIso ? { date, value: parseFloat(c[col]) } : null; }).filter(o => o && Number.isFinite(o.value));
@@ -24961,8 +24583,7 @@ async function _backfillNasdaqSurprises(days = 460) {
     for (let k = days; k >= 0; k--) {
       const d = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
       try {
-        const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-        if (r.ok) { rows.push(..._nqRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }), { reference })); _nqBackfill.last.fetched++; } else _nqBackfill.last.failed++;
+        rows.push(..._nqRows(_calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }), { reference })); _nqBackfill.last.fetched++;
       } catch { _nqBackfill.last.failed++; }
       _nqBackfill.last.at = d;
       if (k % 50 === 0) await flush();
@@ -27969,18 +27590,16 @@ const OI_VOL_CFG_OVERRIDES = {
 };
 const _OI_REACH_OA = { 'EUR/USD': 'EUR_USD', 'GBP/USD': 'GBP_USD', 'USD/JPY': 'USD_JPY', 'AUD/USD': 'AUD_USD', 'XAU/USD': 'XAU_USD',
   'USD/CAD': 'USD_CAD', 'USD/CHF': 'USD_CHF', 'NAS100_USD': 'NAS100_USD', 'SPX500_USD': 'SPX500_USD', 'US30_USD': 'US30_USD', 'US2000_USD': 'US2000_USD' };
-const _oiTouchBars = {};   // oanda symbol -> { at, bars } (5 min) so six instruments × every plan refresh stay cheap
-async function _oiM5Bars(osym) {
-  const c = _oiTouchBars[osym]; if (c && Date.now() - c.at < 5 * 60_000) return c.bars;
+// The last 2000 completed M5 mid bars of one OANDA symbol, epoch-second times: the ONE fetch behind the OI touch gate, the OI touch
+// route, the wall reach and the tier ladder (each was its own copy). maxAgeMs reads the price service's shared cache.
+async function _m5Bars2000(osym, { maxAgeMs = 0, timeoutMs = 12_000 } = {}) {
+  const cs = await _pxCandles(osym, { granularity: 'M5', count: 2000, price: 'M' }, { timeoutMs, maxAgeMs, label: 'OANDA' });
+  return cs.filter(c => c.complete && c.mid).map(c => ({ time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
+}
+async function _oiM5Bars(osym) {   // 5 min shared cache: six instruments × every plan refresh stay cheap
   if (!process.env.OANDA_KEY) return null;
-  const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-  if (!cr.ok) return null;
-  const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid)
-    .map(c => ({ time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
-  if (bars.length < 400) return null;
-  _oiTouchBars[osym] = { at: Date.now(), bars }; return bars;
+  const bars = await _m5Bars2000(osym, { maxAgeMs: 5 * 60_000 }).catch(e => { if (e.status) return null; throw e; });
+  return bars && bars.length >= 400 ? bars : null;
 }
 // Calibrated P(touch) of each zone's ENTRY at 1h/4h/8h (made non-decreasing in time). Returns Map(zoneIndex -> {p1,p4,p8}) or null on any failure
 // (a missing probability is honest; a guessed one is not — the caller then applies NO gate).
@@ -30880,21 +30499,13 @@ app.get('/api/oi-today', async (req, res) => {
     const OA = { 'EUR/USD':'EUR_USD','GBP/USD':'GBP_USD','USD/JPY':'USD_JPY','AUD/USD':'AUD_USD',
       'XAU/USD':'XAU_USD','USD/CAD':'USD_CAD','USD/CHF':'USD_CHF','NAS100_USD':'NAS100_USD',
       'SPX500_USD':'SPX500_USD','US30_USD':'US30_USD','US2000_USD':'US2000_USD' };
-    const oB = (process.env.OANDA_ENV || 'live') === 'practice'
-      ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
     const H = 48;   // 4h — the calibrated horizon
     const reachFor = async (pair, levels) => {
       const osym = OA[pair];
       if (!osym || !process.env.OANDA_KEY || !levels.length) return null;
       try {
-        const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
-          { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-        if (!cr.ok) return null;
-        const cj = await cr.json();
-        const bars = (cj.candles || []).filter(c => c.complete && c.mid).map(c => ({
-          time: Math.floor(new Date(c.time).getTime() / 1000),
-          open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
-        if (bars.length < 400) return null;
+        const bars = await _m5Bars2000(osym).catch(e => { if (e.status) return null; throw e; });
+        if (!bars || bars.length < 400) return null;
         const ctx = _fpBuildCtx(bars, {});
         const rows = _oiWallReach(ctx, bars.length, levels.map(l => ({ price: l.price, type: l.type })), H, { nPaths: 300, instrument: pair });
         const m = {};
@@ -31080,11 +30691,9 @@ async function _cboeCfdOffset(pair, asOfMs, indexSpot) {
   const refMs = _cashRefTime(asOfMs) === asOfMs ? asOfMs : _cashRefTime(asOfMs) - 1000;
   try {
     const from = new Date(Math.floor(refMs / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
-    if (r.ok) {
-      const j = await r.json();
-      const bars = (j.candles || []).filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, c: +c.mid.c }));
+    const cs = await _pxCandles(pair, { granularity: 'M1', price: 'M', count: 3, from }, { timeoutMs: 8_000 }).catch(e => { if (e.status) return null; throw e; });
+    if (cs) {
+      const bars = cs.filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, c: +c.mid.c }));
       const bar = bars.find(b => refMs >= b.t && refMs < b.t + 60e3) || null;
       d = _cfdCashOffset(bar, refMs, indexSpot);
     }
@@ -31402,10 +31011,8 @@ const _HS_CME_NOTE = 'Built from CME listed options only: for currencies most de
 let _hsSummary = { at: 0, v: null };
 async function _oandaM1(pair, query) {
   if (!process.env.OANDA_KEY) return [];
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&${query}`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
-  if (!r.ok) return [];
-  return ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }));
+  const cs = await _pxCandles(pair, { granularity: 'M1', price: 'M', ...Object.fromEntries(new URLSearchParams(query)) }, { timeoutMs: 8_000 }).catch(e => { if (e.status) return []; throw e; });
+  return cs.filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }));
 }
 async function _cfdAtCash(pair, asOfMs) {
   // Outside the cash session Cboe's price is the 16:00 New York close: compare the CFD at that close.
@@ -31588,10 +31195,7 @@ const _dlDone = new Set();        // issue dates / outcome keys already written 
 async function _dlCloses() {
   const out = {};
   for (const [inst, pair] of Object.entries(_DL_INSTRUMENTS)) {
-    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=D&price=M&count=320`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) throw new Error(`${pair} daily candles ${r.status}`);
-    out[inst] = _dlClosesFromCandles((await r.json()).candles);
+    out[inst] = _dlClosesFromCandles(await _pxCandles(pair, { granularity: 'D', price: 'M', count: 320 }, { timeoutMs: 15_000, label: `${pair} daily candles` }));
   }
   return out;
 }
@@ -31747,9 +31351,8 @@ async function _bsSigma(date) {
   const out = {};
   await Promise.all(Object.entries(_BS_INSTRUMENTS).map(async ([inst, sym]) => {
     try {
-      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=D&price=M&count=90`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-      if (r.ok) out[inst] = _bsSigmaDay(_dlClosesFromCandles((await r.json()).candles), date);
+      const cs = await _pxCandles(sym, { granularity: 'D', price: 'M', count: 90 }, { timeoutMs: 15_000 }).catch(e => { if (e.status) return null; throw e; });
+      if (cs) out[inst] = _bsSigmaDay(_dlClosesFromCandles(cs), date);
     } catch { out[inst] = null; }
   }));
   return out;
@@ -31773,10 +31376,7 @@ async function _bsIssueBase(date) {
   const h1 = {};
   await Promise.all(insts.map(async inst => {
     try {
-      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(_BS_INSTRUMENTS[inst])}/candles?granularity=H1&price=M&count=400&to=${encodeURIComponent(new Date(at).toISOString())}`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      h1[inst] = ((await r.json()).candles ?? []).filter(k => k.complete && k.mid).map(k => ({ t: Math.floor(Date.parse(k.time) / 1000), c: +k.mid.c }));
+      h1[inst] = (await _pxCandles(_BS_INSTRUMENTS[inst], { granularity: 'H1', price: 'M', count: 400, to: new Date(at).toISOString() }, { timeoutMs: 15_000, label: 'HTTP' })).filter(k => k.complete && k.mid).map(k => ({ t: Math.floor(Date.parse(k.time) / 1000), c: +k.mid.c }));
     } catch (e) { status[`h1_${inst}`] = `error: ${e.message}`; }
   }));
   views.push(..._bsH4Trend(h1, date, { insts: insts.filter(i => h1[i]) }));
@@ -31842,28 +31442,6 @@ async function _bsIssueProcess(date) {
 }
 // <D>_fundabias.json (prereg amendment A4): the day's FundaBias log (KV fundabias_log_<D>, POST /api/fundabias-log), first
 // tick in [16:05, 20:00) London; each row knowable at its server timestamp (a log after 16:00 is not a row for D).
-// <D>_engine_v2.json (prereg amendment A7, at the freeze; plans/BIAS_ENGINE_V2_SPEC.md §8): OFFICIAL days only (phase 'forward' on the stored V2
-// record; trial days get no file). Rows: the production V1 issue, V1 replay, V2 and the switch variants, under V1's frozen engine mapping, with each
-// driver's contribution in `inputs`. Horizons d21, n07, d5 and d20 (B0 d20 from js/biasScoreboardBaselinesD20.json, built on the laptop by
-// scripts/bias-scoreboard/b0.py --d20; without it d20 rows are not written and the status says so).
-const _bsBaselinesD20 = (() => { try { return JSON.parse(fs.readFileSync(new URL('./js/biasScoreboardBaselinesD20.json', import.meta.url), 'utf8')); } catch { return null; } })();
-async function _bsIssueEngineV2(date) {
-  const key = `${_BS_PREFIX}${date}_engine_v2.json`;
-  if (_bsDone.has(key)) return;
-  let rec = null, v1 = null;
-  try { const raw = await kv.get(_BEV2_KEY(date)); rec = raw ? JSON.parse(raw) : null; } catch { rec = null; }
-  if (!rec?.variants || rec.date !== date) return;                       // no stored V2 record yet: try again until 10:00
-  if (rec.phase !== 'forward') { _bsDone.add(key); return; }              // the technical trial never reaches the scoreboard (spec §6.3)
-  try { const raw = await kv.get(_BE_KEY(date)); v1 = raw ? JSON.parse(raw) : null; } catch { v1 = null; }
-  const base = await _r2GetJSON(`${_BS_PREFIX}${date}_base.json`).catch(() => null);
-  const insts = base ? Object.keys(base.anchors_0700 ?? {}) : Object.keys(_BS_INSTRUMENTS);
-  const sigma = base ? Object.fromEntries(base.forecasts.filter(f => f.model_id === 'B0').map(f => [f.inst, f.sigma_day])) : await _bsSigma(date);
-  const baselines = { ..._bsBaselines, version: `${_bsBaselines.version}+${_bsBaselinesD20?.version ?? 'no-d20'}`,
-    instruments: Object.fromEntries(Object.entries(_bsBaselines.instruments).map(([i, v]) => [i, { ...v, ...(_bsBaselinesD20?.instruments?.[i]?.d20 ? { d20: _bsBaselinesD20.instruments[i].d20 } : {}) }])) };
-  await _bsPutOnce(key, _bsIssue({ date, source: 'engine_v2', views: _bsBiasEngineV2(rec, v1, { knowableMs: Date.parse(rec.issuedAt ?? rec.asOf), insts }), baselines, sigma, insts, targets: [..._BS_TARGETS, 'd20'],
-    issuedAt: new Date().toISOString(), code: _bsCode(), externalStatus: { engine_v2: 'ok', phase: rec.phase, spec: rec.specVersion, config_hash: rec.configHash, snapshot_sha: rec.snapshot?.sha256 ?? null,
-      v1_issue: v1 ? 'ok' : 'missing', d20_baselines: _bsBaselinesD20?.version ?? 'missing: d20 rows not written' } }));
-}
 async function _bsIssueFundabias(date) {
   const key = `${_BS_PREFIX}${date}_fundabias.json`;
   if (_bsDone.has(key) || !_BS_FUNDABIAS_ON) return;
@@ -31883,7 +31461,6 @@ async function _biasScoreboardTick() {
     if (now >= _bsLondonMs(date, 16, 5) && now < _bsLondonMs(date, 20)) await _bsIssueMax(date);
     if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueEngine(date);
     if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueProcess(date);
-    if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueEngineV2(date);
     if (now >= _bsLondonMs(date, 16, 5) && now < _bsLondonMs(date, 20)) await _bsIssueFundabias(date);
   }
   // resolve: issue records from the last ~15 days with an unresolved target
@@ -31995,7 +31572,6 @@ app.get('/api/yield2y', async (req, res) => {
 const _BE_KEY = date => `bias_engine_${date}`, _BE_INDEX_KV = 'bias_engine_index';
 const _BE_OANDA = { EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDJPY: 'USD_JPY', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF',
   GOLD: 'XAU_USD', SILVER: 'XAG_USD', WTI: 'WTICO_USD', COPPER: 'XCU_USD', NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US30: 'US30_USD', US2000: 'US2000_USD', DE30: 'DE30_EUR', UK100: 'UK100_GBP' };
-const _BE_COT_CCY = { EURUSD: 'EUR', GBPUSD: 'GBP', AUDUSD: 'AUD', NZDUSD: 'NZD', USDJPY: 'JPY', USDCAD: 'CAD', USDCHF: 'CHF' };
 const _beDayEnd = d => `${d}T23:59:00.000Z`;
 /** Everything the engine reads, as of `issueMs`. Each source that fails is left out and named in `status`. */
 async function _beGather(issueMs) {
@@ -32280,108 +31856,20 @@ app.get('/api/bias-engine', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// ── Bias Engine V2, SHADOW (plans/BIAS_ENGINE_V2_SPEC.md v1.1; logic in js/biasEngineV2.js, pure) ───────────────────────────
-// V1 above is untouched and stays the production control. Each London weekday, after V1's stored issue exists and inside V1's window
-// (05:30-06:00), one snapshot is gathered: V1's own gather (_beGather, called, not changed) plus the extras V2 reads (the policy-rate table,
-// the raw futures strips with their 4-week prices, the 2y yields, the risk series, the scorecard's dimensions, the risk-gate result). All
-// twelve variants are built from that one snapshot and written once: KV bias_engine_v2_<date> (the record), bias_engine_v2_snap_<date> (the
-// snapshot, for exact replay) and bias_engine_v2_index. A missed window is a gap. Owner-only routes; nothing in production reads V2.
-// Phase: 'trial' until the frozen FORWARD_START (spec §6.4); trial days never reach the scoreboard.
-const _BEV2_KEY = date => `bias_engine_v2_${date}`, _BEV2_SNAP_KEY = date => `bias_engine_v2_snap_${date}`, _BEV2_INDEX_KV = 'bias_engine_v2_index';
-const _BEV2_GATE = (() => { try { return JSON.parse(fs.readFileSync(new URL('./js/biasEngineV2RiskGate.json', import.meta.url), 'utf8')); } catch (e) { return { pass: false, why: `no gate result (${e.message})` }; } })();
+// ── Bias Engine V2, STORED RECORDS ONLY (plans/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
+// V2 wrote one write-once record a weekday (KV bias_engine_v2_<date>, snapshot bias_engine_v2_snap_<date>, index bias_engine_v2_index)
+// until it was switched off on 2026-12-04 (owner: three biases is too many). Its engine and compute were deleted 2026-12-05; the routes
+// below read the stored days only (the V2 panel, the desk-anchor and H2H studies, the scoreboard's existing engine_v2 files).
+const _BEV2_KEY = date => `bias_engine_v2_${date}`, _BEV2_INDEX_KV = 'bias_engine_v2_index';
 async function _bev2LoadIndex() { try { const raw = await kv.get(_BEV2_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
-/** The V2 snapshot at `issueMs`: { v1: V1's inputs exactly as V1 gathers them, extra: what V2 adds }, and each source's status. */
-async function _bev2Snapshot(issueMs) {
-  const issueDate = _dpLondonDate(issueMs), status = {}, extra = {};
-  // V1's own gather, unchanged. One retry when a source came back partial or failed (2026-11-19 02:06: OANDA 504s and an empty rate_diff
-  // read blanked trend and rates), so a transient feed error does not decide a day's comparison.
-  let { inputs, status: v1Status } = await _beGather(issueMs);
-  const flaky = st => Object.values(st ?? {}).some(v => /^(partial|error)/.test(String(v)));
-  if (flaky(v1Status)) { await new Promise(r => setTimeout(r, 20_000)); const again = await _beGather(issueMs); if (!flaky(again.status) || Object.values(again.status).filter(v => /^(partial|error)/.test(String(v))).length < Object.values(v1Status).filter(v => /^(partial|error)/.test(String(v))).length) ({ inputs, status: v1Status } = again); v1Status = { ...v1Status, retried: true }; }
-  const step = async (name, fn) => { try { await fn(); status[name] = status[name] ?? 'ok'; } catch (e) { status[name] = `error: ${e.message}`; } };
-  const tail = (xs, n = 320) => (xs ?? []).filter(p => p && p.date < issueDate && Number.isFinite(p.value)).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-n);
-  await Promise.all([
-    step('policyRates', async () => { const pr = await _policyRatesNow(); extra.policyRates = { fetchedAt: pr.fetchedAt ?? new Date().toISOString(), rates: Object.fromEntries(Object.entries(pr.rates ?? {}).map(([c, v]) => [c, { rate: v.upper ?? v.rate, asOf: v.asOf ?? null, source: v.source ?? null }])) }; }),   // V2 is a registered, forward-scored engine: it keeps the Fed's upper bound it was specified on (the policy-rate table moved to the midpoint 2026-11-27); changing its input is an owner decision
-    step('futures', async () => {
-      const raw = await kv.get('cb_rate_futures_v1'); const p = raw ? JSON.parse(raw) : null, payload = p?.data ?? p;
-      if (!payload?.banks) { status.futures = 'no futures pull'; return; }
-      extra.futures = { asOf: payload.asOf ?? null, banks: Object.fromEntries(Object.entries(payload.banks).map(([c, b]) => [c, { kind: b.kind ?? null, source: b.source ?? null,
-        rungs: (b.rungs ?? []).map(r => ({ local: r.local ?? null, month: r.month ?? null, rate: r.rate, date: r.date ?? null, rate4wAgo: r.rate4wAgo ?? null, date4wAgo: r.date4wAgo ?? null })) }])) };
-      const has4w = Object.values(extra.futures.banks).some(b => b.rungs.some(r => Number.isFinite(r.rate4wAgo)));
-      if (!has4w) status.futures = 'ok, but no 4-week prices in the pull (the laptop script must push rate4wAgo): repricing falls back to the 2y proxy';
-    }),
-    step('y2', async () => { const y = await _y2Ensure(); extra.y2 = Object.fromEntries(Object.entries(y?.byCcy ?? {}).map(([c, v]) => [c, { points: tail(v.points, 60), source: v.source ?? null }])); }),
-    step('riskSeries', async () => {
-      let vix = [], v3 = [];
-      try { [vix, v3] = await Promise.all([_cboeCsv('VIX'), _cboeCsv('VIX3M')]); } catch (e) { vix = JSON.parse((await kv.get('fredhistory_series_vix')) || '[]'); v3 = JSON.parse((await kv.get('fredhistory_series_vix3m')) || '[]'); status.riskSeries = `VIX from the FRED cache (CBOE: ${e.message})`; }
-      const hy = JSON.parse((await kv.get('fredhistory_series_hy')) || '[]');
-      const spx = (await _dbpCandles('SPX500_USD', 'D', 360)).filter(b => b.complete).map(b => ({ date: _dpLondonDate(Date.parse(b.time) + 12 * 3600e3), value: b.close }));
-      extra.riskSeries = { vix: tail(vix), vix3m: tail(v3), hy: tail(hy), spx: tail(spx) };
-    }),
-    step('scorecard', async () => { const sc = await _buildMacroScorecard(); extra.scorecard = Object.fromEntries((sc.ranked ?? []).map(r => [r.ccy, { dims: r.dims ?? {}, asOf: r.asOf ?? {} }])); }),
-  ]);
-  extra.riskGate = { pass: _BEV2_GATE.pass === true, computedAt: _BEV2_GATE.computedAt ?? null, note: _BEV2_GATE.note ?? _BEV2_GATE.why ?? null };
-  return { snapshot: { v1: inputs, extra }, status: { v1: v1Status, v2: status } };
-}
-async function _bev2Compute(issueMs, v1Issue) {
-  const { snapshot, status } = await _bev2Snapshot(issueMs);
-  const rec = _bev2Build(snapshot, { v1Issue });
-  return { rec: { ...rec, issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null }, snapshot };
-}
-let _bev2Issuing = false;
-const _bev2Done = new Set();
-async function _biasEngineV2Tick() {
-  const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 5, 30) || now >= _bsLondonMs(date, 6) || _bev2Done.has(date) || _bev2Issuing) return;
-  _bev2Issuing = true;
-  try {
-    if (await kv.get(_BEV2_KEY(date))) { _bev2Done.add(date); return; }      // write-once
-    const v1raw = await kv.get(_BE_KEY(date)).catch(() => null), v1Issue = v1raw ? JSON.parse(v1raw) : null;
-    if (!v1Issue?.markets) return;                                          // V1's issue first (the control of record): try again next tick
-    const { rec, snapshot } = await _bev2Compute(now, v1Issue);
-    if (Date.now() >= _bsLondonMs(date, 6)) { console.warn(`[bias-engine-v2] ${date}: finished after 06:00, not stored`); return; }
-    await kv.put(_BEV2_SNAP_KEY(date), _bev2Canon(snapshot));
-    await kv.put(_BEV2_KEY(date), JSON.stringify(rec));
-    const idx = (await _bev2LoadIndex()).filter(r => r.date !== date);
-    idx.push({ date, asOf: rec.asOf, issuedAt: rec.issuedAt, phase: rec.phase, configHash: rec.configHash, snapshotSha: rec.snapshot.sha256, identity: rec.dataIdentity?.labelAgreement ?? null,
-      riskGate: rec.riskGate.pass, v2: Object.fromEntries(Object.entries(rec.variants.v2.markets).map(([m, v]) => [m, v.dir])) });
-    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
-    await kv.put(_BEV2_INDEX_KV, JSON.stringify(idx.slice(-500)));
-    _bev2Done.add(date);
-    console.log(`[bias-engine-v2] ${date} ${rec.phase} issue at ${rec.issuedAt}; v1r vs V1 labels ${rec.dataIdentity?.labelAgreement ?? '?'}; risk gate ${rec.riskGate.pass ? 'pass' : 'fail (F4 off)'}`);
-  } finally { _bev2Issuing = false; }
-}
-svcInterval('biasEngineV2', () => _biasEngineV2Tick().catch(e => console.error('[bias-engine-v2]', e.message)), 2 * 60_000);
 // ── Bias Engine through the day (owner 2026-11-23; js/biasIntraday.js) ──────────────────────────────────────────────────────────────
-// The morning issue stays the record. Hourly 07:00-21:00 London (weekdays) the same shadow machinery re-runs on fresh data (V1's logic
-// = "v1r", and V2) and a compact copy is written once per slot into KV bias_engine_v2_intraday_<date>. A missed window is a gap, never
-// back-filled. Nothing in production reads it. GET /api/bias-engine-v2/intraday?date=D serves the morning issue, the slots, each market's
+// Until 2026-12-04 the V2 machinery re-ran hourly 07:00-21:00 London and wrote a compact copy per slot into KV
+// bias_engine_v2_intraday_<date> (removed 2026-12-05 with the V2 compute; the stored days stay readable). Nothing in production reads it. GET /api/bias-engine-v2/intraday?date=D serves the morning issue, the slots, each market's
 // calls in time order with the time of every change of direction, and the day's schedule. Owner only (not in the desk login's routes).
 const _BEVI_KEY = date => `bias_engine_v2_intraday_${date}`;
 const _BEVI_DKEY = (date, slot) => `bias_engine_v2_intraday_${date}_${slot.replace(':', '')}`;   // the drivers behind each call (js/biasIntraday.js detail)
 const _FBI_KEY = date => `fundabias_log_intraday_${date}`;   // FundaBias readings logged through the day with their published time (not scored)
 const _BEVI_ALIAS = { XAUUSD: 'GOLD', XAU: 'GOLD', NAS100: 'NQ', NAS100USD: 'NQ', US100: 'NQ', USTEC: 'NQ', SPX: 'SPX500', US500: 'SPX500', SPX500USD: 'SPX500', DJI: 'US30', DOW: 'US30', GER40: 'DE30', DE40: 'DE30', DAX: 'DE30', XAGUSD: 'SILVER', USOIL: 'WTI', WTICOUSD: 'WTI', UK100: 'UK100', FTSE: 'UK100', XCUUSD: 'COPPER', COPPER: 'COPPER' };
-let _bevIBusy = false;
-async function _bevIntradayTick() {
-  const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || _bevIBusy) return;
-  const BI = await import('./js/biasIntraday.js'), slot = BI.dueSlot(now, date, _bsLondonMs);
-  if (!slot) return;
-  _bevIBusy = true;
-  try {
-    const raw = await kv.get(_BEVI_KEY(date)).catch(() => null), day = raw ? JSON.parse(raw) : { date, slots: {} };
-    if (day.slots?.[slot]) return;                                           // write-once per slot
-    const v1raw = await kv.get(_BE_KEY(date)).catch(() => null);
-    const { rec } = await _bev2Compute(Date.now(), v1raw ? JSON.parse(v1raw) : null);
-    const [h, m] = slot.split(':').map(Number);
-    if (Date.now() >= _bsLondonMs(date, h, m) + BI.WINDOW_MS) { console.warn(`[bias-intraday] ${date} ${slot}: finished after its window, not stored`); return; }
-    const fresh = await kv.get(_BEVI_KEY(date)).catch(() => null), cur = fresh ? JSON.parse(fresh) : day;
-    cur.slots = { ...(cur.slots ?? {}), [slot]: { at: rec.issuedAt, ...BI.compact(rec) } };
-    await kv.put(_BEVI_KEY(date), JSON.stringify(cur), { expirationTtl: 120 * 86400 });
-    await kv.put(_BEVI_DKEY(date, slot), JSON.stringify(BI.detail(rec)), { expirationTtl: 120 * 86400 }).catch(e => console.warn('[bias-intraday] detail', e.message));
-    console.log(`[bias-intraday] ${date} ${slot} stored`);
-  } finally { _bevIBusy = false; }
-}
 // POST /api/fundabias-log/intraday { market, dir, score10, at: 'HH:MM' London as published, note? }  or { market, undo: true } (removes that
 // market's last row today). Owner only, today's London date only. Several rows per market per day: FundaBias re-issues through the day.
 // Shown on the Through the day view beside the engines' calls; NOT scored (the scored FundaBias record stays the once-a-day log above).
@@ -32438,10 +31926,7 @@ async function _bevFastTick() {
     console.log(`[bias-fast] ${date} ${slot} stored (${Object.values(calls).filter(c => c.dir != null).length} markets)`);
   } finally { _bevFBusy = false; }
 }
-svcInterval('biasEngineIntraday', () => Promise.all([
-  _bevIntradayTick().catch(e => console.error('[bias-intraday]', e.message)),
-  _bevFastTick().catch(e => console.error('[bias-fast]', e.message)),
-]), 2 * 60_000);
+svcInterval('biasEngineIntraday', () => _bevFastTick().catch(e => console.error('[bias-fast]', e.message)), 2 * 60_000);   // the fast layer only since 2026-12-05 (the V2 hourly re-run was removed)
 app.get('/api/bias-engine-v2/intraday', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -32468,26 +31953,17 @@ app.get('/api/bias-engine-v2/intraday', async (req, res) => {
 const _bev2Slim = m => (m ? { dir: m.dir, score: m.score, strength: m.strength, coverage: m.coverage, dataQuality: m.dataQuality, agreement: m.agreement, support: m.support, confidence: m.confidence } : null);
 // GET /api/bias-engine-v2                 today's stored V2 record (variants v2 and v1r only unless ?variant=all), or 404 before the issue
 // GET /api/bias-engine-v2?date=D          a stored day;  ?variant=<id>|all;  ?market=X one market from each served variant;  ?index=1 the index
-// GET /api/bias-engine-v2?live=1          computed now from a fresh snapshot (not stored, not scored), for checking the machinery
+// GET /api/bias-engine-v2?live=1          410: the live compute was removed 2026-12-05
 // Owner only (not in the desk login's route list, js/deskAccess.js).
-let _bev2Live = { at: 0, rec: null };
 app.get('/api/bias-engine-v2', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    if (req.query.index === '1') return res.json({ ok: true, version: _BEV2_VERSION, spec: _BEV2_SPEC, configHash: _BEV2_CONFIG_HASH, forwardStart: _BEV2_CONFIG.FORWARD_START, index: await _bev2LoadIndex() });
+    if (req.query.index === '1') return res.json({ ok: true, version: _BEV2_META.version, spec: _BEV2_META.spec, configHash: _BEV2_META.configHash, forwardStart: _BEV2_META.forwardStart, index: await _bev2LoadIndex() });
     const today = _dpLondonDate(Date.now()), qd = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : today;
-    let rec = null;
-    if (req.query.live === '1') {
-      if (!_bev2Live.rec || Date.now() - _bev2Live.at > 10 * 60_000) {
-        const v1raw = await kv.get(_BE_KEY(today)).catch(() => null);
-        _bev2Live = { at: Date.now(), rec: { ...(await _bev2Compute(Date.now(), v1raw ? JSON.parse(v1raw) : null)).rec, live: true } };
-      }
-      rec = _bev2Live.rec;
-    } else {
-      const raw = await kv.get(_BEV2_KEY(qd)).catch(() => null);
-      if (!raw) return res.status(404).json({ ok: false, error: `no stored V2 record for ${qd} (written 05:30-06:00 London on weekdays after V1's issue; never back-issued). ?live=1 computes one now.` });
-      rec = JSON.parse(raw);
-    }
+    if (req.query.live === '1') return res.status(410).json({ ok: false, error: 'V2 live compute removed 2026-12-05 (V2 off since 2026-12-04); stored days stay readable with ?date=' });
+    const raw = await kv.get(_BEV2_KEY(qd)).catch(() => null);
+    if (!raw) return res.status(404).json({ ok: false, error: `no stored V2 record for ${qd} (V2 wrote weekdays 05:30-06:00 London until 2026-12-04; never back-issued)` });
+    const rec = JSON.parse(raw);
     const want = req.query.variant === 'all' ? Object.keys(rec.variants) : String(req.query.variant ?? 'v2,v1r').split(',').filter(v => rec.variants[v]);
     const variants = Object.fromEntries(want.map(v => [v, rec.variants[v]]));
     if (req.query.market) {
@@ -32517,10 +31993,10 @@ app.get('/api/bias-engine-v2/compare', async (req, res) => {
         missing: (v2.missing ?? []).map(x => ({ key: x.key, leg: x.leg ?? null, why: x.why })), pairFeatures: v2.pairFeatures ?? null };
     });
     const idx = await _bev2LoadIndex();
-    res.json({ ok: true, date: qd, phase: rec.phase, version: rec.version, spec: rec.specVersion, configHash: rec.configHash, forwardStart: _BEV2_CONFIG.FORWARD_START,
+    res.json({ ok: true, date: qd, phase: rec.phase, version: rec.version, spec: rec.specVersion, configHash: rec.configHash, forwardStart: _BEV2_META.forwardStart,
       dataIdentity: rec.dataIdentity, riskGate: rec.riskGate, riskFactor: V.v2.riskFactorContext ?? null, inputsStatus: rec.inputsStatus, markets,
       record: { officialDays: idx.filter(r => r.phase === 'forward').length, trialDays: idx.filter(r => r.phase === 'trial').length,
-        note: _BEV2_CONFIG.FORWARD_START ? `official record from ${_BEV2_CONFIG.FORWARD_START}` : 'technical trial: no official record yet (the forward start is set by the freeze, spec §6.4); trial days never count' } });
+        note: _BEV2_META.forwardStart ? `official record from ${_BEV2_META.forwardStart}` : 'technical trial: no official record yet (the forward start is set by the freeze, spec §6.4); trial days never count' } });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -32799,10 +32275,7 @@ let _dbpH2H = { at: 0, key: '', body: null, p: null };
 async function _dbpM5(inst, fromMs, toMs) {
   const out = [];
   for (let from = fromMs, k = 0; from < toMs && k < 60; k++) {
-    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) throw new Error(`OANDA ${inst} M5 ${r.status}`);
-    const cs = ((await r.json()).candles ?? []).filter(c => c.complete && c.mid);
+    const cs = (await _pxCandles(inst, { granularity: 'M5', price: 'MBA', from: new Date(from).toISOString(), count: 5000 }, { timeoutMs: 20_000, label: `OANDA ${inst} M5` })).filter(c => c.complete && c.mid);
     if (!cs.length) break;
     for (const c of cs) { const t = Date.parse(c.time); if (t >= toMs) break; out.push({ t, o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c, sp: c.ask && c.bid ? +c.ask.c - +c.bid.c : null }); }
     const last = Date.parse(cs.at(-1).time) + 5 * 60_000;
@@ -33122,11 +32595,7 @@ async function _refreshOIBotZonesCboe() {
 }
 
 async function _oandaM1Since(pair, fromMs) {
-  const url = `${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=500&from=${encodeURIComponent(new Date(fromMs).toISOString())}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-  if (!r.ok) throw new Error(`OANDA ${r.status}`);
-  const j = await r.json();
-  return (j.candles || []).filter(c => c.complete && c.mid)
+  return (await _pxCandles(pair, { granularity: 'M1', price: 'M', count: 500, from: new Date(fromMs).toISOString() }, { timeoutMs: 15_000, label: 'OANDA' })).filter(c => c.complete && c.mid)
     .map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }));
 }
 
@@ -33771,12 +33240,7 @@ app.get('/api/vol-forecast/persist-ladder/json', async (_req, res) => {
 const _FCARD_KEY = 'forecast_scorecard_v1';
 async function _fcardH1(oandaInstrument) {
   const instrument = _liqGateOandaSym(oandaInstrument);
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=170&price=M`, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`OANDA ${r.status}`);
-  const d = await r.json();
-  return (d.candles ?? []).filter(c => c.complete && c.mid).map(c => ({
+  return (await _pxCandles(instrument, { granularity: 'H1', count: 170, price: 'M' }, { timeoutMs: 20_000, label: 'OANDA' })).filter(c => c.complete && c.mid).map(c => ({
     t: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
 }
 const _fcardDate = (date, addDays) => new Date(Date.parse(`${date}T12:00:00Z`) + addDays * 86400_000).toISOString().slice(0, 10);
@@ -33861,10 +33325,7 @@ async function _sjBars(cfg) {
   const inst = _liqGateOandaSym(cfg.oandaInstrument);
   const hit = _sjBarCache.get(inst);
   if (hit && Date.now() - hit.at < 60_000) return hit.bars;
-  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&count=320&price=M`,
-    { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`OANDA ${r.status}`);
-  const bars = ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000),
+  const bars = (await _pxCandles(inst, { granularity: 'M5', count: 320, price: 'M' }, { timeoutMs: 20_000, label: 'OANDA' })).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000),
     open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
   _sjBarCache.set(inst, { at: Date.now(), bars });
   return bars;
@@ -34407,7 +33868,6 @@ app.get('/api/oi-profile/export', async (req, res) => {
     const storeKeys = (want[0].toLowerCase() === 'all' || want[0].toLowerCase() === 'core') ? Object.keys(store).filter(k => !NOT_IN_ALL.test(String(k).replace(/[^A-Za-z]/g, ''))) : want.map(w => Object.keys(store).find(k => k === w || keyOf(k) === keyOf(w))).filter(Boolean);
     if (!storeKeys.length) return res.status(404).type('text/plain').send(`No OI record for ${want.join(', ')}.`);
     const wantReach = String(req.query.reach || '') !== '0' && !!process.env.OANDA_KEY;
-    const oneDay = 24 * 3600e3;
     // phase 1 — build every profile (cheap, CPU only)
     const items = [];
     for (const sk of storeKeys) {
@@ -34492,7 +33952,6 @@ app.get('/api/oi-tiers/export', async (req, res) => {
     } catch (e) { console.warn('[oi-tiers] IV ladder unavailable:', e.message); }
     const OA = { 'EUR/USD': 'EUR_USD', 'GBP/USD': 'GBP_USD', 'USD/JPY': 'USD_JPY', 'AUD/USD': 'AUD_USD', 'XAU/USD': 'XAU_USD', 'USD/CAD': 'USD_CAD', 'USD/CHF': 'USD_CHF', 'NAS100_USD': 'NAS100_USD',
       'SPX500_USD': 'SPX500_USD', 'US30_USD': 'US30_USD', 'US2000_USD': 'US2000_USD', 'DE30_USD': 'DE30_EUR', 'UK100_GBP': 'UK100_GBP', ...Object.fromEntries(Object.entries(_OI_SPEC).map(([k, v]) => [k, v.oanda])) };
-    const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
     const londonFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const ladderByPair = {}, reachByPair = {};
     const perPair = async (k) => {
@@ -34500,9 +33959,8 @@ app.get('/api/oi-tiers/export', async (req, res) => {
       const fk = (() => { try { return _forecastKeyForPair(k); } catch { return null; } })();
       const fc = fk && forecastState.latest?.instruments?.[fk];
       if (!inst || !osym || !fc?.ladder || !process.env.OANDA_KEY) return;
-      const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-      if (!cr.ok) return;
-      const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid).map(c => ({ time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
+      const bars = await _m5Bars2000(osym).catch(e => { if (e.status) return null; throw e; });
+      if (!bars) return;
       let open = null;     // London-midnight open = the ladder's anchor
       for (let i = bars.length - 1; i >= 0; i--) { const pp = londonFmt.formatToParts(new Date(bars[i].time * 1000)); if (pp.find(x => x.type === 'hour').value === '00' && pp.find(x => x.type === 'minute').value === '00') { open = bars[i].open; break; } }
       if (!(open > 0)) return;
@@ -34627,19 +34085,13 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
           'SPX500_USD':'SPX500_USD','US30_USD':'US30_USD','US2000_USD':'US2000_USD','DE30_USD':'DE30_EUR','UK100_GBP':'UK100_GBP',
           ...Object.fromEntries(Object.entries(_OI_SPEC).map(([k, v]) => [k, v.oanda])) };
         const H = Math.max(4, Math.min(288, parseInt(req.query.reachH, 10) || 48));   // default 4h (calibrated horizon)
-        const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
         const forPair = async (k) => {
           const osym = OA[k], inst = store[k];
           if (!osym || !inst) return null;
           const levels = (oiStoreToLevels(inst) || []).filter(l => Number.isFinite(l?.price) && l.price > 0);
           if (!levels.length) return null;
-          const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
-            { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
-          if (!cr.ok) return null;
-          const cj = await cr.json();
-          const bars = (cj.candles || []).filter(c => c.complete && c.mid).map(c => ({
-            time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
-          if (bars.length < 400) return null;
+          const bars = await _m5Bars2000(osym).catch(e => { if (e.status) return null; throw e; });
+          if (!bars || bars.length < 400) return null;
           const ctx = _fpBuildCtx(bars, {});
           const rows = _oiWallReach(ctx, bars.length, levels.map(l => ({ price: l.price, type: l.type })), H, { nPaths: 300, instrument: k });
           const m = {};
@@ -35117,11 +34569,9 @@ app.get('/api/cog-overlay-test', async (_req, res) => {
     const sigMaps = {};
     for (const it of _OVL_INST) {
       try {
-        const base = _oandaBaseMe();
-        const url = `${base}/v3/instruments/${encodeURIComponent(it.oanda)}/candles?granularity=D&count=2600&price=M&dailyAlignment=0&alignmentTimezone=Europe%2FLondon`;
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-        if (!r.ok) { sigMaps[it.name] = {}; continue; }
-        const lon = ((await r.json()).candles ?? [])
+        const cs = await _pxCandles(it.oanda, { granularity: 'D', count: 2600, price: 'M', dailyAlignment: 0, alignmentTimezone: 'Europe/London' }, { timeoutMs: 30_000 }).catch(e => { if (e.status) return null; throw e; });
+        if (!cs) { sigMaps[it.name] = {}; continue; }
+        const lon = cs
           .filter(c => c.complete !== false && c.mid)
           .map(c => { const t = new Date(c.time); if (t.getUTCHours() >= 20) t.setUTCDate(t.getUTCDate() + 1); return { date: t.toISOString().slice(0, 10), close: +c.mid.c }; })
           .filter(c => c.close > 0)
@@ -35254,17 +34704,12 @@ const _COG_ALIASES = { EURUSD: ['EURUSD', 'EUR/USD', 'EUR_USD'], NQ: ['NQ', 'NAS
 // Fetch OANDA M5 candles for a date range (chunked under the 5000-bar cap). The R2
 // parquet lags weeks behind, so the recent COG days must come straight from OANDA.
 async function _fetchOandaM5(sym, fromSec, toSec) {
-  const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   const out = [];
   // from + count (NOT from + to) — count-based paging never requests a future `to`
   // (which OANDA 400s) and stops cleanly when a short page signals end-of-data.
   let cursor = fromSec;
   for (let guard = 0; guard < 20 && cursor < toSec; guard++) {
-    const url = `${base}/v3/instruments/${encodeURIComponent(sym)}/candles`
-              + `?granularity=M5&price=M&from=${encodeURIComponent(new Date(cursor * 1000).toISOString())}&count=5000`;
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`OANDA M5 ${sym}: HTTP ${r.status}`);
-    const candles = (await r.json()).candles ?? [];
+    const candles = await _pxCandles(sym, { granularity: 'M5', price: 'M', from: new Date(cursor * 1000).toISOString(), count: 5000 }, { timeoutMs: 30_000, label: `OANDA M5 ${sym}: HTTP` });
     if (!candles.length) break;
     let lastSec = cursor;
     for (const c of candles) {
@@ -35370,16 +34815,12 @@ app.get('/api/cog-level-poc', async (_req, res) => {
 // test WHICH daily anchor COG uses: London 00:00 (midnight) vs London 23:00 (FX session
 // open, the "is the 23:00→00:00 hour in the candle?" question) vs NY 17:00 (our default).
 async function _fetchOandaD1Aligned(sym, count, tz, hour) {
-  const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   // OANDA daily granularity code is 'D' (NOT 'D1' — that 400s). dailyAlignment +
   // alignmentTimezone place the daily candle boundary at the chosen wall-clock hour/TZ.
-  const url = `${base}/v3/instruments/${encodeURIComponent(sym)}/candles`
-    + `?granularity=D&price=M&count=${Math.min(count, 5000)}`
-    + `&alignmentTimezone=${encodeURIComponent(tz)}&dailyAlignment=${hour}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) { const body = await r.text().catch(() => ''); throw new Error(`OANDA D ${sym}: HTTP ${r.status}${body ? ' ' + body.slice(0, 160) : ''}`); }
+  const cs = await _pxCandles(sym, { granularity: 'D', price: 'M', count: Math.min(count, 5000), alignmentTimezone: tz, dailyAlignment: hour },
+    { timeoutMs: 30_000, label: (st, b) => `OANDA D ${sym}: HTTP ${st}${b ? ' ' + b.slice(0, 160) : ''}` });
   const out = [];
-  for (const c of (await r.json()).candles ?? []) {
+  for (const c of cs) {
     if (c.complete === false || !c.mid) continue;
     const cl = parseFloat(c.mid.c); if (!(cl > 0)) continue;
     out.push({ t: Math.floor(new Date(c.time).getTime() / 1000), open: parseFloat(c.mid.o), high: parseFloat(c.mid.h), low: parseFloat(c.mid.l), close: cl });
@@ -35742,11 +35183,7 @@ const BRIEF_HMM_KEYS = {
   NZDCHF: null, CADCHF: null, EURNOK: null, EURSEK: null, USDNOK: null, USDSEK: null,
 };
 
-function _oandaBaseW() {
-  return (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
+
 
 async function _fetchWTDBar(oandaSymbol) {
   // Monday of the current week at 00:00 UTC
@@ -35756,14 +35193,7 @@ async function _fetchWTDBar(oandaSymbol) {
   const monday = new Date(Date.UTC(
     now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - daysBack,
   ));
-  const url = `${_oandaBaseW()}/v3/instruments/${encodeURIComponent(oandaSymbol)}/candles`
-            + `?granularity=D&from=${encodeURIComponent(monday.toISOString())}&price=M`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) throw new Error(`Oanda ${res.status}`);
-  const candles = ((await res.json()).candles ?? []).filter(c => c.mid);
+  const candles = (await _pxCandles(oandaSymbol, { granularity: 'D', from: monday.toISOString(), price: 'M' }, { timeoutMs: 15_000, label: 'Oanda' })).filter(c => c.mid);
   if (!candles.length) throw new Error('No WTD bars');
   const open  = parseFloat(candles[0].mid.o);
   const high  = Math.max(...candles.map(c => parseFloat(c.mid.h)));
@@ -36090,10 +35520,7 @@ async function _computeEventImpact() {
   // Fetch Finnhub calendar for the past 18 months
   const to   = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.now() - 548 * 864e5).toISOString().slice(0, 10);
-  const calUrl = `https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${key}`;
-  const calRes  = await fetch(calUrl);
-  if (!calRes.ok) throw new Error(`Finnhub calendar ${calRes.status}`);
-  const calData = await calRes.json();
+  const calData = await _calFinnhub(from, to, { key, timeoutMs: 300_000, label: 'Finnhub calendar' });
   const events  = (calData.economicCalendar ?? []).filter(e =>
     e.country === 'US' && e.impact?.toLowerCase() === 'high'
   );
@@ -36299,16 +35726,10 @@ async function computeDailyBrief() {
   // Live prices from Oanda (optional)
   const prices = {};
   if (process.env.OANDA_KEY && process.env.OANDA_ACCOUNT_ID) {
-    const oBase = (process.env.OANDA_ENV || 'live') === 'practice'
-      ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
     const fetchPrices = async syms => {
-      const r = await _coreOandaRead(
-        `${oBase}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(syms.join(','))}`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-      );
-      if (!r.ok) return;
-      const d = await r.json();
-      for (const p of (d.prices ?? [])) {
+      const ps = await _pxPricing(syms, { timeoutMs: 10_000 }).catch(e => { if (e.status) return null; throw e; });
+      if (!ps) return;
+      for (const p of ps) {
         if (p.asks?.[0] && p.bids?.[0]) {
           prices[p.instrument] = (parseFloat(p.asks[0].price) + parseFloat(p.bids[0].price)) / 2;
         }
@@ -36499,7 +35920,6 @@ app.post('/api/session-stats/refresh', (_req, res) => {
 
 const _execFileAsync   = promisify(execFile);
 const BT_DATA_DIR      = path.join(__dirname, 'VolRangeForecaster', 'data');
-const BT_PYTHON_SCRIPT = path.join(__dirname, 'VolRangeForecaster', 'vol_backtest.py');
 
 // Resolve Python binary once at startup — tries env var, then common paths.
 // Must use execFileSync here: execFile() is async and returns before it can
@@ -36594,8 +36014,6 @@ function _btStats(trades) {
   const downStd   = dailyNeg.length > 0
     ? Math.sqrt(dailyNeg.reduce((s, p) => s + p ** 2, 0) / dailyNeg.length) : 0;
   const sortino   = downStd > 0 ? dailyMean / downStd * Math.sqrt(252) : 0;
-
-  const negPnls = pnls.filter(p => p < 0);
 
   // Drawdown on the daily portfolio series (sorted by date) so multi-instrument
   // fills on the same day are treated as one portfolio move.
@@ -39066,9 +38484,7 @@ const _llLayer = _mountLiveLayer(app, {
   pricing: async list => {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
     if (!process.env.OANDA_ACCOUNT_ID) throw new Error('OANDA_ACCOUNT_ID not configured');
-    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${list.map(encodeURIComponent).join('%2C')}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
-    if (!r.ok) throw new Error(`OANDA pricing ${r.status}`);
-    return r.json();
+    return { prices: await _pxPricing(list, { timeoutMs: 8_000, label: 'OANDA pricing' }) };
   },
   selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
   clMarket: _clMarket, clYield: _clYield, ylOfficial: _ylOfficial, YL: _YL, getSession: getSessionStatus, isFxOpen: _llIsFxOpen,
@@ -39156,10 +38572,7 @@ app.get('/api/vol-backtest/diagnose', async (_req, res) => {
   try {
     const key = process.env.OANDA_KEY;
     if (!key) throw new Error('OANDA_KEY not set');
-    const oandaBase = (process.env.OANDA_ENV || 'live') === 'practice'
-      ? 'https://api-fxpractice.oanda.com'
-      : 'https://api-fxtrade.oanda.com';
-    const resp = await fetch(`${oandaBase}/v3/accounts`, {
+    const resp = await fetch(`${_pxBase()}/v3/accounts`, {   // a connectivity ping (account list), not a data read
       headers: { Authorization: `Bearer ${key}` },
       signal:  AbortSignal.timeout(5000),
     });
@@ -40977,19 +40390,16 @@ async function _refreshCalFeed() {
   const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' };
   let ff = null, nas = null;
   try {
-    const r = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',
-      { headers: H, signal: AbortSignal.timeout(20_000) });
-    if (r.ok) ff = _calParseFF(await r.json());
-  } catch (e) { console.warn('[calendar] forexfactory:', e.message); }
+    ff = _calParseFF(await _calFF({ headers: H }));
+  } catch (e) { if (!e.status) console.warn('[calendar] forexfactory:', e.message); }
   // Nasdaq's list for date D is New York's D-1 (js/calendarFeed.js parseNasdaq), so today's US releases sit in
   // TOMORROW's list: fetch both and merge.
   const tomorrow = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
   for (const d of [today, tomorrow]) {
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`,
-        { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas = [...(nas ?? []), ..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })];   // fetchMs: Nasdaq's clock is Eastern at the fetch day's offset
-    } catch (e) { console.warn('[calendar] nasdaq:', d, e.message); }
+      const j = await _calNasdaq(d, { headers: H });
+      nas = [...(nas ?? []), ..._calParseNasdaq(j, d, { fetchMs: Date.now() })];   // fetchMs: Nasdaq's clock is Eastern at the fetch day's offset
+    } catch (e) { if (!e.status) console.warn('[calendar] nasdaq:', d, e.message); }
   }
   if (nas) nas.sort((a, b) => a.ms - b.ms);
   _calNasRaw = nas ?? _calNasRaw;   // the parsed rows, kept for the surprise store (non-US actual + consensus)
@@ -41013,9 +40423,8 @@ async function _calAheadRows() {
   for (let k = 0; k <= 9; k++) {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) });
-      if (r.ok) nas.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }));
-    } catch (e) { console.warn('[calendar-ahead]', d, e.message); }
+      nas.push(..._calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }));
+    } catch (e) { if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   let index = {}; try { index = _cah.impactIndex(await _readSurpriseStore(), { since: Date.parse('2025-04-05T00:00:00Z') }); } catch (e) { console.warn('[calendar-ahead] store:', e.message); }
@@ -41041,13 +40450,8 @@ app.get('/api/calendar-ahead', async (_req, res) => {
 const _HMM_HOURLY_KV = 'hmm_hourly_v1';
 let _hmmHourlyRunning = false, _hmmHourlyStore = null;
 async function _fetchHourlyCandles(sym, count) {
-  const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'))}/candles?granularity=H1&count=${count}&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-    if (!r.ok) return null;
-    const d = await r.json();
-    return (d.candles ?? []).filter(c => c.complete && c.mid).map(c => ({ ms: Date.parse(c.time), c: parseFloat(c.mid.c) })).filter(c => Number.isFinite(c.ms) && c.c > 0);
+    return (await _pxCandles(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'), { granularity: 'H1', count, price: 'M' }, { timeoutMs: 20_000 })).filter(c => c.complete && c.mid).map(c => ({ ms: Date.parse(c.time), c: parseFloat(c.mid.c) })).filter(c => Number.isFinite(c.ms) && c.c > 0);
   } catch { return null; }
 }
 async function _loadHmmHourly() {
@@ -41135,8 +40539,8 @@ app.get('/api/earnings-ahead', async (_req, res) => {
       for (let k = 0; k <= 8; k++) {
         const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
         if ([0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay())) continue;
-        try { const r = await fetch(`https://api.nasdaq.com/api/calendar/earnings?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (r.ok) rows.push(...parseEarnings(await r.json(), d)); else failed++; }
-        catch (e) { failed++; console.warn('[earnings-ahead]', d, e.message); }
+        try { rows.push(...parseEarnings(await _calNasdaqEarn(d, { headers: H }), d)); }
+        catch (e) { failed++; if (!e.status) console.warn('[earnings-ahead]', d, e.message); }
         await new Promise(r => setTimeout(r, 250));
       }
       if (rows.length || failed === 0) { c.rows = rows; c.at = Date.now(); } else throw new Error('Nasdaq earnings calendar unavailable');
@@ -41157,20 +40561,20 @@ async function _loadEarningsReported() {
     const now = Date.now(), days = [...new Set([etDay(now - 86400e3), etDay(now)])], rows = []; let failed = 0;
     for (const d of days) {
       if ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) continue;
-      try { const r = await fetch(`https://api.nasdaq.com/api/calendar/earnings?date=${d}`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (r.ok) rows.push(...parseEarnings(await r.json(), d)); else failed++; }
-      catch (e) { failed++; console.warn('[earnings-reported]', d, e.message); }
+      try { rows.push(...parseEarnings(await _calNasdaqEarn(d, { headers: H }), d)); }
+      catch (e) { failed++; if (!e.status) console.warn('[earnings-reported]', d, e.message); }
       await new Promise(r => setTimeout(r, 250));
     }
     const due = dueRows(rows, now).slice(0, 25), items = []; let fh = [], viaFinnhub = 0;
     if (process.env.FINNHUB_KEY && due.length) {
-      try { const r = await fetch(`https://finnhub.io/api/v1/calendar/earnings?from=${days[0]}&to=${days[days.length - 1]}&token=${process.env.FINNHUB_KEY}`, { signal: AbortSignal.timeout(20_000) }); if (r.ok) fh = (await r.json())?.earningsCalendar ?? []; else console.warn('[earnings-reported] finnhub', r.status); }
-      catch (e) { console.warn('[earnings-reported] finnhub', e.message); }
+      try { fh = (await _calFinnhubEarn(days[0], days[days.length - 1]))?.earningsCalendar ?? []; }
+      catch (e) { console.warn('[earnings-reported] finnhub', e.status ?? e.message); }
     }
     for (const row of due) {
       const f = fromFinnhub(fh, row);
       if (f) { items.push(reportedItem(row, f)); viaFinnhub++; continue; }
-      try { const r = await fetch(`https://api.nasdaq.com/api/company/${encodeURIComponent(row.symbol)}/earnings-surprise`, { headers: H, signal: AbortSignal.timeout(20_000) }); if (!r.ok) { failed++; continue; } const sp = parseSurprise(await r.json(), row.date); if (sp) items.push(reportedItem(row, sp)); }
-      catch (e) { failed++; console.warn('[earnings-reported]', row.symbol, e.message); }
+      try { const sp = parseSurprise(await _calNasdaqSurprise(row.symbol, { headers: H }), row.date); if (sp) items.push(reportedItem(row, sp)); }
+      catch (e) { failed++; if (!e.status) console.warn('[earnings-reported]', row.symbol, e.message); }
       await new Promise(r => setTimeout(r, 200));
     }
     if (items.length || failed === 0) { _earnRep.v = { ok: true, at: new Date().toISOString(), items, due: rows.length, failed, viaFinnhub }; _earnRep.at = Date.now() - (failed ? 5 * 60e3 : 0); }
@@ -41234,7 +40638,6 @@ import { pageText as _cbspPageText } from './js/cbPageText.js';
 const _CBSP_KV = 'cb_speech_log_v1', _CBSP_MAX_DAY = Math.max(0, Number(process.env.SPEECH_MAX_PER_DAY ?? 12));
 const _CBSP_UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
 let _cbspRunning = false;
-const _cbspTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`${what} timed out after ${ms / 1000}s`)), ms))]);
 async function _cbspLoad() {
   const raw = await kv.getStrict(_CBSP_KV);   // a failed read must not become an empty log that is then written back
   const j = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {};
@@ -41346,9 +40749,8 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
   const today = new Date().toISOString().slice(0, 10), tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10), rows = [];
   for (const d of [today, tomorrow]) {   // Nasdaq's list for date D is New York's D-1 (js/calendarFeed.js parseNasdaq)
     try {
-      const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
-      if (r.ok) rows.push(..._calParseNasdaq(await r.json(), d, { fetchMs: Date.now() })); else _lsr0.lastErr = `nasdaq ${d} HTTP ${r.status}`;
-    } catch (e) { _lsr0.lastErr = `nasdaq ${d}: ${e.message}`; }
+      rows.push(..._calParseNasdaq(await _calNasdaq(d, { timeoutMs: 12_000 }), d, { fetchMs: Date.now() }));
+    } catch (e) { _lsr0.lastErr = e.status ? `nasdaq ${d} HTTP ${e.status}` : `nasdaq ${d}: ${e.message}`; }
   }
   _lsr0.nas = { at: Date.now(), rows };
   return rows;
@@ -41543,7 +40945,7 @@ app.get('/api/jobs-read', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     await _lsrEnsureLog();
-    const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(24, Math.max(1, parseInt(req.query.n) || 6));
+    const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(120, Math.max(1, parseInt(req.query.n) || 6));
     const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
     const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
     const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)
@@ -41644,10 +41046,7 @@ async function _rrxStudy() {   // the backfill: the release study's history, sco
   return _rrx0.study;
 }
 async function _rrxBars(inst, fromMs, toMs) {
-  const url = `${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&from=${encodeURIComponent(new Date(fromMs).toISOString())}&to=${encodeURIComponent(new Date(Math.min(toMs, Date.now())).toISOString())}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`OANDA ${inst} M1 HTTP ${r.status}`);
-  return ((await r.json()).candles ?? []).filter(c => c.mid && c.complete !== false).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000), c: +c.mid.c }));
+  return (await _pxCandles(inst, { granularity: 'M1', price: 'M', from: new Date(fromMs).toISOString(), to: new Date(Math.min(toMs, Date.now())).toISOString() }, { timeoutMs: 20_000, label: `OANDA ${inst} M1 HTTP` })).filter(c => c.mid && c.complete !== false).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000), c: +c.mid.c }));
 }
 /** Measure every market of a record at +horizon minutes. Returns { rec, errors }; a market that is shut reads null. */
 async function _rrxMeasure(rec, horizon) {
@@ -42760,12 +42159,9 @@ app.get('/api/reversion-proof/day', async (req, res) => {
     const startSec = _btLondonMidnightSec(new Date(date + 'T12:00:00Z'));   // London midnight of the date
     const fromIso = new Date(startSec * 1000).toISOString();
     const toIso = new Date((startSec + 24 * 3600) * 1000).toISOString();
-    const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const url = `${base}/v3/instruments/${encodeURIComponent(cfg.oanda)}/candles`
-      + `?granularity=M1&price=M&from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) { const t = await r.text().catch(() => ''); return res.status(502).json({ ok: false, error: `OANDA M1 ${r.status}: ${t.slice(0, 160)}` }); }
-    const bars = ((await r.json()).candles ?? [])
+    let cs; try { cs = await _pxCandles(cfg.oanda, { granularity: 'M1', price: 'M', from: fromIso, to: toIso }, { timeoutMs: 30_000 }); }
+    catch (e) { if (!e.status) throw e; return res.status(502).json({ ok: false, error: `OANDA M1 ${e.status}: ${(e.body || '').slice(0, 160)}` }); }
+    const bars = cs
       .filter(c => c.complete !== false && c.mid)
       .map(c => ({ t: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }))
       .filter(b => b.open > 0);
@@ -42914,21 +42310,18 @@ app.get('/api/weekly-vol-backtest/d1/:pair', async (req, res) => {
   if (!process.env.OANDA_KEY) return res.status(500).json({ ok: false, error: 'OANDA_KEY not set' });
 
   const { from, to } = req.query;
-  const base = _oandaBaseW();
-  let url = `${base}/v3/instruments/${encodeURIComponent(oanda)}/candles?granularity=D&price=M`;
-  if (from) url += `&from=${encodeURIComponent(from + 'T00:00:00Z')}`;
-  if (to)   url += `&to=${encodeURIComponent(_wbtClampTo(to))}`;
-  if (!from && !to) url += '&count=20';
+  const q = { granularity: 'D', price: 'M', from: from ? from + 'T00:00:00Z' : null, to: to ? _wbtClampTo(to) : null, count: !from && !to ? 20 : null };
 
   try {
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) {
-      let msg = `OANDA HTTP ${r.status}`;
-      try { const j = await r.json(); if (j?.errorMessage) msg += ` — ${j.errorMessage}`; } catch { /* body not JSON */ }
+    let cs;
+    try { cs = await _pxCandles(oanda, q, { timeoutMs: 15_000 }); }
+    catch (e) {
+      if (!e.status) throw e;
+      let msg = `OANDA HTTP ${e.status}`;
+      try { const j = JSON.parse(e.body); if (j?.errorMessage) msg += ` — ${j.errorMessage}`; } catch { /* body not JSON */ }
       return res.status(502).json({ ok: false, error: msg });
     }
-    const data = await r.json();
-    const candles = (data.candles ?? [])
+    const candles = cs
       .filter(c => c.complete !== false && c.mid)
       .map(c => {
         const t = new Date(c.time);
@@ -42944,7 +42337,6 @@ app.get('/api/weekly-vol-backtest/d1/:pair', async (req, res) => {
 
 // Intraday fetch (single page + paginated) now lives in js/oandaIntraday.js —
 // aliased here so the routes below didn't need touching.
-const _wbtFetchIntradayOnce = fetchIntradayOnce;
 const _wbtFetchIntraday = fetchIntraday;
 
 // Weekly backtest intraday candle viewer — same as D1 but at a finer
@@ -44051,12 +43443,6 @@ app.get('/api/range-line/status/:jobId', (req, res) => {
 const liqJobs = new Map();
 function _purgeStaleLiqJobs() { const cut = Date.now() - 60 * 60_000; for (const [k, j] of liqJobs) if ((j.startedAt || 0) < cut) liqJobs.delete(k); }
 
-// STRONG_PAIRS subset that have M1 data.
-const LIQ_UNIVERSE = ['gold', 'audjpy', 'audusd', 'nzdjpy', 'nzdusd', 'usdjpy',
-  'cadjpy', 'eurjpy', 'gbpjpy', 'euraud', 'eurusd', 'gbpusd', 'usdchf', 'usdcad',
-  ...ASIA_INSTRUMENTS.filter(p => !['gold', 'audjpy', 'audusd', 'nzdjpy', 'nzdusd',
-    'usdjpy', 'cadjpy', 'eurjpy', 'gbpjpy', 'euraud', 'eurusd', 'gbpusd', 'usdchf', 'usdcad'].includes(p)),
-  'nq', 'spx500', 'de30', 'uk100', 'us30', 'us2000'];
 const LIQ_KNOWN = new Set([...ASIA_INSTRUMENTS, ...['nq', 'spx500', 'de30', 'uk100', 'us30', 'us2000']]);
 
 app.post('/api/liquidity-backtest/run', express.json({ limit: '32kb' }), async (req, res) => {
@@ -44487,13 +43873,9 @@ async function _fetchVolLevelCandles(sym, gran = 'M5', count = 150) {
   const cached     = _m5SrvCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < 45_000) return cached.data;
   try {
-    const base = _oandaBaseMe();
-    const url  = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M`;
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
-    if (!r.ok) return null;
-    const d = await r.json();
-    if (!d.candles) return null;
-    const bars = d.candles
+    const cs = await _pxCandles(instrument, { granularity: gran, count, price: 'M' }, { timeoutMs: 15_000 }).catch(e => { if (e.status) return null; throw e; });
+    if (!cs) return null;
+    const bars = cs
       .filter(c => c.complete && c.mid)
       .map(c => ({ open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
                    t: Math.floor(new Date(c.time).getTime() / 1000) }));   // epoch sec, for session slicing
@@ -46319,23 +45701,13 @@ app.get('/api/cog-v2/live', (req, res) => {
 // fetchDailyCandles which returns close-only).
 
 async function fetchDailyOHLC(sym, count = 70) {
-  const instrument = sym.replace('/', '_');
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await _coreOandaRead(
-      `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-    );
-    if (!r.ok) return null;
-    const d = await r.json();
-    return d.candles?.filter(c => c.complete && c.mid).map(c => ({
+    return (await _pxCandles(sym.replace('/', '_'), { granularity: 'D', count, price: 'M' }, { timeoutMs: 10_000 })).filter(c => c.complete && c.mid).map(c => ({
       open:  parseFloat(c.mid.o),
       high:  parseFloat(c.mid.h),
       low:   parseFloat(c.mid.l),
       close: parseFloat(c.mid.c),
-    })) ?? null;
+    }));
   } catch { return null; }
 }
 
@@ -46778,19 +46150,11 @@ app.get('/api/beta-history', (req, res) => {
 // List available OANDA instruments — useful for finding exact index/CFD names on this account.
 app.get('/api/oanda-instruments', async (req, res) => {
   if (!process.env.OANDA_KEY) return res.status(400).json({ error: 'OANDA_KEY not set' });
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const accountId = process.env.OANDA_ACCOUNT_ID;
-  if (!accountId) return res.status(400).json({ error: 'OANDA_ACCOUNT_ID not set' });
+  if (!process.env.OANDA_ACCOUNT_ID) return res.status(400).json({ error: 'OANDA_ACCOUNT_ID not set' });
   try {
-    const r = await fetch(`${base}/v3/accounts/${accountId}/instruments`, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!r.ok) return res.status(r.status).json({ error: await r.text() });
-    const data = await r.json();
+    let list; try { list = await _pxAccountInstruments({ timeoutMs: 15_000 }); } catch (e) { if (!e.status) throw e; return res.status(e.status).json({ error: e.body ?? '' }); }
     const filter = (req.query.q || '').toLowerCase();
-    const instruments = (data.instruments || [])
+    const instruments = list
       .filter(i => !filter || i.name.toLowerCase().includes(filter) || i.displayName.toLowerCase().includes(filter))
       .map(i => ({ name: i.name, displayName: i.displayName, type: i.type }))
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -48789,10 +48153,9 @@ async function _oandaMidAt(inst, ms) {
   let px = null;
   try {
     const from = new Date(Math.floor(ms / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
-    if (r.ok) {
-      const bars = ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c }));
+    const cs = await _pxCandles(inst, { granularity: 'M1', price: 'M', count: 3, from }, { timeoutMs: 8_000 }).catch(e => { if (e.status) return null; throw e; });
+    if (cs) {
+      const bars = cs.filter(c => c.mid).map(c => ({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c }));
       const b = bars.find(x => ms >= x.t && ms < x.t + 60e3);
       if (b) px = b.o + (b.c - b.o) * Math.min(1, Math.max(0, (ms - b.t) / 60e3));
     }
@@ -49490,19 +48853,11 @@ async function runHMM5mV2Refresh() {
 async function runHMM1hV2Refresh() {
   if (!process.env.OANDA_KEY) return;
   const pairs = state.cfg?.pairs?.length ? state.cfg.pairs : DEFAULT_PAIRS;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   for (const sym of pairs) {
     try {
-      const instrument = sym.replace('/', '_');
-      const r = await _coreOandaRead(
-        `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=200&price=M`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-      );
-      if (!r.ok) continue;
-      const d = await r.json();
-      const bars = (d.candles ?? [])
+      const cs = await _pxCandles(sym.replace('/', '_'), { granularity: 'H1', count: 200, price: 'M' }, { timeoutMs: 10_000 }).catch(e => { if (e.status) return null; throw e; });
+      if (!cs) continue;
+      const bars = cs
         .filter(c => c.complete !== false && c.mid)
         .map(c => ({ open: c.mid.o, high: c.mid.h, low: c.mid.l, close: c.mid.c }));
       if (bars.length < 100) continue;
@@ -49518,19 +48873,11 @@ async function runHMM1hV2Refresh() {
 async function runHMM30mV2Refresh() {
   if (!process.env.OANDA_KEY) return;
   const pairs = state.cfg?.pairs?.length ? state.cfg.pairs : DEFAULT_PAIRS;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   for (const sym of pairs) {
     try {
-      const instrument = sym.replace('/', '_');
-      const r = await _coreOandaRead(
-        `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M30&count=500&price=M`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-      );
-      if (!r.ok) continue;
-      const d = await r.json();
-      const bars = (d.candles ?? [])
+      const cs = await _pxCandles(sym.replace('/', '_'), { granularity: 'M30', count: 500, price: 'M' }, { timeoutMs: 10_000 }).catch(e => { if (e.status) return null; throw e; });
+      if (!cs) continue;
+      const bars = cs
         .filter(c => c.complete !== false && c.mid)
         .map(c => ({ open: c.mid.o, high: c.mid.h, low: c.mid.l, close: c.mid.c }));
       if (bars.length < 150) continue;
@@ -49546,19 +48893,11 @@ async function runHMM30mV2Refresh() {
 async function runHMM2hV2Refresh() {
   if (!process.env.OANDA_KEY) return;
   const pairs = state.cfg?.pairs?.length ? state.cfg.pairs : DEFAULT_PAIRS;
-  const base = (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
   for (const sym of pairs) {
     try {
-      const instrument = sym.replace('/', '_');
-      const r = await _coreOandaRead(
-        `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H2&count=200&price=M`,
-        { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
-      );
-      if (!r.ok) continue;
-      const d = await r.json();
-      const bars = (d.candles ?? [])
+      const cs = await _pxCandles(sym.replace('/', '_'), { granularity: 'H2', count: 200, price: 'M' }, { timeoutMs: 10_000 }).catch(e => { if (e.status) return null; throw e; });
+      if (!cs) continue;
+      const bars = cs
         .filter(c => c.complete !== false && c.mid)
         .map(c => ({ open: c.mid.o, high: c.mid.h, low: c.mid.l, close: c.mid.c }));
       if (bars.length < 100) continue;
@@ -50833,16 +50172,7 @@ const nqMon = {
 
 // Fetch last N completed H1 bars for an OANDA instrument (no pagination needed)
 async function fetchOandaRecentH1(instrument, count) {
-  const base = _oandaBaseMe();
-  const url  = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-             + `?granularity=H1&count=${count}&price=M`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(15_000),
-  });
-  if (!r.ok) throw new Error(`OANDA H1 ${instrument} ${r.status}`);
-  const d = await r.json();
-  return (d.candles ?? []).filter(c => c.mid).map(c => ({
+  return (await _pxCandles(instrument, { granularity: 'H1', count, price: 'M' }, { timeoutMs: 15_000, label: `OANDA H1 ${instrument}` })).filter(c => c.mid).map(c => ({
     t: c.time.substring(0, 16),
     o: parseFloat(c.mid.o), h: parseFloat(c.mid.h),
     l: parseFloat(c.mid.l), c: parseFloat(c.mid.c),
@@ -50855,12 +50185,7 @@ async function nqFetchNewsRisk(dateStr) {
   const key = process.env.FINNHUB_KEY;
   if (!key) return { blocked: false, events: [] };
   try {
-    const r = await fetch(
-      `https://finnhub.io/api/v1/calendar/economic?from=${dateStr}&to=${dateStr}&token=${key}`,
-      { signal: AbortSignal.timeout(10_000) }
-    );
-    if (!r.ok) return { blocked: false, events: [] };
-    const d = await r.json();
+    const d = await _calFinnhub(dateStr, dateStr, { key });
     const events = (d.economicCalendar ?? []).filter(e => {
       if (e.country !== 'US') return false;
       if ((e.impact ?? '').toLowerCase() !== 'high') return false;

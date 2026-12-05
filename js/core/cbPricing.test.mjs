@@ -1,6 +1,6 @@
 // node js/core/cbPricing.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, priceBy, compare, check } from './cbPricing.js';
+import { coreStore, priceBy } from './cbPricing.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
@@ -28,26 +28,6 @@ assert.equal(core.data.banks.NZD.status, 'calendar-only');
 assert.equal(core.data.banks.NZD.m12, null);
 assert.equal(core.data.banks.NZD.next.date, '2027-02-18');
 
-// checks
-assert.equal(check('USD', 'x', 'w', -35, -38).verdict, 'agree');
-assert.equal(check('USD', 'x', 'w', -35, -45).verdict, 'differ');
-assert.equal(check('USD', 'x', 'w', -35, null).verdict, 'old-missing');
-assert.equal(check('USD', 'x', 'w', null, null), null);
-
-const cmp = compare({ core, now,
-  cbx: { banks: { USD: { kind: '1m', m3: { bp: -14 }, m12: { bp: -50 }, m6: { weekBp: -4 } } } },
-  fed: { zq: { asOf: '2026-12-01', meetings: [{ meeting: '2026-12-10', rBefore: 3.625, rAfter: 3.5, moveBp: -12.5 }, { meeting: '2027-06-16', rBefore: 3.5, rAfter: 3.3, moveBp: -20 }] } },
-  lanes: { lanes: [{ ccy: 'USD', src: 'ZQ', meetings: [{ date: '2026-12-10', stepBp: -12.5, cumBp: -12.5 }, { date: '2027-06-16', stepBp: -20, cumBp: -32.5 }] }] } });
-const get = (way, m) => cmp.rows.find(r => r.way === way && r.measure === m);
-assert.equal(get('cbx-rung', 'priced by ~3 months').verdict, 'agree');
-assert.equal(get('cbx-rung', 'priced by ~12 months').verdict, 'differ');
-assert.equal(get('cbx-week6', 'week change, ~6 months').verdict, 'agree');
-assert.equal(get('fed-zq', 'next meeting step').diff, -2.5);
-assert.equal(get('fed-zq', 'priced by ~12 months').other, -32.5);
-assert.match(get('fed-zq', 'next meeting step').note, /different as-of/);
-assert.equal(get('jarvis-lanes', 'priced by ~12 months').verdict, 'agree');
-assert.equal(cmp.summary.checks, cmp.rows.length);
-assert.equal(cmp.byWay['cbx-rung'].differ, 1);
 console.log('cbPricing core: ok');
 
 // the quant check (js/core/quality.js): a path that does not add up, or a meeting already held, is withheld; a big week only warns

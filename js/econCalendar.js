@@ -30,8 +30,9 @@
  */
 
 import { parseFinnhubTimeUTC } from './eventGateCore.js';
+import { ffWeek, finnhubEconomic, URLS as CAL_URLS } from './core/calendarSources.js';   // the one door to the calendars (core layer 0)
 
-export const FF_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+export const FF_URL = CAL_URLS.ffWeek;
 
 // ForexFactory currency code → Finnhub-style calendar country code. Eurozone
 // prints arrive as 'EUR' on FF (it does not split DE/FR/IT); 'EU' covers them
@@ -120,24 +121,17 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
 
   // Primary: ForexFactory
   let ffErr = null;
+  const fetchImpl = _fetch === fetch ? undefined : _fetch;   // a test's fake goes straight through
   try {
-    const r = await _fetch(FF_URL, {
-      headers: { 'User-Agent': 'MacroFXDashboard/1.0' },
-      signal:  AbortSignal.timeout(12_000),
-    });
-    if (r.ok) {
-      const rows = await r.json();
-      if (Array.isArray(rows)) {
-        const res = { ok: true, source: 'forexfactory', error: null, events: normalizeForexFactory(rows) };
-        _cache = { at: now, res };
-        return res;
-      }
-      ffErr = 'ForexFactory: non-array payload';
-    } else {
-      ffErr = `ForexFactory HTTP ${r.status}`;
+    const rows = await ffWeek({ headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 12_000, label: 'ForexFactory HTTP', fetchImpl });
+    if (Array.isArray(rows)) {
+      const res = { ok: true, source: 'forexfactory', error: null, events: normalizeForexFactory(rows) };
+      _cache = { at: now, res };
+      return res;
     }
+    ffErr = 'ForexFactory: non-array payload';
   } catch (e) {
-    ffErr = `ForexFactory: ${e.message}`;
+    ffErr = e.status ? e.message : `ForexFactory: ${e.message}`;
   }
 
   // Fallback: Finnhub (only worth trying if a key exists; usually 403 on free plans)
@@ -145,18 +139,12 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
     try {
       const from = new Date(now).toISOString().slice(0, 10);
       const to   = new Date(now + 6 * 864e5).toISOString().slice(0, 10);
-      const r = await _fetch(`https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${finnhubKey}`, {
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (r.ok) {
-        const j = await r.json();
-        const res = { ok: true, source: 'finnhub', error: null, events: normalizeFinnhub(j.economicCalendar ?? []) };
-        _cache = { at: now, res };
-        return res;
-      }
-      ffErr = `${ffErr}; Finnhub HTTP ${r.status}`;
+      const j = await finnhubEconomic(from, to, { key: finnhubKey, timeoutMs: 10_000, label: 'Finnhub HTTP', fetchImpl });
+      const res = { ok: true, source: 'finnhub', error: null, events: normalizeFinnhub(j.economicCalendar ?? []) };
+      _cache = { at: now, res };
+      return res;
     } catch (e) {
-      ffErr = `${ffErr}; Finnhub: ${e.message}`;
+      ffErr = e.status ? `${ffErr}; ${e.message}` : `${ffErr}; Finnhub: ${e.message}`;
     }
   }
 

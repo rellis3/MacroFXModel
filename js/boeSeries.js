@@ -11,7 +11,7 @@
 // The current month is the average to date. Pure parsing is exported for tests.
 
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
-const MON_NAMES = Object.keys(MON);
+import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
 export const isBoeSeries = id => typeof id === 'string' && /^BOE_[A-Z0-9]+(_M)?$/.test(id);
 
@@ -37,12 +37,8 @@ export function monthlyMean(points) {
 export async function fetchBoeSeries(id, fromIso = '2000-01-01', { fetchImpl = fetch } = {}) {
   if (!isBoeSeries(id)) throw new Error(`not a BoE series id: ${id}`);
   const code = id.replace(/^BOE_/, '').replace(/_M$/, ''), monthly = id.endsWith('_M');
-  const d = new Date(fromIso + 'T00:00:00Z');
-  const from = `${String(d.getUTCDate()).padStart(2, '0')}/${MON_NAMES[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
-  const url = `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${from}&Dateto=now&SeriesCodes=${code}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`;
-  const r = await fetchImpl(url, { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`BoE ${code} HTTP ${r.status}`);
-  const pts = parseIadbCsv(await r.text());
+  const csv = await statFetch(URLS.boeIadb(code, fromIso + 'T00:00:00Z'), { timeoutMs: 25_000, label: `BoE ${code} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
+  const pts = parseIadbCsv(csv);
   if (!pts.length) throw new Error(`BoE ${code}: no observations`);
   return monthly ? monthlyMean(pts) : pts;
 }

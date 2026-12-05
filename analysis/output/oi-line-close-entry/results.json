@@ -1,0 +1,752 @@
+{
+ "skipped_records": {
+  "stale_book": 0,
+  "no_move": 0,
+  "no_bars": 0
+ },
+ "skipped_trades": "{('placebo', 'B'): 2}",
+ "records": 911,
+ "rules": "scripts/oi-line-close-entry/README.md",
+ "main": {
+  "A": {
+   "n_real": 1233,
+   "n_placebo": 3257,
+   "days": 83,
+   "real_R": -0.08,
+   "placebo_R": -0.104,
+   "real_R_opt": -0.076,
+   "placebo_R_opt": -0.102,
+   "real_win": 41.4,
+   "placebo_win": 40.8,
+   "real_total_R": -98.8,
+   "diff": 0.024,
+   "real_ci": [
+    -0.18,
+    0.011
+   ],
+   "placebo_ci": [
+    -0.172,
+    -0.038
+   ],
+   "diff_ci": [
+    -0.057,
+    0.103
+   ],
+   "opt_diff_ci": [
+    -0.055,
+    0.108
+   ]
+  },
+  "B": {
+   "n_real": 1041,
+   "n_placebo": 2765,
+   "days": 83,
+   "real_R": -0.068,
+   "placebo_R": -0.11,
+   "real_R_opt": -0.063,
+   "placebo_R_opt": -0.11,
+   "real_win": 42.1,
+   "placebo_win": 40.4,
+   "real_total_R": -70.4,
+   "diff": 0.042,
+   "real_ci": [
+    -0.162,
+    0.022
+   ],
+   "placebo_ci": [
+    -0.176,
+    -0.041
+   ],
+   "diff_ci": [
+    -0.044,
+    0.13
+   ],
+   "opt_diff_ci": [
+    -0.037,
+    0.134
+   ]
+  }
+ },
+ "by_type": {
+  "A:call_wall": {
+   "n_real": 375,
+   "n_placebo": 1148,
+   "days": 80,
+   "real_R": -0.034,
+   "placebo_R": -0.083,
+   "real_R_opt": -0.034,
+   "placebo_R_opt": -0.083,
+   "real_win": 42.4,
+   "placebo_win": 41.4,
+   "real_total_R": -12.6,
+   "diff": 0.049,
+   "real_ci": [
+    -0.183,
+    0.115
+   ],
+   "placebo_ci": [
+    -0.173,
+    0.012
+   ],
+   "diff_ci": [
+    -0.093,
+    0.176
+   ],
+   "opt_diff_ci": [
+    -0.08,
+    0.175
+   ]
+  },
+  "A:put_wall": {
+   "n_real": 457,
+   "n_placebo": 1555,
+   "days": 81,
+   "real_R": -0.077,
+   "placebo_R": -0.128,
+   "real_R_opt": -0.077,
+   "placebo_R_opt": -0.128,
+   "real_win": 41.8,
+   "placebo_win": 39.9,
+   "real_total_R": -35.4,
+   "diff": 0.051,
+   "real_ci": [
+    -0.225,
+    0.072
+   ],
+   "placebo_ci": [
+    -0.214,
+    -0.048
+   ],
+   "diff_ci": [
+    -0.073,
+    0.183
+   ],
+   "opt_diff_ci": [
+    -0.081,
+    0.182
+   ]
+  },
+  "A:zero_gamma": {
+   "n_real": 239,
+   "n_placebo": 726,
+   "days": 78,
+   "real_R": -0.096,
+   "placebo_R": -0.099,
+   "real_R_opt": -0.075,
+   "placebo_R_opt": -0.092,
+   "real_win": 41.8,
+   "placebo_win": 41.9,
+   "real_total_R": -23.0,
+   "diff": 0.003,
+   "real_ci": [
+    -0.253,
+    0.07
+   ],
+   "placebo_ci": [
+    -0.195,
+    0.0
+   ],
+   "diff_ci": [
+    -0.187,
+    0.192
+   ],
+   "opt_diff_ci": [
+    -0.161,
+    0.201
+   ]
+  },
+  "A:gex_flip": {
+   "n_real": 126,
+   "n_placebo": 333,
+   "days": 63,
+   "real_R": -0.147,
+   "placebo_R": -0.098,
+   "real_R_opt": -0.147,
+   "placebo_R_opt": -0.098,
+   "real_win": 38.1,
+   "placebo_win": 40.2,
+   "real_total_R": -18.5,
+   "diff": -0.049,
+   "real_ci": [
+    -0.372,
+    0.071
+   ],
+   "placebo_ci": [
+    -0.224,
+    0.033
+   ],
+   "diff_ci": [
+    -0.304,
+    0.19
+   ],
+   "opt_diff_ci": [
+    -0.311,
+    0.196
+   ]
+  },
+  "A:max_pain": {
+   "n_real": 158,
+   "n_placebo": 459,
+   "days": 63,
+   "real_R": -0.072,
+   "placebo_R": -0.141,
+   "real_R_opt": -0.072,
+   "placebo_R_opt": -0.136,
+   "real_win": 41.1,
+   "placebo_win": 39.0,
+   "real_total_R": -11.3,
+   "diff": 0.069,
+   "real_ci": [
+    -0.238,
+    0.118
+   ],
+   "placebo_ci": [
+    -0.26,
+    -0.02
+   ],
+   "diff_ci": [
+    -0.144,
+    0.308
+   ],
+   "opt_diff_ci": [
+    -0.157,
+    0.293
+   ]
+  },
+  "B:call_wall": {
+   "n_real": 318,
+   "n_placebo": 980,
+   "days": 77,
+   "real_R": -0.036,
+   "placebo_R": -0.102,
+   "real_R_opt": -0.036,
+   "placebo_R_opt": -0.102,
+   "real_win": 42.5,
+   "placebo_win": 40.6,
+   "real_total_R": -11.4,
+   "diff": 0.066,
+   "real_ci": [
+    -0.181,
+    0.104
+   ],
+   "placebo_ci": [
+    -0.185,
+    -0.022
+   ],
+   "diff_ci": [
+    -0.074,
+    0.211
+   ],
+   "opt_diff_ci": [
+    -0.075,
+    0.205
+   ]
+  },
+  "B:put_wall": {
+   "n_real": 382,
+   "n_placebo": 1293,
+   "days": 80,
+   "real_R": -0.062,
+   "placebo_R": -0.123,
+   "real_R_opt": -0.062,
+   "placebo_R_opt": -0.123,
+   "real_win": 42.9,
+   "placebo_win": 39.8,
+   "real_total_R": -23.7,
+   "diff": 0.061,
+   "real_ci": [
+    -0.2,
+    0.08
+   ],
+   "placebo_ci": [
+    -0.21,
+    -0.041
+   ],
+   "diff_ci": [
+    -0.071,
+    0.194
+   ],
+   "opt_diff_ci": [
+    -0.071,
+    0.19
+   ]
+  },
+  "B:zero_gamma": {
+   "n_real": 205,
+   "n_placebo": 606,
+   "days": 75,
+   "real_R": -0.097,
+   "placebo_R": -0.084,
+   "real_R_opt": -0.072,
+   "placebo_R_opt": -0.08,
+   "real_win": 41.5,
+   "placebo_win": 42.2,
+   "real_total_R": -19.9,
+   "diff": -0.013,
+   "real_ci": [
+    -0.271,
+    0.076
+   ],
+   "placebo_ci": [
+    -0.214,
+    0.037
+   ],
+   "diff_ci": [
+    -0.223,
+    0.202
+   ],
+   "opt_diff_ci": [
+    -0.201,
+    0.209
+   ]
+  },
+  "B:gex_flip": {
+   "n_real": 103,
+   "n_placebo": 277,
+   "days": 54,
+   "real_R": -0.069,
+   "placebo_R": -0.086,
+   "real_R_opt": -0.069,
+   "placebo_R_opt": -0.086,
+   "real_win": 41.7,
+   "placebo_win": 40.1,
+   "real_total_R": -7.2,
+   "diff": 0.017,
+   "real_ci": [
+    -0.32,
+    0.189
+   ],
+   "placebo_ci": [
+    -0.217,
+    0.045
+   ],
+   "diff_ci": [
+    -0.282,
+    0.317
+   ],
+   "opt_diff_ci": [
+    -0.286,
+    0.309
+   ]
+  },
+  "B:max_pain": {
+   "n_real": 136,
+   "n_placebo": 391,
+   "days": 61,
+   "real_R": -0.035,
+   "placebo_R": -0.147,
+   "real_R_opt": -0.035,
+   "placebo_R_opt": -0.141,
+   "real_win": 43.4,
+   "placebo_win": 38.6,
+   "real_total_R": -4.8,
+   "diff": 0.112,
+   "real_ci": [
+    -0.249,
+    0.165
+   ],
+   "placebo_ci": [
+    -0.263,
+    -0.026
+   ],
+   "diff_ci": [
+    -0.147,
+    0.357
+   ],
+   "opt_diff_ci": [
+    -0.154,
+    0.355
+   ]
+  }
+ },
+ "by_class": {
+  "A:fx": {
+   "n_real": 592,
+   "n_placebo": 1667,
+   "days": 82,
+   "real_R": -0.095,
+   "placebo_R": -0.096,
+   "real_R_opt": -0.09,
+   "placebo_R_opt": -0.093,
+   "real_win": 40.5,
+   "placebo_win": 40.7,
+   "real_total_R": -56.0,
+   "diff": 0.001,
+   "real_ci": [
+    -0.221,
+    0.03
+   ],
+   "placebo_ci": [
+    -0.183,
+    -0.001
+   ],
+   "diff_ci": [
+    -0.117,
+    0.126
+   ],
+   "opt_diff_ci": [
+    -0.11,
+    0.116
+   ]
+  },
+  "A:gold": {
+   "n_real": 106,
+   "n_placebo": 305,
+   "days": 64,
+   "real_R": -0.112,
+   "placebo_R": 0.036,
+   "real_R_opt": -0.088,
+   "placebo_R_opt": 0.036,
+   "real_win": 37.7,
+   "placebo_win": 42.3,
+   "real_total_R": -11.8,
+   "diff": -0.148,
+   "real_ci": [
+    -0.334,
+    0.102
+   ],
+   "placebo_ci": [
+    -0.135,
+    0.214
+   ],
+   "diff_ci": [
+    -0.425,
+    0.121
+   ],
+   "opt_diff_ci": [
+    -0.398,
+    0.166
+   ]
+  },
+  "A:index": {
+   "n_real": 535,
+   "n_placebo": 1285,
+   "days": 83,
+   "real_R": -0.058,
+   "placebo_R": -0.148,
+   "real_R_opt": -0.058,
+   "placebo_R_opt": -0.148,
+   "real_win": 43.0,
+   "placebo_win": 40.5,
+   "real_total_R": -30.9,
+   "diff": 0.09,
+   "real_ci": [
+    -0.202,
+    0.094
+   ],
+   "placebo_ci": [
+    -0.251,
+    -0.038
+   ],
+   "diff_ci": [
+    -0.036,
+    0.224
+   ],
+   "opt_diff_ci": [
+    -0.048,
+    0.223
+   ]
+  },
+  "B:fx": {
+   "n_real": 502,
+   "n_placebo": 1414,
+   "days": 82,
+   "real_R": -0.078,
+   "placebo_R": -0.11,
+   "real_R_opt": -0.073,
+   "placebo_R_opt": -0.108,
+   "real_win": 41.4,
+   "placebo_win": 40.2,
+   "real_total_R": -39.1,
+   "diff": 0.032,
+   "real_ci": [
+    -0.204,
+    0.035
+   ],
+   "placebo_ci": [
+    -0.191,
+    -0.031
+   ],
+   "diff_ci": [
+    -0.08,
+    0.143
+   ],
+   "opt_diff_ci": [
+    -0.075,
+    0.144
+   ]
+  },
+  "B:gold": {
+   "n_real": 81,
+   "n_placebo": 255,
+   "days": 57,
+   "real_R": -0.021,
+   "placebo_R": -0.008,
+   "real_R_opt": 0.01,
+   "placebo_R_opt": -0.008,
+   "real_win": 42.0,
+   "placebo_win": 40.8,
+   "real_total_R": -1.7,
+   "diff": -0.013,
+   "real_ci": [
+    -0.263,
+    0.227
+   ],
+   "placebo_ci": [
+    -0.164,
+    0.168
+   ],
+   "diff_ci": [
+    -0.268,
+    0.244
+   ],
+   "opt_diff_ci": [
+    -0.241,
+    0.29
+   ]
+  },
+  "B:index": {
+   "n_real": 458,
+   "n_placebo": 1096,
+   "days": 83,
+   "real_R": -0.065,
+   "placebo_R": -0.136,
+   "real_R_opt": -0.065,
+   "placebo_R_opt": -0.136,
+   "real_win": 42.8,
+   "placebo_win": 40.7,
+   "real_total_R": -29.6,
+   "diff": 0.071,
+   "real_ci": [
+    -0.203,
+    0.073
+   ],
+   "placebo_ci": [
+    -0.248,
+    -0.016
+   ],
+   "diff_ci": [
+    -0.089,
+    0.22
+   ],
+   "opt_diff_ci": [
+    -0.092,
+    0.216
+   ]
+  }
+ },
+ "by_regime": {
+  "A:PIN": {
+   "n_real": 582,
+   "n_placebo": 1445,
+   "days": 83,
+   "real_R": -0.045,
+   "placebo_R": 0.021,
+   "real_R_opt": -0.04,
+   "placebo_R_opt": 0.024,
+   "real_win": 42.6,
+   "placebo_win": 45.2,
+   "real_total_R": -26.0,
+   "diff": -0.066,
+   "real_ci": [
+    -0.171,
+    0.076
+   ],
+   "placebo_ci": [
+    -0.078,
+    0.116
+   ],
+   "diff_ci": [
+    -0.178,
+    0.051
+   ],
+   "opt_diff_ci": [
+    -0.171,
+    0.051
+   ]
+  },
+  "A:BREAKOUT": {
+   "n_real": 651,
+   "n_placebo": 1812,
+   "days": 81,
+   "real_R": -0.112,
+   "placebo_R": -0.204,
+   "real_R_opt": -0.108,
+   "placebo_R_opt": -0.204,
+   "real_win": 40.2,
+   "placebo_win": 37.3,
+   "real_total_R": -72.8,
+   "diff": 0.092,
+   "real_ci": [
+    -0.233,
+    0.008
+   ],
+   "placebo_ci": [
+    -0.271,
+    -0.132
+   ],
+   "diff_ci": [
+    -0.024,
+    0.207
+   ],
+   "opt_diff_ci": [
+    -0.019,
+    0.209
+   ]
+  },
+  "B:PIN": {
+   "n_real": 480,
+   "n_placebo": 1220,
+   "days": 82,
+   "real_R": 0.008,
+   "placebo_R": 0.002,
+   "real_R_opt": 0.013,
+   "placebo_R_opt": 0.004,
+   "real_win": 45.0,
+   "placebo_win": 44.5,
+   "real_total_R": 3.6,
+   "diff": 0.006,
+   "real_ci": [
+    -0.104,
+    0.119
+   ],
+   "placebo_ci": [
+    -0.087,
+    0.09
+   ],
+   "diff_ci": [
+    -0.116,
+    0.125
+   ],
+   "opt_diff_ci": [
+    -0.107,
+    0.133
+   ]
+  },
+  "B:BREAKOUT": {
+   "n_real": 561,
+   "n_placebo": 1545,
+   "days": 80,
+   "real_R": -0.132,
+   "placebo_R": -0.199,
+   "real_R_opt": -0.128,
+   "placebo_R_opt": -0.199,
+   "real_win": 39.6,
+   "placebo_win": 37.2,
+   "real_total_R": -74.0,
+   "diff": 0.067,
+   "real_ci": [
+    -0.25,
+    -0.015
+   ],
+   "placebo_ci": [
+    -0.277,
+    -0.123
+   ],
+   "diff_ci": [
+    -0.048,
+    0.196
+   ],
+   "opt_diff_ci": [
+    -0.051,
+    0.188
+   ]
+  }
+ },
+ "how": {
+  "A": {
+   "real": {
+    "stop": 682,
+    "target": 476,
+    "time": 73,
+    "both": 2
+   },
+   "placebo": {
+    "stop": 1854,
+    "target": 1270,
+    "time": 131,
+    "both": 2
+   }
+  },
+  "B": {
+   "real": {
+    "stop": 566,
+    "target": 404,
+    "time": 69,
+    "both": 2
+   },
+   "placebo": {
+    "stop": 1575,
+    "target": 1065,
+    "time": 124,
+    "both": 1
+   }
+  }
+ },
+ "other_types_real": {
+  "A:charm_flip": {
+   "n": 410,
+   "R": -0.151
+  },
+  "A:exp_hi": {
+   "n": 144,
+   "R": -0.159
+  },
+  "A:exp_lo": {
+   "n": 192,
+   "R": -0.118
+  },
+  "A:gamma_peak": {
+   "n": 250,
+   "R": -0.058
+  },
+  "A:long_gamma_node": {
+   "n": 97,
+   "R": 0.02
+  },
+  "A:oi_volume": {
+   "n": 298,
+   "R": -0.075
+  },
+  "A:short_gamma_node": {
+   "n": 161,
+   "R": -0.284
+  },
+  "A:vanna_flip": {
+   "n": 407,
+   "R": -0.156
+  },
+  "B:charm_flip": {
+   "n": 365,
+   "R": -0.142
+  },
+  "B:exp_hi": {
+   "n": 113,
+   "R": -0.104
+  },
+  "B:exp_lo": {
+   "n": 153,
+   "R": -0.178
+  },
+  "B:gamma_peak": {
+   "n": 198,
+   "R": -0.081
+  },
+  "B:long_gamma_node": {
+   "n": 78,
+   "R": 0.117
+  },
+  "B:oi_volume": {
+   "n": 255,
+   "R": -0.023
+  },
+  "B:short_gamma_node": {
+   "n": 137,
+   "R": -0.218
+  },
+  "B:vanna_flip": {
+   "n": 362,
+   "R": -0.134
+  }
+ }
+}

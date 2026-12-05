@@ -44,7 +44,8 @@ const BY_COUNTRY = {
   CH: ['usdchf', 'gold'], CN: ['audusd', 'usdjpy', 'gold', 'es'],
 };
 /** The release study's families by country (js/releasePlaybook.js FAMILIES). */
-export const FAMILY_COUNTRY = { NFP: 'US', CPI: 'US', PCE: 'US', RETAIL: 'US', FOMC: 'US', REFUNDING: 'US', ECB: 'EU', BOE: 'GB', UKFISCAL: 'GB', BOJ: 'JP' };
+export const FAMILY_COUNTRY = { NFP: 'US', CPI: 'US', PCE: 'US', RETAIL: 'US', FOMC: 'US', REFUNDING: 'US', ECB: 'EU', BOE: 'GB', UKFISCAL: 'GB', BOJ: 'JP',
+  GBJOBS: 'GB', CAJOBS: 'CA', AUJOBS: 'AU', NZJOBS: 'NZ' };
 const BP_MARKETS = new Set(['sofr', 'eur', 'spr']);
 export const unitOf = id => (BP_MARKETS.has(id) ? 'bp' : '%');
 export const labelOf = id => (id === 'dx' ? 'Dollar (basket)' : REACTION_MARKETS[id]?.label ?? MARKET_LABEL[id] ?? id);

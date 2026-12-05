@@ -14,6 +14,8 @@
  * exported and tested in js/macroCapture.test.mjs with fixtures, so the tests need no network.
  */
 
+import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const isoOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -162,22 +164,26 @@ async function get(fetchImpl, url, kind = 'text', ms) {
   if (!r.ok) throw new Error(`HTTP ${r.status} ${url.slice(0, 80)}`);
   return kind === 'json' ? r.json() : r.text();
 }
+// The official statistics sources (BoC, RBA, ECB, MoF) through the one door (js/core/officialStats.js, core layer 0): same headers,
+// timeout and error text as get(); a test's fake fetch is passed through and never shared.
+const stat = (fetchImpl, url, kind = 'text', ms = 40_000) => statFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+  label: s => `HTTP ${s} ${url.slice(0, 80)}` });
 const remap = (by, map) => Object.fromEntries(Object.entries(map).map(([id, k]) => [id, by[k] ?? []]));
 
 export async function fetchG10Yields({ fetchImpl = fetch, from = '2000-01-01', fetchBoe = null, log = console } = {}) {
   const out = {}, fail = [];
   const step = async (name, fn) => { try { Object.assign(out, await fn()); } catch (e) { fail.push(`${name}: ${e.message}`); } };
-  await step('boc', async () => remap(parseValet(await get(fetchImpl, `https://www.bankofcanada.ca/valet/observations/${Object.values(BOC).join(',')}/json?start_date=${from}`, 'json'), Object.values(BOC)), BOC));
-  await step('rba', async () => remap(parseRbaCsv(await get(fetchImpl, 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv')), RBA));
+  await step('boc', async () => remap(parseValet(await stat(fetchImpl, URLS.valet(Object.values(BOC), `start_date=${from}`), 'json'), Object.values(BOC)), BOC));
+  await step('rba', async () => remap(parseRbaCsv(await stat(fetchImpl, URLS.rba('f2'))), RBA));
   for (const [id, s] of Object.entries(RIKS)) await step(`riksbank ${s}`, async () => {
     const j = await get(fetchImpl, `https://api.riksbank.se/swea/v1/Observations/${s}/${from}`, 'json');
     return { [id]: pts((Array.isArray(j) ? j : []).map(o => ({ date: o?.date, value: num(o?.value) }))) };
   });
   for (const [id, t] of Object.entries(NORGES)) await step(`norges ${t}`, async () => ({ [id]: parseSdmxCsv(await get(fetchImpl, `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${t}.GBON?format=csv&startPeriod=${from}`), ';') }));
-  for (const [id, t] of Object.entries(ECB)) await step(`ecb ${t}`, async () => ({ [id]: parseSdmxCsv(await get(fetchImpl, `https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.${t}?format=csvdata&startPeriod=${from}`, 'text', 60_000)) }));
+  for (const [id, t] of Object.entries(ECB)) await step(`ecb ${t}`, async () => ({ [id]: parseSdmxCsv(await stat(fetchImpl, URLS.ecb(`YC/B.U2.EUR.4F.G_N_A.SV_C_YM.${t}`, `startPeriod=${from}`), 'text', 60_000)) }));
   await step('mof', async () => {
-    const hist = parseMofCsv(await get(fetchImpl, 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv', 'text', 60_000));
-    const cur = parseMofCsv(await get(fetchImpl, 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv'));
+    const f = await jgbFiles({ timeoutMs: 40_000, historyTimeoutMs: 60_000, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: (st, u) => `HTTP ${st} ${u.slice(0, 80)}` });
+    const hist = parseMofCsv(f.all), cur = parseMofCsv(f.cur);
     return Object.fromEntries(Object.entries(MOF).map(([id, k]) => [id, [...(hist[k] ?? []).filter(p => p.date >= from), ...(cur[k] ?? [])]]));
   });
   if (fetchBoe) for (const [id, code] of Object.entries(UK_GILT_CODES)) await step(`boe ${code}`, async () => {
@@ -223,7 +229,7 @@ export async function fetchAuctions({ fetchImpl = fetch, pagesize = 2000, log = 
 export async function fetchIntraday({ fetchImpl = fetch, range = '5d', log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, t] of Object.entries(INTRADAY_15M)) {
-    try { out[id] = parseYahooIntraday(await get(fetchImpl, `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?interval=15m&range=${range}`, 'json')); }
+    try { out[id] = parseYahooIntraday(await yahooChart(t, `interval=15m&range=${range}`, { headers: UA, timeoutMs: 40_000, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: (s, u) => `HTTP ${s} ${u.slice(0, 80)}` })); }
     catch (e) { fail.push(`${id}: ${e.message}`); }
     await new Promise(r => setTimeout(r, 300));
   }

@@ -66,7 +66,6 @@ export const WINDOWS = { h1: '1H', h4: '4H', d1: '1D', w1: '1W' };   // core key
 export const ANCHORED = { fxday: 'FXDAY', london: 'LONDON', today: 'TODAY' };
 export const TODAY = 'today';
 export const MAIN = 'd1';
-export const TOL_RANK = 1, TOL_SIGMA = 0.3, SIGN_DEAD = 0.1;           // a rank within one place agrees; values within 0.3σ; |score| under 0.1σ counts as flat for sign checks
 
 const fin = Number.isFinite, num = v => (v == null || v === '' ? NaN : Number(v));
 const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
@@ -180,18 +179,6 @@ export function barsQuality(bars, now = Date.now()) {
   return { items, failed };
 }
 
-/** Mirror of js/deskApp.js currencyStrength (desk.html / indexv2.html strength card), for the comparison only: mean % open-to-now move across each currency's pairs. */
-export function deskOcRows(instruments) {
-  const acc = {};
-  for (const [name, lv] of Object.entries(instruments ?? {})) {
-    if (!/^[A-Z]{6}$/.test(name) || lv?.error || !fin(lv?.oc)) continue;
-    const base = name.slice(0, 3), quote = name.slice(3);
-    (acc[base] ??= { sum: 0, n: 0 }); acc[base].sum += lv.oc; acc[base].n++;
-    (acc[quote] ??= { sum: 0, n: 0 }); acc[quote].sum -= lv.oc; acc[quote].n++;
-  }
-  return Object.entries(acc).filter(([, v]) => v.n >= 2).map(([ccy, v]) => ({ ccy, v: v.sum / v.n, n: v.n })).sort((a, b) => b.v - a.v);
-}
-
 /**
  * The core's TODAY window as the live layer's row shape (/api/market-live .ccy, read by the map today layer, the live strip, the broadcast tone panel and the nudges):
  * [{ ccy, score (σ since 00:00 London), rank, pairs }] strongest first. pairs = the window's fitted pairs × 2 ÷ 8 (each pair counts for two of the eight; 28 -> 7):
@@ -243,144 +230,3 @@ export function deskOcFromCore(core, k = TODAY) {
   return CCYS.map(c => ({ cur: c, avg: num(core.data.ccys?.[c]?.[k]?.pct), n })).filter(r => fin(r.avg)).sort((a, b) => b.avg - a.avg);
 }
 
-// ── the comparison: every other way the terminal ranks the currencies by price, against the core ────────────────────────────────────────────────────────
-/** Who reads each old way today: the products that switch when the core is adopted. Kept by hand; checked against the code on 2026-12-02. */
-export const WAYS = {
-  'replay': { label: 'Replay strength: the same engine every 15 min on truncated bars (/api/replay/strength)', file: 'js/replayStrength.js',
-    readers: ['Replay tab strength side panel (js/terminal/replayView.js)', 'Per-visual replay of currency strength (js/terminal/replayViz.js, replayStrengthDraw.js)'],
-    status: 'adopted', why: 'already the core engine (buildStrength) on bars truncated to each 15-minute step of a past day; the core is live-only, so no code change' },
-  'fx-perf': { label: 'World tab FX matrix row average: % from daily closes, via USD legs, equal weight (/api/fx-performance matrix[win].avg)', file: 'js/terminal/fxPerfCore.js',
-    readers: ['World tab FX performance and FX matrix (js/terminal/worldBoards.js, fxPerfView.js; panel.world.fxperf / panel.world.fxmatrix)'],
-    status: 'not switched', why: 'not a duplicate: the row average is the mean of the matrix’s own % cells from 17:00 New York daily closes (1d, 1w, 1m, YTD); swapping in core σ would break row = mean of its cells, and the core has no 1m / YTD' },
-  // SWITCHED 2026-12-03 to core today (since 00:00 London): /api/market-live .ccy is now todayRows(core) (server.js _mlTick), so the map today layer, the live strip,
-  // the broadcast tone panel, the nudges, the 21:05 day record and Helix's fetch read the core. What still reads the old mean-u rows: the risk tape (its havens and
-  // commodity-FX legs are averaged with the equity indices in u and labelled at ±0.25u; the old rows are served as .ccyU), and the stored-day replay (no core history).
-  'market-live': { status: 'switched', label: 'Live layer: mean pair move in u since the open (/api/market-live .ccyU; .ccy is the core today window since 2026-12-03)', file: 'js/marketLive.js', anchor: '00:00 London (or the book card\'s forecast open)', coreWindow: 'today',
-    readers: ['Live risk tape (marketLive riskTape: AUD/NZD and JPY/CHF legs, mixed with equities in u)', 'Live-layer stored-day replay (js/terminal/liveLayer.js replayAt: the 21:05 record\'s paths, no core history)'],
-    switched: ['Overview map "today" layer (js/terminal/mapLayers.js)', 'Live strip bars (js/terminal/liveLayer.js)', 'Broadcast MARKET TONE panel (js/terminal/broadcastPanels.js)', 'Live-layer Telegram nudges', 'Helix fetch of market-live', 'market_live_day record'] },
-  // SWITCHED 2026-12-03: Jarvis CURRENCIES ranks and sizes from /api/core/ccy-strength today (jarvisCcyCore.fromCore); the pair tubes still come from the vol tracker.
-  'jarvis-ccy': { status: 'switched', label: 'Jarvis CURRENCIES old maths: mean of clipped open-to-now / usual open-to-close (jarvisCcyCore.ccyStrength over /api/vol-forecast/live), kept for the compare', file: 'js/terminal/jarvisCcyCore.js', anchor: '00:00 London (vol tracker open bar)', coreWindow: 'today',
-    readers: ['Jarvis weather currencies (js/terminal/jarvisWxCore.js ccyWeather: its own average over the candle rows, feeds the weather condition with the same rows\' size)'],
-    switched: ['Jarvis CURRENCIES orbit view and script (js/terminal/jarvisViewCcy.js)'] },
-  // SWITCHED 2026-12-03: the desk.html / indexv2.html card shows the core today pct (score × unitPct, ≈ % vs the basket) (js/deskApp.js currencyStrength).
-  'desk-oc': { status: 'switched', label: 'desk.html strength card old maths: mean % open-to-now move (deskOcRows over /api/vol-forecast/live), kept for the compare', file: 'js/deskApp.js', anchor: '00:00 London (vol tracker open bar)', coreWindow: 'today',
-    readers: [], switched: ['desk.html / indexv2.html "currency strength" card'] },
-  'price-read': { label: 'Price-read rule over the 4H and 1D σ scores (js/liveLayerCore.js priceRead)', file: 'js/liveLayerCore.js',
-    readers: ['Overview "Analyst read vs price read" (js/terminal/liveLayerView.js)', 'Terminal newsletter price read (js/newsletterTermV2More.js)'],
-    status: 'adopted', why: 'a rule over /api/ccy-strength 4H and 1D, which are the core h4 / d1 numbers (same feed, same fit); no code change' },
-  // not compared (page-only / built inside a run); listed so the tracker shows where each stands
-  'market-read': { label: 'today.html Market Read: WLS fit on the session open-to-now move, σ = each pair’s hl_med (currencyStrengthReturns)', file: 'today.html', compared: false,
-    readers: ['today.html Market Read bars, risk verdict, Concentration, currency drawer, per-pair currency split chip'],
-    status: 'not switched', why: 'not a duplicate: the same fit also splits each pair into base / quote / residual in that pair’s own expected-day-range unit (a stale-price data check) on the page’s own prices; core scores would not reconcile with the split' },
-  'evening': { label: 'Evening issue: mean move in u, 08:00-21:00 London of the run date (js/newsletterEvening.js currencyStrength, server.js _evCcy)', file: 'js/newsletterEvening.js', compared: false, coreWindow: 'london',
-    readers: ['Evening issue currency chart and the evening writer’s prompt line'],
-    status: 'plugged in beside', why: 'the chart stays the mean move in u (it sits beside every market tile in u from the same bars: a different unit, not a duplicate). Since 2026-12-03 the evening writer also reads the core LONDON window as stored at 21:00 London (londonSnapshot, KV core_ccy_london_<date>), so the issue can quote the desk terminal’s own measure for the day' },
-};
-
-/** One value check: the core's number against another way's, in the same unit. */
-export function check(ccy, measure, way, core, other, { tol = TOL_SIGMA, note = null } = {}) {
-  const c = num(core), o = num(other);
-  if (!fin(c) && !fin(o)) return null;
-  const diff = fin(c) && fin(o) ? r2(o - c) : null;
-  const verdict = diff == null ? (fin(c) ? 'old-missing' : 'core-missing') : Math.abs(diff) <= tol + 1e-9 ? 'agree' : 'differ';
-  return { ccy, measure, way, core: r2(c), other: r2(o), diff, verdict, note };
-}
-/** Sign check: agree when both point the same way, or either is flat (core within SIGN_DEAD σ; the other within 10% of its own largest |value|). core/other are ±1 / 0 on the row. */
-export function signCheck(ccy, measure, way, core, other, otherScale, { note = null } = {}) {
-  const c = num(core), o = num(other);
-  if (!fin(c) && !fin(o)) return null;
-  if (!fin(c) || !fin(o)) return { ccy, measure, way, core: fin(c) ? Math.sign(c) : null, other: fin(o) ? Math.sign(o) : null, diff: null, verdict: fin(c) ? 'old-missing' : 'core-missing', note };
-  const cf = Math.abs(c) < SIGN_DEAD, of = fin(otherScale) && otherScale > 0 ? Math.abs(o) < 0.1 * otherScale : o === 0;
-  const same = cf || of || Math.sign(c) === Math.sign(o);
-  return { ccy, measure, way, core: Math.sign(c), other: Math.sign(o), diff: Math.sign(o) - Math.sign(c), verdict: same ? 'agree' : 'differ', note: note ?? (cf || of ? 'one side is flat' : null) };
-}
-
-/** Ranks 1..n (1 = largest) of { ccy: value }. */
-const ranksOf = vals => Object.fromEntries(Object.entries(vals).filter(([, v]) => fin(v)).sort((a, b) => b[1] - a[1]).map(([c], i) => [c, i + 1]));
-/** Spearman rank correlation over the currencies both sides rank. */
-export function spearman(ra, rb) {
-  const cs = Object.keys(ra).filter(c => fin(rb[c])), n = cs.length;
-  if (n < 3) return null;
-  const a = ranksOf(Object.fromEntries(cs.map(c => [c, ra[c]]))), b = ranksOf(Object.fromEntries(cs.map(c => [c, rb[c]])));   // re-rank inside the common set
-  const d2 = cs.reduce((s, c) => s + (a[c] - b[c]) ** 2, 0);
-  return r3(1 - (6 * d2) / (n * (n * n - 1)));
-}
-
-/**
- * Every check for every currency.
- *   core       coreStore(...)
- *   replay     /api/replay/strength?date=<London date> body          fxPerf  /api/fx-performance body
- *   marketLive /api/market-live body                                  vol     /api/vol-forecast/live body (for jarvis-ccy and desk-oc)
- *   jarvisCcy  jarvisCcyCore.ccyStrength(vol.instruments) output      priceRead  liveLayerCore.priceRead({ strength }) output
- * -> { rows: [check], rankAgreement: [{ way, window, ref?, spearman, exact, within1, top, bottom }], byWay, summary }
- *    the since-the-open readers (market-live, jarvis-ccy, desk-oc) are checked on today (since 00:00 London) when the core has it, else fxday; their 1D entry carries
- *    ref 'rolling, before' and adds no rows
- */
-export function compare({ core, replay = null, fxPerf = null, marketLive = null, vol = null, jarvisCcy = null, priceRead = null, now = Date.now() } = {}) {
-  const rows = [], agreeRank = [], push = r => { if (r) rows.push(r); };
-  const C = core?.data?.ccys ?? {}, W = core?.data?.windows ?? {};
-  const coreVals = k => Object.fromEntries(CCYS.map(c => [c, C[c]?.[k]?.score]).filter(([, v]) => fin(num(v))));
-
-  /** rank + sign (+ value in σ when toSigma is given) for one old way on one core window. other = { ccy: value in the old way's unit }. */
-  function way(id, k, other, { toSigma = null, note = null, rowsToo = true, ref = null } = {}) {
-    if (!W[k]?.available || !other || !Object.values(other).some(v => fin(num(v)))) return;
-    if (!rowsToo) toSigma = null;
-    const cv = coreVals(k), cr = ranksOf(cv), or = ranksOf(Object.fromEntries(Object.entries(other).map(([c, v]) => [c, num(v)])));
-    const scale = Math.max(...Object.values(other).map(v => Math.abs(num(v))).filter(fin));
-    for (const c of rowsToo ? CCYS : []) {
-      push(check(c, `rank ${W[k].key}`, id, cr[c], or[c], { tol: TOL_RANK, note }));
-      push(signCheck(c, `sign ${W[k].key}`, id, cv[c], other[c], scale, { note }));
-      if (toSigma) push(check(c, `value ${W[k].key} (σ)`, id, cv[c], fin(num(other[c])) ? toSigma(num(other[c])) : null, { note }));
-    }
-    const common = CCYS.filter(c => fin(cr[c]) && fin(or[c])), top = CCYS.find(c => cr[c] === 1), bot = CCYS.find(c => cr[c] === Object.keys(cr).length);
-    const oTop = Object.keys(or).find(c => or[c] === 1), oBot = Object.keys(or).find(c => or[c] === Object.keys(or).length);
-    agreeRank.push({ way: id, window: W[k].key, ...(ref ? { ref } : {}), n: common.length, spearman: spearman(cv, Object.fromEntries(Object.entries(other).map(([c, v]) => [c, num(v)]))),
-      exact: common.filter(c => cr[c] === or[c]).length, within1: common.filter(c => Math.abs(cr[c] - or[c]) <= TOL_RANK).length,
-      top: { core: top ?? null, other: oTop ?? null, same: !!top && top === oTop }, bottom: { core: bot ?? null, other: oBot ?? null, same: !!bot && bot === oBot } });
-  }
-
-  // B: replay, the step at or before the core's window end (same engine; shorter history for the normal move; 15-minute steps)
-  if (Array.isArray(replay?.steps) && Array.isArray(replay.ccys)) {
-    const to = Date.parse(String(W[MAIN]?.to ?? core?.asOf ?? '')), steps = replay.steps.filter(s => s?.h && (!fin(to) || s.t <= to)), st = steps.at(-1);
-    if (st) {
-      const lagMin = fin(to) ? Math.round((to - st.t) / 60e3) : null, note = `replay step ${new Date(st.t).toISOString().slice(11, 16)} UTC${lagMin != null ? `, ${lagMin} min before the core` : ''}; normal move from 36 days of H1 / 140 of D`;
-      for (const k of ['h4', 'd1', 'w1']) {
-        const arr = st.h[WINDOWS[k]]; if (!Array.isArray(arr)) continue;
-        way('replay', k, Object.fromEntries(replay.ccys.map((c, i) => [c, arr[i]])), { toSigma: v => v, note });
-      }
-    }
-  }
-  // C: World tab FX matrix row average (% from daily closes). avg_i ≈ (8/7)(r_i − mean r) in %, so σ ≈ avg × 7/8 / unitPct
-  for (const [k, win] of [['d1', '1d'], ['w1', '1w']]) {
-    const m = fxPerf?.matrix?.[win];
-    if (!m?.ok || !Array.isArray(m.avg)) continue;
-    const u = W[k]?.unitPct, note = `daily closes ${m.from} → ${m.to} (17:00 New York), USD legs only, equal weight; σ = avg × 7/8 ÷ ${u ?? '?'}%`;
-    way('fx-perf', k, Object.fromEntries(m.ccys.map((c, i) => [c, m.avg[i]])), { toSigma: fin(u) && u > 0 ? v => (v * 7 / 8) / u : null, note });
-  }
-  // D, E, F: the since-the-open readers. All three anchor at 00:00 London (the live layer seeds from 00:00 London, or the book card's forecast open; the vol tracker
-  // behind Jarvis and the desk card anchors its "open" bar at London midnight). Their matching core window is today (since 00:00 London, owner 2026-12-03): rank and
-  // sign are checked there (fxday when today is unavailable). The rolling 1D is kept as a rank-agreement reference only (ref: 'rolling, before'). After the
-  // 2026-12-03 switch market-live .ccy IS the core today window (it should agree exactly); jarvis-ccy and desk-oc are their OLD maths, kept to show what moved.
-  const sinceOpen = (id, other, note) => {
-    const k = W.today?.available ? 'today' : W.fxday?.available ? 'fxday' : null;
-    if (k) { way(id, k, other, { note: `${note}; core window since ${String(W[k].anchor ?? '').slice(11, 16)} UTC (${k === 'today' ? '00:00 London' : '17:00 New York'}), the reader since 00:00 London` }); way(id, MAIN, other, { note, rowsToo: false, ref: 'rolling, before' }); }
-    else way(id, MAIN, other, { note });
-  };
-  if (Array.isArray(marketLive?.ccy) && marketLive.ccy.length)
-    sinceOpen('market-live', Object.fromEntries(marketLive.ccy.map(r => [r.ccy, r.score])), `since the open (live layer ${String(marketLive.date ?? '')}), in u; mean over ${marketLive.ccy[0]?.pairs ?? '?'} pairs each`);
-  if (Array.isArray(jarvisCcy?.list) && jarvisCcy.list.length)
-    sinceOpen('jarvis-ccy', Object.fromEntries(jarvisCcy.list.map(r => [r.ccy, r.s])), `session open to now ÷ usual open-to-close, clipped ±3 (${String(vol?.session_label ?? vol?.session_date ?? '')})`);
-  const dk = vol?.instruments ? deskOcRows(vol.instruments) : [];
-  if (dk.length) sinceOpen('desk-oc', Object.fromEntries(dk.filter(r => CCYS.includes(r.ccy)).map(r => [r.ccy, r.v])), 'mean % move since the session open, every FX pair in the vol tracker');
-  // G: the price-read rule reads A's 4H and 1D scores (rounded to 0.1): its numbers should be the core's
-  for (const r of priceRead?.ok ? priceRead.rows ?? [] : []) {
-    push(check(r.ccy, 'price read 4H score (σ)', 'price-read', C[r.ccy]?.h4?.score, r.s4h, { tol: 0.06, note: `read ${r.read}; same feed, rounded to 0.1σ` }));
-    push(check(r.ccy, 'price read 1D score (σ)', 'price-read', C[r.ccy]?.d1?.score, r.s1d, { tol: 0.06, note: `read ${r.read}; same feed, rounded to 0.1σ` }));
-  }
-
-  const byWay = {};
-  for (const r of rows) { const w = (byWay[r.way] ??= { agree: 0, differ: 0, missing: 0 }); if (r.verdict === 'agree') w.agree++; else if (r.verdict === 'differ') w.differ++; else w.missing++; }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), tol: { rank: TOL_RANK, sigma: TOL_SIGMA, signDead: SIGN_DEAD }, rows, rankAgreement: agreeRank, byWay, ways: WAYS,
-    summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

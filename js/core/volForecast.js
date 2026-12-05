@@ -104,21 +104,3 @@ export function coreStore(fc, now = Date.now()) {
     notes: ['Values copied unchanged from the forecaster; this dataset adds one shape and the quality check. Range lines in % of price.',
       'The full record per instrument (ladders, HAR variants, cones) stays on /api/vol-forecast.'] });
 }
-
-/** Compare against what /api/vol-forecast serves (the old way), in the standard compare shape. Exact by construction. */
-export function compare(core, oldBody, now = Date.now()) {
-  const old = oldBody?.instruments ?? {}, rows = [];
-  for (const [k, m] of Object.entries(core?.data?.instruments ?? {})) {
-    if (m.withheld) continue;
-    const ref = old[k] ? instrumentOf(k, old[k]) : null;
-    for (const f of ['vol_annual', 'vol_pct', 'hl_median', 'hl_75', 'oc_median', 'oh_median', 'ol_median', 'news_mult']) {
-      const a = m[f], b = ref ? ref[f] : undefined;
-      rows.push({ ccy: k, measure: f, way: 'vol-forecast', core: a, other: b ?? null, diff: fin(a) && fin(b) ? a - b : null,
-        verdict: b === undefined ? 'missing' : a === b ? 'agree' : 'differ' });
-    }
-  }
-  if (core?.data?.sessionDate !== (oldBody?.session_date ?? null)) rows.push({ ccy: 'ALL', measure: 'session_date', way: 'vol-forecast', core: core?.data?.sessionDate ?? null, other: oldBody?.session_date ?? null, diff: null, verdict: 'differ' });
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'vol-forecast': { agree, differ, missing: rows.length - agree - differ } },
-    ways: { 'vol-forecast': '/api/vol-forecast (the old route, same KV)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

@@ -5,16 +5,14 @@
 // recorded in the status, never retried in a loop.
 // Storage (R2): vix_m1/<SYM>/<YYYY-MM-DD>.json = { sym, date, t:[sec], o:[], h:[], l:[], c:[] } per UTC date, merged on
 // every pull (union by timestamp); vix_m1/status.json = { lastRun, ok, perSym: { SYM: { days, lastBar, error } } }.
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 export const VIX_SYMBOLS = [{ sym: 'VIX', yahoo: '^VIX' }, { sym: 'VXN', yahoo: '^VXN' }];
-const URL = y => `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(y)}?interval=1m&range=7d`;
 
 export function createVixCapture({ r2, fetchImpl = fetch, log = console }) {
   let running = false;
 
   async function pullOne({ sym, yahoo }) {
-    const r = await fetchImpl(URL(yahoo), { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!r.ok) throw new Error(`Yahoo HTTP ${r.status}`);
-    const res = (await r.json())?.chart?.result?.[0];
+    const res = (await yahooChart(yahoo, 'interval=1m&range=7d', { timeoutMs: 300_000, label: 'Yahoo HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }))?.chart?.result?.[0];
     const t = res?.timestamp ?? [], q = res?.indicators?.quote?.[0] ?? {};
     if (!t.length) throw new Error('Yahoo returned no bars');
     const byDay = new Map();
