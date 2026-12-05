@@ -52,8 +52,7 @@ complicated indicator.
 >
 > As certain characteristics you can now define will point to a mean reversion opportunity vs continuation opportunity
 
-To do: file this message in `education/cog-snippets.md` as a DM entry (§6-§8 hold the owner's DMs) through the
-`learn-intake` cog lane, so `cog-knowledge` can find it.
+Filed 2026-12-05 as `education/cog-snippets.md` §16.
 
 ### 0.2 What the message claims, split into testable parts
 
@@ -2305,3 +2304,73 @@ Yes, partly. G1 (dealer gamma, a library paper), I1 (momentum, a direction signa
 not from C.OG. Parked (I1 is still scored forward but gets no more work). The queue goes back to his open items from §23: L1 (expected change in vol at every horizon,
 his own pick on 2026-12-01), Track B (what leads to what: reversion vs continuation), pre-positioning lead time. The daily QLIKE base and U1
 levels stay: they are the owner's pipeline that his analysis runs on.
+
+## 29. Two briefs: B1 "what leads to what" and B2 pre-positioning lead time (written 2026-12-05, waiting for owner go)
+
+Owner, 2026-12-05: "let's continue to answer C.OG's questions first and direct these." Order set from the C.OG question
+list on the research board: M8 (partly), M7 (open), then the smaller open items (below). Correction logged: on 2026-12-05 I
+said L1 had never run; it ran on 2026-12-02 and again to 1 Dec (§20 outcome, §22). It is not a gap.
+
+### B1: what leads to what (C.OG M8, "certain characteristics … will point to a mean reversion opportunity vs continuation")
+
+**What we test.** When a vol event starts, or price reaches one of the QLIKE system levels, does the state just before it
+tell us *how it will play out*? Not only "through or rejected" (U1 asked that and got ~0), but the full set of endings
+the book designed in §6: continuation, reversal through the start, reversion back to the start, reversion to VWAP,
+fizzle-quiet, chop.
+
+**Why it matters.** It is the one part of his message we have only run in simple form. U1 says "which way" is a coin flip at
+the levels. A richer ending can still carry information when the plain up/down split does not. For example, "this one
+fizzles" vs "this one runs" is a size and timing answer, which fits his "no direction needed".
+
+**What is new since C2/C3b/U1.**
+1. The full ending labels from §6 B2, fixed now, before any outcome is looked at.
+2. **Placebo events:** same instrument, same minute of day, same vol level, no event. Real events must end differently from these.
+3. **Price-only baseline:** the same endings predicted from the move into the event alone. The vol state has to add something beyond the move itself.
+4. **His characteristics as the registered separators:** acceleration sign (covers M4, the second derivative, at the moment it matters), vol level when it starts (from calm or from already high), agreement across horizons (short gap alone vs short and 1d/4w rising together), direction vs the 1-week trend, jump vs steady build (bipower share), scheduled release or not.
+
+**Rule (fixed before the run).**
+- **Events:** (a) vol events = short/long gap crosses above its noise threshold (the C1 definition), refractory 60 min; (b) every U1 level touch (Open, Proj H/L, Close±).
+- **Prices and instruments:** daily QLIKE base; EURUSD, GBPUSD, GOLD, NQ CFDs, with NQ/GC/6E futures as a repeat.
+- **Timing:** entry reference = open of the bar after the trigger (no trigger-bar close).
+- **Barriers and horizons:** m ∈ {0.5, 1} σ_H; H ∈ {1 h, 4 h}; ε = 0.1 σ_H. If both barriers fall in one minute the event is "ambiguous": counted and reported, not forced into a class.
+- **Also recorded:** time to exhaustion, efficiency ratio, MFE/MAE.
+- **Walk-forward:** 6-month blocks, 3-year calibration, 2020-10 to the latest complete session. Every day is shown; forward days from 2026-12-04.
+- **Pass (the §6 B5 gate):** the ending mix in at least one registered separator cell differs from placebo **and** beats the price-only baseline out of sample (log-loss, Holm-adjusted over the registered cells), in both halves, on at least 2 of the 4 instruments.
+
+**Possible outcomes.**
+- **Pass:** those cells become the first "what leads to what" layer, removable and with its own switch. The configuration stage can then use it (fade vs follow, or stand aside on fizzles).
+- **Fail:** banked by separator, and M8 is answered: vol characteristics tell size and timing, not how it ends. The programme stays a sizing/filter layer, which is what C.OG's 1 Dec reply already allows.
+
+**One concept to learn.** *Placebo control:* if "events" picked at random times end the same way, the event itself carried nothing.
+
+### B2: pre-positioning lead time (C.OG M7, "potentially pre positioning before large breakouts or large mean reversion")
+
+**What we test.** Turn it round: start from the big moves, and look back for whether the vol signals fired first, and how
+early.
+
+**Rule (fixed before the run).**
+- **Big move:** a 1-hour move ≥ the 90th percentile of time-of-day-adjusted 1-hour moves, measured on earlier days only.
+- **Signals:**
+  - the vol event (as B1);
+  - the build-up variable from A3;
+  - expected change in vol from L1 crossing its top fifth.
+- **Measured per signal:**
+  - share of big moves preceded by it within 15 / 30 / 60 / 120 min (recall);
+  - share of its firings followed by a big move within 60 min (precision), against placebo times at the same minute and vol level;
+  - median lead in minutes.
+- **Pass:** precision above placebo with the interval clear of 0, in both halves, on at least 2 of the 4 instruments, **and** a median lead ≥ 15 min. Under 15 minutes is too late to pre-position.
+
+**Possible outcomes.**
+- **Pass:** a usable early warning, and its lead time sets how early the configuration stage can act.
+- **Fail on lead:** the signals only confirm a move already under way. It is still a size layer, not a pre-positioning one.
+
+**Cost.** Two scripts (`b1_resolution.py`, `b2_lead.py`), about 1-2 h CPU at below-normal priority. Tables in
+`tables/b1_*.json` / `b2_*.json`, a card on vol-term-structure.html, board cards vts-trackb / vts-lead.
+
+### After B1/B2 (C.OG items still open, in order)
+1. Index calm-day recalibration (his residual rule; scatter shows US indices +6-10% on calm days).
+2. Forecast error as a live update to the day's lines (his feedback loop).
+3. Second derivative on expected change (the rest of M4).
+4. Jump diffusion split.
+5. Expected change vs implied vol (NQ, gold).
+6. The 9 questions only he can answer (§9): the owner sends them.

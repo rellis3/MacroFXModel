@@ -610,3 +610,37 @@ overfit, and said it may be an experience thing or a run book run across many an
 forecast vs actual, recalibrating only where the residuals drift from 0; (3) every result judged against a control
 variable and a benchmark. Then the reset: list what beats the control, list what is missing for a system, and use the
 research literature to connect the pieces. Programme response: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §27.
+
+## 16. "An actual vol distribution … from 1-5 min all the way to 1-4 weeks" (DM to Rich, 2026-11-29)
+
+**Context.** Rich asked whether C.OG trades the forecast as fades and continuations and whether his direction call is
+probability-based on historical analytics mixed with yields/credit/macro. Filed 2026-12-05 (was quoted only in the vol
+book §0.1). Rich's question is in the book; C.OG's reply verbatim:
+
+> **Cog**
+> The way I actually translate it into a system
+> Isn't just by a simple continuation/fade
+> I use the forecaster as a single layer within a several layer structure
+>
+> So rather than the actual ' alpha engine' it's more of an information layer
+>
+> And rather than just the vol zones, I create an actual vol distribution
+> So from 1-5 min all the way to 1-4 weeks
+> Then you can also do first derivatives
+> So rather than saying volatility is x
+> We can say what is the rate of change of volatility
+> And then second derivative
+> How fast is the rate of change in volatility itself actually changing
+> So rather than the alpha coming from the fades/ continuations
+> The change between volatility regimes offers big opportunities
+> If there's a significant increase in short term volatility relative to the longer term baseline
+> Then you have an indication of a developing vol event
+> So you're potentially pre positioning before large breakouts or large mean reversion
+> Then from all of the above you can solve historically for what tends to lead to what
+>
+> As certain characteristics you can now define will point to a mean reversion opportunity vs continuation opportunity
+
+**Reading (ours).** The forecaster is an information layer, not the alpha engine. Build vol at every horizon, its first
+and second derivatives, and treat a short-vs-long vol jump as a developing vol event; the opportunity is in regime
+changes, pre-positioning before big breakouts or reversions, and solving historically for which characteristics lead to
+reversion vs continuation. Programme: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` (claims M1-M8 in §0.2).

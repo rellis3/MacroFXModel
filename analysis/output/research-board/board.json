@@ -1992,32 +1992,9 @@
    ]
   },
   {
-   "id": "vts-l1",
-   "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
-   "title": "Expected change in vol at every horizon, 5m to 4w (L1)",
-   "theory": "C.OG vol message (book §0.2)",
-   "why": "C.OG's own pick (DM 2026-12-01: 'option one … expected change in vol … you don't even need to price an expected direction'). E1 ran it at one horizon only; the L1 brief (§20) was written but never run.",
-   "objective": "Close a C.OG item still open in the §23 completeness review",
-   "steps": [],
-   "outcome": "-",
-   "next": "Brief → owner go → run on the QLIKE base.",
-   "links": [
-    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
-   ],
-   "from": [],
-   "log": [
-    [
-     "2026-12-05",
-     "Added when the owner asked whether we were drifting from C.OG."
-    ]
-   ]
-  },
-  {
    "id": "vts-trackb",
    "programme": "Vol term structure",
-   "column": "idea",
+   "column": "brief",
    "verdict": "",
    "title": "What leads to what: reversion vs continuation (Track B)",
    "theory": "C.OG vol message (book §0.2)",
@@ -2025,7 +2002,7 @@
    "objective": "Close a C.OG item still open in the §23 completeness review",
    "steps": [],
    "outcome": "-",
-   "next": "Brief after L1.",
+   "next": "Brief in book §29: waiting for the owner's go.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2034,13 +2011,17 @@
     [
      "2026-12-05",
      "Added when the owner asked whether we were drifting from C.OG."
+    ],
+    [
+     "2026-12-05",
+     "Brief written (book §29)."
     ]
    ]
   },
   {
    "id": "vts-lead",
    "programme": "Vol term structure",
-   "column": "idea",
+   "column": "brief",
    "verdict": "",
    "title": "Pre-positioning: do the vol signals fire before the big move, and how early?",
    "theory": "C.OG vol message (book §0.2)",
@@ -2048,7 +2029,7 @@
    "objective": "Close a C.OG item still open in the §23 completeness review",
    "steps": [],
    "outcome": "-",
-   "next": "Brief after Track B.",
+   "next": "Brief in book §29: waiting for the owner's go.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2057,6 +2038,10 @@
     [
      "2026-12-05",
      "Added when the owner asked whether we were drifting from C.OG."
+    ],
+    [
+     "2026-12-05",
+     "Brief written (book §29)."
     ]
    ]
   }
@@ -2199,7 +2184,7 @@
       "q": "Build expected change in vol from the forecaster first",
       "said": "DM 2026-12-01",
       "status": "done",
-      "answer": "E1 / L1 built.",
+      "answer": "E1 (1h, 4h) then L1 at every horizon 5m-4w (run 2026-12-02, rerun to 1 Dec): explains 30-72% of vol change 5m-4h every block, 19-30% at 1 day, 10-20% to 2 weeks (NQ/gold), ~0 at 4 weeks on FX. Needs a calm/stress lean fix at 1-4 weeks.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
       "card": "cog-s14"
      },
@@ -2270,8 +2255,8 @@
      {
       "q": "File his 29 Nov DM in the snippets file",
       "said": "review 2026-12-03",
-      "status": "open",
-      "answer": "Quoted in the book §0.1, not yet in education/cog-snippets.md.",
+      "status": "done",
+      "answer": "Filed 2026-12-05: education/cog-snippets.md §16.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      }
     ]
