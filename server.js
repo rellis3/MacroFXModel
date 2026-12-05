@@ -9207,7 +9207,12 @@ app.get('/api/cb-expectations', async (_req, res) => {
     const payload = await (await import('./js/core/cbPricing.js')).readFutures(kv);   // core brain: the core's one read of the futures pull, same parse
     const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
     if (!payload?.banks) return res.json({ ok: false, error: 'no futures pull yet: run scripts/rates_line/run_cb_expectations.bat on the laptop (IB Gateway open)', policy: pr.rates ?? {} });
-    res.json({ ok: true, policy: pr.rates ?? {}, ..._cbExpect(payload, Object.fromEntries(Object.entries(pr.rates ?? {}).map(([k, v]) => [k, v.rate]))) });
+    // ONE SOURCE (owner, 2026-12-05: "core for all but bias"): each bank's ~3/6/12-month figure and meeting path are the core central-bank
+    // pricing store's (meeting by meeting), as the Desk Pack, Helix and the terminal's CB cards already read them; the rungs stay the raw
+    // futures pull. Bias V1 reads cb_rate_futures_v1 itself (frozen), never this route. Core unavailable: the raw answer, as before.
+    const body = { ok: true, policy: pr.rates ?? {}, ..._cbExpect(payload, Object.fromEntries(Object.entries(pr.rates ?? {}).map(([k, v]) => [k, v.rate]))) };
+    const core = await _coreCbpStore().catch(() => null);
+    res.json(core?.data?.banks ? (await import('./js/deskPack.js')).cbxWithCore(body, core) : body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/residual-fx8-forward: the FX8 residual book's forward paper record (forge/RESIDUAL_FX8_FORWARD_PREREG.md), written
