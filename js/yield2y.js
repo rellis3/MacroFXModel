@@ -40,7 +40,8 @@ export const YIELD2Y_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'C
 export const KEEP_POINTS = 90;
 export const BOE_GLC_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
 export const BOE_GLC_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip';
-import { statFetch, jgbHistory } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { statFetch, jgbHistory } from './core/officialStats.js';
+import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response   // the one door to the official statistics sources (core layer 0)
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 const MON_NAMES = Object.keys(MON);
@@ -268,7 +269,7 @@ export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loa
   switch (ccy) {
     case 'USD': {
       if (fredObs) return sortDedupe([...(await fredObs('DGS2', from))].map(([date, value]) => ({ date, value })));
-      const u = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`, get = () => getText(fetchImpl, u, { ua: 'MacroFXDashboard/1.0' });
+      const u = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=${from}`, get = () => getText(fetchImpl === fetch ? fredFetch : fetchImpl, u, { ua: 'MacroFXDashboard/1.0' });
       return parseFredGraphCsv(await (await get().catch(get)).text());   // one retry: fredgraph drops connections now and then
     }
     case 'EUR': return parseEcbCsv(await getStat(fetchImpl, `${SOURCES.EUR.url}&startPeriod=${from}`, { accept: 'text/csv' }));

@@ -102,3 +102,23 @@ nearest declaration above each URL, so a few labels are approximate; the counts 
   - Left as is: the BoE curve zips (yield2y fetchUk2y with If-Modified-Since, boePath, g10FreeCapture), Riksbank and
     Norges in macroCapture (one reader each), and the central-bank text fetchers (statements, calendars: one per bank,
     as planned).
+- 2026-12-05 17:40, step 3 done: `js/core/calendarSources.js` covers ForexFactory, Nasdaq economic and earnings, and the
+  Finnhub calendars, used by econCalendar.js and 9 server sites. `js/core/pull.js` is now the one download routine under
+  every service.
+  - Production: calendar-feed, earnings-ahead and earnings-reported identical. events and calendar-ahead differ only by
+    Nasdaq's new BoC consensus (2.75%), published between the two snapshots.
+  - Not moved: _worker.js and Trade_Decision_Engine (switched off).
+- 2026-12-05 17:50, step 4 done: `js/core/yahoo.js` is the one Yahoo chart client, replacing 13 chart readers in 9 files.
+  - Old vs new against Yahoo: identical.
+  - Production: stress-shadow and yield-shape-regime identical; risk-flags differs only by its timestamp.
+  - The crumb endpoints (yahooFundAum, cogHistoricalDataLoader) and the headline RSS stay with their readers.
+- 2026-12-05, step 5 done: the last direct FRED fetches (levels.js fetchFredLatest, hmm5m-train.js, the yield2y US
+  fallback) go through js/core/fred.js. Left: GlobalLiquidity/backtest_real.mjs, a research script.
+- 2026-12-05, step 6 reviewed: Treasury, CFTC, BIS, NY Fed and TGA share hosts, but each reader asks a different question
+  (different dataset or query). No data is pulled twice, so nothing to merge; one service each would add code and
+  save no pulls.
+- 2026-12-05, step 8 begun:
+  - The compare machinery for the 14 adopted core datasets is deleted: 14 server compare blocks and routes, the compare
+    functions in their modules, and their tests. The 6-hourly compare sweep now runs only the 3 datasets still in
+    shadow (event-calendar, session-refs, release-outcomes).
+  - server.js: 8 dead declarations and 18 unused imports removed.

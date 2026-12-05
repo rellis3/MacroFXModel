@@ -99,20 +99,3 @@ export function coreStore({ series = {}, errors = {} } = {}, now = Date.now()) {
     notes: ['Values copied unchanged from the FRED history cache; this dataset adds one shape and the quality check. Points: { date, value } in the series’ own units.',
       ...(missing.length ? [`Not in the cache: ${missing.join(', ')}.`] : [])] });
 }
-
-/**
- * Compare against the FRED dashboard cache (KV fred_data_v3 via /api/fred: { value, prev, asOf } per key), a separate pull of the same series.
- * Same date = the value must match exactly; different dates = the two caches were refreshed at different times (timing, not a disagreement).
- */
-export function compare(core, dash, now = Date.now()) {
-  const rows = [];
-  for (const [key, m] of Object.entries(core?.data?.series ?? {})) {
-    const d = dash?.[key]; if (!m.last || !d || !fin(d.value)) continue;
-    const sameDay = d.asOf === m.last.date;
-    rows.push({ ccy: key, measure: `last (${m.last.date} vs ${d.asOf})`, way: 'fred-dash', core: m.last.value, other: d.value, diff: +(m.last.value - d.value).toFixed(6),
-      verdict: !sameDay ? 'missing' : Math.abs(m.last.value - d.value) < 1e-9 ? 'agree' : 'differ', ...(sameDay ? {} : { note: 'the two caches hold different days' }) });
-  }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'fred-dash': { agree, differ, missing: rows.length - agree - differ } },
-    ways: { 'fred-dash': '/api/fred (KV fred_data_v3, the dashboard pull of the same series)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

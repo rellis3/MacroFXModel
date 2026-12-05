@@ -47,7 +47,6 @@ export const STALE_DAYS = 75;
 /** Direction deadband on A's composite: |composite| below it reads as no lean. 0.15 = the bias engine's own data-momentum band (js/biasEngine.js
  *  TH.data[0]) and the scorecard's own pair floor (topBottomPair gap 0.15). Descriptive, not tuned. */
 export const CORE_DEADBAND = 0.15;
-export const TOL_DIR = 1, TOL_RANK = 2, TOL_DATA = 0.02;   // agreement bands: within one direction step; within two places; data momentum to 2dp
 /** KV key behind each dimension (server.js constants), for sources[]. cbSentiment: the latest analysed meeting per bank. */
 export const DIM_KV = { cpi: 'cpi_v1', ppi: 'ppi_v1', gdp: 'gdp_v1', ism: 'ism_v1', laborMarket: 'labor_market_v1', retailSales: 'retail_sales_v1',
   consumerConfidence: 'consumer_confidence_v1', tradeBalance: 'trade_balance_v1', realYield: 'real_yield_v1', yieldCurve: 'yield_curve_v1', rateDiff: 'rate_diff_v1',
@@ -59,7 +58,6 @@ const isoDay = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.s
 const maxDay = xs => xs.map(isoDay).filter(Boolean).sort().at(-1) ?? null;
 const toIso = d => (d ? new Date(`${d}T00:00:00Z`).toISOString() : null);
 export const dirOf = (x, band = CORE_DEADBAND) => (fin(x) ? (Math.abs(x) < band ? 0 : x > 0 ? 1 : -1) : null);
-const DIR_WORD = { BULLISH: 1, NEUTRAL: 0, BEARISH: -1 };
 
 /** Tie-averaged ranks (1 = strongest) of { ccy: value } over the finite values. */
 export function ranks(byCcy) {
@@ -70,16 +68,6 @@ export function ranks(byCcy) {
     i = j + 1;
   }
   return out;
-}
-/** Spearman's rho over the currencies both rank maps hold (null below 4). */
-export function spearman(ra, rb) {
-  const cs = Object.keys(ra).filter(c => fin(rb[c]));
-  if (cs.length < 4) return null;
-  const a = ranks(Object.fromEntries(cs.map(c => [c, -ra[c]]))), b = ranks(Object.fromEntries(cs.map(c => [c, -rb[c]])));   // re-rank on the common set
-  const ma = cs.reduce((s, c) => s + a[c], 0) / cs.length, mb = cs.reduce((s, c) => s + b[c], 0) / cs.length;
-  let sab = 0, saa = 0, sbb = 0;
-  for (const c of cs) { sab += (a[c] - ma) * (b[c] - mb); saa += (a[c] - ma) ** 2; sbb += (b[c] - mb) ** 2; }
-  return saa && sbb ? r2(sab / Math.sqrt(saa * sbb)) : null;
 }
 
 /** /api/macro-scorecard body (or _buildMacroScorecard() output) -> the core store. */
@@ -159,80 +147,4 @@ export function coreStore(sc, now = Date.now()) {
       ...Object.entries(sc?.discontinued ?? {}).flatMap(([dim, byC]) => Object.entries(byC).map(([c, v]) => `${c} ${dim}: source discontinued since ${v.since} (${v.reason ?? ''}).`)),
     ],
   });
-}
-
-// ── the comparison: every other per-currency composite that plays the "core" role today, against the core ─────────────────────────────────────────
-/** Who reads each old way today: the products that would change if they switched to the core. Kept by hand; checked against the code on 2026-12-02. */
-export const WAYS = {
-  'bias-v1': { label: 'Bias engine V1 currency score and direction (/api/bias-engine currencies[ccy])', file: 'js/biasEngine.js (server.js _beGather/_beCompute)',
-    readers: ['Bias engine issue 05:30-06:00 London (KV bias_engine_<date>), scored on the bias scoreboard as forecaster bias-engine', 'Desk terminal bias views', 'Bias engine V2 (v1r control)'] },
-  'bias-v1-data': { label: 'Bias engine V1 data-momentum driver input (mean of growth/inflation/labour/demand)', file: 'server.js _beGather step scorecard',
-    readers: ['Bias engine V1 data driver (weight 0.20)', 'Bias engine V2 when F1 is off (v1r and v2-noF1)'] },
-  'bias-v2': { label: 'Bias engine V2 currency score and direction (/api/bias-engine-v2 variants.v2.currencies[ccy]), shadow', file: 'js/biasEngineV2.js',
-    readers: ['Owner-only V2 pages and /api/bias-engine-v2/compare; no production consumer'] },
-  'bias-v2-data': { label: 'Bias engine V2 F1 data momentum (recomputed from the scorecard dimensions with its own cadence budgets)', file: 'js/biasEngineV2.js dataF1',
-    readers: ['Bias engine V2 data driver'] },
-  'fx-factors': { label: 'Factor scorecard composite z (/api/fx-factors composite[ccy].z)', file: 'js/terminal/factorScorecardCore.js (server.js _fxFactorsBuild)',
-    readers: ['Desk terminal FX factor stack', 'Desk voice factor anchor (js/deskVoice.js anchorToFactors: overrules a desk currency bias against |z|>=0.5)'] },
-};
-
-/** One check: the core's number against another way's. */
-export function check(ccy, measure, way, core, other, { tol = TOL_DIR, note = null } = {}) {
-  const c = num(core), o = num(other);
-  if (!fin(c) && !fin(o)) return null;
-  const diff = fin(c) && fin(o) ? r2(o - c) : null;
-  const verdict = diff == null ? (fin(c) ? 'old-missing' : 'core-missing') : Math.abs(diff) <= tol + 1e-9 ? 'agree' : 'differ';
-  return { ccy, measure, way, core: r2(c), other: r2(o), diff, verdict, note };
-}
-
-/** The signed number in a driver reading such as "USD growth/inflation/labour/demand −0.17 (3 factors; ...)" (Unicode minus handled). */
-export function readingValue(reading) {
-  const m = String(reading ?? '').match(/demand\s+([+\-−±]?)(\d+(?:\.\d+)?)/);
-  if (!m) return null;
-  return (m[1] === '-' || m[1] === '−' ? -1 : 1) * Number(m[2]);
-}
-const dirNote = (c, o) => (c == null || o == null ? null : c === o ? null : c * o < 0 ? 'OPPOSITE directions' : c === 0 ? 'core has no lean; old way leans' : 'core leans; old way has no lean');
-
-/**
- * Every check for every currency.
- *   core  coreStore(...)    v1  /api/bias-engine body    v2  /api/bias-engine-v2 body (variant v2)    fxf  /api/fx-factors body
- * -> { rows: [check], byWay: { way: { agree, differ, missing, rho? } }, summary }
- */
-export function compare({ core, v1 = null, v2 = null, fxf = null, now = Date.now() } = {}) {
-  const rows = [], push = r => { if (r) rows.push(r); }, C = core?.data?.currencies ?? {};
-  const coreComp = Object.fromEntries(CCYS.map(c => [c, C[c]?.composite]).filter(([, v]) => fin(v)));
-  const coreRank = ranks(coreComp);
-  const others = {
-    'bias-v1': v1?.currencies ? Object.fromEntries(Object.entries(v1.currencies).map(([c, x]) => [c, { score: num(x?.score), dir: DIR_WORD[x?.dir] ?? null, drivers: x?.drivers ?? [] }])) : null,
-    'bias-v2': v2?.variants?.v2?.currencies ? Object.fromEntries(Object.entries(v2.variants.v2.currencies).map(([c, x]) => [c, { score: num(x?.score), dir: DIR_WORD[x?.dir] ?? null, drivers: x?.drivers ?? [] }])) : null,
-    'fx-factors': fxf?.composite ? Object.fromEntries(Object.entries(fxf.composite).map(([c, x]) => [c, { score: num(x?.z), dir: dirOf(num(x?.z), fin(num(fxf.deadband)) ? num(fxf.deadband) : 0.25), n: x?.n, of: x?.of }])) : null,
-  };
-  const asOfNote = { 'bias-v1': v1?.asOf ? `V1 issue ${String(v1.asOf).slice(0, 16)}${v1.live ? ' (live read)' : ''}` : null, 'bias-v2': v2?.asOf ? `V2 ${v2.phase ?? ''} issue ${String(v2.issuedAt ?? v2.asOf).slice(0, 16)}` : null, 'fx-factors': fxf?.at ? `fx-factors ${String(fxf.at).slice(0, 16)}` : null };
-  const rho = {};
-  for (const [way, o] of Object.entries(others)) {
-    if (!o) continue;
-    const oRank = ranks(Object.fromEntries(Object.entries(o).map(([c, x]) => [c, x.score])));
-    rho[way] = spearman(coreRank, oRank);
-    for (const ccy of CCYS) {
-      const k = C[ccy], x = o[ccy];
-      if (!k && !x) continue;
-      push(check(ccy, 'direction (-1/0/+1)', way, k?.dir, x?.dir, { tol: TOL_DIR, note: dirNote(k?.dir ?? null, x?.dir ?? null) ?? asOfNote[way] }));
-      push(check(ccy, 'rank (1 = strongest)', way, coreRank[ccy], oRank[ccy], { tol: TOL_RANK, note: way === 'fx-factors' && x?.n != null ? `${x.n} of ${x.of} factors` : null }));
-      // the one place the bias engines read the core's numbers: data momentum (growth/inflation/labour/demand pillars averaged)
-      if (way !== 'fx-factors') {
-        const dd = x?.drivers?.find?.(d => d.key === 'data');
-        const ov = dd ? readingValue(dd.reading) : null;
-        const n = way === 'bias-v2' ? 'V2 F1 recomputes from the dimensions with per-currency cadence budgets, so a pillar can drop' : 'V1 averages the scorecard pillars at its 05:30 issue';
-        if (fin(k?.dataMomentum) || fin(ov)) push(check(ccy, 'data momentum input', `${way}-data`, k?.dataMomentum, ov, { tol: TOL_DATA, note: ov == null && dd?.why ? `old way: ${dd.why}` : n }));
-      }
-    }
-  }
-  const byWay = {};
-  for (const r of rows) { const w = (byWay[r.way] ??= { agree: 0, differ: 0, missing: 0 }); if (r.verdict === 'agree') w.agree++; else if (r.verdict === 'differ') w.differ++; else w.missing++; }
-  for (const [w, v] of Object.entries(rho)) if (byWay[w]) byWay[w].rankRho = v;
-  const dirRows = rows.filter(r => r.measure.startsWith('direction') && r.verdict !== 'old-missing' && r.verdict !== 'core-missing');
-  const opposite = dirRows.filter(r => r.core * r.other < 0).map(r => `${r.ccy} ${r.way}`);
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), tol: { dir: TOL_DIR, rank: TOL_RANK, data: TOL_DATA, coreDeadband: CORE_DEADBAND }, rows, byWay, ways: WAYS,
-    summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ, rankRho: rho, oppositeDirections: opposite } };
 }

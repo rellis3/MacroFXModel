@@ -69,19 +69,3 @@ export function coreStore(st, now = Date.now()) {
     notes: ['Values copied unchanged from the curve store; this dataset adds one shape and the quality check. Monthly: the slope is long minus short in percentage points.',
       ...(missing.length ? [`No curve: ${missing.join(', ')}.`] : [])] });
 }
-
-/** Compare against /api/yield-curve (the old way), in the standard compare shape. Exact by construction. */
-export function compare(core, oldBody, now = Date.now()) {
-  const old = oldBody?.byCcy ?? {}, rows = [];
-  for (const [ccy, r] of Object.entries(core?.data?.ccys ?? {})) {
-    if (r.withheld) continue;
-    const ref = old[ccy] ? rowOf(ccy, old[ccy]) : null;
-    for (const f of ['slope', 'long', 'short', 'date', 'z', 'score', 'inverted']) {
-      const a = r[f], b = ref ? ref[f] : undefined;
-      rows.push({ ccy, measure: f, way: 'yield-curve', core: a, other: b ?? null, diff: fin(a) && fin(b) ? a - b : null, verdict: b === undefined ? 'missing' : a === b ? 'agree' : 'differ' });
-    }
-  }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'yield-curve': { agree, differ, missing: rows.length - agree - differ } },
-    ways: { 'yield-curve': '/api/yield-curve (the old route, same KV)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

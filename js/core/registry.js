@@ -60,7 +60,7 @@ export const GLOBAL_ROUTES = ['/api/core/registry', '/api/core/quality', '/api/c
 export const DATASETS = {
   'cb-pricing': {
     layer: 1, status: 'adopted', name: 'Central-bank pricing', since: '2026-12-02',
-    module: 'js/core/cbPricing.js', routes: { core: '/api/core/cb-pricing', compare: '/api/core/compare/cb-pricing' },
+    module: 'js/core/cbPricing.js', routes: { core: '/api/core/cb-pricing' },
     shape: 'data.banks[CCY]: { bank, policy, status, source, next {date, stepBp, prob, cumBp}, m3/m6/m12 {bp, date, w1Bp}, meetings[], notes }',
     builtOn: '/api/cb-pricing (js/terminal/cbPricingCore.js): futures strips (laptop IBKR) + the BoE OIS curve',
     oldWays: ['/api/cb-expectations m3/m12 rungs (js/cbExpectations.js)', '/api/cb-expectations meeting solve (js/cbMeetingPath.js)', '/api/fed-path zq second fed funds pull (js/fedPathZq.js)', 'Jarvis lanes (js/terminal/ratePathsCore.js buildLanes)'],
@@ -69,7 +69,7 @@ export const DATASETS = {
   },
   'yield-2y': {
     layer: 1, status: 'adopted', name: '2-year yields', since: '2026-12-03',
-    module: 'js/core/yield2y.js', routes: { core: '/api/core/yield-2y', compare: '/api/core/compare/yield-2y' },
+    module: 'js/core/yield2y.js', routes: { core: '/api/core/yield-2y' },
     shape: 'data.ccys[CCY]: { ccy, ok, tenor, tenorNote, level (%), date, chg1dBp, prevDate, chg5dBp, from5dDate, chg5dWhy, source {label, url, fetchOk, error, lastOkAt, fetchedAt}, ageD, stale }',
     builtOn: 'KV yield2y_daily_v1 (js/yield2y.js; /api/yield2y): each issuer\'s official daily 2y (FRED DGS2, ECB AAA SR_2Y, BoE GLC nominal spot 2y, MoF, SNB rendoeid, BoC Valet, RBA F2, RBNZ B2), built twice per London weekday (05:30 and 18:30)',
     oldWays: ['/api/global-yields board and /api/global-yields/series (server.js _mbGlobalYields; Bundesbank 2y for EUR, no CHF/NZD)', '/api/g10-rates R2 archive board (js/helixData.js; Helix week G10_2Y)', '/api/yield-curve US short leg (FRED GS2 monthly, js/yieldCurveEngine.js)', '/api/rates-board US 2y (js/terminal/ratesBoardCore.js)', '/api/fx-fair-value own pull of the same series (server.js _fxfvBuild)'],
@@ -81,7 +81,7 @@ export const DATASETS = {
   },
   'surprise-z': {
     layer: 1, status: 'adopted', name: 'Data surprise z', since: '2026-12-03',
-    module: 'js/core/surpriseZ.js', routes: { core: '/api/core/surprise-z', compare: '/api/core/compare/surprise-z' },
+    module: 'js/core/surpriseZ.js', routes: { core: '/api/core/surprise-z' },
     shape: 'data.ccys[CCY]: { score (sigma), status scored|stale-only|collecting|none, n, nRecent, nSeries, lastPrint, assumedPolarity, top[{event, at, z, actual, estimate, polarity}] }; data.releases[]: { key, series, ccy, country, event, at, ms, actual, estimate, beat, z, polarity, sign } (last 120 days, the route’s last 4 per series); data.scale (the documented z)',
     builtOn: '/api/econ-surprise (js/econSurprise.js scoreReleases + buildSurpriseIndex + seriesHistory) over KV econ_surprise_v1: z = (raw - series median surprise) / (1.4826 x MAD), whole history, polarity applied; index = 60-day half-life mean',
     oldWays: ['/api/macro-engines-board cell z (js/terminal/macroEnginesCore.js)', '/api/eco-grid z (js/terminal/ecoGridCore.js via js/surpriseReader.js surprise())', '/api/release-surprises live reader log (js/surpriseReader.js, KV release_surprise_log_v1)', 'surprise roll-up (js/terminal/surpriseRollup.js)', '/api/fx-factors surprise column (js/terminal/factorScorecardCore.js)', 'bias surprise-rule releaseZ (js/biasForecasters.js)', '/api/release-history z (js/releaseHistory.js)'],
@@ -93,7 +93,7 @@ export const DATASETS = {
   },
   'cot': {
     layer: 1, status: 'adopted', name: 'COT positioning', since: '2026-12-03',
-    module: 'js/core/cot.js', routes: { core: '/api/core/cot', compare: '/api/core/compare/cot' },
+    module: 'js/core/cot.js', routes: { core: '/api/core/cot' },
     shape: 'data: { reportDate, release, percentile {basis, reports:156, prior:155, minReports:52, rule}, markets[KEY]: { key, sym, contract, group, pair, pairSign, terms, flippedFromFeed, trader, reportDate, release, net, netPctOI, openInterest, week {contracts, pp}, pct, z, histLen } } KEY = USD (ICE DXY future) EUR GBP JPY CHF CAD AUD NZD MXN GOLD NQ ES YM RTY; currencies long-the-currency, assets own terms',
     builtOn: '/api/cot-extremes (_worker.js processTFF/processDisagg, KV cot_extremes_v3): CFTC Socrata TFF + Disaggregated, 156 weekly reports; the share-of-open-interest fields (one percentile scale)',
     oldWays: ['/api/cot-state pct/share (server.js _buildCotState, js/cotState.js)', '/api/cot-extremes specPct raw-contract percentile (the second scale)', '/api/desk-cot-history reader-side percentile + week change (js/terminal/cotHoloCore.js, js/jarvis/helixWeekCore.js)', '/api/cot old manual CFTC text pull, futures+options combined (KV cot_urls, _worker.js parseCFTCFile)', '/api/fx-factors positioning (USD derived 100 - mean of seven)', 'bias engine V1/V2 positioning driver'],
@@ -104,7 +104,7 @@ export const DATASETS = {
   },
   'ccy-strength': {
     layer: 1, status: 'adopted', name: 'Currency strength', since: '2026-12-03',
-    module: 'js/core/ccyStrength.js', routes: { core: '/api/core/ccy-strength', compare: '/api/core/compare/ccy-strength', snapshot: '/api/core/ccy-strength/london' },
+    module: 'js/core/ccyStrength.js', routes: { core: '/api/core/ccy-strength', snapshot: '/api/core/ccy-strength/london' },
     shape: 'data.ccys[CCY].{h1,h4,d1,w1,today,fxday,london}: { score (σ), rank 1..8, pct (score × unitPct, ≈ log % vs the basket) }; data.windows[k]: { key, available, from, to, pairs, unitPct, flat, sinceClose, leader, laggard, spread, concentration } (+ for fxday/london: label, anchor, elapsedH, varShare, unitBasis seasonal|sqrt-time); data.profile: { basis, n, minSlot, pairs, share[24] }; data.main = d1; data.closed/anchored/closeLabel. today = since 00:00 London (the desk day, owner 2026-12-03), fxday = since 17:00 New York (FX day), london = since 08:00 London (unavailable before it opens); same WLS fit on the feed bars (strengthFeed.bars()); σ = pair 1D normal move × √(share of a normal FX day variance since the open, pooled 24-hour seasonality profile)',
     builtOn: '/api/ccy-strength (js/ccyStrengthCore.js buildStrength via js/deskBoardRoutes.js makeStrengthFeed, app.locals.strengthFeed): 28 OANDA pairs, weighted least squares, σ units, rolling 1H/4H/1D/1W; fxday/london from js/ccyStrengthCore.js buildAnchored on the same cached bars',
     oldWays: ['/api/replay/strength (js/replayStrength.js: same engine, truncated bars)', '/api/fx-performance World matrix row average (js/terminal/fxPerfCore.js)', '/api/market-live .ccy (js/marketLive.js: mean u since the open)', 'Jarvis CURRENCIES (js/terminal/jarvisCcyCore.js)', 'desk.html strength card (js/deskApp.js currencyStrength)', 'price-read rule (js/liveLayerCore.js priceRead)', 'today.html Market Read (currencyStrengthReturns)', 'evening issue (js/newsletterEvening.js currencyStrength)'],
@@ -114,7 +114,7 @@ export const DATASETS = {
   },
   'risk-state': {
     layer: 1, status: 'adopted', name: 'Risk state', since: '2026-12-03',
-    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', compare: '/api/core/compare/risk-state' },
+    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state' },
     shape: 'data: { direction (risk-on|neutral|risk-off), score R (-2..+2), strength, coverage, neutralWhy, issue {date, issuedAt, live, version}, components { vixLevel {d, contrib, level, pct1y, asOf}, vixTerm {d, contrib, ratio}, credit {d, contrib, hyOasPct, chg20bp}, spxTrend {d, contrib, ret20Pct} }, alarm { level CALM|CAUTION|RISK_OFF, active, available, flags[], move } } (one market state, not per currency)',
     builtOn: 'the bias engine risk score R (js/biasEngine.js riskScore, stored issue KV bias_engine_<date>) + the risk flags unchanged as the alarm tier (server.js computeRiskFlags)',
     oldWays: ['/api/risk-flags level as a direction (server.js computeRiskFlags)', '/api/world-stress overall (js/marketBoards.js worldStress)', '/api/regime-board risk-on/off barometer frame (js/statePlaybook.js riskBarometer)', '/api/global-read risk axis (js/globalReadCore.js)', '/api/bias-engine-v2 risk (js/biasEngineV2.js)', 'Through the day hourly R (js/biasIntraday.js)', 'HMM regimes /api/hmm/regimes, /api/hmm-daily-history (context only: variance, not direction)'],
@@ -125,7 +125,7 @@ export const DATASETS = {
   },
   'cb-language': {
     layer: 1, status: 'adopted', name: 'Central-bank language', since: '2026-12-03',
-    module: 'js/core/cbLanguage.js', routes: { core: '/api/core/cb-language', compare: '/api/core/compare/cb-language' },
+    module: 'js/core/cbLanguage.js', routes: { core: '/api/core/cb-language' },
     shape: 'data.banks[fomc|ecb|boe|boj|rba|rbnz|boc|snb]: { ccy, bank, statementKind, status read|no_read|none, meeting, statement {kind, meetingDate, score (-1 dovish..+1 hawkish), stance, aiRegime, headline, publishedAt, publishedBasis calendar|url|window|scored, scoredAt, backfilled, url}, prior, change {delta, from}, latest (newest published document), followUps [{kind, score, vsStatement}], docs[], timeline[], coverage, speakers {speeches, speechAvg, drift, label, big}, next }; data.beige (same shape); data.byCcy',
     builtOn: 'the stored model reads of every central-bank document (KV <bank>_analysis_<kind>_<meetingDate>, beigebook_analysis_<date>) + the speech log (KV cb_speech_log_v1, js/cbSpeeches.js speakerDrift), dated by each bank calendar module. Scores unchanged.',
     oldWays: ['/api/macro-scorecard cbSentiment (server.js _loadCbSentiment)', '/api/cb-board (js/terminal/cbBoardCore.js over KV)', '/api/speech-drift statements (server.js _cbspStatements)', '/api/<bank>/latest and /history'],
@@ -137,7 +137,7 @@ export const DATASETS = {
   },
   'fundamental-core': {
     layer: 2, status: 'adopted', name: 'Core fundamental pillars', since: '2026-12-03',
-    module: 'js/core/fundamentalCore.js', routes: { core: '/api/core/fundamental-core', compare: '/api/core/compare/fundamental-core' },
+    module: 'js/core/fundamentalCore.js', routes: { core: '/api/core/fundamental-core' },
     shape: 'data.currencies[CCY]: { composite, dimMeanComposite, rank, dir, factorsScored, factorsTotal, dominant, pillars { rates|inflation|growth|labour|demand|external: { label, score, dims[], coverage, of, excludedStale[], asOf } }, dataMomentum, cbSentiment { score, meetingDate, regime, inComposite:false }, dims, dimAsOf, stale[], asOf, ageDays }; data.board: { ranking, pair, driver, pillarSpread, uncovered, staleCount, staleDims, discontinued, generatedAt }',
     builtOn: '/api/macro-scorecard (js/macroScorecardEngine.js via server.js _buildMacroScorecard), maths UNCHANGED. Six pillars; no risk pillar.',
     oldWays: ['Bias engine V1 currency score and direction (/api/bias-engine, js/biasEngine.js)', 'Bias engine V1 data-momentum input (server.js _beGather step scorecard)', 'Bias engine V2 currency score (/api/bias-engine-v2, js/biasEngineV2.js; shadow)', 'Bias engine V2 F1 data momentum recompute (js/biasEngineV2.js dataF1)', 'Factor scorecard composite z (/api/fx-factors, js/terminal/factorScorecardCore.js)'],
@@ -147,7 +147,7 @@ export const DATASETS = {
   },
   oi: {
     layer: 1, status: 'adopted', name: 'Options open interest', since: '2026-12-04',
-    module: 'js/core/oi.js', routes: { core: '/api/core/oi', compare: '/api/core/compare/oi' },
+    module: 'js/core/oi.js', routes: { core: '/api/core/oi' },
     shape: 'data: { newest, markets[KEY]: { key, pair, oiAsOf, savedAt, spot, futures, basis, priceScale, futuresSource, expiry, dte, maxPain, callWall, putWall, callWallOI, putWallOI, gammaFlip, gexFlip, gex, dex, fullBookGex, regime, pcRatio, totalCallOI, totalPutOI, expectedMove {move, pct, upper, lower, dte}, atmIV, riskReversal, termShape, dataWarning } } KEY as the store keys it (EUR/USD, XAU/USD, NAS100_USD, BCO_USD ...)',
     builtOn: 'KV oi_store (FX, gold, indices) + oi_store_cmdty (commodities, only where oi_store has no key): the OI pipeline writes it; values copied unchanged',
     oldWays: ['19 separate readers of KV oi_store, each parsing the 1.4 MB blob itself (plans/core_duplicate_reads.md family 4): /api/oi-store, /api/oi-levels, /api/oi-today, /api/oi-reachability, vol-forecast zones/intelligence/ivadj-ladder, SR zones, swing map, hedging summary, morning brief, IV live, data health, paper record, the switched-off OI bots'],
@@ -156,7 +156,7 @@ export const DATASETS = {
   },
   'vol-forecast': {
     layer: 1, status: 'adopted', name: 'Daily vol forecast', since: '2026-12-04',
-    module: 'js/core/volForecast.js', routes: { core: '/api/core/vol-forecast', compare: '/api/core/compare/vol-forecast' },
+    module: 'js/core/volForecast.js', routes: { core: '/api/core/vol-forecast' },
     shape: 'data: { sessionDate, sessionLabel, computedAt, instruments[KEY]: { key, vol_annual, vol_pct, vol_vov, hl_median, hl_75, oc_median, oc_75, oh_median, oh_75, ol_median, ol_75, hl_5d, hl_5d_75, hl_20d, hl_20d_75, news_mult, drift_d, ladder {sigma_daily_pct, sigma_used_pct, event_tag, event_mult, params_source}, drift, data_source } } (range lines in % of price)',
     builtOn: 'KV vol_forecast_latest (js/volForecastScheduler.js, each session); values copied unchanged; the forecaster is not touched',
     oldWays: ['15 separate readers of the forecast store (plans/core_duplicate_reads.md family 5): daily read, trade plan, vol state, HAR / stress / drawdown shadows, desk vol check, vol-forecast archive / compare / levels-history, cog-dow, the scheduler itself'],
@@ -165,7 +165,7 @@ export const DATASETS = {
   },
   curve: {
     layer: 1, status: 'adopted', name: 'Yield-curve shape', since: '2026-12-04',
-    module: 'js/core/curve.js', routes: { core: '/api/core/curve', compare: '/api/core/compare/curve' },
+    module: 'js/core/curve.js', routes: { core: '/api/core/curve' },
     shape: 'data: { newest, ccys[CCY]: { ccy, slope (pp, long - short), long (%), short (%), date (month), longDate, shortDate, z, score, inverted }, availability }',
     builtOn: 'KV yield_curve_v1 (server.js _buildYieldCurveScores: monthly FRED / OECD short and long rates per currency); values copied unchanged',
     oldWays: ['/api/yield-curve (the store served raw)'],
@@ -174,7 +174,7 @@ export const DATASETS = {
   },
   'econ-levels': {
     layer: 1, status: 'adopted', name: 'Economic level series', since: '2026-12-04',
-    module: 'js/core/econLevels.js', routes: { core: '/api/core/econ-levels', compare: '/api/core/compare/econ-levels' },
+    module: 'js/core/econLevels.js', routes: { core: '/api/core/econ-levels' },
     shape: 'data: { newest, ccys[CCY]: { cpiHeadline, cpiCore, gdpGrowth, unemployment, wageGrowth, participation, retailYoy, confidence, ppiHeadline, ppiCore: { value, date, unit, cadence } }, levels[] }',
     builtOn: 'KV stores of the release engines (cpi_v1, gdp_v1, ism_v1, labor_market_v1, retail_sales_v1, consumer_confidence_v1, ppi_v1; server.js _build*Scores); values copied unchanged',
     oldWays: ['each store parsed separately: the scorecard (11 reads), the Taylor board, the state page (kvJson), world economies (over HTTP), the route and refresh-status of each engine'],
@@ -183,7 +183,7 @@ export const DATASETS = {
   },
   'intraday-levels': {
     layer: 1, status: 'adopted', name: 'Intraday structural levels', since: '2026-12-04',
-    module: 'js/core/intradayLevels.js', routes: { core: '/api/core/intraday-levels', compare: '/api/core/compare/intraday-levels' },
+    module: 'js/core/intradayLevels.js', routes: { core: '/api/core/intraday-levels' },
     shape: 'data: { generatedAt, strategy, tolFrac, confLookback, instruments[key]: { key, date, pip, n, bySource, levels[{ price, source }] } }',
     builtOn: 'KV range_line_confluence (js/rangeLineConfluenceProducer.js over js/levelSources.js, each market morning); values copied unchanged',
     oldWays: ['three own parses of range_line_confluence: the level-scenario shadow (getConfluence), /api/range-line-bot/confluence (feeds level-scenarios.html), /api/range-line-bot/zones'],
@@ -220,7 +220,7 @@ export const DATASETS = {
   },
   'macro-series': {
     layer: 1, status: 'adopted', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
-    module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series', compare: '/api/core/compare/macro-series' },
+    module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series' },
     shape: 'data: { newest, series[key]: { key, id (FRED id), cadence daily|monthly|discontinued, n, from, last {date, value}, prev {date, value}, chg } } (values in each series\' own units)',
     builtOn: 'KV fredhistory_series_<key> (server.js refreshFredHistory, 31 series, last 90 observations each, every 6h); values copied unchanged',
     oldWays: ['about a dozen own reads of fredhistory_series_<key>: /api/fredhistory, /api/macro-changes, the risk flags, the chain, stateRoutes, the bias engines\' VIX/VIX3M/HY fallbacks and US real yield, the regime read', '/api/fred (KV fred_data_v3, a second pull of the same series for the dashboard)'],

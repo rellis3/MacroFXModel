@@ -20,9 +20,6 @@ assert.equal(bad.data.ccys.D.slope, null);   // a units fault (497%)
 // stale: newest month long gone
 assert.equal(CV.coreStore(st({ USD: row({ latestDate: '2026-06-01' }) }), now).stale, true);
 
-// compare: exact against the same store, a changed value differs
-assert.equal(CV.compare(c, { ok: true, ...st() }, now).summary.differ, 0);
-assert.equal(CV.compare(c, { ok: true, ...st({ USD: row({ z: -1.2 }) }) }, now).summary.differ, 1);
 
 // the read
 assert.equal((await CV.readStore({ get: async () => JSON.stringify(st()) })).byCcy.USD.latestSlope, 0.29);

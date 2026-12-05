@@ -1,6 +1,6 @@
 // node js/core/fundamentalCore.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, compare, check, ranks, spearman, readingValue, dirOf, STALE_DAYS } from './fundamentalCore.js';
+import { coreStore, ranks, dirOf, STALE_DAYS } from './fundamentalCore.js';
 import { checkEnvelope } from './registry.js';
 import { buildScorecard, factorBoard, topBottomPair } from '../macroScorecardEngine.js';
 
@@ -44,34 +44,7 @@ assert.deepEqual(checkEnvelope(coreStore(null, now)), []);
 
 // helpers
 assert.deepEqual(ranks({ A: 3, B: 1, C: 1, D: 0 }), { A: 1, B: 2.5, C: 2.5, D: 4 });
-assert.equal(spearman({ A: 1, B: 2, C: 3, D: 4 }, { A: 1, B: 2, C: 3, D: 4 }), 1);
-assert.equal(spearman({ A: 1, B: 2, C: 3, D: 4 }, { A: 4, B: 3, C: 2, D: 1 }), -1);
-assert.equal(spearman({ A: 1, B: 2, C: 3 }, { A: 1, B: 2, C: 3 }), null);
-assert.equal(readingValue('AUD growth/inflation/labour/demand −0.17 (4 factors; oldest x)'), -0.17);
-assert.equal(readingValue('USD growth/inflation/labour/demand +0.37'), 0.37);
 assert.equal(dirOf(0.1), 0); assert.equal(dirOf(-0.2), -1); assert.equal(dirOf(null), null);
-assert.equal(check('USD', 'd', 'w', 1, 0).verdict, 'agree');
-assert.equal(check('USD', 'd', 'w', 1, -1).verdict, 'differ');
-assert.equal(check('USD', 'd', 'w', 1, null).verdict, 'old-missing');
-assert.equal(check('USD', 'd', 'w', null, null), null);
-
-// compare
-const cmp = compare({ core, now,
-  v1: { asOf: '2026-12-02T05:32:00Z', currencies: { USD: { score: 1, dir: 'BULLISH', drivers: [{ key: 'data', reading: `USD growth/inflation/labour/demand +${U.dataMomentum}` }] },
-    EUR: { score: 0.4, dir: 'BULLISH', drivers: [{ key: 'data', reading: 'EUR growth/inflation/labour/demand −0.13' }] }, JPY: { score: -0.5, dir: 'NEUTRAL', drivers: [] }, CHF: { score: 0, dir: 'NEUTRAL', drivers: [] } } },
-  v2: { asOf: '2026-12-02T05:40:00Z', variants: { v2: { currencies: { USD: { score: 0.8, dir: 'BULLISH', drivers: [{ key: 'data', reading: 'USD growth/inflation/labour/demand +0.60 (2 factors; oldest gdp 1 d)' }] } } } } },
-  fxf: { deadband: 0.25, composite: { USD: { z: 0.5, n: 6, of: 6 }, EUR: { z: -0.4, n: 6, of: 6 }, JPY: { z: 0.1, n: 6, of: 6 }, CHF: { z: -0.3, n: 5, of: 6 } } } });
-const get = (way, m, c) => cmp.rows.find(r => r.way === way && r.measure.startsWith(m) && r.ccy === c);
-assert.equal(get('bias-v1-data', 'data momentum', 'USD').verdict, 'agree');
-assert.equal(get('bias-v1-data', 'data momentum', 'EUR').verdict, 'agree');
-assert.equal(get('bias-v2-data', 'data momentum', 'USD').verdict, 'differ');
-const eurDir = get('bias-v1', 'direction', 'EUR');
-assert.equal(eurDir.core, -1); assert.equal(eurDir.other, 1); assert.equal(eurDir.verdict, 'differ'); assert.match(eurDir.note, /OPPOSITE/);
-assert.equal(get('fx-factors', 'direction', 'USD').verdict, 'agree');
-assert.ok(cmp.summary.oppositeDirections.includes('EUR bias-v1'));
-assert.equal(typeof cmp.summary.rankRho['bias-v1'], 'number');
-assert.equal(cmp.summary.checks, cmp.rows.length);
-assert.equal(cmp.summary.checks, cmp.summary.agree + cmp.summary.differ + cmp.summary.missing);
 console.log('fundamentalCore core: ok');
 
 // the quant check (js/core/quality.js): a composite that is not the mean of its pillars is withheld (the scorecard's maths is never recomputed here)

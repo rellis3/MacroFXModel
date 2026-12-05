@@ -36,10 +36,10 @@ import { PROVIDERS as AI_PROVIDERS, buildRequest as aiBuildRequest, authHeaders 
          costOf as aiCostOf, TASK_CLASS as AI_TASKS, retryCap as aiRetryCap } from './js/modelRouter.js';
 import { cotFactorSeries, qualifies, COT_FACTOR_UNIVERSE, COT_DATASETS, COT_WINDOW_WEEKS, MIN_WEEKS_QUALIFY } from './js/cotFactorCore.js';
 import { refreshAllPairs } from './levels.js';
-import { fitHMM, hmmSignalScore } from './hmm.js';
+import { fitHMM } from './hmm.js';
 import { travelRead } from './js/travelRead.js';
 import { crossSourceRead } from './js/sourceConflict.js';
-import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/impliedVolCore.js';
+import { loadCvolSeries as cvolSeriesFor } from './js/impliedVolCore.js';
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
@@ -112,8 +112,8 @@ import { buildFundamentals as buildEconFundamentals, ECON_UNIVERSE } from './js/
 import { buildCsi, runCsiOverlay, evaluateCsi, creditVega, CSI_DEFAULTS } from './js/creditStressCore.js';
 import { buildCsiInputs } from './js/creditStressEngine.js';
 import { runCarryBasket, financingHaircut, alignSeries as _carryAlignSeries } from './js/carryEngine.js';
-import { combineFactors as _combineFactors, MF_DEFAULTS as _MF_DEFAULTS } from './js/multiFactorEngine.js';
-import { runForecastV2Suite, V2_INSTRUMENTS, HORIZONS as V2_HORIZONS } from './js/volBacktestV2Engine.js';
+import { combineFactors as _combineFactors } from './js/multiFactorEngine.js';
+import { runForecastV2Suite, V2_INSTRUMENTS } from './js/volBacktestV2Engine.js';
 import { runZoneSuite, ZONE_INSTRUMENTS } from './js/macroFxZoneEngine.js';
 import { runDecisionSuite, DECISION_INSTRUMENTS } from './js/macroFxDecisionEngine.js';
 import { runMaxCopierSuite, traceMaxCopierPair, MAXCOPIER_INSTRUMENTS, MAXCOPIER_DEFAULTS, EXIT_MODES as MAXCOPIER_EXIT_MODES } from './js/maxCopierEngine.js';
@@ -124,7 +124,7 @@ import { mountSessionHandoffRoutes, startRunJob as _startSessionHandoffRunJob } 
 import { mountAsiaFibAtlasRoutes, startRunJob as _startAsiaFibAtlasRunJob, asiaLivePlanZones, asiaAllLines, liveCache as _faAsiaLiveCache, liveWarming as _faAsiaLiveWarming, saveAllLiveSnapshots as _faAsiaSaveAllLiveSnapshots } from './js/asiaFibAtlasRoutes.js';
 import { mountBotAuditRoutes } from './js/botAuditRoutes.js';
 import { createPaperRecord } from './js/paperRecordRoutes.js';
-import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle, TOGGLES as _AG_TOGGLES } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
+import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
 import * as _AGR from './js/agentRegistry.js';
 import { createBriefService as _createBriefService } from './js/researchBrief.js';   // the brief translator (one capped model call; KV research_brief_v1)
 import { CATALOGUE as _QT_CATALOGUE } from './js/quickTest.js';
@@ -272,14 +272,14 @@ import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from '
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
 import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
-import { createReleasePoller as _createReleasePoller, latestObservationDate as _latestObs, isLate as _releaseIsLate } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
-import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, describeRegime as _describeRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
+import { createReleasePoller as _createReleasePoller } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
+import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
 import { EVIDENCE_AUDIT as _EVIDENCE_AUDIT } from './js/evidenceAudit.js';
 import { DESK_EVIDENCE as _DESK_EVIDENCE, evidenceForPrompt as _evidenceForPrompt, evidenceBrief as _evidenceBrief, lessonSafe as _lessonSafe } from './js/deskEvidence.js';
 import { stripDesk as _stripDesk } from './js/deskStrip.js';
 import { normaliseTheoryLabPath } from './js/theoryLabUrl.js';
 import { buildEodReviewPrompt } from './js/eodReview.js';
-import { scoreRelease as _scoreRelease, claimTally as _claimTally, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
+import { scoreRelease as _scoreRelease, HEADLINE_INSTRUMENT as _NEWS_HEADLINE } from './js/newsOutcome.js';
 // the equity half of the board, summarised server-side for today.html (see /api/wider-market)
 import { scanBoard as _msScanBoard, scanLinks as _msScanLinks, boardFreshness as _msBoardFreshness, THRESHOLDS as _msTHRESHOLDS } from './js/marketScan.js';
 import { marketState as _mtMarketState, sectorBoard as _mtSectorBoard } from './js/marketState.js';
@@ -306,9 +306,9 @@ import { expectations as _cbExpect } from './js/cbExpectations.js';   // what th
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
 import { CHANNEL_KV_KEY as _NC_KEY, MAX_PER_TICK as _NC_MAX_PER_TICK, channelMessage as _ncMessage, channelCandidates as _ncCandidates, allowChannel as _ncAllow, validateConfig as _ncValidate, publicView as _ncPublic, parseConfig as _ncParse, explainTelegramError as _ncExplain, persistConfig as _ncPersist, removeConfig as _ncRemove } from './js/newsChannel.js';   // the shared news channel: its own bot, tier 1-2, no book lines
-import { NEWS_SOURCES as _NW_SOURCES, POLL_MIN as _NW_POLL_MIN, backoff as _nwBackoff, dueSources as _nwDue, allowAlert as _nwAllowAlert, breakingCandidates as _nwBreaking, breakingMessage as _nwBreakingMsg } from './js/newsOps.js';
+import { NEWS_SOURCES as _NW_SOURCES, POLL_MIN as _NW_POLL_MIN, backoff as _nwBackoff, dueSources as _nwDue, breakingCandidates as _nwBreaking } from './js/newsOps.js';
 import { parseRegistry as _rkParseRegistry, rulesReport as _rkReport } from './js/rulesKeeper.js';   // agent 20
-import { RESEARCHERS as _RP_RESEARCHERS, WEB_SOURCES as _RP_WEB, parseFeed as _rpParseFeed, feedItems as _rpFeedItems, webDigest as _rpWebDigest, validateProposals as _rpValidate, applyFeedback as _rpApplyFeedback, feedbackBrief as _rpFeedbackBrief, buildList as _rpBuildList, mergeLibrary as _rpMerge, validateCard as _rpValidateCard, cardPrereg as _rpPrereg, slug as _rpSlug, lifecycle as _rpLifecycle, setLink as _rpSetLink, outcomesBrief as _rpOutcomes, scorecard as _rpScorecard, validateReply as _rpValidateReply, applyRevision as _rpApplyRevision, threadText as _rpThreadText } from './js/researchPod.js';   // Phases 23-25
+import { RESEARCHERS as _RP_RESEARCHERS, WEB_SOURCES as _RP_WEB, feedItems as _rpFeedItems, webDigest as _rpWebDigest, validateProposals as _rpValidate, applyFeedback as _rpApplyFeedback, feedbackBrief as _rpFeedbackBrief, buildList as _rpBuildList, mergeLibrary as _rpMerge, validateCard as _rpValidateCard, cardPrereg as _rpPrereg, slug as _rpSlug, lifecycle as _rpLifecycle, setLink as _rpSetLink, outcomesBrief as _rpOutcomes, scorecard as _rpScorecard, validateReply as _rpValidateReply, applyRevision as _rpApplyRevision, threadText as _rpThreadText } from './js/researchPod.js';   // Phases 23-25
 import * as _RCS from './js/researchCase.js';   // research cases: one per question to the pod, in a loop with the Head of Research
 import * as _RHUB from './js/researchHub.js';   // research hub: the loop map, the drop box queue, the shared read route
 import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown as a conversation at a table (guests, bench, short remarks)
@@ -390,12 +390,12 @@ import { buildSnapshot as _buildReleaseSnapshot, snapPlan as _snapPlan, parseRel
 import { buildGrid, bipower, jumpFraction, detectJumps, nextBarFlagLevel, scoreAgainstTimeOfDay, STEP_MIN, BARS_PER_DAY } from './js/jumpDiffusionCore.js';
 import { _londonParts } from './js/londonSession.js';
 import { parquetRead as gliParquetRead, parquetMetadataAsync as gliParquetMeta } from 'hyparquet';
-import { runFullAsiaRangeBacktest, runAsiaRangeBacktest, ASIA_INSTRUMENTS } from './js/asiaRangeEngine.js';
+import { runFullAsiaRangeBacktest, ASIA_INSTRUMENTS } from './js/asiaRangeEngine.js';
 import { runRangeExtBacktest, summarizeRangeExt, RANGE_EXT_INSTRUMENTS } from './js/rangeExtEngine.js';
 import { runOvernightHoldBacktest, DEFAULT_RULESET as OH_DEFAULT_RULESET, DEFAULT_ACCOUNT_SIZE as OH_DEFAULT_ACCOUNT_SIZE } from './js/overnightHoldEngine.js';
 import { bucketM1IntoSessions as _bucketM1IntoSessions } from './js/forecastAnalyser.js';
 import { recordsForPair, touchesForPair, extractTouches, runPerLine, costForPair, runRigor, runSensitivity, deflatedSharpe, eRatioByCell, runExitAB, runHeldPosition, runBadLevelScan, runZoneWalk, runConfluenceFilter, runVolSizing } from './js/rangeLineAnalyser.js';
-import { runLiquidityAB, runLiquidityABSuite } from './js/liquidityBacktestEngine.js';
+import { runLiquidityAB } from './js/liquidityBacktestEngine.js';
 import { pipSize as _pipSize, instrument, oandaSymbol, resolveKey } from './js/instrumentRegistry.js';
 import { buildLiveVsBacktestReport, countMotifCandidates as _countMotifCandidates, normPair as _normPair } from './js/motifLiveVsBacktest.js';
 import { refreshRangeLineBotPlan } from './js/rangeLineBotProducer.js';
@@ -433,7 +433,7 @@ import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummar
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
 import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
-import { refreshAllPairsV2, checkV2AlertsNow, loadV2Creds, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
+import { refreshAllPairsV2, checkV2AlertsNow, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
 import { DEFAULT_V2_ALERT_CFG } from './js/alertV2Core.js';
 import { evaluatePair as evaluateVolLevelPair, ALERT_LEVEL_KEYS as VOL_LEVEL_KEYS, dispersionContext as volDispersionContext, wtZone as volWtZone } from './js/volLevelAlertCore.js';
@@ -494,7 +494,7 @@ import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS,
 import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
 import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
 import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
-import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION, AI_PROMPT_VERSION as _DBP_PROMPT } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
+import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
 // Bias Engine V2's frozen identity, as its stored records carry it (the engine and its compute were removed 2026-12-05; V2 was off
 // from 2026-12-04, owner: three biases is too many). Served by GET /api/bias-engine-v2?index=1 and /compare unchanged.
 const _BEV2_META = { version: 'bias-engine-v2-shadow', spec: '1.1', configHash: '2a9a89046f9b0f60021ed3f7189aa26e88a2b77399131142ca9b756ce4e9a5ad', forwardStart: '2026-11-23' };
@@ -533,7 +533,7 @@ import { runFullMacroDirection, MACRO_DIR_DEFAULTS } from './js/macroDirectionEn
 import { runFullRangeLevelEdge, RANGE_LEVEL_DEFAULTS } from './js/rangeLevelEdgeEngine.js';
 import { runFullYieldSpread, runYieldSpreadSweep, computeYieldSpreadSignals, YIELD_SPREAD_DEFAULTS } from './js/yieldSpreadEngine.js';
 import { runMultiSpreadSleeve, runSpreadSweep, SPREAD_TYPES as _SPREAD_TYPES, SPREAD_DEFS as _SPREAD_DEFS } from './js/multiSpreadEngine.js';
-import { refreshYieldSpreadPlan, YIELD_SPREAD_BOT_DEFAULTS } from './js/yieldSpreadProducer.js';
+import { refreshYieldSpreadPlan } from './js/yieldSpreadProducer.js';
 import { buildConfluenceZoneText, computeZonesForInstrument } from './js/confluenceZoneExport.js';
 import { runFullBacktest as runNasdaqBacktest, loadDailyDataset as loadNasdaqDataset } from './js/nasdaqBacktest.js';
 import { computePerformanceReport as computeNasdaqPerformanceReport, monteCarloBootstrap as nasdaqMonteCarloBootstrap, walkForwardStability as nasdaqWalkForwardStability, outOfSampleSplit as nasdaqOutOfSampleSplit } from './js/nasdaqPerformance.js';
@@ -549,9 +549,7 @@ import { runV2Backtest } from './js/cogStateEngine.js';
 import { loadHistoricalCogDataset } from './js/cogHistoricalDataLoader.js';
 import { runCogV3 } from './js/cogV3Engine.js';
 import { serviceEnabled, servicesSnapshot, SERVICES } from './js/serviceFlags.js';
-import { dayKey as _svcDayKey, emptyStore as _svcEmptyStore, normalizeStore as _svcNormalizeStore,
-         mergeDeltas as _svcMergeDeltas, rollup as _svcRollup, pendingDeltas as _svcPendingDeltas,
-         DEFAULT_KEEP_DAYS as _SVC_KEEP_DAYS } from './js/serviceStats.js';
+import { emptyStore as _svcEmptyStore, normalizeStore as _svcNormalizeStore, mergeDeltas as _svcMergeDeltas, rollup as _svcRollup, pendingDeltas as _svcPendingDeltas, DEFAULT_KEEP_DAYS as _SVC_KEEP_DAYS } from './js/serviceStats.js';
 import { runQmrV2 } from './js/qmrV2Engine.js';
 import { checkOISignals } from './cog-replication/engine/oiSignalCheck.js';
 import { computeG1 as computeCogG1, computeG2 as computeCogG2, computeG3 as computeCogG3, combine as combineCogGates } from './cog-replication/engine/cogShadow.js';
@@ -2188,10 +2186,6 @@ async function sendVumanchuChart(sym, extraCaption = '') {
     const caption = [vumanchuCaption(bars, opts), extraCaption].filter(Boolean).join('\n');
     return await sendTelegramPhoto(state.tg.token, state.tg.chatId, png, caption);
   } catch (e) { console.error('[VM CHART]', e.message); return false; }
-}
-
-function _gradeColor(grade) {
-  return grade === 'A+' ? '#22c55e' : grade === 'A' ? '#4ade80' : grade === 'B' ? '#f59e0b' : grade === 'C' ? '#94a3b8' : '#ef4444';
 }
 
 function computeGrade(entry, hmmData, swing30m = null) {
@@ -22424,29 +22418,10 @@ async function _coreCbpStore() {
   const CB = await import('./js/core/cbPricing.js');
   return CB.coreStore(_cbpCache.body, Date.now());
 }
-_coreCompareFns['cb-pricing'] = async () => {
-  const CB = await import('./js/core/cbPricing.js'), RP = await import('./js/terminal/ratePathsCore.js');
-  const [core, cbx, fed, boe] = await Promise.all([_coreCbpStore(), _coreLocal('cb-expectations'), _coreLocal('fed-path'), _coreLocal('cb-path/boe')]);
-  const cal = _cbpCal(), calendars = Object.fromEntries(CB.CCYS.map(c => [CB.LANE_CAL[c], cal[c] ?? []]));
-  let lanes = null; try { lanes = RP.buildLanes({ cbx: cbx?.ok === false ? { policy: cbx.policy } : cbx, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, calendars, now: Date.now() }); } catch { lanes = null; }
-  const cmp = CB.compare({ core, cbx: cbx?.ok ? cbx : null, fed: fed?.ok ? fed : null, boe: boe?.ok ? boe : null, lanes, now: Date.now() });
-  const inputs = { 'cb-expectations': cbx?.ok ? (cbx.asOf ?? 'ok') : 'missing', 'fed-path': fed?.zq?.asOf ?? (fed?.ok ? 'no zq' : 'missing'), 'cb-path/boe': boe?.ok ? (boe.asOf ?? 'ok') : 'missing', lanes: lanes?.lanes?.length ?? 0 };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cb-pricing', _coreStoreRoute(_coreCbpStore));
-app.get('/api/core/compare/cb-pricing', _coreCompareRoute('cb-pricing'));
 // ── dataset 2: 2-year yields (js/core/yield2y.js over KV yield2y_daily_v1 via _y2Read: read only, never a rebuild from here) ──
 async function _coreY2Store() { const Y2 = await import('./js/core/yield2y.js'); return Y2.coreStore(await _y2Read(), Date.now()); }
-_coreCompareFns['yield-2y'] = async () => {
-  const Y2 = await import('./js/core/yield2y.js');
-  const [core, y2, gy, gys, g10, yc, rb] = await Promise.all([_coreY2Store(), _coreLocal('yield2y'), _coreLocal('global-yields'), _coreLocal('global-yields/series'), _coreLocal('g10-rates'), _coreLocal('yield-curve'), _coreLocal('rates-board')]);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = Y2.compare({ core, y2: ok(y2), gy: ok(gy), gys: ok(gys), g10: ok(g10), yc: ok(yc), rb: ok(rb), now: Date.now() });
-  const inputs = { yield2y: y2?.generatedAt ?? 'missing', 'global-yields': gy?.fetchedAt ?? 'missing', 'global-yields/series': gys?.builtAt ?? 'missing', 'g10-rates': g10?.asOf ?? (g10?.ok ? 'ok' : 'missing'), 'yield-curve': yc?.generatedAt ?? 'missing', 'rates-board': rb?.asOf ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/yield-2y', _coreStoreRoute(_coreY2Store));
-app.get('/api/core/compare/yield-2y', _coreCompareRoute('yield-2y'));
 // ── dataset 3: currency strength (js/core/ccyStrength.js over the in-process strength feed, app.locals.strengthFeed = /api/ccy-strength) ──
 // The compare reads the World matrix, the live layer, Jarvis CURRENCIES and the desk.html card over /api/vol-forecast/live, and the price-read rule. Replay is left
 // out (84 OANDA pulls per cold read). The since-the-open ways differ from the rolling windows by design; the log entry carries the UTC time it was made.
@@ -22459,20 +22434,7 @@ async function _coreCcysStore() {
   _coreCcysSc = { at: Date.now(), body: core };
   return core;
 }
-_coreCompareFns['ccy-strength'] = async () => {
-  const CS = await import('./js/core/ccyStrength.js'), JC = await import('./js/terminal/jarvisCcyCore.js'), LL = await import('./js/liveLayerCore.js');
-  const [core, strength, fxPerf, ml, vol] = await Promise.all([_coreCcysStore(), _coreLocal('ccy-strength'), _coreLocal('fx-performance'), _coreLocal('market-live'), _coreLocal('vol-forecast/live')]);
-  let jarvisCcy = null; try { jarvisCcy = vol?.instruments ? JC.ccyStrength(vol.instruments) : null; } catch { jarvisCcy = null; }
-  let priceRead = null; try { priceRead = strength?.ok ? LL.priceRead({ strength, analyst: {} }) : null; } catch { priceRead = null; }
-  // since 2026-12-03 .ccy IS the core today window; the old mean-u rows (.ccyU, still the risk tape's input) are what the compare checks, like the old maths of jarvis-ccy and desk-oc
-  const mlOld = ml?.ok ? { ...ml, ccy: Array.isArray(ml.ccyU) ? ml.ccyU : ml.ccy } : null;
-  const cmp = CS.compare({ core, replay: null, fxPerf: fxPerf?.ok ? fxPerf : null, marketLive: mlOld, vol: vol?.ok ? vol : null, jarvisCcy, priceRead, now: Date.now() });
-  const inputs = { 'ccy-strength': strength?.ok ? (strength.asOf ?? 'ok') : 'missing', 'fx-performance': fxPerf?.ok ? (fxPerf.lastClose ?? 'ok') : 'missing', 'market-live': ml?.ok ? (ml.at ?? 'ok') : 'missing',
-    'vol-forecast/live': vol?.ok ? (vol.fetched_at ?? 'ok') : 'missing', 'replay/strength': 'off (cost)', madeAtUtc: new Date().toISOString().slice(11, 16) };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/ccy-strength', _coreStoreRoute(_coreCcysStore));
-app.get('/api/core/compare/ccy-strength', _coreCompareRoute('ccy-strength'));
 
 // ── layer 2: core fundamental pillars (js/core/fundamentalCore.js over _buildMacroScorecard(), the macro scorecard's maths UNCHANGED; 5-minute cache) ──
 // Compared with the other per-currency composites: bias engine V1 and V2 (their STORED issues only, never a live gather) and the factor scorecard.
@@ -22482,17 +22444,7 @@ async function _coreFundStore() {
   const FC = await import('./js/core/fundamentalCore.js');
   return FC.coreStore(_coreFundSc.body, Date.now());
 }
-_coreCompareFns['fundamental-core'] = async () => {
-  const FC = await import('./js/core/fundamentalCore.js');
-  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, d2 = (await _bev2LoadIndex()).at(-1)?.date ?? null;
-  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, v1, v2, fxf] = await Promise.all([_coreFundStore(), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null, d2 ? _coreLocal(`bias-engine-v2?date=${d2}`) : null, fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
-  const cmp = FC.compare({ core, v1: v1?.currencies ? v1 : null, v2: v2?.variants?.v2 ? v2 : null, fxf: fxf?.composite ? fxf : null, now: Date.now() });
-  const inputs = { 'bias-engine': v1?.asOf ?? 'missing', 'bias-engine-v2': v2?.issuedAt ?? v2?.asOf ?? 'missing', 'fx-factors': fxf?.at ?? 'missing', scorecard: core.data?.board?.generatedAt ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/fundamental-core', _coreStoreRoute(_coreFundStore));
-app.get('/api/core/compare/fundamental-core', _coreCompareRoute('fundamental-core'));
 // ── dataset 4: data surprise z (js/core/surpriseZ.js over the /api/econ-surprise body, built in-process from the surprise store; rows share /api/release-history's
 // 10-minute cache). The store's duplicate prints are inherited unchanged (owner decision whether to dedupe the store: it moves every reader at once).
 let _coreSzCache = { at: 0, body: null };
@@ -22509,22 +22461,7 @@ async function _coreSzStore() {
   }
   return SZ.coreStore(_coreSzCache.body, Date.now());
 }
-_coreCompareFns['surprise-z'] = async () => {
-  const SZ = await import('./js/core/surpriseZ.js'), BF = await import('./js/biasForecasters.js');
-  const fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, board, grid, live, fxf] = await Promise.all([_coreSzStore(), _coreLocal('macro-engines-board'), _coreLocal('eco-grid'), _coreLocal('release-surprises?n=300'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors')]);
-  const rows = await _coreSzRows();   // the bias surprise-rule's own z, in-process over the same rows (US tier-1 only, all the rule reads)
-  const biasZ = core.data.releases.filter(r => r.country === 'US' && BF.tier1Of({ country: 'US', event: r.event }))
-    .map(r => ({ country: 'US', event: r.event, ms: r.ms, z: BF.releaseZ(rows, { country: 'US', event: r.event, ms: r.ms, actual: r.actual, estimate: r.estimate }) })).filter(x => x.z != null);
-  const picks = [...new Map((grid?.rows ?? []).filter(g => g.status === 'released' && g.impact === 'high' && !g.numberless).map(g => [`${g.country}|${g.event}`, g])).values()].slice(0, 8);
-  const relHist = (await Promise.all(picks.map(g => _coreLocal(`release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(g.event)}&n=6`)))).filter(Boolean);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = SZ.compare({ core, board: ok(board), grid: ok(grid), live: ok(live), fxf: ok(fxf), biasZ, relHist, now: Date.now() });
-  const inputs = { 'macro-engines-board': board?.generatedAt ?? 'missing', 'eco-grid': grid?.at ?? 'missing', 'release-surprises': live?.lastRun ?? (live?.ok ? 'ok' : 'missing'), 'fx-factors': fxf?.at ?? 'missing', 'bias-releasez': biasZ.length, 'release-history': relHist.length };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/surprise-z', _coreStoreRoute(_coreSzStore));
-app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
 // ── dataset 5: COT positioning (js/core/cot.js over KV cot_extremes_v3, the cache /api/cot-extremes writes; read only, never a CFTC pull from here) ──
 // The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
 async function _coreCotStore() {
@@ -22532,20 +22469,7 @@ async function _coreCotStore() {
   let body = null; try { const raw = await _coreCotRead(kv, COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
   return CT.coreStore(body, Date.now());
 }
-_coreCompareFns['cot'] = async () => {
-  const CT = await import('./js/core/cot.js');
-  const d1 = (await _beLoadIndex()).at(-1)?.date ?? null, fxfFresh = _fxfCache.data && Date.now() - _fxfCache.at < 15 * 60_000;
-  const [core, state, extremes, history, legacy, factors, bias] = await Promise.all([_coreCotStore(), _coreLocal('cot-state'), _coreLocal('cot-extremes'),
-    _coreLocal('desk-cot-history?weeks=156'), _coreLocal('cot'), fxfFresh ? _fxfCache.data : _coreLocal('fx-factors'), d1 ? _coreLocal(`bias-engine?date=${d1}`) : null]);
-  const ok = j => (j && j.ok !== false ? j : null);
-  const cmp = CT.compare({ core, state: ok(state), extremes: ok(extremes), history: ok(history), legacy: ok(legacy), factors: ok(factors), bias: ok(bias), now: Date.now() });
-  const inputs = { 'cot-state': state?.reportDate ?? 'missing', 'cot-extremes': extremes?.reportDate ?? 'missing',
-    'desk-cot-history': history?.ok ? `${Object.keys(history.series ?? {}).length} series` : 'missing', cot: legacy?.ok ? (legacy.reportDate ?? 'no report date') : 'missing',
-    'fx-factors': factors?.at ?? (factors?.ok ? 'ok' : 'missing'), 'bias-engine': bias?.date ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cot', _coreStoreRoute(_coreCotStore));
-app.get('/api/core/compare/cot', _coreCompareRoute('cot'));
 // ── dataset 6: risk state (js/core/riskState.js over the bias engine's stored risk score R + computeRiskFlags() unchanged as the alarm tier; in process) ──
 // R: today's stored bias-engine issue, else the live read already in memory (under 6h old), else the newest stored issue (marked stale by age). Never calls
 // _beCompute. World stress is compared but is a stress composite, not risk-on/off: it stays its own board (a layer-3 reader of the alarm tier), not a switch.
@@ -22562,20 +22486,7 @@ async function _coreRiskStore() {
   const [bias, flags] = await Promise.all([_coreRiskBias(), computeRiskFlags().then(d => ({ ok: true, ...d })).catch(() => null)]);
   return RS.coreStore({ bias, flags }, Date.now());
 }
-_coreCompareFns['risk-state'] = async () => {
-  const RS = await import('./js/core/riskState.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, flags, stress, regime, bev2, intraday] = await Promise.all([_coreRiskStore(), _coreLocal('risk-flags'), _coreLocal('world-stress'), _coreLocal('regime-board'),
-    _coreLocal(`bias-engine-v2?date=${_dpLondonDate(Date.now())}`), _coreLocal('bias-engine-v2/intraday?market=AUDUSD')]);
-  const gr = _grLatest ? { ok: true, ..._grLatest } : null;   // in process: /api/global-read would run a Global Read tick when none is held
-  const hmm = state.hmmRegimes ?? null;                       // context only (variance, not direction)
-  const cmp = RS.compare({ core, flags: ok(flags), stress: ok(stress), regime: ok(regime), gr, bev2: ok(bev2), intraday: ok(intraday), hmm, now: Date.now() });
-  const lastPt = (intraday?.points ?? []).filter(p => p.v1r).at(-1);
-  const inputs = { 'risk-flags': flags?.computed_at ?? 'missing', 'world-stress': stress?.at ?? 'missing', 'regime-board': regime?.builtAt ?? 'missing', 'global-read': gr?.meta?.asOf ?? 'missing',
-    'bias-engine-v2': bev2?.date ?? 'missing (no stored V2 record today)', 'bias-engine-v2/intraday': lastPt?.point ?? 'missing', 'hmm/regimes': hmm ? Object.keys(hmm).length : 'missing', biasIssue: core?.data?.issue?.date ?? 'missing' };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
-app.get('/api/core/compare/risk-state', _coreCompareRoute('risk-state'));
 // ── dataset 7: central-bank language (js/core/cbLanguage.js over the stored model reads of every bank document + the speech log; in process) ──
 // Reads only the KV keys the core needs (statements for the last 10 meetings, every kind for the last 4, the Beige Book) and the speech log.
 // A scored read never changes once written, so non-null reads are kept for 6 hours; a missing read is asked again at each build (15-minute store cache).
@@ -22602,18 +22513,7 @@ async function _coreCblStore() {
   _coreCblSc = { at: now, body: core };
   return core;
 }
-_coreCompareFns['cb-language'] = async () => {
-  const CL = await import('./js/core/cbLanguage.js'), ok = j => (j && j.ok !== false ? j : null);
-  const [core, scorecard, board, drift] = await Promise.all([_coreCblStore(), _loadCbSentimentDirect().catch(() => null), _coreLocal('cb-board'), _coreLocal('speech-drift')]);
-  const history = {};
-  await Promise.all(CL.BANKS.map(async b => { history[b.id] = ok(await _coreLocal(`${b.id}/history`)); }));
-  const cmp = CL.compare({ core, scorecard, board: ok(board), drift: ok(drift), history, now: Date.now() });
-  const inputs = { scorecard: scorecard ? `${Object.keys(scorecard).length} currencies` : 'missing', 'cb-board': board?.asOf ?? 'missing', 'speech-drift': drift?.at ?? 'missing',
-    history: `${Object.values(history).filter(Boolean).length} of ${CL.BANKS.length} banks` };
-  return { cmp, core, inputs };
-};
 app.get('/api/core/cb-language', _coreStoreRoute(_coreCblStore));
-app.get('/api/core/compare/cb-language', _coreCompareRoute('cb-language'));
 // ── dataset: options open interest (js/core/oi.js over KV oi_store + oi_store_cmdty; values copied unchanged, one shape, quality in front) ──
 // The data layer's one read of the 1.4 MB store that 19 readers parse themselves today (plans/core_duplicate_reads.md family 4). Shadow: nothing reads it yet.
 let _coreOiCache = { at: 0, body: null };
@@ -22624,13 +22524,7 @@ async function _coreOiStore() {
   _coreOiCache = { at: Date.now(), body };
   return body;
 }
-_coreCompareFns['oi'] = async () => {
-  const OI = await import('./js/core/oi.js');
-  const old = await _coreLocal('oi-store?cmdty=1'), OIm = OI, core = OIm.coreStore(await OIm.readStores(kv), Date.now());   // read together, no cache: the ticker re-bases the store every few minutes
-  return { cmp: OI.compare(core, old?.data ? old : null, Date.now()), core, inputs: { 'oi-store': old?.data ? `${Object.keys(old.data).length} markets` : 'missing' } };
-};
 app.get('/api/core/oi', _coreStoreRoute(_coreOiStore));
-app.get('/api/core/compare/oi', _coreCompareRoute('oi'));
 // ── dataset: the daily vol forecast (js/core/volForecast.js over KV vol_forecast_latest; values copied unchanged; the forecaster is untouched) ──
 // Built from the stored copy the module readers parse; compared against the in-memory forecast /api/vol-forecast serves. Shadow: nothing reads it yet.
 let _coreVfCache = { at: 0, body: null };
@@ -22641,22 +22535,10 @@ async function _coreVfStore() {
   _coreVfCache = { at: Date.now(), body };
   return body;
 }
-_coreCompareFns['vol-forecast'] = async () => {
-  const VF = await import('./js/core/volForecast.js');
-  const core = await _coreVfStore(), mem = forecastState.latest ?? null;
-  return { cmp: VF.compare(core, mem, Date.now()), core, inputs: { 'vol-forecast': mem?.session_date ?? 'not computed yet' } };
-};
 app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
-app.get('/api/core/compare/vol-forecast', _coreCompareRoute('vol-forecast'));
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
-_coreCompareFns['curve'] = async () => {
-  const CV = await import('./js/core/curve.js');
-  const [core, old] = await Promise.all([_coreCurveStore(), _coreLocal('yield-curve')]);
-  return { cmp: CV.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'yield-curve': old?.generatedAt ?? 'missing' } };
-};
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
-app.get('/api/core/compare/curve', _coreCompareRoute('curve'));
 // ── dataset: macro market series (js/core/macroSeries.js over KV fredhistory_series_*; values copied unchanged; refreshFredHistory untouched). Shadow. ──
 let _coreMsCache = null;
 async function _coreMacroSeriesStore() {
@@ -22664,32 +22546,13 @@ async function _coreMacroSeriesStore() {
   const MS = await import('./js/core/macroSeries.js'), env = MS.coreStore(await MS.readAll(kv), Date.now());
   _coreMsCache = { at: Date.now(), env }; return env;
 }
-_coreCompareFns['macro-series'] = async () => {
-  const MS = await import('./js/core/macroSeries.js');
-  const [core, dash] = await Promise.all([_coreMacroSeriesStore(), _coreLocal('fred')]);
-  return { cmp: MS.compare(core, dash, Date.now()), core, inputs: { fred: dash ? 'ok' : 'missing' } };
-};
 app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
-app.get('/api/core/compare/macro-series', _coreCompareRoute('macro-series'));
 // ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
 async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
-_coreCompareFns['econ-levels'] = async () => {
-  const EL = await import('./js/core/econLevels.js');
-  const core = await _coreEconLevelsStore();
-  const routes = Object.fromEntries(await Promise.all(Object.entries(EL.ROUTE_OF).map(async ([e, r]) => [e, await _coreLocal(r)])));
-  return { cmp: EL.compare(core, routes, Date.now()), core, inputs: Object.fromEntries(Object.entries(routes).map(([e, v]) => [e, v?.generatedAt ?? 'missing'])) };
-};
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
-app.get('/api/core/compare/econ-levels', _coreCompareRoute('econ-levels'));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
-_coreCompareFns['intraday-levels'] = async () => {
-  const IL = await import('./js/core/intradayLevels.js');
-  const [core, old] = await Promise.all([_coreIntradayLevelsStore(), _coreLocal('range-line-bot/confluence')]);
-  return { cmp: IL.compare(core, old?.ok ? old : null, Date.now()), core, inputs: { 'range-line-bot/confluence': old?.confluence?.generatedAt ?? 'missing' } };
-};
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
-app.get('/api/core/compare/intraday-levels', _coreCompareRoute('intraday-levels'));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -31709,7 +31572,6 @@ app.get('/api/yield2y', async (req, res) => {
 const _BE_KEY = date => `bias_engine_${date}`, _BE_INDEX_KV = 'bias_engine_index';
 const _BE_OANDA = { EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', AUDUSD: 'AUD_USD', NZDUSD: 'NZD_USD', USDJPY: 'USD_JPY', USDCAD: 'USD_CAD', USDCHF: 'USD_CHF',
   GOLD: 'XAU_USD', SILVER: 'XAG_USD', WTI: 'WTICO_USD', COPPER: 'XCU_USD', NQ: 'NAS100_USD', SPX500: 'SPX500_USD', US30: 'US30_USD', US2000: 'US2000_USD', DE30: 'DE30_EUR', UK100: 'UK100_GBP' };
-const _BE_COT_CCY = { EURUSD: 'EUR', GBPUSD: 'GBP', AUDUSD: 'AUD', NZDUSD: 'NZD', USDJPY: 'JPY', USDCAD: 'CAD', USDCHF: 'CHF' };
 const _beDayEnd = d => `${d}T23:59:00.000Z`;
 /** Everything the engine reads, as of `issueMs`. Each source that fails is left out and named in `status`. */
 async function _beGather(issueMs) {
@@ -34006,7 +33868,6 @@ app.get('/api/oi-profile/export', async (req, res) => {
     const storeKeys = (want[0].toLowerCase() === 'all' || want[0].toLowerCase() === 'core') ? Object.keys(store).filter(k => !NOT_IN_ALL.test(String(k).replace(/[^A-Za-z]/g, ''))) : want.map(w => Object.keys(store).find(k => k === w || keyOf(k) === keyOf(w))).filter(Boolean);
     if (!storeKeys.length) return res.status(404).type('text/plain').send(`No OI record for ${want.join(', ')}.`);
     const wantReach = String(req.query.reach || '') !== '0' && !!process.env.OANDA_KEY;
-    const oneDay = 24 * 3600e3;
     // phase 1 — build every profile (cheap, CPU only)
     const items = [];
     for (const sk of storeKeys) {
@@ -36059,7 +35920,6 @@ app.post('/api/session-stats/refresh', (_req, res) => {
 
 const _execFileAsync   = promisify(execFile);
 const BT_DATA_DIR      = path.join(__dirname, 'VolRangeForecaster', 'data');
-const BT_PYTHON_SCRIPT = path.join(__dirname, 'VolRangeForecaster', 'vol_backtest.py');
 
 // Resolve Python binary once at startup — tries env var, then common paths.
 // Must use execFileSync here: execFile() is async and returns before it can
@@ -36154,8 +36014,6 @@ function _btStats(trades) {
   const downStd   = dailyNeg.length > 0
     ? Math.sqrt(dailyNeg.reduce((s, p) => s + p ** 2, 0) / dailyNeg.length) : 0;
   const sortino   = downStd > 0 ? dailyMean / downStd * Math.sqrt(252) : 0;
-
-  const negPnls = pnls.filter(p => p < 0);
 
   // Drawdown on the daily portfolio series (sorted by date) so multi-instrument
   // fills on the same day are treated as one portfolio move.
@@ -40780,7 +40638,6 @@ import { pageText as _cbspPageText } from './js/cbPageText.js';
 const _CBSP_KV = 'cb_speech_log_v1', _CBSP_MAX_DAY = Math.max(0, Number(process.env.SPEECH_MAX_PER_DAY ?? 12));
 const _CBSP_UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
 let _cbspRunning = false;
-const _cbspTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`${what} timed out after ${ms / 1000}s`)), ms))]);
 async function _cbspLoad() {
   const raw = await kv.getStrict(_CBSP_KV);   // a failed read must not become an empty log that is then written back
   const j = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {};
@@ -42480,7 +42337,6 @@ app.get('/api/weekly-vol-backtest/d1/:pair', async (req, res) => {
 
 // Intraday fetch (single page + paginated) now lives in js/oandaIntraday.js —
 // aliased here so the routes below didn't need touching.
-const _wbtFetchIntradayOnce = fetchIntradayOnce;
 const _wbtFetchIntraday = fetchIntraday;
 
 // Weekly backtest intraday candle viewer — same as D1 but at a finer
@@ -43587,12 +43443,6 @@ app.get('/api/range-line/status/:jobId', (req, res) => {
 const liqJobs = new Map();
 function _purgeStaleLiqJobs() { const cut = Date.now() - 60 * 60_000; for (const [k, j] of liqJobs) if ((j.startedAt || 0) < cut) liqJobs.delete(k); }
 
-// STRONG_PAIRS subset that have M1 data.
-const LIQ_UNIVERSE = ['gold', 'audjpy', 'audusd', 'nzdjpy', 'nzdusd', 'usdjpy',
-  'cadjpy', 'eurjpy', 'gbpjpy', 'euraud', 'eurusd', 'gbpusd', 'usdchf', 'usdcad',
-  ...ASIA_INSTRUMENTS.filter(p => !['gold', 'audjpy', 'audusd', 'nzdjpy', 'nzdusd',
-    'usdjpy', 'cadjpy', 'eurjpy', 'gbpjpy', 'euraud', 'eurusd', 'gbpusd', 'usdchf', 'usdcad'].includes(p)),
-  'nq', 'spx500', 'de30', 'uk100', 'us30', 'us2000'];
 const LIQ_KNOWN = new Set([...ASIA_INSTRUMENTS, ...['nq', 'spx500', 'de30', 'uk100', 'us30', 'us2000']]);
 
 app.post('/api/liquidity-backtest/run', express.json({ limit: '32kb' }), async (req, res) => {

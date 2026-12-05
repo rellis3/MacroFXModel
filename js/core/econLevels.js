@@ -17,7 +17,6 @@ export const ENGINE_KV = {
   cpi: 'cpi_v1', gdp: 'gdp_v1', ism: 'ism_v1', labor: 'labor_market_v1', retail: 'retail_sales_v1', confidence: 'consumer_confidence_v1', ppi: 'ppi_v1',
   trade: 'trade_balance_v1', realYield: 'real_yield_v1', yieldCurve: 'yield_curve_v1', rateDiff: 'rate_diff_v1',
 };
-export const ROUTE_OF = { cpi: 'cpi', gdp: 'gdp', labor: 'labor-market', retail: 'retail-sales', confidence: 'consumer-confidence', ppi: 'ppi' };
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'];
 export const STALE_H = 120 * 24;   // quarterly series published ~2 months after the quarter: past ~4 months the newest print has been missed
 
@@ -102,23 +101,4 @@ export function coreStore({ stores = {}, errors = {} } = {}, now = Date.now()) {
     data: { newest, ccys, levels: LEVELS.map(l => ({ id: l.id, engine: l.eng, unit: l.unit })) },
     notes: ['Values copied unchanged from the release engines’ stores; this dataset adds one level shape and the quality check. date = the print’s period (YYYY-MM-01) or its calendar release day.',
       ...(missing.length ? [`Not read: ${missing.join(', ')}.`] : [])] });
-}
-
-/** Compare against the engines’ own routes (/api/cpi ...: the same stores served raw), in the standard compare shape. Exact by construction. */
-export function compare(core, routes, now = Date.now()) {
-  const rows = [];
-  for (const [ccy, r] of Object.entries(core?.data?.ccys ?? {})) {
-    for (const L of LEVELS) {
-      const a = r[L.id]; if (!a || a.withheld) continue;
-      const node = routes?.[L.eng]?.byCcy?.[ccy], ref = node ? levelOf(L, node) : null;
-      const b = ref ? ref.value : undefined;
-      rows.push({ ccy, measure: L.id, way: ROUTE_OF[L.eng] ?? L.eng, core: a.value, other: b ?? null, diff: fin(a.value) && fin(b) ? a.value - b : null,
-        verdict: ref == null ? 'missing' : a.value === b && a.date === ref.date ? 'agree' : 'differ' });
-    }
-  }
-  const byWay = {};
-  for (const r of rows) { const w = (byWay[r.way] ??= { agree: 0, differ: 0, missing: 0 }); w[r.verdict]++; }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay,
-    ways: Object.fromEntries(Object.values(ROUTE_OF).map(w => [w, `/api/${w} (the engine's own route, same KV)`])), summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
 }

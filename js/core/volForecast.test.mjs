@@ -24,10 +24,6 @@ assert.equal(bad.data.instruments.C.vol_annual, 180);
 assert.equal(VF.coreStore({ ...fc(), session_date: '2026-11-25' }, now).stale, true);
 assert.equal(VF.coreStore({ ...fc(), computed_at: '2026-12-05T05:30:00Z' }, now).quality.status, 'fail');
 
-// compare: exact against the same forecast, a changed value differs, a different session is flagged
-assert.equal(VF.compare(c, fc(), now).summary.differ, 0);
-assert.equal(VF.compare(c, fc({ EURUSD: ins({ hl_median: 0.61 }) }), now).summary.differ, 1);
-assert.equal(VF.compare(c, { ...fc(), session_date: '2026-12-03' }, now).summary.differ, 1);
 
 // the one read
 const fake = v => ({ get: async () => { if (v instanceof Error) throw v; return v; } });

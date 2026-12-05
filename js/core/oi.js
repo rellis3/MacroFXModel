@@ -117,27 +117,3 @@ export function coreStore({ store, cmdty } = {}, now = Date.now()) {
       ...(fromCmdty.length ? [`Commodities from oi_store_cmdty: ${fromCmdty.join(', ')}.`] : []),
       ...(behind.length ? [`Behind the newest settlement: ${behind.join(', ')}.`] : [])] });
 }
-
-/**
- * Compare: the core's fields against what /api/oi-store serves (the old way), field by field, in the standard compare shape (rows with
- * ccy=market, measure, way, core, other, diff, verdict; byWay; summary). Exact by construction (the same store, copied): any difference is a fault.
- */
-export const COMPARE_FIELDS = ['spot', 'maxPain', 'callWall', 'putWall', 'gammaFlip', 'gex', 'pcRatio', 'atmIV', 'oiAsOf'];
-export function compare(core, oiStoreBody, now = Date.now()) {
-  const old = oiStoreBody?.data ?? oiStoreBody ?? {}, rows = [];
-  for (const [k, m] of Object.entries(core?.data?.markets ?? {})) {
-    if (m.withheld) continue;
-    const v = old[k], ref = v ? marketOf(k, v) : null;
-    // the live ticker rewrites spot and basis every few minutes: two reads of different versions are not a disagreement
-    const moved = ref && ref.basisAt !== m.basisAt;
-    for (const f of COMPARE_FIELDS) {
-      const a = m[f], b = ref ? ref[f] : undefined;
-      const same = a === b || (fin(a) && fin(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
-      rows.push({ ccy: k, measure: f, way: 'oi-store', core: a ?? null, other: b ?? null, diff: fin(a) && fin(b) ? a - b : null,
-        verdict: b === undefined || (moved && !same) ? 'missing' : same ? 'agree' : 'differ', ...(moved && !same ? { note: 'store re-based between the two reads' } : {}) });
-    }
-  }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'oi-store': { agree, differ, missing: rows.length - agree - differ } },
-    ways: { 'oi-store': '/api/oi-store?cmdty=1 (the old route, same KV)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

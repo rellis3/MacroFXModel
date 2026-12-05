@@ -72,17 +72,3 @@ export function coreStore(art, now = Date.now()) {
     data: { generatedAt: built, strategy: d?.strategy ?? null, tolFrac: d?.tolFrac ?? null, confLookback: d?.confLookback ?? null, instruments: out },
     notes: ['Values copied unchanged from range_line_confluence; this dataset adds one shape and the quality check. Ladder lines: the vol-forecast dataset; OI walls: the oi dataset.'] });
 }
-
-/** Compare against /api/range-line-bot/confluence (the old route, same KV), in the standard compare shape. Exact by construction. */
-export function compare(core, oldBody, now = Date.now()) {
-  const old = oldBody?.confluence?.instruments ?? {}, rows = [];
-  for (const [key, r] of Object.entries(core?.data?.instruments ?? {})) {
-    if (r.withheld) continue;
-    const o = old[key], a = JSON.stringify(r.levels), b = o ? JSON.stringify((o.levels ?? []).map(l => ({ price: l.price, source: l.source }))) : undefined;
-    rows.push({ ccy: key, measure: `levels (${r.n})`, way: 'range-line-bot/confluence', core: r.n, other: o ? (o.levels ?? []).length : null, diff: null,
-      verdict: b === undefined ? 'missing' : a === b && r.date === o.date ? 'agree' : 'differ' });
-  }
-  const agree = rows.filter(r => r.verdict === 'agree').length, differ = rows.filter(r => r.verdict === 'differ').length;
-  return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'range-line-bot/confluence': { agree, differ, missing: rows.length - agree - differ } },
-    ways: { 'range-line-bot/confluence': '/api/range-line-bot/confluence (the old route, same KV)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
-}

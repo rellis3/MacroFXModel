@@ -25,11 +25,6 @@ assert.equal(b.quality.status, 'fail');
 // stale: the daily series stopped a fortnight ago
 assert.equal(MS.coreStore({ series: { vix: days(90, '2026-11-18') } }, now).stale, true);
 
-// compare: same day must match exactly; different days are timing
-const dash = { vix: { value: c.data.series.vix.last.value, asOf: '2026-12-03' }, de10y: { value: 9, asOf: '2026-09-01' } };
-const cm = MS.compare(c, dash, now);
-assert.equal(cm.summary.agree, 1); assert.equal(cm.summary.differ, 0); assert.equal(cm.summary.missing, 1);
-assert.equal(MS.compare(c, { vix: { value: 1, asOf: '2026-12-03' } }, now).summary.differ, 1);
 
 // the reads: the readers' own parse rule; unknown keys refuse
 const kv = { get: async k => (k === 'fredhistory_series_vix' ? JSON.stringify(days(3)) : null) };

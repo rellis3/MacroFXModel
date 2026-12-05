@@ -1,6 +1,6 @@
 // node js/core/cot.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, compare, check, parseReading, STALE_H, sharePct } from './cot.js';
+import { coreStore, STALE_H, sharePct } from './cot.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
@@ -38,40 +38,6 @@ const empty = coreStore(null, now);
 assert.deepEqual(checkEnvelope(empty), []);
 assert.equal(empty.ok, false); assert.equal(empty.stale, true); assert.equal(empty.asOf, null);
 
-// checks
-assert.equal(check('EUR', 'x', 'w', 11, 12).verdict, 'agree');
-assert.equal(check('EUR', 'x', 'w', 11, 6).verdict, 'differ');
-assert.equal(check('EUR', 'x', 'w', 11, null).verdict, 'old-missing');
-assert.equal(check('EUR', 'x', 'w', null, null), null);
-assert.deepEqual(parseReading('speculators at the 11th percentile, net short 6.1% of OI'), { pct: 11, share: -6.1 });
-assert.deepEqual(parseReading('speculators at the 83th percentile'), { pct: 83, share: null });
-
-// compare: every old way, turned into currency terms before the check
-const prior = Array.from({ length: 155 }, (_, i) => (i % 100) - 50);   // 155 prior weeks; 1.61 ranks 52/100 of each block
-const cmp = compare({ core, now,
-  state: { instruments: { EURUSD: { pct: 11, share: -6.07, reportDate: '2026-11-24' }, USDJPY: { pct: 17, share: 1.61, reportDate: '2026-11-24' } } },
-  extremes,
-  history: { series: { JPY: { dates: [...prior.map((_, i) => `w${i}`), '2026-11-24'], specShare: [...prior.slice(0, 154), -2.875, 1.61] } } },
-  legacy: { reportDate: null, data: { 'USD/JPY': { levNet: 13909, levNetChg: -15636, levPct: 2.7 }, 'XAU/USD': { levNet: -2298, levNetChg: 129, levPct: -22.5, _report: 'legacy' } } },
-  factors: { rows: [{ ccy: 'USD', factors: { positioning: { value: 54, asOf: '2026-11-24' } } }, { ccy: 'JPY', factors: { positioning: { value: 83, asOf: '2026-11-24' } } }] },
-  bias: { currencies: { JPY: { drivers: [{ key: 'positioning', reading: 'speculators at the 83th percentile, net short 1.6% of OI' }] } } } });
-const get = (ccy, way, m) => cmp.rows.find(r => r.ccy === ccy && r.way === way && r.measure === m);
-assert.equal(get('JPY', 'cot-state', 'percentile').verdict, 'agree');
-assert.equal(get('JPY', 'cot-state', 'net % of OI').other, -1.61);
-assert.equal(get('EUR', 'extremes-raw', 'percentile').verdict, 'differ');
-assert.equal(get('JPY', 'extremes-raw', 'percentile').other, 81);
-assert.equal(get('JPY', 'cot-history', 'net % of OI').verdict, 'agree');
-assert.equal(get('JPY', 'cot-history', 'week change, pp of OI').other, -4.485);   // -(1.61 - -2.875)
-assert.equal(get('JPY', 'cot-legacy', 'net (contracts)').other, -13909);
-assert.match(get('JPY', 'cot-legacy', 'net (contracts)').note, /no report date/);
-assert.match(get('GOLD', 'cot-legacy', 'net % of OI').note, /legacy report/);
-assert.equal(get('USD', 'fx-factors', 'percentile').verdict, 'agree');
-assert.match(get('USD', 'fx-factors', 'percentile').note, /derived/);
-assert.equal(get('JPY', 'bias-engine', 'percentile').verdict, 'agree');
-assert.equal(get('JPY', 'bias-engine', 'net % of OI').other, -1.6);
-assert.equal(cmp.summary.checks, cmp.rows.length);
-assert.equal(cmp.summary.agree + cmp.summary.differ + cmp.summary.missing, cmp.rows.length);
-assert.ok(cmp.ways['cot-state'].readers.length > 0);
 // sharePct: the core's percentile rule, the one the history readers use since 2026-12-03 (cotHoloCore.pctRank, desk-terminal COT grid)
 {
   const prior = Array.from({ length: 100 }, (_, i) => i);

@@ -30,6 +30,7 @@ import * as kv from './kv.js';
 import { candles as oandaCandlesRaw, pricing as oandaPricing } from './js/core/oanda.js';   // the one OANDA price service (core layer 0)
 import { fitHMM, hmmSignalScore, compute30mSwingRegime } from './hmm.js';
 import { readSeries as readFredSeries, readDash as readFredDash } from './js/core/macroSeries.js';
+import { fredFetch } from './js/core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
 import { gradeEntry } from './js/trade-grade.js';
 import { detectConfluencesCore, mergeCrossSessionConfs } from './js/confluence-core.js';
 import { pipSize as regPipSize, priceDigits as regPriceDigits } from './js/instrumentRegistry.js';
@@ -141,7 +142,7 @@ async function fetchFredLatest(seriesId) {
   if (!process.env.FRED_KEY) return null;
   try {
     const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${process.env.FRED_KEY}&file_type=json&sort_order=desc&limit=2`;
-    const r = await fetch(url);
+    const r = await fredFetch(url);
     if (!r.ok) return null;
     const d = await r.json();
     const obs = (d.observations ?? []).filter(o => o.value !== '.' && o.value !== 'NA');

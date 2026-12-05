@@ -22,10 +22,6 @@ assert.equal(bad.data.ccys.USD.cpiHeadline.value, null); assert.ok(bad.data.ccys
 assert.equal(bad.data.ccys.USD.cpiCore.value, 18);
 assert.equal(bad.data.ccys.NZD.cpiHeadline.value, null);
 
-// compare: exact against the same stores, a changed value differs
-assert.equal(EL.compare(c, stores(), now).summary.differ, 0);
-const moved = stores(); moved.gdp = { byCcy: { USD: { latestGrowth: 0.8, latestDate: '2026-07-01' } } };
-assert.equal(EL.compare(c, moved, now).summary.differ, 1);
 
 // the read: plain JSON, no unwrap; kvSafe
 const kv = { get: async k => (k === 'cpi_v1' ? JSON.stringify({ data: 'kept', byCcy: {} }) : null) };

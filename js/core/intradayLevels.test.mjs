@@ -18,9 +18,6 @@ assert.equal(b.data.instruments.a.levels, null); assert.ok(b.data.instruments.a.
 assert.equal(b.data.instruments.b.n, 1); assert.ok(b.data.instruments.c.levels);
 assert.equal(IL.coreStore(art(undefined, '2026-11-20T06:00:00Z'), now).stale, true);
 
-// compare: exact against the old route body, a moved level differs
-assert.equal(IL.compare(c, { ok: true, confluence: art().data }, now).summary.agree, 1);
-assert.equal(IL.compare(c, { ok: true, confluence: art({ eurusd: inst({ levels: [{ price: 1.081, source: 'prior_hilo' }] }) }).data }, now).summary.differ, 1);
 
 // the reads: wrapper kept for the route; levels unwrapped like the readers
 const kv = { get: async () => JSON.stringify(art()) };

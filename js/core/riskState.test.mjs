@@ -1,6 +1,6 @@
 // node js/core/riskState.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, compare, check, dirCheck, parseComponent, directionOf, barometerDir, globalReadDir, rFromRoleReading } from './riskState.js';
+import { coreStore, parseComponent, directionOf } from './riskState.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-02T12:00:00Z');
@@ -53,48 +53,6 @@ assert.equal(empty.data.direction, null);
 // missing drivers carried with why
 assert.equal(coreStore({ bias: { ...bias, risk: { ...bias.risk, missing: [{ key: 'spxTrend', label: 'S&P', w: 0.25, why: 'no SPX500 daily closes' }] } }, flags }, now).data.components.spxTrend.missing, 'no SPX500 daily closes');
 
-// checks
-assert.equal(check('ALL', 'x', 'w', -0.25, -0.2).verdict, 'agree');
-assert.equal(check('ALL', 'x', 'w', -0.25, 0).verdict, 'differ');
-assert.equal(check('ALL', 'x', 'w', -0.25, null).verdict, 'old-missing');
-assert.equal(check('ALL', 'x', 'w', null, null), null);
-assert.equal(dirCheck('d', 'w', 'neutral', 'CALM', ['risk-on', 'neutral']).verdict, 'agree');
-assert.equal(dirCheck('d', 'w', 'neutral', 'stress', ['risk-off']).verdict, 'differ');
-assert.equal(dirCheck('d', 'w', null, 'risk-on').verdict, 'core-missing');
-assert.equal(barometerDir('Mixed: barometers disagree'), 'neutral');
-assert.equal(barometerDir('Risk-off (broad agreement)'), 'risk-off');
-assert.equal(globalReadDir(0.19), 'neutral');
-assert.equal(globalReadDir(-0.3), 'risk-off');
-assert.equal(rFromRoleReading('role +1.00 × R −0.25 = −0.25'), -0.25);
-
-const cmp = compare({ core, now, flags,
-  stress: { ok: true, overall: 'stress', tiles: [{ id: 'risk', label: 'Risk flags', level: 'ok', detail: '0 of 5' }, { id: 'credit', label: 'Credit', level: 'stress', detail: 'HY 351bp (+11 in 20d)' }] },
-  regime: { ok: true, frames: [{ id: 'risk', state: 'Mixed: barometers disagree', why: '2 of 5' }], risk: { level: 'CALM' } },
-  gr: { ok: true, meta: { asOf: '2026-12-02T11:00:00Z' }, axes: { risk: { score: 0.19, agree: '2/4', inputs: [{ id: 'VIX term', text: 'VIX 19.26 vs VIX3M 20.78' }, { id: 'HY 20d', text: 'HY +11bp over 20d' }] } } },
-  bev2: { date: '2026-12-02', variants: { v2: { risk: { kind: 'R', score: -0.25, coverage: 1, drivers } }, v1r: { risk: { score: -0.5, coverage: 1, drivers: [{ contrib: -0.25 }, { contrib: -0.25 }] } } } },
-  intraday: { points: [{ point: 'issue', v1r: [['AUD risk', 0, 'role +1.00 × R −0.25 = −0.25']] }, { point: '21:00', at: 'x', v1r: [['AUD risk', 0, 'role +1.00 × R +0.25 = +0.25']] }, { point: '22:00', v1r: null }] },
-  hmm: { 'EUR/USD': { regime: 'RANGE' }, 'USD/JPY': { regime: 'TREND' } } });
-const get = (way, m) => cmp.rows.filter(r => r.way === way && r.measure === m);
-assert.equal(get('risk-flags', 'risk direction')[0].verdict, 'agree');
-assert.equal(get('risk-flags', 'VIX level')[0].verdict, 'agree');
-assert.equal(get('risk-flags', 'VIX / VIX3M')[0].verdict, 'agree');
-assert.equal(get('world-stress', 'risk direction')[0].verdict, 'differ');
-assert.equal(get('world-stress', 'HY 20-day change, bp')[0].diff, -6);
-assert.equal(get('regime-barometer', 'risk direction')[0].verdict, 'agree');
-assert.equal(get('regime-barometer', 'alarm level').length, 0);
-assert.equal(get('global-read', 'risk direction')[0].verdict, 'agree');
-assert.equal(get('global-read', 'VIX / VIX3M')[0].verdict, 'agree');
-assert.equal(get('global-read', 'HY 20-day change, bp')[0].verdict, 'differ');
-assert.equal(get('bev2', 'risk score R')[0].verdict, 'agree');
-assert.equal(get('bev2', 'risk score R')[1].verdict, 'differ');
-assert.equal(get('through-day', 'risk score R')[0].other, 0.25);
-assert.match(get('through-day', 'risk score R')[0].note, /21:00/);
-assert.equal(cmp.context.hmm.active, 1);
-assert.ok(cmp.rows.every(r => r.ccy === 'ALL'));
-assert.equal(cmp.summary.checks, cmp.rows.length);
-assert.equal(cmp.summary.agree + cmp.summary.differ + cmp.summary.missing, cmp.rows.length);
-assert.equal(cmp.byWay['world-stress'].differ, 2);
-assert.equal(compare({ core: empty }).summary.checks, 0);
 console.log('riskState core: ok');
 
 // owner 2026-12-03: the neutral band is |R| < 0.3
@@ -109,14 +67,6 @@ console.log('riskState core: ok');
   console.log('riskState band 0.3: ok');
 }
 
-{ // 2026-12-03: the Global Read risk axis is switched to the core; the compare reads the axis's own direction word when it carries one
-  const core = { data: { direction: 'risk-off', score: -0.5, components: {} } };
-  const sw = compare({ core, gr: { ok: true, axes: { risk: { score: -0.25, direction: 'risk-off', inputs: [], source: 'core risk state' } } } });
-  assert.equal(sw.rows.find(r => r.way === 'global-read' && r.measure === 'risk direction').verdict, 'agree');
-  const old = compare({ core, gr: { ok: true, axes: { risk: { score: 0.21, inputs: [] } } } });
-  assert.equal(old.rows.find(r => r.way === 'global-read' && r.measure === 'risk direction').verdict, 'differ');
-  console.log('riskState global-read switched: ok');
-}
 
 // the quant check (js/core/quality.js): an impossible VIX withholds the direction; R must equal the sum of its contributions
 {

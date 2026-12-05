@@ -30,13 +30,6 @@ assert.equal(bad.quality.items?.C?.status ?? 'warn', 'warn');
 // stale: settlement a week old
 assert.equal(OI.coreStore({ store: { 'EUR/USD': row({ oiAsOf: '2026-11-26' }) } }, now).stale, true);
 
-// compare against the old route body: exact
-const cmp = OI.compare(c, { data: { 'EUR/USD': row() } });
-assert.equal(cmp.summary.differ, 0); assert.ok(cmp.summary.checks > 0); assert.equal(cmp.summary.agree, cmp.summary.checks);
-assert.equal(OI.compare(c, { data: { 'EUR/USD': row({ maxPain: 1.13 }) } }).summary.differ, 1);
-// a re-based store between the reads is not a disagreement
-const moved = OI.compare(c, { data: { 'EUR/USD': row({ basisAt: now, spot: 1.081 }) } });
-assert.equal(moved.summary.differ, 0); assert.equal(moved.summary.missing, 1);
 
 // the one read: wrapped or bare, failed read null
 const fake = map => ({ get: async k => { const v = map[k]; if (v instanceof Error) throw v; return v ?? null; } });
