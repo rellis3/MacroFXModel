@@ -738,7 +738,7 @@
     }
    ],
    "outcome": "Tick check 2026-11-29: out of sample +0.08R (VWAP2 +0.13), in sample negative: not a system yet.",
-   "next": "Start from plans/GOLD_LINE_SYSTEM_HANDOFF.md.",
+   "next": "Template tuning stopped 2026-12-05 (line-reaction-decomp NULL). Use the lines as stall/reach context; Jordan's answers pending.",
    "links": [
     [
      "Handoff",
@@ -2052,8 +2052,8 @@
   {
    "id": "line-reaction-decomp",
    "programme": "Gold line system",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "no",
    "title": "Is there a tradable reaction at Jordan's lines at all?",
    "theory": "Price reacts at Jordan's 8 lines (real lines beat shuffled ones by 0.3-0.45R on gold and Nasdaq); the question is whether that reaction pays on its own, without his entry rules.",
    "why": "Seven tests of the full trade template each came out worse; new data since August is flat on gold (owner 2026-12-05: 'getting worse test by test').",
@@ -2065,19 +2065,19 @@
     },
     {
      "t": "Run GC/NQ/6E",
-     "done": false
+     "done": true
     },
     {
      "t": "Results + page",
-     "done": false
+     "done": true
     },
     {
      "t": "Bank",
-     "done": false
+     "done": true
     }
    ],
-   "outcome": "",
-   "next": "Run, then report: pass -> simplest trade forward; reaction real but too small -> lines become level-engine context.",
+   "outcome": "NULL on all 9 cells (GC/NQ/6E x 3 stops). Price does not return to VWAP more from real lines than shuffled; real lines more often end the day stalled. Gold's edge over fakes = 65 Asia touches (lead only).",
+   "next": "Lines become where-the-move-stalls context for the level engine; no more fade templates. Waiting on Jordan's answers.",
    "links": [
     [
      "Prereg",
@@ -2092,11 +2092,16 @@
     [
      "2026-12-05",
      "Brief written, owner go; also asking Jordan: stop percentile, before/after costs, live gold results."
+    ],
+    [
+     "2026-12-05",
+     "Run: NULL x9; banked line-reaction-decomp; box on line-system-backtest.html."
     ]
    ],
    "from": [
     "gold-lines"
-   ]
+   ],
+   "decision": "Owner: send Jordan the 3 questions (stop percentile, before/after costs, live gold results)."
   },
   {
    "id": "oi-line-close-entry",
