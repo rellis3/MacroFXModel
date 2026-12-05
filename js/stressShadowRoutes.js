@@ -13,6 +13,7 @@ import { auditUsable } from './harShadowCore.js';
 import { flattenLadder } from './forecastLadder.js';
 import { londonMidnightSec } from './volBacktestEngine.js';
 import { readLatest as readLatestForecast, readDay as readVolDay, readSession as readVolSession } from './core/volForecast.js';   // core brain 2026-12-04: the data layer's one read of vol_forecast_latest (same parse)
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 const TTL_MS = 10 * 60e3, MAX_DAYS = 400;
 const parse = raw => { if (!raw) return null; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p; };
@@ -34,10 +35,7 @@ async function spxDaily() {
 // Yahoo daily bars are stamped at the US open, so the UTC date is the trading date; the bar for today is still forming
 // and is dropped by inputsAsOf (date < session date only).
 async function yahooDaily(sym) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=6mo`;
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`Yahoo ${sym} HTTP ${r.status}`);
-  const res = (await r.json())?.chart?.result?.[0];
+  const res = (await yahooChart(sym, 'interval=1d&range=6mo', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: `Yahoo ${sym} HTTP` }))?.chart?.result?.[0];
   const ts = res?.timestamp ?? [], cl = res?.indicators?.quote?.[0]?.close ?? [];
   const out = ts.map((t, i) => ({ date: new Date(t * 1000).toISOString().slice(0, 10), value: cl[i] })).filter(x => Number.isFinite(x.value));
   if (!out.length) throw new Error(`Yahoo ${sym}: no closes`);

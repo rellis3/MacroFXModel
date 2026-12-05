@@ -10,6 +10,7 @@
 import { FLOW_SERIES } from './flowChain.js';
 import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); key and host from process.env, as the caller passed
 import { fredFetch } from './core/fred.js';
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { parseBubaCsv, parseMofCsv, parseBoeCsv } from './intlYields.js';
 import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
@@ -63,7 +64,7 @@ async function oandaD1(instrument, from, { key, base }) {
 }
 async function yahooD1(ticker, from) {
   const p1 = Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), p2 = Math.floor(Date.now() / 1000);
-  const d = await json(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=${p1}&period2=${p2}&interval=1d`, { headers: UA });
+  const d = await yahooChart(ticker, `period1=${p1}&period2=${p2}&interval=1d`, { headers: UA, timeoutMs: 60_000 });
   const r = d?.chart?.result?.[0], q = r?.indicators?.quote?.[0], ts = r?.timestamp;
   if (!ts || !q) throw new Error(`yahoo ${ticker}: no series`);
   return ts.map((t, k) => ({ date: new Date(t * 1000).toISOString().slice(0, 10), o: q.open[k], h: q.high[k], l: q.low[k], c: q.close[k] }))

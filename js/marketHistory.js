@@ -14,6 +14,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 export const CBOE_INDICES = ['VIX', 'VIX9D', 'VIX1D', 'VIX3M', 'VIX6M', 'VIX1Y', 'VVIX', 'SKEW', 'VXN', 'RVX', 'VXD', 'GVZ', 'OVX',
   'VXTLT', 'VXEEM', 'VXEWZ', 'VXFXI', 'VXGDX', 'VXSLV', 'VXAPL', 'VXAZN'];
@@ -92,9 +93,7 @@ export async function fetchYahooLong(id, { fetchImpl = fetch, range = 'max' } = 
   const s = YAHOO_LONG[id]; if (!s) throw new Error(`unknown ${id}`);
   // Explicit period1/period2: with range=max Yahoo silently downgrades the interval to monthly bars.
   const p1 = range === 'max' ? 0 : Math.floor(Date.now() / 1000) - 400 * 86400, p2 = Math.floor(Date.now() / 1000);
-  const r = await fetchImpl(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s.t)}?period1=${p1}&period2=${p2}&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`Yahoo ${s.t} HTTP ${r.status}`);
-  return parseYahooChart(await r.json(), { fx: !!s.fx });
+  return parseYahooChart(await yahooChart(s.t, `period1=${p1}&period2=${p2}&interval=1d`, { timeoutMs: 30_000, label: `Yahoo ${s.t} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }), { fx: !!s.fx });
 }
 
 /** €STR (ECB Data Portal, from its 2019 start) and CORRA (Bank of Canada Valet). */
@@ -136,7 +135,5 @@ export function mergeByDate(...lists) {
 /** Any Yahoo ticker as daily closes over the last `days` (FX tickers dated by the London-session rule). */
 export async function fetchYahooDaily(ticker, days = 500, { fetchImpl = fetch } = {}) {
   const p2 = Math.floor(Date.now() / 1000), p1 = p2 - days * 86400;
-  const r = await fetchImpl(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=${p1}&period2=${p2}&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`Yahoo ${ticker} HTTP ${r.status}`);
-  return parseYahooChart(await r.json(), { fx: /=X$/.test(ticker) });
+  return parseYahooChart(await yahooChart(ticker, `period1=${p1}&period2=${p2}&interval=1d`, { timeoutMs: 30_000, label: `Yahoo ${ticker} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }), { fx: /=X$/.test(ticker) });
 }

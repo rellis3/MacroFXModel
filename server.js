@@ -258,6 +258,7 @@ import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeRelea
 import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
+import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 import { statFetch as _osFetch, URLS as _osUrls, HOSTS as _osHosts } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
@@ -17045,14 +17046,7 @@ function _computeNqQmr(bars, cfg = {}) {
 // Fetch ^VIX from Yahoo Finance v8 chart endpoint
 async function fetchVixYahoo(fromUnix) {
   const toUnix = Math.floor(Date.now() / 1000);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX`
-            + `?interval=1d&period1=${fromUnix}&period2=${toUnix}`;
-  const r = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`VIX Yahoo HTTP ${r.status}`);
-  const json = await r.json();
+  const json = await _yahooChart('^VIX', `interval=1d&period1=${fromUnix}&period2=${toUnix}`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: 'VIX Yahoo HTTP' });
   const result = json?.chart?.result?.[0];
   if (!result) throw new Error('VIX: unexpected Yahoo response');
   const timestamps = result.timestamp ?? [];
@@ -17070,14 +17064,7 @@ async function fetchVixYahoo(fromUnix) {
 // Returns a Map<date, { open, close }>.
 async function fetchYahooOHLC(ticker, fromUnix) {
   const toUnix = Math.floor(Date.now() / 1000);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}`
-            + `?interval=1d&period1=${fromUnix}&period2=${toUnix}`;
-  const r = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!r.ok) throw new Error(`Yahoo ${ticker} HTTP ${r.status}`);
-  const json = await r.json();
+  const json = await _yahooChart(ticker, `interval=1d&period1=${fromUnix}&period2=${toUnix}`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, label: `Yahoo ${ticker} HTTP` });
   const result = json?.chart?.result?.[0];
   if (!result) throw new Error(`Yahoo ${ticker}: unexpected response`);
   const timestamps = result.timestamp ?? [];
@@ -23782,10 +23769,7 @@ const _YAHOO_STOCK = {
   xom: 'XOM', brk: 'BRK-B',
 };
 async function _yahooDaily(ticker, range = '6y') {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=1d`;
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`yahoo ${ticker} HTTP ${r.status}`);
-  const res = (await r.json())?.chart?.result?.[0];
+  const res = (await _yahooChart(ticker, `range=${range}&interval=1d`, { timeoutMs: 25_000, label: `yahoo ${ticker} HTTP` }))?.chart?.result?.[0];
   const ts = res?.timestamp, close = res?.indicators?.quote?.[0]?.close;
   if (!Array.isArray(ts) || !Array.isArray(close)) throw new Error(`yahoo ${ticker}: no series`);
   const out = [];

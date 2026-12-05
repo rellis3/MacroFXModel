@@ -12,10 +12,10 @@
 import {
   INSTRUMENTS, BAR_MIN, CORR_WINDOW_BARS, bucketSeries, buildYieldTemplate, rollingCorrAt, priceTurnAt, utcDateOf,
 } from './yieldShapeRegimeCore.js';
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 export const REGIME_KV = 'yield_shape_regime_v1';
 const KEEP_DAYS = 120;
-const YIELD_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?interval=15m&range=5d';
 
 // `archive` (optional, js/dataArchive.js): each day's fetched ^TNX 15m bars and every signal day before the KEEP_DAYS
 // trim are copied to R2, so the trim no longer loses data (plans/DATA_ASSET_MAP.md §4A).
@@ -49,9 +49,7 @@ export function createYieldShapeRegime({ kv, getFastLive, liveCache, fetchImpl =
   // Yesterday's (most recent trading day strictly before `today`) ^TNX template, cached so it is fetched/built once.
   async function templateFor(today) {
     if (!yieldRaw || yieldRaw.fetchedOn !== today) {
-      const r = await fetchImpl(YIELD_URL, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!r.ok) throw new Error(`Yahoo ^TNX HTTP ${r.status}`);
-      const res = (await r.json())?.chart?.result?.[0];
+      const res = (await yahooChart('^TNX', 'interval=15m&range=5d', { timeoutMs: 300_000, label: 'Yahoo ^TNX HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }))?.chart?.result?.[0];
       const times = res?.timestamp ?? [];
       const closes = res?.indicators?.quote?.[0]?.close ?? [];
       yieldRaw = { fetchedOn: today, times, closes };

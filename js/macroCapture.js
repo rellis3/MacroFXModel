@@ -15,6 +15,7 @@
  */
 
 import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const isoOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -228,7 +229,7 @@ export async function fetchAuctions({ fetchImpl = fetch, pagesize = 2000, log = 
 export async function fetchIntraday({ fetchImpl = fetch, range = '5d', log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, t] of Object.entries(INTRADAY_15M)) {
-    try { out[id] = parseYahooIntraday(await get(fetchImpl, `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?interval=15m&range=${range}`, 'json')); }
+    try { out[id] = parseYahooIntraday(await yahooChart(t, `interval=15m&range=${range}`, { headers: UA, timeoutMs: 40_000, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: (s, u) => `HTTP ${s} ${u.slice(0, 80)}` })); }
     catch (e) { fail.push(`${id}: ${e.message}`); }
     await new Promise(r => setTimeout(r, 300));
   }

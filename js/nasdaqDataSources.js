@@ -47,6 +47,7 @@ async function cached(key, ttlSeconds, fetcher) {
 
 const FRED_BASE = 'https://api.stlouisfed.org/fred/series/observations';
 import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 export async function fetchFredSeries(seriesId, { start = DATA_DEFAULTS.backtestStart, end } = {}) {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
@@ -78,10 +79,7 @@ export async function fetchYahooChart(ticker, { interval = '1d', range, period1,
     if (range) params.set('range', range);
     if (period1) params.set('period1', String(period1));
     if (period2) params.set('period2', String(period2));
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?${params.toString()}`;
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (!r.ok) throw new Error(`Yahoo ${ticker}: HTTP ${r.status}`);
-    const json = await r.json();
+    const json = await yahooChart(ticker, params.toString(), { timeoutMs: 300_000, label: `Yahoo ${ticker}: HTTP` });
     const result = json?.chart?.result?.[0];
     if (!result) throw new Error(`Yahoo ${ticker}: no data in response`);
     const ts = result.timestamp || [];

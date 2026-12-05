@@ -31,6 +31,7 @@ import { pathEfficiency, touchProbability, amihudIlliquidity } from './volStateE
 import { resolveCarryDrift } from './carryDrift.js';
 import { RATE_DIFF_UNIVERSE } from './rateDiffEngine.js';
 import { readIndex as readForecastIndex, readLatestPlain as readForecastLatestPlain, readDayPlain as readForecastDayPlain } from './core/volForecast.js';   // the core read of the forecast archive index
+import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 
 // HAR-RV shadow forecast (challenger σ through the incumbent band math, stored
 // as `f.har` per instrument — purely additive). Kill switch: VOL_FORECAST_HAR=0.
@@ -140,7 +141,6 @@ export const INSTRUMENTS = [
   { name: 'SUGAR',   oandaInstrument: 'SUGAR_USD',  ticker: 'SB=F', assetClass: 'commodity' },
 ];
 
-const YAHOO_BASE       = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const OANDA_BAR_COUNT  = 800;  // ~3 years of trading days (5000 max per Oanda request)
 
 // ── M15 realized-vol pipeline ─────────────────────────────────────────────────
@@ -213,13 +213,7 @@ async function fetchOHLCOanda(instrument) {
 
 // ── Yahoo Finance fetch (fallback) ────────────────────────────────────────────
 async function fetchOHLCYahoo(ticker) {
-  const url = `${YAHOO_BASE}/${encodeURIComponent(ticker)}?range=3y&interval=1d`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://macrofxmodel.com)' },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`Yahoo HTTP ${res.status} for ${ticker}`);
-  const data   = await res.json();
+  const data = await yahooChart(ticker, 'range=3y&interval=1d', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://macrofxmodel.com)' }, label: s => `Yahoo HTTP ${s} for ${ticker}` });
   const result = data.chart?.result?.[0];
   if (!result) throw new Error(`No chart data for ${ticker}`);
   const ts = result.timestamp ?? [];
