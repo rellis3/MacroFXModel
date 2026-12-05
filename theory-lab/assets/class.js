@@ -137,6 +137,29 @@
     window.addEventListener('pagehide', saveProgress);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveProgress(); });
 
+    // ── phones: keep the screen awake while the class plays (Screen Wake Lock; iOS 16.4+, Android Chrome) ──────
+    var wakeLock = null, wantAwake = false;
+    function keepAwake(on) {
+      wantAwake = on;
+      if (on && !wakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+        navigator.wakeLock.request('screen').then(function (l) {
+          wakeLock = l; l.addEventListener('release', function () { wakeLock = null; });
+          if (!wantAwake) { l.release(); }
+        }).catch(function () {});
+      } else if (!on && wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && wantAwake) keepAwake(true); });
+
+    // ── full screen (turn the phone sideways for the big board; the landscape layout is in class.css) ─────────
+    var fsBtn = $('#cl-fs'), fsRoot = document.documentElement;
+    if (fsBtn && (fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen)) {
+      fsBtn.hidden = false;
+      fsBtn.addEventListener('click', function () {
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else (fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen).call(fsRoot);
+      });
+    }
+
     var seekStep = function () {};
     if (TM) audioMode(); else voiceMode();
 
@@ -177,6 +200,7 @@
       var pb = $('#cl-play');
       function sync() { pb.textContent = A.paused ? '▶' : '❚❚'; pb.setAttribute('aria-label', A.paused ? 'Play' : 'Pause'); }
       A.addEventListener('play', sync); A.addEventListener('pause', sync); A.addEventListener('ended', sync);
+      A.addEventListener('play', function () { keepAwake(true); }); A.addEventListener('pause', function () { keepAwake(false); }); A.addEventListener('ended', function () { keepAwake(false); });
       pb.addEventListener('click', function () { A.paused ? play() : A.pause(); });
       $('#cl-prev').addEventListener('click', function () { seekStep(Math.max(0, cur - 1)); });
       $('#cl-next').addEventListener('click', function () { seekStep(Math.min(steps.length - 1, cur + 1)); });
@@ -211,7 +235,7 @@
         })();
       }
       var pb = $('#cl-play');
-      function sync() { pb.textContent = playing ? '❚❚' : '▶'; }
+      function sync() { pb.textContent = playing ? '❚❚' : '▶'; keepAwake(playing); }
       pb.addEventListener('click', function () { if (playing) { playing = false; tok++; if (syn) syn.cancel(); } else { playing = true; run(Math.max(0, cur)); } sync(); });
       seekStep = function (j) { if (syn) syn.cancel(); playing = true; cur = -2; enter(j, false); cur = j - 1; run(j); sync(); };
       $('#cl-prev').addEventListener('click', function () { seekStep(Math.max(0, cur - 1)); });
