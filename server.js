@@ -490,9 +490,11 @@ import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET 
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
 import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
 import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
-import { biasEngine as _bsBiasEngine, biasEngineV2 as _bsBiasEngineV2, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
+import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
 import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION, AI_PROMPT_VERSION as _DBP_PROMPT } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
-import { buildV2Record as _bev2Build, CONFIG as _BEV2_CONFIG, CONFIG_HASH as _BEV2_CONFIG_HASH, V2_VERSION as _BEV2_VERSION, SPEC_VERSION as _BEV2_SPEC, VARIANTS as _BEV2_VARIANTS, canonicalJson as _bev2Canon, sha256 as _bev2Sha } from './js/biasEngineV2.js';   // Bias Engine V2, shadow only (plans/BIAS_ENGINE_V2_SPEC.md); no production consumer reads it
+// Bias Engine V2's frozen identity, as its stored records carry it (the engine and its compute were removed 2026-12-05; V2 was off
+// from 2026-12-04, owner: three biases is too many). Served by GET /api/bias-engine-v2?index=1 and /compare unchanged.
+const _BEV2_META = { version: 'bias-engine-v2-shadow', spec: '1.1', configHash: '2a9a89046f9b0f60021ed3f7189aa26e88a2b77399131142ca9b756ce4e9a5ad', forwardStart: '2026-11-23' };
 import { slotsFor as _rcSlots, dueSlot as _rcDue, stateFor as _rcState, invalidationHit as _rcInvalid, reactionOf as _rcReaction, systemUpdate as _rcUpdate, needsAi as _rcNeedsAi, buildRecheckPack as _rcPack, RECHECK_SYSTEM_PROMPT as _RC_SYSTEM, recheckPromptOf as _rcPrompt, slotRow as _rcRow, slotRecord as _rcRecord, recheckCalls as _rcCalls, timeline as _rcTimeline, RECHECK_VERSION as _RC_VERSION, RECHECK_PROMPT_VERSION as _RC_PROMPT, SLOT_WINDOW_MS as _RC_WINDOW } from './js/deskBiasRecheck.js';   // Desk Bias Process intraday rechecks
 import { headToHead as _h2hRun, processCalls as _h2hProcessCalls, ledgerCalls as _h2hLedgerCalls, engineV2Calls as _h2hEngineV2Calls, callOutcome as _h2hOutcome, H2H_VERSION as _H2H_VERSION } from './js/deskBiasH2H.js';   // the Desk Bias Process head to head (GET /api/desk-bias-process/h2h)
 import { weeklyReview as _dbpWeeklyReview } from './js/terminal/deskBiasProcessView.js';   // its weekly review of wrong calls (pure)
@@ -31842,28 +31844,6 @@ async function _bsIssueProcess(date) {
 }
 // <D>_fundabias.json (prereg amendment A4): the day's FundaBias log (KV fundabias_log_<D>, POST /api/fundabias-log), first
 // tick in [16:05, 20:00) London; each row knowable at its server timestamp (a log after 16:00 is not a row for D).
-// <D>_engine_v2.json (prereg amendment A7, at the freeze; plans/BIAS_ENGINE_V2_SPEC.md §8): OFFICIAL days only (phase 'forward' on the stored V2
-// record; trial days get no file). Rows: the production V1 issue, V1 replay, V2 and the switch variants, under V1's frozen engine mapping, with each
-// driver's contribution in `inputs`. Horizons d21, n07, d5 and d20 (B0 d20 from js/biasScoreboardBaselinesD20.json, built on the laptop by
-// scripts/bias-scoreboard/b0.py --d20; without it d20 rows are not written and the status says so).
-const _bsBaselinesD20 = (() => { try { return JSON.parse(fs.readFileSync(new URL('./js/biasScoreboardBaselinesD20.json', import.meta.url), 'utf8')); } catch { return null; } })();
-async function _bsIssueEngineV2(date) {
-  const key = `${_BS_PREFIX}${date}_engine_v2.json`;
-  if (_bsDone.has(key)) return;
-  let rec = null, v1 = null;
-  try { const raw = await kv.get(_BEV2_KEY(date)); rec = raw ? JSON.parse(raw) : null; } catch { rec = null; }
-  if (!rec?.variants || rec.date !== date) return;                       // no stored V2 record yet: try again until 10:00
-  if (rec.phase !== 'forward') { _bsDone.add(key); return; }              // the technical trial never reaches the scoreboard (spec §6.3)
-  try { const raw = await kv.get(_BE_KEY(date)); v1 = raw ? JSON.parse(raw) : null; } catch { v1 = null; }
-  const base = await _r2GetJSON(`${_BS_PREFIX}${date}_base.json`).catch(() => null);
-  const insts = base ? Object.keys(base.anchors_0700 ?? {}) : Object.keys(_BS_INSTRUMENTS);
-  const sigma = base ? Object.fromEntries(base.forecasts.filter(f => f.model_id === 'B0').map(f => [f.inst, f.sigma_day])) : await _bsSigma(date);
-  const baselines = { ..._bsBaselines, version: `${_bsBaselines.version}+${_bsBaselinesD20?.version ?? 'no-d20'}`,
-    instruments: Object.fromEntries(Object.entries(_bsBaselines.instruments).map(([i, v]) => [i, { ...v, ...(_bsBaselinesD20?.instruments?.[i]?.d20 ? { d20: _bsBaselinesD20.instruments[i].d20 } : {}) }])) };
-  await _bsPutOnce(key, _bsIssue({ date, source: 'engine_v2', views: _bsBiasEngineV2(rec, v1, { knowableMs: Date.parse(rec.issuedAt ?? rec.asOf), insts }), baselines, sigma, insts, targets: [..._BS_TARGETS, 'd20'],
-    issuedAt: new Date().toISOString(), code: _bsCode(), externalStatus: { engine_v2: 'ok', phase: rec.phase, spec: rec.specVersion, config_hash: rec.configHash, snapshot_sha: rec.snapshot?.sha256 ?? null,
-      v1_issue: v1 ? 'ok' : 'missing', d20_baselines: _bsBaselinesD20?.version ?? 'missing: d20 rows not written' } }));
-}
 async function _bsIssueFundabias(date) {
   const key = `${_BS_PREFIX}${date}_fundabias.json`;
   if (_bsDone.has(key) || !_BS_FUNDABIAS_ON) return;
@@ -31883,7 +31863,6 @@ async function _biasScoreboardTick() {
     if (now >= _bsLondonMs(date, 16, 5) && now < _bsLondonMs(date, 20)) await _bsIssueMax(date);
     if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueEngine(date);
     if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueProcess(date);
-    if (now >= _bsLondonMs(date, 7) && now < _bsLondonMs(date, 10)) await _bsIssueEngineV2(date);
     if (now >= _bsLondonMs(date, 16, 5) && now < _bsLondonMs(date, 20)) await _bsIssueFundabias(date);
   }
   // resolve: issue records from the last ~15 days with an unresolved target
@@ -32280,108 +32259,20 @@ app.get('/api/bias-engine', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// ── Bias Engine V2, SHADOW (plans/BIAS_ENGINE_V2_SPEC.md v1.1; logic in js/biasEngineV2.js, pure) ───────────────────────────
-// V1 above is untouched and stays the production control. Each London weekday, after V1's stored issue exists and inside V1's window
-// (05:30-06:00), one snapshot is gathered: V1's own gather (_beGather, called, not changed) plus the extras V2 reads (the policy-rate table,
-// the raw futures strips with their 4-week prices, the 2y yields, the risk series, the scorecard's dimensions, the risk-gate result). All
-// twelve variants are built from that one snapshot and written once: KV bias_engine_v2_<date> (the record), bias_engine_v2_snap_<date> (the
-// snapshot, for exact replay) and bias_engine_v2_index. A missed window is a gap. Owner-only routes; nothing in production reads V2.
-// Phase: 'trial' until the frozen FORWARD_START (spec §6.4); trial days never reach the scoreboard.
-const _BEV2_KEY = date => `bias_engine_v2_${date}`, _BEV2_SNAP_KEY = date => `bias_engine_v2_snap_${date}`, _BEV2_INDEX_KV = 'bias_engine_v2_index';
-const _BEV2_GATE = (() => { try { return JSON.parse(fs.readFileSync(new URL('./js/biasEngineV2RiskGate.json', import.meta.url), 'utf8')); } catch (e) { return { pass: false, why: `no gate result (${e.message})` }; } })();
+// ── Bias Engine V2, STORED RECORDS ONLY (plans/BIAS_ENGINE_V2_SPEC.md v1.1) ───────────────────────────────────────────────────
+// V2 wrote one write-once record a weekday (KV bias_engine_v2_<date>, snapshot bias_engine_v2_snap_<date>, index bias_engine_v2_index)
+// until it was switched off on 2026-12-04 (owner: three biases is too many). Its engine and compute were deleted 2026-12-05; the routes
+// below read the stored days only (the V2 panel, the desk-anchor and H2H studies, the scoreboard's existing engine_v2 files).
+const _BEV2_KEY = date => `bias_engine_v2_${date}`, _BEV2_INDEX_KV = 'bias_engine_v2_index';
 async function _bev2LoadIndex() { try { const raw = await kv.get(_BEV2_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
-/** The V2 snapshot at `issueMs`: { v1: V1's inputs exactly as V1 gathers them, extra: what V2 adds }, and each source's status. */
-async function _bev2Snapshot(issueMs) {
-  const issueDate = _dpLondonDate(issueMs), status = {}, extra = {};
-  // V1's own gather, unchanged. One retry when a source came back partial or failed (2026-11-19 02:06: OANDA 504s and an empty rate_diff
-  // read blanked trend and rates), so a transient feed error does not decide a day's comparison.
-  let { inputs, status: v1Status } = await _beGather(issueMs);
-  const flaky = st => Object.values(st ?? {}).some(v => /^(partial|error)/.test(String(v)));
-  if (flaky(v1Status)) { await new Promise(r => setTimeout(r, 20_000)); const again = await _beGather(issueMs); if (!flaky(again.status) || Object.values(again.status).filter(v => /^(partial|error)/.test(String(v))).length < Object.values(v1Status).filter(v => /^(partial|error)/.test(String(v))).length) ({ inputs, status: v1Status } = again); v1Status = { ...v1Status, retried: true }; }
-  const step = async (name, fn) => { try { await fn(); status[name] = status[name] ?? 'ok'; } catch (e) { status[name] = `error: ${e.message}`; } };
-  const tail = (xs, n = 320) => (xs ?? []).filter(p => p && p.date < issueDate && Number.isFinite(p.value)).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-n);
-  await Promise.all([
-    step('policyRates', async () => { const pr = await _policyRatesNow(); extra.policyRates = { fetchedAt: pr.fetchedAt ?? new Date().toISOString(), rates: Object.fromEntries(Object.entries(pr.rates ?? {}).map(([c, v]) => [c, { rate: v.upper ?? v.rate, asOf: v.asOf ?? null, source: v.source ?? null }])) }; }),   // V2 is a registered, forward-scored engine: it keeps the Fed's upper bound it was specified on (the policy-rate table moved to the midpoint 2026-11-27); changing its input is an owner decision
-    step('futures', async () => {
-      const raw = await kv.get('cb_rate_futures_v1'); const p = raw ? JSON.parse(raw) : null, payload = p?.data ?? p;
-      if (!payload?.banks) { status.futures = 'no futures pull'; return; }
-      extra.futures = { asOf: payload.asOf ?? null, banks: Object.fromEntries(Object.entries(payload.banks).map(([c, b]) => [c, { kind: b.kind ?? null, source: b.source ?? null,
-        rungs: (b.rungs ?? []).map(r => ({ local: r.local ?? null, month: r.month ?? null, rate: r.rate, date: r.date ?? null, rate4wAgo: r.rate4wAgo ?? null, date4wAgo: r.date4wAgo ?? null })) }])) };
-      const has4w = Object.values(extra.futures.banks).some(b => b.rungs.some(r => Number.isFinite(r.rate4wAgo)));
-      if (!has4w) status.futures = 'ok, but no 4-week prices in the pull (the laptop script must push rate4wAgo): repricing falls back to the 2y proxy';
-    }),
-    step('y2', async () => { const y = await _y2Ensure(); extra.y2 = Object.fromEntries(Object.entries(y?.byCcy ?? {}).map(([c, v]) => [c, { points: tail(v.points, 60), source: v.source ?? null }])); }),
-    step('riskSeries', async () => {
-      let vix = [], v3 = [];
-      try { [vix, v3] = await Promise.all([_cboeCsv('VIX'), _cboeCsv('VIX3M')]); } catch (e) { vix = JSON.parse((await kv.get('fredhistory_series_vix')) || '[]'); v3 = JSON.parse((await kv.get('fredhistory_series_vix3m')) || '[]'); status.riskSeries = `VIX from the FRED cache (CBOE: ${e.message})`; }
-      const hy = JSON.parse((await kv.get('fredhistory_series_hy')) || '[]');
-      const spx = (await _dbpCandles('SPX500_USD', 'D', 360)).filter(b => b.complete).map(b => ({ date: _dpLondonDate(Date.parse(b.time) + 12 * 3600e3), value: b.close }));
-      extra.riskSeries = { vix: tail(vix), vix3m: tail(v3), hy: tail(hy), spx: tail(spx) };
-    }),
-    step('scorecard', async () => { const sc = await _buildMacroScorecard(); extra.scorecard = Object.fromEntries((sc.ranked ?? []).map(r => [r.ccy, { dims: r.dims ?? {}, asOf: r.asOf ?? {} }])); }),
-  ]);
-  extra.riskGate = { pass: _BEV2_GATE.pass === true, computedAt: _BEV2_GATE.computedAt ?? null, note: _BEV2_GATE.note ?? _BEV2_GATE.why ?? null };
-  return { snapshot: { v1: inputs, extra }, status: { v1: v1Status, v2: status } };
-}
-async function _bev2Compute(issueMs, v1Issue) {
-  const { snapshot, status } = await _bev2Snapshot(issueMs);
-  const rec = _bev2Build(snapshot, { v1Issue });
-  return { rec: { ...rec, issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null }, snapshot };
-}
-let _bev2Issuing = false;
-const _bev2Done = new Set();
-async function _biasEngineV2Tick() {
-  const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 5, 30) || now >= _bsLondonMs(date, 6) || _bev2Done.has(date) || _bev2Issuing) return;
-  _bev2Issuing = true;
-  try {
-    if (await kv.get(_BEV2_KEY(date))) { _bev2Done.add(date); return; }      // write-once
-    const v1raw = await kv.get(_BE_KEY(date)).catch(() => null), v1Issue = v1raw ? JSON.parse(v1raw) : null;
-    if (!v1Issue?.markets) return;                                          // V1's issue first (the control of record): try again next tick
-    const { rec, snapshot } = await _bev2Compute(now, v1Issue);
-    if (Date.now() >= _bsLondonMs(date, 6)) { console.warn(`[bias-engine-v2] ${date}: finished after 06:00, not stored`); return; }
-    await kv.put(_BEV2_SNAP_KEY(date), _bev2Canon(snapshot));
-    await kv.put(_BEV2_KEY(date), JSON.stringify(rec));
-    const idx = (await _bev2LoadIndex()).filter(r => r.date !== date);
-    idx.push({ date, asOf: rec.asOf, issuedAt: rec.issuedAt, phase: rec.phase, configHash: rec.configHash, snapshotSha: rec.snapshot.sha256, identity: rec.dataIdentity?.labelAgreement ?? null,
-      riskGate: rec.riskGate.pass, v2: Object.fromEntries(Object.entries(rec.variants.v2.markets).map(([m, v]) => [m, v.dir])) });
-    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
-    await kv.put(_BEV2_INDEX_KV, JSON.stringify(idx.slice(-500)));
-    _bev2Done.add(date);
-    console.log(`[bias-engine-v2] ${date} ${rec.phase} issue at ${rec.issuedAt}; v1r vs V1 labels ${rec.dataIdentity?.labelAgreement ?? '?'}; risk gate ${rec.riskGate.pass ? 'pass' : 'fail (F4 off)'}`);
-  } finally { _bev2Issuing = false; }
-}
-svcInterval('biasEngineV2', () => _biasEngineV2Tick().catch(e => console.error('[bias-engine-v2]', e.message)), 2 * 60_000);
 // ── Bias Engine through the day (owner 2026-11-23; js/biasIntraday.js) ──────────────────────────────────────────────────────────────
-// The morning issue stays the record. Hourly 07:00-21:00 London (weekdays) the same shadow machinery re-runs on fresh data (V1's logic
-// = "v1r", and V2) and a compact copy is written once per slot into KV bias_engine_v2_intraday_<date>. A missed window is a gap, never
-// back-filled. Nothing in production reads it. GET /api/bias-engine-v2/intraday?date=D serves the morning issue, the slots, each market's
+// Until 2026-12-04 the V2 machinery re-ran hourly 07:00-21:00 London and wrote a compact copy per slot into KV
+// bias_engine_v2_intraday_<date> (removed 2026-12-05 with the V2 compute; the stored days stay readable). Nothing in production reads it. GET /api/bias-engine-v2/intraday?date=D serves the morning issue, the slots, each market's
 // calls in time order with the time of every change of direction, and the day's schedule. Owner only (not in the desk login's routes).
 const _BEVI_KEY = date => `bias_engine_v2_intraday_${date}`;
 const _BEVI_DKEY = (date, slot) => `bias_engine_v2_intraday_${date}_${slot.replace(':', '')}`;   // the drivers behind each call (js/biasIntraday.js detail)
 const _FBI_KEY = date => `fundabias_log_intraday_${date}`;   // FundaBias readings logged through the day with their published time (not scored)
 const _BEVI_ALIAS = { XAUUSD: 'GOLD', XAU: 'GOLD', NAS100: 'NQ', NAS100USD: 'NQ', US100: 'NQ', USTEC: 'NQ', SPX: 'SPX500', US500: 'SPX500', SPX500USD: 'SPX500', DJI: 'US30', DOW: 'US30', GER40: 'DE30', DE40: 'DE30', DAX: 'DE30', XAGUSD: 'SILVER', USOIL: 'WTI', WTICOUSD: 'WTI', UK100: 'UK100', FTSE: 'UK100', XCUUSD: 'COPPER', COPPER: 'COPPER' };
-let _bevIBusy = false;
-async function _bevIntradayTick() {
-  const now = Date.now(), date = _dpLondonDate(now);
-  if (!_bsIsWeekday(date) || _bevIBusy) return;
-  const BI = await import('./js/biasIntraday.js'), slot = BI.dueSlot(now, date, _bsLondonMs);
-  if (!slot) return;
-  _bevIBusy = true;
-  try {
-    const raw = await kv.get(_BEVI_KEY(date)).catch(() => null), day = raw ? JSON.parse(raw) : { date, slots: {} };
-    if (day.slots?.[slot]) return;                                           // write-once per slot
-    const v1raw = await kv.get(_BE_KEY(date)).catch(() => null);
-    const { rec } = await _bev2Compute(Date.now(), v1raw ? JSON.parse(v1raw) : null);
-    const [h, m] = slot.split(':').map(Number);
-    if (Date.now() >= _bsLondonMs(date, h, m) + BI.WINDOW_MS) { console.warn(`[bias-intraday] ${date} ${slot}: finished after its window, not stored`); return; }
-    const fresh = await kv.get(_BEVI_KEY(date)).catch(() => null), cur = fresh ? JSON.parse(fresh) : day;
-    cur.slots = { ...(cur.slots ?? {}), [slot]: { at: rec.issuedAt, ...BI.compact(rec) } };
-    await kv.put(_BEVI_KEY(date), JSON.stringify(cur), { expirationTtl: 120 * 86400 });
-    await kv.put(_BEVI_DKEY(date, slot), JSON.stringify(BI.detail(rec)), { expirationTtl: 120 * 86400 }).catch(e => console.warn('[bias-intraday] detail', e.message));
-    console.log(`[bias-intraday] ${date} ${slot} stored`);
-  } finally { _bevIBusy = false; }
-}
 // POST /api/fundabias-log/intraday { market, dir, score10, at: 'HH:MM' London as published, note? }  or { market, undo: true } (removes that
 // market's last row today). Owner only, today's London date only. Several rows per market per day: FundaBias re-issues through the day.
 // Shown on the Through the day view beside the engines' calls; NOT scored (the scored FundaBias record stays the once-a-day log above).
@@ -32438,10 +32329,7 @@ async function _bevFastTick() {
     console.log(`[bias-fast] ${date} ${slot} stored (${Object.values(calls).filter(c => c.dir != null).length} markets)`);
   } finally { _bevFBusy = false; }
 }
-svcInterval('biasEngineIntraday', () => Promise.all([
-  _bevIntradayTick().catch(e => console.error('[bias-intraday]', e.message)),
-  _bevFastTick().catch(e => console.error('[bias-fast]', e.message)),
-]), 2 * 60_000);
+svcInterval('biasEngineIntraday', () => _bevFastTick().catch(e => console.error('[bias-fast]', e.message)), 2 * 60_000);   // the fast layer only since 2026-12-05 (the V2 hourly re-run was removed)
 app.get('/api/bias-engine-v2/intraday', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -32468,26 +32356,17 @@ app.get('/api/bias-engine-v2/intraday', async (req, res) => {
 const _bev2Slim = m => (m ? { dir: m.dir, score: m.score, strength: m.strength, coverage: m.coverage, dataQuality: m.dataQuality, agreement: m.agreement, support: m.support, confidence: m.confidence } : null);
 // GET /api/bias-engine-v2                 today's stored V2 record (variants v2 and v1r only unless ?variant=all), or 404 before the issue
 // GET /api/bias-engine-v2?date=D          a stored day;  ?variant=<id>|all;  ?market=X one market from each served variant;  ?index=1 the index
-// GET /api/bias-engine-v2?live=1          computed now from a fresh snapshot (not stored, not scored), for checking the machinery
+// GET /api/bias-engine-v2?live=1          410: the live compute was removed 2026-12-05
 // Owner only (not in the desk login's route list, js/deskAccess.js).
-let _bev2Live = { at: 0, rec: null };
 app.get('/api/bias-engine-v2', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    if (req.query.index === '1') return res.json({ ok: true, version: _BEV2_VERSION, spec: _BEV2_SPEC, configHash: _BEV2_CONFIG_HASH, forwardStart: _BEV2_CONFIG.FORWARD_START, index: await _bev2LoadIndex() });
+    if (req.query.index === '1') return res.json({ ok: true, version: _BEV2_META.version, spec: _BEV2_META.spec, configHash: _BEV2_META.configHash, forwardStart: _BEV2_META.forwardStart, index: await _bev2LoadIndex() });
     const today = _dpLondonDate(Date.now()), qd = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : today;
-    let rec = null;
-    if (req.query.live === '1') {
-      if (!_bev2Live.rec || Date.now() - _bev2Live.at > 10 * 60_000) {
-        const v1raw = await kv.get(_BE_KEY(today)).catch(() => null);
-        _bev2Live = { at: Date.now(), rec: { ...(await _bev2Compute(Date.now(), v1raw ? JSON.parse(v1raw) : null)).rec, live: true } };
-      }
-      rec = _bev2Live.rec;
-    } else {
-      const raw = await kv.get(_BEV2_KEY(qd)).catch(() => null);
-      if (!raw) return res.status(404).json({ ok: false, error: `no stored V2 record for ${qd} (written 05:30-06:00 London on weekdays after V1's issue; never back-issued). ?live=1 computes one now.` });
-      rec = JSON.parse(raw);
-    }
+    if (req.query.live === '1') return res.status(410).json({ ok: false, error: 'V2 live compute removed 2026-12-05 (V2 off since 2026-12-04); stored days stay readable with ?date=' });
+    const raw = await kv.get(_BEV2_KEY(qd)).catch(() => null);
+    if (!raw) return res.status(404).json({ ok: false, error: `no stored V2 record for ${qd} (V2 wrote weekdays 05:30-06:00 London until 2026-12-04; never back-issued)` });
+    const rec = JSON.parse(raw);
     const want = req.query.variant === 'all' ? Object.keys(rec.variants) : String(req.query.variant ?? 'v2,v1r').split(',').filter(v => rec.variants[v]);
     const variants = Object.fromEntries(want.map(v => [v, rec.variants[v]]));
     if (req.query.market) {
@@ -32517,10 +32396,10 @@ app.get('/api/bias-engine-v2/compare', async (req, res) => {
         missing: (v2.missing ?? []).map(x => ({ key: x.key, leg: x.leg ?? null, why: x.why })), pairFeatures: v2.pairFeatures ?? null };
     });
     const idx = await _bev2LoadIndex();
-    res.json({ ok: true, date: qd, phase: rec.phase, version: rec.version, spec: rec.specVersion, configHash: rec.configHash, forwardStart: _BEV2_CONFIG.FORWARD_START,
+    res.json({ ok: true, date: qd, phase: rec.phase, version: rec.version, spec: rec.specVersion, configHash: rec.configHash, forwardStart: _BEV2_META.forwardStart,
       dataIdentity: rec.dataIdentity, riskGate: rec.riskGate, riskFactor: V.v2.riskFactorContext ?? null, inputsStatus: rec.inputsStatus, markets,
       record: { officialDays: idx.filter(r => r.phase === 'forward').length, trialDays: idx.filter(r => r.phase === 'trial').length,
-        note: _BEV2_CONFIG.FORWARD_START ? `official record from ${_BEV2_CONFIG.FORWARD_START}` : 'technical trial: no official record yet (the forward start is set by the freeze, spec §6.4); trial days never count' } });
+        note: _BEV2_META.forwardStart ? `official record from ${_BEV2_META.forwardStart}` : 'technical trial: no official record yet (the forward start is set by the freeze, spec §6.4); trial days never count' } });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 

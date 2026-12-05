@@ -3,12 +3,13 @@
  * day and what time it shifted?"). The engine issues once, 05:30-06:00 London, and that issue stays the record of the day.
  * This adds hourly re-runs of the same shadow machinery (V1's logic on fresh data, "v1r", and V2), stored write-once per
  * slot beside the morning issue, never editing it, never read by anything in production. Pure: no fetch, no KV.
- * Server: server.js `_bevIntradayTick` and GET /api/bias-engine-v2/intraday. View: js/terminal/biasEngineV2View.js.
+ * Server: GET /api/bias-engine-v2/intraday (stored days) and the fast layer's slot clock (`_bevFastTick`). The V2 hourly re-run
+ * that wrote the slots was deleted 2026-12-05 with the V2 engine. View: js/terminal/biasEngineV2View.js.
  * Tested by js/biasIntraday.test.mjs.
  *
  *   SLOTS                     the London times re-run (07:00 to 21:00, hourly)
  *   dueSlot(nowMs, londonMs)  the slot whose [slot, slot + 30 min) window contains now, or null
- *   compact(rec)              a V2 record (js/biasEngineV2.js buildV2Record) -> { v1r: {m: [dir, score, strength]}, v2: {...} }
+ *   compact(rec)              a stored V2 record (built by the deleted js/biasEngineV2.js) -> { v1r: {m: [dir, score, strength]}, v2: {...} }
  *   timeline(day)             per market and engine: the calls in time order and each change of direction, with its time
  */
 

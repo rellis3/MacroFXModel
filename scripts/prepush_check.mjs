@@ -31,8 +31,8 @@ const GUARDS = [
   'js/deskAccess.test.mjs', 'js/storeRegistry.test.mjs', 'js/deskSnapshot.test.mjs',
   'js/newsletterTermV2.test.mjs', 'js/newsletterTerminal.test.mjs', 'js/newsletterPicto.test.mjs',
   // 2026-11-24: of the last 100 Tests runs 43 were red, and the only causes were these registration guards (a file that mentions Bias Engine V2 outside its allowed list, desk-terminal.html out of step with
-  // js/scoreDisplay.js, a new page missing from the Info map, a new terminal route missing from the snapshot): add the two that were not listed here. biasEngineV2 is the slow one (~40 s).
-  'js/scoreDisplay.test.mjs', 'js/biasEngineV2.test.mjs',
+  // js/scoreDisplay.js, a new page missing from the Info map, a new terminal route missing from the snapshot): add the two that were not listed here.
+  'js/scoreDisplay.test.mjs',   // js/biasEngineV2.test.mjs went with V2 (deleted 2026-12-05)
 ];
 
 let failed = 0;
