@@ -24642,7 +24642,7 @@ app.post('/api/econ-surprise/fred-recheck', (req, res) => {
 });
 // THE US JOBS GAP (2026-12-05): payrolls, unemployment and hourly earnings had no rows from 2025-04 to 2026-09 (their consensus comes from the
 // ForexFactory week, not captured then). Nasdaq's daily lists carry actual and consensus; js/nasdaqReleases.js usJobsRows names them as
-// ForexFactory does so they join the same series. A row is added only where the store has none for that release (same series within 10 min).
+// ForexFactory does so they join the same series. A row is added only where the store has none for that release (same series within 36 h) and it has a consensus.
 let _usJobsGap = { running: false, last: null };
 async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = false, resume = null } = {}) {
   const job = _usJobsGap = { running: true, last: resume?.last ?? { startedAt: new Date().toISOString(), from, to, dry, fetched: 0, failed: 0, found: [] } };
@@ -24661,7 +24661,9 @@ async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = fal
     }
     const stored = await _readSurpriseStore({ raw: true });
     const sk = r => `${String(r.country).toUpperCase()}|${String(r.event ?? '').trim().toLowerCase()}`;
-    const fresh = rows.filter(r => !stored.some(x => sk(x) === sk(r) && Math.abs(Number(x.ms) - r.ms) <= 10 * 60_000))
+    // 36 h, not 10 min: the ForexFactory archive's rows for the same release can sit the evening before (data-rules fault #27), and a row
+    // without a consensus carries no surprise (the delayed October 2025 payrolls printed inside the 2025-12-16 report)
+    const fresh = rows.filter(r => r.estimate != null && !stored.some(x => sk(x) === sk(r) && Math.abs(Number(x.ms) - r.ms) <= 36 * 3600e3))
       .filter((r, i, a) => a.findIndex(y => sk(y) === sk(r) && y.ms === r.ms) === i);
     job.last.found = fresh.map(r => `${r.time.slice(0, 16)} ${r.event} ${r.actual} vs ${r.estimate ?? '-'}`);
     if (!dry && fresh.length) {
