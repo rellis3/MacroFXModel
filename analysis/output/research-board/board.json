@@ -1960,7 +1960,7 @@
   {
    "id": "vts-idx-calm",
    "programme": "Vol term structure",
-   "column": "parked",
+   "column": "idea",
    "verdict": "",
    "title": "US indices: calm-day widening on the QLIKE base",
    "theory": "US2000, NQ, SPX500, DOW still beat the QLIKE HL p50 on 58-64% of calm days; a removable layer for those four fixes it.",
@@ -1973,7 +1973,7 @@
     }
    ],
    "outcome": "-",
-   "next": "Parked: a fix to one corner of the base, not a C.OG question. Reopen after his core items.",
+   "next": "Back in the queue (5 Dec): this IS C.OG's own rule (snippet 15: residuals not around 0 -> targeted recalibration). Daily QLIKE scatter: 34 of 34 instruments centred within 5% overall, but on calm days US indices run 6-10% above the p50 (DOW +9.5, US2000 +6.9, SPX +6.0, NQ +5.3; futures similar) and gold +4.8. Small layer after L1.",
    "from": "vts-qbase",
    "links": [],
    "log": [
@@ -1984,6 +1984,10 @@
     [
      "2026-12-05",
      "Owner: are we drifting from C.OG? Parked: Parked: a fix to one corner of the base, not a C.OG question. Reopen after his core items."
+    ],
+    [
+     "2026-12-05",
+     "Un-parked: it is his residual-recalibration step, not noise."
     ]
    ]
   },
@@ -2148,7 +2152,7 @@
       "q": "Residuals on a scatter plot around 0?",
       "said": "DM 2026-12-03",
       "status": "done",
-      "answer": "Scatter on the vol page, default now the QLIKE lines rebuilt every day (CFD and futures), with Forecast and the old yearly copy as switches. Daily QLIKE: calm-day medians near 0 (gold CFD 54.6% beyond p50 vs Forecast 64.6%); Forecast lines too narrow on calm days.",
+      "answer": "Yes on the daily QLIKE lines: median residual over 34 CFDs is -0.4% calm / -0.4% normal / +0.3% high, all 34 within 5% overall (the old Forecast lines: +4.8% calm, -5.3% high, i.e. too narrow when quiet, too wide when busy). Futures the same. One tilt left: US indices on calm days run 6-10% above the p50 (gold +5%): the targeted recalibration card vts-idx-calm.",
       "where": "vol-term-structure.html#r1scatter",
       "card": "vts-q3"
      },
