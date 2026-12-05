@@ -19,6 +19,7 @@
  *   startVolForecastScheduler() — call once at server boot
  */
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import * as kv from '../kv.js';
 import { computeForecast, computeForecastFromRV, detectNewsMultiplier, detectEventTagFor } from './volForecast.js';
 import { fetchWeekEvents as _fetchWeekEvents } from './econCalendar.js';
@@ -203,7 +204,7 @@ function _oandaBase() {
 async function fetchOHLCOanda(instrument) {
   const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
             + `?granularity=D&count=${OANDA_BAR_COUNT}&price=M`;
-  const res = await fetch(url, {
+  const res = await oandaRead(url, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
     signal:  AbortSignal.timeout(20_000),
   });
@@ -282,7 +283,7 @@ async function fetchM15Batched(instrument, fromIso) {
   while (new Date(cursor).getTime() < toMs) {
     const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
               + `?granularity=${M15_GRAN}&from=${encodeURIComponent(cursor)}&count=5000&price=M`;
-    const res = await fetch(url, {
+    const res = await oandaRead(url, {
       headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
       signal:  AbortSignal.timeout(30_000),
     });
@@ -710,7 +711,7 @@ async function fetchMidnightAnchoredBar(instrument, window = null) {
   const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
             + `?granularity=H1&from=${encodeURIComponent(midnight.toISOString())}&price=M`
             + (window?.toSec ? `&to=${encodeURIComponent(new Date(window.toSec * 1000).toISOString())}` : '');
-  const res = await fetch(url, {
+  const res = await oandaRead(url, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
     signal:  AbortSignal.timeout(15_000),
   });

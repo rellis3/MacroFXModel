@@ -6,6 +6,7 @@
 // days live in process memory and rebuild after a redeploy. The live ladder is never modified.
 //
 //   GET /api/stress-shadow   today's conditions + shadow factors, and the forward scorecard since RULE.start
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import { RULE, inputsAsOf, conditions, isMonthEnd, factorFor, shadowLadder, scoreRow, scorecard } from './stressShadowCore.js';
 import { classOf } from './drawdownShadowCore.js';
 import { auditUsable } from './harShadowCore.js';
@@ -28,7 +29,7 @@ const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'htt
 async function spxDaily() {
   if (!process.env.OANDA_KEY) throw new Error('no OANDA_KEY');
   const url = `${oandaBase()}/v3/instruments/SPX500_USD/candles?granularity=D&price=M&count=150`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+  const res = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`OANDA D SPX500 HTTP ${res.status}`);
   // OANDA stamps a daily candle at its open; it closes one day later
   return ((await res.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000) + 86400, c: +c.mid.c }));

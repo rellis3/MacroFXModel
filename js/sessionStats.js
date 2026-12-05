@@ -10,6 +10,7 @@
  * the vol-forecast scheduler already uses.
  */
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import fs   from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -85,7 +86,7 @@ async function _fetchChunk(instrument, fromDate) {
 
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const res = await fetch(url.toString(), {
+      const res = await oandaRead(url.toString(), {
         headers: { Authorization: `Bearer ${_oandaKey()}` },
         signal:  AbortSignal.timeout(30_000),
       });

@@ -48,6 +48,7 @@ import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/ma
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
+import { oandaRead as _coreOandaRead, transportStats as _coreOandaStats } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
 import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
@@ -1578,7 +1579,7 @@ async function fetchAllPrices(pairs) {
   if (process.env.OANDA_ACCOUNT_ID) {
     try {
       const instruments = pairs.map(s => s.replace('/', '_')).join('%2C');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${instruments}`,
         { headers: auth, signal: AbortSignal.timeout(8_000) }
       );
@@ -1613,7 +1614,7 @@ async function fetchAllPrices(pairs) {
 async function fetchPriceFallback(sym, base, auth, now) {
   try {
     const instrument = sym.replace('/', '_');
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?count=2&granularity=M1&price=M`,
       { headers: auth, signal: AbortSignal.timeout(8_000) }
     );
@@ -1645,7 +1646,7 @@ async function tickPrice(displaySym, oandaSym) {
   const auth = { Authorization: `Bearer ${process.env.OANDA_KEY}` };
   try {
     if (process.env.OANDA_ACCOUNT_ID) {
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oandaSym)}`,
         { headers: auth, signal: AbortSignal.timeout(6_000) });
       if (r.ok) {
@@ -1673,7 +1674,7 @@ async function fetchDailyCandles(sym, count = 60) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` } }
     );
@@ -1689,7 +1690,7 @@ async function fetchHMMBars(sym, count = 300) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M1&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
     );
@@ -1999,7 +2000,7 @@ async function fetchH4BarsShort(sym) {
   const base = (process.env.OANDA_ENV || 'live') === 'practice'
     ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=H4&price=M&count=${BETA_BAR_COUNT}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) }
     );
@@ -4602,7 +4603,7 @@ const _scM30Cache = new Map();   // name -> { at, bars }
 async function _scCandles(sym, gran, params) {
   if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
   const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${gran}&price=M&${params}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${gran}&price=M&${params}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`OANDA ${sym} ${gran} HTTP ${r.status}`);
   return ((await r.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ time: Date.parse(c.time), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
 }
@@ -8155,7 +8156,7 @@ app.get('/api/desk-bars', async (req, res) => {
     if (!job) {
       job = (async () => {
         const url = _dbCandlesUrl(_oandaBaseMe(), sym, tf, days);
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
+        const r = await _coreOandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
         if (!r.ok) throw new Error(`OANDA ${sym} ${tf.gran} HTTP ${r.status}`);
         const now = Date.now(), bars = _dbShape((await r.json()).candles, now, days), d = _dbDescribe(bars, tf, now);
         return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
@@ -9665,7 +9666,7 @@ let _swCache = null, _swBusy = null;
 async function _swFetchH1(sym, fromMs) {
   const base = _oandaBaseMe(), out = [];
   for (let from = fromMs, pages = 0; pages < 6; pages++) {
-    const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
+    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) throw new Error(`OANDA H1 ${r.status}`);
     const cs = ((await r.json()).candles ?? []).filter(c => c.mid);
@@ -10319,14 +10320,14 @@ const _DOF_INST = [
 const _DOF_BT_KEY = { XAU_USD: 'gold', NAS100_USD: 'nq', EUR_USD: 'eurusd' };
 let _dof = { loaded: false, rows: new Map(), lastTick: 0, error: null, running: false, lastWrite: 0, dirty: false, adr: new Map(), bars: new Map() };
 async function _dofCandles(inst, fromMs, count, price = 'BA') {
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=${price}&from=${encodeURIComponent(new Date(fromMs).toISOString())}&count=${count}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=${price}&from=${encodeURIComponent(new Date(fromMs).toISOString())}&count=${count}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
   return (await r.json()).candles ?? [];
 }
 // the last `count` bars that traded before `toMs` (whatever the clock: before a Sunday open these are Friday's)
 async function _dofCandlesBefore(inst, toMs, count) {
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=BA&to=${encodeURIComponent(new Date(toMs).toISOString())}&count=${count}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=BA&to=${encodeURIComponent(new Date(toMs).toISOString())}&count=${count}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
   return (await r.json()).candles ?? [];
@@ -10335,7 +10336,7 @@ async function _dofCandlesBefore(inst, toMs, count) {
 async function _dofAdr(inst, anchorMs) {
   const key = `${inst}|${anchorMs}`, hit = _dof.adr.get(key);
   if (hit != null) return hit;
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=D&price=M&count=40&to=${encodeURIComponent(new Date(anchorMs).toISOString())}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=D&price=M&count=40&to=${encodeURIComponent(new Date(anchorMs).toISOString())}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA D ${inst} ${r.status}`);
   const d = ((await r.json()).candles ?? []).filter(c => c.mid && c.complete !== false && Date.parse(c.time) < anchorMs - 3600e3);
@@ -12725,7 +12726,7 @@ async function _serverSnapshotFor(name, sym) {
   let price = null;
   try {
     const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const r = await fetch(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(sym)}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8000) });
+    const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(sym)}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8000) });
     if (r.ok) { const d = await r.json(); const p = d.prices?.[0]; if (p?.asks?.[0] && p?.bids?.[0]) price = (+p.asks[0].price + +p.bids[0].price) / 2; }
   } catch {}
   const snap = {
@@ -15741,7 +15742,7 @@ const _tapeCache = new Map();
 async function _fetchOandaCandles(instrument, gran, count) {
   const base = _oandaBaseMe();
   const align = gran === 'D' ? '&alignmentTimezone=Europe%2FLondon&dailyAlignment=0' : '';
-  const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`,
+  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) });
   if (!r.ok) throw new Error(`OANDA ${gran} ${r.status}`);
   return ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({
@@ -16196,7 +16197,7 @@ app.get('/api/oi-reachability', async (req, res) => {
 
     const base = (process.env.OANDA_ENV || 'live') === 'practice'
       ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const cr = await fetch(
+    const cr = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!cr.ok) return res.json({ ok: false, error: `OANDA ${cr.status}` });
@@ -16356,7 +16357,7 @@ app.get('/api/futures-quote', async (req, res) => {
     if (!oSym || !process.env.OANDA_KEY || !process.env.OANDA_ACCOUNT_ID) return null;
     try {
       const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-      const r = await fetch(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oSym)}`,
+      const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oSym)}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
       if (!r.ok) return null;
       const d = await r.json(); const p = d.prices?.[0];
@@ -16372,7 +16373,7 @@ app.get('/api/futures-quote', async (req, res) => {
     try {
       const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
       const from = new Date((tSec - 120) * 1000).toISOString();
-      const r = await fetch(`${oB}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=M1&price=M&count=5&from=${encodeURIComponent(from)}`,
+      const r = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=M1&price=M&count=5&from=${encodeURIComponent(from)}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
       if (!r.ok) return null;
       const c = ((await r.json()).candles || []).find(c => c?.mid?.c && Math.abs(Date.parse(c.time) / 1000 - tSec) < 1);
@@ -22969,6 +22970,8 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats() }); });
+// the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.
+app.get('/api/core/oanda-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreOandaStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23531,7 +23534,7 @@ async function _fetchSpreads(symbols) {
   }
   const base = (process.env.OANDA_ENV || 'live') === 'practice'
     ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await fetch(
+  const r = await _coreOandaRead(
     `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${symbols.map(encodeURIComponent).join('%2C')}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) }
   );
@@ -27949,7 +27952,7 @@ async function _oiM5Bars(osym) {
   const c = _oiTouchBars[osym]; if (c && Date.now() - c.at < 5 * 60_000) return c.bars;
   if (!process.env.OANDA_KEY) return null;
   const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+  const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!cr.ok) return null;
   const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid)
@@ -30862,7 +30865,7 @@ app.get('/api/oi-today', async (req, res) => {
       const osym = OA[pair];
       if (!osym || !process.env.OANDA_KEY || !levels.length) return null;
       try {
-        const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+        const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
           { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
         if (!cr.ok) return null;
         const cj = await cr.json();
@@ -31055,7 +31058,7 @@ async function _cboeCfdOffset(pair, asOfMs, indexSpot) {
   const refMs = _cashRefTime(asOfMs) === asOfMs ? asOfMs : _cashRefTime(asOfMs) - 1000;
   try {
     const from = new Date(Math.floor(refMs / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (r.ok) {
       const j = await r.json();
@@ -31377,7 +31380,7 @@ const _HS_CME_NOTE = 'Built from CME listed options only: for currencies most de
 let _hsSummary = { at: 0, v: null };
 async function _oandaM1(pair, query) {
   if (!process.env.OANDA_KEY) return [];
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&${query}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&${query}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
   if (!r.ok) return [];
   return ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }));
@@ -31563,7 +31566,7 @@ const _dlDone = new Set();        // issue dates / outcome keys already written 
 async function _dlCloses() {
   const out = {};
   for (const [inst, pair] of Object.entries(_DL_INSTRUMENTS)) {
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=D&price=M&count=320`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=D&price=M&count=320`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
     if (!r.ok) throw new Error(`${pair} daily candles ${r.status}`);
     out[inst] = _dlClosesFromCandles((await r.json()).candles);
@@ -31722,7 +31725,7 @@ async function _bsSigma(date) {
   const out = {};
   await Promise.all(Object.entries(_BS_INSTRUMENTS).map(async ([inst, sym]) => {
     try {
-      const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=D&price=M&count=90`,
+      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=D&price=M&count=90`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
       if (r.ok) out[inst] = _bsSigmaDay(_dlClosesFromCandles((await r.json()).candles), date);
     } catch { out[inst] = null; }
@@ -31748,7 +31751,7 @@ async function _bsIssueBase(date) {
   const h1 = {};
   await Promise.all(insts.map(async inst => {
     try {
-      const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(_BS_INSTRUMENTS[inst])}/candles?granularity=H1&price=M&count=400&to=${encodeURIComponent(new Date(at).toISOString())}`,
+      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(_BS_INSTRUMENTS[inst])}/candles?granularity=H1&price=M&count=400&to=${encodeURIComponent(new Date(at).toISOString())}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       h1[inst] = ((await r.json()).candles ?? []).filter(k => k.complete && k.mid).map(k => ({ t: Math.floor(Date.parse(k.time) / 1000), c: +k.mid.c }));
@@ -32724,7 +32727,7 @@ let _dbpH2H = { at: 0, key: '', body: null, p: null };
 async function _dbpM5(inst, fromMs, toMs) {
   const out = [];
   for (let from = fromMs, k = 0; from < toMs && k < 60; k++) {
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) throw new Error(`OANDA ${inst} M5 ${r.status}`);
     const cs = ((await r.json()).candles ?? []).filter(c => c.complete && c.mid);
@@ -33696,7 +33699,7 @@ app.get('/api/vol-forecast/persist-ladder/json', async (_req, res) => {
 const _FCARD_KEY = 'forecast_scorecard_v1';
 async function _fcardH1(oandaInstrument) {
   const instrument = _liqGateOandaSym(oandaInstrument);
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=170&price=M`, {
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=170&price=M`, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000),
   });
   if (!r.ok) throw new Error(`OANDA ${r.status}`);
@@ -33786,7 +33789,7 @@ async function _sjBars(cfg) {
   const inst = _liqGateOandaSym(cfg.oandaInstrument);
   const hit = _sjBarCache.get(inst);
   if (hit && Date.now() - hit.at < 60_000) return hit.bars;
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&count=320&price=M`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&count=320&price=M`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`OANDA ${r.status}`);
   const bars = ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000),
@@ -34425,7 +34428,7 @@ app.get('/api/oi-tiers/export', async (req, res) => {
       const fk = (() => { try { return _forecastKeyForPair(k); } catch { return null; } })();
       const fc = fk && forecastState.latest?.instruments?.[fk];
       if (!inst || !osym || !fc?.ladder || !process.env.OANDA_KEY) return;
-      const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
+      const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
       if (!cr.ok) return;
       const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid).map(c => ({ time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
       let open = null;     // London-midnight open = the ladder's anchor
@@ -34558,7 +34561,7 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
           if (!osym || !inst) return null;
           const levels = (oiStoreToLevels(inst) || []).filter(l => Number.isFinite(l?.price) && l.price > 0);
           if (!levels.length) return null;
-          const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+          const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
             { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
           if (!cr.ok) return null;
           const cj = await cr.json();
@@ -36227,7 +36230,7 @@ async function computeDailyBrief() {
     const oBase = (process.env.OANDA_ENV || 'live') === 'practice'
       ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
     const fetchPrices = async syms => {
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${oBase}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(syms.join(','))}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -38991,7 +38994,7 @@ const _llLayer = _mountLiveLayer(app, {
   pricing: async list => {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
     if (!process.env.OANDA_ACCOUNT_ID) throw new Error('OANDA_ACCOUNT_ID not configured');
-    const r = await fetch(`${_oandaBaseMe()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${list.map(encodeURIComponent).join('%2C')}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${list.map(encodeURIComponent).join('%2C')}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (!r.ok) throw new Error(`OANDA pricing ${r.status}`);
     return r.json();
   },
@@ -40968,7 +40971,7 @@ let _hmmHourlyRunning = false, _hmmHourlyStore = null;
 async function _fetchHourlyCandles(sym, count) {
   const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'))}/candles?granularity=H1&count=${count}&price=M`,
+    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'))}/candles?granularity=H1&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return null;
     const d = await r.json();
@@ -46210,7 +46213,7 @@ async function fetchDailyOHLC(sym, count = 70) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
     );
@@ -48675,7 +48678,7 @@ async function _oandaMidAt(inst, ms) {
   let px = null;
   try {
     const from = new Date(Math.floor(ms / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (r.ok) {
       const bars = ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c }));
@@ -49382,7 +49385,7 @@ async function runHMM1hV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=200&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -49410,7 +49413,7 @@ async function runHMM30mV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M30&count=500&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -49438,7 +49441,7 @@ async function runHMM2hV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H2&count=200&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
