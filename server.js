@@ -41104,7 +41104,7 @@ app.get('/api/jobs-read', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     await _lsrEnsureLog();
-    const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(24, Math.max(1, parseInt(req.query.n) || 6));
+    const rows = _jobsRows(await _lsrStore(), _lsr0.log), n = Math.min(120, Math.max(1, parseInt(req.query.n) || 6));
     const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
     const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
     const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)

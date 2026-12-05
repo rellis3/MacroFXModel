@@ -9,7 +9,11 @@ const rows = [mk(0, 0.1, -0.4), mk(1, 0.2, -0.3), mk(2, -0.1, 0.2), mk(3, -0.1, 
 t('families need the event and the country', () => {
   assert.equal(familyOf('Core CPI m/m', 'US'), 'CPI'); assert.equal(familyOf('CPI y/y', 'GB'), null);
   assert.equal(familyOf('Non-Farm Employment Change', 'United States'), 'NFP'); assert.equal(familyOf('ECB Main Refinancing Rate', 'EU'), 'ECB');
-  assert.equal(familyOf('Official Bank Rate', 'GB'), 'BOE'); assert.equal(familyOf('Employment Change', 'NZ'), null);
+  assert.equal(familyOf('Official Bank Rate', 'GB'), 'BOE'); assert.equal(familyOf('Employment Change', 'NZ'), 'NZJOBS');
+  // the jobs reports (2026-12-05): one headline row each, higher = stronger; the other rows of the report have no family
+  assert.equal(familyOf('Employment Change', 'Canada'), 'CAJOBS'); assert.equal(familyOf('Employment Change', 'AU'), 'AUJOBS'); assert.equal(familyOf('Employment Change q/q', 'NZ'), 'NZJOBS');
+  assert.equal(familyOf('Average Earnings Index 3m/y', 'GB'), 'GBJOBS'); assert.equal(familyOf('Average Earnings Index +Bonus', 'GB'), 'GBJOBS');
+  assert.equal(familyOf('Unemployment Rate', 'AU'), null); assert.equal(familyOf('Claimant Count Change', 'GB'), null); assert.equal(familyOf('Employment Change 3m/3m', 'GB'), null);
 });
 
 t('playbook: typical size and speed, and hot against cold with counts', () => {

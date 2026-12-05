@@ -21,15 +21,21 @@ const FAMILIES = [
   ['FOMC', /FOMC|federal funds|fed interest rate|fed rate decision/i, 'US'], ['REFUNDING', /refunding/i, 'US'],
   ['ECB', /\bECB\b|main refinancing|deposit facility/i, 'EU'], ['BOE', /\bBoE\b|bank rate|official bank rate|MPC/i, 'GB'],
   ['BOJ', /\bBoJ\b|BOJ policy rate|bank of japan/i, 'JP'], ['UKFISCAL', /\bbudget\b/i, 'GB'],
+  // the jobs reports (2026-12-05): ONE headline row per report, the part where higher = a stronger labour market (the live reader's z keeps the raw sign),
+  // so the study's surprise (the jobs read's score, + = stronger) and a live print point the same way. The 2025 Nasdaq names are listed with ForexFactory's.
+  ['GBJOBS', /^average earnings (index 3m\/y|index \+bonus)$/i, 'GB'], ['CAJOBS', /^employment change$/i, 'CA'], ['AUJOBS', /^employment change$/i, 'AU'],
+  ['NZJOBS', /^employment change( q\/q)?$/i, 'NZ'],
 ];
-const CC = { 'United States': 'US', USD: 'US', US: 'US', 'Euro Zone': 'EU', EUR: 'EU', EU: 'EU', EZ: 'EU', 'United Kingdom': 'GB', GBP: 'GB', GB: 'GB', UK: 'GB', Japan: 'JP', JPY: 'JP', JP: 'JP' };
+const CC = { 'United States': 'US', USD: 'US', US: 'US', 'Euro Zone': 'EU', EUR: 'EU', EU: 'EU', EZ: 'EU', 'United Kingdom': 'GB', GBP: 'GB', GB: 'GB', UK: 'GB', Japan: 'JP', JPY: 'JP', JP: 'JP',
+  Canada: 'CA', CAD: 'CA', CA: 'CA', Australia: 'AU', AUD: 'AU', AU: 'AU', 'New Zealand': 'NZ', NZD: 'NZ', NZ: 'NZ' };
 export function familyOf(event, country) {
   const c = CC[country] ?? country;
   return FAMILIES.find(([, re, cc]) => re.test(event ?? '') && cc === c)?.[0] ?? null;
 }
 
 export const MARKET_LABEL = { dx: 'Dollar index', eurusd: 'EUR/USD', gbpusd: 'GBP/USD', usdjpy: 'USD/JPY', gold: 'Gold', nq: 'Nasdaq', es: 'S&P 500', dax: 'DAX', ftse: 'FTSE 100', nikkei: 'Nikkei',
-  zt: 'US 2y future', zn: 'US 10y future', sofr: 'SOFR (bp)', eur: 'Euribor (bp)', spr: 'Spread (bp)', gilt: 'Gilt future', bund: 'Bund future', vix: 'VIX', vxn: 'VXN' };
+  zt: 'US 2y future', zn: 'US 10y future', sofr: 'SOFR (bp)', eur: 'Euribor (bp)', spr: 'Spread (bp)', gilt: 'Gilt future', bund: 'Bund future', vix: 'VIX', vxn: 'VXN',
+  audusd: 'AUD/USD', usdcad: 'USD/CAD', nzdusd: 'NZD/USD' };
 const RATE_BP = new Set(['sofr', 'eur', 'spr']);
 const med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const r = (x, d = 2) => (Number.isFinite(x) ? +x.toFixed(d) : null);

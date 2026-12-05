@@ -63,11 +63,27 @@ def upcoming_events():
     return out
 
 
+JOBS_FAMILY = {'GB': 'GBJOBS', 'CA': 'CAJOBS', 'AU': 'AUJOBS', 'NZ': 'NZJOBS'}
+JOBS_NAME = {'GB': 'UK labour market report', 'CA': 'Canada jobs report', 'AU': 'Australia jobs report', 'NZ': 'NZ jobs report'}
+
+
+def jobs_events(since='2024-04-15'):
+    """The UK, Canadian, Australian and NZ jobs reports (2026-12-05), from the core's jobs read (/api/jobs-read, js/jobsReportRead.js): one row per report, its surprise =
+    the read's score (-1 weaker .. +1 stronger labour market, the weighted parts' robust z), so actual = score and consensus = 0. The same number the jobs page shows."""
+    d = _get('/api/jobs-read?n=120&country=' + ','.join(JOBS_FAMILY), 120); out = []; lo = pd.Timestamp(since, tz='UTC')
+    for cc, reps in (d.get('countries') or {}).items():
+        for x in reps:
+            t = pd.Timestamp(x['at']).tz_convert('UTC').floor('min')
+            if t < lo or x.get('score') is None: continue
+            out.append(dict(t=t, family=JOBS_FAMILY[cc], name=JOBS_NAME[cc], actual=float(x['score']), consensus=0.0, status='history' if t < HIST_END else 'printed'))
+    return out
+
+
 def all_events(include_ahead=True, usdjpy=None):
     """US releases plus the central-bank and fiscal events (cb_schedule.py); usdjpy = a 1-minute USD/JPY series for timing the BoJ"""
     from cb_schedule import cb_events
     now = pd.Timestamp.now(tz='UTC'); cb = cb_events(usdjpy)
-    ev = history_events() + printed_events() + [e for e in cb if e['t'] <= now]
+    ev = history_events() + printed_events() + jobs_events() + [e for e in cb if e['t'] <= now]
     if include_ahead:
         ev += [e for e in cb if e['t'] > now]
         have = {(e['t'], e['family']) for e in ev}

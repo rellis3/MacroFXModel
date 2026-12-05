@@ -12,8 +12,8 @@ from layer1_lib import AO
 OUTDIR = AO / 'release_layer1'
 CACHE = OUTDIR / 'daily.json'
 KS = list(range(-6, 6))
-DKEYS = ['sofr', 'eur', 'spr', 'y2', 'y10', 'real10', 'be10', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei']
-MINUTE_DAILY = ['eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'gilt', 'bund', 'ftse', 'dax', 'nikkei']      # daily closes built from the 1-minute sources (CFD, then futures), chained by returns so no level is ever spliced
+DKEYS = ['sofr', 'eur', 'spr', 'y2', 'y10', 'real10', 'be10', 'dx', 'nq', 'eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'vix', 'vxn', 'gilt', 'bund', 'ftse', 'dax', 'nikkei', 'audusd', 'usdcad', 'nzdusd']
+MINUTE_DAILY = ['eurusd', 'gbpusd', 'usdjpy', 'gold', 'es', 'gilt', 'bund', 'ftse', 'dax', 'nikkei', 'audusd', 'usdcad', 'nzdusd']      # daily closes built from the 1-minute sources (CFD, then futures), chained by returns so no level is ever spliced
 DLABEL = {'sofr': 'SOFR Sep26 leg (bp)', 'eur': 'Euribor Mar27 leg (bp)', 'spr': 'SOFR - Euribor line (bp)', 'y2': 'US 2y yield (bp)', 'y10': 'US 10y yield (bp)',
           'real10': '10y real yield (bp)', 'be10': '10y breakeven (bp)', 'dx': 'Dollar index (%)', 'nq': 'Nasdaq-100 (%)',
           'eurusd': 'EUR/USD (%)', 'gbpusd': 'GBP/USD (%)', 'usdjpy': 'USD/JPY (%)', 'gold': 'Gold (%)', 'es': 'S&P 500 (%)', 'vix': 'VIX (points)', 'vxn': 'VXN (points)',
