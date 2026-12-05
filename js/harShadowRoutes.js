@@ -7,7 +7,7 @@
 //
 //   GET /api/har-shadow            layer 3 (ladders + scorecard) and layer 5 (remaining travel) side by side
 //   GET /api/har-shadow?indices=1  also count the indices (provisional: live index σ comes from Yahoo bars)
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { ladders, scoreInstrument, scorecard, harParamsFor, auditUsable, harSigmaDailyPct, SHADOW_START,
          travelClass, travelRows, travelLevels, travelScorecard, CHECKPOINTS } from './harShadowCore.js';
 import { INSTRUMENTS } from './volForecastScheduler.js';
@@ -24,14 +24,10 @@ function bizDates(from, to) {
   while (d <= end && out.length < MAX_DAYS) { if (![0, 6].includes(d.getUTCDay())) out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
   return out;
 }
-const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com');
 
 async function fetchH1(instrument, fromSec) {
-  const url = `${oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&price=M&count=5000`
-            + `&from=${encodeURIComponent(new Date(fromSec * 1000).toISOString())}`;
-  const res = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`OANDA H1 ${instrument} HTTP ${res.status}`);
-  return ((await res.json()).candles ?? []).filter(c => c.mid).map(c => ({
+  return (await oandaCandlesRaw(instrument, { granularity: 'H1', price: 'M', count: 5000, from: new Date(fromSec * 1000).toISOString() },
+    { timeoutMs: 20_000, label: `OANDA H1 ${instrument} HTTP` })).filter(c => c.mid).map(c => ({
     t: Math.floor(Date.parse(c.time) / 1000), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c, complete: !!c.complete }));
 }
 

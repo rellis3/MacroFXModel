@@ -26,7 +26,7 @@
 //
 // NEVER commit, log, or echo OANDA_API_KEY or OANDA_ACCOUNT_ID.
 
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); it reads OANDA_KEY / OANDA_ENV itself
 import { fetchFredSeries, fetchYahooDaily } from './nasdaqDataSources.js';
 import { applyPublicationLag, forwardFillOnto } from './nasdaqTransforms.js';
 import {
@@ -70,30 +70,15 @@ const _OANDA_MAX_COUNT  = 5000;
 const _OANDA_BAR_MS     = 5 * 60_000;
 const _OANDA_RETRY_DELAYS = [2_000, 4_000, 8_000, 16_000];
 
-function _oandaBase(env) {
-  return (env === 'practice')
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
-
-// Fetches one page of OANDA M5 candles with exponential-backoff retry.
-// oandaKey comes from process.env — never logged here.
-async function _fetchOandaPage(url, oandaKey) {
+// Fetches one page of OANDA M5 candles with exponential-backoff retry (the price service reads the key from process.env).
+async function _fetchOandaPage(instrument, query) {
   let lastErr;
   for (let attempt = 0; attempt <= _OANDA_RETRY_DELAYS.length; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, _OANDA_RETRY_DELAYS[attempt - 1]));
     try {
-      const r = await oandaRead(url, {
-        headers: { Authorization: `Bearer ${oandaKey}` },
-        signal: AbortSignal.timeout(60_000),
-      });
-      if (!r.ok) {
-        const body = await r.text().catch(() => '');
-        throw new Error(`OANDA ${r.status}: ${body.slice(0, 300)}`);
-      }
-      const d = await r.json();
+      const cs = await oandaCandlesRaw(instrument, query, { timeoutMs: 60_000, label: (st, b) => `OANDA ${st}: ${(b || '').slice(0, 300)}` });
       // Only complete candles (the in-progress candle has complete=false).
-      return (d.candles ?? []).filter(c => c.complete !== false && c.mid);
+      return cs.filter(c => c.complete !== false && c.mid);
     } catch (e) {
       lastErr = e;
     }
@@ -105,17 +90,13 @@ async function _fetchOandaPage(url, oandaKey) {
 // paginating automatically. Calls onProgress({ pagesLoaded, totalBars }) if
 // provided. oandaKey must be sourced from process.env by the caller.
 async function _fetchAllOandaM5(instrument, startIso, endIso, oandaKey, env, onProgress) {
-  const base  = _oandaBase(env);
-  const endMs = new Date(endIso).getTime();
+  const endMs = new Date(endIso).getTime();   // oandaKey / env: the caller passes process.env's own values, which the price service reads
   let fromMs  = new Date(startIso).getTime();
   const all   = [];
 
   while (fromMs < endMs) {
     const fromStr = new Date(fromMs).toISOString().replace(/\.000Z$/, 'Z');
-    const url = `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles` +
-      `?granularity=M5&count=${_OANDA_MAX_COUNT}&from=${encodeURIComponent(fromStr)}&price=M`;
-
-    const page = await _fetchOandaPage(url, oandaKey);
+    const page = await _fetchOandaPage(instrument, { granularity: 'M5', count: _OANDA_MAX_COUNT, from: fromStr, price: 'M' });
     if (!page.length) break;
 
     if (onProgress) onProgress({ pagesLoaded: Math.ceil((all.length + 1) / _OANDA_MAX_COUNT), totalBars: all.length + page.length });

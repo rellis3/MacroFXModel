@@ -18,7 +18,7 @@
 
 // ── Constants (mirrors vol_range_forecast.py) ─────────────────────────────────
 
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 const LAMBDA       = 0.94;
 const BM_P50       = 1.572;
 const BM_P75       = 2.049;
@@ -62,22 +62,8 @@ const INSTRUMENTS = [
 
 // ── Oanda D1 fetch ────────────────────────────────────────────────────────────
 
-function _oandaBase() {
-  return (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
-
 async function fetchD1(instrument, count = 5000) {
-  const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=D&count=${count}&price=M`;
-  const r = await oandaRead(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(30_000),
-  });
-  if (!r.ok) throw new Error(`Oanda ${instrument}: HTTP ${r.status}`);
-  const data = await r.json();
-  return (data.candles ?? [])
+  return (await oandaCandlesRaw(instrument, { granularity: 'D', count, price: 'M' }, { timeoutMs: 30_000, label: `Oanda ${instrument}: HTTP` }))
     .filter(c => c.complete !== false && c.mid)
     .map(c => {
       // Oanda D1 bars open at 22:00 UTC (broker day starts Sunday evening).
@@ -136,12 +122,9 @@ function _mapD1Candles(candles, { dailyAlignment = 17, alignmentTimezone = 'Amer
 // _mapD1Candles for how `date` is set. Research callers should pass `to` to respect
 // the lockbox: this is a live fetch and returns data up to today.
 async function fetchD1Aligned(instrument, count = 130, { dailyAlignment = 17, alignmentTimezone = 'America/New_York', to = null } = {}) {
-  const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=D&count=${count}&price=M&dailyAlignment=${dailyAlignment}&alignmentTimezone=${encodeURIComponent(alignmentTimezone)}`;
-  const r = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`Oanda D1(${alignmentTimezone}@${dailyAlignment}) ${instrument}: HTTP ${r.status}`);
-  const data = await r.json();
-  return _mapD1Candles(data.candles, { dailyAlignment, alignmentTimezone, to });
+  const cs = await oandaCandlesRaw(instrument, { granularity: 'D', count, price: 'M', dailyAlignment, alignmentTimezone },
+    { timeoutMs: 30_000, label: `Oanda D1(${alignmentTimezone}@${dailyAlignment}) ${instrument}: HTTP` });
+  return _mapD1Candles(cs, { dailyAlignment, alignmentTimezone, to });
 }
 
 // UTC epoch (seconds) of the most recent 00:00 Europe/London — DST-safe via Intl,
@@ -187,15 +170,7 @@ async function fetchSessionOpenLondon(instrument) {
 async function fetchM1Range(instrument, fromSec, toSec) {
   const fromIso = new Date(fromSec * 1000).toISOString();
   const toIso   = new Date(toSec   * 1000).toISOString();
-  const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=M1&price=M&from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
-  const r = await oandaRead(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(30_000),
-  });
-  if (!r.ok) throw new Error(`Oanda M1 ${instrument}: HTTP ${r.status}`);
-  const data = await r.json();
-  return (data.candles ?? [])
+  return (await oandaCandlesRaw(instrument, { granularity: 'M1', price: 'M', from: fromIso, to: toIso }, { timeoutMs: 30_000, label: `Oanda M1 ${instrument}: HTTP` }))
     .filter(c => c.complete !== false && c.mid)
     .map(c => ({
       time:   Math.floor(new Date(c.time).getTime() / 1000),

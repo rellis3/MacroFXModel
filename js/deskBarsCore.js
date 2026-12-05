@@ -66,4 +66,4 @@ export function describeBars(bars, tf, nowMs) {
   return { n: bars.length, lastOpen: last.time, lastClose, forming: !!last.forming && lastClose * 1000 > nowMs, ageSec: Math.max(0, Math.round(nowMs / 1000 - lastClose)) };
 }
 
-export const candlesUrl = (base, sym, tf, days) => `${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${tf.gran}&count=${barCount(tf, days)}&price=M`;
+export const candlesQuery = (tf, days) => ({ granularity: tf.gran, count: barCount(tf, days), price: 'M' });   // for js/core/oanda.js candles()

@@ -8,6 +8,7 @@
 // 403s bursts — memory project_macro_feed_health).
 
 import { FLOW_SERIES } from './flowChain.js';
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); key and host from process.env, as the caller passed
 import { fredFetch } from './core/fred.js';
 import { parseBubaCsv, parseMofCsv, parseBoeCsv } from './intlYields.js';
 
@@ -51,8 +52,7 @@ const boe = (code, from) => {
 async function oandaD1(instrument, from, { key, base }) {
   const out = []; let cursor = `${from}T00:00:00.000000000Z`;
   for (let page = 0; page < 12; page++) {
-    const d = await json(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&from=${encodeURIComponent(cursor)}&count=4500&price=M`, { headers: { Authorization: `Bearer ${key}` } });
-    const cs = (d.candles ?? []).filter(c => c.complete !== false && c.mid);
+    const cs = (await oandaCandlesRaw(instrument, { granularity: 'D', from: cursor, count: 4500, price: 'M' }, { timeoutMs: 60_000, label: `${new URL(base).host} HTTP` })).filter(c => c.complete !== false && c.mid);
     for (const c of cs) {
       const t = new Date(c.time); if (t.getUTCHours() >= 20) t.setUTCDate(t.getUTCDate() + 1);
       out.push({ date: t.toISOString().slice(0, 10), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c });

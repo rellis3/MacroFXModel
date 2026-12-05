@@ -19,7 +19,7 @@
  *   startVolForecastScheduler() — call once at server boot
  */
 
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import * as kv from '../kv.js';
 import { computeForecast, computeForecastFromRV, detectNewsMultiplier, detectEventTagFor } from './volForecast.js';
 import { fetchWeekEvents as _fetchWeekEvents } from './econCalendar.js';
@@ -195,22 +195,9 @@ function formatSessionLabel(date) {
 }
 
 // ── Oanda fetch (primary) ─────────────────────────────────────────────────────
-function _oandaBase() {
-  return (process.env.OANDA_ENV || 'live') === 'practice'
-    ? 'https://api-fxpractice.oanda.com'
-    : 'https://api-fxtrade.oanda.com';
-}
 
 async function fetchOHLCOanda(instrument) {
-  const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=D&count=${OANDA_BAR_COUNT}&price=M`;
-  const res = await oandaRead(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`Oanda HTTP ${res.status} for ${instrument}`);
-  const data = await res.json();
-  const bars = (data.candles ?? [])
+  const bars = (await oandaCandlesRaw(instrument, { granularity: 'D', count: OANDA_BAR_COUNT, price: 'M' }, { timeoutMs: 20_000, label: st => `Oanda HTTP ${st} for ${instrument}` }))
     .filter(c => c.complete && c.mid)
     .map(c => ({
       open:  parseFloat(c.mid.o),
@@ -281,16 +268,7 @@ async function fetchM15Batched(instrument, fromIso) {
   const toMs    = Date.now();
 
   while (new Date(cursor).getTime() < toMs) {
-    const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-              + `?granularity=${M15_GRAN}&from=${encodeURIComponent(cursor)}&count=5000&price=M`;
-    const res = await oandaRead(url, {
-      headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-      signal:  AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new Error(`Oanda M15 HTTP ${res.status} for ${instrument}`);
-
-    const data = await res.json();
-    const bars = (data.candles ?? []).filter(c => c.complete && c.mid);
+    const bars = (await oandaCandlesRaw(instrument, { granularity: M15_GRAN, from: cursor, count: 5000, price: 'M' }, { timeoutMs: 30_000, label: st => `Oanda M15 HTTP ${st} for ${instrument}` })).filter(c => c.complete && c.mid);
     if (bars.length === 0) break;
 
     allBars.push(...bars);
@@ -708,17 +686,9 @@ const EXPECTED_DIRECTIONALITY = 0.6745 / 1.572 * 100;  // ~42.9%
 // Default (no window) is unchanged: everything since the most recent London midnight.
 async function fetchMidnightAnchoredBar(instrument, window = null) {
   const midnight = new Date((window?.fromSec ?? londonMidnightSec()) * 1000);
-  const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
-            + `?granularity=H1&from=${encodeURIComponent(midnight.toISOString())}&price=M`
-            + (window?.toSec ? `&to=${encodeURIComponent(new Date(window.toSec * 1000).toISOString())}` : '');
-  const res = await oandaRead(url, {
-    headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
-    signal:  AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) throw new Error(`Oanda HTTP ${res.status}`);
-
+  const q = { granularity: 'H1', from: midnight.toISOString(), price: 'M', to: window?.toSec ? new Date(window.toSec * 1000).toISOString() : null };
   // Include incomplete bars — the in-progress hour contributes to H/L/C.
-  let candles = ((await res.json()).candles ?? []).filter(c => c.mid);
+  let candles = (await oandaCandlesRaw(instrument, q, { timeoutMs: 15_000, label: 'Oanda HTTP' })).filter(c => c.mid);
   if (window?.toSec) candles = candles.filter(c => Date.parse(c.time) / 1000 < window.toSec);
   if (candles.length === 0) throw new Error('No bars since midnight');
 

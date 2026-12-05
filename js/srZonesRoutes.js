@@ -4,7 +4,7 @@
 //
 //   GET /api/sr-zones/export?pair=<oi key | forecast name | comma list | all>   text for pine/SR Zones.pine (one block for every instrument; parts only past 40,000 characters)
 //   GET /api/sr-zones?pair=...                                                    the same as JSON, for the pages
-import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
+import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0)
 import { oiStoreToLevels } from './oiConfluence.js';
 import { readKey as readOiKey } from './core/oi.js';
 import { oiFuturesTermsPrice } from './oi.js';
@@ -22,7 +22,6 @@ const NOT_IN_ALL = /^(CORN|SOYBN|WHEAT|SUGAR|XPT|XPD)/i;   // same exclusions as
 // micro / currency futures the chart might be on, beyond js/deskBookPine.js tvTickers
 const EXTRA_ALIASES = { GOLD: ['MGC1!', 'MGC'], NQ: ['MNQ1!', 'MNQ'], SPX500: ['MES1!', 'MES'], US30: ['MYM1!', 'MYM'], US2000: ['M2K1!', 'M2K'],
   SILVER: ['SIL1!', 'SIL'], WTI: ['MCL1!', 'MCL'], EURUSD: ['6E1!', '6E', 'M6E1!', 'M6E'], GBPUSD: ['6B1!', '6B', 'M6B1!', 'M6B'], AUDUSD: ['6A1!', '6A', 'M6A1!', 'M6A'] };
-const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com');
 const parse = raw => { if (!raw) return {}; const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return p?.data ?? p ?? {}; };
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
@@ -39,10 +38,7 @@ export function createSrZones({ kv, getForecast, forecastKeyForPair, oandaFor, i
   async function m5(osym) {
     const c = barCache.get(osym); if (c && Date.now() - c.at < TTL) return c.bars;
     if (!process.env.OANDA_KEY) return null;
-    const r = await oandaRead(`${oandaBase()}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=5000&price=M`,
-      { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) }, { fetchImpl });
-    if (!r.ok) throw new Error(`OANDA ${osym} HTTP ${r.status}`);
-    const all = ((await r.json()).candles || []).filter(x => x.mid).map(x => ({ time: Math.floor(Date.parse(x.time) / 1000), open: +x.mid.o, high: +x.mid.h, low: +x.mid.l, close: +x.mid.c, volume: +x.volume || 0, complete: !!x.complete }));
+    const all = (await oandaCandlesRaw(osym, { granularity: 'M5', count: 5000, price: 'M' }, { timeoutMs: 20_000, label: `OANDA ${osym} HTTP`, fetchImpl })).filter(x => x.mid).map(x => ({ time: Math.floor(Date.parse(x.time) / 1000), open: +x.mid.o, high: +x.mid.h, low: +x.mid.l, close: +x.mid.c, volume: +x.volume || 0, complete: !!x.complete }));
     barCache.set(osym, { at: Date.now(), bars: all });
     return all;
   }
