@@ -32107,6 +32107,56 @@ async function _biasEngineTick() {
   } finally { _beIssuing = false; }
 }
 svcInterval('biasEngine', () => _biasEngineTick().catch(e => console.error('[bias-engine]', e.message)), 5 * 60_000);
+// ── Bias engine V1, the 22:00 London issue (owner 2026-12-04: "sync bias to pull at 10pm as London closes, so we have a bias we could track entry at
+// from midnight"). The same V1 (_beCompute: _beGather and _beBuild, called unchanged) run once at 22:00-22:30 London on Sunday to Thursday, stored for
+// the NEXT London weekday, so the day's bias exists before its 00:00 London open. A separate write-once record beside the 05:30 issue (which stays the
+// scored record of the day): KV bias_engine_eve_<target date> + bias_engine_eve_index (kept by the bias_engine_ prefix rule in kv.js). Never
+// back-issued; a missed window is a gap. Not scored yet, not a trade signal. GET /api/bias-engine/eve.
+const _BE_EVE_KEY = date => `bias_engine_eve_${date}`, _BE_EVE_INDEX_KV = 'bias_engine_eve_index';
+const _beNextDay = d => new Date(Date.parse(`${d}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+async function _beEveIndex() { try { const raw = await kv.get(_BE_EVE_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
+let _beEveBusy = false; const _beEveDone = new Set();
+async function _biasEngineEveTick() {
+  const now = Date.now(), date = _dpLondonDate(now), target = _beNextDay(date);
+  if (!_bsIsWeekday(target) || now < _bsLondonMs(date, 22) || now >= _bsLondonMs(date, 22, 30) || _beEveDone.has(target) || _beEveBusy || _beIssuing) return;
+  _beEveBusy = true;
+  try {
+    if (await kv.get(_BE_EVE_KEY(target))) { _beEveDone.add(target); return; }   // write-once
+    const rec = { ...(await _beCompute(now)), date: target, issueDate: date, issue: 'eve-2200',
+      issueNote: `V1 issued at 22:00 London on ${date} for ${target} (from its 00:00 London open). The 05:30 issue on ${target} stays the scored record.` };
+    if (Date.now() >= _bsLondonMs(date, 22, 30)) { console.warn(`[bias-engine-eve] ${target}: gather finished after 22:30, not stored`); return; }
+    await kv.put(_BE_EVE_KEY(target), JSON.stringify(rec));
+    const idx = (await _beEveIndex()).filter(r => r.date !== target);
+    idx.push({ date: target, issueDate: date, asOf: rec.asOf, version: rec.version, gaps: rec.gaps.length,
+      currencies: Object.fromEntries(Object.entries(rec.currencies).map(([c, v]) => [c, { score: v.score, dir: v.dir, strength: v.strength, coverage: v.coverage }])) });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(_BE_EVE_INDEX_KV, JSON.stringify(idx.slice(-500)));
+    _beEveDone.add(target);
+    console.log(`[bias-engine-eve] ${target} issued at ${rec.asOf}: ${rec.ranking.join(' > ')}; ${rec.gaps.length} gap(s)`);
+  } finally { _beEveBusy = false; }
+}
+svcInterval('biasEngineEve', () => _biasEngineEveTick().catch(e => console.error('[bias-engine-eve]', e.message)), 5 * 60_000);
+// GET /api/bias-engine/eve            the newest stored 22:00 issue
+// GET /api/bias-engine/eve?date=D     the 22:00 issue FOR London day D (issued the evening before); 404 when none (never back-issued)
+// GET /api/bias-engine/eve?market=X   one market of it (as /api/bias-engine)
+// GET /api/bias-engine/eve?index=1    one row per stored issue
+app.get('/api/bias-engine/eve', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const idx = await _beEveIndex();
+    if (req.query.index === '1') return res.json({ ok: true, index: idx });
+    const qd = String(req.query.date ?? '') || idx.at(-1)?.date || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(qd)) return res.status(qd ? 400 : 404).json({ ok: false, error: qd ? 'date must be YYYY-MM-DD' : 'no 22:00 issue stored yet (first one: Sunday 22:00 London)' });
+    const raw = await kv.get(_BE_EVE_KEY(qd)).catch(() => null);
+    if (!raw) return res.status(404).json({ ok: false, error: `no 22:00 issue for ${qd} (written 22:00-22:30 London the evening before, Sunday to Thursday; never back-issued)` });
+    const rec = JSON.parse(raw);
+    if (req.query.market) {
+      const m = _beMarket(rec, req.query.market);
+      return m ? res.json({ ok: true, date: rec.date, issueDate: rec.issueDate, asOf: rec.asOf, version: rec.version, market: m }) : res.status(404).json({ ok: false, error: `unknown market ${req.query.market}` });
+    }
+    res.json({ ok: true, ...rec });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 
 // ── Desk-anchor snapshot (js/deskAnchor.js; forge/DESK_ANCHOR_COMPOSITE_PREREG.md, owner 2026-12-03) ──────────────────────────────────
 // Write once per London weekday, 06:00-06:30 (after the V1/V2 issues, before the 06:45 desk run): what the factor scorecard (today's desk
