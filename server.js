@@ -48,7 +48,7 @@ import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/ma
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
-import { fredFetch as _coreFredFetch, transportStats as _coreFredStats } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -17227,22 +17227,9 @@ async function fetchYahooOHLC(ticker, fromUnix) {
 }
 
 // Fetch a single FRED series via REST API
-async function fetchFredSeries(seriesId, fromDate, fredKey) {
-  if (_isBoeSeries(seriesId)) return new Map((await _fetchBoeSeries(seriesId, fromDate)).map(p => [p.date, p.value]));   // js/boeSeries.js
-  const url = `https://api.stlouisfed.org/fred/series/observations`
-            + `?series_id=${seriesId}&api_key=${fredKey}&file_type=json`
-            + `&observation_start=${fromDate}&sort_order=asc`;
-  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
-  const json = await r.json();
-  const out = new Map();
-  for (const obs of json.observations ?? []) {
-    if (obs.value === '.' || obs.value == null) continue;
-    const v = parseFloat(obs.value);
-    if (isFinite(v)) out.set(obs.date, v);
-  }
-  return out;
-}
+// 2026-12-05: the core's one FRED series fetch (js/core/fred.js fetchFredObservations), which was this function line for line (BoE pseudo ids,
+// the same URL, 25 s timeout, '.'-filter and parse, the same "FRED <id> HTTP <code>" error) plus the shared governor and retries on 403/429/5xx.
+function fetchFredSeries(seriesId, fromDate, fredKey) { return _coreFredObservations(seriesId, fromDate, fredKey); }
 
 // Align a sparse date-keyed map onto a master date array (trading days)
 function alignSparse(dateIndex, sparseMap) {

@@ -1,6 +1,8 @@
 // js/core/fred.test.mjs: the one FRED door returns fetch's own answer untouched and logs each pull (no key in the log).
 import assert from 'node:assert/strict';
-import { fredFetch, transportStats, seriesOf, _resetStats } from './fred.js';
+import { fredFetch, transportStats, seriesOf, _resetStats, fetchFredObservations, _fredGovernorState } from './fred.js';
+import * as Z from '../zscoreSpreadEngine.js';
+import * as FF from '../fredFetch.js';
 
 let n = 0; const ok = (name, fn) => Promise.resolve().then(fn).then(() => { n++; console.log('  ok ', name); });
 
@@ -35,5 +37,10 @@ await ok('the log counts pulls by status and series, never the key', async () =>
 });
 await ok('refuses a host that is not FRED', async () => {
   await assert.rejects(fredFetch('https://api-fxtrade.oanda.com/v3/x', {}, { fetchImpl: fake(200, {}) }), /not FRED/);
+});
+await ok('one FRED series fetch: the z-score engine re-exports the core one; fredFetch.js keeps its key check', async () => {
+  assert.equal(Z.fetchFredObservations, fetchFredObservations); assert.equal(Z._fredGovernorState, _fredGovernorState);
+  assert.deepEqual(_fredGovernorState(), { inflight: 0, queued: 0, max: 4 });
+  await assert.rejects(FF.fetchFredSeries('DGS10', '2026-01-01', ''), /FRED key not set/);
 });
 console.log(`${n} passed`);

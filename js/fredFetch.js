@@ -3,30 +3,18 @@
  * a date-aligned forward-fill onto a bar calendar. Used by the vol-forecast
  * scheduler to attach the HAR-IV (GVZ/EVZ/VXN…) implied-vol series to daily bars.
  *
- * NOTE: server.js has its own inline `fetchFredSeries` (older, with a 25s timeout
- * + '.'-filtering). This is the extractable shared version; converge server.js onto
- * it later. Kept tiny + dependency-free so any module can import it.
+ * The pull itself is the core's one FRED series fetch (js/core/fred.js), which
+ * server.js fetchFredSeries also calls (2026-12-05).
  */
 
-// Fetch a FRED daily series → Map<'YYYY-MM-DD', number>. Throws on HTTP error;
-// returns an empty Map if the response has no usable observations.
-import { fredFetch } from './core/fred.js';   // the one door to FRED (core layer 0): same request, same Response
+// Fetch a FRED daily series → Map<'YYYY-MM-DD', number>. Throws on HTTP error; an empty Map when there are no usable observations.
+// 2026-12-05: folded into the core's one FRED series fetch (js/core/fred.js fetchFredObservations: same URL, same '.'-filter, same parse, the
+// same "FRED <id> HTTP <code>" error), which adds the shared governor and retries on FRED's transient 403/429/5xx. No caller passed timeoutMs.
+import { fetchFredObservations } from './core/fred.js';
 
-export async function fetchFredSeries(seriesId, fromDate, fredKey, { timeoutMs = 25_000 } = {}) {
+export async function fetchFredSeries(seriesId, fromDate, fredKey) {
   if (!fredKey) throw new Error('FRED key not set');
-  const url = 'https://api.stlouisfed.org/fred/series/observations'
-            + `?series_id=${encodeURIComponent(seriesId)}&api_key=${fredKey}&file_type=json`
-            + `&observation_start=${fromDate}&sort_order=asc`;
-  const r = await fredFetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-  if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
-  const json = await r.json();
-  const out = new Map();
-  for (const obs of json.observations ?? []) {
-    if (obs.value === '.' || obs.value == null) continue;   // FRED missing marker
-    const v = parseFloat(obs.value);
-    if (Number.isFinite(v)) out.set(obs.date, v);
-  }
-  return out;
+  return fetchFredObservations(seriesId, fromDate, fredKey);
 }
 
 // Forward-fill a sparse date→value Map onto an ordered list of dates: each date
