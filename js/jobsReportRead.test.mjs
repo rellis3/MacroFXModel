@@ -77,3 +77,22 @@ test('reports are found as clusters of their parts, newest first; a part with no
   const ca = readReport(rows, 'CA', T0);
   assert.equal(ca.score, null); assert.equal(ca.parts[0].score, null); assert.match(ca.parts[0].note, /consensus/);
 });
+
+test('the release clock: an archive row the evening before and an hour-off row land on the report; a true time is kept', async () => {
+  const { onClock, reportTimes } = await import('./jobsReportRead.js');
+  const T = s => Date.parse(s);
+  assert.equal(onClock('CA', T('2024-10-10T20:30:00Z')), T('2024-10-11T12:30:00Z'), 'Canada: placeholder -> 08:30 Toronto next day (EDT)');
+  assert.equal(onClock('CA', T('2025-04-04T11:30:00Z')), T('2025-04-04T12:30:00Z'), 'Canada: an hour early -> 08:30 Toronto');
+  assert.equal(onClock('CA', T('2025-03-06T20:30:00Z')), T('2025-03-07T13:30:00Z'), 'Canada in EST');
+  assert.equal(onClock('AU', T('2025-03-19T20:30:00Z')), T('2025-03-20T00:30:00Z'), 'Australia: 11:30 Sydney (AEDT)');
+  assert.equal(onClock('AU', T('2024-08-14T19:30:00Z')), T('2024-08-15T01:30:00Z'), 'Australia: 11:30 Sydney (AEST)');
+  assert.equal(onClock('GB', T('2024-11-11T20:30:00Z')), T('2024-11-12T07:00:00Z'), 'UK: 07:00 London');
+  assert.equal(onClock('NZ', T('2025-02-04T20:30:00Z')), T('2025-02-04T21:45:00Z'), 'NZ: 10:45 Auckland (NZDT)');
+  assert.equal(onClock('US', T('2026-12-04T13:30:00Z')), T('2026-12-04T13:30:00Z'), 'a true time is kept');
+  assert.equal(onClock('GB', T('2018-05-15T08:30:00Z')), T('2018-05-15T08:30:00Z'), 'the old 09:30 UK clock is left as stored');
+  const rows = [
+    { country: 'CA', event: 'Unemployment Rate', ms: T('2024-10-10T20:30:00Z'), actual: '6.5%', estimate: '6.7%' },
+    { country: 'CA', event: 'Employment Change', ms: T('2024-10-11T12:30:00Z'), actual: '46.7K', estimate: '29.8K' },
+  ];
+  assert.deepEqual(reportTimes(rows, 'CA'), [T('2024-10-11T12:30:00Z')], 'one report, at the release minute');
+});
