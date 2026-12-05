@@ -25,7 +25,6 @@ export const BOT_BASIS = {
   range_line_bot_status: { idea: 'fade or follow at the range-ladder lines', evidence: ['range-ladder-placebo', 'live-range-line-race', 'level-touch'], register: ['range-ladder-placebo'] },
   oi_bot_status: { idea: 'trade the options walls and max pain', evidence: ['oi-max-pain', 'hedge-flow', 'gex-range-es'], register: ['oi-wall-building-forward', 'oi-level-map'] },
   oi_vol_bot_status: { idea: 'trade the options walls where they sit near a vol line', evidence: ['oi-max-pain', 'hedge-flow', 'live-range-line-race'], register: ['oi-wall-building-forward', 'oi-level-map'] },
-  oi_conf_bot_status: { idea: 'trade the options walls with confluence', evidence: ['oi-max-pain', 'hedge-flow'], register: ['oi-wall-building-forward', 'oi-level-map'] },
   nq_qmr_status: { idea: 'QMR-gated Nasdaq days', evidence: ['qmr-direction-vs-geometry'] },
   spx_qmr_status: { idea: 'QMR-gated S&P days', evidence: ['qmr-direction-vs-geometry'] },
   dow_qmr_status: { idea: 'QMR-gated Dow days', evidence: ['qmr-direction-vs-geometry'] },

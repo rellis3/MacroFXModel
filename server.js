@@ -408,7 +408,6 @@ import { wallStrengthTier as _oiWallTier } from './js/oiConfluence.js';
 import { ladderLegs as _tierLadderLegs, czLegs as _tierCzLegs } from './js/oiTiers.js';
 import { createSrZones } from './js/srZonesRoutes.js';
 import { bookFresh as _srzBookFresh, londonDay as _srzLondonDay } from './js/srZones.js';   // OI Profile paste: gpsince only for a same-morning capture   // S/R zones export (side by side with OI tiers; display only)
-import { OI_CONF_DEFAULTS, volLines as _confVolLines, oiLevelList as _confOiLevels, findCoincidences as _confFind, buildConfZones as _confZones, confTolerance as _confTol } from './js/oiConf.js';
 import { sessionState as _irSessionState, reforecast as _irReforecast, morningLevels as _irMorning } from './js/intradayRange.js';
 import { oiGexLadder as _oiGexLadder, computeExpiryLevels as _oiComputeExpiry, oiMatrixExpiryLegs as _oiMatrixLegs, oiFlatVol as _oiFlatVol, oiFuturesTermsPrice as _oiFutPx } from './js/oi.js';
 import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // OI bot zones → TradingView block (pine/OI Bot Trades.pine)
@@ -433,9 +432,8 @@ import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummar
 import { buildRangeZones } from './js/rangeLineZones.js';
 import { learnAndFreeze as learnAndFreezeV2, deriveBands as deriveBandsV2, flattenPolicy as flattenPolicyV2 } from './js/levelsV2Learn.js';
 import { TG_ALL_KEY as _TG_ALL_KEY, applySenderSwitch as _tgApplySwitch, parseMaster as _tgParseMaster, masterRecord as _tgMasterRecord, masterOn as _tgMasterOn, shouldSend as _tgShouldSend, isTelegramUrl as _isTelegramUrl, isWorkerTgRoute as _isWorkerTgRoute, MUTED_TEXT as _TG_MUTED_TEXT } from './js/telegramGuard.js';   // the master kill switch for every Telegram message (⚙ Alerts)
-import { refreshAllPairsV2, checkV2AlertsNow, sendV2Test, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
+import { refreshAllPairsV2, _setPolicyCache as _setV2PolicyCache, LEARN_BOUNDARY_UTC as _LV2_BOUNDARY } from './levelsV2Engine.js';
 import { ledgerStats as ledgerStatsV2, refitFromLedger as refitFromLedgerV2 } from './js/entryLedgerV2.js';
-import { DEFAULT_V2_ALERT_CFG } from './js/alertV2Core.js';
 import { evaluatePair as evaluateVolLevelPair, ALERT_LEVEL_KEYS as VOL_LEVEL_KEYS, dispersionContext as volDispersionContext, wtZone as volWtZone } from './js/volLevelAlertCore.js';
 import { confluenceForPair, mergeConfluence } from './js/confluenceTest.js';
 import { runRangeFibBacktest, RANGE_FIB_INSTRUMENTS, FIB_LEVELS as RANGE_FIB_LEVELS } from './js/rangeFibEngine.js';
@@ -2064,9 +2062,7 @@ const TG_SENDERS = {
   creditFlip:        'Credit gate regime flip',
   vumanchuHeartbeat: 'VuManChu logger daily heartbeat',
   oiSweep:           'OI nightly scraper failure',
-  qmrIndices:        'SPX/DOW/DAX QMR gates',
   cogShadow:         'COG shadow gates',
-  levelsV2:          'Telegram-v2 zone alerts',
   jarvis:            'Jarvis (owner only): a chain link broke or healed, a market went well past its noise, server memory high, the morning digest (awareness, never a trade)',
   helixBroadcast:    'H.E.L.I.X. broadcasts (owner only): a briefing, recap, special, Short or podcast episode is up on YouTube (unlisted) with its link, or a recording run failed',
   volLevels:        'Vol-forecast level proximity (superseded, off by default)',
@@ -26812,10 +26808,9 @@ setTimeout(_rlAccumulateTradeLog, 30_000);                        // and shortly
 // reconstructs. Same shape the offline give-back tool (--bot oi) reads.
 async function _oiAccumulateTradeLog() {
   await _oiAccumulateTradeLogFor('oi_bot');
-  // The two experiments need a forward record too: until 2026-10-19 only the OI Gamma bot had this rollup, so OI-Vol / OI-Conf closed trades vanished with
+  // The OI-Vol experiment needs a forward record too: until 2026-10-19 only the OI Gamma bot had this rollup, so OI-Vol closed trades vanished with
   // the executor's daily list and the 'forward test' kept nothing. Same code, own status/log keys.
   await _oiAccumulateTradeLogFor('oi_vol_bot');
-  await _oiAccumulateTradeLogFor('oi_conf_bot');
 }
 async function _oiAccumulateTradeLogFor(prefix) {
   const _logKey = prefix + '_trade_log';
@@ -27961,66 +27956,6 @@ async function _refreshOIRippleShadow() {
 svcInterval('oiBot', _refreshOIRippleShadow, 10 * 60_000);
 setTimeout(() => _refreshOIRippleShadow(), 150_000);
 setTimeout(() => _refreshOIVolBotZones(), 90_000);
-
-// ── OI-CONF bot: the plan is OI levels × volatility lines that COINCIDE (js/oiConf.js) ───────────────────────────────────────────
-// Rebuilt every minute because 6 of the 12 vol lines are dynamic (the hourly re-forecast's projected high/low moves with the day's range). A zone exists
-// only while an OI level and a vol line sit within tolerance (a fraction of the day's σ); it is anchored at the OI level so its zone_id is stable.
-// Own plan (`oi_conf_bot_zones`), config (`oi_conf_bot_config`), bot and MAGIC; paper by default. A forward experiment, not a validated edge.
-async function _refreshOIConfBotZones() {
-  try {
-    const [store, cfgRaw] = await Promise.all([_coreOiRead(kv, { kvSafe: true }), kv.get('oi_conf_bot_config').catch(() => null)]);   // core read, same parse
-    if (store == null || !forecastState.latest) return 0;
-    const saved = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    const cfg = { ...OI_CONF_DEFAULTS, ...saved };
-    const want = new Set((cfg.pairs || []).map(x => String(x).toLowerCase()));
-    const instruments = {}, skipped = {};
-    for (const [pair, inst] of Object.entries(store)) {
-      const key = (() => { try { return resolveKey(pair); } catch { return null; } })() || String(pair).toLowerCase().replace(/[/_]/g, '');
-      if (!want.has(key)) continue;
-      try {
-        const osym = _OI_REACH_OA[pair], fk = (() => { try { return _forecastKeyForPair(pair); } catch { return null; } })();
-        const fc = fk && forecastState.latest?.instruments?.[fk];
-        if (!osym || !fc?.ladder || !(inst?.spot > 0)) { skipped[key] = !osym ? 'no OANDA price feed mapped' : 'no forecast ladder'; continue; }
-        const raw = await _oiM5Bars(osym);
-        if (!raw) { skipped[key] = 'no M5 bars'; continue; }
-        const st = _irSessionState(raw.map(b => ({ t: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
-        if (!st) { skipped[key] = 'no bars in this London session yet'; continue; }
-        const sigPct = fc.ladder.sigma_daily_pct, sigmaPrice = st.open * sigPct / 100;
-        const stat = _irMorning(fc.ladder, st.open);
-        const cp = st.checkpoints.at(-1);
-        const rf = cp ? _irReforecast(cp, { instrument: fk, open: st.open, sigmaDailyPct: sigPct }) : null;
-        const pip = (() => { try { return _pipSize(key) || 0; } catch { return 0; } })();
-        const tol = _confTol(cfg, sigmaPrice, pip);
-        const oi = _confOiLevels(oiStoreToLevels(inst, { minTier: cfg.minTier, maxWalls: 5 }) || [], inst, cfg.oiTypes);
-        const vol = _confVolLines({ staticLevels: stat, dynamic: rf, rungs: cfg.rungs, useStatic: cfg.useStatic, useDynamic: cfg.useDynamic });
-        const { hits, near } = _confFind(oi, vol, tol);
-        const built = _confZones({ spot: inst.spot, sigmaPrice, hits, cfg, pipSize: pip });
-        let zones = built.zones;
-        const touch = zones.length ? await _oiZoneTouch(pair, zones) : null;
-        if (touch) zones.forEach((z, i) => { const t = touch.get(i); if (t) z.pTouch = t; });
-        const hKey = ({ '1h': 'p1', '4h': 'p4', '8h': 'p8' })[cfg.touchHorizon] || 'p4';
-        const dropped = [];
-        if (touch && cfg.minTouchP > 0) {
-          zones = zones.filter(z => { const p = z.pTouch?.[hKey]; if (p != null && p < cfg.minTouchP) { dropped.push({ mode: z.mode, side: z.side, level: z.level, reason: `touch ${Math.round(p * 100)}% in ${cfg.touchHorizon} < ${Math.round(cfg.minTouchP * 100)}%` }); return false; } return true; });
-        }
-        const slim = c => ({ oi: c.oi.type, oiPrice: c.oi.price, vol: c.vol.name, volKind: c.vol.kind, volPrice: c.vol.price, delta: +c.delta.toFixed(6) });
-        instruments[key] = {
-          spot: inst.spot, regime: inst.regime ?? null, dte: inst.dte ?? null, maxPain: inst.maxPain ?? null, zones, zoneCount: zones.length, stale: null, diag: zones.length ? null : `no OI level within ${+tol.toPrecision(4)} of a forecast line`,
-          oiSavedAtMs: Number.isFinite(inst.savedAtMs) ? inst.savedAtMs : null, refMove: +sigmaPrice.toPrecision(6), refMoveSource: 'forecast-day-sigma',   // a NUMBER (price units): the executor does float(refMove) for its fast-approach gate; the OI bot's plan ships the same shape
-          droppedZones: dropped,
-          confluence: { open: st.open, sigmaPrice: +sigmaPrice.toPrecision(6), tol: +tol.toPrecision(6), tolSigma: cfg.tolPips > 0 ? null : cfg.tolSigma, dynamicAtHour: rf?.h ?? null, dynamicCell: rf?.cell ?? null,
-            nOi: oi.length, volLines: vol.map(v => ({ name: v.name, kind: v.kind, price: +v.price.toPrecision(8) })), oiLevels: oi.map(o => ({ type: o.type, price: +o.price.toPrecision(8) })),
-            hits: hits.map(slim), near: near.map(slim), tooFar: built.tooFar, tooClose: built.tooClose },
-        };
-      } catch (e) { skipped[key] = `error: ${e.message}`; }
-    }
-    const _cfgUsed = ['tolSigma', 'tolPips', 'style', 'slSigma', 'tpR', 'maxArmSigma', 'minTier', 'rungs', 'useStatic', 'useDynamic', 'minSources', 'minTouchP', 'touchHorizon', 'pairs'].reduce((o, k) => ({ ...o, [k]: cfg[k] }), {});
-    await kv.put('oi_conf_bot_zones', JSON.stringify({ data: { strategy: 'oi-conf-bot', generatedAt: new Date().toISOString(), instruments, skipped, cfgUsed: _cfgUsed }, timestamp: Date.now() }));
-    return Object.keys(instruments).length;
-  } catch (e) { console.warn('[oi-conf] refresh failed:', e.message); return 0; }
-}
-svcInterval('oiBot', _refreshOIConfBotZones, 60_000);
-setTimeout(() => _refreshOIConfBotZones(), 120_000);
 
 
 // ── volatility_bot_v2 (Level Atlas Vote Portfolio) plan producer ─────────────
@@ -30061,13 +29996,12 @@ app.get('/api/oi-ripple/log', async (req, res) => {
 app.post('/api/oi-ripple/refresh', async (_req, res) => {
   try { res.json({ ok: true, instruments: await _refreshOIRippleShadow() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
-// ── OI-Conf bot: plan, refresh, audit ────────────────────────────────────────────────────────────────────────────────────────────
-// ── The three OI bots at a glance: executor health, config sanity, plan, and the forward trade record ─────────────────────────────────────
-// GET /api/oi-bots/review — read-only. One block per bot (OI Gamma, OI-Vol, OI-Conf): is the executor reporting, live vs paper, risk settings, open positions,
+// ── The OI bots at a glance: executor health, config sanity, plan, and the forward trade record ─────────────────────────────────────
+// GET /api/oi-bots/review — read-only. One block per bot (OI Gamma, OI-Vol): is the executor reporting, live vs paper, risk settings, open positions,
 // zones per instrument, and the trade log summarised (n, win rate, net P&L, average R, by mode and instrument, last trades).
 app.get('/api/oi-bots/review', async (_req, res) => {
   try {
-    const BOTS = [{ id: 'oi', label: 'OI Gamma', pre: 'oi_bot' }, { id: 'vol', label: 'OI-Vol', pre: 'oi_vol_bot' }, { id: 'conf', label: 'OI-Conf', pre: 'oi_conf_bot' }];
+    const BOTS = [{ id: 'oi', label: 'OI Gamma', pre: 'oi_bot' }, { id: 'vol', label: 'OI-Vol', pre: 'oi_vol_bot' }];   // the OI-Conf bot was deleted 2026-12-05
     const now = Date.now(), out = {};
     const stat = rows => {
       const pr = rows.filter(t => Number.isFinite(t.profit)), rr = rows.filter(t => Number.isFinite(t.r));
@@ -30101,31 +30035,6 @@ app.get('/api/oi-bots/review', async (_req, res) => {
       };
     }
     res.json({ ok: true, generatedAt: new Date().toISOString(), bots: out });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-app.get('/api/oi-conf-bot/zones', async (_req, res) => {
-  try { const raw = await kv.get('oi_conf_bot_zones').catch(() => null);
-    res.json({ ok: true, ...(raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : { instruments: {} }) });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.post('/api/oi-conf-bot/zones/refresh', async (_req, res) => {
-  try { res.json({ ok: true, instruments: await _refreshOIConfBotZones() }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-// Per instrument: the 12 forecast lines, the OI levels, every coincidence (and near-miss within 2× tolerance), the armed zones with touch odds, what has fired, plus
-// the bot's open MT5 positions. Read-only.
-app.get('/api/oi-conf-bot/audit', async (_req, res) => {
-  try {
-    const J = async k => { const raw = await kv.get(k).catch(() => null); if (!raw) return null; const j = JSON.parse(raw); return j.data ?? j; };
-    const [plan, st, cfg] = await Promise.all([J('oi_conf_bot_zones'), J('oi_conf_bot_status'), J('oi_conf_bot_config')]);
-    const instruments = {};
-    for (const [k, v] of Object.entries(plan?.instruments || {})) {
-      const line = (st?.lines || []).find(l => l.instrument === k);
-      instruments[k] = { spot: v.spot, zones: v.zones || [], dropped: v.droppedZones || [], diag: v.diag, confluence: v.confluence, entered: line?.entered || [], primed: line?.primed || [] };
-    }
-    res.json({ ok: true, generatedAt: plan?.generatedAt || null, mode: st?.mode || null, running: st?.running ?? null, skipped: plan?.skipped || {}, cfgUsed: plan?.cfgUsed || null,
-      savedConfig: cfg ? { tolSigma: cfg.tolSigma, tolPips: cfg.tolPips, style: cfg.style, paper_mode: cfg.paper_mode, kill_switch: cfg.kill_switch } : null,
-      instruments, positions: st?.mt5_positions || [] });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -32665,11 +32574,11 @@ svcTimeout('oiCboeShadow', () => _oiShadowTick().catch(e => console.error('[oi-s
 //   /api/oi-bot/trades-export?bot=vol      the OI-Vol bot        (same as /api/oi-vol-bot/trades-export)
 //   /api/oi-bot/trades-export?bot=both     both blocks, OI first then OI-Vol
 async function _oiTradesBlock(which) {
-  const vol = which === 'vol', conf = which === 'conf';
-  const pre = conf ? 'oi_conf_bot' : vol ? 'oi_vol_bot' : 'oi_bot';
+  const vol = which === 'vol';
+  const pre = vol ? 'oi_vol_bot' : 'oi_bot';
   const [plan, status] = await Promise.all([_kvJson(pre + '_zones'), _kvJson(pre + '_status')]);
   if (!plan?.instruments) return null;
-  return _oiTradesText(plan, status, { source: 'CME', title: conf ? 'OI-CONF BOT TRADES' : vol ? 'OI-VOL BOT TRADES' : 'OI BOT TRADES' });
+  return _oiTradesText(plan, status, { source: 'CME', title: vol ? 'OI-VOL BOT TRADES' : 'OI BOT TRADES' });
 }
 app.get('/api/oi-bot/trades-export', async (req, res) => {
   try {
@@ -32684,10 +32593,6 @@ app.get('/api/oi-bot/trades-export', async (req, res) => {
     if (!plan?.instruments) return res.status(404).type('text/plain').send('No OI bot plan yet.');
     res.type('text/plain').send(_oiTradesText(plan, status, { source: cboe ? 'Cboe shadow (no orders)' : 'CME' }));
   } catch (e) { res.status(500).type('text/plain').send(`Export failed: ${e.message}`); }
-});
-app.get('/api/oi-conf-bot/trades-export', async (_req, res) => {
-  try { const t = await _oiTradesBlock('conf'); if (!t) return res.status(404).type('text/plain').send('No OI-Conf plan yet.'); res.type('text/plain').send(t); }
-  catch (e) { res.status(500).type('text/plain').send(`Export failed: ${e.message}`); }
 });
 app.get('/api/oi-vol-bot/trades-export', async (_req, res) => {
   try { const t = await _oiTradesBlock('vol'); if (!t) return res.status(404).type('text/plain').send('No OI-Vol plan yet.'); res.type('text/plain').send(t); }
@@ -43724,58 +43629,6 @@ app.get('/api/levels-v2/ledger', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// v2 alert config (OWN config, separate from v1 ai_alert_cfg). GET returns current
-// + whether Telegram creds (tg_config) are saved; POST persists.
-app.get('/api/levels-v2/alert-config', async (req, res) => {
-  try {
-    const raw = await kv.get('tg_v2_alert_cfg');
-    const cfg = raw ? { ...DEFAULT_V2_ALERT_CFG, ...JSON.parse(raw) } : { ...DEFAULT_V2_ALERT_CFG };
-    const tgRaw = await kv.get('tg_config');
-    const tg = tgRaw ? JSON.parse(tgRaw) : null;
-    const v2Raw = await kv.get('tg_v2_config');
-    const v2 = v2Raw ? JSON.parse(v2Raw) : null;
-    res.json({ ok: true, cfg,
-      telegramConfigured: !!((v2?.token && v2?.chatId) || (tg?.token && tg?.chatId)),
-      v2BotConfigured: !!(v2?.token && v2?.chatId),
-      v2ChatId: v2?.chatId ?? null,
-      activeBot: (v2?.token && v2?.chatId) ? 'v2-bot' : (tg?.token && tg?.chatId) ? 'shared-v1' : 'none' });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-// GET the last alert-loop diagnostic snapshot (why 0 alerts fired). Written every
-// ~90s by checkV2AlertsNow — memory-only (ephemeral), read from the same process.
-app.get('/api/levels-v2/alert-diag', async (req, res) => {
-  try {
-    const raw = await kv.get('tg_v2_alert_diag');
-    res.json({ ok: true, diag: raw ? JSON.parse(raw) : null, alertIntervalMs: V2_ALERT_MS });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-// v2's OWN Telegram bot (separate token/chat from v1). GET status; POST saves;
-// DELETE reverts to the shared v1 bot. POST /test sends a test via the active bot.
-app.get('/api/levels-v2/telegram-config', async (req, res) => {
-  try {
-    const raw = await kv.get('tg_v2_config'); const c = raw ? JSON.parse(raw) : null;
-    res.json({ ok: true, configured: !!(c?.token && c?.chatId), chatId: c?.chatId ?? null });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.post('/api/levels-v2/telegram-config', async (req, res) => {
-  try {
-    const token = (req.body?.token || '').trim(), chatId = (req.body?.chatId || '').toString().trim();
-    if (!token || !chatId) return res.status(400).json({ ok: false, error: 'token and chatId required' });
-    await kv.put('tg_v2_config', JSON.stringify({ token, chatId }));
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.delete('/api/levels-v2/telegram-config', async (req, res) => {
-  try { await kv.del('tg_v2_config'); res.json({ ok: true }); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-app.post('/api/levels-v2/telegram-test', async (req, res) => {
-  try { res.json(await sendV2Test('✅ Telegram v2 — test alert. This is the bot your v2 zone alerts will use.')); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
 // ── Vol-forecast level-proximity Telegram alerts ──────────────────────────────
 // Informational alerts fired when live price approaches a vol-forecast-v2 level
 // (O-H/O-L med+75th, plus projected H-L extremes). Each alert reports the pair,
@@ -44207,25 +44060,6 @@ app.post('/api/levels-v2/confluence-test', async (req, res) => {
     }
   })();
   res.json({ ok: true, jobId });
-});
-
-app.post('/api/levels-v2/alert-config', async (req, res) => {
-  try {
-    const b = req.body || {};
-    const cfg = {
-      enabled:     !!b.enabled,
-      minGrade:    ['A+', 'A', 'B', 'C'].includes(b.minGrade) ? b.minGrade : 'A',
-      cooldownMin: Math.max(5, parseInt(b.cooldownMin) || 120),
-      proxPips: {
-        default:      parseFloat(b.proxPips?.default) || DEFAULT_V2_ALERT_CFG.proxPips.default,
-        'XAU/USD':    parseFloat(b.proxPips?.['XAU/USD']) || DEFAULT_V2_ALERT_CFG.proxPips['XAU/USD'],
-        'NAS100_USD': parseFloat(b.proxPips?.['NAS100_USD']) || DEFAULT_V2_ALERT_CFG.proxPips['NAS100_USD'],
-      },
-      pairs: Array.isArray(b.pairs) ? b.pairs.filter(Boolean) : [],
-    };
-    await kv.put('tg_v2_alert_cfg', JSON.stringify(cfg));
-    res.json({ ok: true, cfg });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // ── Range-Fib Backtest (STRIPPED) ─────────────────────────────────────────────
@@ -49344,16 +49178,6 @@ if (svcEnabled('monitor')) svcRun('monitor', monitorTick).catch(console.error);
 svcInterval('levels', runLevelsRefresh, REFRESH_LEVELS_MS);
 if (svcEnabled('levels')) svcRun('levels', runLevelsRefresh).catch(console.error);
 
-// Telegram-v2 fast alert loop: zones recompute every 30 min, but proximity to LIVE
-// price is checked every 90s so alerts fire on approach mid-cycle (no-op unless v2
-// alerts are enabled + a bot is configured).
-const V2_ALERT_MS = parseInt(process.env.V2_ALERT_MS || String(90 * 1000));
-svcInterval('levelsV2Alerts', () => {
-  if (!tgOn('levelsV2')) return;   // master override — see TG_SENDERS
-  const v2pairs = (state.cfg?.pairs?.length ? state.cfg.pairs : DEFAULT_PAIRS).map(p => p.toUpperCase?.() ?? p);
-  checkV2AlertsNow(v2pairs).catch(e => console.error('[LEVELS-V2] alert loop error:', e.message));
-}, V2_ALERT_MS);
-
 // Vol-forecast level-proximity alert loop — checks live price vs forecast levels
 // every 90s (no-op unless enabled + a dedicated bot is configured). See
 // checkVolLevelAlertsNow / /api/vol-forecast/level-alerts/*.
@@ -50122,60 +49946,8 @@ svcInterval('volDataDaily', async () => {
   }
 }, 5 * 60_000);
 
-// ── NQ-QMR Live Signal Monitor ────────────────────────────────────────────────
-// Runs on Railway alongside the main server. No separate process needed.
-// Schedule is UTC-anchored, read from QMR_TIMING (shared with the backtest
-// engine) — gates fire at gateHour:05 so the H1 bar closing at gateHour is
-// complete, matching the engine's gateHour−1 bar reads exactly:
-// Gate 1 ~ 09:05 UTC · Gate 2 ~ 12:05 UTC · Entry ~ 13:05 UTC · EOD ~ 20:30 UTC
-// ET labels in alert copy are display-only, computed from the live UTC→ET offset.
-
-const NQ_MON_KV   = 'nq_qmr_status';
-const NQ_AUDIT_KV = 'nq_qmr_audit';
-
-// Display-only ET label for a fixed UTC time — the schedule itself stays
-// UTC-anchored year-round; only the label follows DST (EDT/EST via Intl).
-function _qmrEtLabel(utcHour, utcMin = 0) {
-  const now = new Date();
-  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), utcHour, utcMin));
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false,
-  }).format(d);
-}
-function _qmrSchedLine(utcHour, utcMin = 0) {
-  return `${_qmrEtLabel(utcHour, utcMin)} ET  (${_qmrHH(utcHour)}:${_qmrHH(utcMin)} UTC)`;
-}
-
-// One-line validation stamp for gate-clear / entry alerts. Reads the
-// per-instrument walk-forward result from KV (e.g. nq_qmr_validation =
-// { oos_sharpe, trades, as_of }) — written by an actual OOS run, never
-// invented here. Missing key ⇒ the honest default: UNVALIDATED.
-async function _qmrValidationLine(kvKey) {
-  try {
-    const raw = await kv.get(kvKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const v = parsed?.data ?? parsed ?? {};
-      if (v.oos_sharpe != null && v.trades != null) {
-        let line = `Walk-forward OOS: Sharpe ${v.oos_sharpe} over ${v.trades} trades (as of ${v.as_of ?? '?'}), after-cost`;
-        // A validated SYSTEM is not a validated DIRECTION. The 2026-07-28
-        // control arm measured the direction call at dirAlpha −0.006%/trade
-        // (t=−0.08) — stamping an OOS Sharpe on a LONG/SHORT alert without
-        // that caveat would credit the direction with an edge it hasn't got.
-        if (v.note) line += `\n⚠ ${v.note}`;
-        return line;
-      }
-    }
-  } catch {}
-  return `⚠ UNVALIDATED — defaults are in-sample; see nq-qmr-backtest walk-forward`;
-}
-
-const nqMon = {
-  date: null, gate1: null, gate2: null, direction: null,
-  newsBlocked: false, newsEvents: [],
-  sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-  gate1Data: null, gate2Data: null,
-};
+// The NQ / SPX / DOW / DAX QMR live monitors were deleted on 2026-12-05 (owner: delete the switched-off systems; git history keeps
+// them). Kept from that block: fetchOandaRecentH1 (other readers) and nqSendTg + nqLoadMonCfg (the COG-shadow Telegram path).
 
 // Fetch last N completed H1 bars for an OANDA instrument (no pagination needed)
 async function fetchOandaRecentH1(instrument, count) {
@@ -50185,202 +49957,6 @@ async function fetchOandaRecentH1(instrument, count) {
     l: parseFloat(c.mid.l), c: parseFloat(c.mid.c),
     complete: c.complete !== false,
   }));
-}
-
-// Check Finnhub economic calendar for high-impact US events in the trade window
-async function nqFetchNewsRisk(dateStr) {
-  const key = process.env.FINNHUB_KEY;
-  if (!key) return { blocked: false, events: [] };
-  try {
-    const d = await _calFinnhub(dateStr, dateStr, { key });
-    const events = (d.economicCalendar ?? []).filter(e => {
-      if (e.country !== 'US') return false;
-      if ((e.impact ?? '').toLowerCase() !== 'high') return false;
-      const timePart = (e.time ?? '').split(' ')[1] ?? '';
-      const hour = parseInt(timePart.split(':')[0] ?? '0');
-      return hour >= 8 && hour <= 11; // 08:00–11:00 ET risk window
-    });
-    return { blocked: events.length > 0, events };
-  } catch { return { blocked: false, events: [] }; }
-}
-
-// Push gate state to KV so bot-config NQ-QMR tab shows live status
-async function nqPushKv() {
-  try {
-    const raw = await kv.get(NQ_MON_KV).catch(() => null);
-    const parsed = raw ? JSON.parse(raw) : {};
-    // Handle both wrapped {data:{...},timestamp} and bare object formats
-    const existing = parsed?.data ?? parsed ?? {};
-    const g1state = nqMon.gate1 === 'LONG' || nqMon.gate1 === 'SHORT' ? 'PASS'
-                  : nqMon.gate1 === 'FLAT' ? 'FAIL' : null;
-    const g2state = nqMon.gate2 === 'CONFIRMED' ? 'PASS'
-                  : nqMon.gate2 === 'REJECTED'  ? 'FAIL' : null;
-    const payload = {
-      ...existing,
-      gates: {
-        gate1: { state: g1state, ts: Date.now(), direction: nqMon.gate1, data: nqMon.gate1Data },
-        gate2: { state: g2state, ts: Date.now(), data: nqMon.gate2Data },
-      },
-      today_direction: nqMon.direction,
-      news_blocked:    nqMon.newsBlocked,
-      news_events:     nqMon.newsEvents,
-      pushed_at:       Math.floor(Date.now() / 1000),
-      mt5_positions:        existing.mt5_positions        ?? [],
-      today_closed_trades:  existing.today_closed_trades  ?? [],
-    };
-    await kv.put(NQ_MON_KV, JSON.stringify({ data: payload, timestamp: Date.now() }));
-  } catch (e) { console.error('[nq-mon] KV write error:', e.message); }
-}
-
-// Upsert today's entry in the rolling audit log (last 90 days)
-async function nqAuditUpdate(fields) {
-  try {
-    const today = nqMon.date || new Date().toISOString().substring(0, 10);
-    // getStrict — read-MODIFY-write over the 90-day gate audit log; a swallowed
-    // backend failure would truncate it to just today's entry.
-    const raw   = await kv.getStrict(NQ_AUDIT_KV);
-    let log = [];
-    try {
-      const parsed = raw ? JSON.parse(raw) : [];
-      // Handle both wrapped {data:[...],timestamp} and bare array formats
-      log = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.data) ? parsed.data : []);
-    } catch { log = []; }
-    let idx = log.findIndex(e => e.date === today);
-    if (idx === -1) { log.unshift({ date: today }); idx = 0; }
-    Object.assign(log[idx], fields);
-    if (log.length > 90) log = log.slice(0, 90);
-    await kv.put(NQ_AUDIT_KV, JSON.stringify({ data: log, timestamp: Date.now() }));
-  } catch (e) { console.error('[nq-audit] write error:', e.message); }
-}
-
-// ── QMR forward-validation resolver (signal-only paper record) ───────────────
-// When an entry alert fires, the monitor stamps `forward:{status:'open'}` on
-// the day's audit entry. This resolver replays the day's COMPLETED H1 bars
-// through _qmrWalkTrade — the very function the backtest engine uses — and
-// nets the outcome with the same costPct/stopSlipPct and leverage formula
-// (riskPct / stop_pct), so the forward record is apples-to-apples with the
-// backtest by construction. No orders are ever placed; this is the
-// forward-validation ledger for a system whose defaults are in-sample.
-//
-// Called from the EOD-summary cron (stop/TP outcomes are final then) and
-// defensively from the day-open cron: an EOD-close exit only becomes final
-// once the bar labeled eodHour completes (eodHour+1 UTC — after the 20:30
-// summary), and server restarts can leave days open.
-const _NQ_FWD_SPEC = { id: 'nq', label: 'NQ-QMR', instrument: 'NAS100_USD',
-                       kvAudit: NQ_AUDIT_KV, kvConfig: 'nq_qmr_config' };
-
-async function _qmrResolveForward(spec) {
-  const out = { resolved: [], open: [], unresolved: [] };
-  if (!process.env.OANDA_KEY) return out;
-
-  // getStrict: a swallowed read failure would read back as "no open entries",
-  // which happens to no-op safely here (nothing to resolve -> changed stays
-  // false -> the put below is skipped) — but throw so the failed resolve pass
-  // is visible instead of silently skipping the day.
-  const raw = await kv.getStrict(spec.kvAudit);
-  let log = [];
-  try {
-    const parsed = raw ? JSON.parse(raw) : [];
-    log = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.data) ? parsed.data : []);
-  } catch { log = []; }
-  const openEntries = log.filter(e => e?.forward?.status === 'open');
-  if (!openEntries.length) return out;
-
-  let cfg = {};
-  try {
-    const rawCfg = await kv.get(spec.kvConfig);
-    const parsed = rawCfg ? JSON.parse(rawCfg) : {};
-    cfg = parsed?.data ?? parsed ?? {};
-  } catch {}
-  const costPct     = cfg.costPct     ?? QMR_COSTS.costPct;
-  const stopSlipPct = cfg.stopSlipPct ?? QMR_COSTS.stopSlipPct;
-  const riskPct     = cfg.riskPct     ?? 1.00;
-
-  // 96 H1 bars ≈ 4 trading days back — covers same-evening EOD resolution plus
-  // the defensive next-day / post-weekend / post-restart pass.
-  let bars;
-  try { bars = await fetchOandaRecentH1(spec.instrument, 96); }
-  catch (e) { console.error(`[${spec.id}-fwd] bar fetch failed:`, e.message); return out; }
-  const oldestDate = bars[0]?.t?.substring(0, 10) ?? '9999-12-31';
-  const today      = new Date().toISOString().substring(0, 10);
-  let changed = false;
-
-  for (const e of openEntries) {
-    const f = e.forward;
-    if (!(f.entry_px > 0) || !(f.stop_pct > 0) || (f.dir !== 'LONG' && f.dir !== 'SHORT')) {
-      f.status = 'unresolved'; f.note = 'bad entry snapshot'; changed = true;
-      out.unresolved.push({ date: e.date, ...f });
-      continue;
-    }
-
-    // Bars strictly after the entry bar, same date — the engine's afterEntry.
-    const entryHH = (f.entry_bar_t || '').substring(11, 13) || _qmrHH(QMR_TIMING.entryHour);
-    const dayBars = bars.filter(b => b.complete
-      && b.t.substring(0, 10) === e.date
-      && b.t.substring(11, 13) > entryHH);
-    const walk = _qmrWalkTrade(dayBars, f.dir, f.entry_px, f.stop_pct, f.tp_pct ?? 0);
-
-    if (!walk) {
-      if (e.date < oldestDate) {
-        // Day predates the fetch window (long downtime) — can never resolve
-        // honestly; mark it so it stops queueing instead of pretending.
-        f.status = 'unresolved'; f.note = 'no bars in fetch window'; changed = true;
-        out.unresolved.push({ date: e.date, ...f });
-      } else {
-        out.open.push({ date: e.date, ...f });
-      }
-      continue;
-    }
-
-    // A same-day EOD "exit" is only definitive once a completed bar at/after
-    // eodHour exists (the engine exits on that bar's close). Before that the
-    // walk's last-close fallback is provisional — keep the day open. For a
-    // PAST day the last available close IS final (the engine's own
-    // truncated-day rule, e.g. early closes / DAX ending before eodHour).
-    const hasEodBar  = dayBars.some(b => parseInt(b.t.substring(11, 13)) >= QMR_TIMING.eodHour);
-    const definitive = walk.exitReason === 'STOP' || walk.exitReason === 'TP'
-                    || hasEodBar || e.date < today;
-    if (!definitive) { out.open.push({ date: e.date, ...f }); continue; }
-
-    const leverage = riskPct / f.stop_pct;   // engine: riskPct / effStopPct
-    const netMove  = walk.movePct - costPct - (walk.exitReason === 'STOP' ? stopSlipPct : 0);
-    const levered  = _qmrNetReturn(walk.movePct, walk.exitReason, leverage, costPct, stopSlipPct);
-    Object.assign(f, {
-      exit_px:            +walk.exit.toFixed(2),
-      exit_reason:        walk.exitReason,
-      raw_move_pct:       +walk.movePct.toFixed(4),
-      net_move_pct:       +netMove.toFixed(4),
-      levered_return_pct: +levered.toFixed(4),
-      leverage:           +leverage.toFixed(3),
-      status:             'closed',
-      resolved_ts:        Date.now(),
-    });
-    changed = true;
-    out.resolved.push({ date: e.date, ...f });
-    console.log(`[${spec.id}-fwd] ${e.date} ${f.dir} ${f.entry_px} → ${f.exit_px} (${f.exit_reason}) net ${f.net_move_pct}% levered ${f.levered_return_pct}%`);
-  }
-
-  if (changed) {
-    await kv.put(spec.kvAudit, JSON.stringify({ data: log, timestamp: Date.now() }))
-      .catch(err => console.error(`[${spec.id}-fwd] KV write error:`, err.message));
-  }
-  return out;
-}
-
-const _qmrFwdSign = v => `${v >= 0 ? '+' : ''}${(+v).toFixed(2)}%`;
-function _qmrFwdLine(r) {
-  const px = v => (typeof v === 'number' ? +v.toFixed(1) : v);
-  return `${r.dir} from ${px(r.entry_px)} → exit ${px(r.exit_px)} (${r.exit_reason}), `
-       + `net ${_qmrFwdSign(r.net_move_pct)} (levered ${_qmrFwdSign(r.levered_return_pct)})`;
-}
-// Appends forward-record lines to a Telegram summary/open message.
-function _qmrFwdMsgLines(fwd, todayStr) {
-  let msg = '';
-  for (const r of fwd.resolved)
-    msg += `\n${r.date === todayStr ? 'Today' : r.date}: ${_qmrFwdLine(r)}`;
-  for (const o of fwd.open)
-    msg += `\n${o.date === todayStr ? 'Today' : o.date}: ${o.dir} from ${typeof o.entry_px === 'number' ? +o.entry_px.toFixed(1) : o.entry_px} — still open; EOD close resolves after ${_qmrHH(QMR_TIMING.eodHour + 1)}:00 UTC (reported at next day-open)`;
-  return msg;
 }
 
 // QMR ALERTS ARE RETIRED (2026-07-30). The price-gate system was falsified on
@@ -50410,81 +49986,6 @@ async function nqSendTg(msg) {
   }
 }
 
-async function _iqrSendTg(mon, msg) {
-  // NOTE: QMR_ALERTS_RETIRED is deliberately NOT applied here. The retirement
-  // above says it is gated "at the single send point", but there are two — this
-  // is the SPX/DOW/DAX half, and it has been sending all along. Left firing
-  // rather than silently retired as a side effect of adding switches; use the
-  // 'qmrIndices' master switch to mute it, or extend QMR_ALERTS_RETIRED here to
-  // finish the 2026-07-30 retirement properly.
-  if (!tgOn('qmrIndices')) return;
-  // Check instrument-specific TG config first, fall back to shared state.tg
-  try {
-    const cfg    = await _iqrLoadMonCfg(mon);
-    const token  = cfg.tgToken  || state.tg?.token;
-    const chatId = cfg.tgChatId || state.tg?.chatId;
-    if (token && chatId) await sendTelegram(token, chatId, msg).catch(() => {});
-  } catch {
-    if (state.tg?.token && state.tg?.chatId)
-      await sendTelegram(state.tg.token, state.tg.chatId, msg).catch(() => {});
-  }
-}
-
-// ── Gate checks ───────────────────────────────────────────────────────────────
-
-async function nqDailyOpen() {
-  const today = new Date().toISOString().substring(0, 10);
-  Object.assign(nqMon, {
-    date: today, gate1: null, gate2: null, direction: null,
-    newsBlocked: false, newsEvents: [],
-    sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-    gate1Data: null, gate2Data: null,
-  });
-
-  // Defensive forward resolution: finalize any signal still 'open' — EOD-close
-  // exits become final after 21:00 UTC (post-summary), and server restarts can
-  // leave days open. Outcome lines are appended to the day-open message below.
-  let fwd = { resolved: [], open: [], unresolved: [] };
-  try { fwd = await _qmrResolveForward(_NQ_FWD_SPEC); }
-  catch (e) { console.error('[nq-fwd]', e.message); }
-
-  const news = await nqFetchNewsRisk(today);
-  nqMon.newsBlocked = news.blocked;
-  nqMon.newsEvents  = news.events;
-
-  let msg = `📅 <b>NQ-QMR | ${today}</b>\n\n`;
-  msg += `Gate 1 signal:  ${_qmrSchedLine(QMR_TIMING.gate1Hour, 5)}\n`;
-  msg += `Gate 2 signal:  ${_qmrSchedLine(QMR_TIMING.gate2Hour, 5)}\n`;
-  msg += `Entry signal:   ${_qmrSchedLine(QMR_TIMING.entryHour, 5)}\n`;
-  msg += `<i>Schedule is UTC-anchored; ET shown for reference</i>\n\n`;
-
-  if (news.blocked) {
-    msg += `⚠️ <b>HIGH-IMPACT US NEWS — trade suppressed</b>\n`;
-    msg += news.events.map(e => `  • ${e.event} @ ${(e.time ?? '').split(' ')[1] ?? '?'} ET`).join('\n');
-  } else {
-    msg += `✓ No high-impact US data — monitor active`;
-    if (process.env.FINNHUB_KEY) {} else {
-      msg += `\n<i>(set FINNHUB_KEY to enable news filter)</i>`;
-    }
-  }
-
-  if (fwd.resolved.length) {
-    msg += `\n\n<b>Forward record updated:</b>`;
-    for (const r of fwd.resolved) msg += `\n${r.date}: ${_qmrFwdLine(r)}`;
-  }
-
-  await nqSendTg(msg);
-  nqMon.sentOpen = true;
-  await nqPushKv();
-  await nqAuditUpdate({
-    date:         today,
-    news_blocked: news.blocked,
-    news_events:  news.events.map(e => e.event ?? String(e)).filter(Boolean),
-    gate1: null, gate2: null, signal: null, trade: null,
-  });
-  console.log(`[nq-mon] Day open ${today} news_blocked=${news.blocked}`);
-}
-
 async function nqLoadMonCfg() {
   try {
     const raw = await kv.get('nq_qmr_config');
@@ -50494,673 +49995,6 @@ async function nqLoadMonCfg() {
     return parsed?.data ?? parsed ?? {};
   } catch { return {}; }
 }
-
-async function nqGate1Check() {
-  const cfg = await nqLoadMonCfg();
-  if (cfg.enabled === false) { console.log('[nq-mon] Gate 1 skipped — monitor disabled in config'); return; }
-  if (nqMon.newsBlocked && cfg.newsFilter !== false) { console.log('[nq-mon] Gate 1 skipped — news block'); return; }
-  if (!process.env.OANDA_KEY) return;
-
-  try {
-    // Last 15 H1 bars covers back to prev-day ~18:00 UTC (overnight range)
-    const [nas, xau, eur] = await Promise.all([
-      fetchOandaRecentH1('NAS100_USD', 15),
-      fetchOandaRecentH1('XAU_USD',    15).catch(() => []),
-      fetchOandaRecentH1('EUR_USD',    15).catch(() => []),
-    ]);
-
-    // Overnight bars = completed bars covering Asia session — window and
-    // min-bar count come from QMR_TIMING so they can't drift from the engine
-    const today = new Date().toISOString().substring(0, 10);
-    const overnight = nas.filter(b => {
-      const h = parseInt(b.t.substring(11, 13));
-      const d = b.t.substring(0, 10);
-      return b.complete && ((d < today && h >= QMR_TIMING.overnightStartHour) || (d === today && h <= QMR_TIMING.overnightEndHour));
-    });
-    if (overnight.length < QMR_TIMING.minOvernightBars) { console.log('[nq-mon] Gate 1: too few overnight bars'); return; }
-
-    const asiaH   = Math.max(...overnight.map(b => b.h));
-    const asiaL   = Math.min(...overnight.map(b => b.l));
-    const range   = asiaH - asiaL;
-    const mid     = (asiaH + asiaL) / 2;
-    const rangePct = mid > 0 ? (range / mid * 100) : 0;
-
-    // Price at Gate 1 time = close of most recent completed bar
-    const g1bar = nas.filter(b => b.complete).slice(-1)[0];
-    if (!g1bar) return;
-
-    const pos      = range > 0 ? (g1bar.c - asiaL) / range : 0.5;
-    const THRESH   = cfg.gate1Threshold  ?? 0.60;
-    const MIN_RNG  = cfg.minRangePct     ?? 0.15;
-    let gate1 = pos >= THRESH ? 'LONG' : pos <= (1 - THRESH) ? 'SHORT' : 'FLAT';
-
-    // Low overnight range = low conviction — treat as FLAT
-    if (rangePct < MIN_RNG) gate1 = 'FLAT';
-
-    // Enrichment: gold and EUR direction during Asia
-    const xauOld = xau.filter(b => b.complete).slice(-8, -4)[0];
-    const xauNew = xau.filter(b => b.complete).slice(-1)[0];
-    const goldDir = xauOld && xauNew
-      ? (xauNew.c > xauOld.c ? '↑ rising (risk-off)' : '↓ falling (risk-on)') : 'N/A';
-
-    const eurOld  = eur.filter(b => b.complete).slice(-8, -4)[0];
-    const eurNew  = eur.filter(b => b.complete).slice(-1)[0];
-    const eurDir  = eurOld && eurNew
-      ? (eurNew.c > eurOld.c ? '↑ USD weaker (NQ +)' : '↓ USD stronger (NQ -)') : 'N/A';
-
-    const stopMul    = cfg.stopMultiplier ?? 0.45;
-    const stopPctDyn = stopMul > 0
-      ? Math.max(+(rangePct * stopMul).toFixed(3), 0.10)
-      : +(cfg.stopPct ?? 0.50);
-    nqMon.gate1     = gate1;
-    nqMon.gate1Data = { price: g1bar.c, asiaH, asiaL, range, rangePct, stopPct: stopPctDyn, pos, goldDir, eurDir };
-
-    const icon     = gate1 === 'FLAT' ? '⚫' : '🟡';
-    const dirEmoji = gate1 === 'LONG' ? '▲' : gate1 === 'SHORT' ? '▼' : '—';
-
-    let msg = `${icon} <b>NQ-QMR | GATE 1</b>  ${gate1}\n`;
-    msg += `${dirEmoji} Direction bias: <b>${gate1}</b>\n`;
-    msg += `Time: ${g1bar.t.substring(11, 16)} UTC\n\n`;
-    msg += `NAS100:  ${g1bar.c.toFixed(1)}\n`;
-    msg += `Asia range: ${asiaL.toFixed(1)} — ${asiaH.toFixed(1)}  (${rangePct.toFixed(2)}%)\n`;
-    msg += `Position in range: ${(pos * 100).toFixed(0)}%  (threshold: ${(THRESH * 100).toFixed(0)}%)\n\n`;
-    msg += `Gold overnight: ${goldDir}\n`;
-    msg += `EUR/USD (DXY proxy): ${eurDir}\n`;
-
-    if (gate1 === 'FLAT') {
-      msg += `\nRange too ambiguous — <b>no trade today</b>`;
-    } else {
-      msg += `\nAwaiting Gate 2 @ ${_qmrSchedLine(QMR_TIMING.gate2Hour, 5)}`;
-    }
-
-    await nqSendTg(msg);
-    nqMon.sentGate1 = true;
-    await nqPushKv();
-    await nqAuditUpdate({ gate1: {
-      state:    gate1 === 'LONG' || gate1 === 'SHORT' ? 'PASS' : 'FAIL',
-      direction: gate1,
-      ts:       Date.now(),
-      price:    g1bar.c,
-      asiaH, asiaL,
-      rangePct: +rangePct.toFixed(3),
-      stopPct:  stopPctDyn,
-      pos:      +pos.toFixed(4),
-      goldDir, eurDir,
-    }});
-    console.log(`[nq-mon] Gate 1 → ${gate1}  pos=${(pos*100).toFixed(0)}%  range=${rangePct.toFixed(2)}%`);
-  } catch (e) { console.error('[nq-mon] Gate 1 error:', e.message); }
-}
-
-async function nqGate2Check() {
-  const cfg = await nqLoadMonCfg();
-  if (cfg.enabled === false) return;
-  if (nqMon.newsBlocked && cfg.newsFilter !== false) return;
-  if (!nqMon.gate1 || nqMon.gate1 === 'FLAT') return;
-  if (!process.env.OANDA_KEY) return;
-
-  try {
-    const nas = await fetchOandaRecentH1('NAS100_USD', 7);
-
-    // London open = bar at londonOpenHour; check = most recent completed bar as of gate2Hour
-    const ldnOpen = nas.find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.londonOpenHour) && b.complete);
-    const check   = nas.filter(b => b.complete && parseInt(b.t.substring(11, 13)) <= QMR_TIMING.gate2Hour).slice(-1)[0];
-    if (!ldnOpen || !check) { console.log('[nq-mon] Gate 2: missing bars'); return; }
-
-    const ldnMove = (check.c - ldnOpen.o) / ldnOpen.o * 100;
-    const G2_MIN  = cfg.gate2MinMovePct ?? 0.10;
-
-    let gate2 = 'REJECTED';
-    if (ldnMove >  G2_MIN && nqMon.gate1 === 'LONG')  gate2 = 'CONFIRMED';
-    if (ldnMove < -G2_MIN && nqMon.gate1 === 'SHORT') gate2 = 'CONFIRMED';
-
-    nqMon.gate2     = gate2;
-    nqMon.direction = gate2 === 'CONFIRMED' ? nqMon.gate1 : null;
-    nqMon.gate2Data = { ldnMove, ldnOpen: ldnOpen.o, checkPrice: check.c };
-
-    const icon     = gate2 === 'CONFIRMED' ? '🟢' : '🔴';
-    const moveChar = ldnMove >= 0 ? '↑' : '↓';
-
-    let msg = `${icon} <b>NQ-QMR | GATE 2</b>  ${gate2}\n`;
-    if (gate2 === 'CONFIRMED') {
-      const d = nqMon.direction;
-      msg += `Direction: <b>${d === 'LONG' ? '▲ LONG' : '▼ SHORT'}</b>\n`;
-      msg += `Time: ${check.t.substring(11, 16)} UTC\n\n`;
-      msg += `London move: ${moveChar} ${Math.abs(ldnMove).toFixed(2)}%  (min: ${G2_MIN}%)\n`;
-      msg += `London open: ${ldnOpen.o.toFixed(1)}  →  Now: ${check.c.toFixed(1)}\n\n`;
-      msg += `⚡ <b>BOTH GATES CLEAR</b>\n`;
-      msg += `Entry signal at ${_qmrSchedLine(QMR_TIMING.entryHour, 5)}\n`;
-      const g2StopPct = nqMon.gate1Data?.stopPct ?? 0.50;
-      msg += `Stop distance: ~${g2StopPct.toFixed(2)}%  •  Max risk: 1.0% account\n`;
-      msg += await _qmrValidationLine('nq_qmr_validation');
-    } else {
-      msg += `Time: ${check.t.substring(11, 16)} UTC\n\n`;
-      msg += `London move: ${moveChar} ${Math.abs(ldnMove).toFixed(2)}%\n`;
-      msg += `Gate 1 was ${nqMon.gate1} but London moved ${ldnMove >= 0 ? 'UP' : 'DOWN'}\n`;
-      msg += `Gates disagree — <b>no trade today</b>`;
-    }
-
-    await nqSendTg(msg);
-    nqMon.sentGate2 = true;
-    await nqPushKv();
-    await nqAuditUpdate({ gate2: {
-      state:      gate2 === 'CONFIRMED' ? 'PASS' : 'FAIL',
-      ts:         Date.now(),
-      ldnMove:    +ldnMove.toFixed(4),
-      ldnOpen:    ldnOpen.o,
-      checkPrice: check.c,
-    }});
-    console.log(`[nq-mon] Gate 2 → ${gate2}  ldnMove=${ldnMove.toFixed(2)}%`);
-  } catch (e) { console.error('[nq-mon] Gate 2 error:', e.message); }
-}
-
-async function nqEntrySignal() {
-  if (nqMon.gate2 !== 'CONFIRMED' || nqMon.newsBlocked) return;
-  if (!process.env.OANDA_KEY) return;
-
-  try {
-    const cfg     = await nqLoadMonCfg();
-    const bars    = await fetchOandaRecentH1('NAS100_USD', 2);
-    const current = bars.slice(-1)[0];
-    if (!current) return;
-
-    const price   = current.o;
-    const dir     = nqMon.direction;
-    const stopPct = nqMon.gate1Data?.stopPct ?? cfg.stopPct ?? 0.50;
-    const tpPct   = cfg.tpPct  ?? 1.50;
-    const stop    = dir === 'LONG' ? price * (1 - stopPct / 100) : price * (1 + stopPct / 100);
-    const tp      = dir === 'LONG' ? price * (1 + tpPct   / 100) : price * (1 - tpPct   / 100);
-    const stopPts = Math.abs(price - stop);
-
-    let msg = `🎯 <b>NQ-QMR | ENTRY SIGNAL</b>\n`;
-    msg += `${dir === 'LONG' ? '▲' : '▼'} Direction: <b>${dir}</b>\n`;
-    msg += `Time: ≈${_qmrEtLabel(QMR_TIMING.entryHour, 5)} ET  (${current.t.substring(11, 16)} UTC)\n\n`;
-    msg += `NAS100 price:  <b>${price.toFixed(1)}</b>\n`;
-    msg += `Stop:          ${stop.toFixed(1)}  (${stopPts.toFixed(0)} pts / ${stopPct}%)\n`;
-    msg += `TP target:     ${tp.toFixed(1)}  (${tpPct}%)\n`;
-    msg += `Max risk:      1.0% of account\n\n`;
-    msg += `Use <b>Bot Config → NQ-QMR → Position Sizer</b> for contract count\n`;
-    msg += `<i>Signal only — no live orders placed</i>\n`;
-    msg += await _qmrValidationLine('nq_qmr_validation');
-
-    await nqSendTg(msg);
-    nqMon.sentEntry = true;
-    await nqPushKv();
-    await nqAuditUpdate({
-      signal: {
-        fired:     true,
-        ts:        Date.now(),
-        direction: dir,
-        entry:     price,
-        stop:      +stop.toFixed(2),
-        tp:        +tp.toFixed(2),
-      },
-      // Forward-validation snapshot — resolved after the close by
-      // _qmrResolveForward with the engine's exact exit walk. Signal-only.
-      forward: {
-        status:      'open',
-        dir,
-        entry_px:    price,
-        entry_ts:    Date.now(),
-        entry_bar_t: current.t,   // H1 bar whose open is the tracked entry
-        stop_pct:    stopPct,     // dynamic: gate-1 overnight-range × mult, 0.10 floor
-        tp_pct:      tpPct,
-      },
-    });
-    console.log(`[nq-mon] Entry signal → ${dir} @ ${price.toFixed(1)} (forward tracking armed)`);
-  } catch (e) { console.error('[nq-mon] Entry error:', e.message); }
-}
-
-async function nqEodSummary() {
-  if (!nqMon.sentGate1 && !nqMon.sentOpen) return; // nothing ran today
-  const dow = new Date().getUTCDay();
-  if (dow === 0 || dow === 6) return;
-
-  // Resolve the forward-tracked signal (if any) BEFORE composing the summary —
-  // stop/TP outcomes are final now; an EOD-close exit finalizes only after the
-  // eodHour bar completes (eodHour+1 UTC) and is reported at next day-open.
-  let fwd = { resolved: [], open: [], unresolved: [] };
-  try { fwd = await _qmrResolveForward(_NQ_FWD_SPEC); }
-  catch (e) { console.error('[nq-fwd]', e.message); }
-
-  let msg = `📊 <b>NQ-QMR | EOD ${nqMon.date ?? ''}</b>\n\n`;
-  msg += `Gate 1:   ${nqMon.gate1  ?? '—'}\n`;
-  msg += `Gate 2:   ${nqMon.gate2  ?? '—'}\n`;
-  msg += `Entry:    ${nqMon.sentEntry ? (nqMon.direction ?? 'fired') : 'no trade'}\n`;
-  msg += _qmrFwdMsgLines(fwd, nqMon.date);
-  if (nqMon.newsBlocked) msg += `\n⚠️ Suppressed by high-impact news`;
-
-  await nqSendTg(msg);
-  await nqAuditUpdate({ eod_ts: Date.now() });
-  // Reset for tomorrow
-  Object.assign(nqMon, {
-    gate1: null, gate2: null, direction: null,
-    sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-    gate1Data: null, gate2Data: null,
-  });
-  await nqPushKv();
-  console.log('[nq-mon] EOD reset');
-}
-
-// Scheduler — ticks every minute, fires gates at the right UTC times
-// On startup, restore today's gate state from KV so Railway redeploys between
-// gate checks don't lose in-memory nqMon state and silently skip gate2/entry Telegram.
-async function nqRestoreFromKv() {
-  try {
-    const raw = await kv.get(NQ_MON_KV).catch(() => null);
-    if (!raw) return;
-    const parsed   = JSON.parse(raw);
-    const existing = parsed?.data ?? parsed ?? {};
-    if (!existing.pushed_at) return;
-    const storedDate = new Date(existing.pushed_at * 1000).toISOString().substring(0, 10);
-    const today      = new Date().toISOString().substring(0, 10);
-    if (storedDate !== today) return;
-
-    nqMon.date        = today;
-    nqMon.newsBlocked = existing.news_blocked ?? false;
-    nqMon.newsEvents  = existing.news_events  ?? [];
-    nqMon.sentOpen    = true;
-
-    // gate1 is pushed as a {state:null,...} placeholder by the daily-open write,
-    // before it has actually run — only treat it as "already checked" once state
-    // is set, otherwise a Railway redeploy between open and the 09:05 check
-    // permanently marks gate1 (and everything downstream) as already-sent.
-    const g1 = existing.gates?.gate1;
-    if (g1?.state != null) {
-      nqMon.gate1     = g1.direction ?? null;
-      nqMon.gate1Data = g1.data      ?? null;
-      nqMon.sentGate1 = true;
-    }
-
-    const g2 = existing.gates?.gate2;
-    if (g2?.state != null) {
-      nqMon.gate2     = g2.state === 'PASS' ? 'CONFIRMED' : 'REJECTED';
-      nqMon.gate2Data = g2.data ?? null;
-      nqMon.direction = nqMon.gate2 === 'CONFIRMED' ? nqMon.gate1 : null;
-      nqMon.sentGate2 = true;
-    }
-
-    console.log(`[nq-mon] Restored from KV: date=${today} gate1=${nqMon.gate1 ?? 'pending'} gate2=${nqMon.gate2 ?? 'pending'}`);
-  } catch (e) {
-    console.error('[nq-mon] KV restore error:', e.message);
-  }
-}
-
-(function scheduleNqQmrMonitor() {
-  // Restore gate state from KV in case this is a mid-day Railway redeploy
-  setTimeout(() => nqRestoreFromKv().catch(e => console.error('[nq-mon]', e.message)), 3_000);
-
-  svcInterval('qmrMonitors', async () => {
-    const now = new Date();
-    const dow = now.getUTCDay();
-    if (dow === 0 || dow === 6) return; // skip weekends
-
-    // Ensure TG config is loaded
-    if (!state.tg) await reloadConfig().catch(() => {});
-
-    const H = now.getUTCHours();
-    const M = now.getUTCMinutes();
-
-    if (H === 7                     && M === 0  && !nqMon.sentOpen)  nqDailyOpen().catch(e   => console.error('[nq-mon]', e.message));
-    if (H === QMR_TIMING.gate1Hour  && M === 5  && !nqMon.sentGate1) nqGate1Check().catch(e  => console.error('[nq-mon]', e.message));
-    if (H === QMR_TIMING.gate2Hour  && M === 5  && !nqMon.sentGate2) nqGate2Check().catch(e  => console.error('[nq-mon]', e.message));
-    if (H === QMR_TIMING.entryHour  && M === 5  && !nqMon.sentEntry) nqEntrySignal().catch(e => console.error('[nq-mon]', e.message));
-    if (H === QMR_TIMING.eodHour    && M === 30)                      nqEodSummary().catch(e  => console.error('[nq-mon]', e.message));
-  }, 60_000);
-
-  console.log('[nq-mon] NQ-QMR signal monitor scheduled (Gates at 09:05 / 12:05 / 13:05 UTC)');
-})();
-
-// ── SPX / DOW / DAX QMR Signal Monitors ──────────────────────────────────────
-// Same two-gate overnight-range + London-momentum logic as NQ-QMR, applied to
-// additional index instruments.  All three share the generic helper functions
-// below; the NQ monitor (above) remains independent so a bug here can't break it.
-
-function _makeQmrMon(id, label, instrument, kvStatus, kvAudit, kvConfig) {
-  return {
-    id, label, instrument, kvStatus, kvAudit, kvConfig,
-    date: null, gate1: null, gate2: null, direction: null,
-    newsBlocked: false, newsEvents: [],
-    sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-    gate1Data: null, gate2Data: null,
-  };
-}
-
-const _iqrMons = {
-  spx: _makeQmrMon('spx', 'SPX-QMR', 'SPX500_USD', 'spx_qmr_status', 'spx_qmr_audit', 'spx_qmr_config'),
-  dow: _makeQmrMon('dow', 'DOW-QMR', 'US30_USD',   'dow_qmr_status', 'dow_qmr_audit', 'dow_qmr_config'),
-  dax: _makeQmrMon('dax', 'DAX-QMR', 'DE30_EUR',   'dax_qmr_status', 'dax_qmr_audit', 'dax_qmr_config'),
-};
-
-async function _iqrLoadMonCfg(mon) {
-  try {
-    const raw = await kv.get(mon.kvConfig);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed?.data ?? parsed ?? {};
-  } catch { return {}; }
-}
-
-async function _iqrPushKv(mon) {
-  try {
-    const raw      = await kv.get(mon.kvStatus).catch(() => null);
-    const parsed   = raw ? JSON.parse(raw) : {};
-    const existing = parsed?.data ?? parsed ?? {};
-    const g1state  = mon.gate1 === 'LONG' || mon.gate1 === 'SHORT' ? 'PASS'
-                   : mon.gate1 === 'FLAT' ? 'FAIL' : null;
-    const g2state  = mon.gate2 === 'CONFIRMED' ? 'PASS'
-                   : mon.gate2 === 'REJECTED'  ? 'FAIL' : null;
-    const payload  = {
-      ...existing,
-      gates: {
-        gate1: { state: g1state, ts: Date.now(), direction: mon.gate1, data: mon.gate1Data },
-        gate2: { state: g2state, ts: Date.now(), data: mon.gate2Data },
-      },
-      today_direction:     mon.direction,
-      news_blocked:        mon.newsBlocked,
-      news_events:         mon.newsEvents,
-      pushed_at:           Math.floor(Date.now() / 1000),
-      mt5_positions:       existing.mt5_positions       ?? [],
-      today_closed_trades: existing.today_closed_trades ?? [],
-    };
-    await kv.put(mon.kvStatus, JSON.stringify({ data: payload, timestamp: Date.now() }));
-  } catch (e) { console.error(`[${mon.id}-mon] KV write error:`, e.message); }
-}
-
-async function _iqrAuditUpdate(mon, fields) {
-  try {
-    const today = mon.date || new Date().toISOString().substring(0, 10);
-    // getStrict — same reasoning as nqAuditUpdate above: read-MODIFY-write over
-    // a 90-day audit log, and a swallowed failure would truncate it.
-    const raw   = await kv.getStrict(mon.kvAudit);
-    let log = [];
-    try {
-      const parsed = raw ? JSON.parse(raw) : [];
-      log = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.data) ? parsed.data : []);
-    } catch { log = []; }
-    let idx = log.findIndex(e => e.date === today);
-    if (idx === -1) { log.unshift({ date: today }); idx = 0; }
-    Object.assign(log[idx], fields);
-    if (log.length > 90) log = log.slice(0, 90);
-    await kv.put(mon.kvAudit, JSON.stringify({ data: log, timestamp: Date.now() }));
-  } catch (e) { console.error(`[${mon.id}-audit] write error:`, e.message); }
-}
-
-async function _iqrDailyOpen(mon) {
-  const today = new Date().toISOString().substring(0, 10);
-  Object.assign(mon, {
-    date: today, gate1: null, gate2: null, direction: null,
-    newsBlocked: false, newsEvents: [],
-    sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-    gate1Data: null, gate2Data: null,
-  });
-  // Defensive forward resolution — finalize any signal still 'open' (EOD-close
-  // exits become final after 21:00 UTC; restarts can also leave days open).
-  let fwd = { resolved: [], open: [], unresolved: [] };
-  try { fwd = await _qmrResolveForward(mon); }
-  catch (e) { console.error(`[${mon.id}-fwd]`, e.message); }
-
-  const news = await nqFetchNewsRisk(today);
-  mon.newsBlocked = news.blocked;
-  mon.newsEvents  = news.events;
-  let msg = `📅 <b>${mon.label} | ${today}</b>\n\n`;
-  msg += `Gate 1:  ${_qmrSchedLine(QMR_TIMING.gate1Hour, 5)}\n`;
-  msg += `Gate 2:  ${_qmrSchedLine(QMR_TIMING.gate2Hour, 5)}\n`;
-  msg += `Entry:   ${_qmrSchedLine(QMR_TIMING.entryHour, 5)}\n`;
-  msg += `<i>Schedule is UTC-anchored; ET shown for reference</i>\n\n`;
-  if (news.blocked) {
-    msg += `⚠️ <b>HIGH-IMPACT US NEWS — trade suppressed</b>\n`;
-    msg += news.events.map(e => `  • ${e.event} @ ${(e.time ?? '').split(' ')[1] ?? '?'} ET`).join('\n');
-  } else {
-    msg += `✓ No high-impact US data — monitor active`;
-  }
-  if (fwd.resolved.length) {
-    msg += `\n\n<b>Forward record updated:</b>`;
-    for (const r of fwd.resolved) msg += `\n${r.date}: ${_qmrFwdLine(r)}`;
-  }
-  await _iqrSendTg(mon, msg);
-  mon.sentOpen = true;
-  await _iqrPushKv(mon);
-  await _iqrAuditUpdate(mon, {
-    date: today, news_blocked: news.blocked,
-    news_events: news.events.map(e => e.event ?? String(e)).filter(Boolean),
-    gate1: null, gate2: null, signal: null, trade: null,
-  });
-  console.log(`[${mon.id}-mon] Day open ${today}`);
-}
-
-async function _iqrGate1Check(mon) {
-  const cfg = await _iqrLoadMonCfg(mon);
-  if (cfg.enabled === false) { console.log(`[${mon.id}-mon] Gate 1 skipped — disabled`); return; }
-  if (mon.newsBlocked && cfg.newsFilter !== false) { console.log(`[${mon.id}-mon] Gate 1 skipped — news block`); return; }
-  if (!process.env.OANDA_KEY) return;
-  try {
-    const nas      = await fetchOandaRecentH1(mon.instrument, 15);
-    const today    = new Date().toISOString().substring(0, 10);
-    // Window and min-bar count come from QMR_TIMING so they can't drift from the engine
-    const overnight = nas.filter(b => {
-      const h = parseInt(b.t.substring(11, 13));
-      const d = b.t.substring(0, 10);
-      return b.complete && ((d < today && h >= QMR_TIMING.overnightStartHour) || (d === today && h <= QMR_TIMING.overnightEndHour));
-    });
-    if (overnight.length < QMR_TIMING.minOvernightBars) { console.log(`[${mon.id}-mon] Gate 1: too few overnight bars`); return; }
-    const asiaH    = Math.max(...overnight.map(b => b.h));
-    const asiaL    = Math.min(...overnight.map(b => b.l));
-    const range    = asiaH - asiaL;
-    const mid      = (asiaH + asiaL) / 2;
-    const rangePct = mid > 0 ? (range / mid * 100) : 0;
-    const g1bar    = nas.filter(b => b.complete).slice(-1)[0];
-    if (!g1bar) return;
-    const pos      = range > 0 ? (g1bar.c - asiaL) / range : 0.5;
-    const THRESH   = cfg.gate1Threshold ?? 0.60;
-    const MIN_RNG  = cfg.minRangePct    ?? 0.15;
-    let gate1 = pos >= THRESH ? 'LONG' : pos <= (1 - THRESH) ? 'SHORT' : 'FLAT';
-    if (rangePct < MIN_RNG) gate1 = 'FLAT';
-    const stopMul    = cfg.stopMultiplier ?? 0.45;
-    const stopPctDyn = stopMul > 0
-      ? Math.max(+(rangePct * stopMul).toFixed(3), 0.10)
-      : +(cfg.stopPct ?? 0.50);
-    mon.gate1     = gate1;
-    mon.gate1Data = { price: g1bar.c, asiaH, asiaL, range, rangePct, stopPct: stopPctDyn, pos };
-    const icon = gate1 === 'FLAT' ? '⚫' : '🟡';
-    const de   = gate1 === 'LONG' ? '▲' : gate1 === 'SHORT' ? '▼' : '—';
-    let msg = `${icon} <b>${mon.label} | GATE 1</b>  ${gate1}\n`;
-    msg += `${de} Direction bias: <b>${gate1}</b>\n`;
-    msg += `Time: ${g1bar.t.substring(11, 16)} UTC\n\n`;
-    msg += `${mon.id.toUpperCase()}: ${g1bar.c.toFixed(1)}\n`;
-    msg += `Asia range: ${asiaL.toFixed(1)} — ${asiaH.toFixed(1)}  (${rangePct.toFixed(2)}%)\n`;
-    msg += `Position in range: ${(pos * 100).toFixed(0)}%\n`;
-    if (gate1 === 'FLAT') msg += `\nRange ambiguous — <b>no trade today</b>`;
-    else                  msg += `\nAwaiting Gate 2 @ ${_qmrSchedLine(QMR_TIMING.gate2Hour, 5)}`;
-    await _iqrSendTg(mon, msg);
-    mon.sentGate1 = true;
-    await _iqrPushKv(mon);
-    await _iqrAuditUpdate(mon, { gate1: {
-      state:     gate1 === 'LONG' || gate1 === 'SHORT' ? 'PASS' : 'FAIL',
-      direction: gate1, ts: Date.now(), price: g1bar.c,
-      asiaH, asiaL, rangePct: +rangePct.toFixed(3), stopPct: stopPctDyn, pos: +pos.toFixed(4),
-    }});
-    console.log(`[${mon.id}-mon] Gate 1 → ${gate1}  pos=${(pos*100).toFixed(0)}%  range=${rangePct.toFixed(2)}%`);
-  } catch (e) { console.error(`[${mon.id}-mon] Gate 1 error:`, e.message); }
-}
-
-async function _iqrGate2Check(mon) {
-  const cfg = await _iqrLoadMonCfg(mon);
-  if (cfg.enabled === false) return;
-  if (mon.newsBlocked && cfg.newsFilter !== false) return;
-  if (!mon.gate1 || mon.gate1 === 'FLAT') return;
-  if (!process.env.OANDA_KEY) return;
-  try {
-    const nas     = await fetchOandaRecentH1(mon.instrument, 7);
-    const ldnOpen = nas.find(b => b.t.substring(11, 13) === _qmrHH(QMR_TIMING.londonOpenHour) && b.complete);
-    const check   = nas.filter(b => b.complete && parseInt(b.t.substring(11, 13)) <= QMR_TIMING.gate2Hour).slice(-1)[0];
-    if (!ldnOpen || !check) { console.log(`[${mon.id}-mon] Gate 2: missing bars`); return; }
-    const ldnMove = (check.c - ldnOpen.o) / ldnOpen.o * 100;
-    const G2_MIN  = cfg.gate2MinMovePct ?? 0.10;
-    let gate2 = 'REJECTED';
-    if (ldnMove >  G2_MIN && mon.gate1 === 'LONG')  gate2 = 'CONFIRMED';
-    if (ldnMove < -G2_MIN && mon.gate1 === 'SHORT') gate2 = 'CONFIRMED';
-    mon.gate2     = gate2;
-    mon.direction = gate2 === 'CONFIRMED' ? mon.gate1 : null;
-    mon.gate2Data = { ldnMove, ldnOpen: ldnOpen.o, checkPrice: check.c };
-    const icon = gate2 === 'CONFIRMED' ? '🟢' : '🔴';
-    const mc   = ldnMove >= 0 ? '↑' : '↓';
-    let msg = `${icon} <b>${mon.label} | GATE 2</b>  ${gate2}\n`;
-    if (gate2 === 'CONFIRMED') {
-      msg += `Direction: <b>${mon.direction === 'LONG' ? '▲ LONG' : '▼ SHORT'}</b>\n`;
-      msg += `Time: ${check.t.substring(11, 16)} UTC\n\n`;
-      msg += `London move: ${mc} ${Math.abs(ldnMove).toFixed(2)}%  (min: ${G2_MIN}%)\n`;
-      msg += `London open: ${ldnOpen.o.toFixed(1)}  →  Now: ${check.c.toFixed(1)}\n\n`;
-      msg += `⚡ <b>BOTH GATES CLEAR</b> — Entry at ${_qmrSchedLine(QMR_TIMING.entryHour, 5)}\n`;
-      msg += await _qmrValidationLine(`${mon.id}_qmr_validation`);
-    } else {
-      msg += `Time: ${check.t.substring(11, 16)} UTC\n\n`;
-      msg += `London move: ${mc} ${Math.abs(ldnMove).toFixed(2)}% — gates disagree — <b>no trade today</b>`;
-    }
-    await _iqrSendTg(mon, msg);
-    mon.sentGate2 = true;
-    await _iqrPushKv(mon);
-    await _iqrAuditUpdate(mon, { gate2: {
-      state:      gate2 === 'CONFIRMED' ? 'PASS' : 'FAIL',
-      ts:         Date.now(), ldnMove: +ldnMove.toFixed(4),
-      ldnOpen:    ldnOpen.o, checkPrice: check.c,
-    }});
-    console.log(`[${mon.id}-mon] Gate 2 → ${gate2}  ldnMove=${ldnMove.toFixed(2)}%`);
-  } catch (e) { console.error(`[${mon.id}-mon] Gate 2 error:`, e.message); }
-}
-
-async function _iqrEntrySignal(mon) {
-  if (mon.gate2 !== 'CONFIRMED' || mon.newsBlocked) return;
-  if (!process.env.OANDA_KEY) return;
-  try {
-    const cfg     = await _iqrLoadMonCfg(mon);
-    const bars    = await fetchOandaRecentH1(mon.instrument, 2);
-    const current = bars.slice(-1)[0];
-    if (!current) return;
-    const price   = current.o;
-    const dir     = mon.direction;
-    const stopPct = mon.gate1Data?.stopPct ?? cfg.stopPct ?? 0.50;
-    const tpPct   = cfg.tpPct ?? 1.50;
-    const stop    = dir === 'LONG' ? price * (1 - stopPct / 100) : price * (1 + stopPct / 100);
-    const tp      = dir === 'LONG' ? price * (1 + tpPct   / 100) : price * (1 - tpPct   / 100);
-    let msg = `🎯 <b>${mon.label} | ENTRY SIGNAL</b>\n`;
-    msg += `${dir === 'LONG' ? '▲' : '▼'} Direction: <b>${dir}</b>\n`;
-    msg += `Time: ≈${_qmrEtLabel(QMR_TIMING.entryHour, 5)} ET  (${current.t.substring(11, 16)} UTC)\n\n`;
-    msg += `${mon.id.toUpperCase()} price: <b>${price.toFixed(1)}</b>\n`;
-    msg += `Stop:  ${stop.toFixed(1)}  (${Math.abs(price - stop).toFixed(0)} pts / ${stopPct}%)\n`;
-    msg += `TP:    ${tp.toFixed(1)}  (${tpPct}%)\n`;
-    msg += `<i>Signal only — no live orders placed</i>\n`;
-    msg += await _qmrValidationLine(`${mon.id}_qmr_validation`);
-    await _iqrSendTg(mon, msg);
-    mon.sentEntry = true;
-    await _iqrPushKv(mon);
-    await _iqrAuditUpdate(mon, {
-      signal: {
-        fired: true, ts: Date.now(), direction: dir,
-        entry: price, stop: +stop.toFixed(2), tp: +tp.toFixed(2),
-      },
-      // Forward-validation snapshot — resolved after the close by
-      // _qmrResolveForward with the engine's exact exit walk. Signal-only.
-      forward: {
-        status:      'open',
-        dir,
-        entry_px:    price,
-        entry_ts:    Date.now(),
-        entry_bar_t: current.t,
-        stop_pct:    stopPct,
-        tp_pct:      tpPct,
-      },
-    });
-    console.log(`[${mon.id}-mon] Entry → ${dir} @ ${price.toFixed(1)} (forward tracking armed)`);
-  } catch (e) { console.error(`[${mon.id}-mon] Entry error:`, e.message); }
-}
-
-async function _iqrEodSummary(mon) {
-  if (!mon.sentGate1 && !mon.sentOpen) return;
-  const dow = new Date().getUTCDay();
-  if (dow === 0 || dow === 6) return;
-
-  // Resolve the forward-tracked signal (if any) — same treatment as NQ; the
-  // clones are stamped UNVALIDATED and are judged by exactly this record.
-  let fwd = { resolved: [], open: [], unresolved: [] };
-  try { fwd = await _qmrResolveForward(mon); }
-  catch (e) { console.error(`[${mon.id}-fwd]`, e.message); }
-
-  let msg = `📊 <b>${mon.label} | EOD ${mon.date ?? ''}</b>\n\n`;
-  msg += `Gate 1: ${mon.gate1  ?? '—'}\n`;
-  msg += `Gate 2: ${mon.gate2  ?? '—'}\n`;
-  msg += `Entry:  ${mon.sentEntry ? (mon.direction ?? 'fired') : 'no trade'}\n`;
-  msg += _qmrFwdMsgLines(fwd, mon.date);
-  if (mon.newsBlocked) msg += `\n⚠️ Suppressed by high-impact news`;
-  await _iqrSendTg(mon, msg);
-  await _iqrAuditUpdate(mon, { eod_ts: Date.now() });
-  Object.assign(mon, {
-    gate1: null, gate2: null, direction: null,
-    sentOpen: false, sentGate1: false, sentGate2: false, sentEntry: false,
-    gate1Data: null, gate2Data: null,
-  });
-  await _iqrPushKv(mon);
-  console.log(`[${mon.id}-mon] EOD reset`);
-}
-
-async function _iqrRestoreFromKv(mon) {
-  try {
-    const raw      = await kv.get(mon.kvStatus).catch(() => null);
-    if (!raw) return;
-    const parsed   = JSON.parse(raw);
-    const existing = parsed?.data ?? parsed ?? {};
-    if (!existing.pushed_at) return;
-    const storedDate = new Date(existing.pushed_at * 1000).toISOString().substring(0, 10);
-    const today      = new Date().toISOString().substring(0, 10);
-    if (storedDate !== today) return;
-    mon.date        = today;
-    mon.newsBlocked = existing.news_blocked ?? false;
-    mon.newsEvents  = existing.news_events  ?? [];
-    mon.sentOpen    = true;
-
-    // gate1 is pushed as a {state:null,...} placeholder by the daily-open write,
-    // before it has actually run — only treat it as "already checked" once state
-    // is set, otherwise a Railway redeploy between open and the 09:05 check
-    // permanently marks gate1 (and everything downstream) as already-sent.
-    const g1 = existing.gates?.gate1;
-    if (g1?.state != null) {
-      mon.gate1     = g1.direction ?? null;
-      mon.gate1Data = g1.data      ?? null;
-      mon.sentGate1 = true;
-    }
-
-    const g2 = existing.gates?.gate2;
-    if (g2?.state != null) {
-      mon.gate2     = g2.state === 'PASS' ? 'CONFIRMED' : 'REJECTED';
-      mon.gate2Data = g2.data ?? null;
-      mon.direction = mon.gate2 === 'CONFIRMED' ? mon.gate1 : null;
-      mon.sentGate2 = true;
-    }
-    console.log(`[${mon.id}-mon] Restored: date=${today} gate1=${mon.gate1} gate2=${mon.gate2 ?? 'pending'}`);
-  } catch (e) { console.error(`[${mon.id}-mon] KV restore error:`, e.message); }
-}
-
-(function scheduleIqrMonitors() {
-  const mons = Object.values(_iqrMons);
-  setTimeout(() => {
-    mons.forEach(m => _iqrRestoreFromKv(m).catch(e => console.error(`[${m.id}-mon]`, e.message)));
-  }, 3_500);
-  svcInterval('qmrMonitors', async () => {
-    const now = new Date();
-    const dow = now.getUTCDay();
-    if (dow === 0 || dow === 6) return;
-    if (!state.tg) await reloadConfig().catch(() => {});
-    const H = now.getUTCHours();
-    const M = now.getUTCMinutes();
-    for (const m of mons) {
-      if (H === 7                     && M === 0  && !m.sentOpen)  _iqrDailyOpen(m).catch(e   => console.error(`[${m.id}-mon]`, e.message));
-      if (H === QMR_TIMING.gate1Hour  && M === 5  && !m.sentGate1) _iqrGate1Check(m).catch(e  => console.error(`[${m.id}-mon]`, e.message));
-      if (H === QMR_TIMING.gate2Hour  && M === 5  && !m.sentGate2) _iqrGate2Check(m).catch(e  => console.error(`[${m.id}-mon]`, e.message));
-      if (H === QMR_TIMING.entryHour  && M === 5  && !m.sentEntry) _iqrEntrySignal(m).catch(e => console.error(`[${m.id}-mon]`, e.message));
-      if (H === QMR_TIMING.eodHour    && M === 30)                  _iqrEodSummary(m).catch(e  => console.error(`[${m.id}-mon]`, e.message));
-    }
-  }, 60_000);
-  console.log('[iqr-mon] SPX / DOW / DAX QMR monitors scheduled (Gates at 09:05 / 12:05 / 13:05 UTC)');
-})();
 
 // ─────────────────────────────────────────────────────────────────────────────
 

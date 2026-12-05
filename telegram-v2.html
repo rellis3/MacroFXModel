@@ -76,7 +76,6 @@
     <button id="btnRefresh" class="alt">② Refresh live entries</button>
     <button id="btnLoad" class="alt">↻ Load current</button>
     <label class="toggle on" id="autoLbl" style="cursor:pointer;"><input type="checkbox" id="autoChk" checked style="vertical-align:middle;"> auto-load</label>
-    <button id="btnAlerts" class="alt">⚙ Alerts</button>
     <button id="btnConfl" class="alt">🔗 Confluence test</button>
     <span id="updated" class="status"></span>
     <span id="status" class="status"></span>
@@ -94,45 +93,6 @@
       <span id="conflStatus" class="status"></span>
     </div>
     <div id="conflResult"><div class="muted">— run to compare solo vs 2-source vs 3+ zones —</div></div>
-  </div>
-
-  <div class="panel" id="alertPanel" style="display:none;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <b>📨 v2 Telegram alerts <span class="muted" style="font-weight:400;">— own config, separate from v1 · alerts only, never trades</span></b>
-      <span class="muted" id="tgState"></span>
-    </div>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;">
-      <label class="toggle"><input type="checkbox" id="alEnabled"> enabled</label>
-      <label>Min grade<br><select id="alGrade"><option>A+</option><option>A</option><option>B</option><option>C</option></select></label>
-      <label>Cooldown (min)<br><input id="alCooldown" type="number" min="5" style="width:70px;"></label>
-      <label>Prox FX (pips)<br><input id="alProxDef" type="number" style="width:70px;"></label>
-      <label>Prox Gold<br><input id="alProxGold" type="number" style="width:70px;"></label>
-      <label>Prox NAS<br><input id="alProxNas" type="number" style="width:70px;"></label>
-      <label>Pairs (blank=all)<br><input id="alPairs" type="text" placeholder="EUR/USD, XAU/USD" style="width:200px;"></label>
-      <button id="alSave">Save</button>
-      <span id="alStatus" class="status"></span>
-    </div>
-
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);">
-      <b style="font-size:13px;">🤖 v2's own Telegram bot <span class="muted" style="font-weight:400;">— optional; if blank, v2 uses the shared v1 bot</span></b>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">
-        <label>Bot token<br><input id="v2Token" type="text" placeholder="123456:ABC-..." style="width:280px;"></label>
-        <label>Chat ID<br><input id="v2Chat" type="text" placeholder="-1001234567890" style="width:160px;"></label>
-        <button id="v2BotSave">Save bot</button>
-        <button id="v2BotTest" class="alt">Send test</button>
-        <button id="v2BotClear" class="alt">Use shared</button>
-        <span id="v2BotStatus" class="status"></span>
-      </div>
-    </div>
-    <div class="muted" style="margin-top:8px;">Alerts now fire on <b>live-price approach (~90s loop)</b>, not only at the 30-min refresh — zones recompute every 30 min; proximity is checked continuously.</div>
-
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="font-size:13px;">🔎 Why no alerts? <span class="muted" style="font-weight:400;">— live snapshot of the last ~90s alert check</span></b>
-        <button id="alDiag" class="alt">Refresh diagnostic</button>
-      </div>
-      <div id="alDiagOut" class="muted" style="margin-top:8px;">Click <b>Refresh diagnostic</b> to see why the last loop sent 0 (disabled / no bot / no zones / grade too low / out of range / cooldown).</div>
-    </div>
   </div>
 
   <div class="panel" id="policyPanel">
@@ -227,7 +187,7 @@ function gradeLegend(bands) {
       <table style="font-size:12px;margin-top:8px;"><thead><tr><th>Grade</th><th>Verdict</th><th>Rule</th><th>Meaning</th></tr></thead><tbody>
         ${rows.map(([g, v, cls, rule, mean]) => `<tr><td class="${cls}">${g}</td><td class="mono">${v}</td><td class="mono">${rule}</td><td class="muted">${mean}</td></tr>`).join('')}
       </tbody></table>
-      <div class="muted" style="margin-top:6px;">Alerts fire at <b>Min grade</b> and above (⚙ Alerts). Edge is expectancy after spread+slippage, priced on a HELD position with a chandelier trail (risk to the initial SL, then the stop ratchets in from the peak) — not a fixed target — so a small per-trade % compounds over many touches.</div>
+      <div class="muted" style="margin-top:6px;">Edge is expectancy after spread+slippage, priced on a HELD position with a chandelier trail (risk to the initial SL, then the stop ratchets in from the peak) — not a fixed target — so a small per-trade % compounds over many touches.</div>
     </div>`;
 }
 // Chance-baseline line (multiple-testing honesty): with C cells each tested
@@ -544,27 +504,6 @@ $('btnRefresh').onclick = async () => {
 $('btnLoad').onclick = () => loadCurrent();
 $('autoChk').onchange = e => setAuto(e.target.checked);
 
-// ── v2 alert config ───────────────────────────────────────────────────────────
-async function loadAlertCfg() {
-  try {
-    const r = await fetch('/api/levels-v2/alert-config'); const j = await r.json();
-    const c = j.cfg || {};
-    $('alEnabled').checked = !!c.enabled;
-    $('alGrade').value = c.minGrade || 'A';
-    $('alCooldown').value = c.cooldownMin ?? 120;
-    $('alProxDef').value = c.proxPips?.default ?? 10;
-    $('alProxGold').value = c.proxPips?.['XAU/USD'] ?? 40;
-    $('alProxNas').value = c.proxPips?.['NAS100_USD'] ?? 50;
-    $('alPairs').value = (c.pairs || []).join(', ');
-    $('tgState').textContent = j.telegramConfigured
-      ? `✓ alerts via ${j.activeBot === 'v2-bot' ? 'v2 bot' : 'shared v1 bot'}`
-      : '⚠ no bot — add a v2 bot below or set the v1 Alerts modal';
-    $('v2Chat').value = j.v2ChatId || '';
-    $('tgState').style.color = j.telegramConfigured ? 'var(--grn)' : 'var(--amb)';
-  } catch (e) { $('alStatus').textContent = 'load error: ' + e.message; }
-}
-$('btnAlerts').onclick = () => { const p = $('alertPanel'); const show = p.style.display === 'none'; p.style.display = show ? '' : 'none'; if (show) loadAlertCfg(); };
-
 // ── Confluence backtest ───────────────────────────────────────────────────────
 $('btnConfl').onclick = () => { const p = $('conflPanel'); p.style.display = p.style.display === 'none' ? '' : 'none'; };
 function renderConfl(r) {
@@ -619,71 +558,6 @@ $('conflRun').onclick = async () => {
   } catch (e) { $('conflStatus').textContent = 'error: ' + e.message; $('conflRun').disabled = false; }
   setTimeout(() => { $('conflRun').disabled = false; }, 3000);
 };
-$('alSave').onclick = async () => {
-  const cfg = {
-    enabled: $('alEnabled').checked, minGrade: $('alGrade').value,
-    cooldownMin: parseInt($('alCooldown').value) || 120,
-    proxPips: { default: parseFloat($('alProxDef').value) || 10, 'XAU/USD': parseFloat($('alProxGold').value) || 40, 'NAS100_USD': parseFloat($('alProxNas').value) || 50 },
-    pairs: $('alPairs').value.split(',').map(s => s.trim()).filter(Boolean),
-  };
-  $('alStatus').textContent = 'saving…';
-  try {
-    const r = await fetch('/api/levels-v2/alert-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
-    const j = await r.json();
-    $('alStatus').textContent = j.ok ? '✓ saved' : ('save failed: ' + (j.error || '?'));
-    $('alStatus').style.color = j.ok ? 'var(--grn)' : 'var(--red)';
-  } catch (e) { $('alStatus').textContent = 'save error: ' + e.message; $('alStatus').style.color = 'var(--red)'; }
-};
-
-// Alert diagnostic — "why no alerts?"
-$('alDiag').onclick = async () => {
-  $('alDiagOut').innerHTML = 'loading…';
-  try {
-    const r = await fetch('/api/levels-v2/alert-diag'); const j = await r.json();
-    const d = j.diag;
-    if (!d) { $('alDiagOut').innerHTML = '<span class="muted">no snapshot yet — the ~90s loop hasn\'t run since restart. Try again in a minute.</span>'; return; }
-    const ageS = Math.round((Date.now() - d.at) / 1000);
-    const col = d.sent > 0 ? 'var(--grn)' : (d.reason || '').startsWith('sent') ? 'var(--grn)' : 'var(--amb)';
-    const head = `<div style="color:${col};margin-bottom:6px;"><b>${d.sent > 0 ? `✓ sent ${d.sent}` : '0 sent'}</b> · ${d.reason} <span class="muted">(${ageS}s ago · every ${Math.round((j.alertIntervalMs||90000)/1000)}s · enabled=${d.enabled} · minGrade ${d.minGrade} · bot ${d.credsSource || 'none'})</span></div>`;
-    const rows = (d.perPair || []).filter(p => p.zones > 0).map(p => {
-      const g = Object.entries(p.grades || {}).map(([k, v]) => `${k}:${v}`).join(' ') || '—';
-      const near = p.nearestQualPips != null ? `${p.nearestQualPips}p (prox ${p.proxPips}p)` : '—';
-      return `<tr><td>${p.sym}</td><td class="mono">${p.zones}</td><td class="mono">${g}</td><td class="mono">${p.qual ?? 0}</td><td class="mono">${near}</td><td class="mono">${p.inRange ?? 0}</td><td class="mono">${p.fired ?? 0}</td></tr>`;
-    }).join('');
-    const empty = (d.perPair || []).filter(p => !p.zones).map(p => p.sym);
-    $('alDiagOut').innerHTML = head +
-      (rows ? `<table style="font-size:12px;"><thead><tr><th>Pair</th><th>zones</th><th>grades</th><th>≥min</th><th>nearest ≥min</th><th>in range</th><th>fired</th></tr></thead><tbody>${rows}</tbody></table>` : '<span class="muted">no pair had cached zones.</span>') +
-      (empty.length ? `<div class="muted" style="margin-top:6px;">no zones cached: ${empty.join(', ')}</div>` : '');
-  } catch (e) { $('alDiagOut').innerHTML = 'error: ' + e.message; }
-};
-
-// v2's own Telegram bot
-$('v2BotSave').onclick = async () => {
-  const token = $('v2Token').value.trim(), chatId = $('v2Chat').value.trim();
-  if (!token || !chatId) { $('v2BotStatus').textContent = 'token + chat ID required'; $('v2BotStatus').style.color = 'var(--amb)'; return; }
-  $('v2BotStatus').textContent = 'saving…';
-  try {
-    const r = await fetch('/api/levels-v2/telegram-config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, chatId }) });
-    const j = await r.json();
-    $('v2BotStatus').textContent = j.ok ? '✓ v2 bot saved — click Send test' : ('failed: ' + (j.error || '?'));
-    $('v2BotStatus').style.color = j.ok ? 'var(--grn)' : 'var(--red)';
-    $('v2Token').value = '';   // don't keep the token in the field
-    loadAlertCfg();
-  } catch (e) { $('v2BotStatus').textContent = 'error: ' + e.message; $('v2BotStatus').style.color = 'var(--red)'; }
-};
-$('v2BotTest').onclick = async () => {
-  $('v2BotStatus').textContent = 'sending test…'; $('v2BotStatus').style.color = 'var(--amb)';
-  try {
-    const r = await fetch('/api/levels-v2/telegram-test', { method: 'POST' }); const j = await r.json();
-    $('v2BotStatus').textContent = j.ok ? `✓ test sent via ${j.via} — check Telegram` : ('test failed: ' + (j.error || '?'));
-    $('v2BotStatus').style.color = j.ok ? 'var(--grn)' : 'var(--red)';
-  } catch (e) { $('v2BotStatus').textContent = 'error: ' + e.message; $('v2BotStatus').style.color = 'var(--red)'; }
-};
-$('v2BotClear').onclick = async () => {
-  try { await fetch('/api/levels-v2/telegram-config', { method: 'DELETE' }); $('v2Token').value = ''; $('v2Chat').value = ''; $('v2BotStatus').textContent = 'reverted to shared v1 bot'; $('v2BotStatus').style.color = 'var(--text2)'; loadAlertCfg(); }
-  catch (e) { $('v2BotStatus').textContent = 'error: ' + e.message; }
-};
-
 setAuto(localStorage.getItem('tgv2_auto') !== '0');
 loadCurrent();
 checkLearn();   // reflect an in-progress/done learn across page refreshes (no re-run needed)

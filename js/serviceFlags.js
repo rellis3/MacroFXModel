@@ -74,10 +74,6 @@ export const SERVICES = [
   { id: 'levels', where: 'server', label: 'Level engine refresh (v1 + v2 + daily HMM)',
     cadence: 'every REFRESH_LEVELS_MS (30 min default)', cost: 'high', lean: true, on: true,
     feeds: 'levels.html, indexv2, every level-consuming bot via KV, Telegram v2 zones' },
-  { id: 'levelsV2Alerts', where: 'server', label: 'Telegram v2 zone-proximity scan',
-    cadence: 'every V2_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram is off; the 90 s scan sent nothing (the level engine itself, levels, stays on). SERVICES_ON=levelsV2Alerts restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s v2 zone-proximity scan (its Telegram was already off). SERVICES_ON=levelsV2Alerts restores it.',
-    feeds: 'Telegram v2 alerts only — no-op unless tgOn(levelsV2)' },
   { id: 'volLevelAlerts', where: 'server', label: 'Vol-forecast level-proximity scan',
     cadence: 'every VOL_LEVEL_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram was superseded and off; the 90 s scan sent nothing. SERVICES_ON=volLevelAlerts restores it
     note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s vol-level proximity scan (its Telegram was already off). SERVICES_ON=volLevelAlerts restores it.',
@@ -499,10 +495,6 @@ export const SERVICES = [
   { id: 'volDataDaily', where: 'server', label: 'Vol hit-rates / event-impact / session-stats refresh',
     cadence: '5 min clock, fires in the 22:30–22:45 UTC window on weekdays', cost: 'med', lean: false, on: true,
     feeds: 'vol_hit_rates + session_stats KV for the forecast pages' },
-  { id: 'qmrMonitors', where: 'server', label: 'Index QMR live monitors (NQ/SPX/DOW/DAX)',
-    cadence: '60s clock, gate checks at fixed times', cost: 'low', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram gate alerts were retired (QMR_ALERTS_RETIRED); the 60 s clock only rewrote *_qmr_status KV that nothing on the desk, Helix or the terminal reads. SERVICES_ON=qmrMonitors restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 60 s QMR gate clock and the *_qmr_status KV writes (alerts were already retired). SERVICES_ON=qmrMonitors restores it.',
-    feeds: 'Telegram QMR gate alerts + *_qmr_status KV' },
 
   // ── Supervised bot processes (start.sh) ──────────────────────────────────
   // Each of these is a whole OS process held up by start.sh's restart_bot

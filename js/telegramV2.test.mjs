@@ -12,13 +12,11 @@
 
 import { cellKey, directionFor, exitsFor, decide } from './levelConfidenceCore.js';
 import { gradeLevelV2 } from './gradeLevelV2.js';
-import { formatV2Entry } from './alertFormatterV2.js';
 import { freezePolicy, isUsablePolicy, deriveBands, flattenPolicy, learnAndFreeze } from './levelsV2Learn.js';
 import { extractTouches, buildPolicy, pnlFor, pnlHeld } from './perLineStrategy.js';
 import { buildRangeLadder } from './rangeLineAnalyser.js';
 import { recordEntries, resolvePair, ledgerStats, refitFromLedger, MIN_CONCLUSION_N } from './entryLedgerV2.js';
 import { chanceBaseline } from './levelsV2Learn.js';
-import { selectAlerts, alertKey, pruneCooldowns, GRADE_RANK } from './alertV2Core.js';
 import { countWithin, confluenceBucket } from './confluenceCount.js';
 import { mergeConfluence } from './confluenceTest.js';
 import { swingFibLevels, LEVEL_SOURCES } from './levelSources.js';
@@ -147,17 +145,8 @@ console.log('[live↔offline parity, no condition]');
      out.length === 1 && out[0].cell === offlineCell, `live=${out[0]?.cell} offline=${offlineCell}`);
 }
 
-// ── 4. formatter + freeze ────────────────────────────────────────────────────
-console.log('[formatter + freeze]');
-{
-  const entry = { price: 1.2345, direction: 'long', grade: 'A+', verdict: 'TAKE',
-    expectancy: 0.2, n: 80, winRate: 70, sl: 1.2300, rung: 0.005, trailFrac: 0.5,
-    decision: 'fade', cell: 'A_1.5_dn|', confidence: 0.8, tags: ['Asia Fib 1.5', 'fade'], warnings: [] };
-  const msg = formatV2Entry('EUR/USD', entry, { currentPrice: 1.2350, digits: 4, distPips: 5 });
-  ok('msg has BUY + grade', msg.includes('BUY') && msg.includes('[A+]'));
-  ok('msg leads with edge', msg.includes('+0.200%') && msg.includes('n=80') && msg.includes('70% win'));
-  ok('msg shows initial SL + trail, no fixed TP', msg.includes('Initial SL 1.2300') && msg.includes('trail 50% of a rung') && !msg.includes('TP '));
-}
+// ── 4. freeze ────────────────────────────────────────────────────
+console.log('[freeze]');
 {
   const perInstrument = { eurusd: { policy: { 'A_1.5_dn|': { decision: 'fade', n: 80, expectancy: 0.2 } },
                                      splitDate: '2023-06-01', assetClass: 'fx' } };
@@ -305,56 +294,6 @@ console.log('[entryLedgerV2]');
   for (let i = 0; i < 30; i++) many.push({ cell: 'A_1.5_dn|', outcome: i % 3 === 0 ? 'loss' : 'win', realizedPct: i % 3 === 0 ? -0.1 : 0.2, decision: 'fade' });
   const cand = refitFromLedger(many, { minN: 30 });
   ok('refit produces a candidate cell', cand['A_1.5_dn|']?.n === 30 && cand['A_1.5_dn|'].source === 'ledger-realized');
-}
-
-// ── 6. alertV2Core (proximity + grade + cooldown selection) ──────────────────
-console.log('[alertV2Core]');
-{
-  const sym = 'EUR/USD', pip = 0.0001, cur = 1.1000, now = 1_000_000_000_000;
-  // Entries carry expectancy (graded entries always do) — the absolute floor
-  // (minExpectancyCostMult × pair cost; eurusd cost 0.008) fails closed without it.
-  const entries = [
-    { price: 1.1003, direction: 'short', grade: 'A',  cell: 'c1', expectancy: 0.05 },  // 3p away, A
-    { price: 1.0997, direction: 'long',  grade: 'B',  cell: 'c2', expectancy: 0.04 },  // 3p away, B
-    { price: 1.1050, direction: 'short', grade: 'A+', cell: 'c3', expectancy: 0.20 },  // 50p away, far
-  ];
-  const cfg = { enabled: true, minGrade: 'A', cooldownMin: 120, proxPips: { default: 10 }, pairs: [] };
-  const r1 = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg, cooldowns: {}, now });
-  ok('fires near A, skips B + far', r1.alerts.length === 1 && r1.alerts[0].entry.cell === 'c1', `n=${r1.alerts.length}`);
-  ok('cooldown stamped', r1.cooldowns[alertKey(sym, 1.1003, 'short')] === now);
-  const r2 = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg, cooldowns: r1.cooldowns, now: now + 60_000 });
-  ok('cooldown suppresses re-alert', r2.alerts.length === 0);
-  const r3 = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg, cooldowns: r1.cooldowns, now: now + 121 * 60_000 });
-  ok('re-alerts after cooldown', r3.alerts.length === 1);
-  const off = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg: { ...cfg, enabled: false }, cooldowns: {}, now });
-  ok('disabled → nothing', off.alerts.length === 0);
-  const filtered = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg: { ...cfg, pairs: ['GBP/USD'] }, cooldowns: {}, now });
-  ok('pair filter excludes', filtered.alerts.length === 0);
-  const bGrade = selectAlerts({ sym, entries, currentPrice: cur, pip, cfg: { ...cfg, minGrade: 'B' }, cooldowns: {}, now });
-  ok('minGrade B includes the B zone', bGrade.alerts.length === 2);
-  ok('prune drops stale', Object.keys(pruneCooldowns({ old: now - 25 * 3600_000, fresh: now }, now)).length === 1);
-  // GRADE_RANK exported + ordered (the alert-diag readout ranks zones by it)
-  ok('GRADE_RANK ordered A+ > A > B > C > SKIP',
-    GRADE_RANK['A+'] > GRADE_RANK.A && GRADE_RANK.A > GRADE_RANK.B && GRADE_RANK.B > GRADE_RANK.C && GRADE_RANK.C > GRADE_RANK.SKIP);
-}
-
-// ── 6b. alert absolute-expectancy floor (Batch 7 — alerting honesty) ─────────
-console.log('[alert expectancy floor]');
-{
-  const sym = 'EUR/USD', pip = 0.0001, cur = 1.1000, now = 1_000_000_000_000;
-  const cfgA = { enabled: true, minGrade: 'A', cooldownMin: 120, proxPips: { default: 10 }, pairs: [] };
-  // A thin-expectancy A-grade: passes minGrade but 0.005% < 1.0 × 0.008% (eurusd
-  // round-trip cost) → the floor blocks the alert even though the GRADE is fine
-  // (grades are relative to the book; an alert must clear cost in absolute terms).
-  const thinA = [{ price: 1.1002, direction: 'short', grade: 'A', cell: 'thin', expectancy: 0.005 }];
-  ok('floor blocks a thin-expectancy A-grade', selectAlerts({ sym, entries: thinA, currentPrice: cur, pip, cfg: cfgA, cooldowns: {}, now }).alerts.length === 0);
-  ok('mult 0 disables the floor (escape hatch)', selectAlerts({ sym, entries: thinA, currentPrice: cur, pip, cfg: { ...cfgA, minExpectancyCostMult: 0 }, cooldowns: {}, now }).alerts.length === 1);
-  ok('explicit pairCost overrides the table', selectAlerts({ sym, entries: thinA, currentPrice: cur, pip, cfg: cfgA, cooldowns: {}, now, pairCost: 0.004 }).alerts.length === 1);
-  const fatA = [{ price: 1.1002, direction: 'short', grade: 'A', cell: 'fat', expectancy: 0.05 }];
-  ok('fat expectancy clears the default floor', selectAlerts({ sym, entries: fatA, currentPrice: cur, pip, cfg: cfgA, cooldowns: {}, now }).alerts.length === 1);
-  const noExp = [{ price: 1.1002, direction: 'short', grade: 'A', cell: 'noexp' }];
-  ok('missing expectancy fails closed', selectAlerts({ sym, entries: noExp, currentPrice: cur, pip, cfg: cfgA, cooldowns: {}, now }).alerts.length === 0);
-  ok('mult 2 raises the bar', selectAlerts({ sym, entries: [{ ...fatA[0], expectancy: 0.012 }], currentPrice: cur, pip, cfg: { ...cfgA, minExpectancyCostMult: 2 }, cooldowns: {}, now }).alerts.length === 0);
 }
 
 // ── 6c. ledger n<30 insufficient-sample flag (Batch 7) ───────────────────────

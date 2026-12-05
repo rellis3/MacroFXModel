@@ -49,5 +49,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install numpy pandas pyarrow scipy
-      - name: Run forge and GlobalLiquidity tests
+      - name: Run forge, roe and jarvis_broadcast Python tests
         run: python scripts/run_py_tests.py
