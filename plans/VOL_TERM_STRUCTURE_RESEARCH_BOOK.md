@@ -448,6 +448,18 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 8. What does the layer output: a distribution, a regime label, or a lean?
 9. Is it mainly for forecasting, filtering trades, sizing, or all three?
 
+**Answered from our own results (2026-12-05; owner: "why are we asking cog what his work is, can we not see what we should be doing from the direction of the analysis").** Not sent. Each answer comes from what the data showed:
+
+1. his forecaster. Expected change built from the forecaster explains 30-72% of vol change intraday vs mostly under 20% from raw realised change (L1); implied vol adds most at 1-2 weeks (IV1).
+2. clock time on 5-minute marks; speed is stable from 30 min up, acceleration depends on the lag at every setting tried (A3, M4b), so we stop at speed.
+3. yes. Without it the 5-minute horizon is pure clock (A2); the forecaster's time-of-day shape is most of the 1-4 h skill (L1).
+4. none of them sorts direction. Vol path, horizon agreement, trend, jumps and releases sort whether a move resolves (reaches ±1σ) or fizzles, not which way (B1, U1, C2-C3b).
+5. tried 1 h and 4 h (B1, U1, C3b); direction is ~0 at both, size holds at both. The horizon doesn't change the answer.
+6. realised variance from 1-minute returns, each horizon as a percentile of its own history (A1, A1b), on the daily QLIKE base.
+7. both. The level and the short/long gap each add to size odds (C1-C3b); the gap jump is the event that matters most for big-move odds.
+8. a distribution (size odds: big move, range per regime, resolve vs fizzle). There is no reliable lean to output.
+9. sizing and filtering (stand aside on fizzle-prone states, size up where big moves are likelier). Not direction forecasting.
+
 ---
 
 ## 10. Log

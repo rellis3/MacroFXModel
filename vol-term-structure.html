@@ -93,17 +93,26 @@
       <div class="step"><b>3. His residual rule: US index calm-day fix (R3)</b><span class="chip c-fail">fail: no layer</span></div>
       <div class="step"><b>4b. Today's error updates the lines (FE1) / jump split (J1) / second derivative (M4b) / implied vol (IV1)</b><span class="chip c-done">done: FE1 + IV1 pass, J1 NQ only, M4b fail</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
-      <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov); send C.OG the open questions</b><span class="chip c-wait">owner</span></div>
+      <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov)</b><span class="chip c-wait">owner</span></div>
       <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
     </div>
     <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Every day to the latest complete session is shown; forward checks score only days from 2026-12-04. Full history of the phases is in the cards below.</div>
   </div>
 
   <div class="card">
-    <h2>The idea in one picture</h2>
-    <div class="p">C.OG's message says to measure volatility (how much price is moving) over several time windows at once, from a few minutes to a few weeks, then watch how fast it is changing (speed) and whether that change is itself speeding up (acceleration). When short-term vol jumps well above the longer-term norm, a "vol event" may be starting. This phase only builds the measuring tools. Whether they predict anything is a later, pre-registered test.</div>
+    <h2>What we are doing, and how</h2>
+    <div class="p"><b>The aim.</b> To build C.OG's vol layer, the "information layer" he describes, and find out what it can and can't tell us. The test is always: does it beat the plain forecast lines plus time of day (the <i>control</i>), on days the model never saw?</div>
+    <div class="p"><b>How, in five steps.</b></div>
+    <div class="steps">
+      <div class="step"><b>1. The base lines.</b> The QLIKE per-line lines (Jordan's method) for every instrument, CFD and futures, rebuilt every day using only the days before it. No hindsight.</div>
+      <div class="step"><b>2. The levels.</b> Open, Proj H/L (the day's dynamic high-low line) and Close+/Close&minus; at p50/75/90, each judged by one rule: through, rejected or neither.</div>
+      <div class="step"><b>3. His vol readings.</b> Vol at every timeframe from 5 minutes to 4 weeks, its speed, short-vs-long jumps ("vol events"), his ATR regimes, expected change in vol, and now today's error so far and implied vol.</div>
+      <div class="step"><b>4. The test.</b> At every level touch and vol event: did the vol readings improve the odds of what happened next (size, which way, how it ended) over the control? Walk-forward: each 6-month block is scored by a model fitted on the 3 years before it. Rules are written down before each run.</div>
+      <div class="step"><b>5. Keep or drop.</b> What passes becomes a removable layer on the base; what fails is closed with the reason. New days from 4 Dec are scored forward with the fits frozen.</div>
+    </div>
+    <div class="p"><b>What the analysis has told us.</b> The vol layer is about <b>size and timing, not direction</b>: how big the next move is, whether it resolves or fizzles, how wide the day will be (updated from 14:00 with today's error), and, with implied vol, where vol goes over the next 1-2 weeks. That points the next step to C.OG's "positive returns without pricing a direction": earning from size (stops, targets and position size scaled to the expected move, stand aside when a fizzle is likely), against a control.</div>
     <div class="chart diagram" id="dgIdea"></div>
-    <div class="look">Read left to right: the same price history measured over a short window (top) and a long window (bottom). A burst shows up first in the short window; the gap between the two is what the book calls the "slope".</div>
+    <div class="look">The picture: the same price history measured over a short window (top) and a long window (bottom). A burst shows up first in the short window; the gap between the two is the "vol event" in step 3.</div>
   </div>
 
   <!-- coverage review -->
@@ -387,7 +396,7 @@
     <tr><td>Second derivative of expected change (M4b)</td><td>"how fast the rate of change … is changing"</td><td><span class="chip c-fail">fail</span> Helps only at a 30-min lag on EURUSD/GBPUSD, tiny; depends on the lag, as before. Closed.</td></tr>
     <tr><td>Jumps vs steady vol (J1)</td><td>(book: jump-diffusion split)</td><td><span class="chip c-fail">fail on the gate</span> but strong on NQ: +1.6 pp of next-hour vol change explained, all 13 blocks. NQ-only input.</td></tr>
     <tr><td>Expected change vs implied vol (IV1)</td><td>(book: options vol as a second view)</td><td><span class="chip c-done">pass</span> VXN / GVZ / CME iv30 add +10 to +17 pp at 1-2 weeks on NQ, gold, EURUSD (75-92% of blocks), exactly where our own model faded.</td></tr></table></div>
-    <div class="p" style="margin-top:6px"><b>Where that leaves C.OG's list:</b> every point in his 29 Nov message and 3 Dec checklist now has a tested answer. Still open: the 9 questions only he can answer, and "positive returns without a direction", which is the configuration stage.</div>
+    <div class="p" style="margin-top:6px"><b>Where that leaves C.OG's list:</b> every point in his 29 Nov message and 3 Dec checklist now has a tested answer. The 9 questions we had drafted for him are now answered by our own results (book &sect;9), so none are sent. Still open: "positive returns without a direction", which is the configuration stage.</div>
   </div>
 
   <div class="card" id="b1b2" style="border-color:var(--blue)">

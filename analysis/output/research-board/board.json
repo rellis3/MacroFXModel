@@ -1638,8 +1638,8 @@
   {
    "id": "cog-ask",
    "programme": "C.OG messages",
-   "column": "idea",
-   "verdict": "",
+   "column": "done",
+   "verdict": "not needed",
    "title": "Send him the open questions (book §9)",
    "theory": "His answers narrow the search (fewer choices to sweep, smaller multiple-testing penalty).",
    "why": "Nine questions written 2026-11-29; no answers on record.",
@@ -1659,8 +1659,7 @@
     }
    ],
    "outcome": "-",
-   "next": "You send them (or a short version).",
-   "decision": "Send C.OG the open questions (book §9)?",
+   "next": "Not sent. Owner 2026-12-05: 'why are we asking cog... can we not see from the direction of the analysis'. All 9 answered from our results (book §9).",
    "links": [
     [
      "Book §9",
@@ -1671,6 +1670,10 @@
     [
      "2026-12-04",
      "Added from the questions checklist."
+    ],
+    [
+     "2026-12-05",
+     "Closed: answered by our own analysis."
     ]
    ],
    "from": [
@@ -2471,69 +2474,69 @@
     ]
    },
    {
-    "name": "Our questions for him (book §9): no answers on record",
+    "name": "Our questions for him (book §9): now answered by our own results (2026-12-05)",
     "items": [
      {
       "q": "Is the longer-term baseline a long realised window or your forecaster's expected vol?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "His 1 Dec reply points to the forecaster, not confirmed.",
+      "status": "done",
+      "answer": "Answered by our data: his forecaster. Expected change built from the forecaster explains 30-72% of vol change intraday vs mostly under 20% from raw realised change (L1); implied vol adds most at 1-2 weeks (IV1).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Derivatives in clock time or per bar, and how smoothed?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: clock time on 5-minute marks; speed is stable from 30 min up, acceleration depends on the lag at every setting tried (A3, M4b), so we stop at speed.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Time-of-day adjustment before comparing short vol to the baseline?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: yes. Without it the 5-minute horizon is pure clock (A2); the forecaster's time-of-day shape is most of the 1-4 h skill (L1).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Which characteristics point to reversion vs continuation (vol path, cross-asset, price vs lines)?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: none of them sorts direction. Vol path, horizon agreement, trend, jumps and releases sort whether a move resolves (reaches ±1σ) or fizzles, not which way (B1, U1, C2-C3b).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Over what holding horizon do you judge breakout vs reversion?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: tried 1 h and 4 h (B1, U1, C3b); direction is ~0 at both, size holds at both. The horizon doesn't change the answer.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "How do you estimate vol at each horizon, and on one scale?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: realised variance from 1-minute returns, each horizon as a percentile of its own history (A1, A1b), on the daily QLIKE base.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Do you differentiate the vol level or the short/long ratio?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: both. The level and the short/long gap each add to size odds (C1-C3b); the gap jump is the event that matters most for big-move odds.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "What does the layer output: a distribution, a regime label or a lean?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: a distribution (size odds: big move, range per regime, resolve vs fizzle). There is no reliable lean to output.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
       "q": "Is it for forecasting, filtering trades, sizing, or all three?",
       "said": "book §9",
-      "status": "ask",
-      "answer": "-",
+      "status": "done",
+      "answer": "Answered by our data: sizing and filtering (stand aside on fizzle-prone states, size up where big moves are likelier). Not direction forecasting.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      }
     ]
