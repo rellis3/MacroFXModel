@@ -241,10 +241,13 @@ export function fixedSigmaWalk(packed, opts = {}) {
 
   // Range-fib level sets, built once (see DEFAULT_CFG note). Each entry gets
   // its fib prices precomputed; lookup at a touch is a short linear scan.
-  const asiaSessions = (cfg.liteContext ? [] : _buildAsiaSessions(packed, 'Europe/London'))
+  // 2026-12-05: 'Europe/London' was never a tz dayStartEpoch knows ('london' | 'utc'), so these ranges have always been on the UTC day.
+  // Made explicit ('utc', the same numbers) so the gold VWAP studies stay reproducible; the owner's Asia is 00:00-06:00 London (2026-12-04):
+  // move to 'london' on a study's next re-run, with a note in its results.
+  const asiaSessions = (cfg.liteContext ? [] : _buildAsiaSessions(packed, 'utc'))
     .map(sess => ({ epoch: sess.epoch, until: sess.epoch + 24 * 3600, validFrom: sess.epoch + 6 * 3600,
                     prices: calcFibs(sess.low, sess.range, cfg.rangeFibLevels).map(l => l.price) }));
-  const mondayRanges = (cfg.liteContext ? [] : _buildMondayRanges(packed, 'Europe/London', 15))
+  const mondayRanges = (cfg.liteContext ? [] : _buildMondayRanges(packed, 'utc', 15))
     .map(mon => ({ validFrom: mon.epoch + 24 * 3600, until: mon.epoch + 7 * 86400,
                    prices: calcFibs(mon.low, mon.range, cfg.rangeFibLevels).map(l => l.price) }));
   let asiaIdx = 0, monIdx = 0;

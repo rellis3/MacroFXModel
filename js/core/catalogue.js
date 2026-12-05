@@ -45,6 +45,7 @@ export const CATALOGUE = {
   "/api/beigebook/release/:date": 1,
   "/api/beta-history": 1,
   "/api/bias-engine-v2/compare": 4,
+  "/api/bias-engine/eve": 4,
   "/api/bias-engine-v2/intraday": 4,
   "/api/boe/calendar": 1,
   "/api/boe/fetch-status": 0,

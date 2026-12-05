@@ -18,6 +18,7 @@
 
 // ── Constants (mirrors vol_range_forecast.py) ─────────────────────────────────
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 const LAMBDA       = 0.94;
 const BM_P50       = 1.572;
 const BM_P75       = 2.049;
@@ -70,7 +71,7 @@ function _oandaBase() {
 async function fetchD1(instrument, count = 5000) {
   const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
             + `?granularity=D&count=${count}&price=M`;
-  const r = await fetch(url, {
+  const r = await oandaRead(url, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
     signal:  AbortSignal.timeout(30_000),
   });
@@ -137,7 +138,7 @@ function _mapD1Candles(candles, { dailyAlignment = 17, alignmentTimezone = 'Amer
 async function fetchD1Aligned(instrument, count = 130, { dailyAlignment = 17, alignmentTimezone = 'America/New_York', to = null } = {}) {
   const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
             + `?granularity=D&count=${count}&price=M&dailyAlignment=${dailyAlignment}&alignmentTimezone=${encodeURIComponent(alignmentTimezone)}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
+  const r = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
   if (!r.ok) throw new Error(`Oanda D1(${alignmentTimezone}@${dailyAlignment}) ${instrument}: HTTP ${r.status}`);
   const data = await r.json();
   return _mapD1Candles(data.candles, { dailyAlignment, alignmentTimezone, to });
@@ -188,7 +189,7 @@ async function fetchM1Range(instrument, fromSec, toSec) {
   const toIso   = new Date(toSec   * 1000).toISOString();
   const url = `${_oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles`
             + `?granularity=M1&price=M&from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
-  const r = await fetch(url, {
+  const r = await oandaRead(url, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` },
     signal:  AbortSignal.timeout(30_000),
   });

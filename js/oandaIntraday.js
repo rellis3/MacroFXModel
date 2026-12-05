@@ -6,6 +6,7 @@
  * unchanged from the original — this is a pure extraction, not a rewrite.
  */
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import { WEEKLY_INSTRUMENTS } from './weeklyVolBacktestEngine.js';
 
 // name.toLowerCase() -> OANDA instrument code, e.g. 'eurusd' -> 'EUR_USD'.
@@ -37,7 +38,7 @@ export async function fetchIntradayOnce(oanda, gran, { from, to, count, incomple
   // alone; it must NOT be combined with `to` (from+to defines the span).
   if (count && !to) url += `&count=${count}`;
   else if (!from && !to) url += '&count=200';
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+  const r = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) {
     let msg = `OANDA HTTP ${r.status}`;
     try { const j = await r.json(); if (j?.errorMessage) msg += ` — ${j.errorMessage}`; } catch { /* body not JSON */ }

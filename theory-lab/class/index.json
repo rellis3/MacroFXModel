@@ -1086,6 +1086,13 @@
    "lesson": "lessons/random-matrix-theory.html"
   },
   {
+   "slug": "reading-macro-research",
+   "title": "Reading macro research, from scratch",
+   "minutes": 17,
+   "blurb": "How to check a funding, debt or gold research page: two questions and four usual suspects, on real numbers, with the nonsense correlation of 1926 and a month-end in 2025.",
+   "lesson": "lessons/reading-macro-research.html"
+  },
+  {
    "slug": "recurrent-networks-lstm-gru",
    "title": "Recurrent networks: LSTM and GRU, from scratch",
    "minutes": 20,

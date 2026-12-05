@@ -272,6 +272,73 @@ window.TL_PATHS = {
    }
   },
   {
+   "id": "plumbing",
+   "name": "Macro Plumbing & Reading Research",
+   "icon": "🔧",
+   "who": "For anyone who reads funding, debt and gold research and wants to check it: how overnight money and the Fed's balance sheet work, what the curve prices, and the statistics that separate a finding from a trend, a small sample or the calendar.",
+   "stages": [
+    {
+     "name": "The plumbing",
+     "lessons": [
+      "collateral-margin-repo-markets",
+      "fed-corridor-iorb-srf-discount-window",
+      "qe-qt-balance-sheet"
+     ]
+    },
+    {
+     "name": "Rates and the curve",
+     "lessons": [
+      "yield-curve-construction",
+      "yield-curve-growth-expectations"
+     ]
+    },
+    {
+     "name": "Checking the numbers",
+     "lessons": [
+      "primer-correlation-regression",
+      "stationarity-acf-pacf",
+      "regression-diagnostics"
+     ]
+    },
+    {
+     "name": "Putting it together",
+     "lessons": [
+      "reading-macro-research"
+     ]
+    }
+   ],
+   "deliverable": {
+    "title": "A checked research note",
+    "what": "Take one macro research page (funding, debt, gold or the dollar) and write a one-page check of it: which numbers are evidence, which are a trend, a small sample, the calendar or a model's leftovers, and one dated prediction that would settle it.",
+    "steps": [
+     {
+      "text": "Place every funding claim on the corridor: which wall the rate is leaning on, and what day of the month it is",
+      "lesson": "fed-corridor-iorb-srf-discount-window"
+     },
+     {
+      "text": "Say whether reserves are growing or shrinking, and why, from the Fed's balance sheet",
+      "lesson": "qe-qt-balance-sheet"
+     },
+     {
+      "text": "Name what the curve is pricing at the horizon the page talks about",
+      "lesson": "yield-curve-growth-expectations"
+     },
+     {
+      "text": "Re-run the page's headline correlation on changes and against a time trend",
+      "lesson": "stationarity-acf-pacf"
+     },
+     {
+      "text": "Count the independent points and look at what the model's residual holds",
+      "lesson": "regression-diagnostics"
+     },
+     {
+      "text": "Write the verdict: what holds, what is the calendar, what is too thin, and one dated prediction",
+      "lesson": "reading-macro-research"
+     }
+    ]
+   }
+  },
+  {
    "id": "systems",
    "name": "System Building",
    "icon": "🛠️",
@@ -1441,6 +1508,11 @@ window.TL_PATHS = {
   "hedging-with-options": {
    "t": "Hedging with Options: Puts, Collars and FX Cover",
    "min": 19,
+   "micro": true
+  },
+  "reading-macro-research": {
+   "t": "Reading Macro Research: How to Check Someone Else's Numbers",
+   "min": 22,
    "micro": true
   }
  }

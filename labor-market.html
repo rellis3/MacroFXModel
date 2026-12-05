@@ -63,6 +63,18 @@
   .hist .hb .f{position:absolute;left:0;right:0;border-radius:3px}
   .hist .hb .f.pos{bottom:50%;background:var(--bull)} .hist .hb .f.neg{top:50%;background:var(--bear)}
   .histlbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text3);margin-top:2px}
+  .ctx{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+  .ctx th{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border)}
+  .ctx td{padding:5px 6px;border-bottom:1px solid rgba(48,54,61,.5);vertical-align:top}
+  .ctx td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ctx .up{color:var(--bull)} .ctx .dn{color:var(--bear)} .ctx .fl{color:var(--text3)}
+  .ctx .nt{color:var(--text3);font-size:10.5px}
+  .hist .hb.warn{outline:1px solid var(--amber);outline-offset:-1px}
+  .notes{margin-top:10px;background:var(--card2);border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:8px 11px;font-size:11.5px;color:var(--text2);line-height:1.5}
+  .notes.plain{border-left-color:var(--border)}
+  .notes b{color:var(--text)} .notes .tg{display:inline-block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);background:var(--amber-bg);border-radius:4px;padding:0 5px;margin-right:4px}
+  .notes .tg.m{color:var(--blue);background:var(--blue-bg)} .notes p{margin-top:5px}
+  .ctxh{font-size:10.5px;color:var(--text3);margin-top:12px;text-transform:uppercase;letter-spacing:.06em}
   .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--text3);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -198,10 +210,26 @@ function jobsPart(x) {
   const det = `${esc(x.actual)}${x.key === 'revision' ? ` (first printed ${esc(x.estimate)})` : x.estimate != null ? ` vs ${esc(x.estimate)}` : ''}${x.z != null ? ` · z ${x.z > 0 ? '+' : ''}${x.z}` : ''}${x.note && x.score == null ? ` · ${esc(x.note)}` : ''} · weight ${Math.round(x.weight * 100)}%`;
   return `<div class="dim-row"><span class="dim-lbl">${esc(x.label)}</span><div class="dim-track">${s != null ? `<div class="dim-fill ${s >= 0 ? 'pos' : 'neg'}" style="width:${pct}%"></div>` : ''}</div><span class="dim-val">${s != null ? s.toFixed(2) : '—'}</span></div><div class="dim-detail">${det}</div>`;
 }
+function ctxTable(c) {
+  if (!c?.items?.length) return '';
+  const f = (v, u) => (v == null ? '—' : u === 'K' ? `${v > 0 ? '+' : ''}${v}K` : u === 'M' ? `${v.toFixed(2)}M` : u === 'h' ? `${v.toFixed(1)}h` : `${v.toFixed(1)}%`);
+  const word = d => (d > 0 ? '<span class="up">stronger</span>' : d < 0 ? '<span class="dn">weaker</span>' : '<span class="fl">unchanged</span>');
+  return `<div class="ctxh">The rest of the report (${esc(c.month)}) · against last month, no consensus, not in the score</div>
+  <table class="ctx"><thead><tr><th>Measure</th><th style="text-align:right">This month</th><th style="text-align:right">Last month</th><th>Read</th></tr></thead><tbody>${c.items.map(x => `<tr><td>${esc(x.label)}${x.note ? `<div class="nt">${esc(x.note)}</div>` : ''}</td><td class="n">${f(x.value, x.unit)}</td><td class="n">${x.prev == null ? '—' : f(x.prev, x.unit)}</td><td>${word(x.dir)}</td></tr>`).join('')}</tbody></table>`;
+}
+const TAG_WORD = { weather: 'weather', strike: 'strike', shutdown: 'shutdown', census: 'census hiring', pandemic: 'pandemic', response: 'response rates', method: 'method change', notice: 'notice' };
+function notesBlock(n) {
+  if (!n) return '';
+  const tags = (n.tags ?? []).map(t => `<span class="tg${t === 'method' || t === 'response' || t === 'notice' ? ' m' : ''}">${esc(TAG_WORD[t] ?? t)}</span>`).join('');
+  const boxes = (n.boxes ?? []).map(b => `<p><b>${esc(b.title)}</b>${b.text ? ` · ${esc(b.text.length > 320 ? b.text.slice(0, 320) + '…' : b.text)}` : ''}</p>`).join('');
+  const eff = (n.effects ?? []).slice(0, 3).map(e => `<p>${esc(e.text)}</p>`).join('');
+  const rev = n.revision?.text ? `<p><b>Revisions</b> · ${esc(n.revision.text)}</p>` : '';
+  return `<div class="notes${n.distortion || n.method ? '' : ' plain'}"><b>From the release</b> ${tags || '<span class="nt">no one-offs or method changes flagged</span>'}${boxes}${eff}${rev}</div>`;
+}
 function jobsCard(cc, reps) {
   const r = reps[0]; if (!r) return '';
   const old = reps.slice().reverse();
-  const hist = old.length > 1 ? `<div class="hist">${old.map(h => { const v = h.score ?? 0, pct = Math.min(50, Math.abs(v) * 50); return `<div class="hb" title="${esc(h.at.slice(0, 10))}: ${esc(h.word)}${h.score != null ? ` (${h.score > 0 ? '+' : ''}${h.score})` : ''}"><div class="mid"></div><div class="f ${v >= 0 ? 'pos' : 'neg'}" style="height:${pct}%"></div></div>`; }).join('')}</div><div class="histlbl"><span>${esc(old[0].at.slice(0, 7))}</span><span>last ${old.length} reports</span><span>${esc(r.at.slice(0, 7))}</span></div>` : '';
+  const hist = old.length > 1 ? `<div class="hist">${old.map(h => { const v = h.score ?? 0, pct = Math.min(50, Math.abs(v) * 50); return `<div class="hb${h.notes?.distortion || h.notes?.method ? ' warn' : ''}" title="${esc(h.at.slice(0, 10))}: ${esc(h.word)}${h.score != null ? ` (${h.score > 0 ? '+' : ''}${h.score})` : ''}${h.notes?.line ? ` · ⚠ ${esc(h.notes.line)}` : ''}"><div class="mid"></div><div class="f ${v >= 0 ? 'pos' : 'neg'}" style="height:${pct}%"></div></div>`; }).join('')}</div><div class="histlbl"><span>${esc(old[0].at.slice(0, 7))}</span><span>last ${old.length} reports</span><span>${esc(r.at.slice(0, 7))}</span></div>` : '';
   return `<div class="ccard${cc === 'US' ? ' usd' : ''}">
     <div class="ctitle"><span class="ccy">${esc(r.label)}</span>${jobsWordChip(r)}</div>
     <div class="jmeta">${esc(new Date(r.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))} · score ${r.score != null ? (r.score > 0 ? '+' : '') + r.score.toFixed(2) : '—'} · parts printed ${Math.round((r.coverage ?? 0) * 100)}% of the weight</div>
@@ -209,6 +237,8 @@ function jobsCard(cc, reps) {
     ${r.mixed ? `<div class="jhead">⚖️ ${esc(r.mixedText)}</div>` : ''}
     ${r.parts.map(jobsPart).join('')}
     ${hist}
+    ${notesBlock(r.notes)}
+    ${ctxTable(r.context)}
   </div>`;
 }
 async function loadJobs() {

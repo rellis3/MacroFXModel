@@ -286,8 +286,10 @@ export const SEGMENTS = [
   { id: 'pos', name: 'Positioning', segue: 'Positioning, and where the options sit.', words: 70, tiers: [['gpillar', 'gterrain', 'cot'], ['gamma']], ev: null },
   // THE WIDE programme's market-wide sections (25 Nov 2026; not in the phone Short): the tone and the news first, the bias after the outlook (morning) or the releases (evening)
   { id: 'tone', name: 'Market Tone', wide: true, keep: 2, segue: '', tiers: [['tone', 'wire'], ['wire']] },
-  { id: 'deskview', name: "The Desk's View", wide: true, morning: true, segue: '', tiers: [['deskview']] },
-  { id: 'bias', name: "The Desk's Reading", wide: true, morning: true, segue: '', tiers: [['biasboard']] },
+  // PRIVATE (owner, 4 Dec 2026, after C.OG's "cross check it with some basic rules like financial advice"): the desk's long/short readings stay on the dashboard and are
+  // never in a published programme (YouTube, podcast). Measured analysis (currency strength, ranges, moves against usual) stays in. The scenes still exist for the terminal.
+  { id: 'deskview', name: "The Desk's View", wide: true, morning: true, private: true, segue: '', tiers: [['deskview']] },
+  { id: 'bias', name: "The Desk's Reading", wide: true, morning: true, private: true, segue: '', tiers: [['biasboard']] },
   { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']], ev: null },
   { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']], am: null },
   { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
@@ -470,7 +472,7 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   const lens = s => { const t = pod === 'morning' || pod === 'afternoon' ? s.am : pod === 'evening' ? s.ev : undefined; return t === undefined ? s : t === null ? null : { ...s, tiers: t }; };
   const lensed = programme === 'special' ? SPECIAL_SEGMENTS : null;
   const order0 = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
-  const order = lensed ?? (guide ? order0 : order0.map(lens).filter(Boolean));
+  const order = (lensed ?? (guide ? order0 : order0.map(lens).filter(Boolean))).filter(s => !s.private);      // the desk's long/short readings are never published
   for (const s of order) {
     let scenes = [];
     for (const tier of s.tiers) { scenes = tier.map(sceneFor).filter(Boolean); if (scenes.length) break; }

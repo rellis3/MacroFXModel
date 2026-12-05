@@ -36,3 +36,20 @@ test('events are matched by the calendar\'s names, US only; ADP and claims are n
   assert.deepEqual(blsRowFor({ country: 'US', event: 'Non-Farm Employment Change' }, blsReport(J, REL)), { raw: { actual: '-6K', previous: '144K' }, source: 'bls', month: '2026-11' });
   assert.equal(blsRowFor({ country: 'US', event: 'Average Hourly Earnings y/y' }, blsReport(J, REL)), null);
 });
+
+test('the rest of the report against last month, the two-month net revision from the vintage published before', async () => {
+  const { blsContext } = await import('./blsJobs.js');
+  const fs = await import('node:fs'); const url = await import('node:url');
+  const J9 = JSON.parse(fs.readFileSync(url.fileURLToPath(new URL('./fixtures/bls_2026-12-04.json', import.meta.url)), 'utf8'));
+  // FRED's vintage as of 2026-12-03 (before the release): Sep 159128, Oct 159293, Aug 159068
+  const prev = [{ date: '2026-08-01', value: 159068 }, { date: '2026-09-01', value: 159128 }, { date: '2026-10-01', value: 159293 }];
+  const c = blsContext(J9, REL, prev), by = Object.fromEntries(c.items.map(x => [x.key, x]));
+  assert.equal(c.month, '2026-11');
+  assert.deepEqual([by.netRevision.value, by.netRevision.dir], [-78, -1], 'Oct 165K -> 144K (-21K), Sep 60K -> 3K (-57K)');
+  assert.deepEqual([by.u6.value, by.u6.prev, by.u6.dir], [7.5, 7.9, 1], 'U6 down is stronger');
+  assert.deepEqual([by.participation.value, by.participation.prev, by.participation.dir], [61.8, 61.9, -1]);
+  assert.deepEqual([by.hours.value, by.hours.dir], [34.4, 0]);
+  assert.deepEqual([by.private.value, by.private.prev], [6, 141]);
+  assert.equal(by.partTimeEcon.dir, 1, 'fewer involuntary part-timers is stronger');
+  assert.equal(blsContext(J9, Date.parse('2027-01-08T13:30:00Z')), null);
+});

@@ -7,6 +7,7 @@
 //
 //   GET /api/har-shadow            layer 3 (ladders + scorecard) and layer 5 (remaining travel) side by side
 //   GET /api/har-shadow?indices=1  also count the indices (provisional: live index σ comes from Yahoo bars)
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import { ladders, scoreInstrument, scorecard, harParamsFor, auditUsable, harSigmaDailyPct, SHADOW_START,
          travelClass, travelRows, travelLevels, travelScorecard, CHECKPOINTS } from './harShadowCore.js';
 import { INSTRUMENTS } from './volForecastScheduler.js';
@@ -28,7 +29,7 @@ const oandaBase = () => ((process.env.OANDA_ENV || 'live') === 'practice' ? 'htt
 async function fetchH1(instrument, fromSec) {
   const url = `${oandaBase()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&price=M&count=5000`
             + `&from=${encodeURIComponent(new Date(fromSec * 1000).toISOString())}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+  const res = await oandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`OANDA H1 ${instrument} HTTP ${res.status}`);
   return ((await res.json()).candles ?? []).filter(c => c.mid).map(c => ({
     t: Math.floor(Date.parse(c.time) / 1000), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c, complete: !!c.complete }));

@@ -43,12 +43,15 @@ import { loadCvolSeries as cvolSeriesFor, cvolMeta as _cvolMeta } from './js/imp
 import { constantMaturityIV } from './js/ivMetrics.js';
 import { health as _dataHealth, businessDaysBetween as _dhBizDays } from './js/dataHealth.js';
 import { ENGINES as _CORE_ENGINES, engineQuality as _coreEngineQ, asOfOf as _coreAsOf, wrap as _coreWrapEngine } from './js/core/engines.js';
-import { readStore as _coreOiRead, readKey as _coreOiReadKey } from './js/core/oi.js';
+import { readDoc as _coreCblRead } from './js/core/cbLanguage.js';   // the one door to the central-bank reads (raw text, each page its own parse)
+import { readKey as _coreCotRead } from './js/core/cot.js';   // the one door to the COT stores (raw text, each reader its own parse)
+import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as _coreOiReadWhole } from './js/core/oi.js';
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
-import { fredFetch as _coreFredFetch, transportStats as _coreFredStats } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
+import { oandaRead as _coreOandaRead, transportStats as _coreOandaStats } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -263,7 +266,8 @@ import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buil
 import { crackHistory as _crackHistory, crackContext as _crackContext } from './js/crackSpread.js';
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
-import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe } from './js/nasdaqReleases.js';
+import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
+import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller, latestObservationDate as _latestObs, isLate as _releaseIsLate } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, describeRegime as _describeRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
@@ -1577,7 +1581,7 @@ async function fetchAllPrices(pairs) {
   if (process.env.OANDA_ACCOUNT_ID) {
     try {
       const instruments = pairs.map(s => s.replace('/', '_')).join('%2C');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${instruments}`,
         { headers: auth, signal: AbortSignal.timeout(8_000) }
       );
@@ -1612,7 +1616,7 @@ async function fetchAllPrices(pairs) {
 async function fetchPriceFallback(sym, base, auth, now) {
   try {
     const instrument = sym.replace('/', '_');
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?count=2&granularity=M1&price=M`,
       { headers: auth, signal: AbortSignal.timeout(8_000) }
     );
@@ -1644,7 +1648,7 @@ async function tickPrice(displaySym, oandaSym) {
   const auth = { Authorization: `Bearer ${process.env.OANDA_KEY}` };
   try {
     if (process.env.OANDA_ACCOUNT_ID) {
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oandaSym)}`,
         { headers: auth, signal: AbortSignal.timeout(6_000) });
       if (r.ok) {
@@ -1672,7 +1676,7 @@ async function fetchDailyCandles(sym, count = 60) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` } }
     );
@@ -1688,7 +1692,7 @@ async function fetchHMMBars(sym, count = 300) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M1&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
     );
@@ -1806,7 +1810,7 @@ const COT_CCY_GROUP = ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD', 'MXN'];
 
 async function computeCotCorrelations() {
   let raw;
-  try { raw = await kv.get(COT_KV.series); } catch { return null; }
+  try { raw = await _coreCotRead(kv, COT_KV.series); } catch { return null; }
   if (!raw) return null;
   let series;
   try { series = JSON.parse(raw)?.series; } catch { return null; }
@@ -1998,7 +2002,7 @@ async function fetchH4BarsShort(sym) {
   const base = (process.env.OANDA_ENV || 'live') === 'practice'
     ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=H4&price=M&count=${BETA_BAR_COUNT}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) }
     );
@@ -4601,7 +4605,7 @@ const _scM30Cache = new Map();   // name -> { at, bars }
 async function _scCandles(sym, gran, params) {
   if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
   const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${gran}&price=M&${params}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
+  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=${gran}&price=M&${params}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`OANDA ${sym} ${gran} HTTP ${r.status}`);
   return ((await r.json()).candles ?? []).filter(c => c.complete && c.mid).map(c => ({ time: Date.parse(c.time), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
 }
@@ -8154,7 +8158,7 @@ app.get('/api/desk-bars', async (req, res) => {
     if (!job) {
       job = (async () => {
         const url = _dbCandlesUrl(_oandaBaseMe(), sym, tf, days);
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
+        const r = await _coreOandaRead(url, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(30_000) });
         if (!r.ok) throw new Error(`OANDA ${sym} ${tf.gran} HTTP ${r.status}`);
         const now = Date.now(), bars = _dbShape((await r.json()).candles, now, days), d = _dbDescribe(bars, tf, now);
         return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
@@ -9367,7 +9371,7 @@ app.get('/api/desk-cot-history', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const weeks = Math.min(Math.max(parseInt(req.query.weeks, 10) || 156, 26), 520);
-    const raw = await kv.get(COT_KV.series).catch(() => null);
+    const raw = await _coreCotRead(kv, COT_KV.series).catch(() => null);
     const all = raw ? JSON.parse(raw)?.series ?? {} : {};
     const out = {};
     for (const [sym, s] of Object.entries(all)) {
@@ -9616,7 +9620,7 @@ app.get('/api/cot-source', async (_req, res) => {
       else { const j = await r.json(); atSource = String(j?.[0]?.report_date_as_yyyy_mm_dd ?? '').slice(0, 10) || null; if (!atSource) reason = 'CFTC API returned no report date'; }
     } catch (e) { reason = `CFTC API unreachable: ${e.message}`; }
     let held = null;
-    try { const raw = await kv.get('cot_extremes_v3'); held = raw ? (JSON.parse(raw)?.data?.reportDate ?? null) : null; } catch { /* leave null */ }
+    try { const raw = await _coreCotRead(kv, COT_KV.extremes); held = raw ? (JSON.parse(raw)?.data?.reportDate ?? null) : null; } catch { /* leave null */ }
     const expected = _cotExpectedReportDate(Date.now());
     const data = { ok: true, checkedAt: new Date().toISOString(), expected, atSource, held, ..._cotSourceState({ expected, atSource, held }), ...(reason ? { reason } : {}) };
     if (atSource) _cotSrcCache = { at: Date.now(), data };      // a failed probe is not cached, so the next request tries again
@@ -9664,7 +9668,7 @@ let _swCache = null, _swBusy = null;
 async function _swFetchH1(sym, fromMs) {
   const base = _oandaBaseMe(), out = [];
   for (let from = fromMs, pages = 0; pages < 6; pages++) {
-    const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
+    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=H1&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) throw new Error(`OANDA H1 ${r.status}`);
     const cs = ((await r.json()).candles ?? []).filter(c => c.mid);
@@ -10318,14 +10322,14 @@ const _DOF_INST = [
 const _DOF_BT_KEY = { XAU_USD: 'gold', NAS100_USD: 'nq', EUR_USD: 'eurusd' };
 let _dof = { loaded: false, rows: new Map(), lastTick: 0, error: null, running: false, lastWrite: 0, dirty: false, adr: new Map(), bars: new Map() };
 async function _dofCandles(inst, fromMs, count, price = 'BA') {
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=${price}&from=${encodeURIComponent(new Date(fromMs).toISOString())}&count=${count}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=${price}&from=${encodeURIComponent(new Date(fromMs).toISOString())}&count=${count}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
   return (await r.json()).candles ?? [];
 }
 // the last `count` bars that traded before `toMs` (whatever the clock: before a Sunday open these are Friday's)
 async function _dofCandlesBefore(inst, toMs, count) {
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=BA&to=${encodeURIComponent(new Date(toMs).toISOString())}&count=${count}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=BA&to=${encodeURIComponent(new Date(toMs).toISOString())}&count=${count}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA M1 ${inst} ${r.status}`);
   return (await r.json()).candles ?? [];
@@ -10334,7 +10338,7 @@ async function _dofCandlesBefore(inst, toMs, count) {
 async function _dofAdr(inst, anchorMs) {
   const key = `${inst}|${anchorMs}`, hit = _dof.adr.get(key);
   if (hit != null) return hit;
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=D&price=M&count=40&to=${encodeURIComponent(new Date(anchorMs).toISOString())}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=D&price=M&count=40&to=${encodeURIComponent(new Date(anchorMs).toISOString())}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error(`OANDA D ${inst} ${r.status}`);
   const d = ((await r.json()).candles ?? []).filter(c => c.mid && c.complete !== false && Date.parse(c.time) < anchorMs - 3600e3);
@@ -10652,7 +10656,7 @@ async function _eventDayLines(ccys = null) {
   const r = await _eventDayRead(), events = _evdBuild(r.rows, r.ahead, { ccys });
   for (const ev of events) {   // a released US jobs report: the whole report read as one score (js/jobsReportRead.js), after the history line
     if (ev.family !== 'NFP' || !ev.released) continue;
-    try { const j = await _jobsReadFor('US', Date.parse(ev.t)); if (j?.score != null && Math.abs(Date.parse(j.at) - Date.parse(ev.t)) <= 90 * 60_000) { ev.jobs = j; ev.line = `${ev.line} ${_jobsText(j)}`; } } catch { /* the history line stands alone */ }
+    try { const j = await _jobsReadFor('US', Date.parse(ev.t)); if (j?.score != null && Math.abs(Date.parse(j.at) - Date.parse(ev.t)) <= 90 * 60_000) { await _empsitFor([j]).catch(() => {}); ev.jobs = j; ev.line = `${ev.line} ${_jobsText(j)}${j.notes?.line ? ` BLS notes: ${j.notes.line}.` : ''}`; } } catch { /* the history line stands alone */ }
   }
   return { events, front: r.front };
 }
@@ -11978,7 +11982,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
     if (mDate && ageH != null && ageH > -12 && ageH < 7 * 24) {
       const parts = [];
       for (const kind of ['statement', 'sep', 'transcript', 'minutes']) {
-        const raw = await kv.get(`fomc_analysis_${kind}_${mDate}`).catch(() => null);
+        const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${mDate}`).catch(() => null);
         if (!raw) continue;
         const a = JSON.parse(raw)?.analysis;
         if (!a) continue;
@@ -12448,7 +12452,7 @@ async function _buildCotAnalysis() {
   // Was ANT_KEY-only. callModel picks the provider for this task and throws if
   // THAT one has no key, so gating on Anthropic would 503 a working DeepSeek setup.
   if (!_aiAnyKey()) throw new Error('no model provider configured');
-  const raw = await kv.get(COT_KV.extremes);
+  const raw = await _coreCotRead(kv, COT_KV.extremes);
   if (!raw) throw new Error('No COT data cached yet — load cot-extremes.html once (or hit Refresh CFTC) first.');
   const cd = JSON.parse(raw);
   const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12580,13 +12584,13 @@ Respond with ONLY valid JSON, no markdown:
 // On demand only (no timer); cached in memory per COT report date for 6 hours.
 let _cotStateCache = null;
 async function _buildCotState() {
-  const raw = await kv.get(COT_KV.extremes);
+  const raw = await _coreCotRead(kv, COT_KV.extremes);
   if (!raw) throw new Error('No COT data cached yet; load cot-extremes.html once first.');
   const cd = JSON.parse(raw);
   const rows = cd.data?.instruments ?? cd.instruments ?? [];
   const bySym = Object.fromEntries(rows.filter(x => x && x.sym).map(x => [x.sym, x]));
   let series = {};
-  try { series = JSON.parse((await kv.get(COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
+  try { series = JSON.parse((await _coreCotRead(kv, COT_KV.series)) || '{}')?.series ?? {}; } catch { series = {}; }
   const reportDate = rows.find(x => x.reportDate)?.reportDate ?? null;
   if (_cotStateCache && _cotStateCache.reportDate === reportDate && Date.now() - _cotStateCache.ts < 6 * 3600e3) return _cotStateCache.data;
   const out = {}, errors = [];
@@ -12619,7 +12623,7 @@ app.get('/api/cot-analysis', async (_req, res) => {
     // without re-running the model just to find out.
     let currentReportDate = null;
     try {
-      const cotRaw = await kv.get(COT_KV.extremes);
+      const cotRaw = await _coreCotRead(kv, COT_KV.extremes);
       if (cotRaw) {
         const cd = JSON.parse(cotRaw);
         const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12676,7 +12680,7 @@ function _cotPairView(c, inverted) {
 // the export must never invent positioning.
 async function _cotForExport(now = Date.now()) {
   try {
-    const raw = await kv.get(COT_KV.extremes); if (!raw) return null;
+    const raw = await _coreCotRead(kv, COT_KV.extremes); if (!raw) return null;
     const cd = JSON.parse(raw);
     const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
     const list = Array.isArray(arr) ? arr : []; if (!list.length) return null;
@@ -12724,7 +12728,7 @@ async function _serverSnapshotFor(name, sym) {
   let price = null;
   try {
     const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const r = await fetch(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(sym)}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8000) });
+    const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(sym)}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8000) });
     if (r.ok) { const d = await r.json(); const p = d.prices?.[0]; if (p?.asks?.[0] && p?.bids?.[0]) price = (+p.asks[0].price + +p.bids[0].price) / 2; }
   } catch {}
   const snap = {
@@ -12745,10 +12749,9 @@ async function _serverSnapshotFor(name, sym) {
   //   • basisAgeH — every price here is `strike − basis`, and the basis drifts
   //     intraday; without it the model cannot know the prices may have moved under it.
   try {
-    const oiRaw = await kv.get('oi_store');
-    if (oiRaw) {
-      const od = JSON.parse(oiRaw);
-      const o = od.data?.[sym.replace('_', '/')] ?? od.data?.[sym];
+    const od = await _coreOiRead(kv);   // core read, same parse (js/core/oi.js: the store's .data)
+    if (od) {
+      const o = od[sym.replace('_', '/')] ?? od[sym];
       if (o) {
         const gexv = o.exposures?.gex;
         const de = o.dayExpiry;
@@ -12780,7 +12783,7 @@ async function _serverSnapshotFor(name, sym) {
   try { const { events } = await _eventDayLines(_ccyPairFrom(sym) ?? ['USD']); if (events.length) snap.eventDay = events.map(e => e.line); } catch {}
   // COT positioning (real spec/leveraged-fund data) — same shape the prompt reads.
   try {
-    const cotRaw = await kv.get(COT_KV.extremes);
+    const cotRaw = await _coreCotRead(kv, COT_KV.extremes);
     const m = _COT_MAP[name];
     if (cotRaw && m) {
       const cd = JSON.parse(cotRaw); const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
@@ -12806,7 +12809,7 @@ async function _serverSnapshotFor(name, sym) {
   // what tells you whether one crowded pair is idiosyncratic or part of a broad
   // risk-on/risk-off crowding. Extremes are taken on the OI-NORMALISED percentile.
   try {
-    const cotRaw2 = await kv.get(COT_KV.extremes);
+    const cotRaw2 = await _coreCotRead(kv, COT_KV.extremes);
     if (cotRaw2) {
       const cd = JSON.parse(cotRaw2); const arr = cd.data?.instruments ?? cd.data ?? cd.instruments ?? [];
       const list = (Array.isArray(arr) ? arr : []).filter(x => x && x.sym);
@@ -13069,13 +13072,13 @@ app.get('/api/fomc/latest', async (_req, res) => {
     // 09-16 was analysed. Statement first, then the other kinds; the pointer only as a fallback.
     const past = FOMC_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-6).reverse();
     for (const m of past) for (const kind of ['statement', 'minutes', 'transcript', 'sep']) {
-      const r = await kv.get(`fomc_analysis_${kind}_${m.date}`).catch(() => null);
+      const r = await _coreCblRead(kv, `fomc_analysis_${kind}_${m.date}`).catch(() => null);
       if (r) return res.json({ ok: true, ...JSON.parse(r) });
     }
     const ptr = await kv.get('fomc_latest');
     if (!ptr) return res.json({ ok: false, error: 'No FOMC analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`fomc_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13084,7 +13087,7 @@ app.get('/api/fomc/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'transcript', 'minutes', 'sep']) {
-    const raw = await kv.get(`fomc_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13097,7 +13100,7 @@ app.get('/api/fomc/history', async (req, res) => {
   const past = FOMC_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`fomc_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `fomc_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -13195,7 +13198,7 @@ async function _fomcBackfillJob(withLlm) {
     let built = 0, failed = 0;
     for (const row of rows) {
       if (row.missing) continue;
-      const existing = await kv.get(`fomc_analysis_statement_${row.date}`).catch(() => null);
+      const existing = await _coreCblRead(kv, `fomc_analysis_statement_${row.date}`).catch(() => null);
       if (existing) continue;
       try { await _buildFomcAnalysis('statement', row.date); built++; }
       catch (e) { failed++; log.push(`${row.date} llm ✗ ${e.message}`); }
@@ -13212,7 +13215,7 @@ async function _fomcBackfillJob(withLlm) {
   // both scorers' meeting-over-meeting deltas vs the previous SCORED meeting.
   for (const row of rows) {
     if (row.missing) continue;
-    const rawA = await kv.get(`fomc_analysis_statement_${row.date}`).catch(() => null);
+    const rawA = await _coreCblRead(kv, `fomc_analysis_statement_${row.date}`).catch(() => null);
     if (rawA) { try { row.llmScore = JSON.parse(rawA).analysis?.hawkishScore ?? null; } catch { row.llmScore = null; } }
   }
   let prevLex = null, prevLlm = null;
@@ -13666,12 +13669,12 @@ app.get('/api/ecb/calendar', (_req, res) => {
 app.get('/api/ecb/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: ECB_MEETINGS, kindsOrder: ['statement', 'projections', 'accounts'], get: async (kind, date) => { const r = await kv.get(`ecb_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: ECB_MEETINGS, kindsOrder: ['statement', 'projections', 'accounts'], get: async (kind, date) => { const r = await _coreCblRead(kv, `ecb_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('ecb_latest');
     if (!ptr) return res.json({ ok: false, error: 'No ECB analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`ecb_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `ecb_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13680,7 +13683,7 @@ app.get('/api/ecb/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'accounts']) {
-    const raw = await kv.get(`ecb_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `ecb_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13690,7 +13693,7 @@ app.get('/api/ecb/history', async (req, res) => {
   const past = ECB_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`ecb_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `ecb_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -13859,12 +13862,12 @@ app.get('/api/boe/calendar', (_req, res) => {
 app.get('/api/boe/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: BOE_MEETINGS, kindsOrder: ['summary', 'report', 'transcript'], get: async (kind, date) => { const r = await kv.get(`boe_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: BOE_MEETINGS, kindsOrder: ['summary', 'report', 'transcript'], get: async (kind, date) => { const r = await _coreCblRead(kv, `boe_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('boe_latest');
     if (!ptr) return res.json({ ok: false, error: 'No BoE analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`boe_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `boe_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -13873,7 +13876,7 @@ app.get('/api/boe/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['summary', 'report', 'transcript']) {
-    const raw = await kv.get(`boe_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boe_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -13883,7 +13886,7 @@ app.get('/api/boe/history', async (req, res) => {
   const past = BOE_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`boe_analysis_summary_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boe_analysis_summary_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -14028,12 +14031,12 @@ app.get('/api/boj/calendar', (_req, res) => {
 app.get('/api/boj/latest', async (_req, res) => {
   try {
     // The NEWEST meeting with an analysis, not whatever was analysed last (js/cbLatestMeeting.js): a re-analysis of an older meeting moved the pointer back.
-    const hit = await cbLatestByMeeting({ meetings: BOJ_MEETINGS, kindsOrder: ['statement', 'outlook', 'opinions', 'minutes'], get: async (kind, date) => { const r = await kv.get(`boj_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
+    const hit = await cbLatestByMeeting({ meetings: BOJ_MEETINGS, kindsOrder: ['statement', 'outlook', 'opinions', 'minutes'], get: async (kind, date) => { const r = await _coreCblRead(kv, `boj_analysis_${kind}_${date}`).catch(() => null); return r ? JSON.parse(r) : null; } });
     if (hit) return res.json({ ok: true, ...hit });
     const ptr = await kv.get('boj_latest');
     if (!ptr) return res.json({ ok: false, error: 'No BoJ analysis yet — click Fetch now.' });
     const { kind, meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`boj_analysis_${kind}_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `boj_analysis_${kind}_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -14042,7 +14045,7 @@ app.get('/api/boj/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'outlook', 'opinions', 'minutes']) {
-    const raw = await kv.get(`boj_analysis_${kind}_${date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boj_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
   }
   res.json({ ok: true, meetingDate: date, releases: out });
@@ -14052,7 +14055,7 @@ app.get('/api/boj/history', async (req, res) => {
   const past = BOJ_MEETINGS.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
   const out = [];
   for (const m of past) {
-    const raw = await kv.get(`boj_analysis_statement_${m.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `boj_analysis_statement_${m.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -14301,7 +14304,7 @@ Respond with ONLY valid JSON, no markdown:
     const docs = [];
     for (const r of rels) {
       if (r.expectedAt > now) continue;
-      const a = await kv.get(`${key}_analysis_${r.kind}_${r.meetingDate}`).catch(() => null);
+      const a = await _coreCblRead(kv, `${key}_analysis_${r.kind}_${r.meetingDate}`).catch(() => null);
       if (!a) continue;
       docs.push({ kind: r.kind, meetingDate: r.meetingDate, publishedOn: rawPublishedOn(await getRaw(r.kind, r.meetingDate).catch(() => null)) });
     }
@@ -14349,7 +14352,7 @@ Respond with ONLY valid JSON, no markdown:
       const ptr = await kv.get(`${key}_latest`);
       if (!ptr) return res.json({ ok: false, error: `No ${cfg.name} analysis yet — click Fetch now.` });
       const { kind, meetingDate } = JSON.parse(ptr);
-      const raw = await kv.get(`${key}_analysis_${kind}_${meetingDate}`);
+      const raw = await _coreCblRead(kv, `${key}_analysis_${kind}_${meetingDate}`);
       if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
       res.json({ ok: true, ...JSON.parse(raw) });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -14358,7 +14361,7 @@ Respond with ONLY valid JSON, no markdown:
     const date = req.params.date;
     const out = {};
     for (const kind of cfg.kinds) {
-      const raw = await kv.get(`${key}_analysis_${kind}_${date}`).catch(() => null);
+      const raw = await _coreCblRead(kv, `${key}_analysis_${kind}_${date}`).catch(() => null);
       if (raw) out[kind] = JSON.parse(raw);
     }
     res.json({ ok: true, meetingDate: date, releases: out });
@@ -14368,7 +14371,7 @@ Respond with ONLY valid JSON, no markdown:
     const past = cfg.meetings.filter(m => Date.parse(m.date) <= Date.now()).slice(-n);
     const out = [];
     for (const m of past) {
-      const raw = await kv.get(`${key}_analysis_statement_${m.date}`).catch(() => null);
+      const raw = await _coreCblRead(kv, `${key}_analysis_statement_${m.date}`).catch(() => null);
       if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: m.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
       else out.push({ meetingDate: m.date, headline: null, hawkishScore: null, regime: null });
     }
@@ -14663,14 +14666,14 @@ app.get('/api/beigebook/latest', async (_req, res) => {
     const ptr = await kv.get('beigebook_latest');
     if (!ptr) return res.json({ ok: false, error: 'No Beige Book analysis yet — click Fetch now.' });
     const { meetingDate } = JSON.parse(ptr);
-    const raw = await kv.get(`beigebook_analysis_${meetingDate}`);
+    const raw = await _coreCblRead(kv, `beigebook_analysis_${meetingDate}`);
     if (!raw) return res.json({ ok: false, error: 'Pointer set but analysis missing — click Fetch now.' });
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/beigebook/release/:date', async (req, res) => {
   const date = req.params.date;
-  const raw = await kv.get(`beigebook_analysis_${date}`).catch(() => null);
+  const raw = await _coreCblRead(kv, `beigebook_analysis_${date}`).catch(() => null);
   res.json({ ok: true, meetingDate: date, release: raw ? JSON.parse(raw) : null });
 });
 app.get('/api/beigebook/history', async (req, res) => {
@@ -14678,7 +14681,7 @@ app.get('/api/beigebook/history', async (req, res) => {
   const past = BEIGE_BOOK_RELEASES.filter(r => Date.parse(r.date) <= Date.now()).slice(-n);
   const out = [];
   for (const r of past) {
-    const raw = await kv.get(`beigebook_analysis_${r.date}`).catch(() => null);
+    const raw = await _coreCblRead(kv, `beigebook_analysis_${r.date}`).catch(() => null);
     if (raw) { const p = JSON.parse(raw); out.push({ meetingDate: r.date, headline: p.analysis?.headline, hawkishScore: p.analysis?.hawkishScore, regime: p.analysis?.regime }); }
     else out.push({ meetingDate: r.date, headline: null, hawkishScore: null, regime: null });
   }
@@ -14790,9 +14793,9 @@ async function _buildLaborMarketScores() {
 }
 app.get('/api/labor-market', async (_req, res) => {
   try {
-    const raw = await kv.get(_LABOR_MARKET_KV);
-    if (!raw) return res.json({ ok: false, error: 'No labor market data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'labor');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No labor market data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Fire-and-forget + poll, same shape as /api/fomc/fetch-now — 8 currencies x
@@ -14807,8 +14810,8 @@ app.post('/api/labor-market/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/labor-market/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_LABOR_MARKET_KV).catch(() => null);
-  res.json({ ok: true, running: _laborMarketRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'labor', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _laborMarketRunning, last });
 });
 // laborMarket — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_laborMarketLastRun === today) return`: one fetch per calendar day, taken
@@ -14818,7 +14821,7 @@ app.get('/api/labor-market/refresh-status', async (_req, res) => {
 const _laborMarketPoller = _createReleasePoller({
   name: 'laborMarket', dueAfterDays: 35,   // monthly cadence
   build: async () => { _laborMarketRunning = true; try { await _buildLaborMarketScores(); } finally { _laborMarketRunning = false; } },
-  read: async () => { const r = await kv.get(_LABOR_MARKET_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'labor', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _laborMarketPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14856,9 +14859,9 @@ async function _buildCpiScores() {
 }
 app.get('/api/cpi', async (_req, res) => {
   try {
-    const raw = await kv.get(_CPI_KV);
-    if (!raw) return res.json({ ok: false, error: 'No CPI data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'cpi');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No CPI data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _cpiRunning = false;
@@ -14869,8 +14872,8 @@ app.post('/api/cpi/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/cpi/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_CPI_KV).catch(() => null);
-  res.json({ ok: true, running: _cpiRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'cpi', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _cpiRunning, last });
 });
 // cpi — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_cpiLastRun === today) return`: one fetch per calendar day, taken
@@ -14880,7 +14883,7 @@ app.get('/api/cpi/refresh-status', async (_req, res) => {
 const _cpiPoller = _createReleasePoller({
   name: 'cpi', dueAfterDays: 35,   // monthly cadence
   build: async () => { _cpiRunning = true; try { await _buildCpiScores(); } finally { _cpiRunning = false; } },
-  read: async () => { const r = await kv.get(_CPI_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'cpi', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _cpiPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14913,9 +14916,9 @@ async function _buildGdpScores() {
 }
 app.get('/api/gdp', async (_req, res) => {
   try {
-    const raw = await kv.get(_GDP_KV);
-    if (!raw) return res.json({ ok: false, error: 'No GDP data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'gdp');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No GDP data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _gdpRunning = false;
@@ -14926,8 +14929,8 @@ app.post('/api/gdp/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/gdp/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_GDP_KV).catch(() => null);
-  res.json({ ok: true, running: _gdpRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'gdp', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _gdpRunning, last });
 });
 // gdp — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_gdpLastRun === today) return`: one fetch per calendar day, taken
@@ -14937,7 +14940,7 @@ app.get('/api/gdp/refresh-status', async (_req, res) => {
 const _gdpPoller = _createReleasePoller({
   name: 'gdp', dueAfterDays: 100,   // quarterly cadence
   build: async () => { _gdpRunning = true; try { await _buildGdpScores(); } finally { _gdpRunning = false; } },
-  read: async () => { const r = await kv.get(_GDP_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'gdp', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _gdpPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -14970,9 +14973,9 @@ async function _buildIsmScores() {
 }
 app.get('/api/ism', async (_req, res) => {
   try {
-    const raw = await kv.get(_ISM_KV);
-    if (!raw) return res.json({ ok: false, error: 'No business activity data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'ism');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No business activity data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _ismRunning = false;
@@ -14983,8 +14986,8 @@ app.post('/api/ism/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/ism/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_ISM_KV).catch(() => null);
-  res.json({ ok: true, running: _ismRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'ism', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _ismRunning, last });
 });
 // ism — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_ismLastRun === today) return`: one fetch per calendar day, taken
@@ -14994,7 +14997,7 @@ app.get('/api/ism/refresh-status', async (_req, res) => {
 const _ismPoller = _createReleasePoller({
   name: 'ism', dueAfterDays: 35,   // monthly cadence
   build: async () => { _ismRunning = true; try { await _buildIsmScores(); } finally { _ismRunning = false; } },
-  read: async () => { const r = await kv.get(_ISM_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'ism', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _ismPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15111,9 +15114,9 @@ async function _buildRetailSalesScores() {
 }
 app.get('/api/retail-sales', async (_req, res) => {
   try {
-    const raw = await kv.get(_RETAIL_SALES_KV);
-    if (!raw) return res.json({ ok: false, error: 'No retail sales data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'retail');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No retail sales data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _retailSalesRunning = false;
@@ -15124,8 +15127,8 @@ app.post('/api/retail-sales/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/retail-sales/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_RETAIL_SALES_KV).catch(() => null);
-  res.json({ ok: true, running: _retailSalesRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'retail', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _retailSalesRunning, last });
 });
 // retailSales — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_retailSalesLastRun === today) return`: one fetch per calendar day, taken
@@ -15135,7 +15138,7 @@ app.get('/api/retail-sales/refresh-status', async (_req, res) => {
 const _retailSalesPoller = _createReleasePoller({
   name: 'retailSales', dueAfterDays: 35,   // monthly cadence
   build: async () => { _retailSalesRunning = true; try { await _buildRetailSalesScores(); } finally { _retailSalesRunning = false; } },
-  read: async () => { const r = await kv.get(_RETAIL_SALES_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'retail', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _retailSalesPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15166,9 +15169,9 @@ async function _buildTradeBalanceScores() {
 }
 app.get('/api/trade-balance', async (_req, res) => {
   try {
-    const raw = await kv.get(_TRADE_BALANCE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No trade balance data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'trade');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No trade balance data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _tradeBalanceRunning = false;
@@ -15179,8 +15182,8 @@ app.post('/api/trade-balance/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/trade-balance/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_TRADE_BALANCE_KV).catch(() => null);
-  res.json({ ok: true, running: _tradeBalanceRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'trade', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _tradeBalanceRunning, last });
 });
 // tradeBalance — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_tradeBalanceLastRun === today) return`: one fetch per calendar day, taken
@@ -15190,7 +15193,7 @@ app.get('/api/trade-balance/refresh-status', async (_req, res) => {
 const _tradeBalancePoller = _createReleasePoller({
   name: 'tradeBalance', dueAfterDays: 35,   // monthly cadence
   build: async () => { _tradeBalanceRunning = true; try { await _buildTradeBalanceScores(); } finally { _tradeBalanceRunning = false; } },
-  read: async () => { const r = await kv.get(_TRADE_BALANCE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'trade', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _tradeBalancePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15223,9 +15226,9 @@ async function _buildRealYieldScores() {
 }
 app.get('/api/real-yield', async (_req, res) => {
   try {
-    const raw = await kv.get(_REAL_YIELD_KV);
-    if (!raw) return res.json({ ok: false, error: 'No real yield data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'realYield');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No real yield data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _realYieldRunning = false;
@@ -15236,8 +15239,8 @@ app.post('/api/real-yield/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/real-yield/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_REAL_YIELD_KV).catch(() => null);
-  res.json({ ok: true, running: _realYieldRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'realYield', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _realYieldRunning, last });
 });
 // realYield — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_realYieldLastRun === today) return`: one fetch per calendar day, taken
@@ -15247,7 +15250,7 @@ app.get('/api/real-yield/refresh-status', async (_req, res) => {
 const _realYieldPoller = _createReleasePoller({
   name: 'realYield', dueAfterDays: 1,   // daily cadence
   build: async () => { _realYieldRunning = true; try { await _buildRealYieldScores(); } finally { _realYieldRunning = false; } },
-  read: async () => { const r = await kv.get(_REAL_YIELD_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'realYield', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _realYieldPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15344,9 +15347,9 @@ app.get('/api/cb-board', async (_req, res) => {
 
 app.get('/api/rate-diff', async (_req, res) => {
   try {
-    const raw = await kv.get(_RATE_DIFF_KV);
-    if (!raw) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'rateDiff');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _rateDiffRunning = false;
@@ -15357,8 +15360,8 @@ app.post('/api/rate-diff/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/rate-diff/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_RATE_DIFF_KV).catch(() => null);
-  res.json({ ok: true, running: _rateDiffRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'rateDiff', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _rateDiffRunning, last });
 });
 // rateDiff — poll until the OBSERVATION advances (js/releasePoller.js).
 // Replaces `if (_rateDiffLastRun === today) return`: one fetch per calendar day, taken
@@ -15368,7 +15371,7 @@ app.get('/api/rate-diff/refresh-status', async (_req, res) => {
 const _rateDiffPoller = _createReleasePoller({
   name: 'rateDiff', dueAfterDays: 1,   // daily cadence
   build: async () => { _rateDiffRunning = true; try { await _buildRateDiffScores(); } finally { _rateDiffRunning = false; } },
-  read: async () => { const r = await kv.get(_RATE_DIFF_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'rateDiff', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _rateDiffPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15399,9 +15402,9 @@ async function _buildPpiScores() {
 }
 app.get('/api/ppi', async (_req, res) => {
   try {
-    const raw = await kv.get(_PPI_KV);
-    if (!raw) return res.json({ ok: false, error: 'No PPI data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'ppi');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No PPI data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _ppiRunning = false;
@@ -15412,8 +15415,8 @@ app.post('/api/ppi/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/ppi/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_PPI_KV).catch(() => null);
-  res.json({ ok: true, running: _ppiRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'ppi', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _ppiRunning, last });
 });
 // PPI refresh — "once per calendar day" systematically MISSED THE RELEASE.
 //
@@ -15436,8 +15439,8 @@ async function _ppiTick() {
   // already had and re-poll aggressively for a month.
   if (_ppiLastObs === null) {
     try {
-      const raw = await kv.get(_PPI_KV);
-      _ppiLastObs = raw ? (JSON.parse(raw)?.byCcy?.USD?.headline?.latestDate ?? null) : null;
+      const p = await _coreElRead(kv, 'ppi');   // core read, same parse
+      _ppiLastObs = p ? (p?.byCcy?.USD?.headline?.latestDate ?? null) : null;
     } catch { _ppiLastObs = null; }
   }
   // How overdue is the print? PPI is monthly and lands mid-month for the prior month,
@@ -15456,8 +15459,8 @@ async function _ppiTick() {
   _ppiRunning = true;
   try {
     await _buildPpiScores();
-    const raw = await kv.get(_PPI_KV).catch(() => null);
-    const obs = raw ? (JSON.parse(raw)?.byCcy?.USD?.headline?.latestDate ?? null) : null;
+    const p = await _coreElRead(kv, 'ppi', { kvSafe: true });   // core read, same parse
+    const obs = p ? (p?.byCcy?.USD?.headline?.latestDate ?? null) : null;
     if (obs && obs !== _ppiLastObs) {
       console.log(`[ppi] new print landed: ${_ppiLastObs ?? 'none'} -> ${obs}`);
       _ppiLastObs = obs;
@@ -15494,9 +15497,9 @@ async function _buildYieldCurveScores() {
 }
 app.get('/api/yield-curve', async (_req, res) => {
   try {
-    const raw = await kv.get(_YIELD_CURVE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No yield curve data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'yieldCurve');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No yield curve data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _yieldCurveRunning = false;
@@ -15507,8 +15510,8 @@ app.post('/api/yield-curve/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/yield-curve/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_YIELD_CURVE_KV).catch(() => null);
-  res.json({ ok: true, running: _yieldCurveRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'yieldCurve', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _yieldCurveRunning, last });
 });
 // yieldCurve — poll until the OBSERVATION advances (js/releasePoller.js), same fix as the
 // other macro feeds: a once-per-calendar-day fetch lands before the release and then
@@ -15516,7 +15519,7 @@ app.get('/api/yield-curve/refresh-status', async (_req, res) => {
 const _yieldCurvePoller = _createReleasePoller({
   name: 'yieldCurve', dueAfterDays: 1,   // derived from daily rates
   build: async () => { _yieldCurveRunning = true; try { await _buildYieldCurveScores(); } finally { _yieldCurveRunning = false; } },
-  read: async () => { const r = await kv.get(_YIELD_CURVE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'yieldCurve', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _yieldCurvePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15547,9 +15550,9 @@ async function _buildConsumerConfidenceScores() {
 }
 app.get('/api/consumer-confidence', async (_req, res) => {
   try {
-    const raw = await kv.get(_CONSUMER_CONFIDENCE_KV);
-    if (!raw) return res.json({ ok: false, error: 'No consumer confidence data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const p = await _coreElRead(kv, 'confidence');   // core read (js/core/econLevels.js readEngine), same parse
+    if (!p) return res.json({ ok: false, error: 'No consumer confidence data yet — click Refresh.' });
+    res.json({ ok: true, ...p });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _consumerConfidenceRunning = false;
@@ -15560,8 +15563,8 @@ app.post('/api/consumer-confidence/refresh', (_req, res) => {
   res.json({ ok: true, started: true });
 });
 app.get('/api/consumer-confidence/refresh-status', async (_req, res) => {
-  const raw = await kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null);
-  res.json({ ok: true, running: _consumerConfidenceRunning, last: raw ? JSON.parse(raw) : null });
+  const last = await _coreElRead(kv, 'confidence', { kvSafe: true });   // core read, same parse
+  res.json({ ok: true, running: _consumerConfidenceRunning, last });
 });
 // consumerConfidence — poll until the OBSERVATION advances (js/releasePoller.js), same fix as the
 // other macro feeds: a once-per-calendar-day fetch lands before the release and then
@@ -15569,7 +15572,7 @@ app.get('/api/consumer-confidence/refresh-status', async (_req, res) => {
 const _consumerConfidencePoller = _createReleasePoller({
   name: 'consumerConfidence', dueAfterDays: 35,   // monthly
   build: async () => { _consumerConfidenceRunning = true; try { await _buildConsumerConfidenceScores(); } finally { _consumerConfidenceRunning = false; } },
-  read: async () => { const r = await kv.get(_CONSUMER_CONFIDENCE_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  read: async () => { return _coreElRead(kv, 'confidence', { kvSafe: true }); },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _consumerConfidencePoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -15740,7 +15743,7 @@ const _tapeCache = new Map();
 async function _fetchOandaCandles(instrument, gran, count) {
   const base = _oandaBaseMe();
   const align = gran === 'D' ? '&alignmentTimezone=Europe%2FLondon&dailyAlignment=0' : '';
-  const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`,
+  const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${gran}&count=${count}&price=M${align}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) });
   if (!r.ok) throw new Error(`OANDA ${gran} ${r.status}`);
   return ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({
@@ -16195,7 +16198,7 @@ app.get('/api/oi-reachability', async (req, res) => {
 
     const base = (process.env.OANDA_ENV || 'live') === 'practice'
       ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-    const cr = await fetch(
+    const cr = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!cr.ok) return res.json({ ok: false, error: `OANDA ${cr.status}` });
@@ -16355,7 +16358,7 @@ app.get('/api/futures-quote', async (req, res) => {
     if (!oSym || !process.env.OANDA_KEY || !process.env.OANDA_ACCOUNT_ID) return null;
     try {
       const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-      const r = await fetch(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oSym)}`,
+      const r = await _coreOandaRead(`${oB}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(oSym)}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
       if (!r.ok) return null;
       const d = await r.json(); const p = d.prices?.[0];
@@ -16371,7 +16374,7 @@ app.get('/api/futures-quote', async (req, res) => {
     try {
       const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
       const from = new Date((tSec - 120) * 1000).toISOString();
-      const r = await fetch(`${oB}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=M1&price=M&count=5&from=${encodeURIComponent(from)}`,
+      const r = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(oSym)}/candles?granularity=M1&price=M&count=5&from=${encodeURIComponent(from)}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(6_000) });
       if (!r.ok) return null;
       const c = ((await r.json()).candles || []).find(c => c?.mid?.c && Math.abs(Date.parse(c.time) / 1000 - tSec) < 1);
@@ -17226,22 +17229,9 @@ async function fetchYahooOHLC(ticker, fromUnix) {
 }
 
 // Fetch a single FRED series via REST API
-async function fetchFredSeries(seriesId, fromDate, fredKey) {
-  if (_isBoeSeries(seriesId)) return new Map((await _fetchBoeSeries(seriesId, fromDate)).map(p => [p.date, p.value]));   // js/boeSeries.js
-  const url = `https://api.stlouisfed.org/fred/series/observations`
-            + `?series_id=${seriesId}&api_key=${fredKey}&file_type=json`
-            + `&observation_start=${fromDate}&sort_order=asc`;
-  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
-  const json = await r.json();
-  const out = new Map();
-  for (const obs of json.observations ?? []) {
-    if (obs.value === '.' || obs.value == null) continue;
-    const v = parseFloat(obs.value);
-    if (isFinite(v)) out.set(obs.date, v);
-  }
-  return out;
-}
+// 2026-12-05: the core's one FRED series fetch (js/core/fred.js fetchFredObservations), which was this function line for line (BoE pseudo ids,
+// the same URL, 25 s timeout, '.'-filter and parse, the same "FRED <id> HTTP <code>" error) plus the shared governor and retries on 403/429/5xx.
+function fetchFredSeries(seriesId, fromDate, fredKey) { return _coreFredObservations(seriesId, fromDate, fredKey); }
 
 // Align a sparse date-keyed map onto a master date array (trading days)
 function alignSparse(dateIndex, sparseMap) {
@@ -22356,9 +22346,8 @@ async function _fxImpliedVol(cv) {
  * back to the static CME export and says plainly that it is a snapshot.
  */
 async function _briefIvLive() {
-  const raw = await kv.get('oi_store');
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
+  const parsed = await _coreOiReadWhole(kv);   // core read, same parse (js/core/oi.js readStoreWhole)
+  if (!parsed) return null;
   const store = parsed.data ?? parsed;
   const asOf = parsed.savedAt ?? parsed.at ?? null;
   const pick = want => {
@@ -22744,7 +22733,7 @@ async function _coreSzStore() {
   if (!_coreSzCache.body || Date.now() - _coreSzCache.at > 10 * 60_000) {
     const rows = await _coreSzRows(), idx = _buildSurpriseIndex(rows), series = _seriesHistory(rows, { perSeries: 4 });
     const backfillEnd = Date.parse('2025-04-05T00:00:00Z'), latest = rows.reduce((m, x) => (x.ms > backfillEnd && x.actual != null && x.actual !== '' && x.ms > m ? x.ms : m), 0);
-    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' }, generatedAt: new Date().toISOString() } };
+    _coreSzCache = { at: Date.now(), body: { ok: true, storedReleases: rows.length, ...idx, series, health: { latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory/Nasdaq consensus; actuals from Nasdaq, statistics offices, FRED vintages and BLS (US jobs)' }, generatedAt: new Date().toISOString() } };
   }
   return SZ.coreStore(_coreSzCache.body, Date.now());
 }
@@ -22768,7 +22757,7 @@ app.get('/api/core/compare/surprise-z', _coreCompareRoute('surprise-z'));
 // The compare reads the bias engine's STORED issue (never a live build) and the old /api/cot manual pull (two cftc.gov text fetches per run).
 async function _coreCotStore() {
   const CT = await import('./js/core/cot.js');
-  let body = null; try { const raw = await kv.get(COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+  let body = null; try { const raw = await _coreCotRead(kv, COT_KV.extremes); body = raw ? JSON.parse(raw) : null; } catch { body = null; }
   return CT.coreStore(body, Date.now());
 }
 _coreCompareFns['cot'] = async () => {
@@ -22950,8 +22939,8 @@ app.get('/api/core/compare/release-outcomes', _coreCompareRoute('release-outcome
 // CORE BRAIN L1 session-refs (js/core/sessionRefs.js): each named session reference as its live readers compute it, from one M1 pull per instrument
 // (plus the digest's own Asia 00-06 pull and the D1 bars), cached 5 minutes. Compare = /api/asia-today and /api/market-live.
 let _coreSrCache = { at: 0, body: null };
-async function _coreSessionRefsStore() {
-  if (_coreSrCache.body && Date.now() - _coreSrCache.at < 5 * 60_000) return _coreSrCache.body;
+async function _coreSessionRefsStore({ maxAgeMs = 5 * 60_000 } = {}) {   // the digest's Asia read asks for 60s (it pulled fresh before the switch)
+  if (_coreSrCache.body && Date.now() - _coreSrCache.at < maxAgeMs) return _coreSrCache.body;
   const SR = await import('./js/core/sessionRefs.js');
   const now = Date.now(), midSec = _btLondonMidnightSec(), nowSec = Math.floor(now / 1000);
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(now));
@@ -22981,6 +22970,8 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats() }); });
+// the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.
+app.get('/api/core/oanda-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreOandaStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
 app.get('/api/core/catalogue', (_req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -23543,7 +23534,7 @@ async function _fetchSpreads(symbols) {
   }
   const base = (process.env.OANDA_ENV || 'live') === 'practice'
     ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const r = await fetch(
+  const r = await _coreOandaRead(
     `${base}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${symbols.map(encodeURIComponent).join('%2C')}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) }
   );
@@ -24374,18 +24365,14 @@ let _digestSentDay = null;
 // measured. The study bucketed sessions into terciles of exactly this number, and
 // stores the cut-points, so a live morning can be placed against the same
 // boundaries. Returns { atr, band: 'narrow'|'middle'|'wide' } or null.
+// SWITCHED 2026-12-04 to the core (js/core/sessionRefs.js asia0006, THE Asia: 00:00-06:00 London, owner ruling): the same pull and arithmetic moved
+// into the core unchanged, 16/16 identical on production before the switch. Same answer shape; null when too early (before 00:30) or no bars.
 async function _asiaRangeToday(sym, atr) {
   if (!(atr > 0)) return null;
-  const mid = _btLondonMidnightSec();
-  const end = Math.min(mid + 6 * 3600, Math.floor(Date.now() / 1000));
-  if (end <= mid + 1800) return null;                       // too early to judge
-  const bars = await _btFetchM1Range(sym, mid, end).catch(() => null);
-  if (!bars?.length) return null;
-  let hi = -Infinity, lo = Infinity;
-  for (const b of bars) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; }
-  if (!(hi > -Infinity) || !(lo < Infinity)) return null;
-  const open = bars[0].open, last = bars[bars.length - 1].close;   // the session's own open and latest close: the net move and the range, in percent
-  return { atr: (hi - lo) / atr, high: hi, low: lo, netPct: open > 0 ? 100 * (last - open) / open : null, rangePct: open > 0 ? 100 * (hi - lo) / open : null };
+  const name = Object.keys(_DIGEST_INSTR_SYM).find(k => _DIGEST_INSTR_SYM[k] === sym); if (!name) return null;
+  const a = (await _coreSessionRefsStore({ maxAgeMs: 60_000 }))?.data?.instruments?.[name]?.asia0006;
+  if (!a || !Number.isFinite(a.high) || !Number.isFinite(a.low)) return null;
+  return { atr: (a.high - a.low) / atr, high: a.high, low: a.low, netPct: a.netPct, rangePct: a.rangePct };
 }
 // Which side is likelier to be TAGGED from here, given Asia. Never a close-direction
 // call: the measured quantity is "was this line reached after 07:00", and direction
@@ -24591,8 +24578,120 @@ import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
   if (rawRows) return rows;
-  return _dedupeReleases(_applyPolicyCorrections(rows, await _policyCheckLoad()));
+  return _dedupeReleases(_applyFredCheck(_applyPolicyCorrections(rows, await _policyCheckLoad()), await _fredCheckLoad()));
 }
+// THE FRED RE-CHECK (2026-12-05, js/fredRecheck.js): rows filled from FRED before the day-before vintage fix could hold the previous release's
+// number (US payrolls 2026-11-06 = 29K, September's print). Like the policy check, the corrections live in their own key and are folded in on
+// every read; the raw store is not rewritten. Run by hand: POST /api/econ-surprise/fred-recheck (?dry=1 to see the changes without saving).
+const _FRED_CHECK_KV = 'econ_surprise_fred_check_v1';
+let _fredCheck = null, _fredCheckLoaded = false, _fredCheckJob = { running: false, last: null };
+async function _fredCheckLoad() {
+  if (_fredCheck || _fredCheckLoaded) return _fredCheck;
+  _fredCheckLoaded = true;
+  try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
+  return _fredCheck;
+}
+// Both one-off jobs below keep their progress in KV every few steps and carry on after a restart (a deploy restarts the server, and other
+// sessions deploy often): _ECON_FIX_KV.<job> = { last, cursor, results | rows }; the boot timer resumes any job not done.
+const _ECON_FIX_KV = 'econ_fix_jobs_v1';
+async function _econFixLoad() { try { const raw = await kv.get(_ECON_FIX_KV); return raw ? JSON.parse(raw) : {}; } catch { return {}; } }
+async function _econFixSave(name, state) { const all = await _econFixLoad(); all[name] = state; await kv.put(_ECON_FIX_KV, JSON.stringify(all)); }
+async function _fredRecheckRun({ dry = false, resume = null } = {}) {
+  const key = process.env.FRED_KEY; if (!key) throw new Error('FRED_KEY not set');
+  const job = _fredCheckJob = { running: true, last: resume?.last ?? { startedAt: new Date().toISOString(), dry, checked: 0, unresolved: [], errors: [] } };
+  dry = job.last.dry;
+  try {
+    const rows = await _readSurpriseStore({ raw: true });
+    const cand = rows.filter(r => typeof r?.src === 'string' && r.src.startsWith('fred:') && r.actual != null && r.actual !== '').sort((a, b) => (_fredRowKey(a) < _fredRowKey(b) ? -1 : 1));
+    job.last.candidates = cand.length;
+    const results = new Map(Object.entries(resume?.results ?? {}));
+    let cursor = resume?.cursor ?? 0;
+    for (; cursor < cand.length; cursor++) {
+      if (cursor % 15 === 0) await _econFixSave('fredRecheck', { last: job.last, cursor, results: Object.fromEntries(results) }).catch(() => {});
+      const r = cand[cursor];
+      const spec = _fredSpecFor(r.country, r.event); if (!spec || (spec.source && spec.source !== 'fred')) continue;
+      const w = _fredVintageWindow(Number(r.ms), Date.now(), spec.lagDays ?? 0);
+      try {
+        const res = await _coreFredFetch(`https://api.stlouisfed.org/fred/series/observations?series_id=${spec.id}&api_key=${key}&file_type=json&observation_start=${_fredFetchStart(spec, Number(r.ms))}&realtime_start=${w.realtime_start}&realtime_end=${w.realtime_end}`, { signal: AbortSignal.timeout(20_000) });
+        if (!res.ok) { job.last.errors.push(`${r.event} ${r.time ?? r.ms}: HTTP ${res.status}`); if (res.status === 429) await new Promise(x => setTimeout(x, 30_000)); continue; }
+        const obs = ((await res.json()).observations ?? []).map(o => ({ date: o.date, value: o.value === '.' ? NaN : parseFloat(o.value), realtime_start: o.realtime_start }));
+        const a = _fredActual(spec, Number(r.ms), obs);
+        job.last.checked++;
+        if (a?.actual) results.set(_fredRowKey(r), { actual: a.actual, prior: a.prior }); else job.last.unresolved.push(`${r.country} ${r.event} ${new Date(Number(r.ms)).toISOString().slice(0, 10)}`);
+      } catch (e) { job.last.errors.push(`${r.event}: ${e.message}`); }
+      await new Promise(x => setTimeout(x, 700));
+    }
+    const { patches, changed } = _fredCheckPatches(rows, results);
+    Object.assign(job.last, { patched: Object.keys(patches).length, changed: changed.map(c => ({ ...c, at: new Date(Number(c.key.split('|').at(-1))).toISOString().slice(0, 16) })) });
+    if (!dry) {
+      _fredCheck = { checkedAt: new Date().toISOString(), rule: 'vintage from the day before the release (js/fredActuals.js vintageWindow)', checked: job.last.checked, patches, changed: job.last.changed };
+      await kv.put(_FRED_CHECK_KV, JSON.stringify(_fredCheck));
+      _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
+    }
+    job.last.done = new Date().toISOString();
+    await _econFixSave('fredRecheck', { last: job.last, cursor: cand.length }).catch(() => {});
+    console.log(`[fred-recheck] ${dry ? 'dry run: ' : ''}${job.last.checked} FRED-filled rows read again, ${changed.length} actuals corrected, ${Object.keys(patches).length} rows patched`);
+  } catch (e) { job.last.error = e.message; console.warn('[fred-recheck]', e.message); }
+  finally { job.running = false; }
+  return job.last;
+}
+app.post('/api/econ-surprise/fred-recheck', (req, res) => {
+  if (req.query.status === '1') return _econFixLoad().then(all => res.json({ ok: true, running: _fredCheckJob.running, last: _fredCheckJob.last ?? all.fredRecheck?.last ?? null, cursor: all.fredRecheck?.cursor ?? null, saved: _fredCheck ? { checkedAt: _fredCheck.checkedAt, patched: Object.keys(_fredCheck.patches ?? {}).length } : null }));
+  if (!_fredCheckJob.running) _fredRecheckRun({ dry: req.query.dry === '1' }).catch(() => {});
+  res.json({ ok: true, started: true, dry: req.query.dry === '1' });
+});
+// THE US JOBS GAP (2026-12-05): payrolls, unemployment and hourly earnings had no rows from 2025-04 to 2026-09 (their consensus comes from the
+// ForexFactory week, not captured then). Nasdaq's daily lists carry actual and consensus; js/nasdaqReleases.js usJobsRows names them as
+// ForexFactory does so they join the same series. A row is added only where the store has none for that release (same series within 36 h) and it has a consensus.
+let _usJobsGap = { running: false, last: null };
+async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = false, resume = null } = {}) {
+  const job = _usJobsGap = { running: true, last: resume?.last ?? { startedAt: new Date().toISOString(), from, to, dry, fetched: 0, failed: 0, found: [] } };
+  ({ from, to, dry } = job.last);
+  try {
+    const rows = resume?.rows ?? [];
+    for (let t = resume?.cursor ?? Date.parse(from), k = 0; t <= Date.parse(to); t += 864e5, k++) {
+      if (k % 20 === 0) await _econFixSave('usJobsGap', { last: job.last, cursor: t, rows }).catch(() => {});
+      const d = new Date(t).toISOString().slice(0, 10);
+      try {
+        const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+        if (r.ok) { rows.push(..._nqUsJobsRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }))); job.last.fetched++; } else job.last.failed++;
+      } catch { job.last.failed++; }
+      job.last.at = d;
+      await new Promise(x => setTimeout(x, 250));
+    }
+    const stored = await _readSurpriseStore({ raw: true });
+    const sk = r => `${String(r.country).toUpperCase()}|${String(r.event ?? '').trim().toLowerCase()}`;
+    // 36 h, not 10 min: the ForexFactory archive's rows for the same release can sit the evening before (data-rules fault #27), and a row
+    // without a consensus carries no surprise (the delayed October 2025 payrolls printed inside the 2025-12-16 report)
+    const fresh = rows.filter(r => r.estimate != null && !stored.some(x => sk(x) === sk(r) && Math.abs(Number(x.ms) - r.ms) <= 36 * 3600e3))
+      .filter((r, i, a) => a.findIndex(y => sk(y) === sk(r) && y.ms === r.ms) === i);
+    job.last.found = fresh.map(r => `${r.time.slice(0, 16)} ${r.event} ${r.actual} vs ${r.estimate ?? '-'}`);
+    if (!dry && fresh.length) {
+      const now = await _readSurpriseStore({ raw: true });
+      const merged = _mergeReleases(now, fresh);
+      await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows: merged.rows, updatedAt: Date.now() }, timestamp: Date.now() }));
+      Object.assign(job.last, { added: merged.added, stored: merged.rows.length });
+      _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows };
+    }
+    job.last.done = new Date().toISOString();
+    await _econFixSave('usJobsGap', { last: job.last, cursor: Date.parse(to) + 864e5, rows: [] }).catch(() => {});
+    console.log(`[us-jobs-gap] ${dry ? 'dry run: ' : ''}${fresh.length} rows ${dry ? 'found' : 'added'} (${job.last.fetched} days read, ${job.last.failed} failed)`);
+  } catch (e) { job.last.error = e.message; console.warn('[us-jobs-gap]', e.message); }
+  finally { job.running = false; }
+  return job.last;
+}
+app.post('/api/econ-surprise/us-jobs-gap', (req, res) => {
+  if (req.query.status === '1') return _econFixLoad().then(all => res.json({ ok: true, running: _usJobsGap.running, last: _usJobsGap.last ?? all.usJobsGap?.last ?? null }));
+  if (!_usJobsGap.running) _usJobsGapRun({ dry: req.query.dry === '1', from: req.query.from || undefined, to: req.query.to || undefined }).catch(() => {});
+  res.json({ ok: true, started: true, dry: req.query.dry === '1' });
+});
+// after a restart: carry on with any job that was cut off (not done, no error)
+svcTimeout('econPollers', async () => {
+  const all = await _econFixLoad();
+  const live = st => st?.last && !st.last.done && !st.last.error && Date.now() - Date.parse(st.last.startedAt) < 2 * 864e5;
+  if (live(all.fredRecheck) && !_fredCheckJob.running) { console.log('[fred-recheck] resuming at', all.fredRecheck.cursor); _fredRecheckRun({ resume: all.fredRecheck }).catch(() => {}); }
+  if (live(all.usJobsGap) && !_usJobsGap.running) { console.log('[us-jobs-gap] resuming at', new Date(all.usJobsGap.cursor).toISOString().slice(0, 10)); _usJobsGapRun({ resume: all.usJobsGap }).catch(() => {}); }
+}, 2 * 60_000);
 // THE POLICY-RATE CHECK (2026-12-03). Each rate decision filled from the bank's own daily series is read again against that series once it is a week
 // old (js/fredActuals.js policyCorrections): the BoC's 2026-10-28 hike was stored as 2.25%, the rate before it, from a read made before the series
 // showed 2.50%, and the six-day re-ask had closed before that was found. The stored rows are never rewritten: the corrections live in their own
@@ -24928,7 +25027,7 @@ app.get('/api/econ-surprise', async (req, res) => {
     const backfillEnd = Date.parse('2025-04-05T00:00:00Z');
     const live = rows.filter(x => x.ms > backfillEnd && x.actual != null && x.actual !== '');
     const latest = live.length ? live.reduce((m, x) => x.ms > m ? x.ms : m, 0) : null;
-    const health = { livePrints: live.length, last30d: live.filter(x => x.ms > Date.now() - 30 * 864e5).length, latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory consensus + FRED vintage actuals (US only)' };
+    const health = { livePrints: live.length, last30d: live.filter(x => x.ms > Date.now() - 30 * 864e5).length, latestPrintAt: latest ? new Date(latest).toISOString() : null, source: 'ForexFactory/Nasdaq consensus; actuals from Nasdaq, statistics offices, FRED vintages and BLS (US jobs)' };
     res.json({ ok: true, storedReleases: rows.length, ...idx, series, health, generatedAt: new Date().toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -27875,7 +27974,7 @@ async function _oiM5Bars(osym) {
   const c = _oiTouchBars[osym]; if (c && Date.now() - c.at < 5 * 60_000) return c.bars;
   if (!process.env.OANDA_KEY) return null;
   const oB = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
-  const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+  const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
   if (!cr.ok) return null;
   const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid)
@@ -30788,7 +30887,7 @@ app.get('/api/oi-today', async (req, res) => {
       const osym = OA[pair];
       if (!osym || !process.env.OANDA_KEY || !levels.length) return null;
       try {
-        const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+        const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
           { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
         if (!cr.ok) return null;
         const cj = await cr.json();
@@ -30981,7 +31080,7 @@ async function _cboeCfdOffset(pair, asOfMs, indexSpot) {
   const refMs = _cashRefTime(asOfMs) === asOfMs ? asOfMs : _cashRefTime(asOfMs) - 1000;
   try {
     const from = new Date(Math.floor(refMs / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (r.ok) {
       const j = await r.json();
@@ -31303,7 +31402,7 @@ const _HS_CME_NOTE = 'Built from CME listed options only: for currencies most de
 let _hsSummary = { at: 0, v: null };
 async function _oandaM1(pair, query) {
   if (!process.env.OANDA_KEY) return [];
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&${query}`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=M1&price=M&${query}`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
   if (!r.ok) return [];
   return ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: new Date(c.time).getTime(), o: +c.mid.o, h: +c.mid.h, l: +c.mid.l, c: +c.mid.c }));
@@ -31489,7 +31588,7 @@ const _dlDone = new Set();        // issue dates / outcome keys already written 
 async function _dlCloses() {
   const out = {};
   for (const [inst, pair] of Object.entries(_DL_INSTRUMENTS)) {
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=D&price=M&count=320`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(pair)}/candles?granularity=D&price=M&count=320`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
     if (!r.ok) throw new Error(`${pair} daily candles ${r.status}`);
     out[inst] = _dlClosesFromCandles((await r.json()).candles);
@@ -31648,7 +31747,7 @@ async function _bsSigma(date) {
   const out = {};
   await Promise.all(Object.entries(_BS_INSTRUMENTS).map(async ([inst, sym]) => {
     try {
-      const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=D&price=M&count=90`,
+      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(sym)}/candles?granularity=D&price=M&count=90`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
       if (r.ok) out[inst] = _bsSigmaDay(_dlClosesFromCandles((await r.json()).candles), date);
     } catch { out[inst] = null; }
@@ -31674,7 +31773,7 @@ async function _bsIssueBase(date) {
   const h1 = {};
   await Promise.all(insts.map(async inst => {
     try {
-      const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(_BS_INSTRUMENTS[inst])}/candles?granularity=H1&price=M&count=400&to=${encodeURIComponent(new Date(at).toISOString())}`,
+      const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(_BS_INSTRUMENTS[inst])}/candles?granularity=H1&price=M&count=400&to=${encodeURIComponent(new Date(at).toISOString())}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(15_000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       h1[inst] = ((await r.json()).candles ?? []).filter(k => k.complete && k.mid).map(k => ({ t: Math.floor(Date.parse(k.time) / 1000), c: +k.mid.c }));
@@ -32030,6 +32129,56 @@ async function _biasEngineTick() {
   } finally { _beIssuing = false; }
 }
 svcInterval('biasEngine', () => _biasEngineTick().catch(e => console.error('[bias-engine]', e.message)), 5 * 60_000);
+// ── Bias engine V1, the 22:00 London issue (owner 2026-12-04: "sync bias to pull at 10pm as London closes, so we have a bias we could track entry at
+// from midnight"). The same V1 (_beCompute: _beGather and _beBuild, called unchanged) run once at 22:00-22:30 London on Sunday to Thursday, stored for
+// the NEXT London weekday, so the day's bias exists before its 00:00 London open. A separate write-once record beside the 05:30 issue (which stays the
+// scored record of the day): KV bias_engine_eve_<target date> + bias_engine_eve_index (kept by the bias_engine_ prefix rule in kv.js). Never
+// back-issued; a missed window is a gap. Not scored yet, not a trade signal. GET /api/bias-engine/eve.
+const _BE_EVE_KEY = date => `bias_engine_eve_${date}`, _BE_EVE_INDEX_KV = 'bias_engine_eve_index';
+const _beNextDay = d => new Date(Date.parse(`${d}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+async function _beEveIndex() { try { const raw = await kv.get(_BE_EVE_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
+let _beEveBusy = false; const _beEveDone = new Set();
+async function _biasEngineEveTick() {
+  const now = Date.now(), date = _dpLondonDate(now), target = _beNextDay(date);
+  if (!_bsIsWeekday(target) || now < _bsLondonMs(date, 22) || now >= _bsLondonMs(date, 22, 30) || _beEveDone.has(target) || _beEveBusy || _beIssuing) return;
+  _beEveBusy = true;
+  try {
+    if (await kv.get(_BE_EVE_KEY(target))) { _beEveDone.add(target); return; }   // write-once
+    const rec = { ...(await _beCompute(now)), date: target, issueDate: date, issue: 'eve-2200',
+      issueNote: `V1 issued at 22:00 London on ${date} for ${target} (from its 00:00 London open). The 05:30 issue on ${target} stays the scored record.` };
+    if (Date.now() >= _bsLondonMs(date, 22, 30)) { console.warn(`[bias-engine-eve] ${target}: gather finished after 22:30, not stored`); return; }
+    await kv.put(_BE_EVE_KEY(target), JSON.stringify(rec));
+    const idx = (await _beEveIndex()).filter(r => r.date !== target);
+    idx.push({ date: target, issueDate: date, asOf: rec.asOf, version: rec.version, gaps: rec.gaps.length,
+      currencies: Object.fromEntries(Object.entries(rec.currencies).map(([c, v]) => [c, { score: v.score, dir: v.dir, strength: v.strength, coverage: v.coverage }])) });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(_BE_EVE_INDEX_KV, JSON.stringify(idx.slice(-500)));
+    _beEveDone.add(target);
+    console.log(`[bias-engine-eve] ${target} issued at ${rec.asOf}: ${rec.ranking.join(' > ')}; ${rec.gaps.length} gap(s)`);
+  } finally { _beEveBusy = false; }
+}
+svcInterval('biasEngineEve', () => _biasEngineEveTick().catch(e => console.error('[bias-engine-eve]', e.message)), 5 * 60_000);
+// GET /api/bias-engine/eve            the newest stored 22:00 issue
+// GET /api/bias-engine/eve?date=D     the 22:00 issue FOR London day D (issued the evening before); 404 when none (never back-issued)
+// GET /api/bias-engine/eve?market=X   one market of it (as /api/bias-engine)
+// GET /api/bias-engine/eve?index=1    one row per stored issue
+app.get('/api/bias-engine/eve', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const idx = await _beEveIndex();
+    if (req.query.index === '1') return res.json({ ok: true, index: idx });
+    const qd = String(req.query.date ?? '') || idx.at(-1)?.date || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(qd)) return res.status(qd ? 400 : 404).json({ ok: false, error: qd ? 'date must be YYYY-MM-DD' : 'no 22:00 issue stored yet (first one: Sunday 22:00 London)' });
+    const raw = await kv.get(_BE_EVE_KEY(qd)).catch(() => null);
+    if (!raw) return res.status(404).json({ ok: false, error: `no 22:00 issue for ${qd} (written 22:00-22:30 London the evening before, Sunday to Thursday; never back-issued)` });
+    const rec = JSON.parse(raw);
+    if (req.query.market) {
+      const m = _beMarket(rec, req.query.market);
+      return m ? res.json({ ok: true, date: rec.date, issueDate: rec.issueDate, asOf: rec.asOf, version: rec.version, market: m }) : res.status(404).json({ ok: false, error: `unknown market ${req.query.market}` });
+    }
+    res.json({ ok: true, ...rec });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 
 // ── Desk-anchor snapshot (js/deskAnchor.js; forge/DESK_ANCHOR_COMPOSITE_PREREG.md, owner 2026-12-03) ──────────────────────────────────
 // Write once per London weekday, 06:00-06:30 (after the V1/V2 issues, before the 06:45 desk run): what the factor scorecard (today's desk
@@ -32650,7 +32799,7 @@ let _dbpH2H = { at: 0, key: '', body: null, p: null };
 async function _dbpM5(inst, fromMs, toMs) {
   const out = [];
   for (let from = fromMs, k = 0; from < toMs && k < 60; k++) {
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&price=MBA&from=${new Date(from).toISOString()}&count=5000`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) throw new Error(`OANDA ${inst} M5 ${r.status}`);
     const cs = ((await r.json()).candles ?? []).filter(c => c.complete && c.mid);
@@ -33622,7 +33771,7 @@ app.get('/api/vol-forecast/persist-ladder/json', async (_req, res) => {
 const _FCARD_KEY = 'forecast_scorecard_v1';
 async function _fcardH1(oandaInstrument) {
   const instrument = _liqGateOandaSym(oandaInstrument);
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=170&price=M`, {
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=170&price=M`, {
     headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000),
   });
   if (!r.ok) throw new Error(`OANDA ${r.status}`);
@@ -33712,7 +33861,7 @@ async function _sjBars(cfg) {
   const inst = _liqGateOandaSym(cfg.oandaInstrument);
   const hit = _sjBarCache.get(inst);
   if (hit && Date.now() - hit.at < 60_000) return hit.bars;
-  const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&count=320&price=M`,
+  const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M5&count=320&price=M`,
     { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`OANDA ${r.status}`);
   const bars = ((await r.json()).candles ?? []).filter(c => c.mid).map(c => ({ t: Math.floor(Date.parse(c.time) / 1000),
@@ -34351,7 +34500,7 @@ app.get('/api/oi-tiers/export', async (req, res) => {
       const fk = (() => { try { return _forecastKeyForPair(k); } catch { return null; } })();
       const fc = fk && forecastState.latest?.instruments?.[fk];
       if (!inst || !osym || !fc?.ladder || !process.env.OANDA_KEY) return;
-      const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
+      const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
       if (!cr.ok) return;
       const bars = ((await cr.json()).candles || []).filter(c => c.complete && c.mid).map(c => ({ time: Math.floor(new Date(c.time).getTime() / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }));
       let open = null;     // London-midnight open = the ladder's anchor
@@ -34484,7 +34633,7 @@ app.get('/api/vol-forecast/zones', async (req, res) => {
           if (!osym || !inst) return null;
           const levels = (oiStoreToLevels(inst) || []).filter(l => Number.isFinite(l?.price) && l.price > 0);
           if (!levels.length) return null;
-          const cr = await fetch(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
+          const cr = await _coreOandaRead(`${oB}/v3/instruments/${encodeURIComponent(osym)}/candles?granularity=M5&count=2000&price=M`,
             { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(12_000) });
           if (!cr.ok) return null;
           const cj = await cr.json();
@@ -34618,7 +34767,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
       getSessionStatus().catch(() => null),
       _getCvol().catch(() => null),
       _coreOiRead(kv, { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
-      kv.get(_RATE_DIFF_KV).catch(() => null),
+      _coreElRead(kv, 'rateDiff', { kvSafe: true }).catch(() => null),   // core read; bad JSON degrades to empty below, as before
     ]);
 
     // IV term structure (all-day-automated CME QuikStrike 'settles' sweep) and
@@ -34641,7 +34790,7 @@ app.get('/api/vol-forecast/intelligence', async (_req, res) => {
     // have no currency-pair carry leg, _ccyPairFrom returns null for those
     // and the loop below skips them, not a fabricated zero.
     let rateDiffByCcy = {};
-    try { if (rateDiffRaw) rateDiffByCcy = JSON.parse(rateDiffRaw).byCcy ?? {}; } catch { /* degrades to empty */ }
+    try { if (rateDiffRaw) rateDiffByCcy = rateDiffRaw.byCcy ?? {}; } catch { /* degrades to empty */ }
 
     const instruments = {};
     const volRanking = [];
@@ -36153,7 +36302,7 @@ async function computeDailyBrief() {
     const oBase = (process.env.OANDA_ENV || 'live') === 'practice'
       ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
     const fetchPrices = async syms => {
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${oBase}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(syms.join(','))}`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -38917,7 +39066,7 @@ const _llLayer = _mountLiveLayer(app, {
   pricing: async list => {
     if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
     if (!process.env.OANDA_ACCOUNT_ID) throw new Error('OANDA_ACCOUNT_ID not configured');
-    const r = await fetch(`${_oandaBaseMe()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${list.map(encodeURIComponent).join('%2C')}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/accounts/${process.env.OANDA_ACCOUNT_ID}/pricing?instruments=${list.map(encodeURIComponent).join('%2C')}`, { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (!r.ok) throw new Error(`OANDA pricing ${r.status}`);
     return r.json();
   },
@@ -40894,7 +41043,7 @@ let _hmmHourlyRunning = false, _hmmHourlyStore = null;
 async function _fetchHourlyCandles(sym, count) {
   const base = (process.env.OANDA_ENV || 'live') === 'practice' ? 'https://api-fxpractice.oanda.com' : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(`${base}/v3/instruments/${encodeURIComponent(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'))}/candles?granularity=H1&count=${count}&price=M`,
+    const r = await _coreOandaRead(`${base}/v3/instruments/${encodeURIComponent(OANDA_ALIAS[sym.replace('/', '_')] ?? sym.replace('/', '_'))}/candles?granularity=H1&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return null;
     const d = await r.json();
@@ -41075,7 +41224,8 @@ app.get('/api/fed-speakers', async (_req, res) => {
 //                   speaker drift → one Telegram line per state change (tgMaster.deskAlerts), KV desk_alerts_v1; GET /api/desk-alerts
 import * as _cbsp from './js/cbSpeeches.js';
 import * as _lsr from './js/surpriseReader.js';
-import { BLS_SERIES as _BLS_SERIES, blsReport as _blsReport, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { BLS_SERIES as _BLS_SERIES, BLS_CONTEXT_SERIES as _BLS_CTX_SERIES, blsReport as _blsReport, blsContext as _blsContext, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { parseEmpsit as _parseEmpsit, notesLine as _empsitLine } from './js/empsitNotes.js';
 import { JOBS_COUNTRIES as _JOBS_CC, JOBS_VERSION as _JOBS_V, jobsPartOf as _jobsPartOf, readReport as _jobsReadReport, readReports as _jobsReadReports, readText as _jobsText, jobsMessage as _jobsMsg } from './js/jobsReportRead.js';
 import * as _cah from './js/calendarAhead.js';
 import * as _dal from './js/deskAlerts.js';
@@ -41206,6 +41356,44 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
 // The US jobs report from the BLS API (js/blsJobs.js): within a minute of 08:30 New York, where Nasdaq takes 40-55. Asked only while a US jobs
 // part is waiting (the reader's 3-hour watch): every minute for 6 minutes, then every 10. Keyless v1 allows 25 a day per IP, so at most 20 here (BLS_KEY: v2).
 const _bls0 = { day: '', n: 0, at: 0, rep: null, repFor: 0, err: null };
+async function _blsQuery(rel) {   // one BLS query: the three headline series and the context series (v1 takes 25 per query)
+  const key = process.env.BLS_KEY, y = new Date(rel).getUTCFullYear();
+  const body = { seriesid: [...Object.values(_BLS_SERIES), ...Object.values(_BLS_CTX_SERIES)], startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
+  const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
+  return r.json();
+}
+// The rest of the US report (js/blsJobs.js blsContext), kept per report month in KV: private payrolls, household survey, hours, U6, participation,
+// involuntary part-time, hourly earnings y/y, each against last month, and the two-month net revision against FRED's vintage from the day before.
+const _BLS_CTX_KV = 'bls_jobs_context_v1';
+let _blsCtx = { v: null, loaded: false, tried: 0 };
+async function _blsContextSave(j, rel) {
+  let prev = null;
+  const fk = process.env.FRED_KEY;
+  if (fk) {
+    try {
+      const day = new Date(rel - 864e5).toISOString().slice(0, 10), from = new Date(rel - 130 * 864e5).toISOString().slice(0, 8) + '01';
+      const res = await _coreFredFetch(`https://api.stlouisfed.org/fred/series/observations?series_id=PAYEMS&api_key=${fk}&file_type=json&observation_start=${from}&realtime_start=${day}&realtime_end=${day}`, { signal: AbortSignal.timeout(20_000) });
+      if (res.ok) prev = ((await res.json()).observations ?? []).map(o => ({ date: o.date, value: parseFloat(o.value) })).filter(o => Number.isFinite(o.value));
+    } catch { /* no net revision this time */ }
+  }
+  const c = _blsContext(j, rel, prev); if (!c) return null;
+  _blsCtx.v = { ...c, releaseAt: new Date(rel).toISOString(), builtAt: new Date().toISOString() };
+  await kv.put(_BLS_CTX_KV, JSON.stringify(_blsCtx.v));
+  return _blsCtx.v;
+}
+// The context for the latest US report: from KV, or built once (one BLS query, counted in the day's allowance) when the report is newer.
+async function _blsContextFor(reportAt) {
+  if (!_blsCtx.loaded) { _blsCtx.loaded = true; try { const raw = await kv.get(_BLS_CTX_KV); _blsCtx.v = raw ? JSON.parse(raw) : null; } catch { /* rebuilt below */ } }
+  const rel = Date.parse(reportAt); if (!Number.isFinite(rel)) return null;
+  if (_blsCtx.v && Math.abs(Date.parse(_blsCtx.v.releaseAt) - rel) < 36e5 * 6) return _blsCtx.v;
+  if (Date.now() - _blsCtx.tried < 6 * 3600e3) return null;
+  const day = new Date().toISOString().slice(0, 10);
+  if (_bls0.day !== day) Object.assign(_bls0, { day, n: 0 });
+  if (_bls0.n >= (process.env.BLS_KEY ? 400 : 20)) return null;
+  _blsCtx.tried = Date.now(); _bls0.n++;
+  try { const j = await _blsQuery(rel); return j ? await _blsContextSave(j, rel) : null; } catch (e) { _bls0.err = e.message; return null; }
+}
 async function _lsrBls(due, now) {
   const want = due.filter(e => e.actual == null && _blsKeyOf(e) && now >= Number(e.ms) && now - Number(e.ms) < _lsr.WATCH_AFTER_MS);
   if (!want.length) return null;
@@ -41216,11 +41404,10 @@ async function _lsrBls(due, now) {
   if (_bls0.n >= (key ? 400 : 20) || now - _bls0.at < (now - rel < 6 * 60_000 ? 55_000 : 10 * 60_000)) return null;
   _bls0.at = now; _bls0.n++;
   try {
-    const y = new Date(rel).getUTCFullYear(), body = { seriesid: Object.values(_BLS_SERIES), startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
-    const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
-    if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
-    const rep = _blsReport(await r.json(), rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
-    if (rep) Object.assign(_bls0, { rep, repFor: rel });
+    const j = await _blsQuery(rel);
+    if (!j) return null;
+    const rep = _blsReport(j, rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
+    if (rep) { Object.assign(_bls0, { rep, repFor: rel }); _blsContextSave(j, rel).catch(e => console.warn('[bls] context:', e.message)); }
     return rep;
   } catch (e) { _bls0.err = e.message; return null; }
 }
@@ -41314,6 +41501,43 @@ async function _jobsReadFor(country, at) {   // the report nearest an instant (t
   await _lsrEnsureLog();
   return _jobsReadReport(_jobsRows(await _lsrStore(), _lsr0.log), country, at);
 }
+// The BLS release's notes for each US report (js/empsitNotes.js): hurricanes, strikes, shutdowns, benchmarks, the revisions paragraph. History from
+// backfill/bls_empsit_notes.json (scripts/bls_empsit_notes/scrape.mjs); the newest release from the Internet Archive's copy of bls.gov's current page
+// (bls.gov refuses automated fetches), asked at most every 2 h for 10 days after a report until the copy carries it. KV keeps what was read.
+const _EMPSIT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'backfill', 'bls_empsit_notes.json'), _EMPSIT_KV = 'bls_empsit_notes_live_v1';
+let _empsit = { file: null, live: null, loaded: false, tried: 0, err: null };
+async function _empsitLoad() {
+  if (_empsit.loaded) return;
+  _empsit.loaded = true;
+  try { _empsit.file = JSON.parse(fs.readFileSync(_EMPSIT_FILE, 'utf8')).releases ?? {}; } catch { _empsit.file = {}; }
+  try { const raw = await kv.get(_EMPSIT_KV); _empsit.live = raw ? JSON.parse(raw) : {}; } catch { _empsit.live = {}; }
+}
+async function _empsitLatest(date) {   // the archive's copy of the current release page, if it is the release of `date`
+  if (Date.now() - _empsit.tried < 2 * 3600e3) return null;
+  _empsit.tried = Date.now();
+  try {
+    const H = { 'User-Agent': 'macro-research-script/1.0' };
+    const a = await (await fetch('https://archive.org/wayback/available?url=bls.gov/news.release/empsit.nr0.htm', { headers: H, signal: AbortSignal.timeout(20_000) })).json();
+    const snap = a?.archived_snapshots?.closest; if (!snap?.available || String(snap.timestamp).slice(0, 8) < date.replace(/-/g, '')) { _empsit.err = 'no copy since the release yet'; return null; }
+    const r = await fetch(`https://web.archive.org/web/${snap.timestamp}id_/https://www.bls.gov/news.release/empsit.nr0.htm`, { headers: H, signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) { _empsit.err = `archive HTTP ${r.status}`; return null; }
+    const n = _parseEmpsit(await r.text());
+    if (n.releaseDate !== date) { _empsit.err = `the copy is the ${n.releaseDate} release`; return null; }
+    const rec = { month: n.month, headline: n.headline, boxes: n.boxes, effects: n.effects, revision: n.revision, tags: n.tags, distortion: n.distortion, method: n.method, readAt: new Date().toISOString() };
+    _empsit.live[date] = rec; _empsit.err = null;
+    await kv.put(_EMPSIT_KV, JSON.stringify(_empsit.live));
+    return rec;
+  } catch (e) { _empsit.err = e.message; return null; }
+}
+async function _empsitFor(reports) {   // attach notes to US reports (by release date, New York = UTC date at 08:30 ET)
+  await _empsitLoad();
+  for (const r of reports ?? []) {
+    const d = String(r.at).slice(0, 10);
+    let n = _empsit.live?.[d] ?? _empsit.file?.[d] ?? null;
+    if (!n && r === reports[0] && Date.now() - Date.parse(r.at) < 10 * 864e5) n = await _empsitLatest(d);
+    if (n && !n.missing) r.notes = { ...n, line: _empsitLine(n) };
+  }
+}
 // GET /api/jobs-read?country=US&n=6: the latest jobs reports read as one score each (-1 weaker .. +1 stronger), with every part
 app.get('/api/jobs-read', async (req, res) => {
   try {
@@ -41323,6 +41547,9 @@ app.get('/api/jobs-read', async (req, res) => {
     const want = req.query.country ? String(req.query.country).split(',').map(x => x.trim().toUpperCase()).filter(c => _JOBS_CC.includes(c)) : _JOBS_CC;
     const countries = Object.fromEntries(want.map(c => [c, _jobsReadReports(rows, c, { last: n }).map(r => ({ ...r, text: _jobsText(r) }))]));
     const asOf = Object.values(countries).flatMap(a => a.map(r => r.at)).sort().at(-1) ?? null;   // the newest report (the core's schedule check)
+    const us = countries.US?.[0];
+    if (us) { try { const c = await _blsContextFor(us.at); if (c) us.context = c; } catch { /* the read stands without it */ } }
+    if (countries.US?.length) { try { await _empsitFor(countries.US); } catch { /* the reads stand without notes */ } }
     res.json({ ok: true, version: _JOBS_V, asOf, countries,
       note: 'Each part: actual - consensus over a robust scale of that release\'s last 60 surprises (1.4826 x MAD), signed so + = a stronger labour market, score = z/2 clipped to +/-1; the report = the weighted mean of the parts present. Describes the report, not the market\'s move.' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -41338,7 +41565,7 @@ async function _dalTick(trigger = 'poll') {
   const now = Date.now(), errors = {};
   try {
     const st = await _dalLoad();   // throws on a failed read: better to skip a check than to forget what was already sent
-    const BOARDS = { stress: 'world-stress', skew: 'options-skew', fair: 'fair-value', carry: 'carry-vol', cli: 'leading-indicators', drift: 'speech-drift', chainstats: 'chain-stats', health: 'data-health' }, boards = {};
+    const BOARDS = { stress: 'world-stress', skew: 'options-skew', fair: 'fair-value', carry: 'carry-vol', cli: 'leading-indicators', drift: 'speech-drift', chainstats: 'chain-stats', health: 'data-health', core: 'core/quality' }, boards = {};
     await Promise.all(Object.entries(BOARDS).map(async ([k, path]) => {
       const r = await _dpFetchFeed({ path, timeoutMs: 120_000 });
       if (r.json && r.json.ok !== false) boards[k] = r.json; else errors[k] = r.error ?? r.json?.error ?? (r.json ? 'the board answered ok:false (no data yet)' : `HTTP ${r.httpStatus ?? '?'}`);
@@ -46097,7 +46324,7 @@ async function fetchDailyOHLC(sym, count = 70) {
     ? 'https://api-fxpractice.oanda.com'
     : 'https://api-fxtrade.oanda.com';
   try {
-    const r = await fetch(
+    const r = await _coreOandaRead(
       `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=D&count=${count}&price=M`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
     );
@@ -48562,7 +48789,7 @@ async function _oandaMidAt(inst, ms) {
   let px = null;
   try {
     const from = new Date(Math.floor(ms / 60e3) * 60e3 - 60e3).toISOString();
-    const r = await fetch(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
+    const r = await _coreOandaRead(`${_oandaBaseMe()}/v3/instruments/${encodeURIComponent(inst)}/candles?granularity=M1&price=M&count=3&from=${encodeURIComponent(from)}`,
       { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(8_000) });
     if (r.ok) {
       const bars = ((await r.json()).candles || []).filter(c => c.mid).map(c => ({ t: Date.parse(c.time), o: +c.mid.o, c: +c.mid.c }));
@@ -49269,7 +49496,7 @@ async function runHMM1hV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H1&count=200&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -49297,7 +49524,7 @@ async function runHMM30mV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=M30&count=500&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );
@@ -49325,7 +49552,7 @@ async function runHMM2hV2Refresh() {
   for (const sym of pairs) {
     try {
       const instrument = sym.replace('/', '_');
-      const r = await fetch(
+      const r = await _coreOandaRead(
         `${base}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=H2&count=200&price=M`,
         { headers: { Authorization: `Bearer ${process.env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
       );

@@ -27,12 +27,13 @@ export function legs(name) {
   return m && CCYS.includes(m[1]) && CCYS.includes(m[2]) ? [m[1], m[2]] : null;
 }
 
-// The three sessions by London wall hour (the same split the desk's day forecaster reads "high and low set in"):
-// Asia 00:00-07:00, London 07:00-12:00, New York 12:00-21:00; after 21:00 counts as New York.
+// The three sessions by London wall hour: Asia 00:00-06:00 (owner 2026-12-04: "Asia is London midnight to 6am"; it was 00:00-07:00),
+// London 07:00-12:00, New York 12:00-21:00; after 21:00 counts as New York. 06:00-07:00 belongs to no session (null: not counted).
 const _hourFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/London' });
-export const sessionOf = ms => { const h = Number(_hourFmt.format(new Date(ms))); return h < 7 ? 'asia' : h < 12 ? 'london' : 'ny'; };
+export const sessionOf = ms => { const h = Number(_hourFmt.format(new Date(ms))); return h < 6 ? 'asia' : h < 7 ? null : h < 12 ? 'london' : 'ny'; };
 function onSession(m, ms, hi, lo) {
-  const k = sessionOf(ms), s = (m.sess ??= {})[k] ??= { hi, lo };
+  const k = sessionOf(ms); if (!k) return;
+  const s = (m.sess ??= {})[k] ??= { hi, lo };
   s.hi = Math.max(s.hi, hi); s.lo = Math.min(s.lo, lo);
 }
 

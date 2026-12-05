@@ -15,6 +15,7 @@
  * Anchor open = open price of first H1 bar on that London date.
  */
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import { computeForecast } from './volForecast.js';
 
 const OANDA_ENV  = process.env.OANDA_ENV || 'practice';
@@ -106,7 +107,7 @@ async function _fetchChunk(sym, gran, from, count = 5000) {
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(url.toString(), {
+      const res = await oandaRead(url.toString(), {
         headers: { Authorization: `Bearer ${_oandaKey()}` },
         signal: AbortSignal.timeout(30_000),
       });

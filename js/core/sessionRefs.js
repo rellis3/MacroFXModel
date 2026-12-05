@@ -22,8 +22,9 @@ export const INSTRUMENTS = { EURUSD: 'EUR_USD', GBPUSD: 'GBP_USD', USDJPY: 'USD_
 /** The definitions held: id -> what it is and which live code reads it that way. */
 export const DEFS = {
   dayOpen: { what: 'open of the first complete M1 bar at or after 00:00 London', readers: ['daily brief session_open (volBacktestEngine fetchSessionOpenLondon)', 'intraday-prob shadow', 'trade-plan shadow'] },
-  asia0006: { what: 'Asia 00:00-06:00 London: M1 wick high / low, the session open and latest close (one pull from 00:00 London to min(06:00, now))', readers: ['07:00 Telegram digest and /api/asia-today (server.js _asiaRangeToday)'] },
-  asia0007: { what: 'Asia by London wall hour 00:00-07:00: M1 wick high / low', readers: ['/api/market-live .sess.asia (js/marketLive.js)', 'level-scenario shadow Asia levels (js/levelReach.js)'] },
+  asia0006: { what: 'THE Asia session (owner 2026-12-04): 00:00-06:00 London, M1 wick high / low, the session open and latest close (one pull from 00:00 London to min(06:00, now))', readers: ['07:00 Telegram digest and /api/asia-today (server.js _asiaRangeToday)', '/api/market-live .sess.asia (js/marketLive.js, from 2026-12-04)'] },
+  // asia0007 (00:00-07:00) retired 2026-12-04: owner ruling, Asia is 00:00-06:00 London. market-live moved to 00-06; the level-scenario shadow keeps
+  // 00-07 until its pre-registered forward test ends (its model was fitted on it), then refits on 00-06.
   london0712: { what: 'London by wall hour 07:00-12:00: M1 wick high / low', readers: ['/api/market-live .sess.london', 'level-scenario shadow London levels'] },
   ny12: { what: 'New York by London wall hour from 12:00 (after 21:00 counts as New York): M1 wick high / low', readers: ['/api/market-live .sess.ny'] },
   open0800: { what: 'open of the first M1 bar at or after 08:00 London, before 09:00', readers: ['desk score windowFor (js/deskScore.js)', 'desk update since-08:00 (js/deskUpdate.js)'] },
@@ -35,7 +36,6 @@ export const DEFS = {
 export const QUALITY = [
   { id: 'bars', what: 'the day has minute bars (a market day)', warn: 'none (closed or the pull failed)' },
   { id: 'order', what: 'every high at or above its low, every price finite and positive', fail: 'one is not (withheld)' },
-  { id: 'nest', what: 'Asia 00:00-06:00 sits inside Asia 00:00-07:00 (same bars, one hour shorter)', warn: 'it does not (the two pulls disagree)' },
   { id: 'prior', what: 'yesterday is within 4 days of today', warn: 'older (a long holiday, or the D pull is stale)' },
 ];
 
@@ -56,8 +56,7 @@ export function refsOf({ m1 = [], asiaBars = null, d1 = null, date, midSec, nowS
   } else out.asia0006 = null;
   out.partial.asia0006 = nowSec < midSec + 6 * 3600;
   const bySess = { asia: [], london: [], ny: [] };
-  for (const b of m1) bySess[sessionOf(b.time * 1000)].push(b);
-  out.asia0007 = hl(bySess.asia); out.partial.asia0007 = nowSec < midSec + 7 * 3600;
+  for (const b of m1) { const k = sessionOf(b.time * 1000); if (k) bySess[k].push(b); }
   out.london0712 = hl(bySess.london); out.partial.london0712 = nowSec < midSec + 12 * 3600;
   out.ny12 = hl(bySess.ny); out.partial.ny12 = true;
   const o8 = m1.find(b => b.time >= midSec + 8 * 3600 && b.time < midSec + 9 * 3600);
@@ -67,17 +66,15 @@ export function refsOf({ m1 = [], asiaBars = null, d1 = null, date, midSec, nowS
 }
 
 export function qualityOf(r, now = Date.now()) {
-  const prices = [r.dayOpen, r.open0800, r.asia0006?.high, r.asia0006?.low, r.asia0007?.high, r.asia0007?.low, r.london0712?.high, r.london0712?.low, r.ny12?.high, r.ny12?.low,
+  const prices = [r.dayOpen, r.open0800, r.asia0006?.high, r.asia0006?.low, r.london0712?.high, r.london0712?.low, r.ny12?.high, r.ny12?.low,
     r.prior?.pdh, r.prior?.pdl, r.prior?.pdc].filter(v => v != null);
-  const pairs = [r.asia0006, r.asia0007, r.london0712, r.ny12].filter(Boolean);
+  const pairs = [r.asia0006, r.london0712, r.ny12].filter(Boolean);
   const badOrder = pairs.filter(p => !(p.high >= p.low)).length + (r.prior && !(r.prior.pdh >= r.prior.pdl) ? 1 : 0);
   const badPx = prices.filter(v => !fin(v) || v <= 0).length;
-  const a6 = r.asia0006, a7 = r.asia0007;
   const priorAgeD = r.prior?.pdDate ? (Date.parse(`${r.date}T12:00:00Z`) - Date.parse(`${r.prior.pdDate}T12:00:00Z`)) / 864e5 : null;
   return Q.item([
     Q.rule('bars', r.dayOpen != null, 'warn', 'no minute bars today'),
     Q.rule('order', badOrder === 0 && badPx === 0, 'fail', `${badOrder} high below its low, ${badPx} prices not finite and positive`),
-    a6 && a7 ? Q.rule('nest', a6.high <= a7.high && a6.low >= a7.low, 'warn', `Asia 00-06 ${a6.low}-${a6.high} outside Asia 00-07 ${a7.low}-${a7.high}`) : null,
     priorAgeD != null ? Q.rule('prior', priorAgeD <= 4, 'warn', `yesterday is ${r.prior.pdDate}, ${priorAgeD} days back`) : null,
   ]);
 }
@@ -114,7 +111,7 @@ export function compare(core, { asiaToday = null, marketLive = null } = {}, now 
     if (m?.ref && r.prior) for (const k of ['pdh', 'pdl', 'pdc', 'wo']) add(name, `prior ${k}`, 'market-live', r.prior[k], m.ref[k]);
     if (m?.sess && fin(m.open) && fin(m.u) && m.u > 0) {
       const U = p => (fin(p) ? +((p - m.open) / m.u).toFixed(2) : null);
-      for (const [s, k] of [['asia', 'asia0007'], ['london', 'london0712'], ['ny', 'ny12']]) {
+      for (const [s, k] of [['asia', 'asia0006'], ['london', 'london0712'], ['ny', 'ny12']]) {
         if (!m.sess[s] || !r[k]) continue;
         add(name, `${s} high (u)`, 'market-live', U(r[k].high), m.sess[s].hiU, 0.011); add(name, `${s} low (u)`, 'market-live', U(r[k].low), m.sess[s].loU, 0.011);
       }

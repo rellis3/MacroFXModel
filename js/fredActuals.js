@@ -249,10 +249,16 @@ export function referenceDate(releaseMs, ref) {
 // Latest-vintage data would not do: payrolls, retail sales and GDP are revised by
 // tenths and tens of thousands, so a rebuild from today's numbers disagrees with
 // what printed on the day.
+// The query starts the DAY BEFORE the release (2026-12-05 fix). ALFRED stamps every observation's realtime_start
+// no earlier than the query's own start: asked from the release day, July payrolls (published in August) came
+// back stamped with the release day, so "published on or after the release day" was always true, and a fill that
+// ran before FRED posted the new month stored the PREVIOUS release's number (US payrolls 2026-11-06 = 29K, the
+// September print, against 165K; weekly claims repeated a week). From the day before, anything already out is
+// stamped the day before and refused; only an observation that appeared on or after the release day is taken.
 export function vintageWindow(releaseMs, now = Date.now(), lagDays = 0) {
-  const day0 = iso(new Date(releaseMs));
+  const day0 = iso(new Date(releaseMs)), before = iso(new Date(releaseMs - DAY));
   const end = new Date(Math.min(releaseMs + (3 + lagDays) * DAY, now));
-  return { realtime_start: day0, realtime_end: iso(end) < day0 ? day0 : iso(end) };
+  return { realtime_start: before, realtime_end: iso(end) < day0 ? day0 : iso(end), releaseDay: day0 };
 }
 
 // Vintage observations [{date, value, realtime_start}] -> one row per date, the
@@ -319,9 +325,9 @@ function _format(spec, rows, i) {
 export function actualFromVintage(spec, releaseMs, obs) {
   if (!spec) return null;
   const rows = _asOf(obs); if (!rows.length) return null;
-  const { realtime_start } = vintageWindow(releaseMs, releaseMs + 3 * DAY, spec.lagDays ?? 0);
+  const { releaseDay } = vintageWindow(releaseMs, releaseMs + 3 * DAY, spec.lagDays ?? 0);
   const i = rows.length - 1, newest = rows[i];
-  if ((newest.realtime_start ?? '') < realtime_start) return null;   // nothing new since the release: not out on FRED yet
+  if ((newest.realtime_start ?? '') < releaseDay) return null;   // nothing new since the release: not out on FRED yet
   if (!_plausible(spec, releaseMs, newest.date)) return null;
   return { actual: _format(spec, rows, i), prior: spec.ref === 'day' ? null : _format(spec, rows, i - 1), refDate: newest.date, publishedOn: newest.realtime_start ?? null };
 }

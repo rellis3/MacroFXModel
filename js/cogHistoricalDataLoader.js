@@ -26,6 +26,7 @@
 //
 // NEVER commit, log, or echo OANDA_API_KEY or OANDA_ACCOUNT_ID.
 
+import { oandaRead } from './core/oanda.js';   // the one read door to OANDA prices (core layer 0): GET candles only, same Response
 import { fetchFredSeries, fetchYahooDaily } from './nasdaqDataSources.js';
 import { applyPublicationLag, forwardFillOnto } from './nasdaqTransforms.js';
 import {
@@ -82,7 +83,7 @@ async function _fetchOandaPage(url, oandaKey) {
   for (let attempt = 0; attempt <= _OANDA_RETRY_DELAYS.length; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, _OANDA_RETRY_DELAYS[attempt - 1]));
     try {
-      const r = await fetch(url, {
+      const r = await oandaRead(url, {
         headers: { Authorization: `Bearer ${oandaKey}` },
         signal: AbortSignal.timeout(60_000),
       });

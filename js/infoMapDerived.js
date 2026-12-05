@@ -6,7 +6,7 @@ export const DERIVED = {
     {
      "file": "labor-market.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-05",
      "hub": [
       "macro"
      ]
@@ -5803,7 +5803,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 275,
+ "rootPageCount": 276,
  "packFeeds": 115,
- "generatedAt": "2026-12-04"
+ "generatedAt": "2026-12-05"
 };

@@ -146,3 +146,27 @@ export function dedupeAgainst(rows = [], existing = []) {
   }
   return rows.filter(r => { const f = familyKey(r.event); return !seen.some(x => x.c === r.country && x.f === f && Math.abs(x.ms - r.ms) <= DEDUPE_MS); });
 }
+
+// ── The US jobs report, for the history gap only (2026-12-05) ──
+// US payrolls, unemployment and hourly earnings take their consensus from ForexFactory's live week, which was not
+// captured from 2025-04 to 2026-09: the store has no row for those reports, so the jobs read's scale leaned on older
+// prints. Nasdaq's daily lists carry actual AND consensus for them. These rows take ForexFactory's names so they join
+// the same series; they are used ONLY by the gap backfill (server.js), never by the live path, where FRED fills the
+// actual and ForexFactory the consensus. Nasdaq lists hourly earnings twice under one name (m/m and y/y): the m/m is
+// the one with the smaller consensus (about 0.3% against about 3.5%).
+const US_JOBS = [['Nonfarm Payrolls', 'Non-Farm Employment Change'], ['Unemployment Rate', 'Unemployment Rate'], ['Average Hourly Earnings', 'Average Hourly Earnings m/m']];
+export function usJobsRows(parsed = []) {
+  const us = (Array.isArray(parsed) ? parsed : []).filter(r => r?.country === 'United States' && Number.isFinite(r?.ms) && clean(r.raw?.actual));
+  const out = [];
+  for (const [nas, ff] of US_JOBS) {
+    const at = new Map();
+    for (const r of us.filter(x => String(x.event ?? '').trim() === nas)) { if (!at.has(r.ms)) at.set(r.ms, []); at.get(r.ms).push(r); }
+    for (const [t, g] of at) {
+      const size = r => Math.abs(parseFloat(clean(r.raw?.consensus) ?? clean(r.raw?.actual)) || 0);
+      const r = nas === 'Average Hourly Earnings' ? (g.length === 2 ? g.slice().sort((a, b) => size(a) - size(b))[0] : null) : (g.length === 1 ? g[0] : null);
+      if (!r || (nas === 'Average Hourly Earnings' && size(r) >= 1.5)) continue;   // not the m/m, or not nameable
+      out.push({ country: 'US', event: ff, impact: 'high', time: utcStr(t), ms: t, estimate: clean(r.raw?.consensus), prev: clean(r.raw?.previous), actual: clean(r.raw?.actual), src: 'nasdaq-usjobs' });
+    }
+  }
+  return out;
+}

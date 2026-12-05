@@ -98,9 +98,10 @@ Details in the style guide (§5.18).
   loss aversion & prospect theory, the disposition effect, overconfidence &
   overtrading, herding & bubbles, drawdowns & risk of ruin, and judging
   decisions not results (with a decision journal). Each has a self-audit.
-- **Learning paths** (`paths.html`) — seven goal-based routes sharing one
-  core, each ending in a capstone: four applied ones (Volatility & Options,
-  Macro & FX, System Building, Risk & Portfolio) and three for the maths
+- **Learning paths** (`paths.html`) — nine goal-based routes sharing one
+  core, each ending in a capstone: six applied ones (Volatility & Options,
+  Options in Practice, Macro & FX, Macro Plumbing & Reading Research, System
+  Building, Risk & Portfolio) and three for the maths
   underneath (Maths from Scratch, Stochastic Calculus & Pricing, Quant Methods
   & Machine Learning). Every lesson except the admin-only institutional ones
   sits on at least one path. Defined in `assets/paths-data.js`; every lesson
@@ -301,7 +302,7 @@ theory-lab/
   audio/              — recorded two-voice dialogues (education/tools/build_audio.py)
   assets/theory.css   — shared stylesheet (dark theme, MathJax, interactive-
                          chart, real-world-scenario, and skim-path classes)
-  lessons/*.html      — 180 full lessons, each with a <slug>-micro.html visual
+  lessons/*.html      — 189 full lessons, each with a <slug>-micro.html visual
                         guide (360 files as of 2026-10-17; the breakdown below
                         is the original 122-file layout): 5 Foundation Mathematics + 9
                         primers/foundations + 34 numbered theory lessons +

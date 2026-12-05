@@ -178,3 +178,17 @@ test('core brain (2026-12-03): the fed_path primary is the core Fed meeting path
   assert.deepEqual(feedFacts({ cbx, core: { data: { banks: {} } }, fedPath }).filter(x => x.kind === 'fed_path'), [], 'core down: no Fed fact, not the old rung');
   assert.match(FACT_KINDS.fed_path.primary, /core\/cb-pricing/); assert.match(FACT_KINDS.fed_path.second, /Atlanta Fed/);
 });
+
+// CORE BRAIN quality gate (2026-12-04): a fact whose core item is withheld is not spoken; a pass or warn, or no verdict, changes nothing
+{
+  const { checkFact: cf, coreWithheld } = await import('./helixFactCheckCore.js');
+  const f = { kind: 'vix', key: 'VIX', value: 18.4, date: '2026-12-03', horizon: 'level' };
+  const S = { cboe: { VIX: [{ date: '2026-12-03', value: 18.4 }] } };
+  if (cf(f, S).outcome !== 'agrees') throw new Error('core gate: no verdict should change nothing');
+  if (cf(f, { ...S, core: { 'macro-series': { vix: 'warn' } } }).outcome !== 'agrees') throw new Error('core gate: warn should change nothing');
+  const g = cf(f, { ...S, core: { 'macro-series': { vix: 'fail' } } });
+  if (g.outcome !== 'disagrees' || !/core withholds macro-series vix/.test(g.why)) throw new Error('core gate: a withheld item must not be spoken');
+  if (coreWithheld({ kind: 'us_yield', key: '10y' }, { 'macro-series': { us10y: 'fail' } }) !== 'macro-series us10y') throw new Error('core gate: yield mapping');
+  if (coreWithheld({ kind: 'mkt_move', key: 'EURUSD' }, { 'macro-series': { vix: 'fail' } }) !== null) throw new Error('core gate: market moves have no core item');
+  console.log('  ok  core quality gate: a withheld core item is not spoken');
+}
