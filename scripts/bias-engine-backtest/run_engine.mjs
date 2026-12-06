@@ -1,18 +1,22 @@
 // bias-engine-backtest step 2: run the LIVE engine (js/biasEngine.js, imported, not ported) once per London issue date
 // on the point-in-time inputs from bars.py / build_inputs.py / fetch_y2.mjs. Nothing here re-implements a threshold or
 // weight: buildBiasRecord, yieldWeekChange and fillPolicyFallback are the production functions.
-//   node scripts/bias-engine-backtest/run_engine.mjs [--selftest]
+//   node scripts/bias-engine-backtest/run_engine.mjs [--selftest] [--jsonl <file>]
+// --jsonl <file> (dbp-without-v1): also write the full per-date engine record, one JSON line per issue date, trimmed to
+//   what js/deskBiasProcess.js reads (asOf, date, version, currencies[c] and markets[m] with score, dir, strength,
+//   coverage, drivers incl. trend / positioning / data, risk score / coverage / drivers). The CSV is unchanged.
+// Env (defaults = the banked run): BEB_INP inputs dir, BEB_OUT output dir for the CSV, BEB_END last date of y2 points.
 // Writes analysis/output/bias-engine-backtest/engine_daily.csv (one row per date x market) and engine_coverage.json.
 import { readFileSync, writeFileSync, createWriteStream } from 'node:fs';
 import { buildBiasRecord, fillPolicyFallback, CCYS, allPairs, CCY_WEIGHTS, labelOf, pairFrom, rnd } from '../../js/biasEngine.js';
 import { yieldWeekChange } from '../../js/yield2y.js';
 
-const OUT = 'analysis/output/bias-engine-backtest', INP = `${OUT}/inputs`;
+const OUT = process.env.BEB_OUT || 'analysis/output/bias-engine-backtest', INP = process.env.BEB_INP || `${OUT}/inputs`;
 const DAY = 864e5, H4 = 4 * 3600e3;
 const PRICE_NAMES = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'WTI', 'COPPER'];
 const SCORED_ASSETS = ['GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'];
 const Y2_CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF'];   // NZD: RBNZ blocks scripted clients (403), as live often
-const LOCKBOX = '2026-08-21';
+const LOCKBOX = process.env.BEB_END || '2026-08-21';
 
 // ── policy proxy, point in time ─────────────────────────────────────────────────────────────────────────────────
 // The live gather calls yieldWeekChange(points, issueDate): points dated before the issue date. In history we also
@@ -79,6 +83,15 @@ function rowsFor(date, rec, out) {
   out.push([date, 'RISK', 'risk', r.risk.score, '', '', r.risk.coverage, '', '', '', '', ...r.risk.drivers.map(x => `${x.key}:${x.d}`).concat(Array(8).fill('')).slice(0, 8)]);
 }
 
+// The engine record as the DBP reads it (macroLayer / regimeLayer / positioningLayer / marketView), driver fields kept.
+const DRV = x => ({ key: x.key, leg: x.leg ?? undefined, label: x.label, d: x.d, w: x.w, wNorm: x.wNorm, contrib: x.contrib, reading: x.reading ?? undefined });
+const MKT = m => m && ({ score: m.score, dir: m.dir, strength: m.strength, coverage: m.coverage, neutral: m.neutral ?? undefined, drivers: (m.drivers ?? []).map(DRV) });
+export function fullRecord(date, rec) {
+  return { date, asOf: rec.asOf, version: rec.version, risk: { score: rec.risk?.score, coverage: rec.risk?.coverage, drivers: (rec.risk?.drivers ?? []).map(x => ({ key: x.key, d: x.d })) },
+    currencies: Object.fromEntries(Object.entries(rec.currencies ?? {}).map(([k, v]) => [k, MKT(v)])),
+    markets: Object.fromEntries(Object.entries(rec.markets ?? {}).filter(([k]) => !/^[A-Z]{6}$/.test(k) || ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'GBPJPY', 'EURJPY'].includes(k)).map(([k, v]) => [k, MKT(v)])) };
+}
+
 function selftest() {
   // 1) the production test file must pass (it is the parity reference: we call the same functions)
   // 2) a hand-built input day through this driver's policy + bars path must equal buildBiasRecord on the same inputs
@@ -110,6 +123,7 @@ async function main() {
   for (const n of PRICE_NAMES) bars[n] = JSON.parse(readFileSync(`${INP}/bars_${n}.json`, 'utf8'));
   const lines = readFileSync(`${INP}/macro_daily.jsonl`, 'utf8').trim().split('\n');
   const ws = createWriteStream(`${OUT}/engine_daily.csv`);
+  const ji = process.argv.indexOf('--jsonl'), js = ji > 0 ? createWriteStream(process.argv[ji + 1]) : null;
   ws.write(['date', 'market', 'kind', 'score', 'dir', 'strength', 'coverage', 'neutral', 'cov_adj', 'dir_adj', 'neutral_adj', 'd_policy', 'd_rates', 'd_data', 'd_realYield', 'd_risk', 'd_commodity', 'd_positioning', 'd_trend'].join(',') + '\n');
   const cov = { days: 0, policyUsed: {}, driverPresent: {}, neutralReasons: {}, neutralReasonsAdj: {} };
   for (const ln of lines) {
@@ -120,6 +134,7 @@ async function main() {
     const rec = buildBiasRecord(inputs);
     const out = [];
     rowsFor(date, rec, out);
+    if (js) js.write(JSON.stringify(fullRecord(date, rec)) + '\n');
     ws.write(out.map(r => r.map(x => (x == null ? '' : typeof x === 'string' && x.includes(',') ? `"${x}"` : x)).join(',')).join('\n') + '\n');
     cov.days++;
     for (const c of CCYS) {
@@ -132,6 +147,7 @@ async function main() {
     for (const ln2 of out) if (ln2[2] === 'pair' || ln2[2] === 'asset') { const nr = (ln2[10] || 'called').replace(/[0-9.]+/g, '#'); cov.neutralReasonsAdj[nr] = (cov.neutralReasonsAdj[nr] ?? 0) + 1; }
   }
   ws.end();
+  js?.end();
   writeFileSync(`${OUT}/engine_coverage.json`, JSON.stringify(cov, null, 1));
   console.log('engine days', cov.days);
 }

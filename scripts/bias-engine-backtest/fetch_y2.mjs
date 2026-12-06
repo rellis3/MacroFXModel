@@ -6,7 +6,7 @@
 import { fetchYield2y, YIELD2Y_CCYS } from '../../js/yield2y.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-const out = 'analysis/output/bias-engine-backtest/inputs';
+const out = process.env.BEB_INP || 'analysis/output/bias-engine-backtest/inputs';
 mkdirSync(out, { recursive: true });
 const want = process.argv.includes('--extras') ? [] : (process.argv.slice(2).length ? process.argv.slice(2) : YIELD2Y_CCYS);
 const req = createRequire(process.env.XLSX_FROM ?? import.meta.url);
