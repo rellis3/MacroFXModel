@@ -510,6 +510,18 @@ console.log('[Mode D — react at levels: trade between nodes, treated by regime
   const zb = buildOIZones({ ...inst, exposures: { gex: -5000 } }, 4200, { ...cfg, reactAtLevels: true, gammaFlipLevel: 4210, reactBreakoutTrim: 0.6, maxZonesPerSide: 10 });
   const rb = zb.filter(x => x.mode === 'react');
   ok('BREAKOUT react-fade trimmed (<1) + counter-trend note', rb.length && rb.every(x => x.sizeFactor < 1) && rb.every(x => /counter-trend/.test(x.rationale)), rb.map(x=>x.sizeFactor).join(','));
+
+  // Each line type is its own switch (2026-12-06): all off but one → only that type enters.
+  const only = buildOIZones(inst, 4200, { ...cfg, reactAtLevels: true, gammaFlipLevel: 4210, gexFlipLevel: 4190, maxZonesPerSide: 10,
+    reactNodes: { walls: 0, gammaFlip: 0.8, gexFlip: 0, vannaFlip: 0, volMagnets: 0 } }).filter(x => x.mode === 'react');
+  ok('only gamma flip on → the only react entries are at the gamma flip', only.length > 0 && only.every(x => x.level === 4210), only.map(x => x.level).join(','));
+  // Flips from the MAIN expiry: react enters at the main book's flips, labelled; the day flips are not entered.
+  const zMain = buildOIZones(inst, 4200, { ...cfg, reactAtLevels: true, gammaFlipLevel: 4210, gexFlipLevel: 4190, maxZonesPerSide: 10,
+    reactFlipLevels: { gammaFlip: 4230, gexFlip: 4170, dte: 21 } }).filter(x => x.mode === 'react');
+  ok('main-expiry gamma flip is the react node (labelled with its DTE)', zMain.some(x => x.level === 4230 && /gamma flip \(main expiry 21DTE\)/.test(x.rationale)), zMain.map(x => x.level).join(','));
+  ok('main-expiry gex flip is the react node', zMain.some(x => x.level === 4170 && /gex flip \(main expiry/.test(x.rationale)));
+  ok('day-book flips are not react entries when main is chosen', !zMain.some(x => x.level === 4210 || x.level === 4190));
+  ok('no reactFlipLevels → day flips, unchanged', buildOIZones(inst, 4200, { ...cfg, reactAtLevels: true, gammaFlipLevel: 4210, maxZonesPerSide: 10 }).some(x => x.mode === 'react' && x.level === 4210 && !/main expiry/.test(x.rationale)));
 }
 
 console.log('[Vanna + charm conditioners — treat the greeks as theory says]');

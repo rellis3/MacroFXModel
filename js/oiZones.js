@@ -329,6 +329,11 @@ export function buildOIZones(inst, price, cfg = {}) {
     // defending it. Per-type size weights (0 = that type doesn't enter); flips and
     // magnets keep working as TP-ladder nodes regardless.
     reactNodes = null,             // {walls, gammaFlip, gexFlip, vannaFlip, volMagnets} — merged over defaults
+    // Which expiry's flips Mode D ENTERS at (2026-12-06, owner): null = the traded (day) book's
+    // gammaFlipLevel/gexFlipLevel, as before. The producer passes {gammaFlip, gexFlip, dte} from
+    // the main (primary) expiry when oi_bot_config.reactFlipBook = 'main'. React entries only:
+    // the ladder TPs, sub-tier confluence and every other mode keep the day book's flips.
+    reactFlipLevels = null,
     volMagnetMinShare = 0.25,      // a magnet needs ≥ this share of the strongest magnet's volume to
                                    // count as a node (top-8 by volume was the only floor before)
     // ── wall hold-score (react-vs-blow-through) ─────────────────────────────
@@ -927,11 +932,13 @@ export function buildOIZones(inst, price, cfg = {}) {
     const _kindW = { 'call wall': _reactW.walls, 'put wall': _reactW.walls, 'gamma flip': _reactW.gammaFlip,
                      'gex flip': _reactW.gexFlip, 'vanna flip': _reactW.vannaFlip, 'vol magnet': _reactW.volMagnets };
     const rnodes = [];
-    const push = (lvl, kind) => { if (Number.isFinite(lvl)) rnodes.push({ lvl, kind }); };
+    const push = (lvl, kind, note = null) => { if (Number.isFinite(lvl)) rnodes.push({ lvl, kind, note }); };
     for (const w of (Array.isArray(inst.callWalls) ? inst.callWalls : [])) if (rTierOK(w)) push(w.strike, 'call wall');
     for (const w of (Array.isArray(inst.putWalls) ? inst.putWalls : [])) if (rTierOK(w)) push(w.strike, 'put wall');
-    push(gammaFlipLevel, 'gamma flip');
-    push(gexFlipLevel, 'gex flip');
+    const _rf = reactFlipLevels && typeof reactFlipLevels === 'object' ? reactFlipLevels : null;
+    const _rfNote = _rf ? `main expiry${Number.isFinite(_rf.dte) ? ` ${_rf.dte}DTE` : ''}` : null;
+    push(_rf ? _rf.gammaFlip : gammaFlipLevel, 'gamma flip', _rfNote);
+    push(_rf ? _rf.gexFlip : gexFlipLevel, 'gex flip', _rfNote);
     push(vannaFlipLevel, 'vanna flip');
     for (const v of _magnets) push(v?.strike, 'vol magnet');   // quality-floored (volMagnetMinShare)
     // Collapse near-identical nodes (first push wins → a wall label beats a coincident flip/magnet).
@@ -954,7 +961,7 @@ export function buildOIZones(inst, price, cfg = {}) {
       add({ mode: 'react', side: 'sell', level: n.lvl, entry: n.lvl, sl: n.lvl + buf,
         tp1: t1?.lvl ?? null, tp2: t2?.lvl ?? null, sizeFactor: +(1 * trim * wgt).toFixed(2),
         blocker: nearestBlocker(n.lvl, n.lvl),
-        rationale: `${regime} · ${n.kind} ${+n.lvl.toFixed(6)} → react-fade (resistance)${t1 ? ` → ${t1.kind} ${+t1.lvl.toFixed(6)}` : ''}${trimNote}${wNote(wgt)}` });
+        rationale: `${regime} · ${n.kind}${n.note ? ` (${n.note})` : ''} ${+n.lvl.toFixed(6)} → react-fade (resistance)${t1 ? ` → ${t1.kind} ${+t1.lvl.toFixed(6)}` : ''}${trimNote}${wNote(wgt)}` });
     }
     for (const n of below) {
       const wgt = _kindW[n.kind] ?? 1;
@@ -963,7 +970,7 @@ export function buildOIZones(inst, price, cfg = {}) {
       add({ mode: 'react', side: 'buy', level: n.lvl, entry: n.lvl, sl: n.lvl - buf,
         tp1: t1?.lvl ?? null, tp2: t2?.lvl ?? null, sizeFactor: +(1 * trim * wgt).toFixed(2),
         blocker: nearestBlocker(n.lvl, n.lvl),
-        rationale: `${regime} · ${n.kind} ${+n.lvl.toFixed(6)} → react-fade (support)${t1 ? ` → ${t1.kind} ${+t1.lvl.toFixed(6)}` : ''}${trimNote}${wNote(wgt)}` });
+        rationale: `${regime} · ${n.kind}${n.note ? ` (${n.note})` : ''} ${+n.lvl.toFixed(6)} → react-fade (support)${t1 ? ` → ${t1.kind} ${+t1.lvl.toFixed(6)}` : ''}${trimNote}${wNote(wgt)}` });
     }
   }
 

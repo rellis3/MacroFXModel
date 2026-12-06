@@ -4007,6 +4007,7 @@ const OI_DEFAULTS = {
   minRR: 0.8, gexNeutralBand: 0.25, convictionSizing: true, holdScore: true, maxSizeFactor: 2.0,
   subTierTrade: false, subTierSize: 0.4, minZoneSpacing: 0.05, volMagnetMinShare: 0.25,
   reactNodes: { walls: 1.0, gammaFlip: 0.8, gexFlip: 0.8, vannaFlip: 0.6, volMagnets: 0.6 },
+  reactFlipBook: 'day',   // which expiry's gamma/GEX flips React enters at: 'day' (0-3 DTE) or 'main' (~1-6 weeks)
   // execution (the bot)
   paper_mode: true, kill_switch: false, risk_pct: 0.5, max_lot: 2.0, max_open: 12,
   touch_tol_pips: 2, max_spread_pips: null, tick_secs: 3, status_secs: 30, plan_secs: 600,
@@ -4020,6 +4021,8 @@ const OI_DEFAULTS = {
   tg_enabled: false, tg_token: '', tg_chat_id: '',
 };
 const OI_INDEX_KEYS = ['nq', 'spx', 'dax', 'dow', 'rut'];
+// React-at-levels line types: [page id, reactNodes key] — one on/off + size row each on the OI tab
+const OI_REACT_LINES = [['walls', 'walls'], ['gamma', 'gammaFlip'], ['gex', 'gexFlip'], ['vanna', 'vannaFlip'], ['vol', 'volMagnets']];
 let _oiCfg = { ...OI_DEFAULTS };
 
 function renderOiForm() {
@@ -4054,9 +4057,14 @@ function renderOiForm() {
   chk('oi_sub_tier_trade', _oiCfg.subTierTrade ?? false);
   set('oi_sub_tier_size', _oiCfg.subTierSize ?? OI_DEFAULTS.subTierSize);
   set('oi_vol_magnet_min_share', _oiCfg.volMagnetMinShare ?? OI_DEFAULTS.volMagnetMinShare);
+  // React lines, one row each: on = weight > 0; the size box shows the weight (or the default when off)
   const rw = { ...OI_DEFAULTS.reactNodes, ...(_oiCfg.reactNodes || {}) };
-  set('oi_rw_walls', rw.walls); set('oi_rw_gamma', rw.gammaFlip); set('oi_rw_gex', rw.gexFlip);
-  set('oi_rw_vanna', rw.vannaFlip); set('oi_rw_vol', rw.volMagnets);
+  for (const [id, k] of OI_REACT_LINES) {
+    const w = Number(rw[k]);
+    chk(`oi_rn_${id}_on`, w > 0);
+    set(`oi_rw_${id}`, w > 0 ? w : OI_DEFAULTS.reactNodes[k]);
+  }
+  set('oi_react_flip_book', _oiCfg.reactFlipBook ?? OI_DEFAULTS.reactFlipBook);
   set('oi_secondary_trim', _oiCfg.secondaryTrim ?? OI_DEFAULTS.secondaryTrim);
   set('oi_reach_mult', _oiCfg.reachMult ?? OI_DEFAULTS.reachMult);
   set('oi_reach_trim', _oiCfg.reachTrim ?? OI_DEFAULTS.reachTrim);
@@ -4131,13 +4139,12 @@ function readOiForm() {
   _oiCfg.subTierTrade = !!document.getElementById('oi_sub_tier_trade')?.checked;
   _oiCfg.subTierSize = num('oi_sub_tier_size', OI_DEFAULTS.subTierSize);
   _oiCfg.volMagnetMinShare = num('oi_vol_magnet_min_share', OI_DEFAULTS.volMagnetMinShare);
-  _oiCfg.reactNodes = {
-    walls: num('oi_rw_walls', OI_DEFAULTS.reactNodes.walls),
-    gammaFlip: num('oi_rw_gamma', OI_DEFAULTS.reactNodes.gammaFlip),
-    gexFlip: num('oi_rw_gex', OI_DEFAULTS.reactNodes.gexFlip),
-    vannaFlip: num('oi_rw_vanna', OI_DEFAULTS.reactNodes.vannaFlip),
-    volMagnets: num('oi_rw_vol', OI_DEFAULTS.reactNodes.volMagnets),
-  };
+  _oiCfg.reactNodes = Object.fromEntries(OI_REACT_LINES.map(([id, k]) => {
+    if (!document.getElementById(`oi_rn_${id}_on`)?.checked) return [k, 0];   // off = never enters
+    const v = num(`oi_rw_${id}`, OI_DEFAULTS.reactNodes[k]);
+    return [k, v > 0 ? v : OI_DEFAULTS.reactNodes[k]];
+  }));
+  _oiCfg.reactFlipBook = document.getElementById('oi_react_flip_book')?.value === 'main' ? 'main' : 'day';
   _oiCfg.secondaryTrim = num('oi_secondary_trim', OI_DEFAULTS.secondaryTrim);
   _oiCfg.reachMult = num('oi_reach_mult', OI_DEFAULTS.reachMult);
   _oiCfg.reachTrim = num('oi_reach_trim', OI_DEFAULTS.reachTrim);
