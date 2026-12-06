@@ -174,7 +174,12 @@ test('8. the segment: scored items in full (misses beside hits), pending ones in
   assert.match(lb.facts[0].say, /on Sunday 29 November, said about the week ahead, and say plainly whether it held, misses included\. Of the 7 things it flagged, 3 can be scored now: 2 held and 1 did not\.$/);
   const still = lb.facts.filter(f => f.id === 'lb-still');
   assert.equal(still.length, 1);
-  assert.equal(still[0].say, 'Still to come, and scored next week: the ECB and Bank of England meetings on Thursday 17 December, and the Bank of Japan meeting on Friday 18 December.');
+  assert.equal(still[0].say, 'Still to come, and scored on Sunday 20 December: the ECB and Bank of England meetings on Thursday 17 December, and the Bank of Japan meeting on Friday 18 December.', 'meetings two weeks out are not "next week" (6 Dec 2026)');
+  const near = L.lookbackFacts({ prior, results: RESULTS, nowMs: Date.parse('2026-12-13T18:50:00Z') }).facts.find(f => f.id === 'lb-still');
+  assert.match(near.say, /^Still to come, and scored next week: /, 'a week before them, they are next week');
+  assert.equal(L.scoredWhen(Date.parse('2026-12-11T13:30:00Z'), Date.parse('2026-12-06T18:50:00Z')), 'scored next week');
+  assert.equal(L.scoredWhen(Date.parse('2027-01-22T03:00:00Z'), Date.parse('2026-12-20T18:50:00Z'), Date.parse('2026-12-21T13:30:00Z')), 'scored as each one happens', 'items on different Sundays get no single date');
+  assert.equal(L.scoredWhen(Date.parse('2026-12-13T09:00:00Z'), Date.parse('2026-12-06T18:50:00Z')), 'scored next week', 'a Sunday-morning item is in the next Sunday evening episode');
   assert.ok(!lb.facts.some(f => /has not happened yet/.test(f.say)), 'no line per pending item');
   for (const f of lb.facts) assert.deepEqual(lint(f.say), [], f.say);
   assert.equal(L.lookbackFacts({ prior: null, results: RESULTS }), null);
@@ -253,4 +258,34 @@ test('11. the prior episode: the newest PUBLISHED forward file 1-14 days back, e
   await markForwardPublished(r2, '2026-11-29-podcast-weekly', JSON.stringify({ builtAt: 'b', items: [{ id: 'z', kind: 'weekly_range' }, { id: 'bad', kind: 'nope' }] }));
   assert.deepEqual(r2.m['helix/podcast/forward/2026-11-29-podcast-weekly.json'].items.map(x => x.id), ['z'], 'unknown kinds are dropped');
   assert.equal(L.cleanForward({ episodeId: '../../etc', items: [] }), null);
+});
+
+test('13. 6 Dec 2026 weekly faults: text actuals are scored, the family copy of a print is not read twice, a speech is not the decision', () => {
+  const NOW = Date.parse('2026-12-06T18:50:00Z'), MS = Date.parse('2026-12-04T13:30:00Z');
+  const rx = [
+    { ms: MS, country: 'US', ccy: 'USD', event: 'Non-Farm Employment Change', family: 'NFP', surprise: { actual: '-6K', estimate: '92K', direction: 'below' }, markets: [] },
+    { ms: MS, country: 'CA', ccy: 'CAD', event: 'Unemployment Rate', surprise: { actual: '6.4%', estimate: '6.7%', direction: 'below' }, markets: [] },
+    { ms: MS, country: 'US', event: 'Non-farm payrolls', family: 'NFP', surprise: { actual: -6000, estimate: 92000, direction: 'below' }, markets: [] },
+    { ms: MS, country: 'CA', event: 'Canada jobs report', family: 'CAJOBS', surprise: { actual: 0.44, estimate: 0, direction: 'above' }, markets: [] },
+  ];
+  // the look-back reads "-6K" and "6.4%" as numbers in the release's own unit (they were "no actual" before)
+  const items = [{ id: 'rp:nfp', kind: 'release_priced', country: 'US', ccy: 'USD', event: 'Non-Farm Employment Change', ms: MS, forecast: '92K' },
+    { id: 'rp:caur', kind: 'release_priced', country: 'CA', ccy: 'CAD', event: 'Unemployment Rate', ms: MS, forecast: '6.7%' },
+    { id: 'rp:hist', kind: 'release_priced', country: 'US', ccy: 'USD', event: 'Average Hourly Earnings m/m', ms: MS, forecast: '0.3%' }];
+  const ctx = L.checkContext({ rr: { ok: true, recent: rx } }, null, NOW, { 'US|Average Hourly Earnings m/m': [{ ms: MS, actual: '0.2%' }] });
+  const out = Object.fromEntries(L.checkItems(items, ctx).map(x => [x.id, x]));
+  assert.equal(out['rp:nfp'].outcome, L.OUTCOME.missed); assert.equal(out['rp:nfp'].actual, -6); assert.match(out['rp:nfp'].say, /came in at minus 6 thousand, below the consensus/);
+  assert.equal(out['rp:caur'].actual, 6.4); assert.match(out['rp:caur'].say, /came in at 6\.4 percent/);
+  assert.equal(out['rp:hist'].actual, 0.2, 'the release-history store is read the same way');
+  assert.equal(L.historyWanted(Array.from({ length: 10 }, (_, i) => ({ kind: 'release_priced', ms: MS, country: 'US', event: `e${i}` })), NOW).length, 10, 'a busy jobs Friday is not cut off at six');
+  // the pack reads each print once, in its own units; the composite is not read as a release
+  const pack = buildFactPack({ kind: 'weekly', nowMs: NOW, raw: { rr: { ok: true, recent: rx } }, tr: null, evidence: [] });
+  const said = pack.facts.filter(f => /^rx-\d+$/.test(f.id)).map(f => f.say).join(' | ');
+  assert.equal((said.match(/payrolls|Non-Farm/gi) ?? []).length, 1, said);
+  assert.doesNotMatch(said, /Canada jobs report|-6000|0\.44/, said);
+  // a speech on the calendar gets no rate-decision note
+  const ev = (event, at) => ({ country: 'EU', event, impact: 'High', time: at, ms: Date.parse(at.replace(' ', 'T') + 'Z'), estimate: '', prev: '' });
+  const p2 = buildFactPack({ kind: 'weekly', nowMs: NOW, raw: { events: [ev('ECB President-Designate Hernandez de Cos Speaks', '2026-12-07 13:30:00'), ev('Main Refinancing Rate', '2026-12-10 13:15:00')] }, tr: null, evidence: [] });
+  const why = p2.facts.filter(f => /^why-/.test(f.id)).map(f => f.say);
+  assert.ok(!why.some(s => /Speaks/.test(s)), why.join(' | '));
 });

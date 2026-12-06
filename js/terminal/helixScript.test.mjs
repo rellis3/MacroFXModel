@@ -430,7 +430,7 @@ test('LOOK-BACK. the podcast look-back exchange passes every script lint, in eve
     }
     for (const [bad, what] of WEEK_LINT.slice(0, 3)) assert.ok(!bad(all), `${pick}: ${what}\n${all}`);
     assert.match(all, /did not hold/, 'a miss is said'); assert.match(all, /: the consensus held|the pricing held/, 'a hit is said');
-    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored next week: /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
+    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored (next week|on Sunday \d+ \w+|as each one happens): /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
   }
 });
 
