@@ -47633,6 +47633,7 @@ svcInterval('fredDashboard', refreshFredDashboard, MACRO_REFRESH_MS);
 // This is the risk-control gate that stops the volatility bot sitting on fade
 // limits straight through NFP/CPI/FOMC. Scheduled events are known days ahead,
 // so hourly is plenty; the bots fail OPEN (loudly) if this goes stale.
+let _eventGateRetry = null;
 async function _refreshEventWindows() {
   // Calendar source: the FREE ForexFactory feed (econCalendar brick) — the same
   // feed the rest of the app already migrated to. Finnhub's /calendar/economic is
@@ -47640,16 +47641,30 @@ async function _refreshEventWindows() {
   // silently left this producer throwing and never writing event_windows_v1 —
   // every bot then failed OPEN with no gate. `_fetchWeekEvents` uses ForexFactory
   // primary (no key needed) and only falls back to Finnhub when a key is present.
-  const res = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-  if (!res.ok) throw new Error(`calendar feed unavailable: ${res.error || 'unknown'}`);
+  let res = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
+  let source = res.source;
+  if (res.ok) {
+    // Keep the week's events for 8 days, so a calendar outage still has this week's times to gate on.
+    kv.put('event_week_events_v1', JSON.stringify({ at: Date.now(), source: res.source, events: res.events ?? [] }), { expirationTtl: 8 * 86400 })
+      .catch(e => console.warn('[event-gate] could not keep the week copy:', e.message));
+  } else {
+    // Both feeds down (2026-12-06: ForexFactory 429 after a day of redeploys, Finnhub 403). The events were already scheduled: use the last
+    // copy if it is under 7 days old. A one-off retry follows in 20 minutes rather than waiting the hour.
+    if (!_eventGateRetry) _eventGateRetry = setTimeout(() => { _eventGateRetry = null; _refreshEventWindows().catch(e => console.error('[event-gate] retry failed:', e.message)); }, 20 * 60_000);   // one pending retry at a time
+    const kept = await kv.get('event_week_events_v1').catch(() => null);
+    const k = kept ? (typeof kept === 'string' ? JSON.parse(kept) : kept) : null;
+    if (!(k && Array.isArray(k.events) && Date.now() - k.at < 7 * 864e5)) throw new Error(`calendar feed unavailable: ${res.error || 'unknown'}`);
+    console.warn(`[event-gate] calendar feed unavailable (${res.error}); using the copy from ${new Date(k.at).toISOString()}`);
+    res = { ok: true, events: k.events }; source = `${k.source} (kept copy)`;
+  }
   const preMin  = Number(process.env.EVENT_GATE_PRE_MIN  ?? 45);
   const postMin = Number(process.env.EVENT_GATE_POST_MIN ?? 15);
   const windows = _buildEventWindows(res.events ?? [], { preMin, postMin });
   await kv.put('event_windows_v1', JSON.stringify({
-    data: { generatedAt: Date.now(), preMin, postMin, windows },
+    data: { generatedAt: Date.now(), preMin, postMin, windows, source },
     timestamp: Date.now(),
   }));
-  console.log(`[event-gate] ${windows.length} high-impact windows published (source: ${res.source})`);
+  console.log(`[event-gate] ${windows.length} high-impact windows published (source: ${source})`);
 }
 // ForexFactory needs no key, so the gate now runs for every deploy (Finnhub, when
 // present, is only a best-effort fallback inside _fetchWeekEvents).

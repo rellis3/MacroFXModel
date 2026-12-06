@@ -30,8 +30,19 @@ export function calFetch(url, opts = {}) {
 // download the same file twice. A copy fetched in the last 10 minutes now serves both; each caller gets its own copy (structuredClone), so neither
 // parser can change the other's rows. A test's fetchImpl always goes straight through.
 export const FF_SHARE_MS = 10 * 60_000;
-export const ffWeek = (opts = {}) => calFetch(URLS.ffWeek, { timeoutMs: 20_000, ...(opts.fetchImpl ? {} : { maxAgeMs: FF_SHARE_MS, cacheTag: 'ffWeek' }), ...opts })
-  .then(v => (v && typeof v === 'object' ? structuredClone(v) : v));
+// ForexFactory answers 429 once one IP pulls too often (2026-12-06: a day of redeploys, each pulling at boot, left the server refused for hours,
+// and every retry from a page load or a refresh kept the block going, so the event-blackout gate wrote nothing). After a 429 the file is not
+// asked for again for FF_COOLDOWN_MS; callers get the same 429 error straight away. A test's fetchImpl is never held back.
+export const FF_COOLDOWN_MS = 20 * 60_000;
+let _ffBlockedUntil = 0;
+export const ffWeek = (opts = {}) => {
+  if (!opts.fetchImpl && Date.now() < _ffBlockedUntil) {
+    return Promise.reject(Object.assign(new Error(`${opts.label ?? 'ForexFactory HTTP'} 429 (cooling down)`), { status: 429 }));
+  }
+  return calFetch(URLS.ffWeek, { timeoutMs: 20_000, ...(opts.fetchImpl ? {} : { maxAgeMs: FF_SHARE_MS, cacheTag: 'ffWeek' }), ...opts })
+    .then(v => (v && typeof v === 'object' ? structuredClone(v) : v),
+      e => { if (!opts.fetchImpl && e?.status === 429) _ffBlockedUntil = Date.now() + FF_COOLDOWN_MS; throw e; });
+};
 export const nasdaqEconomic = (date, opts = {}) => calFetch(URLS.nasdaqEconomic(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarnings = (date, opts = {}) => calFetch(URLS.nasdaqEarnings(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarningsSurprise = (symbol, opts = {}) => calFetch(URLS.nasdaqEarningsSurprise(symbol), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
