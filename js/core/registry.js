@@ -128,7 +128,8 @@ export const DATASETS = {
     builtOn: 'in process: swing-bias (L4 FX slow layers: macro, value, carry, policy gap, surprises, COT), the 2y yield store (L1, longer history from the issuers), the FRED daily history (US 2y, breakevens, real yields, HY, VIX), OANDA D1 bars (prices, the ICE DXY from six legs). Evidence-weighted votes: V full past its tested threshold, U 0.25, H 0.15, X 0',
     oldWays: [],
     readers: ['swing-book.html (owner)'],
-    findings: ['2026-12-06 SHADOW (owner: "a fx, indices and metals bias engine which we can at midnight London trade on"): validated inputs from macro-input-horizon-map-confirm (FX 2y-gap shock) and commodity-rules-heldout (dollar -> metals, US 2y 3m -> energy); indices LOW only. Midnight snapshot + forward book in KV from day one; exits per swing-monitor-test3 (fixed hold + stop).'],
+    findings: ['2026-12-06 SHADOW (owner: "a fx, indices and metals bias engine which we can at midnight London trade on"): validated inputs from macro-input-horizon-map-confirm (FX 2y-gap shock) and commodity-rules-heldout (dollar -> metals, US 2y 3m -> energy); indices LOW only. Midnight snapshot + forward book in KV from day one; exits per swing-monitor-test3 (fixed hold + stop).',
+      '2026-12-06 v2 (owner: "fix them all"): late 2y days nowcast from bond futures; more inputs as small votes (strength, risk-off, VIX term, VXN, US surprises, dollar/2y for indices and energy; COT shown); correlated calls share one 1% risk budget, book cap 3%; event risk and for/against shown; indices watch-only (swing-book-index-inputs 2005-09: UNDERPOWERED, wrong-sign lean).'],
   },
   'risk-state': {
     layer: 1, status: 'adopted', name: 'Risk state', since: '2026-12-03',

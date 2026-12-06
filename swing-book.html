@@ -70,15 +70,18 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
 
 <h2>How it did in replay (history, before going live)</h2>
 <div class="scroll"><table>
-<thead><tr><th>Calls</th><th class="n">2010–19 trades</th><th class="n">σ / trade</th><th class="n">2023–26 trades</th><th class="n">σ / trade</th></tr></thead>
+<thead><tr><th>Calls (v2 engine)</th><th class="n">2010–19 σ/trade (n)</th><th class="n">2023–26 σ/trade (n)</th></tr></thead>
 <tbody>
-<tr><td>FX, 2y-gap shock (HIGH)</td><td class="n">2,671</td><td class="n">+0.12</td><td class="n">810</td><td class="n">+0.07</td></tr>
-<tr><td>Metals, dollar rule (HIGH/MEDIUM)</td><td class="n">167</td><td class="n">+0.32</td><td class="n">43</td><td class="n">+0.27</td></tr>
-<tr><td>Energy, 3-month rates rule (HIGH/MEDIUM)</td><td class="n">334</td><td class="n">+0.71</td><td class="n">62</td><td class="n">−0.07</td></tr>
-<tr><td>Indices (LOW, small votes only)</td><td class="n">71</td><td class="n" style="color:var(--short)">−0.34</td><td class="n">41</td><td class="n" style="color:var(--short)">−0.46</td></tr>
+<tr><td>FX, 2y-gap shock (HIGH)</td><td class="n">+0.13 (2,320)</td><td class="n">+0.03 (660)</td></tr>
+<tr><td>FX, shock with some disagreement (MEDIUM)</td><td class="n">+0.11 (308)</td><td class="n">+0.26 (127)</td></tr>
+<tr><td>Metals, dollar rule (HIGH / MEDIUM)</td><td class="n">+0.58 / +0.16</td><td class="n">−0.98 / +1.25 (small n)</td></tr>
+<tr><td>Energy, 3-month rates rule (HIGH / MEDIUM)</td><td class="n">+0.63 / +0.75</td><td class="n">−0.07 / +0.44</td></tr>
+<tr><td>Small votes only (LOW): FX / metals / energy</td><td class="n">+0.09 / +0.39 / +0.03</td><td class="n">+0.43 / +0.14 / <span style="color:var(--short)">−0.46</span></td></tr>
+<tr><td>Indices (watch-only)</td><td class="n">+0.06 (716)</td><td class="n">+0.10 (417)</td></tr>
 </tbody></table></div>
-<p class="mute">Exploratory replay of this exact engine night by night (scripts/swing-book-replay): Yahoo midnight prices, before costs (about 0.03σ a trade), daily σ units per trade.
-2010–19 overlaps the years the rules were confirmed on. <b>Index calls lost in both periods</b>: treat them as watch-only until an index input passes a test.</p>
+<p class="mute">Exploratory replay of this exact engine night by night (scripts/swing-book-replay): Yahoo midnight prices, before costs (about 0.03σ a trade).
+2010–19 overlaps the years the rules were confirmed on. Book in % of equity with grouped risk: 2010–19 +8.9% a year, worst drawdown −19.5%; 2023–26 +3.7% a year, −11.3%
+(grouping cut the drawdown in both periods). <b>Indices on unseen years (2005–09, pre-registered): −0.12σ a trade, n 230, underpowered</b>, so they stay watch-only.</p>
 </main>
 
 <script>

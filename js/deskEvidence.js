@@ -5687,6 +5687,13 @@ export const DESK_EVIDENCE = [
     result: "Dollar->platinum +0.242 [+0.042,+0.487] p 0.009, halves +0.25/+0.24, gross above placebo: VALIDATED. 3m rates->Brent+natgas +0.223 [+0.061,+0.387] p 0.005, halves +0.36/+0.14, both markets: VALIDATED. Breakevens->energy +0.046 [-0.115,+0.220]: UNDERPOWERED. Thin: PL 420 active days (~30 episodes), t ~2.4-2.6; held-out 2020-26 +0.19 (PL) and ~0 (energy).",
     use: "Shadow swing inputs for metals (dollar) and energy (3-month rates), 20-session hold; not live until t >= 3 or a forward record.",
   },
+  {
+    id: 'swing-book-index-inputs', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/SWING_BOOK_INDEX_INPUTS_PREREG.md', also: ['analysis/output/swing-book-index-inputs/RESULTS.md'],
+    instruments: ['ES', 'NQ', 'YM'],
+    claim: "The Swing Book v2 index small-vote composite (1m trend, HY 20d, real yield 20d, US 2y 5d, VIX 5d, VXN 5d, VIX term, dollar 5d) calls US index swings (5-session hold, 2.5 sigma stop) on held-out 2005-09",
+    result: "-0.124 sigma a trade [-0.366, +0.169], n 230 (US500 -0.22, NAS100 +0.04, US30 -0.28): UNDERPOWERED, wrong-sign lean. The +0.06/+0.10 seen in the 2010-19 / 2023-26 replay did not carry to unseen years.",
+    use: "Indices stay watch-only in the Swing Book (tracked, no risk). The inputs stay as shown small votes; the forward record decides.",
+  },
 
 
 
@@ -5772,6 +5779,7 @@ const POWER = {
   'cross-asset-swing-test-blend': { n: 'about 4,600 prediction days per class', note: 'Brier SE 0.4-2.3%; trading MDE 0.11-0.20' },
   'swing-monitor-test3': { n: '10,162 trades (FX 5,503; futures 4,659), 2005-19 confirm, 20-session entry-date blocks', note: 'paired dE MDE 0.02-0.11 sigma/day vs bar 0.01: mostly underpowered' },
   'commodity-rules-heldout': { n: 'PL 420, BZ+NG 474-1,010 active days 2005-19, 20-day blocks', note: 'MDE 0.23-0.32 vs bar 0.05; passes on effect size, not power' },
+  'swing-book-index-inputs': { n: '230 index trades 2005-09, 8 blocks of 20 nights with trades', note: 'n under the prereg floor of 300; CI width 0.54 sigma' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },

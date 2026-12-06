@@ -51,3 +51,6 @@ Book in % of equity (same trades; each trade = risk × move / stop; indices excl
 
 Grouping cut the drawdown in both periods. It gave up return in 2010–19 and added return in 2023–26. That is mixed, not a proven gain,
 but the book no longer stacks one dollar bet eleven times.
+
+The index improvement did not hold on unseen years: the registered test `swing-book-index-inputs` (2005-09) scored −0.12σ a trade, n 230,
+UNDERPOWERED with a wrong-sign lean. Indices stay watch-only.

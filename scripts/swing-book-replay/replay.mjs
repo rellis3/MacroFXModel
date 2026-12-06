@@ -53,4 +53,5 @@ const out = { window: [FROM, TO], nights: nights.length, firingDays: hits.V, ass
   note: 'exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade); 2y yields same-day (live nowcasts the publication lag)' };
 fs.mkdirSync('analysis/output/swing-book-replay', { recursive: true });
 fs.writeFileSync(process.env.OUT ?? 'analysis/output/swing-book-replay/results.json', JSON.stringify(out, null, 1));
+if (process.env.TRADES) fs.writeFileSync(process.env.TRADES, JSON.stringify(closed));   // per-trade list (scoring scripts)
 console.log(JSON.stringify(out, null, 1));

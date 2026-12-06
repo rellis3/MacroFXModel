@@ -10,15 +10,15 @@ Generated 2026-12-06.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **720** |
+| claims tested (validated + null + underpowered) | **721** |
 | validated | 201 |
 | null | 282 |
-| underpowered | 237 |
+| underpowered | 238 |
 | context (base rates, descriptions: not counted as tests) | 97 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 720 claims were real, tests at the usual 5% size would still pass
-about **36** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 721 claims were real, tests at the usual 5% size would still pass
+about **36.1** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
 **roughly 36 of the 201 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -840,6 +840,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-06 | risk-reversal-confirm | macro | underpowered | forge/RISK_REVERSAL_CONFIRM_PREREG.md |
 | 2026-12-06 | swing-blend-test2 | macro | underpowered | forge/SWING_BLEND_TEST2_PREREG.md |
 | 2026-12-06 | swing-blend-test2-improves | macro | null | forge/SWING_BLEND_TEST2_PREREG.md |
+| 2026-12-06 | swing-book-index-inputs | macro | underpowered | forge/SWING_BOOK_INDEX_INPUTS_PREREG.md |
 | 2026-12-06 | swing-engine-gap-test | macro | underpowered | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
 | 2026-12-06 | swing-engine-gap-test-SPX20 | macro | context | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
 | 2026-12-06 | swing-engine-gap-test-VIX20-h40 | macro | validated | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
