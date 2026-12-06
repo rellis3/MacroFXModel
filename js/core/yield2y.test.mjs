@@ -70,3 +70,14 @@ console.log('yield2y core: ok');
   assert.equal(bad.quality.status, 'fail'); assert.equal(bad.quality.counts.fail, 2);
   console.log('yield2y quality: ok');
 }
+
+// readStore: the old _y2Read rule (JSON, no unwrap; any error is null)
+{
+  const { readStore } = await import('./yield2y.js');
+  const assert2 = (await import('node:assert/strict')).default;
+  assert2.deepEqual(await readStore({ get: async () => '{"data":{"a":1}}' }), { data: { a: 1 } });
+  assert2.equal(await readStore({ get: async () => '{bad' }), null);
+  assert2.equal(await readStore({ get: async () => { throw new Error('kv'); } }), null);
+  assert2.equal(await readStore({ get: async () => null }), null);
+  console.log('yield2y readStore: ok');
+}

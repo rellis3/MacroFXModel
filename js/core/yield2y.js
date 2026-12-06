@@ -41,6 +41,8 @@ export const Y2_CADENCE_D = { AUD: 5 };   // RBA F2 is published about weekly
 
 export const DATASET = 'yield-2y', VERSION = 'core-y2-1';
 export const STORE_KV = 'yield2y_daily_v1';
+/** Layer 0 -> core: the one read of the 2-year store, exactly as server.js _y2Read did it (JSON, no unwrap; any KV or JSON error is null). */
+export async function readStore(kv) { try { const raw = await kv.get(STORE_KV); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 export const STALE_STORE_H = 30;   // the store is rebuilt once per London weekday from 05:30: older than this it missed a rebuild (Monday morning ~72h is excused below)
 export const STALE_OBS_D = 6;      // a daily series whose newest print is more than 6 calendar days old has missed a week (a weekend plus a holiday fits inside)
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];

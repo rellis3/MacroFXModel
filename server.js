@@ -22135,9 +22135,7 @@ app.get('/api/fed-path', async (_req, res) => {
     // js/fedPathZq.js and is tested against CME FedWatch; nothing is recomputed here.
     let zq = null;
     try {
-      const zraw = await kv.get('zq_path_v1');
-      const zp = zraw ? JSON.parse(zraw) : null;
-      const zd = zp?.data ?? zp;
+      const zd = await (await import('./js/core/cbPricing.js')).readZq(kv);   // core read (KV zq_path_v1), same parse and unwrap
       if (zd?.rungs?.length) {
         const mtgs = FOMC_MEETINGS.map(m => m.date).filter(x => x >= zd.rungs[0].ym);
         const calc = _zqMeetingProbs(zd.rungs, mtgs);
@@ -30076,7 +30074,7 @@ async function _bsRoute(req, res) {
 // the 07:00 issue) and again from 18:30 (so afternoon/evening readers see that day's prints), and on demand by the bias
 // engine's gather when the store is older than 20 hours. GBP was BoE IADB IUDSNPY (the 5-year par yield) until 2026-12-03.
 let _y2Inflight = null;
-async function _y2Read() { try { const raw = await kv.get(_Y2_KV); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+async function _y2Read() { return (await import('./js/core/yield2y.js')).readStore(kv); }   // core read (js/core/yield2y.js readStore: the same key, same parse)
 function _y2Build() {
   if (_y2Inflight) return _y2Inflight;
   _y2Inflight = (async () => {
