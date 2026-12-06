@@ -33,7 +33,7 @@
     <text x="56" y="510"><tspan fill="#94a3b8">Regime, stats   </tspan>[W] regime · macro-regime-fx · autocorrelation · lead-lag · session-heat</text>
     <text x="56" y="534"><tspan fill="#94a3b8">Vol             </tspan>[W] vol-forecast</text>
     <text x="56" y="558"><tspan fill="#94a3b8">Boards          </tspan>[W] wider-market · world-monitor</text>
-    <text x="56" y="580" fill="#94a3b8" font-size="12">Next: move each engine’s raw inputs onto layer 1 datasets, one at a time</text>
+    <text x="56" y="580" fill="#94a3b8" font-size="12">Inputs mapped 6 Dec: data the core holds is read through the core; the rest comes through the layer 0 doors</text>
 
     <!-- L2 -->
     <rect x="40" y="606" width="860" height="84" rx="8" fill="#1e293b" stroke="#4ade80"/>
@@ -47,7 +47,8 @@
     <text x="56" y="754"><tspan fill="#94a3b8">Rebuilt   </tspan><tspan font-weight="600">[R] cb-pricing · yield-2y · surprise-z · cot · ccy-strength · risk-state · cb-language</tspan></text>
     <text x="56" y="780"><tspan fill="#94a3b8">Wrapped   </tspan>[W] policy-rates · global-yields · world-rates · <tspan fill="#f87171">xccy-basis ✗</tspan> · em-gauges · credit-board · liquidity-board</text>
     <text x="56" y="802"><tspan fill="#94a3b8">          </tspan>[W] econ-surprise · calendar-feed · cvol · oi-today · oi-levels · ohlc-range</text>
-    <text x="56" y="836" fill="#94a3b8" font-size="12">Not yet held: economic level series · curve shape · credit and flows · fiscal and news · intraday levels</text>
+    <text x="56" y="824"><tspan fill="#94a3b8">Stores    </tspan>macro-series · econ-levels · curve · oi · vol-forecast · intraday-levels · session-refs · event-calendar</text>
+    <text x="56" y="844" fill="#94a3b8" font-size="12">Not yet held: credit and flows · fiscal and news · FRED history beyond the 90-print cache (pulls shared for 15 min at layer 0)</text>
 
     <!-- L0 -->
     <rect x="40" y="872" width="860" height="104" rx="8" fill="#1e293b" stroke="#64748b"/>
