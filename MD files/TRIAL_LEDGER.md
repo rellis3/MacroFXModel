@@ -10,14 +10,14 @@ Generated 2026-12-06.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **707** |
+| claims tested (validated + null + underpowered) | **708** |
 | validated | 198 |
 | null | 278 |
-| underpowered | 231 |
-| context (base rates, descriptions: not counted as tests) | 92 |
+| underpowered | 232 |
+| context (base rates, descriptions: not counted as tests) | 93 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 707 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 708 claims were real, tests at the usual 5% size would still pass
 about **35.4** of them by luck. 198 passed, so most passes are unlikely to be luck alone, but
 **roughly 35 of the 198 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -826,6 +826,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-06 | dbp-without-v1 | macro | null | forge/DBP_WITHOUT_V1_PREREG.md |
 | 2026-12-06 | dbp-without-v1-bumps | macro | null | forge/DBP_WITHOUT_V1_PREREG.md |
 | 2026-12-06 | dbp-without-v1-h2h | macro | context | forge/DBP_WITHOUT_V1_PREREG.md |
+| 2026-12-06 | macro-input-horizon-map | macro | underpowered | forge/MACRO_INPUT_HORIZON_MAP_PREREG.md |
+| 2026-12-06 | macro-input-horizon-map-F5 | macro | context | forge/MACRO_INPUT_HORIZON_MAP_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

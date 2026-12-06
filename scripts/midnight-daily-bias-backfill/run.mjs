@@ -69,12 +69,12 @@ for (const p of PAIRS) {
     const sig = sd(rets); if (!(sig > 0)) continue;
     const ret = Math.log(s[i + 1].o / s[i].o) / sig;                     // next midnight-to-midnight move, in sigma
     const g = (c, back) => { const a = ylist[c], k = before(a, D); return k - back >= 0 ? a[k - back].value : NaN; };
-    const gap0 = g(b, 0) - g(q, 0), gap1 = g(b, 1) - g(q, 1), gapS = g(b, SLOW) - g(q, SLOW);
+    const gap0 = g(b, 0) - g(q, 0), gap1 = g(b, 1) - g(q, 1), gap5 = g(b, 5) - g(q, 5), gapS = g(b, SLOW) - g(q, SLOW);
     const prev = new Date(Date.parse(D + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
     // D-1 London date; on a Monday, Friday's (and the weekend's) releases count
     const pd = []; for (let k = 1; k <= (wd === 1 ? 3 : 1); k++) pd.push(new Date(Date.parse(D + 'T12:00:00Z') - k * 864e5).toISOString().slice(0, 10));
     const U = D >= SURPRISE_FROM ? pd.reduce((t, d) => t + (Uday.get(`${d}|${b}`) ?? 0) - (Uday.get(`${d}|${q}`) ?? 0), 0) : NaN;
-    rows.push({ p, D, ret, F: gap0 - gap1, S: gap0 - gapS, U, prev });
+    rows.push({ p, D, ret, F: gap0 - gap1, F5: gap0 - gap5, S: gap0 - gapS, L: gap0, U, prev, sig, i });
   }
 }
 // trailing scale for the fast score (per pair, last SDWIN rows, >= 60), then fast = F/sdF + U/sdU
@@ -85,7 +85,7 @@ for (const p of PAIRS) { const a = byPair[p];
     const sF = fs_.length >= 60 ? sd(fs_) : NaN, sU = us.length >= 60 ? sd(us) : NaN;
     a[i].fast = fin(a[i].F) && sF > 0 ? a[i].F / sF + (fin(a[i].U) && sU > 0 ? a[i].U / sU : 0) : NaN; } }
 
-if (process.env.DUMP_ROWS) fs.writeFileSync(process.env.DUMP_ROWS, JSON.stringify(rows.map(({ p, D, ret, F, S, U, fast }) => ({ p, D, ret, F, S, U, fast }))));
+if (process.env.DUMP_ROWS) fs.writeFileSync(process.env.DUMP_ROWS, JSON.stringify(rows.map(({ p, D, ret, F, F5, S, L, U, fast, sig, i }) => ({ p, D, ret, F, F5, S, L, U, fast, sig, i }))));
 // ── rules: position per pair per day (+1 long base, -1 short, 0 flat); NaN = no data that day ──
 const RULES = {
   R1_rates_fast: r => (fin(r.F) ? sgn(r.F) : NaN),

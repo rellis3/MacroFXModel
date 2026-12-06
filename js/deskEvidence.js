@@ -5565,6 +5565,20 @@ export const DESK_EVIDENCE = [
     use: 'Per-instrument effects under about 15% are untested, not ruled out. A follow-up needs a longer outcome history than the 2020-08 forecast OOS table.',
     instruments: ['EURUSD', 'USDJPY', 'GOLD', 'NQ', 'SPX500'],
   },
+  {
+    id: 'macro-input-horizon-map', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/MACRO_INPUT_HORIZON_MAP_PREREG.md', also: ['analysis/output/macro-input-horizon-map/RESULTS.md', 'analysis/output/midnight-daily-bias-backfill/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "From a London-midnight issue, a macro input (2y yield-gap 1-day, 5-day or 63-day change, 2y gap level, yesterday's data surprises), traded on its sign above a threshold fitted on 2016-22, calls the 1, 2, 3, 5, 10 or 20-day FX move after costs on 2023-26, beyond random sides and price momentum",
+    result: "UNDERPOWERED: 0 of 30 cells pass Holm. 27 cells cannot rule out a 0.05 sigma*sqrt(h) edge; the slow side (63-day 2y gap change) at 1-2 days is NULL (OOS -0.028 [-0.060, +0.003]). Carry level rises with horizon (OOS -0.010 at 1d to +0.072 [-0.069, +0.197] at 20d). Price momentum lost at every horizon (-0.05 to -0.075). Yahoo London-midnight prices, flat 0.03 sigma cost, 15 pairs.",
+    use: "Do not weight the 63-day rate trend as the swing bias's slow side, and do not claim any of these inputs sets a 1-20 day FX side from midnight. Carry at 10-20 days and the 5-day yield-gap shock are candidates only.",
+  },
+  {
+    id: 'macro-input-horizon-map-F5', domain: 'macro', verdict: 'context', date: '2026-12-06', doc: 'forge/MACRO_INPUT_HORIZON_MAP_PREREG.md', also: ['analysis/output/macro-input-horizon-map/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "An extreme 5-day change in the 2y yield gap (abs z >= 1.5, about 10% of pair-days), traded on its side from midnight and held 3 days, makes money after costs on 2023-26",
+    result: "CONTEXT: OOS net +0.131 [+0.016, +0.247] per trade (sigma*sqrt(3)), 4,000+ calls, passes all five registered gates (bar, CI, placebo 100th pct, beats momentum, IS +0.016) but fails Holm over 30 cells (p 0.011 vs 0.0017). Hit rate 50%: bigger winners, not more. +0.117 without the top 1% of days; 2024 about 0; USD and JPY pairs carry it, CAD crosses lose.",
+    use: "A candidate for a forward shadow record and its own prereg on bid/ask M1. Not a signal and not a reason to trade a yield move.",
+  },
 ];
 
 // The Theory Lab is the shareable zone; the ledger is written for the desk. Strip what
@@ -5630,6 +5644,8 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
+  'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },
   'line-system-mae-pct-stop': { n: 'GC 751-819 / NQ 719-770 / 6E 735-768 OOS trades per arm, 20 placebo runs per arm', note: 'CI half-width ~0.10-0.20R; paired vs P50 ~0.07-0.11R' },
   'line-system-target-stop-pick': { n: 'GC 819 / NQ 764 / 6E 781 OOS trades of the picked pair, 20 placebo picks per market', note: 'CI half-width ~0.08-0.16R; paired vs Jordan ~0.12R' },

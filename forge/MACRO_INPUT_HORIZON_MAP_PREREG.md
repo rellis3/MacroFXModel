@@ -111,3 +111,11 @@ candidate for its own prereg, never a result.
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/macro-input-horizon-map/RESULTS.md`.
+- The grid is UNDERPOWERED: 0 of 30 cells pass Holm.
+- CONTEXT: F5 extremes held 3 days, OOS net +0.131 [+0.016, +0.247]. It passes all 5 gates but fails Holm (p 0.011 against 0.0017).
+- S63 at 1-2 days is NULL.
+
