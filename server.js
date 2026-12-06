@@ -121,7 +121,6 @@ import { mountAnalyserRoutes, startAutoRefresh as startAnalyserAutoRefresh } fro
 import { mountLevelAtlasRoutes, startRunJob as _startLevelAtlasRunJob } from './js/levelAtlasRoutes.js';
 import { mountSessionPathRoutes, startRunJob as _startSessionPathRunJob } from './js/sessionPathRoutes.js';
 import { mountSessionHandoffRoutes, startRunJob as _startSessionHandoffRunJob } from './js/sessionHandoffRoutes.js';
-import { mountAsiaFibAtlasRoutes, startRunJob as _startAsiaFibAtlasRunJob, asiaLivePlanZones, asiaAllLines, liveCache as _faAsiaLiveCache, liveWarming as _faAsiaLiveWarming, saveAllLiveSnapshots as _faAsiaSaveAllLiveSnapshots } from './js/asiaFibAtlasRoutes.js';
 import { mountBotAuditRoutes } from './js/botAuditRoutes.js';
 import { createPaperRecord } from './js/paperRecordRoutes.js';
 import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
@@ -160,7 +159,6 @@ import { createStateRoutes } from './js/stateRoutes.js';                // Marke
 import { createSurfaceLab } from './js/surfaceLabRoutes.js';
 import { createVixCapture } from './js/vixCaptureRoutes.js';
 import { createFeed } from './js/feedRoutes.js';
-import { mountMondayFibAtlasRoutes, startRunJob as _startMondayFibAtlasRunJob, mondayLivePlanZones, mondayAllLines, liveCache as _faMondayLiveCache, liveWarming as _faMondayLiveWarming, saveAllLiveSnapshots as _faMondaySaveAllLiveSnapshots } from './js/mondayFibAtlasRoutes.js';
 import { refreshVolatilityPlan } from './js/volatilityBotProducer.js';
 import {
   getFastLive as _laGetFastLive, liveCache as _laLiveCache, liveWarming as _laLiveWarming, liveWalkStats as _laWalkStats, PREFIX as _LA_PREFIX,
@@ -370,9 +368,7 @@ import { analyzePair as _mcondAnalyzePair, summarizeRows as _mcondSummarize, ver
 import { creditGate as _creditGateBrick } from './js/creditCore.js';
 import { creditRegime as _creditRegime } from './js/creditHmm.js';
 import { runFullM1Backtest, runFullLevelAnalysis, aggregateLevelHits, loadM1ForPair, m1LoadStats as _m1LoadStats, BT_M1_DIR, M1_DRIVE_IDS, loadRegimeHistoryFromR2, saveRegimeHistoryToR2, fetchFromR2 as gliFetchFromR2, M1_TAIL_PREFIX as _M1_TAIL_PREFIX } from './js/volBacktestM1Engine.js';
-import { auditVoteAtlasDrift as _auditVoteAtlasDrift, normalizeTradeHistoryForVoteAtlasAudit as _normalizeTradeHistoryForVoteAtlasAudit, countVoteAtlasCandidates as _countVoteAtlasCandidates, explainGapsFromDecisionLog as _explainGapsFromDecisionLog } from './js/voteAtlasDriftAudit.js';
 import { reconcileSignalCopierDay as _reconcileSignalCopierDay, joinTradesToSignals as _scJoinTradesToSignals } from './js/signalCopierRecon.js';
-import { auditFibAtlasDrift as _auditFibAtlasDrift, normalizeTradeHistoryForFibAtlasAudit as _normalizeTradeHistoryForFibAtlasAudit, countFibAtlasCandidates as _countFibAtlasCandidates } from './js/fibAtlasDriftAudit.js';
 import { resampleBars as plResampleBars, runPatternScan, annotateHtfAlignment as plAnnotateHtfAlignment, confidenceBucketStats as plConfidenceBucketStats, classifySwingStructure as plClassifySwingStructure } from './js/patternEngine.js';
 import { loadTradeLabBars, loadFullArchivePacked } from './js/tradeLabDataSource.js';
 import { findImpulseRetracements } from './js/impulseRetracementGeometry.js';
@@ -2081,18 +2077,6 @@ const TG_SENDERS = {
   digest:            'Daily digest: the end-of-day summary note (the board, the lean record and the ranges)',
   signalJournal:     'Signal journal: hourly digest of forecast-line touches, yield-spread entries and exits, and the 22:15 day summary (a journal, no orders)',
   qlikeLevels:       'QLIKE level alerts: price reached a QLIKE per-line p75/p90 level (once per level per session, quiet 22:00-07:00 London, at most 20 a day; a description of the range, not a signal)',
-  // volatility_bot_v2 (the Python bot) checks this directly via ai_alert_cfg
-  // (see its own tg_master_on doc) — unlike every other sender above, this
-  // one is NOT enforced by server.js's tgOn(), since the bot that actually
-  // sends these alerts runs as a separate process and has no in-memory
-  // access to `state.cfg`. Same master-switch semantics regardless: missing/
-  // unset reads as ON, only an explicit `false` here turns it off.
-  voteAtlas:         'Vote Atlas — entered/skipped/rejected + SL/TP close alerts',
-  // fib_atlas_bot (the Python bot) — same "separate process, checks
-  // ai_alert_cfg directly" situation as voteAtlas above, NOT enforced by
-  // this file's own tgOn(). Same master-switch semantics: missing/unset
-  // reads as ON, only an explicit `false` here turns it off.
-  fibAtlas:          'Fib Atlas bot — entered/skipped/rejected + SL/TP close alerts',
   // SignalCopier/signal_copier.py — separate process, checks ai_alert_cfg
   // directly like voteAtlas/fibAtlas above. Missing/unset reads as ON.
   signalCopier:      'Signal Copier — entered/skipped/filled/cancelled/rejected + SL/TP close alerts',
@@ -27962,284 +27946,9 @@ const VOLATILITY_V2_ALL_PAIRS = ['eurusd', 'gbpusd', 'usdjpy', 'audusd', 'nzdusd
 const VOLATILITY_V2_CORRELATED_EXCLUDE = new Set(['gbpaud', 'gbpchf', 'usdcad', 'audcad', 'nzdjpy', 'eurgbp', 'gbpjpy', 'nzdusd', 'eurjpy', 'eurcad']);
 const VOLATILITY_V2_DEFAULT_PAIRS = VOLATILITY_V2_ALL_PAIRS.filter(p => !VOLATILITY_V2_CORRELATED_EXCLUDE.has(p));
 
-// ── fib_atlas_bot (Asia + Monday range-extension vote) plan producer ────────
-// Same "server computes + freezes the plan to KV, bot only polls + executes"
-// contract as `_refreshVolatilityV2Plan` above — `asiaLivePlanZones`/
-// `mondayLivePlanZones` (js/asiaFibAtlasRoutes.js, js/mondayFibAtlasRoutes.js)
-// already run the EXACT validated voteDecision/barrier-pips math the
-// backtest/portfolio pages use, so this producer never re-derives a signal,
-// only assembles what those two functions already computed into one plan.
-//
-// One constituent key per (pair, ladder) — `${pair}|asia` / `${pair}|monday`
-// — same convention `/api/asia-fib-atlas/vote-portfolio-combined` already
-// uses for its own per-(pair,ladder) constituents, so a pair can carry an
-// Asia position AND a Monday position at once (the validated Combined-mode
-// behavior), and the bot's own per-symbol dedupe_tag (asiaLivePlanZones'
-// `a_`/mondayLivePlanZones' `m_` prefix) keeps the two ladders from
-// colliding on one instrument.
-//
-// The 16-pair "recommended" universe mirrors asia-fib-atlas-vote-
-// portfolio.html's own ASIA_RECOMMENDED_EXCLUDE — Combined mode's own OOS
-// study (that file's `recommendedExcludeFor` comment) reuses Asia's
-// exclusion set for BOTH ladders since Asia is the dominant risk driver;
-// this producer makes the same choice for the SAME reason. Hand-kept in
-// sync with that file (both are small, frozen, OOS-validated lists).
-const FIB_ATLAS_ALL_PAIRS = ['eurusd', 'gbpusd', 'usdjpy', 'audusd', 'nzdusd', 'usdcad', 'usdchf',
-  'eurjpy', 'eurgbp', 'euraud', 'eurcad', 'eurchf', 'eurnzd', 'gbpjpy', 'gbpaud', 'gbpcad',
-  'gbpchf', 'gbpnzd', 'audjpy', 'audnzd', 'audcad', 'audchf', 'cadjpy', 'chfjpy', 'nzdjpy', 'gold'];
-const FIB_ATLAS_RECOMMENDED_EXCLUDE = new Set(['gbpcad', 'gbpchf', 'eurcad', 'gbpnzd', 'eurchf', 'audchf', 'chfjpy', 'eurnzd', 'gbpjpy', 'eurjpy']);
-const FIB_ATLAS_DEFAULT_PAIRS = FIB_ATLAS_ALL_PAIRS.filter(p => !FIB_ATLAS_RECOMMENDED_EXCLUDE.has(p));
-
-// gap_filter: per-ladder on/off for the whiplash gap filter (2026-09-04,
-// FIB_ATLAS_MAX_GAP_MIN/FIB_ATLAS_MONDAY_MAX_GAP_MIN) -- {} or a missing
-// ladder key defaults to "on" (the OOS-validated behavior); explicitly
-// false disables it for that ladder by passing { maxGapMin: null } through
-// to planFn, which zonesFromLiveAndBook treats as "skip the filter block
-// entirely" (its default param only applies when the key is absent).
-const FIB_ATLAS_PLAN_CFG_DEFAULTS = { enabled_pairs: [], gap_filter: { asia: true, monday: true } };   // [] -> FIB_ATLAS_DEFAULT_PAIRS
-
-// Reads the CURRENTLY PUBLISHED plan so a tick can MERGE onto it rather
-// than rebuilding from nothing. Never throws — a read failure degrades to
-// "no previous plan", the same as a genuinely first-ever run.
-async function _loadFibAtlasPlanRaw() {
-  try {
-    const raw = await kv.get('fib_atlas_bot_plan');
-    if (!raw) return null;
-    return (JSON.parse(raw).data ?? JSON.parse(raw)) || null;
-  } catch { return null; }
-}
-
-async function _refreshFibAtlasPlan() {
-  try {
-    const cfgRaw = await kv.get('fib_atlas_bot_config').catch(() => null);
-    const cfg = { ...FIB_ATLAS_PLAN_CFG_DEFAULTS, ...(cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {}) };
-    const enabledPairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length
-      ? cfg.enabled_pairs.map(p => String(p).toLowerCase())
-      : FIB_ATLAS_DEFAULT_PAIRS;
-
-    // Cold-start throttle — check each ladder's OWN `liveWarming` size
-    // (asiaFibAtlasRoutes.js's and mondayFibAtlasRoutes.js's live caches are
-    // separate modules, so each gets its own 3-slot budget) BEFORE calling
-    // `planFn` at all — a pair over budget is skipped WITHOUT ever touching
-    // getFastLive, so it genuinely never starts a new cold load this tick.
-    const MAX_CONCURRENT_COLDSTART = 3;
-    const LIVE_STATE = {
-      asia:   { cache: _faAsiaLiveCache,   warming: _faAsiaLiveWarming },
-      monday: { cache: _faMondayLiveCache, warming: _faMondayLiveWarming },
-    };
-
-    // MERGE onto the previous plan (2026-09-01 fix) — the original version
-    // rebuilt `instruments`/`skipped` from an empty object every tick, so
-    // any pair still mid-rewarm (the normal state for MANY ticks after
-    // every restart) was silently DROPPED from the published plan entirely,
-    // even when a perfectly good entry for it — from an earlier live poll,
-    // or from the nightly rebuild's own `_seedFibAtlasPlanFromBook` below —
-    // already existed. A KV-persisted plan survives a restart; the old code
-    // just never let it. Now: start from whatever's already published, and
-    // only ever REPLACE a key once this tick has something fresher for it —
-    // a cold pair keeps showing its last-known-good entry (with the
-    // `updatedAt` it was actually computed at, so staleness is visible)
-    // instead of vanishing.
-    const previous = await _loadFibAtlasPlanRaw();
-    const instruments = { ...(previous?.instruments || {}) };
-    const skipped = { ...(previous?.skipped || {}) };
-
-    for (const pair of enabledPairs) {
-      for (const [ladder, planFn] of [['asia', asiaLivePlanZones], ['monday', mondayLivePlanZones]]) {
-        const key = `${pair}|${ladder}`;
-        const { cache, warming } = LIVE_STATE[ladder];
-        if (!cache.has(pair) && !warming.has(pair) && warming.size >= MAX_CONCURRENT_COLDSTART) {
-          if (!instruments[key]) skipped[key] = `cold-start throttled (${warming.size} ${ladder} pairs already warming) — picked up on a later tick`;
-          continue;
-        }
-        try {
-          const gapFilterEnabled = cfg.gap_filter?.[ladder] !== false;
-          // `minMargin` (2026-09-26) — genuinely wired, not a repeat of Vote
-          // Atlas's own removed "dead config field" (server.js's own
-          // VOLATILITY_V2_MIN_MARGIN history): `cfg.min_margin` here actually
-          // reaches zonesFromLiveAndBook's live minMargin gate, not a
-          // hardcoded constant the UI would silently ignore. `null`/absent
-          // (not 0 -- a real, if extreme, config choice) falls through to
-          // undefined so zonesFromLiveAndBook's own FIB_ATLAS_MIN_MARGIN
-          // default applies, same backward-compatible behavior every
-          // existing install already has.
-          const minMarginOverride = cfg.min_margin != null ? Number(cfg.min_margin) : undefined;
-          // `filteredArr` (2026-09-27): zonesFromLiveAndBook's own opt-in
-          // `filteredOut` array (see that function's doc) -- a plain JS
-          // array passed by reference, so pushes inside it are visible here
-          // even though asiaLivePlanZones/mondayLivePlanZones don't
-          // themselves return it. Mirrors Vote Atlas v2's identical fix
-          // (_refreshVolatilityV2Plan's own `filtered`).
-          const filteredArr = [];
-          const planOpts = { ...(gapFilterEnabled ? {} : { maxGapMin: null }), ...(minMarginOverride !== undefined ? { minMargin: minMarginOverride } : {}), filteredOut: filteredArr };
-          const plan = await planFn(pair, planOpts);
-          if (plan.warming) { if (!instruments[key]) skipped[key] = 'warming (cold cache)'; continue; }
-          if (plan.skipped) { if (!instruments[key]) skipped[key] = plan.skipped; continue; }
-          instruments[key] = { pair, ladder, spot: plan.spot, date: plan.date, zones: plan.zones, zoneCount: plan.zoneCount, updatedAt: new Date().toISOString(), source: 'live', filtered: filteredArr };
-          delete skipped[key];
-        } catch (e) {
-          if (!instruments[key]) skipped[key] = `error: ${e.message}`;
-          console.error(`[fib-atlas-bot] ${key} failed:`, e.message);
-        }
-      }
-    }
-
-    // A pair the operator has since UNCHECKED shouldn't linger in the
-    // published plan forever — prune keys for pairs no longer enabled.
-    const enabledSet = new Set(enabledPairs);
-    for (const key of Object.keys(instruments)) if (!enabledSet.has(key.split('|')[0])) delete instruments[key];
-    for (const key of Object.keys(skipped)) if (!enabledSet.has(key.split('|')[0])) delete skipped[key];
-
-    // Never publish an empty plan over a good one — same discipline
-    // _refreshVolatilityV2Plan uses. With the merge above this now only
-    // fires on a genuinely first-ever run with nothing warm yet.
-    if (!Object.keys(instruments).length) {
-      console.error(`[fib-atlas-bot] plan refresh produced 0 constituents (${Object.keys(skipped).length} skipped) — NOT publishing, keeping last good plan`);
-      return 0;
-    }
-
-    await kv.put('fib_atlas_bot_plan', JSON.stringify({
-      data: { strategy: 'fib-atlas-vote', generatedAt: new Date().toISOString(), instruments, skipped },
-      timestamp: Date.now(),
-    }));
-    const total = Object.values(instruments).reduce((a, v) => a + v.zoneCount, 0);
-    const fresh = Object.values(instruments).filter(v => v.source === 'live' && Date.now() - Date.parse(v.updatedAt) < 60_000).length;
-    console.log(`[fib-atlas-bot] plan refreshed · ${Object.keys(instruments).length} constituents (${fresh} freshly updated this tick) · ${total} zones`);
-    return Object.keys(instruments).length;
-  } catch (e) { console.error('[fib-atlas-bot] plan refresh failed:', e.message); return 0; }
-}
-if (svcEnabled('fibAtlasPlan')) {
-  svcInterval('fibAtlasPlan', _refreshFibAtlasPlan, 45_000);
-  svcTimeout('fibAtlasPlan', _refreshFibAtlasPlan, 75_000);   // staggered a little after volatility-v2's own 60s warm-up so both producers' cold-starts don't collide on the same tick
-} else {
-  console.log('[fib-atlas-bot] plan refresh disabled (SVC_FIB_ATLAS_PLAN / FIB_ATLAS_PLAN_REFRESH)');
-}
-
-// GET /api/fib-atlas-bot/rung-diagnostic — read-only aggregation over
-// fib_atlas_bot_decision_log (owner-flagged paper-trading review, 2026-09-03:
-// a 42% win rate over 60 trades vs the ~78-85% backtested baseline, with
-// EURGBP alone ~1/3 of all trades and every one of them a BUY). The decision
-// log has one 'entered'/'skipped'/'rejected'/'pair_blocked' event per
-// (pair, ladder, side, rung) touch already (fib_atlas_bot.py's
-// _record_decision), so this never re-derives anything — it just groups the
-// EXISTING events to answer the one question the raw log doesn't answer at a
-// glance: on a day one pair fired repeatedly, was that the SAME rung
-// re-arming (expected — the validated rearmFrac=0.3 rule legitimately
-// re-fires a level after a big enough pullback-and-return) or DIFFERENT
-// rungs stacking same-direction (NOT validated — fib_atlas_bot.py's
-// max_concurrent_per_pair cap is a flat count with no per-direction split,
-// see the same review). Returns a compact summary, not the raw log — "there
-// are hundreds" of events, so this is built to be pasted, not the dump.
-app.get('/api/fib-atlas-bot/rung-diagnostic', async (req, res) => {
-  try {
-    const raw = await kv.get('fib_atlas_bot_decision_log').catch(() => null);
-    if (!raw) return res.json({ ok: true, totalEvents: 0, byStatus: {}, byPair: [], clusters: [] });
-    const log = JSON.parse(raw).data ?? JSON.parse(raw);
-    const events = Array.isArray(log?.events) ? log.events : [];
-    const pairFilter = req.query.pair ? String(req.query.pair).toLowerCase() : null;
-
-    const byStatus = {};
-    const byPair = new Map();   // pair -> { entered, skipped, rejected, pair_blocked }
-    for (const e of events) {
-      byStatus[e.status] = (byStatus[e.status] || 0) + 1;
-      if (!e.pair || e.pair === '*') continue;
-      if (pairFilter && e.pair.toLowerCase() !== pairFilter) continue;
-      const row = byPair.get(e.pair) ?? { pair: e.pair, entered: 0, skipped: 0, rejected: 0, pair_blocked: 0 };
-      row[e.status] = (row[e.status] || 0) + 1;
-      byPair.set(e.pair, row);
-    }
-
-    // Cluster ONLY 'entered' events by (pair, ladder, UTC calendar day) — the
-    // exact grouping the EURGBP screenshot showed by eye. distinctRungs
-    // (dedupeTag) is the whole diagnostic: 1 == the same rung re-arming
-    // repeatedly (expected behavior, per rearmFrac); >1 == different rungs
-    // firing same-direction, the un-validated concurrency gap.
-    const groups = new Map();
-    for (const e of events) {
-      if (e.status !== 'entered' || !e.pair || !e.t) continue;
-      if (pairFilter && e.pair.toLowerCase() !== pairFilter) continue;
-      const day = new Date(e.t * 1000).toISOString().slice(0, 10);
-      const key = `${e.pair}|${e.ladder}|${day}`;
-      const g = groups.get(key) ?? { pair: e.pair, ladder: e.ladder, day, entries: [] };
-      g.entries.push(e);
-      groups.set(key, g);
-    }
-    const clusters = [...groups.values()]
-      .filter(g => g.entries.length >= 2)
-      .map(g => {
-        const sorted = g.entries.slice().sort((a, b) => a.t - b.t);
-        const rungs = [...new Set(sorted.map(e => e.dedupeTag))];
-        const sides = [...new Set(sorted.map(e => e.side))];
-        const gapsMin = sorted.slice(1).map((e, i) => +((e.t - sorted[i].t) / 60).toFixed(1));
-        return {
-          pair: g.pair, ladder: g.ladder, day: g.day, count: sorted.length,
-          distinctRungs: rungs.length, rungs, distinctSides: sides.length, sides,
-          firstT: sorted[0].t, lastT: sorted[sorted.length - 1].t, gapsMin,
-        };
-      })
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 100);
-
-    res.json({
-      ok: true, totalEvents: events.length, byStatus,
-      byPair: [...byPair.values()].sort((a, b) => b.entered - a.entered),
-      clusters,
-    });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
 // ── Daily bot reconciliation (2026-09-25) ────────────────────────────────
-// The standing daily check the weekly Vote Atlas drift audit above answers
-// only for v2, only weekly: for a given calendar date, per bot, does the
-// LIVE decision (fade/follow), the LIVE win/loss, and the LIVE $ P&L match
-// what the honest as-of-that-day backtest says they should have been.
-// Read directly from the same `trade_hist_<bot_key>_<date>` KV keys
-// _worker.js's own GET /api/trade-history route reads (server.js and
-// _worker.js are separate runtimes sharing one KV store — no HTTP round
-// trip to its own public URL needed).
-const DAILY_RECON_BOTS = [
-  // decisionLogKey: only Vote Atlas bots write a decision log with a
-  // status/reason per event today (js/serviceFlags.js's own registry —
-  // Fib Atlas/Motif Touch are separate codebases with no equivalent yet,
-  // explicit scope decision 2026-09-25, not an oversight).
-  // Fib Atlas: two walk engines (asia/monday) share one vote/pricing module;
-  // auditFibAtlasDrift groups trades by pair+ladder internally, so one call
-  // per bot (not per ladder) handles both.
-  { bot: 'fib_atlas', botKey: 'fib_atlas_bot_status', tag: 'FA', engine: 'fibAtlas', configKey: 'fib_atlas_bot_config', decisionLogKey: 'fib_atlas_bot_decision_log' },
-  { bot: 'fib_atlas_v2', botKey: 'fib_atlas_bot_v2_status', tag: 'FA2', engine: 'fibAtlas', configKey: 'fib_atlas_bot_v2_config', decisionLogKey: 'fib_atlas_bot_v2_decision_log' },
-];
-
-async function _readDecisionLogForDate(decisionLogKey, date) {
-  if (!decisionLogKey) return [];
-  try {
-    const raw = await kv.get(decisionLogKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    const events = (parsed.data ?? parsed).events || [];
-    const start = new Date(`${date}T00:00:00Z`).getTime() / 1000;
-    const end = start + 86400;
-    return events.filter(e => e.t >= start && e.t < end);
-  } catch (e) { console.warn(`[daily-recon] decision log read failed (${decisionLogKey}):`, e.message); return []; }
-}
-
-async function _readBotConfig(configKey) {
-  try {
-    const raw = await kv.get(configKey);
-    if (!raw) return null;
-    return JSON.parse(raw).data ?? JSON.parse(raw);
-  } catch { return null; }
-}
-
-async function _readTradeHistFor(botKey, date) {
-  try {
-    const raw = await kv.get(`trade_hist_${botKey}_${date}`);
-    if (!raw) return [];
-    return JSON.parse(raw).map(t => ({ ...t, bot_key: botKey, date }));
-  } catch { return []; }
-}
-
+// Only the Signal Copier is reconciled now: the Vote Atlas and Fib Atlas bots
+// (and their drift audits) were deleted 2026-12-05.
 // Signal Copier: live trades vs his signals. The reference is the bot's own
 // per-signal outcome record (signal_copier_signals), matched by the SC[tag]
 // comment = signal id, so no pair/time heuristic (js/signalCopierRecon.js).
@@ -28258,119 +27967,6 @@ async function _computeSignalCopierDailyReconciliation(date) {
 
 async function _computeDailyReconciliation(date) {
   const out = [];
-  // 2026-09-25 rewrite: no M1/loadM1ForPair dependency left in this function
-  // at all -- both _countVoteAtlasCandidates/_auditVoteAtlasDrift and their
-  // Fib Atlas equivalents now read the same small, precomputed, nightly-
-  // refreshed {pair}-votetrades.json files /api/level-atlas/vote-portfolio
-  // (and the Fib Atlas equivalents) already read, instead of re-deriving
-  // everything from raw M1 via atlasWalk. That M1 approach caused a real,
-  // multi-hour production outage (CPU-bound parquet decode blocking the
-  // server's one event loop) AND was wrong -- it never applied the
-  // portfolio-level filters (concurrency cap, currency loss gate, cost/gap
-  // filters) the live bots' own configs actually use, producing a candidate
-  // count of 45 against a ground-truth backtest total of 17 for the same
-  // day. Params below are read directly off each bot's live KV config, not
-  // hardcoded, so this stays correct if a config changes.
-  for (const { bot, botKey, tag, engine, configKey, decisionLogKey } of DAILY_RECON_BOTS) {
-    const raw = await _readTradeHistFor(botKey, date);
-    const cfg = await _readBotConfig(configKey);
-    const enabledPairs = cfg?.enabled_pairs || [];
-    // The actual "why" data -- the bot's own record of what it did at each
-    // moment (entered/rejected/skipped/blocked + reason). Only Vote Atlas
-    // bots write one today; other engines get an empty log and
-    // explainGapsFromDecisionLog degrades to "no log entry found" for all
-    // of them, same as a genuine gap would.
-    const dayEvents = await _readDecisionLogForDate(decisionLogKey, date);
-
-    // Population, not just output — how many zones the honest as-of-that-day
-    // backtest would have voted on across the bot's OWN full pair universe
-    // that day, independent of whether the bot traded ANY of them. Computed
-    // even on a zero-real-trade day (a day with real candidates but zero
-    // real trades is a far more useful thing to surface than "no closed
-    // trades this date" silently reading as "nothing to check").
-    let backtestCandidateCount = null, candidatesByPair = null, allCandidates = [];
-    if (enabledPairs.length) {
-      try {
-        const c = engine === 'fibAtlas'
-          ? await _countFibAtlasCandidates(enabledPairs, date, {
-              ladders: Object.entries(cfg?.ladders || { asia: true, monday: true }).filter(([, on]) => on).map(([k]) => k),
-              maxConcurrent: cfg?.max_concurrent_per_pair ?? 1,
-              gapFilterOn: cfg?.gap_filter || { asia: true, monday: true },
-              // cfg.min_margin is a single scalar (bot-config.html's Min
-              // Margin field, same value both ladders read) -- fall back to
-              // the zone pricer's own FIB_ATLAS_MIN_MARGIN default (2) when
-              // unset, same semantics as _refreshFibAtlasPlan's own
-              // minMarginOverride so this stays correct if the field is ever
-              // actually saved to something other than the current default.
-              ...(cfg?.min_margin != null ? { minMargin: { asia: Number(cfg.min_margin), monday: Number(cfg.min_margin) } } : {}),
-            })
-          : await _countVoteAtlasCandidates(enabledPairs, date, {
-              minMargin: 3,
-              maxConcurrent: cfg?.max_concurrent_per_pair ?? 1,
-              ccyLossGate: cfg?.ccy_loss_gate === true,
-              maxDailyLossPct: cfg?.max_daily_loss_pct ?? 1,
-              riskPct: cfg?.risk_pct ?? 1,
-            });
-        backtestCandidateCount = c.total;
-        candidatesByPair = c.byPair;
-        allCandidates = c.allCandidates || [];
-      } catch (e) { console.warn(`[daily-recon] ${bot} candidate count failed:`, e.message); }
-    }
-    // Cross-reference key: engine === 'fibAtlas' candidates carry a ladder
-    // (two per pair are possible the same day), Vote Atlas ones don't.
-    const candKey = (c) => engine === 'fibAtlas' ? `${c.pair}|${c.ladder}|${c.time}` : `${c.pair}|${c.time}`;
-
-    if (!raw.length) {
-      // Every candidate is trivially "missed" on a zero-real-trade day --
-      // exactly the case worth seeing in full, not just a count.
-      const missedCandidates = _explainGapsFromDecisionLog(allCandidates.slice(0, 30), dayEvents);
-      out.push({ bot, date, tradeCount: 0, backtestCandidateCount, candidatesByPair, missedCandidates, note: backtestCandidateCount ? `no closed trades this date, but the backtest found ${backtestCandidateCount} candidate(s) — worth checking why none were taken` : 'no closed trades this date' });
-      continue;
-    }
-    const realPnl = raw.reduce((s, t) => s + (t.profit || 0) + (t.swap || 0) + (t.commission || 0), 0);
-    let report;
-    try {
-      if (engine === 'fibAtlas') {
-        const normalized = _normalizeTradeHistoryForFibAtlasAudit(raw, tag);
-        report = await _auditFibAtlasDrift(normalized, cfg?.min_margin != null ? { minMargin: Number(cfg.min_margin) } : {});
-      } else {
-        const normalized = _normalizeTradeHistoryForVoteAtlasAudit(raw, tag);
-        report = await _auditVoteAtlasDrift(normalized);
-      }
-    } catch (e) { out.push({ bot, date, tradeCount: raw.length, realPnl: +realPnl.toFixed(2), backtestCandidateCount, candidatesByPair, note: `audit failed: ${e.message}` }); continue; }
-
-    // Candidates a real trade actually consumed (matchedTime, set by the
-    // audit's own stored-trade lookup) vs the full candidate list -- the
-    // difference is genuinely missed signals, not just a count gap. Keyed
-    // by pair+time (Vote Atlas) or pair+ladder+time (Fib Atlas) since a
-    // margin/decision pairing alone isn't unique across rearms.
-    const consumed = new Set(
-      report.results.filter(r => r.matchedTime != null)
-        .map(r => engine === 'fibAtlas' ? `${r.pair}|${r.ladder}|${r.matchedTime}` : `${r.pair}|${r.matchedTime}`)
-    );
-    const missedCandidatesRaw = allCandidates.filter(c => !consumed.has(candKey(c))).slice(0, 30);
-    const missedCandidates = _explainGapsFromDecisionLog(missedCandidatesRaw, dayEvents);
-
-    // The other direction of surprise: a real trade the backtest doesn't
-    // even recognize as a valid touch at all (not a margin/direction
-    // mismatch -- genuinely no stored candidate). Same decision-log
-    // cross-reference, keyed by time_open (real trade) instead of time
-    // (backtest candidate).
-    const unmatchedRealTrades = _explainGapsFromDecisionLog(
-      report.results.filter(r => r.note && r.note.startsWith('no matching stored trade')).slice(0, 30),
-      dayEvents
-    );
-
-    out.push({
-      bot, date, tradeCount: raw.length, realPnl: +realPnl.toFixed(2),
-      backtestCandidateCount, candidatesByPair, missedCandidates, unmatchedRealTrades,
-      decisionMatchRate: report.matchRate, decisionMatches: report.directionMatches, decisionChecked: report.checkedWithVote,
-      winLossMatchRate: report.winLossMatchRate, winLossMatches: report.winLossMatches, winLossChecked: report.winLossChecked,
-      unresolvedInBacktest: report.unresolvedInBacktest, thinMarginOrNoVote: report.thinMarginOrNoVote,
-      expectedPnlPctTotal: report.expectedPnlPctTotal,
-      mismatchDetail: report.mismatchDetail.slice(0, 10),
-    });
-  }
   try { out.push(await _computeSignalCopierDailyReconciliation(date)); }
   catch (e) { out.push({ bot: 'signal_copier', date, note: `audit failed: ${e.message}` }); }
   return { date, generatedAt: new Date().toISOString(), bots: out };
@@ -28476,38 +28072,6 @@ if (process.env.OANDA_KEY) {
     _getOrComputeDailyRecon(yesterday);
   });
   console.log('[daily-recon] proactive daily tick armed for 06:30 London');
-}
-
-// Fib Atlas dedupe-tag decoder — `fib_atlas_bot_status` is ALREADY in
-// _worker.js's STATUS_KEYS, so every closed trade it reports already flows
-// automatically into the durable, correctly-close-date-bucketed
-// `trade_hist_fib_atlas_bot_status_<date>` KV entries via `mergeTradeHistory`
-// (same mechanism as every other bot's Trade History tab) — NO separate
-// accumulator needed here (an earlier version of this patch built one from
-// scratch, not realizing this already existed; removed — see
-// LEGO_MODULES.md's correction). This just decodes each trade's own
-// `comment` (Mt5Broker/paper.py both emit it) — "FA[<dedupeTag>]",
-// asiaLivePlanZones/mondayLivePlanZones's own tag, `${a|m}_${side[0]}${level}`
-// — into ladder/side/rung at READ time, for `/api/fib-atlas-bot/trade-log` below.
-function _parseFibAtlasDedupeTag(comment, prefix = 'FA') {
-  // Rung is a fib multiple (asiaFibAtlasEngine.js's RUNGS_ABOVE/BELOW), so it
-  // is routinely fractional (-0.5, -0.25, 1.25, 1.5, 2.5, ...) -- the
-  // original `-?\d+` (integer-only) silently failed to match any of those,
-  // decoding 63% of real trades (2026-09-12 live/backtest reconciliation
-  // check) to ladder:null/side:null/rung:null. `(?:\.\d+)?` makes the
-  // fractional part optional so integer rungs (FA[a_a2]) still match too.
-  // `prefix` (2026-09-18, Fib Atlas v2 fork): v2's own MT5 order comment is
-  // "FA2[...]" not "FA[...]" (a bare "FA[" match would ALSO match inside
-  // "FA2[", but the capture groups shift, so it must be passed explicitly,
-  // not left to a substring coincidence).
-  const re = new RegExp(`${prefix}\\[([am])_([ab])(-?\\d+(?:\\.\\d+)?)\\]`);
-  const m = re.exec(comment || '');
-  if (!m) return { ladder: null, side: null, rung: null };
-  return {
-    ladder: m[1] === 'a' ? 'asia' : 'monday',
-    side: m[2] === 'a' ? 'above' : 'below',
-    rung: Number(m[3]),
-  };
 }
 
 // GET /api/level-atlas/bot-enabled?instruments=EUR/USD,XAU/USD,NAS100_USD —
@@ -28682,99 +28246,6 @@ app.get('/api/level-atlas/vote-state/:instrument', async (req, res) => {
   }
 });
 
-// Fib Atlas book staleness — same incident class, confirmed present
-// 2026-09-16 while checking whether the live Fib Atlas bot (mode:'live',
-// same real-demo-account status as Vote Atlas — NOT paper, despite the
-// dashboard's stale "[paper]" chip) had the same problem: GBPUSD/USDJPY/
-// AUDUSD/NZDUSD were found stuck ~94h stale while other traded pairs were
-// hours old. Fib Atlas trades TWO ladders per pair (asia + monday, both
-// enabled by default in fib_atlas_bot_config.ladders) — checks both books
-// and reports whichever is older, since either being stale degrades that
-// pair's actual live signal.
-async function _fibAtlasStaleness() {
-  const cfgRaw = await kv.get('fib_atlas_bot_config').catch(() => null);
-  const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-  const pairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length ? cfg.enabled_pairs : ['eurusd'];
-  const ladders = [
-    ...(cfg.ladders?.asia !== false ? [{ label: 'asia', prefix: 'asia-fib-atlas' }] : []),
-    ...(cfg.ladders?.monday !== false ? [{ label: 'monday', prefix: 'monday-fib-atlas' }] : []),
-  ];
-  const rows = [];
-  for (const pair of pairs) {
-    for (const l of ladders) {
-      try {
-        const book = await _r2GetJSON(`${l.prefix}/${pair}-votetrades.json`);
-        rows.push({ pair, ladder: l.label, generatedAt: book?.generatedAt ?? null });
-      } catch (e) {
-        rows.push({ pair, ladder: l.label, generatedAt: null, error: e.message });
-      }
-    }
-  }
-  const withAges = rows.map(r => ({ ...r, ageHours: r.generatedAt ? (Date.now() - Date.parse(r.generatedAt)) / 3_600_000 : Infinity }));
-  withAges.sort((a, b) => b.ageHours - a.ageHours); // oldest first
-  const oldest = withAges[0];
-  return { pairs: withAges, oldestPair: oldest?.pair ?? null, oldestLadder: oldest?.ladder ?? null, oldestAgeHours: oldest ? +oldest.ageHours.toFixed(1) : null };
-}
-
-app.get('/api/fib-atlas-bot/staleness', async (_req, res) => {
-  try { res.json({ ok: true, ...await _fibAtlasStaleness() }); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-// Manual refresh — same rationale/pattern as /api/level-atlas/refresh-now.
-// Triggers BOTH ladder engines for the bot's enabled pairs (whichever are
-// actually turned on in fib_atlas_bot_config.ladders).
-app.post('/api/fib-atlas-bot/refresh-now', async (_req, res) => {
-  try {
-    const cfgRaw = await kv.get('fib_atlas_bot_config').catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    const pairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length ? cfg.enabled_pairs : ['eurusd'];
-    const instruments = pairs.map(p => p.toUpperCase());
-    const jobs = {};
-    if (cfg.ladders?.asia !== false) jobs.asia = _startAsiaFibAtlasRunJob({ instruments }).jobId;
-    if (cfg.ladders?.monday !== false) jobs.monday = _startMondayFibAtlasRunJob({ instruments }).jobId;
-    res.json({ ok: true, jobs, pairs });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-if (process.env.OANDA_KEY) {
-  _scheduleDailyLondon(3, 30, async () => {
-    // Owner's own correction (2026-09-16): staleness at ALL is a live-vs-
-    // backtest alignment risk (the exact mechanism behind the 2026-09-15
-    // incident this whole system exists because of), not just something to
-    // avoid getting nagged about — a loose threshold trades faster detection
-    // for fewer false alarms in exactly the wrong direction given "I want
-    // this perfect". Was 06:00/30h (tolerated 2 consecutive missed nights
-    // before saying anything); tightened to 03:30/15h:
-    //   - 03:30 gives ~3h buffer past the confirmed ~1.5-2h full five-engine
-    //     runtime (00:30 kickoff), catching a failure the same night instead
-    //     of waiting until 06:00 — less time trading on a stale book with no
-    //     warning, and more time left to react before the trading day starts.
-    //   - 15h still comfortably clears a HEALTHY run's own natural spread
-    //     (first-processed pair vs last-processed, ~1.5-2h apart, so a
-    //     healthy night's oldest pair is at most ~5h old by 03:30) while
-    //     catching a genuinely missed night (24h+) with real margin — no
-    //     tolerance for a SECOND miss baked in anymore.
-    const STALE_HOURS = 15;
-    try {
-      const st = await _fibAtlasStaleness();
-      if (st.oldestAgeHours != null && st.oldestAgeHours > STALE_HOURS) {
-        console.warn(`[fib-atlas-staleness] ${st.oldestPair}/${st.oldestLadder} is ${st.oldestAgeHours}h stale (>${STALE_HOURS}h threshold)`);
-        const cfgRaw = await kv.get('fib_atlas_bot_config').catch(() => null);
-        const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-        if (cfg.tg_token && cfg.tg_chat_id) {
-          const days = (st.oldestAgeHours / 24).toFixed(1);
-          await sendTelegram(cfg.tg_token, cfg.tg_chat_id,
-            `⚠️ Fib Atlas — ${st.oldestPair.toUpperCase()} (${st.oldestLadder}) hasn't refreshed in ${days} days (last update ${st.oldestAgeHours}h ago). The nightly rebuild may be failing again. Trigger a manual refresh: POST /api/fib-atlas-bot/refresh-now.`);
-        }
-      } else {
-        console.log(`[fib-atlas-staleness] OK — oldest traded book is ${st.oldestAgeHours}h old`);
-      }
-    } catch (e) { console.error('[fib-atlas-staleness] check failed:', e.message); }
-  });
-  console.log('[level-atlas-staleness] daily check armed at 03:30 London (Telegram-alerts Vote Atlas AND Fib Atlas if any enabled pair\'s book is >15h stale)');
-}
-
 // Signal Copier's copy of the telegram-test route above.
 app.post('/api/signal-copier/telegram-test', async (_req, res) => {
   try {
@@ -28811,164 +28282,6 @@ app.get('/api/signal-copier/trade-log', async (req, res) => {
   }
 });
 
-// Fib Atlas bot's own copy of the telegram-test route above — reads
-// whatever tg_token/tg_chat_id are CURRENTLY saved in fib_atlas_bot_config
-// (not a separate form submit), same convention as every other bot's test
-// button on bot-config.html.
-app.post('/api/fib-atlas-bot/telegram-test', async (_req, res) => {
-  try {
-    const cfgRaw = await kv.get('fib_atlas_bot_config').catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    if (!cfg.tg_token || !cfg.tg_chat_id) return res.json({ ok: false, error: 'no tg_token/tg_chat_id saved on the Fib Atlas Bot config yet' });
-    const sent = await sendTelegram(cfg.tg_token, cfg.tg_chat_id, '✅ Fib Atlas Bot — test alert. Entered/skipped/rejected + SL/TP close alerts will use this bot.');
-    res.json({ ok: sent, error: sent ? undefined : 'Telegram API call failed' });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-// Fib Atlas v2's own copy — same convention, own config key. The owner's
-// intent for v2 is the SAME Telegram chat as the original bot (2026-09-18),
-// which is a config-page value to copy over, not something this route
-// assumes or defaults to.
-app.post('/api/fib-atlas-bot-v2/telegram-test', async (_req, res) => {
-  try {
-    const cfgRaw = await kv.get('fib_atlas_bot_v2_config').catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    if (!cfg.tg_token || !cfg.tg_chat_id) return res.json({ ok: false, error: 'no tg_token/tg_chat_id saved on the Fib Atlas Bot v2 config yet' });
-    const sent = await sendTelegram(cfg.tg_token, cfg.tg_chat_id, '✅ Fib Atlas Bot v2 — test alert. Entered/skipped/rejected + SL/TP close alerts will use this bot.');
-    res.json({ ok: sent, error: sent ? undefined : 'Telegram API call failed' });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-// GET /api/fib-atlas-bot/trade-log?from=YYYY-MM-DD&to=YYYY-MM-DD — the
-// durable closed-trade log (`_fibAtlasBotAccumulateTradeLog` above) PLUS the
-// matching decision-log events (entered/rejected/skipped, now carrying the
-// plan's own entry/sl/tp — 2026-09-06), for reconciling a stretch of real
-// demo/live trading against what the offline backtest says should have
-// happened. `from`/`to` are inclusive UTC calendar dates; omit both for the
-// full retained history (trade log capped at 5000 rows, decision log at
-// 5000 events — see their own accumulators).
-app.get('/api/fib-atlas-bot/trade-log', async (req, res) => {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const from = req.query.from ? String(req.query.from) : today;
-    const to = req.query.to ? String(req.query.to) : from;
-    const inRange = (dateStr) => {
-      if (!dateStr) return true; // keep rows we can't date-filter rather than silently drop them
-      return dateStr >= from && dateStr <= to;
-    };
-    // Read from the SAME durable trade_hist_fib_atlas_bot_status_<date>
-    // buckets every other bot's "Trade History" tab already uses
-    // (_worker.js's mergeTradeHistory — fib_atlas_bot_status is already in
-    // its STATUS_KEYS, so every closed trade lands here automatically,
-    // bucketed by real close date, deduped by position_id). Loop the date
-    // range the same way /api/trade-history does — one KV key per day.
-    const dates = [];
-    for (let d = new Date(`${from}T00:00:00Z`); d <= new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
-      dates.push(d.toISOString().slice(0, 10));
-    }
-    const perDay = await Promise.all(dates.map(async dt => {
-      try {
-        const raw = await kv.get(`trade_hist_fib_atlas_bot_status_${dt}`);
-        return raw ? JSON.parse(raw).map(t => ({ ...t, date: dt })) : [];
-      } catch { return []; }
-    }));
-    const trades = perDay.flat().map(t => {
-      const { ladder, side, rung } = _parseFibAtlasDedupeTag(t.comment);
-      let key = null;
-      try { key = resolveKey(t.symbol) || String(t.symbol || '').toLowerCase().replace(/[/_]/g, ''); }
-      catch { key = String(t.symbol || '').toLowerCase().replace(/[/_]/g, ''); }
-      return { ...t, key, ladder, side, rung };
-    });
-    const decRaw = await kv.get('fib_atlas_bot_decision_log').catch(() => null);
-    const decisions = (((decRaw ? (JSON.parse(decRaw).data ?? JSON.parse(decRaw)) : null)?.events) || [])
-      .filter(d => inRange(d.t ? new Date(d.t * 1000).toISOString().slice(0, 10) : null));
-    res.json({ ok: true, from, to, trades, decisions });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-// Fib Atlas v2's own copy of the trade-log route above — same reconciliation
-// need (compare v2's REAL decisions against the offline backtest) applies
-// just as much to a local-decision-engine bot as the original, arguably
-// more so since parity is the whole point being validated. Reads v2's own
-// KV buckets and MT5 comment prefix ("FA2[...]", not "FA[...]").
-app.get('/api/fib-atlas-bot-v2/trade-log', async (req, res) => {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const from = req.query.from ? String(req.query.from) : today;
-    const to = req.query.to ? String(req.query.to) : from;
-    const inRange = (dateStr) => {
-      if (!dateStr) return true;
-      return dateStr >= from && dateStr <= to;
-    };
-    const dates = [];
-    for (let d = new Date(`${from}T00:00:00Z`); d <= new Date(`${to}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
-      dates.push(d.toISOString().slice(0, 10));
-    }
-    const perDay = await Promise.all(dates.map(async dt => {
-      try {
-        const raw = await kv.get(`trade_hist_fib_atlas_bot_v2_status_${dt}`);
-        return raw ? JSON.parse(raw).map(t => ({ ...t, date: dt })) : [];
-      } catch { return []; }
-    }));
-    const trades = perDay.flat().map(t => {
-      const { ladder, side, rung } = _parseFibAtlasDedupeTag(t.comment, 'FA2');
-      let key = null;
-      try { key = resolveKey(t.symbol) || String(t.symbol || '').toLowerCase().replace(/[/_]/g, ''); }
-      catch { key = String(t.symbol || '').toLowerCase().replace(/[/_]/g, ''); }
-      return { ...t, key, ladder, side, rung };
-    });
-    const decRaw = await kv.get('fib_atlas_bot_v2_decision_log').catch(() => null);
-    const decisions = (((decRaw ? (JSON.parse(decRaw).data ?? JSON.parse(decRaw)) : null)?.events) || [])
-      .filter(d => inRange(d.t ? new Date(d.t * 1000).toISOString().slice(0, 10) : null));
-    res.json({ ok: true, from, to, trades, decisions });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-// GET /api/fib-atlas-bot/all-lines?pairs=eurusd,gbpusd,... — the UNFILTERED
-// per-rung view for both ladders, direct owner ask (2026-09-01) after the
-// filtered plan's margin>=2 cutoff made it impossible to see whether the
-// engine was evaluating the FULL grid or silently skipping most of it.
-// Mirrors volatility_bot_v2's own "All Lines" table (`/api/level-atlas/
-// vote-preview`) exactly, just fanned out across both ladders per pair.
-// Reuses `asiaAllLines`/`mondayAllLines` (js/asiaFibAtlasRoutes.js, js/
-// mondayFibAtlasRoutes.js) — same `voteDecision` call the filtered plan
-// itself makes, never a second scoring path. Parallel ACROSS pairs (fixed
-// 2026-09-01 — the original sequential-per-pair version took ~7-8s for the
-// full 16-pair universe, which read as "stuck loading" client-side with no
-// progress indicator): each call is a cache READ once a pair's live cache
-// is warm (getFastLive short-circuits on a cache hit, and is itself
-// idempotent against a pair that's still cold — it never double-fires a
-// cold-start), so fanning all pairs out concurrently doesn't compete with
-// or duplicate the plan producer's own cold-starts. Each pair's own
-// try/catch means one pair's R2/KV hiccup degrades to an error row for
-// that pair only, never a 500 for the whole response.
-app.get('/api/fib-atlas-bot/all-lines', async (req, res) => {
-  try {
-    const pairs = (req.query.pairs ? String(req.query.pairs).split(',') : FIB_ATLAS_DEFAULT_PAIRS)
-      .map(p => p.trim().toLowerCase()).filter(Boolean);
-    const instruments = {};
-    await Promise.all(pairs.map(async pair => {
-      try {
-        const [asia, monday] = await Promise.all([asiaAllLines(pair), mondayAllLines(pair)]);
-        instruments[pair] = { asia, monday };
-      } catch (e) {
-        instruments[pair] = { asia: { warming: false, lines: [], error: e.message }, monday: { warming: false, lines: [], error: e.message } };
-      }
-    }));
-    res.json({ ok: true, instruments });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
 // Level Atlas live-cache R2 snapshotting (js/levelAtlasRoutes.js's own doc on
 // `saveAllLiveSnapshots` has the full story) — periodically mirrors every
 // currently-warm pair's bounded M1 window to R2 so a Railway restart can
@@ -28994,17 +28307,6 @@ svcInterval('atlasSnapshots', _laSaveAllLiveSnapshots, ATLAS_SNAPSHOT_MS);
 // already older than the cadence -- keeps R2 fresh across a day of short
 // process lives without re-sending the whole set per deploy.
 setTimeout(() => _laSaveAllLiveSnapshots({ maxAgeMs: ATLAS_SNAPSHOT_MS }), 5 * 60_000);
-
-// Fib Atlas's own copies of the snapshot job above (js/asiaFibAtlasRoutes.js
-// / js/mondayFibAtlasRoutes.js's own `saveAllLiveSnapshots`, added
-// 2026-09-01 after every push to `main` was found to restart Railway and
-// wipe this in-memory cache, forcing a full ~16-pair x 2-ladder cold-start
-// marathon repeatedly on a repo with several pushes/day). Two separate
-// module-level caches (Asia, Monday), so two separate interval calls.
-svcInterval('atlasSnapshots', _faAsiaSaveAllLiveSnapshots, ATLAS_SNAPSHOT_MS);
-svcInterval('atlasSnapshots', _faMondaySaveAllLiveSnapshots, ATLAS_SNAPSHOT_MS);
-setTimeout(() => _faAsiaSaveAllLiveSnapshots({ maxAgeMs: ATLAS_SNAPSHOT_MS }), 5 * 60_000);
-setTimeout(() => _faMondaySaveAllLiveSnapshots({ maxAgeMs: ATLAS_SNAPSHOT_MS }), 5 * 60_000);
 
 // ── OI hold-score AUTO-CALIBRATION ────────────────────────────────────────────
 // The hold-score component weights (per-strike GEX, OI flow, persistence, wall
@@ -37300,44 +36602,9 @@ mountLevelAtlasRoutes(app, express);
 mountSessionPathRoutes(app, express);
 mountSessionHandoffRoutes(app, express);
 
-// ── Asia Fib Atlas — the range-extension-line sibling reference book (one
-// row per touch of an Asia-range fib rung, not a forecast-ladder rung).
-mountAsiaFibAtlasRoutes(app, express);
-
-// ── Monday Fib Atlas — the weekly-ladder sibling, vote-backtest-only scope
-// (see js/mondayFibAtlasEngine.js's header for why it's leaner than Asia's).
-mountMondayFibAtlasRoutes(app, express);
-
-// ── Bot Audit — the backtest reference behind bot-audit.html's overlay.
-// The pair universe is passed in rather than re-declared: FIB_ATLAS_DEFAULT_PAIRS
-// is already the canonical list (asia-fib-atlas-vote-portfolio.html and
-// js/bot-config.js keep hand-synced copies), and a fourth copy inside the routes
-// module would be one more thing to forget. `buildFibAtlasCurve` reaches the
-// existing combined-ladder handler over loopback instead of re-implementing its
-// per-(pair,ladder) R2 prefetch + cache — that handler is ~60 lines of subtle
-// caching this route has no business duplicating, and the config it is called
-// with is assembled in ONE place (botAuditRoutes) from production's own frozen
-// constants.
-mountBotAuditRoutes(app, express, {
-  fibAtlasPairs: FIB_ATLAS_DEFAULT_PAIRS,
-  buildFibAtlasCurve: async (cfg) => {
-    const q = new URLSearchParams({
-      pairs: cfg.pairs.join(','),
-      ladders: cfg.ladders.join(','),
-      minMargin: String(cfg.minMargin),
-      minCostRatio: String(cfg.minCostRatio),
-      stopTightenFrac: String(cfg.stopTightenFrac),
-      maxGapMin: String(cfg.maxGapMin),
-      continuationExit: String(cfg.continuationExit),
-      maxConcurrent: String(cfg.maxConcurrent),
-      riskPct: String(cfg.riskPct),
-      targetVol: String(cfg.targetVol),
-    });
-    const r = await fetch(`http://127.0.0.1:${PORT}/api/asia-fib-atlas/vote-portfolio-combined?${q}`);
-    if (!r.ok) return { error: `vote-portfolio-combined returned HTTP ${r.status}` };
-    return await r.json();
-  },
-});
+// ── Bot Audit — the backtest reference behind bot-audit.html's overlay (no bot is wired since the
+// Fib Atlas bots were deleted 2026-12-05; every bot reports "not wired").
+mountBotAuditRoutes(app, express);
 
 // ── Rich-vol break paper record (paper-record.html) ──────────────────────────
 // A forward test of the one pre-registered pass of the Fade/Continue Book research (fade-continue-book branch,
@@ -48664,10 +47931,6 @@ if (process.env.OANDA_KEY) {
         console.error(`[reference-engine-rebuild] ${label} trigger failed:`, e.message);
       }
     }
-    // Stamped BEFORE anything runs so the follow-on healing pass (after
-    // Session Handoff, below) can tell "never touched tonight" apart from
-    // "touched tonight, just early" — see that pass's own doc.
-    const _rebuildTickStartedAt = Date.now();
     // 2026-11-24: Level Atlas (Vote Atlas) and Fib Atlas books only feed the Vote/Fib Atlas trading bots, which are retired after the look-ahead findings. Their rebuild is the heaviest memory job
     // (31 pairs of full M1) and is now OFF by default. Turn back on with Caps.atlasBooksRebuild=true or env ATLAS_BOOKS_REBUILD=1. Session Path and Session Handoff are unaffected.
     let _atlasBooksOn = process.env.ATLAS_BOOKS_REBUILD === '1';
@@ -48689,117 +47952,10 @@ if (process.env.OANDA_KEY) {
     let _laPairs = REFERENCE_ENGINE_PAIRS;
     if (resumeSinceMs && _atlasBooksOn) _laPairs = await _pairsLeft('level-atlas');
     if (_atlasBooksOn) await runSeq('Level Atlas', () => _startLevelAtlasRunJob({ instruments: _laPairs }));
-    // Fib Atlas (Asia+Monday) moved to run 2nd/3rd, right after Level Atlas —
-    // was 4th/5th, after Session Path + Session Handoff (2026-09-18, direct
-    // owner request once fib_atlas_bot_v2 made Fib Atlas freshness load-
-    // bearing for a second live/paper bot, not just the original). The crash
-    // this whole chain has never been root-caused (needs Railway logs, see
-    // this file's own history) still dies at a SHIFTING point most nights —
-    // this doesn't fix that, it just decides who eats the risk: whichever
-    // engine(s) run LAST are the ones most exposed to a death from
-    // accumulated pressure across the chain. Level Atlas and Fib Atlas both
-    // feed a LIVE/paper trading bot's plan directly (Vote Atlas/v3, the two
-    // Fib Atlas bots); Session Path/Session Handoff do not (checked
-    // 2026-09-18 — no plan producer imports either route's rebuilt book,
-    // they're standalone research/dashboard engines), so this reorder moves
-    // the two trading-critical engines ahead of the two that aren't.
-    //
-    // Asia/Monday Fib Atlas were FX/gold-only when this filter was written
-    // (2026-08-28) -- NO LONGER TRUE as of 2026-09-26 (dc2fda5: live
-    // capability for the 6 index instruments), and both bots' own
-    // enabled_pairs have had all 6 checked and paper_mode=false since.
-    // Found 2026-09-28: this filter was never updated to match, so NQ/SPX/
-    // DE30/UK100/US2000/DOW's own votetrades.json/book never regenerated
-    // here -- DOW measured 27.1 days stale, meaning the live bot has been
-    // trading it off a book that predates it even having live capability.
-    // BTCUSD and NZDCAD stay excluded -- neither is one of Fib Atlas's
-    // supported instruments (js/bot-config.js's own FA_PAIRS, 32 pairs),
-    // unlike the 6 indices this filter used to also exclude.
-    const fibAtlasPairsBase = REFERENCE_ENGINE_PAIRS.filter(s => !['BTCUSD', 'NZDCAD'].includes(s));
-    // Rotate the starting pair each night (2026-09-16) — found by comparing
-    // every Fib Atlas pair's own `generatedAt` after this file's own
-    // 2026-09-15 cross-engine concurrency fix above (a28ff41): GOLD (this
-    // list's own item 0) completed on the very first sequential run, but
-    // EURUSD (item 1) and everything after it did NOT (stuck 4+ days
-    // behind). So a single pair's own gap-fill can apparently still be
-    // heavy enough to kill the whole process mid-list, independent of the
-    // cross-engine concurrency that fix already serializes against.
-    // `runOne`'s own per-pair try/catch (startRunJob's loop,
-    // asiaFibAtlasRoutes.js/mondayFibAtlasRoutes.js) can only catch a
-    // THROWN exception, not an OOM kill of the whole container — so a
-    // fixed list order always dies at the same point and starves
-    // everything after it, every single night, forever (this exact
-    // symptom documented recurring across multiple past sessions, MD
-    // files/LEGO_MODULES.md, never actually root-caused for lack of
-    // Railway log access). Day-of-year rotation needs no persisted state
-    // and is self-healing across restarts: whatever pair a persistent
-    // crash-after-K pattern currently starves gets a turn as an EARLY pair
-    // within one rotation cycle (~24 nights) instead of never.
-    const _dayOfYear = Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 0)) / 86400_000);
-    const _fibRotOffset = _dayOfYear % fibAtlasPairsBase.length;
-    const fibAtlasPairs = [...fibAtlasPairsBase.slice(_fibRotOffset), ...fibAtlasPairsBase.slice(0, _fibRotOffset)];
-    console.log(`[reference-engine-rebuild] Fib Atlas pair order rotated to start at "${fibAtlasPairs[0]}" (offset ${_fibRotOffset}/${fibAtlasPairsBase.length}, day-of-year ${_dayOfYear})`);
-    if (_atlasBooksOn) await runSeq('Asia Fib Atlas', () => _startAsiaFibAtlasRunJob({ instruments: fibAtlasPairs }));
-    if (_atlasBooksOn) await runSeq('Monday Fib Atlas', () => _startMondayFibAtlasRunJob({ instruments: fibAtlasPairs }));
     const _spPairs = await _pairsLeft('session-path');
     await runSeq('Session Path', () => _startSessionPathRunJob({ instruments: _spPairs }));
     const _shPairs = await _pairsLeft('session-handoff');
     await runSeq('Session Handoff', () => _startSessionHandoffRunJob({ instruments: _shPairs }));
-
-    // Follow-on healing pass (2026-09-19, direct owner request after tracing
-    // AUDNZD's repeated overnight failure): the batch job above still dies
-    // on SOME pair most nights (never root-caused — needs Railway logs), but
-    // a solo re-run of just that pair, done by hand, completed with zero
-    // errors both times tried (AUDNZD: 34,569 Asia + 22,207 Monday touch-
-    // records, clean). That rules out bad data/a broken symbol — it only
-    // fails competing for memory with the rest of the batch. So: after the
-    // WHOLE main chain has finished (strictly sequential, never overlapping
-    // it — the owner's explicit condition was "as long as it doesn't
-    // corrupt the book builds", and two writers touching the same pair's
-    // book file at once is exactly the kind of thing that could), check
-    // which (pair, ladder) books this run actually touched and solo-retry
-    // only the ones it didn't — same runOne() code path as the batch job
-    // and the manual "Regenerate" button, so there is no second/different
-    // write path that could produce a differently-shaped book.
-    //
-    // Deliberately CAPPED (_FIB_HEAL_MAX) rather than healing everyone
-    // stale: if the batch job dropped more than a handful of pairs, that's
-    // a bigger problem than one unlucky pair and deserves to be VISIBLE
-    // (loud staleness alert, investigate) rather than quietly patched over
-    // one-by-one, which could also just extend how long this tick keeps a
-    // memory-constrained container busy.
-    if (_atlasBooksOn) try {
-      const _FIB_HEAL_MAX = 5;
-      const _fibHealLadders = [
-        { label: 'asia', prefix: 'asia-fib-atlas', starter: _startAsiaFibAtlasRunJob },
-        { label: 'monday', prefix: 'monday-fib-atlas', starter: _startMondayFibAtlasRunJob },
-      ];
-      const missed = [];
-      for (const pairUpper of fibAtlasPairsBase) {
-        const pair = pairUpper.toLowerCase();
-        for (const l of _fibHealLadders) {
-          try {
-            const book = await _r2GetJSON(`${l.prefix}/${pair}-votetrades.json`);
-            const genAt = book?.generatedAt ? Date.parse(book.generatedAt) : 0;
-            if (!genAt || genAt < _rebuildTickStartedAt) missed.push({ pair: pairUpper, ...l });
-          } catch (e) {
-            missed.push({ pair: pairUpper, ...l }); // couldn't even read it -- treat as missed, not silently skip
-          }
-        }
-      }
-      if (!missed.length) {
-        console.log('[reference-engine-rebuild] healing pass: every (pair,ladder) was touched by tonight\'s run — nothing to heal');
-      } else if (missed.length > _FIB_HEAL_MAX) {
-        console.error(`[reference-engine-rebuild] healing pass: ${missed.length} (pair,ladder) constituents missed tonight — over the ${_FIB_HEAL_MAX} cap, NOT auto-healing (this is a bigger failure than one unlucky pair; investigate instead): ${missed.map(m => `${m.pair}|${m.label}`).join(', ')}`);
-      } else {
-        console.log(`[reference-engine-rebuild] healing pass: ${missed.length} (pair,ladder) constituent(s) missed tonight, solo-retrying: ${missed.map(m => `${m.pair}|${m.label}`).join(', ')}`);
-        for (const m of missed) {
-          await runSeq(`heal ${m.pair}|${m.label}`, () => m.starter({ instruments: [m.pair] }));
-        }
-      }
-    } catch (e) {
-      console.error('[reference-engine-rebuild] healing pass failed:', e.message);
-    }
 
     console.log('[reference-engine-rebuild] nightly tick complete');
   };

@@ -456,13 +456,9 @@ export const SERVICES = [
     cadence: 'every 20 min', legacyEnv: ['SURPRISE_ALERT_AUTO'], cost: 'low', lean: false, on: true,
     feeds: 'Telegram surprise alerts' },
 
-  // ── Paper-bot plan producers ─────────────────────────────────────────────
-  { id: 'fibAtlasPlan', where: 'server', label: 'Fib Atlas plan producer',
-    cadence: 'every 45s', legacyEnv: ['FIB_ATLAS_PLAN_REFRESH'], cost: 'high', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its only reader, fib_atlas_bot, is off (owner 2026-12-03); the 45 s producer warmed caches for nobody. SERVICES_ON=fibAtlasPlan restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 45 s Fib Atlas plan producer (its bot is off). SERVICES_ON=fibAtlasPlan restores it.',
-    feeds: 'KV plan read by fib_atlas_bot' },
-  { id: 'atlasSnapshots', where: 'server', label: 'Level/Fib Atlas live-cache R2 snapshots',
-    cadence: '3 jobs, each every 6h + a stale-only pass 5 min after boot (was 15 min: ~90 GB/day of egress, 2026-09-17)', cost: 'low', lean: false, on: true,
+  // ── Atlas live-cache snapshots─────────────────────────────────────────────
+  { id: 'atlasSnapshots', where: 'server', label: 'Level Atlas live-cache R2 snapshots',
+    cadence: '1 job, each every 6h + a stale-only pass 5 min after boot (was 15 min: ~90 GB/day of egress, 2026-09-17)', cost: 'low', lean: false, on: true,
     feeds: 'Nothing reads these directly — they exist so a Railway restart gap-fills instead of paying a full multi-year parquet cold start. Switching them off makes every redeploy much more expensive, not less.' },
   { id: 'spreadProfile', where: 'server', label: 'Measured spread per pair per UTC hour (motif spread-gate evidence)',
     cadence: 'every 10 min, one OANDA pricing call for 26 pairs', cost: 'low', lean: true, on: true,
