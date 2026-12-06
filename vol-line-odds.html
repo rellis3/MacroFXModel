@@ -29,7 +29,8 @@
   .tab[aria-pressed="true"]{border-color:var(--blue);color:var(--text);background:var(--blue-bg)}
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
-  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  @media (max-width:1200px){.grid2{grid-template-columns:1fr}.grid2 > div:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.grid2 .evlist{margin-top:0;max-height:330px}}
+  @media (max-width:700px){.grid2 > div:last-child{grid-template-columns:1fr}.wrap{padding:6px}.card{padding:10px}}
   svg{display:block;width:100%;height:auto}
   svg text{fill:var(--text3);font-size:10.5px}
   .odds{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card2)}
@@ -85,6 +86,7 @@
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
       <label class="btn" style="cursor:pointer" title="O1: returns to the day's open, with their own odds"><input type="checkbox" id="showOpen" checked> Open touches</label>
       <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="levels" selected>levels: QLIKE system (Open · Proj H/L · Close±)</option><option value="qlike">old: QLIKE O-H/O-L lines</option><option value="">old: Forecast lines</option></select>
+      <label class="btn" style="cursor:pointer" title="Hide repeat touches of the same level (touch 2, 3...) to cut clutter; the odds of every touch stay in the list when off"><input type="checkbox" id="firstOnly"> 1st touch only</label>
       <label class="btn" style="cursor:pointer" title="The engine's which-way lean at each touch: through (carry on) or rejected (turn back), whichever its odds favour. Not a validated signal."><input type="checkbox" id="showDir"> Engine direction</label>
       <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
     </div>
@@ -127,7 +129,7 @@
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ','EURUSD_F','GOLD_F','NQ_F'];  // _F = futures (NT8 6E/GC/NQ), levels view only
 let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
-let showDir = localStorage.getItem('vlo_dir') === '1', showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let firstOnly = localStorage.getItem('vlo_first') !== '0', showDir = localStorage.getItem('vlo_dir') === '1', showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
@@ -155,6 +157,8 @@ async function init(){
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };
   $('labs').onchange = () => setMarks();
+  $('firstOnly').checked = firstOnly;
+  $('firstOnly').onchange = () => { firstOnly = $('firstOnly').checked; localStorage.setItem('vlo_first', firstOnly ? '1' : '0'); buildChart(); go(dayI, false); };
   $('showDir').checked = showDir;
   $('showDir').onchange = () => { showDir = $('showDir').checked; localStorage.setItem('vlo_dir', showDir ? '1' : '0'); setMarks(); dirTally(); if(selEv != null) show(dayView(days[dayI]), selEv); };
   $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
@@ -201,7 +205,8 @@ function go(i, scroll = true){
   if(firstBig) show(D, D.ev.indexOf(firstBig)); else $('odds').innerHTML = '<div class="p">No touches or gap jumps on this day.</div>';
   if(scroll && CH){ const t0 = dayT(d); panLock = Date.now() + 3000; CH.timeScale().setVisibleRange({from: t0 - 3600, to: t0 + 22*3600}); }
 }
-const evOn = e => e.kind === 'level' ? (showOpen || e.line !== 'open') : (showOC || !e.line.startsWith('oc')) && (showOpen || e.kind !== 'open');
+const evOn = e => (!firstOnly || e.kind === 'gap' || !(e.n > 1)) && evOn0(e);
+const evOn0 = e => e.kind === 'level' ? (showOpen || e.line !== 'open') : (showOC || !e.line.startsWith('oc')) && (showOpen || e.kind !== 'open');
 const dayView = d => { const D0 = DATA.days[d]; return {...D0, ev: D0.ev.filter(evOn)}; };
 const dayT = d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) / 1000;   // London clock shown as-is
 
@@ -234,8 +239,13 @@ function buildChart(){
   const o0 = DATA.days[days[0]].open, dp = o0 > 1000 ? 1 : o0 > 50 ? 2 : 5;
   PF = {type: 'price', precision: dp, minMove: Math.pow(10, -dp)};
   CS.applyOptions({priceFormat: PF});
+  const sty = {open: ['--loc', 0, 2], h50: ['--l50', 0, 1], l50: ['--l50', 0, 1], h75: ['--l75', 0, 1], l75: ['--l75', 0, 1], h90: ['--l90', 0, 1], l90: ['--l90', 0, 1],
+               cp50: ['--l50', 2, 1], cm50: ['--l50', 2, 1], cp75: ['--l75', 2, 1], cm75: ['--l75', 2, 1], cp90: ['--l90', 2, 1], cm90: ['--l90', 2, 1],
+               ph50: ['--l50', 0, 2], pl50: ['--l50', 0, 2], ph75: ['--l75', 0, 2], pl75: ['--l75', 0, 2], ph90: ['--l90', 0, 2], pl90: ['--l90', 0, 2]};
   const C = [], LD = {}, keys = [];
   const add = (k, t, v, c) => { (LD[k] = LD[k] || []).push(c ? {time: t, value: v, color: c} : {time: t, value: v}); };
+  const LM = {}, lname = k => k === 'open' ? 'Open' : ({ph:'PH ',pl:'PL ',cp:'C+ ',cm:'C− ',h:'OH ',l:'OL '})[k.replace(/\d+$/, '')] + k.match(/\d+$/)[0];
+  const lab = (k, t) => (LM[k] = LM[k] || []).push({time: t, position: 'inBar', shape: 'circle', size: 0.1, color: css(sty[k][0]), text: lname(k)});
   MARK = [];
   for(const d of days){
     const D = DATA.days[d], t0 = dayT(d), P = v => D.open * (1 + v/1e5), n = D.c.length;
@@ -256,19 +266,18 @@ function buildChart(){
     for(const q of ['50','75','90']){ if(L['oh_p'+q]!=null) lv['h'+q] = L['oh_p'+q]*1000; if(L['ol_p'+q]!=null) lv['l'+q] = -L['ol_p'+q]*1000;
       const cu = L['cup_p'+q] ?? L['oc_p'+q], cd = L['cdn_p'+q] ?? L['oc_p'+q];     // QLIKE: Close+ and Close- are separate lines
       if(showOC && q !== '90' && cu!=null && cd!=null){ lv['cp'+q] = cu*1000; lv['cm'+q] = -cd*1000; } }
-    for(const [k,v] of Object.entries(lv)){ add(k, t0, P(v)); add(k, tE, P(v), 'rgba(0,0,0,0)'); }   // a point's colour styles the segment after it: transparent day-end = no join to the next day
+    for(const [k,v] of Object.entries(lv)){ add(k, t0, P(v)); add(k, tE, P(v), 'rgba(0,0,0,0)'); lab(k, tE); }
+    if(LVL()) for(const q of ['50','75','90']) if(L['hl_p'+q]!=null){ lab('ph'+q, tE); lab('pl'+q, tE); }   // a point's colour styles the segment after it: transparent day-end = no join to the next day
     D.ev.forEach((e,k) => { if(!evOn(e)) return;
       const bi = Math.min(n-1, Math.max(0, Math.floor(e.t/5))); MARK.push({time: t0 + bi*300, day: d, k, e}); });
   }
   CS.setData(C);
-  const sty = {open: ['--loc', 0, 2], h50: ['--l50', 0, 1], l50: ['--l50', 0, 1], h75: ['--l75', 0, 1], l75: ['--l75', 0, 1], h90: ['--l90', 0, 1], l90: ['--l90', 0, 1],
-               cp50: ['--l50', 2, 1], cm50: ['--l50', 2, 1], cp75: ['--l75', 2, 1], cm75: ['--l75', 2, 1], cp90: ['--l90', 2, 1], cm90: ['--l90', 2, 1],
-               ph50: ['--l50', 0, 2], pl50: ['--l50', 0, 2], ph75: ['--l75', 0, 2], pl75: ['--l75', 0, 2], ph90: ['--l90', 0, 2], pl90: ['--l90', 0, 2]};
   for(const k of Object.keys(LS)) if(!LD[k]){ CH.removeSeries(LS[k]); delete LS[k]; }
   for(const [k, data] of Object.entries(LD)){
     if(!LS[k]) LS[k] = CH.addLineSeries({ priceFormat: PF, color: css(sty[k][0]), lineStyle: sty[k][1], lineWidth: sty[k][2], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     LS[k].applyOptions({priceFormat: PF});
     LS[k].setData(data);
+    LS[k].setMarkers(LM[k] || []);
   }
   MARK.sort((a,b) => a.time - b.time);
   setMarks();
@@ -282,7 +291,7 @@ function markText(e){
   if(!showDir) return t;
   const c = dirCall(e); if(!c) return t;
   const res = c.hit == null ? '·' : c.hit ? '✓' : '✗';
-  return `${c.dir > 0 ? '▲' : '▼'}${Math.round(c.conf*100)}${res}` + (t ? ' ' + t : '');
+  return `${c.dir > 0 ? '▲' : '▼'}${Math.round(c.conf*100)}${res}`;          // direction on: just the call; full odds in the panel
 }
 
 // Engine direction: whichever of carry-on (through / breakout / crosses) and turn-back (rejected / reversion / rejects) the
