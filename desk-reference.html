@@ -57,8 +57,8 @@ p.sub{color:var(--tx2);margin:0 0 16px;max-width:70ch}
 // [file, title, what it explains, status chip class, status label, date added]
 const SHELF = [
   ['desk-reference/swing-bias-chain.html', 'Swing bias decision chain',
-   'How each asset\'s swing bias is decided: seven layers from slow (macro momentum, value) to fast (news, risk, price), each input\'s weight and push, the gates, sizing and exits, with the evidence status of every input. GBP/USD, gold, Nasdaq and DAX. Sample readings and prior weights, not a live read.',
-   'gold', 'design · sample data', '2026-12-06'],
+   'How each asset\'s swing bias is decided: seven layers from slow (macro, value) to fast (news, risk, price), each input\'s weight and push, the gates, sizing and exits, with the evidence status of every input. FX reads the live swing-bias engine on the core (/api/core/swing-bias, shadow): the currency ranking, the shadow book and all 28 pairs. Gold, Nasdaq and DAX are still samples. Weights are frozen priors.',
+   'up', 'live FX · shadow', '2026-12-06'],
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 document.getElementById('shelf').innerHTML = SHELF.map(([f, t, w, c, s, d]) =>

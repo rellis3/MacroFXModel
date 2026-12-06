@@ -258,6 +258,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `jobs-read` | 3 | Jobs-report read (one score per employment report, new 2026-12-04) | /api/jobs-read |
 | `fair-value` | 3 | Real effective exchange rates (BIS) | /api/fair-value |
 | `fx-fair-value` | 3 | FX fair value | /api/fx-fair-value |
+| `swing-bias` Swing bias (layered currency strength) | 4 | shadow (2026-12-06) | `js/core/swingBias.js`, `/api/core/swing-bias` | nothing yet (new: the primary-direction layer LAYER_INTERFACES.md marks as not built) | Frozen prior weights, no forward record. Next: midnight issue + immutable ledger; macro momentum and policy-gap studies to measure the weights; Desk Terminal preview panel |
 | `term-premium` | 3 | Term premium | /api/term-premium |
 | `leading-indicators` | 3 | Leading indicators (OECD) | /api/leading-indicators |
 | `commodity-fx` | 3 | Commodity currencies | /api/commodity-fx |
