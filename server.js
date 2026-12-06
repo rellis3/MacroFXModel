@@ -9113,7 +9113,7 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
 });
 // GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory
 // reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
-_mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
+async function _taylorBoardBuild() {
   const TR = await import('./js/taylorRuleCore.js');
   const rd = async e => { try { return await _coreElRead(kv, e, { kvSafe: true }); } catch { return null; } };   // core read (js/core/econLevels.js); bad JSON is null, as before
   const [cpiStore, labourStore, pr] = await Promise.all([rd('cpi'), rd('labor'), _policyRatesNow().catch(() => ({ rates: {} }))]);
@@ -9128,7 +9128,8 @@ _mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
   } catch (e) { console.warn('[taylor-board] core cb-pricing:', e.message); }
   const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
   return { ok: board.covered > 0, fetchedAt: new Date().toISOString(), cpiAt: cpiStore?.generatedAt ?? null, labourAt: labourStore?.generatedAt ?? null, ...board };
-});
+}
+_mbRoute('/api/taylor-board', 'taylorboard', 0.5, _taylorBoardBuild);   // named so the swing-bias core (layer 4) reads it in process
 // GET /api/autocorrelation: how much memory each market's daily moves carry (js/autocorr.js; owner, 2026-11-04). Return
 // autocorrelation at 1-10 days with robust errors, variance ratios at 5 and 20 days, volatility clustering, both halves,
 // corrected across markets (BH 10%), in-sample to the lockbox. DESCRIPTION, NOT A SIGNAL: never in the Desk Pack.
@@ -22569,6 +22570,24 @@ async function _coreVfStore() {
   return body;
 }
 app.get('/api/core/vol-forecast', _coreStoreRoute(_coreVfStore));
+// ── layer 4: swing bias (js/core/swingBias.js), the layered currency-strength ranking for swing trades. SHADOW: frozen prior weights, no forward record yet,
+// nothing reads it to make a call. Reads layers 1-3 in process (rule 4: functions, not self-fetch): fundamental-core, cb-pricing, the Taylor board, the factor
+// scorecard (its own 15-minute cache), COT, risk state and the vol-forecast ladder. 5-minute cache; a failed input is left out (the engine reports it missing).
+let _coreSwingSc = { at: 0, body: null };
+async function _coreSwingStore() {
+  if (_coreSwingSc.body && Date.now() - _coreSwingSc.at < 5 * 60_000) return _coreSwingSc.body;
+  const SB = await import('./js/core/swingBias.js'), safe = p => p.catch(e => { console.warn('[swing-bias] input:', e.message); return null; });
+  const factorsP = (async () => {
+    if (!_fxfCache.data || Date.now() - _fxfCache.at > 15 * 60_000) _fxfCache = { at: Date.now(), data: await _fxFactorsBuild() };
+    return _fxfCache.data;
+  })();
+  const [fundamental, cbPricing, taylor, factors, cot, riskState, vol] = await Promise.all([safe(_coreFundStore()), safe(_coreCbpStore()),
+    safe(_mbCached('taylorboard', 0.5, _taylorBoardBuild)), safe(factorsP), safe(_coreCotStore()), safe(_coreRiskStore()), safe(_coreVfStore())]);
+  const body = SB.coreStore({ fundamental, cbPricing, taylor, factors, cot, riskState, vol }, Date.now());
+  _coreSwingSc = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/swing-bias', _coreStoreRoute(_coreSwingStore));
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));

@@ -59,6 +59,13 @@ th{font-weight:500;color:var(--mute)}td.n{text-align:right;font-variant-numeric:
 .clock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
 .clock div{background:var(--plane);padding:10px}.clock b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .crumb{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}.crumb a{color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+.live{margin:14px 0 4px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.rank{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px;padding:2px 0}.rank .wtrack{height:14px}
+.rank .tag{font-size:12px;color:var(--mute)}.book{font-size:14px}.book button{font:inherit;min-height:40px;padding:0 12px;margin:0 6px 6px 0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.book button.L{border-left:4px solid var(--up)}.book button.S{border-left:4px solid var(--dn)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}.pick select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.warnl{color:var(--dn);font-size:14px}
+@media(max-width:980px){.live{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 @media(max-width:980px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.arrow{grid-column:1/-1;transform:rotate(90deg);padding:4px}.dec{grid-column:1/-1}
 .col{border:0;border-bottom:2px solid var(--bg)}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -73,8 +80,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band">
 <h1>How each asset's swing bias is decided</h1>
 <p>Slow data sets the direction, faster data adjusts it, and the fastest layers only change size, exits and entry timing. Each input's push is its weight times its reading. They add up to one score, which then has to pass the gates before a trade is issued at midnight London.</p>
-<p class="mute sm">Readings are sample values for one imagined day, chosen to show the mechanics. Weights are starting priors, to be replaced by weights measured on held-out data. Evidence labels come from the repo's research register.</p>
+<p class="mute sm" id="mode">The FX tab reads the live engine on the core (<code>/api/core/swing-bias</code>, shadow). Gold, Nasdaq and DAX are still sample values: their inputs are not on the core yet. Weights are frozen priors until measured on held-out data. Evidence labels come from the research register.</p>
 <div class="tabs" role="tablist" id="tabs"></div>
+<div id="live" class="live" hidden></div>
 <div class="chain" id="chain"></div>
 <div class="detail" id="detail" aria-live="polite">Select any input to see what it measures, where it comes from in the core, and what our tests found.</div>
 <div class="pipe" id="pipe"></div>
@@ -100,7 +108,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h2 style="margin-top:28px">Exit rules</h2>
 <table class="stack"><thead><tr><th>Rule</th><th>Fires when</th></tr></thead><tbody>
 <tr><td>Invalidation</td><td>Price goes k × forecast daily σ against the trade. Set at entry, never widened.</td></tr>
-<tr><td>Bias fades</td><td>Score falls back inside the exit band (±0.10). Entry needs ±0.25, so the bias doesn't flip on noise.</td></tr>
+<tr><td>Bias fades</td><td>Score falls back inside the exit band. Live FX: enter at ±0.50, exit inside ±0.20 (samples: ±0.25 / ±0.10), so the bias doesn't flip on noise.</td></tr>
 <tr><td>Rank lost</td><td>FX only: the currency leaves the top or bottom group of the ranking.</td></tr>
 <tr><td>Time stop</td><td>The horizon the weights were measured on runs out (20 sessions).</td></tr>
 <tr><td>Event review</td><td>A tier-1 release or CB decision in this market: recompute the affected layers. Review, not an automatic exit.</td></tr>
@@ -113,7 +121,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h2 id="tblTitle">Every input</h2>
 <div class="legend" id="legend"></div>
 <div class="scroll"><table class="stack" id="tbl"></table></div>
-<p class="note">Weights shown are starting priors per 20-session horizon: structural 0.30, monetary 0.25, policy gap 0.20, news 0.15, risk 0.10, split within each layer. They are fitted later from held-out rank correlations, shrunk toward equal, with fast layers stripped of what slow layers already say.</p>
+<p class="note">Weights shown are starting priors per 20-session horizon: structural 0.30, monetary 0.25, policy gap 0.20, news 0.15, split equally within each layer and renormalised when an input is missing (live FX: positioning, risk and price carry no direction weight). They are fitted later from held-out rank correlations, shrunk toward equal, with fast layers stripped of what slow layers already say.</p>
 </section>
 
 <script>
@@ -191,50 +199,89 @@ dax:{name:'DAX',how:'The DAX is export-heavy: euro-area growth, China demand, EC
  ['R','Vol forecast','volForecast core',0,0,'V','Sets stop and size.'],
  ['T','Structure / acceptance','intradayLevels',0,0,'X','Entry timing only.']],
  gates:{rank:'Own model vs long-only',evt:'German Ifo tomorrow 09:00'}}};
-const ENTER=.25,EXIT=.10,DOM=.55;
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f2=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
-let cur='gbpusd',sel=null;
-function score(a){return a.inputs.reduce((s,r)=>s+r[3]*r[4],0)}
-function decide(a){const s=score(a),cov=1,g=a.gates;
- const dir=s>=ENTER?'LONG':s<=-ENTER?'SHORT':'NO VIEW';
+for(const k of Object.keys(A)){A[k].sample=true;A[k].bands={enter:.25,exit:.10}}
+A.gbpusd.name='GBP/USD (sample)';A.gbpusd.hidden=true;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2),fin=Number.isFinite;
+const push=r=>r[7]!=null?r[7]:r[3]*r[4];
+let cur='gold',sel=null,LIVE=null,pair=null,liveErr=null;
+// ── live FX: one pair from /api/core/swing-bias, mapped onto the same rows as the samples ──
+function liveModel(){const d=LIVE.data,p=d.pairs[pair],b=p.base,q=p.quote,cb=d.currencies[b],cq=d.currencies[q];
+ const wL=Object.fromEntries(d.layers.map(l=>[l.id,l.w])),wTot=d.layers.reduce((s,l)=>s+l.w,0),nIn=id=>d.inputs.filter(i=>i.layer===id&&i.weighted).length;
+ const leg=(c,x,i)=>`${c}: ${x.raw==null?'not held':x.raw+(i.unit?' '+i.unit:'')}${x.z==null?'':' (z '+f2(x.z)+')'}${x.asOf?' · as of '+String(x.asOf).slice(0,10):''}`;
+ const rows=d.inputs.map(i=>{const xb=cb.inputs[i.key],xq=cq.inputs[i.key],gap=fin(xb.z)&&fin(xq.z)?xb.z-xq.z:0,w=i.weighted?wL[i.layer]/nIn(i.layer)/wTot:0;
+  return [i.layer,i.label,i.source,w,gap,i.evidence,`${i.what} ${leg(b,xb,i)} · ${leg(q,xq,i)}.`,i.weighted?(p.contribs[i.key]??0):0]});
+ const dc=p.decision;
+ rows.push(['R','Vol forecast','/api/core/vol-forecast',0,0,'V',`Daily σ ${dc.sigmaDailyPct??'—'}% for ${pair}; stop ${d.rules.stopK} × σ = ${dc.stopPct??'—'}%. Sets the stop and the size.`,0]);
+ const sm=Math.max(1,Math.abs(p.score??0)+.25,...(()=>{let r=0;return rows.filter(x=>x[3]>0).map(x=>Math.abs(r+=push(x))+.1)})());
+ return {name:`${b}/${q}`,live:true,how:`Live, shadow. Pair = ${b} strength minus ${q} strength, each input ranked across the eight currencies. ${b} ranks ${cb.rank??'— (thin data)'}, ${q} ranks ${cq.rank??'— (thin data)'}.`,
+  inputs:rows,bands:{enter:d.rules.enter,exit:d.rules.exit,dom:sm},dec:dc,score:p.score??0,coverage:p.coverage}}
+function model(){return cur==='fx'&&LIVE?liveModel():A[cur]}
+function score(a){return a.live?a.score:a.inputs.reduce((s,r)=>s+push(r),0)}
+function decide(a){const s=score(a),g=a.gates;
+ if(a.live){const dc=a.dec;return {s,dir:dc.call,size:dc.call==='NO VIEW'?'—':`notional ${dc.notionalPctOfEquity??'—'}% of equity (${dc.sizeMult<1?dc.sizeMult+' × ':''}0.5% risk to the stop)`}}
+ const dir=s>=a.bands.enter?'LONG':s<=-a.bands.enter?'SHORT':'NO VIEW';
  const crowd=a.inputs.find(r=>r[0]==='C'&&r[3]===0&&Math.abs(r[4])>=.8);
- const size=dir==='NO VIEW'?'—':(g.shadow?'shadow only':crowd?'0.7 × base risk':'base risk');
- return {s,dir,size,cov,crowd}}
-function tabs(){$('tabs').innerHTML=Object.entries(A).map(([k,a])=>`<button role="tab" id="t-${k}" aria-selected="${k===cur}" data-k="${k}">${esc(a.name)}</button>`).join('')}
-function chain(){const a=A[cur],d=decide(a);
+ return {s,dir,size:dir==='NO VIEW'?'—':(g.shadow?'shadow only':crowd?'0.7 × base risk':'base risk')}}
+function tabs(){const ks=[...(LIVE?['fx']:[]),...Object.keys(A).filter(k=>!(A[k].hidden&&LIVE))];
+ $('tabs').innerHTML=ks.map(k=>`<button role="tab" id="t-${k}" aria-selected="${k===cur}" data-k="${k}">${k==='fx'?'FX: live (shadow)':esc(A[k].name)+(A[k].sample&&k!=='gbpusd'?' · sample':'')}</button>`).join('')}
+function live(){const el=$('live');if(cur!=='fx'||!LIVE){el.hidden=true;return}el.hidden=false;const d=LIVE.data,X=v=>50+Math.max(-1,Math.min(1,v/1.2))*50;
+ const ranked=[...d.ranking,...(d.unranked||[])];
+ const rows=ranked.map(c=>{const x=d.currencies[c],s=x.score??0,l=Math.min(50,X(s)),w=Math.abs(X(s)-50);
+  return `<div class="rank"><b>${c}</b><div class="wtrack"><i class="zero"></i><i class="b ${s>=0?'up':'dn'}" style="left:${l}%;width:${w}%"></i></div><span class="n">${x.score==null?'—':f2(x.score)}${x.rank?'':' <span class="tag">thin</span>'}</span></div>`}).join('');
+ const book=d.book.length?d.book.map(b=>`<button class="${b.call==='LONG'?'L':'S'}" data-p="${b.pair}">${b.call==='LONG'?'Long':'Short'} ${b.pair.slice(0,3)}/${b.pair.slice(3)} · ${f2(b.score)}</button>`).join(''):'<p>No pair passes every gate: no view today.</p>';
+ const opts=Object.keys(d.pairs).map(k=>`<option value="${k}"${k===pair?' selected':''}>${k.slice(0,3)}/${k.slice(3)} · ${f2(d.pairs[k].score??0)} · ${d.pairs[k].decision.call}</option>`).join('');
+ el.innerHTML=`<div><h2 style="font-size:19px">Currency strength ranking</h2><p class="mute sm">Composite of every weighted input, ranked across the eight. Built ${esc(String(LIVE.builtAt).slice(0,16).replace('T',' '))} UTC · newest input ${esc(String(LIVE.asOf??'').slice(0,10))} · risk state ${esc(d.riskState.direction??'—')}.</p>${rows}${LIVE.stale?`<p class="warnl">Stale input: ${esc(LIVE.staleWhy)}</p>`:''}</div>
+ <div><h2 style="font-size:19px">Shadow book</h2><p class="mute sm">Top-${d.rules.rankTop} vs bottom-${d.rules.rankTop} currencies, beyond ±${d.rules.enter}, coverage ≥ ${d.rules.minCoverage}. Not traded, no record kept yet.</p><div class="book" id="book">${book}</div>
+ <div class="pick"><label for="pairSel">Show pair</label><select id="pairSel">${opts}</select></div></div>`}
+function chain(){const a=model(),d=decide(a);
  const cols=LAYERS.map(L=>{const rs=a.inputs.map((r,i)=>[r,i]).filter(([r])=>r[0]===L.id);
-  return `<div class="col"><h3>${L.name}</h3><div class="clk">${L.clk}</div>${rs.map(([r,i])=>{const c=r[3]*r[4],cls=r[3]===0?'mod':c>0.005?'up':c<-0.005?'dn':'';
-   return `<button class="chip ${cls}" data-i="${i}" aria-pressed="${sel===i}"><b>${esc(r[1])}</b><span>${r[3]===0?'modifier':'push '+f2(c)}</span></button>`}).join('')}<div class="role">${L.role}</div></div>`}).join('');
+  return `<div class="col"><h3>${L.name}</h3><div class="clk">${L.clk}</div>${rs.map(([r,i])=>{const c=push(r),cls=r[3]===0?'mod':c>0.005?'up':c<-0.005?'dn':'';
+   return `<button class="chip ${cls}" data-i="${i}" aria-pressed="${sel===i}"><b>${esc(r[1])}</b><span>${r[3]===0?(a.live&&r[4]?'gap '+f2(r[4])+' · no weight':'modifier'):'push '+f2(c)}</span></button>`}).join('')}<div class="role">${esc(a.live?(LIVE.data.layers.find(x=>x.id===L.id)||{}).role||L.role:L.role)}</div></div>`}).join('');
  const arrow=`<div class="arrow" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 16h20M18 9l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></div>`;
- $('chain').innerHTML=cols+arrow+`<div class="dec"><div class="k">${esc(a.name)} · issued 00:00</div><div class="v">${d.dir}</div><div class="k">Score ${f2(d.s)} (enter at ±${ENTER})</div><ul><li>Size: ${esc(d.size)}</li><li>Stop: k × forecast σ</li><li>Hold up to 20 sessions</li></ul></div>`;}
-function pipe(){const a=A[cur],d=decide(a),g=a.gates,pass=d.dir!=='NO VIEW';
- const steps=[
+ const stop=a.live?`Stop: ${a.dec.stopPct??'—'}% (${LIVE.data.rules.stopK} × σ)`:'Stop: k × forecast σ';
+ $('chain').innerHTML=cols+arrow+`<div class="dec"><div class="k">${esc(a.name)} · ${a.live?'live, shadow':'sample'}</div><div class="v">${d.dir}</div><div class="k">Score ${f2(d.s)} (enter at ±${a.bands.enter})</div><ul><li>Size: ${esc(d.size)}</li><li>${esc(stop)}</li><li>Hold up to 20 sessions</li></ul></div>`;}
+function pipe(){const a=model(),d=decide(a),pass=d.dir!=='NO VIEW';let steps;
+ if(a.live){const g=a.dec.gates||{},r=a.dec.reasons||[],pick=re=>r.find(x=>re.test(x));
+  steps=[['Combine','Layer priors × cross-sectional z, renormalised over what is present.',`Score ${f2(d.s)}`,'pass'],
+   ['Band',`Enter beyond ±${a.bands.enter}, exit inside ±${a.bands.exit}.`,g.band?'Outside the band':(pick(/band/)||'Inside the band'),g.band?'pass':'fail'],
+   ['Rank','Only top-2 against bottom-2 currencies.',g.rank?'Top vs bottom pair':(pick(/top-/)||'Not a top vs bottom pair'),g.rank?'pass':'fail'],
+   ['Coverage','At least 70% of the direction weight on both legs.',`${Math.round((a.coverage??0)*100)}% present`,g.coverage?'pass':'fail'],
+   ['Event','Tier-1 event within 24h: half size or wait.','Not built yet (next step)',''],
+   ['Evidence','Full size only for inputs with a forward record.','All weights are priors: shadow only','fail'],
+   ['Size','0.5% risk ÷ stop, × crowd modifier.',a.dec.crowd?`${d.size}; ${a.dec.crowd}`:d.size,pass?'pass':'']];}
+ else{const g=a.gates;steps=[
   ['Combine','Weighted sum of every input, fast layers stripped of what slow ones already say.',`Score ${f2(d.s)}`,'pass'],
-  ['Band','Enter beyond ±0.25, exit inside ±0.10.',pass?'Outside the band':'Inside the band: no view',pass?'pass':'fail'],
+  ['Band',`Enter beyond ±${a.bands.enter}, exit inside ±${a.bands.exit}.`,pass?'Outside the band':'Inside the band: no view',pass?'pass':'fail'],
   ['Rank',cur==='gbpusd'?'Trade only top vs bottom currencies.':'Index and gold: against long-only drift.',g.rank,cur==='gbpusd'?'fail':'pass'],
   ['Coverage','At least 70% of the weight present and fresh.','Pass (sample)','pass'],
   ['Event','Tier-1 event within 24h: half size or wait.',g.evt,/No tier-1/.test(g.evt)?'pass':'fail'],
   ['Evidence','Full size only for inputs with a forward record.',g.shadow?g.shadow:'Untested inputs: shadow weights',g.shadow?'fail':''],
-  ['Size','Risk ÷ (k × σ forecast), × crowd modifier, netted per currency.',d.size,pass?'pass':'']];
+  ['Size','Risk ÷ (k × σ forecast), × crowd modifier, netted per currency.',d.size,pass?'pass':'']];}
  $('pipe').innerHTML=steps.map(s=>`<div class="step ${s[3]}"><h4>${s[0]}</h4><p>${s[1]}</p><div class="res">${esc(s[2])}</div></div>`).join('')}
-function wf(){const a=A[cur],s=score(a),X=v=>50+v/DOM*50;let run=0;
+function wf(){const a=model(),s=score(a),D=a.bands.dom||.55,E=a.bands.enter,X=v=>50+Math.max(-1,Math.min(1,v/D))*50;let run=0;
  $('wfTitle').textContent=`Impact chart: ${a.name}`;
- const rows=a.inputs.filter(r=>r[3]>0).map(r=>{const c=r[3]*r[4],l=Math.min(X(run),X(run+c)),w=Math.abs(X(run+c)-X(run));run+=c;
-  return `<div class="wrow"><span>${esc(r[1])}</span><div class="wtrack"><i class="band" style="left:${X(-ENTER)}%;width:${X(ENTER)-X(-ENTER)}%"></i><i class="zero"></i><i class="b ${c>=0?'up':'dn'}" style="left:${l}%;width:${Math.max(w,.4)}%"></i></div><span class="n">${f2(c)}</span></div>`}).join('');
- const t=Math.max(-DOM,Math.min(DOM,s));
- $('wf').innerHTML=`<p class="sm">${esc(a.how)}</p>`+rows+`<div class="wrow total"><span>Score</span><div class="wtrack"><i class="band" style="left:${X(-ENTER)}%;width:${X(ENTER)-X(-ENTER)}%"></i><i class="zero"></i><i class="b ${s>=0?'up':'dn'}" style="left:${Math.min(50,X(t))}%;width:${Math.abs(X(t)-50)}%"></i></div><span class="n">${f2(s)}</span></div>`}
-function tbl(){const a=A[cur];$('tblTitle').textContent=`Every input: ${a.name}`;
+ const band=`<i class="band" style="left:${X(-E)}%;width:${X(E)-X(-E)}%"></i><i class="zero"></i>`;
+ const rows=a.inputs.filter(r=>r[3]>0).map(r=>{const c=push(r),l=Math.min(X(run),X(run+c)),w=Math.abs(X(run+c)-X(run));run+=c;
+  return `<div class="wrow"><span>${esc(r[1])}</span><div class="wtrack">${band}<i class="b ${c>=0?'up':'dn'}" style="left:${l}%;width:${Math.max(w,.4)}%"></i></div><span class="n">${f2(c)}</span></div>`}).join('');
+ $('wf').innerHTML=`<p class="sm">${esc(a.how)}</p>`+rows+`<div class="wrow total"><span>Score</span><div class="wtrack">${band}<i class="b ${s>=0?'up':'dn'}" style="left:${Math.min(50,X(s))}%;width:${Math.abs(X(s)-50)}%"></i></div><span class="n">${f2(s)}</span></div>`}
+function tbl(){const a=model();$('tblTitle').textContent=`Every input: ${a.name}`;
  $('legend').innerHTML=Object.entries(EV).map(([k,v])=>`<span><span class="ev ${k}">${k}</span> ${v}</span>`).join('');
- $('tbl').innerHTML=`<thead><tr><th>Layer</th><th>Input</th><th>Source</th><th>Weight</th><th>Sample reading</th><th>Evidence</th></tr></thead><tbody>`+
- a.inputs.map(r=>`<tr><td>${esc(LAYERS.find(L=>L.id===r[0]).name)}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${r[3]?r[3].toFixed(2):'modifier'}</td><td class="n">${r[3]||r[4]?f2(r[4]):'—'}</td><td><span class="ev ${r[5]}" title="${esc(EV[r[5]])}">${r[5]}</span></td></tr>`).join('')+'</tbody>'}
-function detail(){const a=A[cur];if(sel==null){$('detail').textContent='Select any input to see what it measures, where it comes from in the core, and what our tests found.';return}
- const r=a.inputs[sel];$('detail').innerHTML=`<b>${esc(r[1])}</b> · ${esc(r[2])} · <span class="ev ${r[5]}">${esc(EV[r[5]])}</span><br>${esc(r[6])}`}
-function all(){tabs();chain();pipe();wf();tbl();detail()}
+ $('tbl').innerHTML=`<thead><tr><th>Layer</th><th>Input</th><th>Source</th><th>Weight</th><th>${a.live?'Gap (base − quote, z)':'Sample reading'}</th><th>Push</th><th>Evidence</th></tr></thead><tbody>`+
+ a.inputs.map(r=>`<tr><td>${esc(LAYERS.find(L=>L.id===r[0]).name)}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${r[3]?r[3].toFixed(3):'no weight'}</td><td class="n">${r[3]||r[4]?f2(r[4]):'—'}</td><td class="n">${r[3]?f2(push(r)):'—'}</td><td><span class="ev ${r[5]}" title="${esc(EV[r[5]])}">${r[5]}</span></td></tr>`).join('')+'</tbody>'}
+function detail(){const a=model();if(sel==null){$('detail').textContent='Select any input to see what it measures, where it comes from in the core, and what our tests found.';return}
+ const r=a.inputs[sel];if(!r){sel=null;return detail()}$('detail').innerHTML=`<b>${esc(r[1])}</b> · ${esc(r[2])} · <span class="ev ${r[5]}">${esc(EV[r[5]])}</span><br>${esc(r[6])}`}
+function all(){tabs();live();chain();pipe();wf();tbl();detail()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;sel=null;all();$('t-'+cur).focus()});
-$('tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ks=Object.keys(A),i=ks.indexOf(cur);cur=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];sel=null;all();$('t-'+cur).focus()});
+$('tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ks=[...$('tabs').querySelectorAll('button')].map(b=>b.dataset.k),i=ks.indexOf(cur);cur=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];sel=null;all();$('t-'+cur).focus()});
 $('chain').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const i=+c.dataset.i;sel=sel===i?null:i;chain();detail()});
+$('live').addEventListener('click',e=>{const b=e.target.closest('#book button');if(!b)return;pair=b.dataset.p;sel=null;all()});
+$('live').addEventListener('change',e=>{if(e.target.id!=='pairSel')return;pair=e.target.value;sel=null;all();$('pairSel').focus()});
 all();
+fetch('/api/core/swing-bias',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(j=>{
+ if(!j||!j.ok||!j.data||!j.data.pairs)throw new Error(j&&j.staleWhy||'the engine returned no data');
+ LIVE=j;const ps=Object.values(j.data.pairs);pair=(j.data.book[0]&&j.data.book[0].pair)||ps.sort((a,b)=>Math.abs(b.score??0)-Math.abs(a.score??0))[0].pair;cur='fx';sel=null;all();
+}).catch(e=>{liveErr=e.message;cur='gbpusd';A.gbpusd.hidden=false;$('mode').textContent=`Live engine not reachable here (${e.message}), so every tab shows sample values. On the site, the FX tab reads /api/core/swing-bias. Weights are frozen priors; evidence labels come from the research register.`;all()});
 }
 </script>
 </body>
