@@ -7,7 +7,7 @@ Branch `ccr-3797e99a-x2xnyh`. Ledger ids: `macro-input-horizon-map` (grid), `mac
 
 - **No cell passes Holm.** 30 cells: 5 inputs × 6 horizons, thresholds fitted on 2016-22 and scored once on 2023-01 → 2026-08-21.
 - 27 cells are UNDERPOWERED, meaning they could not have shown a 0.05 edge.
-- 2 cells are NULL, and both are the slow side (S63) at 1-2 days.
+- 2 cells are NULL: the slow side (S63) and the carry level (L), both at 1 day.
 - **One cell passes all five registered gates but fails Holm:** the 5-day 2y yield-gap change, at its extremes (|z| >= 1.5), held 3 days. It earns +0.131 per trade net [+0.016, +0.247]. Its p is 0.011, against a Holm threshold of 0.0017. So it is CONTEXT.
 
 ## Scored cells (OOS, net per trade in sigma*sqrt(h))
