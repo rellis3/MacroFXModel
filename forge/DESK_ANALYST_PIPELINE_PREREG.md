@@ -425,6 +425,26 @@ the Head's (`voice.derivedChanged`).
 
 **A24 amendment (same day, before any run under A24).** A check on the real packs showed 114 of 134 feeds changed between 30 Nov and 1 Dec (every market-priced feed changes each session), so the cited `cb-expectations` and `global-read` would have passed. Only news feeds count (`EVENT_FEEDS` in `js/deskStability.js`: central-bank decisions, statements and speeches, policy rates, data releases, the COT); 11 of them changed 30 Nov to 1 Dec, and both 1 Dec flips (GBP, CHF) would have been held.
 
+### A25 — 2026-12-06 — PRE-RESULTS — the core fundamental pillars join the anchor (owner: "layered")
+
+**Why.** The desk-anchor test (forge/DESK_ANCHOR_COMPOSITE_PREREG.md) cannot decide factors against pillars for 600 to 900
+forward days. The owner chose its layered arm c as a judgement call (2026-12-06), and the rule "add pillars, keep factors".
+
+**Change.** After A24 step 1 (`anchorToFactors`, unchanged), `anchorToPillars` (js/deskVoice.js) runs on the same book: a currency
+bias against the core fundamental pillars' clear direction (`/api/core/fundamental-core` composite, |c| >= 0.15, the core's
+`CORE_DEADBAND`) whose why names no pillar overruled (rates, policy, inflation, growth, labour, jobs, demand, external,
+fundamentals, with an overrule word) is set to 0. It is skipped when the factor composite clearly disagrees with the pillars
+(|z| >= 0.5 on the other side: arm c's factor veto). A bias already at 0 is left alone. The pillars are read in process at the
+run; if they fail, the step does nothing. The book records `voice.anchoredPillars` and each zeroed currency's `anchoredPillars`.
+`head_of_desk.md` item 6 says so. `rolesHash` changes.
+
+**Dry run (2026-12-06, Friday 4 Dec's published book, today's pillars and factors).** Zeroed none: the two biases against clear
+pillars (JPY -1 vs +0.18, CAD -1 vs +0.22) both name a pillar word with "overruled" in their why. The text test is as lenient as
+A24's factor test; it is the same design on purpose.
+
+**Unchanged.** A24 steps 1 to 3, the scoring, the arms, the single-prompt control (no anchor) and the judgement date. H2 rows are
+not pooled across 2026-12-07.
+
 ---
 
 ## RESULTS — not run

@@ -266,3 +266,7 @@ Implementation notes for the history run (2026-12-03). None changes a rule above
 
 History part (descriptive) run 2026-12-03: `analysis/output/desk-anchor-composite/RESULTS.md`. Verdict for the
 history cells: CONTEXT. The six scored cells (b − a, c − a) are forward only and not yet read.
+
+**2026-12-06 (owner, judgement call, not a verdict):** the desk run's anchor becomes layered from 2026-12-07 (forge/DESK_ANALYST_PIPELINE_PREREG.md
+A25: pillars added beside the factor check, factors veto). The test itself is unchanged: arms a, b and c are scored as registered; the Head
+reference arm is now anchored to both, so it stays description only.

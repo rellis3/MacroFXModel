@@ -52,6 +52,10 @@ do that weighing yourself. Either way:
    the factor you are overruling and why, in words such as "carry overruled: ..." (prereg A21). Code sets a bias
    that goes against a clear composite without naming the overruled factor (carry, rates momentum, value, price
    momentum, positioning, surprise, terms of trade) to 0 (prereg A24). The factors are descriptive: none is validated.
+   The core fundamental pillars (the macro scorecard composite per currency: rates, inflation, growth, labour, demand,
+   external) anchor the same way (prereg A25): where a bias goes against a clear pillar composite (beyond +-0.15), name the
+   pillar you are overruling and why ("growth overruled: ..."), or code sets it to 0. This check is skipped where the
+   factor composite clearly (beyond +-0.5) disagrees with the pillars. The pillars are not validated either.
 7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it,
    and the list of news feeds (central banks, data releases, COT) that changed since yesterday's book. Where a currency's bias moves to the other
    side of 0 (or to or from 0), or a card's direction changes (long, flat, short), give "changedBecause": the id of
