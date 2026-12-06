@@ -3388,7 +3388,7 @@ export const DERIVED = {
     {
      "file": "release-reaction.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-05",
      "hub": [
       "live"
      ]
@@ -5803,7 +5803,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 276,
+ "rootPageCount": 265,
  "packFeeds": 115,
- "generatedAt": "2026-12-05"
+ "generatedAt": "2026-12-06"
 };
