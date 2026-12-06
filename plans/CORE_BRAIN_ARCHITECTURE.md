@@ -8,6 +8,74 @@
 - **Guard:** `js/core/registry.test.mjs`. It fails if a core module or route is unregistered, or if a dataset is missing from the tracker below.
 - **Migration check page:** `core-brain.html`.
 
+## What exists now (2026-12-05): read this section first
+
+The owner's goal: one service per data feed, every reader using it, nothing pulled twice or stored twice, a smaller repo.
+This section is the current state. The sections below it are the build history from 2 to 5 December.
+The feed review it is based on, and the dated progress log, are in `plans/DATA_REVIEW.md`.
+
+### Layer 0: one service per outside source (all in `js/core/`)
+
+Every outside fetch goes through one of these. A new reader uses the service; it never builds its own URL and `fetch`.
+
+| Service | Sources | Readers moved onto it | Proof (production unless stated) |
+|---|---|---|---|
+| `pull.js` | (the one download routine under every service) | shares identical requests in flight; caches only where asked; error carries `.status` | unit tests |
+| `oanda.js` | OANDA candles, pricing, order/position books, instruments | about 60 server.js sites and 15 modules | 7 price and 6 bias routes byte-identical; 240 pulls, 0 failed |
+| `officialStats.js` | MoF Japan, Bundesbank, BoE IADB, BoC Valet, RBA, ECB, SNB, RBNZ (Riksbank and Norges allowed) | yieldFeeds, intlYields, yield2y, flowChainSources, paperBoardsRoutes, macroCapture, boeSeries, marketHistory, server.js | 9 of 9 yield and rate routes identical; old vs new code 20 of 20 identical. MoF history file: one pull per 6 h instead of 8 |
+| `calendarSources.js` | ForexFactory week file, Nasdaq economic and earnings lists, Finnhub economic and earnings | econCalendar.js and 9 server.js sites | calendar-feed, earnings-ahead and earnings-reported identical; the other two differ only by a newly published forecast |
+| `yahoo.js` | Yahoo chart API | 13 readers in 9 files | old vs new identical; stress-shadow and yield-shape-regime identical |
+| `fred.js` | FRED API and fredgraph CSV | every server and module FRED read | 11 routes identical (4 Dec); the last 3 direct calls moved 5 Dec |
+
+Still on their own fetch, on purpose:
+- `_worker.js`: the Signal Copier's `/api/quote` path. Never touched.
+- The BoE curve zip files: a conditional download.
+- The Yahoo crumb endpoints and the news RSS feeds.
+- Each central bank's statement and speech fetcher: one per bank, as designed.
+- Treasury, CFTC, BIS, NY Fed and TGA: hosts are shared but every reader asks a different question, so no data is pulled twice.
+
+### One source per number (decisions)
+
+- **CB pricing:** every reader except Bias V1 uses the core store's meeting-by-meeting 3/6/12-month figures (`/api/core/cb-pricing`).
+  `/api/cb-expectations` serves them from 2026-12-05 (owner: "core for all but bias"). Bias V1 reads the raw futures
+  store and is frozen. Whether V1 stays at all is an open question (owner: "V1 bias isn't great").
+- **2y yields:** already one source. The core 2y store (`yield2y_daily_v1`, official sources) is read by global-yields
+  (Desk Pack), Helix and Bias V1.
+  - The pair page's "2y spread z" is the YieldSpread bot's own signal, a different measure, and stays.
+- **COT:** two read paths over identical numbers (24 of 24 checked 4 Dec).
+- **Prices:** all through `oanda.js`; the four places read different bars on purpose (daily, H4, 5-minute, the session
+  open), not different sources.
+
+### Layers 1 to 6
+
+Unchanged in meaning; see the layer table below. The datasets and their status are in `js/core/registry.js`
+(`/api/core/registry`).
+
+The shadow-compare build is finished for 14 datasets: their compare code was deleted on 2026-12-05 (1,404 lines). Three
+still compare until they are adopted: event-calendar, session-refs and release-outcomes.
+
+### Removed (2026-12-05)
+
+- Bias Engine V2 compute (off since 4 Dec).
+- The compare machinery of the 14 adopted datasets.
+- Dead declarations and unused imports in server.js.
+- In progress, owner-approved: the switched-off systems (Atlas, Fib, Motif, VuManChu, AnalogML, Trade Decision Engine,
+  cog-standalone, QMR monitors, levelsV2 alerts, OI-Conf, GlobalLiquidity), done on branch `cleanup/delete-off-systems`.
+
+### Considered and not built
+
+- **A per-pair API.** The terminal already loads each route once per page visit and picks every pair out of it, so a
+  pair route would add fetches and code. The real per-pair problem was the different sources, settled above.
+
+### Rules for new code
+
+1. **Outside data:** comes in through a `js/core` service. If the source has none, add its address to the right service
+   (or a new small one on `pull.js`).
+2. **New routes:** registered on the core (the route guard enforces it).
+3. **Moving a reader:** prove its numbers identical on production before and after. Never change a reader's meaning on
+   the way.
+4. **No meta layers:** no new registries, compares or shadows unless they remove more code than they add.
+
 ## Why
 
 The terminal is a flat fan of about 15 engines. Each reads the raw stores on its own, and the same number is calculated several ways. For example, central-bank pricing is calculated 5 or 6 ways, and on 2026-12-02 they disagreed by up to 21bp. Pages, the desk run, Helix and Jarvis can therefore say different things.
