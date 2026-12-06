@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" width="1200" height="1120" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <title>Core Brain: the layers (2026-12-03)</title>
+  <title>Core Brain: the layers (2026-12-06)</title>
   <rect width="1200" height="1120" fill="#0b1220"/>
   <text x="40" y="44" fill="#e2e8f0" font-size="24" font-weight="700">Core Brain: the layers</text>
-  <text x="40" y="68" fill="#94a3b8" font-size="13">2026-12-03 · [R] rebuilt on the core: clean, one number per thing, impossible values withheld · [W] wrapped like for like: maths unchanged, quality checked on every answer, never withheld · ✗ down</text>
+  <text x="40" y="68" fill="#94a3b8" font-size="13">2026-12-06 · [R] rebuilt on the core: clean, one number per thing, impossible values withheld · [W] wrapped like for like: maths unchanged, quality checked on every answer, never withheld · ✗ down</text>
 
   <!-- layer bands: x=40 w=860 ; right column = cross-cutting -->
   <g font-size="13" fill="#e2e8f0">
@@ -22,7 +22,7 @@
     <rect x="40" y="290" width="860" height="84" rx="8" fill="#1e293b" stroke="#fb923c"/>
     <text x="56" y="314" font-size="15" font-weight="700" fill="#fdba74">4 · DECISION RULES</text>
     <text x="56" y="336">[W] bias-engine (V1) · [W] bias-engine-v2 · [W] range-calls</text>
-    <text x="56" y="356" fill="#94a3b8">V1 / V2 inputs frozen by owner rule: wrapped, never rewired</text>
+    <text x="56" y="356" fill="#94a3b8">V1 / V2 inputs frozen by owner rule: wrapped, never rewired · core risk score R recorded beside V1 (shadow, from 7 Dec)</text>
 
     <!-- L3 -->
     <rect x="40" y="390" width="860" height="200" rx="8" fill="#1e293b" stroke="#facc15"/>
@@ -51,10 +51,10 @@
 
     <!-- L0 -->
     <rect x="40" y="872" width="860" height="104" rx="8" fill="#1e293b" stroke="#64748b"/>
-    <text x="56" y="896" font-size="15" font-weight="700" fill="#cbd5e1">0 · RAW STORES</text>
-    <text x="56" y="920">OANDA · FRED · <tspan fill="#f87171">IBKR ✗ (gateway not running)</tspan> · NT8 · Cboe · CME OI and CVOL · CFTC</text>
-    <text x="56" y="942">Bank feeds (BoC, BoE, RBA, SNB, BoJ, RBNZ) · Nasdaq and ForexFactory calendar · statistics offices</text>
-    <text x="56" y="964" fill="#94a3b8">KV and R2 stores · laptop pulls</text>
+    <text x="56" y="896" font-size="15" font-weight="700" fill="#cbd5e1">0 · RAW SOURCES: one door each, all through js/core/pull.js</text>
+    <text x="56" y="920"><tspan font-weight="600">oanda · fred · yahoo · cboe · calendarSources (ForexFactory, Nasdaq, Finnhub) · publisherFiles (gold ETFs, GPR)</tspan></text>
+    <text x="56" y="942"><tspan font-weight="600">usOfficial</tspan> Fed, NY Fed, Cleveland, Treasury, BLS, OFR, CFTC · <tspan font-weight="600">officialStats</tspan> central banks, ONS, StatCan, Eurostat, OECD, BIS, IMF</text>
+    <text x="56" y="964" fill="#94a3b8">Own fetch on purpose: Signal Copier · CB speech readers · NT8 · <tspan fill="#f87171">IBKR ✗</tspan> · KV and R2 stores · laptop pulls</text>
   </g>
 
   <!-- arrows up the stack -->
@@ -112,5 +112,5 @@
   </g>
 
   <text x="40" y="1010" fill="#94a3b8" font-size="12">Registry: js/core/registry.js (+ js/core/engines.js) · envelopes: /api/core/&lt;dataset&gt; and /api/core/e/&lt;engine&gt; · tracker and log: plans/CORE_BRAIN_ARCHITECTURE.md</text>
-  <text x="40" y="1032" fill="#94a3b8" font-size="12">Live state (statuses, quality, what each check found) is on the Core Brain page; this picture is the map as of 2026-12-03 and is redrawn when a layer changes.</text>
+  <text x="40" y="1032" fill="#94a3b8" font-size="12">Live state (statuses, quality, what each check found) is on the Core Brain page; this picture is the map as of 2026-12-06 and is redrawn when a layer changes.</text>
 </svg>
