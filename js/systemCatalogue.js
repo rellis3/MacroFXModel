@@ -146,7 +146,7 @@ export const CATALOGUE = [
     ['Structural Stability Testing Engine', P, 'harness OOS halves, per-year results'],
     ['Regime-Conditional Testing Engine', P, 'studies condition by hand'],
     ['Strategy Performance Monitoring System', H, 'rules keeper (agent 20), js/fleetPortfolio.js drift'],
-    ['Live-versus-Backtest Performance Comparison System', H, 'js/motifLiveVsBacktest.js, js/validationDesk.js liveVsBacktest'],
+    ['Live-versus-Backtest Performance Comparison System', H, 'js/validationDesk.js liveVsBacktest'],
   ]),
 ];
 

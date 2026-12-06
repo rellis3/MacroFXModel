@@ -74,10 +74,6 @@ export const SERVICES = [
   { id: 'levels', where: 'server', label: 'Level engine refresh (v1 + v2 + daily HMM)',
     cadence: 'every REFRESH_LEVELS_MS (30 min default)', cost: 'high', lean: true, on: true,
     feeds: 'levels.html, indexv2, every level-consuming bot via KV, Telegram v2 zones' },
-  { id: 'levelsV2Alerts', where: 'server', label: 'Telegram v2 zone-proximity scan',
-    cadence: 'every V2_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram is off; the 90 s scan sent nothing (the level engine itself, levels, stays on). SERVICES_ON=levelsV2Alerts restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s v2 zone-proximity scan (its Telegram was already off). SERVICES_ON=levelsV2Alerts restores it.',
-    feeds: 'Telegram v2 alerts only — no-op unless tgOn(levelsV2)' },
   { id: 'volLevelAlerts', where: 'server', label: 'Vol-forecast level-proximity scan',
     cadence: 'every VOL_LEVEL_ALERT_MS (90s default)', cost: 'low', lean: true, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram was superseded and off; the 90 s scan sent nothing. SERVICES_ON=volLevelAlerts restores it
     note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 90 s vol-level proximity scan (its Telegram was already off). SERVICES_ON=volLevelAlerts restores it.',
@@ -360,8 +356,8 @@ export const SERVICES = [
     cadence: 'every 2h', cost: 'low', lean: false, on: true, feeds: 'macro-scorecard.html history strip' },
   { id: 'scoreLedger', where: 'server', label: 'Forecast ledger scoring',
     cadence: 'every 6h', cost: 'low', lean: false, on: true, feeds: 'forecast-accuracy / honest-policy ledger' },
-  { id: 'tradeLogs', where: 'server', label: 'Paper trade-log accumulators (range-line, OI, confluence, vol-v2)',
-    cadence: '4 jobs, each every 10 min', cost: 'low', lean: false, on: true,
+  { id: 'tradeLogs', where: 'server', label: 'Paper trade-log accumulators (range-line, OI, confluence)',
+    cadence: '3 jobs, each every 10 min', cost: 'low', lean: false, on: true,
     feeds: 'bot-audit.html / performance.html trade history for the paper bots',
     note: 'Off ⇒ those bots keep trading but their closed trades stop being recorded. Losing the record is not recoverable after the fact.' },
 
@@ -374,10 +370,6 @@ export const SERVICES = [
     cadence: 'daily, 26 × run_study + predict + report', cost: 'high', lean: false, on: true,
     feeds: 'the same today.html panel, plus the per-pair report HTML',
     note: 'The heaviest single scheduled job in the service: each run_study is allowed up to 10 minutes of CPU and there are 26 of them. The 10-year findings underneath do not move day to day — this is the strongest candidate for a weekly (or manual) cadence rather than daily.' },
-  { id: 'motifAlertBacktest', where: 'server', label: 'Motif Telegram alert-funnel backtest regen',
-    cadence: 'once on boot, then daily (MOTIF_ALERT_BACKTEST_INTERVAL_SECONDS)', cost: 'high', lean: false, on: false,
-    feeds: '/api/analogml/motif-alert-backtest → motif-alert-backtest.html',
-    note: 'Shape-matches + M1-path-races every pair\'s full history, same cost class as sessionResearchFull. Off ⇒ the page keeps showing whatever was last generated (R2-backed, survives redeploys) instead of drifting stale with no way to notice. OFF since 2026-12-05 (owner, motif bot retired): on Railway the M1 folders it reads are not on disk, so every boot run failed. SVC_MOTIF_ALERT_BACKTEST=1 turns it back on.' },
   { id: 'nasdaqMacroLead', where: 'server', label: 'Nasdaq macro-lead study',
     cadence: 'every 4h (NASDAQ_MACRO_LEAD_INTERVAL_SECONDS)', cost: 'med', lean: false, on: true,
     feeds: 'nasdaq-macro-lead.html — self-described RESEARCH TOOL, NOT A TRADING BOT' },
@@ -464,17 +456,9 @@ export const SERVICES = [
     cadence: 'every 20 min', legacyEnv: ['SURPRISE_ALERT_AUTO'], cost: 'low', lean: false, on: true,
     feeds: 'Telegram surprise alerts' },
 
-  // ── Paper-bot plan producers ─────────────────────────────────────────────
-  { id: 'volatilityV2Plan', where: 'server', label: 'Vote Atlas (volatility v2) plan producer',
-    cadence: 'every 45s', legacyEnv: ['VOLATILITY_V2_PLAN_REFRESH'], cost: 'high', lean: false, on: false,
-    note: 'OFF since 2026-11-23 (owner: the bot is not trading). Each tick cold-warmed the live cache of every enabled pair (a ~15 MB R2 snapshot parse per pair, ~1.5 GB of memory churn Railway kept billing). While off, volatility_bot_v2 gets no fresh plan from the server. Set SVC_VOLATILITY_V2_PLAN=1 to turn it back on.',
-    feeds: 'KV plan read by volatility_bot_v2 — 80 wake-ups/hour against the live ladder cache' },
-  { id: 'fibAtlasPlan', where: 'server', label: 'Fib Atlas plan producer',
-    cadence: 'every 45s', legacyEnv: ['FIB_ATLAS_PLAN_REFRESH'], cost: 'high', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its only reader, fib_atlas_bot, is off (owner 2026-12-03); the 45 s producer warmed caches for nobody. SERVICES_ON=fibAtlasPlan restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 45 s Fib Atlas plan producer (its bot is off). SERVICES_ON=fibAtlasPlan restores it.',
-    feeds: 'KV plan read by fib_atlas_bot' },
-  { id: 'atlasSnapshots', where: 'server', label: 'Level/Fib Atlas live-cache R2 snapshots',
-    cadence: '3 jobs, each every 6h + a stale-only pass 5 min after boot (was 15 min: ~90 GB/day of egress, 2026-09-17)', cost: 'low', lean: false, on: true,
+  // ── Atlas live-cache snapshots─────────────────────────────────────────────
+  { id: 'atlasSnapshots', where: 'server', label: 'Level Atlas live-cache R2 snapshots',
+    cadence: '1 job, each every 6h + a stale-only pass 5 min after boot (was 15 min: ~90 GB/day of egress, 2026-09-17)', cost: 'low', lean: false, on: true,
     feeds: 'Nothing reads these directly — they exist so a Railway restart gap-fills instead of paying a full multi-year parquet cold start. Switching them off makes every redeploy much more expensive, not less.' },
   { id: 'spreadProfile', where: 'server', label: 'Measured spread per pair per UTC hour (motif spread-gate evidence)',
     cadence: 'every 10 min, one OANDA pricing call for 26 pairs', cost: 'low', lean: true, on: true,
@@ -499,10 +483,6 @@ export const SERVICES = [
   { id: 'volDataDaily', where: 'server', label: 'Vol hit-rates / event-impact / session-stats refresh',
     cadence: '5 min clock, fires in the 22:30–22:45 UTC window on weekdays', cost: 'med', lean: false, on: true,
     feeds: 'vol_hit_rates + session_stats KV for the forecast pages' },
-  { id: 'qmrMonitors', where: 'server', label: 'Index QMR live monitors (NQ/SPX/DOW/DAX)',
-    cadence: '60s clock, gate checks at fixed times', cost: 'low', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its Telegram gate alerts were retired (QMR_ALERTS_RETIRED); the 60 s clock only rewrote *_qmr_status KV that nothing on the desk, Helix or the terminal reads. SERVICES_ON=qmrMonitors restores it
-    note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 60 s QMR gate clock and the *_qmr_status KV writes (alerts were already retired). SERVICES_ON=qmrMonitors restores it.',
-    feeds: 'Telegram QMR gate alerts + *_qmr_status KV' },
 
   // ── Supervised bot processes (start.sh) ──────────────────────────────────
   // Each of these is a whole OS process held up by start.sh's restart_bot

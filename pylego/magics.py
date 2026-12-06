@@ -37,24 +37,16 @@ MAGICS = {
     "YieldSpreadBot/yield_spread_bot.py":           20260012,  # yield-spread z mean-reversion (validated macro sleeve)
     "oi_bot/oi_bot.py":                       20260714,  # OI gamma zones (forward-testing/paper); was unregistered — value kept, positions already carry it
     "oi_vol_bot/oi_vol_bot.py":              20261015,  # OI-Vol variant of the OI bot (reachable-level plan, paper by default) — side-by-side audit
-    "oi_conf_bot/oi_conf_bot.py":            20261016,  # OI-Conf: trades only where an OI level and a vol-forecast line coincide (forward experiment, paper by default)
-    "fib_atlas_bot/fib_atlas_bot.py":         20260831,  # Asia+Monday range-extension vote bot
-    "volatility_bot_v2/volatility_bot_v2.py": 20260828,  # Vote Atlas (Level Atlas vote portfolio) -- was
-                                                          # unregistered, caught by this test while adding motif_bot below
-    "motif_bot/motif_bot.py":                 20260916,  # touch-motif structural signal (AnalogML)
-    "volatility_bot_v3/volatility_bot_v3.py": 20260918,  # Vote Atlas v3 (local decision engine fork of v2) -- was
-                                                          # unregistered, caught by this test while adding fib_atlas_bot_v2 below
-    "fib_atlas_bot_v2/fib_atlas_bot_v2.py":   20260920,  # Fib Atlas v2 -- local decision engine fork of fib_atlas_bot,
-                                                          # same MT5 account + Telegram as the live bot (set via its own
-                                                          # fib_atlas_bot_v2_credentials/_config KV keys), separated only
-                                                          # by magic number so it can trade its own config side by side
     "SignalCopier/signal_copier.py":          20261030,  # copies the ColezTrades Telegram signals (paper by default)
 }
 
 # Magics that were re-assigned in the 2026-07 de-collision. Positions opened
 # under these BEFORE the change still carry the old value; the new owner reads
 # them via its LEGACY set. Never assign these to a NEW bot.
-RETIRED = {20260003}  # skipped historically; kept reserved
+RETIRED = {20260003,  # skipped historically; kept reserved
+           20261016, 20260916,  # OI-Conf and Motif bots, deleted 2026-12-05: never reuse their magics
+           20260828, 20260918,  # Vote Atlas v2 and v3 bots, deleted 2026-12-05: never reuse their magics
+           20260831, 20260920}  # Fib Atlas v1 and v2 bots, deleted 2026-12-05: never reuse their magics
 
 
 def all_magics():

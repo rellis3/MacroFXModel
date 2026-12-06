@@ -521,7 +521,7 @@ const HAND_FEEDS = [
     purpose: 'The hourly structural-motif scan and its paper trades — the AnalogML trade log.',
     details: 'motif_trades.json / motif_state.json written hourly; the plan pushed to KV motif_bot_plan.',
     refresh: 'Hourly at :01 on Railway (motif_track_loop.sh).', store: 'R2 analogml/ · KV motif_bot_plan',
-    endpoints: ['/api/analogml/motif-trades', '/api/analogml/motif-state'], consumers: 'motif_bot (KV motif_bot_plan)' },
+    endpoints: ['/api/analogml/motif-trades', '/api/analogml/motif-state'], consumers: 'today.html and indexv2.html motif chips, bot-config AnalogML tab (the motif_bot executor was deleted 2026-12-05)' },
 
   // ── Files & research pulls ───────────────────────────────────────────────
   { id: 'calendar_csv', name: 'Calendar archive 2014–2026', provider: 'Vendor export (manual)', category: 'files', kind: 'file',
