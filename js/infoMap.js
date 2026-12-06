@@ -167,6 +167,7 @@ export const EXCLUDED_PAGES = {
   'gold-zones.html': 'bot verifier',
   'gold.html': 'system: gold macro model',
   'har-shadow.html': 'shadow forward test',
+  'swing-book.html': 'shadow forward test: the multi-asset midnight swing bias (/api/core/swing-book), its forward book and intraday reviews',
   'ips-shadow.html': 'shadow forward test',
   'desk-reference.html': 'owner reference shelf: index of explainer pages, linked only from Access (desk-admin.html), not a feed',
   'core-brain.html': 'core brain migration check: old calculations vs the one core store per dataset (shadow; /api/core/compare/*), not a feed',

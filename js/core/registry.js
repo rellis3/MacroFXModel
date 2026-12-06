@@ -121,6 +121,15 @@ export const DATASETS = {
     readers: ['Reference shelf: desk-reference/swing-bias-chain.html (owner only)'],
     findings: ['2026-12-06 SHADOW (owner: "a bias engine which is strong ... enter from London midnight, hold, exit when the bias flips"): built on the core, frozen prior weights, no forward record yet. Next: the midnight issue and its immutable ledger; macro momentum and policy-gap studies to replace the priors with measured weights.'],
   },
+  'swing-book': {
+    layer: 4, status: 'shadow', name: 'Swing book (multi-asset midnight swing bias: FX, indices, metals, energy)', since: '2026-12-06',
+    module: 'js/core/swingBook.js', routes: { core: '/api/core/swing-book', book: '/api/core/swing-book/book' },
+    shape: 'data: { today, rules, evidence, dxy {z, change20, asOf}, ranking[] {rank, asset, label, cls, call, confidence, score, hold, why}, assets[ASSET]: { cls, sym, call LONG|SHORT|FLAT, confidence HIGH|MEDIUM|LOW|null, score, hold, size, why, lastClose, lastDate, sigmaDailyPct, stopPct, notionalPctOfEquity, lifecycle, prevCall, prevScore, inputs[] {key, label, clock, evidence V|U|H|X, z, firing, threshold, hold, side, push, asOf, note} }, counts }',
+    builtOn: 'in process: swing-bias (L4 FX slow layers: macro, value, carry, policy gap, surprises, COT), the 2y yield store (L1, longer history from the issuers), the FRED daily history (US 2y, breakevens, real yields, HY, VIX), OANDA D1 bars (prices, the ICE DXY from six legs). Evidence-weighted votes: V full past its tested threshold, U 0.25, H 0.15, X 0',
+    oldWays: [],
+    readers: ['swing-book.html (owner)'],
+    findings: ['2026-12-06 SHADOW (owner: "a fx, indices and metals bias engine which we can at midnight London trade on"): validated inputs from macro-input-horizon-map-confirm (FX 2y-gap shock) and commodity-rules-heldout (dollar -> metals, US 2y 3m -> energy); indices LOW only. Midnight snapshot + forward book in KV from day one; exits per swing-monitor-test3 (fixed hold + stop).'],
+  },
   'risk-state': {
     layer: 1, status: 'adopted', name: 'Risk state', since: '2026-12-03',
     module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', ownR: '/api/core/risk-state/r' },
