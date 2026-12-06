@@ -55,4 +55,45 @@ await ok('in-flight sharing and the month-keyed history cache (real fetch path)'
   } finally { globalThis.fetch = real; _resetForTest(); }
 });
 
+await ok('batch 3 URLs are the exact addresses the readers built', () => {
+  assert.equal(URLS.bojFm01('STRDCLUCON', '202609'), 'https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=STRDCLUCON&startDate=202609');
+  assert.equal(URLS.ons('economy/inflationandpriceindices', 'd7g7', 'mm23'), 'https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data');
+  assert.equal(URLS.statcanLatestN, 'https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods');
+  assert.equal(URLS.eurostat('prc_hicp_manr', 'geo=EA20&lastTimePeriod=18'), 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?geo=EA20&lastTimePeriod=18');
+  assert.equal(URLS.oecd('OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA.M.LI...AA...H', 'startPeriod=2024-01'), 'https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA.M.LI...AA...H?startPeriod=2024-01');
+  assert.equal(URLS.bis('WS_CBPOL', 'M.', 'startPeriod=2025-08&format=csv'), 'https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.?startPeriod=2025-08&format=csv');
+  assert.equal(URLS.imf('COFER', 'G001....Q', 'detail=dataonly'), 'https://api.imf.org/external/sdmx/2.1/data/COFER/G001....Q?detail=dataonly');
+  assert.equal(URLS.obrEfo('economic-and-fiscal-outlook-march-2026'), 'https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/');
+  assert.equal(URLS.obrEfo(), 'https://obr.uk/efo/');
+  assert.equal(URLS.govukContent('/government/speeches/x'), 'https://www.gov.uk/api/content/government/speeches/x');
+});
+
+await ok('POST with a body (StatCan): method, headers and body reach fetch; a GET sends neither', async () => {
+  let seen;
+  const f = async (url, init) => { seen = init; return resp('[{"status":"SUCCESS"}]'); };
+  const body = JSON.stringify([{ vectorId: 41690973, latestN: 18 }]);
+  const j = await statFetch(URLS.statcanLatestN, { as: 'json', method: 'POST', headers: { 'Content-Type': 'application/json' }, body, fetchImpl: f });
+  assert.deepEqual(j, [{ status: 'SUCCESS' }]);
+  assert.equal(seen.method, 'POST'); assert.equal(seen.body, body); assert.equal(seen.headers['Content-Type'], 'application/json');
+  await statFetch(URLS.rba('f1'), { fetchImpl: f });
+  assert.ok(!('method' in seen) && !('body' in seen));
+});
+
+await ok('POSTs share a download only with the same body (real fetch path)', async () => {
+  _resetForTest();
+  const real = globalThis.fetch; let calls = 0;
+  globalThis.fetch = async (url, init) => { calls++; await new Promise(r => setTimeout(r, 5)); return resp(init.body ?? 'GET'); };
+  try {
+    const post = b => statFetch(URLS.statcanLatestN, { method: 'POST', body: b });
+    const [a, b, c, g] = await Promise.all([post('A'), post('A'), post('B'), statFetch(URLS.statcanLatestN)]);
+    assert.deepEqual([a, b, c, g], ['A', 'A', 'B', 'GET']);
+    assert.equal(calls, 3);
+  } finally { globalThis.fetch = real; _resetForTest(); }
+});
+
+await ok("as 'page' gives the text and the address after redirects", async () => {
+  const f = async () => ({ ...resp('<html>EFO</html>'), url: 'https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/' });
+  assert.deepEqual(await statFetch(URLS.obrEfo(), { as: 'page', fetchImpl: f }), { text: '<html>EFO</html>', url: 'https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/' });
+});
+
 console.log(`officialStats: ${n} passed`);

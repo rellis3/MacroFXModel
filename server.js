@@ -251,7 +251,8 @@ import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
 import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
-import { statFetch as _osFetch, URLS as _osUrls, HOSTS as _osHosts } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
 import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
@@ -8769,10 +8770,8 @@ async function _policyRatesNow() {
   const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' };
   const r = await _prRates({
     fred: id => fetchFredObservations(id, new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), process.env.FRED_KEY),
-    getText: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { headers: UA, timeoutMs: 20_000, label: 'HTTP' })
-      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.text(); }),
-    getJson: u => _osHosts.includes(new URL(u).host) ? _osFetch(u, { as: 'json', headers: UA, timeoutMs: 20_000, label: 'HTTP' })
-      : fetch(u, { headers: UA, signal: AbortSignal.timeout(20_000) }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }),
+    getText: u => _osFetch(u, { headers: UA, timeoutMs: 20_000, label: 'HTTP' }),   // BoC, RBA, SNB and (from batch 3) the BoJ: all official-statistics hosts
+    getJson: u => _osFetch(u, { as: 'json', headers: UA, timeoutMs: 20_000, label: 'HTTP' }),
     rbnz: () => _dpFetchFeed({ id: 'rbnz-decisions', path: 'rbnz/decisions', timeoutMs: 30_000 }).then(f => f.json),
   });
   // One bank's source failing (the BoJ API returned HTTP 500 once on 2026-11-27) used to blank that bank for the whole 6-hour cache: the Macro
@@ -8793,11 +8792,9 @@ app.get('/api/world-rates', async (_req, res) => {
     res.set('Cache-Control', 'no-store');
     if (!_wrCache.data || Date.now() - _wrCache.at > 12 * 3600e3) {
       const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 16);
-      const r = await fetch(_WR_URL(d.toISOString().slice(0, 7)), { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(45_000) });
-      if (!r.ok) throw new Error(`BIS HTTP ${r.status}`);
-      const monthly = _wrParse(await r.text());
+      const monthly = _wrParse(await _osFetch(_WR_URL(d.toISOString().slice(0, 7)), { timeoutMs: 45_000, label: 'BIS HTTP' }));
       // the daily series (last ~100 days) brings the newest month up to the last published day; a failed daily fetch keeps the monthly answer
-      let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); const rd = await fetch(_WR_DURL(s), { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(45_000) }); if (rd.ok) daily = _wrParseD(await rd.text()); } catch { daily = null; }
+      let daily = null; try { const s = new Date(Date.now() - 100 * 86400e3).toISOString().slice(0, 10); daily = _wrParseD(await _osFetch(_WR_DURL(s), { timeoutMs: 45_000 })); } catch { daily = null; }
       const mg = daily ? _wrMerge(monthly, daily) : { byArea: monthly, lastDay: {} };
       const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
       _wrCache = { at: Date.now(), data: { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) } };
@@ -8932,10 +8929,10 @@ app.get('/api/terminal/stress-snap', async (_req, res) => {
 // ── More world data (owner, 2026-11-04): fair value, leading indicators, commodity currencies, carry against vol,
 // session hours, copper/gold. js/globalBoards.js; each cached in _mb like the boards above and read by the Desk Pack. ──
 // a browser-like User-Agent makes the OECD's SDMX service answer 500, so this one names itself plainly
-const _gbText = async (url, ms = 60_000) => { const r = await fetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
+const _gbText = (url, ms = 60_000) => _osFetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: ms });   // BIS and OECD through the official-statistics service; error text '<host> HTTP <status>' as before
 const _gbD1 = async (sym, n) => (await _btFetchD1(sym, n)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(b => ({ date: b.date, close: b.close }));
 _mbRoute('/api/fair-value', 'fairvalue', 24, async () => {
-  const csv = await _gbText('https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.US+XM+GB+JP+AU+NZ+CA+CH+CN+NO+SE+MX+ZA+BR+IN+KR?startPeriod=2000-01&format=csv', 90_000);
+  const csv = await _gbText(_osUrls.bis('WS_EER', 'M.R.B.US+XM+GB+JP+AU+NZ+CA+CH+CN+NO+SE+MX+ZA+BR+IN+KR', 'startPeriod=2000-01&format=csv'), 90_000);
   const b = _gbFair(_gbEer(csv)); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'BIS WS_EER (real, broad, monthly)', ...b };
 });
 // ── Short-term FX fair value (owner build item 4, 2026-11-04; js/fxFairValue.js). DESCRIPTION ONLY: tested walk-forward
@@ -9032,7 +9029,7 @@ app.post('/api/research-pod/quick-test', async (req, res) => {
 });
 _mbRoute('/api/leading-indicators', 'cli', 24, async () => {
   const start = new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 7);
-  const csv = await _gbText(`https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA+EA20+GBR+JPN+AUS+NZL+CAN+CHE+CHN+DEU+IND+BRA+MEX+KOR.M.LI...AA...H?startPeriod=${start}&dimensionAtObservation=AllDimensions&format=csvfilewithlabels`, 90_000);
+  const csv = await _gbText(_osUrls.oecd('OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA+EA20+GBR+JPN+AUS+NZL+CAN+CHE+CHN+DEU+IND+BRA+MEX+KOR.M.LI...AA...H', `startPeriod=${start}&dimensionAtObservation=AllDimensions&format=csvfilewithlabels`), 90_000);
   const b = _gbCliBoard(_gbCli(csv)); return { ok: b.rows.length > 0, fetchedAt: new Date().toISOString(), source: 'OECD composite leading indicators', ...b };
 });
 _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
@@ -9098,7 +9095,7 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
     (async () => { try { jgb = await _yfJgb(); } catch (e) { errors.JGB = e.message; } })(),
     safe('BIS', async () => {
       const start = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
-      const by = FCI.parseBisEerDaily(await _gbText(`https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/D.N.B.US+XM+GB+JP?startPeriod=${start}&format=csv`, 90_000));
+      const by = FCI.parseBisEerDaily(await _gbText(_osUrls.bis('WS_EER', 'D.N.B.US+XM+GB+JP', `startPeriod=${start}&format=csv`), 90_000));
       for (const [k, v] of Object.entries(by)) series[k] = v;
       return null;
     }),
@@ -14328,7 +14325,13 @@ async function _fiscalGet(url, { json = false } = {}) {
   if (!r.ok) throw new Error(`${url} HTTP ${r.status}`);
   return json ? r.json() : { html: await r.text(), finalUrl: r.url };
 }
-async function _fiscalGovuk(path) { return _fiscalGet(`https://www.gov.uk/api/content${path}`, { json: true }); }
+// The GOV.UK and OBR documents through the official-statistics service (core layer 0): _fiscalGet's headers, timeout, error text and 404 = null.
+async function _fiscalStat(url, { json = false } = {}) {
+  const v = await _osFetch(url, { as: json ? 'json' : 'page', headers: { 'User-Agent': _FISCAL_UA, Accept: json ? 'application/json' : 'text/html,*/*' }, timeoutMs: 30_000, label: (s, u) => `${u} HTTP ${s}` })
+    .catch(e => { if (e.status === 404) return null; throw e; });
+  return v && !json ? { html: v.text, finalUrl: v.url } : v;
+}
+async function _fiscalGovuk(path) { return _fiscalStat(_osUrls.govukContent(path), { json: true }); }
 // One document of one event -> { text, url, publishedOn } or null (not out yet).
 async function _fiscalFetchDoc(ev, doc) {
   if (doc.kind === 'speech') {
@@ -14346,10 +14349,10 @@ async function _fiscalFetchDoc(ev, doc) {
     return { text, url: att.url, publishedOn: pub.first_published_at ?? null };
   }
   if (doc.kind === 'obr') {
-    let page = await _fiscalGet(`https://obr.uk/efo/${doc.obr}/`);
+    let page = await _fiscalStat(_osUrls.obrEfo(doc.obr));
     if (!page && doc.obrLatestOnOrAfter) {
       // the slug is a guess until the day: accept the latest outlook if it was published on or after the event
-      const latest = await _fiscalGet('https://obr.uk/efo/'); const meta = latest ? fiscalObrMeta(latest.html) : null;
+      const latest = await _fiscalStat(_osUrls.obrEfo()); const meta = latest ? fiscalObrMeta(latest.html) : null;
       if (meta?.published && meta.published >= doc.obrLatestOnOrAfter) page = latest;
     }
     if (!page) return null;
@@ -14919,7 +14922,7 @@ setTimeout(() => { if (process.env.FRED_KEY) _ismPoller.tick().catch(() => {}); 
 // in an environment that can reach the CDN if you want this feature live;
 // without it, GPR just reports "unavailable" and everything else runs fine.
 const _GPR_KV = 'gpr_v1';
-const GPR_DAILY_URL = 'https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls';
+const GPR_DAILY_URL = _pfUrls.gprDaily;
 async function _buildGprScore() {
   let XLSX;
   try {
@@ -14927,9 +14930,7 @@ async function _buildGprScore() {
   } catch {
     throw new Error('GPR: xlsx package not installed (optional dependency — see comment above _buildGprScore)');
   }
-  const r = await fetch(GPR_DAILY_URL, { signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`GPR fetch failed (${r.status})`);
-  const buf = Buffer.from(await r.arrayBuffer());
+  const buf = await _pfFetch(GPR_DAILY_URL, { as: 'buffer', timeoutMs: 20_000, label: s => `GPR fetch failed (${s})` });
   const wb = XLSX.read(buf, { type: 'buffer' });
   const sheet = wb.Sheets[wb.SheetNames[0]];
   const raw = XLSX.utils.sheet_to_json(sheet, { raw: true });
@@ -24307,8 +24308,7 @@ async function _usJobsGapRun({ from = '2025-04-01', to = '2026-10-01', dry = fal
       if (k % 20 === 0) await _econFixSave('usJobsGap', { last: job.last, cursor: t, rows }).catch(() => {});
       const d = new Date(t).toISOString().slice(0, 10);
       try {
-        const r = await fetch(`https://api.nasdaq.com/api/calendar/economicevents?date=${d}`, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
-        if (r.ok) { rows.push(..._nqUsJobsRows(_calParseNasdaq(await r.json(), d, { fetchMs: Date.now() }))); job.last.fetched++; } else job.last.failed++;
+        rows.push(..._nqUsJobsRows(_calParseNasdaq(await _calNasdaq(d, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } }), d, { fetchMs: Date.now() }))); job.last.fetched++;
       } catch { job.last.failed++; }
       job.last.at = d;
       await new Promise(x => setTimeout(x, 250));
@@ -24423,19 +24423,15 @@ async function _fetchPolicySeries(source, id, fromIso) {   // through the one do
 }
 // The statistics offices' own endpoints, each to [{date, value, realtime_start}].
 async function _fetchIntlSeries(spec) {
-  const ua = { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(30_000) };
+  // through the official-statistics service (core layer 0): its default User-Agent is the 'Mozilla/5.0 MacroFXDashboard' these always sent
   if (spec.source === 'ons') {
-    const r = await fetch(`https://www.ons.gov.uk/${spec.path}/timeseries/${spec.id}/${spec.dataset}/data`, ua); if (!r.ok) throw new Error(`ONS ${spec.id} HTTP ${r.status}`);
-    return _onsSeries(await r.json());
+    return _onsSeries(await _osFetch(_osUrls.ons(spec.path, spec.id, spec.dataset), { as: 'json', timeoutMs: 30_000, label: `ONS ${spec.id} HTTP` }));
   }
   if (spec.source === 'statcan') {
-    const r = await fetch('https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, body: JSON.stringify([{ vectorId: spec.id, latestN: spec.latestN ?? 18 }]), signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`StatCan v${spec.id} HTTP ${r.status}`);
-    return _statcanSeries(await r.json());
+    return _statcanSeries(await _osFetch(_osUrls.statcanLatestN, { as: 'json', method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, body: JSON.stringify([{ vectorId: spec.id, latestN: spec.latestN ?? 18 }]), timeoutMs: 30_000, label: `StatCan v${spec.id} HTTP` }));
   }
   if (spec.source === 'eurostat') {
-    const r = await fetch(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${spec.id}?${spec.params}&lastTimePeriod=${spec.latestN ?? 18}`, ua); if (!r.ok) throw new Error(`Eurostat ${spec.id} HTTP ${r.status}`);
-    const j = await r.json(); const rows = _jsonStatSeries(j); const upd = String(j.updated ?? '').slice(0, 10);
+    const j = await _osFetch(_osUrls.eurostat(spec.id, `${spec.params}&lastTimePeriod=${spec.latestN ?? 18}`), { as: 'json', timeoutMs: 30_000, label: `Eurostat ${spec.id} HTTP` }); const rows = _jsonStatSeries(j); const upd = String(j.updated ?? '').slice(0, 10);
     // only the newest period is known to carry the dataset's update stamp
     return rows.map((o, i) => ({ ...o, realtime_start: i === rows.length - 1 ? upd : '' }));
   }

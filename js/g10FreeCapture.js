@@ -22,7 +22,7 @@
  * on fixtures cut from the real responses (js/g10FreeCapture.test.mjs), so the tests need no network.
  */
 import { splitCsv } from './macroCapture.js';
-import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { statFetch, URLS, URLS as OS_URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0): BoE, SNB, ECB, BoJ, IMF
 import { usFetch, URLS as US } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): Treasury TIC and the CFTC
 
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
@@ -217,7 +217,7 @@ export const ECB_SERIES = {
 };
 export const BOJ_TONA = { TONA: 'STRDCLUCON', TONA_HIGH: 'STRDCLUCONH', TONA_LOW: 'STRDCLUCONL' };
 export const TIC_URLS = [US.tic('mfhhis01.txt'), US.tic('slt_table5.txt')];      // history first, so the current table's revisions win
-export const COFER_URL = 'https://api.imf.org/external/sdmx/2.1/data/COFER/G001....Q?detail=dataonly';
+export const COFER_URL = OS_URLS.imf('COFER', 'G001....Q', 'detail=dataonly');
 
 /** TFF futures-only markets. names: old then new (CFTC renamed most contracts in Feb 2022); every name is pulled and stitched. */
 export const TFF_MARKETS = [
@@ -337,10 +337,17 @@ export async function fetchEcbMoney({ fetchImpl = fetch, log = console } = {}) {
   return { series: out, fail };
 }
 
+// The BoJ and IMF files through the official-statistics service: get()'s headers, timeout, error text and size limit (the decoded text's length here).
+const statGet = async (fetchImpl, url, kind = 'text', ms = 40_000, headers = {}) => {
+  const v = await statFetch(url, { as: kind, timeoutMs: ms, headers: { ...UA, ...headers }, label: (s, u) => `HTTP ${s} ${u.slice(0, 90)}`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
+  if (kind === 'text' && v.length > MAX_BYTES) throw new Error(`too large (${v.length} bytes) ${url.slice(0, 90)}`);
+  return v;
+};
+
 export async function fetchBoj({ fetchImpl = fetch, from = '199501', log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, code] of Object.entries(BOJ_TONA)) {
-    try { out[id] = parseBojApi(await get(fetchImpl, `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=${code}&startDate=${from}`, 'json', 60_000))[code] ?? []; }
+    try { out[id] = parseBojApi(await statGet(fetchImpl, OS_URLS.bojFm01(code, from), 'json', 60_000))[code] ?? []; }
     catch (e) { fail.push(`boj ${code}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] boj: ${fail.join('; ')}`);
@@ -359,7 +366,7 @@ export async function fetchTic({ fetchImpl = fetch, log = console } = {}) {
 
 export async function fetchCofer({ fetchImpl = fetch, log = console } = {}) {
   try {
-    const series = parseSdmxCsvSeries(await get(fetchImpl, COFER_URL, 'text', 90_000, { Accept: 'application/vnd.sdmx.data+csv;version=1.0.0' }),
+    const series = parseSdmxCsvSeries(await statGet(fetchImpl, COFER_URL, 'text', 90_000, { Accept: 'application/vnd.sdmx.data+csv;version=1.0.0' }),
       r => (r.INDICATOR && r.FXR_CURRENCY && r.TYPE_OF_TRANSFORMATION ? `${r.INDICATOR}_${r.FXR_CURRENCY.replace(/^CI_/, '')}_${r.TYPE_OF_TRANSFORMATION}` : null));
     return { series, fail: [] };
   } catch (e) { log.warn?.(`[g10-free] cofer: ${e.message}`); return { series: {}, fail: [`imf cofer: ${e.message}`] }; }

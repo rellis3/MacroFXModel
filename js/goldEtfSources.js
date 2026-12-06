@@ -11,8 +11,9 @@
 // Both are public pages the issuers publish for investors; we read each once a day and keep our own history. Yahoo stays as the last resort for net assets.
 
 const UA = 'Mozilla/5.0 (compatible; MacroFXDesk/1.0)';
-export const SPDR_GLD_URL = 'https://api.spdrgoldshares.com/api/v1/historical-archive?product=gld&exchange=NYSE&lang=en';
-export const ISHARES_IAU_URL = 'https://www.ishares.com/us/products/239561/ishares-gold-trust-fund';
+import { pubFetch, URLS as PF_URLS } from './core/publisherFiles.js';   // the one door to the issuers' files (core layer 0)
+export const SPDR_GLD_URL = PF_URLS.spdrGld;
+export const ISHARES_IAU_URL = PF_URLS.isharesIau;
 
 const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 const p2 = n => String(n).padStart(2, '0');
@@ -58,18 +59,14 @@ export function parseIsharesPage(html) {
   return { tonnes: tn.value, aum: na?.value != null && na.value > 0 ? na.value : null, asOf: tn.asOf ?? na?.asOf ?? null };
 }
 
-const getBuf = async (fetchImpl, url, { accept = '*/*', timeoutMs = 45_000 } = {}) => {
-  const r = await fetchImpl(url, { headers: { 'User-Agent': UA, Accept: accept }, signal: AbortSignal.timeout(timeoutMs), redirect: 'follow' });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r;
-};
+const getBuf = (fetchImpl, url, { accept = '*/*', timeoutMs = 45_000, as = 'buffer' } = {}) =>
+  pubFetch(url, { as, headers: { 'User-Agent': UA, Accept: accept }, timeoutMs, label: 'HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
 
 let GLD_CACHE = null;   // the archive is half a megabyte: one read serves the day
 /** GLD: { rows (the full archive), last: { date, tonnes, aum } }. */
 export async function fetchGldIssuer({ fetchImpl = fetch, loadXlsx = () => import('xlsx'), now = Date.now() } = {}) {
   if (GLD_CACHE && now - GLD_CACHE.at < 6 * 3600e3) return GLD_CACHE.v;
-  const r = await getBuf(fetchImpl, SPDR_GLD_URL, { accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*' });
-  const buf = Buffer.from(await r.arrayBuffer());
+  const buf = await getBuf(fetchImpl, SPDR_GLD_URL, { accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*' });
   if (buf.length < 1000 || buf[0] !== 0x50 || buf[1] !== 0x4b) throw new Error('not an xlsx file (the answer was not a workbook)');
   const mod = await loadXlsx(), X = mod.default ?? mod;
   const wb = X.read(buf, { type: 'buffer' });
@@ -83,8 +80,7 @@ export const resetGldCache = () => { GLD_CACHE = null; };
 
 /** IAU: { tonnes, aum, asOf }. */
 export async function fetchIauIssuer({ fetchImpl = fetch } = {}) {
-  const r = await getBuf(fetchImpl, ISHARES_IAU_URL, { accept: 'text/html,*/*', timeoutMs: 60_000 });
-  return parseIsharesPage(await r.text());
+  return parseIsharesPage(await getBuf(fetchImpl, ISHARES_IAU_URL, { accept: 'text/html,*/*', timeoutMs: 60_000, as: 'text' }));
 }
 
 /**
