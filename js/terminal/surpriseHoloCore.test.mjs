@@ -65,7 +65,7 @@ test('monthGrid: real history shape, family + ccy mapping, claimant flip, contra
     'US|cpi y/y': [{ ms: m(NOW - 28 * D), actual: '2.8%', estimate: '2.9%', beat: 'below', z: -0.67 }, { ms: m(NOW - 58 * D), actual: '3.0%', estimate: '2.9%', z: 0.67 }],
     'US|unemployment rate': [{ ms: NOW - 2 * D, actual: '4.2%', estimate: '4.1%', z: -1.35 }],
     'US|non-farm employment change': [{ ms: NOW - 2 * D, actual: '228K', estimate: '137K', z: 0.6 }, { ms: NOW - 3 * D, actual: '100K', estimate: '137K', z: 0.9 } /* contradicts: dropped */],
-    'GB|claimant count change': [{ ms: NOW - 5 * D, actual: '44.2K', estimate: '7.9K', z: 1.33 }],
+    'GB|claimant count change': [{ ms: NOW - 5 * D, actual: '44.2K', estimate: '7.9K', z: -1.33 }],   // the store flips it itself since 2026-12-05
     'DE|german ifo business climate': [{ ms: NOW - 5 * D, actual: '90', estimate: '89', z: 1 }],
     'CN|cpi y/y': [{ ms: NOW - 5 * D, actual: '1', estimate: '0', z: 1 }],
     'US|cpi y/y junk': 'x',
@@ -73,7 +73,7 @@ test('monthGrid: real history shape, family + ccy mapping, claimant flip, contra
   const G = monthGrid(hist, { now: NOW });
   assert.equal(G.months.length, 12); assert.equal(G.months[11], '2026-11');
   const nov = G.grid[11]; assert.equal(nov['USD|labour'].n, 2); assert.ok(Math.abs(nov['USD|labour'].z - (-0.375)) < 0.011);
-  assert.equal(nov['GBP|labour'].z, -1.33, 'claimant count flipped'); assert.equal(nov['EUR|pmi'], undefined, 'regional release not mapped');
+  assert.equal(nov['GBP|labour'].z, -1.33, 'claimant count: more claimants is weaker, flipped once (by the store), not twice'); assert.equal(nov['EUR|pmi'], undefined, 'regional release not mapped');
   assert.equal(G.assumed.USD, 0.82); assert.equal(G.assumed.JPY, null);
   assert.ok(G.ccyMean[11].USD != null); assert.equal(G.ccyMean[11].JPY, null);
   const a = gridAt(G, 'USD|cpi', 9), b = gridAt(G, 'USD|cpi', 10), mid = gridAt(G, 'USD|cpi', 9.5);

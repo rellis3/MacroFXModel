@@ -59,3 +59,31 @@ export function briefOpening(n) {
   if (!readIsSafe(o.headline) || !readIsSafe(o.lede)) return null;
   return { headline: String(o.headline), lede: String(o.lede), writtenAt: ukTime(at) };
 }
+
+// "From the desk": the brief's human-voiced column (owner 2026-12-06: "sound human and argue a little, but never give anything which would be argued as a signal ...
+// just information and analysis for people to make their own mind up"). On top of the forecast test the opening passes, it may not advise: no trade words,
+// no positions, no levels to act at, no telling the reader what to do. It may argue about WHY markets moved, and against itself.
+const _ADVISES = /\b(?:go|going|get|getting|stay|staying|be|being|are|were|got)\s+(?:long|short)\b|\b(?:long|short)\s+(?:positions?|bets?|trades?|ideas?)\b|\b(?:longs|shorts)\b|\b(?:entry|entries|entry point|stop[- ]loss(?:es)?|stops?\s+(?:at|below|above)|take[- ]profit|trade\s+(?:idea|setup)s?|setups?|opportunit\w*|recommend\w*|position\s+yourself|consider\s+(?:buying|selling|adding|trimming|hedging)|(?:add|adding)\s+to\s+(?:it|positions?|longs?|shorts?|exposure)|you\s+(?:should|could|might want|may want|need to|want to)|we(?:'d| would)\s+(?:own|hold|buy|sell|trade))\b/i;
+export const fromDeskIsSafe = text => readIsSafe(text) && !_ADVISES.test(String(text ?? ''));
+
+/** { ok: true, fromDesk: { title, paras } } or { ok: false, reason }. Every figure must be in the facts, as for the opening. */
+export function checkFromDesk(fd, facts) {
+  const title = String(fd?.title ?? '').replace(/\s+/g, ' ').trim(), paras = (Array.isArray(fd?.paras) ? fd.paras : []).map(p => String(p ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!title || paras.length < 3) return { ok: false, reason: 'missing' };
+  if (paras.length > 4) return { ok: false, reason: 'too many paragraphs' };
+  const all = paras.join(' ');
+  if (title.length > 90 || all.length < 500 || all.length > 2400) return { ok: false, reason: 'length' };
+  const bad = [title, ...paras].find(t => !fromDeskIsSafe(t));
+  if (bad) return { ok: false, reason: `predicts or advises: "${bad.slice(0, 80)}"` };
+  const nums = factNumbers(facts), lost = claims(`${title} ${all}`).filter(c => !found(c, nums));
+  if (lost.length) return { ok: false, reason: `figures not in the data: ${lost.map(c => c.v + c.unit).join(', ')}` };
+  return { ok: true, fromDesk: { title, paras } };
+}
+
+/** The saved column for this issue, or null: same UK day only, and re-checked for advice at build time. */
+export function briefFromDesk(n) {
+  const fd = n?.brief?.fromDesk, at = Date.parse(n?.generatedAt ?? ''), now = Number.isFinite(n?.nowMs) ? n.nowMs : Date.now();
+  if (!fd?.title || !Array.isArray(fd.paras) || fd.paras.length < 3 || !Number.isFinite(at) || ukDay(at) !== ukDay(now)) return null;
+  if (![fd.title, ...fd.paras].every(fromDeskIsSafe)) return null;
+  return { title: String(fd.title), paras: fd.paras.map(String), writtenAt: ukTime(at) };
+}

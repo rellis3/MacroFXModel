@@ -41,7 +41,7 @@ import { tapeRows, tapeRow, rowText, tapeNote, fmtPct as tPct, fmtMult, dayName 
 import { worldEconomiesHtml } from './worldEconomies.js';
 import { policyWeekHtml } from './policyWeek.js';
 import { directionNote } from './directionRead.js';
-import { briefOpening } from './openingCheck.js';
+import { briefOpening, briefFromDesk } from './openingCheck.js';
 import { currencyNarrative, pairNarrative } from './newsletterNarrative.js';
 import { storyIntro, yieldGuide, chainGuide, relationNote, stressRead, auditGuide, positioningGuide, sectorNote, commodityNote, fearNote, currencyNote } from './newsletterExplain.js';
 import { deskPages, deskCover, groupPages, deskBrief, reviewPage, economistPage } from './newsletterDesk.js';
@@ -102,7 +102,9 @@ function withToday(n, weekly) {
 /** The daily opening written by this morning's brief replaces the rule-built headline and lede, when the brief is from today; the clock, the board and the kicker stay rule-built. */
 function withBrief(open, n, weekly) {
   const b = weekly ? null : briefOpening({ brief: n.brief, generatedAt: n.generatedAt, nowMs: n.nowMs ?? Date.now() });
-  return b && open ? { ...open, headline: b.headline, lede: b.lede, note: `Headline and opening written with this morning's brief, ${b.writtenAt} UK time.` } : open;
+  const fd = weekly ? null : briefFromDesk({ brief: n.brief, generatedAt: n.generatedAt, nowMs: n.nowMs ?? Date.now() });
+  const o = b && open ? { ...open, headline: b.headline, lede: b.lede, note: `Headline and opening written with this morning's brief, ${b.writtenAt} UK time.` } : open;
+  return o && fd ? { ...o, fromDesk: fd } : o;
 }
 
 /* ── helpers ── */
@@ -688,6 +690,7 @@ export function buildNewsletter(n) {
   const T = [];
   const tOpen = v2 ? withBrief(todayOpening({ events: withToday(n, weekly), nowMs: n.nowMs ?? Date.now(), since, regimeWord, riskFlags: n.riskFlags, assets: weekly ? [] : n.assets ?? n.ranges, weekly, fedPath: n.fedPath, cb: n.cb, board: openBoard(n, weekly), changes: n.changes, asia: n.asia, eventDay: n.eventDay, evening: n.evening }), n, weekly) : null;
   T.push(`THE CHAIN · ${weekly ? 'WEEKLY' : 'DAILY'} · ${n.date}`, '', ...(tOpen ? [tOpen.kicker.toUpperCase(), tOpen.headline, '', `REGIME  ${tOpen.regime}`, `CHANGED ${tOpen.changed}`, `WATCH   ${tOpen.watch}`, '', `${tOpen.story.toUpperCase()}: ${v2Month || headline}`, ''] : [headline, '']));
+  if (tOpen?.fromDesk) T.push(`FROM THE DESK: ${tOpen.fromDesk.title}`, '', ...tOpen.fromDesk.paras.flatMap(p => [p, '']), `(Written by AI from the data in this issue, ${tOpen.fromDesk.writtenAt} UK. A view on what is going on, not advice: make up your own mind.)`, '');
   if (tOpen?.yesterday) T.push(`YESTERDAY: ${tOpen.yesterday.text}`, ...(tOpen.yesterday.source === 'evening' && tOpen.yesterday.numbers ? [tOpen.yesterday.numbers] : []), '');
   { const tp = weekly ? [] : tapeRows(n.assets ?? []).slice(0, 8); if (tp.length) T.push(`MOVES (${tDay(tp.find(x => x.day)?.day.date) || 'last full day'} close to close · since that close; × a normal day)`, ...tp.map(r => { const x = rowText(r); return `- ${r.label}: ${[x.day, x.night, x.pos].filter(Boolean).join(' · ')}`; }), tapeNote(tp), ''); }
   if (since && !since.first && (since.items ?? []).length) { T.push(`CHANGED SINCE ${since.from ?? 'LAST ISSUE'}`, ...since.items.slice(0, 8).map(i => '- ' + i.text), ''); }

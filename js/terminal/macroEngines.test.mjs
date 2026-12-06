@@ -58,6 +58,13 @@ test('buildMacroBoard: a beat is stronger (green), sized by the release\'s own h
   assert.equal(cpi.stale, false);
 });
 
+test('buildMacroBoard: more UK claimants than expected is weaker, flipped once (econSurprise inverts it since 2026-12-05; a second flip here showed it as stronger)', () => {
+  const b = buildMacroBoard({ rows: series('GB', 'Claimant Count Change', '44.2K', '7.9K'), now: NOW });
+  const lab = b.cells.GBP.labour;
+  assert.equal(lab.strength, -1, 'more claimants than expected is a weaker labour market');
+  assert.ok(lab.z == null || lab.z < 0, `z ${lab.z}`);
+});
+
 test('buildMacroBoard: no feed, no consensus (vs prior), engine only, stale and discontinued are all distinguished', () => {
   const noCons = [{ country: 'CH', event: 'CPI m/m', impact: 'High', ms: D(5), estimate: null, prev: '0.1%', actual: '0.3%' }];
   const stale = series('AU', 'GDP q/q', '0.6%', '0.5%', { ageDays: 200 });
