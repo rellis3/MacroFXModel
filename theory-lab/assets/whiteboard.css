@@ -6,7 +6,7 @@
 .wb-title{font-weight:600;font-size:15px;color:var(--text)}
 .wb-stage{position:relative;background:#11141c;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:22px 22px}
 .wb-stage svg{display:block;width:100%;height:auto}
-.wb-stage svg text{font-family:'Kalam','Segoe Print','Comic Sans MS',cursive;fill:currentColor}
+.wb-stage svg text{font-family:'Kalam','Segoe Print','Comic Sans MS','Noto Sans','Roboto','Segoe UI','DejaVu Sans',cursive;fill:currentColor}
 .wb-start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:30px;border:1.5px solid var(--amber-bd);background:var(--amber-bg);color:var(--amber);font:600 15px var(--sans);cursor:pointer;min-height:48px}
 .wb-start[hidden]{display:none}
 .wb-start span{font-size:18px}
