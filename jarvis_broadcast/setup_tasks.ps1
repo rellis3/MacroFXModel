@@ -1,5 +1,6 @@
 # jarvis_broadcast/setup_tasks.ps1: registers the H.E.L.I.X. scheduled tasks on the laptop. It ADDS tasks that do not exist yet, with ONE exception: the task it owns
-# named exactly "Helix Weekly Recap" is deleted and re-created when its trigger is not yet Saturdays 09:00 (it moved from Friday 22:00 on 28 Nov 2026).
+# named exactly "Helix Weekly Recap" is deleted and re-created when its trigger is not yet Saturdays 09:00 (it moved from Friday 22:00 on 28 Nov 2026), and the retired
+# "Helix Podcast Daily" it used to register is deleted.
 # The existing "Jarvis Broadcast" (07:00), "Jarvis Broadcast Evening" (21:00) and "Jarvis Desk Run" (06:30) tasks are never read, changed or removed.
 #
 #   powershell -ExecutionPolicy Bypass -File jarvis_broadcast\setup_tasks.ps1 -WhatIf    show what would be registered, change nothing
@@ -10,7 +11,7 @@
 #   Helix Week Ahead       Sundays 18:00                         run_weekahead.bat      the week ahead, before the Asia open; window Sun 16:00-23:59
 #   Helix Release Special  weekdays 07:00, every 10 min to 22:30 run_special_check.bat  exits at once unless a rank-3 release printed 30-80 min ago has no special
 #   Helix Upload Retry     daily 08:15, every 2 h to 23:15       run_upload_retry.bat   retries failed uploads; exits at once when there are none
-#   Helix Podcast Daily    weekdays 07:50                        run_podcast.bat daily  the audio-first daily podcast (no browser); waits for a running recorder; window 07:30-12:00
+#   (Helix Podcast Daily   retired 2026-12-06: deleted if found; the podcast is weekly plus release flashes)
 #   Helix Podcast Weekly   Sundays 18:50                         run_podcast.bat weekly the weekly deep dive (no browser), after the 18:00 week ahead; window Sun 18:30-23:59
 # The Short and the video's podcast episode need no task: they are made by the morning / evening runs. The release FLASH podcast needs none either: special_check.py builds it.
 param([switch]$WhatIf)
@@ -58,10 +59,12 @@ $retry = New-ScheduledTaskTrigger -Daily -At '08:15'
 $retry.Repetition = (New-ScheduledTaskTrigger -Once -At '08:15' -RepetitionInterval (New-TimeSpan -Hours 2) -RepetitionDuration (New-TimeSpan -Hours 15)).Repetition
 Add-HelixTask 'Helix Upload Retry' 'run_upload_retry.bat' $retry $false $true (New-TimeSpan -Minutes 45) 'H.E.L.I.X. upload retry queue: uploads a recorded video whose upload failed. Exits at once when the queue is empty.'
 
-# Weekdays 07:50: the audio-first daily podcast, after the 07:00 video. No browser (ffmpeg only); it waits behind a recorder that is still running (never ends it).
-# A missed start runs when the laptop is next on, inside 07:30-12:00 (podcast_build.py skips it after that).
-$podDaily = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At '07:50'
-Add-HelixTask 'Helix Podcast Daily' 'run_podcast.bat' $podDaily $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. daily podcast (audio only, two voices) to the private feed, weekdays after the 07:00 video. Telegram note from the server.' 'daily'
+# The daily podcast is RETIRED (owner, 2026-12-06): the podcast is the WEEKLY discussion of what happened, plus a release flash when something big prints.
+# The task this script used to register, named exactly 'Helix Podcast Daily', is removed here; no other task is touched. `run_podcast.bat daily --force` still builds one by hand.
+if (Get-ScheduledTask -TaskName 'Helix Podcast Daily' -ErrorAction SilentlyContinue) {
+  if ($WhatIf) { Write-Host "would delete (daily podcast retired): Helix Podcast Daily" }
+  else { Unregister-ScheduledTask -TaskName 'Helix Podcast Daily' -Confirm:$false; Write-Host "deleted (daily podcast retired): Helix Podcast Daily" }
+}
 
 # Sundays 18:50: the weekly deep dive, after the 18:00 week ahead video (window Sunday 18:30-23:59).
 # and 21:30, a catch-up: on 29 Nov a restart at 18:52 killed the only start and the week had no episode until it was rebuilt by hand. podcast_build.py

@@ -8,3 +8,7 @@ a lesson. One line per item, newest at the bottom: concept · source · why it's
   quotes (MSFT 49, NVDA 143, ORCL 371 bp) · a lesson must add the credit triangle (spread ≈ PD × (1 − R)), current yield vs
   yield to maturity (her 6.6% is current yield; YTM ≈ 8.5%), and link the existing `bond-pricing-ytm` and
   `systemic-risk-networks` (AIG) lessons. No CDS lesson exists yet.
+
+### How to write a macro morning note (2026-12-06, Nicholas Crown, informational)
+Teach the owner to write the letter themselves: rank what matters, join positioning, gamma, macro and chart into one view, state the level and what invalidates it, then score it. Built on the desk's own inputs.
+Source: [note](../intake/informational/crown/2026-12-06-crown-macro-letter-origin.md)

@@ -125,7 +125,7 @@ export function monthGrid(hist, { now, months = 12 } = {}) {
     const bar = sk.indexOf('|'); if (bar < 0 || !Array.isArray(list)) continue;
     const country = sk.slice(0, bar).toUpperCase(), event = sk.slice(bar + 1), ccy = COUNTRY_TO_CCY[country] ?? null, fam = familyOf(event)?.family;
     if (!ccy || !CCYS.includes(ccy) || !fam) continue;
-    const flip = /claimant count/i.test(event) ? -1 : 1, pol = polarityFor(event).sign * flip;
+    const flip = /claimant count/i.test(event) && !polarityFor(event).matched ? -1 : 1, pol = polarityFor(event).sign * flip;   // econSurprise flips the claimant count itself since 2026-12-05: never twice
     for (const p of list) {
       let z = num(p?.z); const ms = num(p?.ms); if (z == null || ms == null) continue;
       const i = idx.get(monthKey(ms)); if (i == null) continue;
