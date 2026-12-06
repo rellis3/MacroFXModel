@@ -87,3 +87,29 @@ console.log('riskState core: ok');
   assert.deepEqual(checkEnvelope(bad), []);
   console.log('riskState quality: ok');
 }
+
+// ── the core's own R equals the bias engine's R on the same inputs (step 1 of retiring V1) ──────────────────────────────────────────────────
+{
+  const { riskInputs, computeR, rRecordKey } = await import('./riskState.js');
+  const { buildBiasRecord } = await import('../biasEngine.js');
+  const days = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2025, 10, 1) + i * 864e5).toISOString().slice(0, 10)).filter(d => ![0, 6].includes(new Date(d).getUTCDay()));
+  const ds = days(420), wave = (i, a, b) => a + b * Math.sin(i / 7) + i * 0.002;
+  const vix = ds.map((date, i) => ({ date, value: +wave(i, 17, 4).toFixed(2) })), vix3m = ds.map((date, i) => ({ date, value: +wave(i, 19, 3).toFixed(2) }));
+  const hy = ds.map((date, i) => ({ date, value: +wave(i, 3.1, 0.4).toFixed(2) }));
+  const spxD1 = ds.map((date, i) => ({ t: Date.parse(`${date}T00:00:00Z`) - 3600e3, c: 5000 * (1 + 0.03 * Math.sin(i / 11)) + i, complete: true }));
+  for (const issueDate of ['2026-11-20', '2026-12-04', ds.at(-1)]) {
+    const issueMs = Date.parse(`${issueDate}T05:30:00Z`);
+    for (const vixSource of ['CBOE', 'FRED cache (CBOE: down)']) {
+      const risk = riskInputs({ vix, vix3m, hy, vixSource }, issueDate);
+      const v1 = buildBiasRecord({ asOf: new Date(issueMs).toISOString(), risk, prices: { d1: { SPX500: spxD1 }, h4: {} } }).risk;
+      assert.deepEqual(computeR({ risk, spxD1 }, issueMs), v1, `core R = V1 R on ${issueDate} (${vixSource})`);
+      assert.equal(v1.coverage, 1, 'all four drivers present, so the comparison is not of two empty records');
+    }
+  }
+  const r = riskInputs({ vix: [{ date: '2026-12-03', value: 20 }, { date: '2026-12-04', value: 99 }], vix3m: [{ date: '2026-12-03', value: 25 }] }, '2026-12-04');
+  assert.equal(r.vix.level, 20); assert.equal(r.vixTerm.ratio, 0.8); assert.equal(r.vix.asOf, '2026-12-03T23:59:00.000Z');   // the issue day's own close is not known yet
+  assert.equal(r.hy, undefined);                                                                                                 // fewer than 21 HY points: no credit driver
+  assert.equal(computeR({ risk: {}, spxD1: [] }, Date.parse('2026-12-04T05:30:00Z')).coverage, 0);
+  assert.equal(rRecordKey('2026-12-04'), 'core_risk_r_2026-12-04');
+  console.log('riskState core R = bias engine R: ok');
+}

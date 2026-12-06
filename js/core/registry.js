@@ -114,7 +114,7 @@ export const DATASETS = {
   },
   'risk-state': {
     layer: 1, status: 'adopted', name: 'Risk state', since: '2026-12-03',
-    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state' },
+    module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', ownR: '/api/core/risk-state/r' },
     shape: 'data: { direction (risk-on|neutral|risk-off), score R (-2..+2), strength, coverage, neutralWhy, issue {date, issuedAt, live, version}, components { vixLevel {d, contrib, level, pct1y, asOf}, vixTerm {d, contrib, ratio}, credit {d, contrib, hyOasPct, chg20bp}, spxTrend {d, contrib, ret20Pct} }, alarm { level CALM|CAUTION|RISK_OFF, active, available, flags[], move } } (one market state, not per currency)',
     builtOn: 'the bias engine risk score R (js/biasEngine.js riskScore, stored issue KV bias_engine_<date>) + the risk flags unchanged as the alarm tier (server.js computeRiskFlags)',
     oldWays: ['/api/risk-flags level as a direction (server.js computeRiskFlags)', '/api/world-stress overall (js/marketBoards.js worldStress)', '/api/regime-board risk-on/off barometer frame (js/statePlaybook.js riskBarometer)', '/api/global-read risk axis (js/globalReadCore.js)', '/api/bias-engine-v2 risk (js/biasEngineV2.js)', 'Through the day hourly R (js/biasIntraday.js)', 'HMM regimes /api/hmm/regimes, /api/hmm-daily-history (context only: variance, not direction)'],
