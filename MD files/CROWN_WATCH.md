@@ -1835,3 +1835,10 @@ the risk reversal. Nothing on file tests FX event-option P&L, and our CME IV arc
 **Call to score:** long one-day yen upside into 4 Dec payrolls. A hit only if 6J settles above strike + 0.000020 at Friday's
 09:00 CT expiry (≈ USD/JPY 0.5 lower than Thursday's entry if bought at the money).
 Note: `education/intake/informational/crown/2026-12-04-yen-1dte-lotto.md`.
+
+## 2026-12-06 — Why the Crown Macro Letter exists
+
+A promo, not a market claim. His letter is Gartman's daily-letter format plus MacNeil Curry's sell-side technical
+voice. Contents (caption): positioning, gamma exposure, fundamental/technical, high-conviction setups. The owner wants the
+desk newsletter at this level, and wants to learn to write it. Nothing to test. Routed to Build and Teach. Note:
+`education/intake/informational/crown/2026-12-06-crown-macro-letter-origin.md`.
