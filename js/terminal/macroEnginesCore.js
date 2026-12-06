@@ -96,8 +96,9 @@ export function ambiguousSeries(rows = []) {
   return rows.some(r => r !== top && Math.abs(r.ms - top.ms) < 12 * 3600e3 && String(r.actual).trim() !== String(top.actual).trim());
 }
 
-/** Claimant-count change is "more = weaker" but is not in econSurprise's inverted list; flip it here. */
-const extraSign = event => (/claimant count/i.test(String(event ?? '')) ? -1 : 1);
+/** Claimant-count change is "more = weaker". econSurprise's inverted list has carried it since 2026-12-05 (e456647f), so polarityFor and the stored z already
+ *  flip it; flipping again here scored every UK claimant print the wrong way round. Kept only as a guard for a list without it. */
+const extraSign = event => (/claimant count/i.test(String(event ?? '')) && !polarityFor(event).matched ? -1 : 1);
 
 const DAY = 864e5;
 const ccyOf = c => COUNTRY_TO_CCY[String(c ?? '').toUpperCase()] ?? (CCYS.includes(String(c ?? '').toUpperCase()) ? String(c).toUpperCase() : null);

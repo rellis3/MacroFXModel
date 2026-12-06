@@ -66,6 +66,9 @@ export async function markForwardPublished(r2, id, forwardParam = null) {
 export async function mount(app, deps) {
   const { express, kv } = deps;
   const secret = () => String(process.env.KV_WRITE_SECRET ?? '');
+  // owner-only actions (replace an episode, resend a note): a token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (the podcast routes' own check), never open
+  // (6 Dec 2026: production has no KV_WRITE_SECRET, so a replace gated on it alone was silently refused)
+  const ownerToken = tok => [process.env.KV_WRITE_SECRET, process.env.HELIX_PODCAST_SECRET].some(x => String(x ?? '').length >= 12 && pushOk(String(tok ?? ''), String(x), false));
   let chain = Promise.resolve();                                // one KV read-modify-write at a time
   const update = fn => (chain = chain.then(async () => { const s = readStore(await kv.get(KV_KEY)); const r = await fn(s); if (r?.store) await kv.put(KV_KEY, JSON.stringify(r.store)); return r; }));
   const send = async text => { try { return !!(await deps.tgSendAs?.('helixBroadcast', text)); } catch (e) { console.warn('[helixBroadcast] telegram:', e.message); return false; } };
@@ -78,8 +81,16 @@ export async function mount(app, deps) {
       const r = await update(s => addItem(s, v.item, londonDay(deps)));
       // the Friday weekly recap's note carries the written digest's link (owner-only page; the week is the recap's own London date)
       const digest = v.item.part === 'weekly' ? `${origin(req)}/api/helix/weekly-digest?week=${londonDay(deps)}` : null;
-      const sent = !r.duplicate && !r.capped ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
-      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, url: v.item.url, digest });
+      // a note Telegram refused is marked unsent and sent again when the laptop repeats the call (6 Dec 2026: the week-ahead note never arrived and nothing said so);
+      // body.resend asks again for a note already marked sent (owner-auth only)
+      const id = v.item.id, fresh = !r.duplicate && !r.capped;
+      const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && ownerToken(req.get('X-Auth-Token'))));
+      const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
+      if (fresh || again) {
+        if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);
+        await update(s => { const it = s.items.find(x => x.id === id); if (!it || !!it.unsent === !sent) return { store: null }; if (sent) delete it.unsent; else it.unsent = true; return { store: s }; });
+      }
+      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, resent: !!again, url: v.item.url, digest });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
@@ -155,11 +166,18 @@ export async function mount(app, deps) {
     try {
       const fk = feedKey(), base = `${origin(req)}/api/helix/podcast/${fk}`;
       const ep = { ...v.ep, kind: 'podcast', at: new Date().toISOString() };
+      // REPLACE (owner, 6 Dec 2026: "overwrite the file so the podcast doesn't get a 2nd"): with the secret set, ?replace=1 overwrites an episode already published under the same
+      // id: new audio, title, length and chapters, the ORIGINAL date kept so podcast apps see the same episode (same guid, same place in the feed), and no second notice is sent
+      const replace = String(req.query.replace ?? '') === '1' && ownerToken(req.get('X-Auth-Token'));
       const r = await update(async s => {
-        if (s.items.some(x => x.id === `pod-${ep.id}`)) return { store: null, duplicate: true };
+        const had = s.items.find(x => x.id === `pod-${ep.id}`);
+        if (had && !replace) return { store: null, duplicate: true };
         await deps.r2.putBuffer(`${R2_PREFIX}${ep.id}.mp3`, buf, 'audio/mpeg');
         const idx = (await deps.r2.getJSON(`${R2_PREFIX}index.json`).catch(() => null)) ?? { episodes: [] };
-        idx.episodes = [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);
+        const old = (idx.episodes ?? []).find(e => e.id === ep.id);
+        if (replace && old?.at) ep.at = old.at;
+        idx.episodes = replace && old ? (idx.episodes ?? []).map(e => (e.id === ep.id ? ep : e)) : [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);
+        if (had) { await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx); had.title = ep.title; had.seconds = ep.seconds; return { store: s, replaced: true, item: had }; }
         await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx);
         const item = { id: `pod-${ep.id}`, kind: 'podcast', part: /^podcast-/.test(ep.part) ? ep.part : 'podcast', title: ep.title, url: `${base}/${ep.id}.mp3`, seconds: ep.seconds, at: ep.at };
         return { ...addItem(s, item, londonDay(deps)), item };
@@ -168,6 +186,7 @@ export async function mount(app, deps) {
       // the terms this episode explained now count as taught (the script route left them pending), so the next episodes use them without defining them again
       if (/^podcast-/.test(ep.part)) await markTaughtPublished(deps.r2, ep.id).catch(e => console.warn('[helixBroadcast] taught terms', e?.message));
       if (r.duplicate) return res.json({ ok: true, duplicate: true });
+      if (r.replaced) return res.json({ ok: true, replaced: true, sent: false, feed: `${base}/feed.xml` });
       // the note links to the friends' PLAYER page at this episode (a podcast-* show episode); the raw RSS feed is for podcast apps, not people (2026-11-28)
       const player = /^podcast-/.test(ep.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${base}/feed.xml`;
       const sent = r.capped ? false : await send(publishedText({ ...r.item, url: player }));

@@ -9,9 +9,10 @@
  *
  * Pure. Tested in js/worldRates.test.mjs.
  */
-export const WORLD_RATES_URL = start => `https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.?startPeriod=${start}&format=csv`;
+import { URLS as OS_URLS } from './core/officialStats.js';   // the BIS address lives in the official-statistics service (core layer 0)
+export const WORLD_RATES_URL = start => OS_URLS.bis('WS_CBPOL', 'M.', `startPeriod=${start}&format=csv`);
 // The same dataset's DAILY series (owner 26 Nov 2026: the globe said 'as of October'; the monthly file lags a few weeks, the daily one runs to the last few days).
-export const WORLD_RATES_DAILY_URL = start => `https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.?startPeriod=${start}&format=csv`;
+export const WORLD_RATES_DAILY_URL = start => OS_URLS.bis('WS_CBPOL', 'D.', `startPeriod=${start}&format=csv`);
 
 // ISO2 → [ISO 3166 numeric (the world-atlas ids), name, currency]. XM is the euro area: it colours every member.
 export const AREAS = {

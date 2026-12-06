@@ -18,6 +18,8 @@
  *
  * The parsers are pure and tested (js/policyRates.test.mjs); policyRates() takes the fetchers.
  */
+import { URLS as OS_URLS } from './core/officialStats.js';
+
 export const SOURCES = {
   USD: { label: 'Fed funds target range, midpoint', fred: 'DFEDTARU', fredLower: 'DFEDTARL' },
   EUR: { label: 'ECB deposit rate', fred: 'ECBDFR' },
@@ -28,7 +30,7 @@ export const SOURCES = {
   JPY: { label: 'BoJ overnight call rate (operating target)', url: null },
   NZD: { label: 'RBNZ OCR' },
 };
-export const bojUrl = (now = new Date()) => { const d = new Date(now.getTime() - 40 * 864e5); return `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=STRDCLUCON&startDate=${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+export const bojUrl = (now = new Date()) => { const d = new Date(now.getTime() - 40 * 864e5); return OS_URLS.bojFm01('STRDCLUCON', `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`); };   // the address lives in the official-statistics service (core layer 0)
 
 const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 /** The latest point of a Map<date, value>. */

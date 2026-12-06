@@ -66,3 +66,15 @@ console.log('cbPricing core: ok');
   assert.equal(await readMpt(fake(new Error('kv down')), { kvSafe: true }), null);
   console.log('cbPricing readMpt: ok');
 }
+
+// readZq: the /api/fed-path parse (JSON, .data unwrap), null when absent; bad JSON throws (the route's try decides)
+{
+  const { readZq } = await import('./cbPricing.js');
+  const kvOf = v => ({ get: async () => v });
+  const assert2 = (await import('node:assert/strict')).default;
+  assert2.deepEqual(await readZq(kvOf(JSON.stringify({ data: { rungs: [1] } }))), { rungs: [1] });
+  assert2.deepEqual(await readZq(kvOf(JSON.stringify({ rungs: [2] }))), { rungs: [2] });
+  assert2.equal(await readZq(kvOf(null)), null);
+  await assert2.rejects(readZq(kvOf('{bad')));
+  console.log('cbPricing readZq: ok');
+}

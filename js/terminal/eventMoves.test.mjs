@@ -29,7 +29,7 @@ test('only the window\'s high-impact releases, one per country and minute (NFP, 
   const us = evs.find(e => e.country === 'US' && e.at === '2026-12-04T13:30:00.000Z');
   assert.ok(us); assert.equal(us.family, 'NFP'); assert.equal(us.events.length, 3);
   const ca = evs.find(e => e.country === 'CA' && e.at === '2026-12-04T13:30:00.000Z');
-  assert.ok(ca && ca.family === null, 'Canadian jobs at the same minute is its own event, with no family');
+  assert.ok(ca && ca.family === 'CAJOBS', 'Canadian jobs at the same minute is its own event, in its own family (CAJOBS since 2026-12-05)');
   const ueda = evs.find(e => /Ueda/.test(e.events[0]));
   assert.ok(ueda.speech && ueda.family === null, 'a BoJ speech is not the BoJ decision family');
   assert.ok(!evs.some(e => e.ms > Date.parse('2026-12-06T23:20:00Z')), 'the RBA decision on 8 Dec is past the 7-day window');
@@ -70,7 +70,7 @@ test('the board on the fixture: NFP has both numbers; Canadian, Australian and S
   const nfp = B.events.find(e => e.family === 'NFP');
   assert.deepEqual(nfp.markets.map(m => m.market), ['eurusd', 'usdjpy', 'nq']);
   for (const m of nfp.markets) { assert.ok(m.implied && m.realised && m.ratio, m.market); assert.match(m.text, /implied ±\d\.\d\d% .* past session median \d\.\d\d%, p80 \d\.\d\d% \(n \d+\) · options price \d\.\d× the typical move$/); }
-  for (const e of B.events.filter(x => ['CA', 'AU', 'CH'].includes(x.country))) {
+  for (const e of B.events.filter(x => ['CA', 'AU', 'CH'].includes(x.country) && !x.family)) {   // the jobs reports have families since 2026-12-05 (CAJOBS, AUJOBS)
     assert.ok(e.note, e.events[0]);
     for (const m of e.markets) { assert.equal(m.realised, null); assert.match(m.text, /no release history held/); }
   }

@@ -8,6 +8,8 @@
  *   2022-04 → :  "Treasury General Account (TGA) Closing Balance" → open_today_bal (close_today_bal reads "null")
  * Values are $ millions; returned in $ billions (matches RRPONTSYD).
  */
+import { usFetch, URLS } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): Fiscal Data
+
 export function dtsTgaValue(row) {
   const t = String(row?.account_type ?? '').toLowerCase().trim();
   const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
@@ -19,13 +21,10 @@ export function dtsTgaValue(row) {
 }
 
 export async function fetchDtsTga(fromDate, { fetchImpl = fetch } = {}) {
-  const base = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance';
   const out = new Map();
   for (let page = 1; page <= 60; page++) {
     const params = new URLSearchParams({ filter: `record_date:gte:${fromDate}`, fields: 'record_date,account_type,close_today_bal,open_today_bal', sort: 'record_date', 'page[number]': String(page), 'page[size]': '1000' });
-    const r = await fetchImpl(`${base}?${params}`, { signal: AbortSignal.timeout(25_000) });
-    if (!r.ok) throw new Error(`Treasury DTS HTTP ${r.status}`);
-    const json = await r.json(), rows = json.data ?? [];
+    const json = await usFetch(URLS.dtsCash(`${params}`), { as: 'json', timeoutMs: 25_000, label: 'Treasury DTS HTTP', fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }), rows = json.data ?? [];
     for (const row of rows) { const v = dtsTgaValue(row); if (v != null) out.set(row.record_date, v); }
     if (!rows.length || page >= (json.meta?.['total-pages'] ?? 1)) break;
   }

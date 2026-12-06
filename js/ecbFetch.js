@@ -14,6 +14,7 @@
 // server-rendered XML by construction — ecb.europa.eu/rss/press.xml, real
 // and confirmed reachable — so this uses that instead. See
 // js/cbIndexFetch.js's RSS section for the parsing.
+import { cbFetch } from './core/cbDocs.js';
 import { htmlToText, stripBoilerplate } from './fomcFetch.js';
 import { parseRssItems, findRssLinkByUrlPattern, findRssLinkByTitleText } from './cbIndexFetch.js';
 
@@ -27,7 +28,7 @@ export const yymmdd = dateStr => dateStr.replaceAll('-', '').slice(2);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) return { ok: false, notYetPublished: false, status: r.status, error: `HTTP ${r.status}` };
   return { ok: true, raw: await r.text() };

@@ -16,9 +16,9 @@ import { computeBands, volSigmaSeries } from './forecastCore.js';
 import { INSTRUMENTS as BT_INSTRUMENTS, fetchD1 } from './volBacktestEngine.js';
 
 import { statFetch, jgbHistory, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0): the MoF JGB files
-const TD = 'https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json';
+import { usFetch, URLS as US } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): TreasuryDirect
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFXModel/1.0)' };
-const text = async (url, ms = 45_000) => { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
+const text = (url, ms = 45_000) => usFetch(url, { headers: UA, timeoutMs: ms });   // error text '<host> HTTP <status>', pull's default
 
 /** The series the connectedness board uses, by chapters key: how a daily move is measured (log return or level difference). */
 export const CONNECT_SERIES = { EURUSD: ['eurusd', 'ret'], USDJPY: ['usdjpy', 'ret'], AUDUSD: ['audusd', 'ret'], USDCAD: ['usdcad', 'ret'], GOLD: ['gold', 'ret'], OIL: ['oil', 'ret'], COPPER: ['copper', 'ret'], SPX: ['spx', 'ret'], US10Y: ['us10y', 'diff'], VIX: ['vix', 'ret'], HY: ['hy', 'diff'], BTC: ['btc', 'ret'] };
@@ -56,7 +56,7 @@ export function mountPaperBoards(app, d) {
   });
 
   route('/api/treasury-auction-results', 'auctres', 1, async () => {
-    const got = await Promise.all(['Note', 'Bond'].map(t => text(`${TD}&type=${t}&days=400&pagesize=400`).then(JSON.parse).catch(e => ({ error: e.message }))));
+    const got = await Promise.all(['Note', 'Bond'].map(t => text(US.tdAuctioned(`type=${t}&days=400&pagesize=400`)).then(JSON.parse).catch(e => ({ error: e.message }))));
     const raw = got.flatMap(g => (Array.isArray(g) ? g : [])); if (!raw.length) throw new Error(got.map(g => g?.error).filter(Boolean).join('; ') || 'no auction rows');
     return { ok: true, at: new Date().toISOString(), source: 'TreasuryDirect auction results', rows: C.auctionResults(raw, { limit: 16 }),
       note: 'High yield, bid-to-cover and the share taken by each bidder group. A tail needs the when-issued yield at the bid deadline, which TreasuryDirect does not publish, so no tail is shown.' };

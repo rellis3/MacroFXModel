@@ -138,6 +138,8 @@ export const BASE_RATES = {
   'surprise-size': { families: null, say: 'A bigger surprise has not reliably meant a bigger day in any release family the desk tested. Release days are wider than ordinary days, but the size of the surprise did not scale it.' },
   'post-release-drift-pooled': { families: ['NFP', 'CPI', 'FOMC', 'PCE'], say: 'After a big US print, price has not reliably kept moving in the direction of the surprise at any horizon the desk tested.' },
 };
+// calendar rows that are people talking, not the release or decision itself
+export const SPEECH_RE = /\b(speaks?|speech|testif(?:y|ies)|testimony|hearing|press conference|remarks|interview|minutes|appearance|participates|panel)\b/i;
 // why each release family matters, for a learner
 export const WHY_FAMILY = {
   NFP: 'the monthly count of US jobs, the main read on the labour market that the Fed watches',
@@ -433,10 +435,14 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   let nRx = 0;
   for (const x of rxRows) {
     const k = `${x.event}|${x.ms}`; if (seenRx.has(k)) continue; seenRx.add(k);
+    // the log also keeps a family-level copy of a print (no currency, raw units, or a composite score such as "Canada jobs report 0.44 vs 0"): when the calendar row for the
+    // same country and minute is there, the copy is skipped, so a print is read once in its own units (6 Dec 2026 weekly read payrolls twice and a composite as a release)
+    if (!x.ccy && allRx.some(y => y !== x && y.ccy && y.country === x.country && Math.abs(y.ms - x.ms) <= 10 * 60e3)) continue;
     const s = x.surprise ?? {}, when = london(x.ms);
     const head = `${CCY_NAME[x.ccy] ?? x.country ?? ''} ${x.event}`.trim();
     const vs = s.actual != null && s.estimate != null ? `came in at ${s.actual} against a consensus of ${s.estimate}` : 'printed';
-    const dir = s.direction === 'in line' ? ', in line with forecasts' : s.direction ? `, ${s.direction} forecasts${s.size ? `, a ${s.size} surprise` : ''}` : '';
+    // size "in line" = a gap inside the usual run of surprises: "slightly above forecasts", never "a in line surprise" (6 Dec 2026 weekly)
+    const dir = s.direction === 'in line' ? ', in line with forecasts' : s.direction ? (s.size === 'in line' ? `, slightly ${s.direction} forecasts` : `, ${s.direction} forecasts${s.size ? `, a ${s.size} surprise` : ''}`) : '';
     push(flash ? 'release' : 'news', `rx-${nRx}`, `${head}, on ${when.weekday} at ${when.hm} London time, ${vs}${dir}.`, '/api/release-reactions', x.at ?? null);
     const mk = (x.markets ?? []).filter(m => fin(m.m30)).sort((a, b) => Math.abs(b.m30) / (fin(b.usual30) && b.usual30 > 0 ? b.usual30 : 1) - Math.abs(a.m30) / (fin(a.usual30) && a.usual30 > 0 ? a.usual30 : 1)).slice(0, flash ? 4 : 2);
     if (mk.length) push(flash ? 'release' : 'news', `rx-${nRx}-m`, `In the half hour after: ${mk.map(m => `${m.label} ${upDown(m.m30)} ${m.unit === 'bp' ? bpWords(m.m30) : pctWords(m.m30)}${fin(m.usual30) && m.usual30 > 0 ? ` against a usual first half hour of about ${m.unit === 'bp' ? bpWords(m.usual30) : pctWords(m.usual30)}` : ''}`).join('; ')}.`, '/api/release-reactions', x.at ?? null);
@@ -486,7 +492,9 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   for (const e of evs.sort((a, b) => a.ms - b.ms)) { const k = `${e.country}|${e.ms}`; const x = grouped.get(k); if (x) x.rows.push(e); else grouped.set(k, { country: e.country, ms: e.ms, rows: [e] }); }
   const fams = new Set(); let nUp = 0;
   for (const gr of [...grouped.values()].slice(0, weekly ? 8 : 4)) {
-    const when = london(gr.ms), main = gr.rows[0], fam = gr.rows.map(e => familyOf(e.event, e.country)).find(Boolean) ?? null;
+    // a speech, testimony, press conference or minutes is not the decision: it takes no family, so it never gets the rate-decision note or the decision's usual move
+    // (6 Dec 2026: "Hernandez de Cos Speaks is the European Central Bank's interest-rate decision")
+    const famRow = gr.rows.find(e => !SPEECH_RE.test(String(e.event ?? '')) && familyOf(e.event, e.country)), main = famRow ?? gr.rows[0], when = london(gr.ms), fam = famRow ? familyOf(famRow.event, famRow.country) : null;
     const names = gr.rows.slice(0, 3).map(e => `${e.event}${e.estimate ? `, forecast ${e.estimate}` : ''}${e.prev ? `, last time ${e.prev}` : ''}`).join('; ');
     push('upcoming', `up-${nUp}`, `${when.weekday} ${when.day} ${when.month} at ${when.hm} London time: ${CCY_NAME[CTRY_CCY[gr.country]] ?? gr.country} ${names}.`, '/api/events (ForexFactory)', new Date(gr.ms).toISOString(),
       { kind: 'release_priced', country: gr.country, ccy: CTRY_CCY[gr.country] ?? null, ms: gr.ms, family: fam, rows: gr.rows.slice(0, 3).map(e => ({ event: clip(e.event, 80), forecast: e.estimate ? clip(e.estimate, 20) : null, prev: e.prev ? clip(e.prev, 20) : null })) });

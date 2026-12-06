@@ -9,7 +9,7 @@
  *
  * The market list mirrors _worker.js DISAGG / TFF; js/cotArchive.test.mjs fails if they drift apart.
  */
-export const CFTC_BASE = 'https://publicreporting.cftc.gov/resource';
+import { usFetch, URLS } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): the CFTC
 
 export const COT_MARKETS = [
   { sym: 'EUR', group: 'fx', dataset: 'gpe5-46if', flip: false, names: ['EURO FX - CHICAGO MERCANTILE EXCHANGE'] },
@@ -70,9 +70,7 @@ export async function fetchCotFull(market, { fetchImpl = fetch, pageSize = 5000 
     const all = [];
     for (let offset = 0; offset < 50_000; offset += pageSize) {
       const params = new URLSearchParams({ market_and_exchange_names: name, $limit: String(pageSize), $offset: String(offset), $order: 'report_date_as_yyyy_mm_dd ASC' });
-      const r = await fetchImpl(`${CFTC_BASE}/${market.dataset}.json?${params}`, { signal: AbortSignal.timeout(30_000) });
-      if (!r.ok) throw new Error(`CFTC ${market.sym} HTTP ${r.status}`);
-      const page = await r.json();
+      const page = await usFetch(URLS.cftc(market.dataset, `${params}`), { as: 'json', timeoutMs: 30_000, label: `CFTC ${market.sym} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
       all.push(...page);
       if (page.length < pageSize) break;
     }

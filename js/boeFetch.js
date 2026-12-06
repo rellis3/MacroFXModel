@@ -16,6 +16,7 @@
 // unscrapable. These are direct DOCUMENT pages, not list/index pages, so
 // much less likely to have that problem — but "less likely" isn't "proven,"
 // and this should be re-checked once deployed.
+import { cbFetch } from './core/cbDocs.js';
 import { htmlToText, stripBoilerplate } from './fomcFetch.js';
 
 const UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
@@ -43,13 +44,13 @@ export function transcriptPdfUrl(dateStr) {
 }
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) return { ok: false, notYetPublished: false, status: r.status, error: `HTTP ${r.status}` };
   return { ok: true, raw: await r.text() };
 }
 async function fetchBuffer(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) return { ok: false, notYetPublished: false, status: r.status, error: `HTTP ${r.status}` };
   return { ok: true, buffer: Buffer.from(await r.arrayBuffer()) };

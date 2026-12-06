@@ -26,6 +26,7 @@
 // search: BeigeBook_20260715.pdf for the July 15 2026 release, alongside
 // several other 2026 dates. Fetched the same PDF-buffer-then-parse way as
 // every other bank's PDF documents in this codebase.
+import { cbFetch } from './core/cbDocs.js';
 const UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
 const FETCH_TIMEOUT_MS = 20_000;
 const ORIGIN = 'https://www.federalreserve.gov';
@@ -35,7 +36,7 @@ export function beigeBookPdfUrl(dateStr) {
 }
 
 async function fetchBuffer(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) return { ok: false, notYetPublished: false, status: r.status, error: `HTTP ${r.status}` };
   return { ok: true, buffer: Buffer.from(await r.arrayBuffer()) };

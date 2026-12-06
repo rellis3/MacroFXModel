@@ -14,6 +14,7 @@ import { preopenParams, preopenSigma, preopenDayLevels, preopenText } from './la
 import { PARAMS, nqSigma, harcjSigma, buildText, sessionDate, nyKey, nqSigmaSeries, harcjSigmaSeries, sigmaForSession, dayLevels, rolloutSigmaSeries, ladderFor } from './ladderV2Shadow.js';
 import { OVX_LAYER, ovxLayer, ovxLayerRows, ovxLayerInstruments } from './ovxRangeLayer.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
+import { dailyCsv as cboeDaily } from './core/cboe.js';   // the one door to Cboe (core layer 0)
 
 const TTL_MS = 10 * 60e3;
 let cache = null, cacheAt = 0, building = null;
@@ -243,9 +244,7 @@ const _ivHist = new Map();   // CBOE code -> { at, rows: [[YYYY-MM-DD, close], .
 async function ivHistory(code) {
   const hit = _ivHist.get(code);
   if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.rows;
-  const r = await fetch(`https://cdn.cboe.com/api/global/us_indices/daily_prices/${code}_History.csv`, { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`CBOE ${code} HTTP ${r.status}`);
-  const lines = (await r.text()).trim().split(/\r?\n/);
+  const lines = (await cboeDaily(code, { timeoutMs: 25_000, label: `CBOE ${code} HTTP` })).trim().split(/\r?\n/);
   const head = lines[0].split(',').map(h => h.trim().toUpperCase());
   const ci = head.includes('CLOSE') ? head.indexOf('CLOSE') : head.length - 1;   // 5-column files: CLOSE; 2-column (GVZ): the value
   const rows = [];

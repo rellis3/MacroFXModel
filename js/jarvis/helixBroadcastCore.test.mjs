@@ -91,6 +91,23 @@ assert.equal(sent.length, 1); assert.equal(sent[0][0], 'helixBroadcast', 'its ow
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'abcDEF12345', title: 'Morning', part: 'morning' } });
 assert.ok(res.body.duplicate && !res.body.sent); assert.equal(sent.length, 1, 'a retried notify sends nothing');
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'nope', title: 'x', part: 'morning' } }); assert.equal(res.code, 400);
+// a note Telegram refused is marked unsent, and the laptop's repeat call sends it (6 Dec 2026: the week-ahead note never arrived)
+{
+  const tg0 = deps.tgSendAs; let fail = true;
+  deps.tgSendAs = async (sender, text) => { if (fail) return false; sent.push([sender, text]); return true; };
+  const n0 = sent.length;
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.ok && !res.body.sent, 'refused by Telegram: not sent');
+  assert.ok(JSON.parse(store.get(KV_KEY)).items.find(x => x.url?.includes('wkaDEF12345')).unsent, 'marked unsent');
+  fail = false;
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.duplicate && res.body.sent && res.body.resent, JSON.stringify(res.body)); assert.equal(sent.length, n0 + 1);
+  assert.ok(!JSON.parse(store.get(KV_KEY)).items.find(x => x.url?.includes('wkaDEF12345')).unsent, 'cleared once sent');
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.duplicate && !res.body.sent, 'sent once: a further retry sends nothing'); assert.equal(sent.length, n0 + 1);
+  deps.tgSendAs = tg0; sent.splice(n0);
+  const st = JSON.parse(store.get(KV_KEY)); st.items = st.items.filter(x => !x.url?.includes('wkaDEF12345')); st.day.sent -= 1; store.set(KV_KEY, JSON.stringify(st));
+}
 res = await call('POST /api/helix/broadcast-failed', { body: { part: 'evening', error: 'washed-out frames' } }); assert.ok(res.body.sent); assert.ok(sent[1][1].includes('Evening briefing FAILED'));
 res = await call('GET /api/helix/broadcasts', { query: {} }); assert.equal(res.body.items.length, 1); assert.equal(res.body.items[0].url, 'https://youtu.be/abcDEF12345');
 assert.ok(JSON.parse(store.get(KV_KEY)).items.length === 1);
@@ -102,6 +119,33 @@ process.env.KV_WRITE_SECRET = 'top-secret-value';
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'eveDEF12345', title: 'Evening', part: 'evening' } }); assert.equal(res.code, 401, 'with a secret set, it is required');
 res = await call('POST /api/helix/broadcast-published', { headers: { 'x-auth-token': 'top-secret-value' }, body: { videoId: 'eveDEF12345', title: 'Evening', part: 'evening' } }); assert.ok(res.body.sent);
 res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'top-secret-value' }, query: { id: 'x12345', title: 't', part: 'morning' }, body: Buffer.alloc(5000) }); assert.equal(res.code, 503, 'no R2: refused');
+
+// REPLACE (owner, 6 Dec 2026): ?replace=1 with the secret overwrites the published episode under the same id: new audio and length, the original date, no second notice
+{
+  const objs = new Map(), auth = { 'x-auth-token': 'top-secret-value' }, mp3 = n => Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 4, 0, 0]), Buffer.alloc(n)]);
+  deps.r2 = { configured: () => true, putBuffer: async (k, b) => { objs.set(k, b); }, getJSON: async k => (objs.has(k) ? JSON.parse(objs.get(k)) : null), putJSON: async (k, v) => { objs.set(k, JSON.stringify(v)); } };
+  const q = (extra = {}) => ({ id: '2026-12-06-podcast-weekly', title: 'Weekly', part: 'podcast-weekly', seconds: '983', ...extra });
+  const n0 = sent.length;
+  res = await call('POST /api/helix/podcast/episode', { headers: auth, query: q(), body: mp3(5000) }); assert.equal(res.code, 201, JSON.stringify(res.body));
+  const at0 = JSON.parse(objs.get('helix/podcast/index.json')).episodes[0].at;
+  res = await call('POST /api/helix/podcast/episode', { headers: auth, query: q({ seconds: '990' }), body: mp3(6000) });
+  assert.ok(res.body.duplicate, 'without replace a second upload changes nothing'); assert.equal(objs.get('helix/podcast/2026-12-06-podcast-weekly.mp3').length, 5006);
+  res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'wrong-token-value' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+  assert.equal(res.code, 401, 'a wrong token cannot replace');
+  { const k = process.env.KV_WRITE_SECRET; delete process.env.KV_WRITE_SECRET; process.env.HELIX_PODCAST_SECRET = 'podcast-secret-value';
+    res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'nope-not-it-at-all' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+    assert.ok(!res.body?.replaced, 'no KV secret: open upload, but replace still needs the podcast secret');
+    // production's set-up: no KV_WRITE_SECRET, the laptop sends HELIX_PODCAST_SECRET
+    res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'podcast-secret-value' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+    process.env.KV_WRITE_SECRET = k; delete process.env.HELIX_PODCAST_SECRET; }
+  assert.ok(res.body.replaced && !res.body.sent, JSON.stringify(res.body));
+  assert.equal(objs.get('helix/podcast/2026-12-06-podcast-weekly.mp3').length, 7006, 'the audio is overwritten');
+  const idx = JSON.parse(objs.get('helix/podcast/index.json')).episodes.filter(e => e.id === '2026-12-06-podcast-weekly');
+  assert.equal(idx.length, 1, 'still one episode'); assert.equal(idx[0].seconds, 990); assert.equal(idx[0].at, at0, 'the original date is kept');
+  assert.equal(JSON.parse(store.get(KV_KEY)).items.filter(x => x.id === 'pod-2026-12-06-podcast-weekly').length, 1);
+  assert.equal(sent.length, n0 + 1, 'one notice for the first upload, none for the replace');
+  deps.r2 = { configured: () => false };
+}
 res = await call('GET /api/helix/podcast/:key/feed.xml', { params: { key: 'wrong' } }); assert.equal(res.code, 404);
 if (prevSecret == null) delete process.env.KV_WRITE_SECRET; else process.env.KV_WRITE_SECRET = prevSecret;
 { const { isMp3 } = await import('./helixBroadcast.js'); assert.ok(isMp3(Buffer.from([0x49,0x44,0x33,4,0,0])) && isMp3(Buffer.from([0xff,0xfb,0x90,0x64,0])) && !isMp3(Buffer.alloc(10)), 'MP3 sniff'); }

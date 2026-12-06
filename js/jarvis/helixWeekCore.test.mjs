@@ -142,7 +142,7 @@ test('releaseExplain: one row per release (same minute, same currency), decision
   assert.deepEqual(x.map(r => [r.ccy, r.event]), [['USD', 'Nonfarm Payrolls'], ['CAD', 'Employment Change']], 'the decision is not here; the unemployment rate rides with payrolls');
   assert.deepEqual(x[0].also.map(a => a.event), ['Unemployment Rate']); assert.equal(x[0].family, 'NFP');
   const h = x[0].hist; assert.ok(h && h.n >= 20 && Object.values(PB_KEY).includes(h.key) && h.x30 > 1, JSON.stringify(h)); assert.equal(+(h.abs30 / h.usual30).toFixed(1), h.x30);
-  assert.equal(x[1].hist, null, 'Canada is not in the release study: no history, nothing invented');
+  { const c = x[1].hist; assert.ok(c && c.family === 'CAJOBS' && c.n >= 20 && +(c.abs30 / c.usual30).toFixed(1) === c.x30, `Canada's jobs report is in the release study since 2026-12-05: its own history, the same arithmetic ${JSON.stringify(c)}`); }
   assert.equal(releaseExplain(rows, { relRows: rel })[0].hist, null, 'no ordinary half hour at that time: no multiple');
 });
 test('weekRanges and the week-ahead block carry the explained releases, the speakers and the usual weeks', () => {

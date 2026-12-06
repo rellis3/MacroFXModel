@@ -16,6 +16,7 @@
 
 import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
+import { usFetch, URLS as US } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): NY Fed, OFR, TreasuryDirect
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const isoOk = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -164,9 +165,12 @@ async function get(fetchImpl, url, kind = 'text', ms) {
   if (!r.ok) throw new Error(`HTTP ${r.status} ${url.slice(0, 80)}`);
   return kind === 'json' ? r.json() : r.text();
 }
-// The official statistics sources (BoC, RBA, ECB, MoF) through the one door (js/core/officialStats.js, core layer 0): same headers,
+// The official statistics sources (BoC, RBA, Riksbank, Norges Bank, ECB, MoF) through the one door (js/core/officialStats.js, core layer 0): same headers,
 // timeout and error text as get(); a test's fake fetch is passed through and never shared.
 const stat = (fetchImpl, url, kind = 'text', ms = 40_000) => statFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+  label: s => `HTTP ${s} ${url.slice(0, 80)}` });
+// The US official sources (NY Fed, OFR, TreasuryDirect) through their one door (js/core/usOfficial.js), same headers, timeout and error text as get().
+const us = (fetchImpl, url, kind = 'text', ms = 40_000) => usFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
   label: s => `HTTP ${s} ${url.slice(0, 80)}` });
 const remap = (by, map) => Object.fromEntries(Object.entries(map).map(([id, k]) => [id, by[k] ?? []]));
 
@@ -176,10 +180,10 @@ export async function fetchG10Yields({ fetchImpl = fetch, from = '2000-01-01', f
   await step('boc', async () => remap(parseValet(await stat(fetchImpl, URLS.valet(Object.values(BOC), `start_date=${from}`), 'json'), Object.values(BOC)), BOC));
   await step('rba', async () => remap(parseRbaCsv(await stat(fetchImpl, URLS.rba('f2'))), RBA));
   for (const [id, s] of Object.entries(RIKS)) await step(`riksbank ${s}`, async () => {
-    const j = await get(fetchImpl, `https://api.riksbank.se/swea/v1/Observations/${s}/${from}`, 'json');
+    const j = await stat(fetchImpl, URLS.riksbank(s, from), 'json');
     return { [id]: pts((Array.isArray(j) ? j : []).map(o => ({ date: o?.date, value: num(o?.value) }))) };
   });
-  for (const [id, t] of Object.entries(NORGES)) await step(`norges ${t}`, async () => ({ [id]: parseSdmxCsv(await get(fetchImpl, `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${t}.GBON?format=csv&startPeriod=${from}`), ';') }));
+  for (const [id, t] of Object.entries(NORGES)) await step(`norges ${t}`, async () => ({ [id]: parseSdmxCsv(await stat(fetchImpl, URLS.norges(t, from)), ';') }));
   for (const [id, t] of Object.entries(ECB)) await step(`ecb ${t}`, async () => ({ [id]: parseSdmxCsv(await stat(fetchImpl, URLS.ecb(`YC/B.U2.EUR.4F.G_N_A.SV_C_YM.${t}`, `startPeriod=${from}`), 'text', 60_000)) }));
   await step('mof', async () => {
     const f = await jgbFiles({ timeoutMs: 40_000, historyTimeoutMs: 60_000, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: (st, u) => `HTTP ${st} ${u.slice(0, 80)}` });
@@ -197,10 +201,10 @@ export async function fetchG10Yields({ fetchImpl = fetch, from = '2000-01-01', f
 export async function fetchNyFed({ fetchImpl = fetch, from = '2018-04-02', to = new Date().toISOString().slice(0, 10), log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, path] of Object.entries(NYFED_RATES)) {
-    try { Object.assign(out, parseNyFedRates(await get(fetchImpl, `https://markets.newyorkfed.org/api/rates/${path}/search.json?startDate=${from}&endDate=${to}`, 'json', 60_000), id)); }
+    try { Object.assign(out, parseNyFedRates(await us(fetchImpl, US.nyfedRates(path, from, to), 'json', 60_000), id)); }
     catch (e) { fail.push(`${id}: ${e.message}`); }
   }
-  try { out.ON_RRP = parseNyFedOps(await get(fetchImpl, `https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?startDate=2014-01-01&endDate=${to}`, 'json', 60_000), 'Reverse Repo'); } catch (e) { fail.push(`ON_RRP: ${e.message}`); }
+  try { out.ON_RRP = parseNyFedOps(await us(fetchImpl, US.nyfedRrp('2014-01-01', to), 'json', 60_000), 'Reverse Repo'); } catch (e) { fail.push(`ON_RRP: ${e.message}`); }
   // Fed repo (standing repo facility) take-up is FRED RPONTSYD, already archived by the FRED job.
   if (fail.length) log.warn?.(`[macro-capture] nyfed: ${fail.join('; ')}`);
   return { series: out, fail };
@@ -209,7 +213,7 @@ export async function fetchNyFed({ fetchImpl = fetch, from = '2018-04-02', to = 
 export async function fetchOfr({ fetchImpl = fetch, log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, m] of Object.entries(OFR_SERIES)) {
-    try { out[id] = parseOfr(await get(fetchImpl, `https://data.financialresearch.gov/v1/series/timeseries?mnemonic=${encodeURIComponent(m)}`, 'json', 60_000)); }
+    try { out[id] = parseOfr(await us(fetchImpl, US.ofr(m), 'json', 60_000)); }
     catch (e) { fail.push(`${id}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[macro-capture] ofr: ${fail.join('; ')}`);
@@ -219,7 +223,7 @@ export async function fetchOfr({ fetchImpl = fetch, log = console } = {}) {
 export async function fetchAuctions({ fetchImpl = fetch, pagesize = 2000, log = console } = {}) {
   const rows = [], fail = [];
   for (const t of AUCTION_TYPES) {
-    try { rows.push(...parseAuctions(await get(fetchImpl, `https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&type=${t}&pagesize=${pagesize}`, 'json', 60_000))); }
+    try { rows.push(...parseAuctions(await us(fetchImpl, US.tdAuctioned(`type=${t}&pagesize=${pagesize}`), 'json', 60_000))); }
     catch (e) { fail.push(`${t}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[macro-capture] auctions: ${fail.join('; ')}`);

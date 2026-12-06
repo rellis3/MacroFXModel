@@ -10,6 +10,17 @@ deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB m
 - Don't push between 00:00 and 00:45 London (the overnight rebuild window).
 - Exception: if something on the live site is broken, push the fix straight away, at any hour.
 
+## Keep this folder's main in step with GitHub
+
+On 2026-12-06 local `main` was 43 ahead and 118 behind, yet 40 of the 43 were already on GitHub. Sessions committed here and then
+pushed copies from scratchpad worktrees (rebased, so new ids), and nothing ever brought this folder back to GitHub's `main`.
+
+- Before you start, and before you push: `git pull` (this clone has `pull.rebase=true` and `rebase.autoStash=true`, so it rebases).
+- Push from the folder you committed in: `git pull && git push origin main`. If you push from a worktree, afterwards
+  run `git pull` in this folder, so its `main` picks up the rebased commits.
+- `git status -sb` should say `## main...origin/main` with no "ahead"/"behind". If it doesn't, check `git cherry origin/main main` before
+  anything else: `-` lines are already on GitHub. Never reset over a `+` line until it is on GitHub.
+
 ## Build on the core (one true analysis)
 
 Owner, 2026-12-04: every build follows the layered core so there is one true analysis. Read `plans/CORE_BRAIN_ARCHITECTURE.md` first.

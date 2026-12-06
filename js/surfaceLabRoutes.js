@@ -7,6 +7,7 @@
 // Re-derivable from source, but kept as a permanent key so a deploy or a failed fetch still shows the last build.
 import { absorption, persistence, volTime, windowShare, rates, regimeOutcomes, currencyFactors, volClock, volTerm, CCYS, TENORS, PERSIST_Q, TERM_TENORS } from './surfaceLabCore.js';
 import { DAILY_READ_KV } from './dailyReadCore.js';
+import { dailyCsv as cboeDaily } from './core/cboe.js';   // the one door to Cboe (core layer 0)
 
 export const SURFACE_KV = 'surface_lab_v1';
 const REBUILD_MS = 12 * 3600e3;
@@ -27,12 +28,10 @@ const pctRank = (arr, x) => { const a = arr.filter(Number.isFinite); return a.le
 const friday = d => { const dt = new Date(d + 'T12:00:00Z'); dt.setUTCDate(dt.getUTCDate() + ((5 - dt.getUTCDay() + 7) % 7)); return dt.toISOString().slice(0, 10); };
 const weeklyLast = m => { const out = new Map(); for (const d of [...m.keys()].sort()) out.set(friday(d), m.get(d)); return out; };
 
-const CBOE_CSV = s => `https://cdn.cboe.com/api/global/us_indices/daily_prices/${s}_History.csv`;
 async function cboeSeries(sym, fetchImpl) {
-  const r = await fetchImpl(CBOE_CSV(sym), { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`CBOE ${sym} HTTP ${r.status}`);
+  const csv = await cboeDaily(sym, { timeoutMs: 25_000, label: `CBOE ${sym} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
   const m = new Map();
-  for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
+  for (const line of csv.split(/\r?\n/).slice(1)) {
     const [d, , , , c] = line.split(','); if (!d || !c) continue;
     const [mm, dd, yy] = d.split('/'); const v = parseFloat(c);
     if (yy && Number.isFinite(v)) m.set(`${yy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`, v);

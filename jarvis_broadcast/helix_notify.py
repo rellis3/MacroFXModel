@@ -93,7 +93,18 @@ def call(base: str, path: str, *, body=None, data: bytes | None = None, ctype: s
 
 
 def notify_published(base: str, video_id: str, title: str, part: str, seconds=None, fmt: str = 'wide', release_key: str | None = None, **kw) -> bool:
-    j = call(base, '/api/helix/broadcast-published', body={'videoId': video_id, 'title': title, 'part': part, 'seconds': seconds, 'format': fmt, 'releaseKey': release_key}, **kw)
+    """Tell the server a video is up (it sends the Telegram note). The answer's `sent` is logged; a note Telegram refused is asked for again once a minute later
+    (the server keeps it marked unsent and resends on the repeat call). 6 Dec 2026: the week-ahead note never arrived and the log said nothing."""
+    body = {'videoId': video_id, 'title': title, 'part': part, 'seconds': seconds, 'format': fmt, 'releaseKey': release_key}
+    j = call(base, '/api/helix/broadcast-published', body=body, **kw)
+    log = kw.get('log', print)
+    if j and j.get('ok') and not j.get('duplicate') and not j.get('capped') and j.get('sent') is False:
+        log('Telegram note: not sent; asking again in 60 s')
+        kw.get('sleep', time.sleep)(60)
+        j2 = call(base, '/api/helix/broadcast-published', body=body, **kw)
+        log(f"Telegram note: {'sent on the retry' if j2 and j2.get('sent') else 'still not sent (the next upload-queue run or a manual call retries it)'}")
+    elif j and j.get('ok'):
+        log(f"Telegram note: {'sent' if j.get('sent') else 'already sent earlier' if j.get('duplicate') else 'not sent (daily cap)' if j.get('capped') else 'not sent'}")
     return bool(j and j.get('ok'))
 
 
@@ -102,9 +113,10 @@ def notify_failed(base: str, part: str, error: str, **kw) -> bool:
     return bool(j and j.get('ok'))
 
 
-def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seconds=None, chapters=None, forward=None, **kw) -> dict | None:
+def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seconds=None, chapters=None, forward=None, replace=False, **kw) -> dict | None:
     """chapters: optional [{title, start, end}] (seconds), the same list written into the MP3's ID3 CHAP frames; the public player lists them (server: readChapters).
-    forward: optional { builtAt, items } (a weekly script's forward items, for next week's look-back); left out when its JSON is over 6000 characters (the server keeps its own copy)."""
+    forward: optional { builtAt, items } (a weekly script's forward items, for next week's look-back); left out when its JSON is over 6000 characters (the server keeps its own copy).
+    replace: overwrite an episode already published under this id (same place in the feed, no second notice; owner, 6 Dec 2026)."""
     import json
     from urllib.parse import urlencode
     ch = [{'title': str(c.get('title', ''))[:80], 'start': round(float(c['start']), 1), **({'end': round(float(c['end']), 1)} if c.get('end') else {})}
@@ -112,8 +124,16 @@ def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seco
     fw = json.dumps({'builtAt': forward.get('builtAt'), 'items': forward.get('items') or []}, separators=(',', ':'), ensure_ascii=False) if isinstance(forward, dict) else ''
     q = urlencode({'id': ep_id, 'title': title, 'part': part, **({'seconds': int(seconds)} if seconds else {}),
                    **({'chapters': json.dumps(ch, separators=(',', ':'), ensure_ascii=False)} if ch else {}),
-                   **({'forward': fw} if fw and len(fw) <= 6000 else {})})
+                   **({'forward': fw} if fw and len(fw) <= 6000 else {}), **({'replace': '1'} if replace else {})})
     return call(base, f'/api/helix/podcast/episode?{q}', data=Path(mp3).read_bytes(), ctype='audio/mpeg', timeout=180, **kw)
+
+
+def published_ids(base: str, **kw) -> set | None:
+    """The ids already on the podcast feed (GET /api/helix/podcast/public/episodes, no auth), or None when the list could not be read."""
+    j = call(base, '/api/helix/podcast/public/episodes', retries=kw.pop('retries', 3), **kw)
+    if not j or not j.get('ok') or not isinstance(j.get('episodes'), list):
+        return None
+    return {e.get('id') for e in j['episodes'] if isinstance(e, dict) and e.get('id')}
 
 
 def special_due(base: str, **kw) -> list:

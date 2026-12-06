@@ -65,10 +65,10 @@ def test_description_has_chapters_and_no_meta_line():
     assert ch.split('\n') == ['0:00 Morning Briefing', '0:15 The Lead', '0:40 Markets', '1:20 The Chain', '2:10 Sign-off'], ch
     assert bc.chapters_text([{'t': 0, 'kind': 'open'}, {'t': 30, 'kind': 'close'}], 40) == '', 'YouTube needs three'
     desc = bc.description_for(d, 'server voice', 131.4, 'evening', chapters=ch, headline='Gold ran')
-    assert '0:40 Markets' in desc and 'The headline: Gold ran' in desc and 'voice:' not in desc and 'Not a forecast' in desc
+    assert '0:40 Markets' in desc and 'The headline: Gold ran' in desc and 'voice:' not in desc and 'not a forecast' in desc.lower()
     assert 'week in review for the week to Fri 27 Nov' in bc.description_for(date(2026, 11, 28), part='weekly') and 'release special' in bc.description_for(d, part='special', release='CPI')
     wa = bc.description_for(date(2026, 11, 29), part='weekahead')
-    assert 'week ahead for the week of Mon 30 Nov to Fri 4 Dec 2026' in wa and 'Not a forecast' in wa and 'No directional calls' in wa
+    assert 'week ahead for the week of Mon 30 Nov to Fri 4 Dec 2026' in wa and 'not a forecast' in wa.lower() and 'No directional calls' in wa
     assert bc.clock(3725) == '1:02:05'
 
 
@@ -156,6 +156,11 @@ def test_notify_retries_never_raises_and_sends_the_secret():
         req = calls[-1]
         assert req.full_url == 'https://h/api/helix/broadcast-published' and req.get_header('X-auth-token') == 'sekret'
         assert json.loads(req.data)['videoId'] == 'abcDEF12345'
+
+        # Telegram refused the note: one repeat call a minute later (the server resends a note it marked unsent); the result is logged
+        seq, logs, waits = [{'ok': True, 'sent': False}, {'ok': True, 'duplicate': True, 'sent': True, 'resent': True}], [], []
+        hn.notify_published('https://h', 'wkaDEF12345', 'W', 'weekahead', opener=lambda req, timeout: _Resp(json.dumps(seq.pop(0)).encode()), sleep=waits.append, log=logs.append)
+        assert waits == [60] and not seq and logs[-1] == 'Telegram note: sent on the retry', logs
 
         def dead(req, timeout):
             raise OSError('no network')

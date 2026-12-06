@@ -2,7 +2,7 @@
 each line; this file joins the lines with ffmpeg, puts an original intro sting, chapter stingers and a quiet ducked pad under them, normalises to -16 LUFS / -1 dBTP,
 writes an MP3 with ID3 chapters and uploads it to the private feed (helix_notify.upload_podcast; the server sends the Telegram note).
 
-  python podcast_build.py --kind daily                  weekdays 07:50 ("Helix Podcast Daily", run_podcast.bat daily): after the 07:00 video, never alongside a recording
+  python podcast_build.py --kind daily --force          RETIRED as a scheduled run (owner 2026-12-06: the podcast is weekly plus release flashes); by hand only
   python podcast_build.py --kind weekly                 Sundays 18:50 ("Helix Podcast Weekly", run_podcast.bat weekly): after the 18:00 week ahead
   python podcast_build.py --kind flash --release-key K --release-ms MS --release-ccy USD --release-name "Non-farm payrolls"   (special_check.py, after a release special)
   python podcast_build.py --kind daily --dry-run        a REAL fact pack from the live public site, the TEMPLATE dialogue (no model call), the first 3 lines voiced with the
@@ -200,9 +200,12 @@ def main(argv=None) -> int:
     ap.add_argument('--lines', type=int, default=3, help='dry run: how many lines to voice')
     ap.add_argument('--force', action='store_true', help='build outside the time window')
     ap.add_argument('--no-upload', action='store_true')
+    ap.add_argument('--replace', action='store_true', help='rebuild and OVERWRITE an episode already on the feed (same id, same place, no second notice); implies --force')
     ap.add_argument('--template', action='store_true', help='ask the server for the template script (no model call)')
     ap.add_argument('--release-key'), ap.add_argument('--release-ms', type=float), ap.add_argument('--release-ccy'), ap.add_argument('--release-name')
     a = ap.parse_args(argv)
+    if a.replace:
+        a.force = True
     part, now = pc.PARTS[a.kind], datetime.now()
     release = {'key': a.release_key, 'ms': a.release_ms, 'ccy': a.release_ccy, 'name': a.release_name} if a.kind == 'flash' else None
     if a.kind == 'flash' and not a.dry_run and not a.release_ms:
@@ -213,6 +216,13 @@ def main(argv=None) -> int:
         log(f'{a.kind} podcast skipped: {why} (use --force)')
         return 0
     ep = pc.episode_id(now.date(), a.kind, a.release_key) + ('-dry' if a.dry_run else '')
+    # Sunday has two starts (18:50 and a 21:30 catch-up, 2026-12-06: a restart at 18:52 on 29 Nov killed the only one). A build whose episode is already
+    # on the feed stops here, so the catch-up costs nothing when the first run worked. If the list cannot be read, build anyway (the upload is duplicate-safe).
+    if not a.dry_run and not a.force and a.kind != 'flash':
+        have = helix_notify.published_ids(a.base, log=log)
+        if have is not None and ep in have:
+            log(f'{ep} is already on the podcast feed: nothing to do')
+            return 0
     work = Path(a.out) if a.out else OUT / 'podcast' / ep
     work.mkdir(parents=True, exist_ok=True)
     if not a.dry_run:
@@ -263,10 +273,10 @@ def main(argv=None) -> int:
         if a.dry_run or a.no_upload:
             log('dry run: not uploaded' if a.dry_run else '--no-upload: not uploaded')
             return 0
-        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None, log=log)
+        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None, replace=a.replace, log=log)
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
-        log(f"published {ep} to the podcast feed{' (already there)' if up.get('duplicate') else ''}")
+        log(f"{'replaced' if up.get('replaced') else 'published'} {ep} on the podcast feed{' (already there: use --replace to overwrite)' if up.get('duplicate') else ''}")
         return 0
     except Exception as e:
         log(f'{a.kind} podcast FAILED: {e}')

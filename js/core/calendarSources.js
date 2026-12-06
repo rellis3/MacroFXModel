@@ -25,7 +25,13 @@ export function calFetch(url, opts = {}) {
   return pull(url, { as: 'json', ...opts });
 }
 
-export const ffWeek = (opts = {}) => calFetch(URLS.ffWeek, { timeoutMs: 20_000, ...opts });
+// ONE ForexFactory pull (2026-12-06, owner: "migrate the others"; the event-calendar compare agreed 103/103 rows and 23/23 high-impact events): the
+// shared calendar (js/econCalendar.js fetchWeekEvents) and the calendar feed (server.js _refreshCalFeed) both refresh every 30 minutes and used to
+// download the same file twice. A copy fetched in the last 10 minutes now serves both; each caller gets its own copy (structuredClone), so neither
+// parser can change the other's rows. A test's fetchImpl always goes straight through.
+export const FF_SHARE_MS = 10 * 60_000;
+export const ffWeek = (opts = {}) => calFetch(URLS.ffWeek, { timeoutMs: 20_000, ...(opts.fetchImpl ? {} : { maxAgeMs: FF_SHARE_MS, cacheTag: 'ffWeek' }), ...opts })
+  .then(v => (v && typeof v === 'object' ? structuredClone(v) : v));
 export const nasdaqEconomic = (date, opts = {}) => calFetch(URLS.nasdaqEconomic(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarnings = (date, opts = {}) => calFetch(URLS.nasdaqEarnings(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarningsSurprise = (symbol, opts = {}) => calFetch(URLS.nasdaqEarningsSurprise(symbol), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });

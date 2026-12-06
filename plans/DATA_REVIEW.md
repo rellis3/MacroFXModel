@@ -117,6 +117,15 @@ nearest declaration above each URL, so a few labels are approximate; the counts 
 - 2026-12-05, step 6 reviewed: Treasury, CFTC, BIS, NY Fed and TGA share hosts, but each reader asks a different question
   (different dataset or query). No data is pulled twice, so nothing to merge; one service each would add code and
   save no pulls.
+- 2026-12-06, layer-0 batch 1: the last direct readers of hosts that already had a door moved onto `js/core/officialStats.js`.
+  - Moved: macroCapture Riksbank and Norges Bank yields; g10FreeCapture SNB cubes, ECB money/€STR and the BoE GLC curve zips
+    (unconditional pulls); boePath Bank Rate (BoE IADB); server.js `_fetchEcbDaily` (/api/yield-coupling-real, ECB JSON).
+  - New addresses in officialStats URLS: ecbJson, snb, boeCurveZip, riksbank, norges.
+  - Proof: old vs new code against the live sources, 9 of 9 data reads identical, plus error text identical on 5 failure checks.
+  - FRED: no direct reader left outside js/core except _worker.js (Signal Copier, untouched) and
+    scripts/residual-fx8-carry-forward/record_carry.py (Python run by the server; cannot use js/core).
+  - Still on their own fetch, on purpose: the conditional / range BoE zip reads (yield2y fetchUk2y, boePath curve and
+    archive) and the BoE MPC dates page (a schedule page, like the other banks' calendars).
 - 2026-12-05, step 8 begun:
   - The compare machinery for the 14 adopted core datasets is deleted: 14 server compare blocks and routes, the compare
     functions in their modules, and their tests. The 6-hourly compare sweep now runs only the 3 datasets still in

@@ -15,6 +15,8 @@
 import { INSTRUMENTS, validDate, londonDate, sessionWindow, oiLines } from './replayCore.js';
 import { buildStrengthSeries } from './replayStrength.js';
 import { PAIRS } from './ccyStrengthCore.js';
+import { readKey as readOiKey } from './core/oi.js';                                   // core reads (layer 1), same parse as before
+import { readDayPlain as readVfDay, readIndex as readVfIndex } from './core/volForecast.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const iso = ms => new Date(ms).toISOString().slice(0, 19) + 'Z';
@@ -93,7 +95,7 @@ export function mountReplay(app, d) {
   };
   const instOf = q => { const k = String(q.inst ?? '').toUpperCase(); return INSTRUMENTS[k] ? { key: k, ...INSTRUMENTS[k] } : null; };
   const dateOf = q => (validDate(q.date) && q.date >= '2015-01-01' && q.date <= londonDate(now()) ? String(q.date) : null);
-  const oiHist = async () => { const raw = await d.kvGet('oi_history').catch(() => null); if (!raw) return null; const j = JSON.parse(raw); return j.data ?? j; };
+  const oiHist = () => readOiKey({ get: d.kvGet }, 'oi_history', { kvSafe: true });
   const ttlFor = date => (date < londonDate(now()) ? 6 * HOUR : 60e3);
   const wrap = fn => async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await fn(req, res)); } catch (e) { if (!res.headersSent) res.status(e.status ?? 502).json({ ok: false, error: e.message }); } };
   const bad = (status, message) => Object.assign(new Error(message), { status });
@@ -108,7 +110,7 @@ export function mountReplay(app, d) {
       const [values, hist, fcDoc, dawn] = await Promise.all([
         d.fetchRange(I.oanda, 'M1', iso(win.start - 4 * HOUR), iso(to)),
         I.oi ? oiHist().catch(e => { oiError = e.message; return null; }) : null,
-        d.kvGet(`vol_forecast_${date}`).then(r => (r ? JSON.parse(r) : null)).catch(() => null),
+        readVfDay({ get: d.kvGet }, date, { kvSafe: true, jsonSafe: true }),
         d.selfJson(`/api/desk-run?date=${date}&summary=1`).catch(() => null),
       ]);
       const oi = oiEntries(hist, I.oi, win.start - 7 * DAY, win.end);
@@ -144,7 +146,7 @@ export function mountReplay(app, d) {
     return cached(`meta|${I.key}`, 10 * 60e3, async () => {
       const [earliest, hist, fcIdx, deskIdx, snapIdx] = await Promise.all([
         d.earliest ? d.earliest(I.oanda, 'M1').catch(() => null) : null, I.oi ? oiHist().catch(() => null) : null,
-        d.kvGet('vol_forecast_index').then(r => (r ? JSON.parse(r) : [])).catch(() => []),
+        readVfIndex({ get: d.kvGet }, { kvSafe: true, jsonSafe: true }).then(r => r ?? []),
         d.selfJson('/api/desk-run/index').catch(() => null), d.selfJson('/api/desk-snapshots/index').catch(() => null)]);
       const oi = oiEntries(hist, I.oi, 0, now() + DAY);
       const fcDates = (Array.isArray(fcIdx) ? fcIdx : []).map(e => e.date).filter(Boolean).sort();

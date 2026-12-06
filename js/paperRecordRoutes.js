@@ -10,6 +10,7 @@
 // No orders, no bots, no alerts.
 import { readStore as readOiStore } from './core/oi.js';   // core brain 2026-12-04: the data layer's one read of KV oi_store (same parse)
 import { v4Days, nyCloseDailyBars } from './voteAtlasV4Lines.js';
+import { dailyCsv as cboeDaily } from './core/cboe.js';   // the one door to Cboe (core layer 0)
 import { constantMaturityIV } from './ivMetrics.js';
 import { assetClassFor } from './forecastAnalyserStore.js';
 import { costForPair } from './perLineStrategy.js';
@@ -17,7 +18,7 @@ import { INSTRUMENTS, END_MIN, richFlag, detectBreaks, scoreTrade, h1TrendState,
          chosenLevels, detectChosenBreaks, CHOSEN_COST_MULT } from './paperRecordCore.js';
 
 export const PAPER_KV = 'paper_record_v1';
-const KEEP_DAYS = 400, CBOE = s => `https://cdn.cboe.com/api/global/us_indices/daily_prices/${s}_History.csv`;
+const KEEP_DAYS = 400;
 const IV_MAX_AGE_H = 36;
 
 const london = (ms = Date.now()) => {
@@ -76,8 +77,8 @@ export function createPaperRecord({ kv, getFastLive, liveCache, fetchImpl = fetc
       return v ? { iv: v * 100, asOf: new Date(at).toISOString(), source: 'CME settlement IV30 (options capture)' } : { iv: null, why: 'IV30 not computable' };
     }
     if (!cboeCache[inst.cboe]) {
-      const r = await fetchImpl(CBOE(inst.cboe)); if (!r.ok) return { iv: null, why: `CBOE ${inst.cboe} HTTP ${r.status}` };
-      const rows = (await r.text()).trim().split(/\r?\n/).filter(l => /^\d/.test(l));
+      let csv; try { csv = await cboeDaily(inst.cboe, { timeoutMs: 0, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }); } catch (e) { if (e.status) return { iv: null, why: `CBOE ${inst.cboe} HTTP ${e.status}` }; throw e; }
+      const rows = csv.trim().split(/\r?\n/).filter(l => /^\d/.test(l));
       const [mdY, , , , close] = rows.at(-1).split(','); const [m, d, y] = mdY.split('/');
       cboeCache[inst.cboe] = { iv: +close, asOf: `${y}-${m}-${d}` };
     }

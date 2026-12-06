@@ -7,6 +7,7 @@
 // each fetcher instead slices the page down to its own content region with
 // bank-specific start/end markers (verified live 2026-10-24 against the real
 // pages — see each fetch module's header) BEFORE converting to text.
+import { cbFetch } from './core/cbDocs.js';
 import { htmlToText } from './fomcFetch.js';
 
 export const UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
@@ -53,7 +54,7 @@ export function pageText(html, startRe, endRe) {
 // reported loudly as a hard failure (notYetPublished:false) rather than read
 // as "not out yet" — the RBNZ site does exactly this to non-browser clients.
 export async function fetchHtml(url, { blockedRe = null } = {}) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) {
     let error = `HTTP ${r.status}`;

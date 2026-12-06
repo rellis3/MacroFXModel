@@ -205,3 +205,34 @@ def test_gaps_follow_the_conversation():
     assert [pc.gap_after(i, d, sp) for i in range(6)] == [pc.gap_after(i, d, sp) for i in range(6)], 'fixed, not random'
     gaps = {pc.gap_after(i, [3.0] * 12, ['HOST', 'ANALYST'] * 6) for i in range(11)}
     assert len(gaps) > 2 and all(0.1 < g < 0.25 for g in gaps), 'ordinary handovers vary a little'
+
+
+def test_sunday_catch_up_skips_when_the_episode_is_already_on_the_feed():
+    """Two Sunday starts (18:50, 21:30): the second stops before any lock, script or voice when this week's episode is already published."""
+    import podcast_build as pb
+    calls, orig = [], (hn.published_ids, hn.podcast_script, pb.claim_lock, pb.pc.in_window)
+    try:
+        pb.pc.in_window = lambda kind, now: (True, None)
+        pb.claim_lock = lambda out: calls.append('lock') or False
+        hn.podcast_script = lambda *a, **k: calls.append('script')
+        ep = pc.episode_id(datetime.now().date(), 'weekly')
+        hn.published_ids = lambda base, **k: {ep}
+        assert pb.main(['--kind', 'weekly']) == 0 and calls == [], 'published: nothing built'
+        hn.published_ids = lambda base, **k: {'2026-11-29-podcast-weekly'}
+        assert pb.main(['--kind', 'weekly']) == 0 and calls == ['lock'], 'not published yet: it goes on to build (here it stops at the lock)'
+        calls.clear()
+        hn.published_ids = lambda base, **k: None
+        assert pb.main(['--kind', 'weekly']) == 0 and calls == ['lock'], 'the list could not be read: build anyway'
+    finally:
+        hn.published_ids, hn.podcast_script, pb.claim_lock, pb.pc.in_window = orig
+
+
+def test_published_ids_reads_the_public_list():
+    class R:
+        def __init__(self, b): self.b = b
+        def read(self): return self.b
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    body = json.dumps({'ok': True, 'episodes': [{'id': 'a'}, {'id': 'b'}, {'x': 1}]}).encode()
+    assert hn.published_ids('https://x', opener=lambda req, t: R(body), sleep=lambda s: None, log=lambda m: None) == {'a', 'b'}
+    assert hn.published_ids('https://x', opener=lambda req, t: R(b'{"ok":false}'), sleep=lambda s: None, log=lambda m: None) is None

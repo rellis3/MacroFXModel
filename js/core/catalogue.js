@@ -364,7 +364,6 @@ export const CATALOGUE = {
   "/api/macro-scorecard/history": 6,
   "/api/macrofx-decision/status/:jobId": 0,
   "/api/macrofx-zone/status/:jobId": 0,
-  "/api/market-live": 1,
   "/api/market-sense/last": 3,
   "/api/market-sense/status/:jobId": 0,
   "/api/market-sense/studies": 3,

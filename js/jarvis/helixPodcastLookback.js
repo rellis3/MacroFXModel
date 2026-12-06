@@ -155,7 +155,7 @@ export function checkContext(raw = {}, tr = null, nowMs, history = {}) {
     cb: cbFromCore(raw.core), fed: raw.fed?.ok ? raw.fed : null, links: tr?.linkStates ?? {}, bars, history };
 }
 /** The releases that need a surprise-store look-up: past-due release_priced items, at most `cap`: [{ country, event }]. */
-export function historyWanted(items, nowMs, cap = 6) {
+export function historyWanted(items, nowMs, cap = 12) {
   return (items ?? []).filter(x => x?.kind === 'release_priced' && fin(x.ms) && x.ms <= nowMs).slice(0, cap).map(x => ({ country: x.country, event: x.event }));
 }
 
@@ -172,9 +172,10 @@ function checkRelease(it, c) {
   let actual = null, src = null;
   const ev = c.events.find(e => Math.abs(e.ms - it.ms) <= 10 * 60e3 && ctryMatch(e, it.country, it.ccy) && sameRelease(e.event, it.event) && e.actual != null && e.actual !== '');
   if (ev) { actual = parseFigure(ev.actual); src = '/api/events'; }
-  if (!fin(actual)) { const p = c.printed.find(x => Math.abs(x.ms - it.ms) <= 10 * 60e3 && sameRelease(x.event, it.event) && fin(x.actual)); if (p) { actual = +p.actual; src = '/api/calendar-feed'; } }
-  if (!fin(actual)) { const x = c.reactions.find(x => Math.abs(x.ms - it.ms) <= 10 * 60e3 && ctryMatch(x, it.country, it.ccy) && sameRelease(x.event, it.event) && fin(x.surprise?.actual)); if (x) { actual = +x.surprise.actual; src = '/api/release-reactions'; } }
-  if (!fin(actual)) { const h = (c.history?.[`${it.country}|${it.event}`] ?? []).find(x => Math.abs(+x.ms - it.ms) <= 36 * 3600e3 && fin(x.actual)); if (h) { actual = +h.actual; src = '/api/release-history'; } }
+  // actuals arrive as text in the release's own unit ("-6K", "6.4%"): read with parseFigure, the same way the forecast is (6 Dec 2026: a plain-number test left every jobs print unscored)
+  if (!fin(actual)) { const p = c.printed.find(x => Math.abs(x.ms - it.ms) <= 10 * 60e3 && sameRelease(x.event, it.event) && fin(parseFigure(x.actual))); if (p) { actual = parseFigure(p.actual); src = '/api/calendar-feed'; } }
+  if (!fin(actual)) { const x = c.reactions.find(x => Math.abs(x.ms - it.ms) <= 10 * 60e3 && ctryMatch(x, it.country, it.ccy) && sameRelease(x.event, it.event) && fin(parseFigure(x.surprise?.actual))); if (x) { actual = parseFigure(x.surprise.actual); src = '/api/release-reactions'; } }
+  if (!fin(actual)) { const h = (c.history?.[`${it.country}|${it.event}`] ?? []).find(x => Math.abs(+x.ms - it.ms) <= 36 * 3600e3 && fin(parseFigure(x.actual))); if (h) { actual = parseFigure(h.actual); src = '/api/release-history'; } }
   if (!fin(actual)) return res(it, OUTCOME.noData, `${said} The desk has no actual for it in its data yet, so it is not scored: no guessing.`);
   const tol = Math.max(Math.abs(fc) * 1e-6, 1e-9);
   if (Math.abs(actual - fc) <= tol) return res(it, OUTCOME.held, `${said} It came in at ${sayFig(actual, fu)}, in line: the consensus held. Why it matters: markets move on the gap from consensus, so an in-line print usually leaves the story where it was.`, { actual, src });
@@ -317,12 +318,27 @@ export function pendingNames(results, items = [], n = 2) {
     else if (x.kind === 'weekly_range') { if (!parts.some(p => p.name === 'the weekly ranges')) parts.push({ name: 'the weekly ranges' }); }
     else if (x.kind === 'chain_watch') parts.push({ name: `the link from ${SAY_LABEL[i.from] ?? i.from} to ${SAY_LABEL[i.to] ?? i.to}` });
   }
-  const say = parts.slice(0, n).sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity)).map(p => {
+  const named = parts.slice(0, n), times = named.map(p => p.ms).filter(fin);
+  const say = named.sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity)).map(p => {
     if (!p.cb) return p.name;
     const b = meetings.get(p.cb), names = b.length > 1 ? `${b.slice(0, -1).join(', ')} and ${b.at(-1)}` : b[0];
     return `the ${names} meeting${b.length > 1 ? 's' : ''} on ${isoWords(p.cb)}`;
   });
-  return { text: say.length > 1 ? `${say.slice(0, -1).join(', ')}, and ${say.at(-1)}` : say[0] ?? '', more: Math.max(0, parts.length - n) };
+  return { text: say.length > 1 ? `${say.slice(0, -1).join(', ')}, and ${say.at(-1)}` : say[0] ?? '', more: Math.max(0, parts.length - n), lastMs: times.length ? Math.max(...times) : null, firstMs: times.length ? Math.min(...times) : null };
+}
+/** The London Sunday (noon UTC ms) on or after `ms`. */
+const sundayOnOrAfter = ms => { const d = Date.parse(`${londonIso(ms)}T12:00:00Z`); return d + ((7 - new Date(d).getUTCDay()) % 7) * 864e5; };
+/**
+ * When the pending items get scored, in words: "scored next week" only when the last one named happens before next Sunday's episode; otherwise the Sunday that scores it
+ * ("scored on Sunday 20 December"). 6 Dec 2026: the weekly said the 17 and 18 December meetings would be scored "next week", two weeks early.
+ * refMs = the episode being built (nowMs), else a week after the prior episode.
+ */
+export function scoredWhen(lastMs, refMs, firstMs = lastMs) {
+  if (!fin(lastMs) || !fin(refMs)) return 'scored next week';
+  const nextSun = sundayOnOrAfter(+refMs + 864e5), first = fin(firstMs) ? +firstMs : +lastMs;
+  if (+lastMs < nextSun + 864e5 / 2) return 'scored next week';
+  // named items on different Sundays: no single date is true for both
+  return sundayOnOrAfter(first) === sundayOnOrAfter(+lastMs) ? `scored on ${dayWords(sundayOnOrAfter(+lastMs))}` : 'scored as each one happens';
 }
 const ago = (builtMs, nowMs) => { if (!fin(builtMs) || !fin(nowMs)) return null; const d = Math.round((Date.parse(`${londonIso(nowMs)}T12:00:00Z`) - Date.parse(`${londonIso(builtMs)}T12:00:00Z`)) / 864e5); return d === 1 ? 'only yesterday' : d > 1 && d < 7 ? `only ${['', '', 'two', 'three', 'four', 'five', 'six'][d]} days ago` : null; };
 
@@ -350,7 +366,7 @@ export function lookbackFacts({ prior, results, record = null, max = MAX_SEGMENT
   facts.push({ id: 'lb-intro', say: `Every week we look back at what the last episode, on ${when}, said about the week ahead, and say plainly whether it held, misses included. Of the ${results.length} things it flagged, ${settled.length} can be scored now: ${hits} held and ${settled.length - hits} did not.`, src, asOf });
   const picks = pickForSegment(results.filter(x => x.outcome !== OUTCOME.notYet), prior.items, max);
   picks.forEach((x, i) => facts.push({ id: `lb-${i}`, say: x.say, src, asOf }));
-  if (waiting.length && pn.text) facts.push({ id: 'lb-still', say: `Still to come, and scored next week: ${pn.text}${more}.`, src, asOf });
+  if (waiting.length && pn.text) facts.push({ id: 'lb-still', say: `Still to come, and ${scoredWhen(pn.lastMs, fin(nowMs) ? nowMs : fin(builtMs) ? builtMs + 7 * 864e5 : null, pn.firstMs)}: ${pn.text}${more}.`, src, asOf });
   for (const k of KINDS) {
     const t = record?.kinds?.[k]; if (!t || !(t.n >= RECORD_MIN_N)) continue;
     const w = wilson(t.held, t.n);

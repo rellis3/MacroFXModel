@@ -29,8 +29,8 @@
 //        older than the policy age budget late in the month and is then dropped by the engine (said in the reason).
 //   CAD  Bank of Canada Valet BD.CDN.2YR.DQ.YLD (2y benchmark bond yield)
 //   AUD  RBA F2 (FCMYGBAG2D, Australian Government 2 year bond, interpolated)
-//   NZD  RBNZ B2 daily (hb2-daily.xlsx, 2 year government bond). rbnz.govt.nz returns 403 "Website unavailable" to
-//        non-browser clients from some networks (see js/rbnzFetch.js); then NZD is missing with that reason.
+//   NZD  none. The RBNZ B2 file (hb2-daily.xlsx) was the source, but rbnz.govt.nz answers every automated request with its
+//        firewall page (403), so it never arrived; the pull was removed 2026-12-06 (owner). NZD is missing with that reason.
 // Pure parsers are exported for tests (js/yield2y.test.mjs).
 
 export const YIELD2Y_KV = 'yield2y_daily_v1';
@@ -61,7 +61,7 @@ export const SOURCES = {
   CHF: { source: 'SNB rendoeid (Confederation bonds, interpolated 2y)', series: 'SNB:RENDOEID_2Y', tenor: '2y', url: 'https://data.snb.ch/api/cube/rendoeid/data/csv/en' },
   CAD: { source: 'BoC Valet BD.CDN.2YR.DQ.YLD', series: 'BOC:BD.CDN.2YR.DQ.YLD', tenor: '2y', url: 'https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD/json' },
   AUD: { source: 'RBA F2 FCMYGBAG2D', series: 'RBA:FCMYGBAG2D', tenor: '2y', url: 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv' },
-  NZD: { source: 'RBNZ B2 2y government bond', series: 'RBNZ:B2_2Y', tenor: '2y', url: 'https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily.xlsx' },
+  NZD: { source: 'none (RBNZ blocks automated access)', series: 'RBNZ:B2_2Y', tenor: '2y', url: null },
 };
 /** The series a stored entry holds: its `series`, or for entries written before 2026-12-03 (no `series`), read from the label (GBP was IUDSNPY, the 5y). */
 export const storedSeries = (ccy, e) => e?.series ?? (ccy === 'GBP' && /IUDSNPY/.test(String(e?.source ?? '')) ? 'BOE:IUDSNPY' : SOURCES[ccy]?.series ?? null);
@@ -144,22 +144,6 @@ const excelDate = v => {
   m = s.match(/^(\d{1,2})[ -](\w{3})[ -](\d{4})$/); if (m && MON[m[2]]) return `${m[3]}-${MON[m[2]]}-${p2(m[1])}`;
   return null;
 };
-/**
- * RBNZ B2 sheet as rows (xlsx sheet_to_json header:1): header rows on top (group / series / unit / series id), dates
- * in the first column. The 2y column is the one whose header text says "2 year" and not bill / swap / indexed.
- */
-export function parseRbnzRows(rows) {
-  if (!Array.isArray(rows) || rows.length < 5) throw new Error('RBNZ: sheet too short');
-  const head = rows.slice(0, 12), width = Math.max(...head.map(r => r?.length ?? 0));
-  let col = -1;
-  for (let j = 1; j < width && col < 0; j++) {
-    const txt = head.map(r => String(r?.[j] ?? '')).join(' | ');
-    if (/\b2[\s-]*y(ea)?r/i.test(txt) && !/bill|swap|index|inflation|real/i.test(txt)) col = j;
-  }
-  if (col < 0) throw new Error('RBNZ: no 2 year government bond column');
-  return sortDedupe(rows.map(r => ({ date: excelDate(r?.[0]), value: num(r?.[col]) })).filter(p => p.date));
-}
-
 /**
  * BoE GLC nominal workbook, sheet '4. spot curve' as rows (sheet_to_json header:1, raw:true): a 'years:' header row
  * (0.5, 1, 1.5, 2, ...), then one row per business day with an Excel serial date in column A. The value at `tenor` years.
@@ -285,13 +269,8 @@ export async function fetchYield2y(ccy, { fetchImpl = fetch, fredObs = null, loa
     case 'CHF': return parseSnbRendoeid(await getStat(fetchImpl, `${SOURCES.CHF.url}?fromDate=${from}`));
     case 'CAD': return parseValetJson(await getStat(fetchImpl, `${SOURCES.CAD.url}?start_date=${from}`, { accept: 'application/json', as: 'json' }));
     case 'AUD': return parseRbaF2(await getStat(fetchImpl, SOURCES.AUD.url)).filter(p => p.date >= from);
-    case 'NZD': {
-      const buf = await getStat(fetchImpl, SOURCES.NZD.url, { as: 'buffer' });
-      if (buf.slice(0, 2).toString() !== 'PK') throw new Error('RBNZ did not return an xlsx file');
-      const X = await loadXlsx(), XL = X.default ?? X, wb = XL.read(buf, { type: 'buffer' });
-      const name = wb.SheetNames.find(n => /data/i.test(n)) ?? wb.SheetNames[0];
-      return parseRbnzRows(XL.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true })).filter(p => p.date >= from);
-    }
+    // no NZD pull (owner, 2026-12-06): RBNZ answers every automated request with its firewall page, so the B2 file never arrived; NZD stays missing
+    case 'NZD': throw new Error('no source: RBNZ blocks automated access to its statistics files (pull removed 2026-12-06)');
     default: throw new Error(`unknown currency ${ccy}`);
   }
 }

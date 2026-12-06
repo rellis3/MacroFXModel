@@ -16,7 +16,7 @@
 // predate the feed carry no stamp; research must assume them known two quarters after quarter end (the
 // bank-credit-dollar prereg's conservative rule). Pure functions are exported for tests.
 
-export const BIS_BASE = 'https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LBS_D_PUB/1.0';
+import { statFetch, URLS as OS_URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 export const START_PERIOD = '1998-Q1';
 
 // Dimension order: FREQ.MEASURE.POSITION.INSTR.DENOM.CURR_TYPE.PARENT.BANK_TYPE.REP_CTY.CP_SECTOR.CP_COUNTRY.POS_TYPE
@@ -189,10 +189,8 @@ export function bankCreditLine(snap) {
 export async function fetchBankCreditRows({ fetchImpl = fetch, start = START_PERIOD } = {}) {
   const rows = [];
   for (const r of BIS_REQUESTS) {
-    const url = `${BIS_BASE}/${r.key}?startPeriod=${start}&format=csv`;
-    const res = await fetchImpl(url, { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(45_000) });
-    if (!res.ok) throw new Error(`BIS ${r.id} HTTP ${res.status}`);
-    const got = parseBisCsv(await res.text());
+    const url = OS_URLS.bis('WS_LBS_D_PUB', r.key, `startPeriod=${start}&format=csv`);
+    const got = parseBisCsv(await statFetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, timeoutMs: 45_000, label: `BIS ${r.id} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }));
     if (!got.length) throw new Error(`BIS ${r.id}: no observations`);
     rows.push(...got);
   }

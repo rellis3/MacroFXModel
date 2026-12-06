@@ -17,7 +17,7 @@
 // The probability shown is |step| / 25bp (one 25bp move of one size, FedWatch style; capped at 100%; above it the label counts moves instead).
 // RBNZ has no futures strip in the pull (IBKR lists none for the account), so its lane is reported missing, never filled in.
 //
-// CORE BRAIN (2026-12-03): Jarvis now draws lanesFromCore (the core central-bank pricing store, /api/core/cb-pricing); buildLanes below is the old way, kept
+// CORE BRAIN (2026-12-03): Jarvis now draws lanesFromCore (the core central-bank pricing store, /api/core/cb-pricing); the old builder (buildLanes, from the three old feeds) was removed 2026-12-06 (owner), kept
 // for the core's comparison (/api/core/compare/cb-pricing, way 'jarvis-lanes') until the old ways are deleted.
 //
 // DESCRIPTION ONLY: what futures / OIS price at each meeting today. Market pricing, never a forecast of what a bank does.
@@ -150,71 +150,8 @@ export function saneRungs(bank, policy, now = Date.now()) {
 }
 
 /**
- * Every bank's lane.
- *   cbx  /api/cb-expectations    fed  /api/fed-path    boe  /api/cb-path/boe    calendars { fomc, ecb, boe, boj, snb, boc, rba, rbnz } (arrays of {date})
- * -> { lanes (sorted most easing first), missing: [{ ccy, bank, why }], asOf, horizonDays, scaleBp, capped }
- */
-export function buildLanes({ cbx = null, fed = null, boe = null, calendars = {}, now = Date.now(), horizonDays = HORIZON_DAYS } = {}) {
-  const lanes = [], missing = [], dropped = [], t0 = todayIso(now);
-  const pol = c => { const p = num(cbx?.policy?.[c]?.rate ?? cbx?.policy?.[c]); return fin(p) ? p : num(cbx?.banks?.[c]?.policy); };
-  for (const meta of BANKS) {
-    const c = meta.ccy, dates = windowDates(calendars[meta.cal], now, horizonDays), sane = saneRungs(cbx?.banks?.[c], pol(c), now), b = sane.bank;
-    for (const d of sane.dropped) dropped.push({ ccy: c, ...d });
-    let lane = null, why = null;
-    try {
-      // the Fed: the per-meeting ZQ path
-      if (!lane && c === 'USD' && Array.isArray(fed?.zq?.meetings) && fed.zq.meetings.length) {
-        const rows = fed.zq.meetings.filter(r => String(r?.meeting) > t0 && fin(num(r?.rAfter)) && fin(num(r?.moveBp))).slice(0, MAX_MEETINGS);
-        // the sanity guard: a meeting whose path sits more than SANE_BP from today's rate is a bad print, not pricing; it and every meeting after it are dropped and logged
-        const bad = rows.findIndex(r => Math.abs(num(r.rAfter) - num(rows[0].rBefore)) * 100 > SANE_BP);
-        if (bad >= 0) { for (const r of rows.slice(bad)) dropped.push({ ccy: c, local: `ZQ ${r.meeting}`, why: `implies ${Math.round((num(r.rAfter) - num(rows[0].rBefore)) * 100)}bp, past +-${SANE_BP}bp` }); rows.length = bad; }
-        if (rows.length) {
-          const base = num(rows[0].rBefore), g = fed.zq.ago?.[28] ?? fed.zq.ago?.['28'] ?? fed.zq.weekAgo ?? null, gl = (fed.zq.ago?.[28] ?? fed.zq.ago?.['28']) ? '4 weeks ago' : g ? '1 week ago' : null;
-          const ghost = g?.meetings?.length ? g.meetings.filter(r => fin(num(r?.rAfter))).map(r => ({ date: r.meeting, cumBp: r1((num(r.rAfter) - base) * 100) })) : null;
-          const steps = rows.map(r => ({ date: r.meeting, stepBp: r1(num(r.moveBp)), cumBp: r1((num(r.rAfter) - base) * 100), prob: fin(num(r.probPct)) ? Math.abs(num(r.probPct)) / 100 : null, thin: !!r.thin }));
-          lane = finishLane(meta, fin(pol(c)) ? pol(c) : base, steps, ghost, { src: 'fed funds futures (ZQ), per FOMC meeting', ghostLabel: ghost ? gl : null, asOf: fed.zq.asOf ?? fed.asOf ?? null });
-        }
-      }
-      // the BoE: its own OIS curve
-      if (!lane && c === 'GBP' && boe?.ok && Array.isArray(boe.meetings) && boe.meetings.length) {
-        const br = num(boe.bankRate?.pct), rows = boe.meetings.filter(r => String(r?.date) > t0 && fin(num(r?.stepBp)) && fin(num(r?.cumBp))).slice(0, MAX_MEETINGS);
-        if (rows.length && fin(br)) {
-          const ghost = rows.map(r => ({ date: r.date, cumBp: fin(num(r.ticks?.m1)) ? r1((num(r.ticks.m1) - br) * 100) : null })).filter(x => x.cumBp != null);
-          const steps = rows.map(r => ({ date: r.date, stepBp: r1(num(r.stepBp)), cumBp: r1(num(r.cumBp)), prob: fin(num(r.pMove)) ? num(r.pMove) : null }));
-          lane = finishLane(meta, br, steps, ghost.length ? ghost : null, { src: 'Bank of England SONIA OIS curve', ghostLabel: ghost.length ? '1 month ago' : null, asOf: boe.asOf ?? null });
-        }
-      }
-      // every bank: the IBKR futures strip
-      if (!lane && b?.rungs?.length) {
-        const p = pol(c);
-        if (b.kind === 'bill') why = 'only a bank-bill strip (it carries a credit spread), so no meeting path';
-        else if (!dates.length) why = 'no upcoming meetings on the calendar';
-        else if (b.kind === '1m') {
-          const cur = stripSteps1m(b.rungs, dates);
-          if (cur) { const ghost = stripSteps1m(b.rungs, dates, { field: 'rate4wAgo', base: cur[0].base }); lane = finishLane(meta, fin(p) ? p : cur[0].base, cur, ghost, { src: `${b.source ?? 'futures'}`, ghostLabel: ghost ? '4 weeks ago' : null, asOf: cbx.asOf ?? null }); }
-          else why = 'the futures strip does not cover a meeting';
-        } else if (!fin(p)) why = 'no policy rate to anchor the strip';
-        else {
-          const o = { spread: meta.spread ?? 0, lagDays: meta.lagDays ?? 0, now }, cur = stripSteps3m(b.rungs, dates, p, o);
-          if (cur) { const ghost = stripSteps3m(b.rungs, dates, p, { ...o, field: 'rate4wAgo' }); lane = finishLane(meta, p, cur, ghost, { src: `${b.source ?? 'futures'}`, ghostLabel: ghost ? '4 weeks ago' : null, asOf: cbx.asOf ?? null }); }
-          else if (Array.isArray(b.path?.meetings) && b.path.meetings.length) {
-            const steps = b.path.meetings.filter(m => String(m.date) > t0).slice(0, MAX_MEETINGS).map(m => ({ date: m.date, stepBp: num(m.stepBp), cumBp: num(m.cumBp), prob: num(m.probMove) })).filter(s => fin(s.stepBp) && fin(s.cumBp));
-            if (steps.length) lane = finishLane(meta, p, steps, null, { src: `${b.source ?? 'futures'}`, ghostLabel: null, asOf: cbx.asOf ?? null });
-          }
-          if (!lane) why = 'the futures strip does not cover a meeting';
-        }
-      }
-    } catch (e) { lane = null; why = 'the data could not be read'; }
-    if (lane && lane.meetings.length) lanes.push(lane); else missing.push({ ccy: c, bank: meta.bank, why: why ?? (c === 'NZD' ? 'no futures strip in the pull' : 'no pricing in the feed') });
-  }
-  lanes.sort((a, b) => a.totalBp - b.totalBp || a.ccy.localeCompare(b.ccy));
-  const sc = scaleOf(lanes);
-  return { lanes, missing, dropped, asOf: cbx?.asOf ?? fed?.zq?.asOf ?? boe?.asOf ?? null, horizonDays, scaleBp: sc.scaleBp, capped: sc.capped };
-}
-
-/**
  * CORE BRAIN (2026-12-03): every bank's lane from the core central-bank pricing store (js/core/cbPricing.js; banks = /api/core/cb-pricing data.banks, or
- * cbSummaryCore.coreBanksOf(/api/cb-pricing)), the one answer the Macro summary, Helix week and the fact check already read. Same model shape as buildLanes:
+ * cbSummaryCore.coreBanksOf(/api/cb-pricing)), the one answer the Macro summary, Helix week and the fact check already read. The model shape:
  * { lanes, missing, dropped, asOf, horizonDays, scaleBp, capped } plus core: true. Each lane: the core's meeting rows inside the window (stepBp, cumBp from the
  * policy rate, the chance of a move |step| / 25bp capped at 100%), the policy rate, the core's source label and as-of; the ghost is the same path a week ago
  * (cumBp less the core's week change w1Bp, where every meeting carries one). The sanity guard (SANE_BP) still drops a bad print and every meeting after it.

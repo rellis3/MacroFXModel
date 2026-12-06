@@ -22,6 +22,8 @@
  * on fixtures cut from the real responses (js/g10FreeCapture.test.mjs), so the tests need no network.
  */
 import { splitCsv } from './macroCapture.js';
+import { statFetch, URLS, URLS as OS_URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0): BoE, SNB, ECB, BoJ, IMF
+import { usFetch, URLS as US } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): Treasury TIC and the CFTC
 
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
@@ -198,14 +200,11 @@ export const BOE_IADB = {
 };
 const BOE_FROM = { g10_yields: '1970-01-01', overnight: '2018-01-01', boe: '1990-01-01' };
 
-const GLC_BASE = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves';
-export const GLC_LATEST = `${GLC_BASE}/latest-yield-curve-data.zip`;
+export const GLC_LATEST = URLS.boeCurveZip('latest-yield-curve-data');
 /** The full histories (each 12-40 MB of zipped spreadsheets, about 15 s and 270 MB of memory each): the deep first fill only. */
-export const GLC_HISTORY = ['glcnominalddata', 'glcrealddata', 'glcinflationddata', 'oisddata'].map(f => `${GLC_BASE}/${f}.zip`);
+export const GLC_HISTORY = ['glcnominalddata', 'glcrealddata', 'glcinflationddata', 'oisddata'].map(f => URLS.boeCurveZip(f));
 export const GLC_TENORS = { NOM: [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40], REAL: [2.5, 3, 5, 7, 10, 15, 20, 25, 30, 40], INF: [2.5, 3, 5, 7, 10, 15, 20, 25, 30, 40], OIS: [0.5, 1, 2, 3, 5] };
 
-const SNB = 'https://data.snb.ch/api/cube';
-const ECB = 'https://data-api.ecb.europa.eu/service/data';
 /** €STR: one query, the series split by DATA_TYPE_EST. */
 export const ESTR_TYPES = { WT: 'ESTR', R25: 'ESTR_P25', R75: 'ESTR_P75', TT: 'ESTR_VOL', NT: 'ESTR_NTRANS', NB: 'ESTR_NBANKS', VL: 'ESTR_VL' };
 export const ECB_SERIES = {
@@ -217,11 +216,9 @@ export const ECB_SERIES = {
   BLS_CONSUMER_STANDARDS: 'BLS/Q.U2.ALL.Z.H.C.B3.ST.S.WFNET', BLS_CONSUMER_DEMAND: 'BLS/Q.U2.ALL.Z.H.C.B3.ZZ.D.WFNET',
 };
 export const BOJ_TONA = { TONA: 'STRDCLUCON', TONA_HIGH: 'STRDCLUCONH', TONA_LOW: 'STRDCLUCONL' };
-const TIC_BASE = 'https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents';
-export const TIC_URLS = [`${TIC_BASE}/mfhhis01.txt`, `${TIC_BASE}/slt_table5.txt`];      // history first, so the current table's revisions win
-export const COFER_URL = 'https://api.imf.org/external/sdmx/2.1/data/COFER/G001....Q?detail=dataonly';
+export const TIC_URLS = [US.tic('mfhhis01.txt'), US.tic('slt_table5.txt')];      // history first, so the current table's revisions win
+export const COFER_URL = OS_URLS.imf('COFER', 'G001....Q', 'detail=dataonly');
 
-const CFTC = 'https://publicreporting.cftc.gov/resource/gpe5-46if.json';
 /** TFF futures-only markets. names: old then new (CFTC renamed most contracts in Feb 2022); every name is pulled and stitched. */
 export const TFF_MARKETS = [
   { sym: 'EUR', names: ['EURO FX - CHICAGO MERCANTILE EXCHANGE'] },
@@ -262,6 +259,19 @@ async function get(fetchImpl, url, kind = 'text', ms, headers = {}) {
   if (kind === 'buffer') { const b = Buffer.from(await r.arrayBuffer()); if (b.length > MAX_BYTES) throw new Error(`too large ${url.slice(0, 90)}`); return b; }
   return r.text();
 }
+// The BoE, SNB and ECB files through the one door (js/core/officialStats.js, core layer 0): the same headers, timeout and error
+// text as get(). The door reads the whole answer, so the size cap is checked on what arrived. A test's fake fetch is passed
+// through and never shared.
+async function stat(fetchImpl, url, kind = 'text', ms = 40_000) {
+  const v = await statFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+    label: s => `HTTP ${s} ${url.slice(0, 90)}` });
+  const n = Buffer.isBuffer(v) ? v.length : Buffer.byteLength(v);
+  if (n > MAX_BYTES) throw new Error(Buffer.isBuffer(v) ? `too large ${url.slice(0, 90)}` : `too large (${n} bytes) ${url.slice(0, 90)}`);
+  return v;
+}
+// Treasury TIC and the CFTC through the one door (js/core/usOfficial.js, core layer 0): same headers, timeout and error text as get().
+const us = (fetchImpl, url, kind = 'text', ms = 40_000) => usFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+  label: s => `HTTP ${s} ${url.slice(0, 90)}` });
 
 /** BoE IADB series through server.js's fetcher (fetchBoe('BOE_<code>', from) → [{date, value}]). */
 export async function fetchBoeIadb({ fetchBoe, log = console } = {}) {
@@ -296,7 +306,7 @@ export async function fetchBoeCurves({ fetchImpl = fetch, deep = false, xlsx = n
   let XLSX = xlsx;
   try { XLSX ??= await import('xlsx'); } catch (e) { return { series: out, fail: [`glc: xlsx not loadable (${e.message})`] }; }
   for (const url of [...(deep ? GLC_HISTORY : []), GLC_LATEST]) {
-    try { for (const [id, p] of Object.entries(readGlcZip(await get(fetchImpl, url, 'buffer', 180_000), XLSX))) (out[id] ??= []).push(...p); }
+    try { for (const [id, p] of Object.entries(readGlcZip(await stat(fetchImpl, url, 'buffer', 180_000), XLSX))) (out[id] ??= []).push(...p); }
     catch (e) { fail.push(`glc ${url.split('/').pop()}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] glc: ${fail.join('; ')}`);
@@ -305,10 +315,10 @@ export async function fetchBoeCurves({ fetchImpl = fetch, deep = false, xlsx = n
 
 export async function fetchSnb({ fetchImpl = fetch, deep = false, log = console } = {}) {
   const out = {}, fail = [];
-  try { const y = snbYieldsAt(await get(fetchImpl, `${SNB}/rendoeid/data/csv/en`, 'text', 90_000)); for (const t of [2, 5, 10]) out[`CH_${t}Y`] = y[t]; } catch (e) { fail.push(`snb rendoeid: ${e.message}`); }
-  try { out.SARON = parseSnbCube(await get(fetchImpl, `${SNB}/snbgwdzid/data/csv/en`, 'text', 60_000)).SARON ?? []; } catch (e) { fail.push(`snb saron: ${e.message}`); }
+  try { const y = snbYieldsAt(await stat(fetchImpl, URLS.snb('rendoeid'), 'text', 90_000)); for (const t of [2, 5, 10]) out[`CH_${t}Y`] = y[t]; } catch (e) { fail.push(`snb rendoeid: ${e.message}`); }
+  try { out.SARON = parseSnbCube(await stat(fetchImpl, URLS.snb('snbgwdzid'), 'text', 60_000)).SARON ?? []; } catch (e) { fail.push(`snb saron: ${e.message}`); }
   // The SNB spot curve stopped at 2025-07-31; history only, so pulled on the deep fill.
-  if (deep) try { const c = parseSnbCube(await get(fetchImpl, `${SNB}/rendoblid/data/csv/en`, 'text', 90_000)); for (const t of [1, 2, 5, 10, 20, 30]) out[`CH_SPOT_${t}Y`] = c[t === 10 ? '10J0' : `${t}J`] ?? []; } catch (e) { fail.push(`snb rendoblid: ${e.message}`); }
+  if (deep) try { const c = parseSnbCube(await stat(fetchImpl, URLS.snb('rendoblid'), 'text', 90_000)); for (const t of [1, 2, 5, 10, 20, 30]) out[`CH_SPOT_${t}Y`] = c[t === 10 ? '10J0' : `${t}J`] ?? []; } catch (e) { fail.push(`snb rendoblid: ${e.message}`); }
   if (fail.length) log.warn?.(`[g10-free] snb: ${fail.join('; ')}`);
   return { series: out, fail };
 }
@@ -316,21 +326,28 @@ export async function fetchSnb({ fetchImpl = fetch, deep = false, log = console 
 export async function fetchEcbMoney({ fetchImpl = fetch, log = console } = {}) {
   const out = {}, fail = [];
   try {
-    const by = parseSdmxCsvSeries(await get(fetchImpl, `${ECB}/EST/B.EU000A2X2A25.${Object.keys(ESTR_TYPES).join('+')}?format=csvdata&detail=dataonly`, 'text', 90_000), r => ESTR_TYPES[r.DATA_TYPE_EST] ?? null);
+    const by = parseSdmxCsvSeries(await stat(fetchImpl, URLS.ecb(`EST/B.EU000A2X2A25.${Object.keys(ESTR_TYPES).join('+')}`, 'detail=dataonly'), 'text', 90_000), r => ESTR_TYPES[r.DATA_TYPE_EST] ?? null);
     Object.assign(out, by);
   } catch (e) { fail.push(`ecb estr: ${e.message}`); }
   for (const [id, k] of Object.entries(ECB_SERIES)) {
-    try { out[id] = parseSdmxCsvSeries(await get(fetchImpl, `${ECB}/${k}?format=csvdata&detail=dataonly`, 'text', 60_000), () => 'x').x ?? []; }
+    try { out[id] = parseSdmxCsvSeries(await stat(fetchImpl, URLS.ecb(k, 'detail=dataonly'), 'text', 60_000), () => 'x').x ?? []; }
     catch (e) { fail.push(`ecb ${id}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] ecb: ${fail.join('; ')}`);
   return { series: out, fail };
 }
 
+// The BoJ and IMF files through the official-statistics service: get()'s headers, timeout, error text and size limit (the decoded text's length here).
+const statGet = async (fetchImpl, url, kind = 'text', ms = 40_000, headers = {}) => {
+  const v = await statFetch(url, { as: kind, timeoutMs: ms, headers: { ...UA, ...headers }, label: (s, u) => `HTTP ${s} ${u.slice(0, 90)}`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl });
+  if (kind === 'text' && v.length > MAX_BYTES) throw new Error(`too large (${v.length} bytes) ${url.slice(0, 90)}`);
+  return v;
+};
+
 export async function fetchBoj({ fetchImpl = fetch, from = '199501', log = console } = {}) {
   const out = {}, fail = [];
   for (const [id, code] of Object.entries(BOJ_TONA)) {
-    try { out[id] = parseBojApi(await get(fetchImpl, `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=${code}&startDate=${from}`, 'json', 60_000))[code] ?? []; }
+    try { out[id] = parseBojApi(await statGet(fetchImpl, OS_URLS.bojFm01(code, from), 'json', 60_000))[code] ?? []; }
     catch (e) { fail.push(`boj ${code}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] boj: ${fail.join('; ')}`);
@@ -340,7 +357,7 @@ export async function fetchBoj({ fetchImpl = fetch, from = '199501', log = conso
 export async function fetchTic({ fetchImpl = fetch, log = console } = {}) {
   const by = new Map(), fail = [];
   for (const url of TIC_URLS) {
-    try { for (const r of parseTicMfh(await get(fetchImpl, url))) by.set(r.date, { ...(by.get(r.date) ?? {}), ...r }); }
+    try { for (const r of parseTicMfh(await us(fetchImpl, url))) by.set(r.date, { ...(by.get(r.date) ?? {}), ...r }); }
     catch (e) { fail.push(`tic ${url.split('/').pop()}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] tic: ${fail.join('; ')}`);
@@ -349,7 +366,7 @@ export async function fetchTic({ fetchImpl = fetch, log = console } = {}) {
 
 export async function fetchCofer({ fetchImpl = fetch, log = console } = {}) {
   try {
-    const series = parseSdmxCsvSeries(await get(fetchImpl, COFER_URL, 'text', 90_000, { Accept: 'application/vnd.sdmx.data+csv;version=1.0.0' }),
+    const series = parseSdmxCsvSeries(await statGet(fetchImpl, COFER_URL, 'text', 90_000, { Accept: 'application/vnd.sdmx.data+csv;version=1.0.0' }),
       r => (r.INDICATOR && r.FXR_CURRENCY && r.TYPE_OF_TRANSFORMATION ? `${r.INDICATOR}_${r.FXR_CURRENCY.replace(/^CI_/, '')}_${r.TYPE_OF_TRANSFORMATION}` : null));
     return { series, fail: [] };
   } catch (e) { log.warn?.(`[g10-free] cofer: ${e.message}`); return { series: {}, fail: [`imf cofer: ${e.message}`] }; }
@@ -361,7 +378,7 @@ export async function fetchTffMarket(market, { fetchImpl = fetch, pageSize = 500
   for (const name of market.names) {
     for (let offset = 0; offset < 20_000; offset += pageSize) {
       const params = new URLSearchParams({ market_and_exchange_names: name, $limit: String(pageSize), $offset: String(offset), $order: 'report_date_as_yyyy_mm_dd ASC' });
-      const page = await get(fetchImpl, `${CFTC}?${params}`, 'json', 45_000);
+      const page = await us(fetchImpl, US.cftc('gpe5-46if', `${params}`), 'json', 45_000);
       for (const r of normaliseTff(page)) by.set(r.date, r);
       if (!Array.isArray(page) || page.length < pageSize) break;
     }

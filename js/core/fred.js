@@ -119,9 +119,47 @@ export function _fredGovernorState() {
   return { inflight: _fredInflight, queued: _fredQueue.length, max: FRED_MAX_INFLIGHT };
 }
 
+// ── THE SHARED HISTORY (2026-12-06, layer 0). The production pull log showed 185 FRED pulls for 115 series in the first minutes after a restart:
+// the 2y, 10y and VIX seven times each, because each engine asks for its own window (90 days, 4, 5, 6, 8, 12 years) on its own clock. Now one pull
+// per series serves every caller for HISTORY_TTL_MS: it is fetched from the widest start any caller has asked for, and each caller gets a NEW Map
+// of the observations dated on or after its own start, in the same order, the same values (FRED's observation_start is that same >= cut). Errors
+// are never kept; calls in flight are shared. Copies older than the TTL are dropped on the next call, so nothing lingers in memory.
+export const HISTORY_TTL_MS = 15 * 60e3;
+const _hist = new Map();    // `${id}|${key}` -> { from, at, p: Promise<Map> }
+const _widest = new Map();  // `${id}|${key}` -> the earliest start any caller has asked for (strings compare as dates)
+const hstats = { calls: 0, shared: 0, pulled: 0 };
+const sliceFrom = (m, from) => { const out = new Map(); for (const [d, v] of m) if (d >= from) out.set(d, v); return out; };
+/** How many FRED series calls the shared history answered without a pull (served on /api/core/fred-pulls). */
+export function historyStats() { return { ...hstats, held: _hist.size, ttlMin: HISTORY_TTL_MS / 60e3 }; }
+export function _resetHistory() { _hist.clear(); _widest.clear(); _whole.clear(); Object.assign(hstats, { calls: 0, shared: 0, pulled: 0 }); }
+
+/** The same sharing for a whole-history pull (the fredgraph CSV): one pull per key for HISTORY_TTL_MS, in-flight calls shared, errors never
+ *  kept; every caller gets its own copy of the points (new objects), so no caller can change another's. pull() returns [{ date, value }]. */
+const _whole = new Map();   // key -> { at, p }
+export async function sharedWhole(key, pull) {
+  const now = Date.now(); hstats.calls++;
+  for (const [kk, e] of _whole) if (now - e.at > HISTORY_TTL_MS) _whole.delete(kk);
+  let e = _whole.get(key);
+  if (e) hstats.shared++;
+  else { e = { at: now, p: pull() }; _whole.set(key, e); hstats.pulled++; e.p.catch(() => { if (_whole.get(key) === e) _whole.delete(key); }); }
+  return (await e.p).map(p => ({ ...p }));
+}
+
 export async function fetchFredObservations(seriesId, fromDate, fredKey) {
   // BoE IADB series under a pseudo id (js/boeSeries.js): same Map<date, value> shape for every caller
   if (isBoeSeries(seriesId)) return new Map((await fetchBoeSeries(seriesId, fromDate)).map(p => [p.date, p.value]));
+  const k = `${seriesId}|${fredKey}`, now = Date.now(); hstats.calls++;
+  for (const [kk, e] of _hist) if (now - e.at > HISTORY_TTL_MS) _hist.delete(kk);
+  const w = _widest.get(k); if (!w || fromDate < w) _widest.set(k, fromDate);
+  const held = _hist.get(k);
+  if (held && held.from <= fromDate) { hstats.shared++; return sliceFrom(await held.p, fromDate); }
+  const from = _widest.get(k), entry = { from, at: now, p: _pullObservations(seriesId, from, fredKey) };
+  _hist.set(k, entry); hstats.pulled++;
+  entry.p.catch(() => { if (_hist.get(k) === entry) _hist.delete(k); });
+  return sliceFrom(await entry.p, fromDate);
+}
+
+async function _pullObservations(seriesId, fromDate, fredKey) {
   const url = `https://api.stlouisfed.org/fred/series/observations`
             + `?series_id=${seriesId}&api_key=${fredKey}&file_type=json`
             + `&observation_start=${fromDate}&sort_order=asc`;

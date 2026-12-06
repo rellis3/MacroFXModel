@@ -14,7 +14,10 @@
 import { pull, hostOf } from './pull.js';
 
 export const HOSTS = ['www.mof.go.jp', 'api.statistiken.bundesbank.de', 'www.bankofengland.co.uk', 'www.bankofcanada.ca',
-  'www.rba.gov.au', 'data-api.ecb.europa.eu', 'data.snb.ch', 'www.rbnz.govt.nz', 'api.riksbank.se', 'data.norges-bank.no'];
+  'www.rba.gov.au', 'data-api.ecb.europa.eu', 'data.snb.ch', 'www.rbnz.govt.nz', 'api.riksbank.se', 'data.norges-bank.no',
+  // batch 3: BoJ, the statistics offices (ONS, StatCan, Eurostat), the OECD, BIS and IMF, and the UK fiscal documents (OBR, gov.uk)
+  'www.stat-search.boj.or.jp', 'www.ons.gov.uk', 'www150.statcan.gc.ca', 'ec.europa.eu', 'sdmx.oecd.org', 'stats.bis.org', 'api.imf.org',
+  'obr.uk', 'www.gov.uk'];
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MOF = 'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/';
@@ -32,6 +35,34 @@ export const URLS = {
   rba: name => `https://www.rba.gov.au/statistics/tables/csv/${name}-data.csv`,
   /** ECB data API CSV, key e.g. 'YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y'; query e.g. 'startPeriod=2020-01-01'. */
   ecb: (key, query = '') => `https://data-api.ecb.europa.eu/service/data/${key}?format=csvdata${query ? `&${query}` : ''}`,
+  /** ECB data API in SDMX-JSON, key as for ecb. */
+  ecbJson: key => `https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata`,
+  /** SNB data portal cube CSV, cube e.g. 'rendoeid' or 'snbgwdzid'. */
+  snb: cube => `https://data.snb.ch/api/cube/${cube}/data/csv/en`,
+  /** BoE yield-curve zip, name e.g. 'latest-yield-curve-data' or 'glcnominalddata'. */
+  boeCurveZip: name => `https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/${name}.zip`,
+  /** Riksbank SWEA observations of one series from an ISO date (JSON). */
+  riksbank: (series, from) => `https://api.riksbank.se/swea/v1/Observations/${series}/${from}`,
+  /** Norges Bank generic government bond rate, tenor e.g. '10Y' (semicolon CSV). */
+  norges: (tenor, from) => `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${tenor}.GBON?format=csv&startPeriod=${from}`,
+  /** BoJ time-series data API, database FM01 (call rates); code e.g. 'STRDCLUCON', from 'YYYYMM'. */
+  bojFm01: (code, from) => `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM01&code=${code}&startDate=${from}`,
+  /** ONS time series JSON, e.g. ('economy/inflationandpriceindices', 'd7g7', 'mm23'). */
+  ons: (path, id, dataset) => `https://www.ons.gov.uk/${path}/timeseries/${id}/${dataset}/data`,
+  /** StatCan WDS vector query (asked by POST with a JSON body). */
+  statcanLatestN: 'https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods',
+  /** Eurostat dissemination API JSON-stat; query e.g. 'geo=EA20&unit=RCH_A&lastTimePeriod=18'. */
+  eurostat: (id, query) => `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${id}?${query}`,
+  /** OECD SDMX REST data; flowKey e.g. 'OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA.M.LI...AA...H'. */
+  oecd: (flowKey, query) => `https://sdmx.oecd.org/public/rest/data/${flowKey}?${query}`,
+  /** BIS SDMX v2 data, version 1.0; flow e.g. 'WS_CBPOL', key e.g. 'M.'; query e.g. 'startPeriod=2025-01&format=csv'. */
+  bis: (flow, key, query) => `https://stats.bis.org/api/v2/data/dataflow/BIS/${flow}/1.0/${key}?${query}`,
+  /** IMF SDMX 2.1 data, e.g. ('COFER', 'G001....Q', 'detail=dataonly'). */
+  imf: (flow, key, query) => `https://api.imf.org/external/sdmx/2.1/data/${flow}/${key}?${query}`,
+  /** OBR Economic and fiscal outlook page; no slug = the latest (obr.uk/efo/ redirects there). */
+  obrEfo: (slug = '') => `https://obr.uk/efo/${slug ? `${slug}/` : ''}`,
+  /** GOV.UK content API for a page path ('/government/...'). */
+  govukContent: path => `https://www.gov.uk/api/content${path}`,
 };
 
 /** 'DD/Mon/YYYY' for the BoE IADB. A string already in that form passes through. */

@@ -42,6 +42,10 @@ export async function readFutures(kv) {
 }
 /** Layer 0 -> core: the Atlanta Fed market probability tracker capture (KV mpt_store_v1, fedwatch/run_daily.bat each business day: { key, data,
  *  timestamp }), unwrapped exactly as its three readers did (data, else a flat blob). null when absent; a KV error throws unless kvSafe; bad JSON throws. */
+/** Layer 0 -> core: the second fed funds futures pull (KV zq_path_v1, js/fedPathZq.js), parsed and unwrapped exactly as /api/fed-path did
+ *  (JSON, then .data when wrapped). null when absent; a KV or JSON error throws (the route's own try decides). */
+export const ZQ_KV = 'zq_path_v1';
+export async function readZq(kv) { const raw = await kv.get(ZQ_KV), p = raw ? JSON.parse(raw) : null; return p?.data ?? p; }
 export const MPT_KV = 'mpt_store_v1';
 export async function readMpt(kv, { kvSafe = false } = {}) {
   const raw = await (kvSafe ? kv.get(MPT_KV).catch(() => null) : kv.get(MPT_KV)), p = raw ? JSON.parse(raw) : null;

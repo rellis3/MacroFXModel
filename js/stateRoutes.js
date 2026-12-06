@@ -12,6 +12,7 @@
 //   GET /api/state            the state document (cached 10 minutes; ?force=1 rebuilds)
 import { buildState } from './stateEngine.js';
 import { readSeries as readFredSeries } from './core/macroSeries.js';   // the FRED history cache via the core (same read and parse)
+import { readEngine as readEconStore } from './core/econLevels.js';   // the release engines' stores via the core
 import { assembleChainSeries, CHAIN_OHLC, FRED_KEYS, YAHOO_FALLBACK } from './stateSources.js';
 import { summariseGlobal, summariseEconomies, summariseLayers, activeEdges, todayRegimes, edgeRegimeContext } from './stateLayers.js';
 import { summariseLiquidity, summarisePlumbing } from './stateLiquidity.js';
@@ -106,9 +107,12 @@ export function createStateRoutes({ kv, port, fetchD1, readers = {}, log = conso
     doc.economies = summariseEconomies({ surprise, nowcast, fedPath, fredHist, intlYields: iy?.series, cot: cotState });
     doc.layers = summariseLayers({ volForecast, cot: cotState, oi: oiToday });
     // Country position: the per-economy stores the server already builds, plus each central bank's latest read.
+    // Read through the core (js/core/econLevels.js readEngine: the same stores, same JSON), then this page's own unwrap and catch-all, unchanged.
     const STORE_KV = { cpi: 'cpi_v1', ppi: 'ppi_v1', gdp: 'gdp_v1', ism: 'ism_v1', labor: 'labor_market_v1', retail: 'retail_sales_v1',
       confidence: 'consumer_confidence_v1', trade: 'trade_balance_v1', realYield: 'real_yield_v1', curve: 'yield_curve_v1', rateDiff: 'rate_diff_v1' };
-    const storeVals = await Promise.all(Object.values(STORE_KV).map(k => kvJson(k)));
+    const CORE_NAME = { curve: 'yieldCurve' };
+    const storeVals = await Promise.all(Object.keys(STORE_KV).map(k => readEconStore(kv, CORE_NAME[k] ?? k, { kvSafe: true })
+      .then(p => (p?.data && !p.now ? p.data : p)).catch(() => null)));
     const stores = Object.fromEntries(Object.keys(STORE_KV).map((k, i) => [k, storeVals[i]]));
     const cbPairs = await Promise.all(Object.entries(CB_FOR).map(async ([ccy, key]) => [ccy, { latest: await local(`${key}/latest`), calendar: await local(`${key}/calendar`) }]));
     const cb = Object.fromEntries(cbPairs.map(([c, v]) => [c, { latest: v.latest?.ok ? v.latest : null, calendar: v.calendar?.ok ? v.calendar : null }]));

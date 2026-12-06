@@ -1,7 +1,7 @@
 // Tests for js/terminal/ratePathsCore.js (RATE PATHS hologram): parsing the real API shapes (/api/cb-expectations, /api/fed-path, /api/cb-path/boe),
 // the strip solvers, sorting, the scale cap, label placement and the spoken line. Run: node js/terminal/ratePathsCore.test.mjs
 import assert from 'node:assert/strict';
-import { buildLanes, lanesFromCore, ratePathsFacts, stripSteps3m, stripSteps1m, stepWords, heightOf, scaleOf, windowDates, monthTicks, placeLabels, ratePathsScript, dateLabel, depthOf, showAct } from './ratePathsCore.js';
+import { lanesFromCore, ratePathsFacts, stripSteps3m, stripSteps1m, stepWords, heightOf, scaleOf, windowDates, monthTicks, placeLabels, ratePathsScript, dateLabel, depthOf, showAct } from './ratePathsCore.js';
 
 const DAY = 864e5, NOW = Date.parse('2026-11-20T12:00:00Z');
 let n = 0; const t = (name, fn) => { fn(); n++; };
@@ -84,34 +84,6 @@ const cbx = { ok: true, asOf: '2026-11-19T21:00:00Z', policy: { USD: { rate: 3.6
     CHF: { kind: '3m', source: 'SARON', rungs: [] },
   } };
 
-t('buildLanes: Fed from the ZQ path (past meetings dropped, ghost = 4 weeks ago), BoE from its OIS curve (ghost from ticks.m1)', () => {
-  const m = buildLanes({ cbx, fed, boe, calendars: cal, now: NOW });
-  const us = m.lanes.find(l => l.ccy === 'USD'), gb = m.lanes.find(l => l.ccy === 'GBP');
-  assert.equal(us.meetings[0].date, '2026-12-09'); assert.equal(us.next.stepBp, -18); assert.equal(us.next.prob, 0.72);
-  assert.equal(us.meetings[1].cumBp, -27); assert.equal(us.policy, 3.625); assert.equal(us.ghostLabel, '4 weeks ago');
-  assert.deepEqual(us.ghost, [-9, -17]); assert.equal(us.movedBp, -10);
-  assert.equal(gb.totalBp, 15); assert.equal(gb.ghost[0], -28); assert.equal(gb.ghost[1], null); assert.equal(gb.next.prob, 0.32);
-});
-t('buildLanes: strips for the rest, bill strips and empty banks reported missing with a reason, RBNZ missing', () => {
-  const m = buildLanes({ cbx, fed, boe, calendars: cal, now: NOW });
-  const jp = m.lanes.find(l => l.ccy === 'JPY'), ca = m.lanes.find(l => l.ccy === 'CAD');
-  assert.ok(jp.totalBp > 15 && jp.ghost && jp.ghost.at(-1) < jp.totalBp, `jp ${jp.totalBp} ghost ${jp.ghost}`);
-  assert.ok(ca.totalBp < -12);
-  const why = Object.fromEntries(m.missing.map(x => [x.ccy, x.why]));
-  assert.match(why.AUD, /bill/); assert.ok(why.CHF); assert.ok(why.NZD); assert.ok(why.EUR);
-  // sorted most easing first, most tightening last
-  for (let i = 1; i < m.lanes.length; i++) assert.ok(m.lanes[i - 1].totalBp <= m.lanes[i].totalBp);
-  assert.equal(m.lanes[0].ccy, 'USD'); assert.equal(m.lanes.at(-1).ccy, 'JPY');
-});
-t('buildLanes: the USD futures strip stands in when the ZQ path is missing; everything missing -> no lanes, no throw', () => {
-  const m = buildLanes({ cbx, fed: null, boe: null, calendars: cal, now: NOW });
-  const us = m.lanes.find(l => l.ccy === 'USD'); assert.ok(us && us.next.stepBp < -18, JSON.stringify(us?.next));
-  assert.ok(m.lanes.find(l => l.ccy === 'GBP') == null);
-  const e = buildLanes({}); assert.deepEqual(e.lanes, []); assert.equal(e.missing.length, 8);
-  const junk = buildLanes({ cbx: { banks: { USD: { kind: '1m', rungs: [{ month: 'x', rate: NaN }] } } }, fed: { zq: { meetings: [{ meeting: '2026-12-09', rAfter: 'n/a' }] } }, boe: { ok: true, meetings: [{}] }, calendars: cal, now: NOW });
-  assert.deepEqual(junk.lanes, []);
-});
-
 t('placeLabels keeps the higher-priority box, nudges or drops the clashing one, stays inside the screen, honours per-box tries', () => {
   const b = [{ x: 10, y: 50, w: 100, h: 14, pri: 1 }, { x: 20, y: 52, w: 100, h: 14, pri: 5 }, { x: 900, y: 10, w: 200, h: 14, pri: 1 }];
   placeLabels(b, { W: 1000, H: 400 });
@@ -127,7 +99,11 @@ t('dates, depth and month ticks', () => {
 });
 
 t('the spoken line: biggest easer and tightener, the next meetings of the biggest movers, one not-a-forecast phrase, no "will"', () => {
-  const m = buildLanes({ cbx, fed, boe, calendars: cal, now: NOW }), s = ratePathsScript(m);
+  const m = lanesFromCore({
+    USD: { status: 'priced', policy: 3.625, source: { label: '30-day fed funds (ZQ, CBOT)' }, meetings: [{ date: '2026-12-09', stepBp: -18, cumBp: -18, prob: 0.72, w1Bp: -5 }, { date: '2027-01-27', stepBp: -9, cumBp: -27, prob: 0.36, w1Bp: -5 }] },
+    JPY: { status: 'priced', policy: 0.75, source: { label: 'TONA futures' }, meetings: [{ date: '2026-12-18', stepBp: 8, cumBp: 8, prob: 0.32, w1Bp: 1 }, { date: '2027-01-22', stepBp: 12, cumBp: 20, prob: 0.48, w1Bp: 1 }] },
+    CAD: { status: 'priced', policy: 2.25, source: { label: 'CORRA' }, meetings: [{ date: '2026-12-09', stepBp: -6, cumBp: -6, prob: 0.24, w1Bp: 0 }] },
+  }, { now: NOW }), s = ratePathsScript(m);
   assert.match(s, /most easing is priced for the Fed/); assert.match(s, /most tightening for the Bank of Japan/);
   assert.match(s, /9 December/); assert.match(s, /not a forecast/); assert.doesNotMatch(s, /\bwill\b|\bexpect|\btarget/i);
   assert.ok(s.split(/(?<=\.)\s/).length <= 4, s);

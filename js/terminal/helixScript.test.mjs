@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { planBroadcast, openerLine, heroFig, dateWords, BUILTIN, SEGMENTS, GUIDE_TEXT, countWord } from './broadcastCore.js';
 import { tuneHeadline, sizeVerb } from './broadcastHeadline.js';
 import { biasDayText, curveText, closeAge } from './broadcastPanels.js';
-import { buildLanes, ratePathsScript, saneRungs, SANE_BP } from './ratePathsCore.js';
+import { lanesFromCore, ratePathsScript, saneRungs, SANE_BP } from './ratePathsCore.js';
 import { holoModel, fxgridScript, scriptWindow } from './fxHoloCore.js';
 import { boardSummary, topMovers } from './jarvisCandles.js';
 import { pillarScript } from './gammaHoloCore.js';
@@ -104,14 +104,14 @@ test('6. rate paths: the Fed\'s 75bp of hikes is the strip itself; the sanity gu
   const meetings = [['2026-12-09', 3.88, 4.1266, 24.66], ['2027-01-27', 4.1266, 4.308, 18.14], ['2027-03-17', 4.29, 4.4671, 17.71], ['2027-04-28', 4.4671, 4.21, -25.71], ['2027-06-09', 4.515, 4.6007, 8.57],
     ['2027-07-28', 4.6007, 4.5417, -5.9], ['2027-09-15', 4.605, 4.605, 0], ['2027-10-27', 4.605, 4.605, 0]].map(([meeting, rBefore, rAfter, moveBp]) => ({ meeting, rBefore, rAfter, moveBp, probPct: moveBp * 4 }));
   const now = Date.parse('2026-11-27T21:00:00Z');
-  const m = buildLanes({ cbx: { policy: { USD: { rate: 3.875 } }, banks: {} }, fed: { zq: { meetings } }, now });
+  // the core store's Fed meetings (cumBp from the 3.875 policy rate), as Jarvis draws them (lanesFromCore; the old ZQ builder was removed 2026-12-06)
+  const core = { USD: { status: 'priced', policy: 3.875, source: { label: '30-day fed funds (ZQ, CBOT)' },
+    meetings: meetings.map(r => ({ date: r.meeting, stepBp: r.moveBp, cumBp: Math.round((r.rAfter - 3.875) * 1000) / 10, prob: Math.min(1, Math.abs(r.moveBp) / 25), w1Bp: 0 })) } };
+  const m = lanesFromCore(core, { now });
   const fed = m.lanes.find(l => l.ccy === 'USD');
-  assert.equal(fed.totalBp, 72.5, 'ZQV7 4.605 against the 3.88 November average: hikes priced, no sign flip, no expired rung');
+  assert.equal(fed.totalBp, 73, 'ZQV7 4.605 against the 3.875 policy rate: hikes priced, no sign flip');
   assert.match(ratePathsScript(m), /the most tightening for the Fed, about 75 basis points of hikes/);
   assert.deepEqual(m.dropped, []);
-  // a bad print far from the rate is dropped with every meeting after it, and logged
-  const bad = buildLanes({ cbx: { policy: { USD: { rate: 3.875 } }, banks: {} }, fed: { zq: { meetings: meetings.map((r, i) => (i === 4 ? { ...r, rAfter: 95.4 } : r)) } }, now });
-  assert.equal(bad.lanes[0].meetings.length, 4); assert.equal(bad.dropped.length, 4); assert.match(bad.dropped[0].why, /past \+-150bp/);
   // a strip: an expired monthly rung (two months back), a three-month contract past its period, a price read as a rate
   const s1 = saneRungs({ kind: '1m', rungs: [{ month: '202609', local: 'ZQU6', rate: 5.9 }, { month: '202610', local: 'ZQV6', rate: 3.9 }, { month: '202611', local: 'ZQX6', rate: 3.877 }, { month: '202612', local: 'ZQZ6', rate: 95.9 }] }, 3.875, now);
   assert.deepEqual(s1.bank.rungs.map(r => r.local), ['ZQV6', 'ZQX6'], 'last month stays: it anchors the next meeting');
@@ -217,7 +217,7 @@ test("FIVE PROGRAMMES, FIVE LENSES: no programme reuses more than a third of ano
   const ids = wantedSceneIds(), every = ids.map(id => ({ id, build: () => ({ title: id, view: id, text: `The ${id} picture shows 3 of 9 things.` }) }));
   const list = (now, programme = 'briefing') => [...new Set(planBroadcast({ ...inpOf(BUSY, now), events: [{ time: '13:30', ccy: 'USD', event: 'CPI m/m' }] }, { hooks: every, have: null, mode: 'full', programme }).segments.flatMap(s => s.scenes))];
   const L = { morning: list(NOW.tueAm), evening: list(NOW.tueEve), special: list(NOW.tueEve, 'special'), weekly: WEEK_PLAN.weekly.map(x => x[0]), weekahead: WEEK_PLAN.weekahead.map(x => x[0]) };
-  assert.deepEqual(L.special, SPECIAL_SEGMENTS.map(s => s.tiers[0][0]));
+  assert.deepEqual(L.special, SPECIAL_SEGMENTS.flatMap(s => s.tiers[0]));   // b864f352 (2026-12-04): The Reaction opens on three fresh snapshots (relsnap1-3), all first tier
   const names = Object.keys(L);
   for (const a of names) for (const b of names) {
     if (a === b) continue; const shared = L[a].filter(x => L[b].includes(x));
@@ -225,7 +225,7 @@ test("FIVE PROGRAMMES, FIVE LENSES: no programme reuses more than a third of ano
   }
   assert.ok(L.morning.includes('dayahead') && L.morning.includes('ranges') && L.morning.includes('cbpaths'), 'morning: what is set up for the day');
   assert.ok(L.evening.includes('daymove') && L.evening.includes('dayreview') && L.evening.includes('rangeused'), 'evening: what happened and why');
-  assert.ok(L.special.includes('shocktoday') && L.special.includes('shockwave'), 'special: the release itself');
+  assert.ok(L.special.includes('relsnap1') && L.special.includes('shockwave'), 'special: the release itself (the fresh snapshot since b864f352; shocktoday is its fallback tier)');
 });
 
 // ───────── THE WEEK IN REVIEW, the owner's fixes of 28 Nov 2026 (https://youtu.be/WwYbnlHISlw): a 13 s chain fly-by that said "on Friday, 13 links held ...; by Friday, 13 held ...",
@@ -371,7 +371,9 @@ test('VOICE 2. the words changed, the numbers did not: every number said now was
   const tagged = t => [...String(t).matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s+(percent|times|basis|points|links|of|held|broken|sigma))?/g)].map(m => `${m[1]}${m[2] === 'times' ? '×' : ''}`);
   for (const [k, P] of Object.entries(PROGS)) {
     if (k === 'weekahead') continue;      // rewritten with new content on 29 Nov 2026 (weekahead-v2): its numbers are checked against the block itself in WEEK AHEAD 2
-    const before = tagged(BEFORE[k].join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
+    // the special has no morning lead since b864f352 (owner, 4 Dec 2026: 'no morning headline or lead'), so the old lead's numbers are not owed
+    const was = k === 'special' ? BEFORE[k].filter(l => !/^(Here is what matters|And second,)/.test(l)) : BEFORE[k];
+    const before = tagged(was.join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
     const added = now.filter(x => { const i = left.indexOf(x) >= 0 ? left.indexOf(x) : left.indexOf(`${x}×`) >= 0 ? left.indexOf(`${x}×`) : left.indexOf(x.replace(/×$/, '')); if (i < 0) return true; left.splice(i, 1); return false; });
     assert.deepEqual(added, [], `${k}: numbers said now that were never said`);
     assert.deepEqual(left.filter(x => !x.endsWith('×')), [], `${k}: only a multiple ("N times") may be said once instead of repeatedly`);
@@ -428,7 +430,7 @@ test('LOOK-BACK. the podcast look-back exchange passes every script lint, in eve
     }
     for (const [bad, what] of WEEK_LINT.slice(0, 3)) assert.ok(!bad(all), `${pick}: ${what}\n${all}`);
     assert.match(all, /did not hold/, 'a miss is said'); assert.match(all, /: the consensus held|the pricing held/, 'a hit is said');
-    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored next week: /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
+    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored (next week|on Sunday \d+ \w+|as each one happens): /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
   }
 });
 

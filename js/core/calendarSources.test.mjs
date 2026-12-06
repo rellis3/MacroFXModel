@@ -43,3 +43,15 @@ await ok('pull: in-flight sharing; nothing kept without maxAgeMs', async () => {
 });
 
 console.log(`calendarSources + pull: ${n} passed`);
+{
+  const { ffWeek } = await import('./calendarSources.js');
+  const assert2 = (await import('node:assert/strict')).default;
+  const { _resetForTest } = await import('./pull.js');
+  _resetForTest(); const real = globalThis.fetch; let calls = 0;
+  globalThis.fetch = async () => { calls++; return { ok: true, status: 200, text: async () => '[{"title":"CPI"}]', json: async () => [{ title: 'CPI' }] }; };
+  try {
+    const a = await ffWeek({ headers: { 'User-Agent': 'A' } }), b = await ffWeek({ headers: { 'User-Agent': 'B' } });
+    assert2.equal(calls, 1, 'one download serves both readers'); a[0].title = 'changed'; assert2.equal(b[0].title, 'CPI', 'each caller its own copy');
+  } finally { globalThis.fetch = real; _resetForTest(); }
+  console.log('ffWeek shared: ok');
+}

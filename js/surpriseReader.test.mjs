@@ -107,3 +107,18 @@ t('plausibleActual: a level series is held to a quarter of its reference or 1pp 
   assert.equal(plausibleActual({ estimate: '0.3%', prev: '0.2%' }, '0.9%'), true, 'm/m keeps the wide band');
 });
 console.log(`surpriseReader: ${n} tests passed`);
+
+// 2026-12-06: a plausible read that disagrees with the store's settled print is held back (Canada 16 Nov, Trimmed CPI y/y read 3.1%, settled 1.8%)
+{
+  const { recheckLog, settledActual } = await import('./surpriseReader.js');
+  const assert2 = (await import('node:assert/strict')).default;
+  const ms = Date.parse('2026-11-16T13:30:00Z');
+  const hist = Array.from({ length: 8 }, (_, i) => ({ country: 'CA', event: 'Trimmed CPI y/y', ms: ms - (i + 1) * 30 * 864e5, actual: `${2 + (i % 3) / 10}%`, estimate: '2.0%' }));
+  const store = [...hist, { country: 'CA', event: 'Trimmed CPI y/y', ms, actual: '1.8%', estimate: '1.9%' }];
+  const row = { country: 'CA', event: 'Trimmed CPI y/y', ms, actual: '3.1%', estimate: '1.9%', prev: '1.8%', surprise: { ok: true, z: 7.13, diffText: '+1.2pp' } };
+  const [out] = recheckLog([row], store);
+  assert2.equal(out.rejected, true); assert2.match(out.surprise.why, /store has 1\.8% for this release/);
+  const good = { ...row, actual: '1.8%' }; assert2.equal(recheckLog([good], store)[0].rejected, undefined);
+  assert2.equal(settledActual(store, { ...row, ms: ms + 10 * 60e3 }), null);
+  console.log('recheck vs settled print: ok');
+}

@@ -187,11 +187,26 @@ export function recheckLog(log = [], store = []) {
   return (log ?? []).map(r => {
     if (!r || r.rejected || r.actual == null || !r.surprise?.ok) return r;
     const bad = !plausibleActual({ estimate: r.estimate, prev: r.prev }, r.actual);
-    const s = bad ? null : surprise({ actual: r.actual, estimate: r.estimate, history: historyFor(store, r, { before: Number(r.ms) }) });
-    if (!bad && s.ok) return r;
+    // 2026-12-06: a read that passes the plausibility band can still be a neighbouring row (Canada 16 Nov: Trimmed and Median CPI y/y read as
+    // 3.1%, settled 1.8% and 2.0%, sent as large surprises). When the surprise store holds the settled print for the same release, the read must
+    // agree with it (when both are in the same units: within the rounding the matcher allows; different unit styles are left alone).
+    const settled = bad ? null : settledActual(store, r), got = parseValue(r.actual), off = !!(settled && got && got.unit === settled.unit && !close(got, settled));
+    const s = bad || off ? null : surprise({ actual: r.actual, estimate: r.estimate, history: historyFor(store, r, { before: Number(r.ms) }) });
+    if (!bad && !off && s.ok) return r;
     return { ...r, rejected: true, surprise: { ok: false, heldBack: true, diffText: r.surprise.diffText, z: r.surprise.z ?? null,
-      why: bad ? 'held back: not a plausible value for this release (a different row on the feed)' : s.why } };
+      why: bad ? 'held back: not a plausible value for this release (a different row on the feed)'
+        : off ? `held back: the surprise store has ${settled.raw} for this release, the live read ${r.actual} (the two feeds disagree, so neither is scored here)` : s.why } };
   });
+}
+/** The surprise store's settled actual for the same release (same country and event, within 5 minutes), or null. */
+export function settledActual(store = [], r, { slackMs = 5 * 60_000 } = {}) {
+  const key = String(r.event ?? '').trim().toLowerCase();
+  for (const x of store ?? []) {
+    if (String(x.country).toUpperCase() !== String(r.country).toUpperCase() || String(x.event ?? '').trim().toLowerCase() !== key) continue;
+    if (!(Math.abs(Number(x.ms) - Number(r.ms)) <= slackMs)) continue;
+    const v = parseValue(x.actual); if (v) return { ...v, raw: String(x.actual) };
+  }
+  return null;
 }
 export function surpriseMessage(r) {
   const s = r.surprise, head = `⚡ <b>${esc(r.country)} ${esc(r.event)}</b> · ${r.at.slice(11, 16)} UTC`;
