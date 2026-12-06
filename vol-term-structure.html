@@ -64,7 +64,7 @@
 <body>
 <div id="commandHub"></div>
 <div class="hdr">
-  <h1>Vol term structure: Phase 1</h1>
+  <h1>Vol term structure: C.OG's vol layer</h1>
   <span class="chip c-explo">exploratory, not pre-registered</span>
   <span class="sp"></span>
   <span class="st" id="stamp">loading…</span>
@@ -117,29 +117,29 @@
 
   <!-- coverage review -->
   <div class="card" id="coverage">
-    <h2>Are we testing all of C.OG's ideas? <span class="chip c-done">checked 29 Nov: 4 fixes</span></h2>
-    <div class="p">You asked for his message to be checked line by line against the plan. Most of it was covered. Four things were missing or at risk, and they're now fixed in the plan (book §12).</div>
+    <h2>Are we testing all of C.OG's ideas? <span class="chip c-done">updated 6 Dec: every point answered</span></h2>
+    <div class="p">His 29 Nov message, line by line. On 29 Nov four parts were missing or at risk and got a fix (book &sect;12). All four fixes have now run, and every line has a tested answer. The full list, with his 1 Dec and 3 Dec messages too, is on the <a href="research-board.html">research board</a> ("C.OG's questions").</div>
     <div class="tw"><table>
-      <thead><tr><th>His words</th><th>Where we test it</th><th>Status</th></tr></thead>
+      <thead><tr><th>His words</th><th>How we tested it</th><th>Answer</th></tr></thead>
       <tbody>
-        <tr><td class="wrapc">"a single layer … an information layer", not the alpha engine</td><td class="wrapc">The whole plan: if vol only tells us size, it becomes a sizing or filter layer</td><td><span class="chip c-done">covered</span></td></tr>
-        <tr><td class="wrapc">"an actual vol distribution"</td><td class="wrapc">A1 built it; the shape at each timeframe is now on this page; A1b compares timeframes</td><td><span class="chip c-done">now shown</span></td></tr>
-        <tr><td class="wrapc">"from 1-5 min"</td><td class="wrapc">Lost when A2 failed at 5 minutes</td><td><span class="chip c-fail">gap → fix 1</span></td></tr>
-        <tr><td class="wrapc">"all the way to 1-4 weeks"</td><td class="wrapc">1 week and 4 weeks</td><td><span class="chip c-wait">2 weeks added</span></td></tr>
-        <tr><td class="wrapc">"first derivatives … rate of change"</td><td class="wrapc">A3 speed</td><td><span class="chip c-done">covered</span></td></tr>
-        <tr><td class="wrapc">"second derivative … how fast the rate of change is changing"</td><td class="wrapc">A3 acceleration</td><td><span class="chip c-done">covered</span></td></tr>
-        <tr><td class="wrapc">"the change between volatility regimes"</td><td class="wrapc">A4 states and transitions</td><td><span class="chip c-done">done: state matters, change adds nothing (&sect;24)</span></td></tr>
-        <tr><td class="wrapc">"short term volatility relative to the longer term baseline"</td><td class="wrapc">A3 slope, B1 ignition, with past realised vol as the baseline</td><td><span class="chip c-wait">fix 3: second baseline</span></td></tr>
-        <tr><td class="wrapc">"pre positioning before large breakouts or large mean reversion"</td><td class="wrapc">B1 fired only <i>after</i> short vol had jumped: reacting, not pre-positioning</td><td><span class="chip c-fail">gap → fix 2</span></td></tr>
-        <tr><td class="wrapc">"solve historically for what tends to lead to what"</td><td class="wrapc">A4, B3; C1-C3b did a simpler version</td><td><span class="chip c-wait">partly (review &sect;23)</span></td></tr>
-        <tr><td class="wrapc">"characteristics … point to mean reversion vs continuation"</td><td class="wrapc">Track B, but it only opened if A5 beat the HAR model</td><td><span class="chip c-fail">at risk → fix 4</span></td></tr>
+        <tr><td class="wrapc">"a single layer … an information layer", not the alpha engine</td><td class="wrapc">Every test: does the vol layer beat the lines + time of day?</td><td class="wrapc"><span class="chip c-done">answered</span> It tells size (big-move odds, range, resolve vs fizzle), not direction.</td></tr>
+        <tr><td class="wrapc">"an actual vol distribution"</td><td class="wrapc">A1, A1b: every timeframe as a percentile of its own history</td><td class="wrapc"><span class="chip c-done">built</span> Shown on this page (A1 card).</td></tr>
+        <tr><td class="wrapc">"from 1-5 min"</td><td class="wrapc">Fix 1: the 5-min slot compared with the same slot on past days (A1b)</td><td class="wrapc"><span class="chip c-done">fixed</span> Back in every layer; expected change explains ~40% of the next 5 minutes (L1).</td></tr>
+        <tr><td class="wrapc">"all the way to 1-4 weeks"</td><td class="wrapc">1, 2 and 4 weeks (A1, L1)</td><td class="wrapc"><span class="chip c-done">answered</span> Our model works to about 2 weeks; implied vol adds +10 to +17 pp at 1-2 weeks (IV1).</td></tr>
+        <tr><td class="wrapc">"first derivatives … rate of change"</td><td class="wrapc">A3 speed; L1 expected change in vol</td><td class="wrapc"><span class="chip c-done">answered</span> Speed is stable and useful; expected change explains 30-72% of vol change, 5 min to 4 h.</td></tr>
+        <tr><td class="wrapc">"second derivative … how fast the rate of change is changing"</td><td class="wrapc">A3 on realised vol; M4b on expected change</td><td class="wrapc"><span class="chip c-fail">closed</span> The answer flips with the lag chosen and the gain is tiny, both times.</td></tr>
+        <tr><td class="wrapc">"the change between volatility regimes"</td><td class="wrapc">A4 states and transitions; P1 his ATR regimes</td><td class="wrapc"><span class="chip c-done">answered</span> The state sets the day's size; the change adds nothing beyond it.</td></tr>
+        <tr><td class="wrapc">"short term volatility relative to the longer term baseline"</td><td class="wrapc">Fix 3: both baselines, past vol and our forecaster (C1-C3b, L1)</td><td class="wrapc"><span class="chip c-done">answered</span> The forecaster baseline works best; a short-vs-long jump gives better big-move odds.</td></tr>
+        <tr><td class="wrapc">"pre positioning before large breakouts or large mean reversion"</td><td class="wrapc">Fix 2: build-up variable; B2 looks back from every big hour</td><td class="wrapc"><span class="chip c-fail">mostly no</span> Signals confirm a move rather than foresee it; only NQ fires ~40 min early (+1.4 pp), on forward check.</td></tr>
+        <tr><td class="wrapc">"solve historically for what tends to lead to what"</td><td class="wrapc">B1: seven endings at every vol event and level touch, vs dummy moments and a move-only model</td><td class="wrapc"><span class="chip c-done">answered</span> Events run further both ways; his characteristics say whether a move resolves, not which way.</td></tr>
+        <tr><td class="wrapc">"characteristics … point to mean reversion vs continuation"</td><td class="wrapc">Fix 4: Track B ran without waiting on HAR (B1, U1, C2-C3b)</td><td class="wrapc"><span class="chip c-fail">no direction</span> Carry-on minus reversal stays within ±3 pts; small Proj H/L lead on gold/EURUSD on forward check.</td></tr>
       </tbody></table></div>
-    <div class="part" style="margin-top:10px"><div class="k">The four fixes</div>
+    <div class="part" style="margin-top:10px"><div class="k">The four fixes from 29 Nov: what happened</div>
       <ol class="p">
-        <li><b>Short end back, in a simpler form.</b> Compare each 5-minute window only with the same time slot on past days ("is this 13:30 busier than a normal 13:30?"). That doesn't need the whole day made flat, which is what failed in A2. It's checked in A1b and returns to A3 only if it passes.</li>
-        <li><b>A "build-up" variable for pre-positioning.</b> The gap between short and long vol is widening fast while it's still small. That's the moment before an ignition, not after. A3 checks it can be measured; whether it comes before big moves is a later pre-registered test.</li>
-        <li><b>A second baseline.</b> His "longer term baseline" might be his forecast, not past vol. We'll test both: short vol against longer-window vol, and against our forecaster's expected vol for the day.</li>
-        <li><b>The fade-or-continuation tests no longer wait on beating HAR.</b> HAR already uses several timeframes, so it's a hard bar, and failing it doesn't disprove his main point. Track B now runs either way, with its own test against random look-alike moments.</li>
+        <li><b>Short end back:</b> done. Comparing each 5-minute slot with the same slot on past days works (A1b); 5-minute vol is in every layer since.</li>
+        <li><b>Build-up variable for pre-positioning:</b> built (A3) and tested (B2). It does not come before big moves more often than chance.</li>
+        <li><b>Second baseline:</b> done. Short vol was tested against both past vol and our forecaster; the forecaster is the better baseline (L1).</li>
+        <li><b>Fade-or-continuation without waiting on HAR:</b> done (B1). It ran in full: no direction, but a clear "resolves or fizzles" answer.</li>
       </ol>
     </div>
   </div>
@@ -148,7 +148,7 @@
   <div class="card" id="a1">
     <h2>Step A1 · Build the vol surface <span class="chip c-done">done</span></h2>
     <div class="four">
-      <div class="part"><div class="k">What we did</div><div class="p">For each instrument we took every 1-minute price from 2016 to August 2026 and measured how much price moved over the last 5 minutes, 30 minutes, 2 hours, 1 day, 1 week and 4 weeks (realised vol: add up the squared 1-minute moves in the window). A day runs 00:00 to 22:00 London. We then checked the data for holes, double entries and clock-change errors.</div></div>
+      <div class="part"><div class="k">What we did</div><div class="p">For each instrument we took every 1-minute price from 2016 to December 2026 and measured how much price moved over the last 5 minutes, 30 minutes, 2 hours, 1 day, 1 week and 4 weeks (realised vol: add up the squared 1-minute moves in the window). A day runs 00:00 to 22:00 London. We then checked the data for holes, double entries and clock-change errors.</div></div>
       <div class="part"><div class="k">What we found</div><div class="p" id="a1found"></div></div>
       <div class="part"><div class="k">Why it matters</div><div class="p">The data is safe to build on. Two things carry forward. First, the "missing minutes" are quiet minutes when price didn't move, so treating them as zero movement is correct. Second, the US data spike moves from 13:30 to 12:30 London in the 3–4 weeks a year when the US and UK change their clocks on different dates, so the next step has to follow New York time in the afternoon.</div></div>
     </div>
@@ -379,7 +379,8 @@
   </div>
 
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>The four briefs, run 2026-12-03 <span class="chip c-wait">exploratory</span></h2>
+    <h2>The four briefs, run 2026-12-03 <span class="chip c-explo">exploratory</span></h2>
+    <div class="p"><i>Update 5 Dec: G1 (dealer gamma) and I1 (momentum, a direction layer) are parked: neither came from C.OG's vol messages. The calm-day bias in R1 is fixed by the daily-rebuilt QLIKE base (see Q3); a further index fix (R3) did not beat noise.</i></div>
     <div class="p"><b>R1, C.OG's residual check (all 34 instruments).</b> On calm days the forecast lines are too narrow: the day beats the p50 line about 56% of the time instead of 50% (median of 34; gold 63%, NQ 60%), in both halves. On high-vol days they are a little too wide (46%). Mondays after a small weekend gap are too wide; NFP and CPI days too narrow. The QLIKE per-line lines mostly don't have the calm-day bias.</div>
     <div class="p"><b>R2, a fix layer per cut</b> (calm, weekday, event, each its own switch). The calm layer fixes HL p50 on calm days (gold 64.5% &rarr; 54.7%, NQ 59.7% &rarr; 54.0%), but across all the lines and quantiles none of the layers beats the base out of sample, and stacking them is worse. Reading: the bias is real, the QLIKE lines already handle most of it.</div>
     <div class="p"><b>G1, dealer gamma for NQ.</b> Point in time, but thin (GEX to 20 Aug 2026, only 38 calm short-gamma days). The layer is worse where it acts: underpowered.</div>
