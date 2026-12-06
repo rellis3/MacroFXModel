@@ -41,8 +41,8 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 
 | Item | FX | Indices | Metals | Oil/copper |
 |---|---|---|---|---|
-| Test 1 engines alone | done (`plans/SWING_ENGINE_EVIDENCE_MAP.md`) | running: `cross-asset-swing-test` | running | running |
-| Test 2 blend | done: fails (`swing-blend-test2`) | running | running | running |
+| Test 1 engines alone | done (`plans/SWING_ENGINE_EVIDENCE_MAP.md`) | done: nothing (`cross-asset-swing-test`) | done: dollar 20d → metals (CONTEXT) | done: breakevens, 3m rates (CONTEXT) |
+| Test 2 blend | done: fails (`swing-blend-test2`) | done: fails | done: fails | done: fails |
 | Test 3 monitoring vs hold | not started | not started | not started | not started |
 | Engine 4 structure at swing horizons | not tested | not tested | not tested | not tested |
 | Engine 7 asset-specific | n/a | not tested (no earnings history) | not tested | not tested |

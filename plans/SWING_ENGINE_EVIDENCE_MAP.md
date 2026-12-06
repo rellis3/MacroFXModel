@@ -55,3 +55,9 @@ The risk-off-month → risk-on reversal and the 5-day VIX continuation do NOT ho
 
 Walk-forward blend of engines 1, 2, 3, 5/6 (2010-26): worse than a coin flip on probabilities (overconfident) and worse
 than equal-weight, macro-alone and momentum-alone; trading about 0; works only 2018-26. No blend becomes Clock A.
+
+## Update 2026-12-06 — indices, metals, oil/copper (`cross-asset-swing-test`)
+
+Walk-forward 2008-26 from the 23:00 London futures open, drift removed. Test 1: no validated input in any class;
+indices nothing; CONTEXT: dollar 20d → metals (against), breakevens → oil/copper (with), 3-month 2y rise → oil/copper
+(against). Test 2 blend fails in every class.

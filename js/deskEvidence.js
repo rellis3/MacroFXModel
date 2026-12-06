@@ -5652,7 +5652,28 @@ export const DESK_EVIDENCE = [
     claim: "Combining the engines with walk-forward weights improves the forecast over equal-weight, macro alone and momentum alone (owner's Test 2)",
     result: "NULL, the wrong way: the blend's Brier is worse than every baseline at 5, 10, 20 and 40 sessions, every paired CI below 0 (e.g. h20 vs EQ -1.25% [-2.37, -0.12]). Simpler models lose less; carry+momentum alone trades best (+0.03 to +0.10, descriptive).",
     use: "More engines in one regression made the forecast worse, not better: keep inputs few and shrink probabilities hard.",
+  },  {
+    id: 'cross-asset-swing-test', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/CROSS_ASSET_SWING_TEST_PREREG.md', also: ['analysis/output/cross-asset-swing-test/RESULTS.md', 'plans/SWING_ENGINE_BRIEF.md'],
+    instruments: ['ES', 'NQ', 'YM', 'RTY', 'NIY', 'GC', 'SI', 'CL', 'HG'],
+    claim: "One engine input alone (US 2y, real yields, breakevens, own momentum, COT, VIX, credit, S&P, DXY, oil, net liquidity), side and threshold learned walk-forward, calls drift-removed direction of indices, metals or oil/copper 5-40 sessions from the 23:00 London futures open (2008-26)",
+    result: "UNDERPOWERED: 0 of 240 cells VALIDATED; indices 80/80 underpowered (best net liquidity 20d at 20-40 sessions +0.12, CI crosses 0); 5 CONTEXT cells in metals and oil/copper are their own entry.",
+    use: "No engine input is a swing trigger for indices. Indices keep bias as context only.",
   },
+  {
+    id: 'cross-asset-swing-test-context', domain: 'macro', verdict: 'context', date: '2026-12-06', doc: 'forge/CROSS_ASSET_SWING_TEST_PREREG.md', also: ['analysis/output/cross-asset-swing-test/RESULTS.md'],
+    instruments: ['GC', 'SI', 'CL', 'HG'],
+    claim: "Dollar 20-day rise -> metals lower over 20 sessions; breakevens rising over 5 days -> oil and copper higher over 20; 2y yields up over 3 months -> oil and copper lower over 20 (walk-forward 2008-26)",
+    result: "CONTEXT (CI above 0, both halves positive, fail Holm over 80): DXY20->metals +0.145 [+0.005, +0.284]; BE_d5->oil/copper +0.138 [+0.006, +0.289]; US2Y_63->oil/copper +0.162 [+0.033, +0.290]. VIX20 and HY20 at 40d for metals also CONTEXT (+0.149, +0.165) but their learned side flips between years.",
+    use: "Context lines for metals and oil/copper swing reads, not triggers; confirm on platinum/Brent/natgas under their own prereg first.",
+  },
+  {
+    id: 'cross-asset-swing-test-blend', domain: 'macro', verdict: 'null', date: '2026-12-06', doc: 'forge/CROSS_ASSET_SWING_TEST_PREREG.md', also: ['analysis/output/cross-asset-swing-test/RESULTS.md'],
+    instruments: ['ES', 'NQ', 'YM', 'RTY', 'NIY', 'GC', 'SI', 'CL', 'HG'],
+    claim: "A walk-forward L2-logistic blend of all 20 inputs per class (indices, metals, oil/copper), probabilities shrunk halfway to 50%, forecasts and trades drift-removed direction 5-40 sessions",
+    result: "Fails every class and horizon: Brier skill -0.6% to -5.0% (CIs below or straddling 0), trading -0.16 to +0.03; no gain over equal weight or momentum alone.",
+    use: "No blended probability for indices, metals or commodities.",
+  },
+
 
 
 
@@ -5732,6 +5753,9 @@ const POWER = {
   'risk-reversal-confirm': { n: '2005-07 to 2019-12, 504-1,333 active days per cell, blocks of max(20, h)', note: 'MDE 0.10-0.22 vs bar 0.05' },
   'swing-blend-test2': { n: 'about 4,300 prediction days 2010-2026-08, 15 pairs, blocks of max(20, h)', note: 'Brier SE 0.2-1.1%; trading MDE 0.06-0.11 vs bar 0.05' },
   'swing-blend-test2-improves': { n: 'same days, paired per day', note: 'CIs exclude 0 on the wrong side at every h: powered' },
+  'cross-asset-swing-test': { n: '2008-01 to 2026-08 walk-forward, 2-5 instruments per class, blocks of max(20, h), 240 cells', note: 'MDE 0.10-0.35 vs bar 0.05: underpowered by design' },
+  'cross-asset-swing-test-context': { n: 'about 4,500 class-days, 20-40-day blocks', note: 'MDE 0.19-0.23' },
+  'cross-asset-swing-test-blend': { n: 'about 4,600 prediction days per class', note: 'Brier SE 0.4-2.3%; trading MDE 0.11-0.20' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },

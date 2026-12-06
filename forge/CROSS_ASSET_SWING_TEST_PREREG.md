@@ -75,3 +75,10 @@ passes. Otherwise the class keeps bias as context.
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/cross-asset-swing-test/RESULTS.md`. Test 1: 0 VALIDATED; indices nothing; 5 CONTEXT in metals and
+oil/copper (dollar 20d → metals 20d against; breakevens 5d → oil/copper 20d with; 3-month 2y rise → oil/copper 20d
+against; VIX/credit cells for metals flip side). Test 2: the blend fails in every class and horizon (Brier skill
+negative even shrunk; does not beat equal weight or momentum).
