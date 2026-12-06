@@ -5579,6 +5579,27 @@ export const DESK_EVIDENCE = [
     result: "CONTEXT: OOS net +0.131 [+0.016, +0.247] per trade (sigma*sqrt(3)), 4,000+ calls, passes all five registered gates (bar, CI, placebo 100th pct, beats momentum, IS +0.016) but fails Holm over 30 cells (p 0.011 vs 0.0017). Hit rate 50%: bigger winners, not more. +0.117 without the top 1% of days; 2024 about 0; USD and JPY pairs carry it, CAD crosses lose.",
     use: "A candidate for a forward shadow record and its own prereg on bid/ask M1. Not a signal and not a reason to trade a yield move.",
   },
+  {
+    id: 'macro-input-horizon-map-confirm-F5-h3', domain: 'macro', verdict: 'validated', date: '2026-12-06', doc: 'forge/MACRO_INPUT_HORIZON_MAP_CONFIRM_PREREG.md', also: ['analysis/output/macro-input-horizon-map-confirm/RESULTS.md', 'forge/MACRO_INPUT_HORIZON_MAP_PREREG.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "The frozen yield-gap shock rule (side of an extreme 5-day change in the 2y yield gap, abs z >= 1.5, from a London-midnight issue, held 3 days) makes money after costs on 2005-2015, a decade no earlier test used",
+    result: "VALIDATED: net +0.085 [+0.026, +0.141] per trade (sigma*sqrt(3)), p 0.003, 5,235 calls on 1,566 days, hit 53.1%, gross +0.103 vs placebo p95 +0.032; both halves positive (+0.101 / +0.069); 8 of 11 years and 13 of 15 pairs positive; bad-print screen changes nothing (+0.088). Same rule: 2023-26 +0.131 [+0.016, +0.247] (failed Holm over 30), 2016-22 fit period +0.016. t about 2.9. Yahoo midnight snapshots, flat 0.03 sigma cost.",
+    use: "The swing bias may carry the 5-day yield-gap shock as a shadow fast trigger with a 3-day hold. Not live until t >= 3 or a bid/ask M1 re-run holds; never present it as a trade signal yet.",
+  },
+  {
+    id: 'macro-input-horizon-map-confirm-L-h10', domain: 'macro', verdict: 'null', date: '2026-12-06', doc: 'forge/MACRO_INPUT_HORIZON_MAP_CONFIRM_PREREG.md', also: ['analysis/output/macro-input-horizon-map-confirm/RESULTS.md', 'forge/MACRO_INPUT_HORIZON_MAP_PREREG.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "The frozen carry rule (side of the 2y yield gap level, abs z >= 1.0, from midnight) held 10 days makes money after costs on 2005-2015",
+    result: "NULL: net -0.028 [-0.096, +0.039], 35,428 calls, both halves negative, 2008 -0.26.",
+    use: "Do not use the 2y yield gap level as the swing bias's 10-day side.",
+  },
+  {
+    id: 'macro-input-horizon-map-confirm-L-h20', domain: 'macro', verdict: 'null', date: '2026-12-06', doc: 'forge/MACRO_INPUT_HORIZON_MAP_CONFIRM_PREREG.md', also: ['analysis/output/macro-input-horizon-map-confirm/RESULTS.md', 'forge/MACRO_INPUT_HORIZON_MAP_PREREG.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "The frozen carry rule (side of the 2y yield gap level, abs z >= 1.0, from midnight) held 20 days makes money after costs on 2005-2015",
+    result: "NULL: net -0.041 [-0.129, +0.042], 35,208 calls, both halves negative, 2008 -0.43.",
+    use: "Do not use the 2y yield gap level as the swing bias's 20-day side.",
+  },
 ];
 
 // The Theory Lab is the shareable zone; the ledger is written for the desk. Strip what
@@ -5644,6 +5665,9 @@ export function evidenceFor(instrument) {
 // recorded the power yet", and it reads as "single test, power not recorded"
 // until someone does. That default is the safe direction.
 const POWER = {
+  'macro-input-horizon-map-confirm-F5-h3': { n: '1,566 days 2005-07 to 2015-12, 20-day blocks', note: 'MDE 0.08 vs observed +0.085 (CI excludes 0)' },
+  'macro-input-horizon-map-confirm-L-h10': { n: '2,725 days, 20-day blocks', note: 'MDE 0.10' },
+  'macro-input-horizon-map-confirm-L-h20': { n: '2,715 days, 20-day blocks', note: 'MDE 0.12' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },
