@@ -21,7 +21,9 @@ for (const [s, f] of Object.entries(FUT)) bars[s] = toBars(yahoo(`fut/${f}.json`
 const y2 = J('y2.json');
 const fred = id => fs.readFileSync(path.join(DIR, 'drv', `${id}.csv`), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')).filter(([, v]) => v && v !== '.').map(([date, v]) => ({ date, value: +v }));
 const vix = yahoo('drv/y_VIX.json').map(r => ({ date: r.date, value: r.o }));
-const series = { us2y: y2.USD, bei: fred('T10YIE'), tips: fred('DFII10'), hy: [], vix };
+const has = id => fs.existsSync(path.join(DIR, 'drv', `${id}.csv`));
+const series = { us2y: y2.USD, bei: fred('T10YIE'), tips: fred('DFII10'), hy: has('BAMLH0A0HYM2') ? fred('BAMLH0A0HYM2') : [], vix,
+  vix3m: has('VXVCLS') ? fred('VXVCLS') : [], vxn: has('VXNCLS') ? fred('VXNCLS') : [] };   // v2 inputs (COT, surprises, calendar: no history here, so absent)
 const minus = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') - k * 864e5).toISOString().slice(0, 10);
 const tail = (arr, d, n = 420) => { const a = arr.filter(x => x.date < d); return a.slice(-n); };
 const nights = [...new Set(bars.EUR_USD.map(b => b.date))].filter(d => d >= FROM && d <= TO);
@@ -36,12 +38,19 @@ for (const today of nights) {
   // the book closes on bars up to D-1; bars dated before today are complete
   trades = updateBook(trades, env.data, b);
   prev = env.data;
+  if (process.env.DUMP && today === nights.at(-1)) fs.writeFileSync(process.env.DUMP, JSON.stringify(env));   // the last night's envelope (page check)
 }
 const closed = trades.filter(t => t.status === 'closed');
 const by = (k) => { const g = {}; for (const t of closed) { const key = k(t); (g[key] ??= []).push(t.pnlSigma); }
   return Object.fromEntries(Object.entries(g).map(([kk, v]) => [kk, { n: v.length, meanSigma: +(v.reduce((a, x) => a + x, 0) / v.length).toFixed(3), hit: +(v.filter(x => x > 0).length / v.length).toFixed(2) }])); };
+// the book in % of equity: each trade's P&L = risk x (move / stop). v2 = the engine's grouped risk; v1 = the old flat 0.5% x size per call, no grouping.
+const eq = (f) => { const byDay = new Map(); for (const t of closed) { if (t.watch) continue; const r = f(t) * t.pnlPct / t.stopPct; byDay.set(t.exitDate, (byDay.get(t.exitDate) ?? 0) + r); }
+  const d = [...byDay.keys()].sort(); let c = 0, pk = 0, dd = 0; for (const k of d) { c += byDay.get(k); pk = Math.max(pk, c); dd = Math.min(dd, c - pk); }
+  const years = nights.length / 252; return { totalPct: +c.toFixed(2), perYearPct: +(c / years).toFixed(2), maxDrawdownPct: +dd.toFixed(2), retOverDD: dd < 0 ? +(c / -dd).toFixed(2) : null }; };
 const out = { window: [FROM, TO], nights: nights.length, firingDays: hits.V, assetCalls: hits.calls, trades: closed.length, stats: bookStats(trades),
-  byClassConf: by(t => `${t.cls} ${t.confidence}`), byExit: by(t => t.exitWhy), note: 'exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade)' };
+  byClassConf: by(t => `${t.cls} ${t.confidence}${t.watch ? ' (watch)' : ''}`), byExit: by(t => t.exitWhy),
+  bookV2: eq(t => t.riskPct ?? 0), bookV1Flat: eq(t => 0.5 * (t.size ?? 1)),
+  note: 'exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade); 2y yields same-day (live nowcasts the publication lag)' };
 fs.mkdirSync('analysis/output/swing-book-replay', { recursive: true });
-fs.writeFileSync('analysis/output/swing-book-replay/results.json', JSON.stringify(out, null, 1));
+fs.writeFileSync(process.env.OUT ?? 'analysis/output/swing-book-replay/results.json', JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1));

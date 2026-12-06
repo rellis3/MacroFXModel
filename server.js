@@ -22610,16 +22610,17 @@ async function _sbHistory() {
   if (_sbHistBusy) return _sbHistBusy;
   _sbHistBusy = (async () => {
     const SB = await import('./js/core/swingBook.js'), errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
-    const [y2s, us2, jp, ca, au, bei, tips, hy, vix] = await Promise.all([_y2Read(), safe('US 2y', () => _mbFred('DGS2', 2)), safe('JGB', () => _yfJgb()),
+    const [y2s, us2, jp, ca, au, bei, tips, hy, vix, vix3m, vxn] = await Promise.all([_y2Read(), safe('US 2y', () => _mbFred('DGS2', 2)), safe('JGB', () => _yfJgb()),
       safe('Canada', () => _yfCanada({ recent: 1000 })), safe('Australia', () => _yfAustralia()), safe('breakevens', () => _mbFred('T10YIE', 2)),
-      safe('real yield', () => _mbFred('DFII10', 2)), safe('HY', () => _mbFred('BAMLH0A0HYM2', 2)), safe('VIX', () => _mbFred('VIXCLS', 2))]);
+      safe('real yield', () => _mbFred('DFII10', 2)), safe('HY', () => _mbFred('BAMLH0A0HYM2', 2)), safe('VIX', () => _mbFred('VIXCLS', 2)),
+      safe('VIX3M', () => _mbFred('VXVCLS', 2)), safe('VXN', () => _mbFred('VXNCLS', 2))]);
     const Y2 = await import('./js/yield2y.js'), y2c = (c, older = null) => (y2s ? Y2.y2Series(y2s, c, { older }) : (older ?? []));
     const y2 = { USD: y2c('USD', us2), EUR: y2c('EUR'), GBP: y2c('GBP'), JPY: y2c('JPY', jp?.y2), CAD: y2c('CAD', ca?.y2), AUD: y2c('AUD', au?.y2) };
-    const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W)])], bars = {}; let next = 0;
+    const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W), ...Object.values(SB.Y2_PROXY)])], bars = {}; let next = 0;   // + the bond futures that nowcast the 2y
     await Promise.all(Array.from({ length: 4 }, async () => { while (next < syms.length) { const s = syms[next++];
       try { bars[s] = (await _btFetchD1Aligned(s, 330, { dailyAlignment: 0, alignmentTimezone: 'Europe/London' })).map(b => ({ date: b.date, o: b.open, h: b.high, l: b.low, c: b.close })); }
       catch (e) { errors[`D1 ${s}`] = e.message; } } }));
-    const data = { y2, series: { us2y: us2 ?? [], bei: bei ?? [], tips: tips ?? [], hy: hy ?? [], vix: vix ?? [] }, bars, errors };
+    const data = { y2, series: { us2y: us2 ?? [], bei: bei ?? [], tips: tips ?? [], hy: hy ?? [], vix: vix ?? [], vix3m: vix3m ?? [], vxn: vxn ?? [] }, bars, errors };
     _sbHistC = { at: Date.now(), data };
     return data;
   })().finally(() => { _sbHistBusy = null; });
@@ -22627,10 +22628,15 @@ async function _sbHistory() {
 }
 async function _sbBuild(today, now = Date.now()) {
   const SB = await import('./js/core/swingBook.js');
-  const [h, swingBias, idx] = await Promise.all([_sbHistory(), _coreSwingStore().catch(e => { console.warn('[swing-book] swing-bias:', e.message); return null; }), _sbJson(_SB_INDEX, [])]);
+  const soft = (k, f) => f().catch(e => { console.warn(`[swing-book] ${k}:`, e.message); h0errors[k] = e.message; return null; }), h0errors = {};
+  // core reads (layer 1): COT (weekly, shown only), US data surprises, this week's calendar (event-risk flag only)
+  const [h, swingBias, idx, cot, sz, cal] = await Promise.all([_sbHistory(), soft('swing-bias', () => _coreSwingStore()), _sbJson(_SB_INDEX, []),
+    soft('cot', () => _coreCotStore()), soft('surprise-z', () => _coreSzStore()), soft('event-calendar', () => _coreEventCalendarStore())]);
   const prevDate = idx.map(r => r.date).filter(d => d < today).sort().at(-1);
   const prev = prevDate ? (await _sbJson(_SB_KEY(prevDate), null))?.data ?? null : null;
-  const env = SB.coreStore({ swingBias, y2: h.y2, bars: h.bars, series: h.series, prev }, { now, today });
+  const env = SB.coreStore({ swingBias, y2: h.y2, bars: h.bars, series: h.series, prev, cot: cot?.data?.markets ?? null, surprise: sz?.data?.ccys ?? null,
+    events: cal?.data?.events ?? [] }, { now, today });
+  if (!cal?.data?.events?.length) env.notes = [...env.notes, `event risk: calendar not held (${String(cal?.staleWhy ?? h0errors['event-calendar'] ?? 'no rows').slice(0, 90)}): no event flags tonight`];
   if (Object.keys(h.errors).length) env.notes = [...env.notes, `inputs that failed this pull: ${Object.entries(h.errors).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}`];
   return env;
 }

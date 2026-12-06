@@ -1,0 +1,142 @@
+{
+ "window": [
+  "2023-01-02",
+  "2026-08-21"
+ ],
+ "nights": 945,
+ "firingDays": {
+  "gapShock5": 1350,
+  "us2y63": 496,
+  "dxy20": 267
+ },
+ "assetCalls": {
+  "HIGH": 1502,
+  "MEDIUM": 610,
+  "LOW": 1869
+ },
+ "trades": 1499,
+ "stats": {
+  "all": {
+   "n": 1082,
+   "meanSigma": 0.08,
+   "hit": 0.48
+  },
+  "FX": {
+   "n": 845,
+   "meanSigma": 0.09,
+   "hit": 0.49
+  },
+  "HIGH": {
+   "n": 709,
+   "meanSigma": -0.01,
+   "hit": 0.45
+  },
+  "MEDIUM": {
+   "n": 179,
+   "meanSigma": 0.41,
+   "hit": 0.59
+  },
+  "watch": {
+   "n": 417,
+   "meanSigma": 0.1,
+   "hit": 0.53
+  },
+  "watch IDX": {
+   "n": 417,
+   "meanSigma": 0.1,
+   "hit": 0.53
+  },
+  "METAL": {
+   "n": 124,
+   "meanSigma": 0.17,
+   "hit": 0.51
+  },
+  "LOW": {
+   "n": 194,
+   "meanSigma": 0.06,
+   "hit": 0.47
+  },
+  "ENERGY": {
+   "n": 113,
+   "meanSigma": -0.13,
+   "hit": 0.37
+  }
+ },
+ "byClassConf": {
+  "FX HIGH": {
+   "n": 660,
+   "meanSigma": 0.027,
+   "hit": 0.47
+  },
+  "FX MEDIUM": {
+   "n": 127,
+   "meanSigma": 0.256,
+   "hit": 0.58
+  },
+  "IDX LOW (watch)": {
+   "n": 417,
+   "meanSigma": 0.1,
+   "hit": 0.53
+  },
+  "METAL LOW": {
+   "n": 81,
+   "meanSigma": 0.144,
+   "hit": 0.53
+  },
+  "ENERGY LOW": {
+   "n": 55,
+   "meanSigma": -0.46,
+   "hit": 0.31
+  },
+  "ENERGY HIGH": {
+   "n": 29,
+   "meanSigma": -0.07,
+   "hit": 0.31
+  },
+  "ENERGY MEDIUM": {
+   "n": 29,
+   "meanSigma": 0.437,
+   "hit": 0.55
+  },
+  "METAL MEDIUM": {
+   "n": 23,
+   "meanSigma": 1.245,
+   "hit": 0.65
+  },
+  "METAL HIGH": {
+   "n": 20,
+   "meanSigma": -0.978,
+   "hit": 0.25
+  },
+  "FX LOW": {
+   "n": 58,
+   "meanSigma": 0.431,
+   "hit": 0.53
+  }
+ },
+ "byExit": {
+  "hold": {
+   "n": 1284,
+   "meanSigma": 0.514,
+   "hit": 0.57
+  },
+  "stop": {
+   "n": 215,
+   "meanSigma": -2.5,
+   "hit": 0
+  }
+ },
+ "bookV2": {
+  "totalPct": 13.79,
+  "perYearPct": 3.68,
+  "maxDrawdownPct": -11.29,
+  "retOverDD": 1.22
+ },
+ "bookV1Flat": {
+  "totalPct": 11.44,
+  "perYearPct": 3.05,
+  "maxDrawdownPct": -12.88,
+  "retOverDD": 0.89
+ },
+ "note": "exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade); 2y yields same-day (live nowcasts the publication lag)"
+}
