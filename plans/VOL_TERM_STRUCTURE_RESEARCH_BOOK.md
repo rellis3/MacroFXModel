@@ -2602,3 +2602,35 @@ ahead beyond time of day, scheduled releases and forecast size, on every core ma
 level (lag-dependent again, also for implied vol), but it does tell a rising burst is about to peak, at every window. That is an
 exit / stand-aside input, consistent with "how fast the rate of change is changing". Next: which inputs drive P2b (ablation), then
 P2b, P2d (SPX500 → EURUSD) and D2c to the forward scorer.
+
+## §32 Brief: what drives the burst hazard (P2b ablation) and does SPX500 add to it (owner go 2026-12-06)
+
+**What.** P2b passed: the vol state raises the chance of a burst 15-60 min ahead. Before it goes to the forward scorer we need
+to know *which* part of the vol state carries it, so the live layer uses the fewest inputs. Same rows, target (+15..+60 min),
+walk-forward, base (hour + forecast size + scheduled release) and lift statistic as P2b. Groups:
+level (L|5m, L|30m, L|2h, L|1d, L|1w), gaps (G|5m-2h, G|30m-1d, G|2h-1w, G|1d-4w), compression (nr, since, comp, build-up),
+forecaster (eca, ecb), and new: **SPX500** (its last-30-min variance vs its same-slot mean, log, and whether it crossed its
+trailing p90 in the last 30 min; minutes < m only; not used for NQ's twin question as NQ ≈ SPX).
+**Tests.** (1) Each group alone on the base. (2) Drop-one: full minus the group vs full (what only that group adds).
+(3) SPX500 on top of the full P2b model.
+**Rule.** A group *carries* the hazard if alone it passes (interval clear of 0, both halves > 0) on ≥ 3 of 4. It is
+*needed* if drop-one passes on ≥ 2 of 4. SPX500 earns its own forward-scorer slot if (3) passes on ≥ 2 of EURUSD / GBPUSD / GOLD.
+**Outcomes.** One or two groups carry it → the live layer is just those. Everything is shared → keep the full model.
+SPX500 fails (3) → its P2d lead is the same information as the local vol state; drop it from the scorer.
+
+### §32 outcome (run 2026-12-06). Exploratory; target +15..+60 min; log-loss lift %
+
+| Group | alone (EURUSD / GBPUSD / GOLD / NQ) | drop-one (what only it adds) |
+|---|---|---|
+| level L|5m-1w | +0.84 / +1.21 / +1.11 / +3.22, all pass | ~0 everywhere |
+| gaps G|… | +1.15 / +0.71 / +0.94 / +2.92, all pass | ~0 everywhere |
+| compression (nr, since, comp, build-up) | +0.23 / +0.20 / +0.07 / +0.41 (3 pass, tiny) | ~0 everywhere |
+| **forecaster (eca, ecb)** | **+1.58 / +2.38 / +1.35 / +3.82, all pass** | **+0.73 / +1.44 / +0.38 / +1.34, all pass** |
+| SPX500 on top of full | +0.02 / −0.19 / +0.08 (none pass; GBPUSD worse) | n/a |
+
+**Reading (ours).** The forecaster's expected change over the next hour, and its gap to the last hour, carry most of the
+hazard and are the only group nothing else replaces (passes drop-one on 4 of 4). Level and gaps hold the same
+information as each other: each works alone and neither adds once the other is present. Compression
+("quiet before the storm") adds almost nothing on its own and nothing unique. The SPX500 lead (P2d) is the same information as
+each market's own vol state: it adds nothing to the full model, so it is dropped from the forward scorer.
+Live layer: forecaster inputs + the level group (the simpler of the two equivalent groups).

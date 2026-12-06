@@ -1,0 +1,133 @@
+{
+ "instrument": "EURUSD",
+ "alone": {
+  "level": {
+   "n": 55568,
+   "base_rate_pct": 6.25,
+   "lift_pct": 0.84,
+   "ci": [
+    0.4,
+    1.25
+   ],
+   "halves": [
+    0.72,
+    0.96
+   ],
+   "pass": true
+  },
+  "gaps": {
+   "n": 55568,
+   "base_rate_pct": 6.25,
+   "lift_pct": 1.15,
+   "ci": [
+    0.7,
+    1.61
+   ],
+   "halves": [
+    1.05,
+    1.26
+   ],
+   "pass": true
+  },
+  "compression": {
+   "n": 55554,
+   "base_rate_pct": 6.24,
+   "lift_pct": 0.23,
+   "ci": [
+    0.06,
+    0.39
+   ],
+   "halves": [
+    0.13,
+    0.33
+   ],
+   "pass": true
+  },
+  "forecaster": {
+   "n": 55568,
+   "base_rate_pct": 6.25,
+   "lift_pct": 1.58,
+   "ci": [
+    1.04,
+    2.14
+   ],
+   "halves": [
+    1.46,
+    1.71
+   ],
+   "pass": true
+  }
+ },
+ "drop_one": {
+  "level": {
+   "n": 55554,
+   "base_rate_pct": 6.24,
+   "lift_pct": -0.04,
+   "ci": [
+    -0.22,
+    0.13
+   ],
+   "halves": [
+    -0.11,
+    0.04
+   ],
+   "pass": false
+  },
+  "gaps": {
+   "n": 55554,
+   "base_rate_pct": 6.24,
+   "lift_pct": 0.11,
+   "ci": [
+    -0.04,
+    0.27
+   ],
+   "halves": [
+    0.1,
+    0.11
+   ],
+   "pass": false
+  },
+  "compression": {
+   "n": 55554,
+   "base_rate_pct": 6.24,
+   "lift_pct": -0.03,
+   "ci": [
+    -0.07,
+    0.02
+   ],
+   "halves": [
+    -0.01,
+    -0.04
+   ],
+   "pass": false
+  },
+  "forecaster": {
+   "n": 55554,
+   "base_rate_pct": 6.24,
+   "lift_pct": 0.73,
+   "ci": [
+    0.41,
+    1.08
+   ],
+   "halves": [
+    1.08,
+    0.35
+   ],
+   "pass": true
+  }
+ },
+ "spx_on_full": {
+  "n": 55215,
+  "base_rate_pct": 6.25,
+  "lift_pct": 0.02,
+  "ci": [
+   -0.1,
+   0.14
+  ],
+  "halves": [
+   -0.01,
+   0.05
+  ],
+  "pass": false
+ }
+}

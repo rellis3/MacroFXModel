@@ -1,0 +1,133 @@
+{
+ "instrument": "GBPUSD",
+ "alone": {
+  "level": {
+   "n": 55173,
+   "base_rate_pct": 6.19,
+   "lift_pct": 1.21,
+   "ci": [
+    0.42,
+    1.96
+   ],
+   "halves": [
+    1.74,
+    0.61
+   ],
+   "pass": true
+  },
+  "gaps": {
+   "n": 55173,
+   "base_rate_pct": 6.19,
+   "lift_pct": 0.71,
+   "ci": [
+    0.2,
+    1.17
+   ],
+   "halves": [
+    0.89,
+    0.5
+   ],
+   "pass": true
+  },
+  "compression": {
+   "n": 55156,
+   "base_rate_pct": 6.19,
+   "lift_pct": 0.2,
+   "ci": [
+    0.06,
+    0.33
+   ],
+   "halves": [
+    0.22,
+    0.17
+   ],
+   "pass": true
+  },
+  "forecaster": {
+   "n": 55173,
+   "base_rate_pct": 6.19,
+   "lift_pct": 2.38,
+   "ci": [
+    1.59,
+    3.11
+   ],
+   "halves": [
+    3.05,
+    1.62
+   ],
+   "pass": true
+  }
+ },
+ "drop_one": {
+  "level": {
+   "n": 55156,
+   "base_rate_pct": 6.19,
+   "lift_pct": 0.22,
+   "ci": [
+    -0.06,
+    0.48
+   ],
+   "halves": [
+    0.22,
+    0.21
+   ],
+   "pass": false
+  },
+  "gaps": {
+   "n": 55156,
+   "base_rate_pct": 6.19,
+   "lift_pct": -0.03,
+   "ci": [
+    -0.2,
+    0.15
+   ],
+   "halves": [
+    -0.1,
+    0.05
+   ],
+   "pass": false
+  },
+  "compression": {
+   "n": 55156,
+   "base_rate_pct": 6.19,
+   "lift_pct": -0.01,
+   "ci": [
+    -0.08,
+    0.05
+   ],
+   "halves": [
+    -0.01,
+    -0.02
+   ],
+   "pass": false
+  },
+  "forecaster": {
+   "n": 55156,
+   "base_rate_pct": 6.19,
+   "lift_pct": 1.44,
+   "ci": [
+    0.99,
+    1.91
+   ],
+   "halves": [
+    1.3,
+    1.6
+   ],
+   "pass": true
+  }
+ },
+ "spx_on_full": {
+  "n": 54810,
+  "base_rate_pct": 6.19,
+  "lift_pct": -0.19,
+  "ci": [
+   -0.27,
+   -0.11
+  ],
+  "halves": [
+   -0.27,
+   -0.1
+  ],
+  "pass": false
+ }
+}

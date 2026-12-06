@@ -425,6 +425,7 @@
         <tr><td>D2d implied-vol curvature</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">Flips sign with the window on NQ, gold and EURUSD.</td></tr>
       </tbody></table></div>
     <div class="p" style="margin-top:6px"><b>What it says.</b> C.OG's pre-positioning exists as a <b>raised chance</b>, not a trigger: the vol state lifts the odds of a burst starting 15-120 min ahead on all four markets, and US equity vol leads EURUSD by 15-60 min. The second derivative works for one job: telling a vol burst is <b>about to peak</b> (for exits and standing aside), not for forecasting the level of vol. Gains are modest (2-5% log-loss); both go to the forward check.</div>
+    <div class="p" style="margin-top:6px"><b>What drives it (ablation, book &sect;32).</b> Most of the burst chance comes from the forecaster's own expected change over the next hour (alone +1.4 to +3.8%; the only input nothing else can replace, on all 4). The vol level and the gaps carry the same information as each other. Compression ("quiet before the storm") adds almost nothing. The SPX500 lead adds nothing once each market's own vol state is known, so it is dropped. The forward layer is: forecaster inputs + vol level.</div>
   </div>
 
   <div class="card" id="five" style="border-color:var(--blue)">

@@ -2268,7 +2268,7 @@
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
    "outcome": "Burst chance 15-120 min ahead: vol state adds +2 to +4.5% log-loss on all 4, both halves. SPX500 vol leads EURUSD/NQ bursts by 15-60 min (+2.3/+3.1 pp). Triggers (P2a) and day-scale (P2c) fail.",
-   "next": "Ablation (which inputs drive P2b), then forward scorer.",
+   "next": "Forward scorer: forecaster inputs + vol level (SPX500 dropped, ablation §32).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2287,6 +2287,10 @@
     [
      "2026-12-06",
      "Run: P2b and P2d pass; P2a, P2c fail."
+    ],
+    [
+     "2026-12-06",
+     "Ablation §32: forecaster expected-change inputs carry it (only group needed, 4/4); level = gaps (interchangeable); compression ~0; SPX500 adds nothing on top of the full model."
     ]
    ]
   },
