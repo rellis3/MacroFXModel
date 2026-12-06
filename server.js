@@ -22649,6 +22649,9 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
   'session-refs': _coreSessionRefsStore });
+// the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
+// and status (host and path only). GET /api/core/cb-doc-pulls.
+app.get('/api/core/cb-doc-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/cbDocs.js')).pullStats() }); });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
 // the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.

@@ -50,6 +50,7 @@
 // referencing real URLs/dates, cross-checked against live diagnostic runs
 // from the actual deployed server. Re-check again if anything else here
 // turns out wrong, same discipline that caught the bugs above.
+import { cbFetch } from './core/cbDocs.js';
 const UA = 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)';
 const FETCH_TIMEOUT_MS = 20_000;
 const ORIGIN = 'https://www.boj.or.jp';
@@ -77,7 +78,7 @@ export function minutesPdfUrl(dateStr) {
 }
 
 async function fetchBuffer(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const r = await cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });   // the one door to the banks' pages (js/core/cbDocs.js)
   if (r.status === 404) return { ok: false, notYetPublished: true, status: 404 };
   if (!r.ok) return { ok: false, notYetPublished: false, status: r.status, error: `HTTP ${r.status}` };
   return { ok: true, buffer: Buffer.from(await r.arrayBuffer()) };
