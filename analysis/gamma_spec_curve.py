@@ -136,8 +136,10 @@ HORIZONS = [1, 2, 3]
 
 def build_panel():
     """One row per (pair, date) with the OI reading and every horizon's outcome."""
-    r = requests.get(f'{BASE}/api/kv/get', params={'key': 'oi_history'}, timeout=60)
-    hist = (r.json() or {}).get('data') or {}
+    # through the core's store door (pylego.core, /api/core/raw): same {data, timestamp} envelope as /api/kv/get
+    sys.path.insert(0, str(ROOT))
+    from pylego.core import core_get
+    hist = core_get('oi_history', BASE, who='gamma-spec-curve') or {}
 
     oi = []
     for pair, days in hist.items():

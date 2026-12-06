@@ -1345,7 +1345,7 @@ async function loadOiStore(){
   OISTORE = 'loading';
   try {
     let r = await fetch('/api/oi-store', { cache: 'no-store' });
-    if (!r.ok) r = await fetch('/api/kv/get?key=oi_store', { cache: 'no-store' });
+    if (!r.ok) r = await fetch('/api/core/raw?key=oi_store&who=cot-extremes', { cache: 'no-store' });
     const j = await r.json();
     OISTORE = (j && typeof j === 'object') ? (j.data || j.value || {}) : false;
   } catch (e) { OISTORE = false; }

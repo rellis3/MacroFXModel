@@ -719,7 +719,7 @@ let HIST = null, DAILY = {}, BTAB = { iv: 'term', pos: 'pc' }, _brTok = 0;
 const median = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const fmtMove = v => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : v.toFixed(Math.abs(v) >= 10 ? 1 : 2));
 
-async function getHist(){ if (HIST) return HIST; try { const r = await fetch('/api/kv/get?key=oi_history'); const j = await r.json(); HIST = j.data ?? {}; } catch (_) { HIST = {}; } return HIST; }
+async function getHist(){ if (HIST) return HIST; try { const r = await fetch('/api/core/raw?key=oi_history&who=oi-dashboard-v2'); const j = await r.json(); HIST = j.data ?? {}; } catch (_) { HIST = {}; } return HIST; }
 async function getDaily(sym){ if (DAILY[sym]) return DAILY[sym];
   try { const r = await fetch('/api/oanda_ohlc5m?symbol=' + OANDA[sym] + '&granularity=D'); const j = await r.json();
     DAILY[sym] = (j.values || []).map(v => ({ t: +v.t, o: +v.open, h: +v.high, l: +v.low, c: +v.close })).sort((a, b) => a.t - b.t); } catch (_) { DAILY[sym] = []; }
@@ -1772,7 +1772,7 @@ document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { TF = b.d
   drawPlain(); drawPlanOI();
   try {
     const r = await fetch('/api/oi-store?cmdty=1'); const j = await r.json(); STORE = j.data ?? j;   // cmdty=1: the server adds the commodity books WITH their per-strike ladder (the raw KV copy has none, so the chart had nothing to draw)
-    try { const c = await (await fetch('/api/kv/get?key=oi_store_cmdty')).json(); const cd = c.data?.data ?? c.data ?? {}; for (const [k, v] of Object.entries(cd)) if (!STORE[k] && v && typeof v === 'object') STORE[k] = v; } catch (_) { /* commodities optional */ }
+    try { const c = await (await fetch('/api/core/raw?key=oi_store_cmdty&who=oi-dashboard-v2')).json(); const cd = c.data?.data ?? c.data ?? {}; for (const [k, v] of Object.entries(cd)) if (!STORE[k] && v && typeof v === 'object') STORE[k] = v; } catch (_) { /* commodities optional */ }
     if (!STORE[SYM]) SYM = Object.keys(NAMES).find(k => STORE[k]) || SYM;
     await refresh();
   } catch (err) { document.querySelector('.wrap').insertAdjacentHTML('beforeend', `<div class="err">Could not load the OI store: ${esc(err.message)}</div>`); }

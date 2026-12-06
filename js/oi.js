@@ -1,5 +1,10 @@
 import { S } from './state.js';
 import { kvGet, kvSet } from './utils.js';
+// reads of the stored OI book go through the core's store door (js/core/stores.js, /api/core/raw): same { data, timestamp } envelope as kvGet.
+// The read-modify-write merges below keep kvGet/kvSet as a pair (a writer reads the copy it writes back).
+async function coreGet(key) {
+  try { const r = await fetch(`/api/core/raw?key=${encodeURIComponent(key)}&who=oi-page`); if (!r.ok) return null; const o = await r.json(); return o.miss ? null : o; } catch { return null; }
+}
 import { wallStrengthTier, oiSkew, oiConcentration, clusterStrikes, wallFreshness, volumePCRatio } from './oiConfluence.js';
 import { gammaFlip, distanceToFlip } from './gammaFlow.js';
 import { charmVannaExposure, gexFlipPrice, gexFlipCrossings } from './gammaGreeks.js';
@@ -17,7 +22,7 @@ export function oiLoadStore() {
 
 export async function oiLoadStoreFromKV() {
   try {
-    const kvObj = await kvGet('oi_store');
+    const kvObj = await coreGet('oi_store');
     if (!kvObj || !kvObj.data) return;
     const kvStore = kvObj.data;
     const localStore = oiLoadStore();
@@ -226,7 +231,7 @@ async function _backfillRawFromKV(sym) {
   const blank = id => { const el = document.getElementById(id); return el && !el.value; };
   if (!blank('oiRawData') && !blank('oiChangeData') && !blank('oiVolumeData')) return;
   try {
-    const kvObj = await kvGet('oi_store');
+    const kvObj = await coreGet('oi_store');
     const e = kvObj?.data?.[sym];
     if (!e || S.currentPair?.symbol !== sym) return;   // pair switched while fetching → bail
     const fill = (id, v) => { const el = document.getElementById(id); if (el && !el.value && v) el.value = v; };

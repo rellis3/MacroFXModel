@@ -22651,6 +22651,20 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'session-refs': _coreSessionRefsStore });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
+// the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
+// { data, timestamp } / { miss: true } shape as the worker's /api/kv/get, so the OI page, the Python research scripts and the bots read core-held
+// stores through the core. Keys the core does not hold are refused (404). store-reads: who read what.
+async function _coreRaw(key, who) { return (await import('./js/core/stores.js')).readRaw(kv, key, { kvSafe: true, who }); }
+app.get('/api/core/raw', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const key = String(req.query.key || '');
+  try {
+    const raw = await _coreRaw(key, String(req.query.who || 'http').slice(0, 40));
+    if (!raw) return res.json({ miss: true });
+    res.type('application/json').send(raw);
+  } catch (e) { res.status(e.status ?? 500).json({ miss: true, reason: e.message }); }
+});
+app.get('/api/core/store-reads', async (_req, res) => { res.set('Cache-Control', 'no-store'); const S = await import('./js/core/stores.js'); res.json({ ok: true, asOf: new Date().toISOString(), heldKeys: S.heldKeys(), ...S.readStats() }); });
 app.get('/api/core/cb-doc-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/cbDocs.js')).pullStats() }); });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
@@ -27721,8 +27735,8 @@ function _oiNearBook(inst, pair, maxDte, { wallBy = 'oi' } = {}) {
 async function _refreshOIBotZones({ storeOverride = null, outKey = 'oi_bot_zones', strategy = 'oi-bot', noHistory = false, cfgKey = 'oi_bot_config', variant = null, cfgPatch = null } = {}) {
   try {
     const [oiRaw, cfgRaw, histRaw, calibRaw, liveCfgRaw] = await Promise.all([
-      storeOverride ? null : kv.get('oi_store').catch(() => null), kv.get(cfgKey).catch(() => null),
-      noHistory ? null : kv.get('oi_history').catch(() => null),
+      storeOverride ? null : _coreRaw('oi_store', 'oi-bot-zones'), kv.get(cfgKey).catch(() => null),
+      noHistory ? null : _coreRaw('oi_history', 'oi-bot-zones'),
       kv.get('oi_hold_calibration').catch(() => null),
       variant === 'vol' ? kv.get('oi_bot_config').catch(() => null) : null,   // the OI-Vol plan starts from the LIVE OI bot's settings so the two plans differ only where intended
     ]);
@@ -29195,8 +29209,8 @@ app.get('/api/oi-levels', async (_req, res) => {
 const _oiStoreMemo = new Map();
 app.get('/api/oi-store', async (req, res) => {
   try {
-    const raw = await kv.get('oi_store').catch(() => null);
-    const wantC = String(req.query.cmdty || '') === '1', rawC0 = wantC ? await kv.get('oi_store_cmdty').catch(() => null) : null;
+    const raw = await _coreRaw('oi_store', 'oi-store');
+    const wantC = String(req.query.cmdty || '') === '1', rawC0 = wantC ? await _coreRaw('oi_store_cmdty', 'oi-store') : null;
     const memo = _oiStoreMemo.get(wantC);
     if (memo && memo.raw === raw && memo.rawC === rawC0) return res.type('application/json').send(memo.body);
     const store = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
@@ -39284,11 +39298,11 @@ async function _empsitLatest(date) {   // the archive's copy of the current rele
   _empsit.tried = Date.now();
   try {
     const H = { 'User-Agent': 'macro-research-script/1.0' };
-    const a = await (await fetch('https://archive.org/wayback/available?url=bls.gov/news.release/empsit.nr0.htm', { headers: H, signal: AbortSignal.timeout(20_000) })).json();
+    const a = await _pfFetch(_pfUrls.empsitWaybackIndex, { as: 'json', headers: H, timeoutMs: 20_000 });   // core layer 0: publisherFiles door
     const snap = a?.archived_snapshots?.closest; if (!snap?.available || String(snap.timestamp).slice(0, 8) < date.replace(/-/g, '')) { _empsit.err = 'no copy since the release yet'; return null; }
-    const r = await fetch(`https://web.archive.org/web/${snap.timestamp}id_/https://www.bls.gov/news.release/empsit.nr0.htm`, { headers: H, signal: AbortSignal.timeout(60_000) });
-    if (!r.ok) { _empsit.err = `archive HTTP ${r.status}`; return null; }
-    const n = _parseEmpsit(await r.text());
+    const page = await _pfFetch(_pfUrls.empsitWaybackCopy(snap.timestamp), { headers: H, timeoutMs: 60_000 }).catch(e => { _empsit.err = e.status ? `archive HTTP ${e.status}` : e.message; return null; });
+    if (page == null) return null;
+    const n = _parseEmpsit(page);
     if (n.releaseDate !== date) { _empsit.err = `the copy is the ${n.releaseDate} release`; return null; }
     const rec = { month: n.month, headline: n.headline, boxes: n.boxes, effects: n.effects, revision: n.revision, tags: n.tags, distortion: n.distortion, method: n.method, readAt: new Date().toISOString() };
     _empsit.live[date] = rec; _empsit.err = null;

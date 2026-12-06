@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pylego.kv import KvClient                              # noqa: E402
+from pylego.core import CoreClient                          # noqa: E402  core-held stores (range_line_confluence) read through the core
 from pylego import instruments as I                          # noqa: E402
 from pylego import point_values as PV                        # noqa: E402
 from pylego import events as EV                              # noqa: E402
@@ -395,6 +396,7 @@ def _trail_stops(positions, broker, plan, cfg):
 
 def run(base_url: str, force_live: bool) -> None:
     kv = KvClient(base_url)
+    core = CoreClient(base_url, who='range-line-bot')
     try:
         cfg = _deep_merge(DEFAULT_CFG, kv.get_json("range_line_bot_config") or {})
     except Exception as e:
@@ -493,7 +495,7 @@ def run(base_url: str, force_live: bool) -> None:
             # artifact just leaves sessions ungated (with confluence_min>0 that means
             # no trades until it appears — logged once so it's visible).
             try:
-                new_conf = kv.get_json("range_line_confluence")
+                new_conf = core.get_json("range_line_confluence")
                 if new_conf and new_conf.get("generatedAt") != (conf_art or {}).get("generatedAt"):
                     conf_art = new_conf
                     for instr in sessions:                 # refresh already-built sessions in place
