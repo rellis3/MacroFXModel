@@ -64,5 +64,7 @@ $podDaily = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednes
 Add-HelixTask 'Helix Podcast Daily' 'run_podcast.bat' $podDaily $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. daily podcast (audio only, two voices) to the private feed, weekdays after the 07:00 video. Telegram note from the server.' 'daily'
 
 # Sundays 18:50: the weekly deep dive, after the 18:00 week ahead video (window Sunday 18:30-23:59).
-$podWeekly = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '18:50'
+# and 21:30, a catch-up: on 29 Nov a restart at 18:52 killed the only start and the week had no episode until it was rebuilt by hand. podcast_build.py
+# exits at once when this week's episode is already on the feed, so the catch-up only builds when 18:50 did not finish.
+$podWeekly = @((New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '18:50'), (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '21:30'))
 Add-HelixTask 'Helix Podcast Weekly' 'run_podcast.bat' $podWeekly $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. weekly podcast deep dive (audio only, two voices) to the private feed, Sunday evenings. Telegram note from the server.' 'weekly'
