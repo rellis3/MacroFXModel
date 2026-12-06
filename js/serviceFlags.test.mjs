@@ -32,7 +32,7 @@ const DEFAULT_OFF = ['volLevelAlerts', 'tde',   // owner, 2026-12-05: the dorman
   'deskRun',    // 2026-11-03: paid model calls every morning; on demand until the owner sets SVC_DESKRUN=1
   'analystScorecardFeedback',   // 2026-11-04: changes what the rulings read while the prereg test runs (amendment A10)
   'biasEngineIntraday',
-  'sessionResearchLive'];   // owner, 2026-12-05: their M1 inputs are gitignored and not on the Railway disk, every run failed   // owner, 2026-12-04: three biases is too many (V2 deleted 2026-12-05); this flag now runs the bias fast layer only, off until the owner says
+  'sessionResearchLive', 'sessionResearchFull'];   // owner, 2026-12-05: their M1 inputs are gitignored and not on the Railway disk, every run failed   // owner, 2026-12-04: three biases is too many (V2 deleted 2026-12-05); this flag now runs the bias fast layer only, off until the owner says
 
 t('exactly the documented services default OFF — a new one must be deliberate', () => {
   const off = servicesSnapshot({}).filter(s => !s.enabled).map(s => s.id).sort();
