@@ -43,4 +43,30 @@ await ok('one FRED series fetch: the z-score engine re-exports the core one; fre
   assert.deepEqual(_fredGovernorState(), { inflight: 0, queued: 0, max: 4 });
   await assert.rejects(FF.fetchFredSeries('DGS10', '2026-01-01', ''), /FRED key not set/);
 });
+await ok('shared history: one pull per series serves every window, sliced identically; errors are not kept', async () => {
+  const { _resetHistory, historyStats } = await import('./fred.js');
+  _resetHistory();
+  const real = globalThis.fetch; const urls = [];
+  const obs = [['2020-01-01', '1.0'], ['2024-06-03', '.'], ['2025-01-02', '2.5'], ['2026-12-01', '3.25']];
+  globalThis.fetch = async url => { urls.push(url); const from = new URL(url).searchParams.get('observation_start');
+    return { ok: true, status: 200, json: async () => ({ observations: obs.filter(([d]) => d >= from).map(([date, value]) => ({ date, value })) }) }; };
+  try {
+    const wide = await fetchFredObservations('DGSX', '2019-01-01', 'K');
+    const narrow = await fetchFredObservations('DGSX', '2025-01-01', 'K');
+    assert.equal(urls.length, 1);
+    assert.deepEqual([...wide], [['2020-01-01', 1], ['2025-01-02', 2.5], ['2026-12-01', 3.25]]);
+    assert.deepEqual([...narrow], [['2025-01-02', 2.5], ['2026-12-01', 3.25]]);
+    narrow.set('x', 9); assert.equal((await fetchFredObservations('DGSX', '2025-01-01', 'K')).has('x'), false);   // each caller gets its own Map
+    const [a, b] = await Promise.all([fetchFredObservations('DGSY', '2025-01-01', 'K'), fetchFredObservations('DGSY', '2026-01-01', 'K')]);
+    assert.equal(urls.length, 2); assert.equal(a.size, 2); assert.equal(b.size, 1);
+    // a wider ask than the held copy pulls again, from the widest start seen
+    await fetchFredObservations('DGSY', '2018-01-01', 'K'); assert.equal(urls.length, 3); assert.match(urls[2], /observation_start=2018-01-01/);
+    // a failed pull is not kept
+    globalThis.fetch = async url => { urls.push(url); return { ok: false, status: 400, json: async () => ({}) }; };
+    await assert.rejects(fetchFredObservations('BADX', '2025-01-01', 'K'), /FRED BADX HTTP 400/);
+    await assert.rejects(fetchFredObservations('BADX', '2025-01-01', 'K'), /FRED BADX HTTP 400/);
+    assert.equal(urls.filter(u => /BADX/.test(u)).length, 2);
+    const h = historyStats(); assert.ok(h.shared >= 3);
+  } finally { globalThis.fetch = real; _resetHistory(); }
+});
 console.log(`${n} passed`);
