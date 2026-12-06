@@ -38534,7 +38534,9 @@ app.get('/api/vol-backtest/m1-status', (_req, res) => {
   });
 });
 
-app.get('/api/vol-backtest/diagnose', async (_req, res) => {
+// OWNER ONLY (2026-12-05): this report shows the OANDA account id and the R2 address, and it is registered before the global login
+// check, so it was open to anyone on the internet. Same owner test as _ownerOnly (_srIsOwner); anyone else gets a 403 and nothing else.
+app.get('/api/vol-backtest/diagnose', (req, res, next) => (_srIsOwner(req) ? next() : res.status(403).json({ ok: false, error: 'Owner only.' })), async (_req, res) => {
   const report = {};
 
   const R2_ENDPOINT_CFG   = process.env.R2_ENDPOINT    || 'https://3e867110ae519cd24afc877c72e5026e.r2.cloudflarestorage.com';
