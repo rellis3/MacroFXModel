@@ -1,0 +1,3352 @@
+{
+ "study": "swing-engine-gap-test",
+ "seed": 20261206,
+ "prereg": "forge/SWING_ENGINE_GAP_TEST_PREREG.md",
+ "IS": [
+  "2020-01-01",
+  "2022-12-31"
+ ],
+ "OOS": [
+  "2023-01-01",
+  "2026-08-22"
+ ],
+ "momentum": {
+  "5": {
+   "IS": -0.03915594594376623,
+   "OOS": -0.06848240439145184
+  },
+  "10": {
+   "IS": -0.03197797431791774,
+   "OOS": -0.07203753066785024
+  },
+  "20": {
+   "IS": -0.009320325591664352,
+   "OOS": -0.0745307519977496
+  },
+  "40": {
+   "IS": -0.021435463459682832,
+   "OOS": -0.06968470167102382
+  }
+ },
+ "cells": [
+  {
+   "id": "swing-engine-gap-test-MOM21-h5",
+   "input": "MOM21",
+   "h": 5,
+   "q": 0.0,
+   "k": -1,
+   "IS": {
+    "days": 778,
+    "calls": 11668,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.02927927172047778,
+    "net": 0.015862863855479033,
+    "hit": 0.5176551251285567
+   },
+   "OOS": {
+    "days": 940,
+    "calls": 14095,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.05550460222635554,
+    "net": 0.0420881943613568,
+    "hit": 0.5271372827243703,
+    "netCI": [
+     -0.004524968579483397,
+     0.08906231295093897
+    ],
+    "pOneSided": 0.035,
+    "placeboMean": 0.0011244571066180357,
+    "placeboP95": 0.01588906625885643,
+    "byYear": {
+     "2023": -0.001,
+     "2024": 0.083,
+     "2025": 0.024,
+     "2026": 0.073
+    },
+    "byPair": {
+     "EURUSD": -0.107,
+     "GBPUSD": -0.003,
+     "EURAUD": 0.004,
+     "USDJPY": 0.01,
+     "AUDJPY": 0.012,
+     "AUDCAD": 0.013,
+     "USDCAD": 0.019,
+     "EURJPY": 0.035,
+     "AUDUSD": 0.059,
+     "GBPJPY": 0.062,
+     "GBPAUD": 0.063,
+     "EURCAD": 0.101,
+     "CADJPY": 0.11,
+     "EURGBP": 0.114,
+     "GBPCAD": 0.139
+    }
+   },
+   "OOSoppositeK_net": -0.0689210100913543,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.035,
+    "threshold": 0.0011111111111111111,
+    "pass": false
+   },
+   "mde": 0.06684805823601597,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM21-h10",
+   "input": "MOM21",
+   "h": 10,
+   "q": 0.0,
+   "k": -1,
+   "IS": {
+    "days": 773,
+    "calls": 11593,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.02393439250115944,
+    "net": 0.01444755952065431,
+    "hit": 0.5114293107909945
+   },
+   "OOS": {
+    "days": 935,
+    "calls": 14020,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.06103984852253271,
+    "net": 0.051553015542027576,
+    "hit": 0.5286019971469329,
+    "netCI": [
+     -0.009842178731285088,
+     0.12145341568162354
+    ],
+    "pOneSided": 0.0555,
+    "placeboMean": -0.00044731946252652636,
+    "placeboP95": 0.014189869218037911,
+    "byYear": {
+     "2023": 0.019,
+     "2024": 0.151,
+     "2025": -0.022,
+     "2026": 0.061
+    },
+    "byPair": {
+     "EURUSD": -0.087,
+     "AUDJPY": -0.037,
+     "AUDCAD": -0.009,
+     "GBPUSD": 0.001,
+     "USDJPY": 0.003,
+     "USDCAD": 0.008,
+     "EURJPY": 0.028,
+     "AUDUSD": 0.035,
+     "EURAUD": 0.052,
+     "GBPJPY": 0.052,
+     "GBPAUD": 0.101,
+     "CADJPY": 0.125,
+     "EURGBP": 0.137,
+     "EURCAD": 0.153,
+     "GBPCAD": 0.211
+    }
+   },
+   "OOSoppositeK_net": -0.07052668150303784,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.0555,
+    "threshold": 0.0011904761904761906,
+    "pass": false
+   },
+   "mde": 0.09378256743779188,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM21-h20",
+   "input": "MOM21",
+   "h": 20,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 653,
+    "calls": 3898,
+    "activeShare": 0.341,
+    "pairs": 15,
+    "gross": 0.03295994005042664,
+    "net": 0.02625173611792727,
+    "hit": 0.5189840944073884
+   },
+   "OOS": {
+    "days": 816,
+    "calls": 3979,
+    "activeShare": 0.287,
+    "pairs": 15,
+    "gross": 0.11572239496552895,
+    "net": 0.10901419103302958,
+    "hit": 0.551394822819804,
+    "netCI": [
+     -0.06189626955762437,
+     0.3357036389820072
+    ],
+    "pOneSided": 0.1275,
+    "placeboMean": 0.0001903746330393668,
+    "placeboP95": 0.035375418632642354,
+    "byYear": {
+     "2023": 0.126,
+     "2024": 0.322,
+     "2025": -0.068,
+     "2026": 0.098
+    },
+    "byPair": {
+     "EURUSD": -0.093,
+     "GBPUSD": -0.075,
+     "AUDUSD": -0.03,
+     "GBPAUD": 0.012,
+     "EURAUD": 0.015,
+     "AUDCAD": 0.023,
+     "USDCAD": 0.09,
+     "EURGBP": 0.148,
+     "USDJPY": 0.151,
+     "GBPJPY": 0.209,
+     "AUDJPY": 0.212,
+     "EURCAD": 0.325,
+     "CADJPY": 0.341,
+     "EURJPY": 0.368,
+     "GBPCAD": 0.397
+    }
+   },
+   "OOSoppositeK_net": -0.12243059889802829,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.1275,
+    "threshold": 0.001388888888888889,
+    "pass": false
+   },
+   "mde": 0.2839999346711654,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM21-h40",
+   "input": "MOM21",
+   "h": 40,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 634,
+    "calls": 3755,
+    "activeShare": 0.337,
+    "pairs": 15,
+    "gross": 0.038869181232243165,
+    "net": 0.034125764741990576,
+    "hit": 0.5201065246338216
+   },
+   "OOS": {
+    "days": 796,
+    "calls": 3872,
+    "activeShare": 0.285,
+    "pairs": 15,
+    "gross": 0.12999158241994818,
+    "net": 0.12524816592969568,
+    "hit": 0.5464876033057852,
+    "netCI": [
+     -0.078564025440769,
+     0.3635788664566523
+    ],
+    "pOneSided": 0.1205,
+    "placeboMean": 0.00026303452723534023,
+    "placeboP95": 0.0344117864643614,
+    "byYear": {
+     "2023": 0.172,
+     "2024": 0.243,
+     "2025": -0.071,
+     "2026": 0.137
+    },
+    "byPair": {
+     "GBPAUD": -0.042,
+     "AUDUSD": 0.008,
+     "EURUSD": 0.011,
+     "AUDJPY": 0.055,
+     "AUDCAD": 0.068,
+     "GBPUSD": 0.083,
+     "GBPJPY": 0.099,
+     "EURAUD": 0.114,
+     "USDCAD": 0.13,
+     "EURJPY": 0.139,
+     "GBPCAD": 0.222,
+     "EURGBP": 0.243,
+     "USDJPY": 0.257,
+     "CADJPY": 0.281,
+     "EURCAD": 0.316
+    }
+   },
+   "OOSoppositeK_net": -0.13473499891020083,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.1205,
+    "threshold": 0.0013513513513513514,
+    "pass": false
+   },
+   "mde": 0.31581635135530095,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM63-h5",
+   "input": "MOM63",
+   "h": 5,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 718,
+    "calls": 4919,
+    "activeShare": 0.422,
+    "pairs": 15,
+    "gross": 0.008106065054060597,
+    "net": -0.005310342810938149,
+    "hit": 0.5049806871315308
+   },
+   "OOS": {
+    "days": 896,
+    "calls": 4981,
+    "activeShare": 0.353,
+    "pairs": 15,
+    "gross": -0.001190464408506691,
+    "net": -0.014606872273505425,
+    "hit": 0.5059225055209797,
+    "netCI": [
+     -0.110323266989526,
+     0.08722797613202575
+    ],
+    "pOneSided": 0.608,
+    "placeboMean": 0.0011241710554217256,
+    "placeboP95": 0.029220795712222077,
+    "byYear": {
+     "2023": 0.035,
+     "2024": 0.107,
+     "2025": -0.086,
+     "2026": -0.033
+    },
+    "byPair": {
+     "EURAUD": -0.121,
+     "EURCAD": -0.095,
+     "EURJPY": -0.074,
+     "AUDJPY": -0.044,
+     "GBPAUD": -0.043,
+     "GBPJPY": -0.032,
+     "EURUSD": -0.024,
+     "USDCAD": 0.009,
+     "USDJPY": 0.04,
+     "GBPCAD": 0.05,
+     "AUDUSD": 0.051,
+     "AUDCAD": 0.066,
+     "CADJPY": 0.108,
+     "GBPUSD": 0.122,
+     "EURGBP": 0.172
+    }
+   },
+   "OOSoppositeK_net": -0.012225943456492052,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": false
+   },
+   "holm": {
+    "p": 0.608,
+    "threshold": 0.0035714285714285718,
+    "pass": false
+   },
+   "mde": 0.1411080308011084,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM63-h10",
+   "input": "MOM63",
+   "h": 10,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 713,
+    "calls": 4870,
+    "activeShare": 0.42,
+    "pairs": 15,
+    "gross": 0.01833690131135787,
+    "net": 0.008850068330852745,
+    "hit": 0.5125256673511294
+   },
+   "OOS": {
+    "days": 891,
+    "calls": 4967,
+    "activeShare": 0.354,
+    "pairs": 15,
+    "gross": -0.00024040505000799933,
+    "net": -0.00972723803051313,
+    "hit": 0.5156029796657943,
+    "netCI": [
+     -0.1591969164299453,
+     0.13074969308775303
+    ],
+    "pOneSided": 0.568,
+    "placeboMean": -0.0008207351130209617,
+    "placeboP95": 0.028520159215230014,
+    "byYear": {
+     "2023": 0.062,
+     "2024": 0.207,
+     "2025": -0.146,
+     "2026": -0.064
+    },
+    "byPair": {
+     "EURJPY": -0.155,
+     "EURAUD": -0.078,
+     "GBPJPY": -0.056,
+     "GBPAUD": -0.049,
+     "EURCAD": -0.029,
+     "AUDJPY": -0.013,
+     "USDCAD": 0.015,
+     "AUDCAD": 0.017,
+     "EURUSD": 0.026,
+     "AUDUSD": 0.061,
+     "GBPCAD": 0.106,
+     "USDJPY": 0.124,
+     "CADJPY": 0.132,
+     "GBPUSD": 0.144,
+     "EURGBP": 0.217
+    }
+   },
+   "OOSoppositeK_net": -0.009246427930497122,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.568,
+    "threshold": 0.003125,
+    "pass": false
+   },
+   "mde": 0.20710472108407024,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM63-h20",
+   "input": "MOM63",
+   "h": 20,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 559,
+    "calls": 2650,
+    "activeShare": 0.232,
+    "pairs": 15,
+    "gross": 0.0380021287252673,
+    "net": 0.03129392479276794,
+    "hit": 0.5415094339622641
+   },
+   "OOS": {
+    "days": 688,
+    "calls": 2418,
+    "activeShare": 0.174,
+    "pairs": 15,
+    "gross": 0.059029447508221033,
+    "net": 0.0523212435757217,
+    "hit": 0.544251447477254,
+    "netCI": [
+     -0.17214506248541636,
+     0.3484855848301638
+    ],
+    "pOneSided": 0.385,
+    "placeboMean": 0.0009802854351201142,
+    "placeboP95": 0.039918578767614,
+    "byYear": {
+     "2023": 0.178,
+     "2024": 0.589,
+     "2025": -0.168,
+     "2026": -0.012
+    },
+    "byPair": {
+     "EURAUD": -0.151,
+     "GBPAUD": -0.068,
+     "EURCAD": -0.017,
+     "EURUSD": -0.006,
+     "AUDUSD": 0.042,
+     "USDCAD": 0.043,
+     "GBPCAD": 0.047,
+     "AUDCAD": 0.068,
+     "GBPUSD": 0.078,
+     "EURGBP": 0.186,
+     "EURJPY": 0.192,
+     "GBPJPY": 0.256,
+     "AUDJPY": 0.334,
+     "USDJPY": 0.814,
+     "CADJPY": 0.899
+    }
+   },
+   "OOSoppositeK_net": -0.06573765144072041,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.385,
+    "threshold": 0.0020833333333333333,
+    "pass": false
+   },
+   "mde": 0.37187903379684295,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM63-h40",
+   "input": "MOM63",
+   "h": 40,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 539,
+    "calls": 2559,
+    "activeShare": 0.23,
+    "pairs": 15,
+    "gross": 0.14095785004722272,
+    "net": 0.13621443355697016,
+    "hit": 0.5345838218053928
+   },
+   "OOS": {
+    "days": 669,
+    "calls": 2374,
+    "activeShare": 0.175,
+    "pairs": 15,
+    "gross": 0.09662754552295261,
+    "net": 0.09188412903270005,
+    "hit": 0.5307497893850042,
+    "netCI": [
+     -0.16290370406529409,
+     0.4510534493872741
+    ],
+    "pOneSided": 0.296,
+    "placeboMean": -0.0014882492372754617,
+    "placeboP95": 0.039007174906902725,
+    "byYear": {
+     "2023": 0.086,
+     "2024": 0.788,
+     "2025": -0.14,
+     "2026": -0.203
+    },
+    "byPair": {
+     "EURCAD": -0.154,
+     "GBPAUD": -0.134,
+     "EURAUD": -0.128,
+     "GBPCAD": -0.011,
+     "EURUSD": 0.075,
+     "AUDCAD": 0.076,
+     "EURGBP": 0.084,
+     "USDCAD": 0.149,
+     "AUDUSD": 0.15,
+     "EURJPY": 0.233,
+     "GBPUSD": 0.27,
+     "GBPJPY": 0.307,
+     "AUDJPY": 0.394,
+     "CADJPY": 0.752,
+     "USDJPY": 1.167
+    }
+   },
+   "OOSoppositeK_net": -0.1013709620132052,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.296,
+    "threshold": 0.0017857142857142859,
+    "pass": false
+   },
+   "mde": 0.43854082389469157,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM252-h5",
+   "input": "MOM252",
+   "h": 5,
+   "q": 0.0,
+   "k": 1,
+   "IS": {
+    "days": 778,
+    "calls": 11668,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.021847849514839188,
+    "net": 0.008431441649840448,
+    "hit": 0.4989715461090161
+   },
+   "OOS": {
+    "days": 940,
+    "calls": 14099,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": -0.013839130714833612,
+    "net": -0.027255538579832362,
+    "hit": 0.5024469820554649,
+    "netCI": [
+     -0.08704936196455146,
+     0.028972757660702026
+    ],
+    "pOneSided": 0.8225,
+    "placeboMean": 0.00014900387817506818,
+    "placeboP95": 0.014521425648080923,
+    "byYear": {
+     "2023": -0.033,
+     "2024": -0.007,
+     "2025": -0.047,
+     "2026": -0.02
+    },
+    "byPair": {
+     "CADJPY": -0.112,
+     "EURGBP": -0.087,
+     "GBPUSD": -0.075,
+     "AUDJPY": -0.059,
+     "USDJPY": -0.055,
+     "USDCAD": -0.043,
+     "EURUSD": -0.043,
+     "AUDCAD": -0.041,
+     "EURAUD": -0.033,
+     "AUDUSD": -0.006,
+     "EURJPY": 0.008,
+     "GBPAUD": 0.024,
+     "GBPCAD": 0.036,
+     "EURCAD": 0.036,
+     "GBPJPY": 0.042
+    }
+   },
+   "OOSoppositeK_net": 0.00042272284983486437,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.8225,
+    "threshold": 0.008333333333333333,
+    "pass": false
+   },
+   "mde": 0.08287294258946677,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM252-h10",
+   "input": "MOM252",
+   "h": 10,
+   "q": 0.0,
+   "k": 1,
+   "IS": {
+    "days": 773,
+    "calls": 11593,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.0354240512775111,
+    "net": 0.025937218297005966,
+    "hit": 0.4947813335633572
+   },
+   "OOS": {
+    "days": 935,
+    "calls": 14024,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": -0.023453293544382844,
+    "net": -0.03294012652488798,
+    "hit": 0.49985738733599544,
+    "netCI": [
+     -0.11441637721145377,
+     0.03572147302173361
+    ],
+    "pOneSided": 0.8065,
+    "placeboMean": 0.0007098651869356555,
+    "placeboP95": 0.01604987200998182,
+    "byYear": {
+     "2023": -0.037,
+     "2024": -0.041,
+     "2025": -0.033,
+     "2026": -0.012
+    },
+    "byPair": {
+     "CADJPY": -0.135,
+     "EURGBP": -0.124,
+     "GBPUSD": -0.094,
+     "EURUSD": -0.087,
+     "AUDJPY": -0.079,
+     "EURAUD": -0.075,
+     "AUDCAD": -0.066,
+     "USDCAD": -0.061,
+     "USDJPY": -0.016,
+     "GBPAUD": 0.015,
+     "EURJPY": 0.024,
+     "AUDUSD": 0.031,
+     "GBPCAD": 0.043,
+     "EURCAD": 0.046,
+     "GBPJPY": 0.083
+    }
+   },
+   "OOSoppositeK_net": 0.013966460563877714,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.8065,
+    "threshold": 0.0071428571428571435,
+    "pass": false
+   },
+   "mde": 0.10724132159513385,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM252-h20",
+   "input": "MOM252",
+   "h": 20,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 756,
+    "calls": 7193,
+    "activeShare": 0.628,
+    "pairs": 15,
+    "gross": 0.048232873919327894,
+    "net": 0.04152466998682856,
+    "hit": 0.47963297650493536
+   },
+   "OOS": {
+    "days": 925,
+    "calls": 7986,
+    "activeShare": 0.576,
+    "pairs": 15,
+    "gross": 0.004697809294512529,
+    "net": -0.0020103946379868517,
+    "hit": 0.5211620335587278,
+    "netCI": [
+     -0.17468416354719946,
+     0.13742440395172612
+    ],
+    "pOneSided": 0.489,
+    "placeboMean": -0.00043454643435833197,
+    "placeboP95": 0.020498233440903662,
+    "byYear": {
+     "2023": -0.029,
+     "2024": -0.105,
+     "2025": 0.043,
+     "2026": 0.001
+    },
+    "byPair": {
+     "EURGBP": -0.224,
+     "GBPUSD": -0.199,
+     "CADJPY": -0.191,
+     "USDCAD": -0.14,
+     "EURUSD": -0.135,
+     "USDJPY": -0.119,
+     "EURAUD": -0.041,
+     "EURCAD": -0.031,
+     "AUDJPY": -0.015,
+     "GBPAUD": -0.008,
+     "GBPCAD": 0.009,
+     "AUDUSD": 0.069,
+     "AUDCAD": 0.125,
+     "GBPJPY": 0.15,
+     "EURJPY": 0.229
+    }
+   },
+   "OOSoppositeK_net": -0.011406013227011895,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.489,
+    "threshold": 0.002631578947368421,
+    "pass": false
+   },
+   "mde": 0.2229346910706611,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM252-h40",
+   "input": "MOM252",
+   "h": 40,
+   "q": 0.0,
+   "k": 1,
+   "IS": {
+    "days": 743,
+    "calls": 11143,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": 0.050819659074285664,
+    "net": 0.046076242584033096,
+    "hit": 0.5126985551467289
+   },
+   "OOS": {
+    "days": 905,
+    "calls": 13574,
+    "activeShare": 1.0,
+    "pairs": 15,
+    "gross": -0.03005567256550913,
+    "net": -0.03479908905576169,
+    "hit": 0.5022837778105201,
+    "netCI": [
+     -0.1466179117603579,
+     0.05816559831862843
+    ],
+    "pOneSided": 0.7445,
+    "placeboMean": 0.0006040311169951908,
+    "placeboP95": 0.015421489756501065,
+    "byYear": {
+     "2023": 0.029,
+     "2024": -0.112,
+     "2025": 0.001,
+     "2026": -0.079
+    },
+    "byPair": {
+     "EURUSD": -0.273,
+     "EURAUD": -0.182,
+     "GBPUSD": -0.169,
+     "EURGBP": -0.162,
+     "CADJPY": -0.156,
+     "USDCAD": -0.14,
+     "AUDJPY": -0.054,
+     "GBPAUD": -0.049,
+     "AUDCAD": -0.039,
+     "USDJPY": 0.021,
+     "AUDUSD": 0.089,
+     "EURJPY": 0.116,
+     "GBPCAD": 0.127,
+     "EURCAD": 0.132,
+     "GBPJPY": 0.218
+    }
+   },
+   "OOSoppositeK_net": 0.02531225607525656,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.7445,
+    "threshold": 0.004166666666666667,
+    "pass": false
+   },
+   "mde": 0.14627393577070452,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM12_1-h5",
+   "input": "MOM12_1",
+   "h": 5,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 738,
+    "calls": 5041,
+    "activeShare": 0.432,
+    "pairs": 15,
+    "gross": 0.06302140435839665,
+    "net": 0.04960499649339791,
+    "hit": 0.4931561198174965
+   },
+   "OOS": {
+    "days": 939,
+    "calls": 5543,
+    "activeShare": 0.393,
+    "pairs": 15,
+    "gross": 0.026364988927386823,
+    "net": 0.012948581062388073,
+    "hit": 0.5327440014432617,
+    "netCI": [
+     -0.08509964835283075,
+     0.10497471183128301
+    ],
+    "pOneSided": 0.3865,
+    "placeboMean": -0.0014251696325210947,
+    "placeboP95": 0.024920107782102314,
+    "byYear": {
+     "2023": -0.066,
+     "2024": 0.111,
+     "2025": -0.002,
+     "2026": -0.008
+    },
+    "byPair": {
+     "GBPUSD": -0.101,
+     "EURUSD": -0.096,
+     "EURGBP": -0.057,
+     "EURAUD": -0.049,
+     "CADJPY": -0.01,
+     "EURCAD": -0.009,
+     "GBPCAD": -0.008,
+     "GBPAUD": -0.006,
+     "USDCAD": -0.001,
+     "AUDJPY": 0.001,
+     "USDJPY": 0.018,
+     "AUDCAD": 0.062,
+     "EURJPY": 0.081,
+     "GBPJPY": 0.095,
+     "AUDUSD": 0.132
+    }
+   },
+   "OOSoppositeK_net": -0.03978139679238557,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.3865,
+    "threshold": 0.002272727272727273,
+    "pass": false
+   },
+   "mde": 0.13576740013150984,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM12_1-h10",
+   "input": "MOM12_1",
+   "h": 10,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 733,
+    "calls": 4983,
+    "activeShare": 0.43,
+    "pairs": 15,
+    "gross": 0.07522498132235918,
+    "net": 0.06573814834185406,
+    "hit": 0.477423239012643
+   },
+   "OOS": {
+    "days": 934,
+    "calls": 5512,
+    "activeShare": 0.393,
+    "pairs": 15,
+    "gross": 0.012639588329964814,
+    "net": 0.0031527553494596775,
+    "hit": 0.5244920174165457,
+    "netCI": [
+     -0.13398243474224303,
+     0.12349730597175329
+    ],
+    "pOneSided": 0.475,
+    "placeboMean": 0.0004088009585830573,
+    "placeboP95": 0.027431553362518325,
+    "byYear": {
+     "2023": -0.091,
+     "2024": 0.072,
+     "2025": -0.025,
+     "2026": -0.015
+    },
+    "byPair": {
+     "GBPUSD": -0.152,
+     "GBPAUD": -0.118,
+     "EURAUD": -0.11,
+     "EURUSD": -0.105,
+     "CADJPY": -0.093,
+     "AUDJPY": -0.08,
+     "GBPCAD": -0.047,
+     "EURGBP": -0.04,
+     "USDCAD": -0.022,
+     "USDJPY": -0.017,
+     "EURCAD": 0.006,
+     "GBPJPY": 0.107,
+     "AUDUSD": 0.112,
+     "AUDCAD": 0.113,
+     "EURJPY": 0.115
+    }
+   },
+   "OOSoppositeK_net": -0.02212642131046995,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.475,
+    "threshold": 0.0025,
+    "pass": false
+   },
+   "mde": 0.18391410050999737,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM12_1-h20",
+   "input": "MOM12_1",
+   "h": 20,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 763,
+    "calls": 7080,
+    "activeShare": 0.619,
+    "pairs": 15,
+    "gross": 0.05439348531135574,
+    "net": 0.047685281378856366,
+    "hit": 0.48757062146892655
+   },
+   "OOS": {
+    "days": 925,
+    "calls": 7939,
+    "activeShare": 0.572,
+    "pairs": 15,
+    "gross": -0.0005004422588651136,
+    "net": -0.007208646191364486,
+    "hit": 0.5306713691900743,
+    "netCI": [
+     -0.18090030211267438,
+     0.14550960249784683
+    ],
+    "pOneSided": 0.5045,
+    "placeboMean": 0.0002996889137231966,
+    "placeboP95": 0.02268008179747359,
+    "byYear": {
+     "2023": -0.019,
+     "2024": -0.048,
+     "2025": 0.014,
+     "2026": 0.024
+    },
+    "byPair": {
+     "GBPUSD": -0.235,
+     "EURUSD": -0.222,
+     "CADJPY": -0.184,
+     "EURGBP": -0.145,
+     "USDJPY": -0.066,
+     "USDCAD": -0.062,
+     "EURAUD": -0.058,
+     "AUDJPY": -0.05,
+     "GBPAUD": -0.028,
+     "GBPCAD": 0.047,
+     "EURCAD": 0.057,
+     "GBPJPY": 0.101,
+     "AUDCAD": 0.142,
+     "AUDUSD": 0.171,
+     "EURJPY": 0.196
+    }
+   },
+   "OOSoppositeK_net": -0.006207761673634225,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.5045,
+    "threshold": 0.002777777777777778,
+    "pass": false
+   },
+   "mde": 0.233149931864658,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-MOM12_1-h40",
+   "input": "MOM12_1",
+   "h": 40,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 743,
+    "calls": 6829,
+    "activeShare": 0.613,
+    "pairs": 15,
+    "gross": 0.04034106342054575,
+    "net": 0.03559764693029315,
+    "hit": 0.48425831014789866
+   },
+   "OOS": {
+    "days": 905,
+    "calls": 7748,
+    "activeShare": 0.571,
+    "pairs": 15,
+    "gross": -0.018915602279145825,
+    "net": -0.023659018769398413,
+    "hit": 0.5286525554981931,
+    "netCI": [
+     -0.24211568081163432,
+     0.14662722510526685
+    ],
+    "pOneSided": 0.5895,
+    "placeboMean": -0.000433985214760399,
+    "placeboP95": 0.01932677535339315,
+    "byYear": {
+     "2023": 0.077,
+     "2024": -0.126,
+     "2025": 0.018,
+     "2026": -0.031
+    },
+    "byPair": {
+     "EURUSD": -0.335,
+     "GBPUSD": -0.21,
+     "EURGBP": -0.155,
+     "EURAUD": -0.151,
+     "CADJPY": -0.136,
+     "USDCAD": -0.104,
+     "GBPAUD": -0.09,
+     "USDJPY": -0.058,
+     "AUDJPY": -0.056,
+     "GBPCAD": 0.082,
+     "AUDCAD": 0.083,
+     "EURCAD": 0.121,
+     "GBPJPY": 0.162,
+     "AUDUSD": 0.163,
+     "EURJPY": 0.253
+    }
+   },
+   "OOSoppositeK_net": 0.014172185788893262,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.5895,
+    "threshold": 0.0033333333333333335,
+    "pass": false
+   },
+   "mde": 0.277673504226358,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-HY20-h5",
+   "input": "HY20",
+   "h": 5,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 171,
+    "calls": 2394,
+    "activeShare": 0.22,
+    "pairs": 14,
+    "gross": 0.06209790329719625,
+    "net": 0.048681495432197505,
+    "hit": 0.49624060150375937
+   },
+   "OOS": {
+    "days": 90,
+    "calls": 1260,
+    "activeShare": 0.096,
+    "pairs": 14,
+    "gross": -0.037053574722706345,
+    "net": -0.05046998258770512,
+    "hit": 0.49047619047619045,
+    "netCI": [
+     -0.16882303285626699,
+     0.06743561229385454
+    ],
+    "pOneSided": 0.7985,
+    "placeboMean": -0.0006188443689069847,
+    "placeboP95": 0.04356228699115284,
+    "byYear": {
+     "2023": -0.0,
+     "2024": -0.132,
+     "2025": -0.134,
+     "2026": 0.034
+    },
+    "byPair": {
+     "EURJPY": -0.386,
+     "GBPJPY": -0.221,
+     "AUDJPY": -0.213,
+     "USDJPY": -0.207,
+     "CADJPY": -0.176,
+     "EURUSD": -0.136,
+     "AUDCAD": -0.131,
+     "GBPAUD": -0.089,
+     "AUDUSD": -0.015,
+     "GBPUSD": -0.002,
+     "EURAUD": 0.091,
+     "USDCAD": 0.185,
+     "EURCAD": 0.273,
+     "EURGBP": 0.321
+    }
+   },
+   "OOSoppositeK_net": 0.023637166857707604,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.7985,
+    "threshold": 0.00625,
+    "pass": false
+   },
+   "mde": 0.16875617510722962,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-HY20-h10",
+   "input": "HY20",
+   "h": 10,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 260,
+    "calls": 3640,
+    "activeShare": 0.336,
+    "pairs": 14,
+    "gross": 0.04577588110344013,
+    "net": 0.03628904812293499,
+    "hit": 0.5442307692307692
+   },
+   "OOS": {
+    "days": 250,
+    "calls": 3500,
+    "activeShare": 0.267,
+    "pairs": 14,
+    "gross": 0.007023737195227739,
+    "net": -0.0024630957852773746,
+    "hit": 0.492,
+    "netCI": [
+     -0.13823933144217318,
+     0.1412136871222262
+    ],
+    "pOneSided": 0.515,
+    "placeboMean": -0.0007538546821932434,
+    "placeboP95": 0.029420766683248598,
+    "byYear": {
+     "2023": -0.032,
+     "2024": 0.202,
+     "2025": -0.05,
+     "2026": -0.153
+    },
+    "byPair": {
+     "EURCAD": -0.136,
+     "EURGBP": -0.102,
+     "USDCAD": -0.086,
+     "EURAUD": -0.079,
+     "GBPAUD": -0.039,
+     "AUDUSD": -0.007,
+     "AUDJPY": 0.004,
+     "CADJPY": 0.016,
+     "AUDCAD": 0.023,
+     "USDJPY": 0.045,
+     "GBPUSD": 0.046,
+     "EURUSD": 0.073,
+     "GBPJPY": 0.086,
+     "EURJPY": 0.121
+    }
+   },
+   "OOSoppositeK_net": -0.016510570175732882,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.515,
+    "threshold": 0.0029411764705882353,
+    "pass": false
+   },
+   "mde": 0.199609298974571,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-HY20-h20",
+   "input": "HY20",
+   "h": 20,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 169,
+    "calls": 2366,
+    "activeShare": 0.221,
+    "pairs": 14,
+    "gross": 0.13502105546142099,
+    "net": 0.12831285152892163,
+    "hit": 0.5642434488588335
+   },
+   "OOS": {
+    "days": 90,
+    "calls": 1260,
+    "activeShare": 0.097,
+    "pairs": 14,
+    "gross": 0.07717933089450907,
+    "net": 0.07047112696200969,
+    "hit": 0.5166666666666667,
+    "netCI": [
+     -0.060436147413702124,
+     0.20221207223547685
+    ],
+    "pOneSided": 0.142,
+    "placeboMean": 0.001363495099304494,
+    "placeboP95": 0.037872828582350866,
+    "byYear": {
+     "2023": -0.028,
+     "2024": -0.185,
+     "2025": 0.123,
+     "2026": 0.245
+    },
+    "byPair": {
+     "USDCAD": -0.219,
+     "EURGBP": -0.17,
+     "EURCAD": -0.13,
+     "GBPUSD": -0.109,
+     "EURUSD": -0.047,
+     "AUDUSD": -0.01,
+     "EURAUD": 0.066,
+     "AUDCAD": 0.137,
+     "GBPAUD": 0.148,
+     "AUDJPY": 0.2,
+     "CADJPY": 0.221,
+     "GBPJPY": 0.252,
+     "EURJPY": 0.325,
+     "USDJPY": 0.325
+    }
+   },
+   "OOSoppositeK_net": -0.08388753482700843,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.142,
+    "threshold": 0.0015151515151515152,
+    "pass": false
+   },
+   "mde": 0.18760587117798497,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-HY20-h40",
+   "input": "HY20",
+   "h": 40,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 168,
+    "calls": 2352,
+    "activeShare": 0.226,
+    "pairs": 14,
+    "gross": 0.3309259197043148,
+    "net": 0.32618250321406217,
+    "hit": 0.5986394557823129
+   },
+   "OOS": {
+    "days": 90,
+    "calls": 1260,
+    "activeShare": 0.099,
+    "pairs": 14,
+    "gross": 0.10437155640501916,
+    "net": 0.09962813991476661,
+    "hit": 0.5515873015873016,
+    "netCI": [
+     -0.009434640695423413,
+     0.193289631652553
+    ],
+    "pOneSided": 0.036,
+    "placeboMean": -6.432878888190552e-05,
+    "placeboP95": 0.03589616981167465,
+    "byYear": {
+     "2023": -0.025,
+     "2024": -0.146,
+     "2025": 0.165,
+     "2026": 0.303
+    },
+    "byPair": {
+     "GBPJPY": -0.173,
+     "EURJPY": -0.163,
+     "USDJPY": -0.146,
+     "EURGBP": -0.1,
+     "CADJPY": -0.017,
+     "GBPUSD": 0.027,
+     "EURUSD": 0.042,
+     "AUDJPY": 0.085,
+     "EURCAD": 0.122,
+     "USDCAD": 0.177,
+     "AUDUSD": 0.268,
+     "AUDCAD": 0.298,
+     "EURAUD": 0.473,
+     "GBPAUD": 0.5
+    }
+   },
+   "OOSoppositeK_net": -0.10911497289527174,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.036,
+    "threshold": 0.0011363636363636365,
+    "pass": false
+   },
+   "mde": 0.144803051677126,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIXL-h5",
+   "input": "VIXL",
+   "h": 5,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 277,
+    "calls": 3878,
+    "activeShare": 0.356,
+    "pairs": 14,
+    "gross": 0.10640018690761525,
+    "net": 0.0929837790426165,
+    "hit": 0.5605982465188242
+   },
+   "OOS": {
+    "days": 334,
+    "calls": 4676,
+    "activeShare": 0.355,
+    "pairs": 14,
+    "gross": -0.01944449573224025,
+    "net": -0.03286090359723899,
+    "hit": 0.5068434559452524,
+    "netCI": [
+     -0.11486928461422714,
+     0.048863284173652134
+    ],
+    "pOneSided": 0.7665,
+    "placeboMean": -0.001355677271579502,
+    "placeboP95": 0.02643410265150614,
+    "byYear": {
+     "2023": -0.052,
+     "2024": 0.032,
+     "2025": -0.068,
+     "2026": -0.037
+    },
+    "byPair": {
+     "EURGBP": -0.222,
+     "EURCAD": -0.174,
+     "CADJPY": -0.123,
+     "GBPJPY": -0.112,
+     "USDJPY": -0.106,
+     "USDCAD": -0.066,
+     "AUDJPY": -0.026,
+     "EURAUD": -0.022,
+     "EURJPY": -0.015,
+     "GBPUSD": 0.011,
+     "AUDUSD": 0.085,
+     "GBPAUD": 0.092,
+     "EURUSD": 0.093,
+     "AUDCAD": 0.124
+    }
+   },
+   "OOSoppositeK_net": 0.006028087867241497,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.7665,
+    "threshold": 0.005555555555555556,
+    "pass": false
+   },
+   "mde": 0.1169518348484852,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIXL-h10",
+   "input": "VIXL",
+   "h": 10,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 276,
+    "calls": 3864,
+    "activeShare": 0.357,
+    "pairs": 14,
+    "gross": 0.14559911726528685,
+    "net": 0.13611228428478175,
+    "hit": 0.6048136645962733
+   },
+   "OOS": {
+    "days": 331,
+    "calls": 4634,
+    "activeShare": 0.354,
+    "pairs": 14,
+    "gross": 0.033849389127180135,
+    "net": 0.024362556146674992,
+    "hit": 0.5200690548122572,
+    "netCI": [
+     -0.08636953723002101,
+     0.12390001781043007
+    ],
+    "pOneSided": 0.3085,
+    "placeboMean": 0.0006658196797890951,
+    "placeboP95": 0.026469849561022035,
+    "byYear": {
+     "2023": -0.063,
+     "2024": 0.129,
+     "2025": 0.155,
+     "2026": 0.137
+    },
+    "byPair": {
+     "EURCAD": -0.177,
+     "EURGBP": -0.165,
+     "USDJPY": -0.096,
+     "CADJPY": -0.086,
+     "GBPJPY": -0.049,
+     "USDCAD": 0.008,
+     "EURJPY": 0.013,
+     "AUDJPY": 0.037,
+     "EURAUD": 0.061,
+     "GBPUSD": 0.112,
+     "GBPAUD": 0.128,
+     "EURUSD": 0.129,
+     "AUDUSD": 0.198,
+     "AUDCAD": 0.228
+    }
+   },
+   "OOSoppositeK_net": -0.04333622210768528,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.3085,
+    "threshold": 0.0019230769230769232,
+    "pass": false
+   },
+   "mde": 0.1501925393146079,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIXL-h20",
+   "input": "VIXL",
+   "h": 20,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 128,
+    "calls": 1792,
+    "activeShare": 0.168,
+    "pairs": 14,
+    "gross": 0.3627752990125992,
+    "net": 0.35606709508009987,
+    "hit": 0.6662946428571429
+   },
+   "OOS": {
+    "days": 149,
+    "calls": 2086,
+    "activeShare": 0.161,
+    "pairs": 14,
+    "gross": 0.06558403099461683,
+    "net": 0.05887582706211747,
+    "hit": 0.552732502396932,
+    "netCI": [
+     -0.10964212801713273,
+     0.2141673158905107
+    ],
+    "pOneSided": 0.246,
+    "placeboMean": 0.0010494417156115218,
+    "placeboP95": 0.03691582524808492,
+    "byYear": {
+     "2023": 0.0,
+     "2024": 0.186,
+     "2025": 0.014,
+     "2026": 0.466
+    },
+    "byPair": {
+     "USDJPY": -0.161,
+     "CADJPY": -0.093,
+     "EURJPY": -0.079,
+     "GBPJPY": -0.076,
+     "EURCAD": -0.048,
+     "EURGBP": -0.041,
+     "AUDJPY": 0.026,
+     "EURUSD": 0.11,
+     "EURAUD": 0.139,
+     "GBPAUD": 0.169,
+     "USDCAD": 0.188,
+     "GBPUSD": 0.19,
+     "AUDCAD": 0.211,
+     "AUDUSD": 0.29
+    }
+   },
+   "OOSoppositeK_net": -0.0722922349271162,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.246,
+    "threshold": 0.0016666666666666668,
+    "pass": false
+   },
+   "mde": 0.231292459934031,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIXL-h40",
+   "input": "VIXL",
+   "h": 40,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 128,
+    "calls": 1792,
+    "activeShare": 0.172,
+    "pairs": 14,
+    "gross": 0.4430319985014791,
+    "net": 0.4382885820112265,
+    "hit": 0.6875
+   },
+   "OOS": {
+    "days": 149,
+    "calls": 2086,
+    "activeShare": 0.165,
+    "pairs": 14,
+    "gross": 0.09834522375944571,
+    "net": 0.09360180726919316,
+    "hit": 0.5608820709491851,
+    "netCI": [
+     -0.002924127703898568,
+     0.18288186147476104
+    ],
+    "pOneSided": 0.03,
+    "placeboMean": 0.00122908971846384,
+    "placeboP95": 0.02870829198843228,
+    "byYear": {
+     "2023": 0.04,
+     "2024": 0.073,
+     "2025": 0.253,
+     "2026": 0.42
+    },
+    "byPair": {
+     "USDJPY": -0.441,
+     "GBPJPY": -0.221,
+     "EURJPY": -0.217,
+     "CADJPY": -0.208,
+     "AUDJPY": -0.03,
+     "EURGBP": -0.021,
+     "EURCAD": -0.002,
+     "EURUSD": 0.253,
+     "EURAUD": 0.308,
+     "GBPAUD": 0.32,
+     "AUDCAD": 0.346,
+     "GBPUSD": 0.349,
+     "USDCAD": 0.388,
+     "AUDUSD": 0.488
+    }
+   },
+   "OOSoppositeK_net": -0.10308864024969833,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.03,
+    "threshold": 0.0010869565217391304,
+    "pass": false
+   },
+   "mde": 0.13271856369904259,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIX20-h5",
+   "input": "VIX20",
+   "h": 5,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 101,
+    "calls": 1414,
+    "activeShare": 0.13,
+    "pairs": 14,
+    "gross": 0.12714720052922085,
+    "net": 0.11373079266422213,
+    "hit": 0.504950495049505
+   },
+   "OOS": {
+    "days": 104,
+    "calls": 1456,
+    "activeShare": 0.111,
+    "pairs": 14,
+    "gross": -0.18113521291883486,
+    "net": -0.19455162078383362,
+    "hit": 0.40315934065934067,
+    "netCI": [
+     -0.3427867063087165,
+     -0.049052150065319114
+    ],
+    "pOneSided": 0.9985,
+    "placeboMean": -0.0009284250335140581,
+    "placeboP95": 0.04334933745248972,
+    "byYear": {
+     "2023": 0.021,
+     "2024": -0.311,
+     "2025": -0.23,
+     "2026": -0.035
+    },
+    "byPair": {
+     "GBPAUD": -0.498,
+     "EURJPY": -0.386,
+     "AUDJPY": -0.366,
+     "CADJPY": -0.328,
+     "USDCAD": -0.314,
+     "AUDUSD": -0.31,
+     "EURUSD": -0.285,
+     "AUDCAD": -0.209,
+     "EURAUD": -0.178,
+     "USDJPY": -0.155,
+     "GBPJPY": -0.147,
+     "GBPUSD": -0.034,
+     "EURCAD": 0.002,
+     "EURGBP": 0.486
+    }
+   },
+   "OOSoppositeK_net": 0.16771880505383613,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": false,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.9985,
+    "threshold": 0.025,
+    "pass": false
+   },
+   "mde": 0.20981039731671242,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIX20-h10",
+   "input": "VIX20",
+   "h": 10,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 101,
+    "calls": 1414,
+    "activeShare": 0.131,
+    "pairs": 14,
+    "gross": 0.14018448536526573,
+    "net": 0.13069765238476058,
+    "hit": 0.47595473833097596
+   },
+   "OOS": {
+    "days": 104,
+    "calls": 1456,
+    "activeShare": 0.111,
+    "pairs": 14,
+    "gross": -0.22717353096676646,
+    "net": -0.23666036394727155,
+    "hit": 0.3873626373626374,
+    "netCI": [
+     -0.3847848287434543,
+     -0.106229528306182
+    ],
+    "pOneSided": 1.0,
+    "placeboMean": 0.0006238799223735582,
+    "placeboP95": 0.04491343623119951,
+    "byYear": {
+     "2023": -0.075,
+     "2024": -0.349,
+     "2025": -0.23,
+     "2026": -0.128
+    },
+    "byPair": {
+     "EURJPY": -0.462,
+     "GBPAUD": -0.422,
+     "AUDJPY": -0.411,
+     "USDCAD": -0.383,
+     "CADJPY": -0.364,
+     "AUDUSD": -0.363,
+     "EURUSD": -0.335,
+     "GBPJPY": -0.258,
+     "AUDCAD": -0.216,
+     "USDJPY": -0.186,
+     "EURAUD": -0.175,
+     "GBPUSD": -0.108,
+     "EURCAD": 0.015,
+     "EURGBP": 0.354
+    }
+   },
+   "OOSoppositeK_net": 0.2176866979862613,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": false,
+    "IS": true
+   },
+   "holm": {
+    "p": 1.0,
+    "threshold": 0.05,
+    "pass": false
+   },
+   "mde": 0.1989680717409088,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIX20-h20",
+   "input": "VIX20",
+   "h": 20,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 189,
+    "calls": 2646,
+    "activeShare": 0.248,
+    "pairs": 14,
+    "gross": 0.20854042627953884,
+    "net": 0.2018322223470395,
+    "hit": 0.5869236583522298
+   },
+   "OOS": {
+    "days": 213,
+    "calls": 2982,
+    "activeShare": 0.23,
+    "pairs": 14,
+    "gross": 0.07629576320823762,
+    "net": 0.06958755927573824,
+    "hit": 0.5432595573440644,
+    "netCI": [
+     -0.04437860437838505,
+     0.17565393290771505
+    ],
+    "pOneSided": 0.113,
+    "placeboMean": 0.0005946617629882881,
+    "placeboP95": 0.02599969262467104,
+    "byYear": {
+     "2023": 0.037,
+     "2024": 0.258,
+     "2025": -0.103,
+     "2026": 0.102
+    },
+    "byPair": {
+     "EURGBP": -0.3,
+     "EURCAD": -0.259,
+     "EURAUD": -0.183,
+     "AUDCAD": 0.011,
+     "GBPAUD": 0.012,
+     "USDJPY": 0.021,
+     "AUDJPY": 0.096,
+     "CADJPY": 0.097,
+     "GBPJPY": 0.153,
+     "AUDUSD": 0.175,
+     "USDCAD": 0.204,
+     "GBPUSD": 0.218,
+     "EURJPY": 0.336,
+     "EURUSD": 0.394
+    }
+   },
+   "OOSoppositeK_net": -0.08300396714073699,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.113,
+    "threshold": 0.0013157894736842105,
+    "pass": false
+   },
+   "mde": 0.1571660980615001,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-VIX20-h40",
+   "input": "VIX20",
+   "h": 40,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 101,
+    "calls": 1414,
+    "activeShare": 0.136,
+    "pairs": 14,
+    "gross": 0.15216661476163795,
+    "net": 0.14742319827138536,
+    "hit": 0.5544554455445545
+   },
+   "OOS": {
+    "days": 103,
+    "calls": 1442,
+    "activeShare": 0.114,
+    "pairs": 14,
+    "gross": 0.18173017913793654,
+    "net": 0.17698676264768398,
+    "hit": 0.6074895977808599,
+    "netCI": [
+     0.038215597628269815,
+     0.33479006093126457
+    ],
+    "pOneSided": 0.001,
+    "placeboMean": -0.0001231538037489237,
+    "placeboP95": 0.03610022583114319,
+    "byYear": {
+     "2023": -0.139,
+     "2024": 0.327,
+     "2025": 0.103,
+     "2026": 0.428
+    },
+    "byPair": {
+     "USDJPY": -0.225,
+     "EURJPY": -0.037,
+     "GBPJPY": 0.003,
+     "CADJPY": 0.033,
+     "EURGBP": 0.06,
+     "EURCAD": 0.075,
+     "AUDJPY": 0.097,
+     "AUDCAD": 0.205,
+     "GBPAUD": 0.251,
+     "EURAUD": 0.273,
+     "EURUSD": 0.353,
+     "GBPUSD": 0.394,
+     "AUDUSD": 0.448,
+     "USDCAD": 0.547
+    }
+   },
+   "OOSoppositeK_net": -0.1864735956281891,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": true,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.001,
+    "threshold": 0.0010204081632653062,
+    "pass": true
+   },
+   "mde": 0.21183890235928196,
+   "verdict": "VALIDATED"
+  },
+  {
+   "id": "swing-engine-gap-test-SPX20-h5",
+   "input": "SPX20",
+   "h": 5,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 300,
+    "calls": 4200,
+    "activeShare": 0.386,
+    "pairs": 14,
+    "gross": 0.08397720251836346,
+    "net": 0.07056079465336472,
+    "hit": 0.5547619047619048
+   },
+   "OOS": {
+    "days": 310,
+    "calls": 4340,
+    "activeShare": 0.33,
+    "pairs": 14,
+    "gross": 0.08011396649660694,
+    "net": 0.06669755863160819,
+    "hit": 0.5223502304147466,
+    "netCI": [
+     -0.04580208719481385,
+     0.19205699755430333
+    ],
+    "pOneSided": 0.13,
+    "placeboMean": -0.00019207624654396093,
+    "placeboP95": 0.025866615308888608,
+    "byYear": {
+     "2023": 0.02,
+     "2024": 0.232,
+     "2025": -0.078,
+     "2026": 0.02
+    },
+    "byPair": {
+     "EURGBP": -0.189,
+     "EURCAD": -0.051,
+     "USDJPY": 0.012,
+     "EURAUD": 0.029,
+     "AUDCAD": 0.041,
+     "GBPJPY": 0.049,
+     "GBPUSD": 0.056,
+     "CADJPY": 0.113,
+     "AUDJPY": 0.12,
+     "USDCAD": 0.138,
+     "AUDUSD": 0.144,
+     "GBPAUD": 0.144,
+     "EURJPY": 0.155,
+     "EURUSD": 0.172
+    }
+   },
+   "OOSoppositeK_net": -0.09353037436160569,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.13,
+    "threshold": 0.0014705882352941176,
+    "pass": false
+   },
+   "mde": 0.1698993462493694,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-SPX20-h10",
+   "input": "SPX20",
+   "h": 10,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 300,
+    "calls": 4200,
+    "activeShare": 0.388,
+    "pairs": 14,
+    "gross": 0.10640464897956342,
+    "net": 0.09691781599905828,
+    "hit": 0.5735714285714286
+   },
+   "OOS": {
+    "days": 309,
+    "calls": 4326,
+    "activeShare": 0.33,
+    "pairs": 14,
+    "gross": 0.14857240219261272,
+    "net": 0.1390855692121076,
+    "hit": 0.5416088765603329,
+    "netCI": [
+     0.005728386909582605,
+     0.3124653429425795
+    ],
+    "pOneSided": 0.022,
+    "placeboMean": -0.0005659602952765759,
+    "placeboP95": 0.02596267988413014,
+    "byYear": {
+     "2023": 0.001,
+     "2024": 0.325,
+     "2025": -0.009,
+     "2026": 0.159
+    },
+    "byPair": {
+     "EURGBP": -0.205,
+     "USDJPY": 0.007,
+     "EURCAD": 0.016,
+     "AUDCAD": 0.065,
+     "GBPJPY": 0.096,
+     "GBPUSD": 0.122,
+     "EURAUD": 0.123,
+     "EURJPY": 0.2,
+     "CADJPY": 0.21,
+     "AUDJPY": 0.212,
+     "GBPAUD": 0.236,
+     "EURUSD": 0.258,
+     "AUDUSD": 0.28,
+     "USDCAD": 0.329
+    }
+   },
+   "OOSoppositeK_net": -0.15805923517311787,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": true,
+    "ciLow": true,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.022,
+    "threshold": 0.0010638297872340426,
+    "pass": false
+   },
+   "mde": 0.2190978257378549,
+   "verdict": "CONTEXT"
+  },
+  {
+   "id": "swing-engine-gap-test-SPX20-h20",
+   "input": "SPX20",
+   "h": 20,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 162,
+    "calls": 2268,
+    "activeShare": 0.212,
+    "pairs": 14,
+    "gross": 0.21522055636724408,
+    "net": 0.20851235243474472,
+    "hit": 0.591710758377425
+   },
+   "OOS": {
+    "days": 107,
+    "calls": 1498,
+    "activeShare": 0.116,
+    "pairs": 14,
+    "gross": 0.11680808553419103,
+    "net": 0.11009988160169167,
+    "hit": 0.5380507343124166,
+    "netCI": [
+     -0.08383835163559979,
+     0.2969396063175327
+    ],
+    "pOneSided": 0.129,
+    "placeboMean": 0.0005534505760345967,
+    "placeboP95": 0.049371154450971684,
+    "byYear": {
+     "2023": -0.069,
+     "2024": 0.285,
+     "2025": -0.188,
+     "2026": 0.394
+    },
+    "byPair": {
+     "AUDCAD": -0.189,
+     "EURGBP": -0.162,
+     "EURAUD": -0.109,
+     "USDJPY": -0.076,
+     "GBPAUD": -0.011,
+     "EURCAD": 0.013,
+     "AUDJPY": 0.117,
+     "GBPJPY": 0.167,
+     "AUDUSD": 0.19,
+     "CADJPY": 0.246,
+     "GBPUSD": 0.26,
+     "EURJPY": 0.272,
+     "EURUSD": 0.356,
+     "USDCAD": 0.468
+    }
+   },
+   "OOSoppositeK_net": -0.1235162894666904,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.129,
+    "threshold": 0.0014285714285714286,
+    "pass": false
+   },
+   "mde": 0.2719842556808089,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-SPX20-h40",
+   "input": "SPX20",
+   "h": 40,
+   "q": 1.0,
+   "k": -1,
+   "IS": {
+    "days": 291,
+    "calls": 4074,
+    "activeShare": 0.392,
+    "pairs": 14,
+    "gross": 0.2847570100500367,
+    "net": 0.28001359355978406,
+    "hit": 0.5812469317623957
+   },
+   "OOS": {
+    "days": 307,
+    "calls": 4298,
+    "activeShare": 0.339,
+    "pairs": 14,
+    "gross": 0.22339996808966014,
+    "net": 0.21865655159940756,
+    "hit": 0.5697999069334574,
+    "netCI": [
+     0.037225592756354946,
+     0.439013823738545
+    ],
+    "pOneSided": 0.0095,
+    "placeboMean": -0.000435440067228508,
+    "placeboP95": 0.024243209164146833,
+    "byYear": {
+     "2023": 0.097,
+     "2024": 0.382,
+     "2025": 0.048,
+     "2026": 0.306
+    },
+    "byPair": {
+     "USDJPY": -0.126,
+     "EURGBP": -0.015,
+     "EURJPY": 0.032,
+     "GBPJPY": 0.087,
+     "AUDCAD": 0.169,
+     "CADJPY": 0.185,
+     "EURCAD": 0.194,
+     "AUDJPY": 0.242,
+     "GBPUSD": 0.256,
+     "EURUSD": 0.285,
+     "GBPAUD": 0.392,
+     "EURAUD": 0.399,
+     "AUDUSD": 0.424,
+     "USDCAD": 0.536
+    }
+   },
+   "OOSoppositeK_net": -0.22814338457991265,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": true,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.0095,
+    "threshold": 0.0010416666666666667,
+    "pass": false
+   },
+   "mde": 0.2869915935587072,
+   "verdict": "CONTEXT"
+  },
+  {
+   "id": "swing-engine-gap-test-OIL20-h5",
+   "input": "OIL20",
+   "h": 5,
+   "q": 0.0,
+   "k": 1,
+   "IS": {
+    "days": 778,
+    "calls": 7002,
+    "activeShare": 1.0,
+    "pairs": 9,
+    "gross": 0.15497379590627774,
+    "net": 0.141557388041279,
+    "hit": 0.5422736361039703
+   },
+   "OOS": {
+    "days": 940,
+    "calls": 8460,
+    "activeShare": 1.0,
+    "pairs": 9,
+    "gross": -0.019301292156776007,
+    "net": -0.03271770002177475,
+    "hit": 0.492434988179669,
+    "netCI": [
+     -0.09500901817434541,
+     0.033105065888052926
+    ],
+    "pOneSided": 0.8335,
+    "placeboMean": -0.00020732732538137483,
+    "placeboP95": 0.017766059698847522,
+    "byYear": {
+     "2023": -0.039,
+     "2024": 0.003,
+     "2025": -0.068,
+     "2026": -0.026
+    },
+    "byPair": {
+     "USDCAD": -0.12,
+     "GBPJPY": -0.085,
+     "AUDJPY": -0.054,
+     "CADJPY": -0.05,
+     "EURCAD": -0.034,
+     "USDJPY": -0.017,
+     "EURJPY": -0.002,
+     "AUDCAD": 0.026,
+     "GBPCAD": 0.042
+    }
+   },
+   "OOSoppositeK_net": 0.005884884291777262,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.8335,
+    "threshold": 0.01,
+    "pass": false
+   },
+   "mde": 0.09151006004457023,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-OIL20-h10",
+   "input": "OIL20",
+   "h": 10,
+   "q": 0.0,
+   "k": 1,
+   "IS": {
+    "days": 773,
+    "calls": 6957,
+    "activeShare": 1.0,
+    "pairs": 9,
+    "gross": 0.20172257754584402,
+    "net": 0.19223574456533887,
+    "hit": 0.5588615782664942
+   },
+   "OOS": {
+    "days": 935,
+    "calls": 8415,
+    "activeShare": 1.0,
+    "pairs": 9,
+    "gross": -0.02108064481166008,
+    "net": -0.03056747779216522,
+    "hit": 0.4863933452168746,
+    "netCI": [
+     -0.11929162303604753,
+     0.0446668233936501
+    ],
+    "pOneSided": 0.765,
+    "placeboMean": 0.0005398674010256205,
+    "placeboP95": 0.020617836949412813,
+    "byYear": {
+     "2023": -0.001,
+     "2024": -0.021,
+     "2025": -0.063,
+     "2026": -0.042
+    },
+    "byPair": {
+     "GBPJPY": -0.096,
+     "USDCAD": -0.095,
+     "CADJPY": -0.056,
+     "USDJPY": -0.046,
+     "AUDJPY": -0.03,
+     "EURJPY": -0.015,
+     "AUDCAD": -0.006,
+     "EURCAD": 0.003,
+     "GBPCAD": 0.066
+    }
+   },
+   "OOSoppositeK_net": 0.01159381183115495,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.765,
+    "threshold": 0.005,
+    "pass": false
+   },
+   "mde": 0.11711317602121259,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-OIL20-h20",
+   "input": "OIL20",
+   "h": 20,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 262,
+    "calls": 2358,
+    "activeShare": 0.343,
+    "pairs": 9,
+    "gross": 0.21235786842750237,
+    "net": 0.205649664495003,
+    "hit": 0.5241730279898219
+   },
+   "OOS": {
+    "days": 315,
+    "calls": 2835,
+    "activeShare": 0.341,
+    "pairs": 9,
+    "gross": -0.13295867919522117,
+    "net": -0.1396668831277205,
+    "hit": 0.47336860670194003,
+    "netCI": [
+     -0.3672412162101788,
+     0.03519229292510755
+    ],
+    "pOneSided": 0.9295,
+    "placeboMean": 0.001094503965927177,
+    "placeboP95": 0.03862448232534862,
+    "byYear": {
+     "2023": -0.04,
+     "2024": -0.547,
+     "2025": -0.055,
+     "2026": -0.012
+    },
+    "byPair": {
+     "USDCAD": -0.296,
+     "CADJPY": -0.241,
+     "GBPJPY": -0.233,
+     "EURCAD": -0.17,
+     "AUDJPY": -0.133,
+     "USDJPY": -0.088,
+     "AUDCAD": -0.079,
+     "EURJPY": -0.009,
+     "GBPCAD": -0.008
+    }
+   },
+   "OOSoppositeK_net": 0.1262504752627218,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": false,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.9295,
+    "threshold": 0.0125,
+    "pass": false
+   },
+   "mde": 0.28745250652520454,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-OIL20-h40",
+   "input": "OIL20",
+   "h": 40,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 145,
+    "calls": 1305,
+    "activeShare": 0.195,
+    "pairs": 9,
+    "gross": 0.24709687907055206,
+    "net": 0.24235346258029947,
+    "hit": 0.4896551724137931
+   },
+   "OOS": {
+    "days": 128,
+    "calls": 1152,
+    "activeShare": 0.141,
+    "pairs": 9,
+    "gross": -0.18885680061406313,
+    "net": -0.19360021710431569,
+    "hit": 0.4644097222222222,
+    "netCI": [
+     -0.43466887756675837,
+     -0.01246240319845813
+    ],
+    "pOneSided": 0.9915,
+    "placeboMean": -0.001535035360932933,
+    "placeboP95": 0.05456470902095538,
+    "byYear": {
+     "2023": 0.015,
+     "2024": -0.968,
+     "2025": -0.218,
+     "2026": -0.026
+    },
+    "byPair": {
+     "USDCAD": -0.361,
+     "CADJPY": -0.351,
+     "EURCAD": -0.256,
+     "GBPJPY": -0.228,
+     "AUDCAD": -0.178,
+     "GBPCAD": -0.127,
+     "EURJPY": -0.095,
+     "USDJPY": -0.081,
+     "AUDJPY": -0.067
+    }
+   },
+   "OOSoppositeK_net": 0.18411338412381054,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": false,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.9915,
+    "threshold": 0.016666666666666666,
+    "pass": false
+   },
+   "mde": 0.3015760531202144,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-DXY20-h5",
+   "input": "DXY20",
+   "h": 5,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 352,
+    "calls": 1760,
+    "activeShare": 0.452,
+    "pairs": 5,
+    "gross": 0.05509223304134816,
+    "net": 0.04167582517634944,
+    "hit": 0.5386363636363637
+   },
+   "OOS": {
+    "days": 257,
+    "calls": 1285,
+    "activeShare": 0.273,
+    "pairs": 5,
+    "gross": 0.045699985910418836,
+    "net": 0.03228357804542006,
+    "hit": 0.511284046692607,
+    "netCI": [
+     -0.10174728309025075,
+     0.148785746209891
+    ],
+    "pOneSided": 0.3085,
+    "placeboMean": 0.00041325412910495486,
+    "placeboP95": 0.037916641918035156,
+    "byYear": {
+     "2023": -0.011,
+     "2024": 0.208,
+     "2025": -0.113,
+     "2026": 0.003
+    },
+    "byPair": {
+     "EURUSD": -0.039,
+     "GBPUSD": -0.024,
+     "USDJPY": 0.013,
+     "AUDUSD": 0.045,
+     "USDCAD": 0.166
+    }
+   },
+   "OOSoppositeK_net": -0.059116393775417574,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.3085,
+    "threshold": 0.002,
+    "pass": false
+   },
+   "mde": 0.17895216378581555,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-DXY20-h10",
+   "input": "DXY20",
+   "h": 10,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 350,
+    "calls": 1750,
+    "activeShare": 0.453,
+    "pairs": 5,
+    "gross": 0.0924221225172775,
+    "net": 0.08293528953677237,
+    "hit": 0.5525714285714286
+   },
+   "OOS": {
+    "days": 255,
+    "calls": 1275,
+    "activeShare": 0.273,
+    "pairs": 5,
+    "gross": 0.1367451268986242,
+    "net": 0.12725829391811902,
+    "hit": 0.5435294117647059,
+    "netCI": [
+     -0.03263044456138757,
+     0.2837960334726783
+    ],
+    "pOneSided": 0.054,
+    "placeboMean": -0.001169463240476682,
+    "placeboP95": 0.042659937285825074,
+    "byYear": {
+     "2023": 0.03,
+     "2024": 0.373,
+     "2025": -0.051,
+     "2026": 0.084
+    },
+    "byPair": {
+     "EURUSD": 0.067,
+     "GBPUSD": 0.075,
+     "AUDUSD": 0.106,
+     "USDJPY": 0.136,
+     "USDCAD": 0.253
+    }
+   },
+   "OOSoppositeK_net": -0.14623195987912932,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.054,
+    "threshold": 0.0011627906976744186,
+    "pass": false
+   },
+   "mde": 0.2260189128814756,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-DXY20-h20",
+   "input": "DXY20",
+   "h": 20,
+   "q": 1.0,
+   "k": 1,
+   "IS": {
+    "days": 343,
+    "calls": 1715,
+    "activeShare": 0.45,
+    "pairs": 5,
+    "gross": 0.24173735679244004,
+    "net": 0.2350291528599407,
+    "hit": 0.5533527696793002
+   },
+   "OOS": {
+    "days": 253,
+    "calls": 1265,
+    "activeShare": 0.274,
+    "pairs": 5,
+    "gross": 0.20029436194186914,
+    "net": 0.1935861580093698,
+    "hit": 0.5652173913043478,
+    "netCI": [
+     -0.040310330372520055,
+     0.4388545583523535
+    ],
+    "pOneSided": 0.0565,
+    "placeboMean": -0.0002721232944860114,
+    "placeboP95": 0.0483890635619341,
+    "byYear": {
+     "2023": 0.206,
+     "2024": 0.473,
+     "2025": 0.158,
+     "2026": -0.195
+    },
+    "byPair": {
+     "AUDUSD": 0.156,
+     "GBPUSD": 0.159,
+     "USDJPY": 0.166,
+     "EURUSD": 0.176,
+     "USDCAD": 0.311
+    }
+   },
+   "OOSoppositeK_net": -0.20700256587436852,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.0565,
+    "threshold": 0.0012195121951219512,
+    "pass": false
+   },
+   "mde": 0.3422606348034811,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-DXY20-h40",
+   "input": "DXY20",
+   "h": 40,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 193,
+    "calls": 965,
+    "activeShare": 0.26,
+    "pairs": 5,
+    "gross": 0.35918537750178,
+    "net": 0.35444196101152736,
+    "hit": 0.6093264248704663
+   },
+   "OOS": {
+    "days": 87,
+    "calls": 435,
+    "activeShare": 0.096,
+    "pairs": 5,
+    "gross": 0.24032919152321752,
+    "net": 0.2355857750329649,
+    "hit": 0.6252873563218391,
+    "netCI": [
+     -0.1098298418895256,
+     0.5546835819849077
+    ],
+    "pOneSided": 0.0975,
+    "placeboMean": -0.0003094869156737982,
+    "placeboP95": 0.07747452665948694,
+    "byYear": {
+     "2023": 0.023,
+     "2024": 0.532,
+     "2025": 0.246,
+     "2026": -0.81
+    },
+    "byPair": {
+     "USDJPY": -0.127,
+     "EURUSD": 0.204,
+     "GBPUSD": 0.258,
+     "AUDUSD": 0.279,
+     "USDCAD": 0.563
+    }
+   },
+   "OOSoppositeK_net": -0.2450726080134701,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.0975,
+    "threshold": 0.00125,
+    "pass": false
+   },
+   "mde": 0.47465244562459524,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-REAL20-h5",
+   "input": "REAL20",
+   "h": 5,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 181,
+    "calls": 905,
+    "activeShare": 0.233,
+    "pairs": 5,
+    "gross": 0.13779582937333126,
+    "net": 0.12437942150833256,
+    "hit": 0.5613259668508287
+   },
+   "OOS": {
+    "days": 111,
+    "calls": 555,
+    "activeShare": 0.118,
+    "pairs": 5,
+    "gross": -0.05371897160778877,
+    "net": -0.06713537947278751,
+    "hit": 0.518918918918919,
+    "netCI": [
+     -0.23597018231044806,
+     0.11267652872586477
+    ],
+    "pOneSided": 0.7525,
+    "placeboMean": 0.002349534371371884,
+    "placeboP95": 0.07129721475042629,
+    "byYear": {
+     "2023": 0.149,
+     "2024": 0.002,
+     "2025": -0.112,
+     "2026": -0.229
+    },
+    "byPair": {
+     "USDJPY": -0.239,
+     "AUDUSD": -0.16,
+     "EURUSD": -0.132,
+     "GBPUSD": 0.019,
+     "USDCAD": 0.176
+    }
+   },
+   "OOSoppositeK_net": 0.04030256374279002,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.7525,
+    "threshold": 0.004545454545454546,
+    "pass": false
+   },
+   "mde": 0.24903336502593773,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-REAL20-h10",
+   "input": "REAL20",
+   "h": 10,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 181,
+    "calls": 905,
+    "activeShare": 0.234,
+    "pairs": 5,
+    "gross": 0.1282350775055929,
+    "net": 0.11874824452508774,
+    "hit": 0.6033149171270719
+   },
+   "OOS": {
+    "days": 111,
+    "calls": 555,
+    "activeShare": 0.119,
+    "pairs": 5,
+    "gross": 0.022393796893747132,
+    "net": 0.01290696391324201,
+    "hit": 0.5135135135135135,
+    "netCI": [
+     -0.23257725855491843,
+     0.28477149572509586
+    ],
+    "pOneSided": 0.4735,
+    "placeboMean": 0.004086539155104409,
+    "placeboP95": 0.0742749836788018,
+    "byYear": {
+     "2023": 0.09,
+     "2024": 0.337,
+     "2025": -0.208,
+     "2026": -0.125
+    },
+    "byPair": {
+     "AUDUSD": -0.111,
+     "USDJPY": -0.059,
+     "EURUSD": 0.008,
+     "GBPUSD": 0.107,
+     "USDCAD": 0.119
+    }
+   },
+   "OOSoppositeK_net": -0.03188062987425226,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.4735,
+    "threshold": 0.002380952380952381,
+    "pass": false
+   },
+   "mde": 0.3695348244857245,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-REAL20-h20",
+   "input": "REAL20",
+   "h": 20,
+   "q": 0.0,
+   "k": -1,
+   "IS": {
+    "days": 744,
+    "calls": 3720,
+    "activeShare": 0.975,
+    "pairs": 5,
+    "gross": 0.04921157417931718,
+    "net": 0.042503370246817794,
+    "hit": 0.5174731182795699
+   },
+   "OOS": {
+    "days": 907,
+    "calls": 4535,
+    "activeShare": 0.981,
+    "pairs": 5,
+    "gross": 0.05537000747608476,
+    "net": 0.0486618035435854,
+    "hit": 0.5391400220507166,
+    "netCI": [
+     -0.10462133991924798,
+     0.19106974576015803
+    ],
+    "pOneSided": 0.266,
+    "placeboMean": -0.0005196667766647036,
+    "placeboP95": 0.023916564957355932,
+    "byYear": {
+     "2023": 0.004,
+     "2024": -0.031,
+     "2025": 0.093,
+     "2026": 0.193
+    },
+    "byPair": {
+     "USDJPY": 0.012,
+     "USDCAD": 0.023,
+     "EURUSD": 0.053,
+     "GBPUSD": 0.063,
+     "AUDUSD": 0.093
+    }
+   },
+   "OOSoppositeK_net": -0.06207821140858412,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.266,
+    "threshold": 0.001724137931034483,
+    "pass": false
+   },
+   "mde": 0.21120791834243285,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-REAL20-h40",
+   "input": "REAL20",
+   "h": 40,
+   "q": 0.0,
+   "k": -1,
+   "IS": {
+    "days": 724,
+    "calls": 3620,
+    "activeShare": 0.974,
+    "pairs": 5,
+    "gross": 0.149851481763985,
+    "net": 0.14510806527373243,
+    "hit": 0.5544198895027624
+   },
+   "OOS": {
+    "days": 887,
+    "calls": 4435,
+    "activeShare": 0.98,
+    "pairs": 5,
+    "gross": 0.04952779207648271,
+    "net": 0.044784375586230114,
+    "hit": 0.5334836527621195,
+    "netCI": [
+     -0.13030505646593757,
+     0.20980698193271627
+    ],
+    "pOneSided": 0.296,
+    "placeboMean": -0.00022713983668127936,
+    "placeboP95": 0.023595689660374158,
+    "byYear": {
+     "2023": 0.098,
+     "2024": -0.16,
+     "2025": 0.137,
+     "2026": 0.167
+    },
+    "byPair": {
+     "USDJPY": -0.007,
+     "USDCAD": 0.014,
+     "EURUSD": 0.048,
+     "GBPUSD": 0.062,
+     "AUDUSD": 0.107
+    }
+   },
+   "OOSoppositeK_net": -0.0542712085667353,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.296,
+    "threshold": 0.001851851851851852,
+    "pass": false
+   },
+   "mde": 0.24293717028475273,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-NETLIQ20-h5",
+   "input": "NETLIQ20",
+   "h": 5,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 103,
+    "calls": 515,
+    "activeShare": 0.132,
+    "pairs": 5,
+    "gross": 0.10961343662984674,
+    "net": 0.09619702876484795,
+    "hit": 0.4640776699029126
+   },
+   "OOS": {
+    "days": 106,
+    "calls": 530,
+    "activeShare": 0.113,
+    "pairs": 5,
+    "gross": 0.03780278663557375,
+    "net": 0.024386378770574996,
+    "hit": 0.5113207547169811,
+    "netCI": [
+     -0.14513816429680065,
+     0.2053270834717012
+    ],
+    "pOneSided": 0.386,
+    "placeboMean": 0.0013275406919818474,
+    "placeboP95": 0.06379093775585373,
+    "byYear": {
+     "2023": 0.038,
+     "2024": 0.313,
+     "2025": -0.116,
+     "2026": 0.304
+    },
+    "byPair": {
+     "USDCAD": -0.116,
+     "USDJPY": -0.101,
+     "EURUSD": -0.005,
+     "GBPUSD": 0.112,
+     "AUDUSD": 0.232
+    }
+   },
+   "OOSoppositeK_net": -0.05121919450057249,
+   "momentumOOSnet": -0.06848240439145184,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.386,
+    "threshold": 0.002173913043478261,
+    "pass": false
+   },
+   "mde": 0.25033231983464416,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-NETLIQ20-h10",
+   "input": "NETLIQ20",
+   "h": 10,
+   "q": 1.5,
+   "k": -1,
+   "IS": {
+    "days": 103,
+    "calls": 515,
+    "activeShare": 0.133,
+    "pairs": 5,
+    "gross": 0.11768740391243142,
+    "net": 0.1082005709319263,
+    "hit": 0.46990291262135925
+   },
+   "OOS": {
+    "days": 105,
+    "calls": 525,
+    "activeShare": 0.112,
+    "pairs": 5,
+    "gross": -0.04930693661317263,
+    "net": -0.05879376959367775,
+    "hit": 0.49333333333333335,
+    "netCI": [
+     -0.24697210152845947,
+     0.11494850681967428
+    ],
+    "pOneSided": 0.737,
+    "placeboMean": -0.0034404664053037035,
+    "placeboP95": 0.059974364029453234,
+    "byYear": {
+     "2023": -0.122,
+     "2024": 0.32,
+     "2025": -0.233,
+     "2026": 0.767
+    },
+    "byPair": {
+     "USDCAD": -0.234,
+     "USDJPY": -0.161,
+     "EURUSD": -0.125,
+     "GBPUSD": 0.079,
+     "AUDUSD": 0.147
+    }
+   },
+   "OOSoppositeK_net": 0.03982010363266752,
+   "momentumOOSnet": -0.07203753066785024,
+   "gates": {
+    "bar": false,
+    "ciLow": false,
+    "placebo": false,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.737,
+    "threshold": 0.0038461538461538464,
+    "pass": false
+   },
+   "mde": 0.258514720248667,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-NETLIQ20-h20",
+   "input": "NETLIQ20",
+   "h": 20,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 103,
+    "calls": 515,
+    "activeShare": 0.135,
+    "pairs": 5,
+    "gross": 0.11928029906105364,
+    "net": 0.11257209512855423,
+    "hit": 0.596116504854369
+   },
+   "OOS": {
+    "days": 105,
+    "calls": 525,
+    "activeShare": 0.114,
+    "pairs": 5,
+    "gross": 0.17111437109700842,
+    "net": 0.164406167164509,
+    "hit": 0.5523809523809524,
+    "netCI": [
+     -0.12934731624440213,
+     0.4888766846479479
+    ],
+    "pOneSided": 0.158,
+    "placeboMean": 0.0036089783018047675,
+    "placeboP95": 0.07482143503082682,
+    "byYear": {
+     "2023": 0.11,
+     "2024": -0.023,
+     "2025": 0.407,
+     "2026": -1.358
+    },
+    "byPair": {
+     "AUDUSD": 0.049,
+     "GBPUSD": 0.108,
+     "USDJPY": 0.206,
+     "EURUSD": 0.219,
+     "USDCAD": 0.241
+    }
+   },
+   "OOSoppositeK_net": -0.17782257502950777,
+   "momentumOOSnet": -0.0745307519977496,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.158,
+    "threshold": 0.0015625,
+    "pass": false
+   },
+   "mde": 0.44158857206596436,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-NETLIQ20-h40",
+   "input": "NETLIQ20",
+   "h": 40,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 103,
+    "calls": 515,
+    "activeShare": 0.139,
+    "pairs": 5,
+    "gross": 0.3460948180077168,
+    "net": 0.34135140151746424,
+    "hit": 0.7165048543689321
+   },
+   "OOS": {
+    "days": 105,
+    "calls": 525,
+    "activeShare": 0.116,
+    "pairs": 5,
+    "gross": 0.08996040209670315,
+    "net": 0.08521698560645058,
+    "hit": 0.52,
+    "netCI": [
+     -0.1459594430364834,
+     0.2949475998033331
+    ],
+    "pOneSided": 0.235,
+    "placeboMean": 0.0034363526692262306,
+    "placeboP95": 0.06239272095149764,
+    "byYear": {
+     "2023": -0.158,
+     "2024": -0.057,
+     "2025": 0.355,
+     "2026": -0.747
+    },
+    "byPair": {
+     "AUDUSD": -0.035,
+     "EURUSD": 0.023,
+     "USDCAD": 0.11,
+     "USDJPY": 0.164,
+     "GBPUSD": 0.165
+    }
+   },
+   "OOSoppositeK_net": -0.09470381858695572,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.235,
+    "threshold": 0.0016129032258064516,
+    "pass": false
+   },
+   "mde": 0.3149336020284404,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "id": "swing-engine-gap-test-L-h40",
+   "input": "L",
+   "h": 40,
+   "q": 1.5,
+   "k": 1,
+   "IS": {
+    "days": 743,
+    "calls": 8013,
+    "activeShare": 0.719,
+    "pairs": 15,
+    "gross": 0.15668068377116803,
+    "net": 0.15193726728091544,
+    "hit": 0.5813053787595158
+   },
+   "OOS": {
+    "days": 905,
+    "calls": 11228,
+    "activeShare": 0.827,
+    "pairs": 15,
+    "gross": 0.12755880166940736,
+    "net": 0.1228153851791548,
+    "hit": 0.5938724617028857,
+    "netCI": [
+     -0.07016175195085303,
+     0.29496613107011443
+    ],
+    "pOneSided": 0.106,
+    "placeboMean": 0.00021361689387152158,
+    "placeboP95": 0.015993206101148794,
+    "byYear": {
+     "2023": 0.201,
+     "2024": 0.001,
+     "2025": 0.064,
+     "2026": 0.301
+    },
+    "byPair": {
+     "GBPUSD": -0.563,
+     "EURCAD": -0.219,
+     "EURUSD": -0.067,
+     "EURAUD": -0.033,
+     "EURGBP": 0.098,
+     "USDCAD": 0.121,
+     "CADJPY": 0.127,
+     "AUDUSD": 0.139,
+     "USDJPY": 0.142,
+     "GBPAUD": 0.192,
+     "GBPCAD": 0.207,
+     "AUDCAD": 0.236,
+     "AUDJPY": 0.251,
+     "GBPJPY": 0.345,
+     "EURJPY": 0.348
+    }
+   },
+   "OOSoppositeK_net": -0.13230221815965995,
+   "momentumOOSnet": -0.06968470167102382,
+   "gates": {
+    "bar": true,
+    "ciLow": false,
+    "placebo": true,
+    "momentum": true,
+    "IS": true
+   },
+   "holm": {
+    "p": 0.106,
+    "threshold": 0.001282051282051282,
+    "pass": false
+   },
+   "mde": 0.26080563072926244,
+   "verdict": "UNDERPOWERED"
+  }
+ ]
+}

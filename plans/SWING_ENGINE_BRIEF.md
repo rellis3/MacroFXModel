@@ -1,0 +1,52 @@
+# Swing engine — the owner's brief (READ THIS FIRST before any swing-bias work)
+
+Source: the owner's opening message of the 2026-12-05 session, kept in full in `plans/SWING_ENGINE_BRIEF_SOURCE.txt`.
+This file is the scope. Long chats get summarised and lose it; this file does not. Check every step against it.
+
+## The owner's question (verbatim)
+
+> How would you approach calculating asset bias so we could swing trades them from midnight london time. Leaving a
+> trade is the bias flips so we should monitor bias over mutliple points in the day for shifting intraday data?
+> ... Use knowledge on institutions and their trades plus the research paper in git too to help build a bias engine
+> which is strong and can enter trades from london midnight, hold then trade price up or down
+
+## Scope (do not shrink it)
+
+- **Assets: ALL, not just FX.** 8 currencies / all 28 crosses; US, European, UK and Asian equity indices; gold, silver;
+  WTI, copper; more as data allows.
+- **Institutional flow:** rates & sovereign bonds → credit → FX → equity indices → options & vol. Measure coherence vs
+  incoherence across assets.
+- **Seven engines:** 1 macro & fair value · 2 capital flow, carry & momentum · 3 institutional positioning (COT, OI,
+  options) · 4 price & market structure · 5 volatility & regime · 6 cross-asset transmission · 7 asset-specific
+  (index composition/earnings, metals supply/demand). Each produces an expected-return forecast per asset and horizon.
+- **Combination:** walk-forward weights, shrinkage, correlation adjustment (no double-counting US rates) → calibrated
+  probability. Bands: <35% strong bearish, 35-45 weak bearish, 45-55 neutral, 55-65 weak bullish, >65 strong bullish.
+  Apply coverage, uncertainty, liquidity, costs.
+- **Two clocks:** A = swing thesis (5/10/20/40 sessions: macro, value, policy, positioning, allocation, multi-week
+  momentum). B = intraday monitor (structure, futures flow, vol, cross-asset, releases) that confirms or invalidates
+  the thesis, it does not reset it.
+- **Midnight issue** 00:00 London with point-in-time inputs; reviews 06:00, 08:00, 12:00, 14:30-15:00, 18:00, 21:00
+  plus event-driven.
+- **Lifecycle:** confirmed / strengthening / weakening / invalidated (exit) / reversed (new thesis); hysteresis.
+- **Output:** global opportunity ranking every midnight; terminal view per asset.
+- **Validation:** Test 1 each engine alone at 1/5/10/20/40 days; Test 2 combination vs momentum alone, macro alone,
+  existing desk bias, equal weight, regularised ensemble, coherence adjustment; Test 3 monitoring vs holding (held to
+  horizon, daily monitoring, event monitoring, bias exits, structural exits, combined). Brier, log loss, calibration,
+  hit vs base rate, net expectancy, Sharpe, drawdown, turnover, costs. Point-in-time, walk-forward, untouched
+  confirmation periods.
+- Owner preferences said later: validate on HISTORY (never "start capturing forward" instead); fit on recent years
+  but confirm on older ones; answers short as Found / Need / Next.
+
+## Checklist (update when a step lands)
+
+| Item | FX | Indices | Metals | Oil/copper |
+|---|---|---|---|---|
+| Test 1 engines alone | done (`plans/SWING_ENGINE_EVIDENCE_MAP.md`) | done: nothing (`cross-asset-swing-test`) | done: dollar 20d → metals (CONTEXT) | done: breakevens, 3m rates (CONTEXT) |
+| Test 2 blend | done: fails (`swing-blend-test2`) | done: fails | done: fails | done: fails |
+| Test 3 monitoring vs hold | not started | not started | not started | not started |
+| Engine 4 structure at swing horizons | not tested | not tested | not tested | not tested |
+| Engine 7 asset-specific | n/a | not tested (no earnings history) | not tested | not tested |
+| Europe/UK indices from midnight | n/a | blocked: no DAX/FTSE futures history here (laptop NT8) | | |
+| CHF, NZD | not tested (no 2y history) | | | |
+| Intraday Clock B reviews | ideas only (laptop M1 study awaiting owner) | | | |
+| Lifecycle states, ranking, terminal | FX engine `js/core/swingBias.js` has enter/exit bands only | | | |
