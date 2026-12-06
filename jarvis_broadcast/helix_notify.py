@@ -116,6 +116,14 @@ def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seco
     return call(base, f'/api/helix/podcast/episode?{q}', data=Path(mp3).read_bytes(), ctype='audio/mpeg', timeout=180, **kw)
 
 
+def published_ids(base: str, **kw) -> set | None:
+    """The ids already on the podcast feed (GET /api/helix/podcast/public/episodes, no auth), or None when the list could not be read."""
+    j = call(base, '/api/helix/podcast/public/episodes', retries=kw.pop('retries', 3), **kw)
+    if not j or not j.get('ok') or not isinstance(j.get('episodes'), list):
+        return None
+    return {e.get('id') for e in j['episodes'] if isinstance(e, dict) and e.get('id')}
+
+
 def special_due(base: str, **kw) -> list:
     j = call(base, '/api/helix/special-due', retries=2, **kw)
     return list(j.get('due') or []) if j and j.get('ok') else []

@@ -51,7 +51,7 @@ import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readR
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
 import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _pxPricing, oandaBase as _pxBase, book as _pxBook, accountInstruments as _pxAccountInstruments } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
-import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -22640,7 +22640,7 @@ const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _co
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
   'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
-app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats() }); });
+app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
 // the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.
 app.get('/api/core/oanda-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreOandaStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
