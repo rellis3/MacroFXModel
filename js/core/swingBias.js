@@ -24,7 +24,7 @@ export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
 export const PAIRS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'EURGBP', 'EURJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'EURNZD',
   'GBPJPY', 'GBPCHF', 'GBPAUD', 'GBPCAD', 'GBPNZD', 'AUDJPY', 'AUDNZD', 'AUDCAD', 'AUDCHF', 'NZDJPY', 'NZDCAD', 'NZDCHF', 'CADJPY', 'CADCHF', 'CHFJPY'];
 
-/** The layers, slow to fast. w = the direction weight PRIOR at a 20-session horizon (frozen; replaced only by weights measured out of sample). */
+/** The layers, slow to fast. w = the direction weight PRIOR (frozen; replaced only by weights measured out of sample). */
 export const LAYERS = [
   { id: 'S', name: 'Structural', clock: 'monthly / quarterly', role: 'sets the direction prior', w: 0.30 },
   { id: 'M', name: 'Monetary', clock: 'daily', role: 'adjusts the prior; carry is also the cost of holding', w: 0.25 },
@@ -48,7 +48,6 @@ export const RULES = {
   riskPct: 0.5,         // risk per position, % of equity
   crowdPct: [10, 90],   // COT percentile at or beyond which a crowd is extreme
   crowdSize: 0.7,       // size multiplier when the position sits WITH an extreme crowd (shocks against an extreme crowd run 1.18x: cot-crowd-tail-asymmetry)
-  horizon: 20,          // sessions: the time stop
   zClip: 2.5,
   strong: 1.0,          // |pair score| at or beyond which the read is STRONG (a label only: the call still needs every gate)
 };
@@ -194,7 +193,7 @@ export function decide(p, ranks, crowdPct, sigmaPct) {
   const stopPct = fin(sigmaPct) ? RULES.stopK * sigmaPct : null;
   return { call, reasons, gates, crowd, sizeMult: call === 'NO VIEW' ? null : sizeMult,
     sigmaDailyPct: r3(sigmaPct), stopPct: r3(stopPct), notionalPctOfEquity: call !== 'NO VIEW' && stopPct ? r2(RULES.riskPct / stopPct * 100 * sizeMult) : null,
-    horizonSessions: RULES.horizon, exit: `close when |score| < ${RULES.exit}, the rank gate fails, price moves ${RULES.stopK} x sigma against, or after ${RULES.horizon} sessions` };
+    exit: `close when the bias flips: |score| falls inside ${RULES.exit} or the rank gate fails (re-checked through the day); or price moves ${RULES.stopK} x the day's sigma against. No time stop: held while the bias holds` };
 }
 
 /** The core store. inputs = { fundamental, cbPricing, taylor, factors, cot, riskState, vol } (envelopes / payloads as their routes serve them). */

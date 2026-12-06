@@ -124,9 +124,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h2 style="margin-top:28px">Exit rules</h2>
 <table class="stack"><thead><tr><th>Rule</th><th>Fires when</th></tr></thead><tbody>
 <tr><td>Invalidation</td><td>Price goes k × forecast daily σ against the trade. Set at entry, never widened.</td></tr>
-<tr><td>Bias fades</td><td>Score falls back inside the exit band. Live FX: enter at ±0.50, exit inside ±0.20 (samples: ±0.25 / ±0.10), so the bias doesn't flip on noise.</td></tr>
+<tr><td>Bias flips</td><td>The main exit, checked through the day, not only at midnight. Score falls back inside the exit band. Live FX: enter at ±0.50, exit inside ±0.20 (samples: ±0.25 / ±0.10), so the bias doesn't flip on noise.</td></tr>
 <tr><td>Rank lost</td><td>FX only: the currency leaves the top or bottom group of the ranking.</td></tr>
-<tr><td>Time stop</td><td>The horizon the weights were measured on runs out (20 sessions).</td></tr>
 <tr><td>Event review</td><td>A tier-1 release or CB decision in this market: recompute the affected layers. Review, not an automatic exit.</td></tr>
 </tbody></table>
 </div>
@@ -137,7 +136,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h2 id="tblTitle">Every input</h2>
 <div class="legend" id="legend"></div>
 <div class="scroll"><table class="stack" id="tbl"></table></div>
-<p class="note">Weights shown are starting priors per 20-session horizon: structural 0.30, monetary 0.25, policy gap 0.20, news 0.15, split equally within each layer and renormalised when an input is missing (live FX: positioning, risk and price carry no direction weight). They are fitted later from held-out rank correlations, shrunk toward equal, with fast layers stripped of what slow layers already say.</p>
+<p class="note">Weights shown are starting priors: structural 0.30, monetary 0.25, policy gap 0.20, news 0.15, split equally within each layer and renormalised when an input is missing (live FX: positioning, risk and price carry no direction weight). They are fitted later from held-out rank correlations, shrunk toward equal, with fast layers stripped of what slow layers already say.</p>
 </section>
 
 <script>
