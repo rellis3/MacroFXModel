@@ -51,7 +51,7 @@ import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readR
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
 import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _pxPricing, oandaBase as _pxBase, book as _pxBook, accountInstruments as _pxAccountInstruments } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
-import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory, sharedWhole as _coreFredShared } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -23392,7 +23392,10 @@ let _macroRegime = { at: 0, history: null, now: null, error: null };
 // FRED's public CSV answers the default "node" user-agent with HTTP 503 (found 2026-11-01: every keyless series failed
 // while curl worked). Send a named user-agent on every fredgraph request.
 const _FRED_CSV_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFXModel/1.0; +fredgraph.csv)' };
-async function _fredCsv(id) {
+// Shared in the core (js/core/fred.js sharedWhole): one CSV pull per series per 15 minutes serves the rates board, regime, wider market and
+// the rest; each caller gets its own copy of the same points.
+function _fredCsv(id) { return _coreFredShared(`csv|${id}`, () => _fredCsvPull(id)); }
+async function _fredCsvPull(id) {
   const r = await _coreFredFetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: _FRED_CSV_HEADERS, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
   const pts = (await r.text()).trim().split('\n').slice(1).map(l => { const [d, v] = l.split(','); return { date: d, value: parseFloat(v) }; }).filter(o => Number.isFinite(o.value));
   // Keep the whole history we just downloaded (it used to be trimmed in memory and lost on every deploy).

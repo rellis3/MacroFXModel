@@ -70,3 +70,13 @@ await ok('shared history: one pull per series serves every window, sliced identi
   } finally { globalThis.fetch = real; _resetHistory(); }
 });
 console.log(`${n} passed`);
+{
+  const { sharedWhole, _resetHistory } = await import('./fred.js');
+  const assert2 = (await import('node:assert/strict')).default;
+  _resetHistory(); let pulls = 0;
+  const pull = async () => { pulls++; return [{ date: '2026-01-01', value: 1 }]; };
+  const [a, b] = await Promise.all([sharedWhole('csv|X', pull), sharedWhole('csv|X', pull)]);
+  assert2.equal(pulls, 1); assert2.deepEqual(a, b); a[0].value = 9; assert2.equal((await sharedWhole('csv|X', pull))[0].value, 1);
+  await assert2.rejects(sharedWhole('csv|E', async () => { throw new Error('x'); })); await assert2.rejects(sharedWhole('csv|E', async () => { throw new Error('y'); }), /y/);
+  _resetHistory(); console.log('sharedWhole: ok');
+}
