@@ -1,6 +1,6 @@
 @echo off
 REM The H.E.L.I.X. PODCAST (audio-first, two voices): run_podcast.bat daily | weekly  (extra arguments pass through, e.g. --force, --no-upload).
-REM   "Helix Podcast Daily"   weekdays 07:50  run_podcast.bat daily    (after the 07:00 video; waits if a recorder is still running)
+REM   (the daily podcast is retired, 2026-12-06: "run_podcast.bat daily --force" still builds one by hand)
 REM   "Helix Podcast Weekly"  Sundays 18:50   run_podcast.bat weekly   (after the 18:00 week ahead)
 REM The release flash needs no task: special_check.py builds it after a release special. Registered by setup_tasks.ps1. No browser: ffmpeg only, light CPU.
 cd /d "%~dp0"
@@ -12,7 +12,7 @@ if exist "%~dp0..\.venv\Scripts\python.exe" set "PY=%~dp0..\.venv\Scripts\python
 if exist "%~dp0.venv\Scripts\python.exe" set "PY=%~dp0.venv\Scripts\python.exe"
 :havepy
 set "KIND=%~1"
-if "%KIND%"=="" set "KIND=daily"
+if "%KIND%"=="" set "KIND=weekly"
 shift
 "%PY%" podcast_build.py --kind %KIND% %1 %2 %3 %4 %5 %6
 exit /b %ERRORLEVEL%

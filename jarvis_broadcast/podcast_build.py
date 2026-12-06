@@ -2,7 +2,7 @@
 each line; this file joins the lines with ffmpeg, puts an original intro sting, chapter stingers and a quiet ducked pad under them, normalises to -16 LUFS / -1 dBTP,
 writes an MP3 with ID3 chapters and uploads it to the private feed (helix_notify.upload_podcast; the server sends the Telegram note).
 
-  python podcast_build.py --kind daily                  weekdays 07:50 ("Helix Podcast Daily", run_podcast.bat daily): after the 07:00 video, never alongside a recording
+  python podcast_build.py --kind daily --force          RETIRED as a scheduled run (owner 2026-12-06: the podcast is weekly plus release flashes); by hand only
   python podcast_build.py --kind weekly                 Sundays 18:50 ("Helix Podcast Weekly", run_podcast.bat weekly): after the 18:00 week ahead
   python podcast_build.py --kind flash --release-key K --release-ms MS --release-ccy USD --release-name "Non-farm payrolls"   (special_check.py, after a release special)
   python podcast_build.py --kind daily --dry-run        a REAL fact pack from the live public site, the TEMPLATE dialogue (no model call), the first 3 lines voiced with the
