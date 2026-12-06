@@ -2635,7 +2635,7 @@ information as each other: each works alone and neither adds once the other is p
 each market's own vol state: it adds nothing to the full model, so it is dropped from the forward scorer.
 Live layer: forecaster inputs + the level group (the simpler of the two equivalent groups).
 
-## §33 Brief: are the round 2 passes big enough to use, and do they hold on markets we never looked at? (written 2026-12-06, awaiting go)
+## §33 Brief: are the round 2 passes big enough to use, and do they hold on markets we never looked at? (written 2026-12-06; owner go 2026-12-06)
 
 **Why.** P2b (burst chance, forecaster inputs + level) and D2c (vol peaks within 30 min) passed on the core 4, but (a) a
 2-5% log-loss gain says nothing about whether the odds move enough to act on, and (b) we picked them after looking at the
@@ -2659,3 +2659,85 @@ Same specs, refitted walk-forward per market (the spec is frozen, not the coeffi
   selection, and the layer is withdrawn from the forward plan.
 
 **Cost.** A few hours, below-normal priority, local data only (no paid APIs). No live calcs or exports touched.
+
+### §33 outcome (run 2026-12-06, owner go "Go on §33 as written"). Exploratory; walk-forward 2020-10 → 2026-12-01
+
+Script `scripts/vol-term-structure/r33_replicate.py`; tables `tables/r33_partA_<I>.json`, `r33_partB_<I>.json`, `r33_holm.json`.
+Core-4 inputs are the §31 caches (to 2026-12-01; the stale cut-at-August copies are kept in `data/pre_unlock_2026-08-20/`).
+Check: the full P2b model reproduces §31 (EURUSD +1.885 vs +1.89; NQ +4.52 vs +4.5), and D2c k30 is identical (EURUSD +0.792).
+
+**Part A: in trading terms (core 4).** "Top tenth" = the honest one: the threshold is the 90th percentile of the model's own
+calibration-window predictions, so it is known before the test block.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| P2b slim layer lift (full model) | +1.78 (+1.89) | +2.66 (+2.74) | +1.75 (+2.00) | +4.46 (+4.52) |
+| slim keeps % of full | 92 | 107 | 90 | 106 |
+| burst base rate | 6.25% | 6.19% | 5.84% | 5.33% |
+| top tenth: base model → slim layer | 10.6 → **11.5%** (1.83×) | 9.3 → **12.6%** (2.03×) | 10.6 → **11.0%** (1.88×) | 8.4 → **11.7%** (2.20×) |
+| bottom tenth: base model → slim layer | 4.3 → **1.7%** | 3.7 → **2.3%** | 2.7 → **1.6%** | 3.2 → **1.1%** |
+| D2c peak rate, base (rising-vol moments) | 63.2% | 64.3% | 63.7% | 62.1% |
+| D2c top tenth (with curvature) | **93.3%** (+30 pp) | **93.7%** (+29) | **90.1%** (+26) | **88.8%** (+27) |
+| top decile: speed only → + curvature | 92.9 → 93.2 | 92.8 → 93.3 | 89.2 → 89.8 | 88.7 → 89.0 |
+
+**Holm across round 2's 8 tests** (α 0.05; per-test p = the k-th smallest market p, k = markets the rule needs):
+P2b p < 0.0001 (threshold 0.0063) **survives**; D2c p < 0.0001 (0.0071) **survives**; P2d p = 0.003 (0.0083) survives on a
+normal approximation that favours it (it is already dropped as redundant, §32); P2a 0.28, P2c 0.23, D2a 0.29, D2b 0.71, D2d 0.83 do not.
+
+**Part B: replication on 8 markets never used in any selection** (A1-A3 built for each with the same code; nothing tuned).
+
+| Market | P2b slim lift [95%], halves | top tenth (× base) | D2c share of blocks > 0, k15 / k30 / k60 | D2c top tenth vs base |
+|---|---|---|---|---|
+| USDJPY | +1.02 [0.16, 1.88], 0.3 / 1.8 **pass** | 10.6% (2.02×) | 100 / 100 / 92 **pass** | 92.5 vs 65.9 |
+| AUDUSD | +2.33 [1.63, 3.04] **pass** | 12.9% (2.10×) | 100 / 100 / 92 **pass** | 92.7 vs 64.8 |
+| USDCAD | +1.86 [1.20, 2.50] **pass** | 12.4% (2.02×) | 100 / 100 / 92 **pass** | 92.1 vs 61.1 |
+| EURGBP | +3.12 [2.22, 4.01] **pass** | 13.1% (1.96×) | 100 / 100 / 100 **pass** | 94.1 vs 64.0 |
+| GBPJPY | +3.14 [2.12, 4.17] **pass** | 10.7% (2.10×) | 100 / 100 / 100 **pass** | 92.1 vs 65.4 |
+| SPX500 | +4.19 [3.25, 5.13] **pass** | 11.1% (2.25×) | 100 / 100 / 100 **pass** | 87.3 vs 61.2 |
+| DE30 | +3.49 [2.54, 4.42] **pass** | 10.5% (2.11×) | 100 / 100 / **77** fail | 91.5 vs 65.9 |
+| UK100 | +4.88 [3.78, 5.96] **pass** | 11.3% (2.24×) | 100 / 100 / 92 **pass** | 92.7 vs 65.0 |
+
+**Verdict: replication confirmed for both.** P2b slim 8 of 8; D2c 7 of 8 (DE30 fails only at k = 60, 10 of 13 blocks).
+
+**Reading (ours).**
+1. The burst-chance layer is real and general: it holds on every unseen market, FX and indices, with the same 4+2 inputs.
+   It is **stronger as a "nothing coming" read than as a "something coming" read.** At the top it moves the burst rate from
+   the base model's 7-11% to 10.5-13% (≈2× the raw base rate; 2× met on 9 of 12 markets, missed narrowly on EURUSD 1.83,
+   GOLD 1.88, EURGBP 1.96). At the bottom it cuts the rate to 0.6-2.3%, against 1.9-4.4% for the base model: quiet windows are
+   called with about half the false alarms. Use: stand aside / widen patience in the bottom tenth; treat the top tenth as
+   "watch", not a trigger.
+2. The peak model is usable on its own terms: in rising-vol moments the top tenth peaks within 30 min 87-94% of the time
+   against 61-66% base (+23 to +30 pp, all 12 markets). But almost all of that comes from speed and the recent activity
+   profile; **curvature itself moves the top decile by only +0.0 to +0.7 pp**. C.OG's second derivative is a consistent,
+   small refinement of the "vol is peaking" flag, not the source of it.
+3. The slim P2b layer (level + forecaster) matches or beats the full model (90-107% of its gain), so the live layer stays slim.
+
+**Data notes.** `calendar_events.csv` holds USD / EUR / GBP only, so JPY, AUD and CAD releases are absent for USDJPY,
+AUDUSD, USDCAD and GBPJPY (their A2 adjustment is less flat: AUDUSD 1.69, USDCAD 1.70 trimmed max/min vs EURUSD 1.41). A
+missing release weakens the base, so on those four part of the layer's gain could be release timing that the forecaster's
+time-of-day profile already carries; the four markets with full calendar cover (EURGBP, SPX500, DE30, UK100) pass as strongly,
+so this does not carry the result. SPX500
+uses the NQ US-closure list in A2 (`a2_seasonal.py`). DE30 and UK100 A2 flatness reads "inf" because those CFDs do not trade
+00:00-01:00 London (zero buckets), outside the 07:00-20:00 scoring window. SPX500 was a P2d leader in §31-32 (as an input,
+never as a target); the owner kept it in the replication set.
+
+**Next.** §34 below (feed refresh), then the Jul-Dec 2026 time holdout for P2b.
+
+## §34 Brief: refresh the stale feeds the vol layer needs (written 2026-12-06, awaiting go)
+
+**Why.** The time holdout (Jul-Dec 2026) and any live use need inputs past their current ends. Nothing is scored here; this is
+data plumbing, so the check is "same numbers on the overlap", not a pass rule.
+
+| Feed | Now ends | Used by | Refresh |
+|---|---|---|---|
+| Release calendar | `calendar_events.csv` 2026-07-02 | P2b base (release in window), A2 release factor, B1 | Join the Nasdaq continuation `calendar_events_nasdaq.csv` (2026-07-03 → 2026-12-14, refreshed twice a week by CI). It uses other event names and keyword impact, so build a mapping to the A2 classes (fomc, nfp, us_cpi, cb_local, major, moderate) and check it on an overlap: fetch Nasdaq for Jan-Jun 2026 and compare minute-by-minute with the old file. Pass: ≥ 95% of old Major/Moderate USD/EUR/GBP release minutes found, class agreement ≥ 90%. |
+| Cboe VXN / GVZ / VIX | 2026-10-20 | IV1, D2d | `python scripts/data/fetch_cboe_vol_indices.py` (free, no key, never shrinks a file) |
+| CME iv30 (EURUSD etc.) | `iv_daily_*.parquet` 2026-09-04 | IV1 (EURUSD) | Rebuild from R2 `OI Data/*.csv` with `oi_research_book/scripts/01_build_daily_dataset.py` (read-only R2 fetch); if the R2 capture also stops in Sep, bridge with the QuikStrike `iv_term_daily.csv` archive (to 2026-12-03) and check the two agree on their overlap (Jul 30 → Sep 4) before splicing. |
+| NT8 futures M1 | 2026-11-19 | futures level work | Owner export from NinjaTrader (cannot be done from here) |
+| Weekly refresh tool | not built | all | One script `scripts/vol-term-structure/refresh_feeds.py` running the three above plus the M1 top-up (`extend_m1_cache.py`), writing a dated freshness table. |
+
+**Outcomes.** All overlaps agree → calendar extended to 2026-12-01 for research, and §35 (the P2b time holdout on
+Jul-Dec 2026, frozen spec and coefficients from data ≤ 2026-07-02) can run. Overlap check fails → keep the old calendar and run
+the holdout with the release input dropped from base and layer alike (both sides lose it equally).
+
+**Cost.** About 1 h, below-normal priority, free sources only; nothing written to R2 or production stores.

@@ -33,7 +33,7 @@ for d in (OUT, DATA, TABLES, CHARTS):
 class _Instruments(dict):
     """the four CFDs; futures names (book section 28, U1 futures) resolve by lookup but are not iterated by default."""
     def __missing__(self, k):
-        return FUTURES[k]
+        return FUTURES[k] if k in FUTURES else REPL[k]
 
 
 INSTRUMENTS = _Instruments({          # name -> (file key, currencies whose Major releases count)
@@ -44,6 +44,11 @@ INSTRUMENTS = _Instruments({          # name -> (file key, currencies whose Majo
 })
 # NT8 continuous futures (unadjusted; rolls fall on Sunday evenings, outside the 00:00-22:00 London weekday grid)
 FUTURES = {"NQ_F": ("nt8:NQ", ("USD",)), "GOLD_F": ("nt8:GC", ("USD",)), "EURUSD_F": ("nt8:6E", ("USD", "EUR"))}
+# Book section 33 replication markets (never used in any selection). Resolved by lookup, not iterated by default.
+# calendar_events.csv holds USD / EUR / GBP only, so JPY / AUD / CAD releases are absent (same file as the core 4).
+REPL = {"USDJPY": ("usdjpy", ("USD",)), "AUDUSD": ("audusd", ("USD",)), "USDCAD": ("usdcad", ("USD",)),
+        "EURGBP": ("eurgbp", ("EUR", "GBP")), "GBPJPY": ("gbpjpy", ("GBP",)), "SPX500": ("spx500", ("USD",)),
+        "DE30": ("de30", ("EUR",)), "UK100": ("uk100", ("GBP",))}
 FUT_CFD = {"NQ_F": "NQ", "GOLD_F": "GOLD", "EURUSD_F": "EURUSD"}
 MAIN = Path(os.environ.get("MFX_MAIN", r"c:/Users/relli/OneDrive/Documents/Programming/Trading/v2 trading model/MacroFXModel"))
 WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2016 data is warm-up only

@@ -93,7 +93,9 @@
       <div class="step"><b>3. His residual rule: US index calm-day fix (R3)</b><span class="chip c-fail">fail: no layer</span></div>
       <div class="step"><b>4b. Today's error updates the lines (FE1) / jump split (J1) / second derivative (M4b) / implied vol (IV1)</b><span class="chip c-done">done: FE1 + IV1 pass, J1 NQ only, M4b fail</span></div>
       <div class="step"><b>Round 2: pre-positioning (P2) and the second derivative (D2)</b><span class="chip c-done">done: P2b + D2c pass; SPX500 lead redundant (&sect;32)</span></div>
-      <div class="step"><b>5. Holdout: score the frozen layers on Jul&ndash;Dec 2026</b> (data P2b never saw; needs the release calendar past 2 Jul or that input dropped)<span class="chip c-wait">next, brief</span></div>
+      <div class="step"><b>&sect;33: round 2 passes in trading terms + replication on 8 unseen markets</b><span class="chip c-done">done: P2b 8/8, D2c 7/8; both survive Holm</span></div>
+      <div class="step"><b>&sect;34: refresh the stale feeds</b> (release calendar past July, Cboe, CME iv30, refresh tool)<span class="chip c-wait">next, brief written</span></div>
+      <div class="step"><b>5. Holdout: score the frozen layers on Jul&ndash;Dec 2026</b> (data P2b never saw; needs the release calendar past 2 Jul or that input dropped)<span class="chip c-wait">after &sect;34</span></div>
       <div class="step"><b>6. Backfill the layers' daily log from 2020 and run them live as a shadow</b> (plumbing check, not the verdict)<span class="chip c-wait">after 5</span></div>
       <div class="step"><b>7. Configuration: "positive returns without a direction"</b> using the layers that passed (size odds, resolve vs fizzle, FE1 from 14:00, IV1, burst chance, vol-peak flag)<span class="chip c-wait">after 6</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
@@ -429,6 +431,27 @@
       </tbody></table></div>
     <div class="p" style="margin-top:6px"><b>What it says.</b> C.OG's pre-positioning exists as a <b>raised chance</b>, not a trigger: the vol state lifts the odds of a burst starting 15-120 min ahead on all four markets, and US equity vol leads EURUSD by 15-60 min. The second derivative works for one job: telling a vol burst is <b>about to peak</b> (for exits and standing aside), not for forecasting the level of vol. Gains are modest (2-5% log-loss); both go to the forward check.</div>
     <div class="p" style="margin-top:6px"><b>What drives it (ablation, book &sect;32).</b> Most of the burst chance comes from the forecaster's own expected change over the next hour (alone +1.4 to +3.8%; the only input nothing else can replace, on all 4). The vol level and the gaps carry the same information as each other. Compression ("quiet before the storm") adds almost nothing. The SPX500 lead adds nothing once each market's own vol state is known, so it is dropped. The forward layer is: forecaster inputs + vol level.</div>
+  </div>
+
+  <div class="card" id="s33" style="border-color:var(--blue)">
+    <h2>&sect;33: are the round 2 passes usable, and do they hold on markets we never looked at? <span class="chip c-explo">run 6 Dec: exploratory</span></h2>
+    <div class="p">Rules fixed before the run (book &sect;33). Same specs, refitted walk-forward per market, nothing tuned. 2020-10 &rarr; 1 Dec 2026.</div>
+    <div class="p" style="margin-top:6px"><b>Replication on 8 unseen markets.</b> Pass needs 6 of 8.</div>
+    <div class="tw"><table>
+      <thead><tr><th>Market</th><th>Burst chance (P2b slim)</th><th>Top tenth vs base</th><th>Vol peak (D2c) blocks &gt; 0, k15/30/60</th></tr></thead>
+      <tbody>
+        <tr><td>USDJPY</td><td><span class="chip c-done">pass</span> +1.0%</td><td>10.6% vs 5.2%</td><td><span class="chip c-done">pass</span> 100 / 100 / 92%</td></tr>
+        <tr><td>AUDUSD</td><td><span class="chip c-done">pass</span> +2.3%</td><td>12.9% vs 6.1%</td><td><span class="chip c-done">pass</span> 100 / 100 / 92%</td></tr>
+        <tr><td>USDCAD</td><td><span class="chip c-done">pass</span> +1.9%</td><td>12.4% vs 6.2%</td><td><span class="chip c-done">pass</span> 100 / 100 / 92%</td></tr>
+        <tr><td>EURGBP</td><td><span class="chip c-done">pass</span> +3.1%</td><td>13.1% vs 6.7%</td><td><span class="chip c-done">pass</span> 100 / 100 / 100%</td></tr>
+        <tr><td>GBPJPY</td><td><span class="chip c-done">pass</span> +3.1%</td><td>10.7% vs 5.1%</td><td><span class="chip c-done">pass</span> 100 / 100 / 100%</td></tr>
+        <tr><td>SPX500</td><td><span class="chip c-done">pass</span> +4.2%</td><td>11.1% vs 4.9%</td><td><span class="chip c-done">pass</span> 100 / 100 / 100%</td></tr>
+        <tr><td>DE30</td><td><span class="chip c-done">pass</span> +3.5%</td><td>10.5% vs 5.0%</td><td><span class="chip c-fail">fail at k60</span> 100 / 100 / 77%</td></tr>
+        <tr><td>UK100</td><td><span class="chip c-done">pass</span> +4.9%</td><td>11.3% vs 5.0%</td><td><span class="chip c-done">pass</span> 100 / 100 / 92%</td></tr>
+      </tbody></table></div>
+    <div class="p" style="margin-top:6px"><b>In trading terms (core 4).</b> Burst chance: the top tenth bursts 11.0-12.6% of the time vs a 5.3-6.3% base (1.8-2.2&times;), but time of day + releases + forecast size already get 8-11% there. The layer's clearest work is the <b>quiet end</b>: its bottom tenth bursts 1.1-2.3% vs 2.7-4.3% for the base model. Vol peak: in rising-vol moments the top tenth peaks within 30 min 89-94% of the time vs 62-64%, but that comes mostly from speed and the recent activity profile; curvature adds only +0.0 to +0.7 pp at the top.</div>
+    <div class="p" style="margin-top:6px"><b>Multiple testing.</b> Holm over round 2's 8 tests: P2b and D2c survive (p &lt; 0.0001 each); P2a, P2c, D2a, D2b, D2d do not. The slim burst layer (level + forecaster) keeps 90-107% of the full model's gain.</div>
+    <div class="p" style="margin-top:6px"><b>What it says.</b> Both layers are real and general, FX and indices alike. Use burst chance mainly as <b>"nothing coming, be patient"</b> (bottom tenth) and as "watch" at the top, never as a trigger. Use the vol-peak flag as a "move probably done" input; C.OG's second derivative is a small refinement inside it. Caveat: the release calendar has USD/EUR/GBP only, so JPY/AUD/CAD releases are missing for 4 of the 8 (they passed anyway, as did the 4 with full cover).</div>
   </div>
 
   <div class="card" id="five" style="border-color:var(--blue)">

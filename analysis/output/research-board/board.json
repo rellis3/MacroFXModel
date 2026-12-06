@@ -2364,8 +2364,8 @@
   {
    "id": "vts-repl",
    "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "pass: P2b 8/8, D2c 7/8; Holm survives",
    "title": "Round 2 passes in trading terms (deciles, Holm) + replication on 8 unseen markets",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "P2b and D2c gains are 2-5% log-loss and were picked after seeing the core 4; D2c used every date, so other markets are the honest holdout.",
@@ -2374,8 +2374,8 @@
     "A: deciles of burst chance / peak chance vs base; slim P2b layer; Holm over round 2",
     "B: A1-A3 build + P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY, SPX500, DE30, UK100; pass >= 6 of 8"
    ],
-   "outcome": "",
-   "next": "Owner go",
+   "outcome": "Replication on 8 unseen markets: P2b slim passes 8/8 (+1.0 to +4.9% log-loss), D2c 7/8 (DE30 fails at k60 only). Holm over round 2: P2b and D2c survive (p<0.0001). Trading terms: burst top tenth 1.8-2.2x base (2x met on 9 of 12) but base model already gets 7-11%; clearest use is the bottom tenth (1-2% vs 2-4% for base) = stand aside. Peak top tenth 87-94% vs 61-66% base, mostly speed + recent activity; curvature adds +0-0.7 pp. Slim layer keeps 90-107% of full.",
+   "next": "Feed refresh (book §34, brief written), then the P2b time holdout Jul-Dec 2026.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2387,6 +2387,40 @@
     [
      "2026-12-06",
      "Brief written (book §33)."
+    ],
+    [
+     "2026-12-06",
+     "Owner go; run (r33_replicate.py); verdict and pages updated."
+    ]
+   ]
+  },
+  {
+   "id": "vts-feeds",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": "",
+   "title": "Refresh the stale feeds (release calendar past July, Cboe, CME iv30, weekly tool)",
+   "theory": "C.OG 29 Nov (M7 / M4)",
+   "why": "The Jul-Dec 2026 holdout and live use need inputs past 2 Jul (calendar), 20 Oct (Cboe), 4 Sep (iv30).",
+   "objective": "Unblock the P2b time holdout and live shadow",
+   "steps": [
+    "Map Nasdaq calendar to A2 classes; check overlap Jan-Jun 2026",
+    "Cboe fetch",
+    "iv30 rebuild or QuikStrike bridge",
+    "refresh_feeds.py"
+   ],
+   "outcome": "",
+   "next": "Owner go",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-repl"
+   ],
+   "log": [
+    [
+     "2026-12-06",
+     "Brief written (book §34)."
     ]
    ]
   }

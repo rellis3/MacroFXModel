@@ -29,14 +29,14 @@ base and must beat it out of sample. The live export is never touched; layers st
 | Resolve vs fizzle (B1) | whether a touch runs further, not which way | pass |
 | Intraday update from 14:00 (FE1) | today's error so far shrinks day-range error 7-25% | pass from 14:00 only |
 | Implied vol (IV1) | VXN / GVZ / CME iv30 add +10-17 pp at 1-2 weeks | pass, but feeds are stale |
-| Burst chance 15-120 min ahead (P2b, §31-32) | vol state lifts the odds of a burst; carried by the forecaster's expected-change inputs + level | pass 4/4, but small (+2-5% log-loss) |
-| Vol peak within 30 min (D2c, §31) | second derivative tells a rising burst is about to peak | pass 4/4 at every window, small (+0.4-1.2%) |
+| Burst chance 15-120 min ahead (P2b, §31-32) | vol state lifts the odds of a burst; carried by the forecaster's expected-change inputs + level | pass 4/4 + **replicated 8/8 unseen markets** (§33); Holm survives; best as a quiet-window read (bottom tenth 1-2% vs 2-4%) |
+| Vol peak within 30 min (D2c, §31) | second derivative tells a rising burst is about to peak | pass 4/4 + **replicated 7/8** (§33, DE30 k60 fails); Holm survives; top tenth peaks ~90% vs ~63%, mostly speed, curvature +0-0.7 pp |
 
 ## Where tests are weak and need more focus
 
-1. **Gains are small and not yet in trading terms.** P2b and D2c pass on log-loss, but nobody has shown how far the odds
+1. **(Answered §33)** **Gains are small and not yet in trading terms.** P2b and D2c pass on log-loss, but nobody has shown how far the odds
    move (top-decile burst rate vs the ~6% base; peak rate vs ~63%). Until that exists we do not know if they are usable.
-2. **Selection bias.** Round 2's winners were picked after seeing the core 4's whole history. D2c used every date, so
+2. **(Answered §33: replicated on 8 unseen markets, Holm over round 2)** **Selection bias.** Round 2's winners were picked after seeing the core 4's whole history. D2c used every date, so
    no unseen period is left. The honest holdout is **other markets** (about 30 CFDs have M1 + QLIKE lines + forecast
    histories). No multiple-testing correction across round 2's 8 tests yet.
 3. **No time holdout for P2b.** Its release input stops at the calendar end (2026-07-02), so Jul-Dec 2026 is unseen
@@ -57,10 +57,10 @@ base and must beat it out of sample. The live export is never touched; layers st
 
 ## What to test next, in order
 
-1. **§33 (brief written, awaiting the owner's go):** A) deciles of burst chance and peak chance vs base, the slim P2b
+1. **§33 done 2026-12-06 (P2b 8/8, D2c 7/8):** A) deciles of burst chance and peak chance vs base, the slim P2b
    layer, Holm over round 2; B) build A1-A3 and rerun P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY,
    SPX500, DE30, UK100. Pass >= 6 of 8; <= 3 of 8 withdraws the layer.
-2. **Feed refresh:** release calendar past July, Cboe, CME iv30 (read-only, no paid APIs without asking).
+2. **Feed refresh (book §34, brief written, awaiting go):** release calendar past July, Cboe, CME iv30 (read-only, no paid APIs without asking).
 3. **Time holdout** Jul-Dec 2026 for P2b.
 4. **D2c as an exit rule** (vs fixed-time exit), on top of a simple size-based entry.
 5. **Configuration stage:** "positive returns without a direction" using only layers that passed 1-4.
@@ -85,4 +85,4 @@ ll_rows, features), `l1_horizons.py` (expected change), `u1_levels.py` (QLIKE le
 `a2_seasonal.py` / `a3_state_vars.py` (the per-market build), `b1_resolution.py`, `b2_lead.py`, `p2_hazard.py`,
 `p2_cross.py`, `p2_ablation.py`, `d2_curvature.py`, `d2_implied.py`, `iv1_implied.py`, `fe1_live_update.py`.
 Run with `VTS_LINES=qlike`. Tables: `analysis/output/vol-term-structure-surface/tables/`; caches in `.../data/`
-(gitignored). To add a market, extend `INSTRUMENTS` in `common.py` (file key + release currencies) and run A1-A3.
+(gitignored). §33's 8 markets are in `REPL` in `common.py` (caches built; `r33_replicate.py`). To add a core market, extend `INSTRUMENTS` in `common.py` (file key + release currencies) and run A1-A3.

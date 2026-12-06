@@ -1,0 +1,116 @@
+{
+ "alpha": 0.05,
+ "tests": [
+  {
+   "test": "P2a",
+   "market_p": {
+    "EURUSD": 0.442981,
+    "GBPUSD": 0.282893,
+    "GOLD": 0.370573,
+    "NQ": 0.027926
+   },
+   "needs": 2,
+   "p_test": 0.2828933937658933,
+   "how": "normal approx from the saved interval, best signal x window per market (favours P2a)",
+   "holm_threshold": 0.0125,
+   "holm_reject": false
+  },
+  {
+   "test": "P2b",
+   "market_p": {
+    "EURUSD": 5e-05,
+    "GBPUSD": 5e-05,
+    "GOLD": 5e-05,
+    "NQ": 5e-05
+   },
+   "needs": 2,
+   "p_test": 5e-05,
+   "how": "day bootstrap, 20,000 draws, full model +15..+60",
+   "holm_threshold": 0.00625,
+   "holm_reject": true
+  },
+  {
+   "test": "P2c",
+   "market_p": {
+    "EURUSD": 0.23377,
+    "GBPUSD": 0.41654,
+    "GOLD": 0.039742,
+    "NQ": 0.693886
+   },
+   "needs": 2,
+   "p_test": 0.23377029440998742,
+   "how": "normal approx from the saved interval, best window per market (favours P2c)",
+   "holm_threshold": 0.01,
+   "holm_reject": false
+  },
+  {
+   "test": "P2d",
+   "market_p": {
+    "EURUSD": 0.001709,
+    "GBPUSD": 0.151929,
+    "GOLD": 0.03254,
+    "NQ": 0.003237
+   },
+   "needs": 2,
+   "p_test": 0.003237395044988242,
+   "how": "normal approx from the saved interval, best leader per follower (favours P2d)",
+   "holm_threshold": 0.00833,
+   "holm_reject": true
+  },
+  {
+   "test": "D2a",
+   "market_p": {
+    "EURUSD": 0.290527,
+    "GBPUSD": 0.290527,
+    "GOLD": 0.953857,
+    "NQ": 0.290527
+   },
+   "needs": 3,
+   "p_test": 0.29052734375,
+   "how": "exact sign test on blocks, largest over k (rule needs every k)",
+   "holm_threshold": 0.01667,
+   "holm_reject": false
+  },
+  {
+   "test": "D2b",
+   "market_p": {
+    "EURUSD": 0.709473,
+    "GBPUSD": 0.133423,
+    "GOLD": 0.5,
+    "NQ": 0.709473
+   },
+   "needs": 3,
+   "p_test": 0.70947265625,
+   "how": "exact sign test on blocks, largest over k (rule needs every k)",
+   "holm_threshold": 0.025,
+   "holm_reject": false
+  },
+  {
+   "test": "D2c",
+   "market_p": {
+    "EURUSD": 5e-05,
+    "GBPUSD": 5e-05,
+    "GOLD": 5e-05,
+    "NQ": 5e-05
+   },
+   "needs": 3,
+   "p_test": 5e-05,
+   "how": "day bootstrap, 20,000 draws, largest over k = 15/30/60 (rule needs every k)",
+   "holm_threshold": 0.00714,
+   "holm_reject": true
+  },
+  {
+   "test": "D2d",
+   "market_p": {
+    "NQ": 0.612793,
+    "GOLD": 0.980713,
+    "EURUSD": 0.828125
+   },
+   "needs": 2,
+   "p_test": 0.828125,
+   "how": "exact sign test on blocks, largest over k, best horizon",
+   "holm_threshold": 0.05,
+   "holm_reject": false
+  }
+ ]
+}

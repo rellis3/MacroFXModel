@@ -82,7 +82,8 @@
       <p>Expected change in vol over the next 15 min, 1 h, 4 h: London open, data releases, NY open.</p>
       <div class="k">Decide</div>
       <p>Watch closely in the windows where vol is due to rise; stay patient in the quiet ones. <b>New 6 Dec:</b> the chance a vol burst starts in the next 15-120 min, mostly from the forecaster's own expected change for the next hour (all four markets). A US-equity lead adds nothing beyond it.</p>
-      <span class="chip c-done">Built: expected change 5 min-4 h + burst chance (P2b)</span>
+      <p><b>Checked 6 Dec (&sect;33):</b> holds on 8 of 8 markets never used to pick it. Its best use is the quiet end: in its lowest tenth a burst starts about half as often as time of day alone says, so that is when to stand aside. Its top tenth (about 2&times; the usual burst rate) means "watch", not "enter".</p>
+      <span class="chip c-done">Built: expected change 5 min-4 h + burst chance (P2b, replicated 8/8)</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">3</span><div><h3>Price approaches a line</h3><div class="when">The key moment</div></div></div>
@@ -109,7 +110,8 @@
       <div class="q">Is the move still alive?</div>
       <ul><li>Expected vol dropping → the move is probably done: take profit or tighten</li><li>Still rising → give it room</li><li>A vol jump against you → get out, don't hope</li></ul>
       <p><b>New 6 Dec:</b> C.OG's second derivative (how fast vol's speed is changing) tells when a rising vol burst will <b>peak within 30 min</b>, on all four markets at every window tested. That is the "move is probably done" signal.</p>
-      <span class="chip c-part">First input found: vol-peak flag (D2c)</span>
+      <p><b>Checked 6 Dec (&sect;33):</b> holds on 7 of 8 unseen markets. In its top tenth a rising burst peaks within 30 min about 90% of the time vs about 63% normally; most of that comes from vol speed and the last 5-15 min, and the second derivative adds a small, steady extra.</p>
+      <span class="chip c-part">Input found: vol-peak flag (D2c, replicated 7/8)</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">6</span><div><h3>Feedback</h3><div class="when">After the close</div></div></div>
@@ -129,10 +131,10 @@
     <table>
       <tr><th>Step</th><th>Status</th><th>Next</th></tr>
       <tr><td>1 Set the stage</td><td>Daily QLIKE lines; regime sets size; implied vol adds at 1-2 weeks</td><td>Holdout Jul-Dec 2026, then live shadow</td></tr>
-      <tr><td>2 When the day wakes up</td><td>Expected change 5 min-4 h; burst chance 15-120 min ahead (6 Dec)</td><td>Holdout, then live shadow</td></tr>
+      <tr><td>2 When the day wakes up</td><td>Expected change 5 min-4 h; burst chance 15-120 min ahead (replicated 8/8 markets)</td><td>Feed refresh, holdout Jul-Dec, then live shadow</td></tr>
       <tr><td>3 At the line</td><td>Line odds page: big move and resolve/fizzle odds at every QLIKE level</td><td>Add burst chance to the odds panel</td></tr>
       <tr><td>4 Direction</td><td>None reliable from vol; engine lean shown on the line odds page (on/off)</td><td>Watch Proj H/L gold/EURUSD forward</td></tr>
-      <tr><td>5 Manage</td><td>Vol-peak flag passes (D2c, 6 Dec)</td><td>Holdout; then test it as an exit rule</td></tr>
+      <tr><td>5 Manage</td><td>Vol-peak flag (D2c, replicated 7/8 markets)</td><td>Test it as an exit rule vs a fixed exit</td></tr>
       <tr><td>6 Feedback</td><td>Daily rebuild + intraday update from 14:00 (FE1)</td><td>Configuration stage: "positive returns without a direction"</td></tr>
     </table>
   </div>

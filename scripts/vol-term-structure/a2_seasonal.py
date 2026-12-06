@@ -242,7 +242,7 @@ def run(name):
     utc0 = z["utc0"]
     zd = z["dates"]
     dropped = []
-    if RUN >= 3 and name == "NQ":
+    if RUN >= 3 and name in ("NQ", "SPX500"):          # US full closures (SPX500 added, book section 33)
         keep_s = ~np.isin(zd, NQ_CLOSED)
         dropped = [str(d) for d in zd[~keep_s]]
         r, present, dates, utc0, zd = r[keep_s], present[keep_s], dates[keep_s], utc0[keep_s], zd[keep_s]
