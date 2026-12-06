@@ -5600,6 +5600,20 @@ export const DESK_EVIDENCE = [
     result: "NULL: net -0.041 [-0.129, +0.042], 35,208 calls, both halves negative, 2008 -0.43.",
     use: "Do not use the 2y yield gap level as the swing bias's 20-day side.",
   },
+  {
+    id: 'daily-driver-horizon-map', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/DAILY_DRIVER_HORIZON_MAP_PREREG.md', also: ['analysis/output/daily-driver-horizon-map/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "Yesterday's 1-day or 5-day move in a daily driver (credit via HYG/LQD, S&P, VIX, oil, DXY, real yields, breakevens, Fed net liquidity, SOFR-bill funding) calls FX direction 1, 3 or 5 days from a London-midnight entry (fit 2020-22, scored 2023-26)",
+    result: "UNDERPOWERED: 0 of 60 cells pass Holm. Risk drivers at 1 day had IS +0.11 to +0.18 (2020-22) and OOS -0.015 to +0.049. USD drivers (5 pairs) nothing; 5-day breakevens and net liquidity ran the wrong way OOS. Momentum -0.05 to -0.07. Placebo means within 0.006.",
+    use: "No daily cross-market driver is an entry trigger for the midnight bias. Do not follow yesterday's credit/equity move for a 1-day trade.",
+  },
+  {
+    id: 'daily-driver-horizon-map-VIX', domain: 'macro', verdict: 'context', date: '2026-12-06', doc: 'forge/DAILY_DRIVER_HORIZON_MAP_PREREG.md', also: ['analysis/output/daily-driver-horizon-map/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "When VIX has risen over 5 days (abs z >= 1), taking the risk-off side (long JPY and USD, short AUD, CAD, GBP) from midnight and holding 5 days makes money after costs",
+    result: "CONTEXT: OOS 2023-26 net +0.129 [+0.019, +0.252], p 0.005, all 5 gates, fails Holm over 60 (bar 0.00083). Every year positive (2023 +0.07 to 2024 +0.18), 11/14 pairs, JPY crosses carry it. Opposite side -0.156.",
+    use: "Note only. Candidate for a 2005-19 confirm under its own prereg before any shadow use as a risk-off entry filter.",
+  },
 ];
 
 // The Theory Lab is the shareable zone; the ledger is written for the desk. Strip what
@@ -5668,6 +5682,8 @@ const POWER = {
   'macro-input-horizon-map-confirm-F5-h3': { n: '1,566 days 2005-07 to 2015-12, 20-day blocks', note: 'MDE 0.08 vs observed +0.085 (CI excludes 0)' },
   'macro-input-horizon-map-confirm-L-h10': { n: '2,725 days, 20-day blocks', note: 'MDE 0.10' },
   'macro-input-horizon-map-confirm-L-h20': { n: '2,715 days, 20-day blocks', note: 'MDE 0.12' },
+  'daily-driver-horizon-map': { n: 'about 900 OOS days (2023-01 to 2026-08-21), 5-14 pairs per driver, blocks of 20 days, 60 cells', note: 'MDE 0.06-0.36 per cell vs bar 0.05: underpowered by design except a few risk cells' },
+  'daily-driver-horizon-map-VIX': { n: '200 OOS days, 2,800 calls, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },

@@ -96,3 +96,11 @@ one-sided bootstrap p-values. Per-pair and per-year splits are descriptive only.
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/daily-driver-horizon-map/RESULTS.md`.
+- 0 of 60 cells pass Holm: 59 UNDERPOWERED, 1 CONTEXT.
+- CONTEXT: VIX 5-day rise (|z| >= 1), risk-off side, 5-day hold: OOS +0.129 [+0.019, +0.252], p 0.005, all 5 gates, every
+  year positive; fails Holm.
+- Risk drivers at 1 day had IS +0.11 to +0.18 (2020-22) and about 0 OOS.

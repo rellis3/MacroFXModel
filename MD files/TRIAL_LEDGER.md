@@ -10,14 +10,14 @@ Generated 2026-12-06.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **711** |
+| claims tested (validated + null + underpowered) | **712** |
 | validated | 199 |
 | null | 280 |
-| underpowered | 232 |
-| context (base rates, descriptions: not counted as tests) | 93 |
+| underpowered | 233 |
+| context (base rates, descriptions: not counted as tests) | 94 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 711 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 712 claims were real, tests at the usual 5% size would still pass
 about **35.6** of them by luck. 199 passed, so most passes are unlikely to be luck alone, but
 **roughly 36 of the 199 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -823,6 +823,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-02 | line-system-target-stop-pick | volatility | null | forge/LINE_SYSTEM_TARGET_STOP_PICK_PREREG.md |
 | 2026-12-03 | line-system-mae-pct-stop | volatility | null | forge/LINE_SYSTEM_MAE_PCT_STOP_PREREG.md |
 | 2026-12-05 | line-reaction-decomp | volatility | null | forge/LINE_REACTION_DECOMP_PREREG.md |
+| 2026-12-06 | daily-driver-horizon-map | macro | underpowered | forge/DAILY_DRIVER_HORIZON_MAP_PREREG.md |
+| 2026-12-06 | daily-driver-horizon-map-VIX | macro | context | forge/DAILY_DRIVER_HORIZON_MAP_PREREG.md |
 | 2026-12-06 | dbp-without-v1 | macro | null | forge/DBP_WITHOUT_V1_PREREG.md |
 | 2026-12-06 | dbp-without-v1-bumps | macro | null | forge/DBP_WITHOUT_V1_PREREG.md |
 | 2026-12-06 | dbp-without-v1-h2h | macro | context | forge/DBP_WITHOUT_V1_PREREG.md |
