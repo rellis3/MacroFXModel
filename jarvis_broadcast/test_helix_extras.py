@@ -157,6 +157,11 @@ def test_notify_retries_never_raises_and_sends_the_secret():
         assert req.full_url == 'https://h/api/helix/broadcast-published' and req.get_header('X-auth-token') == 'sekret'
         assert json.loads(req.data)['videoId'] == 'abcDEF12345'
 
+        # Telegram refused the note: one repeat call a minute later (the server resends a note it marked unsent); the result is logged
+        seq, logs, waits = [{'ok': True, 'sent': False}, {'ok': True, 'duplicate': True, 'sent': True, 'resent': True}], [], []
+        hn.notify_published('https://h', 'wkaDEF12345', 'W', 'weekahead', opener=lambda req, timeout: _Resp(json.dumps(seq.pop(0)).encode()), sleep=waits.append, log=logs.append)
+        assert waits == [60] and not seq and logs[-1] == 'Telegram note: sent on the retry', logs
+
         def dead(req, timeout):
             raise OSError('no network')
         assert hn.notify_failed('https://h', 'evening', 'boom', opener=dead, sleep=lambda s: None, log=lambda m: None) is False, 'a dead network is logged, never raised'

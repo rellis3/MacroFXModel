@@ -93,7 +93,18 @@ def call(base: str, path: str, *, body=None, data: bytes | None = None, ctype: s
 
 
 def notify_published(base: str, video_id: str, title: str, part: str, seconds=None, fmt: str = 'wide', release_key: str | None = None, **kw) -> bool:
-    j = call(base, '/api/helix/broadcast-published', body={'videoId': video_id, 'title': title, 'part': part, 'seconds': seconds, 'format': fmt, 'releaseKey': release_key}, **kw)
+    """Tell the server a video is up (it sends the Telegram note). The answer's `sent` is logged; a note Telegram refused is asked for again once a minute later
+    (the server keeps it marked unsent and resends on the repeat call). 6 Dec 2026: the week-ahead note never arrived and the log said nothing."""
+    body = {'videoId': video_id, 'title': title, 'part': part, 'seconds': seconds, 'format': fmt, 'releaseKey': release_key}
+    j = call(base, '/api/helix/broadcast-published', body=body, **kw)
+    log = kw.get('log', print)
+    if j and j.get('ok') and not j.get('duplicate') and not j.get('capped') and j.get('sent') is False:
+        log('Telegram note: not sent; asking again in 60 s')
+        kw.get('sleep', time.sleep)(60)
+        j2 = call(base, '/api/helix/broadcast-published', body=body, **kw)
+        log(f"Telegram note: {'sent on the retry' if j2 and j2.get('sent') else 'still not sent (the next upload-queue run or a manual call retries it)'}")
+    elif j and j.get('ok'):
+        log(f"Telegram note: {'sent' if j.get('sent') else 'already sent earlier' if j.get('duplicate') else 'not sent (daily cap)' if j.get('capped') else 'not sent'}")
     return bool(j and j.get('ok'))
 
 

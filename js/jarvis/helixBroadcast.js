@@ -78,8 +78,16 @@ export async function mount(app, deps) {
       const r = await update(s => addItem(s, v.item, londonDay(deps)));
       // the Friday weekly recap's note carries the written digest's link (owner-only page; the week is the recap's own London date)
       const digest = v.item.part === 'weekly' ? `${origin(req)}/api/helix/weekly-digest?week=${londonDay(deps)}` : null;
-      const sent = !r.duplicate && !r.capped ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
-      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, url: v.item.url, digest });
+      // a note Telegram refused is marked unsent and sent again when the laptop repeats the call (6 Dec 2026: the week-ahead note never arrived and nothing said so);
+      // body.resend asks again for a note already marked sent (owner-auth only)
+      const id = v.item.id, fresh = !r.duplicate && !r.capped;
+      const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && !!secret()));
+      const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
+      if (fresh || again) {
+        if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);
+        await update(s => { const it = s.items.find(x => x.id === id); if (!it || !!it.unsent === !sent) return { store: null }; if (sent) delete it.unsent; else it.unsent = true; return { store: s }; });
+      }
+      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, resent: !!again, url: v.item.url, digest });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

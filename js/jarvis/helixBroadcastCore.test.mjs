@@ -91,6 +91,23 @@ assert.equal(sent.length, 1); assert.equal(sent[0][0], 'helixBroadcast', 'its ow
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'abcDEF12345', title: 'Morning', part: 'morning' } });
 assert.ok(res.body.duplicate && !res.body.sent); assert.equal(sent.length, 1, 'a retried notify sends nothing');
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'nope', title: 'x', part: 'morning' } }); assert.equal(res.code, 400);
+// a note Telegram refused is marked unsent, and the laptop's repeat call sends it (6 Dec 2026: the week-ahead note never arrived)
+{
+  const tg0 = deps.tgSendAs; let fail = true;
+  deps.tgSendAs = async (sender, text) => { if (fail) return false; sent.push([sender, text]); return true; };
+  const n0 = sent.length;
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.ok && !res.body.sent, 'refused by Telegram: not sent');
+  assert.ok(JSON.parse(store.get(KV_KEY)).items.find(x => x.url?.includes('wkaDEF12345')).unsent, 'marked unsent');
+  fail = false;
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.duplicate && res.body.sent && res.body.resent, JSON.stringify(res.body)); assert.equal(sent.length, n0 + 1);
+  assert.ok(!JSON.parse(store.get(KV_KEY)).items.find(x => x.url?.includes('wkaDEF12345')).unsent, 'cleared once sent');
+  res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'wkaDEF12345', title: 'Week Ahead', part: 'weekahead' } });
+  assert.ok(res.body.duplicate && !res.body.sent, 'sent once: a further retry sends nothing'); assert.equal(sent.length, n0 + 1);
+  deps.tgSendAs = tg0; sent.splice(n0);
+  const st = JSON.parse(store.get(KV_KEY)); st.items = st.items.filter(x => !x.url?.includes('wkaDEF12345')); st.day.sent -= 1; store.set(KV_KEY, JSON.stringify(st));
+}
 res = await call('POST /api/helix/broadcast-failed', { body: { part: 'evening', error: 'washed-out frames' } }); assert.ok(res.body.sent); assert.ok(sent[1][1].includes('Evening briefing FAILED'));
 res = await call('GET /api/helix/broadcasts', { query: {} }); assert.equal(res.body.items.length, 1); assert.equal(res.body.items[0].url, 'https://youtu.be/abcDEF12345');
 assert.ok(JSON.parse(store.get(KV_KEY)).items.length === 1);
