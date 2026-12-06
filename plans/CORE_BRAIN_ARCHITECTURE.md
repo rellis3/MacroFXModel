@@ -59,8 +59,15 @@ still compare until they are adopted: event-calendar, session-refs and release-o
 - Bias Engine V2 compute (off since 4 Dec).
 - The compare machinery of the 14 adopted datasets.
 - Dead declarations and unused imports in server.js.
-- In progress, owner-approved: the switched-off systems (Atlas, Fib, Motif, VuManChu, AnalogML, Trade Decision Engine,
-  cog-standalone, QMR monitors, levelsV2 alerts, OI-Conf, GlobalLiquidity), done on branch `cleanup/delete-off-systems`.
+- The switched-off systems (owner-approved, landed 2026-12-06, about 1.38M lines, mostly stored JSON):
+  - QMR live monitors, levels-v2 Telegram alerts, the OI-Conf bot, GlobalLiquidity's Python research;
+  - the motif bot, the motif/AnalogML backtest pages and scripts, the VuManChu fade study;
+  - the Vote Atlas v2/v3 bots, their local decision engine, plan producer, drift audit and pages;
+  - the Fib Atlas v1/v2 bots, their local engine, routes, zone pricers, drift audit and pages.
+  - Kept because something live still reads them: Trade_Decision_Engine (desk pack, today, trade cards), cog-standalone
+    (Helix podcast player, /privacy), js/oiConf.js (srZones), the AnalogML trackers and VuManChu chart/state routes,
+    `/api/level-atlas/vote-state` and `bot-enabled` (today, vol-forecast), and the fib engines (atlas-books research).
+  - KV records of the deleted bots' history are left in place; the daily reconciliation now covers only the Signal Copier.
 
 ### Considered and not built
 
