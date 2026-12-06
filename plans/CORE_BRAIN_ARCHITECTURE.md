@@ -37,7 +37,7 @@ Still on their own fetch, on purpose:
 - `scripts/residual-fx8-carry-forward/record_carry.py`: Python run by the server, reads FRED itself.
 - The Yahoo crumb endpoints and the news RSS feeds.
 - (moved 2026-12-06) The central banks' statement and speech fetchers now go through `js/core/cbDocs.js` (one per bank still parses its own pages).
-- The Fed's statement, minutes, Beige Book and speech fetchers (one per bank, as above). The fiscal-events reader's
+- The fiscal-events reader's
   home.treasury.gov branch and the red-book PDF download (gov.uk's gov.uk and obr.uk pages now go through the door).
 - Bias V1 note: from 2026-12-06 V1 is being retired (study dbp-without-v1: NULL). The core computes R itself in shadow
   (`/api/core/risk-state/r`, KV core_risk_r_<date>); readers move after a week of identical days. Paused there until the owner says go.
@@ -229,7 +229,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `intraday-levels` Intraday structural levels | 1 | adopted (2026-12-06) | `js/core/intradayLevels.js`, `/api/core/intraday-levels` (KV range_line_confluence, values unchanged) | level-scenario shadow, level-scenarios page, range-line zones | Every reader through the core (checked 2026-12-06); the only other touch is the producer's boot check that the artifact exists |
 | `release-outcomes` Release outcomes | 3 | REMOVED (2026-12-06, owner) | was `js/core/releaseOutcomes.js` | | Both stores matched the price bars on all 11 shared releases; nothing read it |
 | `session-refs` Session references | 1 | shadow (2026-12-04) | `js/core/sessionRefs.js`, `/api/core/session-refs` (OANDA M1 from 00:00 London + D1; each named definition as its readers compute it) | none yet | Compare vs /api/asia-today and /api/market-live; then each reader switches to its own definition |
-| `event-calendar` Economic calendar | 1 | shadow (2026-12-04) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | Compare the two pulls, then fold them into one |
+| `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
 
 ### Wrapped engines (2026-12-03, like for like)
 
