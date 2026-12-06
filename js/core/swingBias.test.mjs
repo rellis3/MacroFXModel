@@ -1,6 +1,6 @@
 // node js/core/swingBias.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, xsZ, decide, CCYS, PAIRS, RULES, INPUTS, LAYERS } from './swingBias.js';
+import { coreStore, xsZ, decide, readLabel, CCYS, PAIRS, RULES, INPUTS, LAYERS } from './swingBias.js';
 import { checkEnvelope } from './registry.js';
 
 const now = Date.parse('2026-12-06T14:40:00Z');
@@ -66,6 +66,10 @@ assert.equal(out.data.pairs.EURNZD.decision.notionalPctOfEquity, +(RULES.riskPct
 // an extreme crowd on the same side cuts size
 { const d = decide({ base: 'USD', quote: 'NZD', score: 1, coverage: 1 }, { USD: 1, EUR: 2, GBP: 3, JPY: 4, CHF: 5, CAD: 6, AUD: 7, NZD: 8 }, { USD: 95, NZD: 50 }, 0.5);
   assert.equal(d.call, 'LONG'); assert.equal(d.sizeMult, RULES.crowdSize); assert.match(d.crowd, /extremely long USD/); }
+// the read label: words only, same thresholds as the rules
+assert.equal(readLabel(1.2), 'STRONG BULLISH'); assert.equal(readLabel(-0.6), 'BEARISH'); assert.equal(readLabel(0.3), 'LEAN BULLISH');
+assert.equal(readLabel(-0.1), 'NEUTRAL'); assert.equal(readLabel(null), 'NO DATA');
+for (const k of PAIRS) assert.equal(out.data.pairs[k].read, readLabel(out.data.pairs[k].score), k);
 // nothing held -> not ok, still a valid envelope
 { const e = coreStore({}, now); assert.deepEqual(checkEnvelope(e), []); assert.equal(e.ok, false); assert.equal(e.data.book.length, 0); }
 

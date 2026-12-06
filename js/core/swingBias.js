@@ -50,7 +50,16 @@ export const RULES = {
   crowdSize: 0.7,       // size multiplier when the position sits WITH an extreme crowd (shocks against an extreme crowd run 1.18x: cot-crowd-tail-asymmetry)
   horizon: 20,          // sessions: the time stop
   zClip: 2.5,
+  strong: 1.0,          // |pair score| at or beyond which the read is STRONG (a label only: the call still needs every gate)
 };
+
+/** The read label for a pair score: words only, so every view says the same thing. STRONG >= strong, plain >= enter, LEAN >= exit, else NEUTRAL.
+ *  BULLISH / BEARISH is the pair (base against quote). The trade call is separate: it also needs the rank and coverage gates. */
+export function readLabel(s) {
+  if (!fin(s)) return 'NO DATA';
+  const a = Math.abs(s), side = s > 0 ? 'BULLISH' : 'BEARISH';
+  return a >= RULES.strong ? `STRONG ${side}` : a >= RULES.enter ? side : a >= RULES.exit ? `LEAN ${side}` : 'NEUTRAL';
+}
 
 export const QUALITY = [
   { id: 'source', what: 'each input source updated on its own cadence', warn: 'lagging or stale', fail: 'dead (over 30 cadences)' },
@@ -219,6 +228,7 @@ export function coreStore(inputs = {}, now = Date.now()) {
       return [i.key, fin(a) || fin(b) ? r3((fin(a) ? a : 0) - (fin(b) ? b : 0)) : null]; }));
     const p = { pair: k, base, quote, score: r3(score), coverage: r3(Math.min(comp[base].coverage, comp[quote].coverage)), contribs };
     const sig = num(instr[k]?.ladder?.sigma_daily_pct);
+    p.read = readLabel(score);
     p.decision = decide({ ...p, score }, ranks, crowdPct, fin(sig) ? sig : null);
     const sumC = Object.values(contribs).filter(fin).reduce((s, v) => s + v, 0);
     qItems[`pair:${k}`] = Q.item([fin(score) ? Q.arithmetic('pair', r3(sumC), r3(score), { tol: 0.01, what: 'sum of input pushes vs base minus quote' }) : null]);
