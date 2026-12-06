@@ -46,14 +46,18 @@ and analysis only for people to make their own mind up ... it can give facts but
   - Windows stops a task after its time limit with no Telegram note.
 - Mistake made in this session: the missing dailies were reported as a fault before the weekly-only decision was known. That decision was not written anywhere in the repo; it is now (this file, `setup_tasks.ps1`).
 
-## Red CI on main (not from this work; every push to main fails until fixed)
+## Red CI on main: fixed in PR #1798 (owner, 6 Dec: fix them all)
 
-1. **python**: `jarvis_broadcast/test_helix_extras.py::test_description_has_chapters_and_no_meta_line`.
-   - Cause: the test looks for "Not a forecast"; since 5c026896/7033b46f the disclaimer says "...not financial advice and not a forecast".
-   - Fix: one line in the test.
-2. **javascript**: five tests: `js/jarvis/helixWeekCore`, `js/terminal/eventMoves`, `helixScript`, `shockwaveCore`, `surpriseHoloCore`. Other sessions were changing that code on 6 Dec. Left to them.
-3. **readouts**: `theory-lab/lessons/reading-macro-research.html` and `-micro`.
-   - Readouts `#rm-rl` and `#rm-rc` print "0.00"; the calculator gives 0.69 and 0.11.
-   - Arrived with 43e8ab02/0aa8c9b7.
+- **python** (podcast disclaimer wording): already fixed on main by another session.
+- **readouts**: the Reading Macro Research lesson and its micro now print the seeded first draw (0.69, 0.11).
+- **javascript**, five tests, all caused by deliberate 4-5 Dec changes:
+  - **Real bug, fixed:** e456647f made econSurprise flip the UK claimant count itself, but `macroEnginesCore.js` and `surpriseHoloCore.js` flipped it again.
+    - The live Macro tab board showed more claimants as a *stronger* labour market.
+    - The holo dropped every UK claimant print.
+    - Now flipped once. A new test fails without the fix.
+  - Tests updated to the new truth:
+    - Canada jobs is a family (CAJOBS); the event-moves note's "ten families" wording is corrected
+    - the special opens on three snapshots with no morning lead (b864f352)
+    - the release record was rebuilt (NFP 31, CPI 26, RETAIL 3)
 
-The owner has not yet said whether to fix 1 and 3 here.
+Locally, 44 more test files fail only because packages (hyparquet, express, katex, the S3 client) are not installed in a cloud container. CI has them.
