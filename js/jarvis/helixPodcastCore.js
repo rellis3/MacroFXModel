@@ -441,7 +441,8 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     const s = x.surprise ?? {}, when = london(x.ms);
     const head = `${CCY_NAME[x.ccy] ?? x.country ?? ''} ${x.event}`.trim();
     const vs = s.actual != null && s.estimate != null ? `came in at ${s.actual} against a consensus of ${s.estimate}` : 'printed';
-    const dir = s.direction === 'in line' ? ', in line with forecasts' : s.direction ? `, ${s.direction} forecasts${s.size ? `, a ${s.size} surprise` : ''}` : '';
+    // size "in line" = a gap inside the usual run of surprises: "slightly above forecasts", never "a in line surprise" (6 Dec 2026 weekly)
+    const dir = s.direction === 'in line' ? ', in line with forecasts' : s.direction ? (s.size === 'in line' ? `, slightly ${s.direction} forecasts` : `, ${s.direction} forecasts${s.size ? `, a ${s.size} surprise` : ''}`) : '';
     push(flash ? 'release' : 'news', `rx-${nRx}`, `${head}, on ${when.weekday} at ${when.hm} London time, ${vs}${dir}.`, '/api/release-reactions', x.at ?? null);
     const mk = (x.markets ?? []).filter(m => fin(m.m30)).sort((a, b) => Math.abs(b.m30) / (fin(b.usual30) && b.usual30 > 0 ? b.usual30 : 1) - Math.abs(a.m30) / (fin(a.usual30) && a.usual30 > 0 ? a.usual30 : 1)).slice(0, flash ? 4 : 2);
     if (mk.length) push(flash ? 'release' : 'news', `rx-${nRx}-m`, `In the half hour after: ${mk.map(m => `${m.label} ${upDown(m.m30)} ${m.unit === 'bp' ? bpWords(m.m30) : pctWords(m.m30)}${fin(m.usual30) && m.usual30 > 0 ? ` against a usual first half hour of about ${m.unit === 'bp' ? bpWords(m.usual30) : pctWords(m.usual30)}` : ''}`).join('; ')}.`, '/api/release-reactions', x.at ?? null);

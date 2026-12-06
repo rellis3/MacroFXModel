@@ -283,6 +283,9 @@ test('13. 6 Dec 2026 weekly faults: text actuals are scored, the family copy of 
   const said = pack.facts.filter(f => /^rx-\d+$/.test(f.id)).map(f => f.say).join(' | ');
   assert.equal((said.match(/payrolls|Non-Farm/gi) ?? []).length, 1, said);
   assert.doesNotMatch(said, /Canada jobs report|-6000|0\.44/, said);
+  const rx2 = [{ ms: MS, country: 'CA', ccy: 'CAD', event: 'Employment Change', surprise: { actual: '23.9K', estimate: '19.2K', direction: 'above', size: 'in line' }, markets: [] }];
+  const s2 = buildFactPack({ kind: 'weekly', nowMs: NOW, raw: { rr: { ok: true, recent: rx2 } }, tr: null, evidence: [] }).facts.find(f => f.id === 'rx-0').say;
+  assert.match(s2, /slightly above forecasts\.$/); assert.doesNotMatch(s2, /a in line surprise/);
   // a speech on the calendar gets no rate-decision note
   const ev = (event, at) => ({ country: 'EU', event, impact: 'High', time: at, ms: Date.parse(at.replace(' ', 'T') + 'Z'), estimate: '', prev: '' });
   const p2 = buildFactPack({ kind: 'weekly', nowMs: NOW, raw: { events: [ev('ECB President-Designate Hernandez de Cos Speaks', '2026-12-07 13:30:00'), ev('Main Refinancing Rate', '2026-12-10 13:15:00')] }, tr: null, evidence: [] });
