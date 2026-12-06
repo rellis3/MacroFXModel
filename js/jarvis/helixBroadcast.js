@@ -66,6 +66,9 @@ export async function markForwardPublished(r2, id, forwardParam = null) {
 export async function mount(app, deps) {
   const { express, kv } = deps;
   const secret = () => String(process.env.KV_WRITE_SECRET ?? '');
+  // owner-only actions (replace an episode, resend a note): a token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (the podcast routes' own check), never open
+  // (6 Dec 2026: production has no KV_WRITE_SECRET, so a replace gated on it alone was silently refused)
+  const ownerToken = tok => [process.env.KV_WRITE_SECRET, process.env.HELIX_PODCAST_SECRET].some(x => String(x ?? '').length >= 12 && pushOk(String(tok ?? ''), String(x), false));
   let chain = Promise.resolve();                                // one KV read-modify-write at a time
   const update = fn => (chain = chain.then(async () => { const s = readStore(await kv.get(KV_KEY)); const r = await fn(s); if (r?.store) await kv.put(KV_KEY, JSON.stringify(r.store)); return r; }));
   const send = async text => { try { return !!(await deps.tgSendAs?.('helixBroadcast', text)); } catch (e) { console.warn('[helixBroadcast] telegram:', e.message); return false; } };
@@ -81,7 +84,7 @@ export async function mount(app, deps) {
       // a note Telegram refused is marked unsent and sent again when the laptop repeats the call (6 Dec 2026: the week-ahead note never arrived and nothing said so);
       // body.resend asks again for a note already marked sent (owner-auth only)
       const id = v.item.id, fresh = !r.duplicate && !r.capped;
-      const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && !!secret()));
+      const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && ownerToken(req.get('X-Auth-Token'))));
       const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
       if (fresh || again) {
         if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);
@@ -165,7 +168,7 @@ export async function mount(app, deps) {
       const ep = { ...v.ep, kind: 'podcast', at: new Date().toISOString() };
       // REPLACE (owner, 6 Dec 2026: "overwrite the file so the podcast doesn't get a 2nd"): with the secret set, ?replace=1 overwrites an episode already published under the same
       // id: new audio, title, length and chapters, the ORIGINAL date kept so podcast apps see the same episode (same guid, same place in the feed), and no second notice is sent
-      const replace = String(req.query.replace ?? '') === '1' && !!secret();
+      const replace = String(req.query.replace ?? '') === '1' && ownerToken(req.get('X-Auth-Token'));
       const r = await update(async s => {
         const had = s.items.find(x => x.id === `pod-${ep.id}`);
         if (had && !replace) return { store: null, duplicate: true };

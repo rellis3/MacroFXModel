@@ -130,7 +130,14 @@ res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token':
   const at0 = JSON.parse(objs.get('helix/podcast/index.json')).episodes[0].at;
   res = await call('POST /api/helix/podcast/episode', { headers: auth, query: q({ seconds: '990' }), body: mp3(6000) });
   assert.ok(res.body.duplicate, 'without replace a second upload changes nothing'); assert.equal(objs.get('helix/podcast/2026-12-06-podcast-weekly.mp3').length, 5006);
-  res = await call('POST /api/helix/podcast/episode', { headers: auth, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+  res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'wrong-token-value' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+  assert.equal(res.code, 401, 'a wrong token cannot replace');
+  { const k = process.env.KV_WRITE_SECRET; delete process.env.KV_WRITE_SECRET; process.env.HELIX_PODCAST_SECRET = 'podcast-secret-value';
+    res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'nope-not-it-at-all' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+    assert.ok(!res.body?.replaced, 'no KV secret: open upload, but replace still needs the podcast secret');
+    // production's set-up: no KV_WRITE_SECRET, the laptop sends HELIX_PODCAST_SECRET
+    res = await call('POST /api/helix/podcast/episode', { headers: { 'x-auth-token': 'podcast-secret-value' }, query: q({ seconds: '990', replace: '1' }), body: mp3(7000) });
+    process.env.KV_WRITE_SECRET = k; delete process.env.HELIX_PODCAST_SECRET; }
   assert.ok(res.body.replaced && !res.body.sent, JSON.stringify(res.body));
   assert.equal(objs.get('helix/podcast/2026-12-06-podcast-weekly.mp3').length, 7006, 'the audio is overwritten');
   const idx = JSON.parse(objs.get('helix/podcast/index.json')).episodes.filter(e => e.id === '2026-12-06-podcast-weekly');
