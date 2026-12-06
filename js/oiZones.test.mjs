@@ -930,5 +930,29 @@ console.log('[Implied-move TP cap + max-pain guard-wall ladder (2026-09-27)]');
   ok('legacy single slGuardWall still shipped for older executors', mp && mp.slGuardWall === 4270);
 }
 
+console.log('[Flip retest — mode retest ships both-sided flip zones with stop/target ingredients (2026-12-06)]');
+{
+  const inst = { exposures: { gex: 5000 }, maxPain: 4200,
+    callWalls: [{ strike: 4300, oi: 9000, tier: 'strong' }], putWalls: [{ strike: 4100, oi: 9000, tier: 'strong' }] };
+  const base = { ...cfg, gammaFlipLevel: 4210, gexFlipLevel: 4190, mainFlipLevels: { gammaFlip: 4240, gexFlip: 4160, dte: 18 }, retestMove: 40 };
+  ok('off by default → no retest zones', !buildOIZones(inst, 4200, base).some(z => z.mode === 'retest'));
+  const r = buildOIZones(inst, 4200, { ...base, flipRetest: true }).filter(z => z.mode === 'retest');
+  ok('main book (default) → retest zones at the MAIN flips', r.length === 2 && r.some(z => z.level === 4240 && z.kind === 'gamma flip') && r.some(z => z.level === 4160 && z.kind === 'gex flip'), r.map(z => z.level).join(','));
+  ok('side both, no fixed entry stop/target', r.every(z => z.side === 'both' && z.sl == null && z.tp1 == null));
+  ok('stop = 0.15 x 1-day move, min risk 0.05x, 1.5R', r.every(z => z.stopDist === 6 && z.minRisk === 2 && z.tpR === 1.5), JSON.stringify(r.map(z => [z.stopDist, z.minRisk, z.tpR])));
+  ok('rationale names the book', /main expiry 18DTE/.test(r[0].rationale), r[0].rationale);
+  const d = buildOIZones(inst, 4200, { ...base, flipRetest: true, retestFlipBook: 'day' }).filter(z => z.mode === 'retest');
+  ok('day book → the day flips', d.some(z => z.level === 4210) && d.some(z => z.level === 4190));
+  const g = buildOIZones(inst, 4200, { ...base, flipRetest: true, retestGexFlip: false }).filter(z => z.mode === 'retest');
+  ok('GEX flip switched off → gamma flip only', g.length === 1 && g[0].kind === 'gamma flip');
+  const close = buildOIZones(inst, 4200, { ...base, flipRetest: true, mainFlipLevels: { gammaFlip: 4240, gexFlip: 4241, dte: 18 } }).filter(z => z.mode === 'retest');
+  ok('two flips within 0.05 day-move → one line', close.length === 1, close.map(z => z.level).join(','));
+  const noMove = buildOIZones(inst, 4200, { ...base, flipRetest: true, retestMove: null, refMove: null }).filter(z => z.mode === 'retest');
+  ok('no 1-day move and no refMove → no retest zones (dropped, not guessed)', noMove.length === 0);
+  const fallback = buildOIZones(inst, 4200, { ...base, flipRetest: true, retestMove: null, refMove: 80 }).filter(z => z.mode === 'retest');
+  ok('falls back to refMove when no IV move', fallback.length === 2 && fallback[0].stopDist === 12, fallback.map(z => z.stopDist).join(','));
+  ok('react follows reactFlipBook main via mainFlipLevels', buildOIZones(inst, 4200, { ...base, reactAtLevels: true, reactFlipBook: 'main', maxZonesPerSide: 10 }).some(z => z.mode === 'react' && z.level === 4240));
+}
+
 console.log(`\n${failures === 0 ? 'ALL PASSED ✓' : failures + ' FAILED ✗'}`);
 process.exit(failures === 0 ? 0 : 1);

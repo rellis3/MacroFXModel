@@ -283,5 +283,75 @@ ok("missing open_price is skipped, not crashed",
    stack_conflict(SYMS, True, 1.34526,
                   [{"symbol": "gbpusd", "direction": "BUY", "ticket": 5}], 0.0010) is None)
 
+
+print("[flip retest — 1m close through, touch back, 1m close away → enter]")
+RT = {"mode": "retest", "side": "both", "kind": "gamma flip", "level": 100.0, "entry": 100.0, "sl": None, "tp1": None, "tp2": None,
+      "stopDist": 1.5, "minRisk": 0.5, "tpR": 1.5, "sizeFactor": 1.0, "regime": "PIN", "rationale": "PIN · gamma flip"}
+def feed(sess, ticks):
+    """ticks: (epoch_seconds, px). Returns the specs emitted, with the tick they came on."""
+    out = []
+    for t, px in ticks:
+        sess.observe(px, t)
+        for sp in sess.decide(px, now=t):
+            out.append((t, sp))
+    return out
+s0 = OISession("nq", 99.0, [RT])
+# start below 100; minute 1 closes 100.6 (break UP); minute 2 touches 99.9 and closes 100.1 (ready);
+# the first tick of minute 3 enters.
+ticks = [(0, 99.0), (30, 99.5), (59, 99.8),            # min 0 close 99.8 (no break)
+         (60, 100.2), (119, 100.6),                   # min 1 close 100.6 → BREAK UP (seen at t=120)
+         (120, 100.3), (150, 99.9), (179, 100.1),     # min 2: touch at 99.9; close 100.1
+         (180, 100.4), (239, 100.4),                  # min 2 close seen at 180 → READY → enter
+         (240, 100.5)]
+sp = feed(s0, ticks)
+ok("one entry emitted", len(sp) >= 1, f"{[(t, x['side'], x['entry']) for t, x in sp]}")
+t1, e = sp[0]
+ok("enters LONG on the tick after the confirming close", e["side"] == "buy" and e["dir_up"] and t1 == 180, f"t={t1}")
+ok("stop = line − stopDist", abs(e["sl"] - 98.5) < 1e-9, f"{e['sl']}")
+ok("target = entry + 1.5 × risk", abs(e["tp"] - (e["entry"] + 1.5 * (e["entry"] - 98.5))) < 1e-9, f"{e['tp']}")
+ok("mode retest, zone_id retest_both_100", e["mode"] == "retest" and e["zone_id"] == "retest_both_100")
+s0.mark_entered(e["zone_id"])
+ok("after entry: no more specs", not s0.decide(100.6, now=300))
+ok("position_mode reads the retest tag", position_mode("OI [retest_both_100]") == "retest")
+
+s1 = OISession("nq", 101.0, [RT])
+seq = [(0, 101.0), (59, 100.8), (60, 99.6), (119, 99.4),   # min1 closes 99.4 → break DOWN (seen at 120)
+       (120, 99.7), (150, 100.0), (179, 99.8),             # touch at 100.0
+       (180, 99.6), (240, 99.5)]                           # min2 close 99.8 (<100) → ready at 180
+sp1 = feed(s1, seq)
+ok("break DOWN → SHORT entry", bool(sp1) and sp1[0][1]["side"] == "sell" and abs(sp1[0][1]["sl"] - 101.5) < 1e-9,
+   f"{[(t, x['side'], x['sl']) for t, x in sp1]}")
+
+s2 = OISession("nq", 99.0, [RT])
+seq = [(0, 99.0), (59, 99.0), (60, 100.5), (119, 100.5),   # break up
+       (120, 99.0), (179, 98.3), (180, 98.4)]             # min2 closes 98.3 < stop 98.5 → cancelled
+sp2 = feed(s2, seq)
+ok("close beyond the stop before the entry cancels it", not sp2 and s2.retest["gamma flip"]["phase"] == "done",
+   f"{s2.retest.get('gamma flip')}")
+
+s3 = OISession("nq", 99.0, [RT])
+seq = [(0, 99.0), (59, 99.0), (60, 100.5), (119, 100.5), (120, 100.0), (179, 100.1), (180, 98.8)]
+sp3 = feed(s3, seq)
+ok("entry too close to the stop → dropped, not held", not sp3 and s3.retest["gamma flip"]["phase"] == "done"
+   and "too close" in s3.retest["gamma flip"].get("why", ""), f"{s3.retest.get('gamma flip')}")
+
+s4 = OISession("nq", 99.0, [RT])
+for t, px in [(0, 99.0), (59, 99.0), (60, 100.5), (119, 100.5), (120, 100.0), (179, 100.2), (180, 100.3)]:
+    s4.observe(px, t)                                        # gated: observe only, no decide
+ok("a gated spell still tracks the retest (ready)", s4.retest["gamma flip"]["phase"] == "ready")
+ok("ready lapses after 5 min if still not entered", not s4.decide(100.3, now=180 + 301) and s4.retest["gamma flip"]["phase"] == "done")
+
+s5 = OISession("nq", 99.0, [RT])
+feed(s5, [(0, 99.0), (59, 99.0), (60, 100.5), (119, 100.5)])
+s5.set_zones(99.0, [dict(RT, level=100.02, entry=100.02)])   # basis re-projection moves the level slightly
+feed(s5, [(120, 100.0), (179, 100.3), (180, 100.4)])
+ok("a basis re-projection of the level keeps the state (keyed by line kind)", s5.retest["gamma flip"]["phase"] in ("ready", "done")
+   and s5.retest["gamma flip"]["dir"] == 1, f"{s5.retest.get('gamma flip')}")
+
+s6 = OISession("nq", 99.0, [RT])
+s6.decide(99.0, dry_run=True, now=0)
+ok("priming (dry run) never primes or fires a retest zone", not s6.primed)
+ok("a fade zone is unaffected by the retest code", OISession("x", 4200, [SELL_FADE]).decide(4300, now=0)[0]["zone_id"] == "fade_sell_4300")
+
 print(f"\n{'ALL PASSED ✓' if fails == 0 else str(fails) + ' FAILED ✗'}")
 sys.exit(0 if fails == 0 else 1)

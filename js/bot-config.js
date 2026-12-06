@@ -4008,6 +4008,8 @@ const OI_DEFAULTS = {
   subTierTrade: false, subTierSize: 0.4, minZoneSpacing: 0.05, volMagnetMinShare: 0.25,
   reactNodes: { walls: 1.0, gammaFlip: 0.8, gexFlip: 0.8, vannaFlip: 0.6, volMagnets: 0.6 },
   reactFlipBook: 'day',   // which expiry's gamma/GEX flips React enters at: 'day' (0-3 DTE) or 'main' (~1-6 weeks)
+  flipRetest: false, retestFlipBook: 'main', retestGammaFlip: true, retestGexFlip: true,   // flip break-and-retest entry (2026-12-06)
+  retestStopFrac: 0.15, retestMinRiskFrac: 0.05, retestTpR: 1.5, retestSize: 1.0,
   // execution (the bot)
   paper_mode: true, kill_switch: false, risk_pct: 0.5, max_lot: 2.0, max_open: 12,
   touch_tol_pips: 2, max_spread_pips: null, tick_secs: 3, status_secs: 30, plan_secs: 600,
@@ -4065,6 +4067,14 @@ function renderOiForm() {
     set(`oi_rw_${id}`, w > 0 ? w : OI_DEFAULTS.reactNodes[k]);
   }
   set('oi_react_flip_book', _oiCfg.reactFlipBook ?? OI_DEFAULTS.reactFlipBook);
+  chk('oi_flip_retest', _oiCfg.flipRetest ?? OI_DEFAULTS.flipRetest);
+  set('oi_retest_flip_book', _oiCfg.retestFlipBook ?? OI_DEFAULTS.retestFlipBook);
+  chk('oi_retest_gamma_flip', _oiCfg.retestGammaFlip ?? OI_DEFAULTS.retestGammaFlip);
+  chk('oi_retest_gex_flip', _oiCfg.retestGexFlip ?? OI_DEFAULTS.retestGexFlip);
+  set('oi_retest_stop_frac', _oiCfg.retestStopFrac ?? OI_DEFAULTS.retestStopFrac);
+  set('oi_retest_min_risk_frac', _oiCfg.retestMinRiskFrac ?? OI_DEFAULTS.retestMinRiskFrac);
+  set('oi_retest_tp_r', _oiCfg.retestTpR ?? OI_DEFAULTS.retestTpR);
+  set('oi_retest_size', _oiCfg.retestSize ?? OI_DEFAULTS.retestSize);
   set('oi_secondary_trim', _oiCfg.secondaryTrim ?? OI_DEFAULTS.secondaryTrim);
   set('oi_reach_mult', _oiCfg.reachMult ?? OI_DEFAULTS.reachMult);
   set('oi_reach_trim', _oiCfg.reachTrim ?? OI_DEFAULTS.reachTrim);
@@ -4145,6 +4155,14 @@ function readOiForm() {
     return [k, v > 0 ? v : OI_DEFAULTS.reactNodes[k]];
   }));
   _oiCfg.reactFlipBook = document.getElementById('oi_react_flip_book')?.value === 'main' ? 'main' : 'day';
+  _oiCfg.flipRetest = !!document.getElementById('oi_flip_retest')?.checked;
+  _oiCfg.retestFlipBook = document.getElementById('oi_retest_flip_book')?.value === 'day' ? 'day' : 'main';
+  _oiCfg.retestGammaFlip = !!document.getElementById('oi_retest_gamma_flip')?.checked;
+  _oiCfg.retestGexFlip = !!document.getElementById('oi_retest_gex_flip')?.checked;
+  _oiCfg.retestStopFrac = num('oi_retest_stop_frac', OI_DEFAULTS.retestStopFrac) || OI_DEFAULTS.retestStopFrac;
+  _oiCfg.retestMinRiskFrac = num('oi_retest_min_risk_frac', OI_DEFAULTS.retestMinRiskFrac);
+  _oiCfg.retestTpR = num('oi_retest_tp_r', OI_DEFAULTS.retestTpR) || OI_DEFAULTS.retestTpR;
+  _oiCfg.retestSize = num('oi_retest_size', OI_DEFAULTS.retestSize) || OI_DEFAULTS.retestSize;
   _oiCfg.secondaryTrim = num('oi_secondary_trim', OI_DEFAULTS.secondaryTrim);
   _oiCfg.reachMult = num('oi_reach_mult', OI_DEFAULTS.reachMult);
   _oiCfg.reachTrim = num('oi_reach_trim', OI_DEFAULTS.reachTrim);

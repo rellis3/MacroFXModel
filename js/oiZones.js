@@ -334,6 +334,25 @@ export function buildOIZones(inst, price, cfg = {}) {
     // the main (primary) expiry when oi_bot_config.reactFlipBook = 'main'. React entries only:
     // the ladder TPs, sub-tier confluence and every other mode keep the day book's flips.
     reactFlipLevels = null,
+    mainFlipLevels = null,         // {gammaFlip, gexFlip, dte} of the MAIN (primary) expiry, always shipped by the
+                                   // producer; reactFlipBook / retestFlipBook = 'main' choose it
+    reactFlipBook = 'day',
+    // ── Flip RETEST (mode 'retest', opt-in, 2026-12-06) ─────────────────────
+    // The entry tested in oi-line-close-entry: a 1-minute CLOSE through the flip, price comes
+    // back to touch it, then a 1-minute close back on the break side -> enter that way. Stop
+    // retestStopFrac x the 1-day move beyond the line, target retestTpR x the risk. Direction
+    // is decided live by the executor (oi_bot/engine.py OISession.observe), so the zone ships
+    // side 'both' and the ingredients, not an entry/stop. Exploratory lean only: 8-45 DTE flips
+    // +0.17R vs shifted lines [-0.05, +0.44] on 128 trades; 0-7 DTE flips lost.
+    flipRetest = false,
+    retestFlipBook = 'main',       // 'main' (~1-6 weeks, what the lean came from) | 'day'
+    retestGammaFlip = true,        // trade the gamma flip line
+    retestGexFlip = true,          // trade the GEX flip line
+    retestStopFrac = 0.15,         // stop distance beyond the line, x the 1-day move
+    retestMinRiskFrac = 0.05,      // skip an entry closer than this x the 1-day move to its stop
+    retestTpR = 1.5,               // target = this x the entry-to-stop risk
+    retestSize = 1.0,              // size multiplier
+    retestMove = null,             // the 1-day move (spot x ATM IV / sqrt 252) the test used; falls back to refMove
     volMagnetMinShare = 0.25,      // a magnet needs ≥ this share of the strongest magnet's volume to
                                    // count as a node (top-8 by volume was the only floor before)
     // ── wall hold-score (react-vs-blow-through) ─────────────────────────────
@@ -935,7 +954,8 @@ export function buildOIZones(inst, price, cfg = {}) {
     const push = (lvl, kind, note = null) => { if (Number.isFinite(lvl)) rnodes.push({ lvl, kind, note }); };
     for (const w of (Array.isArray(inst.callWalls) ? inst.callWalls : [])) if (rTierOK(w)) push(w.strike, 'call wall');
     for (const w of (Array.isArray(inst.putWalls) ? inst.putWalls : [])) if (rTierOK(w)) push(w.strike, 'put wall');
-    const _rf = reactFlipLevels && typeof reactFlipLevels === 'object' ? reactFlipLevels : null;
+    const _rf = (reactFlipLevels && typeof reactFlipLevels === 'object') ? reactFlipLevels
+              : (reactFlipBook === 'main' && mainFlipLevels && typeof mainFlipLevels === 'object') ? mainFlipLevels : null;
     const _rfNote = _rf ? `main expiry${Number.isFinite(_rf.dte) ? ` ${_rf.dte}DTE` : ''}` : null;
     push(_rf ? _rf.gammaFlip : gammaFlipLevel, 'gamma flip', _rfNote);
     push(_rf ? _rf.gexFlip : gexFlipLevel, 'gex flip', _rfNote);
@@ -990,6 +1010,36 @@ export function buildOIZones(inst, price, cfg = {}) {
       kept.push(z);
     }
     out = [...kept, ...zones.filter(z => z.mode === 'maxpain')];
+  }
+
+  // ── Flip RETEST zones (see flipRetest). Not routed through add(): no fixed side, entry,
+  // stop or target exists until the executor sees the break, so add()'s TP cap / minRR /
+  // size multipliers do not apply -- a fixed 1.5R geometry and one size, as tested.
+  if (flipRetest) {
+    const m = (Number.isFinite(retestMove) && retestMove > 0) ? retestMove : _ref;
+    const book = retestFlipBook === 'main' && mainFlipLevels ? mainFlipLevels : null;
+    const gf = book ? book.gammaFlip : gammaFlipLevel, xf = book ? book.gexFlip : gexFlipLevel;
+    const bookNote = book ? `main expiry${Number.isFinite(book.dte) ? ` ${book.dte}DTE` : ''}` : 'day expiry';
+    const lines = [];
+    if (retestGammaFlip && Number.isFinite(gf)) lines.push({ kind: 'gamma flip', lvl: gf });
+    if (retestGexFlip && Number.isFinite(xf)) lines.push({ kind: 'gex flip', lvl: xf });
+    if (!(m > 0)) {
+      for (const l of lines) _drop({ mode: 'retest', side: 'both', level: l.lvl, entry: l.lvl }, 'no 1-day move to size the stop');
+    } else {
+      const kept = [];
+      for (const l of lines) {
+        if (kept.some(k => Math.abs(k.lvl - l.lvl) < 0.05 * m)) {
+          _drop({ mode: 'retest', side: 'both', level: l.lvl, entry: l.lvl }, `within 0.05 day-move of the ${kept[0].kind} (one line, not two)`);
+          continue;
+        }
+        kept.push(l);
+        out.push({ mode: 'retest', side: 'both', kind: l.kind, level: +l.lvl.toFixed(6), entry: +l.lvl.toFixed(6),
+          sl: null, tp1: null, tp2: null,
+          stopDist: +(retestStopFrac * m).toFixed(6), minRisk: +(retestMinRiskFrac * m).toFixed(6), tpR: retestTpR,
+          sizeFactor: retestSize, regime, conviction: null, hold: null,
+          rationale: `${regime} · ${l.kind} (${bookNote}) ${+l.lvl.toFixed(6)} → retest: 1m close through, back to the line, 1m close away → enter; stop ${retestStopFrac}× day-move beyond, TP ${retestTpR}R` });
+      }
+    }
   }
 
   return out.sort((a, b) => Math.abs(a.entry - price) - Math.abs(b.entry - price));

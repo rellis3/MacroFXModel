@@ -136,7 +136,7 @@ DEFAULT_CFG = {
     # Per-mode max hold in HOURS (0 = never time-close that mode); the mode is
     # parsed from the position's own comment tag, so it survives plan rolls and
     # bot restarts. Closes at market with reason "time".
-    "max_hold_hours": {"fade": 48, "break": 24, "maxpain": 24, "react": 24},
+    "max_hold_hours": {"fade": 48, "break": 24, "maxpain": 24, "react": 24, "retest": 8},
     "paper_spread_pips": {},      # paper-fill spread OVERRIDES, {pair: pips in the pair's own units}
     # Telegram entry alerts (optional). tg_token/tg_chat_id fall back to the shared
     # tg_config (Level bot) if left blank — one alert per fill with the full trade.
@@ -533,6 +533,9 @@ def _instr_lines(plan, sessions):
             # an older plan shape. The gate that ACTS on this is day_drift_max_pct below;
             # this is just the passthrough so the config page can show it.
             "dayDriftPct": slice_.get("dayDriftPct"),
+            # Flip-retest state per line (start / broke / touched / ready / done + why).
+            "retest": ({k: {kk: v.get(kk) for kk in ("phase", "level", "dir", "why")} for k, v in sess.retest.items()}
+                       if sess else {}),
         })
     return out
 
@@ -941,6 +944,17 @@ def run(base_url: str, force_live: bool) -> None:
                 # Approach-velocity sample window (used to trim fades hit by a fast impulse).
                 hist = px_hist.setdefault(instr, deque(maxlen=600))
                 hist.append((nowt, px))
+                # Flip RETEST tracking runs on every tick, BEFORE the entry gates below, so a
+                # break or retest during a gated spell is still seen (the gates only decide
+                # whether the final entry goes in). Phase changes are logged once each.
+                _before = {k: v.get("phase") for k, v in sess.retest.items()}
+                sess.observe(px, nowt)
+                for k, st in sess.retest.items():
+                    if st.get("phase") != _before.get(k) and st.get("phase") != "start":
+                        side = "UP" if st.get("dir", 0) > 0 else "DOWN" if st.get("dir", 0) < 0 else "?"
+                        log.info(f"RETEST [{instr}] {k} {st.get('level')}: {st.get('phase')}"
+                                 f"{f' (break {side})' if st.get('dir') else ''}"
+                                 f"{(' — ' + str(st.get('why'))) if st.get('why') else ''} at px {px}")
                 if plan_age_blocked:
                     continue
                 # OI-CHAIN age gate (fail-CLOSED, per instrument). The plan-age gate above
@@ -1014,7 +1028,7 @@ def run(base_url: str, force_live: bool) -> None:
                             break
                     if then_px is not None and abs(px - then_px) > float(cfg.get("approach_fast_frac", 0.5) or 0.5) * float(ref_move):
                         fast_approach = True
-                for spec in sess.decide(px, tol=_tol(cfg, instr),
+                for spec in sess.decide(px, tol=_tol(cfg, instr), now=nowt,
                                         break_confirm=int(cfg.get("break_hold_ticks", 2) or 0)):
                     if spec["sl"] is None:
                         continue

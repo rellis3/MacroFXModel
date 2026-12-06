@@ -27564,6 +27564,9 @@ const OI_BOT_CFG_DEFAULTS = {
   subTierSize: 0.4,
   minZoneSpacing: 0.05,              // same-side zones within this × refMove collapse to one
   reactNodes: null,                  // per-type react-entry weights {walls,gammaFlip,gexFlip,vannaFlip,volMagnets}
+  flipRetest: false,                 // mode 'retest': 1m close through a flip, retest, 1m close away -> enter (opt-in)
+  retestFlipBook: 'main', retestGammaFlip: true, retestGexFlip: true,
+  retestStopFrac: 0.15, retestMinRiskFrac: 0.05, retestTpR: 1.5, retestSize: 1.0,
   reactFlipBook: 'day',              // which expiry's gamma/GEX flips react ENTERS at: 'day' (the traded 0-3 DTE book, as
                                      // before) or 'main' (the paste's primary expiry, ~1-6 weeks). Owner 2026-12-06; exploratory
                                      // lean only (oi-line-close-entry: 8-45 DTE flips, retest +0.17R vs shifted, CI crosses 0)
@@ -27650,6 +27653,7 @@ const OI_VOL_CFG_OVERRIDES = {
   minBookOI: 500,             // thin books (US30 ≈ 100 contracts) are not traded — this guard lives here, not in the OI bot's defaults
   minTouchP: 0.10,            // calibrated chance price touches the ENTRY inside touchHorizon — below this the zone is dropped (0 = off). 20%/4h armed NOTHING on 2026-10-15 (every break entry sits >0.5% away), so the default is 10% over 8h
   touchHorizon: '8h',         // '1h' | '4h' | '8h'
+  flipRetest: false,          // OI-Vol inherits the OI bot's live config; the flip retest is the OI bot's alone
   reactFlipBook: 'day',       // OI-Vol inherits the OI bot's live config above; the OI bot's main-expiry flip option must not leak in
 };
 const _OI_REACH_OA = { 'EUR/USD': 'EUR_USD', 'GBP/USD': 'GBP_USD', 'USD/JPY': 'USD_JPY', 'AUD/USD': 'AUD_USD', 'XAU/USD': 'XAU_USD',
@@ -27915,11 +27919,15 @@ async function _refreshOIBotZones({ storeOverride = null, outKey = 'oi_bot_zones
         vannaFlipLevel: Number.isFinite(inst.greeksFlow?.vannaFlip) ? inst.greeksFlow.vannaFlip : null,
         // React entries at the MAIN expiry's flips instead of the day book's (cfg.reactFlipBook = 'main').
         // `inst` is the primary book; tradeInst overrode gammaFlip/gexFlip with the day expiry's.
-        reactFlipLevels: cfg.reactFlipBook === 'main' ? (() => {
+        // The planner picks it per mode: reactFlipBook / retestFlipBook = 'main'.
+        mainFlipLevels: (() => {
           const pf = Number.isFinite(inst.gammaFlip) ? inst.gammaFlip : computeGammaFlip(inst.gexProfile);
           const pg = Number.isFinite(inst.gexFlip) ? inst.gexFlip : (Number.isFinite(inst.gexFlipPrice) ? inst.gexFlipPrice : null);
           return { gammaFlip: Number.isFinite(pf) ? pf : null, gexFlip: pg, dte: Number.isFinite(inst.dte) ? inst.dte : null };
-        })() : null,
+        })(),
+        // Flip retest: the 1-day move the backtest sized its stop with (spot x front ATM IV / sqrt 252).
+        retestMove: (Number.isFinite(inst.ivTermStructure?.front?.iv) && inst.ivTermStructure.front.iv > 0 && inst.spot > 0)
+          ? inst.spot * inst.ivTermStructure.front.iv / 100 / Math.sqrt(252) : null,
         // Greek conditioners (theory-driven, from the pasted IV smile — null/false when no smile):
         // vanna tailwind/headwind sizes follow-vs-fade; charm amplifies the near-expiry pin.
         vannaState: _vn && _vn.firing ? { state: _vn.state, firing: true } : null,
@@ -27978,7 +27986,7 @@ async function _refreshOIBotZones({ storeOverride = null, outKey = 'oi_bot_zones
         ivDynamics: inst.ivDynamics ?? null, riskReversal: inst.riskReversal ?? null };
       if (stale) console.warn(`[oi-bot] ${key}: ${stale} — skipping (no zones)`);
     }
-    const _cfgUsed = ['minTier', 'slBufferPips', 'breakPips', 'extendedPips', 'levelLadderTP', 'minRR', 'maxZonesPerSide', 'fx_enabled', 'fx_pairs', 'followBreaks', 'fadeInPin', 'maxPainReversion', 'reactAtLevels', 'reactNodes', 'reactFlipBook',
+    const _cfgUsed = ['minTier', 'slBufferPips', 'breakPips', 'extendedPips', 'levelLadderTP', 'minRR', 'maxZonesPerSide', 'fx_enabled', 'fx_pairs', 'followBreaks', 'fadeInPin', 'maxPainReversion', 'reactAtLevels', 'reactNodes', 'reactFlipBook', 'flipRetest', 'retestFlipBook',
       'bookMode', 'nearBookDays', 'selectBy', 'maxReachMult', 'minTouchP', 'touchHorizon'].reduce((o, k) => (cfg[k] !== undefined ? { ...o, [k]: cfg[k] } : o), {});
     await kv.put(outKey, JSON.stringify({ data: { strategy, generatedAt: new Date().toISOString(), instruments, skipped, cfgUsed: _cfgUsed }, timestamp: Date.now() }));
     const total = Object.values(instruments).reduce((a, v) => a + v.zoneCount, 0);

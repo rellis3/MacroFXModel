@@ -37,7 +37,7 @@ def position_mode(comment: str) -> str | None:
     if i < 0 or j <= i + 1:
         return None
     mode = c[i + 1:j].split("~")[0].split("_")[0]
-    return mode if mode in ("fade", "break", "maxpain", "react") else None
+    return mode if mode in ("fade", "break", "maxpain", "react", "retest") else None
 
 
 def zone_id(z: dict) -> str:
@@ -313,6 +313,32 @@ def opposing_position(symbols, dir_up: bool, open_positions: list) -> dict | Non
     return None
 
 
+def retest_spec(instrument: str, z: dict, px: float, dir_up: bool) -> dict | None:
+    """Order spec for a flip RETEST that has just confirmed (see OISession.observe): market
+    entry at ``px``, stop ``stopDist`` beyond the line, target ``tpR`` x the risk. None when
+    the entry is too close to the stop (``minRisk``) -- the same skip the backtest made."""
+    try:
+        lvl, sd = float(z["level"]), float(z["stopDist"])
+        tpr = float(z.get("tpR") or 1.5)
+        min_risk = float(z.get("minRisk") or 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+    d = 1.0 if dir_up else -1.0
+    sl = lvl - d * sd
+    risk = (px - sl) * d
+    if risk <= 0 or risk < min_risk:
+        return None
+    return {
+        "instrument": instrument, "zone_id": zone_id(z), "mode": "retest",
+        "side": "buy" if dir_up else "sell", "dir_up": bool(dir_up), "entry": float(px), "level": lvl,
+        "sl": round(sl, 6), "sl_anchor": "live", "tp": round(px + d * tpr * risk, 6), "tp2": None,
+        "tp_capped": False, "rr_skip": None,
+        "size_factor": float(z.get("sizeFactor", 1.0) or 1.0), "regime": z.get("regime"),
+        "rationale": f"{z.get('rationale', '')} · {'long' if dir_up else 'short'}: closed through, retested, closed back",
+        "hold": None, "hold_parts": None, "conviction": z.get("conviction"), "size_breakdown": z.get("sizeBreakdown"),
+    }
+
+
 class OISession:
     """Per-instrument execution state: the plan's zones + one-shot bookkeeping.
 
@@ -340,6 +366,13 @@ class OISession:
         self.streak: dict[str, int] = {}
         self._firing: dict[str, bool] = {}       # last-tick trigger state (edge detection)
         self.chain = None                        # which OI capture the one-shot state belongs to
+        # Flip RETEST tracking (mode 'retest'), keyed by the line's kind ('gamma flip' /
+        # 'gex flip') so the 5-min basis re-projection of the level does not reset it.
+        # Fed by observe() on EVERY tick, before any entry gate, from 1-minute closes built
+        # from ticks: phase start -> broke -> touched -> ready (or done).
+        self.retest: dict[str, dict] = {}
+        self._min_key = None                     # epoch minute of the bar being built
+        self._min_last = None                    # last tick price in that minute (its close)
 
     def set_chain(self, chain) -> bool:
         """Scope one-shot state to ONE OI capture. Levels drift intraday (the basis
@@ -352,6 +385,7 @@ class OISession:
         if self.chain is not None:
             self.entered.clear()
             self.primed.clear()
+            self.retest.clear()
         self.chain = chain
         return dropped
 
@@ -390,8 +424,10 @@ class OISession:
         # were zones price had not reached. Strictly past, or not primed.
         if dry_run:
             tol = 0.0
-        out = []
+        out = [] if dry_run else self.retest_ready(px, now)
         for z in self.zones:
+            if z.get("mode") == "retest":
+                continue                            # state machine: observe() + retest_ready()
             zid = zone_id(z)
             if zid in self.primed or already_entered(z, self.entered):
                 continue
@@ -417,6 +453,86 @@ class OISession:
                 if z.get("mode") == "break" and break_confirm > 0 and self.streak.get(zid, 0) < break_confirm:
                     continue                        # dwell not met yet — wick filter
                 out.append(make_spec(self.instrument, z, px))
+        return out
+
+    def _retest_zones(self):
+        return [z for z in self.zones if z.get("mode") == "retest"]
+
+    def observe(self, px: float, now: float | None) -> None:
+        """Advance the flip-retest state machines on one tick. Call on EVERY tick, before
+        the entry gates, so a break during an event blackout or a gated spell is still
+        seen. A minute's close is the last tick inside that clock minute; it is processed
+        when the first tick of the next minute arrives (nothing uses an unfinished bar).
+
+        Per line: side0 = the side price starts on. A minute close on the other side is the
+        BREAK (dir = that side). Then a tick back at the line is the TOUCH. Then a minute
+        close back on the break side makes it READY (decide() emits the entry at the next
+        tick's price). A minute close beyond the stop before that cancels it (done)."""
+        if px is None or now is None:
+            return
+        px = float(px)
+        zs = self._retest_zones()
+        if not zs:
+            return
+        mk = int(now // 60)
+        closed = None
+        if self._min_key is not None and mk != self._min_key:
+            closed = self._min_last
+        self._min_key, self._min_last = mk, px
+        for z in zs:
+            key = str(z.get("kind") or zone_id(z))
+            try:
+                lvl, sd = float(z["level"]), float(z["stopDist"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            st = self.retest.setdefault(key, {"phase": "start", "side0": 0, "dir": 0})
+            st["level"] = lvl                            # follows the basis re-projection
+            if st["phase"] == "done" or already_entered(z, self.entered):
+                st["phase"] = "done"
+                continue
+            if st["side0"] == 0:
+                st["side0"] = (px > lvl) - (px < lvl)
+                continue
+            d = st["dir"]
+            if st["phase"] in ("broke", "touched", "ready") and closed is not None:
+                if (closed - (lvl - d * sd)) * d < 0:    # a close beyond the stop: the retest failed
+                    st["phase"] = "done"
+                    st["why"] = "closed beyond the stop before an entry"
+                    continue
+            # Sequential, not elif: the first tick after the break bar can already be the
+            # touch (the backtest looked for it from the very next bar).
+            if st["phase"] == "start" and closed is not None:
+                side = (closed > lvl) - (closed < lvl)
+                if side != 0 and side == -st["side0"]:
+                    st["phase"], st["dir"], st["broke_at"] = "broke", side, now
+                    d = side
+            if st["phase"] == "broke" and (px - lvl) * d <= 0:   # back at (or through) the line
+                st["phase"], st["touched_at"], st["touched_min"] = "touched", now, mk
+            # the confirming close must be of the touch minute or later, never an earlier bar
+            if (st["phase"] == "touched" and closed is not None and mk - 1 >= st.get("touched_min", mk)
+                    and (closed - lvl) * d > 0):                 # a minute closed back on the break side
+                st["phase"], st["ready_at"] = "ready", now
+
+    RETEST_READY_SECS = 300   # a confirmed retest a gate keeps deferring lapses after 5 min
+
+    def retest_ready(self, px: float, now: float | None = None) -> list:
+        """Entry specs for retests in phase 'ready' -- re-emitted each tick so an entry a
+        gate defers goes in on the first clear tick, but only for RETEST_READY_SECS (the
+        test entered at the next bar's open, not hours later). An entry too close to the
+        stop is dropped, not held (the test skipped it)."""
+        out = []
+        for z in self._retest_zones():
+            st = self.retest.get(str(z.get("kind") or zone_id(z)))
+            if not st or st["phase"] != "ready" or already_entered(z, self.entered):
+                continue
+            if now is not None and st.get("ready_at") is not None and now - st["ready_at"] > self.RETEST_READY_SECS:
+                st["phase"], st["why"] = "done", "ready but not entered within 5 min (gated)"
+                continue
+            spec = retest_spec(self.instrument, z, float(px), st["dir"] > 0)
+            if spec is None:
+                st["phase"], st["why"] = "done", "entry too close to the stop"
+                continue
+            out.append(spec)
         return out
 
     def mark_entered(self, zid: str) -> None:
