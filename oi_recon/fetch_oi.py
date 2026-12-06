@@ -597,7 +597,7 @@ def mode_seed_dates(base: str) -> None:
     from the morning paste, so read it from there instead. Read-only on KV.
     """
     import urllib.request
-    url = f'{base.rstrip("/")}/api/kv/get?key=oi_store'
+    url = f'{base.rstrip("/")}/api/core/raw?key=oi_store&who=oi-recon-seed'   # the core's store door (js/core/stores.js); same envelope
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
             store = json.loads(r.read().decode('utf-8')).get('data') or {}

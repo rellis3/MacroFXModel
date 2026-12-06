@@ -2596,7 +2596,7 @@ async function loadGate() {
     jget('/api/fred').catch(() => null),
     jget('/api/session-stats').catch(() => null),
     jget('/api/cot-extremes').catch(() => null),
-    jget('/api/kv/get?key=oi_store').catch(() => null),
+    jget('/api/core/raw?key=oi_store&who=today').catch(() => null),
     jget('/api/oi-today').catch(() => null),   // server-side Monte-Carlo, cached 5min
     jget('/api/vol-forecast/weekly').catch(() => null),
     jget('/api/hedge-alerts').catch(() => null),

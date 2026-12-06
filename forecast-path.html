@@ -428,7 +428,7 @@ const toggles = { cone: true, paths: false, consensus: false, trendLine: false, 
 // CME option-implied expected move per pair (from the OI/IV paste in oi_store) — for
 // the OI exp-move overlay. Fetched best-effort; refreshed each load. Key-normalised.
 let _oiStore = null;
-async function loadOiStore() { try { const j = await (await fetch('/api/kv/get?key=oi_store')).json(); _oiStore = (!j.miss && j.data) ? j.data : null; } catch { _oiStore = null; } }
+async function loadOiStore() { try { const j = await (await fetch('/api/core/raw?key=oi_store&who=forecast-path')).json(); _oiStore = (!j.miss && j.data) ? j.data : null; } catch { _oiStore = null; } }
 function oiMoveFor(pair) {
   if (!_oiStore) return null;
   const norm = x => String(x).toUpperCase().replace(/[/_ ]/g, '');

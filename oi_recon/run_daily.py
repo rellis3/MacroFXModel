@@ -119,7 +119,7 @@ def paste_age_days():
     downgraded to a warning.
     """
     try:
-        with urllib.request.urlopen(f'{BASE}/api/kv/get?key=oi_store', timeout=30) as r:
+        with urllib.request.urlopen(f'{BASE}/api/core/raw?key=oi_store&who=oi-recon-daily', timeout=30) as r:
             store = (json.load(r) or {}).get('data') or {}
     except Exception:
         return None

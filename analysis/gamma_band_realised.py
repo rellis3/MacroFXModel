@@ -138,8 +138,10 @@ TRADING_DAYS = 252
 
 
 def load_oi_history():
-    r = requests.get(f'{BASE}/api/kv/get', params={'key': 'oi_history'}, timeout=60)
-    d = (r.json() or {}).get('data') or {}
+    # through the core's store door (pylego.core, /api/core/raw): same {data, timestamp} envelope as /api/kv/get
+    sys.path.insert(0, str(ROOT))
+    from pylego.core import core_get
+    d = core_get('oi_history', BASE, who='gamma-band-realised') or {}
     rows = []
     for pair, days in d.items():
         for date, e in (days or {}).items():

@@ -10,7 +10,7 @@ await ok('URLs are the exact addresses the readers used', () => {
   assert.equal(URLS.spdrGld, 'https://api.spdrgoldshares.com/api/v1/historical-archive?product=gld&exchange=NYSE&lang=en');
   assert.equal(URLS.isharesIau, 'https://www.ishares.com/us/products/239561/ishares-gold-trust-fund');
   assert.equal(URLS.gprDaily, 'https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls');
-  for (const u of Object.values(URLS)) assert.ok(HOSTS.includes(new URL(u).host));
+  for (const u of Object.values(URLS)) assert.ok(HOSTS.includes(new URL(typeof u === 'function' ? u('20261205000000') : u).host));
 });
 
 await ok('refuses a host that is not listed', async () => {
