@@ -39,6 +39,13 @@ console.log('the opening written with the brief');
   ok('the clock and the board stay rule-built', /On the clock/.test(w.html) && /JUNK SPREAD|Junk spread/i.test(w.html));
   const old = mk({ brief: { opening: op }, generatedAt: new Date(t(8, 12) - 864e5).toISOString() });
   ok('a brief from yesterday is ignored and the rule-built opening stands', !/Borrowing costs slip/.test(old.html) && !/written with this morning/.test(old.html)); }
+console.log('from the desk (owner 2026-12-06: human, argues a little, never a signal)');
+{ const fromDesk = { title: 'Lenders relax, but the Nasdaq is not listening', paras: ['The thing that matters this morning is credit.', 'The case for it is in the bond market.', 'The case against us is the Nasdaq, and a wider spread by 13:15 would prove us wrong.'] };
+  const mk = (extra) => releaseNewsletterV3({ date: 'Thursday 29 October 2026', isoDate: '2026-10-29', ...input, nowMs: t(9, 0), regimeWord: 'MIXED', ...extra });
+  const w = mk({ brief: { fromDesk }, generatedAt: new Date(t(8, 12)).toISOString() });
+  ok('a column from today is on the front page and in the text, labelled as a view and not advice', /From the desk/.test(w.html) && /Lenders relax, but the Nasdaq is not listening/.test(w.html) && /Analysis, not advice/.test(w.html) && /FROM THE DESK: Lenders relax/.test(w.text));
+  ok('a column that advises is not printed even if it was stored', !/From the desk/.test(mk({ brief: { fromDesk: { ...fromDesk, paras: [...fromDesk.paras, 'We would buy this dip.'] } }, generatedAt: new Date(t(8, 12)).toISOString() }).html));
+  ok('a column from yesterday is not printed', !/From the desk/.test(mk({ brief: { fromDesk }, generatedAt: new Date(t(8, 12) - 864e5).toISOString() }).html)); }
 console.log('the morning tape, 5-6 Nov 2026 (yesterday and overnight, in normal days)');
 { const Tt = todayTables({ assets: ASSETS, events: [], nowMs: NOW, isoDate: '2026-11-06' }, esc).pairsHtml;
   ok("the Nasdaq cell carries Thursday's full day with its multiple, then the overnight, then where it sits in Thursday's range", /Nasdaq<small>26883\.3<\/small><\/td><td class="m"><b class="dn3">Thu −7\.03%<\/b> <small>\(4\.1×\)<\/small><br><small>since close <span class="up3">\+1\.33%<\/span> \(0\.8×\)<\/small><br><small>21% of Thu's range, bottom third<\/small><\/td>/.test(Tt), (Tt.match(/Nasdaq<small>[^]*?<\/td><td class="m">[^]*?<\/td>/) ?? [''])[0]);
