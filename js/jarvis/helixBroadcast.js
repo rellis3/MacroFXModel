@@ -155,11 +155,18 @@ export async function mount(app, deps) {
     try {
       const fk = feedKey(), base = `${origin(req)}/api/helix/podcast/${fk}`;
       const ep = { ...v.ep, kind: 'podcast', at: new Date().toISOString() };
+      // REPLACE (owner, 6 Dec 2026: "overwrite the file so the podcast doesn't get a 2nd"): with the secret set, ?replace=1 overwrites an episode already published under the same
+      // id: new audio, title, length and chapters, the ORIGINAL date kept so podcast apps see the same episode (same guid, same place in the feed), and no second notice is sent
+      const replace = String(req.query.replace ?? '') === '1' && !!secret();
       const r = await update(async s => {
-        if (s.items.some(x => x.id === `pod-${ep.id}`)) return { store: null, duplicate: true };
+        const had = s.items.find(x => x.id === `pod-${ep.id}`);
+        if (had && !replace) return { store: null, duplicate: true };
         await deps.r2.putBuffer(`${R2_PREFIX}${ep.id}.mp3`, buf, 'audio/mpeg');
         const idx = (await deps.r2.getJSON(`${R2_PREFIX}index.json`).catch(() => null)) ?? { episodes: [] };
-        idx.episodes = [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);
+        const old = (idx.episodes ?? []).find(e => e.id === ep.id);
+        if (replace && old?.at) ep.at = old.at;
+        idx.episodes = replace && old ? (idx.episodes ?? []).map(e => (e.id === ep.id ? ep : e)) : [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);
+        if (had) { await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx); had.title = ep.title; had.seconds = ep.seconds; return { store: s, replaced: true, item: had }; }
         await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx);
         const item = { id: `pod-${ep.id}`, kind: 'podcast', part: /^podcast-/.test(ep.part) ? ep.part : 'podcast', title: ep.title, url: `${base}/${ep.id}.mp3`, seconds: ep.seconds, at: ep.at };
         return { ...addItem(s, item, londonDay(deps)), item };
@@ -168,6 +175,7 @@ export async function mount(app, deps) {
       // the terms this episode explained now count as taught (the script route left them pending), so the next episodes use them without defining them again
       if (/^podcast-/.test(ep.part)) await markTaughtPublished(deps.r2, ep.id).catch(e => console.warn('[helixBroadcast] taught terms', e?.message));
       if (r.duplicate) return res.json({ ok: true, duplicate: true });
+      if (r.replaced) return res.json({ ok: true, replaced: true, sent: false, feed: `${base}/feed.xml` });
       // the note links to the friends' PLAYER page at this episode (a podcast-* show episode); the raw RSS feed is for podcast apps, not people (2026-11-28)
       const player = /^podcast-/.test(ep.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${base}/feed.xml`;
       const sent = r.capped ? false : await send(publishedText({ ...r.item, url: player }));

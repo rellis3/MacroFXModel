@@ -200,9 +200,12 @@ def main(argv=None) -> int:
     ap.add_argument('--lines', type=int, default=3, help='dry run: how many lines to voice')
     ap.add_argument('--force', action='store_true', help='build outside the time window')
     ap.add_argument('--no-upload', action='store_true')
+    ap.add_argument('--replace', action='store_true', help='rebuild and OVERWRITE an episode already on the feed (same id, same place, no second notice); implies --force')
     ap.add_argument('--template', action='store_true', help='ask the server for the template script (no model call)')
     ap.add_argument('--release-key'), ap.add_argument('--release-ms', type=float), ap.add_argument('--release-ccy'), ap.add_argument('--release-name')
     a = ap.parse_args(argv)
+    if a.replace:
+        a.force = True
     part, now = pc.PARTS[a.kind], datetime.now()
     release = {'key': a.release_key, 'ms': a.release_ms, 'ccy': a.release_ccy, 'name': a.release_name} if a.kind == 'flash' else None
     if a.kind == 'flash' and not a.dry_run and not a.release_ms:
@@ -270,10 +273,10 @@ def main(argv=None) -> int:
         if a.dry_run or a.no_upload:
             log('dry run: not uploaded' if a.dry_run else '--no-upload: not uploaded')
             return 0
-        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None, log=log)
+        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None, replace=a.replace, log=log)
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
-        log(f"published {ep} to the podcast feed{' (already there)' if up.get('duplicate') else ''}")
+        log(f"{'replaced' if up.get('replaced') else 'published'} {ep} on the podcast feed{' (already there: use --replace to overwrite)' if up.get('duplicate') else ''}")
         return 0
     except Exception as e:
         log(f'{a.kind} podcast FAILED: {e}')
