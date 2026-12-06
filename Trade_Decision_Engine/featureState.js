@@ -15,6 +15,7 @@
 // `buildSnapshot` itself is pure (data in → snapshot out) so it is unit-testable
 // on synthetic bars with no network; only refreshPair/fetchCalendar do I/O.
 
+import { webFetch } from '../js/core/web.js';   // the core's download door (layer 0): same Response, logged
 import { fetchD1, fetchM1Range, londonMidnightSec } from '../js/volBacktestEngine.js';
 import { volSigmaSeries, nextSigma, classifyRegime, computeBands } from '../js/forecastCore.js';
 import { dayTypeScore } from '../js/dayTypeCore.js';
@@ -467,8 +468,8 @@ export async function fetchCalendar(days = 2) {
   if (!keyEnv) return [];
   const from = new Date().toISOString().substring(0, 10);
   const to = new Date(Date.now() + days * 86400_000).toISOString().substring(0, 10);
-  const r = await fetch(`https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${keyEnv}`,
-    { signal: AbortSignal.timeout(15_000) });
+  const r = await webFetch(`https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${keyEnv}`,
+    { signal: AbortSignal.timeout(15_000) }, { group: 'finnhub' });
   if (!r.ok) throw new Error(`Finnhub calendar HTTP ${r.status}`);
   const d = await r.json();
   return (d.economicCalendar ?? []).map(e => ({

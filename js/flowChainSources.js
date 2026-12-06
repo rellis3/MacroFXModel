@@ -15,9 +15,8 @@ import { parseBubaCsv, parseMofCsv, parseBoeCsv } from './intlYields.js';
 import { statFetch, jgbFiles, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
 const UA = { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' };
-const json = async (url, opts = {}, ms = 60_000) => { const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// FRED through the one door (js/core/fred.js, core layer 0): the same request, timeout, headers and error message as json() above
+// FRED through the one door (js/core/fred.js, core layer 0): the same request, timeout, headers and error message as the old bare-fetch helper (removed 2026-12-06: unused)
 const fredText = async (url, ms = 60_000) => { const r = await fredFetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.text(); };
 const fredJson = async (url, opts = {}, ms = 60_000) => { const r = await fredFetch(url, { ...opts, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`${new URL(url).host} HTTP ${r.status}`); return r.json(); };
 

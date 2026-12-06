@@ -26,6 +26,8 @@
 //
 // NEVER commit, log, or echo OANDA_API_KEY or OANDA_ACCOUNT_ID.
 
+import { webFetch as _webFetch } from './core/web.js';   // Yahoo's cookie + crumb endpoints through the core's download door (layer 0): same Response, logged
+const webFetch = (url, init) => _webFetch(url, init, { group: 'yahoo-crumb' });
 import { candles as oandaCandlesRaw } from './core/oanda.js';   // the one OANDA price service (core layer 0); it reads OANDA_KEY / OANDA_ENV itself
 import { fetchFredSeries, fetchYahooDaily } from './nasdaqDataSources.js';
 import { applyPublicationLag, forwardFillOnto } from './nasdaqTransforms.js';
@@ -134,7 +136,7 @@ async function _getYahooSession() {
   // Step 1: hit the Yahoo Finance homepage to obtain session cookies (A3, GUCS, …)
   let cookieStr = '';
   try {
-    const r = await fetch('https://finance.yahoo.com/', {
+    const r = await webFetch('https://finance.yahoo.com/', {
       headers: { ...baseHeaders, 'Accept': 'text/html,application/xhtml+xml,*/*' },
       signal: AbortSignal.timeout(15_000),
     });
@@ -155,7 +157,7 @@ async function _getYahooSession() {
   // Step 2: fetch the crumb token
   const crumbHeaders = { ...baseHeaders, 'Referer': 'https://finance.yahoo.com/' };
   if (cookieStr) crumbHeaders['Cookie'] = cookieStr;
-  const cr = await fetch('https://query2.finance.yahoo.com/v1/test/getcrumb', {
+  const cr = await webFetch('https://query2.finance.yahoo.com/v1/test/getcrumb', {
     headers: crumbHeaders,
     signal: AbortSignal.timeout(15_000),
   });
@@ -201,7 +203,7 @@ async function _fetchYahooAuthSeries(tickers, startDate) {
           `?interval=1d&period1=${period1}&period2=${period2}&crumb=${encodeURIComponent(crumb)}`;
         const headers = { 'User-Agent': _YAHOO_UA, 'Accept': 'application/json,*/*', 'Referer': 'https://finance.yahoo.com/' };
         if (cookieStr) headers['Cookie'] = cookieStr;
-        const r = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+        const r = await webFetch(url, { headers, signal: AbortSignal.timeout(30_000) });
         if (r.status === 401 || r.status === 403) {
           _yahooSession = null; _yahooSessionExpiry = 0;
           throw Object.assign(new Error(`Yahoo ${ticker}: ${r.status}`), { _retry: true });

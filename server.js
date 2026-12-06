@@ -51,6 +51,9 @@ import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readR
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
 import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
 import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _pxPricing, oandaBase as _pxBase, book as _pxBook, accountInstruments as _pxAccountInstruments } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
+import { webFetch as _webFetch } from './js/core/web.js';   // the door for every download with no source door of its own (news/research feeds, literature, fiscal pages): same Response, logged (layer 0)
+import { cbFetch as _cbFetch } from './js/core/cbDocs.js';   // the one door to the central banks' own pages (layer 0)
+const _web = group => (url, init) => _webFetch(url, init, { group });
 import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory, sharedWhole as _coreFredShared } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
@@ -6304,7 +6307,7 @@ async function _rpWeb() {
   const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX research/1.0)', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' };
   const reads = {};
   await Promise.all(_RP_WEB.map(async src => {
-    try { const r = await fetch(src.url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    try { const r = await _web('research-feeds')(src.url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const items = _rpFeedItems(src, await r.text(), { max: 25 }); reads[src.id] = items.length ? { items } : { items: [], error: 'no items (blocked or not a feed)' }; }
     catch (e) { reads[src.id] = { items: [], error: e.message.slice(0, 120) }; }
   }));
@@ -6886,7 +6889,7 @@ function _litTimeout(p, ms, label) {
   let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`${label}: timed out after ${Math.round(ms / 1000)}s`)), ms); })]).finally(() => clearTimeout(t));
 }
 async function _litFetch(url, { timeout = 20_000, accept = '*/*', headers = {}, maxBytes = 30e6 } = {}) {
-  const r = await fetch(url, { headers: { ..._LIT_UA, Accept: accept, ...headers }, redirect: 'follow', signal: AbortSignal.timeout(timeout) });
+  const r = await _web('literature')(url, { headers: { ..._LIT_UA, Accept: accept, ...headers }, redirect: 'follow', signal: AbortSignal.timeout(timeout) });
   if (Number(r.headers.get('content-length') ?? 0) > maxBytes) throw new Error(`too large (${r.headers.get('content-length')} bytes)`);
   const buf = Buffer.from(await r.arrayBuffer());
   return { ok: r.ok, status: r.status, type: r.headers.get('content-type') ?? '', buf, url: r.url || url, text: () => buf.toString('utf8') };
@@ -8236,7 +8239,7 @@ async function _nwBook() {
 async function _nwFetchSource(src, url, incoming, health) {
   let ok = false, err = null;
   try {
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(15_000) });
+    const r = await _web('news-wire')(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(15_000) });
     if (!r.ok) err = `HTTP ${r.status}`;
     else { const x = src.startsWith('Finnhub') ? _nwFinnhub(await r.json(), 'Finnhub') : _nwParse(await r.text(), src); incoming.push(...x); health[src] = x.length; ok = true; }
   } catch (e) { err = e.message; }
@@ -11259,7 +11262,7 @@ async function _fetchYahooHeadlines(tickers = _YAHOO_NEWS_TICKERS, perTicker = 4
   await Promise.all(tickers.map(async t => {
     try {
       const url = `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(t)}&region=US&lang=en-US`;
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(10_000) });
+      const r = await _web('yahoo-headlines')(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' }, signal: AbortSignal.timeout(10_000) });
       if (!r.ok) return;
       const xml = await r.text();
       const items = [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>/g)].slice(0, perTicker);
@@ -13625,7 +13628,7 @@ svcInterval('cbSentiment', () => { _ecbRunCheck('poll'); }, 30 * 60_000);
 // Safe to leave in permanently — read-only, no side effects.
 app.get('/api/ecb/debug-index', async (req, res) => {
   try {
-    const r = await fetch(ECB_PRESS_RSS_URL, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)' }, signal: AbortSignal.timeout(20_000) });
+    const r = await _cbFetch(ECB_PRESS_RSS_URL, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0; +https://github.com/)' }, signal: AbortSignal.timeout(20_000) });
     const raw = await r.text();
     const items = ecbParseRssItems(raw);
     const dateStr = req.query.date; // e.g. 2026-07-23
@@ -14001,7 +14004,7 @@ app.get('/api/boj/debug-fetch', async (req, res) => {
   const results = [];
   for (const t of targets) {
     try {
-      const r = await fetch(t.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+      const r = await _cbFetch(t.url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
       const buf = Buffer.from(await r.arrayBuffer());
       const isPdf = buf.slice(0, 4).toString('latin1') === '%PDF';
       results.push({
@@ -14326,7 +14329,7 @@ const _cbExtraEngines = Object.fromEntries(Object.entries(_CB_EXTRA_ENGINES).map
 const _fiscalTried = new Map();   // id -> ms of the last try, so an old event with nothing to find is not re-fetched every 5 min
 const _FISCAL_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
 async function _fiscalGet(url, { json = false } = {}) {
-  const r = await fetch(url, { headers: { 'User-Agent': _FISCAL_UA, Accept: json ? 'application/json' : 'text/html,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(30_000) });
+  const r = await _web('fiscal')(url, { headers: { 'User-Agent': _FISCAL_UA, Accept: json ? 'application/json' : 'text/html,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(30_000) });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`${url} HTTP ${r.status}`);
   return json ? r.json() : { html: await r.text(), finalUrl: r.url };
@@ -14350,7 +14353,7 @@ async function _fiscalFetchDoc(ev, doc) {
     if (!pub) return null;
     const att = fiscalAttachment(pub); if (!att) return null;
     if (att.type === 'html') { const h = await _fiscalGovuk(att.path); if (!h?.details?.body) return null; return { text: fiscalHtmlToText(h.details.body), url: `https://www.gov.uk${att.path}`, publishedOn: h.first_published_at ?? pub.first_published_at ?? null }; }
-    const r = await fetch(att.url, { headers: { 'User-Agent': _FISCAL_UA }, signal: AbortSignal.timeout(60_000) }); if (!r.ok) return null;
+    const r = await _web('fiscal')(att.url, { headers: { 'User-Agent': _FISCAL_UA }, signal: AbortSignal.timeout(60_000) }); if (!r.ok) return null;
     const text = await _pdfText(Buffer.from(await r.arrayBuffer()), { timeoutMs: 120_000 });
     return { text, url: att.url, publishedOn: pub.first_published_at ?? null };
   }
@@ -14629,7 +14632,7 @@ app.get('/api/beigebook/debug-fetch', async (req, res) => {
   const url = beigeBookPdfUrl(date);
   const out = { ok: true, dateChecked: date, url };
   try {
-    const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+    const r = await _cbFetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
     const buf = Buffer.from(await r.arrayBuffer());
     out.raw = { status: r.status, httpOk: r.ok, contentType: r.headers.get('content-type'), bytes: buf.length, looksLikePdf: buf.slice(0, 4).toString('latin1') === '%PDF' };
   } catch (e) {
@@ -16155,7 +16158,7 @@ app.get('/api/futures-ohlc', async (req, res) => {
     let j = null, lastErr = 'no response';
     for (const host of ['query1', 'query2']) {
       try {
-        const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${G[0]}&range=${G[1]}&includePrePost=true`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12_000) });
+        const r = await _web('yahoo-chart')(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${G[0]}&range=${G[1]}&includePrePost=true`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12_000) });
         if (!r.ok) { lastErr = 'Yahoo HTTP ' + r.status; continue; }
         j = await r.json(); if (j?.chart?.result?.[0]) break;
       } catch (e) { lastErr = e.message; }
@@ -16215,7 +16218,7 @@ app.get('/api/futures-quote', async (req, res) => {
     if (!symbol) return null;
     for (const host of ['query1', 'query2']) {
       try {
-        const r = await fetch(
+        const r = await _web('yahoo-chart')(
           `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1m&range=1d`,
           { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(6_000) },
         );
@@ -22665,6 +22668,7 @@ app.get('/api/core/raw', async (req, res) => {
   } catch (e) { res.status(e.status ?? 500).json({ miss: true, reason: e.message }); }
 });
 app.get('/api/core/store-reads', async (_req, res) => { res.set('Cache-Control', 'no-store'); const S = await import('./js/core/stores.js'); res.json({ ok: true, asOf: new Date().toISOString(), heldKeys: S.heldKeys(), ...S.readStats() }); });
+app.get('/api/core/web-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/web.js')).pullStats() }); });   // js/core/web.js: every download with no source door of its own
 app.get('/api/core/cb-doc-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/cbDocs.js')).pullStats() }); });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
@@ -39034,14 +39038,14 @@ async function _cbspPdf(buf) {
 }
 /** The speech's text: the page's article/main region, or its PDF when the page is only a shell around one. */
 async function _cbspText(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': _CBSP_UA }, signal: AbortSignal.timeout(25_000) });
+  const r = await _cbFetch(url, { headers: { 'User-Agent': _CBSP_UA }, signal: AbortSignal.timeout(25_000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   if (/pdf/i.test(r.headers.get('content-type') ?? '') || /\.pdf($|\?)/i.test(url)) return { text: await _cbspPdf(Buffer.from(await r.arrayBuffer())), from: 'pdf' };
   const html = await r.text(), text = _cbspPageText(html, /<(article|main)[\s>]/i, /<\/(article|main)>|<footer/i);
   const pdf = text.length < 2500 ? html.match(/href="([^"]+\.pdf)"/i)?.[1] : null;
   if (pdf) {
     try {
-      const p = await fetch(new URL(pdf, url).href, { headers: { 'User-Agent': _CBSP_UA }, signal: AbortSignal.timeout(30_000) });
+      const p = await _cbFetch(new URL(pdf, url).href, { headers: { 'User-Agent': _CBSP_UA }, signal: AbortSignal.timeout(30_000) });
       if (p.ok) { const t = await _cbspPdf(Buffer.from(await p.arrayBuffer())); if (t.length > text.length) return { text: t, from: 'pdf' }; }
     } catch { /* keep the page text */ }
   }
@@ -39057,7 +39061,7 @@ async function _cbspTick(trigger = 'poll') {
     const seen = new Set(st.log.map(e => e.id)), cands = [];
     await Promise.all(_cbsp.SPEECH_SOURCES.map(async s => {
       try {
-        const r = await fetch(s.url, { headers: { 'User-Agent': _CBSP_UA, Accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(20_000) });
+        const r = await _cbFetch(s.url, { headers: { 'User-Agent': _CBSP_UA, Accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(20_000) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         cands.push(..._cbsp.candidates(s.bank, _cbsp.parseFeed(await r.text()), seen, { now: t0 }));
       } catch (e) { errors[s.bank] = e.message; }

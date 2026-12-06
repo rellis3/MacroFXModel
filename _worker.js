@@ -7,6 +7,13 @@
 // Position-book maths lives in its own tested module. The inline version here
 // counted BUCKETS rather than positions and read every instrument as 100% long.
 import { summarisePositionBook } from './js/positionBookMetrics.js';
+// layer-0 doors (2026-12-06): the old API layer's downloads go through the same doors as the server's own. Same request, fetch's own Response,
+// logged. The /api/quote path (the Signal Copier's) and the OANDA price stream are left exactly as they were.
+import { oandaRead } from './js/core/oanda.js';
+import { fredFetch } from './js/core/fred.js';
+import { cbFetch } from './js/core/cbDocs.js';
+import { webFetch } from './js/core/web.js';
+const _web = group => (url, init) => webFetch(url, init, { group });
 import { cotCacheIsStale } from './js/cotFreshness.js';
 
 const CORS = {
@@ -592,7 +599,7 @@ export default {
           ? 'https://api-fxpractice.oanda.com'
           : 'https://api-fxtrade.oanda.com';
         const oandaSym = oandaInstrument(symbol);
-        const oRes = await fetch(
+        const oRes = await oandaRead(
           `${oandaBase}/v3/instruments/${encodeURIComponent(oandaSym)}/candles?granularity=D&count=120&price=M`,
           { headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` }, signal: AbortSignal.timeout(10_000) }
         );
@@ -650,7 +657,7 @@ export default {
         }
 
         const oandaUrl = `${oandaBase}/v3/instruments/${encodeURIComponent(instrument)}/candles?granularity=${granularity}&count=${count}&price=M`;
-        const res = await fetch(oandaUrl, {
+        const res = await oandaRead(oandaUrl, {
           headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` },
           signal: AbortSignal.timeout(20_000),
         });
@@ -730,7 +737,7 @@ export default {
             + `?granularity=M1&from=${encodeURIComponent(new Date(cs).toISOString())}`
             + `&to=${encodeURIComponent(new Date(ce).toISOString())}&price=M`;
 
-          const res = await fetch(oandaUrl, {
+          const res = await oandaRead(oandaUrl, {
             headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` },
           });
           if (!res.ok) {
@@ -850,7 +857,7 @@ export default {
           ? 'https://api-fxpractice.oanda.com'
           : 'https://api-fxtrade.oanda.com';
         try {
-          const bookRes = await fetch(
+          const bookRes = await oandaRead(
             `${bookBase}/v3/instruments/${encodeURIComponent(bookInstrument)}/positionBook`,
             { headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` } }
           );
@@ -929,7 +936,7 @@ export default {
 
         async function fetchECBSeries(seriesKey) {
           const ecbUrl = `https://data-api.ecb.europa.eu/service/data/${seriesKey}?lastNObservations=5&format=jsondata`;
-          const r = await fetch(ecbUrl, { headers: { Accept: 'application/json' } });
+          const r = await cbFetch(ecbUrl, { headers: { Accept: 'application/json' } });
           if (!r.ok) return null;
           const d = await r.json();
           const obs = d?.dataSets?.[0]?.series?.['0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0']?.observations
@@ -1621,7 +1628,7 @@ export default {
           const seriesId = ALL_SERIES[key];
           const u = `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${env.FRED_KEY}&file_type=json&sort_order=desc&limit=${limit}`;
           try {
-            const r = await fetch(u);
+            const r = await fredFetch(u);
             const d = await r.json();
             const points = (d.observations || [])
               .filter(o => o.value && o.value !== '.')
@@ -1655,7 +1662,7 @@ export default {
           const from   = today.toISOString().split('T')[0];
           const to     = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
           const url    = `https://finnhub.io/api/v1/calendar/economic?from=${from}&to=${to}&token=${env.FINNHUB_KEY}`;
-          const res    = await fetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' } });
+          const res    = await _web('finnhub')(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' } });
           if (!res.ok) return json({ ok: false, reason: `Finnhub ${res.status}`, events: [] });
           const data   = await res.json();
           const events = (data.economicCalendar || []).map(e => ({
@@ -1683,7 +1690,7 @@ export default {
           const to   = new Date();
           const from = new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
           const url  = `https://finnhub.io/api/v1/calendar/economic?from=${from.toISOString().split('T')[0]}&to=${to.toISOString().split('T')[0]}&token=${env.FINNHUB_KEY}`;
-          const res  = await fetch(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' } });
+          const res  = await _web('finnhub')(url, { headers: { 'User-Agent': 'MacroFXDashboard/1.0' } });
           if (!res.ok) return json([]);
           const data = await res.json();
           const obs  = (data.economicCalendar || [])
@@ -2038,7 +2045,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         // FX (TFF report — also covers NAS100 if equity URL not separate)
         if (urls.fx) {
           try {
-            const res = await fetch(urls.fx, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
+            const res = await _web('cftc')(urls.fx, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             Object.assign(merged, parseCFTCFile(await res.text()));
           } catch(e) { errors.push(`FX: ${e.message}`); }
@@ -2047,7 +2054,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         // Equity (TFF report — only fetch separately if URL differs from fx)
         if (urls.equity && urls.equity !== urls.fx) {
           try {
-            const res = await fetch(urls.equity, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
+            const res = await _web('cftc')(urls.equity, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const eqData = parseCFTCFile(await res.text());
             // Merge only equity symbols to avoid overwriting FX data
@@ -2058,7 +2065,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         // Gold (Disaggregated report)
         if (urls.gold) {
           try {
-            const res = await fetch(urls.gold, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
+            const res = await _web('cftc')(urls.gold, { headers: { 'User-Agent': UA['User-Agent'] }, cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             Object.assign(merged, parseCFTCDisaggFile(await res.text()));
           } catch(e) { errors.push(`Gold: ${e.message}`); }
@@ -2215,7 +2222,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               '$order': 'report_date_as_yyyy_mm_dd DESC',
             });
             try {
-              const res = await fetch(`${PRE}/${datasetId}.json?${params}`, { signal: AbortSignal.timeout(12000) });
+              const res = await _web('cftc')(`${PRE}/${datasetId}.json?${params}`, { signal: AbortSignal.timeout(12000) });
               if (!res.ok) { tried.push(`${name}(HTTP ${res.status})`); continue; }
               const d = await res.json();
               if (Array.isArray(d) && d.length > 0) {
@@ -2239,7 +2246,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
               '$group': 'market_and_exchange_names',
               '$limit': '600',
             });
-            const res = await fetch(`${PRE}/${datasetId}.json?${params}`, { signal: AbortSignal.timeout(15000) });
+            const res = await _web('cftc')(`${PRE}/${datasetId}.json?${params}`, { signal: AbortSignal.timeout(15000) });
             if (!res.ok) return [];
             const d = await res.json();
             return Array.isArray(d) ? d.map(r => r.market_and_exchange_names).filter(Boolean).sort() : [];
@@ -2580,7 +2587,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           : 'https://api-fxtrade.oanda.com';
 
         try {
-          const spreadRes = await fetch(
+          const spreadRes = await oandaRead(
             `${spreadBase}/v3/accounts/${env.OANDA_ACCOUNT_ID}/pricing?instruments=${encodeURIComponent(spreadSym)}`,
             { headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` } }
           );
@@ -2935,7 +2942,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
         const MYFXB_PAIRS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'XAUUSD'];
 
         try {
-          const mfxRes = await fetch(
+          const mfxRes = await _web('myfxbook')(
             `https://www.myfxbook.com/api/get-community-outlook.json?session=${encodeURIComponent(env.MYFXBOOK_SESSION)}`,
             { headers: { 'User-Agent': 'MacroFXDashboard/1.0' } }
           );
@@ -3019,7 +3026,7 @@ tldr: plain text ~100 words, copy-paste ready brief. Use this exact format (newl
           }
         }
 
-        const res = await fetch(oandaUrl, {
+        const res = await oandaRead(oandaUrl, {
           headers: { 'Authorization': `Bearer ${env.OANDA_KEY}` },
           signal: AbortSignal.timeout(25_000),
         });
