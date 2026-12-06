@@ -5639,7 +5639,21 @@ export const DESK_EVIDENCE = [
     claim: "The frozen 2023-26 risk rules hold on 2005-2019: VIX 20-day rise -> risk-on 40 sessions; S&P 20-day fall -> risk-on 10 and 40 sessions; VIX 5-day rise -> risk-off 5 sessions",
     result: "UNDERPOWERED, none holds: VIX20-h40 -0.050 [-0.226, +0.085], SPX20-h40 -0.012 [-0.155, +0.114], SPX20-h10 +0.028 [-0.054, +0.108], VIX-d5-h5 +0.016 [-0.050, +0.087]; no gate set passed. 2008 -0.82 / -0.79 at 40d (a risk-off month followed by a worse one), 2011 -0.37. Post-2012 half points the 2023-26 way (descriptive).",
     use: "The risk-off -> risk-on reversal is a 2023-26-only effect: not a swing input, not shadow. Do not read swing-engine-gap-test-VIX20-h40 without this entry.",
+  },  {
+    id: 'swing-blend-test2', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/SWING_BLEND_TEST2_PREREG.md', also: ['analysis/output/swing-blend-test2/RESULTS.md', 'plans/SWING_ENGINE_EVIDENCE_MAP.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "A walk-forward L2-logistic blend of macro, carry/momentum, COT positioning and regime/cross-asset features (rolling 5-year fit, 2010-26 predictions) gives calibrated P(up) with Brier skill over a coin flip and trades profitably at the 45/55 bands, 5-40 sessions from midnight",
+    result: "Fails: Brier skill significantly negative at every horizon (-0.9% to -3.5%, overconfident; at 40 sessions the 60%+ bin wins 57%); trading net +0.009 / +0.008 / -0.003 / +0.025, never above placebo. 2010-17 loses (-0.05 to -0.13), 2018-26 wins (+0.07 to +0.12). h5 NULL, h10-40 UNDERPOWERED on the 0.05 trading bar (MDE 0.07-0.11).",
+    use: "No blended probability for the swing engine. Do not show an engine-blend P(up) as calibrated.",
   },
+  {
+    id: 'swing-blend-test2-improves', domain: 'macro', verdict: 'null', date: '2026-12-06', doc: 'forge/SWING_BLEND_TEST2_PREREG.md', also: ['analysis/output/swing-blend-test2/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "Combining the engines with walk-forward weights improves the forecast over equal-weight, macro alone and momentum alone (owner's Test 2)",
+    result: "NULL, the wrong way: the blend's Brier is worse than every baseline at 5, 10, 20 and 40 sessions, every paired CI below 0 (e.g. h20 vs EQ -1.25% [-2.37, -0.12]). Simpler models lose less; carry+momentum alone trades best (+0.03 to +0.10, descriptive).",
+    use: "More engines in one regression made the forecast worse, not better: keep inputs few and shrink probabilities hard.",
+  },
+
 
 
 ];
@@ -5716,6 +5730,8 @@ const POWER = {
   'swing-engine-gap-test-VIX20-h40': { n: '103 OOS days, 1,442 calls, 40-day blocks (few separate episodes)', note: 'MDE 0.21 vs bar 0.05; passes Holm by 0.00002' },
   'swing-engine-gap-test-SPX20': { n: '40d: ~300 OOS days, 33% of pair-days active', note: 'MDE 0.22-0.29' },
   'risk-reversal-confirm': { n: '2005-07 to 2019-12, 504-1,333 active days per cell, blocks of max(20, h)', note: 'MDE 0.10-0.22 vs bar 0.05' },
+  'swing-blend-test2': { n: 'about 4,300 prediction days 2010-2026-08, 15 pairs, blocks of max(20, h)', note: 'Brier SE 0.2-1.1%; trading MDE 0.06-0.11 vs bar 0.05' },
+  'swing-blend-test2-improves': { n: 'same days, paired per day', note: 'CIs exclude 0 on the wrong side at every h: powered' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },

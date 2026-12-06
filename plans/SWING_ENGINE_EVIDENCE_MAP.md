@@ -50,3 +50,8 @@ re-running banked work.
 
 The risk-off-month → risk-on reversal and the 5-day VIX continuation do NOT hold on 2005-19 (2008 −0.8). They are
 2023-26-only and stay out of Test 2 as validated inputs.
+
+## Update 2026-12-06 — Test 2 (`swing-blend-test2`) done
+
+Walk-forward blend of engines 1, 2, 3, 5/6 (2010-26): worse than a coin flip on probabilities (overconfident) and worse
+than equal-weight, macro-alone and momentum-alone; trading about 0; works only 2018-26. No blend becomes Clock A.

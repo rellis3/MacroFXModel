@@ -84,3 +84,9 @@ Indices and gold; CHF, NZD; intraday monitoring (Test 3, next); calibration reca
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/swing-blend-test2/RESULTS.md`. The blend fails at every horizon: Brier skill significantly negative
+(overconfident), worse than equal-weight, macro-alone and momentum-alone (all paired CIs < 0); trading about 0. 2010-17
+loses, 2018-26 wins. h5 NULL, h10-40 UNDERPOWERED on the trading bar.
