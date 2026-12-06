@@ -28,7 +28,6 @@ t('an empty env leaves every service in its documented default state', () => {
 // real behaviour change on the next deploy, so it should fail this test and be
 // changed deliberately, with the reason recorded in the registry's `note`.
 const DEFAULT_OFF = ['volLevelAlerts', 'tde', 'fibAtlasPlan',   // owner, 2026-12-05: the dormant systems switched off (no reader; alerts already off); qmrMonitors + levelsV2Alerts deleted the same day
-  'volatilityV2Plan',   // owner, 2026-11-23: the Vote Atlas bot is not trading; its 45 s producer warmed every pair's live cache (memory)
   'hmm5m', 'hmm5mV2', 'hmm1h', 'hmm30m', 'hmm2h',   // owner, 2026-09-16
   'deskRun',    // 2026-11-03: paid model calls every morning; on demand until the owner sets SVC_DESKRUN=1
   'analystScorecardFeedback',   // 2026-11-04: changes what the rulings read while the prereg test runs (amendment A10)
@@ -91,7 +90,6 @@ t('an unparseable value falls through to the default rather than being guessed a
 });
 
 t('legacy opt-out vars still work, so nothing set in Railway today changes meaning', () => {
-  assert.equal(serviceEnabled('volatilityV2Plan', { VOLATILITY_V2_PLAN_REFRESH: '0' }), false);
   assert.equal(serviceEnabled('fibAtlasPlan',     { FIB_ATLAS_PLAN_REFRESH: '0' }), false);
   assert.equal(serviceEnabled('coneForward',      { CONE_FWD_AUTO: '0' }), false);
   assert.equal(serviceEnabled('surpriseAlerts',   { SURPRISE_ALERT_AUTO: '0' }), false);

@@ -38,10 +38,6 @@ MAGICS = {
     "oi_bot/oi_bot.py":                       20260714,  # OI gamma zones (forward-testing/paper); was unregistered — value kept, positions already carry it
     "oi_vol_bot/oi_vol_bot.py":              20261015,  # OI-Vol variant of the OI bot (reachable-level plan, paper by default) — side-by-side audit
     "fib_atlas_bot/fib_atlas_bot.py":         20260831,  # Asia+Monday range-extension vote bot
-    "volatility_bot_v2/volatility_bot_v2.py": 20260828,  # Vote Atlas (Level Atlas vote portfolio) -- was
-                                                          # unregistered, caught by this test while adding motif_bot below
-    "volatility_bot_v3/volatility_bot_v3.py": 20260918,  # Vote Atlas v3 (local decision engine fork of v2) -- was
-                                                          # unregistered, caught by this test while adding fib_atlas_bot_v2 below
     "fib_atlas_bot_v2/fib_atlas_bot_v2.py":   20260920,  # Fib Atlas v2 -- local decision engine fork of fib_atlas_bot,
                                                           # same MT5 account + Telegram as the live bot (set via its own
                                                           # fib_atlas_bot_v2_credentials/_config KV keys), separated only
@@ -53,7 +49,8 @@ MAGICS = {
 # under these BEFORE the change still carry the old value; the new owner reads
 # them via its LEGACY set. Never assign these to a NEW bot.
 RETIRED = {20260003,  # skipped historically; kept reserved
-           20261016, 20260916}  # OI-Conf and Motif bots, deleted 2026-12-05: never reuse their magics
+           20261016, 20260916,  # OI-Conf and Motif bots, deleted 2026-12-05: never reuse their magics
+           20260828, 20260918}  # Vote Atlas v2 and v3 bots, deleted 2026-12-05: never reuse their magics
 
 
 def all_magics():

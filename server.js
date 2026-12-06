@@ -164,19 +164,12 @@ import { mountMondayFibAtlasRoutes, startRunJob as _startMondayFibAtlasRunJob, m
 import { refreshVolatilityPlan } from './js/volatilityBotProducer.js';
 import {
   getFastLive as _laGetFastLive, liveCache as _laLiveCache, liveWarming as _laLiveWarming, liveWalkStats as _laWalkStats, PREFIX as _LA_PREFIX,
-  DEFAULT_REARM as _LA_DEFAULT_REARM, loadLocalVoteTrades as _laLoadLocalVoteTrades, loadLocalP90VoteTrades as _laLoadLocalP90VoteTrades, pickFresher as _laPickFresher,
+  loadLocalVoteTrades as _laLoadLocalVoteTrades, pickFresher as _laPickFresher,
   saveAllLiveSnapshots as _laSaveAllLiveSnapshots,
 } from './js/levelAtlasRoutes.js';
-import { voteDecision as _laVoteDecision, priceBarrierTrade as _laPriceBarrierTrade, applyFadeStopTightening as _laApplyFadeStopTightening } from './js/levelAtlasVoteReview.js';
-import { matchLiveContext as _laMatchLiveContext } from './js/levelAtlasReport.js';
-import { rungLevelsForLadder as _laRungLevelsForLadder, RUNGS as _LA_RUNGS } from './js/levelAtlasEngine.js';
-import { forecastSigma as _laForecastSigma } from './js/forecastSigma.js';
-import { buildLadder as _laBuildLadder, paramsFor as _ipsParamsFor } from './js/forecastLadder.js';
+import { paramsFor as _ipsParamsFor } from './js/forecastLadder.js';
 import { createIpsShadow } from './js/intradayProbShadowRoutes.js';
 import { createLevelScenarioShadow } from './js/levelScenarioShadowRoutes.js';
-import { LADDER_PARAMS as _LA_LADDER_PARAMS } from './js/forecastLadderParams.js';
-import { costForPair as _laCostForPair } from './js/perLineStrategy.js';
-import { assetClass as _assetClassOf } from './js/instrumentRegistry.js';
 import { getPerLineBook, runRefresh as _runAnalyserRefresh, runPerLineBook as _runPerLineBook } from './js/forecastAnalyserStore.js';
 import { cotStateFor as _cotStateFor, COT_ROW_FOR as _COT_ROW_FOR, OANDA_FOR as _COT_OANDA_FOR, FLIPPED as _COT_FLIPPED, toCcyTerms as _cotToCcy, pctToCcyTerms as _cotPctToCcy, ccyView as _cotCcyView } from './js/cotState.js';
 import { fetchD1 as _btFetchD1, fetchD1Aligned as _btFetchD1Aligned, fetchM1Range as _btFetchM1Range, fetchSessionOpenLondon as _btFetchSessionOpenLondon, londonMidnightSec as _btLondonMidnightSec, ASSET_PARAMS as _ASSET_PARAMS, BM_P75 as _BM_P75 } from './js/volBacktestEngine.js';
@@ -27958,413 +27951,16 @@ setTimeout(() => _refreshOIRippleShadow(), 150_000);
 setTimeout(() => _refreshOIVolBotZones(), 90_000);
 
 
-// ── volatility_bot_v2 (Level Atlas Vote Portfolio) plan producer ─────────────
-// Replaces `volatility_bot` (retired, left running until the owner stops it —
-// not deleted). Same "server computes + freezes, bot only polls KV" contract
-// as `_refreshOIBotZones` above, but on a much faster cadence: Level Atlas
-// touches are near-real-time (bar-close-driven via `getFastLive`, see that
-// function's own header), not a daily option-chain snapshot.
-//
-// The 17-pair "Select recommended" default mirrors
-// `level-atlas-vote-portfolio.html`'s own PAIRS/CORRELATED_RISK_EXCLUDE
-// (kept in sync by hand — both are small, hand-curated lists; see
-// LEGO_MODULES.md's pair-selection OOS validation for why these 10 are out).
+// ── volatility_bot_v2 pair universe ──────────────────────────────────────────
+// The bot, its plan producer and its pages were deleted 2026-12-05. The
+// default pair list stays for /api/level-atlas/bot-enabled and
+// /api/level-atlas/vote-state, which today.html and vol-forecast-v2/v3 still read.
 const VOLATILITY_V2_ALL_PAIRS = ['eurusd', 'gbpusd', 'usdjpy', 'audusd', 'nzdusd', 'usdcad', 'usdchf',
   'eurjpy', 'eurgbp', 'euraud', 'eurcad', 'eurchf', 'gbpjpy', 'gbpaud',
   'gbpchf', 'audjpy', 'audcad', 'cadjpy', 'chfjpy', 'nzdjpy', 'gold',
   'nq', 'spx', 'dow', 'us2000', 'de30', 'uk100'];
 const VOLATILITY_V2_CORRELATED_EXCLUDE = new Set(['gbpaud', 'gbpchf', 'usdcad', 'audcad', 'nzdjpy', 'eurgbp', 'gbpjpy', 'nzdusd', 'eurjpy', 'eurcad']);
 const VOLATILITY_V2_DEFAULT_PAIRS = VOLATILITY_V2_ALL_PAIRS.filter(p => !VOLATILITY_V2_CORRELATED_EXCLUDE.has(p));
-
-// minMargin is intentionally NOT a field here -- it used to be merged from
-// this object but read from the hardcoded constant below instead (a dead
-// config field, found 2026-08-30 auditing live-vs-backtest parity). The
-// value (3) already matches the validated default; removing the field
-// avoids implying a configurability that doesn't exist.
-const VOLATILITY_V2_MIN_MARGIN = 3; // same OOS-validated default as the backtest/portfolio pages
-const VOLATILITY_V2_PLAN_CFG_DEFAULTS = {
-  enabled_pairs: [],          // [] -> VOLATILITY_V2_DEFAULT_PAIRS (the 17-pair "Select recommended" set)
-  // Found 2026-08-30 auditing live-vs-backtest parity: fade-stop tightening
-  // retunes a fade trade's DECLARED stop, which fixed-fractional sizing then
-  // sizes UP against -- the SAME implicit-leverage mechanism later found to
-  // mostly explain the "Fixed SL fraction" lever's inflated backtest numbers
-  // (analysis/sl_tightening_backtest.mjs). Never independently cleared of
-  // that risk. Defaulted OFF to match level-atlas-vote-portfolio.html's
-  // "Load best config (least drawdown)" preset, which also has it off.
-  fade_stop_tighten: false,
-  // Cuts a fade trade short if the real price crosses this fraction of its
-  // ORIGINAL (unchanged) stop distance before it would otherwise resolve --
-  // position sizing stays anchored to the full distance (see sizingSl on
-  // the zone below), so this is NOT the same leverage-conflation risk as
-  // fade_stop_tighten. Validated: analysis/early_exit_no_releverage_backtest.mjs
-  // (avg win provably unaffected, avg loss + drawdown genuinely reduced,
-  // real peak at 0.4 consistent IS/OOS -- the one lever from that whole
-  // investigation NOT flagged as suspect). ON to match the validated
-  // "best config" preset.
-  early_exit: true,
-  early_exit_threshold: 0.4,
-  // p90 CANNOT use the standard voteDecision/margin mechanic — it's the
-  // ladder's outermost rung with no further rung to price a stop against,
-  // so voteDecision structurally never reaches margin>=3 for it (checked
-  // against real data, 2026-08-29). The only validated p90 approach
-  // (scripts/build_p90_votetrades.mjs) is a genuinely different mechanism:
-  // unconditional fade (no vote), target = distance back to p75, stop =
-  // a FIXED per-pair value fit once on in-sample data (90th pctile of that
-  // pair's own IS runPips). Defaulted OFF — no live track record yet, and
-  // "unconditional" means every armed p90 touch trades, unlike p50/p75.
-  p90_enabled: false,
-};
-
-// Daily fade-stop-tightening cache — `applyFadeStopTightening` only needs
-// recomputing once per UTC date per pair (its input, the nightly-refreshed
-// votetrades file, only changes once/day); redoing the `runStopStudy` grid
-// math every 45s would be pure waste. Map<'pair|date', {stopPips, percentile}|null>.
-const _volatilityV2FadeStopCache = new Map();
-async function _volatilityV2FadeStopInfo(pair, dateStr) {
-  const cacheKey = `${pair}|${dateStr}`;
-  if (_volatilityV2FadeStopCache.has(cacheKey)) return _volatilityV2FadeStopCache.get(cacheKey);
-  let info = null;
-  try {
-    const stored = _laPickFresher(await _r2GetJSON(`${_LA_PREFIX}/${pair}-votetrades.json`), _laLoadLocalVoteTrades(pair));
-    if (stored) {
-      const filtered = stored.trades.filter(t => t.margin >= VOLATILITY_V2_MIN_MARGIN);
-      const tightened = _laApplyFadeStopTightening(filtered, { cost: stored.cost });
-      if (tightened.stopPips != null) info = { stopPips: tightened.stopPips, percentile: tightened.percentile };
-    }
-  } catch (e) { console.error(`[volatility-v2] fade-stop cache failed for ${pair}:`, e.message); }
-  // Cap growth — only ever a handful of (pair, TODAY) entries alive at once in
-  // practice, but a Railway process that runs for weeks shouldn't accumulate
-  // one entry per pair per day forever.
-  if (_volatilityV2FadeStopCache.size > 500) _volatilityV2FadeStopCache.clear();
-  _volatilityV2FadeStopCache.set(cacheKey, info);
-  return info;
-}
-
-// p90's fixed stop (scripts/build_p90_votetrades.mjs's `stopPipsByPair` —
-// the 90th percentile of that pair's own IS runPips, fit ONCE, never
-// recomputed live). Unlike fade-stop tightening this isn't keyed by date —
-// it's a single per-pair constant that only changes when that script is
-// rerun — but still worth caching so a live 45s tick doesn't hit R2 for it
-// on every pair, every tick. Map<pair, {stopPips, percentile}|null>.
-const _volatilityV2P90StopCache = new Map();
-async function _volatilityV2P90StopInfo(pair) {
-  if (_volatilityV2P90StopCache.has(pair)) return _volatilityV2P90StopCache.get(pair);
-  let info = null;
-  try {
-    const stored = _laPickFresher(await _r2GetJSON(`${_LA_PREFIX}/${pair}-p90votetrades.json`), _laLoadLocalP90VoteTrades(pair));
-    if (stored?.stopPipsByPair != null) info = { stopPips: stored.stopPipsByPair, percentile: stored.percentile };
-  } catch (e) { console.error(`[volatility-v2] p90-stop cache failed for ${pair}:`, e.message); }
-  _volatilityV2P90StopCache.set(pair, info);
-  return info;
-}
-
-// Prices a P90 rung using the ONE validated unconditional-fade mechanism
-// (scripts/build_p90_votetrades.mjs) — NOT the standard voteDecision/margin
-// path `_volatilityV2PriceZone` uses for p50/p75. p90 sits at the ladder's
-// outermost rung (`outer = lv[ri+2]` is always undefined for it — see
-// `_volatilityV2PriceZone` below), so it has no further rung to price a stop
-// against and `voteDecision` structurally never fires for it. It can only
-// be priced unconditionally: always fade, target = distance back to p75
-// (the "inner" rung), stop = the fixed per-pair value from
-// `_volatilityV2P90StopInfo`. `rec` is a `pending`-shaped live record
-// (since 2026-09-22, atlasWalk itself populates innerDistPips/outerDistPips
-// on every pending record too — see js/levelAtlasEngine.js — but p90 has no
-// rung beyond it, so this function still derives its own inner distance
-// from `ladderBySide` rather than relying on a field that's always null for
-// p90 anyway). `ladderBySide` supplies the same `[open, p50px, p75px, p90px]`
-// array `_volatilityV2PriceZone` below uses.
-function _volatilityV2PriceP90Zone(rec, ladderBySide, stopPips) {
-  if (stopPips == null) return null;
-  const lv = ladderBySide[rec.side];
-  if (!lv) return null;
-  const ri = _LA_RUNGS.indexOf(rec.rung);   // 'p90' -> 2
-  if (ri < 0) return null;
-  const here = lv[ri + 1], inner = lv[ri];
-  const innerDistPips = +(Math.abs(here - inner) / rec.pip).toFixed(1);
-
-  const sgn = rec.side === 'up' ? 1 : -1;
-  const tp = rec.level - sgn * innerDistPips * rec.pip;
-  const sl = rec.level + sgn * stopPips * rec.pip;
-
-  return {
-    side: rec.side, rung: rec.rung, decision: 'fade', margin: null,
-    entry: +rec.level.toFixed(6), sl: +sl.toFixed(6), sizingSl: +sl.toFixed(6), tp: +tp.toFixed(6),
-    rationale: `p90 unconditional fade · fixed stop ${stopPips}p (p90 of this pair's own in-sample run distribution, no vote)`,
-  };
-}
-
-// Prices ONE candidate rung (a `pending`-shaped live record, OR a resolved
-// `touches` record — both carry the same context-dimension fields
-// `voteDecision` votes on) into a tradeable zone.
-//
-// 2026-09-22 divergence fix: atlasWalk itself now populates
-// innerDistPips/outerDistPips on every pending record (js/levelAtlasEngine.js),
-// using the SAME `lvBySide` ladder it always used internally — so the
-// `if (rec.innerDistPips == null)` fallback below, which reconstructs its
-// own ladder via `ladderBySide`, should no longer trigger for any record
-// atlasWalk actually produced. It's left in place as a defensive fail-safe
-// (a record missing these fields still gets priced rather than silently
-// dropped), not because pending records are expected to lack them anymore —
-// before this date they ALWAYS lacked them, which was the actual bug: two
-// independent computations of the same formula, free to drift. Do not
-// "fix" this comment back to describing the fallback as the normal path.
-// 2026-09-27: every drop path here now carries a `reason` instead of a bare
-// null, mirroring the identical fix in local_decision_engine/lib/zonePricer.mjs
-// (v3's copy of this same function) -- a pending touch that never clears
-// VOLATILITY_V2_MIN_MARGIN (or is structurally unpriceable) was silently
-// discarded with zero trace anywhere, found via a real live-vs-backtest
-// reconciliation session. Purely additive: every threshold/condition below
-// is UNCHANGED, only the return shape grew a `reason` (and `margin`/
-// `decision` where available) alongside the zone itself.
-function _volatilityV2PriceZone(rec, book, ladderBySide, cost, fadeStopInfo, fadeStopTighten, earlyExit, earlyExitThreshold) {
-  let withDist = rec;
-  if (rec.innerDistPips == null) {
-    const lv = ladderBySide[rec.side];
-    if (!lv) return { zone: null, reason: 'no ladder computed for this side (forecastSigma/buildLadder unavailable)' };
-    const ri = _LA_RUNGS.indexOf(rec.rung);
-    if (ri < 0) return { zone: null, reason: `rung "${rec.rung}" not recognized` };
-    const here = lv[ri + 1], inner = lv[ri], outer = lv[ri + 2] ?? null;
-    const rungSpan = Math.abs(here - inner);
-    withDist = { ...rec,
-      innerDistPips: +(rungSpan / rec.pip).toFixed(1),
-      outerDistPips: outer != null ? +(Math.abs(outer - here) / rec.pip).toFixed(1) : null,
-    };
-  }
-  const vd = _laVoteDecision(book, withDist);
-  if (!vd) return { zone: null, reason: 'voteDecision returned nothing for this touch' };
-  if (vd.margin < VOLATILITY_V2_MIN_MARGIN) return { zone: null, reason: `margin ${vd.margin} below the floor (${VOLATILITY_V2_MIN_MARGIN})`, margin: vd.margin, decision: vd.decision };
-  const priced = _laPriceBarrierTrade(withDist, vd.decision, cost);
-  if (!priced) return { zone: null, reason: 'structurally unpriceable (priceBarrierTrade)', margin: vd.margin, decision: vd.decision };   // structurally unpriceable (e.g. a 'follow' with no outer rung)
-
-  // 2026-09-18: live-vs-backtest divergence audit (owner-flagged, #1 priority
-  // — live's realized win rate has been running ~20-30pp below the honest
-  // backtest's every day since the parquet/anchor fixes). Cross-referencing
-  // the existing volatility_bot_v2_decision_log against a same-day overnight
-  // recompute showed 20/26 (77%) of real entries logged a DIFFERENT margin
-  // than the "honest" full-history computation for the SAME touch at the
-  // SAME minute — voteDecision/matchLiveContext are the identical shared
-  // functions both paths call (ruled out a drifted duplicate), so the
-  // divergence has to be in the CONTEXT going in, not the vote logic itself.
-  // Recomputing matchLiveContext here (redundant with the one voteDecision
-  // already ran internally, but it doesn't expose its own result) to attach
-  // the per-dimension supports/challenges/context detail to the zone, so the
-  // bot can log WHICH dimensions actually voted at entry time — turns the
-  // next occurrence into an exact dimension-by-dimension diff against the
-  // backtest instead of another after-the-fact reconstruction. Compact
-  // (dimKey+bucket+favors only, no per-dimension stats) to keep the
-  // decision log's per-event size sane.
-  const _voteMatch = _laMatchLiveContext(book, withDist);
-  const voteDims = _voteMatch
-    ? [..._voteMatch.supports, ..._voteMatch.challenges, ..._voteMatch.context].map(x => ({ k: x.dimKey, b: x.bucket, f: x.favors }))
-    : null;
-
-  const sgn = withDist.side === 'up' ? 1 : -1;
-  const inner = withDist.level - sgn * withDist.innerDistPips * withDist.pip;
-  let outerDistPips = withDist.outerDistPips;
-  // Fade-stop tightening: applied HERE (baked into the plan's SL), not
-  // recomputed bot-side — see js/levelAtlasVoteReview.js's `applyFadeStopTightening`
-  // doc. Its `Math.min(cached, own)` clamp only ever TIGHTENS, never widens.
-  if (fadeStopTighten && vd.decision === 'fade' && fadeStopInfo?.stopPips != null && outerDistPips != null) {
-    outerDistPips = Math.min(fadeStopInfo.stopPips, outerDistPips);
-  }
-  const outer = outerDistPips != null ? withDist.level + sgn * outerDistPips * withDist.pip : null;
-  if (outer == null) return { zone: null, reason: 'follow at the outermost rung — no real stop, not published', margin: vd.margin, decision: vd.decision };   // a follow at the outermost rung — no real stop, don't publish it
-  const tp = vd.decision === 'fade' ? inner : outer;
-  // `sizingSl` ALWAYS carries the full, untightened stop distance — position
-  // sizing must be computed off this, never off a tightened bracket, or
-  // fixed-fractional sizing sizes UP to compensate (the exact leverage
-  // mechanism that discredited "Fixed SL fraction" and made fade_stop_tighten
-  // suspect too; see this function's callers' doc). `sl` is the ACTUAL
-  // broker bracket price, which early exit may tighten below sizingSl for
-  // fade decisions -- the bot must size off sizingSl and bracket off sl.
-  const sizingSl = vd.decision === 'fade' ? outer : inner;
-  let sl = sizingSl;
-  if (earlyExit && vd.decision === 'fade' && outerDistPips != null) {
-    const cutDistPips = outerDistPips * earlyExitThreshold;
-    sl = withDist.level + sgn * cutDistPips * withDist.pip;
-  }
-
-  return {
-    zone: {
-      side: withDist.side, rung: withDist.rung, decision: vd.decision, margin: vd.margin,
-      entry: +withDist.level.toFixed(6), sl: +sl.toFixed(6), sizingSl: +sizingSl.toFixed(6), tp: +tp.toFixed(6),
-      rationale: `${vd.decision} · margin ${vd.margin} (${vd.outVotes} out / ${vd.backVotes} back)`,
-      voteDims,
-    },
-    reason: null,
-  };
-}
-
-// One instrument's current vote-decision preview: what the plan producer
-// would zone up RIGHT NOW for each pending (not-yet-touched) rung — same
-// fade/follow/margin/entry/sl/tp computation `_refreshVolatilityV2Plan` uses
-// for the live bot, extracted so a read-only caller (the vote-preview route
-// below, used by vol-forecast-v2.html and today.html's per-pair Vol section)
-// can ask about ANY instrument the Level Atlas engine covers, not just the
-// bot's own `enabled_pairs` universe. Pure read: never writes `volatility_bot_v2_plan`.
-async function _volatilityV2InstrumentPreview(pair, { fadeStopTighten = false, earlyExit = false, earlyExitThreshold = 0.4, p90Enabled = false } = {}) {
-  const live = await _laGetFastLive(pair);
-  if (live.warming) return { skipped: 'warming (cold cache) — try again shortly' };
-  if (!live.date) return { skipped: 'no live coverage yet' };
-  const stored = await _r2GetJSON(`${_LA_PREFIX}/${pair}.json`);
-  const book = stored?.books?.[_LA_DEFAULT_REARM];
-  if (!book) return { skipped: 'no stored book — POST /api/level-atlas/run first' };
-
-  const packed = _laLiveCache.get(pair)?.packed;
-  const assetCls = (() => { try { return _assetClassOf(pair); } catch { return 'fx'; } })();
-  const cost = (() => { try { return _laCostForPair(pair, assetCls); } catch { return 0; } })();
-
-  // Ladder for pricing PENDING (not-yet-touched) rungs — daily bars UP TO
-  // (not including) today, from getFastLive's own bounded, already-warm
-  // packed M1.
-  //
-  // FIXED 2026-09-16 (owner-flagged, real bug, not a staleness artifact):
-  // this used to resample via `resamplePacked(packed, 1440)`, which buckets
-  // by plain UTC midnight (`times[i] % 86400`) — a completely different day
-  // boundary than `atlasWalk`'s own `bucketM1IntoSessions(packed,
-  // 'Europe/London')`, the DST-aware London-midnight boundary EVERY other
-  // part of Level Atlas (the backtest, the stored book, every vote/margin
-  // decision) is built on. During BST (UTC+1), that meant this function's
-  // `todayOpen` was captured a full HOUR into the real London session —
-  // wrong anchor, wrong rung levels, on every live trade, independent of
-  // and in addition to any data-staleness issue. Now uses the SAME
-  // `bucketM1IntoSessions` call and the SAME day-open/high/low/close
-  // construction `atlasWalk` itself uses (`d1 = dates.map(...)`), so the
-  // live plan and the backtest finally agree on what "today" means.
-  let ladderBySide = {};
-  if (packed?.n) {
-    const _sessions = _bucketM1IntoSessions(packed, 'Europe/London');
-    // Weekend London dates (2-hour Sunday-evening open) are not sessions; atlasWalk's 200-bar
-    // history floor already drops them, so live σ now matches the backtest (REPO_REVIEW_2026-10-31).
-    const daily = [..._sessions.keys()].sort().filter(d => ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())).map(d => {
-      const b = _sessions.get(d);
-      let hi = -Infinity, lo = Infinity;
-      for (const x of b) { if (x.high > hi) hi = x.high; if (x.low < lo) lo = x.low; }
-      return { date: d, open: b[0].open, high: hi, low: lo, close: b[b.length - 1].close };
-    });
-    const todayIdx = daily.findIndex(d => d.date === live.date);
-    const priorDaily = todayIdx > 0 ? daily.slice(0, todayIdx) : daily.slice(0, -1);
-    const todayOpen = todayIdx >= 0 ? daily[todayIdx].open : daily.at(-1)?.open;
-    if (priorDaily.length && todayOpen > 0) {
-      try {
-        const est = _LA_LADDER_PARAMS.pairs?.[pair.toUpperCase()]?.estimator ?? _LA_LADDER_PARAMS.classDefaults?.[assetCls]?.estimator ?? 'yz_30';
-        const sigma = _laForecastSigma(priorDaily, est);
-        if (sigma > 0) {
-          const lad = _laBuildLadder(sigma, { instrument: pair.toUpperCase(), assetClass: assetCls, horizon: 'daily', eventTag: 'none' });
-          ladderBySide = _laRungLevelsForLadder(lad, todayOpen);
-        }
-      } catch (e) { console.error(`[volatility-v2] ladder failed for ${pair}:`, e.message); }
-    }
-  }
-
-  const fadeStopInfo = fadeStopTighten ? await _volatilityV2FadeStopInfo(pair, live.date) : null;
-  const p90StopInfo = p90Enabled ? await _volatilityV2P90StopInfo(pair) : null;
-
-  // Only PENDING (not-yet-touched, currently armed) rungs are tradeable —
-  // `touches` (already touched today) are informational only (what happened
-  // already, for the dashboard's "Today's Levels" display); atlasWalk's own
-  // rearm bookkeeping already decides what's currently armed, which is
-  // exactly what `pending` represents.
-  const zones = [];
-  const filtered = [];
-  for (const p of (live.pending ?? [])) {
-    let zone, reason, margin, decision;
-    if (p.rung === 'p90') {
-      // p90 never goes through the standard vote/margin path (see
-      // `_volatilityV2PriceP90Zone`'s doc) — only priced when the operator
-      // has explicitly opted in, and skipped entirely (same as before)
-      // when off or when this pair has no fitted stop yet.
-      if (!p90Enabled) continue;
-      zone = _volatilityV2PriceP90Zone(p, ladderBySide, p90StopInfo?.stopPips);
-    } else {
-      ({ zone, reason, margin, decision } = _volatilityV2PriceZone(p, book, ladderBySide, cost, fadeStopInfo, fadeStopTighten, earlyExit, earlyExitThreshold));
-    }
-    if (!zone) {
-      if (reason) filtered.push({ side: p.side, rung: p.rung, reason, margin: margin ?? null, decision: decision ?? null });
-      continue;
-    }
-    // instanceNum: how many times THIS (side,rung) has already resolved
-    // today — makes the zone_id stable across polls for the CURRENT armed
-    // instance, but distinct from an earlier-today occurrence of the same
-    // rung after a rearm (a genuinely new, separately-tradeable opportunity,
-    // same as the backtest counting each qualifying touch as its own trade).
-    const instanceNum = 1 + (live.touches ?? []).filter(t => t.side === p.side && t.rung === p.rung).length;
-    zones.push({ ...zone, zone_id: `${pair}_${live.date}_${p.side}_${p.rung}_${instanceNum}` });
-  }
-  return { spot: live.pending?.[0]?.currentPrice ?? null, date: live.date, zones, zoneCount: zones.length, fadeStopInfo, p90StopInfo, filtered };
-}
-
-async function _refreshVolatilityV2Plan() {
-  try {
-    const cfgRaw = await kv.get('volatility_bot_v2_config').catch(() => null);
-    const cfg = { ...VOLATILITY_V2_PLAN_CFG_DEFAULTS, ...(cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {}) };
-    const enabledPairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length
-      ? cfg.enabled_pairs.map(p => String(p).toLowerCase())
-      : VOLATILITY_V2_DEFAULT_PAIRS;
-
-    const instruments = {};
-    const skipped = {};
-    // Cold-start throttle: `getFastLive` fires each pair's FULL M1 cold-load in
-    // the BACKGROUND (fire-and-forget, non-blocking — see its own doc) and
-    // returns {warming:true} immediately, so a naive loop over all
-    // `enabledPairs` on a fully-cold cache (right after a redeploy, before any
-    // pair has ever been polled) kicks off up to 17 CONCURRENT multi-year M1
-    // loads on the same tick — a thundering herd that drove this producer to
-    // an out-of-memory crash in testing (2026-08-28). A human browsing the
-    // portfolio page warms pairs one at a time as they're viewed; this
-    // producer must not demand all 17 at once. Cap it: once
-    // MAX_CONCURRENT_COLDSTART pairs are already warming, leave the REST
-    // skipped for this tick — they get picked up on a later 45s tick once
-    // the herd has thinned, and every pair only ever pays this cost once
-    // (subsequent calls are cheap/incremental per getFastLive's own doc).
-    const MAX_CONCURRENT_COLDSTART = 3;
-    for (const pair of enabledPairs) {
-      try {
-        if (!_laLiveCache.has(pair) && !_laLiveWarming.has(pair) && _laLiveWarming.size >= MAX_CONCURRENT_COLDSTART) {
-          skipped[pair] = `cold-start throttled (${_laLiveWarming.size} pairs already warming) — picked up on a later tick`;
-          continue;
-        }
-        const preview = await _volatilityV2InstrumentPreview(pair, {
-          fadeStopTighten: cfg.fade_stop_tighten, earlyExit: cfg.early_exit, earlyExitThreshold: cfg.early_exit_threshold ?? 0.4,
-          p90Enabled: !!cfg.p90_enabled,
-        });
-        if (preview.skipped) { skipped[pair] = preview.skipped; continue; }
-        instruments[pair] = { spot: preview.spot, zones: preview.zones, zoneCount: preview.zoneCount, fadeStopInfo: preview.fadeStopInfo, p90StopInfo: preview.p90StopInfo, filtered: preview.filtered ?? [] };
-      } catch (e) {
-        skipped[pair] = `error: ${e.message}`;
-        console.error(`[volatility-v2] ${pair} failed:`, e.message);
-      }
-    }
-
-    // Never publish an empty plan over a good one — a bad tick (every pair
-    // erroring) should leave the bot on its last-known-good plan, not strand
-    // it with zero zones (same discipline volatilityBotProducer.js's own
-    // "refuse to publish an empty universe" uses).
-    if (!Object.keys(instruments).length) {
-      console.error(`[volatility-v2] plan refresh produced 0 instruments (${Object.keys(skipped).length} skipped) — NOT publishing, keeping last good plan`);
-      return 0;
-    }
-
-    await kv.put('volatility_bot_v2_plan', JSON.stringify({
-      data: { strategy: 'level-atlas-vote', generatedAt: new Date().toISOString(), instruments, skipped },
-      timestamp: Date.now(),
-    }));
-    const total = Object.values(instruments).reduce((a, v) => a + v.zoneCount, 0);
-    console.log(`[volatility-v2] plan refreshed · ${Object.keys(instruments).length} instruments · ${total} zones`);
-    return Object.keys(instruments).length;
-  } catch (e) { console.error('[volatility-v2] plan refresh failed:', e.message); return 0; }
-}
-// env opt-OUT, defaults on — same convention as REFERENCE_ENGINE_REBUILD above.
-// Useful to disable in a sandbox/dev environment with no OANDA_KEY/R2 creds,
-// where every cold-start pays the full local-parquet-load cost on repeat
-// (nothing to persist a snapshot TO without R2) rather than the cheap R2-
-// snapshot-restore path this producer is designed around in production.
-if (svcEnabled('volatilityV2Plan')) {
-  svcInterval('volatilityV2Plan', _refreshVolatilityV2Plan, 45_000);
-  svcTimeout('volatilityV2Plan', _refreshVolatilityV2Plan, 60_000);
-} else {
-  console.log('[volatility-v2] plan refresh disabled (SVC_VOLATILITY_V2_PLAN / VOLATILITY_V2_PLAN_REFRESH)');
-}
 
 // ── fib_atlas_bot (Asia + Monday range-extension vote) plan producer ────────
 // Same "server computes + freezes the plan to KV, bot only polls + executes"
@@ -28594,61 +28190,6 @@ app.get('/api/fib-atlas-bot/rung-diagnostic', async (req, res) => {
   }
 });
 
-// Trade-history rollup — structural copy of `_oiAccumulateTradeLog` above.
-async function _volatilityV2AccumulateTradeLog() {
-  try {
-    const raw = await kv.get('volatility_bot_v2_status').catch(() => null);
-    if (!raw) return;
-    const status = JSON.parse(raw).data ?? JSON.parse(raw);
-    const closed = status?.today_closed_trades || [];
-    if (!closed.length) return;
-    // getStrict — same read-modify-write bug already fixed on oi_bot_trade_log /
-    // range_line_trade_log / confluence_trade_log (2026-09-28): a swallowed CF
-    // read failure here would silently truncate this log to empty too.
-    const logRaw = await kv.getStrict('volatility_bot_v2_trade_log');
-    const log = logRaw ? (JSON.parse(logRaw).data ?? JSON.parse(logRaw)) : [];
-    const seen = new Set(log.map(t => t.position_id ?? t.ticket));
-    let added = 0;
-    for (const c of closed) {
-      const id = c.position_id ?? c.ticket;
-      if (id == null || seen.has(id)) continue;
-      seen.add(id);
-      log.push({
-        position_id: id, symbol: c.symbol, direction: c.direction,
-        key: (() => { try { return resolveKey(c.symbol) || String(c.symbol || '').toLowerCase().replace(/[/_]/g, ''); } catch { return String(c.symbol || '').toLowerCase().replace(/[/_]/g, ''); } })(),
-        open_price: c.open_price, close_price: c.close_price, profit: c.profit,
-        reason: c.reason, time_open: c.time_open, time_close: c.time_close,
-        mfe_pips: c.mfe_pips ?? null, mae_pips: c.mae_pips ?? null,
-        date: c.time_open ? new Date(c.time_open * 1000).toISOString().slice(0, 10) : null,
-        zone_id: c.comment ? (String(c.comment).match(/\[([^\]]+)\]/)?.[1] ?? null) : null,
-      });
-      added++;
-    }
-    if (!added) return;
-    if (log.length > 5000) log.splice(0, log.length - 5000);
-    await kv.put('volatility_bot_v2_trade_log', JSON.stringify({ data: log, timestamp: Date.now() }));
-    console.log(`[volatility-v2] trade log +${added} (${log.length} total)`);
-  } catch (e) { console.error('[volatility-v2] trade-log accumulate failed:', e.message); }
-}
-svcInterval('tradeLogs', _volatilityV2AccumulateTradeLog, 10 * 60_000);
-setTimeout(_volatilityV2AccumulateTradeLog, 35_000);
-
-// Weekly live-vs-backtest drift audit (2026-09-13) — automates the manual
-// 150-trade check run 2026-09-12: for each of the past week's closed Vote
-// Atlas trades, rebuild the exact touch + as-of-that-day honest book from
-// real M1 and compare the independently-recomputed direction against what
-// was actually traded. Reuses js/voteAtlasDriftAudit.js (the SAME logic the
-// manual audit used, extracted into a shared module rather than
-// reimplemented here — see CLAUDE.md's "Live-vs-backtest parity" rule about
-// exactly this failure mode) — server.js just supplies the trade log, the
-// real loadM1ForPair, and where to persist the result.
-//
-// History (not just the latest run) is kept so bot-config/bot-analysis can
-// show whether match rate is drifting week over week, not just a single
-// snapshot — the whole point of the owner's own request for this job.
-const VOTE_DRIFT_HISTORY_KEY = 'volatility_bot_v2_drift_history';
-const VOTE_DRIFT_MAX_HISTORY = 52; // ~1 year of weekly snapshots
-
 // ── Daily bot reconciliation (2026-09-25) ────────────────────────────────
 // The standing daily check the weekly Vote Atlas drift audit above answers
 // only for v2, only weekly: for a given calendar date, per bot, does the
@@ -28663,8 +28204,6 @@ const DAILY_RECON_BOTS = [
   // status/reason per event today (js/serviceFlags.js's own registry —
   // Fib Atlas/Motif Touch are separate codebases with no equivalent yet,
   // explicit scope decision 2026-09-25, not an oversight).
-  { bot: 'vote_atlas_v2', botKey: 'volatility_bot_v2_status', tag: 'VA', engine: 'voteAtlas', configKey: 'volatility_bot_v2_config', decisionLogKey: 'volatility_bot_v2_decision_log' },
-  { bot: 'vote_atlas_v3', botKey: 'volatility_bot_v3_status', tag: 'VA3', engine: 'voteAtlas', configKey: 'volatility_bot_v3_config', decisionLogKey: 'volatility_bot_v3_decision_log' },
   // Fib Atlas: two walk engines (asia/monday) share one vote/pricing module;
   // auditFibAtlasDrift groups trades by pair+ladder internally, so one call
   // per bot (not per ladder) handles both.
@@ -28939,53 +28478,6 @@ if (process.env.OANDA_KEY) {
   console.log('[daily-recon] proactive daily tick armed for 06:30 London');
 }
 
-async function _volatilityV2WeeklyDriftAudit() {
-  try {
-    const logRaw = await kv.get('volatility_bot_v2_trade_log').catch(() => null);
-    if (!logRaw) { console.log('[vote-drift-audit] no trade log yet, skipping'); return; }
-    const allTrades = JSON.parse(logRaw).data ?? JSON.parse(logRaw);
-    const cutoffSec = Date.now() / 1000 - 7 * 24 * 3600;
-    // Only trades with a parseable zone_id are this system's own (Vote
-    // Atlas) trades -- the trade log is a single shared KV key per bot, not
-    // filtered by strategy at read time.
-    const recent = allTrades.filter(t => t.time_open >= cutoffSec && t.zone_id);
-    if (!recent.length) { console.log('[vote-drift-audit] no Vote Atlas trades in the last 7 days, skipping'); return; }
-    console.log(`[vote-drift-audit] auditing ${recent.length} trade(s) from the last 7 days...`);
-    const report = await _auditVoteAtlasDrift(recent, loadM1ForPair);
-    const entry = {
-      weekEnding: new Date().toISOString().slice(0, 10),
-      totalTrades: report.totalTrades, checkedWithVote: report.checkedWithVote,
-      directionMatches: report.directionMatches, directionMismatches: report.directionMismatches,
-      matchRate: report.matchRate, thinMarginOrNoVote: report.thinMarginOrNoVote,
-      mismatchDetail: report.mismatchDetail.slice(0, 20), // cap stored detail -- not the full trade dump every week
-    };
-    // getStrict — read-MODIFY-write over an accumulating weekly audit history;
-    // a swallowed failure would truncate it back to just this week's entry.
-    const histRaw = await kv.getStrict(VOTE_DRIFT_HISTORY_KEY);
-    const history = histRaw ? (JSON.parse(histRaw).data ?? JSON.parse(histRaw)) : [];
-    history.push(entry);
-    if (history.length > VOTE_DRIFT_MAX_HISTORY) history.splice(0, history.length - VOTE_DRIFT_MAX_HISTORY);
-    await kv.put(VOTE_DRIFT_HISTORY_KEY, JSON.stringify({ data: history, timestamp: Date.now() }));
-    console.log(`[vote-drift-audit] done: ${entry.matchRate}% match (${entry.directionMatches}/${entry.checkedWithVote}), ${entry.thinMarginOrNoVote} thin-margin/no-vote`);
-    if (entry.directionMismatches > 0) {
-      console.warn(`[vote-drift-audit] ⚠ ${entry.directionMismatches} REAL direction mismatch(es) this week — worth investigating directly, not explained by margin thinness`);
-    }
-  } catch (e) { console.error('[vote-drift-audit] failed:', e.message); }
-}
-if (process.env.OANDA_KEY) {
-  // _scheduleDailyLondon fires daily; gated to Sunday here rather than
-  // building a second scheduler primitive for a once-a-week cadence. 01:00
-  // London on a Sunday sits well clear of active trading hours for every
-  // instrument this system covers.
-  _scheduleDailyLondon(1, 0, () => {
-    if (new Date().getUTCDay() !== 0) return; // 0 = Sunday
-    let enabled = process.env.VOTE_DRIFT_AUDIT !== '0';
-    if (enabled) _volatilityV2WeeklyDriftAudit();
-    else console.log('[vote-drift-audit] weekly tick — disabled (VOTE_DRIFT_AUDIT=0)');
-  });
-  console.log('[vote-drift-audit] weekly tick armed for Sunday 01:00 London (gated by VOTE_DRIFT_AUDIT=0 to disable)');
-}
-
 // Fib Atlas dedupe-tag decoder — `fib_atlas_bot_status` is ALREADY in
 // _worker.js's STATUS_KEYS, so every closed trade it reports already flows
 // automatically into the durable, correctly-close-date-bucketed
@@ -29190,65 +28682,6 @@ app.get('/api/level-atlas/vote-state/:instrument', async (req, res) => {
   }
 });
 
-// Level Atlas book staleness — surfaces exactly what the 2026-09-15 incident
-// showed was invisible until the owner noticed a live-vs-backtest P&L gap
-// several days in: the reference-engine-rebuild can silently stop
-// completing (crash, OOM, whatever) with NO signal anywhere except the
-// persisted books quietly stopping short of "now". Checks every one of the
-// bot's own `enabled_pairs` (not the full REFERENCE_ENGINE_PAIRS list —
-// staleness in a pair the bot doesn't even trade isn't this alert's job)
-// and reports the OLDEST `generatedAt` found, since a genuinely healthy
-// rebuild should leave every traded pair reasonably fresh — one straggler
-// is exactly the signal worth surfacing, not averaging away.
-async function _levelAtlasStaleness() {
-  const cfgRaw = await kv.get('volatility_bot_v2_config').catch(() => null);
-  const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-  const pairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length ? cfg.enabled_pairs : ['eurusd'];
-  const rows = [];
-  for (const pair of pairs) {
-    try {
-      const book = await _r2GetJSON(`level-atlas/${pair}.json`);
-      rows.push({ pair, generatedAt: book?.generatedAt ?? null });
-    } catch (e) {
-      rows.push({ pair, generatedAt: null, error: e.message });
-    }
-  }
-  const withAges = rows.map(r => ({ ...r, ageHours: r.generatedAt ? (Date.now() - Date.parse(r.generatedAt)) / 3_600_000 : Infinity }));
-  withAges.sort((a, b) => b.ageHours - a.ageHours); // oldest first
-  const oldest = withAges[0];
-  return { pairs: withAges, oldestPair: oldest?.pair ?? null, oldestAgeHours: oldest ? +oldest.ageHours.toFixed(1) : null };
-}
-
-app.get('/api/level-atlas/staleness', async (_req, res) => {
-  try { res.json({ ok: true, ...await _levelAtlasStaleness() }); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-// Manual refresh — the owner's own explicit ask (2026-09-16, after the
-// nightly rebuild silently sat broken for days): "even if occasionally I
-// have to hit a manual api call to trigger the refresh". Thin wrapper over
-// the EXISTING /api/level-atlas/run job (same one the nightly tick calls) so
-// there's exactly one rebuild code path, not a second one to drift from it.
-// Scoped to just the bot's own enabled_pairs (not all 31 reference pairs) —
-// faster, and it's the ONLY set the live bot actually depends on.
-app.post('/api/level-atlas/refresh-now', async (req, res) => {
-  try {
-    // ?bot=v3 reads v3's own enabled_pairs instead of v2's — same underlying
-    // Level Atlas book, just a different bot's pair universe to prioritize.
-    // v3's local decision engine (local_decision_engine/) depends on this
-    // same book's freshness (its M1 tail route calls getFastLive, but the
-    // BOOK itself — base rates per dimension bucket — only updates via this
-    // nightly/manual rebuild), so it isn't v2-specific even though the
-    // config it reads for a pair list defaults to v2's.
-    const cfgKey = req.query.bot === 'v3' ? 'volatility_bot_v3_config' : 'volatility_bot_v2_config';
-    const cfgRaw = await kv.get(cfgKey).catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    const pairs = Array.isArray(cfg.enabled_pairs) && cfg.enabled_pairs.length ? cfg.enabled_pairs : ['eurusd'];
-    const { jobId } = _startLevelAtlasRunJob({ instruments: pairs.map(p => p.toUpperCase()) });
-    res.json({ ok: true, jobId, pairs });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
 // Fib Atlas book staleness — same incident class, confirmed present
 // 2026-09-16 while checking whether the live Fib Atlas bot (mode:'live',
 // same real-demo-account status as Vote Atlas — NOT paper, despite the
@@ -29324,21 +28757,6 @@ if (process.env.OANDA_KEY) {
     //     tolerance for a SECOND miss baked in anymore.
     const STALE_HOURS = 15;
     try {
-      const st = await _levelAtlasStaleness();
-      if (st.oldestAgeHours != null && st.oldestAgeHours > STALE_HOURS) {
-        console.warn(`[level-atlas-staleness] ${st.oldestPair} is ${st.oldestAgeHours}h stale (>${STALE_HOURS}h threshold)`);
-        const cfgRaw = await kv.get('volatility_bot_v2_config').catch(() => null);
-        const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-        if (cfg.tg_token && cfg.tg_chat_id) {
-          const days = (st.oldestAgeHours / 24).toFixed(1);
-          await sendTelegram(cfg.tg_token, cfg.tg_chat_id,
-            `⚠️ Vote Atlas — ${st.oldestPair.toUpperCase()}'s book hasn't refreshed in ${days} days (last update ${st.oldestAgeHours}h ago). The nightly rebuild may be failing again. Trigger a manual refresh: POST /api/level-atlas/refresh-now, or from bot-config.html's Vote Atlas card.`);
-        }
-      } else {
-        console.log(`[level-atlas-staleness] OK — oldest traded book is ${st.oldestAgeHours}h old`);
-      }
-    } catch (e) { console.error('[level-atlas-staleness] check failed:', e.message); }
-    try {
       const st = await _fibAtlasStaleness();
       if (st.oldestAgeHours != null && st.oldestAgeHours > STALE_HOURS) {
         console.warn(`[fib-atlas-staleness] ${st.oldestPair}/${st.oldestLadder} is ${st.oldestAgeHours}h stale (>${STALE_HOURS}h threshold)`);
@@ -29356,22 +28774,6 @@ if (process.env.OANDA_KEY) {
   });
   console.log('[level-atlas-staleness] daily check armed at 03:30 London (Telegram-alerts Vote Atlas AND Fib Atlas if any enabled pair\'s book is >15h stale)');
 }
-
-// "Send test alert" for the bot-config.html Vote Atlas tab's Telegram fields
-// — reads whatever tg_token/tg_chat_id is CURRENTLY SAVED in
-// volatility_bot_v2_config (save the form first) and fires one test message,
-// same contract as /api/vol-forecast/level-alerts/test.
-app.post('/api/volatility-v2/telegram-test', async (_req, res) => {
-  try {
-    const cfgRaw = await kv.get('volatility_bot_v2_config').catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    if (!cfg.tg_token || !cfg.tg_chat_id) return res.json({ ok: false, error: 'no tg_token/tg_chat_id saved on the Vote Atlas config yet' });
-    const sent = await sendTelegram(cfg.tg_token, cfg.tg_chat_id, '✅ Vote Atlas — test alert. Entered/skipped/rejected + SL/TP close alerts will use this bot.');
-    res.json({ ok: sent, error: sent ? undefined : 'Telegram API call failed' });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
 
 // Signal Copier's copy of the telegram-test route above.
 app.post('/api/signal-copier/telegram-test', async (_req, res) => {
@@ -29404,22 +28806,6 @@ app.get('/api/signal-copier/trade-log', async (req, res) => {
     }));
     const signals = (await _scReadJson('signal_copier_signals'))?.records || [];
     res.json({ ok: true, from, to, trades: _scJoinTradesToSignals(perDay.flat(), signals) });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-// Vote Atlas v3's own copy of the telegram-test route above — v3 defaults
-// tg_token/tg_chat_id to blank (see volatility_bot_v3.py's DEFAULT_CFG,
-// fixed 2026-09-18 identity-collision cleanup) rather than v2's real live
-// credentials, so this route reads v3's own saved config, never v2's.
-app.post('/api/volatility-v3/telegram-test', async (_req, res) => {
-  try {
-    const cfgRaw = await kv.get('volatility_bot_v3_config').catch(() => null);
-    const cfg = cfgRaw ? (JSON.parse(cfgRaw).data ?? JSON.parse(cfgRaw)) : {};
-    if (!cfg.tg_token || !cfg.tg_chat_id) return res.json({ ok: false, error: 'no tg_token/tg_chat_id saved on the Vote Atlas v3 config yet' });
-    const sent = await sendTelegram(cfg.tg_token, cfg.tg_chat_id, '✅ Vote Atlas v3 — test alert. Entered/skipped/rejected + SL/TP close alerts will use this bot.');
-    res.json({ ok: sent, error: sent ? undefined : 'Telegram API call failed' });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
@@ -33528,65 +32914,6 @@ app.get('/api/forecast-audit/backtest', async (req, res) => {
     if (job.status === 'running') return res.json({ ok: true, status: 'running', progress: job.progress, elapsed: Math.round((Date.now() - job.startedAt) / 1000) });
     res.status(job.status === 'error' ? 500 : 200).json({ ok: job.status !== 'error', status: job.status, error: job.error });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
-});
-
-// GET /api/level-atlas/vote-ladder/export
-//
-// A SEPARATE export from /api/vol-forecast/ladder/export above, deliberately
-// not the same route. That one prints volForecastScheduler.js's forecast
-// (ladder_flat) — a genuinely different calculation from what Vote Atlas
-// itself trades. This one prints Vote Atlas's OWN ladder: the exact
-// forecastSigma+buildLadder call _volatilityV2InstrumentPreview makes for
-// live pricing (server.js ~17731-17735), for every REFERENCE_ENGINE_PAIRS
-// instrument, run through the SAME buildLadderExportText formatter so the
-// paste-into-Pine shape is identical either way.
-//
-// Built 2026-09-22 after a live-vs-chart confusion where the two systems'
-// numbers were assumed interchangeable and, for NQ that day, were not
-// (13.99% here vs 24.70% on the other export -- a real, separate gap, not
-// yet root-caused). Do not merge this into the other route: they answer
-// different questions ("what does the forecast page say" vs "what is Vote
-// Atlas actually about to trade") and collapsing them back into one name is
-// exactly the mistake that caused the confusion in the first place.
-app.get('/api/level-atlas/vote-ladder/export', async (req, res) => {
-  try {
-    const instruments = {};
-    for (const pair of REFERENCE_ENGINE_PAIRS) {
-      const lower = pair.toLowerCase();
-      try {
-        const live = await _laGetFastLive(lower);
-        if (live.warming || !live.date) continue;
-        const packed = _laLiveCache.get(lower)?.packed;
-        if (!packed?.n) continue;
-        const assetCls = (() => { try { return _assetClassOf(lower); } catch { return 'fx'; } })();
-        const sessions = _bucketM1IntoSessions(packed, 'Europe/London');
-        // Weekend London dates (2-hour Sunday-evening open) are not sessions; atlasWalk's 200-bar
-        // history floor already drops them, so live σ now matches the backtest (REPO_REVIEW_2026-10-31).
-        const daily = [...sessions.keys()].sort().filter(d => ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())).map(d => {
-          const b = sessions.get(d);
-          let hi = -Infinity, lo = Infinity;
-          for (const x of b) { if (x.high > hi) hi = x.high; if (x.low < lo) lo = x.low; }
-          return { date: d, open: b[0].open, high: hi, low: lo, close: b[b.length - 1].close };
-        });
-        const todayIdx = daily.findIndex(d => d.date === live.date);
-        const priorDaily = todayIdx > 0 ? daily.slice(0, todayIdx) : daily.slice(0, -1);
-        if (!priorDaily.length) continue;
-        const est = _LA_LADDER_PARAMS.pairs?.[pair]?.estimator ?? _LA_LADDER_PARAMS.classDefaults?.[assetCls]?.estimator ?? 'yz_30';
-        const sigma = _laForecastSigma(priorDaily, est);
-        if (!(sigma > 0)) continue;
-        const lad = _laBuildLadder(sigma, { instrument: pair, assetClass: assetCls, horizon: 'daily', eventTag: 'none' });
-        instruments[pair] = { ladder: lad };
-      } catch (e) { console.warn(`[vote-ladder-export] ${pair} failed:`, e.message); }
-    }
-    if (!Object.keys(instruments).length) {
-      return res.status(202).type('text/plain').send('Vote Atlas ladder not ready yet — check back shortly.');
-    }
-    const sessionLabel = new Date().toUTCString().slice(0, 16).toUpperCase();
-    const text = buildLadderExportText({ session_label: sessionLabel, instruments }, 'daily', { includeDrift: false });
-    res.type('text/plain').send(text);
-  } catch (e) {
-    res.status(500).type('text/plain').send(`Error: ${e.message}`);
-  }
 });
 
 // ── Frozen period-start ladder (weekly / monthly chart modes) ────────────────
@@ -43422,60 +42749,9 @@ async function loadVolLevelCreds() {
   return null;
 }
 
-// Known-good Telegram bot/chat for volatility_bot_v2's own alerts (2026-08-31)
-// — hardcoded here rather than sourced from the vol-level bot's own creds
-// (what the original version of this function did) because the operator
-// supplied these directly, after finding the live config had reverted to
-// defaults (see _restoreVolatilityV2Config's own doc below).
-const VOLATILITY_V2_TG_TOKEN   = '8470462785:AAEBm4okIKQrj7CGytRHJdrZ_gdtHih5chA';
-const VOLATILITY_V2_TG_CHAT_ID = '8397861902';
-
-// One-time repair (2026-08-31): volatility_bot_v2's live config was found
-// reverted to its hardcoded JS form defaults for max_lot (10 -> 2) and
-// broker_symbols (7 real MT5 overrides -> {}) — almost certainly a "Reset
-// Defaults" + "Save" on the config page (2 clicks resets the WHOLE form, not
-// just whatever field was actually being edited), not a server-side wipe.
-// This repair is narrowly guarded per field: it only overwrites a value that
-// is STILL sitting at the exact wiped-to-default signature, so a deploy of
-// this can never clobber anything genuinely changed since. Runs once at
-// boot; a no-op forever after the first successful repair.
-//
-// Also fixes a latent bug this function's PREVIOUS version had: reading via
-// `kv.get(...).catch(() => null)` collapses "the key doesn't exist" and "the
-// read just failed" into the same null — if that fires here, treating it as
-// "config is empty" and writing back a near-empty object is the EXACT
-// failure shape suspected of having caused this incident in the first
-// place. A failed/absent read now aborts the whole function untouched,
-// rather than assuming empty-and-safe-to-overwrite (a live bot's config
-// existing is the normal case; a null read is far more likely transient).
-async function _restoreVolatilityV2Config() {
-  try {
-    const v2Raw = await kv.get('volatility_bot_v2_config').catch(() => null);
-    if (!v2Raw) return;
-    const v2 = JSON.parse(v2Raw).data ?? JSON.parse(v2Raw);
-    const next = { ...v2 };
-    const changedKeys = [];
-    if (next.max_lot === 2) { next.max_lot = 10; changedKeys.push('max_lot'); }
-    if (!next.broker_symbols || Object.keys(next.broker_symbols).length === 0) {
-      next.broker_symbols = { nq: 'US100', spx: 'US500', de30: 'DE40', dow: 'US30', us2000: 'US2000', uk100: 'UK100', gold: 'XAUUSD' };
-      changedKeys.push('broker_symbols');
-    }
-    if (!next.tg_token || !next.tg_chat_id) {
-      next.tg_token = VOLATILITY_V2_TG_TOKEN;
-      next.tg_chat_id = VOLATILITY_V2_TG_CHAT_ID;
-      next.tg_enabled = next.tg_enabled ?? true;
-      changedKeys.push('tg_token/tg_chat_id');
-    }
-    if (changedKeys.length) {
-      await kv.put('volatility_bot_v2_config', JSON.stringify(next));
-      console.log(`[VOLATILITY-V2] one-time config repair applied: ${changedKeys.join(', ')}`);
-    }
-  } catch (e) {
-    console.error('[VOLATILITY-V2] config repair failed:', e.message);
-  }
-  // Vol-level alert loop stays force-disabled regardless (superseded by
-  // volatility_bot_v2's own Telegram alerts — see its own doc). Kept as its
-  // own try/catch so a config-repair failure above never blocks this.
+// Vol-level alert loop stays force-disabled at boot (superseded 2026-08-31;
+// the vote-atlas bots it once deferred to were deleted 2026-12-05).
+async function _disableVolLevelAlert() {
   try {
     const cfg = await loadVolLevelCfg();
     if (cfg.enabled) {
@@ -48801,7 +48077,7 @@ setTimeout(() => _dailySnapshotTick().catch(e => console.error('[snapshot] first
 setTimeout(() => _refreshNowcast().catch(e => console.error('[nowcast] first pass failed:', e.message)), 11 * 60_000);
 await reloadConfig();
 await reloadLevels();
-_restoreVolatilityV2Config().catch(e => console.error('[VOLATILITY-V2] config repair error:', e.message));
+_disableVolLevelAlert().catch(e => console.error('[VOL-LEVEL-ALERT] disable error:', e.message));
 
 // Load any previously trained V2 params from KV on startup
 try {

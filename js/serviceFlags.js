@@ -356,8 +356,8 @@ export const SERVICES = [
     cadence: 'every 2h', cost: 'low', lean: false, on: true, feeds: 'macro-scorecard.html history strip' },
   { id: 'scoreLedger', where: 'server', label: 'Forecast ledger scoring',
     cadence: 'every 6h', cost: 'low', lean: false, on: true, feeds: 'forecast-accuracy / honest-policy ledger' },
-  { id: 'tradeLogs', where: 'server', label: 'Paper trade-log accumulators (range-line, OI, confluence, vol-v2)',
-    cadence: '4 jobs, each every 10 min', cost: 'low', lean: false, on: true,
+  { id: 'tradeLogs', where: 'server', label: 'Paper trade-log accumulators (range-line, OI, confluence)',
+    cadence: '3 jobs, each every 10 min', cost: 'low', lean: false, on: true,
     feeds: 'bot-audit.html / performance.html trade history for the paper bots',
     note: 'Off ⇒ those bots keep trading but their closed trades stop being recorded. Losing the record is not recoverable after the fact.' },
 
@@ -457,10 +457,6 @@ export const SERVICES = [
     feeds: 'Telegram surprise alerts' },
 
   // ── Paper-bot plan producers ─────────────────────────────────────────────
-  { id: 'volatilityV2Plan', where: 'server', label: 'Vote Atlas (volatility v2) plan producer',
-    cadence: 'every 45s', legacyEnv: ['VOLATILITY_V2_PLAN_REFRESH'], cost: 'high', lean: false, on: false,
-    note: 'OFF since 2026-11-23 (owner: the bot is not trading). Each tick cold-warmed the live cache of every enabled pair (a ~15 MB R2 snapshot parse per pair, ~1.5 GB of memory churn Railway kept billing). While off, volatility_bot_v2 gets no fresh plan from the server. Set SVC_VOLATILITY_V2_PLAN=1 to turn it back on.',
-    feeds: 'KV plan read by volatility_bot_v2 — 80 wake-ups/hour against the live ladder cache' },
   { id: 'fibAtlasPlan', where: 'server', label: 'Fib Atlas plan producer',
     cadence: 'every 45s', legacyEnv: ['FIB_ATLAS_PLAN_REFRESH'], cost: 'high', lean: false, on: false,   // OFF (owner 2026-12-05: switch off the dormant systems): its only reader, fib_atlas_bot, is off (owner 2026-12-03); the 45 s producer warmed caches for nobody. SERVICES_ON=fibAtlasPlan restores it
     note: 'OFF since 2026-12-05 (owner: switch off the dormant systems; nothing reads them). Stops: the 45 s Fib Atlas plan producer (its bot is off). SERVICES_ON=fibAtlasPlan restores it.',

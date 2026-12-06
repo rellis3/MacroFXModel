@@ -1,10 +1,8 @@
 @echo off
 REM ============================================================================
-REM  One-shot launcher for the 4 currently-traded bots:
+REM  One-shot launcher for the fib bots (Vote Atlas v2/v3 deleted 2026-12-05):
 REM    fib_atlas_bot     (fib v1)
 REM    fib_atlas_bot_v2  (fib v2)
-REM    volatility_bot_v2 (Vote Atlas v2)
-REM    volatility_bot_v3 (Vote Atlas v3)
 REM
 REM  fib v2 and Vote Atlas v3 each need their own local decision engine
 REM  running on this machine (fib_local_decision_engine on :4501,
@@ -63,7 +61,6 @@ if defined LIVE_FLAG (
 )
 
 echo.
-call :ensure_engine "local_decision_engine" 4500 "local-decision" "Vote Atlas v3"
 call :ensure_engine "fib_local_decision_engine" 4501 "fib-local-decision" "fib v2"
 
 REM ---- the 4 bots, each its own persistent window, pinned to venv python ----
@@ -80,14 +77,6 @@ timeout /t 4 /nobreak >nul
 
 echo Starting fib_atlas_bot_v2...
 start "fib-atlas-v2" cmd /k "%VENV_PY%" fib_atlas_bot_v2\fib_atlas_bot_v2.py %LIVE_FLAG% --url %DASHBOARD_URL%
-timeout /t 4 /nobreak >nul
-
-echo Starting volatility_bot_v2 (Vote Atlas v2)...
-start "vote-atlas-v2" cmd /k "%VENV_PY%" volatility_bot_v2\volatility_bot_v2.py %LIVE_FLAG% --url %DASHBOARD_URL%
-timeout /t 4 /nobreak >nul
-
-echo Starting volatility_bot_v3 (Vote Atlas v3)...
-start "vote-atlas-v3" cmd /k "%VENV_PY%" volatility_bot_v3\volatility_bot_v3.py %LIVE_FLAG% --url %DASHBOARD_URL%
 
 echo.
 echo All 4 bots launched (each its own window), plus any local-decision-engine
