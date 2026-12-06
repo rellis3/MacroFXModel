@@ -59,4 +59,12 @@ Bid/ask fills, CHF and NZD, intraday entry timing, other thresholds or horizons.
 - **Carry VALIDATED at 10-20 days:** it becomes the slow side's weight in place of the 63-day rate trend.
 
 ## Amendments
-(none)
+### A1: 2026-12-06, PRE-RESULTS (data screen)
+The pre-2016 Yahoo prices hold bad prints. The triangle check max is 1,454 bp, AUDCAD shows a −189 sigma day on
+2004-10-04, and the EURUSD and USDJPY 8+ sigma days fall on the 8th of four months in 2008. 10 pair-days in 2004-2015
+move more than 8 sigma_20.
+
+Primary run: drop any call whose outcome window (D to D+h) contains a pair-day with a move > 8 sigma_20. The unscreened
+run is reported beside it and must not change the verdict's sign. No 2005-2015 outcome of these cells had been
+computed. (The shared-panel build printed the backfill's rules for windows from 2016 on only, so it scored nothing in
+2005-15.)

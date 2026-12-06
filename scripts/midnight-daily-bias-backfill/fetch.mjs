@@ -8,7 +8,7 @@ const out = process.argv[2] || '.';
 if (import.meta.url === `file://${process.argv[1]}`) {
   const px = {};
   for (const p of PAIRS) {
-    const u = `https://query1.finance.yahoo.com/v8/finance/chart/${p}=X?period1=1449100800&period2=1796400000&interval=1d`;
+    const u = `https://query1.finance.yahoo.com/v8/finance/chart/${p}=X?period1=${process.env.PERIOD1 || 1449100800}&period2=1796400000&interval=1d`;
     const j = await (await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } })).json();
     const r = j.chart.result[0], q = r.indicators.quote[0];
     const day = t => new Date(t * 1e3).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });

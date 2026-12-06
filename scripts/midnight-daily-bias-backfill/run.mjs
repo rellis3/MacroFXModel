@@ -15,7 +15,7 @@ import path from 'node:path';
 
 const DIR = process.argv[2] || '.';
 const OUT = 'analysis/output/midnight-daily-bias-backfill';
-const SEED = 20261206, LOCK = '2026-08-21', SIGN = 20, SLOW = 63, SDWIN = 250, COST_SIDE = 0.015, BOOT = 2000, PLAC = 500, BLOCK = 10;
+const SEED = 20261206, LOCK = process.env.LOCK || '2026-08-21', SIGN = 20, SLOW = 63, SDWIN = 250, COST_SIDE = 0.015, BOOT = 2000, PLAC = 500, BLOCK = 10;
 const PAIRS = ['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','EURGBP','EURJPY','EURAUD','EURCAD','GBPJPY','GBPAUD','GBPCAD','AUDJPY','CADJPY','AUDCAD'];
 const CCYS = ['USD','EUR','GBP','JPY','AUD','CAD'];
 
