@@ -12,15 +12,16 @@ let n = 0; const t = (name, f) => { f(); n++; };
 t('families: real record, desk order, small families dropped', () => {
   const f = familiesOf(rows, NOW);
   assert.deepEqual(f.slice(0, 6).map(x => x.f), ['NFP', 'CPI', 'FOMC', 'ECB', 'BOE', 'BOJ']);
-  assert.equal(f.find(x => x.f === 'NFP').n, 28);
-  assert.ok(!f.some(x => x.f === 'PCE' || x.f === 'RETAIL'));          // 1 and 2 releases: too few to draw a family
+  assert.equal(f.find(x => x.f === 'NFP').n, 31);   // the record rebuilt 2026-12-05 (29dafa85: 261 releases, was 150)
+  assert.ok(!f.some(x => x.f === 'PCE'));          // under three releases: too few to draw a family (RETAIL reached three in the 2026-12-05 rebuild and is drawn)
+  assert.ok(f.every(x => x.n >= 3)); assert.equal(f.find(x => x.f === 'RETAIL')?.n, 3);
   assert.deepEqual(familiesOf(null), []); assert.deepEqual(familiesOf([{}, null, { id: 'x', family: 'CPI', t: 'bad' }]), []);
 });
 
 t('releasesOf: oldest first, future and upcoming excluded', () => {
-  const r = releasesOf(rows, 'CPI', NOW); assert.equal(r.length, 25); assert.ok(Date.parse(r[0].t) < Date.parse(r.at(-1).t));
+  const r = releasesOf(rows, 'CPI', NOW); assert.equal(r.length, 26);   // the 2026-12-05 rebuild (29dafa85) assert.ok(Date.parse(r[0].t) < Date.parse(r.at(-1).t));
   const extra = [...rows, { id: 'z|CPI', family: 'CPI', t: '2026-12-10T13:30:00Z', status: 'upcoming' }];
-  assert.equal(releasesOf(extra, 'CPI', NOW).length, 25);
+  assert.equal(releasesOf(extra, 'CPI', NOW).length, 26);
 });
 
 t('unitFor: median |m30| of the family; pooled when the family is thin; null when nothing', () => {
