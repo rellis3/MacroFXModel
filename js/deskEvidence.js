@@ -5673,6 +5673,20 @@ export const DESK_EVIDENCE = [
     result: "Fails every class and horizon: Brier skill -0.6% to -5.0% (CIs below or straddling 0), trading -0.16 to +0.03; no gain over equal weight or momentum alone.",
     use: "No blended probability for indices, metals or commodities.",
   },
+  {
+    id: 'swing-monitor-test3', domain: 'macro', verdict: 'context', date: '2026-12-06', doc: 'forge/SWING_MONITOR_TEST3_PREREG.md', also: ['analysis/output/swing-monitor-test3/RESULTS.md', 'plans/SWING_ENGINE_BRIEF.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD', 'GC', 'SI', 'CL', 'HG', 'ES', 'NQ', 'YM', 'RTY', 'NIY'],
+    claim: "On identical London-midnight swing entries (FX 2y-gap shock; dollar 20d -> metals; breakevens and 3-month 2y -> oil/copper; net liquidity and 1-month momentum -> indices), deciding the exit every midnight (bias inside a 0/0.5 exit band, a Clock B shock against, or hold while the daily bias holds) earns more per day at risk than holding to 3/5/10/20 sessions",
+    result: "0 of 18 cells: monitoring beats holding (fit 2020-26 pick, confirm 2005-19, Holm none). Metals h10/h20: holding is better (dE -0.054 [-0.084,-0.024], -0.074 [-0.115,-0.036], both halves) = CONTEXT. FX: hold E +0.022 to +0.030 sigma/day (Sharpe 0.5-0.6, 3,724 trades); every exit within +/-0.011 of hold. Rest UNDERPOWERED (MDE 0.02-0.11 vs bar 0.01). Descriptive: exits cut losses on losing entries; BIAS05-or-SHOCK15 positive in 11 of 18 confirm cells (post-hoc).",
+    use: "Bias is recomputed daily as lifecycle information; exits stay a fixed hold per entry. Combined exit only as a forward shadow.",
+  },
+  {
+    id: 'commodity-rules-heldout', domain: 'macro', verdict: 'validated', date: '2026-12-06', doc: 'forge/COMMODITY_RULES_HELDOUT_PREREG.md', also: ['analysis/output/commodity-rules-heldout/RESULTS.md'],
+    instruments: ['PL', 'BZ', 'NG'],
+    claim: "Frozen rules from cross-asset-swing-test hold on held-out markets 2005-19: dollar 20d up -> platinum down 20 sessions; US 2y up over 3 months -> Brent/natgas down 20; breakevens up 5d -> Brent/natgas up 20 (threshold 1.5 fitted on GC/SI/CL/HG 2020-26)",
+    result: "Dollar->platinum +0.242 [+0.042,+0.487] p 0.009, halves +0.25/+0.24, gross above placebo: VALIDATED. 3m rates->Brent+natgas +0.223 [+0.061,+0.387] p 0.005, halves +0.36/+0.14, both markets: VALIDATED. Breakevens->energy +0.046 [-0.115,+0.220]: UNDERPOWERED. Thin: PL 420 active days (~30 episodes), t ~2.4-2.6; held-out 2020-26 +0.19 (PL) and ~0 (energy).",
+    use: "Shadow swing inputs for metals (dollar) and energy (3-month rates), 20-session hold; not live until t >= 3 or a forward record.",
+  },
 
 
 
@@ -5756,6 +5770,8 @@ const POWER = {
   'cross-asset-swing-test': { n: '2008-01 to 2026-08 walk-forward, 2-5 instruments per class, blocks of max(20, h), 240 cells', note: 'MDE 0.10-0.35 vs bar 0.05: underpowered by design' },
   'cross-asset-swing-test-context': { n: 'about 4,500 class-days, 20-40-day blocks', note: 'MDE 0.19-0.23' },
   'cross-asset-swing-test-blend': { n: 'about 4,600 prediction days per class', note: 'Brier SE 0.4-2.3%; trading MDE 0.11-0.20' },
+  'swing-monitor-test3': { n: '10,162 trades (FX 5,503; futures 4,659), 2005-19 confirm, 20-session entry-date blocks', note: 'paired dE MDE 0.02-0.11 sigma/day vs bar 0.01: mostly underpowered' },
+  'commodity-rules-heldout': { n: 'PL 420, BZ+NG 474-1,010 active days 2005-19, 20-day blocks', note: 'MDE 0.23-0.32 vs bar 0.05; passes on effect size, not power' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },

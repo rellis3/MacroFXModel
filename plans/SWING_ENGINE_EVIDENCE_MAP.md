@@ -61,3 +61,11 @@ than equal-weight, macro-alone and momentum-alone; trading about 0; works only 2
 Walk-forward 2008-26 from the 23:00 London futures open, drift removed. Test 1: no validated input in any class;
 indices nothing; CONTEXT: dollar 20d → metals (against), breakevens → oil/copper (with), 3-month 2y rise → oil/copper
 (against). Test 2 blend fails in every class.
+
+## Update 2026-12-06 — Test 3 (`swing-monitor-test3`) and held-out commodity confirm (`commodity-rules-heldout`)
+
+- Test 3, identical midnight entries, 9 exits (hold, bias-band, Clock B shock, combined, hold-while-bias-holds), fit
+  2020-26, confirm 2005-19: 0 of 18 cells where daily exits beat holding. Metals: holding is better (CONTEXT). FX shock
+  entry earns +0.022-0.030 sigma/day held; exit choice within ±0.011. Exits only cut losses on losing entries.
+- Held-out: dollar 20d → platinum and 3-month 2y → Brent/natgas VALIDATED (thin, t ≈ 2.5); breakevens → energy
+  UNDERPOWERED.

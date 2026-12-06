@@ -43,10 +43,22 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 |---|---|---|---|---|
 | Test 1 engines alone | done (`plans/SWING_ENGINE_EVIDENCE_MAP.md`) | done: nothing (`cross-asset-swing-test`) | done: dollar 20d → metals (CONTEXT) | done: breakevens, 3m rates (CONTEXT) |
 | Test 2 blend | done: fails (`swing-blend-test2`) | done: fails | done: fails | done: fails |
-| Test 3 monitoring vs hold | not started | not started | not started | not started |
+| Test 3 monitoring vs hold | done: exit choice doesn't matter, FX shock entry holds (`swing-monitor-test3`) | done: underpowered | done: hold beats daily exits (CONTEXT) | done: underpowered; exits only cut losses |
+| Commodity rules on held-out markets | n/a | n/a | done: dollar -> platinum VALIDATED (`commodity-rules-heldout`) | done: 3m rates -> Brent/natgas VALIDATED; breakevens underpowered |
 | Engine 4 structure at swing horizons | not tested | not tested | not tested | not tested |
 | Engine 7 asset-specific | n/a | not tested (no earnings history) | not tested | not tested |
 | Europe/UK indices from midnight | n/a | blocked: no DAX/FTSE futures history here (laptop NT8) | | |
 | CHF, NZD | not tested (no 2y history) | | | |
 | Intraday Clock B reviews | ideas only (laptop M1 study awaiting owner) | | | |
 | Lifecycle states, ranking, terminal | FX engine `js/core/swingBias.js` has enter/exit bands only | | | |
+
+## Owner, 2026-12-06 (later the same day)
+
+> This is meant to be a intraday swing trades system which can hold for multiple days, but want to to be more reactive
+> than a 5 or 20day hold. I want the bias to be calculated daily and decisions make. So that is based on macro economic
+> data and slow moving data for slower shifts the weekly is different data and daily is actual data which shifts faster
+> and can drive bias
+
+Read with the scope above: slow inputs (macro, weekly COT, 3-month rates) set the side; daily inputs (2y-gap shocks,
+dollar, breakevens, price) move the bias each midnight; decisions daily. Test 3 (`swing-monitor-test3`) is the first
+answer: on 2005-19 a daily-decided exit did not beat a fixed hold anywhere. Intraday reviews still untested (needs M1).
