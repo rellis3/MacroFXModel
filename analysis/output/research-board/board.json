@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05",
+ "updated": "2026-12-06",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -2320,6 +2320,36 @@
     [
      "2026-12-06",
      "Run: D2c passes; D2a, D2b, D2d fail."
+    ]
+   ]
+  },
+  {
+   "id": "dbp-without-v1",
+   "programme": "Bias",
+   "column": "running",
+   "verdict": null,
+   "title": "Does Bias V1 make the Desk Bias Process better or worse?",
+   "theory": "Owner 2026-12-06: retire V1 if it adds nothing",
+   "why": "In the DBP, V1 is a gate: a structure call only goes out when V1's macro side agrees. V1 alone has no skill (bias-engine-backtest), but a gate could still sort good structure calls from bad.",
+   "objective": "Keep or retire V1",
+   "steps": [
+    "Rebuild V1 point in time 2010-2026 (live engine functions)",
+    "Replay the DBP: A as live, B structure only, C V1 alone",
+    "Split B's calls by V1 agree / disagree / no side: hit vs B0 and net R",
+    "A vs B with the live head-to-head trade rule"
+   ],
+   "outcome": "",
+   "next": "Run, then verdict.",
+   "links": [
+    "forge/DBP_WITHOUT_V1_PREREG.md"
+   ],
+   "from": [
+    "bias-engine-backtest"
+   ],
+   "log": [
+    [
+     "2026-12-06",
+     "Brief: prereg written; rule: V1 stays only if agree-rows beat disagree-rows in net R with a CI excluding 0, both halves, placebo, hit rate."
     ]
    ]
   }
