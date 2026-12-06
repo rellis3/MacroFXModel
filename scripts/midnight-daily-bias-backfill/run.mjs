@@ -85,6 +85,7 @@ for (const p of PAIRS) { const a = byPair[p];
     const sF = fs_.length >= 60 ? sd(fs_) : NaN, sU = us.length >= 60 ? sd(us) : NaN;
     a[i].fast = fin(a[i].F) && sF > 0 ? a[i].F / sF + (fin(a[i].U) && sU > 0 ? a[i].U / sU : 0) : NaN; } }
 
+if (process.env.DUMP_ROWS) fs.writeFileSync(process.env.DUMP_ROWS, JSON.stringify(rows.map(({ p, D, ret, F, S, U, fast }) => ({ p, D, ret, F, S, U, fast }))));
 // ── rules: position per pair per day (+1 long base, -1 short, 0 flat); NaN = no data that day ──
 const RULES = {
   R1_rates_fast: r => (fin(r.F) ? sgn(r.F) : NaN),
