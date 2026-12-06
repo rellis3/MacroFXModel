@@ -2511,3 +2511,71 @@ which is exactly where L1 faded. Implied vol becomes an input to the expected-ch
 
 **C.OG list after §29-§30.** Answered: M1-M8 and his whole 3 Dec checklist. Open only: the 9 questions to him (§9) and
 "positive returns without a direction" (configuration stage).
+
+## 31. Brief: second round on pre-positioning (P2) and the second derivative (D2) (written 2026-12-06, waiting for owner go)
+
+Owner, 2026-12-06: "How can we do more tests to try the pre positioning and the 2nd derivative." A null is not dead (house rule):
+each test below goes after a specific reason the first round may have missed.
+
+### Why the first round may have missed
+
+**Pre-positioning (B2).**
+1. The target was a big **net** 1-hour move. C.OG says "large breakouts **or** large mean reversion": a vol expansion,
+   which can have a big range and little net move.
+2. The signals were one-off firings scored by hit rate. Pre-positioning is a **state**: "the chance of an expansion is raised".
+   That is better scored as a probability (a hazard model) against time of day.
+3. We only looked for vol already **widening** (gap, build-up). The classic setup before a breakout is the opposite:
+   **compression** (short vol unusually low against long, ranges narrowing, a long time since the last expansion).
+4. Only 1 hour ahead. Implied vol worked at 1-2 weeks (IV1). The market may price an expansion days ahead: a high implied
+   premium over realised is the market pre-positioning.
+5. Each market was tested on its own. A vol event in one market may lead another (US indices or USDJPY before FX, VIX/VXN
+   before NQ).
+
+**Second derivative (A3, M4b).**
+1. It was taken as a double difference of a noisy series, which amplifies noise. That is the usual reason the answer flips with the lag.
+2. It was tested as a straight-line input. It may matter only at extremes (sharp acceleration or sharp deceleration).
+3. It was asked to predict price or the next hour's vol level. C.OG's wording ("how fast the rate of change is changing") fits
+   **turning points**: is the expansion about to peak?
+4. Only realised vol was used. Implied vol (VXN / GVZ / VIX daily since 2009) is far smoother, so its curvature is cleaner.
+
+### P2: pre-positioning, four tests (core 4 + NQ/GC/6E futures, walk-forward, every day shown)
+- **P2a, the vol-expansion target.**
+  - Target: an expansion hour, where the next 60 min's realised variance is at least the 90th percentile of its time-of-day-adjusted history (earlier days only).
+  - Re-score the B2 signals on this target.
+- **P2b, a hazard model.**
+  - Question: the chance of an expansion starting within 30 / 60 / 120 min.
+  - Base: time of day + calendar (scheduled release ahead) + forecast size.
+  - Added: the vol state, compression measures (short/long gap in its bottom fifth, narrowing 30-min ranges, minutes since the last expansion), build-up, and expected change.
+  - Score: log-loss lift, day bootstrap, both halves.
+- **P2c, days ahead.**
+  - Question: the chance of a top-decile range day in the next 1 / 3 / 5 sessions.
+  - Inputs: compression at 1d-4w, the implied premium (IV² over our forecaster's variance; NQ, GOLD, EURUSD), and his ATR regime.
+- **P2d, cross-market lead.**
+  - Signal: a vol event in a leader market (SPX500, NQ, USDJPY, GOLD; VXN for NQ).
+  - Question: is it followed within 60 min by an expansion in the others, more than at the same minute on other days?
+- **Pass (each test):** lift interval clear of 0, in both halves, on at least 2 of the core 4. For P2b/P2c, the lift must also hold at least 15 minutes (P2b) or 1 session (P2c) ahead of the target window, so it is a real lead and not the move itself.
+
+### D2: second derivative, four tests
+- **D2a, a smooth estimator.**
+  - Estimate level, speed and curvature of log vol together, with a local-trend Kalman filter and a Savitzky-Golay fit, instead of double differences.
+  - Re-run the M4b test (does it add to expected change) at k = 15 / 30 / 60.
+  - Stability across k is part of the pass.
+- **D2b, extremes only.**
+  - Acceleration in its top and bottom tenth (sharp speeding up / slowing down) as flags, not a straight line.
+  - Same test.
+- **D2c, turning points.**
+  - Target: does vol peak within the next 30 / 60 min (realised vol 30 min later is lower than now, after a rise)?
+  - Inputs: speed, then speed + curvature.
+  - Also: the curvature sign at B1 vol events against time to exhaustion.
+- **D2d, implied-vol curvature, daily.**
+  - Speed and curvature of VXN / GVZ / VIX (smooth daily series, 2009 →) against next 1-5 session realised vol change and regime changes.
+  - Benchmark: L1 + IV level (IV1).
+- **Pass:** gain clear of 0 in at least 80% of blocks (D2a/b/c) or 70% (D2d), on at least 3 of the core 4 (D2d: 2 of NQ / GOLD / EURUSD), and the same sign at all three k.
+
+### Outcomes
+- **Any P2 pass:** the first real pre-positioning layer, with its lead time, goes to the forward check.
+- **All fail:** M7 closed with every angle tried.
+- **D2 pass:** curvature joins the expected-change layer, or a "vol peaking" flag for exits and stand-asides.
+- **D2 all fail:** M4 closed for good.
+
+**Cost:** four scripts (`p2_hazard.py`, `p2_cross.py`, `d2_curvature.py`, `d2_implied.py`), about 2-3 h CPU at below-normal priority.

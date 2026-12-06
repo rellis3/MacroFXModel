@@ -2256,6 +2256,56 @@
      "Brief §30 and run, owner go 'Ok do all 5'."
     ]
    ]
+  },
+  {
+   "id": "vts-p2",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": "",
+   "title": "Pre-positioning, round 2 (P2): expansion target, hazard model, compression, days ahead, cross-market",
+   "theory": "C.OG 29 Nov (M7 / M4)",
+   "why": "B2 scored big net moves and one-off firings; C.OG means vol expansions (breakout OR reversion) and a raised chance (state). Compression, implied premium and cross-market leads untested.",
+   "objective": "Retry a C.OG point from new angles (null is not dead)",
+   "steps": [],
+   "outcome": "-",
+   "next": "Brief in book §31: waiting for the owner's go.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-lead"
+   ],
+   "log": [
+    [
+     "2026-12-06",
+     "Owner asked for more tests; brief written."
+    ]
+   ]
+  },
+  {
+   "id": "vts-d2",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": "",
+   "title": "Second derivative, round 2 (D2): smooth curvature, extremes, turning points, implied-vol curvature",
+   "theory": "C.OG 29 Nov (M7 / M4)",
+   "why": "A3/M4b used noisy double differences, a straight-line fit and the wrong target; his wording fits vol turning points; implied vol is smoother.",
+   "objective": "Retry a C.OG point from new angles (null is not dead)",
+   "steps": [],
+   "outcome": "-",
+   "next": "Brief in book §31: waiting for the owner's go.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-m4b"
+   ],
+   "log": [
+    [
+     "2026-12-06",
+     "Owner asked for more tests; brief written."
+    ]
+   ]
   }
  ],
  "cog_questions": {
