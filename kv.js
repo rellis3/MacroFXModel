@@ -542,6 +542,9 @@ function isCfKey(key) {
   // bias_engine_<date> and bias_engine_index: the bias engine's write-once morning issue (js/biasEngine.js), scored forward on the
   // bias scoreboard; a missed or lost day is never back-issued, so it must survive redeploys.
   if (key.startsWith('bias_engine_')) return true;
+  // swing_book_<date>, swing_book_index, swing_book_trades_v1, swing_book_rev_<date>_<hhmm>: the swing book's write-once midnight snapshots, its forward
+  // book and intraday reviews (server.js _swingBookMidnightTick, js/core/swingBook.js); never back-issued, so they must survive redeploys.
+  if (key.startsWith('swing_book_')) return true;
   // desk_bias_process_rc_<date> (the intraday rechecks, js/deskBiasRecheck.js) falls under the same prefix.
   // desk_bias_process_<date> / _index (js/deskBiasProcess.js) and fundabias_log_<date> / _index (the owner's FundaBias log): write-once
   // forward records scored head to head (plans/DESK_BIAS_PROCESS_SPEC.md); never back-issued, so they must survive redeploys.

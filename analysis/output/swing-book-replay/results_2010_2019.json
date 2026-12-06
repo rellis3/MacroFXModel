@@ -1,0 +1,115 @@
+{
+ "window": [
+  "2010-01-04",
+  "2019-12-31"
+ ],
+ "nights": 2602,
+ "firingDays": {
+  "gapShock5": 4757,
+  "dxy20": 1212,
+  "us2y63": 2924
+ },
+ "assetCalls": {
+  "HIGH": 7172,
+  "MEDIUM": 1721,
+  "LOW": 1050
+ },
+ "trades": 3445,
+ "stats": {
+  "all": {
+   "n": 3445,
+   "meanSigma": 0.18,
+   "hit": 0.51
+  },
+  "FX": {
+   "n": 2671,
+   "meanSigma": 0.12,
+   "hit": 0.52
+  },
+  "HIGH": {
+   "n": 2937,
+   "meanSigma": 0.15,
+   "hit": 0.51
+  },
+  "METAL": {
+   "n": 284,
+   "meanSigma": 0.32,
+   "hit": 0.48
+  },
+  "LOW": {
+   "n": 273,
+   "meanSigma": 0.04,
+   "hit": 0.45
+  },
+  "MEDIUM": {
+   "n": 235,
+   "meanSigma": 0.71,
+   "hit": 0.47
+  },
+  "ENERGY": {
+   "n": 419,
+   "meanSigma": 0.57,
+   "hit": 0.46
+  },
+  "IDX": {
+   "n": 71,
+   "meanSigma": -0.34,
+   "hit": 0.35
+  }
+ },
+ "byClassConf": {
+  "FX HIGH": {
+   "n": 2671,
+   "meanSigma": 0.121,
+   "hit": 0.52
+  },
+  "METAL HIGH": {
+   "n": 110,
+   "meanSigma": 0.24,
+   "hit": 0.45
+  },
+  "METAL LOW": {
+   "n": 117,
+   "meanSigma": 0.32,
+   "hit": 0.51
+  },
+  "METAL MEDIUM": {
+   "n": 57,
+   "meanSigma": 0.485,
+   "hit": 0.46
+  },
+  "ENERGY LOW": {
+   "n": 85,
+   "meanSigma": -0.013,
+   "hit": 0.46
+  },
+  "ENERGY HIGH": {
+   "n": 156,
+   "meanSigma": 0.64,
+   "hit": 0.44
+  },
+  "ENERGY MEDIUM": {
+   "n": 178,
+   "meanSigma": 0.778,
+   "hit": 0.48
+  },
+  "IDX LOW": {
+   "n": 71,
+   "meanSigma": -0.342,
+   "hit": 0.35
+  }
+ },
+ "byExit": {
+  "hold": {
+   "n": 3011,
+   "meanSigma": 0.569,
+   "hit": 0.58
+  },
+  "stop": {
+   "n": 434,
+   "meanSigma": -2.5,
+   "hit": 0
+  }
+ },
+ "note": "exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade)"
+}

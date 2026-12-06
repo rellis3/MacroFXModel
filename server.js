@@ -22594,6 +22594,127 @@ async function _coreSwingStore() {
   return body;
 }
 app.get('/api/core/swing-bias', _coreStoreRoute(_coreSwingStore));
+// ── layer 4: swing book (js/core/swingBook.js), the multi-asset midnight swing bias: FX, indices, metals, energy (owner 2026-12-06: "a fx, indices and
+// metals bias engine which we can at midnight London trade on ... using all the data we have"). SHADOW with a forward record from the first night.
+// Reads in process: swing-bias (L4, FX slow layers), the 2y store (L1) with the same issuer's older history, FRED daily history, OANDA D1 bars aligned to
+// London midnight. The history pull is cached 6 hours; the answer 10 minutes. KV (kept across deploys by the swing_book_ prefix rule in kv.js):
+//   swing_book_<date>        write-once midnight snapshot (00:05-00:45 London, weekdays); never back-issued, a missed night is a gap
+//   swing_book_index         one row per snapshot
+//   swing_book_trades_v1     the forward book (opened on each midnight call, closed on the tested hold or a 2.5-sigma stop)
+//   swing_book_rev_<date>_<hhmm>  write-once intraday reviews at 06:00, 08:00, 14:30, 21:00 London (information: lifecycle + shadow exit flag)
+const _SB_KEY = d => `swing_book_${d}`, _SB_INDEX = 'swing_book_index', _SB_TRADES = 'swing_book_trades_v1', _SB_REV = (d, hm) => `swing_book_rev_${d}_${hm}`;
+const _sbJson = async (k, dflt) => { try { const raw = await kv.get(k); return raw ? JSON.parse(raw) : dflt; } catch { return dflt; } };
+let _sbHistC = { at: 0, data: null }, _sbHistBusy = null;
+async function _sbHistory() {
+  if (_sbHistC.data && Date.now() - _sbHistC.at < 6 * 3600e3) return _sbHistC.data;
+  if (_sbHistBusy) return _sbHistBusy;
+  _sbHistBusy = (async () => {
+    const SB = await import('./js/core/swingBook.js'), errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
+    const [y2s, us2, jp, ca, au, bei, tips, hy, vix] = await Promise.all([_y2Read(), safe('US 2y', () => _mbFred('DGS2', 2)), safe('JGB', () => _yfJgb()),
+      safe('Canada', () => _yfCanada({ recent: 1000 })), safe('Australia', () => _yfAustralia()), safe('breakevens', () => _mbFred('T10YIE', 2)),
+      safe('real yield', () => _mbFred('DFII10', 2)), safe('HY', () => _mbFred('BAMLH0A0HYM2', 2)), safe('VIX', () => _mbFred('VIXCLS', 2))]);
+    const Y2 = await import('./js/yield2y.js'), y2c = (c, older = null) => (y2s ? Y2.y2Series(y2s, c, { older }) : (older ?? []));
+    const y2 = { USD: y2c('USD', us2), EUR: y2c('EUR'), GBP: y2c('GBP'), JPY: y2c('JPY', jp?.y2), CAD: y2c('CAD', ca?.y2), AUD: y2c('AUD', au?.y2) };
+    const syms = [...new Set([...SB.ASSETS.map(a => a.sym), ...Object.keys(SB.DXY_W)])], bars = {}; let next = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => { while (next < syms.length) { const s = syms[next++];
+      try { bars[s] = (await _btFetchD1Aligned(s, 330, { dailyAlignment: 0, alignmentTimezone: 'Europe/London' })).map(b => ({ date: b.date, o: b.open, h: b.high, l: b.low, c: b.close })); }
+      catch (e) { errors[`D1 ${s}`] = e.message; } } }));
+    const data = { y2, series: { us2y: us2 ?? [], bei: bei ?? [], tips: tips ?? [], hy: hy ?? [], vix: vix ?? [] }, bars, errors };
+    _sbHistC = { at: Date.now(), data };
+    return data;
+  })().finally(() => { _sbHistBusy = null; });
+  return _sbHistBusy;
+}
+async function _sbBuild(today, now = Date.now()) {
+  const SB = await import('./js/core/swingBook.js');
+  const [h, swingBias, idx] = await Promise.all([_sbHistory(), _coreSwingStore().catch(e => { console.warn('[swing-book] swing-bias:', e.message); return null; }), _sbJson(_SB_INDEX, [])]);
+  const prevDate = idx.map(r => r.date).filter(d => d < today).sort().at(-1);
+  const prev = prevDate ? (await _sbJson(_SB_KEY(prevDate), null))?.data ?? null : null;
+  const env = SB.coreStore({ swingBias, y2: h.y2, bars: h.bars, series: h.series, prev }, { now, today });
+  if (Object.keys(h.errors).length) env.notes = [...env.notes, `inputs that failed this pull: ${Object.entries(h.errors).map(([k, v]) => `${k} (${String(v).slice(0, 60)})`).join('; ')}`];
+  return env;
+}
+let _sbLive = { at: 0, key: '', body: null };
+async function _coreSwingBookStore() {
+  const today = _dpLondonDate(Date.now());
+  if (_sbLive.body && _sbLive.key === today && Date.now() - _sbLive.at < 10 * 60_000) return _sbLive.body;
+  const body = await _sbBuild(today);
+  _sbLive = { at: Date.now(), key: today, body };
+  return body;
+}
+// GET /api/core/swing-book            tonight's read (live build for today's London date: only data dated before today)
+// GET /api/core/swing-book?date=D     the stored midnight snapshot for D (404 when none; never back-issued)   ?index=1  one row per snapshot
+app.get('/api/core/swing-book', async (req, res, next) => {
+  if (!req.query.date && req.query.index !== '1') return next();
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (req.query.index === '1') return res.json({ ok: true, index: await _sbJson(_SB_INDEX, []) });
+    const d = String(req.query.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const rec = await _sbJson(_SB_KEY(d), null);
+    return rec ? res.json(rec) : res.status(404).json({ ok: false, error: `no midnight snapshot for ${d} (written 00:05-00:45 London on weekdays; never back-issued)` });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/swing-book', _coreStoreRoute(_coreSwingBookStore));
+// GET /api/core/swing-book/book: the forward book (open and closed trades), its record by class and confidence, and today's newest intraday review.
+app.get('/api/core/swing-book/book', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const SB = await import('./js/core/swingBook.js'), trades = await _sbJson(_SB_TRADES, []), date = _dpLondonDate(Date.now());
+    let latestReview = null;
+    for (const hm of ['2100', '1430', '0800', '0600']) { latestReview = await _sbJson(_SB_REV(date, hm), null); if (latestReview) break; }
+    res.json({ ok: true, trades, open: trades.filter(t => t.status === 'open'), stats: SB.bookStats(trades), latestReview });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+let _sbBusy = false; const _sbDone = new Set();
+async function _swingBookMidnightTick() {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 0, 5) || now >= _bsLondonMs(date, 0, 45) || _sbDone.has(date) || _sbBusy) return;
+  _sbBusy = true;
+  try {
+    if (await kv.get(_SB_KEY(date))) { _sbDone.add(date); return; }   // write-once
+    _sbHistC.at = 0;                                                  // a fresh pull for the issue
+    const env = await _sbBuild(date, now);
+    if (!env.ok) { console.warn(`[swing-book] ${date}: no prices, not stored`); return; }
+    if (Date.now() >= _bsLondonMs(date, 0, 45)) { console.warn(`[swing-book] ${date}: build finished after 00:45, not stored`); return; }
+    await kv.put(_SB_KEY(date), JSON.stringify(env));
+    const idx = (await _sbJson(_SB_INDEX, [])).filter(r => r.date !== date);
+    idx.push({ date, builtAt: env.builtAt, version: env.version, counts: env.data.counts, top: env.data.ranking.slice(0, 8).map(r => `${r.asset} ${r.call} ${r.confidence}`) });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(_SB_INDEX, JSON.stringify(idx.slice(-1000)));
+    const SB = await import('./js/core/swingBook.js'), h = await _sbHistory();
+    const trades = SB.updateBook(await _sbJson(_SB_TRADES, []), env.data, h.bars);
+    await kv.put(_SB_TRADES, JSON.stringify(trades.slice(-5000)));
+    _sbDone.add(date); _sbLive = { at: Date.now(), key: date, body: env };
+    console.log(`[swing-book] ${date} issued: ${env.data.counts.calls} calls (${env.data.counts.high} high, ${env.data.counts.medium} medium, ${env.data.counts.low} low); ${trades.filter(t => t.status === 'open').length} open`);
+  } finally { _sbBusy = false; }
+}
+svcInterval('swingBookMidnight', () => _swingBookMidnightTick().catch(e => console.error('[swing-book]', e.message)), 5 * 60_000);
+const _SB_REVIEWS = [[6, 0], [8, 0], [14, 30], [21, 0]];
+let _sbRevBusy = false; const _sbRevDone = new Set();
+async function _swingBookReviewTick() {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || _sbRevBusy) return;
+  const slot = _SB_REVIEWS.find(([h, m]) => now >= _bsLondonMs(date, h, m) && now < _bsLondonMs(date, h, m + 25));
+  if (!slot) return;
+  const hm = `${String(slot[0]).padStart(2, '0')}${String(slot[1]).padStart(2, '0')}`, key = _SB_REV(date, hm);
+  if (_sbRevDone.has(key)) return;
+  _sbRevBusy = true;
+  try {
+    if (await kv.get(key)) { _sbRevDone.add(key); return; }
+    const SB = await import('./js/core/swingBook.js'), trades = await _sbJson(_SB_TRADES, []), open = trades.filter(t => t.status === 'open');
+    const snap = (await _sbJson(_SB_KEY(date), null))?.data ?? null, live = {};
+    if (open.length) {
+      const prices = await _pxPricing([...new Set(open.map(t => t.sym))], { timeoutMs: 10_000 }).catch(e => { console.warn('[swing-book review] pricing:', e.message); return []; });
+      for (const p of prices) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
+    }
+    const rec = { date, slot: hm, at: new Date().toISOString(), version: SB.VERSION, rows: SB.review(trades, live, snap),
+      note: 'Information only: the exit stays the tested hold or the 2.5-sigma stop (swing-monitor-test3). shadowExit marks where a daily exit would have closed.' };
+    await kv.put(key, JSON.stringify(rec));
+    _sbRevDone.add(key);
+  } finally { _sbRevBusy = false; }
+}
+svcInterval('swingBookReview', () => _swingBookReviewTick().catch(e => console.error('[swing-book review]', e.message)), 5 * 60_000);
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));
