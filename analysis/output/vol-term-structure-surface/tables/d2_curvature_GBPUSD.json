@@ -1,0 +1,81 @@
+{
+ "instrument": "GBPUSD",
+ "D2a": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.013,
+   "share_positive": 0.77
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.243,
+   "share_positive": 1.0
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": 0.051,
+   "share_positive": 0.62
+  }
+ },
+ "D2b": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.007,
+   "share_positive": 0.69
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.02,
+   "share_positive": 0.77
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": 0.012,
+   "share_positive": 0.69
+  }
+ },
+ "D2c": {
+  "peak30|k15": {
+   "blocks": 13,
+   "mean_gain": 0.526,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.8,
+   "rows": 169123
+  },
+  "peak30|k30": {
+   "blocks": 13,
+   "mean_gain": 0.97,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.8,
+   "rows": 169123
+  },
+  "peak30|k60": {
+   "blocks": 13,
+   "mean_gain": 0.573,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.8,
+   "rows": 169123
+  },
+  "peak60|k15": {
+   "blocks": 13,
+   "mean_gain": 0.0,
+   "share_positive": 0.46,
+   "base_rate_pct": 54.0,
+   "rows": 169973
+  },
+  "peak60|k30": {
+   "blocks": 13,
+   "mean_gain": 0.49,
+   "share_positive": 1.0,
+   "base_rate_pct": 54.0,
+   "rows": 169973
+  },
+  "peak60|k60": {
+   "blocks": 13,
+   "mean_gain": 0.631,
+   "share_positive": 1.0,
+   "base_rate_pct": 54.0,
+   "rows": 169973
+  }
+ }
+}

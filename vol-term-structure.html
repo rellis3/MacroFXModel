@@ -92,7 +92,7 @@
       <div class="step"><b>2. Pre-positioning: how early the vol signals fire before the big move (B2)</b><span class="chip c-fail">fails: only an NQ lead (+1.4 pp, 40 min)</span></div>
       <div class="step"><b>3. His residual rule: US index calm-day fix (R3)</b><span class="chip c-fail">fail: no layer</span></div>
       <div class="step"><b>4b. Today's error updates the lines (FE1) / jump split (J1) / second derivative (M4b) / implied vol (IV1)</b><span class="chip c-done">done: FE1 + IV1 pass, J1 NQ only, M4b fail</span></div>
-      <div class="step"><b>Round 2: pre-positioning (P2) and the second derivative (D2)</b><span class="chip c-wait">running</span></div>
+      <div class="step"><b>Round 2: pre-positioning (P2) and the second derivative (D2)</b><span class="chip c-done">P2b, P2d (SPX500), D2c pass</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
       <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov)</b><span class="chip c-wait">owner</span></div>
       <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
@@ -128,10 +128,10 @@
         <tr><td class="wrapc">"from 1-5 min"</td><td class="wrapc">Fix 1: the 5-min slot compared with the same slot on past days (A1b)</td><td class="wrapc"><span class="chip c-done">fixed</span> Back in every layer; expected change explains ~40% of the next 5 minutes (L1).</td></tr>
         <tr><td class="wrapc">"all the way to 1-4 weeks"</td><td class="wrapc">1, 2 and 4 weeks (A1, L1)</td><td class="wrapc"><span class="chip c-done">answered</span> Our model works to about 2 weeks; implied vol adds +10 to +17 pp at 1-2 weeks (IV1).</td></tr>
         <tr><td class="wrapc">"first derivatives … rate of change"</td><td class="wrapc">A3 speed; L1 expected change in vol</td><td class="wrapc"><span class="chip c-done">answered</span> Speed is stable and useful; expected change explains 30-72% of vol change, 5 min to 4 h.</td></tr>
-        <tr><td class="wrapc">"second derivative … how fast the rate of change is changing"</td><td class="wrapc">A3 on realised vol; M4b on expected change</td><td class="wrapc"><span class="chip c-fail">closed</span> The answer flips with the lag chosen and the gain is tiny, both times.</td></tr>
+        <tr><td class="wrapc">"second derivative … how fast the rate of change is changing"</td><td class="wrapc">A3 on realised vol; M4b on expected change</td><td class="wrapc"><span class="chip c-done">yes, for peaks</span> Round 2: as a forecast of vol it still flips with the lag; as a "burst about to peak" signal it works on all four at every window (30-min peaks).</td></tr>
         <tr><td class="wrapc">"the change between volatility regimes"</td><td class="wrapc">A4 states and transitions; P1 his ATR regimes</td><td class="wrapc"><span class="chip c-done">answered</span> The state sets the day's size; the change adds nothing beyond it.</td></tr>
         <tr><td class="wrapc">"short term volatility relative to the longer term baseline"</td><td class="wrapc">Fix 3: both baselines, past vol and our forecaster (C1-C3b, L1)</td><td class="wrapc"><span class="chip c-done">answered</span> The forecaster baseline works best; a short-vs-long jump gives better big-move odds.</td></tr>
-        <tr><td class="wrapc">"pre positioning before large breakouts or large mean reversion"</td><td class="wrapc">Fix 2: build-up variable; B2 looks back from every big hour</td><td class="wrapc"><span class="chip c-fail">mostly no</span> Signals confirm a move rather than foresee it; only NQ fires ~40 min early (+1.4 pp), on forward check.</td></tr>
+        <tr><td class="wrapc">"pre positioning before large breakouts or large mean reversion"</td><td class="wrapc">Fix 2: build-up variable; B2 looks back from every big hour</td><td class="wrapc"><span class="chip c-done">yes, as a raised chance</span> Round 2: the vol state lifts the odds of a burst 15-120 min ahead on all four (+2 to +5% log-loss); SPX500 vol leads EURUSD by 15-60 min. One-off triggers still don't work.</td></tr>
         <tr><td class="wrapc">"solve historically for what tends to lead to what"</td><td class="wrapc">B1: seven endings at every vol event and level touch, vs dummy moments and a move-only model</td><td class="wrapc"><span class="chip c-done">answered</span> Events run further both ways; his characteristics say whether a move resolves, not which way.</td></tr>
         <tr><td class="wrapc">"characteristics … point to mean reversion vs continuation"</td><td class="wrapc">Fix 4: Track B ran without waiting on HAR (B1, U1, C2-C3b)</td><td class="wrapc"><span class="chip c-fail">no direction</span> Carry-on minus reversal stays within ±3 pts; small Proj H/L lead on gold/EURUSD on forward check.</td></tr>
       </tbody></table></div>
@@ -390,7 +390,7 @@
   </div>
 
   <div class="card" id="round2" style="border-color:var(--blue)">
-    <h2>Round 2: pre-positioning and the second derivative <span class="chip c-wait">brief 6 Dec &middot; running</span></h2>
+    <h2>Round 2: pre-positioning and the second derivative <span class="chip c-done">run 6 Dec: 3 of 8 pass</span></h2>
     <div class="p"><b>Why a second round.</b> Both points came back negative the first time, but a null isn't dead: each first test made choices that could hide a real effect. Round 2 goes after each of those choices. Rules are fixed before the run (book &sect;31).</div>
     <div class="four">
       <div class="part"><div class="k">Pre-positioning: what we did (B2)</div><div class="p">Started from every big 1-hour <i>net</i> move and looked back: did a vol event, a build-up or a high expected change fire first, more often than at the same minute on other days? Result: no, except NQ's vol event (+1.4 pp, about 40 min early).</div></div>
@@ -411,7 +411,20 @@
         <tr><td>D2d implied-vol curvature</td><td class="wrapc">Speed and curvature of VXN / GVZ / VIX (daily, since 2009) against the next 1-5 days of realised vol, on top of L1 + implied level</td></tr>
       </tbody></table></div>
     <div class="p" style="margin-top:6px"><b>What each outcome leads to.</b> A pre-positioning pass becomes a layer with a known lead time, then a forward check. A second-derivative pass becomes a "vol is peaking" flag (exits, standing aside) or an input to expected change. If everything fails, both points close with every angle tried.</div>
-    <div class="p" id="round2res"><i>Results will appear here.</i></div>
+    <div class="p" id="round2res"><b>Results (6 Dec, walk-forward 2020-10 &rarr; end of data, core 4).</b></div>
+    <div class="tw"><table>
+      <thead><tr><th>Test</th><th>Result</th><th>EURUSD / GBPUSD / GOLD / NQ</th></tr></thead>
+      <tbody>
+        <tr><td>P2a old signals, burst target</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">No signal fires before bursts more than dummies; expected change is again worse on FX.</td></tr>
+        <tr><td>P2b chance of a burst 15-120 min ahead</td><td><span class="chip c-done">pass, all 4</span></td><td class="wrapc">Log-loss better than time of day + releases + forecast size by +2.0 / +2.9 / +2.1 / +4.5% (15-60 min ahead), every window, both halves. A burst starts 15-60 min ahead in about 6% of moments; the vol state moves that chance.</td></tr>
+        <tr><td>P2c big day in the next 1-5 days</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">Compression, implied premium and his regime don't add to forecast size + regime.</td></tr>
+        <tr><td>P2d cross-market lead</td><td><span class="chip c-done">pass: SPX500</span></td><td class="wrapc">A vol event in SPX500 is followed 15-60 min later by a burst in EURUSD 7.7% vs 5.4% (+2.3 pp [0.8, 3.9]) and NQ 7.3% vs 4.2%, with the follower quiet at the time; NQ &rarr; EURUSD too (+2.2). USDJPY and gold lead nothing.</td></tr>
+        <tr><td>D2a smooth curvature</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">Only the 60-min window helps (EURUSD, GBPUSD); not at 30 or 120. Same as before.</td></tr>
+        <tr><td>D2b extremes only</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">NQ at short windows only.</td></tr>
+        <tr><td>D2c vol about to peak</td><td><span class="chip c-done">pass (30 min)</span></td><td class="wrapc">When vol is rising, curvature tells whether it peaks in the next 30 min, beyond the recent activity profile: better in 100% of blocks on all 4, at every window (+0.4 to +1.2% log-loss). For 60-min peaks it holds at the 60 and 120-min windows, not the 30.</td></tr>
+        <tr><td>D2d implied-vol curvature</td><td><span class="chip c-fail">fail</span></td><td class="wrapc">Flips sign with the window on NQ, gold and EURUSD.</td></tr>
+      </tbody></table></div>
+    <div class="p" style="margin-top:6px"><b>What it says.</b> C.OG's pre-positioning exists as a <b>raised chance</b>, not a trigger: the vol state lifts the odds of a burst starting 15-120 min ahead on all four markets, and US equity vol leads EURUSD by 15-60 min. The second derivative works for one job: telling a vol burst is <b>about to peak</b> (for exits and standing aside), not for forecasting the level of vol. Gains are modest (2-5% log-loss); both go to the forward check.</div>
   </div>
 
   <div class="card" id="five" style="border-color:var(--blue)">

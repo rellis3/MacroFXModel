@@ -1,0 +1,81 @@
+{
+ "instrument": "GOLD",
+ "D2a": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.003,
+   "share_positive": 0.54
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.143,
+   "share_positive": 0.69
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": -0.001,
+   "share_positive": 0.31
+  }
+ },
+ "D2b": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.019,
+   "share_positive": 0.85
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.036,
+   "share_positive": 0.77
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": 0.015,
+   "share_positive": 0.54
+  }
+ },
+ "D2c": {
+  "peak30|k15": {
+   "blocks": 13,
+   "mean_gain": 0.439,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.5,
+   "rows": 164527
+  },
+  "peak30|k30": {
+   "blocks": 13,
+   "mean_gain": 1.177,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.5,
+   "rows": 164527
+  },
+  "peak30|k60": {
+   "blocks": 13,
+   "mean_gain": 0.701,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.5,
+   "rows": 164527
+  },
+  "peak60|k15": {
+   "blocks": 13,
+   "mean_gain": 0.0,
+   "share_positive": 0.54,
+   "base_rate_pct": 54.5,
+   "rows": 164287
+  },
+  "peak60|k30": {
+   "blocks": 13,
+   "mean_gain": 0.417,
+   "share_positive": 1.0,
+   "base_rate_pct": 54.5,
+   "rows": 164287
+  },
+  "peak60|k60": {
+   "blocks": 13,
+   "mean_gain": 0.675,
+   "share_positive": 0.85,
+   "base_rate_pct": 54.5,
+   "rows": 164287
+  }
+ }
+}

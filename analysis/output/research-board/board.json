@@ -2260,15 +2260,15 @@
   {
    "id": "vts-p2",
    "programme": "Vol term structure",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "pass (P2b all 4; P2d SPX500)",
    "title": "Pre-positioning, round 2 (P2): expansion target, hazard model, compression, days ahead, cross-market",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "B2 scored big net moves and one-off firings; C.OG means vol expansions (breakout OR reversion) and a raised chance (state). Compression, implied premium and cross-market leads untested.",
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
-   "outcome": "-",
-   "next": "Running (owner go 2026-12-06).",
+   "outcome": "Burst chance 15-120 min ahead: vol state adds +2 to +4.5% log-loss on all 4, both halves. SPX500 vol leads EURUSD/NQ bursts by 15-60 min (+2.3/+3.1 pp). Triggers (P2a) and day-scale (P2c) fail.",
+   "next": "Ablation (which inputs drive P2b), then forward scorer.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2283,21 +2283,25 @@
     [
      "2026-12-06",
      "Owner go: documented on the page, run started."
+    ],
+    [
+     "2026-12-06",
+     "Run: P2b and P2d pass; P2a, P2c fail."
     ]
    ]
   },
   {
    "id": "vts-d2",
    "programme": "Vol term structure",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "pass for peaks (D2c)",
    "title": "Second derivative, round 2 (D2): smooth curvature, extremes, turning points, implied-vol curvature",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "A3/M4b used noisy double differences, a straight-line fit and the wrong target; his wording fits vol turning points; implied vol is smoother.",
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
-   "outcome": "-",
-   "next": "Running (owner go 2026-12-06).",
+   "outcome": "Curvature tells a rising vol burst peaks within 30 min: 100% of blocks on all 4 at every window (+0.4 to +1.2% log-loss). As a vol-level forecast it still flips with the lag (D2a/b), also for implied vol (D2d).",
+   "next": "Forward scorer; candidate exit / stand-aside input.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2312,6 +2316,10 @@
     [
      "2026-12-06",
      "Owner go: documented on the page, run started."
+    ],
+    [
+     "2026-12-06",
+     "Run: D2c passes; D2a, D2b, D2d fail."
     ]
    ]
   }
@@ -2350,7 +2358,7 @@
       "q": "M4 Second derivative: how fast the rate of change is changing",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "A3 on realised vol, then M4b on expected change (2026-12-05): lag-dependent, tiny; closed.",
+      "answer": "Round 2 (2026-12-06): not as a vol-level forecaster (lag-dependent, also on implied vol), but yes for turning points: curvature tells a rising burst peaks within 30 min on all 4 at every window.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -2373,7 +2381,7 @@
       "q": "M7 Pre-position before large breakouts or mean reversion (lead time)",
       "said": "DM 2026-11-29",
       "status": "done",
-      "answer": "B2 (2026-12-05): no advance warning on EURUSD/GBPUSD/GOLD; only NQ's vol event fires early (+1.4 pp, 40 min, repeats on futures). The vol signals confirm a move, they don't foresee it.",
+      "answer": "Round 2 (2026-12-06): yes as a raised chance: the vol state lifts the odds of a burst 15-120 min ahead on all 4 (+2 to +4.5% log-loss); SPX500 vol leads EURUSD by 15-60 min. One-off triggers (B2, P2a) and day-scale setups don't work.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {
@@ -2475,7 +2483,7 @@
       "q": "Lead time before big moves (M7)",
       "said": "review 2026-12-03",
       "status": "done",
-      "answer": "B2 (2026-12-05): no advance warning on EURUSD/GBPUSD/GOLD; only NQ's vol event fires early (+1.4 pp, 40 min, repeats on futures). The vol signals confirm a move, they don't foresee it.",
+      "answer": "Round 2 (2026-12-06): yes as a raised chance: the vol state lifts the odds of a burst 15-120 min ahead on all 4 (+2 to +4.5% log-loss); SPX500 vol leads EURUSD by 15-60 min. One-off triggers (B2, P2a) and day-scale setups don't work.",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
      },
      {

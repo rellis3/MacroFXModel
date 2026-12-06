@@ -1,0 +1,234 @@
+{
+ "leaders": {
+  "SPX500": {
+   "followers": {
+    "EURUSD": {
+     "events": 2017,
+     "follower_burst_pct": 7.68,
+     "dummy_pct": 5.35,
+     "lift_pp": 2.33,
+     "ci": [
+      0.79,
+      3.91
+     ],
+     "halves_pp": [
+      3.96,
+      1.54
+     ],
+     "pass": true
+    },
+    "GBPUSD": {
+     "events": 2083,
+     "follower_burst_pct": 6.39,
+     "dummy_pct": 5.62,
+     "lift_pp": 0.77,
+     "ci": [
+      -0.75,
+      2.3
+     ],
+     "halves_pp": [
+      3.21,
+      -0.43
+     ],
+     "pass": false
+    },
+    "GOLD": {
+     "events": 2207,
+     "follower_burst_pct": 6.66,
+     "dummy_pct": 5.57,
+     "lift_pp": 1.09,
+     "ci": [
+      -0.41,
+      2.67
+     ],
+     "halves_pp": [
+      1.85,
+      0.69
+     ],
+     "pass": false
+    },
+    "NQ": {
+     "events": 978,
+     "follower_burst_pct": 7.26,
+     "dummy_pct": 4.19,
+     "lift_pp": 3.07,
+     "ci": [
+      0.89,
+      5.31
+     ],
+     "halves_pp": [
+      3.32,
+      2.92
+     ],
+     "pass": true
+    }
+   },
+   "pass": true
+  },
+  "NQ": {
+   "followers": {
+    "EURUSD": {
+     "events": 2205,
+     "follower_burst_pct": 7.94,
+     "dummy_pct": 5.71,
+     "lift_pp": 2.22,
+     "ci": [
+      0.59,
+      3.9
+     ],
+     "halves_pp": [
+      1.96,
+      2.33
+     ],
+     "pass": true
+    },
+    "GBPUSD": {
+     "events": 2254,
+     "follower_burst_pct": 7.01,
+     "dummy_pct": 6.21,
+     "lift_pp": 0.8,
+     "ci": [
+      -0.68,
+      2.37
+     ],
+     "halves_pp": [
+      3.54,
+      -0.31
+     ],
+     "pass": false
+    },
+    "GOLD": {
+     "events": 2384,
+     "follower_burst_pct": 6.33,
+     "dummy_pct": 5.83,
+     "lift_pp": 0.5,
+     "ci": [
+      -0.93,
+      2.02
+     ],
+     "halves_pp": [
+      2.2,
+      -0.31
+     ],
+     "pass": false
+    }
+   },
+   "pass": false
+  },
+  "USDJPY": {
+   "followers": {
+    "EURUSD": {
+     "events": 2102,
+     "follower_burst_pct": 5.47,
+     "dummy_pct": 6.14,
+     "lift_pp": -0.67,
+     "ci": [
+      -2.2,
+      0.76
+     ],
+     "halves_pp": [
+      -1.75,
+      0.78
+     ],
+     "pass": false
+    },
+    "GBPUSD": {
+     "events": 2174,
+     "follower_burst_pct": 5.7,
+     "dummy_pct": 6.03,
+     "lift_pp": -0.32,
+     "ci": [
+      -1.77,
+      1.11
+     ],
+     "halves_pp": [
+      0.25,
+      -1.03
+     ],
+     "pass": false
+    },
+    "GOLD": {
+     "events": 2494,
+     "follower_burst_pct": 6.17,
+     "dummy_pct": 4.89,
+     "lift_pp": 1.28,
+     "ci": [
+      -0.08,
+      2.64
+     ],
+     "halves_pp": [
+      2.55,
+      -0.27
+     ],
+     "pass": false
+    },
+    "NQ": {
+     "events": 2391,
+     "follower_burst_pct": 3.97,
+     "dummy_pct": 5.1,
+     "lift_pp": -1.13,
+     "ci": [
+      -2.41,
+      0.13
+     ],
+     "halves_pp": [
+      -1.17,
+      -1.07
+     ],
+     "pass": false
+    }
+   },
+   "pass": false
+  },
+  "GOLD": {
+   "followers": {
+    "EURUSD": {
+     "events": 2052,
+     "follower_burst_pct": 6.97,
+     "dummy_pct": 5.7,
+     "lift_pp": 1.27,
+     "ci": [
+      -0.41,
+      2.86
+     ],
+     "halves_pp": [
+      0.0,
+      2.09
+     ],
+     "pass": false
+    },
+    "GBPUSD": {
+     "events": 2097,
+     "follower_burst_pct": 6.29,
+     "dummy_pct": 6.29,
+     "lift_pp": 0.0,
+     "ci": [
+      -1.54,
+      1.57
+     ],
+     "halves_pp": [
+      -0.36,
+      0.24
+     ],
+     "pass": false
+    },
+    "NQ": {
+     "events": 2215,
+     "follower_burst_pct": 5.91,
+     "dummy_pct": 6.05,
+     "lift_pp": -0.14,
+     "ci": [
+      -1.48,
+      1.39
+     ],
+     "halves_pp": [
+      -2.63,
+      1.87
+     ],
+     "pass": false
+    }
+   },
+   "pass": false
+  }
+ }
+}

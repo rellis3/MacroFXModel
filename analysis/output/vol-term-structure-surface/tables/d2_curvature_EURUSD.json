@@ -1,0 +1,81 @@
+{
+ "instrument": "EURUSD",
+ "D2a": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.007,
+   "share_positive": 0.69
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.213,
+   "share_positive": 0.92
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": 0.008,
+   "share_positive": 0.62
+  }
+ },
+ "D2b": {
+  "k15": {
+   "blocks": 13,
+   "mean_gain": 0.004,
+   "share_positive": 0.46
+  },
+  "k30": {
+   "blocks": 13,
+   "mean_gain": 0.024,
+   "share_positive": 0.85
+  },
+  "k60": {
+   "blocks": 13,
+   "mean_gain": 0.007,
+   "share_positive": 0.62
+  }
+ },
+ "D2c": {
+  "peak30|k15": {
+   "blocks": 13,
+   "mean_gain": 0.599,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.4,
+   "rows": 169085
+  },
+  "peak30|k30": {
+   "blocks": 13,
+   "mean_gain": 0.792,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.4,
+   "rows": 169085
+  },
+  "peak30|k60": {
+   "blocks": 13,
+   "mean_gain": 0.525,
+   "share_positive": 1.0,
+   "base_rate_pct": 63.4,
+   "rows": 169085
+  },
+  "peak60|k15": {
+   "blocks": 13,
+   "mean_gain": 0.002,
+   "share_positive": 0.54,
+   "base_rate_pct": 52.8,
+   "rows": 169434
+  },
+  "peak60|k30": {
+   "blocks": 13,
+   "mean_gain": 0.383,
+   "share_positive": 1.0,
+   "base_rate_pct": 52.8,
+   "rows": 169434
+  },
+  "peak60|k60": {
+   "blocks": 13,
+   "mean_gain": 0.682,
+   "share_positive": 0.92,
+   "base_rate_pct": 52.8,
+   "rows": 169434
+  }
+ }
+}

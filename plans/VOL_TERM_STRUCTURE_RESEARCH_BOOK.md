@@ -2579,3 +2579,26 @@ each test below goes after a specific reason the first round may have missed.
 - **D2 all fail:** M4 closed for good.
 
 **Cost:** four scripts (`p2_hazard.py`, `p2_cross.py`, `d2_curvature.py`, `d2_implied.py`), about 2-3 h CPU at below-normal priority.
+
+### §31 outcome (run 2026-12-06, owner go). Market findings, exploratory, 2020-10 → end of data
+
+Scripts `p2_hazard.py`, `p2_cross.py`, `d2_curvature.py`, `d2_implied.py`; tables `tables/p2_hazard_<I>.json`, `p2_cross.json`,
+`d2_curvature_<I>.json`, `d2_implied.json`. Burst onsets per instrument 1,425-1,590 in the test period.
+
+| Test | Verdict | Numbers (EURUSD / GBPUSD / GOLD / NQ) |
+|---|---|---|
+| P2a B2 signals on the burst target | fail | precision lift ≤ ~0 everywhere (15-60 m: −0.1 / −0.1 / −0.3 / +0.05 pp for the gap) |
+| P2b hazard +15..+60 m | **pass, 4 of 4** | log-loss lift +1.9 [1.2, 2.5] / +2.7 [2.0, 3.6] / +2.0 [1.3, 2.6] / +4.5 [3.5, 5.6] %, both halves; +15..+30 m and +15..+120 m the same |
+| P2c top-tenth day in 1/3/5 sessions | fail | lifts −1.7 to +0.5%, none clear in both halves |
+| P2d cross-market | **pass: SPX500** | SPX500 → EURUSD +2.33 pp [0.79, 3.91] (7.7% vs 5.4%), → NQ +3.07 [0.89, 5.31]; NQ → EURUSD +2.22 [0.59, 3.90] (one follower); USDJPY, GOLD: none |
+| D2a SG curvature in expected change | fail | ≥80% blocks only at k = 30 (EURUSD 92%, GBPUSD 100%); k15/k60 ~0 |
+| D2b curvature extremes | fail | NQ k15/k30 only |
+| D2c vol peaks within 30 min | **pass, 4 of 4, all k** | 100% of blocks everywhere; gain +0.44 to +1.18% log-loss, after controlling for the last 5/15 min and the window's leaving part. 60-min peaks: k30/k60 pass, k15 ~0 |
+| D2d implied-vol curvature (daily) | fail | sign flips with k on NQ, GOLD, EURUSD |
+
+**Reading (ours).** M7: pre-positioning is real as a raised probability. The vol state shifts the chance of a burst 15-120 min
+ahead beyond time of day, scheduled releases and forecast size, on every core market. US equity vol bursts lead EURUSD by
+15-60 min. One-off triggers (B2, P2a) and day-scale setups (P2c) don't work. M4: the second derivative is not a forecaster of the vol
+level (lag-dependent again, also for implied vol), but it does tell a rising burst is about to peak, at every window. That is an
+exit / stand-aside input, consistent with "how fast the rate of change is changing". Next: which inputs drive P2b (ablation), then
+P2b, P2d (SPX500 → EURUSD) and D2c to the forward scorer.

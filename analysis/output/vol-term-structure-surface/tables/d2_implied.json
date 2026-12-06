@@ -1,0 +1,127 @@
+{
+ "rule": "pass if curvature gain > 0 in >= 70% of blocks and mean > 0 at all k, on >= 2 of NQ / GOLD / EURUSD",
+ "passes": {
+  "1d": 0,
+  "1w": 0
+ },
+ "pass": false,
+ "instruments": {
+  "NQ": {
+   "instrument": "NQ",
+   "horizons": {
+    "1d": {
+     "k5": {
+      "blocks": 12,
+      "mean_gain": 0.691,
+      "share_positive": 0.75
+     },
+     "k10": {
+      "blocks": 12,
+      "mean_gain": 0.355,
+      "share_positive": 0.5
+     },
+     "k20": {
+      "blocks": 12,
+      "mean_gain": 0.07,
+      "share_positive": 0.5
+     }
+    },
+    "1w": {
+     "k5": {
+      "blocks": 12,
+      "mean_gain": 0.766,
+      "share_positive": 0.75
+     },
+     "k10": {
+      "blocks": 12,
+      "mean_gain": -0.41,
+      "share_positive": 0.5
+     },
+     "k20": {
+      "blocks": 12,
+      "mean_gain": -1.033,
+      "share_positive": 0.5
+     }
+    }
+   }
+  },
+  "GOLD": {
+   "instrument": "GOLD",
+   "horizons": {
+    "1d": {
+     "k5": {
+      "blocks": 12,
+      "mean_gain": 0.344,
+      "share_positive": 0.58
+     },
+     "k10": {
+      "blocks": 12,
+      "mean_gain": 0.6,
+      "share_positive": 0.75
+     },
+     "k20": {
+      "blocks": 12,
+      "mean_gain": -0.586,
+      "share_positive": 0.17
+     }
+    },
+    "1w": {
+     "k5": {
+      "blocks": 12,
+      "mean_gain": 1.604,
+      "share_positive": 0.75
+     },
+     "k10": {
+      "blocks": 12,
+      "mean_gain": 0.055,
+      "share_positive": 0.58
+     },
+     "k20": {
+      "blocks": 12,
+      "mean_gain": -1.084,
+      "share_positive": 0.25
+     }
+    }
+   }
+  },
+  "EURUSD": {
+   "instrument": "EURUSD",
+   "horizons": {
+    "1d": {
+     "k5": {
+      "blocks": 10,
+      "mean_gain": -0.123,
+      "share_positive": 0.7
+     },
+     "k10": {
+      "blocks": 10,
+      "mean_gain": -0.088,
+      "share_positive": 0.3
+     },
+     "k20": {
+      "blocks": 10,
+      "mean_gain": -0.59,
+      "share_positive": 0.3
+     }
+    },
+    "1w": {
+     "k5": {
+      "blocks": 10,
+      "mean_gain": 1.126,
+      "share_positive": 0.6
+     },
+     "k10": {
+      "blocks": 10,
+      "mean_gain": 0.456,
+      "share_positive": 0.4
+     },
+     "k20": {
+      "blocks": 10,
+      "mean_gain": -1.493,
+      "share_positive": 0.5
+     }
+    }
+   }
+  }
+ }
+}
