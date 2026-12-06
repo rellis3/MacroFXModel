@@ -8,7 +8,7 @@
 - **Guard:** `js/core/registry.test.mjs`. It fails if a core module or route is unregistered, or if a dataset is missing from the tracker below.
 - **Migration check page:** `core-brain.html`.
 
-## What exists now (2026-12-05): read this section first
+## What exists now (2026-12-06): read this section first
 
 The owner's goal: one service per data feed, every reader using it, nothing pulled twice or stored twice, a smaller repo.
 This section is the current state. The sections below it are the build history from 2 to 5 December.
@@ -37,8 +37,10 @@ Still on their own fetch, on purpose:
 - `scripts/residual-fx8-carry-forward/record_carry.py`: Python run by the server, reads FRED itself.
 - The Yahoo crumb endpoints and the news RSS feeds.
 - Each central bank's statement and speech fetcher: one per bank, as designed.
-- BIS. The Fed's statement, minutes, Beige Book and speech fetchers (one per bank, as above) and the fiscal-events page reader
-  (home.treasury.gov with gov.uk and obr.uk: one HTML fetcher that needs the final address and treats 404 as "not out yet").
+- The Fed's statement, minutes, Beige Book and speech fetchers (one per bank, as above). The fiscal-events reader's
+  home.treasury.gov branch and the red-book PDF download (gov.uk's gov.uk and obr.uk pages now go through the door).
+- Bias V1 note: from 2026-12-06 V1 is being retired (study dbp-without-v1: NULL). The core computes R itself in shadow
+  (`/api/core/risk-state/r`, KV core_risk_r_<date>); readers move after a week of identical days. Paused there until the owner says go.
 
 ### One source per number (decisions)
 
