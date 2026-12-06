@@ -2634,3 +2634,28 @@ information as each other: each works alone and neither adds once the other is p
 ("quiet before the storm") adds almost nothing on its own and nothing unique. The SPX500 lead (P2d) is the same information as
 each market's own vol state: it adds nothing to the full model, so it is dropped from the forward scorer.
 Live layer: forecaster inputs + the level group (the simpler of the two equivalent groups).
+
+## §33 Brief: are the round 2 passes big enough to use, and do they hold on markets we never looked at? (written 2026-12-06, awaiting go)
+
+**Why.** P2b (burst chance, forecaster inputs + level) and D2c (vol peaks within 30 min) passed on the core 4, but (a) a
+2-5% log-loss gain says nothing about whether the odds move enough to act on, and (b) we picked them after looking at the
+core 4's whole history; D2c used every date to 1 Dec, so no unseen period is left for it. Other markets are the honest holdout.
+
+**Part A: in trading terms (core 4, the same walk-forward re-run with predictions saved).**
+- P2b (forecaster + level, the §32 layer): burst rate within +15..+60 min by decile of the predicted chance, vs the base
+  rate (~6%), and vs the base model's deciles. Also P2b's gain with only the §32 inputs (does the slim layer keep the full gain?).
+- D2c (k = 30): share of rising-vol moments that peak within 30 min, by decile of the predicted chance, vs ~63% base.
+- Holm across round 2's 8 tests (bootstrap p from the same day-bootstrap).
+- Read: "usable" if the top tenth is >= 2x the base rate for P2b (>= 12%), and >= +10 pp above base for D2c. Reported
+  whatever the answer; below that the layer stays as context only.
+
+**Part B: replication on 8 markets never used in any selection.** USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY (FX),
+SPX500, DE30, UK100 (indices). Each needs the A1-A3 build (grid, time-of-day adjustment run 3, state variables), the same
+code as the core 4 and futures, with releases from each market's own currencies (DE30 EUR, UK100 GBP, SPX500 USD).
+Same specs, refitted walk-forward per market (the spec is frozen, not the coefficients); nothing tuned.
+- P2b slim layer: pass per market = lift interval clear of 0 and both halves > 0.
+- D2c k = 15 / 30 / 60: pass per market = gain > 0 in >= 80% of blocks at all three k.
+- **Replication confirmed if each passes on >= 6 of 8.** 4-5 of 8 = partial (name which fail); <= 3 = the core-4 result was
+  selection, and the layer is withdrawn from the forward plan.
+
+**Cost.** A few hours, below-normal priority, local data only (no paid APIs). No live calcs or exports touched.

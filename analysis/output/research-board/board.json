@@ -2360,6 +2360,35 @@
      "Run: NULL. V1 adds nothing to the DBP (gate 2 of 5)."
     ]
    ]
+  },
+  {
+   "id": "vts-repl",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "verdict": "",
+   "title": "Round 2 passes in trading terms (deciles, Holm) + replication on 8 unseen markets",
+   "theory": "C.OG 29 Nov (M7 / M4)",
+   "why": "P2b and D2c gains are 2-5% log-loss and were picked after seeing the core 4; D2c used every date, so other markets are the honest holdout.",
+   "objective": "Make the passes strong enough to build on, or withdraw them",
+   "steps": [
+    "A: deciles of burst chance / peak chance vs base; slim P2b layer; Holm over round 2",
+    "B: A1-A3 build + P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY, SPX500, DE30, UK100; pass >= 6 of 8"
+   ],
+   "outcome": "",
+   "next": "Owner go",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-p2",
+    "vts-d2"
+   ],
+   "log": [
+    [
+     "2026-12-06",
+     "Brief written (book §33)."
+    ]
+   ]
   }
  ],
  "cog_questions": {
