@@ -404,7 +404,9 @@ import { buildTradesText as _oiTradesText } from './js/oiTradesExport.js';   // 
 import { emptyBook as _oiShadowEmptyBook, syncPlan as _oiShadowSyncPlan, stepBar as _oiShadowStepBar, summarize as _oiShadowSummarize } from './js/oiShadowExec.js';   // CME-vs-Cboe OI plan paper-trader (forward test, no orders)
 import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELDS, slimSnapshot as _cboeSlimSnapshot, volumeBetween as _cboeVolumeBetween, flowByStrike as _cboeFlowByStrike } from './js/cboeIntraday.js';
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
-import { CBOE_PAIRS as _CBOE_PAIRS, cboeUrl as _cboeUrl, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
+import { CBOE_PAIRS as _CBOE_PAIRS, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
+import { dailyCsv as _cboeDaily, chain as _cboeChain } from './js/core/cboe.js';   // the one door to Cboe (core layer 0): daily index CSVs and delayed option chains
+import { usFetch as _usFetch, URLS as _usUrls } from './js/core/usOfficial.js';   // the one door to the US official sources (core layer 0): Fed, NY Fed, Cleveland Fed, Treasury, OFR, BLS, CFTC
 import { meetingProbabilities as _zqMeetingProbs } from './js/fedPathZq.js';
 import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES, pricedPath as _boePricedPath, bankRateOn as _boeBankRateOn } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
 import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from './js/zipRead.js';
@@ -9529,9 +9531,9 @@ app.get('/api/cot-source', async (_req, res) => {
     if (_cotSrcCache.data && Date.now() - _cotSrcCache.at < 3 * 3.6e6) return res.json(_cotSrcCache.data);
     let atSource = null, reason = null;
     try {
-      const r = await fetch('https://publicreporting.cftc.gov/resource/gpe5-46if.json?$select=report_date_as_yyyy_mm_dd&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1', { signal: AbortSignal.timeout(20_000), headers: { 'User-Agent': 'MacroFX/1.0' } });
-      if (!r.ok) reason = `CFTC API HTTP ${r.status}`;
-      else { const j = await r.json(); atSource = String(j?.[0]?.report_date_as_yyyy_mm_dd ?? '').slice(0, 10) || null; if (!atSource) reason = 'CFTC API returned no report date'; }
+      const j = await _usFetch(_usUrls.cftc('gpe5-46if', '$select=report_date_as_yyyy_mm_dd&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1'), { as: 'json', timeoutMs: 20_000, headers: { 'User-Agent': 'MacroFX/1.0' } })
+        .catch(e => { if (e.status) { reason = `CFTC API HTTP ${e.status}`; return undefined; } throw e; });
+      if (j !== undefined) { atSource = String(j?.[0]?.report_date_as_yyyy_mm_dd ?? '').slice(0, 10) || null; if (!atSource) reason = 'CFTC API returned no report date'; }
     } catch (e) { reason = `CFTC API unreachable: ${e.message}`; }
     let held = null;
     try { const raw = await _coreCotRead(kv, COT_KV.extremes); held = raw ? (JSON.parse(raw)?.data?.reportDate ?? null) : null; } catch { /* leave null */ }
@@ -13197,14 +13199,13 @@ async function _cotBackfillJob() {
         '$order': 'report_date_as_yyyy_mm_dd ASC',
       });
       try {
-        const r = await fetch(`https://publicreporting.cftc.gov/resource/${ds.id}.json?${params}`,
-          { signal: AbortSignal.timeout(30000) });
-        if (!r.ok) {
-          const body = (await r.text().catch(() => '')).slice(0, 200);
-          attempts.push(`${name}: HTTP ${r.status} ${body}`);
-          log.push(`${inst.sym} ✗ HTTP ${r.status} (${name})`); continue;
+        let j;
+        try { j = await _usFetch(_usUrls.cftc(ds.id, `${params}`), { as: 'json', timeoutMs: 30000, label: (_s, _u, body) => body.slice(0, 200) }); }
+        catch (e) {
+          if (!e.status) throw e;
+          attempts.push(`${name}: HTTP ${e.status} ${e.message}`);
+          log.push(`${inst.sym} ✗ HTTP ${e.status} (${name})`); continue;
         }
-        const j = await r.json();
         if (Array.isArray(j) && j.length) {
           const ds_ = j.map(x => String(x.report_date_as_yyyy_mm_dd ?? '').slice(0, 10)).filter(Boolean).sort();
           merged = merged.concat(j);
@@ -13402,19 +13403,17 @@ app.get('/api/cot-backfill/probe', async (req, res) => {
     const rec = { datasetId: ds.id, expectedLong: ds.long, expectedShort: ds.short };
     // 1) does the dataset resolve, and what columns does a row actually have?
     try {
-      const r = await fetch(`https://publicreporting.cftc.gov/resource/${ds.id}.json?$limit=1`,
-        { signal: AbortSignal.timeout(20000) });
-      rec.sampleStatus = r.status;
-      if (r.ok) {
-        const j = await r.json();
+      const t = await _usFetch(_usUrls.cftc(ds.id, '$limit=1'), { timeoutMs: 20000, label: (_s, _u, body) => body.slice(0, 300) })
+        .catch(e => { if (!e.status) throw e; rec.sampleStatus = e.status; rec.sampleBody = e.message; return undefined; });
+      if (t !== undefined) {
+        rec.sampleStatus = 200;
+        const j = JSON.parse(t);
         const row = Array.isArray(j) && j[0] ? j[0] : null;
         rec.columns = row ? Object.keys(row).sort() : [];
         rec.hasExpectedLong = row ? (ds.long in row) : null;
         rec.hasExpectedShort = row ? (ds.short in row) : null;
         rec.oiColumn = row ? (('open_interest_all' in row) ? 'open_interest_all'
           : ('open_interest' in row) ? 'open_interest' : 'NEITHER') : null;
-      } else {
-        rec.sampleBody = (await r.text().catch(() => '')).slice(0, 300);
       }
     } catch (e) { rec.sampleError = e.message; }
     // 2) which contract names does this dataset actually carry?
@@ -13424,16 +13423,14 @@ app.get('/api/cot-backfill/probe', async (req, res) => {
         '$group': 'market_and_exchange_names',
         '$limit': '800',
       });
-      const r = await fetch(`https://publicreporting.cftc.gov/resource/${ds.id}.json?${params}`,
-        { signal: AbortSignal.timeout(25000) });
-      rec.namesStatus = r.status;
-      if (r.ok) {
-        const j = await r.json();
+      const t = await _usFetch(_usUrls.cftc(ds.id, `${params}`), { timeoutMs: 25000, label: (_s, _u, body) => body.slice(0, 300) })
+        .catch(e => { if (!e.status) throw e; rec.namesStatus = e.status; rec.namesBody = e.message; return undefined; });
+      if (t !== undefined) {
+        rec.namesStatus = 200;
+        const j = JSON.parse(t);
         const all = (Array.isArray(j) ? j : []).map(x => x.market_and_exchange_names).filter(Boolean);
         rec.totalNames = all.length;
         rec.matchingNames = all.filter(n => needle.some(w => n.toUpperCase().includes(w))).sort();
-      } else {
-        rec.namesBody = (await r.text().catch(() => '')).slice(0, 300);
       }
     } catch (e) { rec.namesError = e.message; }
     out[key] = rec;
@@ -20652,13 +20649,9 @@ async function _cogShadowWrite(date, patch) {
 // which was the standing objection to the entire macro thesis.
 // Returns [{date, value}] in $ MILLIONS, ascending - same unit as FRED's WALCL.
 async function _cogDailyTGA(days = 200) {
-  const url = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1'
-            + '/accounting/dts/operating_cash_balance'
-            + '?sort=-record_date&page%5Bsize%5D=' + (days * 3)
-            + '&fields=record_date,account_type,close_today_bal,open_today_bal';
-  const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
-  if (!r.ok) throw new Error('Treasury DTS HTTP ' + r.status);
-  const j = await r.json();
+  const url = _usUrls.dtsCash('sort=-record_date&page%5Bsize%5D=' + (days * 3)
+            + '&fields=record_date,account_type,close_today_bal,open_today_bal');
+  const j = await _usFetch(url, { as: 'json', timeoutMs: 25000, label: 'Treasury DTS HTTP' });
   const out = [];
   for (const row of (j.data || [])) {
     if (!/Treasury General Account \(TGA\) Closing Balance/i.test(row.account_type || '')) continue;
@@ -23612,12 +23605,11 @@ const _DRILL_FRED = { us2y: 'DGS2', us10y: 'DGS10', us30y: 'DGS30', tips: 'DFII1
 // which is the crowded-into-one-trade shape. Free, daily, no key, back to 2014.
 // FRED does not carry it; CBOE's own CSV does, dated MM/DD/YYYY.
 async function _cboeCsv(sym) {
-  const r = await fetch(`https://cdn.cboe.com/api/global/us_indices/daily_prices/${sym}_History.csv`, { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`CBOE ${sym} HTTP ${r.status}`);
+  const csv = await _cboeDaily(sym, { timeoutMs: 25_000, label: `CBOE ${sym} HTTP` });
   // 5-column files (VIX, VXN, VIX9D, VIX3M, VIX6M, RVX, …) are DATE,OPEN,HIGH,LOW,CLOSE:
   // the old "second column" read returned the OPEN. Take CLOSE by header; 2-column files
   // (GVZ, DSPX, …) have no CLOSE header and fall back to the last column (their single value).
-  const rows = (await r.text()).trim().split(/\r?\n/);
+  const rows = csv.trim().split(/\r?\n/);
   const head = rows[0].split(',').map(h => h.trim().toUpperCase());
   const ci = head.includes('CLOSE') ? head.indexOf('CLOSE') : head.length - 1;
   return rows.slice(1).map(l => {
@@ -23986,9 +23978,8 @@ _mountSpreadExtras(app, { fredCsv: _fredCsv });
 // worst trades of the day against the floor is the plumbing read that catches
 // stress before the median moves (Sept 2019).
 async function _nyfedSofr99() {
-  const r = await fetch(`https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2018-04-01&endDate=${new Date().toISOString().slice(0, 10)}`, { signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`NY Fed SOFR HTTP ${r.status}`);
-  return ((await r.json()).refRates ?? []).map(x => ({ date: x.effectiveDate, value: +x.percentPercentile99, median: +x.percentRate })).filter(o => Number.isFinite(o.value)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const j = await _usFetch(_usUrls.nyfedRates('secured/sofr', '2018-04-01', new Date().toISOString().slice(0, 10)), { as: 'json', timeoutMs: 30_000, label: 'NY Fed SOFR HTTP' });
+  return (j.refRates ?? []).map(x => ({ date: x.effectiveDate, value: +x.percentPercentile99, median: +x.percentRate })).filter(o => Number.isFinite(o.value)).sort((a, b) => a.date < b.date ? -1 : 1);
 }
 let _weekMap = { at: 0, data: null, error: null };
 async function _refreshWeekMap() {
@@ -24187,9 +24178,7 @@ let _nowcast = { at: 0, cleveland: null, gdpnow: null, error: null };
 async function _refreshNowcast() {
   const out = { at: Date.now(), cleveland: null, gdpnow: null, error: null };
   try {
-    const r = await fetch('https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_month.json?sc_lang=en', { headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, signal: AbortSignal.timeout(60_000) });
-    if (!r.ok) throw new Error(`Cleveland HTTP ${r.status}`);
-    const charts = await r.json();
+    const charts = await _usFetch(_usUrls.clevelandNowcast, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0 MacroFXDashboard' }, timeoutMs: 60_000, label: 'Cleveland HTTP' });
     const pick = (c) => {
       const [yy, mm] = String(c.chart.subcaption).split('-').map(Number);
       const labels = c.categories[0].category.map(x => x.label);
@@ -29239,10 +29228,7 @@ async function _cboeBuilt(pair, { force = false, ttlMs = _CBOE_TTL_MS } = {}) {
   if (_cboeInflight.has(cfg.sym)) return _cboeInflight.get(cfg.sym);
   const p = (async () => {
     try {
-      const r = await fetch(_cboeUrl(cfg.sym), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-        redirect: 'follow', signal: AbortSignal.timeout(25_000) });
-      if (!r.ok) throw new Error(`Cboe ${r.status}`);
-      const parsed = _parseCboeChain(await r.json());
+      const parsed = _parseCboeChain(await _cboeChain(cfg.sym, { timeoutMs: 25_000, label: 'Cboe' }));
       const raw = _cboeLadder(parsed, { scale: cfg.scale });
       if (!raw) throw new Error('Cboe chain empty or unparseable');
       // Put the cash-index levels onto the CFD: measure CFD − cash at Cboe's own quote time
@@ -29381,10 +29367,7 @@ async function _cboeRawArchiveTick({ force = false } = {}) {
     const sym = raw.replace(/^_/, '');
     if (!useR2 && !['SPX', 'NDX', 'RUT', 'DJX'].includes(sym)) continue;      // KV fallback: indices only (1 GB limit)
     try {
-      const r = await fetch(_cboeUrl(raw), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-        redirect: 'follow', signal: AbortSignal.timeout(60_000) });
-      if (!r.ok) throw new Error(`Cboe ${r.status}`);
-      const j = await r.json();
+      const j = await _cboeChain(raw, { timeoutMs: 60_000, label: 'Cboe' });
       const d = j?.data;
       if (!Array.isArray(d?.options) || !d.options.length) throw new Error('empty chain');
       const day = String(d.last_trade_time || '').slice(0, 10);
@@ -29432,9 +29415,7 @@ async function _cboeIntradayTick({ force = false } = {}) {
   for (const raw of _CBOE_INTRA_SYMS) {
     const sym = raw.replace(/^_/, '');
     try {
-      const r = await fetch(_cboeUrl(raw), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(60_000) });
-      if (!r.ok) throw new Error(`Cboe ${r.status}`);
-      const snap = _cboeSlimSnapshot(await r.json());
+      const snap = _cboeSlimSnapshot(await _cboeChain(raw, { timeoutMs: 60_000, label: 'Cboe' }));
       if (!snap) throw new Error('empty or unparseable chain');
       const id = `${sym}/${snap.day}/${snap.hhmmss}`;
       if (_cboeIntraDone.has(id)) { out[sym] = { t: snap.t, status: 'done' }; continue; }
@@ -29524,12 +29505,7 @@ async function _cboeBookFor(sym) {
   let hit = _cboeBookCache.get(sym);
   if (!hit || Date.now() - hit.at > _CBOE_TTL_MS) {
     hit = await _chooseIndexBook({ sym, now: Date.now(), readKv: k => _kvJson(k),
-      fetchCboe: async s => {
-        const r = await fetch(_cboeUrl(s), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
-          redirect: 'follow', signal: AbortSignal.timeout(30_000) });
-        if (!r.ok) throw new Error(`Cboe ${s} ${r.status}`);
-        return _parseCboeChain(await r.json());
-      } });
+      fetchCboe: async s => _parseCboeChain(await _cboeChain(s, { timeoutMs: 30_000, label: `Cboe ${s}` })) });
     _cboeBookCache.set(sym, hit);
   }
   return hit;
@@ -31684,9 +31660,7 @@ let _ivAdjCboe = { at: 0, v: null };
 async function _cboeCloseLatest(sym) {
   // Same header-based CLOSE pick as _cboeCsv (which read the OPEN on 5-column files until
   // 047f0042), last row only. The calibration used the CLOSE.
-  const r = await fetch(`https://cdn.cboe.com/api/global/us_indices/daily_prices/${sym}_History.csv`, { signal: AbortSignal.timeout(25_000) });
-  if (!r.ok) throw new Error(`CBOE ${sym} HTTP ${r.status}`);
-  const rows = (await r.text()).trim().split(/\r?\n/);
+  const rows = (await _cboeDaily(sym, { timeoutMs: 25_000, label: `CBOE ${sym} HTTP` })).trim().split(/\r?\n/);
   const head = rows[0].split(',').map(h => h.trim().toUpperCase());
   const ci = head.includes('CLOSE') ? head.indexOf('CLOSE') : head.length - 1;
   for (let i = rows.length - 1; i > 0; i--) {
@@ -36832,9 +36806,7 @@ async function _stateEtfGamma() {
     for (const [raw, label, kind] of [['SPY', 'SPY', 'S&P ETF'], ['QQQ', 'QQQ', 'Nasdaq ETF'], ['IWM', 'IWM', 'Russell ETF'], ['_SPX', 'SPX', 'S&P index'], ['_NDX', 'NDX', 'Nasdaq index'],
       ['TLT', 'TLT', 'Long Treasuries'], ['HYG', 'HYG', 'High yield'], ['GLD', 'GLD', 'Gold']]) {
       try {
-        const r = await fetch(_cboeUrl(raw), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(45_000) });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const b = _cboeLadder(_parseCboeChain(await r.json()), { scale: 1 });
+        const b = _cboeLadder(_parseCboeChain(await _cboeChain(raw, { timeoutMs: 45_000, label: 'HTTP' })), { scale: 1 });
         if (!b) throw new Error('no ladder');
         const L = b.levels;
         rows.push({ sym: label, kind, spot: b.spot, asOf: b.asOfMs ? new Date(b.asOfMs).toISOString() : null, netGex: L.netGex, regime: L.regime,
@@ -38970,9 +38942,7 @@ app.get('/api/treasury-auctions', async (_req, res) => {
     const c = _calExtras.auct;
     if (!c.rows || Date.now() - c.at > _CAL_TTL) {
       const { parseAuctions } = await import('./js/marketCalendars.js');
-      const r = await fetch('https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) });
-      if (!r.ok) throw new Error(`TreasuryDirect ${r.status}`);
-      c.rows = parseAuctions(await r.json()); c.at = Date.now();
+      c.rows = parseAuctions(await _usFetch(_usUrls.tdUpcoming, { as: 'json', headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'TreasuryDirect' })); c.at = Date.now();
     }
     res.set('Cache-Control', 'public, max-age=1800');
     res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, note: 'TreasuryDirect upcoming auctions, dated by the competitive bidding close. A schedule, not a forecast.' });
@@ -38983,10 +38953,9 @@ app.get('/api/fed-speakers', async (_req, res) => {
     const c = _calExtras.fed;
     if (!c.rows || Date.now() - c.at > _CAL_TTL) {
       const { parseFedCalendar } = await import('./js/marketCalendars.js');
-      const r = await fetch('https://www.federalreserve.gov/json/calendar.json', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) });
-      if (!r.ok) throw new Error(`federalreserve.gov ${r.status}`);
+      const cal = await _usFetch(_usUrls.fedCalendar, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 20_000, label: 'federalreserve.gov' });
       const from = new Date().toISOString().slice(0, 10), to = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10);
-      c.rows = parseFedCalendar(await r.text(), from, to); c.at = Date.now();
+      c.rows = parseFedCalendar(cal, from, to); c.at = Date.now();
     }
     res.set('Cache-Control', 'public, max-age=1800');
     res.json({ ok: true, at: new Date(c.at).toISOString(), rows: c.rows, note: 'Federal Reserve public calendar: speeches, testimony, FOMC and Beige Book, shown by role. Other central banks are not covered.' });
@@ -39137,9 +39106,8 @@ const _bls0 = { day: '', n: 0, at: 0, rep: null, repFor: 0, err: null };
 async function _blsQuery(rel) {   // one BLS query: the three headline series and the context series (v1 takes 25 per query)
   const key = process.env.BLS_KEY, y = new Date(rel).getUTCFullYear();
   const body = { seriesid: [...Object.values(_BLS_SERIES), ...Object.values(_BLS_CTX_SERIES)], startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
-  const r = await fetch(`https://api.bls.gov/publicAPI/${key ? 'v2' : 'v1'}/timeseries/data/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
-  if (!r.ok) { _bls0.err = `HTTP ${r.status}`; return null; }
-  return r.json();
+  return _usFetch(_usUrls.blsTimeseries(key ? 'v2' : 'v1'), { as: 'json', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), timeoutMs: 15_000 })
+    .catch(e => { if (e.status) { _bls0.err = `HTTP ${e.status}`; return null; } throw e; });
 }
 // The rest of the US report (js/blsJobs.js blsContext), kept per report month in KV: private payrolls, household survey, hours, U6, participation,
 // involuntary part-time, hourly earnings y/y, each against last month, and the two-month net revision against FRED's vintage from the day before.
@@ -46336,9 +46304,7 @@ async function _cboePathChain(sym) {
   if (_cboePathInflight.has(sym)) return _cboePathInflight.get(sym);
   const p = (async () => {
     try {
-      const r = await fetch(_cboeUrl(sym), { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(25_000) });
-      if (!r.ok) throw new Error(`Cboe ${r.status}`);
-      const parsed = _parseCboeChain(await r.json());
+      const parsed = _parseCboeChain(await _cboeChain(sym, { timeoutMs: 25_000, label: 'Cboe' }));
       if (!parsed) throw new Error('Cboe chain empty or unparseable');
       const row = { at: Date.now(), parsed, err: null };
       _cboePathCache.set(sym, row);

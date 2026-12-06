@@ -23,6 +23,7 @@
  */
 import { splitCsv } from './macroCapture.js';
 import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+import { usFetch, URLS as US } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): Treasury TIC and the CFTC
 
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
@@ -215,11 +216,9 @@ export const ECB_SERIES = {
   BLS_CONSUMER_STANDARDS: 'BLS/Q.U2.ALL.Z.H.C.B3.ST.S.WFNET', BLS_CONSUMER_DEMAND: 'BLS/Q.U2.ALL.Z.H.C.B3.ZZ.D.WFNET',
 };
 export const BOJ_TONA = { TONA: 'STRDCLUCON', TONA_HIGH: 'STRDCLUCONH', TONA_LOW: 'STRDCLUCONL' };
-const TIC_BASE = 'https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents';
-export const TIC_URLS = [`${TIC_BASE}/mfhhis01.txt`, `${TIC_BASE}/slt_table5.txt`];      // history first, so the current table's revisions win
+export const TIC_URLS = [US.tic('mfhhis01.txt'), US.tic('slt_table5.txt')];      // history first, so the current table's revisions win
 export const COFER_URL = 'https://api.imf.org/external/sdmx/2.1/data/COFER/G001....Q?detail=dataonly';
 
-const CFTC = 'https://publicreporting.cftc.gov/resource/gpe5-46if.json';
 /** TFF futures-only markets. names: old then new (CFTC renamed most contracts in Feb 2022); every name is pulled and stitched. */
 export const TFF_MARKETS = [
   { sym: 'EUR', names: ['EURO FX - CHICAGO MERCANTILE EXCHANGE'] },
@@ -270,6 +269,9 @@ async function stat(fetchImpl, url, kind = 'text', ms = 40_000) {
   if (n > MAX_BYTES) throw new Error(Buffer.isBuffer(v) ? `too large ${url.slice(0, 90)}` : `too large (${n} bytes) ${url.slice(0, 90)}`);
   return v;
 }
+// Treasury TIC and the CFTC through the one door (js/core/usOfficial.js, core layer 0): same headers, timeout and error text as get().
+const us = (fetchImpl, url, kind = 'text', ms = 40_000) => usFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+  label: s => `HTTP ${s} ${url.slice(0, 90)}` });
 
 /** BoE IADB series through server.js's fetcher (fetchBoe('BOE_<code>', from) → [{date, value}]). */
 export async function fetchBoeIadb({ fetchBoe, log = console } = {}) {
@@ -348,7 +350,7 @@ export async function fetchBoj({ fetchImpl = fetch, from = '199501', log = conso
 export async function fetchTic({ fetchImpl = fetch, log = console } = {}) {
   const by = new Map(), fail = [];
   for (const url of TIC_URLS) {
-    try { for (const r of parseTicMfh(await get(fetchImpl, url))) by.set(r.date, { ...(by.get(r.date) ?? {}), ...r }); }
+    try { for (const r of parseTicMfh(await us(fetchImpl, url))) by.set(r.date, { ...(by.get(r.date) ?? {}), ...r }); }
     catch (e) { fail.push(`tic ${url.split('/').pop()}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] tic: ${fail.join('; ')}`);
@@ -369,7 +371,7 @@ export async function fetchTffMarket(market, { fetchImpl = fetch, pageSize = 500
   for (const name of market.names) {
     for (let offset = 0; offset < 20_000; offset += pageSize) {
       const params = new URLSearchParams({ market_and_exchange_names: name, $limit: String(pageSize), $offset: String(offset), $order: 'report_date_as_yyyy_mm_dd ASC' });
-      const page = await get(fetchImpl, `${CFTC}?${params}`, 'json', 45_000);
+      const page = await us(fetchImpl, US.cftc('gpe5-46if', `${params}`), 'json', 45_000);
       for (const r of normaliseTff(page)) by.set(r.date, r);
       if (!Array.isArray(page) || page.length < pageSize) break;
     }

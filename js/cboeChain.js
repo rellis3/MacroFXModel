@@ -36,7 +36,7 @@ export const CBOE_PAIRS = {
   'US30_USD':   { sym: '_DJX', label: 'DJX', scale: 100, fut: 'YM'  },
 };
 
-export const cboeUrl = sym => `https://cdn.cboe.com/api/global/delayed_quotes/options/${sym}.json`;
+// The chain address lives in the one Cboe door (js/core/cboe.js URLS.chain); server.js fetches through it.
 
 const MULT = 100;                    // index option multiplier ($ per index point)
 const DAY_MS = 864e5, YEAR_MS = 365 * DAY_MS;

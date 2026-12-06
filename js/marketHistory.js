@@ -15,6 +15,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { chart as yahooChart } from './core/yahoo.js';   // the one Yahoo chart client (core layer 0)
+import { dailyCsv as cboeDaily } from './core/cboe.js';   // the one door to Cboe (core layer 0)
 
 export const CBOE_INDICES = ['VIX', 'VIX9D', 'VIX1D', 'VIX3M', 'VIX6M', 'VIX1Y', 'VVIX', 'SKEW', 'VXN', 'RVX', 'VXD', 'GVZ', 'OVX',
   'VXTLT', 'VXEEM', 'VXEWZ', 'VXFXI', 'VXGDX', 'VXSLV', 'VXAPL', 'VXAZN'];
@@ -82,9 +83,7 @@ export function parseYahooChart(payload, { fx = false } = {}) {
 }
 
 export async function fetchCboe(sym, { fetchImpl = fetch } = {}) {
-  const r = await fetchImpl(`https://cdn.cboe.com/api/global/us_indices/daily_prices/${sym}_History.csv`, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'follow', signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`Cboe ${sym} HTTP ${r.status}`);
-  const pts = parseCboeCsv(await r.text());
+  const pts = parseCboeCsv(await cboeDaily(sym, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeoutMs: 30_000, label: `Cboe ${sym} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }));
   if (!pts.length) throw new Error(`Cboe ${sym}: no rows`);
   return pts;
 }

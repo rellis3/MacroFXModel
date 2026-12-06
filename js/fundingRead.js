@@ -12,6 +12,8 @@
 // NULL). So every state here is a DESCRIPTION -- where the number sits in its own history -- and no
 // composite score is built. Pure functions + fetchers that take fetchImpl; no DOM.
 
+import { usFetch, URLS } from './core/usOfficial.js';   // the one door to the US official sources (core layer 0): the CFTC
+
 export const FRED_SERIES = {
   swaplines: { id: 'SWPT', from: '2008-01-01', scale: 1 / 1000, unit: '$bn' },          // $mn -> $bn
   sofr: { id: 'SOFR', from: '2018-04-01', scale: 1, unit: '%' },
@@ -146,11 +148,9 @@ export async function fetchUstLeverage({ fetchImpl = fetch } = {}) {
   for (const leg of UST_LEGS) {
     const got = new Map();
     for (const name of leg.names) {
-      const url = `https://publicreporting.cftc.gov/resource/gpe5-46if.json?market_and_exchange_names=${encodeURIComponent(name)}`
-        + `&$select=report_date_as_yyyy_mm_dd,lev_money_positions_long,lev_money_positions_short&$limit=5000&$order=report_date_as_yyyy_mm_dd%20ASC`;
-      const r = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
-      if (!r.ok) throw new Error(`CFTC ${name} HTTP ${r.status}`);
-      for (const row of await r.json()) {
+      const url = URLS.cftc('gpe5-46if', `market_and_exchange_names=${encodeURIComponent(name)}`
+        + `&$select=report_date_as_yyyy_mm_dd,lev_money_positions_long,lev_money_positions_short&$limit=5000&$order=report_date_as_yyyy_mm_dd%20ASC`);
+      for (const row of await usFetch(url, { as: 'json', timeoutMs: 30_000, label: `CFTC ${name} HTTP`, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl })) {
         const d = String(row.report_date_as_yyyy_mm_dd ?? '').slice(0, 10);
         if (d) got.set(d, ((+row.lev_money_positions_long || 0) - (+row.lev_money_positions_short || 0)) * leg.face / 1e9);
       }

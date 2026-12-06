@@ -26,6 +26,8 @@ Every outside fetch goes through one of these. A new reader uses the service; it
 | `calendarSources.js` | ForexFactory week file, Nasdaq economic and earnings lists, Finnhub economic and earnings | econCalendar.js and 9 server.js sites | calendar-feed, earnings-ahead and earnings-reported identical; the other two differ only by a newly published forecast |
 | `yahoo.js` | Yahoo chart API | 13 readers in 9 files | old vs new identical; stress-shadow and yield-shape-regime identical |
 | `fred.js` | FRED API and fredgraph CSV | every server and module FRED read | 11 routes identical (4 Dec); the last 3 direct calls moved 5 Dec |
+| `cboe.js` | Cboe daily index CSVs and delayed option chains (cdn.cboe.com) | server.js `_cboeCsv` (Bias V1 VIX/VIX3M input), `_cboeCloseLatest` and the 6 chain readers; marketHistory, ladderV2ShadowRoutes, paperRecordRoutes, surfaceLabRoutes | old vs new code 18 of 18 identical, live, 6 Dec (`_cboeCsv` VIX, VIX3M, GVZ, DSPX byte-identical; the chains answer 403 to both, same error text) |
+| `usOfficial.js` | Federal Reserve Board calendar, NY Fed rates and RRP, Cleveland Fed nowcast, TreasuryDirect, Fiscal Data (TGA), TIC, OFR, BLS API (POST), CFTC public reporting | server.js (cot-source, COT backfill + probe, TGA, SOFR p99, nowcast, treasury-auctions, fed-speakers, BLS); cotArchive, fundingRead, g10FreeCapture, macroCapture, paperBoardsRoutes, treasuryDts | old vs new code 21 of 21 identical, live, 6 Dec |
 
 Still on their own fetch, on purpose:
 - `_worker.js`: the Signal Copier's `/api/quote` path. Never touched.
@@ -33,7 +35,8 @@ Still on their own fetch, on purpose:
 - `scripts/residual-fx8-carry-forward/record_carry.py`: Python run by the server, reads FRED itself.
 - The Yahoo crumb endpoints and the news RSS feeds.
 - Each central bank's statement and speech fetcher: one per bank, as designed.
-- Treasury, CFTC, BIS, NY Fed and TGA: hosts are shared but every reader asks a different question, so no data is pulled twice.
+- BIS. The Fed's statement, minutes, Beige Book and speech fetchers (one per bank, as above) and the fiscal-events page reader
+  (home.treasury.gov with gov.uk and obr.uk: one HTML fetcher that needs the final address and treats 404 as "not out yet").
 
 ### One source per number (decisions)
 
