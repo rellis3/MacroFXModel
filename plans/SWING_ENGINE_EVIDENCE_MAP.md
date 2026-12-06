@@ -39,3 +39,9 @@ re-running banked work.
 1. Test 1 gaps: `swing-engine-gap-test` (momentum family, risk regime, 20-day cross-asset trends; 5/10/20/40d; fit 2020-22, score 2023-26).
 2. Test 2: walk-forward blend + calibration, own prereg.
 3. Test 3: hold vs monitored exit on the Test 2 entries, own prereg.
+
+## Update 2026-12-06 — `swing-engine-gap-test` done
+
+- Engine 2: 12m and 12-1 momentum about 0 at 5-40d; 1-month momentum reverses (underpowered); carry 40d underpowered.
+- Engines 5/6: risk-off month → risk-ON FX for 2-8 weeks. VIX 20d rise → risk-on, 40d: VALIDATED by a hair, fragile;
+  S&P 20d fall → risk-on 10/40d: CONTEXT. Next: 2005-19 confirm, then Test 2.

@@ -10,16 +10,16 @@ Generated 2026-12-06.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **712** |
-| validated | 199 |
+| claims tested (validated + null + underpowered) | **714** |
+| validated | 200 |
 | null | 280 |
-| underpowered | 233 |
-| context (base rates, descriptions: not counted as tests) | 94 |
+| underpowered | 234 |
+| context (base rates, descriptions: not counted as tests) | 95 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 712 claims were real, tests at the usual 5% size would still pass
-about **35.6** of them by luck. 199 passed, so most passes are unlikely to be luck alone, but
-**roughly 36 of the 199 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 714 claims were real, tests at the usual 5% size would still pass
+about **35.7** of them by luck. 200 passed, so most passes are unlikely to be luck alone, but
+**roughly 36 of the 200 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -833,6 +833,9 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-06 | macro-input-horizon-map-confirm-L-h10 | macro | null | forge/MACRO_INPUT_HORIZON_MAP_CONFIRM_PREREG.md |
 | 2026-12-06 | macro-input-horizon-map-confirm-L-h20 | macro | null | forge/MACRO_INPUT_HORIZON_MAP_CONFIRM_PREREG.md |
 | 2026-12-06 | macro-input-horizon-map-F5 | macro | context | forge/MACRO_INPUT_HORIZON_MAP_PREREG.md |
+| 2026-12-06 | swing-engine-gap-test | macro | underpowered | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
+| 2026-12-06 | swing-engine-gap-test-SPX20 | macro | context | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
+| 2026-12-06 | swing-engine-gap-test-VIX20-h40 | macro | validated | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

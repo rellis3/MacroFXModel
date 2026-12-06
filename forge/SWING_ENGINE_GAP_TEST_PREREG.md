@@ -75,3 +75,9 @@ Engines 1, 3, 4 (banked; see the map), indices and gold, combinations (Test 2), 
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/swing-engine-gap-test/RESULTS.md`.
+- 1 VALIDATED (just): VIX 20-day rise → risk-on side, 40-session hold, OOS +0.177 [+0.038, +0.335], p 0.0010 vs Holm 0.00102; few separate episodes, 2023 negative. 2005-19 confirm required before use (§5).
+- 2 CONTEXT: S&P 20-day fall → risk-on, 10 and 40 sessions. 46 UNDERPOWERED. Momentum (12m, 12-1) about 0; 1-month momentum reverses.
