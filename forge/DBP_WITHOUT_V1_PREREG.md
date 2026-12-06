@@ -148,4 +148,13 @@ bar). Gold alone and indices alone are expected UNDERPOWERED (one / three market
 
 ## Amendments
 
-(none yet)
+### A1 — 2026-12-06 — POST-HOC (results seen; describes only)
+Recorded after the run, describing input choices made before any outcome was computed: (1) GBP's 2y policy proxy uses
+the live source (BoE GLC nominal spot 2y) with history from the BoE archive workbooks (`scripts/dbp-without-v1/fetch_gbp2y.mjs`),
+because the live fetcher keeps only 2025 onward; the banked V1 backtest had used the 5y. (2) The 2025-04-08 → 2026-07-02
+calendar source holds US / Euro Area / UK releases only. (3) V1 has no macro side on NZDUSD in history (no NZD policy
+series) and on 92% of USDCHF days. None of these changes a rule, a threshold or the gate; all apply to every arm.
+
+## RESULTS
+
+NULL — see `analysis/output/dbp-without-v1/RESULTS.md`. Pooled net R agree − disagree −0.012 [−0.047, +0.026]; gate 2 of 5.

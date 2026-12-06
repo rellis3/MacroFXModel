@@ -307,6 +307,13 @@ def main():
     res['h2h'] = {'pooled': {t['competitor']: {'records': t['all']['records'], 'speaking': t['all']['speaking'], **t['all']['R']} for t in H['pooled']['table']},
                   'byGroup': {g: {t['competitor']: {'speaking': t['speaking'], **t['R']} for t in v} for g, v in H['byGroup'].items()},
                   'days': H['pooled']['days'], 'first': H['pooled']['first'], 'last': H['pooled']['last'], 'seed': H['pooled']['seed']}
+    cells = [{'name': f'H1 {g}: net R agree - disagree', 'n': [res['primary'][g]['by_relation'][k]['n'] for k in ('agree', 'disagree')],
+              'est': res['primary'][g]['delta_Rnet_agree_minus_disagree']['est'], 'lo': res['primary'][g]['delta_Rnet_agree_minus_disagree']['ci'][0],
+              'hi': res['primary'][g]['delta_Rnet_agree_minus_disagree']['ci'][1], 'mde': res['primary'][g]['mde_delta'],
+              'verdict': (res['verdict_primary'] if g == 'pooled' else res['verdict_by_group'][g]).lower()} for g in ('pooled', 'fx', 'gold', 'idx')]
+    head = {'id': 'dbp-without-v1', 'verdict': res['verdict_primary'].lower(), 'ranAt': pd.Timestamp.now(tz='UTC').strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'prereg': 'forge/DBP_WITHOUT_V1_PREREG.md', 'preregCommit': '3a6495df1', 'branch': 'research/dbp-without-v1', 'cells': cells}
+    res = {**head, **res}
     (OUT / 'results.json').write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps({'primary_pooled': P['delta_Rnet_agree_minus_disagree'], 'gate': gate, 'verdict': res['verdict_primary'], 'placebo': res['placebo']}, default=float))
 

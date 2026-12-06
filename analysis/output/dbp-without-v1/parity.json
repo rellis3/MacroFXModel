@@ -1,0 +1,15 @@
+{
+ "n": 156,
+ "w1": 1,
+ "d1": 1,
+ "h4": 1,
+ "bos": 1,
+ "side": 1,
+ "swingHigh": 1,
+ "swingLow": 1,
+ "macroSide": 1,
+ "system": 1,
+ "maxPriceRelDiff": 0,
+ "maxMacroScoreDiff": 0,
+ "mismatches": []
+}

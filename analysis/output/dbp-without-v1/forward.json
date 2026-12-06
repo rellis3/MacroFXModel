@@ -1,0 +1,1579 @@
+{
+ "summary": {
+  "issues": 12,
+  "first": "2026-11-19",
+  "last": "2026-12-04",
+  "market_days": 156,
+  "system_calls": 41,
+  "published_calls": 41,
+  "by_ai-accept": 156,
+  "event_gated": 25,
+  "structure_sides_open": 97,
+  "vetoed_v1_no_side": 47,
+  "v1_agreed": 41,
+  "v1_side_no_structure": 20,
+  "vetoed_v1_conflict": 9
+ },
+ "rows": [
+  {
+   "date": "2026-11-19",
+   "market": "EURUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "GBPUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "USDJPY",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "AUDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "NZDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "USDCAD",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "USDCHF",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "GBPJPY",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "GOLD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "NQ",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "SPX500",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-19",
+   "market": "US30",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "USDJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "AUDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "USDCAD",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "USDCHF",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-20",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "EURUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "GBPUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "USDJPY",
+   "event": "CLEAR-TODAY",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "AUDUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "NZDUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "USDCAD",
+   "event": "CLEAR-TODAY",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "USDCHF",
+   "event": "CLEAR-TODAY",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "GBPJPY",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "EURJPY",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "GOLD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "NQ",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "SPX500",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-23",
+   "market": "US30",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "USDJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "AUDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "USDCAD",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "USDCHF",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-24",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "EURUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "GBPUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "USDJPY",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "AUDUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "NZDUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "USDCAD",
+   "event": "PRE-EVENT",
+   "structure": null,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "USDCHF",
+   "event": "PRE-EVENT",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "GOLD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "NQ",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "SPX500",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-25",
+   "market": "US30",
+   "event": "PRE-EVENT",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "EURUSD",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "GBPUSD",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "USDJPY",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "AUDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "NZDUSD",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "USDCAD",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "USDCHF",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "GOLD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "NQ",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "SPX500",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-26",
+   "market": "US30",
+   "event": "POST-EVENT",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "USDJPY",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "AUDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "USDCAD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "USDCHF",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-27",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "EURUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "GBPUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "USDJPY",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "AUDUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "NZDUSD",
+   "event": "CLEAR-TODAY",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "USDCAD",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "USDCHF",
+   "event": "CLEAR-TODAY",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "GBPJPY",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "EURJPY",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "GOLD",
+   "event": "CLEAR-TODAY",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "NQ",
+   "event": "CLEAR-TODAY",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "SPX500",
+   "event": "CLEAR-TODAY",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-11-30",
+   "market": "US30",
+   "event": "CLEAR-TODAY",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "USDJPY",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "AUDUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "USDCAD",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "USDCHF",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "GBPJPY",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "EURJPY",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-01",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "USDJPY",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "AUDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "USDCAD",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "USDCHF",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-02",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "EURUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "GBPUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "USDJPY",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "AUDUSD",
+   "event": "POST-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "NZDUSD",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "USDCAD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "USDCHF",
+   "event": "POST-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "BULLISH",
+   "published": "BULLISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "GOLD",
+   "event": "CLEAR",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "NQ",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "SPX500",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-03",
+   "market": "US30",
+   "event": "CLEAR",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "EURUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "GBPUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "USDJPY",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "AUDUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "NZDUSD",
+   "event": "PRE-EVENT",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "USDCAD",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "USDCHF",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": 1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "GBPJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": null,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "EURJPY",
+   "event": "CLEAR",
+   "structure": -1,
+   "macro": -1,
+   "system": "BEARISH",
+   "published": "BEARISH",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "GOLD",
+   "event": "PRE-EVENT",
+   "structure": null,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "NQ",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "SPX500",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  },
+  {
+   "date": "2026-12-04",
+   "market": "US30",
+   "event": "PRE-EVENT",
+   "structure": 1,
+   "macro": -1,
+   "system": "NEUTRAL",
+   "published": "NEUTRAL",
+   "by": "ai-accept"
+  }
+ ]
+}
