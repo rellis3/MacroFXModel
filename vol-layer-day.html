@@ -72,8 +72,8 @@
       <div class="k">Read</div>
       <ul><li>Expected size of the day, and the forecast lines from it</li><li>Vol now vs its long-run level</li><li>Regime: calm, normal or stressed</li><li>Was the forecast too high or too low lately?</li></ul>
       <div class="k">Decide</div>
-      <p>The playbook: calm → lines tend to hold (fade); normal → follow moves; stressed → expect breaks.</p>
-      <span class="chip c-part">Partly built</span>
+      <p>How big a day to plan for. Tested 5 Dec: his ATR regime sets the <b>size</b> of the day (holds by session), but "calm = fade, normal = follow" did not hold as a side rule. Implied vol (VXN, GVZ, CME EUR) improves the 1-2 week outlook.</p>
+      <span class="chip c-done">Built: daily QLIKE lines, regime size, implied vol (IV1)</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">2</span><div><h3>When does the day wake up?</h3><div class="when">Before London</div></div></div>
@@ -81,8 +81,8 @@
       <div class="k">Read</div>
       <p>Expected change in vol over the next 15 min, 1 h, 4 h: London open, data releases, NY open.</p>
       <div class="k">Decide</div>
-      <p>Watch closely in the windows where vol is due to rise; stay patient in the quiet ones.</p>
-      <span class="chip c-done">Built: explains 40-74% of vol change, 5 min to 4 h</span>
+      <p>Watch closely in the windows where vol is due to rise; stay patient in the quiet ones. <b>New 6 Dec:</b> the chance a vol burst starts in the next 15-120 min, mostly from the forecaster's own expected change for the next hour (all four markets). A US-equity lead adds nothing beyond it.</p>
+      <span class="chip c-done">Built: expected change 5 min-4 h + burst chance (P2b)</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">3</span><div><h3>Price approaches a line</h3><div class="when">The key moment</div></div></div>
@@ -91,8 +91,8 @@
         <div><b>Vol building, more expected</b>Likely a real move through the line: breakout territory.</div>
         <div><b>Vol fading, less expected</b>Likely holds or fizzles: fade territory, or no trade.</div>
       </div>
-      <p>Asia and late-session touches mostly go nowhere.</p>
-      <span class="chip c-done">Built: replay page, odds at every touch</span>
+      <p>Asia and late-session touches mostly go nowhere. Tested on every QLIKE level (Open, Proj H/L, Close&plusmn;), CFDs and futures: the vol state raises the odds of a <b>big move</b> at every level type (most at Proj H/L) and tells whether the touch <b>resolves or fizzles</b>.</p>
+      <span class="chip c-done">Built: line odds page, every touch, CFD + futures</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">4</span><div><h3>Direction</h3><div class="when">From another layer</div></div></div>
@@ -101,19 +101,21 @@
         <div><b>No direction needed</b>Trade the size: a position that gains from a big move either way, or set stop and size from the expected move.</div>
         <div><b>With direction</b>Another layer picks the side; this one says when, how far (target) and how much room (stop).</div>
       </div>
-      <span class="chip c-open">Open by design: vol alone gives no direction</span>
+      <p>Tested at every level and vol jump: which way stays at normal odds, except about +1% at Proj H/L on gold and EURUSD (being watched). The line odds page can show the engine's lean at each touch (switch on/off) with its hit rate, so you can see it for yourself.</p>
+      <span class="chip c-open">Open by design: vol gives no reliable direction</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">5</span><div><h3>Manage the trade</h3><div class="when">While in it</div></div></div>
       <div class="q">Is the move still alive?</div>
       <ul><li>Expected vol dropping → the move is probably done: take profit or tighten</li><li>Still rising → give it room</li><li>A vol jump against you → get out, don't hope</li></ul>
-      <span class="chip c-open">Not started</span>
+      <p><b>New 6 Dec:</b> C.OG's second derivative (how fast vol's speed is changing) tells when a rising vol burst will <b>peak within 30 min</b>, on all four markets at every window tested. That is the "move is probably done" signal.</p>
+      <span class="chip c-part">First input found: vol-peak flag (D2c)</span>
     </div>
     <div class="step">
       <div class="top"><span class="num">6</span><div><h3>Feedback</h3><div class="when">After the close</div></div></div>
       <div class="q">Was the day bigger or smaller than expected?</div>
-      <p>The miss feeds tomorrow's stage. After calm spells vol tends to rise more than forecast; after stress it falls more.</p>
-      <span class="chip c-next">Started: correcting this is next</span>
+      <p>The miss feeds tomorrow's stage. Done two ways: the QLIKE lines are rebuilt every day from earlier days (fixes most of the calm-day miss), and from 14:00 today's error so far updates the day's range (7-25% smaller error on all four).</p>
+      <span class="chip c-done">Built: daily rebuild + intraday update (FE1)</span>
     </div>
   </div>
 
@@ -123,15 +125,15 @@
   </div>
 
   <div class="card">
-    <h2>What's built so far</h2>
+    <h2>What's built so far (updated 6 Dec 2026)</h2>
     <table>
       <tr><th>Step</th><th>Status</th><th>Next</th></tr>
-      <tr><td>1 Set the stage</td><td>Lines built; 1-day to 2-week expected vol works</td><td>Add regime and recent forecast miss</td></tr>
-      <tr><td>2 When the day wakes up</td><td>Built and reliable, 5 min to 4 h</td><td>Session-specific ranges (London too wide, NY too narrow)</td></tr>
-      <tr><td>3 At the line</td><td>Replay page: odds of a big move at each touch</td><td>Feed the session fix into the odds</td></tr>
-      <tr><td>4 Direction</td><td>None from vol (expected)</td><td>Combine with direction layers later</td></tr>
-      <tr><td>5 Manage</td><td>Not started</td><td>After the layers are grouped</td></tr>
-      <tr><td>6 Feedback</td><td>Calm/stress lean found</td><td>Correct it</td></tr>
+      <tr><td>1 Set the stage</td><td>Daily QLIKE lines; regime sets size; implied vol adds at 1-2 weeks</td><td>Holdout Jul-Dec 2026, then live shadow</td></tr>
+      <tr><td>2 When the day wakes up</td><td>Expected change 5 min-4 h; burst chance 15-120 min ahead (6 Dec)</td><td>Holdout, then live shadow</td></tr>
+      <tr><td>3 At the line</td><td>Line odds page: big move and resolve/fizzle odds at every QLIKE level</td><td>Add burst chance to the odds panel</td></tr>
+      <tr><td>4 Direction</td><td>None reliable from vol; engine lean shown on the line odds page (on/off)</td><td>Watch Proj H/L gold/EURUSD forward</td></tr>
+      <tr><td>5 Manage</td><td>Vol-peak flag passes (D2c, 6 Dec)</td><td>Holdout; then test it as an exit rule</td></tr>
+      <tr><td>6 Feedback</td><td>Daily rebuild + intraday update from 14:00 (FE1)</td><td>Configuration stage: "positive returns without a direction"</td></tr>
     </table>
   </div>
 </div>

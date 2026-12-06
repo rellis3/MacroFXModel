@@ -85,6 +85,7 @@
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
       <label class="btn" style="cursor:pointer" title="O1: returns to the day's open, with their own odds"><input type="checkbox" id="showOpen" checked> Open touches</label>
       <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="levels" selected>levels: QLIKE system (Open · Proj H/L · Close±)</option><option value="qlike">old: QLIKE O-H/O-L lines</option><option value="">old: Forecast lines</option></select>
+      <label class="btn" style="cursor:pointer" title="The engine's which-way lean at each touch: through (carry on) or rejected (turn back), whichever its odds favour. Not a validated signal."><input type="checkbox" id="showDir"> Engine direction</label>
       <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
     </div>
     <div class="grid2">
@@ -93,6 +94,7 @@
         <div class="legend"><span><i style="background:var(--loc)"></i>open</span><span><i style="background:var(--l50)"></i>median (p50)</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span><span><i style="background:var(--text3)"></i>dashed = Close± lines</span><span>● touch · ■ return to the open · ⚡ vol-gap jump (click one for its odds)</span></div>
         <div class="note" style="margin-top:0">Numbers on the chart: <b>%</b> = chance of a big move (vol expansion) in the next hour; <b>T / R</b> at a level (QLIKE system view) = through to the next level out / rejected back to the level behind within 4 h; <b>B / R</b> at a line touch (old views) = breakout / reversion; <b>C / R</b> at a ⚡ gap jump = carries on / reverses; <b>X / J</b> at a ■ return to the open = crosses to the far p50 line / rejects back to the near p50 line. Choose which with the "on chart" menu.</div>
         <div class="note" style="margin-top:0">TradingView chart (Lightweight Charts): the whole year is loaded. Scroll or pinch to zoom, drag to pan, double-click the time axis to reset. Times are London. The day picker jumps to a day; panning updates the day, strip and event list to the middle of the screen.</div>
+        <div class="p" id="dirTally" style="display:none;margin:6px 0"></div>
         <div id="strip"></div>
         <div class="note">Vol strip: where vol sits on each timeframe against its own past year (0 = quietest, 1 = busiest), every 30 minutes. Bottom row: the 30m-vs-1d gap; ⚡ marks its jump into the top fifth.</div>
       </div>
@@ -125,7 +127,7 @@
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ','EURUSD_F','GOLD_F','NQ_F'];  // _F = futures (NT8 6E/GC/NQ), levels view only
 let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
-let showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let showDir = localStorage.getItem('vlo_dir') === '1', showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
@@ -153,6 +155,8 @@ async function init(){
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };
   $('labs').onchange = () => setMarks();
+  $('showDir').checked = showDir;
+  $('showDir').onchange = () => { showDir = $('showDir').checked; localStorage.setItem('vlo_dir', showDir ? '1' : '0'); setMarks(); dirTally(); if(selEv != null) show(dayView(days[dayI]), selEv); };
   $('prev').onclick = () => go(dayI-1); $('next').onclick = () => go(dayI+1);
   $('prevEv').onclick = () => { for(let i=dayI-1;i>=0;i--) if(DATA.days[days[i]].ev.length){ go(i); return; } };
   $('nextEv').onclick = () => { for(let i=dayI+1;i<days.length;i++) if(DATA.days[days[i]].ev.length){ go(i); return; } };
@@ -186,7 +190,7 @@ async function loadYear(y, want){
   $('day').min = IDX[inst].first; $('day').max = IDX[inst].last;
   let i = want ? days.findIndex(x => x >= want) : days.length - 1;
   if(!want){ while(i > 0 && !DATA.days[days[i]].ev.length) i--; }
-  calib(); buildChart(); go(i < 0 ? 0 : i);
+  calib(); buildChart(); dirTally(); go(i < 0 ? 0 : i);
 }
 
 function go(i, scroll = true){
@@ -274,9 +278,34 @@ function buildChart(){
 function markText(e){
   const m = $('labs').value, P = x => x == null ? '–' : Math.round(x*100);
   const big = P(e.big), way = e.kind === 'level' ? `T${P(e.p[0])} R${P(e.p[1])}` : e.kind === 'open' ? `X${P(e.p[0])} J${P(e.p[1])}` : `${e.kind === 'gap' ? 'C' : 'B'}${P(e.p[0])} R${P(e.p[1])}`;
-  return m === 'big' ? `${big}%` : m === 'way' ? way : m === 'both' ? `${way} · ${big}%` : '';
+  const t = m === 'big' ? `${big}%` : m === 'way' ? way : m === 'both' ? `${way} · ${big}%` : '';
+  if(!showDir) return t;
+  const c = dirCall(e); if(!c) return t;
+  const res = c.hit == null ? '·' : c.hit ? '✓' : '✗';
+  return `${c.dir > 0 ? '▲' : '▼'}${Math.round(c.conf*100)}${res}` + (t ? ' ' + t : '');
+}
+
+// Engine direction: whichever of carry-on (through / breakout / crosses) and turn-back (rejected / reversion / rejects) the
+// vol-layer odds favour. side > 0 = price arriving going up, so carry-on = up. conf = that outcome's share of the two.
+// hit: did price resolve that way (null = neither, or not resolved). Same for the normal-only odds (p0), for comparison.
+const CONT = ['through','breakout','crosses'], REV = ['rejected','reversion','rejects','reverses'];
+function dirCall(e, base){
+  const p = base ? e.p0 : e.p; if(!p || p[0] == null || p[1] == null || !e.side) return null;
+  const cont = p[0] >= p[1], dir = cont ? e.side : -e.side, conf = Math.max(p[0], p[1]) / (p[0] + p[1] || 1);
+  const o = e.out, hit = CONT.includes(o) ? cont : REV.includes(o) ? !cont : null;
+  return {dir, cont, conf, hit};
+}
+function dirTally(){
+  const el = $('dirTally'); if(!el) return;
+  if(!showDir || !DATA){ el.style.display = 'none'; return; }
+  const ev = Object.values(DATA.days).flatMap(d => d.ev.filter(evOn));
+  const t = base => { let n = 0, h = 0, nn = 0; for(const e of ev){ const c = dirCall(e, base); if(!c) continue; nn++; if(c.hit == null) continue; n++; if(c.hit) h++; } return {n, h, nn}; };
+  const a = t(false), b = t(true), agree = ev.filter(e => { const x = dirCall(e), y = dirCall(e, true); return x && y && x.dir !== y.dir; }).length;
+  el.style.display = '';
+  el.innerHTML = `<b>Engine direction, ${inst} ${DATA.year}:</b> of ${a.nn} touches, ${a.n} resolved one way or the other; the engine's side was right <b>${a.n ? Math.round(a.h/a.n*100) : '–'}%</b> of those (${a.h}/${a.n}). Normal odds alone (forecast + time, no vol layers): <b>${b.n ? Math.round(b.h/b.n*100) : '–'}%</b>. The vol layers changed the side on ${agree} touches. ▲/▼ = side, number = how strongly the odds lean (50 = no lean), ✓/✗ = right/wrong, · = neither within 4 h. <span class="mut">Exploratory: across 2020-10 to 2026-12 which-way is at normal odds except ~+1% at Proj H/L on gold and EURUSD. Not a trading signal.</span>`;
 }
 function setMarks(){
+  dirTally();
   if(!CS) return;
   CS.setMarkers(MARK.map(m => { const e = m.e, gap = e.kind === 'gap', t = markText(e);
     if(e.kind === 'open' || (e.kind === 'level' && e.line === 'open')) return { time: m.time, position: e.side > 0 ? 'aboveBar' : 'belowBar', shape: 'square', color: css('--loc'), size: 0.8, text: t };
@@ -322,6 +351,7 @@ function show(D, k){
   $('odds').innerHTML = `<h3>${head}</h3>
     <div class="note" style="margin:0 0 6px">Next 4 hours. Bar = with C.OG's vol layers${e.kind!=='gap' ? ' + touch pattern' : ''}; tick = normal (forecast + time only); right = change in points.</div>
     ${orow(bo, e.p[0], e.p0[0], css('--good'))}${orow(rv, e.p[1], e.p0[1], css('--bad'))}${orow('Neither', e.p[2], e.p0[2], css('--text3'))}
+    ${showDir && dirCall(e) ? (() => { const c = dirCall(e), c0 = dirCall(e, true); return `<div class="p" style="margin-top:6px"><b>Engine direction:</b> ${c.dir > 0 ? '▲ up' : '▼ down'} (${c.cont ? bo.toLowerCase() : rv.toLowerCase()}, lean ${Math.round(c.conf*100)}%)${c0 ? ` · normal odds alone: ${c0.dir > 0 ? '▲ up' : '▼ down'} (${Math.round(c0.conf*100)}%)` : ''} · ${c.hit == null ? 'resolved neither way' : c.hit ? '<b class="up">right</b>' : '<b class="dn">wrong</b>'}</div>`; })() : ''}
     <div class="note" style="margin:8px 0 4px">Big move in the next hour (vol expansion)</div>
     ${e.big==null ? '<div class="mut">–</div>' : orow('Big move', e.big, e.big0, css('--warn'))}
     ${op ? '' : `<div class="note" style="margin-top:8px">Vol percentile now: ${vol} · gap ${e.gap==null?'–':Math.round(e.gap*100)}</div>`}
