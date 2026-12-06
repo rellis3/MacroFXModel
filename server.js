@@ -22617,15 +22617,6 @@ _coreCompareFns['event-calendar'] = async () => {
 };
 app.get('/api/core/event-calendar', _coreStoreRoute(_coreEventCalendarStore));
 app.get('/api/core/compare/event-calendar', _coreCompareRoute('event-calendar'));
-// CORE BRAIN L3 release-outcomes (js/core/releaseOutcomes.js): the two stores that measure the move after a print, side by side, read only (no OANDA
-// pull, no backfill, no write). Compare = the same release's +30 minute move on the headline instrument in both (direction and implied price).
-async function _coreReleaseOutcomesStore() { const RO = await import('./js/core/releaseOutcomes.js'); const [log, days] = await Promise.all([RO.readLog(kv, { kvSafe: true }), RO.readSnapDays(kv, { kvSafe: true })]); return RO.coreStore({ log, days }, Date.now()); }
-_coreCompareFns['release-outcomes'] = async () => {
-  const RO = await import('./js/core/releaseOutcomes.js'), core = await _coreReleaseOutcomesStore();
-  return { cmp: RO.compare(core, Date.now()), core, inputs: { both: core.data?.both ?? 0 } };
-};
-app.get('/api/core/release-outcomes', _coreStoreRoute(_coreReleaseOutcomesStore));
-app.get('/api/core/compare/release-outcomes', _coreCompareRoute('release-outcomes'));
 // CORE BRAIN L1 session-refs (js/core/sessionRefs.js): each named session reference as its live readers compute it, from one M1 pull per instrument
 // (plus the digest's own Asia 00-06 pull and the D1 bars), cached 5 minutes. Compare = /api/asia-today and /api/market-live.
 let _coreSrCache = { at: 0, body: null };
@@ -22657,7 +22648,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'release-outcomes': _coreReleaseOutcomesStore, 'session-refs': _coreSessionRefsStore });
+  'session-refs': _coreSessionRefsStore });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
 app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
 // the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.

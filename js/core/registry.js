@@ -218,15 +218,6 @@ export const DATASETS = {
     findings: ['2026-12-04 map of the live code: about 7 Asia definitions, 4 London opens, 9+ day-open copies and 4 prior-day definitions live at once; three modules call the 00:00 London open the London open (levelReach, tradePlanRoutes, srZones). The dataset holds each definition by name; readers switch only to the one they already use.',
       '2026-12-04 fixed on the way: the vol-level alerts took the session high/low from 150 M5 bars (~12.5h), dropping early Asia after ~12:30 London; now 300 bars (25h).'],
   },
-  'release-outcomes': {
-    layer: 3, status: 'shadow', name: 'Release outcomes (the move after each high-impact print)', since: '2026-12-04',
-    module: 'js/core/releaseOutcomes.js', routes: { core: '/api/core/release-outcomes', compare: '/api/core/compare/release-outcomes' },
-    shape: 'data: { days, n, both, reactionsOnly, outcomesOnly, rows[{ key, country, event, ms, at, reaction { source, family, ccy, surprise, markets[{ id, inst, unit, m30, m240, label30 }] }, outcome { kind, actual, estimate, instrument, side, moved { move, unit, dir, ratio, ordinary }, claimHeld, sizeWord }, pair { instrument, pct, move, unit, impliedPrice } }] }',
-    builtOn: 'KV release_reaction_log_v1 (server.js _rrxTick: OANDA M1 mid, %, +30 / +240 min, several markets) and KV daily_snapshot_v1 days[].newsOutcomes (server.js _computeNewsOutcomes: OANDA M5 mid, pips, +30 min, headline instrument); read only, values unchanged',
-    oldWays: ['/api/release-reactions (the reaction log)', '/api/news-outcome (today.html news outcomes, the snapshot rows)'],
-    readers: [],
-    findings: ['2026-12-05 SIZE GAP CLOSED: both stores checked against the raw M1 bars (local cache) on the 6 releases to 2 Dec: % to 3 decimals and pips to the whole pip, every one exact (USDCAD 11-06 bars 0.329% / 46.3 pips, stored 0.329% / 46; EURUSD -0.176% / -19.7, stored -0.176% / -20; USDCAD 11-30 -0.044% / -6.3, stored -0.044% / -6). The implied-spot spread was the check itself: whole pips over a 2-3 significant-figure % (0.044% is +/-1.1%). Both stores measure the same move; no reader yet, so it stays shadow.', '2026-12-04 (production): 41 releases in 30 days, 15 measured by both stores; direction 15 of 15 the same. Size not judged (whole pips, no spot held): the implied spot level spreads EURUSD 1.06 to 1.14 and USDCAD 1.36 to 1.46, wider than pip rounding explains on the 20-65 pip moves, so the two bar sets may differ by a few pips on some prints; to check against the bars. 26 releases only in news outcomes (one headline instrument per country, every high-impact print); 0 only in the reaction log.'],
-  },
   'macro-series': {
     layer: 1, status: 'adopted', name: 'Macro market series (FRED history cache)', since: '2026-12-04',
     module: 'js/core/macroSeries.js', routes: { core: '/api/core/macro-series' },

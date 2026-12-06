@@ -1,7 +1,7 @@
 // node js/yield2y.test.mjs — the 2y yield parsers (js/yield2y.js), on snippets of each source's real format (2026-11-16),
 // and the 5-business-day change the bias engine's policy fallback reads.
 import assert from 'node:assert/strict';
-import { parseEcbCsv, parseIadbCsv, parseMofCsv, parseSnbRendoeid, parseValetJson, parseRbaF2, parseFredGraphCsv, parseRbnzRows, yieldWeekChange, buildYield2yPayload, parseGlcSpotRows, pickGlcSpotSheet, fetchUk2y, storedSeries, SOURCES } from './yield2y.js';
+import { parseEcbCsv, parseIadbCsv, parseMofCsv, parseSnbRendoeid, parseValetJson, parseRbaF2, parseFredGraphCsv, yieldWeekChange, buildYield2yPayload, parseGlcSpotRows, pickGlcSpotSheet, fetchUk2y, storedSeries, SOURCES } from './yield2y.js';
 
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('  ok ', name); };
 
@@ -25,10 +25,6 @@ await ok('RBA F2: the FCMYGBAG2D column after the Series ID row', () => {
   assert.deepEqual(parseRbaF2(t), [{ date: '2026-11-10', value: 4.744 }, { date: '2026-11-11', value: 4.808 }]);
 });
 await ok('FRED fredgraph.csv: blanks skipped', () => assert.deepEqual(parseFredGraphCsv('observation_date,DGS2\n2026-11-10,4.73\n2026-11-11,\n2026-11-12,4.86\n'), [{ date: '2026-11-10', value: 4.73 }, { date: '2026-11-12', value: 4.86 }]));
-await ok('RBNZ rows: the 2 year government bond column, Excel serial dates', () => {
-  const rows = [['Series', 'Bank bill 90 days', 'Govt bond 1 year', 'Govt bond 2 year', 'Swap 2 year'], ['Unit', '%', '%', '%', '%'], ['Series Id', 'a', 'b', 'c', 'd'], [], [46336, 3.1, 3.2, 3.4, 3.6], [46337, 3.1, 3.2, 3.45, 3.6]];
-  assert.deepEqual(parseRbnzRows(rows), [{ date: '2026-11-10', value: 3.4 }, { date: '2026-11-11', value: 3.45 }]);
-});
 await ok('week change: last 5 business days before the issue date, in bp; too short or gappy -> a reason', () => {
   const pts = ['2026-11-04', '2026-11-05', '2026-11-06', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13'].map((date, i) => ({ date, value: 4.5 + i * 0.02 }));
   const w = yieldWeekChange(pts, '2026-11-13');   // the 13th is the issue day: not used

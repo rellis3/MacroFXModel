@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { planBroadcast, openerLine, heroFig, dateWords, BUILTIN, SEGMENTS, GUIDE_TEXT, countWord } from './broadcastCore.js';
 import { tuneHeadline, sizeVerb } from './broadcastHeadline.js';
 import { biasDayText, curveText, closeAge } from './broadcastPanels.js';
-import { buildLanes, ratePathsScript, saneRungs, SANE_BP } from './ratePathsCore.js';
+import { lanesFromCore, ratePathsScript, saneRungs, SANE_BP } from './ratePathsCore.js';
 import { holoModel, fxgridScript, scriptWindow } from './fxHoloCore.js';
 import { boardSummary, topMovers } from './jarvisCandles.js';
 import { pillarScript } from './gammaHoloCore.js';
@@ -104,14 +104,14 @@ test('6. rate paths: the Fed\'s 75bp of hikes is the strip itself; the sanity gu
   const meetings = [['2026-12-09', 3.88, 4.1266, 24.66], ['2027-01-27', 4.1266, 4.308, 18.14], ['2027-03-17', 4.29, 4.4671, 17.71], ['2027-04-28', 4.4671, 4.21, -25.71], ['2027-06-09', 4.515, 4.6007, 8.57],
     ['2027-07-28', 4.6007, 4.5417, -5.9], ['2027-09-15', 4.605, 4.605, 0], ['2027-10-27', 4.605, 4.605, 0]].map(([meeting, rBefore, rAfter, moveBp]) => ({ meeting, rBefore, rAfter, moveBp, probPct: moveBp * 4 }));
   const now = Date.parse('2026-11-27T21:00:00Z');
-  const m = buildLanes({ cbx: { policy: { USD: { rate: 3.875 } }, banks: {} }, fed: { zq: { meetings } }, now });
+  // the core store's Fed meetings (cumBp from the 3.875 policy rate), as Jarvis draws them (lanesFromCore; the old ZQ builder was removed 2026-12-06)
+  const core = { USD: { status: 'priced', policy: 3.875, source: { label: '30-day fed funds (ZQ, CBOT)' },
+    meetings: meetings.map(r => ({ date: r.meeting, stepBp: r.moveBp, cumBp: Math.round((r.rAfter - 3.875) * 1000) / 10, prob: Math.min(1, Math.abs(r.moveBp) / 25), w1Bp: 0 })) } };
+  const m = lanesFromCore(core, { now });
   const fed = m.lanes.find(l => l.ccy === 'USD');
-  assert.equal(fed.totalBp, 72.5, 'ZQV7 4.605 against the 3.88 November average: hikes priced, no sign flip, no expired rung');
+  assert.equal(fed.totalBp, 73, 'ZQV7 4.605 against the 3.875 policy rate: hikes priced, no sign flip');
   assert.match(ratePathsScript(m), /the most tightening for the Fed, about 75 basis points of hikes/);
   assert.deepEqual(m.dropped, []);
-  // a bad print far from the rate is dropped with every meeting after it, and logged
-  const bad = buildLanes({ cbx: { policy: { USD: { rate: 3.875 } }, banks: {} }, fed: { zq: { meetings: meetings.map((r, i) => (i === 4 ? { ...r, rAfter: 95.4 } : r)) } }, now });
-  assert.equal(bad.lanes[0].meetings.length, 4); assert.equal(bad.dropped.length, 4); assert.match(bad.dropped[0].why, /past \+-150bp/);
   // a strip: an expired monthly rung (two months back), a three-month contract past its period, a price read as a rate
   const s1 = saneRungs({ kind: '1m', rungs: [{ month: '202609', local: 'ZQU6', rate: 5.9 }, { month: '202610', local: 'ZQV6', rate: 3.9 }, { month: '202611', local: 'ZQX6', rate: 3.877 }, { month: '202612', local: 'ZQZ6', rate: 95.9 }] }, 3.875, now);
   assert.deepEqual(s1.bank.rungs.map(r => r.local), ['ZQV6', 'ZQX6'], 'last month stays: it anchors the next meeting');
