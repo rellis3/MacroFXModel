@@ -2512,7 +2512,7 @@ which is exactly where L1 faded. Implied vol becomes an input to the expected-ch
 **C.OG list after §29-§30.** Answered: M1-M8 and his whole 3 Dec checklist. Open only: the 9 questions to him (§9) and
 "positive returns without a direction" (configuration stage).
 
-## 31. Brief: second round on pre-positioning (P2) and the second derivative (D2) (written 2026-12-06, waiting for owner go)
+## 31. Brief: second round on pre-positioning (P2) and the second derivative (D2) (written 2026-12-06; owner go 2026-12-06: "document what we did first and the new tests in the page and then run it all")
 
 Owner, 2026-12-06: "How can we do more tests to try the pre positioning and the 2nd derivative." A null is not dead (house rule):
 each test below goes after a specific reason the first round may have missed.

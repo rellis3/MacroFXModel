@@ -92,6 +92,7 @@
       <div class="step"><b>2. Pre-positioning: how early the vol signals fire before the big move (B2)</b><span class="chip c-fail">fails: only an NQ lead (+1.4 pp, 40 min)</span></div>
       <div class="step"><b>3. His residual rule: US index calm-day fix (R3)</b><span class="chip c-fail">fail: no layer</span></div>
       <div class="step"><b>4b. Today's error updates the lines (FE1) / jump split (J1) / second derivative (M4b) / implied vol (IV1)</b><span class="chip c-done">done: FE1 + IV1 pass, J1 NQ only, M4b fail</span></div>
+      <div class="step"><b>Round 2: pre-positioning (P2) and the second derivative (D2)</b><span class="chip c-wait">running</span></div>
       <div class="step"><b>4. Weekly data refresh so the forward checks fill</b><span class="chip c-wait">tool</span></div>
       <div class="step"><b>Owner: fresh NT8 export for 10 futures (stop 19 Nov)</b><span class="chip c-wait">owner</span></div>
       <div class="step"><b>Parked: dealer gamma (not from C.OG), NQ momentum (direction), earn-from-size trade (after 1&ndash;3)</b><span class="chip c-fail">parked</span></div>
@@ -386,6 +387,31 @@
     <div class="p"><b>G1, dealer gamma for NQ.</b> Point in time, but thin (GEX to 20 Aug 2026, only 38 calm short-gamma days). The layer is worse where it acts: underpowered.</div>
     <div class="p"><b>I1, momentum into the close</b> (direction layer, net of spread). FX: real but smaller than the spread (52% in the day's direction, +0.4 to +0.7 bp, spread 1.3 bp). Gold: nothing. <b>NQ on high-vol days:</b> 54% in the day's direction; the walk-forward layer makes +1.9 bp net per trade (range &minus;0.4 to +4.3), 8 of 13 blocks positive. A candidate for the forward check from 4 Dec, not a result.</div>
     <div class="p">All layers default off. Book &sect;27 outcomes. <a href="vol-line-odds.html">Replay page &rarr;</a></div>
+  </div>
+
+  <div class="card" id="round2" style="border-color:var(--blue)">
+    <h2>Round 2: pre-positioning and the second derivative <span class="chip c-wait">brief 6 Dec &middot; running</span></h2>
+    <div class="p"><b>Why a second round.</b> Both points came back negative the first time, but a null isn't dead: each first test made choices that could hide a real effect. Round 2 goes after each of those choices. Rules are fixed before the run (book &sect;31).</div>
+    <div class="four">
+      <div class="part"><div class="k">Pre-positioning: what we did (B2)</div><div class="p">Started from every big 1-hour <i>net</i> move and looked back: did a vol event, a build-up or a high expected change fire first, more often than at the same minute on other days? Result: no, except NQ's vol event (+1.4 pp, about 40 min early).</div></div>
+      <div class="part"><div class="k">Why it may have missed</div><div class="p">C.OG says "breakouts <i>or</i> mean reversion", a burst of vol, which can be a big swing with little net move. We scored one-off firings, but pre-positioning is a raised <i>chance</i>. We only looked for vol already widening; the classic setup is <b>compression</b> first. We looked one hour ahead only. And each market on its own.</div></div>
+      <div class="part"><div class="k">Second derivative: what we did (A3, M4b)</div><div class="p">Took the change of the change of vol (and of expected change in vol), and asked if it adds to forecasting the next hour's vol. Result: helps only at one lag on two pairs; the answer flips with the lag.</div></div>
+      <div class="part"><div class="k">Why it may have failed</div><div class="p">A double difference of a noisy series multiplies the noise. It was tested as a straight line, but may only matter at extremes. It was asked the wrong question: his wording fits <b>turning points</b> (is the burst about to peak?). And realised vol is jumpy; implied vol is much smoother.</div></div>
+    </div>
+    <div class="tw" style="margin-top:8px"><table>
+      <thead><tr><th>Test</th><th>What it asks</th><th>Passes if</th></tr></thead>
+      <tbody>
+        <tr><td>P2a vol-burst target</td><td class="wrapc">Re-score the B2 signals on bursts of vol (next hour's variance in its top tenth for that time of day), not net moves</td><td class="wrapc" rowspan="4">Beats the control with the interval clear of 0, in both halves, on 2 of the 4 core markets; P2b/P2c must also hold 15 min / 1 session before the burst (a real lead, not the move itself)</td></tr>
+        <tr><td>P2b chance of a burst</td><td class="wrapc">Probability a burst starts in the next 30 / 60 / 120 min: time of day + releases ahead, then + vol state, compression, build-up, expected change</td></tr>
+        <tr><td>P2c days ahead</td><td class="wrapc">Chance of a top-10% range day in the next 1 / 3 / 5 sessions from compression, the implied-vol premium and his ATR regime</td></tr>
+        <tr><td>P2d cross-market</td><td class="wrapc">Does a vol event in SPX500 / NQ / USDJPY / GOLD lead a burst in the others within an hour?</td></tr>
+        <tr><td>D2a smooth curvature</td><td class="wrapc">Speed and curvature estimated together (Kalman / Savitzky-Golay), not double differences; does it add to expected change?</td><td class="wrapc" rowspan="4">Gain in &ge; 80% of blocks on 3 of the 4 core markets, same sign at all three lags (15 / 30 / 60 min); D2d: &ge; 70% of blocks on 2 of NQ / GOLD / EURUSD</td></tr>
+        <tr><td>D2b extremes</td><td class="wrapc">Only sharp speeding-up or slowing-down (top / bottom tenth) as flags</td></tr>
+        <tr><td>D2c turning points</td><td class="wrapc">Does curvature tell that vol is about to peak in the next 30 / 60 min, and how long a vol event lasts?</td></tr>
+        <tr><td>D2d implied-vol curvature</td><td class="wrapc">Speed and curvature of VXN / GVZ / VIX (daily, since 2009) against the next 1-5 days of realised vol, on top of L1 + implied level</td></tr>
+      </tbody></table></div>
+    <div class="p" style="margin-top:6px"><b>What each outcome leads to.</b> A pre-positioning pass becomes a layer with a known lead time, then a forward check. A second-derivative pass becomes a "vol is peaking" flag (exits, standing aside) or an input to expected change. If everything fails, both points close with every angle tried.</div>
+    <div class="p" id="round2res"><i>Results will appear here.</i></div>
   </div>
 
   <div class="card" id="five" style="border-color:var(--blue)">

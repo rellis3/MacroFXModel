@@ -2260,7 +2260,7 @@
   {
    "id": "vts-p2",
    "programme": "Vol term structure",
-   "column": "brief",
+   "column": "running",
    "verdict": "",
    "title": "Pre-positioning, round 2 (P2): expansion target, hazard model, compression, days ahead, cross-market",
    "theory": "C.OG 29 Nov (M7 / M4)",
@@ -2268,7 +2268,7 @@
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
    "outcome": "-",
-   "next": "Brief in book §31: waiting for the owner's go.",
+   "next": "Running (owner go 2026-12-06).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2279,13 +2279,17 @@
     [
      "2026-12-06",
      "Owner asked for more tests; brief written."
+    ],
+    [
+     "2026-12-06",
+     "Owner go: documented on the page, run started."
     ]
    ]
   },
   {
    "id": "vts-d2",
    "programme": "Vol term structure",
-   "column": "brief",
+   "column": "running",
    "verdict": "",
    "title": "Second derivative, round 2 (D2): smooth curvature, extremes, turning points, implied-vol curvature",
    "theory": "C.OG 29 Nov (M7 / M4)",
@@ -2293,7 +2297,7 @@
    "objective": "Retry a C.OG point from new angles (null is not dead)",
    "steps": [],
    "outcome": "-",
-   "next": "Brief in book §31: waiting for the owner's go.",
+   "next": "Running (owner go 2026-12-06).",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
    ],
@@ -2304,6 +2308,10 @@
     [
      "2026-12-06",
      "Owner asked for more tests; brief written."
+    ],
+    [
+     "2026-12-06",
+     "Owner go: documented on the page, run started."
     ]
    ]
   }
