@@ -67,3 +67,8 @@ Re-fitting thresholds, other drivers, combinations (Test 2), any date after 2019
 ## Amendments
 
 (none)
+
+## RESULTS — run 2026-12-06
+
+See `analysis/output/risk-reversal-confirm/RESULTS.md`. None holds on 2005-19 (all UNDERPOWERED, no gates passed);
+2008 breaks the reversal (−0.8 at 40d). None enters Test 2.

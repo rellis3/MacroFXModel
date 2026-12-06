@@ -45,3 +45,8 @@ re-running banked work.
 - Engine 2: 12m and 12-1 momentum about 0 at 5-40d; 1-month momentum reverses (underpowered); carry 40d underpowered.
 - Engines 5/6: risk-off month → risk-ON FX for 2-8 weeks. VIX 20d rise → risk-on, 40d: VALIDATED by a hair, fragile;
   S&P 20d fall → risk-on 10/40d: CONTEXT. Next: 2005-19 confirm, then Test 2.
+
+## Update 2026-12-06 — `risk-reversal-confirm` done
+
+The risk-off-month → risk-on reversal and the 5-day VIX continuation do NOT hold on 2005-19 (2008 −0.8). They are
+2023-26-only and stay out of Test 2 as validated inputs.

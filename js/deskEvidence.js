@@ -5633,7 +5633,14 @@ export const DESK_EVIDENCE = [
     claim: "After the S&P has fallen over 20 days (abs z >= 1.0), taking the risk-ON FX side and holding 10 or 40 sessions makes money after costs (2023-26)",
     result: "CONTEXT: 40 sessions +0.219 [+0.037, +0.439] p 0.009; 10 sessions +0.139 [+0.006, +0.313] p 0.022; all 5 gates, fail Holm over 49. Credit and VIX level at 40d point the same way (CIs touch 0).",
     use: "Note only; goes into the 2005-19 confirm with the VIX cell.",
+  },  {
+    id: 'risk-reversal-confirm', domain: 'macro', verdict: 'underpowered', date: '2026-12-06', doc: 'forge/RISK_REVERSAL_CONFIRM_PREREG.md', also: ['analysis/output/risk-reversal-confirm/RESULTS.md', 'analysis/output/swing-engine-gap-test/RESULTS.md'],
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'EURGBP', 'EURJPY', 'EURAUD', 'EURCAD', 'GBPJPY', 'GBPAUD', 'GBPCAD', 'AUDJPY', 'CADJPY', 'AUDCAD'],
+    claim: "The frozen 2023-26 risk rules hold on 2005-2019: VIX 20-day rise -> risk-on 40 sessions; S&P 20-day fall -> risk-on 10 and 40 sessions; VIX 5-day rise -> risk-off 5 sessions",
+    result: "UNDERPOWERED, none holds: VIX20-h40 -0.050 [-0.226, +0.085], SPX20-h40 -0.012 [-0.155, +0.114], SPX20-h10 +0.028 [-0.054, +0.108], VIX-d5-h5 +0.016 [-0.050, +0.087]; no gate set passed. 2008 -0.82 / -0.79 at 40d (a risk-off month followed by a worse one), 2011 -0.37. Post-2012 half points the 2023-26 way (descriptive).",
+    use: "The risk-off -> risk-on reversal is a 2023-26-only effect: not a swing input, not shadow. Do not read swing-engine-gap-test-VIX20-h40 without this entry.",
   },
+
 
 ];
 
@@ -5708,6 +5715,7 @@ const POWER = {
   'swing-engine-gap-test': { n: 'about 900 OOS days (2023-01 to 2026-08), 5-15 pairs per input, blocks of max(20, h), 49 cells', note: 'MDE 0.07-0.29 vs bar 0.05: underpowered by design at h >= 10' },
   'swing-engine-gap-test-VIX20-h40': { n: '103 OOS days, 1,442 calls, 40-day blocks (few separate episodes)', note: 'MDE 0.21 vs bar 0.05; passes Holm by 0.00002' },
   'swing-engine-gap-test-SPX20': { n: '40d: ~300 OOS days, 33% of pair-days active', note: 'MDE 0.22-0.29' },
+  'risk-reversal-confirm': { n: '2005-07 to 2019-12, 504-1,333 active days per cell, blocks of max(20, h)', note: 'MDE 0.10-0.22 vs bar 0.05' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },
