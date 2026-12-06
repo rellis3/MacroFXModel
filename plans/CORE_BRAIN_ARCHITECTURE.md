@@ -22,14 +22,15 @@ Every outside fetch goes through one of these. A new reader uses the service; it
 |---|---|---|---|
 | `pull.js` | (the one download routine under every service) | shares identical requests in flight; caches only where asked; error carries `.status` | unit tests |
 | `oanda.js` | OANDA candles, pricing, order/position books, instruments | about 60 server.js sites and 15 modules | 7 price and 6 bias routes byte-identical; 240 pulls, 0 failed |
-| `officialStats.js` | MoF Japan, Bundesbank, BoE IADB, BoC Valet, RBA, ECB, SNB, RBNZ (Riksbank and Norges allowed) | yieldFeeds, intlYields, yield2y, flowChainSources, paperBoardsRoutes, macroCapture, boeSeries, marketHistory, server.js | 9 of 9 yield and rate routes identical; old vs new code 20 of 20 identical. MoF history file: one pull per 6 h instead of 8 |
+| `officialStats.js` | MoF Japan, Bundesbank, BoE IADB and curve zips, BoC Valet, RBA, ECB, SNB, RBNZ, Riksbank, Norges | yieldFeeds, intlYields, yield2y, flowChainSources, paperBoardsRoutes, macroCapture (incl. Riksbank, Norges), boeSeries, marketHistory, g10FreeCapture, boePath (Bank Rate), server.js | 9 of 9 yield and rate routes identical; old vs new code 20 of 20 identical, batch 1 (6 Dec) 9 of 9. MoF history file: one pull per 6 h instead of 8 |
 | `calendarSources.js` | ForexFactory week file, Nasdaq economic and earnings lists, Finnhub economic and earnings | econCalendar.js and 9 server.js sites | calendar-feed, earnings-ahead and earnings-reported identical; the other two differ only by a newly published forecast |
 | `yahoo.js` | Yahoo chart API | 13 readers in 9 files | old vs new identical; stress-shadow and yield-shape-regime identical |
 | `fred.js` | FRED API and fredgraph CSV | every server and module FRED read | 11 routes identical (4 Dec); the last 3 direct calls moved 5 Dec |
 
 Still on their own fetch, on purpose:
 - `_worker.js`: the Signal Copier's `/api/quote` path. Never touched.
-- The BoE curve zip files: a conditional download.
+- The BoE curve zip files where the read is conditional or a range request (yield2y, boePath), and the BoE MPC dates page.
+- `scripts/residual-fx8-carry-forward/record_carry.py`: Python run by the server, reads FRED itself.
 - The Yahoo crumb endpoints and the news RSS feeds.
 - Each central bank's statement and speech fetcher: one per bank, as designed.
 - Treasury, CFTC, BIS, NY Fed and TGA: hosts are shared but every reader asks a different question, so no data is pulled twice.

@@ -22,6 +22,7 @@
  * on fixtures cut from the real responses (js/g10FreeCapture.test.mjs), so the tests need no network.
  */
 import { splitCsv } from './macroCapture.js';
+import { statFetch, URLS } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 
 const T = (ms = 40_000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
@@ -198,14 +199,11 @@ export const BOE_IADB = {
 };
 const BOE_FROM = { g10_yields: '1970-01-01', overnight: '2018-01-01', boe: '1990-01-01' };
 
-const GLC_BASE = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves';
-export const GLC_LATEST = `${GLC_BASE}/latest-yield-curve-data.zip`;
+export const GLC_LATEST = URLS.boeCurveZip('latest-yield-curve-data');
 /** The full histories (each 12-40 MB of zipped spreadsheets, about 15 s and 270 MB of memory each): the deep first fill only. */
-export const GLC_HISTORY = ['glcnominalddata', 'glcrealddata', 'glcinflationddata', 'oisddata'].map(f => `${GLC_BASE}/${f}.zip`);
+export const GLC_HISTORY = ['glcnominalddata', 'glcrealddata', 'glcinflationddata', 'oisddata'].map(f => URLS.boeCurveZip(f));
 export const GLC_TENORS = { NOM: [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40], REAL: [2.5, 3, 5, 7, 10, 15, 20, 25, 30, 40], INF: [2.5, 3, 5, 7, 10, 15, 20, 25, 30, 40], OIS: [0.5, 1, 2, 3, 5] };
 
-const SNB = 'https://data.snb.ch/api/cube';
-const ECB = 'https://data-api.ecb.europa.eu/service/data';
 /** €STR: one query, the series split by DATA_TYPE_EST. */
 export const ESTR_TYPES = { WT: 'ESTR', R25: 'ESTR_P25', R75: 'ESTR_P75', TT: 'ESTR_VOL', NT: 'ESTR_NTRANS', NB: 'ESTR_NBANKS', VL: 'ESTR_VL' };
 export const ECB_SERIES = {
@@ -262,6 +260,16 @@ async function get(fetchImpl, url, kind = 'text', ms, headers = {}) {
   if (kind === 'buffer') { const b = Buffer.from(await r.arrayBuffer()); if (b.length > MAX_BYTES) throw new Error(`too large ${url.slice(0, 90)}`); return b; }
   return r.text();
 }
+// The BoE, SNB and ECB files through the one door (js/core/officialStats.js, core layer 0): the same headers, timeout and error
+// text as get(). The door reads the whole answer, so the size cap is checked on what arrived. A test's fake fetch is passed
+// through and never shared.
+async function stat(fetchImpl, url, kind = 'text', ms = 40_000) {
+  const v = await statFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
+    label: s => `HTTP ${s} ${url.slice(0, 90)}` });
+  const n = Buffer.isBuffer(v) ? v.length : Buffer.byteLength(v);
+  if (n > MAX_BYTES) throw new Error(Buffer.isBuffer(v) ? `too large ${url.slice(0, 90)}` : `too large (${n} bytes) ${url.slice(0, 90)}`);
+  return v;
+}
 
 /** BoE IADB series through server.js's fetcher (fetchBoe('BOE_<code>', from) → [{date, value}]). */
 export async function fetchBoeIadb({ fetchBoe, log = console } = {}) {
@@ -296,7 +304,7 @@ export async function fetchBoeCurves({ fetchImpl = fetch, deep = false, xlsx = n
   let XLSX = xlsx;
   try { XLSX ??= await import('xlsx'); } catch (e) { return { series: out, fail: [`glc: xlsx not loadable (${e.message})`] }; }
   for (const url of [...(deep ? GLC_HISTORY : []), GLC_LATEST]) {
-    try { for (const [id, p] of Object.entries(readGlcZip(await get(fetchImpl, url, 'buffer', 180_000), XLSX))) (out[id] ??= []).push(...p); }
+    try { for (const [id, p] of Object.entries(readGlcZip(await stat(fetchImpl, url, 'buffer', 180_000), XLSX))) (out[id] ??= []).push(...p); }
     catch (e) { fail.push(`glc ${url.split('/').pop()}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] glc: ${fail.join('; ')}`);
@@ -305,10 +313,10 @@ export async function fetchBoeCurves({ fetchImpl = fetch, deep = false, xlsx = n
 
 export async function fetchSnb({ fetchImpl = fetch, deep = false, log = console } = {}) {
   const out = {}, fail = [];
-  try { const y = snbYieldsAt(await get(fetchImpl, `${SNB}/rendoeid/data/csv/en`, 'text', 90_000)); for (const t of [2, 5, 10]) out[`CH_${t}Y`] = y[t]; } catch (e) { fail.push(`snb rendoeid: ${e.message}`); }
-  try { out.SARON = parseSnbCube(await get(fetchImpl, `${SNB}/snbgwdzid/data/csv/en`, 'text', 60_000)).SARON ?? []; } catch (e) { fail.push(`snb saron: ${e.message}`); }
+  try { const y = snbYieldsAt(await stat(fetchImpl, URLS.snb('rendoeid'), 'text', 90_000)); for (const t of [2, 5, 10]) out[`CH_${t}Y`] = y[t]; } catch (e) { fail.push(`snb rendoeid: ${e.message}`); }
+  try { out.SARON = parseSnbCube(await stat(fetchImpl, URLS.snb('snbgwdzid'), 'text', 60_000)).SARON ?? []; } catch (e) { fail.push(`snb saron: ${e.message}`); }
   // The SNB spot curve stopped at 2025-07-31; history only, so pulled on the deep fill.
-  if (deep) try { const c = parseSnbCube(await get(fetchImpl, `${SNB}/rendoblid/data/csv/en`, 'text', 90_000)); for (const t of [1, 2, 5, 10, 20, 30]) out[`CH_SPOT_${t}Y`] = c[t === 10 ? '10J0' : `${t}J`] ?? []; } catch (e) { fail.push(`snb rendoblid: ${e.message}`); }
+  if (deep) try { const c = parseSnbCube(await stat(fetchImpl, URLS.snb('rendoblid'), 'text', 90_000)); for (const t of [1, 2, 5, 10, 20, 30]) out[`CH_SPOT_${t}Y`] = c[t === 10 ? '10J0' : `${t}J`] ?? []; } catch (e) { fail.push(`snb rendoblid: ${e.message}`); }
   if (fail.length) log.warn?.(`[g10-free] snb: ${fail.join('; ')}`);
   return { series: out, fail };
 }
@@ -316,11 +324,11 @@ export async function fetchSnb({ fetchImpl = fetch, deep = false, log = console 
 export async function fetchEcbMoney({ fetchImpl = fetch, log = console } = {}) {
   const out = {}, fail = [];
   try {
-    const by = parseSdmxCsvSeries(await get(fetchImpl, `${ECB}/EST/B.EU000A2X2A25.${Object.keys(ESTR_TYPES).join('+')}?format=csvdata&detail=dataonly`, 'text', 90_000), r => ESTR_TYPES[r.DATA_TYPE_EST] ?? null);
+    const by = parseSdmxCsvSeries(await stat(fetchImpl, URLS.ecb(`EST/B.EU000A2X2A25.${Object.keys(ESTR_TYPES).join('+')}`, 'detail=dataonly'), 'text', 90_000), r => ESTR_TYPES[r.DATA_TYPE_EST] ?? null);
     Object.assign(out, by);
   } catch (e) { fail.push(`ecb estr: ${e.message}`); }
   for (const [id, k] of Object.entries(ECB_SERIES)) {
-    try { out[id] = parseSdmxCsvSeries(await get(fetchImpl, `${ECB}/${k}?format=csvdata&detail=dataonly`, 'text', 60_000), () => 'x').x ?? []; }
+    try { out[id] = parseSdmxCsvSeries(await stat(fetchImpl, URLS.ecb(k, 'detail=dataonly'), 'text', 60_000), () => 'x').x ?? []; }
     catch (e) { fail.push(`ecb ${id}: ${e.message}`); }
   }
   if (fail.length) log.warn?.(`[g10-free] ecb: ${fail.join('; ')}`);

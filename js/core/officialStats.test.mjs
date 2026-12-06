@@ -14,6 +14,11 @@ await ok('URLs are the exact addresses the readers built', () => {
   assert.equal(URLS.valet('M.BCPI'), 'https://www.bankofcanada.ca/valet/observations/M.BCPI/json');
   assert.equal(URLS.rba('f2'), 'https://www.rba.gov.au/statistics/tables/csv/f2-data.csv');
   assert.equal(URLS.ecb('YC/X', 'startPeriod=2020-01-01'), 'https://data-api.ecb.europa.eu/service/data/YC/X?format=csvdata&startPeriod=2020-01-01');
+  assert.equal(URLS.ecbJson('YC/X'), 'https://data-api.ecb.europa.eu/service/data/YC/X?format=jsondata');
+  assert.equal(URLS.snb('rendoeid'), 'https://data.snb.ch/api/cube/rendoeid/data/csv/en');
+  assert.equal(URLS.boeCurveZip('oisddata'), 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oisddata.zip');
+  assert.equal(URLS.riksbank('SEGVB2YC', '2000-01-01'), 'https://api.riksbank.se/swea/v1/Observations/SEGVB2YC/2000-01-01');
+  assert.equal(URLS.norges('10Y', '2000-01-01'), 'https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.10Y.GBON?format=csv&startPeriod=2000-01-01');
   assert.equal(boeDate('01/Sep/2026'), '01/Sep/2026');
   assert.equal(boeDate(new Date('2026-09-17T00:00:00Z')), '17/Sep/2026');
 });

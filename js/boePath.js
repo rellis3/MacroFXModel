@@ -15,6 +15,8 @@
 // 25bp it says "more than one step priced" instead. Because the Bank's curve is smoothed, one meeting's size blurs into its neighbours: read the running level
 // before the single step. This is what is PRICED, not a forecast, and a 25bp step is the Bank's habit, not a rule.
 
+import { statFetch } from './core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
+
 export const BOE_ZIP_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip';
 export const BOE_ARCHIVE_URL = 'https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oisddata.zip';
 export const BOE_MPC_URL = 'https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates';
@@ -280,10 +282,10 @@ export async function fetchArchiveSince(sinceISO, { fetchImpl = fetch, loadXlsx,
   return { months: parsed.months, snaps: parsed.snaps.filter(s => s.d >= sinceISO), bytes: got.bytesFetched };
 }
 
+// Bank Rate from the BoE database through the one door (js/core/officialStats.js): same URL, User-Agent, timeout and error text as get().
 export async function fetchBankRates(fromISO, { fetchImpl = fetch } = {}) {
-  const r = await get(fetchImpl, bankRateCsvUrl(fromISO));
-  if (!r.ok) throw new Error(`BoE database: HTTP ${r.status}`);
-  return parseBankRateCsv(await r.text());
+  return parseBankRateCsv(await statFetch(bankRateCsvUrl(fromISO), { headers: { 'User-Agent': UA }, timeoutMs: 45_000, label: 'BoE database: HTTP',
+    fetchImpl: fetchImpl === fetch ? undefined : fetchImpl }));
 }
 
 /** The MPC dates from the Bank's page, or throws; the caller falls back to MPC_DATES. */

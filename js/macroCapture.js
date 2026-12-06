@@ -164,7 +164,7 @@ async function get(fetchImpl, url, kind = 'text', ms) {
   if (!r.ok) throw new Error(`HTTP ${r.status} ${url.slice(0, 80)}`);
   return kind === 'json' ? r.json() : r.text();
 }
-// The official statistics sources (BoC, RBA, ECB, MoF) through the one door (js/core/officialStats.js, core layer 0): same headers,
+// The official statistics sources (BoC, RBA, Riksbank, Norges Bank, ECB, MoF) through the one door (js/core/officialStats.js, core layer 0): same headers,
 // timeout and error text as get(); a test's fake fetch is passed through and never shared.
 const stat = (fetchImpl, url, kind = 'text', ms = 40_000) => statFetch(url, { as: kind, timeoutMs: ms, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl,
   label: s => `HTTP ${s} ${url.slice(0, 80)}` });
@@ -176,10 +176,10 @@ export async function fetchG10Yields({ fetchImpl = fetch, from = '2000-01-01', f
   await step('boc', async () => remap(parseValet(await stat(fetchImpl, URLS.valet(Object.values(BOC), `start_date=${from}`), 'json'), Object.values(BOC)), BOC));
   await step('rba', async () => remap(parseRbaCsv(await stat(fetchImpl, URLS.rba('f2'))), RBA));
   for (const [id, s] of Object.entries(RIKS)) await step(`riksbank ${s}`, async () => {
-    const j = await get(fetchImpl, `https://api.riksbank.se/swea/v1/Observations/${s}/${from}`, 'json');
+    const j = await stat(fetchImpl, URLS.riksbank(s, from), 'json');
     return { [id]: pts((Array.isArray(j) ? j : []).map(o => ({ date: o?.date, value: num(o?.value) }))) };
   });
-  for (const [id, t] of Object.entries(NORGES)) await step(`norges ${t}`, async () => ({ [id]: parseSdmxCsv(await get(fetchImpl, `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${t}.GBON?format=csv&startPeriod=${from}`), ';') }));
+  for (const [id, t] of Object.entries(NORGES)) await step(`norges ${t}`, async () => ({ [id]: parseSdmxCsv(await stat(fetchImpl, URLS.norges(t, from)), ';') }));
   for (const [id, t] of Object.entries(ECB)) await step(`ecb ${t}`, async () => ({ [id]: parseSdmxCsv(await stat(fetchImpl, URLS.ecb(`YC/B.U2.EUR.4F.G_N_A.SV_C_YM.${t}`, `startPeriod=${from}`), 'text', 60_000)) }));
   await step('mof', async () => {
     const f = await jgbFiles({ timeoutMs: 40_000, historyTimeoutMs: 60_000, headers: UA, fetchImpl: fetchImpl === fetch ? undefined : fetchImpl, label: (st, u) => `HTTP ${st} ${u.slice(0, 80)}` });

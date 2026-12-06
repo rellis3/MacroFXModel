@@ -19914,11 +19914,8 @@ async function _fetchFredDaily(seriesId, start = '2004-01-01') {
     .map(o => ({ t: o.date, v: Number(o.value) }))
     .filter(o => Number.isFinite(o.v));
 }
-async function _fetchEcbDaily(seriesKey) {
-  const url = `https://data-api.ecb.europa.eu/service/data/${seriesKey}?format=jsondata`;
-  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`ECB ${r.status}`);
-  const d = await r.json();
+async function _fetchEcbDaily(seriesKey) {   // through the one door (js/core/officialStats.js): same URL, Accept header, timeout and error text
+  const d = await _osFetch(_osUrls.ecbJson(seriesKey), { as: 'json', headers: { Accept: 'application/json' }, timeoutMs: 30_000, label: 'ECB' });
   const seriesObj = d?.dataSets?.[0]?.series;
   const obs = seriesObj && Object.values(seriesObj)[0]?.observations;
   const dates = d?.structure?.dimensions?.observation?.[0]?.values;   // [{id:'2004-09-06'}, …]

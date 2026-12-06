@@ -32,6 +32,16 @@ export const URLS = {
   rba: name => `https://www.rba.gov.au/statistics/tables/csv/${name}-data.csv`,
   /** ECB data API CSV, key e.g. 'YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y'; query e.g. 'startPeriod=2020-01-01'. */
   ecb: (key, query = '') => `https://data-api.ecb.europa.eu/service/data/${key}?format=csvdata${query ? `&${query}` : ''}`,
+  /** ECB data API in SDMX-JSON, key as for ecb. */
+  ecbJson: key => `https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata`,
+  /** SNB data portal cube CSV, cube e.g. 'rendoeid' or 'snbgwdzid'. */
+  snb: cube => `https://data.snb.ch/api/cube/${cube}/data/csv/en`,
+  /** BoE yield-curve zip, name e.g. 'latest-yield-curve-data' or 'glcnominalddata'. */
+  boeCurveZip: name => `https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/${name}.zip`,
+  /** Riksbank SWEA observations of one series from an ISO date (JSON). */
+  riksbank: (series, from) => `https://api.riksbank.se/swea/v1/Observations/${series}/${from}`,
+  /** Norges Bank generic government bond rate, tenor e.g. '10Y' (semicolon CSV). */
+  norges: (tenor, from) => `https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.${tenor}.GBON?format=csv&startPeriod=${from}`,
 };
 
 /** 'DD/Mon/YYYY' for the BoE IADB. A string already in that form passes through. */
