@@ -22465,6 +22465,70 @@ async function _coreRiskStore() {
   return RS.coreStore({ bias, flags }, Date.now());
 }
 app.get('/api/core/risk-state', _coreStoreRoute(_coreRiskStore));
+// The core's own R (2026-12-06, step 1 of retiring Bias V1). Same raw series and the same arithmetic as the bias engine's gather ('risk' step of
+// _beGather: CBOE VIX / VIX3M, the FRED cache as fallback, HY OAS from the FRED cache; OANDA SPX500_USD daily for the 20-day return) and its riskScore,
+// via js/core/riskState.js riskInputs / computeR. Stored write-once each London weekday at the same 05:30-06:00 issue window (KV core_risk_r_<date>,
+// kv.js prefix rule). SHADOW: nothing reads it yet; /api/core/risk-state/r?compare=1 sets each stored day beside the bias engine's stored R.
+async function _coreRiskR(issueMs) {
+  const RS = await import('./js/core/riskState.js');
+  let vix = null, vix3m = null, vixSource = 'CBOE';
+  try { [vix, vix3m] = await Promise.all([_cboeCsv('VIX'), _cboeCsv('VIX3M')]); }
+  catch (e) { vix = JSON.parse((await kv.get('fredhistory_series_vix')) || '[]'); vix3m = JSON.parse((await kv.get('fredhistory_series_vix3m')) || '[]'); vixSource = `FRED cache (CBOE: ${e.message})`; }
+  const hy = JSON.parse((await kv.get('fredhistory_series_hy')) || '[]');
+  let spxD1 = [], spxWhy = null;
+  try { spxD1 = (await _fetchOandaCandles('SPX500_USD', 'D', 130)).map(b => ({ t: Date.parse(b.time), c: b.close, complete: b.complete })); } catch (e) { spxWhy = e.message; }
+  const risk = RS.riskInputs({ vix, vix3m, hy, vixSource }, _dpLondonDate(issueMs));
+  return { ...RS.computeR({ risk, spxD1 }, issueMs), version: RS.R_RECORD.version, vixSource, ...(spxWhy ? { spxWhy } : {}) };
+}
+let _crBusy = false; const _crDone = new Set();
+async function _coreRiskRTick() {
+  const RS = await import('./js/core/riskState.js'), W = RS.R_RECORD;
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, W.hour, W.minute) || now >= _bsLondonMs(date, W.untilHour) || _crDone.has(date) || _crBusy) return;
+  _crBusy = true;
+  try {
+    if (await kv.get(RS.rRecordKey(date))) { _crDone.add(date); return; }   // write-once
+    const rec = { date, ...(await _coreRiskR(now)), storedAt: new Date().toISOString() };
+    if (Date.now() >= _bsLondonMs(date, W.untilHour)) { console.warn(`[core-risk-r] ${date}: finished after 06:00, not stored`); return; }
+    await kv.put(RS.rRecordKey(date), JSON.stringify(rec));
+    let idx = []; try { idx = JSON.parse((await kv.get(W.index)) ?? '[]'); } catch { idx = []; }
+    idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
+    idx.push({ date, asOf: rec.asOf, score: rec.score, coverage: rec.coverage });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(W.index, JSON.stringify(idx.slice(-2000)));
+    _crDone.add(date);
+    console.log(`[core-risk-r] ${date} stored: R ${rec.score} (coverage ${rec.coverage})`);
+  } finally { _crBusy = false; }
+}
+svcInterval('coreRiskR', () => _coreRiskRTick().catch(e => console.error('[core-risk-r]', e.message)), 5 * 60_000);
+// GET /api/core/risk-state/r: ?date=YYYY-MM-DD one stored day; ?compare=1 every stored day beside the bias engine's stored R (score, coverage and each
+// driver's d); ?recompute=YYYY-MM-DD the core R recomputed now at that day's bias-engine issue time beside its stored R (a check: data that arrived
+// after the issue can differ); else the index.
+app.get('/api/core/risk-state/r', async (req, res) => {
+  try {
+    const RS = await import('./js/core/riskState.js'), q = k => String(req.query[k] ?? ''), isD = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+    const v1Of = async d => { const raw = await kv.get(_BE_KEY(d)).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
+    const side = r => (r ? { score: r.score ?? null, coverage: r.coverage ?? null, d: Object.fromEntries((r.drivers ?? []).map(x => [x.key, x.d ?? null]).concat((r.missing ?? []).map(x => [x.key, null]))) } : null);
+    const same = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+    if (isD(q('date'))) { const raw = await kv.get(RS.rRecordKey(q('date'))); return res.json(raw ? { ok: true, ...JSON.parse(raw) } : { ok: false, error: `no record for ${q('date')}` }); }
+    if (isD(q('recompute'))) {
+      const v1 = await v1Of(q('recompute')); if (!v1?.asOf) return res.json({ ok: false, error: `no bias-engine issue for ${q('recompute')}` });
+      const core = await _coreRiskR(Date.parse(v1.asOf)), a = side(core), b = side(v1.risk);
+      return res.json({ ok: true, date: q('recompute'), issueAt: v1.asOf, identical: same(a, b), core: a, biasEngine: b, coreFull: core, biasEngineFull: v1.risk });
+    }
+    let idx = []; try { idx = JSON.parse((await kv.get(RS.R_RECORD.index)) ?? '[]'); } catch { idx = []; }
+    if (q('compare') === '1') {
+      const rows = [];
+      for (const r of (Array.isArray(idx) ? idx : []).slice(-60)) {
+        const raw = await kv.get(RS.rRecordKey(r.date)).catch(() => null), core = raw ? JSON.parse(raw) : null, v1 = await v1Of(r.date);
+        const a = side(core), b = side(v1?.risk);
+        rows.push({ date: r.date, identical: same(a, b), core: a, biasEngine: b });
+      }
+      return res.json({ ok: true, days: rows.length, identical: rows.filter(r => r.identical).length, rows });
+    }
+    res.json({ ok: true, index: idx });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset 7: central-bank language (js/core/cbLanguage.js over the stored model reads of every bank document + the speech log; in process) ──
 // Reads only the KV keys the core needs (statements for the last 10 meetings, every kind for the last 4, the Beige Book) and the speech log.
 // A scored read never changes once written, so non-null reads are kept for 6 hours; a missing read is asked again at each build (15-minute store cache).

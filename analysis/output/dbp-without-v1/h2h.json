@@ -1,0 +1,601 @@
+{
+ "pooled": {
+  "version": "desk-bias-h2h-v1",
+  "seed": 20261117,
+  "competitors": [
+   "arm-A",
+   "arm-B",
+   "arm-C"
+  ],
+  "days": 4380,
+  "first": "2010-01-04",
+  "last": "2026-10-16",
+  "sharedMarketDays": 56940,
+  "sharedDays": 4380,
+  "table": [
+   {
+    "competitor": "arm-A",
+    "shared": {
+     "records": 56940,
+     "speaking": 7677,
+     "neutralShare": 0.8652,
+     "hits": {
+      "d21": {
+       "n": 7311,
+       "hit": 0.5163,
+       "b0": 0.5,
+       "excess": 0.0163,
+       "excessCi": [
+        0.0006,
+        0.0324
+       ]
+      },
+      "n07": {
+       "n": 7495,
+       "hit": 0.5174,
+       "b0": 0.5,
+       "excess": 0.0174,
+       "excessCi": [
+        0.0012,
+        0.0343
+       ]
+      }
+     },
+     "calibration": {
+      "1": {
+       "n": 11,
+       "hit": 0.3636
+      },
+      "2": {
+       "n": 723,
+       "hit": 0.5076
+      },
+      "3": {
+       "n": 2317,
+       "hit": 0.5106
+      },
+      "4": {
+       "n": 3010,
+       "hit": 0.5206
+      },
+      "5": {
+       "n": 1250,
+       "hit": 0.5232
+      }
+     },
+     "R": {
+      "trades": 5408,
+      "win": 0.4667,
+      "meanR": 0.0077,
+      "meanRnet": -0.0136,
+      "totalRnet": -73.3319,
+      "meanRnetCi": [
+       -0.0422,
+       0.0147
+      ],
+      "exits": {
+       "neutral": 3170,
+       "friday 21:00": 1246,
+       "stop": 988,
+       "stop (gap)": 4
+      }
+     }
+    },
+    "all": {
+     "records": 56940,
+     "speaking": 7677,
+     "neutralShare": 0.8652,
+     "hits": {
+      "d21": {
+       "n": 7311,
+       "hit": 0.5163,
+       "b0": 0.5,
+       "excess": 0.0163,
+       "excessCi": [
+        0.0006,
+        0.0324
+       ]
+      },
+      "n07": {
+       "n": 7495,
+       "hit": 0.5174,
+       "b0": 0.5,
+       "excess": 0.0174,
+       "excessCi": [
+        0.0012,
+        0.0343
+       ]
+      }
+     },
+     "calibration": {
+      "1": {
+       "n": 11,
+       "hit": 0.3636
+      },
+      "2": {
+       "n": 723,
+       "hit": 0.5076
+      },
+      "3": {
+       "n": 2317,
+       "hit": 0.5106
+      },
+      "4": {
+       "n": 3010,
+       "hit": 0.5206
+      },
+      "5": {
+       "n": 1250,
+       "hit": 0.5232
+      }
+     },
+     "R": {
+      "trades": 5408,
+      "win": 0.4667,
+      "meanR": 0.0077,
+      "meanRnet": -0.0136,
+      "totalRnet": -73.3319,
+      "meanRnetCi": [
+       -0.0422,
+       0.0147
+      ],
+      "exits": {
+       "neutral": 3170,
+       "friday 21:00": 1246,
+       "stop": 988,
+       "stop (gap)": 4
+      }
+     }
+    },
+    "open": 0
+   },
+   {
+    "competitor": "arm-B",
+    "shared": {
+     "records": 56940,
+     "speaking": 22963,
+     "neutralShare": 0.5967,
+     "hits": {
+      "d21": {
+       "n": 22216,
+       "hit": 0.5034,
+       "b0": 0.5,
+       "excess": 0.0034,
+       "excessCi": [
+        -0.0065,
+        0.0131
+       ]
+      },
+      "n07": {
+       "n": 22458,
+       "hit": 0.5023,
+       "b0": 0.5,
+       "excess": 0.0023,
+       "excessCi": [
+        -0.008,
+        0.0126
+       ]
+      }
+     },
+     "calibration": {
+      "none": {
+       "n": 22216,
+       "hit": 0.5034
+      }
+     },
+     "R": {
+      "trades": 15392,
+      "win": 0.4485,
+      "meanR": 0.0047,
+      "meanRnet": -0.0203,
+      "totalRnet": -312.0888,
+      "meanRnetCi": [
+       -0.0396,
+       -0.0012
+      ],
+      "exits": {
+       "neutral": 8644,
+       "friday 21:00": 3784,
+       "stop": 2871,
+       "flip": 88,
+       "stop (gap)": 5
+      }
+     }
+    },
+    "all": {
+     "records": 56940,
+     "speaking": 22963,
+     "neutralShare": 0.5967,
+     "hits": {
+      "d21": {
+       "n": 22216,
+       "hit": 0.5034,
+       "b0": 0.5,
+       "excess": 0.0034,
+       "excessCi": [
+        -0.0065,
+        0.0131
+       ]
+      },
+      "n07": {
+       "n": 22458,
+       "hit": 0.5023,
+       "b0": 0.5,
+       "excess": 0.0023,
+       "excessCi": [
+        -0.008,
+        0.0126
+       ]
+      }
+     },
+     "calibration": {
+      "none": {
+       "n": 22216,
+       "hit": 0.5034
+      }
+     },
+     "R": {
+      "trades": 15392,
+      "win": 0.4485,
+      "meanR": 0.0047,
+      "meanRnet": -0.0203,
+      "totalRnet": -312.0888,
+      "meanRnetCi": [
+       -0.0396,
+       -0.0012
+      ],
+      "exits": {
+       "neutral": 8644,
+       "friday 21:00": 3784,
+       "stop": 2871,
+       "flip": 88,
+       "stop (gap)": 5
+      }
+     }
+    },
+    "open": 0
+   },
+   {
+    "competitor": "arm-C",
+    "shared": {
+     "records": 56940,
+     "speaking": 14817,
+     "neutralShare": 0.7398,
+     "hits": {
+      "d21": {
+       "n": 14241,
+       "hit": 0.5105,
+       "b0": 0.5,
+       "excess": 0.0105,
+       "excessCi": [
+        -0.0011,
+        0.0225
+       ]
+      },
+      "n07": {
+       "n": 14476,
+       "hit": 0.513,
+       "b0": 0.5,
+       "excess": 0.013,
+       "excessCi": [
+        0.001,
+        0.0252
+       ]
+      }
+     },
+     "calibration": {
+      "none": {
+       "n": 14241,
+       "hit": 0.5105
+      }
+     },
+     "R": {
+      "trades": 10072,
+      "win": 0.4556,
+      "meanR": 0.0203,
+      "meanRnet": -0.0176,
+      "totalRnet": -176.8649,
+      "meanRnetCi": [
+       -0.0505,
+       0.0189
+      ],
+      "exits": {
+       "neutral": 5157,
+       "stop": 2555,
+       "friday 21:00": 2331,
+       "flip": 20,
+       "stop (gap)": 9
+      }
+     }
+    },
+    "all": {
+     "records": 56940,
+     "speaking": 14817,
+     "neutralShare": 0.7398,
+     "hits": {
+      "d21": {
+       "n": 14241,
+       "hit": 0.5105,
+       "b0": 0.5,
+       "excess": 0.0105,
+       "excessCi": [
+        -0.0011,
+        0.0225
+       ]
+      },
+      "n07": {
+       "n": 14476,
+       "hit": 0.513,
+       "b0": 0.5,
+       "excess": 0.013,
+       "excessCi": [
+        0.001,
+        0.0252
+       ]
+      }
+     },
+     "calibration": {
+      "none": {
+       "n": 14241,
+       "hit": 0.5105
+      }
+     },
+     "R": {
+      "trades": 10072,
+      "win": 0.4556,
+      "meanR": 0.0203,
+      "meanRnet": -0.0176,
+      "totalRnet": -176.8649,
+      "meanRnetCi": [
+       -0.0505,
+       0.0189
+      ],
+      "exits": {
+       "neutral": 5157,
+       "stop": 2555,
+       "friday 21:00": 2331,
+       "flip": 20,
+       "stop (gap)": 9
+      }
+     }
+    },
+    "open": 0
+   }
+  ],
+  "override": {
+   "n": 0,
+   "aiBetter": 0,
+   "systemBetter": 0,
+   "meanDiffSigma": null,
+   "diffCi": null,
+   "rows": []
+  },
+  "note": "Running table, forward only; a formal verdict waits for 60 and 120 shared days (bias-scoreboard prereg). Intervals are day-cluster bootstraps."
+ },
+ "byGroup": {
+  "fx": [
+   {
+    "competitor": "arm-A",
+    "R": {
+     "trades": 2457,
+     "win": 0.464,
+     "meanR": 0.0008,
+     "meanRnet": -0.0239,
+     "totalRnet": -58.771,
+     "meanRnetCi": [
+      -0.061,
+      0.0134
+     ],
+     "exits": {
+      "neutral": 1453,
+      "friday 21:00": 571,
+      "stop": 432,
+      "stop (gap)": 1
+     }
+    },
+    "speaking": 3358,
+    "records": 39420
+   },
+   {
+    "competitor": "arm-B",
+    "R": {
+     "trades": 10499,
+     "win": 0.4414,
+     "meanR": 0.0012,
+     "meanRnet": -0.0263,
+     "totalRnet": -275.957,
+     "meanRnetCi": [
+      -0.049,
+      -0.0039
+     ],
+     "exits": {
+      "neutral": 5887,
+      "friday 21:00": 2618,
+      "stop": 1927,
+      "flip": 65,
+      "stop (gap)": 2
+     }
+    },
+    "speaking": 15507,
+    "records": 39420
+   },
+   {
+    "competitor": "arm-C",
+    "R": {
+     "trades": 5374,
+     "win": 0.4492,
+     "meanR": 0.0055,
+     "meanRnet": -0.0423,
+     "totalRnet": -227.1467,
+     "meanRnetCi": [
+      -0.0862,
+      0.0098
+     ],
+     "exits": {
+      "neutral": 2722,
+      "stop": 1400,
+      "friday 21:00": 1244,
+      "flip": 3,
+      "stop (gap)": 5
+     }
+    },
+    "speaking": 7723,
+    "records": 39420
+   }
+  ],
+  "gold": [
+   {
+    "competitor": "arm-A",
+    "R": {
+     "trades": 499,
+     "win": 0.4449,
+     "meanR": 0.1006,
+     "meanRnet": 0.0788,
+     "totalRnet": 39.2976,
+     "meanRnetCi": [
+      0.0005,
+      0.1571
+     ],
+     "exits": {
+      "stop": 73,
+      "neutral": 319,
+      "friday 21:00": 107
+     }
+    },
+    "speaking": 711,
+    "records": 4380
+   },
+   {
+    "competitor": "arm-B",
+    "R": {
+     "trades": 1199,
+     "win": 0.4445,
+     "meanR": 0.0494,
+     "meanRnet": 0.0228,
+     "totalRnet": 27.3413,
+     "meanRnetCi": [
+      -0.027,
+      0.0766
+     ],
+     "exits": {
+      "stop": 215,
+      "neutral": 688,
+      "friday 21:00": 291,
+      "flip": 5
+     }
+    },
+    "speaking": 1812,
+    "records": 4380
+   },
+   {
+    "competitor": "arm-C",
+    "R": {
+     "trades": 1013,
+     "win": 0.4531,
+     "meanR": 0.0722,
+     "meanRnet": 0.04,
+     "totalRnet": 40.5447,
+     "meanRnetCi": [
+      -0.033,
+      0.1155
+     ],
+     "exits": {
+      "stop": 237,
+      "neutral": 556,
+      "friday 21:00": 215,
+      "flip": 5
+     }
+    },
+    "speaking": 1465,
+    "records": 4380
+   }
+  ],
+  "idx": [
+   {
+    "competitor": "arm-A",
+    "R": {
+     "trades": 2452,
+     "win": 0.4739,
+     "meanR": -0.0043,
+     "meanRnet": -0.022,
+     "totalRnet": -53.8585,
+     "meanRnetCi": [
+      -0.0679,
+      0.0251
+     ],
+     "exits": {
+      "stop": 483,
+      "neutral": 1398,
+      "friday 21:00": 568,
+      "stop (gap)": 3
+     }
+    },
+    "speaking": 3608,
+    "records": 13140
+   },
+   {
+    "competitor": "arm-B",
+    "R": {
+     "trades": 3694,
+     "win": 0.4702,
+     "meanR": 0.0004,
+     "meanRnet": -0.0172,
+     "totalRnet": -63.4731,
+     "meanRnetCi": [
+      -0.0555,
+      0.0204
+     ],
+     "exits": {
+      "stop": 729,
+      "neutral": 2069,
+      "friday 21:00": 875,
+      "flip": 18,
+      "stop (gap)": 3
+     }
+    },
+    "speaking": 5644,
+    "records": 13140
+   },
+   {
+    "competitor": "arm-C",
+    "R": {
+     "trades": 3685,
+     "win": 0.4657,
+     "meanR": 0.0277,
+     "meanRnet": 0.0026,
+     "totalRnet": 9.7371,
+     "meanRnetCi": [
+      -0.0538,
+      0.0635
+     ],
+     "exits": {
+      "stop": 918,
+      "neutral": 1879,
+      "friday 21:00": 872,
+      "flip": 12,
+      "stop (gap)": 4
+     }
+    },
+    "speaking": 5629,
+    "records": 13140
+   }
+  ]
+ },
+ "spreads": {
+  "EURUSD": 0.00014,
+  "GBPUSD": 0.0002,
+  "USDJPY": 0.015,
+  "AUDUSD": 0.00015,
+  "NZDUSD": 0.0002,
+  "USDCAD": 0.0002,
+  "USDCHF": 0.00017,
+  "GBPJPY": 0.031,
+  "EURJPY": 0.02,
+  "GOLD": 0.333,
+  "NQ": 1.2,
+  "SPX500": 0.5,
+  "US30": 2.5
+ },
+ "barMs": 900000,
+ "lastIssue": "2026-10-16"
+}

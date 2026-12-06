@@ -20,13 +20,14 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]                     # the worktree
 MAIN = Path(os.environ.get('BEB_DATA_ROOT', ROOT.parent / 'MacroFXModel'))   # read-only data root
 OUT = ROOT / 'analysis' / 'output' / 'bias-engine-backtest'
-INP = OUT / 'inputs'
+INP = Path(os.environ['BEB_INP']) if os.environ.get('BEB_INP') else OUT / 'inputs'   # dbp-without-v1: own inputs dir
 SEED = 20261116
 LON, NY = ZoneInfo('Europe/London'), ZoneInfo('America/New_York')
 START = pd.Timestamp('2010-01-04')
 LOCKBOX = pd.Timestamp('2026-08-21')
 M1_CUTOFF_UTC = pd.Timestamp('2026-08-21 21:00:00')
 HOLDOUT_START = pd.Timestamp('2024-08-22')
+END = pd.Timestamp(os.environ.get('BEB_END', '2026-08-21'))   # last issue date (dbp-without-v1 runs past the old lockbox)
 
 # the 7 USD majors the engine's basket is built from, and the other markets it prices (engine names)
 MAJORS = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCAD', 'USDCHF']
@@ -45,7 +46,7 @@ GROUP = {**{p: 'fx' for p in ALL_PAIRS}, 'GOLD': 'gold', **{a: 'idx' for a in ['
 
 
 def issue_dates():
-    d = pd.bdate_range(START, LOCKBOX)
+    d = pd.bdate_range(START, END)
     return d
 
 

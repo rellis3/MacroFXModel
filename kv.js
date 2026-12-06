@@ -628,6 +628,9 @@ function isCfKey(key) {
   if (key.startsWith('desk_anchor_')) return true;
   // core_ccy_london_<date> and core_ccy_london_index: the 21:00 London core currency-strength snapshot (js/core/ccyStrength.js londonSnapshot), write-once, kept
   if (key.startsWith('core_ccy_london_')) return true;
+  // core_risk_r_<date> and core_risk_r_index: the core's own risk score R, issued write-once at 05:30 London beside the bias engine's (server.js _coreRiskRTick,
+  // js/core/riskState.js computeR). Point-in-time: a late-arriving close would change a recompute, so it must survive redeploys.
+  if (key.startsWith('core_risk_r_')) return true;
   return _CF_EXACT.has(key) || key.startsWith('journal_') || key.startsWith('ai_');
 }
 

@@ -28,7 +28,7 @@
 // The answer is the standard core envelope (js/core/registry.js ENVELOPE). Pure: no fetch, no clock (now is passed in). Tested in js/core/riskState.test.mjs.
 
 import { envelope } from './registry.js';
-import { labelOf } from '../biasEngine.js';
+import { labelOf, riskScore, closedBars, unusable, MAX_AGE_DAYS } from '../biasEngine.js';
 import * as Q from './quality.js';
 
 /** The quant check on every driver behind R and on R itself (js/core/quality.js). A fail withholds the direction and score (null, reason in quality):
@@ -56,6 +56,38 @@ const ms = v => { const t = Date.parse(String(v ?? '')); return fin(t) ? t : NaN
 const isoOrNull = t => (fin(t) ? new Date(t).toISOString() : null);
 const ageH = (t, now) => (fin(t) ? r1((now - t) / H) : null);
 const m1 = (s, re) => { const m = String(s ?? '').replace(/−/g, '-').match(re); return m ? m.slice(1).map(Number) : null; };
+
+// ── the core's own R (2026-12-06, step 1 of retiring Bias V1: the owner's "retire V1, keep the desk bias, break nothing") ─────────────────────
+// Until now this dataset only wrapped the bias engine's stored R. These two functions compute R in the core from the same raw series, with the
+// bias engine's own riskScore (imported, unchanged), exactly as its gather (server.js _beGather 'risk' step) and buildBiasRecord do. The server
+// stores one write-once record a weekday at the same 05:30 London issue (KV core_risk_r_<date>), so it can be proved equal to the bias engine's
+// stored R day by day before any reader moves to it. When V1 is retired, riskScore moves into this file unchanged.
+export const R_RECORD = { version: 'core-risk-r-1', prefix: 'core_risk_r_', index: 'core_risk_r_index', hour: 5, minute: 30, untilHour: 6 };
+export const rRecordKey = date => `${R_RECORD.prefix}${date}`;
+const DAY_MS = 864e5;
+const dayEnd = d => `${d}T23:59:00.000Z`;
+/** The risk inputs from raw daily series ([{ date, value }]), closes dated before the issue's London date only. vixSource 'CBOE' or the
+ *  fallback text. Same fields, filters and arithmetic as the bias engine's gather. */
+export function riskInputs({ vix = [], vix3m = [], hy = [], vixSource = 'CBOE' } = {}, issueDate) {
+  const risk = {}, before = xs => (xs ?? []).filter(p => p.date < issueDate && Number.isFinite(p.value));
+  const vx = before(vix), v3 = before(vix3m), cboe = vixSource === 'CBOE';
+  if (vx.length) {
+    const yr = vx.slice(-252), last = vx.at(-1);
+    risk.vix = { level: last.value, pct1y: 100 * yr.filter(p => p.value <= last.value).length / yr.length, asOf: dayEnd(last.date), source: cboe ? 'CBOE VIX daily' : 'FRED VIXCLS' };
+    const m = v3.find(p => p.date === last.date);
+    if (m?.value > 0) risk.vixTerm = { ratio: last.value / m.value, asOf: dayEnd(last.date), source: cboe ? 'CBOE VIX / VIX3M daily' : 'FRED VIXCLS / VXVCLS' };
+  }
+  const h = before(hy);
+  if (h.length >= 21) risk.hy = { level: h.at(-1).value, chg20bp: Math.round((h.at(-1).value - h.at(-21).value) * 100), asOf: dayEnd(h.at(-1).date), source: 'FRED BAMLH0A0HYM2 (fredhistory cache)' };
+  return risk;
+}
+/** R at an issue time: the S&P 500 20-day return from closed, fresh OANDA D1 bars ([{ t, c, complete }]) and riskScore, as buildBiasRecord. */
+export function computeR({ risk = {}, spxD1 = [] } = {}, issueMs) {
+  const d1 = closedBars(spxD1, issueMs, DAY_MS), lastAsOf = d1.length ? new Date(d1.at(-1).t + DAY_MS).toISOString() : null;
+  const bars = d1.length && !unusable(lastAsOf, issueMs, MAX_AGE_DAYS.prices) ? d1 : [];
+  const spx = bars.length > 20 ? { ret20: (bars.at(-1).c / bars.at(-21).c - 1) * 100, asOf: lastAsOf } : null;
+  return { ...riskScore({ risk }, issueMs, spx), asOf: new Date(issueMs).toISOString() };
+}
 
 /** The numbers behind each driver, read from the bias engine's own reading strings (the record keeps d and the reading, not the raw inputs). */
 export function parseComponent(key, reading) {

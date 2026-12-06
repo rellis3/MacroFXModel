@@ -137,7 +137,7 @@ def main():
     hy = hy[~hy.index.duplicated(keep='last')].sort_index()
     cot = cot_table()
     cot_t = {k: np.array([r[0] for r in v], dtype='datetime64[ns]') for k, v in cot.items()}
-    bdays = pd.bdate_range('2008-01-01', LOCKBOX)
+    bdays = pd.bdate_range('2008-01-01', END)
 
     out = (INP / 'macro_daily.jsonl').open('w')
     cov = {}
