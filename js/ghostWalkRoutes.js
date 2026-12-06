@@ -13,6 +13,8 @@
 import { INSTRUMENTS, validDate, londonDate, sessionWindow } from './replayCore.js';
 import { shapeBars, oiEntries, forecastOf } from './replayRoutes.js';
 import { buildGhostPayload, MAX_DAYS } from './ghostWalkCore.js';
+import { readKey as readOiKey } from './core/oi.js';                 // core reads (layer 1): the OI history and the dated forecasts, same parse
+import { readDayPlain as readVfDay } from './core/volForecast.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const iso = ms => new Date(ms).toISOString().slice(0, 19) + 'Z';
@@ -28,7 +30,6 @@ export function mountGhostWalk(app, d) {
     inflight.set(key, p); return p;
   };
   const bad = (status, message) => Object.assign(new Error(message), { status });
-  const parse = r => { try { return r ? JSON.parse(r) : null; } catch { return null; } };
 
   app.get('/api/replay/ghosts', async (req, res) => {
     try {
@@ -40,7 +41,7 @@ export function mountGhostWalk(app, d) {
       if (!validDate(date) || date < '2015-01-01' || date > today) throw bad(400, 'date must be a London date, YYYY-MM-DD, from 2015 up to today');
       const n = Math.min(MAX_DAYS, Math.max(10, Math.round(+req.query.n || 90)));
       const out = await cached(`ghost|${I.key}|${date}|${n}`, date < today ? 6 * HOUR : 90e3, async () => {
-        const raw = await d.kvGet('oi_history').catch(() => null), hist = parse(raw), h = hist?.data ?? hist;
+        const h = await readOiKey({ get: d.kvGet }, 'oi_history', { kvSafe: true }).catch(() => null);   // core read; bad JSON is null, as before
         const { entries, first } = oiEntries(h, I.oi, 0, now() + DAY);
         if (!entries.length || !first) return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, days: [], dropped: {}, firstOi: null, oiDays: 0, focusFound: false, error: 'no option-OI captures are held for this market yet' };
         // only from the first capture's day: the walk cannot go back further than the OI we hold
@@ -49,7 +50,7 @@ export function mountGhostWalk(app, d) {
         const dates = [...new Set(bars.map(b => londonDate(b[0])))].filter(x => x >= first && x <= date).sort().slice(-n);
         const forecasts = {};
         for (let i = 0; i < dates.length; i += 12) {
-          await Promise.all(dates.slice(i, i + 12).map(async dt => { const f = forecastOf(parse(await d.kvGet(`vol_forecast_${dt}`).catch(() => null)), I.key); if (f) forecasts[dt] = f; }));
+          await Promise.all(dates.slice(i, i + 12).map(async dt => { const f = forecastOf(await readVfDay({ get: d.kvGet }, dt, { kvSafe: true, jsonSafe: true }), I.key); if (f) forecasts[dt] = f; }));
         }
         const p = buildGhostPayload({ bars, entries, forecasts, focus: date, today, n });
         return { ok: true, inst: I.key, label: I.label, dp: I.dp, date, unitNote: 'one unit is the day\'s archived forecast median high-low range, as a percent of the open', ...p,
