@@ -227,7 +227,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `macro-series` Macro market series | 1 | adopted (2026-12-05) | `js/core/macroSeries.js`, `/api/core/macro-series` (KV fredhistory_series_*, 31 FRED/BoE series, values unchanged) | about a dozen own reads of the FRED history cache (macro changes, chain, risk flags, state, bias VIX/HY fallbacks) | Compare vs /api/fred, then switch readers (exact parse) |
 | `econ-levels` Economic level series | 1 | adopted (2026-12-06) | `js/core/econLevels.js`, `/api/core/econ-levels` (the release engines' stores, values unchanged) | scorecard (11 reads), Taylor board, state page, world economies, engine routes | Every reader through the core (checked 2026-12-06; State page moved today). Bias V1's gather keeps its own rate-diff / real-yield reads (frozen) |
 | `intraday-levels` Intraday structural levels | 1 | adopted (2026-12-06) | `js/core/intradayLevels.js`, `/api/core/intraday-levels` (KV range_line_confluence, values unchanged) | level-scenario shadow, level-scenarios page, range-line zones | Every reader through the core (checked 2026-12-06); the only other touch is the producer's boot check that the artifact exists |
-| `release-outcomes` Release outcomes | 3 | shadow (2026-12-04) | `js/core/releaseOutcomes.js`, `/api/core/release-outcomes` (KV release_reaction_log_v1 + daily_snapshot_v1 newsOutcomes, read only) | none yet | Compare the two +30 min measures of each release (M1 % vs M5 pips); then readers |
+| `release-outcomes` Release outcomes | 3 | REMOVED (2026-12-06, owner) | was `js/core/releaseOutcomes.js` | | Both stores matched the price bars on all 11 shared releases; nothing read it |
 | `session-refs` Session references | 1 | shadow (2026-12-04) | `js/core/sessionRefs.js`, `/api/core/session-refs` (OANDA M1 from 00:00 London + D1; each named definition as its readers compute it) | none yet | Compare vs /api/asia-today and /api/market-live; then each reader switches to its own definition |
 | `event-calendar` Economic calendar | 1 | shadow (2026-12-04) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | Compare the two pulls, then fold them into one |
 
@@ -279,6 +279,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `vol-forecast` | 3 | Vol forecast | /api/vol-forecast |
 | `wider-market` | 3 | Wider market board | /api/wider-market |
 | `world-monitor` | 3 | World monitor | /api/world-monitor |
+| `market-live` | 3 | Market live: moves since the open, the core's currency strength, the live risk tape (u), added 2026-12-06 | /api/market-live |
 | `bias-engine` | 4 | Bias engine V1 | /api/bias-engine |
 | `bias-engine-v2` | 4 | Bias engine V2 | /api/bias-engine-v2 |
 | `range-calls` | 4 | Range calls | /api/range-calls |

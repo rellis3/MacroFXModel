@@ -22468,8 +22468,8 @@ async function _coreRiskR(issueMs) {
   const RS = await import('./js/core/riskState.js');
   let vix = null, vix3m = null, vixSource = 'CBOE';
   try { [vix, vix3m] = await Promise.all([_cboeCsv('VIX'), _cboeCsv('VIX3M')]); }
-  catch (e) { vix = JSON.parse((await kv.get('fredhistory_series_vix')) || '[]'); vix3m = JSON.parse((await kv.get('fredhistory_series_vix3m')) || '[]'); vixSource = `FRED cache (CBOE: ${e.message})`; }
-  const hy = JSON.parse((await kv.get('fredhistory_series_hy')) || '[]');
+  catch (e) { const MS = await import('./js/core/macroSeries.js'); vix = (await MS.readSeries(kv, 'vix')) ?? []; vix3m = (await MS.readSeries(kv, 'vix3m')) ?? []; vixSource = `FRED cache (CBOE: ${e.message})`; }
+  const hy = (await (await import('./js/core/macroSeries.js')).readSeries(kv, 'hy')) ?? [];
   let spxD1 = [], spxWhy = null;
   try { spxD1 = (await _fetchOandaCandles('SPX500_USD', 'D', 130)).map(b => ({ t: Date.parse(b.time), c: b.close, complete: b.complete })); } catch (e) { spxWhy = e.message; }
   const risk = RS.riskInputs({ vix, vix3m, hy, vixSource }, _dpLondonDate(issueMs));
@@ -30151,14 +30151,20 @@ async function _beGather(issueMs) {
   const asOf = new Date(issueMs).toISOString(), issueDate = _dpLondonDate(issueMs), status = {}, inputs = { asOf };
   const step = async (name, fn) => { try { await fn(); status[name] = status[name] ?? 'ok'; } catch (e) { status[name] = `error: ${e.message}`; } };
   // one retry: a transient KV miss must not turn into a silently empty driver (2026-11-16: every rate driver vanished on one read)
-  const kvJson = async k => { let raw = await kv.get(k).catch(() => null); if (!raw) { await new Promise(r => setTimeout(r, 400)); raw = await kv.get(k).catch(() => null); } if (!raw) return null; const p = JSON.parse(raw); return p?.data ?? p; };
+  // CORE BRAIN (2026-12-06, owner: "migrate the others"): every store this gather reads goes through the core's readers (js/core/cbPricing.js readFutures,
+  // econLevels.js readEngine, macroSeries.js readSeries), with this engine's own rules kept exactly: one retry after 400 ms when a store reads empty, the
+  // .data unwrap, a KV error read as empty, bad JSON thrown into the step. The maths and the inputs are unchanged (V1 stays frozen).
+  const [CBP, EL, MS] = await Promise.all([import('./js/core/cbPricing.js'), import('./js/core/econLevels.js'), import('./js/core/macroSeries.js')]);
+  const retry = async read => { let v = await read(); if (v == null) { await new Promise(r => setTimeout(r, 400)); v = await read(); } return v; };
+  const unwrap = p => p?.data ?? p, engineStore = name => retry(() => EL.readEngine(kv, name, { kvSafe: true }).then(unwrap));
+  const fredCache = async key => (await MS.readSeries(kv, key)) ?? [];
   await Promise.all([
     step('policy', async () => {   // /api/cb-expectations: the priced change over the week at ~6 months (3 / 12 as fallbacks)
       // Futures first; where a currency's futures input is missing or older than MAX_AGE_DAYS.policy, the 2y government
       // yield's change over the last 5 business days stands in (KV yield2y_daily_v1, js/yield2y.js), marked proxy: true.
       const futures = {}, proxy = {};
       try {
-        const payload = await kvJson('cb_rate_futures_v1');
+        const payload = await retry(() => CBP.readFutures(kv));
         if (!payload?.banks) status.policyFutures = 'no futures pull';
         else {
           const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
@@ -30195,17 +30201,17 @@ async function _beGather(issueMs) {
       for (const [c, v] of Object.entries(sc.cbSentiment ?? {})) if (Number.isFinite(v?.score)) inputs.stance[c] = { score: v.score, meetingDate: v.meetingDate, asOf: _beDayEnd(v.meetingDate), source: '/api/macro-scorecard cbSentiment' };
     }),
     step('rates', async () => {   // /api/rate-diff
-      const p = await kvJson(_RATE_DIFF_KV); inputs.rates = {};
+      const p = await engineStore('rateDiff'); inputs.rates = {};
       for (const [c, v] of Object.entries(p?.byCcy ?? {})) if (v?.latestDate) inputs.rates[c] = { level: v.latestRate, z: v.z, asOf: _beDayEnd(v.latestDate), source: '/api/rate-diff' };
       if (!Object.keys(inputs.rates).length) status.rates = 'error: rate_diff_v1 empty or unreadable';
     }),
     step('realYield', async () => {   // /api/real-yield
-      const p = await kvJson(_REAL_YIELD_KV); inputs.realYield = {};
+      const p = await engineStore('realYield'); inputs.realYield = {};
       for (const [c, v] of Object.entries(p?.byCcy ?? {})) if (v?.latestDate && Number.isFinite(v.latestReal)) inputs.realYield[c] = { level: v.latestReal, z: v.z, asOf: _beDayEnd(v.latestDate), source: '/api/real-yield' };
       if (!Object.keys(inputs.realYield).length) status.realYield = 'error: real-yield store empty or unreadable';
     }),
     step('usReal', async () => {   // FRED DFII10 cache (fredhistory_series_tips), closes dated before the issue date
-      const pts = JSON.parse((await kv.get('fredhistory_series_tips')) || '[]').filter(p => p.date < issueDate && Number.isFinite(p.value));
+      const pts = (await fredCache('tips')).filter(p => p.date < issueDate && Number.isFinite(p.value));
       if (pts.length < 21) { status.usReal = 'too few TIPS points'; return; }
       inputs.usReal = { level: pts.at(-1).value, chg20bp: Math.round((pts.at(-1).value - pts.at(-21).value) * 100), asOf: _beDayEnd(pts.at(-1).date), source: 'FRED DFII10 (fredhistory cache)' };
     }),
@@ -30226,7 +30232,7 @@ async function _beGather(issueMs) {
       const before = xs => xs.filter(p => p.date < issueDate && Number.isFinite(p.value));
       let vix = null, v3 = null;
       try { [vix, v3] = await Promise.all([_cboeCsv('VIX'), _cboeCsv('VIX3M')]); status.vixSource = 'CBOE'; }
-      catch (e) { vix = JSON.parse((await kv.get('fredhistory_series_vix')) || '[]'); v3 = JSON.parse((await kv.get('fredhistory_series_vix3m')) || '[]'); status.vixSource = `FRED cache (CBOE: ${e.message})`; }
+      catch (e) { vix = await fredCache('vix'); v3 = await fredCache('vix3m'); status.vixSource = `FRED cache (CBOE: ${e.message})`; }
       vix = before(vix ?? []); v3 = before(v3 ?? []);
       if (vix.length) {
         const yr = vix.slice(-252), last = vix.at(-1);
@@ -30234,7 +30240,7 @@ async function _beGather(issueMs) {
         const m = v3.find(p => p.date === last.date);
         if (m?.value > 0) inputs.risk.vixTerm = { ratio: last.value / m.value, asOf: _beDayEnd(last.date), source: status.vixSource === 'CBOE' ? 'CBOE VIX / VIX3M daily' : 'FRED VIXCLS / VXVCLS' };
       }
-      const hy = before(JSON.parse((await kv.get('fredhistory_series_hy')) || '[]'));
+      const hy = before(await fredCache('hy'));
       if (hy.length >= 21) inputs.risk.hy = { level: hy.at(-1).value, chg20bp: Math.round((hy.at(-1).value - hy.at(-21).value) * 100), asOf: _beDayEnd(hy.at(-1).date), source: 'FRED BAMLH0A0HYM2 (fredhistory cache)' };
     }),
     step('prices', async () => {   // OANDA D (London midnight) and H4 mid candles, complete bars only (the engine also cuts at the issue time)

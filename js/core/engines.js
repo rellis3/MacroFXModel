@@ -38,6 +38,8 @@ export const ENGINES = {
   'tot-board': E('/api/tot-board', 3, 'Terms of trade', 72),
   'fci-board': E('/api/fci-board', 3, 'Financial conditions', 72),
   'taylor-board': E('/api/taylor-board', 3, 'Taylor rule', 24 * 45, false),
+  // 2026-12-06 (owner: "migrate the others"): the live layer, wrapped like for like: prices since the open, the core's currency strength, the risk tape (u)
+  'market-live': E('/api/market-live', 3, 'Market live (moves since the open, currency strength, the live risk tape)', 24),
   'jobs-read': E('/api/jobs-read', 3, 'Jobs-report read (one score per employment report: US, GB, CA, AU, NZ)', 24 * 40, false),
   'fair-value': E('/api/fair-value', 3, 'Real effective exchange rates (BIS)', 24 * 45, false),
   'fx-fair-value': E('/api/fx-fair-value', 3, 'FX fair value', 72),
