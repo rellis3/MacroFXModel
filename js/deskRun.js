@@ -27,7 +27,7 @@ import { playbookText } from './releasePlaybook.js';
 import { checkBook } from './planCheck.js';
 import { buildBookPlans } from './planBuilder.js';
 import { holdUnexplained, yesterdaySection, YESTERDAY_TITLE, changedSection, CHANGED_TITLE } from './deskStability.js';
-import { anchorToFactors, derivePairCards, g10Legs } from './deskVoice.js';
+import { anchorToFactors, anchorToPillars, derivePairCards, g10Legs } from './deskVoice.js';
 import { createHash } from 'node:crypto';
 
 export const DESK_RUN_VERSION = 1;
@@ -108,7 +108,7 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, changedFeeds = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [], yesterday = null, factors = null, pillars = null, changedFeeds = null }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   const head = roles.find(r => r.id === 'head_of_desk');
   if (!head) throw new Error('role head_of_desk is missing');
@@ -191,9 +191,10 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
   // the A20 text check), G10 pair cards excepted; (3) the G10 pair cards take their direction from the final currency biases.
   if (headOut.ok) {
     const anchored = anchorToFactors(headOut.book, factors);
+    const anchoredPillars = anchorToPillars(headOut.book, pillars, factors);   // prereg A25: the core fundamental pillars, factor veto
     if (yesterday) headOut.book.stability = holdUnexplained(yesterday, headOut.book, { changedFeeds, skipCard: n => !!g10Legs(n) });
     const d = derivePairCards(headOut.book);
-    headOut.book.voice = { anchored, derived: d.derived, derivedChanged: d.derivedChanged, changedFeeds: Array.isArray(changedFeeds) ? changedFeeds.length : null };
+    headOut.book.voice = { anchored, anchoredPillars, derived: d.derived, derivedChanged: d.derivedChanged, changedFeeds: Array.isArray(changedFeeds) ? changedFeeds.length : null };
   }
   if (headOut.ok) {
     const gd = groupData(pack, allInstruments());

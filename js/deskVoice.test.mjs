@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { anchorToFactors, factorComposites, namesFactorOverruled, derivePairCards, g10Legs, ratingFromDiff } from './deskVoice.js';
+import { anchorToFactors, anchorToPillars, pillarComposites, namesPillarOverruled, factorComposites, namesFactorOverruled, derivePairCards, g10Legs, ratingFromDiff } from './deskVoice.js';
 
 test('factor anchor: against a clear composite with no factor named -> 0; agreeing, within +-0.5, at 0, or naming the factor -> left alone', () => {
   const book = { currencies: {
@@ -83,4 +83,36 @@ test('derived pair cards: a pair with a leg missing its bias keeps the Head rati
   const book = { currencies: { EUR: { bias: 1 } }, instruments: { EURUSD: { rating: 'SHORT', size: 0.5 } } };
   assert.equal(derivePairCards(book).derived, 0);
   assert.equal(book.instruments.EURUSD.rating, 'SHORT');
+});
+
+test('pillar anchor (A25): against clear pillars with no pillar named -> 0; factor veto, agreeing, inside 0.15, at 0, naming a pillar -> left alone', () => {
+  const book = { currencies: {
+    USD: { bias: -1, why: 'Fed cuts priced.' },                                   // pillars +0.4, factors +0.2: against, nothing named -> 0
+    EUR: { bias: 1, why: 'ECB on hold' },                                         // pillars -0.3 but factors +0.6: the factor veto -> kept
+    GBP: { bias: 1, why: 'sticky services' },                                     // pillars +0.2: agrees -> kept
+    JPY: { bias: -1, why: 'w' },                                                  // pillars +0.1: inside the band -> kept
+    AUD: { bias: 0, why: 'balanced' },                                            // 0 -> kept
+    CAD: { bias: 1, why: 'Growth overruled: oil carries it.' },                   // pillars -0.5, names a pillar overruled -> kept
+    CHF: { bias: 1, why: 'haven' },                                               // pillars -0.15 (band edge counts), factors -0.6 agree with pillars -> 0
+    NZD: { bias: 1, why: 'w' },                                                   // no pillar composite -> kept
+  } };
+  const out = anchorToPillars(book, { USD: 0.4, EUR: -0.3, GBP: 0.2, JPY: 0.1, AUD: -0.9, CAD: -0.5, CHF: -0.15 }, { USD: 0.2, EUR: 0.6, CHF: -0.6 });
+  assert.deepEqual(out.map(a => a.ccy), ['USD', 'CHF']);
+  assert.equal(book.currencies.USD.bias, 0);
+  assert.deepEqual(book.currencies.USD.anchoredPillars, { wanted: -1, pillars: 0.4, factors: 0.2, why: 'against the fundamental pillars without naming the pillar overruled' });
+  assert.match(book.currencies.USD.why, /^Fed cuts priced\. \(Set to 0 by code: -1 went against the fundamental pillars \+0\.4/);
+  for (const c of ['EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'NZD']) assert.equal(book.currencies[c].anchoredPillars, undefined, c);
+  assert.equal(book.currencies.EUR.bias, 1); assert.equal(book.currencies.CAD.bias, 1);
+  assert.deepEqual(anchorToPillars(book, null), []);
+  assert.deepEqual(anchorToPillars({ currencies: { USD: { bias: -1, why: 'x' } } }, { USD: 0.4 }).map(a => a.ccy), ['USD'], 'no factors: no veto');
+});
+
+test('pillar anchor (A25): pillar overrule wording and the composites from /api/core/fundamental-core', () => {
+  assert.ok(namesPillarOverruled('Despite strong inflation, the BoE is done.'));
+  assert.ok(namesPillarOverruled('Fundamentals outweighed by positioning.'));
+  assert.ok(!namesPillarOverruled('Overruled the bias engine.'));
+  assert.ok(!namesPillarOverruled('Growth is strong.'));
+  assert.deepEqual(pillarComposites({ ok: true, data: { currencies: { USD: { composite: 0.16 }, EUR: { composite: null } } } }), { USD: 0.16 });
+  assert.deepEqual(pillarComposites({ currencies: { GBP: { composite: -0.2 } } }), { GBP: -0.2 });
+  assert.equal(pillarComposites(null), null);
 });

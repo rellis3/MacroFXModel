@@ -4,7 +4,8 @@
  * against 34 of 51 for the single-prompt control. Anthropic models take no temperature, so the fix is structural. After the Head's
  * book is validated, runDesk applies, in this order:
  *   1. anchorToFactors: a currency bias against a clear FX factor composite (|z| >= 0.5) whose why does not name the factor it
- *      overrules is set to 0 (A21 asked for the reason; this enforces it);
+ *      overrules is set to 0 (A21 asked for the reason; this enforces it); then (A25, 2026-12-06) anchorToPillars: the same against
+ *      the core fundamental pillars' clear direction, unless the factors clearly disagree with the pillars;
  *   2. holdUnexplained (js/deskStability.js), stricter: a change of side must cite a feed that changed since yesterday's pack;
  *   3. derivePairCards: every pair of two of the eight G10 currencies takes its direction from the final currency biases,
  *      sign(bias[base] - bias[quote]); the Head's why and conviction stay, its size stays only when its direction agreed.
@@ -44,6 +45,42 @@ export function anchorToFactors(book, factors) {
     v.bias = 0;
     v.why = `${v.why ? `${v.why} ` : ''}(Set to 0 by code: ${sg(b)} went against the factor composite ${sg(+z.toFixed(2))} without naming the factor overruled.)`;
     anchored.push({ ccy: c, wanted: b, composite: z, why: v.anchored.why });
+  }
+  return anchored;
+}
+
+// prereg A25 (owner 2026-12-06, the desk anchor "layered"): the core fundamental pillars also anchor, after the factor check. A currency
+// bias against the pillars' clear direction (|composite| >= PILLAR_BAND, the core's CORE_DEADBAND in js/core/fundamentalCore.js) whose why
+// names no pillar overruled is set to 0, unless the factor composite clearly disagrees with the pillars (|z| >= ANCHOR_Z on the other side:
+// the factor veto of forge/DESK_ANCHOR_COMPOSITE_PREREG.md arm c, so the layered direction is 0). A bias already at 0 is left alone.
+export const PILLAR_BAND = 0.15;
+const PILLAR_RX = /\b(fundamentals?|pillars?|macro scorecard|rates?|policy|inflation|growth|labou?r|jobs|employment|demand|external|current account|trade balance)\b/i;
+
+/** Does a currency's why name a pillar as overruled? Both a pillar and an overrule word must appear. */
+export const namesPillarOverruled = why => typeof why === 'string' && PILLAR_RX.test(why) && OVERRULE_RX.test(why);
+
+/** /api/core/fundamental-core (the envelope or its data) -> { USD: composite, ... } (finite composites only); null when there are none. */
+export function pillarComposites(core) {
+  const cur = core?.data?.currencies ?? core?.currencies;
+  if (!cur || typeof cur !== 'object') return null;
+  const out = {};
+  for (const [c, r] of Object.entries(cur)) if (fin(r?.composite)) out[c] = r.composite;
+  return Object.keys(out).length ? out : null;
+}
+
+/** Step 1b (A25). Mutates book.currencies; returns the anchored list [{ ccy, wanted, pillars, factors, why }]. */
+export function anchorToPillars(book, pillars, factors = null) {
+  const anchored = [];
+  if (!book?.currencies || !pillars) return anchored;
+  for (const [c, v] of Object.entries(book.currencies)) {
+    const p = Number(pillars[c]), b = Number(v?.bias), z = Number(factors?.[c]);
+    if (!fin(p) || !fin(b) || Math.abs(p) < PILLAR_BAND || side(b) === 0 || side(b) === side(p)) continue;
+    if (fin(z) && Math.abs(z) >= ANCHOR_Z && side(z) !== side(p)) continue;   // the factor veto
+    if (namesPillarOverruled(v.why)) continue;
+    v.anchoredPillars = { wanted: b, pillars: p, factors: fin(z) ? z : null, why: 'against the fundamental pillars without naming the pillar overruled' };
+    v.bias = 0;
+    v.why = `${v.why ? `${v.why} ` : ''}(Set to 0 by code: ${sg(b)} went against the fundamental pillars ${sg(+p.toFixed(2))} without naming the pillar overruled.)`;
+    anchored.push({ ccy: c, wanted: b, pillars: p, factors: fin(z) ? z : null, why: v.anchoredPillars.why });
   }
   return anchored;
 }

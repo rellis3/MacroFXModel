@@ -338,7 +338,7 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
-import { factorComposites as _deskFactorComposites } from './js/deskVoice.js';
+import { factorComposites as _deskFactorComposites, pillarComposites as _deskPillarComposites } from './js/deskVoice.js';
 import { changedFeedIds as _deskChangedFeeds, eventFeedsOnly as _deskEventFeeds } from './js/deskStability.js';
 import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
 import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
@@ -5111,8 +5111,11 @@ async function _deskRun(trigger, job, mode = 'full') {
     engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
     factors = _deskFactorComposites(fxf.json);   // prereg A24: per-currency composite z, the anchor for the currency biases
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
+  // prereg A25 (owner 2026-12-06): the core fundamental pillars' composite per currency, the second anchor (factors veto it); in process
+  let pillars = null;
+  try { pillars = _deskPillarComposites(await _coreFundStore()); } catch (e) { console.warn('[desk-run] pillars:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, changedFeeds,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday, factors, pillars, changedFeeds,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
