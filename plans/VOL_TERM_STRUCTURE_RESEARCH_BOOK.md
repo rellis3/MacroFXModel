@@ -2776,3 +2776,58 @@ Major/Moderate release in +15..+60 min", so those misses count.
 
 **Verdict (pre-set rule): fail.** Per the brief, §35 runs with the release input dropped from base and layer alike. The
 mapped calendar (correct for every high-impact class) is kept for a labelled side-by-side arm only, never the headline.
+
+## §35 Brief: P2b time holdout on Jul-Dec 2026 (written and frozen 2026-12-07 before any holdout number; owner go 2026-12-07)
+
+**Question.** Does the slim burst-chance layer (§32: level L|5m..L|1w + forecaster eca, ecb) still beat the base on months
+no P2b fit or choice has seen (2026-07-03 → 2026-12-01)?
+
+**Frozen spec.** Rows, target (burst onset +15..+60 min), features and C grid as §33 (`p2_hazard` / `p2_ablation.frame`).
+One fit per market on the 3 years to 2026-07-02 (C chosen on its last 6 months, then refit on all 3 years, as every walk
+block); coefficients frozen; scored once on 2026-07-03 → 2026-12-01. Per §34 the release input is dropped from base and
+layer alike: base = forecast size + hour of day; layer = base + slim. All 12 markets (core 4 + §33's 8).
+
+**Pass (per market).** Log-loss lift of layer over base > 0 with the day-bootstrap 95% interval clear of 0, and lift > 0 in
+both halves (Jul-Sep, Oct-Nov). **Verdict:** confirmed if ≥ 9 of 12 pass; 7-8 partial; ≤ 6 not confirmed out of time
+(layer stays research only). Also reported: honest top tenth (threshold = 90th pct of the fit-window predictions) vs base
+rate, bottom tenth, and the §33 in-sample lift for comparison.
+
+**Side arm (labelled, not the verdict).** Same, with the release input back in, from the §34 Nasdaq-mapped calendar after
+2026-07-02 (DST-corrected; Moderate tier incomplete).
+
+**Data notes.** Features are point-in-time (A2 trailing deseasonalisation, A3 cut-off rebuild checks, QLIKE lines refitted
+daily on earlier days). The release input's absence weakens the base, so lifts here are not comparable one-for-one with §33.
+
+### §35 outcome (run 2026-12-07). Market finding: **not confirmed out of time (5 of 12 pass; rule ≥ 9)**
+
+Holdout 2026-07-03 → 2026-12-01 (107-108 days per market), fit frozen on the 3 years to 2026-07-02, release input dropped
+(`r35_holdout.py`, tables `r35_holdout_<I>.json`, `r35_summary.json`). Lift = log-loss gain of base + slim layer over base (%).
+
+| Market | burst base rate | lift | 95% interval | halves (Jul-Sep / Oct-Nov) | pass | §33 lift (in sample) | top decile layer / base | bottom decile layer |
+|---|---|---|---|---|---|---|---|---|
+| EURUSD | 5.6% | +1.76 | -0.94, 4.30 | +2.95 / -0.26 | no | +1.78 | 12.5 / 9.3% | 0.7% |
+| GBPUSD | 4.7% | +1.05 | -1.81, 3.98 | +2.64 / -1.25 | no | +2.66 | 12.7 / 11.6% | 0.0% |
+| GOLD | 5.0% | -1.07 | -2.89, 1.12 | -1.27 / -0.85 | no | +1.75 | 13.0 / 12.2% | 2.1% |
+| NQ | 5.6% | +4.19 | 1.64, 6.64 | +4.42 / +3.79 | **yes** | +4.46 | 11.1 / 9.2% | 0.5% |
+| USDJPY | 6.4% | +1.22 | -1.86, 4.00 | +1.28 / +1.15 | no | +1.02 | 13.5 / 8.9% | 1.8% |
+| AUDUSD | 5.3% | +4.27 | 1.63, 7.22 | +3.90 / +4.86 | **yes** | +2.33 | 14.9 / 10.1% | 1.2% |
+| USDCAD | 3.9% | +0.76 | -2.38, 3.89 | +2.07 / -1.26 | no | +1.86 | 9.5 / 9.5% | 0.7% |
+| EURGBP | 7.4% | +6.08 | 2.78, 9.76 | +10.53 / +0.32 | **yes** | +3.12 | 16.2 / 14.8% | 1.6% |
+| GBPJPY | 4.3% | +1.87 | -1.28, 4.91 | +2.80 / +0.90 | no | +3.14 | 10.5 / 5.8% | 0.7% |
+| SPX500 | 6.1% | +4.01 | 0.83, 7.17 | +3.95 / +4.09 | **yes** | +4.19 | 10.9 / 12.0% | 1.2% |
+| DE30 | 6.8% | +2.04 | -0.51, 4.64 | +1.55 / +2.85 | no | +3.49 | 9.7 / 9.8% | 1.1% |
+| UK100 | 6.7% | +4.06 | 1.79, 6.39 | +1.88 / +8.15 | **yes** | +4.89 | 10.9 / 11.4% | 0.0% |
+
+**Verdict (pre-set rule): not confirmed out of time** (5 of 12; ≤ 6 = layer stays research only).
+
+**Reading.** The sign held: 11 of 12 lifts are positive, mean +2.5% against +2.9% in sample, and the indices (NQ, SPX500,
+UK100) pass cleanly. What failed is precision: ~108 days per market give intervals about ±3%, wider than most FX lifts.
+Gold is the one real miss: its frozen fit predicts too low for H2 2026 (mean predicted ~3.5% vs 5.0% actual, both models), so
+no holdout row reached the fit window's top-tenth threshold, and log-loss falls although the layer's ranking still holds (top
+decile 13.0% vs bottom 2.1%). The quiet end keeps working out of time: the layer's bottom decile bursts 0-2.1% (≤ 1.2% on
+11 of 12) vs a 3.9-7.4% base rate. Release input: the side arm (Nasdaq-mapped releases back in) gives the same picture
+(the same 5 of 12 pass, lifts within about 0.2 of the headline), so dropping it did not cause the miss.
+
+**What this changes.** P2b slim stays a research layer, not live. The "stand aside when quiet" reading (bottom decile) is the
+part that has now held in sample, on 8 unseen markets and out of time. Re-run this holdout with the same frozen fit once
+another 6 months exist (to 2027-06): twice the days narrow the intervals by about 30%; that rerun is the pre-set next check, not a re-pick.

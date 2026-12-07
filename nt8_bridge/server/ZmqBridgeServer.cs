@@ -140,6 +140,11 @@ namespace NT8ZmqBridge.Server
                 var br = new BarsRequest(inst, startLocal, endLocal);
                 br.BarsPeriod = new BarsPeriod { BarsPeriodType = tick ? BarsPeriodType.Tick : BarsPeriodType.Minute, Value = 1, MarketDataType = series };
                 br.TradingHours = inst.MasterInstrument.TradingHours;
+                // 2026-12-07: NT8's global "merge back-adjusted" policy also applied here, so a contract pulled before NT8's own
+                // rollover date came back as the PREVIOUS contract plus a constant offset (NQ Dec = Sep + 299.25 every minute until
+                // 11 Sep; NQ/6E Mar = Dec exactly, offset 0, until the December rollover). Per-contract pulls want the contract's
+                // own trades, so merging is off unless the request asks for the global setting ("merge": "global").
+                br.MergePolicy = (Str(req, "merge") ?? "none") == "global" ? MergePolicy.UseGlobalSettings : MergePolicy.DoNotMerge;
                 br.Request((bars, code, text) =>
                 {
                     try

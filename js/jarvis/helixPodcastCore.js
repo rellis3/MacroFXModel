@@ -21,12 +21,12 @@ export const SPEAKERS = ['HOST', 'ANALYST'];
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
 export const CHAPTERS = {
-  intro: 'Welcome', lookback: 'Last week we said…', story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
+  intro: 'Welcome', lookback: 'Last week we said…', argument: "The week's argument", story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
   concept: 'The idea', scorecard: 'How did Helix do', change: 'What would change the picture', release: 'The release', signoff: 'Sign-off',
 };
 export const PLAN = {
   daily: ['intro', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
-  weekly: ['intro', 'lookback', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
+  weekly: ['intro', 'lookback', 'argument', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
   flash: ['intro', 'release', 'priced', 'upcoming', 'signoff'],
 };
 export const SIGNOFF = 'Everything in this programme was description and education: not a forecast, not advice, and not a trade call.';
@@ -348,7 +348,7 @@ const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.leng
  * release (flash: { key, ccy, ms, name }) }. Returns { kind, builtAt, date, facts: [{ id, seg, say, src, asOf }], concept, glossary: [terms], plan, sources, missing }.
  * Every number the episode may say is inside a fact's `say`, a full spoken sentence; the template speaks these sentences and the model may only rephrase them.
  */
-export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null, disputed = null, snap = null } = {}) {
+export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scorecard = null, evidence = [], release = null, lookback = null, weekRanges = null, disputed = null, snap = null, stories = null } = {}) {
   if (!KINDS[kind]) throw new Error(`unknown kind ${kind}`);
   const facts = [], sources = new Map(), missing = [];
   // FACT CHECK (optional, js/terminal/helixFactCheckCore.js): a number a second source disputes never enters the pack, so the fact gate keeps it off the air
@@ -369,6 +369,16 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
 
   // LAST WEEK WE SAID (weekly): the previous episode's forward items checked against what happened (js/jarvis/helixPodcastLookback.js lookbackFacts; already spoken sentences)
   if (weekly) for (const f of (Array.isArray(lookback?.facts) ? lookback.facts : []).slice(0, 12)) { push('lookback', f.id, f.say, f.src, f.asOf ?? null); if (f.speaker && facts.at(-1)?.id === f.id) facts.at(-1).speaker = f.speaker; }
+
+  // THE WEEK'S ARGUMENT (weekly; owner 2026-12-07): each morning's story from the desk run (js/jarvis/helixStoryCore.js, GET /api/helix/story?date=), argued over. The videos told
+  // each story once on its morning; the podcast puts them side by side and tests them, so the two never say the same thing. stories = [{ date, story }] oldest first.
+  if (weekly) for (const d of (Array.isArray(stories) ? stories : []).slice(-5)) {
+    const s = d?.story, wd = d?.date ? new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }) : null;
+    if (!s?.thesis?.headline || !wd) continue;
+    const ear = t => String(t ?? '').replace(/\bshort gamma\b/gi, 'negative gamma').replace(/\blong gamma\b/gi, 'positive gamma');      // the podcast never says long or short (its lint)
+    push('argument', `arg-${d.date}`, `On ${wd} morning the desk's story was: ${s.thesis.headline}. ${ear(s.thesis.say)}`, '/api/helix/story (the desk run, that morning)', d.date);
+    if (s.against) push('argument', `arg-${d.date}-against`, `What would have shown ${wd}'s story wrong: ${ear(s.against)}`, '/api/helix/story', d.date);
+  }
 
   // THE STORY (questions 1-3, 5, 7): the Trader's Read on the chain
   const idea = weekly ? tr?.stories?.byWin?.[5] ?? tr?.idea : tr?.idea;
@@ -657,6 +667,7 @@ export const SYSTEM_RULES = [
   'Follow the reasoning spine of the eight questions: the story, what it rests on (the weak link), whether the data agrees now, what the market already prices and how it is positioned, how price reacted to news, what is on the calendar, the horizon, and what would change the picture. For us "expression" means how the market is pricing and positioned, never what to do.',
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
   'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
+  "The chapter \"The week's argument\" (weekly) takes each morning's story in turn: HOST argues against it using its \"what would have shown it wrong\" line and the week's facts; ANALYST defends it or concedes. Say plainly when a story did not survive the week. Never say what comes next.",
   'Do not write a sign-off; the programme adds its own.',
   'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
 ].join('\n');

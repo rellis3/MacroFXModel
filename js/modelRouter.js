@@ -125,6 +125,8 @@ export const TASK_CLASS = {
   // returned no JSON. Medium for the analysts, debaters and desks; high for the managers and the Head.
   'desk-analyst': { ledger: 'brief', label: 'Desk pipeline: analysts',     models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
   'desk-head':    { ledger: 'brief', label: 'Desk pipeline: Head of Desk', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'high' } },
+  // Helix's morning story (js/jarvis/helixStoryCore.js; owner 2026-12-07): ONE call after the desk run, the analysts' reports (about 10k tokens) in, a short JSON story out; at most two tries a day.
+  'helix-story':  { ledger: null,    label: 'Helix: the morning story from the desk run', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
   // the news wire's headline reads (agent 21): a batch of up to 20 headlines every 2 minutes at most, so it runs on
   // DeepSeek by default whatever the global default is (owner 2026-11-05: "all model reads for news on DeepSeek for
   // cost"). `defaultProvider` sits under a per-task choice (ai_routing_v1 / AI_TASK_DESK_NEWS) and over the global one.

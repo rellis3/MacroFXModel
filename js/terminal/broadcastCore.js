@@ -13,6 +13,7 @@ import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekPr
 import { voice, moversSay } from './speech/phrasing.js';
 import { isDisputed, dropSentences } from './helixFactCheckCore.js';
 import { applyConfidence } from './helixConfidence.js';
+import { storyHead, storyLead, storyLines } from '../jarvis/helixStoryCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -129,10 +130,12 @@ export function pickLead(inp = {}, n = 3) {
     cand.push({ kind: 'chain', score: Math.min(4, 1.6 + 0.5 * ch.broken), figure: `${ch.broken} of ${judged}`, figLabel: 'textbook links broken', headline: ch.broken === 1 ? 'A textbook link has broken' : 'Textbook links are breaking', sub: names.slice(0, 2).join('  ·  ') || 'in the macro chain', tone: 'gold',
       say: `in the chain, ${numWord(ch.broken)} of ${numWord(judged)} textbook links ${ch.broken === 1 ? 'is' : 'are'} broken${names.length ? `, ${ch.broken === 1 ? '' : 'led by '}${names[0]}` : ''}.` });
   }
-  const big = ev.filter(e => e.big), first = big[0] ?? ev[0];
+  // a speech never leads over a data release, and is never called a release (7 Dec 2026: "ECB President-Designate…" was "the one big release")
+  const speech = e => /\bspeaks?\b|\bspeech|testif|\bremarks\b|\bhearing\b/i.test(e.event);
+  const big = ev.filter(e => e.big), first = big.find(e => !speech(e)) ?? ev.find(e => !speech(e)) ?? big[0] ?? ev[0], word = first && speech(first) ? 'event' : 'release';
   if (first) {
-    cand.push({ kind: 'event', score: big.length ? 1.9 : 1.25, figure: first.time || `${ev.length}`, figLabel: first.time ? 'UK time' : 'releases today', headline: evName(first), sub: `${ev.length === 1 ? 'The one' : `One of ${ev.length}`} high-impact release${ev.length === 1 ? '' : 's'} today`, tone: 'tx',
-      say: `${first.time ? `at ${first.time} UK time, ` : 'today, '}${evName(first)}. ${ev.length > 1 ? `It heads a list of ${numWord(ev.length)}.` : 'The one big release today.'}` });
+    cand.push({ kind: 'event', score: big.length ? 1.9 : 1.25, figure: first.time || `${ev.length}`, figLabel: first.time ? 'UK time' : 'releases today', headline: evName(first), sub: `${ev.length === 1 ? 'The one' : `One of ${ev.length}`} high-impact ${word}${ev.length === 1 ? '' : 's'} today`, tone: 'tx',
+      say: `${first.time ? `at ${first.time} UK time, ` : 'today, '}${evName(first)}. ${ev.length > 1 ? `It heads a list of ${numWord(ev.length)}.` : `The one big ${word} today.`}` });
   }
   cand.sort((a, b) => b.score - a.score);
   const out = [], cnt = { mover: 0, chain: 0, event: 0 }, lim = { mover: 2, chain: 1, event: 1 };
@@ -228,6 +231,19 @@ export const BUILTIN = {
     const dd = inp.dayDelta; if (dd?.text && !inp.guide && inp.leadKeys && !inp.leadKeys.includes(dd.key)) t.push(dd.text);      // HELIX MEMORY: the day-on-day line, once, when the lead did not say it
     return { title: 'Today as candles', view: 'candles', cam: { fly: true }, text: t.join(' '), figure: top ? { value: timesFig(top.ratio), label: `${marketName(top.key, { short: true })} vs usual` } : { value: `${bd.up} / ${bd.dn}`, label: 'up / down' } };
   },
+  // THE SCORECARD (owner 2026-12-07, after Gartman's letter, which kept score in public): how many of the last briefing's checkable descriptions still held at the close
+  // (the evening scorer, helixScoreCore.js), and the rolling rate. inp.scorecard = the rolling summary (helix/scores/_summary.json). Calibration of descriptions, never a P&L.
+  record(inp) {
+    const sc = inp.scorecard, days = sc?.days ?? {}, today = dayKey(inp), last = Object.keys(days).filter(d => d < today).sort().pop();
+    if (!last) return null;
+    const c = Object.values(days[last] ?? {}).filter(Array.isArray).reduce((a, x) => [a[0] + (x[0] ?? 0), a[1] + (x[1] ?? 0)], [0, 0]), all = sc.all ?? {};
+    if (!(c[1] > 0)) return null;
+    const wd = new Date(`${last}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), gap = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${last}T12:00:00Z`)) / 864e5);
+    const when = gap === 1 ? 'Yesterday' : `On ${wd}`;
+    const t = [`The scorecard. ${when}, Helix said ${numWord(c[1])} thing${c[1] === 1 ? '' : 's'} about the day that the close could check; ${countWord(c[0])} still held at the close.`];
+    if (fin(all.n) && all.n >= 10 && fin(all.rate)) t.push(`Over the last ${sc.nDays ?? 'few'} days, ${Math.round(all.rate * 100)} percent of ${all.n} held.`);
+    return { title: 'The scorecard', view: 'globe', cam: { region: 'world' }, text: t.join(' '), figure: { value: `${c[0]} of ${c[1]}`, label: `held at the close, ${wd}` } };
+  },
   chain(inp) {
     const ch = inp.chain; if (!ch) return null;
     const head = ch.headline ? clean(ch.headline).replace(/first-order reads are enough today/i, 'the first-order reads are enough') : `${ch.holding ?? 0} links are holding and ${ch.broken ?? 0} are broken.`;
@@ -290,6 +306,8 @@ export const SEGMENTS = [
   // never in a published programme (YouTube, podcast). Measured analysis (currency strength, ranges, moves against usual) stays in. The scenes still exist for the terminal.
   { id: 'deskview', name: "The Desk's View", wide: true, morning: true, private: true, segue: '', tiers: [['deskview']] },
   { id: 'bias', name: "The Desk's Reading", wide: true, morning: true, private: true, segue: '', tiers: [['biasboard']] },
+  // THE SCORECARD: the morning only (the evening's own 'The Day' checks the morning's ranges against the day)
+  { id: 'record', name: 'The Scorecard', morning: true, segue: '', bodyless: false, tiers: [['record']] },
   { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']], ev: null },
   { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']], am: null },
   { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
@@ -465,13 +483,13 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     return (built[id] = x);
   };
   const segs = [];
-  const pod = podAs === 'morning' || podAs === 'evening' ? podAs : programme === 'briefing' ? partOfDay(date.hour) : 'evening', seg = id => SEGMENTS.find(s => s.id === id), day = SEGMENTS.filter(s => !s.evening && !s.wide && s.id !== 'ahead'), w = id => (short ? null : seg(id));
+  const pod = podAs === 'morning' || podAs === 'evening' ? podAs : programme === 'briefing' ? partOfDay(date.hour) : 'evening', seg = id => SEGMENTS.find(s => s.id === id), day = SEGMENTS.filter(s => !s.evening && !s.wide && s.id !== 'ahead' && s.id !== 'record'), w = id => (short ? null : seg(id));
   day.splice(day.findIndex(s => s.id === 'rates') + 1, 0, ...[w('curve')].filter(Boolean));      // wide: the Treasury curve straight after rates
   day.splice(day.findIndex(s => s.id === 'vol'), 0, ...[w('cross'), w('stress')].filter(Boolean));      // wide: cross-asset before volatility
   // morning: the outlook first; afternoon: the outlook last; evening: the day and its releases first, tomorrow last, no outlook (the day is done)
   const lens = s => { const t = pod === 'morning' || pod === 'afternoon' ? s.am : pod === 'evening' ? s.ev : undefined; return t === undefined ? s : t === null ? null : { ...s, tiers: t }; };
   const lensed = programme === 'special' ? SPECIAL_SEGMENTS : null;
-  const order0 = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
+  const order0 = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [seg('record'), w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
   const order = (lensed ?? (guide ? order0 : order0.map(lens).filter(Boolean))).filter(s => !s.private);      // the desk's long/short readings are never published
   for (const s of order) {
     let scenes = [];
@@ -481,11 +499,13 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     segs.push({ id: s.id, name: s.name, segue: s.segue, scenes });
   }
   const part = partOfDay(date.hour), when = part === 'morning' ? 'this morning' : part === 'afternoon' ? 'this afternoon' : 'tonight';
-  const head0 = !guide && programme !== 'special' && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
+  // THE STORY (owner 2026-12-07, js/jarvis/helixStoryCore.js): a morning briefing with the desk run's story opens on its thesis (THE HEADLINE) and tells its three stories as THE LEAD
+  const story = !guide && programme === 'briefing' && pod === 'morning' && inp.story?.thesis?.headline && inp.story.stories?.length >= 2 ? inp.story : null;
+  const head0 = story ? storyHead(story) : !guide && programme !== 'special' && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
   const head = head0 && disputed.length && (head0.facts ?? []).some(f => isDisputed(disputed, f.kind, f.key)) ? null : head0;      // a disputed headline number: the headline is left out
   const leadMovers = disputed.length ? (inp.movers ?? []).filter(m => !isDisputed(disputed, 'mkt_move', m?.key)) : inp.movers;
-  let lead = guide || programme === 'special' ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
-  const lines = leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
+  let lead = story ? storyLead(story) : guide || programme === 'special' ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (!story && lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
+  const lines = story ? storyLines(story, lead) : leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
   const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {
     const total = list.length + 1, items = [], said = new Set();          // + the sign-off

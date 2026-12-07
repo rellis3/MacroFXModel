@@ -296,6 +296,7 @@ export const CATALOGUE = {
   "/api/helix/factcheck/pre": 5,
   "/api/helix/record": 6,
   "/api/helix/release-snapshot": 5,
+  "/api/helix/story": 5,
   "/api/helix/roll-health": 0,
   "/api/helix/scores": 6,
   "/api/helix/stress": 5,

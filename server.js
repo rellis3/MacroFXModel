@@ -5173,6 +5173,7 @@ async function _deskRun(trigger, job, mode = 'full') {
     if (run.head?.ok) await checkpoint.clear();
   } catch (e) { console.warn('[desk-run] save failed:', e.message); }
   if (run.newsletter?.ok) { job.stage = 'claims check'; await _ccRun(run.date).catch(e => console.warn('[desk-claims]', e.message)); }   // Phase 16, after the save
+  if (run.date === _dpLondonDate(Date.now()) && Object.keys(run.analysts ?? {}).length) _hsBuild(run.date, { force: true }).catch(e => console.warn('[helix-story]', e.message));   // Helix's morning story, from this run
   if (run.mode === 'full' && run.head?.ok) { job.stage = 'day forecast'; await _dfRun(run.date).catch(e => console.warn('[desk-dayfc]', e.message)); }   // Phase 3's day-forecast writer, after the save
   console.log(`[desk-run] ${run.date} (${run.mode}): ${Object.values(run.analysts).filter(a => a.ok).length}/${Object.keys(run.analysts).length} analysts, debate failures ${run.debate?.failed?.length ?? '-'}, head ${run.head?.ok ? 'ok' : 'FAILED'}, ${run.calls} calls, tokens in ${run.usage.in} out ${run.usage.out}`);
   return run;
@@ -9921,6 +9922,53 @@ app.get('/api/cog-chart/candles', async (req, res) => {
 // printed and how far gold, the Nasdaq and the currency moved after it (OANDA 5-minute bars, sized against each market's usual half hour at that time of day), not the
 // morning's snapshot. ?key=2026-12-04|USD|13:30 (special-due's key) or ?ms=&ccy=; &name= the release (its surprise-store event, so its print is read first). Read-only, 60 s cache.
 const _rsCache = new Map();
+// ── HELIX: THE MORNING STORY (js/jarvis/helixStoryCore.js; owner 2026-12-07: "a level of analysis which traders would go, that's good") ──
+// Layer 5 on the core: the morning desk run's analyst reports (the one true analysis) turned into a publishable thesis + three stories, description only, every figure from
+// the reports. Built once after the desk run (and on the first GET of the day if that missed); a refusal is stored with its reasons so a failing day never keeps paying.
+const _HS_KEY = date => `desk_run_story_${date}`;
+let _hsBusy = null;
+async function _hsBuild(date, { force = false } = {}) {
+  // a stored story is final; a stored refusal is tried once more (at most two builds a day, so a bad day costs at most four calls)
+  const prev = await kv.get(_HS_KEY(date)).then(r => (r ? JSON.parse(r) : null)).catch(() => null), builds = (prev?.builds ?? 1);
+  if (prev && (prev.ok || builds >= 2) && !force) return prev;
+  if (_hsBusy) return _hsBusy;
+  _hsBusy = (async () => {
+    const run = await _drLoad(date); if (!run?.analysts || !Object.keys(run.analysts).length) return { ok: false, date, error: 'no desk run for that day' };
+    if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
+    const { storyFacts, storyPrompt, checkStory, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
+    const facts = storyFacts(run), reasons = []; let out = null, model = null, draft = null;
+    for (let i = 0; i < 2 && !out; i++) {
+      try {
+        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write the whole JSON object again (thesis, three stories, against, question), fixing that.` : ''), maxTokens: 6000, label: 'helix-story' });
+        model = r.model ?? null; draft = String(r.text ?? _antText(r) ?? '').slice(0, 8000);
+        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts);
+        if (c.ok) out = c.story; else reasons.push(c.reason);
+      } catch (e) { reasons.push(e.message); }
+    }
+    const n = prev ? builds + 1 : 1;
+    const rec = out ? { ok: true, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons }
+      : { ok: false, builds: n, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons, draft };      // the last draft kept, so a refusal can be read and the check tuned
+    await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
+    if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
+    return rec;
+  })().finally(() => { _hsBusy = null; });
+  return _hsBusy;
+}
+// owner-only: build today's story again (after a refusal, or a later desk run). One or two paid calls.
+app.post('/api/helix/story/rebuild', _ownerOnly, async (_req, res) => {
+  try { res.json(await _hsBuild(_dpLondonDate(Date.now()), { force: true })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/helix/story', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const today = _dpLondonDate(Date.now()), date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.date ?? '')) ? String(req.query.date) : today;
+    const raw = await kv.get(_HS_KEY(date)).catch(() => null), got = raw ? JSON.parse(raw) : null;
+    if (got && (got.ok || date !== today || (got.builds ?? 1) >= 2)) return res.json(got);
+    if (date !== today) return res.json({ ok: false, date, error: 'no story stored for that day' });
+    res.json(await _hsBuild(date));      // the first read of the day builds it if the desk run's hook missed (once: a refusal is stored too)
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 app.get('/api/helix/release-snapshot', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {
@@ -46486,7 +46534,7 @@ app.get('/api/expiry-track', async (req, res) => {
 // GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · &dteMin=&dteMax= (the book from those expiries only)
 // · ?list=1: the markets and capture dates. Commodities read oi_raw_cmdty_<day> (server archive from 2026-12-07, backfilled from 2026-10-02).
 // A day's answer is cached by (pair, date); the last two capture days are re-built after 30 min (the IV boxes can land after the ladder).
-const _oiReplayCache = new Map();
+const _oiReplayCache = new Map(), _oiReplayPairDays = new Map();
 app.get('/api/oi-replay', async (req, res) => {
   try {
     const { replayOiDay, VERSION } = await import('./js/oiReplay.js');
@@ -46498,7 +46546,16 @@ app.get('/api/oi-replay', async (req, res) => {
       const day = await readRawDay(kv, last, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true });
       const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};   // the commodities the store holds today, listed even before their archive has a day
       const pairs = [...new Set([...Object.keys(day || {}).filter(k => day[k]?.rawOI), ...Object.keys(cm)])];
-      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs, commodities: pairs.filter(k => _OI_SPEC[k]) });
+      // per market: its first and last capture day (each day's market list read once per process, the last two re-read)
+      const todo = dates.filter(d => !_oiReplayPairDays.has(d) || dates.slice(-2).includes(d));
+      for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async d => {
+        const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true }).catch(() => null);
+        _oiReplayPairDays.set(d, Object.keys(all || {}).filter(k => all[k]?.rawOI));
+      }));
+      const ranges = {};
+      for (const d of dates) for (const k of _oiReplayPairDays.get(d) || []) { const r = ranges[k] ||= { first: d, last: d, days: 0 }; r.last = d; r.days++; }
+      const { FUT_ROOT } = await import('./js/futM1.js');
+      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs, commodities: pairs.filter(k => _OI_SPEC[k]), ranges, futRoots: FUT_ROOT });
     }
     const pair = String(req.query.pair || 'XAU/USD');
     const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to || '')) ? String(req.query.to) : last;
@@ -46525,6 +46582,39 @@ app.get('/api/oi-replay', async (req, res) => {
       _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);
     }
     res.json({ ok: true, version: VERSION, pair, from, to, asOf: want.at(-1) ?? last, first: dates[0], last, days, errors: Object.keys(errors).length ? errors : undefined });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// OI Replay futures candles (oi-replay.html "Futures" source; js/futM1.js): the laptop's NinjaTrader 1-minute bars in R2 fut_m1/<ROOT>/<YYYY-MM>.parquet
+// (scripts/futures-m1-upload), in CME terms, bucketed on the London wall clock like /api/ohlc-range. Each candle carries its contract ('NQ_12-26')
+// and CME code ('NQZ6') so the page can put each capture's lines on the right contract.
+// GET /api/oi-replay/futures?pair=NAS100_USD (or root=NQ)&from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=M15  (≤ 63 days; London days from..to+1)
+const _futM1Cache = new Map();
+app.get('/api/oi-replay/futures', async (req, res) => {
+  try {
+    const F = await import('./js/futM1.js');
+    const root = String(req.query.root || F.FUT_ROOT[String(req.query.pair || '')] || '').toUpperCase();
+    if (!/^[A-Z0-9]{1,5}$/.test(root)) return res.status(400).json({ ok: false, error: 'no futures root for that market' });
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    const from = String(req.query.from || ''), to = String(req.query.to || '');
+    if (!day.test(from) || !day.test(to) || from > to) return res.status(400).json({ ok: false, error: 'from and to (YYYY-MM-DD) needed' });
+    if ((Date.parse(to) - Date.parse(from)) / 864e5 > 63) return res.status(400).json({ ok: false, error: 'at most 63 days a request' });
+    if (!_r2Ok()) return res.status(503).json({ ok: false, error: 'R2 not configured' });
+    const fromMs = Date.parse(from + 'T00:00:00Z') - 2 * 3600e3, toMs = Date.parse(to + 'T00:00:00Z') + 2 * 864e5 + 2 * 3600e3;   // ± the London offset; trimmed below
+    let rows = [];
+    for (const ym of F.monthsBetween(fromMs, toMs)) {
+      const ck = `${root}|${ym}`, hit = _futM1Cache.get(ck);
+      let mr = hit && Date.now() - hit.ts < 6 * 3600e3 ? hit.v : null;
+      if (!mr) {
+        const buf = await _r2GetBuffer(`fut_m1/${root}/${ym}.parquet`).catch(() => null);
+        mr = buf ? await F.readMonth(buf) : [];
+        _futM1Cache.set(ck, { v: mr, ts: Date.now() }); capMap(_futM1Cache, 12);
+      }
+      rows = rows.concat(mr);
+    }
+    const lo = from + ' 00:00:00', hi = new Date(Date.parse(to) + 864e5).toISOString().slice(0, 10) + ' 23:59:59';
+    const gran = ['M1', 'M5', 'M15', 'M30', 'H1'].includes(String(req.query.granularity)) ? String(req.query.granularity) : 'M15';
+    const values = F.aggregate(rows, { fromMs, toMs, gran }).filter(c => c.datetime >= lo && c.datetime <= hi);
+    res.json({ ok: true, version: F.VERSION, root, from, to, granularity: gran, values, error: values.length ? undefined : `no ${root} bars in R2 for that range` });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Swing Map (swing-map.html): the gold-chart picture for one instrument from measured parts only — legs and the live

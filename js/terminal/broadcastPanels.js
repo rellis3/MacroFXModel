@@ -46,8 +46,13 @@ export function toneData(ml, flags, gpr) {
 export function toneText(d) {
   if (!d) return '';
   const t = [];
-  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}.` : 'Market tone.');
-  if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
+  // the tone says what the price tape is made of, and a tape with no stress flag on is said as price, not stress (7 Dec 2026: "risk-off" then "none of the six stress flags is on")
+  const LEG = { equities: 'equities', havens: 'the havens', commodityFx: 'the commodity currencies', gold: 'gold' };
+  const legs = Object.entries(d.legs ?? {}).filter(([k, v]) => LEG[k] && fin(v) && Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+  const led = (d.label === 'risk-off' || d.label === 'risk-on') && legs.length ? `, led by ${list(legs.map(([k, v]) => `${LEG[k]} ${v > 0 ? 'up' : 'down'}`))}` : '';
+  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}${led}.` : 'Market tone.');
+  if (d.flagsTotal && !d.flagsOn.length && (d.label === 'risk-off' || d.label === 'risk-on')) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so this is prices moving, not stress building.`);
+  else if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
   if (d.ccy.length >= 4) t.push(`The strongest currency today is ${CCY[d.ccy[0].ccy] ?? d.ccy[0].ccy}, the weakest ${CCY[d.ccy[d.ccy.length - 1].ccy] ?? d.ccy[d.ccy.length - 1].ccy}.`);
   return t.join(' ');
 }
@@ -77,10 +82,21 @@ export function wireItems(news, sinceMs, n = 4) {
   }
   return out;
 }
-export function wireText(items) {
+// THE STORY LINKED TO THE MOVE (7 Dec 2026: the wire named a BoJ hike and Gulf tanker strikes with no yen or oil number): after each story, the measured move so far of the
+// market it touched (the board's row: the move and its multiple of a usual day), said once per market. rows = the board (candleRows); none = the words alone, as before.
+const WIRE_KEY = { JPY: 'USDJPY', EUR: 'EURUSD', GBP: 'GBPUSD', AUD: 'AUDUSD', NZD: 'NZDUSD', CAD: 'USDCAD', CHF: 'USDCHF', GOLD: 'GOLD', OIL: 'BRENT', EQUITIES: 'NQ' };
+const pctSay = v => { const a = Math.abs(v); return `${a >= 1 ? a.toFixed(1) : String(+a.toFixed(2))} percent`; };
+const xSay = r => { const a = Math.abs(r); return a < 1.15 && a > 0.85 ? 'about its usual move' : `${a >= 1.95 && a < 2.05 ? 'twice' : `${a.toFixed(1)} times`} its usual move`; };
+export function wireText(items, rows = []) {
   if (!items.length) return '';
-  const whys = items.map(x => x.why || x.title).filter(Boolean).slice(0, 3).map(s => s.replace(/\s+/g, ' ').replace(/[.!?]?$/, '.'));
-  return `What drove it, from the news wire. ${whys.join(' ')}`;
+  const byKey = Object.fromEntries((rows ?? []).filter(r => r?.key && fin(r.oc) && fin(r.ratio)).map(r => [r.key, r])), said = new Set();
+  const lines = items.filter(x => x.why || x.title).slice(0, 3).map(x => {
+    let s = String(x.why || x.title).replace(/\s+/g, ' ').replace(/[.!?]?$/, '.');
+    const r = (x.impact ?? []).map(([k]) => byKey[WIRE_KEY[k]]).find(r => r && !said.has(r.key) && Math.abs(r.ratio) >= 0.5);
+    if (r) { said.add(r.key); s += ` ${spokenName(r.key).replace(/^./, c => c.toUpperCase())} is ${r.oc > 0 ? 'up' : 'down'} ${pctSay(r.oc)} so far, ${xSay(r.ratio)}.`; }
+    return s;
+  });
+  return `What drove it, from the news wire. ${lines.join(' ')}`;
 }
 function wireHtml(items) {
   return `<div class="bp-wire">${items.map((x, i) => `<article class="bp-news" style="--i:${i}"><div class="bp-nt"><b>${londonHM(x.t)}</b><span>${esc(x.source)}</span><em>TIER ${x.tier}</em></div>
@@ -247,7 +263,7 @@ registerShowScene({
 registerShowScene({
   id: 'wire', after: 'tone',
   async prepare(api) { const now = Date.now(), n = await ok(api.jf('/api/desk-news?pack=1')); return wireItems(n, isEvening(now) ? sevenLondon(now) - 3600e3 : now - 18 * 3600e3); },
-  build(inp, items) { const text = wireText(items ?? []); if (!text) return null; return { title: 'What drove it', view: 'globe', cam: { region: 'world' }, text, panel: panel('wire', 'WHAT DROVE IT', 'The news wire, and the markets each story touched', wireHtml(items)) }; },
+  build(inp, items) { const text = wireText(items ?? [], inp?.rows ?? []); if (!text) return null; return { title: 'What drove it', view: 'globe', cam: { region: 'world' }, text, panel: panel('wire', 'WHAT DROVE IT', 'The news wire, and the markets each story touched', wireHtml(items)) }; },
 });
 registerShowScene({
   id: 'curve', after: 'yields',
