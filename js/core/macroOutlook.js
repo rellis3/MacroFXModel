@@ -16,7 +16,8 @@
 //   20 days  a direction only when a 20-day validated rule fires (dollar -> metals, US 2y 3-month change -> energy); the FX slow layers (macro, value,
 //            carry, policy gap: unproven) show as a LEAN at 50%.
 //   5 days   a direction only when the FX 2y yield-gap shock fires (validated at a 3-day hold); a swing-book LOW call shows as a LEAN at 50%.
-//   1 day    no direction: every 1-day direction rule tested was a coin flip. The 1-day read is the expected range, the event risk and, when a longer
+//   1 day    no direction: no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since
+//            (macro-input-horizon-map, daily-driver-horizon-map, 2026-12-06). The 1-day read is the expected range, the event risk and, when a longer
 //            call is live, that the day sits inside it.
 //   Blending horizons or inputs into one learned score made results worse every time (overconfident), so the horizons are shown side by side.
 //
@@ -77,7 +78,7 @@ export function horizonsOf(a) {
   }
   const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V');
   out.h1 = { view: 'NO EDGE', prob: RULES.neutralP, evidence: 'X', confidence: null,
-    basis: `1-day direction tested as a coin flip${live ? `; today sits inside the ${live.view} call (${live.hold}-session hold), which is graded on its hold, not day by day` : ''}` };
+    basis: `no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since${live ? `; today sits inside the ${live.view} call (${live.hold}-session hold), which is graded on its hold, not day by day` : ''}` };
   return out;
 }
 
@@ -182,7 +183,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     notes: [
       'SHADOW: a forward record from the first midnight snapshot. Not a trade signal until that record supports it.',
       'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.',
-      '1-day direction: no edge (every 1-day direction rule tested was a coin flip). The 1-day read is range plus event risk.',
+      '1-day direction: no proven edge (no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since). The 1-day read is range plus event risk.',
       'Environment, catalysts and positioning explain and size; they cast no direction vote (their own verdicts are on macro-regime and catalysts).',
     ],
     data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line })) } : null,
