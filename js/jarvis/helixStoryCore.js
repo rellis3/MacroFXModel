@@ -46,7 +46,7 @@ THE LAW (this is published; UK rules on investment recommendations apply):
 
 Return JSON only:
 {"thesis":{"headline":"at most 12 words: the one thing that matters this morning","say":"2 or 3 spoken sentences, 35 to 60 words: the argument and why, joining at least two asset classes"},
- "stories":[{"key":"one of ${STORY_KEYS.join('|')} or null","title":"at most 6 words","figure":"the one key number, as on screen, e.g. 92nd pct, 98%, 1.47x, 3646","figLabel":"at most 5 words saying what the figure is","say":"45 to 75 spoken words. In this order where the reports allow: where it sits or what moved; why; who is positioned and how (COT, dealers' gamma, options walls); what is priced (rates, implied vol against realised). Plain spoken English, numbers said once."}],
+ "stories":[{"key":"one of ${STORY_KEYS.join('|')} or null","title":"at most 8 words","figure":"the one key number, as on screen, e.g. 92nd pct, 98%, 1.47x, 3646","figLabel":"at most 5 words saying what the figure is","say":"45 to 75 spoken words. In this order where the reports allow: where it sits or what moved; why; who is positioned and how (COT, dealers' gamma, options walls); what is priced (rates, implied vol against realised). Plain spoken English, numbers said once."}],
  "against":"one sentence: the observable fact that would show the thesis is the wrong explanation (an observation, not a price to act at)",
  "question":"one sentence: the open question this leaves for the week"}
 Exactly three stories, on three different markets or themes, each adding something the thesis did not say. Spoken style: short sentences, no brackets, no abbreviations a voice would trip on (say "basis points", "percent", "Commitments of Traders").`;
@@ -80,29 +80,37 @@ const found = (c, nums) => nums.some(f => Math.abs(f - c.v) <= 0.5 * 10 ** -c.dp
 const COND = /\b(?:if|once|should)\b[^.]{0,40}\b(?:breaks?|clears?|reclaims?|holds?|loses?|tops?)\b|\bnext (?:stop|level|target|support|resistance)\b/i;
 // OTHER PEOPLE'S POSITIONING is a fact, not our call (Commitments of Traders, dealers' gamma): a long/short word is allowed only with its holder named ("speculators are net
 // short", "dealers are short gamma", "euro shorts are crowded"); masked before the shared advice test, which still refuses every other long/short ("go short", "longs").
-const HOLDER = /\b(?:speculators?|specs|(?:leveraged |hedge |macro )?funds|asset managers|dealers|the crowd|commercials|non-commercials|retail(?: traders| books)?|large traders|positioning)\b[^.;:]{0,30}?\b(?:longs?|shorts?)\b/gi;
+const HOLDER = /\b(?:speculators?|specs|(?:leveraged |hedge |macro )?funds|asset managers|dealers|the crowd|commercials|non-commercials|retail(?: traders| books| positioning)?|large traders|positioning)\b(?:(?!\.\s)[^;:]){0,45}?\b(?:longs?|shorts?)\b/gi;
+// a positioning share or percentile is a statistic ("64.8 percent long", "the 26th percentile long dollar"), not our view
+const SHARE = /\b\d+(?:\.\d+)?\s*(?:percent|%)\s+(?:net\s+)?(?:long|short)\b|\b\d+(?:st|nd|rd|th)\s+percentile\s+(?:net\s+)?(?:long|short)\b/gi;
 const GAMMA = /\b(?:long|short|positive|negative)\s+gamma\b/gi, CROWD = /\b(?:crowded|speculative|net)\s+(?:longs?|shorts?)\b|\b(?:longs|shorts)\s+(?:are|were|is)\s+(?:crowded|leaving|covering|building|stretched|at)\b/gi;
-export const maskPositioning = t => String(t ?? '').replace(GAMMA, 'GAMMA').replace(HOLDER, 'HELD').replace(CROWD, 'HELD');
+export const maskPositioning = t => String(t ?? '').replace(SHARE, 'HELD').replace(GAMMA, 'GAMMA').replace(HOLDER, 'HELD').replace(CROWD, 'HELD');
 export const storyLineSafe = t => fromDeskIsSafe(maskPositioning(t)) && !COND.test(String(t ?? ''));
 
 /** { ok: true, story } or { ok: false, reason }. obj = the model's parsed JSON, facts = storyFacts(run). */
 export function checkStory(obj, facts) {
   const th = obj?.thesis ?? {}, headline = sq(th.headline), say = sq(th.say), against = sq(obj?.against), question = sq(obj?.question);
   if (!headline || !say) return { ok: false, reason: 'no thesis' };
-  if (words(headline) > 14 || words(say) < 20 || words(say) > 80) return { ok: false, reason: 'thesis length' };
+  if (words(headline) > 14 || words(say) < 20 || words(say) > 100) return { ok: false, reason: 'thesis length' };
   const stories = (Array.isArray(obj?.stories) ? obj.stories : []).map(s => ({
     key: STORY_KEYS.includes(String(s?.key ?? '').toUpperCase()) ? String(s.key).toUpperCase() : null,
     title: sq(s?.title), figure: sq(s?.figure), figLabel: sq(s?.figLabel), say: sq(s?.say),
   })).filter(s => s.title && s.say)
     // a story the wrong size is dropped, not the whole piece (7 Dec 2026, first live run: one long story sank the lot); an over-long figure is left off the card
-    .filter(s => words(s.title) <= 8 && words(s.say) >= 25 && words(s.say) <= 110).map(s => ({ ...s, figure: s.figure.length > 24 ? '' : s.figure, figLabel: words(s.figLabel) > 8 ? '' : s.figLabel }));
-  if (stories.length < 2) return { ok: false, reason: 'fewer than two stories the right size (25 to 110 words)' };
-  const lines = [headline, say, against, question, ...stories.flatMap(s => [s.title, s.say, s.figLabel])].filter(Boolean);
-  const unsafe = lines.find(t => !storyLineSafe(t));
-  if (unsafe) return { ok: false, reason: `predicts or advises: "${unsafe.slice(0, 90)}"` };
-  const nums = factNumbers(facts), lost = storyClaims(lines.join(' ') + ' ' + stories.map(s => s.figure).join(' ')).filter(c => !found(c, nums));
-  if (lost.length) return { ok: false, reason: `figures not in the reports: ${lost.slice(0, 6).map(c => c.v + c.unit).join(', ')}` };
-  return { ok: true, story: { thesis: { headline, say }, stories: stories.slice(0, 3), against: against || null, question: question || null } };
+    .filter(s => words(s.title) <= 10 && words(s.say) >= 25 && words(s.say) <= 110).map(s => ({ ...s, figure: s.figure.length > 24 ? '' : s.figure, figLabel: words(s.figLabel) > 8 ? '' : s.figLabel }));
+  // the thesis must pass whole; a story that predicts, advises or carries a figure the reports never wrote is dropped (with its reason), the rest kept
+  const nums = factNumbers(facts), lostIn = t => storyClaims(t).filter(c => !found(c, nums)), dropped = [];
+  const core = [headline, say];
+  const badCore = core.find(t => !storyLineSafe(t)); if (badCore) return { ok: false, reason: `predicts or advises: "${badCore.slice(0, 90)}"` };
+  const lostCore = lostIn(core.join(' ')); if (lostCore.length) return { ok: false, reason: `figures not in the reports: ${lostCore.slice(0, 6).map(c => c.v + c.unit).join(', ')}` };
+  const okLine = t => !t || (storyLineSafe(t) && !lostIn(t).length);
+  const kept = stories.filter(s => {
+    const bad = [s.title, s.say, s.figLabel].find(t => t && !storyLineSafe(t)), lost = lostIn(`${s.title} ${s.say} ${s.figLabel} ${s.figure}`);
+    if (bad || lost.length) { dropped.push(`${s.title}: ${bad ? `predicts or advises: "${bad.slice(0, 70)}"` : `figures not in the reports: ${lost.map(c => c.v + c.unit).join(', ')}`}`); return false; }
+    return true;
+  });
+  if (kept.length < 2) return { ok: false, reason: `fewer than two stories clean and the right size, 25 to 110 words (${dropped.join(' | ')})` };
+  return { ok: true, dropped, story: { thesis: { headline, say }, stories: kept.slice(0, 3), against: okLine(against) && against ? against : null, question: okLine(question) && question ? question : null } };
 }
 
 /** The stored story for a programme made at nowMs: same London day as the desk run it was written from, re-checked line by line; else null (the programme falls back to its templates). */

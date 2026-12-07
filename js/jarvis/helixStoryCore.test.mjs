@@ -36,19 +36,25 @@ test('a good story passes, trimmed to three stories', () => {
   assert.equal(r.story.stories[0].key, 'EURUSD');
 });
 
-test('a direction or a trade word sinks the story', () => {
-  for (const bad of ['Gold looks bullish above the flip.', 'Euro shorts are a setup to fade.', 'If it breaks 1.09565, the next level is 1.10.', 'Traders should buy the dip.', 'We expect the dollar to rise.']) {
+test('a direction or a trade word drops that story; in the thesis it sinks the piece', () => {
+  for (const bad of ['Gold looks bullish above the flip.', 'Euro shorts are a setup to fade.', 'If it breaks 1.09565, the next level is 1.10.', 'Traders should buy the dip.', 'We expect the dollar to rise.', 'Dealers hold a buy position in charm.']) {
     const o = structuredClone(GOOD); o.stories[1].say = `${o.stories[1].say} ${bad}`;
-    const r = checkStory(o, FACTS); assert.equal(r.ok, false, bad); assert.match(r.reason, /predicts or advises/);
+    const r = checkStory(o, FACTS); assert.equal(r.ok, true, bad); assert.deepEqual(r.story.stories.map(s => s.key), ['EURUSD', 'USDJPY'], bad); assert.match(r.dropped[0], /^Gold is pinned: predicts or advises/);
+    const t = structuredClone(GOOD); t.thesis.say = `${t.thesis.say} ${bad}`;
+    const q = checkStory(t, FACTS); assert.equal(q.ok, false, bad); assert.match(q.reason, /predicts or advises/);
   }
+  // the 7 Dec 2026 live draft: positioning shares are statistics, said with their holder
+  for (const t of ['Retail traders are 64.8 percent long.', 'Speculators sit only at the 26th percentile long dollar in COT terms.', 'Retail positioning is the most one-sided in the file at 67.6 percent long gold.']) assert.equal(storyLineSafe(t), true, t);
   assert.equal(storyLineSafe('Dealers are short gamma there, so their hedging adds to moves.'), true);
   assert.equal(storyLineSafe('Speculators are net short 118,400 contracts.'), true);
   for (const t of ['Go short the euro.', 'Shorts look good here.', 'We are long gold.']) assert.equal(storyLineSafe(t), false, t);
 });
 
-test('a figure the analysts never wrote sinks the story', () => {
+test('a figure the analysts never wrote drops its story; in the thesis it sinks the piece', () => {
   const o = structuredClone(GOOD); o.stories[2].say = o.stories[2].say.replace('1.47 times', '1.85 times');
-  const r = checkStory(o, FACTS); assert.equal(r.ok, false); assert.match(r.reason, /1\.85/);
+  const r = checkStory(o, FACTS); assert.equal(r.ok, true); assert.equal(r.story.stories.length, 2); assert.match(r.dropped[0], /1\.85/);
+  const t = structuredClone(GOOD); t.thesis.say = t.thesis.say.replace('98 percent', '97.5 percent');
+  assert.match(checkStory(t, FACTS).reason, /figures not in the reports: 97\.5/);
 });
 
 test('missing or thin pieces are refused', () => {
