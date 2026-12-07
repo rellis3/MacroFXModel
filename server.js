@@ -47978,11 +47978,19 @@ async function _refreshEventWindows() {
     // Both feeds down (2026-12-06: ForexFactory 429 after a day of redeploys, Finnhub 403). The events were already scheduled: use the last
     // copy if it is under 7 days old. A one-off retry follows in 20 minutes rather than waiting the hour.
     if (!_eventGateRetry) _eventGateRetry = setTimeout(() => { _eventGateRetry = null; _refreshEventWindows().catch(e => console.error('[event-gate] retry failed:', e.message)); }, 20 * 60_000);   // one pending retry at a time
+    // Fallbacks, joined: the kept copy (if under 7 days old) and the Nasdaq forward lists rated with ForexFactory's own impacts
+    // (/api/calendar-ahead, _calAheadRows: needs no live ForexFactory). 2026-12-07: ForexFactory still refused the server a day later,
+    // no copy had ever been kept, and the gate stayed empty; the Nasdaq rows carried that week's RBA, RBNZ, BoC, Fed, CPI and PPI.
     const kept = await kv.get('event_week_events_v1').catch(() => null);
     const k = kept ? (typeof kept === 'string' ? JSON.parse(kept) : kept) : null;
-    if (!(k && Array.isArray(k.events) && Date.now() - k.at < 7 * 864e5)) throw new Error(`calendar feed unavailable: ${res.error || 'unknown'}`);
-    console.warn(`[event-gate] calendar feed unavailable (${res.error}); using the copy from ${new Date(k.at).toISOString()}`);
-    res = { ok: true, events: k.events }; source = `${k.source} (kept copy)`;
+    const keptOk = !!(k && Array.isArray(k.events) && Date.now() - k.at < 7 * 864e5);
+    let ahead = [];
+    try { ahead = ((await _calAheadRows())?.rows ?? []).filter(e => e && e.country && (e.time || Number.isFinite(e.ms))); } catch (e) { console.warn('[event-gate] calendar-ahead:', e.message); }
+    const events = [...(keptOk ? k.events : []), ...ahead];
+    if (!events.length) throw new Error(`calendar feed unavailable: ${res.error || 'unknown'}; no kept copy and no Nasdaq rows`);
+    source = [keptOk ? `${k.source} kept copy from ${new Date(k.at).toISOString()}` : null, ahead.length ? `nasdaq+ff-impact (${ahead.length} rows)` : null].filter(Boolean).join(' + ');
+    console.warn(`[event-gate] calendar feed unavailable (${res.error}); using ${source}`);
+    res = { ok: true, events };
   }
   const preMin  = Number(process.env.EVENT_GATE_PRE_MIN  ?? 45);
   const postMin = Number(process.env.EVENT_GATE_POST_MIN ?? 15);
