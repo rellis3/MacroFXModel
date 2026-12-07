@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -2421,6 +2421,149 @@
     [
      "2026-12-06",
      "Brief written (book §34)."
+    ]
+   ]
+  },
+  {
+   "id": "macro-outlook",
+   "programme": "Bias",
+   "column": "forward",
+   "verdict": "",
+   "title": "Macro Outlook: 20 / 5 / 1-day bias at London midnight (shadow)",
+   "theory": "Owner 2026-12-07: multi-horizon macro bias engine",
+   "why": "Owner asked for one engine that explains the environment, horizon alignment, catalysts, priced-in vs surprise, positioning and a probabilistic bias before London opens.",
+   "objective": "A forward record per horizon: do validated calls hit at their study rate (53-56%), and do unproven leans earn a vote?",
+   "steps": [
+    "macro-regime (7 pillars, context only)",
+    "catalysts (meetings priced / what would surprise; releases this week)",
+    "macro-outlook: direction only from validated rules, probability = their out-of-sample hit rate",
+    "write-once midnight snapshot + /record scoreboard"
+   ],
+   "outcome": "",
+   "next": "Let the record run; review after 40 graded validated calls",
+   "links": [
+    "js/core/macroOutlook.js",
+    "js/core/macroRegime.js",
+    "js/core/catalysts.js",
+    "macro-outlook.html"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-07",
+     "Built and shadowed on the core. First live read: conditions TIGHT (-1.07), Fed priced to hike 108% for 9 Dec; 5 validated calls (WTI/NATGAS short 20d, USDJPY long / AUDUSD, AUDCAD short 5d)."
+    ]
+   ]
+  },
+  {
+   "id": "mo-nfci",
+   "programme": "Bias",
+   "column": "idea",
+   "verdict": "",
+   "title": "Financial-conditions index (Chicago Fed NFCI / our FCI) as a 20-day conditioner",
+   "theory": "Owner 2026-12-07: multi-horizon macro bias engine",
+   "why": "Never tested here; the regime layer shows it but gives it no vote.",
+   "objective": "Does a tightening FCI change the hit rate or size of the validated calls, or indices' 20-day drift?",
+   "steps": [
+    "Prereg",
+    "FRED NFCI weekly (point in time: release lag)",
+    "Condition the validated rules on FCI tercile; indices 20d"
+   ],
+   "outcome": "",
+   "next": "Brief",
+   "links": [
+    "js/core/macroOutlook.js",
+    "macro-outlook.html"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-07",
+     "Opened from the macro-outlook build (untested input)."
+    ]
+   ]
+  },
+  {
+   "id": "mo-sloos",
+   "programme": "Bias",
+   "column": "idea",
+   "verdict": "",
+   "title": "Bank lending survey (Fed SLOOS) as a slow banking input",
+   "theory": "Owner 2026-12-07: multi-horizon macro bias engine",
+   "why": "Quarterly credit-standards survey; never tested; the banking pillar has no tested input.",
+   "objective": "Do tightening standards lead equity/credit drawdowns or USD over 20-60 days?",
+   "steps": [
+    "Prereg",
+    "FRED DRTSCILM etc. with release dates",
+    "Quarterly event study 1990-2026"
+   ],
+   "outcome": "",
+   "next": "Brief",
+   "links": [
+    "js/core/macroOutlook.js",
+    "macro-outlook.html"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-07",
+     "Opened from the macro-outlook build (untested input)."
+    ]
+   ]
+  },
+  {
+   "id": "mo-repo-stress",
+   "programme": "Bias",
+   "column": "idea",
+   "verdict": "",
+   "title": "Repo / SOFR-IORB stress as a conditioner (not a direction)",
+   "theory": "Owner 2026-12-07: multi-horizon macro bias engine",
+   "why": "funding-stress was NULL as a direction signal; untested as a conditioner of range or of the validated rules.",
+   "objective": "Do plumbing flags change ranges or the validated calls' outcomes?",
+   "steps": [
+    "Prereg",
+    "SOFR-IORB, RRP buffer, reserves (2018+)",
+    "Range and conditional hit-rate tests"
+   ],
+   "outcome": "",
+   "next": "Brief",
+   "links": [
+    "js/core/macroOutlook.js",
+    "macro-outlook.html"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-07",
+     "Opened from the macro-outlook build (untested input)."
+    ]
+   ]
+  },
+  {
+   "id": "mo-priced-vs-outcome",
+   "programme": "Bias",
+   "column": "idea",
+   "verdict": "",
+   "title": "Priced-in vs outcome at central-bank meetings as a direction signal",
+   "theory": "Owner 2026-12-07: multi-horizon macro bias engine",
+   "why": "The catalysts layer now records what each meeting priced and the surprise either outcome would give; never tested as direction.",
+   "objective": "After a meeting, does the size and sign of the policy surprise (bp) set the next 5-20 days?",
+   "steps": [
+    "Prereg",
+    "Meeting-day pricing history (core cb-pricing archive + older futures)",
+    "Event study per bank, 5/20-day, with placebo"
+   ],
+   "outcome": "",
+   "next": "Brief",
+   "links": [
+    "js/core/macroOutlook.js",
+    "macro-outlook.html"
+   ],
+   "from": [],
+   "log": [
+    [
+     "2026-12-07",
+     "Opened from the macro-outlook build (untested input)."
     ]
    ]
   }
