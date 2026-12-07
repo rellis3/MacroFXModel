@@ -22770,17 +22770,20 @@ async function _moBuild(today, swingBook) {
   const MO = await import('./js/core/macroOutlook.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-outlook] ${k}:`, e.message); return null; });
   const [regime, catalysts, cot, vol, swingBias, hist] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore()), safe('swing-bias', _coreSwingStore()), safe('history', _sbHistory())]);
   // the 1-day bias engine (js/core/dayBias.js) on the swing book's London-midnight bars and FRED series: complete bars before today only
-  let dayBias = null, h = hist;
+  const dayBias = (await safe('day-bias', _coreDayBiasStore(today, hist)))?.data ?? null;
+  return MO.coreStore({ swingBook, regime, catalysts, cot, vol, swingBias, dayBias }, { now: Date.now(), today });
+}
+// ── dataset: the 1-day bias (js/core/dayBias.js, L4) on the swing book's London-midnight bars and FRED series; complete bars before today only ──
+async function _coreDayBiasStore(today = _dpLondonDate(Date.now()), hist = null) {
+  let h = hist ?? await _sbHistory();
   // yesterday's bar completes at London midnight: a history cached before then lacks it, so refetch once (weekdays: the previous weekday)
   const prevDay = (() => { let t = Date.parse(`${today}T12:00:00Z`) - 864e5; while ([0, 6].includes(new Date(t).getUTCDay())) t -= 864e5; return new Date(t).toISOString().slice(0, 10); })();
   if (h?.bars && (h.bars.EUR_USD ?? []).filter(x => x.date < today).at(-1)?.date < prevDay) { _sbHistC.at = 0; h = await _sbHistory().catch(() => hist); }
-  if (h?.bars) {
-    const [DB, SB] = await Promise.all([import('./js/core/dayBias.js'), import('./js/core/swingBook.js')]);
-    const bars = Object.fromEntries(Object.entries(h.bars).map(([s, b]) => [s, (b ?? []).filter(x => x.date < today)]));
-    try { dayBias = DB.dayBias(SB.ASSETS, bars, h.series, today); } catch (e) { console.warn('[macro-outlook] day-bias:', e.message); }
-  }
-  return MO.coreStore({ swingBook, regime, catalysts, cot, vol, swingBias, dayBias }, { now: Date.now(), today });
+  const [DB, SB] = await Promise.all([import('./js/core/dayBias.js'), import('./js/core/swingBook.js')]);
+  const bars = h?.bars ? Object.fromEntries(Object.entries(h.bars).map(([s, b]) => [s, (b ?? []).filter(x => x.date < today)])) : null;
+  return DB.coreStore({ markets: SB.ASSETS, bars, series: h?.series }, { now: Date.now(), today });
 }
+app.get('/api/core/day-bias', _coreStoreRoute(() => _coreDayBiasStore()));
 let _moLive = { at: 0, key: '', body: null };
 async function _coreMacroOutlookStore() {
   const today = _dpLondonDate(Date.now());

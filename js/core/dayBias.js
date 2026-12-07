@@ -9,6 +9,7 @@
 // Pure: bars and series are passed in. Same definitions as scripts/day-bias-replay/replay.py (any change there is a change here).
 
 import W0 from './dayBiasWeights.json' with { type: 'json' };
+import { envelope } from './registry.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null);
@@ -93,4 +94,16 @@ export function dayBias(markets, bars, series, today, W = W0) {
     out[m.asset] = p ? { ...callFor(m.asset, m.cls, { ...p, ...dollar, ...rates }, W), sigmaPct: r3(p.sig * 100) } : { view: 'NO DATA', prob: 0.5, missing: ['price bars'] };
   }
   return { version: W.version, fit: W.fit, oos: W.oos, overall: W.hitAll, calls: out };
+}
+
+export const DATASET = 'day-bias';
+/** The core envelope: every market's 1-day call for `today`, from bars complete before today. */
+export function coreStore({ markets, bars, series } = {}, { now = Date.now(), today } = {}) {
+  const ok = !!bars && Object.keys(bars).length > 0, d = ok ? dayBias(markets, bars, series, today) : null;
+  const lastBar = ok ? Object.values(bars).map(b => b?.at(-1)?.date).filter(Boolean).sort().at(-1) : null;
+  const n = d ? Object.values(d.calls).filter(c => /LONG|SHORT/.test(c.view)).length : 0;
+  return envelope(DATASET, { ok, version: W0.version, builtAt: new Date(now).toISOString(), asOf: lastBar, stale: !ok, staleWhy: ok ? null : 'no bars held',
+    sources: [{ id: 'swing-book-history', label: 'London-midnight daily bars + FRED (swing book history)', asOf: lastBar }],
+    notes: ['SHADOW: graded daily inside /api/core/macro-outlook/record (horizon h1).', `Probability = the replay hit rate for the class and strength (fit ${W0.fit.join(' to ')}, scored ${W0.oos.join(' to ')}); thin: about 50%.`],
+    data: d ? { today, ...d, n } : null });
 }
