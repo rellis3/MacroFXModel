@@ -99,3 +99,12 @@ test('market tone with no stress flag on is said as prices moving, not stress (7
   const t = toneText(toneData({ tape: { score: -0.57, label: 'risk-off', legs: { equities: -1.9, havens: 0.02, commodityFx: 0.21, gold: -0.81 } }, ccy: [] }, { flags: [{ label: 'VIX elevated', on: false }], total: 6 }, null));
   assert.equal(t, 'Market tone: risk-off, led by equities down and gold down. None of the six stress flags is on, so this is prices moving, not stress building.');
 });
+
+test('the news wire says the measured move of the market each story touched, once per market (7 Dec 2026)', () => {
+  const items = [{ why: 'The BoJ raised rates to 1.5 percent in a surprise.', impact: [['JPY', 1]] }, { title: 'Tanker strikes in the Gulf', impact: [['OIL', 1]] }, { title: 'Yen follow-through', impact: [['JPY', 1]] }];
+  const t = wireText(items, [{ key: 'USDJPY', oc: -0.62, ratio: -1.4 }, { key: 'BRENT', oc: 0.1, ratio: 0.2 }]);
+  assert.match(t, /The BoJ raised rates to 1\.5 percent in a surprise\. \S.* is down 0\.62 percent so far, 1\.4 times its usual move\./);
+  assert.doesNotMatch(t, /Brent/i, 'a move under half its usual is not said');
+  assert.equal((t.match(/0\.62 percent/g) ?? []).length, 1, 'once per market');
+  assert.equal(wireText(items), 'What drove it, from the news wire. The BoJ raised rates to 1.5 percent in a surprise. Tanker strikes in the Gulf. Yen follow-through.');
+});
