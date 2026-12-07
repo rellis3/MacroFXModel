@@ -2397,8 +2397,8 @@
   {
    "id": "vts-feeds",
    "programme": "Vol term structure",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "tool check: feeds refreshed; calendar overlap fails (72% found, 79% agree)",
    "title": "Refresh the stale feeds (release calendar past July, Cboe, CME iv30, weekly tool)",
    "theory": "C.OG 29 Nov (M7 / M4)",
    "why": "The Jul-Dec 2026 holdout and live use need inputs past 2 Jul (calendar), 20 Oct (Cboe), 4 Sep (iv30).",
@@ -2409,10 +2409,11 @@
     "iv30 rebuild or QuikStrike bridge",
     "refresh_feeds.py"
    ],
-   "outcome": "",
-   "next": "Owner go",
+   "outcome": "Cboe to 4 Dec; EURUSD iv30 bridged CME->QuikStrike to 4 Dec (overlap gap 0.00 vol pts, change corr 0.93); NT8 NQ/GC/6E to 7 Dec (hole Thu 3 Dec 18:11 UTC to Fri 4 Dec, owner reload); refresh_feeds.py built. Calendar: Nasdaq fetcher stamps are 1 h early under US DST (fixed EST field read as NY time) - corrected in the mapping; high-impact classes 100% matched, Moderate tier 63-70% -> pre-set rule fails.",
+   "next": "§35 holdout with release input dropped (rule); mapped calendar as side arm. Owner call: fix the Nasdaq fetcher DST shift.",
    "links": [
-    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/refresh_feeds.py"
    ],
    "from": [
     "vts-repl"
@@ -2421,6 +2422,10 @@
     [
      "2026-12-06",
      "Brief written (book §34)."
+    ],
+    [
+     "2026-12-07",
+     "Run (owner go). Feeds refreshed; calendar overlap fails pre-set rule; Nasdaq DST bug found."
     ]
    ]
   },

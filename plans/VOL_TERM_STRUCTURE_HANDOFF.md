@@ -52,16 +52,21 @@ base and must beat it out of sample. The live export is never touched; layers st
    acceleration (A3) unstable; P2a triggers, P2c days-ahead, D2a/b/d all fail; SPX500 lead redundant (§32);
    R3 US-index calm-day fix fails and the calm layer hurts; NQ's time-of-day adjustment is "partly clock" around
    13:30 and the cash close (owner question: cash-hours-only NQ).
-8. **Stale data blocks live use:** release calendar ends 2026-07-02; Cboe VXN/GVZ end 2026-10-20; CME iv30 ends
-   2026-09-04; NT8 futures stop 2026-11-19 (owner export); the weekly refresh tool is not built.
+8. **(§34, 2026-12-07) Feeds:** Cboe to 12-04, EURUSD iv30 bridged (CME -> QuikStrike) to 12-04, NT8 NQ/GC/6E to 12-07
+   (hole 3 Dec 18:11 UTC -> 4 Dec: owner reloads in NT8, then `refresh_feeds.py --only nt8`), weekly tool
+   `scripts/vol-term-structure/refresh_feeds.py`. **Release calendar still ends 2026-07-02 for headline use:** the
+   Nasdaq continuation failed the overlap rule (72% of minutes found, 79% class agreement) because it lacks the old
+   Moderate tier. Its fetcher also stamps everything 1 h early under US DST (fixed-EST field read as NY time); corrected
+   in `r34_calendar.py` only; fixing the fetcher is the owner's call.
 
 ## What to test next, in order
 
 1. **§33 done 2026-12-06 (P2b 8/8, D2c 7/8):** A) deciles of burst chance and peak chance vs base, the slim P2b
    layer, Holm over round 2; B) build A1-A3 and rerun P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY,
    SPX500, DE30, UK100. Pass >= 6 of 8; <= 3 of 8 withdraws the layer.
-2. **Feed refresh (book §34, brief written, awaiting go):** release calendar past July, Cboe, CME iv30 (read-only, no paid APIs without asking).
-3. **Time holdout** Jul-Dec 2026 for P2b.
+2. **§34 feed refresh done 2026-12-07** (see weak point 8; calendar overlap failed the pre-set rule).
+3. **Time holdout (§35)** Jul-Dec 2026 for P2b: per the §34 rule, release input dropped from base and layer alike;
+   the Nasdaq-mapped calendar only as a labelled side arm. Brief first, wait for go.
 4. **D2c as an exit rule** (vs fixed-time exit), on top of a simple size-based entry.
 5. **Configuration stage:** "positive returns without a direction" using only layers that passed 1-4.
 6. **Live shadow:** backfill the layers' daily log from 2020, then run live alongside (plumbing check, not the verdict;

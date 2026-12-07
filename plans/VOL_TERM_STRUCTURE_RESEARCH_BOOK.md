@@ -2741,3 +2741,38 @@ Jul-Dec 2026, frozen spec and coefficients from data ≤ 2026-07-02) can run. Ov
 the holdout with the release input dropped from base and layer alike (both sides lose it equally).
 
 **Cost.** About 1 h, below-normal priority, free sources only; nothing written to R2 or production stores.
+
+### §34 outcome (run 2026-12-07, owner go). Tool check: feeds refreshed; calendar overlap FAILS the pre-set rule
+
+| Feed | Was | Now | Check |
+|---|---|---|---|
+| Cboe VIX / VXN / GVZ | 2026-10-20 | 2026-12-04 | free CDN fetch, file only grows |
+| EURUSD iv30 | 2026-09-04 | 2026-12-04 | R2 `OI Data/` also stops 2026-09-04 (listed read-only), so bridged with QuikStrike ATM iv30 (total-variance interpolation to 30 days). Overlap 17 days (Jul 30 → Sep 4): mean gap -0.001 vol pts, sd 0.08, level corr 0.90, daily-change corr 0.93; no offset needed. `feeds/iv30_eur_usd_bridged.parquet` |
+| NT8 NQ / GC / 6E M1 | 2026-11-19 | 2026-12-07 | pulled through the bridge (backfill + gapfill + stitch). **Hole: Thu 3 Dec 18:11 UTC → Sun 6 Dec 23:00 UTC**, NT8 returns no bars for Friday 4 Dec; owner to reload in NT8, then re-pull |
+| Release calendar | 2026-07-02 | Nasdaq mapped to A2 classes to 2026-12-11 (`feeds/events_extended.parquet`) | overlap check below: **fail** |
+| Weekly tool | none | `scripts/vol-term-structure/refresh_feeds.py` (m1, cboe, calendar, iv, nt8 steps; writes `feeds/freshness.json`) | |
+
+**Calendar overlap (Jan 1 → Jul 2 2026, USD/EUR/GBP Major+Moderate release minutes, `r34_calendar.py check`).**
+First pass found 35%: every Nasdaq stamp from the US clock change (8 Mar) is **1 h early**. Nasdaq's time field is fixed
+EST (UTC-5) all year, and `scripts/calendar/fetch_nasdaq_calendar.py` converts it as New York local time. Corrected in the
+§34 mapping only (NFP, CPI, FOMC: 100% matched afterwards; they were 1 h off from March before). The fetcher itself, and every
+reader of `calendar_events_nasdaq.csv`, still carry the shift: owner call (not changed here).
+
+| Old class | n | found | class agrees |
+|---|---|---|---|
+| fomc | 8 | 100% | 100% |
+| nfp | 13 | 100% | 100% |
+| us_cpi | 6 | 100% | 100% |
+| cb_local | 20 | 85% | 100% |
+| us_major | 62 | 100% | 53% |
+| local_major | 38 | 97% | 84% |
+| us_moderate | 349 | 63% | 84% |
+| local_moderate | 162 | 70% | 75% |
+| **all** | 658 | **72%** (rule ≥ 95%) | **79%** (rule ≥ 90%) |
+
+Misses are the old vendor's Moderate tier that Nasdaq tiers Standard or lacks: API crude stocks, MBA mortgage rate, Fed/ECB
+speeches, NAHB, TIC flows, Dallas Fed, Case-Shiller, factory orders, budget statement. The P2b base input (`rel60`) is "any
+Major/Moderate release in +15..+60 min", so those misses count.
+
+**Verdict (pre-set rule): fail.** Per the brief, §35 runs with the release input dropped from base and layer alike. The
+mapped calendar (correct for every high-impact class) is kept for a labelled side-by-side arm only, never the headline.
