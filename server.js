@@ -27431,7 +27431,26 @@ async function _snapshotOIHistory(force = false) {
     return { n, wrote, day, changed, rawChanged, staleAlerts: staleAlerts.length ? staleAlerts : undefined };
   } catch (e) { console.error('[oi-history] snapshot failed:', e.message); return { n: 0, wrote: false, day: null, error: e.message }; }
 }
-svcInterval('oiBot', _snapshotOIHistory, 30 * 60_000);                    // archive the day's paste periodically
+// COMMODITY OI, ARCHIVED PER DAY (2026-12-07, for the OI Replay). oi_store_cmdty (oil, gas, grains, silver, copper, platinum, palladium) was only ever
+// today's snapshot, so no past day could be replayed. Same raw fields and the same write rule as oi_raw_<day> (_oiHistoryRaw, rawDayDecision /
+// mergeRawDay: a new ladder replaces, an IV-only upgrade grafts, the first capture's spot/basis is kept), into its OWN key oi_raw_cmdty_<day> so
+// nothing that reads oi_raw_<day> (expiry tracker, history backfill, R2 copy) sees a commodity. KV write only when something changed.
+async function _snapshotOICmdtyRaw() {
+  const store = await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true });
+  if (!store || typeof store !== 'object') return { n: 0, wrote: false };
+  const day = _rlSessionDate(null), key = `oi_raw_cmdty_${day}`;
+  const raw = await kv.get(key).catch(() => null);
+  const rawDay = raw ? (JSON.parse(raw).data ?? JSON.parse(raw)) : {};
+  let n = 0, changed = 0;
+  for (const [pair, inst] of Object.entries(store)) {
+    const e = _oiHistoryRaw(inst); if (!e) continue; n++;
+    const dec = rawDayDecision(rawDay[pair], e);
+    if (dec.write) { rawDay[pair] = mergeRawDay(rawDay[pair], e, dec.ladderNew); changed++; }
+  }
+  if (changed) await kv.put(key, JSON.stringify({ data: rawDay, timestamp: Date.now() }));
+  return { n, wrote: changed > 0, day };
+}
+svcInterval('oiBot', async () => { const r = await _snapshotOIHistory(); await _snapshotOICmdtyRaw().catch(e => console.warn('[oi-raw-cmdty]', e.message)); return r; }, 30 * 60_000);   // archive the day's paste periodically (FX/gold/indices, then commodities)
 setTimeout(_snapshotOIHistory, 50_000);
 
 // History + day-over-day deltas. With ?pair= → one pair's full history + deltas
@@ -46327,19 +46346,22 @@ app.get('/api/expiry-track', async (req, res) => {
 // OI Replay (oi-replay.html; js/oiReplay.js): every scraped OI line for one market, per archived capture day, for replaying on candles like the
 // Forecast Replay. Each day's oi_raw capture (core door js/core/oi.js readRawDay: KV, then R2) goes through the live build unchanged (buildOIEntry ->
 // hedging map -> buildOiProfile allBooks, plus the OI WALLS export's lines), the one-day move from that day's vol forecast (core door _coreVfDay).
-// GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · ?list=1: the markets and capture dates.
+// GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · &dteMin=&dteMax= (the book from those expiries only)
+// · ?list=1: the markets and capture dates. Commodities read oi_raw_cmdty_<day> (server archive from 2026-12-07, backfilled from 2026-10-02).
 // A day's answer is cached by (pair, date); the last two capture days are re-built after 30 min (the IV boxes can land after the ladder).
 const _oiReplayCache = new Map();
 app.get('/api/oi-replay', async (req, res) => {
   try {
     const { replayOiDay, VERSION } = await import('./js/oiReplay.js');
     const { readRawDay, rawDayDates } = await import('./js/core/oi.js');
-    const dates = await rawDayDates(kv, { archivedDates: _archive.enabled ? src => _archive.archivedDates(src) : null });
+    const dates = await rawDayDates(kv, { archivedDates: _archive.enabled ? src => _archive.archivedDates(src) : null, cmdty: true });
     if (!dates.length) return res.status(503).json({ ok: false, error: 'no archived OI capture days' });
     const last = dates.at(-1);
     if (String(req.query.list || '') === '1') {
-      const day = await readRawDay(kv, last, { getR2JSON: _archive.enabled ? _r2GetJSON : null });
-      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs: Object.keys(day || {}).filter(k => day[k]?.rawOI) });
+      const day = await readRawDay(kv, last, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true });
+      const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};   // the commodities the store holds today, listed even before their archive has a day
+      const pairs = [...new Set([...Object.keys(day || {}).filter(k => day[k]?.rawOI), ...Object.keys(cm)])];
+      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs, commodities: pairs.filter(k => _OI_SPEC[k]) });
     }
     const pair = String(req.query.pair || 'XAU/USD');
     const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to || '')) ? String(req.query.to) : last;
@@ -46349,16 +46371,18 @@ app.get('/api/oi-replay', async (req, res) => {
     const want = dates.filter(d => d >= from && d <= to);
     const recent = new Set(dates.slice(-2));
     const fk = _forecastKeyForPair(pair);
+    const dteN = v => (v === undefined || v === '' ? null : Number.isFinite(+v) && +v >= 0 ? +v : null);   // ?dteMin=&dteMax=: rebuild the book from those expiries only
+    const dteMin = dteN(req.query.dteMin), dteMax = dteN(req.query.dteMax);
     const days = {}, errors = {};
     for (const d of want) {
-      const ck = `${pair}|${d}`, hit = _oiReplayCache.get(ck);
+      const ck = `${pair}|${d}|${dteMin ?? ''}|${dteMax ?? ''}`, hit = _oiReplayCache.get(ck);
       if (hit && (!recent.has(d) || Date.now() - hit.ts < 30 * 60_000)) { days[d] = hit.v; continue; }
-      const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null });
+      const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: !!_OI_SPEC[pair] });
       const cap = all?.[pair];
       if (!cap?.rawOI) { errors[d] = 'no capture for this market'; continue; }
       let sigmaPct = null;
       if (fk) try { const vf = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }); sigmaPct = vf?.instruments?.[fk]?.ladder?.sigma_daily_pct ?? null; } catch { sigmaPct = null; }
-      const v = await replayOiDay(cap, { sym: pair, sigmaPct });
+      const v = await replayOiDay(cap, { sym: pair, sigmaPct, dteMin, dteMax });
       if (v.error) { errors[d] = v.error; continue; }
       days[d] = v;
       _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);

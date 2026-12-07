@@ -33,4 +33,23 @@ assert.deepEqual(got, want);
 // no forecast: the options' one-day move, never the move to the primary expiry
 const r2 = await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct: null }));
 assert.ok(/options implied/.test(r2.dayMoveSource) && r2.dayMove < r.spot * 0.02, r2.dayMoveSource + ' ' + r2.dayMove);
+// grains: CME quotes cents, OANDA dollars; the stored ladder is the cents original. The Profile must scale it (oiBookLegs), or no line builds.
+const c = fx.corn;
+const rc = await quiet(() => replayOiDay(c.cap, { sym: c.sym, sigmaPct: 1.1 }));
+assert.ok(!rc.error, 'corn builds: ' + rc.error);
+const cw = rc.lines.find(l => l.src === 'profile' && l.type === 'call_wall' && l.rank === 1), pw = rc.lines.find(l => l.src === 'profile' && l.type === 'put_wall' && l.rank === 1);
+for (const l of rc.lines) assert.ok(Math.abs(l.price / c.cap.spot - 1) < 0.2, `corn line in dollars near spot: ${l.label} ${l.price}`);
+assert.ok([c.callWall, c.putWall].some(w => [cw?.price, pw?.price].some(p => Math.abs(p - w) < 1e-6)), 'a corn Profile wall matches the stored export wall');
+// DTE range: the book is rebuilt from those expiries only; whole-book lines are tagged; an empty range is an error, not a throw
+assert.ok(r.expiries.length >= 2, 'the day lists its expiries');
+const near = r.expiries[0];
+const rn = await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct, dteMin: near, dteMax: near }));
+assert.ok(!rn.error, rn.error);
+assert.deepEqual(rn.dteRange, [near, near]);
+const strongIn = rn.lines.filter(l => l.src === 'profile' && !l.wholeBook && ['call_wall', 'put_wall', 'gamma_peak'].includes(l.type));
+assert.ok(strongIn.length, 'the nearest expiry alone still has walls / a peak');
+const sameAsAll = JSON.stringify(strongIn.map(l => l.price)) === JSON.stringify(r.lines.filter(l => l.src === 'profile' && !l.wholeBook && ['call_wall', 'put_wall', 'gamma_peak'].includes(l.type)).map(l => l.price));
+assert.ok(!sameAsAll || r.strongBook === rn.strongBook, 'a one-expiry book differs from the full book unless that expiry IS the strongest book');
+assert.ok((await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct, dteMin: 9000, dteMax: 9999 }))).error, 'empty DTE range -> error');
+assert.ok(r.lines.filter(l => l.src === 'walls').every(l => l.wholeBook));
 console.log(`oiReplay: ok (${r.lines.length} lines: ${[...srcs].join(', ')})`);

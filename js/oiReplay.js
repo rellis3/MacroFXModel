@@ -15,7 +15,7 @@
  *
  * Pure apart from buildOIEntry being async: no fetch (skipLiveQuote), no clock. Tested in js/oiReplay.test.mjs.
  */
-import { buildOIEntry } from './oi.js';
+import { buildOIEntry, oiBookLegs } from './oi.js';
 import { buildOiProfile } from './oiProfile.js';
 import { oiStoreToLevels } from './oiConfluence.js';
 import { cmeBookContracts } from './hedgingBooks.js';
@@ -26,6 +26,8 @@ export const WINDOW_SIG = 3.5;   // ±3.5 one-day σ around the capture spot: a 
 const r8 = v => (Number.isFinite(v) ? +(+v).toPrecision(8) : null);
 const r3 = v => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
 const WALLS_TYPES = new Set(['call_wall', 'put_wall', 'max_pain', 'gamma_flip', 'hvl', 'oi_volume']);
+// Profile lines read off the whole store record, not the per-expiry legs: a DTE range does not re-cut them
+const WHOLE_BOOK = new Set(['max_pain', 'gex_flip', 'vanna_flip', 'charm_flip', 'oi_volume', 'exp_hi', 'exp_lo']);
 
 /** The expiry-book tag a Profile line carries ("0–1d") -> a stable id the page toggles on. */
 export function bookIdOf(tag) {
@@ -42,7 +44,7 @@ export function bookIdOf(tag) {
  * opts: { sym (the store key, 'EUR/USD' / 'NAS100_USD'), sigmaPct (that day's forecast one-day σ in %, or null), windowSig }
  * Returns { spot, dayMove, dayMoveSource, regime, strongBook, books, savedAtMs, lines } or { error }.
  */
-export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG } = {}) {
+export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG, dteMin = null, dteMax = null } = {}) {
   if (!cap?.rawOI) return { error: 'no OI ladder in the capture' };
   const entry = await buildOIEntry({
     pair: sym, rawOI: cap.rawOI, rawChg: cap.rawChg || '', rawVol: cap.rawVol || '', rawIV: cap.rawIV || '', rawIVTerm: cap.rawIVTerm || '',
@@ -60,12 +62,26 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
     if (iv > 0) { dayMove = inst.spot * iv / 100 / Math.sqrt(252); dmSrc = 'options implied (no forecast that day)'; }
   }
   const rm = dayMove ?? (inst.refMove?.move > 0 ? inst.refMove.move : inst.spot * 0.01);
+  // DTE RANGE (optional): rebuild the gamma book from only the expiries with dteMin <= DTE <= dteMax, so walls, gamma peak, nodes and the strongest
+  // book are those of that slice (not a show/hide of the fixed buckets). The hedging map's zero gamma reads the ≤3-day book as live, clipped to the range.
+  // Whole-book lines (the store's max pain and GEX flip, vanna/charm flips, volume magnets, the implied-move edges) are NOT re-cut: tagged wholeBook.
+  const ranged = Number.isFinite(dteMin) || Number.isFinite(dteMax);
+  const lo = Number.isFinite(dteMin) ? dteMin : -Infinity, hi = Number.isFinite(dteMax) ? dteMax : Infinity;
+  let legsOpt = {};
+  if (ranged) {
+    const bk0 = oiBookLegs(inst);
+    const legs = (bk0?.legs || []).filter(l => Number.isFinite(l.dte) && l.dte >= lo && l.dte <= hi);
+    if (!legs.length) return { error: `no expiry between ${dteMin ?? 0} and ${dteMax ?? '∞'} days` };
+    legsOpt = { legs, mult: bk0.mult, flat: bk0.flat };
+  }
   let hedge = null;
-  try {
-    const bk = cmeBookContracts(sym, inst, { maxDte: 3 });
-    if (bk) { const half = Math.min(0.08, Math.max(0.008, (windowSig + 0.1) * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); }
+  const hMax = Math.min(3, hi);
+  if (hMax >= lo) try {
+    const bk = cmeBookContracts(sym, inst, { maxDte: hMax });
+    if (bk && lo > 0) bk.contracts = bk.contracts.filter(c => c.T * 365 >= Math.max(0.25, lo) - 1e-9);
+    if (bk?.contracts?.length) { const half = Math.min(0.08, Math.max(0.008, (windowSig + 0.1) * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); }
   } catch { hedge = null; }
-  const prof = buildOiProfile(inst, { sym, hedge, dayMove, windowRm: windowSig, allBooks: true });
+  const prof = buildOiProfile(inst, { sym, hedge, dayMove, windowRm: windowSig, allBooks: true, ...legsOpt });
   if (!prof) return { error: 'no profile could be built from the book' };
   const lines = [];
   for (const l of prof.levels) {
@@ -73,20 +89,21 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
     lines.push({
       src: l.hidden ? 'book' : 'profile', type: l.type, price: r8(l.price), strength: r3(l.strength), rank: l.rank ?? null,
       book: l.hidden ? bookIdOf(tags[0]) : prof.book?.id ?? null, alsoIn: l.hidden ? [] : tags.map(bookIdOf).filter(Boolean),
-      label: l.label, expect: l.expect || null, chgPct: l.chgPct ?? null, sig: r3((l.price - prof.spot) / rm),
+      label: l.label, expect: l.expect || null, chgPct: l.chgPct ?? null, sig: r3((l.price - prof.spot) / rm), wholeBook: !l.hidden && WHOLE_BOOK.has(l.type),
     });
   }
   // the OI WALLS & MAX PAIN export's lines (primary + day books), as that export draws them
   for (const l of oiStoreToLevels(inst, { topWalls: null, minTier: 'moderate', maxWalls: 3 }) || []) {
     if (!WALLS_TYPES.has(l.type) || !Number.isFinite(l.price)) continue;
     if (Math.abs(l.price - inst.spot) > windowSig * rm) continue;
-    lines.push({ src: 'walls', type: l.type, price: r8(l.price), strength: null, rank: null, book: null, alsoIn: [], tier: l.tier ?? null, dte: l.dte ?? null,
+    lines.push({ src: 'walls', type: l.type, price: r8(l.price), strength: null, rank: null, book: null, alsoIn: [], tier: l.tier ?? null, dte: l.dte ?? null, wholeBook: true,
       label: (l.type === 'hvl' ? 'HVL' : l.type.replace(/_/g, ' ').toUpperCase()) + (l.tier ? ` (${l.tier})` : '') + (Number.isFinite(l.dte) ? ` ${l.dte}DTE` : ''), sig: r3((l.price - inst.spot) / rm) });
   }
   lines.sort((a, b) => b.price - a.price);
   return {
     spot: r8(prof.spot), dayMove: r8(rm), dayMoveSource: dmSrc ?? 'implied move to the primary expiry (no forecast or IV that day)', regime: prof.regime ?? null,
     strongBook: prof.book?.id ?? null, books: (prof.book?.buckets || []).map(b => ({ id: b.id, label: b.label, share: b.share })),
-    savedAtMs: Number.isFinite(cap.savedAtMs) ? cap.savedAtMs : null, lines,
+    savedAtMs: Number.isFinite(cap.savedAtMs) ? cap.savedAtMs : null, dteRange: ranged ? [Number.isFinite(dteMin) ? dteMin : null, Number.isFinite(dteMax) ? dteMax : null] : null,
+    expiries: (oiBookLegs(inst)?.legs || []).map(l => l.dte).filter(Number.isFinite).sort((a, b) => a - b), lines,
   };
 }

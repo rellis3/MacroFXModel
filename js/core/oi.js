@@ -60,21 +60,27 @@ export async function readStoreWhole(kv, { kvSafe = false } = {}) {
 }
 
 /** THE ARCHIVED CAPTURE DAYS (oi_raw_<date>: every market's raw ladder + IV boxes + capture spot/futures/basis, one key per day; R2 archive/oi_raw/<yyyy>/<date>.json
- *  holds every day for good). The same read js/expiryTrackStore.js makes: KV first, then R2's payload. getR2JSON(key) -> doc | null. null when neither has the day. */
-export const RAW_DAY_PREFIX = 'oi_raw_';
-export async function readRawDay(kv, date, { getR2JSON = null } = {}) {
+ *  holds every day for good). The same read js/expiryTrackStore.js makes: KV first, then R2's payload. getR2JSON(key) -> doc | null. null when neither has the day.
+ *  cmdty: also merge the commodity day (oi_raw_cmdty_<date>, KV only; server.js _snapshotOICmdtyRaw from 2026-12-07, earlier days backfilled from the laptop's
+ *  nightly captures by scripts/oi-replay/backfill_cmdty.mjs). A market in both keeps the main archive's entry (the rule /api/oi-store?cmdty=1 uses). */
+export const RAW_DAY_PREFIX = 'oi_raw_', RAW_CMDTY_PREFIX = 'oi_raw_cmdty_';
+export async function readRawDay(kv, date, { getR2JSON = null, cmdty = false } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) return null;
-  const p = parse(await kv.get(RAW_DAY_PREFIX + date).catch(() => null));
-  if (p && typeof p === 'object') return p;
-  if (!getR2JSON) return null;
-  const doc = await getR2JSON(`archive/oi_raw/${date.slice(0, 4)}/${date}.json`).catch(() => null);
-  return doc?.payload ?? null;
+  let p = parse(await kv.get(RAW_DAY_PREFIX + date).catch(() => null));
+  if (!(p && typeof p === 'object') && getR2JSON) p = (await getR2JSON(`archive/oi_raw/${date.slice(0, 4)}/${date}.json`).catch(() => null))?.payload ?? null;
+  if (cmdty) {
+    const c = parse(await kv.get(RAW_CMDTY_PREFIX + date).catch(() => null));
+    if (c && typeof c === 'object') p = { ...c, ...(p && typeof p === 'object' ? p : {}) };
+  }
+  return p && typeof p === 'object' ? p : null;
 }
-/** Every capture day KV or R2 holds, sorted. archivedDates(source) -> Set (js/dataArchive.js). */
-export async function rawDayDates(kv, { archivedDates = null } = {}) {
-  const k = (await kv.keys(RAW_DAY_PREFIX).catch(() => [])).map(x => x.slice(RAW_DAY_PREFIX.length)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+/** Every capture day KV or R2 holds, sorted (cmdty: the commodity days too). archivedDates(source) -> Set (js/dataArchive.js). */
+export async function rawDayDates(kv, { archivedDates = null, cmdty = false } = {}) {
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const k = (await kv.keys(RAW_DAY_PREFIX).catch(() => [])).map(x => x.slice(RAW_DAY_PREFIX.length)).filter(d => day.test(d));
+  const c = cmdty ? (await kv.keys(RAW_CMDTY_PREFIX).catch(() => [])).map(x => x.slice(RAW_CMDTY_PREFIX.length)).filter(d => day.test(d)) : [];
   const r = archivedDates ? [...(await archivedDates('oi_raw').catch(() => new Set()))] : [];
-  return [...new Set([...k, ...r])].sort();
+  return [...new Set([...k, ...c, ...r])].sort();
 }
 
 /** One market's fields, copied unchanged from the store row. */

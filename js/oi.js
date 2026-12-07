@@ -1504,7 +1504,12 @@ export function oiBookLegs(inst) {
   };
   const basis = Number.isFinite(inst.basis) ? inst.basis : 0;
   const inverted = futuresIsInverted(pair);
-  let legs = inst.rawOI ? oiMatrixExpiryLegs(inst.rawOI, { basis, inverted, minOI: inst.minOI ?? 1 }) : null;
+  // The stored rawOI is the ORIGINAL paste (buildOIEntry scales only the copies it parses), so a product quoted in other units at CME
+  // (grains in cents, OANDA in dollars: OI_PRODUCT_SPEC priceScale 0.01) is scaled here too. Without it every corn/soy/wheat strike sat
+  // 100× away from spot and no profile built (found 2026-12-07 by the OI Replay). priceScale 1 (every other market) is a no-op.
+  const _ps = oiSpec(pair)?.priceScale ?? 1;
+  const rawOI = inst.rawOI && _ps !== 1 ? oiScaleRawPrices(inst.rawOI, 'matrix', _ps) : inst.rawOI;
+  let legs = rawOI ? oiMatrixExpiryLegs(rawOI, { basis, inverted, minOI: inst.minOI ?? 1 }) : null;
   if (legs && inst.cpSwapped) legs = legs.map(l => ({ ...l, calls: l.puts, puts: l.calls }));
   if (!legs || !legs.length) {
     const gp = (inst.gexProfile || []).filter(r => Number.isFinite(r.strike));

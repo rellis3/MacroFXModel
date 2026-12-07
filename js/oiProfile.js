@@ -12,7 +12,7 @@
  *
  * Pure. `buildOiProfile` returns a plain object; `buildProfileText` serialises it as pipe-delimited lines the Pine indicator parses.
  */
-import { oiBookLegs, oiParseVolume, parseOIMatrix, futuresIsInverted, oiCalcMaxPain } from './oi.js';
+import { oiBookLegs, oiParseVolume, parseOIMatrix, futuresIsInverted, oiCalcMaxPain, oiSpec, oiScaleRawPrices } from './oi.js';
 import { gexLadder } from './gexLadder.js';
 import { levelExpectation } from './levelExpectation.js';
 import { RIPPLE_BUCKETS } from './rippleBook.js';
@@ -71,7 +71,8 @@ export function buildOiProfile(inst, opts = {}) {
   const chgMap = new Map();
   if (inst?.rawChg) {
     try {
-      const m = parseOIMatrix(inst.rawChg, { signed: true, mode: 'aggregate' });
+      const _ps = oiSpec(inst.pair || '')?.priceScale ?? 1;   // grains: the stored change matrix is in CME cents, like rawOI (see oiBookLegs)
+      const m = parseOIMatrix(_ps !== 1 ? oiScaleRawPrices(inst.rawChg, 'matrix', _ps) : inst.rawChg, { signed: true, mode: 'aggregate' });
       const basis0 = Number.isFinite(inst.basis) ? inst.basis : 0, inv0 = futuresIsInverted(inst.pair || '');
       const shift0 = s => (basis0 !== 0 ? (inv0 ? 1 / s - basis0 : s - basis0) : s);
       if (m) m.strikes.forEach((s, i) => { const px = shift0(s); if (Number.isFinite(px)) chgMap.set(px, (m.calls[i] || 0) + (m.puts[i] || 0)); });
