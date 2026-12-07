@@ -2776,3 +2776,24 @@ Major/Moderate release in +15..+60 min", so those misses count.
 
 **Verdict (pre-set rule): fail.** Per the brief, §35 runs with the release input dropped from base and layer alike. The
 mapped calendar (correct for every high-impact class) is kept for a labelled side-by-side arm only, never the headline.
+
+## §35 Brief: P2b time holdout on Jul-Dec 2026 (written and frozen 2026-12-07 before any holdout number; owner go 2026-12-07)
+
+**Question.** Does the slim burst-chance layer (§32: level L|5m..L|1w + forecaster eca, ecb) still beat the base on months
+no P2b fit or choice has seen (2026-07-03 → 2026-12-01)?
+
+**Frozen spec.** Rows, target (burst onset +15..+60 min), features and C grid as §33 (`p2_hazard` / `p2_ablation.frame`).
+One fit per market on the 3 years to 2026-07-02 (C chosen on its last 6 months, then refit on all 3 years, as every walk
+block); coefficients frozen; scored once on 2026-07-03 → 2026-12-01. Per §34 the release input is dropped from base and
+layer alike: base = forecast size + hour of day; layer = base + slim. All 12 markets (core 4 + §33's 8).
+
+**Pass (per market).** Log-loss lift of layer over base > 0 with the day-bootstrap 95% interval clear of 0, and lift > 0 in
+both halves (Jul-Sep, Oct-Nov). **Verdict:** confirmed if ≥ 9 of 12 pass; 7-8 partial; ≤ 6 not confirmed out of time
+(layer stays research only). Also reported: honest top tenth (threshold = 90th pct of the fit-window predictions) vs base
+rate, bottom tenth, and the §33 in-sample lift for comparison.
+
+**Side arm (labelled, not the verdict).** Same, with the release input back in, from the §34 Nasdaq-mapped calendar after
+2026-07-02 (DST-corrected; Moderate tier incomplete).
+
+**Data notes.** Features are point-in-time (A2 trailing deseasonalisation, A3 cut-off rebuild checks, QLIKE lines refitted
+daily on earlier days). The release input's absence weakens the base, so lifts here are not comparable one-for-one with §33.
