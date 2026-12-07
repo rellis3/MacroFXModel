@@ -30,3 +30,25 @@ In sample (fit years): hit 51.7%, gross 0.0491 sigma.
 ## Weight (graded)
 
 Faint. Indices and gold read 50.7% and 50.2%; FX 49.5%. 2026 is the best year (50.9%, gross +0.025). Shown live with these replay rates as its probability, graded every day from the stamped midnight price, so the forward record builds about 40 calls a day.
+
+## 2. The 07:00 London bias, traded to 16:30 and 21:00 (owner 2026-12-07: "how can daily and London end bias be traded")
+
+Scripts: `build_session.py` (M1 to 07:00 / 16:30 / 21:00 per market and day), `session_replay.py` (14 inputs at 07:00 incl. the Asia
+session, fit 2016-21, scored 2022 to 2026-12-03, stop 0.5 and 1 sigma, worst-case stop: entry bar counts), `max_inputs.py`,
+`continuation_stack.py`, `continuation_regime.py`. Max = his 07:00-07:59 Signal Copier signals on markets we hold (KV signal_copier_signals).
+
+- **Asia does not call the London day on its own.** Asia move: 50.2% (to 16:30) / 49.8% (to 21:00); where 07:00 sits in the Asia range
+  49.8% / 50.7%; the dollar's Asia move 49.6% / 50.1%; 43,300 calls each, 2022-26. The test sees a 1-point edge, so the data argues
+  against Asia as a direction signal by itself.
+- **The 14-input 07:00 engine:** 50.2% / 50.5% out of sample (strong 50.9% / 51.1%; in sample 52.0% / 51.6%); R after cost slightly
+  negative at both stops.
+- **Max, same rule, same days (105 calls, 2026-10-09 to 12-03):** 67.6% right; +0.20R to 16:30 and +0.27R to 21:00 at a 1-sigma stop
+  (CI above 0). Ours on those days 54.3% / 50.5%; we agree with him about half the time; when we agree his hit is 72% / 67%.
+- **What Max's side lines up with:** yesterday's London leg 73%, the overnight leg 73%, the 5-day trend 70%: continuation. He is 68%
+  short and 69% long USD on USD pairs in this window.
+- **A continuation stack** (yesterday's London leg, overnight and 5-day all agree; 30% of market-days): 55.8% / 55.1% in Max's window,
+  but 48.6% / 49.7% over 2022-26 and 49.9% / 50.0% over 2016-21. A switch on the stack's own trailing 10/20-day result did not help
+  (ON 47.6-48.8% in 2022-26).
+- **Reading:** Max's two months coincide with a run where continuation paid; the public price, dollar and rates inputs at 07:00 do
+  not hold his edge over 10 years. What is left to model is his selection (which 3-4 markets, which days, when he stands aside),
+  which needs more of his history than the two months the copier holds.
