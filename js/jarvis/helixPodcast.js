@@ -96,7 +96,13 @@ export async function mount(app, deps) {
     // THE RELEASE SNAPSHOT (flash): what printed and how gold, the Nasdaq and the currency moved after it, measured now (js/jarvis/releaseSnapCore.js); optional
     let snap = null;
     if (kind === 'flash' && release?.ms && release?.ccy) { try { const j = await deps.selfJson(`/api/helix/release-snapshot?ms=${release.ms}&ccy=${release.ccy}&name=${encodeURIComponent(release.name ?? '')}`); snap = j?.ok ? j : null; } catch { snap = null; } }
-    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed, snap });
+    // THE WEEK'S ARGUMENT (weekly): the stored morning stories of the last seven days (GET /api/helix/story?date=), oldest first; optional
+    let stories = null;
+    if (kind === 'weekly') {
+      const dates = Array.from({ length: 7 }, (_, i) => new Date(nowMs - (7 - i) * 864e5).toISOString().slice(0, 10));
+      stories = (await Promise.all(dates.map(d => deps.selfJson(`/api/helix/story?date=${d}`).then(j => (j?.ok && j.story ? { date: d, story: j.story } : null)).catch(() => null)))).filter(Boolean);
+    }
+    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null, disputed, snap, stories });
     // terms explained in a recent published episode are used, not defined again (the glossary's numbers stay allowed: pack.allow is built from the full list)
     const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
     { const sp = splitGlossary(pack.glossary, taught, day()); pack.glossary = sp.explain; pack.known = sp.known; }

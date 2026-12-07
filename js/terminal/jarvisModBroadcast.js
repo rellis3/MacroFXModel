@@ -21,6 +21,7 @@ import { dayDelta, londonToday } from './helixDeltas.js';
 import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
 import { confidenceMap } from './helixConfidence.js';
+import { storyFor } from '../jarvis/helixStoryCore.js';
 
 const LS = 'jarvisBroadcast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };
@@ -306,6 +307,10 @@ registerJarvisModule({
         await Promise.all(Object.entries(F).map(async ([k, u]) => { const b = blk(k); if (b != null) { feeds[k] = b?.ok === false ? null : b; return; } try { const j = await api.jf(u); feeds[k] = j?.ok === false ? null : j; } catch (e) { feeds[k] = null; } }));
         headline = buildHeadline(feeds, { nowMs: Date.now(), evening: partOfDay(dateWords(new Date()).hour) === 'evening' });
       } catch (e) { headline = null; }
+      // THE STORY (owner, 2026-12-07; js/jarvis/helixStoryCore.js): the MORNING briefing opens on the desk run's argument, told as a thesis and three stories, description only.
+      // Built on the server after the desk run (~06:50); the first read builds it if that missed, so the wait is long. No story (or a refused one): the template headline and lead, as before.
+      let story = null;
+      if (prog.programme === 'briefing' && partOfDay(dateWords(new Date()).hour) === 'morning') { try { story = storyFor(await api.jf('/api/helix/story', { timeoutMs: 180_000, cache: 'no-store' }), Date.now()); } catch (e) { story = null; } }
       const s = st.sum, chain = s ? { holding: s.holding, broken: s.broken, quiet: s.quiet, judged: s.judged, brokenShort: s.brokenShort, headline: s.headline } : null;
       // NEW OPTIONAL INPUTS for the narration (it may read them; nothing here is spoken by itself): the data Helix did not use before (3.9), the G10 and funding boards (3.6), roll
       // health (3.10), the intraday stress line (3.13), and `degraded` (3.11): partial = a block the broadcast's own lines read is missing or failed.
@@ -324,7 +329,7 @@ registerJarvisModule({
       if (prog.programme === 'weekly') { try { week = await api.jf('/api/helix/week', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { week = null; } }
       if (prog.programme === 'weekly' && week?.ok) { filmLinks = {}; try { const f = await weekFilm(week); if (f) { week = { ...week, film: f.film }; filmLinks = f.links; } } catch (e) { /* the fly-by falls back to the day records */ } }
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
-      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
+      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.

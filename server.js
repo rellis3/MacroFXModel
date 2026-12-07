@@ -5173,6 +5173,7 @@ async function _deskRun(trigger, job, mode = 'full') {
     if (run.head?.ok) await checkpoint.clear();
   } catch (e) { console.warn('[desk-run] save failed:', e.message); }
   if (run.newsletter?.ok) { job.stage = 'claims check'; await _ccRun(run.date).catch(e => console.warn('[desk-claims]', e.message)); }   // Phase 16, after the save
+  if (run.date === _dpLondonDate(Date.now()) && Object.keys(run.analysts ?? {}).length) _hsBuild(run.date, { force: true }).catch(e => console.warn('[helix-story]', e.message));   // Helix's morning story, from this run
   if (run.mode === 'full' && run.head?.ok) { job.stage = 'day forecast'; await _dfRun(run.date).catch(e => console.warn('[desk-dayfc]', e.message)); }   // Phase 3's day-forecast writer, after the save
   console.log(`[desk-run] ${run.date} (${run.mode}): ${Object.values(run.analysts).filter(a => a.ok).length}/${Object.keys(run.analysts).length} analysts, debate failures ${run.debate?.failed?.length ?? '-'}, head ${run.head?.ok ? 'ok' : 'FAILED'}, ${run.calls} calls, tokens in ${run.usage.in} out ${run.usage.out}`);
   return run;
@@ -9921,6 +9922,46 @@ app.get('/api/cog-chart/candles', async (req, res) => {
 // printed and how far gold, the Nasdaq and the currency moved after it (OANDA 5-minute bars, sized against each market's usual half hour at that time of day), not the
 // morning's snapshot. ?key=2026-12-04|USD|13:30 (special-due's key) or ?ms=&ccy=; &name= the release (its surprise-store event, so its print is read first). Read-only, 60 s cache.
 const _rsCache = new Map();
+// ── HELIX: THE MORNING STORY (js/jarvis/helixStoryCore.js; owner 2026-12-07: "a level of analysis which traders would go, that's good") ──
+// Layer 5 on the core: the morning desk run's analyst reports (the one true analysis) turned into a publishable thesis + three stories, description only, every figure from
+// the reports. Built once after the desk run (and on the first GET of the day if that missed); a refusal is stored with its reasons so a failing day never keeps paying.
+const _HS_KEY = date => `desk_run_story_${date}`;
+let _hsBusy = null;
+async function _hsBuild(date, { force = false } = {}) {
+  if (!force) { const raw = await kv.get(_HS_KEY(date)).catch(() => null); if (raw) return JSON.parse(raw); }
+  if (_hsBusy) return _hsBusy;
+  _hsBusy = (async () => {
+    const run = await _drLoad(date); if (!run?.analysts || !Object.keys(run.analysts).length) return { ok: false, date, error: 'no desk run for that day' };
+    if (!_aiAnyKey()) return { ok: false, date, error: 'no model key' };
+    const { storyFacts, storyPrompt, checkStory, STORY_SYSTEM } = await import('./js/jarvis/helixStoryCore.js');
+    const facts = storyFacts(run), reasons = []; let out = null, model = null;
+    for (let i = 0; i < 2 && !out; i++) {
+      try {
+        const r = await callModel({ task: 'helix-story', system: STORY_SYSTEM, prompt: storyPrompt(run) + (reasons.length ? `\n\nYour last draft was refused (${reasons.at(-1)}). Write it again without that.` : ''), maxTokens: 6000, label: 'helix-story' });
+        model = r.model ?? null;
+        const c = checkStory(_parseModelJson(r.text ?? _antText(r), 'helix-story'), facts);
+        if (c.ok) out = c.story; else reasons.push(c.reason);
+      } catch (e) { reasons.push(e.message); }
+    }
+    const rec = out ? { ok: true, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, story: out, refused: reasons }
+      : { ok: false, date, builtAt: new Date().toISOString(), runFinishedAt: run.finishedAt ?? null, model, error: 'refused', refused: reasons };
+    await kv.put(_HS_KEY(date), JSON.stringify(rec)).catch(e => console.warn('[helix-story] save:', e.message));
+    if (!out) console.warn(`[helix-story] ${date} refused: ${reasons.join(' | ')}`);
+    return rec;
+  })().finally(() => { _hsBusy = null; });
+  return _hsBusy;
+}
+app.get('/api/helix/story', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const today = _dpLondonDate(Date.now()), date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.date ?? '')) ? String(req.query.date) : today;
+    const raw = await kv.get(_HS_KEY(date)).catch(() => null);
+    if (raw) return res.json(JSON.parse(raw));
+    if (date !== today) return res.json({ ok: false, date, error: 'no story stored for that day' });
+    res.json(await _hsBuild(date));      // the first read of the day builds it if the desk run's hook missed (once: a refusal is stored too)
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 app.get('/api/helix/release-snapshot', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {

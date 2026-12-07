@@ -37,7 +37,9 @@ function windowEvents(events, nowMs, weekly) {
   return win.filter(e => !isDecision(e) || seen.get(`${e.ccy}|${e.ms}`) === e);
 }
 
-const nameOf = e => (isDecision(e) ? cap(BANK[e.ccy]) : clip(e.event, 30));
+// a speech is named as one, never clipped mid-title ("ECB President-Designate…" led the 7 Dec 2026 Helix video and was called a release), and never leads over a data release
+const isSpeech = e => /\bspeaks?\b|\bspeech|testif|\bremarks\b|\bhearing\b/i.test(e?.event ?? '') && !isDecision(e);
+const nameOf = e => (isDecision(e) ? cap(BANK[e.ccy]) : isSpeech(e) ? `${String(BANK[e.ccy] ?? e.ccy ?? '').replace(/^the /, '')} speech`.trim() : clip(e.event, 30));
 /** The short name used inside a list: the bank without its article, other events as the calendar names them. */
 const listName = e => (isDecision(e) ? BANK[e.ccy].replace(/^the /, '') : clip(e.event, 30));
 const at = (e, weekly) => (weekly ? `on ${wday(e.ms)}` : `at ${hhmm(e.ms)}`);
@@ -48,7 +50,7 @@ function headlineOf(hi, nextHigh, weekly, now = Infinity) {
     if (nextHigh) return `A quiet day on the calendar, then ${nameOf(nextHigh).replace(/^The /, 'the ')} on ${wday(nextHigh.ms)}`;
     return weekly ? 'A quiet week on the calendar, so the markets set the pace' : 'A quiet calendar: today is about the tape, not the releases';
   }
-  const decisions = hi.filter(isDecision).sort((a, b) => decisionRank(a) - decisionRank(b)), lead = decisions[0] ?? hi[0];
+  const decisions = hi.filter(isDecision).sort((a, b) => decisionRank(a) - decisionRank(b)), lead = decisions[0] ?? hi.find(e => !isSpeech(e)) ?? hi[0];
   const bef = hi.filter(e => e !== lead && e.ms < lead.ms), aft = hi.filter(e => e !== lead && e.ms >= lead.ms), rest = bef.length + aft.length;
   const verb = lead.ms <= now ? (isDecision(lead) ? `${cap(BANK[lead.ccy])} has decided` : `${nameOf(lead)} is out`) : isDecision(lead) ? `${cap(BANK[lead.ccy])} decides ${at(lead, weekly)}` : `${nameOf(lead)} ${at(lead, weekly)}`;
   const noun = k => `${num(k)} more high-impact ${k === 1 ? 'release' : 'releases'}`, named = a => list(a.map(e => (isDecision(e) ? BANK[e.ccy] : `the ${nameOf(e)}`)));

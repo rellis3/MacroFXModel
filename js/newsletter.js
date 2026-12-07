@@ -42,6 +42,7 @@ import { worldEconomiesHtml } from './worldEconomies.js';
 import { policyWeekHtml } from './policyWeek.js';
 import { directionNote } from './directionRead.js';
 import { briefOpening, briefFromDesk } from './openingCheck.js';
+import { storyFor } from './jarvis/helixStoryCore.js';
 import { currencyNarrative, pairNarrative } from './newsletterNarrative.js';
 import { storyIntro, yieldGuide, chainGuide, relationNote, stressRead, auditGuide, positioningGuide, sectorNote, commodityNote, fearNote, currencyNote } from './newsletterExplain.js';
 import { deskPages, deskCover, groupPages, deskBrief, reviewPage, economistPage } from './newsletterDesk.js';
@@ -103,7 +104,11 @@ function withToday(n, weekly) {
 function withBrief(open, n, weekly) {
   const b = weekly ? null : briefOpening({ brief: n.brief, generatedAt: n.generatedAt, nowMs: n.nowMs ?? Date.now() });
   const fd = weekly ? null : briefFromDesk({ brief: n.brief, generatedAt: n.generatedAt, nowMs: n.nowMs ?? Date.now() });
-  const o = b && open ? { ...open, headline: b.headline, lede: b.lede, note: `Headline and opening written with this morning's brief, ${b.writtenAt} UK time.` } : open;
+  // THE STORY (owner 2026-12-07): with no brief written today, the opening is this morning's desk story (js/jarvis/helixStoryCore.js), the same argument the Helix video opens on
+  const st = weekly || b ? null : storyFor(n.story, n.nowMs ?? Date.now());
+  const sLede = st ? `${st.thesis.say} ${st.stories.length} things behind it: ${st.stories.map(x => x.title.replace(/[.]$/, '').toLowerCase()).join('; ')}.${st.against ? ` What would show this is the wrong story: ${st.against.replace(/^[A-Z]/, c => c.toLowerCase())}` : ''}` : null;
+  const o = b && open ? { ...open, headline: b.headline, lede: b.lede, note: `Headline and opening written with this morning's brief, ${b.writtenAt} UK time.` }
+    : st && open ? { ...open, headline: st.thesis.headline, lede: sLede, note: "Headline and opening from this morning's desk story, the same one the Helix video opens on. Description, not advice." } : open;
   return o && fd ? { ...o, fromDesk: fd } : o;
 }
 

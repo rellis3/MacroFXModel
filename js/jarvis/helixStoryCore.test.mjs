@@ -1,0 +1,86 @@
+// node js/jarvis/helixStoryCore.test.mjs: the morning story's facts, check and cards (description only; every figure from the analysts' own text)
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { storyFacts, storyPrompt, checkStory, storyFor, storyHead, storyLead, storyLines, storyLineSafe } from './helixStoryCore.js';
+
+const RUN = { date: '2026-12-07', analysts: {
+  cot_positioning: { ok: true, report: { headline: 'The only crowded COT book is EURUSD shorts (92nd percentile, crowd starting to leave).', points: [{ claim: 'Speculators hold 118,400 contracts net short euro.', impact: { EUR: -1 } }] } },
+  options_oi: { ok: true, report: { headline: 'Every FX book is in negative gamma; gold is a pin above its 3646 flip.', points: [{ claim: 'EUR/USD at 1.08278 is 1.17% below its 1.09565 switch point.', impact: { EUR: -1 } }] } },
+  rates_cb: { ok: true, report: { headline: 'The Fed is priced to hike to ~4.30% by mid-December (98% window hike odds).', points: [] } },
+  vol_iv: { ok: true, report: { headline: 'USDJPY options price far more movement than realised (iv/rv 1.47).', points: [] } },
+  broken: { ok: false, report: null },
+} };
+const FACTS = storyFacts(RUN);
+const GOOD = {
+  thesis: { headline: 'The dollar story is in rates, not fear', say: 'Futures price a Fed hike at 98 percent while credit is calm. The pressure sits in rates, and in options books where dealers are short gamma, so their hedging adds to moves rather than damping them.' },
+  stories: [
+    { key: 'EURUSD', title: 'Euro shorts are crowded', figure: '92nd pct', figLabel: 'speculators short, percentile', say: 'Euro dollar sits 1.17 percent below the level where dealer hedging switches. Speculators are net short 118,400 contracts, the 92nd percentile of their own history, and the crowd has started to leave. Dealers are short gamma there, so their hedging adds to moves either way.' },
+    { key: 'GOLD', title: 'Gold is pinned', figure: '3646', figLabel: 'gamma flip', say: 'Gold is the one market where dealers are long gamma. It sits above its 3646 flip, where their hedging damps moves, so the options book is holding it in place while everything else in the book is free to move.' },
+    { key: 'USDJPY', title: 'Yen options price more', figure: '1.47×', figLabel: 'implied over realised', say: 'Dollar yen options price far more movement than the market has delivered, implied volatility at 1.47 times realised. That is the options market paying up for yen movement while every other book is calm.' },
+  ],
+  against: 'A Fed hike priced at 98 percent alongside a weaker dollar would show the rates story is not the driver.',
+  question: 'Does the crowded euro short keep leaving into the Fed?',
+};
+
+test('the facts carry the analysts\' words, never their direction votes, and skip a failed analyst', () => {
+  assert.match(FACTS, /## cot_positioning\nThe only crowded COT book/);
+  assert.match(FACTS, /- Speculators hold 118,400 contracts/);
+  assert.doesNotMatch(FACTS, /impact|EUR: -1|broken/);
+  assert.match(storyPrompt(RUN), /^Date: 2026-12-07/);
+});
+
+test('a good story passes, trimmed to three stories', () => {
+  const r = checkStory(GOOD, FACTS);
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(r.story.stories.length, 3);
+  assert.equal(r.story.stories[0].key, 'EURUSD');
+});
+
+test('a direction or a trade word sinks the story', () => {
+  for (const bad of ['Gold looks bullish above the flip.', 'Euro shorts are a setup to fade.', 'If it breaks 1.09565, the next level is 1.10.', 'Traders should buy the dip.', 'We expect the dollar to rise.']) {
+    const o = structuredClone(GOOD); o.stories[1].say = `${o.stories[1].say} ${bad}`;
+    const r = checkStory(o, FACTS); assert.equal(r.ok, false, bad); assert.match(r.reason, /predicts or advises/);
+  }
+  assert.equal(storyLineSafe('Dealers are short gamma there, so their hedging adds to moves.'), true);
+  assert.equal(storyLineSafe('Speculators are net short 118,400 contracts.'), true);
+  for (const t of ['Go short the euro.', 'Shorts look good here.', 'We are long gold.']) assert.equal(storyLineSafe(t), false, t);
+});
+
+test('a figure the analysts never wrote sinks the story', () => {
+  const o = structuredClone(GOOD); o.stories[2].say = o.stories[2].say.replace('1.47 times', '1.85 times');
+  const r = checkStory(o, FACTS); assert.equal(r.ok, false); assert.match(r.reason, /1\.85/);
+});
+
+test('missing or thin pieces are refused', () => {
+  assert.equal(checkStory({}, FACTS).reason, 'no thesis');
+  assert.equal(checkStory({ ...GOOD, stories: GOOD.stories.slice(0, 1) }, FACTS).reason, 'fewer than two stories');
+});
+
+test('the stored story is used only on its own London day', () => {
+  const st = { date: '2026-12-07', story: checkStory(GOOD, FACTS).story };
+  assert.ok(storyFor(st, Date.parse('2026-12-07T07:00:00Z')));
+  assert.equal(storyFor(st, Date.parse('2026-12-08T07:00:00Z')), null);
+  assert.equal(storyFor({ date: '2026-12-07', story: { ...st.story, thesis: { headline: 'Buy gold', say: 'x' } } }, Date.parse('2026-12-07T07:00:00Z')), null);
+});
+
+test('the cards and the spoken lead', () => {
+  const s = checkStory(GOOD, FACTS).story, lead = storyLead(s), lines = storyLines(s, lead);
+  assert.equal(storyHead(s).headline, 'The dollar story is in rates, not fear');
+  assert.match(storyHead(s).say, /^The story this morning\. Futures price/);
+  assert.deepEqual(lead.map(x => x.key), ['EURUSD', 'GOLD', 'USDJPY']);
+  assert.match(lines[0], /^Three things behind it\. First, euro shorts are crowded\. Euro dollar sits/);
+  assert.match(lines[2], /^And third, yen options price more\. .* What would show this is the wrong story: a Fed hike/);
+});
+
+test('the weekly podcast argues the week\'s stories (its own chapter); a story line with a banned word is dropped, not voiced', async () => {
+  const { buildFactPack, CHAPTERS, PLAN } = await import('./helixPodcastCore.js');
+  const s = checkStory(GOOD, FACTS).story, SUN = Date.parse('2026-12-13T18:50:00Z');
+  const p = buildFactPack({ kind: 'weekly', nowMs: SUN, raw: {}, stories: [{ date: '2026-12-07', story: s }, { date: '2026-12-08', story: { ...s, thesis: { headline: 'Gold is pinned all week', say: 'Speculators are net short and gold sits above the 3646 flip.' }, against: null } }] });
+  const arg = p.facts.filter(f => f.seg === 'argument');
+  assert.equal(CHAPTERS.argument, "The week's argument"); assert.ok(PLAN.weekly.includes('argument') && !PLAN.daily.includes('argument'));
+  assert.match(arg[0].say, /^On Monday morning the desk's story was: The dollar story is in rates, not fear\. Futures price/);
+  assert.match(arg[1].say, /^What would have shown Monday's story wrong: A Fed hike/);
+  assert.equal(arg.length, 2, "Tuesday's story says 'short', which the podcast never voices: dropped and listed");
+  assert.ok(p.missing.some(m => /arg-2026-12-08/.test(m)));
+  assert.equal(buildFactPack({ kind: 'daily', nowMs: SUN, raw: {}, stories: [{ date: '2026-12-07', story: s }] }).facts.filter(f => f.seg === 'argument').length, 0);
+});

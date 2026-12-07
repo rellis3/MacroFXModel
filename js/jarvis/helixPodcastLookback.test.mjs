@@ -206,7 +206,7 @@ test('8b. nothing scorable yet (Episode 1, out a day earlier): one short exchang
 });
 
 test('9. the weekly script: "Last week we said…" is the chapter after Welcome, in the template and the gate, and a model reply naming it with three dots still lands in it', () => {
-  assert.deepEqual(PLAN.weekly.slice(0, 3), ['intro', 'lookback', 'story']);
+  assert.deepEqual(PLAN.weekly.slice(0, 4), ['intro', 'lookback', 'argument', 'story'], 'then the argument over the week (7 Dec 2026), then the story');
   const prior = { episodeId: '2026-11-28-podcast-weekly', builtAt: '2026-11-28T16:07:07Z', items: [] };
   const p = buildFactPack({ kind: 'weekly', nowMs: SUN, raw: RAW, tr: TR, evidence: DESK_EVIDENCE, lookback: L.lookbackFacts({ prior, results: RESULTS }) });
   const segs = templateDialogue(p), chapters = [...new Set(segs.map(s => s.chapter))];

@@ -211,7 +211,8 @@ test('wantedSceneIds: every hook scene the programme may ask for, no built-ins',
   const w = wantedSceneIds();
   for (const id of ['reactor', 'chainfly', 'moneyglobe', 'surprise', 'cycle', 'cbpaths', 'yields', 'fxgrid', 'ccy', 'ivsurf', 'vol', 'gpillar', 'gterrain', 'cot', 'gamma', 'dayahead', 'shockwave', 'wx', 'daymove', 'dayreview', 'shocktoday', 'tomorrow']) assert.ok(w.includes(id), id);
   assert.ok(!w.includes('candles') && !w.includes('chain') && !w.includes('ahead') && !w.includes('rangeused'));
-  assert.equal(SEGMENTS.length, 17, 'the scored-calls segment (biasday) is out of the broadcast: description only (Helix 27 Nov 2026)');
+  assert.equal(SEGMENTS.length, 18, 'the scored-calls segment (biasday) is out of the broadcast: description only (Helix 27 Nov 2026); + The Scorecard (7 Dec 2026)');
+  assert.ok(!w.includes('record'), 'the scorecard is a built-in');
   assert.equal(SEGMENTS.filter(x => x.evening).length, 3);
   assert.equal(SEGMENTS.filter(x => x.wide).length, 6, 'the wide programme market-wide sections');
 });
@@ -342,4 +343,33 @@ test('the desk\'s long/short readings (The Desk\'s View, The Desk\'s Reading) ar
     assert.ok(!P.segments.some(s => ['deskview', 'bias'].includes(s.id) || s.scenes.includes('deskview') || s.scenes.includes('biasboard')), mode);
     assert.ok(!P.items.some(x => /positive on the euro|reads Nasdaq lower/.test(x.text ?? '')), mode);
   }
+});
+
+test('THE STORY: a morning briefing with the desk run\'s story opens on its thesis and tells three stories as the lead; the evening ignores it', () => {
+  const story = { thesis: { headline: 'The dollar story is in rates, not fear', say: 'Futures price a Fed hike at 98 percent while credit is calm, and the pressure sits in rates.' },
+    stories: [{ key: 'EURUSD', title: 'Euro shorts are crowded', figure: '92nd pct', figLabel: 'percentile', say: 'Speculators are net short euro at the 92nd percentile of their history.' },
+      { key: 'GOLD', title: 'Gold is pinned', figure: '3646', figLabel: 'gamma flip', say: 'Gold sits above its 3646 flip, where dealer hedging damps moves.' },
+      { key: 'USDJPY', title: 'Yen options price more', figure: '1.47×', figLabel: 'implied over realised', say: 'Dollar yen options price 1.47 times realised volatility.' }],
+    against: 'A weaker dollar with the hike still priced would show rates are not the driver.' };
+  const P = planBroadcast({ ...inp, story }, { hooks: [] });
+  const head = P.items.find(x => x.kind === 'headline'), lead = P.items.filter(x => x.kind === 'lead');
+  assert.equal(head.head.headline, 'The dollar story is in rates, not fear');
+  assert.match(head.text, /^The story this morning\. Futures price a Fed hike/);
+  assert.deepEqual(lead.map(x => x.lead.key), ['EURUSD', 'GOLD', 'USDJPY']);
+  assert.match(lead[0].text, /^Three things behind it\. First, euro shorts are crowded\./);
+  assert.match(lead[2].text, /What would show this is the wrong story: a weaker dollar/);
+  const eve = planBroadcast({ ...inp, story, now: new Date('2026-11-20T21:00:00Z') }, { hooks: [] });
+  assert.ok(!eve.items.some(x => x.kind === 'lead' && x.lead.kind === 'story'), 'the evening tells the day, not the morning story');
+});
+
+test('THE SCORECARD: the morning opens its segments on how many of the last briefing\'s checkable descriptions held at the close; nothing without a scored day', () => {
+  const scorecard = { nDays: 12, days: { '2026-11-18': { mover_big: [1, 2] }, '2026-11-19': { mover_big: [2, 2], range_used: [1, 2], quiet_start: [0, 1] } }, all: { hits: 30, n: 41, rate: 0.732 } };
+  const P = planBroadcast({ ...inp, scorecard }, { hooks: [] });
+  const sc = P.items.find(x => x.kind === 'scene' && x.scene.id === 'record');
+  assert.ok(sc, 'the scorecard plays');
+  assert.equal(P.segments[0].id, 'record', 'first segment of the morning');
+  assert.match(sc.text, /^The scorecard\. Yesterday, Helix said five things about the day that the close could check; three still held at the close\. Over the last 12 days, 73 percent of 41 held\.$/);
+  assert.deepEqual(sc.figure, { value: '3 of 5', label: 'held at the close, Thursday' });
+  assert.ok(!planBroadcast({ ...inp, scorecard: { days: {} } }, { hooks: [] }).items.some(x => x.scene?.id === 'record'));
+  assert.ok(!planBroadcast({ ...inp, scorecard, now: new Date('2026-11-20T21:00:00Z') }, { hooks: [] }).items.some(x => x.scene?.id === 'record'), 'not in the evening');
 });
