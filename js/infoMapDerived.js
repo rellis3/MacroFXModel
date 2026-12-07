@@ -2545,7 +2545,7 @@ export const DERIVED = {
     {
      "file": "forecast-path.html",
      "exists": true,
-     "lastModified": "2026-11-06",
+     "lastModified": "2026-12-06",
      "hub": [
       "vol"
      ]
@@ -3057,7 +3057,7 @@ export const DERIVED = {
     {
      "file": "cot-extremes.html",
      "exists": true,
-     "lastModified": "2026-12-03",
+     "lastModified": "2026-12-06",
      "hub": [
       "macro"
      ]
@@ -3953,7 +3953,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-11-26",
+     "lastModified": "2026-12-06",
      "hub": [
       "live"
      ]
@@ -3967,6 +3967,14 @@ export const DERIVED = {
      ]
     },
     {
+     "file": "oi-replay.html",
+     "exists": true,
+     "lastModified": "2026-12-07",
+     "hub": [
+      "live"
+     ]
+    },
+    {
      "file": "oi-level-lab.html",
      "exists": true,
      "lastModified": "2026-10-29",
@@ -3977,7 +3985,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard.html",
      "exists": true,
-     "lastModified": "2026-10-20",
+     "lastModified": "2026-12-06",
      "hub": [
       "vol"
      ]
@@ -3999,6 +4007,11 @@ export const DERIVED = {
       "skill": "options_oi",
       "maxAgeH": 72
      }
+    },
+    {
+     "route": "/api/oi-replay",
+     "exists": true,
+     "pack": null
     },
     {
      "route": "/api/oi-profile",
@@ -5143,7 +5156,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-11-26",
+     "lastModified": "2026-12-06",
      "hub": [
       "live"
      ]
@@ -5803,7 +5816,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 265,
+ "rootPageCount": 268,
  "packFeeds": 115,
- "generatedAt": "2026-12-06"
+ "generatedAt": "2026-12-07"
 };

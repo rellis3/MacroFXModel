@@ -144,7 +144,7 @@ Not included: backtests, bots, systems, shadows, research pages and the per-asse
 
 | Family | Status | Tab | Use | Pages | Tested | Visual idea |
 | --- | --- | --- | --- | --- | --- | --- |
-| OI Lab | DRAWN | options | FEEDS | oi-dashboard-v2.html, oi-all-lines.html, oi-level-lab.html, oi-dashboard.html | gex-range: underpowered; hedge-flow: null; oi-max-pain: null; gamma-real-iv: null | Add "when the gamma expires" and per-level make-up as drills on the Options tab |
+| OI Lab | DRAWN | options | FEEDS | oi-dashboard-v2.html, oi-all-lines.html, oi-replay.html, oi-level-lab.html, oi-dashboard.html | gex-range: underpowered; hedge-flow: null; oi-max-pain: null; gamma-real-iv: null | Add "when the gamma expires" and per-level make-up as drills on the Options tab |
 | Options skew and IV term | DRAWN | options | FEEDS |  | skew-fade: null; iv-forecast: validated | already drawn |
 | Option walls in expected moves | DRAWN | macro | CONTEXT | oi-dashboard-v2.html | wall-placebo: null | distance rails with call wall, put wall and flip markers |
 
