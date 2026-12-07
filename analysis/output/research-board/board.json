@@ -2410,7 +2410,7 @@
     "refresh_feeds.py"
    ],
    "outcome": "Cboe to 4 Dec; EURUSD iv30 bridged CME->QuikStrike to 4 Dec (overlap gap 0.00 vol pts, change corr 0.93); NT8 NQ/GC/6E to 7 Dec (hole Thu 3 Dec 18:11 UTC to Fri 4 Dec, owner reload); refresh_feeds.py built. Calendar: Nasdaq fetcher stamps are 1 h early under US DST (fixed EST field read as NY time) - corrected in the mapping; high-impact classes 100% matched, Moderate tier 63-70% -> pre-set rule fails.",
-   "next": "§35 holdout with release input dropped (rule); mapped calendar as side arm. Owner call: fix the Nasdaq fetcher DST shift.",
+   "next": "§35 done (vts-holdout). Owner call: fix the Nasdaq fetcher DST shift.",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
     "scripts/vol-term-structure/refresh_feeds.py"
@@ -2573,6 +2573,36 @@
     [
      "2026-12-07",
      "Opened from the macro-outlook build (untested input)."
+    ]
+   ]
+  },
+  {
+   "id": "vts-holdout",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "not confirmed out of time: 5/12 pass (rule >= 9); 11/12 lifts positive",
+   "title": "P2b slim burst layer: time holdout Jul-Dec 2026, frozen fit, 12 markets",
+   "theory": "C.OG 29 Nov (M7 / M4)",
+   "why": "Every earlier P2b number used data up to July; this is the first score on months no fit or choice saw.",
+   "objective": "Decide whether the burst-chance layer can go live",
+   "steps": [
+    "Freeze fit on 3 years to 2026-07-02",
+    "Score 2026-07-03 to 2026-12-01, release input dropped",
+    "Side arm with Nasdaq-mapped releases"
+   ],
+   "outcome": "Mean lift +2.5% vs +2.9% in sample; NQ, SPX500, UK100, AUDUSD, EURGBP pass; FX intervals too wide on ~108 days; gold mis-calibrated (predicts low) but still ranks. Bottom decile bursts 0-2.1% vs 3.9-7.4% base on all 12: the quiet end holds out of time.",
+   "next": "Layer stays research. Rerun the same frozen fit at 2027-06 (twice the days). Next item: D2c as an exit rule.",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/r35_holdout.py"
+   ],
+   "from": [
+    "vts-feeds"
+   ],
+   "log": [
+    [
+     "2026-12-07",
+     "Brief frozen and committed, then run (owner go). 5/12 pass: not confirmed."
     ]
    ]
   }

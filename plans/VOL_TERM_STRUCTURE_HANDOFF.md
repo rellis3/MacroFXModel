@@ -39,7 +39,7 @@ base and must beat it out of sample. The live export is never touched; layers st
 2. **(Answered §33: replicated on 8 unseen markets, Holm over round 2)** **Selection bias.** Round 2's winners were picked after seeing the core 4's whole history. D2c used every date, so
    no unseen period is left. The honest holdout is **other markets** (about 30 CFDs have M1 + QLIKE lines + forecast
    histories). No multiple-testing correction across round 2's 8 tests yet.
-3. **No time holdout for P2b.** Its release input stops at the calendar end (2026-07-02), so Jul-Dec 2026 is unseen
+3. **(§35: holdout run, not confirmed 5/12; quiet end holds)** **No time holdout for P2b.** Its release input stops at the calendar end (2026-07-02), so Jul-Dec 2026 is unseen
    data waiting to be used once the calendar is extended (or the input dropped).
 4. **Direction: nothing.** Every which-way test is at normal odds; the line odds "Engine direction" switch shows it
    (Proj H/L ~62% right comes from the line itself, normal odds get the same). The only lead is ~+1% at Proj H/L on
@@ -65,8 +65,9 @@ base and must beat it out of sample. The live export is never touched; layers st
    layer, Holm over round 2; B) build A1-A3 and rerun P2b slim + D2c on USDJPY, AUDUSD, USDCAD, EURGBP, GBPJPY,
    SPX500, DE30, UK100. Pass >= 6 of 8; <= 3 of 8 withdraws the layer.
 2. **§34 feed refresh done 2026-12-07** (see weak point 8; calendar overlap failed the pre-set rule).
-3. **Time holdout (§35)** Jul-Dec 2026 for P2b: per the §34 rule, release input dropped from base and layer alike;
-   the Nasdaq-mapped calendar only as a labelled side arm. Brief first, wait for go.
+3. **§35 time holdout done 2026-12-07: not confirmed (5 of 12 pass; rule ≥ 9).** 11/12 lifts positive (mean +2.5% vs +2.9%
+   in sample), indices pass, FX intervals too wide on ~108 days, gold mis-calibrated. Bottom decile (stand aside) holds on all 12.
+   P2b stays research; rerun the same frozen fit at 2027-06.
 4. **D2c as an exit rule** (vs fixed-time exit), on top of a simple size-based entry.
 5. **Configuration stage:** "positive returns without a direction" using only layers that passed 1-4.
 6. **Live shadow:** backfill the layers' daily log from 2020, then run live alongside (plumbing check, not the verdict;
