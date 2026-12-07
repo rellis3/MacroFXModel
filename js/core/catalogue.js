@@ -149,6 +149,7 @@ export const CATALOGUE = {
   "/api/desk-monitors": 3,
   "/api/desk-news-searches": 0,
   "/api/desk-news/record": 5,
+  "/api/desk-news/days": 5,
   "/api/desk-pack/feeds": 3,
   "/api/desk-pack/index": 0,
   "/api/desk-pack/status": 0,

@@ -80,3 +80,18 @@ month to date), turn of the month, the 10th business day, FOMC day, the day befo
 sits at 50-51%. The day's direction is not in public data at 07:00. What does predict the day is its size (the vol work: QLIKE lines). An own system
 has two paths. One is new information not yet tested at this horizon: options skew, positioning, order flow. The other is trading the
 predictable part, the range and the levels, with direction taken from the 1-day engine at its honest hit rate.
+
+## 4. Is the 50% a bug? Audit, then currency strength (2026-12-07, exploratory)
+
+Owner: "how can bullish to bearish be a 50.1% thing ... there's no strength of currency. It feels like poor analysis." (`strength_replay.py`)
+- **Scoring control:** a made-up input built to correlate with the London move at a known strength scores its theoretical hit rate
+  (rho 0.05: 51.6% vs 51.4%; 0.1: 53.2% vs 53.1%; 0.3: 59.7% vs 59.0%). So the 50-51% means our inputs correlate under about 0.02 with
+  the day's direction. Grading, signs and joins work.
+- **Alignment control:** yesterday's raw London range predicts today's (mean correlation per market 0.15; shuffled 0.00). The days line up.
+  Size is forecastable; direction is not.
+- **Bug found and fixed in this script:** rows with no strength score had been counted as losses. That made the hit rate 45%, a false low.
+  After the fix the numbers below are right.
+- **Currency strength:** the 8 currencies ranked by their average move across their pairs (Asia, yesterday, 5 days, 20 days, and all four).
+  Each pair trades strength(base) minus strength(quote): every pair, the strongest-vs-weakest pair only, or the top 3. Out of sample
+  2022-2026 it scored 49.3-50.9%, the top pair 48.4-51.3%. The best cell is fading 20-day strength, top 3 pairs, 07:00 to 16:30:
+  50.8%, +0.00R, CI -0.04 to +0.04.

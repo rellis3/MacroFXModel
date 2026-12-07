@@ -8426,6 +8426,19 @@ app.get('/api/desk-news/record', async (_req, res) => {
       recent: rec.rows.slice(0, 40) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// GET /api/desk-news/days?from=YYYY-MM-DD&to=YYYY-MM-DD: the stored tier-1/2 headline days (desk_news_day_<date>) with each read's
+// per-currency impact, for research (scripts/day-bias-replay news test). Read-only, at most 62 days a call.
+app.get('/api/desk-news/days', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d ?? ''));
+    const to = ok(req.query.to) ? req.query.to : _dpLondonDate(Date.now()), from = ok(req.query.from) ? req.query.from : to;
+    const days = []; for (let d = new Date(from + 'T12:00:00Z'); d <= new Date(to + 'T12:00:00Z') && days.length < 62; d = new Date(d.getTime() + 864e5)) days.push(d.toISOString().slice(0, 10));
+    const out = await Promise.all(days.map(d => kv.get(_NW_DAY_KEY(d)).then(r => (r ? JSON.parse(r) : null)).catch(() => null)));
+    res.json({ ok: true, label: 'stored headline days and their reads: context, never a signal', days: out.filter(Boolean).map(r => ({ date: r.date, savedAt: r.savedAt,
+      items: (r.items ?? []).map(h => ({ ms: h.ms, title: h.title, tier: h.read?.tier ?? h.tier, touches: h.touches ?? null, source: h.source ?? null, impact: h.read?.impact ?? null, why: h.read?.why ?? null })) })) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/desk-news/run', async (_req, res) => { try { res.json(await _nwTick()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
 // ── Agent 20: the rules keeper (js/rulesKeeper.js, plan §9y) ──
 // Every bot in js/botRegistry.js: its own status against the research that governs its idea. Reads only; cached 10 min.
