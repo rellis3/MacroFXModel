@@ -35,6 +35,9 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
 .scroll{overflow-x:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:8px}
 .warn{border-left:3px solid var(--med)}
+@media(max-width:640px){.call{grid-template-columns:auto 1fr}.call .nums{grid-column:1/-1;text-align:left;white-space:normal}}
+.fa{grid-column:1/-1;font-size:13px}.ev-risk{grid-column:1/-1;font-size:12px;color:var(--med);font-weight:600}
+.chip.WATCH{color:var(--mute)}.grp{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -47,7 +50,12 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
  <span class="ev V">V</span> validated rules vote in full once past their tested threshold, <span class="ev">U</span>/<span class="ev">H</span> unproven inputs get a small vote,
  <span class="ev X">X</span> tested-null inputs are shown only. HIGH/MEDIUM need a validated rule firing. LOW = small votes only, half size.
  Exit = the tested hold or a 2.5σ stop. The daily and intraday re-reads are information (Test 3: daily exits didn't beat the hold).
+ <br><b>Sizing like one book:</b> calls that move together share one risk budget (1% of equity), the whole book is capped at 3%. Size shows <b>risk</b>; notional follows from the stop.
+ Indices are <b>watch-only</b> (tracked, no risk) until an index input passes a test.
 </div>
+
+<h2>Tonight's bets</h2>
+<div id="groups" class="mute">Loading…</div>
 
 <h2>Tonight's calls</h2>
 <div class="bar" id="filters"></div>
@@ -62,15 +70,18 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
 
 <h2>How it did in replay (history, before going live)</h2>
 <div class="scroll"><table>
-<thead><tr><th>Calls</th><th class="n">2010–19 trades</th><th class="n">σ / trade</th><th class="n">2023–26 trades</th><th class="n">σ / trade</th></tr></thead>
+<thead><tr><th>Calls (v2 engine)</th><th class="n">2010–19 σ/trade (n)</th><th class="n">2023–26 σ/trade (n)</th></tr></thead>
 <tbody>
-<tr><td>FX, 2y-gap shock (HIGH)</td><td class="n">2,671</td><td class="n">+0.12</td><td class="n">810</td><td class="n">+0.07</td></tr>
-<tr><td>Metals, dollar rule (HIGH/MEDIUM)</td><td class="n">167</td><td class="n">+0.32</td><td class="n">43</td><td class="n">+0.27</td></tr>
-<tr><td>Energy, 3-month rates rule (HIGH/MEDIUM)</td><td class="n">334</td><td class="n">+0.71</td><td class="n">62</td><td class="n">−0.07</td></tr>
-<tr><td>Indices (LOW, small votes only)</td><td class="n">71</td><td class="n" style="color:var(--short)">−0.34</td><td class="n">41</td><td class="n" style="color:var(--short)">−0.46</td></tr>
+<tr><td>FX, 2y-gap shock (HIGH)</td><td class="n">+0.13 (2,320)</td><td class="n">+0.03 (660)</td></tr>
+<tr><td>FX, shock with some disagreement (MEDIUM)</td><td class="n">+0.11 (308)</td><td class="n">+0.26 (127)</td></tr>
+<tr><td>Metals, dollar rule (HIGH / MEDIUM)</td><td class="n">+0.58 / +0.16</td><td class="n">−0.98 / +1.25 (small n)</td></tr>
+<tr><td>Energy, 3-month rates rule (HIGH / MEDIUM)</td><td class="n">+0.63 / +0.75</td><td class="n">−0.07 / +0.44</td></tr>
+<tr><td>Small votes only (LOW): FX / metals / energy</td><td class="n">+0.09 / +0.39 / +0.03</td><td class="n">+0.43 / +0.14 / <span style="color:var(--short)">−0.46</span></td></tr>
+<tr><td>Indices (watch-only)</td><td class="n">+0.06 (716)</td><td class="n">+0.10 (417)</td></tr>
 </tbody></table></div>
-<p class="mute">Exploratory replay of this exact engine night by night (scripts/swing-book-replay): Yahoo midnight prices, before costs (about 0.03σ a trade), daily σ units per trade.
-2010–19 overlaps the years the rules were confirmed on. <b>Index calls lost in both periods</b>: treat them as watch-only until an index input passes a test.</p>
+<p class="mute">Exploratory replay of this exact engine night by night (scripts/swing-book-replay): Yahoo midnight prices, before costs (about 0.03σ a trade).
+2010–19 overlaps the years the rules were confirmed on. Book in % of equity with grouped risk: 2010–19 +8.9% a year, worst drawdown −19.5%; 2023–26 +3.7% a year, −11.3%
+(grouping cut the drawdown in both periods). <b>Indices on unseen years (2005–09, pre-registered): −0.12σ a trade, n 230, underpowered</b>, so they stay watch-only.</p>
 </main>
 
 <script>
@@ -83,34 +94,43 @@ let D = null, filt = 'ALL';
 const detail = a => `<div class="detail"><div class="scroll"><table><thead><tr><th>Input</th><th>Clock</th><th>Ev.</th><th class="n">z</th><th class="n">Vote</th><th>As of</th></tr></thead><tbody>${
   a.inputs.map(i => `<tr><td>${esc(i.label)}${i.firing ? ' <span class="fire">FIRING</span>' : ''}${i.threshold ? `<div class="mute">fires at |z| ≥ ${i.threshold}, ${i.side} the move, hold ${i.hold}</div>` : ''}${i.note ? `<div class="mute">${esc(i.note)}</div>` : ''}</td>
   <td>${esc(i.clock)}</td><td><span class="ev ${i.evidence}">${i.evidence}</span></td><td class="n">${i.key === 'slow' ? 'score ' + f2(i.slowScore) : f2(i.z)}</td><td class="n">${f2(i.push)}</td><td class="mute">${esc(String(i.asOf ?? '–').slice(0, 10))}</td></tr>`).join('')
-  }</tbody></table></div><div class="mute" style="margin-top:6px">Score ${f2(a.score)} · daily σ ${a.sigmaDailyPct ?? '–'}% · last close ${a.lastClose ?? '–'} (${a.lastDate ?? '–'}) · vs yesterday: ${esc(a.lifecycle)}${a.prevCall ? ` (was ${a.prevCall})` : ''}</div></div>`;
+  }</tbody></table></div><div class="mute" style="margin-top:6px">${a.cls === 'FX' && D?.data?.y2 ? y2note(a) : ''}Score ${f2(a.score)} · daily σ ${a.sigmaDailyPct ?? '–'}% · last close ${a.lastClose ?? '–'} (${a.lastDate ?? '–'}) · vs yesterday: ${esc(a.lifecycle)}${a.prevCall ? ` (was ${a.prevCall})` : ''}</div></div>`;
+const y2note = a => { const c = [a.asset.slice(0, 3), a.asset.slice(3)].map(k => [k, D.data.y2[k]]).filter(([, v]) => v);
+  return c.length ? `2y data: ${c.map(([k, v]) => `${k} official ${v.official ?? '–'}${v.estimatedTo ? `, estimated to ${v.estimatedTo} (${v.proxy}, R² ${v.r2})` : v.why ? ` (no estimate: ${esc(v.why)})` : ''}`).join('; ')}<br>` : ''; };
+const size = a => a.watchOnly ? 'watch-only · no risk' : `risk ${a.riskPct}% · notional ${a.notionalPctOfEquity}%`;
 const card = a => `<div class="card call" onclick="this.classList.toggle('open')">
-  <span class="side ${a.call}">${a.call}</span><span class="nm">${esc(a.label)} ${a.confidence ? `<span class="chip ${a.confidence}">${a.confidence}</span>` : ''}</span>
-  <span class="nums">${a.call !== 'FLAT' ? `hold ${a.hold}d · stop ${a.stopPct}% · size ${a.notionalPctOfEquity}%` : f2(a.score)}</span>
-  <span class="why">${esc(a.why)}${a.call !== 'FLAT' ? ` · ${esc(a.lifecycle)}` : ''}</span>${detail(a)}</div>`;
+  <span class="side ${a.call}">${a.call}</span><span class="nm">${esc(a.label)} ${a.confidence ? `<span class="chip ${a.confidence}">${a.confidence}</span>` : ''}${a.watchOnly && a.call !== 'FLAT' ? ' <span class="chip WATCH">WATCH</span>' : ''}</span>
+  <span class="nums">${a.call !== 'FLAT' ? `hold ${a.hold}d · stop ${a.stopPct}% · ${size(a)}` : f2(a.score)}</span>
+  <span class="why">${esc(a.why)}${a.call !== 'FLAT' ? ` · ${esc(a.lifecycle)}` : ''}${a.groupLabel && a.call !== 'FLAT' ? ` · <span class="grp">bet ${a.group}: ${esc(a.groupLabel)}</span>` : ''}</span>
+  ${a.forAgainst ? `<span class="fa">${esc(a.forAgainst)}</span>` : ''}
+  ${a.eventRisk?.length ? `<span class="ev-risk">⚠ Event risk: ${a.eventRisk.map(e => `${esc(e.ccy)} ${esc(e.event)} ${new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' })}`).join(' · ')}</span>` : ''}${detail(a)}</div>`;
 function render() {
   const A = Object.values(D.data.assets).filter(a => filt === 'ALL' || a.cls === filt);
   const rank = D.data.ranking.map(r => D.data.assets[r.asset]).filter(a => filt === 'ALL' || a.cls === filt);
   $('calls').innerHTML = rank.length ? rank.map(card).join('') : '<div class="card mute">No call strong enough tonight. The engine is allowed to say no trade.</div>';
+  const G = D.data.groups ?? [];
+  $('groups').innerHTML = G.length ? `<div class="scroll"><table><thead><tr><th>Bet</th><th>Calls in it</th><th class="n">Risk</th></tr></thead><tbody>${G.map(g => `<tr><td>${g.id}. ${esc(g.label)}</td><td>${g.members.map((m, i) => `${esc(D.data.assets[m].label)}${i ? ` <span class="mute">(ρ ${g.corrToLeader[i]})</span>` : ''}`).join(', ')}</td><td class="n">${g.riskPct}%</td></tr>`).join('')}</tbody></table></div>
+    <div class="mute" style="margin-top:4px">Total risk ${D.data.bookRiskPct}% of equity across ${G.length} independent bet${G.length === 1 ? '' : 's'} (ρ = 60-day correlation of the positions with the bet's first call).</div>` : '<div class="card mute">No sized calls tonight.</div>';
   $('flat').innerHTML = A.filter(a => a.call === 'FLAT').map(card).join('');
   $('filters').innerHTML = Object.entries(CLS).map(([k, v]) => `<button class="${k === filt ? 'on' : ''}" data-k="${k}">${v}</button>`).join('');
   $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filt = b.dataset.k; render(); });
 }
 fetch('/api/core/swing-book', { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))).then(env => {
   D = env; const c = env.data.counts;
-  $('meta').innerHTML = `For the London day <b>${esc(env.data.today)}</b> (data dated before it only) · ${c.calls} calls: ${c.high} high, ${c.medium} medium, ${c.low} low · built ${esc(env.builtAt.slice(11, 16))} UTC`
-    + (env.stale ? ` · <span style="color:var(--short)">${esc(env.staleWhy)}</span>` : '') + (env.notes.find(n => n.startsWith('inputs that failed')) ? `<div>${esc(env.notes.find(n => n.startsWith('inputs that failed')))}</div>` : '');
+  $('meta').innerHTML = `For the London day <b>${esc(env.data.today)}</b> (data dated before it only) · ${c.calls} calls: ${c.high} high, ${c.medium} medium, ${c.low} low${c.watch ? ` · ${c.watch} index watch` : ''} · ${c.groups ?? '–'} independent bets · built ${esc(env.builtAt.slice(11, 16))} UTC`
+    + (env.stale ? ` · <span style="color:var(--short)">${esc(env.staleWhy)}</span>` : '') + env.notes.filter(n => n.startsWith('inputs that failed') || n.startsWith('event risk:')).map(n => `<div>${esc(n)}</div>`).join('');
   render();
 }).catch(e => { $('meta').textContent = `Could not load /api/core/swing-book: ${e.message}`; });
 fetch('/api/core/swing-book/book', { cache: 'no-store' }).then(r => r.json()).then(b => {
   const rev = new Map((b.latestReview?.rows ?? []).map(r => [r.asset, r]));
   const st = b.stats?.all;
-  $('book').innerHTML = (b.open?.length ? `<div class="scroll"><table><thead><tr><th>Market</th><th>Side</th><th>Since</th><th class="n">Day</th><th class="n">Move</th><th>Now</th></tr></thead><tbody>${
-    b.open.map(t => { const r = rev.get(t.asset); return `<tr><td>${esc(t.asset)} <span class="chip ${t.confidence}">${t.confidence}</span></td><td><span class="side ${t.side}">${t.side}</span></td><td>${esc(t.entryDate)}</td><td class="n">${t.days}/${t.hold}</td>
+  $('book').innerHTML = (b.open?.length ? `<div class="scroll"><table><thead><tr><th>Market</th><th>Side</th><th>Since</th><th class="n">Day</th><th class="n">Risk</th><th class="n">Move</th><th>Now</th></tr></thead><tbody>${
+    b.open.map(t => { const r = rev.get(t.asset); return `<tr><td>${esc(t.asset)} <span class="chip ${t.confidence}">${t.confidence}</span></td><td><span class="side ${t.side}">${t.side}</span></td><td>${esc(t.entryDate)}</td><td class="n">${t.days}/${t.hold}</td><td class="n">${t.watch ? 'watch' : t.riskPct != null ? t.riskPct + '%' : '–'}</td>
       <td class="n">${r ? f2(r.moveSigma) + 'σ' : (t.openPnlPct != null ? f2(t.openPnlPct) + '%' : '–')}</td><td>${esc(r?.state ?? 'awaiting review')}</td></tr>`; }).join('')}</tbody></table></div>`
     : '<div class="card mute">No open trades yet: the first midnight snapshot opens the book.</div>')
     + `<div class="mute" style="margin-top:6px">${b.latestReview ? `Latest review ${esc(b.latestReview.slot.slice(0, 2))}:${esc(b.latestReview.slot.slice(2))} London. ` : 'Reviews run at 06:00, 08:00, 14:30 and 21:00 London. '}`
-    + `Closed record: ${st ? `${st.n} trades, ${f2(st.meanSigma)}σ a trade, ${Math.round(st.hit * 100)}% winners` : 'none yet'}.</div>`;
+    + `Closed record: ${st ? `${st.n} trades, ${f2(st.meanSigma)}σ a trade, ${Math.round(st.hit * 100)}% winners` : 'none yet'}.`
+    + (b.stats?.watch ? ` Watch-only (indices): ${b.stats.watch.n} trades, ${f2(b.stats.watch.meanSigma)}σ a trade.` : '') + `</div>`;
 }).catch(e => { $('book').textContent = `Could not load the book: ${e.message}`; });
 }
 </script>
