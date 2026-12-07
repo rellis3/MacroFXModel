@@ -1,0 +1,120 @@
+{
+ "seed": 20261207,
+ "B": 5000,
+ "prereg": "forge/BULL_STEEPENER_FX_PREREG.md",
+ "commit_prereg": "35e85a1b",
+ "primary": {
+  "n": 579,
+  "pooled_eff": -0.0469,
+  "ci95": [
+   -0.1668,
+   0.0645
+  ],
+  "t_boot": -0.81,
+  "half1": -0.0114,
+  "half2": -0.082,
+  "split_date": "2007-11-21",
+  "markets_negative": 3,
+  "gate_pass": false,
+  "per_market": {
+   "US": {
+    "n": 76,
+    "mean_eff": -0.0642,
+    "raw_mean": -0.0782,
+    "ctrl_mean": -0.0141,
+    "eff_after_2y": 0.088,
+    "se_naive": 0.1027
+   },
+   "DE": {
+    "n": 120,
+    "mean_eff": 0.0416,
+    "raw_mean": 0.06,
+    "ctrl_mean": 0.0184,
+    "eff_after_2y": 0.0534,
+    "se_naive": 0.1086
+   },
+   "GB": {
+    "n": 147,
+    "mean_eff": -0.1077,
+    "raw_mean": -0.0976,
+    "ctrl_mean": 0.0102,
+    "eff_after_2y": -0.0418,
+    "se_naive": 0.096
+   },
+   "JP": {
+    "n": 99,
+    "mean_eff": 0.0593,
+    "raw_mean": 0.0464,
+    "ctrl_mean": -0.0129,
+    "eff_after_2y": 0.0159,
+    "se_naive": 0.1115
+   },
+   "CA": {
+    "n": 106,
+    "mean_eff": -0.2164,
+    "raw_mean": -0.1962,
+    "ctrl_mean": 0.0202,
+    "eff_after_2y": -0.2042,
+    "se_naive": 0.137
+   },
+   "AU": {
+    "n": 31,
+    "mean_eff": 0.1821,
+    "raw_mean": 0.129,
+    "ctrl_mean": -0.0531,
+    "eff_after_2y": 0.039,
+    "se_naive": 0.3387
+   }
+  }
+ },
+ "controlled_2y": {
+  "n": 579,
+  "pooled": -0.0206,
+  "ci95": [
+   -0.1314,
+   0.0916
+  ]
+ },
+ "mirror_bear_flattener": {
+  "n": 621,
+  "pooled_eff": -0.0406,
+  "ci95": [
+   -0.1399,
+   0.0596
+  ],
+  "per_market": {
+   "US": 0.0862,
+   "DE": -0.0947,
+   "GB": -0.1771,
+   "JP": 0.1517,
+   "CA": -0.0763,
+   "AU": 0.0185
+  }
+ },
+ "per_market_bh_q10": {
+  "US": {
+   "p": 0.5319,
+   "survives": false
+  },
+  "DE": {
+   "p": 0.7017,
+   "survives": false
+  },
+  "GB": {
+   "p": 0.2619,
+   "survives": false
+  },
+  "JP": {
+   "p": 0.5948,
+   "survives": false
+  },
+  "CA": {
+   "p": 0.1142,
+   "survives": false
+  },
+  "AU": {
+   "p": 0.5908,
+   "survives": false
+  }
+ }
+}

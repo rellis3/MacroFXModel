@@ -5335,6 +5335,13 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF'],
   },
   {
+    id: 'bull-steepener-fx', domain: 'macro', verdict: 'underpowered', date: '2026-12-07', doc: 'forge/BULL_STEEPENER_FX_PREREG.md', also: ['analysis/output/bull-steepener-fx/RESULTS.md', 'analysis/output/yield-trigonometry-explore/RESULTS.md'],
+    claim: 'Garin (VIP Discord) "trigonometry on yields", the one cell left after the exploration: after a large 5-day bull steepening of a country\'s 2y/10y curve (angle of the level/slope move), its currency weakens against the dollar over the next 5 days',
+    result: 'UNDERPOWERED. Pooled over US 1976-89 (unseen), DE, GB, JP, CA, AU to 2026-08-21: 579 de-clustered setups, -0.047 sigma*sqrt5 vs own drift [-0.167, +0.065], t -0.8; halves -0.011 / -0.082; 3 of 6 markets negative (CA -0.22, GB -0.11, US -0.06; DE +0.04, JP +0.06, AU +0.18); no market survives BH q 0.10. After the 2y change alone: -0.021. Mirror (bear flattener) -0.041, wrong sign. The exploration\'s -0.12 to -0.17 shrank to a third on fresh data. MDE ~0.14.',
+    use: 'Do not read curve shape (bull steepener vs bear flattener) as a week-ahead FX cue: the one curve-angle cell from the yield-trigonometry exploration did not replicate across six markets. Curve regime stays description only.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCAD', 'AUDUSD'],
+  },
+  {
     id: 'g10-2y-gap-l5h20', domain: 'macro', verdict: 'null', date: '2026-11-28', doc: 'forge/G10_2Y_GAP_MOMENTUM_PREREG.md', also: ['analysis/output/g10-2y-gap-momentum/RESULTS.md'],
     claim: 'FX-001 secondary: does the 5-day change in the daily 2-year yield gap rank G10 currencies over the next 20 trading days?',
     result: 'NULL. Mean IC +0.007 [-0.009, +0.025] (5,401 days), Holm p 0.72, halves +0.011 / +0.002; net book Sharpe -0.00 [-0.36, +0.34].',
@@ -5792,6 +5799,7 @@ const POWER = {
   'exhaustion-calc-timing': { n: 'about 1,400 sessions per market 2021-2026.08, 3 lines x 3 quantiles', note: 'H2/H3 differences resolved to ~0.01 of naive loss' },
   'g10-2y-gap-l20h5': { n: '5,416 signal days, 9 currencies (8.3 a day), 21-day blocks (~258 blocks)', note: 'MDE 0.029 vs bar 0.03: powered; CI upper +0.025 < bar' },
   'g10-2y-gap-l5h5': { n: '5,416 signal days, 21-day blocks', note: 'MDE 0.027 vs bar 0.03; CI upper +0.031 includes the bar' },
+  'bull-steepener-fx': { n: '579 de-clustered setups in 6 markets, date-block bootstrap', note: 'MDE ~0.14 sigma*sqrt5 vs the -0.12 to -0.17 seen in the exploration; CI lower -0.167 still includes it' },
   'g10-2y-gap-l20h20': { n: '5,401 signal days, 40-day blocks (~135 blocks)', note: 'MDE 0.048 vs bar 0.03 (underpowered by design) but CI upper +0.015 < bar' },
   'fred-untested-range': { n: '1,277 sessions 2020-08 to 2026-08 (~61 21-day blocks), 68 pooled cells', note: 'pooled MDE95 median 8.6% vs 10% bar (44/68 powered); planted +10% found 1 in 3 under BH' },
   'fred-untested-range-inst': { n: '1,277 sessions, 5 instruments, 340 cells', note: 'MDE95 10-30% vs 10% bar: 254/340 underpowered by design' },
