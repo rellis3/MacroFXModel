@@ -1,7 +1,8 @@
 // js/oiReplay.test.mjs: the OI Replay build (js/oiReplay.js) on one real archived capture (EUR/USD, oi_raw_2026-11-23). Run: node js/oiReplay.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { replayOiDay, bookIdOf } from './oiReplay.js';
+import { replayOiDay, bookIdOf, parseMatrixHeader } from './oiReplay.js';
+import { cmeCode, aggregate, monthsBetween } from './futM1.js';
 import { buildOIEntry } from './oi.js';
 import { buildOiProfile } from './oiProfile.js';
 
@@ -52,4 +53,33 @@ const sameAsAll = JSON.stringify(strongIn.map(l => l.price)) === JSON.stringify(
 assert.ok(!sameAsAll || r.strongBook === rn.strongBook, 'a one-expiry book differs from the full book unless that expiry IS the strongest book');
 assert.ok((await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct, dteMin: 9000, dteMax: 9999 }))).error, 'empty DTE range -> error');
 assert.ok(r.lines.filter(l => l.src === 'walls').every(l => l.wholeBook));
+// 2026-12-07 additions: the flips the planner reads, futures terms, the header settles, yesterday's positioning
+assert.ok(r.flips?.main && 'gammaFlip' in r.flips.main && 'gexFlip' in r.flips.main, 'main-book flips shipped');
+assert.ok(r.lines.every(l => Number.isFinite(l.fut)), 'every line has its futures-terms price');
+assert.ok(Math.abs(r.futures.spotFut - (r.spot + r.futures.basis)) < 1e-6 && r.futures.slope === 1, 'EUR/USD: futures = spot + basis');
+const wf = r.lines.find(l => l.src === 'walls' && l.type === 'call_wall'); if (wf) assert.ok(Math.abs(wf.fut - (wf.price + r.futures.basis)) < 1e-6);
+assert.ok(r.futures.bookUnderlying && r.futures.settles[r.futures.bookUnderlying] > 0, 'the book underlying and its settle from the header');
+assert.ok(Array.isArray(r.positioning) && r.positioning.every(q => Number.isFinite(q.price) && (q.callChg || q.putChg)), 'positioning rows');
+const hm = parseMatrixHeader(`	NQZ6
+26738.75	NQZ6
+26738.75	NQH7
+27043.75
+STRIKE	Q1AZ6
+1 DTE	Q2BZ6
+2 DTE	NQH7X
+9 DTE
+		C	P	C	P	C	P
+26700	5	6	0	1	2	3
+`);
+assert.deepEqual(hm.und, [{ code: 'NQZ6', settle: 26738.75 }, { code: 'NQZ6', settle: 26738.75 }, { code: 'NQH7', settle: 27043.75 }]);
+assert.deepEqual(hm.dtes, [1, 2, 9]); assert.deepEqual(hm.rows[0], { strike: 26700, cp: [[5, 6], [0, 1], [2, 3]] });
+assert.equal(cmeCode('NQ_12-26'), 'NQZ6'); assert.equal(cmeCode('GC_02-27'), 'GCG7'); assert.equal(cmeCode('6E_03-27'), '6EH7'); assert.equal(cmeCode('x'), null);
+assert.deepEqual(monthsBetween(Date.parse('2026-11-30T22:00:00Z'), Date.parse('2026-12-02T00:00:00Z')), ['2026-11', '2026-12']);
+{ // 1m rows -> 15m London candles; a roll inside a bucket starts a new candle; winter London = UTC
+  const t0 = Date.parse('2026-12-03T07:00:00Z'), row = (m, c, k = 'NQ_12-26') => ({ t: t0 + m * 60e3, o: c, h: c + 1, l: c - 1, c, v: 1, contract: k });
+  const v = aggregate([row(0, 10), row(5, 12), row(14, 11), row(15, 20), row(16, 30, 'NQ_03-27')], { fromMs: t0, toMs: t0 + 3600e3, gran: 'M15' });
+  assert.equal(v.length, 3); assert.equal(v[0].datetime, '2026-12-03 07:00:00'); assert.deepEqual([v[0].open, v[0].high, v[0].low, v[0].close, v[0].volume], [10, 13, 9, 11, 3]);
+  assert.equal(v[2].code, 'NQH7');
+  assert.equal(aggregate([{ ...row(0, 1), t: Date.parse('2026-07-01T06:00:00Z') }], { fromMs: 0, toMs: 9e15, gran: 'M15' })[0].datetime, '2026-07-01 07:00:00', 'summer: London = UTC+1');
+}
 console.log(`oiReplay: ok (${r.lines.length} lines: ${[...srcs].join(', ')})`);

@@ -18,9 +18,12 @@
   .bar h1 { font-size: 14px; font-weight: 600; margin: 0 8px 0 0; letter-spacing: .3px; }
   .bar label, .cfg .k { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-right: 3px; }
   select, input[type="date"], input.num { background: #0c0e15; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-family: 'DM Mono', monospace; }
+  input.num.sm { width: 54px; padding: 2px 5px; font-size: 11px; }
   .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .seg button { background: none; border: none; color: var(--text2); padding: 4px 10px; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace; }
   .seg button.on { background: var(--blue-bg); color: var(--blue); }
+  .seg button:disabled { opacity: .35; cursor: not-allowed; }
+  .seg.sm button { padding: 2px 7px; }
   .go { background: var(--blue); color: #fff; border: none; border-radius: 6px; padding: 5px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .go:disabled { opacity: .5; cursor: not-allowed; }
   .tg { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace; }
@@ -28,17 +31,22 @@
   .status { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-left: auto; }
   .cfg { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 6px 14px; border-bottom: 1px solid var(--border); background: #0f1119; font-size: 11px; font-family: 'DM Mono', monospace; }
   .cfg .grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .cfg .box { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; border-left: 1px solid var(--border); padding-left: 10px; }
   .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; cursor: pointer; color: var(--text3); user-select: none; }
   .chip i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
   .chip.on { color: var(--text); border-color: #3a3f4b; background: rgba(255,255,255,.03); }
+  .chip.main.on { border-color: var(--acc); color: var(--acc); }
   .chip:not(.on) i { opacity: .3; }
   .cfg input[type=range] { width: 90px; vertical-align: middle; }
   .small { color: var(--text3); }
+  #stats { display: none; padding: 5px 14px; border-bottom: 1px solid var(--border); background: #0d0f17; font: 11px 'DM Mono', monospace; color: var(--text2); line-height: 1.7; }
+  #stats b { color: var(--text); font-weight: 600; }
+  #stats .pos { color: #46d39a; } #stats .neg { color: #ff7a86; }
   #chartWrap { position: relative; flex: 1; min-height: 0; }
   #chart { position: absolute; inset: 0; }
   #overlay { position: absolute; inset: 0; pointer-events: none; }
   #hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color: var(--text3); font-size: 13px; font-family: 'DM Mono', monospace; text-align:center; padding: 20px; line-height: 1.6; }
-  #tip { position: absolute; pointer-events: none; display: none; background: rgba(12,14,21,.96); border: 1px solid #333846; border-radius: 6px; padding: 6px 9px; font: 11px 'DM Mono', monospace; color: var(--text); z-index: 5; max-width: 340px; line-height: 1.5; }
+  #tip { position: absolute; pointer-events: none; display: none; background: rgba(12,14,21,.96); border: 1px solid #333846; border-radius: 6px; padding: 6px 9px; font: 11px 'DM Mono', monospace; color: var(--text); z-index: 5; max-width: 360px; line-height: 1.5; }
   #tip b { font-weight: 600; }
   .foot { padding: 5px 14px; font-size: 10.5px; color: var(--text3); border-top: 1px solid var(--border); background: var(--panel); }
 </style>
@@ -49,6 +57,11 @@
     <label>Market</label><select id="pair"></select>
     <label>From</label><input type="date" id="from">
     <label>To</label><input type="date" id="to">
+    <span class="small" id="scrape"></span>
+    <label>Candles</label>
+    <div class="seg" id="srcSeg" title="OANDA spot candles with the lines in spot terms, or the CME futures (NinjaTrader 1m, R2) with the lines at their raw strikes">
+      <button data-s="oanda" class="on">OANDA</button><button data-s="futures">Futures</button>
+    </div>
     <label>TF</label>
     <div class="seg" id="tf">
       <button data-g="M5">5m</button>
@@ -62,19 +75,21 @@
     <div class="seg" id="dtePre">
       <button data-r=",">all</button><button data-r="0,1">0–1</button><button data-r="0,3">0–3</button><button data-r="0,7">0–7</button><button data-r="2,7">2–7</button><button data-r="8,45">8–45</button><button data-r="46,">46+</button>
     </div>
-    <button class="tg" id="touchOnly" title="Hide every line price did not trade through that day">Touch only</button>
+    <button class="tg" id="touchOnly" title="Hide every line price did not trade through that day (after the capture)">Touch only</button>
     <button class="go" id="go">Generate</button>
     <span class="status" id="status"></span>
   </div>
   <div class="cfg" id="cfgSrc"></div>
   <div class="cfg" id="cfgType"></div>
+  <div class="cfg" id="cfgAn"></div>
+  <div id="stats"></div>
   <div id="chartWrap">
     <div id="chart"></div>
     <canvas id="overlay"></canvas>
     <div id="tip"></div>
-    <div id="hint">Pick a market and a date range, then Generate.<br>Each London day draws the OI lines from that morning's QuikStrike capture, rebuilt through the live OI Profile code on every expiry book,<br>plus the OI WALLS export's lines. Switch sources and line types on and off above; "Touch only" keeps just the lines price traded through that day.</div>
+    <div id="hint">Pick a market and a date range, then Generate.<br>Each day runs 07:00 → 07:00 London and draws the OI lines from that morning's QuikStrike capture, rebuilt through the live OI Profile code on every expiry book,<br>plus the OI WALLS export's lines. A line counts from 07:00 or the capture time, whichever is later; nothing before it is used.</div>
   </div>
-  <div class="foot">Lines are in spot terms (capture basis removed) and sit on OANDA candles, London time. A capture lands ~00:30–05:40 UK, so a line is known from early morning, not from 00:00. Monday's capture is Friday's book (CME settles Sunday's session on Monday evening). DTE range: each day's gamma book is rebuilt from only those expiries (walls, gamma peak, nodes, strongest book); max pain, the GEX/vanna/charm flips, volume, the implied-move edges and the OI WALLS export are whole-book lines and are not cut. Commodities from 2 Oct (backfilled from the nightly captures; archived by the server from 7 Dec). Solid = OI Profile (strongest book) · dashed = another expiry book the Profile hides · dotted = OI WALLS &amp; MAX PAIN export. Brighter = touched that day. This describes the book; it is not a signal.</div>
+  <div class="foot">Days run 07:00 → 07:00 London (the amber line marks the capture; touches, ranges and trades count from 07:00 or the capture, whichever is later). The capture lands ~06:45 UTC from the prior session's CME settlement, so its OI and the "yesterday's positioning" bars describe <b>yesterday's session</b>, not overnight trading. Monday's capture is Friday's book. A weekend day with no capture carries the last one (marked). OANDA: lines in spot terms (capture basis removed). Futures: NinjaTrader 1m bars, lines at their raw CME strikes on the book's own contract; when the bars are on another contract the calendar spread from that morning's settles is added. DTE range: each day's gamma book is rebuilt from only those expiries; max pain, the GEX/vanna/charm flips, volume, the implied-move edges and the OI WALLS export are whole-book lines. Solid = OI Profile (strongest book) · dashed = another expiry book · dotted = OI WALLS &amp; MAX PAIN export. This describes the book; it is not a signal.</div>
 
 <script>
 'use strict';
@@ -86,6 +101,11 @@ const nameOf = k => NAMES[k] || k;
 // commodity decimals: js/oi.js OI_PRODUCT_SPEC dp
 const CMDTY_DP = { 'XAG/USD': 3, 'XCU/USD': 4, 'XPT/USD': 2, 'XPD/USD': 2, 'WTICO_USD': 2, 'BCO_USD': 2, 'NATGAS_USD': 3, 'SOYBN_USD': 4, 'CORN_USD': 4, 'WHEAT_USD': 4 };
 function priceFmt(k) {
+  if (_meta?.source === 'futures') {   // CME terms: 6J/6C/6S quote the inverse, grains in cents, indices in quarter points
+    if (_meta.inverted) return 7;
+    if (['SOYBN_USD', 'CORN_USD', 'WHEAT_USD', 'NAS100_USD', 'SPX500_USD', 'US30_USD', 'US2000_USD'].includes(k)) return 2;
+    if (k === 'XAU/USD') return 1;
+  }
   if (k in CMDTY_DP) return CMDTY_DP[k];
   if (k === 'XAU/USD') return 2;
   if (/_USD$/.test(k)) return 1;
@@ -109,44 +129,87 @@ const SOURCES = [
 ];
 const srcOf = l => (l.src === 'book' ? (l.book || 'd46p') : l.src);
 const dashOf = l => (SOURCES.find(s => s.id === srcOf(l)) || SOURCES[0]).dash;
+const GHOST_OFFS = [-0.5, -0.25, 0.25, 0.5];   // ghost lines: each real line moved this many day-moves
+const REACT_DM = 0.25;                          // a reaction: 0.25 day-move back the way price came before 0.25 day-move through
 
 // ── config (saved) ─────────────────────────────────────────────────────────
 const CFG_KEY = 'oiReplay.cfg.v1';
-const cfg = Object.assign({ src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
+const DEF = { src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
   types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
-  minStrength: 0.1, touchOnly: false, labels: true, hilo: true, tf: 'M15', pair: 'XAU/USD', dteMin: null, dteMax: null }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } })());
+  minStrength: 0.1, touchOnly: false, labels: true, hilo: true, tf: 'M15', pair: 'XAU/USD', dteMin: null, dteMax: null,
+  source: 'oanda', capLine: true, pos: false, ghostStats: false, ghostDraw: false,
+  regime: { on: false, flip: 'gamma', book: 'main', band: 0.25 },
+  retest: { on: false, book: 'main', gamma: true, gex: true, stopFrac: 0.15, minRiskFrac: 0.05, tpR: 1.5 } };
+const cfg = (() => {
+  let s = {}; try { s = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch {}
+  const c = Object.assign({}, DEF, s);
+  c.regime = Object.assign({}, DEF.regime, s.regime || {}); c.retest = Object.assign({}, DEF.retest, s.retest || {});
+  return c;
+})();
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} };
 
+const seg = (id, opts, cur) => `<span class="seg sm" data-seg="${id}">${opts.map(([v, lab]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${lab}</button>`).join('')}</span>`;
+const numIn = (id, v, step, title) => `<input class="num sm" type="number" step="${step}" data-num="${id}" value="${v}" title="${title}">`;
 function renderCfg() {
   $('cfgSrc').innerHTML = `<span class="k">Sources</span><span class="grp">${SOURCES.map(s =>
     `<span class="chip ${cfg.src[s.id] ? 'on' : ''}" data-src="${s.id}"><i style="border-top-color:#cfd3dc;border-top-style:${s.dash.length ? (s.dash[0] > 3 ? 'dashed' : 'dotted') : 'solid'}"></i>${s.label}</span>`).join('')}</span>
     <span class="k">Min strength</span><input type="range" id="minS" min="0" max="1" step="0.05" value="${cfg.minStrength}"><span id="minSv" class="small">${cfg.minStrength.toFixed(2)}</span>
-    <span class="chip ${cfg.labels ? 'on' : ''}" data-opt="labels">labels</span><span class="chip ${cfg.hilo ? 'on' : ''}" data-opt="hilo">day high/low</span>
+    <span class="chip ${cfg.labels ? 'on' : ''}" data-opt="labels">labels</span><span class="chip ${cfg.hilo ? 'on' : ''}" data-opt="hilo">day high/low</span><span class="chip ${cfg.capLine ? 'on' : ''}" data-opt="capLine">capture line</span>
     <span class="small">strength = the line's gamma against the biggest in its book (Profile) or in any book (others); the export's lines have none and always pass</span>`;
   $('cfgType').innerHTML = `<span class="k">Lines</span><span class="grp">${Object.entries(TYPES).map(([t, [lab, col]]) =>
     `<span class="chip ${cfg.types[t] ? 'on' : ''}" data-type="${t}"><i style="border-top-color:${col}"></i>${lab}</span>`).join('')}</span>
     <span class="chip" data-all="1">all</span><span class="chip" data-all="0">none</span>`;
+  const g = cfg.regime, r = cfg.retest;
+  $('cfgAn').innerHTML = `<span class="k">Analysis</span>
+    <span class="box"><span class="chip main ${g.on ? 'on' : ''}" data-opt="regime.on" title="Shade each day above / below the chosen flip from the capture; the neutral band is ± this many day-moves around it">Gamma regime</span>
+      ${seg('regime.flip', [['gamma', 'γ flip'], ['gex', 'GEX flip']], g.flip)} ${seg('regime.book', [['main', 'main'], ['day', 'day'], ['range', 'DTE range']], g.book)}
+      <span class="small">band ±</span>${numIn('regime.band', g.band, 0.05, 'neutral band, × the one-day move')}<span class="small">dm</span></span>
+    <span class="box"><span class="chip main ${r.on ? 'on' : ''}" data-opt="retest.on" title="The bot's flip break-and-retest, replayed on 1m bars from the capture: a 1m close through the flip, back to the line, a 1m close away -> enter at the next bar's open">Flip retest</span>
+      ${seg('retest.book', [['main', 'main'], ['day', 'day'], ['range', 'DTE range']], r.book)}
+      <span class="chip ${r.gamma ? 'on' : ''}" data-opt="retest.gamma">γ flip</span><span class="chip ${r.gex ? 'on' : ''}" data-opt="retest.gex">GEX flip</span>
+      <span class="small">stop</span>${numIn('retest.stopFrac', r.stopFrac, 0.05, 'stop beyond the line, × the one-day move')}
+      <span class="small">min risk</span>${numIn('retest.minRiskFrac', r.minRiskFrac, 0.01, 'skip an entry closer than this × the one-day move to its stop')}
+      <span class="small">TP</span>${numIn('retest.tpR', r.tpR, 0.25, 'target, × the entry-to-stop risk')}<span class="small">R</span></span>
+    <span class="box"><span class="chip main ${cfg.ghostStats ? 'on' : ''}" data-opt="ghostStats" title="The shown lines against copies moved ±0.25 and ±0.5 of a day-move: do the real lines get touched and reacted to more than lines at random nearby prices?">Ghost lines</span>
+      <span class="chip ${cfg.ghostDraw ? 'on' : ''}" data-opt="ghostDraw">draw them</span></span>
+    <span class="box"><span class="chip main ${cfg.pos ? 'on' : ''}" data-opt="pos" title="Per strike, the OI change at the prior settlement (rawChg), over the same DTE range: calls right in red, puts in green; hollow = OI fell">Yesterday's positioning</span></span>`;
   $('touchOnly').classList.toggle('on', !!cfg.touchOnly);
+  $('srcSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === cfg.source));
+}
+const getPath = p => p.split('.').reduce((o, k) => o?.[k], cfg);
+function setPath(p, v) { const ks = p.split('.'); let o = cfg; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = v; }
+// what each option needs: 'draw' (repaint), 'an' (re-run the analysis), 'oi' (re-fetch the lines), 'bars' (fetch the 1m bars)
+function changed(what) {
+  saveCfg(); renderCfg();
+  if (what === 'retest' && cfg.retest.on && _meta && !_rbars) { loadRetestBars().then(() => { analyse(); scheduleDraw(); }); return; }
+  analyse(); scheduleDraw(); updateStatus();
 }
 function onCfgClick(e) {
+  const sb = e.target.closest('[data-seg] button');
+  if (sb) { setPath(sb.parentElement.dataset.seg, sb.dataset.v); changed(sb.parentElement.dataset.seg.startsWith('retest') ? 'retest' : 'an'); return; }
   const c = e.target.closest('.chip'); if (!c) return;
   if (c.dataset.src) cfg.src[c.dataset.src] = !cfg.src[c.dataset.src];
   else if (c.dataset.type) cfg.types[c.dataset.type] = !cfg.types[c.dataset.type];
-  else if (c.dataset.opt) cfg[c.dataset.opt] = !cfg[c.dataset.opt];
+  else if (c.dataset.opt) setPath(c.dataset.opt, !getPath(c.dataset.opt));
   else if (c.dataset.all) for (const t of Object.keys(TYPES)) cfg.types[t] = c.dataset.all === '1';
-  saveCfg(); renderCfg(); scheduleDraw(); updateStatus();
+  changed(c.dataset.opt?.startsWith('retest') ? 'retest' : 'an');
 }
-$('cfgSrc').addEventListener('click', onCfgClick);
-$('cfgType').addEventListener('click', onCfgClick);
-$('cfgSrc').addEventListener('input', e => { if (e.target.id === 'minS') { cfg.minStrength = +e.target.value; $('minSv').textContent = cfg.minStrength.toFixed(2); saveCfg(); scheduleDraw(); updateStatus(); } });
-$('touchOnly').addEventListener('click', () => { cfg.touchOnly = !cfg.touchOnly; saveCfg(); renderCfg(); scheduleDraw(); updateStatus(); });
+for (const id of ['cfgSrc', 'cfgType', 'cfgAn']) $(id).addEventListener('click', onCfgClick);
+$('cfgSrc').addEventListener('input', e => { if (e.target.id === 'minS') { cfg.minStrength = +e.target.value; $('minSv').textContent = cfg.minStrength.toFixed(2); saveCfg(); analyse(); scheduleDraw(); updateStatus(); } });
+$('cfgAn').addEventListener('change', e => { const k = e.target.dataset.num; if (!k) return; const v = +e.target.value; if (Number.isFinite(v) && v >= 0) { setPath(k, v); changed('an'); } });
+$('touchOnly').addEventListener('click', () => { cfg.touchOnly = !cfg.touchOnly; changed('draw'); });
 $('tf').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   $('tf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   cfg.tf = b.dataset.g; saveCfg();
   if (_meta) loadReplay();
 });
-$('pair').addEventListener('change', () => { cfg.pair = $('pair').value; saveCfg(); });
+$('srcSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  cfg.source = b.dataset.s; saveCfg(); renderCfg();
+  if (_meta) loadReplay();
+});
+$('pair').addEventListener('change', () => { cfg.pair = $('pair').value; saveCfg(); showScrape(); });
 // DTE range: re-fetches the OI lines only (the candles stay)
 const dteVal = id => { const v = $(id).value.trim(); return v === '' || !Number.isFinite(+v) ? null : Math.max(0, Math.round(+v)); };
 function showDte() {
@@ -161,7 +224,8 @@ $('dtePre').addEventListener('click', e => { const b = e.target.closest('button'
 showDte();
 $('go').addEventListener('click', loadReplay);
 
-const visible = l => cfg.types[l.type] && cfg.src[srcOf(l)] && (l.strength == null || l.strength >= cfg.minStrength - 1e-9) && (!cfg.touchOnly || l.touchT != null);
+const shownLine = l => cfg.types[l.type] && cfg.src[srcOf(l)] && (l.strength == null || l.strength >= cfg.minStrength - 1e-9);
+const visible = l => shownLine(l) && (!cfg.touchOnly || l.touchT != null);
 
 // ── init: the markets and capture dates the archive holds ───────────────────
 let _list = null;
@@ -182,9 +246,23 @@ let _list = null;
   const last = dates.at(-1) || new Date().toISOString().slice(0, 10);
   $('to').value = last;
   $('from').value = dates.length > 8 ? dates.at(-8) : new Date(Date.parse(last) - 10 * 864e5).toISOString().slice(0, 10);
-  if (dates.length) { $('from').min = $('to').min = dates[0]; $('from').max = $('to').max = last; }
+  showScrape();
   setStatus(dates.length ? `archive: ${dates.length} capture days, ${dates[0]} → ${last}` : 'could not list the archive');
 })();
+// the chosen market's own first and last capture day: the date pickers are held to it
+function showScrape() {
+  const k = $('pair').value, r = _list?.ranges?.[k];
+  const first = r?.first ?? _list?.first, last = r?.last ?? _list?.last;
+  if (first) { $('from').min = $('to').min = first; $('from').max = $('to').max = last; }
+  if (first && $('from').value < first) $('from').value = first;
+  if (last && $('to').value > last) $('to').value = last;
+  if (first && $('to').value < first) $('to').value = last;
+  $('scrape').textContent = r ? `scraped ${r.first} → ${r.last} (${r.days} days)` : '';
+  const fut = !!_list?.futRoots?.[k];
+  const fb = $('srcSeg').querySelector('[data-s="futures"]');
+  fb.disabled = !fut; fb.title = fut ? `CME ${_list.futRoots[k]} 1m bars (NinjaTrader, R2)` : 'no futures bars for this market';
+  if (!fut && cfg.source === 'futures') { cfg.source = 'oanda'; saveCfg(); renderCfg(); }
+}
 
 function setStatus(t) { $('status').textContent = t; }
 let _meta = null;
@@ -192,12 +270,13 @@ function updateStatus() {
   if (!_meta) return;
   let shown = 0, touched = 0, all = 0;
   for (const d of days) for (const l of d.lines) { all++; if (visible(l)) { shown++; if (l.touchT != null) touched++; } }
-  setStatus(`${nameOf(_meta.pair)} · ${_meta.gran} · ${_meta.sessions} days (${_meta.withOi} with OI) · ${shown}/${all} lines shown · ${shown ? Math.round(touched / shown * 100) : 0}% of shown touched${_meta.dteNote || ''}${_meta.missing ? ` · no OI: ${_meta.missing}` : ''}`);
+  setStatus(`${nameOf(_meta.pair)}${_meta.source === 'futures' ? ` (${_meta.root} futures)` : ''} · ${_meta.gran} · ${_meta.sessions} days (${_meta.withOi} with OI) · ${shown}/${all} lines shown · ${shown ? Math.round(touched / shown * 100) : 0}% of shown touched${_meta.dteNote || ''}${_meta.missing ? ` · no OI: ${_meta.missing}` : ''}`);
 }
 
 // ── chart + overlay ─────────────────────────────────────────────────────────
 let chart = null, series = null, overlayCanvas = null, octx = null, dpr = window.devicePixelRatio || 1;
-let days = [];   // [{ date, tStart, tEnd, high, low, oi, lines:[...with touchT] }]
+let days = [];        // [{ date, w0, w1, act, capT, tStart, tEnd, bars, oi, lines, ... }]
+let barTimes = [];    // every chart bar's time, sorted (to place a time that is not on a bar)
 function ensureChart(k) {
   if (chart) { try { chart.remove(); } catch (_) {} chart = null; }
   $('chart').innerHTML = '';
@@ -228,7 +307,7 @@ function sizeOverlay() {
 let _lastSig = '';
 function syncLoop() {
   if (chart && series && days.length) {
-    const r = chart.timeScale().getVisibleLogicalRange(), refY = series.priceToCoordinate(days[0].open);
+    const r = chart.timeScale().getVisibleLogicalRange(), refY = series.priceToCoordinate(days[0].open ?? 0);
     const sig = r ? `${r.from.toFixed(2)}_${r.to.toFixed(2)}_${refY}` : 'x';
     if (sig !== _lastSig) { _lastSig = sig; drawOverlay(); }
   }
@@ -238,9 +317,16 @@ let _drawPending = false;
 function scheduleDraw() { if (!_drawPending) { _drawPending = true; requestAnimationFrame(() => { _drawPending = false; _lastSig = ''; drawOverlay(); }); } }
 
 // ── data ────────────────────────────────────────────────────────────────────
-const toT = c => (Number.isFinite(c.t) ? c.t : Math.floor(Date.parse(c.datetime.replace(' ', 'T') + 'Z') / 1000));
 // chart time = London wall clock shown as UTC (the Forecast Replay convention), so the axis reads London time
 const chartT = c => Math.floor(Date.parse(c.datetime.replace(' ', 'T') + 'Z') / 1000);
+const DAY = 86400, SEVEN = 7 * 3600;
+const sessOf = t => new Date((t - SEVEN) * 1000).toISOString().slice(0, 10);          // the 07:00 → 07:00 day a bar belongs to
+const addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+const _ldn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function wallSec(ms) {   // a real UTC instant -> London wall clock seconds (the chart's time axis)
+  const p = Object.fromEntries(_ldn.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`) / 1000;
+}
 async function fetchOi(pair, from, to) {
   // in chunks of ~14 days so a long range shows progress and no single request runs long
   const out = { days: {}, errors: {} };
@@ -256,26 +342,41 @@ async function fetchOi(pair, from, to) {
   }
   return out;
 }
+// candles for [from 07:00, to+1 07:00): OANDA spot, or the futures bars in R2
+async function fetchCandles(pair, from, to, gran, source) {
+  if (source === 'futures') {
+    const j = await (await fetch(`/api/oi-replay/futures?pair=${encodeURIComponent(pair)}&from=${from}&to=${to}&granularity=${gran}`)).json();
+    if (!j.ok) throw new Error(j.error || 'futures bars failed');
+    return { values: j.values || [], error: j.values?.length ? null : j.error, root: j.root };
+  }
+  const j = await (await fetch(`/api/ohlc-range?symbol=${encodeURIComponent(pair)}&from=${from}&to=${addDay(to, 1)}&granularity=${gran}`)).json();
+  return { values: j.values || [], error: j.error || (j.values?.length ? null : 'no candles for that range') };
+}
+const inRange = (c, from, to) => { const s = sessOf(chartT(c)); return s >= from && s <= to; };
 async function loadReplay() {
-  const pair = $('pair').value, from = $('from').value, to = $('to').value, gran = cfg.tf;
+  const pair = $('pair').value, from = $('from').value, to = $('to').value, gran = cfg.tf, source = cfg.source;
   if (!pair || !from || !to) { setStatus('pick a market and dates'); return; }
   if (from > to) { setStatus('From must be on or before To'); return; }
   $('go').disabled = true; $('hint').style.display = 'none';
   try {
     setStatus('loading candles…');
-    const [cr, oi] = await Promise.all([fetch(`/api/ohlc-range?symbol=${encodeURIComponent(pair)}&from=${from}&to=${to}&granularity=${gran}`).then(r => r.json()), fetchOi(pair, from, to)]);
-    if (cr.error || !cr.values?.length) { setStatus(cr.error || 'no candles for that range'); return; }
-    _candles = cr.values;
-    buildDays(cr.values, oi.days);
+    const [cr, oi] = await Promise.all([fetchCandles(pair, from, to, gran, source), fetchOi(pair, from, to)]);
+    const vals = cr.values.filter(c => inRange(c, from, to));
+    if (cr.error || !vals.length) { setStatus(cr.error || 'no candles for that range'); return; }
+    _candles = vals; _oi = oi; _rbars = null;
+    const anyFut = Object.values(oi.days).find(d => d.futures);
+    _meta = { pair, gran, from, to, source, root: cr.root || _list?.futRoots?.[pair] || null, inverted: !!anyFut?.futures?.inverted };
+    buildDays(vals, oi.days);
     ensureChart(pair); if (!overlayCanvas) setupOverlay();
-    series.setData(cr.values.map(c => ({ time: chartT(c), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).filter(b => b.open && Number.isFinite(b.time)));
+    series.setData(vals.map(c => ({ time: chartT(c), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).filter(b => b.open && Number.isFinite(b.time)));
     chart.timeScale().fitContent(); sizeOverlay();
-    _meta = { pair, gran, from, to };
-    setMeta(oi); updateStatus(); scheduleDraw();
+    setMeta(oi);
+    if (cfg.retest.on) await loadRetestBars();
+    analyse(); updateStatus(); scheduleDraw();
   } catch (e) { setStatus('error: ' + e.message); }
   finally { $('go').disabled = false; }
 }
-let _candles = null;
+let _candles = null, _oi = null, _rbars = null;
 function setMeta(oi) {
   _meta.sessions = days.length; _meta.withOi = days.filter(d => d.oi).length;
   _meta.missing = days.filter(d => !d.oi && !isWeekend(d.date)).map(d => d.date.slice(5)).join(', ');
@@ -286,30 +387,231 @@ function setMeta(oi) {
 async function reloadOi() {
   if (!_meta || !_candles) return;
   $('go').disabled = true;
-  try { const oi = await fetchOi(_meta.pair, _meta.from, _meta.to); buildDays(_candles, oi.days); setMeta(oi); updateStatus(); scheduleDraw(); }
+  try { const oi = await fetchOi(_meta.pair, _meta.from, _meta.to); _oi = oi; buildDays(_candles, oi.days); if (_rbars) attachRetestBars(); setMeta(oi); analyse(); updateStatus(); scheduleDraw(); }
   catch (e) { setStatus('error: ' + e.message); }
   finally { $('go').disabled = false; }
 }
+// the 1-minute bars the retest replay runs on (the bot reads 1m closes); 5m past three weeks, to keep the download sane
+async function loadRetestBars() {
+  if (!_meta) return;
+  const long = (Date.parse(_meta.to) - Date.parse(_meta.from)) / 864e5 > 21;
+  _meta.rgran = long ? 'M5' : 'M1';
+  setStatus(`loading ${_meta.rgran} bars for the retest replay…`);
+  try {
+    const cr = await fetchCandles(_meta.pair, _meta.from, _meta.to, _meta.rgran, _meta.source);
+    _rbars = cr.values.filter(c => inRange(c, _meta.from, _meta.to));
+    attachRetestBars();
+  } catch (e) { _rbars = []; setStatus('retest bars: ' + e.message); }
+  updateStatus();
+}
+function attachRetestBars() {
+  const by = new Map();
+  for (const c of _rbars || []) { const t = chartT(c), s = sessOf(t); if (!by.has(s)) by.set(s, []); by.get(s).push([t, +c.open, +c.high, +c.low, +c.close, c.code || null]); }
+  for (const d of days) d.rbars = (by.get(d.date) || []).filter(b => b[0] >= d.act);
+}
 const isWeekend = d => [0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay());
-// group candles by London day; attach that day's OI capture and work out, per line, the first candle that traded through it
+
+// group candles into 07:00 → 07:00 London days; attach that day's capture (or carry the last one over a weekend), put every price in the
+// chart's terms (spot, or the futures contract the bars are on), and find, per line, the first bar from the capture on that traded through it
 function buildDays(values, oiDays) {
+  const fut = _meta.source === 'futures';
   const by = new Map();
   for (const c of values) {
-    const date = c.datetime.slice(0, 10), t = chartT(c);
+    const t = chartT(c), date = sessOf(t);
     let d = by.get(date);
-    if (!d) { d = { date, open: +c.open, high: -Infinity, low: Infinity, tStart: t, tEnd: t, bars: [] }; by.set(date, d); }
-    d.high = Math.max(d.high, +c.high); d.low = Math.min(d.low, +c.low); d.tEnd = t; d.bars.push([t, +c.high, +c.low]);
+    if (!d) { d = { date, w0: Date.parse(date + 'T07:00:00Z') / 1000, bars: [] }; by.set(date, d); }
+    d.bars.push([t, +c.open, +c.high, +c.low, +c.close, c.code || null]);
   }
-  days = [...by.values()].sort((a, b) => a.tStart - b.tStart).map(d => {
-    const oi = oiDays[d.date] || null;
-    const lines = (oi?.lines || []).map(l => { const hit = d.bars.find(b => b[2] <= l.price && b[1] >= l.price); return { ...l, touchT: hit ? hit[0] : null }; });
-    delete d.bars;
-    return { ...d, oi, lines };
+  const oiDates = Object.keys(oiDays).sort();
+  barTimes = [];
+  days = [...by.values()].sort((a, b) => a.w0 - b.w0).map(d => {
+    d.w1 = d.w0 + DAY;
+    let oi = oiDays[d.date] || null, carried = null;
+    if (!oi) { const prev = oiDates.filter(x => x < d.date && x >= addDay(d.date, -3)).at(-1); if (prev) { oi = oiDays[prev]; carried = prev; } }
+    d.capT = oi?.savedAtMs ? wallSec(oi.savedAtMs) : null;
+    d.act = carried || !d.capT || d.capT < d.w0 - DAY / 2 ? d.w0 : Math.max(d.w0, d.capT);   // lines count from 07:00 or the capture, whichever is later
+    d.tStart = d.bars[0][0]; d.tEnd = d.bars.at(-1)[0];
+    for (const b of d.bars) barTimes.push(b[0]);
+    const live = d.bars.filter(b => b[0] >= d.act);
+    // chart terms: spot as captured; futures = the capture's strike terms on the book's contract, plus the calendar spread when the bars are on another
+    let P = p => p, slope = 1, spread = 0, spreadNote = '', code = null;
+    if (fut && oi?.futures) {
+      const f = oi.futures, cnt = {};
+      for (const b of live.length ? live : d.bars) if (b[5]) cnt[b[5]] = (cnt[b[5]] || 0) + 1;
+      code = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      if (code && f.bookUnderlying && code !== f.bookUnderlying) {
+        const a = f.settles?.[code], b = f.settles?.[f.bookUnderlying];
+        if (a > 0 && b > 0) { spread = a - b; spreadNote = `bars on ${code}, book on ${f.bookUnderlying}: +${(+spread).toPrecision(5)} calendar spread`; }
+        else spreadNote = `bars on ${code}, book on ${f.bookUnderlying}: no settle for the spread, lines unshifted`;
+      }
+      slope = f.slope || 1;
+      P = p => f.spotFut + slope * (p - oi.spot) + spread;
+    }
+    const dm = oi ? Math.abs(slope) * oi.dayMove : null;
+    const lines = (oi?.lines || []).map(l => {
+      const cp = fut && oi.futures ? (Number.isFinite(l.fut) ? l.fut + spread : P(l.price)) : l.price;
+      const hit = live.find(b => b[3] <= cp && b[2] >= cp);
+      return { ...l, cp, touchT: hit ? hit[0] : null };
+    });
+    const open = live[0]?.[1] ?? null, close = live.at(-1)?.[4] ?? null;
+    const hi = live.length ? Math.max(...live.map(b => b[2])) : null, lo = live.length ? Math.min(...live.map(b => b[3])) : null;
+    return { ...d, live, oi, carried, P, slope, dm, code, spreadNote, lines, open, close, high: hi ?? -Infinity, low: lo ?? Infinity };
   });
+  barTimes.sort((a, b) => a - b);
+}
+
+// ── analysis (all in chart terms, from each day's capture on) ───────────────
+const flipOf = (oi, book, kind) => {
+  const f = oi?.flips; if (!f) return { v: null, note: 'no flips' };
+  const b = f[book] && Number.isFinite(f[book][kind + 'Flip']) ? book : 'main';
+  const v = f[b]?.[kind + 'Flip'];
+  return { v: Number.isFinite(v) ? v : null, book: b, note: b !== book ? `${book} book had no ${kind} flip: main used` : '' };
+};
+let _stats = null, _trades = [];
+function analyse() {
+  if (!_meta || !days.length) return;
+  _stats = {};
+  // gamma regime at the capture: which side of the flip price opened on, and the day's range in day-moves
+  if (cfg.regime.on) {
+    const agg = {};
+    for (const d of days) {
+      d.reg = null;
+      if (!d.oi || !d.live.length || !(d.dm > 0)) continue;
+      const f = flipOf(d.oi, cfg.regime.book, cfg.regime.flip);
+      if (f.v == null) continue;
+      const fc = d.P(f.v), band = cfg.regime.band * d.dm, up = Math.sign(d.slope);   // up: spot above the flip is chart-up (not on the inverted futures)
+      const sideSpot = Math.sign(d.open - fc) * up;
+      const label = Math.abs(d.open - fc) <= band ? 'neutral' : sideSpot > 0 ? 'long γ' : 'short γ';
+      d.reg = { fc, band, up, label, book: f.book, note: f.note, range: (d.high - d.low) / d.dm, oc: Math.abs(d.close - d.open) / d.dm,
+        crossed: d.live.some(b => b[3] <= fc && b[2] >= fc) };
+      const a = agg[label] ||= { n: 0, r: 0, oc: 0, x: 0 }; a.n++; a.r += d.reg.range; a.oc += d.reg.oc; a.x += d.reg.crossed ? 1 : 0;
+    }
+    _stats.regime = agg;
+  }
+  // ghost lines: the shown lines against copies moved ±0.25 / ±0.5 day-move — touch and reaction rates
+  if (cfg.ghostStats || cfg.ghostDraw) {
+    const acc = Object.fromEntries([0, ...GHOST_OFFS].map(o => [o, { n: 0, t: 0, r: 0 }]));
+    for (const d of days) {
+      if (!d.oi || !(d.dm > 0)) continue;
+      for (const l of d.lines) {
+        if (!shownLine(l)) continue;
+        for (const o of [0, ...GHOST_OFFS]) {
+          const res = reaction(d, l.cp + o * d.dm);
+          const a = acc[o]; a.n++; if (res.touched) { a.t++; if (res.reacted) a.r++; }
+          if (o === 0) l.react = res;
+        }
+      }
+    }
+    _stats.ghost = acc;
+  }
+  // flip retest, the bot's state machine (oi_bot/engine.py OISession.observe + retest_spec) on the 1m bars
+  _trades = [];
+  if (cfg.retest.on && _rbars) {
+    for (const d of days) {
+      if (!d.oi || !d.rbars?.length) continue;
+      const m = Math.abs(d.slope) * (d.oi.retestMove > 0 ? d.oi.retestMove : d.oi.dayMove);
+      if (!(m > 0)) continue;
+      const kept = [];
+      for (const kind of ['gamma', 'gex']) {
+        if (!cfg.retest[kind]) continue;
+        const f = flipOf(d.oi, cfg.retest.book, kind); if (f.v == null) continue;
+        const lvl = d.P(f.v);
+        if (kept.some(k => Math.abs(k - lvl) < 0.05 * m)) continue;   // within 0.05 day-move of the other flip: one line, not two
+        kept.push(lvl);
+        const t = retestDay(d.rbars, lvl, cfg.retest.stopFrac * m, cfg.retest.minRiskFrac * m, cfg.retest.tpR);
+        if (t) _trades.push({ ...t, date: d.date, kind: kind === 'gamma' ? 'γ flip' : 'GEX flip', book: f.book, lvl });
+      }
+    }
+  }
+  renderStats();
+}
+// first touch from the capture on, the side price came from, then 0.25 day-move back that way (reacted) or through (not), whichever first;
+// a bar that does both counts as through (no intrabar order is known)
+function reaction(d, cp) {
+  const L = d.live, R = REACT_DM * d.dm;
+  const i = L.findIndex(b => b[3] <= cp && b[2] >= cp);
+  if (i < 0) return { touched: false };
+  const prev = i > 0 ? L[i - 1][4] : L[0][1], side = Math.sign(prev - cp);
+  if (!side) return { touched: true, reacted: false };
+  for (let j = i + 1; j < L.length; j++) {
+    const b = L[j], back = side > 0 ? b[2] >= cp + R : b[3] <= cp - R, thru = side > 0 ? b[3] <= cp - R : b[2] >= cp + R;
+    if (thru) return { touched: true, reacted: false, t: b[0] };
+    if (back) return { touched: true, reacted: true, t: b[0] };
+  }
+  return { touched: true, reacted: false, open: true };
+}
+// one line, one day: start side, a close on the other side (break), back at the line (touch, from the next bar), a close back on the break side
+// (from the touch bar on) -> enter at the NEXT bar's open; a close beyond the stop first cancels. Stop and target from the next bar; a bar that
+// reaches both is a stop (the honest bound) and the target-first bound is kept beside it. Unfinished at the day's end: marked at its last close.
+function retestDay(bars, lvl, sd, minRisk, tpR) {
+  if (bars.length < 3) return null;
+  let side0 = Math.sign(bars[0][1] - lvl), phase = 'start', dir = 0, tBreak = null, touchI = -1;
+  for (let i = 0; i < bars.length; i++) {
+    const [t, o, h, l, c] = bars[i];
+    if (!side0) { side0 = Math.sign(c - lvl); continue; }
+    if ((phase === 'broke' || phase === 'touched') && (c - (lvl - dir * sd)) * dir < 0) return { outcome: 'cancelled', why: 'closed beyond the stop before an entry', tBreak, dir };
+    if (phase === 'start') { const s = Math.sign(c - lvl); if (s && s === -side0) { phase = 'broke'; dir = s; tBreak = t; } continue; }
+    if (phase === 'broke' && (dir > 0 ? l <= lvl : h >= lvl)) { phase = 'touched'; touchI = i; }
+    if (phase === 'touched' && i >= touchI && (c - lvl) * dir > 0) {
+      const nb = bars[i + 1]; if (!nb) return { outcome: 'no bar to enter', tBreak, dir };
+      const px = nb[1], sl = lvl - dir * sd, risk = (px - sl) * dir;
+      if (risk <= 0 || risk < minRisk) return { outcome: 'skipped', why: 'entry too close to the stop', tBreak, dir, tEntry: nb[0], entry: px };
+      const tp = px + dir * tpR * risk;
+      for (let j = i + 1; j < bars.length; j++) {
+        const [tj, , hj, lj] = bars[j];
+        const hitS = dir > 0 ? lj <= sl : hj >= sl, hitT = dir > 0 ? hj >= tp : lj <= tp;
+        if (hitS || hitT) {
+          const R = hitS ? -1 : tpR, Ropt = hitT ? tpR : -1;
+          return { outcome: hitS ? 'stop' : 'target', both: hitS && hitT, R, Ropt, dir, tBreak, tEntry: nb[0], entry: px, sl, tp, tExit: tj, exit: hitS ? sl : tp };
+        }
+      }
+      const last = bars.at(-1), R = (last[4] - px) * dir / risk;
+      return { outcome: 'open', R, Ropt: R, dir, tBreak, tEntry: nb[0], entry: px, sl, tp, tExit: last[0], exit: last[4] };
+    }
+  }
+  return phase === 'start' ? null : { outcome: phase === 'broke' ? 'broke, no retest' : 'retested, no confirming close', tBreak, dir };
+}
+const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '–');
+const sgn = v => (v >= 0 ? '+' : '') + v.toFixed(2);
+function renderStats() {
+  const out = [];
+  if (_stats?.regime) {
+    const rows = ['long γ', 'neutral', 'short γ'].filter(k => _stats.regime[k]).map(k => { const a = _stats.regime[k];
+      return `<b>${k}</b> ${a.n} days · range ${(a.r / a.n).toFixed(2)} dm · |open→close| ${(a.oc / a.n).toFixed(2)} dm · crossed the flip ${pct(a.x, a.n)}`; });
+    out.push(`<span class="small">Regime at the capture (${cfg.regime.flip === 'gamma' ? 'γ' : 'GEX'} flip, ${cfg.regime.book} book, neutral ±${cfg.regime.band} dm; dm = that day's one-day move):</span> ${rows.join(' &nbsp;│&nbsp; ') || 'no day had the flip'}`);
+  }
+  if (_stats?.ghost) {
+    const g = _stats.ghost, real = g[0];
+    const gh = GHOST_OFFS.map(o => `${o > 0 ? '+' : ''}${o}: touched ${pct(g[o].t, g[o].n)}, reacted ${pct(g[o].r, g[o].t)}`).join(' · ');
+    out.push(`<span class="small">Shown lines vs ghosts (reacted = ${REACT_DM} dm back the way price came before ${REACT_DM} dm through, from the first touch):</span> <b>real</b> ${real.n} lines, touched ${pct(real.t, real.n)}, reacted ${pct(real.r, real.t)} &nbsp;│&nbsp; ghosts ${gh}`);
+  }
+  if (cfg.retest.on) {
+    if (!_rbars) out.push('<span class="small">Flip retest: loading bars…</span>');
+    else {
+      const tr = _trades.filter(t => Number.isFinite(t.R)), w = tr.filter(t => t.outcome === 'target').length, l = tr.filter(t => t.outcome === 'stop').length, op = tr.filter(t => t.outcome === 'open').length;
+      const sum = tr.reduce((a, t) => a + t.R, 0), sumO = tr.reduce((a, t) => a + t.Ropt, 0), both = tr.filter(t => t.both).length;
+      const other = _trades.filter(t => !Number.isFinite(t.R)).reduce((a, t) => (a[t.outcome] = (a[t.outcome] || 0) + 1, a), {});
+      const byK = ['γ flip', 'GEX flip'].map(k => { const x = tr.filter(t => t.kind === k); return x.length ? `${k} ${x.length}: ${sgn(x.reduce((a, t) => a + t.R, 0))}R` : null; }).filter(Boolean).join(' · ');
+      out.push(`<span class="small">Flip retest (${cfg.retest.book} book, ${_meta.rgran} bars, next-bar-open fill, stop ${cfg.retest.stopFrac} dm, TP ${cfg.retest.tpR}R):</span> <b>${tr.length} trades</b> ${w}W ${l}L${op ? ` ${op} open at day end` : ''} · <b class="${sum >= 0 ? 'pos' : 'neg'}">${sgn(sum)}R</b> (avg ${tr.length ? sgn(sum / tr.length) : '–'}R)` +
+        `${both ? ` · ${both} bar${both > 1 ? 's' : ''} hit stop and target: counted as stops; target-first bound ${sgn(sumO)}R` : ''}${byK ? ` · ${byK}` : ''}` +
+        `${Object.keys(other).length ? ` <span class="small">· no trade: ${Object.entries(other).map(([k, v]) => `${v} ${k}`).join(', ')}</span>` : ''}`);
+    }
+  }
+  $('stats').innerHTML = out.map(x => `<div>${x}</div>`).join('');
+  $('stats').style.display = out.length ? 'block' : 'none';
+  if (overlayCanvas) sizeOverlay();
 }
 
 // ── draw ────────────────────────────────────────────────────────────────────
 const hhmm = t => new Date(t * 1000).toISOString().slice(11, 16);
+// x of any time: the bar at or before it (a capture at 06:47 sits on the 06:45 bar)
+function xAt(t) {
+  if (!barTimes.length) return null;
+  let lo = 0, hi = barTimes.length - 1;
+  if (t <= barTimes[0]) return chart.timeScale().timeToCoordinate(barTimes[0]);
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (barTimes[m] <= t) lo = m; else hi = m - 1; }
+  return chart.timeScale().timeToCoordinate(barTimes[lo]);
+}
 function drawOverlay() {
   if (!octx || !chart || !series) return;
   const ts = chart.timeScale(), W = overlayCanvas.width / dpr, H = overlayCanvas.height / dpr;
@@ -321,35 +623,100 @@ function drawOverlay() {
     if (x1 == null && x2 == null) continue;
     const xa = x1 == null ? 0 : x1, xb = x2 == null ? W : x2;
     if (xb < 0 || xa > W) continue;
+    const xs = d.act > d.tStart ? (xAt(d.act) ?? xa) : xa;   // lines start at the capture, not before
     const wide = (xb - xa) > 70, labelX = Math.min(xb, W - 4);
-    // day separator + date
-    octx.save(); octx.strokeStyle = 'rgba(255,255,255,0.07)'; octx.beginPath(); octx.moveTo(xa, 0); octx.lineTo(xa, H); octx.stroke();
-    if (wide) { octx.fillStyle = '#6b7280'; octx.textAlign = 'left'; octx.fillText(d.date.slice(5) + (d.oi ? ` · ${d.oi.regime || ''} · ${d.oi.strongBook || ''}` : ' · no OI capture'), xa + 4, 10); }
+    // day separator (07:00) + header
+    octx.save(); octx.strokeStyle = 'rgba(255,255,255,0.09)'; octx.beginPath(); octx.moveTo(xa, 0); octx.lineTo(xa, H); octx.stroke();
+    if (wide) {
+      octx.fillStyle = '#6b7280'; octx.textAlign = 'left';
+      const reg = d.reg ? ` · ${d.reg.label} · range ${d.reg.range.toFixed(2)} dm, o→c ${d.reg.oc.toFixed(2)}` : '';
+      octx.fillText(d.date.slice(5) + (d.oi ? `${d.carried ? ` · carried from ${d.carried.slice(5)}` : ''} · ${d.oi.regime || ''} · ${d.oi.strongBook || ''}${reg}` : ' · no OI capture'), xa + 4, 10);
+      if (d.spreadNote) { octx.fillStyle = '#c9a45c'; octx.fillText(d.spreadNote, xa + 4, 24); }
+    }
     octx.restore();
+    // capture marker
+    if (cfg.capLine && d.capT && !d.carried) {
+      const xc = xAt(d.capT);
+      if (xc != null && d.capT >= d.tStart - 3600 && d.capT <= d.tEnd) {
+        octx.save(); octx.strokeStyle = '#f0b04a'; octx.globalAlpha = 0.55; octx.setLineDash([3, 3]); octx.beginPath(); octx.moveTo(xc, 0); octx.lineTo(xc, H); octx.stroke();
+        if (wide) { octx.setLineDash([]); octx.globalAlpha = 0.9; octx.fillStyle = '#f0b04a'; octx.textAlign = 'left'; octx.fillText(`capture ${hhmm(d.capT)}`, xc + 3, H - 10); }
+        octx.restore();
+      }
+    }
+    // gamma regime shading: the spot-above-flip side (long γ) green, the other red, the neutral band grey
+    if (d.reg) {
+      const yF = series.priceToCoordinate(d.reg.fc), yA = series.priceToCoordinate(d.reg.fc + d.reg.band), yB = series.priceToCoordinate(d.reg.fc - d.reg.band);
+      if (yF != null && yA != null && yB != null) {
+        const top = Math.min(yA, yB), bot = Math.max(yA, yB), longUp = d.reg.up > 0;
+        octx.save(); octx.globalAlpha = 0.07;
+        octx.fillStyle = longUp ? '#46d39a' : '#ff5a6a'; octx.fillRect(xs, 0, xb - xs, top);
+        octx.fillStyle = longUp ? '#ff5a6a' : '#46d39a'; octx.fillRect(xs, bot, xb - xs, H - bot);
+        octx.fillStyle = '#9ca3af'; octx.globalAlpha = 0.1; octx.fillRect(xs, top, xb - xs, bot - top);
+        octx.globalAlpha = 0.8; octx.strokeStyle = '#b9a3ff'; octx.setLineDash([8, 3, 2, 3]); octx.lineWidth = 1.2;
+        octx.beginPath(); octx.moveTo(xs, yF); octx.lineTo(xb, yF); octx.stroke(); octx.restore();
+      }
+    }
+    // yesterday's positioning: OI change per strike at the prior settlement (calls red, puts green; hollow = fell)
+    if (cfg.pos && d.oi?.positioning?.length) {
+      const ps = d.oi.positioning, mx = Math.max(...ps.map(q => Math.max(Math.abs(q.callChg), Math.abs(q.putChg)))) || 1;
+      const wMax = Math.min(80, (xb - xs) * 0.35);
+      for (const q of ps) {
+        const y = series.priceToCoordinate(d.P(q.price)); if (y == null || y < 0 || y > H) continue;
+        for (const [v, col, dy] of [[q.callChg, '#ff7a86', -2], [q.putChg, '#46d39a', 2]]) {
+          if (!v) continue;
+          const w = Math.max(1, Math.abs(v) / mx * wMax);
+          octx.save(); octx.globalAlpha = 0.75;
+          if (v > 0) { octx.fillStyle = col; octx.fillRect(xs, y + dy - 1.5, w, 3); } else { octx.strokeStyle = col; octx.lineWidth = 1; octx.strokeRect(xs + 0.5, y + dy - 1.5, w, 3); }
+          octx.restore();
+        }
+      }
+      if (wide) { octx.save(); octx.fillStyle = '#9ca3af'; octx.globalAlpha = 0.8; octx.textAlign = 'left'; octx.fillText("yesterday's session OI Δ", xs + 3, 38); octx.restore(); }
+    }
     const shown = d.lines.filter(visible);
     const used = [];
     for (const l of shown) {
-      const y = series.priceToCoordinate(l.price); if (y == null) continue;
+      const y = series.priceToCoordinate(l.cp); if (y == null) continue;
       const col = (TYPES[l.type] || ['', '#aaa'])[1], hit = l.touchT != null;
       const s = l.strength == null ? 0.6 : l.strength;
       octx.save();
       octx.strokeStyle = col; octx.setLineDash(dashOf(l));
       octx.lineWidth = 0.8 + 1.6 * s; octx.globalAlpha = hit ? 0.95 : (cfg.touchOnly ? 0.95 : 0.35);
-      octx.beginPath(); octx.moveTo(xa, y); octx.lineTo(xb, y); octx.stroke();
+      octx.beginPath(); octx.moveTo(xs, y); octx.lineTo(xb, y); octx.stroke();
       if (hit) { const xt = ts.timeToCoordinate(l.touchT); if (xt != null) { octx.setLineDash([]); octx.globalAlpha = 1; octx.fillStyle = col; octx.beginPath(); octx.arc(xt, y, 2.6, 0, Math.PI * 2); octx.fill(); } }
+      if (cfg.ghostDraw && d.dm > 0) {
+        octx.setLineDash([1, 4]); octx.lineWidth = 0.8; octx.globalAlpha = 0.28; octx.strokeStyle = '#9ca3af';
+        for (const o of GHOST_OFFS) { const yg = series.priceToCoordinate(l.cp + o * d.dm); if (yg == null) continue; octx.beginPath(); octx.moveTo(xs, yg); octx.lineTo(xb, yg); octx.stroke(); }
+      }
       if (cfg.labels && wide && used.every(u => Math.abs(u - y) > 11)) {
         used.push(y); octx.setLineDash([]); octx.globalAlpha = hit ? 1 : 0.55; octx.fillStyle = col; octx.textAlign = 'right';
-        octx.fillText(`${l.label} ${(+l.price).toFixed(p)}`, labelX - 2, y - 6);
+        octx.fillText(`${l.label} ${(+l.cp).toFixed(p)}`, labelX - 2, y - 6);
       }
       octx.restore();
     }
     if (cfg.hilo && Number.isFinite(d.high)) {
-      for (const [v, t] of [[d.high, 'H'], [d.low, 'L']]) {
+      for (const v of [d.high, d.low]) {
         const y = series.priceToCoordinate(v); if (y == null) continue;
         octx.save(); octx.strokeStyle = '#e5e7eb'; octx.globalAlpha = 0.5; octx.lineWidth = 1; octx.setLineDash([1, 2]);
-        octx.beginPath(); octx.moveTo(xa, y); octx.lineTo(xb, y); octx.stroke(); octx.restore();
+        octx.beginPath(); octx.moveTo(xs, y); octx.lineTo(xb, y); octx.stroke(); octx.restore();
       }
     }
+  }
+  // retest trades: entry triangle, stop/target, exit with its R
+  for (const t of _trades) {
+    if (!Number.isFinite(t.entry) || t.tEntry == null) continue;
+    const xe = xAt(t.tEntry), ye = series.priceToCoordinate(t.entry); if (xe == null || ye == null) continue;
+    const xx = t.tExit != null ? xAt(t.tExit) : null, up = t.dir > 0;
+    octx.save();
+    if (Number.isFinite(t.sl) && xx != null) {
+      for (const [v, c] of [[t.sl, '#ff5a6a'], [t.tp, '#46d39a']]) { const y = series.priceToCoordinate(v); if (y == null) continue; octx.strokeStyle = c; octx.globalAlpha = 0.7; octx.setLineDash([4, 2]); octx.beginPath(); octx.moveTo(xe, y); octx.lineTo(Math.max(xx, xe + 6), y); octx.stroke(); }
+    }
+    octx.setLineDash([]); octx.globalAlpha = 1; octx.fillStyle = up ? '#46d39a' : '#ff5a6a';
+    octx.beginPath(); if (up) { octx.moveTo(xe, ye - 2); octx.lineTo(xe - 5, ye + 7); octx.lineTo(xe + 5, ye + 7); } else { octx.moveTo(xe, ye + 2); octx.lineTo(xe - 5, ye - 7); octx.lineTo(xe + 5, ye - 7); } octx.fill();
+    if (xx != null && Number.isFinite(t.R)) {
+      const yx = series.priceToCoordinate(t.exit);
+      if (yx != null) { octx.fillStyle = t.R >= 0 ? '#46d39a' : '#ff5a6a'; octx.beginPath(); octx.arc(xx, yx, 3, 0, Math.PI * 2); octx.fill(); octx.textAlign = 'left'; octx.fillText(`${sgn(t.R)}R ${t.kind}${t.both ? ' (both hit)' : ''}`, xx + 5, yx); }
+    }
+    octx.restore();
   }
 }
 
@@ -360,20 +727,29 @@ function onHover(param) {
   const t = param.time, d = days.find(x => t >= x.tStart && t <= x.tEnd);
   if (!d || !d.oi) { tip.style.display = 'none'; return; }
   let best = null, bd = 7;
-  for (const l of d.lines) { if (!visible(l)) continue; const y = series.priceToCoordinate(l.price); if (y == null) continue; const dd = Math.abs(y - param.point.y); if (dd < bd) { bd = dd; best = l; } }
-  if (!best) { tip.style.display = 'none'; return; }
-  const p = priceFmt(_meta?.pair), col = (TYPES[best.type] || ['', '#aaa'])[1];
-  const srcLab = (SOURCES.find(s => s.id === srcOf(best)) || {}).label || best.src;
-  tip.innerHTML = `<b style="color:${col}">${best.label}</b> ${(+best.price).toFixed(p)}<br>${srcLab}${best.alsoIn?.length ? ' · also in ' + best.alsoIn.join(', ') : ''}<br>` +
-    `${best.sig >= 0 ? '+' : ''}${best.sig}σ from capture spot ${(+d.oi.spot).toFixed(p)}${best.strength != null ? ` · strength ${best.strength}` : ''}${best.tier ? ` · ${best.tier}` : ''}` +
-    `${best.chgPct != null ? ` · OI ${best.chgPct >= 0 ? '+' : ''}${best.chgPct}% d/d` : ''}${best.expect ? `<br>${best.expect}` : ''}<br>` +
-    (best.wholeBook && d.oi.dteRange ? '<span style="color:#f0b04a">whole book: not cut by the DTE range</span><br>' : '') +
-    (best.touchT != null ? `<span style="color:#46d39a">touched ${hhmm(best.touchT)} London</span>` : '<span style="color:#9ca3af">not touched this day</span>') +
-    `<br><span style="color:#6b7280">${d.date} · ${d.oi.regime || ''} · one-day move ${(+d.oi.dayMove).toFixed(p)} (${d.oi.dayMoveSource})` +
-    `${d.oi.expiries?.length ? `<br>expiries (DTE): ${d.oi.expiries.join(', ')}` : ''}</span>`;
+  for (const l of d.lines) { if (!visible(l)) continue; const y = series.priceToCoordinate(l.cp); if (y == null) continue; const dd = Math.abs(y - param.point.y); if (dd < bd) { bd = dd; best = l; } }
+  let posHit = null;
+  if (cfg.pos && d.oi.positioning) for (const q of d.oi.positioning) { const y = series.priceToCoordinate(d.P(q.price)); if (y != null && Math.abs(y - param.point.y) < Math.min(bd, 5)) { posHit = q; bd = Math.abs(y - param.point.y); } }
+  if (!best && !posHit) { tip.style.display = 'none'; return; }
+  const p = priceFmt(_meta?.pair);
+  if (posHit && (!best || Math.abs(series.priceToCoordinate(d.P(posHit.price)) - param.point.y) < Math.abs(series.priceToCoordinate(best.cp) - param.point.y))) {
+    tip.innerHTML = `<b>strike ${(+d.P(posHit.price)).toFixed(p)}</b><br>yesterday's session OI change: calls ${posHit.callChg >= 0 ? '+' : ''}${posHit.callChg}, puts ${posHit.putChg >= 0 ? '+' : ''}${posHit.putChg}<br><span style="color:#6b7280">CME settlement before the ${d.date} capture</span>`;
+  } else {
+    const col = (TYPES[best.type] || ['', '#aaa'])[1];
+    const srcLab = (SOURCES.find(s => s.id === srcOf(best)) || {}).label || best.src;
+    const rx = best.react?.touched ? (best.react.reacted ? `<span style="color:#46d39a">reacted ${REACT_DM} dm back</span>` : `<span style="color:#ff7a86">went ${REACT_DM} dm through${best.react.open ? ' (or neither by the day end)' : ''}</span>`) : '';
+    tip.innerHTML = `<b style="color:${col}">${best.label}</b> ${(+best.cp).toFixed(p)}${_meta.source === 'futures' ? ` <span style="color:#6b7280">(spot ${(+best.price).toFixed(priceFmtSpot(_meta.pair))})</span>` : ''}<br>${srcLab}${best.alsoIn?.length ? ' · also in ' + best.alsoIn.join(', ') : ''}<br>` +
+      `${best.sig >= 0 ? '+' : ''}${best.sig}σ from capture spot ${(+d.oi.spot).toFixed(priceFmtSpot(_meta.pair))}${best.strength != null ? ` · strength ${best.strength}` : ''}${best.tier ? ` · ${best.tier}` : ''}` +
+      `${best.chgPct != null ? ` · OI ${best.chgPct >= 0 ? '+' : ''}${best.chgPct}% d/d` : ''}${best.expect ? `<br>${best.expect}` : ''}<br>` +
+      (best.wholeBook && d.oi.dteRange ? '<span style="color:#f0b04a">whole book: not cut by the DTE range</span><br>' : '') +
+      (best.touchT != null ? `<span style="color:#46d39a">touched ${hhmm(best.touchT)} London</span>${rx ? ' · ' + rx : ''}` : '<span style="color:#9ca3af">not touched after the capture</span>') +
+      `<br><span style="color:#6b7280">${d.date}${d.carried ? ` (capture carried from ${d.carried})` : ''} · counted from ${hhmm(d.act)} · ${d.oi.regime || ''} · one-day move ${(+d.oi.dayMove).toFixed(priceFmtSpot(_meta.pair))} (${d.oi.dayMoveSource})` +
+      `${d.oi.expiries?.length ? `<br>expiries (DTE): ${d.oi.expiries.join(', ')}` : ''}</span>`;
+  }
   const w = $('chartWrap').clientWidth;
-  tip.style.left = Math.min(param.point.x + 14, w - 350) + 'px'; tip.style.top = Math.max(4, param.point.y - 10) + 'px'; tip.style.display = 'block';
+  tip.style.left = Math.min(param.point.x + 14, w - 370) + 'px'; tip.style.top = Math.max(4, param.point.y - 10) + 'px'; tip.style.display = 'block';
 }
+function priceFmtSpot(k) { const s = _meta.source; _meta.source = 'oanda'; const v = priceFmt(k); _meta.source = s; return v; }
 window.addEventListener('resize', () => { if (overlayCanvas) { sizeOverlay(); scheduleDraw(); } });
 </script>
 </body>

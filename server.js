@@ -46527,7 +46527,7 @@ app.get('/api/expiry-track', async (req, res) => {
 // GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · &dteMin=&dteMax= (the book from those expiries only)
 // · ?list=1: the markets and capture dates. Commodities read oi_raw_cmdty_<day> (server archive from 2026-12-07, backfilled from 2026-10-02).
 // A day's answer is cached by (pair, date); the last two capture days are re-built after 30 min (the IV boxes can land after the ladder).
-const _oiReplayCache = new Map();
+const _oiReplayCache = new Map(), _oiReplayPairDays = new Map();
 app.get('/api/oi-replay', async (req, res) => {
   try {
     const { replayOiDay, VERSION } = await import('./js/oiReplay.js');
@@ -46539,7 +46539,16 @@ app.get('/api/oi-replay', async (req, res) => {
       const day = await readRawDay(kv, last, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true });
       const cm = (await _coreOiReadKey(kv, 'oi_store_cmdty', { kvSafe: true })) ?? {};   // the commodities the store holds today, listed even before their archive has a day
       const pairs = [...new Set([...Object.keys(day || {}).filter(k => day[k]?.rawOI), ...Object.keys(cm)])];
-      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs, commodities: pairs.filter(k => _OI_SPEC[k]) });
+      // per market: its first and last capture day (each day's market list read once per process, the last two re-read)
+      const todo = dates.filter(d => !_oiReplayPairDays.has(d) || dates.slice(-2).includes(d));
+      for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async d => {
+        const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: true }).catch(() => null);
+        _oiReplayPairDays.set(d, Object.keys(all || {}).filter(k => all[k]?.rawOI));
+      }));
+      const ranges = {};
+      for (const d of dates) for (const k of _oiReplayPairDays.get(d) || []) { const r = ranges[k] ||= { first: d, last: d, days: 0 }; r.last = d; r.days++; }
+      const { FUT_ROOT } = await import('./js/futM1.js');
+      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs, commodities: pairs.filter(k => _OI_SPEC[k]), ranges, futRoots: FUT_ROOT });
     }
     const pair = String(req.query.pair || 'XAU/USD');
     const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to || '')) ? String(req.query.to) : last;
@@ -46566,6 +46575,39 @@ app.get('/api/oi-replay', async (req, res) => {
       _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);
     }
     res.json({ ok: true, version: VERSION, pair, from, to, asOf: want.at(-1) ?? last, first: dates[0], last, days, errors: Object.keys(errors).length ? errors : undefined });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// OI Replay futures candles (oi-replay.html "Futures" source; js/futM1.js): the laptop's NinjaTrader 1-minute bars in R2 fut_m1/<ROOT>/<YYYY-MM>.parquet
+// (scripts/futures-m1-upload), in CME terms, bucketed on the London wall clock like /api/ohlc-range. Each candle carries its contract ('NQ_12-26')
+// and CME code ('NQZ6') so the page can put each capture's lines on the right contract.
+// GET /api/oi-replay/futures?pair=NAS100_USD (or root=NQ)&from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=M15  (≤ 63 days; London days from..to+1)
+const _futM1Cache = new Map();
+app.get('/api/oi-replay/futures', async (req, res) => {
+  try {
+    const F = await import('./js/futM1.js');
+    const root = String(req.query.root || F.FUT_ROOT[String(req.query.pair || '')] || '').toUpperCase();
+    if (!/^[A-Z0-9]{1,5}$/.test(root)) return res.status(400).json({ ok: false, error: 'no futures root for that market' });
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    const from = String(req.query.from || ''), to = String(req.query.to || '');
+    if (!day.test(from) || !day.test(to) || from > to) return res.status(400).json({ ok: false, error: 'from and to (YYYY-MM-DD) needed' });
+    if ((Date.parse(to) - Date.parse(from)) / 864e5 > 63) return res.status(400).json({ ok: false, error: 'at most 63 days a request' });
+    if (!_r2Ok()) return res.status(503).json({ ok: false, error: 'R2 not configured' });
+    const fromMs = Date.parse(from + 'T00:00:00Z') - 2 * 3600e3, toMs = Date.parse(to + 'T00:00:00Z') + 2 * 864e5 + 2 * 3600e3;   // ± the London offset; trimmed below
+    let rows = [];
+    for (const ym of F.monthsBetween(fromMs, toMs)) {
+      const ck = `${root}|${ym}`, hit = _futM1Cache.get(ck);
+      let mr = hit && Date.now() - hit.ts < 6 * 3600e3 ? hit.v : null;
+      if (!mr) {
+        const buf = await _r2GetBuffer(`fut_m1/${root}/${ym}.parquet`).catch(() => null);
+        mr = buf ? await F.readMonth(buf) : [];
+        _futM1Cache.set(ck, { v: mr, ts: Date.now() }); capMap(_futM1Cache, 12);
+      }
+      rows = rows.concat(mr);
+    }
+    const lo = from + ' 00:00:00', hi = new Date(Date.parse(to) + 864e5).toISOString().slice(0, 10) + ' 23:59:59';
+    const gran = ['M1', 'M5', 'M15', 'M30', 'H1'].includes(String(req.query.granularity)) ? String(req.query.granularity) : 'M15';
+    const values = F.aggregate(rows, { fromMs, toMs, gran }).filter(c => c.datetime >= lo && c.datetime <= hi);
+    res.json({ ok: true, version: F.VERSION, root, from, to, granularity: gran, values, error: values.length ? undefined : `no ${root} bars in R2 for that range` });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Swing Map (swing-map.html): the gold-chart picture for one instrument from measured parts only — legs and the live

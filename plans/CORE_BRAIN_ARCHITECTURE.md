@@ -257,6 +257,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `oi-levels` | 1 | Options open-interest levels | /api/oi-levels |
 | `ohlc-range` | 1 | Daily ranges (OHLC) | /api/ohlc-range |
 | `oi-replay` | 3 | OI Replay (every OI line per archived capture day, the live Profile build on all books) | /api/oi-replay |
+| `oi-replay-futures` | 1 | Futures 1m candles for the OI Replay (NT8 bars in R2 fut_m1, laptop upload) | /api/oi-replay/futures |
 | `macro-scorecard` | 2 | Macro scorecard (the fundamental pillars’ engine) | /api/macro-scorecard |
 | `fx-factors` | 3 | Factor scorecard | /api/fx-factors |
 | `tot-board` | 3 | Terms of trade | /api/tot-board |

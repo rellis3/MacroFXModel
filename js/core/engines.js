@@ -31,6 +31,7 @@ export const ENGINES = {
   'oi-today': E('/api/oi-today', 1, 'Options open interest today', 48),
   'oi-levels': E('/api/oi-levels', 1, 'Options open-interest levels', 48),
   'oi-replay': E('/api/oi-replay', 3, 'OI Replay (every OI line per archived capture day, the live Profile build on all books)', 96),
+  'oi-replay-futures': E('/api/oi-replay/futures', 1, 'Futures 1m candles for the OI Replay (NT8 bars in R2 fut_m1, laptop upload)', 168, false),
   'ohlc-range': E('/api/ohlc-range', 1, 'Daily ranges (OHLC)', 48),
   // layer 2: fundamentals
   'macro-scorecard': E('/api/macro-scorecard', 2, 'Macro scorecard (the fundamental pillars’ engine)', 24 * 45, false),
