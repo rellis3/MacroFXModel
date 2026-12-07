@@ -200,17 +200,21 @@ export async function openJarvis(win = window, opts = {}) {
   const SCRUB_VIEWS = new Set(['globe', 'skyline', 'orbit', 'bubbles', 'reactor', 'chainfly']);
   const setCamAll = () => { root.classList.toggle('jv-noscrub', !SCRUB_VIEWS.has(st.view)); applyEnv(); try { const b = $('view').querySelector(`[data-v="${st.view}"]`); $('cur').textContent = (b?.textContent ?? st.view).toUpperCase(); } catch (e) { /* label only */ } setCam(); $('reg').hidden = st.view !== 'globe'; if (extraViews[st.view]) { Object.assign(st, { yaw: 0.35, pitch: -0.45, zoom: 1 }); try { extraViews[st.view].onEnter?.(xapi); } catch (e) { /* a view must never break the HUD */ } } if (st.view === 'candles') { Object.assign(st, { yaw: 0.3, pitch: -0.5, zoom: 1 }); st.cdTarget = { x: 0, z: 0 }; st.cdCam = { x: 0, z: 0 }; ensureCandles(); } };
   async function ensureCandles(force = false) {
+    // ON AIR = NO DESK CALLS (owner, 2026-12-04: "drop long/short on assets now for the videos and keep in the dashboard"): a published broadcast loads the board with no desk book,
+    // so no chevrons, no "desk long/short" tally and no engine-agrees clause; a board cached off air is reloaded once the broadcast starts
+    const air = root.classList.contains('jv-bcast') || doc.documentElement.classList.contains('jvbc-on') || !!win.__vclock?.frozen;
+    if (st.cd && !!st.cd.air !== air) st.cd = null;      // never draw an off-air board (with the calls) while the on-air one loads
     if (!force && st.cd && Date.now() - st.cd.at < 60_000) return st.cd;
     if (st.cdBusy) return st.cdBusy;
     st.cdBusy = (async () => {
       // ONE VOICE (owner, 2026-11-29): the direction over each candle is the desk book's current card (/api/desk-run + the session updates in /api/desk-update, js/terminal/callOfRecord.js),
       // the same call the Desk Terminal shows; /api/bias-engine is read only as evidence against it (jarvisCandles.js deskCalls / candleRows)
       const deskRun = async () => { for (const u of ['/api/desk-run', '/api/desk-run?summary=1']) { try { const j = await jf(u); if (j?.ok && j.head && j.head.ok !== false) return j; } catch (e) { /* try the next */ } } return null; };
-      try { const [v, b, run, upd] = await Promise.all([jf('/api/vol-forecast/live'), jf('/api/bias-engine').catch(() => null), deskRun(), jf('/api/desk-update').catch(() => null)]); const desk = deskCalls(run, upd);
+      try { const [v, b, run, upd] = await Promise.all([jf('/api/vol-forecast/live'), jf('/api/bias-engine').catch(() => null), deskRun(), jf('/api/desk-update').catch(() => null)]); const desk = air ? { date: null, calls: {} } : deskCalls(run, upd);
         let rows = candleRows(v?.instruments ?? {}, b?.markets ?? {}, desk.calls), label = v?.fallback ? v.session_label : null;
         // WEEKEND MODE (28 Nov 2026): with the markets shut the live feed has no bars; the board shows the last priced session (the stored Friday snapshot), labelled as such
         if (!rows.length && marketsClosed(Date.now())) { const fri = lastFridayIso(Date.now()), sv = await jf(`/api/vol-forecast/session?date=${fri}`).catch(() => null); rows = candleRows(sv?.instruments ?? {}, b?.markets ?? {}, desk.calls); if (rows.length) label = `LAST PRICED · ${weekToLabel(fri).replace(/^WEEK TO /, '')} CLOSE`; }
-        st.cd = { at: Date.now(), rows, layout: candleLayout(rows.map(r => r.key)), board: boardSummary(rows), ok: rows.length > 0, label, deskDate: desk.date }; }
+        st.cd = { at: Date.now(), rows, layout: candleLayout(rows.map(r => r.key)), board: boardSummary(rows), ok: rows.length > 0, label, deskDate: desk.date, air }; }
       catch (e) { st.cd = { at: Date.now(), rows: [], layout: {}, board: null, ok: false }; }
       finally { st.cdBusy = null; }
       return st.cd;
@@ -929,7 +933,7 @@ ${sm.procs.length ? `<h3 style="margin-top:12px">WHAT IS RUNNING · ${n(sm.conta
     }
     if (st.compact) return;
     ctx.globalAlpha = 0.7 * fade; ctx.fillStyle = C.tx2; ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText('CANDLES  ·  today\'s session against each market\'s usual move  ·  green above the floor, red below', 24, st.h - 215); ctx.fillText(`CHEVRONS  ·  the desk's call (▲ long, ▼ short, dot flat)${cd.board?.haveCall ? `  ·  ${deskTally(cd.board)}${evTally(cd.board) ? `  ·  ${evTally(cd.board)} (evidence, not a call)` : ''}` : '  ·  no desk book yet'}`, 24, st.h - 199);
+    ctx.fillText('CANDLES  ·  today\'s session against each market\'s usual move  ·  green above the floor, red below', 24, st.h - 215); if (!cd.air) ctx.fillText(`CHEVRONS  ·  the desk's call (▲ long, ▼ short, dot flat)${cd.board?.haveCall ? `  ·  ${deskTally(cd.board)}${evTally(cd.board) ? `  ·  ${evTally(cd.board)} (evidence, not a call)` : ''}` : '  ·  no desk book yet'}`, 24, st.h - 199);
   }
   function drawBubbles(t, fade) {
     const g = st.graph; if (!g) return; const keys = g.nodes.map(n => n.key);

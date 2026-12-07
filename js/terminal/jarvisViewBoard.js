@@ -199,7 +199,7 @@ function overlay(ctx, g, api, H, camera, recs, rowsW, post) {
   // ONE VOICE: the only direction in the header is the desk's (its book's current calls); the engine is one evidence clause after it
   ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.blue;
   const dt = deskTally(bd), et = evTally(bd), upd = bd.updated ? ` · ${bd.updated} updated in session` : '';
-  ctx.fillText(dt ? (cp ? `${dt}${et ? ` · engine agrees ${bd.ev.agrees}/${bd.ev.total}` : ''}` : `${dt}${upd}${et ? `  ·  ${et} (evidence, not a call)` : ''}`) : 'no desk book yet: no calls shown', 16, y2 + lh1);
+  ctx.fillText(dt ? (cp ? `${dt}${et ? ` · engine agrees ${bd.ev.agrees}/${bd.ev.total}` : ''}` : `${dt}${upd}${et ? `  ·  ${et} (evidence, not a call)` : ''}`) : cd.air ? 'description only: moves against usual, no calls' : 'no desk book yet: no calls shown', 16, y2 + lh1);
   const hdrBot = y2 + lh1 + 10;
 
   // labels: reserved areas first (never drawn), then the loudest candles' names, the street names and the scale marks
