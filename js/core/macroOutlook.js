@@ -1,0 +1,193 @@
+// js/core/macroOutlook.js: CORE BRAIN, layer 4 (decision rules). Dataset: MACRO OUTLOOK, the multi-horizon directional outlook at London midnight.
+//
+// WHY THIS FILE EXISTS (owner, 2026-12-07): "a multi-horizon, macro-driven market bias engine that produces a 20-day, 5-day and 1-day directional
+// outlook ... explain (1) the macro environment, (2) whether short and long horizons agree or conflict, (3) what events could change the outlook,
+// (4) what is priced in versus what could surprise, (5) positioning, liquidity and structure risks, (6) a probabilistic directional bias."
+//
+// HOW IT IS BUILT (one true analysis: every number comes from a core layer, none is re-derived here):
+//   environment      macro-regime (L3): seven pillars, context only
+//   catalysts        catalysts (L3): releases this week, central-bank meetings over 20 sessions, what is priced, what would surprise
+//   direction        swing-book (L4): only VALIDATED inputs set a direction, each at the horizon it was tested at
+//   probability      the out-of-sample hit rate of the rule that fired (from its banked study), never a fitted or guessed number
+//   range            vol-forecast (L1): median high-low range for 1, 5 and 20 sessions (validated as a range forecast)
+//   positioning      cot (L1): the speculative crowd's percentile; an extreme crowd is a size and squeeze risk, not a direction
+//
+// THE HONEST RULES (frozen 2026-12-07 from the Evidence Book; change only with a banked study):
+//   20 days  a direction only when a 20-day validated rule fires (dollar -> metals, US 2y 3-month change -> energy); the FX slow layers (macro, value,
+//            carry, policy gap: unproven) show as a LEAN at 50%.
+//   5 days   a direction only when the FX 2y yield-gap shock fires (validated at a 3-day hold); a swing-book LOW call shows as a LEAN at 50%.
+//   1 day    no direction: every 1-day direction rule tested was a coin flip. The 1-day read is the expected range, the event risk and, when a longer
+//            call is live, that the day sits inside it.
+//   Blending horizons or inputs into one learned score made results worse every time (overconfident), so the horizons are shown side by side.
+//
+// SHADOW: written once at London midnight (server.js) and graded forward by gradeRecord(). Not a trade signal until that record supports it.
+// Pure: no fetch, no clock (now and today are passed in). Tested in js/core/macroOutlook.test.mjs.
+
+import { envelope } from './registry.js';
+import * as Q from './quality.js';
+
+export const DATASET = 'macro-outlook', VERSION = 'core-outlook-1';
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
+const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null);
+const ord = n => (fin(n) ? `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}` : 'n/a');
+const pct = p => (fin(p) ? `${Math.round(p * 1000) / 10}%` : 'n/a');
+
+export const HORIZONS = [{ id: 'h20', label: '20-day', n: 20 }, { id: 'h5', label: '5-day', n: 5 }, { id: 'h1', label: '1-day', n: 1 }];
+
+/** The validated rules: the swing-book input key, the horizon it speaks for, its out-of-sample hit rate and the study that gave it. */
+export const RULE_EVIDENCE = {
+  gapShock5: { horizon: 'h5', hold: 3, hit: 0.531, study: 'macro-input-horizon-map-confirm', sample: 'FX 2005-15, 5,235 calls, net +0.085 sigma per trade' },
+  dxy20: { horizon: 'h20', hold: 20, hit: 0.552, study: 'commodity-rules-heldout', sample: 'platinum 2005-19 (fitted on gold and silver), net +0.24 sigma' },
+  us2y63: { horizon: 'h20', hold: 20, hit: 0.563, study: 'commodity-rules-heldout', sample: 'Brent and natgas 2005-19 (fitted on WTI and copper), net +0.22 sigma' },
+};
+export const RULES = { leanSlow: 0.2, crowd: [10, 90], neutralP: 0.5 };
+
+/** swing-book asset -> vol-forecast key, and the currencies whose catalysts matter. */
+const VF_KEY = { XAUUSD: 'GOLD', XAGUSD: 'SILVER', XPTUSD: 'PLATINUM', US500: 'SPX500', NAS100: 'NQ', DE40: 'DE30', JP225: null };
+const COT_KEY = { XAUUSD: 'GOLD', NAS100: 'NQ', US500: 'ES', US30: 'YM', US2000: 'RTY' };
+export function ccysOf(a) {
+  if (a.cls === 'FX') return [a.asset.slice(0, 3), a.asset.slice(3)];
+  if (a.asset === 'DE40') return ['EUR', 'USD'];
+  if (a.asset === 'UK100') return ['GBP', 'USD'];
+  if (a.asset === 'JP225') return ['JPY', 'USD'];
+  return ['USD'];
+}
+const side = s => (s > 0 ? 'LONG' : s < 0 ? 'SHORT' : 'NEUTRAL');
+
+/** One asset's three horizons from its swing-book record. */
+export function horizonsOf(a) {
+  const inputs = a.inputs ?? [], fired = inputs.filter(i => i.evidence === 'V' && i.firing && RULE_EVIDENCE[i.key]);
+  const out = {};
+  for (const h of ['h20', 'h5']) {
+    const v = fired.find(i => RULE_EVIDENCE[i.key].horizon === h);
+    if (v && a.call !== 'FLAT') {
+      const ev = RULE_EVIDENCE[v.key];
+      out[h] = { view: a.call, prob: ev.hit, evidence: 'V', confidence: a.confidence, basis: `${v.label} fired (z ${r2(v.z)}); ${ev.study}: hit ${pct(ev.hit)} out of sample (${ev.sample}); tested hold ${ev.hold} sessions`, hold: ev.hold };
+      continue;
+    }
+    if (h === 'h20' && a.cls === 'FX') {
+      const s = inputs.find(i => i.key === 'slow');
+      if (fin(s?.slowScore) && Math.abs(s.slowScore) >= RULES.leanSlow) { out[h] = { view: `LEAN ${side(s.slowScore)}`, prob: RULES.neutralP, evidence: 'U', confidence: null, basis: `macro, value, carry and policy-gap layers lean ${s.slowScore > 0 ? 'to the base' : 'to the quote'} (score ${r2(s.slowScore)}); unproven at 20 days (carry NULL at 10-20 days), so 50%` }; continue; }
+    }
+    if (h === 'h5' && a.call !== 'FLAT' && a.confidence === 'LOW') {
+      out[h] = { view: `LEAN ${a.call}`, prob: RULES.neutralP, evidence: 'U', confidence: 'LOW', basis: `small votes from unproven inputs add up (${a.why}); no validated rule fires, so 50%` }; continue;
+    }
+    out[h] = { view: 'NEUTRAL', prob: RULES.neutralP, evidence: null, confidence: null, basis: h === 'h20' ? 'no validated 20-day input fires' : 'no validated 5-day input fires' };
+  }
+  const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V');
+  out.h1 = { view: 'NO EDGE', prob: RULES.neutralP, evidence: 'X', confidence: null,
+    basis: `1-day direction tested as a coin flip${live ? `; today sits inside the ${live.view} call (${live.hold}-session hold), which is graded on its hold, not day by day` : ''}` };
+  return out;
+}
+
+export function alignment(h) {
+  const dir = x => (/LONG/.test(x.view) ? 1 : /SHORT/.test(x.view) ? -1 : 0), a = dir(h.h20), b = dir(h.h5);
+  if (!a && !b) return { state: 'NO VIEW', line: 'no horizon has a view' };
+  if (a && b && a !== b) return { state: 'CONFLICT', line: `20-day ${h.h20.view} against 5-day ${h.h5.view}: the shorter call runs against the slower backdrop (size down; the 5-day rule was validated on its own, regardless of the backdrop)` };
+  if (a && b) return { state: 'ALIGNED', line: `20-day and 5-day both ${a > 0 ? 'LONG' : 'SHORT'}` };
+  return { state: 'ONE HORIZON', line: `only the ${a ? '20-day' : '5-day'} horizon has a view` };
+}
+
+function positioning(a, cot, call) {
+  const m = cot?.data?.markets ?? {}, [lo, hi] = RULES.crowd, notes = [];
+  const leg = (k, role) => { const x = m[k]; if (!x || !fin(x.pct)) return null; const ext = x.pct <= lo ? 'short' : x.pct >= hi ? 'long' : null; return { key: k, role, pct: x.pct, netPctOI: x.netPctOI, extreme: ext }; };
+  const legs = a.cls === 'FX' ? [leg(a.asset.slice(0, 3), 'base'), leg(a.asset.slice(3), 'quote')].filter(Boolean) : [leg(COT_KEY[a.asset], 'own')].filter(Boolean);
+  const dir = /LONG/.test(call) ? 1 : /SHORT/.test(call) ? -1 : 0;
+  for (const l of legs.filter(l => l.extreme)) {
+    const crowdOnAsset = (l.extreme === 'long' ? 1 : -1) * (l.role === 'quote' ? -1 : 1);
+    notes.push(`${l.key} specs at the ${ord(l.pct)} percentile (crowded ${l.extreme})${dir ? `: the crowd sits ${crowdOnAsset === dir ? 'WITH the call (size down: shocks against an extreme crowd run larger)' : 'AGAINST the call (squeeze risk in the call’s favour)'}` : ': squeeze risk if it unwinds'}`);
+  }
+  return { legs, line: notes.length ? notes.join('; ') : legs.length ? `no extreme crowd (${legs.map(l => `${l.key} ${ord(l.pct)} pct`).join(', ')})` : 'no COT market for this asset' };
+}
+
+function catalystsFor(ccys, cat) {
+  const ev = cat?.data?.events ?? [], mt = cat?.data?.meetings ?? [], pick = w => (x => (w === 'h1' ? x.window === 'd1' : w === 'h5' ? x.window !== 'd20' : true));
+  const out = {};
+  for (const h of ['h1', 'h5', 'h20']) {
+    const m = mt.filter(x => ccys.includes(x.ccy)).filter(pick(h));
+    const mDays = new Set(m.map(x => `${x.date}|${x.bank}`)), bankOf = Object.fromEntries(mt.map(x => [x.ccy, x.bank]));
+    const e = ev.filter(x => ccys.includes(x.ccy) && x.impact === 'high' && x.kind !== 'cb-decision' && !(x.kind === 'cb-talk' && mDays.has(`${x.date}|${bankOf[x.ccy]}`))).filter(pick(h));
+    out[h] = { meetings: m.map(x => ({ bank: x.bank, date: x.date, priced: x.priced, surprise: x.surprise })), events: e.slice(0, 6).map(x => ({ date: x.date, ccy: x.ccy, event: x.event, read: x.read })) };
+  }
+  return out;
+}
+
+const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(x.hl_median), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null } : null; };
+
+export function assetOutlook(a, ctx) {
+  const h = horizonsOf(a), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
+  const call = h.h5.evidence === 'V' ? h.h5.view : h.h20.evidence === 'V' ? h.h20.view : h.h20.view !== 'NEUTRAL' ? h.h20.view : h.h5.view;
+  const pos = positioning(a, ctx.cot, call), range = rangeOf(ctx.vol, VF_KEY[a.asset] === undefined ? a.asset : VF_KEY[a.asset]);
+  const ctxC = ccys.map(c => ({ ccy: c, ...(ctx.regime?.data?.byCcy?.[c] ?? {}) }));
+  const mStr = m => `${m.bank} ${m.date.slice(5)} (${m.priced}; ${m.surprise})`;
+  const changers = [...new Set([...cats.h20.meetings.map(mStr), ...cats.h5.events.map(e => `${e.ccy} ${e.event} ${e.date.slice(5)}`)])].slice(0, 4);
+  const summary = [
+    `20-day ${h.h20.view}${h.h20.evidence === 'V' ? ` (${pct(h.h20.prob)})` : ''}`,
+    `5-day ${h.h5.view}${h.h5.evidence === 'V' ? ` (${pct(h.h5.prob)})` : ''}`,
+    `1-day no directional edge${range?.h1 != null ? `, range about ${range.h1}%` : ''}`,
+  ].join('; ') + `. ${al.state === 'CONFLICT' ? 'Horizons CONFLICT. ' : ''}${changers.length ? `Could change it: ${changers.slice(0, 3).join('; ')}.` : 'No scheduled catalyst for its currencies in 20 sessions.'}`;
+  return { asset: a.asset, label: a.label, cls: a.cls, ccys, horizons: h, alignment: al, summary, catalysts: cats, positioning: pos, range, context: ctxC,
+    risk: { stopPct: a.stopPct ?? null, sigmaDailyPct: a.sigmaDailyPct ?? null, lifecycle: a.lifecycle ?? null }, lastClose: a.lastClose ?? null, lastDate: a.lastDate ?? null };
+}
+
+export const QUALITY = [
+  { id: 'direction', what: 'the swing book (the direction layer) is held', fail: 'missing: no outlook' },
+  { id: 'layers', what: 'the regime, catalysts, COT and vol layers are held', warn: 'one is missing (that part of the outlook reads n/a)' },
+  { id: 'bars', what: 'the asset has a recent daily bar in the swing book', warn: 'no bar: its horizons read NEUTRAL on thin data' },
+];
+
+export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
+  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol };
+  const qItems = {
+    direction: Q.item([Q.rule('direction', !!sb?.assets, 'fail', 'swing book not held')]),
+    layers: Q.item(['regime', 'catalysts', 'cot', 'vol'].map(k => Q.rule('layers', !!ctx[k]?.data, 'warn', `${k} not held`))),
+  };
+  const assets = {};
+  for (const a of Object.values(sb?.assets ?? {})) {
+    assets[a.asset] = assetOutlook(a, ctx);
+    qItems[`asset:${a.asset}`] = Q.item([Q.rule('bars', !!a.lastDate, 'warn', 'no recent daily bar')]);
+  }
+  const views = Object.values(assets).filter(x => ['h20', 'h5'].some(h => x.horizons[h].view !== 'NEUTRAL'));
+  const rank = x => (x.horizons.h20.evidence === 'V' || x.horizons.h5.evidence === 'V' ? 2 : 1);
+  views.sort((x, y) => rank(y) - rank(x) || Math.max(y.horizons.h20.prob, y.horizons.h5.prob) - Math.max(x.horizons.h20.prob, x.horizons.h5.prob));
+  const env = inputs.regime?.data, cat = inputs.catalysts?.data;
+  const nV = views.filter(x => rank(x) === 2).length, conflicts = views.filter(x => x.alignment.state === 'CONFLICT').map(x => x.asset);
+  const headline = `${env?.headline ?? 'Environment n/a.'} ${cat?.headline ?? ''} Direction: ${nV} asset${nV === 1 ? '' : 's'} with a validated call${conflicts.length ? `; horizons conflict on ${conflicts.join(', ')}` : ''}; ${views.length - nV} unproven leans (50%). 1-day direction: no edge anywhere (range and event risk only).`.replace(/\s+/g, ' ').trim();
+  const sources = [['swing-book', 'Direction (core swing book)', inputs.swingBook?.asOf], ['macro-regime', 'Environment (core macro regime)', inputs.regime?.asOf], ['catalysts', 'Catalysts (core)', inputs.catalysts?.asOf], ['cot', 'COT (core)', inputs.cot?.asOf], ['vol-forecast', 'Ranges (core vol forecast)', inputs.vol?.asOf]]
+    .map(([id, label, at]) => ({ id, label, asOf: at ?? null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
+  const missing = sources.filter(s => !s.asOf).map(s => s.label);
+  return envelope(DATASET, {
+    ok: !!sb?.assets, version: VERSION, builtAt: new Date(now).toISOString(), asOf: sources.map(s => s.asOf).filter(Boolean).sort().at(-1) ?? null,
+    stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
+    notes: [
+      'SHADOW: a forward record from the first midnight snapshot. Not a trade signal until that record supports it.',
+      'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.',
+      '1-day direction: no edge (every 1-day direction rule tested was a coin flip). The 1-day read is range plus event risk.',
+      'Environment, catalysts and positioning explain and size; they cast no direction vote (their own verdicts are on macro-regime and catalysts).',
+    ],
+    data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line })) } : null,
+      catalysts: cat ? { headline: cat.headline, meetings: cat.meetings, calendarTo: cat.calendarTo } : null,
+      views: views.map(x => ({ asset: x.asset, label: x.label, cls: x.cls, h20: x.horizons.h20.view, p20: x.horizons.h20.prob, h5: x.horizons.h5.view, p5: x.horizons.h5.prob, alignment: x.alignment.state, summary: x.summary })),
+      assets, rules: RULES, evidence: RULE_EVIDENCE },
+  });
+}
+
+/**
+ * The forward record: each stored midnight snapshot's directional views graded on the asset's own daily bars (open of the snapshot date to the open
+ * `hold` sessions later; the hold is the tested one, 20 for h20 and the rule's hold for h5). Pending until the bars exist. Hit = the move went the
+ * called way; leans (unproven) are graded separately, so the record shows whether they deserve a vote.
+ * snapshots: [{ date, data: { assets } }]; bars: { SYM: [{ date, o }] } keyed by the swing-book sym (asset.sym is not stored, so symOf maps).
+ */
+export function gradeRecord(snapshots = [], bars = {}, symOf = a => a) {
+  const rows = [];
+  for (const s of snapshots) for (const x of Object.values(s?.data?.assets ?? {})) for (const h of ['h20', 'h5']) {
+    const v = x.horizons?.[h]; if (!v || !/LONG|SHORT/.test(v.view)) continue;
+    const b = bars[symOf(x.asset)] ?? [], i = b.findIndex(k => k.date >= s.date), hold = v.hold ?? (h === 'h20' ? 20 : 5);
+    const dir = /LONG/.test(v.view) ? 1 : -1, j = i + hold;
+    const ret = i >= 0 && j < b.length && b[i].date === s.date && fin(b[i].o) && fin(b[j]?.o) ? dir * Math.log(b[j].o / b[i].o) : null;
+    rows.push({ date: s.date, asset: x.asset, horizon: h, view: v.view, evidence: v.evidence, prob: v.prob, hold, ret: r3(ret != null ? ret * 100 : null), hit: ret == null ? null : ret > 0, status: ret == null ? 'pending' : 'graded' });
+  }
+  const sumUp = list => { const g = list.filter(r => r.status === 'graded'); return { calls: list.length, graded: g.length, hits: g.filter(r => r.hit).length, hitRate: g.length ? r3(g.filter(r => r.hit).length / g.length) : null, expected: g.length ? r3(g.reduce((s, r) => s + (r.prob ?? 0.5), 0) / g.length) : null, meanRetPct: g.length ? r3(g.reduce((s, r) => s + r.ret, 0) / g.length) : null }; };
+  return { rows, byGroup: { validated: sumUp(rows.filter(r => r.evidence === 'V')), leans: sumUp(rows.filter(r => r.evidence !== 'V')), h20: sumUp(rows.filter(r => r.horizon === 'h20')), h5: sumUp(rows.filter(r => r.horizon === 'h5')) } };
+}

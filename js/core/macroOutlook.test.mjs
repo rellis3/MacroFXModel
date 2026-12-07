@@ -1,0 +1,50 @@
+// node js/core/macroOutlook.test.mjs: horizons, probabilities, alignment and the forward grade (js/core/macroOutlook.js).
+import assert from 'node:assert/strict';
+import * as O from './macroOutlook.js';
+import { checkEnvelope } from './registry.js';
+
+const fx = (over = {}) => ({ asset: 'USDJPY', label: 'USD/JPY', cls: 'FX', call: 'LONG', confidence: 'HIGH', why: 'x', lastDate: '2026-12-04', inputs: [
+  { key: 'slow', evidence: 'U', slowScore: 0.74, firing: false }, { key: 'gapShock5', label: '2y yield-gap shock, 5 days', evidence: 'V', z: 1.65, firing: true, hold: 3 }], ...over });
+
+// a validated 5-day call: probability = the study's hit rate; 20-day lean at 50%; 1-day never a direction
+let h = O.horizonsOf(fx());
+assert.equal(h.h5.view, 'LONG'); assert.equal(h.h5.prob, 0.531); assert.equal(h.h5.evidence, 'V'); assert.equal(h.h5.hold, 3);
+assert.equal(h.h20.view, 'LEAN LONG'); assert.equal(h.h20.prob, 0.5);
+assert.equal(h.h1.view, 'NO EDGE'); assert.match(h.h1.basis, /inside the LONG call/);
+assert.equal(O.alignment(h).state, 'ALIGNED');
+// slow layers lean the other way: CONFLICT
+assert.equal(O.alignment(O.horizonsOf(fx({ inputs: [{ key: 'slow', evidence: 'U', slowScore: -0.5 }, fx().inputs[1]] }))).state, 'CONFLICT');
+// nothing fires: neutral everywhere
+h = O.horizonsOf(fx({ call: 'FLAT', confidence: null, inputs: [{ key: 'slow', evidence: 'U', slowScore: 0.05 }] }));
+assert.deepEqual([h.h20.view, h.h5.view, h.h1.view], ['NEUTRAL', 'NEUTRAL', 'NO EDGE']); assert.equal(O.alignment(h).state, 'NO VIEW');
+// metals: dollar rule speaks for 20 days only
+const gold = { asset: 'XAUUSD', label: 'Gold', cls: 'METAL', call: 'SHORT', confidence: 'HIGH', inputs: [{ key: 'dxy20', label: 'Dollar index, 20-day change', evidence: 'V', z: 1.8, firing: true }] };
+h = O.horizonsOf(gold); assert.equal(h.h20.view, 'SHORT'); assert.equal(h.h20.prob, 0.552); assert.equal(h.h5.view, 'NEUTRAL');
+// a LOW call is a 5-day lean at 50%
+h = O.horizonsOf({ asset: 'US500', cls: 'IDX', call: 'LONG', confidence: 'LOW', why: 'small votes', inputs: [] }); assert.equal(h.h5.view, 'LEAN LONG'); assert.equal(h.h5.prob, 0.5);
+assert.deepEqual(O.ccysOf({ asset: 'EURGBP', cls: 'FX' }), ['EUR', 'GBP']); assert.deepEqual(O.ccysOf({ asset: 'WTI', cls: 'ENERGY' }), ['USD']);
+
+// the envelope
+const swingBook = { asOf: '2026-12-07T00:09:00Z', data: { today: '2026-12-07', assets: { USDJPY: fx(), XAUUSD: gold } } };
+const catalysts = { asOf: '2026-12-07T00:09:00Z', data: { headline: 'h', meetings: [{ ccy: 'USD', bank: 'Fed', date: '2026-12-09', window: 'd5', priced: 'priced to hike', surprise: 'a hold would surprise dovish by 27bp' }],
+  events: [{ ccy: 'USD', date: '2026-12-09', impact: 'high', kind: 'cb-talk', event: 'FOMC Press Conference', window: 'd5' }, { ccy: 'USD', date: '2026-12-10', impact: 'high', kind: 'release', event: 'CPI m/m', window: 'd5' }] } };
+const cot = { asOf: '2026-12-04T20:30:00Z', data: { markets: { USD: { pct: 50 }, JPY: { pct: 95, netPctOI: 10 }, GOLD: { pct: 40 } } } };
+const vol = { asOf: '2026-12-07T00:00:00Z', data: { instruments: { USDJPY: { hl_median: 0.54, hl_5d: 1.2, hl_20d: 2.4, vol_pct: 13 }, GOLD: { hl_median: 2.8, hl_5d: 6.3, hl_20d: 12.5 } } } };
+const env = O.coreStore({ swingBook, catalysts, cot, vol }, { now: Date.parse('2026-12-07T00:20:00Z'), today: '2026-12-07' });
+assert.deepEqual(checkEnvelope(env), []);
+const u = env.data.assets.USDJPY;
+assert.equal(u.range.h1, 0.54); assert.equal(env.data.assets.XAUUSD.range.h20, 12.5, 'metal keys map to the vol forecast');
+assert.match(u.positioning.line, /JPY specs at the 95th percentile \(crowded long\): the crowd sits AGAINST the call/);
+assert.deepEqual(u.catalysts.h5.events.map(e => e.event), ['CPI m/m'], 'the press conference on the meeting day is folded into the meeting');
+assert.match(u.summary, /5-day LONG \(53.1%\)/); assert.match(u.summary, /Fed 12-09/);
+assert.deepEqual(env.data.views.map(v => v.asset), ['XAUUSD', 'USDJPY'], 'validated views first, higher hit rate first');
+assert.equal(env.quality.status, 'warn', 'regime missing is a warn');
+
+// the forward grade: graded on opens over the tested hold, pending without bars
+const bars = { USD_JPY: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map((date, i) => ({ date, o: 160 + i })) };
+const rec = O.gradeRecord([{ date: '2026-12-07', data: env.data }], bars, a => ({ USDJPY: 'USD_JPY', XAUUSD: 'XAU_USD' })[a]);
+const r = rec.rows.find(x => x.asset === 'USDJPY' && x.horizon === 'h5');
+assert.equal(r.status, 'graded'); assert.equal(r.hit, true); assert.equal(r.hold, 3);
+assert.equal(rec.rows.find(x => x.asset === 'XAUUSD').status, 'pending');
+assert.equal(rec.byGroup.validated.graded, 1); assert.equal(rec.byGroup.validated.hitRate, 1);
+console.log('macroOutlook: ok');

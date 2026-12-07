@@ -545,6 +545,9 @@ function isCfKey(key) {
   // swing_book_<date>, swing_book_index, swing_book_trades_v1, swing_book_rev_<date>_<hhmm>: the swing book's write-once midnight snapshots, its forward
   // book and intraday reviews (server.js _swingBookMidnightTick, js/core/swingBook.js); never back-issued, so they must survive redeploys.
   if (key.startsWith('swing_book_')) return true;
+  // macro_outlook_<date> and macro_outlook_index: the multi-horizon outlook's write-once midnight snapshots (server.js _macroOutlookMidnightTick,
+  // js/core/macroOutlook.js), graded forward at /api/core/macro-outlook/record; never back-issued, so they must survive redeploys.
+  if (key.startsWith('macro_outlook_')) return true;
   // desk_bias_process_rc_<date> (the intraday rechecks, js/deskBiasRecheck.js) falls under the same prefix.
   // desk_bias_process_<date> / _index (js/deskBiasProcess.js) and fundabias_log_<date> / _index (the owner's FundaBias log): write-once
   // forward records scored head to head (plans/DESK_BIAS_PROCESS_SPEC.md); never back-issued, so they must survive redeploys.

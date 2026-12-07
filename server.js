@@ -8861,16 +8861,19 @@ app.get('/api/global-yields/series', async (_req, res) => {
     res.json({ ok: true, fetchedAt: b?.fetchedAt ?? null, builtAt: new Date(_mbYieldRaw.at).toISOString(), series: _mbYieldRaw.series, errors: _mbYieldRaw.errors ?? {} });
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
-_mbRoute('/api/credit-board', 'credit', 6, async () => {
+// named (2026-12-07) so the macro-regime core (layer 3) reads it in process
+const _mbCreditBuild = async () => {
   const series = {}, errors = {};
   await Promise.all(_MB_CREDIT.map(async c => { try { series[c.id] = await _mbFred(c.id, 6); } catch (e) { errors[c.id] = e.message; } }));
   const b = _mbCredit(series); return { ok: b.rows.some(r => r.oas != null), fetchedAt: new Date().toISOString(), errors, ...b };
-});
-_mbRoute('/api/liquidity-board', 'liquidity', 6, async () => {
+};
+_mbRoute('/api/credit-board', 'credit', 6, _mbCreditBuild);
+const _mbLiquidityBuild = async () => {
   const ids = ['WALCL', 'WTREGEN', 'RRPONTSYD', 'WRESBAL'], series = {}, errors = {};
   await Promise.all(ids.map(async id => { try { series[id] = await _mbFred(id, 6); } catch (e) { errors[id] = e.message; } }));
   const b = _mbLiquidity(series); return { ok: b.items[0].value != null, fetchedAt: new Date().toISOString(), errors, ...b };
-});
+};
+_mbRoute('/api/liquidity-board', 'liquidity', 6, _mbLiquidityBuild);
 _mbRoute('/api/term-premium', 'tp', 6, async () => {
   const [tp, y10] = await Promise.all([_mbFred('THREEFYTP10', 6), _mbFred('DGS10', 6)]);
   const b = _mbTermPremium(tp, y10); return b ? { ok: true, fetchedAt: new Date().toISOString(), ...b } : { ok: false, error: 'no term premium data' };
@@ -9088,7 +9091,7 @@ const _totBoardBuild = async () => {
 };
 _mbRoute('/api/tot-board', 'totboard', 12, _totBoardBuild);
 // GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
-_mbRoute('/api/fci-board', 'fciboard', 6, async () => {
+const _fciBoardBuild = async () => {   // named (2026-12-07): the macro-regime core reads it in process
   const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
   const safe = async (k, f) => { try { const v = await f(); if (v) series[k] = v; } catch (e) { errors[k] = e.message; } };
   const fredIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'fred').flatMap(p => p.ids ?? [p.id])))];
@@ -9116,7 +9119,8 @@ _mbRoute('/api/fci-board', 'fciboard', 6, async () => {
   for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
   const board = FCI.fciBoard(series, { errors });
   return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
-});
+};
+_mbRoute('/api/fci-board', 'fciboard', 6, _fciBoardBuild);
 // GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory
 // reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
 async function _taylorBoardBuild() {
@@ -22623,8 +22627,14 @@ async function _sbHistory() {
     await Promise.all(Array.from({ length: 4 }, async () => { while (next < syms.length) { const s = syms[next++];
       try { bars[s] = (await _btFetchD1Aligned(s, 330, { dailyAlignment: 0, alignmentTimezone: 'Europe/London' })).map(b => ({ date: b.date, o: b.open, h: b.high, l: b.low, c: b.close })); }
       catch (e) { errors[`D1 ${s}`] = e.message; } } }));
+    // 2026-12-07: OANDA answered 504 on 18 of 42 symbols in one pull and the gap was cached 6 hours (EUR/USD, indices, silver, Brent showed no call).
+    // One sequential retry for each failed symbol; a pull still missing symbols is kept 15 minutes, not 6 hours.
+    for (const s of syms.filter(x => !bars[x])) {
+      try { bars[s] = (await _btFetchD1Aligned(s, 330, { dailyAlignment: 0, alignmentTimezone: 'Europe/London' })).map(b => ({ date: b.date, o: b.open, h: b.high, l: b.low, c: b.close })); delete errors[`D1 ${s}`]; }
+      catch (e) { errors[`D1 ${s}`] = e.message; }
+    }
     const data = { y2, series: { us2y: us2 ?? [], bei: bei ?? [], tips: tips ?? [], hy: hy ?? [], vix: vix ?? [], vix3m: vix3m ?? [], vxn: vxn ?? [] }, bars, errors };
-    _sbHistC = { at: Date.now(), data };
+    _sbHistC = { at: Object.keys(errors).length ? Date.now() - 6 * 3600e3 + 15 * 60e3 : Date.now(), data };
     return data;
   })().finally(() => { _sbHistBusy = null; });
   return _sbHistBusy;
@@ -22724,6 +22734,100 @@ async function _swingBookReviewTick() {
   } finally { _sbRevBusy = false; }
 }
 svcInterval('swingBookReview', () => _swingBookReviewTick().catch(e => console.error('[swing-book review]', e.message)), 5 * 60_000);
+// ── the multi-horizon macro outlook (owner 2026-12-07: "a multi-horizon, macro-driven market bias engine ... 20-day, 5-day and 1-day ... before London
+// trading begins"). Three core datasets, all read in process (rule 4), all SHADOW:
+//   macro-regime  (L3, js/core/macroRegime.js)  the environment: conditions, credit, rates, plumbing, banking, risk, growth/inflation (context only)
+//   catalysts     (L3, js/core/catalysts.js)    releases this week, central-bank meetings over 20 sessions, what is priced, what would surprise
+//   macro-outlook (L4, js/core/macroOutlook.js) per asset: 20/5/1-day view, probability = the fired rule's out-of-sample hit rate, alignment, risks
+// KV (kept across deploys by the macro_outlook_ prefix rule in kv.js): macro_outlook_<date> write-once at 00:10-00:45 London on weekdays, built on that
+// night's stored swing_book_<date> (so both say the same thing); macro_outlook_index one row per snapshot. Never back-issued: a missed night is a gap.
+let _mrC = { at: 0, body: null }, _caC = { at: 0, body: null }, _caHist = { at: 0, series: null };
+async function _coreMacroRegimeStore() {
+  if (_mrC.body && Date.now() - _mrC.at < 10 * 60_000) return _mrC.body;
+  const MR = await import('./js/core/macroRegime.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-regime] ${k}:`, e.message); return null; });
+  if (Date.now() - _macroRegime.at > 24 * 3600_000) await _refreshRegime().catch(e => console.warn('[macro-regime] regime:', e.message));
+  const [fci, credit, liquidity, fr, flags, surprise, cbPricing, riskState, bc] = await Promise.all([
+    safe('fci', _mbCached('fciboard', 6, _fciBoardBuild)), safe('credit', _mbCached('credit', 6, _mbCreditBuild)), safe('liquidity', _mbCached('liquidity', 6, _mbLiquidityBuild)),
+    safe('funding', _frRead()), safe('risk flags', computeRiskFlags()), safe('surprise', _coreSzStore()), safe('cb-pricing', _coreCbpStore()), safe('risk-state', _coreRiskStore()), safe('bank credit', _bcRead())]);
+  const regime = { now: _macroRegime.now ?? _regimeTable()?.now ?? null, currencies: _macroRegime.currencies ?? null };
+  const body = MR.coreStore({ fci, credit, liquidity, funding: fr?.read ?? null, flags, regime, surprise, cbPricing, riskState, bankCredit: bc?.snap ?? null }, Date.now());
+  _mrC = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/macro-regime', _coreStoreRoute(_coreMacroRegimeStore));
+async function _coreCatalystsStore(today = null) {
+  if (!today && _caC.body && Date.now() - _caC.at < 10 * 60_000) return _caC.body;
+  const CA = await import('./js/core/catalysts.js'), safe = (k, p) => p.catch(e => { console.warn(`[catalysts] ${k}:`, e.message); return null; });
+  if (!_caHist.series || Date.now() - _caHist.at > 6 * 3600e3) { try { _caHist = { at: Date.now(), series: _seriesHistory(await _coreSzRows(), { perSeries: 60 }) }; } catch (e) { console.warn('[catalysts] surprise history:', e.message); } }
+  const [eventCalendar, cbPricing, surprise] = await Promise.all([safe('calendar', _coreEventCalendarStore()), safe('cb-pricing', _coreCbpStore()), safe('surprise', _coreSzStore())]);
+  const body = CA.coreStore({ eventCalendar, cbPricing, surprise, surpriseHistory: _caHist.series }, { now: Date.now(), today: today ?? _dpLondonDate(Date.now()) });
+  if (!today) _caC = { at: Date.now(), body };
+  return body;
+}
+app.get('/api/core/catalysts', _coreStoreRoute(_coreCatalystsStore));
+const _MO_KEY = d => `macro_outlook_${d}`, _MO_INDEX = 'macro_outlook_index';
+async function _moBuild(today, swingBook) {
+  const MO = await import('./js/core/macroOutlook.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-outlook] ${k}:`, e.message); return null; });
+  const [regime, catalysts, cot, vol] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore())]);
+  return MO.coreStore({ swingBook, regime, catalysts, cot, vol }, { now: Date.now(), today });
+}
+let _moLive = { at: 0, key: '', body: null };
+async function _coreMacroOutlookStore() {
+  const today = _dpLondonDate(Date.now());
+  if (_moLive.body && _moLive.key === today && Date.now() - _moLive.at < 10 * 60_000) return _moLive.body;
+  const body = await _moBuild(today, await _coreSwingBookStore().catch(e => { console.warn('[macro-outlook] swing-book:', e.message); return null; }));
+  _moLive = { at: Date.now(), key: today, body };
+  return body;
+}
+// GET /api/core/macro-outlook            tonight's read (live; the direction layer reads only data dated before today)
+// GET /api/core/macro-outlook?date=D     the stored midnight snapshot for D (404 when none)    ?index=1  one row per snapshot
+app.get('/api/core/macro-outlook', async (req, res, next) => {
+  if (!req.query.date && req.query.index !== '1') return next();
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (req.query.index === '1') return res.json({ ok: true, index: await _sbJson(_MO_INDEX, []) });
+    const d = String(req.query.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const rec = await _sbJson(_MO_KEY(d), null);
+    return rec ? res.json(rec) : res.status(404).json({ ok: false, error: `no midnight outlook for ${d} (written 00:10-00:45 London on weekdays; never back-issued)` });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/macro-outlook', _coreStoreRoute(_coreMacroOutlookStore));
+// GET /api/core/macro-outlook/record: every stored midnight view graded on the asset's daily opens over its tested hold (pending until the bars exist).
+app.get('/api/core/macro-outlook/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const MO = await import('./js/core/macroOutlook.js'), SB = await import('./js/core/swingBook.js');
+    const idx = (await _sbJson(_MO_INDEX, [])).slice(-120), snaps = [];
+    for (const r of idx) { const s = await _sbJson(_MO_KEY(r.date), null); if (s?.data) snaps.push({ date: r.date, data: s.data }); }
+    const h = await _sbHistory(), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
+    const rec = MO.gradeRecord(snaps, h.bars, a => symOf[a] ?? a);
+    res.json({ ok: true, snapshots: snaps.length, from: idx[0]?.date ?? null, ...rec });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+let _moBusy = false; const _moDone = new Set();
+async function _macroOutlookMidnightTick() {
+  const now = Date.now(), date = _dpLondonDate(now);
+  if (!_bsIsWeekday(date) || now < _bsLondonMs(date, 0, 10) || now >= _bsLondonMs(date, 0, 45) || _moDone.has(date) || _moBusy) return;
+  _moBusy = true;
+  try {
+    if (await kv.get(_MO_KEY(date))) { _moDone.add(date); return; }            // write-once
+    const sb = await _sbJson(_SB_KEY(date), null);
+    if (!sb?.data) return;                                                     // wait for tonight's swing book (00:05+): both must say the same thing
+    _mrC.at = 0;                                                               // a fresh environment read for the issue
+    const env = await _moBuild(date, sb);
+    if (!env.ok) { console.warn(`[macro-outlook] ${date}: not built, not stored`); return; }
+    if (Date.now() >= _bsLondonMs(date, 0, 45)) { console.warn(`[macro-outlook] ${date}: finished after 00:45, not stored`); return; }
+    await kv.put(_MO_KEY(date), JSON.stringify(env));
+    const idx = (await _sbJson(_MO_INDEX, [])).filter(r => r.date !== date);
+    idx.push({ date, builtAt: env.builtAt, version: env.version, regime: env.data.environment?.composite ?? null, views: env.data.views.filter(v => /^(LONG|SHORT)$/.test(v.h20) || /^(LONG|SHORT)$/.test(v.h5)).map(v => `${v.asset} 20d ${v.h20} / 5d ${v.h5}`) });
+    idx.sort((a, b) => (a.date < b.date ? -1 : 1));
+    await kv.put(_MO_INDEX, JSON.stringify(idx.slice(-1000)));
+    _moDone.add(date); _moLive = { at: Date.now(), key: date, body: env };
+    console.log(`[macro-outlook] ${date} issued: ${env.data.views.length} views; ${env.data.environment?.composite?.state ?? 'n/a'} conditions`);
+  } finally { _moBusy = false; }
+}
+svcInterval('macroOutlookMidnight', () => _macroOutlookMidnightTick().catch(e => console.error('[macro-outlook]', e.message)), 5 * 60_000);
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));

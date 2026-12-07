@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Macro Outlook · 20 / 5 / 1-day at London midnight</title>
+<style>
+/* Macro Outlook: the multi-horizon outlook (js/core/macroOutlook.js, /api/core/macro-outlook) over the environment (macro-regime) and catalysts.
+   Read on a phone: the headline, the environment, what is coming, then each market's three horizons. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111316);--card:light-dark(#fff,#1a1d21);--ink:light-dark(#16181b,#eceef1);--mute:light-dark(#5e646c,#9aa2ad);
+--line:light-dark(#e3e1dc,#2a2f35);--long:light-dark(#0b7a4b,#3ecf8e);--short:light-dark(#b3261e,#ff6b6b);--easy:light-dark(#0b7a4b,#3ecf8e);--tight:light-dark(#b3261e,#ff6b6b);--amber:light-dark(#8a5a00,#f0b429);--low:light-dark(#6c757d,#8b939c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px max(4vw,12px) 48px}
+h1{font-size:clamp(22px,5vw,30px);margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:18px;margin:24px 0 8px}
+.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.warn{border-left:3px solid var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bar button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st{font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.st.EASY,.st.EASING{color:var(--easy)}.st.TIGHT,.st.TIGHTENING{color:var(--tight)}.st.NEUTRAL,.st.STEADY{color:var(--low)}
+.pil{display:grid;grid-template-columns:1fr auto auto;gap:2px 8px;align-items:center;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
+.pil:last-child{border-bottom:0}.pil .ln{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.detail{display:none;grid-column:1/-1;margin-top:6px}.open>.detail{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.mkt{cursor:pointer}
+.mkt .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.mkt .nm{font-weight:700;font-size:16px}
+.hz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px}
+.hz div{border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px}
+.hz b{display:block;font-size:13px}
+.v-LONG{color:var(--long)}.v-SHORT{color:var(--short)}.v-LEAN{color:var(--amber)}.v-NEUTRAL,.v-NO{color:var(--low)}
+.al{font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.al.CONFLICT{color:var(--short);border-color:var(--short)}.al.ALIGNED{color:var(--long);border-color:var(--long)}
+.ev{font-size:11px;font-weight:800;padding:0 5px;border-radius:4px;border:1px solid var(--line)}
+.ev.V{color:var(--long);border-color:var(--long)}
+ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Macro Outlook</h1>
+<div class="mute" id="meta">Loading…</div>
+
+<div class="card warn" style="margin-top:12px">
+ <b>Shadow, graded forward.</b> A direction appears only when a <span class="ev V">V</span> validated rule fires, at the horizon it was tested at, and its
+ probability is that rule's out-of-sample hit rate (53-56%). Unproven leans read 50%. The 1-day view is range and event risk only, because every
+ 1-day direction rule tested was a coin flip. The environment and catalysts explain the backdrop and set size; they don't vote on direction.
+</div>
+
+<div class="card" id="headline" style="font-size:15px"></div>
+
+<h2>1 · The environment</h2>
+<div class="card" id="env"><span class="mute">Loading…</span></div>
+
+<h2>2 · What could change the view</h2>
+<div class="card" id="cats"><span class="mute">Loading…</span></div>
+
+<h2>3 · Markets: 20-day, 5-day, 1-day</h2>
+<div class="bar" id="filters"></div>
+<div id="mkts"></div>
+
+<h2>4 · Scoreboard</h2>
+<div class="card" id="record"><span class="mute">Loading…</span></div>
+
+<p class="mute">Sources: <code>/api/core/macro-outlook</code> (this page), built on <code>/api/core/macro-regime</code>, <code>/api/core/catalysts</code>,
+<code>/api/core/swing-book</code>, COT and the vol forecast. Stored midnight issues: add <code>?date=YYYY-MM-DD</code> to this page's address.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pct = p => (p == null ? '' : `${Math.round(p * 1000) / 10}%`);
+const vcls = v => 'v-' + String(v ?? '').split(' ')[0];
+const toggle = el => el.classList.toggle('open');
+const date = new URLSearchParams(location.search).get('date');
+const url = date ? `/api/core/macro-outlook?date=${encodeURIComponent(date)}` : '/api/core/macro-outlook';
+let FILTER = 'views';
+
+function renderEnv(e) {
+  if (!e) { $('env').innerHTML = '<span class="mute">Environment not held.</span>'; return; }
+  const c = e.composite ?? {};
+  $('env').innerHTML = `<div style="margin-bottom:6px"><b>Conditions</b> <span class="st ${esc(c.state)}">${esc(c.state)}</span> <span class="st ${esc(c.trend)}">${esc(c.trend)}</span>
+    <span class="mute">${c.score == null ? '' : `${c.score >= 0 ? '+' : ''}${c.score} on −2..+2 (+ = easier), ${c.pillars} pillars`}</span></div>`
+    + e.pillars.map(p => `<div class="pil" onclick="toggle(this)"><b>${esc(p.name)}</b><span class="st ${esc(p.state)}">${esc(p.state)}</span><span>${p.trend ? `<span class="st ${esc(p.trend)}">${esc(p.trend)}</span>` : ''}</span>
+      <div class="ln">${esc(p.line)}</div></div>`).join('');
+}
+function renderCats(c) {
+  if (!c) { $('cats').innerHTML = '<span class="mute">Catalysts not held.</span>'; return; }
+  const rows = (c.meetings ?? []).map(m => `<tr><td><b>${esc(m.bank)}</b></td><td>${esc(m.date.slice(5))}</td><td>${esc(m.priced)}</td><td>${esc(m.surprise)}</td></tr>`).join('');
+  $('cats').innerHTML = `<div style="margin-bottom:6px">${esc(c.headline)}</div>`
+    + (rows ? `<div class="scroll"><table><tr><th>Bank</th><th>Date</th><th>Priced</th><th>What would surprise</th></tr>${rows}</table></div>` : '')
+    + `<div class="mute" style="margin-top:6px">Data releases are known to ${esc(c.calendarTo ?? 'n/a')} (the week's calendar); beyond that only central-bank meetings are listed.</div>`;
+}
+function hzCell(label, h) {
+  const p = h.evidence === 'V' ? ` · ${pct(h.prob)}` : h.view === 'NO EDGE' ? '' : ' · 50%';
+  return `<div><span class="mute">${label}</span><b class="${vcls(h.view)}">${esc(h.view)}${p}</b></div>`;
+}
+function renderMkt(a) {
+  const H = a.horizons, cat = a.catalysts ?? {}, list = x => [...(x?.meetings ?? []).map(m => `${m.bank} ${m.date.slice(5)}: ${m.priced}; ${m.surprise}`), ...(x?.events ?? []).map(e => `${e.ccy} ${e.event} ${e.date.slice(5)}${e.read ? ` (${e.read})` : ''}`)];
+  const ctx = (a.context ?? []).map(c => `<tr><td><b>${esc(c.ccy)}</b></td><td>${esc(c.quadrant ?? 'n/a')}</td><td class="n">${c.surprise ?? ''}</td><td class="n">${c.priced12mBp ?? ''}</td><td class="n">${c.repriced1wBp ?? ''}</td><td class="n">${c.fci?.index ?? ''}</td></tr>`).join('');
+  return `<div class="card mkt" onclick="toggle(this)">
+    <div class="top"><span class="nm">${esc(a.label)}</span><span class="al ${esc(a.alignment.state)}">${esc(a.alignment.state)}</span>
+      <span class="mute">${a.range?.h1 != null ? `day range ≈ ${a.range.h1}% · 5d ${a.range.h5}% · 20d ${a.range.h20}%` : ''}</span></div>
+    <div class="hz">${hzCell('20-day', H.h20)}${hzCell('5-day', H.h5)}${hzCell('1-day', H.h1)}</div>
+    <div class="mute">${esc(a.summary)}</div>
+    <div class="detail">
+      <p><b>Why each horizon</b></p><ul>${['h20', 'h5', 'h1'].map(k => `<li><b>${k.slice(1)}-day:</b> ${esc(H[k].basis)}</li>`).join('')}</ul>
+      <p><b>Alignment:</b> ${esc(a.alignment.line)}</p>
+      <p><b>Could change it</b></p><ul>${(list(cat.h20).length ? list(cat.h20) : ['nothing scheduled for its currencies in 20 sessions']).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p><b>Positioning (COT):</b> ${esc(a.positioning?.line)}</p>
+      ${a.risk?.stopPct != null ? `<p><b>Risk:</b> a 2.5σ stop is ${a.risk.stopPct}% away (daily σ ${a.risk.sigmaDailyPct}%).</p>` : ''}
+      ${ctx ? `<div class="scroll"><table><tr><th>Ccy</th><th>Quadrant</th><th>Surprises z</th><th>Priced 12m bp</th><th>1w repricing bp</th><th>FCI</th></tr>${ctx}</table></div>` : ''}
+    </div></div>`;
+}
+function renderMkts(d) {
+  const all = Object.values(d.assets ?? {}), valid = x => x.horizons.h20.evidence === 'V' || x.horizons.h5.evidence === 'V';
+  const groups = { views: ['Validated calls', all.filter(valid)], leans: ['Unproven leans', all.filter(x => !valid(x) && ['h20', 'h5'].some(h => x.horizons[h].view !== 'NEUTRAL'))], all: ['All markets', all] };
+  $('filters').innerHTML = Object.entries(groups).map(([k, [l, xs]]) => `<button class="${k === FILTER ? 'on' : ''}" onclick="FILTER='${k}';renderMkts(window.D)">${l} (${xs.length})</button>`).join('');
+  const xs = groups[FILTER][1].sort((x, y) => Math.max(y.horizons.h20.prob, y.horizons.h5.prob) - Math.max(x.horizons.h20.prob, x.horizons.h5.prob));
+  $('mkts').innerHTML = xs.length ? xs.map(renderMkt).join('') : '<div class="card mute">Nothing in this group tonight.</div>';
+}
+fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : r.json().then(j => Promise.reject(new Error(j.error ?? 'HTTP ' + r.status))))).then(env => {
+  const d = env.data; window.D = d;
+  $('meta').textContent = `${date ? `Stored midnight issue for ${date}` : `Live read for ${d.today}`} · built ${new Date(env.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })} London · quality ${env.quality?.status ?? 'n/a'}${env.staleWhy ? ` · ${env.staleWhy}` : ''}`;
+  $('headline').textContent = d.headline;
+  renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
+}).catch(e => { $('meta').textContent = `Could not load ${url}: ${e.message}`; });
+fetch('/api/core/macro-outlook/record', { cache: 'no-store' }).then(r => r.json()).then(r => {
+  if (!r.ok) throw new Error(r.error ?? 'error');
+  const g = r.byGroup ?? {}, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.calls}</td><td class="n">${x.graded}</td><td class="n">${x.hitRate == null ? '–' : pct(x.hitRate)}</td><td class="n">${x.expected == null ? '–' : pct(x.expected)}</td><td class="n">${x.meanRetPct ?? '–'}</td></tr>`;
+  $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}. Each call is graded open to open over its tested hold; it stays pending until the hold ends.</div>
+    <div class="scroll"><table><tr><th>Group</th><th>Calls</th><th>Graded</th><th>Hit</th><th>Expected</th><th>Mean %</th></tr>
+    ${row('Validated calls', g.validated)}${row('Unproven leans', g.leans)}${row('20-day', g.h20)}${row('5-day', g.h5)}</table></div>`;
+}).catch(e => { $('record').innerHTML = `<span class="mute">Scoreboard not available yet: ${esc(e.message)}</span>`; });
+</script>
+</body>
+</html>
