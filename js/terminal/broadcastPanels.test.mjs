@@ -8,7 +8,7 @@ test('market tone: the tape, the flags that are on, strongest and weakest curren
   const fl = { total: 6, flags: [{ label: 'VIX elevated', on: true, detail: 'VIX 26.4' }, { label: 'Credit wide', on: false }] };
   const d = toneData(ml, fl, { level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' });
   assert.equal(d.ccy[0].ccy, 'CHF');
-  assert.equal(toneText(d), 'Market tone: risk-off. One of six stress flags is on: VIX elevated. The strongest currency today is the Swiss franc, the weakest the US dollar.');
+  assert.equal(toneText(d), 'Market tone: risk-off, led by the havens up. One of six stress flags is on: VIX elevated. The strongest currency today is the Swiss franc, the weakest the US dollar.');
   assert.equal(toneData(null, null, null), null);
 });
 
@@ -93,4 +93,9 @@ test('the bias against the day: from 07:00, judged against a quarter of the usua
   assert.doesNotMatch(t, /Bias Engine V1|engine against the day/);
   assert.match(t, /Best: gold, called lower, fell 1\.0 times its usual move\./);
   assert.match(t, /One of the calls changed at a session update\./);
+});
+
+test('market tone with no stress flag on is said as prices moving, not stress (7 Dec 2026)', () => {
+  const t = toneText(toneData({ tape: { score: -0.57, label: 'risk-off', legs: { equities: -1.9, havens: 0.02, commodityFx: 0.21, gold: -0.81 } }, ccy: [] }, { flags: [{ label: 'VIX elevated', on: false }], total: 6 }, null));
+  assert.equal(t, 'Market tone: risk-off, led by equities down and gold down. None of the six stress flags is on, so this is prices moving, not stress building.');
 });

@@ -46,8 +46,13 @@ export function toneData(ml, flags, gpr) {
 export function toneText(d) {
   if (!d) return '';
   const t = [];
-  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}.` : 'Market tone.');
-  if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
+  // the tone says what the price tape is made of, and a tape with no stress flag on is said as price, not stress (7 Dec 2026: "risk-off" then "none of the six stress flags is on")
+  const LEG = { equities: 'equities', havens: 'the havens', commodityFx: 'the commodity currencies', gold: 'gold' };
+  const legs = Object.entries(d.legs ?? {}).filter(([k, v]) => LEG[k] && fin(v) && Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+  const led = (d.label === 'risk-off' || d.label === 'risk-on') && legs.length ? `, led by ${list(legs.map(([k, v]) => `${LEG[k]} ${v > 0 ? 'up' : 'down'}`))}` : '';
+  t.push(d.label ? `Market tone: ${d.label === 'mixed' ? 'mixed, no clear risk direction' : d.label}${led}.` : 'Market tone.');
+  if (d.flagsTotal && !d.flagsOn.length && (d.label === 'risk-off' || d.label === 'risk-on')) t.push(`None of the ${numWord(d.flagsTotal)} stress flags is on, so this is prices moving, not stress building.`);
+  else if (d.flagsTotal) t.push(d.flagsOn.length ? `${cap1(numWord(d.flagsOn.length))} of ${numWord(d.flagsTotal)} stress flag${d.flagsTotal === 1 ? '' : 's'} ${d.flagsOn.length === 1 ? 'is' : 'are'} on: ${list(d.flagsOn.slice(0, 3).map(f => (/^[A-Z]{2,}/.test(f.label) ? f.label : f.label[0].toLowerCase() + f.label.slice(1))))}.` : `None of the ${numWord(d.flagsTotal)} stress flags is on.`);
   if (d.ccy.length >= 4) t.push(`The strongest currency today is ${CCY[d.ccy[0].ccy] ?? d.ccy[0].ccy}, the weakest ${CCY[d.ccy[d.ccy.length - 1].ccy] ?? d.ccy[d.ccy.length - 1].ccy}.`);
   return t.join(' ');
 }

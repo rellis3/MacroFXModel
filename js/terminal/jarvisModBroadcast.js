@@ -294,7 +294,7 @@ registerJarvisModule({
       let hb = null; try { hb = await api.jf('/api/helix/bundle', force ? { cache: 'no-store', timeoutMs: 40_000 } : { timeoutMs: 40_000 }); } catch (e) { hb = null; } if (!hb?.blocks) hb = null;
       const blk = id => { const b = hb?.blocks?.[id]; return b && !b.degraded && b.data != null ? b.data : null; };
       for (const b of Object.values(hb?.blocks ?? {})) if (b?.prime && b.data != null && !b.degraded) api.jf.prime?.(b.prime, b.data);
-      const cd = await api.candles().catch(() => null), rows = cd?.rows ?? [];
+      const cd = await api.candles({ air: true, force }).catch(() => null), rows = cd?.rows ?? []; if (cd) cd.hold = true;      // the on-air board (no desk calls), held so the screen counts what the voice counts
       let events = null; const mb = blk('morning');
       if (mb?.ok && Array.isArray(mb.events)) events = mb.events;
       else { try { const m = await api.jf('/api/jarvis/morning'); if (m?.ok && Array.isArray(m.events)) events = m.events; } catch (e) { /* the digest is optional */ } }
