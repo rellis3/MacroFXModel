@@ -53,7 +53,9 @@ test('a figure the analysts never wrote sinks the story', () => {
 
 test('missing or thin pieces are refused', () => {
   assert.equal(checkStory({}, FACTS).reason, 'no thesis');
-  assert.equal(checkStory({ ...GOOD, stories: GOOD.stories.slice(0, 1) }, FACTS).reason, 'fewer than two stories');
+  assert.match(checkStory({ ...GOOD, stories: GOOD.stories.slice(0, 1) }, FACTS).reason, /^fewer than two stories/);
+  const long = structuredClone(GOOD); long.stories[1].say = `${long.stories[1].say} ${'and the book holds there '.repeat(20)}`;
+  const r = checkStory(long, FACTS); assert.equal(r.ok, true); assert.deepEqual(r.story.stories.map(s => s.key), ['EURUSD', 'USDJPY'], 'the over-long story is dropped, the rest kept');
 });
 
 test('the stored story is used only on its own London day', () => {

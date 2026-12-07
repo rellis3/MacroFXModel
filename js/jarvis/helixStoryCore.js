@@ -93,10 +93,10 @@ export function checkStory(obj, facts) {
   const stories = (Array.isArray(obj?.stories) ? obj.stories : []).map(s => ({
     key: STORY_KEYS.includes(String(s?.key ?? '').toUpperCase()) ? String(s.key).toUpperCase() : null,
     title: sq(s?.title), figure: sq(s?.figure), figLabel: sq(s?.figLabel), say: sq(s?.say),
-  })).filter(s => s.title && s.say);
-  if (stories.length < 2) return { ok: false, reason: 'fewer than two stories' };
-  const bad = stories.find(s => words(s.title) > 8 || words(s.say) < 25 || words(s.say) > 95 || s.figure.length > 16 || words(s.figLabel) > 7);
-  if (bad) return { ok: false, reason: `story length: "${bad.title.slice(0, 40)}"` };
+  })).filter(s => s.title && s.say)
+    // a story the wrong size is dropped, not the whole piece (7 Dec 2026, first live run: one long story sank the lot); an over-long figure is left off the card
+    .filter(s => words(s.title) <= 8 && words(s.say) >= 25 && words(s.say) <= 110).map(s => ({ ...s, figure: s.figure.length > 24 ? '' : s.figure, figLabel: words(s.figLabel) > 8 ? '' : s.figLabel }));
+  if (stories.length < 2) return { ok: false, reason: 'fewer than two stories the right size (25 to 110 words)' };
   const lines = [headline, say, against, question, ...stories.flatMap(s => [s.title, s.say, s.figLabel])].filter(Boolean);
   const unsafe = lines.find(t => !storyLineSafe(t));
   if (unsafe) return { ok: false, reason: `predicts or advises: "${unsafe.slice(0, 90)}"` };
