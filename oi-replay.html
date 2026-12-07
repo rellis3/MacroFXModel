@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OI Replay — every scraped OI line, day by day</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root {
+    --bg: #0b0d14; --panel: #12141d; --border: #23262f;
+    --text: #e5e7eb; --text2: #9ca3af; --text3: #6b7280;
+    --blue: #3b82f6; --blue-bg: rgba(59,130,246,.12); --acc: #f0b04a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  .bar h1 { font-size: 14px; font-weight: 600; margin: 0 8px 0 0; letter-spacing: .3px; }
+  .bar label, .cfg .k { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-right: 3px; }
+  select, input[type="date"] { background: #0c0e15; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-family: 'DM Mono', monospace; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button { background: none; border: none; color: var(--text2); padding: 4px 10px; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace; }
+  .seg button.on { background: var(--blue-bg); color: var(--blue); }
+  .go { background: var(--blue); color: #fff; border: none; border-radius: 6px; padding: 5px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .go:disabled { opacity: .5; cursor: not-allowed; }
+  .tg { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace; }
+  .tg.on { border-color: var(--acc); color: var(--acc); background: rgba(240,176,74,.08); }
+  .status { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-left: auto; }
+  .cfg { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 6px 14px; border-bottom: 1px solid var(--border); background: #0f1119; font-size: 11px; font-family: 'DM Mono', monospace; }
+  .cfg .grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; cursor: pointer; color: var(--text3); user-select: none; }
+  .chip i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
+  .chip.on { color: var(--text); border-color: #3a3f4b; background: rgba(255,255,255,.03); }
+  .chip:not(.on) i { opacity: .3; }
+  .cfg input[type=range] { width: 90px; vertical-align: middle; }
+  .small { color: var(--text3); }
+  #chartWrap { position: relative; flex: 1; min-height: 0; }
+  #chart { position: absolute; inset: 0; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  #hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color: var(--text3); font-size: 13px; font-family: 'DM Mono', monospace; text-align:center; padding: 20px; line-height: 1.6; }
+  #tip { position: absolute; pointer-events: none; display: none; background: rgba(12,14,21,.96); border: 1px solid #333846; border-radius: 6px; padding: 6px 9px; font: 11px 'DM Mono', monospace; color: var(--text); z-index: 5; max-width: 340px; line-height: 1.5; }
+  #tip b { font-weight: 600; }
+  .foot { padding: 5px 14px; font-size: 10.5px; color: var(--text3); border-top: 1px solid var(--border); background: var(--panel); }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>🧲 OI Replay</h1>
+    <label>Market</label><select id="pair"></select>
+    <label>From</label><input type="date" id="from">
+    <label>To</label><input type="date" id="to">
+    <label>TF</label>
+    <div class="seg" id="tf">
+      <button data-g="M5">5m</button>
+      <button data-g="M15" class="on">15m</button>
+      <button data-g="M30">30m</button>
+      <button data-g="H1">1h</button>
+    </div>
+    <button class="tg" id="touchOnly" title="Hide every line price did not trade through that day">Touch only</button>
+    <button class="go" id="go">Generate</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="cfg" id="cfgSrc"></div>
+  <div class="cfg" id="cfgType"></div>
+  <div id="chartWrap">
+    <div id="chart"></div>
+    <canvas id="overlay"></canvas>
+    <div id="tip"></div>
+    <div id="hint">Pick a market and a date range, then Generate.<br>Each London day draws the OI lines from that morning's QuikStrike capture, rebuilt through the live OI Profile code on every expiry book,<br>plus the OI WALLS export's lines. Switch sources and line types on and off above; "Touch only" keeps just the lines price traded through that day.</div>
+  </div>
+  <div class="foot">Lines are in spot terms (capture basis removed) and sit on OANDA candles, London time. A capture lands ~00:30–05:40 UK, so a line is known from early morning, not from 00:00. Monday's capture is Friday's book (CME settles Sunday's session on Monday evening). Solid = OI Profile (strongest book) · dashed = another expiry book the Profile hides · dotted = OI WALLS &amp; MAX PAIN export. Brighter = touched that day. This describes the book; it is not a signal.</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NAMES = { 'XAU/USD': 'GOLD', 'NAS100_USD': 'NQ', 'SPX500_USD': 'SPX500', 'US30_USD': 'US30', 'US2000_USD': 'US2000' };
+const nameOf = k => NAMES[k] || k;
+function priceFmt(k) {
+  if (k === 'XAU/USD') return 2;
+  if (/_USD$/.test(k)) return 1;
+  if (/JPY/.test(k)) return 3;
+  return 5;
+}
+// line types: label, colour (the OI Lab palette)
+const TYPES = {
+  call_wall: ['Call wall', '#ff7a86'], put_wall: ['Put wall', '#46d39a'], gamma_peak: ['Gamma peak', '#f2f2f2'],
+  short_gamma_node: ['Short-γ node', '#e8615f'], long_gamma_node: ['Long-γ node', '#46b87a'],
+  zero_gamma: ['Zero gamma', '#a487f0'], gex_flip: ['GEX flip', '#b9a3ff'], gamma_flip: ['Gamma flip', '#8f7be0'],
+  max_pain: ['Max pain', '#e6c84a'], vanna_flip: ['Vanna flip', '#ff7ad9'], charm_flip: ['Charm flip', '#ff9f43'],
+  oi_volume: ['Volume', '#4aa8ff'], hvl: ['HVL', '#5cc8ff'], exp_hi: ['Exp move ↑', '#c9a45c'], exp_lo: ['Exp move ↓', '#c9a45c'],
+};
+// sources: profile (strongest book), each other expiry book, the walls export
+const SOURCES = [
+  { id: 'profile', label: 'OI Profile (strongest book)', dash: [] },
+  { id: 'd0_1', label: '0–1d book', dash: [6, 4] }, { id: 'd2_7', label: '2–7d book', dash: [6, 4] },
+  { id: 'd8_45', label: '8–45d book', dash: [6, 4] }, { id: 'd46p', label: '46+d book', dash: [6, 4] },
+  { id: 'walls', label: 'OI WALLS export', dash: [2, 3] },
+];
+const srcOf = l => (l.src === 'book' ? (l.book || 'd46p') : l.src);
+const dashOf = l => (SOURCES.find(s => s.id === srcOf(l)) || SOURCES[0]).dash;
+
+// ── config (saved) ─────────────────────────────────────────────────────────
+const CFG_KEY = 'oiReplay.cfg.v1';
+const cfg = Object.assign({ src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
+  types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
+  minStrength: 0.1, touchOnly: false, labels: true, hilo: true, tf: 'M15', pair: 'XAU/USD' }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } })());
+const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} };
+
+function renderCfg() {
+  $('cfgSrc').innerHTML = `<span class="k">Sources</span><span class="grp">${SOURCES.map(s =>
+    `<span class="chip ${cfg.src[s.id] ? 'on' : ''}" data-src="${s.id}"><i style="border-top-color:#cfd3dc;border-top-style:${s.dash.length ? (s.dash[0] > 3 ? 'dashed' : 'dotted') : 'solid'}"></i>${s.label}</span>`).join('')}</span>
+    <span class="k">Min strength</span><input type="range" id="minS" min="0" max="1" step="0.05" value="${cfg.minStrength}"><span id="minSv" class="small">${cfg.minStrength.toFixed(2)}</span>
+    <span class="chip ${cfg.labels ? 'on' : ''}" data-opt="labels">labels</span><span class="chip ${cfg.hilo ? 'on' : ''}" data-opt="hilo">day high/low</span>
+    <span class="small">strength = the line's gamma against the biggest in its book (Profile) or in any book (others); the export's lines have none and always pass</span>`;
+  $('cfgType').innerHTML = `<span class="k">Lines</span><span class="grp">${Object.entries(TYPES).map(([t, [lab, col]]) =>
+    `<span class="chip ${cfg.types[t] ? 'on' : ''}" data-type="${t}"><i style="border-top-color:${col}"></i>${lab}</span>`).join('')}</span>
+    <span class="chip" data-all="1">all</span><span class="chip" data-all="0">none</span>`;
+  $('touchOnly').classList.toggle('on', !!cfg.touchOnly);
+}
+function onCfgClick(e) {
+  const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.src) cfg.src[c.dataset.src] = !cfg.src[c.dataset.src];
+  else if (c.dataset.type) cfg.types[c.dataset.type] = !cfg.types[c.dataset.type];
+  else if (c.dataset.opt) cfg[c.dataset.opt] = !cfg[c.dataset.opt];
+  else if (c.dataset.all) for (const t of Object.keys(TYPES)) cfg.types[t] = c.dataset.all === '1';
+  saveCfg(); renderCfg(); scheduleDraw(); updateStatus();
+}
+$('cfgSrc').addEventListener('click', onCfgClick);
+$('cfgType').addEventListener('click', onCfgClick);
+$('cfgSrc').addEventListener('input', e => { if (e.target.id === 'minS') { cfg.minStrength = +e.target.value; $('minSv').textContent = cfg.minStrength.toFixed(2); saveCfg(); scheduleDraw(); updateStatus(); } });
+$('touchOnly').addEventListener('click', () => { cfg.touchOnly = !cfg.touchOnly; saveCfg(); renderCfg(); scheduleDraw(); updateStatus(); });
+$('tf').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('tf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  cfg.tf = b.dataset.g; saveCfg();
+  if (_meta) loadReplay();
+});
+$('pair').addEventListener('change', () => { cfg.pair = $('pair').value; saveCfg(); });
+$('go').addEventListener('click', loadReplay);
+
+const visible = l => cfg.types[l.type] && cfg.src[srcOf(l)] && (l.strength == null || l.strength >= cfg.minStrength - 1e-9) && (!cfg.touchOnly || l.touchT != null);
+
+// ── init: the markets and capture dates the archive holds ───────────────────
+let _list = null;
+(async function init() {
+  renderCfg();
+  $('tf').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.g === cfg.tf));
+  try { _list = await (await fetch('/api/oi-replay?list=1')).json(); } catch (e) { _list = null; }
+  const pairs = _list?.pairs?.length ? _list.pairs : ['XAU/USD', 'NAS100_USD', 'SPX500_USD', 'US30_USD', 'US2000_USD', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF'];
+  for (const k of pairs) { const o = document.createElement('option'); o.value = k; o.textContent = nameOf(k); $('pair').appendChild(o); }
+  if (pairs.includes(cfg.pair)) $('pair').value = cfg.pair;
+  const dates = _list?.dates || [];
+  const last = dates.at(-1) || new Date().toISOString().slice(0, 10);
+  $('to').value = last;
+  $('from').value = dates.length > 8 ? dates.at(-8) : new Date(Date.parse(last) - 10 * 864e5).toISOString().slice(0, 10);
+  if (dates.length) { $('from').min = $('to').min = dates[0]; $('from').max = $('to').max = last; }
+  setStatus(dates.length ? `archive: ${dates.length} capture days, ${dates[0]} → ${last}` : 'could not list the archive');
+})();
+
+function setStatus(t) { $('status').textContent = t; }
+let _meta = null;
+function updateStatus() {
+  if (!_meta) return;
+  let shown = 0, touched = 0, all = 0;
+  for (const d of days) for (const l of d.lines) { all++; if (visible(l)) { shown++; if (l.touchT != null) touched++; } }
+  setStatus(`${nameOf(_meta.pair)} · ${_meta.gran} · ${_meta.sessions} days (${_meta.withOi} with OI) · ${shown}/${all} lines shown · ${shown ? Math.round(touched / shown * 100) : 0}% of shown touched${_meta.missing ? ` · no capture: ${_meta.missing}` : ''}`);
+}
+
+// ── chart + overlay ─────────────────────────────────────────────────────────
+let chart = null, series = null, overlayCanvas = null, octx = null, dpr = window.devicePixelRatio || 1;
+let days = [];   // [{ date, tStart, tEnd, high, low, oi, lines:[...with touchT] }]
+function ensureChart(k) {
+  if (chart) { try { chart.remove(); } catch (_) {} chart = null; }
+  $('chart').innerHTML = '';
+  chart = LightweightCharts.createChart($('chart'), {
+    layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#9ca3af', fontSize: 11, fontFamily: "'DM Mono', monospace" },
+    grid: { vertLines: { color: 'rgba(255,255,255,0.04)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
+    timeScale: { borderColor: 'rgba(255,255,255,0.12)', timeVisible: true, secondsVisible: false, rightOffset: 6 },
+    rightPriceScale: { borderColor: 'rgba(255,255,255,0.12)', scaleMargins: { top: 0.08, bottom: 0.08 } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
+    handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
+  });
+  const p = priceFmt(k);
+  series = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderUpColor: '#26a69a', borderDownColor: '#ef5350', wickUpColor: '#26a69a', wickDownColor: '#ef5350',
+    priceFormat: { type: 'price', precision: p, minMove: Math.pow(10, -p) } });
+  chart.timeScale().subscribeVisibleTimeRangeChange(scheduleDraw);
+  chart.subscribeCrosshairMove(onHover);
+}
+function setupOverlay() {
+  overlayCanvas = $('overlay'); octx = overlayCanvas.getContext('2d');
+  new ResizeObserver(() => { sizeOverlay(); scheduleDraw(); }).observe($('chartWrap'));
+  sizeOverlay(); requestAnimationFrame(syncLoop);
+}
+function sizeOverlay() {
+  const w = $('chartWrap').clientWidth, h = $('chartWrap').clientHeight; dpr = window.devicePixelRatio || 1;
+  overlayCanvas.width = w * dpr; overlayCanvas.height = h * dpr; overlayCanvas.style.width = w + 'px'; overlayCanvas.style.height = h + 'px';
+}
+let _lastSig = '';
+function syncLoop() {
+  if (chart && series && days.length) {
+    const r = chart.timeScale().getVisibleLogicalRange(), refY = series.priceToCoordinate(days[0].open);
+    const sig = r ? `${r.from.toFixed(2)}_${r.to.toFixed(2)}_${refY}` : 'x';
+    if (sig !== _lastSig) { _lastSig = sig; drawOverlay(); }
+  }
+  requestAnimationFrame(syncLoop);
+}
+let _drawPending = false;
+function scheduleDraw() { if (!_drawPending) { _drawPending = true; requestAnimationFrame(() => { _drawPending = false; _lastSig = ''; drawOverlay(); }); } }
+
+// ── data ────────────────────────────────────────────────────────────────────
+const toT = c => (Number.isFinite(c.t) ? c.t : Math.floor(Date.parse(c.datetime.replace(' ', 'T') + 'Z') / 1000));
+// chart time = London wall clock shown as UTC (the Forecast Replay convention), so the axis reads London time
+const chartT = c => Math.floor(Date.parse(c.datetime.replace(' ', 'T') + 'Z') / 1000);
+async function fetchOi(pair, from, to) {
+  // in chunks of ~14 days so a long range shows progress and no single request runs long
+  const out = { days: {}, errors: {} };
+  let a = from;
+  while (a <= to) {
+    const b = new Date(Math.min(Date.parse(to), Date.parse(a) + 13 * 864e5)).toISOString().slice(0, 10);
+    setStatus(`rebuilding OI lines ${a} → ${b}…`);
+    const j = await (await fetch(`/api/oi-replay?pair=${encodeURIComponent(pair)}&from=${a}&to=${b}`)).json();
+    if (!j.ok) throw new Error(j.error || 'OI replay failed');
+    Object.assign(out.days, j.days || {}); Object.assign(out.errors, j.errors || {});
+    a = new Date(Date.parse(b) + 864e5).toISOString().slice(0, 10);
+  }
+  return out;
+}
+async function loadReplay() {
+  const pair = $('pair').value, from = $('from').value, to = $('to').value, gran = cfg.tf;
+  if (!pair || !from || !to) { setStatus('pick a market and dates'); return; }
+  if (from > to) { setStatus('From must be on or before To'); return; }
+  $('go').disabled = true; $('hint').style.display = 'none';
+  try {
+    setStatus('loading candles…');
+    const [cr, oi] = await Promise.all([fetch(`/api/ohlc-range?symbol=${encodeURIComponent(pair)}&from=${from}&to=${to}&granularity=${gran}`).then(r => r.json()), fetchOi(pair, from, to)]);
+    if (cr.error || !cr.values?.length) { setStatus(cr.error || 'no candles for that range'); return; }
+    buildDays(cr.values, oi.days);
+    ensureChart(pair); if (!overlayCanvas) setupOverlay();
+    series.setData(cr.values.map(c => ({ time: chartT(c), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).filter(b => b.open && Number.isFinite(b.time)));
+    chart.timeScale().fitContent(); sizeOverlay();
+    _meta = { pair, gran, sessions: days.length, withOi: days.filter(d => d.oi).length, missing: days.filter(d => !d.oi && !isWeekend(d.date)).map(d => d.date.slice(5)).join(', ') };
+    updateStatus(); scheduleDraw();
+  } catch (e) { setStatus('error: ' + e.message); }
+  finally { $('go').disabled = false; }
+}
+const isWeekend = d => [0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay());
+// group candles by London day; attach that day's OI capture and work out, per line, the first candle that traded through it
+function buildDays(values, oiDays) {
+  const by = new Map();
+  for (const c of values) {
+    const date = c.datetime.slice(0, 10), t = chartT(c);
+    let d = by.get(date);
+    if (!d) { d = { date, open: +c.open, high: -Infinity, low: Infinity, tStart: t, tEnd: t, bars: [] }; by.set(date, d); }
+    d.high = Math.max(d.high, +c.high); d.low = Math.min(d.low, +c.low); d.tEnd = t; d.bars.push([t, +c.high, +c.low]);
+  }
+  days = [...by.values()].sort((a, b) => a.tStart - b.tStart).map(d => {
+    const oi = oiDays[d.date] || null;
+    const lines = (oi?.lines || []).map(l => { const hit = d.bars.find(b => b[2] <= l.price && b[1] >= l.price); return { ...l, touchT: hit ? hit[0] : null }; });
+    delete d.bars;
+    return { ...d, oi, lines };
+  });
+}
+
+// ── draw ────────────────────────────────────────────────────────────────────
+const hhmm = t => new Date(t * 1000).toISOString().slice(11, 16);
+function drawOverlay() {
+  if (!octx || !chart || !series) return;
+  const ts = chart.timeScale(), W = overlayCanvas.width / dpr, H = overlayCanvas.height / dpr;
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.clearRect(0, 0, W, H);
+  octx.font = "11px 'DM Mono', monospace"; octx.textBaseline = 'middle';
+  const p = priceFmt(_meta?.pair);
+  for (const d of days) {
+    const x1 = ts.timeToCoordinate(d.tStart), x2 = ts.timeToCoordinate(d.tEnd);
+    if (x1 == null && x2 == null) continue;
+    const xa = x1 == null ? 0 : x1, xb = x2 == null ? W : x2;
+    if (xb < 0 || xa > W) continue;
+    const wide = (xb - xa) > 70, labelX = Math.min(xb, W - 4);
+    // day separator + date
+    octx.save(); octx.strokeStyle = 'rgba(255,255,255,0.07)'; octx.beginPath(); octx.moveTo(xa, 0); octx.lineTo(xa, H); octx.stroke();
+    if (wide) { octx.fillStyle = '#6b7280'; octx.textAlign = 'left'; octx.fillText(d.date.slice(5) + (d.oi ? ` · ${d.oi.regime || ''} · ${d.oi.strongBook || ''}` : ' · no OI capture'), xa + 4, 10); }
+    octx.restore();
+    const shown = d.lines.filter(visible);
+    const used = [];
+    for (const l of shown) {
+      const y = series.priceToCoordinate(l.price); if (y == null) continue;
+      const col = (TYPES[l.type] || ['', '#aaa'])[1], hit = l.touchT != null;
+      const s = l.strength == null ? 0.6 : l.strength;
+      octx.save();
+      octx.strokeStyle = col; octx.setLineDash(dashOf(l));
+      octx.lineWidth = 0.8 + 1.6 * s; octx.globalAlpha = hit ? 0.95 : (cfg.touchOnly ? 0.95 : 0.35);
+      octx.beginPath(); octx.moveTo(xa, y); octx.lineTo(xb, y); octx.stroke();
+      if (hit) { const xt = ts.timeToCoordinate(l.touchT); if (xt != null) { octx.setLineDash([]); octx.globalAlpha = 1; octx.fillStyle = col; octx.beginPath(); octx.arc(xt, y, 2.6, 0, Math.PI * 2); octx.fill(); } }
+      if (cfg.labels && wide && used.every(u => Math.abs(u - y) > 11)) {
+        used.push(y); octx.setLineDash([]); octx.globalAlpha = hit ? 1 : 0.55; octx.fillStyle = col; octx.textAlign = 'right';
+        octx.fillText(`${l.label} ${(+l.price).toFixed(p)}`, labelX - 2, y - 6);
+      }
+      octx.restore();
+    }
+    if (cfg.hilo && Number.isFinite(d.high)) {
+      for (const [v, t] of [[d.high, 'H'], [d.low, 'L']]) {
+        const y = series.priceToCoordinate(v); if (y == null) continue;
+        octx.save(); octx.strokeStyle = '#e5e7eb'; octx.globalAlpha = 0.5; octx.lineWidth = 1; octx.setLineDash([1, 2]);
+        octx.beginPath(); octx.moveTo(xa, y); octx.lineTo(xb, y); octx.stroke(); octx.restore();
+      }
+    }
+  }
+}
+
+// hover: the nearest drawn line under the cursor on that day
+function onHover(param) {
+  const tip = $('tip');
+  if (!param?.point || param.time == null || !days.length) { tip.style.display = 'none'; return; }
+  const t = param.time, d = days.find(x => t >= x.tStart && t <= x.tEnd);
+  if (!d || !d.oi) { tip.style.display = 'none'; return; }
+  let best = null, bd = 7;
+  for (const l of d.lines) { if (!visible(l)) continue; const y = series.priceToCoordinate(l.price); if (y == null) continue; const dd = Math.abs(y - param.point.y); if (dd < bd) { bd = dd; best = l; } }
+  if (!best) { tip.style.display = 'none'; return; }
+  const p = priceFmt(_meta?.pair), col = (TYPES[best.type] || ['', '#aaa'])[1];
+  const srcLab = (SOURCES.find(s => s.id === srcOf(best)) || {}).label || best.src;
+  tip.innerHTML = `<b style="color:${col}">${best.label}</b> ${(+best.price).toFixed(p)}<br>${srcLab}${best.alsoIn?.length ? ' · also in ' + best.alsoIn.join(', ') : ''}<br>` +
+    `${best.sig >= 0 ? '+' : ''}${best.sig}σ from capture spot ${(+d.oi.spot).toFixed(p)}${best.strength != null ? ` · strength ${best.strength}` : ''}${best.tier ? ` · ${best.tier}` : ''}` +
+    `${best.chgPct != null ? ` · OI ${best.chgPct >= 0 ? '+' : ''}${best.chgPct}% d/d` : ''}${best.expect ? `<br>${best.expect}` : ''}<br>` +
+    (best.touchT != null ? `<span style="color:#46d39a">touched ${hhmm(best.touchT)} London</span>` : '<span style="color:#9ca3af">not touched this day</span>') +
+    `<br><span style="color:#6b7280">${d.date} · ${d.oi.regime || ''} · one-day move ${(+d.oi.dayMove).toFixed(p)} (${d.oi.dayMoveSource})</span>`;
+  const w = $('chartWrap').clientWidth;
+  tip.style.left = Math.min(param.point.x + 14, w - 350) + 'px'; tip.style.top = Math.max(4, param.point.y - 10) + 'px'; tip.style.display = 'block';
+}
+window.addEventListener('resize', () => { if (overlayCanvas) { sizeOverlay(); scheduleDraw(); } });
+</script>
+</body>
+</html>

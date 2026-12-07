@@ -59,6 +59,24 @@ export async function readStoreWhole(kv, { kvSafe = false } = {}) {
   return raw ? JSON.parse(raw) : null;
 }
 
+/** THE ARCHIVED CAPTURE DAYS (oi_raw_<date>: every market's raw ladder + IV boxes + capture spot/futures/basis, one key per day; R2 archive/oi_raw/<yyyy>/<date>.json
+ *  holds every day for good). The same read js/expiryTrackStore.js makes: KV first, then R2's payload. getR2JSON(key) -> doc | null. null when neither has the day. */
+export const RAW_DAY_PREFIX = 'oi_raw_';
+export async function readRawDay(kv, date, { getR2JSON = null } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) return null;
+  const p = parse(await kv.get(RAW_DAY_PREFIX + date).catch(() => null));
+  if (p && typeof p === 'object') return p;
+  if (!getR2JSON) return null;
+  const doc = await getR2JSON(`archive/oi_raw/${date.slice(0, 4)}/${date}.json`).catch(() => null);
+  return doc?.payload ?? null;
+}
+/** Every capture day KV or R2 holds, sorted. archivedDates(source) -> Set (js/dataArchive.js). */
+export async function rawDayDates(kv, { archivedDates = null } = {}) {
+  const k = (await kv.keys(RAW_DAY_PREFIX).catch(() => [])).map(x => x.slice(RAW_DAY_PREFIX.length)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const r = archivedDates ? [...(await archivedDates('oi_raw').catch(() => new Set()))] : [];
+  return [...new Set([...k, ...r])].sort();
+}
+
 /** One market's fields, copied unchanged from the store row. */
 export function marketOf(key, v) {
   return {

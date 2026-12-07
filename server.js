@@ -46324,6 +46324,48 @@ app.get('/api/expiry-track', async (req, res) => {
     res.json(await _expiryTrack().list(pair));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// OI Replay (oi-replay.html; js/oiReplay.js): every scraped OI line for one market, per archived capture day, for replaying on candles like the
+// Forecast Replay. Each day's oi_raw capture (core door js/core/oi.js readRawDay: KV, then R2) goes through the live build unchanged (buildOIEntry ->
+// hedging map -> buildOiProfile allBooks, plus the OI WALLS export's lines), the one-day move from that day's vol forecast (core door _coreVfDay).
+// GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · ?list=1: the markets and capture dates.
+// A day's answer is cached by (pair, date); the last two capture days are re-built after 30 min (the IV boxes can land after the ladder).
+const _oiReplayCache = new Map();
+app.get('/api/oi-replay', async (req, res) => {
+  try {
+    const { replayOiDay, VERSION } = await import('./js/oiReplay.js');
+    const { readRawDay, rawDayDates } = await import('./js/core/oi.js');
+    const dates = await rawDayDates(kv, { archivedDates: _archive.enabled ? src => _archive.archivedDates(src) : null });
+    if (!dates.length) return res.status(503).json({ ok: false, error: 'no archived OI capture days' });
+    const last = dates.at(-1);
+    if (String(req.query.list || '') === '1') {
+      const day = await readRawDay(kv, last, { getR2JSON: _archive.enabled ? _r2GetJSON : null });
+      return res.json({ ok: true, version: VERSION, asOf: last, first: dates[0], last, dates, pairs: Object.keys(day || {}).filter(k => day[k]?.rawOI) });
+    }
+    const pair = String(req.query.pair || 'XAU/USD');
+    const to = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to || '')) ? String(req.query.to) : last;
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from || '')) ? String(req.query.from) : to;
+    if (from > to) return res.status(400).json({ ok: false, error: 'from must be on or before to' });
+    if ((Date.parse(to) - Date.parse(from)) / 864e5 > 62) return res.status(400).json({ ok: false, error: 'at most 62 days a request' });
+    const want = dates.filter(d => d >= from && d <= to);
+    const recent = new Set(dates.slice(-2));
+    const fk = _forecastKeyForPair(pair);
+    const days = {}, errors = {};
+    for (const d of want) {
+      const ck = `${pair}|${d}`, hit = _oiReplayCache.get(ck);
+      if (hit && (!recent.has(d) || Date.now() - hit.ts < 30 * 60_000)) { days[d] = hit.v; continue; }
+      const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null });
+      const cap = all?.[pair];
+      if (!cap?.rawOI) { errors[d] = 'no capture for this market'; continue; }
+      let sigmaPct = null;
+      if (fk) try { const vf = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }); sigmaPct = vf?.instruments?.[fk]?.ladder?.sigma_daily_pct ?? null; } catch { sigmaPct = null; }
+      const v = await replayOiDay(cap, { sym: pair, sigmaPct });
+      if (v.error) { errors[d] = v.error; continue; }
+      days[d] = v;
+      _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);
+    }
+    res.json({ ok: true, version: VERSION, pair, from, to, asOf: want.at(-1) ?? last, first: dates[0], last, days, errors: Object.keys(errors).length ? errors : undefined });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // Swing Map (swing-map.html): the gold-chart picture for one instrument from measured parts only — legs and the live
 // leg (js/swingMap.js, parity with scripts/swing-leg-baserates), the validated weekly/monthly reverting range lines from
 // the live forecast, and the option zones of every expiry in the next PATH_HORIZON_DAYS (200) from the expiry tracker

@@ -256,6 +256,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `oi-today` | 1 | Options open interest today | /api/oi-today |
 | `oi-levels` | 1 | Options open-interest levels | /api/oi-levels |
 | `ohlc-range` | 1 | Daily ranges (OHLC) | /api/ohlc-range |
+| `oi-replay` | 3 | OI Replay (every OI line per archived capture day, the live Profile build on all books) | /api/oi-replay |
 | `macro-scorecard` | 2 | Macro scorecard (the fundamental pillars’ engine) | /api/macro-scorecard |
 | `fx-factors` | 3 | Factor scorecard | /api/fx-factors |
 | `tot-board` | 3 | Terms of trade | /api/tot-board |
