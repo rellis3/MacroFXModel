@@ -147,6 +147,7 @@ export const FAMILIES = [
 // Root html pages that are not in a family and not a backtest/bot/system page (pages.csv category c, d, e, f or g is excluded
 // automatically). Each needs a reason; js/infoMap.test.mjs fails when a page is in neither place.
 export const EXCLUDED_PAGES = {
+  'yield-trigonometry-paper.html': 'research paper: trigonometry on yields (yield-trigonometry-explore + bull-steepener-fx), static write-up, not a feed',
   'futures-research.html': 'research view: NQ/6E/GC line touches and races on futures (futures-line research)',
   'oi-profile-lines.html': 'research view: do the OI Profile lines hold or break (oi-profile-lines, own nightly capture vs shifted placebo lines)',
   'noise-area-fx-book.html': 'research view: the noise-area momentum FX book (study result, not an information feed)',

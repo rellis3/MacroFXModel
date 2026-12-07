@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometry on Yields: what we tested and what we found</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+        --blue:#3987e5;--orange:#d95926;--aqua:#199e70;--amber:#d29922;--red:#f85149;--green:#3fb950;--grid:#21262d;--gray:#6e7681}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:hidden}
+  body{background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  .hdr{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:15px;font-weight:700}
+  .spacer{flex:1}
+  .chip{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text2);white-space:nowrap}
+  .chip.warn{color:var(--amber);border-color:var(--amber)} .chip.info{color:var(--blue);border-color:var(--blue)}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+  .title{font-size:26px;line-height:1.25;font-weight:700;margin:6px 0 4px}
+  .byline{color:var(--text3);font-size:12.5px;margin-bottom:18px}
+  h2{font-size:18px;margin:30px 0 8px;padding-top:8px;border-top:1px solid var(--grid)}
+  h3{font-size:14.5px;margin:18px 0 6px;color:var(--text)}
+  p{color:var(--text2);margin:8px 0;max-width:78ch} p b,li b{color:var(--text)}
+  ul,ol{color:var(--text2);margin:6px 0 6px 22px;max-width:76ch} li{margin:3px 0}
+  .abstract{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px;padding:12px 16px;margin:10px 0}
+  .abstract p{margin:6px 0}
+  .fig{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:14px 0}
+  .fig .cap{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5}
+  .fig .cap b{color:var(--text2)}
+  .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} @media (max-width:760px){.shapes{grid-template-columns:repeat(2,1fr)}}
+  .shape{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center}
+  .shape .n{font-size:12.5px;font-weight:700;color:var(--text)} .shape .d{font-size:11px;color:var(--text3);line-height:1.4}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums;margin:8px 0}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+  th{color:var(--text3);font-weight:600} td:first-child,th:first-child{text-align:left}
+  .xscroll{overflow-x:auto}
+  .verdict{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:4px;border:1px solid var(--amber);color:var(--amber)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+  .btn.on{background:#22304d;color:#fff;border-color:var(--blue)}
+  svg text{font-family:inherit}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);margin-top:4px}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:var(--card2);padding:1px 5px;border-radius:4px}
+  #tip{position:fixed;pointer-events:none;background:#0b0f14;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11.5px;color:var(--text);display:none;z-index:99;max-width:280px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>📐 Trigonometry on Yields</h1>
+  <span class="chip info">research paper</span>
+  <span class="chip warn">exploration + 1 pre-registered test</span>
+  <span class="spacer"></span>
+  <a class="chip" href="research.html">Research Hub</a>
+  <a class="chip" href="evidence.html">Evidence Book</a>
+</div>
+<div id="tip"></div>
+<div class="wrap">
+
+<div class="title">Trigonometry on yields: cycles, angles and calendar waves in the US curve, and whether any of it moves FX</div>
+<div class="byline">MacroFXModel research · 7 December 2026 · Evidence Book id <code>bull-steepener-fx</code> · register rows <code>yield-trigonometry-explore</code>, <code>bull-steepener-fx</code></div>
+
+<div class="abstract">
+  <p><b>Question.</b> A member of the VIP Discord said that layer 1 of his trading system "is nearly all trigonometry on yields". We tested the four things that phrase could mean: cycles in yields, a fitted sine-wave forecast, calendar waves, and the <i>angle</i> of a yield-curve move.</p>
+  <p><b>Answer.</b> US yields contain <b>no stable cycles</b> once compared with red noise. A sine-wave forecast is <b>worse than assuming no change</b> (−4.5% at 5 days, −10.9% at 20). Calendar waves explain <b>about 0%</b>. The curve-move angle showed one promising shape, the <b>bull steepener</b> (dollar weaker afterwards), but a pre-registered test on six markets of fresh data shrank it to a third (−0.047σ, CI −0.167 to +0.065).</p>
+  <p><b>Verdict.</b> <span class="verdict">UNDERPOWERED</span> The design could only detect effects of about 0.14σ or more, and effects that large are not yet ruled out. In practice, curve shape is description, not a week-ahead FX cue.</p>
+</div>
+
+<h2>1. Where the question came from</h2>
+<p>A LinkedIn post, "the role of pi in capital markets", argued that π "runs the infrastructure" of risk: the bell curve, Black-Scholes, Fourier analysis and the trigonometry of cycles. It was shared in the VIP Discord, and Garin replied that the first layer of his system is "nearly all trigonometry on yields".</p>
+<p>The post's maths is right, but most of its conclusions are not:</p>
+<ul>
+  <li><b>The bell curve.</b> The √(2π) in the normal density only makes its area equal 1. Standard deviation and the 1.645σ multiple behind a 95% VaR don't depend on π. Real returns also have fatter tails than the bell curve allows.</li>
+  <li><b>Fourier analysis.</b> The 2π in the Fourier transform is a units choice: measure frequency in radians and it disappears.</li>
+  <li><b>"Our models for recurring market patterns are fundamentally circular".</b> This is the claim worth testing, because a spectrum of any drifting series shows "cycles" even when there are none.</li>
+</ul>
+<p>We don't know exactly what Garin means, so we tested every reading of "trigonometry on yields" that can be measured.</p>
+
+<h2>2. The shapes being tested</h2>
+<h3>2.1 The four curve-move shapes</h3>
+<p>Take the change over 5 days in the 2-year and the 10-year yield. Split it into a <b>level</b> change (the average of the two) and a <b>slope</b> change (10y minus 2y). The angle of that move, <code>atan2(slope, level)</code>, puts it into one of four shapes. That angle is the trigonometric reading of "trig on yields". Only big moves count: the move's size, √(level² + slope²), must be in the top 20% of the past year.</p>
+<div class="fig">
+  <div class="shapes" id="shapes"></div>
+  <div class="cap"><b>Figure 1. The four curve-move shapes (schematic).</b> Grey: the curve before. Blue: the curve after. The usual story attached to each is underneath. The bull steepener is the one that later looked promising: the front end falls faster than the long end, i.e. the market prices cuts.</div>
+</div>
+<div class="fig">
+  <svg id="wheel" viewBox="0 0 460 300" width="100%" style="max-width:520px;display:block;margin:0 auto" role="img" aria-label="Curve-move angle wheel"></svg>
+  <div class="cap"><b>Figure 2. The angle wheel.</b> Each day's move is a point: level change across, slope change up. Its angle picks the shape, and its distance from the centre is the move's size. Points inside the dashed circle (ordinary days) are ignored; only moves outside it are scored. Diagram, not data.</div>
+</div>
+<h3>2.2 The other three readings</h3>
+<ul>
+  <li><b>Cycles.</b> Do daily yield changes contain a repeating wave (a peak in their spectrum) that random series with the same memory don't?</li>
+  <li><b>Sine forecast.</b> Fit <code>A·sin(2πt/p) + B·cos(2πt/p)</code> to the last two years, using past data only, and project it forward. Does it beat "no change"?</li>
+  <li><b>Calendar waves.</b> Do sine and cosine terms in day of week, month and year explain yield changes beyond simple event-day markers (month-end, payroll Fridays)?</li>
+</ul>
+
+<h2>3. Data and method</h2>
+<ul>
+  <li><b>Yields:</b> FRED DGS2 and DGS10 (daily US Treasury yields), 2 Jan 1990 to 21 Aug 2026. Data after 21 Aug 2026 is held back for later testing and was not used.</li>
+  <li><b>FX:</b> the Fed's H.10 noon New York rates for six dollar pairs (EUR, JPY, GBP, AUD, CAD, CHF), combined into an equal-weight dollar basket. Moves are in units of the trailing 60-day σ × √h.</li>
+  <li><b>Timing:</b> yields are known at day t's close, so FX is measured from the noon fix on t+1. Every threshold and σ uses past data only.</li>
+  <li><b>Controls:</b> a shuffle placebo (regime labels shuffled within each year), random red-noise surrogates (AR(1), 300 per series), a random-walk forecast, and the 2-year move alone (the dollar's known driver).</li>
+  <li><b>Labels:</b> §4 is <b>exploratory</b> (not pre-registered). §5 is <b>pre-registered</b>: the plan was pushed before any outcome was computed.</li>
+</ul>
+
+<h2>4. What we found: the exploration</h2>
+<h3>4.1 Cycles: there are none beyond red noise</h3>
+<div class="fig">
+  <div class="seg" id="specSeg"></div>
+  <svg id="spec" viewBox="0 0 900 300" width="100%" role="img" aria-label="Spectrum of yield changes vs red-noise surrogates"></svg>
+  <div class="legend"><span><i style="background:var(--blue)"></i>observed ÷ average surrogate</span><span><i style="background:var(--gray)"></i>surrogates' 95th percentile, per bin</span><span><i style="background:var(--amber)"></i>global bar (95th percentile of the tallest bin)</span></div>
+  <div class="cap"><b>Figure 3. Spectrum of daily yield changes, 1990-2026, against red noise.</b> 1.0 = what a random series with the same memory gives on average. The grey line is what each bin would cross by luck 5% of the time. With 203 bins about 10 should cross, but 18 to 23 do. That is the volatility clustering in real rates, which makes real spectra spikier than the surrogates, not evidence of cycles. The proper test is the <b>amber line</b>: the height the single tallest bin reaches in 95% of random series. Only a few short-period bins (4 to 7 days) touch it in the full sample, and none in both halves (table below). The 2-year's 171-day bin (1.69) is the one long period that crosses the grey line. It stays below the amber bar and appears in neither half.</div>
+</div>
+<div class="xscroll"><table id="q2tab"></table></div>
+
+<h3>4.2 The sine forecast loses to "no change"</h3>
+<div class="fig">
+  <svg id="q3" viewBox="0 0 900 220" width="100%" role="img" aria-label="Out-of-sample R squared of sine and AR(1) forecasts"></svg>
+  <div class="cap"><b>Figure 4. Out-of-sample R² against a random walk</b> (the 2-year yield, about 1,730 forecasts at each horizon). Below zero means worse than assuming no change. The sine (orange) is fitted on two years of past data each time, with the best of eight periods chosen on that window. It fits the past and has no forecasting power, and it gets worse with horizon. A simple AR(1) (green) is about zero, as expected.</div>
+</div>
+
+<h3>4.3 Calendar waves explain nothing</h3>
+<div class="xscroll"><table id="q4tab"></table></div>
+<p>Fitted on 1990-2015 and scored on 2016-2026. Every out-of-sample R² is below 0.3%. The little there is sits on event days (payrolls for the 10-year), not on smooth calendar waves.</p>
+
+<h3>4.4 Curve-move angle: one shape held up in both halves</h3>
+<div class="fig">
+  <div class="seg" id="q1Seg"></div>
+  <svg id="q1" viewBox="0 0 900 260" width="100%" role="img" aria-label="Dollar move after each curve shape"></svg>
+  <div class="cap"><b>Figure 5. Dollar move after each curve shape, beyond what the 2-year move alone predicts</b> (5-day curve moves). Bars: mean residual in σ√h. Whiskers: 95% interval (20-day block bootstrap). Dots: 1990-2008 (hollow) and 2008-2026 (filled). Most shapes flip sign between halves. The <b>bull steepener</b> is negative in both halves at 5 days, but its interval crosses zero, and no horizon beats the shuffle placebo (closest p = 0.086).</div>
+</div>
+
+<h2>5. The confirmation test (pre-registered)</h2>
+<p>The bull steepener was the one lead, so it got its own pre-registered test on <b>data the exploration never used</b>:</p>
+<ul>
+  <li>US 1976-1989, measured against a basket of JPY, GBP and CAD</li>
+  <li>the 2-year/10-year curves of Germany, the UK (5-year/10-year), Japan, Canada and Australia, each against its own currency vs the dollar, up to 21 Aug 2026</li>
+</ul>
+<p>One cell was scored: the pooled effect against each market's own drift. To pass, the 95% interval had to be below zero with a point estimate of −0.05 or lower, both halves negative, and at least 4 of 6 markets negative.</p>
+<div class="fig">
+  <svg id="conf" viewBox="0 0 900 300" width="100%" role="img" aria-label="Bull steepener effect per market"></svg>
+  <div class="cap"><b>Figure 6. Currency move over 5 days after a big bull steepener, against that market's own drift</b> (σ√5). Whiskers: ±1.96 standard errors (markets, naive) or the 95% date-block bootstrap (pooled). Amber band: the exploration's estimate (−0.12 to −0.17). Three markets lean the expected way and three don't. The pooled effect is −0.047, a third of the exploration's.</div>
+</div>
+<div class="xscroll"><table id="conftab"></table></div>
+<ul>
+  <li><b>Gate:</b> fails (3 of 6 markets negative; the interval includes 0).</li>
+  <li><b>After the 2-year move alone:</b> −0.021. The angle adds nothing beyond the front-end move.</li>
+  <li><b>Mirror (bear flattener):</b> −0.041. Expected positive, so the sign is wrong.</li>
+  <li><b>Code checks:</b> a 5-day rise in the 2-year yield goes with a stronger currency (positive correlation) in five of the six markets. Japan is the exception, where the 2-year barely moved under zero rates. No lookahead; one cell, run once.</li>
+</ul>
+
+<h2>6. Why cycle results fool people (the traps we designed around)</h2>
+<ol>
+  <li><b>Red noise.</b> Any drifting series shows a "long cycle" in its spectrum. The null has to be random series with the same memory, not flat white noise.</li>
+  <li><b>End-point lookahead.</b> Centred smoothers, band-pass and Hilbert filters use future bars at the last point. A backtest then reads the phase with hindsight.</li>
+  <li><b>Parameter freedom.</b> A sine with free period, phase and size fits any short window. Only a frozen, walk-forward forecast is a test (Figure 4).</li>
+  <li><b>Angles are slopes.</b> The angle of one series' trend is the same information as its slope. An angle only adds something between two series, which is why the curve angle is the reading that got tested properly.</li>
+  <li><b>Winner's curse.</b> The best cell out of several looks too good. The bull steepener shrank from −0.12/−0.17 to −0.05 on fresh data, which is a typical shrinkage.</li>
+</ol>
+
+<h2>7. Conclusions</h2>
+<ul>
+  <li><b>Cycle or sine models of US yields</b> don't forecast. There is nothing stable to fit.</li>
+  <li><b>Curve shape</b> (steepener vs flattener) is a good description of what kind of rates day it was, but not a week-ahead FX direction cue. It adds nothing beyond the 2-year move, which remains the only validated yield input (the 5-day 2-year gap shock, still in the shadow).</li>
+  <li><b>For Garin:</b> if his layer 1 is a <i>regime label</i>, that's fine as context. As a timing or direction signal, the data doesn't support it. Worth asking which one he means.</li>
+  <li><b>To reopen:</b> add more markets (Switzerland, Sweden, Norway, New Zealand), or wait for the held-back data after its evaluation. Re-cutting these same six markets wouldn't count.</li>
+</ul>
+
+<h2>8. Files</h2>
+<ul>
+  <li>Agenda: <code>.claude/skills/research-director/agendas/yield-trigonometry.md</code></li>
+  <li>Exploration: <code>scripts/yield-trigonometry-explore/</code> → <code>analysis/output/yield-trigonometry-explore/RESULTS.md</code></li>
+  <li>Pre-registration: <code>forge/BULL_STEEPENER_FX_PREREG.md</code></li>
+  <li>Test: <code>scripts/bull-steepener-fx/run.py</code> → <code>analysis/output/bull-steepener-fx/RESULTS.md</code></li>
+  <li>Ledger: <code>js/deskEvidence.js</code> → <code>bull-steepener-fx</code> (underpowered)</li>
+</ul>
+</div>
+
+<script>
+const DATA = {"q1":{"k1":{"h1":{"cells":{"bear_flattener":{"n":317,"mean_usd":-0.0492,"resid_after_2y":-0.0356,"resid_ci95":[-0.12,0.0163],"resid_h1":-0.0131,"resid_h2":-0.0685},"bear_steepener":{"n":488,"mean_usd":0.0098,"resid_after_2y":0.0235,"resid_ci95":[-0.0327,0.088],"resid_h1":-0.0359,"resid_h2":0.0502},"bull_flattener":{"n":477,"mean_usd":0.034,"resid_after_2y":0.0203,"resid_ci95":[-0.0686,0.1111],"resid_h1":-0.115,"resid_h2":0.0885},"bull_steepener":{"n":320,"mean_usd":0.0038,"resid_after_2y":-0.0304,"resid_ci95":[-0.1044,0.0846],"resid_h1":-0.03,"resid_h2":-0.0313}},"max_abs_resid":0.0356,"placebo_p95":0.0861,"placebo_p":0.698,"n_big_days":1602},"h5":{"cells":{"bear_flattener":{"n":317,"mean_usd":-0.0225,"resid_after_2y":-0.043,"resid_ci95":[-0.1447,0.0353],"resid_h1":-0.0172,"resid_h2":-0.0807},"bear_steepener":{"n":488,"mean_usd":0.0795,"resid_after_2y":0.0714,"resid_ci95":[-0.0096,0.1697],"resid_h1":-0.0651,"resid_h2":0.1326},"bull_flattener":{"n":476,"mean_usd":0.0864,"resid_after_2y":0.0905,"resid_ci95":[-0.0016,0.191],"resid_h1":-0.0507,"resid_h2":0.1619},"bull_steepener":{"n":320,"mean_usd":-0.0788,"resid_after_2y":-0.0708,"resid_ci95":[-0.1832,0.0666],"resid_h1":-0.0801,"resid_h2":-0.0535}},"max_abs_resid":0.0905,"placebo_p95":0.1133,"placebo_p":0.26,"n_big_days":1601},"h10":{"cells":{"bear_flattener":{"n":317,"mean_usd":-0.0025,"resid_after_2y":-0.0327,"resid_ci95":[-0.1453,0.0748],"resid_h1":-0.08,"resid_h2":0.0362},"bear_steepener":{"n":487,"mean_usd":0.1141,"resid_after_2y":0.1016,"resid_ci95":[0.0248,0.1935],"resid_h1":0.0232,"resid_h2":0.1368},"bull_flattener":{"n":476,"mean_usd":0.0637,"resid_after_2y":0.079,"resid_ci95":[-0.0017,0.1781],"resid_h1":0.0044,"resid_h2":0.1168},"bull_steepener":{"n":320,"mean_usd":-0.0979,"resid_after_2y":-0.0732,"resid_ci95":[-0.2168,0.1129],"resid_h1":-0.1364,"resid_h2":0.0443}},"max_abs_resid":0.1016,"placebo_p95":0.1266,"placebo_p":0.306,"n_big_days":1600},"h20":{"cells":{"bear_flattener":{"n":316,"mean_usd":0.0544,"resid_after_2y":0.0026,"resid_ci95":[-0.1625,0.1739],"resid_h1":-0.136,"resid_h2":0.2062},"bear_steepener":{"n":485,"mean_usd":0.1003,"resid_after_2y":0.0806,"resid_ci95":[-0.0367,0.2038],"resid_h1":0.0009,"resid_h2":0.1166},"bull_flattener":{"n":475,"mean_usd":0.0752,"resid_after_2y":0.0877,"resid_ci95":[-0.0234,0.2085],"resid_h1":0.0172,"resid_h2":0.1235},"bull_steepener":{"n":320,"mean_usd":-0.0927,"resid_after_2y":-0.0712,"resid_ci95":[-0.2129,0.1168],"resid_h1":-0.172,"resid_h2":0.116}},"max_abs_resid":0.0877,"placebo_p95":0.1349,"placebo_p":0.652,"n_big_days":1596}},"k5":{"h1":{"cells":{"bear_flattener":{"n":296,"mean_usd":0.0455,"resid_after_2y":0.0339,"resid_ci95":[-0.0434,0.1072],"resid_h1":-0.011,"resid_h2":0.0845},"bear_steepener":{"n":522,"mean_usd":-0.0107,"resid_after_2y":-0.0055,"resid_ci95":[-0.0569,0.0577],"resid_h1":-0.0287,"resid_h2":0.0053},"bull_flattener":{"n":454,"mean_usd":-0.0195,"resid_after_2y":0.0136,"resid_ci95":[-0.0688,0.0875],"resid_h1":-0.0843,"resid_h2":0.0633},"bull_steepener":{"n":312,"mean_usd":-0.0824,"resid_after_2y":-0.0394,"resid_ci95":[-0.1273,0.0471],"resid_h1":0.0051,"resid_h2":-0.1412}},"max_abs_resid":0.0394,"placebo_p95":0.0809,"placebo_p":0.55,"n_big_days":1584},"h5":{"cells":{"bear_flattener":{"n":296,"mean_usd":0.1085,"resid_after_2y":0.0872,"resid_ci95":[-0.0089,0.214],"resid_h1":-0.03,"resid_h2":0.2196},"bear_steepener":{"n":522,"mean_usd":0.069,"resid_after_2y":0.0672,"resid_ci95":[-0.0168,0.1601],"resid_h1":0.0035,"resid_h2":0.097},"bull_flattener":{"n":454,"mean_usd":-0.0165,"resid_after_2y":0.0278,"resid_ci95":[-0.0857,0.1755],"resid_h1":-0.0259,"resid_h2":0.0552},"bull_steepener":{"n":312,"mean_usd":-0.1702,"resid_after_2y":-0.1183,"resid_ci95":[-0.2414,0.0384],"resid_h1":-0.1217,"resid_h2":-0.1104}},"max_abs_resid":0.1183,"placebo_p95":0.1281,"placebo_p":0.086,"n_big_days":1584},"h10":{"cells":{"bear_flattener":{"n":296,"mean_usd":0.1038,"resid_after_2y":0.0757,"resid_ci95":[-0.0705,0.2633],"resid_h1":-0.1408,"resid_h2":0.3202},"bear_steepener":{"n":522,"mean_usd":0.0986,"resid_after_2y":0.0806,"resid_ci95":[-0.0488,0.2006],"resid_h1":0.0689,"resid_h2":0.086},"bull_flattener":{"n":454,"mean_usd":0.0067,"resid_after_2y":0.0108,"resid_ci95":[-0.0994,0.1388],"resid_h1":-0.0471,"resid_h2":0.0402},"bull_steepener":{"n":312,"mean_usd":-0.0841,"resid_after_2y":-0.0774,"resid_ci95":[-0.2915,0.1872],"resid_h1":-0.1629,"resid_h2":0.1177}},"max_abs_resid":0.0806,"placebo_p95":0.1285,"placebo_p":0.548,"n_big_days":1584},"h20":{"cells":{"bear_flattener":{"n":295,"mean_usd":0.1145,"resid_after_2y":0.0748,"resid_ci95":[-0.1171,0.3304],"resid_h1":-0.2271,"resid_h2":0.4183},"bear_steepener":{"n":522,"mean_usd":0.0841,"resid_after_2y":0.0646,"resid_ci95":[-0.0795,0.209],"resid_h1":-0.0439,"resid_h2":0.1151},"bull_flattener":{"n":454,"mean_usd":0.0516,"resid_after_2y":0.0442,"resid_ci95":[-0.0854,0.1993],"resid_h1":-0.0142,"resid_h2":0.0739},"bull_steepener":{"n":311,"mean_usd":-0.0643,"resid_after_2y":-0.0758,"resid_ci95":[-0.2687,0.1492],"resid_h1":-0.1945,"resid_h2":0.1982}},"max_abs_resid":0.0758,"placebo_p95":0.1397,"placebo_p":0.796,"n_big_days":1582}}},"q2sum":{"d2y_full":{"n":9153,"ar1":0.007,"max_ratio":1.868,"null_p95":1.759,"p_global":0.017,"top_periods_days":[4.5,170.7,4.4],"top_ratios":[1.868,1.699,1.631]},"d2y_h1":{"n":4627,"ar1":0.054,"max_ratio":1.834,"null_p95":2.12,"p_global":0.407,"top_periods_days":[6.9,3.3,3.3],"top_ratios":[1.834,1.73,1.663]},"d2y_h2":{"n":4526,"ar1":-0.07,"max_ratio":2.235,"null_p95":2.21,"p_global":0.043,"top_periods_days":[4.3,9.1,3.4],"top_ratios":[2.235,2.18,2.174]},"d10y_full":{"n":9153,"ar1":0.02,"max_ratio":1.713,"null_p95":1.71,"p_global":0.04,"top_periods_days":[6.9,8.8,3.3],"top_ratios":[1.713,1.561,1.509]},"d10y_h1":{"n":4627,"ar1":0.048,"max_ratio":2.105,"null_p95":2.101,"p_global":0.05,"top_periods_days":[6.9,3.3,3.4],"top_ratios":[2.105,1.949,1.643]},"d10y_h2":{"n":4526,"ar1":-0.01,"max_ratio":1.913,"null_p95":2.119,"p_global":0.293,"top_periods_days":[8.8,3.0,4.8],"top_ratios":[1.913,1.854,1.763]},"dslope_full":{"n":9153,"ar1":0.011,"max_ratio":1.825,"null_p95":1.745,"p_global":0.02,"top_periods_days":[19.0,9.7,19.7],"top_ratios":[1.825,1.597,1.56]},"dslope_h1":{"n":4627,"ar1":0.065,"max_ratio":1.947,"null_p95":2.091,"p_global":0.207,"top_periods_days":[3.6,3.5,4.1],"top_ratios":[1.947,1.757,1.713]},"dslope_h2":{"n":4526,"ar1":-0.027,"max_ratio":2.077,"null_p95":2.109,"p_global":0.08,"top_periods_days":[14.2,9.8,19.0],"top_ratios":[2.077,1.994,1.899]}},"q3":{"h5":{"n_forecasts":1729,"oos_r2_sine_vs_rw":-0.045,"oos_r2_ar1_vs_rw":-0.0015},"h20":{"n_forecasts":1726,"oos_r2_sine_vs_rw":-0.1094,"oos_r2_ar1_vs_rw":-0.0012}},"q4":{"d2y":{"n_train":6503,"n_test":2650,"oos_r2_events":0.00036,"oos_r2_harmonics":0.00082,"oos_r2_both":0.00034},"d10y":{"n_train":6503,"n_test":2650,"oos_r2_events":0.00246,"oos_r2_harmonics":0.00071,"oos_r2_both":0.00076}},"spec":{"d2y":{"period":[256.0,170.67,128.0,102.4,85.33,73.14,64.0,56.89,51.2,46.55,42.67,39.38,36.57,34.13,32.0,30.12,28.44,26.95,25.6,24.38,23.27,22.26,21.33,20.48,19.69,18.96,18.29,17.66,17.07,16.52,16.0,15.52,15.06,14.63,14.22,13.84,13.47,13.13,12.8,12.49,12.19,11.91,11.64,11.38,11.13,10.89,10.67,10.45,10.24,10.04,9.85,9.66,9.48,9.31,9.14,8.98,8.83,8.68,8.53,8.39,8.26,8.13,8.0,7.88,7.76,7.64,7.53,7.42,7.31,7.21,7.11,7.01,6.92,6.83,6.74,6.65,6.56,6.48,6.4,6.32,6.24,6.17,6.1,6.02,5.95,5.89,5.82,5.75,5.69,5.63,5.57,5.51,5.45,5.39,5.33,5.28,5.22,5.17,5.12,5.07,5.02,4.97,4.92,4.88,4.83,4.79,4.74,4.7,4.65,4.61,4.57,4.53,4.49,4.45,4.41,4.38,4.34,4.3,4.27,4.23,4.2,4.16,4.13,4.1,4.06,4.03,4.0,3.97,3.94,3.91,3.88,3.85,3.82,3.79,3.76,3.74,3.71,3.68,3.66,3.63,3.61,3.58,3.56,3.53,3.51,3.48,3.46,3.44,3.41,3.39,3.37,3.35,3.32,3.3,3.28,3.26,3.24,3.22,3.2,3.18,3.16,3.14,3.12,3.1,3.08,3.07,3.05,3.03,3.01,2.99,2.98,2.96,2.94,2.93,2.91,2.89,2.88,2.86,2.84,2.83,2.81,2.8,2.78,2.77,2.75,2.74,2.72,2.71,2.69,2.68,2.67,2.65,2.64,2.63,2.61,2.6,2.59,2.57,2.56,2.55,2.53,2.52,2.51],"ratio":[1.395,1.693,0.862,0.786,0.943,0.901,0.861,0.654,0.454,0.701,0.619,0.645,0.966,0.919,0.86,0.648,0.517,0.548,0.74,0.532,0.668,0.775,1.0,1.137,1.06,0.805,0.638,0.948,0.697,0.992,1.442,0.926,0.704,0.856,0.95,0.991,0.945,0.796,0.91,1.016,0.98,0.835,0.952,0.655,0.545,0.852,0.906,1.24,0.99,1.105,0.865,0.895,0.95,1.033,1.602,1.512,1.263,1.049,0.824,0.989,1.179,1.035,0.92,1.187,1.147,1.102,1.09,0.993,1.244,0.828,1.144,1.215,1.505,1.092,1.17,0.972,0.707,1.334,1.705,1.064,0.823,0.627,0.637,0.696,1.22,1.354,1.201,0.908,0.666,0.804,0.804,0.642,0.725,0.718,1.364,1.12,1.111,0.812,0.874,0.669,0.645,0.847,0.933,0.992,0.858,1.536,1.416,1.023,1.158,0.92,1.131,0.954,0.967,1.827,1.631,0.908,0.795,0.948,1.205,1.005,0.74,1.033,1.034,0.999,1.259,0.784,0.946,1.372,0.992,0.852,0.834,0.753,0.967,1.294,1.094,0.74,0.926,1.248,1.1,1.061,0.659,0.612,0.802,0.882,1.103,0.946,0.951,1.261,1.346,1.341,1.364,1.418,1.657,1.294,1.209,1.484,1.416,1.294,0.946,0.681,0.856,1.122,0.885,0.965,1.098,0.958,0.914,1.164,0.972,0.664,0.922,1.066,1.016,0.717,0.922,0.887,0.979,1.125,0.831,0.993,0.993,0.73,0.7,0.832,0.782,0.97,1.023,0.857,0.731,0.921,1.04,0.761,0.797,1.148,0.972,0.94,1.059,1.326,1.214,0.972,0.713,0.876,0.609],"p95":[1.309,1.314,1.34,1.325,1.311,1.325,1.331,1.34,1.317,1.303,1.291,1.306,1.336,1.273,1.319,1.297,1.345,1.314,1.292,1.312,1.32,1.286,1.276,1.32,1.3,1.273,1.307,1.28,1.295,1.295,1.317,1.288,1.299,1.317,1.29,1.268,1.329,1.33,1.289,1.299,1.337,1.303,1.304,1.307,1.345,1.319,1.315,1.307,1.285,1.283,1.318,1.307,1.286,1.315,1.309,1.306,1.329,1.331,1.327,1.292,1.287,1.335,1.313,1.303,1.281,1.303,1.305,1.319,1.333,1.304,1.315,1.303,1.284,1.283,1.256,1.32,1.292,1.288,1.303,1.312,1.281,1.281,1.29,1.273,1.311,1.32,1.329,1.285,1.286,1.273,1.299,1.289,1.301,1.267,1.336,1.344,1.293,1.353,1.33,1.321,1.309,1.284,1.351,1.31,1.296,1.324,1.309,1.343,1.295,1.327,1.298,1.306,1.312,1.32,1.313,1.289,1.303,1.332,1.314,1.273,1.279,1.286,1.28,1.291,1.322,1.3,1.333,1.274,1.315,1.308,1.285,1.285,1.329,1.335,1.356,1.304,1.293,1.311,1.304,1.276,1.331,1.265,1.278,1.29,1.305,1.336,1.317,1.307,1.29,1.279,1.314,1.295,1.314,1.316,1.285,1.307,1.276,1.277,1.307,1.284,1.328,1.297,1.276,1.298,1.3,1.29,1.26,1.329,1.337,1.28,1.301,1.284,1.263,1.294,1.285,1.276,1.299,1.33,1.277,1.288,1.325,1.32,1.32,1.319,1.28,1.326,1.283,1.288,1.264,1.301,1.33,1.318,1.284,1.319,1.326,1.3,1.278,1.352,1.328,1.271,1.276,1.306,1.304]},"d10y":{"period":[256.0,170.67,128.0,102.4,85.33,73.14,64.0,56.89,51.2,46.55,42.67,39.38,36.57,34.13,32.0,30.12,28.44,26.95,25.6,24.38,23.27,22.26,21.33,20.48,19.69,18.96,18.29,17.66,17.07,16.52,16.0,15.52,15.06,14.63,14.22,13.84,13.47,13.13,12.8,12.49,12.19,11.91,11.64,11.38,11.13,10.89,10.67,10.45,10.24,10.04,9.85,9.66,9.48,9.31,9.14,8.98,8.83,8.68,8.53,8.39,8.26,8.13,8.0,7.88,7.76,7.64,7.53,7.42,7.31,7.21,7.11,7.01,6.92,6.83,6.74,6.65,6.56,6.48,6.4,6.32,6.24,6.17,6.1,6.02,5.95,5.89,5.82,5.75,5.69,5.63,5.57,5.51,5.45,5.39,5.33,5.28,5.22,5.17,5.12,5.07,5.02,4.97,4.92,4.88,4.83,4.79,4.74,4.7,4.65,4.61,4.57,4.53,4.49,4.45,4.41,4.38,4.34,4.3,4.27,4.23,4.2,4.16,4.13,4.1,4.06,4.03,4.0,3.97,3.94,3.91,3.88,3.85,3.82,3.79,3.76,3.74,3.71,3.68,3.66,3.63,3.61,3.58,3.56,3.53,3.51,3.48,3.46,3.44,3.41,3.39,3.37,3.35,3.32,3.3,3.28,3.26,3.24,3.22,3.2,3.18,3.16,3.14,3.12,3.1,3.08,3.07,3.05,3.03,3.01,2.99,2.98,2.96,2.94,2.93,2.91,2.89,2.88,2.86,2.84,2.83,2.81,2.8,2.78,2.77,2.75,2.74,2.72,2.71,2.69,2.68,2.67,2.65,2.64,2.63,2.61,2.6,2.59,2.57,2.56,2.55,2.53,2.52,2.51],"ratio":[1.221,1.231,0.903,0.998,1.07,1.188,1.089,0.918,0.493,0.811,0.745,0.638,0.958,0.917,0.786,0.663,0.509,0.62,0.761,0.658,0.611,0.67,0.752,0.804,1.023,1.001,0.734,0.874,0.835,1.1,1.251,0.896,0.908,1.28,1.1,1.138,1.157,0.8,1.155,1.174,1.135,0.978,1.006,0.59,0.53,0.818,0.96,1.349,1.184,1.157,1.18,1.068,0.877,0.964,1.359,1.296,1.576,1.357,0.921,1.042,1.03,0.925,1.14,1.098,1.097,1.246,1.092,0.897,0.903,0.66,0.6,0.956,1.731,1.224,1.217,0.947,0.667,1.113,1.299,0.918,0.818,0.87,0.897,0.834,1.456,1.37,1.01,0.913,0.875,0.988,1.211,0.99,0.862,0.754,1.227,1.341,1.206,1.027,0.97,0.759,0.919,1.08,1.122,0.863,0.914,1.425,1.152,0.998,1.32,0.86,0.949,0.894,0.796,1.437,1.391,1.095,0.923,0.819,0.882,0.816,0.674,1.074,1.041,1.11,1.391,0.958,0.853,1.021,0.887,0.907,1.117,0.94,0.973,1.255,1.129,0.848,1.125,1.226,0.91,0.849,0.778,0.828,0.738,0.997,1.18,0.923,1.037,1.541,1.289,1.29,1.53,1.639,1.643,1.257,1.063,1.173,1.323,1.029,0.982,0.981,0.957,0.885,0.764,0.946,1.118,1.249,1.233,1.307,1.083,0.994,0.95,1.172,1.171,0.891,0.933,1.006,1.019,1.027,0.93,1.11,1.013,0.925,1.025,0.874,0.961,1.064,0.899,0.912,1.05,1.097,0.797,0.776,0.776,1.06,1.005,0.945,0.827,0.874,1.063,1.043,0.926,0.798,0.956],"p95":[1.336,1.321,1.314,1.283,1.275,1.268,1.329,1.312,1.302,1.285,1.254,1.275,1.301,1.309,1.31,1.299,1.325,1.329,1.303,1.317,1.31,1.334,1.287,1.343,1.288,1.308,1.286,1.305,1.292,1.312,1.279,1.275,1.298,1.306,1.302,1.299,1.274,1.296,1.28,1.317,1.324,1.321,1.299,1.283,1.353,1.3,1.293,1.285,1.332,1.29,1.316,1.335,1.33,1.28,1.255,1.335,1.302,1.299,1.287,1.279,1.26,1.288,1.309,1.306,1.315,1.335,1.325,1.321,1.317,1.286,1.239,1.346,1.322,1.327,1.312,1.283,1.3,1.28,1.299,1.254,1.322,1.315,1.343,1.281,1.294,1.31,1.295,1.293,1.302,1.292,1.288,1.336,1.368,1.332,1.284,1.278,1.288,1.311,1.304,1.26,1.275,1.321,1.309,1.286,1.342,1.316,1.299,1.323,1.328,1.288,1.317,1.344,1.31,1.295,1.332,1.292,1.286,1.327,1.339,1.332,1.304,1.304,1.309,1.307,1.303,1.316,1.305,1.318,1.304,1.282,1.305,1.306,1.302,1.336,1.328,1.311,1.321,1.309,1.295,1.273,1.306,1.283,1.341,1.313,1.267,1.296,1.332,1.283,1.285,1.297,1.296,1.301,1.281,1.261,1.291,1.297,1.309,1.342,1.294,1.305,1.276,1.312,1.301,1.303,1.284,1.26,1.281,1.319,1.29,1.329,1.31,1.291,1.284,1.262,1.3,1.328,1.315,1.3,1.31,1.32,1.336,1.321,1.338,1.265,1.273,1.354,1.318,1.322,1.305,1.339,1.326,1.317,1.301,1.316,1.275,1.3,1.318,1.288,1.272,1.316,1.305,1.309,1.299]},"dslope":{"period":[256.0,170.67,128.0,102.4,85.33,73.14,64.0,56.89,51.2,46.55,42.67,39.38,36.57,34.13,32.0,30.12,28.44,26.95,25.6,24.38,23.27,22.26,21.33,20.48,19.69,18.96,18.29,17.66,17.07,16.52,16.0,15.52,15.06,14.63,14.22,13.84,13.47,13.13,12.8,12.49,12.19,11.91,11.64,11.38,11.13,10.89,10.67,10.45,10.24,10.04,9.85,9.66,9.48,9.31,9.14,8.98,8.83,8.68,8.53,8.39,8.26,8.13,8.0,7.88,7.76,7.64,7.53,7.42,7.31,7.21,7.11,7.01,6.92,6.83,6.74,6.65,6.56,6.48,6.4,6.32,6.24,6.17,6.1,6.02,5.95,5.89,5.82,5.75,5.69,5.63,5.57,5.51,5.45,5.39,5.33,5.28,5.22,5.17,5.12,5.07,5.02,4.97,4.92,4.88,4.83,4.79,4.74,4.7,4.65,4.61,4.57,4.53,4.49,4.45,4.41,4.38,4.34,4.3,4.27,4.23,4.2,4.16,4.13,4.1,4.06,4.03,4.0,3.97,3.94,3.91,3.88,3.85,3.82,3.79,3.76,3.74,3.71,3.68,3.66,3.63,3.61,3.58,3.56,3.53,3.51,3.48,3.46,3.44,3.41,3.39,3.37,3.35,3.32,3.3,3.28,3.26,3.24,3.22,3.2,3.18,3.16,3.14,3.12,3.1,3.08,3.07,3.05,3.03,3.01,2.99,2.98,2.96,2.94,2.93,2.91,2.89,2.88,2.86,2.84,2.83,2.81,2.8,2.78,2.77,2.75,2.74,2.72,2.71,2.69,2.68,2.67,2.65,2.64,2.63,2.61,2.6,2.59,2.57,2.56,2.55,2.53,2.52,2.51],"ratio":[0.701,1.118,0.967,0.855,0.987,1.073,1.382,1.182,0.622,0.529,0.539,0.435,0.815,1.045,0.811,0.731,0.723,0.618,0.583,0.601,0.496,0.427,0.78,1.029,1.6,1.823,1.187,1.177,0.797,0.974,0.788,0.996,1.078,1.191,1.508,1.255,0.915,0.687,1.066,0.995,1.067,0.691,0.732,0.688,0.572,0.922,1.086,1.268,1.445,1.217,1.533,1.559,1.462,1.611,1.253,1.023,1.028,1.066,0.952,0.736,0.852,1.275,1.416,1.145,1.203,1.23,1.277,0.856,1.143,1.306,1.523,1.493,0.959,0.901,0.895,0.915,0.553,0.805,1.05,0.862,1.004,1.092,1.148,1.143,1.22,0.996,0.964,0.759,0.86,0.804,1.143,1.341,1.038,0.832,1.386,1.222,1.046,0.953,1.072,1.004,0.923,1.042,1.019,1.323,0.964,0.819,0.829,0.876,1.196,1.062,1.233,1.145,0.849,0.886,0.738,0.749,0.577,0.644,0.762,0.975,0.996,0.702,0.651,0.976,1.523,1.428,1.046,0.793,0.558,0.71,1.166,1.199,1.045,1.05,1.135,1.07,1.041,0.947,0.76,0.878,0.803,1.038,1.12,1.306,1.114,0.818,0.904,1.303,1.114,1.184,1.251,0.877,1.058,1.325,1.177,0.859,0.958,1.051,0.9,0.848,0.956,0.96,1.141,1.308,1.404,1.257,1.208,1.13,1.134,0.972,0.894,1.201,1.382,1.195,1.214,1.133,0.916,0.58,0.6,0.815,0.778,0.857,0.865,0.784,1.131,1.15,1.034,0.989,1.015,1.088,0.787,0.773,1.177,1.162,0.869,0.824,0.745,1.073,0.933,0.901,0.759,0.676,1.116],"p95":[1.314,1.32,1.316,1.304,1.294,1.296,1.297,1.304,1.343,1.304,1.316,1.33,1.304,1.273,1.308,1.319,1.301,1.288,1.304,1.333,1.325,1.348,1.319,1.309,1.331,1.377,1.319,1.275,1.278,1.282,1.292,1.278,1.312,1.305,1.278,1.302,1.317,1.307,1.279,1.293,1.284,1.341,1.326,1.336,1.35,1.282,1.32,1.31,1.33,1.283,1.315,1.263,1.296,1.338,1.298,1.268,1.275,1.293,1.269,1.31,1.281,1.295,1.302,1.323,1.358,1.312,1.299,1.284,1.293,1.313,1.313,1.267,1.29,1.262,1.289,1.286,1.291,1.332,1.322,1.292,1.27,1.337,1.322,1.261,1.322,1.323,1.301,1.282,1.314,1.265,1.273,1.316,1.292,1.288,1.282,1.33,1.32,1.287,1.255,1.279,1.283,1.303,1.318,1.29,1.282,1.301,1.283,1.348,1.295,1.296,1.288,1.263,1.294,1.282,1.342,1.275,1.312,1.293,1.28,1.291,1.288,1.296,1.311,1.268,1.256,1.336,1.321,1.3,1.328,1.34,1.306,1.305,1.303,1.312,1.308,1.287,1.341,1.32,1.295,1.312,1.343,1.334,1.269,1.285,1.307,1.329,1.304,1.287,1.34,1.34,1.31,1.292,1.297,1.299,1.31,1.325,1.298,1.303,1.302,1.308,1.264,1.25,1.292,1.318,1.314,1.307,1.312,1.316,1.308,1.296,1.29,1.282,1.302,1.321,1.315,1.326,1.344,1.316,1.354,1.33,1.302,1.274,1.313,1.311,1.311,1.299,1.307,1.323,1.304,1.317,1.324,1.289,1.277,1.279,1.325,1.263,1.289,1.299,1.306,1.287,1.283,1.323,1.31]}},"conf":{"primary":{"n":579,"pooled_eff":-0.0469,"ci95":[-0.1668,0.0645],"t_boot":-0.81,"half1":-0.0114,"half2":-0.082,"split_date":"2007-11-21","markets_negative":3,"gate_pass":false,"per_market":{"US":{"n":76,"mean_eff":-0.0642,"raw_mean":-0.0782,"ctrl_mean":-0.0141,"eff_after_2y":0.088,"se_naive":0.1027},"DE":{"n":120,"mean_eff":0.0416,"raw_mean":0.06,"ctrl_mean":0.0184,"eff_after_2y":0.0534,"se_naive":0.1086},"GB":{"n":147,"mean_eff":-0.1077,"raw_mean":-0.0976,"ctrl_mean":0.0102,"eff_after_2y":-0.0418,"se_naive":0.096},"JP":{"n":99,"mean_eff":0.0593,"raw_mean":0.0464,"ctrl_mean":-0.0129,"eff_after_2y":0.0159,"se_naive":0.1115},"CA":{"n":106,"mean_eff":-0.2164,"raw_mean":-0.1962,"ctrl_mean":0.0202,"eff_after_2y":-0.2042,"se_naive":0.137},"AU":{"n":31,"mean_eff":0.1821,"raw_mean":0.129,"ctrl_mean":-0.0531,"eff_after_2y":0.039,"se_naive":0.3387}}},"controlled_2y":{"n":579,"pooled":-0.0206,"ci95":[-0.1314,0.0916]},"mirror":{"n":621,"pooled_eff":-0.0406,"ci95":[-0.1399,0.0596],"per_market":{"US":0.0862,"DE":-0.0947,"GB":-0.1771,"JP":0.1517,"CA":-0.0763,"AU":0.0185}},"bh":{"US":{"p":0.5319,"survives":false},"DE":{"p":0.7017,"survives":false},"GB":{"p":0.2619,"survives":false},"JP":{"p":0.5948,"survives":false},"CA":{"p":0.1142,"survives":false},"AU":{"p":0.5908,"survives":false}}}};
+
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var C = { blue: '#3987e5', orange: '#d95926', aqua: '#199e70', gray: '#6e7681', grid: '#21262d', text2: '#9da7b3', text3: '#6e7681', text: '#e6edf3', amber: '#d29922' };
+  var tip = document.getElementById('tip');
+  function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function txt(p, x, y, s, a) { var t = el('text', Object.assign({ x: x, y: y, fill: C.text3, 'font-size': 11 }, a || {}), p); t.textContent = s; return t; }
+  function hover(node, html) {
+    node.addEventListener('mousemove', function (ev) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = Math.min(ev.clientX + 12, innerWidth - 290) + 'px'; tip.style.top = (ev.clientY + 12) + 'px'; });
+    node.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  }
+  function f3(v) { return (v >= 0 ? '+' : '') + v.toFixed(3); }
+
+  // ── Figure 1: shapes ──
+  var SH = [
+    ['Bear steepener', 0.6, 1.3, 'Both up, long end more: growth / term premium repricing'],
+    ['Bear flattener', 1.3, 0.5, 'Both up, front end more: hikes priced'],
+    ['Bull steepener', -1.3, -0.5, 'Both down, front end more: cuts priced'],
+    ['Bull flattener', -0.5, -1.2, 'Both down, long end more: growth fears, flight to duration']];
+  var box = document.getElementById('shapes');
+  SH.forEach(function (s) {
+    var d = document.createElement('div'); d.className = 'shape';
+    var sv = el('svg', { viewBox: '0 0 160 100', width: '100%' }, d);
+    var y0 = [62, 42], y1 = [62 - s[1] * 14, 42 - s[2] * 14];
+    el('line', { x1: 20, y1: 90, x2: 145, y2: 90, stroke: C.grid }, sv);
+    txt(sv, 30, 99, '2y', { 'font-size': 9 }); txt(sv, 128, 99, '10y', { 'font-size': 9 });
+    el('path', { d: 'M35 ' + y0[0] + ' Q 85 ' + (y0[0] + y0[1]) / 2 + ' 135 ' + y0[1], stroke: C.gray, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '4 3' }, sv);
+    el('path', { d: 'M35 ' + y1[0] + ' Q 85 ' + (y1[0] + y1[1]) / 2 + ' 135 ' + y1[1], stroke: C.blue, 'stroke-width': 2.5, fill: 'none' }, sv);
+    [[35, y0[0], C.gray], [135, y0[1], C.gray], [35, y1[0], C.blue], [135, y1[1], C.blue]].forEach(function (p) { el('circle', { cx: p[0], cy: p[1], r: 3.5, fill: p[2] }, sv); });
+    el('line', { x1: 35, y1: y0[0], x2: 35, y2: y1[0], stroke: C.text3, 'stroke-width': 1, 'marker-end': '' }, sv);
+    el('line', { x1: 135, y1: y0[1], x2: 135, y2: y1[1], stroke: C.text3, 'stroke-width': 1 }, sv);
+    var n = document.createElement('div'); n.className = 'n'; n.textContent = s[0]; d.appendChild(n);
+    var t = document.createElement('div'); t.className = 'd'; t.textContent = s[3]; d.appendChild(t);
+    box.appendChild(d);
+  });
+
+  // ── Figure 2: angle wheel ──
+  (function () {
+    var s = document.getElementById('wheel'), cx = 230, cy = 150, R = 115, r0 = 55;
+    el('line', { x1: cx - R - 20, y1: cy, x2: cx + R + 20, y2: cy, stroke: C.gray }, s);
+    el('line', { x1: cx, y1: cy - R - 15, x2: cx, y2: cy + R + 15, stroke: C.gray }, s);
+    txt(s, cx + R + 22, cy + 4, 'level ↑', {}); txt(s, cx - R - 70, cy + 4, 'level ↓', {});
+    txt(s, cx + 6, cy - R - 4, 'slope ↑ (steeper)', {}); txt(s, cx + 6, cy + R + 14, 'slope ↓ (flatter)', {});
+    el('circle', { cx: cx, cy: cy, r: r0, fill: 'none', stroke: C.text3, 'stroke-dasharray': '4 4' }, s);
+    el('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: C.grid }, s);
+    var lab = [['bear steepener', 1, -1], ['bear flattener', 1, 1], ['bull steepener', -1, -1], ['bull flattener', -1, 1]];
+    lab.forEach(function (l) { txt(s, cx + l[1] * 85 - (l[1] < 0 ? 80 : 0), cy + l[2] * 85, l[0], { fill: l[0] === 'bull steepener' ? C.orange : C.text2, 'font-size': 12, 'font-weight': l[0] === 'bull steepener' ? 700 : 400 }); });
+    var a = 155 * Math.PI / 180, px = cx + 95 * Math.cos(a), py = cy - 95 * Math.sin(a);
+    el('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: C.orange, 'stroke-width': 2 }, s);
+    el('circle', { cx: px, cy: py, r: 5, fill: C.orange, stroke: '#161b22', 'stroke-width': 2 }, s);
+    el('path', { d: 'M' + (cx + 25) + ' ' + cy + ' A25 25 0 0 0 ' + (cx + 25 * Math.cos(a)) + ' ' + (cy - 25 * Math.sin(a)), fill: 'none', stroke: C.orange }, s);
+    txt(s, cx + 22, cy - 26, 'θ = atan2(slope, level)', { fill: C.text, 'font-size': 11.5 });
+    txt(s, cx - r0 + 8, cy + r0 - 8, 'ignored', { 'font-size': 10 });
+  })();
+
+  // ── Figure 3: spectrum ──
+  var specName = 'd2y';
+  var specLabels = { d2y: '2-year', d10y: '10-year', dslope: '10y − 2y slope' };
+  function drawSpec() {
+    var s = document.getElementById('spec'); s.innerHTML = '';
+    var d = DATA.spec[specName], W = 900, H = 300, L = 46, Rr = 14, T = 12, B = 34;
+    var lx = function (p) { return L + (Math.log(260) - Math.log(p)) / (Math.log(260) - Math.log(2.5)) * (W - L - Rr); };
+    var ymax = 2.4, ymin = 0.4, ly = function (v) { return T + (ymax - v) / (ymax - ymin) * (H - T - B); };
+    [0.5, 1, 1.5, 2].forEach(function (v) { el('line', { x1: L, x2: W - Rr, y1: ly(v), y2: ly(v), stroke: C.grid }, s); txt(s, L - 8, ly(v) + 4, v.toFixed(1), { 'text-anchor': 'end' }); });
+    [250, 126, 63, 21, 10, 5, 2.5].forEach(function (p) { txt(s, lx(p), H - 14, String(p), { 'text-anchor': 'middle' }); });
+    txt(s, (W) / 2, H - 1, 'period (trading days), long → short', { 'text-anchor': 'middle' });
+    function path(arr, col, w, dash) { var p = ''; d.period.forEach(function (per, i) { p += (i ? 'L' : 'M') + lx(per).toFixed(1) + ' ' + ly(Math.min(ymax, arr[i])).toFixed(1); }); el('path', { d: p, stroke: col, 'stroke-width': w, fill: 'none', 'stroke-dasharray': dash || '' }, s); }
+    path(d.p95, C.gray, 1.5, '5 4'); path(d.ratio, C.blue, 2);
+    var gb = DATA.q2sum[specName + '_full'].null_p95; el('line', { x1: L, x2: W - Rr, y1: ly(gb), y2: ly(gb), stroke: C.amber, 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }, s); txt(s, W - Rr, ly(gb) - 5, 'global bar ' + gb.toFixed(2), { 'text-anchor': 'end', fill: C.amber, 'font-size': 10.5 });
+    el('line', { x1: L, x2: W - Rr, y1: ly(1), y2: ly(1), stroke: C.text3, 'stroke-width': 1 }, s);
+    d.period.forEach(function (per, i) {
+      var hit = el('rect', { x: lx(per) - 3, y: T, width: 6, height: H - T - B, fill: 'transparent' }, s);
+      hover(hit, '<b>' + specLabels[specName] + '</b><br>period ' + per.toFixed(1) + ' days<br>observed ÷ surrogate ' + d.ratio[i].toFixed(2) + '<br>surrogate p95 ' + d.p95[i].toFixed(2) + (d.ratio[i] > d.p95[i] ? '<br><span style="color:#d29922">above p95 in this bin</span>' : ''));
+      if (d.ratio[i] > d.p95[i]) el('circle', { cx: lx(per), cy: ly(Math.min(ymax, d.ratio[i])), r: 4, fill: C.blue, stroke: '#161b22', 'stroke-width': 2 }, s);
+    });
+  }
+  var seg = document.getElementById('specSeg');
+  Object.keys(specLabels).forEach(function (k) { var b = document.createElement('button'); b.className = 'btn' + (k === specName ? ' on' : ''); b.textContent = specLabels[k]; b.onclick = function () { specName = k; [].forEach.call(seg.children, function (c) { c.classList.remove('on'); }); b.classList.add('on'); drawSpec(); }; seg.appendChild(b); });
+  drawSpec();
+  // Q2 table
+  (function () {
+    var t = document.getElementById('q2tab'), h = '<tr><th>series</th><th>sample</th><th>global p (max over bins)</th><th>strongest periods (days)</th></tr>';
+    ['d2y', 'd10y', 'dslope'].forEach(function (k) { ['full', 'h1', 'h2'].forEach(function (w) { var r = DATA.q2sum[k + '_' + w]; h += '<tr><td>' + specLabels[k] + '</td><td>' + ({ full: '1990-2026', h1: '1990-2008', h2: '2008-2026' })[w] + '</td><td>' + r.p_global.toFixed(3) + '</td><td>' + r.top_periods_days.join(', ') + '</td></tr>'; }); });
+    t.innerHTML = h;
+  })();
+
+  // ── Figure 4: Q3 ──
+  (function () {
+    var s = document.getElementById('q3'), W = 900, L = 150, Rr = 60, rows = [['5 days', 'h5'], ['20 days', 'h20']];
+    var x = function (v) { return L + (v + 0.12) / 0.14 * (W - L - Rr); };
+    [-0.10, -0.05, 0, 0.02].forEach(function (v) { el('line', { x1: x(v), x2: x(v), y1: 8, y2: 190, stroke: v === 0 ? C.text3 : C.grid }, s); txt(s, x(v), 208, (v * 100).toFixed(0) + '%', { 'text-anchor': 'middle' }); });
+    rows.forEach(function (r, i) {
+      var y0 = 20 + i * 90, d = DATA.q3[r[1]];
+      txt(s, 10, y0 + 30, r[0] + ' ahead', { fill: C.text2, 'font-size': 12.5 });
+      [['sine', d.oos_r2_sine_vs_rw, C.orange], ['AR(1)', d.oos_r2_ar1_vs_rw, C.aqua]].forEach(function (b, j) {
+        var y = y0 + j * 30, v = b[1], x0 = x(0), x1 = x(v);
+        var rect = el('rect', { x: Math.min(x0, x1), y: y + 4, width: Math.max(2, Math.abs(x1 - x0)), height: 20, rx: 4, fill: b[2] }, s);
+        hover(rect, '<b>' + b[0] + ', ' + r[0] + '</b><br>OOS R² vs random walk ' + (v * 100).toFixed(2) + '%<br>' + d.n_forecasts + ' forecasts');
+        txt(s, Math.min(x0, x1) - 6, y + 18, b[0] + ' ' + (v * 100).toFixed(1) + '%', { 'text-anchor': 'end', fill: C.text2 });
+      });
+    });
+  })();
+
+  // Q4 table
+  (function () {
+    var t = document.getElementById('q4tab'), h = '<tr><th>yield change</th><th>event markers only</th><th>calendar waves only</th><th>both</th><th>test days</th></tr>';
+    [['d2y', '2-year'], ['d10y', '10-year']].forEach(function (k) { var r = DATA.q4[k[0]]; h += '<tr><td>' + k[1] + '</td><td>' + (r.oos_r2_events * 100).toFixed(2) + '%</td><td>' + (r.oos_r2_harmonics * 100).toFixed(2) + '%</td><td>' + (r.oos_r2_both * 100).toFixed(2) + '%</td><td>' + r.n_test + '</td></tr>'; });
+    t.innerHTML = h;
+  })();
+
+  // ── Figure 5: Q1 ──
+  var q1h = 'h5';
+  var REG = [['bear_steepener', 'Bear steepener'], ['bear_flattener', 'Bear flattener'], ['bull_steepener', 'Bull steepener'], ['bull_flattener', 'Bull flattener']];
+  function drawQ1() {
+    var s = document.getElementById('q1'); s.innerHTML = '';
+    var o = DATA.q1.k5[q1h], W = 900, L = 60, T = 14, B = 40, H = 260;
+    var vmin = -0.35, vmax = 0.45, y = function (v) { return T + (vmax - v) / (vmax - vmin) * (H - T - B); };
+    [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4].forEach(function (v) { el('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: v === 0 ? C.text3 : C.grid }, s); txt(s, L - 8, y(v) + 4, v.toFixed(1), { 'text-anchor': 'end' }); });
+    var bw = (W - L - 20) / 4;
+    REG.forEach(function (r, i) {
+      var c = o.cells[r[0]], cx = L + bw * i + bw / 2, col = r[0] === 'bull_steepener' ? C.orange : C.blue;
+      var y0 = y(0), y1 = y(c.resid_after_2y);
+      var rect = el('rect', { x: cx - 26, y: Math.min(y0, y1), width: 52, height: Math.max(2, Math.abs(y1 - y0)), rx: 4, fill: col, opacity: 0.9 }, s);
+      el('line', { x1: cx, x2: cx, y1: y(c.resid_ci95[0]), y2: y(c.resid_ci95[1]), stroke: C.text, 'stroke-width': 1.5 }, s);
+      [c.resid_ci95[0], c.resid_ci95[1]].forEach(function (v) { el('line', { x1: cx - 6, x2: cx + 6, y1: y(v), y2: y(v), stroke: C.text, 'stroke-width': 1.5 }, s); });
+      el('circle', { cx: cx + 40, cy: y(c.resid_h1), r: 4.5, fill: '#161b22', stroke: C.text2, 'stroke-width': 2 }, s);
+      el('circle', { cx: cx + 52, cy: y(c.resid_h2), r: 4.5, fill: C.text2, stroke: '#161b22', 'stroke-width': 2 }, s);
+      txt(s, cx, H - 20, r[1], { 'text-anchor': 'middle', fill: r[0] === 'bull_steepener' ? C.text : C.text2, 'font-size': 12 });
+      txt(s, cx, H - 6, 'n ' + c.n, { 'text-anchor': 'middle' });
+      var hit = el('rect', { x: cx - bw / 2, y: T, width: bw, height: H - T - B, fill: 'transparent' }, s);
+      hover(hit, '<b>' + r[1] + '</b> (5-day move, ' + q1h.slice(1) + '-day outcome)<br>raw USD ' + f3(c.mean_usd) + '<br>beyond 2y ' + f3(c.resid_after_2y) + ' [' + f3(c.resid_ci95[0]) + ', ' + f3(c.resid_ci95[1]) + ']<br>1990-2008 ' + f3(c.resid_h1) + ' · 2008-2026 ' + f3(c.resid_h2) + '<br>n ' + c.n);
+    });
+    txt(s, W - 12, 12, 'placebo p = ' + o.placebo_p.toFixed(3), { 'text-anchor': 'end', fill: C.text2 });
+  }
+  var qs = document.getElementById('q1Seg');
+  ['h1', 'h5', 'h10', 'h20'].forEach(function (k) { var b = document.createElement('button'); b.className = 'btn' + (k === q1h ? ' on' : ''); b.textContent = k.slice(1) + '-day outcome'; b.onclick = function () { q1h = k; [].forEach.call(qs.children, function (c) { c.classList.remove('on'); }); b.classList.add('on'); drawQ1(); }; qs.appendChild(b); });
+  drawQ1();
+
+  // ── Figure 6: confirmation ──
+  (function () {
+    var s = document.getElementById('conf'), p = DATA.conf.primary, W = 900, L = 60, T = 14, B = 44, H = 300;
+    var NAMES = { US: 'US 1976-89', DE: 'Germany', GB: 'UK', JP: 'Japan', CA: 'Canada', AU: 'Australia' };
+    var rows = Object.keys(NAMES).map(function (k) { var m = p.per_market[k]; return [NAMES[k], m.mean_eff, m.mean_eff - 1.96 * m.se_naive, m.mean_eff + 1.96 * m.se_naive, m.n, C.blue]; });
+    rows.push(['Pooled', p.pooled_eff, p.ci95[0], p.ci95[1], p.n, C.orange]);
+    var vmin = -0.55, vmax = 0.85, y = function (v) { return T + (vmax - v) / (vmax - vmin) * (H - T - B); };
+    [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8].forEach(function (v) { el('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: v === 0 ? C.text3 : C.grid }, s); txt(s, L - 8, y(v) + 4, v.toFixed(1), { 'text-anchor': 'end' }); });
+    el('rect', { x: L, y: y(-0.12), width: W - 10 - L, height: y(-0.17) - y(-0.12), fill: C.amber, opacity: 0.12 }, s);
+    txt(s, W - 14, y(-0.17) + 12, 'exploration −0.12 to −0.17', { 'text-anchor': 'end', fill: C.amber, 'font-size': 10.5 });
+    var bw = (W - L - 20) / rows.length;
+    rows.forEach(function (r, i) {
+      var cx = L + bw * i + bw / 2, y0 = y(0), y1 = y(r[1]);
+      el('rect', { x: cx - 24, y: Math.min(y0, y1), width: 48, height: Math.max(2, Math.abs(y1 - y0)), rx: 4, fill: r[5] }, s);
+      el('line', { x1: cx, x2: cx, y1: y(Math.max(vmin, r[2])), y2: y(Math.min(vmax, r[3])), stroke: C.text, 'stroke-width': 1.5 }, s);
+      [r[2], r[3]].forEach(function (v) { v = Math.max(vmin, Math.min(vmax, v)); el('line', { x1: cx - 6, x2: cx + 6, y1: y(v), y2: y(v), stroke: C.text, 'stroke-width': 1.5 }, s); });
+      txt(s, cx, H - 24, r[0], { 'text-anchor': 'middle', fill: r[0] === 'Pooled' ? C.text : C.text2, 'font-size': 12, 'font-weight': r[0] === 'Pooled' ? 700 : 400 });
+      txt(s, cx, H - 9, f3(r[1]) + ' · n ' + r[4], { 'text-anchor': 'middle' });
+      var hit = el('rect', { x: cx - bw / 2, y: T, width: bw, height: H - T - B, fill: 'transparent' }, s);
+      hover(hit, '<b>' + r[0] + '</b><br>effect vs drift ' + f3(r[1]) + '<br>95%: [' + f3(r[2]) + ', ' + f3(r[3]) + ']<br>n ' + r[4]);
+    });
+    var t = document.getElementById('conftab'), h = '<tr><th>market</th><th>n</th><th>effect vs drift</th><th>raw mean</th><th>after 2y control</th><th>BH q 0.10</th></tr>';
+    Object.keys(NAMES).forEach(function (k) { var m = p.per_market[k]; h += '<tr><td>' + NAMES[k] + '</td><td>' + m.n + '</td><td>' + f3(m.mean_eff) + '</td><td>' + f3(m.raw_mean) + '</td><td>' + f3(m.eff_after_2y) + '</td><td>' + (DATA.conf.bh[k].survives ? 'survives' : 'no (p ' + DATA.conf.bh[k].p.toFixed(2) + ')') + '</td></tr>'; });
+    h += '<tr><td><b>Pooled</b></td><td>' + p.n + '</td><td><b>' + f3(p.pooled_eff) + '</b> [' + f3(p.ci95[0]) + ', ' + f3(p.ci95[1]) + ']</td><td></td><td>' + f3(DATA.conf.controlled_2y.pooled) + '</td><td>gate fails</td></tr>';
+    t.innerHTML = h;
+  })();
+})();
+</script>
+</body>
+</html>
