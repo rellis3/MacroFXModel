@@ -52,3 +52,31 @@ session, fit 2016-21, scored 2022 to 2026-12-03, stop 0.5 and 1 sigma, worst-cas
 - **Reading:** Max's two months coincide with a run where continuation paid; the public price, dollar and rates inputs at 07:00 do
   not hold his edge over 10 years. What is left to model is his selection (which 3-4 markets, which days, when he stands aside),
   which needs more of his history than the two months the copier holds.
+
+## 3. Our own 07:00 engine: calendar flows and the London open (2026-12-07, exploratory)
+
+Owner: "I don't want to build a system from Max, I wanted my own system." Two more families were tested on the same 34 markets, using the same trade
+rule (07:00 or later entry, stop at 0.5 or 1 sigma worst case, exit at 16:30 or 21:00, cost 0.03 sigma). Each was fitted or side-chosen on
+2016-2021 and scored from 2022 to 2026-12-03.
+
+**Calendar flows (`flow_replay.py`).** Inputs: each market's own drift, day of week, month end, the month-end equity rebalance (US500 vs DE40/UK100
+month to date), turn of the month, the 10th business day, FOMC day, the day before FOMC and payroll Friday. Pooled in dollar terms for the USD pairs.
+- Combined: 50.3% (to 16:30) and 50.3% (to 21:00) on 43,300 calls, -0.01R. The walk-forward from 2019 gave 50.3% and 50.7%.
+- No single effect cleared cost. The month-end rebalance sign reversed out of sample (48.3% and 47.2%, -0.08 to -0.09R), the known decay of
+  that trade once it was crowded. FOMC day was 53.1% on 1,325 calls, with a CI spanning zero.
+
+**The London open (`build_open.py`, `open_replay.py`).** Five rules, each set to follow or fade on 2016-21:
+- follow 07:00 to 08:00, then enter at 08:00;
+- follow 07:00 to 09:00, then enter at 09:00;
+- fade 07:00 to 14:30, then enter at 14:30;
+- trade the break of the Asia range, armed at 07:00;
+- trade the break of the 07:00-07:59 range, armed at 08:00.
+- Every rule scored 50.1-50.7% out of sample, with a gross move of +0.00 to +0.014 sigma.
+- That is a real but tiny continuation, below the 0.03 sigma cost, so -0.02R at a 1 sigma stop.
+- Gold alone is the one positive cell (Asia break to 21:00: +0.04R, CI -0.01 to +0.09, 1,069 calls). It is not significant and was picked
+  among many cells.
+
+**Reading:** across price, Asia, dollar, rates, calendar and the London open, about 40 public inputs, a 07:00 call on every market every day
+sits at 50-51%. The day's direction is not in public data at 07:00. What does predict the day is its size (the vol work: QLIKE lines). An own system
+has two paths. One is new information not yet tested at this horizon: options skew, positioning, order flow. The other is trading the
+predictable part, the range and the levels, with direction taken from the 1-day engine at its honest hit rate.
