@@ -91,7 +91,10 @@ def stitch(root):
             best = int(np.argmax(prev))
             if prev[best] > 0 and best > cur and prev[best] > prev[cur]:
                 cur = best
-        front.append(cur)
+        # A day the chosen contract did not trade (its rows were a merged copy, dropped above) is filled by whichever
+        # contract did trade most that day, without moving `cur`, so dropping a merged copy never leaves a hole.
+        today = vol.iloc[i].values
+        front.append(cur if today[cur] > 0 or today.max() <= 0 else int(np.argmax(today)))
     front = pd.Series(front, index=days)
 
     pieces, rolls = [], []
