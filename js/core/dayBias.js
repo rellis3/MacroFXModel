@@ -10,6 +10,7 @@
 
 import W0 from './dayBiasWeights.json' with { type: 'json' };
 import { envelope } from './registry.js';
+import * as Q from './quality.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null);
@@ -97,12 +98,19 @@ export function dayBias(markets, bars, series, today, W = W0) {
 }
 
 export const DATASET = 'day-bias';
+export const QUALITY = [
+  { id: 'bars', what: 'London-midnight daily bars are held, the last one from the previous weekday', fail: 'no bars: no calls' },
+  { id: 'inputs', what: 'each market has its price bars and at least 10 of the 14 inputs', warn: 'a market reads NO DATA' },
+];
 /** The core envelope: every market's 1-day call for `today`, from bars complete before today. */
 export function coreStore({ markets, bars, series } = {}, { now = Date.now(), today } = {}) {
   const ok = !!bars && Object.keys(bars).length > 0, d = ok ? dayBias(markets, bars, series, today) : null;
   const lastBar = ok ? Object.values(bars).map(b => b?.at(-1)?.date).filter(Boolean).sort().at(-1) : null;
   const n = d ? Object.values(d.calls).filter(c => /LONG|SHORT/.test(c.view)).length : 0;
+  const qItems = { bars: Q.item([Q.rule('bars', ok, 'fail', 'no bars held')]) };
+  for (const [a, c] of Object.entries(d?.calls ?? {})) qItems[`asset:${a}`] = Q.item([Q.rule('inputs', /LONG|SHORT/.test(c.view), 'warn', `NO DATA (${(c.missing ?? []).join(', ')})`)]);
   return envelope(DATASET, { ok, version: W0.version, builtAt: new Date(now).toISOString(), asOf: lastBar, stale: !ok, staleWhy: ok ? null : 'no bars held',
+    quality: Q.summarise(qItems, { now }),
     sources: [{ id: 'swing-book-history', label: 'London-midnight daily bars + FRED (swing book history)', asOf: lastBar }],
     notes: ['SHADOW: graded daily inside /api/core/macro-outlook/record (horizon h1).', `Probability = the replay hit rate for the class and strength (fit ${W0.fit.join(' to ')}, scored ${W0.oos.join(' to ')}); thin: about 50%.`],
     data: d ? { today, ...d, n } : null });
