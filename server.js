@@ -22800,9 +22800,16 @@ app.get('/api/core/macro-outlook/record', async (_req, res) => {
     const MO = await import('./js/core/macroOutlook.js'), SB = await import('./js/core/swingBook.js');
     const idx = (await _sbJson(_MO_INDEX, [])).slice(-120), snaps = [];
     for (const r of idx) { const s = await _sbJson(_MO_KEY(r.date), null); if (s?.data) snaps.push({ date: r.date, data: s.data }); }
-    const h = await _sbHistory(), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
-    const rec = MO.gradeRecord(snaps, h.bars, a => symOf[a] ?? a);
-    res.json({ ok: true, snapshots: snaps.length, from: idx[0]?.date ?? null, ...rec });
+    const h = await _sbHistory(), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym])), sym = a => symOf[a] ?? a;
+    // open calls are marked at the latest OANDA mid (one pricing call); the daily close is the fallback when pricing fails
+    const openAssets = [...new Set(MO.gradeRecord(snaps, h.bars, sym).rows.filter(r => r.status === 'open').map(r => r.asset))], live = {};
+    if (openAssets.length) {
+      const px = await _pxPricing(openAssets.map(sym), { timeoutMs: 8_000 }).catch(() => null), at = new Date().toISOString();
+      const byInst = Object.fromEntries((px ?? []).filter(p => p.bids?.[0] && p.asks?.[0]).map(p => [p.instrument, (+p.bids[0].price + +p.asks[0].price) / 2]));
+      for (const a of openAssets) if (byInst[sym(a)] > 0) live[a] = { px: byInst[sym(a)], at };
+    }
+    const rec = MO.gradeRecord(snaps, h.bars, sym, live);
+    res.json({ ok: true, snapshots: snaps.length, from: idx[0]?.date ?? null, livePrices: Object.keys(live).length, ...rec });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _moBusy = false; const _moDone = new Set();
@@ -22817,6 +22824,13 @@ async function _macroOutlookMidnightTick() {
     _mrC.at = 0;                                                               // a fresh environment read for the issue
     const env = await _moBuild(date, sb);
     if (!env.ok) { console.warn(`[macro-outlook] ${date}: not built, not stored`); return; }
+    // stamp the London-midnight price (first M1 bar of the London day) on every market with a LONG/SHORT view, so each call is traced from 00:00
+    const SB = await import('./js/core/swingBook.js'), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
+    const dirAssets = Object.values(env.data.assets).filter(x => ['h20', 'h5'].some(h => /LONG|SHORT/.test(x.horizons?.[h]?.view ?? '')) && symOf[x.asset]);
+    let nx = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => { while (nx < dirAssets.length) { const x = dirAssets[nx++];
+      try { const px = await _btFetchSessionOpenLondon(symOf[x.asset]); x.entry = px > 0 ? { px, at: `${date} 00:00 London`, source: 'OANDA M1 mid, first bar of the London day' } : { px: null, error: 'no M1 bar since London midnight' }; }
+      catch (e) { x.entry = { px: null, error: e.message }; } } }));
     if (Date.now() >= _bsLondonMs(date, 0, 45)) { console.warn(`[macro-outlook] ${date}: finished after 00:45, not stored`); return; }
     await kv.put(_MO_KEY(date), JSON.stringify(env));
     const idx = (await _sbJson(_MO_INDEX, [])).filter(r => r.date !== date);

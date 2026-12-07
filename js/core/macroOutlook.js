@@ -193,20 +193,49 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
 }
 
 /**
- * The forward record: each stored midnight snapshot's directional views graded on the asset's own daily bars (open of the snapshot date to the open
- * `hold` sessions later; the hold is the tested one, 20 for h20 and the rule's hold for h5). Pending until the bars exist. Hit = the move went the
- * called way; leans (unproven) are graded separately, so the record shows whether they deserve a vote.
- * snapshots: [{ date, data: { assets } }]; bars: { SYM: [{ date, o }] } keyed by the swing-book sym (asset.sym is not stored, so symOf maps).
+ * The forward record, traced: each stored midnight snapshot's directional views followed day by day from the London-midnight price.
+ * Entry = the price the snapshot stamped at 00:00 London (entry.px, first M1 bar of the London day); snapshots written before the stamp existed
+ * fall back to the snapshot date's London-midnight daily open. Exit = the London-midnight open `hold` sessions later (the tested hold: 20 for h20,
+ * the rule's hold for h5). While open, the call is marked each day at the daily close and now at `live[asset]` (the latest price), with its best
+ * and worst point (from the daily highs and lows). Hit = the move went the called way at the exit. Leans are graded separately.
+ * snapshots: [{ date, data: { assets } }]; bars: { SYM: [{ date, o, h, l, c }] } London-midnight daily bars (complete only), keyed by the
+ * swing-book sym (symOf maps asset -> sym); live: { ASSET: { px, at } } optional.
  */
-export function gradeRecord(snapshots = [], bars = {}, symOf = a => a) {
-  const rows = [];
+export function gradeRecord(snapshots = [], bars = {}, symOf = a => a, live = {}) {
+  const rows = [], lr = (a, b) => (fin(a) && fin(b) && a > 0 && b > 0 ? Math.log(a / b) * 100 : null);
   for (const s of snapshots) for (const x of Object.values(s?.data?.assets ?? {})) for (const h of ['h20', 'h5']) {
     const v = x.horizons?.[h]; if (!v || !/LONG|SHORT/.test(v.view)) continue;
-    const b = bars[symOf(x.asset)] ?? [], i = b.findIndex(k => k.date >= s.date), hold = v.hold ?? (h === 'h20' ? 20 : 5);
-    const dir = /LONG/.test(v.view) ? 1 : -1, j = i + hold;
-    const ret = i >= 0 && j < b.length && b[i].date === s.date && fin(b[i].o) && fin(b[j]?.o) ? dir * Math.log(b[j].o / b[i].o) : null;
-    rows.push({ date: s.date, asset: x.asset, horizon: h, view: v.view, evidence: v.evidence, prob: v.prob, hold, ret: r3(ret != null ? ret * 100 : null), hit: ret == null ? null : ret > 0, status: ret == null ? 'pending' : 'graded' });
+    const b = bars[symOf(x.asset)] ?? [], i = b.findIndex(k => k.date === s.date), hold = v.hold ?? (h === 'h20' ? 20 : 5);
+    const dir = /LONG/.test(v.view) ? 1 : -1;
+    const entryPx = fin(x.entry?.px) ? x.entry.px : i >= 0 && fin(b[i].o) ? b[i].o : null;
+    const entrySrc = fin(x.entry?.px) ? 'stamped at London 00:00' : entryPx != null ? 'daily open (London 00:00)' : null;
+    const path = [];
+    let mfe = null, mae = null;
+    if (entryPx != null && i >= 0) for (let k = i; k < Math.min(i + hold, b.length); k++) {
+      const c = b[k], up = lr(c.h, entryPx), dn = lr(c.l, entryPx);
+      const best = dir > 0 ? up : dn == null ? null : -dn, worst = dir > 0 ? dn : up == null ? null : -up;
+      if (best != null) mfe = Math.max(mfe ?? -Infinity, best);
+      if (worst != null) mae = Math.min(mae ?? Infinity, worst);
+      const cr = lr(c.c, entryPx);
+      path.push({ date: c.date, close: c.c, ret: cr == null ? null : r3(dir * cr) });
+    }
+    const j = i >= 0 ? i + hold : -1, exitPx = j >= 0 && j < b.length && fin(b[j].o) ? b[j].o : null;
+    const ret = exitPx != null && entryPx != null ? dir * lr(exitPx, entryPx) : null;
+    const lv = live[x.asset], markPx = ret != null ? exitPx : fin(lv?.px) ? lv.px : path.at(-1)?.close ?? null;
+    const mr = entryPx != null && markPx != null ? lr(markPx, entryPx) : null, markRet = mr == null ? null : dir * mr;
+    const status = ret != null ? 'graded' : entryPx == null ? 'pending' : 'open';
+    rows.push({ date: s.date, asset: x.asset, label: x.label ?? x.asset, horizon: h, view: v.view, evidence: v.evidence, prob: v.prob, hold,
+      entryPx, entrySrc, exitPx, exitDate: exitPx != null ? b[j].date : null,
+      markPx, markAt: ret != null ? b[j].date : fin(lv?.px) ? lv.at ?? 'now' : path.at(-1)?.date ?? null,
+      markRet: r3(markRet), sessions: path.length, mfe: r3(mfe), mae: r3(mae), path,
+      ret: r3(ret), hit: ret == null ? null : ret > 0, rightNow: markRet == null ? null : markRet > 0, status });
   }
-  const sumUp = list => { const g = list.filter(r => r.status === 'graded'); return { calls: list.length, graded: g.length, hits: g.filter(r => r.hit).length, hitRate: g.length ? r3(g.filter(r => r.hit).length / g.length) : null, expected: g.length ? r3(g.reduce((s, r) => s + (r.prob ?? 0.5), 0) / g.length) : null, meanRetPct: g.length ? r3(g.reduce((s, r) => s + r.ret, 0) / g.length) : null }; };
+  const sumUp = list => {
+    const g = list.filter(r => r.status === 'graded'), o = list.filter(r => r.status === 'open');
+    return { calls: list.length, graded: g.length, hits: g.filter(r => r.hit).length, hitRate: g.length ? r3(g.filter(r => r.hit).length / g.length) : null,
+      expected: g.length ? r3(g.reduce((s, r) => s + (r.prob ?? 0.5), 0) / g.length) : null, meanRetPct: g.length ? r3(g.reduce((s, r) => s + r.ret, 0) / g.length) : null,
+      open: o.length, rightNow: o.filter(r => r.rightNow).length };
+  };
+  rows.sort((p, q) => (p.date !== q.date ? (p.date < q.date ? 1 : -1) : (p.evidence === 'V' ? 0 : 1) - (q.evidence === 'V' ? 0 : 1)));
   return { rows, byGroup: { validated: sumUp(rows.filter(r => r.evidence === 'V')), leans: sumUp(rows.filter(r => r.evidence !== 'V')), h20: sumUp(rows.filter(r => r.horizon === 'h20')), h5: sumUp(rows.filter(r => r.horizon === 'h5')) } };
 }

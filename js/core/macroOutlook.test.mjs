@@ -40,13 +40,21 @@ assert.match(u.summary, /5-day LONG \(53.1%\)/); assert.match(u.summary, /Fed 12
 assert.deepEqual(env.data.views.map(v => v.asset), ['XAUUSD', 'USDJPY'], 'validated views first, higher hit rate first');
 assert.equal(env.quality.status, 'warn', 'regime missing is a warn');
 
-// the forward grade: graded on opens over the tested hold, pending without bars
-const bars = { USD_JPY: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map((date, i) => ({ date, o: 160 + i })) };
-const rec = O.gradeRecord([{ date: '2026-12-07', data: env.data }], bars, a => ({ USDJPY: 'USD_JPY', XAUUSD: 'XAU_USD' })[a]);
+// the forward grade: entry at the stamped London-midnight price, traced day by day, graded at the open `hold` sessions later
+const bars = { USD_JPY: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map((date, i) => ({ date, o: 160 + i, h: 160.5 + i, l: 159 + i, c: 160.8 + i })) };
+const stamped = { ...env.data, assets: { ...env.data.assets, USDJPY: { ...env.data.assets.USDJPY, entry: { px: 160.2 } } } };
+const rec = O.gradeRecord([{ date: '2026-12-07', data: stamped }], bars, a => ({ USDJPY: 'USD_JPY', XAUUSD: 'XAU_USD' })[a]);
 const r = rec.rows.find(x => x.asset === 'USDJPY' && x.horizon === 'h5');
 assert.equal(r.status, 'graded'); assert.equal(r.hit, true); assert.equal(r.hold, 3);
-assert.equal(rec.rows.find(x => x.asset === 'XAUUSD').status, 'pending');
+assert.equal(r.entryPx, 160.2, 'the stamped midnight price is the entry'); assert.equal(r.exitPx, 163); assert.equal(r.exitDate, '2026-12-10');
+assert.equal(r.ret, 1.733); assert.equal(r.path.length, 3, 'one point per session of the hold'); assert.equal(r.mae, -0.752, 'worst point from the first day low');
+assert.equal(rec.rows.find(x => x.asset === 'XAUUSD').status, 'pending', 'no bars and no stamp: pending');
 assert.equal(rec.byGroup.validated.graded, 1); assert.equal(rec.byGroup.validated.hitRate, 1);
+// an open call is marked at the live price; unstamped snapshots fall back to the daily open
+const openRow = O.gradeRecord([{ date: '2026-12-09', data: env.data }], bars, a => ({ USDJPY: 'USD_JPY' })[a], { USDJPY: { px: 161, at: 'now' } }).rows.find(x => x.asset === 'USDJPY');
+assert.equal(openRow.status, 'open'); assert.equal(openRow.entryPx, 162); assert.equal(openRow.entrySrc, 'daily open (London 00:00)');
+assert.equal(openRow.markPx, 161); assert.equal(openRow.rightNow, false, 'LONG from 162, now 161: wrong so far'); assert.equal(openRow.sessions, 2);
+assert.equal(O.gradeRecord([{ date: '2026-12-09', data: env.data }], bars, a => ({ USDJPY: 'USD_JPY' })[a]).byGroup.validated.open, 1);
 // the bias-o-meter breakdown: swing-bias slow layers grouped from the pair's contributions; positioning and event-risk scales
 const swingBias = { data: { layers: [{ id: 'S', name: 'Structural', w: 0.3 }, { id: 'M', name: 'Monetary', w: 0.25 }, { id: 'C', name: 'Positioning', w: 0 }],
   inputs: [{ key: 'value', layer: 'S', label: 'Value', evidence: 'U' }, { key: 'carry', layer: 'M', label: 'Carry', evidence: 'U' }, { key: 'path', layer: 'M', label: 'Path', evidence: 'H' }],

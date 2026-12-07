@@ -61,6 +61,7 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 .picker select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .picker button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .picker button.on{background:var(--ink);color:var(--bg)}
+.trace .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.tr2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px}.tr2 svg{max-width:100%}
 .sub2{font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em}
 </style>
 </head>
@@ -95,6 +96,10 @@ Tap "how it was decided" under any dial for the inputs behind it.</div>
 
 <h2>4 · Scoreboard</h2>
 <div class="card" id="record"><span class="mute">Loading…</span></div>
+<h3 style="margin:14px 0 4px">Call trace: from the midnight price</h3>
+<div class="mute">Each call from its 00:00 London price: the line is the move in the called direction (above the dashed zero = going our way), the shaded band its best and worst point, the end dot today. The vertical line is the end of the tested hold.</div>
+<div class="bar" id="tfilt"></div>
+<div id="trace"></div>
 
 <p class="mute">Sources: <code>/api/core/macro-outlook</code> (this page), built on <code>/api/core/macro-regime</code>, <code>/api/core/catalysts</code>,
 <code>/api/core/swing-book</code>, COT and the vol forecast. Stored midnight issues: add <code>?date=YYYY-MM-DD</code> to this page's address.</p>
@@ -233,12 +238,56 @@ fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : r.json().then(j =
   $('headline').textContent = d.headline;
   renderPicker(d); renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
 }).catch(e => { $('meta').textContent = `Could not load ${url}: ${e.message}`; });
+let REC = null, TFILT = 'V';
+const fpx = v => (v == null ? '–' : v < 10 ? v.toFixed(5) : v < 200 ? v.toFixed(3) : v.toFixed(2));
+const fr = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`);
+const fdt = d => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '');
+const isLive = a => !!a && !/^\d{4}-\d{2}-\d{2}$/.test(a);   // a timestamp (live price) rather than a bar date
+// one call's path from its 00:00 entry, signed so up = going our way. Point k = the close of session k (x = k); the exit (00:00 after the hold)
+// lands on the hold line; a live mark sits half way into the running session.
+function spark(r) {
+  const W = 220, H = 46, pts = r.path.map((p, k) => [k + 1, p.ret]).filter(([, v]) => v != null);
+  if (r.status === 'graded' && r.ret != null) { if (pts.length && pts.at(-1)[0] === r.hold) pts.pop(); pts.push([r.hold, r.ret]); }
+  else if (r.markRet != null && isLive(r.markAt)) pts.push([r.sessions + 0.5, r.markRet]);
+  const ys = [0, ...pts.map(q => q[1]), r.mfe ?? 0, r.mae ?? 0], lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const x = i => 4 + (i / Math.max(r.hold, 1)) * (W - 8), y = v => 4 + (1 - (v - lo) / span) * (H - 8);
+  const line = [[0, 0], ...pts].map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const [lx, last] = pts.length ? pts.at(-1) : [0, 0], col = last > 0 ? 'var(--long)' : last < 0 ? 'var(--short)' : 'var(--low)';
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="path from the midnight entry, ${r.sessions} of ${r.hold} sessions">
+    <rect x="${x(0)}" y="${y(r.mfe ?? 0)}" width="${x(r.hold) - x(0)}" height="${Math.max(1, y(r.mae ?? 0) - y(r.mfe ?? 0))}" fill="var(--line)" opacity=".45"/>
+    <line x1="${x(0)}" x2="${x(r.hold)}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)" stroke-dasharray="3 3" stroke-width="1"/>
+    <line x1="${x(r.hold)}" x2="${x(r.hold)}" y1="2" y2="${H - 2}" stroke="var(--mute)" stroke-width="1" opacity=".5"/>
+    <polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(lx)}" cy="${y(last)}" r="4" fill="${col}" stroke="var(--card)" stroke-width="2"/></svg>`;
+}
+function badge(r) {
+  if (r.status === 'pending') return '<span class="st NEUTRAL">⏳ no price yet</span>';
+  if (r.status === 'graded') return r.hit ? `<span class="st EASY">✓ RIGHT ${fr(r.ret)}</span>` : `<span class="st TIGHT">✗ WRONG ${fr(r.ret)}</span>`;
+  return r.rightNow ? `<span class="st EASY">↗ right so far ${fr(r.markRet)}</span>` : `<span class="st TIGHT">↘ wrong so far ${fr(r.markRet)}</span>`;
+}
+function traceRow(r) {
+  const hz = r.horizon === 'h20' ? '20-day' : '5-day', cls = /LONG/.test(r.view) ? (/LEAN/.test(r.view) ? 'v-LEAN' : 'v-LONG') : /LEAN/.test(r.view) ? 'v-LEAN' : 'v-SHORT';
+  const now = r.status === 'graded' ? `exit ${fpx(r.exitPx)} (00:00 ${fdt(r.exitDate)})` : r.markPx == null ? '' : !isLive(r.markAt) ? `last close ${fpx(r.markPx)} (${fdt(r.markAt)})` : `now ${fpx(r.markPx)} (${new Date(r.markAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })})`;
+  const day = r.status === 'graded' ? `held ${r.hold} sessions` : `session ${Math.min(r.sessions + 1, r.hold)} of ${r.hold}`;
+  return `<div class="card trace"><div class="top"><b>${esc(r.label)}</b> <span class="${cls}" style="font-weight:700">${esc(hz)} ${esc(r.view)}</span>
+    <span class="mute">${r.evidence === 'V' ? `validated ${pct(r.prob)}` : 'unproven, 50%'} · issued ${fdt(r.date)}</span> ${badge(r)}</div>
+    <div class="tr2">${spark(r)}<div class="mute">00:00 London entry <b style="color:var(--ink)">${fpx(r.entryPx)}</b>${r.entrySrc === 'stamped at London 00:00' ? '' : ' <span title="this issue was written before the midnight stamp existed; entry is the London-midnight daily open">(daily open)</span>'}<br>
+    ${esc(now)}<br>${day}${r.mfe != null ? ` · best ${fr(r.mfe)} · worst ${fr(r.mae)}` : ''}</div></div></div>`;
+}
+function renderTrace() {
+  if (!REC) return;
+  const rows = REC.rows.filter(r => TFILT === 'all' || (TFILT === 'V' ? r.evidence === 'V' : r.evidence !== 'V'));
+  const n = k => REC.rows.filter(r => k === 'all' || (k === 'V' ? r.evidence === 'V' : r.evidence !== 'V')).length;
+  $('tfilt').innerHTML = [['V', 'Validated calls'], ['U', 'Unproven leans'], ['all', 'All']].map(([k, l]) => `<button class="${k === TFILT ? 'on' : ''}" onclick="TFILT='${k}';renderTrace()">${l} (${n(k)})</button>`).join('');
+  $('trace').innerHTML = rows.length ? rows.slice(0, 60).map(traceRow).join('') : '<div class="card mute">No calls in this group yet. The first midnight issue is written between 00:10 and 00:45 London on the next weekday.</div>';
+}
 fetch('/api/core/macro-outlook/record', { cache: 'no-store' }).then(r => r.json()).then(r => {
   if (!r.ok) throw new Error(r.error ?? 'error');
-  const g = r.byGroup ?? {}, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.calls}</td><td class="n">${x.graded}</td><td class="n">${x.hitRate == null ? '–' : pct(x.hitRate)}</td><td class="n">${x.expected == null ? '–' : pct(x.expected)}</td><td class="n">${x.meanRetPct ?? '–'}</td></tr>`;
-  $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}. Each call is graded open to open over its tested hold; it stays pending until the hold ends.</div>
-    <div class="scroll"><table><tr><th>Group</th><th>Calls</th><th>Graded</th><th>Hit</th><th>Expected</th><th>Mean %</th></tr>
+  const g = r.byGroup ?? {}, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.calls}</td><td class="n">${x.open ? `${x.open} <span class="mute">(${x.rightNow}↗)</span>` : 0}</td><td class="n">${x.graded}</td><td class="n">${x.hitRate == null ? '–' : pct(x.hitRate)}</td><td class="n">${x.expected == null ? '–' : pct(x.expected)}</td><td class="n">${x.meanRetPct ?? '–'}</td></tr>`;
+  $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}. Each call starts at the price at 00:00 London on its issue night and is graded at 00:00 London after its tested hold; until then it is marked at the latest price${r.livePrices ? ` (${r.livePrices} live)` : ''}.</div>
+    <div class="scroll"><table><tr><th>Group</th><th>Calls</th><th>Open <span class="mute">(↗ right now)</span></th><th>Graded</th><th>Hit</th><th>Expected</th><th>Mean %</th></tr>
     ${row('Validated calls', g.validated)}${row('Unproven leans', g.leans)}${row('20-day', g.h20)}${row('5-day', g.h5)}</table></div>`;
+  REC = r; renderTrace();
 }).catch(e => { $('record').innerHTML = `<span class="mute">Scoreboard not available yet: ${esc(e.message)}</span>`; });
 </script>
 </body>
