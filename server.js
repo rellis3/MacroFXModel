@@ -22768,8 +22768,8 @@ app.get('/api/core/catalysts', _coreStoreRoute(_coreCatalystsStore));
 const _MO_KEY = d => `macro_outlook_${d}`, _MO_INDEX = 'macro_outlook_index';
 async function _moBuild(today, swingBook) {
   const MO = await import('./js/core/macroOutlook.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-outlook] ${k}:`, e.message); return null; });
-  const [regime, catalysts, cot, vol] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore())]);
-  return MO.coreStore({ swingBook, regime, catalysts, cot, vol }, { now: Date.now(), today });
+  const [regime, catalysts, cot, vol, swingBias] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore()), safe('swing-bias', _coreSwingStore())]);
+  return MO.coreStore({ swingBook, regime, catalysts, cot, vol, swingBias }, { now: Date.now(), today });
 }
 let _moLive = { at: 0, key: '', body: null };
 async function _coreMacroOutlookStore() {

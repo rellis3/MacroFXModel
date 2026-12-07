@@ -115,6 +115,24 @@ function catalystsFor(ccys, cat) {
 
 const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(x.hl_median), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null } : null; };
 
+/** The bias-o-meter breakdown: every input behind each layer, so the page can show how each gauge was decided.
+ *  layers (FX): the swing-bias slow layers (Structural, Monetary, Policy gap, News) with each input's contribution to the pair score.
+ *  inputs: the swing-book inputs on every clock (z, push, evidence, threshold, firing). positioning and eventRisk: -2..+2 and 0..3 scales. */
+export function breakdownOf(a, ctx, pos, cats) {
+  const sb = ctx.swingBias?.data, pair = a.cls === 'FX' ? sb?.pairs?.[a.asset] : null, meta = Object.fromEntries((sb?.inputs ?? []).map(i => [i.key, i]));
+  const layers = pair ? (sb.layers ?? []).filter(l => l.w > 0).map(l => {
+    const items = Object.entries(pair.contribs ?? {}).filter(([k]) => meta[k]?.layer === l.id).map(([k, v]) => ({ key: k, label: meta[k]?.label ?? k, evidence: meta[k]?.evidence ?? null, contrib: r3(v), what: meta[k]?.what ?? null }));
+    return { id: l.id, name: l.name, clock: l.clock, role: l.role, weight: l.w, score: r3(items.reduce((s, x) => s + (x.contrib ?? 0), 0)), items };
+  }) : [];
+  const inputs = (a.inputs ?? []).map(i => ({ key: i.key, label: i.label, clock: i.clock ?? null, evidence: i.evidence, z: r2(i.z), push: r3(i.push), firing: !!i.firing, threshold: i.threshold ?? null, hold: i.hold ?? null, side: i.side ?? null, note: i.note ?? null, slowScore: r3(i.slowScore) }));
+  const legs = pos?.legs ?? [], lean = l => (l.pct - 50) / 25 * (l.role === 'quote' ? -1 : 1);
+  const posScore = legs.length ? r2(Math.max(-2, Math.min(2, legs.reduce((s, l) => s + lean(l), 0) ))) : null;
+  const h5 = cats?.h5 ?? { meetings: [], events: [] }, d1 = cats?.h1 ?? { meetings: [], events: [] };
+  const ev = Math.min(3, 2 * d1.meetings.length + d1.events.length + 0.75 * h5.meetings.length + 0.25 * h5.events.length);
+  return { pairScore: r3(pair?.score), pairRead: pair?.read ?? null, layers, inputs, positioning: { score: posScore, legs },
+    eventRisk: { score: r2(ev), level: ev >= 2 ? 'HIGH' : ev >= 1 ? 'MEDIUM' : 'LOW', rule: '2 per meeting today + 1 per high-impact release today + 0.75 per meeting in 5 sessions + 0.25 per release in 5 sessions, capped at 3' } };
+}
+
 export function assetOutlook(a, ctx) {
   const h = horizonsOf(a), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
   const call = h.h5.evidence === 'V' ? h.h5.view : h.h20.evidence === 'V' ? h.h20.view : h.h20.view !== 'NEUTRAL' ? h.h20.view : h.h5.view;
@@ -128,7 +146,8 @@ export function assetOutlook(a, ctx) {
     `1-day no directional edge${range?.h1 != null ? `, range about ${range.h1}%` : ''}`,
   ].join('; ') + `. ${al.state === 'CONFLICT' ? 'Horizons CONFLICT. ' : ''}${changers.length ? `Could change it: ${changers.slice(0, 3).join('; ')}.` : 'No scheduled catalyst for its currencies in 20 sessions.'}`;
   return { asset: a.asset, label: a.label, cls: a.cls, ccys, horizons: h, alignment: al, summary, catalysts: cats, positioning: pos, range, context: ctxC,
-    risk: { stopPct: a.stopPct ?? null, sigmaDailyPct: a.sigmaDailyPct ?? null, lifecycle: a.lifecycle ?? null }, lastClose: a.lastClose ?? null, lastDate: a.lastDate ?? null };
+    risk: { stopPct: a.stopPct ?? null, sigmaDailyPct: a.sigmaDailyPct ?? null, lifecycle: a.lifecycle ?? null }, lastClose: a.lastClose ?? null, lastDate: a.lastDate ?? null,
+    breakdown: breakdownOf(a, ctx, pos, cats), score: r3(a.score), why: a.why ?? null };
 }
 
 export const QUALITY = [
@@ -138,7 +157,7 @@ export const QUALITY = [
 ];
 
 export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
-  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol };
+  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol, swingBias: inputs.swingBias };
   const qItems = {
     direction: Q.item([Q.rule('direction', !!sb?.assets, 'fail', 'swing book not held')]),
     layers: Q.item(['regime', 'catalysts', 'cot', 'vol'].map(k => Q.rule('layers', !!ctx[k]?.data, 'warn', `${k} not held`))),

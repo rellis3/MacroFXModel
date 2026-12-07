@@ -42,6 +42,26 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
 .ev{font-size:11px;font-weight:800;padding:0 5px;border-radius:4px;border:1px solid var(--line)}
 .ev.V{color:var(--long);border-color:var(--long)}
 ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
+.meters{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+@media(max-width:480px){.mtr{padding:8px 8px 6px}.mtr .cap{font-size:10px}.mtr .val{font-size:13px}.mtr .word{font-size:11px}}
+.mtr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;position:relative;overflow:hidden}
+.mtr.votes{border-top:3px solid var(--long)}.mtr.shown{border-top:3px solid var(--line)}.mtr.verdict{border:2px solid var(--ink)}
+.mtr h4{margin:0;font-size:14px}.mtr .cap{font-size:11px;color:var(--mute);margin-bottom:2px}
+.mtr svg{width:100%;height:auto;display:block}
+.mtr .val{text-align:center;font-weight:800;font-size:15px;margin-top:-4px}.mtr .word{text-align:center;font-size:12px;color:var(--mute)}
+.needle{transform-origin:60px 62px;transition:transform 1.1s cubic-bezier(.2,1.4,.4,1)}
+@media(prefers-reduced-motion:reduce){.needle{transition:none}}
+.how{margin-top:6px;font-size:12px;border-top:1px dashed var(--line);padding-top:5px}
+.how summary{cursor:pointer;color:var(--mute)}
+.brow{display:grid;grid-template-columns:1fr 70px;gap:4px;align-items:center;margin:3px 0}
+.brow .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar{position:relative;height:8px;background:var(--line);border-radius:4px}
+.dbar i{position:absolute;top:0;height:8px;border-radius:4px}.dbar b{position:absolute;left:50%;top:-2px;width:1px;height:12px;background:var(--mute)}
+.picker{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.picker select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.picker button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.picker button.on{background:var(--ink);color:var(--bg)}
+.sub2{font-size:12px;font-weight:700;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -56,6 +76,12 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 </div>
 
 <div class="card" id="headline" style="font-size:15px"></div>
+
+<h2>Bias-o-meter</h2>
+<div class="mute">One dial per layer for the market you pick. Green-topped dials cast a vote; grey-topped ones are shown only (unproven or tested null).
+Tap "how it was decided" under any dial for the inputs behind it.</div>
+<div class="picker" id="picker"></div>
+<div id="meter"></div>
 
 <h2>1 · The environment</h2>
 <div class="card" id="env"><span class="mute">Loading…</span></div>
@@ -82,6 +108,81 @@ const toggle = el => el.classList.toggle('open');
 const date = new URLSearchParams(location.search).get('date');
 const url = date ? `/api/core/macro-outlook?date=${encodeURIComponent(date)}` : '/api/core/macro-outlook';
 let FILTER = 'views';
+// ── Bias-o-meter: one semicircle dial per layer (value on a fixed scale, coloured zones, needle), each with the inputs that set it.
+const C = { long: 'var(--long)', short: 'var(--short)', mid: 'var(--line)', amber: 'var(--amber)', low: 'var(--low)' };
+const xy = (deg, r) => [60 + r * Math.cos(deg * Math.PI / 180), 62 - r * Math.sin(deg * Math.PI / 180)];
+const angOf = (v, lo, hi) => 180 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 180;
+function arc(a0, a1, r) { const [x0, y0] = xy(a0, r), [x1, y1] = xy(a1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${Math.abs(a0 - a1) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+function dial(v, { lo = -2, hi = 2, zones, ends = ['', ''], ticks = [] } = {}) {
+  zones ??= [{ from: lo, to: -0.2 * (hi - lo) / 4, c: C.short }, { from: -0.2 * (hi - lo) / 4, to: 0.2 * (hi - lo) / 4, c: C.mid }, { from: 0.2 * (hi - lo) / 4, to: hi, c: C.long }];
+  const seg = zones.map(z => `<path d="${arc(angOf(z.from, lo, hi), angOf(z.to, lo, hi) + 0.8, 46)}" stroke="${z.c}" stroke-width="11" fill="none" opacity=".85"/>`).join('');
+  const tk = ticks.map(t => { const a = angOf(t, lo, hi), [x0, y0] = xy(a, 38), [x1, y1] = xy(a, 54); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 2"/>`; }).join('');
+  const has = v != null && Number.isFinite(v), rot = has ? 90 - angOf(v, lo, hi) : 0;
+  return `<svg viewBox="0 0 120 76" role="img" aria-label="${has ? v : 'no data'} on ${lo} to ${hi}">${seg}${tk}
+    <g class="needle" data-rot="${rot}" style="transform:rotate(0deg)" opacity="${has ? 1 : 0.25}"><line x1="60" y1="62" x2="60" y2="20" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>
+    <circle cx="60" cy="62" r="6" fill="var(--ink)"/><circle cx="60" cy="62" r="2.5" fill="var(--card)"/>
+    <text x="8" y="74" font-size="8" fill="var(--mute)">${esc(ends[0])}</text><text x="112" y="74" font-size="8" fill="var(--mute)" text-anchor="end">${esc(ends[1])}</text></svg>`;
+}
+function bars(items, scale) {
+  return items.map(i => { const v = i.v ?? 0, w = Math.min(50, Math.abs(v) / scale * 50);
+    return `<div class="brow" title="${esc(i.tip ?? '')}"><span class="lb">${i.ev ? `<span class="ev ${esc(i.ev)}">${esc(i.ev)}</span> ` : ''}${esc(i.label)}${i.fire ? ' <b class="v-LONG">fired</b>' : ''}</span>
+      <span><div class="dbar"><b></b><i style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${v < 0 ? C.short : C.long}"></i></div><span class="mute" style="font-size:11px">${i.text ?? (i.v == null ? 'n/a' : (v >= 0 ? '+' : '') + v)}</span></span></div>`; }).join('');
+}
+function meterCard({ title, cap, kind, v, opts, valText, word, how }) {
+  return `<div class="mtr ${kind}"><h4>${esc(title)}</h4><div class="cap">${esc(cap)}</div>${dial(v, opts)}
+    <div class="val">${esc(valText ?? (v == null ? 'n/a' : (v >= 0 ? '+' : '') + v))}</div><div class="word">${esc(word ?? '')}</div>
+    ${how ? `<details class="how"><summary>how it was decided</summary>${how}</details>` : ''}</div>`;
+}
+const lean = (v, band = 0.2, pos = 'BULLISH', neg = 'BEARISH') => (v == null ? 'no data' : v >= band ? pos : v <= -band ? neg : 'NEUTRAL');
+const EVW = { V: 'validated: votes in full past its threshold', U: 'unproven: small vote', H: 'held, never tested: small vote', X: 'tested, no edge: shown only' };
+function renderMeter(a) {
+  const d = window.D, b = a.breakdown ?? {}, env = d.environment, out = [];
+  // the verdict dials: signed edge = direction x (probability - 50%)
+  const edge = h => { const dir = /LONG/.test(h.view) ? 1 : /SHORT/.test(h.view) ? -1 : 0; return dir && h.evidence === 'V' ? Math.round(dir * (h.prob - 0.5) * 1000) / 10 : 0; };
+  const verdict = ['h20', 'h5', 'h1'].map(k => { const h = a.horizons[k];
+    return meterCard({ title: `${k.slice(1)}-day verdict`, cap: h.evidence === 'V' ? 'validated rule fired' : h.view === 'NO EDGE' ? 'direction untestable at 1 day' : 'no validated rule: 50%', kind: 'verdict',
+      v: edge(h), opts: { lo: -10, hi: 10, zones: [{ from: -10, to: -1, c: C.short }, { from: -1, to: 1, c: C.mid }, { from: 1, to: 10, c: C.long }], ends: ['40%', '60%'] },
+      valText: `${h.view}${h.evidence === 'V' ? ` · ${pct(h.prob)}` : ''}`, word: h.evidence === 'V' ? `edge ${edge(h) >= 0 ? '+' : ''}${edge(h)} pts over a coin flip` : 'needle stays at 50%', how: `<div>${esc(h.basis)}</div>` }); }).join('');
+  out.push(`<div class="sub2">The verdict</div><div class="meters">${verdict}</div>`);
+  // direction layers
+  const dirCards = [];
+  for (const l of b.layers ?? []) dirCards.push(meterCard({ title: `${l.name} layer`, cap: `${l.clock} · prior weight ${l.weight} · ${l.role}`, kind: 'shown', v: l.score, opts: { lo: -1, hi: 1, zones: [{ from: -1, to: -0.1, c: C.short }, { from: -0.1, to: 0.1, c: C.mid }, { from: 0.1, to: 1, c: C.long }], ends: [a.ccys[1] ?? '', a.ccys[0] ?? ''] },
+    word: `${lean(l.score, 0.1)} for ${a.label} (unproven)`, how: bars(l.items.map(i => ({ label: i.label, ev: i.evidence, v: i.contrib, tip: i.what })), 0.5) }));
+  if (b.layers?.length) dirCards.push(meterCard({ title: 'Slow layers combined', cap: 'monthly → daily · feeds the 20-day lean', kind: 'shown', v: b.pairScore, opts: { lo: -2, hi: 2, ticks: [-0.2, 0.2], ends: [a.ccys[1], a.ccys[0]] },
+    word: `${b.pairRead ?? lean(b.pairScore)} · a lean at |0.2|, 50% (carry NULL at 10-20 days)`, how: bars((b.layers ?? []).map(l => ({ label: l.name, v: l.score })), 1) }));
+  for (const i of (b.inputs ?? []).filter(i => i.key !== 'slow')) {
+    const th = i.threshold, votes = i.evidence === 'V' || i.evidence === 'U' || i.evidence === 'H';
+    dirCards.push(meterCard({ title: i.label, cap: `${i.clock ?? ''} · ${EVW[i.evidence] ?? i.evidence}${i.hold ? ` · hold ${i.hold}` : ''}`, kind: i.evidence === 'V' ? 'votes' : 'shown', v: i.z,
+      opts: { lo: -3, hi: 3, ticks: th ? [-th, th] : [], zones: th ? [{ from: -3, to: -th, c: C.short }, { from: -th, to: th, c: C.mid }, { from: th, to: 3, c: C.long }] : [{ from: -3, to: -0.5, c: C.short }, { from: -0.5, to: 0.5, c: C.mid }, { from: 0.5, to: 3, c: C.long }], ends: ['-3σ', '+3σ'] },
+      valText: i.z == null ? 'n/a' : `z ${i.z >= 0 ? '+' : ''}${i.z}`, word: i.firing ? `FIRED · pushes ${i.push >= 0 ? 'LONG' : 'SHORT'} (${i.side} the move)` : i.evidence === 'X' ? 'shown only' : th ? `quiet: fires past ±${th}` : `small vote ${i.push >= 0 ? '+' : ''}${i.push ?? 0}`,
+      how: `<div>Reads ${i.side === 'against' ? 'AGAINST' : 'WITH'} the move: z ${i.z ?? 'n/a'} → vote ${i.push ?? 0}${votes ? '' : ' (no vote)'}.${i.note ? ` ${esc(i.note)}` : ''}</div>` }));
+  }
+  out.push(`<div class="sub2">Direction layers</div><div class="meters">${dirCards.join('') || '<div class="mute">No inputs held for this market.</div>'}</div>`);
+  // context: environment, positioning, event risk, range
+  const ctxCards = [];
+  if (env) ctxCards.push(meterCard({ title: 'Environment', cap: 'seven pillars · context, no vote', kind: 'shown', v: env.composite?.score, opts: { lo: -2, hi: 2, ticks: [-0.5, 0.5], zones: [{ from: -2, to: -0.5, c: C.short }, { from: -0.5, to: 0.5, c: C.mid }, { from: 0.5, to: 2, c: C.long }], ends: ['tight', 'easy'] },
+    word: `${env.composite?.state ?? ''} · ${env.composite?.trend ?? ''}`, how: bars(env.pillars.filter(p => p.state !== 'NO DATA').map(p => ({ label: `${p.name.split(' (')[0]}${p.trend ? ` (${p.trend.toLowerCase()})` : ''}`, v: ({ EASY: 1, NEUTRAL: 0, TIGHT: -1 })[p.state] ?? null, text: p.state, tip: p.line })), 1) }));
+  const ps = b.positioning ?? {};
+  ctxCards.push(meterCard({ title: 'Positioning (COT)', cap: 'speculators · size and squeeze risk, no vote', kind: 'shown', v: ps.score, opts: { lo: -2, hi: 2, zones: [{ from: -2, to: -1.6, c: C.amber }, { from: -1.6, to: 1.6, c: C.mid }, { from: 1.6, to: 2, c: C.amber }], ends: ['crowd short', 'crowd long'] },
+    word: a.positioning?.line?.slice(0, 90), how: bars((ps.legs ?? []).map(l => ({ label: `${l.key} (${l.role})`, v: Math.round((l.pct - 50) / 25 * 100) / 100, text: `${l.pct}th pct` })), 2) }));
+  const er = b.eventRisk ?? {};
+  const evList = [...(a.catalysts?.h5?.meetings ?? []).map(m => `${m.bank} ${m.date.slice(5)}: ${m.priced}; ${m.surprise}`), ...(a.catalysts?.h5?.events ?? []).map(e => `${e.ccy} ${e.event} ${e.date.slice(5)}`)];
+  ctxCards.push(meterCard({ title: 'Event risk', cap: 'catalysts today and in 5 sessions · range, not direction', kind: 'shown', v: er.score, opts: { lo: 0, hi: 3, zones: [{ from: 0, to: 1, c: C.mid }, { from: 1, to: 2, c: C.amber }, { from: 2, to: 3, c: C.short }], ends: ['quiet', 'loaded'] },
+    word: er.level, how: `<ul>${evList.map(x => `<li>${esc(x)}</li>`).join('') || '<li>nothing scheduled</li>'}</ul><div class="mute">${esc(er.rule ?? '')}</div>` }));
+  if (a.range) ctxCards.push(meterCard({ title: 'Volatility regime', cap: 'forecast vol percentile · validated range forecast', kind: 'votes', v: a.range.volPct, opts: { lo: 0, hi: 100, zones: [{ from: 0, to: 33, c: C.mid }, { from: 33, to: 66, c: C.low }, { from: 66, to: 100, c: C.amber }], ends: ['calm', 'wild'] },
+    valText: a.range.volPct == null ? 'n/a' : `${a.range.volPct}th pct`, word: `day ≈ ${a.range.h1}% · 5d ${a.range.h5}% · 20d ${a.range.h20}%` }));
+  out.push(`<div class="sub2">Context: what sizes it and what could move it</div><div class="meters">${ctxCards.join('')}</div>`);
+  $('meter').innerHTML = `<div class="card"><b style="font-size:17px">${esc(a.label)}</b> <span class="al ${esc(a.alignment.state)}">${esc(a.alignment.state)}</span><div class="mute">${esc(a.summary)}</div></div>${out.join('')}`;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#meter .needle').forEach(n => { n.style.transform = `rotate(${n.dataset.rot}deg)`; })));
+}
+function renderPicker(d) {
+  const all = Object.values(d.assets ?? {}), valid = all.filter(x => x.horizons.h20.evidence === 'V' || x.horizons.h5.evidence === 'V');
+  const pick = window.PICK ?? valid[0]?.asset ?? all[0]?.asset;
+  $('picker').innerHTML = valid.map(x => `<button class="${x.asset === pick ? 'on' : ''}" onclick="window.PICK='${x.asset}';renderPicker(window.D)">${esc(x.label)}</button>`).join('')
+    + `<select onchange="window.PICK=this.value;renderPicker(window.D)">${all.map(x => `<option value="${x.asset}" ${x.asset === pick ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
+  if (d.assets?.[pick]) renderMeter(d.assets[pick]);
+}
+
 
 function renderEnv(e) {
   if (!e) { $('env').innerHTML = '<span class="mute">Environment not held.</span>'; return; }
@@ -130,7 +231,7 @@ fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : r.json().then(j =
   const d = env.data; window.D = d;
   $('meta').textContent = `${date ? `Stored midnight issue for ${date}` : `Live read for ${d.today}`} · built ${new Date(env.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })} London · quality ${env.quality?.status ?? 'n/a'}${env.staleWhy ? ` · ${env.staleWhy}` : ''}`;
   $('headline').textContent = d.headline;
-  renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
+  renderPicker(d); renderEnv(d.environment); renderCats(d.catalysts); renderMkts(d);
 }).catch(e => { $('meta').textContent = `Could not load ${url}: ${e.message}`; });
 fetch('/api/core/macro-outlook/record', { cache: 'no-store' }).then(r => r.json()).then(r => {
   if (!r.ok) throw new Error(r.error ?? 'error');

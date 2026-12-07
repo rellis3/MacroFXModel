@@ -47,4 +47,13 @@ const r = rec.rows.find(x => x.asset === 'USDJPY' && x.horizon === 'h5');
 assert.equal(r.status, 'graded'); assert.equal(r.hit, true); assert.equal(r.hold, 3);
 assert.equal(rec.rows.find(x => x.asset === 'XAUUSD').status, 'pending');
 assert.equal(rec.byGroup.validated.graded, 1); assert.equal(rec.byGroup.validated.hitRate, 1);
+// the bias-o-meter breakdown: swing-bias slow layers grouped from the pair's contributions; positioning and event-risk scales
+const swingBias = { data: { layers: [{ id: 'S', name: 'Structural', w: 0.3 }, { id: 'M', name: 'Monetary', w: 0.25 }, { id: 'C', name: 'Positioning', w: 0 }],
+  inputs: [{ key: 'value', layer: 'S', label: 'Value', evidence: 'U' }, { key: 'carry', layer: 'M', label: 'Carry', evidence: 'U' }, { key: 'path', layer: 'M', label: 'Path', evidence: 'H' }],
+  pairs: { USDJPY: { score: 0.5, read: 'BULLISH', contribs: { value: -0.1, carry: 0.4, path: 0.2 } } } } };
+const bd = O.coreStore({ swingBook, catalysts, cot, vol, swingBias }, { now: Date.parse('2026-12-07T00:20:00Z'), today: '2026-12-07' }).data.assets.USDJPY.breakdown;
+assert.deepEqual(bd.layers.map(l => [l.id, l.score]), [['S', -0.1], ['M', 0.6]], 'weightless layers left out; contributions summed per layer');
+assert.equal(bd.pairScore, 0.5); assert.equal(bd.positioning.score, -1.8, 'USD 50th (0) and JPY 95th as quote (-1.8)');
+assert.equal(bd.eventRisk.score, 1, 'one meeting in 5 sessions (0.75) + one release (0.25)'); assert.equal(bd.eventRisk.level, 'MEDIUM');
+assert.equal(bd.inputs.find(i => i.key === 'gapShock5').firing, true);
 console.log('macroOutlook: ok');
