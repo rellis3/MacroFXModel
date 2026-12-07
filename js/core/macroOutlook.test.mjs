@@ -6,17 +6,21 @@ import { checkEnvelope } from './registry.js';
 const fx = (over = {}) => ({ asset: 'USDJPY', label: 'USD/JPY', cls: 'FX', call: 'LONG', confidence: 'HIGH', why: 'x', lastDate: '2026-12-04', inputs: [
   { key: 'slow', evidence: 'U', slowScore: 0.74, firing: false }, { key: 'gapShock5', label: '2y yield-gap shock, 5 days', evidence: 'V', z: 1.65, firing: true, hold: 3 }], ...over });
 
-// a validated 5-day call: probability = the study's hit rate; 20-day lean at 50%; 1-day never a direction
+// a validated 5-day call: probability = the study's hit rate; 20-day lean at 50%; 1-day from the day-bias engine (NO DATA without it)
 let h = O.horizonsOf(fx());
 assert.equal(h.h5.view, 'LONG'); assert.equal(h.h5.prob, 0.531); assert.equal(h.h5.evidence, 'V'); assert.equal(h.h5.hold, 3);
 assert.equal(h.h20.view, 'LEAN LONG'); assert.equal(h.h20.prob, 0.5);
-assert.equal(h.h1.view, 'NO EDGE'); assert.match(h.h1.basis, /inside the LONG call/);
+assert.equal(h.h1.view, 'NO DATA'); assert.match(h.h1.basis, /inside the LONG call/);
+const day = { view: 'SHORT', prob: 0.5026, score: -1.2, strength: 'strong', weights: 'own', replay: { hit: 0.5026, calls: 11871, netSigma: -0.027 } };
+h = O.horizonsOf(fx(), day);
+assert.equal(h.h1.view, 'SHORT'); assert.equal(h.h1.prob, 0.5026); assert.equal(h.h1.evidence, 'R'); assert.equal(h.h1.confidence, 'STRONG'); assert.equal(h.h1.hold, 1);
+assert.match(O.alignment(h).line, /1-day bias runs against it/);
 assert.equal(O.alignment(h).state, 'ALIGNED');
 // slow layers lean the other way: CONFLICT
 assert.equal(O.alignment(O.horizonsOf(fx({ inputs: [{ key: 'slow', evidence: 'U', slowScore: -0.5 }, fx().inputs[1]] }))).state, 'CONFLICT');
 // nothing fires: neutral everywhere
 h = O.horizonsOf(fx({ call: 'FLAT', confidence: null, inputs: [{ key: 'slow', evidence: 'U', slowScore: 0.05 }] }));
-assert.deepEqual([h.h20.view, h.h5.view, h.h1.view], ['NEUTRAL', 'NEUTRAL', 'NO EDGE']); assert.equal(O.alignment(h).state, 'NO VIEW');
+assert.deepEqual([h.h20.view, h.h5.view, h.h1.view], ['NEUTRAL', 'NEUTRAL', 'NO DATA']); assert.equal(O.alignment(h).state, 'NO VIEW');
 // metals: dollar rule speaks for 20 days only
 const gold = { asset: 'XAUUSD', label: 'Gold', cls: 'METAL', call: 'SHORT', confidence: 'HIGH', inputs: [{ key: 'dxy20', label: 'Dollar index, 20-day change', evidence: 'V', z: 1.8, firing: true }] };
 h = O.horizonsOf(gold); assert.equal(h.h20.view, 'SHORT'); assert.equal(h.h20.prob, 0.552); assert.equal(h.h5.view, 'NEUTRAL');

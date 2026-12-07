@@ -16,9 +16,8 @@
 //   20 days  a direction only when a 20-day validated rule fires (dollar -> metals, US 2y 3-month change -> energy); the FX slow layers (macro, value,
 //            carry, policy gap: unproven) show as a LEAN at 50%.
 //   5 days   a direction only when the FX 2y yield-gap shock fires (validated at a 3-day hold); a swing-book LOW call shows as a LEAN at 50%.
-//   1 day    no direction: no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since
-//            (macro-input-horizon-map, daily-driver-horizon-map, 2026-12-06). The 1-day read is the expected range, the event risk and, when a longer
-//            call is live, that the day sits inside it.
+//   1 day    the 1-day bias engine (js/core/dayBias.js): a direction for every market from price, dollar and rates & risk inputs at midnight;
+//            its probability is the replay's out-of-sample hit rate for the class and strength (scripts/day-bias-replay). Graded every day.
 //   Blending horizons or inputs into one learned score made results worse every time (overconfident), so the horizons are shown side by side.
 //
 // SHADOW: written once at London midnight (server.js) and graded forward by gradeRecord(). Not a trade signal until that record supports it.
@@ -57,7 +56,7 @@ export function ccysOf(a) {
 const side = s => (s > 0 ? 'LONG' : s < 0 ? 'SHORT' : 'NEUTRAL');
 
 /** One asset's three horizons from its swing-book record. */
-export function horizonsOf(a) {
+export function horizonsOf(a, day = null) {
   const inputs = a.inputs ?? [], fired = inputs.filter(i => i.evidence === 'V' && i.firing && RULE_EVIDENCE[i.key]);
   const out = {};
   for (const h of ['h20', 'h5']) {
@@ -76,9 +75,12 @@ export function horizonsOf(a) {
     }
     out[h] = { view: 'NEUTRAL', prob: RULES.neutralP, evidence: null, confidence: null, basis: h === 'h20' ? 'no validated 20-day input fires' : 'no validated 5-day input fires' };
   }
-  const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V');
-  out.h1 = { view: 'NO EDGE', prob: RULES.neutralP, evidence: 'X', confidence: null,
-    basis: `no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since${live ? `; today sits inside the ${live.view} call (${live.hold}-session hold), which is graded on its hold, not day by day` : ''}` };
+  const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V'), inside = live ? `; today sits inside the ${live.view} call (${live.hold}-session hold)` : '';
+  if (day && /LONG|SHORT/.test(day.view)) {
+    const r = day.replay;
+    out.h1 = { view: day.view, prob: day.prob, evidence: 'R', confidence: day.strength.toUpperCase(), hold: 1, score: day.score,
+      basis: `1-day bias engine: ${day.strength} ${day.view} (score ${day.score}; ${day.weights} weights). Replayed 2022 to today on its class at this strength: right ${pct(r?.hit)} of ${r?.calls ?? 'n/a'} calls, ${r?.netSigma ?? 'n/a'} sigma a call after cost${inside}` };
+  } else out.h1 = { view: 'NO DATA', prob: RULES.neutralP, evidence: null, confidence: null, basis: `1-day bias engine had too few inputs (${(day?.missing ?? ['not run']).join(', ')})${inside}` };
   return out;
 }
 
@@ -86,9 +88,10 @@ export function alignment(h) {
   const dir = x => (/LONG/.test(x.view) ? 1 : /SHORT/.test(x.view) ? -1 : 0), a = dir(h.h20), b = dir(h.h5);
   if (!a && !b) return { state: 'NO VIEW', line: 'no horizon has a view' };
   if (a && b && a !== b) return { state: 'CONFLICT', line: `20-day ${h.h20.view} against 5-day ${h.h5.view}: the shorter call runs against the slower backdrop (size down; the 5-day rule was validated on its own, regardless of the backdrop)` };
-  if (a && b) return { state: 'ALIGNED', line: `20-day and 5-day both ${a > 0 ? 'LONG' : 'SHORT'}` };
-  return { state: 'ONE HORIZON', line: `only the ${a ? '20-day' : '5-day'} horizon has a view` };
+  if (a && b) return { state: 'ALIGNED', line: `20-day and 5-day both ${a > 0 ? 'LONG' : 'SHORT'}${dayNote(h, a)}` };
+  return { state: 'ONE HORIZON', line: `only the ${a ? '20-day' : '5-day'} horizon has a view${dayNote(h, a || b)}` };
 }
+const dayNote = (h, d) => { const x = /LONG/.test(h.h1?.view ?? '') ? 1 : /SHORT/.test(h.h1?.view ?? '') ? -1 : 0; return x ? `; the 1-day bias ${x === d ? 'agrees' : 'runs against it'} (${h.h1.view})` : ''; };
 
 function positioning(a, cot, call) {
   const m = cot?.data?.markets ?? {}, [lo, hi] = RULES.crowd, notes = [];
@@ -135,7 +138,7 @@ export function breakdownOf(a, ctx, pos, cats) {
 }
 
 export function assetOutlook(a, ctx) {
-  const h = horizonsOf(a), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
+  const day = ctx.dayBias?.calls?.[a.asset] ?? null, h = horizonsOf(a, day), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
   const call = h.h5.evidence === 'V' ? h.h5.view : h.h20.evidence === 'V' ? h.h20.view : h.h20.view !== 'NEUTRAL' ? h.h20.view : h.h5.view;
   const pos = positioning(a, ctx.cot, call), range = rangeOf(ctx.vol, VF_KEY[a.asset] === undefined ? a.asset : VF_KEY[a.asset]);
   const ctxC = ccys.map(c => ({ ccy: c, ...(ctx.regime?.data?.byCcy?.[c] ?? {}) }));
@@ -144,11 +147,19 @@ export function assetOutlook(a, ctx) {
   const summary = [
     `20-day ${h.h20.view}${h.h20.evidence === 'V' ? ` (${pct(h.h20.prob)})` : ''}`,
     `5-day ${h.h5.view}${h.h5.evidence === 'V' ? ` (${pct(h.h5.prob)})` : ''}`,
-    `1-day no directional edge${range?.h1 != null ? `, range about ${range.h1}%` : ''}`,
+    `1-day ${h.h1.view}${h.h1.evidence === 'R' ? ` (${h.h1.confidence?.toLowerCase()}, replay ${pct(h.h1.prob)})` : ''}${range?.h1 != null ? `, range about ${range.h1}%` : ''}`,
   ].join('; ') + `. ${al.state === 'CONFLICT' ? 'Horizons CONFLICT. ' : ''}${changers.length ? `Could change it: ${changers.slice(0, 3).join('; ')}.` : 'No scheduled catalyst for its currencies in 20 sessions.'}`;
   return { asset: a.asset, label: a.label, cls: a.cls, ccys, horizons: h, alignment: al, summary, catalysts: cats, positioning: pos, range, context: ctxC,
     risk: { stopPct: a.stopPct ?? null, sigmaDailyPct: a.sigmaDailyPct ?? null, lifecycle: a.lifecycle ?? null }, lastClose: a.lastClose ?? null, lastDate: a.lastDate ?? null,
-    breakdown: breakdownOf(a, ctx, pos, cats), score: r3(a.score), why: a.why ?? null };
+    breakdown: { ...breakdownOf(a, ctx, pos, cats), day: day?.layers ? { layers: day.layers, score: day.score, strength: day.strength, weights: day.weights, replay: day.replay, sigmaPct: day.sigmaPct ?? null } : null },
+    score: r3(a.score), why: a.why ?? null };
+}
+
+function dayLine(assets, db) {
+  const xs = Object.values(assets).filter(x => x.horizons.h1.evidence === 'R'), st = xs.filter(x => x.horizons.h1.confidence === 'STRONG');
+  if (!xs.length) return 'engine not run';
+  const o = db?.overall ?? {}, top = st.sort((p, q) => Math.abs(q.horizons.h1.score) - Math.abs(p.horizons.h1.score)).slice(0, 4).map(x => `${x.asset} ${x.horizons.h1.view}`);
+  return `${xs.length} calls, ${st.length} strong${top.length ? ` (${top.join(', ')})` : ''}; replay 2022 to today right ${pct(o.strong?.hit)} on strong, ${pct(o.weak?.hit)} on weak`;
 }
 
 export const QUALITY = [
@@ -158,7 +169,7 @@ export const QUALITY = [
 ];
 
 export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
-  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol, swingBias: inputs.swingBias };
+  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol, swingBias: inputs.swingBias, dayBias: inputs.dayBias };
   const qItems = {
     direction: Q.item([Q.rule('direction', !!sb?.assets, 'fail', 'swing book not held')]),
     layers: Q.item(['regime', 'catalysts', 'cot', 'vol'].map(k => Q.rule('layers', !!ctx[k]?.data, 'warn', `${k} not held`))),
@@ -173,7 +184,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   views.sort((x, y) => rank(y) - rank(x) || Math.max(y.horizons.h20.prob, y.horizons.h5.prob) - Math.max(x.horizons.h20.prob, x.horizons.h5.prob));
   const env = inputs.regime?.data, cat = inputs.catalysts?.data;
   const nV = views.filter(x => rank(x) === 2).length, conflicts = views.filter(x => x.alignment.state === 'CONFLICT').map(x => x.asset);
-  const headline = `${env?.headline ?? 'Environment n/a.'} ${cat?.headline ?? ''} Direction: ${nV} asset${nV === 1 ? '' : 's'} with a validated call${conflicts.length ? `; horizons conflict on ${conflicts.join(', ')}` : ''}; ${views.length - nV} unproven leans (50%). 1-day direction: no edge anywhere (range and event risk only).`.replace(/\s+/g, ' ').trim();
+  const headline = `${env?.headline ?? 'Environment n/a.'} ${cat?.headline ?? ''} Direction: ${nV} asset${nV === 1 ? '' : 's'} with a validated call${conflicts.length ? `; horizons conflict on ${conflicts.join(', ')}` : ''}; ${views.length - nV} unproven leans (50%). 1-day: ${dayLine(assets, inputs.dayBias)}.`.replace(/\s+/g, ' ').trim();
   const sources = [['swing-book', 'Direction (core swing book)', inputs.swingBook?.asOf], ['macro-regime', 'Environment (core macro regime)', inputs.regime?.asOf], ['catalysts', 'Catalysts (core)', inputs.catalysts?.asOf], ['cot', 'COT (core)', inputs.cot?.asOf], ['vol-forecast', 'Ranges (core vol forecast)', inputs.vol?.asOf]]
     .map(([id, label, at]) => ({ id, label, asOf: at ?? null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
@@ -183,7 +194,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     notes: [
       'SHADOW: a forward record from the first midnight snapshot. Not a trade signal until that record supports it.',
       'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.',
-      '1-day direction: no proven edge (no 1-day direction rule has passed: 25 tested (2 null, 23 too few calls to tell); credit, VIX and equity moves led FX by a day in 2020-22 but not since). The 1-day read is range plus event risk.',
+      '1-day: the day-bias engine (price, dollar, rates & risk at midnight), probability = its 2022-to-today replay hit rate for the class and strength; graded every day from the stamped midnight price.',
       'Environment, catalysts and positioning explain and size; they cast no direction vote (their own verdicts are on macro-regime and catalysts).',
     ],
     data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line })) } : null,
@@ -204,9 +215,9 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
  */
 export function gradeRecord(snapshots = [], bars = {}, symOf = a => a, live = {}) {
   const rows = [], lr = (a, b) => (fin(a) && fin(b) && a > 0 && b > 0 ? Math.log(a / b) * 100 : null);
-  for (const s of snapshots) for (const x of Object.values(s?.data?.assets ?? {})) for (const h of ['h20', 'h5']) {
+  for (const s of snapshots) for (const x of Object.values(s?.data?.assets ?? {})) for (const h of ['h20', 'h5', 'h1']) {
     const v = x.horizons?.[h]; if (!v || !/LONG|SHORT/.test(v.view)) continue;
-    const b = bars[symOf(x.asset)] ?? [], i = b.findIndex(k => k.date === s.date), hold = v.hold ?? (h === 'h20' ? 20 : 5);
+    const b = bars[symOf(x.asset)] ?? [], i = b.findIndex(k => k.date === s.date), hold = v.hold ?? (h === 'h20' ? 20 : h === 'h1' ? 1 : 5);
     const dir = /LONG/.test(v.view) ? 1 : -1;
     const entryPx = fin(x.entry?.px) ? x.entry.px : i >= 0 && fin(b[i].o) ? b[i].o : null;
     const entrySrc = fin(x.entry?.px) ? 'stamped at London 00:00' : entryPx != null ? 'daily open (London 00:00)' : null;
@@ -225,7 +236,7 @@ export function gradeRecord(snapshots = [], bars = {}, symOf = a => a, live = {}
     const lv = live[x.asset], markPx = ret != null ? exitPx : fin(lv?.px) ? lv.px : path.at(-1)?.close ?? null;
     const mr = entryPx != null && markPx != null ? lr(markPx, entryPx) : null, markRet = mr == null ? null : dir * mr;
     const status = ret != null ? 'graded' : entryPx == null ? 'pending' : 'open';
-    rows.push({ date: s.date, asset: x.asset, label: x.label ?? x.asset, horizon: h, view: v.view, evidence: v.evidence, prob: v.prob, hold,
+    rows.push({ date: s.date, asset: x.asset, label: x.label ?? x.asset, horizon: h, view: v.view, evidence: v.evidence, prob: v.prob, hold, confidence: v.confidence ?? null,
       entryPx, entrySrc, exitPx, exitDate: exitPx != null ? b[j].date : null,
       markPx, markAt: ret != null ? b[j].date : fin(lv?.px) ? lv.at ?? 'now' : path.at(-1)?.date ?? null,
       markRet: r3(markRet), sessions: path.length, mfe: r3(mfe), mae: r3(mae), path,
@@ -238,5 +249,7 @@ export function gradeRecord(snapshots = [], bars = {}, symOf = a => a, live = {}
       open: o.length, rightNow: o.filter(r => r.rightNow).length };
   };
   rows.sort((p, q) => (p.date !== q.date ? (p.date < q.date ? 1 : -1) : (p.evidence === 'V' ? 0 : 1) - (q.evidence === 'V' ? 0 : 1)));
-  return { rows, byGroup: { validated: sumUp(rows.filter(r => r.evidence === 'V')), leans: sumUp(rows.filter(r => r.evidence !== 'V')), h20: sumUp(rows.filter(r => r.horizon === 'h20')), h5: sumUp(rows.filter(r => r.horizon === 'h5')) } };
+  const day = rows.filter(r => r.horizon === 'h1'), multi = rows.filter(r => r.horizon !== 'h1');
+  return { rows, byGroup: { validated: sumUp(multi.filter(r => r.evidence === 'V')), leans: sumUp(multi.filter(r => r.evidence !== 'V')), h20: sumUp(rows.filter(r => r.horizon === 'h20')), h5: sumUp(rows.filter(r => r.horizon === 'h5')),
+    h1: sumUp(day), h1Strong: sumUp(day.filter(r => r.confidence === 'STRONG')) } };
 }

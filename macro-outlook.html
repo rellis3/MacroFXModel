@@ -72,8 +72,9 @@ ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
 
 <div class="card warn" style="margin-top:12px">
  <b>Shadow, graded forward.</b> A direction appears only when a <span class="ev V">V</span> validated rule fires, at the horizon it was tested at, and its
- probability is that rule's out-of-sample hit rate (53-56%). Unproven leans read 50%. The 1-day view is range and event risk only, because no
- 1-day direction rule tested has passed yet (25 tested; most had too few calls to tell). The environment and catalysts explain the backdrop and set size; they don't vote on direction.
+ probability is that rule's out-of-sample hit rate (53-56%). Unproven leans read 50%. The 1-day view comes from the <b>1-day bias engine</b>: price,
+ dollar and rates &amp; risk inputs at midnight, a direction for every market, and its probability is what the same engine scored replayed on 2022 to today
+ (about 50-51%: a thin edge, so it is graded every day from the midnight price). The environment and catalysts explain the backdrop and set size; they don't vote on direction.
 </div>
 
 <div class="card" id="headline" style="font-size:15px"></div>
@@ -143,12 +144,24 @@ const EVW = { V: 'validated: votes in full past its threshold', U: 'unproven: sm
 function renderMeter(a) {
   const d = window.D, b = a.breakdown ?? {}, env = d.environment, out = [];
   // the verdict dials: signed edge = direction x (probability - 50%)
-  const edge = h => { const dir = /LONG/.test(h.view) ? 1 : /SHORT/.test(h.view) ? -1 : 0; return dir && h.evidence === 'V' ? Math.round(dir * (h.prob - 0.5) * 1000) / 10 : 0; };
+  const edge = h => { const dir = /LONG/.test(h.view) ? 1 : /SHORT/.test(h.view) ? -1 : 0; return dir && (h.evidence === 'V' || h.evidence === 'R') ? Math.round(dir * (h.prob - 0.5) * 1000) / 10 : 0; };
   const verdict = ['h20', 'h5', 'h1'].map(k => { const h = a.horizons[k];
-    return meterCard({ title: `${k.slice(1)}-day verdict`, cap: h.evidence === 'V' ? 'validated rule fired' : h.view === 'NO EDGE' ? 'direction untestable at 1 day' : 'no validated rule: 50%', kind: 'verdict',
+    return meterCard({ title: `${k.slice(1)}-day verdict`, cap: h.evidence === 'V' ? 'validated rule fired' : h.evidence === 'R' ? `1-day engine · ${h.confidence?.toLowerCase()} · replayed 2022-26` : h.view === 'NO DATA' ? '1-day engine: too few inputs' : 'no validated rule: 50%', kind: 'verdict',
       v: edge(h), opts: { lo: -10, hi: 10, zones: [{ from: -10, to: -1, c: C.short }, { from: -1, to: 1, c: C.mid }, { from: 1, to: 10, c: C.long }], ends: ['40%', '60%'] },
-      valText: `${h.view}${h.evidence === 'V' ? ` · ${pct(h.prob)}` : ''}`, word: h.evidence === 'V' ? `edge ${edge(h) >= 0 ? '+' : ''}${edge(h)} pts over a coin flip` : 'needle stays at 50%', how: `<div>${esc(h.basis)}</div>` }); }).join('');
+      valText: `${h.view}${h.evidence === 'V' || h.evidence === 'R' ? ` · ${pct(h.prob)}` : ''}`, word: h.evidence === 'V' || h.evidence === 'R' ? `edge ${edge(h) >= 0 ? '+' : ''}${edge(h)} pts over a coin flip` : 'needle stays at 50%', how: `<div>${esc(h.basis)}</div>` }); }).join('');
   out.push(`<div class="sub2">The verdict</div><div class="meters">${verdict}</div>`);
+  // the 1-day bias engine: its score and the three layers that make it
+  const dy = b.day;
+  if (dy) {
+    const rp = dy.replay, dc = [meterCard({ title: '1-day score', cap: `${dy.strength} · weights: ${dy.weights}`, kind: 'votes', v: dy.score, opts: { lo: -2, hi: 2, ticks: [-1, -0.5, 0.5, 1], ends: ['SHORT', 'LONG'] },
+      word: `${dy.strength} ${a.horizons.h1.view}: replay right ${pct(rp?.hit)} of ${rp?.calls ?? 'n/a'} calls`, how: `<div>Score = the sum of every input's z times its weight, scaled so 1 is a typical strong day. Weak under 0.5, medium 0.5-1, strong 1 and up (the dashed ticks).
+        Replayed 2022 to today on this market's class at this strength: right ${pct(rp?.hit)}, ${rp?.netSigma ?? 'n/a'} sigma a call after cost (95% range ${rp?.netCI?.join(' to ') ?? 'n/a'}).</div>${bars(dy.layers.map(l => ({ label: l.name, v: l.score })), 1)}` })];
+    for (const l of dy.layers) dc.push(meterCard({ title: `${l.name} (1-day)`, cap: l.id === 'price' ? 'yesterday, 5 and 20 days, close in range' : l.id === 'dollar' ? 'USD basket, 1 and 5 days' : 'US 2y, VIX, breakevens, real yield', kind: 'votes', v: l.score,
+      opts: { lo: -1, hi: 1, zones: [{ from: -1, to: -0.1, c: C.short }, { from: -0.1, to: 0.1, c: C.mid }, { from: 0.1, to: 1, c: C.long }], ends: ['SHORT', 'LONG'] },
+      word: `${lean(l.score, 0.1, 'pushes LONG', 'pushes SHORT')} for ${a.label}`,
+      how: bars(l.items.map(i => ({ label: i.label, v: i.contrib, text: `${i.contrib >= 0 ? '+' : ''}${i.contrib} (z ${i.z ?? 'n/a'} × w ${i.weight})` })), Math.max(0.3, ...l.items.map(i => Math.abs(i.contrib ?? 0)))) }));
+    out.push(`<div class="sub2">1-day bias: how tomorrow's call was decided</div><div class="meters">${dc.join('')}</div>`);
+  }
   // direction layers
   const dirCards = [];
   for (const l of b.layers ?? []) dirCards.push(meterCard({ title: `${l.name} layer`, cap: `${l.clock} · prior weight ${l.weight} · ${l.role}`, kind: 'shown', v: l.score, opts: { lo: -1, hi: 1, zones: [{ from: -1, to: -0.1, c: C.short }, { from: -0.1, to: 0.1, c: C.mid }, { from: 0.1, to: 1, c: C.long }], ends: [a.ccys[1] ?? '', a.ccys[0] ?? ''] },
@@ -205,7 +218,7 @@ function renderCats(c) {
     + `<div class="mute" style="margin-top:6px">Data releases are known to ${esc(c.calendarTo ?? 'n/a')} (the week's calendar); beyond that only central-bank meetings are listed.</div>`;
 }
 function hzCell(label, h) {
-  const p = h.evidence === 'V' ? ` · ${pct(h.prob)}` : h.view === 'NO EDGE' ? '' : ' · 50%';
+  const p = h.evidence === 'V' || h.evidence === 'R' ? ` · ${pct(h.prob)}` : h.view === 'NO DATA' ? '' : ' · 50%';
   return `<div><span class="mute">${label}</span><b class="${vcls(h.view)}">${esc(h.view)}${p}</b></div>`;
 }
 function renderMkt(a) {
@@ -266,19 +279,19 @@ function badge(r) {
   return r.rightNow ? `<span class="st EASY">↗ right so far ${fr(r.markRet)}</span>` : `<span class="st TIGHT">↘ wrong so far ${fr(r.markRet)}</span>`;
 }
 function traceRow(r) {
-  const hz = r.horizon === 'h20' ? '20-day' : '5-day', cls = /LONG/.test(r.view) ? (/LEAN/.test(r.view) ? 'v-LEAN' : 'v-LONG') : /LEAN/.test(r.view) ? 'v-LEAN' : 'v-SHORT';
+  const hz = r.horizon === 'h20' ? '20-day' : r.horizon === 'h1' ? '1-day' : '5-day', cls = /LONG/.test(r.view) ? (/LEAN/.test(r.view) ? 'v-LEAN' : 'v-LONG') : /LEAN/.test(r.view) ? 'v-LEAN' : 'v-SHORT';
   const now = r.status === 'graded' ? `exit ${fpx(r.exitPx)} (00:00 ${fdt(r.exitDate)})` : r.markPx == null ? '' : !isLive(r.markAt) ? `last close ${fpx(r.markPx)} (${fdt(r.markAt)})` : `now ${fpx(r.markPx)} (${new Date(r.markAt).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })})`;
   const day = r.status === 'graded' ? `held ${r.hold} sessions` : `session ${Math.min(r.sessions + 1, r.hold)} of ${r.hold}`;
   return `<div class="card trace"><div class="top"><b>${esc(r.label)}</b> <span class="${cls}" style="font-weight:700">${esc(hz)} ${esc(r.view)}</span>
-    <span class="mute">${r.evidence === 'V' ? `validated ${pct(r.prob)}` : 'unproven, 50%'} · issued ${fdt(r.date)}</span> ${badge(r)}</div>
+    <span class="mute">${r.evidence === 'V' ? `validated ${pct(r.prob)}` : r.evidence === 'R' ? `${(r.confidence ?? '').toLowerCase()} · replay ${pct(r.prob)}` : 'unproven, 50%'} · issued ${fdt(r.date)}</span> ${badge(r)}</div>
     <div class="tr2">${spark(r)}<div class="mute">00:00 London entry <b style="color:var(--ink)">${fpx(r.entryPx)}</b>${r.entrySrc === 'stamped at London 00:00' ? '' : ' <span title="this issue was written before the midnight stamp existed; entry is the London-midnight daily open">(daily open)</span>'}<br>
     ${esc(now)}<br>${day}${r.mfe != null ? ` · best ${fr(r.mfe)} · worst ${fr(r.mae)}` : ''}</div></div></div>`;
 }
 function renderTrace() {
   if (!REC) return;
-  const rows = REC.rows.filter(r => TFILT === 'all' || (TFILT === 'V' ? r.evidence === 'V' : r.evidence !== 'V'));
-  const n = k => REC.rows.filter(r => k === 'all' || (k === 'V' ? r.evidence === 'V' : r.evidence !== 'V')).length;
-  $('tfilt').innerHTML = [['V', 'Validated calls'], ['U', 'Unproven leans'], ['all', 'All']].map(([k, l]) => `<button class="${k === TFILT ? 'on' : ''}" onclick="TFILT='${k}';renderTrace()">${l} (${n(k)})</button>`).join('');
+  const inG = (r, k) => k === 'all' || (k === 'V' ? r.evidence === 'V' : k === 'D' ? r.horizon === 'h1' : k === 'DS' ? r.horizon === 'h1' && r.confidence === 'STRONG' : r.evidence !== 'V' && r.horizon !== 'h1');
+  const rows = REC.rows.filter(r => inG(r, TFILT)), n = k => REC.rows.filter(r => inG(r, k)).length;
+  $('tfilt').innerHTML = [['V', 'Validated calls'], ['DS', '1-day strong'], ['D', '1-day all'], ['U', 'Unproven leans'], ['all', 'All']].map(([k, l]) => `<button class="${k === TFILT ? 'on' : ''}" onclick="TFILT='${k}';renderTrace()">${l} (${n(k)})</button>`).join('');
   $('trace').innerHTML = rows.length ? rows.slice(0, 60).map(traceRow).join('') : '<div class="card mute">No calls in this group yet. The first midnight issue is written between 00:10 and 00:45 London on the next weekday.</div>';
 }
 fetch('/api/core/macro-outlook/record', { cache: 'no-store' }).then(r => r.json()).then(r => {
@@ -286,7 +299,7 @@ fetch('/api/core/macro-outlook/record', { cache: 'no-store' }).then(r => r.json(
   const g = r.byGroup ?? {}, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.calls}</td><td class="n">${x.open ? `${x.open} <span class="mute">(${x.rightNow}↗)</span>` : 0}</td><td class="n">${x.graded}</td><td class="n">${x.hitRate == null ? '–' : pct(x.hitRate)}</td><td class="n">${x.expected == null ? '–' : pct(x.expected)}</td><td class="n">${x.meanRetPct ?? '–'}</td></tr>`;
   $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}. Each call starts at the price at 00:00 London on its issue night and is graded at 00:00 London after its tested hold; until then it is marked at the latest price${r.livePrices ? ` (${r.livePrices} live)` : ''}.</div>
     <div class="scroll"><table><tr><th>Group</th><th>Calls</th><th>Open <span class="mute">(↗ right now)</span></th><th>Graded</th><th>Hit</th><th>Expected</th><th>Mean %</th></tr>
-    ${row('Validated calls', g.validated)}${row('Unproven leans', g.leans)}${row('20-day', g.h20)}${row('5-day', g.h5)}</table></div>`;
+    ${row('Validated calls', g.validated)}${row('Unproven leans', g.leans)}${row('20-day', g.h20)}${row('5-day', g.h5)}${g.h1 ? row('1-day (all)', g.h1) + row('1-day strong', g.h1Strong) : ''}</table></div>`;
   REC = r; renderTrace();
 }).catch(e => { $('record').innerHTML = `<span class="mute">Scoreboard not available yet: ${esc(e.message)}</span>`; });
 </script>

@@ -2457,7 +2457,11 @@
     [
      "2026-12-07",
      "Built and shadowed on the core. First live read: conditions TIGHT (-1.07), Fed priced to hike 108% for 9 Dec; 5 validated calls (WTI/NATGAS short 20d, USDJPY long / AUDUSD, AUDCAD short 5d)."
-    ]
+    ],
+    {
+     "date": "2026-12-07",
+     "text": "1-day bias engine added: a direction for every market from price, dollar and rates & risk at midnight. Replay 2022 to 3 Dec 2026: hit 49.7% all, 50.3% strong (in sample 51.8%). Probability shown = the replay rate; graded daily from the midnight price."
+    }
    ]
   },
   {

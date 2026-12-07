@@ -1,0 +1,561 @@
+{
+ "rows": 94448,
+ "fit": [
+  "2016-03-28",
+  "2021-12-31"
+ ],
+ "oos": [
+  "2022-01-03",
+  "2026-12-02"
+ ],
+ "inputs": [
+  "REV1",
+  "MOM5",
+  "MOM20",
+  "CLOC",
+  "USDX1",
+  "USDX5",
+  "US2Y1",
+  "US2Y5",
+  "VIX1",
+  "VIX5",
+  "BEI1",
+  "BEI5",
+  "TIPS1",
+  "TIPS5"
+ ],
+ "all": {
+  "calls": 43509,
+  "hit": 0.4969,
+  "meanSigma": -0.0038,
+  "netSigma": -0.0338,
+  "netCI": [
+   -0.0552,
+   -0.0127
+  ],
+  "p": 1.0
+ },
+ "byStrength": {
+  "weak": {
+   "calls": 18605,
+   "hit": 0.4917,
+   "meanSigma": -0.0151,
+   "netSigma": -0.0451,
+   "netCI": [
+    -0.0594,
+    -0.0237
+   ],
+   "p": 1.0
+  },
+  "medium": {
+   "calls": 13033,
+   "hit": 0.499,
+   "meanSigma": 0.0066,
+   "netSigma": -0.0234,
+   "netCI": [
+    -0.0624,
+    -0.0048
+   ],
+   "p": 0.988
+  },
+  "strong": {
+   "calls": 11871,
+   "hit": 0.5026,
+   "meanSigma": 0.0027,
+   "netSigma": -0.0273,
+   "netCI": [
+    -0.0431,
+    0.0386
+   ],
+   "p": 0.5285
+  }
+ },
+ "byClass": {
+  "FX": {
+   "calls": 34635,
+   "hit": 0.4945,
+   "meanSigma": -0.0067,
+   "netSigma": -0.0367,
+   "netCI": [
+    -0.0586,
+    -0.0155
+   ],
+   "p": 1.0
+  },
+  "IDX": {
+   "calls": 7604,
+   "hit": 0.5068,
+   "meanSigma": 0.0081,
+   "netSigma": -0.0219,
+   "netCI": [
+    -0.0704,
+    0.027
+   ],
+   "p": 0.8185
+  },
+  "METAL": {
+   "calls": 1270,
+   "hit": 0.5024,
+   "meanSigma": 0.0049,
+   "netSigma": -0.0251,
+   "netCI": [
+    -0.0894,
+    0.0386
+   ],
+   "p": 0.779
+  }
+ },
+ "byClassStrength": {
+  "FX/weak": {
+   "calls": 14984,
+   "hit": 0.4887,
+   "meanSigma": -0.0217,
+   "netSigma": -0.0517,
+   "netCI": [
+    -0.0664,
+    -0.0278
+   ],
+   "p": 1.0
+  },
+  "FX/medium": {
+   "calls": 10267,
+   "hit": 0.4974,
+   "meanSigma": 0.0043,
+   "netSigma": -0.0257,
+   "netCI": [
+    -0.0658,
+    0.0023
+   ],
+   "p": 0.9655
+  },
+  "FX/strong": {
+   "calls": 9384,
+   "hit": 0.5004,
+   "meanSigma": 0.0053,
+   "netSigma": -0.0247,
+   "netCI": [
+    -0.0557,
+    0.0297
+   ],
+   "p": 0.716
+  },
+  "IDX/weak": {
+   "calls": 3058,
+   "hit": 0.502,
+   "meanSigma": 0.0206,
+   "netSigma": -0.0094,
+   "netCI": [
+    -0.046,
+    0.0568
+   ],
+   "p": 0.445
+  },
+  "IDX/medium": {
+   "calls": 2396,
+   "hit": 0.51,
+   "meanSigma": 0.0111,
+   "netSigma": -0.0189,
+   "netCI": [
+    -0.0789,
+    0.0443
+   ],
+   "p": 0.721
+  },
+  "IDX/strong": {
+   "calls": 2150,
+   "hit": 0.5102,
+   "meanSigma": -0.0131,
+   "netSigma": -0.0431,
+   "netCI": [
+    -0.1108,
+    0.0554
+   ],
+   "p": 0.7315
+  },
+  "METAL/weak": {
+   "calls": 563,
+   "hit": 0.5151,
+   "meanSigma": -0.0338,
+   "netSigma": -0.0638,
+   "netCI": [
+    -0.1618,
+    0.0323
+   ],
+   "p": 0.913
+  },
+  "METAL/medium": {
+   "calls": 370,
+   "hit": 0.473,
+   "meanSigma": 0.0405,
+   "netSigma": 0.0105,
+   "netCI": [
+    -0.1033,
+    0.123
+   ],
+   "p": 0.4095
+  },
+  "METAL/strong": {
+   "calls": 337,
+   "hit": 0.5134,
+   "meanSigma": 0.0306,
+   "netSigma": 0.0006,
+   "netCI": [
+    -0.107,
+    0.1151
+   ],
+   "p": 0.4795
+  }
+ },
+ "byYear": {
+  "2022": {
+   "calls": 8821,
+   "hit": 0.4937,
+   "meanSigma": -0.0113,
+   "netSigma": -0.0413,
+   "netCI": [
+    -0.0955,
+    0.0079
+   ],
+   "p": 0.9445
+  },
+  "2023": {
+   "calls": 8817,
+   "hit": 0.4939,
+   "meanSigma": -0.0104,
+   "netSigma": -0.0404,
+   "netCI": [
+    -0.0829,
+    -0.0037
+   ],
+   "p": 0.9855
+  },
+  "2024": {
+   "calls": 8874,
+   "hit": 0.4911,
+   "meanSigma": -0.0131,
+   "netSigma": -0.0431,
+   "netCI": [
+    -0.086,
+    0.0011
+   ],
+   "p": 0.972
+  },
+  "2025": {
+   "calls": 8850,
+   "hit": 0.4977,
+   "meanSigma": -0.0064,
+   "netSigma": -0.0364,
+   "netCI": [
+    -0.0802,
+    0.0075
+   ],
+   "p": 0.939
+  },
+  "2026": {
+   "calls": 8147,
+   "hit": 0.5088,
+   "meanSigma": 0.0246,
+   "netSigma": -0.0054,
+   "netCI": [
+    -0.05,
+    0.0407
+   ],
+   "p": 0.5745
+  }
+ },
+ "byAsset": {
+  "AUDCAD": {
+   "calls": 1283,
+   "hit": 0.5129,
+   "netSigma": -0.0202
+  },
+  "AUDCHF": {
+   "calls": 1281,
+   "hit": 0.4778,
+   "netSigma": -0.0714
+  },
+  "AUDJPY": {
+   "calls": 1283,
+   "hit": 0.4793,
+   "netSigma": -0.0583
+  },
+  "AUDNZD": {
+   "calls": 1283,
+   "hit": 0.4825,
+   "netSigma": -0.0505
+  },
+  "AUDUSD": {
+   "calls": 1283,
+   "hit": 0.4895,
+   "netSigma": -0.0515
+  },
+  "CADCHF": {
+   "calls": 1281,
+   "hit": 0.498,
+   "netSigma": -0.0192
+  },
+  "CADJPY": {
+   "calls": 1283,
+   "hit": 0.4864,
+   "netSigma": -0.0325
+  },
+  "CHFJPY": {
+   "calls": 1283,
+   "hit": 0.5051,
+   "netSigma": -0.0266
+  },
+  "DE40": {
+   "calls": 1255,
+   "hit": 0.4996,
+   "netSigma": -0.0582
+  },
+  "EURAUD": {
+   "calls": 1283,
+   "hit": 0.5035,
+   "netSigma": -0.0061
+  },
+  "EURCAD": {
+   "calls": 1283,
+   "hit": 0.4988,
+   "netSigma": 0.0045
+  },
+  "EURCHF": {
+   "calls": 1283,
+   "hit": 0.4988,
+   "netSigma": -0.0528
+  },
+  "EURGBP": {
+   "calls": 1283,
+   "hit": 0.5004,
+   "netSigma": -0.0254
+  },
+  "EURJPY": {
+   "calls": 1283,
+   "hit": 0.4988,
+   "netSigma": -0.0484
+  },
+  "EURNZD": {
+   "calls": 1283,
+   "hit": 0.5152,
+   "netSigma": 0.0113
+  },
+  "EURUSD": {
+   "calls": 1283,
+   "hit": 0.4918,
+   "netSigma": -0.0475
+  },
+  "GBPAUD": {
+   "calls": 1283,
+   "hit": 0.4887,
+   "netSigma": -0.0646
+  },
+  "GBPCAD": {
+   "calls": 1283,
+   "hit": 0.4996,
+   "netSigma": -0.0424
+  },
+  "GBPCHF": {
+   "calls": 1283,
+   "hit": 0.4793,
+   "netSigma": -0.0805
+  },
+  "GBPJPY": {
+   "calls": 1283,
+   "hit": 0.4778,
+   "netSigma": -0.0428
+  },
+  "GBPNZD": {
+   "calls": 1282,
+   "hit": 0.5062,
+   "netSigma": -0.0165
+  },
+  "GBPUSD": {
+   "calls": 1283,
+   "hit": 0.4903,
+   "netSigma": -0.0447
+  },
+  "NAS100": {
+   "calls": 1278,
+   "hit": 0.4977,
+   "netSigma": -0.0106
+  },
+  "NZDCAD": {
+   "calls": 1282,
+   "hit": 0.4969,
+   "netSigma": -0.0349
+  },
+  "NZDJPY": {
+   "calls": 1283,
+   "hit": 0.4996,
+   "netSigma": -0.0507
+  },
+  "NZDUSD": {
+   "calls": 1283,
+   "hit": 0.484,
+   "netSigma": -0.037
+  },
+  "UK100": {
+   "calls": 1242,
+   "hit": 0.5137,
+   "netSigma": -0.011
+  },
+  "US2000": {
+   "calls": 1277,
+   "hit": 0.4996,
+   "netSigma": -0.0423
+  },
+  "US30": {
+   "calls": 1276,
+   "hit": 0.5196,
+   "netSigma": -0.012
+  },
+  "US500": {
+   "calls": 1276,
+   "hit": 0.511,
+   "netSigma": 0.0023
+  },
+  "USDCAD": {
+   "calls": 1283,
+   "hit": 0.4965,
+   "netSigma": -0.0039
+  },
+  "USDCHF": {
+   "calls": 1283,
+   "hit": 0.5097,
+   "netSigma": -0.0183
+  },
+  "USDJPY": {
+   "calls": 1283,
+   "hit": 0.4832,
+   "netSigma": -0.0595
+  },
+  "XAUUSD": {
+   "calls": 1270,
+   "hit": 0.5024,
+   "netSigma": -0.0251
+  }
+ },
+ "fitInSample": {
+  "hit": 0.5175,
+  "meanSigma": 0.0491
+ },
+ "placebo": {
+  "calls": 43509,
+  "hit": 0.4986,
+  "meanSigma": -0.0008,
+  "netSigma": -0.0308,
+  "netCI": [
+   -0.0421,
+   -0.0203
+  ],
+  "p": 1.0
+ },
+ "singleInputs": {
+  "REV1": {
+   "hit": 0.502,
+   "meanSigma": 0.0161
+  },
+  "MOM5": {
+   "hit": 0.4995,
+   "meanSigma": 0.0027
+  },
+  "MOM20": {
+   "hit": 0.5035,
+   "meanSigma": 0.0127
+  },
+  "CLOC": {
+   "hit": 0.4998,
+   "meanSigma": 0.0081
+  },
+  "USDX1": {
+   "hit": 0.4908,
+   "meanSigma": -0.0175
+  },
+  "USDX5": {
+   "hit": 0.4978,
+   "meanSigma": -0.0123
+  },
+  "US2Y1": {
+   "hit": 0.4576,
+   "meanSigma": 0.0074
+  },
+  "US2Y5": {
+   "hit": 0.4856,
+   "meanSigma": 0.0186
+  },
+  "VIX1": {
+   "hit": 0.4965,
+   "meanSigma": -0.0028
+  },
+  "VIX5": {
+   "hit": 0.4998,
+   "meanSigma": 0.0048
+  },
+  "BEI1": {
+   "hit": 0.4043,
+   "meanSigma": -0.0123
+  },
+  "BEI5": {
+   "hit": 0.4644,
+   "meanSigma": 0.0066
+  },
+  "TIPS1": {
+   "hit": 0.4646,
+   "meanSigma": 0.0068
+  },
+  "TIPS5": {
+   "hit": 0.4813,
+   "meanSigma": 0.0024
+  }
+ },
+ "classPool": {
+  "FX": {
+   "REV1": -0.0011,
+   "MOM5": -0.0117,
+   "MOM20": -0.004,
+   "CLOC": -0.0095,
+   "USDX1": -0.0144,
+   "USDX5": -0.0133,
+   "US2Y1": -0.0073,
+   "US2Y5": 0.0114,
+   "VIX1": 0.0076,
+   "VIX5": -0.0179,
+   "BEI1": -0.0061,
+   "BEI5": 0.0147,
+   "TIPS1": -0.0096,
+   "TIPS5": -0.0072
+  },
+  "IDX": {
+   "REV1": -0.0162,
+   "MOM5": -0.0108,
+   "MOM20": -0.0064,
+   "CLOC": -0.018,
+   "USDX1": -0.0256,
+   "USDX5": 0.0048,
+   "US2Y1": -0.0354,
+   "US2Y5": -0.0005,
+   "VIX1": 0.0206,
+   "VIX5": -0.0228,
+   "BEI1": -0.0288,
+   "BEI5": -0.0102,
+   "TIPS1": -0.0355,
+   "TIPS5": -0.0273
+  },
+  "METAL": {
+   "REV1": 0.0208,
+   "MOM5": 0.0089,
+   "MOM20": 0.0154,
+   "CLOC": 0.0162,
+   "USDX1": 0.0276,
+   "USDX5": 0.0192,
+   "US2Y1": -0.0052,
+   "US2Y5": -0.0243,
+   "VIX1": -0.0447,
+   "VIX5": -0.01,
+   "BEI1": 0.0565,
+   "BEI5": 0.0292,
+   "TIPS1": -0.0603,
+   "TIPS5": -0.0416
+  }
+ }
+}

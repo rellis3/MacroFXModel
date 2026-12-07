@@ -22768,8 +22768,18 @@ app.get('/api/core/catalysts', _coreStoreRoute(_coreCatalystsStore));
 const _MO_KEY = d => `macro_outlook_${d}`, _MO_INDEX = 'macro_outlook_index';
 async function _moBuild(today, swingBook) {
   const MO = await import('./js/core/macroOutlook.js'), safe = (k, p) => p.catch(e => { console.warn(`[macro-outlook] ${k}:`, e.message); return null; });
-  const [regime, catalysts, cot, vol, swingBias] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore()), safe('swing-bias', _coreSwingStore())]);
-  return MO.coreStore({ swingBook, regime, catalysts, cot, vol, swingBias }, { now: Date.now(), today });
+  const [regime, catalysts, cot, vol, swingBias, hist] = await Promise.all([safe('regime', _coreMacroRegimeStore()), safe('catalysts', _coreCatalystsStore(today)), safe('cot', _coreCotStore()), safe('vol', _coreVfStore()), safe('swing-bias', _coreSwingStore()), safe('history', _sbHistory())]);
+  // the 1-day bias engine (js/core/dayBias.js) on the swing book's London-midnight bars and FRED series: complete bars before today only
+  let dayBias = null, h = hist;
+  // yesterday's bar completes at London midnight: a history cached before then lacks it, so refetch once (weekdays: the previous weekday)
+  const prevDay = (() => { let t = Date.parse(`${today}T12:00:00Z`) - 864e5; while ([0, 6].includes(new Date(t).getUTCDay())) t -= 864e5; return new Date(t).toISOString().slice(0, 10); })();
+  if (h?.bars && (h.bars.EUR_USD ?? []).filter(x => x.date < today).at(-1)?.date < prevDay) { _sbHistC.at = 0; h = await _sbHistory().catch(() => hist); }
+  if (h?.bars) {
+    const [DB, SB] = await Promise.all([import('./js/core/dayBias.js'), import('./js/core/swingBook.js')]);
+    const bars = Object.fromEntries(Object.entries(h.bars).map(([s, b]) => [s, (b ?? []).filter(x => x.date < today)]));
+    try { dayBias = DB.dayBias(SB.ASSETS, bars, h.series, today); } catch (e) { console.warn('[macro-outlook] day-bias:', e.message); }
+  }
+  return MO.coreStore({ swingBook, regime, catalysts, cot, vol, swingBias, dayBias }, { now: Date.now(), today });
 }
 let _moLive = { at: 0, key: '', body: null };
 async function _coreMacroOutlookStore() {
@@ -22826,7 +22836,7 @@ async function _macroOutlookMidnightTick() {
     if (!env.ok) { console.warn(`[macro-outlook] ${date}: not built, not stored`); return; }
     // stamp the London-midnight price (first M1 bar of the London day) on every market with a LONG/SHORT view, so each call is traced from 00:00
     const SB = await import('./js/core/swingBook.js'), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
-    const dirAssets = Object.values(env.data.assets).filter(x => ['h20', 'h5'].some(h => /LONG|SHORT/.test(x.horizons?.[h]?.view ?? '')) && symOf[x.asset]);
+    const dirAssets = Object.values(env.data.assets).filter(x => ['h20', 'h5', 'h1'].some(h => /LONG|SHORT/.test(x.horizons?.[h]?.view ?? '')) && symOf[x.asset]);
     let nx = 0;
     await Promise.all(Array.from({ length: 4 }, async () => { while (nx < dirAssets.length) { const x = dirAssets[nx++];
       try { const px = await _btFetchSessionOpenLondon(symOf[x.asset]); x.entry = px > 0 ? { px, at: `${date} 00:00 London`, source: 'OANDA M1 mid, first bar of the London day' } : { px: null, error: 'no M1 bar since London midnight' }; }
