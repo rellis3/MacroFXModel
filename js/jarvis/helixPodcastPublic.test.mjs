@@ -131,3 +131,13 @@ test('description and hosts: optional on upload, cleaned, carried to the list an
   assert.ok(xml.includes('Why gold pays nothing, and what moves it. With Sophie, Tom, Hannah, Graham.'));
   assert.ok(!xml.includes('two voices'));
 });
+
+test('each show carries its own line and line-up (owner 2026-12-08)', async () => {
+  const { publicShows, SHOWS, PEOPLE } = await import('./helixPodcastPublic.js');
+  const shows = publicShows();
+  for (const p of PUBLIC_PARTS) assert.ok(SHOWS[p]?.line, `show ${p} has a line`);
+  for (const s of Object.values(SHOWS)) for (const n of s.hosts) assert.ok(PEOPLE[n], `${n} is a known person`);
+  const how = shows.find(s => s.part === 'podcast-howitworks');
+  assert.deepEqual(how.hosts.map(h => h.name), ['Sophie', 'Tom']);
+  assert.equal(how.hosts[1].role, 'Quant');
+});

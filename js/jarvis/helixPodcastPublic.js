@@ -15,6 +15,26 @@ import { byteRange } from './helixMediaCore.js';
 
 export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily', 'podcast-profile', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson'];       // the real shows ONLY, never a video soundtrack
 export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily', 'podcast-profile': 'Market Profiles', 'podcast-howitworks': 'How It Works', 'podcast-teardown': 'Paper Teardown', 'podcast-lesson': 'Lesson companion' };
+// The people and each show's line-up (owner 2026-12-08: "each podcast show will have different people"). ONE place: the player shows it, and the script writer reads
+// SHOWS[part].hosts for who speaks. An episode's own hosts (the voices actually heard, sent on upload) win over the show's line-up.
+export const PEOPLE = {
+  Sophie: { role: 'Host', bio: 'Runs the conversation and asks the questions a newcomer would, so every hard idea gets explained in plain words.' },
+  Tom: { role: 'Quant', bio: 'Brings the numbers: measured from the data, with the sample size and the period, never a guess.' },
+  Hannah: { role: 'Macro', bio: "Central banks, rates, the dollar and the history behind today's market." },
+  Graham: { role: 'Sceptic', bio: 'Grades every claim out of ten. Every fact has to earn its place and link back to trading.' },
+};
+export const SHOWS = {
+  'podcast-weekly': { line: 'The week in markets: what moved, why, and what the numbers say about it.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
+  'podcast-flash': { line: 'A short take soon after a big release or central bank decision: what came out, what was expected, and how markets reacted.', hosts: ['Sophie', 'Hannah', 'Tom'] },
+  'podcast-profile': { line: 'One market at a time: its history, what drives it, where it trades, and measured facts from our own data.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
+  'podcast-howitworks': { line: 'One market mechanism explained from the ground up, such as options gamma, delta hedging or a futures roll.', hosts: ['Sophie', 'Tom'] },
+  'podcast-teardown': { line: 'One research paper taken apart: what it claims, how it was tested, and whether it holds up.', hosts: ['Sophie', 'Tom', 'Graham'] },
+  'podcast-lesson': { line: 'The audio companion to a Theory Lab lesson: the same idea, talked through.', hosts: ['Sophie', 'Tom'] },
+  'podcast-daily': { line: 'The day in markets (retired 6 Dec 2026). Two narrator voices.', hosts: [] },
+};
+/** The public show list for the player: label, one line, and the line-up with roles. */
+export const publicShows = () => PUBLIC_PARTS.filter(p => SHOWS[p]).map(p => ({ part: p, label: PART_LABEL[p], line: SHOWS[p].line,
+  hosts: SHOWS[p].hosts.filter(n => PEOPLE[n]).map(n => ({ name: n, role: PEOPLE[n].role, bio: PEOPLE[n].bio })) }));
 export const PODCAST_HIDDEN_KEY = 'helix/podcast/hidden.json';
 export const MEDIA_HIDDEN_KEY = 'helix/media/hidden.json';
 export const INDEX_KEY = 'helix/podcast/index.json';
@@ -98,7 +118,7 @@ export async function mount(app, deps) {
     if (!r2On()) return res.status(503).json({ ok: false, error: 'storage not configured' });
     try {
       const r = await rows();
-      res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex, nofollow' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, episodes: r });
+      res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex, nofollow' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, shows: publicShows(), episodes: r });
     } catch (e) { res.status(500).json({ ok: false, error: 'could not read the episode list' }); }
   });
 

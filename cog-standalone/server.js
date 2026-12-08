@@ -246,6 +246,12 @@ app.get('/podcast/cover.png', (_req, res) => (COVER_PNG ? res.set({ 'Cache-Contr
 
 /** The episode rows as the page needs them, re-checked here (only these fields go out). */
 const EP_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
+/** Each show's line and line-up (2026-12-08), plain strings only. */
+function cleanShows(j) {
+  const s = (v, n) => String(v || '').slice(0, n);
+  return (Array.isArray(j && j.shows) ? j.shows : []).slice(0, 20).filter(x => x && x.part).map(x => ({ part: s(x.part, 24), label: s(x.label, 40), line: s(x.line, 300),
+    hosts: (Array.isArray(x.hosts) ? x.hosts : []).slice(0, 6).map(h => ({ name: s(h && h.name, 24), role: s(h && h.role, 24), bio: s(h && h.bio, 200) })) }));
+}
 function cleanEpisodes(j) {
   const rows = Array.isArray(j && j.episodes) ? j.episodes : [];
   return rows.filter(e => e && EP_ID.test(String(e.id || '')) && Number.isFinite(Date.parse(e.at || ''))).slice(0, 120).map(e => ({
@@ -261,9 +267,10 @@ app.get('/api/podcast/episodes', async (_req, res) => {
   try {
     const episodes = await cached('episodes', 60_000, async () => {
       const r = await upstream('episodes'); if (!r.ok) throw new Error(`upstream ${r.status}`);
-      return cleanEpisodes(await r.json());
+      const j = await r.json();
+      return { episodes: cleanEpisodes(j), shows: cleanShows(j) };
     });
-    res.set('Cache-Control', 'public, max-age=60').json({ ok: true, episodes });
+    res.set('Cache-Control', 'public, max-age=60').json({ ok: true, shows: episodes.shows, episodes: episodes.episodes });
   } catch (e) { res.status(502).json({ ok: false, error: 'the episode list is not available right now' }); }
 });
 

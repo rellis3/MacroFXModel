@@ -25,6 +25,8 @@ The podcast's four hosts are voiced by VibeVoice-7B (Microsoft, MIT weights). Th
 | Graham | sceptic | p232 | man, Southern England |
 | guest | | p254 | man, Surrey |
 
+**Who is on which show** is set once in `js/jarvis/helixPodcastPublic.js` (`SHOWS`, `PEOPLE`): the player shows it, and the script writer reads it.
+
 **Cost and speed:** about 1 s of GPU time per second of speech (roughly 50p for an 8-minute episode). The Starter plan includes about $30 a month of free compute.
 
 **Off by default (8 Dec 2026).** VibeVoice sometimes ad-libs, babbles or swears: one test episode had an ad-libbed "ah shit". It stays opt-in (set `HELIX_PODCAST_VV=1`) until the builder checks every part with a Whisper transcript (`whisper_modal.py` and `check_transcript.py` in the laptop folder) and cuts or re-voices anything not in the script.

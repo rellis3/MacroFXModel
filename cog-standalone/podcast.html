@@ -63,6 +63,8 @@ button { font: inherit; color: inherit; }
 .hosts li strong { display: block; }
 .hosts li em { font-style: normal; color: var(--accent); font-size: .85rem; }
 .hosts li p { margin: 6px 0 0; color: var(--ink-2); font-size: .9rem; line-height: 1.45; }
+.hosts li .who { color: var(--ink-3); font-size: .85rem; }
+.show-line { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
 .hosts .note { margin-top: 10px; }
 .show-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
@@ -190,6 +192,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
       <h2 class="ep-title" id="ep-title">Loading the latest episode…</h2>
       <p class="ep-desc" id="ep-desc" hidden></p>
       <p class="ep-hosts" id="ep-hosts" hidden></p>
+      <p class="show-line" id="show-line" hidden></p>
       <p class="now" id="now" aria-live="polite"></p>
 
       <div class="controls">
@@ -248,14 +251,9 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     <div id="list" aria-busy="true"><div class="skeleton"></div><div class="skeleton" style="margin-top:8px"></div><div class="skeleton" style="margin-top:8px"></div></div>
 
     <section class="hosts" aria-labelledby="hosts-h">
-      <h2 class="list-h" id="hosts-h">Meet the hosts</h2>
-      <ul>
-        <li><strong>Sophie</strong><em>Host</em><p>Runs the show and asks the questions a newcomer would, so every hard idea gets explained in plain words.</p></li>
-        <li><strong>Tom</strong><em>Quant</em><p>Brings the numbers: measured from the data, with the sample size and the period, never a guess.</p></li>
-        <li><strong>Hannah</strong><em>Macro</em><p>Central banks, rates, the dollar and the history behind today's market.</p></li>
-        <li><strong>Graham</strong><em>Sceptic</em><p>Grades every claim out of ten. Every fact has to earn its place and link back to trading.</p></li>
-      </ul>
-      <p class="note">The hosts are synthetic voices (AI), built from speech recorded with the speakers' consent. Earlier episodes use two narrator voices.</p>
+      <h2 class="list-h" id="hosts-h">The shows and who is on them</h2>
+      <ul id="shows"></ul>
+      <p class="note">The hosts are synthetic voices (AI), built from speech recorded with the speakers' consent. Episodes before 8 Dec 2026 use two narrator voices.</p>
     </section>
   </main>
 
@@ -282,7 +280,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
   const fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
   const fmtWeek = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-  let episodes = [], current = null, dragging = false, chapters = [], lastSave = 0, pendingSeek = null;
+  let shows = [], episodes = [], current = null, dragging = false, chapters = [], lastSave = 0, pendingSeek = null;
 
   const clock = s => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
   const mins = s => { s = +s || 0; if (!s) return ''; const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(1, m)} min`; };
@@ -333,7 +331,10 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     current = ep; chapters = ep.chapters || [];
     $('ep-title').textContent = ep.title;
     const dsc = $('ep-desc'); dsc.textContent = ep.desc || ''; dsc.hidden = !ep.desc;
-    const hs = $('ep-hosts'); hs.textContent = ep.hosts?.length ? `With ${ep.hosts.join(', ')}` : ''; hs.hidden = !ep.hosts?.length;
+    const sh0 = shows.find(s => s.part === ep.part);
+    const roleOf = n => sh0?.hosts.find(h => h.name === n)?.role;
+    const hs = $('ep-hosts'); hs.textContent = ep.hosts?.length ? `With ${ep.hosts.map(n => (roleOf(n) ? `${n} (${roleOf(n).toLowerCase()})` : n)).join(', ')}` : ''; hs.hidden = !ep.hosts?.length;
+    const sl = $('show-line'); sl.textContent = sh0 ? `${sh0.label}: ${sh0.line}` : ''; sl.hidden = !sh0;
     const b = $('ep-badge'); b.hidden = false; b.textContent = ep.label || 'Episode'; b.dataset.part = ep.part;
     $('ep-date').textContent = [fmtDay.format(new Date(ep.at)), mins(ep.seconds)].filter(Boolean).join(' · ');
     for (const id of ['play', 'back', 'fwd', 'seek', 'share']) $(id).disabled = false;
@@ -532,6 +533,16 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     $('ep-title').textContent = 'Episodes are not available right now';
   }
 
+  function paintShows() {
+    const ul = $('shows'); ul.textContent = '';
+    for (const s of shows.filter(x => x.hosts.length)) {
+      const who = el('p', { class: 'who', text: s.hosts.map(h => `${h.name} (${h.role.toLowerCase()})`).join(' · ') });
+      ul.append(el('li', {}, [el('span', { class: 'badge', 'data-part': s.part, text: s.label }), el('p', { text: s.line }), who]));
+    }
+    const people = new Map(); for (const s of shows) for (const h of s.hosts) people.set(h.name, h);
+    for (const h of people.values()) ul.append(el('li', {}, [el('strong', { text: h.name }), el('em', { text: h.role }), el('p', { text: h.bio })]));
+    ul.closest('section').hidden = !shows.length;
+  }
   async function load() {
     const box = $('list'); box.setAttribute('aria-busy', 'true');
     try {
@@ -539,6 +550,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error('list');
       episodes = (j.episodes || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+      shows = Array.isArray(j.shows) ? j.shows : []; paintShows();
     } catch (_) { failList('The episode list could not be loaded. It is usually back within a minute.'); return; }
     const q = new URLSearchParams(location.search), want = q.get('ep'), t = parseFloat(q.get('t') || '');
     const deep = want ? episodes.find(e => e.id === want) : null;
