@@ -114,4 +114,19 @@ carry and value; costs beyond 1 bp; the 1-day and 20-day horizons as gates (repo
 
 ## Amendments
 
+### A1 — 2026-12-08 — PRE-RESULTS
+Implementation details fixed while writing the feature code; no outcome had been computed.
+1. Feature z-scores are expanding and point-in-time per instrument (mean/SD of that feature's own history up to the
+   decision, at least 250 days), used by A and B alike; this is stricter than "training window" and needs no refit.
+   Missing values (before 250 days, CVOL outside its products/dates) enter as 0.
+2. Timing: VIX and VIX3M close of US day d (16:15 New York) are used from the London midnight after it. CME CVOL of
+   settlement date d is used from the second London midnight after d (publication time is not recorded); its sign is
+   flipped where CME quotes the inverse (CAD, CHF, JPY futures).
+3. X (FX only): the base-minus-quote factor difference reproduces the sign of the pair's own return, so it would just
+   repeat T. X is defined as the cross-sectional extreme instead: +1 when the base currency is in the top 2 of the 8 by
+   20-day (and separately 60-day) vol-scaled factor return and the quote is in the bottom 2; -1 for the reverse; else 0.
+4. The B interactions use family means: mean(T) × (5/60 vol ratio z) and mean(R) × the same.
+5. The mirror permutes fz5 in 20-date blocks within each instrument, 100 times, and refits B each time (A has no fit, so
+   its mirror is the random-side check).
+
 ## RESULTS — not yet run
