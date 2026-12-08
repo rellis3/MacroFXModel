@@ -139,3 +139,30 @@ Out of sample, 2022 to 3 Dec 2026. Strong calls are no better (PULL strong -0.14
 (MKT2 +0.037, 336 trades, CI -0.07 to +0.15). The bias side equals the mirror and random in every shape, so the lines do not create a direction
 edge the side lacks. The limit shapes lose more under the worst-case fill rule, which is the honest bound.
 From 07:00 the midnight call scores 48.3% against the mirror's 49.4%. Whatever the engine carries is spent before London opens.
+
+## 8. The day bias as the entry, held until it flips (2026-12-08, exploratory)
+
+Owner: "I was asking a 1 day trade to enter the trade, we may hold that trade for days and weeks if the bias stays ... if day bias flips being out
+would be better." (`hold_replay.py`) Rules:
+- **ALWAYS:** in every day on the sign.
+- **ENTER_M / ENTER_S:** enter only on a medium-or-strong / strong call. Hold while the sign holds, go flat on a flip, re-enter only on a new qualifying call.
+
+Fills are at the 00:00 open (MID) or the 07:00 open (AT07). Cost 0.015 sigma per side, on entry and exit only. Scored 2022 to 3 Dec 2026.
+The controls (MIRROR, RANDOM, LONG) use the same trades.
+
+| Rule (MID fill) | Trades | Hold | Win | Mean P&L (sigma) | Sigma / market / yr | Monthly Sharpe | Mirror mean | Random mean |
+|---|---|---|---|---|---|---|---|---|
+| ALWAYS | 16,127 | 2.7 d | 51.0% | -0.038 | -3.68 | -0.64 | -0.022 | -0.035 |
+| ENTER_M | 10,734 | 3.0 d | 51.6% | -0.012 | -0.74 | -0.15 | -0.049 | -0.024 |
+| **ENTER_S** | 6,215 | 3.3 d | **52.7%** | **+0.011** | **+0.42** | **+0.11** | -0.071 | -0.059 |
+| ENTER_S, 07:00 fill | 6,206 | 3.3 d | 51.3% | +0.001 | +0.03 | +0.01 | -0.061 | -0.056 |
+
+- Holding a strong entry until the flip is the first form of the engine to beat its mirror and random on the same trades. Its gross edge is
+  +0.041 sigma a trade.
+- It is thin, and it is late:
+  - The yearly sigma per market reads -1.3, -2.3, -1.2, +0.4, +6.6 (2022 to 2026), so most of the gain is 2026.
+  - FX is flat (-0.005 a trade).
+  - Indices make +0.058 a trade (1,408 trades) and gold +0.062 (179 trades).
+  - Entering at 07:00 instead of 00:00 gives up most of it.
+- **Reading:** a lead worth keeping. Entering on strong calls and exiting on a flip suits the engine better than a daily trade, but it has not yet
+  shown it holds across years.

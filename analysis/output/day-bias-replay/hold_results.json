@@ -1,0 +1,818 @@
+{
+ "ALWAYS/MID/BIAS": {
+  "trades": 16127,
+  "avgDays": 2.69,
+  "win": 0.51,
+  "meanPnl": -0.0382,
+  "grossMean": -0.0082,
+  "perMarketSigmaPerYear": -3.684,
+  "monthlySharpe": -0.639,
+  "monthsUp": 0.45,
+  "byClass": {
+   "FX": {
+    "trades": 12275,
+    "win": 0.5132,
+    "meanPnl": -0.0457
+   },
+   "GOLD": {
+    "trades": 497,
+    "win": 0.4467,
+    "meanPnl": -0.0227
+   },
+   "IDX": {
+    "trades": 3355,
+    "win": 0.5076,
+    "meanPnl": -0.0128
+   }
+  },
+  "byYear": {
+   "2022": -4.9,
+   "2023": -6.61,
+   "2024": -5.72,
+   "2025": -4.93,
+   "2026": 4.05
+  }
+ },
+ "ALWAYS/MID/MIRROR": {
+  "trades": 16127,
+  "avgDays": 2.69,
+  "win": 0.4698,
+  "meanPnl": -0.0218,
+  "grossMean": -0.0082,
+  "perMarketSigmaPerYear": -2.11,
+  "monthlySharpe": -0.366,
+  "monthsUp": 0.417,
+  "byClass": {
+   "FX": {
+    "trades": 12275,
+    "win": 0.4663,
+    "meanPnl": -0.0143
+   },
+   "GOLD": {
+    "trades": 497,
+    "win": 0.5312,
+    "meanPnl": -0.0373
+   },
+   "IDX": {
+    "trades": 3355,
+    "win": 0.4733,
+    "meanPnl": -0.0472
+   }
+  },
+  "byYear": {
+   "2022": -0.67,
+   "2023": 0.62,
+   "2024": 0.02,
+   "2025": -1.03,
+   "2026": -9.3
+  }
+ },
+ "ALWAYS/MID/RANDOM": {
+  "trades": 16127,
+  "avgDays": 2.69,
+  "win": 0.4889,
+  "meanPnl": -0.0349,
+  "grossMean": -0.0082,
+  "perMarketSigmaPerYear": -3.366,
+  "monthlySharpe": -1.032,
+  "monthsUp": 0.367,
+  "byClass": {
+   "FX": {
+    "trades": 12275,
+    "win": 0.4887,
+    "meanPnl": -0.0366
+   },
+   "GOLD": {
+    "trades": 497,
+    "win": 0.4809,
+    "meanPnl": -0.0698
+   },
+   "IDX": {
+    "trades": 3355,
+    "win": 0.4909,
+    "meanPnl": -0.0234
+   }
+  },
+  "byYear": {
+   "2022": -2.75,
+   "2023": -6.64,
+   "2024": -1.66,
+   "2025": -4.18,
+   "2026": -1.31
+  }
+ },
+ "ALWAYS/MID/LONG": {
+  "trades": 16127,
+  "avgDays": 2.69,
+  "win": 0.5143,
+  "meanPnl": 0.0013,
+  "grossMean": -0.0082,
+  "perMarketSigmaPerYear": 0.126,
+  "monthlySharpe": 0.022,
+  "monthsUp": 0.467,
+  "byClass": {
+   "FX": {
+    "trades": 12275,
+    "win": 0.507,
+    "meanPnl": -0.0138
+   },
+   "GOLD": {
+    "trades": 497,
+    "win": 0.5332,
+    "meanPnl": 0.1653
+   },
+   "IDX": {
+    "trades": 3355,
+    "win": 0.5383,
+    "meanPnl": 0.0324
+   }
+  },
+  "byYear": {
+   "2022": -7.84,
+   "2023": 3.24,
+   "2024": 5.28,
+   "2025": 6.22,
+   "2026": -6.28
+  }
+ },
+ "ALWAYS/AT07/BIAS": {
+  "trades": 16099,
+  "avgDays": 2.68,
+  "win": 0.5003,
+  "meanPnl": -0.041,
+  "grossMean": -0.011,
+  "perMarketSigmaPerYear": -3.956,
+  "monthlySharpe": -0.758,
+  "monthsUp": 0.417,
+  "byClass": {
+   "FX": {
+    "trades": 12253,
+    "win": 0.5037,
+    "meanPnl": -0.0486
+   },
+   "GOLD": {
+    "trades": 495,
+    "win": 0.4465,
+    "meanPnl": 0.0289
+   },
+   "IDX": {
+    "trades": 3351,
+    "win": 0.4957,
+    "meanPnl": -0.0238
+   }
+  },
+  "byYear": {
+   "2022": -2.61,
+   "2023": -9.74,
+   "2024": -3.18,
+   "2025": -0.4,
+   "2026": -3.51
+  }
+ },
+ "ALWAYS/AT07/MIRROR": {
+  "trades": 16099,
+  "avgDays": 2.68,
+  "win": 0.4795,
+  "meanPnl": -0.019,
+  "grossMean": -0.011,
+  "perMarketSigmaPerYear": -1.828,
+  "monthlySharpe": -0.35,
+  "monthsUp": 0.45,
+  "byClass": {
+   "FX": {
+    "trades": 12253,
+    "win": 0.4774,
+    "meanPnl": -0.0114
+   },
+   "GOLD": {
+    "trades": 495,
+    "win": 0.5293,
+    "meanPnl": -0.0889
+   },
+   "IDX": {
+    "trades": 3351,
+    "win": 0.4799,
+    "meanPnl": -0.0362
+   }
+  },
+  "byYear": {
+   "2022": -2.95,
+   "2023": 3.76,
+   "2024": -2.51,
+   "2025": -5.55,
+   "2026": -1.74
+  }
+ },
+ "ALWAYS/AT07/RANDOM": {
+  "trades": 16099,
+  "avgDays": 2.68,
+  "win": 0.4861,
+  "meanPnl": -0.0361,
+  "grossMean": -0.011,
+  "perMarketSigmaPerYear": -3.477,
+  "monthlySharpe": -1.256,
+  "monthsUp": 0.383,
+  "byClass": {
+   "FX": {
+    "trades": 12253,
+    "win": 0.488,
+    "meanPnl": -0.0311
+   },
+   "GOLD": {
+    "trades": 495,
+    "win": 0.4808,
+    "meanPnl": -0.023
+   },
+   "IDX": {
+    "trades": 3351,
+    "win": 0.4799,
+    "meanPnl": -0.0562
+   }
+  },
+  "byYear": {
+   "2022": -2.68,
+   "2023": -3.67,
+   "2024": -2.32,
+   "2025": -5.13,
+   "2026": -3.28
+  }
+ },
+ "ALWAYS/AT07/LONG": {
+  "trades": 16099,
+  "avgDays": 2.68,
+  "win": 0.5119,
+  "meanPnl": 0.0017,
+  "grossMean": -0.011,
+  "perMarketSigmaPerYear": 0.162,
+  "monthlySharpe": 0.029,
+  "monthsUp": 0.467,
+  "byClass": {
+   "FX": {
+    "trades": 12253,
+    "win": 0.5059,
+    "meanPnl": -0.0139
+   },
+   "GOLD": {
+    "trades": 495,
+    "win": 0.5212,
+    "meanPnl": 0.1663
+   },
+   "IDX": {
+    "trades": 3351,
+    "win": 0.5324,
+    "meanPnl": 0.0342
+   }
+  },
+  "byYear": {
+   "2022": -8.15,
+   "2023": 3.65,
+   "2024": 5.05,
+   "2025": 6.55,
+   "2026": -6.31
+  }
+ },
+ "ENTER_M/MID/BIAS": {
+  "trades": 10734,
+  "avgDays": 2.99,
+  "win": 0.5159,
+  "meanPnl": -0.0115,
+  "grossMean": 0.0185,
+  "perMarketSigmaPerYear": -0.741,
+  "monthlySharpe": -0.149,
+  "monthsUp": 0.5,
+  "byClass": {
+   "FX": {
+    "trades": 8008,
+    "win": 0.5167,
+    "meanPnl": -0.0267
+   },
+   "GOLD": {
+    "trades": 316,
+    "win": 0.4462,
+    "meanPnl": 0.0659
+   },
+   "IDX": {
+    "trades": 2410,
+    "win": 0.5224,
+    "meanPnl": 0.0286
+   }
+  },
+  "byYear": {
+   "2022": -2.78,
+   "2023": -5.48,
+   "2024": -1.9,
+   "2025": -0.58,
+   "2026": 7.1
+  }
+ },
+ "ENTER_M/MID/MIRROR": {
+  "trades": 10734,
+  "avgDays": 2.99,
+  "win": 0.4643,
+  "meanPnl": -0.0485,
+  "grossMean": 0.0185,
+  "perMarketSigmaPerYear": -3.116,
+  "monthlySharpe": -0.629,
+  "monthsUp": 0.433,
+  "byClass": {
+   "FX": {
+    "trades": 8008,
+    "win": 0.4647,
+    "meanPnl": -0.0333
+   },
+   "GOLD": {
+    "trades": 316,
+    "win": 0.5316,
+    "meanPnl": -0.1259
+   },
+   "IDX": {
+    "trades": 2410,
+    "win": 0.4544,
+    "meanPnl": -0.0886
+   }
+  },
+  "byYear": {
+   "2022": -1.27,
+   "2023": 1.59,
+   "2024": -1.72,
+   "2025": -3.23,
+   "2026": -10.68
+  }
+ },
+ "ENTER_M/MID/RANDOM": {
+  "trades": 10734,
+  "avgDays": 2.99,
+  "win": 0.497,
+  "meanPnl": -0.0241,
+  "grossMean": 0.0185,
+  "perMarketSigmaPerYear": -1.548,
+  "monthlySharpe": -0.552,
+  "monthsUp": 0.417,
+  "byClass": {
+   "FX": {
+    "trades": 8008,
+    "win": 0.4959,
+    "meanPnl": -0.0235
+   },
+   "GOLD": {
+    "trades": 316,
+    "win": 0.4842,
+    "meanPnl": -0.1546
+   },
+   "IDX": {
+    "trades": 2410,
+    "win": 0.5025,
+    "meanPnl": -0.0088
+   }
+  },
+  "byYear": {
+   "2022": -2.28,
+   "2023": 0.59,
+   "2024": -0.27,
+   "2025": -3.16,
+   "2026": -2.47
+  }
+ },
+ "ENTER_M/MID/LONG": {
+  "trades": 10734,
+  "avgDays": 2.99,
+  "win": 0.5137,
+  "meanPnl": -0.0003,
+  "grossMean": 0.0185,
+  "perMarketSigmaPerYear": -0.016,
+  "monthlySharpe": -0.003,
+  "monthsUp": 0.5,
+  "byClass": {
+   "FX": {
+    "trades": 8008,
+    "win": 0.5065,
+    "meanPnl": -0.0151
+   },
+   "GOLD": {
+    "trades": 316,
+    "win": 0.5063,
+    "meanPnl": 0.1178
+   },
+   "IDX": {
+    "trades": 2410,
+    "win": 0.5386,
+    "meanPnl": 0.0335
+   }
+  },
+  "byYear": {
+   "2022": -5.86,
+   "2023": 1.59,
+   "2024": 4.24,
+   "2025": 4.4,
+   "2026": -4.44
+  }
+ },
+ "ENTER_M/AT07/BIAS": {
+  "trades": 10712,
+  "avgDays": 2.98,
+  "win": 0.5083,
+  "meanPnl": -0.0201,
+  "grossMean": 0.0099,
+  "perMarketSigmaPerYear": -1.292,
+  "monthlySharpe": -0.279,
+  "monthsUp": 0.467,
+  "byClass": {
+   "FX": {
+    "trades": 7993,
+    "win": 0.5091,
+    "meanPnl": -0.0322
+   },
+   "GOLD": {
+    "trades": 314,
+    "win": 0.465,
+    "meanPnl": 0.0899
+   },
+   "IDX": {
+    "trades": 2405,
+    "win": 0.5114,
+    "meanPnl": 0.0057
+   }
+  },
+  "byYear": {
+   "2022": -1.68,
+   "2023": -6.48,
+   "2024": -1.63,
+   "2025": 1.71,
+   "2026": 1.73
+  }
+ },
+ "ENTER_M/AT07/MIRROR": {
+  "trades": 10712,
+  "avgDays": 2.98,
+  "win": 0.47,
+  "meanPnl": -0.0399,
+  "grossMean": 0.0099,
+  "perMarketSigmaPerYear": -2.557,
+  "monthlySharpe": -0.555,
+  "monthsUp": 0.383,
+  "byClass": {
+   "FX": {
+    "trades": 7993,
+    "win": 0.4699,
+    "meanPnl": -0.0278
+   },
+   "GOLD": {
+    "trades": 314,
+    "win": 0.5255,
+    "meanPnl": -0.1499
+   },
+   "IDX": {
+    "trades": 2405,
+    "win": 0.4632,
+    "meanPnl": -0.0657
+   }
+  },
+  "byYear": {
+   "2022": -2.35,
+   "2023": 2.6,
+   "2024": -1.99,
+   "2025": -5.52,
+   "2026": -5.3
+  }
+ },
+ "ENTER_M/AT07/RANDOM": {
+  "trades": 10712,
+  "avgDays": 2.98,
+  "win": 0.4845,
+  "meanPnl": -0.0407,
+  "grossMean": 0.0099,
+  "perMarketSigmaPerYear": -2.608,
+  "monthlySharpe": -1.07,
+  "monthsUp": 0.383,
+  "byClass": {
+   "FX": {
+    "trades": 7993,
+    "win": 0.4832,
+    "meanPnl": -0.0427
+   },
+   "GOLD": {
+    "trades": 314,
+    "win": 0.4682,
+    "meanPnl": -0.1197
+   },
+   "IDX": {
+    "trades": 2405,
+    "win": 0.4911,
+    "meanPnl": -0.0235
+   }
+  },
+  "byYear": {
+   "2022": -5.94,
+   "2023": -5.33,
+   "2024": -0.23,
+   "2025": -1.83,
+   "2026": 0.53
+  }
+ },
+ "ENTER_M/AT07/LONG": {
+  "trades": 10712,
+  "avgDays": 2.98,
+  "win": 0.5138,
+  "meanPnl": 0.0068,
+  "grossMean": 0.0099,
+  "perMarketSigmaPerYear": 0.434,
+  "monthlySharpe": 0.094,
+  "monthsUp": 0.5,
+  "byClass": {
+   "FX": {
+    "trades": 7993,
+    "win": 0.5059,
+    "meanPnl": -0.0072
+   },
+   "GOLD": {
+    "trades": 314,
+    "win": 0.5159,
+    "meanPnl": 0.1394
+   },
+   "IDX": {
+    "trades": 2405,
+    "win": 0.5397,
+    "meanPnl": 0.0357
+   }
+  },
+  "byYear": {
+   "2022": -5.94,
+   "2023": 2.1,
+   "2024": 4.54,
+   "2025": 5.69,
+   "2026": -4.26
+  }
+ },
+ "ENTER_S/MID/BIAS": {
+  "trades": 6215,
+  "avgDays": 3.27,
+  "win": 0.5271,
+  "meanPnl": 0.0113,
+  "grossMean": 0.0413,
+  "perMarketSigmaPerYear": 0.422,
+  "monthlySharpe": 0.106,
+  "monthsUp": 0.567,
+  "byClass": {
+   "FX": {
+    "trades": 4628,
+    "win": 0.5283,
+    "meanPnl": -0.0047
+   },
+   "GOLD": {
+    "trades": 179,
+    "win": 0.4525,
+    "meanPnl": 0.0619
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.5327,
+    "meanPnl": 0.0576
+   }
+  },
+  "byYear": {
+   "2022": -1.32,
+   "2023": -2.32,
+   "2024": -1.21,
+   "2025": 0.36,
+   "2026": 6.57
+  }
+ },
+ "ENTER_S/MID/MIRROR": {
+  "trades": 6215,
+  "avgDays": 3.27,
+  "win": 0.4566,
+  "meanPnl": -0.0713,
+  "grossMean": 0.0413,
+  "perMarketSigmaPerYear": -2.655,
+  "monthlySharpe": -0.669,
+  "monthsUp": 0.383,
+  "byClass": {
+   "FX": {
+    "trades": 4628,
+    "win": 0.4568,
+    "meanPnl": -0.0553
+   },
+   "GOLD": {
+    "trades": 179,
+    "win": 0.5363,
+    "meanPnl": -0.1219
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.446,
+    "meanPnl": -0.1176
+   }
+  },
+  "byYear": {
+   "2022": -1.41,
+   "2023": 0.32,
+   "2024": -0.9,
+   "2025": -2.41,
+   "2026": -8.64
+  }
+ },
+ "ENTER_S/MID/RANDOM": {
+  "trades": 6215,
+  "avgDays": 3.27,
+  "win": 0.4811,
+  "meanPnl": -0.0585,
+  "grossMean": 0.0413,
+  "perMarketSigmaPerYear": -2.179,
+  "monthlySharpe": -0.982,
+  "monthsUp": 0.4,
+  "byClass": {
+   "FX": {
+    "trades": 4628,
+    "win": 0.4825,
+    "meanPnl": -0.0478
+   },
+   "GOLD": {
+    "trades": 179,
+    "win": 0.5028,
+    "meanPnl": -0.3211
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.4737,
+    "meanPnl": -0.0605
+   }
+  },
+  "byYear": {
+   "2022": -1.64,
+   "2023": -2.1,
+   "2024": -2.52,
+   "2025": -0.89,
+   "2026": -3.55
+  }
+ },
+ "ENTER_S/MID/LONG": {
+  "trades": 6215,
+  "avgDays": 3.27,
+  "win": 0.5123,
+  "meanPnl": -0.0139,
+  "grossMean": 0.0413,
+  "perMarketSigmaPerYear": -0.518,
+  "monthlySharpe": -0.145,
+  "monthsUp": 0.55,
+  "byClass": {
+   "FX": {
+    "trades": 4628,
+    "win": 0.5026,
+    "meanPnl": -0.0257
+   },
+   "GOLD": {
+    "trades": 179,
+    "win": 0.5363,
+    "meanPnl": 0.1662
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.5412,
+    "meanPnl": 0.002
+   }
+  },
+  "byYear": {
+   "2022": -5.29,
+   "2023": 0.95,
+   "2024": 2.74,
+   "2025": 1.27,
+   "2026": -2.21
+  }
+ },
+ "ENTER_S/AT07/BIAS": {
+  "trades": 6206,
+  "avgDays": 3.26,
+  "win": 0.5129,
+  "meanPnl": 0.0009,
+  "grossMean": 0.0309,
+  "perMarketSigmaPerYear": 0.033,
+  "monthlySharpe": 0.009,
+  "monthsUp": 0.583,
+  "byClass": {
+   "FX": {
+    "trades": 4621,
+    "win": 0.514,
+    "meanPnl": -0.009
+   },
+   "GOLD": {
+    "trades": 177,
+    "win": 0.4633,
+    "meanPnl": 0.1216
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.5156,
+    "meanPnl": 0.018
+   }
+  },
+  "byYear": {
+   "2022": -1.43,
+   "2023": -2.06,
+   "2024": -1.45,
+   "2025": 1.42,
+   "2026": 3.68
+  }
+ },
+ "ENTER_S/AT07/MIRROR": {
+  "trades": 6206,
+  "avgDays": 3.26,
+  "win": 0.4676,
+  "meanPnl": -0.0609,
+  "grossMean": 0.0309,
+  "perMarketSigmaPerYear": -2.263,
+  "monthlySharpe": -0.612,
+  "monthsUp": 0.35,
+  "byClass": {
+   "FX": {
+    "trades": 4621,
+    "win": 0.4683,
+    "meanPnl": -0.051
+   },
+   "GOLD": {
+    "trades": 177,
+    "win": 0.5198,
+    "meanPnl": -0.1816
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.4588,
+    "meanPnl": -0.078
+   }
+  },
+  "byYear": {
+   "2022": -1.29,
+   "2023": 0.06,
+   "2024": -0.66,
+   "2025": -3.47,
+   "2026": -5.76
+  }
+ },
+ "ENTER_S/AT07/RANDOM": {
+  "trades": 6206,
+  "avgDays": 3.26,
+  "win": 0.4873,
+  "meanPnl": -0.0561,
+  "grossMean": 0.0309,
+  "perMarketSigmaPerYear": -2.084,
+  "monthlySharpe": -1.008,
+  "monthsUp": 0.467,
+  "byClass": {
+   "FX": {
+    "trades": 4621,
+    "win": 0.4854,
+    "meanPnl": -0.0767
+   },
+   "GOLD": {
+    "trades": 177,
+    "win": 0.5706,
+    "meanPnl": 0.2575
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.483,
+    "meanPnl": -0.0277
+   }
+  },
+  "byYear": {
+   "2022": -2.56,
+   "2023": -1.44,
+   "2024": -2.23,
+   "2025": -2.47,
+   "2026": -1.53
+  }
+ },
+ "ENTER_S/AT07/LONG": {
+  "trades": 6206,
+  "avgDays": 3.26,
+  "win": 0.5119,
+  "meanPnl": 0.0011,
+  "grossMean": 0.0309,
+  "perMarketSigmaPerYear": 0.04,
+  "monthlySharpe": 0.012,
+  "monthsUp": 0.517,
+  "byClass": {
+   "FX": {
+    "trades": 4621,
+    "win": 0.5031,
+    "meanPnl": -0.0095
+   },
+   "GOLD": {
+    "trades": 177,
+    "win": 0.5424,
+    "meanPnl": 0.1733
+   },
+   "IDX": {
+    "trades": 1408,
+    "win": 0.5369,
+    "meanPnl": 0.0143
+   }
+  },
+  "byYear": {
+   "2022": -4.66,
+   "2023": 1.8,
+   "2024": 3.41,
+   "2025": 1.63,
+   "2026": -1.97
+  }
+ }
+}
