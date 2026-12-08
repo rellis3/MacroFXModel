@@ -129,4 +129,14 @@ Implementation details fixed while writing the feature code; no outcome had been
 5. The mirror permutes fz5 in 20-date blocks within each instrument, 100 times, and refits B each time (A has no fit, so
    its mirror is the random-side check).
 
-## RESULTS — not yet run
+### A2 — 2026-12-08 — POST-HOC (results seen)
+Describe-only; no verdict promoted. (1) B:metal had 6 test years (2021-2026): the fitting code needs at least 1,000
+training rows, and gold alone has fewer before 2021. (2) The FX mirror was stopped after the results: B:fx is NULL, and a
+mirror can only demote a pass. (3) Book verdicts are UNDERPOWERED by construction (MDE ~1.0 Sharpe on 8 years), as §5 said.
+
+## RESULTS — run 2026-12-08
+
+See `analysis/output/pa-bias-model/RESULTS.md`. FX and gold NULL (A and B); indices B UNDERPOWERED: +0.036 sigma per call
+[+0.006, +0.073], both halves positive, 6/8 years, Holm p 0.14, mirror 100/100, book Sharpe 0.54 vs drift 0.27 (P beats
+drift 0.94); concentrated in UK100/DE30. Scorecard A NULL everywhere; long leg: trend +0.99 Sharpe 1973-2015, about 0 since
+2006, and FX/rates continue over 1-3 days rather than revert.

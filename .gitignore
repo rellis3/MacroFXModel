@@ -839,3 +839,6 @@ analysis/output/line-system-*/**/*.parquet
 theory-lab/class/audio/*.m4a
 analysis/output/pa-bias-baseline/panel.parquet
 analysis/output/pa-bias-portfolio/fred/
+analysis/output/pa-bias-model/features.parquet
+analysis/output/pa-bias-model/daily_features_raw.parquet
+analysis/output/pa-bias-model/preds.parquet

@@ -10,16 +10,16 @@ Generated 2026-12-08.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **723** |
+| claims tested (validated + null + underpowered) | **732** |
 | validated | 201 |
-| null | 283 |
-| underpowered | 239 |
-| context (base rates, descriptions: not counted as tests) | 97 |
+| null | 288 |
+| underpowered | 243 |
+| context (base rates, descriptions: not counted as tests) | 98 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 723 claims were real, tests at the usual 5% size would still pass
-about **36.2** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
-**roughly 36 of the 201 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 732 claims were real, tests at the usual 5% size would still pass
+about **36.6** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
+**roughly 37 of the 201 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -847,6 +847,16 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-06 | swing-monitor-test3 | macro | context | forge/SWING_MONITOR_TEST3_PREREG.md |
 | 2026-12-07 | bull-steepener-fx | macro | underpowered | forge/BULL_STEEPENER_FX_PREREG.md |
 | 2026-12-08 | gold-night-range-breakout | misc | null | forge/GOLD_NIGHT_RANGE_BREAKOUT_PREREG.md |
+| 2026-12-08 | pa-bias-model-a-fx | price | null | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-a-index | price | null | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-a-metal | price | null | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-b-fx | price | null | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-b-index | price | underpowered | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-b-metal | price | null | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-book-fx | price | underpowered | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-book-index | price | underpowered | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-book-metal | price | underpowered | forge/PA_BIAS_MODEL_PREREG.md |
+| 2026-12-08 | pa-bias-model-long | price | context | forge/PA_BIAS_MODEL_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

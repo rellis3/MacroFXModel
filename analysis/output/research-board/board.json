@@ -2722,15 +2722,15 @@
     },
     {
      "t": "Walk-forward run",
-     "done": false
+     "done": true
     },
     {
      "t": "Forward shadow",
      "done": false
     }
    ],
-   "outcome": "Exploratory. FX: nothing beats zero, single-pair trend loses. Gold: always-long is the bar. Indices: long earns in return terms but loses the symmetric barrier race (falls are fast), every timing side worse than long. Max: +0.51 sigma at 5d over Oct-Dec, but yesterday's close location and the 60-day trend (which he agrees with 81% / 71%) scored the same on his days.",
-   "next": "Build the model features and run the walk-forward (pa-bias-model, prereg pushed).",
+   "outcome": "Exploratory. FX: nothing beats zero, single-pair trend loses. Gold: always-long is the bar. Indices: long earns in return terms but loses the symmetric barrier race (falls are fast), every timing side worse than long. Max: +0.51 sigma at 5d over Oct-Dec, but yesterday's close location and the 60-day trend (which he agrees with 81% / 71%) scored the same on his days. Model: FX/gold NULL; indices logistic UNDERPOWERED (+0.036 sigma/call, book 0.54 vs 0.27), a step-aside filter.",
+   "next": "Owner decision: index step-aside as a shadow engine with forward record. Then class-signed reversal prereg; FX direction from rates/macro, and Max-style trade management.",
    "decision": "",
    "links": [
     [
@@ -2744,6 +2744,10 @@
     [
      "Model prereg",
      "forge/PA_BIAS_MODEL_PREREG.md"
+    ],
+    [
+     "Model results",
+     "analysis/output/pa-bias-model/RESULTS.md"
     ]
    ],
    "log": [
@@ -2754,6 +2758,10 @@
     [
      "2026-12-08",
      "Positive control (pa-bias-portfolio): the published 12-month trend book makes Sharpe +0.10 on our data and +0.13 on FRED in 2016-26, against 1.07 over 1973-2026 (t 7.8). The nulls are the decade, not the pipeline; one decade can't confirm a Sharpe-0.5 edge. Model prereg (pa-bias-model) now scores as a book with P(edge > 0)."
+    ],
+    [
+     "2026-12-08",
+     "Model run (pa-bias-model, banked): FX and gold NULL. Indices UNDERPOWERED but real-looking: +0.036 sigma per call over drift, both halves, beats 100/100 shuffled refits, book Sharpe 0.54 vs 0.27. It is a step-aside filter on long drift, carried by UK100/DE30. Fixed-sign scorecard fails: FX/rates continue where indices revert."
     ]
    ],
    "from": [],

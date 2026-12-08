@@ -1,0 +1,22 @@
+index 10
+index 20
+index 30
+index 40
+index 50
+index 60
+index 70
+index 80
+index 90
+index 100
+{'cls': 'index', 'n_perm': 100, 'real': 0.03627146043830244, 'perm_mean': -0.004081616719783938, 'perm_p2.5': -0.025464023389479316, 'perm_p97.5': 0.012624340924506615, 'real_pctile': 1.0}
+metal 10
+metal 20
+metal 30
+metal 40
+metal 50
+metal 60
+metal 70
+metal 80
+metal 90
+metal 100
+{'cls': 'metal', 'n_perm': 100, 'real': 0.0066335503914845, 'perm_mean': -0.07062126183564751, 'perm_p2.5': -0.1866708035601138, 'perm_p97.5': 0.009972067044279677, 'real_pctile': 0.97}

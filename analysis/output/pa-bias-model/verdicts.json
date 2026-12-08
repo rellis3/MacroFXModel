@@ -1,0 +1,14 @@
+{
+ "A:fx": "NULL",
+ "B:fx": "NULL",
+ "A:metal": "NULL",
+ "B:metal": "NULL",
+ "A:index": "NULL",
+ "B:index": "UNDERPOWERED",
+ "book:B:fx": "UNDERPOWERED",
+ "book:A:fx": "descriptive",
+ "book:B:metal": "UNDERPOWERED",
+ "book:A:metal": "descriptive",
+ "book:B:index": "UNDERPOWERED",
+ "book:A:index": "descriptive"
+}
