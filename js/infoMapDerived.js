@@ -5705,7 +5705,7 @@ export const DERIVED = {
     {
      "file": "atlas.html",
      "exists": true,
-     "lastModified": "2026-11-20",
+     "lastModified": "2026-12-07",
      "hub": [
       "live"
      ]
@@ -5816,7 +5816,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 268,
+ "rootPageCount": 271,
  "packFeeds": 115,
- "generatedAt": "2026-12-07"
+ "generatedAt": "2026-12-08"
 };
