@@ -2718,7 +2718,7 @@
     },
     {
      "t": "Prereg: scorecard + logistic",
-     "done": false
+     "done": true
     },
     {
      "t": "Walk-forward run",
@@ -2730,18 +2730,30 @@
     }
    ],
    "outcome": "Exploratory. FX: nothing beats zero, single-pair trend loses. Gold: always-long is the bar. Indices: long earns in return terms but loses the symmetric barrier race (falls are fast), every timing side worse than long. Max: +0.51 sigma at 5d over Oct-Dec, but yesterday's close location and the 60-day trend (which he agrees with 81% / 71%) scored the same on his days.",
-   "next": "Prereg for steps 3-4 with forward z vs drift as the primary score; cross-sectional currency strength for FX.",
+   "next": "Build the model features and run the walk-forward (pa-bias-model, prereg pushed).",
    "decision": "",
    "links": [
     [
      "Results",
      "analysis/output/pa-bias-baseline/RESULTS.md"
+    ],
+    [
+     "Positive control",
+     "analysis/output/pa-bias-portfolio/RESULTS.md"
+    ],
+    [
+     "Model prereg",
+     "forge/PA_BIAS_MODEL_PREREG.md"
     ]
    ],
    "log": [
     [
      "2026-12-08",
      "Design written; owner go. Panel, labels, lookahead test, benchmarks and Max arm run (exploratory)."
+    ],
+    [
+     "2026-12-08",
+     "Positive control (pa-bias-portfolio): the published 12-month trend book makes Sharpe +0.10 on our data and +0.13 on FRED in 2016-26, against 1.07 over 1973-2026 (t 7.8). The nulls are the decade, not the pipeline; one decade can't confirm a Sharpe-0.5 edge. Model prereg (pa-bias-model) now scores as a book with P(edge > 0)."
     ]
    ],
    "from": [],

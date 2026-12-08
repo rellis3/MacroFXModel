@@ -1,0 +1,61 @@
+{
+ "periods": [
+  {
+   "period": "1973-1985",
+   "book_sharpe": 1.55,
+   "book_ann%": 23.9,
+   "fx_sharpe": 0.95,
+   "bond_sharpe": 1.89,
+   "yrs+": "11/13",
+   "t": 5.57
+  },
+  {
+   "period": "1986-1995",
+   "book_sharpe": 1.77,
+   "book_ann%": 22.8,
+   "fx_sharpe": 0.56,
+   "bond_sharpe": 2.47,
+   "yrs+": "10/10",
+   "t": 5.59
+  },
+  {
+   "period": "1996-2005",
+   "book_sharpe": 1.39,
+   "book_ann%": 20.9,
+   "fx_sharpe": 0.71,
+   "bond_sharpe": 1.76,
+   "yrs+": "8/10",
+   "t": 4.39
+  },
+  {
+   "period": "2006-2015",
+   "book_sharpe": 0.51,
+   "book_ann%": 7.5,
+   "fx_sharpe": 0.23,
+   "bond_sharpe": 0.72,
+   "yrs+": "6/10",
+   "t": 1.61
+  },
+  {
+   "period": "2016-2026",
+   "book_sharpe": 0.13,
+   "book_ann%": 2.0,
+   "fx_sharpe": -0.23,
+   "bond_sharpe": 0.72,
+   "yrs+": "4/11",
+   "t": 0.43
+  },
+  {
+   "period": "1973-2026",
+   "book_sharpe": 1.07,
+   "book_ann%": 15.7,
+   "fx_sharpe": 0.48,
+   "bond_sharpe": 1.5,
+   "yrs+": "39/54",
+   "t": 7.84
+  }
+ ],
+ "rolling10y_min": -0.19945189830348448,
+ "rolling10y_share_pos": 0.971415607985481,
+ "rolling10y_share_t_gt_2": 0.684119782214156
+}
