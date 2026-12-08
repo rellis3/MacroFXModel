@@ -1,0 +1,22 @@
+GOLD: 1736 sessions, stop windows R 2m / X 12m (sigma-scaled), costs (0.1, 0.1, 0.12)
+pass 1: coverage {'R-T1': 99.2, 'R-T2': 99.3, 'R-T3': 99.0, 'R-T4': 99.2, 'R-T5': 99.2, 'X-T1': 99.2, 'X-T2': 99.4, 'X-T3': 98.7, 'X-T4': 99.4, 'X-T5': 99.3}, missing hours 24, minutes tick/fallback 210762/1631790, skipped 0, 4 min
+  fetched {'ok': 24}
+pass 2: coverage {'R-T1': 99.9, 'R-T2': 100.0, 'R-T3': 99.8, 'R-T4': 99.9, 'R-T5': 100.0, 'X-T1': 99.9, 'X-T2': 100.0, 'X-T3': 99.7, 'X-T4': 100.0, 'X-T5': 100.0}, missing hours 1, minutes tick/fallback 212193/1630359, skipped 0, 5 min
+  fetched {'ok': 1}
+pass 3: coverage {'R-T1': 99.9, 'R-T2': 100.0, 'R-T3': 99.8, 'R-T4': 100.0, 'R-T5': 100.0, 'X-T1': 99.9, 'X-T2': 100.0, 'X-T3': 99.7, 'X-T4': 100.0, 'X-T5': 100.0}, missing hours 0, minutes tick/fallback 212253/1630299, skipped 0, 10 min
+building fake-line stops and MFE
+final pass with fake lines (13 min)
+GOLD 10-pair table (IS 2021-22 | OOS 2023-26):
+  R-T1  IS +0.041 n 346 | OOS +0.069 n 826 gross +0.188 tgt 11% stop 71% cov 99.9%
+  R-T2  IS -0.004 n 346 | OOS +0.086 n 826 gross +0.204 tgt 16% stop 69% cov 100.0%
+  R-T3  IS +0.002 n 346 | OOS +0.062 n 824 gross +0.183 tgt 7% stop 72% cov 99.8%
+  R-T4  IS -0.095 n 350 | OOS -0.102 n 831 gross +0.010 tgt 36% stop 59% cov 100.0%
+  R-T5  IS -0.045 n 347 | OOS -0.000 n 827 gross +0.115 tgt 26% stop 65% cov 100.0%
+  X-T1  IS -0.219 n 371 | OOS -0.009 n 822 gross +0.078 tgt 12% stop 70% cov 99.9%
+  X-T2  IS -0.274 n 371 | OOS +0.012 n 822 gross +0.098 tgt 16% stop 68% cov 100.0%
+  X-T3  IS -0.162 n 371 | OOS -0.015 n 819 gross +0.073 tgt 8% stop 70% cov 99.7%
+  X-T4  IS -0.131 n 373 | OOS -0.072 n 825 gross +0.009 tgt 35% stop 59% cov 100.0%
+  X-T5  IS -0.137 n 371 | OOS +0.007 n 823 gross +0.090 tgt 29% stop 62% cov 100.0%
+PICK R-T1: IS +0.041 | OOS +0.069 [-0.095,+0.198] n 826 w/o top1% -103R halves +0.006/+0.142 | fake picks mean -0.237 p95 -0.151 | Jordan R-T1 OOS +0.069 diff None | {'G1': False, 'G2': False, 'G3': True, 'G4': True} -> NULL
+walk-forward [(2023, 'R-T1', 200, 19.731709497289227), (2024, 'R-T1', 246, -16.85589300115256), (2025, 'R-T2', 226, 41.820786775267884), (2026, 'R-T2', 154, 5.995631725987611)] -> OOS +0.061
+done in 41 min

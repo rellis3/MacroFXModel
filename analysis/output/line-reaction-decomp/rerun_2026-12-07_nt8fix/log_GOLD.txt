@@ -1,0 +1,27 @@
+GOLD: 1483 sessions 2021-01-04 -> 2026-12-02, costs (0.1, 0.1, 0.12), tick 0.0999999999994543, new-data sessions 72
+check: sessions whose London-minute index length differs from the bars: 0
+  fake 1/20 (0 min)
+  fake 2/20 (0 min)
+  fake 3/20 (0 min)
+  fake 4/20 (0 min)
+  fake 5/20 (0 min)
+  fake 6/20 (0 min)
+  fake 7/20 (0 min)
+  fake 8/20 (1 min)
+  fake 9/20 (1 min)
+  fake 10/20 (1 min)
+  fake 11/20 (1 min)
+  fake 12/20 (1 min)
+  fake 13/20 (1 min)
+  fake 14/20 (1 min)
+  fake 15/20 (1 min)
+  fake 16/20 (1 min)
+  fake 17/20 (1 min)
+  fake 18/20 (1 min)
+  fake 19/20 (1 min)
+  fake 20/20 (1 min)
+ d 0.10s: n 1101 net +0.069 [-0.098,+0.232] gross +0.197 halves +0.001/+0.139 | fake -0.192 p95 -0.083 | hit 0.082 vs no-drift 0.109 (fake excess p95 -0.026) | new -0.157 n 79 | {'G1': False, 'G2': True, 'G3': True} comp False
+ d 0.20s: n 1101 net +0.007 [-0.105,+0.103] gross +0.070 halves -0.036/+0.051 | fake -0.134 p95 -0.083 | hit 0.121 vs no-drift 0.195 (fake excess p95 -0.062) | new -0.083 n 79 | {'G1': False, 'G2': True, 'G3': False} comp False
+ d 0.30s: n 1101 net -0.003 [-0.091,+0.088] gross +0.039 halves -0.005/-0.001 | fake -0.110 p95 -0.073 | hit 0.148 vs no-drift 0.264 (fake excess p95 -0.094) | new -0.095 n 79 | {'G1': False, 'G2': True, 'G3': False} comp False
+ goes (scored): {'vwap': 0.16257947320617622, 'outer': 0.4477747502270663, 'neither': 0.3896457765667575} | fake {'vwap': 0.18705094050213933, 'outer': 0.47513522241059175, 'neither': 0.3378138370872689}
+done in 1 min
