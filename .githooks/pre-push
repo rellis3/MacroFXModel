@@ -7,7 +7,7 @@
 # data-free checks, so they run here, before main is red, instead of 10 minutes later in CI.
 #
 # Runs only for pushes to refs/heads/main, against the working tree (normally the commit being pushed).
-# Skip once with:  git push --no-verify   (or SKIP_GUARD=1 git push)
+# Skip once with:  git push --no-verify  (or SKIP_GUARD=1 git push). Never to get past a red guard (see CLAUDE.md).
 # Enable in a clone: git config core.hooksPath .githooks   (shared by every worktree of that clone)
 
 [ -n "$SKIP_GUARD" ] && exit 0

@@ -9,8 +9,10 @@ deploys on 2026-11-29, and these restarts were the main cause of the 2 to 4 GB m
 - A series (lessons, classes, pages, research results): commit each one, then push once at the end of the batch.
 - Don't push between 00:00 and 00:45 London (the overnight rebuild window).
 - Exception: if something on the live site is broken, push the fix straight away, at any hour.
+- Cloud sessions work on their session branch and open a draft PR instead of pushing to `main`. Merging the PR is the deploy,
+  so the same rule applies to merges: one merge per finished piece of work, not one per step.
 
-## Keep this folder's main in step with GitHub
+## Laptop clone: keep this folder's main in step with GitHub
 
 On 2026-12-06 local `main` was 43 ahead and 118 behind, yet 40 of the 43 were already on GitHub. Sessions committed here and then
 pushed copies from scratchpad worktrees (rebased, so new ids), and nothing ever brought this folder back to GitHub's `main`.
@@ -55,9 +57,11 @@ every push after yours fails as well.
    - `js/commandHub.js`, `js/terminal/tabRegistry.js`, `js/serviceFlags.js`: new pages, tabs and services
 3. Don't push with `--no-verify` to get past a red guard. The run fails in CI anyway, along with every push after it.
 
+`node scripts/prepush_check.mjs` is the fuller check (about 2 to 3 minutes): it also regenerates the Info map and runs the tests you changed.
+
 The full suite is `node scripts/run_tests.mjs` (what CI runs). Files listed in `tests/KNOWN_FAILING.json` don't fail the job.
 
-## Run long research scripts at below-normal priority
+## Laptop: run long research scripts at below-normal priority
 
 The laptop also records the H.E.L.I.X. broadcasts (07:00, 21:00, Sunday 18:00, release specials). On 2 Dec 2026, eight research
 sweeps held the CPU at 100% and the 21:00 recording failed: its browser could not even start.
@@ -70,3 +74,17 @@ sweeps held the CPU at 100% and the 21:00 recording failed: its browser could no
 - Children of a below-normal process inherit it, so a launcher that fans out workers needs setting only once.
 - Never lower the live bot, the signal copier: it trades. The atlas, fib, vol, motif and OI bots are switched off (owner, 2026-12-03);
   never start one without being asked.
+
+## Results and honesty (every research or strategy answer)
+
+The owner is a capable builder, not a trading expert, and asked for a teammate who tells the truth on the way in and out.
+Ideas got sold as promising and came back null after days of work, more than once. The full contract is in `MD files/CLAUDE.md`
+("How we talk about results", "Working with the owner", "Before calling a null"), which is not auto-loaded: read it before
+strategy or backtest work. The short version:
+
+- Say which you mean: built, works, or has edge. In-sample or no-cost numbers are not results. Name the benchmark.
+- Pre-register what "worked" and "didn't" look like before running (`research-protocol`). Verdicts are VALIDATED, NULL, UNDERPOWERED or CONTEXT.
+- Before calling a null, run the bug audit (alignment, lookahead, indexing, NaN, costs, a control). If it's clean, the null stands:
+  say so plainly, then decompose it. Don't keep hunting for a bug, and don't oversell the next idea to soften it.
+- No "promising", "real signal" or similar without evidence. Don't predict an untested idea's outcome. If asked for a gut read, label it a guess.
+- When corrected, check the correction against the data. Switch if it holds, without a long apology. If it doesn't, say why in a line or two.
