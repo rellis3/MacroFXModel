@@ -11,6 +11,11 @@ At London midnight D, using only what is known then:
   rates   US2Y1 / US2Y5, VIX1 / VIX5, BEI1 / BEI5, TIPS1 / TIPS5: FRED change to the last obs dated before D, z by its trailing 250-obs sd
 Every input is clipped to +-3. Outcome: log(o[D+1]/o[D]) / sigma (sigma = sd of the last 20 daily moves that ended by D).
 Weights: each input's correlation with the outcome over the fit window, half the asset's own and half its class pool.
+WITH THE TREND, run with TREND=1 (owner 2026-12-08: "I want to go with the trend"; day-bias-2): the fit set the price and dollar weights negative in FX, so the
+engine faded the move without anyone asking for it. The sizes stay as fitted; the signs are fixed:
+  price  REV1 MOM5 MOM20 CLOC  always +|w|: the market's own move up -> lean long
+  dollar USDX1 USDX5  +|w| x the market's dollar side (USDJPY +1, EURUSD -1, gold -1; crosses and indices 0): the dollar's move continues
+  rates & risk stay as fitted (they are drivers, not the market's own move).
 Score s = sum(w * z), scaled by its fit-window sd. Call = sign(s); strength |s|: weak < 0.5 <= medium < 1 <= strong.
 Scored 2022-01-03 onward: hit rate, mean signed move in sigma, net of 0.03 sigma a round trip, by strength, class and year;
 day-block bootstrap (10-day blocks, B 2000, seed 20261207) on the daily portfolio; a random-sign placebo.
@@ -75,9 +80,22 @@ print('rows', len(d), 'fit', len(fit), 'oos', len(oos), 'assets', d.asset.nuniqu
 corr = lambda g: pd.Series({k: np.corrcoef(g[k], g.y)[0, 1] for k in INPUTS})
 cpool = {c: corr(g) for c, g in fit.groupby('cls')}
 allpool = corr(fit)
+DSIDE = {**USD_LEGS, 'XAUUSD': -1}
+
+
+def trend(w, a=None, c=None):
+    """with the trend: price weights +|w|; dollar weights +|w| x the market's dollar side (0 for crosses, indices, mixed pools)."""
+    if not os.environ.get('TREND'): return w          # TREND=1 runs the with-the-trend version (day-bias-2); the live file stays day-bias-1 until the owner switches
+    w = w.copy()
+    for k in PRICE: w[k] = abs(w[k])
+    ds = DSIDE.get(a, -1 if c == 'METAL' else 0)
+    for k in DOLLAR: w[k] = abs(w[k]) * ds
+    return w
+
+
 W, SD = {}, {}
 for a, g in fit.groupby('asset'):
-    W[a] = 0.5 * corr(g) + 0.5 * cpool[cls(a)]
+    W[a] = trend(0.5 * corr(g) + 0.5 * cpool[cls(a)], a=a)
     SD[a] = float((g[INPUTS] @ W[a]).std())
 d['s'] = [np.nan] * len(d)
 for a in W:
@@ -125,14 +143,15 @@ res['classPool'] = {c: {k: round(float(v), 4) for k, v in cpool[c].items()} for 
 json.dump(res, open(f'{OUT}/results.json', 'w'), indent=1)
 
 # live weights: per asset; assets without history use their class pool (energy and JP225 use the all-asset pool)
-live = {'version': 'day-bias-1', 'built': str(pd.Timestamp.now().date()), 'fit': res['fit'], 'oos': res['oos'], 'inputs': INPUTS, 'buckets': [0.5, 1.0],
+cpoolT = {c: trend(v, c=c) for c, v in cpool.items()}; allpoolT = trend(allpool)
+live = {'version': 'day-bias-2' if os.environ.get('TREND') else 'day-bias-1', 'built': str(pd.Timestamp.now().date()), 'fit': res['fit'], 'oos': res['oos'], 'inputs': INPUTS, 'buckets': [0.5, 1.0],
         'assets': {a: {'w': {k: round(float(v), 5) for k, v in W[a].items()}, 'sd': round(SD[a], 5), 'source': 'own'} for a in W},
-        'pools': {**{c: {'w': {k: round(float(v), 5) for k, v in cpool[c].items()}} for c in cpool}, 'ALL': {'w': {k: round(float(v), 5) for k, v in allpool.items()}}},
+        'pools': {**{c: {'w': {k: round(float(v), 5) for k, v in cpoolT[c].items()}} for c in cpool}, 'ALL': {'w': {k: round(float(v), 5) for k, v in allpoolT.items()}}},
         'hitRates': {k: v and {'hit': v['hit'], 'calls': v['calls'], 'netSigma': v['netSigma'], 'netCI': v['netCI']} for k, v in res['byClassStrength'].items()},
         'hitAll': {k: v and {'hit': v['hit'], 'calls': v['calls'], 'netSigma': v['netSigma'], 'netCI': v['netCI']} for k, v in res['byStrength'].items()}}
 for c in cpool:   # pool sd for assets that borrow the pool
-    g = fit[fit.cls == c]; live['pools'][c]['sd'] = round(float((g[INPUTS] @ cpool[c]).std()), 5)
-live['pools']['ALL']['sd'] = round(float((fit[INPUTS] @ allpool).std()), 5)
+    g = fit[fit.cls == c]; live['pools'][c]['sd'] = round(float((g[INPUTS] @ cpoolT[c]).std()), 5)
+live['pools']['ALL']['sd'] = round(float((fit[INPUTS] @ allpoolT).std()), 5)
 json.dump(live, open('js/core/dayBiasWeights.json', 'w'), indent=1)
 print(json.dumps({k: res[k] for k in ['all', 'byStrength', 'byClass', 'byYear', 'placebo', 'fitInSample']}, indent=1))
 print(json.dumps(res['byClassStrength'], indent=0))

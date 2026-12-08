@@ -18,7 +18,7 @@ import numpy as np, pandas as pd
 
 DIR = sys.argv[1]; SEED, HALF = 20261208, 0.015
 rng = np.random.default_rng(SEED)
-sc = pd.read_parquet(f'{DIR}/scores.parquet'); sc['date'] = sc.date.astype('datetime64[ns]')
+import os; sc = pd.read_parquet(os.environ.get('SCORESF', f'{DIR}/scores.parquet')); sc['date'] = sc.date.astype('datetime64[ns]')
 dl = pd.read_parquet(f'{DIR}/daily.parquet').sort_values(['asset', 'date']); dl['date'] = dl.date.astype('datetime64[ns]')
 dl['sig'] = dl.groupby('asset').o.transform(lambda o: np.log(o / o.shift(1)).rolling(20, min_periods=20).std())
 ss = pd.read_parquet(f'{DIR}/session.parquet')[['asset', 'date', 'p07']]; ss['date'] = ss.date.astype('datetime64[ns]')
@@ -89,5 +89,5 @@ for rule, thr in (('ALWAYS', None), ('ENTER_M', 0.5), ('ENTER_S', 1.0)):
             print(f"{k:24s} trades {r['trades']:6d} hold {r['avgDays']:5.2f}d win {r['win']:.3f} mean {r['meanPnl']:+.4f} sig/mkt/yr {r['perMarketSigmaPerYear']:+.2f} "
                   f"Sharpe {r['monthlySharpe']} monthsUp {r['monthsUp']}")
         print()
-json.dump(res, open('analysis/output/day-bias-replay/hold_results.json', 'w'), indent=1, default=str)
+json.dump(res, open(os.environ.get('HOLDOUT', 'analysis/output/day-bias-replay/hold_results.json'), 'w'), indent=1, default=str)
 for k in ('ALWAYS/MID/BIAS', 'ENTER_S/MID/BIAS', 'ENTER_S/AT07/BIAS'): print(k, res[k]['byClass'], res[k]['byYear'])

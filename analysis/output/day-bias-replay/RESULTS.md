@@ -166,3 +166,19 @@ The controls (MIRROR, RANDOM, LONG) use the same trades.
   - Entering at 07:00 instead of 00:00 gives up most of it.
 - **Reading:** a lead worth keeping. Entering on strong calls and exiting on a flip suits the engine better than a daily trade, but it has not yet
   shown it holds across years.
+
+## 9. The 1-day engine set to go with the trend (2026-12-08)
+
+Owner: "I want to go with the trend." The fit had set the FX price and dollar weights negative, so the engine faded the move. No one had asked for that, and it was never said. `replay.py` with TREND=1 keeps the fitted sizes but fixes the signs:
+- price inputs follow the market's own move;
+- dollar inputs follow the dollar's move, through each market's dollar side;
+- rates and risk stay as fitted.
+
+The same out-of-sample period is used (2022 to 2 Dec 2026). Results are in `results_trend.json` and `hold_results_trend.json`.
+
+- **Daily call:** 49.9% (the fitted version scored 49.7%). Strong calls 49.6% (was 50.3%). Net -0.035 sigma a day.
+- **Held until it flips, strong entry, 00:00 fill:** 5,882 trades, win 42.5%, -0.057 sigma a trade, -2.0 sigma per market per year. The mirror
+  (the fade) scored -0.003. Yearly: -0.7, -6.2, +0.2, -6.5, +3.2. Indices about flat, FX -0.078, gold -0.109.
+- **Reading:** over one-to-four-day holds, following the recent move lost in 2022, 2023 and 2025. The one-day horizon slightly favours the fade,
+  which is why the fit chose it. Going with the trend is the right idea at the horizon where trends persist (weeks: the Jordan-shaped ranking
+  engine), not as a one-day call. The live weights are unchanged (day-bias-1) pending the owner's decision.
