@@ -2694,6 +2694,58 @@
    ],
    "from": [],
    "verdict": "null"
+  },
+  {
+   "id": "pa-bias-baseline",
+   "programme": "Bias",
+   "column": "running",
+   "title": "Fresh price-action bias system: labels + the bars to beat",
+   "theory": "A bullish/bearish call is only worth something if it beats what the market does anyway. Step 1-2: label every market's next 1/5/20 London days (forward return in sigma, and a +-1 sigma barrier race walked on M1) and score the simple sides (always long, drift, 20/60-day trend, 1-day reversal, close location) so the model has an honest bar.",
+   "why": "Owner 2026-12-08: a fresh, independent design for deciding whether price action is bullish or bearish, built from the repo's data. Max's posted sides and Jordan's midnight clock as reference.",
+   "objective": "Steps 3-4 (scorecard, then pooled logistic) must beat the drift side on paired forward z, date-block CI above 0, both halves, most years, per class.",
+   "steps": [
+    {
+     "t": "Data survey",
+     "done": true
+    },
+    {
+     "t": "Panel + labels + lookahead test",
+     "done": true
+    },
+    {
+     "t": "Benchmarks + Max arm",
+     "done": true
+    },
+    {
+     "t": "Prereg: scorecard + logistic",
+     "done": false
+    },
+    {
+     "t": "Walk-forward run",
+     "done": false
+    },
+    {
+     "t": "Forward shadow",
+     "done": false
+    }
+   ],
+   "outcome": "Exploratory. FX: nothing beats zero, single-pair trend loses. Gold: always-long is the bar. Indices: long earns in return terms but loses the symmetric barrier race (falls are fast), every timing side worse than long. Max: +0.51 sigma at 5d over Oct-Dec, but yesterday's close location and the 60-day trend (which he agrees with 81% / 71%) scored the same on his days.",
+   "next": "Prereg for steps 3-4 with forward z vs drift as the primary score; cross-sectional currency strength for FX.",
+   "decision": "",
+   "links": [
+    [
+     "Results",
+     "analysis/output/pa-bias-baseline/RESULTS.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-08",
+     "Design written; owner go. Panel, labels, lookahead test, benchmarks and Max arm run (exploratory)."
+    ]
+   ],
+   "from": [],
+   "verdict": ""
   }
  ],
  "cog_questions": {

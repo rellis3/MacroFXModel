@@ -837,3 +837,4 @@ analysis/output/line-system-*/**/*.parquet
 
 # Theory Lab Class narration lives in R2 (scripts/upload_class_audio_r2.py; served by js/classAudio.js), not git.
 theory-lab/class/audio/*.m4a
+analysis/output/pa-bias-baseline/panel.parquet
