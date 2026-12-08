@@ -29,10 +29,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import helix_notify  # noqa: E402
 import podcast_core as pc  # noqa: E402
+import podcast_vv  # noqa: E402
 from broadcast_core import loudnorm_measured  # noqa: E402
 
 BASE = os.environ.get('JARVIS_SITE', 'https://macrofxmodel-production.up.railway.app')
 OUT = HERE / 'out'
+TTS_DIR = HERE / 'tts'   # VibeVoice on Modal (podcast_vv); its own venv lives here on the laptop
 WAIT_LIMIT_S = 90 * 60
 
 
@@ -264,7 +266,17 @@ def main(argv=None) -> int:
             info = helix_notify.podcast_voice_info(a.base, log=log)
             provider = pc.voice_provider(info, sum(len(s['text']) for s in segs))
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
-            clips = render_lines(a.base, segs, work, provider, reuse=reuse)
+            # the four-voice cast on VibeVoice (Modal GPU) when set up; on any failure, this episode falls back to the free voices (no retry: paid)
+            clips, mix_segs = None, segs
+            if podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
+                try:
+                    clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)
+                except Exception as e:
+                    log(f'VibeVoice failed, using the free voices for this episode: {e}')
+                    clips, mix_segs = None, segs
+            if clips is None:
+                clips = render_lines(a.base, segs, work, provider, reuse=reuse)
+            segs = mix_segs
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
         title = pc.episode_title(a.kind, now.date(), (release or {}).get('name')) + (' (dry run)' if a.dry_run else '')
         mp3 = work / f'{ep}.mp3'
