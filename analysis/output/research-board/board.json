@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -2604,6 +2604,27 @@
      "2026-12-07",
      "Brief frozen and committed, then run (owner go). 5/12 pass: not confirmed."
     ]
+   ]
+  },
+  {
+   "id": "gold-nt8fix-rerun",
+   "programme": "Gold line system",
+   "column": "done",
+   "verdict": "all verdicts stand (NULL); gold template lean weaker",
+   "title": "Gold line studies re-run on corrected NT8 GC minutes",
+   "theory": "NT8 merged-bars fault found 2026-12-07",
+   "why": "The old GC file had 5 fake roll windows since 2020 (next contract + a constant); line widths were fitted on them.",
+   "objective": "Check whether any gold line verdict changes on clean data",
+   "steps": [
+    "Rebuild gold widths on corrected minutes",
+    "Re-run target-stop-pick, mae-pct-stop, line-reaction-decomp (same seeds)"
+   ],
+   "outcome": "Template system OOS +0.121 -> +0.069R (2023-24 half now flat); P75/P90 stops +0.03/+0.02; plain fade unchanged; real lines still beat fakes. NQ/ES/6E data unchanged.",
+   "next": "Nothing: no NULL turned positive. Earlier superseded gold studies not re-run.",
+   "links": [],
+   "from": [],
+   "log": [
+    "2026-12-08 re-run banked: analysis/output/line-system-nt8fix-rerun/RESULTS.md"
    ]
   }
  ],
