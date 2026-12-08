@@ -95,3 +95,16 @@ Owner: "how can bullish to bearish be a 50.1% thing ... there's no strength of c
   Each pair trades strength(base) minus strength(quote): every pair, the strongest-vs-weakest pair only, or the top 3. Out of sample
   2022-2026 it scored 49.3-50.9%, the top pair 48.4-51.3%. The best cell is fading 20-day strength, top 3 pairs, 07:00 to 16:30:
   50.8%, +0.00R, CI -0.04 to +0.04.
+
+## 5. EMA trend and crosses (2026-12-08, exploratory)
+
+Owner: "what about EMA indicators and the crosses into the bias?" (`ema_replay.py`). The EMAs are calculated on London-day closes up to D-1. The rules tested:
+- the fast/slow state for 8/21, 9/21, 12/26, 20/50, 50/100 and 50/200;
+- a fresh cross on D-1, and the cross held for 5 days;
+- price above or below the EMA 20, 50 and 200.
+
+Each was scored on the London day and on 07:00 to 16:30 / 21:00. No fitting; follow and fade are both readable.
+- **FX, 2022-26:** every state rule scored 49.6-51.0% on 38,263 calls. Crosses scored 49.1-50.5%.
+- **Indices and gold:** 51-54% on the long-run states. That is their 2022-26 uptrend (mostly long calls in a rising market), not timing.
+  The fresh 12/26 cross on indices reached 56.9% on 241 calls, but it is one cell picked from 63 (21 rules x 3 classes).
+- **Net of cost**, every rule is -0.04 to +0.02R at a 1-sigma stop. 2016-21 reads the same: about 50%.
