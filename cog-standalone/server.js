@@ -252,6 +252,8 @@ function cleanEpisodes(j) {
     id: e.id, title: String(e.title || '').slice(0, 120), part: String(e.part || '').slice(0, 24), label: String(e.label || '').slice(0, 40),
     seconds: Number.isFinite(+e.seconds) && +e.seconds > 0 ? Math.round(+e.seconds) : null, at: e.at,
     ...(Array.isArray(e.chapters) ? { chapters: e.chapters.slice(0, 60).filter(c => c && Number.isFinite(+c.start)).map(c => ({ title: String(c.title || '').slice(0, 80), start: +c.start })) } : {}),
+    ...(e.desc ? { desc: String(e.desc).slice(0, 600) } : {}),                                     // the episode description and its hosts (2026-12-08)
+    ...(Array.isArray(e.hosts) && e.hosts.length ? { hosts: e.hosts.slice(0, 6).map(h => String(h).slice(0, 24)) } : {}),
   }));
 }
 app.get('/api/podcast/episodes', async (_req, res) => {

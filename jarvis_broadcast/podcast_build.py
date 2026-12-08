@@ -267,11 +267,12 @@ def main(argv=None) -> int:
             provider = pc.voice_provider(info, sum(len(s['text']) for s in segs))
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
             # the four-voice cast on VibeVoice (Modal GPU) when set up; on any failure, this episode falls back to the free voices (no retry: paid)
-            clips, mix_segs = None, segs
+            clips, mix_segs, cast = None, segs, None
             # OPT-IN until the transcript check (Whisper vs script, cut or re-voice babble) is built: on 8 Dec 2026 a test episode carried an ad-libbed swear word
             if os.environ.get('HELIX_PODCAST_VV') and podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
                 try:
                     clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)
+                    cast = podcast_vv.hosts(segs)
                 except Exception as e:
                     log(f'VibeVoice failed, using the free voices for this episode: {e}')
                     clips, mix_segs = None, segs
@@ -286,7 +287,9 @@ def main(argv=None) -> int:
         if a.dry_run or a.no_upload:
             log('dry run: not uploaded' if a.dry_run else '--no-upload: not uploaded')
             return 0
-        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None, replace=a.replace, log=log)
+        desc = (j.get('desc') or '').strip() or podcast_vv.describe(res.get('chapters'))   # the player shows it under the title (2026-12-08)
+        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), forward=j.get('forward') if a.kind == 'weekly' else None,
+                                         replace=a.replace, desc=desc, hosts=cast, log=log)
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
         log(f"{'replaced' if up.get('replaced') else 'published'} {ep} on the podcast feed{' (already there: use --replace to overwrite)' if up.get('duplicate') else ''}")

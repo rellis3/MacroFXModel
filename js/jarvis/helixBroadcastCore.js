@@ -163,6 +163,11 @@ export function readChapters(v) {
 }
 
 /** A podcast episode the laptop uploads: query { id, title, part, seconds, chapters? }. */
+/** Host names from 'A,B,C' or an array: letters, spaces, apostrophes and hyphens only, at most 6 names of 24 characters; null when none. */
+export function readHosts(v) {
+  const a = (Array.isArray(v) ? v : String(v ?? '').split(',')).map(x => plain(x, 24)).filter(x => /^[A-Za-z][A-Za-z '\-]*$/.test(x));
+  return a.length ? [...new Set(a)].slice(0, 6) : null;
+}
 export function validateEpisode(q, bytes) {
   const id = String(q?.id ?? '').trim(); if (!EP_ID.test(id)) return { ok: false, error: 'id must be 6-64 letters, digits, - or _' };
   const part = String(q?.part ?? '').trim().toLowerCase(); if (!PARTS[part] || part === 'short' || part === 'podcast') return { ok: false, error: 'unknown part' };
@@ -170,7 +175,9 @@ export function validateEpisode(q, bytes) {
   if (!(bytes > 1000)) return { ok: false, error: 'no audio' };
   const secs = Number(q?.seconds), seconds = Number.isFinite(secs) && secs > 0 && secs < 4 * 3600 ? Math.round(secs) : null;
   const chapters = readChapters(q?.chapters);
-  return { ok: true, ep: { id, part, title, seconds, bytes, ...(chapters ? { chapters } : {}) } };
+  const desc = plain(q?.desc, 600);                                   // optional: a short episode description for the player and the feed (2026-12-08)
+  const hosts = readHosts(q?.hosts);                                  // optional: the voices on the episode, e.g. 'Sophie,Tom,Hannah,Graham'
+  return { ok: true, ep: { id, part, title, seconds, bytes, ...(chapters ? { chapters } : {}), ...(desc ? { desc } : {}), ...(hosts ? { hosts } : {}) } };
 }
 
 const rfc822 = iso => new Date(iso).toUTCString();

@@ -34,3 +34,10 @@ def test_long_chapter_split():
 
 def test_not_ready_without_venv(tmp_path):
     assert vv.ready(tmp_path) is False
+
+
+def test_hosts_and_describe():
+    segs = [{'speaker': 'HOST'}, {'speaker': 'quant'}, {'speaker': 'GUEST'}, {'speaker': 'Sophie'}, {'speaker': 'SCEPTIC'}]
+    assert vv.hosts(segs) == ['Sophie', 'Tom', 'Graham']
+    assert vv.describe([{'title': 'Why gold pays nothing'}, {'title': 'Where it trades'}, {'title': 'What to watch'}]) == 'In this episode: Why gold pays nothing, Where it trades and What to watch.'
+    assert vv.describe([]) == ''

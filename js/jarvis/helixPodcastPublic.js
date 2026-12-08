@@ -2,7 +2,7 @@
 // (cog-standalone/podcast.html, its own Railway service), which proxies these routes so a listener never needs this domain. It is shared with a small group of
 // friends: not commercial, not for discovery (noindex everywhere, itunes:block in the feed, no analytics).
 //
-//   GET  /api/helix/podcast/public/episodes   no auth: the public episodes [{ id, title, part, label, seconds, at, chapters? }], newest first (cached 60 s)
+//   GET  /api/helix/podcast/public/episodes   no auth: the public episodes [{ id, title, part, label, seconds, at, chapters?, desc?, hosts? }], newest first (cached 60 s)
 //   GET  /api/helix/podcast/public/<id>.mp3   no auth: one public episode's MP3 (HTTP Range: 206 / 416; Cache-Control public)
 //   GET  /api/helix/podcast/public/feed.xml   no auth: the public RSS feed (Apple Podcasts, Pocket Casts); enclosures point at the STANDALONE site's MP3 path
 //   POST /api/helix/podcast/hide { id, hidden?: false }  owner only: take an episode off (or back onto) the public list (R2 helix/podcast/hidden.json)
@@ -26,6 +26,7 @@ const LIST_TTL = 60_000, MP3_TTL = 10 * 60_000, MP3_SLOTS = 4, MP3_BYTES = 48 * 
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const plain = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const hostsOf = v => { const a = (Array.isArray(v) ? v : []).map(x => plain(x, 24)).filter(Boolean).slice(0, 6); return a.length ? a : null; };
 const secsOf = v => { const s = Number(v); return Number.isFinite(s) && s > 0 && s < 4 * 3600 ? Math.round(s) : null; };
 
 /** Ids from a hidden list as stored ({ ids } or a bare array): any episode-shaped id (a media id 'pod-<id>' also hides <id>). */
@@ -44,13 +45,14 @@ export function publicEpisodes(episodes, hidden = new Set()) {
       const chapters = Array.isArray(e.chapters) ? e.chapters.filter(c => c && plain(c.title, 80) && Number.isFinite(+c.start) && +c.start >= 0).slice(0, 60)
         .map(c => ({ title: plain(c.title, 80), start: Math.round(+c.start * 10) / 10 })) : [];
       return { id: e.id, title: plain(e.title, 120) || `${SHOW_TITLE} · ${PART_LABEL[e.part]}`, part: e.part, label: PART_LABEL[e.part], seconds: secsOf(e.seconds), at: new Date(Date.parse(e.at)).toISOString(),
-        ...(+e.bytes > 0 ? { bytes: +e.bytes } : {}), ...(chapters.length ? { chapters } : {}) };
+        ...(+e.bytes > 0 ? { bytes: +e.bytes } : {}), ...(chapters.length ? { chapters } : {}),
+        ...(plain(e.desc, 600) ? { desc: plain(e.desc, 600) } : {}), ...(hostsOf(e.hosts) ? { hosts: hostsOf(e.hosts) } : {}) };
     })
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 120);
 }
 
 const hms = s => { const t = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-const itemText = e => `${PART_LABEL[e.part]}: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.`;
+const itemText = e => `${e.desc ? `${e.desc} ` : `${PART_LABEL[e.part]}: written for the ear, on what happened in markets and why. `}${e.hosts ? `With ${e.hosts.join(', ')}. ` : ''}Description and education only. Not a forecast, not advice, not a trade.`;
 
 /** The PUBLIC RSS feed. site = the standalone site's origin (enclosures at <site>/api/podcast/<id>.mp3, the page at <site>/podcast). Shared with a small group of
  * friends, not for discovery: itunes:block keeps it out of every directory (subscribing by pasting the URL still works). */

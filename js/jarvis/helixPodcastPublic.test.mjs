@@ -114,3 +114,20 @@ test('the feed escapes titles', () => {
   const xml = publicRss([{ id: 'abcdef', part: 'podcast-daily', title: 'A <b> & "c"', at: at(1), seconds: 61 }], 'https://x.example/');
   assert.ok(xml.includes('A &lt;b&gt; &amp; &quot;c&quot;') && xml.includes('https://x.example/api/podcast/abcdef.mp3') && xml.includes('00:01:01'));
 });
+
+test('description and hosts: optional on upload, cleaned, carried to the list and the feed (2026-12-08)', () => {
+  const v = validateEpisode({ id: '2026-12-08-podcast-profile-gold', title: 'Gold', part: 'podcast-profile', seconds: 886, desc: '  Why gold pays nothing,\n and what moves it.  ', hosts: 'Sophie, Tom,Hannah,Graham,<script>,Sophie' }, 5000);
+  assert.ok(v.ok);
+  assert.equal(v.ep.desc, 'Why gold pays nothing, and what moves it.');
+  assert.deepEqual(v.ep.hosts, ['Sophie', 'Tom', 'Hannah', 'Graham']);
+  const bare = validateEpisode({ id: '2026-12-08-podcast-daily', title: 'D', part: 'podcast-daily' }, 5000);
+  assert.ok(bare.ok && !('desc' in bare.ep) && !('hosts' in bare.ep));
+  assert.equal(validateEpisode({ id: '2026-12-08-x1', title: 'D', part: 'podcast-daily', desc: 'x'.repeat(900) }, 5000).ep.desc.length, 600);
+  const rows = publicEpisodes([{ ...v.ep, at: at(21) }, { ...bare.ep, at: at(22) }]);
+  const gold = rows.find(r => r.id === v.ep.id), daily = rows.find(r => r.id === bare.ep.id);
+  assert.equal(gold.desc, v.ep.desc); assert.deepEqual(gold.hosts, v.ep.hosts);
+  assert.ok(!('desc' in daily) && !('hosts' in daily));
+  const xml = publicRss(rows, 'https://x.example');
+  assert.ok(xml.includes('Why gold pays nothing, and what moves it. With Sophie, Tom, Hannah, Graham.'));
+  assert.ok(!xml.includes('two voices'));
+});

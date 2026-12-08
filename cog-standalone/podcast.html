@@ -54,6 +54,16 @@ button { font: inherit; color: inherit; }
 .show h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; }
 .show p { margin: 6px 0 0; color: var(--ink-2); font-size: .95rem; }
 .friends { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
+.ep-desc { margin: 6px 0 0; color: var(--ink-2); line-height: 1.5; }
+.ep-hosts { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
+.ep-sub { display: block; margin-top: 3px; color: var(--ink-3); font-size: .86rem; font-weight: 400; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hosts { margin-top: 28px; }
+.hosts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.hosts li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.hosts li strong { display: block; }
+.hosts li em { font-style: normal; color: var(--accent); font-size: .85rem; }
+.hosts li p { margin: 6px 0 0; color: var(--ink-2); font-size: .9rem; line-height: 1.45; }
+.hosts .note { margin-top: 10px; }
 .show-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
@@ -163,7 +173,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     <div>
       <h1>H.E.L.I.X. Briefings</h1>
       <p>Informative, analysis-driven briefings on markets, economics and the news — explained for people learning. Description only: not advice.</p>
-      <p class="friends">For friends: a weekly deep-dive and short flashes after the big releases, two voices from my desk. Listen here, share an episode, or follow it in your podcast app.</p>
+      <p class="friends">For friends: a weekly deep-dive, short flashes after the big releases, and shows on how markets work, from my desk. Listen here, share an episode, or follow it in your podcast app.</p>
       <div class="show-actions">
         <button class="btn" id="subscribe" type="button" aria-describedby="sub-how">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
@@ -178,6 +188,8 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     <section class="card" id="player" aria-labelledby="ep-title">
       <div class="eyebrow"><span class="badge" id="ep-badge" hidden></span><span id="ep-date"></span></div>
       <h2 class="ep-title" id="ep-title">Loading the latest episode…</h2>
+      <p class="ep-desc" id="ep-desc" hidden></p>
+      <p class="ep-hosts" id="ep-hosts" hidden></p>
       <p class="now" id="now" aria-live="polite"></p>
 
       <div class="controls">
@@ -234,10 +246,21 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
 
     <h2 class="list-h">All episodes</h2>
     <div id="list" aria-busy="true"><div class="skeleton"></div><div class="skeleton" style="margin-top:8px"></div><div class="skeleton" style="margin-top:8px"></div></div>
+
+    <section class="hosts" aria-labelledby="hosts-h">
+      <h2 class="list-h" id="hosts-h">Meet the hosts</h2>
+      <ul>
+        <li><strong>Sophie</strong><em>Host</em><p>Runs the show and asks the questions a newcomer would, so every hard idea gets explained in plain words.</p></li>
+        <li><strong>Tom</strong><em>Quant</em><p>Brings the numbers: measured from the data, with the sample size and the period, never a guess.</p></li>
+        <li><strong>Hannah</strong><em>Macro</em><p>Central banks, rates, the dollar and the history behind today's market.</p></li>
+        <li><strong>Graham</strong><em>Sceptic</em><p>Grades every claim out of ten. Every fact has to earn its place and link back to trading.</p></li>
+      </ul>
+      <p class="note">The hosts are synthetic voices (AI), built from speech recorded with the speakers' consent. Earlier episodes use two narrator voices.</p>
+    </section>
   </main>
 
   <footer>
-    <p>H.E.L.I.X. Briefings: two voices on what happened in markets and why, for people learning. Description only, not advice, never a trade call.</p>
+    <p>H.E.L.I.X. Briefings: what happened in markets, why, and how it all works, for people learning. Description only, not advice, never a trade call.</p>
     <p class="hide-phone">Keys: <kbd>Space</kbd> play / pause · <kbd>←</kbd> <kbd>→</kbd> 15 s · <kbd>↑</kbd> <kbd>↓</kbd> volume.</p>
     <p>No cookies, no tracking. Your browser alone remembers where you stopped in each episode.</p>
   </footer>
@@ -309,6 +332,8 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     if (current && current.id !== ep.id) savePos(true);
     current = ep; chapters = ep.chapters || [];
     $('ep-title').textContent = ep.title;
+    const dsc = $('ep-desc'); dsc.textContent = ep.desc || ''; dsc.hidden = !ep.desc;
+    const hs = $('ep-hosts'); hs.textContent = ep.hosts?.length ? `With ${ep.hosts.join(', ')}` : ''; hs.hidden = !ep.hosts?.length;
     const b = $('ep-badge'); b.hidden = false; b.textContent = ep.label || 'Episode'; b.dataset.part = ep.part;
     $('ep-date').textContent = [fmtDay.format(new Date(ep.at)), mins(ep.seconds)].filter(Boolean).join(' · ');
     for (const id of ['play', 'back', 'fwd', 'seek', 'share']) $(id).disabled = false;
@@ -489,7 +514,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
       for (const e of rows) {
         const saved = parseFloat(store.get(posKey(e.id)) || ''), pct = e.seconds && saved > 5 ? Math.min(100, (saved / e.seconds) * 100) : 0;
         const meta = el('span', { class: 'ep-meta' }, [el('span', { class: 'badge', 'data-part': e.part, text: e.label || 'Episode' }), el('span', { text: fmtDay.format(new Date(e.at)) }), e.seconds ? el('span', { text: mins(e.seconds) }) : null, pct ? el('span', { text: `${clock(saved)} in` }) : null]);
-        const main = el('button', { type: 'button', class: 'ep-main', 'aria-label': `Play ${e.title}` }, [el('strong', { text: e.title }), meta, pct ? el('div', { class: 'prog', 'aria-hidden': 'true' }, el('i', { style: `width:${pct.toFixed(1)}%` })) : null]);
+        const main = el('button', { type: 'button', class: 'ep-main', 'aria-label': `Play ${e.title}` }, [el('strong', { text: e.title }), e.desc ? el('span', { class: 'ep-sub', text: e.desc }) : null, meta, pct ? el('div', { class: 'prog', 'aria-hidden': 'true' }, el('i', { style: `width:${pct.toFixed(1)}%` })) : null]);
         main.addEventListener('click', () => { select(e, { autoplay: true }); $('player').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
         const sh = el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Share ${e.title}` }); sh.innerHTML = ICON_SHARE;
         sh.addEventListener('click', () => share(e.title, epLink(e.id)));

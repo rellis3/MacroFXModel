@@ -31,6 +31,24 @@ def seat(speaker: str) -> str:
     return s if s in CAST else 'SOPHIE'
 
 
+def hosts(segs) -> list:
+    """The cast names heard in an episode, in order of first line (GUEST left out): shown under the title in the player."""
+    out = []
+    for g in segs or []:
+        n = seat(g.get('speaker'))
+        if n != 'GUEST' and n.title() not in out:
+            out.append(n.title())
+    return out
+
+
+def describe(chapters, n=5) -> str:
+    """A plain description from the chapter titles when the script carries none: 'In this episode: a, b and c.'"""
+    t = [str(c.get('title', '')).strip() for c in chapters or [] if str(c.get('title', '')).strip()][:n]
+    if not t:
+        return ''
+    return 'In this episode: ' + (t[0] if len(t) == 1 else ', '.join(t[:-1]) + ' and ' + t[-1]) + '.'
+
+
 def clean(text: str) -> str:
     """Plain speech text for VibeVoice: one line, straight quotes."""
     t = str(text or '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
