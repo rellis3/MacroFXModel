@@ -2563,7 +2563,7 @@ export const DESK_EVIDENCE = [
   },
   {
     id: 'gold-night-range-breakout', domain: 'misc', verdict: 'null', date: '2026-12-08', doc: 'forge/GOLD_NIGHT_RANGE_BREAKOUT_PREREG.md',
-    also: ['analysis/output/gold-night-range-breakout/RESULTS.md'], instruments: ['GOLD'],
+    also: ['analysis/output/gold-night-range-breakout/RESULTS.md', 'gold-night-range-backtest.html'], instruments: ['GOLD'],
     claim: 'Trader playbook (YouTube TradingView gold strategy, relayed by the owner 2026-12-08; not C.OG): buy stop at the high and sell stop at the low of the 21:00-04:00 GMT+3 range, stop 0.5% of price, flat at 17:00, earns net R (video: +207% in 6 years uncompounded, 43% win rate)',
     result: 'Gold M1 bid/ask 2016-10 to 2026-12-03, 2,558 trades, honest fills net of spread: -0.022R [-0.067, +0.023] (MDE 0.064 vs claimed ~+0.14), win 42.7%; 23rd percentile of 200 same-width shifted boxes; halves -0.078 / +0.017; long +0.038, short -0.088. Broker clock -0.015, stop 0.4% -0.022, stop 1.0% +0.001, both orders live -0.049. Positive only 2024-26 (longs +0.16 to +0.23, the gold bull); drift baseline long 2024-26 +0.07 to +0.09. Components (beyond level at exit, stop survival, gross mid R +0.037 vs +0.044) all match the placebo boxes.',
     use: 'Do not trade it or call it an edge: the night-range break calls the day no better than a random box; its 2024-26 profits are long gold drift. FTMO pass-rate claims rest on the same curve.',

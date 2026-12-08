@@ -2666,6 +2666,10 @@
    "decision": "",
    "links": [
     [
+     "Backtest page",
+     "gold-night-range-backtest.html"
+    ],
+    [
      "Results",
      "analysis/output/gold-night-range-breakout/RESULTS.md"
     ],
@@ -2682,6 +2686,10 @@
     [
      "2026-12-08",
      "Owner go. Prereg committed, run on bid/ask M1: NULL, banked in the Evidence Book."
+    ],
+    [
+     "2026-12-08",
+     "Standard backtest page live: gold-night-range-backtest.html (every trade, candles, CSV exports)."
     ]
    ],
    "from": [],
