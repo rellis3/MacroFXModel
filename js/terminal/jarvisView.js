@@ -426,16 +426,17 @@ export async function openJarvis(win = window, opts = {}) {
   const R = {
     ask(pre = '', auto = false) {
       const p = $('pane'), qd = pre || (st.sel && CHAIN_NODES[st.sel] ? `What is going on with ${CHAIN_NODES[st.sel].label} and the links around it today?` : '');
-      p.innerHTML = `<h3>ASK HELIX</h3><p>One answer from today's book, the analysts' reports, the desk's memory and the Evidence Book. It cites what it used and says when the data does not answer. Each question is one model call, owner only, 60 a day.</p>
+      p.innerHTML = `<h3>ASK HELIX</h3><p>Helix starts from today's book and the analysts' reports, then looks up what the question needs (core datasets, live prices, the news wire, the Evidence Book, the research register, and the web when its switch is on). It cites what it used and says when the data does not answer. A few model calls a question, owner only, 60 questions a day.</p>
 <textarea id="${ID}-q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish?">${esc(qd)}</textarea>
 <div class="jv-row"><button type="button" id="${ID}-go">ASK</button><button type="button" id="${ID}-mic" title="Speak your question">SPEAK</button><button type="button" id="${ID}-voice" aria-pressed="${st.voice}">VOICE REPLY</button><span id="${ID}-st" class="jv-sub"></span></div><div id="${ID}-ans"></div>`;
       const q = p.querySelector(`#${ID}-q`), stt = p.querySelector(`#${ID}-st`), ans = p.querySelector(`#${ID}-ans`);
       const go = async () => {
         const text = q.value.trim(); if (text.length < 3) return;
-        stt.textContent = 'Thinking…'; ans.textContent = ''; blip(500, 0.06);
-        const r = await jf('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }) }).catch(e => ({ ok: false, error: e.message }));
+        stt.textContent = 'Looking things up…'; ans.textContent = ''; blip(500, 0.06);
+        const r = await jf('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }), timeoutMs: 120_000 }).catch(e => ({ ok: false, error: e.message }));
         stt.textContent = r.ok ? (r.model ?? '') : '';
-        ans.innerHTML = r.ok ? `<div class="jv-ans">${esc(r.answer)}</div>${(r.sources ?? []).map(x => `<span class="jv-src">${esc(x)}</span>`).join('')}` : `<p class="jv-dn">${esc(r.error ?? 'No answer')}</p>`;
+        const looked = r.steps?.length ? `<p class="jv-sub">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
+        ans.innerHTML = r.ok ? `<div class="jv-ans">${esc(r.answer)}</div>${(r.sources ?? []).map(x => `<span class="jv-src">${esc(x)}</span>`).join('')}${looked}` : `<p class="jv-dn">${esc(r.error ?? 'No answer')}</p>${looked}`;
         if (r.ok) { blip(990, 0.08, 'triangle'); say(r.answer); }
       };
       p.querySelector(`#${ID}-go`).onclick = go;

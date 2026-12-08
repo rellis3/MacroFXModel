@@ -236,6 +236,12 @@ export const AGENTS = [
     trigger: 'Morning desk run.', job: 'deskRun', reads: ['the Evidence Book', 'direction ledger', 'yesterday\'s brief and review'], writes: ['analyst report (desk run)'],
     modelTask: 'desk-analyst', spends: true, roles: ['evidence_memory'], links: [L('Evidence', 'evidence.html')],
   }),
+  A('desk-ask', 'Ask the desk (Helix on call)', 'Desk', {
+    purpose: 'Answers a free-form question from the owner. It looks things up with tools (core datasets, live OANDA prices, the news wire, an analyst\'s full report, the Evidence Book, the research register, and the web when its switch is on), then answers with the sources it used. Description and explanation only, never advice.',
+    trigger: 'Owner asks in the Desk Terminal (Ask the desk) or in Helix (typed, or spoken after "Helix"). At most 60 questions a day.',
+    reads: ['today\'s book and analysts\' headlines', 'core datasets (/api/core/*)', 'OANDA candles', 'the news wire', 'the Evidence Book', 'plans/RESEARCH_REGISTER.md', 'the web (only if the switch is on)'], writes: [],
+    modelTask: 'desk-ask', toggles: ['askWeb'], spends: true, links: [L('Desk Terminal', 'desk-terminal.html')],
+  }),
   A('global-desk', 'Global desk', 'Desk', {
     purpose: 'A risk-on case and a risk-off case argue over the global analysts\' reports, and the global manager rules.',
     trigger: 'Morning desk run, after the analysts.', job: 'deskRun', reads: ['global analyst reports'], writes: ['global ruling (desk run)'],

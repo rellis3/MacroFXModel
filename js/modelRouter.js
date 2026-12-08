@@ -126,6 +126,12 @@ export const TASK_CLASS = {
   'desk-analyst': { ledger: 'brief', label: 'Desk pipeline: analysts',     models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
   'desk-head':    { ledger: 'brief', label: 'Desk pipeline: Head of Desk', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'high' } },
   // Helix's morning story (js/jarvis/helixStoryCore.js; owner 2026-12-07): ONE call after the desk run, the analysts' reports (about 10k tokens) in, a short JSON story out; at most two tries a day.
+  // Ask the desk / Ask Helix as an agent (owner 2026-12-08; js/deskAskAgent.js): a few rounds of tool calls (core datasets, live prices, the news
+  // wire, the Evidence Book, the register) then an answer. Same model as the analysts; each question is 2-6 calls of a few thousand tokens.
+  'desk-ask':     { ledger: null,    label: 'Ask the desk: the agent on call (tools, then an answer)', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
+  // its web tool: one Anthropic call with the web search server tool (at most 3 searches), behind the askWeb switch. Anthropic only: other
+  // providers have no server-side web search, and buildRequest refuses the tool for them.
+  'desk-ask-web': { ledger: null,    label: 'Ask the desk: web search (Anthropic server tool)', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'low' } },
   'helix-story':  { ledger: null,    label: 'Helix: the morning story from the desk run', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
   // the news wire's headline reads (agent 21): a batch of up to 20 headlines every 2 minutes at most, so it runs on
   // DeepSeek by default whatever the global default is (owner 2026-11-05: "all model reads for news on DeepSeek for
@@ -249,10 +255,14 @@ const SYSTEM_CACHE_MIN_CHARS = 4000;
 
 export function buildRequest({
   provider = 'anthropic', model, system = '', standing = '', prompt = '',
-  maxTokens = 4000, maxOutput = null, cache = true, temperature = null, effort = null, images = [],
+  maxTokens = 4000, maxOutput = null, cache = true, temperature = null, effort = null, images = [], serverTools = null,
 } = {}) {
   const P = PROVIDERS[provider];
   if (!P) throw new Error(`unknown provider: ${provider}`);
+  // `serverTools` (2026-12-08, Ask the desk's web tool): Anthropic server tools such as web search, sent as body.tools. Only the Anthropic wire
+  // takes them; anything else is refused here, so a routing change can never silently drop the tool. null/empty = the request is unchanged.
+  const sTools = Array.isArray(serverTools) && serverTools.length ? serverTools : null;
+  if (sTools && P.wire !== 'anthropic') throw new Error(`${P.label} cannot run server tools (web search); route this task to Anthropic`);
   // `images`: [{ mediaType, data (base64) }]. Only a vision provider takes them; anything else is refused here, so an
   // image can never be sent to DeepSeek by a routing mistake further up.
   const imgs = Array.isArray(images) ? images : [];
@@ -288,6 +298,7 @@ export function buildRequest({
         model, max_tokens, system: sys,
         ...(temperature == null ? {} : { temperature }),
         ...(effort ? { output_config: { effort } } : {}),
+        ...(sTools ? { tools: sTools } : {}),
         messages: [{ role: 'user', content }],
       },
     };
@@ -329,16 +340,19 @@ export function authHeaders(req, key) {
  * adaptive thinking puts a thinking block at content[0], and content[0].text is then
  * undefined with no error raised anywhere.
  */
-export function readResponse(provider, data) {
+export function readResponse(provider, data, { joinText = false } = {}) {
   const P = PROVIDERS[provider];
   if (!P) throw new Error(`unknown provider: ${provider}`);
 
   if (P.wire === 'anthropic') {
     const blocks = Array.isArray(data?.content) ? data.content : [];
     let text = '';
-    for (const b of blocks) if (b?.type === 'text' && typeof b.text === 'string') { text = b.text; break; }
+    // joinText (a call with server tools): the answer comes back split into several text blocks around the search blocks, so all are kept.
+    if (joinText) text = blocks.filter(b => b?.type === 'text' && typeof b.text === 'string').map(b => b.text).join('');
+    else for (const b of blocks) if (b?.type === 'text' && typeof b.text === 'string') { text = b.text; break; }
     const u = data?.usage ?? {};
     return {
+      ...(joinText ? { webSearches: u.server_tool_use?.web_search_requests ?? 0 } : {}),
       text,
       truncated: data?.stop_reason === 'max_tokens',
       stopReason: data?.stop_reason ?? null,
