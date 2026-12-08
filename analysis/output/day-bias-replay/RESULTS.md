@@ -108,3 +108,15 @@ Each was scored on the London day and on 07:00 to 16:30 / 21:00. No fitting; fol
 - **Indices and gold:** 51-54% on the long-run states. That is their 2022-26 uptrend (mostly long calls in a rising market), not timing.
   The fresh 12/26 cross on indices reached 56.9% on 241 calls, but it is one cell picked from 63 (21 rules x 3 classes).
 - **Net of cost**, every rule is -0.04 to +0.02R at a 1-sigma stop. 2016-21 reads the same: about 50%.
+
+## 6. The desk's news read as a 07:00 input (2026-12-08, exploratory, short history)
+
+`news_replay.py` on `GET /api/desk-news/days`: the stored tier-1/2 headlines from 16 Nov to 7 Dec 2026. There are 1,823 currency impacts in all,
+each the model's -2 to +2 per currency. Tone at 07:00 = the summed impacts over the prior 24 h (T24) or since 21:00 (ON). A pair is
+scored as base minus quote. Outcomes come from M1 to 3 Dec, so 14 London days.
+- **T24:** 54.9% to 16:30 and to 21:00 (344 calls; 95% interval 49.7-60.2%). **ON:** 50.2% and 52.1% (317 calls).
+- **Control:** the news tone agrees with the 24 h price move 55% of the time. On the same pairs and days, the price move alone scores
+  56.7% / 57.3%. Where news and price disagree, news scores 48.1% / 47.4% (154 calls). So in this window the news read carried
+  nothing beyond the price continuation that this autumn rewarded.
+- **Days, not calls:** the per-day hit swings from 12% to 89%, because every pair carries the same dollar view, so this is about 14 independent days.
+  It needs months of forward record before it can be judged.

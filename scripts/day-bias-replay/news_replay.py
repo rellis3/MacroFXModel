@@ -15,7 +15,7 @@ s = pd.read_parquet(f'{DIR}/session.parquet'); s['date'] = s.date.astype('dateti
 s = s[s.asset.str.len() == 6].copy()
 s['yL'] = np.log(s.p1630 / s.p07); s['yD'] = np.log(s.p21 / s.p07)
 rows = []
-for d in json.load(open(NF))['days']:
+for d in json.load(open(NF, encoding='utf-8'))['days']:
     for h in d['items']:
         if not h.get('impact') or h.get('ms') is None: continue
         t = pd.Timestamp(h['ms'], unit='ms', tz='UTC').tz_convert('Europe/London')
@@ -40,4 +40,15 @@ for (win), g in o.groupby('win'):
         ci = [round(p - 1.96 * np.sqrt(p * (1 - p) / N), 3), round(p + 1.96 * np.sqrt(p * (1 - p) / N), 3)] if N else None
         res[f'{win}/{y}'] = {'calls': N, 'days': int(g.date.nunique()), 'hit': round(p, 3) if p is not None else None, 'ci95': ci}
 print(json.dumps(res, indent=1))
+json.dump(res, open('analysis/output/day-bias-replay/news_results.json', 'w'), indent=1)
+# control: is the news tone just yesterday's price move? the same pairs and days, side = sign of the 24h move to 07:00
+s['p07p'] = s.groupby('asset').p07.shift(1); s['m24'] = np.sign(np.log(s.p07 / s.p07p))
+t = o[o.win == 'T24'].merge(s[['asset', 'date', 'm24']], on=['asset', 'date'])
+agree = float((np.sign(t.score) == t.m24).mean())
+ctrl = {y: round(float((t.m24 * t[y] > 0).mean()), 3) for y in ('yL', 'yD')}
+sub = t[np.sign(t.score) != t.m24]
+res['control'] = {'newsAgreesWithPrice24h': round(agree, 3), 'price24hSameCalls': ctrl,
+                  'newsWhenItDisagreesWithPrice': {y: [int(len(sub)), round(float((np.sign(sub.score) * sub[y] > 0).mean()), 3)] for y in ('yL', 'yD')}}
+res['perDay'] = t.assign(h=np.sign(t.score) * t.yD > 0).groupby(t.date.dt.strftime('%Y-%m-%d')).h.mean().round(2).to_dict()
+print(json.dumps({k: res[k] for k in ('control', 'perDay')}, indent=1))
 json.dump(res, open('analysis/output/day-bias-replay/news_results.json', 'w'), indent=1)
