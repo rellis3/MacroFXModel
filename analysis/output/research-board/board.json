@@ -2762,6 +2762,10 @@
     [
      "2026-12-08",
      "Model run (pa-bias-model, banked): FX and gold NULL. Indices UNDERPOWERED but real-looking: +0.036 sigma per call over drift, both halves, beats 100/100 shuffled refits, book Sharpe 0.54 vs 0.27. It is a step-aside filter on long drift, carried by UK100/DE30. Fixed-sign scorecard fails: FX/rates continue where indices revert."
+    ],
+    [
+     "2026-12-08",
+     "Owner yes: Day Card built (js/core/dayCard.js, /api/core/day-card, day-card.html; SHADOW). Per market at London midnight: bias from a validated rule, else tested drift (indices, gold LONG), else STAND ASIDE; weighting table (counts yes/no); day map and plan from the vol-forecast open-to-high/low lines; Telegram-style text. Graded per tier at /api/core/day-card/record. Index step-aside not applied (UNDERPOWERED)."
     ]
    ],
    "from": [],

@@ -170,6 +170,7 @@ export const EXCLUDED_PAGES = {
   'har-shadow.html': 'shadow forward test',
   'swing-book.html': 'shadow forward test: the multi-asset midnight swing bias (/api/core/swing-book), its forward book and intraday reviews',
   'macro-outlook.html': 'shadow forward test: the 20/5/1-day macro outlook at London midnight (/api/core/macro-outlook over macro-regime and catalysts), graded forward',
+  'day-card.html': 'shadow forward test: one card per market at London midnight (/api/core/day-card over macro-outlook): bias, weighting, day map, plan, graded forward',
   'ips-shadow.html': 'shadow forward test',
   'desk-reference.html': 'owner reference shelf: index of explainer pages, linked only from Access (desk-admin.html), not a feed',
   'core-brain.html': 'core brain migration check: old calculations vs the one core store per dataset (shadow; /api/core/compare/*), not a feed',

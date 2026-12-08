@@ -117,7 +117,10 @@ function catalystsFor(ccys, cat) {
   return out;
 }
 
-const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(x.hl_median), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null } : null; };
+// oh/ol (open-to-high and open-to-low from the London-midnight open, median and 75th, % of price) added 2026-12-08 for the day card (js/core/dayCard.js);
+// the existing fields are unchanged
+const rangeOf = (vf, key) => { const x = key ? vf?.data?.instruments?.[key] : null; return x ? { h1: r2(x.hl_median), h5: r2(x.hl_5d), h20: r2(x.hl_20d), volPct: x.vol_pct ?? null, eventTag: x.ladder?.event_tag ?? null,
+  oh: r3(x.oh_median), oh75: r3(x.oh_75), ol: r3(x.ol_median), ol75: r3(x.ol_75), hl75: r3(x.hl_75) } : null; };
 
 /** The bias-o-meter breakdown: every input behind each layer, so the page can show how each gauge was decided.
  *  layers (FX): the swing-bias slow layers (Structural, Monetary, Policy gap, News) with each input's contribution to the pair score.

@@ -22916,6 +22916,38 @@ async function _macroOutlookMidnightTick() {
   } finally { _moBusy = false; }
 }
 svcInterval('macroOutlookMidnight', () => _macroOutlookMidnightTick().catch(e => console.error('[macro-outlook]', e.message)), 5 * 60_000);
+// ── dataset: the day card (js/core/dayCard.js, L4, SHADOW; owner 2026-12-08: "an output like Max's Telegram ... the fund-bias weighting").
+// Pure over the macro outlook: tonight's stored midnight snapshot when it exists (so the card carries the stamped 00:00 entry), else the live read.
+// No KV of its own: every past card rebuilds exactly from macro_outlook_<date>.
+// GET /api/core/day-card            today's cards      ?date=D  the cards rebuilt from D's stored midnight outlook (404 when none)
+// GET /api/core/day-card/record     every stored day's cards graded on that London day's bar (bias hit, plan R, map reach)
+async function _coreDayCardStore(date = null) {
+  const DC = await import('./js/core/dayCard.js'), today = _dpLondonDate(Date.now());
+  const snap = await _sbJson(_MO_KEY(date ?? today), null);
+  if (date && !snap) return null;
+  return DC.coreStore(snap?.data ? snap : await _coreMacroOutlookStore(), { now: Date.now() });
+}
+app.get('/api/core/day-card', async (req, res, next) => {
+  if (!req.query.date) return next();
+  try {
+    res.set('Cache-Control', 'no-store');
+    const d = String(req.query.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
+    const env = await _coreDayCardStore(d);
+    return env ? res.json(env) : res.status(404).json({ ok: false, error: `no midnight outlook stored for ${d}, so no card` });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/day-card', _coreStoreRoute(() => _coreDayCardStore()));
+app.get('/api/core/day-card/record', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const DC = await import('./js/core/dayCard.js'), SB = await import('./js/core/swingBook.js');
+    const idx = (await _sbJson(_MO_INDEX, [])).slice(-120), snaps = [];
+    for (const r of idx) { const s = await _sbJson(_MO_KEY(r.date), null); if (s?.data) snaps.push({ date: r.date, data: s.data }); }
+    const h = await _sbHistory(), symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
+    res.json({ ok: true, snapshots: snaps.length, from: idx[0]?.date ?? null, ...DC.gradeCards(snaps, h.bars, a => symOf[a] ?? a) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset: yield-curve shape (js/core/curve.js over KV yield_curve_v1; values copied unchanged; the curve engine is untouched). Shadow. ──
 async function _coreCurveStore() { const CV = await import('./js/core/curve.js'); return CV.coreStore(await CV.readStore(kv), Date.now()); }
 app.get('/api/core/curve', _coreStoreRoute(_coreCurveStore));

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Day Card · bias, weighting, day map and plan at London midnight</title>
+<style>
+/* Day Card (js/core/dayCard.js, /api/core/day-card): one card per market at London midnight. Read on a phone: the bias and the Telegram-style post first,
+   then "why" (the weighting), the day map, and the scoreboard. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111316);--card:light-dark(#fff,#1a1d21);--ink:light-dark(#16181b,#eceef1);--mute:light-dark(#5e646c,#9aa2ad);
+--line:light-dark(#e3e1dc,#2a2f35);--long:light-dark(#0b7a4b,#3ecf8e);--short:light-dark(#b3261e,#ff6b6b);--amber:light-dark(#8a5a00,#f0b429);--low:light-dark(#6c757d,#8b939c);
+--post:light-dark(#eef3f8,#16212c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px max(4vw,12px) 48px}
+h1{font-size:clamp(22px,5vw,30px);margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:18px;margin:24px 0 8px}
+.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.warn{border-left:3px solid var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bar button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:4px solid var(--line)}
+.dc.LONG{border-top-color:var(--long)}.dc.SHORT{border-top-color:var(--short)}
+.dc .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.dc .nm{font-weight:800;font-size:17px}
+.bias{font-weight:800}.bias.LONG{color:var(--long)}.bias.SHORT{color:var(--short)}.bias.STAND{color:var(--low)}
+.tier{font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.tier.VALIDATED{color:var(--long)}.tier.DRIFT{color:var(--amber)}.tier.NO{color:var(--low)}
+.post{background:var(--post);border-radius:10px;padding:9px 11px;margin:8px 0;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;position:relative}
+.post button{position:absolute;top:6px;right:6px;font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+details{margin-top:6px;font-size:13px}details summary{cursor:pointer;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vote{font-weight:800}.vote.p{color:var(--long)}.vote.m{color:var(--short)}.vote.z{color:var(--low)}
+tr.counts td{font-weight:700}
+.scroll{overflow-x:auto}
+.map svg{width:100%;height:auto;display:block;margin:6px 0 2px}
+.flag{font-size:12.5px;color:var(--amber);margin:2px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Day Card</h1>
+<div class="mute" id="meta">Loading…</div>
+
+<div class="card warn" style="margin-top:12px">
+ <b>Shadow, graded forward.</b> Each market gets one card at London midnight. A direction is called only on tested evidence:
+ <b>(1)</b> a validated multi-day macro rule (out-of-sample hit 53-56%), or <b>(2)</b> the tested drift (six indices and gold are LONG: up on 53-54% of London days
+ 2016-26; no price-timing rule beat it). Everything else, including the 1-day engine (replayed 49.7%), is shown in the weighting but doesn't set the bias:
+ those markets read <b>STAND ASIDE</b> on direction. The day map comes from the validated range forecast. The stop/target plan is untested, so the scoreboard below is its test.
+</div>
+
+<div class="card" id="headline" style="font-size:15px"></div>
+
+<h2>Today's cards</h2>
+<div class="bar" id="filters"></div>
+<div class="grid" id="cards"></div>
+
+<h2>Scoreboard</h2>
+<div class="card" id="record"><span class="mute">Loading…</span></div>
+<div class="scroll card" id="rows" style="display:none"></div>
+
+<p class="mute">Source: <code>/api/core/day-card</code>, built only on <code>/api/core/macro-outlook</code> (validated rules, the 1-day engine, the vol-forecast range lines,
+catalysts and COT). A past day: add <code>?date=YYYY-MM-DD</code> to this page's address (rebuilt from that night's stored outlook).</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pct = p => (p == null ? '–' : `${Math.round(p * 1000) / 10}%`);
+const date = new URLSearchParams(location.search).get('date');
+let DATA = null, FILTER = 'dir';
+const FILTERS = [['dir', 'Directional', c => c.bias !== 'STAND ASIDE'], ['all', 'All', () => true], ['fx', 'FX', c => c.cls === 'FX'], ['idx', 'Indices', c => c.cls === 'IDX'],
+  ['cmd', 'Metals & energy', c => c.cls === 'METAL' || c.cls === 'ENERGY'], ['aside', 'Stand aside', c => c.bias === 'STAND ASIDE']];
+
+function mapSvg(c) {
+  const m = c.map; if (!m) return '<div class="mute">No range forecast for this market: no day map.</div>';
+  const pts = [m.lowStretch, m.low, m.anchor, m.high, m.highStretch].filter(v => v != null), lo = Math.min(...pts), hi = Math.max(...pts), W = 300;
+  const x = v => 12 + (v - lo) / ((hi - lo) || 1) * (W - 24), f = v => (v == null ? '' : Number(v).toFixed(c.dp));
+  const p = c.plan, mk = (v, col, lab, y) => (v == null ? '' : `<line x1="${x(v)}" y1="18" x2="${x(v)}" y2="34" stroke="${col}" stroke-width="2"/><text x="${x(v)}" y="${y}" font-size="9" text-anchor="middle" fill="${col}">${esc(lab)}</text>`);
+  return `<svg viewBox="0 0 ${W} 60" role="img" aria-label="day map from ${f(m.lowStretch)} to ${f(m.highStretch)}">
+    <rect x="${x(m.lowStretch ?? m.low)}" y="22" width="${x(m.highStretch ?? m.high) - x(m.lowStretch ?? m.low)}" height="8" rx="4" fill="var(--line)"/>
+    <rect x="${x(m.low)}" y="22" width="${x(m.high) - x(m.low)}" height="8" rx="4" fill="var(--low)" opacity=".55"/>
+    ${mk(m.anchor, 'var(--ink)', `00:00 ${f(m.anchor)}`, 12)}
+    ${mk(m.low, 'var(--short)', f(m.low), 46)}${mk(m.high, 'var(--long)', f(m.high), 46)}
+    ${mk(m.lowStretch, 'var(--mute)', f(m.lowStretch), 57)}${mk(m.highStretch, 'var(--mute)', f(m.highStretch), 57)}
+    ${p ? `<circle cx="${x(p.stop)}" cy="26" r="4" fill="var(--short)"/><circle cx="${x(p.t1)}" cy="26" r="4" fill="var(--long)"/>` : ''}</svg>
+    <div class="mute">Typical day: high ~${f(m.high)}, low ~${f(m.low)} (median from the 00:00 open); outer marks = the 75th percentile. Range ~${m.rangePct}%${m.volPct != null ? ` · vol ${Math.round(m.volPct)}th pct` : ''}${m.eventTag ? ` · ${esc(m.eventTag)}` : ''}.${p ? ' Dots: stop and TP1.' : ''}</div>`;
+}
+function weightTable(c) {
+  const v = n => `<span class="vote ${n > 0 ? 'p' : n < 0 ? 'm' : 'z'}">${n > 0 ? '▲' : n < 0 ? '▼' : '·'}</span>`;
+  return `<div class="scroll"><table><tr><th>Input</th><th>Vote</th><th class="n">Value</th><th>Counts</th><th>Evidence</th></tr>
+    ${c.weighting.map(w => `<tr class="${w.counts ? 'counts' : ''}"><td>${esc(w.name)}</td><td>${v(w.vote)}</td><td class="n">${esc(w.value)}</td><td>${w.counts ? '✔ sets the bias' : 'shown'}</td><td class="mute">${esc(w.evidence)}</td></tr>`).join('')}</table></div>`;
+}
+function card(c) {
+  const b = c.bias === 'STAND ASIDE' ? 'STAND' : c.bias, t = c.tier.split(' ')[0];
+  return `<div class="dc ${b}"><div class="top"><span class="nm">${esc(c.label)}</span><span class="bias ${b}">${esc(c.bias)}</span>
+    <span class="tier ${t}">${esc(c.tier)}</span><span class="mute">${c.tier === 'NO EDGE' ? 'no tested edge' : `${pct(c.prob)} tested`}</span></div>
+    <div class="post"><button onclick="navigator.clipboard.writeText(this.parentNode.dataset.t).then(()=>{this.textContent='copied'})">copy</button>${esc(c.text)}</div>
+    ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
+    <div class="map">${mapSvg(c)}</div>
+    <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(c.basis)}</p>${weightTable(c)}</details>
+    ${c.plan ? `<details><summary>Plan details</summary><p style="margin:6px 0">Entry ${esc(c.plan.entry)} at ${esc(c.plan.entryWhen)}; stop ${esc(c.plan.stop)} (${c.plan.stopPct}% away, beyond the 75th-percentile adverse move);
+      TP1 ${esc(c.plan.t1)} (${c.plan.rT1}R, the median favourable move), TP2 ${esc(c.plan.t2)} (${c.plan.rT2}R, the 75th); ${esc(c.plan.exit)}. ${esc(c.plan.note)}.</p></details>` : ''}
+    ${c.summary ? `<details><summary>Macro outlook line</summary><p style="margin:6px 0">${esc(c.summary)}</p></details>` : ''}</div>`;
+}
+function render() {
+  const cards = DATA.cards, fil = FILTERS.find(f => f[0] === FILTER);
+  $('filters').innerHTML = FILTERS.map(([k, l, fn]) => `<button class="${k === FILTER ? 'on' : ''}" onclick="FILTER='${k}';render()">${l} (${cards.filter(fn).length})</button>`).join('');
+  const list = cards.filter(fil[2]);
+  $('cards').innerHTML = list.length ? list.map(card).join('') : '<div class="card mute">No cards in this group today.</div>';
+  // keep the raw post text on the element for the copy button (escaped in the HTML, plain in the dataset)
+  document.querySelectorAll('#cards .post').forEach((el, i) => { el.dataset.t = list[i].text; });
+}
+fetch(date ? `/api/core/day-card?date=${encodeURIComponent(date)}` : '/api/core/day-card', { cache: 'no-store' }).then(r => r.json()).then(env => {
+  if (!env.ok || !env.data) throw new Error(env.error ?? env.staleWhy ?? 'not available');
+  DATA = env.data;
+  $('meta').textContent = `For the London day ${DATA.today}${date ? ' (stored midnight issue)' : ''} · built ${new Date(env.builtAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })} London · ${env.version}`;
+  $('headline').textContent = DATA.headline;
+  render();
+}).catch(e => { $('meta').textContent = `Not available: ${e.message}`; });
+
+fetch('/api/core/day-card/record', { cache: 'no-store' }).then(r => r.json()).then(r => {
+  if (!r.ok) throw new Error(r.error ?? 'error');
+  const t = r.byTier, row = (l, x) => `<tr><td>${l}</td><td class="n">${x.graded}</td><td class="n">${pct(x.hitRate)}</td><td class="n">${pct(x.expected)}</td><td class="n">${x.plans}</td><td class="n">${x.meanR ?? '–'}</td>
+    <td class="n">${x.outcomes.TP1} / ${x.outcomes.STOP + x.outcomes['BOTH (order unknown: counted as stop)']} / ${x.outcomes.CLOSE}</td></tr>`;
+  $('record').innerHTML = `<div class="mute" style="margin-bottom:6px">${r.snapshots} midnight issue${r.snapshots === 1 ? '' : 's'} since ${esc(r.from ?? 'n/a')}, each card graded on its own London day (00:00 to 00:00).
+    Hit = closed the called way from the 00:00 entry. R: TP1 = its R, stop = -1R, both touched inside the day = counted as the stop (order unknown from daily bars), else R at the close.</div>
+    <div class="scroll"><table><tr><th>Tier</th><th class="n">Graded</th><th class="n">Hit</th><th class="n">Expected</th><th class="n">Plans</th><th class="n">Mean R</th><th class="n">TP1 / stop / close</th></tr>
+    ${row('All directional', t.all)}${row('Validated rule', t.VALIDATED)}${row('Tested drift', t.DRIFT)}</table></div>
+    <p class="mute" style="margin:8px 0 0">Day map check over ${t.map.mapDays} market-days: reached the typical high ${pct(t.map.mapHigh)}, the typical low ${pct(t.map.mapLow)} (about 50% each if the map is calibrated).</p>`;
+  const g = r.rows.filter(x => x.status === 'graded' && x.bias !== 'STAND ASIDE').slice(0, 80);
+  if (g.length) {
+    $('rows').style.display = '';
+    $('rows').innerHTML = `<table><tr><th>Day</th><th>Market</th><th>Bias</th><th>Tier</th><th class="n">Move %</th><th>Outcome</th><th class="n">R</th></tr>${g.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.label)}</td>
+      <td class="bias ${esc(x.bias)}">${esc(x.bias)}</td><td>${esc(x.tier)}</td><td class="n">${x.retPct ?? '–'}</td><td>${esc(x.outcome ?? '')}</td><td class="n">${x.r ?? '–'}</td></tr>`).join('')}</table>`;
+  }
+}).catch(e => { $('record').innerHTML = `<span class="mute">Scoreboard not available yet: ${esc(e.message)}</span>`; });
+</script>
+</body>
+</html>

@@ -168,6 +168,15 @@ export const DATASETS = {
     readers: ['macro-outlook.html (owner)'],
     findings: ['2026-12-07 SHADOW (owner: "a multi-horizon, macro-driven market bias engine ... a reasoned, evidence-backed directional bias before London trading begins"). Write-once midnight snapshot macro_outlook_<date>; graded forward by gradeRecord at /api/core/macro-outlook/record.'],
   },
+  'day-card': {
+    layer: 4, status: 'shadow', name: 'Day card (bias, weighting, day map and plan per market at London midnight)', since: '2026-12-08',
+    module: 'js/core/dayCard.js', routes: { core: '/api/core/day-card', record: '/api/core/day-card/record' },
+    shape: 'data: { today, headline, rules, cards[] { asset, label, cls, bias LONG|SHORT|STAND ASIDE, tier VALIDATED|DRIFT|NO EDGE, prob, hold, basis, weighting[] { id, name, vote, value, counts, evidence }, flags[] { id, line }, map { anchor, anchorSrc, high, highStretch, low, lowStretch, rangePct, rangePct75, eventTag, volPct }, plan { side, entry, entryWhen, stop, t1, t2, rT1, rT2, exit, stopPct, note }, dp, summary, text } }',
+    builtOn: 'in process: macro-outlook (L4) only: its validated rules, the 1-day engine, the vol-forecast open-to-high/low lines, catalysts and COT. Drift tier from pa-bias-baseline (indices 53.8%, gold 53.1% up days 2016-26). Past cards rebuild from the stored macro_outlook_<date> snapshots',
+    oldWays: [],
+    readers: ['day-card.html (owner)'],
+    findings: ['2026-12-08 SHADOW (owner: "an output like Max\'s Telegram ... the fund-bias weighting ... a decision on what the day may unfold like"). Graded forward per tier at /api/core/day-card/record; the stop/target plan is untested until that record says otherwise.'],
+  },
   'risk-state': {
     layer: 1, status: 'adopted', name: 'Risk state', since: '2026-12-03',
     module: 'js/core/riskState.js', routes: { core: '/api/core/risk-state', ownR: '/api/core/risk-state/r' },
