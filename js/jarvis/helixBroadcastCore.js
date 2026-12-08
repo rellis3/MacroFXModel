@@ -10,7 +10,9 @@ export const DAY_CAP = 16;                   // at most this many published note
 export const FAIL_CAP = 6;                   // at most this many failure notes a London day
 export const PARTS = { morning: 'Morning briefing', evening: 'Evening briefing', afternoon: 'Afternoon briefing', weekly: 'Week in review', weekahead: 'Week ahead', special: 'Release special', short: 'Short', podcast: 'Podcast episode', guide: 'Visual guide',
   // the audio-first programmes (js/jarvis/helixPodcast.js, jarvis_broadcast/podcast_build.py, 2026-11-28): audio only, never a YouTube video
-  'podcast-daily': 'Daily podcast', 'podcast-weekly': 'Weekly podcast', 'podcast-flash': 'Release flash' };
+  'podcast-daily': 'Daily podcast', 'podcast-weekly': 'Weekly podcast', 'podcast-flash': 'Release flash',
+  // the four-host themed shows (owner, 2026-12-08; VibeVoice cast, jarvis_broadcast/podcast_vv.py)
+  'podcast-profile': 'Market Profiles', 'podcast-howitworks': 'How It Works', 'podcast-teardown': 'Paper Teardown', 'podcast-lesson': 'Lesson companion' };
 /** An audio-only part (the video soundtrack 'podcast' and the three audio-first programmes). */
 export const isAudioPart = p => /^podcast(-|$)/.test(String(p ?? ''));
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;

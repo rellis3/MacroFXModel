@@ -13,8 +13,8 @@
 import { PARTS } from './helixBroadcastCore.js';
 import { byteRange } from './helixMediaCore.js';
 
-export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily'];       // the real two-voice show ONLY, never a video soundtrack
-export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily' };
+export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily', 'podcast-profile', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson'];       // the real shows ONLY, never a video soundtrack
+export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily', 'podcast-profile': 'Market Profiles', 'podcast-howitworks': 'How It Works', 'podcast-teardown': 'Paper Teardown', 'podcast-lesson': 'Lesson companion' };
 export const PODCAST_HIDDEN_KEY = 'helix/podcast/hidden.json';
 export const MEDIA_HIDDEN_KEY = 'helix/media/hidden.json';
 export const INDEX_KEY = 'helix/podcast/index.json';
