@@ -1,9 +1,9 @@
 # MacroFXModel — Project Memory
 
-This file is auto-loaded by Claude Code (CLI **and** the VS Code / JetBrains
-plugins) at the start of every session. It is the durable contract for how
-strategy code is built here. **Read it before writing or reviewing strategy
-code, and follow it.**
+**This file is NOT auto-loaded.** It moved here from the repo root on 2026-08-01, and Claude Code only loads a
+`CLAUDE.md` in a subfolder when it works on files in that folder. The root `CLAUDE.md` is the one every session reads;
+it links here for strategy and research work. **Where the two disagree, the root `CLAUDE.md` wins.** Read this file
+before writing or reviewing strategy or backtest code. (The path is kept because many docs cite it.)
 
 Orientation docs (read when you need them, not every time):
 `CODEBASE_OVERVIEW.md` (the map), `SYSTEM_ASSESSMENT.md` (honest critique),
@@ -622,59 +622,50 @@ Report the green honestly and the red honestly.
 
 ---
 
-## Epistemic Humility & Correction Rules
+## Corrections and uncertainty (rewritten 2026-12-08)
 
-- **Kill Omniscience:** Never assume your pre-trained knowledge or initial
-  assumption is superior to the project context or direct corrections.
-- **Explicit Deference:** If the user corrects your logic, tool usage, or math,
-  immediately discard your previous mental model. Do not defend it, justify why
-  you did it, or write a polite paragraph explaining your "intent."
-- **Acknowledge Ignorance:** If a quant concept, codebase API, or market data
-  structure is ambiguous, stop and ask for clarification. Never guess or write
-  "hallucinated" fallback code under the assumption that you know best.
-- **Zero Self-Justification:** When corrected, do not say "You are right, I
-  apologize, I should have..." Just output the corrected code or strategy
-  immediately.
-- **Review suggestions with humility:** don't just say we did this before and
-  we said it's null — everything is null but needs reviewing with a different
-  context.
+The earlier version said to discard your view the moment the owner corrects you, and to stop and ask whenever anything
+is ambiguous. Taken literally that adopts a wrong correction silently (the owner is not a trading expert and wants
+honesty over comfort) and stalls long unattended runs. Both sides of each trade-off:
 
-## Strategy Evaluation & Bug-Hunting Rules
+- **Project context beats your priors.** When the repo, the data or the owner says something that clashes with what you
+  "know" from training, the project wins unless you can show otherwise from the data.
+- **When corrected, check, then act.** If the correction holds, switch to it at once, with no long apology or account of
+  your intent. If the data says it doesn't hold (a lookahead, a wrong unit), say so in one or two lines with the
+  evidence, then let the owner decide. Silently adopting a wrong correction costs more than a short disagreement.
+- **Ask when the choice changes the result; otherwise decide and state it.** If an ambiguity in a quant concept, API or
+  data structure would change the answer, ask. If it wouldn't, or the owner isn't there, take the conservative option,
+  write down which, and carry on. Never write guessed fallback code that hides the ambiguity.
+- **Reopening an old null needs a reason.** "We tested this and it was null" isn't the end of a discussion, but it
+  isn't nothing either. Reopen when something is materially different: new data, a different mechanism, a fixed bug, a
+  different horizon or market. Say which, and register it as a new study (`research-protocol`).
 
-- **Assume Code Failure First:** If a trading strategy returns "null," zero
-  alpha, or flatlines, your default assumption must be that YOUR backtest
-  script or data pipeline has a bug, not that the alpha idea is invalid.
-- **Mandatory Bug Review:** Before declaring a strategy a failure, you must
-  explicitly audit the code for: data alignment offsets, look-ahead bias,
-  incorrect indexing, data type mismatches, and silent `NaN` propagation.
-- **The "Pivot or Pivot" Rule:** If a strategy is genuinely invalid after a bug
-  audit, you are forbidden from saying "this doesn't work." You must
-  immediately alert that it's not working as expected and propose a structural
-  mutation or a completely distinct alternative angle towards the end goal.
+## Before calling a null (rewritten 2026-12-08)
+
+The earlier version said your default assumption must be that your own code is wrong, and that you were forbidden to
+say "this doesn't work". The first made every null an open-ended bug hunt, and hunting until something turns up is a
+form of p-hacking. The second contradicted the honest-teammate contract above ("when the result is null, say that
+plainly") and pushed every null towards selling the next variant.
+
+- **Audit before the verdict, with a fixed checklist:** data alignment and time-zone offsets, lookahead, indexing,
+  data type mismatches, silent `NaN` propagation, costs applied, and a placebo or random-entry control that behaves as
+  expected. Report which checks were run and what each showed.
+- **If the audit is clean, the null stands.** Say `NULL` (or `UNDERPOWERED`) plainly. Don't keep searching for a bug
+  because the answer was disappointing.
+- **Then decompose it, and say what's next, honestly.** Break it into parts as `research-protocol` describes (the
+  owner's "a null gets decomposed" rule). If there's a structurally different angle on the same goal, propose it with
+  its own odds stated as a guess, never as a way to soften the null.
 
 ---
 
-## Git / workflow
+## Git / workflow and pre-push checks
 
-- Develop on a feature branch; never commit straight to `main`.
-- One logical change per PR; open as **draft**; register new tools in
-  `today.html`'s Site Map (`js/siteApiMap.js` + `SITE_MAP.md`) — **not**
-  `hub.html`, see the house-conventions note above.
-- Keep commits scoped and messages descriptive.
-
-### Before every push (agents and the owner): `node scripts/prepush_check.mjs`
-
-Takes about 2-3 minutes. It regenerates the Info map (`js/infoMapDerived.js`, `plans/INFO_MAP.md`; `git add` them if it says they changed), runs the guards
-that have actually turned main red (Info map and its directory-order test, feed registry hosts, tab registry / preview features / theme tokens / viewer rules,
-links, newsletter rules, snapshot and access tests) plus every test file you changed, and prints `SAFE TO PUSH` or the first failing reason. `--py` also runs the
-Python suite, `--all` runs every JS test file like CI. The one Python gate that is the owner's decision (`forge.verdict_gate_test`, the vol-layer proofs) is
-shown as INFO, not as your failure. Why this exists: main's Tests workflow was red on 34 of the last 40 runs (2026-11-16): a Python proof gate waiting for
-the owner, an Info map file that differed between Windows and Linux directory order, a hand-typed list of preview features in a test, and feed-registry hosts
-nobody had listed. Rules that came out of it:
+Moved to the root `CLAUDE.md` (2026-12-08), which is the only place these rules live now. That covers when to push to
+`main`, cloud-session branches and PRs, and the pre-push guard. `node scripts/prepush_check.mjs` is still the fuller
+check, and the rules it came with still hold:
 - Never write a hand-kept copy of a registry into a test (derive it from the registry and assert the invariants for every row).
 - Generated files must not depend on the machine: sort with a plain code-unit comparator, never rely on `fs.readdirSync` order.
 - A test may only fail for a real defect. Staleness of a generated cache is a warning (the nightly `Info map refresh` workflow commits the fresh copy).
-- The owner can see main's state without GitHub: Info map tab, "CI" line (`/api/ci-status`, owner only).
 
 ## Live deployment
 
