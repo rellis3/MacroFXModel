@@ -2634,7 +2634,7 @@
   {
    "id": "gold-night-range-breakout",
    "programme": "Gold",
-   "column": "brief",
+   "column": "done",
    "title": "Gold night-range breakout (21:00-04:00 broker, out at 17:00)",
    "theory": "Gold's range from 21:00 to 04:00 broker time (GMT+3) sets the day. A buy stop goes on its high and a sell stop on its low, with a stop 0.5% of price away and no target: the trade closes at 17:00. The video claims +207% in 6 years with no compounding, a 43% win rate, a 25% max drawdown and 90% FTMO passes.",
    "why": "Trader video pasted by the owner on 2026-12-08 ('possible strategy to test'). The trader found Asia % moves did not call the day; we found the same (asia-day-bias NULL). Fading Asia edges lost money (range-edge-limit-fade NULL). Breaking out of the range is the untested side.",
@@ -2646,32 +2646,46 @@
     },
     {
      "t": "Prereg + register row",
-     "done": false
+     "done": true
     },
     {
      "t": "Run on bid/ask M1",
-     "done": false
+     "done": true
     },
     {
      "t": "Controls: placebo levels, long vs drift, per year",
-     "done": false
+     "done": true
     },
     {
      "t": "Verdict + Evidence Book",
-     "done": false
+     "done": true
     }
    ],
-   "outcome": "",
-   "next": "Owner go on the brief.",
-   "decision": "Go on the run brief (in chat, 2026-12-08)?",
-   "links": [],
+   "outcome": "NULL. -0.022R per trade [-0.067, +0.023] on 2,558 honest bid/ask trades, 2016-2026. Win rate 42.7% matches the video, but the range edges do no better than random boxes of the same size (23rd percentile). Lost in 2016-20, shorts lose, and only 2024-26 longs pay: gold's bull run.",
+   "next": "Closed. Reopen only with a validated direction or regime input on top; the break itself adds nothing.",
+   "decision": "",
+   "links": [
+    [
+     "Results",
+     "analysis/output/gold-night-range-breakout/RESULTS.md"
+    ],
+    [
+     "Prereg",
+     "forge/GOLD_NIGHT_RANGE_BREAKOUT_PREREG.md"
+    ]
+   ],
    "log": [
     [
      "2026-12-08",
      "Brief written from the trader's video transcript."
+    ],
+    [
+     "2026-12-08",
+     "Owner go. Prereg committed, run on bid/ask M1: NULL, banked in the Evidence Book."
     ]
    ],
-   "from": []
+   "from": [],
+   "verdict": "null"
   }
  ],
  "cog_questions": {

@@ -2562,6 +2562,13 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
   },
   {
+    id: 'gold-night-range-breakout', domain: 'misc', verdict: 'null', date: '2026-12-08', doc: 'forge/GOLD_NIGHT_RANGE_BREAKOUT_PREREG.md',
+    also: ['analysis/output/gold-night-range-breakout/RESULTS.md'], instruments: ['GOLD'],
+    claim: 'Trader playbook (YouTube TradingView gold strategy, relayed by the owner 2026-12-08; not C.OG): buy stop at the high and sell stop at the low of the 21:00-04:00 GMT+3 range, stop 0.5% of price, flat at 17:00, earns net R (video: +207% in 6 years uncompounded, 43% win rate)',
+    result: 'Gold M1 bid/ask 2016-10 to 2026-12-03, 2,558 trades, honest fills net of spread: -0.022R [-0.067, +0.023] (MDE 0.064 vs claimed ~+0.14), win 42.7%; 23rd percentile of 200 same-width shifted boxes; halves -0.078 / +0.017; long +0.038, short -0.088. Broker clock -0.015, stop 0.4% -0.022, stop 1.0% +0.001, both orders live -0.049. Positive only 2024-26 (longs +0.16 to +0.23, the gold bull); drift baseline long 2024-26 +0.07 to +0.09. Components (beyond level at exit, stop survival, gross mid R +0.037 vs +0.044) all match the placebo boxes.',
+    use: 'Do not trade it or call it an edge: the night-range break calls the day no better than a random box; its 2024-26 profits are long gold drift. FTMO pass-rate claims rest on the same curve.',
+  },
+  {
     id: 'daily-open-fib-retest', domain: 'misc', verdict: 'null', date: '2026-10-28', doc: 'forge/DAILY_OPEN_FIB_RETEST_PREREG.md',
     also: ['analysis/output/daily-open-fib-retest/RESULTS.md'],
     claim: 'Retail "daily open" playbook (YouTube @Jay-ColezTrades; not C.OG): after an impulse off the 18:00 New York gold open, a limit at the fib 1 (the opening high/low wick), stop at the 1.2, target the impulse extreme (the 0, 5R), break-even at 1R, earns net R beyond a random walk and the same rule at shifted opens',
@@ -6356,6 +6363,7 @@ const POWER = {
   'jump-next-day-miss': { n: '~1,500 target dates (date-block bootstrap) x 34 instruments; 6,729 jump-day pairs', note: 'MDE 4.3% majors, 2.9% crosses, 5.2% indices, 11.9% gold vs +5% bar; Holm over 4 classes' },
   'rates-vol-gap-move':        { n: '2,480 sessions (block bootstrap, 21-session blocks)', note: 'MDE partial corr 0.105 vs 0.10 bar; CI [+0.007, +0.108]; without 2020 [-0.058, +0.047]' },
   'rates-vol-gap-state':       { n: '203 state vs 799 equity-cheap days', note: 'MDE 0.29 log vs 0.15 bar; CI [-0.197, +0.069]' },
+  'gold-night-range-breakout': { n: '2,558 bid/ask trades (2,602 days, 20-day stationary block bootstrap)', note: 'MDE 0.064R vs the claimed ~+0.14R; CI [-0.067, +0.023] excludes it -> null' },
   'daily-open-fib-retest':     { n: '1,252 bid/ask trades (2,516 sessions, 20-session block bootstrap); mid file 1,796 trades', note: 'MDE 0.10R vs a +0.15R bar; CI [-0.82, -0.63] excludes the bar -> null' },
   'value-migration-nq-poc': { n: '2,606 NQ RTH sessions (24,807 state windows; 20-session block bootstrap)', note: 'MDE 0.022 sigma at 15 min vs bar 0.05; beyond-price MDE 0.019 vs 0.03. Statistically detected, economically below the bar.' },
   'value-migration-nq-va': { n: '2,606 sessions (24,607 windows)', note: 'MDE 0.003 vs bar 0.03' },
