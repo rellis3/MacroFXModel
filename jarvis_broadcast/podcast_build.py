@@ -268,7 +268,8 @@ def main(argv=None) -> int:
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
             # the four-voice cast on VibeVoice (Modal GPU) when set up; on any failure, this episode falls back to the free voices (no retry: paid)
             clips, mix_segs = None, segs
-            if podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
+            # OPT-IN until the transcript check (Whisper vs script, cut or re-voice babble) is built: on 8 Dec 2026 a test episode carried an ad-libbed swear word
+            if os.environ.get('HELIX_PODCAST_VV') and podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
                 try:
                     clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)
                 except Exception as e:
