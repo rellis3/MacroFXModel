@@ -4,20 +4,20 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-06.
+Generated 2026-12-07.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **721** |
+| claims tested (validated + null + underpowered) | **722** |
 | validated | 201 |
 | null | 282 |
-| underpowered | 238 |
+| underpowered | 239 |
 | context (base rates, descriptions: not counted as tests) | 97 |
 | pre-registrations with no banked verdict (below) | 93 |
 
-**What the count says (Lesson 02 §05).** If none of the 721 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 722 claims were real, tests at the usual 5% size would still pass
 about **36.1** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
 **roughly 36 of the 201 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -845,6 +845,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-06 | swing-engine-gap-test-SPX20 | macro | context | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
 | 2026-12-06 | swing-engine-gap-test-VIX20-h40 | macro | validated | forge/SWING_ENGINE_GAP_TEST_PREREG.md |
 | 2026-12-06 | swing-monitor-test3 | macro | context | forge/SWING_MONITOR_TEST3_PREREG.md |
+| 2026-12-07 | bull-steepener-fx | macro | underpowered | forge/BULL_STEEPENER_FX_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
