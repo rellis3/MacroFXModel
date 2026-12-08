@@ -2758,6 +2758,67 @@
    ],
    "from": [],
    "verdict": ""
+  },
+  {
+   "id": "vts-audit",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "no verdict-changing lookahead; 4 leaks/biases + weak control found",
+   "title": "Professional audit of the vol layer code (leaks, bias, bugs, data)",
+   "theory": "Owner 2026-12-08: verify we haven't added bias, bugs or bad analysis",
+   "why": "Every pass on the vol page rests on this code; a leak or a weak control would overstate the layer.",
+   "objective": "Know which results we can honestly claim before configuration and live shadow",
+   "steps": [
+    "Scoring machinery (walk-forward, bootstrap, Holm, holdout dates)",
+    "Feature causality (A1-A3, L1, D2)",
+    "QLIKE base lines and level touches (Q3, U1, B1, B2, FE1, IV1)"
+   ],
+   "outcome": "Fine: causal SG, trailing percentiles, scaler on calibration only, identical rows, day bootstrap, daily QLIKE rebuild prior-days only, M1 join exact; placebo on P2b gives ~0. Found: (1) control has no recent realised vol, so C1/U1 big-move lifts may be mostly clustering; (2) P2b 'since' input and no-burst filter read the future (full model only); (3) big move next hour includes the touch minute (6% of the hour's variance); (4) holdout inputs built without release factors after 2026-07-02, fit with them; (5) which-way driven by line spacing, not in either model; (6) B1/B2 dummies not matched on 30m vol / start point; (7) Holm over 8 of ~115 verdicts; futures runs are repeats; (8) A3 'fail' row is a page bug (check skipped in rerun; recheck exact). Data: forward check not running, calendar ends 2026-07-02 (no JPY/AUD/CAD), forecaster in-sample before 2020-08-24, iv30/VXN/NT8 stale.",
+   "next": "vts-fix-strongctrl",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md"
+   ],
+   "from": [
+    "vts-holdout"
+   ],
+   "log": [
+    [
+     "2026-12-08",
+     "Three independent code audits run read-only; findings above."
+    ]
+   ]
+  },
+  {
+   "id": "vts-fix-strongctrl",
+   "programme": "Vol term structure",
+   "column": "brief",
+   "title": "Fix the audit leaks, then rerun the passes against a strong control",
+   "theory": "C.OG 29 Nov: short-term vol relative to the longer baseline; audit 2026-12-08",
+   "why": "The headline +5-24% big-move lifts are measured against a control that does not know how busy the last 30 min/2 h were. Vol clusters, so that control is easy to beat. C.OG's idea is the term structure (gaps, speed, curvature) on top of plain recent vol.",
+   "objective": "Say how much of the vol layer is C.OG's and how much is plain vol clustering",
+   "steps": [
+    "Fix P2b: drop 'since' and make the no-burst filter use only windows finished by the decision minute",
+    "Big move next hour starts the minute after the touch (C3b, U1)",
+    "Strong control = forecast + range so far + recent realised vol (30m, 2h, day so far, same-slot ratio) + 15-min time-of-day marks + releases",
+    "Rerun C1 vol-expansion, U1 big-move (all levels), P2b slim, D2c on the core 4; report each C.OG family's add on top: gaps, speed, curvature",
+    "Rules: walk-forward as before, day bootstrap; an add counts if its 95% range clears 0 in both halves on >= 3 of 4"
+   ],
+   "outcome": "",
+   "next": "Then: distance in the which-way control; matched dummies for B1/B2; holdout with inputs built the same way; programme-wide FDR ledger; automate the forward check",
+   "links": [
+    "scripts/vol-term-structure/c1_calibration.py",
+    "scripts/vol-term-structure/p2_hazard.py",
+    "scripts/vol-term-structure/u1_levels.py"
+   ],
+   "from": [
+    "vts-audit"
+   ],
+   "log": [
+    [
+     "2026-12-08",
+     "Brief written; waiting for owner go."
+    ]
+   ]
   }
  ],
  "cog_questions": {
