@@ -120,3 +120,22 @@ scored as base minus quote. Outcomes come from M1 to 3 Dec, so 14 London days.
   nothing beyond the price continuation that this autumn rewarded.
 - **Days, not calls:** the per-day hit swings from 12% to 89%, because every pair carries the same dollar view, so this is about 14 independent days.
   It needs months of forward record before it can be judged.
+
+## 7. Our own system: the 1-day bias for the side, range lines for entry, stop and target (2026-12-08, exploratory)
+
+`build_system.py` and `system_replay.py`. Rh is the 20-day mean London range, and the lines sit at the 00:00 open +- 0.25 / 0.5 / 0.75 Rh. Five trade shapes
+were simulated for both sides on M1 from 07:00, with exit at 21:00. The worst-case rules are: stop checked from the entry bar, target only from the next bar.
+Cost 0.03 sigma. The side is the midnight engine's sign. The controls (mirror, always long, random) use the same fills.
+
+| Shape (risk 0.5 Rh) | Fill rate | Bias side R | Mirror R | Random R |
+|---|---|---|---|---|
+| PULL: limit at the near line, target the opposite near line | 59% | -0.129 | -0.125 | -0.124 |
+| PULL2: as PULL, 2:1 target | 59% | -0.132 | -0.125 | -0.128 |
+| BRK: stop-entry at the near line, 2:1 | 59% | -0.046 | -0.045 | -0.045 |
+| MKT: market at 07:00, 1:1 | 100% | -0.047 | -0.029 | -0.043 |
+| MKT2: market at 07:00, 2:1 | 100% | -0.046 | -0.029 | -0.028 |
+
+Out of sample, 2022 to 3 Dec 2026. Strong calls are no better (PULL strong -0.147). Gold strong is the only cell near zero
+(MKT2 +0.037, 336 trades, CI -0.07 to +0.15). The bias side equals the mirror and random in every shape, so the lines do not create a direction
+edge the side lacks. The limit shapes lose more under the worst-case fill rule, which is the honest bound.
+From 07:00 the midnight call scores 48.3% against the mirror's 49.4%. Whatever the engine carries is spent before London opens.

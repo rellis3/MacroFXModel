@@ -86,6 +86,8 @@ for a in W:
 d['call'] = np.sign(d.s); d['ret'] = d.call * d.y; d['net'] = d.ret - COST; d['hit'] = (d.ret > 0).astype(float)
 d['str'] = pd.cut(d.s.abs(), [-1, 0.5, 1.0, 99], labels=['weak', 'medium', 'strong'])
 oos = d[d.date >= OOS_FROM]
+if os.environ.get('SCORES'):  # every row's score, for the system replay (system_replay.py)
+    d[['asset', 'date', 's']].to_parquet(os.environ['SCORES'])
 if os.environ.get('DUMP'):   # parity check rows for the live engine (js/core/dayBias.js)
     d[d.date >= '2026-11-20'][['asset', 'date', 's'] + INPUTS].assign(date=lambda x: x.date.dt.strftime('%Y-%m-%d')).to_json(os.environ['DUMP'], orient='records')
 
