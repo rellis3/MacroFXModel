@@ -127,4 +127,7 @@ A component is a reusable candidate only if it beats the placebo in both halves 
 
 ## Amendments
 
+### A1 — 2026-12-08 — PRE-RESULTS
+Minimum range bars lowered from 180 to 100. Gold reopens Sunday 23:00 UTC in winter, so a winter Monday's 18:00-01:00 UTC range holds ~120 bars and 180 would drop every winter Monday, which the trader's rule trades. No outcome had been computed.
+
 ## RESULTS
