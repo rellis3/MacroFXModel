@@ -33423,7 +33423,8 @@ app.post('/api/vol-forecast/reference/:date', async (req, res) => {
     await kv.put(`vol_reference_${date}`, JSON.stringify({ date, text, saved_at: new Date().toISOString() }));
     // Add to reference index
     const idx = (await _coreVfRefIndex(kv, { kvSafe: true })) ?? [];
-    if (!idx.find(e => e.date === date)) { idx.unshift({ date }); if (idx.length > 120) idx.pop(); }
+    // no cap (owner 2026-12-08): every stored C.OG reference day stays in the index, so the dump and the line research see all of them
+    if (!idx.find(e => e.date === date)) idx.unshift({ date });
     await kv.put('vol_reference_index', JSON.stringify(idx));
     res.json({ ok: true, date });
   } catch (e) {

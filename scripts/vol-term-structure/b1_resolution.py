@@ -353,7 +353,7 @@ def run(name):
     Pl = placebo(D, E[E.date >= C1.FIRST_TEST])
     Pl["date"] = X["dates"][Pl["s"].to_numpy()]
     C1.log(f"  {name} B1: {len(Pl)} placebos  {time.time() - t0:.0f}s")
-    res = {"instrument": name, "lines": "daily-rebuilt QLIKE (Q3)", "endings": END, "families": {}, "cells": []}
+    res = {"instrument": name, "lines": "C.OG replica (cog1_lines.py)" if U1.LSET == "cog" else "daily-rebuilt QLIKE (Q3)", "endings": END, "families": {}, "cells": []}
     tests = []
     for kind in ("gap", "touch"):
         Ek = E[E.kind == kind]
@@ -402,13 +402,13 @@ def run(name):
             cell["pass"] = bool(L and a < 0.05 and c < 0.05 and all(h is not None and h > 0 for h in L["halves"]))
     res["passing_cells"] = [f"{c['kind']}|{c['family']}|{c['sep']}={c['value']}" for c in res["cells"] if c.get("pass")]
     TABLES.mkdir(parents=True, exist_ok=True)
-    (TABLES / f"b1_resolution_{name}.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
+    (TABLES / f"b1_resolution{U1.TAG}_{name}.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
     C1.log(f"  {name} B1 passing cells: {res['passing_cells']}  {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
-    C1.LOG = open(C1.DATA / f"b1_{'_'.join(names)}.log", "a", encoding="utf-8")
+    C1.LOG = open(C1.DATA / f"b1{U1.TAG}_{'_'.join(names)}.log", "a", encoding="utf-8")
     U1.C3B.LOG = C1.LOG
     C1.log(f"B1 start {pd.Timestamp.now()}  {names}")
     for n in names:

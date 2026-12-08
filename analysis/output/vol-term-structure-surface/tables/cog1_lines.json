@@ -1,0 +1,112 @@
+{
+ "estimator": {
+  "GOLD": "iv",
+  "EURUSD": "pk10",
+  "NQ": "iv"
+ },
+ "p90_ratio_ours": {
+  "hl": 1.208,
+  "oc": 1.43
+ },
+ "instruments": {
+  "GOLD": {
+   "k": 1.0297,
+   "multipliers": {
+    "hl_p50": 1.607,
+    "hl_p75": 1.939,
+    "oc_p50": 0.777,
+    "oc_p75": 1.27
+   },
+   "days_fit": 87,
+   "first_line": "2018-01-02",
+   "fidelity_vs_his_lines": {
+    "hl_p50": {
+     "median_ratio": 0.989,
+     "median_abs_err_pct": 4.6,
+     "p90_abs_err_pct": 12.0
+    },
+    "hl_p75": {
+     "median_ratio": 0.983,
+     "median_abs_err_pct": 4.3,
+     "p90_abs_err_pct": 11.1
+    },
+    "oc_p50": {
+     "median_ratio": 1.012,
+     "median_abs_err_pct": 5.2,
+     "p90_abs_err_pct": 17.5
+    },
+    "oc_p75": {
+     "median_ratio": 0.989,
+     "median_abs_err_pct": 4.3,
+     "p90_abs_err_pct": 12.6
+    }
+   }
+  },
+  "EURUSD": {
+   "k": 1.0982,
+   "multipliers": {
+    "hl_p50": 1.522,
+    "hl_p75": 1.856,
+    "oc_p50": 0.68,
+    "oc_p75": 1.142
+   },
+   "days_fit": 88,
+   "first_line": "2018-01-02",
+   "fidelity_vs_his_lines": {
+    "hl_p50": {
+     "median_ratio": 0.994,
+     "median_abs_err_pct": 7.2,
+     "p90_abs_err_pct": 15.8
+    },
+    "hl_p75": {
+     "median_ratio": 0.995,
+     "median_abs_err_pct": 7.3,
+     "p90_abs_err_pct": 16.9
+    },
+    "oc_p50": {
+     "median_ratio": 1.0,
+     "median_abs_err_pct": 7.9,
+     "p90_abs_err_pct": 19.6
+    },
+    "oc_p75": {
+     "median_ratio": 1.007,
+     "median_abs_err_pct": 7.3,
+     "p90_abs_err_pct": 18.0
+    }
+   }
+  },
+  "NQ": {
+   "k": 0.8158,
+   "multipliers": {
+    "hl_p50": 1.568,
+    "hl_p75": 1.949,
+    "oc_p50": 0.733,
+    "oc_p75": 1.278
+   },
+   "days_fit": 87,
+   "first_line": "2018-01-02",
+   "fidelity_vs_his_lines": {
+    "hl_p50": {
+     "median_ratio": 1.001,
+     "median_abs_err_pct": 8.7,
+     "p90_abs_err_pct": 22.3
+    },
+    "hl_p75": {
+     "median_ratio": 0.999,
+     "median_abs_err_pct": 9.5,
+     "p90_abs_err_pct": 23.3
+    },
+    "oc_p50": {
+     "median_ratio": 1.005,
+     "median_abs_err_pct": 9.6,
+     "p90_abs_err_pct": 24.7
+    },
+    "oc_p75": {
+     "median_ratio": 1.0,
+     "median_abs_err_pct": 9.9,
+     "p90_abs_err_pct": 24.0
+    }
+   }
+  }
+ }
+}

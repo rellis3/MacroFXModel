@@ -50,8 +50,12 @@ import c4_replay as C4
 from common import FUT_CFD, NMIN, ROOT
 
 SURF = Path(__file__).resolve().parents[2] / "analysis" / "output" / "vol-term-structure-surface"
-OUT = SURF / "replay_levels"
+# VTS_U1_LINES=cog (2026-12-08, book section 36): the same study on C.OG's own lines (qlike_daily/cog/<I>, cog1_lines.py),
+# written apart (replay_levels_cog/, tables/u1_levels_cog_<I>.json) so the two line sets never mix. Default: QLIKE, unchanged.
+LSET = os.environ.get("VTS_U1_LINES", "qlike")
+OUT = SURF / ("replay_levels_cog" if LSET == "cog" else "replay_levels")
 TABLES = SURF / "tables"
+TAG = "_cog" if LSET == "cog" else ""
 K = 0.1
 T0, T1 = C3B.T0, C3B.T1
 QS = ("p50", "p75", "p90")
@@ -63,7 +67,8 @@ def lines(name, dates):
     """CFD: qlike_daily/cfd/<I>; futures (NQ_F, GOLD_F, EURUSD_F): qlike_daily/fut/<CFD twin> (Q3 track F, as the v3
     futures export: CFD-bar sigma, widths and race on the futures' own ranges; open = the futures' own London open)."""
     cfd = FUT_CFD.get(name, name)
-    q = pd.read_csv(SURF / "qlike_daily" / ("fut" if name in FUT_CFD else "cfd") / f"{cfd}.csv", parse_dates=["date"]).set_index("date")
+    sub = "cog" if LSET == "cog" else ("fut" if name in FUT_CFD else "cfd")
+    q = pd.read_csv(SURF / "qlike_daily" / sub / f"{cfd}.csv", parse_dates=["date"]).set_index("date")
     fh = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{cfd}.csv", usecols=["date", "pit_sig_daily"],
                      parse_dates=["date"]).set_index("date")
     cols = ["open"] + [f"pit_{s}_{p}" for s in ("hl", "cup", "cdn") for p in QS]
@@ -215,11 +220,11 @@ def run(name):
     Pe = C4.oos(T, "e60", 2, LT)
     C1.log(f"  {name} U1: {len(T)} touches, {len(Py)} with odds  {time.time() - t0:.0f}s")
     # --- does the vol layer beat normal, per family (market finding) ---
-    res = {"instrument": name, "lines": "daily-rebuilt QLIKE CFD (Q3)", "touches": int(len(T)),
+    res = {"instrument": name, "lines": "C.OG replica (cog1_lines.py)" if LSET == "cog" else "daily-rebuilt QLIKE CFD (Q3)", "touches": int(len(T)),
            "by_level": {k: int(v) for k, v in T["key"].value_counts().items()},
            "which_way_4h": lift(T[T.y240 >= 0], Py, "y240"), "big_move_1h": lift(T[T.e60 >= 0], Pe, "e60")}
     TABLES.mkdir(parents=True, exist_ok=True)
-    (TABLES / f"u1_levels_{name}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (TABLES / f"u1_levels{TAG}_{name}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     C1.log(f"  {name} which way {json.dumps(res['which_way_4h'])}")
     C1.log(f"  {name} big move {json.dumps({k: (v['lift_pct'], v['ci']) for k, v in res['big_move_1h'].items()})}")
     # --- replay payload ---
@@ -266,7 +271,7 @@ def run(name):
         for v in sub.values():
             v["ev"].sort(key=lambda e: e["t"])
             C4.compact(v)
-        (OUT / f"{name}_{y}.json").write_text(json.dumps({"instrument": name, "year": y, "lineset": "qlike_levels", "days": sub},
+        (OUT / f"{name}_{y}.json").write_text(json.dumps({"instrument": name, "year": y, "lineset": "cog_levels" if LSET == "cog" else "qlike_levels", "days": sub},
                                                          separators=(",", ":")), encoding="utf-8")
     C4.OUT = OUT
     C4.write_index()
@@ -275,7 +280,7 @@ def run(name):
 
 if __name__ == "__main__":
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
-    C1.LOG = open(C1.DATA / f"u1_{'_'.join(names)}.log", "a", encoding="utf-8")
+    C1.LOG = open(C1.DATA / f"u1{TAG}_{'_'.join(names)}.log", "a", encoding="utf-8")
     C3B.LOG = C1.LOG
     C1.log(f"U1 start {pd.Timestamp.now()}  {names}")
     for n in names:

@@ -72,6 +72,7 @@
     <div class="p"><b>How to read it (5 Dec 2026).</b> The default view is the <b>QLIKE system levels</b>: Open, Proj H/L p50/75/90 (dynamic: session low so far + the HL width, high so far &minus; it, as Vol Forecast v3 draws them) and Close+/Close&minus; p50/75/90, from QLIKE lines rebuilt every day using only earlier days. At every touch: <b>T</b> = through (reaches the next level out first), <b>R</b> = rejected (back to the level behind), or neither within 4 h; plus the chance of a big move in the next hour. "Normal" odds use the forecast and time of day only; the other odds add C.OG's vol readings. Futures tabs (NQ fut, GOLD fut, EURUSD fut) use the NT8 futures.</div>
     <div class="p"><b>What it shows.</b> The vol readings raise the big-move odds at every level type (most at Proj H/L: NQ +23-24%). Which way stays close to normal, except a small lead at Proj H/L on gold and EURUSD that is being checked on new days. How a touch ends (B1): touches run further both ways than random moments; C.OG's characteristics tell whether it resolves, not which way.</div>
     <div class="p"><b>Honest status.</b> Out of sample: each day's odds come from a model fitted only on the 3 years before its 6-month block. Exploratory, every day from 2020-10 to the end of the data. Not a live signal. Older views (Forecast lines, QLIKE per-line touches, returns to the open) stay in the line-set menu.</div>
+    <div class="p" id="cogNote" style="display:none;border-left:3px solid #b45309;padding-left:10px"><b>C.OG's own lines (8 Dec 2026).</b> His terminal's HL and OC lines at 50/75, rebuilt for every day from 2018: his vol &times; his fixed multipliers (about 1.56 HL50, 1.93 HL75, 0.74 OC50, 1.24 OC75). His vol is copied by gold implied vol (GVZ), 10-day high-low vol (EURUSD) and Nasdaq implied vol (VXN), checked against 88 days of his real lines (typical gap 5% gold, 7% EURUSD, 9% NQ). The p90 lines are ours (theory). Gold, EURUSD and NQ only. <b>What changes:</b> his lines are wider (gold HL50 about 1.45&times; ours), so the real day goes beyond his HL50 on about 21% (gold), 36% (EURUSD) and 39% (NQ) of days, not 50%. His Proj H/L and Close&plusmn; lines are touched less often, and a touch of his Proj H/L carries on more often (through 39&ndash;46% vs 32&ndash;38% on ours). <b>What doesn't:</b> the vol layer still says how big (big move next hour +7 to +26% better than normal odds, about the same as on our lines) and still not which way (all within about &plusmn;1%; the gold Proj H/L lead seen on our lines is not there on his). Exploratory, same walk-forward as the default view; scripts <code>cog1_lines.py</code>, <code>u1_levels.py</code> (VTS_U1_LINES=cog).</div>
   </div>
 
   <div class="card">
@@ -85,7 +86,7 @@
       <button class="btn" id="nextEv">day with events ▶</button>
       <label class="btn" style="cursor:pointer"><input type="checkbox" id="showOC"> Close± lines</label>
       <label class="btn" style="cursor:pointer" title="O1: returns to the day's open, with their own odds"><input type="checkbox" id="showOpen" checked> Open touches</label>
-      <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="levels" selected>levels: QLIKE system (Open · Proj H/L · Close±)</option><option value="qlike">old: QLIKE O-H/O-L lines</option><option value="">old: Forecast lines</option></select>
+      <select id="lineset" title="Which forecast lines the touches and odds are scored on"><option value="levels" selected>levels: QLIKE system (Open · Proj H/L · Close±)</option><option value="cog">levels: C.OG's own lines (Open · Proj H/L · Close±)</option><option value="qlike">old: QLIKE O-H/O-L lines</option><option value="">old: Forecast lines</option></select>
       <label class="btn" style="cursor:pointer" title="Hide repeat touches of the same level (touch 2, 3...) to cut clutter; the odds of every touch stay in the list when off"><input type="checkbox" id="firstOnly"> 1st touch only</label>
       <label class="btn" style="cursor:pointer" title="The engine's which-way lean at each touch: through (carry on) or rejected (turn back), whichever its odds favour. Not a validated signal."><input type="checkbox" id="showDir"> Engine direction</label>
       <select id="labs" title="Odds written on the chart"><option value="big">on chart: big move %</option><option value="way">on chart: breakout / reversion %</option><option value="both">on chart: both</option><option value="none">on chart: no numbers</option></select>
@@ -129,7 +130,7 @@
 const R = 'analysis/output/vol-term-structure-surface/';
 const INST = ['EURUSD','GBPUSD','GOLD','NQ','EURUSD_F','GOLD_F','NQ_F'];  // _F = futures (NT8 6E/GC/NQ), levels view only
 let CH = null, CS = null, LS = {}, MARK = [], panLock = 0, panT = null, loadTok = 0, PF = {type: 'price', precision: 2, minMove: 0.01};
-let firstOnly = localStorage.getItem('vlo_first') !== '0', showDir = localStorage.getItem('vlo_dir') === '1', showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
+let firstOnly = localStorage.getItem('vlo_first') !== '0', showDir = localStorage.getItem('vlo_dir') === '1', showOC = false, showOpen = true, LSET = 'levels', IDXF = null, IDXQ = null, IDXL = null, IDXC = null, gAll = false, IDX = null, inst = 'NQ', DATA = null, days = [], dayI = 0, selEv = null, GRID = null, gsort = {k:'cog_lift', d:-1};
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const hhmm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
@@ -137,22 +138,26 @@ const pct = x => x == null ? '–' : Math.round(x*100) + '%';
 const LN = {hl50:'HL p50', hl75:'HL p75', oc50:'Close± p50', oc75:'Close± p75', 'gap 30m-1d':'vol gap 30m-1d', open:'Open',
   'C+50':'Close+ p50','C+75':'Close+ p75','C+90':'Close+ p90','C-50':'Close− p50','C-75':'Close− p75','C-90':'Close− p90',
   PH50:'Proj H p50',PH75:'Proj H p75',PH90:'Proj H p90',PL50:'Proj L p50',PL75:'Proj L p75',PL90:'Proj L p90'};
-const LVL = () => LSET === 'levels';
+const LVL = () => LSET === 'levels' || LSET === 'cog';
 const NEXTN = {'C+50':'Close+ p75','C+75':'Close+ p90','C+90':'beyond Close+ p90','C-50':'Close− p75','C-75':'Close− p90','C-90':'beyond Close− p90',PH50:'Proj H p75',PH75:'Proj H p90',PH90:'beyond Proj H p90',PL50:'Proj L p75',PL75:'Proj L p90',PL90:'beyond Proj L p90'};
 const BACKN = {'C+50':'the open','C+75':'Close+ p50','C+90':'Close+ p75','C-50':'the open','C-75':'Close− p50','C-90':'Close− p75',PH50:'the open',PH75:'Proj H p50',PH90:'Proj H p75',PL50:'the open',PL75:'Proj L p50',PL90:'Proj L p75'};
-const RDIR = () => LSET === 'levels' ? 'replay_levels/' : LSET === 'qlike' ? 'replay_qlike/' : 'replay/';
+const RDIR = () => LSET === 'levels' ? 'replay_levels/' : LSET === 'cog' ? 'replay_levels_cog/' : LSET === 'qlike' ? 'replay_qlike/' : 'replay/';
 
 async function j(u){ const r = await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); }
+
+function renderTabs(){ $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i.endsWith('_F') ? i.slice(0,-2) + ' fut' : i}</button>`).join(''); }
 
 async function init(){
   try { IDX = IDXF = await j(R + 'replay/index.json'); } catch(e){ $('chart').innerHTML = '<div class="err">Replay data not found: ' + e.message + '</div>'; return; }
   try { IDXQ = await j(R + 'replay_qlike/index.json'); } catch(e){ IDXQ = null; $('lineset').querySelector('[value=qlike]').disabled = true; }
   try { IDXL = await j(R + 'replay_levels/index.json'); IDX = IDXL; } catch(e){ IDXL = null; LSET = ''; $('lineset').value = ''; $('lineset').querySelector('[value=levels]').disabled = true; }
-  $('lineset').onchange = () => { LSET = $('lineset').value; IDX = LSET === 'levels' && IDXL ? IDXL : LSET === 'qlike' && IDXQ ? IDXQ : IDXF; if(!IDX[inst]) inst = INST.find(i => IDX[i]);
+  // C.OG's own lines (2026-12-08): his HL/OC 50/75 rebuilt from his vol x his multipliers (scripts/vol-term-structure/cog1_lines.py), GOLD/EURUSD/NQ
+  try { IDXC = await j(R + 'replay_levels_cog/index.json'); } catch(e){ IDXC = null; $('lineset').querySelector('[value=cog]').disabled = true; }
+  $('lineset').onchange = () => { LSET = $('lineset').value; IDX = LSET === 'levels' && IDXL ? IDXL : LSET === 'cog' && IDXC ? IDXC : LSET === 'qlike' && IDXQ ? IDXQ : IDXF; if(!IDX[inst]) inst = INST.find(i => IDX[i]); renderTabs(); $('cogNote').style.display = LSET === 'cog' ? '' : 'none';
     const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
   $('showOpen').onchange = () => { showOpen = $('showOpen').checked; buildChart(); go(dayI); };
   if(!IDX[inst]) inst = INST.find(i => IDX[i]);
-  $('instTabs').innerHTML = INST.filter(i => IDX[i]).map(i => `<button class="tab" data-i="${i}" aria-pressed="${i===inst}">${i.endsWith('_F') ? i.slice(0,-2) + ' fut' : i}</button>`).join('');
+  renderTabs();
   $('instTabs').onclick = e => { const b = e.target.closest('.tab'); if(!b) return; inst = b.dataset.i; [...$('instTabs').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.i===inst)); const cur = $('day').value, yy = cur && IDX[inst].years.includes(cur.slice(0,4)) ? cur.slice(0,4) : IDX[inst].years.at(-1); loadYear(yy, yy === cur.slice(0,4) ? cur : undefined); };
   $('year').onchange = () => loadYear($('year').value);
   $('showOC').onchange = () => { showOC = $('showOC').checked; buildChart(); go(dayI); };

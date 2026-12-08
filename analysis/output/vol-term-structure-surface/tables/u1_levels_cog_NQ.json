@@ -1,0 +1,99 @@
+{
+ "instrument": "NQ",
+ "lines": "C.OG replica (cog1_lines.py)",
+ "touches": 24946,
+ "by_level": {
+  "open": 12285,
+  "C-50": 3028,
+  "C+50": 2441,
+  "PL50": 1553,
+  "C-75": 1417,
+  "PH50": 862,
+  "C+75": 761,
+  "PL75": 755,
+  "C-90": 540,
+  "PH75": 441,
+  "PL90": 421,
+  "C+90": 256,
+  "PH90": 186
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 5755,
+   "lift_pct": 0.86,
+   "ci": [
+    -0.01,
+    1.77
+   ],
+   "outcome_shares": {
+    "through": 31.7,
+    "rejected": 23.8,
+    "neither": 44.4
+   }
+  },
+  "open": {
+   "n": 8850,
+   "lift_pct": 0.33,
+   "ci": [
+    -0.84,
+    1.45
+   ],
+   "outcome_shares": {
+    "through": 14.1,
+    "rejected": 14.3,
+    "neither": 71.6
+   }
+  },
+  "proj": {
+   "n": 2712,
+   "lift_pct": 0.59,
+   "ci": [
+    -0.79,
+    1.94
+   ],
+   "outcome_shares": {
+    "through": 46.0,
+    "rejected": 24.5,
+    "neither": 29.5
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 5755,
+   "lift_pct": 20.83,
+   "ci": [
+    18.0,
+    23.61
+   ],
+   "outcome_shares": {
+    "no": 56.4,
+    "yes": 43.6
+   }
+  },
+  "open": {
+   "n": 8850,
+   "lift_pct": 11.35,
+   "ci": [
+    8.39,
+    14.39
+   ],
+   "outcome_shares": {
+    "no": 70.5,
+    "yes": 29.5
+   }
+  },
+  "proj": {
+   "n": 2712,
+   "lift_pct": 26.08,
+   "ci": [
+    21.82,
+    30.25
+   ],
+   "outcome_shares": {
+    "no": 46.2,
+    "yes": 53.8
+   }
+  }
+ }
+}

@@ -2831,6 +2831,38 @@
      "Brief written; waiting for owner go."
     ]
    ]
+  },
+  {
+   "id": "vts-cog-lines",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "same picture on his lines: how big yes, which way no; his Proj H/L touches carry on more (39-46%)",
+   "title": "C.OG's own lines as a line set (rebuilt from 2018) through U1 and B1, and on the line odds page",
+   "theory": "Owner 2026-12-08: COG's lines are a lot wider than ours; run the book on them and add them to vol-line-odds",
+   "why": "All vol-layer work had run on our narrower QLIKE lines; C.OG trades his own.",
+   "objective": "Test the vol layer where C.OG's levels actually sit",
+   "steps": [
+    "88 real days from KV: line = his vol x fixed multipliers; his vol ~ GVZ (gold), 10-day Parkinson (EURUSD), VXN (NQ)",
+    "Replica from 2018 (cog1_lines.py), 4-10% median error vs his real lines",
+    "U1 and B1 rerun on it (VTS_U1_LINES=cog)",
+    "Line odds page: line set 'C.OG's own lines'"
+   ],
+   "outcome": "His lines are wide: day beyond his HL50 on 21/36/39% of days (gold/EURUSD/NQ) vs ours 53/49/54. Big move next hour +7 to +26% (same as ours); which way within about +-1% (gold Proj lead gone, EURUSD +1.1 at the edge); Proj H/L through 39-46% vs 32-38% on ours. B1 endings the same; 1 cross-market touch cell vs 4 on ours.",
+   "next": "vts-fix-strongctrl (applies to both line sets); later: his 88 real days stay the fidelity check as more are pasted",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/cog1_lines.py",
+    "vol-line-odds.html"
+   ],
+   "from": [
+    "vts-audit"
+   ],
+   "log": [
+    [
+     "2026-12-08",
+     "Built, run and on the page."
+    ]
+   ]
   }
  ],
  "cog_questions": {

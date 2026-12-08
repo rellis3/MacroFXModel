@@ -2831,3 +2831,52 @@ decile 13.0% vs bottom 2.1%). The quiet end keeps working out of time: the layer
 **What this changes.** P2b slim stays a research layer, not live. The "stand aside when quiet" reading (bottom decile) is the
 part that has now held in sample, on 8 unseen markets and out of time. Re-run this holdout with the same frozen fit once
 another 6 months exist (to 2027-06): twice the days narrow the intervals by about 30%; that rerun is the pre-set next check, not a re-pick.
+
+## §36 C.OG's own lines as a line set, and the audit of 2026-12-08 (owner 2026-12-08)
+
+**The audit (read-only, three independent code reviews).** No lookahead that changes a verdict. Fine: causal Savitzky-Golay,
+trailing percentiles and thresholds, scaler on calibration only, identical rows for control and layer, day bootstrap, halves
+rule enforced, daily QLIKE rebuild on prior days only, M1 join exact; a shuffled-feature placebo on P2b gives -0.05%.
+Found, to fix before the configuration stage: (1) the control holds no recent realised vol, so the C1/U1 big-move lifts may be
+mostly vol clustering (P2b slim still adds +1.6% over 15-min marks); (2) P2b's `since` input and its no-burst row filter read
+up to 55 min ahead (full model only; slim, §33 B and §35 unaffected); (3) "big move next hour" includes the touch minute (about
+6% of the hour's variance); (4) after 2026-07-02 the level inputs carry raw release spikes while the §35 fit had them removed;
+(5) which-way outcomes are driven by the spacing of the two targets, which neither model is given (base rates and replay odds
+miscalibrated at Proj H/L; the vol-vs-normal comparison stays fair); (6) B1/B2 dummies not matched on 30-min vol / start
+point; (7) Holm over 8 of about 115 verdicts; futures runs repeat the CFDs (0.998) and are not confirmation; (8) the A3 page
+row "fail" was a skipped check (fixed). Data: forward check not running (manual chain, no day scored), release calendar ends
+2026-07-02 with no JPY/AUD/CAD, forecaster in sample before 2020-08-24, CME iv30 / VXN / NT8 partly stale.
+
+**His real lines.** 88 days in KV (`vol_reference_<date>`, 2026-06-11 to 11-30, GOLD/EURUSD/NQ; the index cap of 120 removed).
+His terminal's day is 00:00-24:00 GMT (5 Nov gold OHLC matched to ~0.2), ours 00:00-22:00 London; this moves the hit rates
+1-4 points only. Each line = his vol / sqrt(252) x a fixed multiplier (gold 1.61/1.94/0.78/1.27, EURUSD 1.52/1.86/0.68/1.14,
+NQ 1.57/1.95/0.73/1.28 for HL50/HL75/OC50/OC75: his published constants). His vol is copied best, one estimator x one scale
+scored on the unseen half, by GVZ x 1.03 (gold, 5.9% error), 10-day Parkinson x 1.10 (EURUSD, 8.8%, corr 0.84: so his vol
+*can* be rebuilt from price on EURUSD, against the 2026-07 note) and VXN x 0.82 (NQ, 13.1%, corr 0.84).
+Width vs our daily QLIKE lines: HL50 gold 1.45x, NQ 1.18x, EURUSD 1.14x. His lines are wide, not medians of real days:
+2018-06 to 2026-12 the day goes beyond his HL50 on 21% (gold), 36% (EURUSD), 39% (NQ) of days (ours 53 / 49 / 54), every year.
+
+**The replica** (`cog1_lines.py` -> `qlike_daily/cog/<I>.csv`, fit in `tables/cog1_lines.json`): line = k x estimator x his
+multiplier from 2018; p90 ours from theory (HL x 1.208, OC x 1.430). Against his 88 real days the median line error is 4-5%
+(gold), 7-8% (EURUSD), 9-10% (NQ); 1 day in 10 is 12-25% off. One recipe for every day (his real days are not pasted in).
+
+**U1 on his lines** (VTS_U1_LINES=cog; same code, same walk-forward, the audit's touch-minute issue applies to both sets alike):
+
+| | touches Close± / Proj H/L (ours) | Proj H/L through / rejected / neither | big move next hour, Close± / Open / Proj | which way, Proj |
+|---|---|---|---|---|
+| GOLD | 4,225 / 1,515 (8,894 / 4,255) | 39 / 16 / 46 (ours 32 / 20 / 47) | +11.4 / +6.7 / +13.0 (ours +10.8 / +7.1 / +13.2) | +0.6 [-1.5, 2.7] (ours +1.1) |
+| EURUSD | 6,867 / 2,987 (8,311 / 3,846) | 44 / 22 / 34 (ours 38 / 21 / 40) | +10.7 / +8.6 / +16.8 (ours +11.4 / +9.2 / +15.0) | +1.1 [0.0, 2.1] (ours +1.6) |
+| NQ | 5,755 / 2,712 (7,520 / 3,514) | 46 / 24 / 30 (ours 38 / 26 / 36) | +20.8 / +11.3 / +26.1 (ours +17.1 / +15.1 / +23.8) | +0.6 [-0.8, 1.9] (ours +0.2) |
+
+**What it says.** The vol layer reads the same on his lines as on ours: how big yes (same size of lift), which way no. His
+wider lines are touched less, and when one of his Proj H/L lines is touched the day carries on more often (through 39-46%):
+a day that has already filled his wider expected range tends to extend. The faint gold Proj H/L which-way lead from U1 is
+not there on his lines (EURUSD's stays at the edge, +1.1 [0.0, 2.1]). On the replay page as the line set "C.OG's own lines".
+Studies that do not use line positions (A1-A4, L1, S1 shared state, P2, D2, IV1) are unchanged by the line set.
+
+**B1 on his lines** (how touches end; gap events do not use lines and are the same as before). Touches at the 1σ barrier
+over 4 h: carry on / reverse / fizzle gold 31/28/6, EURUSD 32/29/6, NQ 31/31/6 against dummies 24-25 / 23-25 / 9-11, the same
+as on our lines; log-loss lift over the move-only model gold +0.18 [0.02, 0.35], EURUSD +0.17 [0.05, 0.28], NQ +0.50 [0.21, 0.81]
+(ours +0.16 / +0.27 / +0.56). Touch cells passing on at least 2 of these 3 markets: 1 on his lines (no release in the 30 min
+before, 4 h), 4 on ours. Same reading: his characteristics say whether a touch resolves, not which way. The audit's dummy
+mismatch (finding 6) applies to both.

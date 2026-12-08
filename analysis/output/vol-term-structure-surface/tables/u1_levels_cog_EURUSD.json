@@ -1,0 +1,99 @@
+{
+ "instrument": "EURUSD",
+ "lines": "C.OG replica (cog1_lines.py)",
+ "touches": 27212,
+ "by_level": {
+  "open": 12789,
+  "C-50": 3235,
+  "C+50": 3074,
+  "C-75": 1356,
+  "PL50": 1289,
+  "C+75": 1278,
+  "PH50": 1226,
+  "PL75": 683,
+  "PH75": 623,
+  "C-90": 550,
+  "C+90": 509,
+  "PL90": 331,
+  "PH90": 269
+ },
+ "which_way_4h": {
+  "close": {
+   "n": 6867,
+   "lift_pct": -0.01,
+   "ci": [
+    -0.85,
+    0.79
+   ],
+   "outcome_shares": {
+    "through": 31.9,
+    "rejected": 20.5,
+    "neither": 47.5
+   }
+  },
+  "open": {
+   "n": 8802,
+   "lift_pct": 0.23,
+   "ci": [
+    -0.7,
+    1.15
+   ],
+   "outcome_shares": {
+    "through": 14.0,
+    "rejected": 12.7,
+    "neither": 73.3
+   }
+  },
+  "proj": {
+   "n": 2987,
+   "lift_pct": 1.07,
+   "ci": [
+    0.01,
+    2.06
+   ],
+   "outcome_shares": {
+    "through": 44.4,
+    "rejected": 22.1,
+    "neither": 33.5
+   }
+  }
+ },
+ "big_move_1h": {
+  "close": {
+   "n": 6867,
+   "lift_pct": 10.73,
+   "ci": [
+    8.77,
+    12.75
+   ],
+   "outcome_shares": {
+    "no": 61.3,
+    "yes": 38.7
+   }
+  },
+  "open": {
+   "n": 8802,
+   "lift_pct": 8.6,
+   "ci": [
+    6.48,
+    10.66
+   ],
+   "outcome_shares": {
+    "no": 75.2,
+    "yes": 24.8
+   }
+  },
+  "proj": {
+   "n": 2987,
+   "lift_pct": 16.81,
+   "ci": [
+    13.83,
+    19.73
+   ],
+   "outcome_shares": {
+    "no": 47.6,
+    "yes": 52.4
+   }
+  }
+ }
+}
