@@ -22,7 +22,7 @@ import { oiStoreToLevels } from './oiConfluence.js';
 import { cmeBookContracts } from './hedgingBooks.js';
 import { hedgingScenario } from './hedgingScenario.js';
 
-export const VERSION = 'oi-replay-2';
+export const VERSION = 'oi-replay-3';
 export const WINDOW_SIG = 3.5;   // ±3.5 one-day σ around the capture spot: a little past the Profile's ±3σ, so a big day still has its lines
 const r8 = v => (Number.isFinite(v) ? +(+v).toPrecision(8) : null);
 const r3 = v => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
@@ -108,7 +108,7 @@ export function bookIdOf(tag) {
  * opts: { sym (the store key, 'EUR/USD' / 'NAS100_USD'), sigmaPct (that day's forecast one-day σ in %, or null), windowSig }
  * Returns { spot, dayMove, dayMoveSource, regime, strongBook, books, savedAtMs, lines } or { error }.
  */
-export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG, dteMin = null, dteMax = null } = {}) {
+export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDOW_SIG, dteMin = null, dteMax = null, wallSide = 'price' } = {}) {
   if (!cap?.rawOI) return { error: 'no OI ladder in the capture' };
   const entry = await buildOIEntry({
     pair: sym, rawOI: cap.rawOI, rawChg: cap.rawChg || '', rawVol: cap.rawVol || '', rawIV: cap.rawIV || '', rawIVTerm: cap.rawIVTerm || '',
@@ -145,7 +145,7 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
     if (bk && lo > 0) bk.contracts = bk.contracts.filter(c => c.T * 365 >= Math.max(0.25, lo) - 1e-9);
     if (bk?.contracts?.length) { const half = Math.min(0.08, Math.max(0.008, (windowSig + 0.1) * rm / inst.spot)); hedge = hedgingScenario(bk.contracts, { spot: bk.spot, lo: bk.spot * (1 - half), hi: bk.spot * (1 + half), n: 81, shifts: [-2, 0, 2, 4], optMult: 1, futMult: 1 }); }
   } catch { hedge = null; }
-  const prof = buildOiProfile(inst, { sym, hedge, dayMove, windowRm: windowSig, allBooks: true, ...legsOpt });
+  const prof = buildOiProfile(inst, { sym, hedge, dayMove, windowRm: windowSig, allBooks: true, wallSide: wallSide === 'book' ? 'book' : 'price', ...legsOpt });
   if (!prof) return { error: 'no profile could be built from the book' };
   const lines = [];
   for (const l of prof.levels) {
@@ -189,6 +189,7 @@ export async function replayOiDay(cap, { sym, sigmaPct = null, windowSig = WINDO
       settles: Object.fromEntries((hdr?.und || []).filter(u => u.settle > 0).map(u => [u.code, u.settle])) },
     spot: r8(prof.spot), dayMove: r8(rm), dayMoveSource: dmSrc ?? 'implied move to the primary expiry (no forecast or IV that day)', regime: prof.regime ?? null,
     strongBook: prof.book?.id ?? null, books: (prof.book?.buckets || []).map(b => ({ id: b.id, label: b.label, share: b.share })),
+    wallSide: wallSide === 'book' ? 'book' : 'price',
     savedAtMs: Number.isFinite(cap.savedAtMs) ? cap.savedAtMs : null, dteRange: ranged ? [Number.isFinite(dteMin) ? dteMin : null, Number.isFinite(dteMax) ? dteMax : null] : null,
     expiries: (oiBookLegs(inst)?.legs || []).map(l => l.dte).filter(Number.isFinite).sort((a, b) => a - b), lines,
   };

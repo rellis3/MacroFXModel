@@ -84,7 +84,11 @@ export function buildOiProfile(inst, opts = {}) {
   const CHG_TYPES = new Set(['call_wall', 'put_wall', 'gamma_peak', 'short_gamma_node', 'long_gamma_node', 'oi_volume', 'max_pain']);
   const levels = [];
   const add = (type, price, strength = 0.5, extra = {}) => { if (Number.isFinite(price) && Math.abs(price - spot) <= windowRm * rm) levels.push({ type, price, strength, ...extra }); };
-  const topSide = (arr, above) => lad.strikes.map((k, i) => ({ k, v: arr[i], i })).filter(x => (above ? x.k > spot : x.k < spot) && x.v > 0).sort((a, b) => b.v - a.v);
+  // WALL SIDE (opts.wallSide): 'price' (default, the live Profile) = call walls are the biggest call gamma ABOVE spot, put walls the biggest put gamma BELOW, so a strike
+  // heavy on both sides is named by where price is when the book is built; 'book' = the biggest call gamma and the biggest put gamma wherever they sit in the window
+  // (a strike can be both), so the name never changes with price. 'book' is the OI Replay's comparison switch; nothing live passes it.
+  const sideOK = (k, above) => opts.wallSide === 'book' || (above ? k > spot : k < spot);
+  const topSide = (arr, above) => lad.strikes.map((k, i) => ({ k, v: arr[i], i })).filter(x => sideOK(x.k, above) && x.v > 0).sort((a, b) => b.v - a.v);
   const distinct = (list, k = 2) => { const out = []; for (const x of list) if (out.every(o => Math.abs(o.k - x.k) > 0.12 * rm)) out.push(x); return out.slice(0, k); };
   const cmax = Math.max(...call, 1e-12), pmax = Math.max(...put, 1e-12);
   distinct(topSide(call, true), 2).forEach((x, i) => add('call_wall', x.k, x.v / cmax, { rank: i + 1 }));
@@ -126,7 +130,7 @@ export function buildOiProfile(inst, opts = {}) {
     for (const { b, c2, p2 } of sides) {
       if (!opts.allBooks && b.id !== nearest.id) continue;   // 'both': only the nearest-dated book is added
       const k2 = b.lad.strikes, net2 = c2.map((c, i) => c - p2[i]), isStrong = b.id === strong.id;
-      const top2 = (arr, above) => k2.map((k, i) => ({ k, v: arr[i] })).filter(x => (above ? x.k > spot : x.k < spot) && x.v > 0).sort((a, c) => c.v - a.v);
+      const top2 = (arr, above) => k2.map((k, i) => ({ k, v: arr[i] })).filter(x => sideOK(x.k, above) && x.v > 0).sort((a, c) => c.v - a.v);
       const found = [];
       // every distinct wall that is at least 10% of the biggest gamma in any book, up to 5 a side (the normal paste's top 2 are the strongest book's ranks 1-2)
       distinct(top2(c2, true), 5).forEach((x, i) => found.push(['call_wall', x.k, x.v / gMax, i + 1]));

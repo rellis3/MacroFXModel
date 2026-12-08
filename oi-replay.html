@@ -137,7 +137,7 @@ const CFG_KEY = 'oiReplay.cfg.v1';
 const DEF = { src: { profile: true, d0_1: true, d2_7: true, d8_45: true, d46p: false, walls: false },
   types: Object.fromEntries(Object.keys(TYPES).map(t => [t, !['exp_hi', 'exp_lo', 'hvl'].includes(t)])),
   minStrength: 0.1, touchOnly: false, labels: true, hilo: true, tf: 'M15', pair: 'XAU/USD', dteMin: null, dteMax: null,
-  source: 'oanda', capLine: true, pos: false, ghostStats: false, ghostDraw: false,
+  source: 'oanda', capLine: true, pos: false, ghostStats: false, ghostDraw: false, wallSide: 'price', wallCmp: false,
   regime: { on: false, flip: 'gamma', book: 'main', band: 0.25 },
   retest: { on: false, book: 'main', gamma: true, gex: true, stopFrac: 0.15, minRiskFrac: 0.05, tpR: 1.5 } };
 const cfg = (() => {
@@ -155,6 +155,7 @@ function renderCfg() {
     `<span class="chip ${cfg.src[s.id] ? 'on' : ''}" data-src="${s.id}"><i style="border-top-color:#cfd3dc;border-top-style:${s.dash.length ? (s.dash[0] > 3 ? 'dashed' : 'dotted') : 'solid'}"></i>${s.label}</span>`).join('')}</span>
     <span class="k">Min strength</span><input type="range" id="minS" min="0" max="1" step="0.05" value="${cfg.minStrength}"><span id="minSv" class="small">${cfg.minStrength.toFixed(2)}</span>
     <span class="chip ${cfg.labels ? 'on' : ''}" data-opt="labels">labels</span><span class="chip ${cfg.hilo ? 'on' : ''}" data-opt="hilo">day high/low</span><span class="chip ${cfg.capLine ? 'on' : ''}" data-opt="capLine">capture line</span>
+    <span class="k" title="How the OI Profile names a wall. By price side (the live Profile): call walls = biggest call gamma ABOVE the capture price, put walls = biggest put gamma BELOW it, so a strike heavy on both sides changes name as price crosses it. By calls/puts: the biggest call gamma and the biggest put gamma wherever they sit (a strike can be both). Rebuilds the lines.">Walls named by</span>${seg('wallSide', [['price', 'price side'], ['book', 'calls / puts']], cfg.wallSide)}
     <span class="small">strength = the line's gamma against the biggest in its book (Profile) or in any book (others); the export's lines have none and always pass</span>`;
   $('cfgType').innerHTML = `<span class="k">Lines</span><span class="grp">${Object.entries(TYPES).map(([t, [lab, col]]) =>
     `<span class="chip ${cfg.types[t] ? 'on' : ''}" data-type="${t}"><i style="border-top-color:${col}"></i>${lab}</span>`).join('')}</span>
@@ -172,6 +173,7 @@ function renderCfg() {
       <span class="small">TP</span>${numIn('retest.tpR', r.tpR, 0.25, 'target, × the entry-to-stop risk')}<span class="small">R</span></span>
     <span class="box"><span class="chip main ${cfg.ghostStats ? 'on' : ''}" data-opt="ghostStats" title="The shown lines against copies moved ±0.25 and ±0.5 of a day-move: do the real lines get touched and reacted to more than lines at random nearby prices?">Ghost lines</span>
       <span class="chip ${cfg.ghostDraw ? 'on' : ''}" data-opt="ghostDraw">draw them</span></span>
+    <span class="box"><span class="chip main ${cfg.wallCmp ? 'on' : ''}" data-opt="wallCmp" title="The Profile's call and put walls built both ways on the same days (by price side, as live, and by calls/puts): how often each set is touched from the capture on, how often it reacts, and the same for copies moved ±0.25 / ±0.5 day-move. A wall naming that matters reacts more than its ghosts.">Wall naming compare</span></span>
     <span class="box"><span class="chip main ${cfg.pos ? 'on' : ''}" data-opt="pos" title="Per strike, the OI change at the prior settlement (rawChg), over the same DTE range: calls right in red, puts in green; hollow = OI fell">Yesterday's positioning</span></span>`;
   $('touchOnly').classList.toggle('on', !!cfg.touchOnly);
   $('srcSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === cfg.source));
@@ -186,12 +188,14 @@ function changed(what) {
 }
 function onCfgClick(e) {
   const sb = e.target.closest('[data-seg] button');
+  if (sb && sb.parentElement.dataset.seg === 'wallSide') { cfg.wallSide = sb.dataset.v; saveCfg(); renderCfg(); if (_meta) reloadOi(); return; }
   if (sb) { setPath(sb.parentElement.dataset.seg, sb.dataset.v); changed(sb.parentElement.dataset.seg.startsWith('retest') ? 'retest' : 'an'); return; }
   const c = e.target.closest('.chip'); if (!c) return;
   if (c.dataset.src) cfg.src[c.dataset.src] = !cfg.src[c.dataset.src];
   else if (c.dataset.type) cfg.types[c.dataset.type] = !cfg.types[c.dataset.type];
   else if (c.dataset.opt) setPath(c.dataset.opt, !getPath(c.dataset.opt));
   else if (c.dataset.all) for (const t of Object.keys(TYPES)) cfg.types[t] = c.dataset.all === '1';
+  if (c.dataset.opt === 'wallCmp' && cfg.wallCmp && _meta) { saveCfg(); renderCfg(); loadAltWalls().then(() => { analyse(); scheduleDraw(); }); return; }
   changed(c.dataset.opt?.startsWith('retest') ? 'retest' : 'an');
 }
 for (const id of ['cfgSrc', 'cfgType', 'cfgAn']) $(id).addEventListener('click', onCfgClick);
@@ -327,7 +331,7 @@ function wallSec(ms) {   // a real UTC instant -> London wall clock seconds (the
   const p = Object.fromEntries(_ldn.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
   return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`) / 1000;
 }
-async function fetchOi(pair, from, to) {
+async function fetchOi(pair, from, to, wallSide = cfg.wallSide) {
   // in chunks of ~14 days so a long range shows progress and no single request runs long
   const out = { days: {}, errors: {} };
   let a = from;
@@ -335,7 +339,7 @@ async function fetchOi(pair, from, to) {
     const b = new Date(Math.min(Date.parse(to), Date.parse(a) + 13 * 864e5)).toISOString().slice(0, 10);
     setStatus(`rebuilding OI lines ${a} → ${b}…`);
     const dq = (cfg.dteMin != null ? `&dteMin=${cfg.dteMin}` : '') + (cfg.dteMax != null ? `&dteMax=${cfg.dteMax}` : '');
-    const j = await (await fetch(`/api/oi-replay?pair=${encodeURIComponent(pair)}&from=${a}&to=${b}${dq}`)).json();
+    const j = await (await fetch(`/api/oi-replay?pair=${encodeURIComponent(pair)}&from=${a}&to=${b}${dq}${wallSide === 'book' ? '&walls=book' : ''}`)).json();
     if (!j.ok) throw new Error(j.error || 'OI replay failed');
     Object.assign(out.days, j.days || {}); Object.assign(out.errors, j.errors || {});
     a = new Date(Date.parse(b) + 864e5).toISOString().slice(0, 10);
@@ -363,7 +367,7 @@ async function loadReplay() {
     const [cr, oi] = await Promise.all([fetchCandles(pair, from, to, gran, source), fetchOi(pair, from, to)]);
     const vals = cr.values.filter(c => inRange(c, from, to));
     if (cr.error || !vals.length) { setStatus(cr.error || 'no candles for that range'); return; }
-    _candles = vals; _oi = oi; _rbars = null;
+    _candles = vals; _oi = oi; _rbars = null; _oiAlt = null;
     const anyFut = Object.values(oi.days).find(d => d.futures);
     _meta = { pair, gran, from, to, source, root: cr.root || _list?.futRoots?.[pair] || null, inverted: !!anyFut?.futures?.inverted };
     buildDays(vals, oi.days);
@@ -372,11 +376,21 @@ async function loadReplay() {
     chart.timeScale().fitContent(); sizeOverlay();
     setMeta(oi);
     if (cfg.retest.on) await loadRetestBars();
+    if (cfg.wallCmp) await loadAltWalls();
     analyse(); updateStatus(); scheduleDraw();
   } catch (e) { setStatus('error: ' + e.message); }
   finally { $('go').disabled = false; }
 }
-let _candles = null, _oi = null, _rbars = null;
+let _candles = null, _oi = null, _rbars = null, _oiAlt = null;
+// Wall naming compare: the same days built with the OTHER wall naming (the shown lines are cfg.wallSide's), fetched once per market/range/DTE
+async function loadAltWalls() {
+  if (!_meta) return;
+  const other = cfg.wallSide === 'book' ? 'price' : 'book', key = `${_meta.pair}|${_meta.from}|${_meta.to}|${cfg.dteMin}|${cfg.dteMax}|${other}`;
+  if (_oiAlt?.key === key) return;
+  try { const oi = await fetchOi(_meta.pair, _meta.from, _meta.to, other); _oiAlt = { key, mode: other, days: oi.days }; }
+  catch (e) { _oiAlt = { key, mode: other, days: {}, error: e.message }; }
+  updateStatus();
+}
 function setMeta(oi) {
   _meta.sessions = days.length; _meta.withOi = days.filter(d => d.oi).length;
   _meta.missing = days.filter(d => !d.oi && !isWeekend(d.date)).map(d => d.date.slice(5)).join(', ');
@@ -387,7 +401,7 @@ function setMeta(oi) {
 async function reloadOi() {
   if (!_meta || !_candles) return;
   $('go').disabled = true;
-  try { const oi = await fetchOi(_meta.pair, _meta.from, _meta.to); _oi = oi; buildDays(_candles, oi.days); if (_rbars) attachRetestBars(); setMeta(oi); analyse(); updateStatus(); scheduleDraw(); }
+  try { const oi = await fetchOi(_meta.pair, _meta.from, _meta.to); _oi = oi; buildDays(_candles, oi.days); if (_rbars) attachRetestBars(); setMeta(oi); if (cfg.wallCmp) await loadAltWalls(); analyse(); updateStatus(); scheduleDraw(); }
   catch (e) { setStatus('error: ' + e.message); }
   finally { $('go').disabled = false; }
 }
@@ -448,14 +462,15 @@ function buildDays(values, oiDays) {
       P = p => f.spotFut + slope * (p - oi.spot) + spread;
     }
     const dm = oi ? Math.abs(slope) * oi.dayMove : null;
-    const lines = (oi?.lines || []).map(l => {
+    const toChart = l => {
       const cp = fut && oi.futures ? (Number.isFinite(l.fut) ? l.fut + spread : P(l.price)) : l.price;
       const hit = live.find(b => b[3] <= cp && b[2] >= cp);
       return { ...l, cp, touchT: hit ? hit[0] : null };
-    });
+    };
+    const lines = (oi?.lines || []).map(toChart);
     const open = live[0]?.[1] ?? null, close = live.at(-1)?.[4] ?? null;
     const hi = live.length ? Math.max(...live.map(b => b[2])) : null, lo = live.length ? Math.min(...live.map(b => b[3])) : null;
-    return { ...d, live, oi, carried, P, slope, dm, code, spreadNote, lines, open, close, high: hi ?? -Infinity, low: lo ?? Infinity };
+    return { ...d, live, oi, oiKey: carried || d.date, toChart: oi ? toChart : null, carried, P, slope, dm, code, spreadNote, lines, open, close, high: hi ?? -Infinity, low: lo ?? Infinity };
   });
   barTimes.sort((a, b) => a - b);
 }
@@ -503,6 +518,30 @@ function analyse() {
       }
     }
     _stats.ghost = acc;
+  }
+  // wall naming compare: the Profile's call/put walls (sources, strength as chosen; line-type chips ignored) built both ways, the same days
+  if (cfg.wallCmp && _oiAlt) {
+    const isWall = l => (l.type === 'call_wall' || l.type === 'put_wall') && (l.src === 'profile' || l.src === 'book') && cfg.src[srcOf(l)] && (l.strength == null || l.strength >= cfg.minStrength - 1e-9);
+    const blank = () => ({ n: 0, t: 0, r: 0, gn: 0, gt: 0, gr: 0, only: 0, call: { n: 0, t: 0, r: 0 }, put: { n: 0, t: 0, r: 0 } });
+    const res = { [cfg.wallSide]: blank(), [_oiAlt.mode]: blank() };
+    for (const d of days) {
+      if (!d.oi || !(d.dm > 0) || !d.toChart) continue;
+      const alt = _oiAlt.days[d.oiKey]; if (!alt) continue;
+      const sets = { [cfg.wallSide]: d.lines.filter(isWall), [_oiAlt.mode]: (alt.lines || []).filter(isWall).map(d.toChart) };
+      const keyOf = l => `${l.type}|${l.cp.toPrecision(7)}`;
+      for (const [m, ls] of Object.entries(sets)) {
+        const otherKeys = new Set(sets[m === cfg.wallSide ? _oiAlt.mode : cfg.wallSide].map(keyOf)), a = res[m];
+        const seen = new Set();
+        for (const l of ls) {
+          const k = keyOf(l); if (seen.has(k)) continue; seen.add(k);   // the same wall from two books counts once
+          const r = reaction(d, l.cp), side = a[l.type === 'call_wall' ? 'call' : 'put'];
+          a.n++; side.n++; if (!otherKeys.has(k)) a.only++;
+          if (r.touched) { a.t++; side.t++; if (r.reacted) { a.r++; side.r++; } }
+          for (const o of GHOST_OFFS) { const g = reaction(d, l.cp + o * d.dm); a.gn++; if (g.touched) { a.gt++; if (g.reacted) a.gr++; } }
+        }
+      }
+    }
+    _stats.wallCmp = res;
   }
   // flip retest, the bot's state machine (oi_bot/engine.py OISession.observe + retest_spec) on the 1m bars
   _trades = [];
@@ -584,6 +623,18 @@ function renderStats() {
     const g = _stats.ghost, real = g[0];
     const gh = GHOST_OFFS.map(o => `${o > 0 ? '+' : ''}${o}: touched ${pct(g[o].t, g[o].n)}, reacted ${pct(g[o].r, g[o].t)}`).join(' · ');
     out.push(`<span class="small">Shown lines vs ghosts (reacted = ${REACT_DM} dm back the way price came before ${REACT_DM} dm through, from the first touch):</span> <b>real</b> ${real.n} lines, touched ${pct(real.t, real.n)}, reacted ${pct(real.r, real.t)} &nbsp;│&nbsp; ghosts ${gh}`);
+  }
+  if (cfg.wallCmp) {
+    if (!_oiAlt) out.push('<span class="small">Wall naming compare: loading the other build…</span>');
+    else if (_oiAlt.error) out.push(`<span class="small">Wall naming compare: ${_oiAlt.error}</span>`);
+    else if (_stats?.wallCmp) {
+      const name = { price: 'by price side (live)', book: 'by calls / puts' };
+      const row = m => { const a = _stats.wallCmp[m]; if (!a?.n) return `<b>${name[m]}</b> no walls`;
+        const edge = a.t && a.gt ? Math.round((a.r / a.t - a.gr / a.gt) * 100) : null;
+        return `<b>${name[m]}</b> ${a.n} walls (${a.only} not in the other) · touched ${pct(a.t, a.n)} · reacted ${pct(a.r, a.t)} vs ghosts ${pct(a.gr, a.gt)}` +
+          `${edge != null ? ` <b class="${edge >= 0 ? 'pos' : 'neg'}">${edge >= 0 ? '+' : ''}${edge} pts</b>` : ''} <span class="small">(call ${a.call.n}: ${pct(a.call.r, a.call.t)} · put ${a.put.n}: ${pct(a.put.r, a.put.t)})</span>`; };
+      out.push(`<span class="small">Wall naming compare (Profile + book walls, same days; reacted = ${REACT_DM} dm back the way price came before ${REACT_DM} dm through; ghosts = the same walls moved ±0.25/±0.5 dm):</span> ${row('price')} &nbsp;│&nbsp; ${row('book')}`);
+    }
   }
   if (cfg.retest.on) {
     if (!_rbars) out.push('<span class="small">Flip retest: loading bars…</span>');

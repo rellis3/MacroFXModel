@@ -82,4 +82,13 @@ assert.deepEqual(monthsBetween(Date.parse('2026-11-30T22:00:00Z'), Date.parse('2
   assert.equal(v[2].code, 'NQH7');
   assert.equal(aggregate([{ ...row(0, 1), t: Date.parse('2026-07-01T06:00:00Z') }], { fromMs: 0, toMs: 9e15, gran: 'M15' })[0].datetime, '2026-07-01 07:00:00', 'summer: London = UTC+1');
 }
+{ // wall naming: the default is the live rule (calls above the capture spot, puts below); 'book' names by the biggest call / put gamma on either side
+  const W = x => x.lines.filter(l => l.src !== 'walls' && /_wall$/.test(l.type));
+  assert.equal(r.wallSide, 'price');
+  assert.ok(W(r).every(l => (l.type === 'call_wall' ? l.price > r.spot : l.price < r.spot)), 'price side: call walls above spot, put walls below');
+  const rb = await quiet(() => replayOiDay(fx.cap, { sym: fx.sym, sigmaPct, wallSide: 'book' }));
+  assert.equal(rb.wallSide, 'book'); assert.ok(W(rb).length > 0);
+  assert.ok(W(rb).some(l => (l.type === 'call_wall' ? l.price <= rb.spot : l.price >= rb.spot)), 'calls/puts: some wall sits on the other side of spot');
+  assert.deepEqual(rb.lines.filter(l => !/_wall$/.test(l.type) && l.src === 'walls').map(l => l.price), r.lines.filter(l => !/_wall$/.test(l.type) && l.src === 'walls').map(l => l.price), 'only the Profile walls change');
+}
 console.log(`oiReplay: ok (${r.lines.length} lines: ${[...srcs].join(', ')})`);

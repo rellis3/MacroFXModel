@@ -46544,7 +46544,7 @@ app.get('/api/expiry-track', async (req, res) => {
 // OI Replay (oi-replay.html; js/oiReplay.js): every scraped OI line for one market, per archived capture day, for replaying on candles like the
 // Forecast Replay. Each day's oi_raw capture (core door js/core/oi.js readRawDay: KV, then R2) goes through the live build unchanged (buildOIEntry ->
 // hedging map -> buildOiProfile allBooks, plus the OI WALLS export's lines), the one-day move from that day's vol forecast (core door _coreVfDay).
-// GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · &dteMin=&dteMax= (the book from those expiries only)
+// GET /api/oi-replay?pair=XAU/USD&from=YYYY-MM-DD&to=YYYY-MM-DD (≤ 62 days; default: gold, the latest capture) · &dteMin=&dteMax= (the book from those expiries only) · &walls=book (walls by the biggest call/put gamma, either side of price)
 // · ?list=1: the markets and capture dates. Commodities read oi_raw_cmdty_<day> (server archive from 2026-12-07, backfilled from 2026-10-02).
 // A day's answer is cached by (pair, date); the last two capture days are re-built after 30 min (the IV boxes can land after the ladder).
 const _oiReplayCache = new Map(), _oiReplayPairDays = new Map();
@@ -46580,16 +46580,17 @@ app.get('/api/oi-replay', async (req, res) => {
     const fk = _forecastKeyForPair(pair);
     const dteN = v => (v === undefined || v === '' ? null : Number.isFinite(+v) && +v >= 0 ? +v : null);   // ?dteMin=&dteMax=: rebuild the book from those expiries only
     const dteMin = dteN(req.query.dteMin), dteMax = dteN(req.query.dteMax);
+    const wallSide = String(req.query.walls || '') === 'book' ? 'book' : 'price';   // ?walls=book: walls named by the biggest call / put gamma wherever they sit, not by the side of price
     const days = {}, errors = {};
     for (const d of want) {
-      const ck = `${pair}|${d}|${dteMin ?? ''}|${dteMax ?? ''}`, hit = _oiReplayCache.get(ck);
+      const ck = `${pair}|${d}|${dteMin ?? ''}|${dteMax ?? ''}|${wallSide}`, hit = _oiReplayCache.get(ck);
       if (hit && (!recent.has(d) || Date.now() - hit.ts < 30 * 60_000)) { days[d] = hit.v; continue; }
       const all = await readRawDay(kv, d, { getR2JSON: _archive.enabled ? _r2GetJSON : null, cmdty: !!_OI_SPEC[pair] });
       const cap = all?.[pair];
       if (!cap?.rawOI) { errors[d] = 'no capture for this market'; continue; }
       let sigmaPct = null;
       if (fk) try { const vf = await _coreVfDay(kv, d, { kvSafe: true, jsonSafe: true }); sigmaPct = vf?.instruments?.[fk]?.ladder?.sigma_daily_pct ?? null; } catch { sigmaPct = null; }
-      const v = await replayOiDay(cap, { sym: pair, sigmaPct, dteMin, dteMax });
+      const v = await replayOiDay(cap, { sym: pair, sigmaPct, dteMin, dteMax, wallSide });
       if (v.error) { errors[d] = v.error; continue; }
       days[d] = v;
       _oiReplayCache.set(ck, { v, ts: Date.now() }); capMap(_oiReplayCache, 400);
