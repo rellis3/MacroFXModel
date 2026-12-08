@@ -18,22 +18,22 @@ export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash
 // The people and each show's line-up (owner 2026-12-08: "each podcast show will have different people"). ONE place: the player shows it, and the script writer reads
 // SHOWS[part].hosts for who speaks. An episode's own hosts (the voices actually heard, sent on upload) win over the show's line-up.
 export const PEOPLE = {
-  Sophie: { role: 'Host', bio: 'Runs the conversation and asks the questions a newcomer would, so every hard idea gets explained in plain words.' },
-  Tom: { role: 'Quant', bio: 'Brings the numbers: measured from the data, with the sample size and the period, never a guess.' },
-  Hannah: { role: 'Macro', bio: "Central banks, rates, the dollar and the history behind today's market." },
-  Graham: { role: 'Sceptic', bio: 'Grades every claim out of ten. Every fact has to earn its place and link back to trading.' },
+  Sophie: { role: 'Host', bio: 'Steers the conversation and asks the question a newcomer would, so every hard idea is explained in plain words before the show moves on.' },
+  Tom: { role: 'Quant and mathematician', bio: 'Measures things in the data and always gives the sample size, the period and how sure we can be. Explains the maths (volatility, correlation, the options Greeks) without the jargon.' },
+  Hannah: { role: 'Macro strategist', bio: "Central banks, interest rates, bonds and the dollar, and the history that explains today's market." },
+  Graham: { role: 'Sceptic and risk manager', bio: 'Asks "how do you know?" and grades every claim out of ten. Every fact has to earn its place by linking back to trading.' },
 };
 export const SHOWS = {
-  'podcast-weekly': { line: 'The week in markets: what moved, why, and what the numbers say about it.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
-  'podcast-flash': { line: 'A short take soon after a big release or central bank decision: what came out, what was expected, and how markets reacted.', hosts: ['Sophie', 'Hannah', 'Tom'] },
-  'podcast-profile': { line: 'One market at a time: its history, what drives it, where it trades, and measured facts from our own data.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
-  'podcast-howitworks': { line: 'One market mechanism explained from the ground up, such as options gamma, delta hedging or a futures roll.', hosts: ['Sophie', 'Tom'] },
-  'podcast-teardown': { line: 'One research paper taken apart: what it claims, how it was tested, and whether it holds up.', hosts: ['Sophie', 'Tom', 'Graham'] },
-  'podcast-lesson': { line: 'The audio companion to a Theory Lab lesson: the same idea, talked through.', hosts: ['Sophie', 'Tom'] },
+  'podcast-weekly': { line: 'The week in markets: what moved, why, and what the numbers say about it.', for: 'Anyone who follows or trades markets and wants the week explained.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
+  'podcast-flash': { line: 'A short take soon after a big release or central bank decision: what came out, what was expected, and how markets reacted.', for: 'Traders who missed the release and want the facts in five minutes.', hosts: ['Sophie', 'Hannah', 'Tom'] },
+  'podcast-profile': { line: 'One market at a time: its history, what drives it, where it trades, and measured facts from our own data.', for: 'Traders and quants who want to know one market properly.', hosts: ['Sophie', 'Tom', 'Hannah', 'Graham'] },
+  'podcast-howitworks': { line: 'One market mechanism explained from the ground up, such as options gamma, delta hedging or a futures roll.', for: 'Anyone learning: no maths needed to follow it.', hosts: ['Sophie', 'Tom'] },
+  'podcast-teardown': { line: 'One research paper taken apart: what it claims, how it was tested, and whether it holds up.', for: 'Quants and curious traders who want to judge research for themselves.', hosts: ['Sophie', 'Tom', 'Graham'] },
+  'podcast-lesson': { line: 'The audio companion to a Theory Lab lesson: the same idea, talked through.', for: 'People working through the Theory Lab lessons.', hosts: ['Sophie', 'Tom'] },
   'podcast-daily': { line: 'The day in markets (retired 6 Dec 2026). Two narrator voices.', hosts: [] },
 };
 /** The public show list for the player: label, one line, and the line-up with roles. */
-export const publicShows = () => PUBLIC_PARTS.filter(p => SHOWS[p]).map(p => ({ part: p, label: PART_LABEL[p], line: SHOWS[p].line,
+export const publicShows = () => PUBLIC_PARTS.filter(p => SHOWS[p]).map(p => ({ part: p, label: PART_LABEL[p], line: SHOWS[p].line, ...(SHOWS[p].for ? { for: SHOWS[p].for } : {}),
   hosts: SHOWS[p].hosts.filter(n => PEOPLE[n]).map(n => ({ name: n, role: PEOPLE[n].role, bio: PEOPLE[n].bio })) }));
 export const PODCAST_HIDDEN_KEY = 'helix/podcast/hidden.json';
 export const MEDIA_HIDDEN_KEY = 'helix/media/hidden.json';
@@ -47,6 +47,16 @@ const LIST_TTL = 60_000, MP3_TTL = 10 * 60_000, MP3_SLOTS = 4, MP3_BYTES = 48 * 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const plain = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const hostsOf = v => { const a = (Array.isArray(v) ? v : []).map(x => plain(x, 24)).filter(Boolean).slice(0, 6); return a.length ? a : null; };
+/** Who is on an episode, with role and one line each: the episode's own cast (guests, research-lab agents) as sent, else its host names filled in from PEOPLE. */
+const castOf = e => {
+  const own = Array.isArray(e.cast) ? e.cast.filter(x => x && plain(x.name, 24)).slice(0, 8).map(x => {
+    const n = plain(x.name, 24), p = PEOPLE[n];
+    return { name: n, role: plain(x.role, 40) || p?.role || '', bio: plain(x.bio, 240) || p?.bio || '' };
+  }) : [];
+  if (own.length) return own;
+  const h = (hostsOf(e.hosts) ?? []).filter(n => PEOPLE[n]).map(n => ({ name: n, role: PEOPLE[n].role, bio: PEOPLE[n].bio }));
+  return h.length ? h : null;
+};
 const secsOf = v => { const s = Number(v); return Number.isFinite(s) && s > 0 && s < 4 * 3600 ? Math.round(s) : null; };
 
 /** Ids from a hidden list as stored ({ ids } or a bare array): any episode-shaped id (a media id 'pod-<id>' also hides <id>). */
@@ -66,13 +76,14 @@ export function publicEpisodes(episodes, hidden = new Set()) {
         .map(c => ({ title: plain(c.title, 80), start: Math.round(+c.start * 10) / 10 })) : [];
       return { id: e.id, title: plain(e.title, 120) || `${SHOW_TITLE} · ${PART_LABEL[e.part]}`, part: e.part, label: PART_LABEL[e.part], seconds: secsOf(e.seconds), at: new Date(Date.parse(e.at)).toISOString(),
         ...(+e.bytes > 0 ? { bytes: +e.bytes } : {}), ...(chapters.length ? { chapters } : {}),
-        ...(plain(e.desc, 600) ? { desc: plain(e.desc, 600) } : {}), ...(hostsOf(e.hosts) ? { hosts: hostsOf(e.hosts) } : {}) };
+        ...(plain(e.desc, 600) ? { desc: plain(e.desc, 600) } : {}), ...(hostsOf(e.hosts) ? { hosts: hostsOf(e.hosts) } : {}),
+        ...(castOf(e) ? { cast: castOf(e) } : {}), ...(plain(e.audience, 200) ? { audience: plain(e.audience, 200) } : {}) };
     })
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 120);
 }
 
 const hms = s => { const t = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-const itemText = e => `${e.desc ? `${e.desc} ` : `${PART_LABEL[e.part]}: written for the ear, on what happened in markets and why. `}${e.hosts ? `With ${e.hosts.join(', ')}. ` : ''}Description and education only. Not a forecast, not advice, not a trade.`;
+const itemText = e => `${e.desc ? `${e.desc} ` : `${PART_LABEL[e.part]}: written for the ear, on what happened in markets and why. `}${e.cast ? `With ${e.cast.map(c => (c.role ? `${c.name} (${c.role.toLowerCase()})` : c.name)).join(', ')}. ` : e.hosts ? `With ${e.hosts.join(', ')}. ` : ''}${e.audience ? `For: ${e.audience} ` : ''}Description and education only. Not a forecast, not advice, not a trade.`;
 
 /** The PUBLIC RSS feed. site = the standalone site's origin (enclosures at <site>/api/podcast/<id>.mp3, the page at <site>/podcast). Shared with a small group of
  * friends, not for discovery: itunes:block keeps it out of every directory (subscribing by pasting the URL still works). */

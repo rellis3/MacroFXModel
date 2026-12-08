@@ -56,6 +56,14 @@ button { font: inherit; color: inherit; }
 .friends { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
 .ep-desc { margin: 6px 0 0; color: var(--ink-2); line-height: 1.5; }
 .ep-hosts { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
+.ep-who { margin: 8px 0 0; }
+.ep-who summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.ep-who summary b { color: var(--accent); font-weight: 500; margin-left: 6px; white-space: nowrap; }
+.ep-cast { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ep-cast li { font-size: .9rem; color: var(--ink-2); line-height: 1.45; }
+.ep-cast strong { color: var(--ink); }
+.ep-cast .role { color: var(--accent); }
+.ep-for { margin: 8px 0 0; color: var(--ink-3); font-size: .88rem; }
 .ep-sub { display: block; margin-top: 3px; color: var(--ink-3); font-size: .86rem; font-weight: 400; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hosts { margin-top: 28px; }
 .hosts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
@@ -191,7 +199,8 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
       <div class="eyebrow"><span class="badge" id="ep-badge" hidden></span><span id="ep-date"></span></div>
       <h2 class="ep-title" id="ep-title">Loading the latest episode…</h2>
       <p class="ep-desc" id="ep-desc" hidden></p>
-      <p class="ep-hosts" id="ep-hosts" hidden></p>
+      <details class="ep-who" id="ep-who" hidden><summary class="ep-hosts" id="ep-hosts"></summary><ul class="ep-cast" id="ep-cast" aria-label="Who is on this episode"></ul></details>
+      <p class="ep-for" id="ep-for" hidden></p>
       <p class="show-line" id="show-line" hidden></p>
       <p class="now" id="now" aria-live="polite"></p>
 
@@ -253,7 +262,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     <section class="hosts" aria-labelledby="hosts-h">
       <h2 class="list-h" id="hosts-h">The shows and who is on them</h2>
       <ul id="shows"></ul>
-      <p class="note">The hosts are synthetic voices (AI), built from speech recorded with the speakers' consent. Episodes before 8 Dec 2026 use two narrator voices.</p>
+      <p class="note">The hosts are AI characters with synthetic voices, built from speech recorded with the speakers' consent. Some episodes bring in guests, such as agents from the research lab; each episode lists who is on it and who they are. Episodes before 8 Dec 2026 use two narrator voices.</p>
     </section>
   </main>
 
@@ -332,8 +341,14 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     $('ep-title').textContent = ep.title;
     const dsc = $('ep-desc'); dsc.textContent = ep.desc || ''; dsc.hidden = !ep.desc;
     const sh0 = shows.find(s => s.part === ep.part);
-    const roleOf = n => sh0?.hosts.find(h => h.name === n)?.role;
-    const hs = $('ep-hosts'); hs.textContent = ep.hosts?.length ? `With ${ep.hosts.map(n => (roleOf(n) ? `${n} (${roleOf(n).toLowerCase()})` : n)).join(', ')}` : ''; hs.hidden = !ep.hosts?.length;
+    // who is on this episode, with who they are: the episode's own cast (guests, research-lab agents) or its hosts; older episodes name no one
+    const cast = ep.cast?.length ? ep.cast : (ep.hosts || []).map(n => sh0?.hosts.find(h => h.name === n) || { name: n });
+    const cl = $('ep-cast'); cl.textContent = '';
+    for (const c of cast) cl.append(el('li', {}, [el('strong', { text: c.name }), c.role ? el('span', { class: 'role', text: `, ${c.role.toLowerCase()}` }) : null, c.bio ? document.createTextNode(`: ${c.bio}`) : null]));
+    const names = cast.map(c => c.name), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
+    const hs = $('ep-hosts'); hs.textContent = cast.length ? `On this episode: ${list}` : ''; if (cast.length) hs.append(el('b', { text: 'Who they are' }));
+    $('ep-who').hidden = !cast.length; $('ep-who').open = false;
+    const fo = $('ep-for'), aud = ep.audience || sh0?.for; fo.textContent = aud ? `Who it is for: ${aud}` : ''; fo.hidden = !aud;
     const sl = $('show-line'); sl.textContent = sh0 ? `${sh0.label}: ${sh0.line}` : ''; sl.hidden = !sh0;
     const b = $('ep-badge'); b.hidden = false; b.textContent = ep.label || 'Episode'; b.dataset.part = ep.part;
     $('ep-date').textContent = [fmtDay.format(new Date(ep.at)), mins(ep.seconds)].filter(Boolean).join(' · ');
@@ -537,7 +552,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     const ul = $('shows'); ul.textContent = '';
     for (const s of shows.filter(x => x.hosts.length)) {
       const who = el('p', { class: 'who', text: s.hosts.map(h => `${h.name} (${h.role.toLowerCase()})`).join(' · ') });
-      ul.append(el('li', {}, [el('span', { class: 'badge', 'data-part': s.part, text: s.label }), el('p', { text: s.line }), who]));
+      ul.append(el('li', {}, [el('span', { class: 'badge', 'data-part': s.part, text: s.label }), el('p', { text: s.line }), s.for ? el('p', { class: 'who', text: `For: ${s.for}` }) : null, who]));
     }
     const people = new Map(); for (const s of shows) for (const h of s.hosts) people.set(h.name, h);
     for (const h of people.values()) ul.append(el('li', {}, [el('strong', { text: h.name }), el('em', { text: h.role }), el('p', { text: h.bio })]));

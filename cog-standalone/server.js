@@ -249,8 +249,8 @@ const EP_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
 /** Each show's line and line-up (2026-12-08), plain strings only. */
 function cleanShows(j) {
   const s = (v, n) => String(v || '').slice(0, n);
-  return (Array.isArray(j && j.shows) ? j.shows : []).slice(0, 20).filter(x => x && x.part).map(x => ({ part: s(x.part, 24), label: s(x.label, 40), line: s(x.line, 300),
-    hosts: (Array.isArray(x.hosts) ? x.hosts : []).slice(0, 6).map(h => ({ name: s(h && h.name, 24), role: s(h && h.role, 24), bio: s(h && h.bio, 200) })) }));
+  return (Array.isArray(j && j.shows) ? j.shows : []).slice(0, 20).filter(x => x && x.part).map(x => ({ part: s(x.part, 24), label: s(x.label, 40), line: s(x.line, 300), for: s(x.for, 200),
+    hosts: (Array.isArray(x.hosts) ? x.hosts : []).slice(0, 6).map(h => ({ name: s(h && h.name, 24), role: s(h && h.role, 40), bio: s(h && h.bio, 240) })) }));
 }
 function cleanEpisodes(j) {
   const rows = Array.isArray(j && j.episodes) ? j.episodes : [];
@@ -260,6 +260,8 @@ function cleanEpisodes(j) {
     ...(Array.isArray(e.chapters) ? { chapters: e.chapters.slice(0, 60).filter(c => c && Number.isFinite(+c.start)).map(c => ({ title: String(c.title || '').slice(0, 80), start: +c.start })) } : {}),
     ...(e.desc ? { desc: String(e.desc).slice(0, 600) } : {}),                                     // the episode description and its hosts (2026-12-08)
     ...(Array.isArray(e.hosts) && e.hosts.length ? { hosts: e.hosts.slice(0, 6).map(h => String(h).slice(0, 24)) } : {}),
+    ...(Array.isArray(e.cast) && e.cast.length ? { cast: e.cast.slice(0, 8).map(c => ({ name: String((c && c.name) || '').slice(0, 24), role: String((c && c.role) || '').slice(0, 40), bio: String((c && c.bio) || '').slice(0, 240) })) } : {}),
+    ...(e.audience ? { audience: String(e.audience).slice(0, 200) } : {}),
   }));
 }
 app.get('/api/podcast/episodes', async (_req, res) => {

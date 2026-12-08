@@ -168,6 +168,13 @@ export function readHosts(v) {
   const a = (Array.isArray(v) ? v : String(v ?? '').split(',')).map(x => plain(x, 24)).filter(x => /^[A-Za-z][A-Za-z '\-]*$/.test(x));
   return a.length ? [...new Set(a)].slice(0, 6) : null;
 }
+/** An episode's cast from JSON [{ name, role, bio }]: at most 8 people; name 24, role 40, bio 240 characters, plain text; null when none. */
+export function readCast(v) {
+  let a = v; if (typeof a === 'string') { try { a = JSON.parse(a); } catch { return null; } }
+  if (!Array.isArray(a)) return null;
+  const out = a.filter(x => x && typeof x === 'object').map(x => ({ name: plain(x.name, 24), role: plain(x.role, 40), bio: plain(x.bio, 240) })).filter(x => x.name).slice(0, 8);
+  return out.length ? out : null;
+}
 export function validateEpisode(q, bytes) {
   const id = String(q?.id ?? '').trim(); if (!EP_ID.test(id)) return { ok: false, error: 'id must be 6-64 letters, digits, - or _' };
   const part = String(q?.part ?? '').trim().toLowerCase(); if (!PARTS[part] || part === 'short' || part === 'podcast') return { ok: false, error: 'unknown part' };
@@ -177,7 +184,10 @@ export function validateEpisode(q, bytes) {
   const chapters = readChapters(q?.chapters);
   const desc = plain(q?.desc, 600);                                   // optional: a short episode description for the player and the feed (2026-12-08)
   const hosts = readHosts(q?.hosts);                                  // optional: the voices on the episode, e.g. 'Sophie,Tom,Hannah,Graham'
-  return { ok: true, ep: { id, part, title, seconds, bytes, ...(chapters ? { chapters } : {}), ...(desc ? { desc } : {}), ...(hosts ? { hosts } : {}) } };
+  const cast = readCast(q?.cast);                                     // optional: who is on THIS episode with role and one line each (guests, research-lab agents)
+  const audience = plain(q?.audience, 200);                           // optional: who the episode is for
+  return { ok: true, ep: { id, part, title, seconds, bytes, ...(chapters ? { chapters } : {}), ...(desc ? { desc } : {}), ...(hosts ? { hosts } : {}),
+    ...(cast ? { cast } : {}), ...(audience ? { audience } : {}) } };
 }
 
 const rfc822 = iso => new Date(iso).toUTCString();

@@ -128,7 +128,7 @@ test('description and hosts: optional on upload, cleaned, carried to the list an
   assert.equal(gold.desc, v.ep.desc); assert.deepEqual(gold.hosts, v.ep.hosts);
   assert.ok(!('desc' in daily) && !('hosts' in daily));
   const xml = publicRss(rows, 'https://x.example');
-  assert.ok(xml.includes('Why gold pays nothing, and what moves it. With Sophie, Tom, Hannah, Graham.'));
+  assert.ok(xml.includes('Why gold pays nothing, and what moves it. With Sophie (host), Tom (quant and mathematician), Hannah (macro strategist), Graham (sceptic and risk manager).'));
   assert.ok(!xml.includes('two voices'));
 });
 
@@ -139,5 +139,18 @@ test('each show carries its own line and line-up (owner 2026-12-08)', async () =
   for (const s of Object.values(SHOWS)) for (const n of s.hosts) assert.ok(PEOPLE[n], `${n} is a known person`);
   const how = shows.find(s => s.part === 'podcast-howitworks');
   assert.deepEqual(how.hosts.map(h => h.name), ['Sophie', 'Tom']);
-  assert.equal(how.hosts[1].role, 'Quant');
+  assert.equal(how.hosts[1].role, 'Quant and mathematician');
+});
+
+test('an episode names who is on it: its own cast (guests) as sent, else its hosts filled in with role and bio', () => {
+  const g = validateEpisode({ id: '2026-12-09-podcast-teardown-x', title: 'T', part: 'podcast-teardown', audience: 'Quants',
+    cast: JSON.stringify([{ name: 'Sophie' }, { name: 'Iris', role: 'Research director (agent)', bio: 'Sets the research questions in our lab.' }, { role: 'no name' }]) }, 5000);
+  assert.ok(g.ok); assert.equal(g.ep.cast.length, 2); assert.equal(g.ep.audience, 'Quants');
+  assert.equal(validateEpisode({ id: '2026-12-09-podcast-x2', title: 'T', part: 'podcast-teardown', cast: 'not json' }, 5000).ep.cast, undefined);
+  const h = validateEpisode({ id: '2026-12-09-podcast-x3', title: 'T', part: 'podcast-profile', hosts: 'Sophie,Tom' }, 5000);
+  const [r1, r2] = publicEpisodes([{ ...g.ep, at: at(23) }, { ...h.ep, at: at(24) }]);
+  assert.deepEqual(r1.cast.map(c => c.name), ['Sophie', 'Tom']); assert.equal(r1.cast[1].role, 'Quant and mathematician');
+  assert.equal(r2.cast[0].role, 'Host');                                   // filled from PEOPLE when sent by name only
+  assert.equal(r2.cast[1].name, 'Iris'); assert.equal(r2.audience, 'Quants');
+  assert.ok(publicRss([r2]).includes('Iris (research director (agent))') && publicRss([r2]).includes('For: Quants'));
 });
