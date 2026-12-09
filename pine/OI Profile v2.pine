@@ -16,7 +16,7 @@
 // a side, use &books=all (every expiry book's walls). Several instruments can be pasted together; the block matching the chart is used.
 // STATUS: a picture of the book, NOT a signal. Walls reacted like neighbouring strikes in our placebo tests; the gamma SIGN as a range read is real on NQ.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-indicator("OI Profile v2", shorttitle="OI Profile v2", overlay=false, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_polylines_count=20, max_bars_back=500)
+indicator("OI Profile v2", shorttitle="OI Profile v2", overlay=false, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_polylines_count=40, max_bars_back=500)
 
 // ── Inputs ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 G1 = "1 · Data"
@@ -60,6 +60,8 @@ showRank = input.bool(true, "IV rank (0-100)", group=G5)
 showLvl  = input.bool(true, "IV and realised vol levels (%)", group=G5)
 showSkew = input.bool(false, "Cboe SKEW (SPX only)", group=G5)
 showIvHud = input.bool(true, "IV HUD (in the pane)", group=G5)
+histDays = input.int(180, "History shown (days)", minval=20, maxval=300, group=G5, tooltip="On an intraday chart the pane draws this many days of DAILY history as its own mini-chart (the chart's own bars only cover a few days). On a daily chart the normal plots are used.")
+histBars = input.int(300, "History width (bars)", minval=60, maxval=480, group=G5, tooltip="How many chart bars, back from the last bar, the history mini-chart spans.")
 ivHudPos = input.string("top right", "IV HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G5)
 volOverride = input.string("", "Vol index (blank = auto, e.g. CBOE:VIX)", group=G5)
 
@@ -494,19 +496,103 @@ bool hasIdx = idxSym != ""
 float ivNow = hasIdx ? ivC : na
 float ivr = hasIdx and not na(ivHi) and ivHi > ivLo ? (ivC - ivLo) / (ivHi - ivLo) * 100 : na
 float rvNow = request.security(syminfo.tickerid, "D", ta.stdev(math.log(close / close[1]), rvLen) * math.sqrt(252) * 100)
+// daily history as arrays (the last lookback + histDays values), for the intraday mini-chart
+f_hist(float src, int n) =>
+    var array<float> a = array.new_float()
+    if not na(src)
+        array.push(a, src)
+        if array.size(a) > n
+            array.shift(a)
+    a
+f_histT(int n) =>
+    var array<int> a = array.new_int()
+    array.push(a, time)
+    if array.size(a) > n
+        array.shift(a)
+    a
+bool miniOn = timeframe.isintraday
+[hIv, hT] = request.security(hasIdx ? idxSym : "CBOE:VIX", "D", [f_hist(close, lookback + histDays), f_histT(lookback + histDays)], ignore_invalid_symbol=true)
+hRv = request.security(syminfo.tickerid, "D", f_hist(ta.stdev(math.log(close / close[1]), rvLen) * math.sqrt(252) * 100, histDays))
 float skewIdx = showSkew and mktKey == "SPX500" ? request.security("CBOE:SKEW", "D", close, ignore_invalid_symbol=true) : na
 
 // ── plots: IV rank with glow, IV vs realised with a rich/cheap fill ──
 color rankCol = na(ivr) ? cAcc : ivr >= 80 ? cCall : ivr <= 20 ? cPut : cAcc
-plot(showRank ? ivr : na, "IV rank glow", color=color.new(rankCol, 82), linewidth=6, display=display.pane)
-plot(showRank ? ivr : na, "IV rank", color=rankCol, linewidth=2)
-pIv = plot(showLvl ? ivNow : na, "IV (Cboe index)", color=cIvL, linewidth=2)
-pRv = plot(showLvl ? rvNow : na, "Realised vol", color=cRvL, linewidth=1)
+plot(showRank and not miniOn ? ivr : na, "IV rank glow", color=color.new(rankCol, 82), linewidth=6, display=display.pane)
+plot(showRank and not miniOn ? ivr : na, "IV rank", color=rankCol, linewidth=2)
+pIv = plot(showLvl and not miniOn ? ivNow : na, "IV (Cboe index)", color=cIvL, linewidth=2)
+pRv = plot(showLvl and not miniOn ? rvNow : na, "Realised vol", color=cRvL, linewidth=1)
 fill(pIv, pRv, color=na(ivNow) or na(rvNow) ? na : ivNow >= rvNow ? color.new(cCall, 78) : color.new(cPut, 78), title="IV vs realised")
-plot(skewIdx, "Cboe SKEW", color=cPain, linewidth=1)
+plot(miniOn ? na : skewIdx, "Cboe SKEW", color=cPain, linewidth=1)
 hline(80, "rank 80", color=color.new(cCall, 60), linestyle=hline.style_dashed)
 hline(50, "rank 50", color=color.new(cDim, 70), linestyle=hline.style_dotted)
 hline(20, "rank 20", color=color.new(cPut, 60), linestyle=hline.style_dashed)
+// keeps the pane's scale 0..100+ across the mini-chart's span (invisible)
+plot(miniOn and bar_index >= last_bar_index - histBars ? 0 : na, "scale lo", color=color.new(cBg, 100), display=display.pane)
+plot(miniOn and bar_index >= last_bar_index - histBars ? 100 : na, "scale hi", color=color.new(cBg, 100), display=display.pane)
+
+// ── intraday mini-chart: the last histDays DAILY values drawn across the last histBars bars of the pane ──
+var array<line> mLine = array.new<line>()
+var array<polyline> mPoly = array.new<polyline>()
+var array<label> mLbl = array.new<label>()
+if barstate.islast and miniOn
+    for l in mLine
+        line.delete(l)
+    array.clear(mLine)
+    for p in mPoly
+        polyline.delete(p)
+    array.clear(mPoly)
+    for l in mLbl
+        label.delete(l)
+    array.clear(mLbl)
+    int nAll = na(hIv) ? 0 : array.size(hIv)
+    int nShow = math.min(histDays, nAll)
+    if nShow >= 5
+        int x0 = bar_index - histBars
+        float stepX = histBars / math.max(1.0, nShow - 1.0)
+        int nRv = na(hRv) ? 0 : array.size(hRv)
+        array<chart.point> pIvPts = array.new<chart.point>()
+        array<chart.point> pRkPts = array.new<chart.point>()
+        array<chart.point> pRvPts = array.new<chart.point>()
+        int colW = math.max(1, int(math.round(stepX * 0.8)))
+        int prevMonth = -1
+        for i = 0 to nShow - 1
+            int j = nAll - nShow + i                 // index into the IV history
+            float v = array.get(hIv, j)
+            int x = x0 + int(math.round(i * stepX))
+            // IV rank at that day: against the trailing lookback window ending there
+            float lo = v
+            float hi = v
+            int j0 = math.max(0, j - lookback + 1)
+            for q = j0 to j
+                float w = array.get(hIv, q)
+                lo := math.min(lo, w)
+                hi := math.max(hi, w)
+            float rk = hi > lo ? (v - lo) / (hi - lo) * 100 : 50
+            array.push(pIvPts, chart.point.from_index(x, v))
+            array.push(pRkPts, chart.point.from_index(x, rk))
+            // realised vol for the same day (aligned from the end)
+            int jr = nRv - nShow + i
+            if jr >= 0 and jr < nRv
+                float r = array.get(hRv, jr)
+                if not na(r)
+                    array.push(pRvPts, chart.point.from_index(x, r))
+                    if showLvl
+                        array.push(mLine, line.new(x, r, x, v, color=v >= r ? color.new(cCall, 45) : color.new(cPut, 45), width=colW))
+            // month marks
+            int tt = array.get(hT, j)
+            if month(tt) != prevMonth
+                if prevMonth != -1
+                    array.push(mLine, line.new(x, 0, x, 100, color=color.new(cDim, 82), style=line.style_dotted))
+                    array.push(mLbl, label.new(x, 0, str.format_time(tt, "MMM"), color=color.new(cBg, 100), style=label.style_label_up, textcolor=color.new(cDim, 20), size=size.tiny, text_font_family=font.family_monospace))
+                prevMonth := month(tt)
+        if showLvl
+            array.push(mPoly, polyline.new(pIvPts, line_color=color.new(cIvL, 80), line_width=5))
+            array.push(mPoly, polyline.new(pIvPts, line_color=cIvL, line_width=2))
+            array.push(mPoly, polyline.new(pRvPts, line_color=color.new(cRvL, 20), line_width=1))
+        if showRank
+            array.push(mPoly, polyline.new(pRkPts, line_color=color.new(cAcc, 82), line_width=6))
+            array.push(mPoly, polyline.new(pRkPts, line_color=cAcc, line_width=2))
+        array.push(mLbl, label.new(x0, 100, str.tostring(nShow) + " days · IV rank (cyan) · IV (violet) · realised (grey) · red = options rich, green = cheap", color=color.new(cBg, 100), style=label.style_label_lower_left, textcolor=color.new(cDim, 10), size=size.tiny, text_font_family=font.family_monospace))
 
 // the term structure: the nearest expiry within a week against the one nearest 30 days
 f_term() =>
