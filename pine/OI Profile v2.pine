@@ -2,7 +2,8 @@
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // OI PROFILE v2 — the same options book as "OI Profile", drawn clean: a handful of named levels with glow, strength as bar length in the
 // empty space right of price, the options-implied forward cone, and a HUD. Runs beside the original (both read the SAME paste).
-//   LEVELS   call walls and put walls (up to N a side, strongest first), zero gamma, the gamma peak, the biggest short-gamma node; max pain
+//   LEVELS   call walls and put walls (up to N a side, strongest first), zero gamma, the gamma peak, the biggest short-gamma node, the top 2
+//            options-volume strikes (lime); max pain
 //            and the vanna/charm flips when ticked. Strength = the wall's gamma against the biggest in its book (the export's number).
 //   CONE     ±1σ (filled) and ±2σ (edges) from the last close, out N trading days, from the ATM IV term structure in the paste (the
 //            T row; one ATM IV or the day's σ when there is no term row). A ruler for "is that wall in reach this week", not a forecast.
@@ -36,6 +37,7 @@ showZero  = input.bool(true,  "Zero gamma / GEX flip", group=G2)
 showPeak  = input.bool(true,  "Gamma peak", group=G2)
 showNode  = input.bool(true,  "Biggest short-gamma node", group=G2)
 showPain  = input.bool(false, "Max pain", group=G2)
+showVolL  = input.bool(true,  "Options volume strikes (top 2)", group=G2, tooltip="The strikes with the most options traded in the session the capture describes (yesterday's, at the morning capture). Not a price volume profile.")
 showFlips = input.bool(false, "Vanna / charm flips", group=G2)
 showChan  = input.bool(true,  "Wall channel (put wall 1 to call wall 1)", group=G2)
 showDist  = input.bool(true,  "Distance in day-σ on each label", group=G2)
@@ -73,6 +75,7 @@ cPeak = theme == "Ice" ? #ffffff : #eef4ff
 cPain = theme == "Ice" ? #fde68a : #ffc53d
 cNode = theme == "Ice" ? #fda4af : #ff8a3d
 cFlip = theme == "Ice" ? #a5f3fc : #ff7ad9
+cVolL = theme == "Classic" ? #f5f5f5 : theme == "Ice" ? #bbf7d0 : #b6ff3b
 cCone = theme == "Classic" ? #4aa8ff : theme == "Ice" ? #93c5fd : #3d7bff
 cText = #e6f1ff
 cDim  = #7f8ba3
@@ -260,7 +263,7 @@ if na(time[1]) or dayofmonth(time, "Europe/London") != dayofmonth(time[1], "Euro
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 f_col(t) =>
-    t == "call_wall" ? cCall : t == "put_wall" ? cPut : t == "zero_gamma" or t == "gex_flip" ? cZero : t == "gamma_peak" ? cPeak : t == "max_pain" ? cPain : t == "short_gamma_node" or t == "long_gamma_node" ? cNode : cFlip
+    t == "call_wall" ? cCall : t == "put_wall" ? cPut : t == "zero_gamma" or t == "gex_flip" ? cZero : t == "gamma_peak" ? cPeak : t == "max_pain" ? cPain : t == "short_gamma_node" or t == "long_gamma_node" ? cNode : t == "oi_volume" ? cVolL : cFlip
 
 f_lblSize() =>
     lblSizeIn == "tiny" ? size.tiny : lblSizeIn == "normal" ? size.normal : size.small
@@ -370,6 +373,10 @@ if barstate.islast
                 array.set(used, i, true)
         if showPain
             for i in f_pick("max_pain", 1, used)
+                array.push(sel, i)
+                array.set(used, i, true)
+        if showVolL
+            for i in f_pick("oi_volume", 2, used)
                 array.push(sel, i)
                 array.set(used, i, true)
         if showFlips
