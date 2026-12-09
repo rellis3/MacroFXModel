@@ -207,3 +207,5 @@ was rebuilt from raw data to the identical figure (+0.05479R, 936 trades). Omiss
 - **2026-11-28 `gold-line-vwap-stretch-filter` (banked, UNDERPOWERED, all gates pass):** skip fills less than 2σ from VWAP. IS −0.085 → −0.001, OOS +0.302 → +0.377, and every year is better. It is a switch on the backtest page. Confirm it on the lockbox or forward.
 
 - **2026-12-08 re-run on corrected NT8 GC minutes** (`analysis/output/line-system-nt8fix-rerun/RESULTS.md`): the old GC file had 5 fake roll windows since 2020. Every verdict stands (NULL); gold's template system OOS +0.121 → +0.069R, 2023-24 half now flat; plain fade unchanged; real lines still beat fakes.
+
+- **2026-12-09:** every Jordan message mapped to our studies, with the open steps in order: `plans/JORDAN_STEPS.md`. Start Jordan work there.
