@@ -771,7 +771,7 @@ def main() -> None:
             return
     programme, pod = PAGE_PROGRAMME.get(part, ('briefing', None))
     rel = {'key': a.release_key, 'name': a.release_name, 'ccy': (a.release_ccy or '').upper() or None, 'hm': a.release_hm} if part == 'special' else None
-    page = {'programme': programme, 'pod': pod, 'release': ({k: rel[k] for k in ('name', 'ccy', 'hm')} if rel else None), 'chainWin': None}      # the week in review reads its own week block (/api/helix/week), not the 5-day chain switch
+    page = {'programme': programme, 'pod': pod, 'release': ({k: rel[k] for k in ('key', 'name', 'ccy', 'hm')} if rel else None), 'chainWin': None}      # key: the special's snapshot scenes (relsnap, jarvisViewSession.js) load by it; it was dropped until 9 Dec 2026, so no special ever showed its reaction. The week in review reads its own week block (/api/helix/week), not the 5-day chain switch
     prog = {'part': part, 'page': page}
     notify = not a.no_upload and not a.dry_run
     keep_awake(True)
