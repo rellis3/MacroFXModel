@@ -253,7 +253,8 @@ import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
 import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
 import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
-import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
+import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn, setFfStore as _calSetFfStore } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
+_calSetFfStore({ get: k => kv.get(k), put: (k, v) => kv.put(k, v) });   // the last good ForexFactory week survives a restart (KV ff_week_last_good_v1, 2026-12-09)
 import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';

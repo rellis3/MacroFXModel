@@ -56,6 +56,7 @@ export const STORES = {
   macro_regime_fx_v1: R('Macro regime → FX', 1, { market: false }),
   macro_scorecard_history_v1: R('Macro scorecard history', 8, { market: false }),
   econ_surprise_v1: R('Economic surprise store', 1),
+  ff_week_last_good_v1: S('The last good ForexFactory week file (js/core/calendarSources.js), the event calendar’s fallback after a restart while ForexFactory refuses', 1, { market: false }),
   rate_diff_v1: R('Rate differential scores: the macro scorecard’s rates factor (server.js _buildRateDiffScores)', 1),
   cog_legs_live_v1: R('COG rate-legs live', 1),
   cog_line_live_v1: R('COG line live', 1),

@@ -55,3 +55,25 @@ console.log(`calendarSources + pull: ${n} passed`);
   } finally { globalThis.fetch = real; _resetForTest(); }
   console.log('ffWeek shared: ok');
 }
+
+{ // the last good ForexFactory week (2026-12-09): saved to the store on a good pull, handed back after a restart, never when too old; the shared calendar
+  // serves it only with nothing cached, reports the pull as failed and names the copy's age
+  const A = (await import('node:assert/strict')).default;
+  const C = await import('./calendarSources.js'), E = await import('../econCalendar.js'), { _resetForTest } = await import('./pull.js');
+  const mem = new Map(), store = { get: async k => mem.get(k) ?? null, put: async (k, v) => { mem.set(k, v); } };
+  const rows = [{ title: 'CPI y/y', country: 'USD', date: '2026-12-10T08:30:00-05:00', impact: 'High', forecast: '2.9%', previous: '3.0%' }];
+  const real = globalThis.fetch; _resetForTest(); C._resetFfLastGood(); C.setFfStore(store); E._resetCache();
+  try {
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => rows, text: async () => JSON.stringify(rows) });
+    A.deepEqual(await C.ffWeek(), rows); await new Promise(r => setTimeout(r, 0));
+    const saved = JSON.parse(mem.get(C.FF_LAST_GOOD_KEY)); A.deepEqual(saved.rows, rows);
+    C._resetFfLastGood(); C.setFfStore(store);                       // a restart: nothing in memory, the store still holds it
+    const lg = await C.ffWeekLastGood(saved.savedAt + 3600e3); A.deepEqual(lg.rows, rows); A.equal(lg.savedAt, saved.savedAt);
+    A.equal(await C.ffWeekLastGood(saved.savedAt + C.FF_LAST_GOOD_MAX_MS + 1), null);
+    _resetForTest(); globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({}), text: async () => '' });
+    const r = await E.fetchWeekEvents({ now: saved.savedAt + 600e3 });
+    A.equal(r.ok, false); A.equal(r.events.length, 1); A.equal(r.events[0].impact, 'high'); A.match(r.error, /last good ForexFactory file, saved .* \(10 min old\)/);
+    A.equal(mem.size, 1);
+  } finally { globalThis.fetch = real; _resetForTest(); C._resetFfLastGood(); E._resetCache(); }
+  console.log('ffWeek last good: ok');
+}

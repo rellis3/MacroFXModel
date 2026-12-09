@@ -473,6 +473,8 @@ const _CF_EXACT = new Set([
   'cpi_v1', 'gdp_v1', 'ism_v1', 'labor_market_v1', 'retail_sales_v1',
   'trade_balance_v1', 'real_yield_v1', 'ppi_v1', 'yield_curve_v1',
   'consumer_confidence_v1', 'credit_quality_v1', 'gpr_v1',
+  'ff_week_last_good_v1',     // the last good ForexFactory week (js/core/calendarSources.js): served after a restart while ForexFactory refuses (2026-12-09);
+                              // on the file store a restart would lose it, which is the very case it is for
   'rate_diff_v1',             // the scorecard's rates factor (server.js _buildRateDiffScores). Missed in the 2026-08-08 list: it lived on the file store, so
                               // every redeploy dropped the rates factor from the scorecard, fundamental-core and the bias inputs until the
                               // poller's 116 s boot tick rebuilt it (found 2026-12-04 by the core brain before/after diff).

@@ -30,7 +30,7 @@
  */
 
 import { parseFinnhubTimeUTC } from './eventGateCore.js';
-import { ffWeek, finnhubEconomic, URLS as CAL_URLS } from './core/calendarSources.js';   // the one door to the calendars (core layer 0)
+import { ffWeek, ffWeekLastGood, finnhubEconomic, URLS as CAL_URLS } from './core/calendarSources.js';   // the one door to the calendars (core layer 0)
 
 export const FF_URL = CAL_URLS.ffWeek;
 
@@ -149,6 +149,17 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
   }
 
   // Both sources down — surface the failure, degrade to stale events if any.
+  // Nothing cached (a restart while ForexFactory refuses): the last good file the door saved, unchanged, reported as failed with its age (2026-12-09).
+  if (!_cache.res?.events?.length && !fetchImpl) {
+    try {
+      const lg = await ffWeekLastGood(now);
+      if (lg) {
+        const events = normalizeForexFactory(lg.rows), saved = new Date(lg.savedAt).toISOString().slice(0, 16).replace('T', ' ');
+        _cache = { at: 0, res: { ok: true, source: 'forexfactory', error: null, events } };   // at 0: the next call tries ForexFactory again
+        return { ok: false, source: null, error: `${ffErr}; serving the last good ForexFactory file, saved ${saved} UTC (${Math.round((now - lg.savedAt) / 6e4)} min old)`, events };
+      }
+    } catch { /* no copy */ }
+  }
   return { ok: false, source: null, error: ffErr, events: _cache.res?.events ?? [] };
 }
 

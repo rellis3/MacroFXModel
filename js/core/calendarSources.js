@@ -40,9 +40,38 @@ export const ffWeek = (opts = {}) => {
     return Promise.reject(Object.assign(new Error(`${opts.label ?? 'ForexFactory HTTP'} 429 (cooling down)`), { status: 429 }));
   }
   return calFetch(URLS.ffWeek, { timeoutMs: 20_000, ...(opts.fetchImpl ? {} : { maxAgeMs: FF_SHARE_MS, cacheTag: 'ffWeek' }), ...opts })
-    .then(v => (v && typeof v === 'object' ? structuredClone(v) : v),
+    .then(v => { if (!opts.fetchImpl && Array.isArray(v)) _ffSaveLastGood(v); return v && typeof v === 'object' ? structuredClone(v) : v; },
       e => { if (!opts.fetchImpl && e?.status === 429) _ffBlockedUntil = Date.now() + FF_COOLDOWN_MS; throw e; });
 };
+
+// THE LAST GOOD WEEK (2026-12-09). The calendar was held only in memory, so a restart while ForexFactory was refusing (429 on 6 Dec) left the
+// event calendar with no rows for up to 20 minutes and the dataset withheld. Each good file is now saved to the store (KV FF_LAST_GOOD_KEY, only
+// when it changed, at most every FF_SHARE_MS); a reader with nothing cached can ask for it with ffWeekLastGood(). It is the same file, unchanged,
+// with the time it was fetched: the reader reports the pull as failed and the copy's age (the event-calendar quality reads "cached rows served").
+// Copies older than FF_LAST_GOOD_MAX_MS are not handed out. The store is set by the server (setFfStore); without one nothing is saved.
+export const FF_LAST_GOOD_KEY = 'ff_week_last_good_v1';
+export const FF_LAST_GOOD_MAX_MS = 7 * 864e5;
+let _ffStore = null, _ffLastGood = null, _ffLastSavedJson = null, _ffLastSavedAt = 0;
+export function setFfStore(store) { _ffStore = store ?? null; }
+function _ffSaveLastGood(rows, now = Date.now()) {
+  try {
+    const json = JSON.stringify(rows);
+    _ffLastGood = { rows: json, savedAt: now };
+    if (!_ffStore || json === _ffLastSavedJson || now - _ffLastSavedAt < FF_SHARE_MS) return;
+    _ffLastSavedJson = json; _ffLastSavedAt = now;
+    Promise.resolve(_ffStore.put(FF_LAST_GOOD_KEY, JSON.stringify({ savedAt: now, rows }))).catch(() => { _ffLastSavedJson = null; });
+  } catch { /* the copy is a fallback: never disturbs the pull */ }
+}
+/** The last good ForexFactory week: { rows (a fresh copy), savedAt (ms) }, or null when none is held or it is older than FF_LAST_GOOD_MAX_MS. */
+export async function ffWeekLastGood(now = Date.now()) {
+  if (!_ffLastGood && _ffStore) {
+    try { const raw = await _ffStore.get(FF_LAST_GOOD_KEY); const j = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+      if (Array.isArray(j?.rows) && Number.isFinite(j?.savedAt)) _ffLastGood = { rows: JSON.stringify(j.rows), savedAt: j.savedAt }; } catch { /* none */ }
+  }
+  if (!_ffLastGood || now - _ffLastGood.savedAt > FF_LAST_GOOD_MAX_MS) return null;
+  return { rows: JSON.parse(_ffLastGood.rows), savedAt: _ffLastGood.savedAt };
+}
+export function _resetFfLastGood() { _ffStore = null; _ffLastGood = null; _ffLastSavedJson = null; _ffLastSavedAt = 0; }
 export const nasdaqEconomic = (date, opts = {}) => calFetch(URLS.nasdaqEconomic(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarnings = (date, opts = {}) => calFetch(URLS.nasdaqEarnings(date), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
 export const nasdaqEarningsSurprise = (symbol, opts = {}) => calFetch(URLS.nasdaqEarningsSurprise(symbol), { headers: NASDAQ_HEADERS, timeoutMs: 20_000, ...opts });
