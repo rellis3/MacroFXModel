@@ -79,7 +79,7 @@ test('reviewScript: each number against its forecast (above / below / in line), 
 test('tomorrowScript: the next day\'s calendar in the outlook\'s words; skips a weekend; null past the calendar', () => {
   const t = tomorrowScript(week, NOW);
   assert.equal(t.label, 'Tomorrow');
-  assert.match(t.text, /^No top-tier releases tomorrow; the medium-impact ones, London time\. At 15:00, US consumer sentiment: expected 92\.1, after 91\.7 last time\. At 17:25, Macklem speaks\./);
+  assert.match(t.text, /^No top-tier releases tomorrow; the medium-impact ones, London time\. At 15:00, US consumer sentiment: expected 92\.1, after 91\.7 last time\. At 17:25, BOC Governor Macklem speaks./);
   const fri = [{ country: 'US', event: 'ISM Manufacturing PMI', impact: 'high', ms: T('2026-11-30T15:00:00Z'), estimate: '49.0', prev: '48.7', actual: null }];
   const mon = tomorrowScript(fri, T('2026-11-27T21:00:00Z'));
   assert.equal(mon.label, 'Monday'); assert.match(mon.text, /^Monday's calendar, London time\. At 15:00, US manufacturing PMI: expected 49\.0, after 48\.7 last time\.$/);

@@ -316,7 +316,8 @@ export const SEGMENTS = [
   { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']], ev: [['dayreview']] },      // the scene opens with its own words
   { id: 'next', name: 'Tomorrow', evening: true, words: 45, segue: '', tiers: [['tomorrow']] },
   // THE OUTLOOK: what today holds: the calendar with its expectations and typical reaction, then today's typical ranges. keep: 2 = both scenes play even in the quick and short cuts. First in the morning.
-  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'ranges'], ['ahead', 'ranges'], ['ranges']],
+  // words: 110 so the quick cut never drops a release from the schedule (9 Dec 2026: the default budget cut the line after the BoC and the FOMC was never read)
+  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, words: 110, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'ranges'], ['ahead', 'ranges'], ['ranges']],
     say: ({ inp }) => { const n = (inp.events ?? []).map(normEvent).filter(Boolean).length; return n ? `The outlook for today: ${numWord(n)} high-impact release${n === 1 ? '' : 's'} on the clock.` : null; } },
 ];
 /** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */

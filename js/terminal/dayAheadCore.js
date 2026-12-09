@@ -230,19 +230,30 @@ export function reactionWords(line) {
 /** The SHOW's OUTLOOK line for today: the releases still to come with their London time, the consensus and the last print (high-impact first; medium-impact ones fill in when
  * there are fewer than `max` times to name, so a day of flash PMIs is not called quiet), then how big the first half hour has typically been on that kind of day (the Release
  * Reaction record). Releases at the same minute are read together. Schedule and history only: the expectations are the market consensus, not the desk's. */
+const isDecision = e => e.rank >= 3 && !/press conf/i.test(String(e.name ?? '')) && (e.decision || /\b(rate|decision|statement|projections|policy)\b/i.test(String(e.name ?? '')));
+// "ECB President Lagarde Speaks", "Fed Chair Powell Speaks", "BOE Gov Bailey Speaks", "BOJ Gov Ueda Speaks", "RBA Gov Bullock Speaks", "BOC Gov Macklem Speaks", "SNB Chairman Schlegel Speaks"
+export const HEAD_SPEAKS = /^(ECB|Fed|FOMC|BOE|BOJ|SNB|RBA|RBNZ|BOC)\b[^,]*\b(President|Chair|Chairman|Gov|Governor)\b[^,]*\bSpeaks\b/i;
+const BANK = { USD: 'Fed', EUR: 'ECB', GBP: 'Bank of England', JPY: 'Bank of Japan', CAD: 'Bank of Canada', AUD: 'RBA', NZD: 'RBNZ', CHF: 'SNB' };
+const sayEv = e => (/press conf/i.test(String(e.name ?? '')) && BANK[e.ccy] ? `${BANK[e.ccy]} press conference` : say(e));
+const isHead = e => e.rank < 3 && HEAD_SPEAKS.test(String(e.name ?? ''));
+const speaker = e => `${String(e.name).replace(/\s+Speaks\b.*$/i, '').replace(/\bGov\b/, 'Governor').trim()} speaks`;
 export function outlookScript(day, now, max = 3) {
   if (!day) return null;
   const up = (day.events ?? []).filter(e => e.ms > now && !e.actual), high = up.filter(e => e.rank >= 3), med = up.filter(e => e.rank === 2);
   if (!high.length && !med.length) return dayScript(day, now);
-  const one = e => { const f = sayFig(e.forecast), p = sayFig(e.previous); return `${say(e)}${f ? `: expected ${f}${p ? `, after ${p} last time` : ''}` : p ? `, last time ${p}` : ''}`; };
+  const one = e => { if (isHead(e)) return speaker(e); const f = sayFig(e.forecast), p = sayFig(e.previous); return `${sayEv(e)}${f ? `: expected ${f}${p ? `, after ${p} last time` : ''}` : p ? `, last time ${p}` : ''}`; };
   const timesOf = a => new Set(a.map(e => e.hm)).size;
-  const pool = (timesOf(high) >= max ? high : [...high, ...med]).sort((a, b) => a.ms - b.ms || b.rank - a.rank);
+  // the heads of the big central banks speaking (ForexFactory rates most of them medium) always join the schedule, in time order (9 Dec 2026: Lagarde at 09:10 was left out)
+  const onlyHigh = timesOf(high) >= max;
+  const pool = [...new Set([...(onlyHigh ? high : [...high, ...med]), ...up.filter(isHead)])].sort((a, b) => a.ms - b.ms || b.rank - a.rank);
   const groups = []; for (const e of pool) { const g = groups.at(-1); if (g && g.hm === e.hm) g.ev.push(e); else groups.push({ hm: e.hm, ev: [e] }); }
-  const shown = groups.slice(0, max), named = new Set(shown.flatMap(g => g.ev.slice(0, 2)));
+  // a central-bank decision is ALWAYS named, however many earlier releases fill the first `max` times (9 Dec 2026: the morning read BoC and never reached the FOMC)
+  const keyEv = e => isHead(e) || (e.rank >= 3 && !/press conf/i.test(String(e.name ?? '')));   // every high-impact release and head speech is named, up to 7 times; press conferences close the line
+  const shown = groups.filter((g, i) => i < max || g.ev.some(keyEv)).slice(0, 7), named = new Set(shown.flatMap(g => g.ev.slice(0, 2)));
   const lines = shown.map(g => `At ${g.hm}, ${g.ev.slice(0, 2).map(one).join(', and ')}${g.ev.length > 2 ? `, with ${g.ev.length - 2} more` : ''}.`);
   const rest = pool.filter(e => !named.has(e) && !shown.some(g => g.ev.includes(e))), bigLater = high.find(e => !named.has(e));
-  if (rest.length) lines.push(pool === high ? `Plus ${rest.length} more high-impact release${rest.length === 1 ? '' : 's'} later.`
-    : bigLater ? `Plus ${rest.length} more later, including ${say(bigLater)} at ${bigLater.hm}.`
+  if (rest.length) lines.push(onlyHigh && !bigLater ? `Plus ${rest.length} more high-impact release${rest.length === 1 ? '' : 's'} later.`
+    : bigLater ? (rest.length === 1 ? `Then the ${sayEv(bigLater)} at ${bigLater.hm}.` : `Plus ${rest.length} more later, including ${sayEv(bigLater)} at ${bigLater.hm}.`)
     : rest.length <= 2 && new Set(rest.map(e => e.hm)).size === 1 ? `Then ${rest.map(say).join(' and ')} at ${rest[0].hm}.`
     : `Plus ${rest.length} more later, the last at ${rest.at(-1).hm}.`);
   const h = high.map(e => ({ e, r: reactionWords(e.line) })).find(x => x.r?.sizes.length);

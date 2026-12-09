@@ -167,3 +167,17 @@ test('dayContext: holiday and half-day tags, the validated pre-release and after
   assert.equal(dayContext({ day: { events: [] }, now: at('2026-11-18T07:00:00Z') }), null);
   for (const x of [a, b]) assert.doesNotMatch(x.text, /\bwill\b|coiled|fenced|buy|sell/i);
 });
+
+test('outlookScript (9 Dec 2026 regression): a rate decision after three earlier times is still named, the ECB president speaking is named in time order, press conferences by their bank', () => {
+  const ev = (hm, ccy, rank, name, extra = {}) => ({ ms: Date.parse(`2026-12-09T${hm}:00Z`), hm, ccy, rank, name, short: shortName(name, ccy), ...extra });
+  const day = { events: [ev('01:00', 'NZD', 3, 'Official Cash Rate'), ev('09:10', 'EUR', 2, 'ECB President Lagarde Speaks'), ev('10:00', 'GBP', 1, 'MPC Member Breeden Speaks'),
+    ev('14:45', 'CAD', 3, 'BOC Rate Statement'), ev('14:45', 'CAD', 3, 'Overnight Rate', { forecast: '2.75%', previous: '2.50%' }), ev('15:30', 'CAD', 3, 'BOC Press Conference'),
+    ev('16:00', 'USD', 3, 'ISM Services PMI'), ev('19:00', 'USD', 3, 'Federal Funds Rate', { decision: true }), ev('19:30', 'USD', 3, 'FOMC Press Conference'), ev('18:00', 'EUR', 1, 'German Buba President Nagel Speaks')] };
+  const t = outlookScript(day, Date.parse('2026-12-09T07:00:00Z'));
+  assert.match(t, /At 09:10, ECB President Lagarde speaks\./);
+  assert.match(t, /At 19:00, US Fed decision/);                  // beyond the first three times, still named
+  assert.match(t, /Bank of Canada press conference/);
+  assert.match(t, /Fed press conference at 19:30/);
+  assert.ok(!/Nagel|Breeden/.test(t));                          // only the heads of the big central banks
+  assert.ok(t.indexOf('09:10') < t.indexOf('14:45') && t.indexOf('14:45') < t.indexOf('19:00'));
+});
