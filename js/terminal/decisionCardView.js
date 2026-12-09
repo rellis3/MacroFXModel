@@ -1,0 +1,56 @@
+// js/terminal/decisionCardView.js: the DECISION CARDS on the Calendar tab (js/terminal/decisionCardCore.js builds them; js/terminal/worldBoards.js mounts them).
+// One card per central-bank decision in the next ten days: what is priced, consensus, what would surprise, the size the options price and past decisions
+// gave, and the tested lean (the Fed only). Decisions of the last 36 hours get an AFTERWARDS card: the print against consensus and each market's first half
+// hour against its usual. Neutral colours for size; nothing here says which way to trade. Pure (HTML strings); tested in decisionCard.test.mjs.
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+const pc = v => (fin(v) ? `${v.toFixed(2)}%` : '–');
+const bp = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}bp` : '–');
+const LONDON = 'Europe/London';
+const when = ms => new Date(ms).toLocaleString('en-GB', { timeZone: LONDON, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const day = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: LONDON, weekday: 'short', day: 'numeric', month: 'short' });
+function until(ms, now) {
+  if (!fin(ms) || !fin(now)) return ''; const m = Math.round((ms - now) / 60e3); if (m <= 0) return '';
+  return m < 90 ? `in ${m} min` : m < 48 * 60 ? `in ${Math.round(m / 60)} h` : `in ${Math.round(m / 1440)} days`;
+}
+
+export const CSS = `.dc-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.dc{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--bg1);display:flex;flex-direction:column;gap:7px;min-width:0}
+.dc.done{border-style:dashed}
+.dc-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dc-h b{font-size:15px}.dc-h .r{margin-left:auto}
+.dc-row{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:12px;line-height:1.45}.dc-row>span:first-child{color:var(--tx3);font:600 10px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.dc-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.dc-bar i{display:block;height:100%;background:var(--blue2,#4fb3ff)}
+.dc-lean{font-size:11.5px;color:var(--tx2);border-top:1px solid var(--line);padding-top:6px}.dc-lean .tag{font:600 10px var(--mono);letter-spacing:.08em;margin-right:6px}
+.dc-mk{display:flex;flex-wrap:wrap;gap:4px 12px}`;
+
+function sizeHtml(size, note) {
+  if (!size?.length) return `<span class="muted">${E(note ?? 'no options read and no release history held')}</span>`;
+  return `<span class="dc-mk">${size.map(s => `<span title="${E([s.tenor ? `${s.tenor} ATM options` : '', s.quiet != null ? `a quiet day ±${pc(s.quiet)}` : '', s.past ? `past decisions: median session ${pc(s.past.med)}, 80th pct ${pc(s.past.p80)}, n ${s.past.n}` : 'no past decisions held'].filter(Boolean).join('; '))}">${E(s.label)} <b class="mono">${s.implied != null ? `±${pc(s.implied)}` : '–'}</b>${s.vsQuiet != null ? ` <span class="muted">${s.vsQuiet.toFixed(1)}× a quiet day</span>` : ''}${s.past ? ` <span class="muted">· past ${pc(s.past.med)} (n ${s.past.n})</span>` : ''}</span>`).join('')}</span>`;
+}
+const leanHtml = l => `<div class="dc-lean"><span class="tag ${l.verdict === 'validated' ? 'up' : 'muted'}">${l.verdict === 'validated' ? 'TESTED LEAN' : 'NO TESTED LEAN'}</span>${E(l.text)} <span class="muted mono" style="font-size:10px">${E(l.id)}</span></div>`;
+
+function upcomingCard(c, now) {
+  const p = c.priced, prob = fin(p.prob) ? Math.min(1, Math.abs(p.prob)) : null;
+  return `<div class="dc"><div class="dc-h"><b>${E(c.bank)}</b><span class="muted">${E(c.ccy)}</span><span class="mono">${E(c.ms ? when(c.ms) : day(c.date))}</span><span class="r muted mono">${E(until(c.ms, now))}</span></div>
+<div class="dc-row"><span>Priced</span><span>${E(p.text ?? '–')}${p.w1Bp != null ? ` <span class="muted">· ${bp(p.w1Bp)} this week</span>` : ''}${prob != null ? `<div class="dc-bar" title="${Math.round(prob * 100)}% of a 25bp move"><i style="width:${(prob * 100).toFixed(0)}%"></i></div>` : ''}</span></div>
+<div class="dc-row"><span>Consensus</span><span>${c.consensus != null ? `<b class="mono">${E(c.consensus)}</b>${c.prev != null ? ` <span class="muted">from ${E(c.prev)}</span>` : ''}` : '<span class="muted">not on this week\'s calendar yet</span>'}</span></div>
+<div class="dc-row"><span>Surprise</span><span>${E(c.surprise.text ?? '–')}</span></div>
+<div class="dc-row"><span>Size</span><span>${sizeHtml(c.size, c.sizeNote)}</span></div>
+${leanHtml(c.lean)}</div>`;
+}
+function decidedCard(c) {
+  const vs = c.consensus != null ? ` <span class="muted">against ${E(c.consensus)} expected${c.size ? ` · ${E(c.size)}` : ''}</span>` : '';
+  const mk = c.markets.length ? `<span class="dc-mk">${c.markets.map(m => `<span>${E(m.label)} <b class="mono">${m.m30 > 0 ? '+' : ''}${m.m30.toFixed(m.unit === 'bp' ? 1 : 2)}${m.unit === 'bp' ? 'bp' : '%'}</b>${m.x != null ? ` <span class="muted">${m.x.toFixed(1)}× usual</span>` : ''}</span>`).join('')}</span>` : '<span class="muted">the first half hour is not measured yet</span>';
+  return `<div class="dc done"><div class="dc-h"><b>${E(c.bank)}</b><span class="muted">${E(c.ccy)} · decided</span><span class="mono">${E(when(c.ms))}</span></div>
+<div class="dc-row"><span>Printed</span><span><b class="mono">${E(c.actual ?? '–')}</b>${vs}</span></div>
+<div class="dc-row"><span>First 30 min</span><span>${mk}</span></div>
+${leanHtml(c.lean)}</div>`;
+}
+
+/** The panel: '' when there is nothing in the next ten days and nothing decided in the last 36 hours. */
+export function panelHtml(cards, now = Date.now()) {
+  const up = cards?.upcoming ?? [], done = cards?.decided ?? [];
+  if (!up.length && !done.length) return '';
+  return `<div class="card" data-surface="panel.cal.decisions"><div class="ch"><span class="lbl">Central-bank decisions · priced, consensus, size</span><span class="r muted">priced from futures and OIS (core cb-pricing), not a forecast · size, never a direction</span></div>
+<div class="dc-wrap">${done.map(decidedCard).join('')}${up.map(c => upcomingCard(c, now)).join('')}</div></div>`;
+}

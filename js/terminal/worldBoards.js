@@ -13,6 +13,8 @@ import { mountFxPerf } from './fxPerfView.js';
 import { mountEcoGrid } from './ecoGridView.js';
 import { movedWhyHtml, wireMovedWhy } from './movedWhyView.js';
 import { panelHtml as eventMovesHtml, cellMap as eventMovesCells } from './eventMovesView.js';
+import { buildDecisionCards } from './decisionCardCore.js';
+import { panelHtml as decisionHtml, CSS as DECISION_CSS } from './decisionCardView.js';
 
 export const REFRESH_MS = { world: 5 * 60_000, eco: 2 * 60_000, moved: 5 * 60_000 };
 const on = id => (typeof globalThis.deskSurfaceOn === 'function' ? globalThis.deskSurfaceOn(id) !== false : true);
@@ -56,13 +58,19 @@ export function mountEco() {
   const g = mountEcoGrid(host, { drillOn: () => globalThis.deskSurfaceOn?.('panel.cal.drills') === true });
   let timer = null;
   const em = document.createElement('div'); em.id = 'cal-evmoves'; em.dataset.surface = 'panel.cal.eventmoves'; em.hidden = true; host.after(em);
+  // THE DECISION CARDS (owner, 9 Dec 2026): above the grid, one card per central-bank decision: priced, consensus, what would surprise, size, the tested lean
+  const dc = document.createElement('div'); dc.id = 'cal-decisions'; dc.dataset.surface = 'panel.cal.decisions'; dc.hidden = true; host.before(dc);
+  if (!document.getElementById('dc-css')) { const st = document.createElement('style'); st.id = 'dc-css'; st.textContent = DECISION_CSS; document.head.appendChild(st); }
   const load = async () => {
-    const [d, m] = await Promise.all([getJson('/api/eco-grid'), on('panel.cal.eventmoves') ? getJson('/api/event-moves') : null]);
+    const dOn = on('panel.cal.decisions');
+    const [d, m, cat, rx] = await Promise.all([getJson('/api/eco-grid'), on('panel.cal.eventmoves') || dOn ? getJson('/api/event-moves') : null,
+      dOn ? getJson('/api/core/catalysts') : null, dOn ? getJson('/api/release-reactions?n=40') : null]);
     g.set(d);
-    if (m?.ok) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
+    if (m?.ok && on('panel.cal.eventmoves')) { g.setMoves(eventMovesCells(m)); em.innerHTML = eventMovesHtml(m); } else em.innerHTML = '';   // a missing route draws nothing
+    dc.innerHTML = dOn && cat?.ok ? decisionHtml(buildDecisionCards({ catalysts: cat, moves: m?.ok ? m : null, reactions: rx?.ok ? rx : null, now: Date.now() })) : '';
   };
   host.hidden = true;
-  onTab('cal', () => { host.hidden = false; em.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; if (timer) clearInterval(timer); timer = null; });
+  onTab('cal', () => { host.hidden = false; em.hidden = false; dc.hidden = false; if (timer) return; host.innerHTML ||= '<div class="card muted">Loading the calendar grid…</div>'; load(); timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS.eco); }, () => { host.hidden = true; em.hidden = true; dc.hidden = true; if (timer) clearInterval(timer); timer = null; });
   return { load };
 }
 
