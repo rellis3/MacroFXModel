@@ -2815,7 +2815,7 @@
     "Rerun C1 vol-expansion, U1 big-move (all levels), P2b slim, D2c on the core 4; report each C.OG family's add on top: gaps, speed, curvature",
     "Rules: walk-forward as before, day bootstrap; an add counts if its 95% range clears 0 in both halves on >= 3 of 4"
    ],
-   "outcome": "Book section 38. U2 (lines, both sets), C1-strong (4/4), P2b fixed (GOLD/EURUSD/NQ; GBPUSD running). Leak and touch-minute fixed; the old model still passes over the old control, but the strong control explains almost all of it.",
+   "outcome": "Book section 38. U2 (lines, both sets), C1-strong (4/4), P2b fixed (4/4). Leak and touch-minute fixed; the old model still passes over the old control, but the strong control explains almost all of it.",
    "next": "Briefs: vol event vs implied (straddle test); break vs fade payoff by vol state incl. stop-and-reverse and peak-fade; engine on recent vol + gap",
    "links": [
     "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",

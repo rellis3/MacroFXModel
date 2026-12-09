@@ -2935,7 +2935,7 @@ families together -0.3 to -1.4%).
 **C1-strong: vol expansion in the next 2 h at 30-min checkpoints:** strong control over old control +12 to +16* on all 4; on
 top of it gaps +0.37 to +0.99* on 4 of 4; speed passes NQ and GBPUSD; level passes NQ; curvature 0 of 4.
 
-**P2b fixed: burst onset 15-30 / 15-60 / 15-120 min ahead** (GOLD, EURUSD, NQ; GBPUSD running): with the leak fixed the old
+**P2b fixed: burst onset 15-30 / 15-60 / 15-120 min ahead** (core 4; GBPUSD the same: strong control +3.1 to +3.4*, every family on top within ±0.3, none passes): with the leak fixed the old
 model still passes over the old control (+1.1 to +4.1*), so the leak did not make the result. But the strong control alone
 beats the old one by more (+2.0 to +4.5*), and on top of it **no family adds anything** (level, gaps, compression, build-up,
 expected change: all within about ±0.2, none passes).
