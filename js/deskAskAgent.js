@@ -52,6 +52,52 @@ export const CORE_DATASETS = {
   'session-refs': 'session reference levels (Asia, London, New York highs and lows)',
 };
 
+/**
+ * THE SPECIALISTS (owner 2026-12-09: "Helix, ask Rates ..."). Each one answers inside its own lane: the morning analysts it speaks for (their
+ * headlines in the base context, desk_report limited to them), the core datasets it may read, and a voice (Kokoro id; js/terminal/jarvisVoiceClient.js).
+ * Prices, news, evidence, register and web stay open to all. 'helix' is everyone: every analyst, every dataset.
+ */
+export const SPECIALISTS = {
+  helix: { name: 'Helix', voice: null, analysts: null, datasets: null, lane: 'the whole desk' },
+  rates: { name: 'Rates', voice: 'bm_daniel', analysts: ['rates_cb', 'yields_curve'], datasets: ['cb-pricing', 'yield-2y', 'curve', 'cb-language', 'macro-outlook', 'fundamental-core'],
+    lane: 'central banks, rate expectations, yields and curves', words: ['rates', 'rate', 'fed', 'central bank', 'central banks', 'yields', 'bonds', 'mac'] },
+  flow: { name: 'Flow', voice: 'bm_lewis', analysts: ['cot_positioning', 'options_oi'], datasets: ['cot', 'oi', 'ccy-strength', 'risk-state'],
+    lane: 'positioning: COT, options open interest, crowding and currency strength', words: ['flow', 'flows', 'positioning', 'cot', 'options'] },
+  vol: { name: 'Vol', voice: 'bm_fable', analysts: ['vol_iv', 'levels_structure'], datasets: ['vol-forecast', 'intraday-levels', 'session-refs', 'risk-state', 'oi'],
+    lane: 'volatility, expected ranges and the levels the desk measures', words: ['vol', 'volatility', 'ranges', 'range', 'levels'] },
+  calendar: { name: 'Calendar', voice: 'bm_george', analysts: ['events_news', 'macro_economy'], datasets: ['event-calendar', 'catalysts', 'surprise-z', 'macro-series', 'econ-levels'],
+    lane: 'the economic calendar, data releases, surprises and the news', words: ['calendar', 'events', 'event', 'data', 'releases', 'earl', 'news'] },
+  markets: { name: 'Markets', voice: 'bm_george', analysts: ['global_market', 'credit_funding'], datasets: ['risk-state', 'macro-regime', 'ccy-strength', 'day-card', 'day-bias', 'swing-bias', 'catalysts'],
+    lane: 'cross-asset markets: equities, risk appetite, credit and the regime', words: ['markets', 'market', 'mark', 'risk', 'credit'] },
+};
+
+/**
+ * Who is being asked, from an explicit `who` or the start of the question: "ask rates what ...", "Rates, what ...", "rates: ...", "ask the fed desk ...".
+ * Returns { who, q } with the address removed. Anything else is Helix, question unchanged.
+ */
+export function pickSpecialist(question, who = null) {
+  const q0 = String(question ?? '').trim();
+  if (who && SPECIALISTS[String(who).toLowerCase()]) return { who: String(who).toLowerCase(), q: q0 };
+  for (const [id, sp] of Object.entries(SPECIALISTS)) {
+    for (const w of sp.words ?? []) {
+      const rx = new RegExp(`^(?:(?:please\\s+)?ask\\s+(?:the\\s+)?${w}(?:\\s+(?:desk|guy|bot|analyst))?\\b[\\s,.:;-]*|${w}(?:\\s+desk)?\\s*[,:;-]\\s*)`, 'i');
+      const m = q0.match(rx);
+      if (m && q0.length > m[0].length + 2) return { who: id, q: q0.slice(m[0].length).trim() };
+    }
+  }
+  return { who: 'helix', q: q0 };
+}
+
+/** An answer made fit to be read aloud (phone shortcut, Siri): no markdown, symbols as words. */
+export function forSpeech(text) {
+  return String(text ?? '')
+    .replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>|]+/g, ' ').replace(/\[(.*?)\]\((.*?)\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/(\d)\s*bps?\b/gi, '$1 basis points').replace(/(\d)\s*%/g, '$1 percent').replace(/σ/g, ' sigma').replace(/±/g, 'plus or minus ')
+    .replace(/\b([A-Z]{3})\/([A-Z]{3})\b/g, '$1 $2').replace(/\bH\.?E\.?L\.?I\.?X\.?(?=\s|$)|\bHelix\b/g, 'Heelix')
+    .replace(/\s+/g, ' ').trim();
+}
+
 /** The tool catalogue: name -> { args (plain words), what }. `web` is offered only when the server says it is on. */
 export const TOOLS = {
   core: { args: '{ "dataset": one of the core datasets, "path": optional dotted path into its data, e.g. "USD" or "rows.0" }', what: 'read a core dataset (the same numbers the desk and pages use)' },
@@ -152,10 +198,14 @@ export function parseReply(text) {
 }
 
 /** The system prompt: what the agent is, the tools it has, the rules and the reply format. */
-export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS } = {}) {
+export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS, who = 'helix' } = {}) {
+  const sp = SPECIALISTS[who] ?? SPECIALISTS.helix;
   const list = tools.filter(t => TOOLS[t]).map(t => `- ${t} ${TOOLS[t].args}: ${TOOLS[t].what}`).join('\n');
-  const ds = Object.entries(CORE_DATASETS).map(([k, v]) => `  ${k}: ${v}`).join('\n');
-  return `You are Helix, the desk's analyst on call, answering the owner's question (London date ${today}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews) and TOOLS to look things up. Look up what the question needs, then answer.
+  const ds = Object.entries(CORE_DATASETS).filter(([k]) => !sp.datasets || sp.datasets.includes(k)).map(([k, v]) => `  ${k}: ${v}`).join('\n');
+  const intro = who === 'helix' || !SPECIALISTS[who]
+    ? 'You are Helix, the desk\'s analyst on call'
+    : `You are ${sp.name}, the desk\'s ${sp.lane} specialist (one of Helix\'s voices). Answer from your lane; if the question is mostly outside it, answer what your lane can and say which colleague (Rates, Flow, Vol, Calendar, Markets) would know the rest. Start the answer with "${sp.name} here."`;
+  return `${intro}, answering the owner's question (London date ${today}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews) and TOOLS to look things up. Look up what the question needs, then answer.
 
 TOOLS
 ${list}
@@ -182,9 +232,9 @@ REPLY with JSON only, one of:
  * reported back to the model as the result). Returns { ok, answer, sources, steps: [{ tool, args, ok, ms }], model, rounds } or
  * { ok: false, error, steps }.
  */
-export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0 }) {
+export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix' }) {
   const names = Object.keys(tools ?? {}).filter(t => TOOLS[t]);
-  const system = buildSystem({ tools: names, today, maxSteps });
+  const system = buildSystem({ tools: names, today, maxSteps, who });
   const lead = `QUESTION: ${q}\n\nBASE CONTEXT\n${base}\n\n`;
   const obs = [];   // { tool, args, text }
   const steps = [];

@@ -119,7 +119,7 @@ test('catalogue: every tool has args and what; web is described as off-platform'
 
 test('server wiring: /api/desk-ask runs the agent, offers web only behind the askWeb switch, and every core dataset has a store', () => {
   const s = rd('../server.js');
-  const i = s.indexOf("app.post('/api/desk-ask'"), body = s.slice(i, i + 9000);
+  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 9000);
   assert.ok(i > 0);
   assert.match(body, /runAskAgent\(/);
   assert.match(body, /task: 'desk-ask'/);
@@ -140,4 +140,35 @@ test('model router: server tools go on the Anthropic body only, and joinText kee
   assert.equal(j.text, 'A B'); assert.equal(j.webSearches, 2);
   assert.ok(TASK_CLASS['desk-ask'] && TASK_CLASS['desk-ask-web']);
   assert.equal(TASK_CLASS['desk-ask-web'].defaultProvider, 'anthropic');
+});
+
+test('specialists: address parsing, lanes that exist, persona prompt, speech text', async () => {
+  const { SPECIALISTS, pickSpecialist, forSpeech, buildSystem, CORE_DATASETS } = await import('./deskAskAgent.js');
+  assert.deepEqual(pickSpecialist('ask rates what is the fed pricing?'), { who: 'rates', q: 'what is the fed pricing?' });
+  assert.deepEqual(pickSpecialist('Rates, why is the curve steeper?'), { who: 'rates', q: 'why is the curve steeper?' });
+  assert.deepEqual(pickSpecialist('Ask the flow desk where specs are crowded'), { who: 'flow', q: 'where specs are crowded' });
+  assert.deepEqual(pickSpecialist('Ask Mark what is going on'), { who: 'markets', q: 'what is going on' });
+  assert.equal(pickSpecialist('rates are rising, why').who, 'helix', 'a sentence about rates is not an address');
+  assert.equal(pickSpecialist('what is gold doing').who, 'helix');
+  assert.deepEqual(pickSpecialist('why?', 'vol'), { who: 'vol', q: 'why?' });
+  assert.equal(pickSpecialist('why?', 'nobody').who, 'helix');
+  const roles = fs.readdirSync(new URL('../desk/roles/', import.meta.url)).map(f => f.replace(/\.md$/, ''));
+  for (const [id, sp] of Object.entries(SPECIALISTS)) {
+    for (const a of sp.analysts ?? []) assert.ok(roles.includes(a), `${id}: role ${a}`);
+    for (const d of sp.datasets ?? []) assert.ok(CORE_DATASETS[d], `${id}: dataset ${d}`);
+  }
+  const s = buildSystem({ tools: ['core'], who: 'rates' });
+  assert.match(s, /You are Rates/); assert.match(s, /Rates here\./); assert.match(s, /  cb-pricing:/); assert.doesNotMatch(s, /  cot:/);
+  assert.match(buildSystem({ tools: ['core'] }), /You are Helix/);
+  assert.equal(forSpeech('**EUR/USD** fell 0.5% on a 12bp move (2.1σ), see https://x.y/z'), 'EUR USD fell 0.5 percent on a 12 basis points move (2.1 sigma), see');
+});
+
+test('server wiring: the phone route is token-gated (fails closed) and shares the one ask function', () => {
+  const s = rd('../server.js');
+  const i = s.indexOf("app.post('/api/helix/phone-ask'"), body = s.slice(i, i + 1500);
+  assert.ok(i > 0);
+  assert.match(body, /_ROE\.tokenOk\(req\.get\('authorization'\), process\.env\.HELIX_PHONE_TOKEN\)/);
+  assert.match(body, /_deskAskRun\(/);
+  const j = s.indexOf("app.post('/api/desk-ask'");
+  assert.match(s.slice(j, j + 400), /_ownerOnly[\s\S]*_deskAskRun\(req\.body\?\.q, req\.body\?\.who\)/);
 });

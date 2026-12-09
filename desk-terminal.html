@@ -2105,13 +2105,13 @@ $('askbtn').onclick = () => {
   openModal(`<div class="ch"><span class="lbl">Ask the desk</span><button class="x" aria-label="Close">✕</button></div>
 <p class="muted">Helix starts from today's book and the analysts' reports, then looks up what the question needs: core datasets, live prices, the news wire, an analyst's full report, the Evidence Book, the research register (and the web, when that switch is on in Bot Config &gt; Agents). It lists what it looked at, cites its sources and says when the data does not answer.</p>
 <textarea id="q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish?"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="qgo">Ask</button><span id="qst" class="muted"></span></div><div class="ans" id="qa"></div>`);
+<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><label class="muted" for="qwho">Ask</label><select id="qwho" title="A specialist answers from their own lane: their analysts and datasets"><option value="">Helix (whole desk)</option><option value="rates">Rates: central banks, yields</option><option value="flow">Flow: positioning, COT, options</option><option value="vol">Vol: ranges and levels</option><option value="calendar">Calendar: data and news</option><option value="markets">Markets: cross-asset and risk</option></select><button class="btn" id="qgo">Ask</button><span id="qst" class="muted"></span></div><div class="ans" id="qa"></div>`);
   $('q').focus();
   $('qgo').onclick = async () => {
     const q = $('q').value.trim(); if (!q) return;
     $('qgo').disabled = true; $('qst').textContent = 'Looking things up… (up to a minute)'; $('qa').textContent = '';
-    const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
-    $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.model ?? ''}${r.web ? ' · web on' : ''}` : '';
+    const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, who: $('qwho').value || null }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
+    $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${r.name} · ` : ''}${r.model ?? ''}${r.web ? ' · web on' : ''}` : '';
     const looked = r.steps?.length ? `<p class="muted" style="margin-top:6px">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
     $('qa').innerHTML = r.ok ? `<div class="synth" style="font-style:normal">${esc(r.answer)}</div>${r.sources?.length ? `<div class="drv">${r.sources.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${looked}` : `<p class="dn">${esc(r.error ?? 'failed')}</p>${looked}`;
   };
