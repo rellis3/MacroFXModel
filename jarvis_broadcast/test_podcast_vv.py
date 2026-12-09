@@ -41,3 +41,70 @@ def test_hosts_and_describe():
     assert vv.hosts(segs) == ['Sophie', 'Tom', 'Graham']
     assert vv.describe([{'title': 'Why gold pays nothing'}, {'title': 'Where it trades'}, {'title': 'What to watch'}]) == 'In this episode: Why gold pays nothing, Where it trades and What to watch.'
     assert vv.describe([]) == ''
+
+
+def test_check_ignores_number_format_and_contractions():
+    q = vv.check('Dollar Canada jumped 0.33 percent in the first five minutes, that is the Canadian dollar weaker.',
+                 [{'text': "Dollar Canada jumped 0.33% in the first 5 minutes, that's the Canadian dollar weaker."}])
+    assert q['ok'] and q['ratio'] == 1.0
+
+
+def test_check_catches_ad_lib_and_babble():
+    q = vv.check('The rate was held at 2.75 percent, as most had pencilled in.', [{'text': 'The rate was held at 2.75 percent, shit, as most had pencilled in.'}])
+    assert not q['ok'] and any('ad-libbed: shit' in x for x in q['issues'])
+    q = vv.check('Gold pays nothing, so it competes with bonds that do.', [{'text': 'Gold pays nothing, all rage you please do for rife, so it competes with bonds that do.'}])
+    assert not q['ok']
+
+
+def _fake_modal(heard_by_round):
+    """A stand-in for the Modal runs: voicing writes dummy WAVs, transcription returns heard_by_round[n] (n = which transcription call)."""
+    import json as _j
+    calls = {'voice': [], 'tr': 0}
+
+    def run(tts_dir, args, timeout):
+        class R: returncode, stdout, stderr = 0, '', ''
+        if args[0].endswith('vibevoice_modal.py'):
+            spec, out = Path(args[args.index('--script') + 1]), Path(args[args.index('--out') + 1])
+            ps = _j.loads(spec.read_text(encoding='utf-8'))
+            calls['voice'].append(ps)
+            for i in range(len(ps)):
+                (out / f'part_{i:03d}.wav').write_bytes(b'x' * 2000)
+            (out / 'done.json').write_text(_j.dumps({'parts': len(ps), 'gen_s': 1, 'attn': 'x'}))
+        else:
+            out = Path(args[args.index('--out') + 1])
+            out.write_text(_j.dumps(heard_by_round[calls['tr']]), encoding='utf-8')
+            calls['tr'] += 1
+        return R()
+    return run, calls
+
+
+SEGS = [{'speaker': 'SOPHIE', 'chapter': 'A', 'text': 'The rate was held at 2.75 percent.'}, {'speaker': 'TOM', 'chapter': 'A', 'text': 'Pretty much what people had pencilled in.'},
+        {'speaker': 'HANNAH', 'chapter': 'B', 'text': 'The press conference is at 15:30 London time.'}]
+GOOD_A = [{'text': 'The rate was held at 2.75 percent. Pretty much what people had pencilled in.'}]
+GOOD_B = [{'text': 'The press conference is at 15:30 London time.'}]
+BAD_B = [{'text': 'The press conference, bloody hell, is at 15:30 London time.'}]
+
+
+def test_render_revoices_only_the_failed_chapter(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, BAD_B], [GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    clips, segs = vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 2 and len(calls['voice'][1]) == 1 and calls['voice'][1][0][2] == 1.6   # one chapter re-voiced, with its own cfg
+    assert clips[0].parent.name == 'vv' and clips[1].parent.name == 'vv_redo'
+    assert [s['chapter'] for s in segs] == ['A', 'B']
+
+
+def test_render_raises_when_the_revoice_still_fails(tmp_path, monkeypatch):
+    import pytest
+    run, calls = _fake_modal([[GOOD_A, BAD_B], [BAD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    with pytest.raises(RuntimeError, match='still not as written'):
+        vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 2                                                                      # never a third paid call
+
+
+def test_render_clean_episode_voices_once(tmp_path, monkeypatch):
+    run, calls = _fake_modal([[GOOD_A, GOOD_B]])
+    monkeypatch.setattr(vv, '_modal', run)
+    vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    assert len(calls['voice']) == 1 and calls['tr'] == 1

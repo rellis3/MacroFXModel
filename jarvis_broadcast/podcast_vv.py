@@ -7,10 +7,18 @@ The Modal client lives in its own venv (JarvisBroadcast/tts/.venv), never in the
 The cast (owner-approved line-up, 2026-12-08), English voices from the VCTK corpus (CC BY 4.0, consented):
   SOPHIE host, TOM quant, HANNAH macro, GRAHAM sceptic; the older two-voice scripts map HOST -> SOPHIE, ANALYST -> TOM.
 A failure here is never retried (paid service): the builder falls back to the free voices for that episode.
+
+THE TRANSCRIPT CHECK (owner, 2026-12-09: every podcast goes the way the gold episode did). VibeVoice sometimes ad-libs (8 Dec: a swear word) or
+garbles a phrase. After voicing, Whisper large-v3 (tts/whisper_modal.py, Modal) transcribes each chapter and check() compares it with the script.
+A chapter that fails is voiced once more with a different cfg_scale (decoding is greedy, so the same settings repeat the same audio) and checked
+again; if any chapter still fails, render() raises and the builder uses the free voices for the whole episode. At most two voicing calls and two
+transcription calls per episode.
 """
 from __future__ import annotations
 
+import difflib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -82,25 +90,58 @@ def parts(segs: list[dict]) -> list[dict]:
     return res
 
 
-def ready(tts_dir: Path) -> bool:
-    return (tts_dir / '.venv' / 'Scripts' / 'modal.exe').exists() and (tts_dir / 'vibevoice_modal.py').exists() and (Path.home() / '.modal.toml').exists()
+SWEAR = re.compile(r"\b(fuck\w*|shit\w*|bitch\w*|bastard\w*|cunt\w*|dick\w*|piss\w*|bollocks|wank\w*|crap\w*|damn\w*|goddamn\w*|arse\w*|ass|asshole\w*|bloody|christ|jesus)\b", re.I)
+NUMWORD = {'zero': '0', 'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5', 'six': '6', 'seven': '7', 'eight': '8', 'nine': '9', 'ten': '10'}
+MIN_RATIO = 0.85       # share of words that line up, script against what Whisper heard
+MAX_RUN = 4            # a run of this many words added, dropped or changed (not number formatting) fails the chapter
 
 
-def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int = 5400) -> tuple[list[Path], list[dict]]:
-    """Voice the whole episode on Modal in one call. Returns (clips, part segments) for podcast_build.assemble."""
-    ps = parts(segs)
-    if not ps:
-        raise RuntimeError('no lines to voice')
-    out = work / 'vv'
+CONTRACT = [(r"\bcan't\b", 'can not'), (r"\bwon't\b", 'will not'), (r"\blet's\b", 'let us'), (r"n't\b", ' not'), (r"'re\b", ' are'), (r"'ve\b", ' have'),
+            (r"'ll\b", ' will'), (r"'d\b", ' would'), (r"\bi'm\b", 'i am'), (r"\b(it|that|there|what|here|he|she|who)'s\b", r'\1 is')]
+
+
+def words(text: str) -> list[str]:
+    t = str(text or '').lower().replace('%', ' percent ').replace('’', "'")
+    for a, b in CONTRACT:
+        t = re.sub(a, b, t)
+    t = re.sub(r'(?<=\d),(?=\d{3})', '', t)
+    return [NUMWORD.get(w, w) for w in re.sub(r"[^a-z0-9' ]", ' ', t).split()]
+
+
+def check(script_text: str, transcript: list) -> dict:
+    """{ok, ratio, issues}: what Whisper heard in one chapter against its script. Number formatting ("2.75" heard as "2 point 75") is ignored."""
+    heard = ' '.join(str(x.get('text', '')) for x in transcript or [])
+    a, b = words(script_text), words(heard)
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    ratio = round(sm.ratio(), 3) if a else 0.0
+    issues = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
+            continue
+        sa, sb = ' '.join(a[i1:i2]), ' '.join(b[j1:j2])
+        if re.fullmatch(r"[a-z' ]*", sa + sb) is None and len(sa.split()) <= 6 and len(sb.split()) <= 6:
+            continue                                    # digits said as words or the other way round
+        if max(i2 - i1, j2 - j1) >= MAX_RUN:
+            issues.append(f'{op}: script "{sa[:90]}" heard "{sb[:90]}"')
+    extra = set(m.group(0).lower() for m in SWEAR.finditer(heard)) - set(m.group(0).lower() for m in SWEAR.finditer(str(script_text)))
+    if extra:
+        issues.insert(0, f'ad-libbed: {", ".join(sorted(extra))}')
+    if ratio < MIN_RATIO:
+        issues.insert(0, f'only {ratio:.0%} of the words line up')
+    return {'ok': not issues, 'ratio': ratio, 'issues': issues[:6]}
+
+
+def _modal(tts_dir: Path, args: list, timeout: int) -> subprocess.CompletedProcess:
+    return subprocess.run([str(tts_dir / '.venv' / 'Scripts' / 'modal.exe'), 'run', *args], cwd=str(tts_dir), capture_output=True, text=True, encoding='utf-8',
+                          errors='replace', timeout=timeout, env={**__import__('os').environ, 'PYTHONIOENCODING': 'utf-8'})
+
+
+def _voice(ps: list, out: Path, tts_dir: Path, timeout: int, cfg: float | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / 'done.json').unlink(missing_ok=True)
-    spec = work / 'vv_parts.json'
-    spec.write_text(json.dumps([[p['script'], p['voices']] for p in ps], ensure_ascii=False), encoding='utf-8')
-    cmd = [str(tts_dir / '.venv' / 'Scripts' / 'modal.exe'), 'run', str(tts_dir / 'vibevoice_modal.py'),
-           '--script', str(spec), '--out', str(out), '--parts']
-    log(f'VibeVoice: {len(ps)} parts, {sum(len(p["text"].split()) for p in ps)} words, on Modal')
-    r = subprocess.run(cmd, cwd=str(tts_dir), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout,
-                       env={**__import__('os').environ, 'PYTHONIOENCODING': 'utf-8'})
+    spec = out / 'vv_parts.json'
+    spec.write_text(json.dumps([[p['script'], p['voices']] + ([cfg] if cfg else []) for p in ps], ensure_ascii=False), encoding='utf-8')
+    r = _modal(tts_dir, [str(tts_dir / 'vibevoice_modal.py'), '--script', str(spec), '--out', str(out), '--parts'], timeout)
     done = out / 'done.json'
     if r.returncode != 0 or not done.exists():
         tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-6:])
@@ -109,5 +150,59 @@ def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int 
     clips = [out / f'part_{i:03d}.wav' for i in range(len(ps))]
     if info.get('parts') != len(ps) or not all(c.exists() and c.stat().st_size > 1000 for c in clips):
         raise RuntimeError(f'Modal returned {info.get("parts")} parts for {len(ps)}')
+    return {**info, 'clips': clips}
+
+
+def _transcribe(clips: list[Path], out: Path, tts_dir: Path, timeout: int) -> list:
+    lst, res = out.with_suffix('.clips.json'), out
+    lst.write_text(json.dumps([str(c) for c in clips]), encoding='utf-8')
+    res.unlink(missing_ok=True)
+    r = _modal(tts_dir, [str(tts_dir / 'whisper_modal.py'), '--audio', str(lst), '--out', str(res), '--parts'], timeout)
+    if r.returncode != 0 or not res.exists():
+        tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-6:])
+        raise RuntimeError(f'the transcript check could not run (exit {r.returncode}): {tail[:600]}')
+    got = json.loads(res.read_text(encoding='utf-8'))
+    if len(got) != len(clips):
+        raise RuntimeError(f'the transcript check returned {len(got)} transcripts for {len(clips)} chapters')
+    return got
+
+
+def ready(tts_dir: Path) -> bool:
+    return (tts_dir / '.venv' / 'Scripts' / 'modal.exe').exists() and (tts_dir / 'vibevoice_modal.py').exists() and (Path.home() / '.modal.toml').exists()
+
+
+def render(segs: list[dict], work: Path, tts_dir: Path, log=print, timeout: int = 5400, retry_cfg: float = 1.6) -> tuple[list[Path], list[dict]]:
+    """Voice the whole episode on Modal, check every chapter with Whisper, re-voice the failures once. Returns (clips, part segments) for
+    podcast_build.assemble. Raises when the episode cannot be voiced cleanly (the builder then uses the free voices)."""
+    ps = parts(segs)
+    if not ps:
+        raise RuntimeError('no lines to voice')
+    out = work / 'vv'
+    log(f'VibeVoice: {len(ps)} parts, {sum(len(p["text"].split()) for p in ps)} words, on Modal')
+    info = _voice(ps, out, tts_dir, timeout)
+    clips = info['clips']
     log(f"VibeVoice: done in {info.get('gen_s', 0):.0f} s on the GPU ({info.get('attn')})")
+    heard = _transcribe(clips, work / 'vv_transcripts.json', tts_dir, timeout)
+    qa = [check(p['text'], t) for p, t in zip(ps, heard)]
+    bad = [i for i, q in enumerate(qa) if not q['ok']]
+    log(f"transcript check: {len(ps) - len(bad)} of {len(ps)} chapters clean" + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in bad))
+    if bad:
+        redo = [ps[i] for i in bad]
+        r2 = _voice(redo, work / 'vv_redo', tts_dir, timeout, cfg=retry_cfg)
+        h2 = _transcribe(r2['clips'], work / 'vv_redo_transcripts.json', tts_dir, timeout)
+        still = []
+        for k, i in enumerate(bad):
+            q = check(ps[i]['text'], h2[k])
+            if q['ok']:
+                clips[i] = r2['clips'][k]
+                qa[i] = {**q, 'revoiced': True}
+            else:
+                still.append(i)
+                qa[i] = {**q, 'revoiced': True}
+        log(f"transcript check after the re-voice: {len(bad) - len(still)} of {len(bad)} fixed"
+            + ''.join(f"\n  part {i + 1} ({ps[i]['chapter']}): {'; '.join(qa[i]['issues'])}" for i in still))
+        if still:
+            (work / 'vv_qa.json').write_text(json.dumps(qa, indent=1, ensure_ascii=False), encoding='utf-8')
+            raise RuntimeError(f'{len(still)} chapter(s) still not as written after a re-voice')
+    (work / 'vv_qa.json').write_text(json.dumps(qa, indent=1, ensure_ascii=False), encoding='utf-8')
     return clips, [{'speaker': p['speaker'], 'chapter': p['chapter'], 'text': p['text']} for p in ps]

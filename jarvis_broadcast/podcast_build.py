@@ -35,6 +35,8 @@ from broadcast_core import loudnorm_measured  # noqa: E402
 BASE = os.environ.get('JARVIS_SITE', 'https://macrofxmodel-production.up.railway.app')
 OUT = HERE / 'out'
 TTS_DIR = HERE / 'tts'   # VibeVoice on Modal (podcast_vv); its own venv lives here on the laptop
+# the free (Edge) voices are two: HOST (a man) and ANALYST (a woman). The four-host scripts map onto them when VibeVoice is not used.
+EDGE_SEAT = {'SOPHIE': 'ANALYST', 'HANNAH': 'ANALYST', 'TOM': 'HOST', 'GRAHAM': 'HOST', 'GUEST': 'HOST'}
 WAIT_LIMIT_S = 90 * 60
 
 
@@ -268,8 +270,9 @@ def main(argv=None) -> int:
             log(f"script: {len(segs)} lines, {j.get('words')} words, model {'used' if (j.get('model') or {}).get('used') else 'not used (' + str((j.get('model') or {}).get('reason')) + ')'}, gate {'ok' if (j.get('gate') or {}).get('ok') else 'FAILED'}")
             # the four-voice cast on VibeVoice (Modal GPU) when set up; on any failure, this episode falls back to the free voices (no retry: paid)
             clips, mix_segs, cast = None, segs, None
-            # OPT-IN until the transcript check (Whisper vs script, cut or re-voice babble) is built: on 8 Dec 2026 a test episode carried an ad-libbed swear word
-            if os.environ.get('HELIX_PODCAST_VV') and podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
+            # ON for every podcast since 9 Dec 2026 (owner: "all podcasts take the same approach" as the gold episode): VibeVoice, then the Whisper
+            # transcript check with one re-voice (podcast_vv.render). HELIX_PODCAST_EDGE=1 forces the free voices.
+            if podcast_vv.ready(TTS_DIR) and not os.environ.get('HELIX_PODCAST_EDGE'):
                 try:
                     clips, mix_segs = podcast_vv.render(segs, work, TTS_DIR, log=log)
                     cast = podcast_vv.hosts(segs)
@@ -277,6 +280,7 @@ def main(argv=None) -> int:
                     log(f'VibeVoice failed, using the free voices for this episode: {e}')
                     clips, mix_segs = None, segs
             if clips is None:
+                segs = [{**g, 'speaker': EDGE_SEAT.get(str(g.get('speaker', '')).upper(), g.get('speaker'))} for g in segs]
                 clips = render_lines(a.base, segs, work, provider, reuse=reuse)
             segs = mix_segs
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')

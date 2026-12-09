@@ -17,7 +17,21 @@ import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
 
 export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash' };
 export const PART_OF = { daily: 'podcast-daily', weekly: 'podcast-weekly', flash: 'podcast-flash' };
-export const SPEAKERS = ['HOST', 'ANALYST'];
+// THE CAST (owner, 9 Dec 2026: every podcast the way the gold episode was made). Four presenters, voiced by VibeVoice on the laptop (podcast_vv.py);
+// each show has its own line-up, the same as SHOWS in helixPodcastPublic.js. HOST and ANALYST are the older two-voice names (the template still
+// writes them); they become SOPHIE and TOM in every finished script.
+export const CAST = { daily: ['SOPHIE', 'TOM'], weekly: ['SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'], flash: ['SOPHIE', 'HANNAH', 'TOM'] };
+export const ROLES = {
+  SOPHIE: 'the host: drives the story, reacts, asks "but why?" and "hang on, what does that mean?", and sums up in plain words',
+  TOM: 'quant and mathematician: the numbers, base rates and what has or has not been tested; explains cause to effect, link by link',
+  HANNAH: 'macro strategist: central banks, rates and policy, and how the day fits the wider economy',
+  GRAHAM: 'sceptic and risk manager: pushes back, asks what would show the story wrong and where the weak link is',
+};
+export const LEGACY = { HOST: 'SOPHIE', ANALYST: 'TOM' };
+export const SPEAKERS = ['HOST', 'ANALYST', 'SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'];
+export const seatOf = s => LEGACY[s] ?? s;
+const castOf = kind => CAST[kind] ?? CAST.daily;
+const castLine = kind => `The cast, and the only speaker names you may use: ${castOf(kind).map(n => `${n} (${ROLES[n]})`).join('; ')}. Every one of them speaks, each from their own angle.`;
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
 export const CHAPTERS = {
@@ -327,8 +341,8 @@ export function factGate(segments, pack) {
   const allowed = allowedFrom(pack), violations = [];
   const segs = Array.isArray(segments) ? segments : [];
   if (!segs.length) violations.push({ line: -1, type: 'shape', token: 'no lines' });
-  const spk = new Set(segs.map(s => s?.speaker));
-  if (segs.length && !SPEAKERS.every(s => spk.has(s))) violations.push({ line: -1, type: 'shape', token: 'both voices must speak' });
+  const spk = new Set(segs.map(s => seatOf(s?.speaker)));
+  if (segs.length && spk.size < 2) violations.push({ line: -1, type: 'shape', token: 'both voices must speak' });
   segs.forEach((s, i) => {
     if (!SPEAKERS.includes(s?.speaker)) violations.push({ line: i, type: 'shape', token: `unknown speaker ${String(s?.speaker).slice(0, 20)}` });
     if (!clip(s?.text, 10)) violations.push({ line: i, type: 'shape', token: 'empty line' });
@@ -659,7 +673,7 @@ export const STYLE_EXEMPLARS = [
   { speaker: 'ANALYST', text: 'It is a way traders think about it. The desk has not tested it, so treat it as a lens, not a signal.' },
 ];
 export const SYSTEM_RULES = [
-  'You write the script of H.E.L.I.X., an audio-first markets programme for a learner. Two voices: HOST drives the narrative and pushes back ("but why?", "hang on, what does that mean?"); ANALYST explains the mechanism, cause to effect, link by link, out loud.',
+  'You write the script of H.E.L.I.X., an audio-first markets programme for a learner, presented by a small cast (named in the prompt with their roles). The host drives the narrative and pushes back ("but why?", "hang on, what does that mean?"); the others explain the mechanism, cause to effect, link by link, out loud, each from their own angle, and talk to each other, not only to the host. Presenters may use each other\'s first names now and then.',
   'British English. Written for the ear: short sentences, one idea per sentence, numbers rounded the way a person says them ("about 22 basis points", "roughly 88 percent"). Write numbers as digits.',
   'Use ONLY numbers that appear in the fact pack sentences. Never invent a number, date, time, event, name, quote or headline. If a fact is not in the pack, do not say it.',
   'Description and education only. Never give advice or a trade call. Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do or what you expect. Forward-looking content only as scenarios with no odds, and the base rates the pack gives, always with their Evidence Book grade.',
@@ -667,9 +681,9 @@ export const SYSTEM_RULES = [
   'Follow the reasoning spine of the eight questions: the story, what it rests on (the weak link), whether the data agrees now, what the market already prices and how it is positioned, how price reacted to news, what is on the calendar, the horizon, and what would change the picture. For us "expression" means how the market is pricing and positioned, never what to do.',
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
   'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
-  "The chapter \"The week's argument\" (weekly) takes each morning's story in turn: HOST argues against it using its \"what would have shown it wrong\" line and the week's facts; ANALYST defends it or concedes. Say plainly when a story did not survive the week. Never say what comes next.",
+  "The chapter \"The week's argument\" (weekly) takes each morning's story in turn: GRAHAM (or the host, when GRAHAM is not in the cast) argues against it using its \"what would have shown it wrong\" line and the week's facts; TOM or HANNAH defends it or concedes. Say plainly when a story did not survive the week. Never say what comes next.",
   'Do not write a sign-off; the programme adds its own.',
-  'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
+  'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"<one of the cast names given>","text":"..."}]}.',
 ].join('\n');
 /** { system, prompt, maxTokens } for the dialogue call. violations: the gate's list from a first try (the one retry). */
 export function dialoguePrompt(pack, violations = null) {
@@ -679,7 +693,8 @@ export function dialoguePrompt(pack, violations = null) {
   const prompt = [
     `Programme: the ${KINDS[pack.kind]} episode for ${pack.dayWords}. Length: ${lo} to ${hi} spoken words in total.`,
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
-    'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${e.speaker}: ${e.text}`),
+    castLine(pack.kind),
+    'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${seatOf(e.speaker)}: ${e.text}`),
     'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.`),
     pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so listeners know them: ${pack.known.join(', ')}. Use these freely and do NOT define them; at most a few words of reminder the first time ("the VIX, the fear gauge,").` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
@@ -700,7 +715,7 @@ export function parseDialogue(reply, parseJson = null) {
   let chapter = CHAPTERS.intro;
   const fix = (sp, t, ch) => { const speaker = String(sp ?? '').trim().toUpperCase(); if (ch && known.has(norm(ch))) chapter = known.get(norm(ch)); const tx = clip(t, 1200); return SPEAKERS.includes(speaker) && tx ? { speaker, text: tx, chapter } : null; };
   if (Array.isArray(j?.segments)) return j.segments.map(s => fix(s?.speaker, s?.text, s?.chapter)).filter(Boolean).slice(0, 400);
-  return String(text).split(/\r?\n/).map(l => /^\s*\**(HOST|ANALYST)\**\s*:\s*(.+)$/i.exec(l)).filter(Boolean).map(m => fix(m[1], m[2])).filter(Boolean).slice(0, 400);
+  return String(text).split(/\r?\n/).map(l => /^\s*\**(HOST|ANALYST|SOPHIE|TOM|HANNAH|GRAHAM)\**\s*:\s*(.+)$/i.exec(l)).filter(Boolean).map(m => fix(m[1], m[2])).filter(Boolean).slice(0, 400);
 }
 const withSignoff = (segs, pack) => [...segs.filter(s => s.chapter !== CHAPTERS.signoff), ...templateDialogue(pack).filter(s => s.chapter === CHAPTERS.signoff)];
 
@@ -733,8 +748,8 @@ export function repairScript(segs, pack, gate) {
 // re-say what is there: the same fact gate runs on the result, every number in the original must still be heard, the chapters stay in order and the
 // length stays within bounds. Anything else, or a call that throws (paid API: no retry), keeps the original script unchanged.
 export const POLISH_RULES = [
-  'You are the dialogue editor of H.E.L.I.X., a two-presenter markets programme for learners. You get a finished script that is accurate but sounds like a briefing read out in turns. Rewrite it so it sounds like two presenters who know each other well, talking.',
-  'HOST is curious and quick, reacts, pushes back and sums up in plain words; ANALYST explains, cause to effect, warmly and without lecturing.',
+  'You are the dialogue editor of H.E.L.I.X., a markets programme for learners with a small cast of presenters. You get a finished script that is accurate but sounds like a briefing read out in turns. Rewrite it so it sounds like presenters who know each other well, talking.',
+  'Each presenter keeps their role (the cast is given with the chapter). The host is curious and quick, reacts, pushes back and sums up in plain words; the others explain, cause to effect, warmly and without lecturing, and pick up each other\'s points. Use only the cast names given; a point may pass to another presenter when it fits their role, and every presenter in the chapter keeps a share of it.',
   'How: use contractions (it\'s, that\'s, didn\'t, we\'ve). Start lines the way people do ("Right,", "Yeah,", "Well,", "OK, so", "And"). Let each line answer or pick up the words of the line before it. Break any explanation longer than about 45 words into an exchange: the other voice reacts, asks or finishes the thought. Add short reactions as their own lines ("Right.", "Huh.", "Wait, really?", "OK, that makes sense."), at most one every three or four lines. Vary sentence length. Turn read-out phrasing such as \'Yahoo ran: "headline", a story touching OIL\' into how a person mentions a news story.',
   'Reword freely: this is a rewrite, not a light edit. Say each point the way a person would say it out loud, not the way it is written. Drop read-aloud labels such as "Why it matters:", "On the geopolitical wire," or "That link is broken:" and say the point in a sentence instead ("and the reason that matters is..."). Avoid list-like sentences with colons. Let the voices share an explanation: one starts, the other finishes or adds the consequence. The host may say back what they heard in their own words before the analyst goes on.',
   'No repetition. Never read out a run of sentences built the same way ("the 2-year yield is down 6 basis points, the 10-year yield is down 6 basis points, the 30-year yield is down 6 basis points"). Group moves that are the same or close: "yields fell right along the curve, about 6 basis points at every maturity", or "the 2- and 10-year both fell 6 basis points, the 30-year a little less at 4". Lead with the one that stands out, then the rest together. Do not repeat a phrase the script has already used ("over the week", "past its noise band", "the clearest chain") more than once in a chapter; say it another way. A number said once does not need saying again.',
@@ -742,15 +757,15 @@ export const POLISH_RULES = [
   'Keep every fact and every number exactly as written, in digits, with the same unit; never add, round differently, or move a number to a different claim (grouping identical moves into one sentence is fine). Add no new fact, number, date, time, event, name, quote or headline. Keep each Evidence Book grade and each outcome word (held, did not hold, not yet, could not check) as written.',
   'Never use the words long, short, buy, sell, target, should, recommend, sizing or leverage, never "we expect", "I expect" or "you could / need to" (curve words like "the long end" and "short-dated", and "inflation target", are allowed). Never say what price will do. Description and education only.',
   'Do not add definitions of terms that the script does not define; if a line explains a term the listeners already know (a basis point, the VIX), it may be cut down to a few words of reminder.',
-  'No stage directions, no brackets, no sound effects, no laughter written out, no names for the presenters. Keep the chapters in the same order with the same chapter titles. Keep the length within 10 percent of the original. Do not write a sign-off.',
-  'Reply with JSON only: {"segments":[{"chapter":"<the chapter title>","speaker":"HOST"|"ANALYST","text":"..."}]}.',
+  'No stage directions, no brackets, no sound effects, no laughter written out. Presenters may use each other\'s first names now and then. Keep the chapters in the same order with the same chapter titles. Keep the length within 10 percent of the original. Do not write a sign-off.',
+  'Reply with JSON only: {"segments":[{"chapter":"<the chapter title>","speaker":"<one of the cast names given>","text":"..."}]}.',
 ].join('\n');
 /** { system, prompt, maxTokens } for the conversation pass over ONE chapter (a whole script in one go came back nearly unchanged). prev: the line before it, for flow. */
 export function polishPrompt(segs, pack, prev = null) {
-  const own = segs.filter(s => s.chapter !== CHAPTERS.signoff).map(s => ({ speaker: s.speaker, text: s.text }));
+  const own = segs.filter(s => s.chapter !== CHAPTERS.signoff).map(s => ({ speaker: seatOf(s.speaker), text: s.text }));
   const title = segs[0]?.chapter ?? '';
   return { system: POLISH_RULES, temperature: 0.9, maxTokens: Math.min(4000, 400 + wordCount(own) * 4),
-    prompt: [`One chapter of the ${KINDS[pack.kind] ?? ''} episode: "${title}", ${wordCount(own)} words. Rewrite it as described; every line you write belongs to this chapter.`,
+    prompt: [`One chapter of the ${KINDS[pack.kind] ?? ''} episode: "${title}", ${wordCount(own)} words. Rewrite it as described; every line you write belongs to this chapter.`, castLine(pack.kind),
       prev ? `The line just before this chapter (for flow only, do not repeat it): ${prev.speaker}: ${prev.text}` : 'This chapter opens the episode.',
       JSON.stringify({ segments: own })].join('\n') };
 }
@@ -759,7 +774,7 @@ export function polishCheck(orig, next, pack) {
   const own = a => a.filter(s => s.chapter !== CHAPTERS.signoff);
   const gate = factGate(next, pack);
   // a one-voice chapter is fine when the original was one voice too (the both-voices rule is for the whole script)
-  const oneVoice = new Set(own(orig).map(x => x.speaker)).size < 2;
+  const oneVoice = new Set(own(orig).map(x => seatOf(x.speaker))).size < 2;
   const v = gate.violations.filter(x => !(oneVoice && x.token === 'both voices must speak'));
   if (v.length) return { ok: false, why: 'fact gate', gate: { ok: false, violations: v } };
   const vals = a => own(a).flatMap(s => numbersIn(s.text).map(n => (n.kind === 'time' ? n.value : String(Math.abs(n.value)))));
@@ -819,7 +834,7 @@ export function speakable(segs) {
 }
 export async function scriptFor(pack, { callModel = null, parseJson = null, useModel = true, label = null, polish = true, polishModel = null } = {}) {
   const template = () => { const segs = templateDialogue(pack); return { segs, gate: factGate(segs, pack) }; };
-  const done0 = (segs, gate, model) => ({ segments: speakable(segs), chapters: chaptersOf(segs), factPack: pack, gate, model });
+  const done0 = (segs, gate, model) => ({ segments: speakable(segs).map(s => ({ ...s, speaker: seatOf(s.speaker) })), chapters: chaptersOf(segs), factPack: pack, gate, model });
   // a gate-passing MODEL script gets the conversation pass (one more call); the template and a thrown model call do not
   const done = async (segs, gate, model) => {
     if (!polish || !model?.used || !gate?.ok || typeof callModel !== 'function') return done0(segs, gate, model);

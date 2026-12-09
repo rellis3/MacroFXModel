@@ -29,6 +29,8 @@ The podcast's four hosts are voiced by VibeVoice-7B (Microsoft, MIT weights). Th
 
 **Cost and speed:** about 1 s of GPU time per second of speech (roughly 50p for an 8-minute episode). The Starter plan includes about $30 a month of free compute.
 
-**Off by default (8 Dec 2026).** VibeVoice sometimes ad-libs, babbles or swears: one test episode had an ad-libbed "ah shit". It stays opt-in (set `HELIX_PODCAST_VV=1`) until the builder checks every part with a Whisper transcript (`whisper_modal.py` and `check_transcript.py` in the laptop folder) and cuts or re-voices anything not in the script.
+**On for every podcast since 9 Dec 2026** (owner: all podcasts the way the gold episode was made). VibeVoice sometimes ad-libs, babbles or swears (8 Dec: an ad-libbed "ah shit"), so after voicing, `podcast_vv.render` sends every chapter to Whisper large-v3 (`whisper_modal.py --parts`) and compares what was heard with the script (`podcast_vv.check`: under 85% of words lining up, a run of 4+ words added, dropped or changed, or a swear word not in the script fails the chapter). A failed chapter is voiced once more at cfg_scale 1.6 (decoding is greedy, so the same settings repeat the same audio) and checked again; if any chapter still fails, the episode uses the free Edge voices instead. The results are in `vv_qa.json` in the episode folder. `HELIX_PODCAST_EDGE=1` forces the free voices.
+
+The scripts are written for the cast by the server (`CAST` and `ROLES` in `js/jarvis/helixPodcastCore.js`: flash Sophie, Hannah, Tom; weekly all four; daily Sophie, Tom). The older HOST/ANALYST names become Sophie and Tom.
 
 **If it fails:** `podcast_build.py` falls back to the free voices for that episode and does not retry. Set `HELIX_PODCAST_EDGE=1` to force the free voices.

@@ -53,6 +53,13 @@ def voice(script: str, voices: list[str], model: str = "7B", cfg_scale: float = 
                          generation_config={"do_sample": False}, verbose=False, is_prefill=True)
         return out.speech_outputs[0].float().cpu().numpy().squeeze()
 
+    def say_with(text, vs, cfg):
+        inputs = proc(text=[text.replace("’", "'").strip()], voice_samples=[[ref(v) for v in vs]], padding=True, return_tensors="pt", return_attention_mask=True)
+        inputs = {k: (v.to("cuda") if torch.is_tensor(v) else v) for k, v in inputs.items()}
+        out = m.generate(**inputs, max_new_tokens=None, cfg_scale=float(cfg), tokenizer=proc.tokenizer,
+                         generation_config={"do_sample": False}, verbose=False, is_prefill=True)
+        return out.speech_outputs[0].float().cpu().numpy().squeeze()
+
     def flow(a, sr=24000, max_gap=0.28):
         """Cap every silence at max_gap seconds, so turns follow on like real talk instead of waiting."""
         win = int(sr * 0.02); n = len(a) // win
@@ -72,7 +79,9 @@ def voice(script: str, voices: list[str], model: str = "7B", cfg_scale: float = 
         clips = {v: wav(say(f"Speaker 1: {script}", [v])) for v in voices}
         return {"clips": clips, "load_s": load_s, "gen_s": time.time() - t1, "attn": attn, "model": path}
     if parts:      # an episode: [[script, [voices]], ...], one model load, one WAV per part (chapter)
-        wavs = [wav(say(t, vs)) for t, vs in parts]
+        # a part may carry a third item, its own cfg_scale: the re-voice of a part that failed the transcript check (decoding is greedy, so the same
+        # settings would give the same audio; 2026-12-09)
+        wavs = [wav(say_with(p[0], p[1], p[2] if len(p) > 2 else cfg_scale)) for p in parts]
         return {"wavs": wavs, "load_s": load_s, "gen_s": time.time() - t1, "attn": attn, "model": path}
     audio = say(script, voices)
     return {"wav": wav(audio), "seconds": len(audio) / 24000, "load_s": load_s, "gen_s": time.time() - t1, "attn": attn, "model": path}

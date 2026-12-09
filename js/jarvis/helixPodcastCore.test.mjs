@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
   conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount, repairScript, polishScript, polishCheck, polishPrompt, POLISH_RULES, splitGlossary, markTaught, podEpisodeId, REEXPLAIN_DAYS,
-  cbFromCore,
+  cbFromCore, CAST, seatOf,
 } from './helixPodcastCore.js';
 import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
@@ -328,4 +328,26 @@ test('speakable: grunts the voices would spell out ("Mm." heard as letters) neve
   const out = speakable([{ speaker: 'HOST', text: 'Mm.' }, { speaker: 'HOST', text: 'Huh.' }, { speaker: 'HOST', text: 'Mm, and how did price react?' }, { speaker: 'ANALYST', text: 'Right. Hmm, so what next?' }, { speaker: 'ANALYST', text: 'The summer figure held.' }]);
   assert.deepEqual(out.map(x => x.text), ['Right.', 'Right.', 'And how did price react?', 'Right. So what next?', 'The summer figure held.']);
   assert.equal(out[0].speaker, 'HOST');
+});
+
+// owner, 9 Dec 2026: every podcast the way the gold episode was made: the four-host cast, a line-up per show
+test('the cast: each show names its own line-up in the prompt, and finished scripts carry the names, never HOST/ANALYST', async () => {
+  assert.deepEqual(CAST.flash, ['SOPHIE', 'HANNAH', 'TOM']); assert.deepEqual(CAST.weekly, ['SOPHIE', 'TOM', 'HANNAH', 'GRAHAM']);
+  const pf = dialoguePrompt(pack('flash')).prompt, pw = dialoguePrompt(pack('weekly')).prompt;
+  assert.match(pf, /The cast.*SOPHIE \(the host.*HANNAH \(macro strategist.*TOM \(quant/); assert.ok(!/GRAHAM \(/.test(pf));
+  assert.match(pw, /GRAHAM \(sceptic/);
+  assert.ok(!/"HOST"\|"ANALYST"/.test(dialoguePrompt(pack()).system));
+  // a model script in the new names passes the gate; one voice alone does not
+  const p = pack(), four = [{ chapter: 'The story', speaker: 'SOPHIE', text: 'Oil fell 1.9 percent.' }, { chapter: 'The story', speaker: 'HANNAH', text: 'And inflation expectations rose 3 basis points.' }];
+  assert.equal(factGate(four, p).ok, true);
+  assert.ok(factGate(four.map(s => ({ ...s, speaker: 'TOM' })), p).violations.some(v => v.token === 'both voices must speak'));
+  assert.ok(factGate([{ ...four[0], speaker: 'HOST' }, { ...four[1], speaker: 'SOPHIE' }], p).violations.some(v => v.token === 'both voices must speak'));   // HOST is Sophie
+  // parse "NAME: text" lines too
+  assert.deepEqual(parseDialogue('GRAHAM: Oil fell 1.9 percent.\nTOM: Yes.').map(s => s.speaker), ['GRAHAM', 'TOM']);
+  // the template (HOST/ANALYST) and a model script in the old names come out as SOPHIE and TOM
+  const t = await scriptFor(p, { useModel: false });
+  assert.ok(t.segments.every(s => ['SOPHIE', 'TOM'].includes(s.speaker)));
+  const m = await scriptFor(p, { callModel: async () => ({ text: good(p) }), polish: false });
+  assert.deepEqual([...new Set(m.segments.map(s => s.speaker))].sort(), ['SOPHIE', 'TOM']);
+  assert.equal(seatOf('ANALYST'), 'TOM'); assert.equal(seatOf('HANNAH'), 'HANNAH');
 });
