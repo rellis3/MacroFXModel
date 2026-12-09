@@ -32,6 +32,23 @@ known = json.load(open("tests/KNOWN_FAILING.json")) if os.path.exists("tests/KNO
 
 ran = passed = 0
 unexpected, still_known, now_passing = [], [], []
+class _MonkeyPatch:
+    """The part of pytest's monkeypatch fixture this repo's tests use: setattr (object + name), undone after the test."""
+    _MISSING = object()
+    def __init__(self):
+        self._saved = []
+    def setattr(self, target, name, value):
+        self._saved.append((target, name, getattr(target, name, self._MISSING)))
+        setattr(target, name, value)
+    def undo(self):
+        for target, name, old in reversed(self._saved):
+            if old is self._MISSING:
+                delattr(target, name)
+            else:
+                setattr(target, name, old)
+        self._saved.clear()
+
+
 for f in files:
     mod_name = f[:-3].replace("\\", "/").replace("/", ".")
     try:
@@ -47,13 +64,19 @@ for f in files:
         ran += 1
         t0 = time.time()
         try:
-            # pytest-style fixtures this repo's tests use: tmp_path only
+            # pytest-style fixtures this repo's tests use: tmp_path and monkeypatch
             params = inspect.signature(fn).parameters
-            if "tmp_path" in params:
-                with tempfile.TemporaryDirectory() as d:
-                    fn(tmp_path=pathlib.Path(d))
-            else:
-                fn()
+            mp = _MonkeyPatch() if "monkeypatch" in params else None
+            kw = {"monkeypatch": mp} if mp else {}
+            try:
+                if "tmp_path" in params:
+                    with tempfile.TemporaryDirectory() as d:
+                        fn(tmp_path=pathlib.Path(d), **kw)
+                else:
+                    fn(**kw)
+            finally:
+                if mp:
+                    mp.undo()
             passed += 1
             if key in known:
                 now_passing.append(key)
