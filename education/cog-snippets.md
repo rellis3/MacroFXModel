@@ -644,3 +644,22 @@ book §0.1). Rich's question is in the book; C.OG's reply verbatim:
 and second derivatives, and treat a short-vs-long vol jump as a developing vol event; the opportunity is in regime
 changes, pre-positioning before big breakouts or reversions, and solving historically for which characteristics lead to
 reversion vs continuation. Programme: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` (claims M1-M8 in §0.2).
+
+## 17. "Identifying vol event coming … options structures where direction doesn't matter at all" (DM to Rich, 2026-12-09)
+
+Rich sent a progress summary (vol distribution built; short-vs-long jump raises big-move odds; 1st derivative best on the
+forecaster's expected change; 2nd derivative = burst-peaking cue; burst layer better at "nothing coming"; size and timing,
+not direction; stress test against plain recent vol under way). Verbatim (owner screenshot, 21:58-21:59; the last line was
+cut off in the screenshot):
+
+> **C.OG (21:58):** Now that alone is extremely valuable / The identifying vol event coming / Because you know you can
+> have options structures where direction doesn't matter at all / Purely the volatility / And you can profit from that
+> directly
+>
+> **C.OG (21:59):** Overall this is all looking amazing / [cut off]
+
+**Reading (ours).** The use he has in mind is a direction-free options position (long straddle / strangle style): it pays
+when the move that comes is bigger than the move the option price already allows for. So the test that matches him is not
+"realised beats our forecast" but "realised beats implied": does the vol-event signal pick hours/days where the move exceeds
+what implied vol charged? That is a harder bar, because options already price recent vol (clustering), which is exactly
+what the strong-control rerun (book §38) measures.

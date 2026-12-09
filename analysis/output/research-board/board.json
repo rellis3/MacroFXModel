@@ -2833,6 +2833,35 @@
    ]
   },
   {
+   "id": "vts-vol-event-vs-implied",
+   "programme": "Vol term structure",
+   "column": "idea",
+   "title": "Does the vol-event signal beat what options already charge? (direction-free straddle test)",
+   "theory": "C.OG 2026-12-09: identifying a vol event coming is valuable on its own: options structures where direction doesn't matter, profit purely from the volatility",
+   "why": "A long straddle pays only if the move beats the implied vol paid. Our tests so far ask whether realised beats OUR forecast; options already price recent vol",
+   "objective": "On days/hours the layer flags, does |move| exceed the implied-vol move (GVZ gold, VXN NQ, EURUSD IV) more often than on unflagged ones, after the strong control",
+   "steps": [
+    "Wait for the strong-control rerun (vts-fix-strongctrl)",
+    "Daily: |open-close| and range vs implied-vol breakeven (0.8 x IV/sqrt(252)), flagged vs not",
+    "Intraday only for NQ if 0DTE implied is available; else daily only",
+    "Straddle P&L proxy with costs, both halves"
+   ],
+   "outcome": "",
+   "next": "",
+   "links": [
+    "education/cog-snippets.md"
+   ],
+   "from": [
+    "vts-fix-strongctrl"
+   ],
+   "log": [
+    [
+     "2026-12-09",
+     "Idea from C.OG's reply; brief to come after the rerun."
+    ]
+   ]
+  },
+  {
    "id": "vts-cog-lines",
    "programme": "Vol term structure",
    "column": "done",
