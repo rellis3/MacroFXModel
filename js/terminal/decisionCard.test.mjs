@@ -17,7 +17,8 @@ const catalysts = { ok: true, builtAt: '2026-12-09T20:00:00Z', data: {
     { at: '2026-12-10T08:30:00.000Z', date: '2026-12-10', ccy: 'CHF', kind: 'cb-decision', event: 'SNB Policy Rate', consensus: '0.00%', prev: '0.00%' },
   ] } };
 const moves = { ok: true, events: [{ ms: Date.parse('2026-12-10T08:30:00Z'), ccy: 'CHF', events: ['SNB Monetary Policy Assessment', 'SNB Policy Rate'], note: 'no release history held',
-  markets: [{ label: 'USD/CHF', implied: { move: 0.888, tenor: '1w', premium: { ratio: 1.98, quietDayMove: 0.448 } }, realised: null }] }] };
+  markets: [{ label: 'USD/CHF', implied: { move: 0.888, tenor: '1w', premium: { ratio: 1.98, quietDayMove: 0.448 } }, realised: null }] },
+  { ms: Date.parse('2026-12-11T10:00:00Z'), ccy: 'EUR', events: ['German CPI'], note: 'another release', markets: [{ label: 'EUR/USD', implied: { move: 0.4 } }] }] };   // must not land on the ECB card
 const reactions = { live: [
   { ccy: 'USD', event: 'Federal Funds Rate', ms: Date.parse('2026-12-09T19:00:00Z'), surprise: { actual: '4.25%', estimate: '4.25%', size: 'in line' },
     markets: [{ label: 'EUR/USD', unit: '%', m30: -0.431, usual30: 0.128 }, { label: 'US 2y note', unit: '%', m30: null, usual30: 0.029 }] },
@@ -35,6 +36,7 @@ test('upcoming: the next ten days of decisions, joined to the rate row, the opti
   assert.equal(snb.size[0].implied, 0.888); assert.equal(snb.size[0].vsQuiet, 1.98);
   assert.equal(snb.lean, NO_LEAN);
   assert.equal(c.upcoming[1].consensus, null);                                    // ECB not on this week's calendar: no consensus yet
+  assert.equal(c.upcoming[1].size.length, 0); assert.match(c.upcoming[1].sizeNote, /once the decision is on this week/);   // and no size borrowed from another release
 });
 
 test('decided: rate decisions of the last 36 hours, once each, with the first half hour against usual', () => {

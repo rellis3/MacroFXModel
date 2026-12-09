@@ -23,7 +23,7 @@ const BANK_OF = { USD: 'Fed', EUR: 'ECB', GBP: 'BoE', JPY: 'BoJ', CHF: 'SNB', CA
 export const LEANS = {
   USD: { id: 'post-fomc-usd-drift', verdict: 'validated', text: 'After FOMC meetings (2016 on) the dollar basket has risen about 0.3% more than its usual drift over the next five sessions, in 70% of meetings, whatever the decision; it beat a 10,000-draw placebo and held in both halves. In-sample only and weaker since 2022 (+0.2%, 34 meetings, not significant), so not forward-proven.' },
 };
-export const NO_LEAN = { id: 'cb-tone-direction', verdict: 'null', text: 'No tested direction for this decision. The Fed statement\'s tone is priced inside 30 minutes and did not predict the next day (82 meetings), so the decision is read for size, not direction.' };
+export const NO_LEAN = { id: 'cb-tone-direction', verdict: 'null', short: 'none: a decision is read for size, not direction', text: 'No tested direction for this decision. The Fed statement\'s tone is priced inside 30 minutes and did not predict the next day (82 meetings), so the decision is read for size, not direction.' };
 
 /** The rate row for a currency on a London date from the catalysts events (the first rate-decision row, else the first cb-decision row). */
 function rateRow(events, ccy, date) {
@@ -32,7 +32,8 @@ function rateRow(events, ccy, date) {
 }
 /** The event-moves entry for a currency nearest a time (within 3 hours). */
 function movesFor(moves, ccy, ms) {
-  const ev = (moves?.events ?? []).filter(e => e && e.ccy === ccy && fin(e.ms) && (!fin(ms) || Math.abs(e.ms - ms) <= 3 * HOUR));
+  if (!fin(ms)) return null;      // no time yet (not on this week's calendar): never borrow another release's size
+  const ev = (moves?.events ?? []).filter(e => e && e.ccy === ccy && fin(e.ms) && Math.abs(e.ms - ms) <= 3 * HOUR);
   return ev.sort((a, b) => (RATE_ROW.test(b.events?.join(' ') ?? '') - RATE_ROW.test(a.events?.join(' ') ?? '')) || (a.ms - b.ms))[0] ?? null;
 }
 const sizeOf = e => (e?.markets ?? []).map(m => ({
