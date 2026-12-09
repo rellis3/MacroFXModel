@@ -438,3 +438,29 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     older (timing, not definition). The real check is Monday's completed Asia and London sessions. /api/market-live built at
     22:00 with 0 markets (quality pass: the light check does not look inside), 33 markets by 22:49. Event calendar 2/2 on the new week.
     IBKR 8 Dec roll: automatic (Mar27 Eurex contract files present), the memory note was stale.
+- 2026-12-09 (Monday checks banked; FRED, calendar, live-layer quality):
+  - MONDAY CHECKS PASSED: core R vs V1 identical on 7 and 8 Dec (score -1.25, every driver equal; V1 retirement asked after ~a week,
+    about 14 Dec). session-refs 84/84 agree on completed sessions (asia 28, london 12, ny 12, prior 32). Event calendar passes 7-9 Dec.
+    A25 runs: /api/desk-run head.book.voice.anchoredPillars present, empty (zeroed none) on 9 Dec.
+  - DUPLICATE SCAN re-run (scripts/core/duplicate_reads.mjs): 526 analysis routes, 165 raw sources, 40 read by two or more pieces of
+    code (77 on 4 Dec), 15 of them already held by a core dataset. OI and vol forecast no longer appear (adopted 4-5 Dec). What is left
+    is mostly NOT a duplicate number: central-bank hosts are different documents per module (speeches, calendars, policy rates, yields;
+    the one shared file, the BoE curve zip, is read for two different sheets), bot logs and research fetches. The real remainder:
+    FRED series read by several engines (one shared copy since 6 Dec, each engine a different calculation), the API-vs-CSV double
+    path for FRED, Bias V1/V2/core R side by side (owner decision), and the session definitions below.
+  - FRED (df4009f, live): server.js _fredSeries (macro-regime-fx study) and _fetchFredDaily (/api/yield-coupling-real) read the shared
+    FRED history instead of pulls of their own. Production before/after: yield-coupling-real 2Y and 10Y identical (5489 days each);
+    the regime study rebuilt before and after the deploy identical byte for byte (128,914 bytes less builtAt).
+  - FRED API vs CSV shadow compare (js/core/fred.js pathCompare, served as `paths` on /api/core/fred-pulls; memory only, no pulls of its
+    own): first read 7/7 series identical over thousands of dates (BAMLH0A0HYM2 784, DFII10 5986, DGS10 5736, DGS2 5736, DTWEXBGS
+    5245, T10YIE 5987, VIXCLS 9333; same last date). After about a week of identical reads, the CSV readers can share one copy.
+  - CALENDAR (82d6143, live): the last good ForexFactory week is saved to KV ff_week_last_good_v1 (Cloudflare; only when it changed, at
+    most every 10 min); with nothing cached (a restart while ForexFactory refuses) js/econCalendar.js serves that file unchanged, as a
+    failed pull naming the copy's age, so event-calendar quality is warn (cached rows served), not withheld. First write 12:41:39.
+  - MARKET-LIVE quality (3df8baf, live): a holds rule per wrapped engine (js/core/engines.js HOLDS); market-live with markets {} inside
+    an open FX week (Mon 00:00 to Fri 20:00 UTC) now fails its check (reported, never withheld). 7 checks, pass at 12:43.
+  - SESSION REFS stay 'switching': the compare covers the digest Asia (switched 4 Dec) and market-live. market-live's prior levels
+    already come from the same refLevels the core uses; its live sessions include unfinished ticks, so moving them to the core's
+    completed bars would change their meaning. The other readers (levelReach Asia 00-07, levelsV2 and TDE 22:00 UTC + 6h, QMR gates,
+    desk 08:00 open, ccyStrengthCore) each use a window the core does not hold; moving any onto the owner's one Asia (00-06 London)
+    changes its numbers: owner question.
