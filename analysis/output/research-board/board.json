@@ -3281,6 +3281,48 @@
      "Registered (JORDAN_STEPS step C)"
     ]
    ]
+  },
+  {
+   "id": "line-system-forward-record",
+   "programme": "Gold line system",
+   "column": "forward",
+   "verdict": null,
+   "title": "Forward record: gold system, 6E on Jordan's recipe lines, and the scan portfolio",
+   "theory": "Only new sessions can confirm a result found on data we've already looked at many times.",
+   "why": "JORDAN_STEPS steps B and F",
+   "objective": "Score sessions 2026-12-03 -> 2027-06-01 once, on or after 2027-06-02, against shuffled lines.",
+   "steps": [
+    {
+     "t": "Prereg",
+     "done": true
+    },
+    {
+     "t": "Wait for data (to 2027-06-01)",
+     "done": false
+    },
+    {
+     "t": "Score once",
+     "done": false
+    },
+    {
+     "t": "Bank",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "Score on/after 2027-06-02",
+   "links": [
+    [
+     "Prereg",
+     "forge/LINE_SYSTEM_FORWARD_RECORD_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-09",
+     "Registered"
+    ]
+   ]
   }
  ],
  "cog_questions": {
