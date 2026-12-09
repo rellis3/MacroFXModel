@@ -12944,6 +12944,7 @@ svcInterval('morningBrief', async () => {
 // one built). One set per meeting-and-kind — see kv.js's fomc_ prefix note for
 // why these are irreplaceable point-in-time captures, not caches.
 const _FOMC_HEARTBEAT_KV = 'fomc_fetch_log';
+const _fomcAnalysisTries = new Map();   // `${kind}_${date}` → analysis retries this run (see _fomcAutoCheck)
 const _FOMC_MAX_CHARS = 14_000; // prompt-input cap for long minutes/transcripts
 
 function _fomcKindLabel(kind) {
@@ -13072,7 +13073,19 @@ async function _fomcAutoCheck(reason = 'schedule') {
   const log = [];
   for (const rel of pending) {
     const already = await _fomcGetRaw(rel.kind, rel.meetingDate);
-    if (already) continue;
+    if (already) {
+      // Text captured but no analysis: the model call failed, or a deploy restarted the server mid-call (2026-12-09: the
+      // statement sat "awaiting fetch" for over an hour because every later tick skipped it). Retry the analysis only, for
+      // releases from the last 3 days, at most 3 tries per document per server run, so an old gap can't call the model every tick.
+      if (!_aiAnyKey() || Date.now() - rel.expectedAt > 3 * 86_400_000) continue;
+      const key = `${rel.kind}_${rel.meetingDate}`;
+      if ((_fomcAnalysisTries.get(key) ?? 0) >= 3) continue;
+      if (await _coreCblRead(kv, `fomc_analysis_${rel.kind}_${rel.meetingDate}`).catch(() => null)) continue;
+      _fomcAnalysisTries.set(key, (_fomcAnalysisTries.get(key) ?? 0) + 1);
+      try { await _buildFomcAnalysis(rel.kind, rel.meetingDate); log.push(`${rel.kind} ${rel.meetingDate} ✓ analysed (retry)`); }
+      catch (e) { log.push(`${rel.kind} ${rel.meetingDate} analysis ✗ ${e.message}`); }
+      continue;
+    }
     try {
       const r = await FOMC_FETCHERS[rel.kind](rel.meetingDate);
       if (!r.ok) { if (!r.notYetPublished) log.push(`${rel.kind} ${rel.meetingDate} ✗ ${r.error || r.status}`); continue; }
