@@ -2863,6 +2863,38 @@
      "Built, run and on the page."
     ]
    ]
+  },
+  {
+   "id": "vts-cog-score",
+   "programme": "Vol term structure",
+   "column": "done",
+   "verdict": "his sigma worse on QLIKE (level); gold GVZ ties ours on timing; random-walk multipliers barely help; width = IV premium (gold) + fat tails (NQ)",
+   "title": "C.OG's lines scored like ours: QLIKE raw and calibrated, hit rate, pinball; his vs random-walk multipliers",
+   "theory": "Owner 2026-12-09: score his lines for QLIKE; better or worse with the random-walk line value?",
+   "why": "Find out why his lines are wider and whether his vol carries information ours lacks",
+   "objective": "Same scoring for his lines and ours",
+   "steps": [
+    "cog2_score.py, 2018-06 to 2026-08, London and GMT days",
+    "QLIKE raw and calibrated, bootstrap CI",
+    "beyond-line %, pinball at p50/p75, his vs random-walk vs ours",
+    "Book section 37"
+   ],
+   "outcome": "QLIKE raw (level counts): his range sigma worse on all 3 (gold 0.400 vs 0.348). Calibrated (timing only): gold tie on HL, his better on gold OC; EURUSD and NQ worse. Random-walk multipliers: gold beyond-p50 21->25%, pinball 0.317->0.288, still far from ours (53%, 0.233); EURUSD/NQ barely move. Level ratio HL^2: his gold 0.75 (sigma ~13% high = IV premium), NQ 1.18 (level fine, lines wide from fat tails).",
+   "next": "Gold GVZ timing as a candidate input to our sigma race (a layer, not an overwrite)",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/cog2_score.py",
+    "analysis/output/vol-term-structure-surface/tables/cog2_score.json"
+   ],
+   "from": [
+    "vts-cog-lines"
+   ],
+   "log": [
+    [
+     "2026-12-09",
+     "Run; book section 37."
+    ]
+   ]
   }
  ],
  "cog_questions": {

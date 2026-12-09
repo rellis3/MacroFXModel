@@ -2880,3 +2880,29 @@ as on our lines; log-loss lift over the move-only model gold +0.18 [0.02, 0.35],
 (ours +0.16 / +0.27 / +0.56). Touch cells passing on at least 2 of these 3 markets: 1 on his lines (no release in the 30 min
 before, 4 h), 4 on ours. Same reading: his characteristics say whether a touch resolves, not which way. The audit's dummy
 mismatch (finding 6) applies to both.
+
+## 37. Scoring C.OG's lines like ours: QLIKE, hit rate, pinball; his multipliers vs random-walk ones (2026-12-09)
+
+Owner: "If we score his lines for QLIKE how does it score? Better or worse with the random walk line value included".
+`cog2_score.py` -> `tables/cog2_score.json`. 2018-06 to 2026-08, about 2,300 days per market, on our day (London 00-22)
+and his (GMT 00-24); the two give the same reading, London shown. His sigma = replica vol / sqrt(252); ours = the daily
+QLIKE pick (`sig_<line>`). Random-walk multipliers: HL 1.513 / 1.853, OC 0.674 / 1.150 (Brownian range, half-normal).
+Bootstrap 95% CI on his minus ours (positive = his worse).
+
+| HL line | QLIKE raw (level counts) his / ours | QLIKE calibrated (timing only) his / ours | beyond p50: his / rw / ours | pinball p50: his / rw / ours |
+|---|---|---|---|---|
+| GOLD | 0.400 / 0.348 [+0.03, +0.07] | 0.342 / 0.345 [-0.015, +0.008] tie | 21 / 25 / 53% | 0.317 / 0.288 / 0.233 |
+| EURUSD | 0.326 / 0.294 [+0.02, +0.04] | 0.322 / 0.293 [+0.02, +0.04] | 36 / 36 / 50% | 0.109 / 0.108 / 0.096 |
+| NQ | 0.378 / 0.340 [+0.01, +0.06] | 0.375 / 0.335 [+0.02, +0.06] | 40 / 43 / 54% | 0.330 / 0.326 / 0.298 |
+
+OC (|open-close|): calibrated QLIKE his better on gold (1.501 vs 1.537, [-0.065, -0.008]), worse on EURUSD and NQ.
+Mean realised HL^2 / random-walk forecast (1.0 = level right): his gold 0.75, EURUSD 0.82, NQ 1.18; ours 1.09 / 0.92 / 0.99.
+
+**What it says.** As a vol forecast his sigma scores worse than ours on all three for the range, mostly from level. Take
+the level out and gold's GVZ times the day as well as our pick (and the open-close better): implied vol carries real
+timing on gold. EURUSD (10-day Parkinson) and NQ (VXN x 0.82) are worse on timing too. Swapping his multipliers for pure
+random-walk ones helps only a little (gold beyond-p50 21 -> 25%, pinball 0.317 -> 0.288) and stays far from ours. So the
+width is not the multipliers. Two causes: gold, a vol level about 13% too high (sqrt 0.75: the implied-vol premium);
+NQ, the level is if anything low on mean square (1.18) yet the lines are still wide, because real days are fat-tailed:
+the median day range is a smaller multiple of sigma than random-walk theory says. Our lines take the widths from the
+real ratio of range to sigma, which is why they land at 50/25%.
