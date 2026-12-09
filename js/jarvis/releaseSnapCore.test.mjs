@@ -1,7 +1,7 @@
 // node js/jarvis/releaseSnapCore.test.mjs: the release snapshot (what printed and how markets moved after it) on synthetic 5-minute bars
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseReleaseKey, reactionOf, printsAt, printLine, valSay, marketLine, buildSnapshot, snapMarkets, sizeSay, snapPlan } from './releaseSnapCore.js';
+import { parseReleaseKey, reactionOf, printsAt, printLine, valSay, marketLine, buildSnapshot, snapMarkets, sizeSay, snapPlan, withLivePrints } from './releaseSnapCore.js';
 
 const MS = Date.parse('2026-12-04T13:30:00Z');
 /** 5-minute bars over `days` weekdays before the release with a small regular wiggle, then the release day: flat until the print, a jump, a partial fade. */
@@ -81,4 +81,14 @@ test('the snapshot ranks the most unusual move first and notes another big relea
   assert.equal(printsAt(series, MS, 'USD', "non-farm employment change, with canada's employment change")[0].main, true, 'a joined name still finds its release');
   assert.ok(s.lines.GOLD && s.lines.NQ);
   assert.equal(buildSnapshot({ ms: MS, ccy: 'USD', name: 'non-farm employment change', nowMs: MS + 60 * 60e3, bars: B, series: { 'US|non-farm employment change': series['US|non-farm employment change'] } }).shared, null);
+});
+
+test('the live tracker fills a print the surprise store does not have yet; a store row wins', () => {
+  const ms = Date.parse('2026-12-09T19:00:00Z'), live = [{ country: 'US', event: 'Federal Funds Rate', ms, surprise: { actual: '4.25%', estimate: '4.25%' } }];
+  const s = withLivePrints({}, live), p = printsAt(s, ms, 'USD', 'federal funds rate and fomc economic projections');
+  assert.equal(p.length, 1); assert.equal(p[0].main, true);
+  assert.equal(printLine(p), 'Federal funds rate came in at 4.25 percent against 4.25 percent expected.');
+  const store = { 'US|federal funds rate': [{ ms, actual: '4.50%', estimate: '4.25%' }] };
+  assert.equal(withLivePrints(store, live)['US|federal funds rate'].length, 1);
+  assert.deepEqual(withLivePrints(null, [{ country: 'US', event: 'X', ms, surprise: { actual: null } }]), {});
 });

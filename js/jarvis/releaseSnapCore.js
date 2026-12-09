@@ -55,6 +55,22 @@ export function printsAt(series, ms, ccy, name = '') {
   return out.sort((a, b) => (b.main - a.main) || a.event.localeCompare(b.event));
 }
 
+/**
+ * The live reaction tracker's prints (server.js /api/release-reactions log: { country, event, ms, surprise: { actual, estimate } }) folded into seriesHistory where the
+ * surprise store has nothing at that minute yet. The store fills a few hours late; the tracker reads the print within minutes (9 Dec 2026: the FOMC special was made
+ * at 19:41 with no Fed figure, while the tracker had 4.25% since 19:00). A store row at the same minute always wins.
+ */
+export function withLivePrints(series, live) {
+  const out = { ...(series ?? {}) };
+  for (const r of live ?? []) {
+    const ms = +r?.ms, a = r?.surprise?.actual; if (!fin(ms) || a == null || a === '' || !r.country || !r.event) continue;
+    const k = `${String(r.country).toUpperCase()}|${String(r.event).toLowerCase().trim()}`, rows = out[k] ?? [];
+    if (rows.some(x => x && fin(+x.ms) && Math.abs(+x.ms - ms) <= 2 * 60e3 && x.actual != null && x.actual !== '')) continue;
+    const e = r.surprise.estimate; out[k] = [...rows, { ms, actual: String(a), estimate: e == null || e === '' ? null : String(e) }];
+  }
+  return out;
+}
+
 // ── the spoken lines ──
 const num1 = a => (a >= 10 ? String(Math.round(a)) : a >= 1 ? a.toFixed(1) : String(+a.toFixed(2)));
 export const pctSay = v => `${num1(Math.abs(v))} percent`;
