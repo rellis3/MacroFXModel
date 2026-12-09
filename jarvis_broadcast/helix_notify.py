@@ -152,7 +152,7 @@ def podcast_script(base: str, kind: str, release: dict | None = None, model: boo
     q = {'kind': kind, **({} if model else {'model': '0'})}
     if release:
         q.update({'releaseKey': release.get('key') or '', 'releaseCcy': release.get('ccy') or '', 'releaseMs': int(release.get('ms') or 0), 'releaseName': (release.get('name') or '')[:80]})
-    return call(base, f'/api/helix/podcast/script?{urlencode(q)}', data=b'{}', ctype='application/json', timeout=300, retries=kw.pop('retries', 1), **kw)
+    return call(base, f'/api/helix/podcast/script?{urlencode(q)}', data=b'{}', ctype='application/json', timeout=900, retries=kw.pop('retries', 1), **kw)   # 900 s: Opus 5.5 writes the script and then the conversation pass, chapter by chapter (2026-12-09)
 
 
 def podcast_voice_info(base: str, **kw) -> dict | None:

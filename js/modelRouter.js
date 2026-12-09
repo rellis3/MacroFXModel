@@ -166,9 +166,11 @@ export const TASK_CLASS = {
   // written description that the researchers (DeepSeek, which cannot see images) and the Head then read as text.
   // `vision: true`: routing it to a provider that cannot read images falls back to anthropic (resolveTask).
   'research-vision': { ledger: null, label: 'Research pod: read an attached picture', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'low' }, vision: true },
-  // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, owner-approved 2026-11-28): ONE call per episode rewrites a fact pack into a two-voice dialogue, about 4-7k tokens in
+  // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, owner-approved 2026-11-28): ONE call per episode rewrites a fact pack into a dialogue, about 4-7k tokens in
   // and 2-6k out; a pure-code fact gate checks every number, one retry with the violations, then a template. At most 6 calls a London day.
-  'helix-podcast': { ledger: null,  label: 'Helix podcast: the two-voice script', cheapSafe: true, defaultProvider: 'deepseek' },
+  // Opus 5.5 since 9 Dec 2026 (owner: every podcast with the banter and script quality of the 8 Dec gold episode, which Opus 5.5 wrote; DeepSeek's
+  // flash that day read the markets out one by one). About $0.05-0.40 an episode at $4/$20 per MTok, the conversation pass included.
+  'helix-podcast': { ledger: null,  label: 'Helix podcast: the script', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   // summarising supplied text — the cheap jobs
   'headlines':    { ledger: null,    label: 'Headline summary',  cheapSafe: true, defaultProvider: 'deepseek' },
   'doc-summary':  { ledger: null,    label: 'Document summary',  cheapSafe: true, defaultProvider: 'deepseek' },

@@ -31,6 +31,8 @@ export const LEGACY = { HOST: 'SOPHIE', ANALYST: 'TOM' };
 export const SPEAKERS = ['HOST', 'ANALYST', 'SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'];
 export const seatOf = s => LEGACY[s] ?? s;
 const castOf = kind => CAST[kind] ?? CAST.daily;
+// an exemplar's speaker who is not in this show's cast is shown as its last member, so the prompt names only the cast
+const inCast = (kind, n) => (castOf(kind).includes(n) ? n : castOf(kind).at(-1));
 const castLine = kind => `The cast, and the only speaker names you may use: ${castOf(kind).map(n => `${n} (${ROLES[n]})`).join('; ')}. Every one of them speaks, each from their own angle.`;
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
@@ -671,7 +673,27 @@ export const STYLE_EXEMPLARS = [
   { speaker: 'ANALYST', text: 'One hundredth of a percentage point. Rates move in small steps, and that is how the market counts them.' },
   { speaker: 'HOST', text: 'Is that something we have tested, or just a story?' },
   { speaker: 'ANALYST', text: 'It is a way traders think about it. The desk has not tested it, so treat it as a lens, not a signal.' },
+  // the gold episode of 8 Dec 2026 (owner, 9 Dec: "the banter, the back and forth, the better quality scripts... the process I want all podcasts to follow"),
+  // paraphrased and without its numbers: a hook, a learner's interruption, an everyday analogy, an explanation shared, and a short exchange of reactions
+  { speaker: 'SOPHIE', text: 'Here’s the odd thing about today. The news was good, and the currency fell anyway.' },
+  { speaker: 'TOM', text: 'Which is where we’re starting. Because it’s not the headline that matters, it’s what was already in the price. And this is the bit people skip, so let me do it properly.' },
+  { speaker: 'SOPHIE', text: 'Sorry, already in the price means what, exactly?' },
+  { speaker: 'TOM', text: 'Think of a sale everyone knew about for weeks. By the time the doors open, the queue has done the buying. The news arriving is the doors opening.' },
+  { speaker: 'HANNAH', text: 'And the central bank knew that too. Which is why the words in the statement mattered more than the decision itself.' },
+  { speaker: 'SOPHIE', text: 'Go on then. Which words?' },
+  { speaker: 'TOM', text: 'To be fair, plenty of people read it the same way at the time.' },
+  { speaker: 'HANNAH', text: 'To be fair, it still didn’t hold.' },
+  { speaker: 'SOPHIE', text: 'Harsh.' },
+  { speaker: 'HANNAH', text: 'Accurate, though.' },
 ];
+// THE STORYTELLING BRIEF (owner, 9 Dec 2026): every episode is written the way the gold episode was: a conversation with a thread, not a briefing read in turns.
+export const STORY_RULES = [
+  'This is a conversation between presenters who know and like each other, not a briefing read out in turns. Write it the way a good radio show sounds.',
+  'Open with a hook: one or two lines on the oddest or most interesting thing in today\'s facts, before the welcome. Then build the episode round a thread: pick the two or three facts that matter most and tell them as a story with a beginning, a turn and a point. Never walk through the markets one by one reading numbers ("And gold? Gold rose... The equities? The Nasdaq..."); mention the rest together in a sentence, and drop numbers that add nothing.',
+  'Explain things the way you would to a clever friend over coffee: an everyday analogy (a savings account, prices in the shops, a queue at a sale), a "say you..." example, the mechanism said as plain cause and effect. General explanations of how markets and institutions work need no fact, but never add a number, date, name, quote or historical event that is not in the fact pack.',
+  'Give each presenter a personality and let them talk to each other: one plays the learner and asks what the listener is thinking ("Sorry, X is what, exactly?", "Go on then."), one pushes back, one jokes now and then. Interruptions, a presenter finishing another\'s thought, gentle teasing, short reactions on their own line ("Harsh." "Accurate, though." "Wait, really?"). Roughly one line in four is a short reaction or question, not an explanation.',
+  'Vary the rhythm: short lines and longer ones, no two lines in a row built the same way, no stock phrase said twice. Say grades and base rates in a sentence a person would say, still with the grade word.',
+].join('\n');
 export const SYSTEM_RULES = [
   'You write the script of H.E.L.I.X., an audio-first markets programme for a learner, presented by a small cast (named in the prompt with their roles). The host drives the narrative and pushes back ("but why?", "hang on, what does that mean?"); the others explain the mechanism, cause to effect, link by link, out loud, each from their own angle, and talk to each other, not only to the host. Presenters may use each other\'s first names now and then.',
   'British English. Written for the ear: short sentences, one idea per sentence, numbers rounded the way a person says them ("about 22 basis points", "roughly 88 percent"). Write numbers as digits.',
@@ -682,6 +704,7 @@ export const SYSTEM_RULES = [
   'A named way of thinking from The Macro Trading Floor may be used only as "a way traders think about this", and you must say it is not a tested signal here.',
   'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
   "The chapter \"The week's argument\" (weekly) takes each morning's story in turn: GRAHAM (or the host, when GRAHAM is not in the cast) argues against it using its \"what would have shown it wrong\" line and the week's facts; TOM or HANNAH defends it or concedes. Say plainly when a story did not survive the week. Never say what comes next.",
+  STORY_RULES,
   'Do not write a sign-off; the programme adds its own.',
   'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"<one of the cast names given>","text":"..."}]}.',
 ].join('\n');
@@ -694,14 +717,14 @@ export function dialoguePrompt(pack, violations = null) {
     `Programme: the ${KINDS[pack.kind]} episode for ${pack.dayWords}. Length: ${lo} to ${hi} spoken words in total.`,
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
     castLine(pack.kind),
-    'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${seatOf(e.speaker)}: ${e.text}`),
+    'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${inCast(pack.kind, seatOf(e.speaker))}: ${e.text}`),
     'Glossary (explain each the first time it is used):', ...pack.glossary.map(g => `- ${g.term}: ${g.plain}. Why it matters: ${g.why}.`),
     pack.known?.length ? `ALREADY EXPLAINED in recent episodes, so listeners know them: ${pack.known.join(', ')}. Use these freely and do NOT define them; at most a few words of reminder the first time ("the VIX, the fear gauge,").` : '',
     pack.concept ? `Today's idea: ${pack.concept.title}${pack.concept.pattern ? `; the way of thinking: "${pack.concept.pattern.name}"` : ''}.` : '',
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
   ].filter(Boolean).join('\n');
-  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 8000 : pack.kind === 'flash' ? 1800 : 4000 };
+  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 16000 : pack.kind === 'flash' ? 6000 : 9000 };   // generous: billed per token used, and a cut-off reply means the template
 }
 
 /** The model's reply as script lines. Accepts the JSON contract or "HOST: ..." lines. Returns [{ speaker, text, chapter }] (at most 400 lines). */
@@ -764,7 +787,7 @@ export const POLISH_RULES = [
 export function polishPrompt(segs, pack, prev = null) {
   const own = segs.filter(s => s.chapter !== CHAPTERS.signoff).map(s => ({ speaker: seatOf(s.speaker), text: s.text }));
   const title = segs[0]?.chapter ?? '';
-  return { system: POLISH_RULES, temperature: 0.9, maxTokens: Math.min(4000, 400 + wordCount(own) * 4),
+  return { system: POLISH_RULES, maxTokens: Math.min(8000, 1500 + wordCount(own) * 6),
     prompt: [`One chapter of the ${KINDS[pack.kind] ?? ''} episode: "${title}", ${wordCount(own)} words. Rewrite it as described; every line you write belongs to this chapter.`, castLine(pack.kind),
       prev ? `The line just before this chapter (for flow only, do not repeat it): ${prev.speaker}: ${prev.text}` : 'This chapter opens the episode.',
       JSON.stringify({ segments: own })].join('\n') };
