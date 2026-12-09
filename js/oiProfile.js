@@ -240,6 +240,13 @@ export function buildOiProfile(inst, opts = {}) {
     em: (em && Number.isFinite(em.dte) && em.dte <= 2) ? { hi: em.upper, lo: em.lower, pct: em.pct, dte: em.dte, source: 'options' }
       : (opts.dayMove > 0 ? { hi: spot + opts.dayMove, lo: spot - opts.dayMove, pct: +(opts.dayMove / spot * 100).toFixed(3), dte: 1, source: 'forecast' } : null),
     iv: { atm: inst?.ivDynamics?.atmIV ?? null, rr: inst?.riskReversal?.rr ?? null, tilt: inst?.riskReversal?.tilt ?? null },
+    // ATM IV by days to expiry (the captured term structure), for OI Profile v2's forward cone: the expiry nearest each of 1, 3, 7, 14, 30, 60, 120 days, so the curve spans the horizon
+    ivTerm: (() => {
+      const pts = (inst?.ivTermStructure?.points || []).filter(q => q && Number.isFinite(q.dte) && q.dte > 0 && q.dte <= 150 && q.iv > 0);
+      const pick = new Map();
+      for (const t of [1, 3, 7, 14, 30, 60, 120]) { const q = pts.slice().sort((x, y) => Math.abs(x.dte - t) - Math.abs(y.dte - t))[0]; if (q) pick.set(q.dte, { dte: q.dte, iv: +(+q.iv).toFixed(1) }); }
+      return [...pick.values()].sort((x, y) => x.dte - y.dte);
+    })(),
     levels, gex, vanna, volume, oiChg, vega, vegaPeak: vegaPeak?.price ?? null, smile, helix, binWidth: bw,
     hedgeRead: opts.hedge?.atSpot ? { up1: opts.hedge.atSpot.hedgeUp1pct, dn1: opts.hedge.atSpot.hedgeDown1pct } : null,
   };
@@ -272,6 +279,8 @@ export function buildProfileText(p, { name, generated = '', digits = 2, savedAtM
     // 2026-11-26 touch read: sig = one day's σ in price (the 0.25σ arm/race of the oi-profile-lines study); gpsince = unix ms of a same-morning OI capture
     // (only then can the gamma-peak PIN first-touch ★ show; the indicator counts that level's touches from here)
     + (Number.isFinite(sigma) && sigma > 0 ? `|sig|${(+sigma).toFixed(Math.max(digits, 2) + 1)}` : '') + (Number.isFinite(gpSince) ? `|gpsince|${Math.round(gpSince)}` : ''));
+  // T: the ATM IV term structure as dte|iv pairs (OI Profile v2 draws its forward cone from it; the original indicator ignores the row)
+  if (p.ivTerm?.length) out.push('T|' + p.ivTerm.map(q => `${q.dte}|${q.iv}`).join('|'));
   if (p.hedgeRead) out.push(`H0|up1|${Math.round(p.hedgeRead.up1)}|dn1|${Math.round(p.hedgeRead.dn1)}`);
   for (const l of p.levels) out.push(`L|${l.type}|${f(l.price)}|${l.label}|${(+l.strength).toFixed(1)}|${l.touchPct ?? '-'}|${l.etaMin ?? '-'}|${l.expect || '-'}|${Number.isFinite(l.chgPct) ? l.chgPct : '-'}`);
   const gm = mxAbs(p.gex.map(r => r.net)); for (const r of keep(p.gex, r => r.net, gm)) out.push(`G|${f(r.price)}|${sc(r.net, gm)}`);
