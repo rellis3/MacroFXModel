@@ -3239,6 +3239,48 @@
    "from": [
     "gold-lines"
    ]
+  },
+  {
+   "id": "line-poke-size-nq-6e",
+   "programme": "Gold line system",
+   "column": "running",
+   "verdict": null,
+   "title": "Poke size on NQ and 6E (Jordan's task, gold already NULL)",
+   "theory": "How far past the line price must go before the order arms may differ per instrument.",
+   "why": "Jordan 2026-11-27: 'set a value for the poke ... IS and OOS ... poke as a % of stop'",
+   "objective": "10 poke sizes picked on 2021-22, judged on 2023-26 vs the 10% base.",
+   "steps": [
+    {
+     "t": "Prereg",
+     "done": true
+    },
+    {
+     "t": "Run NQ, 6E",
+     "done": false
+    },
+    {
+     "t": "Results",
+     "done": false
+    },
+    {
+     "t": "Bank",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "",
+   "links": [
+    [
+     "Prereg",
+     "forge/LINE_POKE_SIZE_NQ_6E_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-09",
+     "Registered (JORDAN_STEPS step C)"
+    ]
+   ]
   }
  ],
  "cog_questions": {
