@@ -204,7 +204,7 @@ import { SCORECARD_HISTORY_KV, rowFromScorecard as _scRow, upsertRow as _scUpser
 import { fetchYieldCurveData, yieldCurveScore, YIELD_CURVE_UNIVERSE } from './js/yieldCurveEngine.js';
 import { fetchConsumerConfidenceData, consumerConfidenceCompositeScore, CONFIDENCE_UNIVERSE } from './js/consumerConfidenceEngine.js';
 import { FOMC_MEETINGS, pendingAsOf as fomcPendingAsOf } from './js/fomcCalendar.js';
-import { FETCHERS as FOMC_FETCHERS, extractVote as fomcExtractVote } from './js/fomcFetch.js';
+import { FETCHERS as FOMC_FETCHERS, extractVote as fomcExtractVote, extractDotPlot as fomcExtractDotPlot } from './js/fomcFetch.js';
 import { wordDiff as fomcWordDiff, diffToPromptLines as fomcDiffToPromptLines, diffTables as fomcDiffTables } from './js/fomcDiff.js';
 import { allMeetings as fomcAllMeetings, previousMeetingDate as fomcPreviousMeetingDate } from './js/fomcHistory.js';
 import { score as cbLexiconScore, LEXICON_VERSION as CB_LEXICON_VERSION } from './js/cbLexicon.js';
@@ -13003,7 +13003,8 @@ async function _buildFomcAnalysis(kind, meetingDate) {
   // that "the shift vs the previous SEP is the signal," so this needs to be
   // exact, not word-diff-shaped.
   let diffBlock = '', diffSegments = null, tableDiffLines = null;
-  const prevDate = _fomcPrevMeetingDate(meetingDate);
+  // SEP: compare against the previous SEP meeting (the one before is often a non-SEP meeting, which left no table to diff).
+  const prevDate = kind === 'sep' ? _fomcPrevSepDate(meetingDate) : _fomcPrevMeetingDate(meetingDate);
   if (prevDate) {
     const prevRec = await _fomcGetRaw(kind, prevDate);
     if (kind === 'sep' && Array.isArray(prevRec?.tables) && Array.isArray(rawRec.tables)) {
@@ -13123,12 +13124,44 @@ app.get('/api/fomc/latest', async (_req, res) => {
     res.json({ ok: true, ...JSON.parse(raw) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// The dot plot (SEP Figure 2) for one SEP meeting, as extractDotPlot gives it. Read from the captured SEP grid
+// (fomc_raw_sep_<date>.tables); SEPs captured before 2026-12-09 were stored without the grid (fetchSep did not return
+// it), so those read the Fed's accessible SEP page once and keep the result in fomc_dots_<date>. A failed read is not
+// retried for 30 minutes, so a page view can't hammer the Fed.
+const _fomcDotsMiss = new Map();
+function _fomcPrevSepDate(date) {
+  const prev = fomcAllMeetings().filter(m => m.sep && m.date < date);
+  return prev.length ? prev[prev.length - 1].date : null;
+}
+async function _fomcDots(date) {
+  if (!fomcAllMeetings().some(m => m.date === date && m.sep)) return null;
+  const cached = await kv.get(`fomc_dots_${date}`).catch(() => null);
+  if (cached) return JSON.parse(cached);
+  const raw = await _fomcGetRaw('sep', date);
+  let dots = Array.isArray(raw?.tables) ? fomcExtractDotPlot(raw.tables) : null;
+  if (!dots) {
+    if (Date.now() - (_fomcDotsMiss.get(date) ?? 0) < 30 * 60_000) return null;
+    const r = await FOMC_FETCHERS.sep(date).catch(() => null);
+    dots = r?.ok && Array.isArray(r.tables) ? fomcExtractDotPlot(r.tables) : null;
+    if (!dots) { _fomcDotsMiss.set(date, Date.now()); return null; }
+  }
+  const out = { meetingDate: date, ...dots };
+  await kv.put(`fomc_dots_${date}`, JSON.stringify(out)).catch(() => {});
+  return out;
+}
 app.get('/api/fomc/meeting/:date', async (req, res) => {
   const date = req.params.date;
   const out = {};
   for (const kind of ['statement', 'transcript', 'minutes', 'sep']) {
     const raw = await _coreCblRead(kv, `fomc_analysis_${kind}_${date}`).catch(() => null);
     if (raw) out[kind] = JSON.parse(raw);
+  }
+  // Dot plot for the SEP tab: this meeting's dots and the previous SEP meeting's (the page draws those as a ghost layer).
+  if (out.sep) {
+    const prevSep = _fomcPrevSepDate(date);
+    const [dots, prevDots] = await Promise.all([_fomcDots(date).catch(() => null), prevSep ? _fomcDots(prevSep).catch(() => null) : null]);
+    out.sep.dots = dots;
+    out.sep.prevDots = prevDots;
   }
   res.json({ ok: true, meetingDate: date, releases: out });
 });

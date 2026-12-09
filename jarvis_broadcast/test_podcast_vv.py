@@ -95,11 +95,14 @@ def test_render_revoices_only_the_failed_chapter(tmp_path, monkeypatch):
 
 
 def test_render_raises_when_the_revoice_still_fails(tmp_path, monkeypatch):
-    import pytest
     run, calls = _fake_modal([[GOOD_A, BAD_B], [BAD_B]])
     monkeypatch.setattr(vv, '_modal', run)
-    with pytest.raises(RuntimeError, match='still not as written'):
+    try:                                                                                                 # pytest.raises without pytest (CI's runner has none)
         vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
+    except RuntimeError as e:
+        assert 'still not as written' in str(e), str(e)
+    else:
+        raise AssertionError('render did not raise when the re-voice still failed')
     assert len(calls['voice']) == 2                                                                      # never a third paid call
 
 

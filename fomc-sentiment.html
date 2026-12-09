@@ -250,8 +250,21 @@ function renderReleaseChecklist() {
   $('releasesBody').innerHTML = `<div style="font-size:11.5px;color:var(--text3);margin-bottom:2px">${esc(curMeeting)}</div>` + rows;
 }
 
+// Market-priced Fed path for the dot plot (core dataset cb-pricing, /api/core/cb-pricing: fed funds futures, meeting by
+// meeting). Today's pricing, so it is drawn only on the latest SEP; an older SEP against today's market would mislead.
+let fedPricing = null, fedPricingTried = false;
+async function loadFedPricing() {
+  if (fedPricingTried) return; fedPricingTried = true;
+  try { const r = await jget('/api/core/cb-pricing'); const u = r?.data?.banks?.USD; if (u?.status === 'priced' && u.meetings?.length) fedPricing = u; } catch { /* no line */ }
+}
+function mktFor(dots) {
+  if (!fedPricing || !dots?.meetingDate || !calendar) return null;
+  const latestSep = calendar.meetings.filter(m => m.sep && m.date <= new Date().toISOString().slice(0, 10)).at(-1)?.date;
+  return dots.meetingDate === latestSep ? fedPricing : null;
+}
 async function selectMeeting(date) {
   curMeeting = date;
+  if (curKind === 'sep' || !fedPricingTried) await loadFedPricing();
   if (!meetingData[date]) meetingData[date] = await jget(`/api/fomc/meeting/${date}`);
   renderReleaseChecklist();
   const releases = meetingData[date].releases || {};
@@ -290,6 +303,7 @@ function renderAnalysis() {
     ${a.voteNote ? `<div class="votenote">${esc(a.voteNote)}</div>` : ''}
     ${(a.keyQuotes || []).map(q => `<div class="quote"><div class="qtext">“${esc(q.quote)}”</div><div class="qmeta"><span class="chip ${leanCls(q.lean)==='up'?'dove':q.lean==='BEARISH'?'hawk':'neu'}" style="font-size:9.5px">${esc(q.asset)} · ${esc(q.lean)}</span><span class="qwhy">${esc(q.why)}</span></div></div>`).join('')}
     ${a.byAsset?.length ? `<div class="assets" style="margin-top:8px">${a.byAsset.map(x => `<span class="a-chip ${leanCls(x.lean)}"><b>${esc(x.asset)} ${esc(x.lean)}</b><span class="an">${esc(x.note)}</span></span>`).join('')}</div>` : ''}
+    ${curKind === 'sep' ? renderDotPlot(rel.dots, rel.prevDots, mktFor(rel.dots)) : ''}
     ${renderRawTables(rel.rawTables)}
     <div class="note">${rel.generatedAt ? `Analysed ${new Date(rel.generatedAt).toLocaleString()} · ` : ''}${rel.sourceUrl ? `<a href="${esc(rel.sourceUrl)}" target="_blank" rel="noopener">source ↗</a> · ` : ''}${rel.prevDate ? `diffed vs ${esc(rel.prevDate)}` : 'no prior release captured to diff against'}.</div>
   `;
@@ -306,6 +320,109 @@ function renderAnalysis() {
   } else {
     $('redlineCard').style.display = 'none';
   }
+}
+
+// The dot plot (SEP Figure 2): each dot one participant's view of the year-end policy rate. The previous SEP's dots
+// are drawn underneath as hollow rings (the ghost), so a dot that moved shows as a ring left behind and a dot in a
+// new place; an unchanged dot is a dot inside its ring. Columns are matched by year label, not position.
+let showGhost = true;
+function toggleGhost() { showGhost = !showGhost; renderAnalysis(); }
+// Market line: each priced meeting's implied rate (policy midpoint + the cumulative bp priced), placed on the year axis
+// by date (year-end of year Y sits at column Y's centre, so a mid-2027 meeting sits between the 2026 and 2027 columns).
+// The futures only reach about a year out, so the line stops there. Flagged when the pull predates the decision.
+function mktDecisionMs(dateStr) {   // 2:00pm ET, as js/fomcCalendar.js counts it
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, 14 + ((m - 1 >= 2 && m - 1 <= 10) ? 4 : 5));
+}
+function renderDotPlot(cur, prev, mkt) {
+  if (!cur?.dots?.length) return '';
+  const mktPts = (mkt?.meetings || []).filter(m => Number.isFinite(m.rate) && typeof m.date === 'string' && cur.years.includes(m.date.slice(0, 4)));
+  const ghost = showGhost && prev?.dots?.length ? prev : null;
+  const years = cur.years;
+  const W = 560, H = 340, L = 44, R = 10, T = 14, B = 30, colW = (W - L - R) / years.length;
+  const rates = cur.dots.map(d => d.rate).concat(ghost ? ghost.dots.map(d => d.rate) : [], mktPts.map(m => m.rate));
+  const lo = Math.floor((Math.min(...rates) - 0.125) * 4) / 4, hi = Math.ceil((Math.max(...rates) + 0.125) * 4) / 4;
+  const y = r => T + (hi - r) / (hi - lo) * (H - T - B);
+  const step = 5.4, rad = 2.3;
+  const dotsAt = (plot, yi, cls) => {
+    const out = [];
+    const col = plot.years.indexOf(years[yi]);
+    if (col < 0) return '';
+    for (const d of plot.dots) {
+      const n = d.counts[col]; if (!n) continue;
+      const cx0 = L + colW * (yi + 0.5) - (n - 1) * step / 2;
+      for (let k = 0; k < n; k++) out.push(cls === 'g'
+        ? `<circle cx="${(cx0 + k * step).toFixed(1)}" cy="${y(d.rate).toFixed(1)}" r="${rad + 0.9}" fill="none" stroke="var(--text3)" stroke-width="1"/>`
+        : `<circle cx="${(cx0 + k * step).toFixed(1)}" cy="${y(d.rate).toFixed(1)}" r="${rad}" fill="var(--blue)"/>`);
+    }
+    return out.join('');
+  };
+  const medLine = (m, yi, dashed) => m == null ? '' : `<line x1="${(L + colW * yi + 6).toFixed(1)}" x2="${(L + colW * (yi + 1) - 6).toFixed(1)}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}" stroke="${dashed ? 'var(--text3)' : 'var(--amber)'}" stroke-width="${dashed ? 1 : 1.6}"${dashed ? ' stroke-dasharray="3 3"' : ''}/>`;
+  let grid = '';
+  for (let r = lo; r <= hi + 1e-9; r += 0.25) {
+    const major = Math.abs(r * 2 - Math.round(r * 2)) < 1e-9;
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(r).toFixed(1)}" y2="${y(r).toFixed(1)}" stroke="var(--border)" stroke-width="${major ? 0.8 : 0.4}"/>`;
+    if (major) grid += `<text x="${L - 6}" y="${(y(r) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text3)">${r.toFixed(2)}</text>`;
+  }
+  let cols = '';
+  years.forEach((yr, i) => {
+    if (i) cols += `<line x1="${L + colW * i}" x2="${L + colW * i}" y1="${T}" y2="${H - B}" stroke="var(--border)" stroke-width="0.6"/>`;
+    cols += `<text x="${(L + colW * (i + 0.5)).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="10.5" fill="var(--text2)">${esc(yr)}</text>`;
+  });
+  let marks = '';
+  years.forEach((yr, i) => {
+    const gi = ghost ? ghost.years.indexOf(yr) : -1;
+    if (ghost) marks += dotsAt(ghost, i, 'g');
+    marks += dotsAt(cur, i, 'c');
+    if (gi >= 0) marks += medLine(ghost.medians[gi], i, true);
+    marks += medLine(cur.medians[i], i, false);
+  });
+  // x of a date: year-end of year Y = centre of column Y; a date inside year Y sits between column Y-1's centre and Y's.
+  const xOf = dateStr => {
+    const yi = years.indexOf(dateStr.slice(0, 4)); if (yi < 0) return null;
+    const t = new Date(dateStr + 'T00:00:00Z'), y0 = Date.UTC(t.getUTCFullYear(), 0, 1), y1 = Date.UTC(t.getUTCFullYear() + 1, 0, 1);
+    return L + colW * (yi - 0.5 + (t - y0) / (y1 - y0));
+  };
+  let mktSvg = '', mktNote = '', mktChips = '';
+  const pts = mktPts.map(m => ({ x: xOf(m.date), y: y(m.rate), m })).filter(p => p.x != null && p.x >= L);
+  if (pts.length) {
+    mktSvg = `<polyline points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--bull)" stroke-width="1.6"/>` +
+      pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.2" fill="var(--bg)" stroke="var(--bull)" stroke-width="1.2"><title>${esc(p.m.date)}: ${p.m.rate.toFixed(3)}% priced</title></circle>`).join('');
+    const asOf = mkt.source?.asOf ? new Date(mkt.source.asOf) : null;
+    const pre = asOf && asOf.getTime() < mktDecisionMs(cur.meetingDate);
+    mktNote = ` · <span style="color:var(--bull)">━○</span> market-priced path (${esc(mkt.source?.label || 'futures')}${asOf ? `, ${asOf.toISOString().slice(0, 16).replace('T', ' ')} UTC` : ''})` +
+      (pre ? ` · <b style="color:var(--amber)">market line priced BEFORE this decision: it updates with the next futures pull</b>` : '');
+    // Dots vs market at each year-end the futures reach: the last priced meeting in that year, if it is in December.
+    mktChips = years.map((yr, i) => {
+      const last = mktPts.filter(m => m.date.slice(0, 4) === yr).at(-1);
+      if (!last || last.date.slice(5, 7) !== '12' || cur.medians[i] == null) return '';
+      const d = Math.round((cur.medians[i] - last.rate) * 100);
+      return `<span class="a-chip ${d > 0 ? 'dn' : d < 0 ? 'up' : 'nu'}"><b>${esc(yr)} dots vs market ${d > 0 ? '+' : ''}${d}bp</b><span class="an">median ${cur.medians[i].toFixed(3)} · priced ${last.rate.toFixed(3)} (${esc(last.date)})</span></span>`;
+    }).join('');
+  }
+  const bp = (a, b) => Math.round((a - b) * 100);
+  const moves = years.map((yr, i) => {
+    const pi = prev?.years?.indexOf(yr) ?? -1;
+    const m = cur.medians[i], pm = pi >= 0 ? prev.medians[pi] : null;
+    if (m == null) return '';
+    if (pm == null) return `<span class="a-chip"><b>${esc(yr)}</b><span class="an">median ${m.toFixed(3)} (new column)</span></span>`;
+    const d = bp(m, pm);
+    return `<span class="a-chip ${d > 0 ? 'dn' : d < 0 ? 'up' : 'nu'}"><b>${esc(yr)} ${d > 0 ? '▲' : d < 0 ? '▼' : '='}${d ? ' ' + Math.abs(d) + 'bp' : ''}</b><span class="an">median ${pm.toFixed(3)} → ${m.toFixed(3)}</span></span>`;
+  }).join('');
+  return `<div class="dotplot" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <b style="font-size:12px;color:var(--text2);letter-spacing:.04em">DOT PLOT · ${esc(cur.meetingDate || '')}${prev ? ` vs ${esc(prev.meetingDate)}` : ''}</b>
+      ${prev ? `<button class="tab ${showGhost ? 'on' : ''}" onclick="toggleGhost()">${showGhost ? 'Hide' : 'Show'} ${esc(prev.meetingDate)} ghost</button>` : ''}
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W * 1.4}px;display:block" role="img" aria-label="FOMC dot plot">${grid}${cols}${marks}${mktSvg}</svg>
+    <div style="font-size:11px;color:var(--text3);margin:4px 0 8px">
+      <span style="color:var(--blue)">●</span> ${esc(cur.meetingDate || 'this SEP')} dot (one participant) ·
+      <span style="color:var(--amber)">━</span> median${ghost ? ` · <span>○</span> ${esc(ghost.meetingDate)} dot · <span>┅</span> ${esc(ghost.meetingDate)} median` : ''} ·
+      rate = midpoint of the target range at year end, %${mktNote}
+    </div>
+    ${prev ? `<div class="assets">${moves}</div>` : ''}
+    ${mktChips ? `<div class="assets" style="margin-top:6px">${mktChips}</div>` : ''}
+  </div>`;
 }
 
 // The actual SEP numbers (extractTables' raw grid — see js/fomcFetch.js),

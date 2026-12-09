@@ -2,7 +2,7 @@
 // the fetch*() I/O functions aren't exercised here (this sandbox can't reach
 // federalreserve.gov; see the fetch-now run notes for the live-data proof).
 //   node js/fomcFetch.test.mjs
-import { htmlToText, stripBoilerplate, extractVote, statementUrl, transcriptPdfUrl, minutesUrl, sepAccessibleUrl, yyyymmdd, extractTables, tablesToMarkdown } from './fomcFetch.js';
+import { htmlToText, stripBoilerplate, extractVote, statementUrl, transcriptPdfUrl, minutesUrl, sepAccessibleUrl, yyyymmdd, extractTables, tablesToMarkdown, extractDotPlot } from './fomcFetch.js';
 
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
@@ -89,6 +89,28 @@ console.log('[extractVote]');
 }
 {
   ok('no vote sentence -> null', extractVote('No vote information here.') === null);
+}
+
+console.log('[extractDotPlot — SEP Figure 2 grid]');
+{
+  // Shape of the Fed's accessible page (2026-12-09 SEP, 2026 and 2027 columns cut down).
+  const tables = [
+    [['Variable', 'Median 1'], ['Federal funds rate', '4.1']],
+    [['Midpoint of target range or target level (Percent)', '2026', '2027', 'Longer run'],
+     ['5.000', '', '', ''], ['4.875', '', '8', ''], ['4.625', '', '9', ''], ['4.125', '18', '', ''],
+     ['3.625', '', '1', '3'], ['3.000', '', '', '2']],
+  ];
+  const d = extractDotPlot(tables);
+  ok('finds the dot table', !!d);
+  ok('years from the header', JSON.stringify(d.years) === JSON.stringify(['2026', '2027', 'Longer run']));
+  ok('empty rows dropped', d.dots.length === 5 && !d.dots.some(x => x.rate === 5));
+  ok('blank cells read as 0', JSON.stringify(d.dots.find(x => x.rate === 4.875).counts) === '[0,8,0]');
+  ok('odd count median = middle dot (18 dots at 4.125)', d.medians[0] === 4.125);
+  ok('2027 median: 18 dots, middle two both 4.625', d.medians[1] === 4.625, String(d.medians[1]));
+  ok('longer run: 5 dots, middle one 3.625', d.medians[2] === 3.625, String(d.medians[2]));
+  const even = extractDotPlot([[['Midpoint of target range', '2028'], ['4.000', '2'], ['3.500', '2']]]);
+  ok('even count median = mean of middle two', even.medians[0] === 3.75, String(even.medians[0]));
+  ok('no dot table -> null', extractDotPlot([[['Variable', '2026']]]) === null && extractDotPlot(null) === null);
 }
 
 if (failures) { console.error(`\n${failures} FAILURE(S)`); process.exit(1); }
