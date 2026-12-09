@@ -5356,6 +5356,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'NAS100', 'EURUSD'],
   },
   {
+    id: 'line-edge-gold-vs-eur', domain: 'volatility', verdict: 'underpowered', date: '2026-12-09', doc: 'forge/LINE_EDGE_GOLD_VS_EUR_PREREG.md', also: ['analysis/output/line-edge-gold-vs-eur/RESULTS.md', 'analysis/output/line-edge-gold-vs-eur/results.json'],
+    claim: "Why Jordan's 8-line system leans positive on gold and loses on EUR/USD: on 6E, Jordan's recipe lines (3-day ATR x textbook constants) give higher OOS gross R than our QLIKE lines on the same tick-fill system (paired, BH over GC/NQ/6E); plus session/year split and gross vs cost",
+    result: "6E J-Q gross +0.184 [+0.041, +0.417] p 0.022 BH pass, J above fake p95: UNDERPOWERED (seen data; 2025 carries it). Gold J-Q -0.216 [-0.403, +0.032] NULL (recipe hurts gold), NQ +0.011 NULL. Gross/cost/net OOS: 6E Q -0.007/0.26/-0.267, 6E J +0.177/0.34/-0.162, GC Q +0.192/0.11/+0.079, NQ Q +0.019/0.05/-0.031. Both line sets beat shuffles on all 3. Gold lean is not Asia (6% of gross; London +0.34, NY +0.17) and not only 2023-26 (2021 +0.55, 2022 -0.20). method: line-system-tick-3mkt base engine, Dukascopy tick paths, corrected NT8 minutes to 2026-12-02, 20 same-year shuffles per set, 63-session block bootstrap B 2000.",
+    use: "The gold/EUR gap = 6E has ~0 gross edge on our lines plus 2-3x the cost in R; the line calc shifts each market ~0.2R but not one way. Keep 6E off this system; recipe lines on 6E only as a removable layer under its own prereg, forward-scored.",
+    instruments: ['GOLD', 'NAS100', 'EURUSD'],
+  },
+  {
     id: 'line-reaction-decomp', domain: 'volatility', verdict: 'null', date: '2026-12-05', doc: 'forge/LINE_REACTION_DECOMP_PREREG.md', also: ['analysis/output/line-reaction-decomp/RESULTS.md', 'line-system-backtest.html'],
     claim: "With Jordan's trade template stripped away, fading the first touch of each of his 8 lines straight to VWAP (fixed stop 0.10/0.20/0.30 sigma, flat 22:00) makes money after costs on GC, NQ and 6E in 2023 -> 2026-12-02, beats shuffled lines and is positive in both halves",
     result: "NULL on all 9 cells. Net (gross) at 0.10 sigma: GC +0.064 (+0.192) [-0.108, +0.227] n 1094, NQ -0.087 (-0.049), 6E -0.394 (-0.058); new data 22 Aug -> 2 Dec negative on every cell. GC beats the fake p95 at every stop but its edge is 65 Asia touches (+1.04R; rest ~0, post-hoc). Price returns to VWAP no more often from real lines than shuffled ones (GC 16% vs 19%); real lines more often end the day stalled between the line and the next (GC 39% vs 34%, NQ 38% vs 29%). Component (race odds vs no-drift, real vs fake) fails everywhere. method: first touch per line per session, minute bars with the stop counted on the touch bar, 20 same-year shuffles, 63-session block bootstrap B 2000, data to 2026-12-02.",
@@ -5873,6 +5880,7 @@ const POWER = {
   'swing-book-index-inputs': { n: '230 index trades 2005-09, 8 blocks of 20 nights with trades', note: 'n under the prereg floor of 300; CI width 0.54 sigma' },
   'macro-input-horizon-map': { n: '945 OOS days (2023-01 to 2026-08-21), 15 pairs, blocks of max(20, h) days', note: 'MDE about 0.03-0.05 at h 1-3 all signs, 0.06-0.27 at thresholds or h 5-20, vs bar 0.05' },
   'macro-input-horizon-map-F5': { n: '945 OOS days, about 10% of pair-days active, 20-day blocks', note: 'CI half-width 0.12; MDE 0.16 vs bar 0.05' },
+  'line-edge-gold-vs-eur': { n: 'OOS trades Q/J: 6E 821/825, GC 890/844, NQ 817/879; 20 placebo runs per set', note: 'paired J-Q CI half-width ~0.13-0.19R; MDE ~0.15R gross' },
   'line-reaction-decomp': { n: 'GC 1094 / NQ 1043 / 6E 1121 scored touches per stop, 20 placebo runs', note: 'CI half-width ~0.06-0.17R' },
   'line-system-mae-pct-stop': { n: 'GC 751-819 / NQ 719-770 / 6E 735-768 OOS trades per arm, 20 placebo runs per arm', note: 'CI half-width ~0.10-0.20R; paired vs P50 ~0.07-0.11R' },
   'line-system-target-stop-pick': { n: 'GC 819 / NQ 764 / 6E 781 OOS trades of the picked pair, 20 placebo picks per market', note: 'CI half-width ~0.08-0.16R; paired vs Jordan ~0.12R' },

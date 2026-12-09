@@ -197,7 +197,7 @@ def run(sym):
     for which in ("Q", "J"):
         out = OUT / which; out.mkdir(parents=True, exist_ok=True)
         M.OUT = out; M.FAKEX.clear(); M.J.load = make_load(sym, which)
-        print(f"── {sym} line set {which} ──", flush=True)
+        print(f"-- {sym} line set {which} --", flush=True)
         M.main(sym)
         X = pd.read_parquet(out / f"trades_{sym}_base.parquet"); X["date"] = pd.to_datetime(X["date"])
         F = {k: v for k, v in M.FAKEX.items()}

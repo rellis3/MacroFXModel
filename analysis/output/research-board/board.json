@@ -67,6 +67,59 @@
    "id": "parked",
    "name": "Parked",
    "hint": "paused, with the reason"
+  },
+  {
+   "id": "line-edge-gold-vs-eur",
+   "programme": "Gold line system",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Why does Jordan's line system lean on gold but lose on EUR/USD?",
+   "theory": "Three candidate reasons: the line calculation, where/when gold's edge sits, and costs.",
+   "why": "Owner 2026-12-08: 'Do you think it's the vol forecast lines calc?'",
+   "objective": "Same tick-fill system on our QLIKE lines vs Jordan's recipe lines; session/year split; gross vs cost.",
+   "steps": [
+    {
+     "t": "Prereg",
+     "done": true
+    },
+    {
+     "t": "Run GC/NQ/6E",
+     "done": true
+    },
+    {
+     "t": "Results",
+     "done": true
+    },
+    {
+     "t": "Bank",
+     "done": true
+    }
+   ],
+   "outcome": "6E: recipe lines +0.18R gross vs ours (underpowered, 2025-heavy), but net still -0.16 (cost 0.34R). Gold: recipe hurts (-0.22). Gap = 6E ~0 gross on our lines + 2-3x cost in R. Gold lean not Asia (6%).",
+   "next": "6E stays off the template system. Recipe lines on 6E only as a removable layer under its own prereg, forward-scored.",
+   "links": [
+    [
+     "Prereg",
+     "forge/LINE_EDGE_GOLD_VS_EUR_PREREG.md"
+    ],
+    [
+     "Results",
+     "analysis/output/line-edge-gold-vs-eur/RESULTS.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-08",
+     "Owner go; prereg + script pushed (PR #1804)."
+    ],
+    [
+     "2026-12-09",
+     "Run on laptop; banked UNDERPOWERED (6E) / NULL (GC, NQ)."
+    ]
+   ],
+   "from": [
+    "gold-lines"
+   ]
   }
  ],
  "cards": [

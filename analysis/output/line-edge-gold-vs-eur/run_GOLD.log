@@ -1,0 +1,46 @@
+-- GOLD line set Q --
+GOLD: 1736 sessions, tick 0.1, costs (0.1, 0.1, 0.12), stop window 2m, dukascopy XAUUSD
+pass 1: coverage {'base': 100.0}, missing hours 0, minutes tick/fallback 219438/1717372, sessions skipped (minute mismatch) 0, 2 min
+final pass with fake lines
+GOLD base     IS -0.004 (n 346) | OOS +0.079 [-0.054,+0.233] n 890 tot +70R w/o top1% -81R gross +0.192 L +0.068 S +0.090 | cov 100.0% | fake -0.284 p95 -0.185 (cov 65%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 181.0, 0.347], [2022.0, 165.0, -0.388], [2023.0, 200.0, 0.175], [2024.0, 246.0, -0.049], [2025.0, 226.0, 0.185], [2026.0, 218.0, 0.025]]
+done in 16 min
+-- GOLD line set J --
+GOLD: 1736 sessions, tick 0.1, costs (0.1, 0.1, 0.12), stop window 2m, dukascopy XAUUSD
+pass 1: coverage {'base': 77.0}, missing hours 377, minutes tick/fallback 219438/1717372, sessions skipped (minute mismatch) 0, 2 min
+  73 hours failed, retry in 10 min
+  9 hours failed, retry in 10 min
+  fetched {'ok': 377}
+pass 2: coverage {'base': 99.0}, missing hours 12, minutes tick/fallback 241977/1694833, sessions skipped (minute mismatch) 0, 158 min
+  4 hours failed, retry in 10 min
+  fetched {'ok': 12}
+pass 3: coverage {'base': 99.9}, missing hours 0, minutes tick/fallback 242697/1694113, sessions skipped (minute mismatch) 0, 175 min
+final pass with fake lines
+GOLD base     IS -0.127 (n 462) | OOS -0.157 [-0.257,-0.009] n 844 tot -132R w/o top1% -276R gross -0.023 L -0.115 S -0.195 | cov 99.9% | fake -0.351 p95 -0.211 (cov 67%) | {'G1': False, 'G2': False, 'G3': True, 'G4': False} -> NULL
+    by year [[2021.0, 238.0, -0.267], [2022.0, 224.0, 0.022], [2023.0, 182.0, -0.388], [2024.0, 229.0, -0.049], [2025.0, 225.0, -0.013], [2026.0, 208.0, -0.227]]
+done in 184 min
+{
+ "A1": {
+  "diff_gross": -0.21585257043832293,
+  "diff_ci": [
+   -0.40278229956498196,
+   0.03183280726182887
+  ],
+  "p_one_sided": 0.9215,
+  "J_above_fake_p95": true
+ },
+ "A2": {
+  "Q": true,
+  "J": true
+ }
+}
+GOLD Q: OOS net +0.079 [-0.044  0.22 ] gross +0.192 [0.059 0.357] cost 0.114R n 890 | fake gross -0.184 p95 -0.087 | IS net -0.004
+    asia   n   73 gross +0.132 net +0.064 share +0.06 fake -0.211
+    london n  149 gross +0.341 net +0.253 share +0.30 fake -0.217
+    ny     n  668 gross +0.166 net +0.041 share +0.65 fake -0.169
+    by year [[2021.0, 181.0, 0.5476, 0.347], [2022.0, 165.0, -0.2036, -0.3885], [2023.0, 200.0, 0.3888, 0.1754], [2024.0, 246.0, 0.0805, -0.0493], [2025.0, 226.0, 0.2644, 0.185], [2026.0, 218.0, 0.0639, 0.0246]]
+GOLD J: OOS net -0.157 [-0.24  -0.001] gross -0.023 [-0.098  0.129] cost 0.133R n 844 | fake gross -0.221 p95 -0.081 | IS net -0.127
+    asia   n   77 gross -0.132 net -0.216 share +0.51 fake -0.307
+    london n  138 gross +0.153 net +0.043 share -1.07 fake -0.224
+    ny     n  629 gross -0.049 net -0.193 share +1.56 fake -0.199
+    by year [[2021.0, 238.0, -0.0796, -0.2672], [2022.0, 224.0, 0.2148, 0.0223], [2023.0, 182.0, -0.1778, -0.3884], [2024.0, 229.0, 0.1176, -0.0494], [2025.0, 225.0, 0.0965, -0.0131], [2026.0, 208.0, -0.1733, -0.2269]]

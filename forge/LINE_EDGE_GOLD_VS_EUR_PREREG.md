@@ -112,8 +112,13 @@ UNDERPOWERED for A1 (seen data), so a passing A1 reads "the calc matters, confir
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-08 — PRE-RESULTS
+The first launch crashed on a Windows console encoding error (a `──` print) before any trade was computed; the print was made ASCII and the run restarted. No outcome had been computed.
 
-## RESULTS — run <YYYY-MM-DD>
+## RESULTS — run 2026-12-08/09
 
-(pending)
+Full write-up: `analysis/output/line-edge-gold-vs-eur/RESULTS.md`.
+
+- A1 6E: J−Q gross +0.184 [+0.041, +0.417], p 0.022, BH pass, J above fake p95 → **UNDERPOWERED** (ceiling). Gold −0.216 → NULL. NQ +0.011 → NULL.
+- C: 6E gross on our lines −0.007 (CI ±0.11), cost 0.26R; with J lines gross +0.177 but cost 0.34R, net −0.162.
+- B: gold's lean is not Asia (6% of gross), and 2021 (+0.55) is its best year; 2022 negative.
