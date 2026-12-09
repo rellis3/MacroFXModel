@@ -59,4 +59,17 @@ assert.equal(gu.outcome, 'BOTH (order unknown: counted as stop)'); assert.equal(
 assert.equal(eu.hit, undefined, 'stand aside is not graded for direction'); assert.equal(eu.reachedHigh, true);
 assert.equal(g.byTier.all.graded, 2); assert.equal(g.byTier.all.meanR, -0.2); assert.equal(g.byTier.map.mapDays, 3);
 assert.equal(C.gradeCards([{ date: '2026-12-09', data: mo.data }], bars, () => 'UK').rows[0].status, 'pending');
+// the live trace through the London day (5-minute bars since 00:00)
+const ukCard = C.cardOf(asset({ asset: 'UK100', label: 'FTSE 100', cls: 'IDX', entry: { px: 8000 } }));   // stop 7960, TP1 8024
+let lv = C.liveTrack(ukCard, [{ t: 'a', h: 8010, l: 7990, c: 8005 }, { t: 'b', h: 8030, l: 8000, c: 8020 }, { t: 'c', h: 8021, l: 8001, c: 8012 }]);
+assert.equal(lv.entry, 8000); assert.equal(lv.movePct, 0.15); assert.equal(lv.rightNow, true); assert.equal(lv.first, 'TP1'); assert.equal(lv.tp1At, 'b');
+assert.equal(lv.rNow, 0.6); assert.equal(lv.highPct, 0.375); assert.equal(lv.reachedHigh, true); assert.equal(lv.path.length, 3);
+lv = C.liveTrack(ukCard, [{ t: 'a', h: 8030, l: 7950, c: 7990 }]);
+assert.match(lv.first, /BOTH/); assert.equal(lv.rNow, -1); assert.equal(lv.rightNow, false);
+lv = C.liveTrack(ukCard, [{ t: 'a', h: 8010, l: 7990, c: 7980 }]); assert.equal(lv.first, null); assert.equal(lv.rNow, -0.5);
+const aside = C.liveTrack(C.cardOf(asset()), [{ t: 'a', h: 1.101, l: 1.099, c: 1.1011 }]);
+assert.equal(aside.rightNow, null); assert.equal(aside.rNow, null); assert.equal(aside.movePct, 0.1);
+assert.equal(C.liveTrack(ukCard, []), null);
+const board = C.liveBoard([ukCard, C.cardOf(asset())], { UK100: [{ t: 'a', h: 8010, l: 7990, c: 8005 }], EURUSD: [{ t: 'a', h: 1.1, l: 1.1, c: 1.1 }] });
+assert.deepEqual([board.summary.calls, board.summary.rightNow, board.summary.byTier.DRIFT.calls], [1, 1, 1]);
 console.log('dayCard: ok');

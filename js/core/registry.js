@@ -170,7 +170,7 @@ export const DATASETS = {
   },
   'day-card': {
     layer: 4, status: 'shadow', name: 'Day card (bias, weighting, day map and plan per market at London midnight)', since: '2026-12-08',
-    module: 'js/core/dayCard.js', routes: { core: '/api/core/day-card', record: '/api/core/day-card/record' },
+    module: 'js/core/dayCard.js', routes: { core: '/api/core/day-card', record: '/api/core/day-card/record', live: '/api/core/day-card/live' },
     shape: 'data: { today, headline, rules, cards[] { asset, label, cls, bias LONG|SHORT|STAND ASIDE, tier VALIDATED|DRIFT|NO EDGE, prob, hold, basis, weighting[] { id, name, vote, value, counts, evidence }, flags[] { id, line }, map { anchor, anchorSrc, high, highStretch, low, lowStretch, rangePct, rangePct75, eventTag, volPct }, plan { side, entry, entryWhen, stop, t1, t2, rT1, rT2, exit, stopPct, note }, dp, summary, text } }',
     builtOn: 'in process: macro-outlook (L4) only: its validated rules, the 1-day engine, the vol-forecast open-to-high/low lines, catalysts and COT. Drift tier from pa-bias-baseline (indices 53.8%, gold 53.1% up days 2016-26). Past cards rebuild from the stored macro_outlook_<date> snapshots',
     oldWays: [],

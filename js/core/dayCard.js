@@ -178,6 +178,41 @@ export function gradeCards(snapshots = [], bars = {}, symOf = a => a) {
     map: sum(rows) } };
 }
 
+/**
+ * The live trace of one card through its London day (owner 2026-12-09: "track them through the day on the page to see if it's up/down").
+ * bars: 5-minute mid bars since London 00:00, oldest first ({ t, h, l, c }). Entry = the card's stamped 00:00 price (plan entry or map anchor).
+ * TP1 / stop: the first bar that touches each; both in the same bar = order unknown (counted as the stop, as in gradeCards).
+ */
+export function liveTrack(c, bars) {
+  const entry = c.plan?.entry ?? c.map?.anchor, d = dirOf(c.bias);
+  if (!fin(entry) || !bars?.length) return null;
+  const last = bars.at(-1), hi = Math.max(...bars.map(b => b.h)), lo = Math.min(...bars.map(b => b.l)), p = c.plan;
+  const mv = v => r3((v / entry - 1) * 100);
+  let tp1At = null, stopAt = null, first = null;
+  if (p && d) for (const b of bars) {
+    const hitT = d > 0 ? b.h >= p.t1 : b.l <= p.t1, hitS = d > 0 ? b.l <= p.stop : b.h >= p.stop;
+    if (hitT && !tp1At) tp1At = b.t;
+    if (hitS && !stopAt) stopAt = b.t;
+    if (!first && (hitT || hitS)) first = hitT && hitS ? 'BOTH (same 5 minutes: order unknown, counted as stop)' : hitT ? 'TP1' : 'STOP';
+  }
+  const risk = p ? Math.abs(p.entry - p.stop) : null;
+  const rNow = !p || !d ? null : first === 'TP1' ? p.rT1 : first ? -1 : r3(d * (last.c - p.entry) / risk);
+  const step = Math.max(1, Math.ceil(bars.length / 96)), path = bars.filter((_, i) => i % step === 0 || i === bars.length - 1).map(b => [b.t, mv(b.c)]);
+  return { entry, last: last.c, at: last.t, movePct: mv(last.c), dirMovePct: d ? r3(d * mv(last.c)) : null, rightNow: d ? d * (last.c - entry) > 0 : null,
+    high: hi, low: lo, highPct: mv(hi), lowPct: mv(lo), reachedHigh: c.map ? hi >= c.map.high : null, reachedLow: c.map ? lo <= c.map.low : null,
+    tp1At, stopAt, first, rNow, path };
+}
+
+/** The live board: every card's trace plus a summary of the directional ones. tracks: { ASSET: [bars] }. */
+export function liveBoard(cards, tracks, { now = Date.now() } = {}) {
+  const rows = cards.map(c => ({ asset: c.asset, label: c.label, cls: c.cls, bias: c.bias, tier: c.tier, prob: c.prob, dp: c.dp, live: liveTrack(c, tracks[c.asset]) }));
+  const dir = rows.filter(r => r.bias !== 'STAND ASIDE' && r.live), pl = dir.filter(r => fin(r.live.rNow));
+  return { at: new Date(now).toISOString(), rows,
+    summary: { calls: dir.length, rightNow: dir.filter(r => r.live.rightNow).length, tp1: dir.filter(r => r.live.first === 'TP1').length,
+      stop: dir.filter(r => r.live.first && r.live.first !== 'TP1').length, meanRNow: pl.length ? r3(pl.reduce((a, r) => a + r.live.rNow, 0) / pl.length) : null,
+      byTier: Object.fromEntries(['VALIDATED', 'DRIFT'].map(t => { const x = dir.filter(r => r.tier === t); return [t, { calls: x.length, rightNow: x.filter(r => r.live.rightNow).length }]; })) } };
+}
+
 export const QUALITY = [
   { id: 'outlook', what: 'the macro outlook (every input of the card) is held', fail: 'missing: no cards' },
   { id: 'map', what: 'the market has a range forecast (open-to-high and open-to-low lines)', warn: 'no day map or plan for it' },

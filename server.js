@@ -22984,6 +22984,30 @@ app.get('/api/core/day-card', async (req, res, next) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/core/day-card', _coreStoreRoute(() => _coreDayCardStore()));
+// GET /api/core/day-card/live: today's cards traced from the stamped 00:00 price on 5-minute OANDA mid bars since London midnight (cached 60s).
+let _dcLive = { at: 0, key: '', body: null }, _dcLiveBusy = null;
+app.get('/api/core/day-card/live', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const today = _dpLondonDate(Date.now());
+    if (_dcLive.body && _dcLive.key === today && Date.now() - _dcLive.at < 60_000) return res.json(_dcLive.body);
+    _dcLiveBusy ??= (async () => {
+      const DC = await import('./js/core/dayCard.js'), SB = await import('./js/core/swingBook.js');
+      const env = await _coreDayCardStore(), cards = env?.data?.cards ?? [], symOf = Object.fromEntries(SB.ASSETS.map(a => [a.asset, a.sym]));
+      const from = new Date(_bsLondonMs(env?.data?.today ?? today, 0, 0)).toISOString(), tracks = {}, errors = {};
+      const todo = cards.filter(c => symOf[c.asset] && (c.plan?.entry ?? c.map?.anchor) != null);
+      let i = 0;
+      await Promise.all(Array.from({ length: 4 }, async () => { while (i < todo.length) { const c = todo[i++];
+        try { tracks[c.asset] = (await _pxCandles(symOf[c.asset], { granularity: 'M5', price: 'M', from }, { timeoutMs: 10_000, label: 'day-card live' }))
+          .filter(k => k.mid).map(k => ({ t: k.time, h: +k.mid.h, l: +k.mid.l, c: +k.mid.c })); }
+        catch (e) { errors[c.asset] = e.message; } } }));
+      const body = { ok: !!env?.ok, today: env?.data?.today ?? today, from, stamped: cards.some(c => c.map?.anchorSrc === 'stamped at London 00:00'), errors, ...DC.liveBoard(cards, tracks) };
+      _dcLive = { at: Date.now(), key: today, body };
+      return body;
+    })().finally(() => { _dcLiveBusy = null; });
+    res.json(await _dcLiveBusy);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.get('/api/core/day-card/record', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');

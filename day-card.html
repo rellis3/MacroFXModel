@@ -41,6 +41,9 @@ tr.counts td{font-weight:700}
 .scroll{overflow-x:auto}
 .map svg{width:100%;height:auto;display:block;margin:6px 0 2px}
 .flag{font-size:12.5px;color:var(--amber);margin:2px 0}
+.lv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 2px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;font-size:12.5px}
+.lv svg{width:120px;height:30px;flex:none}.lv b.up{color:var(--long)}.lv b.dn{color:var(--short)}.lv .hit{font-weight:800}
+.lsum{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}.lsum b{font-size:18px}
 </style>
 </head>
 <body>
@@ -56,6 +59,7 @@ tr.counts td{font-weight:700}
 </div>
 
 <div class="card" id="headline" style="font-size:15px"></div>
+<div class="card" id="live" style="display:none"></div>
 
 <h2>Today's cards</h2>
 <div class="bar" id="filters"></div>
@@ -101,6 +105,7 @@ function card(c) {
   return `<div class="dc ${b}"><div class="top"><span class="nm">${esc(c.label)}</span><span class="bias ${b}">${esc(c.bias)}</span>
     <span class="tier ${t}">${esc(c.tier)}</span><span class="mute">${c.tier === 'NO EDGE' ? 'no tested edge' : `${pct(c.prob)} tested`}</span></div>
     <div class="post"><button onclick="navigator.clipboard.writeText(this.parentNode.dataset.t).then(()=>{this.textContent='copied'})">copy</button>${esc(c.text)}</div>
+    <div class="lv" id="lv-${esc(c.asset)}" style="display:none"></div>
     ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
     <div class="map">${mapSvg(c)}</div>
     <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(c.basis)}</p>${weightTable(c)}</details>
@@ -115,7 +120,45 @@ function render() {
   $('cards').innerHTML = list.length ? list.map(card).join('') : '<div class="card mute">No cards in this group today.</div>';
   // keep the raw post text on the element for the copy button (escaped in the HTML, plain in the dataset)
   document.querySelectorAll('#cards .post').forEach((el, i) => { el.dataset.t = list[i].text; });
+  paintLive();
 }
+// ── live: each card from its stamped 00:00 price, on 5-minute bars since London midnight (refreshed every minute) ──
+let LIVE = null;
+const hm = t => (t ? new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }) : '');
+const sp = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`);
+function spark(path, d) {
+  if (!path?.length) return '';
+  const ys = path.map(p => p[1]), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), y = v => 27 - (v - lo) / ((hi - lo) || 1) * 24, x = i => 2 + i / Math.max(1, path.length - 1) * 116;
+  const col = !d ? 'var(--mute)' : d * ys.at(-1) > 0 ? 'var(--long)' : 'var(--short)';
+  return `<svg viewBox="0 0 120 30" aria-hidden="true"><line x1="2" x2="118" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <polyline fill="none" stroke="${col}" stroke-width="1.6" points="${path.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"/></svg>`;
+}
+function paintLive() {
+  if (!LIVE) return;
+  for (const r of LIVE.rows) {
+    const el = document.getElementById(`lv-${r.asset}`), l = r.live; if (!el || !l) continue;
+    const d = r.bias === 'LONG' ? 1 : r.bias === 'SHORT' ? -1 : 0, f = v => Number(v).toFixed(r.dp);
+    const way = d ? `<b class="${l.rightNow ? 'up' : 'dn'}">${l.rightNow ? '▲ going our way' : '▼ against us'} ${sp(l.dirMovePct)}</b>` : `<b>${sp(l.movePct)}</b> <span class="mute">(no call)</span>`;
+    const hit = l.first === 'TP1' ? `<span class="hit" style="color:var(--long)">TP1 hit ${hm(l.tp1At)}</span>` : l.first ? `<span class="hit" style="color:var(--short)">${l.first === 'STOP' ? 'stop hit' : 'stop and TP1 in the same 5 min'} ${hm(l.stopAt)}</span>` : '';
+    el.style.display = '';
+    el.innerHTML = `${spark(l.path, d)}<span>00:00 ${f(l.entry)} → now ${f(l.last)} <span class="mute">(${hm(l.at)})</span></span>${way}
+      <span class="mute">high ${sp(l.highPct)} · low ${sp(l.lowPct)}${l.reachedHigh ? ' · reached typical high' : ''}${l.reachedLow ? ' · reached typical low' : ''}</span>${hit}${l.rNow != null && !l.first ? `<span class="mute">${l.rNow > 0 ? '+' : ''}${l.rNow}R open</span>` : ''}`;
+  }
+}
+function loadLive() {
+  if (date) return;
+  fetch('/api/core/day-card/live', { cache: 'no-store' }).then(r => r.json()).then(r => {
+    if (!r.ok) throw new Error(r.error ?? 'not available');
+    LIVE = r; const s = r.summary, t = s.byTier;
+    $('live').style.display = '';
+    $('live').innerHTML = `<div class="mute" style="margin-bottom:4px">Live since 00:00 London, from the ${r.stamped ? 'price stamped at midnight' : 'last daily close (not stamped yet)'} · updated ${hm(r.at)} · every minute</div>
+      <div class="lsum"><span><b>${s.rightNow}</b> of ${s.calls} calls going our way</span><span>validated ${t.VALIDATED.rightNow}/${t.VALIDATED.calls} · drift ${t.DRIFT.rightNow}/${t.DRIFT.calls}</span>
+      <span>TP1 hit <b>${s.tp1}</b> · stop hit <b>${s.stop}</b></span><span>mean ${s.meanRNow ?? '–'}R so far</span></div>
+      ${Object.keys(r.errors ?? {}).length ? `<div class="mute">No live bars for: ${esc(Object.keys(r.errors).join(', '))}</div>` : ''}`;
+    paintLive();
+  }).catch(e => { $('live').style.display = ''; $('live').innerHTML = `<span class="mute">Live trace not available: ${esc(e.message)}</span>`; });
+}
+loadLive(); setInterval(loadLive, 60_000);
 fetch(date ? `/api/core/day-card?date=${encodeURIComponent(date)}` : '/api/core/day-card', { cache: 'no-store' }).then(r => r.json()).then(env => {
   if (!env.ok || !env.data) throw new Error(env.error ?? env.staleWhy ?? 'not available');
   DATA = env.data;
