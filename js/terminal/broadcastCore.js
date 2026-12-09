@@ -104,6 +104,13 @@ export const ratioByHour = (ratio, share) => (fin(ratio) && fin(share) && share 
  */
 /** The markets the owner trades (25 Nov 2026: "Nasdaq, gold, FX majors really, unless anything insane has happened on an asset"): only these lead, unless another moves INSANE x its usual. */
 export const LEAD_CORE = new Set(['NQ', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']), LEAD_INSANE = 4;
+/** The day's most important event (the evening's lead): a rate decision over everything, then the currency's weight, then the later time. null for an empty list. */
+const DECISION_RE = /federal funds|fomc|rate decision|interest rate|cash rate|policy rate|bank rate|overnight rate|refinancing|deposit facility/i, FOLLOWER_RE = /statement|press conference|minutes|projections|summary|votes|speaks?/i;
+const DAY_WEIGHT = { USD: 4, EUR: 3, GBP: 3, JPY: 3 };
+export function dayTop(ev) {
+  const sc = e => (DECISION_RE.test(e.event) && !FOLLOWER_RE.test(e.event) ? 10 : 0) + (DAY_WEIGHT[e.ccy] ?? (/(fed|fomc|federal)/i.test(e.event) ? 4 : 1)) + (e.big ? 1 : 0);
+  return [...(ev ?? [])].sort((a, b) => sc(b) - sc(a) || String(b.time).localeCompare(String(a.time)))[0] ?? null;
+}
 export function pickLead(inp = {}, n = 3) {
   const cand = [], mv = (inp.movers ?? []).filter(m => m && fin(m.ratio) && fin(m.oc) && m.tone !== 'quiet'), ch = inp.chain, ev = (inp.events ?? []).map(normEvent).filter(Boolean);
   let nm = 0;
@@ -132,10 +139,15 @@ export function pickLead(inp = {}, n = 3) {
   }
   // a speech never leads over a data release, and is never called a release (7 Dec 2026: "ECB President-Designate…" was "the one big release")
   const speech = e => /\bspeaks?\b|\bspeech|testif|\bremarks\b|\bhearing\b/i.test(e.event);
-  const big = ev.filter(e => e.big), first = big.find(e => !speech(e)) ?? ev.find(e => !speech(e)) ?? big[0] ?? ev[0], word = first && speech(first) ? 'event' : 'release';
+  const big = ev.filter(e => e.big), word0 = e => (e && speech(e) ? 'event' : 'release');
+  // THE EVENING looks back, so its event is the day's most important one, not the first on the clock (9 Dec 2026: the evening brief led on the 01:00 RBNZ statement on a
+  // Fed day and never read the Fed): a rate decision first, the bigger currency next (DAY_WEIGHT), the latest on a tie; statements and press conferences follow their decision
+  const first = inp.evening ? dayTop(ev.filter(e => !speech(e))) ?? dayTop(ev) : big.find(e => !speech(e)) ?? ev.find(e => !speech(e)) ?? big[0] ?? ev[0], word = word0(first);
   if (first) {
-    cand.push({ kind: 'event', score: big.length ? 1.9 : 1.25, figure: first.time || `${ev.length}`, figLabel: first.time ? 'UK time' : 'releases today', headline: evName(first), sub: `${ev.length === 1 ? 'The one' : `One of ${ev.length}`} high-impact ${word}${ev.length === 1 ? '' : 's'} today`, tone: 'tx',
-      say: `${first.time ? `at ${first.time} UK time, ` : 'today, '}${evName(first)}. ${ev.length > 1 ? `It heads a list of ${numWord(ev.length)}.` : `The one big ${word} today.`}` });
+    const say = inp.evening
+      ? `${first.time ? `at ${first.time} UK time, ` : 'today, '}${evName(first)}${ev.length > 1 ? `, the biggest of ${numWord(ev.length)} high-impact ${word}s today.` : `, the one big ${word} today.`}`
+      : `${first.time ? `at ${first.time} UK time, ` : 'today, '}${evName(first)}. ${ev.length > 1 ? `It heads a list of ${numWord(ev.length)}.` : `The one big ${word} today.`}`;
+    cand.push({ kind: 'event', score: big.length ? 1.9 : 1.25, figure: first.time || `${ev.length}`, figLabel: first.time ? 'UK time' : 'releases today', headline: evName(first), sub: `${ev.length === 1 ? 'The one' : `One of ${ev.length}`} high-impact ${word}${ev.length === 1 ? '' : 's'} today`, tone: 'tx', say });
   }
   cand.sort((a, b) => b.score - a.score);
   const out = [], cnt = { mover: 0, chain: 0, event: 0 }, lim = { mover: 2, chain: 1, event: 1 };
@@ -505,7 +517,7 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   const head0 = story ? storyHead(story) : !guide && programme !== 'special' && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
   const head = head0 && disputed.length && (head0.facts ?? []).some(f => isDisputed(disputed, f.kind, f.key)) ? null : head0;      // a disputed headline number: the headline is left out
   const leadMovers = disputed.length ? (inp.movers ?? []).filter(m => !isDisputed(disputed, 'mkt_move', m?.key)) : inp.movers;
-  let lead = story ? storyLead(story) : guide || programme === 'special' ? [] : pickLead({ ...inp, movers: leadMovers, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (!story && lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
+  let lead = story ? storyLead(story) : guide || programme === 'special' ? [] : pickLead({ ...inp, movers: leadMovers, pod, evening: date.hour >= 16, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (!story && lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
   const lines = story ? storyLines(story, lead) : leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
   const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {

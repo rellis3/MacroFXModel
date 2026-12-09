@@ -95,7 +95,7 @@ const famMatch = (fam, name) => !!(fam && FAMILY_RE[fam]?.test(String(name ?? ''
  * released, decision, line (the desk's Release Reaction paragraph or null), src }. Duplicates across feeds (same currency, within 10 minutes, overlapping name words) are merged,
  * keeping the highest rank and every field any feed had. Missing or malformed payloads are skipped, never thrown on.
  */
-export function mergeDay({ feed = null, cal = null, evday = null, week = null, now = Date.now() } = {}) {
+export function mergeDay({ feed = null, cal = null, evday = null, week = null, live = null, now = Date.now() } = {}) {
   const today = londonParts(now).date, out = [];
   const add = e => {
     if (!fin(e.ms)) return; const lp = londonParts(+e.ms); if (lp.date !== today) return;
@@ -131,6 +131,14 @@ export function mergeDay({ feed = null, cal = null, evday = null, week = null, n
     if (m) { m.actual ??= actual; m.forecast ??= cons; m.previous ??= prev; if (!m.src.includes('Nasdaq')) m.src += ' + Nasdaq'; continue; }
     const nat = { germany: 'German', france: 'French', italy: 'Italian', spain: 'Spanish' }[String(r.country).trim().toLowerCase()], nm = nat && !new RegExp(nat, 'i').test(r.event) ? `${nat} ${r.event}` : r.event;
     if (HIGH_TYPE.test(String(r.event ?? ''))) add({ ms: r.ms, ccy, rank: 3, rankFrom: 'type', name: nm, forecast: cons, previous: prev, actual, src: 'Nasdaq' });
+  }
+  // 5. THE LIVE RELEASE TRACKER (/api/release-reactions live rows): the print within minutes, where every feed above is still empty. The calendar feeds fill
+  // hours late: on 9 Dec 2026 the Fed's 4.25% was missing from all four at 21:00, so the evening brief and the FOMC special never read the Fed. Fills gaps only.
+  for (const r of Array.isArray(live?.live) ? live.live : []) {
+    const ms = +r?.ms, a = textOf(r?.surprise?.actual); if (!fin(ms) || !a) continue;
+    const ccy = String(r.ccy ?? '').toUpperCase() || ccyOfCountry(r.country);
+    const m = out.find(x => x.ccy === ccy && Math.abs(x.ms - ms) <= 10 * 60e3 && x.actual == null && (sameName(x.name, r.event) || famMatch(x.family, r.event)));
+    if (m) { m.actual = a; m.forecast ??= textOf(r.surprise?.estimate); if (!m.src.includes('live tracker')) m.src += ' + live tracker'; }
   }
   out.sort((a, b) => a.ms - b.ms || b.rank - a.rank);
   out.forEach((e, i) => { e.id = `${e.hm}-${e.ccy}-${i}`; e.short = shortName(e.name, e.ccy); e.released = e.ms <= now || e.actual != null; });

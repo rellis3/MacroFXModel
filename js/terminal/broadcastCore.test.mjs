@@ -373,3 +373,10 @@ test('THE SCORECARD: the morning opens its segments on how many of the last brie
   assert.ok(!planBroadcast({ ...inp, scorecard: { days: {} } }, { hooks: [] }).items.some(x => x.scene?.id === 'record'));
   assert.ok(!planBroadcast({ ...inp, scorecard, now: new Date('2026-11-20T21:00:00Z') }, { hooks: [] }).items.some(x => x.scene?.id === 'record'), 'not in the evening');
 });
+
+test('the evening lead is the day\'s top decision, not the first release on the clock (9 Dec 2026)', () => {
+  const ev = [{ time: '01:00', ccy: 'NZD', event: 'RBNZ Monetary Policy Statement' }, { time: '01:00', ccy: 'NZD', event: 'Official Cash Rate' }, { time: '14:45', ccy: 'CAD', event: 'Overnight Rate' },
+    { time: '19:00', ccy: 'USD', event: 'Federal Funds Rate' }, { time: '19:00', ccy: 'USD', event: 'FOMC Statement' }, { time: '19:30', ccy: 'USD', event: 'FOMC Press Conference' }];
+  assert.equal(pickLead({ events: ev, evening: true }).find(x => x.kind === 'event').say, 'at 19:00 UK time, US Federal Funds Rate, the biggest of six high-impact releases today.');
+  assert.match(pickLead({ events: ev }).find(x => x.kind === 'event').say, /^at 01:00 UK time/);      // the morning still reads the clock
+});

@@ -181,3 +181,15 @@ test('outlookScript (9 Dec 2026 regression): a rate decision after three earlier
   assert.ok(!/Nagel|Breeden/.test(t));                          // only the heads of the big central banks
   assert.ok(t.indexOf('09:10') < t.indexOf('14:45') && t.indexOf('14:45') < t.indexOf('19:00'));
 });
+
+test('mergeDay step 5: the live release tracker fills a print every calendar feed is still missing (9 Dec 2026 FOMC), and never overwrites one', () => {
+  const now = Date.parse('2026-12-09T20:15:00Z'), ms = Date.parse('2026-12-09T19:00:00Z');
+  const week = [{ country: 'US', event: 'Federal Funds Rate', impact: 'high', ms, estimate: '4.25%', prev: '4.00%', actual: null },
+    { country: 'CA', event: 'Overnight Rate', impact: 'high', ms: Date.parse('2026-12-09T14:45:00Z'), estimate: '2.75%', actual: '2.75%' }];
+  const live = { live: [{ ccy: 'USD', country: 'US', event: 'Federal Funds Rate', ms, surprise: { actual: '4.25%', estimate: '4.25%' } },
+    { ccy: 'CAD', country: 'CA', event: 'Overnight Rate', ms: Date.parse('2026-12-09T14:45:00Z'), surprise: { actual: '9.99%' } }] };
+  const before = mergeDay({ week, now }).events.find(e => e.ccy === 'USD'), d = mergeDay({ week, live, now });
+  assert.equal(before.actual, null);
+  const fed = d.events.find(e => e.ccy === 'USD'); assert.equal(fed.actual, '4.25%'); assert.match(fed.src, /live tracker/);
+  assert.equal(d.events.find(e => e.ccy === 'CAD').actual, '2.75%');
+});
