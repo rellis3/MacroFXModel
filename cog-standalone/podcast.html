@@ -139,6 +139,13 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 
 /* the episode list */
 h2.list-h { font-size: 1.05rem; margin: 32px 0 6px; }
+/* the show filter (owner, 9 Dec 2026: a pill per show) */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.pills[hidden] { display: none; }
+.pills button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; font-weight: 600; font-size: .86rem; }
+.pills button:hover { background: var(--surface-2); }
+.pills button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.pills button .n { margin-left: 6px; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 .week { margin-top: 18px; }
 .week h3 { margin: 0 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
 .eps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -257,6 +264,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
     </section>
 
     <h2 class="list-h">All episodes</h2>
+    <div class="pills" id="pills" role="group" aria-label="Show" hidden></div>
     <div id="list" aria-busy="true"><div class="skeleton"></div><div class="skeleton" style="margin-top:8px"></div><div class="skeleton" style="margin-top:8px"></div></div>
 
     <section class="hosts" aria-labelledby="hosts-h">
@@ -289,6 +297,8 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
   const fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
   const fmtWeek = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+  const SHOW_KEY = 'helixPodShow';
+  let showPick = store.get(SHOW_KEY) || 'all';
   let shows = [], episodes = [], current = null, dragging = false, chapters = [], lastSave = 0, pendingSeek = null;
 
   const clock = s => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
@@ -517,11 +527,26 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>';
   const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
   const weekStart = iso => { const d = new Date(iso); const day = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)); };
+  // the show pills: All, then one per show that has episodes (in the show list's order), each with its count
+  function paintPills() {
+    const box = $('pills'); box.textContent = '';
+    const order = shows.map(s => s.part), parts = [...new Set(episodes.map(e => e.part))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+    if (showPick !== 'all' && !parts.includes(showPick)) showPick = 'all';
+    box.hidden = parts.length < 2;
+    const label = p => (shows.find(s => s.part === p) || {}).label || (episodes.find(e => e.part === p) || {}).label || p;
+    for (const p of ['all', ...parts]) {
+      const n = p === 'all' ? episodes.length : episodes.filter(e => e.part === p).length;
+      const b = el('button', { type: 'button', 'aria-pressed': String(showPick === p) }, [el('span', { text: p === 'all' ? 'All shows' : label(p) }), el('span', { class: 'n', text: String(n) })]);
+      b.addEventListener('click', () => { showPick = p; store.set(SHOW_KEY, p); paintPills(); paintList(); });
+      box.append(b);
+    }
+  }
   function paintList() {
     const box = $('list'); box.removeAttribute('aria-busy'); box.textContent = '';
+    const list = showPick === 'all' ? episodes : episodes.filter(e => e.part === showPick);
     if (!episodes.length) { box.append(el('p', { class: 'note', text: 'Nothing here yet. The first episode is on its way: the weekly deep-dive lands at the weekend, and short release flashes follow the big data days. Tap Subscribe and your podcast app will fetch it the moment it is out.' })); return; }
     const groups = new Map();
-    for (const e of episodes) { const k = weekStart(e.at).toISOString().slice(0, 10); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+    for (const e of list) { const k = weekStart(e.at).toISOString().slice(0, 10); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
     const thisWeek = weekStart(new Date().toISOString()).toISOString().slice(0, 10);
     for (const [k, rows] of groups) {
       const head = k === thisWeek ? 'This week' : `Week of ${fmtWeek.format(new Date(`${k}T00:00:00Z`))}`;
@@ -565,7 +590,7 @@ kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error('list');
       episodes = (j.episodes || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-      shows = Array.isArray(j.shows) ? j.shows : []; paintShows();
+      shows = Array.isArray(j.shows) ? j.shows : []; paintShows(); paintPills();
     } catch (_) { failList('The episode list could not be loaded. It is usually back within a minute.'); return; }
     const q = new URLSearchParams(location.search), want = q.get('ep'), t = parseFloat(q.get('t') || '');
     const deep = want ? episodes.find(e => e.id === want) : null;

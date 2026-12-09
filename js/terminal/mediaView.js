@@ -25,6 +25,11 @@ const CSS = `
 .mx-f select,.mx-f input{background:var(--bg1,#0c1124);color:var(--tx,#eef0fb);border:1px solid var(--line2,#2c3866);border-radius:8px;padding:6px 8px;font:inherit;min-width:0}
 .mx-f input[type=search]{flex:1 1 180px}
 .mx-f label{display:inline-flex;align-items:center;gap:6px;color:var(--tx3,#8088ae);font-size:11px}
+.mx-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mx-pill{background:var(--bg1,#0c1124);color:var(--tx2,#a9b0d0);border:1px solid var(--line2,#2c3866);border-radius:999px;padding:5px 12px;font:600 11px/1 var(--mono,monospace);letter-spacing:.08em;cursor:pointer}
+.mx-pill:hover{color:var(--tx,#fff)}
+.mx-pill[aria-pressed=true]{background:color-mix(in srgb,var(--mxa) 22%,var(--bg1,#0c1124));border-color:var(--mxa);color:var(--tx,#fff)}
+.mx-pill small{margin-left:6px;color:var(--tx3,#8088ae);font-size:10px}
 .mx-n{color:var(--tx3,#8088ae);font-size:11px;margin:-4px 0 10px}
 .mx-day{margin:14px 0 8px;display:flex;align-items:center;gap:10px;font:600 12px/1 var(--mono,monospace);letter-spacing:.16em;color:var(--tx2,#a9b0d0)}
 .mx-day::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2,#2c3866),transparent)}
@@ -95,10 +100,11 @@ export function mount(root, opts = {}) {
   audio.addEventListener('loadedmetadata', () => { const at = resumeAt(lsGet(LS_POS)[S.ep?.id]?.t, audio.duration); if (at) audio.currentTime = at; audio.playbackRate = S.speed; paintScrub(); });
   audio.addEventListener('error', () => { const n = box.querySelector('[data-pnote]'); if (n) n.textContent = 'This episode could not be loaded (the feed key or the file is missing on the server).'; });
 
+  // the show pills (owner, 9 Dec 2026: "a filter pill to just see the different shows"): All, then one per programme in the list, each with its count
   function filtersHtml(list) {
-    const parts = partsIn(list);
-    return `<div class="mx-f">
-      <select data-f="part" aria-label="Programme"><option value="">All programmes</option>${parts.map(p => `<option value="${p}"${ui.part === p ? ' selected' : ''}>${esc(PART_LABEL[p] ?? p)}</option>`).join('')}</select>
+    const parts = partsIn(list); if (ui.part && !parts.includes(ui.part)) ui.part = '';
+    const pill = (p, label, n) => `<button class="mx-pill" data-pill="${esc(p)}" aria-pressed="${ui.part === p}">${esc(label)}<small>${n}</small></button>`;
+    return `${parts.length > 1 ? `<div class="mx-pills" role="group" aria-label="Show">${pill('', 'ALL', list.length)}${parts.map(p => pill(p, PART_LABEL[p] ?? p, list.filter(x => x.part === p).length)).join('')}</div>` : ''}<div class="mx-f">
       <label>From <input type="date" data-f="from" value="${esc(ui.from)}"></label><label>To <input type="date" data-f="to" value="${esc(ui.to)}"></label>
       <input type="search" data-f="q" placeholder="Search titles" value="${esc(ui.q)}" aria-label="Search titles">
     </div>`;
@@ -164,6 +170,7 @@ export function mount(root, opts = {}) {
   box.addEventListener('click', ev => {
     const t = ev.target.closest('button,a'); if (!t || !box.contains(t)) return;
     if (t.dataset.tab) { ui.tab = t.dataset.tab; lsPut(LS_UI, { tab: ui.tab }); if (ui.tab === 'podcast') stopVideos(); paint(); }
+    else if (t.dataset.pill != null) { ui.part = t.dataset.pill; paint(); }
     else if (t.dataset.play) playVideo(t.dataset.play);
     else if (t.dataset.ep) pickEpisode(t.dataset.ep);
     else if ('pp' in t.dataset) { if (S.ep) audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
