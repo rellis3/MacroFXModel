@@ -290,6 +290,7 @@ function renderAnalysis() {
     ${a.voteNote ? `<div class="votenote">${esc(a.voteNote)}</div>` : ''}
     ${(a.keyQuotes || []).map(q => `<div class="quote"><div class="qtext">“${esc(q.quote)}”</div><div class="qmeta"><span class="chip ${leanCls(q.lean)==='up'?'dove':q.lean==='BEARISH'?'hawk':'neu'}" style="font-size:9.5px">${esc(q.asset)} · ${esc(q.lean)}</span><span class="qwhy">${esc(q.why)}</span></div></div>`).join('')}
     ${a.byAsset?.length ? `<div class="assets" style="margin-top:8px">${a.byAsset.map(x => `<span class="a-chip ${leanCls(x.lean)}"><b>${esc(x.asset)} ${esc(x.lean)}</b><span class="an">${esc(x.note)}</span></span>`).join('')}</div>` : ''}
+    ${curKind === 'sep' ? renderDotPlot(rel.dots, rel.prevDots) : ''}
     ${renderRawTables(rel.rawTables)}
     <div class="note">${rel.generatedAt ? `Analysed ${new Date(rel.generatedAt).toLocaleString()} · ` : ''}${rel.sourceUrl ? `<a href="${esc(rel.sourceUrl)}" target="_blank" rel="noopener">source ↗</a> · ` : ''}${rel.prevDate ? `diffed vs ${esc(rel.prevDate)}` : 'no prior release captured to diff against'}.</div>
   `;
@@ -306,6 +307,77 @@ function renderAnalysis() {
   } else {
     $('redlineCard').style.display = 'none';
   }
+}
+
+// The dot plot (SEP Figure 2): each dot one participant's view of the year-end policy rate. The previous SEP's dots
+// are drawn underneath as hollow rings (the ghost), so a dot that moved shows as a ring left behind and a dot in a
+// new place; an unchanged dot is a dot inside its ring. Columns are matched by year label, not position.
+let showGhost = true;
+function toggleGhost() { showGhost = !showGhost; renderAnalysis(); }
+function renderDotPlot(cur, prev) {
+  if (!cur?.dots?.length) return '';
+  const ghost = showGhost && prev?.dots?.length ? prev : null;
+  const years = cur.years;
+  const W = 560, H = 340, L = 44, R = 10, T = 14, B = 30, colW = (W - L - R) / years.length;
+  const rates = cur.dots.map(d => d.rate).concat(ghost ? ghost.dots.map(d => d.rate) : []);
+  const lo = Math.floor((Math.min(...rates) - 0.125) * 4) / 4, hi = Math.ceil((Math.max(...rates) + 0.125) * 4) / 4;
+  const y = r => T + (hi - r) / (hi - lo) * (H - T - B);
+  const step = 5.4, rad = 2.3;
+  const dotsAt = (plot, yi, cls) => {
+    const out = [];
+    const col = plot.years.indexOf(years[yi]);
+    if (col < 0) return '';
+    for (const d of plot.dots) {
+      const n = d.counts[col]; if (!n) continue;
+      const cx0 = L + colW * (yi + 0.5) - (n - 1) * step / 2;
+      for (let k = 0; k < n; k++) out.push(cls === 'g'
+        ? `<circle cx="${(cx0 + k * step).toFixed(1)}" cy="${y(d.rate).toFixed(1)}" r="${rad + 0.9}" fill="none" stroke="var(--text3)" stroke-width="1"/>`
+        : `<circle cx="${(cx0 + k * step).toFixed(1)}" cy="${y(d.rate).toFixed(1)}" r="${rad}" fill="var(--blue)"/>`);
+    }
+    return out.join('');
+  };
+  const medLine = (m, yi, dashed) => m == null ? '' : `<line x1="${(L + colW * yi + 6).toFixed(1)}" x2="${(L + colW * (yi + 1) - 6).toFixed(1)}" y1="${y(m).toFixed(1)}" y2="${y(m).toFixed(1)}" stroke="${dashed ? 'var(--text3)' : 'var(--amber)'}" stroke-width="${dashed ? 1 : 1.6}"${dashed ? ' stroke-dasharray="3 3"' : ''}/>`;
+  let grid = '';
+  for (let r = lo; r <= hi + 1e-9; r += 0.25) {
+    const major = Math.abs(r * 2 - Math.round(r * 2)) < 1e-9;
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(r).toFixed(1)}" y2="${y(r).toFixed(1)}" stroke="var(--border)" stroke-width="${major ? 0.8 : 0.4}"/>`;
+    if (major) grid += `<text x="${L - 6}" y="${(y(r) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text3)">${r.toFixed(2)}</text>`;
+  }
+  let cols = '';
+  years.forEach((yr, i) => {
+    if (i) cols += `<line x1="${L + colW * i}" x2="${L + colW * i}" y1="${T}" y2="${H - B}" stroke="var(--border)" stroke-width="0.6"/>`;
+    cols += `<text x="${(L + colW * (i + 0.5)).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" font-size="10.5" fill="var(--text2)">${esc(yr)}</text>`;
+  });
+  let marks = '';
+  years.forEach((yr, i) => {
+    const gi = ghost ? ghost.years.indexOf(yr) : -1;
+    if (ghost) marks += dotsAt(ghost, i, 'g');
+    marks += dotsAt(cur, i, 'c');
+    if (gi >= 0) marks += medLine(ghost.medians[gi], i, true);
+    marks += medLine(cur.medians[i], i, false);
+  });
+  const bp = (a, b) => Math.round((a - b) * 100);
+  const moves = years.map((yr, i) => {
+    const pi = prev?.years?.indexOf(yr) ?? -1;
+    const m = cur.medians[i], pm = pi >= 0 ? prev.medians[pi] : null;
+    if (m == null) return '';
+    if (pm == null) return `<span class="a-chip"><b>${esc(yr)}</b><span class="an">median ${m.toFixed(3)} (new column)</span></span>`;
+    const d = bp(m, pm);
+    return `<span class="a-chip ${d > 0 ? 'dn' : d < 0 ? 'up' : 'nu'}"><b>${esc(yr)} ${d > 0 ? '▲' : d < 0 ? '▼' : '='}${d ? ' ' + Math.abs(d) + 'bp' : ''}</b><span class="an">median ${pm.toFixed(3)} → ${m.toFixed(3)}</span></span>`;
+  }).join('');
+  return `<div class="dotplot" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <b style="font-size:12px;color:var(--text2);letter-spacing:.04em">DOT PLOT · ${esc(cur.meetingDate || '')}${prev ? ` vs ${esc(prev.meetingDate)}` : ''}</b>
+      ${prev ? `<button class="tab ${showGhost ? 'on' : ''}" onclick="toggleGhost()">${showGhost ? 'Hide' : 'Show'} ${esc(prev.meetingDate)} ghost</button>` : ''}
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W * 1.4}px;display:block" role="img" aria-label="FOMC dot plot">${grid}${cols}${marks}</svg>
+    <div style="font-size:11px;color:var(--text3);margin:4px 0 8px">
+      <span style="color:var(--blue)">●</span> ${esc(cur.meetingDate || 'this SEP')} dot (one participant) ·
+      <span style="color:var(--amber)">━</span> median${ghost ? ` · <span>○</span> ${esc(ghost.meetingDate)} dot · <span>┅</span> ${esc(ghost.meetingDate)} median` : ''} ·
+      rate = midpoint of the target range at year end, %
+    </div>
+    ${prev ? `<div class="assets">${moves}</div>` : ''}
+  </div>`;
 }
 
 // The actual SEP numbers (extractTables' raw grid — see js/fomcFetch.js),

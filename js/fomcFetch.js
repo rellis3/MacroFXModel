@@ -186,7 +186,7 @@ export async function fetchSep(dateStr) {
   if (htmlRes.ok) {
     const tables = extractTables(htmlRes.raw);
     if (tables.length) {
-      return { ok: true, url: htmlUrl, text: tablesToMarkdown(tables), tableCount: tables.length, format: 'table' };
+      return { ok: true, url: htmlUrl, text: tablesToMarkdown(tables), tables, tableCount: tables.length, format: 'table' };
     }
     // Page loaded but had no <table> elements — treat it as text, not tables.
     return { ok: true, url: htmlUrl, text: stripBoilerplate(htmlToText(htmlRes.raw)), format: 'text' };
@@ -202,6 +202,38 @@ export async function fetchSep(dateStr) {
 
 // kind → fetcher, so callers (server.js scheduler) can dispatch generically
 // off js/fomcCalendar.js's `pendingAsOf()` output.
+// The dot plot (SEP Figure 2) out of extractTables' grids: the accessible page
+// gives it as a table whose first header cell reads "Midpoint of target range
+// or target level", one row per rate level, one column per year (plus "Longer
+// run"), each cell the NUMBER of participants with a dot there (blank = 0).
+// Returns { years, dots: [{ rate, counts }], medians } or null when no such
+// table is present. Medians are each column's median dot, counted the way the
+// Fed's Table 1 median is (middle participant; mean of the two middle ones
+// when the count is even), so they can be checked against Table 1.
+export function extractDotPlot(tables) {
+  const t = (tables || []).find(rows => /^Midpoint of target range/i.test(rows?.[0]?.[0] ?? ''));
+  if (!t) return null;
+  const years = t[0].slice(1);
+  const dots = [];
+  for (const row of t.slice(1)) {
+    const rate = parseFloat(row[0]);
+    if (!Number.isFinite(rate)) continue;
+    const counts = years.map((_, i) => { const n = parseInt(row[i + 1], 10); return Number.isFinite(n) ? n : 0; });
+    if (counts.some(n => n > 0)) dots.push({ rate, counts });
+  }
+  if (!dots.length) return null;
+  dots.sort((a, b) => b.rate - a.rate);
+  const medians = years.map((_, i) => {
+    const all = [];
+    for (const d of dots) for (let k = 0; k < d.counts[i]; k++) all.push(d.rate);
+    if (!all.length) return null;
+    all.sort((a, b) => a - b);
+    const m = all.length >> 1;
+    return all.length % 2 ? all[m] : (all[m - 1] + all[m]) / 2;
+  });
+  return { years, dots, medians };
+}
+
 export const FETCHERS = {
   statement: fetchStatement,
   transcript: fetchTranscript,
