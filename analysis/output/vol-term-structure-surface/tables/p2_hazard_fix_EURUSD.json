@@ -1,0 +1,351 @@
+{
+ "instrument": "EURUSD",
+ "onsets": 1567,
+ "P2a": {},
+ "P2b": {
+  "+15..+30m": {
+   "weak: all families over weak control": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": 1.24,
+    "ci": [
+     0.78,
+     1.7
+    ],
+    "halves": [
+     1.17,
+     1.32
+    ],
+    "pass": true
+   },
+   "strong control over weak control": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": 3.08,
+    "ci": [
+     2.49,
+     3.7
+    ],
+    "halves": [
+     3.07,
+     3.09
+    ],
+    "pass": true
+   },
+   "strong + all families": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": -0.07,
+    "ci": [
+     -0.23,
+     0.08
+    ],
+    "halves": [
+     -0.18,
+     0.04
+    ],
+    "pass": false
+   },
+   "strong + level": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": -0.0,
+    "ci": [
+     -0.11,
+     0.1
+    ],
+    "halves": [
+     -0.08,
+     0.08
+    ],
+    "pass": false
+   },
+   "strong + gaps": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": 0.03,
+    "ci": [
+     -0.08,
+     0.13
+    ],
+    "halves": [
+     -0.0,
+     0.07
+    ],
+    "pass": false
+   },
+   "strong + compression": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": -0.05,
+    "ci": [
+     -0.1,
+     0.01
+    ],
+    "halves": [
+     -0.1,
+     0.01
+    ],
+    "pass": false
+   },
+   "strong + build_up": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": 0.05,
+    "ci": [
+     -0.02,
+     0.12
+    ],
+    "halves": [
+     0.1,
+     -0.0
+    ],
+    "pass": false
+   },
+   "strong + expected_change": {
+    "n": 56258,
+    "base_rate_pct": 2.2,
+    "lift_pct": -0.05,
+    "ci": [
+     -0.14,
+     0.03
+    ],
+    "halves": [
+     -0.1,
+     0.0
+    ],
+    "pass": false
+   }
+  },
+  "+15..+60m": {
+   "weak: all families over weak control": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": 1.09,
+    "ci": [
+     0.63,
+     1.52
+    ],
+    "halves": [
+     1.05,
+     1.13
+    ],
+    "pass": true
+   },
+   "strong control over weak control": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": 2.42,
+    "ci": [
+     1.89,
+     2.93
+    ],
+    "halves": [
+     2.49,
+     2.34
+    ],
+    "pass": true
+   },
+   "strong + all families": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": -0.01,
+    "ci": [
+     -0.15,
+     0.13
+    ],
+    "halves": [
+     -0.13,
+     0.12
+    ],
+    "pass": false
+   },
+   "strong + level": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": -0.04,
+    "ci": [
+     -0.16,
+     0.08
+    ],
+    "halves": [
+     -0.12,
+     0.06
+    ],
+    "pass": false
+   },
+   "strong + gaps": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": 0.06,
+    "ci": [
+     -0.09,
+     0.19
+    ],
+    "halves": [
+     0.04,
+     0.08
+    ],
+    "pass": false
+   },
+   "strong + compression": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": 0.01,
+    "ci": [
+     -0.03,
+     0.05
+    ],
+    "halves": [
+     0.0,
+     0.01
+    ],
+    "pass": false
+   },
+   "strong + build_up": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": -0.02,
+    "ci": [
+     -0.06,
+     0.02
+    ],
+    "halves": [
+     -0.0,
+     -0.05
+    ],
+    "pass": false
+   },
+   "strong + expected_change": {
+    "n": 56258,
+    "base_rate_pct": 5.5,
+    "lift_pct": -0.04,
+    "ci": [
+     -0.12,
+     0.04
+    ],
+    "halves": [
+     -0.09,
+     0.01
+    ],
+    "pass": false
+   }
+  },
+  "+15..+120m": {
+   "weak: all families over weak control": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 1.28,
+    "ci": [
+     0.7,
+     1.83
+    ],
+    "halves": [
+     1.12,
+     1.46
+    ],
+    "pass": true
+   },
+   "strong control over weak control": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 2.07,
+    "ci": [
+     1.52,
+     2.62
+    ],
+    "halves": [
+     2.24,
+     1.87
+    ],
+    "pass": true
+   },
+   "strong + all families": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 0.03,
+    "ci": [
+     -0.19,
+     0.29
+    ],
+    "halves": [
+     -0.09,
+     0.17
+    ],
+    "pass": false
+   },
+   "strong + level": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 0.03,
+    "ci": [
+     -0.13,
+     0.2
+    ],
+    "halves": [
+     -0.08,
+     0.16
+    ],
+    "pass": false
+   },
+   "strong + gaps": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 0.17,
+    "ci": [
+     -0.05,
+     0.36
+    ],
+    "halves": [
+     0.09,
+     0.26
+    ],
+    "pass": false
+   },
+   "strong + compression": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 0.02,
+    "ci": [
+     -0.02,
+     0.05
+    ],
+    "halves": [
+     -0.0,
+     0.03
+    ],
+    "pass": false
+   },
+   "strong + build_up": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": 0.0,
+    "ci": [
+     -0.03,
+     0.03
+    ],
+    "halves": [
+     0.0,
+     -0.0
+    ],
+    "pass": false
+   },
+   "strong + expected_change": {
+    "n": 56258,
+    "base_rate_pct": 11.79,
+    "lift_pct": -0.05,
+    "ci": [
+     -0.1,
+     0.0
+    ],
+    "halves": [
+     -0.06,
+     -0.03
+    ],
+    "pass": false
+   }
+  }
+ },
+ "P2c": {},
+ "fix": "no-burst filter and inputs on finished windows only; since dropped; strong control (strong_ctrl.py)"
+}

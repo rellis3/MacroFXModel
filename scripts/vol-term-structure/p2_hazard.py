@@ -46,6 +46,11 @@ MK = B2.MK
 NM = len(MK)
 HALF = pd.Timestamp("2023-10-01")
 RNG = np.random.default_rng(20261206)
+# VTS_P2_FIX=1 (owner go 2026-12-09, audit finding 2): P2b only, with the leak fixed and a strong control. The no-burst filter
+# and the inputs use only burst windows FINISHED by the decision minute (a burst mark j' covers [m', m'+60), so it is known
+# at mark j only if j' <= j - 12); 'since' (minutes since the last burst, which read unfinished windows) is dropped.
+# Strong control = the old base + strong_ctrl.py; each family's add is scored on top of it. Writes p2_hazard_fix_<I>.json.
+FIX = os.environ.get("VTS_P2_FIX") == "1"
 
 
 def lift(y, pf, pb, dates):
@@ -149,7 +154,7 @@ def run(name):
     # ---- P2a
     L1d = X["F"]["L|1d"].reshape(S, -1)[:, bix]
     terc = np.where(L1d < 1 / 3, 0, np.where(L1d > 2 / 3, 2, 1))
-    for lo_k, tag in ((0, "0-60m"), (3, "15-60m")):
+    for lo_k, tag in (() if FIX else ((0, "0-60m"), (3, "15-60m"))):
         fut = np.zeros_like(onset)
         for k in range(lo_k, 13):
             fut[:, :NM - k] |= onset[:, k:]
@@ -194,7 +199,7 @@ def run(name):
                 last_b = j
             if j % 3 or j + 24 >= NM:
                 continue
-            if burst[s, max(0, j - 12):j].any():
+            if (burst[s, max(0, j - 24):max(0, j - 11)].any() if FIX else burst[s, max(0, j - 12):j].any()):
                 continue
             m = MK[j]
             b = bix[j]
@@ -203,7 +208,7 @@ def run(name):
                 r1_ = np.nanmax(X["hi"][s, seg1]) - np.nanmin(X["lo"][s, seg1])
                 r0_ = np.nanmax(X["hi"][s, seg0]) - np.nanmin(X["lo"][s, seg0])
             rm = rel[s]
-            row = {"date": dates[s], "m": m, "lsig": np.log(sig[s]),
+            row = {"date": dates[s], "s": s, "m": m, "lsig": np.log(sig[s]),
                    "nr": np.log(r1_ / r0_) if r1_ > 0 and r0_ > 0 else np.nan,
                    "since": np.log1p((j - last_b) * 5 if last_b > -10 ** 5 else 600),
                    "comp": float(G[s, j] < 0.2) if np.isfinite(G[s, j]) else np.nan,
@@ -220,6 +225,33 @@ def run(name):
         D[f"hr_{h}"] = (hr == h).astype(float)
     hrs = [f"hr_{h}" for h in range(8, 20)]
     full = ["L|5m", "L|30m", "L|2h", "L|1d", "L|1w", "G|5m-2h", "G|30m-1d", "G|2h-1w", "G|1d-4w", "nr", "since", "comp", "bu", "eca", "ecb"]
+    if FIX:
+        import strong_ctrl as SC
+        ST = SC.Strong(name, X, sig, tod_from=420, tod_to=1200)
+        S2 = ST.at(D["s"].to_numpy(), D["m"].to_numpy())
+        for c in ST.cols:
+            D[c] = S2[c].to_numpy()
+        D = D.replace([np.inf, -np.inf], np.nan)
+        fam = {"level": ["L|5m", "L|30m", "L|2h", "L|1d", "L|1w"], "gaps": ["G|5m-2h", "G|30m-1d", "G|2h-1w", "G|1d-4w"],
+               "compression": ["nr", "comp"], "build_up": ["bu"], "expected_change": ["eca", "ecb"]}
+        allf = [c for v in fam.values() for c in v]
+        for h in (30, 60, 120):
+            weak = ["lsig", f"rel{h}"] + hrs
+            strong = ["lsig", f"rel{h}"] + ST.cols
+            need = sorted(set(weak + strong + allf))
+            Dh = D.dropna(subset=need + [f"y{h}"])
+            o = {"weak: all families over weak control": walk(Dh, f"y{h}", weak, allf),
+                 "strong control over weak control": walk(Dh, f"y{h}", weak, [c for c in strong if c not in weak]),
+                 "strong + all families": walk(Dh, f"y{h}", strong, allf)}
+            for k, v in fam.items():
+                o[f"strong + {k}"] = walk(Dh, f"y{h}", strong, v)
+            res["P2b"][f"+15..+{h}m"] = o
+            for k, v in o.items():
+                C1.log(f"    {name} P2b-fix +15..+{h}m {k}: {v}")
+        res["fix"] = "no-burst filter and inputs on finished windows only; since dropped; strong control (strong_ctrl.py)"
+        (TABLES / f"p2_hazard_fix_{name}.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
+        C1.log(f"  {name} P2b-fix done {time.time() - t0:.0f}s")
+        return
     for h in (30, 60, 120):
         o = walk(D, f"y{h}", ["lsig", f"rel{h}"] + hrs, full)
         res["P2b"][f"+15..+{h}m"] = o
@@ -266,6 +298,6 @@ def run(name):
 
 if __name__ == "__main__":
     names = sys.argv[1:] or ["EURUSD", "GBPUSD", "GOLD", "NQ"]
-    C1.LOG = open(C1.DATA / f"p2_{'_'.join(names)}.log", "a", encoding="utf-8")
+    C1.LOG = open(C1.DATA / f"p2{'_fix' if FIX else ''}_{'_'.join(names)}.log", "a", encoding="utf-8")
     for n in names:
         run(n)

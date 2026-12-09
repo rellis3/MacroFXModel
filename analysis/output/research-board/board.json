@@ -2803,7 +2803,7 @@
   {
    "id": "vts-fix-strongctrl",
    "programme": "Vol term structure",
-   "column": "brief",
+   "column": "done",
    "title": "Fix the audit leaks, then rerun the passes against a strong control",
    "theory": "C.OG 29 Nov: short-term vol relative to the longer baseline; audit 2026-12-08",
    "why": "The headline +5-24% big-move lifts are measured against a control that does not know how busy the last 30 min/2 h were. Vol clusters, so that control is easy to beat. C.OG's idea is the term structure (gaps, speed, curvature) on top of plain recent vol.",
@@ -2815,12 +2815,14 @@
     "Rerun C1 vol-expansion, U1 big-move (all levels), P2b slim, D2c on the core 4; report each C.OG family's add on top: gaps, speed, curvature",
     "Rules: walk-forward as before, day bootstrap; an add counts if its 95% range clears 0 in both halves on >= 3 of 4"
    ],
-   "outcome": "",
-   "next": "Then: distance in the which-way control; matched dummies for B1/B2; holdout with inputs built the same way; programme-wide FDR ledger; automate the forward check",
+   "outcome": "Book section 38. U2 (lines, both sets), C1-strong (4/4), P2b fixed (GOLD/EURUSD/NQ; GBPUSD running). Leak and touch-minute fixed; the old model still passes over the old control, but the strong control explains almost all of it.",
+   "next": "Briefs: vol event vs implied (straddle test); break vs fade payoff by vol state incl. stop-and-reverse and peak-fade; engine on recent vol + gap",
    "links": [
-    "scripts/vol-term-structure/c1_calibration.py",
-    "scripts/vol-term-structure/p2_hazard.py",
-    "scripts/vol-term-structure/u1_levels.py"
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/strong_ctrl.py",
+    "scripts/vol-term-structure/u2_strong.py",
+    "scripts/vol-term-structure/c1_strong.py",
+    "scripts/vol-term-structure/p2_hazard.py"
    ],
    "from": [
     "vts-audit"
@@ -2829,8 +2831,13 @@
     [
      "2026-12-08",
      "Brief written; waiting for owner go."
+    ],
+    [
+     "2026-12-09",
+     "Owner go; run; book section 38."
     ]
-   ]
+   ],
+   "verdict": "most of the vol layer = plain recent vol (strong control +22-28% big move, +12-16% expansion); gaps the one C.OG add (+0.3-1.0%); curvature 0; P2b burst = recent vol; his lines no better; direction no"
   },
   {
    "id": "vts-vol-event-vs-implied",

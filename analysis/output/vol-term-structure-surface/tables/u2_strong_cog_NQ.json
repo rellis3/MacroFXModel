@@ -1,0 +1,1048 @@
+{
+ "instrument": "NQ",
+ "lines": "cog",
+ "big_move_start": "minute after the touch",
+ "families": {
+  "level": 14,
+  "gaps": 8,
+  "speed": 54,
+  "curvature": 54
+ },
+ "strong_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rv120",
+  "rvday",
+  "rv30_120",
+  "rel_b30",
+  "rel_a60",
+  "q15_9",
+  "q15_10",
+  "q15_11",
+  "q15_12",
+  "q15_13",
+  "q15_14",
+  "q15_15",
+  "q15_16",
+  "q15_17",
+  "q15_18",
+  "q15_19",
+  "q15_20",
+  "q15_21",
+  "q15_22",
+  "q15_23",
+  "q15_24",
+  "q15_25",
+  "q15_26",
+  "q15_27",
+  "q15_28",
+  "q15_29",
+  "q15_30",
+  "q15_31",
+  "q15_32",
+  "q15_33",
+  "q15_34",
+  "q15_35",
+  "q15_36",
+  "q15_37",
+  "q15_38",
+  "q15_39",
+  "q15_40",
+  "q15_41",
+  "q15_42",
+  "q15_43",
+  "q15_44",
+  "q15_45",
+  "q15_46",
+  "q15_47",
+  "q15_48",
+  "q15_49",
+  "q15_50",
+  "q15_51",
+  "q15_52",
+  "q15_53",
+  "q15_54",
+  "q15_55",
+  "q15_56",
+  "q15_57",
+  "q15_58",
+  "q15_59",
+  "q15_60",
+  "q15_61",
+  "q15_62",
+  "q15_63",
+  "q15_64",
+  "q15_65",
+  "q15_66",
+  "q15_67",
+  "q15_68",
+  "q15_69",
+  "q15_70",
+  "q15_71",
+  "q15_72",
+  "q15_73",
+  "q15_74",
+  "q15_75",
+  "q15_76",
+  "q15_77",
+  "q15_78",
+  "q15_79",
+  "q15_80"
+ ],
+ "targets": {
+  "big_move_1h": {
+   "rows": 21717,
+   "from": "2018-09-24",
+   "to": "2026-07-02",
+   "share_yes": 37.3,
+   "models": {
+    "weak: U1 layers (touch+level+gaps+speed) over weak control": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 18.17,
+      "ci": [
+       16.01,
+       20.51
+      ],
+      "halves": [
+       19.51,
+       16.78
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 12.58,
+      "ci": [
+       9.36,
+       15.98
+      ],
+      "halves": [
+       14.25,
+       10.56
+      ],
+      "pass": true
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 22.28,
+      "ci": [
+       19.25,
+       25.22
+      ],
+      "halves": [
+       24.21,
+       20.5
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 25.67,
+      "ci": [
+       21.04,
+       30.15
+      ],
+      "halves": [
+       27.63,
+       24.1
+      ],
+      "pass": true
+     }
+    },
+    "strong control over weak control": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 27.87,
+      "ci": [
+       25.68,
+       30.11
+      ],
+      "halves": [
+       28.73,
+       26.99
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 23.15,
+      "ci": [
+       20.07,
+       26.24
+      ],
+      "halves": [
+       24.06,
+       22.05
+      ],
+      "pass": true
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 29.89,
+      "ci": [
+       26.5,
+       33.37
+      ],
+      "halves": [
+       31.94,
+       27.99
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 37.23,
+      "ci": [
+       32.26,
+       41.95
+      ],
+      "halves": [
+       38.1,
+       36.53
+      ],
+      "pass": true
+     }
+    },
+    "strong + level": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.98,
+      "ci": [
+       0.34,
+       1.66
+      ],
+      "halves": [
+       1.42,
+       0.54
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.49,
+      "ci": [
+       -0.32,
+       1.28
+      ],
+      "halves": [
+       0.81,
+       0.11
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 1.8,
+      "ci": [
+       0.89,
+       2.72
+      ],
+      "halves": [
+       2.69,
+       1.02
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 0.84,
+      "ci": [
+       -0.96,
+       2.8
+      ],
+      "halves": [
+       0.96,
+       0.74
+      ],
+      "pass": false
+     }
+    },
+    "strong + gaps": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.99,
+      "ci": [
+       0.44,
+       1.56
+      ],
+      "halves": [
+       1.51,
+       0.47
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.57,
+      "ci": [
+       -0.04,
+       1.17
+      ],
+      "halves": [
+       0.68,
+       0.44
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 1.44,
+      "ci": [
+       0.68,
+       2.24
+      ],
+      "halves": [
+       2.7,
+       0.33
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 1.44,
+      "ci": [
+       -0.1,
+       3.05
+      ],
+      "halves": [
+       2.15,
+       0.89
+      ],
+      "pass": false
+     }
+    },
+    "strong + speed": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 1.17,
+      "ci": [
+       0.34,
+       1.93
+      ],
+      "halves": [
+       1.86,
+       0.46
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.3,
+      "ci": [
+       -0.62,
+       1.22
+      ],
+      "halves": [
+       0.53,
+       0.04
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 2.03,
+      "ci": [
+       0.81,
+       3.2
+      ],
+      "halves": [
+       3.5,
+       0.72
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 2.21,
+      "ci": [
+       -0.16,
+       4.66
+      ],
+      "halves": [
+       3.63,
+       1.11
+      ],
+      "pass": false
+     }
+    },
+    "strong + curvature": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.53,
+      "ci": [
+       -0.11,
+       1.16
+      ],
+      "halves": [
+       1.24,
+       -0.19
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": -0.03,
+      "ci": [
+       -0.77,
+       0.7
+      ],
+      "halves": [
+       0.18,
+       -0.28
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.96,
+      "ci": [
+       -0.0,
+       2.03
+      ],
+      "halves": [
+       2.35,
+       -0.28
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 1.5,
+      "ci": [
+       -0.14,
+       3.18
+      ],
+      "halves": [
+       3.13,
+       0.24
+      ],
+      "pass": false
+     }
+    },
+    "strong + all C.OG families": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.89,
+      "ci": [
+       0.07,
+       1.72
+      ],
+      "halves": [
+       1.76,
+       0.02
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.23,
+      "ci": [
+       -0.72,
+       1.2
+      ],
+      "halves": [
+       1.01,
+       -0.7
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 1.63,
+      "ci": [
+       0.42,
+       2.85
+      ],
+      "halves": [
+       2.71,
+       0.66
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 1.54,
+      "ci": [
+       -0.46,
+       3.81
+      ],
+      "halves": [
+       2.68,
+       0.67
+      ],
+      "pass": false
+     }
+    },
+    "strong + touch pattern": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.13,
+      "ci": [
+       -0.02,
+       0.3
+      ],
+      "halves": [
+       -0.01,
+       0.28
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.03,
+      "ci": [
+       -0.13,
+       0.19
+      ],
+      "halves": [
+       0.09,
+       -0.03
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.32,
+      "ci": [
+       0.07,
+       0.58
+      ],
+      "halves": [
+       0.1,
+       0.51
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 0.07,
+      "ci": [
+       -0.39,
+       0.52
+      ],
+      "halves": [
+       -0.67,
+       0.64
+      ],
+      "pass": false
+     }
+    }
+   }
+  },
+  "which_way_4h": {
+   "rows": 21717,
+   "from": "2018-09-24",
+   "to": "2026-07-02",
+   "shares": {
+    "through": 26.2,
+    "rejected": 19.7,
+    "neither": 54.1
+   },
+   "models": {
+    "weak: U1 layers (touch+level+gaps+speed) over weak control": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.45,
+      "ci": [
+       -0.32,
+       1.18
+      ],
+      "halves": [
+       -0.08,
+       1.02
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.2,
+      "ci": [
+       -0.9,
+       1.27
+      ],
+      "halves": [
+       0.13,
+       0.28
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.74,
+      "ci": [
+       -0.22,
+       1.72
+      ],
+      "halves": [
+       -0.27,
+       1.78
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 0.42,
+      "ci": [
+       -1.08,
+       1.87
+      ],
+      "halves": [
+       -0.19,
+       0.99
+      ],
+      "pass": false
+     }
+    },
+    "strong control over weak control": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 1.05,
+      "ci": [
+       0.04,
+       1.97
+      ],
+      "halves": [
+       1.21,
+       0.87
+      ],
+      "pass": true
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.01,
+      "ci": [
+       -1.29,
+       1.27
+      ],
+      "halves": [
+       0.76,
+       -0.9
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 1.54,
+      "ci": [
+       -0.17,
+       3.03
+      ],
+      "halves": [
+       1.63,
+       1.45
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 2.46,
+      "ci": [
+       0.75,
+       4.14
+      ],
+      "halves": [
+       1.5,
+       3.37
+      ],
+      "pass": true
+     }
+    },
+    "strong + level": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.56,
+      "ci": [
+       -0.09,
+       1.38
+      ],
+      "halves": [
+       -0.19,
+       1.37
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.3,
+      "ci": [
+       -0.23,
+       0.88
+      ],
+      "halves": [
+       -0.04,
+       0.7
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 1.09,
+      "ci": [
+       -0.09,
+       2.74
+      ],
+      "halves": [
+       -0.12,
+       2.32
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 0.06,
+      "ci": [
+       -0.84,
+       1.13
+      ],
+      "halves": [
+       -0.77,
+       0.85
+      ],
+      "pass": false
+     }
+    },
+    "strong + gaps": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.59,
+      "ci": [
+       0.17,
+       1.18
+      ],
+      "halves": [
+       -0.03,
+       1.25
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.35,
+      "ci": [
+       0.06,
+       0.66
+      ],
+      "halves": [
+       -0.05,
+       0.84
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.95,
+      "ci": [
+       0.09,
+       2.15
+      ],
+      "halves": [
+       0.02,
+       1.9
+      ],
+      "pass": true
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": 0.38,
+      "ci": [
+       -0.06,
+       0.86
+      ],
+      "halves": [
+       -0.07,
+       0.8
+      ],
+      "pass": false
+     }
+    },
+    "strong + speed": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": 0.36,
+      "ci": [
+       -0.27,
+       1.18
+      ],
+      "halves": [
+       -0.78,
+       1.6
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": 0.29,
+      "ci": [
+       -0.39,
+       0.94
+      ],
+      "halves": [
+       -0.37,
+       1.08
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.88,
+      "ci": [
+       -0.39,
+       2.56
+      ],
+      "halves": [
+       -0.92,
+       2.72
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": -0.58,
+      "ci": [
+       -1.59,
+       0.48
+      ],
+      "halves": [
+       -1.61,
+       0.39
+      ],
+      "pass": false
+     }
+    },
+    "strong + curvature": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": -0.1,
+      "ci": [
+       -0.78,
+       0.71
+      ],
+      "halves": [
+       -0.59,
+       0.44
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": -0.06,
+      "ci": [
+       -0.66,
+       0.6
+      ],
+      "halves": [
+       -0.36,
+       0.3
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.36,
+      "ci": [
+       -0.83,
+       1.98
+      ],
+      "halves": [
+       -0.82,
+       1.56
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": -1.17,
+      "ci": [
+       -2.1,
+       -0.1
+      ],
+      "halves": [
+       -0.71,
+       -1.6
+      ],
+      "pass": false
+     }
+    },
+    "strong + all C.OG families": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": -0.28,
+      "ci": [
+       -1.0,
+       0.54
+      ],
+      "halves": [
+       -1.19,
+       0.71
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": -0.46,
+      "ci": [
+       -1.31,
+       0.45
+      ],
+      "halves": [
+       -0.98,
+       0.17
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": 0.53,
+      "ci": [
+       -0.87,
+       2.26
+      ],
+      "halves": [
+       -1.16,
+       2.25
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": -1.58,
+      "ci": [
+       -2.86,
+       -0.32
+      ],
+      "halves": [
+       -1.85,
+       -1.33
+      ],
+      "pass": false
+     }
+    },
+    "strong + touch pattern": {
+     "all": {
+      "n": 16180,
+      "days": 1462,
+      "lift_pct": -0.05,
+      "ci": [
+       -0.1,
+       0.0
+      ],
+      "halves": [
+       -0.04,
+       -0.06
+      ],
+      "pass": false
+     },
+     "open": {
+      "n": 8315,
+      "days": 1257,
+      "lift_pct": -0.02,
+      "ci": [
+       -0.09,
+       0.04
+      ],
+      "halves": [
+       -0.02,
+       -0.02
+      ],
+      "pass": false
+     },
+     "close": {
+      "n": 5353,
+      "days": 1058,
+      "lift_pct": -0.05,
+      "ci": [
+       -0.13,
+       0.03
+      ],
+      "halves": [
+       -0.02,
+       -0.08
+      ],
+      "pass": false
+     },
+     "proj": {
+      "n": 2512,
+      "days": 501,
+      "lift_pct": -0.1,
+      "ci": [
+       -0.24,
+       0.03
+      ],
+      "halves": [
+       -0.13,
+       -0.08
+      ],
+      "pass": false
+     }
+    }
+   }
+  }
+ }
+}

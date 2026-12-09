@@ -61,6 +61,9 @@ T0, T1 = C3B.T0, C3B.T1
 QS = ("p50", "p75", "p90")
 RNG = np.random.default_rng(20261204)
 OUTN = ["through", "rejected", "neither"]
+# big move next hour: the window starts E_OFF minutes after the touch minute. 0 = as published (the touch minute counted,
+# audit 2026-12-08 finding 3); u2_strong.py sets 1 (the minute after the touch).
+E_OFF = int(os.environ.get("VTS_U1_EOFF", "0"))
 
 
 def lines(name, dates):
@@ -103,10 +106,11 @@ def build(X, fc):
 
     def exp(s, m, Wn):
         j = m // 5
-        if m + Wn > NMIN or j >= SH[Wn].shape[1]:
+        a = m + E_OFF
+        if a + Wn > NMIN or j >= SH[Wn].shape[1]:
             return -1
         imp = sig[s] ** 2 * SH[Wn][s, j]
-        return int((cps[s, m + Wn] - cps[s, m]) >= 1.5 * imp) if np.isfinite(imp) and imp > 0 else -1
+        return int((cps[s, a + Wn] - cps[s, a]) >= 1.5 * imp) if np.isfinite(imp) and imp > 0 else -1
 
     for s in range(S):
         if not (X["valid"][s] and np.isfinite(op[s]) and np.isfinite(sig[s])

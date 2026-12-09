@@ -2906,3 +2906,56 @@ width is not the multipliers. Two causes: gold, a vol level about 13% too high (
 NQ, the level is if anything low on mean square (1.18) yet the lines are still wide, because real days are fat-tailed:
 the median day range is a smaller multiple of sigma than random-walk theory says. Our lines take the widths from the
 real ratio of range to sigma, which is why they land at 50/25%.
+
+## 38. Audit fixes + strong control: how much of the vol layer is C.OG's and how much is plain vol clustering (2026-12-09)
+
+Owner go 2026-12-09 ("fix and run"; on both line sets, "to see if cog's lines react better"). Brief: board vts-fix-strongctrl.
+**Fixes:** big move next hour starts the minute after the touch (U1, `VTS_U1_EOFF=1`); P2b's no-burst filter reads only burst
+windows finished by the decision minute and 'since' is dropped (`VTS_P2_FIX=1`). **Strong control** (`strong_ctrl.py`): the old
+base (forecast size, range so far, side, level type) + realised vol of the last 30 min, last 2 h and the day so far (each vs
+what that clock window usually carries), 30m-vs-2h, release in the 30 min before / 60 min after, 15-min clock. Then each C.OG
+family alone on top: vol level 5m-4w, gaps (short vs long), speed (1st derivative), curvature (2nd derivative). Same
+walk-forward, same rows for every model (rows end 2026-07-02 with the calendar), day bootstrap, halves at 2023-10-01; an add
+counts if its 95% range clears 0 and it is > 0 in both halves. Scripts `u2_strong.py`, `c1_strong.py`, `p2_hazard.py`
+(VTS_P2_FIX); tables `u2_strong_<lines>_<I>.json`, `c1_strong_<I>.json`, `p2_hazard_fix_<I>.json`.
+
+**U2: big move in the next hour after a line touch** (% log-loss lift; * = passes):
+
+| | old layers over old control | strong control over old control | + gaps | + level | + speed | + curvature |
+|---|---|---|---|---|---|---|
+| GOLD ours / his | 9.9* / 9.0* | 22.4* / 24.3* | 0.49* / 0.51* | 0.13 / -0.20 | -0.17 / -0.20 | 0.14 / 0.04 |
+| EURUSD ours / his | 11.7* / 11.4* | 24.4* / 23.1* | 0.27 / 0.44* | -0.24 / 0.22 | 0.23 / 0.30 | -0.11 / -0.06 |
+| NQ ours / his | 17.9* / 18.2* | 28.2* / 27.9* | 0.78* / 0.99* | 0.53* / 0.98* | 0.77* / 1.17* | 0.28 / 0.53 |
+| GBPUSD ours | 8.9* | 24.1* | 0.72* | 0.21 | -0.02 | 0.11 |
+
+Touch pattern (number of touches, time since, pullback) on top of the strong control: +0.6 to +1.5* on FX and gold, ~0 on NQ.
+**Which way (4 h) on top of the strong control: every C.OG family is negative or 0 on every market and both line sets** (all
+families together -0.3 to -1.4%).
+
+**C1-strong: vol expansion in the next 2 h at 30-min checkpoints:** strong control over old control +12 to +16* on all 4; on
+top of it gaps +0.37 to +0.99* on 4 of 4; speed passes NQ and GBPUSD; level passes NQ; curvature 0 of 4.
+
+**P2b fixed: burst onset 15-30 / 15-60 / 15-120 min ahead** (GOLD, EURUSD, NQ; GBPUSD running): with the leak fixed the old
+model still passes over the old control (+1.1 to +4.1*), so the leak did not make the result. But the strong control alone
+beats the old one by more (+2.0 to +4.5*), and on top of it **no family adds anything** (level, gaps, compression, build-up,
+expected change: all within about ±0.2, none passes).
+
+**What it says.**
+1. **Most of the vol layer was plain vol clustering.** Knowing how busy the last 30 min / 2 h / day have been is worth
+   22-28% on big-move odds at the lines and 12-16% on 2-hour expansion, two to three times what the C.OG layers showed over
+   the weak control. Recent realised vol is the size signal.
+2. **C.OG's short-vs-long gap is the one family that survives**: a small, steady add (+0.3 to +1.0%) on top of recent vol,
+   on gold, GBPUSD and NQ at the lines (EURUSD just short on our lines, passes on his) and on 4 of 4 at checkpoints. Speed
+   and level add only on NQ. **The second derivative (curvature) adds nothing anywhere** once recent vol is known.
+3. **His lines do not react better.** The same picture on both line sets; his lines give slightly larger family adds on NQ
+   and EURUSD (within the intervals of ours). Line choice does not change what the vol layer knows.
+4. **Burst timing (P2b, "pre-positioning") is recent vol, not term structure.** The "nothing coming" read stands, but it
+   comes from plain recent vol.
+5. Direction: no, still.
+D2c (burst peaking) was not rerun: its control already held the recent activity profile (last 5 / 15 min, the window's
+leaving part), and curvature there added only +0.0 to +0.7 pp at the top decile (§35).
+
+**For the engine and the options idea.** A live size engine should be built on recent realised vol + forecast + clock, with
+the gap as the one C.OG add-on. For "vol event coming → straddle / bracket" the question is now sharper: options already
+price recent vol, so the gap's small add is what would have to beat implied vol. Next (owner briefs): vol event vs implied
+(daily, NQ / GOLD), and break-vs-fade payoff shapes at the lines by vol state, after costs.
