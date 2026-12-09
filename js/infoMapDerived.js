@@ -3953,7 +3953,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-06",
+     "lastModified": "2026-12-09",
      "hub": [
       "live"
      ]
@@ -3969,7 +3969,7 @@ export const DERIVED = {
     {
      "file": "oi-replay.html",
      "exists": true,
-     "lastModified": "2026-12-07",
+     "lastModified": "2026-12-08",
      "hub": [
       "live"
      ]
@@ -5156,7 +5156,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-06",
+     "lastModified": "2026-12-09",
      "hub": [
       "live"
      ]
@@ -5816,7 +5816,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 271,
+ "rootPageCount": 272,
  "packFeeds": 115,
- "generatedAt": "2026-12-08"
+ "generatedAt": "2026-12-09"
 };
