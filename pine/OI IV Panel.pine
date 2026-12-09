@@ -1,0 +1,222 @@
+//@version=6
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// OI IV PANEL — the companion pane to OI Profile v2: how expensive the options are, over time. Size, not direction.
+//   IV RANK      where today's implied vol sits in its range over the lookback (0 = the low, 100 = the high), from the Cboe vol index for the
+//                chart's market (VIX for SPX, VXN for NQ, GVZ for gold, OVX for oil, VXSLV for silver, RVX for US2000, VXD for US30, EVZ for EUR/USD)
+//   IV vs RV     the index level against the chart's own realised vol (20 days): red fill = options priced above what the market has been
+//                doing (rich), green = below it (cheap)
+//   CBOE SKEW    (SPX only, optional) the Cboe SKEW index: the price of far-out puts
+//   HUD          plus, from the OI Profile paste (optional, the same paste as the price-chart indicators): today's CME ATM IV, risk-reversal
+//                skew and the term structure (front expiries above the 30-day = inverted, the stress / event shape)
+// FX pairs other than EUR/USD have no Cboe index: the pane then shows realised vol and the paste's CME IV only (no rank: that needs history).
+// STATUS: description of the options market, not a signal. In our tests IV is a good forecast of how BIG days are (beats realised-vol models
+// on 7/7 markets) and says nothing about direction.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+indicator("OI IV Panel", shorttitle="IV Panel", overlay=false, precision=1)
+
+G1 = "1 · Data"
+pasteTxt = input.text_area("", "OI Profile export (optional)", group=G1, tooltip="The same paste as OI Profile / OI Profile v2. Adds today's CME ATM IV, skew and term structure to the HUD.")
+overrideKey = input.string("", "Force instrument (blank = auto)", group=G1)
+volOverride = input.string("", "Vol index (blank = auto, e.g. CBOE:VIX)", group=G1)
+GM = "1b · Symbol mapping"
+goldChart  = input.string("XAUUSD",    "Gold chart ticker",   group=GM)
+nqChart    = input.string("NAS100USD", "NQ chart ticker",     group=GM)
+spxChart   = input.string("SPX500USD", "SPX500 chart ticker", group=GM)
+de30Chart  = input.string("GER40",     "DE30 chart ticker",   group=GM)
+uk100Chart = input.string("UK100GBP",  "UK100 chart ticker",  group=GM)
+us30Chart  = input.string("US30USD",   "US30 chart ticker",   group=GM)
+us2kChart  = input.string("US2000USD", "US2000 chart ticker", group=GM)
+G2 = "2 · What to show"
+lookback = input.int(252, "IV rank lookback (trading days)", minval=20, maxval=1000, group=G2)
+rvLen    = input.int(20, "Realised vol window (days)", minval=5, maxval=120, group=G2)
+showRank = input.bool(true, "IV rank (0-100)", group=G2)
+showLvl  = input.bool(true, "IV and realised vol levels (%)", group=G2)
+showSkew = input.bool(false, "Cboe SKEW (SPX only)", group=G2)
+showHud  = input.bool(true, "HUD", group=G2)
+hudPos   = input.string("top right", "HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G2)
+theme    = input.string("Neon", "Theme", options=["Neon", "Classic", "Ice"], group=G2)
+
+cAcc  = theme == "Classic" ? #4aa8ff : theme == "Ice" ? #a5f3fc : #00e5ff
+cIv   = theme == "Classic" ? #b388ff : theme == "Ice" ? #c4b5fd : #a06bff
+cRv   = theme == "Ice" ? #e2e8f0 : #9aa6bd
+cRich = theme == "Classic" ? #ff4d5e : theme == "Ice" ? #fda4af : #ff2e88
+cCheap = theme == "Classic" ? #22d37f : theme == "Ice" ? #7dd3fc : #00e5ff
+cSkew = #ffc53d
+cText = #e6f1ff
+cDim  = #7f8ba3
+cBg   = #070b14
+
+// Same chart-symbol normaliser as pine/OI Profile.pine
+f_normaliseTicker(t, goldT, nqT, spxT, de30T, uk100T, us30T, us2kT) =>
+    r = t
+    tU = str.upper(t)
+    if tU == str.upper(goldT) or tU == "XAUUSD" or tU == "GOLD"
+        r := "GOLD"
+    // BARE, NO-CURRENCY-SUFFIX forms added below (NAS100/SPX500/DE30/UK100/US30/US2000,
+    // plus NQ's US100). Gold and every FX pair never needed this: the pair name itself
+    // already carries both currencies (EURUSD, XAUUSD), so nothing was missing there.
+    // Indices are the one class where a lot of non-OANDA CFD feeds (ICMarkets,
+    // Pepperstone, and others) list the ticker with NO trailing currency code at all —
+    // every hardcoded fallback here previously required one (NAS100USD, SPX500USD,
+    // GER40/GER30, UK100GBP, US30USD, US2000USD), so a chart on any of those bare
+    // tickers fell through to the unmatched `r = t` passthrough at the end of this
+    // function, never equalled any of "GOLD"/"NQ"/"SPX500"/etc., and every symbol-block
+    // match against the pasted text (`inSymBlock := str.contains(rowUp, symUp)`) failed
+    // silently for every single index while gold/FX kept working — exactly the reported
+    // symptom (2026-09-18).
+    else if tU == str.upper(nqT) or tU == "NQ1!" or tU == "NQ" or tU == "NASDAQ100" or tU == "NAS100USD" or tU == "NAS100" or tU == "US100"
+        r := "NQ"
+    else if tU == str.upper(spxT) or tU == "SPX500USD" or tU == "SPX500" or tU == "US500" or tU == "SP1!"
+        r := "SPX500"
+    else if tU == str.upper(de30T) or tU == "GER40" or tU == "GER30" or tU == "DE30EUR" or tU == "DE30USD" or tU == "DE30" or tU == "DE40" or tU == "FDAX1!"
+        r := "DE30"
+    else if tU == str.upper(uk100T) or tU == "UK100GBP" or tU == "UK100" or tU == "Z1!" or tU == "FTSE100" or tU == "FTSE"
+        r := "UK100"
+    else if tU == str.upper(us30T) or tU == "US30USD" or tU == "US30" or tU == "DJIA" or tU == "DJI30" or tU == "YM1!"
+        r := "US30"
+    else if tU == str.upper(us2kT) or tU == "US2000USD" or tU == "US2000" or tU == "RTY1!" or tU == "RUT"
+        r := "US2000"
+    // BTC feeds vary by exchange — normalise the common tickers to the export's BTCUSD
+    else if tU == "BTCUSDT" or tU == "XBTUSD" or tU == "BTCUSD.P" or tU == "BTCUSDT.P" or tU == "BTC1!"
+        r := "BTCUSD"
+    // 2026-10-02 — commodities. The export names them the way it names gold (SILVER, WTI,
+    // CORN …, matching cog_volatility_v3_sessions.pine). The OANDA CFD ticker and the
+    // continuous CME future both map here. A CME chart (SI1!, ZC1!) needs the export's
+    // ?terms=futures levels — the same rule as NQ1! — and grains then come in cents.
+    else if tU == "XAGUSD" or tU == "SILVER" or tU == "SI1!"
+        r := "SILVER"
+    else if tU == "XCUUSD" or tU == "COPPER" or tU == "HG1!"
+        r := "COPPER"
+    else if tU == "XPTUSD" or tU == "PLATINUM" or tU == "PL1!"
+        r := "PLATINUM"
+    else if tU == "XPDUSD" or tU == "PALLADIUM" or tU == "PA1!"
+        r := "PALLADIUM"
+    else if tU == "WTICOUSD" or tU == "USOIL" or tU == "WTI" or tU == "CL1!"
+        r := "WTI"
+    else if tU == "BCOUSD" or tU == "UKOIL" or tU == "BRENT" or tU == "BRN1!" or tU == "BZ1!"
+        r := "BRENT"
+    else if tU == "NATGASUSD" or tU == "NATGAS" or tU == "NG1!"
+        r := "NATGAS"
+    else if tU == "SOYBNUSD" or tU == "SOYBEAN" or tU == "ZS1!"
+        r := "SOYBEAN"
+    else if tU == "CORNUSD" or tU == "CORN" or tU == "ZC1!"
+        r := "CORN"
+    else if tU == "WHEATUSD" or tU == "WHEAT" or tU == "ZW1!"
+        r := "WHEAT"
+    else if tU == "SUGARUSD" or tU == "SUGAR" or tU == "SB1!"   // vol zones only (ICE — no OI)
+        r := "SUGAR"
+    r
+
+
+string key = str.upper(overrideKey) != "" ? str.upper(overrideKey) : str.upper(f_normaliseTicker(syminfo.ticker, goldChart, nqChart, spxChart, de30Chart, uk100Chart, us30Chart, us2kChart))
+string autoIdx = key == "GOLD" ? "CBOE:GVZ" : key == "NQ" ? "CBOE:VXN" : key == "SPX500" ? "CBOE:VIX" : key == "US30" ? "CBOE:VXD" : key == "US2000" ? "CBOE:RVX" : key == "SILVER" ? "CBOE:VXSLV" : key == "WTI" or key == "BRENT" ? "CBOE:OVX" : key == "EURUSD" ? "CBOE:EVZ" : ""
+string idxSym = volOverride != "" ? volOverride : autoIdx
+bool hasIdx = idxSym != ""
+
+// ── the Cboe index (daily) and the chart's realised vol (daily) ──
+[ivC, ivHi, ivLo, ivPct] = request.security(hasIdx ? idxSym : "CBOE:VIX", "D", [close, ta.highest(close, lookback), ta.lowest(close, lookback), ta.percentrank(close, lookback)], ignore_invalid_symbol=true)
+float iv = hasIdx ? ivC : na
+float ivr = hasIdx and not na(ivHi) and ivHi > ivLo ? (ivC - ivLo) / (ivHi - ivLo) * 100 : na
+float rv = request.security(syminfo.tickerid, "D", ta.stdev(math.log(close / close[1]), rvLen) * math.sqrt(252) * 100)
+float skewIdx = showSkew and key == "SPX500" ? request.security("CBOE:SKEW", "D", close, ignore_invalid_symbol=true) : na
+
+// ── plots: IV rank with glow, IV vs realised with a rich/cheap fill ──
+color rankCol = na(ivr) ? cAcc : ivr >= 80 ? cRich : ivr <= 20 ? cCheap : cAcc
+plot(showRank ? ivr : na, "IV rank glow", color=color.new(rankCol, 82), linewidth=6, display=display.pane)
+plot(showRank ? ivr : na, "IV rank", color=rankCol, linewidth=2)
+pIv = plot(showLvl ? iv : na, "IV (Cboe index)", color=cIv, linewidth=2)
+pRv = plot(showLvl ? rv : na, "Realised vol", color=cRv, linewidth=1)
+fill(pIv, pRv, color=na(iv) or na(rv) ? na : iv >= rv ? color.new(cRich, 78) : color.new(cCheap, 78), title="IV vs realised")
+plot(skewIdx, "Cboe SKEW", color=cSkew, linewidth=1)
+hline(80, "rank 80", color=color.new(cRich, 60), linestyle=hline.style_dashed)
+hline(50, "rank 50", color=color.new(cDim, 70), linestyle=hline.style_dotted)
+hline(20, "rank 20", color=color.new(cCheap, 60), linestyle=hline.style_dashed)
+
+// ── the paste: today's CME ATM IV, skew, day σ and the term structure ──
+var float mIv = na
+var float mRr = na
+var float mSig = na
+var string mName = ""
+var array<float> tD = array.new_float()
+var array<float> tV = array.new_float()
+f_num(a, i) =>
+    i < array.size(a) ? str.tonumber(str.trim(array.get(a, i))) : na
+if barstate.isfirst and str.length(pasteTxt) > 0
+    array<string> lines = str.split(pasteTxt, "\n")
+    int n = array.size(lines)
+    bool inBlk = false
+    int nBlocks = 0
+    for i = 0 to n - 1
+        string ln = str.trim(array.get(lines, i))
+        if str.length(ln) >= 2 and str.length(ln) <= 14 and not str.contains(ln, "|") and not str.startswith(ln, "─") and not str.startswith(ln, "Generated")
+            nBlocks += 1
+    for i = 0 to n - 1
+        string ln = str.trim(array.get(lines, i))
+        if str.length(ln) >= 2 and str.length(ln) <= 14 and not str.contains(ln, "|") and not str.startswith(ln, "─") and not str.startswith(ln, "Generated")
+            inBlk := str.upper(ln) == key or nBlocks == 1
+            if inBlk
+                mName := str.upper(ln)
+        else if inBlk and str.length(ln) > 2
+            array<string> p = str.split(ln, "|")
+            string tag = array.get(p, 0)
+            int np = array.size(p)
+            if tag == "M" and np >= 3
+                for j = 1 to np - 2 by 2
+                    string k = array.get(p, j)
+                    if k == "iv"
+                        mIv := f_num(p, j + 1)
+                    else if k == "rr"
+                        mRr := f_num(p, j + 1)
+                    else if k == "sig"
+                        mSig := f_num(p, j + 1)
+            else if tag == "T" and np >= 3
+                for j = 1 to np - 2 by 2
+                    float d = f_num(p, j)
+                    float v = f_num(p, j + 1)
+                    if not na(d) and not na(v) and v > 0
+                        array.push(tD, d)
+                        array.push(tV, v)
+
+// the term structure: the nearest expiry within a week against the one nearest 30 days
+f_term() =>
+    float fr = na
+    float bk = na
+    float bd = 1e9
+    int k = array.size(tD)
+    if k > 0
+        for i = 0 to k - 1
+            float d = array.get(tD, i)
+            if d <= 7 and na(fr)
+                fr := array.get(tV, i)
+            if math.abs(d - 30) < bd
+                bd := math.abs(d - 30)
+                bk := array.get(tV, i)
+    [fr, bk]
+
+var table hud = na
+if barstate.islast and showHud
+    table.delete(hud)
+    pos = hudPos == "top left" ? position.top_left : hudPos == "bottom left" ? position.bottom_left : hudPos == "bottom right" ? position.bottom_right : position.top_right
+    hud := table.new(pos, 2, 9, bgcolor=color.new(cBg, 8), frame_color=color.new(cAcc, 30), frame_width=1, border_color=color.new(cAcc, 85), border_width=1)
+    [fr, bk] = f_term()
+    string termTxt = na(fr) or na(bk) ? "–" : fr > bk * 1.05 ? "INVERTED · front rich" : fr < bk * 0.95 ? "CONTANGO · calm" : "FLAT"
+    color termCol = na(fr) or na(bk) ? cText : fr > bk * 1.05 ? cRich : fr < bk * 0.95 ? cCheap : cText
+    float vrp = na(iv) or na(rv) ? na : iv - rv
+    table.cell(hud, 0, 0, "◢ IV PANEL", text_color=cAcc, text_size=size.small, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 0, (mName != "" ? mName : key) + (hasIdx ? " · " + idxSym : ""), text_color=cText, text_size=size.small, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 1, "IV RANK", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 1, na(ivr) ? (hasIdx ? "–" : "no Cboe index") : str.tostring(ivr, "0") + "  (" + str.tostring(lookback) + "d)", text_color=rankCol, bgcolor=color.new(rankCol, 85), text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 2, "IV INDEX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 2, na(iv) ? "–" : str.tostring(iv, "0.0") + "%  · day ±" + str.tostring(iv / math.sqrt(252), "0.00") + "%", text_color=cIv, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 3, "REALISED " + str.tostring(rvLen) + "d", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 3, na(rv) ? "–" : str.tostring(rv, "0.0") + "%", text_color=cRv, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 4, "IV − RV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 4, na(vrp) ? "–" : (vrp >= 0 ? "+" : "") + str.tostring(vrp, "0.0") + (vrp >= 0 ? "  options rich" : "  options cheap"), text_color=na(vrp) ? cText : vrp >= 0 ? cRich : cCheap, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 5, "CME ATM IV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 5, na(mIv) ? "– (paste)" : str.tostring(mIv, "0.0") + "%" + (na(mSig) ? "" : "  · day σ " + str.tostring(mSig, format.mintick)), text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 6, "SKEW RR", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  calls bid" : "  puts bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cCheap : cRich, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 7, "TERM", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 7, termTxt + (na(fr) or na(bk) ? "" : "  " + str.tostring(fr, "0.0") + " / " + str.tostring(bk, "0.0")), text_color=termCol, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(hud, 0, 8, "SKEW IDX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(hud, 1, 8, na(skewIdx) ? "–" : str.tostring(skewIdx, "0.0"), text_color=cSkew, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)

@@ -8,6 +8,7 @@
 //            T row; one ATM IV or the day's σ when there is no term row). A ruler for "is that wall in reach this week", not a forecast.
 //   HUD      regime (PIN = dealers long gamma, moves damped; BREAKOUT = short gamma, moves amplified), ATM IV, the day's σ, skew, book.
 //
+// COMPANION PANE: pine/OI IV Panel.pine (IV rank, IV vs realised, skew, term) reads the same paste.
 // DATA: paste the export from <dashboard>/api/oi-profile/export?pair=gold (or the OI Lab "Profile export" button) into 1 · Data. For a 3rd wall
 // a side, use &books=all (every expiry book's walls). Several instruments can be pasted together; the block matching the chart is used.
 // STATUS: a picture of the book, NOT a signal. Walls reacted like neighbouring strikes in our placebo tests; the gamma SIGN as a range read is real on NQ.
