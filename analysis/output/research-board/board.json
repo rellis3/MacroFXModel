@@ -3323,6 +3323,52 @@
      "Registered"
     ]
    ]
+  },
+  {
+   "id": "line-system-cfd-scan",
+   "programme": "Gold line system",
+   "column": "running",
+   "verdict": null,
+   "title": "Jordan's line system on CFDs: FTSE, DAX, EUR/JPY and the futures twins",
+   "theory": "Jordan trades CFDs as well as futures; costs and VWAP differ.",
+   "why": "Owner 2026-12-09: 'Jordan trades both CFD and futures'",
+   "objective": "Same system on 15 OANDA CFDs, real spread costs; CFD portfolio picked on 2021-22, judged 2023-26; do the futures picks replicate?",
+   "steps": [
+    {
+     "t": "Prereg",
+     "done": true
+    },
+    {
+     "t": "CFD widths",
+     "done": false
+    },
+    {
+     "t": "Run 15 x 3 windows",
+     "done": false
+    },
+    {
+     "t": "Results",
+     "done": false
+    },
+    {
+     "t": "Bank",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "",
+   "links": [
+    [
+     "Prereg",
+     "forge/LINE_SYSTEM_CFD_SCAN_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-09",
+     "Registered"
+    ]
+   ]
   }
  ],
  "cog_questions": {

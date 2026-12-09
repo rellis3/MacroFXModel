@@ -25,6 +25,7 @@ SEEN = ("GOLD", "NQ", "EURUSD")
 NEW = ("SPX500", "US30", "US2000", "GBPUSD", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "USDJPY")
 SYMS = SEEN + NEW
 WINS = ("1m", "2m", "3m")
+EXTRA_PORTFOLIOS = []          # (label, markets): set by line-system-cfd-scan (H3)
 DK = {"GOLD": "XAUUSD", "NQ": "USATECHIDXUSD", "EURUSD": "EURUSD", "SPX500": "USA500IDXUSD", "US30": "USA30IDXUSD",
       "US2000": "USSC2000IDXUSD", "DE30": "DEUIDXEUR", "GBPUSD": "GBPUSD", "AUDUSD": "AUDUSD", "NZDUSD": "NZDUSD",
       "USDCAD": "USDCAD", "USDCHF": "USDCHF", "USDJPY": "USDJPY"}
@@ -68,6 +69,14 @@ def load_engine():
         u = mm.index.as_unit("s").asi8 // 60
         return {di[s_]: u[s_:e_] for s_, e_ in zip(starts, ends)}
     m.utc_minutes = utc_minutes
+    # LS_NOFETCH=1: never download inside a run (the Dukascopy feed can 503 for hours and the engine then waits 10 min
+    # per round). Missing hours are recorded; prefetch.py downloads them; the run is repeated until coverage >= 97%.
+    m.MISSING = set()
+    if os.environ.get("LS_NOFETCH") == "1":
+        def nofetch(self, hours, rounds=7, wait=600):
+            m.MISSING.update(int(h) for h in hours)
+            return {}
+        m.Ticks.fetch = nofetch
     return m
 
 
@@ -87,14 +96,19 @@ def make_load(sym):
 def run(sym, wins):
     loader, DV = make_load(sym)
     M.J.load = loader
+    if os.environ.get("LS_LIST_ONLY") == "1":   # listing pass: real trades only, to find the tick hours to fetch
+        M.NFAKE = 0
     tks = np.array([x[6] for x in DV.values()]); o0 = np.array([x[0][0] for x in DV.values()])
     print(f"-- {sym}: sessions {len(DV)}, spot tick median {np.nanmedian(tks):.6g}, open median {np.median(o0):.6g}",
           flush=True)
     for w in wins:
         od = OUT / sym / w; od.mkdir(parents=True, exist_ok=True)
-        M.OUT = od; M.WIN = {sym: w}; M.FAKEX.clear()
+        M.OUT = od; M.WIN = {sym: w}; M.FAKEX.clear(); M.MISSING.clear()
         print(f"-- {sym} window {w} --", flush=True)
         M.main(sym)
+        (od / "missing_hours.txt").write_text("\n".join(map(str, sorted(M.MISSING))), encoding="utf-8")
+        X = pd.read_parquet(od / f"trades_{sym}_base.parquet")
+        print(f"   coverage {X['cov'].mean() * 100:.1f}% ({len(X)} trades), missing hours {len(M.MISSING)}", flush=True)
         rows = [(p, d, r, g) for (p, a), v in M.FAKEX.items() for (d, r, g) in v]
         pd.DataFrame(rows, columns=["perm", "date", "R", "gR"]).to_parquet(od / "fakes.parquet")
 
@@ -201,17 +215,19 @@ def summary():
     H2 = portfolio([s for s in sel if s in NEW], "H2 P_sel new markets only")
     ALL = portfolio(list(P.sym), "all 13 (no selection)")
     HS = portfolio([s for s in P[P.OOS_R > P.fake_p95].sym], "hindsight: OOS > fake p95 (not a test)")
+    EX = [portfolio([m for m in mk if m in pick], lab) for lab, mk in EXTRA_PORTFOLIOS]
     if not sel: verdict = "NULL"
     elif H1["all_pass"] and H2.get("all_pass") and H1["n"] >= 100: verdict = "VALIDATED"
     elif H1["all_pass"]: verdict = "UNDERPOWERED"
     else: verdict = "NULL"
     res = dict(seed=SEED, picks=pick, grid=G.to_dict("records"), per_market=P.to_dict("records"),
                H1=H1, H2=H2, all13=ALL, hindsight=HS, verdict=verdict)
+    res["extra"] = EX
     json.dump(res, open(OUT / "results.json", "w"), indent=1, default=lambda x: x.item() if hasattr(x, "item") else str(x))
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)
     print(G.round(3).to_string())
     print(P.drop(columns=["by_year"]).round(3).to_string())
-    for r in (H1, H2, ALL, HS):
+    for r in (H1, H2, ALL, HS, *EX):
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k != "by_year"})
     print("VERDICT", verdict)
 
