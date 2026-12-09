@@ -105,6 +105,7 @@ def words(text: str) -> list[str]:
     for a, b in CONTRACT:
         t = re.sub(a, b, t)
     t = re.sub(r'(?<=\d),(?=\d{3})', '', t)
+    t = re.sub(r'\b(?:[a-z]\.){2,}[a-z]?\.?', lambda m: m.group(0).replace('.', ''), t)   # H.E.L.I.X. -> helix, U.S. -> us: one word, as Whisper writes it (9 Dec 2026: the sign-off failed on five letters)
     return [NUMWORD.get(w, w) for w in re.sub(r"[^a-z0-9' ]", ' ', t).split()]
 
 

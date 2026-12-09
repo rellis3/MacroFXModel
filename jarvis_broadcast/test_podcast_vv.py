@@ -108,3 +108,10 @@ def test_render_clean_episode_voices_once(tmp_path, monkeypatch):
     monkeypatch.setattr(vv, '_modal', run)
     vv.render(SEGS, tmp_path, tmp_path, log=lambda *a: None)
     assert len(calls['voice']) == 1 and calls['tr'] == 1
+
+
+def test_check_reads_spelled_out_names_as_one_word():
+    # 9 Dec 2026: the FOMC flash fell back to the free voices because "H.E.L.I.X." was five words against Whisper's one
+    s = 'That is the H.E.L.I.X. podcast for Wednesday 9 December. Everything in this programme was description and education.'
+    for heard in ('HLX', 'hlax', 'Helix'):
+        assert vv.check(s, [{'text': f'That is the {heard} podcast for Wednesday 9 December. Everything in this programme was description and education.'}])['ok']
