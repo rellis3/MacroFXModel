@@ -8,12 +8,15 @@
 //            T row; one ATM IV or the day's σ when there is no term row). A ruler for "is that wall in reach this week", not a forecast.
 //   HUD      regime (PIN = dealers long gamma, moves damped; BREAKOUT = short gamma, moves amplified), ATM IV, the day's σ, skew, book.
 //
-// COMPANION PANE: pine/OI IV Panel.pine (IV rank, IV vs realised, skew, term) reads the same paste.
+//   IV PANE  (the indicator's own pane, under the chart) IV rank from the Cboe vol index for the market, IV vs the chart's realised vol (red fill =
+//            options rich, green = cheap), Cboe SKEW on SPX, and a HUD with the paste's CME ATM IV, risk reversal and term structure. Everything
+//            else is drawn on the price chart (force_overlay). Shrink the pane to a sliver and switch the pane plots off if you only want the levels.
+//            pine/OI IV Panel.pine is the same pane on its own.
 // DATA: paste the export from <dashboard>/api/oi-profile/export?pair=gold (or the OI Lab "Profile export" button) into 1 · Data. For a 3rd wall
 // a side, use &books=all (every expiry book's walls). Several instruments can be pasted together; the block matching the chart is used.
 // STATUS: a picture of the book, NOT a signal. Walls reacted like neighbouring strikes in our placebo tests; the gamma SIGN as a range read is real on NQ.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-indicator("OI Profile v2", shorttitle="OI Profile v2", overlay=true, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_polylines_count=20, max_bars_back=500)
+indicator("OI Profile v2", shorttitle="OI Profile v2", overlay=false, max_boxes_count=500, max_lines_count=500, max_labels_count=500, max_polylines_count=20, max_bars_back=500)
 
 // ── Inputs ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 G1 = "1 · Data"
@@ -50,6 +53,15 @@ barLen    = input.int(36, "Strength bar length (bars)", minval=6, maxval=150, gr
 lblSizeIn = input.string("small", "Label size", options=["tiny", "small", "normal"], group=G4)
 hudPos    = input.string("top right", "HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G4)
 showHud   = input.bool(true, "HUD", group=G4)
+G5 = "5 · IV pane"
+lookback = input.int(252, "IV rank lookback (trading days)", minval=20, maxval=1000, group=G5)
+rvLen    = input.int(20, "Realised vol window (days)", minval=5, maxval=120, group=G5)
+showRank = input.bool(true, "IV rank (0-100)", group=G5)
+showLvl  = input.bool(true, "IV and realised vol levels (%)", group=G5)
+showSkew = input.bool(false, "Cboe SKEW (SPX only)", group=G5)
+showIvHud = input.bool(true, "IV HUD (in the pane)", group=G5)
+ivHudPos = input.string("top right", "IV HUD position", options=["top left", "top right", "bottom left", "bottom right"], group=G5)
+volOverride = input.string("", "Vol index (blank = auto, e.g. CBOE:VIX)", group=G5)
 
 // ── Theme ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 cCall = theme == "Classic" ? #22d37f : theme == "Ice" ? #7dd3fc : #ff2e88
@@ -320,7 +332,7 @@ if barstate.islast
     bool spotOk = na(mSpot) or close <= 0 or math.abs(mSpot / close - 1) <= 0.25
     string msg = not parsed ? (parseNote != "" ? parseNote : "OI Profile v2: no data. Paste the export in settings (1 · Data).") : (spotOk ? "" : "Pasted " + mName + " (spot " + str.tostring(mSpot, format.mintick) + ") does not match this chart (" + str.tostring(close, format.mintick) + ").")
     if msg != ""
-        hud := table.new(hudPosition, 1, 1, bgcolor=color.new(cBg, 5), frame_color=cAcc, frame_width=1)
+        hud := table.new(hudPosition, 1, 1, bgcolor=color.new(cBg, 5), frame_color=cAcc, frame_width=1, force_overlay=true)
         table.cell(hud, 0, 0, msg, text_color=cAcc, text_size=size.small, text_halign=text.align_left, text_font_family=font.family_monospace)
     else
         int bi = bar_index
@@ -373,7 +385,7 @@ if barstate.islast
             if array.size(cw) > 0 and array.size(pw) > 0
                 float top = array.get(lvPrice, array.get(cw, 0))
                 float bot = array.get(lvPrice, array.get(pw, 0))
-                array.push(dBox, box.new(xStart, math.max(top, bot), xEnd, math.min(top, bot), border_color=color.new(cAcc, 100), bgcolor=color.new(cAcc, 95)))
+                array.push(dBox, box.new(xStart, math.max(top, bot), xEnd, math.min(top, bot), border_color=color.new(cAcc, 100), bgcolor=color.new(cAcc, 95), force_overlay=true))
 
         // ── forward cone from the last close ──
         if showCone
@@ -401,17 +413,17 @@ if barstate.islast
                 array<chart.point> poly = array.copy(up1)
                 for k = steps to 0
                     array.push(poly, array.get(dn1, k))
-                array.push(dPoly, polyline.new(poly, closed=true, line_color=color.new(cCone, 100), fill_color=color.new(cCone, 90)))
+                array.push(dPoly, polyline.new(poly, closed=true, line_color=color.new(cCone, 100), fill_color=color.new(cCone, 90), force_overlay=true))
                 if glow
-                    array.push(dPoly, polyline.new(up1, line_color=color.new(cCone, 80), line_width=5))
-                    array.push(dPoly, polyline.new(dn1, line_color=color.new(cCone, 80), line_width=5))
-                array.push(dPoly, polyline.new(up1, line_color=color.new(cCone, 10), line_width=2))
-                array.push(dPoly, polyline.new(dn1, line_color=color.new(cCone, 10), line_width=2))
+                    array.push(dPoly, polyline.new(up1, line_color=color.new(cCone, 80), line_width=5, force_overlay=true))
+                    array.push(dPoly, polyline.new(dn1, line_color=color.new(cCone, 80), line_width=5, force_overlay=true))
+                array.push(dPoly, polyline.new(up1, line_color=color.new(cCone, 10), line_width=2, force_overlay=true))
+                array.push(dPoly, polyline.new(dn1, line_color=color.new(cCone, 10), line_width=2, force_overlay=true))
                 if cone2
-                    array.push(dPoly, polyline.new(up2, line_color=color.new(cCone, 55), line_style=line.style_dashed, line_width=1))
-                    array.push(dPoly, polyline.new(dn2, line_color=color.new(cCone, 55), line_style=line.style_dashed, line_width=1))
-                array.push(dLbl, label.new(array.get(up1, steps).index, array.get(up1, steps).price, "+1σ " + str.tostring(H, "#.#") + "d", color=color.new(cBg, 100), style=label.style_label_left, textcolor=color.new(cCone, 20), size=size.tiny, text_font_family=font.family_monospace))
-                array.push(dLbl, label.new(array.get(dn1, steps).index, array.get(dn1, steps).price, "−1σ", color=color.new(cBg, 100), style=label.style_label_left, textcolor=color.new(cCone, 20), size=size.tiny, text_font_family=font.family_monospace))
+                    array.push(dPoly, polyline.new(up2, line_color=color.new(cCone, 55), line_style=line.style_dashed, line_width=1, force_overlay=true))
+                    array.push(dPoly, polyline.new(dn2, line_color=color.new(cCone, 55), line_style=line.style_dashed, line_width=1, force_overlay=true))
+                array.push(dLbl, label.new(array.get(up1, steps).index, array.get(up1, steps).price, "+1σ " + str.tostring(H, "#.#") + "d", color=color.new(cBg, 100), style=label.style_label_left, textcolor=color.new(cCone, 20), size=size.tiny, text_font_family=font.family_monospace, force_overlay=true))
+                array.push(dLbl, label.new(array.get(dn1, steps).index, array.get(dn1, steps).price, "−1σ", color=color.new(cBg, 100), style=label.style_label_left, textcolor=color.new(cCone, 20), size=size.tiny, text_font_family=font.family_monospace, force_overlay=true))
 
         // ── the levels: glow + core line, strength bar, label (levels within 0.06σ share one label) ──
         array<float> placed = array.new_float()
@@ -429,9 +441,9 @@ if barstate.islast
             array.push(placed, p)
             bool major = t == "call_wall" or t == "put_wall" or t == "zero_gamma" or t == "gex_flip"
             if glow
-                array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, 88), width=major ? 8 : 6))
-                array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, 72), width=major ? 4 : 3))
-            array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, major ? 0 : 25), width=major ? 2 : 1, style=t == "max_pain" ? line.style_dashed : t == "zero_gamma" or t == "gex_flip" or t == "vanna_flip" or t == "charm_flip" ? line.style_dotted : line.style_solid))
+                array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, 88), width=major ? 8 : 6, force_overlay=true))
+                array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, 72), width=major ? 4 : 3, force_overlay=true))
+            array.push(dLine, line.new(xStart, p, xEnd, p, color=color.new(c, major ? 0 : 25), width=major ? 2 : 1, style=t == "max_pain" ? line.style_dashed : t == "zero_gamma" or t == "gex_flip" or t == "vanna_flip" or t == "charm_flip" ? line.style_dotted : line.style_solid, force_overlay=true))
             if not dup
                 // strength bar: six segments, bright at the line, fading out, length = strength
                 int L = math.max(2, int(math.round(barLen * s)))
@@ -440,18 +452,18 @@ if barstate.islast
                 for k = 0 to 5
                     int a = x0 + k * seg
                     if a < x0 + L
-                        array.push(dBox, box.new(a, p + hh, math.min(a + seg, x0 + L), p - hh, border_color=color.new(c, 100), bgcolor=color.new(c, 15 + k * 12)))
+                        array.push(dBox, box.new(a, p + hh, math.min(a + seg, x0 + L), p - hh, border_color=color.new(c, 100), bgcolor=color.new(c, 15 + k * 12), force_overlay=true))
                 string dist = showDist ? "  " + (p >= close ? "+" : "−") + str.tostring(math.abs(p - close) / sig, "0.0") + "σ" : ""
                 string txt = array.get(lvLabel, i) + "  " + str.tostring(p, format.mintick) + "  " + str.tostring(s * 100, "#") + "%" + dist
-                array.push(dLbl, label.new(x0 + barLen + 2, p, txt, color=color.new(cBg, 100), style=label.style_label_left, textcolor=c, size=f_lblSize(), text_font_family=font.family_monospace))
+                array.push(dLbl, label.new(x0 + barLen + 2, p, txt, color=color.new(cBg, 100), style=label.style_label_left, textcolor=c, size=f_lblSize(), text_font_family=font.family_monospace, force_overlay=true))
                 if glow and major
-                    array.push(dLbl, label.new(xEnd, p, "◆", color=color.new(cBg, 100), style=label.style_label_center, textcolor=c, size=size.tiny))
+                    array.push(dLbl, label.new(xEnd, p, "◆", color=color.new(cBg, 100), style=label.style_label_center, textcolor=c, size=size.tiny, force_overlay=true))
 
         // ── HUD ──
         if showHud
             bool pin = mRegime == "PIN"
             color rc = pin ? cPut : cCall
-            hud := table.new(hudPosition, 2, 8, bgcolor=color.new(cBg, 8), frame_color=color.new(cAcc, 30), frame_width=1, border_color=color.new(cAcc, 85), border_width=1)
+            hud := table.new(hudPosition, 2, 8, bgcolor=color.new(cBg, 8), frame_color=color.new(cAcc, 30), frame_width=1, border_color=color.new(cAcc, 85), border_width=1, force_overlay=true)
             table.cell(hud, 0, 0, "◢ OI PROFILE v2", text_color=cAcc, text_size=size.small, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 0, mName + (mTerms != "spot" ? " · " + mTerms : ""), text_color=cText, text_size=size.small, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 1, "REGIME", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
@@ -468,3 +480,74 @@ if barstate.islast
             table.cell(hud, 1, 6, na(mZg) ? "–" : str.tostring(mZg, format.mintick) + "  " + (mZg >= close ? "+" : "−") + str.tostring(math.abs(mZg - close) / sig, "0.0") + "σ", text_color=cZero, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
             table.cell(hud, 0, 7, "SAVED", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
             table.cell(hud, 1, 7, mSaved == "" ? "–" : mSaved, text_color=cDim, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+
+// ── IV pane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+cIvL = theme == "Classic" ? #b388ff : theme == "Ice" ? #c4b5fd : #a06bff
+cRvL = theme == "Ice" ? #e2e8f0 : #9aa6bd
+string mktKey = str.upper(overrideKey) != "" ? str.upper(overrideKey) : str.upper(f_normaliseTicker(syminfo.ticker, goldChart, nqChart, spxChart, de30Chart, uk100Chart, us30Chart, us2kChart))
+string autoIdx = mktKey == "GOLD" ? "CBOE:GVZ" : mktKey == "NQ" ? "CBOE:VXN" : mktKey == "SPX500" ? "CBOE:VIX" : mktKey == "US30" ? "CBOE:VXD" : mktKey == "US2000" ? "CBOE:RVX" : mktKey == "SILVER" ? "CBOE:VXSLV" : mktKey == "WTI" or mktKey == "BRENT" ? "CBOE:OVX" : mktKey == "EURUSD" ? "CBOE:EVZ" : ""
+string idxSym = volOverride != "" ? volOverride : autoIdx
+bool hasIdx = idxSym != ""
+
+// ── the Cboe index (daily) and the chart's realised vol (daily) ──
+[ivC, ivHi, ivLo, ivPct] = request.security(hasIdx ? idxSym : "CBOE:VIX", "D", [close, ta.highest(close, lookback), ta.lowest(close, lookback), ta.percentrank(close, lookback)], ignore_invalid_symbol=true)
+float ivNow = hasIdx ? ivC : na
+float ivr = hasIdx and not na(ivHi) and ivHi > ivLo ? (ivC - ivLo) / (ivHi - ivLo) * 100 : na
+float rvNow = request.security(syminfo.tickerid, "D", ta.stdev(math.log(close / close[1]), rvLen) * math.sqrt(252) * 100)
+float skewIdx = showSkew and mktKey == "SPX500" ? request.security("CBOE:SKEW", "D", close, ignore_invalid_symbol=true) : na
+
+// ── plots: IV rank with glow, IV vs realised with a rich/cheap fill ──
+color rankCol = na(ivr) ? cAcc : ivr >= 80 ? cCall : ivr <= 20 ? cPut : cAcc
+plot(showRank ? ivr : na, "IV rank glow", color=color.new(rankCol, 82), linewidth=6, display=display.pane)
+plot(showRank ? ivr : na, "IV rank", color=rankCol, linewidth=2)
+pIv = plot(showLvl ? ivNow : na, "IV (Cboe index)", color=cIvL, linewidth=2)
+pRv = plot(showLvl ? rvNow : na, "Realised vol", color=cRvL, linewidth=1)
+fill(pIv, pRv, color=na(ivNow) or na(rvNow) ? na : ivNow >= rvNow ? color.new(cCall, 78) : color.new(cPut, 78), title="IV vs realised")
+plot(skewIdx, "Cboe SKEW", color=cPain, linewidth=1)
+hline(80, "rank 80", color=color.new(cCall, 60), linestyle=hline.style_dashed)
+hline(50, "rank 50", color=color.new(cDim, 70), linestyle=hline.style_dotted)
+hline(20, "rank 20", color=color.new(cPut, 60), linestyle=hline.style_dashed)
+
+// the term structure: the nearest expiry within a week against the one nearest 30 days
+f_term() =>
+    float fr = na
+    float bk = na
+    float bd = 1e9
+    int kk = array.size(tD)
+    if kk > 0
+        for i = 0 to kk - 1
+            float dd = array.get(tD, i)
+            if dd <= 7 and na(fr)
+                fr := array.get(tV, i)
+            if math.abs(dd - 30) < bd
+                bd := math.abs(dd - 30)
+                bk := array.get(tV, i)
+    [fr, bk]
+
+var table ivHud = na
+if barstate.islast and showIvHud
+    table.delete(ivHud)
+    ivPos = ivHudPos == "top left" ? position.top_left : ivHudPos == "bottom left" ? position.bottom_left : ivHudPos == "bottom right" ? position.bottom_right : position.top_right
+    ivHud := table.new(ivPos, 2, 9, bgcolor=color.new(cBg, 8), frame_color=color.new(cAcc, 30), frame_width=1, border_color=color.new(cAcc, 85), border_width=1)
+    [fr, bk] = f_term()
+    string termTxt = na(fr) or na(bk) ? "–" : fr > bk * 1.05 ? "INVERTED · front rich" : fr < bk * 0.95 ? "CONTANGO · calm" : "FLAT"
+    color termCol = na(fr) or na(bk) ? cText : fr > bk * 1.05 ? cCall : fr < bk * 0.95 ? cPut : cText
+    float vrp = na(ivNow) or na(rvNow) ? na : ivNow - rvNow
+    table.cell(ivHud, 0, 0, "◢ IV", text_color=cAcc, text_size=size.small, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 0, (mName != "" ? mName : mktKey) + (hasIdx ? " · " + idxSym : ""), text_color=cText, text_size=size.small, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 1, "IV RANK", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 1, na(ivr) ? (hasIdx ? "–" : "no Cboe index") : str.tostring(ivr, "0") + "  (" + str.tostring(lookback) + "d)", text_color=rankCol, bgcolor=color.new(rankCol, 85), text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 2, "IV INDEX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 2, na(ivNow) ? "–" : str.tostring(ivNow, "0.0") + "%  · day ±" + str.tostring(ivNow / math.sqrt(252), "0.00") + "%", text_color=cIvL, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 3, "REALISED " + str.tostring(rvLen) + "d", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 3, na(rvNow) ? "–" : str.tostring(rvNow, "0.0") + "%", text_color=cRvL, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 4, "IV − RV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 4, na(vrp) ? "–" : (vrp >= 0 ? "+" : "") + str.tostring(vrp, "0.0") + (vrp >= 0 ? "  options rich" : "  options cheap"), text_color=na(vrp) ? cText : vrp >= 0 ? cCall : cPut, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 5, "CME ATM IV", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 5, na(mIv) ? "– (paste)" : str.tostring(mIv, "0.0") + "%" + (na(mSig) ? "" : "  · day σ " + str.tostring(mSig, format.mintick)), text_color=cText, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 6, "SKEW RR", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 6, na(mRr) ? "– (paste)" : (mRr >= 0 ? "+" : "") + str.tostring(mRr, "0.0") + (mRr >= 0 ? "  calls bid" : "  puts bid"), text_color=na(mRr) ? cText : mRr >= 0 ? cPut : cCall, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 7, "TERM", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 7, termTxt + (na(fr) or na(bk) ? "" : "  " + str.tostring(fr, "0.0") + " / " + str.tostring(bk, "0.0")), text_color=termCol, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)
+    table.cell(ivHud, 0, 8, "SKEW IDX", text_color=cDim, text_size=size.tiny, text_halign=text.align_left, text_font_family=font.family_monospace)
+    table.cell(ivHud, 1, 8, na(skewIdx) ? "–" : str.tostring(skewIdx, "0.0"), text_color=cPain, text_size=size.tiny, text_halign=text.align_right, text_font_family=font.family_monospace)

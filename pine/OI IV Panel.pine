@@ -1,6 +1,7 @@
 //@version=6
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// OI IV PANEL — the companion pane to OI Profile v2: how expensive the options are, over time. Size, not direction.
+// OI IV PANEL — how expensive the options are, over time. Size, not direction. OI Profile v2 already carries this pane; use this one alone
+// only when you want the IV pane without the levels.
 //   IV RANK      where today's implied vol sits in its range over the lookback (0 = the low, 100 = the high), from the Cboe vol index for the
 //                chart's market (VIX for SPX, VXN for NQ, GVZ for gold, OVX for oil, VXSLV for silver, RVX for US2000, VXD for US30, EVZ for EUR/USD)
 //   IV vs RV     the index level against the chart's own realised vol (20 days): red fill = options priced above what the market has been
