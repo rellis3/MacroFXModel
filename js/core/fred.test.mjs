@@ -80,3 +80,20 @@ console.log(`${n} passed`);
   await assert2.rejects(sharedWhole('csv|E', async () => { throw new Error('x'); })); await assert2.rejects(sharedWhole('csv|E', async () => { throw new Error('y'); }), /y/);
   _resetHistory(); console.log('sharedWhole: ok');
 }
+
+{ // API vs CSV shadow compare (2026-12-09): compares the two held copies on the API copy's dates; makes no pull of its own; never changes a reader's points
+  const { sharedWhole, fetchFredObservations: fo, pathCompare, _resetHistory } = await import('./fred.js');
+  const assert3 = (await import('node:assert/strict')).default;
+  _resetHistory(); const real = globalThis.fetch; let pulls = 0;
+  globalThis.fetch = async () => { pulls++; return { ok: true, status: 200, json: async () => ({ observations: [{ date: '2026-12-01', value: '4.1' }, { date: '2026-12-02', value: '4.2' }, { date: '2026-12-03', value: '.' }] }) }; };
+  try {
+    const m = await fo('DGSX', '2026-12-01', 'K');
+    const csv = await sharedWhole('csv|DGSX', async () => [{ date: '2026-11-30', value: 4 }, { date: '2026-12-01', value: 4.1 }, { date: '2026-12-02', value: 4.25 }]);
+    await new Promise(r => setTimeout(r, 0));
+    const pc = pathCompare(), r = pc.bySeries.DGSX;
+    assert3.equal(pulls, 1); assert3.equal(pc.series, 1); assert3.equal(r.overlap, 2); assert3.equal(r.equal, 1); assert3.equal(r.differ, 1);
+    assert3.deepEqual(r.firstDiffs, [{ date: '2026-12-02', api: 4.2, csv: 4.25 }]); assert3.equal(r.csvOnly, 0); assert3.equal(pc.valuesDiffer, 1);
+    assert3.deepEqual([...m], [['2026-12-01', 4.1], ['2026-12-02', 4.2]]); assert3.equal(csv[2].value, 4.25);
+  } finally { globalThis.fetch = real; _resetHistory(); }
+  console.log('pathCompare: ok');
+}

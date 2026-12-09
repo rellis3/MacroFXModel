@@ -54,7 +54,7 @@ import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _p
 import { webFetch as _webFetch } from './js/core/web.js';   // the door for every download with no source door of its own (news/research feeds, literature, fiscal pages): same Response, logged (layer 0)
 import { cbFetch as _cbFetch } from './js/core/cbDocs.js';   // the one door to the central banks' own pages (layer 0)
 const _web = group => (url, init) => _webFetch(url, init, { group });
-import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory, sharedWhole as _coreFredShared } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
+import { fredFetch as _coreFredFetch, transportStats as _coreFredStats, fetchFredObservations as _coreFredObservations, historyStats as _coreFredHistory, sharedWhole as _coreFredShared, pathCompare as _coreFredPaths } from './js/core/fred.js';   // the one door to FRED (layer 0): every FRED pull, same Response
 import { readArtifact as _coreIlArtifact, readConfluence as _coreIlConfluence } from './js/core/intradayLevels.js';   // range_line_confluence, one read
 import { CATALOGUE as _CORE_CATALOGUE, LAYER_NAMES as _CORE_LAYER_NAMES, catalogueCounts as _coreCatCounts, catalogueMatcher as _coreCatalogueMatcher } from './js/core/catalogue.js';
 import { summarise as _coreQSummarise } from './js/core/quality.js';
@@ -20030,15 +20030,8 @@ app.get('/api/yield-coupling', async (req, res) => {
 // divergence-events + daily lead-lag core on the real series. ?tenor=2Y|10Y
 async function _fetchFredDaily(seriesId, start = '2004-01-01') {
   if (!process.env.FRED_KEY) throw new Error('FRED_KEY not configured (set in Railway)');
-  const url = `https://api.stlouisfed.org/fred/series/observations`
-            + `?series_id=${seriesId}&api_key=${process.env.FRED_KEY}&file_type=json&observation_start=${start}`;
-  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new Error(`FRED ${seriesId} ${r.status}`);
-  const d = await r.json();
-  return (d.observations || [])
-    .filter(o => o.value != null && o.value !== '.')
-    .map(o => ({ t: o.date, v: Number(o.value) }))
-    .filter(o => Number.isFinite(o.v));
+  // CORE BRAIN (2026-12-09): read from the shared FRED history (js/core/fred.js), not a pull of its own; same points from the same start, same order
+  return [...(await fetchFredObservations(seriesId, start, process.env.FRED_KEY))].map(([t, v]) => ({ t, v }));
 }
 async function _fetchEcbDaily(seriesKey) {   // through the one door (js/core/officialStats.js): same URL, Accept header, timeout and error text
   const d = await _osFetch(_osUrls.ecbJson(seriesKey), { as: 'json', headers: { Accept: 'application/json' }, timeoutMs: 30_000, label: 'ECB' });
@@ -23076,7 +23069,7 @@ app.get('/api/core/store-reads', async (_req, res) => { res.set('Cache-Control',
 app.get('/api/core/web-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/web.js')).pullStats() }); });   // js/core/web.js: every download with no source door of its own
 app.get('/api/core/cb-doc-pulls', async (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ...(await import('./js/core/cbDocs.js')).pullStats() }); });
 // the one door to FRED (js/core/fred.js, layer 0): every FRED pull since this restart, by series and status (no keys). GET /api/core/fred-pulls.
-app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory() }); });
+app.get('/api/core/fred-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreFredStats(), history: _coreFredHistory(), paths: _coreFredPaths() }); });
 // the one read door to OANDA prices (js/core/oanda.js, layer 0): every candles / pricing pull since this restart, by kind, instrument and status.
 app.get('/api/core/oanda-pulls', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, asOf: new Date().toISOString(), ..._coreOandaStats() }); });
 // the catalogue: every older route on its layer (js/core/catalogue.js) and the light check on the last answer each served since this restart
@@ -23689,16 +23682,10 @@ const _REGIME_FX = {
   USDCHF: 'DEXSZUS',   // CHF per USD  -> already USD/CHF
 };
 
+// CORE BRAIN (2026-12-09): the shared FRED history (js/core/fred.js fetchFredObservations), not its own pull. Same observations from the same start,
+// same '.'-dropped parseFloat values, same ascending order; only the error text on a failed pull differs ("FRED <id> HTTP <code>" either way).
 async function _fredSeries(id, from) {
-  const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}` +
-    `&api_key=${process.env.FRED_KEY}&file_type=json&observation_start=${from}`;
-  const r = await _coreFredFetch(url, { signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`FRED ${id} HTTP ${r.status}`);
-  const d = await r.json();
-  return (d.observations || [])
-    .filter(o => o.value && o.value !== '.')
-    .map(o => ({ date: o.date, value: parseFloat(o.value) }))
-    .filter(o => Number.isFinite(o.value));
+  return [...(await fetchFredObservations(id, from, process.env.FRED_KEY))].map(([date, value]) => ({ date, value }));
 }
 
 let _regimeRunning = false;

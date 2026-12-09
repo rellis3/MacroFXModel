@@ -131,7 +131,7 @@ const hstats = { calls: 0, shared: 0, pulled: 0 };
 const sliceFrom = (m, from) => { const out = new Map(); for (const [d, v] of m) if (d >= from) out.set(d, v); return out; };
 /** How many FRED series calls the shared history answered without a pull (served on /api/core/fred-pulls). */
 export function historyStats() { return { ...hstats, held: _hist.size, ttlMin: HISTORY_TTL_MS / 60e3 }; }
-export function _resetHistory() { _hist.clear(); _widest.clear(); _whole.clear(); Object.assign(hstats, { calls: 0, shared: 0, pulled: 0 }); }
+export function _resetHistory() { _hist.clear(); _widest.clear(); _whole.clear(); _paths.clear(); Object.assign(hstats, { calls: 0, shared: 0, pulled: 0 }); }
 
 /** The same sharing for a whole-history pull (the fredgraph CSV): one pull per key for HISTORY_TTL_MS, in-flight calls shared, errors never
  *  kept; every caller gets its own copy of the points (new objects), so no caller can change another's. pull() returns [{ date, value }]. */
@@ -141,8 +141,39 @@ export async function sharedWhole(key, pull) {
   for (const [kk, e] of _whole) if (now - e.at > HISTORY_TTL_MS) _whole.delete(kk);
   let e = _whole.get(key);
   if (e) hstats.shared++;
-  else { e = { at: now, p: pull() }; _whole.set(key, e); hstats.pulled++; e.p.catch(() => { if (_whole.get(key) === e) _whole.delete(key); }); }
+  else { e = { at: now, p: pull() }; _whole.set(key, e); hstats.pulled++; e.p.then(v => { e.v = v; if (key.startsWith('csv|')) _comparePaths(key.slice(4)); }, () => { if (_whole.get(key) === e) _whole.delete(key); }); }
   return (await e.p).map(p => ({ ...p }));
+}
+
+// ── TWO PATHS, ONE SERIES (shadow compare, 2026-12-09). A series can be held twice: the keyed API history above (fetchFredObservations) and the
+// keyless fredgraph CSV (sharedWhole 'csv|ID', server.js _fredCsv). Each time either copy lands while the other is held, the two are compared on
+// every date both carry from the API copy's start; the last result per series is kept (memory only) and served on /api/core/fred-pulls as
+// `paths`. Read only: it changes no caller's numbers and makes no pull. Evidence for whether the CSV readers can move onto one copy.
+const _paths = new Map();   // id -> { at, apiFrom, overlap, equal, differ, firstDiffs, apiOnly, csvOnly, apiLast, csvLast }
+function _comparePaths(id) {
+  try {
+    const csv = _whole.get(`csv|${id}`)?.v; if (!csv) return;
+    let api = null, apiFrom = null;
+    for (const [k, e] of _hist) if (k.startsWith(`${id}|`) && e.v && (!api || e.from < apiFrom)) { api = e.v; apiFrom = e.from; }
+    if (!api) return;
+    const c = new Map(csv.filter(p => p.date >= apiFrom).map(p => [p.date, p.value]));
+    let overlap = 0, equal = 0, apiOnly = 0; const firstDiffs = [];
+    for (const [d, v] of api) {
+      if (!c.has(d)) { apiOnly++; continue; }
+      overlap++;
+      if (c.get(d) === v) equal++; else if (firstDiffs.length < 5) firstDiffs.push({ date: d, api: v, csv: c.get(d) });
+    }
+    let csvOnly = 0; for (const d of c.keys()) if (!api.has(d)) csvOnly++;
+    const lastOf = keys => { let m = null; for (const d of keys) if (!m || d > m) m = d; return m; };
+    _paths.set(id, { at: new Date().toISOString(), apiFrom, overlap, equal, differ: overlap - equal, firstDiffs, apiOnly, csvOnly, apiLast: lastOf(api.keys()), csvLast: lastOf(c.keys()) });
+  } catch { /* evidence only: never disturbs a reader */ }
+}
+/** The API-vs-CSV comparison per series held on both paths (served on /api/core/fred-pulls). */
+export function pathCompare() {
+  const series = Object.fromEntries([..._paths].sort(([a], [b]) => a.localeCompare(b)));
+  const rows = Object.values(series);
+  return { series: rows.length, identical: rows.filter(r => r.differ === 0 && r.apiOnly === 0 && r.csvOnly === 0).length,
+           valuesDiffer: rows.filter(r => r.differ > 0).length, datesDiffer: rows.filter(r => r.apiOnly + r.csvOnly > 0).length, bySeries: series };
 }
 
 export async function fetchFredObservations(seriesId, fromDate, fredKey) {
@@ -155,7 +186,7 @@ export async function fetchFredObservations(seriesId, fromDate, fredKey) {
   if (held && held.from <= fromDate) { hstats.shared++; return sliceFrom(await held.p, fromDate); }
   const from = _widest.get(k), entry = { from, at: now, p: _pullObservations(seriesId, from, fredKey) };
   _hist.set(k, entry); hstats.pulled++;
-  entry.p.catch(() => { if (_hist.get(k) === entry) _hist.delete(k); });
+  entry.p.then(v => { entry.v = v; _comparePaths(seriesId); }, () => { if (_hist.get(k) === entry) _hist.delete(k); });
   return sliceFrom(await entry.p, fromDate);
 }
 
