@@ -6459,185 +6459,186 @@ date,datetime_raw,country,ccy,impact,event,actual,previous,consensus,source,impa
 2026-12-04,2026-12-04 20:30:00,United States,USD,Standard,CFTC Wheat speculative net positions,-58400,-64600,,nasdaq,keyword,released
 2026-12-05,2026-12-05,Russia,RUB,Standard,Russia - Non Trading Day,,,,nasdaq,keyword,released
 2026-12-05,2026-12-05 16:00:00,Euro Zone,EUR,Moderate,ECB's Lane Speaks,,,,nasdaq,keyword,released
-2026-12-06,2026-12-06,Russia,RUB,Standard,Russia - Non Trading Day,,,,nasdaq,keyword,scheduled
-2026-12-06,2026-12-06 23:50:00,Japan,JPY,Standard,Foreign Reserves (USD),,1.1791e+12,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07,Japan,JPY,Standard,Coincident Indicator,,0.7,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07,Japan,JPY,Standard,Leading Index,,116.5,117.0,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07,Japan,JPY,Standard,Leading Index,,-1.5,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07,Singapore,SGD,Major,Retail Sales,,1.7,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07,Singapore,SGD,Major,Retail Sales,,-1.0,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 00:30:00,Australia,AUD,Standard,ANZ Job Advertisements,,2.2,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 06:00:00,South Africa,ZAR,Standard,Foreign Reserves (USD),,7.451e+10,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 06:00:00,South Africa,ZAR,Standard,Net FX Reserves  (USD),,7.1549e+10,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 07:00:00,Germany,EUR,Standard,German Factory Orders,,4.4,0.9,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 07:00:00,United Kingdom,GBP,Standard,Lloyds House Price Index,,-0.6,0.2,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 07:00:00,United Kingdom,GBP,Standard,Lloyds House Price Index,,-1.2,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 07:45:00,France,EUR,Standard,French Reserve Assets Total,,3.60171e+11,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 08:00:00,China,CNY,Standard,FX Reserves (USD),,3.405e+12,3.39e+12,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Standard,Foreign Reserves (USD),,7.58504e+14,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Major,Unemployment Rate n.s.a.,,3.0,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Major,Unemployment Rate s.a.,,3.1,3.1,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 08:30:00,Hong Kong,HKD,Standard,Foreign Reserves (USD),,4.405e+11,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 09:00:00,Singapore,SGD,Standard,Foreign Reserves USD,,4.315e+11,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 09:15:00,United Kingdom,GBP,Moderate,BoE Gov Bailey Speaks,,,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 09:30:00,Euro Zone,EUR,Standard,Sentix Investor Confidence,,2.4,1.9,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 09:50:00,Germany,EUR,Standard,German 12-Month Bubill Auction,,2.868,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 09:50:00,Germany,EUR,Standard,German 6-Month Bubill Auction,,2.717,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,Employment Change,,0.4,0.5,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,Employment Change,,0.0,0.1,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Standard,Employment Overall,,1.76547e+08,1.76547e+08,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,GDP,,0.4,0.4,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,GDP,,0.5,1.3,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:00:00,United Kingdom,GBP,Standard,Mortgage Rate (GBP),,6.58,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 10:30:00,United Kingdom,GBP,Moderate,BoE Breeden Speaks,,,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 11:00:00,Brazil,BRL,Standard,IGP-DI Inflation Index,,1.15,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 11:00:00,Canada,CAD,Standard,Leading Index,,0.02,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 11:25:00,Brazil,BRL,Standard,BCB Focus Market Readout,,,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 11:30:00,United Kingdom,GBP,Moderate,MPC Member Ramsden Speaks,,,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 12-Month BTF Auction,,3.298,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 3-Month BTF Auction,,2.909,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 6-Month BTF Auction,,3.108,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 15:00:00,United States,USD,Standard,CB Employment Trends Index,,108.36,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 15:45:00,Germany,EUR,Moderate,German Buba Vice President Buch Speaks,,,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 16:00:00,United States,USD,Standard,NY Fed 1-Year Consumer Inflation Expectations,,3.9,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 16:30:00,United States,USD,Standard,3-Month Bill Auction,,4.220,4.299,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 16:30:00,United States,USD,Standard,6-Month Bill Auction,,4.370,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 18:00:00,United States,USD,Standard,3-Year Note Auction,,4.627,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 20:00:00,United States,USD,Standard,Consumer Credit,,2.784e+10,1.42e+10,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 21:45:00,New Zealand,NZD,Standard,Manufacturing Sales Volume,,0.8,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:00:00,South Korea,KRW,Moderate,Current Account,,6.146e+10,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Household Spending,,-2.8,0.5,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Household Spending,,-6.8,-2.3,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:30:00,Japan,JPY,Moderate,Overall wage income of employees,,4.4,3.8,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Overtime Pay,,5.00,,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Moderate,Adjusted Current Account,,1.818e+13,2.31e+12,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Standard,Bank Lending,,5.2,5.2,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Moderate,Current Account n.s.a.,,2.372e+12,2.769e+12,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP,,0.0,0.0,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Annualized,,-0.1,-0.1,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Capital Expenditure,,1.6,1.6,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP External Demand,,-0.6,-0.6,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Price Index,,2.4,2.4,nasdaq,keyword,scheduled
-2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Private Consumption,,-0.3,-0.3,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08,Japan,JPY,Standard,Economy Watchers Current Index,,46.1,45.8,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:01:00,United Kingdom,GBP,Major,BRC Retail Sales Monitor,,1.1,1.3,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Building Approvals,,-0.80,7.40,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Building Approvals,,5.1,-1.1,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:30:00,Australia,AUD,Moderate,NAB Business Confidence,,-15,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,NAB Business Survey,,-2,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Private House Approvals,,-5.3,-2.5,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 03:30:00,Australia,AUD,Major,RBA Interest Rate Decision,,4.85,4.85,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 03:30:00,Australia,AUD,Standard,RBA Rate Statement,,,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 03:35:00,Japan,JPY,Standard,30-Year JGB Auction,,3.847,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:00:00,Germany,EUR,Moderate,German Industrial Production,,0.7,-0.1,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:00:00,Germany,EUR,Moderate,German Industrial Production,,0.55,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:45:00,France,EUR,Moderate,French Current Account,,-2.7e+09,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:45:00,France,EUR,Standard,French Exports,,5.53e+10,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:45:00,France,EUR,Standard,French Imports,,6.27e+10,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 07:45:00,France,EUR,Moderate,French Trade Balance,,-7.3e+09,-6.9e+09,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 10:30:00,Germany,EUR,Standard,German 2-Year Schatz Auction,,3.100,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 11:00:00,United States,USD,Standard,NFIB Small Business Optimism,,97.8,98.3,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 12:00:00,Brazil,BRL,Major,Retail Sales,,1.7,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 12:00:00,Brazil,BRL,Major,Retail Sales,,0.2,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:15:00,United States,USD,Major,ADP Employment Change Weekly,,21000,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,Canada,CAD,Standard,Exports,,7.855e+10,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,Canada,CAD,Standard,Imports,,7.32e+10,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,Canada,CAD,Moderate,Trade Balance,,5.35e+09,4.9e+09,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Exports,,3.215e+11,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Imports,,4.266e+11,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Nonfarm Productivity,,3.6,4.3,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,United States,USD,Moderate,Trade Balance,,-1.05e+11,-1.194e+11,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:30:00,United States,USD,Moderate,Unit Labor Costs,,-0.7,-1.4,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 13:55:00,United States,USD,Standard,Redbook,,13.0,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 16:30:00,United States,USD,Standard,Atlanta Fed GDPNow,,3.1,3.1,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 17:00:00,United States,USD,Standard,EIA Short-Term Energy Outlook,,,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 18:00:00,United States,USD,Standard,10-Year Note Auction,,5.020,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 21:30:00,United States,USD,Standard,API Weekly Crude Oil Stock,,-1.191e+06,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:01:00,China,CNY,Standard,Exports,,2.87e+07,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:01:00,China,CNY,Standard,Imports,,3.47e+07,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:01:00,China,CNY,Moderate,Trade Balance,,7.1278e+11,7.45e+11,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:02:00,China,CNY,Standard,Exports,,35.2,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:02:00,China,CNY,Standard,Imports,,41.6,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 22:02:00,China,CNY,Moderate,Trade Balance (USD),,1.0528e+11,1.185e+11,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 23:00:00,Japan,JPY,Moderate,Reuters Tankan Index,,27,,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 23:00:00,South Korea,KRW,Major,GDP,,1.0,1.0,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 23:00:00,South Korea,KRW,Major,GDP,,3.4,3.4,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 23:50:00,Japan,JPY,Standard,M2 Money Stock,,1.7,1.7,nasdaq,keyword,scheduled
-2026-12-08,2026-12-08 23:50:00,Japan,JPY,Standard,M3 Money Supply,,2.3444e+12,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 00:30:00,Australia,AUD,Standard,RBA Chart Pack Release,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:00:00,Australia,AUD,Standard,RBA Rate Statement,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:00:00,New Zealand,NZD,Major,RBNZ Interest Rate Decision,,2.75,3.00,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:00:00,New Zealand,NZD,Major,RBNZ Monetary Policy Statement,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:30:00,China,CNY,Major,CPI,,0.7,0.6,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:30:00,China,CNY,Major,CPI,,0.0,-0.2,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 01:30:00,China,CNY,Major,PPI,,5.7,5.2,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 02:00:00,New Zealand,NZD,Standard,RBNZ Press Conference,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 06:00:00,Japan,JPY,Standard,Machine Tool Orders,,42.5,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 07:00:00,Germany,EUR,Standard,German Exports,,2.0,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 07:00:00,Germany,EUR,Standard,German Imports,,4.2,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 07:00:00,Germany,EUR,Moderate,German Trade Balance,,1.56e+10,1.67e+10,nasdaq,keyword,scheduled
+2026-12-06,2026-12-06,Russia,RUB,Standard,Russia - Non Trading Day,,,,nasdaq,keyword,released
+2026-12-06,2026-12-06 23:50:00,Japan,JPY,Standard,Foreign Reserves (USD),1.1685e+12,1.1791e+12,,nasdaq,keyword,released
+2026-12-07,2026-12-07,Japan,JPY,Standard,Coincident Indicator,0.4,0.5,,nasdaq,keyword,released
+2026-12-07,2026-12-07,Japan,JPY,Standard,Leading Index,117.3,116.9,117.0,nasdaq,keyword,released
+2026-12-07,2026-12-07,Japan,JPY,Standard,Leading Index,0.4,-1.5,,nasdaq,keyword,released
+2026-12-07,2026-12-07,Singapore,SGD,Major,Retail Sales,1.5,1.5,,nasdaq,keyword,released
+2026-12-07,2026-12-07,Singapore,SGD,Major,Retail Sales,1.6,-1.1,,nasdaq,keyword,released
+2026-12-07,2026-12-07 00:29:00,Australia,AUD,Standard,ANZ Job Advertisements,4.1,0.6,,nasdaq,keyword,released
+2026-12-07,2026-12-07 00:30:00,Australia,AUD,Standard,ANZ Job Advertisements,-3.2,4.1,,nasdaq,keyword,released
+2026-12-07,2026-12-07 06:00:00,South Africa,ZAR,Standard,Foreign Reserves (USD),7.265e+10,7.451e+10,,nasdaq,keyword,released
+2026-12-07,2026-12-07 06:00:00,South Africa,ZAR,Standard,Net FX Reserves  (USD),6.9915e+10,7.1549e+10,,nasdaq,keyword,released
+2026-12-07,2026-12-07 07:00:00,Germany,EUR,Standard,German Factory Orders,-3.1,4.9,0.9,nasdaq,keyword,released
+2026-12-07,2026-12-07 07:00:00,United Kingdom,GBP,Standard,Lloyds House Price Index,0.2,-0.6,0.2,nasdaq,keyword,released
+2026-12-07,2026-12-07 07:00:00,United Kingdom,GBP,Standard,Lloyds House Price Index,-0.7,-1.1,,nasdaq,keyword,released
+2026-12-07,2026-12-07 07:45:00,France,EUR,Standard,French Reserve Assets Total,3.46987e+11,3.60171e+11,,nasdaq,keyword,released
+2026-12-07,2026-12-07 08:00:00,China,CNY,Standard,FX Reserves (USD),3.384e+12,3.405e+12,3.39e+12,nasdaq,keyword,released
+2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Standard,Foreign Reserves (USD),7.657e+11,7.586e+11,,nasdaq,keyword,released
+2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Major,Unemployment Rate n.s.a.,3.1,3.0,,nasdaq,keyword,released
+2026-12-07,2026-12-07 08:00:00,Switzerland,CHF,Major,Unemployment Rate s.a.,3.1,3.1,3.1,nasdaq,keyword,released
+2026-12-07,2026-12-07 08:30:00,Hong Kong,HKD,Standard,Foreign Reserves (USD),4.371e+11,4.405e+11,,nasdaq,keyword,released
+2026-12-07,2026-12-07 09:00:00,Singapore,SGD,Standard,Foreign Reserves USD,4.243e+11,4.315e+11,,nasdaq,keyword,released
+2026-12-07,2026-12-07 09:15:00,United Kingdom,GBP,Moderate,BoE Gov Bailey Speaks,,,,nasdaq,keyword,released
+2026-12-07,2026-12-07 09:30:00,Euro Zone,EUR,Standard,Sentix Investor Confidence,0.7,2.4,1.9,nasdaq,keyword,released
+2026-12-07,2026-12-07 09:30:00,United Kingdom,GBP,Standard,Mortgage Rate (GBP),6.73,6.60,,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,Employment Change,0.0,0.1,0.1,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,Employment Change,0.4,0.5,0.5,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Standard,Employment Overall,1.76635e+08,1.76448e+08,1.76547e+08,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,GDP,0.4,0.7,0.4,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:00:00,Euro Zone,EUR,Major,GDP,1.3,0.5,1.3,nasdaq,keyword,released
+2026-12-07,2026-12-07 10:30:00,United Kingdom,GBP,Moderate,BoE Breeden Speaks,,,,nasdaq,keyword,released
+2026-12-07,2026-12-07 11:00:00,Brazil,BRL,Standard,IGP-DI Inflation Index,1.70,1.15,,nasdaq,keyword,released
+2026-12-07,2026-12-07 11:00:00,Canada,CAD,Standard,Leading Index,-0.04,-0.03,,nasdaq,keyword,released
+2026-12-07,2026-12-07 11:25:00,Brazil,BRL,Standard,BCB Focus Market Readout,,,,nasdaq,keyword,released
+2026-12-07,2026-12-07 11:30:00,United Kingdom,GBP,Moderate,MPC Member Ramsden Speaks,,,,nasdaq,keyword,released
+2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 12-Month BTF Auction,3.270,3.298,,nasdaq,keyword,released
+2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 3-Month BTF Auction,2.930,2.909,,nasdaq,keyword,released
+2026-12-07,2026-12-07 14:00:00,France,EUR,Standard,French 6-Month BTF Auction,3.088,3.108,,nasdaq,keyword,released
+2026-12-07,2026-12-07 15:00:00,United States,USD,Standard,CB Employment Trends Index,109.12,108.10,,nasdaq,keyword,released
+2026-12-07,2026-12-07 15:45:00,Germany,EUR,Moderate,German Buba Vice President Buch Speaks,,,,nasdaq,keyword,released
+2026-12-07,2026-12-07 16:00:00,United States,USD,Standard,NY Fed 1-Year Consumer Inflation Expectations,3.5,3.9,3.7,nasdaq,keyword,released
+2026-12-07,2026-12-07 16:30:00,United States,USD,Standard,3-Month Bill Auction,4.255,4.220,4.299,nasdaq,keyword,released
+2026-12-07,2026-12-07 16:30:00,United States,USD,Standard,6-Month Bill Auction,4.390,4.370,,nasdaq,keyword,released
+2026-12-07,2026-12-07 18:00:00,United States,USD,Standard,3-Year Note Auction,4.819,4.627,,nasdaq,keyword,released
+2026-12-07,2026-12-07 20:00:00,United States,USD,Standard,Consumer Credit,6.15e+09,2.609e+10,1.42e+10,nasdaq,keyword,released
+2026-12-07,2026-12-07 21:45:00,New Zealand,NZD,Standard,Manufacturing Sales Volume,0.0,0.8,,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:00:00,South Korea,KRW,Moderate,Current Account,5.036e+10,6.146e+10,,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Household Spending,-1.4,-6.8,-2.1,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Household Spending,1.9,-2.8,0.5,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:30:00,Japan,JPY,Moderate,Overall wage income of employees,3.6,4.4,3.8,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:30:00,Japan,JPY,Standard,Overtime Pay,4.00,5.00,,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Moderate,Adjusted Current Account,1.18e+12,1.82e+12,2.32e+12,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Standard,Bank Lending,5.1,5.1,5.2,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Moderate,Current Account n.s.a.,1.903e+12,2.372e+12,2.762e+12,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP,-0.2,0.0,0.0,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Annualized,-0.8,1.4,-0.1,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Capital Expenditure,1.8,-0.3,1.6,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP External Demand,-0.7,0.8,-0.6,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Price Index,2.5,2.5,2.4,nasdaq,keyword,released
+2026-12-07,2026-12-07 23:50:00,Japan,JPY,Major,GDP Private Consumption,-0.2,-0.4,-0.3,nasdaq,keyword,released
+2026-12-08,2026-12-08,Japan,JPY,Standard,Economy Watchers Current Index,45.7,46.1,45.7,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:01:00,United Kingdom,GBP,Major,BRC Retail Sales Monitor,0.2,1.1,1.3,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Building Approvals,5.10,-0.80,7.40,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Building Approvals,-1.1,3.4,-1.1,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:30:00,Australia,AUD,Moderate,NAB Business Confidence,-19,-15,,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,NAB Business Survey,-11,-2,,nasdaq,keyword,released
+2026-12-08,2026-12-08 00:30:00,Australia,AUD,Standard,Private House Approvals,-2.5,-5.0,-2.5,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Standard,Exports,2.34e+07,2.87e+07,,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Standard,Exports,30.2,35.2,30.5,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Standard,Imports,3.43e+07,3.47e+07,,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Standard,Imports,41.8,41.6,40.0,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Moderate,Trade Balance,7.9103e+11,7.1278e+11,8.1e+11,nasdaq,keyword,released
+2026-12-08,2026-12-08 02:30:00,China,CNY,Moderate,Trade Balance (USD),1.1754e+11,1.0528e+11,1.204e+11,nasdaq,keyword,released
+2026-12-08,2026-12-08 03:30:00,Australia,AUD,Major,RBA Interest Rate Decision,4.85,4.85,4.85,nasdaq,keyword,released
+2026-12-08,2026-12-08 03:30:00,Australia,AUD,Standard,RBA Rate Statement,,,,nasdaq,keyword,released
+2026-12-08,2026-12-08 03:35:00,Japan,JPY,Standard,30-Year JGB Auction,3.931,3.847,,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:00:00,Germany,EUR,Moderate,German Industrial Production,-2.8,1.2,-0.1,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:00:00,Germany,EUR,Moderate,German Industrial Production,-2.29,1.10,,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:45:00,France,EUR,Moderate,French Current Account,-3.4e+09,-2.9e+09,,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:45:00,France,EUR,Standard,French Exports,5.64e+10,5.55e+10,,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:45:00,France,EUR,Standard,French Imports,6.41e+10,6.25e+10,,nasdaq,keyword,released
+2026-12-08,2026-12-08 07:45:00,France,EUR,Moderate,French Trade Balance,-7.7e+09,-7.1e+09,-6.4e+09,nasdaq,keyword,released
+2026-12-08,2026-12-08 10:00:00,United Kingdom,GBP,Standard,10-Year Treasury Gilt Auction,5.136,5.418,,nasdaq,keyword,released
+2026-12-08,2026-12-08 10:30:00,Germany,EUR,Standard,German 2-Year Schatz Auction,3.030,3.100,,nasdaq,keyword,released
+2026-12-08,2026-12-08 11:00:00,United States,USD,Standard,NFIB Small Business Optimism,95.2,97.8,98.0,nasdaq,keyword,released
+2026-12-08,2026-12-08 12:00:00,Brazil,BRL,Major,Retail Sales,1.7,1.7,1.8,nasdaq,keyword,released
+2026-12-08,2026-12-08 12:00:00,Brazil,BRL,Major,Retail Sales,0.1,0.1,0.1,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:14:00,United States,USD,Major,ADP Employment Change Weekly,16500,21000,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:15:00,United States,USD,Major,ADP Employment Change Weekly,9000,16500,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,Canada,CAD,Standard,Exports,7.739e+10,7.868e+10,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,Canada,CAD,Standard,Imports,7.285e+10,7.296e+10,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,Canada,CAD,Moderate,Trade Balance,4.55e+09,5.72e+09,4.9e+09,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Exports,3.314e+11,3.215e+11,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Imports,4.516e+11,4.266e+11,,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,United States,USD,Standard,Nonfarm Productivity,4.9,1.4,3.6,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,United States,USD,Moderate,Trade Balance,-1.203e+11,-1.045e+11,-1.193e+11,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:30:00,United States,USD,Moderate,Unit Labor Costs,-2.0,1.2,-0.7,nasdaq,keyword,released
+2026-12-08,2026-12-08 13:55:00,United States,USD,Standard,Redbook,9.6,13.0,,nasdaq,keyword,released
+2026-12-08,2026-12-08 16:30:00,United States,USD,Standard,Atlanta Fed GDPNow,1.6,3.1,3.1,nasdaq,keyword,released
+2026-12-08,2026-12-08 17:00:00,United States,USD,Standard,EIA Short-Term Energy Outlook,,,,nasdaq,keyword,released
+2026-12-08,2026-12-08 18:00:00,United States,USD,Standard,10-Year Note Auction,4.977,5.020,,nasdaq,keyword,released
+2026-12-08,2026-12-08 21:30:00,United States,USD,Standard,API Weekly Crude Oil Stock,2.231e+06,-1.191e+06,1.5e+06,nasdaq,keyword,released
+2026-12-08,2026-12-08 23:00:00,Japan,JPY,Moderate,Reuters Tankan Index,23,27,,nasdaq,keyword,released
+2026-12-08,2026-12-08 23:00:00,South Korea,KRW,Major,GDP,1.1,0.6,1.0,nasdaq,keyword,released
+2026-12-08,2026-12-08 23:00:00,South Korea,KRW,Major,GDP,3.5,3.7,3.4,nasdaq,keyword,released
+2026-12-08,2026-12-08 23:50:00,Japan,JPY,Standard,M2 Money Stock,1.5,1.7,1.7,nasdaq,keyword,released
+2026-12-08,2026-12-08 23:50:00,Japan,JPY,Standard,M3 Money Supply,2.3457e+12,2.343e+12,,nasdaq,keyword,released
+2026-12-09,2026-12-09 00:30:00,Australia,AUD,Standard,RBA Chart Pack Release,,,,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:00:00,Australia,AUD,Standard,RBA Rate Statement,,,,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:00:00,New Zealand,NZD,Major,RBNZ Interest Rate Decision,3.00,2.75,3.00,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:00:00,New Zealand,NZD,Major,RBNZ Monetary Policy Statement,,,,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:30:00,China,CNY,Major,CPI,0.6,0.7,0.6,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:30:00,China,CNY,Major,CPI,-0.2,0.0,-0.2,nasdaq,keyword,released
+2026-12-09,2026-12-09 01:30:00,China,CNY,Major,PPI,5.3,5.7,5.2,nasdaq,keyword,released
+2026-12-09,2026-12-09 02:00:00,New Zealand,NZD,Standard,RBNZ Press Conference,,,,nasdaq,keyword,released
+2026-12-09,2026-12-09 06:00:00,Japan,JPY,Standard,Machine Tool Orders,46.2,42.5,,nasdaq,keyword,released
+2026-12-09,2026-12-09 07:00:00,Germany,EUR,Standard,German Exports,-2.1,2.2,-0.1,nasdaq,keyword,released
+2026-12-09,2026-12-09 07:00:00,Germany,EUR,Standard,German Imports,0.4,4.3,-0.4,nasdaq,keyword,released
+2026-12-09,2026-12-09 07:00:00,Germany,EUR,Moderate,German Trade Balance,1.19e+10,1.54e+10,1.67e+10,nasdaq,keyword,released
 2026-12-09,2026-12-09 09:10:00,Euro Zone,EUR,Moderate,ECB President Lagarde Speaks,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 09:40:00,Spain,EUR,Standard,Spanish 3-Month Letras Auction,,2.652,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 11:00:00,South Africa,ZAR,Major,Retail Sales,,2.4,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 11:30:00,India,INR,Standard,M3 Money Supply,,16.2,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA 30-Year Mortgage Rate,,7.28,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA Mortgage Applications,,-3.6,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA Purchase Index,,155.0,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,Mortgage Market Index,,204.4,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,Mortgage Refinance Index,,468.5,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 10:00:00,Spain,EUR,Standard,Spanish 3-Month Letras Auction,2.723,2.652,,nasdaq,keyword,released
+2026-12-09,2026-12-09 10:00:00,United Kingdom,GBP,Moderate,BoE Breeden Speaks,,,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 11:00:00,South Africa,ZAR,Major,Retail Sales,2.1,2.5,,nasdaq,keyword,released
+2026-12-09,2026-12-09 11:30:00,India,INR,Standard,M3 Money Supply,16.4,16.2,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,Brazil,BRL,Standard,Auto Production,-9.8,-5.1,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,Brazil,BRL,Standard,Auto Sales,2.7,-5.6,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA 30-Year Mortgage Rate,7.35,7.28,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA Mortgage Applications,-0.8,-3.6,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,MBA Purchase Index,149.0,155.0,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,Mortgage Market Index,202.8,204.4,,nasdaq,keyword,released
+2026-12-09,2026-12-09 12:00:00,United States,USD,Standard,Mortgage Refinance Index,505.4,468.5,,nasdaq,keyword,released
 2026-12-09,2026-12-09 12:55:00,Euro Zone,EUR,Moderate,ECB's Lane Speaks,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 14:45:00,Canada,CAD,Major,BoC Interest Rate Decision,,2.50,2.75,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 14:45:00,Canada,CAD,Major,BoC Interest Rate Decision,2.75,2.50,2.75,nasdaq,keyword,released
 2026-12-09,2026-12-09 14:45:00,Canada,CAD,Standard,BoC Rate Statement,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:00:00,United States,USD,Moderate,Existing Home Sales,,3.75e+06,3.65e+06,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:00:00,United States,USD,Moderate,Existing Home Sales,,-5.5,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:00:00,United States,USD,Standard,Wholesale Inventories,,0.9,0.9,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:00:00,United States,USD,Standard,Wholesale Trade Sales,,2.8,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 15:00:00,United States,USD,Moderate,Existing Home Sales,3.49e+06,3.72e+06,3.65e+06,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:00:00,United States,USD,Moderate,Existing Home Sales,-6.2,-6.3,-2.7,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:00:00,United States,USD,Standard,Wholesale Inventories,1.0,0.7,0.9,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:00:00,United States,USD,Standard,Wholesale Trade Sales,1.1,2.8,0.8,nasdaq,keyword,released
 2026-12-09,2026-12-09 15:30:00,Canada,CAD,Standard,BOC Press Conference,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Crude Oil Imports,,-999000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Moderate,Crude Oil Inventories,,3.288e+06,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Moderate,Cushing Crude Oil Inventories,,-590000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Distillate Fuel Production,,308000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Refinery Crude Runs,,59000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Weekly Distillates Stocks,,1.193e+06,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Weekly Refinery Utilization Rates,,0.3,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Gasoline Inventories,,1.138e+06,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Gasoline Production,,-34000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Heating Oil Stockpiles,,212000,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:00:00,Brazil,BRL,Standard,Brazil Thomson Reuters IPSOS PCSI,,55.70,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:00:00,Canada,CAD,Standard,Thomson Reuters IPSOS PCSI,,47.22,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:00:00,Russia,RUB,Major,CPI,,1.0,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:00:00,Russia,RUB,Major,CPI,,6.9,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:00:00,United States,USD,Standard,Thomson Reuters IPSOS PCSI,,49.20,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 16:30:00,United States,USD,Standard,Atlanta Fed GDPNow,,,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Crude Oil Imports,920000,-999000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Moderate,Crude Oil Inventories,2.36e+06,3.288e+06,1.5e+06,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Moderate,Cushing Crude Oil Inventories,-530000,-590000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Distillate Fuel Production,-59000,308000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Refinery Crude Runs,37000,59000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Weekly Distillates Stocks,5.89e+06,1.193e+06,1.9e+06,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,EIA Weekly Refinery Utilization Rates,-0.1,0.3,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Gasoline Inventories,4.42e+06,1.138e+06,1.7e+06,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Gasoline Production,-286000,-34000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 15:30:00,United States,USD,Standard,Heating Oil Stockpiles,-938000,212000,,nasdaq,keyword,released
+2026-12-09,2026-12-09 16:00:00,Brazil,BRL,Standard,Brazil Thomson Reuters IPSOS PCSI,51.11,55.70,,nasdaq,keyword,released
+2026-12-09,2026-12-09 16:00:00,Canada,CAD,Standard,Thomson Reuters IPSOS PCSI,48.40,47.22,,nasdaq,keyword,released
+2026-12-09,2026-12-09 16:00:00,United States,USD,Standard,Atlanta Fed GDPNow,1.5,1.6,1.6,nasdaq,keyword,released
+2026-12-09,2026-12-09 16:00:00,United States,USD,Standard,Thomson Reuters IPSOS PCSI,47.89,49.20,,nasdaq,keyword,released
 2026-12-09,2026-12-09 17:00:00,Germany,EUR,Moderate,German Buba Mauderer Speaks,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 17:30:00,Brazil,BRL,Standard,Foreign Exchange Flows,,-1.445e+09,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 17:30:00,Brazil,BRL,Standard,Foreign Exchange Flows,1.771e+09,-1.445e+09,,nasdaq,keyword,released
 2026-12-09,2026-12-09 18:00:00,Euro Zone,EUR,Moderate,ECB's Elderson Speaks,,,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 18:00:00,Germany,EUR,Moderate,German Buba President Nagel Speaks,,,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,FOMC Economic Projections,,,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 19:00:00,United States,USD,Major,FOMC Statement,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Major,Fed Interest Rate Decision,,4.00,4.25,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 1st Yr,,4.1,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 2nd Yr,,3.9,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 3rd Yr,,3.6,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - Current,,4.1,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - Longer,,3.2,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 19:00:00,United States,USD,Major,Fed Interest Rate Decision,4.25,4.00,4.25,nasdaq,keyword,released
+2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 1st Yr,4.6,4.1,,nasdaq,keyword,released
+2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 2nd Yr,4.1,3.9,,nasdaq,keyword,released
+2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - 3rd Yr,3.6,3.6,,nasdaq,keyword,released
+2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - Current,4.1,4.1,4.1,nasdaq,keyword,released
+2026-12-09,2026-12-09 19:00:00,United States,USD,Standard,Interest Rate Projection - Longer,3.4,3.2,3.4,nasdaq,keyword,released
 2026-12-09,2026-12-09 19:30:00,United States,USD,Major,FOMC Press Conference,,,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 21:30:00,Brazil,BRL,Major,Interest Rate Decision,,13.75,,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 21:30:00,Brazil,BRL,Major,Interest Rate Decision,,13.75,13.75,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 21:45:00,New Zealand,NZD,Standard,External Migration & Visitors,,9.80,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 21:45:00,New Zealand,NZD,Standard,Permanent/Long-Term Migration,,2290,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 21:45:00,New Zealand,NZD,Standard,Visitor Arrivals,,2.6,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 23:50:00,Japan,JPY,Standard,BSI Large Manufacturing Conditions,,7.6,8.2,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 23:50:00,Japan,JPY,Standard,Foreign Bonds Buying,,-3.71e+10,,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 23:50:00,Japan,JPY,Standard,Foreign Investments in Japanese Stocks,,-4.684e+11,,nasdaq,keyword,scheduled
-2026-12-09,2026-12-09 23:50:00,Japan,JPY,Major,PPI,,7.1,7.2,nasdaq,keyword,scheduled
+2026-12-09,2026-12-09 23:50:00,Japan,JPY,Major,PPI,,7.1,7.1,nasdaq,keyword,scheduled
 2026-12-09,2026-12-09 23:50:00,Japan,JPY,Major,PPI,,0.7,0.4,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 00:00:00,Hong Kong,HKD,Major,Interest Rate Decision,,4.25,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 00:01:00,United Kingdom,GBP,Standard,RICS House Price Balance,,-36,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 03:35:00,Japan,JPY,Standard,5-Year JGB Auction,,2.186,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 07:00:00,Germany,EUR,Standard,German CPI,,2.8,2.6,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 07:00:00,Germany,EUR,Standard,German CPI,,-0.2,-0.5,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 07:00:00,Germany,EUR,Major,German HICP,,-0.1,-0.6,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 07:00:00,Germany,EUR,Major,German HICP,,2.8,2.7,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 07:00:00,Germany,EUR,Standard,German CPI,,2.6,2.6,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 07:00:00,Germany,EUR,Standard,German CPI,,-0.5,-0.5,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 07:00:00,Germany,EUR,Major,German HICP,,2.7,2.7,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 07:00:00,Germany,EUR,Major,German HICP,,-0.6,-0.6,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 08:30:00,Switzerland,CHF,Major,SNB Interest Rate Decision,,0.00,0.00,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 08:30:00,Switzerland,CHF,Standard,SNB Monetary Policy Assessment,,,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 09:00:00,Switzerland,CHF,Standard,SNB Press Conference,,,,nasdaq,keyword,scheduled
@@ -6648,33 +6649,34 @@ date,datetime_raw,country,ccy,impact,event,actual,previous,consensus,source,impa
 2026-12-10,2026-12-10 11:00:00,France,EUR,Standard,France Thomson Reuters IPSOS PCSI,,37.90,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,Germany,EUR,Standard,Germany Thomson Reuters IPSOS PCSI,,41.95,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,Italy,EUR,Standard,Italy Thomson Reuters IPSOS PCSI,,41.40,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 11:00:00,South Africa,ZAR,Standard,Manufacturing Production,,-3.5,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,South Africa,ZAR,Standard,Manufacturing Production,,0.0,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 11:00:00,South Africa,ZAR,Standard,Manufacturing Production,,-3.5,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,South Africa,ZAR,Standard,Thomson Reuters IPSOS PCSI,,51.73,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,Spain,EUR,Standard,Thomson Reuters IPSOS PCSI,,47.55,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 11:00:00,United Kingdom,GBP,Standard,Thomson Reuters IPSOS PCSI,,44.0,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 12:00:00,Brazil,BRL,Standard,Brazilian Service Sector Growth,,-0.1,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 12:00:00,Brazil,BRL,Standard,Brazilian Service Sector Growth,,-0.1,0.1,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:00:00,Russia,RUB,Standard,Central Bank reserves (USD),,6.781e+11,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 13:30:00,United States,USD,Major,CPI,,0.4,-0.1,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,CPI,,3.7,3.7,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 13:30:00,United States,USD,Major,"CPI Index, n.s.a.",,337.51,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 13:30:00,United States,USD,Major,CPI,,0.4,-0.1,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 13:30:00,United States,USD,Major,"CPI Index, n.s.a.",,337.51,335.89,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,"CPI Index, s.a",,337.48,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,"CPI, n.s.a",,0.17,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 13:30:00,United States,USD,Moderate,Continuing Jobless Claims,,1.73e+06,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 13:30:00,United States,USD,Moderate,Continuing Jobless Claims,,1.73e+06,1.72e+06,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,Core CPI,,0.3,0.2,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,Core CPI,,2.6,2.9,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Major,Core CPI Index,,339.90,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 13:30:00,United States,USD,Moderate,Initial Jobless Claims,,181000,193000,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 13:30:00,United States,USD,Moderate,Initial Jobless Claims,,181000,192000,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Moderate,Jobless Claims 4-Week Avg.,,194000,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 13:30:00,United States,USD,Standard,Real Earnings,,0.0,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 14:00:00,Euro Zone,EUR,Moderate,ECB's Elderson Speaks,,,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 15:30:00,United States,USD,Standard,Natural Gas Storage,,-2.4e+10,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 14:45:00,Canada,CAD,Major,BoC Interest Rate Decision,,2.50,2.75,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 15:30:00,United States,USD,Standard,Natural Gas Storage,,-2.4e+10,-2.7e+10,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 16:00:00,United States,USD,Standard,Cleveland CPI,,0.3,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 16:30:00,United States,USD,Standard,4-Week Bill Auction,,4.100,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 16:30:00,United States,USD,Standard,8-Week Bill Auction,,4.160,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 17:00:00,United States,USD,Standard,WASDE Report,,,,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 18:00:00,United States,USD,Standard,30-Year Bond Auction,,5.441,,nasdaq,keyword,scheduled
-2026-12-10,2026-12-10 19:00:00,United States,USD,Standard,Federal Budget Balance,,-4.04e+11,,nasdaq,keyword,scheduled
+2026-12-10,2026-12-10 19:00:00,United States,USD,Standard,Federal Budget Balance,,-4.04e+11,-2.647e+11,nasdaq,keyword,scheduled
 2026-12-10,2026-12-10 21:30:00,New Zealand,NZD,Moderate,Business NZ PMI,,54.9,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 02:00:00,Australia,AUD,Standard,Thomson Reuters IPSOS PCSI,,44.06,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 02:00:00,China,CNY,Standard,China Thomson Reuters IPSOS PCSI,,70.44,,nasdaq,keyword,scheduled
@@ -6699,23 +6701,27 @@ date,datetime_raw,country,ccy,impact,event,actual,previous,consensus,source,impa
 2026-12-11,2026-12-11 07:45:00,France,EUR,Standard,French CPI,,3.4,2.9,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 07:45:00,France,EUR,Standard,French CPI NSA,,-0.70,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 07:45:00,France,EUR,Standard,French CPI NSA,,2.90,,nasdaq,keyword,scheduled
-2026-12-11,2026-12-11 07:45:00,France,EUR,Major,French HICP,,0.4,-0.7,nasdaq,keyword,scheduled
-2026-12-11,2026-12-11 07:45:00,France,EUR,Major,French HICP,,3.7,3.2,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 07:45:00,France,EUR,Major,French HICP,,-0.7,-0.7,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 07:45:00,France,EUR,Major,French HICP,,3.2,3.2,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 08:00:00,China,CNY,Standard,Chinese Total Social Financing,,1.15e+12,1.9e+12,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 08:00:00,China,CNY,Standard,M2 Money Stock,,7.1,7.1,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 08:00:00,China,CNY,Standard,New Loans,,-1e+11,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 08:00:00,China,CNY,Standard,Outstanding Loan Growth,,4.7,4.6,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 09:00:00,Italy,EUR,Moderate,Italian Industrial Production,,1.2,-0.3,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 09:00:00,Italy,EUR,Moderate,Italian Industrial Production,,-0.1,,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 09:00:00,New Zealand,NZD,Standard,Budget Balance,,-9.31e+09,,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 09:00:00,New Zealand,NZD,Standard,Economic Forecast,,-1.506e+10,,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 09:00:00,New Zealand,NZD,Standard,Net Debt Forecast,,42.40,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 09:00:00,United States,USD,Standard,IEA Monthly Report,,,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 09:30:00,United Kingdom,GBP,Standard,Inflation Expectations,,3.2,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 10:00:00,Euro Zone,EUR,Standard,ECOFIN Meetings,,,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 10:00:00,Italy,EUR,Major,Italian Quarterly Unemployment Rate,,5.6,5.6,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 11:30:00,India,INR,Standard,Bank Loan Growth,,19.3,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 11:30:00,India,INR,Standard,Deposit Growth,,16.4,,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 11:30:00,India,INR,Standard,"FX Reserves, USD",,6.9939e+11,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 12:00:00,Brazil,BRL,Standard,Brazilian IPCA Inflation Index SA,,0.12,,nasdaq,keyword,scheduled
-2026-12-11,2026-12-11 12:00:00,Brazil,BRL,Major,CPI,,0.14,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 12:00:00,Brazil,BRL,Major,CPI,,4.63,,nasdaq,keyword,scheduled
+2026-12-11,2026-12-11 12:00:00,Brazil,BRL,Major,CPI,,0.14,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 12:00:00,Brazil,BRL,Standard,IBC-Br Economic Activity,,-0.20,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 12:00:00,United Kingdom,GBP,Standard,NIESR Monthly GDP Tracker,,0.6,,nasdaq,keyword,scheduled
 2026-12-11,2026-12-11 13:00:00,Germany,EUR,Moderate,German Current Account Balance n.s.a,,1.87e+10,,nasdaq,keyword,scheduled
@@ -6762,4 +6768,184 @@ date,datetime_raw,country,ccy,impact,event,actual,previous,consensus,source,impa
 2026-12-13,2026-12-13 23:50:00,Japan,JPY,Moderate,Tankan Small Non-Manufacturers Diffusion Index,,10,,nasdaq,keyword,scheduled
 2026-12-13,2026-12-13 23:50:00,Japan,JPY,Moderate,Tankan Small Non-Manufacturing Index,,15,,nasdaq,keyword,scheduled
 2026-12-14,2026-12-14 04:30:00,Japan,JPY,Standard,Capacity Utilization,,1.6,,nasdaq,keyword,scheduled
-2026-12-14,2026-12-14 04:30:00,Japan,JPY,Moderate,Industrial Production,,-1.6,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 04:30:00,Japan,JPY,Moderate,Industrial Production,,2.0,-1.6,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 06:30:00,India,INR,Standard,WPI Food,,8.26,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 06:30:00,India,INR,Standard,WPI Fuel,,32.84,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 06:30:00,India,INR,Standard,WPI Inflation,,12.29,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 06:30:00,India,INR,Standard,WPI Manufacturing Inflation,,9.54,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 08:00:00,Switzerland,CHF,Standard,SECO Consumer Climate,,-43,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 08:30:00,Hong Kong,HKD,Moderate,Industrial Production,,2.30,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 08:30:00,Hong Kong,HKD,Major,PPI,,13.10,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 10:00:00,United States,USD,Standard,OPEC Monthly Report,,,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 10:30:00,India,INR,Major,CPI,,6.09,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 11:25:00,Brazil,BRL,Standard,BCB Focus Market Readout,,,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Major,CPI,,0.2,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Major,CPI,,3.1,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Standard,Capacity Utilization Rate,,81.5,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Standard,Common CPI,,2.5,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Major,Core CPI,,0.4,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Major,Core CPI,,2.0,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Standard,Manufacturing Sales,,0.0,2.3,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Standard,Median CPI,,2.0,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 13:30:00,Canada,CAD,Standard,Trimmed CPI,,1.8,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 14:00:00,France,EUR,Standard,French 12-Month BTF Auction,,3.270,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 14:00:00,France,EUR,Standard,French 3-Month BTF Auction,,2.930,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 14:00:00,France,EUR,Standard,French 6-Month BTF Auction,,3.088,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 16:30:00,United States,USD,Standard,3-Month Bill Auction,,4.255,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 16:30:00,United States,USD,Standard,6-Month Bill Auction,,4.390,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 21:00:00,South Korea,KRW,Standard,Export Price Index,,36.7,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 21:00:00,South Korea,KRW,Standard,Import Price Index,,13.5,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 21:45:00,New Zealand,NZD,Moderate,Current Account,,-1.458e+10,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 21:45:00,New Zealand,NZD,Moderate,Current Account % of GDP,,-3.20,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 22:02:00,United Kingdom,GBP,Standard,Rightmove House Price Index,,-0.2,,nasdaq,keyword,scheduled
+2026-12-14,2026-12-14 23:30:00,Australia,AUD,Moderate,Westpac Consumer Sentiment,,-2.7,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 00:00:00,South Korea,KRW,Standard,Exports,,93.9,100.2,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 00:00:00,South Korea,KRW,Standard,Imports,,36.0,42.4,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 00:00:00,South Korea,KRW,Moderate,Trade Balance,,4.265e+10,4.861e+10,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 01:30:00,China,CNY,Standard,House Prices,,-2.4,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Moderate,Chinese Industrial Production YTD,,5.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Major,Chinese Retail Sales YTD,,1.04,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Major,Chinese Unemployment Rate,,5.1,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Standard,Fixed Asset Investment,,-8.1,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Moderate,Industrial Production,,4.8,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 02:00:00,China,CNY,Major,Retail Sales,,0.4,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 03:00:00,South Korea,KRW,Standard,M2 Money supply,,7.00,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 03:00:00,South Korea,KRW,Standard,M3 Money Supply,,6.3938e+12,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,Germany,EUR,Standard,German WPI,,0.4,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,Germany,EUR,Standard,German WPI,,8.8,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,United Kingdom,GBP,Standard,Average Earnings Index +Bonus,,3.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,United Kingdom,GBP,Standard,Average Earnings ex Bonus,,3.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,United Kingdom,GBP,Moderate,Claimant Count Change,,33200,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,United Kingdom,GBP,Major,Employment Change 3M/3M,,156000,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:00:00,United Kingdom,GBP,Major,Unemployment Rate,,4.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 07:30:00,Switzerland,CHF,Major,PPI,,0.9,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,South Africa,ZAR,Major,CPI,,5.2,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,South Africa,ZAR,Major,CPI,,0.7,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,South Africa,ZAR,Major,Core CPI,,0.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,South Africa,ZAR,Major,Core CPI,,4.2,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,Spain,EUR,Major,Core CPI,,3.1,2.6,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,Spain,EUR,Standard,Spanish CPI,,0.6,-0.6,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,Spain,EUR,Standard,Spanish CPI,,4.9,4.1,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,Spain,EUR,Major,Spanish HICP,,0.5,-0.7,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 08:00:00,Spain,EUR,Major,Spanish HICP,,4.9,4.1,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 09:00:00,India,INR,Standard,Exports (USD),,4.947e+10,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 09:00:00,India,INR,Standard,Imports (USD),,8.935e+10,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 09:00:00,India,INR,Moderate,Trade Balance,,-3.988e+10,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 10:00:00,Euro Zone,EUR,Moderate,Industrial Production,,0.2,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 10:00:00,Euro Zone,EUR,Moderate,Industrial Production,,-1.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 10:00:00,Euro Zone,EUR,Moderate,ZEW Economic Sentiment,,26.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 10:00:00,Germany,EUR,Moderate,German ZEW Current Conditions,,-33.2,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 10:00:00,Germany,EUR,Moderate,German ZEW Economic Sentiment,,35.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 11:00:00,Brazil,BRL,Moderate,BCB Copom Meeting Minutes,,,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 11:00:00,Brazil,BRL,Standard,IGP-10 Inflation Index,,0.8,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 11:00:00,Euro Zone,EUR,Standard,Reserve Assets Total,,1.76249e+12,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 12:00:00,New Zealand,NZD,Standard,GlobalDairyTrade Price Index,,-3.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 12:00:00,New Zealand,NZD,Standard,Milk Auctions,,4020.0,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:00:00,South Africa,ZAR,Major,Interest Rate Decision,,7.25,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:00:00,South Africa,ZAR,Standard,Prime Rate,,10.75,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:15:00,Canada,CAD,Moderate,Housing Starts,,244600,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,Canada,CAD,Standard,Wholesale Sales,,0.7,-1.8,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,Core PPI,,0.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,Core PPI,,5.0,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Moderate,NY Empire State Manufacturing Index,,7.80,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,PPI,,6.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,PPI,,0.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,PPI ex. Food/Energy/Transport,,4.9,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:30:00,United States,USD,Major,PPI ex. Food/Energy/Transport,,0.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 13:55:00,United States,USD,Standard,Redbook,,9.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 16:00:00,Russia,RUB,Major,GDP Monthly,,0.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:00:00,United States,USD,Standard,Overall Net Capital Flow,,2.61e+11,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:00:00,United States,USD,Standard,TIC Net Long-Term Transactions,,1.553e+11,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:00:00,United States,USD,Standard,TIC Net Long-Term Transactions including Swaps,,1.553e+11,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:00:00,United States,USD,Standard,"US Foreign Buying, T-bonds",,8.08e+10,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:30:00,United States,USD,Standard,API Weekly Crude Oil Stock,,2.231e+06,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 21:45:00,New Zealand,NZD,Moderate,Current Account,,-1.67e+09,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 22:00:00,Australia,AUD,Moderate,S&P Global Manufacturing & Services PMI,,46.30,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 22:00:00,Australia,AUD,Moderate,S&P Global Manufacturing PMI,,49.1,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 22:00:00,Australia,AUD,Moderate,S&P Global Services PMI,,46.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:00:00,South Korea,KRW,Major,Unemployment Rate,,2.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:50:00,Japan,JPY,Standard,Core Machinery Orders,,-0.3,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:50:00,Japan,JPY,Standard,Core Machinery Orders,,13.4,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:50:00,Japan,JPY,Standard,Exports,,20.5,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:50:00,Japan,JPY,Standard,Imports,,21.6,,nasdaq,keyword,scheduled
+2026-12-15,2026-12-15 23:50:00,Japan,JPY,Moderate,Trade Balance,,-4.765e+11,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16,India,INR,Moderate,HSBC India Manufacturing PMI,,55.7,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16,India,INR,Moderate,HSBC India Services PMI,,56.0,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16,India,INR,Moderate,HSBC Manufacturing & Services PMI,,56.60,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16,South Africa,ZAR,Standard,South Africa - Day of Reconciliation,,,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 00:00:00,Australia,AUD,Standard,MI Leading Index,,-0.0,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 00:30:00,Japan,JPY,Moderate,Manufacturing & Services PMI,,51.70,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 00:30:00,Japan,JPY,Moderate,S&P Global Manufacturing PMI,,53.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 00:30:00,Japan,JPY,Moderate,S&P Global Services PMI,,50.9,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 02:00:00,New Zealand,NZD,Standard,RBNZ Offshore Holdings,,55.30,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 04:30:00,Japan,JPY,Standard,Tertiary Industry Activity Index,,3.50,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,CPI,,0.5,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,CPI,,3.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,"CPI, n.s.a",,144.90,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,Core CPI,,2.8,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,Core CPI,,0.3,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,Core PPI Output,,0.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,Core PPI Output,,2.9,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Standard,Core RPI,,0.5,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Standard,Core RPI,,4.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,PPI Input,,2.2,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,PPI Input,,10.8,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,PPI Output,,0.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Major,PPI Output,,5.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Standard,RPI,,4.2,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 07:00:00,United Kingdom,GBP,Standard,RPI,,0.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:00:00,Switzerland,CHF,Standard,SECO Economic Forecasts,,,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:15:00,France,EUR,Moderate,HCOB France Composite PMI,,47.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:15:00,France,EUR,Moderate,HCOB France Manufacturing PMI,,47.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:15:00,France,EUR,Moderate,HCOB France Services PMI,,47.7,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:30:00,Germany,EUR,Moderate,HCOB Germany Composite PMI,,55.9,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:30:00,Germany,EUR,Moderate,HCOB Germany Manufacturing PMI,,55.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 08:30:00,Germany,EUR,Moderate,HCOB Germany Services PMI,,55.1,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Euro Zone,EUR,Moderate,HCOB Eurozone Composite PMI,,51.9,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Euro Zone,EUR,Moderate,HCOB Eurozone Manufacturing PMI,,53.0,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Euro Zone,EUR,Moderate,HCOB Eurozone Services PMI,,51.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Italy,EUR,Standard,Italian CPI,,5.5,5.5,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Italy,EUR,Standard,Italian CPI,,1.0,-0.3,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Italy,EUR,Standard,Italian CPI Ex Tobacco,,5.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Italy,EUR,Major,Italian HICP,,1.2,-0.3,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:00:00,Italy,EUR,Major,Italian HICP,,5.6,5.6,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:30:00,United Kingdom,GBP,Moderate,S&P Global Composite PMI,,53.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:30:00,United Kingdom,GBP,Moderate,S&P Global Manufacturing PMI,,53.0,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 09:30:00,United Kingdom,GBP,Moderate,S&P Global Services PMI,,53.3,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 10:00:00,Euro Zone,EUR,Moderate,Trade Balance,,-1.03e+10,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 10:00:00,Italy,EUR,Moderate,Italian Trade Balance,,2.083e+09,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 10:00:00,Italy,EUR,Moderate,Italian Trade Balance EU,,-7.8e+08,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 13:30:00,United States,USD,Major,Core Retail Sales,,0.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 13:30:00,United States,USD,Standard,Retail Control,,0.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 13:30:00,United States,USD,Major,Retail Sales,,0.2,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 13:30:00,United States,USD,Major,Retail Sales,,6.82,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 13:30:00,United States,USD,Major,Retail Sales Ex Gas/Autos,,0.5,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:00:00,Switzerland,CHF,Standard,SNB Quarterly Bulletin,,,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:15:00,United States,USD,Standard,Capacity Utilization Rate,,76.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:15:00,United States,USD,Moderate,Industrial Production,,-0.4,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:15:00,United States,USD,Moderate,Industrial Production,,2.15,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:15:00,United States,USD,Standard,Manufacturing Production,,0.3,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:45:00,United States,USD,Moderate,S&P Global Composite PMI,,53.7,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:45:00,United States,USD,Moderate,S&P Global Manufacturing PMI,,53.8,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 14:45:00,United States,USD,Moderate,S&P Global Services PMI,,53.8,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 15:00:00,United States,USD,Standard,Business Inventories,,0.5,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 15:00:00,United States,USD,Standard,NAHB Housing Market Index,,25,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 15:00:00,United States,USD,Standard,Retail Inventories Ex Auto,,0.5,0.6,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 16:00:00,Russia,RUB,Major,CPI,,1.0,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 16:00:00,Russia,RUB,Major,CPI,,6.9,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 16:00:00,Russia,RUB,Major,PPI,,8.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 16:00:00,Russia,RUB,Major,PPI,,2.5,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 16:30:00,United States,USD,Standard,Atlanta Fed GDPNow,,,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 21:45:00,New Zealand,NZD,Major,GDP,,0.2,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 21:45:00,New Zealand,NZD,Major,GDP,,2.6,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 21:45:00,New Zealand,NZD,Major,GDP Annual Average,,1.7,,nasdaq,keyword,scheduled
+2026-12-16,2026-12-16 21:45:00,New Zealand,NZD,Major,GDP Expenditure,,0.4,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:00:00,Australia,AUD,Standard,MI Inflation Expectations,,5.3,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Australia,AUD,Major,Employment Change,,-43500,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Australia,AUD,Major,Full Employment Change,,-2900,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Australia,AUD,Standard,Participation Rate,,66.6,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Australia,AUD,Standard,Reserve Assets Total,,1.174e+11,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Australia,AUD,Major,Unemployment Rate,,4.9,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Singapore,SGD,Standard,Non-Oil Exports,,14.20,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Singapore,SGD,Standard,Non-Oil Exports,,79.80,,nasdaq,keyword,scheduled
+2026-12-17,2026-12-17 00:30:00,Singapore,SGD,Moderate,Trade Balance,,1.9325e+10,,nasdaq,keyword,scheduled
