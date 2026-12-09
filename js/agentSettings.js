@@ -39,6 +39,11 @@ export const TOGGLES = {
     text: 'When the library is given to the researchers, one small DeepSeek call picks the papers from a scanned list (at most 2 calls a round, 400 ever). Off: the free rule-based top 6 is used instead. Does nothing while the library switch above is off.',
     default: true, env: null, spends: true, agent: 'library-librarian',
   },
+  askWeb: {
+    label: 'Let Ask the desk search the web',
+    text: 'Gives Ask the desk (and Ask Helix) a web search tool for what the platform does not hold: one Anthropic call with the web search tool, at most 3 searches, cited by site. Web searches are billed by Anthropic on top of tokens (about 1 cent a search). Off: it answers from the platform\'s own data only.',
+    default: false, env: 'ASK_WEB', spends: true, agent: 'desk-ask',
+  },
 };
 export const TOGGLE_IDS = Object.keys(TOGGLES);
 

@@ -33,7 +33,7 @@ import worker, { COT_KV } from './_worker.js';
 import { rankIC, blockBootstrapIC, spearman } from './js/statsCore.js';
 import { PROVIDERS as AI_PROVIDERS, buildRequest as aiBuildRequest, authHeaders as aiAuthHeaders,
          readResponse as aiReadResponse, resolveTask as aiResolveTask, configFromEnv as aiConfigFromEnv,
-         costOf as aiCostOf, TASK_CLASS as AI_TASKS, retryCap as aiRetryCap } from './js/modelRouter.js';
+         costOf as aiCostOf, TASK_CLASS as AI_TASKS, retryCap as aiRetryCap, CACHE_MARK as AI_CACHE_MARK } from './js/modelRouter.js';
 import { cotFactorSeries, qualifies, COT_FACTOR_UNIVERSE, COT_DATASETS, COT_WINDOW_WEEKS, MIN_WEEKS_QUALIFY } from './js/cotFactorCore.js';
 import { refreshAllPairs } from './levels.js';
 import { fitHMM } from './hmm.js';
@@ -3835,7 +3835,7 @@ var _egressFlush = null;   // set once egressPersist has loaded; called by the S
 var _deskSnapFlush = null;   // the time machine's unwritten points (set once its service exists); flushed by the SIGTERM handler so a redeploy does not drop the hour in memory
 // `images` ([{ mediaType, data: base64 }]): pictures sent with the prompt, on a provider that reads them (anthropic). A
 // task routed to one that cannot (DeepSeek, Kimi) is refused here with a clear error, never sent (modelRouter refuses too).
-async function callModel({ task = 'misc', system = '', standing = '', prompt = '', maxTokens = 4000, temperature = null, timeoutMs = 300_000, images = [], label = null } = {}) {
+async function callModel({ task = 'misc', system = '', standing = '', prompt = '', maxTokens = 4000, temperature = null, timeoutMs = 300_000, images = [], label = null, serverTools = null } = {}) {
   if (Date.now() - _aiOverride.at > 60_000) await _loadAiOverride();   // the owner's routing from the AI models page, never older than a minute
   const cfg = _aiConfig();
   const r = aiResolveTask(task, cfg);
@@ -3858,7 +3858,7 @@ async function callModel({ task = 'misc', system = '', standing = '', prompt = '
   const req = aiBuildRequest({
     provider: r.provider, model: r.model, system, standing, prompt,
     maxTokens, maxOutput: r.maxOutput, cache: cfg.cache, temperature,
-    effort: r.provider === 'anthropic' ? r.effort : null, images,
+    effort: r.provider === 'anthropic' ? r.effort : null, images, serverTools,
   });
   const started = Date.now();
   // A provider that never answers must not hold the single brief slot forever (every retry gets a 409 until it ends), so the call is bounded.
@@ -3880,7 +3880,7 @@ async function callModel({ task = 'misc', system = '', standing = '', prompt = '
     _recordModelCall({ task, label, provider: r.provider, model: r.model, ok: false, httpStatus: httpRes.status, ms: Date.now() - started });
     throw e;
   }
-  const out = aiReadResponse(r.provider, await httpRes.json());
+  const out = aiReadResponse(r.provider, await httpRes.json(), { joinText: !!serverTools?.length });
   _recordModelCall({
     task, label, provider: r.provider, model: r.model, ok: true, usage: out.usage,
     truncated: out.truncated, clamped: req.clamped, ms: Date.now() - started,
@@ -9410,38 +9410,89 @@ function _srPersist() {
 function _srUpdate(fn) { _srMem = fn(_srStore()); _srPersist(); return _srMem; }
 const _srHttpError = (status, message) => Object.assign(new Error(message), { status });
 
-// POST /api/desk-ask {q}: the Desk Terminal's "Ask the desk" (Phase 17, §9r). One model call over today's book, the
-// analysts' reports, the last evening reviews and the Evidence Book. Answers from those only and says when they do
-// not answer the question. One at a time, at most 60 a day.
-let _askBusy = false, _askDay = { date: null, n: 0 };
-app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
+// POST /api/desk-ask {q}: the Desk Terminal's "Ask the desk" and Helix's ASK (typed or spoken). From 2026-12-08 (owner: "can it answer anything I
+// ask with the data in the repo and the web?") an AGENT (js/deskAskAgent.js): the base context is today's book, the analysts' headlines, the book's
+// risk and the last evening reviews; then the model calls tools, a few rounds at most, and answers with what it used. Tools read the CORE (its
+// datasets' own store functions, so the numbers are the desk's), live OANDA candles, the news wire, one analyst's full report, the Evidence
+// Book, the research register, and the web when the askWeb switch is on (Bot Config > Agents; env ASK_WEB). Description only, never advice.
+// One question at a time, at most 60 a day; web at most 40 calls a day (Anthropic bills each search on top of tokens).
+let _askBusy = false, _askDay = { date: null, n: 0, web: 0 };
+const _ASK_WEB_CAP = 40;
+const _askCoreStores = () => ({
+  'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'curve': _coreCurveStore, 'ccy-strength': _coreCcysStore, 'fundamental-core': _coreFundStore,
+  'surprise-z': _coreSzStore, 'cot': _coreCotStore, 'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'oi': _coreOiStore,
+  'vol-forecast': _coreVfStore, 'swing-bias': _coreSwingStore, 'swing-book': _coreSwingBookStore, 'macro-regime': _coreMacroRegimeStore,
+  'catalysts': _coreCatalystsStore, 'day-bias': () => _coreDayBiasStore(), 'macro-outlook': _coreMacroOutlookStore, 'day-card': () => _coreDayCardStore(),
+  'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore,
+  'event-calendar': _coreEventCalendarStore, 'session-refs': _coreSessionRefsStore,
+});
+// One question through the agent, shared by the Desk Terminal / Helix route (owner cookie) and the phone route (bearer token). `who` picks a
+// specialist (js/deskAskAgent.js SPECIALISTS), else it is read from the question ("ask rates ..."). Returns { status, body }.
+async function _deskAskRun(q0, who0) {
+  const A = await import('./js/deskAskAgent.js');
+  const { who, q } = A.pickSpecialist(String(q0 ?? '').trim().slice(0, 800), who0);
+  if (q.length < 3) return { status: 400, body: { ok: false, error: 'ask a question' } };
+  if (!_aiAnyKey()) return { status: 503, body: { ok: false, error: 'no model key on the server' } };
+  const today = _dpLondonDate(Date.now());
+  if (_askDay.date !== today) _askDay = { date: today, n: 0, web: 0 };
+  if (_askDay.n >= 60) return { status: 429, body: { ok: false, error: 'the daily limit of 60 questions is reached' } };
+  if (_askBusy) return { status: 409, body: { ok: false, error: 'the desk is answering another question; try again in a moment' } };
+  _askBusy = true; _askDay.n++;
   try {
-    const q = String(req.body?.q ?? '').trim().slice(0, 800);
-    if (q.length < 3) return res.status(400).json({ ok: false, error: 'ask a question' });
-    if (!_aiAnyKey()) return res.status(503).json({ ok: false, error: 'no model key on the server' });
-    const today = _dpLondonDate(Date.now());
-    if (_askDay.date !== today) _askDay = { date: today, n: 0 };
-    if (_askDay.n >= 60) return res.status(429).json({ ok: false, error: 'the daily limit of 60 questions is reached' });
-    if (_askBusy) return res.status(409).json({ ok: false, error: 'the desk is answering another question; try again in a moment' });
-    _askBusy = true; _askDay.n++;
-    try {
-      const run = await _drLoad(today), idx = (await _dsLoadIndex().catch(() => [])).slice(-3);
-      const refl = await Promise.all(idx.map(async r => { const x = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return x ? { date: r.date, score: r.S, review: JSON.parse(x) } : null; }));
-      const { DESK_EVIDENCE, evidenceBrief } = await import('./js/deskEvidence.js');
-      const book = run?.head?.ok ? { date: run.date, writtenAt: run.finishedAt, headline: run.head.book.headline, global: run.head.book.global, currencies: run.head.book.currencies, risks: run.head.book.risks,
-        cards: Object.fromEntries(Object.entries(run.head.book.instruments).map(([n, c]) => [n, { rating: c.rating, conviction: c.conviction, size: c.size, why: c.why, plan: c.plan, levels: c.levels ? { open: c.levels.open, up: c.levels.up, down: c.levels.down } : null }])) } : null;
-      const analysts = run ? Object.fromEntries(Object.entries(run.analysts ?? {}).filter(([, a]) => a.ok).map(([id, a]) => [id, { headline: a.report.headline, points: (a.report.points ?? []).map(p => ({ claim: p.claim, evidence: p.evidence, impact: p.impact })) }])) : {};
-      const riskCtx = await _bkrAskContext(q);   // §9ak: the book's factor exposure, VaR, scenarios, and any scenario the question names
-      const system = `You are the desk's analyst on call, answering the owner's question in the Desk Terminal. Use only the material below: today's book, the book's factor risk and scenarios, the analysts' reports, the last evening reviews and the Evidence Book. For a what-if question, quote the scenario engine's numbers (card-σ and %) and say they are a linear map through historical betas. If it does not answer the question, say so plainly and say what data would. Never invent a number. An Evidence Book entry marked null or underpowered was tested and found no reliable edge: never present it as working. This is context, not a trade instruction. Be direct and short: at most 200 words.
-Reply with JSON only: { "answer": "plain text", "sources": ["analyst ids, card names or ledger tags you used"] }`;
-      const prompt = `Question: ${q}\n\n## Today's book (${today})\n${book ? JSON.stringify(book) : '(no book today)'}\n\n## The book's factor risk and scenarios (js/factorRisk.js, js/scenarioEngine.js)\n${riskCtx}\n\n## Analysts' reports\n${JSON.stringify(analysts)}\n\n## Last evening reviews\n${JSON.stringify(refl.filter(Boolean))}\n\n## Evidence Book\n${evidenceBrief(DESK_EVIDENCE)}`;
-      const r = await callModel({ task: 'desk-analyst', system, prompt, maxTokens: 2_000 });
-      const j = _parseModelJson(r.text ?? _antText(r), 'desk:ask');
-      const answer = typeof j?.answer === 'string' ? j.answer.slice(0, 4000) : null;
-      if (!answer) return res.status(502).json({ ok: false, error: 'the model did not return an answer' });
-      res.json({ ok: true, answer, sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], model: r.model ?? null, bookDate: book?.date ?? null });
-    } finally { _askBusy = false; }
-  } catch (e) { _askBusy = false; res.status(500).json({ ok: false, error: e.message }); }
+    const sp = A.SPECIALISTS[who];
+    const run = await _drLoad(today), idx = (await _dsLoadIndex().catch(() => [])).slice(-3);
+    const refl = await Promise.all(idx.map(async r => { const x = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return x ? { date: r.date, score: r.S, review: JSON.parse(x) } : null; }));
+    const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+    const book = run?.head?.ok ? { date: run.date, writtenAt: run.finishedAt, headline: run.head.book.headline, global: run.head.book.global, currencies: run.head.book.currencies, risks: run.head.book.risks,
+      cards: Object.fromEntries(Object.entries(run.head.book.instruments).map(([n, c]) => [n, { rating: c.rating, conviction: c.conviction, why: c.why }])) } : null;
+    const okAnalysts = (run ? Object.entries(run.analysts ?? {}).filter(([, a]) => a.ok) : []).filter(([id]) => !sp.analysts || sp.analysts.includes(id));
+    const headlines = Object.fromEntries(okAnalysts.map(([id, a]) => [id, a.report.headline]));
+    const riskCtx = await _bkrAskContext(q).catch(() => '(unavailable)');
+    const base = `## Today's book (${today})\n${book ? JSON.stringify(book) : '(no book today)'}\n\n## Analysts' headlines (desk_report gives one analyst's full report)\n${JSON.stringify(headlines)}\n\n## The book's factor risk and scenarios\n${riskCtx}\n\n## Last evening reviews\n${A.asText(refl.filter(Boolean), 6000)}`;
+    const stores = Object.fromEntries(Object.entries(_askCoreStores()).filter(([k]) => !sp.datasets || sp.datasets.includes(k)));
+    let registerMd = null;
+    const tools = {
+      core: async ({ dataset, path: p } = {}) => { const f = stores[String(dataset)]; if (!f) throw new Error(`"${dataset}" is not a dataset ${sp.name} reads; yours: ${Object.keys(stores).join(', ')}`); return A.coreView(await f(), p); },
+      prices: async ({ instrument, granularity = 'D', count = 30 } = {}) => {
+        const raw = String(instrument ?? '').trim(), oanda = /^[A-Z0-9]+_[A-Z0-9]+$/.test(raw) ? raw : OANDA_INSTRUMENT_MAP[raw.toLowerCase().replace(/[^a-z0-9]/g, '')];
+        if (!oanda) throw new Error(`unknown instrument "${raw}" (try EURUSD, GOLD, NQ, SPX500, or an OANDA name like EUR_USD)`);
+        const g = ['M5', 'M15', 'H1', 'H4', 'D', 'W'].includes(granularity) ? granularity : 'D', n = Math.max(2, Math.min(200, Number(count) || 30));
+        return A.summariseBars(await fetchIntradayOnce(oanda, g, { count: n, incomplete: true }), { instrument: oanda, granularity: g });
+      },
+      news: async ({ hours = 24, query = '' } = {}) => A.pickHeadlines((await _nwLoad()).wire, { hours, query, nowMs: Date.now() }),
+      desk_report: async ({ analyst } = {}) => { const a = okAnalysts.find(([id]) => id === String(analyst))?.[1]; if (!a) throw new Error(`no report from "${analyst}" for ${sp.name} today; yours: ${okAnalysts.map(([id]) => id).join(', ') || 'none'}`); return { headline: a.report.headline, points: (a.report.points ?? []).map(p => ({ claim: p.claim, evidence: p.evidence, impact: p.impact })) }; },
+      evidence: async ({ query } = {}) => A.searchEvidence(DESK_EVIDENCE, query),
+      register: async ({ query } = {}) => { registerMd ??= await fs.promises.readFile(path.join(__dirname, 'plans', 'RESEARCH_REGISTER.md'), 'utf8').catch(() => ''); return A.searchRegister(registerMd, query); },
+    };
+    if (await readToggle('askWeb')) tools.web = async ({ query } = {}) => {
+      const qq = String(query ?? '').trim().slice(0, 300); if (qq.length < 3) throw new Error('empty query');
+      if (_askDay.web >= _ASK_WEB_CAP) throw new Error(`the daily limit of ${_ASK_WEB_CAP} web calls is reached`);
+      _askDay.web++;
+      const r = await callModel({ task: 'desk-ask-web', maxTokens: 1500, label: 'desk-ask:web', timeoutMs: 60_000,
+        serverTools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3 }],
+        system: 'Search the web for the query and report what you find as short factual points, each with its source site and date. Facts only, no advice. If the search finds nothing reliable, say so.',
+        prompt: `Query: ${qq}` });
+      return { summary: String(r.text ?? '').slice(0, 3000), searches: r.webSearches ?? null };
+    };
+    const out = await A.runAskAgent({ q, base, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
+    if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
+    return { status: 200, body: { ok: true, answer: out.answer, speech: A.forSpeech(out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps: out.steps.map(A.stepLabel), rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web } };
+  } finally { _askBusy = false; }
+}
+app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
+  try { const r = await _deskAskRun(req.body?.q, req.body?.who); res.status(r.status).json(r.body); }
+  catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
+});
+// POST /api/helix/phone-ask (owner 2026-12-09: talk to Helix in the car). The same agent for a phone shortcut (Siri / Google Assistant): dictated
+// text in ({ "q": "..." } as JSON, or the raw text as text/plain), the answer out as PLAIN TEXT ready to speak (?format=json for the full body).
+// Bearer token HELIX_PHONE_TOKEN (24+ characters); unset = every request refused (fails closed). Shares the 60-a-day cap. Setup: docs/HELIX_PHONE.md.
+app.post('/api/helix/phone-ask', express.json({ limit: '16kb' }), express.text({ limit: '16kb', type: 'text/*' }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const json = req.query.format === 'json';
+  const send = (status, body) => (json ? res.status(status).json(body) : res.status(status).type('text/plain').send(body.ok ? body.speech : `Sorry. ${body.error ?? 'Helix could not answer.'}`));
+  if (!_ROE.tokenOk(req.get('authorization'), process.env.HELIX_PHONE_TOKEN)) return send(401, { ok: false, error: 'the phone token is missing, wrong, or not set on the server' });
+  try { const q = typeof req.body === 'string' ? req.body : req.body?.q; const r = await _deskAskRun(q, req.body?.who); send(r.status, r.body); }
+  catch (e) { send(e.status && e.status < 600 ? e.status : 500, { ok: false, error: e.message }); }
 });
 // POST /api/desk-asset-analyse { inst, force, audience }: ONE market analysed on demand (the Analyse button on the Desk Terminal's
 // asset cards and Pair tab; js/assetAnalysis.js). Runs on DeepSeek (task 'desk-asset', about a cent a press), against

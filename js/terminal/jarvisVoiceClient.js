@@ -78,15 +78,16 @@ function kokoroEngine(win) {
     } catch (e) { broken = true; state.err = String(e?.message ?? e); }
     return worker;
   };
-  const voice = () => lsGet().kvoice || 'bm_george';
+  // a SPECIALIST's line (Ask: "Helix, ask Rates ...") speaks in that specialist's voice: win.__jarvisKvoiceFor = { text, voice } holds for that exact line only
+  const voice = (t = null) => { const o = win.__jarvisKvoiceFor; return (t != null && o?.voice && sayName(o.text).trim() === t ? o.voice : null) || lsGet().kvoice || 'bm_george'; };
   return {
     name: 'kokoro',
     warm() { ensure()?.postMessage({ warm: true }); },
     fetch(text) {
       const t = sayName(text).trim(); if (!t || broken) return Promise.resolve(null);
-      const k = `${voice()}|${t}`; if (clips.has(k)) return clips.get(k);
+      const v = voice(t), k = `${v}|${t}`; if (clips.has(k)) return clips.get(k);
       const w = ensure(); if (!w) return Promise.resolve(null);
-      const id = ++seq, p = new Promise(res => { pending.set(id, res); w.postMessage({ id, text: t, voice: voice() }); }).then(u => { if (!u) clips.del(k); return u; });
+      const id = ++seq, p = new Promise(res => { pending.set(id, res); w.postMessage({ id, text: t, voice: v }); }).then(u => { if (!u) clips.del(k); return u; });
       clips.set(k, p); return p;
     },
     info: () => ({ ...state, voice: voice(), broken }),
