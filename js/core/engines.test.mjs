@@ -16,4 +16,10 @@ assert.equal(engineQuality('tot-board', { ...p, warning: 'rebuild failed' }, now
 assert.equal(engineQuality('tot-board', { ...p, fetchedAt: '2026-12-04T12:00:00Z' }, now).status, 'fail');   // dated in the future
 assert.equal(engineQuality('tot-board', { ok: true }, now).status, 'fail');   // empty
 assert.equal(asOfOf({ at: 1764756000000 }), new Date(1764756000000).toISOString());
+{ // holds: market-live with no markets fails inside an open FX week, passes at the weekend and when filled (2026-12-09)
+  const wed = Date.parse('2026-12-09T12:00:00Z'), sat = Date.parse('2026-12-12T12:00:00Z'), ml = { ok: true, date: '2026-12-09', at: wed, markets: {}, ccy: [] };
+  assert.equal(engineQuality('market-live', ml, wed, { schedule: false }).status, 'fail');
+  assert.equal(engineQuality('market-live', ml, sat, { schedule: false }).status, 'pass');
+  assert.equal(engineQuality('market-live', { ...ml, markets: { EUR_USD: {} } }, wed, { schedule: false }).status, 'pass');
+}
 console.log('core engines: ok');

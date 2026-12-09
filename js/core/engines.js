@@ -108,7 +108,16 @@ export const QUALITY = [
   { id: 'future', what: 'its time stamp is not after now', fail: 'dated in the future' },
   { id: 'schedule', what: 'its newest input is as recent as the engine’s cadence allows', warn: '2-30 cadences behind', fail: 'over 30 (discontinued)' },
   { id: 'empty', what: 'it holds something', fail: 'an empty answer' },
+  { id: 'holds', what: 'the part its readers use is filled (engines listed in HOLDS)', fail: 'that part is empty when it should not be' },
 ];
+
+// 2026-12-09: an engine can answer with fields and still hold nothing its readers use (the live layer answered with markets: {} and passed 'empty').
+// key -> (payload, now) => null when the rule does not apply now, else { ok, why }. Reported like every wrapped rule, never withheld.
+const _fxWeekOpen = now => { const d = new Date(now), w = d.getUTCDay(), h = d.getUTCHours();   // Mon 00:00 to Fri 20:00 UTC: inside the FX week at any DST
+  return w >= 1 && w <= 4 || (w === 5 && h < 20); };
+export const HOLDS = {
+  'market-live': (p, now) => _fxWeekOpen(now) ? { ok: Object.keys(p?.markets ?? {}).length > 0, why: 'no markets in the live layer during an open FX week' } : null,
+};
 
 // build times only: a session date can name tomorrow (the vol forecast is for the next session), which read as a future-dated fault (2026-12-03)
 const STAMPS = ['asOf', 'fetchedAt', 'builtAt', 'computed_at', 'computedAt', 'generated_at', 'generatedAt', 'updatedAt', 'at'];
@@ -130,6 +139,7 @@ export function engineQuality(key, p, now = Date.now(), { schedule = true } = {}
     asOf ? Q.notFuture('future', asOf, now) : null,
     asOf && schedule ? Q.onSchedule('schedule', { last: asOf, cadenceDays: (e?.cadenceH ?? 24) / 24, market: e?.market ?? true, label: e?.name ?? key }, now) : null,
     Q.rule('empty', !empty, 'fail', 'the engine answered with nothing'),
+    ((h) => h ? Q.rule('holds', h.ok, 'fail', h.why) : null)(!empty && HOLDS[key] ? HOLDS[key](p, now) : null),
   ]);
 }
 
