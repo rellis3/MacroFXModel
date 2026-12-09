@@ -122,3 +122,22 @@ For H1 (and the same for H2, on P_sel's new markets only):
   - OANDA M1 mid, with VWAP weighted by OANDA tick volume;
   - CFD widths;
   - OANDA spread costs.
+
+## Amendments
+
+**A1 (2026-12-09, before any new-market outcome was computed).** Two faults were found while extending the widths.
+- **IV leak.** `gold-rolling-mae-window/widths.py` patches the ladder module's `iv_series` in place, so when
+  `extend_widths.py` builds several symbols in one process, each symbol after the first is built with the previous
+  symbol's implied vol.
+  - US2000 was built with VXD instead of RVX: median 27% off.
+  - Fix: `extend_widths.py` (and `line-system-cfd-scan/widths_c.py`) now restore `iv_series` after each build. US2000
+    was rebuilt alone, and its old rows now match the August file exactly.
+  - Already-banked builds were checked against their own index and are clean: GC = GVZ, NQ = VXN, ES = VIX, YM = VXD,
+    all exact. 6E's `iv` column holds a leaked series, but 6E's line calc doesn't use IV (no IV regressor; N7_ALL drops
+    `iv`), so its widths and `line-edge-gold-vs-eur` stand.
+- **FDAX has no lines on the futures track.** The calc's common sample is 0 sessions, and the original August
+  `F_DE30.parquet` is empty too. One input needs bars FDAX doesn't trade. **DE30 is dropped from this futures scan**
+  and moves to the CFD study. The scan has 12 markets: 3 seen, 9 new. BH runs over 12.
+- Old rows of the other new builds differ from the pre-NT8-fix August files by a median 0.2–0.8%. That is data
+  refreshes: the GC NT8 fix, and VIX.csv was refreshed on 2026-12-07. The new builds are the current standard, the same as
+  `line-edge-gold-vs-eur`.

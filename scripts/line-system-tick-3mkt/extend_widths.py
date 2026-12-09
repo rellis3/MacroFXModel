@@ -41,7 +41,11 @@ def main(sym):
         return G
 
     W.load_gold = load_gold
-    s, ok, msg = W.build(sym)
+    real_iv, real_cboe = L.iv_series, L.cboe
+    try:
+        s, ok, msg = W.build(sym)
+    finally:   # widths.build patches L.iv_series in place: restore it, or the next symbol in this process
+        L.iv_series, L.cboe = real_iv, real_cboe   # is built with this one's IV (found 2026-12-09: US2000 got VXD)
     print(f"{sym}: {'OK' if ok else 'FAILED'} {msg}", flush=True)
     if not ok:
         return
