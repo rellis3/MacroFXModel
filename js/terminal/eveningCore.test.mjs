@@ -1,7 +1,7 @@
 // node --test js/terminal/eveningCore.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { windowMove, reactionOf, reviewScript, reviewFigure, releasedGroups, tomorrowScript, isEvening, reactKey } from './eveningCore.js';
+import { windowMove, reactionOf, reviewScript, reviewFigure, releasedGroups, tomorrowScript, isEvening, reactKey, reviewPick } from './eveningCore.js';
 import { mergeDay } from './dayAheadCore.js';
 import { shockTodayScript } from './shockwaveCore.js';
 import { dayMoveScript, pickMarket, DAY_MOVE_KEYS } from './jarvisSessionCore.js';
@@ -148,4 +148,11 @@ test('the evening review against the release family\'s own history and its surpr
   const day = { events: [{ rank: 3, actual: '120K', forecast: '180K', ms, hm: '13:30', ccy: 'USD', short: 'US jobs', event: 'Jobs', country: 'US' }] };
   const t = reviewScript(day, { [g.key]: { movePct: 0.4, usualPct: 0.1, ratio: 4 } }, ms + 7200e3, 3, { [g.key]: f });
   assert.match(t, /about 4 times the usual for that time of day\. Against its own last 24 releases/);
+});
+
+test('the release review reads the most important release first, so a trimmed line keeps the Fed (9 Dec 2026)', () => {
+  const at = hm => Date.parse(`2026-12-09T${hm}:00Z`), ev = (hm, ccy, name) => ({ ms: at(hm), hm, ccy, rank: 3, name, short: name, actual: '1%', forecast: '1%' });
+  const day = { events: [ev('01:00', 'NZD', 'Official Cash Rate'), ev('14:45', 'CAD', 'Overnight Rate'), ev('19:00', 'USD', 'Federal Funds Rate')] };
+  const { pick } = reviewPick(day, {}, at('22:00'));
+  assert.deepEqual(pick.map(g => g.ccy), ['USD', 'CAD', 'NZD']);
 });

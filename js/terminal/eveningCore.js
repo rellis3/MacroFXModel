@@ -103,9 +103,13 @@ export function releasedGroups(day, now) {
  * what the currency did in the half hour after. react = { [reactKey]: reactionOf(...) }. null when nothing printed today.
  */
 /** The release groups reviewScript reads out (the biggest reactions and ranks, at most max, in clock order). */
+// Read MOST IMPORTANT FIRST, not in clock order (9 Dec 2026: on a Fed day the quick cut trims this line to its first sentences, so the 01:00 RBNZ was read and the
+// 19:00 Fed was cut). A rate decision of the big four currencies counts most, then any rate decision, then the reaction against usual and the rank.
+const REVIEW_DECISION = /federal funds|fomc|rate decision|interest rate|cash rate|policy rate|bank rate|overnight rate|refinancing|deposit facility/i, REVIEW_MAJOR = new Set(['USD', 'EUR', 'GBP', 'JPY']);
 export function reviewPick(day, react = {}, now, max = 3) {
-  const groups = releasedGroups(day, now), score = g => (react[g.key]?.ratio ?? 0) + g.rank * 0.5;
-  return { groups, pick: [...groups].sort((a, b) => score(b) - score(a)).slice(0, max).sort((a, b) => a.ms - b.ms) };
+  const groups = releasedGroups(day, now), dec = g => g.ev.some(e => REVIEW_DECISION.test(e.name ?? '') && !/statement|press|minutes|projections|summary|votes/i.test(e.name ?? ''));
+  const score = g => (dec(g) ? (REVIEW_MAJOR.has(g.ccy) ? 4 : 2) : 0) + Math.min(react[g.key]?.ratio ?? 0, 6) * 0.5 + g.rank * 0.5;
+  return { groups, pick: [...groups].sort((a, b) => score(b) - score(a) || b.ms - a.ms).slice(0, max) };
 }
 /**
  * HELIX MEMORY: the checkable claims in reviewScript's words (helixScoreCore.js): each printed number against its forecast (release_vs_expected) and the half-hour reaction
