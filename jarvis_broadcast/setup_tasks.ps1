@@ -24,7 +24,11 @@ function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool
   $path = Join-Path $here $Bat
   if (-not (Test-Path $path)) { throw "missing $path" }
   if ($WhatIf) { Write-Host "would register: $Name -> $path $Arg  ($What)"; return }
-  $action = if ($Arg) { New-ScheduledTaskAction -Execute $path -Argument $Arg -WorkingDirectory $here } else { New-ScheduledTaskAction -Execute $path -WorkingDirectory $here }
+  # The frequent checks run with no console window (owner, 2026-12-10: a command box kept popping up): wscript + run_hidden.vbs waits for the
+  # batch, so the exit code and "do not start a new instance" still work. The recording tasks keep the plain launch.
+  $hidden = @('run_special_check.bat', 'run_upload_retry.bat') -contains $Bat
+  $action = if ($hidden) { New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('//B //Nologo "' + (Join-Path $here 'run_hidden.vbs') + '" "' + $path + '"') -WorkingDirectory $here }
+            elseif ($Arg) { New-ScheduledTaskAction -Execute $path -Argument $Arg -WorkingDirectory $here } else { New-ScheduledTaskAction -Execute $path -WorkingDirectory $here }
   $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit $Limit -MultipleInstances IgnoreNew
   $set.WakeToRun = $Wake
   $set.StartWhenAvailable = $CatchUp

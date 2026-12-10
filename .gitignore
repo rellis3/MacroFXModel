@@ -842,3 +842,6 @@ analysis/output/pa-bias-portfolio/fred/
 analysis/output/pa-bias-model/features.parquet
 analysis/output/pa-bias-model/daily_features_raw.parquet
 analysis/output/pa-bias-model/preds.parquet
+
+# IBKR futures-options capture logs (laptop only)
+scripts/ibkr-fop-capture/logs/

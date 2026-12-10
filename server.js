@@ -29993,6 +29993,37 @@ app.get('/api/cboe-intraday', async (req, res) => {
     res.json({ ok: true, sym, date, fields: _CBOE_INTRA_FIELDS, snapshots: snaps.map(x => ({ t: x.t, spot: x.spot, n: x.rows.length })), steps, ...(req.query.rows === '1' ? { rows: snaps } : {}) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// GET /api/fop-intraday                          -> stored days and snapshot counts per market (GC, NQ, ES)
+// GET /api/fop-intraday?sym=GC&date=YYYY-MM-DD   -> that day's snapshots and the volume traded between each pair, per strike
+// The real CME futures options, from IB Gateway's delayed feed on the laptop (scripts/ibkr-fop-capture, every 15 min, 07:00-21:30 London
+// weekdays, only while the laptop and Gateway are on). Same row layout as the Cboe log, so the same diff applies. Where trading happened, not who.
+const _FOP_INTRA_R2 = 'fop_intraday/';
+const _FOP_INTRA_KEY_RE = /^fop_intraday\/([A-Z]+)\/(\d{4}-\d{2}-\d{2})\/(\d{6})\.json$/;
+app.get('/api/fop-intraday', async (req, res) => {
+  try {
+    const sym = String(req.query.sym || '').toUpperCase(), date = String(req.query.date || '');
+    const keys = _r2Ok() ? (await _r2ListKeys(_FOP_INTRA_R2)).filter(k => _FOP_INTRA_KEY_RE.test(k)).sort() : [];
+    if (!sym || !date) {
+      const by = {};
+      for (const k of keys) { const m = k.match(_FOP_INTRA_KEY_RE); (by[m[1]] ||= {})[m[2]] = ((by[m[1]] || {})[m[2]] || 0) + 1; }
+      return res.json({ ok: true, store: _r2Ok() ? 'r2' : 'none', src: 'ibkr-delayed', symbols: ['GC', 'NQ', 'ES'], snapshotsPerDay: by });
+    }
+    const zlib = await import('node:zlib');
+    const mine = keys.filter(k => k.startsWith(`${_FOP_INTRA_R2}${sym}/${date}/`));
+    if (!mine.length) return res.status(404).json({ ok: false, error: `no futures-options log for ${sym} ${date}` });
+    const snaps = [];
+    for (const k of mine) {
+      const rec = await _r2GetJSON(k);
+      if (rec?.rows) snaps.push({ t: rec.t, spot: rec.spot, und: rec.und, rows: JSON.parse(zlib.gunzipSync(Buffer.from(rec.rows, 'base64')).toString()) });
+    }
+    const steps = [];
+    for (let i = 1; i < snaps.length; i++) {
+      const list = _cboeVolumeBetween(snaps[i - 1], snaps[i]);
+      steps.push({ from: snaps[i - 1].t, to: snaps[i].t, spot: snaps[i].spot, contracts: list.length, vol: list.reduce((a, x) => a + x.dVol, 0), flow: _cboeFlowByStrike(list, snaps[i].spot) });
+    }
+    res.json({ ok: true, sym, date, src: 'ibkr-delayed', fields: _CBOE_INTRA_FIELDS, snapshots: snaps.map(x => ({ t: x.t, spot: x.spot, n: x.rows.length })), steps, ...(req.query.rows === '1' ? { rows: snaps } : {}) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/cboe-intraday/capture', async (req, res) => {
   try { res.json({ ok: true, result: await _cboeIntradayTick({ force: true }) }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }

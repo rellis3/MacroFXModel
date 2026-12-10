@@ -218,6 +218,7 @@ export const CATALOGUE = {
   "/api/fiscal/events": 1,
   "/api/fleet-portfolio": 4,
   "/api/flow-chain": 1,
+  "/api/fop-intraday": 1,
   "/api/fomc-backfill/scores": 0,
   "/api/fomc-backfill/status": 0,
   "/api/fomc/calendar": 1,
