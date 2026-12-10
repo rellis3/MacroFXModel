@@ -63,7 +63,7 @@ t('expandFeeds: swing-map and TDE only for the instruments those routes serve, i
 });
 
 t('every fixed feed path is a route server.js actually serves (catches a typo before it becomes a permanent gap)', () => {
-  const src = ['server.js', 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
+  const src = ['server.js', 'js/dailyReadRoutes.js', 'js/surfaceLabRoutes.js', 'js/eventOddsRoutes.js'].map(p => fs.readFileSync(path.join(root, p), 'utf8')).join('\n');
   const banks = /app\.get\(`\/api\/\$\{key\}\/latest`/.test(src);
   for (const f of DESK_FEEDS) {
     const p = f.path.replace(/\?.*$/, '');

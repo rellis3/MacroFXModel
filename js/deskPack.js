@@ -144,6 +144,13 @@ export function fedPathWithCore(j, core) {
   const zq = zqFromCore(coreBanksOf(core)?.USD);
   return { ...j, zq, core: coreNote(core, 'zq is the Fed path from the core central-bank pricing store (fed funds futures, per FOMC meeting); windows are the Atlanta Fed tracker') };
 }
+/** /api/event-odds trimmed for the desk: per mapped release its phase and the odds' headline numbers (no ladders), liquid flag kept. */
+export function eventOddsForDesk(d) {
+  if (!d || !Array.isArray(d.events)) return d;
+  const keep = o => (o ? { kind: o.kind, liquid: o.liquid, volume: o.volume, middle: o.middle, range80: o.range80, consensus: o.consensus, pAboveConsensus: o.pAboveConsensus, actual: o.actual, tail: o.tail,
+    favourite: o.favourite ? { key: o.favourite.key, p: o.favourite.p } : undefined, delivered: o.delivered ? { key: o.delivered.key, p: o.delivered.p } : undefined } : null);
+  return { asOf: d.asOf, note: d.note, events: d.events.filter(e => e.found !== false && e.odds).map(e => ({ country: e.country, event: e.event, ms: e.ms, phase: e.phase, odds: keep(e.odds), say: e.say?.post || e.say?.pre || null })) };
+}
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
 
 export const DESK_FEEDS = [
@@ -189,6 +196,8 @@ export const DESK_FEEDS = [
   F('events_news', 'desk-news?pack=1', 1 * D),   // agent 21: the last 18 h of tier-1/2 headlines, tagged and read (context, never a signal)
   F('events_news', 'release-reactions?pack=1', 14 * D),   // build list 2: how surprises actually moved markets against history (priced in / over / under), by family and regime; history, not a forecast
   F('events_news', 'earnings-ahead', 4 * D, { keep: 'first' }),
+  // what the prediction markets (Kalshi) price for this week's prints and decisions: the middle and 80% range before, the odds of the print after (2026-12-10); context, never a lean
+  F('events_news', 'event-odds', 1 * D, { keep: 'first', trim: eventOddsForDesk }),
   F('events_news', 'fiscal/events', 30 * D, { keep: 'first' }),
   // ── currency ────────────────────────────────────────────────────────────────
   F('rates_cb', 'rates', 4 * D),
