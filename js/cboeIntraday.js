@@ -13,7 +13,7 @@
  */
 
 export const INTRADAY_FIELDS = ['option', 'bid', 'ask', 'volume', 'open_interest', 'iv', 'gamma', 'last_px', 'last_ms'];
-export const INTRADAY_SYMS = ['_SPX', '_NDX', 'SPY', 'QQQ'];
+export const INTRADAY_SYMS = ['_SPX', '_NDX', 'SPY', 'QQQ', 'GLD', 'SLV', 'FXE', 'IWM'];   // GLD/SLV/FXE/IWM added 2026-12-10: gold, silver, EUR/USD and Russell proxies (owner: intraday flow for free)
 const DAY_MS = 864e5;
 const OCC = /^([A-Z]+)(\d{2})(\d{2})(\d{2})([CP])(\d{8})$/;
 
