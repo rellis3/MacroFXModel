@@ -286,7 +286,8 @@ export function againstHistory(rows, rel, { markets = HEADLINE_MARKETS, minN = 8
     const m = rel.M?.[k]?.m30; if (!fin(m) || Math.abs(m) < 1e-9) continue;
     const hist = past.map(r => ({ t: r.t, v: r.M?.[k]?.m30 })).filter(x => fin(x.v));
     if (hist.length < minN) continue;
-    const med = median(hist.map(x => Math.abs(x.v))); if (!fin(med) || med <= 0) continue;
+    const typ = typical30(rows, rel.family, k, t0); const med = typ?.med;     // the panel's "typical first 30 min" (this release included), so the screen and the voice give one number
+    if (!fin(med) || med <= 0) continue;
     const bigger = hist.filter(x => Math.abs(x.v) > Math.abs(m)).sort((a, b) => Date.parse(b.t) - Date.parse(a.t));
     per.push({ mkt: k, m30: m, med, ratio: Math.abs(m) / med, rank: bigger.length + 1, n: hist.length, lastBigger: bigger[0]?.t ?? null, unit: marketUnit(k) });
   }

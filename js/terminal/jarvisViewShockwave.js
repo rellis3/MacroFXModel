@@ -315,8 +315,8 @@ function overlay(ctx, g, api, H, camera, O) {
       const s = `${extra}${cp ? mon(r.t) : day(r.t)} ${nativeText(m30, unitW, true)}${size != null ? ` · ${xU(size)}` : ''}`;
       add(P([xOf(30), (Number.isFinite(y) ? y : 0) * HU, -rec.d * DEPTH]), s, r.id === S.sel ? C.tx : (m30 ?? 0) >= 0 ? C.up : C.dn, prio, `${r.id === S.sel ? '600 ' : ''}11px ${F}`, `rel:${r.id}`);
     };
-    if (S.sel) { const r = M.rel.find(x => x.id === S.sel); if (r) lab(r, 100); }
-    if (M.newest) lab(M.newest, 80, 'newest ');
+    if (S.sel) { const r = M.rel.find(x => x.id === S.sel); if (r) lab(r, 100, M.newest?.id === S.sel ? 'newest ' : ''); }
+    if (M.newest && M.newest.id !== S.sel) lab(M.newest, 80, 'newest ');      // one label when the selected release is the newest (the special's own)
     M.big.slice(0, cp ? 2 : 3).forEach((b, i) => { if (b.id !== S.sel && b.id !== M.newest?.id) lab(M.rel.find(r => r.id === b.id), 70 - i); });
     if (O.sweepM != null && !H.calm) add(P([xOf(O.sweepM), BASE, -DEPTH - 0.4]), `+${O.sweepM}m`, C.tx, 10, `11px ${F}`, null, false);
   } else if (M.fan) {

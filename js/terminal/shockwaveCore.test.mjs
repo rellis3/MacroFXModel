@@ -140,7 +140,7 @@ t('the up / down count carries its 95% interval, and today\'s VIX band gives the
   t('againstHistory: rank and ratio against earlier releases only', () => {
     const h = againstHistory(R2, today, { markets: ['nq', 'gold'] });
     const nq = h.per.find(p => p.mkt === 'nq');
-    assert.equal(nq.n, 10); assert.equal(nq.rank, 3, '0.26 and 0.28 are bigger than 0.25'); assert.ok(Math.abs(nq.med - 0.19) < 1e-9);
+    assert.equal(nq.n, 10); assert.equal(nq.rank, 3, '0.26 and 0.28 are bigger than 0.25'); assert.ok(Math.abs(nq.med - 0.2) < 1e-9, 'the panel median, this release included');
     assert.equal(h.lead.mkt, 'gold', 'gold 0.2 against a usual 0.1 is the most unusual');
     assert.match(againstHistoryScript(h), /^Against history: gold moved 0\.20 percent in the first half hour, about twice its usual 0\.10 percent\. That is the biggest first half hour for gold after any of the 11 US CPI releases in our record\.$/);
     assert.match(againstHistoryScript({ family: 'FOMC', lead: { ...nq, rank: 2 } }), /Only one of the last 10 Fed decisions moved it further, the most recent in/);
