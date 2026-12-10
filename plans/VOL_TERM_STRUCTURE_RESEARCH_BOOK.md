@@ -3059,3 +3059,13 @@ forward. The profile starts empty on the server and fills a few sessions per tic
 **Forward test.** `be1_forward.py live` reads the server's logs (no data chain) and writes forward/be1_tally_live.json:
 engine vs old control log-loss lift and calibration by fifth; read once each market has >= 500 touches with outcomes
 (roughly 2-3 months). Not in this build: the 2-hour checkpoint engine (it needs C.OG's gap ported to the server).
+
+**Live chart page (owner 2026-12-10, same day: "show the analysis along with a candle chart ... track each touch").**
+`vol-line-live.html`: 1/5-min candles of the session (any stored session by date), the day's lines drawn (Open, Close+/-
+flat; Proj H/L stepping with the day's low/high), every touch marked with its odds and coloured by outcome. A touch shows
+the usual next-hour move (1 sd: day sigma x that hour's share of the day, price units), the big-hour bar (sqrt 1.5 x),
+and what the hour did (realised movement, high / low / end vs the touch bar's close), drawn on the chart for the hour after
+the touch. "Right or wrong" is scored honestly for a probability: was the engine's number nearer the outcome than the
+benchmark's (forecast + clock alone); the scorecard (GET /api/vol-line-engine?summary=1) adds up live touches only:
+log-loss lift, nearer share, and said-vs-happened by odds band. Touches whose odds came after the touch (profile warming,
+restart) are kept, starred, and never scored.

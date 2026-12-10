@@ -39970,7 +39970,7 @@ const _qla = _mountQlikeAlerts(app, { kv, weekOpen: _fxWeekOpen, muted: () => !t
 svcInterval('qlikeAlerts', () => _qla.tick('poll'), 60_000);
 // ── Live vol line engine (owner 2026-12-10): the frozen research engine BE1 at every touch of the QLIKE CFD lines (GOLD, EURUSD, GBPUSD, NQ):
 // the chance of a big move in the next hour, size only. Logic js/volLineEngine.js (parity test vs the research), I/O js/volLineEngineRoutes.js.
-const _vle = _mountVolLineEngine(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON, weekOpen: _fxWeekOpen, getForecast: () => forecastState.latest,
+const _vle = _mountVolLineEngine(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON, r2List: _r2ListKeys, weekOpen: _fxWeekOpen, getForecast: () => forecastState.latest,
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('volLineEngine', () => _vle.tick('poll'), 60_000);
 // ══ end of speeches, surprises and desk alerts ══════════════════════════════════════════════════════════════════════════

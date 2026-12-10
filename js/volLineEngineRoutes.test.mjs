@@ -2,7 +2,7 @@
 // 252, touches are logged once with their odds, outcomes fill in later, the route serves today and stored sessions.
 //   node js/volLineEngineRoutes.test.mjs
 import assert from 'node:assert/strict';
-import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS } from './volLineEngineRoutes.js';
+import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS, scoreRows } from './volLineEngineRoutes.js';
 import { londonMidnightMs } from './qlikeLevelAlerts.js';
 
 assert.deepEqual(weekdaysBefore('2026-12-07', 3), ['2026-12-02', '2026-12-03', '2026-12-04'], 'weekdays before a Monday');
@@ -37,7 +37,7 @@ const lv = { hl_p50: 0.8, hl_p75: 1.0, hl_p90: 1.3, cup_p50: 0.35, cup_p75: 0.6,
 const board = { ok: true, session: '2026-12-10', levels: Object.fromEntries(VLE_MARKETS.map(s => [s, lv])) };
 const routes = {};
 const app = { get: (p, h) => { routes[p] = h; } };
-const api = mountVolLineEngine(app, { r2Get, r2Put, now: () => clock, getBoard: async () => board, candles,
+const api = mountVolLineEngine(app, { r2Get, r2Put, r2List: async p => [...store.keys()].filter(k => k.startsWith(p)), now: () => clock, getBoard: async () => board, candles,
   getForecast: () => ({ session_date: '2026-12-10', instruments: Object.fromEntries(VLE_MARKETS.map(s => [s, { ladder: { sigma_daily_pct: 0.7 } }])) }),
   getEvents: async () => [{ country: 'US', impact: 'high', event: 'CPI m/m', ms: mid + 13.5 * 3600e3 }], log: { warn: () => {} } });
 
@@ -67,4 +67,18 @@ assert.equal(res.body.ok, true); assert.ok(res.body.markets.GOLD.rows.length > 0
 assert.equal(res.body.markets.GOLD.rows[0].f, undefined, 'today view leaves the features out');
 await routes['/api/vol-line-engine']({ query: { date: '2026-12-10' } }, res);
 assert.ok(res.body.rows.length > 0);
+// chart data and the scorecard
+await routes['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, res);
+assert.ok(res.body.bars.length > 800 && res.body.bars[0].length === 5, 'today\'s bars for the chart');
+assert.ok(res.body.day?.widths?.hl_p50 > 0 && res.body.rows.length > 0, 'the day\'s lines and touches with the bars');
+const withHour = res.body.rows.find(x => x.y >= 0);
+assert.ok(withHour.hour.usual > 0 && withHour.hour.real >= 0 && withHour.hour.bigAt > withHour.hour.usual, 'expected and actual next-hour move');
+await routes['/api/vol-line-engine']({ query: { bars: 'XXX' } }, res);
+assert.equal(res.body.ok, false);
+await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
+assert.deepEqual(res.body.sessions, ['2026-12-10']);
+assert.ok(res.body.markets.GOLD.late > 0, 'touches before the profile was ready are late, never scored');
+const sc = scoreRows([{ market: 'GOLD', p: 0.8, p_old: 0.3, y: 1 }, { market: 'GOLD', p: 0.2, p_old: 0.3, y: 0 }, { market: 'GOLD', p: 0.9, p_old: 0.3, y: 1, late: true }, { market: 'GOLD', p: 0.5, p_old: 0.3, y: -1 }]);
+assert.equal(sc.markets.GOLD.n, 2); assert.equal(sc.markets.GOLD.late, 1); assert.equal(sc.markets.GOLD.pending, 1); assert.equal(sc.markets.GOLD.nearerPct, 100);
+assert.ok(sc.markets.GOLD.liftPct > 0);
 console.log(`volLineEngineRoutes: profile 252, ${L2.rows.length} touches logged, ${L2.rows.filter(x => x.y >= 0).length} with outcomes`);

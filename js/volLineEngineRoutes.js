@@ -25,10 +25,13 @@ import { readFileSync } from 'node:fs';
 export const VLE_MARKETS = ['GOLD', 'EURUSD', 'GBPUSD', 'NQ'];
 const PARAMS = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8')).instruments;
 const PFX = 'vol-line-engine';
+const LATE_MS = 3 * 60e3, SUM_TTL = 10 * 60e3, BARS_CACHE = 6;
 const BOARD_TTL = 30 * 60e3, CAL_TTL = 30 * 60e3, BUILD_PER_TICK = 6, KEEP = VLE.PROF_N;
 export const VLE_NOTE = 'Chance that the next hour after a line touch is a big one (realised variance at least 1.5 x what this clock usually carries). Size only, never direction. Frozen research engine BE1 (book section 39), fitted to 2026-12-01; the benchmark is the same model with only the forecast, the range so far and the clock.';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const r6 = v => (fin(v) ? Math.round(v * 1e6) / 1e6 : null);
+const p8 = v => (fin(v) ? +v.toPrecision(8) : null);
+const hourOf = h => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, p8(v)])) : null);
 const isoOanda = ms => new Date(ms).toISOString().replace(/\.\d{3}Z$/, '.000000000Z');
 
 /** A London date's weekday sessions before `date` (newest last), skipping weekends: `n` of them. */
@@ -69,13 +72,34 @@ export function toGrid(bars, midnightMs) {
   return g;
 }
 
+/** Scorecard of logged touches: per market and all, live rows with an outcome. Engine vs forecast + clock alone (log-loss lift,
+ *  share of touches where the engine's odds sat nearer the outcome), and by odds band: forecast vs what happened. */
+export function scoreRows(rows, sessions = []) {
+  const ll = (p, y) => -(y * Math.log(Math.min(Math.max(p, 1e-6), 1 - 1e-6)) + (1 - y) * Math.log(Math.min(Math.max(1 - p, 1e-6), 1 - 1e-6)));
+  const BANDS = [[0, 0.2], [0.2, 0.35], [0.35, 0.5], [0.5, 0.65], [0.65, 1.01]];
+  const one = R => {
+    const ok = R.filter(r => !r.late && r.y >= 0 && fin(r.p) && fin(r.p_old));
+    if (!ok.length) return { n: 0, late: R.filter(r => r.late).length, pending: R.filter(r => r.y === -1).length };
+    const le = ok.reduce((a, r) => a + ll(r.p, r.y), 0), lo = ok.reduce((a, r) => a + ll(r.p_old, r.y), 0);
+    return { n: ok.length, late: R.filter(r => r.late).length, pending: R.filter(r => r.y === -1).length,
+      bigPct: +(100 * ok.filter(r => r.y === 1).length / ok.length).toFixed(1), meanOddsPct: +(100 * ok.reduce((a, r) => a + r.p, 0) / ok.length).toFixed(1),
+      meanBasePct: +(100 * ok.reduce((a, r) => a + r.p_old, 0) / ok.length).toFixed(1),
+      liftPct: +(100 * (1 - le / lo)).toFixed(2), nearerPct: +(100 * ok.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / ok.length).toFixed(1),
+      bands: BANDS.map(([a, b]) => { const B = ok.filter(r => r.p >= a && r.p < b); return { from: a, to: Math.min(b, 1), n: B.length, oddsPct: B.length ? +(100 * B.reduce((x, r) => x + r.p, 0) / B.length).toFixed(1) : null, bigPct: B.length ? +(100 * B.filter(r => r.y === 1).length / B.length).toFixed(1) : null }; }),
+      ready: ok.length >= 500 };
+  };
+  const markets = Object.fromEntries(VLE_MARKETS.map(s => [s, one(rows.filter(r => r.market === s))]));
+  return { ok: true, sessions, from: sessions[0] ?? null, markets, all: one(rows), rule: 'live rows only (odds when the touch bar closed); read each market at 500 touches with outcomes. Lift = log-loss gain over forecast + clock alone; nearer = the engine odds sat closer to what happened.' };
+}
+
 export function mountVolLineEngine(app, deps) {
   const { r2Get, r2Put, weekOpen = () => true, now = () => Date.now(), log = console,
     getBoard = () => qlikeTodayLevels('cfd'), getForecast = () => null, getEvents = async () => [],
     candles = (inst, q) => oandaCandles(inst, q) } = deps;
   let mem = { session: null, board: null, boardAt: 0, cal: null, calAt: 0, mk: {} };
   const prof = {};          // SYM -> { through, dates: [..], sum: number[], n } (sessions with shares, oldest first)
-  let logRows = null, logDirty = false, busy = false, lastRun = null;
+  let logRows = null, logDirty = false, busy = false, lastRun = null, sumCache = null;
+  const barsCache = new Map();      // past sessions' bars for the chart (date|SYM -> bars), a few kept
 
   const loadProfile = async sym => {
     if (prof[sym]) return prof[sym];
@@ -136,7 +160,7 @@ export function mountVolLineEngine(app, deps) {
   const loadLog = async session => {
     if (logRows && logRows.session === session) return logRows;
     const j = await r2Get(`${PFX}/log/${session}.json`).catch(() => null);
-    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [] };
+    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [], days: j?.days ?? {} };
     return logRows;
   };
 
@@ -183,19 +207,27 @@ export function mountVolLineEngine(app, deps) {
         const day = { open, sig: sig / 100, widths, releases: mem.cal ?? [], profile: profileRow(prof[s]), ...g };
         const { rows, levels } = touchRows(day, P, lastM);
         mk.levels = levels;
+        const meta = { open, sig: r6(sig / 100), widths, releases: mem.cal ?? [] };
+        if (JSON.stringify(L.days[s]) !== JSON.stringify(meta)) { L.days[s] = meta; logDirty = true; }
         let added = 0, filled = 0;
         for (const r of rows) {
           const k = `${s}|${r.m}|${r.key}|${r.side}`, old = seen.get(k);
           if (!old) {
             const row = { market: s, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
               level: +r.level.toPrecision(8), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
+              hour: hourOf(r.hour), late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null,
               inputs: { sig: r6(sig / 100), open, releases: mem.cal ?? null, profileN: prof[s]?.n ?? 0, lineset: 'live QLIKE CFD board' } };
             L.rows.push(row); seen.set(k, row); added++; logDirty = true;
-          } else if (old.y === -1 && r.y !== -1) { old.y = r.y; filled++; logDirty = true; }
+          } else {
+            // odds first available after the touch (profile warming, restart): shown, flagged late, never in the forward test
+            if (old.p == null && r.p != null) { old.p = r6(r.p); old.late = true; logDirty = true; }
+            if (old.y === -1 && r.y !== -1) { old.y = r.y; old.hour = hourOf(r.hour); filled++; logDirty = true; }
+            else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
+          }
         }
         summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled };
       }
-      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, rows: L.rows }); logDirty = false; }
+      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows }); logDirty = false; sumCache = null; }
       lastRun = { at: new Date(t).toISOString(), trigger, session, markets: summary, profile: built };
       return lastRun;
     } catch (e) { log.warn?.('[vol-line-engine]', e.message); lastRun = { at: new Date(t).toISOString(), trigger, error: e.message }; return lastRun; }
@@ -206,6 +238,26 @@ export function mountVolLineEngine(app, deps) {
     try {
       res.set('Cache-Control', 'no-store');
       const date = String(req.query.date ?? '');
+      if (req.query.summary) return res.json(await summary());
+      const bsym = String(req.query.bars ?? '').toUpperCase();
+      if (bsym) {
+        if (!VLE_MARKETS.includes(bsym)) return res.status(400).json({ ok: false, error: `bars: one of ${VLE_MARKETS.join(', ')}` });
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : mem.session;
+        if (!d) return res.json({ ok: false, error: 'no session yet' });
+        let bars;
+        if (d === mem.session) bars = mem.mk[bsym]?.bars ?? [];
+        else {
+          const key = `${d}|${bsym}`;
+          if (!barsCache.has(key)) {
+            barsCache.set(key, await sessionBars(qlikeParams(bsym, 'cfd')?.oanda, londonMidnightMs(d)));
+            while (barsCache.size > BARS_CACHE) barsCache.delete(barsCache.keys().next().value);
+          }
+          bars = barsCache.get(key);
+        }
+        const Lg = d === mem.session ? await loadLog(d) : await r2Get(`${PFX}/log/${d}.json`).catch(() => null);
+        return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: Lg?.days?.[bsym] ?? null,
+          bars: bars.map(b => [b.t, b.o, b.h, b.l, b.c]), rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
+      }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);
         return res.json({ ok: !!j, session: date, rows: j?.rows ?? [], note: VLE_NOTE });
@@ -222,5 +274,17 @@ export function mountVolLineEngine(app, deps) {
           forecastKnown: 'when the touch bar closes; the touch bar itself is not read', releases: 'US majors (USD high impact, FOMC, NFP, CPI) from the week calendar' } });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
-  return { tick, state: () => ({ mem, prof, lastRun }) };
+  /** The forward scorecard over every stored session: live rows only (odds given when the touch bar closed), outcome known. */
+  async function summary() {
+    if (sumCache && now() - sumCache.at < SUM_TTL) return sumCache.body;
+    const keys = (await (deps.r2List ?? (async () => []))(`${PFX}/log/`)).map(k => (typeof k === 'string' ? k : k.key)).filter(k => /\d{4}-\d{2}-\d{2}\.json$/.test(k)).sort();
+    const all = [];
+    for (const k of keys) { const j = k.endsWith(`${mem.session}.json`) && logRows ? logRows : await r2Get(k).catch(() => null); for (const r of j?.rows ?? []) all.push({ ...r, session: k.slice(-15, -5) }); }
+    body = scoreRows(all, keys.map(k => k.slice(-15, -5)));
+    sumCache = { at: now(), body };
+    return body;
+  }
+  let body = null;
+
+  return { tick, summary, state: () => ({ mem, prof, lastRun }) };
 }

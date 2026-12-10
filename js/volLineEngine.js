@@ -110,6 +110,20 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
     if (!(imp > 0)) return -1;
     return (cps[b] - cps[a]) >= VLE.BIG * imp ? 1 : 0;
   };
+  // display only (not model inputs): the usual next-hour move (1 sigma, price), the big-move bar, and what the hour did
+  const hourView = m => {
+    const a = m + VLE.EOFF, j = Math.floor(m / 5), b = a + VLE.WIN;
+    const imp = cpp ? sig2 * (cpp[Math.min(5 * j + VLE.WIN, NMIN)] - cpp[5 * j]) : null;
+    const v = { usual: imp > 0 ? o * Math.sqrt(imp) : null, bigAt: imp > 0 ? o * Math.sqrt(VLE.BIG * imp) : null };
+    if (b <= NMIN && b - 1 <= lim) {
+      const c0 = [...Array(m + 1).keys()].reverse().map(i => day.close[i]).find(fin);
+      let up = -Infinity, dn = Infinity, cl = null;
+      for (let i = a; i < b; i++) { if (fin(day.high[i])) up = Math.max(up, day.high[i]); if (fin(day.low[i])) dn = Math.min(dn, day.low[i]); if (fin(day.close[i])) cl = day.close[i]; }
+      v.real = o * Math.sqrt(Math.max(0, cps[b] - cps[a]));
+      if (fin(c0)) { v.up = Number.isFinite(up) ? up - c0 : null; v.down = Number.isFinite(dn) ? c0 - dn : null; v.net = fin(cl) ? cl - c0 : null; }
+    }
+    return v;
+  };
   const specs = [];
   const lvConst = v => () => v;
   for (const p of QS) {
@@ -140,7 +154,7 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
           rel_b30: rel.some(x => x >= m - 30 && x < m) ? 1 : 0, rel_a60: rel.some(x => x >= m && x < m + 60) ? 1 : 0,
         };
         for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
-        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m) };
+        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m) };
         if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); }
         rows.push(row);
       }
@@ -156,7 +170,10 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
     levels[`C+${p.slice(1)}`] = o + cu[p]; levels[`C-${p.slice(1)}`] = o - cd[p];
     levels[`PH${p.slice(1)}`] = lprev[L] + hl[p]; levels[`PL${p.slice(1)}`] = hprev[L] - hl[p];
   }
-  return { rows, levels };
+  // the Proj lines through the day (price per minute up to the last bar), for drawing; the Close/Open lines are flat
+  const path = {};
+  for (const p of QS) { path[`PH${p.slice(1)}`] = lprev.slice(0, L + 1).map(v => v + hl[p]); path[`PL${p.slice(1)}`] = hprev.slice(0, L + 1).map(v => v - hl[p]); }
+  return { rows, levels, path };
 }
 
 /** The usual chance of a big move at this clock (the old control's view is per row; this is a plain base rate for display). */
