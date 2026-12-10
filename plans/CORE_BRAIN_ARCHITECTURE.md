@@ -291,6 +291,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `fed-path` | 3 | Fed path | /api/fed-path |
 | `rates-board` | 3 | Rates board | /api/rates-board |
 | `vol-forecast` | 3 | Vol forecast | /api/vol-forecast |
+| `vol-line-engine` | 3 | Vol line engine: big-move odds at every QLIKE CFD line touch (frozen research engine BE1, forward-logged; book section 40), added 2026-12-10 | /api/vol-line-engine |
 | `wider-market` | 3 | Wider market board | /api/wider-market |
 | `world-monitor` | 3 | World monitor | /api/world-monitor |
 | `market-live` | 3 | Market live: moves since the open, the core's currency strength, the live risk tape (u), added 2026-12-06 | /api/market-live |
