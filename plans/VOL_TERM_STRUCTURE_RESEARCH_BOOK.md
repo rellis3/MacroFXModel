@@ -3012,3 +3012,50 @@ way. `be1_forward.py` scores both on sessions after that date (F1 item 5); it ne
 and the day so far + US major releases + clock; C.OG's short-vs-long gap goes in for the 2-hour checkpoint engine only. It
 beats the old control by 23-29% at line touches and 14-17% at checkpoints, is well calibrated in the test period and a little
 too sure on the newest months. The same engine works on his lines and ours. This is the base the options / bracket work sits on.
+
+## 40. The live line engine (BE2): BE1's touch engine on the server, forward-logged (2026-12-10)
+
+Owner 2026-12-10: "before the options stuff - should we build the live engine which sits and monitors moves as price closes
+into a line?" ... "do it". Tool build; no new market claim.
+
+**What runs.** `js/volLineEngine.js` (pure) is a port of the BE1 touch engine (u1_levels build + strong_ctrl, frozen weights
+in `js/volLineEngineParams.json` from engine/be1_touch_qlike_<I>.json). `js/volLineEngineRoutes.js` runs it every 60 s on the
+server (service `volLineEngine`, core engine `vol-line-engine`, layer 3) for GOLD, EURUSD, GBPUSD and NQ (OANDA CFDs, the
+same bars the research grid is built from): new M1 bars since 00:00 London; the stored QLIKE CFD board (the lines the chart
+draws); the Vol Forecast daily sigma for the session; US major releases from the week calendar; the time-of-day profile
+(variance shares of the last 252 sessions, built from OANDA by the server and rolled each session, R2 vol-line-engine/). Every
+touch is logged with the engine's odds and the old control's odds when the touch bar closes; the outcome fills in an hour
+later (R2 vol-line-engine/log/<session>.json, GET /api/vol-line-engine?date=D). Panel: top of vol-line-odds.html. No Telegram.
+
+**Checks before it went live** (all three pre-set; any failure = not shipped):
+1. *Live lines vs research lines* (`be2_live_lines.py`). BE1 was fitted on touches of the daily-rebuilt Q3 lines; the server
+   draws the live-param QLIKE lines (median width ratio vs Q3: HL ~1.00, Close+/- 0.95-1.09). The frozen engine scored on
+   touches of each set (in sample for both fits: an input comparison, not an edge claim). Pass = lift within 3 points and
+   calibration within 1.5 pp on every market, all rows and 2026-08-21 on.
+
+   | | lift Q3 lines | lift live lines | calib gap Q3 / live (pp) | from 2026-08-21: lift Q3 / live |
+   |---|---|---|---|---|
+   | EURUSD | 24.5 | 23.5 | 0.95 / 0.71 | 20.2 / 21.1 |
+   | NQ | 29.0 | 29.5 | 1.07 / 1.33 | 22.0 / 21.5 |
+   | GBPUSD | 24.2 | 23.9 | 1.09 / 1.05 | 20.3 / 22.3 |
+   | GOLD | 22.2 | 21.6 | 0.89 / 1.19 | 24.5 / 25.1 |
+
+   Pass on 4 of 4: the live engine reads the live lines.
+2. *Parity* (`be2_fixture.py` -> `js/volLineEngine.test.mjs`): the JS rebuilds every research touch row of the fixture
+   sessions from raw minutes: 164 rows on 12 sessions (3 per market: 2025-03-12, 2026-06-17, 2026-12-01), the same touches, every
+   feature to 1e-5 and both probabilities to 1e-6. (A first run failed at the 4th decimal only because the fixture had
+   rounded the minute returns to 6 decimals; exported at full precision it matches.)
+3. *Profile* (OANDA M1 rebuilt as the server does vs the research profile for the session after 2026-12-01): same 252
+   sessions; total absolute share difference 0.03%; worst 60-min window 0.03%, worst 30-min window 0.05% (GOLD, GBPUSD);
+   EURUSD identical. NQ: 251 of 252 sessions shared: the research chain drops Good Friday 2026-04-03 (not in its a2/a3
+   session list) while the server keeps it (65% of minutes, no afternoon); worst 60-min window 4% off, i.e. rv30 / rvday
+   shifted by about 0.04 in log terms around those hours until that session leaves the window (April 2027). Left as is, stated.
+
+**Known differences from the research, stated.** Releases: the server's calendar is ForexFactory (USD high impact + FOMC /
+NFP / CPI); the research used Nasdaq's Major class. The log keeps the release minutes used, so the two can be compared
+forward. The profile starts empty on the server and fills a few sessions per tick (about 45 minutes); no odds until it holds
+120 sessions.
+
+**Forward test.** `be1_forward.py live` reads the server's logs (no data chain) and writes forward/be1_tally_live.json:
+engine vs old control log-loss lift and calibration by fifth; read once each market has >= 500 touches with outcomes
+(roughly 2-3 months). Not in this build: the 2-hour checkpoint engine (it needs C.OG's gap ported to the server).

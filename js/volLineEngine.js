@@ -1,0 +1,167 @@
+/**
+ * Vol line engine (layer 3): "how big is the next move" at every touch of the day's QLIKE lines (owner, 2026-12-10:
+ * "build the live engine which sits and monitors moves as price closes into a line").
+ *
+ * A port of the research base engine BE1, touch rows (plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 39;
+ * scripts/vol-term-structure/be1_base_engine.py, u1_levels.py build(), strong_ctrl.py Strong). Frozen weights:
+ * js/volLineEngineParams.json (exported from engine/be1_touch_qlike_<I>.json, fitted on sessions to 2026-12-01).
+ * js/volLineEngine.test.mjs rebuilds the research rows from raw minutes (js/volLineEngine.fixture.json, be2_fixture.py).
+ *
+ * Levels: the 00:00 London open; Close+ / Close- p50/75/90 (open x (1 +- width)); Proj H / Proj L p50/75/90 (low so far +
+ * HL width / high so far - HL width). A touch = a minute bar's high (low) reaches the level from inside; re-armed after
+ * price moves back 0.1 x the day's sigma; the open needs price to have left it first. Rows 02:05-20:00 London.
+ * Forecast: chance of a BIG MOVE in the 60 minutes from the minute after the touch (realised variance >= 1.5 x what the
+ * clock usually carries at that time, sigma^2 x trailing-252-session time-of-day share). SIZE ONLY: it says nothing about
+ * which way. Inputs at touch minute m use minutes < m only (the touch bar's close is not read), so the forecast is known
+ * when bar m closes and the outcome window starts at m + 1.
+ *
+ * Pure: no fetch, no store, no clock. The day object:
+ *   { open, sig (daily, fraction), widths { hl_p50 .. cdn_p90 (fractions of the open) }, releases [London minutes, US
+ *     majors], profile [1320 mean time-of-day variance shares or null], high[], low[], close[], open_[] (per London
+ *     minute 0-1319, null = no bar), r[] optional (the research's minute returns, else built from open_/close) }
+ */
+export const VLE = { NMIN: 1320, T0: 125, T1: 1200, K: 0.1, WIN: 60, EOFF: 1, BIG: 1.5, MIN_SESS: 120, PROF_N: 252 };
+const QS = ['p50', 'p75', 'p90'];
+const fin = v => typeof v === 'number' && Number.isFinite(v);
+
+/** 1-minute log returns on the London grid (common.py returns_from_grid): missing minute -> 0; first bar log(close/open). */
+export function minuteReturns(open_, close) {
+  const n = close.length, r = new Array(n).fill(0), present = close.map(fin);
+  let prev = null;
+  for (let i = 0; i < n; i++) {
+    if (!present[i]) continue;
+    r[i] = prev == null ? (fin(open_?.[i]) && open_[i] > 0 ? Math.log(close[i] / open_[i]) : 0) : Math.log(close[i] / prev);
+    if (!Number.isFinite(r[i])) r[i] = 0;
+    prev = close[i];
+  }
+  return { r, present };
+}
+
+/** A finished session's time-of-day variance shares (strong_ctrl.py), or null when the profile skips it (< 50% bars, no variance). */
+export function dayShares(r, present) {
+  const n = r.length;
+  if (present.filter(Boolean).length / n < 0.5) return null;
+  let day = 0;
+  for (const x of r) day += x * x;
+  if (!(day > 0)) return null;
+  return r.map(x => x * x / day);
+}
+
+/** Mean of the last 252 sessions' shares (null sessions skipped, at least 120), as the research's rolling(252, min 120). */
+export function profileFrom(sessions) {
+  const last = sessions.slice(-VLE.PROF_N).filter(Boolean);
+  if (last.length < VLE.MIN_SESS) return null;
+  const n = last[0].length, out = new Array(n).fill(0);
+  for (const s of last) for (let i = 0; i < n; i++) out[i] += s[i];
+  return out.map(x => x / last.length);
+}
+
+const cumsum = a => { const c = new Array(a.length + 1); c[0] = 0; for (let i = 0; i < a.length; i++) c[i + 1] = c[i] + a[i]; return c; };
+const nxt = (mask, start) => { for (let i = Math.max(0, start); i < mask.length; i++) if (mask[i]) return i; return null; };
+
+/** Probability from one frozen logistic fit { columns, mean, scale, weight, coef, intercept }; null when a feature is missing. */
+export function prob(fit, f) {
+  let z = fit.intercept;
+  for (let k = 0; k < fit.columns.length; k++) {
+    const v = f[fit.columns[k]];
+    if (!fin(v)) return null;
+    z += ((v - fit.mean[k]) / fit.scale[k]) * fit.weight[k] * fit.coef[k];
+  }
+  return 1 / (1 + Math.exp(-z));
+}
+
+/**
+ * Every touch row of the day up to minute `upTo` (inclusive; default the whole grid), with features, the outcome when
+ * known (y: 1 big move, 0 not, -1 window not finished / no clock profile) and, given params, the engine and old-control
+ * probabilities. Levels are returned too (prices at the last minute) for display.
+ */
+export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
+  const { NMIN, T0, T1, K } = VLE;
+  const o = day.open, sg = day.sig, W = day.widths;
+  if (!fin(o) || !(o > 0) || !fin(sg) || !(sg > 0)) return { rows: [], levels: null, why: 'no open or sigma' };
+  for (const q of ['hl', 'cup', 'cdn']) for (const p of QS) if (!fin(W?.[`${q}_${p}`])) return { rows: [], levels: null, why: `no ${q}_${p} width` };
+  const lim = Math.min(upTo, NMIN - 1);
+  const hi = day.high.map((v, i) => (i <= lim && fin(v) ? v : -Infinity));
+  const lo = day.low.map((v, i) => (i <= lim && fin(v) ? v : Infinity));
+  const r = Array.isArray(day.r) ? day.r.map((v, i) => (i <= lim && fin(v) ? v : 0)) : minuteReturns(day.open_ ?? [], day.close.map((v, i) => (i <= lim ? v : null))).r;
+  const cps = cumsum(r.map(x => x * x));
+  const prof = Array.isArray(day.profile) && day.profile.length === NMIN && day.profile.every(fin) ? day.profile : null;
+  const cpp = prof ? cumsum(prof) : null;
+  const sig2 = sg * sg;
+  const hmax = new Array(NMIN), lmin = new Array(NMIN);
+  for (let i = 0; i < NMIN; i++) { hmax[i] = Math.max(i ? hmax[i - 1] : -Infinity, hi[i]); lmin[i] = Math.min(i ? lmin[i - 1] : Infinity, lo[i]); }
+  const lprev = new Array(NMIN), hprev = new Array(NMIN);
+  lprev[0] = o; hprev[0] = o;
+  for (let i = 1; i < NMIN; i++) { lprev[i] = Math.min(o, lmin[i - 1]); hprev[i] = Math.max(o, hmax[i - 1]); }
+  const w = (q, p) => W[`${q}_${p}`] * o;
+  const hl = Object.fromEntries(QS.map(p => [p, w('hl', p)])), cu = Object.fromEntries(QS.map(p => [p, w('cup', p)])), cd = Object.fromEntries(QS.map(p => [p, w('cdn', p)]));
+  const lr = (a, b) => {
+    if (!cpp) return null;
+    const rv = cps[b] - cps[a], ex = sig2 * (cpp[b] - cpp[a]);
+    if (!(ex > 0)) return null;
+    const v = Math.log((rv + 0.05 * ex) / ex);
+    return Number.isFinite(v) ? v : null;
+  };
+  const rel = Array.isArray(day.releases) ? day.releases : [];
+  const outcome = m => {
+    const a = m + VLE.EOFF, j = Math.floor(m / 5), b = a + VLE.WIN;
+    if (b > NMIN || !cpp || b - 1 > lim) return -1;
+    const imp = sig2 * (cpp[5 * j + VLE.WIN] - cpp[5 * j]);
+    if (!(imp > 0)) return -1;
+    return (cps[b] - cps[a]) >= VLE.BIG * imp ? 1 : 0;
+  };
+  const specs = [];
+  const lvConst = v => () => v;
+  for (const p of QS) {
+    specs.push({ key: `C+${p.slice(1)}`, fam: 'close', q: p, side: 1, lv: lvConst(o + cu[p]) });
+    specs.push({ key: `C-${p.slice(1)}`, fam: 'close', q: p, side: -1, lv: lvConst(o - cd[p]) });
+    specs.push({ key: `PH${p.slice(1)}`, fam: 'proj', q: p, side: 1, lv: m => lprev[m] + hl[p] });
+    specs.push({ key: `PL${p.slice(1)}`, fam: 'proj', q: p, side: -1, lv: m => hprev[m] - hl[p] });
+  }
+  specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o) });
+  specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o) });
+  const rows = [];
+  for (const sp of specs) {
+    const lvA = Array.from({ length: NMIN }, (_, m) => sp.lv(m));
+    const at = lvA.map((v, m) => (sp.side > 0 ? hi[m] >= v : lo[m] <= v));
+    const rearm = lvA.map((v, m) => (sp.side > 0 ? lo[m] <= v - K * sg * o : hi[m] >= v + K * sg * o));
+    let m;
+    if (sp.fam === 'open') { const a0 = nxt(rearm, 0); m = a0 == null ? null : nxt(at, a0 + 1); } else m = nxt(at, 0);
+    let n = 0;
+    while (m != null && m <= T1) {
+      n++;
+      if (m >= T0 && !(sp.fam === 'proj' && sp.side * (lvA[m] - o) <= 0)) {
+        const rng = ((hmax[m - 1] - lmin[m - 1]) / o) / W.hl_p50;
+        const hr = Math.min(19, Math.max(2, Math.floor(m / 60)));
+        const f = {
+          lsig: Math.log(sg), rng: Number.isFinite(rng) ? rng : null, side_f: sp.side,
+          is_open: sp.fam === 'open' ? 1 : 0, is_proj: sp.fam === 'proj' ? 1 : 0, is75: sp.q === 'p75' ? 1 : 0, is90: sp.q === 'p90' ? 1 : 0,
+          rv30: lr(Math.max(m - 30, 0), m), rvday: lr(0, m),
+          rel_b30: rel.some(x => x >= m - 30 && x < m) ? 1 : 0, rel_a60: rel.some(x => x >= m && x < m + 60) ? 1 : 0,
+        };
+        for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
+        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m) };
+        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); }
+        rows.push(row);
+      }
+      const ra = nxt(rearm, m + 1);
+      if (ra == null) break;
+      m = nxt(at, ra + 1);
+    }
+  }
+  rows.sort((a, b) => a.m - b.m || a.key.localeCompare(b.key) || a.side - b.side);
+  const L = Math.max(0, Math.min(lim, NMIN - 1));
+  const levels = { open: o };
+  for (const p of QS) {
+    levels[`C+${p.slice(1)}`] = o + cu[p]; levels[`C-${p.slice(1)}`] = o - cd[p];
+    levels[`PH${p.slice(1)}`] = lprev[L] + hl[p]; levels[`PL${p.slice(1)}`] = hprev[L] - hl[p];
+  }
+  return { rows, levels };
+}
+
+/** The usual chance of a big move at this clock (the old control's view is per row; this is a plain base rate for display). */
+export function describe(p, pOld) {
+  if (!fin(p)) return 'no forecast (a feature is missing)';
+  const pct = Math.round(p * 100), base = fin(pOld) ? Math.round(pOld * 100) : null;
+  return base == null ? `${pct}% chance of a big move in the next hour` : `${pct}% chance of a big move in the next hour (forecast and clock alone: ${base}%)`;
+}

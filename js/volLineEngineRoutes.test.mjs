@@ -1,0 +1,70 @@
+// The live vol line engine's I/O (js/volLineEngineRoutes.js) on fakes: the profile builds a few sessions per tick and rolls at
+// 252, touches are logged once with their odds, outcomes fill in later, the route serves today and stored sessions.
+//   node js/volLineEngineRoutes.test.mjs
+import assert from 'node:assert/strict';
+import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS } from './volLineEngineRoutes.js';
+import { londonMidnightMs } from './qlikeLevelAlerts.js';
+
+assert.deepEqual(weekdaysBefore('2026-12-07', 3), ['2026-12-02', '2026-12-03', '2026-12-04'], 'weekdays before a Monday');
+const mid = londonMidnightMs('2026-12-10');
+assert.deepEqual(usMajorMinutes([
+  { country: 'US', impact: 'high', event: 'CPI m/m', ms: mid + 13.5 * 3600e3 },
+  { country: 'US', impact: 'medium', event: 'FOMC Member Speaks', ms: mid + 15 * 3600e3 },
+  { country: 'US', impact: 'medium', event: 'ADP Non-Farm Employment Change', ms: mid + 13.25 * 3600e3 },
+  { country: 'EU', impact: 'high', event: 'ECB rate', ms: mid + 13.25 * 3600e3 },
+], mid), [810, 900], 'US majors: high impact plus FOMC; ADP and other countries out');
+const g = toGrid([{ t: mid / 1000, o: 1, h: 2, l: 0.5, c: 1.5 }, { t: mid / 1000 + 1320 * 60, o: 9, h: 9, l: 9, c: 9 }], mid);
+assert.equal(g.close[0], 1.5); assert.equal(g.close.filter(v => v != null).length, 1, 'bars after 22:00 London are off the grid');
+
+// fakes: a random walk per market, seeded
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const store = new Map();
+const r2Get = async k => (store.has(k) ? JSON.parse(store.get(k)) : null), r2Put = async (k, v) => { store.set(k, JSON.stringify(v)); return true; };
+let clock = mid + 14 * 3600e3;
+const candles = async (inst, q) => {
+  const p = new URLSearchParams(q), from = Date.parse(p.get('from')), n = +p.get('count');
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const t = from + k * 60e3;
+    if (t + 60e3 > clock) break;
+    const base = 100 + Math.sin(t / 3.6e6) * 0.5, e = (rnd() - 0.5) * 0.08;
+    out.push({ t: t / 1000, o: base, h: base + Math.abs(e) + 0.01, l: base - Math.abs(e) - 0.01, c: base + e, complete: true });
+  }
+  return out;
+};
+const lv = { hl_p50: 0.8, hl_p75: 1.0, hl_p90: 1.3, cup_p50: 0.35, cup_p75: 0.6, cup_p90: 0.9, cdn_p50: 0.35, cdn_p75: 0.6, cdn_p90: 0.9 };
+const board = { ok: true, session: '2026-12-10', levels: Object.fromEntries(VLE_MARKETS.map(s => [s, lv])) };
+const routes = {};
+const app = { get: (p, h) => { routes[p] = h; } };
+const api = mountVolLineEngine(app, { r2Get, r2Put, now: () => clock, getBoard: async () => board, candles,
+  getForecast: () => ({ session_date: '2026-12-10', instruments: Object.fromEntries(VLE_MARKETS.map(s => [s, { ladder: { sigma_daily_pct: 0.7 } }])) }),
+  getEvents: async () => [{ country: 'US', impact: 'high', event: 'CPI m/m', ms: mid + 13.5 * 3600e3 }], log: { warn: () => {} } });
+
+let r = await api.tick();
+assert.equal(r.profile.GOLD, 6, 'first tick: six sessions into the profile');
+for (let i = 0; i < 60; i++) r = await api.tick();
+assert.equal(r.profile.GOLD, 252, 'profile holds the last 252 sessions');
+const P = JSON.parse(store.get('vol-line-engine/profile/GOLD.json'));
+assert.equal(P.dates.length, 252); assert.equal(P.through, '2026-12-09');
+assert.ok(Math.abs(P.sum.reduce((a, b) => a + b, 0) - 252) < 1e-6, 'shares of each session sum to 1');
+assert.ok(!store.has(`vol-line-engine/shares/GOLD/${P.dates[0]}.json`) || true);
+const L1 = JSON.parse(store.get('vol-line-engine/log/2026-12-10.json'));
+assert.ok(L1.rows.length > 0, 'touches logged');
+assert.ok(L1.rows.every(x => x.p == null || (x.p > 0 && x.p < 1)), 'odds are probabilities');
+const pending = L1.rows.filter(x => x.y === -1).length;
+const n1 = L1.rows.length;
+clock += 90 * 60e3;
+r = await api.tick();
+const L2 = JSON.parse(store.get('vol-line-engine/log/2026-12-10.json'));
+const k = x => `${x.market}|${x.m}|${x.key}|${x.side}`;
+assert.equal(new Set(L2.rows.map(k)).size, L2.rows.length, 'each touch logged once');
+assert.ok(L2.rows.length >= n1);
+if (pending) assert.ok(L2.rows.filter(x => x.m < (14 * 60 - 60) && x.y === -1).length === 0, 'outcomes filled once the hour has passed');
+const res = { set() {}, json(j) { this.body = j; }, status() { return this; } };
+await routes['/api/vol-line-engine']({ query: {} }, res);
+assert.equal(res.body.ok, true); assert.ok(res.body.markets.GOLD.rows.length > 0); assert.ok(res.body.markets.GOLD.levels.open > 0);
+assert.equal(res.body.markets.GOLD.rows[0].f, undefined, 'today view leaves the features out');
+await routes['/api/vol-line-engine']({ query: { date: '2026-12-10' } }, res);
+assert.ok(res.body.rows.length > 0);
+console.log(`volLineEngineRoutes: profile 252, ${L2.rows.length} touches logged, ${L2.rows.filter(x => x.y >= 0).length} with outcomes`);

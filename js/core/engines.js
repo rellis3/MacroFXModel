@@ -63,6 +63,7 @@ export const ENGINES = {
   'fed-path': E('/api/fed-path', 3, 'Fed path', 48),
   'rates-board': E('/api/rates-board', 3, 'Rates board', 48),
   'vol-forecast': E('/api/vol-forecast', 3, 'Vol forecast', 48),
+  'vol-line-engine': E('/api/vol-line-engine', 3, 'Vol line engine (big-move odds at QLIKE line touches)', 72),
   'wider-market': E('/api/wider-market', 3, 'Wider market board', 72),
   'world-monitor': E('/api/world-monitor', 3, 'World monitor', 72),
   // layer 4: decision rules

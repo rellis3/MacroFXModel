@@ -150,6 +150,7 @@ import { fetchCiStatus, githubGetter } from './js/ciStatusCore.js';       // GET
 import { mountDeskBoards } from './js/deskBoardRoutes.js';              // the Desk Terminal's newer Macro boards (credit & liquidity, curve, regime, releases, strength, vol)
 import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-v2 shadow forecast + exhaustion exports (v3 page)
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
+import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
 import { mountFuturesBars } from './js/futuresBarsRoutes.js';   // stored NT8 futures 1-min bars for the reversion page (R2 futures-bars/v1)
 import { mountReplay as _mountReplay } from './js/replayRoutes.js';                  // the Desk Terminal REPLAY (time machine, stage 1): a session as minutes, the option levels as known then, strength every 15 min (/api/replay/*)
@@ -39958,6 +39959,11 @@ const _qla = _mountQlikeAlerts(app, { kv, weekOpen: _fxWeekOpen, muted: () => !t
   fetchPrices: async list => { const q = await _fetchSpreads(list); const out = {}; for (const [k, p] of Object.entries(q.pairs ?? {})) if (p?.tradeable !== false && Number.isFinite(p?.bid) && Number.isFinite(p?.ask)) out[k] = (p.bid + p.ask) / 2; return out; },
   notify: msg => (state.tg?.token && state.tg?.chatId ? sendTelegram(state.tg.token, state.tg.chatId, msg) : false) });
 svcInterval('qlikeAlerts', () => _qla.tick('poll'), 60_000);
+// ── Live vol line engine (owner 2026-12-10): the frozen research engine BE1 at every touch of the QLIKE CFD lines (GOLD, EURUSD, GBPUSD, NQ):
+// the chance of a big move in the next hour, size only. Logic js/volLineEngine.js (parity test vs the research), I/O js/volLineEngineRoutes.js.
+const _vle = _mountVolLineEngine(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON, weekOpen: _fxWeekOpen, getForecast: () => forecastState.latest,
+  getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
+svcInterval('volLineEngine', () => _vle.tick('poll'), 60_000);
 // ══ end of speeches, surprises and desk alerts ══════════════════════════════════════════════════════════════════════════
 
 // ══ Expectations vs reality, and transmission statistics on the Chain (owner, 2026-11-04, build list items 2 and 3) ═══════════════

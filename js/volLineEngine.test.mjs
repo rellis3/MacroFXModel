@@ -1,0 +1,54 @@
+// Parity: js/volLineEngine.js rebuilds the research base engine's touch rows (be1_base_engine.py, touch qlike) from the raw
+// minutes of the fixture sessions (scripts/vol-term-structure/be2_fixture.py). Every row, every feature, both probabilities.
+//   node js/volLineEngine.test.mjs
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { touchRows, profileFrom, dayShares, minuteReturns, prob, VLE } from './volLineEngine.js';
+
+const FIX = JSON.parse(readFileSync(new URL('./volLineEngine.fixture.json', import.meta.url), 'utf8'));
+const PAR = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8'));
+const close = (a, b, tol, what) => {
+  if (a == null || b == null) { assert.equal(a == null, b == null, `${what}: ${a} vs ${b}`); return; }
+  assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${what}: ${a} vs ${b}`);
+};
+
+let nRows = 0, nDays = 0;
+for (const [inst, days] of Object.entries(FIX.instruments)) {
+  const P = PAR.instruments[inst];
+  assert.ok(P, `params for ${inst}`);
+  for (const d of days) {
+    const day = { open: d.open, sig: d.sig, widths: d.widths, releases: d.releases, profile: d.profile, high: d.high, low: d.low, close: d.close, r: d.r };
+    const { rows } = touchRows(day, P);
+    const got = rows.filter(x => x.y >= 0);
+    const want = d.rows;
+    const keyOf = x => `${x.m}|${x.key}|${x.side}`;
+    const gk = got.map(keyOf).sort(), wk = want.map(keyOf).sort();
+    assert.deepEqual(gk, wk, `${inst} ${d.date}: touch rows differ`);
+    const byKey = new Map(got.map(x => [keyOf(x), x]));
+    for (const w of want) {
+      const g = byKey.get(keyOf(w)), tag = `${inst} ${d.date} ${keyOf(w)}`;
+      assert.equal(g.y, w.y, `${tag} outcome`);
+      for (const c of P.columns) close(g.f[c], w.f[c], 1e-5, `${tag} ${c}`);
+      close(g.p, w.p, 1e-6, `${tag} p`);
+      close(g.p_old, w.p_old, 1e-6, `${tag} p_old`);
+      nRows++;
+    }
+    // the minute returns from bars: every present minute after the first matches the research grid
+    const { r } = minuteReturns([], d.close);
+    let first = true;
+    for (let i = 0; i < VLE.NMIN; i++) {
+      if (!d.present[i]) continue;
+      if (first) { first = false; continue; }
+      close(r[i], d.r[i], 1e-4, `${inst} ${d.date} r[${i}]`);
+    }
+    nDays++;
+  }
+}
+// the profile helpers
+const sh = dayShares([0.1, 0.2, 0, 0.1].map(x => x / 100), [true, true, false, true]);
+close(sh[1], 0.04 / 0.06, 1e-12, 'dayShares');
+assert.equal(dayShares([0, 0, 0, 0.1], [false, false, false, true]), null, 'under half the bars: skipped');
+assert.equal(profileFrom(Array(119).fill([1])), null, 'fewer than 120 sessions: no profile');
+close(profileFrom([...Array(130).fill([1]), null, ...Array(130).fill([3])])[0], (121 * 1 + 130 * 3) / 251, 1e-9, 'profile: last 252 sessions, nulls skipped');
+assert.equal(prob({ columns: ['a'], mean: [0], scale: [1], weight: [1], coef: [1], intercept: 0 }, { a: null }), null, 'missing feature: no forecast');
+console.log(`volLineEngine: ${nRows} touch rows on ${nDays} sessions match the research engine`);

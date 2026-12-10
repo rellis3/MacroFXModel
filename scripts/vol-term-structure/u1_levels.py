@@ -70,7 +70,8 @@ def lines(name, dates):
     """CFD: qlike_daily/cfd/<I>; futures (NQ_F, GOLD_F, EURUSD_F): qlike_daily/fut/<CFD twin> (Q3 track F, as the v3
     futures export: CFD-bar sigma, widths and race on the futures' own ranges; open = the futures' own London open)."""
     cfd = FUT_CFD.get(name, name)
-    sub = "cog" if LSET == "cog" else ("fut" if name in FUT_CFD else "cfd")
+    # VTS_U1_LINES=live (2026-12-10, be2_live_lines.py): the site's live QLIKE CFD lines replayed (js/ladderV2QlikeCfdParams.json)
+    sub = LSET if LSET in ("cog", "live") else ("fut" if name in FUT_CFD else "cfd")
     q = pd.read_csv(SURF / "qlike_daily" / sub / f"{cfd}.csv", parse_dates=["date"]).set_index("date")
     fh = pd.read_csv(C1.IN_ROOT / "analysis" / "output" / "forecast_history" / f"{cfd}.csv", usecols=["date", "pit_sig_daily"],
                      parse_dates=["date"]).set_index("date")

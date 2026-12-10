@@ -2968,7 +2968,7 @@
   {
    "id": "vts-live-line-engine",
    "programme": "Vol term structure",
-   "column": "doing",
+   "column": "done",
    "title": "Live line engine (BE2): the frozen touch engine on the server, big-move odds at every QLIKE line touch, forward log",
    "theory": "Owner 2026-12-10: build the live engine that watches price close into a line, before the options work",
    "why": "Automates the forward test of BE1 (the manual data chain) and makes the options/bracket study use the same state you would trade on",
@@ -2981,7 +2981,7 @@
     "panel on vol-line-odds",
     "forward scorer reads the live log"
    ],
-   "outcome": "",
+   "outcome": "Book section 40. Live on the server (service volLineEngine, /api/vol-line-engine), panel on vol-line-odds.",
    "next": "Checkpoint engine (needs the gap port) after the touch engine is live",
    "links": [
     "js/volLineEngine.js",
@@ -2995,8 +2995,13 @@
     [
      "2026-12-10",
      "Owner go: build the live engine before the options run."
+    ],
+    [
+     "2026-12-10",
+     "Checks passed; shipped. Forward: be1_forward.py live."
     ]
-   ]
+   ],
+   "verdict": "Tool built and checked: JS = research engine (164 rows, 1e-6); live lines pass vs Q3 lines (lift within 1 pt, calibration within 0.7 pp, 4 of 4); profile from OANDA = research (NQ: Good Friday kept, 4% on one window). Forward read at 500 touches a market."
   },
   {
    "id": "oi-wall-building-forward",

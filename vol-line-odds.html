@@ -71,6 +71,13 @@
     <div class="p"><b>Most of the vol layer is plain recent vol.</b> The odds below were first measured against a control that did not know how busy the last 30 min, 2 h and the day so far had been. Adding that (plus US major releases and the clock) beats the old control by <b>22&ndash;28%</b> on big-move odds at line touches and <b>12&ndash;16%</b> on 2-hour vol expansion, two to three times what C.OG's layers showed. On top of recent vol, C.OG's <b>short-vs-long gap</b> is the one family that still adds (small, +0.3 to +1.0%); speed and level add only on NQ; the <b>second derivative adds nothing</b>; burst timing (pre-positioning) is recent vol. Direction: still no. His lines and ours give the same picture.</div>
     <div class="p"><b>The base engine (BE1)</b>: forecast + range so far + realised vol over the last 30 min and the day so far + US major releases + clock (+ the gap for the 2-hour checkpoint engine only). Out of sample it beats the old control by +23 to +29% at line touches and +14 to +17% at checkpoints, is well calibrated (forecast vs happened within 1&ndash;2 pp by tenth) and a little too sure on the months after July (3&ndash;6 pp). Frozen on data to 1 Dec 2026 and scored forward from there. Fixes in this pass: big move now starts the minute after the touch; the burst test's lookahead removed (the old result still held, then the stronger control explained it).</div>
   </div>
+  <div class="card" id="liveCard" style="border-left:4px solid #2f5fd0">
+    <h2>Live: big-move odds at today's line touches <span class="chip c-explo">forward test from 10 Dec 2026</span></h2>
+    <div class="p">The frozen base engine (BE1, book &sect;39) running on the server, minute by minute, on the live QLIKE CFD lines (the lines the chart draws). When a minute bar reaches a line it gives the <b>chance that the next hour is a big one</b> (realised variance at least 1.5&times; what that hour usually carries). Next to it: the same model with only the forecast, the range so far and the clock. <b>Size only, never direction.</b> The odds are known when the touch bar closes; the outcome fills in an hour later. Every touch is logged, so this is the engine's forward test.</div>
+    <div class="bar" id="liveTabs"></div>
+    <div id="liveBody" class="tw"><div class="note">Loading&hellip;</div></div>
+    <div class="note" id="liveNote"></div>
+  </div>
   <div class="card">
     <h2>What this is</h2>
     <div class="p">C.OG: "I use the forecaster as a single layer within a several layer structure… rather than just the vol zones, I create an actual vol distribution… If there's a significant increase in short term volatility relative to the longer term baseline then you have an indication of a developing vol event." This page replays past days with our forecast lines and, at every line touch and every vol-gap jump, the odds the vol state gave <b>at that moment</b>: break out to the next line, revert to the line inside, or neither within 4 hours, and the chance of a big move in the next hour. <b>Normal</b> (the tick on each bar) is what the forecast and time of day alone say; the bar is what C.OG's vol layers (distribution across 5m–4w, plus speed) change it to; at line touches the bar also uses the touch pattern (touch number, time since the last touch, pullback depth).</div>
@@ -422,6 +429,37 @@ function drawGrid(){
   $('grid').querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; gsort = {k, d: gsort.k===k ? -gsort.d : -1}; drawGrid(); });
 }
 init();
+</script>
+<script>
+// Live panel: GET /api/vol-line-engine (js/volLineEngineRoutes.js). Separate from the replay code above.
+(function(){
+  const NM = {'C+50':'Close+ p50','C+75':'Close+ p75','C+90':'Close+ p90','C-50':'Close\u2212 p50','C-75':'Close\u2212 p75','C-90':'Close\u2212 p90',PH50:'Proj H p50',PH75:'Proj H p75',PH90:'Proj H p90',PL50:'Proj L p50',PL75:'Proj L p75',PL90:'Proj L p90'};
+  const HM = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/London', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+  const el = id => document.getElementById(id);
+  let D = null, mk = 'GOLD';
+  const pct = v => v == null ? '\u2013' : Math.round(v * 100) + '%';
+  const px = v => v == null ? '\u2013' : (Math.abs(v) < 10 ? v.toFixed(5) : Math.abs(v) < 1000 ? v.toFixed(3) : v.toFixed(1));
+  const line = r => r.key === 'open' ? (r.side > 0 ? 'Open (from below)' : 'Open (from above)') : (NM[r.key] || r.key);
+  function render(){
+    if (!D) return;
+    el('liveTabs').innerHTML = Object.keys(D.markets).map(s => `<button class="tab" data-m="${s}" aria-pressed="${s===mk}">${s}</button>`).join('');
+    el('liveTabs').querySelectorAll('button').forEach(b => b.onclick = () => { mk = b.dataset.m; render(); });
+    const M = D.markets[mk], st = M.state || {};
+    const rows = (M.rows || []).slice().sort((a, b) => b.m - a.m);
+    const done = rows.filter(r => r.y >= 0 && r.p != null);
+    const head = `<div class="p">Session <b>${D.session || '\u2013'}</b> &middot; last ${px(M.last)} &middot; open ${px(st.open)} &middot; day sigma ${st.sig ? (st.sig*100).toFixed(2) + '%' : '\u2013'} &middot; clock profile ${M.profileSessions}/252 sessions${M.profileSessions < 120 ? ' (warming up: no odds until 120)' : ''}${st.why ? ' &middot; <span class="err">' + st.why + '</span>' : ''}</div>`
+      + (done.length ? `<div class="p">Today so far: ${done.length} touches with an outcome, engine said ${pct(done.reduce((a, r) => a + r.p, 0) / done.length)} on average, big moves followed ${pct(done.filter(r => r.y === 1).length / done.length)}.</div>` : '');
+    const lv = M.levels ? Object.entries(M.levels).filter(([k]) => k === 'open' || NM[k]).map(([k, v]) => `${k === 'open' ? 'Open' : NM[k]} ${px(v)}`).join(' &middot; ') : '';
+    const tb = rows.length ? `<table><thead><tr><th>London</th><th>Line</th><th>Touch no.</th><th>Level</th><th>Big-move odds</th><th>Forecast + clock alone</th><th>Next hour</th></tr></thead><tbody>${rows.map(r => `<tr><td>${HM.format(new Date(r.time))}</td><td>${line(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}</b></td><td class="mut">${pct(r.p_old)}</td><td>${r.y === 1 ? '<span class="up">big move</span>' : r.y === 0 ? '<span class="mut">normal</span>' : '<span class="mut">waiting</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="note">No line touched yet today (rows run 02:05&ndash;20:00 London).</div>';
+    el('liveBody').innerHTML = head + tb + (lv ? `<div class="note">Lines now: ${lv}</div>` : '');
+    el('liveNote').textContent = (D.lastRun?.at ? 'Server checked ' + HM.format(new Date(D.lastRun.at)) + ' London. ' : '') + 'Engine frozen through ' + (M.frozenThrough || '\u2013') + '.';
+  }
+  async function load(){
+    try { const r = await fetch('/api/vol-line-engine', {cache:'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); D = await r.json(); render(); }
+    catch(e){ el('liveBody').innerHTML = '<div class="err">Live engine not reachable: ' + e.message + '</div>'; }
+  }
+  load(); setInterval(load, 60000);
+})();
 </script>
 </body>
 </html>
