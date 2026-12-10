@@ -13,13 +13,42 @@ export const BLS_SERIES = { level: 'CES0000000001', unemployment: 'LNS14000000',
 // The rest of the report, asked in the same query (v1 takes up to 25 series): context against last month, no consensus, never in the score.
 export const BLS_CONTEXT_SERIES = { private: 'CES0500000001', hours: 'CES0500000002', u6: 'LNS13327709', participation: 'LNS11300000', household: 'LNS12000000', partTimeEcon: 'LNS12032194' };
 export const BLS_EVENTS = [
-  { key: 'jobs', re: /^non-?farm (employment change|payrolls)$/i },
-  { key: 'unemployment', re: /^unemployment rate$/i },
-  { key: 'ahe', re: /^average hourly earnings m\/m$/i },
+  { key: 'jobs', re: /^non-?farm (employment change|payrolls)$/i, report: 'jobs' },
+  { key: 'unemployment', re: /^unemployment rate$/i, report: 'jobs' },
+  { key: 'ahe', re: /^average hourly earnings m\/m$/i, report: 'jobs' },
+  // US CPI (2026-12-10): the 10 Dec CPI was still missing from Nasdaq 25 minutes after 08:30 New York, so the special, the desk and the tracker had no print.
+  { key: 'cpi', re: /^cpi m\/m$/i, report: 'cpi' },
+  { key: 'cpiYoy', re: /^cpi y\/y$/i, report: 'cpi' },
+  { key: 'core', re: /^core cpi m\/m$/i, report: 'cpi' },
+  { key: 'coreYoy', re: /^core cpi y\/y$/i, report: 'cpi' },
 ];
+/** CPI-U indexes: m/m from the seasonally adjusted index, y/y from the unadjusted one (as BLS publishes them), headline and core (less food and energy). */
+export const BLS_CPI_SERIES = { sa: 'CUSR0000SA0', nsa: 'CUUR0000SA0', coreSa: 'CUSR0000SA0L1E', coreNsa: 'CUUR0000SA0L1E' };
+/** Which BLS report a calendar event belongs to ('jobs' | 'cpi'), or null. */
+export function blsReportOf(ev) {
+  if (String(ev?.country ?? '').toUpperCase() !== 'US') return null;
+  return BLS_EVENTS.find(x => x.re.test(String(ev.event ?? '').trim()))?.report ?? null;
+}
+/**
+ * The CPI release's four headline numbers from a BLS answer over BLS_CPI_SERIES, in the calendar's units (one decimal %), with last month's as previous.
+ * Percent changes from the published (3-decimal) indexes, the way BLS computes them. null unless the month the release reports on is posted.
+ */
+export function blsCpiReport(json, releaseMs) {
+  if (json?.status !== 'REQUEST_SUCCEEDED') return null;
+  const d = new Date(releaseMs), want = d.getUTCFullYear() * 12 + d.getUTCMonth() - 1;
+  const ser = Object.fromEntries((json.Results?.series ?? []).map(s => [s.seriesID, new Map((s.data ?? []).filter(x => /^M(0[1-9]|1[0-2])$/.test(x.period))
+    .map(x => [monthIdx(x.year, x.period), Number(x.value)]).filter(([, v]) => Number.isFinite(v)))]));
+  const at = (id, m) => ser[id]?.get(m), C = BLS_CPI_SERIES;
+  const ch = (id, m, lag) => (at(id, m) != null && at(id, m - lag) != null ? fmtPct((at(id, m) / at(id, m - lag) - 1) * 100) : null);
+  if (at(C.sa, want) == null || at(C.nsa, want) == null) return null;
+  const two = (id, lag) => ({ actual: ch(id, want, lag), previous: ch(id, want - 1, lag) });
+  const out = { month: `${Math.floor(want / 12)}-${String((want % 12) + 1).padStart(2, '0')}`, cpi: two(C.sa, 1), cpiYoy: two(C.nsa, 12), core: two(C.coreSa, 1), coreYoy: two(C.coreNsa, 12) };
+  for (const k of ['cpi', 'cpiYoy', 'core', 'coreYoy']) if (out[k].actual == null) delete out[k];
+  return out;
+}
 
 const monthIdx = (y, p) => Number(y) * 12 + (Number(String(p).replace(/^M/, '')) - 1);
-const fmtK = v => `${Math.round(v)}K`, fmtPct = v => `${v.toFixed(1)}%`;
+const fmtK = v => `${Math.round(v)}K`, fmtPct = v => `${(Math.abs(v) < 0.05 ? 0 : v).toFixed(1)}%`;   // never '-0.0%'
 
 /**
  * The release's numbers from a BLS v1/v2 timeseries answer. releaseMs = the release instant; returns null unless every series carries
@@ -53,6 +82,7 @@ export function blsKeyOf(ev) {
 /** A row shaped like the Nasdaq match readRelease takes ({ raw: { actual, previous } }), or null. */
 export function blsRowFor(ev, report) {
   const k = blsKeyOf(ev); if (!k || !report?.[k]) return null;
+  if (report[k].actual == null) return null;
   return { raw: { actual: report[k].actual, previous: report[k].previous }, source: 'bls', month: report.month };
 }
 

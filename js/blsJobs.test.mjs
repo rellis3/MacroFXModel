@@ -2,7 +2,7 @@
 //   node --test js/blsJobs.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blsReport, blsKeyOf, blsRowFor } from './blsJobs.js';
+import { blsCpiReport, blsReportOf, blsReport, blsKeyOf, blsRowFor } from './blsJobs.js';
 
 // the answer the API gave on 2026-12-04 (November report), trimmed
 const J = { status: 'REQUEST_SUCCEEDED', Results: { series: [
@@ -52,4 +52,18 @@ test('the rest of the report against last month, the two-month net revision from
   assert.deepEqual([by.private.value, by.private.prev], [6, 141]);
   assert.equal(by.partTimeEcon.dir, 1, 'fewer involuntary part-timers is stronger');
   assert.equal(blsContext(J9, Date.parse('2027-01-08T13:30:00Z')), null);
+});
+
+test('CPI: m/m from the seasonally adjusted index, y/y from the unadjusted, headline and core, one decimal; the reported month only', async () => {
+  const { blsCpiReport, blsReportOf, blsRowFor } = await import('./blsJobs.js');
+  const mk = (id, vals) => ({ seriesID: id, data: Object.entries(vals).map(([ym, v]) => ({ year: ym.slice(0, 4), period: `M${ym.slice(5)}`, value: String(v) })) });
+  const j = { status: 'REQUEST_SUCCEEDED', Results: { series: [
+    mk('CUSR0000SA0', { '2026-09': 330.000, '2026-10': 331.320, '2026-11': 330.990 }), mk('CUUR0000SA0', { '2025-11': 320.000, '2026-11': 331.840 }),
+    mk('CUSR0000SA0L1E', { '2026-10': 335.000, '2026-11': 335.670 }), mk('CUUR0000SA0L1E', { '2025-11': 326.000, '2026-11': 335.454 }) ] } };
+  const r = blsCpiReport(j, Date.parse('2026-12-10T13:30:00Z'));
+  assert.equal(r.month, '2026-11'); assert.equal(r.cpi.actual, '-0.1%'); assert.equal(r.cpi.previous, '0.4%'); assert.equal(r.cpiYoy.actual, '3.7%'); assert.equal(r.core.actual, '0.2%'); assert.equal(r.coreYoy.actual, '2.9%');
+  assert.equal(blsCpiReport(j, Date.parse('2027-01-13T13:30:00Z')), null);     // December not posted
+  assert.equal(blsReportOf({ country: 'US', event: 'Core CPI m/m' }), 'cpi'); assert.equal(blsReportOf({ country: 'US', event: 'Non-Farm Employment Change' }), 'jobs');
+  assert.equal(blsReportOf({ country: 'CA', event: 'CPI m/m' }), null);
+  assert.equal(blsRowFor({ country: 'US', event: 'CPI y/y' }, r).raw.actual, '3.7%');
 });

@@ -39586,7 +39586,7 @@ app.get('/api/fed-speakers', async (_req, res) => {
 //                   speaker drift → one Telegram line per state change (tgMaster.deskAlerts), KV desk_alerts_v1; GET /api/desk-alerts
 import * as _cbsp from './js/cbSpeeches.js';
 import * as _lsr from './js/surpriseReader.js';
-import { BLS_SERIES as _BLS_SERIES, BLS_CONTEXT_SERIES as _BLS_CTX_SERIES, blsReport as _blsReport, blsContext as _blsContext, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor } from './js/blsJobs.js';
+import { BLS_SERIES as _BLS_SERIES, BLS_CONTEXT_SERIES as _BLS_CTX_SERIES, blsReport as _blsReport, blsContext as _blsContext, blsKeyOf as _blsKeyOf, blsRowFor as _blsRowFor, blsReportOf as _blsReportOf, blsCpiReport as _blsCpiReport, BLS_CPI_SERIES as _BLS_CPI_SERIES } from './js/blsJobs.js';
 import { parseEmpsit as _parseEmpsit, notesLine as _empsitLine } from './js/empsitNotes.js';
 import { JOBS_COUNTRIES as _JOBS_CC, JOBS_VERSION as _JOBS_V, jobsPartOf as _jobsPartOf, readReport as _jobsReadReport, readReports as _jobsReadReports, readText as _jobsText, jobsMessage as _jobsMsg } from './js/jobsReportRead.js';
 import * as _cah from './js/calendarAhead.js';
@@ -39716,9 +39716,9 @@ async function _lsrNasdaq(ttlMs = 40_000) {   // every 40 s while a print is fre
 // The US jobs report from the BLS API (js/blsJobs.js): within a minute of 08:30 New York, where Nasdaq takes 40-55. Asked only while a US jobs
 // part is waiting (the reader's 3-hour watch): every minute for 6 minutes, then every 10. Keyless v1 allows 25 a day per IP, so at most 20 here (BLS_KEY: v2).
 const _bls0 = { day: '', n: 0, at: 0, rep: null, repFor: 0, err: null };
-async function _blsQuery(rel) {   // one BLS query: the three headline series and the context series (v1 takes 25 per query)
+async function _blsQuery(rel, kind = 'jobs') {   // one BLS query: the jobs report's headline and context series, or the four CPI indexes (v1 takes 25 per query)
   const key = process.env.BLS_KEY, y = new Date(rel).getUTCFullYear();
-  const body = { seriesid: [...Object.values(_BLS_SERIES), ...Object.values(_BLS_CTX_SERIES)], startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
+  const body = { seriesid: kind === 'cpi' ? Object.values(_BLS_CPI_SERIES) : [...Object.values(_BLS_SERIES), ...Object.values(_BLS_CTX_SERIES)], startyear: String(y - 1), endyear: String(y), ...(key ? { registrationkey: key } : {}) };
   return _usFetch(_usUrls.blsTimeseries(key ? 'v2' : 'v1'), { as: 'json', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), timeoutMs: 15_000 })
     .catch(e => { if (e.status) { _bls0.err = `HTTP ${e.status}`; return null; } throw e; });
 }
@@ -39756,17 +39756,17 @@ async function _blsContextFor(reportAt) {
 async function _lsrBls(due, now) {
   const want = due.filter(e => e.actual == null && _blsKeyOf(e) && now >= Number(e.ms) && now - Number(e.ms) < _lsr.WATCH_AFTER_MS);
   if (!want.length) return null;
-  const rel = Math.min(...want.map(e => Number(e.ms)));
+  const rel = Math.min(...want.map(e => Number(e.ms))), kind = _blsReportOf(want.find(e => Number(e.ms) === rel)) ?? 'jobs';
   if (_bls0.rep && _bls0.repFor === rel) return _bls0.rep;
   const day = new Date(now).toISOString().slice(0, 10), key = process.env.BLS_KEY;
   if (_bls0.day !== day) Object.assign(_bls0, { day, n: 0 });
   if (_bls0.n >= (key ? 400 : 20) || now - _bls0.at < (now - rel < 6 * 60_000 ? 55_000 : 10 * 60_000)) return null;
   _bls0.at = now; _bls0.n++;
   try {
-    const j = await _blsQuery(rel);
+    const j = await _blsQuery(rel, kind);
     if (!j) return null;
-    const rep = _blsReport(j, rel); _bls0.err = rep ? null : 'the month this release reports on is not posted yet';
-    if (rep) { Object.assign(_bls0, { rep, repFor: rel }); _blsContextSave(j, rel).catch(e => console.warn('[bls] context:', e.message)); }
+    const rep = kind === 'cpi' ? _blsCpiReport(j, rel) : _blsReport(j, rel); _bls0.err = rep ? null : `the month this ${kind} release reports on is not posted yet`;
+    if (rep) { Object.assign(_bls0, { rep, repFor: rel }); if (kind === 'jobs') _blsContextSave(j, rel).catch(e => console.warn('[bls] context:', e.message)); }
     return rep;
   } catch (e) { _bls0.err = e.message; return null; }
 }
