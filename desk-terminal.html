@@ -1256,11 +1256,14 @@ function recordCard() {
 <p class="muted">Judged at 120+ counted days under the pre-registration. Until then a running number, nothing tuned to it. Grades ("A+ conviction") are the book's own conviction, not a tested hit rate; scores run −5..+5, signed by direction.</p></div>`;
 }
 function releasesCard() {
-  const e = D.run?.economist, rel = e?.releases ?? [];
-  const list = e?.view?.briefs?.length ? e.view.briefs.map((b, i) => { const r = rel[i], m = r?.playbook ? Object.values(r.playbook.markets)[0] : null;
+  // the economist's briefs are written once, by the morning desk run; a brief whose release has printed is dropped, and with none left the live calendar shows
+  // (10 Dec 2026: after a missed run the card still listed yesterday's FOMC as "ahead")
+  const e = D.run?.economist, rel = e?.releases ?? [], now = Date.now();
+  const live = (e?.view?.briefs ?? []).map((b, i) => ({ b, r: rel[i] })).filter(x => !(x.r && Date.parse(x.r.at) < now));
+  const list = live.length ? live.map(({ b, r }) => { const m = r?.playbook ? Object.values(r.playbook.markets)[0] : null;
     return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="ch" style="margin:0 0 4px"><span class="chip gold">tier 1</span><b>${esc(b.event)}</b><span class="r mono muted">${r ? lt(Date.parse(r.at)) : ''}</span></div><div class="muted">${esc(b.sizeAndSpeed)}</div>${m ? `<div class="mono" style="font-size:12px;margin-top:4px">${esc(m.label)}: typical ${m.abs30}${m.unit} at 30 min, ${m.abs240}${m.unit} at 4 h <span class="muted">(n ${m.n})</span></div>` : ''}${b.watch ? `<div style="margin-top:4px"><span class="lbl" style="color:var(--gold)">Watch</span> ${esc(b.watch)}</div>` : ''}</div>`; }).join('')
     : upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 6).map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(e.country)} ${esc(e.event)}</b> <span class="mono muted">${lt(e.ms)}</span></div>`).join('') || '<p class="muted">Nothing high-impact in the next 36 hours.</p>';
-  return `<div class="card"><div class="ch"><span class="lbl">Releases ahead</span><span class="r muted">the economist, from the desk's release history</span></div>${list}</div>`;
+  return `<div class="card"><div class="ch"><span class="lbl">Releases ahead</span><span class="r muted">${live.length ? `the economist, from the desk's release history${D.run?.date ? ` · desk run ${esc(D.run.date)}` : ''}` : 'the live calendar (the desk run\'s briefs have all printed)'}</span></div>${list}</div>`;
 }
 // the weekly strategist's view (agent 19): the week's ranking against today's, themes, key dates, scenarios
 function weekSection() {
