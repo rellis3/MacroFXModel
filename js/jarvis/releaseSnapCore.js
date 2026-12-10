@@ -81,9 +81,18 @@ export function valSay(s) {
   return `${m[1] === '-' || m[1] === '−' ? 'minus ' : ''}${m[2].replace(/,/g, '')}${unit}`;
 }
 const EVENT_SAY = { 'non-farm employment change': 'payrolls', 'employment change': 'employment', 'unemployment rate': 'the unemployment rate', 'average hourly earnings m/m': 'average hourly earnings' };
-const evSay = e => EVENT_SAY[e] ?? e.replace(/\bm\/m\b/, 'on the month').replace(/\by\/y\b/, 'on the year').replace(/\bq\/q\b/, 'on the quarter');
+const evSay = e => EVENT_SAY[e] ?? e.replace(/\bm\/m\b/, 'on the month').replace(/\by\/y\b/, 'on the year').replace(/\bq\/q\b/, 'on the quarter').replace(/\b(cpi|gdp|pmi|pce|ppi|ism|hicp|zew|ifo)\b/gi, w => w.toUpperCase());   // CPI, not Cpi
 /** "Payrolls came in at minus 6 thousand against 92 thousand expected. Alongside it, the unemployment rate 4.0 percent against 4.1 percent expected." */
-export function printLine(prints) {
+export function printLine(prints, ccy = null) {
+  // a rate decision is said the way a person would (2026-12-10, "Snb policy rate came in at 0.00 percent against 0.00 percent expected" was not):
+  // "The Swiss National Bank set its policy rate at 0 percent, exactly as forecast."
+  const dec = (prints ?? []).find(p => DECISION_RE.test(p?.event ?? '') && p.actual != null && BANK_SAY[ccy]);
+  if (dec) {
+    const v = x => valSay(String(x).replace(/(\.\d*?)0+%/, '$1%').replace(/\.%/, '%')), same = dec.estimate != null && parseFloat(dec.actual) === parseFloat(dec.estimate);
+    const b = BANK_SAY[ccy], line = `${b.charAt(0).toUpperCase()}${b.slice(1)} set its policy rate at ${v(dec.actual)}${dec.estimate == null ? '' : same ? ', exactly as forecast' : `, against ${v(dec.estimate)} forecast`}.`;
+    const rest = printLine((prints ?? []).filter(p => p !== dec && !DECISION_RE.test(p?.event ?? '')));
+    return rest ? `${line} ${rest}` : line;
+  }
   const P = (prints ?? []).filter(p => p.estimate != null).slice(0, 3); if (!P.length) return null;
   const one = (p, verb) => `${evSay(p.event)} ${verb} ${valSay(p.actual)} against ${valSay(p.estimate)} expected`;
   const [a, ...rest] = P, first = one(a, 'came in at');
@@ -152,8 +161,8 @@ export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {
   const plan = snapPlan({ ms, ccy, series }), markets = {};
   for (const k of plan.markets) markets[k] = reactionOf(bars[k], ms, nowMs);
   const prints = printsAt(series, ms, ccy, name), order = rankMarkets(markets).map(x => x.key), co = plan.ccys.slice(1);
-  const coLines = co.map(c => { const l = printLine(printsAt(series, ms, c).sort((a, b) => SAME_MINUTE_BIG.test(b.event) - SAME_MINUTE_BIG.test(a.event))); return l ? `In ${CCY_PLACE[c] ?? c}, ${lower1(l)}` : null; }).filter(Boolean);
-  const main = printLine(prints), line = [co.length && main ? `In ${CCY_PLACE[ccy] ?? ccy}, ${lower1(main)}` : main, ...coLines].filter(Boolean).join(' ') || null;
+  const coLines = co.map(c => { const l = printLine(printsAt(series, ms, c).sort((a, b) => SAME_MINUTE_BIG.test(b.event) - SAME_MINUTE_BIG.test(a.event)), c); return l ? `In ${CCY_PLACE[c] ?? c}, ${lower1(l)}` : null; }).filter(Boolean);
+  const main = printLine(prints, ccy), line = [co.length && main ? `In ${CCY_PLACE[ccy] ?? ccy}, ${lower1(main)}` : main, ...coLines].filter(Boolean).join(' ') || null;
   const shared = co.length ? 'They came out at the same minute, so the moves after carry all of them together.' : null;
   return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, pricedLine: pricedLine(prints, ccy, priced), shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
 }

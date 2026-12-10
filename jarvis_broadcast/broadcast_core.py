@@ -429,7 +429,7 @@ def release_words(name: str | None, ccy: str | None) -> str:
     """The words a listener would hear for this release: its bank for a decision, its family words, else the name's own longer words."""
     n = str(name or '')
     if _DECISION.search(n) and (ccy or '').upper() in _BANK_WORDS:
-        return _BANK_WORDS[(ccy or '').upper()] + r'|rate decision|interest rates?|hike|cut|held rates|on hold'
+        return _BANK_WORDS[(ccy or '').upper()] + (r'|federal funds' if (ccy or '').upper() == 'USD' else '')   # the bank's own name: 'rate decision' alone matched New Zealand's (9 Dec)
     for rx, words in _FAMILY_WORDS:
         if rx.search(n):
             return words
@@ -447,12 +447,19 @@ def content_problem(part: str, script, rel: dict | None = None, top: dict | None
     if not text.strip():
         return 'the script is empty'
     if part == 'special' and rel:
+        # sentence by sentence, the opening ("a release special on X, out at 19:00") left out: the broken 9 Dec FOMC special named the Fed only there,
+        # then read New Zealand and Canada. The release must be named with its figure (same or next sentence), and a reaction must follow within three.
         name = rel.get('name') or 'the release'
-        if not re.search(release_words(name, rel.get('ccy')), text, re.I):
-            return f'the special never names its release ({name})'
-        if not _FIGURE.search(text):
-            return f'the special never says a figure for {name}'
-        if not _REACTION.search(text):
+        sents = [x for x in re.split(r'(?<=[.!?])\s+', text) if x.strip()]
+        body = [x for x in sents if not re.search(r'release special on|this is helix|good (morning|evening|afternoon)', x, re.I)]
+        rx = re.compile(release_words(name, rel.get('ccy')), re.I)
+        named = [i for i, x in enumerate(body) if rx.search(x)]
+        if not named:
+            return f'the special never talks about its release ({name}) after the opening line'
+        with_fig = [i for i in named if _FIGURE.search(' '.join(body[i:i + 2]))]
+        if not with_fig:
+            return f'the special never says the figure for {name}'
+        if not any(_REACTION.search(' '.join(body[i:i + 4])) for i in with_fig):
             return f'the special never says how markets took {name}'
     if part == 'evening' and top and top.get('name'):
         if not re.search(release_words(top['name'], top.get('ccy')), text, re.I):

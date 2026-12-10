@@ -68,11 +68,15 @@ def test_content_problem_holds_a_special_without_its_release_figure_or_reaction(
     rel = {'name': 'Federal Funds Rate', 'ccy': 'USD'}
     good = [{'text': 'The Fed raised rates to 4.25 percent, as priced.'}, {'text': 'Gold dropped, about four times its usual half hour.'}]
     assert content_problem('special', good, rel) is None
-    assert 'never names' in content_problem('special', [{'text': 'Swiss inflation came in at 0.3 percent and the franc rose.'}], rel)
+    assert 'never talks about' in content_problem('special', [{'text': 'Swiss inflation came in at 0.3 percent and the franc rose.'}], rel)
     assert 'figure' in content_problem('special', [{'text': 'The Fed hiked and the dollar rose.'}], rel)
     assert 'how markets' in content_problem('special', [{'text': 'The Fed hiked to 4.25 percent.'}], rel)
     assert content_problem('special', [{'text': 'US inflation printed 0.3 percent; the dollar jumped.'}], {'name': 'CPI m/m', 'ccy': 'USD'}) is None
     assert content_problem('special', [], rel) == 'the script is empty'
+    # the broken 9 Dec FOMC special: the Fed only in the opening line, then New Zealand's and Canada's decisions
+    broken = [{'text': 'Good evening. This is Helix, with a release special on US Federal Funds Rate and FOMC Statement, out at 19:00 London time.'},
+              {'text': 'At 01:00, New Zealand rate decision came in at 3 percent. The New Zealand dollar surged 0.3 percent, about 3 times the usual.'}]
+    assert 'never talks about' in content_problem('special', broken, rel)
 
 
 def test_content_problem_evening_must_mention_the_days_top_release():

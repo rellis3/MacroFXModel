@@ -103,3 +103,10 @@ test('pricedLine: priced against delivered for a decision, said plainly; nothing
   assert.equal(pricedLine([{ event: 'CPI m/m', actual: '0.3%', estimate: '0.2%' }], 'USD', { stepBp: 23, probMove: 0.92 }), null);
   assert.equal(pricedLine(fed, 'USD', null), null);
 });
+
+test('printLine: a rate decision is said the way a person would', async () => {
+  const { printLine } = await import('./releaseSnapCore.js');
+  assert.equal(printLine([{ event: 'snb policy rate', actual: '0.00%', estimate: '0.00%' }], 'CHF'), 'The Swiss National Bank set its policy rate at 0 percent, exactly as forecast.');
+  assert.equal(printLine([{ event: 'federal funds rate', actual: '4.25%', estimate: '4.00%' }], 'USD'), 'The Fed set its policy rate at 4.25 percent, against 4 percent forecast.');
+  assert.match(printLine([{ event: 'cpi m/m', actual: '0.3%', estimate: '0.2%' }], 'USD'), /^CPI on the month came in at 0\.3 percent/);
+});
