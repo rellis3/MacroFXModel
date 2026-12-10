@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jordan Line System: All Assets</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;--bull:#10b981;--bear:#f97316;--amber:#d29922;--blue:#4f7df0;--violet:#a78bfa;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:13.5px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:var(--blue);text-decoration:none}
+.hdr{display:flex;gap:12px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(13,17,23,.96);z-index:5;flex-wrap:wrap}
+.hdr nav{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+h1{font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px}
+.box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:14px;margin-bottom:6px}
+h3{font-size:12.5px;margin:10px 0 4px;color:var(--text2)}
+p{color:var(--text2);margin-bottom:6px;max-width:110ch}
+p b,li b{color:var(--text)}
+ul{color:var(--text2);margin:0 0 6px 18px;max-width:110ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12.5px}
+th{text-align:left;color:var(--text3);font-weight:600;font-size:11px;padding:4px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #222a35;white-space:nowrap}
+td.wrapc{white-space:normal;min-width:220px}
+.neg{color:var(--bear)}.pos{color:var(--bull)}.mut{color:var(--text3)}
+.tag{font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid currentColor}
+.t-null{color:var(--bear)}.t-val{color:var(--bull)}.t-under{color:var(--amber)}.t-run{color:var(--blue)}.t-ctx{color:var(--violet)}
+button,select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font:12px inherit;min-height:30px}
+button{cursor:pointer}button:hover{border-color:var(--blue)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;color:var(--text3);font-size:12px}
+.ctl label{display:flex;gap:5px;align-items:center}
+svg{width:100%;height:auto;display:block}
+svg text{font:11px var(--mono);fill:var(--text2)}
+.note{font-size:12px;color:var(--text3)}
+.warn{font-size:12.5px;color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0}
+.kpi{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+.kpi .l{font-size:11px;color:var(--text3)}.kpi .v{font:600 17px var(--mono)}.kpi .s{font-size:11px;color:var(--text3)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text2);margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text2);margin:4px 0}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:10px}
+.ex img{width:100%;border:1px solid var(--border);border-radius:6px;background:#fff}
+.pager{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--text3)}
+@media (max-width:640px){.wrap{padding:12px 10px}.grid2,.ex{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Jordan line system: all assets</h1>
+  <nav>
+    <a href="#status">Status</a><a href="#config">Config</a><a href="#assets">Assets</a><a href="#portfolio">Portfolio</a>
+    <a href="#trades">Trades</a><a href="#examples">Examples</a><a href="#steps">Jordan's steps</a>
+    <a href="line-system-backtest.html">Gold backtest page</a><a href="gold-line-system.html">Gold study</a>
+  </nav>
+  <span class="note" id="built"></span>
+</div>
+<div class="wrap">
+
+<div class="box" id="status">
+  <h2>Where it stands</h2>
+  <div id="statusBody"><p class="note">Loading…</p></div>
+</div>
+
+<div class="box" id="config">
+  <h2>The system (Jordan's template, as tested)</h2>
+  <div class="grid2">
+    <div>
+      <h3>Rules</h3>
+      <ul>
+        <li><b>Lines:</b> Jordan's 8 only. HL projection up and down, Close+ and Close−, each at P75 and P90. Built each day at 00:00 London from our walk-forward vol forecast.</li>
+        <li><b>Direction:</b> fade the line. Shorts at HL up and Close+, longs at HL down and Close−.</li>
+        <li><b>Entry:</b> arm when price pokes 10% of the stop past the line, enter on the retest of the line. Fills are timed on tick data inside each 1-minute bar.</li>
+        <li><b>Target:</b> session VWAP ± 0.5 σ of VWAP.</li>
+        <li><b>Stop:</b> rolling median MAE per line, window picked per market on 2021–22 (1, 2 or 3 months). Floor 5 ticks. No trail, no break-even.</li>
+        <li><b>Exit:</b> flat at 22:00 London.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How it is judged</h3>
+      <ul>
+        <li><b>In-sample</b> 2021–22 (pick the stop window), <b>out-of-sample</b> 2023 → 2 Dec 2026 (the result).</li>
+        <li><b>R</b> = profit ÷ stop distance, <b>after costs</b>. Futures: commission + slippage in ticks. CFD: half the real spread at entry and at exit. Gross R = before costs.</li>
+        <li><b>Benchmark:</b> 20 shuffled line sets (real lines from other days of the same year). A market has to beat the 95th percentile of those.</li>
+        <li><b>Portfolio pass (all four):</b> 90% CI above 0; still positive without the best 1% of trades; above the shuffled p95; positive in 2023–24 and in 2025–26.</li>
+        <li><b>Tick coverage</b> must be ≥ 97% for a result to count.</li>
+        <li>Verdict words: VALIDATED, NULL, UNDERPOWERED, CONTEXT.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="box" id="assets">
+  <h2>Assets</h2>
+  <p class="note">Out-of-sample 2023 → 2 Dec 2026, net R per trade, 90% CI from a 63-session block bootstrap. Grey rows have not finished.</p>
+  <div class="scroll"><table id="assetT"></table></div>
+</div>
+
+<div class="box" id="portfolio">
+  <h2>Portfolio</h2>
+  <div id="portNote"></div>
+  <div class="chk" id="portChk"></div>
+  <div class="kpis" id="portK"></div>
+  <div class="legend"><span><i style="background:var(--bull)"></i>net R, cumulative</span><span><i style="background:var(--text3)"></i>gross R (before costs)</span><span><i style="background:var(--bear);height:8px;opacity:.35"></i>drawdown</span><span class="note">shaded = in-sample 2021–22</span></div>
+  <div id="eq"></div>
+  <div class="grid2">
+    <div><h3>By year (net R)</h3><div class="scroll"><table id="yearT"></table></div></div>
+    <div id="scanPorts"></div>
+  </div>
+</div>
+
+<div class="box" id="trades">
+  <h2>Trades</h2>
+  <div class="ctl">
+    <label>Market <select id="tMkt"></select></label>
+    <label>Year <select id="tYear"><option value="">all</option></select></label>
+    <label>Line <select id="tLine"><option value="">all</option></select></label>
+    <label>Outcome <select id="tOut"><option value="">all</option></select></label>
+    <button id="csv">CSV</button>
+    <span class="note" id="tSum"></span>
+  </div>
+  <div class="scroll"><table id="tradeT"></table></div>
+  <div class="pager"><button id="prev">◀</button><span id="pg"></span><button id="next">▶</button></div>
+</div>
+
+<div class="box" id="examples">
+  <h2>Trade examples, gold, one of each outcome per year</h2>
+  <p class="note">A check that the mechanics do what the rules say (Jordan #18), not a test.</p>
+  <div class="ex" id="exImgs"></div>
+</div>
+
+<div class="box" id="steps">
+  <h2>Jordan's steps</h2>
+  <div id="openSteps"></div>
+  <h3>Every message, mapped to what we did</h3>
+  <div class="scroll"><table id="stepT"></table></div>
+</div>
+
+</div>
+<script>
+const D='analysis/output/jordan-line-system/';
+let P=null, MK=[], TR={}, cur=[], page=0;
+const PS=200;
+const fx=(v,n=3)=>v==null||!isFinite(v)?'—':(v>0?'+':'')+(+v).toFixed(n);
+const cls=v=>v==null?'mut':v>0?'pos':v<0?'neg':'';
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tagOf=s=>{s=(s||'').toUpperCase();return s.includes('VALID')?'t-val':s.includes('UNDER')?'t-under':s.includes('NULL')?'t-null':s.includes('RUN')||s.includes('OPEN')?'t-run':'t-ctx'};
+
+function marketVerdict(m){
+  if(m.cov!=null&&m.cov<97) return ['coverage '+m.cov+'%','t-under'];
+  const lo=m.OOS_ci?.[0], beat=m.OOS_R!=null&&m.fake_p95!=null&&m.OOS_R>m.fake_p95;
+  if(lo!=null&&lo>0&&beat) return ['passes alone','t-val'];
+  if(m.OOS_R>0) return ['positive, CI crosses 0','t-under'];
+  return ['negative','t-null'];
+}
+
+async function load(){
+  P=await (await fetch(D+'page.json',{cache:'no-store'})).json();
+  document.getElementById('built').textContent='data built '+P.built+' London';
+  const B=Object.values(P.banked);
+  MK=B.map(m=>({...m,src:'banked'}));
+  for(const [scan,kind] of [[P.fut_scan,'F'],[P.cfd_scan,'C']]){
+    if(scan.done) for(const m of scan.markets){
+      if(kind==='F'&&P.banked[m.sym]) continue;   // banked row is the same market, same rules
+      MK.push({...m,src:kind==='F'?'futures scan':'CFD scan'});
+    }
+  }
+  renderStatus(); renderAssets(); renderPortfolioChk(); renderSteps(); renderExamples(); initTrades();
+}
+
+function renderStatus(){
+  const f=P.fut_scan,c=P.cfd_scan,b=P.banked;
+  let h=`<p><b>Banked (futures, tick fills, to 2 Dec 2026):</b> gold ${fx(b.GOLD.OOS_R)}R a trade after costs (CI ${fx(b.GOLD.OOS_ci[0])} to ${fx(b.GOLD.OOS_ci[1])}, crosses 0), NQ ${fx(b.NQ.OOS_R)}R, 6E ${fx(b.EURUSD.OOS_R)}R. Only gold is positive and it is not proven. 6E has no edge before costs and costs ${(+b.EURUSD.cost_R).toFixed(2)}R a trade. Jordan's own recipe lines on 6E: ${fx(b.EURUSD.recipe.OOS_gross)}R before costs, ${fx(b.EURUSD.recipe.OOS_R)}R after.</p>`;
+  h+=`<p><b>Multi-asset scan:</b> `+(f.done?`futures verdict <span class="tag ${tagOf(f.verdict)}">${f.verdict}</span>`:`futures <span class="tag t-run">running</span>`)+' · '+(c.done?`CFD verdict <span class="tag ${tagOf(c.verdict)}">${c.verdict}</span>`:`CFD <span class="tag t-run">running</span>`)+`</p>`;
+  if(!f.done||!c.done) h+=`<p class="warn">12 futures and 15 CFDs (S&amp;P 500, Dow, Russell, FTSE, DAX, GBP, AUD, NZD, CAD, CHF, JPY, EUR/JPY and the CFD versions of gold, NQ and EUR/USD) are being run. The step holding them up is downloading tick data from Dukascopy, which is slow and dropping most requests. Latest: ${esc(f.status||c.status||'—')}. The rows below fill in when the scans finish and the page data is rebuilt.</p>`;
+  h+=`<p><b>Forward record:</b> ${esc(P.forward.arms.join('; '))}. Recording ${esc(P.forward.window)}, ${esc(P.forward.look)}.</p>`;
+  h+=`<p><b>Poke size:</b> gold <span class="tag t-null">${P.poke.gold.verdict}</span> (${esc(P.poke.gold.note)}). NQ and 6E `+(P.poke.nq_6e?`<span class="tag ${tagOf(P.poke.nq_6e.verdict)}">${esc(P.poke.nq_6e.verdict)}</span>`:`<span class="tag t-run">running</span>`)+`.</p>`;
+  document.getElementById('statusBody').innerHTML=h;
+}
+
+function renderAssets(){
+  const pend=[];
+  const have=new Set(MK.map(m=>m.kind+m.sym));
+  const FUTS=['GOLD','NQ','EURUSD','SPX500','US30','US2000','GBPUSD','AUDUSD','NZDUSD','USDCAD','USDCHF','USDJPY'];
+  const CFDS=['GOLD','NQ','EURUSD','EURJPY','SPX500','US30','US2000','UK100','DE30','GBPUSD','AUDUSD','NZDUSD','USDCAD','USDCHF','USDJPY'];
+  const L={GOLD:'Gold',NQ:'Nasdaq 100',EURUSD:'EUR/USD',SPX500:'S&P 500',US30:'Dow',US2000:'Russell 2000',GBPUSD:'GBP/USD',AUDUSD:'AUD/USD',NZDUSD:'NZD/USD',USDCAD:'USD/CAD',USDCHF:'USD/CHF',USDJPY:'USD/JPY',EURJPY:'EUR/JPY',UK100:'FTSE 100',DE30:'DAX'};
+  FUTS.forEach(s=>{if(!have.has('F'+s))pend.push({sym:s,kind:'F',label:L[s]})});
+  CFDS.forEach(s=>{if(!have.has('C'+s))pend.push({sym:s,kind:'C',label:L[s]})});
+  let h='<thead><tr><th>Market</th><th>Type</th><th>Stop window</th><th>IS n</th><th>IS R</th><th>OOS n</th><th>OOS net R</th><th>90% CI</th><th>Gross R</th><th>Cost R</th><th>Shuffled p95</th><th>Tick cov</th><th>Read</th><th>Source</th></tr></thead><tbody>';
+  for(const m of MK){
+    const [v,c]=marketVerdict(m);
+    h+=`<tr><td><b>${esc(m.label)}</b>${m.fut&&m.kind==='F'?' <span class="mut">'+m.fut+'</span>':''}</td><td>${m.kind==='F'?'futures':'CFD'}</td><td>${m.win}</td><td>${m.IS_n}</td><td class="${cls(m.IS_R)}">${fx(m.IS_R)}</td><td>${m.OOS_n}</td><td class="${cls(m.OOS_R)}"><b>${fx(m.OOS_R)}</b></td><td>${fx(m.OOS_ci?.[0])} … ${fx(m.OOS_ci?.[1])}</td><td class="${cls(m.OOS_gross)}">${fx(m.OOS_gross)}</td><td>${fx(m.cost_R,2)}</td><td>${fx(m.fake_p95)}</td><td>${m.cov??'—'}%</td><td><span class="tag ${c}">${v}</span></td><td class="mut">${esc(m.src)}</td></tr>`;
+  }
+  for(const m of pend) h+=`<tr class="mut"><td>${esc(m.label)}</td><td>${m.kind==='F'?'futures':'CFD'}</td><td colspan="11">running</td><td>${m.kind==='F'?'futures scan':'CFD scan'}</td></tr>`;
+  h+='</tbody>';
+  document.getElementById('assetT').innerHTML=h;
+  if(P.banked.NQ.cov<97) document.getElementById('assetT').insertAdjacentHTML('afterend',`<p class="note">NQ's banked run has ${P.banked.NQ.cov}% tick coverage (the rest filled from 1-minute bars). The scan re-runs NQ to ≥ 97%.</p>`);
+}
+
+function renderPortfolioChk(){
+  const f=P.fut_scan;
+  const h1=f.done?(f.portfolios.find(p=>p.label.startsWith('H1'))||{}).markets||[]:[];
+  let note;
+  if(f.done) note=`<p>Ticked by default: the <b>futures markets picked on 2021–22 only</b> (IS net R &gt; 0 with ≥ 30 trades). That pick is the test; ticking other boxes is exploring after the fact and is not a result.</p>`;
+  else note=`<p class="warn">The portfolio test has not run yet. Until it does, the curve below is the three banked futures markets, to show the tool works. Picking markets by eye after seeing their curves is hindsight, not a portfolio result.</p>`;
+  document.getElementById('portNote').innerHTML=note;
+  const box=document.getElementById('portChk');
+  box.innerHTML=MK.map((m,i)=>{const on=f.done?(m.kind==='F'&&h1.includes(m.sym)):m.src==='banked'&&m.sym==='GOLD';return `<label><input type="checkbox" data-i="${i}" ${on?'checked':''}> ${esc(m.label)} ${m.kind==='F'?'fut':'CFD'}</label>`}).join('');
+  box.onchange=renderPortfolio;
+  renderPortfolio(); renderScanPorts();
+}
+
+function renderScanPorts(){
+  const f=P.fut_scan,c=P.cfd_scan;let h='';
+  for(const [nm,s] of [['Futures',f],['CFD',c]]){
+    if(!s.done) continue;
+    h+=`<h3>${nm} portfolio tests</h3><table><thead><tr><th>Set</th><th>Markets</th><th>n</th><th>Net R</th><th>90% CI</th><th>Shuffled p95</th><th>23–24</th><th>25–26</th><th>All 4 gates</th></tr></thead><tbody>`;
+    for(const p of s.portfolios) h+=`<tr><td>${esc(p.label)}</td><td class="wrapc">${esc((p.markets||[]).join(', '))}</td><td>${p.n??'—'}</td><td class="${cls(p.mean)}">${fx(p.mean)}</td><td>${p.ci?fx(p.ci[0])+' … '+fx(p.ci[1]):'—'}</td><td>${fx(p.fake_p95)}</td><td class="${cls(p.half1)}">${fx(p.half1)}</td><td class="${cls(p.half2)}">${fx(p.half2)}</td><td>${p.all_pass==null?'—':p.all_pass?'<span class="tag t-val">yes</span>':'<span class="tag t-null">no</span>'}</td></tr>`;
+    h+='</tbody></table>';
+  }
+  document.getElementById('scanPorts').innerHTML=h||'<h3>Portfolio tests</h3><p class="note">Appear here when the scans finish.</p>';
+}
+
+async function trades(m){
+  const k=m.kind+m.sym;
+  if(!TR[k]){const j=await (await fetch(D+m.trades,{cache:'no-store'})).json();TR[k]=j.rows.map(r=>Object.fromEntries(j.cols.map((c,i)=>[c,r[i]])))}
+  return TR[k];
+}
+
+async function renderPortfolio(){
+  const sel=[...document.querySelectorAll('#portChk input:checked')].map(i=>MK[+i.dataset.i]);
+  const day={},gday={},yr={};
+  for(const m of sel){
+    for(const t of await trades(m)){
+      day[t.date]=(day[t.date]||0)+t.R; gday[t.date]=(gday[t.date]||0)+t.gR;
+      const y=t.date.slice(0,4); yr[y]=yr[y]||{n:0,R:0,g:0,w:0}; yr[y].n++; yr[y].R+=t.R; yr[y].g+=t.gR; if(t.R>0)yr[y].w++;
+    }
+  }
+  const ds=Object.keys(day).sort();
+  let c=0,g=0,pk=0,mdd=0; const pts=ds.map(d=>{c+=day[d];g+=gday[d];pk=Math.max(pk,c);mdd=Math.min(mdd,c-pk);return [d,c,g,c-pk]});
+  const oos=ds.filter(d=>d>='2023');let on=0,oR=0;for(const y in yr)if(y>='2023'){on+=yr[y].n;oR+=yr[y].R}
+  document.getElementById('portK').innerHTML=sel.length?[
+    ['Markets',sel.length,sel.map(m=>m.label).join(', ')],
+    ['OOS trades',on,'2023 → 2 Dec 2026'],
+    ['OOS net R / trade',fx(on?oR/on:null),'after costs'],
+    ['OOS total R',fx(oR,1),'sum of R'],
+    ['Max drawdown',fx(mdd,1)+'R','whole period, in R']
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join(''):'';
+  drawEq(pts);
+  let h='<thead><tr><th>Year</th><th>Trades</th><th>Win %</th><th>Net R / trade</th><th>Net R total</th><th>Gross R / trade</th></tr></thead><tbody>';
+  for(const y of Object.keys(yr).sort()){const r=yr[y];h+=`<tr><td>${y}${y<'2023'?' <span class="mut">IS</span>':''}</td><td>${r.n}</td><td>${(100*r.w/r.n).toFixed(0)}%</td><td class="${cls(r.R)}">${fx(r.R/r.n)}</td><td class="${cls(r.R)}">${fx(r.R,1)}</td><td class="${cls(r.g)}">${fx(r.g/r.n)}</td></tr>`}
+  document.getElementById('yearT').innerHTML=h+'</tbody>';
+}
+
+function drawEq(pts){
+  const el=document.getElementById('eq');
+  if(!pts.length){el.innerHTML='<p class="note">Tick at least one market.</p>';return}
+  const W=1200,H=300,l=50,r=10,t=10,b=24,n=pts.length;
+  const ys=pts.flatMap(p=>[p[1],p[2],p[3]]),lo=Math.min(0,...ys),hi=Math.max(0,...ys);
+  const X=i=>l+(W-l-r)*i/(n-1||1),Y=v=>t+(H-t-b)*(hi-v)/((hi-lo)||1);
+  const path=k=>pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p[k]).toFixed(1)).join('');
+  const isEnd=pts.findIndex(p=>p[0]>='2023');
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  if(isEnd>0) s+=`<rect x="${l}" y="${t}" width="${X(isEnd)-l}" height="${H-t-b}" fill="#ffffff" opacity=".04"/>`;
+  s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p[3]).toFixed(1)).join('')}L${X(n-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="var(--bear)" opacity=".18"/>`;
+  s+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#30363d"/>`;
+  for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4;s+=`<text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(0)}</text>`}
+  let last='';pts.forEach((p,i)=>{const y=p[0].slice(0,4);if(y!==last){last=y;s+=`<text x="${X(i)}" y="${H-6}">${y}</text><line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${H-b}" stroke="#222a35"/>`}});
+  s+=`<path d="${path(2)}" fill="none" stroke="var(--text3)" stroke-width="1.2"/><path d="${path(1)}" fill="none" stroke="var(--bull)" stroke-width="1.8"/></svg>`;
+  el.innerHTML=s;
+}
+
+function initTrades(){
+  const m=document.getElementById('tMkt');
+  m.innerHTML=MK.map((x,i)=>`<option value="${i}">${esc(x.label)} (${x.kind==='F'?'futures':'CFD'})</option>`).join('');
+  for(const id of ['tMkt','tYear','tLine','tOut']) document.getElementById(id).onchange=e=>{if(id==='tMkt')fillFilters();else{page=0;renderTrades()}};
+  document.getElementById('prev').onclick=()=>{if(page>0){page--;renderTrades()}};
+  document.getElementById('next').onclick=()=>{if((page+1)*PS<cur.length){page++;renderTrades()}};
+  document.getElementById('csv').onclick=csv;
+  fillFilters();
+}
+async function fillFilters(){
+  const all=await trades(MK[+document.getElementById('tMkt').value]);
+  const opt=(id,vals)=>document.getElementById(id).innerHTML='<option value="">all</option>'+vals.map(v=>`<option>${esc(v)}</option>`).join('');
+  opt('tYear',[...new Set(all.map(t=>t.date.slice(0,4)))].sort());
+  opt('tLine',[...new Set(all.map(t=>t.line))].sort());
+  opt('tOut',[...new Set(all.map(t=>t.outcome))].sort());
+  page=0;renderTrades();
+}
+async function renderTrades(){
+  const all=await trades(MK[+document.getElementById('tMkt').value]);
+  const $=id=>document.getElementById(id),y=$('tYear').value,ln=$('tLine').value,o=$('tOut').value;
+  cur=all.filter(t=>(!y||t.date.startsWith(y))&&(!ln||t.line===ln)&&(!o||t.outcome===o));
+  const n=cur.length,sR=cur.reduce((a,t)=>a+t.R,0),w=cur.filter(t=>t.R>0).length;
+  document.getElementById('tSum').textContent=`${n} trades · win ${n?(100*w/n).toFixed(0):0}% · net ${fx(n?sR/n:null)}R a trade · total ${fx(sR,1)}R`;
+  const pdp=v=>v==null?'—':Math.abs(v)<20?(+v).toFixed(5):(+v).toFixed(2);
+  let h='<thead><tr><th>Date</th><th>Fill (London)</th><th>Exit</th><th>Line</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Exit price</th><th>Outcome</th><th>Net R</th><th>Gross R</th><th>Tick fill</th></tr></thead><tbody>';
+  for(const t of cur.slice(page*PS,(page+1)*PS)) h+=`<tr><td>${t.date}</td><td>${t.fill}</td><td>${t.exit_t}</td><td>${esc(t.line)}</td><td>${t.side}</td><td>${pdp(t.entry)}</td><td>${pdp(t.stop)}</td><td>${pdp(t.target)}</td><td>${pdp(t.exit)}</td><td>${t.outcome}</td><td class="${cls(t.R)}">${fx(t.R,2)}</td><td class="${cls(t.gR)}">${fx(t.gR,2)}</td><td class="mut">${t.tick?'yes':'1-min'}</td></tr>`;
+  document.getElementById('tradeT').innerHTML=h+'</tbody>';
+  document.getElementById('pg').textContent=n?`${page*PS+1}–${Math.min(n,(page+1)*PS)} of ${n}`:'none';
+}
+function csv(){
+  const m=MK[+document.getElementById('tMkt').value],cols=['date','fill','exit_t','line','side','entry','stop','target','exit','outcome','R','gR','tick'];
+  const txt=[cols.join(',')].concat(cur.map(t=>cols.map(c=>t[c]).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`jordan_lines_${m.kind}_${m.sym}.csv`;a.click();
+}
+
+function renderExamples(){
+  document.getElementById('exImgs').innerHTML=P.examples.map(f=>`<a href="analysis/output/line-system-trade-examples/${f}" target="_blank"><img loading="lazy" src="analysis/output/line-system-trade-examples/${f}" alt="${f}"></a>`).join('');
+}
+
+function renderSteps(){
+  document.getElementById('openSteps').innerHTML='<h3>Open steps</h3><ul>'+P.open_steps.map(s=>`<li><b>${s.id}.</b> ${esc(s.title)} <span class="tag ${tagOf(s.status)}">${s.status}</span></li>`).join('')+'</ul>';
+  let h='<thead><tr><th>#</th><th>Date</th><th>Jordan said</th><th>What we did</th><th>Verdict</th><th>Status</th></tr></thead><tbody>';
+  const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  for(const r of P.steps) h+=`<tr><td>${r.n}</td><td>${esc(r.date)}</td><td class="wrapc">${md(r.said)}</td><td class="wrapc">${md(r.did)}</td><td class="wrapc">${md(r.verdict)}</td><td>${esc(r.status)}</td></tr>`;
+  document.getElementById('stepT').innerHTML=h+'</tbody>';
+}
+load().catch(e=>{document.getElementById('statusBody').innerHTML='<p class="warn">Could not load page data: '+esc(e.message)+'</p>'});
+</script>
+</body>
+</html>

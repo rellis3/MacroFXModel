@@ -4,7 +4,7 @@
 transcripts), checked against the research register. Jordan (CT) is a C.OG group member who trades a vol-line system on
 gold, NQ, EUR/USD and EUR/JPY. Ken is a colleague who also follows Jordan; his numbers are comparison only.
 
-Work through the open steps (§2) in order. When one changes status, update this file, the register and the research board.
+All of this is on one page: jordan-line-system.html (assets, portfolio, trades, examples, these steps). Work through the open steps (§2) in order. When one changes status, update this file, the register and the research board.
 
 Status words: **DONE** (tested and banked), **PART** (part of the ask is done), **OPEN** (not started),
 **ASK** (needs an answer from Jordan before any test).
@@ -36,28 +36,28 @@ Status words: **DONE** (tested and banked), **PART** (part of the ask is done), 
 
 ## 2. Open steps, in order
 
-**A. Send Jordan the questions (ASK).** One message, no stop question (settled by #11). Ask:
+**A. Send Jordan the questions (SKIPPED: owner 2026-12-10, Jordan won't share his analysis or costs).** One message, no stop question (settled by #11). Ask:
 1. What does a 6E / EUR/USD trade cost him in ticks or R, and does he trade the futures or a CFD?
 2. Which statistic does he read from a level's history (#8): win rate at 1R, MAE against the stop, the lookback, the time of day?
 3. Can he share a handful of real fills (gold and EUR/USD), so we can check our fill rule matches his?
 
 The answers decide B and D. Nothing else waits on them.
 
-**B. Jordan's recipe lines on 6E: confirm on new days only (OPEN).** This is his clue #3 showing up: a cruder
+**B. Jordan's recipe lines on 6E: confirm on new days only (FORWARD: arm B1 of `line-system-forward-record`, scored on or after 2027-06-02).** This is his clue #3 showing up: a cruder
 forecaster made a better 6E system before costs (+0.18R vs ours, `line-edge-gold-vs-eur`). Register it as its own study and
 add it as a layer on top of our lines, which stay as they are. Score it on sessions after 2026-12-02 only. It still loses after costs
 (−0.16R), so it only matters if A shows his costs are much lower than ours.
 
-**C. Poke size on NQ and 6E (OPEN, #16).** Same 10 arms as `gold-line-poke-size`, IS 2021–22, OOS 2023–26, tick fills.
+**C. Poke size on NQ and 6E (RUNNING: `line-poke-size-nq-6e`, #16).** Same 10 arms as `gold-line-poke-size`, IS 2021–22, OOS 2023–26, tick fills.
 Gold was NULL, so expect little, but it is the one Jordan task we only did on one market.
 
-**D. EUR/JPY (OPEN, #20).** The fourth market he trades and the only one we have never run. Needs the line build and a
+**D. EUR/JPY (RUNNING: in `line-system-cfd-scan` with 14 other CFDs; futures twins in `line-system-portfolio-scan`, #20).** The fourth market he trades and the only one we have never run. Needs the line build and a
 cost figure first (no NT8 future of our own; Dukascopy ticks exist). Run the same template system with tick fills.
 
-**E. Trade examples per year (PART, #18).** For the gold system on our lines: 2–3 trades a year 2021–2026 on the chart
+**E. Trade examples per year (DONE: analysis/output/line-system-trade-examples, #18).** For the gold system on our lines: 2–3 trades a year 2021–2026 on the chart
 (win, loss, BE), on line-system-backtest.html. A check of the mechanics, not a test.
 
-**F. Gold forward record, then the lockbox once.** Gold is the only market positive after costs (+0.08R, CI crosses 0).
+**F. Gold forward record, then the lockbox once (FORWARD: arm F1 of `line-system-forward-record`).** Gold is the only market positive after costs (+0.08R, CI crosses 0).
 Record it forward with the template as it is (no Asia filter: Asia carries 6% of the gross). Open the lockbox
 once, at the end.
 

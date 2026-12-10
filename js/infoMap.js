@@ -188,6 +188,7 @@ export const EXCLUDED_PAGES = {
   'gold-rolling-mae.html': 'research',
   'gold-line-system.html': 'research',
   'line-system-backtest.html': 'research',
+  'jordan-line-system.html': 'research',
   'gold-night-range-backtest.html': 'research',
   'desk-office.html': 'desk: internal analysis',
   'desk-run.html': 'desk: analysts and the book',
