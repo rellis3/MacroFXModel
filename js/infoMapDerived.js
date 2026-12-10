@@ -787,7 +787,7 @@ export const DERIVED = {
     {
      "file": "fomc-sentiment.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-09",
      "hub": [
       "macro"
      ]
@@ -3340,6 +3340,7 @@ export const DERIVED = {
      "js/terminal/broadcastHeadline.js",
      "js/terminal/chainBoard.js",
      "js/terminal/dayAheadCore.js",
+     "js/terminal/decisionCardCore.js",
      "js/terminal/ecoGridCore.js",
      "js/terminal/ecoGridView.js",
      "js/terminal/eventMovesCore.js",
@@ -3435,6 +3436,8 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/dayAheadCore.js",
+     "js/terminal/decisionCardCore.js",
      "js/terminal/eveningCore.js",
      "js/terminal/eventMovesCore.js",
      "js/terminal/eventReplay.js",
@@ -3447,7 +3450,8 @@ export const DERIVED = {
      "js/terminal/shockwaveCore.js",
      "js/terminal/sinceLast.js",
      "js/terminal/terminalFeel.js",
-     "js/terminal/traderReadView.js"
+     "js/terminal/traderReadView.js",
+     "js/terminal/worldBoards.js"
     ],
     "today": [
      "today.html"
@@ -3953,7 +3957,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-09",
+     "lastModified": "2026-12-10",
      "hub": [
       "live"
      ]
@@ -4695,6 +4699,7 @@ export const DERIVED = {
    "names": {
     "terminal": [
      "desk-terminal.html",
+     "js/terminal/decisionCardView.js",
      "js/terminal/ecoGridView.js",
      "js/terminal/eventMovesView.js",
      "js/terminal/fxPerfCore.js",
@@ -5156,7 +5161,7 @@ export const DERIVED = {
     {
      "file": "oi-dashboard-v2.html",
      "exists": true,
-     "lastModified": "2026-12-09",
+     "lastModified": "2026-12-10",
      "hub": [
       "live"
      ]
@@ -5816,7 +5821,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 272,
+ "rootPageCount": 273,
  "packFeeds": 115,
- "generatedAt": "2026-12-09"
+ "generatedAt": "2026-12-10"
 };
