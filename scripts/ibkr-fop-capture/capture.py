@@ -1,5 +1,5 @@
 """
-IBKR FUTURES-OPTIONS INTRADAY CAPTURE: the real CME options (gold GC on COMEX, NQ and ES on CME) every 15 minutes, free.
+IBKR FUTURES-OPTIONS INTRADAY CAPTURE: the real CME options (gold GC and silver SI on COMEX; NQ, ES, RTY and 6E on CME) every 15 minutes, free.
 
 Why: the daily CME capture (QuikStrike) is one end-of-day book. The owner asked for intraday options movement without paid data
 (2026-12-10). IB Gateway's delayed feed (paper account, market data type 3, about 10-15 min behind) gives, per contract, bid, ask,
@@ -15,7 +15,7 @@ What it does on each run:
     snapshot not yet in R2 to fop_intraday/<ROOT>/<date>/<hhmmss>.json (so a run without R2 is caught up by the next one)
 
 Snapshot rows use the Cboe intraday log's columns (js/cboeIntraday.js INTRADAY_FIELDS), with an OCC-style id
-(ROOT YYMMDD C/P strike*1000 in 8 digits, ROOT = GC / NQ / ES), so the server reuses volumeBetween / flowByStrike unchanged.
+(ROOT YYMMDD C/P strike*1000 in 8 digits, ROOT = GC / NQ / ES / RTY / SI / EUR, the euro's 6E stored as EUR), so the server reuses volumeBetween / flowByStrike unchanged.
 last_ms is 0: the delayed feed does not give the last trade's time. Two option classes expiring the same day are merged per strike
 (volume and open interest summed).
 
@@ -37,10 +37,13 @@ import logging  # noqa: E402
 logging.getLogger('ib_insync.wrapper').setLevel(logging.CRITICAL)   # one 'delayed data' notice per contract otherwise floods the log
 
 FIELDS = ['option', 'bid', 'ask', 'volume', 'open_interest', 'iv', 'gamma', 'last_px', 'last_ms']
-MARKETS = [  # root, exchange, future months to use (None = every listed month)
-    ('GC', 'COMEX', {'G', 'J', 'M', 'Q', 'V', 'Z'}),   # gold's active months; the options on them include the serial months
-    ('NQ', 'CME', None),
-    ('ES', 'CME', None),
+MARKETS = [  # root (our id: letters only, the OCC-style ids need it), IB symbol, the future's trading class, exchange, future months (None = all)
+    ('GC', 'GC', 'GC', 'COMEX', {'G', 'J', 'M', 'Q', 'V', 'Z'}),   # gold's active months; the options on them include the serial months
+    ('NQ', 'NQ', 'NQ', 'CME', None),
+    ('ES', 'ES', 'ES', 'CME', None),
+    ('RTY', 'RTY', 'RTY', 'CME', None),                             # Russell 2000 (2026-12-10: replaces the Cboe IWM proxy)
+    ('SI', 'SI', 'SI', 'COMEX', {'H', 'K', 'N', 'U', 'Z'}),        # silver: options sit on these futures only (replaces SLV)
+    ('EUR', 'EUR', '6E', 'CME', {'H', 'M', 'U', 'Z'}),              # euro: options (serials and weeklies too) sit on the quarterlies (replaces FXE)
 ]
 MONTH_CODE = {1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M', 7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'}
 WINDOW = 0.03
@@ -79,10 +82,10 @@ def occ(root, exp, cp, k):
     return f'{root}{exp[2:8]}{cp}{int(round(k * 1000)):08d}'
 
 
-def futures_for(ib, root, exch, months):
-    det = ib.reqContractDetails(Future(root, exchange=exch))
+def futures_for(ib, cls, sym, exch, months):
+    det = ib.reqContractDetails(Future(sym, exchange=exch))
     today = datetime.now(timezone.utc).strftime('%Y%m%d')
-    fut = sorted((d.contract for d in det if d.contract.lastTradeDateOrContractMonth >= today),
+    fut = sorted((d.contract for d in det if d.contract.lastTradeDateOrContractMonth >= today and d.contract.tradingClass == cls),
                  key=lambda c: c.lastTradeDateOrContractMonth)
     if months:
         fut = [c for c in fut if MONTH_CODE[int(c.lastTradeDateOrContractMonth[4:6])] in months]
@@ -101,9 +104,9 @@ def price_of(ib, contracts):
     return out
 
 
-def contracts_for(ib, root, exch, months):
+def contracts_for(ib, root, sym, cls, exch, months):
     """Every option contract to quote for one market, and each expiry's underlying price."""
-    futs = futures_for(ib, root, exch, months)
+    futs = futures_for(ib, cls, sym, exch, months)
     if not futs:
         return [], {}
     px = price_of(ib, futs)
@@ -215,10 +218,10 @@ def main():
         return 2
     ib.reqMarketDataType(3)
     try:
-        for root, exch, months in MARKETS:
+        for root, sym, cls, exch, months in MARKETS:
             t0 = time.time()
             try:
-                picks, und = contracts_for(ib, root, exch, months)
+                picks, und = contracts_for(ib, root, sym, cls, exch, months)
                 rows = quote_all(ib, root, picks) if picks else []
             except Exception as e:
                 log(root, 'failed:', e)

@@ -87,8 +87,8 @@ export function csv(frames) {
 }
 
 /** The symbols the replay offers (the archive holds 18; these are the ones with a useful smile) and the ones with 15-minute chains. */
-export const SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'RUT', 'IWM', 'DJX', 'DIA', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'FXE'];
-export const INTRA_SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'GLD', 'SLV', 'FXE', 'IWM'];   // GLD/SLV/FXE/IWM logged from 2026-12-10
+export const SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'RUT', 'IWM', 'DJX', 'DIA', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'FXE', 'GC', 'SI', 'EUR'];   // GC/SI/EUR: CME futures options, IBKR 15-minute capture only
+export const INTRA_SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'GLD', 'SLV', 'FXE', 'IWM', 'GC', 'SI', 'EUR'];   // Cboe log until about 2026-11-19 (403 since); GC/SI/EUR from the IBKR capture (the route also serves NQ, ES, RTY by sym=)
 /** The OI terrain card's market -> the symbol whose chain stands for it (an ETF proxy for gold). */
 export const SYM_OF_INST = { NQ: 'NDX', SPX500: 'SPX', US2000: 'RUT', US30: 'DJX', GOLD: 'GLD' };
 /** A word a person typed -> a symbol, or null. */

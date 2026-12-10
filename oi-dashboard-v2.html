@@ -1077,7 +1077,7 @@ const DD_PAIRS = { NAS100_USD: 'NDX', SPX500_USD: 'SPX', US2000_USD: null, US30_
 const DD_FLOW = { NAS100_USD: 'NDX', SPX500_USD: 'SPX', US2000_USD: 'IWM', 'XAU/USD': 'GLD', 'EUR/USD': 'FXE', 'XAG/USD': 'SLV' };
 const DD_PROXY = new Set(['IWM', 'GLD', 'FXE', 'SLV']);
 // The real CME futures options (/api/fop-intraday, IB Gateway delayed, laptop capture from 2026-12-10). Used first when the day is held; Cboe otherwise.
-const DD_CME = { 'XAU/USD': 'GC', NAS100_USD: 'NQ', SPX500_USD: 'ES' };
+const DD_CME = { 'XAU/USD': 'GC', NAS100_USD: 'NQ', SPX500_USD: 'ES', US2000_USD: 'RTY', 'XAG/USD': 'SI', 'EUR/USD': 'EUR' };
 const DD_LEVELS = [['callWallGamma', 'Call wall (gamma)', '#2f8fcc'], ['putWallGamma', 'Put wall (gamma)', '#c07f22'], ['gexFlip', 'GEX flip', '#9b7be0'], ['maxPain', 'Max pain', '#d6b44a']];
 const DD_CACHE = {};
 async function ddGet(url) { const c = DD_CACHE[url]; if (c && Date.now() - c.at < 120000) return c.j; const r = await fetch(url, { cache: 'no-store' }); const j = await r.json(); DD_CACHE[url] = { at: Date.now(), j }; return j; }
@@ -1095,7 +1095,7 @@ function ddRows(row) {
 async function drawDayDrift() {
   const body = $('#ddBody'); if (!body) return;
   const pair = SYM;
-  if (!(pair in DD_PAIRS) && DD_FLOW[pair]) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty" style="margin-bottom:10px">Cboe level snapshots cover the US indices only; below is what traded in ' + DD_FLOW[pair] + ' options through the day.</div><div id="ddFlow"><div class="empty">Checking the 15-minute log…</div></div>'; drawDayFlow(pair, null); return; }
+  if (!(pair in DD_PAIRS) && DD_FLOW[pair]) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty" style="margin-bottom:10px">Level snapshots cover the US indices only; below is what traded in ' + (DD_CME[pair] ? 'CME ' + DD_CME[pair] + ' futures' : DD_FLOW[pair]) + ' options through the day.</div><div id="ddFlow"><div class="empty">Checking the 15-minute log…</div></div>'; drawDayFlow(pair, null); return; }
   if (!(pair in DD_PAIRS)) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty">The Cboe books cover Nasdaq, S&P, Russell and Dow, and the 15-minute flow log adds gold, silver and EUR/USD. Pick one of those markets in the bar above.</div>'; return; }
   $('#ddDay').style.display = '';
   let snap;

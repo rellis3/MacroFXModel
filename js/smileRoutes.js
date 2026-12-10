@@ -5,7 +5,9 @@
  *   GET /api/replay/smile?sym=SPX&date=...&mode=intraday  every 15-minute snapshot of that day reduced the same way (one frame each)
  * A past day never changes, so it is cached for 12 hours (today for 2 minutes); one end-of-day chain is about 4 MB decoded for SPX and is reduced to a few KB. Mounted by server.js beside
  * the other replay routes (search "IV smile replay"). The reduction is js/smileCore.js.
- *   mountSmile(app, deps)  deps = { r2Ok(), r2List(prefix), r2Get(key), rawPrefix, rawRe, intraPrefix, intraRe, now() }
+ * From 2026-12-10 the 15-minute chains also come from the laptop IBKR capture of CME futures options (fop_intraday/: GC, NQ, ES, RTY, SI, EUR),
+ * same row layout; read when fopPrefix/fopRe are given and the symbol has no Cboe chains that day.
+ *   mountSmile(app, deps)  deps = { r2Ok(), r2List(prefix), r2Get(key), rawPrefix, rawRe, intraPrefix, intraRe, fopPrefix?, fopRe?, now() }
  */
 import zlib from 'node:zlib';
 import { reduceChain, rawSpot } from './smileCore.js';
@@ -28,6 +30,7 @@ export function mountSmile(app, d) {
       const days = [], intra = new Map();
       for (const k of await d.r2List(d.rawPrefix)) { const m = d.rawRe.exec(k); if (m && m[1] === sym) days.push(m[2]); }
       for (const k of await d.r2List(d.intraPrefix)) { const m = d.intraRe.exec(k); if (m && m[1] === sym) intra.set(m[2], (intra.get(m[2]) ?? 0) + 1); }
+      if (d.fopPrefix) for (const k of await d.r2List(d.fopPrefix)) { const m = d.fopRe.exec(k); if (m && m[1] === sym) intra.set(m[2], (intra.get(m[2]) ?? 0) + 1); }
       return { days: days.sort(), intraday: [...intra.entries()].filter(([, n]) => n >= 3).map(([x]) => x).sort() };
     });
   }
@@ -48,7 +51,8 @@ export function mountSmile(app, d) {
           const r = reduceChain(unpack(rec.rows), rec.fields, rawSpot(rec), date);
           return { frames: [{ t: rec.cboeTimestamp ?? date, spot: r.spot, curves: r.curves }] };
         }
-        const keys = (await d.r2List(`${d.intraPrefix}${sym}/${date}/`)).filter(k => d.intraRe.test(k)).sort();
+        let keys = (await d.r2List(`${d.intraPrefix}${sym}/${date}/`)).filter(k => d.intraRe.test(k)).sort();
+        if (!keys.length && d.fopPrefix) keys = (await d.r2List(`${d.fopPrefix}${sym}/${date}/`)).filter(k => d.fopRe.test(k)).sort();
         if (!keys.length) return { notFound: `no 15-minute chains are held for ${sym} on ${date}` };
         const frames = [];
         for (let i = 0; i < keys.length; i += 5) {

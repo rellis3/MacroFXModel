@@ -30060,7 +30060,7 @@ app.get('/api/cboe-intraday', async (req, res) => {
     res.json({ ok: true, sym, date, fields: _CBOE_INTRA_FIELDS, snapshots: snaps.map(x => ({ t: x.t, spot: x.spot, n: x.rows.length })), steps, ...(req.query.rows === '1' ? { rows: snaps } : {}) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
-// GET /api/fop-intraday                          -> stored days and snapshot counts per market (GC, NQ, ES)
+// GET /api/fop-intraday                          -> stored days and snapshot counts per market (GC, NQ, ES; RTY, SI, EUR from 2026-12-11)
 // GET /api/fop-intraday?sym=GC&date=YYYY-MM-DD   -> that day's snapshots and the volume traded between each pair, per strike
 // The real CME futures options, from IB Gateway's delayed feed on the laptop (scripts/ibkr-fop-capture, every 15 min, 07:00-21:30 London
 // weekdays, only while the laptop and Gateway are on). Same row layout as the Cboe log, so the same diff applies. Where trading happened, not who.
@@ -30073,7 +30073,7 @@ app.get('/api/fop-intraday', async (req, res) => {
     if (!sym || !date) {
       const by = {};
       for (const k of keys) { const m = k.match(_FOP_INTRA_KEY_RE); (by[m[1]] ||= {})[m[2]] = ((by[m[1]] || {})[m[2]] || 0) + 1; }
-      return res.json({ ok: true, store: _r2Ok() ? 'r2' : 'none', src: 'ibkr-delayed', symbols: ['GC', 'NQ', 'ES'], snapshotsPerDay: by });
+      return res.json({ ok: true, store: _r2Ok() ? 'r2' : 'none', src: 'ibkr-delayed', symbols: ['GC', 'NQ', 'ES', 'RTY', 'SI', 'EUR'], snapshotsPerDay: by });
     }
     const zlib = await import('node:zlib');
     const mine = keys.filter(k => k.startsWith(`${_FOP_INTRA_R2}${sym}/${date}/`));
@@ -37577,7 +37577,7 @@ _mountOiTime(app, {
 // IV smile replay (js/smileRoutes.js): read-only, the R2 option chains already kept (cboe_raw/ end of day, cboe_intraday/ every 15 minutes) reduced to the smile of the nearest expiries; nothing is written, no model call.
 _mountSmile(app, {
   r2Ok: () => _r2Ok(), r2List: prefix => _r2ListKeys(prefix), r2Get: key => _r2GetJSON(key),
-  rawPrefix: _CBOE_RAW_R2, rawRe: _CBOE_RAW_KEY_RE, intraPrefix: _CBOE_INTRA_R2, intraRe: _CBOE_INTRA_KEY_RE,
+  rawPrefix: _CBOE_RAW_R2, rawRe: _CBOE_RAW_KEY_RE, intraPrefix: _CBOE_INTRA_R2, intraRe: _CBOE_INTRA_KEY_RE, fopPrefix: _FOP_INTRA_R2, fopRe: _FOP_INTRA_KEY_RE,
 });
 // The Path replay (js/pathReplayRoutes.js): read-only, the R2 swing_walk records (one per capture session) + 15-minute bars; nothing is written, no model call.
 _mountPathReplay(app, {

@@ -77,7 +77,7 @@ test('the picture and the player definition: tokens only, a ghost of the previou
   assert.match(def.draw(r.frames, 1, { extra: r.extra }), /stroke-dasharray="4 3"/, 'a ghost of the same expiry one step earlier'); assert.doesNotMatch(def.draw(r.frames, 0, { extra: r.extra }), /<path d="M[^"]*" fill="none" stroke="var\(--gold\)" stroke-opacity="\.4"/, 'no ghost on the first step');
   assert.match(smileStage([], 0, {}), /Nothing to draw/); assert.match(def.label(r.frames[1], 1, 2, picks), /Fri 13 Nov · SPX · step 2 of 2/);
   const intra = await def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-13' }); assert.equal(intra.frames.length, 3); assert.match(intra.frames[0].data.label, /14:30 UTC/);
-  await assert.rejects(def.load({ sym: 'USO', mode: 'intraday', day: '2026-11-13' }), /only kept for SPX, NDX, SPY, QQQ, GLD, SLV, FXE, IWM/); await assert.rejects(def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-05' }), /no 15-minute chains are held/);
+  await assert.rejects(def.load({ sym: 'USO', mode: 'intraday', day: '2026-11-13' }), /only kept for SPX, NDX, SPY, QQQ, GLD, SLV, FXE, IWM, GC, SI, EUR/); await assert.rejects(def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-05' }), /no 15-minute chains are held/);
   await assert.rejects(def.load({ sym: 'QQQ', mode: 'eod', day: '' }), /too few end-of-day chains with a drawable smile are held for QQQ/);
 });
 
