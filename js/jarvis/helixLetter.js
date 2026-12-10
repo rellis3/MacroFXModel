@@ -4,17 +4,22 @@
 //
 //   POST /api/helix/letter                    owner only: one edition { date, part, ... } -> R2 helix/letter/<date>-<part>.json, and the index helix/letter/index.json
 //   GET  /api/helix/letter/public/index       no auth: the editions, newest first [{ id, date, part, title, headline, builtAt, sections, markets }] (cached 60 s)
-//   GET  /api/helix/letter/public/<id>        no auth: one edition (id = YYYY-MM-DD-morning | YYYY-MM-DD-evening)
+//   GET  /api/helix/letter/public/<id>        no auth: one edition (id = YYYY-MM-DD-morning | YYYY-MM-DD-evening), with the programme's YouTube video when it is up
+//                                             (video: { id, title, seconds }: the same part on the same London day from the media archive; the owner asked for the
+//                                             video in the paper, so an unlisted video's id is shown to the paper's readers)
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
-import { validEdition, indexEntry } from './helixLetterCore.js';
+import { validEdition, indexEntry, videoFor } from './helixLetterCore.js';
+import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
+import { readStore, KV_KEY } from './helixBroadcastCore.js';
+import { londonDate } from '../terminal/mediaCore.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
 const NOINDEX = 'noindex, nofollow, noarchive';
 
 export async function mount(app, deps) {
-  const { ownerOnly, r2 } = deps;
+  const { ownerOnly, r2, kv } = deps;
   const r2On = () => !!r2?.configured?.();
   let list = null; const eds = new Map();
 
@@ -49,6 +54,12 @@ export async function mount(app, deps) {
       if (hit && Date.now() - hit.at < ED_TTL) return res.json({ ok: true, edition: hit.e });
       const e = r2On() ? await r2.getJSON(`helix/letter/${id}.json`).catch(() => null) : null;
       if (!e) return res.status(404).json({ ok: false, error: 'no such edition' });
+      if (!e.video) {      // the video goes up after the paper is written: matched at read time (archive + the published list, minus hidden)
+        try {
+          const [arc, hid, pub] = await Promise.all([r2.getJSON(ARCHIVE_KEY).catch(() => null), r2.getJSON(HIDDEN_KEY).catch(() => null), kv?.get ? kv.get(KV_KEY).catch(() => null) : null]);
+          e.video = videoFor(mergeVideos(readArchive(arc), publishedVideos(readStore(pub).items)).videos, e.date, e.part, new Set(readHidden(hid)), londonDate);
+        } catch (err) { e.video = null; }
+      }
       eds.set(id, { at: Date.now(), e }); if (eds.size > 20) eds.delete(eds.keys().next().value);
       res.json({ ok: true, edition: e });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

@@ -22,7 +22,7 @@ import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
 import { confidenceMap } from './helixConfidence.js';
 import { storyFor } from '../jarvis/helixStoryCore.js';
-import { buildEdition } from '../jarvis/helixLetterCore.js';
+import { buildEdition, weekdayStep } from '../jarvis/helixLetterCore.js';
 import { marketName } from './jarvisNames.js';
 
 const LS = 'jarvisBroadcast:v1';
@@ -341,9 +341,10 @@ registerJarvisModule({
       const lpart = partOfDay(dateWords(new Date()).hour);
       if (force && prog.programme === 'briefing' && (lpart === 'morning' || lpart === 'evening')) {
         (async () => {
-          const [odds, expiries] = await Promise.all(['/api/event-odds', '/api/fx-expiries'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
+          const day = londonToday(Date.now()), nextDay = weekdayStep(day, 1);      // the evening's paper prints tomorrow's expiries (today's expired at 10:00 New York)
+          const [odds, expiries] = await Promise.all(['/api/event-odds', lpart === 'evening' ? `/api/fx-expiries?date=${nextDay}` : '/api/fx-expiries'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
           const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
-          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: londonToday(Date.now()), label: k => marketName(k), dateOf: dOf, extras: { odds, expiries } });
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => marketName(k), dateOf: dOf, extras: { odds, expiries } });
           await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
         })().catch(() => { /* the paper never touches the broadcast */ });
       }

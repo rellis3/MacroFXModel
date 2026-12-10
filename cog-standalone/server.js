@@ -211,6 +211,8 @@ const PODCAST_PAGE = readFile('podcast.html', 'utf8') || '';
 const COVER_SVG = readFile('podcast-cover.svg', 'utf8');
 const COVER_PNG = readFile('podcast-cover.png');
 const PAGE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+// the Letter shows the programme's own YouTube video: its still picture (i.ytimg.com) and, once pressed, the player (youtube-nocookie.com). Nothing else from outside.
+const LETTER_CSP = PAGE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://i.ytimg.com").replace("media-src 'self'", "media-src 'self' data:; frame-src https://www.youtube-nocookie.com");
 const hostOrigin = req => { const h = String(req.get('host') ?? ''); return `${/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h) ? 'http' : 'https'}://${h}`; };     // Railway terminates TLS in front of us
 const upstream = (p, init = {}) => fetch(`${MAIN_APP_URL}/api/helix/podcast/public/${p}`, { method: init.method || 'GET', headers: init.headers || {}, redirect: 'error', signal: AbortSignal.timeout(init.timeoutMs || 20_000) });
 const cache = new Map();                                     // two slots only: the episode list (60 s) and the raw feed (5 min)
@@ -319,7 +321,7 @@ const LETTER_ID = /^\d{4}-\d{2}-\d{2}-(morning|evening)$/;
 const letterUp = p => fetch(`${MAIN_APP_URL}/api/helix/letter/public/${p}`, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
 app.get(['/letter', '/letter/'], (_req, res) => {
   if (!LETTER_PAGE) return res.status(500).type('text/plain').send('letter.html not bundled with this deploy');
-  res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': PAGE_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(LETTER_PAGE);
+  res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': LETTER_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(LETTER_PAGE);
 });
 app.get('/api/letter/:id', async (req, res) => {
   res.set('X-Robots-Tag', NOINDEX);

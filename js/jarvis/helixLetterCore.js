@@ -65,7 +65,14 @@ export function oddsRows(j, date, dateOf) {
   }));
 }
 
-/** The expiries block (from /api/fx-expiries): today's near-spot list, the line and the full ladders of the pairs named. */
+/** The previous weekday of a YYYY-MM-DD date, and the next (the scorecard looks back one trading day; the evening's odds and expiries look forward one). */
+export function weekdayStep(date, step) {
+  const d = new Date(`${date}T12:00:00Z`); if (!fin(d.getTime())) return null;
+  do d.setUTCDate(d.getUTCDate() + step); while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The expiries block (from /api/fx-expiries, or /api/fx-expiries?date= for the evening's look at tomorrow): the day's near-spot list, the line and the full ladders of the pairs named. */
 export function expiryBlock(j) {
   if (!j?.ok || !j.today) return null;
   const day = (j.days ?? []).find(d => d.date === j.today.date);
@@ -74,7 +81,11 @@ export function expiryBlock(j) {
     ladders: Object.fromEntries(pairs.map(p => [p, { spot: j.spot?.[p] ?? null, strikes: (day?.pairs?.[p]?.strikes ?? []).slice(0, 30) }])) };
 }
 
-/** The whole edition. part: 'morning' | 'evening'. extras: { odds, expiries } raw replies (optional). */
+/**
+ * The whole edition. part: 'morning' | 'evening'. extras: { odds, expiries } raw replies (optional); the evening caller asks /api/fx-expiries for the next weekday.
+ * odds = the releases still ahead (morning: today; evening: the next weekday). scorecard = the releases already printed, priced against printed (morning: the previous
+ * weekday; evening: today): the paper grades the prediction markets, never the desk.
+ */
 export function buildEdition({ inp, items, part, date, now = Date.now(), label = k => k, dateOf = () => null, extras = {} }) {
   const s = sectionsFromPlan(items);
   const e = {
@@ -82,7 +93,10 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     title: part === 'evening' ? 'THE HELIX LETTER · EVENING EDITION' : 'THE HELIX LETTER · MORNING EDITION',
     standfirst: s.standfirst, lead: s.lead, sections: s.sections,
     markets: marketRows(inp?.rows, label), board: inp?.board ? { up: inp.board.up ?? null, dn: inp.board.dn ?? null, quiet: inp.board.quiet ?? null, n: inp.board.n ?? null } : null,
-    calendar: calendarRows(inp?.events), odds: extras.odds ? oddsRows(extras.odds, date, dateOf) : [], expiries: part === 'morning' ? expiryBlock(extras.expiries) : null,
+    calendar: calendarRows(inp?.events),
+    odds: extras.odds ? oddsRows(extras.odds, part === 'evening' ? weekdayStep(date, 1) : date, dateOf).filter(o => o.actual == null) : [],
+    scorecard: extras.odds ? oddsRows(extras.odds, part === 'evening' ? date : weekdayStep(date, -1), dateOf).filter(o => o.actual != null) : [],
+    expiries: (() => { const b = expiryBlock(extras.expiries); return b && (part === 'evening' ? b.date > date : b.date === date) ? { ...b, when: b.date === date ? 'today' : 'next', say: b.date === date ? b.say : String(b.say ?? '').replace(/^Option expiries today/, 'Option expiries tomorrow') } : null; })(),      // the evening's are the next day's: today's expired at 10:00 New York
     story: inp?.story?.thesis ? { headline: publicText(inp.story.thesis.headline ?? ''), say: publicText(inp.story.thesis.say ?? ''), against: publicText(inp.story.against ?? ''), question: publicText(inp.story.question ?? ''),
       stories: (inp.story.stories ?? []).slice(0, 3).map(x => ({ title: publicText(x?.title ?? ''), text: publicText(x?.say ?? ''), figure: x?.figure || null, figLabel: x?.figLabel || null })).filter(x => x.title && x.text) } : null,
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
@@ -102,4 +116,14 @@ export function validEdition(e) {
 }
 
 /** The index entry kept for the list of editions. */
-export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.standfirst?.[1] ?? e.standfirst?.[0] ?? '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0 });
+export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
+  question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });
+
+/**
+ * The programme's video for an edition (read time: the video is uploaded after the paper is written). videos = archive rows { id, part, at } newest first, hidden = Set of
+ * ids taken out. The newest unhidden video of the same part on the same London day; null when none yet. dateOf(iso) -> YYYY-MM-DD London.
+ */
+export function videoFor(videos, date, part, hidden = new Set(), dateOf = iso => String(iso ?? '').slice(0, 10)) {
+  const v = (Array.isArray(videos) ? videos : []).find(x => x && x.part === part && !hidden.has(x.id) && /^[A-Za-z0-9_-]{11}$/.test(String(x.id ?? '')) && dateOf(x.at) === date);
+  return v ? { id: v.id, title: String(v.title ?? '').slice(0, 100), seconds: fin(v.seconds) ? v.seconds : null } : null;
+}

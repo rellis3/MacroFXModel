@@ -1,6 +1,6 @@
 // node js/jarvis/helixLetterCore.test.mjs
 import assert from 'node:assert/strict';
-import { publicText, marketRows, sectionsFromPlan, buildEdition, validEdition, indexEntry, calendarRows, oddsRows, expiryBlock } from './helixLetterCore.js';
+import { publicText, marketRows, sectionsFromPlan, buildEdition, validEdition, indexEntry, calendarRows, oddsRows, expiryBlock, weekdayStep, videoFor } from './helixLetterCore.js';
 
 assert.equal(publicText('Gold rose 1 percent. The desk is long gold here. Dealers sell rallies near the strike.'), 'Gold rose 1 percent. Dealers sell rallies near the strike.', 'a desk call goes, a mechanism stays');
 assert.equal(publicText('We are bullish. Yields fell.'), 'Yields fell.');
@@ -34,6 +34,16 @@ assert.ok(!('long' in e.board), 'the board never carries the desk long/short cou
 assert.deepEqual(validEdition(e), { ok: true, id: '2026-12-10-morning' });
 assert.equal(validEdition({ ...e, markets: [{ key: 'x', call: 1 }] }).ok, false, 'a call field is refused');
 assert.equal(validEdition({ ...e, part: 'noon' }).ok, false);
-assert.equal(indexEntry(e).headline, 'Gold leads.');
-assert.equal(buildEdition({ inp: {}, items, part: 'evening', date: '2026-12-10' }).expiries, null, 'expiries are a morning block');
+assert.equal(buildEdition({ inp: {}, items, part: 'evening', date: '2026-12-10', extras: { expiries: exp } }).expiries, null, "the evening never prints the day's expiries after they expired");
+assert.equal(buildEdition({ inp: {}, items, part: 'evening', date: '2026-12-09', extras: { expiries: exp } }).expiries.when, 'next', "the evening prints tomorrow's");
+assert.equal(weekdayStep('2026-12-11', 1), '2026-12-14'); assert.equal(weekdayStep('2026-12-14', -1), '2026-12-11');
+// scorecard: printed releases (priced against printed); odds: the ones still ahead
+const odds2 = { events: [{ ...odds.events[0], ms: Date.parse('2026-12-09T13:30:00Z'), odds: { ...odds.events[0].odds, actual: 0.3, tail: { side: 'high', p: 0.2 } } }, odds.events[0]] };
+const ed2 = buildEdition({ inp: {}, items, part: 'morning', date: '2026-12-10', dateOf, extras: { odds: odds2 } });
+assert.equal(ed2.scorecard.length, 1); assert.equal(ed2.scorecard[0].actual, 0.3); assert.equal(ed2.odds.length, 1);
+assert.equal(buildEdition({ inp: {}, items, part: 'evening', date: '2026-12-09', dateOf, extras: { odds: odds2 } }).odds.length, 1, "the evening's odds are tomorrow's");
+assert.equal(indexEntry(e).headline, 'Gold leads', 'the story headline heads the index');
+// the video is matched at read time: same part, same London day, not hidden
+const vids = [{ id: 'aaaaaaaaaaa', part: 'evening', at: '2026-12-10T21:31:00Z' }, { id: 'bbbbbbbbbbb', part: 'morning', at: '2026-12-10T07:40:00Z' }];
+assert.equal(videoFor(vids, '2026-12-10', 'morning').id, 'bbbbbbbbbbb'); assert.equal(videoFor(vids, '2026-12-10', 'morning', new Set(['bbbbbbbbbbb'])), null); assert.equal(videoFor(vids, '2026-12-11', 'evening'), null);
 console.log('helixLetterCore: ok');
