@@ -115,7 +115,7 @@ export function mount(root, opts = {}) {
 
   // THE HELIX LETTER (owner 2026-12-10): the written edition of each morning and evening programme (letter.html; js/jarvis/helixLetter.js)
   function letterHtml() {
-    const rows = S.letters.map(x => `<div class="mx-card"><div class="mx-body"><div class="mx-t"><a href="letter.html?id=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.date)} · ${x.part === 'evening' ? 'Evening' : 'Morning'} edition ↗</a></div><div class="mx-meta"><span>${esc(x.headline ?? '')}</span><span>${x.sections ?? 0} chapters · ${x.markets ?? 0} markets</span></div></div></div>`).join('');
+    const rows = S.letters.map(x => `<div class="mx-card"><div class="mx-body"><div class="mx-t"><a data-owner-link href="letter.html?id=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.date)} · ${x.part === 'evening' ? 'Evening' : 'Morning'} edition ↗</a></div><div class="mx-meta"><span>${esc(x.headline ?? '')}</span><span>${x.sections ?? 0} chapters · ${x.markets ?? 0} markets</span></div></div></div>`).join('');
     return `<div class="mx-n">The Helix Letter: the written edition of each morning and evening programme, with every market, the calendar, the odds and the expiries. Shared like the podcast (the standalone site's /letter).</div>${rows ? `<div class="mx-grid">${rows}</div>` : '<div class="mx-empty">No editions yet. The first is written with the next morning programme.</div>'}`;
   }
   function videosHtml() {
