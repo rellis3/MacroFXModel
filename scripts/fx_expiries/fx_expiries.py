@@ -93,7 +93,7 @@ def num(s):
 def pair_of(fisn):
     """'NA/O Van Call EUR USD' -> ('EURUSD', 'EUR', 'USD'), G10 pairs only; None otherwise (and None for barriers, NDOs)."""
     p = fisn.split()
-    if len(p) < 6 or p[1] != 'Van': return None
+    if len(p) < 5 or p[1] != 'Van': return None      # 'NA/O Van Call EUR USD'
     a, b = p[-2], p[-1]
     if a not in G10 or b not in G10 or a == b: return None
     base, quote = (a, b) if G10.index(a) < G10.index(b) else (b, a)
@@ -122,8 +122,7 @@ def canon_strikes(book):
     for t in book.values():
         m = med.get(t['pair'])
         if not m: continue
-        if t['kq'] and t['kq'] != t['pair']: t['k'] = 1 / t['k']
-        elif not t['kq'] and abs(1 / t['k'] - m) < abs(t['k'] - m): t['k'] = 1 / t['k']
+        if abs(1 / t['k'] - m) < abs(t['k'] - m): t['k'] = 1 / t['k']      # whichever of k and 1/k sits nearer the pair's usual level (labels are not reliable: 'USD/JPY' 0.006 seen)
         t['k'] = round(t['k'], 5 if m < 20 else 3)
 
 
