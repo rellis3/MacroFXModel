@@ -99,6 +99,7 @@ const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ'];
 const lineName = r => r.key === 'open' ? (r.side > 0 ? 'Open (from below)' : 'Open (from above)') : (NM[r.key] || r.key);
 let PXD = 2;
 const px = v => fin(v) ? v.toFixed(PXD) : '–';
+const sx = v => fin(v) ? (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(PXD) : '\u2013';   // signed
 
 function initChart(){
   chart = LightweightCharts.createChart($('chart'), {
