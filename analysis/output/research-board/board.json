@@ -3094,6 +3094,52 @@
      "Idea added; Cboe log found blocked (403) since 2026-11-20."
     ]
    ]
+  },
+  {
+   "id": "odds-surprise-move-size",
+   "programme": "Releases",
+   "column": "idea",
+   "verdict": null,
+   "title": "Surprise against the prediction-market odds explains the size of the move better than surprise against consensus",
+   "theory": "Consensus is one number; the Kalshi ladder is the market's whole distribution. A print in a 10% tail should move markets more than a print that misses consensus but sits where the odds expected it (10 Dec CPI: -0.1 missed nothing, the market's middle was -0.15, yet the Nasdaq moved ~4x its usual half hour).",
+   "why": "Owner 2026-12-10: add prediction-market odds to weigh what the day expects. Built as context (event-odds.html, /api/event-odds); untested as a predictor.",
+   "objective": "Across US CPI / payrolls / claims prints, the tail odds of the print explain the absolute 30-minute move (x usual) better than the consensus z, date-clustered, against the z-only benchmark.",
+   "steps": [
+    {
+     "t": "Live odds and frozen pre-release odds stored (R2 event-odds/)",
+     "done": true
+    },
+    {
+     "t": "Backfill past events from Kalshi minute candles (series since ~2023)",
+     "done": false
+    },
+    {
+     "t": "Pre-register",
+     "done": false
+    },
+    {
+     "t": "Score",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "Backfill the history from Kalshi candles, count usable liquid events, then write the prereg.",
+   "links": [
+    [
+     "Page",
+     "event-odds.html"
+    ],
+    [
+     "Logic",
+     "js/eventOdds.js"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Idea added with the odds build; feed live on production."
+    ]
+   ]
   }
  ],
  "cog_questions": {
