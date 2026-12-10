@@ -2,7 +2,7 @@
 // 252, touches are logged once with their odds, outcomes fill in later, the route serves today and stored sessions.
 //   node js/volLineEngineRoutes.test.mjs
 import assert from 'node:assert/strict';
-import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS, scoreRows } from './volLineEngineRoutes.js';
+import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS, scoreRows, whichTally } from './volLineEngineRoutes.js';
 import { londonMidnightMs } from './qlikeLevelAlerts.js';
 import { VolDistState, dumpState } from './volDistribution.js';
 
@@ -17,6 +17,10 @@ assert.deepEqual(usMajorMinutes([
 const g = toGrid([{ t: mid / 1000, o: 1, h: 2, l: 0.5, c: 1.5 }, { t: mid / 1000 + 1320 * 60, o: 9, h: 9, l: 9, c: 9 }], mid);
 assert.equal(g.close[0], 1.5); assert.equal(g.close.filter(v => v != null).length, 1, 'bars after 22:00 London are off the grid');
 
+{ // the chart arrow's tally: more likely of through / rejected, scored only when one of the two happened
+  const W = whichTally([{ pw: [0.5, 0.2, 0.3], y240: 0 }, { pw: [0.2, 0.3, 0.5], y240: 0 }, { pw: [0.4, 0.3, 0.3], y240: 2 }, { pw: [0.4, 0.3, 0.3], y240: 1, late: true }]);
+  assert.equal(W.lean.n, 2); assert.equal(W.lean.rightPct, 50); assert.equal(W.lean.saidPct, +(100 * (0.5 / 0.7 + 0.3 / 0.5) / 2).toFixed(1));
+}
 // fakes: a random walk per market, seeded
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

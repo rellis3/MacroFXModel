@@ -94,7 +94,12 @@ export function whichTally(R) {
   const said = [0, 1, 2].map(k => +(100 * ok.reduce((a, r) => a + r.pw[k], 0) / ok.length).toFixed(1));
   const happened = [0, 1, 2].map(k => +(100 * ok.filter(r => r.y240 === k).length / ok.length).toFixed(1));
   const top = ok.filter(r => r.pw.indexOf(Math.max(...r.pw)) === r.y240).length;
-  return { n: ok.length, order: ['through', 'rejected', 'neither'], saidPct: said, happenedPct: happened, mostLikelyRightPct: +(100 * top / ok.length).toFixed(1) };
+  // the chart's arrow: the more likely of through / rejected; scored on touches that ended one of the two
+  const dec = ok.filter(r => r.y240 === 0 || r.y240 === 1), lean = r => (r.pw[0] >= r.pw[1] ? 0 : 1);
+  const leanSaid = dec.length ? +(100 * dec.reduce((a, r) => a + Math.max(r.pw[0], r.pw[1]) / (r.pw[0] + r.pw[1]), 0) / dec.length).toFixed(1) : null;
+  const leanRight = dec.length ? +(100 * dec.filter(r => lean(r) === r.y240).length / dec.length).toFixed(1) : null;
+  return { n: ok.length, order: ['through', 'rejected', 'neither'], saidPct: said, happenedPct: happened, mostLikelyRightPct: +(100 * top / ok.length).toFixed(1),
+    lean: { n: dec.length, saidPct: leanSaid, rightPct: leanRight } };
 }
 
 /** Scorecard of logged touches: per market and all, live rows with an outcome. Engine vs forecast + clock alone (log-loss lift,

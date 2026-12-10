@@ -67,8 +67,10 @@
       <div class="legend">
         <span><i style="background:var(--lop)"></i>Open</span><span><i style="background:var(--l50)"></i>p50</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span>
         <span>solid = Close+ / Close&minus;, dotted = Proj H / Proj L (moves with the day's low / high)</span>
-        <span>dot = a touch (above the bar: a line above price reached; below: a line below), not a direction</span><span><i class="dot" style="background:var(--good)"></i>big hour followed</span><span><i class="dot" style="background:var(--text3)"></i>normal hour</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
-        <span>marker text = the engine's odds of a big next hour</span>
+        <span><b>B55%&check;</b> = chance of a big next hour (&check; = a big hour followed)</span>
+        <span><b>T43%</b> / <b>R30%</b> = the more likely of through / rejected within 4 h, and its odds; the arrow points the way price goes if it happens (it knows which side price came from)</span>
+        <span><i class="dot" style="background:var(--good)"></i>arrow came true</span><span><i class="dot" style="background:var(--bad)"></i>the other way happened</span><span><i class="dot" style="background:var(--text3)"></i>neither (no call)</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
+        <span>Base rates, not an edge: about half of touches end neither within 4 h.</span>
       </div>
     </div>
     <div>
@@ -175,10 +177,12 @@ function draw(){
       s.setData(TF === 1 ? arr : arr.filter(x => x.time % (TF * 60) === 0)); lineSeries.push(s);
     }
   }
-  cs.setMarkers(D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => ({
-    time: tOf(r) - (tOf(r) % (TF * 60)), position: r.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle',
-    color: r.y === 1 ? css('--good') : r.y === 0 ? css('--text3') : css('--blue'),
-    text: (fin(r.p) ? pct(r.p) : '–') + (r.late ? '*' : '') })));
+  cs.setMarkers(D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
+    const L = lean(r), t = tOf(r) - (tOf(r) % (TF * 60)), big = (fin(r.p) ? 'B' + pct(r.p) : 'B–') + (r.y === 1 ? '\u2713' : '') + (r.late ? '*' : '');
+    if (!L) return { time: t, position: r.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--blue'), text: big };
+    return { time: t, position: L.up ? 'belowBar' : 'aboveBar', shape: L.up ? 'arrowUp' : 'arrowDown', color: leanCol(r, L),
+      text: `${big} ${L.k === 0 ? 'T' : 'R'}${pct(L.p)}` };
+  }));
   if (SEL) band(SEL);
 }
 
@@ -223,7 +227,8 @@ function select(r){
     <div class="kv" style="margin-top:6px">
       <div>Through =</div><div>reaches ${px(r.thr)} first (green dotted)</div>
       <div>Rejected =</div><div>back to ${px(r.rej)} first (red dotted)</div>
-      <div>What happened</div><div>${wOut(r)}${r.y240 >= 0 && wTop(r) != null ? (wTop(r) === r.y240 ? ' &middot; <span class="up">most likely outcome &check;</span>' : ' &middot; <span class="dn">most likely was ' + WN[wTop(r)] + ' &cross;</span>') : ''}</div>
+      <div>Arrow</div><div>${leanTxt(r)} (the more likely of through / rejected)</div>
+      <div>What happened</div><div>${wOut(r)}${leanMark(r)}</div>
     </div>
     <div class="note">The usual odds for this line, side, forecast and time of day. The backtest found C.OG's vol layers did not improve which way (book &sect;38), so these are base rates, not an edge.</div>
     ${(() => { const v = markAt(r.m); return v ? `<h2 style="margin-top:14px">Vol strip at the touch (${bHM(v.b)})</h2>${stripRows(v)}` : ''; })()}
@@ -270,6 +275,16 @@ function heat(M){
   for (let hr = 0; hr <= 22; hr += 2) { const x = L0 + hr * 12 * cw; g.fillText(String(hr).padStart(2, '0'), Math.min(x, W - 14), H - 8); }
   for (const r of D?.rows || []) { const x = L0 + ((r.m + 1) / 5) * cw; g.fillStyle = css('--text2'); g.fillRect(x, H - 20, 1, 5); }
 }
+/** The more likely of through / rejected, and which way price goes if it happens. side > 0: the line was above price,
+ *  reached from below (through = up, rejected = down); side < 0: the line was below, reached from above (through = down). */
+function lean(r){
+  if (!Array.isArray(r.pw) || !r.pw.every(fin)) return null;
+  const k = r.pw[0] >= r.pw[1] ? 0 : 1, up = (r.side > 0) === (k === 0);
+  return { k, p: r.pw[k], up };
+}
+const leanCol = (r, L) => r.y240 == null || r.y240 < 0 ? css('--blue') : r.y240 === 2 ? css('--text3') : r.y240 === L.k ? css('--good') : css('--bad');
+const leanMark = r => { const L = lean(r); if (!L || r.y240 == null || r.y240 < 0) return ''; return r.y240 === 2 ? ' <span class="mut">(no call)</span>' : r.y240 === L.k ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>'; };
+const leanTxt = r => { const L = lean(r); return L ? `${L.up ? '&uarr;' : '&darr;'} ${L.k === 0 ? 'through' : 'rejected'} ${pct(L.p)}` : '–'; };
 const keyOf = r => `${r.m}|${r.key}|${r.side}`;
 const WN = ['through', 'rejected', 'neither'];
 const wOut = r => r.y240 === 0 ? '<span class="up">through</span>' : r.y240 === 1 ? '<span class="dn">rejected</span>' : r.y240 === 2 ? 'neither' : '<span class="mut">waiting</span>';
@@ -280,9 +295,9 @@ function focus(r){ const t = tOf(r); chart.timeScale().setVisibleRange({from: t 
 function list(){
   const S = D.rows.slice().sort((a, b) => tOf(b) - tOf(a));
   if (!S.length) { $('list').innerHTML = '<div class="note">No line touched yet (rows run 02:05&ndash;20:00 London).</div>'; return; }
-  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th>Odds</th><th>Benchmark</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th><th>4 h: through / rej / neither</th><th>Went</th></tr></thead><tbody>${S.map(r => {
+  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th>Odds</th><th>Benchmark</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th><th>4 h: through / rej / neither</th><th>Arrow</th><th>Went</th></tr></thead><tbody>${S.map(r => {
     const h = r.hour || {}, nearer = r.y >= 0 && fin(r.p) && fin(r.p_old) ? Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old) : null;
-    return `<tr data-k="${keyOf(r)}"><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td><td class="mut">${wOdds(r)}</td><td>${wOut(r)}${r.y240 >= 0 && wTop(r) != null ? (wTop(r) === r.y240 ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>') : ''}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr data-k="${keyOf(r)}"><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td><td class="mut">${wOdds(r)}</td><td>${leanTxt(r)}</td><td>${wOut(r)}${leanMark(r)}</td></tr>`; }).join('')}</tbody></table>`;
   document.querySelectorAll('#list tbody tr').forEach(tr => tr.onclick = () => { const r = D.rows.find(x => keyOf(x) === tr.dataset.k); select(r); focus(r); });
   const done = D.rows.filter(r => !r.late && r.y >= 0 && fin(r.p) && fin(r.p_old));
   $('listNote').textContent = done.length ? `Today, live touches with an outcome: ${done.length}. Engine said ${pct(done.reduce((a, r) => a + r.p, 0) / done.length)} on average (benchmark ${pct(done.reduce((a, r) => a + r.p_old, 0) / done.length)}); big hours followed ${pct(done.filter(r => r.y === 1).length / done.length)}; engine nearer on ${pct(done.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / done.length)}.` : '';
@@ -296,7 +311,7 @@ async function score(){
     $('score').innerHTML = `<h2>Scorecard &middot; forward from ${S.from ?? '–'}</h2>
       <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All 4')}</tbody></table></div>
       ${m.n ? `<h2 style="margin-top:12px">${MK}: said vs happened, by odds band</h2><div class="tw"><table><thead><tr><th>Odds</th><th>Touches</th><th>Said</th><th>Happened</th></tr></thead><tbody>${m.bands.map(b => `<tr><td>${Math.round(b.from * 100)}&ndash;${Math.round(b.to * 100)}%</td><td>${b.n}</td><td>${b.oddsPct ?? '–'}${b.n ? '%' : ''}</td><td>${b.bigPct ?? '–'}${b.n ? '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely outcome happened on ${m.which.mostLikelyRightPct}%.</div>` : ''}
+      ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely of the three happened on ${m.which.mostLikelyRightPct}%.${m.which.lean?.n ? ` Arrow (through vs rejected) on the ${m.which.lean.n} touches that ended one of the two: said ${m.which.lean.saidPct}%, right ${m.which.lean.rightPct}%.` : ''}</div>` : ''}
       <div class="note">Live touches only. Lift = log-loss gain over the benchmark (forecast + clock alone); in the backtest it was +22 to +30%. Nearer = share of touches where the engine's number sat closer to what happened. Judged at 500 touches a market, not before.</div>`;
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }
