@@ -3104,5 +3104,6 @@ research.
 each touch when a touch is selected. Known edge: holiday sessions (Christmas, New Year) follow the same 50% rule as the
 research; a holiday the research would have counted differently cannot be checked until the research grid is extended.
 
-**Next.** Freeze the U1 vol-layer which-way model for Proj H/L on gold and EURUSD (the section 38 lead) and forward-log it
-next to the base rates; then the gap feed for the 2-hour checkpoint engine.
+**Next.** The BE1 2-hour checkpoint engine live (its gap term is now fed by this state). The Proj H/L which-way lead is not
+built: it was faint in U1 (gold +1.1, EURUSD +1.6) and on top of the strong control every C.OG family is negative or 0 for
+which way on every market (section 38), so there is nothing to freeze.
