@@ -220,3 +220,25 @@ def voice_provider(info: dict | None, chars: int) -> str | None:
         return None
     left = ((info.get('eleven') or {}).get('left')) or 0
     return None if chars <= left else 'edge'
+
+
+# ───────── THE WEEK'S ARGUMENT opens on Helix's own voice (owner 2026-12-10: "Helix replays its own words"): Monday's thesis clip from the morning video ─────────
+def thesis_clip_for(names: list[str], build_day) -> str | None:
+    """The clip to play for the week that ends on build_day (the Sunday): Monday's, else the earliest weekday of that week we kept. names: files in the clips folder."""
+    from datetime import timedelta
+    monday = build_day - timedelta(days=build_day.weekday())          # the Monday of that week (a Sunday build: six days back)
+    week = [(monday + timedelta(days=k)).isoformat() for k in range(5)]
+    for d in week:
+        if f'morning-thesis-{d}.wav' in names:
+            return d
+    return None
+
+
+def splice_clip(clips: list, segs: list[dict], clip_path, text: str, chapter_word: str = 'argument') -> tuple[list, list[dict]]:
+    """Put the clip before the first line of the chapter whose title has chapter_word, in that chapter (so the stinger plays first, then Helix's voice, then the hosts).
+    Unchanged when no such chapter. speaker 'CLIP' so the gaps treat it as its own voice."""
+    k = next((i for i, s in enumerate(segs) if chapter_word in str(s.get('chapter') or '').lower()), None)
+    if k is None:
+        return clips, segs
+    seg = {'speaker': 'CLIP', 'text': text, 'chapter': segs[k].get('chapter'), 'clip': str(clip_path)}
+    return clips[:k] + [clip_path] + clips[k:], segs[:k] + [seg] + segs[k:]

@@ -100,3 +100,28 @@ def test_desk_catchup_due_only_when_the_launcher_never_ran_after_0720_before_noo
     assert desk_catchup_due('pending', (8, 50)) is False
     assert desk_catchup_due('done', (8, 50)) is False
     assert desk_catchup_due('none', (12, 30)) is False
+
+
+def test_thesis_clip():
+    from datetime import date
+    import podcast_core as pc
+    import broadcast_core as bc
+    srt = ("1\n00:00:01,400 --> 00:00:02,162\nGood morning.\n\n4\n00:00:11,012 --> 00:00:12,494\nThe story this morning.\n\n"
+           "5\n00:00:12,494 --> 00:00:16,938\nEquities, credit and currencies are all flagged stressed together this morning, with\n\n"
+           "9\n00:00:27,680 --> 00:00:32,125\nToday's CPI and BoC decisions sit on top of that plumbing, not\n\n10\n00:00:32,125 --> 00:00:33,236\ninstead of it.\n\n11\n00:00:34,000 --> 00:00:36,000\nThe scorecard.")
+    cues = bc.parse_srt(srt)
+    assert len(cues) == 6 and cues[1]['text'] == 'The story this morning.'
+    say = "Equities, credit and currencies are all flagged stressed. Today's CPI and BoC decisions sit on top of that plumbing, not instead of it."
+    assert bc.thesis_span(cues, say) == (11.012, 33.236)
+    assert bc.thesis_span(cues, say, cap_s=10) == (11.012, 21.012), 'capped'
+    assert bc.thesis_span(cues, 'words that were never said at all') is None, 'no cut mid-sentence'
+    assert bc.thesis_span(cues[2:], say) is None, 'no opener: no clip'
+    assert bc.clips_to_prune(['morning-thesis-2026-11-01.wav', 'morning-thesis-2026-12-01.json', 'other.wav'], date(2026, 12, 10)) == ['morning-thesis-2026-11-01.wav']
+    # the weekly picks Monday, else the earliest weekday kept that week
+    assert pc.thesis_clip_for(['morning-thesis-2026-12-07.wav', 'morning-thesis-2026-12-08.wav'], date(2026, 12, 13)) == '2026-12-07'
+    assert pc.thesis_clip_for(['morning-thesis-2026-12-09.wav'], date(2026, 12, 13)) == '2026-12-09'
+    assert pc.thesis_clip_for(['morning-thesis-2026-12-01.wav'], date(2026, 12, 13)) is None, 'last week does not count'
+    segs = [{'speaker': 'HOST', 'text': 'a', 'chapter': 'Welcome'}, {'speaker': 'GRAHAM', 'text': 'b', 'chapter': "The week's argument"}, {'speaker': 'HOST', 'text': 'c', 'chapter': "The week's argument"}]
+    c2, s2 = pc.splice_clip(['l0', 'l1', 'l2'], segs, 'clip.wav', 'the story')
+    assert c2 == ['l0', 'clip.wav', 'l1', 'l2'] and s2[1]['speaker'] == 'CLIP' and s2[1]['chapter'] == "The week's argument"
+    assert pc.splice_clip(['l0'], segs[:1], 'clip.wav', 'x') == (['l0'], segs[:1]), 'no argument chapter: unchanged'

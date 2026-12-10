@@ -500,3 +500,48 @@ def day_top_release(events: list, day_iso: str, now_ms: float) -> dict | None:
             r = max(hit, key=lambda r: (r['ccy'] == 'USD', r['ms']))
             return {'name': r['event'], 'ccy': r['ccy']}
     return None
+
+
+# ───────── THE MORNING THESIS CLIP (owner 2026-12-10: "Helix replays its own words"): the morning video's own voice reading the desk's story, kept for the weekly podcast ─────────
+def parse_srt(text: str) -> list[dict]:
+    """SRT -> [{'start': s, 'end': s, 'text': str}] in order. Malformed blocks are skipped."""
+    out = []
+    ts = lambda h, m, s, ms: int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000
+    for block in re.split(r'\r?\n\s*\r?\n', (text or '').strip()):
+        m = re.search(r'(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)', block)
+        if not m:
+            continue
+        body = block[m.end():].strip()
+        out.append({'start': ts(*m.groups()[:4]), 'end': ts(*m.groups()[4:]), 'text': ' '.join(body.split())})
+    return out
+
+
+def _norm_words(s: str) -> str:
+    return ' '.join(re.sub(r"[^a-z0-9' ]+", ' ', (s or '').lower().replace('’', "'")).split())
+
+
+def thesis_span(cues: list[dict], say: str, opener: str = 'the story this morning', cap_s: float = 30.0, max_cues: int = 14) -> tuple[float, float] | None:
+    """The seconds of the morning video that read the story: from the cue that says the opener to the cue that finishes `say` (its last five words), at most cap_s long.
+    None when the opener or the end of the story is not found (the clip is then not kept: never a cut mid-sentence)."""
+    on = _norm_words(opener)
+    i0 = next((i for i, c in enumerate(cues) if on in _norm_words(c['text'])), None)
+    words = _norm_words(say).split()
+    if i0 is None or len(words) < 3:
+        return None
+    tail, joined = ' '.join(words[-5:]), ''
+    for c in cues[i0:i0 + max_cues]:
+        joined = f"{joined} {_norm_words(c['text'])}".strip()
+        if tail in joined:
+            start = cues[i0]['start']
+            return (round(start, 3), round(min(c['end'], start + cap_s), 3))
+    return None
+
+
+def clips_to_prune(names: list[str], today: date, keep_days: int = 28) -> list[str]:
+    """Thesis clips older than keep_days (morning-thesis-YYYY-MM-DD.wav / .json)."""
+    out = []
+    for n in names:
+        m = re.match(r'morning-thesis-(\d{4}-\d{2}-\d{2})\.(wav|json)$', n)
+        if m and (today - date.fromisoformat(m.group(1))).days > keep_days:
+            out.append(n)
+    return out

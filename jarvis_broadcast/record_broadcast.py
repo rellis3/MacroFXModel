@@ -707,6 +707,32 @@ def dry_capture(out_dir: Path, seconds: float = 70.0) -> dict:
             'log': {'lines': len(script), 'voiced': len(script), 'marks': marks, 'script': script, 'programme': 'briefing', 'headline': 'Gold runs 2.4 times its usual move', 'keys': ['GOLD', 'USDJPY', 'WTI']}}
 
 
+def save_thesis_clip(base: str, cap: dict, now: datetime) -> str | None:
+    """Keep the morning video's own reading of the desk's story (out/clips/morning-thesis-<date>.wav + .json), for the weekly podcast's "The week's argument".
+    Never fails the run: a missing story, subtitle file or match just keeps no clip (said in the log)."""
+    from broadcast_core import parse_srt, thesis_span, clips_to_prune
+    d = now.date().isoformat()
+    srt = next(iter(sorted(Path(cap['work']).glob('*.srt'))), None)
+    audio = Path(cap.get('audioNorm') or Path(cap['work']) / 'audio-norm.wav')
+    if not srt or not audio.exists():
+        return 'no subtitles or soundtrack'
+    j = helix_notify.call(base, f'/api/helix/story?date={d}', retries=2, log=log) or {}
+    say = ((j.get('story') or j).get('thesis') or {}).get('say')
+    if not say:
+        return 'no story for today'
+    span = thesis_span(parse_srt(srt.read_text(encoding='utf-8')), say)
+    if not span:
+        return 'the story was not found in the subtitles'
+    dst = OUT / 'clips'
+    dst.mkdir(parents=True, exist_ok=True)
+    for n in clips_to_prune([p.name for p in dst.iterdir()], now.date()):
+        (dst / n).unlink(missing_ok=True)
+    wav = dst / f'morning-thesis-{d}.wav'
+    subprocess.run([ffmpeg_exe(), '-y', '-v', 'error', '-ss', f'{span[0]:.3f}', '-to', f'{span[1]:.3f}', '-i', str(audio), '-af', 'afade=t=out:st=%.3f:d=0.25' % max(0, span[1] - span[0] - 0.25), str(wav)], check=True, timeout=120)
+    (dst / f'morning-thesis-{d}.json').write_text(json.dumps({'date': d, 'text': say, 'start': span[0], 'end': span[1], 'from': str(cap['work'])}, indent=1), encoding='utf-8')
+    return None
+
+
 def check_content(base: str, part: str, cap: dict, rel: dict | None, now: datetime) -> str | None:
     """The content check (broadcast_core.content_problem): a special names its release, a figure and the reaction; an evening brief names the day's top
     printed release, read from the core calendar (which carries the live tracker's prints). A calendar that cannot be read skips the evening half, never holds."""
@@ -854,6 +880,12 @@ def main() -> None:
             gu = guide_file.read_text(encoding='utf-8').strip() if guide_file.exists() else None
             meta = build_meta(cap, mp4, part, a.format, rel, gu, started=now)
         (cap['work'] / 'meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
+        if part == 'morning' and not a.dry_run and a.format == 'wide':
+            try:
+                why = save_thesis_clip(a.base, cap, now)
+                log(f'thesis clip: {why or "kept for the weekly podcast"}')
+            except Exception as e:
+                log(f'thesis clip: not kept ({e})')
         stage = 'content check'
         if part in ('special', 'evening') and not a.dry_run and not a.skip_content_check:
             problem = check_content(a.base, part, cap, rel, now)

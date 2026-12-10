@@ -170,6 +170,23 @@ def render_lines(base: str, segs: list[dict], work: Path, provider: str | None, 
     return clips
 
 
+def with_thesis_clip(clips: list, segs: list[dict], day) -> tuple[list, list[dict]]:
+    """The weekly's "The week's argument" opens on Helix's own voice: the week's Monday thesis clip (else the earliest kept), from out/clips (record_broadcast.save_thesis_clip)."""
+    cdir = OUT / 'clips'
+    try:
+        d = pc.thesis_clip_for([p.name for p in cdir.iterdir()], day) if cdir.exists() else None
+        if not d:
+            log('thesis clip: none kept this week; the argument opens on the hosts')
+            return clips, segs
+        meta = json.loads((cdir / f'morning-thesis-{d}.json').read_text(encoding='utf-8'))
+        c2, s2 = pc.splice_clip(clips, segs, cdir / f'morning-thesis-{d}.wav', meta.get('text') or '')
+        log(f"thesis clip: {d} {'played before the week' + chr(39) + 's argument' if len(c2) > len(clips) else 'not used (no argument chapter)'}")
+        return c2, s2
+    except Exception as e:
+        log(f'thesis clip: skipped ({e})')
+        return clips, segs
+
+
 def assemble(ff: str, clips: list[Path], segs: list[dict], work: Path, out_mp3: Path, title: str) -> dict:
     """The whole mix: lines to WAV, the sting / stinger / silences, the speech track, the ducked bed, two-pass loudness, chapters, MP3. Returns {'seconds', 'chapters', 'lufs'}."""
     w = work.as_posix()
@@ -283,6 +300,8 @@ def main(argv=None) -> int:
                 segs = [{**g, 'speaker': EDGE_SEAT.get(str(g.get('speaker', '')).upper(), g.get('speaker'))} for g in segs]
                 clips = render_lines(a.base, segs, work, provider, reuse=reuse)
             segs = mix_segs
+            if a.kind == 'weekly':
+                clips, segs = with_thesis_clip(clips, segs, now.date())
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
         title = pc.episode_title(a.kind, now.date(), (release or {}).get('name')) + (' (dry run)' if a.dry_run else '')
         mp3 = work / f'{ep}.mp3'
