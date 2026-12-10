@@ -413,6 +413,24 @@ export function heroFig(head) {
   return `${spokenName(head.key)}, ${dir}${dir ? v.replace(/^minus /, '') : v}`;
 }
 /**
+ * A release as a person says it (owner 2026-12-10: "natural"): the 10 Dec special opened "a release special on US Core CPI m/m and Core CPI y/y and
+ * CPI m/m and CPI y/y". Families by name: inflation, jobs, growth, retail sales, a bank's rate decision; else the first release, its m/m spoken.
+ */
+const SPECIAL_BANK = { USD: 'Fed', EUR: 'ECB', GBP: 'Bank of England', JPY: 'Bank of Japan', CHF: 'Swiss National Bank', CAD: 'Bank of Canada', AUD: 'Reserve Bank of Australia', NZD: 'Reserve Bank of New Zealand' };
+export function releaseSay(name, ccy) {
+  const n = String(name ?? '').trim(); if (!n) return 'the big release';
+  const who = CCY_WORD[ccy] ? `${CCY_WORD[ccy]} ` : '';
+  if (/\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|main refinancing rate|rate decision|monetary policy)\b|\bfomc\b/i.test(n) && SPECIAL_BANK[ccy]) return `the ${SPECIAL_BANK[ccy]} rate decision`;
+  if (/\bcpi\b|consumer price|\bhicp\b/i.test(n)) return `the ${who}inflation figures`;
+  if (/non-?farm|payroll/i.test(n)) return `the ${who}jobs report`;
+  if (/employment change|unemployment rate|claimant/i.test(n)) return `the ${who}jobs figures`;
+  if (/\bgdp\b/i.test(n)) return `the ${who}growth figures`;
+  if (/retail sales/i.test(n)) return `${who}retail sales`;
+  if (/\bpce\b/i.test(n)) return `the ${who}PCE inflation figures`;
+  const first = n.split(/\s+and\s+/i)[0].replace(/\bm\/m\b/i, 'on the month').replace(/\by\/y\b/i, 'on the year').replace(/\bq\/q\b/i, 'on the quarter');
+  return `${who}${first}`;
+}
+/**
  * The opening line. Briefing: "Good morning. This is Helix, with the morning briefing for Friday the twentieth of November." The weekly recap and the release special say what they are.
  * With a headline figure, the line opens on it (HOOKS, by date). release = { name, ccy, hm } for the special.
  */
@@ -421,7 +439,7 @@ export function openerLine({ date, part, programme = 'briefing', head = null, re
   const hook = fig && programme !== 'special' ? `${HOOKS[((date.doy ?? 0) % HOOKS.length + HOOKS.length) % HOOKS.length](fig, when)} ` : '';
   if (programme === 'weekly') return `${hook}${g}. This is Helix, with the weekly recap for the week to ${date.spoken}.`;
   if (programme === 'special') {
-    const what = release?.name ? `${CCY_WORD[release.ccy] ? `${CCY_WORD[release.ccy]} ` : ''}${release.name}` : 'the big release';
+    const what = releaseSay(release?.name, release?.ccy);
     return `${g}. This is Helix, with a release special on ${what}${release?.hm ? `, out at ${release.hm} London time` : ''}.`;
   }
   return `${hook}${g}. This is Helix, with the ${part} briefing for ${date.spoken}.`;

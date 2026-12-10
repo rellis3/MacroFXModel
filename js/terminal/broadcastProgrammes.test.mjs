@@ -33,7 +33,17 @@ test('the week in review (its own planner, weekProgrammeCore.js) and the release
   const at = new Date('2026-12-04T14:10:00Z');
   const S = planBroadcast({ now: at }, { hooks: [], programme: 'special', mode: 'short', release: { name: 'Non-Farm Employment Change', ccy: 'USD', hm: '13:30' } });
   assert.equal(S.items[0].title, 'THE RELEASE SPECIAL');
-  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on US Non-Farm Employment Change, out at 13:30 London time.');
+  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on the US jobs report, out at 13:30 London time.');
   assert.match(S.items[S.items.length - 1].text, /^That is the special\./);
   assert.equal(planBroadcast({ now: at }, { hooks: [], programme: 'nonsense' }).programme, 'briefing', 'an unknown programme is the briefing');
+});
+
+test('releaseSay: a special names its release the way a person would', async () => {
+  const { releaseSay } = await import('./broadcastCore.js');
+  assert.equal(releaseSay('Core CPI m/m and Core CPI y/y and CPI m/m and CPI y/y', 'USD'), 'the US inflation figures');
+  assert.equal(releaseSay('Federal Funds Rate and FOMC Economic Projections and FOMC Statement', 'USD'), 'the Fed rate decision');
+  assert.equal(releaseSay('SNB Policy Rate', 'CHF'), 'the Swiss National Bank rate decision');
+  assert.equal(releaseSay('Employment Change and Unemployment Rate', 'CAD'), 'the Canada jobs figures');
+  assert.equal(releaseSay('ISM Services PMI', 'USD'), 'US ISM Services PMI');
+  assert.equal(releaseSay('', 'USD'), 'the big release');
 });
