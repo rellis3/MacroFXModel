@@ -1,0 +1,935 @@
+{
+ "GOLD": {
+  "instrument": "GOLD",
+  "rows_A": 21203,
+  "rows_B": 22894,
+  "new_touches": {
+   "n": 1691,
+   "days": 929,
+   "share_big_pct": 37.6,
+   "calibration_fifths": {
+    "said_happened_n": [
+     [
+      3.0,
+      10.1,
+      338
+     ],
+     [
+      9.7,
+      13.6,
+      338
+     ],
+     [
+      22.6,
+      26.5,
+      339
+     ],
+     [
+      51.6,
+      47.2,
+      337
+     ],
+     [
+      91.0,
+      90.3,
+      339
+     ]
+    ],
+    "max_gap_pp": 7.1,
+    "min_n": 337
+   },
+   "over_old_control": {
+    "lift_pct": 18.97,
+    "ci": [
+     12.48,
+     25.56
+    ]
+   }
+  },
+  "late_touches": {
+   "n": 21203,
+   "lift_A_over_old": {
+    "lift_pct": 23.54,
+    "ci": [
+     21.65,
+     25.29
+    ]
+   },
+   "lift_B_engine_over_same_old": {
+    "lift_pct": 23.43,
+    "ci": [
+     21.59,
+     25.08
+    ]
+   },
+   "B_over_A_direct": {
+    "lift_pct": -0.14,
+    "ci": [
+     -0.24,
+     -0.04
+    ]
+   }
+  },
+  "new_which": {
+   "n": 1691,
+   "shares_pct": {
+    "through": 15.2,
+    "rejected": 16.0,
+    "neither": 68.8
+   },
+   "calibration_fifths": {
+    "through": {
+     "said_happened_n": [
+      [
+       6.3,
+       6.8,
+       338
+      ],
+      [
+       9.0,
+       10.1,
+       338
+      ],
+      [
+       13.0,
+       14.2,
+       338
+      ],
+      [
+       16.0,
+       15.4,
+       338
+      ],
+      [
+       24.3,
+       29.5,
+       339
+      ]
+     ],
+     "max_gap_pp": 5.2,
+     "min_n": 338
+    },
+    "rejected": {
+     "said_happened_n": [
+      [
+       6.3,
+       8.6,
+       338
+      ],
+      [
+       8.3,
+       7.4,
+       338
+      ],
+      [
+       12.0,
+       18.9,
+       338
+      ],
+      [
+       15.8,
+       19.2,
+       338
+      ],
+      [
+       23.8,
+       26.0,
+       339
+      ]
+     ],
+     "max_gap_pp": 6.9,
+     "min_n": 338
+    },
+    "neither": {
+     "said_happened_n": [
+      [
+       53.6,
+       38.8,
+       338
+      ],
+      [
+       67.4,
+       69.8,
+       338
+      ],
+      [
+       74.3,
+       66.3,
+       338
+      ],
+      [
+       82.6,
+       83.7,
+       338
+      ],
+      [
+       87.3,
+       85.3,
+       339
+      ]
+     ],
+     "max_gap_pp": 14.8,
+     "min_n": 338
+    }
+   }
+  },
+  "start_rule": {
+   "new_calibrated": false,
+   "new_beat_old": true,
+   "late_within_2": true,
+   "which_calibrated": false,
+   "pass": false
+  },
+  "window": {
+   "A_0205": {
+    "n": 5707,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -2.79,
+     "ci": [
+      -4.13,
+      -1.44
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     3.57,
+     2.27
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.72,
+     "ci": [
+      -1.44,
+      -0.09
+     ]
+    },
+    "verdict": "all clearly better"
+   },
+   "B_0001": {
+    "n": 6391,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -2.3,
+     "ci": [
+      -3.59,
+      -1.11
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     3.76,
+     2.61
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.41,
+     "ci": [
+      -1.02,
+      0.19
+     ]
+    },
+    "verdict": "all clearly better"
+   }
+  }
+ },
+ "EURUSD": {
+  "instrument": "EURUSD",
+  "rows_A": 20959,
+  "rows_B": 22165,
+  "new_touches": {
+   "n": 1206,
+   "days": 792,
+   "share_big_pct": 30.7,
+   "calibration_fifths": {
+    "said_happened_n": [
+     [
+      3.0,
+      5.4,
+      241
+     ],
+     [
+      7.9,
+      10.8,
+      241
+     ],
+     [
+      16.9,
+      15.8,
+      241
+     ],
+     [
+      39.0,
+      36.9,
+      241
+     ],
+     [
+      87.5,
+      84.3,
+      242
+     ]
+    ],
+    "max_gap_pp": 3.2,
+    "min_n": 241
+   },
+   "over_old_control": {
+    "lift_pct": 24.56,
+    "ci": [
+     17.79,
+     31.36
+    ]
+   }
+  },
+  "late_touches": {
+   "n": 20959,
+   "lift_A_over_old": {
+    "lift_pct": 25.75,
+    "ci": [
+     23.79,
+     27.78
+    ]
+   },
+   "lift_B_engine_over_same_old": {
+    "lift_pct": 25.75,
+    "ci": [
+     23.82,
+     27.72
+    ]
+   },
+   "B_over_A_direct": {
+    "lift_pct": 0.01,
+    "ci": [
+     -0.06,
+     0.07
+    ]
+   }
+  },
+  "new_which": {
+   "n": 1206,
+   "shares_pct": {
+    "through": 9.3,
+    "rejected": 5.2,
+    "neither": 85.5
+   },
+   "calibration_fifths": {
+    "through": {
+     "said_happened_n": [
+      [
+       3.2,
+       5.0,
+       241
+      ],
+      [
+       5.4,
+       5.0,
+       241
+      ],
+      [
+       7.7,
+       2.9,
+       241
+      ],
+      [
+       9.9,
+       7.1,
+       241
+      ],
+      [
+       17.2,
+       26.4,
+       242
+      ]
+     ],
+     "max_gap_pp": 9.2,
+     "min_n": 241
+    },
+    "rejected": {
+     "said_happened_n": [
+      [
+       3.2,
+       4.1,
+       241
+      ],
+      [
+       4.1,
+       4.1,
+       241
+      ],
+      [
+       4.8,
+       3.3,
+       242
+      ],
+      [
+       6.4,
+       3.3,
+       240
+      ],
+      [
+       11.2,
+       11.2,
+       242
+      ]
+     ],
+     "max_gap_pp": 3.1,
+     "min_n": 240
+    },
+    "neither": {
+     "said_happened_n": [
+      [
+       71.7,
+       64.4,
+       239
+      ],
+      [
+       83.8,
+       86.8,
+       243
+      ],
+      [
+       87.3,
+       93.8,
+       242
+      ],
+      [
+       90.6,
+       91.7,
+       240
+      ],
+      [
+       93.2,
+       90.5,
+       242
+      ]
+     ],
+     "max_gap_pp": 7.3,
+     "min_n": 239
+    }
+   }
+  },
+  "start_rule": {
+   "new_calibrated": false,
+   "new_beat_old": true,
+   "late_within_2": true,
+   "which_calibrated": false,
+   "pass": false
+  },
+  "window": {
+   "A_0205": {
+    "n": 5256,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -1.36,
+     "ci": [
+      -2.45,
+      -0.28
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     2.21,
+     1.59
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.59,
+     "ci": [
+      -1.11,
+      -0.09
+     ]
+    },
+    "verdict": "all clearly better"
+   },
+   "B_0001": {
+    "n": 5616,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -1.18,
+     "ci": [
+      -2.22,
+      -0.21
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     2.23,
+     1.36
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.66,
+     "ci": [
+      -1.16,
+      -0.18
+     ]
+    },
+    "verdict": "all clearly better"
+   }
+  }
+ },
+ "NQ": {
+  "instrument": "NQ",
+  "rows_A": 19884,
+  "rows_B": 20779,
+  "new_touches": {
+   "n": 895,
+   "days": 590,
+   "share_big_pct": 41.3,
+   "calibration_fifths": {
+    "said_happened_n": [
+     [
+      3.6,
+      7.3,
+      179
+     ],
+     [
+      11.8,
+      18.4,
+      179
+     ],
+     [
+      28.3,
+      33.5,
+      179
+     ],
+     [
+      60.3,
+      56.4,
+      179
+     ],
+     [
+      91.6,
+      91.1,
+      179
+     ]
+    ],
+    "max_gap_pp": 6.6,
+    "min_n": 179
+   },
+   "over_old_control": {
+    "lift_pct": 26.08,
+    "ci": [
+     18.81,
+     33.24
+    ]
+   }
+  },
+  "late_touches": {
+   "n": 19884,
+   "lift_A_over_old": {
+    "lift_pct": 28.47,
+    "ci": [
+     26.35,
+     30.65
+    ]
+   },
+   "lift_B_engine_over_same_old": {
+    "lift_pct": 28.51,
+    "ci": [
+     26.45,
+     30.88
+    ]
+   },
+   "B_over_A_direct": {
+    "lift_pct": 0.06,
+    "ci": [
+     -0.01,
+     0.13
+    ]
+   }
+  },
+  "new_which": {
+   "n": 895,
+   "shares_pct": {
+    "through": 8.7,
+    "rejected": 5.1,
+    "neither": 86.1
+   },
+   "calibration_fifths": {
+    "through": {
+     "said_happened_n": [
+      [
+       4.1,
+       5.6,
+       179
+      ],
+      [
+       5.9,
+       1.1,
+       179
+      ],
+      [
+       7.2,
+       3.9,
+       179
+      ],
+      [
+       8.8,
+       11.2,
+       179
+      ],
+      [
+       15.7,
+       21.8,
+       179
+      ]
+     ],
+     "max_gap_pp": 6.1,
+     "min_n": 179
+    },
+    "rejected": {
+     "said_happened_n": [
+      [
+       1.5,
+       2.8,
+       179
+      ],
+      [
+       3.7,
+       6.1,
+       179
+      ],
+      [
+       4.9,
+       6.1,
+       179
+      ],
+      [
+       6.0,
+       6.1,
+       179
+      ],
+      [
+       9.5,
+       4.5,
+       179
+      ]
+     ],
+     "max_gap_pp": 5.0,
+     "min_n": 179
+    },
+    "neither": {
+     "said_happened_n": [
+      [
+       75.5,
+       74.3,
+       179
+      ],
+      [
+       85.3,
+       82.7,
+       179
+      ],
+      [
+       88.0,
+       88.3,
+       179
+      ],
+      [
+       90.0,
+       92.7,
+       179
+      ],
+      [
+       94.0,
+       92.7,
+       179
+      ]
+     ],
+     "max_gap_pp": 2.7,
+     "min_n": 179
+    }
+   }
+  },
+  "start_rule": {
+   "new_calibrated": false,
+   "new_beat_old": true,
+   "late_within_2": true,
+   "which_calibrated": false,
+   "pass": false
+  },
+  "window": {
+   "A_0205": {
+    "n": 5252,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -2.06,
+     "ci": [
+      -3.09,
+      -1.06
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     2.44,
+     1.84
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.65,
+     "ci": [
+      -1.24,
+      -0.09
+     ]
+    },
+    "verdict": "all clearly better"
+   },
+   "B_0001": {
+    "n": 5681,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -1.99,
+     "ci": [
+      -2.82,
+      -1.16
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     2.17,
+     1.83
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -1.04,
+     "ci": [
+      -1.82,
+      -0.41
+     ]
+    },
+    "verdict": "all clearly better"
+   }
+  }
+ },
+ "GBPUSD": {
+  "instrument": "GBPUSD",
+  "rows_A": 21569,
+  "rows_B": 22642,
+  "new_touches": {
+   "n": 1073,
+   "days": 747,
+   "share_big_pct": 31.8,
+   "calibration_fifths": {
+    "said_happened_n": [
+     [
+      3.3,
+      7.9,
+      215
+     ],
+     [
+      9.4,
+      15.4,
+      214
+     ],
+     [
+      19.3,
+      18.1,
+      215
+     ],
+     [
+      42.6,
+      37.4,
+      214
+     ],
+     [
+      86.5,
+      80.0,
+      215
+     ]
+    ],
+    "max_gap_pp": 6.5,
+    "min_n": 214
+   },
+   "over_old_control": {
+    "lift_pct": 17.0,
+    "ci": [
+     9.49,
+     24.11
+    ]
+   }
+  },
+  "late_touches": {
+   "n": 21569,
+   "lift_A_over_old": {
+    "lift_pct": 25.35,
+    "ci": [
+     23.28,
+     27.41
+    ]
+   },
+   "lift_B_engine_over_same_old": {
+    "lift_pct": 25.4,
+    "ci": [
+     23.47,
+     27.36
+    ]
+   },
+   "B_over_A_direct": {
+    "lift_pct": 0.06,
+    "ci": [
+     -0.01,
+     0.13
+    ]
+   }
+  },
+  "new_which": {
+   "n": 1073,
+   "shares_pct": {
+    "through": 5.0,
+    "rejected": 2.8,
+    "neither": 92.2
+   },
+   "calibration_fifths": {
+    "through": {
+     "said_happened_n": [
+      [
+       2.0,
+       5.1,
+       215
+      ],
+      [
+       3.6,
+       2.3,
+       214
+      ],
+      [
+       4.3,
+       2.3,
+       215
+      ],
+      [
+       5.4,
+       1.9,
+       214
+      ],
+      [
+       9.4,
+       13.5,
+       215
+      ]
+     ],
+     "max_gap_pp": 4.1,
+     "min_n": 214
+    },
+    "rejected": {
+     "said_happened_n": [
+      [
+       0.8,
+       1.9,
+       215
+      ],
+      [
+       1.8,
+       2.8,
+       214
+      ],
+      [
+       3.0,
+       0.5,
+       215
+      ],
+      [
+       4.6,
+       2.3,
+       214
+      ],
+      [
+       6.8,
+       6.5,
+       215
+      ]
+     ],
+     "max_gap_pp": 2.5,
+     "min_n": 214
+    },
+    "neither": {
+     "said_happened_n": [
+      [
+       84.7,
+       77.7,
+       215
+      ],
+      [
+       90.1,
+       96.7,
+       214
+      ],
+      [
+       92.1,
+       96.3,
+       215
+      ],
+      [
+       94.6,
+       94.4,
+       214
+      ],
+      [
+       96.8,
+       95.8,
+       215
+      ]
+     ],
+     "max_gap_pp": 7.0,
+     "min_n": 214
+    }
+   }
+  },
+  "start_rule": {
+   "new_calibrated": false,
+   "new_beat_old": true,
+   "late_within_2": true,
+   "which_calibrated": false,
+   "pass": false
+  },
+  "window": {
+   "A_0205": {
+    "n": 5482,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -1.01,
+     "ci": [
+      -1.96,
+      -0.06
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     1.73,
+     1.25
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.01,
+     "ci": [
+      -0.42,
+      0.46
+     ]
+    },
+    "verdict": "all clearly better"
+   },
+   "B_0001": {
+    "n": 5755,
+    "from": "2025-04-01",
+    "to": "2026-12-01",
+    "big_3y_over_all": {
+     "lift_pct": -1.04,
+     "ci": [
+      -1.97,
+      -0.1
+     ]
+    },
+    "big_ece_3y_all_pp": [
+     2.09,
+     1.42
+    ],
+    "which_3y_over_all": {
+     "lift_pct": -0.02,
+     "ci": [
+      -0.46,
+      0.43
+     ]
+    },
+    "verdict": "all clearly better"
+   }
+  }
+ },
+ "_verdict": {
+  "start_from_0001_passes": "0 of 4",
+  "adopt_start": false,
+  "window_3y_ok_on": 0
+ }
+}

@@ -57,6 +57,12 @@ WINDOW_START = pd.Timestamp("2016-10-03")   # first Monday of 2016-10; earlier 2
 DATA_END = pd.Timestamp(os.environ.get("VTS_END", "2026-12-01"))
 LOCKBOX_LAST = DATA_END   # last London date read
 NMIN = 1320                                  # 00:00-22:00 London
+# Line touches: first scored minute (London grid). 125 = 02:05, the C3b choice every study to 2026-12-10 used (untested).
+# VTS_T0=1 (owner 2026-12-10, "run from midnight London as that's the anchor") scores touches from 00:01; the hour-of-day
+# dummies then run from hour 0 (base) instead of hours 0-2 lumped (base). Default unchanged.
+TOUCH_T0 = int(os.environ.get("VTS_T0", "125"))
+HR_LO = 0 if TOUCH_T0 < 120 else 2
+HOURS = [f"hr_{h}" for h in range(HR_LO + 1, 20)]
 MIN_COVERAGE = 0.5                           # sessions with < 50% of grid minutes are dropped (holidays, stubs)
 
 # Horizons in grid minutes. 1d = one london22 session; 1w = 5 sessions; 4w = 20 sessions.

@@ -313,8 +313,8 @@ export function mountVolLineEngine(app, deps) {
         const widths = {};
         for (const k of ['hl', 'cup', 'cdn']) for (const p of [50, 75, 90]) widths[`${k}_p${p}`] = q[`${k}_p${p}`] / 100;
         const day = { open, sig: sig / 100, widths, releases: mem.cal ?? [], profile: profileRow(prof[s]), ...g };
-        const { rows, levels } = touchRows(day, P, lastM);
-        mk.levels = levels;
+        const { rows, levels, pre } = touchRows(day, P, lastM);
+        mk.levels = levels; mk.pre = pre;
         const meta = { open, sig: r6(sig / 100), widths, releases: mem.cal ?? [] };
         if (JSON.stringify(L.days[s]) !== JSON.stringify(meta)) { L.days[s] = meta; logDirty = true; }
         let added = 0, filled = 0;
@@ -380,7 +380,14 @@ export function mountVolLineEngine(app, deps) {
         const Lg = d === mem.session ? await loadLog(d) : await r2Get(`${PFX}/log/${d}.json`).catch(() => null);
         const dmarks = d === mem.session && dist[bsym]?.ctxDate === d ? dist[bsym].marks
           : (await r2Get(`${PFX}/dist-log/${d}.json`).catch(() => null))?.markets?.[bsym] ?? null;
-        return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: Lg?.days?.[bsym] ?? null, dist: dmarks,
+        // touches before 02:05 (never scored): from the day's lines and bars
+        const dm = Lg?.days?.[bsym];
+        let pre = d === mem.session ? mem.mk[bsym]?.pre ?? null : null;
+        if (!pre && dm?.widths && fin(dm.open) && fin(dm.sig)) {
+          const mid0 = londonMidnightMs(d), g0 = toGrid(bars.map(b => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4] })), mid0);
+          pre = touchRows({ open: dm.open, sig: dm.sig, widths: dm.widths, releases: [], profile: null, ...g0 }, null, VLE.T0 - 1).pre;
+        }
+        return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: dm ?? null, dist: dmarks, pre: pre ?? [],
           bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {

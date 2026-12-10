@@ -50,7 +50,7 @@ import c3_sweep as C3
 import c4_replay as C4
 import strong_ctrl as SC
 import u1_levels as U1
-from common import CAL_END, ROOT, TABLES
+from common import CAL_END, HOURS, ROOT, TABLES
 
 ENGINE = ROOT / "analysis" / "output" / "vol-term-structure-surface" / "engine"
 HALF = np.datetime64("2023-10-01")
@@ -71,7 +71,7 @@ def rows(name):
         T["is75"], T["is90"] = (T.q == "p75").astype(float), (T.q == "p90").astype(float)
         T["y"] = T["e60"]
         core = ["lsig", "rng", "side_f", "is_open", "is_proj", "is75", "is90"]
-        hours = [f"hr_{h}" for h in range(3, 20)]
+        hours = list(HOURS)
         tod = (U1.T0, U1.T1)
         sig = fc["pit_sig_daily"].to_numpy() / 100
     else:

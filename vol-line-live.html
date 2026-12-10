@@ -73,6 +73,7 @@
         <span><b>T43%</b> / <b>R30%</b> = the more likely of through / rejected within 4 h, and its odds; the arrow points the way price goes if it happens (it knows which side price came from)</span>
         <span><i class="dot" style="background:var(--good)"></i>arrow came true</span><span><i class="dot" style="background:var(--bad)"></i>the other way happened</span><span><i class="dot" style="background:var(--text3)"></i>neither (no call)</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
         <span>Base rates, not an edge: about half of touches end neither within 4 h.</span>
+        <span><i class="dot" style="background:var(--text3)"></i><b>not scored</b> = a touch before 02:05: tested from midnight on 10 Dec (book &sect;42), the odds there were too sure of themselves, so they are shown, not scored</span>
       </div>
     </div>
     <div>
@@ -179,12 +180,14 @@ function draw(){
       s.setData(TF === 1 ? arr : arr.filter(x => x.time % (TF * 60) === 0)); lineSeries.push(s);
     }
   }
-  cs.setMarkers(D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
+  const preMk = (D.pre || []).map(r => ({ time: D.midnight / 1000 + r.m * 60 - ((D.midnight / 1000 + r.m * 60) % (TF * 60)), position: r.side > 0 ? 'aboveBar' : 'belowBar',
+    shape: 'circle', color: css('--text3'), text: 'not scored', _t: r.m }));
+  cs.setMarkers([...preMk, ...D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => {
     const L = lean(r), t = tOf(r) - (tOf(r) % (TF * 60)), big = (fin(r.p) ? 'B' + pct(r.p) : 'B–') + (r.y === 1 ? '\u2713' : '') + (r.late ? '*' : '');
     if (!L) return { time: t, position: r.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--blue'), text: big };
     return { time: t, position: L.up ? 'belowBar' : 'aboveBar', shape: L.up ? 'arrowUp' : 'arrowDown', color: leanCol(r, L),
       text: `${big} ${L.k === 0 ? 'T' : 'R'}${pct(L.p)}` };
-  }));
+  })].sort((a, b) => a.time - b.time));
   if (SEL) band(SEL);
 }
 

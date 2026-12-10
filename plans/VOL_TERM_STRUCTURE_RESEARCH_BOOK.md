@@ -3107,3 +3107,36 @@ research; a holiday the research would have counted differently cannot be checke
 **Next.** The BE1 2-hour checkpoint engine live (its gap term is now fed by this state). The Proj H/L which-way lead is not
 built: it was faint in U1 (gold +1.1, EURUSD +1.6) and on top of the strong control every C.OG family is negative or 0 for
 which way on every market (section 38), so there is nothing to freeze.
+
+## 42. Touch rules: scoring from midnight, and the fit window (BE4, 2026-12-10)
+
+**Why (owner).** "Run from midnight London as that's the anchor"; "is it wise going all the way back?". The 02:05 start was
+a C3b choice never tested; the frozen engine was fitted on every row since 2016 while the walk-forward used 3-year windows.
+Brief in chat, pass rules in `be4_touch_rules.py`; comparison `be4_summary.py`; table `tables/be4_touch_rules.json`.
+
+**1. Touches from 00:01 (hours 0 and 1 their own buckets, same 0.1 sigma re-arm). Verdict NULL on the pre-registered rule
+(0 of 4 pass), adopt: no.** New 00:01-02:04 touches out of sample: GOLD 1,691, EURUSD 1,206, NQ 895, GBPUSD 1,073.
+
+| | big next hour | engine over old control, new touches | calibration max gap (fifths) | 02:05+ lift A / B | which-way max gap |
+|---|---|---|---|---|---|
+| GOLD | 37.6% | +19.0 [12.5, 25.6] | 7.1 pp | 23.5 / 23.4 | 14.8 pp |
+| EURUSD | 30.7% | +24.6 [17.8, 31.4] | 3.2 pp | 25.8 / 25.8 | 9.2 pp |
+| NQ | 41.3% | +26.1 [18.8, 33.2] | 6.6 pp | 28.5 / 28.5 | 6.1 pp |
+| GBPUSD | 31.8% | +17.0 [9.5, 24.1] | 6.5 pp | 25.4 / 25.4 | 7.0 pp |
+
+**What it says.** The early touches carry real size information (the engine beats the old control by 17-26% on them, CI
+clear of 0 on all 4), and adding them changes nothing for the 02:05+ touches (lift within 0.1). But the odds there are too
+sure of themselves on every market: in the lowest fifth more big hours happen than said (3 vs 5-10%), in the top fifth
+fewer. That fits the mechanism: the recent-vol inputs (last 30 min, the day so far) rest on a few minutes after 00:00. The
+which-way mix is different too (neither 69-92% of early touches against about half later; lines are far apart early), and
+its odds miss by up to 15 pp. Noise check: about 180-340 touches a fifth (SE 1.5-2.5 pp at those rates), the misses run the
+same way on all 4 markets, so they are not noise. Audit: the 02:05+ rows are identical under both rules (the control), the
+features read only bars before the touch minute. Live: touches before 02:05 are drawn grey, "not scored". A recalibrated
+early-touch model would be its own brief.
+
+**2. Fit window: all rows since 2016 vs the last 3 years, blocks 2025-04 to 2026-12. All data wins on 4 of 4; keep it.**
+3 years is worse on log-loss for the big-move odds by 2.8 [1.4, 4.1] GOLD, 1.4 [0.3, 2.5] EURUSD, 2.1 [1.1, 3.1] NQ,
+1.0 [0.1, 2.0] GBPUSD (%), and worse calibrated (decile error 1.7-3.6 vs 1.3-2.3 pp); which way: all data better on 3,
+tie on GBPUSD. Same with touches from midnight. The inputs are scaled to their own regime (forecast, range / forecast,
+realised vs the clock's usual), so older years still teach the model; more rows beat recency here. The frozen engine
+(all rows) stays as it is.

@@ -3502,6 +3502,42 @@
      "Idea added with the build. Data: DTCC public swap data, US-reported trades only (a share of the market); big sizes capped."
     ]
    ]
+  },
+  {
+   "id": "vts-touch-rules",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Touch rules: score line touches from midnight? Fit the engine on 3 years or all data?",
+   "theory": "Owner 2026-12-10: midnight London is the anchor; is going far back wise (different conditions)?",
+   "why": "The 02:05 start was never tested; the frozen fit used all data while the walk-forward used 3 years",
+   "objective": "Pre-registered: new touches calibrated within 3 pp and beat the old control, 02:05+ within 2 pts, adopt on 3/4; 3y fit used if at least as good",
+   "steps": [
+    "start time as a setting (VTS_T0), hour buckets 0/1",
+    "walk-forward both rule sets, 4 markets",
+    "fit window test on blocks from 2025-04",
+    "summary vs pass rules",
+    "chart: early touches shown, not scored"
+   ],
+   "outcome": "Book section 42. Midnight start NULL 0/4: early touches beat the old control (+17 to +26%) but the odds are too sure (3-7 pp, which-way up to 15 pp). All-data fit beats 3 years on 4/4.",
+   "next": "Optional: a recalibrated early-touch model (own brief)",
+   "links": [
+    "scripts/vol-term-structure/be4_touch_rules.py",
+    "scripts/vol-term-structure/be4_summary.py"
+   ],
+   "from": [
+    "vts-live-line-engine"
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Owner go: midnight start + fit window."
+    ],
+    [
+     "2026-12-10",
+     "Ran; NULL on start (keep 02:05), keep all-data fit."
+    ]
+   ],
+   "verdict": "NULL (start from midnight); all-data fit kept"
   }
  ],
  "cog_questions": {

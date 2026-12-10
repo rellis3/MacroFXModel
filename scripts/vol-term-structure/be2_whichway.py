@@ -35,13 +35,13 @@ except Exception:
 import c1_calibration as C1
 import c4_replay as C4
 import u1_levels as U1
-from common import ROOT
+from common import HOURS, ROOT
 
 C1.LOG = open(os.devnull, "w")
 U1.C3B.LOG = C1.LOG
 PAR = ROOT / "js" / "volLineEngineParams.json"
 TAB = ROOT / "analysis" / "output" / "vol-term-structure-surface" / "tables"
-BASE = ["lsig", "rng", "side_f", "is_open", "is_proj", "is75", "is90"] + [f"hr_{h}" for h in range(3, 20)]
+BASE = ["lsig", "rng", "side_f", "is_open", "is_proj", "is75", "is90"] + HOURS
 OUTN = ["through", "rejected", "neither"]
 
 

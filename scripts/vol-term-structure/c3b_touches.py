@@ -24,13 +24,13 @@ import pandas as pd
 
 import c1_calibration as C1
 import c3_sweep as C3
-from common import NMIN, TABLES, save_json
+from common import NMIN, TABLES, TOUCH_T0, save_json
 
 SMOKE = C1.SMOKE
 SEAL = C3.SEAL
 WINS = C3.WINS
 KS = (0.05, 0.1, 0.2)
-T0, T1 = 125, 1200
+T0, T1 = TOUCH_T0, 1200          # common.TOUCH_T0: 125 (02:05) unless VTS_T0 is set
 SESS = [("Asia 02-07", 125, 420), ("London 07-12", 420, 720), ("NY 12-17", 720, 1020), ("late 17-20", 1020, 1201)]
 RNG = np.random.default_rng(20261203)
 LOG = None

@@ -165,7 +165,7 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
   }
   specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o), thr: () => o + cu.p50, rej: () => o - cd.p50 });
   specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o), thr: () => o - cd.p50, rej: () => o + cu.p50 });
-  const rows = [];
+  const rows = [], pre = [];     // pre: touches before 02:05 (T0), shown on the chart, never scored (book section 42)
   for (const sp of specs) {
     const lvA = Array.from({ length: NMIN }, (_, m) => sp.lv(m));
     const at = lvA.map((v, m) => (sp.side > 0 ? hi[m] >= v : lo[m] <= v));
@@ -175,6 +175,7 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
     let n = 0;
     while (m != null && m <= T1) {
       n++;
+      if (m < T0 && m <= lim && !(sp.fam === 'proj' && sp.side * (lvA[m] - o) <= 0)) pre.push({ key: sp.key, side: sp.side, m, n, level: lvA[m] });
       if (m >= T0 && !(sp.fam === 'proj' && sp.side * (lvA[m] - o) <= 0)) {
         const rng = ((hmax[m - 1] - lmin[m - 1]) / o) / W.hl_p50;
         const hr = Math.min(19, Math.max(2, Math.floor(m / 60)));
@@ -205,7 +206,8 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
   // the Proj lines through the day (price per minute up to the last bar), for drawing; the Close/Open lines are flat
   const path = {};
   for (const p of QS) { path[`PH${p.slice(1)}`] = lprev.slice(0, L + 1).map(v => v + hl[p]); path[`PL${p.slice(1)}`] = hprev.slice(0, L + 1).map(v => v - hl[p]); }
-  return { rows, levels, path };
+  pre.sort((a, b) => a.m - b.m);
+  return { rows, levels, path, pre };
 }
 
 /** The usual chance of a big move at this clock (the old control's view is per row; this is a plain base rate for display). */

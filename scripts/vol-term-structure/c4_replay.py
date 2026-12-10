@@ -25,7 +25,7 @@ import pandas as pd
 import c1_calibration as C1
 import c3_sweep as C3
 import c3b_touches as C3B
-from common import NMIN, ROOT
+from common import HR_LO, NMIN, ROOT
 
 OUT = ROOT / "analysis" / "output" / "vol-term-structure-surface" / ("replay_qlike" if C3.QLIKE else "replay")
 SEAL = C1.LAST + pd.Timedelta(days=1)          # end of data: nothing held back (owner 2026-12-02)
@@ -63,8 +63,8 @@ def prep(D, X, Fd):
     D = D.reset_index(drop=True)
     D["date"] = X["dates"][D["s"].to_numpy()]
     D["side_f"] = D["side"].astype(float)
-    hr = (D["m"] // 60).clip(2, 19)
-    for h in range(3, 20):
+    hr = (D["m"] // 60).clip(HR_LO, 19)          # common.HR_LO: 2 (hours 0-2 lumped) unless touches start before 02:00
+    for h in range(HR_LO + 1, 20):
         D[f"hr_{h}"] = (hr == h).astype(float)
     D = C3.attach(X, D, Fd)
     num = D.select_dtypes("number").columns
