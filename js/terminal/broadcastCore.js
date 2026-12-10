@@ -336,6 +336,8 @@ export const SEGMENTS = [
 export const SPECIAL_SEGMENTS = [
   // THE REACTION (owner 4 Dec 2026): the snapshot taken when the special is made (jarvisViewSession.js relsnap1-3, /api/helix/release-snapshot): the print, then the three most unusual moves on their 5-minute charts
   { id: 'sprint', name: 'The Reaction', keep: 3, words: 110, segue: '', tiers: [['relsnap1', 'relsnap2', 'relsnap3'], ['shocktoday'], ['dayreview']] },
+  // THE ODDS (owner 2026-12-10): what the prediction markets priced in the 15 minutes before, the print marked (jarvisViewOdds.js); liquid markets only, so often absent
+  { id: 'spodds', name: 'The Odds', keep: 1, words: 70, segue: '', tiers: [['odds']] },
   // AGAINST HISTORY (owner 2026-12-10): this release's first half hour ranked against every earlier one of its family, then who moved first (jarvisViewShockwave.js shockrel / shockfan)
   { id: 'sphist', name: 'Against History', keep: 2, words: 130, segue: '', tiers: [['shockrel', 'shockfan'], ['shockrel'], ['shockwave']] },
   { id: 'spsurp', name: 'The Surprise Map', keep: 1, words: 60, segue: '', tiers: [['surprise']] },
@@ -377,6 +379,7 @@ export const GUIDE_TEXT = {
   daymove: "The day's move: the market of the day on its hourly candles, the session from open to close.",
   rangeused: "Range used: how much of each market's usual day it has already covered, so you can see which moves are stretched.",
   shocktoday: "Today's releases against their own history: the reaction this time laid over every past one.",
+  odds: 'The odds going in: the chance the prediction markets gave each outcome in the 15 minutes before the release, with the consensus and the actual print marked.',
   shockrel: 'This release against its own history: every earlier one of its kind stacked like the pages of a book, today\'s lit up, and where its first half hour ranks.',
   shockfan: 'Who moved first: every market fanned around the release minute, in the order each covered half of its move, to the minute.',
   dayreview: "The day's releases: each number, its surprise against forecast, and what the markets did next.",

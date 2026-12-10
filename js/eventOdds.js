@@ -232,3 +232,23 @@ export function deskOddsText(sum) {
   const t = sum.tail ? `; a print this ${sum.tail.side} or ${sum.tail.side === 'high' ? 'higher' : 'lower'}: ${Math.round(sum.tail.p * 100)}%` : '';
   return `middle ${fx(sum.middle, d + 1)}${u}${r}${t}${thin}`;
 }
+
+/**
+ * The bars a picture draws for one odds summary: [{ label, p, printed, consensus }], left to right. Decisions in policy order (cut big -> hike big); ladders trimmed of
+ * edge buckets under 1% (never the printed or consensus one). Used by the Helix odds scene (js/terminal/jarvisViewOdds.js).
+ */
+export function oddsBars(sum) {
+  if (!sum) return [];
+  if (sum.kind === 'decision') {
+    const order = ['cutBig', 'cut25', 'hold', 'hike25', 'hikeBig'], short = { hold: 'No change', hike25: 'Hike 25bp', hikeBig: 'Hike >25bp', cut25: 'Cut 25bp', cutBig: 'Cut >25bp' };
+    return order.map(k => sum.buckets.find(b => b.key === k)).filter(Boolean).map(b => ({ label: short[b.key], p: b.p, printed: b.won === true, consensus: false }));
+  }
+  const d = dpOf(sum.tick), u = sum.unit === 'K' ? 'K' : sum.unit === '%' ? '%' : '';
+  const fx = v => v.toFixed(d).replace(/^-(?=0\.?0*$)/, '');
+  const inB = (b, v) => fin(v) && (b.lo == null || v > b.lo + 1e-9) && (b.hi == null || v <= b.hi + 1e-9);
+  let bs = sum.buckets.slice();
+  const keep = b => inB(b, sum.actual) || inB(b, sum.consensus);
+  while (bs.length > 3 && bs[0].p < 0.01 && !keep(bs[0])) bs.shift();
+  while (bs.length > 3 && bs[bs.length - 1].p < 0.01 && !keep(bs[bs.length - 1])) bs.pop();
+  return bs.map(b => ({ label: b.value != null ? fx(b.value) + u : b.lo == null ? `≤${fx(b.hi)}${u}` : b.hi == null ? `>${fx(b.lo)}${u}` : `${fx(b.lo)}–${fx(b.hi)}${u}`, p: b.p, printed: inB(b, sum.actual), consensus: inB(b, sum.consensus) }));
+}

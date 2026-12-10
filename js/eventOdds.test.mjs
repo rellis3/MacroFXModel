@@ -99,3 +99,15 @@ console.log('eventOdds: ok');
   assert.match(deskOddsText({ kind: 'decision', liquid: false, buckets: [{ key: 'hike25', p: 0.97 }, { key: 'hold', p: 0.03 }], delivered: { key: 'hike25', p: 0.97 } }), /^a quarter-point hike 97%, no change 3%; delivered: a quarter-point hike \(97%\) \(thin market, low weight\)$/);
   console.log('eventOdds desk: ok');
 }
+{
+  const { oddsBars, summarize, seriesFor } = await import('./eventOdds.js');
+  const L = [[-0.3, '0.995', '0.999'], [-0.2, '0.94', '0.96'], [-0.1, '0.73', '0.77'], [0.0, '0.38', '0.42'], [0.1, '0.09', '0.11'], [0.2, '0.01', '0.03'], [0.3, '0.001', '0.003']]
+    .map(([k, bid, ask]) => ({ strike: k, strikeType: 'greater', bid, ask, volume: 3000 }));
+  const bars = oddsBars(summarize(L, seriesFor({ country: 'US', event: 'CPI m/m' }), { actual: -0.1, consensus: 0.0 }));
+  assert.equal(bars[0].label, '-0.2%', 'the <1% edge (≤-0.3) is trimmed');
+  assert.deepEqual(bars.filter(b => b.printed).map(b => b.label), ['-0.1%']);
+  assert.deepEqual(bars.filter(b => b.consensus).map(b => b.label), ['0.0%']);
+  const dec = oddsBars({ kind: 'decision', buckets: [{ key: 'hike25', p: 0.97, won: true }, { key: 'hold', p: 0.03, won: false }] });
+  assert.deepEqual(dec.map(b => b.label), ['No change', 'Hike 25bp']); assert.equal(dec[1].printed, true);
+  console.log('eventOdds bars: ok');
+}

@@ -94,6 +94,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'odds', kind: 'view', title: 'THE ODDS',
+    shows: 'Bars for one release: the chance the prediction market (Kalshi) gave each outcome in the 15 minutes before the print, with the consensus and the actual print marked.',
+    read: [
+      'Each bar is one outcome: a value for a data print, or a size of move for a rate decision.',
+      'The bar under the flag is what printed (or what the central bank delivered); the small triangle under the axis is the consensus.',
+      'The line above gives the market\'s middle, its 80% range, and how likely a print this far out was by those odds.'
+    ],
+    unusual: 'A print in a bar of 10% or less: a real surprise by the market\'s own odds, even if it looked close to consensus.',
+    notTell: 'How surprising the print was, never which way any market goes next. A thin market is never shown. Untested as a predictor of the size of the move.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'rangeused', kind: 'view', title: 'RANGE USED',
     shows: 'A scatter of every desk market: across is the usual high-low range for today, up is the high-low range traded so far, both in % of price on one shared scale.',
     read: [
