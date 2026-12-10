@@ -111,3 +111,22 @@ console.log('eventOdds: ok');
   assert.deepEqual(dec.map(b => b.label), ['No change', 'Hike 25bp']); assert.equal(dec[1].printed, true);
   console.log('eventOdds bars: ok');
 }
+
+{
+  const { pickReleased, pickAhead, aheadScript } = await import('./eventOdds.js');
+  const ev = [
+    { phase: 'released', odds: { liquid: true, kind: 'ladder', tail: { p: 0.3 } }, id: 'a' },
+    { phase: 'released', odds: { liquid: true, kind: 'ladder', tail: { p: 0.08 } }, id: 'b' },
+    { phase: 'released', odds: { liquid: false, kind: 'ladder', tail: { p: 0.01 } }, id: 'thin' },
+    { phase: 'upcoming', odds: { liquid: true, kind: 'ladder', volume: 5000 }, say: { pre: 'The prediction markets put the middle of the range for CPI at 0.3 percent.' }, id: 'u1' },
+    { phase: 'upcoming', odds: { liquid: true, kind: 'decision', volume: 2000 }, say: { pre: 'On the prediction markets, no change from the Fed is 95 percent likely.' }, id: 'u2' },
+    { phase: 'upcoming', odds: { liquid: true, kind: 'ladder', volume: 9000 }, say: null, id: 'u3' },
+  ];
+  assert.equal(pickReleased(ev).id, 'b', 'most surprising liquid print; thin never plays');
+  assert.equal(pickReleased(ev, e => e.id === 'a').id, 'a');
+  assert.equal(pickReleased([...ev, { phase: 'released', odds: { liquid: true, kind: 'decision', delivered: 'hold' }, id: 'd' }]).id, 'd', 'a decision first');
+  assert.deepEqual(pickAhead(ev).map(e => e.id), ['u2', 'u1'], 'decision first; no spoken line, no play');
+  assert.equal(aheadScript(pickAhead(ev)), 'On the prediction markets, no change from the Fed is 95 percent likely. They put the middle of the range for CPI at 0.3 percent.');
+  assert.equal(aheadScript([]), null);
+  console.log('eventOdds picks: ok');
+}

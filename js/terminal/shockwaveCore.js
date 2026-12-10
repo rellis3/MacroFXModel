@@ -274,6 +274,15 @@ export function releaseAt(rows, date, hm) {
   return hit.sort((a, b) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family))[0] ?? null;
 }
 
+/** The evening's release: of the releases the record holds for this London date (finished by `before`), the one whose first half hour stood out most against its own history. */
+export function biggestOn(rows, date, before = Infinity) {
+  const day = (Array.isArray(rows) ? rows : []).filter(r => r && r.id && FAMILY_MARKET[r.family] && r.status !== 'upcoming' && !r.inProgress && fin(Date.parse(r.t))
+    && Date.parse(r.t) <= before && londonParts(Date.parse(r.t)).date === date);
+  let best = null;
+  for (const r of day) { const h = againstHistory(rows, r); if (h && (!best || h.lead.ratio > best.h.lead.ratio)) best = { r, h }; }
+  return best?.r ?? null;
+}
+
 /**
  * Where this release's first half hour sits against every earlier release of its family, per market: ratio to the typical (median |m30| before it), rank (1 = the biggest),
  * n (earlier releases with a move), and the date of the most recent earlier release that moved it further. lead = the headline market with the most unusual half hour (n >= 8).

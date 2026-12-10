@@ -252,3 +252,24 @@ export function oddsBars(sum) {
   while (bs.length > 3 && bs[bs.length - 1].p < 0.01 && !keep(bs[bs.length - 1])) bs.pop();
   return bs.map(b => ({ label: b.value != null ? fx(b.value) + u : b.lo == null ? `≤${fx(b.hi)}${u}` : b.hi == null ? `>${fx(b.lo)}${u}` : `${fx(b.lo)}–${fx(b.hi)}${u}`, p: b.p, printed: inB(b, sum.actual), consensus: inB(b, sum.consensus) }));
 }
+
+/** The block an odds scene plays after prints: a delivered decision first, else the print the market found most surprising (the smallest tail). keep filters (date, country, minute). */
+export function pickReleased(events, keep = () => true) {
+  const at = (Array.isArray(events) ? events : []).filter(e => e?.phase === 'released' && e.odds?.liquid && keep(e));
+  const dec = at.find(e => e.odds.kind === 'decision' && e.odds.delivered);
+  const lad = at.filter(e => e.odds.kind === 'ladder' && e.odds.tail).sort((a, b) => a.odds.tail.p - b.odds.tail.p)[0];
+  return dec ?? lad ?? null;
+}
+
+/** The morning's priced releases still to come: liquid, with a spoken line; decisions first, then by contracts traded; at most n. */
+export function pickAhead(events, keep = () => true, n = 2) {
+  return (Array.isArray(events) ? events : []).filter(e => e?.phase === 'upcoming' && e.odds?.liquid && e.say?.pre && keep(e))
+    .sort((a, b) => (b.odds.kind === 'decision') - (a.odds.kind === 'decision') || (b.odds.volume ?? 0) - (a.odds.volume ?? 0)).slice(0, n);
+}
+
+/** The morning line: each pre line, the second without repeating "the prediction markets". */
+export function aheadScript(blocks) {
+  const ls = (blocks ?? []).map(b => b?.say?.pre).filter(Boolean);
+  if (!ls.length) return null;
+  return ls.map((l, i) => (i === 0 ? l : l.replace(/^The prediction markets put/, 'They put').replace(/^On the prediction markets, /, 'And '))).join(' ');
+}

@@ -325,11 +325,12 @@ export const SEGMENTS = [
   { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
   // THE EVENING programme (after 18:00 London) opens on THE DAY and THE RELEASES and closes on TOMORROW, and drops THE OUTLOOK. evening: true = only in the evening.
   { id: 'day', name: 'The Day', evening: true, keep: 2, segue: 'The day, looking back.', tiers: [['daymove', 'rangeused'], ['rangeused']], say: () => 'The day, looking back.' },
-  { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']], ev: [['dayreview']] },      // the scene opens with its own words
+  // owner 2026-12-10: the evening also ranks the day's standout release against its history, and shows the odds going in (who moved first stays the special's own: the third-shared rule)
+  { id: 'releases', name: 'The Releases', evening: true, keep: 3, words: 150, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']], ev: [['dayreview', 'shockrel', 'odds'], ['dayreview']] },      // the scene opens with its own words
   { id: 'next', name: 'Tomorrow', evening: true, words: 45, segue: '', tiers: [['tomorrow']] },
   // THE OUTLOOK: what today holds: the calendar with its expectations and typical reaction, then today's typical ranges. keep: 2 = both scenes play even in the quick and short cuts. First in the morning.
   // words: 110 so the quick cut never drops a release from the schedule (9 Dec 2026: the default budget cut the line after the BoC and the FOMC was never read)
-  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, words: 110, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'ranges'], ['ahead', 'ranges'], ['ranges']],
+  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 3, words: 150, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'oddsahead', 'ranges'], ['ahead', 'oddsahead', 'ranges'], ['oddsahead', 'ranges'], ['ranges']],
     say: ({ inp }) => { const n = (inp.events ?? []).map(normEvent).filter(Boolean).length; return n ? `The outlook for today: ${numWord(n)} high-impact release${n === 1 ? '' : 's'} on the clock.` : null; } },
 ];
 /** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */
@@ -380,6 +381,7 @@ export const GUIDE_TEXT = {
   rangeused: "Range used: how much of each market's usual day it has already covered, so you can see which moves are stretched.",
   shocktoday: "Today's releases against their own history: the reaction this time laid over every past one.",
   odds: 'The odds going in: the chance the prediction markets gave each outcome in the 15 minutes before the release, with the consensus and the actual print marked.',
+  oddsahead: 'The odds today: for releases still to come, the chance the prediction markets give each outcome now, with the consensus marked. Context, not a forecast.',
   shockrel: 'This release against its own history: every earlier one of its kind stacked like the pages of a book, today\'s lit up, and where its first half hour ranks.',
   shockfan: 'Who moved first: every market fanned around the release minute, in the order each covered half of its move, to the minute.',
   dayreview: "The day's releases: each number, its surprise against forecast, and what the markets did next.",

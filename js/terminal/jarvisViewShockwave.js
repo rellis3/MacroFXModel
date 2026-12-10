@@ -27,7 +27,7 @@ import { registerShowScene } from './showCore.js';
 import { glView } from './jarvisGL.js';
 import { familiesOf, releasesOf, unitFor, resample, bandStats, typical30, biggest, depthOf, dateTicks, fanOf, areaScale, nextToday, placeLabels, nativeText, shockwaveScript,
   MARKETS, FAMILY_MARKET, FAMILY_SHORT, familyLabel, marketLabel, marketUnit, CAP, OFFS, GRID_STEP, fin, shockTodayScript, typicalInRegime,
-  releaseAt, againstHistory, againstHistoryScript, firstMovers, firstMoversScript } from './shockwaveCore.js';
+  releaseAt, biggestOn, againstHistory, againstHistoryScript, firstMovers, firstMoversScript } from './shockwaveCore.js';
 import { isEvening } from './eveningCore.js';
 import { londonParts } from './dayAheadCore.js';
 
@@ -432,7 +432,8 @@ registerShowScene({
 // THE RELEASE SPECIAL (owner 2026-12-10, "the release replay"): the special's own release against every earlier one of its family, then who moved first. The special sets
 // window.__helixRelease = { key: 'YYYY-MM-DD|CCY|HH:MM', name }; without it (any other programme) these scenes stay out. Description of what happened, never a forecast.
 function specialRelease(api) {
-  const key = api.win?.__helixRelease?.key; if (!key) return Promise.resolve(null);
+  const key = api.win?.__helixRelease?.key, now = nowMs(api);
+  if (!key) return isEvening(now) ? loadRecord(api, true).then(() => (S.rl ? biggestOn(S.rl.rows, londonParts(now).date, now) : null)).catch(() => null) : Promise.resolve(null);      // the evening: today's standout release
   const [date, , hm] = String(key).split('|'); if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^\d{2}:\d{2}$/.test(hm ?? '')) return Promise.resolve(null);
   return loadRecord(api, true).then(() => (S.rl ? releaseAt(S.rl.rows, date, hm) : null)).catch(() => null);
 }
