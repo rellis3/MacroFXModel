@@ -3079,3 +3079,30 @@ Parity: the JS rebuilds the 4 h outcome, both target lines and the three odds fo
 rates, not an edge: section 38 found C.OG's vol layers add nothing to which way over the strong control. The live page
 draws the through (green) / rejected (red) lines for 4 h on a selected touch and tallies said vs happened and how often
 the most likely outcome came true.
+
+## 41. The vol distribution live (BE3): C.OG's vol strip on the server (2026-12-10)
+
+**What (owner "Yes" to step 2: the vol distribution live).** `js/volDistribution.js` is a pure port of the research chain
+behind sections 11-14 and the vol layers: A2 run 3 deseasonalised returns, A3 levels y_h and their percentile L|h against the
+previous 252 valid sessions (5m slot-relative, 30m, 2h, 1d, 1w, 2w, 4w), the four gaps G|pair, and the C1 speed terms
+(EMA of the change over 0.5/1/2 x h). Tool, not a study: it describes where vol sits, not which way.
+
+**Checks.** `js/volDistribution.test.mjs` rolls the JS state from the research seed through 409 sessions per market and
+matches every value at every 5-minute mark of 2026-09-16 and 2026-12-01 on GOLD, EURUSD, NQ, GBPUSD: percentiles 5808/5808
+exact, speed percentiles 14256/14256 exact, y_h within 1e-9. A running-session reader gives the same numbers as the closed
+session. OANDA M1 returns built on the server equal the research grid on 1320/1320 minutes (2026-11-25 and 2026-12-01, all
+four markets). Store round trip (dump -> JSON -> load) is bit-exact.
+
+**Server.** `be3_seed_state.mjs --upload` wrote the rolled state through 2026-12-01 to R2 `vol-line-engine/dist/<SYM>.json`
+(6.5 MB each; about 8 MB in memory per market with the sorted pools). The live line engine rolls one finished session at a
+time from OANDA (sessions with >= 50% of minutes; others are skipped and named), logs every finished session's 264 marks in
+`vol-line-engine/dist-log/<date>.json`, and computes today's marks each 5 minutes. Before July 2026 sessions carry the
+research release masks in the seed; after the research calendar ends (2026-07-02) no release factor is applied, same as the
+research.
+
+**Live page.** Vol Line Live shows the strip now (levels, gaps, speed as percentiles), a heatmap of the day, and the strip at
+each touch when a touch is selected. Known edge: holiday sessions (Christmas, New Year) follow the same 50% rule as the
+research; a holiday the research would have counted differently cannot be checked until the research grid is extended.
+
+**Next.** Freeze the U1 vol-layer which-way model for Proj H/L on gold and EURUSD (the section 38 lead) and forward-log it
+next to the base rates; then the gap feed for the 2-hour checkpoint engine.

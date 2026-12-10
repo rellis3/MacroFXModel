@@ -3369,6 +3369,43 @@
      "Registered"
     ]
    ]
+  },
+  {
+   "id": "vts-live-vol-distribution",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Vol distribution live (BE3): C.OG's vol strip, gaps and speed on the server every 5 minutes",
+   "theory": "Owner 2026-12-10: the live system looked only at big moves, not the vol distribution",
+   "why": "The layered research read levels, gaps and speed; the live engine and the options work need the same state",
+   "objective": "JS = research on every value at every mark; seeded once, rolled forward from OANDA; shown on Vol Line Live",
+   "steps": [
+    "JS port + parity test (js/volDistribution.js)",
+    "OANDA returns = research grid check",
+    "seed state to R2 (be3_seed_state.mjs)",
+    "server roll-forward + 5-minute marks + dist-log",
+    "strip, heatmap and strip-at-touch on vol-line-live"
+   ],
+   "outcome": "Book section 41. Percentiles 5808/5808 and speed 14256/14256 exact on 4 markets; OANDA returns identical.",
+   "next": "Freeze the U1 vol-layer which-way model for Proj H/L (gold, EURUSD) and forward-log it; gap feed for the checkpoint engine",
+   "links": [
+    "js/volDistribution.js",
+    "scripts/vol-term-structure/be3_seed_state.mjs",
+    "vol-line-live.html"
+   ],
+   "from": [
+    "vts-live-line-engine"
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Owner yes: step 2, vol distribution live."
+    ],
+    [
+     "2026-12-10",
+     "Checks passed; seeds uploaded; shipped."
+    ]
+   ],
+   "verdict": "Tool built and checked; describes state, not an edge"
   }
  ],
  "cog_questions": {

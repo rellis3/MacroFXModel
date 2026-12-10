@@ -297,12 +297,19 @@ export class VolDistState {
     const rr = Float64Array.from({ length: VD.NMIN }, (_, i) => (fin(r[i]) ? r[i] : 0));
     const rt = this.rtilde(ctx, rr), rtcs = rt ? prefixSq(rt) : null, r2cs = prefixSq(rr);
     if (!this.spd) return this._at(ctx, rtcs, r2cs, b);
+    return this.marksTo(ctx, r, b)[b];
+  }
+
+  /** Every mark 0..b of the running session (same values as mark(ctx, r, q) for each q). */
+  marksTo(ctx, r, b) {
+    const rr = Float64Array.from({ length: VD.NMIN }, (_, i) => (fin(r[i]) ? r[i] : 0));
+    const rt = this.rtilde(ctx, rr), rtcs = rt ? prefixSq(rt) : null, r2cs = prefixSq(rr);
     const marks = [];
     for (let q = 0; q <= b; q++) marks.push(this._at(ctx, rtcs, r2cs, q));
-    const V = this._speed(marks, false)[b], v = marks[b];
-    v.V = V; v.VP = {};
-    for (const k of SPEED_KEYS) v.VP[k] = pct(ctx.spdPools?.[k], V[k]);
-    return v;
+    if (!this.spd) return marks;
+    const V = this._speed(marks, false);
+    marks.forEach((v, q) => { v.V = V[q]; v.VP = {}; for (const k of SPEED_KEYS) v.VP[k] = pct(ctx.spdPools?.[k], V[q][k]); });
+    return marks;
   }
 
   /**
@@ -351,4 +358,45 @@ export class VolDistState {
     for (let j = 0; j < this.sessions.length - VD.RT_KEEP; j++) this.sessions[j].rtcs = null;   // only 20 needed
     return { marks, rt, dmean: dm, cap };
   }
+}
+
+// ------------------------------------------------------------------ snapshot (server store: R2 JSON, exact Float64)
+const enc = rows => Buffer.from(Float64Array.from(rows.flatMap(a => Array.from(a))).buffer).toString('base64');
+const dec = (s, n) => {
+  const b = Buffer.from(s, 'base64'), a = new Float64Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  return n ? Array.from({ length: a.length / n }, (_, i) => a.slice(i * n, (i + 1) * n)) : a;
+};
+const nn = a => a.map(x => (fin(x) ? x : null));
+const un = a => a.map(x => (x == null ? NaN : x));
+const NPR = SERIES.length * NPOOLMARK, NSP = SPEED_KEYS.length * NPOOLMARK;
+
+/** The whole rolling state as plain JSON (Float64 blocks in base64, so a reload is bit-exact). */
+export function dumpState(st, meta = {}) {
+  const S = st.sessions, rtIdx = S.map((s, i) => (s.rtcs ? i : -1)).filter(i => i >= 0);
+  return {
+    v: 1, ...meta,
+    sessions: S.map(s => ({ date: s.date, off: s.off, wd: s.wd, cap: s.cap, mask: s.mask ? Array.from(s.mask.keys()).filter(i => s.mask[i]) : null })),
+    r: enc(S.map(s => s.r)), rtIdx, rtcs: enc(rtIdx.map(i => S[i].rtcs)),
+    dmean: st.dmean.map(d => [d.wd, fin(d.dmean) ? d.dmean : null]),
+    relHist: Object.fromEntries([...st.relHist].map(([k, h]) => [k, [nn(h.v5), nn(h.v2h)]])),
+    pool: enc(st.pool), spdPool: enc(st.spdPool),
+    spd: st.spd ? Object.fromEntries(Object.entries(st.spd).map(([bn, v]) => [bn, { buf: enc([v.buf]), ema: v.ema.map(x => (x == null || !fin(x) ? null : x)) }])) : null,
+  };
+}
+
+/** Rebuild a VolDistState from dumpState output. */
+export function loadState(j) {
+  const st = new VolDistState(), R = dec(j.r, VD.NMIN), RT = j.rtIdx.length ? dec(j.rtcs, VD.NMIN + 1) : [];
+  st.sessions = j.sessions.map((s, i) => {
+    let mask = null;
+    if (s.mask) { mask = new Uint8Array(VD.NMIN); for (const m of s.mask) mask[m] = 1; }
+    return { date: s.date, off: s.off, wd: s.wd, cap: s.cap, mask, r: R[i], r2cs: prefixSq(R[i]), rtcs: null };
+  });
+  j.rtIdx.forEach((i, k) => { st.sessions[i].rtcs = RT[k]; });
+  st.dmean = j.dmean.map(([wd, d]) => ({ wd, dmean: d == null ? NaN : d }));
+  for (const [k, [a, b]] of Object.entries(j.relHist)) st.relHist.set(Number(k), { v5: un(a), v2h: un(b) });
+  st.pool = j.pool ? dec(j.pool, NPR) : [];
+  st.spdPool = j.spdPool ? dec(j.spdPool, NSP) : [];
+  if (j.spd) { st.spd = {}; for (const [bn, v] of Object.entries(j.spd)) st.spd[bn] = { buf: Array.from(dec(v.buf)), ema: v.ema.slice() }; }
+  return st;
 }

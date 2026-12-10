@@ -13,8 +13,15 @@
 //     control's (forecast + clock alone); the outcome is filled in 61 minutes later. R2 vol-line-engine/log/<session>.json.
 // GET /api/vol-line-engine            today: per market the levels, the touches with their odds and outcomes, the state.
 // GET /api/vol-line-engine?date=D     one stored session log (the forward scorer reads these).
+// Vol distribution (js/volDistribution.js, C.OG's strip, parity-tested against the research A2/A3/C1 chain): per market the
+//   rolling state is seeded once from the research (scripts/vol-term-structure/be3_seed_state.mjs --upload, through 2026-12-01)
+//   in R2 vol-line-engine/dist/<SYM>.json and rolled forward one finished session at a time from OANDA M1 (sessions with
+//   >= 50% of minutes; returns checked identical to the research grid). Each 5-minute mark of today: L|h (where each
+//   horizon's vol sits in its last 252 sessions), G|pair (the gaps) and the speed percentiles. Finished sessions' marks in
+//   vol-line-engine/dist-log/<date>.json. GET ?bars=SYM carries the session's marks for the chart.
 // SIZE ONLY: the odds say how big the next hour is likely to be, never which way. No Telegram.
-import { touchRows, dayShares, VLE } from './volLineEngine.js';
+import { touchRows, dayShares, minuteReturns, VLE } from './volLineEngine.js';
+import { loadState, dumpState, LEVELS as VD_LEVELS, GAPS as VD_GAPS, SPEED_BASE as VD_SPEED_BASE } from './volDistribution.js';
 import { qlikeTodayLevels } from './ladderV2ShadowRoutes.js';
 import { qlikeParams } from './ladderV2Qlike.js';
 import { oandaCandles } from './volStateRoutes.js';
@@ -26,12 +33,20 @@ export const VLE_MARKETS = ['GOLD', 'EURUSD', 'GBPUSD', 'NQ'];
 const PARAMS = JSON.parse(readFileSync(new URL('./volLineEngineParams.json', import.meta.url), 'utf8')).instruments;
 const PFX = 'vol-line-engine';
 const LATE_MS = 3 * 60e3, SUM_TTL = 10 * 60e3, BARS_CACHE = 6;
+const DIST_PER_TICK = 2;
 const BOARD_TTL = 30 * 60e3, CAL_TTL = 30 * 60e3, BUILD_PER_TICK = 6, KEEP = VLE.PROF_N;
 export const VLE_NOTE = 'Chance that the next hour after a line touch is a big one (realised variance at least 1.5 x what this clock usually carries). Size only, never direction. Frozen research engine BE1 (book section 39), fitted to 2026-12-01; the benchmark is the same model with only the forecast, the range so far and the clock.';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const r6 = v => (fin(v) ? Math.round(v * 1e6) / 1e6 : null);
 const p8 = v => (fin(v) ? +v.toPrecision(8) : null);
 const hourOf = h => (h ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, p8(v)])) : null);
+const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null);
+const SPEED_SHOW = Object.keys(VD_SPEED_BASE).map(bn => `${bn.includes('-') ? 'VG' : 'V'}|${bn}|1.0`);
+/** One 5-minute mark of the vol distribution, compact: percentiles (0-1) of each level, gap and speed (lag 1 x h). */
+export function distMark(v) {
+  return { b: v.b, L: Object.fromEntries(VD_LEVELS.map(h => [h, r3(v.L[h])])), G: Object.fromEntries(VD_GAPS.map(p => [p, r3(v.G[p])])),
+    V: v.VP ? Object.fromEntries(SPEED_SHOW.map(k => [k.replace('|1.0', ''), r3(v.VP[k])])) : null };
+}
 const isoOanda = ms => new Date(ms).toISOString().replace(/\.\d{3}Z$/, '.000000000Z');
 
 /** A London date's weekday sessions before `date` (newest last), skipping weekends: `n` of them. */
@@ -165,6 +180,59 @@ export function mountVolLineEngine(app, deps) {
     return P;
   };
 
+  // ---------------------------------------------------------------- vol distribution
+  const dist = {};          // SYM -> { st, through, skipped: [], ctx, ctxDate, marks: [], lastB } | { missing: why }
+  const loadDist = async sym => {
+    if (dist[sym]) return dist[sym];
+    const j = await r2Get(`${PFX}/dist/${sym}.json`).catch(() => null);
+    dist[sym] = j?.v === 1 ? { st: loadState(j), through: j.through, skipped: j.skipped ?? [], ctx: null, ctxDate: null, marks: [], lastB: -1 }
+      : { missing: 'no seed in R2 (be3_seed_state.mjs --upload)' };
+    return dist[sym];
+  };
+  /** Roll one market's state through the finished sessions before `session` (at most DIST_PER_TICK per call). */
+  const advanceDist = async (sym, session) => {
+    const D = await loadDist(sym);
+    if (D.missing) return D;
+    const todo = weekdaysBefore(session, 30).filter(d => d > D.through);
+    if (!todo.length) return D;
+    const inst = qlikeParams(sym, 'cfd')?.oanda, logs = {};
+    for (const d of todo.slice(0, DIST_PER_TICK)) {
+      const mid = londonMidnightMs(d), g = toGrid(await sessionBars(inst, mid), mid);
+      const { r, present } = minuteReturns(g.open_, g.close);
+      const cov = present.filter(Boolean).length / VLE.NMIN;
+      if (cov >= 0.5) {
+        const ctx = D.ctxDate === d ? D.ctx : D.st.begin(d);
+        logs[d] = D.st.end(ctx, { r, valid: true }).marks.map(distMark);
+      } else D.skipped.push({ date: d, coverage: +cov.toFixed(3) });       // not a session (holiday, stub)
+      D.through = d;
+    }
+    D.skipped = D.skipped.slice(-50);
+    await r2Put(`${PFX}/dist/${sym}.json`, dumpState(D.st, { market: sym, through: D.through, skipped: D.skipped, at: new Date(now()).toISOString() }));
+    for (const [d, marks] of Object.entries(logs)) {
+      const o = (await r2Get(`${PFX}/dist-log/${d}.json`).catch(() => null)) ?? { session: d, markets: {} };
+      o.markets[sym] = marks;
+      await r2Put(`${PFX}/dist-log/${d}.json`, o);
+    }
+    return D;
+  };
+  /** Today's marks up to the last finished 5-minute window. */
+  const markDist = (sym, session, g, lastM) => {
+    const D = dist[sym];
+    if (!D || D.missing || D.through < weekdaysBefore(session, 1)[0]) return;
+    if (D.ctxDate !== session) { D.ctx = D.st.begin(session); D.ctxDate = session; D.marks = []; D.lastB = -1; }
+    const b = Math.floor((lastM + 1) / 5) - 1;
+    if (b < 0 || b <= D.lastB) return;
+    const { r } = minuteReturns(g.open_, g.close);
+    D.marks = D.st.marksTo(D.ctx, r, b).map(distMark);
+    D.lastB = b;
+  };
+  const distInfo = sym => {
+    const D = dist[sym];
+    if (!D) return null;
+    if (D.missing) return { idle: D.missing };
+    return { through: D.through, sessions: D.st.pool.length, last: D.marks[D.marks.length - 1] ?? null, skipped: D.skipped.slice(-5) };
+  };
+
   const profileRow = P => (P && P.n >= VLE.MIN_SESS ? P.sum.map(v => v / P.n) : null);
 
   const loadLog = async session => {
@@ -190,7 +258,9 @@ export function mountVolLineEngine(app, deps) {
       // the profile builds outside the session too (evenings and the first boot)
       const built = {};
       for (const s of VLE_MARKETS) { try { const P = await advanceProfile(s, session); built[s] = P.n; } catch (e) { built[s] = `error: ${e.message}`; log.warn?.(`[vol-line-engine] profile ${s}: ${e.message}`); } }
-      if (session !== lp.date || lp.mins >= 22 * 60 + 2) { lastRun = { at: new Date(t).toISOString(), trigger, idle: `outside the session (${session}, London ${lp.hm})`, profile: built }; return lastRun; }
+      const rolled = {};
+      for (const s of VLE_MARKETS) { try { const D = await advanceDist(s, session); rolled[s] = D.missing ?? D.through; } catch (e) { rolled[s] = `error: ${e.message}`; log.warn?.(`[vol-line-engine] dist ${s}: ${e.message}`); } }
+      if (session !== lp.date || lp.mins >= 22 * 60 + 2) { lastRun = { at: new Date(t).toISOString(), trigger, idle: `outside the session (${session}, London ${lp.hm})`, profile: built, dist: rolled }; return lastRun; }
       const midnight = londonMidnightMs(session);
       if (!mem.cal || t - mem.calAt > CAL_TTL) { try { mem.cal = usMajorMinutes(await getEvents(), midnight); mem.calAt = t; } catch (e) { log.warn?.('[vol-line-engine] calendar', e.message); mem.cal = mem.cal ?? null; } }
       const fc = getForecast();
@@ -206,6 +276,8 @@ export function mountVolLineEngine(app, deps) {
           if (nb.length) { mk.bars.push(...nb); mk.lastT = nb[nb.length - 1].t; }
         } catch (e) { summary[s] = { error: `bars: ${e.message}` }; continue; }
         const g = toGrid(mk.bars, midnight);
+        const lastM0 = mk.lastT ? Math.round((mk.lastT * 1000 - midnight) / 60e3) : -1;
+        try { markDist(s, session, g, lastM0); } catch (e) { log.warn?.(`[vol-line-engine] dist mark ${s}: ${e.message}`); }
         const sig = fc?.session_date === session ? fc?.instruments?.[s]?.ladder?.sigma_daily_pct : null;
         const lastM = mk.lastT ? Math.round((mk.lastT * 1000 - midnight) / 60e3) : -1;
         const open = g.open_[0] ?? mk.bars[0]?.o ?? null;
@@ -240,7 +312,7 @@ export function mountVolLineEngine(app, deps) {
         summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled };
       }
       if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows }); logDirty = false; sumCache = null; }
-      lastRun = { at: new Date(t).toISOString(), trigger, session, markets: summary, profile: built };
+      lastRun = { at: new Date(t).toISOString(), trigger, session, markets: summary, profile: built, dist: rolled };
       return lastRun;
     } catch (e) { log.warn?.('[vol-line-engine]', e.message); lastRun = { at: new Date(t).toISOString(), trigger, error: e.message }; return lastRun; }
     finally { busy = false; }
@@ -267,7 +339,9 @@ export function mountVolLineEngine(app, deps) {
           bars = barsCache.get(key);
         }
         const Lg = d === mem.session ? await loadLog(d) : await r2Get(`${PFX}/log/${d}.json`).catch(() => null);
-        return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: Lg?.days?.[bsym] ?? null,
+        const dmarks = d === mem.session && dist[bsym]?.ctxDate === d ? dist[bsym].marks
+          : (await r2Get(`${PFX}/dist-log/${d}.json`).catch(() => null))?.markets?.[bsym] ?? null;
+        return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: Lg?.days?.[bsym] ?? null, dist: dmarks,
           bars: bars.map(b => [b.t, b.o, b.h, b.l, b.c]), rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -278,7 +352,7 @@ export function mountVolLineEngine(app, deps) {
       const markets = Object.fromEntries(VLE_MARKETS.map(s => {
         const mk = mem.mk[s] ?? {}, P = PARAMS[s];
         return [s, { state: mk.state ?? null, last: mk.bars?.length ? mk.bars[mk.bars.length - 1].c : null, levels: mk.levels ?? null,
-          rows: L.rows.filter(r => r.market === s).map(({ f, inputs, ...r }) => r), frozenThrough: P?.frozen_through, profileSessions: prof[s]?.n ?? 0 }];
+          rows: L.rows.filter(r => r.market === s).map(({ f, inputs, ...r }) => r), frozenThrough: P?.frozen_through, profileSessions: prof[s]?.n ?? 0, dist: distInfo(s) }];
       }));
       res.json({ ok: true, session: mem.session, lastRun, markets, note: VLE_NOTE,
         rules: { touch: 'a minute bar reaches the line from inside (high for lines above, low for lines below); re-armed after 0.1 x the day sigma; rows 02:05-20:00 London',
@@ -298,5 +372,5 @@ export function mountVolLineEngine(app, deps) {
   }
   let body = null;
 
-  return { tick, summary, state: () => ({ mem, prof, lastRun }) };
+  return { tick, summary, state: () => ({ mem, prof, dist, lastRun }) };
 }

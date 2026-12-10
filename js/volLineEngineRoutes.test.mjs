@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { mountVolLineEngine, weekdaysBefore, usMajorMinutes, toGrid, VLE_MARKETS, scoreRows } from './volLineEngineRoutes.js';
 import { londonMidnightMs } from './qlikeLevelAlerts.js';
+import { VolDistState, dumpState } from './volDistribution.js';
 
 assert.deepEqual(weekdaysBefore('2026-12-07', 3), ['2026-12-02', '2026-12-03', '2026-12-04'], 'weekdays before a Monday');
 const mid = londonMidnightMs('2026-12-10');
@@ -41,6 +42,8 @@ const api = mountVolLineEngine(app, { r2Get, r2Put, r2List: async p => [...store
   getForecast: () => ({ session_date: '2026-12-10', instruments: Object.fromEntries(VLE_MARKETS.map(s => [s, { ladder: { sigma_daily_pct: 0.7 } }])) }),
   getEvents: async () => [{ country: 'US', impact: 'high', event: 'CPI m/m', ms: mid + 13.5 * 3600e3 }], log: { warn: () => {} } });
 
+// vol distribution: GOLD seeded (an empty state through 2026-12-03), the others have no seed
+store.set('vol-line-engine/dist/GOLD.json', JSON.stringify(dumpState(new VolDistState(), { through: '2026-12-03' })));
 let r = await api.tick();
 assert.equal(r.profile.GOLD, 6, 'first tick: six sessions into the profile');
 for (let i = 0; i < 60; i++) r = await api.tick();
@@ -77,6 +80,16 @@ await routes['/api/vol-line-engine']({ query: { bars: 'XXX' } }, res);
 assert.equal(res.body.ok, false);
 await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
 assert.deepEqual(res.body.sessions, ['2026-12-10']);
+// vol distribution: rolled through yesterday (2 sessions a tick), finished sessions logged, today's marks with the bars
+const DS = JSON.parse(store.get('vol-line-engine/dist/GOLD.json'));
+assert.equal(DS.through, '2026-12-09'); assert.equal(DS.sessions.length, 4, 'four finished sessions rolled in');
+assert.equal(JSON.parse(store.get('vol-line-engine/dist-log/2026-12-08.json')).markets.GOLD.length, 264, 'a finished session logs all 264 marks');
+await routes['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, res);
+assert.equal(res.body.dist.length, (15.5 * 60) / 5, 'today\'s marks to the last finished 5-minute window');
+assert.ok('L' in res.body.dist[0] && '1d' in res.body.dist[0].L && '30m-1d' in res.body.dist[0].G);
+await routes['/api/vol-line-engine']({ query: {} }, res);
+assert.equal(res.body.markets.GOLD.dist.through, '2026-12-09'); assert.ok(res.body.markets.EURUSD.dist.idle, 'no seed: idle, named');
+await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
 assert.ok(res.body.markets.GOLD.late > 0, 'touches before the profile was ready are late, never scored');
 const sc = scoreRows([{ market: 'GOLD', p: 0.8, p_old: 0.3, y: 1 }, { market: 'GOLD', p: 0.2, p_old: 0.3, y: 0 }, { market: 'GOLD', p: 0.9, p_old: 0.3, y: 1, late: true }, { market: 'GOLD', p: 0.5, p_old: 0.3, y: -1 }]);
 assert.equal(sc.markets.GOLD.n, 2); assert.equal(sc.markets.GOLD.late, 1); assert.equal(sc.markets.GOLD.pending, 1); assert.equal(sc.markets.GOLD.nearerPct, 100);

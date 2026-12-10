@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VD, HZ, LEVELS, GAPS, SPEED_KEYS, clockOffset, weekday, sessionCap, shapeFor, dayMean, weekdayFactor, rtilde, pct, VolDistState } from './volDistribution.js';
+import { VD, HZ, LEVELS, GAPS, SPEED_KEYS, clockOffset, weekday, sessionCap, shapeFor, dayMean, weekdayFactor, rtilde, pct, VolDistState, dumpState, loadState } from './volDistribution.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const F = JSON.parse(readFileSync(join(here, 'volDistribution.fixture.json'), 'utf8'));
@@ -55,6 +55,10 @@ for (let m = 0; m < VD.NMIN; m++) relClose(rt[m], rt20[19][m], 1e-12, `r~ ${m}`)
   }
   const one = st.mark(ctx, r61[60].slice(0, 700), 100);     // the running-session reader on a partial day
   absClose(one.v5, out.marks[100].v5, 1e-18, 'mark() on a partial session');
+  // the server store: dump -> JSON -> load is bit-exact (the next session through both states)
+  const st2 = loadState(JSON.parse(JSON.stringify(dumpState(st))));
+  const a = st.end(st.begin('2026-12-02'), { r: r61[60], valid: true }), z = st2.end(st2.begin('2026-12-02'), { r: r61[60], valid: true });
+  a.marks.forEach((v, i) => { for (const h of [...LEVELS, ...GAPS]) assert.ok(Object.is(v.raw[h], z.marks[i].raw[h]), `round trip ${h} mark ${i}`); });
 }
 { const p = F.pct_case, s = Float64Array.from(p.pool).sort();
   p.x.forEach((x, i) => absClose(pct(s, x ?? NaN), p.p[i], 0, `pct ${i}`)); }

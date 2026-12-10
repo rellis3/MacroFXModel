@@ -43,6 +43,10 @@
   .meter{height:8px;border-radius:4px;background:var(--grid);position:relative;margin:4px 0 2px}
   .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
   .meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text)}
+  .vs{display:grid;grid-template-columns:62px 1fr 38px;gap:2px 8px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+  .vs .lab{color:var(--text3)}.vs .meter{margin:0}.vs .meter b{background:var(--text3);width:1px;left:50%}
+  .vs h3{grid-column:1/-1;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-top:6px}
+  #heat{width:100%;display:block}
 </style>
 </head>
 <body>
@@ -69,8 +73,14 @@
     </div>
     <div>
       <div class="card" id="sel"><h2>Touch</h2><div class="p">Click a touch on the chart or in the list.</div></div>
+      <div class="card" id="strip"><h2>Vol strip</h2><div class="note">Loading&hellip;</div></div>
       <div class="card" id="score"><h2>Scorecard</h2><div class="note">Loading&hellip;</div></div>
     </div>
+  </div>
+  <div class="card">
+    <h2 id="heatH">Vol strip through the day</h2>
+    <canvas id="heat" height="320"></canvas>
+    <div class="note">Each row is one horizon's vol, each column a 5-minute mark (00:00&ndash;22:00 London). Colour = where it sits in its own last 252 sessions: <span style="color:var(--blue)">blue = quiet</span> for that horizon, <span style="color:var(--l75)">orange = busy</span>, grey = middle. Gap rows: orange = the short horizon is running above the long one (vol arriving), blue = below (vol fading). Speed rows: orange = rising fast.</div>
   </div>
   <div class="card">
     <h2>Every touch today</h2>
@@ -82,6 +92,7 @@
     <div class="p">The server runs the frozen base engine (BE1, book &sect;39&ndash;40) on the live QLIKE CFD lines. When a minute bar reaches a line it gives the <b>chance that the next hour is a big one</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what that hour of the day usually carries for this day's forecast. The odds are known when the touch bar closes; the hour is scored from the next minute. <b>It says how big, never which way.</b></div>
     <div class="p"><b>Usual move</b> = one standard deviation of the next hour on this day (the day's forecast &times; that hour's normal share of the day). <b>Big at</b> = the bar for a big hour. <b>What it did</b> = the hour's realised movement, how far it went up and down from the touch bar's close, and where it ended.</div>
     <div class="p"><b>Which way (base rates).</b> For each touch, the usual odds over the next 4 hours that price goes <b>through</b> to the next line out first, is <b>rejected</b> back to the line behind first, or <b>neither</b>, from the line type, side, forecast, range so far and time of day: the replay's "normal" odds, frozen. Click a touch to see the two target lines (green = through, red = rejected) drawn for the 4 hours. The backtest found C.OG's vol layers did not improve which way once recent vol was known (book &sect;38), so these are what usually happens, not an edge; they are logged and tallied so you can see how often the most likely outcome came true.</div>
+    <div class="p"><b>Vol strip (C.OG's vol distribution).</b> Every 5 minutes the server places each horizon's vol (5 min, 30 min, 2 h, today, 1, 2 and 4 weeks, with the clock's normal pattern taken out) in its own last 252 sessions: 90% means busier than 9 in 10 of the past year at that horizon. The <b>gaps</b> compare a short horizon with a long one, and <b>speed</b> is how fast each is changing. This is the research chain behind book &sect;11&ndash;14 and the vol layers, recomputed live and checked number for number against it. It describes the state; on its own it is not a forecast of direction. The backtest found it adds to <i>how big</i> on some lines, not <i>which way</i> after recent vol (&sect;38); the Proj H/L lead is being forward-tested.</div>
     <div class="p"><b>Right or wrong.</b> A probability is not right or wrong on one touch: 30% means it should happen about 3 times in 10. Each touch is scored the honest way: was the engine's number nearer to what happened than the forecast-and-clock-alone number (the benchmark)? The scorecard adds them up: log-loss lift over the benchmark, and by odds band, what it said against what happened. Touches whose odds came late (profile warming up, a server restart) are shown with * and never counted.</div>
   </div>
 </div>
@@ -213,10 +224,49 @@ function select(r){
       <div>What happened</div><div>${wOut(r)}${r.y240 >= 0 && wTop(r) != null ? (wTop(r) === r.y240 ? ' &middot; <span class="up">most likely outcome &check;</span>' : ' &middot; <span class="dn">most likely was ' + WN[wTop(r)] + ' &cross;</span>') : ''}</div>
     </div>
     <div class="note">The usual odds for this line, side, forecast and time of day. The backtest found C.OG's vol layers did not improve which way (book &sect;38), so these are base rates, not an edge.</div>
+    ${(() => { const v = markAt(r.m); return v ? `<h2 style="margin-top:14px">Vol strip at the touch (${bHM(v.b)})</h2>${stripRows(v)}` : ''; })()}
     <div class="bar" style="margin-top:10px"><button class="btn" id="prev">&larr; previous touch</button><button class="btn" id="next">next touch &rarr;</button></div>`;
   const S = D.rows.slice().sort((a, b) => tOf(a) - tOf(b));
   $('prev').onclick = () => { if (i > 0) { select(S[i - 1]); focus(S[i - 1]); } };
   $('next').onclick = () => { if (i < S.length - 1) { select(S[i + 1]); focus(S[i + 1]); } };
+}
+const LV = ['5m','30m','2h','1d','1w','2w','4w'], GP = ['5m-2h','30m-1d','2h-1w','1d-4w'], SPD = ['30m','2h','1d','1w','4w'];
+const LVN = {'5m':'5 min','30m':'30 min','2h':'2 hours','1d':'today','1w':'1 week','2w':'2 weeks','4w':'4 weeks'};
+const GPN = g => g.split('-').map(x => LVN[x] || x).join(' vs ');
+function heatCol(p){
+  if (!fin(p)) return 'transparent';
+  const c = p >= 0.5 ? css('--l75') : css('--blue'), a = Math.min(1, Math.abs(p - 0.5) * 2) * 0.9 + 0.08;
+  return c + Math.round(a * 255).toString(16).padStart(2, '0');
+}
+function stripRows(v){
+  const row = (lab, p, title) => `<div class="lab" title="${title || ''}">${lab}</div><div class="meter"><i style="width:${fin(p) ? p * 100 : 0}%;background:${heatCol(p)}"></i><b></b></div><div>${pct(p)}</div>`;
+  return `<div class="vs"><h3>Level (percentile of 252 sessions)</h3>${LV.map(h => row(LVN[h], v.L?.[h])).join('')}
+    <h3>Gap (short vs long)</h3>${GP.map(g => row(g, v.G?.[g], GPN(g))).join('')}
+    ${v.V ? `<h3>Speed (how fast it is changing)</h3>${SPD.map(h => row(LVN[h], v.V[`V|${h}`])).join('')}` : ''}</div>`;
+}
+const markAt = m => { const b = Math.floor((m + 1) / 5) - 1; return (D?.dist || []).find(x => x.b === b) || null; };
+const bHM = b => { const m = b * 5 + 5; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function strip(){
+  const M = D?.dist || [], v = M[M.length - 1];
+  $('strip').innerHTML = v ? `<h2>Vol strip &middot; ${bHM(v.b)} London</h2>${stripRows(v)}<div class="note">Where vol sits now against its own last year, every 5 minutes. Not a direction call.</div>`
+    : `<h2>Vol strip</h2><div class="note">${D?.dist === null ? 'No vol strip stored for this session (it starts with the server roll-forward from 11 Dec 2026).' : 'Waiting for the first 5-minute mark.'}</div>`;
+  heat(M);
+}
+function heat(M){
+  const cv = $('heat'), W = cv.clientWidth || 800, H = 320, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const rows = [...LV.map(h => [LVN[h], v => v.L?.[h]]), null, ...GP.map(p => [p, v => v.G?.[p]]), null, ...SPD.map(h => ['speed ' + LVN[h], v => v.V?.[`V|${h}`]])];
+  const L0 = 92, rh = (H - 22) / rows.length, cw = (W - L0) / 264;
+  g.font = '10.5px -apple-system,Segoe UI,sans-serif'; g.textBaseline = 'middle';
+  rows.forEach((r, i) => {
+    if (!r) return;
+    g.fillStyle = css('--text3'); g.fillText(r[0], 2, i * rh + rh / 2);
+    g.fillStyle = css('--grid'); g.fillRect(L0, i * rh + 1, W - L0, rh - 2);
+    for (const v of M) { g.fillStyle = heatCol(r[1](v)); g.fillRect(L0 + v.b * cw, i * rh + 1, Math.ceil(cw), rh - 2); }
+  });
+  g.fillStyle = css('--text3');
+  for (let hr = 0; hr <= 22; hr += 2) { const x = L0 + hr * 12 * cw; g.fillText(String(hr).padStart(2, '0'), Math.min(x, W - 14), H - 8); }
+  for (const r of D?.rows || []) { const x = L0 + ((r.m + 1) / 5) * cw; g.fillStyle = css('--text2'); g.fillRect(x, H - 20, 1, 5); }
 }
 const keyOf = r => `${r.m}|${r.key}|${r.side}`;
 const WN = ['through', 'rejected', 'neither'];
@@ -257,7 +307,7 @@ async function load(keepView){
     const range = keepView ? chart.timeScale().getVisibleRange() : null;
     D = j; if (!DAY) $('day').value = j.session;
     if (SEL) SEL = D.rows.find(x => keyOf(x) === keyOf(SEL)) || null;
-    draw(); list(); if (SEL) select(SEL);
+    draw(); list(); strip(); if (SEL) select(SEL);
     if (range) chart.timeScale().setVisibleRange(range); else chart.timeScale().fitContent();
     $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${today ? 'live, refreshes every minute' : 'stored session'}`;
   } catch(e){ $('stamp').innerHTML = '<span class="err">' + e.message + '</span>'; }
@@ -272,6 +322,7 @@ function url(){ const q = new URLSearchParams({m: MK}); if (DAY) q.set('d', DAY)
 $('day').onchange = e => { DAY = e.target.value; SEL = null; url(); load(false); };
 $('tf').onclick = () => { TF = TF === 1 ? 5 : 1; $('tf').textContent = TF + ' min'; draw(); };
 initChart(); tabs(); if (DAY) $('day').value = DAY; load(false);
+window.addEventListener('resize', () => { if (D) heat(D.dist || []); });
 setInterval(() => { if (!DAY || DAY === LDATE.format(new Date())) load(true); }, 60000);
 </script>
 </body>
