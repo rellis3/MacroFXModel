@@ -202,7 +202,8 @@ export function mountVolLineEngine(app, deps) {
     if (!todo.length) return D;
     const inst = qlikeParams(sym, 'cfd')?.oanda, logs = {};
     for (const d of todo.slice(0, DIST_PER_TICK)) {
-      const mid = londonMidnightMs(d), g = toGrid(await sessionBars(inst, mid), mid);
+      const mid = londonMidnightMs(d), bars = await sessionBars(inst, mid), g = toGrid(bars, mid);
+      if (bars.length) await r2Put(`${PFX}/bars/${sym}/${d}.json`, { session: d, market: sym, bars: bars.map(b => [b.t, b.o, b.h, b.l, b.c]) });
       const { r, present } = minuteReturns(g.open_, g.close);
       const cov = present.filter(Boolean).length / VLE.NMIN;
       if (cov >= 0.5) {
@@ -238,6 +239,19 @@ export function mountVolLineEngine(app, deps) {
     return { through: D.through, sessions: D.st.pool.length, last: D.marks[D.marks.length - 1] ?? null, skipped: D.skipped.slice(-5) };
   };
 
+  /** Sessions with a stored touch log (newest last): the forward record, readable when the market is closed. */
+  const storedSessions = async () => ((await (deps.r2List ?? (async () => []))(`${PFX}/log/`)) ?? [])
+    .map(k => (typeof k === 'string' ? k : k.key)).map(k => k.match(/(\d{4}-\d{2}-\d{2})\.json$/)?.[1]).filter(Boolean).sort();
+  /** A finished session's bars: R2 first, else OANDA (then stored). */
+  const pastBars = async (sym, d) => {
+    const j = await r2Get(`${PFX}/bars/${sym}/${d}.json`).catch(() => null);
+    if (Array.isArray(j?.bars) && j.bars.length) return j.bars;
+    const bars = (await sessionBars(qlikeParams(sym, 'cfd')?.oanda, londonMidnightMs(d))).map(b => [b.t, b.o, b.h, b.l, b.c]);
+    const ended = now() > londonMidnightMs(d) + VLE.NMIN * 60e3 + 5 * 60e3;
+    if (bars.length && ended) await r2Put(`${PFX}/bars/${sym}/${d}.json`, { session: d, market: sym, bars }).catch(() => {});
+    return bars;
+  };
+
   const profileRow = P => (P && P.n >= VLE.MIN_SESS ? P.sum.map(v => v / P.n) : null);
 
   const loadLog = async session => {
@@ -250,7 +264,14 @@ export function mountVolLineEngine(app, deps) {
   async function tick(trigger = 'poll') {
     const t = now();
     if (busy) return { ok: false, why: 'already running' };
-    if (!weekOpen(t)) { lastRun = { at: new Date(t).toISOString(), trigger, idle: 'FX week closed' }; return lastRun; }
+    if (!weekOpen(t)) {
+      // week closed: roll the last sessions in (Friday's bars, vol strip and marks get stored), then idle
+      busy = true;
+      const rolled = {};
+      try { for (const s of VLE_MARKETS) { try { const D = await advanceDist(s, londonParts(t).date); rolled[s] = D.missing ?? D.through; } catch (e) { rolled[s] = `error: ${e.message}`; } } }
+      finally { busy = false; }
+      lastRun = { at: new Date(t).toISOString(), trigger, idle: 'FX week closed', dist: rolled }; return lastRun;
+    }
     busy = true;
     try {
       const lp = londonParts(t);
@@ -328,17 +349,28 @@ export function mountVolLineEngine(app, deps) {
       res.set('Cache-Control', 'no-store');
       const date = String(req.query.date ?? '');
       if (req.query.summary) return res.json(await summary());
+      if (req.query.sessions) {
+        const ds = await storedSessions(), out = [];
+        for (const d of ds) {
+          const j = d === mem.session ? await loadLog(d) : await r2Get(`${PFX}/log/${d}.json`).catch(() => null);
+          const R = (j?.rows ?? []).filter(r => !r.late);
+          out.push({ session: d, touches: j?.rows?.length ?? 0, live: R.length, big: R.filter(r => r.y === 1).length, scored: R.filter(r => r.y >= 0).length,
+            which: whichTally(R).lean ?? null, markets: Object.fromEntries(VLE_MARKETS.map(s => [s, (j?.rows ?? []).filter(r => r.market === s).length])) });
+        }
+        return res.json({ ok: true, current: mem.session, sessions: out });
+      }
       const bsym = String(req.query.bars ?? '').toUpperCase();
       if (bsym) {
         if (!VLE_MARKETS.includes(bsym)) return res.status(400).json({ ok: false, error: `bars: one of ${VLE_MARKETS.join(', ')}` });
-        const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : mem.session;
-        if (!d) return res.json({ ok: false, error: 'no session yet' });
+        // no date: today while the engine has a session, else (market closed, after a restart) the latest stored session
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : (mem.session ?? (await storedSessions()).pop());
+        if (!d) return res.json({ ok: false, error: 'no session stored yet' });
         let bars;
-        if (d === mem.session) bars = mem.mk[bsym]?.bars ?? [];
+        if (d === mem.session && mem.mk[bsym]?.bars?.length) bars = mem.mk[bsym].bars.map(b => [b.t, b.o, b.h, b.l, b.c]);
         else {
           const key = `${d}|${bsym}`;
           if (!barsCache.has(key)) {
-            barsCache.set(key, await sessionBars(qlikeParams(bsym, 'cfd')?.oanda, londonMidnightMs(d)));
+            barsCache.set(key, await pastBars(bsym, d));
             while (barsCache.size > BARS_CACHE) barsCache.delete(barsCache.keys().next().value);
           }
           bars = barsCache.get(key);
@@ -347,7 +379,7 @@ export function mountVolLineEngine(app, deps) {
         const dmarks = d === mem.session && dist[bsym]?.ctxDate === d ? dist[bsym].marks
           : (await r2Get(`${PFX}/dist-log/${d}.json`).catch(() => null))?.markets?.[bsym] ?? null;
         return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: Lg?.days?.[bsym] ?? null, dist: dmarks,
-          bars: bars.map(b => [b.t, b.o, b.h, b.l, b.c]), rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
+          bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);

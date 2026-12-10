@@ -54,7 +54,9 @@
   <h1>Vol Line Live</h1>
   <span class="chip">forward test from 10 Dec 2026 &middot; size engine + which-way base rates</span>
   <div class="bar" id="mkTabs"></div>
+  <button class="btn" id="dPrev" title="previous stored session">&#9664;</button>
   <input type="date" id="day" title="Session (London date)">
+  <button class="btn" id="dNext" title="next stored session">&#9654;</button>
   <button class="btn" id="tf">1 min</button>
   <span class="sp"></span>
   <span class="st" id="stamp"></span>
@@ -322,11 +324,11 @@ async function load(keepView){
     const r = await fetch(`${API}?bars=${MK}${DAY ? '&date=' + DAY : ''}`, {cache:'no-store'});
     const j = await r.json(); if (!j.ok) throw new Error(j.error || 'no data');
     const range = keepView ? chart.timeScale().getVisibleRange() : null;
-    D = j; if (!DAY) $('day').value = j.session;
+    D = j; $('day').value = j.session;
     if (SEL) SEL = D.rows.find(x => keyOf(x) === keyOf(SEL)) || null;
     draw(); list(); strip(); if (SEL) select(SEL);
     if (range) chart.timeScale().setVisibleRange(range); else chart.timeScale().fitContent();
-    $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${today ? 'live, refreshes every minute' : 'stored session'}`;
+    $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${j.live ? 'live, refreshes every minute' : !DAY ? 'market closed: latest stored session' : 'stored session'}`;
   } catch(e){ $('stamp').innerHTML = '<span class="err">' + e.message + '</span>'; }
   score();
 }
@@ -337,6 +339,14 @@ function tabs(){
 }
 function url(){ const q = new URLSearchParams({m: MK}); if (DAY) q.set('d', DAY); history.replaceState(null, '', '?' + q); }
 $('day').onchange = e => { DAY = e.target.value; SEL = null; url(); load(false); };
+let SESS = null;
+async function stepDay(k){
+  if (!SESS) { try { SESS = (await (await fetch(`${API}?sessions=1`, {cache:'no-store'})).json()).sessions.map(x => x.session); } catch(e){ SESS = []; } }
+  const cur = D?.session ?? DAY, i = SESS.indexOf(cur), j = i < 0 ? (k < 0 ? SESS.filter(x => x < cur).length - 1 : SESS.findIndex(x => x > cur)) : i + k;
+  if (j < 0 || j >= SESS.length) return;
+  DAY = SESS[j]; SEL = null; url(); load(false);
+}
+$('dPrev').onclick = () => stepDay(-1); $('dNext').onclick = () => stepDay(1);
 $('tf').onclick = () => { TF = TF === 1 ? 5 : 1; $('tf').textContent = TF + ' min'; draw(); };
 initChart(); tabs(); if (DAY) $('day').value = DAY; load(false);
 window.addEventListener('resize', () => { if (D) heat(D.dist || []); });

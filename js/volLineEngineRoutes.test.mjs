@@ -99,3 +99,22 @@ const sc = scoreRows([{ market: 'GOLD', p: 0.8, p_old: 0.3, y: 1 }, { market: 'G
 assert.equal(sc.markets.GOLD.n, 2); assert.equal(sc.markets.GOLD.late, 1); assert.equal(sc.markets.GOLD.pending, 1); assert.equal(sc.markets.GOLD.nearerPct, 100);
 assert.ok(sc.markets.GOLD.liftPct > 0);
 console.log(`volLineEngineRoutes: profile 252, ${L2.rows.length} touches logged, ${L2.rows.filter(x => x.y >= 0).length} with outcomes`);
+
+// market closed, fresh process (after a restart): the chart falls back to the latest stored session; the session list
+{
+  const routes2 = {}, app2 = { get: (p, h) => { routes2[p] = h; } };
+  const sat = londonMidnightMs('2026-12-12') + 10 * 3600e3;
+  clock = sat;                         // the fake feed serves bars up to the clock
+  const api2 = mountVolLineEngine(app2, { r2Get, r2Put, r2List: async p => [...store.keys()].filter(k => k.startsWith(p)), now: () => sat, weekOpen: () => false,
+    getBoard: async () => board, candles, log: { warn: () => {} } });
+  const run = await api2.tick();
+  assert.equal(run.idle, 'FX week closed'); assert.equal(run.dist.GOLD, '2026-12-11', 'closed week: Friday rolled in');
+  assert.ok(store.has('vol-line-engine/bars/GOLD/2026-12-11.json'), 'finished session bars stored');
+  const r2 = { set() {}, json(j) { this.body = j; }, status() { return this; } };
+  await routes2['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, r2);
+  assert.equal(r2.body.ok, true); assert.equal(r2.body.session, '2026-12-10', 'no date while closed: latest stored session');
+  assert.equal(r2.body.live, false); assert.ok(r2.body.bars.length > 800 && r2.body.rows.length > 0);
+  await routes2['/api/vol-line-engine']({ query: { sessions: '1' } }, r2);
+  assert.deepEqual(r2.body.sessions.map(x => x.session), ['2026-12-10']); assert.ok(r2.body.sessions[0].touches > 0);
+  console.log('volLineEngineRoutes: closed market serves the latest stored session; bars and vol strip stored for finished sessions');
+}
