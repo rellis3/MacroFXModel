@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-10",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -2962,6 +2962,131 @@
     [
      "2026-12-09",
      "Run; book section 37."
+    ]
+   ]
+  },
+  {
+   "id": "vts-live-line-engine",
+   "programme": "Vol term structure",
+   "column": "doing",
+   "title": "Live line engine (BE2): the frozen touch engine on the server, big-move odds at every QLIKE line touch, forward log",
+   "theory": "Owner 2026-12-10: build the live engine that watches price close into a line, before the options work",
+   "why": "Automates the forward test of BE1 (the manual data chain) and makes the options/bracket study use the same state you would trade on",
+   "objective": "Server engine = research engine to 1e-6 on fixture days; live panel on vol-line-odds; every touch logged with its forecast and outcome",
+   "steps": [
+    "live QLIKE lines vs research lines check (be2_live_lines.py)",
+    "research fixture + seed (be2_fixture.py)",
+    "JS port + parity test (js/volLineEngine.js)",
+    "server service + core route + log",
+    "panel on vol-line-odds",
+    "forward scorer reads the live log"
+   ],
+   "outcome": "",
+   "next": "Checkpoint engine (needs the gap port) after the touch engine is live",
+   "links": [
+    "js/volLineEngine.js",
+    "scripts/vol-term-structure/be2_live_lines.py",
+    "scripts/vol-term-structure/be2_fixture.py"
+   ],
+   "from": [
+    "vts-base-engine"
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Owner go: build the live engine before the options run."
+    ]
+   ]
+  },
+  {
+   "id": "oi-wall-building-forward",
+   "programme": "OI levels",
+   "column": "done",
+   "verdict": "null",
+   "title": "Walls being built hold better (forward test)",
+   "theory": "A wall where open interest grew 3% or more overnight is a stronger level: price bounces off it more often than off ordinary prices.",
+   "why": "The one live pointer from oi-level-map (59.4% vs 51.8%, 191 touches, Jul-Oct); owner asked 2026-12-10 which data could help OI level strength.",
+   "objective": "Building walls beat placebo levels by at least +3pp with the interval above 0, on 150+ unseen touches.",
+   "steps": [
+    {
+     "t": "Pre-registered (2026-10-31)",
+     "done": true
+    },
+    {
+     "t": "Prices extended to today (A1)",
+     "done": true
+    },
+    {
+     "t": "Forward sample scored",
+     "done": true
+    },
+    {
+     "t": "Banked",
+     "done": true
+    }
+   ],
+   "outcome": "NULL: building walls held 51.3% vs placebo 58.2%, -6.9pp [-13.8, +0.0] on 193 touches over 31 dates. Pointer retired.",
+   "next": "None on this line. OI walls stay 'places price may reach'. Next OI strength question: intraday heavy strikes on the IBKR CME capture (judgeable about 9 Jan 2027).",
+   "links": [
+    [
+     "Results",
+     "analysis/output/oi-wall-building-forward/RESULTS.md"
+    ],
+    [
+     "Prereg",
+     "forge/OI_WALL_BUILDING_FORWARD_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-10-31",
+     "Registered; blocked on the price tail."
+    ],
+    [
+     "2026-12-10",
+     "Scored on 2026-10-19..12-09: NULL, -6.9pp."
+    ]
+   ]
+  },
+  {
+   "id": "intraday-heavy-strikes",
+   "programme": "OI levels",
+   "column": "idea",
+   "verdict": null,
+   "title": "Strikes that trade heavily intraday act as levels later that day",
+   "theory": "Where options volume concentrates during the morning marks strikes dealers will hedge around in the afternoon, so price reacts there more than at nearby strikes.",
+   "why": "Owner 2026-12-10: free intraday options data for level strength. Cboe log blocked since 2026-11-20 (15 days only), so it moves to the IBKR CME capture (gold, NQ, ES) started 2026-12-10.",
+   "objective": "Top-3 morning-volume strikes react (0.25 sigma race) more than control strikes on the same grid, date-clustered, on unseen days.",
+   "steps": [
+    {
+     "t": "IBKR capture running",
+     "done": true
+    },
+    {
+     "t": "About 20 trading days of data (~9 Jan 2027)",
+     "done": false
+    },
+    {
+     "t": "Pre-register",
+     "done": false
+    },
+    {
+     "t": "Score",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "Write the prereg when 20 days are in; first look only, then a forward judgement.",
+   "links": [
+    [
+     "Capture",
+     "scripts/ibkr-fop-capture/capture.py"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Idea added; Cboe log found blocked (403) since 2026-11-20."
     ]
    ]
   }

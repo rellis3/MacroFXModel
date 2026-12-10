@@ -76,3 +76,10 @@ price tail must be refreshed (R2 tail or NinjaTrader) before the replay is re-ru
 row is REGISTERED, not RUNNING.
 
 ## Amendments
+
+**A1 (2026-12-10, before any forward outcome was computed).** Price tail: `data/m1_bidask` still ends 2026-10-19/20, so bars after
+its end come from `data/m1_forward` (the same OANDA mid prices, `scripts/fetch_m1_forward.py`, refetched 2026-12-10), appended
+by `build_prices.py` with `OI_M1_FORWARD=1`. Scripts gain env overrides only (output folder, first/last date, seed, bootstrap
+reps); defaults reproduce `oi-level-map` unchanged. Run: `OI_LEVELS_OUT=analysis/output/oi-wall-building-forward`,
+`OI_LEVELS_LAST` / `OI_LAST` = the last capture with prices, `OI_FIRST=2026-10-19`, `OI_SEED=20261031`, `OI_BOOT_B=10000`.
+The replay still walks every capture from July (so day-over-day OI change is chained as it was live); only scoring is filtered.

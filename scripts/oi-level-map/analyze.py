@@ -10,8 +10,10 @@ import json, os, math
 import numpy as np, pandas as pd
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = os.path.join(ROOT, 'analysis', 'output', 'oi-level-map')
-SEED = 20261028
+OUT = os.path.join(ROOT, os.environ['OI_LEVELS_OUT']) if os.environ.get('OI_LEVELS_OUT') else os.path.join(ROOT, 'analysis', 'output', 'oi-level-map')
+SEED = int(os.environ.get('OI_SEED', 20261028))   # env overrides for oi-wall-building-forward: seed 20261031, 10,000 reps, dates from 2026-10-19
+BOOT_B = int(os.environ.get('OI_BOOT_B', 2000))
+FIRST_DAY = os.environ.get('OI_FIRST', '0000-00-00')
 rng = np.random.default_rng(SEED)
 CLASS = {'EUR/USD': 'FX', 'GBP/USD': 'FX', 'USD/JPY': 'FX', 'AUD/USD': 'FX', 'USD/CAD': 'FX', 'USD/CHF': 'FX', 'XAU/USD': 'GOLD',
          'NAS100_USD': 'IDX', 'SPX500_USD': 'IDX', 'US30_USD': 'IDX', 'US2000_USD': 'IDX'}
@@ -22,7 +24,7 @@ SHORT = {'EUR/USD': 'EURUSD', 'GBP/USD': 'GBPUSD', 'USD/JPY': 'USDJPY', 'AUD/USD
 TYPES = ['call_wall', 'put_wall', 'gamma_peak', 'zero_gamma', 'gex_flip', 'max_pain', 'vanna_flip', 'charm_flip', 'oi_volume', 'short_gamma_node', 'long_gamma_node', 'exp_hi', 'exp_lo']
 RACE = 0.25          # sigma
 HORIZ = [15, 60, 240]
-LAST_FULL_DAY = '2026-10-16'
+LAST_FULL_DAY = os.environ.get('OI_LAST', '2026-10-16')
 
 recs = json.load(open(os.path.join(OUT, 'levels.json')))
 px = {}
@@ -42,7 +44,7 @@ sel, dropped = [], {'weekend': 0, 'stale_asof': 0, 'identical_book': 0, 'no_pric
 for r in recs:
     d = r['date']
     if pd.Timestamp(d).weekday() >= 5: dropped['weekend'] += 1; continue
-    if d > LAST_FULL_DAY: dropped['after_cutoff'] += 1; continue
+    if d > LAST_FULL_DAY or d < FIRST_DAY: dropped['after_cutoff'] += 1; continue
     if not (r.get('dayMove') and r['dayMove'] > 0): dropped['no_sigma'] += 1; continue
     if r['asOf']:
         if r['asOf'] != prev_trading_day(d): dropped['stale_asof'] += 1; continue
@@ -181,7 +183,8 @@ def race_stats(d):
     n = len(t); b = int((t['race'] == 1).sum()); k = int((t['race'] == -1).sum()); amb = int((t['race'] == 2).sum()); un = int((t['race'] == 0).sum())
     return {'touched': n, 'bounce': b, 'brk': k, 'amb': amb, 'unres': un, 'rate': (b / (b + k)) if (b + k) else None}
 
-def boot_diff(real, plc, B=2000):
+def boot_diff(real, plc, B=None):
+    B = B or BOOT_B
     """bounce-rate difference real - placebo with a cluster (session date) bootstrap."""
     ds = sorted(set(real['date']) | set(plc['date']))
     if len(ds) < 8: return None

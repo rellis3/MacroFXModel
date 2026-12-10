@@ -3,7 +3,11 @@ Source: data/m1_bidask/<key>_m1.parquet (mid OHLC; to 2026-10-19/20). Read-only 
 import json, glob, re, os, sys
 import pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = os.path.join(ROOT, 'analysis', 'output', 'oi-level-map')
+OUT = os.path.join(ROOT, os.environ['OI_LEVELS_OUT']) if os.environ.get('OI_LEVELS_OUT') else os.path.join(ROOT, 'analysis', 'output', 'oi-level-map')   # env override (oi-wall-building-forward)
+# OI_M1_FORWARD=1: append data/m1_forward (OANDA mid, scripts/fetch_m1_forward.py) after the m1_bidask file ends, so captures after 2026-10-19 have prices
+FWD = os.environ.get('OI_M1_FORWARD') == '1'
+FWD_KEY = {'spx': 'spx500', 'dow': 'us30'}
+os.makedirs(os.path.join(OUT, '_cache'), exist_ok=True)
 KEY = {'EUR_USD': 'eurusd', 'GBP_USD': 'gbpusd', 'USD_JPY': 'usdjpy', 'AUD_USD': 'audusd', 'USD_CAD': 'usdcad', 'USD_CHF': 'usdchf',
        'XAU_USD': 'gold', 'NAS100_USD': 'nq', 'SPX500_USD': 'spx', 'US30_USD': 'dow', 'US2000_USD': 'us2000'}
 START = pd.Timestamp('2026-07-25')
@@ -12,6 +16,10 @@ for sym, k in KEY.items():
     df = pd.read_parquet(os.path.join(ROOT, 'data', 'm1_bidask', f'{k}_m1.parquet'), columns=['open', 'high', 'low', 'close', 'time'])
     df['time'] = pd.to_datetime(df['time'])
     df = df[df['time'] >= START].set_index('time').sort_index()
+    if FWD:
+        f = pd.read_parquet(os.path.join(ROOT, 'data', 'm1_forward', f'{FWD_KEY.get(k, k)}_m1.parquet'), columns=['open', 'high', 'low', 'close'])
+        f.index = pd.to_datetime(f.index).tz_convert('UTC').tz_localize(None)
+        df = pd.concat([df, f[f.index > df.index.max()]]).sort_index()
     df = df[~df.index.duplicated()]
     df.to_parquet(os.path.join(OUT, '_cache', f'm1_{sym}.parquet'))
     px[sym] = df

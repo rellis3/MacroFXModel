@@ -5258,6 +5258,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD'],
   },
   {
+    id: 'oi-wall-building-forward', domain: 'positioning', verdict: 'null', date: '2026-12-10', doc: 'forge/OI_WALL_BUILDING_FORWARD_PREREG.md', also: ['analysis/output/oi-wall-building-forward/RESULTS.md', 'analysis/output/oi-wall-building-forward/results.json'],
+    claim: 'A wall whose open interest is being built (+3% or more since the last capture) holds a first touch more often than placebo levels, on captures after the oi-level-map pointer (59.4% vs 51.8%, n 191)',
+    result: 'Building walls held 51.3% vs placebo 58.2%: -6.9pp [-13.8, +0.0] on 193 resolved first touches (gate: lower bound > 0 and >= +3pp, 150+ touches), halves -7.2 / -7.0; mirror flat walls +0.3pp [-10.4, +10.3]. method: nightly QuikStrike captures 2026-10-19 to 2026-12-09 (31 dates, 11 instruments, 339 fresh instrument-sessions), levels rebuilt through the live OI Profile build, first-touch 0.25 sigma race back vs through from the capture to 22:00 London on OANDA M1 mid, placebo = real levels +-0.25/0.5 sigma, date-clustered bootstrap B 10,000 seed 20261031.',
+    use: 'Retire the building-wall pointer: OI being added at a strike does not make it a stronger level. Walls stay places price may reach, not reaction levels.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'GOLD', 'NQ', 'SPX', 'DOW', 'RUT'],
+  },
+  {
     id: 'oi-profile-gold-history-g2', domain: 'positioning', verdict: 'null', date: '2026-11-26', doc: 'forge/OI_PROFILE_GOLD_HISTORY_PREREG.md', also: ['analysis/output/oi-profile-gold-history/RESULTS.md', 'analysis/output/oi-profile-gold-history/results.json'],
     claim: 'On gold, each OI Profile line type (call wall, put wall, gamma peak, max pain) holds a first touch at least 8pp more often than its shifted placebos',
     result: 'Call wall -1.9pp [-7.6, +3.5] (404), put wall +0.6pp [-4.8, +6.4] (383), gamma peak -8.4pp [-15.8, -0.8] (235), max pain +0.2pp [-13.7, +13.5] (55, underpowered); none passes BH q 0.10 in the positive direction. The gamma peak broke more than its placebos (42.6% vs 51.0%), the opposite of the education claim, and was not predicted. method: Databento CME gold monthly options (OG) 2022-11 to 2026-04, OI from two business days before each session, rebuilt through the live OI Profile build (877 sessions, 07:00-22:00 London on OANDA M1), first-touch 0.25 sigma race back vs through, placebo = the same lines shifted +-0.25/0.5 sigma, date-clustered bootstrap B 2000; build check 20/20, positive control passed (zero -0.2pp, planted +18.0pp).',
@@ -5909,6 +5916,7 @@ const POWER = {
   'oi-profile-lines-s2': { n: '66 dates; 722 PIN and 984 BREAKOUT first touches', note: 'MDE about 11pp against an 8pp bar; CI inside the bar, so null' },
   'oi-profile-lines-s3': { n: '66 dates; 1,759 later and 1,706 first touches', note: 'MDE about 7.7pp against a 5pp bar; CI inside the bar, so null' },
   'oi-profile-lines-s4': { n: '66 dates; 784 stacked and 922 single first touches', note: 'MDE about 11pp against a 5pp bar' },
+  'oi-wall-building-forward': { n: '31 dates; 193 building-wall and 2,910 placebo resolved first touches (date-cluster bootstrap)', note: 'touch count above the 150 the prereg set; CI upper +0.0pp is below the +3pp bar, so null' },
   'oi-profile-gold-history-g1': { n: '833 sessions; 844 real and 5,878 placebo resolved first touches (date-cluster bootstrap)', note: 'MDE about 7pp against a 5pp bar; CI inside +-5pp, so null' },
   'oi-profile-gold-history-g2': { n: '404 call wall, 383 put wall, 235 gamma peak, 55 max pain first touches', note: 'MDE about 10-12pp (walls), 14pp (gamma peak), 25pp (max pain) against an 8pp bar' },
   'oi-profile-gold-history-g3': { n: '189 gamma peak first touches on PIN-proxy days, 189 dates', note: 'MDE about 15pp against a 10pp bar; CI upper -3.3pp is below the bar' },
