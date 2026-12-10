@@ -345,6 +345,13 @@ def desk_run_state(log_text: str, today: str) -> str:
     return 'done' if any(ended.search(x) for x in lines[last_wait + 1:]) else 'pending'
 
 
+def desk_catchup_due(state: str, hm: tuple[int, int], latest: tuple[int, int] = (12, 0)) -> bool:
+    """The morning recorder starts the desk run itself when today's 06:30 launcher never ran (10 Dec 2026: the laptop rebooted overnight, the 'Jarvis Desk Run'
+    task neither wakes the laptop nor catches up, and the 07:00 brief went out without the desk until the owner noticed). Only after 07:20 (the launcher's own
+    last start) and before noon; desk_run.py still asks the server first, so a run already made today is never paid for twice."""
+    return state == 'none' and (7, 20) <= hm <= latest
+
+
 # ── the upload retry queue (4.11) ──
 QUEUE_MAX_TRIES = 8
 

@@ -91,3 +91,12 @@ def test_content_problem_evening_must_mention_the_days_top_release():
     assert 'never mentions' in content_problem('evening', [{'text': 'Risk-on, led by gold.'}], None, top)
     assert content_problem('evening', [{'text': 'The FOMC hiked, and gold fell.'}], None, top) is None
     assert day_top_release([], '2026-12-09', ms) is None
+
+
+def test_desk_catchup_due_only_when_the_launcher_never_ran_after_0720_before_noon():
+    from broadcast_core import desk_catchup_due
+    assert desk_catchup_due('none', (8, 50)) is True
+    assert desk_catchup_due('none', (7, 5)) is False          # the 06:30 launcher may still start
+    assert desk_catchup_due('pending', (8, 50)) is False
+    assert desk_catchup_due('done', (8, 50)) is False
+    assert desk_catchup_due('none', (12, 30)) is False

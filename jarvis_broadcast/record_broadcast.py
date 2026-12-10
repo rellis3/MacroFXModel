@@ -49,7 +49,7 @@ sys.path.insert(0, str(HERE))
 from broadcast_core import (DISCLAIMER, concat_list, max_volume, is_silent, title_for, description_for, short_warning, part_of_day, voiced_problem, resolve_part, PART_TITLES,  # noqa: E402
                             PAGE_PROGRAMME, tags_for, chapters_text, srt_text, loudnorm_first, loudnorm_measured, loudnorm_second, detect_problem, short_window, desk_run_state,
                             queue_push, queue_due, queue_after_fail, queue_done, QUEUE_MAX_TRIES, podcast_id,
-                            machine_busy, backoff_s, is_page_load_error, content_problem, day_top_release)
+                            machine_busy, backoff_s, is_page_load_error, content_problem, day_top_release, desk_catchup_due)
 import helix_notify  # noqa: E402
 
 BASE = 'https://macrofxmodel-production.up.railway.app'
@@ -452,6 +452,27 @@ def wait_desk_launcher(out_dir: Path, until=(7, 25)) -> None:
         time.sleep(15)
 
 
+def catchup_desk_run(out_dir: Path) -> None:
+    """A missed 06:30 desk run (laptop off or asleep, or rebooted) is started here, before recording, in this process, so the two never fight over the browser
+    profile. desk_run.py checks the server first (a run already made today is not started again) and makes one paid attempt; the recording then waits for it
+    (wait_desk_run, up to 12 minutes)."""
+    f = out_dir / 'desk_run.log'
+    now = datetime.now()
+    try:
+        st = desk_run_state(f.read_text(encoding='utf-8', errors='replace') if f.exists() else '', now.strftime('%Y-%m-%d'))
+    except OSError:
+        st = 'none'
+    if not desk_catchup_due(st, (now.hour, now.minute)):
+        return
+    log("today's 06:30 desk-run launcher never ran (the laptop was off, asleep or restarting): starting the desk run now, before recording")
+    try:
+        import desk_run
+        rc = desk_run.main()
+        log(f'desk run catch-up: launcher exit {rc} (see desk_run.log)')
+    except Exception as e:                    # paid: one attempt only; the brief still goes out
+        log(f'desk run catch-up failed (not retried): {e}')
+
+
 def recorder_alive(out_dir: Path) -> int:
     """The process id of a running recorder (out/recorder.pid, only if that process is still a record_broadcast run), else 0."""
     pid_file = out_dir / 'recorder.pid'
@@ -801,6 +822,7 @@ def main() -> None:
             end_stuck_run(out_dir)
         if part == 'morning' and not a.dry_run:
             wait_desk_launcher(out_dir)
+            catchup_desk_run(out_dir)
         stage = 'recording'
         if a.dry_run:
             cap = dry_capture(out_dir)
