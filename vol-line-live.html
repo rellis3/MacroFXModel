@@ -67,7 +67,7 @@
       <div class="legend">
         <span><i style="background:var(--lop)"></i>Open</span><span><i style="background:var(--l50)"></i>p50</span><span><i style="background:var(--l75)"></i>p75</span><span><i style="background:var(--l90)"></i>p90</span>
         <span>solid = Close+ / Close&minus;, dotted = Proj H / Proj L (moves with the day's low / high)</span>
-        <span><i class="dot" style="background:var(--good)"></i>big hour followed</span><span><i class="dot" style="background:var(--text3)"></i>normal hour</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
+        <span>dot = a touch (above the bar: a line above price reached; below: a line below), not a direction</span><span><i class="dot" style="background:var(--good)"></i>big hour followed</span><span><i class="dot" style="background:var(--text3)"></i>normal hour</span><span><i class="dot" style="background:var(--blue)"></i>waiting</span>
         <span>marker text = the engine's odds of a big next hour</span>
       </div>
     </div>
@@ -106,7 +106,7 @@ const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const pct = v => fin(v) ? Math.round(v * 100) + '%' : '–';
-let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [];
+let MK = new URLSearchParams(location.search).get('m') || 'GOLD', DAY = new URLSearchParams(location.search).get('d') || '', TF = 1, D = null, SEL = null, chart, cs, lineSeries = [], bandSeries = [], priceLines = [];
 const MARKETS = ['GOLD','EURUSD','GBPUSD','NQ'];
 const lineName = r => r.key === 'open' ? (r.side > 0 ? 'Open (from below)' : 'Open (from above)') : (NM[r.key] || r.key);
 let PXD = 2;
@@ -148,19 +148,21 @@ function agg(bars){
 
 function draw(){
   for (const s of [...lineSeries, ...bandSeries]) chart.removeSeries(s);
-  lineSeries = []; bandSeries = [];
+  for (const l of priceLines) cs.removePriceLine(l);
+  lineSeries = []; bandSeries = []; priceLines = [];
   if (!D?.bars?.length) { cs.setData([]); return; }
   const o = D.day?.open ?? D.bars[0][1];
   PXD = o < 10 ? 5 : o < 1000 ? 3 : 1;
   cs.applyOptions({priceFormat:{type:'price', precision:PXD, minMove:Math.pow(10, -PXD)}});
   cs.setData(agg(D.bars));
   const t0 = D.bars[0][0], t1 = D.midnight / 1000 + 22 * 3600 - 60;
-  const flat = (v, color, style = 0, w = 1) => { const s = chart.addLineSeries({color, lineWidth:w, lineStyle:style, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false}); s.setData([{time:t0, value:v}, {time:Math.max(t1, D.bars[D.bars.length - 1][0]), value:v}]); lineSeries.push(s); };
+  // flat lines as named price lines: the name sits on the line at the right edge and on the price axis
+  const flat = (v, color, style = 0, w = 1, title = '') => { priceLines.push(cs.createPriceLine({price:v, color, lineWidth:w, lineStyle:style, axisLabelVisible:true, title})); };
   const W = D.day?.widths;
   if (W) {
     const col = {p50:css('--l50'), p75:css('--l75'), p90:css('--l90')};
-    flat(o, css('--lop'), 2, 2);
-    for (const q of ['p50','p75','p90']) { flat(o * (1 + W['cup_' + q]), col[q]); flat(o * (1 - W['cdn_' + q]), col[q]); }
+    flat(o, css('--lop'), 2, 2, 'Open');
+    for (const q of ['p50','p75','p90']) { flat(o * (1 + W['cup_' + q]), col[q], 0, 1, 'Close+ ' + q); flat(o * (1 - W['cdn_' + q]), col[q], 0, 1, 'Close\u2212 ' + q); }
     // Proj H = low so far (before the minute, the open included) + HL width; Proj L = high so far - HL width
     let lo = o, hi = o;
     const ph = {p50:[], p75:[], p90:[]}, pl = {p50:[], p75:[], p90:[]};
@@ -168,13 +170,13 @@ function draw(){
       for (const q of ['p50','p75','p90']) { ph[q].push({time:b[0], value:lo + o * W['hl_' + q]}); pl[q].push({time:b[0], value:hi - o * W['hl_' + q]}); }
       lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]);
     }
-    for (const q of ['p50','p75','p90']) for (const arr of [ph[q], pl[q]]) {
-      const s = chart.addLineSeries({color:col[q], lineWidth:1, lineStyle:1, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    for (const q of ['p50','p75','p90']) for (const [arr, nm] of [[ph[q], 'Proj H '], [pl[q], 'Proj L ']]) {
+      const s = chart.addLineSeries({color:col[q], lineWidth:1, lineStyle:1, priceLineVisible:false, lastValueVisible:true, title:nm + q, crosshairMarkerVisible:false});
       s.setData(TF === 1 ? arr : arr.filter(x => x.time % (TF * 60) === 0)); lineSeries.push(s);
     }
   }
   cs.setMarkers(D.rows.slice().sort((a, b) => tOf(a) - tOf(b)).map(r => ({
-    time: tOf(r) - (tOf(r) % (TF * 60)), position: r.side > 0 ? 'aboveBar' : 'belowBar', shape: r.side > 0 ? 'arrowDown' : 'arrowUp',
+    time: tOf(r) - (tOf(r) % (TF * 60)), position: r.side > 0 ? 'aboveBar' : 'belowBar', shape: 'circle',
     color: r.y === 1 ? css('--good') : r.y === 0 ? css('--text3') : css('--blue'),
     text: (fin(r.p) ? pct(r.p) : '–') + (r.late ? '*' : '') })));
   if (SEL) band(SEL);
