@@ -726,6 +726,11 @@ function svcEnabled(id) {
  * each job's existing `.catch(...)` keeps behaving exactly as it did.
  */
 const _svcLive = new Map();   // job id -> how many runs are in flight right now (the memory trace names them, so a jump can be matched to a job)
+/** A job that catches its own per-item failures still has to show red: count one error for this run (services page, data health). Never throws. */
+function svcNoteError(id, msg) {
+  const st = _svcStat(id);
+  st.errors++; st.lastError = String(msg ?? '').slice(0, 200); st.lastErrorAt = new Date().toISOString();
+}
 function svcRun(id, fn) {
   // Scheduled jobs that call a model can be paused from Bot Config > AI models (KV ai_jobs_off_v1), no redeploy.
   // The Railway SVC_<ID> variable still decides whether the job is scheduled at all; this only skips its runs.
@@ -29962,6 +29967,8 @@ async function _cboeRawArchiveTick({ force = false } = {}) {
       out[sym] = { day, status: 'written', store: useR2 ? 'r2' : 'kv', n: rows.length, bytes: gz.length };
     } catch (e) { out[sym] = { status: 'error', error: e.message }; console.error('[cboe-raw]', sym, e.message); }
   }
+  { const bad = Object.entries(out).filter(([, v]) => v.status === 'error');   // per-symbol failures were silent from 2026-11-20 (Cboe 403): count them
+    if (bad.length && !force) svcNoteError('cboeRawArchive', `${bad.length} of ${Object.keys(out).length} chains failed: ${bad[0][1].error}`); }
   return out;
 }
 svcInterval('cboeRawArchive', () => _cboeRawArchiveTick().catch(e => console.error('[cboe-raw]', e.message)), 30 * 60_000);
@@ -30001,6 +30008,8 @@ async function _cboeIntradayTick({ force = false } = {}) {
       out[sym] = { t: snap.t, status: 'written', n: snap.rows.length, bytes: gz.length };
     } catch (e) { out[sym] = { status: 'error', error: e.message }; console.error('[cboe-intraday]', sym, e.message); }
   }
+  { const bad = Object.entries(out).filter(([, v]) => v.status === 'error');   // per-symbol failures were silent from 2026-11-20 (Cboe 403): count them
+    if (bad.length && !force) svcNoteError('cboeIntraday', `${bad.length} of ${Object.keys(out).length} chains failed: ${bad[0][1].error}`); }
   return out;
 }
 svcInterval('cboeIntraday', () => _cboeIntradayTick().catch(e => console.error('[cboe-intraday]', e.message)), 15 * 60_000);
@@ -46262,6 +46271,8 @@ app.get('/api/services', (req, res) => {
         totalMs,
         lastMs: st.lastMs ?? null,
         lastAt: st.lastAt ?? null,
+        lastError: st.lastError ?? null,       // svcNoteError: a run whose items failed though the job itself returned
+        lastErrorAt: st.lastErrorAt ?? null,
         // Share of wall-clock time this process spent inside this job. Single
         // process, so these are comparable to each other; they are NOT CPU time
         // (an awaiting job is idle, not burning CPU) and can sum past 100%.
