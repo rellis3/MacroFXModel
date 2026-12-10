@@ -306,7 +306,8 @@ export function againstHistory(rows, rel, { markets = HEADLINE_MARKETS, minN = 8
 }
 
 const monthYear = t => { const d = new Date(t); return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
-const timesWords = r => (r < 0.6 ? 'well under' : r < 0.85 ? 'a little under' : r < 1.2 ? 'about' : r < 1.75 ? 'about one and a half times' : r < 2.5 ? 'about twice' : `about ${Math.round(r)} times`);
+// above 1.2x the voice says the figure on screen to one decimal (owner 2026-12-10: the card said 2.4x while the voice said 'about twice'); 2.0 stays 'about twice'
+const timesWords = r => { const f = r.toFixed(1); return r < 0.6 ? 'well under' : r < 0.85 ? 'a little under' : r < 1.2 ? 'about' : f === '2.0' ? 'about twice' : `${f} times`; };
 
 /** The Against History line for a special. null without a history to rank against. */
 export function againstHistoryScript(h) {

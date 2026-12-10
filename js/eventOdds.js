@@ -273,3 +273,10 @@ export function aheadScript(blocks) {
   if (!ls.length) return null;
   return ls.map((l, i) => (i === 0 ? l : l.replace(/^The prediction markets put/, 'They put').replace(/^On the prediction markets, /, 'And '))).join(' ');
 }
+
+/** The odds numbers as the voice says them (middle to one more decimal than the tick, the 80% range to the tick), for the picture, so screen and voice agree. */
+export function oddsFigures(sum) {
+  if (!sum || sum.kind === 'decision' || sum.middle == null) return null;
+  const d = dpOf(sum.tick), u = sum.unit === '%' ? '%' : sum.unit === 'K' ? 'K' : '', f = (v, k) => (sum.unit === 'K' ? `${Math.round(v)}K` : `${v.toFixed(k).replace(/^-(?=0\.?0*$)/, '')}${u}`);
+  return { middle: f(sum.middle, d + 1), lo: sum.range80 ? f(sum.range80[0], d) : null, hi: sum.range80 ? f(sum.range80[1], d) : null };
+}

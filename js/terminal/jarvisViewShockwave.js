@@ -270,7 +270,7 @@ function overlay(ctx, g, api, H, camera, O) {
     const ml = marketLabel(S.mkt), since = M.rel.length ? mon(M.rel[0].t) : '';
     text(ctx, `AGAINST HISTORY · ${ml} after every ${story.fam} release since ${since}`, W / 2, ty, C.tx, `600 ${cp ? 14 : 18}px ${F}`, fade, 'center');
     const cap = `each faint line = one past ${story.fam} release (oldest at the back) · white = today · gold = the usual path · height = × a usual move`;
-    ctx.font = `${cp ? 11 : 13}px ${F}`; wrap(ctx, cap, W - 48).forEach((l, i) => text(ctx, l, W / 2, ty + 22 + i * 17, C.tx2, `${cp ? 11 : 13}px ${F}`, fade, 'center'));
+    ctx.font = `${cp ? 11 : 13}px ${F}`; wrap(ctx, cap, cp ? W - 48 : W - 2 * 400).forEach((l, i) => text(ctx, l, W / 2, ty + 22 + i * 17, C.tx2, `${cp ? 11 : 13}px ${F}`, fade, 'center'));
     const nb = story.rank - 1, big = `${story.ratio.toFixed(1)}× a usual move`, rk = story.rank === 1 ? `the biggest of all ${story.n + 1}` : `bigger than ${story.n - nb} of the last ${story.n}`;
     const by0 = ty + (cp ? 58 : 66); ctx.font = `600 ${cp ? 18 : 24}px ${F}`; const bw = Math.max(ctx.measureText(big).width, 200) + 40;
     panel(ctx, C, W / 2 - bw / 2, by0 - 4, bw, cp ? 50 : 60, fade, 0.72);

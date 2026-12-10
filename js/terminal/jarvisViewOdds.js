@@ -11,7 +11,7 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { londonParts } from './dayAheadCore.js';
-import { oddsBars, countryOf, pickReleased, pickAhead, aheadScript } from '../eventOdds.js';
+import { oddsBars, countryOf, pickReleased, pickAhead, aheadScript, oddsFigures } from '../eventOdds.js';
 import { isEvening } from './eveningCore.js';
 
 const ID = 'odds';
@@ -73,7 +73,7 @@ function drawBlock(ctx, g, b, cx, maxSpan, top, bot, p, ahead) {
   ctx.fillText(`${ahead ? 'PRICED NOW' : 'THE ODDS GOING IN'} · ${String(b.country)} ${String(b.event).toUpperCase()}${when}`, cx, top - 70);
   ctx.globalAlpha = fade * 0.75; ctx.fillStyle = C.tx2; ctx.font = F11;
   const sub = o.kind === 'decision' ? (ahead ? `favourite: ${Math.round((o.favourite?.p ?? 0) * 100)}%` : `${Math.round((o.pDelivered ?? 0) * 100)}% on what was delivered`)
-    : `market middle ${o.middle}${o.range80 ? ` · 80% between ${o.range80[0]} and ${o.range80[1]}` : ''}${!ahead && o.tail ? ` · a print this ${o.tail.side} or further: ${Math.round(o.tail.p * 100)}%` : ''}`;
+    : `market middle ${oddsFigures(o)?.middle ?? o.middle}${o.range80 ? ` · 80% between ${oddsFigures(o)?.lo} and ${oddsFigures(o)?.hi}` : ''}${!ahead && o.tail ? ` · a print this ${o.tail.side} or further: ${Math.round(o.tail.p * 100)}%` : ''}`;
   ctx.fillText(sub, cx, top - 48);
   ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = C.tx2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, bot + 0.5); ctx.lineTo(x0 + span, bot + 0.5); ctx.stroke();
   bars.forEach((x, i) => {
@@ -86,7 +86,7 @@ function drawBlock(ctx, g, b, cx, maxSpan, top, bot, p, ahead) {
     if (x.consensus) { ctx.fillStyle = C.tx2; ctx.beginPath(); ctx.moveTo(bx + w / 2 - 6, bot + 40); ctx.lineTo(bx + w / 2, bot + 32); ctx.lineTo(bx + w / 2 + 6, bot + 40); ctx.closePath(); ctx.fill(); ctx.font = F10; ctx.fillText('CONSENSUS', bx + w / 2, bot + 52); }
     if (!ahead && x.printed && (S.showP < 0 || S.showP > 0.5)) {
       ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = F13;
-      ctx.fillText(o.kind === 'decision' ? '▼ DELIVERED' : `▼ PRINTED ${o.actual}`, bx + w / 2, Y(x.p) - 36);
+      ctx.fillText(o.kind === 'decision' ? '▼ DELIVERED' : `▼ PRINTED ${o.actual}`, bx + w / 2, Y(x.p) - 31);
     }
   });
 }
@@ -96,7 +96,8 @@ function draw(ctx, g) {
   const ahead = S.mode === 'ahead', list = ahead ? S.ahead : S.block ? [S.block] : [];
   if (!list.length) { ctx.globalAlpha = fade; ctx.fillStyle = C.tx2; ctx.font = F13; ctx.textAlign = 'center'; ctx.fillText(ahead ? 'No liquid prediction market on today\'s releases.' : 'No liquid prediction market for this release.', W / 2, H / 2); ctx.restore(); return; }
   const p = S.showP < 0 ? 1 : clamp(S.showP * 1.6, 0, 1);                 // the bars rise over the first part of the line, then the print is flagged
-  const gut = compact ? 16 : 60, top = compact ? 150 : 190, bot = H - (compact ? 120 : 150), n = list.length, cell = (W - gut * 2) / n;
+  const gut = compact ? 16 : 60, top = compact ? 180 : 230, bot = H - (compact ? 200 : 290),      // bot clear of the burned-in subtitles and the chapter card (10 Dec test special: labels were hidden)
+    n = list.length, cell = (W - gut * 2) / n;
   list.forEach((b, i) => drawBlock(ctx, g, b, gut + cell * (i + 0.5), cell - (n > 1 ? 40 : 0), top, bot, p, ahead));
   ctx.globalAlpha = fade * 0.8; ctx.fillStyle = C.tx2; ctx.font = F10; ctx.textAlign = 'left';
   const vol = list.reduce((a, b) => a + (Number(b.odds.volume) || 0), 0);
@@ -137,7 +138,7 @@ registerShowScene({
   prepare: api => loadAhead(api).then(list => (list.length ? { list } : null)).catch(() => null),
   build: (inp, data) => {
     if (!data?.list?.length) return null; const text = aheadScript(data.list); if (!text) return null; const o = data.list[0].odds;
-    const fig = o.kind === 'decision' ? { value: `${Math.round((o.favourite?.p ?? 0) * 100)}%`, label: `priced for the ${data.list[0].event} favourite` } : o.range80 ? { value: `${o.range80[0]}–${o.range80[1]}${o.unit === '%' ? '%' : o.unit === 'K' ? 'K' : ''}`, label: `80% range priced for ${data.list[0].event}` } : null;
+    const fig = o.kind === 'decision' ? { value: `${Math.round((o.favourite?.p ?? 0) * 100)}%`, label: `priced for the ${data.list[0].event} favourite` } : o.range80 ? { value: `${oddsFigures(o).lo}–${oddsFigures(o).hi}`, label: `80% range priced for ${data.list[0].event}` } : null;
     return { title: 'The odds today', view: ID, cam: null, text, figure: fig,
       enter: () => { S.mode = 'ahead'; S.ahead = data.list; S.showP = 0; S.showAt = Date.now(); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
