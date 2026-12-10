@@ -77,3 +77,29 @@ export function compare(core, feed, now = Date.now()) {
   return { dataset: DATASET, version: VERSION, builtAt: new Date(now).toISOString(), rows, byWay: { 'calendar-feed': { agree, differ, missing: rows.length - agree - differ } },
     ways: { 'calendar-feed': '/api/calendar-feed (server.js _refreshCalFeed: a second ForexFactory pull, js/calendarFeed.js parser)' }, summary: { checks: rows.length, agree, differ, missing: rows.length - agree - differ } };
 }
+
+/**
+ * THE PRINT FROM THE LIVE RELEASE TRACKER (2026-12-10). The ForexFactory week file carries no actuals at all (checked 10 Dec 2026: every row
+ * of the week, the RBA on Monday included, had actual null), so the twenty readers of fetchWeekEvents saw a release as never printed: the
+ * evening brief and the FOMC special of 9 Dec read the Fed without its 4.25%. The tracker (/api/release-reactions, KV release_reaction_log_v1)
+ * holds each tracked high-impact print within minutes, under the same country code, event name and minute. A row with no actual takes the
+ * tracker's (and its consensus where the row has none), marked actualFrom 'release tracker'; a row that has one is never changed.
+ * Pure, and never mutates its input (fetchWeekEvents hands every caller the same cached copy). live: [{ country, event, ms, surprise: { actual, estimate } }].
+ */
+export function withTrackerActuals(res, live, maxGapMs = 2 * 60e3) {
+  const ev = Array.isArray(res?.events) ? res.events : null; if (!ev || !Array.isArray(live) || !live.length) return res;
+  const key = (c, e) => `${String(c ?? '').toUpperCase()}|${String(e ?? '').toLowerCase().trim()}`, by = new Map();
+  for (const r of live) {
+    const a = r?.surprise?.actual; if (!fin(r?.ms) || a == null || String(a).trim() === '') continue;
+    const k = key(r.country, r.event); (by.get(k) ?? by.set(k, []).get(k)).push(r);
+  }
+  if (!by.size) return res;
+  let n = 0;
+  const events = ev.map(e => {
+    if (e?.actual != null && String(e.actual).trim() !== '') return e;
+    const hit = (by.get(key(e?.country, e?.event)) ?? []).find(r => fin(e?.ms) && Math.abs(r.ms - e.ms) <= maxGapMs); if (!hit) return e;
+    n++; const est = hit.surprise.estimate;
+    return { ...e, actual: String(hit.surprise.actual), ...(e.estimate == null && est != null && est !== '' ? { estimate: String(est) } : {}), actualFrom: 'release tracker' };
+  });
+  return n ? { ...res, events, trackerActuals: n } : res;
+}

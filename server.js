@@ -247,7 +247,14 @@ import { volSigmaSeries as _volSigmaSeries, nextSigma as _nextSigma } from './js
 import { runCreditLeadLag as _runCreditLeadLag, alignByDate as _alignByDate } from './js/creditLeadLagEngine.js';
 import { compareForecastLines as _compareForecastLines } from './js/forecastDriftCompare.js';
 import { buildEventWindows as _buildEventWindows } from './js/eventGateCore.js';
-import { fetchWeekEvents as _fetchWeekEvents } from './js/econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEventsRaw } from './js/econCalendar.js';
+import { withTrackerActuals as _ecWithTrackerActuals } from './js/core/eventCalendar.js';
+// The week calendar every reader takes (about twenty), with the live release tracker's print laid on rows ForexFactory leaves without an actual
+// (it leaves all of them: 10 Dec 2026). One place, so the desk, the specials, the evening brief and the terminal see a print within minutes.
+async function _fetchWeekEvents(opts) {
+  const res = await _fetchWeekEventsRaw(opts);
+  try { await _rrxLoad(false); return _ecWithTrackerActuals(res, _rrx0.log); } catch { return res; }
+}
 import { buildSurpriseIndex as _buildSurpriseIndex, mergeReleases as _mergeReleases, seriesHistory as _seriesHistory } from './js/econSurprise.js';
 import { buildMacroBoard as _buildMacroBoard, flattenAhead as _macroFlattenAhead } from './js/terminal/macroEnginesCore.js';
 import { INTL_YIELDS as _INTL_YIELDS } from './js/intlYields.js';
@@ -297,7 +304,7 @@ import { attribution as _atAttribution, attributionRecord as _atRecord } from '.
 import { bookRisk as _rkBookRisk } from './js/deskRisk.js';
 import { isoWeek as _wkIso, weekBooks as _wkBooks, weekCalendar as _wkCalendar, validateWeekly as _wkValidate, weeklyNote as _wkNote } from './js/weeklyDesk.js';   // agent 19
 import { DAY_MARKETS as _DF_MARKETS, realisedShape as _dfRealised, validateDayForecast as _dfValidate, scoreDayForecast as _dfScore, dayForecastRecord as _dfRecord } from './js/dayForecast.js';   // Phase 3's day-forecast writer
-import { policyRates as _prRates, spreadsToUsd as _prSpreads } from './js/policyRates.js';   // each central bank's policy rate, from its own series
+import { policyRates as _prRates, spreadsToUsd as _prSpreads, withDecisions as _prWithDecisions } from './js/policyRates.js';   // each central bank's policy rate, from its own series
 import { expectations as _cbExpect } from './js/cbExpectations.js';   // what the futures price for each bank
 import { parseFeed as _nwParse, fromFinnhub as _nwFinnhub, mergeWire as _nwMerge, validateRead as _nwValidate, pick as _nwPick, wireText as _nwText } from './js/newsAnalyst.js';   // agent 21
 import { isPreview as _nwIsPreview, pairImpacts as _nwPairs, reactionMarkets as _nwReactMarkets, reactionStart as _nwReactStart, scoreMarket as _nwScoreMarket, headlineReaction as _nwHeadReact, recordRow as _nwRecordRow, appendRecord as _nwAppendRecord, aggregateRecord as _nwAggregate } from './js/newsImpact.js';
@@ -8786,7 +8793,18 @@ app.get('/api/terminal-bundle', async (req, res) => {
 // GET /api/policy-rates: each central bank's policy rate from its own published series (js/policyRates.js), with its as-of
 // date and source. Cached 6 hours. (The rate-diff engine's latestRate is a 3-month interbank rate, not the policy rate.)
 let _prCache = { at: 0, data: null }, _prLastGood = {};
+// The published series lag a decision by a day or more (FRED's Fed range the morning after the 9 Dec 2026 hike still read 3.75-4.00), so
+// a decision the live release tracker holds is laid over the cached series on every read (js/policyRates.js withDecisions), spreads redone.
 async function _policyRatesNow() {
+  const data = await _policyRatesSeries();
+  try {
+    await _rrxLoad(false);
+    const rates = _prWithDecisions(data.rates, _rrx0.log, Date.now());
+    if (Object.values(rates).some(v => v?.fromDecision)) return { ...data, rates, spreadToUsdBp: _prSpreads(rates) };
+  } catch { /* the series as published */ }
+  return data;
+}
+async function _policyRatesSeries() {
   if (_prCache.data && Date.now() - _prCache.at < 6 * 3600e3) return _prCache.data;
   const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; MacroFX/1.0)' };
   const r = await _prRates({

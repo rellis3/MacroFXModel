@@ -262,7 +262,7 @@ export const DATASETS = {
     builtOn: 'js/econCalendar.js fetchWeekEvents (ForexFactory this week, Finnhub fallback, 30-minute cache shared by ~20 readers); values copied unchanged',
     oldWays: ['a second ForexFactory pull on its own clock and parser: server.js _refreshCalFeed (js/calendarFeed.js parseForexFactory) behind /api/calendar-feed, the macro engines board and news outcomes'],
     readers: [],
-    findings: ['2026-12-06 ADOPTED (owner: "migrate the others"): the compare agreed on the new week (103/103 scheduled rows, 23/23 high-impact); the two ForexFactory pulls are one (js/core/calendarSources.js ffWeek, a 10-minute shared copy, each caller its own clone).', ],
+    findings: ['2026-12-10 FILLED (owner: releases must read their print within minutes): the ForexFactory week file carries no actuals (every row null on 10 Dec), so every reader saw releases as never printed. server.js _fetchWeekEvents now lays the live release tracker print (KV release_reaction_log_v1, same country, event and minute) on rows with no actual, marked actualFrom; a row with an actual is never changed (js/core/eventCalendar.js withTrackerActuals).', '2026-12-06 ADOPTED (owner: "migrate the others"): the compare agreed on the new week (103/103 scheduled rows, 23/23 high-impact); the two ForexFactory pulls are one (js/core/calendarSources.js ffWeek, a 10-minute shared copy, each caller its own clone).', ],
   },
   'session-refs': {
     layer: 1, status: 'switching', name: 'Session references (day open, Asia, London, New York, 08:00 open, yesterday)', since: '2026-12-04',

@@ -104,3 +104,36 @@ export function spreadsToUsd(rates = {}) {
   for (const [c, v] of Object.entries(rates)) { const r = Number(v?.rate); if (c !== 'USD' && Number.isFinite(r)) out[c] = Math.round((r - usd) * 100); }
   return out;
 }
+
+/**
+ * A decision the published series have not caught up with yet. FRED's Fed range moves the day AFTER an FOMC (the 9 Dec 2026 hike to
+ * 4.00-4.25 still read 3.75-4.00 the next morning), and the other banks' series lag by a day or more. The live release tracker
+ * (/api/release-reactions `live`) holds the decided rate within minutes. A tracked decision on or after a bank's as-of date, whose
+ * rate differs from the series, replaces it, marked `fromDecision` with the series value kept as `seriesRate`. The BoJ series is the
+ * call rate (a market rate near the target, not the target), so it is never replaced. Pure; rows: { ccy, event, ms, surprise: { actual } }.
+ */
+const DECISION_EVENT = /\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|interest rate decision|rate decision)\b/i;
+export function withDecisions(rates = {}, rows = [], now = Date.now()) {
+  const out = { ...rates };
+  const latestBy = {};
+  for (const r of rows ?? []) {
+    const c = r?.ccy, a = parseFloat(String(r?.surprise?.actual ?? '').replace('%', ''));
+    if (!c || c === 'JPY' || !out[c] || !Number.isFinite(a) || !Number.isFinite(r.ms) || r.ms > now || !DECISION_EVENT.test(r.event ?? '')) continue;
+    if (c === 'EUR' && !/deposit/i.test(r.event) && /refi|main/i.test(r.event)) continue;   // the ECB series is the deposit rate
+    if (!latestBy[c] || r.ms > latestBy[c].ms) latestBy[c] = { ...r, value: a };
+  }
+  for (const [c, r] of Object.entries(latestBy)) {
+    const cur = out[c], day = new Date(r.ms).toISOString().slice(0, 10);
+    if (!cur?.asOf || day < cur.asOf) continue;
+    const at = new Date(r.ms).toISOString();
+    if (c === 'USD') {
+      if (Math.abs(r.value - (cur.upper ?? cur.rate)) < 1e-9) continue;
+      const step = Number.isFinite(cur.upper) && Number.isFinite(cur.lower) ? cur.upper - cur.lower : 0.25;
+      out.USD = { rate: +(r.value - step / 2).toFixed(3), lower: +(r.value - step).toFixed(3), upper: r.value, asOf: day, fromDecision: at, seriesRate: cur.rate, source: `Fed funds target range from the ${day} decision (live release tracker; FRED has not updated yet)` };
+    } else {
+      if (Math.abs(r.value - cur.rate) < 1e-9) continue;
+      out[c] = { rate: r.value, asOf: day, fromDecision: at, seriesRate: cur.rate, source: `${SOURCES[c]?.label ?? c} from the ${day} decision (live release tracker; the published series has not updated yet)` };
+    }
+  }
+  return out;
+}
