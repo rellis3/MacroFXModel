@@ -47,9 +47,10 @@ def run(sym):
         if (od / f"trades_{sym}_base.parquet").exists():
             print(f"-- {sym} {name}: done already", flush=True); continue
         M.ER = er_with_poke(float(f), float(nt * tick))
-        M.OUT = od
+        M.OUT = od; M.MISSING.clear()
         print(f"-- {sym} {name}: f {f} ticks {nt} (tick {tick:g})", flush=True)
         M.main(sym)
+        (od / "missing_hours.txt").write_text("\n".join(map(str, sorted(M.MISSING))), encoding="utf-8")
 
 
 def summary():

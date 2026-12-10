@@ -18,6 +18,9 @@ except Exception:  # noqa: BLE001
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MacroFXModel" / "dukascopy"
 MAXH = float(os.environ.get("PREFETCH_MAX_HOURS", "36"))
+THREADS = int(os.environ.get("PREFETCH_THREADS", "8"))      # 8: ~0.6 files/s, no 503s; 16 draws 503s (2026-12-10)
+NEIGH = (-1, 0, 1) if os.environ.get("PREFETCH_NEIGHBOURS") == "1" else (0,)
+CHUNK = 400
 DK = {"GOLD": "XAUUSD", "NQ": "USATECHIDXUSD", "EURUSD": "EURUSD", "SPX500": "USA500IDXUSD", "US30": "USA30IDXUSD",
       "US2000": "USSC2000IDXUSD", "DE30": "DEUIDXEUR", "UK100": "GBRIDXGBP", "GBPUSD": "GBPUSD", "AUDUSD": "AUDUSD",
       "NZDUSD": "NZDUSD", "USDCAD": "USDCAD", "USDCHF": "USDCHF", "USDJPY": "USDJPY", "EURJPY": "EURJPY"}
@@ -64,7 +67,7 @@ def main(dirs):
             dk = DK.get(sym)
             if not dk: continue
             hs = {int(x) for x in f.read_text().split()}
-            todo.setdefault(dk, set()).update(h + k for h in hs for k in (-1, 0, 1))
+            todo.setdefault(dk, set()).update(h + k for h in hs for k in NEIGH)
     todo = {dk: sorted(h for h in hs if not (CACHE / dk / rel(h)).exists()) for dk, hs in todo.items()}
     print({dk: len(v) for dk, v in todo.items()}, flush=True)
     t0 = time.time()
@@ -75,11 +78,13 @@ def main(dirs):
             if not up():
                 print(f"{time.strftime('%H:%M')} feed down; waiting 5 min ({dk}: {len(hs)} left)", flush=True)
                 time.sleep(300); continue
-            with cf.ThreadPoolExecutor(3) as ex:
-                res = list(ex.map(lambda h: get(dk, h), hs))
-            hs = [h for h, r in zip(hs, res) if r.startswith("fail")]
-            print(f"{time.strftime('%H:%M')} {dk}: {len(res) - len(hs)} done, {len(hs)} failed", flush=True)
-            if hs: time.sleep(60)
+            batch, rest = hs[:CHUNK], hs[CHUNK:]
+            with cf.ThreadPoolExecutor(THREADS) as ex:
+                res = list(ex.map(lambda h: get(dk, h), batch))
+            failed = [h for h, r in zip(batch, res) if r.startswith("fail")]
+            hs = rest + failed
+            print(f"{time.strftime('%H:%M')} {dk}: {len(batch) - len(failed)} done, {len(failed)} failed, {len(hs)} left", flush=True)
+            if len(failed) > CHUNK // 4: time.sleep(120)
     print("prefetch complete", flush=True)
 
 
