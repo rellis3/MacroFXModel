@@ -127,16 +127,33 @@ export function coReleases(series, ms, ccy) { return Object.keys(CCY_COUNTRY).fi
 /** The markets a snapshot measures: gold, the Nasdaq and every printing currency's dollar pair, once each. */
 export function snapPlan({ ms, ccy, series = {} }) { const co = coReleases(series, ms, ccy); return { ccys: [ccy, ...co], markets: [...new Set([...snapMarkets(ccy), ...co.flatMap(c => PAIR[c] ?? [])])] }; }
 const lower1 = t => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const DECISION_RE = /\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|main refinancing rate|interest rate decision|rate decision)\b/i;
+const BANK_SAY = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
+/**
+ * What was priced against what came, for a rate decision (owner 2026-12-10: "if we know the hike is priced in, why do we not say so").
+ * priced: { stepBp, probMove } for this meeting, read the morning of the decision (the desk pack's cb-expectations, the core pricing store).
+ * Description only: it never says which way a market should go. null without a decision print or without pricing.
+ */
+export function pricedLine(prints, ccy, priced) {
+  const d = (prints ?? []).find(p => DECISION_RE.test(p?.event ?? '')); if (!d || !priced || !Number.isFinite(priced.stepBp)) return null;
+  const bank = BANK_SAY[ccy] ?? 'the central bank', step = priced.stepBp, pc = Number.isFinite(priced.probMove) ? Math.round(priced.probMove * 100) : null;
+  const what = Math.abs(step) < 5 ? 'no change' : `a quarter-point ${step > 0 ? 'hike' : 'cut'}`;
+  const odds = Math.abs(step) < 5 ? 'was close to certain' : pc != null && pc >= 85 ? `was ${pc} percent priced` : pc != null ? `was only ${pc} percent priced` : 'was priced';
+  const inLine = d.estimate != null && String(d.actual).trim() === String(d.estimate).trim();
+  if (inLine && (Math.abs(step) < 5 || (pc ?? 0) >= 85)) return `Going in, ${what} ${odds}, and that is what ${bank} delivered. So the rate itself was not the news: whatever moved markets came from what ${bank} said alongside it.`;
+  if (inLine) return `Going in, ${what} ${odds}, so even a decision in line with the forecasts settled a real doubt.`;
+  return `Going in, markets priced ${what} (${odds.replace(/^was /, '')}), and ${bank} delivered something else: that gap is the surprise.`;
+}
 /**
  * The whole snapshot: { at, ms, ccy, ccys, name, prints, markets: { KEY: reaction }, order: [keys], printLine, shared, lines: { KEY: text } }.
  * With a big release from another currency at the same minute, printLine says both ("... In Canada, employment came in at ...") and shared says the moves carry both.
  */
-export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {} }) {
+export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {}, priced = null }) {
   const plan = snapPlan({ ms, ccy, series }), markets = {};
   for (const k of plan.markets) markets[k] = reactionOf(bars[k], ms, nowMs);
   const prints = printsAt(series, ms, ccy, name), order = rankMarkets(markets).map(x => x.key), co = plan.ccys.slice(1);
   const coLines = co.map(c => { const l = printLine(printsAt(series, ms, c).sort((a, b) => SAME_MINUTE_BIG.test(b.event) - SAME_MINUTE_BIG.test(a.event))); return l ? `In ${CCY_PLACE[c] ?? c}, ${lower1(l)}` : null; }).filter(Boolean);
   const main = printLine(prints), line = [co.length && main ? `In ${CCY_PLACE[ccy] ?? ccy}, ${lower1(main)}` : main, ...coLines].filter(Boolean).join(' ') || null;
   const shared = co.length ? 'They came out at the same minute, so the moves after carry all of them together.' : null;
-  return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
+  return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, pricedLine: pricedLine(prints, ccy, priced), shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
 }

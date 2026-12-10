@@ -49,7 +49,7 @@ sys.path.insert(0, str(HERE))
 from broadcast_core import (DISCLAIMER, concat_list, max_volume, is_silent, title_for, description_for, short_warning, part_of_day, voiced_problem, resolve_part, PART_TITLES,  # noqa: E402
                             PAGE_PROGRAMME, tags_for, chapters_text, srt_text, loudnorm_first, loudnorm_measured, loudnorm_second, detect_problem, short_window, desk_run_state,
                             queue_push, queue_due, queue_after_fail, queue_done, QUEUE_MAX_TRIES, podcast_id,
-                            machine_busy, backoff_s, is_page_load_error)
+                            machine_busy, backoff_s, is_page_load_error, content_problem, day_top_release)
 import helix_notify  # noqa: E402
 
 BASE = 'https://macrofxmodel-production.up.railway.app'
@@ -686,6 +686,21 @@ def dry_capture(out_dir: Path, seconds: float = 70.0) -> dict:
             'log': {'lines': len(script), 'voiced': len(script), 'marks': marks, 'script': script, 'programme': 'briefing', 'headline': 'Gold runs 2.4 times its usual move', 'keys': ['GOLD', 'USDJPY', 'WTI']}}
 
 
+def check_content(base: str, part: str, cap: dict, rel: dict | None, now: datetime) -> str | None:
+    """The content check (broadcast_core.content_problem): a special names its release, a figure and the reaction; an evening brief names the day's top
+    printed release, read from the core calendar (which carries the live tracker's prints). A calendar that cannot be read skips the evening half, never holds."""
+    script = (cap.get('log') or {}).get('script') or []
+    top = None
+    if part == 'evening':
+        try:
+            j = helix_notify.call(base, '/api/core/event-calendar', retries=2, log=log) or {}
+            top = day_top_release(((j.get('data') or {}).get('events')) or [], now.date().isoformat(), time.time() * 1000)
+            log(f"content check: the day's top release is {top['name'] if top else 'none'}")
+        except Exception as e:
+            log(f'content check: the calendar could not be read ({e}); the evening half is skipped')
+    return content_problem(part, script, rel, top)
+
+
 def preflight(a, out_dir: Path) -> None:
     """Before anything opens: ffmpeg is there, the browser profile exists (a real run), and the laptop is not saturated (a bounded wait, see wait_machine).
     A failure here raises, so main() sends the failure note like any other stage."""
@@ -725,6 +740,7 @@ def main() -> None:
     ap.add_argument('--with-short', action='store_true', help='ALSO cut and upload the 45-60 s Short from the morning video. Off by default since 2026-11-30 (owner: remove them; the 30 Nov one was blank)')
     ap.add_argument('--no-podcast', action='store_true', help='(default) do not publish the video soundtrack as a podcast episode')
     ap.add_argument('--soundtrack-podcast', action='store_true', help='ALSO publish the video soundtrack to the podcast feed. Off by default since 2026-11-28: the podcast is its own two-voice show (podcast_build.py)')
+    ap.add_argument('--skip-content-check', action='store_true', help='publish a special or evening brief even if it does not say its release, a figure and the reaction (owner override)')
     ap.add_argument('--dry-run', action='store_true', help='no browser, no voice, no upload, no notes: a stand-in capture through every later step (to test the pipeline)')
     ap.add_argument('--base', default=os.environ.get('JARVIS_SITE', BASE))
     ap.add_argument('--out', default=str(OUT))
@@ -816,6 +832,12 @@ def main() -> None:
             gu = guide_file.read_text(encoding='utf-8').strip() if guide_file.exists() else None
             meta = build_meta(cap, mp4, part, a.format, rel, gu, started=now)
         (cap['work'] / 'meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
+        stage = 'content check'
+        if part in ('special', 'evening') and not a.dry_run and not a.skip_content_check:
+            problem = check_content(a.base, part, cap, rel, now)
+            if problem:                             # held, not published: the failure note carries the reason; --upload-only DIR publishes it if it is fine after all
+                raise RuntimeError(f"{problem}. Held, not uploaded: the video is in {cap['work']} (python record_broadcast.py --upload-only \"{cap['work']}\" publishes it)")
+            log('content check: passed')
         stage = 'upload'
         if not a.no_upload:
             try:

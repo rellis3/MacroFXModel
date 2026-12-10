@@ -61,3 +61,29 @@ def test_titles_and_text_say_description_only():
 def test_short_warning():
     assert short_warning(150) is None
     assert 'Shorts limit' in short_warning(200)
+
+
+def test_content_problem_holds_a_special_without_its_release_figure_or_reaction():
+    from broadcast_core import content_problem
+    rel = {'name': 'Federal Funds Rate', 'ccy': 'USD'}
+    good = [{'text': 'The Fed raised rates to 4.25 percent, as priced.'}, {'text': 'Gold dropped, about four times its usual half hour.'}]
+    assert content_problem('special', good, rel) is None
+    assert 'never names' in content_problem('special', [{'text': 'Swiss inflation came in at 0.3 percent and the franc rose.'}], rel)
+    assert 'figure' in content_problem('special', [{'text': 'The Fed hiked and the dollar rose.'}], rel)
+    assert 'how markets' in content_problem('special', [{'text': 'The Fed hiked to 4.25 percent.'}], rel)
+    assert content_problem('special', [{'text': 'US inflation printed 0.3 percent; the dollar jumped.'}], {'name': 'CPI m/m', 'ccy': 'USD'}) is None
+    assert content_problem('special', [], rel) == 'the script is empty'
+
+
+def test_content_problem_evening_must_mention_the_days_top_release():
+    from broadcast_core import content_problem, day_top_release
+    from datetime import datetime, timezone
+    ms = datetime(2026, 12, 9, 19, 0, tzinfo=timezone.utc).timestamp() * 1000
+    ev = [{'country': 'US', 'event': 'Federal Funds Rate', 'impact': 'high', 'ms': ms, 'actual': '4.25%'},
+          {'country': 'CA', 'event': 'Overnight Rate', 'impact': 'high', 'ms': ms - 4 * 3600e3, 'actual': '2.75%'},
+          {'country': 'US', 'event': 'CPI m/m', 'impact': 'high', 'ms': ms + 3600e3, 'actual': None}]
+    top = day_top_release(ev, '2026-12-09', ms + 2 * 3600e3)
+    assert top == {'name': 'Federal Funds Rate', 'ccy': 'USD'}
+    assert 'never mentions' in content_problem('evening', [{'text': 'Risk-on, led by gold.'}], None, top)
+    assert content_problem('evening', [{'text': 'The FOMC hiked, and gold fell.'}], None, top) is None
+    assert day_top_release([], '2026-12-09', ms) is None

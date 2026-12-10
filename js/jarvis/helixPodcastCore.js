@@ -379,6 +379,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   // THE RELEASE SNAPSHOT (flash; js/jarvis/releaseSnapCore.js): the print against expectations, then each market's move after it, measured when the flash is made. First in the release chapter.
   if (flash && snap?.ok) {
     if (snap.printLine) push('release', 'snap-print', snap.printLine, '/api/helix/release-snapshot (surprise store)', snap.at);
+    if (snap.pricedLine) push('release', 'snap-priced', snap.pricedLine, '/api/helix/release-snapshot (the morning pricing, core cb-pricing)', snap.at);
     if (snap.shared) push('release', 'snap-shared', snap.shared, '/api/helix/release-snapshot (surprise store)', snap.at);
     for (const k of (snap.order ?? []).slice(0, 4)) if (snap.lines?.[k]) push('release', `snap-${k}`, snap.lines[k], '/api/helix/release-snapshot (OANDA 5-minute bars)', snap.at);
   }

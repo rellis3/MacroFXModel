@@ -10087,7 +10087,10 @@ app.get('/api/helix/release-snapshot', async (req, res) => {
       const spec = _CC_ASSETS[key === 'NQ' ? 'NAS100' : key]; if (!spec) return;
       try { bars[key] = (await fetchIntraday(spec[0], 'M5', { count: 5000, incomplete: true })).map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })); } catch { /* that market is left out */ }
     }));
-    const v = { ok: true, ..._buildReleaseSnapshot({ ms: k.ms, ccy: k.ccy, name, nowMs, bars, series }), source: 'OANDA 5-minute bars (mid); prints from the surprise store, else the live release tracker' };
+    // what the morning priced for this meeting (the desk pack of the decision day, cb-expectations from the core pricing store): the special says priced against delivered
+    let priced = null;
+    try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ }
+    const v = { ok: true, ..._buildReleaseSnapshot({ ms: k.ms, ccy: k.ccy, name, nowMs, bars, series, priced }), source: 'OANDA 5-minute bars (mid); prints from the surprise store, else the live release tracker' };
     _rsCache.set(ck, { at: nowMs, v }); if (_rsCache.size > 20) _rsCache.delete(_rsCache.keys().next().value);
     res.json(v);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

@@ -92,3 +92,14 @@ test('the live tracker fills a print the surprise store does not have yet; a sto
   assert.equal(withLivePrints(store, live)['US|federal funds rate'].length, 1);
   assert.deepEqual(withLivePrints(null, [{ country: 'US', event: 'X', ms, surprise: { actual: null } }]), {});
 });
+
+test('pricedLine: priced against delivered for a decision, said plainly; nothing without a decision or pricing', async () => {
+  const { pricedLine } = await import('./releaseSnapCore.js');
+  const fed = [{ event: 'Federal Funds Rate', actual: '4.25%', estimate: '4.25%' }];
+  assert.match(pricedLine(fed, 'USD', { stepBp: 23, probMove: 0.92 }), /^Going in, a quarter-point hike was 92 percent priced, and that is what the Fed delivered\. So the rate itself was not the news/);
+  assert.match(pricedLine(fed, 'USD', { stepBp: 12, probMove: 0.48 }), /was only 48 percent priced, so even a decision in line/);
+  assert.match(pricedLine([{ event: 'Federal Funds Rate', actual: '4.00%', estimate: '4.25%' }], 'USD', { stepBp: 23, probMove: 0.92 }), /delivered something else: that gap is the surprise/);
+  assert.match(pricedLine([{ event: 'SNB Policy Rate', actual: '0.00%', estimate: '0.00%' }], 'CHF', { stepBp: 1, probMove: 0.04 }), /no change was close to certain, and that is what the Swiss National Bank delivered/);
+  assert.equal(pricedLine([{ event: 'CPI m/m', actual: '0.3%', estimate: '0.2%' }], 'USD', { stepBp: 23, probMove: 0.92 }), null);
+  assert.equal(pricedLine(fed, 'USD', null), null);
+});

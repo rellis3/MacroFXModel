@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 MAX_SHORT_SECONDS = 180          # YouTube treats a vertical video up to 3 minutes as a Short
 SILENT_DB = -50.0                # a recording whose loudest moment is quieter than this has no voice on it
@@ -404,3 +404,85 @@ def is_page_load_error(err: BaseException | str) -> bool:
     if 'logged out' in s or 'VOICE_GAP' in s or 'lines were voiced' in s:
         return False
     return any(k in s for k in ('Timeout', 'timeout', 'wait_for_function', 'net::ERR', 'Navigation', 'Target closed', 'Target page, context or browser has been closed'))
+
+
+# ── the content check before publishing (owner 2026-12-10) ─────────────────────────────────────────────────────────────────────────────────────────
+# On 9 Dec 2026 the FOMC special went out without the Fed in it, and the evening brief gave the Fed one passing line. Every guard so far checked the
+# recording (silence, freezes, voiced lines), none what was said. A special must name its release, say a figure and say how markets took it; an evening
+# brief must name the day's top release. A programme that fails is held (not uploaded) and the owner gets the failure note with the reason.
+_DECISION = re.compile(r'\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|main refinancing rate|interest rate decision|rate decision)\b', re.I)
+_BANK_WORDS = {'USD': r'fed\b|federal reserve|fomc|powell', 'EUR': r'\becb\b|european central bank|lagarde', 'GBP': r'bank of england|\bboe\b|bailey',
+               'JPY': r'bank of japan|\bboj\b|ueda', 'CHF': r'\bsnb\b|swiss national bank', 'CAD': r'bank of canada|\bboc\b|macklem',
+               'AUD': r'\brba\b|reserve bank of australia', 'NZD': r'\brbnz\b|reserve bank of new zealand'}
+_FAMILY_WORDS = [(re.compile(r'\bcpi\b|consumer price|inflation', re.I), r'\bcpi\b|inflation|consumer price|prices'),
+                 (re.compile(r'non-?farm|payroll|employment change', re.I), r'payroll|jobs|employment|hiring'),
+                 (re.compile(r'unemployment|claimant', re.I), r'unemployment|jobless|claimant'),
+                 (re.compile(r'\bgdp\b', re.I), r'\bgdp\b|growth|economy grew|economy shrank'),
+                 (re.compile(r'retail sales', re.I), r'retail|spending|sales'),
+                 (re.compile(r'\bpce\b', re.I), r'\bpce\b|inflation'),
+                 (re.compile(r'\bpmi\b', re.I), r'\bpmi\b|purchasing managers|business survey')]
+_FIGURE = re.compile(r'\d+(\.\d+)?\s*(%|percent|per cent|basis points?|bp\b|thousand|million|billion|k\b)|\b(minus|plus) \d', re.I)
+_REACTION = re.compile(r'times (its|the) usual|\b(moved|moves|jumped|dropped|fell|rose|slid|sank|rallied|climbed|surged|slumped|gained|lost|spiked|reacted|reaction|barely|shrugged|unmoved|held steady|whipsaw)', re.I)
+
+
+def release_words(name: str | None, ccy: str | None) -> str:
+    """The words a listener would hear for this release: its bank for a decision, its family words, else the name's own longer words."""
+    n = str(name or '')
+    if _DECISION.search(n) and (ccy or '').upper() in _BANK_WORDS:
+        return _BANK_WORDS[(ccy or '').upper()] + r'|rate decision|interest rates?|hike|cut|held rates|on hold'
+    for rx, words in _FAMILY_WORDS:
+        if rx.search(n):
+            return words
+    own = [re.escape(w.lower()) for w in re.findall(r'[A-Za-z]{4,}', n) if w.lower() not in ('rate', 'change', 'index', 'final', 'flash', 'prelim', 'preliminary')]
+    return '|'.join(own) or re.escape(n.lower())
+
+
+def script_text(script) -> str:
+    return ' '.join(str((x or {}).get('text', '') if isinstance(x, dict) else x) for x in (script or []))
+
+
+def content_problem(part: str, script, rel: dict | None = None, top: dict | None = None) -> str | None:
+    """None when the programme says what it must; else the reason it is held. rel: the special's release {name, ccy}; top: the evening's top release {name, ccy} or None."""
+    text = script_text(script)
+    if not text.strip():
+        return 'the script is empty'
+    if part == 'special' and rel:
+        name = rel.get('name') or 'the release'
+        if not re.search(release_words(name, rel.get('ccy')), text, re.I):
+            return f'the special never names its release ({name})'
+        if not _FIGURE.search(text):
+            return f'the special never says a figure for {name}'
+        if not _REACTION.search(text):
+            return f'the special never says how markets took {name}'
+    if part == 'evening' and top and top.get('name'):
+        if not re.search(release_words(top['name'], top.get('ccy')), text, re.I):
+            return f"the evening brief never mentions the day's top release ({top['name']})"
+    return None
+
+
+_TOP_FAMILY = [re.compile(r'non-?farm employment change', re.I), re.compile(r'^(core )?cpi (m/m|y/y)$', re.I), re.compile(r'\bgdp\b', re.I), re.compile(r'core pce', re.I)]
+
+
+def day_top_release(events: list, day_iso: str, now_ms: float) -> dict | None:
+    """The day's top PRINTED release from the core calendar rows ({country, event, impact, ms, actual}): a major bank's rate decision first (the
+    latest), then payrolls, CPI, GDP, core PCE. Only rows with a figure count. None on a day with none of them. The rows' country is ForexFactory's
+    calendar code (US, EU, GB, JP, CH, CA, AU, NZ)."""
+    cc = {'US': 'USD', 'EU': 'EUR', 'GB': 'GBP', 'UK': 'GBP', 'JP': 'JPY', 'CH': 'CHF', 'CA': 'CAD', 'AU': 'AUD', 'NZ': 'NZD'}
+    rows = []
+    for e in events or []:
+        ms = e.get('ms')
+        if not isinstance(ms, (int, float)) or ms > now_ms or e.get('actual') in (None, '') or e.get('impact') != 'high':
+            continue
+        if datetime.fromtimestamp(ms / 1000, tz=timezone.utc).date().isoformat() != day_iso:
+            continue
+        rows.append({**e, 'ccy': cc.get(str(e.get('country', '')).upper())})
+    dec = [r for r in rows if r['ccy'] and _DECISION.search(str(r.get('event', '')))]
+    if dec:
+        r = max(dec, key=lambda r: r['ms'])
+        return {'name': r['event'], 'ccy': r['ccy']}
+    for rx in _TOP_FAMILY:
+        hit = [r for r in rows if r['ccy'] in ('USD', 'GBP', 'EUR') and rx.search(str(r.get('event', '')))]
+        if hit:
+            r = max(hit, key=lambda r: (r['ccy'] == 'USD', r['ms']))
+            return {'name': r['event'], 'ccy': r['ccy']}
+    return None
