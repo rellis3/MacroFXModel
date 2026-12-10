@@ -71,6 +71,7 @@ const _CF_EXACT = new Set([
   'funding_read_v1',       // funding & leverage read: one row per day of states/values (js/fundingRead.js); the forward record of an
                              // untested read, not re-derivable. Must also be in _worker.js PERMANENT_KEYS.
   'release_layer2_v1',      // Release Reaction Layer 2 (release-why.html): the going-in factor sheet pushed by scripts/release_layer2/build_factors.py --push. Must also be in _worker.js isAllowedKVKey + PERMANENT_KEYS.
+  'fx_expiries_v1',         // FX option expiries (DTCC public FX options, the next 10 weekdays by pair and strike), pushed daily by scripts/fx_expiries/fx_expiries.py. Must also be in _worker.js isAllowedKVKey + PERMANENT_KEYS.
   'release_layer1_v1',      // Release Reaction page (release-reaction.html): the laptop's live Layer 1 record of each release since 2026-07-03 (paths + metrics) and the releases ahead,
                              // pushed by scripts/release_layer1/live_push.py (IBKR cannot be reached from Railway). Must also be in _worker.js isAllowedKVKey + PERMANENT_KEYS.
   'spread_episodes_v1',     // spread-turn episodes forward record (forge/SPREAD_EPISODES_PREREG.md): every confirmed turn since

@@ -291,6 +291,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `fed-path` | 3 | Fed path | /api/fed-path |
 | `rates-board` | 3 | Rates board | /api/rates-board |
 | `vol-forecast` | 3 | Vol forecast | /api/vol-forecast |
+| `fx-expiries` | 1 | FX option expiries (DTCC public FX options, laptop daily push to KV fx_expiries_v1): open size by pair, date and strike for 10 weekdays, today's near-spot list; a share of the market; description only; added 2026-12-10 | /api/fx-expiries |
 | `event-odds` | 1 | Prediction-market odds per release (Kalshi public data): the priced middle and 80% range before a print, how surprising it was after; context, not a lean; added 2026-12-10 | /api/event-odds |
 | `vol-line-engine` | 3 | Vol line engine: big-move odds at every QLIKE CFD line touch (frozen research engine BE1, forward-logged; book section 40), added 2026-12-10 | /api/vol-line-engine |
 | `wider-market` | 3 | Wider market board | /api/wider-market |

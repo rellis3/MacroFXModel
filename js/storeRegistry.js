@@ -62,6 +62,7 @@ export const STORES = {
   cog_line_live_v1: R('COG line live', 1),
   release_layer1_v1: R('Release Reaction live record', 1),
   release_layer2_v1: R('Release Reaction Layer 2 factor sheet', 1),
+  fx_expiries_v1: R('FX option expiries (DTCC public FX options, pushed daily by the laptop)', 1),
   spread_episodes_v1: L('Spread-turn episodes forward record', 5),
   jarvis_watch_v1: L('Jarvis watcher snapshot + phone-alert log', 2),
   helix_published_v1: L('H.E.L.I.X. broadcasts published to YouTube (and podcast episodes), deduped by id', 3),

@@ -153,6 +153,7 @@ import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js'
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
 import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
+import { headlineExpiries as _fxHeadline, expiriesScript as _fxScript, expiriesDeskText as _fxDesk, dayOf as _fxDayOf, instOf as _fxInstOf, PAIR_SAY as _FX_PAIRS } from './js/fxExpiries.js';   // FX option expiries (GET /api/fx-expiries)
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
 import { mountFuturesBars } from './js/futuresBarsRoutes.js';   // stored NT8 futures 1-min bars for the reversion page (R2 futures-bars/v1)
 import { mountReplay as _mountReplay } from './js/replayRoutes.js';                  // the Desk Terminal REPLAY (time machine, stage 1): a session as minutes, the option levels as known then, strength every 15 min (/api/replay/*)
@@ -10624,6 +10625,30 @@ async function _rlRows() {
   for (const r of (live?.rows ?? [])) byId.set(r.id, { ...r, live: true });      // the laptop's rebuild wins for any release it covers (a release still forming, or one with newer bars)
   return { base, live, rows: [...byId.values()].sort((a, b) => (a.t < b.t ? -1 : 1)) };
 }
+// FX OPTION EXPIRIES (owner 2026-12-10): the laptop's daily book of open vanilla FX options from DTCC's public swap data (scripts/fx_expiries/fx_expiries.py -> KV
+// fx_expiries_v1), next 10 weekdays by pair and strike, with spot (OANDA M1 mid, 90 s back) for the pairs it names. today = the near-spot expiries for the London date, as the
+// picture, Helix's line and the desk line (js/fxExpiries.js). A share of the market (US-reported trades only); description, not a forecast.
+const _fxLondonDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+let _fxExp = { at: 0, v: null };
+app.get('/api/fx-expiries', async (req, res) => {
+  try {
+    if (Date.now() - _fxExp.at > 60_000) {
+      const raw = await kv.get('fx_expiries_v1'); const p = raw ? JSON.parse(raw) : null; const data = p?.data ?? p ?? null; const spot = {};
+      if (data?.days?.length) {
+        const pairs = [...new Set(data.days.slice(0, 2).flatMap(d => Object.keys(d.pairs ?? {})))].filter(x => _FX_PAIRS[x]);
+        await Promise.all(pairs.map(async x => { const v = await _oandaMidAt(_fxInstOf(x), Date.now() - 90e3).catch(() => null); if (Number.isFinite(v)) spot[x] = v; }));
+      }
+      _fxExp = { at: Date.now(), v: data ? { ...data, spot } : null };
+    }
+    const v = _fxExp.v;
+    res.set('Cache-Control', 'no-store');
+    if (!v) return res.json({ ok: false, error: 'no expiry book pushed yet (scripts/fx_expiries/fx_expiries.py on the laptop)' });
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : _fxLondonDate.format(new Date());
+    const list = _fxHeadline(_fxDayOf(v, date), v.spot);
+    res.json({ ok: true, ...v, ageH: v.asOf ? Math.round((Date.now() - Date.parse(v.asOf)) / 36e5 * 10) / 10 : null,
+               today: { date, list, say: _fxScript(list), desk: _fxDesk(list) } });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.get('/api/release-layer1', async (_req, res) => {
   try {
     const { base, live, rows } = await _rlRows();

@@ -144,6 +144,12 @@ export function fedPathWithCore(j, core) {
   const zq = zqFromCore(coreBanksOf(core)?.USD);
   return { ...j, zq, core: coreNote(core, 'zq is the Fed path from the core central-bank pricing store (fed funds futures, per FOMC meeting); windows are the Atlanta Fed tracker') };
 }
+/** /api/fx-expiries trimmed for the desk: today's near-spot list and its line, and each of the next two days' biggest strikes per pair (no full ladders). */
+export function fxExpiriesForDesk(d) {
+  if (!d?.ok) return d;
+  const top = day => ({ date: day.date, pairs: Object.fromEntries(Object.entries(day.pairs ?? {}).map(([p, v]) => [p, { total: v.total, top: [...(v.strikes ?? [])].sort((a, b) => b.n - a.n).slice(0, 3) }])) });
+  return { asOf: d.asOf, through: d.through, note: d.note, cut: d.cut, spot: d.spot, today: d.today, next: (d.days ?? []).slice(0, 2).map(top) };
+}
 /** /api/event-odds trimmed for the desk: per mapped release its phase and the odds' headline numbers (no ladders), liquid flag kept. */
 export function eventOddsForDesk(d) {
   if (!d || !Array.isArray(d.events)) return d;
@@ -198,6 +204,7 @@ export const DESK_FEEDS = [
   F('events_news', 'earnings-ahead', 4 * D, { keep: 'first' }),
   // what the prediction markets (Kalshi) price for this week's prints and decisions: the middle and 80% range before, the odds of the print after (2026-12-10); context, never a lean
   F('events_news', 'event-odds', 1 * D, { keep: 'first', trim: eventOddsForDesk }),
+  F('options_oi', 'fx-expiries', 1 * D, { keep: 'first', trim: fxExpiriesForDesk }),
   F('events_news', 'fiscal/events', 30 * D, { keep: 'first' }),
   // ── currency ────────────────────────────────────────────────────────────────
   F('rates_cb', 'rates', 4 * D),

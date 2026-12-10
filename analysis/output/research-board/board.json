@@ -3452,6 +3452,56 @@
     ]
    ],
    "verdict": "Tool built and checked; describes state, not an edge"
+  },
+  {
+   "id": "fx-expiry-pin",
+   "programme": "Options & OI",
+   "column": "idea",
+   "verdict": null,
+   "title": "Do big OTC FX option expiries hold price near their strike into the 10:00 New York cut?",
+   "theory": "Dealers long gamma at a big strike hedge by selling rallies and buying dips towards it, so price should sit closer to a large near-the-money expiry into the cut than to a same-distance level with no expiry. Our CME-book pin tests (expiry-tracker, swing-walk, oi-gold-magnet) were null, but those were exchange-listed books; the OTC expiries in DTCC's public data are a different and much larger book, untested here.",
+   "why": "Owner 2026-12-10: yes to the daily option-expiry feed (DTCC public FX options). Built as context in the morning Outlook and the desk pack; untested as a predictor.",
+   "objective": "On weekdays with a near-spot expiry of 1bn+ (base ccy) within 0.3% of the 07:00 London price, the 07:00-15:00 London distance to the strike shrinks more than to a mirror level the same distance the other side, date-clustered, EURUSD/USDJPY/GBPUSD first.",
+   "steps": [
+    {
+     "t": "Daily DTCC capture and open book (scripts/fx_expiries/fx_expiries.py, KV fx_expiries_v1)",
+     "done": true
+    },
+    {
+     "t": "Backfill a year of DTCC files (cached; the as-of-each-morning rebuild is the next step)",
+     "done": true
+    },
+    {
+     "t": "Pre-register",
+     "done": false
+    },
+    {
+     "t": "Score against the mirror control",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "Rebuild the book as of each past 06:00 London from the cached days, list qualifying expiry days, count them, then prereg.",
+   "links": [
+    [
+     "Data",
+     "/api/fx-expiries"
+    ],
+    [
+     "Logic",
+     "js/fxExpiries.js"
+    ],
+    [
+     "Capture",
+     "scripts/fx_expiries/fx_expiries.py"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Idea added with the build. Data: DTCC public swap data, US-reported trades only (a share of the market); big sizes capped."
+    ]
+   ]
   }
  ],
  "cog_questions": {

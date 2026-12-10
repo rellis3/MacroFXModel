@@ -33,6 +33,7 @@ export const ENGINES = {
   'oi-replay': E('/api/oi-replay', 3, 'OI Replay (every OI line per archived capture day, the live Profile build on all books)', 96),
   'oi-replay-futures': E('/api/oi-replay/futures', 1, 'Futures 1m candles for the OI Replay (NT8 bars in R2 fut_m1, laptop upload)', 168, false),
   'ohlc-range': E('/api/ohlc-range', 1, 'Daily ranges (OHLC)', 48),
+  'fx-expiries': E('/api/fx-expiries', 1, 'FX option expiries (DTCC public FX options, laptop daily push): open size by pair, date and strike; today\'s near-spot list', 24, false),
   'event-odds': E('/api/event-odds', 1, 'Prediction-market odds per release (Kalshi): the priced range before a print, how surprising it was after', 24, false),
   // layer 2: fundamentals
   'macro-scorecard': E('/api/macro-scorecard', 2, 'Macro scorecard (the fundamental pillars’ engine)', 24 * 45, false),

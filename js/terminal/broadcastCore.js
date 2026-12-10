@@ -330,7 +330,7 @@ export const SEGMENTS = [
   { id: 'next', name: 'Tomorrow', evening: true, words: 45, segue: '', tiers: [['tomorrow']] },
   // THE OUTLOOK: what today holds: the calendar with its expectations and typical reaction, then today's typical ranges. keep: 2 = both scenes play even in the quick and short cuts. First in the morning.
   // words: 110 so the quick cut never drops a release from the schedule (9 Dec 2026: the default budget cut the line after the BoC and the FOMC was never read)
-  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 3, words: 150, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'oddsahead', 'ranges'], ['ahead', 'oddsahead', 'ranges'], ['oddsahead', 'ranges'], ['ranges']],
+  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 4, words: 190, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'oddsahead', 'expiries', 'ranges'], ['ahead', 'oddsahead', 'expiries', 'ranges'], ['oddsahead', 'expiries', 'ranges'], ['ranges']],
     say: ({ inp }) => { const n = (inp.events ?? []).map(normEvent).filter(Boolean).length; return n ? `The outlook for today: ${numWord(n)} high-impact release${n === 1 ? '' : 's'} on the clock.` : null; } },
 ];
 /** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */
@@ -381,6 +381,7 @@ export const GUIDE_TEXT = {
   rangeused: "Range used: how much of each market's usual day it has already covered, so you can see which moves are stretched.",
   shocktoday: "Today's releases against their own history: the reaction this time laid over every past one.",
   odds: 'The odds going in: the chance the prediction markets gave each outcome in the 15 minutes before the release, with the consensus and the actual print marked.',
+  expiries: 'Option expiries today: FX options expiring today near the price, from trades reported to the US data repository, one column per market. Where they sit, not which way the market goes.',
   oddsahead: 'The odds today: for releases still to come, the chance the prediction markets give each outcome now, with the consensus marked. Context, not a forecast.',
   shockrel: 'This release against its own history: every earlier one of its kind stacked like the pages of a book, today\'s lit up, and where its first half hour ranks.',
   shockfan: 'Who moved first: every market fanned around the release minute, in the order each covered half of its move, to the minute.',

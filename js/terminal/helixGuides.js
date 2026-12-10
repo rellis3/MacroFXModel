@@ -107,6 +107,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'expiries', kind: 'view', title: 'OPTION EXPIRIES',
+    shows: 'FX options expiring today near the price, one column per market: each bar is the size expiring at that strike, the white line is the price now.',
+    read: [
+      'Each column is one market, its price scale running 0.8% either side of where it trades now.',
+      'Each gold bar is the options expiring today at that strike; a longer bar is a bigger amount. The bright one is the biggest near the price.',
+      'Sizes come from DTCC\'s public data: only trades reported to the US repository, so a share of the market; a + marks a size capped in that data.'
+    ],
+    unusual: 'A bar of a billion or more within a few pips of the price on the day.',
+    notTell: 'Which way the market goes. Whether expiries hold price near their strike is untested here (the exchange-listed option tests were null).',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'rangeused', kind: 'view', title: 'RANGE USED',
     shows: 'A scatter of every desk market: across is the usual high-low range for today, up is the high-low range traded so far, both in % of price on one shared scale.',
     read: [
