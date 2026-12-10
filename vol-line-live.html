@@ -48,7 +48,7 @@
 <body>
 <div class="hdr">
   <h1>Vol Line Live</h1>
-  <span class="chip">forward test from 10 Dec 2026 &middot; size only</span>
+  <span class="chip">forward test from 10 Dec 2026 &middot; size engine + which-way base rates</span>
   <div class="bar" id="mkTabs"></div>
   <input type="date" id="day" title="Session (London date)">
   <button class="btn" id="tf">1 min</button>
@@ -81,6 +81,7 @@
     <h2>How to read it</h2>
     <div class="p">The server runs the frozen base engine (BE1, book &sect;39&ndash;40) on the live QLIKE CFD lines. When a minute bar reaches a line it gives the <b>chance that the next hour is a big one</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what that hour of the day usually carries for this day's forecast. The odds are known when the touch bar closes; the hour is scored from the next minute. <b>It says how big, never which way.</b></div>
     <div class="p"><b>Usual move</b> = one standard deviation of the next hour on this day (the day's forecast &times; that hour's normal share of the day). <b>Big at</b> = the bar for a big hour. <b>What it did</b> = the hour's realised movement, how far it went up and down from the touch bar's close, and where it ended.</div>
+    <div class="p"><b>Which way (base rates).</b> For each touch, the usual odds over the next 4 hours that price goes <b>through</b> to the next line out first, is <b>rejected</b> back to the line behind first, or <b>neither</b>, from the line type, side, forecast, range so far and time of day: the replay's "normal" odds, frozen. Click a touch to see the two target lines (green = through, red = rejected) drawn for the 4 hours. The backtest found C.OG's vol layers did not improve which way once recent vol was known (book &sect;38), so these are what usually happens, not an edge; they are logged and tallied so you can see how often the most likely outcome came true.</div>
     <div class="p"><b>Right or wrong.</b> A probability is not right or wrong on one touch: 30% means it should happen about 3 times in 10. Each touch is scored the honest way: was the engine's number nearer to what happened than the forecast-and-clock-alone number (the benchmark)? The scorecard adds them up: log-loss lift over the benchmark, and by odds band, what it said against what happened. Touches whose odds came late (profile warming up, a server restart) are shown with * and never counted.</div>
   </div>
 </div>
@@ -178,6 +179,12 @@ function band(r){
     const s = chart.addLineSeries({color, lineWidth:style ? 1 : 2, lineStyle:style, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
     s.setData([{time:a - (a % (TF * 60)), value:v}, {time:b - (b % (TF * 60)), value:v}]); bandSeries.push(s);
   }
+  const b4 = t + 241 * 60;
+  for (const [v, color] of [[r.thr, css('--good')], [r.rej, css('--bad')]]) {
+    if (!fin(v)) continue;
+    const s = chart.addLineSeries({color, lineWidth:2, lineStyle:3, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false});
+    s.setData([{time:a - (a % (TF * 60)), value:v}, {time:b4 - (b4 % (TF * 60)), value:v}]); bandSeries.push(s);
+  }
 }
 
 function select(r){
@@ -198,20 +205,32 @@ function select(r){
       <div>Outcome</div><div>${r.y === 1 ? '<b class="up">big hour</b>' : r.y === 0 ? '<b>normal hour</b>' : '<span class="mut">waiting</span>'}</div>
       <div>Engine vs benchmark</div><div>${nearer == null ? '–' : nearer ? '<span class="up">engine nearer &check;</span>' : '<span class="dn">benchmark nearer &cross;</span>'}</div>
     </div>
+    <h2 style="margin-top:14px">Which way, next 4 hours (base rates)</h2>
+    ${Array.isArray(r.pw) && r.pw.every(fin) ? WN.map((n, k) => `<div class="kv" style="grid-template-columns:70px 1fr 40px;align-items:center"><div>${n}</div><div class="meter" style="margin:0"><i style="width:${r.pw[k] * 100}%;background:${k === 0 ? 'var(--good)' : k === 1 ? 'var(--bad)' : 'var(--text3)'}"></i></div><div>${pct(r.pw[k])}</div></div>`).join('') : '<div class="note">no which-way odds for this touch</div>'}
+    <div class="kv" style="margin-top:6px">
+      <div>Through =</div><div>reaches ${px(r.thr)} first (green dotted)</div>
+      <div>Rejected =</div><div>back to ${px(r.rej)} first (red dotted)</div>
+      <div>What happened</div><div>${wOut(r)}${r.y240 >= 0 && wTop(r) != null ? (wTop(r) === r.y240 ? ' &middot; <span class="up">most likely outcome &check;</span>' : ' &middot; <span class="dn">most likely was ' + WN[wTop(r)] + ' &cross;</span>') : ''}</div>
+    </div>
+    <div class="note">The usual odds for this line, side, forecast and time of day. The backtest found C.OG's vol layers did not improve which way (book &sect;38), so these are base rates, not an edge.</div>
     <div class="bar" style="margin-top:10px"><button class="btn" id="prev">&larr; previous touch</button><button class="btn" id="next">next touch &rarr;</button></div>`;
   const S = D.rows.slice().sort((a, b) => tOf(a) - tOf(b));
   $('prev').onclick = () => { if (i > 0) { select(S[i - 1]); focus(S[i - 1]); } };
   $('next').onclick = () => { if (i < S.length - 1) { select(S[i + 1]); focus(S[i + 1]); } };
 }
 const keyOf = r => `${r.m}|${r.key}|${r.side}`;
+const WN = ['through', 'rejected', 'neither'];
+const wOut = r => r.y240 === 0 ? '<span class="up">through</span>' : r.y240 === 1 ? '<span class="dn">rejected</span>' : r.y240 === 2 ? 'neither' : '<span class="mut">waiting</span>';
+const wTop = r => Array.isArray(r.pw) && r.pw.every(fin) ? r.pw.indexOf(Math.max(...r.pw)) : null;
+const wOdds = r => Array.isArray(r.pw) && r.pw.every(fin) ? r.pw.map(v => Math.round(v * 100)).join(' / ') : '\u2013';
 function focus(r){ const t = tOf(r); chart.timeScale().setVisibleRange({from: t - 120 * 60, to: t + 90 * 60}); }
 
 function list(){
   const S = D.rows.slice().sort((a, b) => tOf(b) - tOf(a));
   if (!S.length) { $('list').innerHTML = '<div class="note">No line touched yet (rows run 02:05&ndash;20:00 London).</div>'; return; }
-  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th>Odds</th><th>Benchmark</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th></tr></thead><tbody>${S.map(r => {
+  $('list').innerHTML = `<table><thead><tr><th>London</th><th>Line</th><th>No.</th><th>Level</th><th>Odds</th><th>Benchmark</th><th>Usual &plusmn;</th><th>Big at</th><th>Hour did</th><th>Up / down</th><th>Outcome</th><th>Engine nearer?</th><th>4 h: through / rej / neither</th><th>Went</th></tr></thead><tbody>${S.map(r => {
     const h = r.hour || {}, nearer = r.y >= 0 && fin(r.p) && fin(r.p_old) ? Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old) : null;
-    return `<tr data-k="${keyOf(r)}"><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr data-k="${keyOf(r)}"><td>${HM.format(new Date(r.time))}</td><td>${lineName(r)}</td><td>${r.n}</td><td>${px(r.level)}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(h.usual)}</td><td>${px(h.bigAt)}</td><td>${fin(h.real) ? px(h.real) : '<span class="mut">–</span>'}</td><td>${fin(h.up) ? `<span class="up">${sx(h.up)}</span> / <span class="dn">${sx(-h.down)}</span>` : ''}</td><td>${r.y === 1 ? '<span class="up">big</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td><td class="mut">${wOdds(r)}</td><td>${wOut(r)}${r.y240 >= 0 && wTop(r) != null ? (wTop(r) === r.y240 ? ' <span class="up">&check;</span>' : ' <span class="dn">&cross;</span>') : ''}</td></tr>`; }).join('')}</tbody></table>`;
   document.querySelectorAll('#list tbody tr').forEach(tr => tr.onclick = () => { const r = D.rows.find(x => keyOf(x) === tr.dataset.k); select(r); focus(r); });
   const done = D.rows.filter(r => !r.late && r.y >= 0 && fin(r.p) && fin(r.p_old));
   $('listNote').textContent = done.length ? `Today, live touches with an outcome: ${done.length}. Engine said ${pct(done.reduce((a, r) => a + r.p, 0) / done.length)} on average (benchmark ${pct(done.reduce((a, r) => a + r.p_old, 0) / done.length)}); big hours followed ${pct(done.filter(r => r.y === 1).length / done.length)}; engine nearer on ${pct(done.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / done.length)}.` : '';
@@ -225,6 +244,7 @@ async function score(){
     $('score').innerHTML = `<h2>Scorecard &middot; forward from ${S.from ?? '–'}</h2>
       <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All 4')}</tbody></table></div>
       ${m.n ? `<h2 style="margin-top:12px">${MK}: said vs happened, by odds band</h2><div class="tw"><table><thead><tr><th>Odds</th><th>Touches</th><th>Said</th><th>Happened</th></tr></thead><tbody>${m.bands.map(b => `<tr><td>${Math.round(b.from * 100)}&ndash;${Math.round(b.to * 100)}%</td><td>${b.n}</td><td>${b.oddsPct ?? '–'}${b.n ? '%' : ''}</td><td>${b.bigPct ?? '–'}${b.n ? '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely outcome happened on ${m.which.mostLikelyRightPct}%.</div>` : ''}
       <div class="note">Live touches only. Lift = log-loss gain over the benchmark (forecast + clock alone); in the backtest it was +22 to +30%. Nearer = share of touches where the engine's number sat closer to what happened. Judged at 500 touches a market, not before.</div>`;
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }

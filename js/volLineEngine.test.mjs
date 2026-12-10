@@ -12,7 +12,7 @@ const close = (a, b, tol, what) => {
   assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${what}: ${a} vs ${b}`);
 };
 
-let nRows = 0, nDays = 0;
+let nRows = 0, nDays = 0, nWhich = 0;
 for (const [inst, days] of Object.entries(FIX.instruments)) {
   const P = PAR.instruments[inst];
   assert.ok(P, `params for ${inst}`);
@@ -31,6 +31,12 @@ for (const [inst, days] of Object.entries(FIX.instruments)) {
       for (const c of P.columns) close(g.f[c], w.f[c], 1e-5, `${tag} ${c}`);
       close(g.p, w.p, 1e-6, `${tag} p`);
       close(g.p_old, w.p_old, 1e-6, `${tag} p_old`);
+      if ('y240' in w) {
+        assert.equal(g.y240, w.y240, `${tag} which-way outcome`);
+        close(g.thr, w.thr, 1e-6, `${tag} through level`); close(g.rej, w.rej, 1e-6, `${tag} rejected level`);
+        if (w.pw?.[0] != null) for (let k = 0; k < 3; k++) close(g.pw[k], w.pw[k], 1e-6, `${tag} which-way odds ${k}`);
+        nWhich++;
+      }
       nRows++;
     }
     // the minute returns from bars: every present minute after the first matches the research grid
@@ -51,4 +57,5 @@ assert.equal(dayShares([0, 0, 0, 0.1], [false, false, false, true]), null, 'unde
 assert.equal(profileFrom(Array(119).fill([1])), null, 'fewer than 120 sessions: no profile');
 close(profileFrom([...Array(130).fill([1]), null, ...Array(130).fill([3])])[0], (121 * 1 + 130 * 3) / 251, 1e-9, 'profile: last 252 sessions, nulls skipped');
 assert.equal(prob({ columns: ['a'], mean: [0], scale: [1], weight: [1], coef: [1], intercept: 0 }, { a: null }), null, 'missing feature: no forecast');
-console.log(`volLineEngine: ${nRows} touch rows on ${nDays} sessions match the research engine`);
+assert.ok(nWhich > 0, 'the fixture carries the which-way rows');
+console.log(`volLineEngine: ${nRows} touch rows on ${nDays} sessions match the research engine (${nWhich} with which-way odds and outcomes)`);

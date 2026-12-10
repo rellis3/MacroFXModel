@@ -40,6 +40,13 @@ def prob(e, D):
     return 1 / (1 + np.exp(-(x @ np.array(e["coef"]) + e["intercept"])))
 
 
+def prob3(w, D):
+    x = (D[w["columns"]].to_numpy() - np.array(w["mean"])) / np.array(w["scale"]) * np.array(w["weight"])
+    z = x @ np.array(w["coef"]).T + np.array(w["intercept"])
+    z = np.exp(z - z.max(1, keepdims=True))
+    return z / z.sum(1, keepdims=True)
+
+
 def shares(X):
     r2 = np.nan_to_num(X["r"]) ** 2
     day = r2.sum(1)
@@ -57,6 +64,7 @@ def run(name, fix):
     X = BE.C1.features(name)
     T, C = BE.rows(name)
     eng = json.loads((ENG / f"be1_touch_qlike_{name}.json").read_text())
+    which = json.loads((ROOT / "js" / "volLineEngineParams.json").read_text())["instruments"][name].get("which")
     fc = BE.U1.lines(name, X["dates"])
     share, prof = shares(X)
     rel, _ = SC.major_releases(name, X["dates"])
@@ -69,11 +77,14 @@ def run(name, fix):
     out = []
     for s in picks:
         d = T[T.s == s]
-        pe, po = prob(eng, d.fillna(np.nan)), prob(eng["old_control"], d)
+        pe, po = prob(eng, d), prob(eng["old_control"], d)
+        pw = prob3(which, d) if which else np.full((len(d), 3), np.nan)
+        o_ = float(fc["open"].iloc[s])
         rows = []
-        for (_, r), a, b in zip(d.iterrows(), pe, po):
-            rows.append({"key": r.key, "fam": r.fam, "q": r.q, "side": int(r.side), "m": int(r.m), "y": int(r.y),
-                         "f": {c: full(r[c]) for c in eng["columns"]}, "p": full(a), "p_old": full(b)})
+        for (_, r), a, b, w3 in zip(d.iterrows(), pe, po, pw):
+            rows.append({"key": r.key, "fam": r.fam, "q": r.q, "side": int(r.side), "m": int(r.m), "y": int(r.y), "y240": int(r.y240),
+                         "thr": o_ * (1 + r.thr_pct / 100), "rej": o_ * (1 + r.rej_pct / 100),
+                         "f": {c: full(r[c]) for c in eng["columns"]}, "p": full(a), "p_old": full(b), "pw": [full(v) for v in w3]})
         g = {k: [full(v) for v in X[k][s]] for k in ("hi", "lo", "cl")}
         o = float(fc["open"].iloc[s])
         out.append({"date": str(dates[s].date()), "open": o, "sig": float(fc["pit_sig_daily"].iloc[s] / 100),

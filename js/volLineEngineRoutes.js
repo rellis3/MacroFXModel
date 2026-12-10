@@ -72,6 +72,16 @@ export function toGrid(bars, midnightMs) {
   return g;
 }
 
+/** Which way within 4 h: what the base-rate odds said against what happened (live rows only, outcome known). */
+export function whichTally(R) {
+  const ok = R.filter(r => !r.late && !r.lateWhich && Array.isArray(r.pw) && r.pw.every(fin) && r.y240 >= 0);
+  if (!ok.length) return { n: 0 };
+  const said = [0, 1, 2].map(k => +(100 * ok.reduce((a, r) => a + r.pw[k], 0) / ok.length).toFixed(1));
+  const happened = [0, 1, 2].map(k => +(100 * ok.filter(r => r.y240 === k).length / ok.length).toFixed(1));
+  const top = ok.filter(r => r.pw.indexOf(Math.max(...r.pw)) === r.y240).length;
+  return { n: ok.length, order: ['through', 'rejected', 'neither'], saidPct: said, happenedPct: happened, mostLikelyRightPct: +(100 * top / ok.length).toFixed(1) };
+}
+
 /** Scorecard of logged touches: per market and all, live rows with an outcome. Engine vs forecast + clock alone (log-loss lift,
  *  share of touches where the engine's odds sat nearer the outcome), and by odds band: forecast vs what happened. */
 export function scoreRows(rows, sessions = []) {
@@ -86,7 +96,7 @@ export function scoreRows(rows, sessions = []) {
       meanBasePct: +(100 * ok.reduce((a, r) => a + r.p_old, 0) / ok.length).toFixed(1),
       liftPct: +(100 * (1 - le / lo)).toFixed(2), nearerPct: +(100 * ok.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / ok.length).toFixed(1),
       bands: BANDS.map(([a, b]) => { const B = ok.filter(r => r.p >= a && r.p < b); return { from: a, to: Math.min(b, 1), n: B.length, oddsPct: B.length ? +(100 * B.reduce((x, r) => x + r.p, 0) / B.length).toFixed(1) : null, bigPct: B.length ? +(100 * B.filter(r => r.y === 1).length / B.length).toFixed(1) : null }; }),
-      ready: ok.length >= 500 };
+      ready: ok.length >= 500, which: whichTally(R) };
   };
   const markets = Object.fromEntries(VLE_MARKETS.map(s => [s, one(rows.filter(r => r.market === s))]));
   return { ok: true, sessions, from: sessions[0] ?? null, markets, all: one(rows), rule: 'live rows only (odds when the touch bar closed); read each market at 500 touches with outcomes. Lift = log-loss gain over forecast + clock alone; nearer = the engine odds sat closer to what happened.' };
@@ -215,13 +225,15 @@ export function mountVolLineEngine(app, deps) {
           if (!old) {
             const row = { market: s, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), key: r.key, fam: r.fam, q: r.q, side: r.side, n: r.n,
               level: +r.level.toPrecision(8), p: r6(r.p), p_old: r6(r.p_old), y: r.y, f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
-              hour: hourOf(r.hour), late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null,
+              hour: hourOf(r.hour), thr: p8(r.thr), rej: p8(r.rej), pw: r.pw ? r.pw.map(r6) : null, y240: r.y240, late: t - (midnight + (r.m + 1) * 60e3) > LATE_MS || r.p == null,
               inputs: { sig: r6(sig / 100), open, releases: mem.cal ?? null, profileN: prof[s]?.n ?? 0, lineset: 'live QLIKE CFD board' } };
             L.rows.push(row); seen.set(k, row); added++; logDirty = true;
           } else {
             // odds first available after the touch (profile warming, restart): shown, flagged late, never in the forward test
             if (old.p == null && r.p != null) { old.p = r6(r.p); old.late = true; logDirty = true; }
             if (old.y === -1 && r.y !== -1) { old.y = r.y; old.hour = hourOf(r.hour); filled++; logDirty = true; }
+            if ((old.y240 == null || old.y240 === -1) && r.y240 !== -1) { old.y240 = r.y240; old.thr = old.thr ?? p8(r.thr); old.rej = old.rej ?? p8(r.rej); logDirty = true; }
+            if (old.pw == null && r.pw) { old.pw = r.pw.map(r6); old.lateWhich = true; logDirty = true; }
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
           }
         }

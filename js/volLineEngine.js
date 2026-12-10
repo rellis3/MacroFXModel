@@ -20,7 +20,7 @@
  *     majors], profile [1320 mean time-of-day variance shares or null], high[], low[], close[], open_[] (per London
  *     minute 0-1319, null = no bar), r[] optional (the research's minute returns, else built from open_/close) }
  */
-export const VLE = { NMIN: 1320, T0: 125, T1: 1200, K: 0.1, WIN: 60, EOFF: 1, BIG: 1.5, MIN_SESS: 120, PROF_N: 252 };
+export const VLE = { NMIN: 1320, T0: 125, T1: 1200, K: 0.1, WIN: 60, WIN4: 240, EOFF: 1, BIG: 1.5, MIN_SESS: 120, PROF_N: 252 };
 const QS = ['p50', 'p75', 'p90'];
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
@@ -68,6 +68,20 @@ export function prob(fit, f) {
     z += ((v - fit.mean[k]) / fit.scale[k]) * fit.weight[k] * fit.coef[k];
   }
   return 1 / (1 + Math.exp(-z));
+}
+
+/** Which-way odds [through, rejected, neither] from the frozen multinomial fit { columns, mean, scale, weight, coef[3][], intercept[3] }. */
+export function prob3(fit, f) {
+  if (!fit) return null;
+  const z = [0, 1, 2].map(k => fit.intercept[k]);
+  for (let j = 0; j < fit.columns.length; j++) {
+    const v = f[fit.columns[j]];
+    if (!fin(v)) return null;
+    const x = ((v - fit.mean[j]) / fit.scale[j]) * fit.weight[j];
+    for (let k = 0; k < 3; k++) z[k] += x * fit.coef[k][j];
+  }
+  const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), t = e[0] + e[1] + e[2];
+  return e.map(v => v / t);
 }
 
 /**
@@ -124,16 +138,33 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
     }
     return v;
   };
+  // which way within 4 h (u1_levels.py, c3_sweep.label): THROUGH = the next level out first (0), REJECTED = the level behind
+  // first (1), NEITHER (2, also when both on the same bar); -1 = not known yet. From the minute after the touch.
+  const which = (m, side, out, inn) => {
+    const a = m + 1, b = Math.min(a + VLE.WIN4, NMIN);
+    let ib = Infinity, ir = Infinity;
+    for (let i = a; i < b; i++) {
+      if (ib === Infinity && (side > 0 ? hi[i] >= out : lo[i] <= out)) ib = i;
+      if (ir === Infinity && (side > 0 ? lo[i] <= inn : hi[i] >= inn)) ir = i;
+      if (ib !== Infinity && ir !== Infinity) break;
+    }
+    const first = Math.min(ib, ir);
+    if (first === Infinity) return b - 1 <= lim ? 2 : -1;
+    if (first > lim) return -1;
+    return ib === ir ? 2 : ib < ir ? 0 : 1;
+  };
+  for (const t of [cu, cd, hl]) t.x = 2 * t.p90 - t.p75;
+  const NX = { p50: 'p75', p75: 'p90', p90: 'x' }, BK = { p75: 'p50', p90: 'p75' };
   const specs = [];
   const lvConst = v => () => v;
   for (const p of QS) {
-    specs.push({ key: `C+${p.slice(1)}`, fam: 'close', q: p, side: 1, lv: lvConst(o + cu[p]) });
-    specs.push({ key: `C-${p.slice(1)}`, fam: 'close', q: p, side: -1, lv: lvConst(o - cd[p]) });
-    specs.push({ key: `PH${p.slice(1)}`, fam: 'proj', q: p, side: 1, lv: m => lprev[m] + hl[p] });
-    specs.push({ key: `PL${p.slice(1)}`, fam: 'proj', q: p, side: -1, lv: m => hprev[m] - hl[p] });
+    specs.push({ key: `C+${p.slice(1)}`, fam: 'close', q: p, side: 1, lv: lvConst(o + cu[p]), thr: () => o + cu[NX[p]], rej: () => (p === 'p50' ? o : o + cu[BK[p]]) });
+    specs.push({ key: `C-${p.slice(1)}`, fam: 'close', q: p, side: -1, lv: lvConst(o - cd[p]), thr: () => o - cd[NX[p]], rej: () => (p === 'p50' ? o : o - cd[BK[p]]) });
+    specs.push({ key: `PH${p.slice(1)}`, fam: 'proj', q: p, side: 1, lv: m => lprev[m] + hl[p], thr: m => lprev[m] + hl[NX[p]], rej: m => (p === 'p50' ? o : lprev[m] + hl[BK[p]]) });
+    specs.push({ key: `PL${p.slice(1)}`, fam: 'proj', q: p, side: -1, lv: m => hprev[m] - hl[p], thr: m => hprev[m] - hl[NX[p]], rej: m => (p === 'p50' ? o : hprev[m] - hl[BK[p]]) });
   }
-  specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o) });
-  specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o) });
+  specs.push({ key: 'open', fam: 'open', q: 'p50', side: 1, lv: lvConst(o), thr: () => o + cu.p50, rej: () => o - cd.p50 });
+  specs.push({ key: 'open', fam: 'open', q: 'p50', side: -1, lv: lvConst(o), thr: () => o - cd.p50, rej: () => o + cu.p50 });
   const rows = [];
   for (const sp of specs) {
     const lvA = Array.from({ length: NMIN }, (_, m) => sp.lv(m));
@@ -154,8 +185,9 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
           rel_b30: rel.some(x => x >= m - 30 && x < m) ? 1 : 0, rel_a60: rel.some(x => x >= m && x < m + 60) ? 1 : 0,
         };
         for (let h = 3; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
-        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m) };
-        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); }
+        const thr = sp.thr(m), rej = sp.rej(m);
+        const row = { key: sp.key, fam: sp.fam, q: sp.q, side: sp.side, m, n, level: lvA[m], f, y: outcome(m), hour: hourView(m), thr, rej, y240: which(m, sp.side, thr, rej) };
+        if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); row.pw = prob3(params.which, f); }
         rows.push(row);
       }
       const ra = nxt(rearm, m + 1);

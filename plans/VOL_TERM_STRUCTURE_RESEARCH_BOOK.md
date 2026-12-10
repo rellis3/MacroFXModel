@@ -3069,3 +3069,13 @@ the touch. "Right or wrong" is scored honestly for a probability: was the engine
 benchmark's (forecast + clock alone); the scorecard (GET /api/vol-line-engine?summary=1) adds up live touches only:
 log-loss lift, nearer share, and said-vs-happened by odds band. Touches whose odds came after the touch (profile warming,
 restart) are kept, starred, and never scored.
+
+**Which way at the touch, as base rates (owner 2026-12-10 "Yes" to adding breakout / reversion live).** `be2_whichway.py`
+freezes the replay's "normal" which-way odds (U1 base layer: forecast, range so far, side, level family, quantile, hour;
+4 h from the next minute: through / rejected / neither) for each market (js/volLineEngineParams.json "which"). Out of
+sample (C1 blocks): outcome shares through 25-28%, rejected 20-24%, neither 48-54%; calibration by fifth within 1-3 pp on
+every outcome; log-loss 5.1-7.1% better than a per-line lookup table of outcome shares (3.4-5.4% after the July join).
+Parity: the JS rebuilds the 4 h outcome, both target lines and the three odds for all 164 fixture rows (1e-6). Labelled base
+rates, not an edge: section 38 found C.OG's vol layers add nothing to which way over the strong control. The live page
+draws the through (green) / rejected (red) lines for 4 h on a selected touch and tallies said vs happened and how often
+the most likely outcome came true.
