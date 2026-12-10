@@ -87,7 +87,8 @@ export function releaseText(rows, pricedBy = {}) {
       const s = r.surprise ?? {}, z = Number.isFinite(s.z) ? `, ${s.z > 0 ? '+' : ''}${s.z} z against its own past` : '';
       const p = isDecision(r) ? pricedBy[ccyOf(r)] : null;
       const priced = p && Number.isFinite(p.stepBp) ? ` Priced this morning: ${p.stepBp > 0 ? '+' : ''}${p.stepBp}bp at this meeting${Number.isFinite(p.probMove) ? ` (${Math.round(p.probMove * 100)}% chance of a 25bp move)` : ''}.` : '';
-      return `${r.country ?? ccyOf(r)} ${r.event}: ${s.actual}${s.estimate != null && s.estimate !== '' ? ` against ${s.estimate} expected (${s.size ?? '?'}${s.direction && s.direction !== s.size ? `, ${s.direction}` : ''}${z})` : ''}.${priced}`;
+      const odds = r.oddsText ? ` Prediction markets (Kalshi) just before: ${r.oddsText}.` : '';
+      return `${r.country ?? ccyOf(r)} ${r.event}: ${s.actual}${s.estimate != null && s.estimate !== '' ? ` against ${s.estimate} expected (${s.size ?? '?'}${s.direction && s.direction !== s.size ? `, ${s.direction}` : ''}${z})` : ''}.${priced}${odds}`;
     });
     const mk = (rs.find(r => r.markets?.length) ?? {}).markets ?? [];
     const moves = mk.filter(m => Number.isFinite(m.m30)).slice(0, 8).map(m => `${m.label} ${m.m30 > 0 ? '+' : ''}${m.m30}${m.unit ?? '%'}${Number.isFinite(m.usual30) && m.usual30 > 0 ? ` (${(Math.abs(m.m30) / m.usual30).toFixed(1)}x its usual half hour)` : ''}`);

@@ -151,6 +151,8 @@ import { mountDeskBoards } from './js/deskBoardRoutes.js';              // the D
 import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-v2 shadow forecast + exhaustion exports (v3 page)
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
+import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
+import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
 import { mountFuturesBars } from './js/futuresBarsRoutes.js';   // stored NT8 futures 1-min bars for the reversion page (R2 futures-bars/v1)
 import { mountReplay as _mountReplay } from './js/replayRoutes.js';                  // the Desk Terminal REPLAY (time machine, stage 1): a session as minutes, the option levels as known then, strength every 15 min (/api/replay/*)
@@ -5901,7 +5903,14 @@ async function _duRun(slot, date, release = null) {
     const rows = _rrx0.log.filter(r => Number.isFinite(r?.ms) && r.ms > since && r.ms <= now && r.surprise?.actual != null);
     const pack = rows.some(_duIsDecision) ? await _dpLoad(date) : null, cbx = pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null;
     const pricedBy = Object.fromEntries(rows.filter(_duIsDecision).map(r => [String(r.ccy).toUpperCase(), _duPricedAt(cbx, String(r.ccy).toUpperCase(), date)]).filter(([, v]) => v));
-    if (rows.length) relSection = _duReleaseText(rows, pricedBy);
+    // the prediction markets' odds just before each print (Kalshi via /api/event-odds): how surprising it was by those odds; context, not a lean
+    const withOdds = [];
+    for (const r of rows) {
+      let oddsText = null;
+      try { const o = await _eventOdds.oddsFor({ country: r.country ?? _eoCountryOf(r.ccy), event: r.event, ms: r.ms, actual: r.surprise?.actual, estimate: r.surprise?.estimate }); oddsText = o?.odds ? _eoDeskText(o.odds) : null; } catch { /* without */ }
+      withOdds.push(oddsText ? { ...r, oddsText } : r);
+    }
+    if (rows.length) relSection = _duReleaseText(withOdds, pricedBy);
   } catch (e) { relSection = `(the release tracker was unavailable: ${e.message})`; }
   const slotLabel = _DU_SLOTS[slot]?.label ?? release?.label ?? updates.slots?.[slot]?.label ?? 'Release update';
   const fresh = await Promise.all(feeds.map(async f => { const r = await _dpFetchFeed({ ...f, timeoutMs: 30_000 }); return `### ${f.id}\n${r.json ? JSON.stringify(_deskSliceFeed(f.id, r.json)).slice(0, 5000) : `GAP: ${r.error ?? `HTTP ${r.httpStatus}`}`}`; }));
@@ -10096,7 +10105,14 @@ app.get('/api/helix/release-snapshot', async (req, res) => {
     // what the morning priced for this meeting (the desk pack of the decision day, cb-expectations from the core pricing store): the special says priced against delivered
     let priced = null;
     try { const d = _dpLondonDate(k.ms), pack = await _dpLoad(d); priced = _duPricedAt(pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null, k.ccy, d); } catch { /* said without it */ }
-    const v = { ok: true, ..._buildReleaseSnapshot({ ms: k.ms, ccy: k.ccy, name, nowMs, bars, series, priced }), source: 'OANDA 5-minute bars (mid); prints from the surprise store, else the live release tracker' };
+    // the prediction markets' odds for the prints at this minute (Kalshi, frozen just before the print): how surprising each was by those odds
+    let oddsLine = null;
+    try {
+      const ctry = _eoCountryOf(k.ccy), evs = ((await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? []).filter(e => e.country === ctry && Math.abs(e.ms - k.ms) < 2 * 60e3);
+      const blocks = []; for (const e of evs) { const o = await _eventOdds.oddsFor(e).catch(() => null); if (o) blocks.push(o); }
+      oddsLine = _eoPickLine(blocks, { skipDecision: !!priced });
+    } catch { /* said without it */ }
+    const v = { ok: true, ..._buildReleaseSnapshot({ ms: k.ms, ccy: k.ccy, name, nowMs, bars, series, priced, oddsLine }), source: 'OANDA 5-minute bars (mid); prints from the surprise store, else the live release tracker' };
     _rsCache.set(ck, { at: nowMs, v }); if (_rsCache.size > 20) _rsCache.delete(_rsCache.keys().next().value);
     res.json(v);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -23338,6 +23354,7 @@ async function _buildDataHealth() {
   try { const k = _rates.series ? Object.keys(_rates.series)[0] : null; push('rates', 'Rates complex (FRED)', k ? lastOf(_rates.series[k]) : null, 1, { refreshEveryH: 6 }); } catch { push('rates', 'Rates complex (FRED)', null, 1, { refreshEveryH: 6 }); }
   try { const k = _chapters.data?.series ? Object.keys(_chapters.data.series)[0] : null; push('chapters', 'Chapter series (FRED)', k ? lastOf(_chapters.data.series[k]) : null, 1, { refreshEveryH: 24 }); } catch { push('chapters', 'Chapter series (FRED)', null, 1, { refreshEveryH: 24 }); }
   push('nowcast', 'Nowcasts (Cleveland/GDPNow)', _nowcast.at || null, 7, { market: false, refreshEveryH: 24 });
+  push('eventOdds', 'Prediction-market odds (Kalshi)', _eventOdds?.lastAt?.() || null, 1, { market: false, refreshEveryH: 1 });
   // The regime row reported _macroRegime.at -- the moment the server last REBUILT the
   // table, not the date of the newest data in it. So it read "0.0 months behind" every
   // time anything triggered a refetch, and a build that silently stopped producing new
@@ -39973,6 +39990,10 @@ svcInterval('qlikeAlerts', () => _qla.tick('poll'), 60_000);
 const _vle = _mountVolLineEngine(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON, r2List: _r2ListKeys, weekOpen: _fxWeekOpen, getForecast: () => forecastState.latest,
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('volLineEngine', () => _vle.tick('poll'), 60_000);
+// Prediction-market odds for the week's mapped releases (Kalshi, free public data): live before each print, frozen in R2 just before it.
+const _eventOdds = _mountEventOdds(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
+svcInterval('eventOdds', () => _eventOdds.tick().catch(e => console.warn('[eventOdds]', e.message)), 10 * 60_000);
 // ══ end of speeches, surprises and desk alerts ══════════════════════════════════════════════════════════════════════════
 
 // ══ Expectations vs reality, and transmission statistics on the Chain (owner, 2026-11-04, build list items 2 and 3) ═══════════════

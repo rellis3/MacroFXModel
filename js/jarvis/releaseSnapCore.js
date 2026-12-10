@@ -154,15 +154,16 @@ export function pricedLine(prints, ccy, priced) {
   return `Going in, markets priced ${what} (${odds.replace(/^was /, '')}), and ${bank} delivered something else: that gap is the surprise.`;
 }
 /**
- * The whole snapshot: { at, ms, ccy, ccys, name, prints, markets: { KEY: reaction }, order: [keys], printLine, shared, lines: { KEY: text } }.
+ * The whole snapshot: { at, ms, ccy, ccys, name, prints, markets: { KEY: reaction }, order: [keys], printLine, pricedLine, oddsLine, shared, lines: { KEY: text } }.
+ * oddsLine: the prediction-market line for this minute (js/eventOdds.js pickOddsLine, picked by the route), carried through as is.
  * With a big release from another currency at the same minute, printLine says both ("... In Canada, employment came in at ...") and shared says the moves carry both.
  */
-export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {}, priced = null }) {
+export function buildSnapshot({ ms, ccy, name = '', nowMs, bars = {}, series = {}, priced = null, oddsLine = null }) {
   const plan = snapPlan({ ms, ccy, series }), markets = {};
   for (const k of plan.markets) markets[k] = reactionOf(bars[k], ms, nowMs);
   const prints = printsAt(series, ms, ccy, name), order = rankMarkets(markets).map(x => x.key), co = plan.ccys.slice(1);
   const coLines = co.map(c => { const l = printLine(printsAt(series, ms, c).sort((a, b) => SAME_MINUTE_BIG.test(b.event) - SAME_MINUTE_BIG.test(a.event)), c); return l ? `In ${CCY_PLACE[c] ?? c}, ${lower1(l)}` : null; }).filter(Boolean);
   const main = printLine(prints, ccy), line = [co.length && main ? `In ${CCY_PLACE[ccy] ?? ccy}, ${lower1(main)}` : main, ...coLines].filter(Boolean).join(' ') || null;
   const shared = co.length ? 'They came out at the same minute, so the moves after carry all of them together.' : null;
-  return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, pricedLine: pricedLine(prints, ccy, priced), shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
+  return { at: new Date(nowMs).toISOString(), ms, ccy, ccys: plan.ccys, name, prints, markets, order, printLine: line, pricedLine: pricedLine(prints, ccy, priced), oddsLine: oddsLine || null, shared, lines: Object.fromEntries(order.map(k => [k, marketLine(k, markets[k])])) };
 }

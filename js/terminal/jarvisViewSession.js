@@ -439,7 +439,7 @@ function loadSnap(api) {
   async prepare(api) {
     const s = await loadSnap(api), key = s?.order?.[n - 1]; if (!key || !s.lines?.[key]) return null;
     const e = await loadChart(key, '5m', api); if (e?.status !== 'ok' || e.tf === '1d') return null;
-    return { key, r: s.markets?.[key] ?? null, text: [n === 1 ? s.printLine : null, n === 1 ? s.pricedLine : null, n === 1 ? s.shared : null, s.lines[key]].filter(Boolean).join(' ') };
+    return { key, r: s.markets?.[key] ?? null, text: [n === 1 ? s.printLine : null, n === 1 ? s.pricedLine : null, n === 1 ? s.oddsLine : null, n === 1 ? s.shared : null, s.lines[key]].filter(Boolean).join(' ') };
   },
   build(inp, data) {
     if (!data?.text) return null; const v = Number.isFinite(data.r?.m5) ? data.r.m5 : data.r?.now;

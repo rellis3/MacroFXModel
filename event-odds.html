@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Odds</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;--blue:#58a6ff;--blue-bg:rgba(56,139,253,.15);
+    --bar:#58a6ff;--bar-hi:#a5d6ff;--good:#3fb950;--warn:#d29922;--warn-bg:rgba(187,128,9,.15);--grid:rgba(240,246,252,.07)}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--blue:#0969da;--blue-bg:rgba(9,105,218,.1);
+    --bar:#0969da;--bar-hi:#54aeff;--good:#1a7f37;--warn:#9a6700;--warn-bg:rgba(154,103,0,.1);--grid:rgba(31,35,40,.08)}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:50px}
+  a{color:var(--blue);text-decoration:none}
+  .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;font-weight:700}.sp{flex:1}.st{font-size:11px;color:var(--text3)}
+  .wrap{max-width:1400px;margin:0 auto;padding:14px}
+  .intro{color:var(--text2);margin-bottom:12px;max-width:900px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0;position:relative}
+  .card h2{font-size:14px;font-weight:700;margin-bottom:2px}
+  .sub{font-size:11.5px;color:var(--text3);margin-bottom:8px}
+  .chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+  .chip.up{background:var(--blue-bg);color:var(--blue)}.chip.out{background:var(--card2);color:var(--text2)}.chip.thin{background:var(--warn-bg);color:var(--warn)}
+  .say{color:var(--text);margin-top:8px;font-size:13px}
+  .kv{font-size:12px;color:var(--text2);margin-top:4px;font-variant-numeric:tabular-nums}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  svg text{font:11px -apple-system,'Segoe UI',Roboto,sans-serif;fill:var(--text2)}
+  svg .val{fill:var(--text);font-weight:600}
+  svg .mk{font-weight:700;fill:var(--text)}
+  .tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.5px;color:var(--text);display:none;z-index:5;white-space:nowrap}
+  details{margin-top:8px;font-size:12px;color:var(--text2)}
+  summary{cursor:pointer;color:var(--text3)}
+  table{border-collapse:collapse;margin-top:4px;font-variant-numeric:tabular-nums}
+  td,th{padding:2px 10px 2px 0;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .err{color:var(--warn)}.empty{color:var(--text3);padding:20px 0}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>Release Odds</h1><span class="st">what the prediction markets priced for each print and decision</span><span class="sp"></span><span class="st" id="asof"></span></div>
+<div class="wrap">
+  <p class="intro">Each bar is the chance the prediction market (Kalshi) gave to that outcome. Before a release the odds are live; after it they are the odds from the 15 minutes before the print, so you can see how surprising the result was by the market's own expectations. <b>Context, not a direction.</b> A market marked <i>thin</i> traded too little to weigh.</p>
+  <div class="grid" id="grid"><div class="empty">Loading…</div></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DEC = { hold: 'No change', hike25: 'Hike 25bp', hikeBig: 'Hike >25bp', cut25: 'Cut 25bp', cutBig: 'Cut >25bp' };
+const DEC_ORDER = ['cutBig', 'cut25', 'hold', 'hike25', 'hikeBig'];
+const ldn = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const dpOf = t => (t ? Math.max(0, Math.round(-Math.log10(t))) : 0);
+const fx = (v, d) => (v == null ? '' : Number(v).toFixed(d).replace(/^-(?=0\.?0*$)/, ''));
+
+function bucketLabel(b, o) {
+  const d = dpOf(o.tick), u = o.unit === 'K' ? 'K' : o.unit === '%' ? '%' : '';
+  if (b.value != null) return fx(b.value, d) + u;
+  if (b.lo == null) return '≤' + fx(b.hi, d) + u;
+  if (b.hi == null) return '>' + fx(b.lo, d) + u;
+  return `${fx(b.lo, d)}–${fx(b.hi, d)}${u}`;
+}
+const inBucket = (b, v) => v != null && (b.lo == null || v > b.lo + 1e-9) && (b.hi == null || v <= b.hi + 1e-9);
+
+/** Bars: one per outcome, height = chance. Markers above the consensus and the printed bucket. */
+function barsSvg(items, marks) {
+  const n = items.length, W = 440, H = 200, top = 34, bot = 40, left = 6, gap = 2;
+  const bw = (W - left * 2) / n, max = Math.max(0.05, ...items.map(i => i.p));
+  const y = p => top + (H - top - bot) * (1 - p / max);
+  const every = Math.max(1, Math.ceil(Math.max(...items.map(i => i.label.length)) * 6.3 / bw));   // label every k-th bar so none overlap
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  s += `<line x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}" stroke="var(--border)"/>`;
+  items.forEach((it, i) => {
+    const x = left + i * bw + gap / 2, w = bw - gap, yy = y(it.p), h = H - bot - yy;
+    const hi = marks.some(m => m.i === i && m.kind === 'actual');
+    s += `<g class="b" data-tip="${esc(it.label)}: ${Math.round(it.p * 100)}% chance">`;
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${H - bot - top}" fill="transparent"/>`;
+    if (h > 0.5) s += `<path d="M${x},${H - bot} V${yy + Math.min(4, h)} q0,-${Math.min(4, h)} ${Math.min(4, w / 2)},-${Math.min(4, h)} H${x + w - Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} V${H - bot} Z" fill="${hi ? 'var(--bar-hi)' : 'var(--bar)'}" opacity="${hi ? 1 : 0.85}"/>`;
+    if (it.p >= 0.05 && bw >= 22) s += `<text class="val" x="${x + w / 2}" y="${yy - 4}" text-anchor="middle">${Math.round(it.p * 100)}%</text>`;
+    if (i % every === 0) s += `<text x="${x + w / 2}" y="${H - bot + 14}" text-anchor="middle">${esc(it.label)}</text>`;
+    s += `</g>`;
+  });
+  // markers: a labelled tick under the axis (consensus) and a labelled flag above the bar (printed / delivered)
+  for (const m of marks) {
+    const cx = left + m.i * bw + bw / 2;
+    if (m.kind === 'actual') s += `<path d="M${cx},${y(items[m.i].p) - 18} v-8" stroke="var(--text)" stroke-width="2"/><text class="mk" x="${cx}" y="${y(items[m.i].p) - 28}" text-anchor="middle">▼ ${esc(m.text)}</text>`;
+    else s += `<path d="M${cx - 5},${H - bot + 26} l5,-6 l5,6 z" fill="var(--text2)"/><text x="${cx}" y="${H - bot + 38}" text-anchor="middle">${esc(m.text)}</text>`;
+  }
+  return s + '</svg>';
+}
+
+function card(e) {
+  const o = e.odds;
+  const chips = `<span class="chip ${e.phase === 'upcoming' ? 'up' : 'out'}">${e.phase === 'upcoming' ? 'live odds' : 'odds before the print'}</span>${o && !o.liquid ? '<span class="chip thin">thin</span>' : ''}`;
+  let body = '', table = '';
+  if (!o) body = `<div class="empty">${e.error ? `<span class="err">${esc(e.error)}</span>` : e.found === false ? 'No market listed for this release.' : 'No prices.'}</div>`;
+  else if (o.kind === 'decision') {
+    const items = DEC_ORDER.map(k => o.buckets.find(b => b.key === k)).filter(Boolean).map(b => ({ label: DEC[b.key], p: b.p, b }));
+    const marks = [];
+    const di = items.findIndex(i => i.b.won); if (di >= 0) marks.push({ i: di, kind: 'actual', text: 'delivered' });
+    body = barsSvg(items, marks);
+    table = items.map(i => `<tr><td>${esc(i.label)}</td><td>${Math.round(i.p * 100)}%</td><td>${i.b.won ? 'delivered' : ''}</td></tr>`).join('');
+  } else {
+    let bs = o.buckets.slice();
+    while (bs.length > 3 && bs[0].p < 0.01 && !inBucket(bs[0], o.actual) && !inBucket(bs[0], o.consensus)) bs.shift();
+    while (bs.length > 3 && bs[bs.length - 1].p < 0.01 && !inBucket(bs[bs.length - 1], o.actual) && !inBucket(bs[bs.length - 1], o.consensus)) bs.pop();
+    const items = bs.map(b => ({ label: bucketLabel(b, o), p: b.p, b }));
+    const marks = [];
+    const ci = items.findIndex(i => inBucket(i.b, o.consensus)); if (ci >= 0) marks.push({ i: ci, kind: 'cons', text: 'consensus' });
+    const ai = items.findIndex(i => inBucket(i.b, o.actual)); if (ai >= 0) marks.push({ i: ai, kind: 'actual', text: `printed ${o.actual}` });
+    body = barsSvg(items, marks);
+    const d = dpOf(o.tick);
+    const u = o.unit === 'K' ? 'K' : '';
+    body += `<div class="kv">Middle ${fx(o.middle, d + 1)}${u}${o.range80 ? ` · 80% range ${fx(o.range80[0], d)} to ${fx(o.range80[1], d)}` : ''}${o.consensus != null ? ` · consensus ${o.consensus} (${Math.round((o.pAboveConsensus ?? 0) * 100)}% chance above)` : ''}${o.tail ? ` · a print this ${o.tail.side} or ${o.tail.side === 'high' ? 'higher' : 'lower'}: ${Math.round(o.tail.p * 100)}%` : ''}</div>`;
+    table = items.map(i => `<tr><td>${esc(i.label)}</td><td>${Math.round(i.p * 100)}%</td><td>${inBucket(i.b, o.actual) ? 'printed' : inBucket(i.b, o.consensus) ? 'consensus' : ''}</td></tr>`).join('');
+  }
+  const say = e.say?.post || e.say?.pre;
+  return `<div class="card"><h2>${esc(e.country)} ${esc(e.event)}${chips}</h2>
+    <div class="sub">${ldn(e.ms)} London${o ? ` · ${Number(o.volume).toLocaleString()} contracts traded · spread ${o.spread != null ? Math.round(o.spread * 100) + '¢' : '–'}` : ''}</div>
+    ${body}${say ? `<div class="say">“${esc(say)}”</div>` : ''}
+    ${table ? `<details><summary>Table</summary><table><tr><th>Outcome</th><th>Chance</th><th></th></tr>${table}</table></details>` : ''}
+    <div class="tip"></div></div>`;
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/event-odds'), d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'no data');
+    $('#asof').textContent = 'as of ' + new Date(d.asOf).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }) + ' London';
+    const evs = (d.events || []).filter(e => e.found !== false).sort((a, b) => (a.phase === 'upcoming') - (b.phase === 'upcoming') || (a.phase === 'upcoming' ? a.ms - b.ms : b.ms - a.ms));
+    $('#grid').innerHTML = evs.length ? evs.map(card).join('') : '<div class="empty">No release this week has a prediction market.</div>';
+    document.querySelectorAll('.card').forEach(c => {
+      const tip = c.querySelector('.tip');
+      c.querySelectorAll('g.b').forEach(g => {
+        g.addEventListener('mousemove', ev => { const r = c.getBoundingClientRect(); tip.textContent = g.dataset.tip; tip.style.display = 'block'; tip.style.left = (ev.clientX - r.left + 12) + 'px'; tip.style.top = (ev.clientY - r.top - 28) + 'px'; });
+        g.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+      });
+    });
+  } catch (e) { $('#grid').innerHTML = `<div class="empty err">Could not load the odds: ${esc(e.message)}</div>`; }
+}
+load(); setInterval(load, 5 * 60e3);
+</script>
+</body>
+</html>

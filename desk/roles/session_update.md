@@ -21,7 +21,10 @@ A RELEASE UPDATE (its session line says so) runs about 30 minutes after a rate d
 that release is the news of the day. Read the release section first and answer three questions in the headline and
 the summary, in plain words a listener could repeat:
 - What was priced, and what was delivered? A decision fully priced and delivered is not news on its own: say so, and
-  look for what was (the projections, the statement, the press conference, the vote).
+  look for what was (the projections, the statement, the press conference, the vote). Where the release line carries
+  "Prediction markets (Kalshi) just before", use it as the market's own expectation: a print with 30% odds or more on
+  its side was close to expected even if it missed consensus; under 10% was a real surprise. It measures the surprise,
+  it never gives a direction, and a market marked "thin" carries little weight.
 - How hard did markets take it? Use the "x its usual half hour" figures: 1x is an ordinary half hour, 3x and more is a
   real reaction. Name the markets that moved most and the ones that did not.
 - Does it change the legs of any card? Most of the time it does not, and you say that. The validated lean in the

@@ -157,6 +157,7 @@ export const EXCLUDED_PAGES = {
   'daily-open-fib.html': 'tool: fib tracker',
   'research-board.html': 'research view: rolling kanban of the theories being worked on, their steps, status and outcomes (reads analysis/output/research-board/board.json), not a feed',
   'vol-term-structure.html': 'research view: vol term structure book Phase 1 (vol-term-structure-surface, exploratory; reads analysis/output/vol-term-structure-surface/page_data.json), not a feed',
+  'event-odds.html': 'prediction-market odds per release (GET /api/event-odds, Kalshi): bars of the priced outcomes with consensus and the print marked; context, not a feed of its own',
   'vol-line-live.html': 'live view of the vol line engine (GET /api/vol-line-engine: bars, touches with odds and outcomes, forward scorecard), research forward test, not a feed',
   'vol-line-odds.html': 'research view: vol term structure replay, out-of-sample odds at each forecast-line touch and vol-gap jump (reads analysis/output/vol-term-structure-surface/replay/*.json and tables/c3_grid_review.json), exploratory, not a feed',
   'vol-layer-day.html': 'research view: how the vol layer is used through a trading day (static explainer, no data feed)',
