@@ -33,7 +33,7 @@ import { londonParts } from './dayAheadCore.js';
 
 const ID = 'shockwave', TTL = 10 * 60_000, XL = 6.4, HU = 0.42, DEPTH = 8, ZS = 1.5, BASE = -CAP * HU - 0.05, R0 = 0.55, RF = 4.4, HF = 0.42, SWEEP = 9, MAXL = 48;
 const KEY = 'each line = one past release · gold = the typical path · history, not a forecast: the direction of a release reaction is not predictable from the release alone';
-const S = { rl: null, evday: null, status: 'idle', at: 0, busy: null, paths: new Map(), inflight: new Set(), pstamp: 0, family: null, mkt: null, mode: 'stack', abs: false, sel: null, showP: -1, showAt: 0, spin: null, err: null };
+const S = { rl: null, evday: null, status: 'idle', at: 0, busy: null, paths: new Map(), inflight: new Set(), pstamp: 0, family: null, mkt: null, mode: 'stack', abs: false, sel: null, story: null, showP: -1, showAt: 0, spin: null, err: null };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const xOf = m => m / OFFS[1] * XL;
 const nowMs = api => (Number.isFinite(api?.st?.swNow) ? api.st.swNow : Date.now());       // st.swNow pins the clock (lab fixtures); normally the real time
@@ -183,7 +183,7 @@ function setup(L, H, api) {
     scene, camera, bloom: { strength: 0.7, radius: 0.45, threshold: 0.14 },
     update(t, dt, api2, g) {
       const st = api.st, now = nowMs(api);
-      if (typeof st.sel === 'string' && st.sel.startsWith('sw:')) { handleSel(api, st.sel.slice(3)); st.sel = null; api.blip?.(820, 0.05); }
+      if (typeof st.sel === 'string' && st.sel.startsWith('sw:')) { S.story = null; handleSel(api, st.sel.slice(3)); st.sel = null; api.blip?.(820, 0.05); }
       if (!S.busy && (Date.now() - S.at > TTL || (S.status === 'fail' && Date.now() - S.at > 30_000))) loadRecord(api, true);
       if (S.rl && !S.family) pickDefault(api);
       if (S.rl && S.family) ensurePaths(api);
@@ -199,10 +199,11 @@ function setup(L, H, api) {
       if (O.plane) O.plane.uniforms.k.value = H.calm ? 0.16 : 0.13 + 0.05 * Math.sin(t * 2.2);
       // the sweep across the stack
       if (O.sweepL && O.M) {
-        const ph = H.calm ? 30 : ((t % (SWEEP + 1.5)) / SWEEP) * OFFS[1], m = Math.round(clamp(ph, 0, OFFS[1]) / GRID_STEP) * GRID_STEP, x = xOf(m), gi = (m - OFFS[0]) / GRID_STEP;
+        const story = S.story && S.mode === 'stack' && S.showP >= 0; O.sweepL.visible = !story;      // STORY (Helix): no looping sweep; today's line and the usual path traced once, as the line is spoken
+        const ph = story ? clamp(S.showP * 1.25, 0, 1) * OFFS[1] : H.calm ? 30 : ((t % (SWEEP + 1.5)) / SWEEP) * OFFS[1], m = Math.round(clamp(ph, 0, OFFS[1]) / GRID_STEP) * GRID_STEP, x = xOf(m), gi = (m - OFFS[0]) / GRID_STEP;
         O.sweepM = m; kit.setLine(O.sweepL, [[x, BASE, ZS + 0.5], [x, BASE, -DEPTH - 0.3]]);
         const a = O.sweepP.geometry.attributes.position.array, L2 = O.M.lines;
-        for (let i = 0; i < L2.length; i++) { const y = L2[i].ys[gi]; a[i * 3] = x; a[i * 3 + 1] = Number.isFinite(y) ? y * HU : -999; a[i * 3 + 2] = -L2[i].d * DEPTH; }
+        for (let i = 0; i < L2.length; i++) { const y = L2[i].ys[gi], hide = story && L2[i].r.id !== S.sel; a[i * 3] = x; a[i * 3 + 1] = Number.isFinite(y) && !hide ? y * HU : -999; a[i * 3 + 2] = -L2[i].d * DEPTH; }
         const b = O.M.band.find(q => q.m === m), k = L2.length * 3; a[k] = x; a[k + 1] = b?.med != null ? b.med * HU : -999; a[k + 2] = ZS;
         O.sweepP.geometry.attributes.position.needsUpdate = true;
       }
@@ -263,7 +264,20 @@ function overlay(ctx, g, api, H, camera, O) {
   const P = p => H.toScreen(p, camera), taken = [], fams = familiesOf(S.rl.rows, now), mks = marketsFor(S.family, now), all = S.mode === 'all', unitW = marketUnit(S.mkt);
   const nx = nextToday(S.evday, S.rl, now, fams.map(f => f.f));
   // ── title, next, controls ──
-  const x0 = 16, ty = cp ? 92 : 100;
+  const x0 = 16, ty = cp ? 92 : 100, story = S.story && !all ? S.story : null;
+  if (story) {
+    // STORY (owner 2026-12-10: "I didn't understand what it was"): in Helix the picture explains itself: what the lines are, what today is, and the answer, in words; no explorer buttons
+    const ml = marketLabel(S.mkt), since = M.rel.length ? mon(M.rel[0].t) : '';
+    text(ctx, `AGAINST HISTORY · ${ml} after every ${story.fam} release since ${since}`, W / 2, ty, C.tx, `600 ${cp ? 14 : 18}px ${F}`, fade, 'center');
+    const cap = `each faint line = one past ${story.fam} release (oldest at the back) · white = today · gold = the usual path · height = × a usual move`;
+    ctx.font = `${cp ? 11 : 13}px ${F}`; wrap(ctx, cap, W - 48).forEach((l, i) => text(ctx, l, W / 2, ty + 22 + i * 17, C.tx2, `${cp ? 11 : 13}px ${F}`, fade, 'center'));
+    const nb = story.rank - 1, big = `${story.ratio.toFixed(1)}× a usual move`, rk = story.rank === 1 ? `the biggest of all ${story.n + 1}` : `bigger than ${story.n - nb} of the last ${story.n}`;
+    const by0 = ty + (cp ? 58 : 66); ctx.font = `600 ${cp ? 18 : 24}px ${F}`; const bw = Math.max(ctx.measureText(big).width, 200) + 40;
+    panel(ctx, C, W / 2 - bw / 2, by0 - 4, bw, cp ? 50 : 60, fade, 0.72);
+    text(ctx, big, W / 2, by0 + (cp ? 18 : 22), C.tx, `600 ${cp ? 18 : 24}px ${F}`, fade, 'center');
+    text(ctx, `today's first 30 minutes · ${rk}`, W / 2, by0 + (cp ? 38 : 46), C.gold, `${cp ? 11 : 13}px ${F}`, fade, 'center');
+    taken.push({ x: 0, y: 0, w: W, h: by0 + (cp ? 52 : 62) });
+  } else {
   text(ctx, 'RELEASE SHOCKWAVE', x0, ty, C.blue, `600 ${cp ? 13 : 15}px ${F}`, fade);
   let sub = all ? `${familyLabel(S.family)} · newest release ${M.newest ? day(M.newest.t) : ''} · every market` : `${familyLabel(S.family)} · ${marketLabel(S.mkt)} · ${M.rel.length} releases ${M.rel.length ? `${mon(M.rel[0].t)} – ${mon(M.rel.at(-1).t)}` : ''}`;
   if (M.loading) sub += ` · loading paths ${M.rel.length - M.loading}/${M.rel.length}`;
@@ -283,6 +297,7 @@ function overlay(ctx, g, api, H, camera, O) {
     bx += 10; bx += button(ctx, g, bx, by, 'ALL MARKETS', 'all', all) + 4; if (!all) button(ctx, g, bx, by, S.abs ? 'SIZE |move|' : 'SIGNED', 'size', S.abs);
     if (!all) { by += 27; bx = x0; for (const k of mks.slice(0, 13)) { const w = button(ctx, g, bx, by, marketLabel(k), `mkt:${k}`, k === S.mkt); bx += w + 4; if (bx > W - 420) break; } }
     taken.push({ x: 0, y: 0, w: Math.max(bx, 560), h: by + 30 });
+  }
   }
   // ── readout (right) ──
   const rd = readout(ctx, g, M, now, unitW); if (rd) taken.push(rd);
@@ -304,6 +319,7 @@ function overlay(ctx, g, api, H, camera, O) {
   if (!all) {
     // axis: minutes along the front, unit marks on the release plane, dates along the right
     for (const m of [-30, 0, 30, 60, 120, 180, 240]) { if (cp && (m === 180 || m === -30)) continue; add(P([xOf(m), BASE, ZS + 0.9]), m === 0 ? 'release' : `${m > 0 ? '+' : ''}${m}m`, m === 0 ? C.cy : C.tx2, 30, `11px ${F}`, null, false); }
+    if (story) add(P([xOf(150), BASE, ZS + 1.6]), 'minutes after the release →', C.tx, 35, `600 12px ${F}`, null, false);
     for (const u of [2, -2]) add(P([0, u * HU, ZS + 0.5]), `${u > 0 ? '+' : '−'}2× usual`, C.tx2, 25, `11px ${F}`, null, false);
     for (const tk of M.ticks) add(P([XL + 0.25, BASE, -tk.f * DEPTH]), tk.label, C.tx2, 20, `11px ${F}`, null, false);
     // the typical path, the newest release, the biggest reactions, the selected one
@@ -315,7 +331,7 @@ function overlay(ctx, g, api, H, camera, O) {
       const s = `${extra}${cp ? mon(r.t) : day(r.t)} ${nativeText(m30, unitW, true)}${size != null ? ` · ${xU(size)}` : ''}`;
       add(P([xOf(30), (Number.isFinite(y) ? y : 0) * HU, -rec.d * DEPTH]), s, r.id === S.sel ? C.tx : (m30 ?? 0) >= 0 ? C.up : C.dn, prio, `${r.id === S.sel ? '600 ' : ''}11px ${F}`, `rel:${r.id}`);
     };
-    if (S.sel) { const r = M.rel.find(x => x.id === S.sel); if (r) lab(r, 100, M.newest?.id === S.sel ? 'newest ' : ''); }
+    if (S.sel) { const r = M.rel.find(x => x.id === S.sel); if (r) lab(r, 100, story ? 'TODAY · ' : M.newest?.id === S.sel ? 'newest ' : ''); }
     if (M.newest && M.newest.id !== S.sel) lab(M.newest, 80, 'newest ');      // one label when the selected release is the newest (the special's own)
     M.big.slice(0, cp ? 2 : 3).forEach((b, i) => { if (b.id !== S.sel && b.id !== M.newest?.id) lab(M.rel.find(r => r.id === b.id), 70 - i); });
     if (O.sweepM != null && !H.calm) add(P([xOf(O.sweepM), BASE, -DEPTH - 0.4]), `+${O.sweepM}m`, C.tx, 10, `11px ${F}`, null, false);
@@ -378,7 +394,7 @@ function readout(ctx, g, M, now, unitW) {
 
 const view = glView({ id: ID, label: 'RELEASE SHOCKWAVE', env: { accent: 'blue2', chrome: 'clean', scan: false }, setup,
   onEnter: api => { S.showP = -1; S.spin = api.st.spin; Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); loadRecord(api); },
-  onLeave: api => { S.showP = -1; if (S.spin != null) api.st.spin = S.spin; S.spin = null; } });
+  onLeave: api => { S.showP = -1; S.story = null; if (S.spin != null) api.st.spin = S.spin; S.spin = null; } });
 
 registerJarvisModule({
   id: ID, label: 'RELEASE SHOCKWAVE',
@@ -404,7 +420,7 @@ registerShowScene({
   build: (inp, data) => {
     if (!data) return null; const text = shockwaveScript({ ...data, allowRecent: !!inp?.guide }); if (!text) return null;
     return { title: 'Release shockwave', view: ID, cam: null, text, figure: { value: nativeText(data.typ.med, data.typ.unit), label: `typical 30-min ${marketLabel(data.mkt)} move after ${FAMILY_SHORT[data.family] ?? data.family}` },
-      enter: api => { S.mode = 'stack'; S.abs = false; S.sel = null; S.family = null; setFamily(api, data.family); S.mkt = data.mkt; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      enter: api => { S.mode = 'stack'; S.abs = false; S.sel = null; S.story = null; S.family = null; setFamily(api, data.family); S.mkt = data.mkt; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });
@@ -424,7 +440,7 @@ registerShowScene({
   build: (inp, data) => {
     if (!data) return null; const text = shockTodayScript(data); if (!text) return null; const m = data.rel.M?.[data.mkt]?.m30;
     return { title: 'Release shockwave', view: ID, cam: null, text, figure: { value: nativeText(m, data.typ.unit, true), label: `${marketLabel(data.mkt)} first 30 min` },
-      enter: api => { S.mode = 'all'; S.abs = false; S.sel = null; S.family = null; setFamily(api, data.rel.family); S.mkt = data.mkt; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      enter: api => { S.mode = 'all'; S.abs = false; S.sel = null; S.story = null; S.family = null; setFamily(api, data.rel.family); S.mkt = data.mkt; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });
@@ -443,7 +459,7 @@ registerShowScene({
   build: (inp, data) => {
     if (!data) return null; const text = againstHistoryScript(data.h); if (!text) return null; const L = data.h.lead;
     return { title: 'Against history', view: ID, cam: null, text, figure: { value: `${L.ratio.toFixed(1)}×`, label: `${marketLabel(L.mkt)} vs its usual ${FAMILY_SHORT[data.rel.family] ?? data.rel.family} half hour` },
-      enter: api => { S.mode = 'stack'; S.abs = false; S.family = null; setFamily(api, data.rel.family); S.mkt = L.mkt; S.sel = data.rel.id; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      enter: api => { S.mode = 'stack'; S.abs = false; S.family = null; setFamily(api, data.rel.family); S.mkt = L.mkt; S.sel = data.rel.id; S.story = { fam: familyLabel(data.rel.family), ratio: L.ratio, rank: L.rank, n: L.n }; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });
@@ -453,7 +469,7 @@ registerShowScene({
   build: (inp, data) => {
     if (!data) return null; const text = firstMoversScript(data.g); if (!text) return null; const first = data.g[0];
     return { title: 'Who moved first', view: ID, cam: null, text, figure: { value: first.min <= 1 ? '< 1 min' : `${first.min} min`, label: `first to move: ${first.mkts.slice(0, 2).map(marketLabel).join(', ')}` },
-      enter: api => { S.mode = 'all'; S.abs = false; S.family = null; setFamily(api, data.rel.family); S.sel = null; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      enter: api => { S.mode = 'all'; S.abs = false; S.story = null; S.family = null; setFamily(api, data.rel.family); S.sel = null; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });
