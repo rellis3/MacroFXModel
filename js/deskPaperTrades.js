@@ -16,7 +16,7 @@
  */
 import { cardPlan } from './tradeWatch.js';
 import { unitOf, londonMs, windowFor } from './deskScore.js';
-import { SLOTS, slotMs } from './deskUpdate.js';
+import { orderedSlots } from './deskUpdate.js';
 
 export const PAPER_VERSION = 2;   // 2: no trade when the first target is already behind the entry (2026-11-05)
 export const MIN_AHEAD_U = 0.1;
@@ -39,9 +39,9 @@ export function cardsAsTheDayWent(book, updates, date) {
   for (const [n, c] of Object.entries(book?.instruments ?? {})) {
     const d0 = DIR[c.rating] ?? 0; if (!d0) continue;
     let stopMs = null;
-    for (const slot of Object.keys(SLOTS)) {
-      const up = updates?.slots?.[slot], ch = (up?.changes ?? []).find(x => x.instrument === n);
-      if (ch && (DIR[ch.to] ?? 0) !== d0) { stopMs = Date.parse(up.at ?? '') || slotMs(date, slot); break; }
+    for (const [, up, t] of orderedSlots(updates, date)) {   // fixed and release slots, in time order
+      const ch = (up?.changes ?? []).find(x => x.instrument === n);
+      if (ch && (DIR[ch.to] ?? 0) !== d0) { stopMs = t; break; }
     }
     out[n] = { ...c, stopMs };
   }

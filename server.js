@@ -295,7 +295,7 @@ import { scoreDay as _dsScoreDay, eligible as _dsEligible, windowFor as _dsWindo
 import { reflectionSections as _dsReflectSections, memoryFeed as _dsMemoryFeed, movers as _dsMovers } from './js/deskReflect.js';
 import { scoreRunDay as _ascScoreRunDay, compactDay as _ascCompact, upsertDay as _ascUpsert, scorecard as _ascCard, trackRecordSections as _ascSections, trackRecordText as _ascText } from './js/analystScorecard.js';
 import { validateReflection as _dsValidateReflection, validateNewsletterIssue as _dsValidateIssue, validateSessionUpdate as _duValidate } from './js/deskSchemas.js';
-import { SLOTS as _DU_SLOTS, slotMs as _duSlotMs, marketSince as _duMarketSince, marketText as _duMarketText, liveView as _duLiveView, scoreUpdates as _duScoreUpdates } from './js/deskUpdate.js';
+import { SLOTS as _DU_SLOTS, slotMs as _duSlotMs, isReleaseSlot as _duIsRelease, releaseSlotDue as _duReleaseDue, releaseText as _duReleaseText, pricedAtMeeting as _duPricedAt, isDecision as _duIsDecision, orderedSlots as _duOrdered, marketSince as _duMarketSince, marketText as _duMarketText, liveView as _duLiveView, scoreUpdates as _duScoreUpdates } from './js/deskUpdate.js';
 import { TRACK_VERSION as _SW_VERSION, decisionTimes as _swTimes, replay as _swReplay, summarise as _swSummarise, byInstrument as _swByInst } from './js/deskSwingTrack.js';
 import { sliceFeed as _deskSliceFeed } from './js/deskSlices.js';
 import { paperDay as _dppDay, cardsAsTheDayWent as _dppAsTheDayWent, runningTotal as _dppTotal, dayComplete as _dppComplete, pipOf as _dppPipOf, PAPER_VERSION as _DPP_VERSION, PAPER_LABEL as _DPP_LABEL } from './js/deskPaperTrades.js';
@@ -5875,10 +5875,10 @@ app.post('/api/desk-paper/backfill', async (req, res) => {
 // call (task desk-head) changes only the cards it must. The morning book is never edited (prereg amendment A2); the
 // updates are saved beside it in desk_run_update_<date> and scored on their own after 21:10.
 const _DU_KEY = date => `desk_run_update_${date}`;
-const _DU_FEEDS = ['calendar-ahead', 'events', 'event-day', 'release-calls', 'news-outcome', 'risk-flags', 'liquidity-gate/live', 'credit-stress'];
+const _DU_FEEDS = ['calendar-ahead', 'events', 'event-day', 'release-calls', 'news-outcome', 'risk-flags', 'liquidity-gate/live', 'credit-stress', 'policy-rates', 'cb-expectations'];   // policy rates and pricing as they read now (2026-12-10): after a decision, what the next meeting prices
 let _duJob = null;
 async function _duLoad(date) { try { const raw = await kv.get(_DU_KEY(date)); return raw ? JSON.parse(raw) : { date, slots: {} }; } catch { return { date, slots: {} }; } }
-async function _duRun(slot, date) {
+async function _duRun(slot, date, release = null) {
   const run = await _dsRunFor(date);
   if (!run?.head?.ok) return { ok: false, error: `no desk book for ${date}` };
   const role = _deskLoadRoles().find(r => r.id === 'session_update');
@@ -5887,11 +5887,23 @@ async function _duRun(slot, date) {
   const bars = await _dsBars(Object.keys(book.instruments), date, { entryMs: _dsLondonMs(date, 0), exitMs: now });
   const market = _duMarketSince(book.instruments, bars, date, now);
   const feeds = _dpExpandFeeds().filter(f => _DU_FEEDS.includes(f.id));
+  // the releases since the last update (or the book): print, consensus, size, what the morning priced for a decision, and the first half hour
+  const since = Math.max(Date.parse(run.finishedAt), ...(_duOrdered(updates, date).map(x => x[2]).filter(Number.isFinite)));
+  let relSection = '(no tracked release since the last update)';
+  try {
+    await _rrxLoad(false);
+    const rows = _rrx0.log.filter(r => Number.isFinite(r?.ms) && r.ms > since && r.ms <= now && r.surprise?.actual != null);
+    const pack = rows.some(_duIsDecision) ? await _dpLoad(date) : null, cbx = pack?.skills?.rates_cb?.feeds?.['cb-expectations']?.data ?? null;
+    const pricedBy = Object.fromEntries(rows.filter(_duIsDecision).map(r => [String(r.ccy).toUpperCase(), _duPricedAt(cbx, String(r.ccy).toUpperCase(), date)]).filter(([, v]) => v));
+    if (rows.length) relSection = _duReleaseText(rows, pricedBy);
+  } catch (e) { relSection = `(the release tracker was unavailable: ${e.message})`; }
+  const slotLabel = _DU_SLOTS[slot]?.label ?? release?.label ?? updates.slots?.[slot]?.label ?? 'Release update';
   const fresh = await Promise.all(feeds.map(async f => { const r = await _dpFetchFeed({ ...f, timeoutMs: 30_000 }); return `### ${f.id}\n${r.json ? JSON.stringify(_deskSliceFeed(f.id, r.json)).slice(0, 5000) : `GAP: ${r.error ?? `HTTP ${r.httpStatus}`}`}`; }));
   const d = run.debate ?? {};
   const { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
-    ['Session', `${_DU_SLOTS[slot].label}, ${new Date(now).toISOString()} (the book was written at ${run.finishedAt})`],
+    ['Session', `${slotLabel}, ${new Date(now).toISOString()} (the book was written at ${run.finishedAt})${_duIsRelease(slot) ? '. A RELEASE UPDATE: this slot exists because the release below just printed. Read it first.' : ''}`],
+    ['Releases since the last update (the live release tracker: print against consensus, its size against the series\' own past, what the morning priced, the first 30 minutes against their usual)', relSection],
     ["The morning's global ruling", d.global?.view ? { tone: d.global.view.tone, conviction: d.global.view.conviction, summary: d.global.view.summary, flip: d.global.view.flip } : book.global],
     ["The morning's currency ranking", d.currency?.view ? Object.fromEntries(Object.entries(d.currency.view.currencies ?? {}).map(([k, v]) => [k, v.bias])) : book.currencies],
     ['Every market now (u = the morning p50 distance), with the book as it stands', _duMarketText(market, view)],
@@ -5911,15 +5923,15 @@ async function _duRun(slot, date) {
     catch (e) { console.warn('[desk-update]', e.message); }
   }
   if (!value) return { ok: false, error: 'the update agent did not return a usable update' };
-  updates.slots = { ...(updates.slots ?? {}), [slot]: { at: new Date(now).toISOString(), ...value, model } };
+  updates.slots = { ...(updates.slots ?? {}), [slot]: { at: new Date(now).toISOString(), ...(_duIsRelease(slot) ? { kind: 'release', label: slotLabel, releaseMs: +slot.slice(8) } : {}), ...value, model } };
   await kv.put(_DU_KEY(date), JSON.stringify(updates));
   console.log(`[desk-update] ${date} ${slot}: ${value.changes.length} change(s): ${value.headline}`);
   return { ok: true, update: updates.slots[slot] };
 }
-function _duStart(slot, date) {
+function _duStart(slot, date, release = null) {
   if (_duJob?.status === 'running') return null;
-  const job = _duJob = { status: 'running', slot, date, startedAt: Date.now(), finishedAt: null, error: null };
-  _duRun(slot, date).then(r => { job.status = r.ok ? 'done' : 'error'; job.error = r.ok ? null : r.error; })
+  const job = _duJob = { status: 'running', slot, date, startedAt: Date.now(), finishedAt: null, error: null, ...(release ? { label: release.label } : {}) };
+  _duRun(slot, date, release).then(r => { job.status = r.ok ? 'done' : 'error'; job.error = r.ok ? null : r.error; })
     .catch(e => { job.status = 'error'; job.error = e.message; }).finally(() => { job.finishedAt = Date.now(); });
   return job;
 }
@@ -9743,6 +9755,13 @@ svcInterval('deskUpdate', async () => {
     if (!run?.head?.ok || !(Date.parse(run.finishedAt) < t)) continue;
     _duStart(slot, date); return;
   }
+  // a release slot: ~30 minutes after a rate decision or a top-tier print, at most three a day, each tried once (js/deskUpdate.js releaseSlotDue)
+  try {
+    await _rrxLoad(false);
+    const run = await _dsRunFor(date); if (!run?.head?.ok) return;
+    const due = _duReleaseDue({ log: _rrx0.log, date, now, updates: await _duLoad(date), bookAt: Date.parse(run.finishedAt) });
+    if (due) { console.log(`[desk-update] ${date} ${due.slot}: ${due.label}`); _duStart(due.slot, date, due); }
+  } catch (e) { console.warn('[desk-update] release slot:', e.message); }
 }, 5 * 60_000);
 
 svcInterval('deskScore', async () => {

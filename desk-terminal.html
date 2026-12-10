@@ -1212,7 +1212,7 @@ function ticker() {
   for (const h of D.news.filter(h => (h.read?.tier ?? h.tier) === 1).slice(0, 8)) items.push(`<span data-surface="strip.news"><b>📰 ${new Date(h.ms).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' })}</b> ${esc(h.title)}${impactTxt(h)}</span>`);
   const g = D.run?.head?.book?.global; if (g) items.push(`<span data-surface="strip.regime"><b>MORNING REGIME</b> ${esc(String(g.tone).replace('_', '-').toUpperCase())}</span>`);
   for (const e of upcoming(36).filter(e => /high/i.test(e.impact)).slice(0, 10)) items.push(`<span data-surface="strip.events"><b>${esc(e.country)}</b> ${esc(e.event)} · ${lt(e.ms)}${e.estimate ? ` · est ${esc(e.estimate)}` : ''}</span>`);
-  for (const s of Object.values(D.upd?.slots ?? {})) if (s?.view?.headline) items.push(`<span data-surface="strip.update"><b>UPDATE</b> ${esc(s.view.headline)}</span>`);
+  for (const s of Object.values(D.upd?.slots ?? {}).sort((a, b) => Date.parse(a?.at ?? '') - Date.parse(b?.at ?? ''))) if (s?.view?.headline) items.push(`<span data-surface="strip.update"><b>${s.kind === 'release' && s.label ? esc(s.label.toUpperCase()) : 'UPDATE'}</b> ${esc(s.view.headline)}</span>`);   // a release update names its release (2026-12-10)
   if (D.gpr?.ok) items.push(`<span data-surface="strip.gpr"><b>GEOPOLITICAL RISK</b> ${D.gpr.level} · z ${f(D.gpr.z, 1)} · ${esc(D.gpr.trend)}</span>`);
   const html = items.join('') || '<span>No headlines.</span>';
   $('tk').innerHTML = html + html;   // twice, so the scroll loops

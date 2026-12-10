@@ -47,7 +47,7 @@
     if (live.rating === book.rating && size === book.size) return book;
     var out = {}; for (var k in book) if (has(book, k)) out[k] = book[k];
     out.rating = live.rating; out.size = size;
-    out.update = { slot: live.from, label: SLOT_LABEL[live.from] || (live.from + ' update'), at: (slots && slots[live.from] && slots[live.from].at) || null, was: book.rating, wasSize: book.size == null ? null : book.size, why: live.why || '' };
+    out.update = { slot: live.from, label: SLOT_LABEL[live.from] || (slots && slots[live.from] && slots[live.from].label ? slots[live.from].label.replace(/^After /, 'update after ') : 'release update'), at: (slots && slots[live.from] && slots[live.from].at) || null, was: book.rating, wasSize: book.size == null ? null : book.size, why: live.why || '' };
     return out;
   }
   /** Every card as it stands now: { INST: currentCard }. */

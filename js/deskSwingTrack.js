@@ -18,7 +18,7 @@
  * Pure: no fetch, no clock. Tested in js/deskSwingTrack.test.mjs.
  */
 import { cardDir, londonMs, unitOf } from './deskScore.js';
-import { SLOTS } from './deskUpdate.js';
+import { orderedSlots } from './deskUpdate.js';
 
 export const TRACK_VERSION = 'desk-swing-track-v1';
 const DAY = 864e5, H = 36e5;
@@ -49,9 +49,8 @@ export function callsAt(books, updates, ms) {
   if (!book) return null;
   const cards = {}, from = {};
   for (const [n, c] of Object.entries(book.instruments ?? {})) { cards[n] = c.rating; from[n] = 'book'; }
-  const slots = updates?.[book.date]?.slots ?? {};
-  for (const slot of Object.keys(SLOTS)) {
-    const s = slots[slot], at = Date.parse(s?.at ?? '');
+  for (const [slot, s] of orderedSlots(updates?.[book.date], book.date)) {   // fixed and release slots, in time order
+    const at = Date.parse(s?.at ?? '');
     if (!s || !(at < ms) || !(at > Date.parse(book.finishedAt))) continue;   // an update to an earlier copy of a re-run book does not apply
     for (const ch of s.changes ?? []) if (ch.instrument in cards) { cards[ch.instrument] = ch.to; from[ch.instrument] = slot; }
   }
