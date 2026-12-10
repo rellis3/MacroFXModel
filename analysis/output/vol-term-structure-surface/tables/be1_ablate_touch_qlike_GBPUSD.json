@@ -1,0 +1,115 @@
+{
+ "instrument": "GBPUSD",
+ "mode": "touch",
+ "lines": "qlike",
+ "pieces": {
+  "rv30": {
+   "n": 21569,
+   "lift_pct": 0.63,
+   "ci": [
+    0.38,
+    0.91
+   ],
+   "halves": [
+    0.22,
+    1.06
+   ],
+   "pass": true
+  },
+  "rv120": {
+   "n": 21569,
+   "lift_pct": 0.05,
+   "ci": [
+    -0.09,
+    0.21
+   ],
+   "halves": [
+    0.08,
+    0.02
+   ],
+   "pass": false
+  },
+  "rvday": {
+   "n": 21569,
+   "lift_pct": 2.04,
+   "ci": [
+    1.45,
+    2.66
+   ],
+   "halves": [
+    2.28,
+    1.78
+   ],
+   "pass": true
+  },
+  "rv30_120": {
+   "n": 21569,
+   "lift_pct": 0.1,
+   "ci": [
+    -0.05,
+    0.28
+   ],
+   "halves": [
+    0.05,
+    0.16
+   ],
+   "pass": false
+  },
+  "rel": {
+   "n": 21569,
+   "lift_pct": 3.93,
+   "ci": [
+    2.86,
+    5.06
+   ],
+   "halves": [
+    3.94,
+    3.92
+   ],
+   "pass": true
+  },
+  "clock": {
+   "n": 21569,
+   "lift_pct": 0.55,
+   "ci": [
+    0.16,
+    0.91
+   ],
+   "halves": [
+    0.33,
+    0.78
+   ],
+   "pass": true
+  }
+ },
+ "calendar_full_over_major_to_2026_07_02": {
+  "n": 20276,
+  "lift_pct": -2.44,
+  "ci": [
+   -3.48,
+   -1.39
+  ],
+  "halves": [
+   -2.56,
+   -2.3
+  ],
+  "pass": false
+ },
+ "rows": 27265,
+ "from": "2019-01-21",
+ "to": "2026-12-01",
+ "share_yes": 32.2,
+ "strong_over_old_control": {
+  "n": 21569,
+  "lift_pct": 25.78,
+  "ci": [
+   23.73,
+   27.84
+  ],
+  "halves": [
+   26.74,
+   24.73
+  ],
+  "pass": true
+ }
+}

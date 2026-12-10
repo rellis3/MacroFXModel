@@ -1,0 +1,115 @@
+{
+ "instrument": "GOLD",
+ "mode": "touch",
+ "lines": "cog",
+ "pieces": {
+  "rv30": {
+   "n": 13794,
+   "lift_pct": 0.39,
+   "ci": [
+    0.13,
+    0.65
+   ],
+   "halves": [
+    0.43,
+    0.35
+   ],
+   "pass": true
+  },
+  "rv120": {
+   "n": 13794,
+   "lift_pct": -0.18,
+   "ci": [
+    -0.3,
+    -0.06
+   ],
+   "halves": [
+    -0.19,
+    -0.16
+   ],
+   "pass": false
+  },
+  "rvday": {
+   "n": 13794,
+   "lift_pct": 2.06,
+   "ci": [
+    1.4,
+    2.77
+   ],
+   "halves": [
+    1.38,
+    2.71
+   ],
+   "pass": true
+  },
+  "rv30_120": {
+   "n": 13794,
+   "lift_pct": -0.02,
+   "ci": [
+    -0.13,
+    0.1
+   ],
+   "halves": [
+    -0.04,
+    0.0
+   ],
+   "pass": false
+  },
+  "rel": {
+   "n": 13794,
+   "lift_pct": 1.73,
+   "ci": [
+    0.54,
+    2.95
+   ],
+   "halves": [
+    1.76,
+    1.71
+   ],
+   "pass": true
+  },
+  "clock": {
+   "n": 13794,
+   "lift_pct": 0.01,
+   "ci": [
+    -0.41,
+    0.46
+   ],
+   "halves": [
+    0.05,
+    -0.03
+   ],
+   "pass": false
+  }
+ },
+ "calendar_full_over_major_to_2026_07_02": {
+  "n": 12891,
+  "lift_pct": -1.85,
+  "ci": [
+   -3.05,
+   -0.68
+  ],
+  "halves": [
+   -0.89,
+   -2.93
+  ],
+  "pass": false
+ },
+ "rows": 19469,
+ "from": "2018-03-21",
+ "to": "2026-12-01",
+ "share_yes": 34.7,
+ "strong_over_old_control": {
+  "n": 13794,
+  "lift_pct": 24.8,
+  "ci": [
+   22.3,
+   27.45
+  ],
+  "halves": [
+   21.63,
+   27.59
+  ],
+  "pass": true
+ }
+}

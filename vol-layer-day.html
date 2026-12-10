@@ -59,6 +59,10 @@
 <div class="wrap">
   <div class="lead">How the vol layer is meant to be used through a day. It does not say <b>which way</b> price will go. It says <b>when</b> moves are due, <b>how big</b> they should be, and whether a line is more likely to <b>break with a real move or hold</b>. Direction comes from another layer, or from a position that does not need it.</div>
 
+  <div class="card" style="border-left:4px solid #b45309">
+    <h2>Update 10 Dec 2026: what really sizes the day</h2>
+    <div class="p">The stress test (book &sect;38&ndash;39) found that most of what the vol layer knows about <b>how big</b> the next move is comes from plain recent vol: how busy the last 30 minutes and the day so far have been, plus US major releases and the clock. C.OG's short-vs-long gap adds a small, steady extra on 2-hour vol expansion; his speed and second derivative add little or nothing once recent vol is known, and nothing says <b>which way</b>. So read the windows below as "recent vol + clock + releases first, the gap second". The base engine built from this beats the old odds by 23&ndash;29% at line touches and is frozen for a forward check from 1 Dec 2026.</div>
+  </div>
   <div class="card">
     <h2>Expected vol through the day: where to pay attention</h2>
     <svg class="chart" id="curve" viewBox="0 0 1000 210" width="100%" role="img" aria-label="Expected volatility by time of day, with London open, data release and New York open windows highlighted"></svg>

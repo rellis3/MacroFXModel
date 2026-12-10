@@ -15,17 +15,42 @@ Inputs at decision minute m use minutes < m only (the touch bar itself is not re
 import numpy as np
 import pandas as pd
 
+from pathlib import Path
+
 import b1_resolution as B1
 import c1_calibration as C1
-from common import CAL_END, NMIN
+from common import CAL_END, INSTRUMENTS, NMIN, load_events
 
 WINDOWS = (30, 120)
+# rel="major" (base engine, 2026-12-10): major releases only (fomc, nfp, us_cpi, cb_local, us_major, local_major), from the
+# old calendar to CAL_END and from the Nasdaq continuation after it (feeds/events_extended.parquet, book section 34: it found
+# 97-100% of the old major minutes, 63-70% of the moderate ones). One definition on both sides of the join, so rows run to
+# the data end. US majors only (fomc, nfp, us_cpi, us_major): the Nasdaq rows carry no currency and their local classes
+# hold other countries too (EURUSD's local count jumped from 18 to ~42 a month at the join), so local releases would change
+# meaning at the join. US majors keep one count (NQ 15 / 15 a month either side).
+MAJ = ("fomc", "nfp", "us_cpi", "us_major")
+EXT = Path(__file__).resolve().parents[2] / "analysis" / "output" / "vol-term-structure-surface" / "feeds" / "events_extended.parquet"
+
+
+def major_releases(name, dates):
+    ccy = INSTRUMENTS[name][1]
+    old = load_events(ccy)
+    cut = (CAL_END + pd.Timedelta(days=1)).tz_localize("UTC")
+    old = old[old["cls"].isin(MAJ) & (old["t"] < cut)]
+    e = pd.read_parquet(EXT)
+    e = e[(e["src"] == "nasdaq") & (e["t"] >= cut) & e["cls"].isin(MAJ)]
+    ev = pd.concat([old[["t", "cls"]], e[["t", "cls"]]])
+    t = ev["t"].dt.tz_convert("Europe/London")
+    d = pd.DataFrame({"date": t.dt.tz_localize(None).dt.normalize(), "m": t.dt.hour * 60 + t.dt.minute})
+    g = d.groupby("date")["m"].apply(lambda x: np.array(sorted(x)))
+    last = pd.Timestamp(e["t"].max().tz_convert("Europe/London").date()) if len(e) else CAL_END
+    return [g.get(x, np.array([], int)) for x in dates], last
 HALF = np.datetime64("2023-10-01")
 RNG = np.random.default_rng(20261209)
 
 
 class Strong:
-    def __init__(self, name, X, sig, tod_from=120, tod_to=1200):
+    def __init__(self, name, X, sig, tod_from=120, tod_to=1200, rel="full"):
         S = len(X["dates"])
         r2 = np.nan_to_num(X["r"]) ** 2
         day = r2.sum(1)
@@ -37,7 +62,10 @@ class Strong:
         self.profok = np.isfinite(prof).all(1)
         self.sig2 = sig ** 2
         self.dates = X["dates"]
-        self.rel = B1.releases(name, X["dates"])
+        if rel == "major":
+            self.rel, self.rel_end = major_releases(name, X["dates"])
+        else:
+            self.rel, self.rel_end = B1.releases(name, X["dates"]), CAL_END
         self.tod = list(range(tod_from // 15 + 1, tod_to // 15 + 1))
         self.cols = [f"rv{w}" for w in WINDOWS] + ["rvday", "rv30_120", "rel_b30", "rel_a60"] + [f"q15_{k}" for k in self.tod]
 
@@ -60,7 +88,7 @@ class Strong:
         with np.errstate(all="ignore"):
             D["rv30_120"] = np.log((rv30 * 4 + 1e-12) / (rv120 + 1e-12))
         rb, ra = np.zeros(len(s)), np.zeros(len(s))
-        known = np.asarray(self.dates[s] <= CAL_END)
+        known = np.asarray(self.dates[s] <= self.rel_end)
         for i, (ss, mm) in enumerate(zip(s, m)):
             rm = self.rel[ss]
             if len(rm):

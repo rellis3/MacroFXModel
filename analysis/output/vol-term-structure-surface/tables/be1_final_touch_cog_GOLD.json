@@ -1,0 +1,208 @@
+{
+ "instrument": "GOLD",
+ "mode": "touch",
+ "lines": "cog",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 18222,
+ "from": "2018-09-24",
+ "to": "2026-12-01",
+ "share_yes": 34.8,
+ "gap_over_slim": {
+  "n": 13794,
+  "lift_pct": 0.24,
+  "ci": [
+   -0.04,
+   0.53
+  ],
+  "halves": [
+   0.38,
+   0.1
+  ],
+  "pass": false
+ },
+ "gap_over_slim_after_join": {
+  "n": 903,
+  "lift_pct": 0.2,
+  "ci": [
+   -0.39,
+   0.76
+  ],
+  "halves": [
+   null,
+   0.2
+  ],
+  "pass": false
+ },
+ "final_over_old_control": {
+  "n": 13794,
+  "lift_pct": 24.85,
+  "ci": [
+   22.47,
+   27.5
+  ],
+  "halves": [
+   21.64,
+   27.68
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 903,
+  "lift_pct": 10.31,
+  "ci": [
+   -7.28,
+   22.94
+  ],
+  "halves": [
+   null,
+   10.31
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    2.5,
+    4.0,
+    1380
+   ],
+   [
+    5.9,
+    5.7,
+    1379
+   ],
+   [
+    9.6,
+    9.5,
+    1379
+   ],
+   [
+    14.2,
+    12.5,
+    1380
+   ],
+   [
+    20.3,
+    20.2,
+    1379
+   ],
+   [
+    28.2,
+    24.0,
+    1379
+   ],
+   [
+    39.4,
+    35.1,
+    1380
+   ],
+   [
+    55.2,
+    52.1,
+    1379
+   ],
+   [
+    73.8,
+    72.4,
+    1379
+   ],
+   [
+    93.6,
+    92.8,
+    1380
+   ]
+  ],
+  "mean_abs_gap_pp": 1.74
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    3.4,
+    6.6,
+    91
+   ],
+   [
+    6.4,
+    12.2,
+    90
+   ],
+   [
+    10.0,
+    11.1,
+    90
+   ],
+   [
+    15.9,
+    17.8,
+    90
+   ],
+   [
+    23.6,
+    20.0,
+    90
+   ],
+   [
+    32.5,
+    23.1,
+    91
+   ],
+   [
+    45.1,
+    30.0,
+    90
+   ],
+   [
+    58.1,
+    58.9,
+    90
+   ],
+   [
+    74.0,
+    70.0,
+    90
+   ],
+   [
+    94.6,
+    82.4,
+    91
+   ]
+  ],
+  "mean_abs_gap_pp": 5.72
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_cog_GOLD.json"
+}

@@ -1,0 +1,209 @@
+{
+ "instrument": "GBPUSD",
+ "mode": "touch",
+ "lines": "qlike",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 27265,
+ "from": "2019-01-21",
+ "to": "2026-12-01",
+ "share_yes": 32.2,
+ "gap_over_slim": {
+  "n": 21569,
+  "lift_pct": 0.48,
+  "ci": [
+   0.17,
+   0.79
+  ],
+  "halves": [
+   0.33,
+   0.63
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1293,
+  "lift_pct": -0.05,
+  "ci": [
+   -1.17,
+   1.08
+  ],
+  "halves": [
+   null,
+   -0.05
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 21569,
+  "lift_pct": 25.36,
+  "ci": [
+   23.33,
+   27.32
+  ],
+  "halves": [
+   26.51,
+   24.11
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1293,
+  "lift_pct": 19.1,
+  "ci": [
+   8.09,
+   29.38
+  ],
+  "halves": [
+   null,
+   19.1
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    2.9,
+    3.0,
+    2157
+   ],
+   [
+    6.4,
+    6.5,
+    2157
+   ],
+   [
+    10.1,
+    8.3,
+    2157
+   ],
+   [
+    14.5,
+    11.7,
+    2157
+   ],
+   [
+    20.3,
+    18.2,
+    2156
+   ],
+   [
+    27.6,
+    27.2,
+    2157
+   ],
+   [
+    37.6,
+    35.8,
+    2157
+   ],
+   [
+    51.8,
+    51.5,
+    2157
+   ],
+   [
+    70.9,
+    71.8,
+    2157
+   ],
+   [
+    93.1,
+    90.0,
+    2157
+   ]
+  ],
+  "mean_abs_gap_pp": 1.34
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.6,
+    5.4,
+    130
+   ],
+   [
+    5.2,
+    5.4,
+    129
+   ],
+   [
+    7.8,
+    3.9,
+    129
+   ],
+   [
+    11.2,
+    10.1,
+    129
+   ],
+   [
+    16.6,
+    14.7,
+    129
+   ],
+   [
+    23.4,
+    26.2,
+    130
+   ],
+   [
+    32.6,
+    28.7,
+    129
+   ],
+   [
+    47.0,
+    41.1,
+    129
+   ],
+   [
+    69.1,
+    63.6,
+    129
+   ],
+   [
+    94.7,
+    81.5,
+    130
+   ]
+  ],
+  "mean_abs_gap_pp": 4.12
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_qlike_GBPUSD.json"
+}

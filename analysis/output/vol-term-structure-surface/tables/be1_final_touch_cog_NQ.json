@@ -1,0 +1,209 @@
+{
+ "instrument": "NQ",
+ "mode": "touch",
+ "lines": "cog",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 22854,
+ "from": "2018-09-24",
+ "to": "2026-12-01",
+ "share_yes": 37.1,
+ "gap_over_slim": {
+  "n": 17317,
+  "lift_pct": 0.71,
+  "ci": [
+   0.14,
+   1.24
+  ],
+  "halves": [
+   1.11,
+   0.36
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1137,
+  "lift_pct": 0.06,
+  "ci": [
+   -1.0,
+   1.16
+  ],
+  "halves": [
+   null,
+   0.06
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 17317,
+  "lift_pct": 28.44,
+  "ci": [
+   26.16,
+   30.78
+  ],
+  "halves": [
+   29.4,
+   27.58
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1137,
+  "lift_pct": 21.76,
+  "ci": [
+   14.67,
+   28.82
+  ],
+  "halves": [
+   null,
+   21.76
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    1.3,
+    2.3,
+    1732
+   ],
+   [
+    4.3,
+    5.3,
+    1732
+   ],
+   [
+    8.7,
+    8.3,
+    1731
+   ],
+   [
+    15.0,
+    12.5,
+    1732
+   ],
+   [
+    23.5,
+    20.9,
+    1731
+   ],
+   [
+    34.1,
+    29.8,
+    1732
+   ],
+   [
+    47.7,
+    43.9,
+    1732
+   ],
+   [
+    64.3,
+    65.0,
+    1731
+   ],
+   [
+    81.8,
+    80.2,
+    1732
+   ],
+   [
+    96.0,
+    93.8,
+    1732
+   ]
+  ],
+  "mean_abs_gap_pp": 2.01
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.1,
+    2.6,
+    114
+   ],
+   [
+    6.0,
+    7.9,
+    114
+   ],
+   [
+    11.0,
+    13.3,
+    113
+   ],
+   [
+    17.4,
+    14.0,
+    114
+   ],
+   [
+    25.2,
+    25.7,
+    113
+   ],
+   [
+    32.4,
+    20.2,
+    114
+   ],
+   [
+    42.4,
+    33.3,
+    114
+   ],
+   [
+    55.4,
+    61.1,
+    113
+   ],
+   [
+    70.4,
+    66.7,
+    114
+   ],
+   [
+    89.1,
+    85.1,
+    114
+   ]
+  ],
+  "mean_abs_gap_pp": 4.33
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_cog_NQ.json"
+}

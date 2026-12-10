@@ -2840,6 +2840,39 @@
    "verdict": "most of the vol layer = plain recent vol (strong control +22-28% big move, +12-16% expansion); gaps the one C.OG add (+0.3-1.0%); curvature 0; P2b burst = recent vol; his lines no better; direction no"
   },
   {
+   "id": "vts-base-engine",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Base vol engine (BE1): calendar fix, ablation, gap check, calibration, freeze, forward scorer",
+   "theory": "Owner 2026-12-10: get the base analysis sorted, then the options structure",
+   "why": "Section 38 showed recent vol carries most of the size signal; the live engine should keep the fewest inputs and be checked forward",
+   "objective": "One slim, calibrated, frozen size engine per market and row set",
+   "steps": [
+    "US-majors calendar across the July join",
+    "drop each control piece",
+    "gap on top of slim, >=3 of 4 rule",
+    "calibration by tenth, halves, after the join",
+    "freeze + be1_forward.py"
+   ],
+   "outcome": "Book section 39.",
+   "next": "Forward data chain as a scheduled task; then the options / bracket brief (vol event vs implied; break vs fade incl. stop-and-reverse and peak fade)",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+    "scripts/vol-term-structure/be1_base_engine.py",
+    "scripts/vol-term-structure/be1_forward.py"
+   ],
+   "from": [
+    "vts-fix-strongctrl"
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Owner go; run; section 39."
+    ]
+   ],
+   "verdict": "BE1 base engine: forecast + range so far + rv 30m + rv day + US majors + clock (+ gap at checkpoints only); +23-29% at touches, +14-17% at checkpoints; calibrated (0.8-2 pp), a little too sure after July (3-6 pp); frozen 2026-12-01"
+  },
+  {
    "id": "vts-vol-event-vs-implied",
    "programme": "Vol term structure",
    "column": "idea",

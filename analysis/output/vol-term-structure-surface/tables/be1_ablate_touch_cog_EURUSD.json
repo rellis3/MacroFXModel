@@ -1,0 +1,115 @@
+{
+ "instrument": "EURUSD",
+ "mode": "touch",
+ "lines": "cog",
+ "pieces": {
+  "rv30": {
+   "n": 18656,
+   "lift_pct": 0.39,
+   "ci": [
+    0.14,
+    0.67
+   ],
+   "halves": [
+    0.3,
+    0.49
+   ],
+   "pass": true
+  },
+  "rv120": {
+   "n": 18656,
+   "lift_pct": -0.08,
+   "ci": [
+    -0.2,
+    0.02
+   ],
+   "halves": [
+    -0.03,
+    -0.15
+   ],
+   "pass": false
+  },
+  "rvday": {
+   "n": 18656,
+   "lift_pct": 1.08,
+   "ci": [
+    0.55,
+    1.6
+   ],
+   "halves": [
+    0.88,
+    1.3
+   ],
+   "pass": true
+  },
+  "rv30_120": {
+   "n": 18656,
+   "lift_pct": -0.05,
+   "ci": [
+    -0.19,
+    0.08
+   ],
+   "halves": [
+    -0.02,
+    -0.08
+   ],
+   "pass": false
+  },
+  "rel": {
+   "n": 18656,
+   "lift_pct": 3.43,
+   "ci": [
+    2.32,
+    4.65
+   ],
+   "halves": [
+    3.48,
+    3.37
+   ],
+   "pass": true
+  },
+  "clock": {
+   "n": 18656,
+   "lift_pct": -0.07,
+   "ci": [
+    -0.49,
+    0.32
+   ],
+   "halves": [
+    -0.25,
+    0.12
+   ],
+   "pass": false
+  }
+ },
+ "calendar_full_over_major_to_2026_07_02": {
+  "n": 17478,
+  "lift_pct": -2.95,
+  "ci": [
+   -4.02,
+   -1.93
+  ],
+  "halves": [
+   -2.37,
+   -3.68
+  ],
+  "pass": false
+ },
+ "rows": 26527,
+ "from": "2018-03-21",
+ "to": "2026-12-01",
+ "share_yes": 33.7,
+ "strong_over_old_control": {
+  "n": 18656,
+  "lift_pct": 24.92,
+  "ci": [
+   22.76,
+   26.98
+  ],
+  "halves": [
+   24.3,
+   25.58
+  ],
+  "pass": true
+ }
+}

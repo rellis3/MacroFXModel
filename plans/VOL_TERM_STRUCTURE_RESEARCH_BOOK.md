@@ -2959,3 +2959,56 @@ leaving part), and curvature there added only +0.0 to +0.7 pp at the top decile 
 the gap as the one C.OG add-on. For "vol event coming → straddle / bracket" the question is now sharper: options already
 price recent vol, so the gap's small add is what would have to beat implied vol. Next (owner briefs): vol event vs implied
 (daily, NQ / GOLD), and break-vs-fade payoff shapes at the lines by vol state, after costs.
+
+## 39. The base vol engine (BE1): slim, calibrated, frozen, forward-scored (2026-12-10)
+
+Owner go 2026-12-10 ("get the base analysis sorted, then the options structure"). `be1_base_engine.py` (ablate / final),
+`be1_forward.py`, releases via `strong_ctrl.py` rel="major". Tables `be1_ablate_*.json`, `be1_final_*.json`; frozen engines
+`engine/be1_<cp|touch_qlike|touch_cog>_<I>.json` (engine + frozen old control as its forward benchmark).
+
+**1. Calendar.** The Nasdaq continuation finds 97-100% of the old major release minutes but only 63-70% of the moderate ones,
+and its local classes include other countries (EURUSD's local count jumps 18 -> ~42 a month at the join). The engine uses
+**US majors only** (FOMC, NFP, CPI, other US Major) on both sides of the join: 11-17 a month throughout. On the months the old
+calendar covers, the full calendar (major + moderate, all currencies) scores **worse** than US majors only (-1.3 to -3.0%, all
+11 row sets). Rows now run to 2026-12-01.
+
+**2. What the control needs** (lift of the full strong control over it without each piece; * = 95% range clear of 0 and
+both halves > 0):
+
+| piece | line touches (7 sets) | 30-min checkpoints (4) | kept |
+|---|---|---|---|
+| realised vol last 30 min | 7 of 7* (+0.4 to +0.6) | 2 of 4* | yes |
+| realised vol last 2 h | 0 (one negative) | 0 | no |
+| realised vol day so far | 7 of 7* (+1.1 to +2.1) | 4 of 4* (+1.0 to +1.6) | yes |
+| 30 min vs 2 h | 0 | 0 | no |
+| US major release before / after | 7 of 7* (+1.5 to +3.9) | 4 of 4* (+1.9 to +3.7) | yes |
+| 15-min clock (vs hour) | 1 of 7 | 4 of 4* (+0.1 to +0.2) | checkpoints only |
+
+**3. C.OG's gap on top of the slim control** (rule: in the engine only if it passes on >= 3 of 4 markets):
+checkpoints (2-h vol expansion) **4 of 4** (+0.27 to +0.75%) -> **in**; line touches (next-hour big move) 2 of 4 on ours
+(GBPUSD, NQ; gold and EURUSD just short) and 2 of 3 on his -> **out**. After the July join the gap is positive on 6 of 11
+but clears 0 on none (5 months, too few rows to tell).
+
+**4. The engines** (out of sample, over the old control):
+
+| | line touches, ours (his) | checkpoints |
+|---|---|---|
+| GOLD | +23.6 (+24.9) | +14.0 |
+| EURUSD | +25.8 (+25.0) | +14.3 |
+| NQ | +28.5 (+28.4) | +17.4 |
+| GBPUSD | +25.4 | +15.6 |
+| after the July join (5 months) | +17 to +23 (gold his lines +10, range crosses 0) | +7 to +12 (gold +6.7, crosses 0) |
+
+All pass in both halves. **Calibration** (forecast vs what happened, by tenth): mean gap 0.8-2.0 pp over the whole test;
+3.4-5.7 pp on the months after July, where the top tenth over-forecasts (says 90-95%, happens 83-90%) and the bottom tenth
+under-forecasts: a little too sure at the extremes on new data. Watch it forward; no recalibration until the forward tally
+has 500 rows a market.
+
+**5. Frozen and forward.** Each engine is fitted on every row to 2026-12-01 and saved with the old control fitted the same
+way. `be1_forward.py` scores both on sessions after that date (F1 item 5); it needs the forward data chain in the F1 header
+(OANDA refetch, cache, forecast history, QLIKE lines, a1/a2/a3), which is still run by hand: not yet a scheduled task.
+
+**What it says.** The base "how big is the next move" engine is: forecast + range so far + realised vol over the last 30 min
+and the day so far + US major releases + clock; C.OG's short-vs-long gap goes in for the 2-hour checkpoint engine only. It
+beats the old control by 23-29% at line touches and 14-17% at checkpoints, is well calibrated in the test period and a little
+too sure on the newest months. The same engine works on his lines and ours. This is the base the options / bracket work sits on.

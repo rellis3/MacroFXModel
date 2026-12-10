@@ -16,6 +16,9 @@ nothing is refitted on new days).
      Pass: lift > 0 on the forward Proj touches of both, once each has >= 300. Needs the U1 chain rerun on new data
      (a1_surface, a2_seasonal --run 3, a3_state_vars, VTS_LINES=qlike u1_levels.py).
 
+  5  (added 2026-12-10, book section 39) the frozen base engines (be1_base_engine.py final): scored by be1_forward.py on the
+     same refreshed data (engine vs frozen old control, calibration by fifth); read once >= 500 forward rows per market.
+
 Bring the data up to the last complete session first (all read-only on outside sources):
     railway run python scripts/fetch_m1_forward.py --refetch      (main repo; OANDA, free)
     python scripts/extend_m1_cache.py                             (main repo)

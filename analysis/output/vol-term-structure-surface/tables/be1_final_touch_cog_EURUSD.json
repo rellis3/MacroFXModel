@@ -1,0 +1,209 @@
+{
+ "instrument": "EURUSD",
+ "mode": "touch",
+ "lines": "cog",
+ "keep": [
+  "rv30",
+  "rvday",
+  "rel"
+ ],
+ "slim_control": [
+  "lsig",
+  "rng",
+  "side_f",
+  "is_open",
+  "is_proj",
+  "is75",
+  "is90",
+  "rv30",
+  "rvday",
+  "rel_b30",
+  "rel_a60",
+  "hr_3",
+  "hr_4",
+  "hr_5",
+  "hr_6",
+  "hr_7",
+  "hr_8",
+  "hr_9",
+  "hr_10",
+  "hr_11",
+  "hr_12",
+  "hr_13",
+  "hr_14",
+  "hr_15",
+  "hr_16",
+  "hr_17",
+  "hr_18",
+  "hr_19"
+ ],
+ "rows": 24905,
+ "from": "2018-09-21",
+ "to": "2026-12-01",
+ "share_yes": 33.4,
+ "gap_over_slim": {
+  "n": 18656,
+  "lift_pct": 0.36,
+  "ci": [
+   0.01,
+   0.7
+  ],
+  "halves": [
+   0.43,
+   0.29
+  ],
+  "pass": true
+ },
+ "gap_over_slim_after_join": {
+  "n": 1178,
+  "lift_pct": 0.57,
+  "ci": [
+   -0.64,
+   1.56
+  ],
+  "halves": [
+   null,
+   0.57
+  ],
+  "pass": false
+ },
+ "gap_rule": "out: cross-market rule (BE1_GAP=off)",
+ "final_over_old_control": {
+  "n": 18656,
+  "lift_pct": 25.0,
+  "ci": [
+   22.82,
+   27.02
+  ],
+  "halves": [
+   24.48,
+   25.56
+  ],
+  "pass": true
+ },
+ "final_over_old_after_join": {
+  "n": 1178,
+  "lift_pct": 17.43,
+  "ci": [
+   6.43,
+   28.15
+  ],
+  "halves": [
+   null,
+   17.43
+  ],
+  "pass": false
+ },
+ "calibration_oos": {
+  "deciles_forecast_happened_n": [
+   [
+    2.9,
+    3.4,
+    1866
+   ],
+   [
+    6.4,
+    6.2,
+    1865
+   ],
+   [
+    10.1,
+    10.3,
+    1866
+   ],
+   [
+    14.6,
+    12.7,
+    1865
+   ],
+   [
+    20.3,
+    17.7,
+    1866
+   ],
+   [
+    27.2,
+    26.5,
+    1865
+   ],
+   [
+    36.5,
+    35.1,
+    1866
+   ],
+   [
+    50.1,
+    48.6,
+    1865
+   ],
+   [
+    70.5,
+    70.4,
+    1866
+   ],
+   [
+    94.0,
+    92.7,
+    1866
+   ]
+  ],
+  "mean_abs_gap_pp": 1.04
+ },
+ "calibration_oos_after_join": {
+  "deciles_forecast_happened_n": [
+   [
+    2.0,
+    5.9,
+    118
+   ],
+   [
+    4.5,
+    8.5,
+    118
+   ],
+   [
+    7.5,
+    5.9,
+    118
+   ],
+   [
+    11.1,
+    13.7,
+    117
+   ],
+   [
+    16.3,
+    19.5,
+    118
+   ],
+   [
+    22.9,
+    22.9,
+    118
+   ],
+   [
+    32.6,
+    32.5,
+    117
+   ],
+   [
+    48.6,
+    50.0,
+    118
+   ],
+   [
+    71.1,
+    61.0,
+    118
+   ],
+   [
+    94.1,
+    80.5,
+    118
+   ]
+  ],
+  "mean_abs_gap_pp": 4.05
+ },
+ "gap_in_engine": false,
+ "engine_file": "engine/be1_touch_cog_EURUSD.json"
+}
