@@ -26,7 +26,8 @@ import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
 import { glView } from './jarvisGL.js';
 import { familiesOf, releasesOf, unitFor, resample, bandStats, typical30, biggest, depthOf, dateTicks, fanOf, areaScale, nextToday, placeLabels, nativeText, shockwaveScript,
-  MARKETS, FAMILY_MARKET, FAMILY_SHORT, familyLabel, marketLabel, marketUnit, CAP, OFFS, GRID_STEP, fin, shockTodayScript, typicalInRegime } from './shockwaveCore.js';
+  MARKETS, FAMILY_MARKET, FAMILY_SHORT, familyLabel, marketLabel, marketUnit, CAP, OFFS, GRID_STEP, fin, shockTodayScript, typicalInRegime,
+  releaseAt, againstHistory, againstHistoryScript, firstMovers, firstMoversScript } from './shockwaveCore.js';
 import { isEvening } from './eveningCore.js';
 import { londonParts } from './dayAheadCore.js';
 
@@ -424,6 +425,34 @@ registerShowScene({
     if (!data) return null; const text = shockTodayScript(data); if (!text) return null; const m = data.rel.M?.[data.mkt]?.m30;
     return { title: 'Release shockwave', view: ID, cam: null, text, figure: { value: nativeText(m, data.typ.unit, true), label: `${marketLabel(data.mkt)} first 30 min` },
       enter: api => { S.mode = 'all'; S.abs = false; S.sel = null; S.family = null; setFamily(api, data.rel.family); S.mkt = data.mkt; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
+  },
+});
+
+// THE RELEASE SPECIAL (owner 2026-12-10, "the release replay"): the special's own release against every earlier one of its family, then who moved first. The special sets
+// window.__helixRelease = { key: 'YYYY-MM-DD|CCY|HH:MM', name }; without it (any other programme) these scenes stay out. Description of what happened, never a forecast.
+function specialRelease(api) {
+  const key = api.win?.__helixRelease?.key; if (!key) return Promise.resolve(null);
+  const [date, , hm] = String(key).split('|'); if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^\d{2}:\d{2}$/.test(hm ?? '')) return Promise.resolve(null);
+  return loadRecord(api, true).then(() => (S.rl ? releaseAt(S.rl.rows, date, hm) : null)).catch(() => null);
+}
+registerShowScene({
+  id: 'shockrel', after: 'shocktoday',
+  prepare: api => specialRelease(api).then(rel => { if (!rel) return null; const h = againstHistory(S.rl.rows, rel); return h ? { rel, h } : null; }),
+  build: (inp, data) => {
+    if (!data) return null; const text = againstHistoryScript(data.h); if (!text) return null; const L = data.h.lead;
+    return { title: 'Against history', view: ID, cam: null, text, figure: { value: `${L.ratio.toFixed(1)}×`, label: `${marketLabel(L.mkt)} vs its usual ${FAMILY_SHORT[data.rel.family] ?? data.rel.family} half hour` },
+      enter: api => { S.mode = 'stack'; S.abs = false; S.family = null; setFamily(api, data.rel.family); S.mkt = L.mkt; S.sel = data.rel.id; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
+      motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
+  },
+});
+registerShowScene({
+  id: 'shockfan', after: 'shockrel',
+  prepare: api => specialRelease(api).then(rel => { if (!rel) return null; const g = firstMovers(S.rl.rows, rel); return g.length >= 2 ? { rel, g } : null; }),
+  build: (inp, data) => {
+    if (!data) return null; const text = firstMoversScript(data.g); if (!text) return null; const first = data.g[0];
+    return { title: 'Who moved first', view: ID, cam: null, text, figure: { value: first.min <= 1 ? '< 1 min' : `${first.min} min`, label: `first to move: ${first.mkts.slice(0, 2).map(marketLabel).join(', ')}` },
+      enter: api => { S.mode = 'all'; S.abs = false; S.family = null; setFamily(api, data.rel.family); S.sel = null; S.showP = 0; S.showAt = Date.now(); Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); },
       motion: (api, p) => { S.showP = clamp(p, 0, 1); S.showAt = Date.now(); } };
   },
 });

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { familiesOf, releasesOf, unitFor, rawAt, resample, lineAt, bandStats, typical30, biggest, depthOf, dateTicks, fanOf, areaScale, nextToday, placeLabels, nativeText, shockwaveScript, CAP, OFFS, MARKETS, typicalInRegime, vixBefore, vixBand } from './shockwaveCore.js';
+import { familiesOf, releasesOf, unitFor, rawAt, resample, lineAt, bandStats, typical30, biggest, depthOf, dateTicks, fanOf, areaScale, nextToday, placeLabels, nativeText, shockwaveScript, CAP, OFFS, MARKETS, typicalInRegime, vixBefore, vixBand,
+  releaseAt, againstHistory, againstHistoryScript, firstMovers, firstMoversScript } from './shockwaveCore.js';
 
 const dir = fileURLToPath(new URL('../../analysis/output/release_layer1/', import.meta.url));
 const sum = JSON.parse(readFileSync(dir + 'summary.json', 'utf8')), PATHS = JSON.parse(readFileSync(dir + 'paths.json', 'utf8'));
@@ -124,5 +125,33 @@ t('the up / down count carries its 95% interval, and today\'s VIX band gives the
   assert.match(shockwaveScript({ family: 'NFP', mkt: 'eurusd', typ, next: { hm: '13:30' }, regime: g }), /With the VIX at 28, in its stressed band, the 6 past ones in that band moved a median 0.4 percent./);
   assert.equal(typicalInRegime(R, 'NFP', 'eurusd', Date.parse('2026-11-27T08:00:00Z'), []), null);
 });
+
+// THE RELEASE SPECIAL: against history and who moved first (synthetic family so the ranks are known)
+{
+  const mk = (i, nq, extra = {}) => ({ id: `r${i}`, family: 'CPI', status: 'printed', t: new Date(Date.UTC(2025, i, 12, 13, 30)).toISOString(), M: { nq: { m30: nq }, ...extra } });
+  const hist = Array.from({ length: 10 }, (_, i) => mk(i, (i % 2 ? 1 : -1) * (0.1 + i * 0.02), { zt: { m30: 0.02 }, gold: { m30: 0.1 }, eurusd: { m30: 0.1 } }));   // |nq| 0.10 .. 0.28, median 0.19
+  const today = { id: 'today', family: 'CPI', status: 'printed', t: '2026-12-10T13:30:00Z',
+    M: { nq: { m30: -0.25, peak: -0.3, t_half: 3 }, zt: { m30: 0.03, peak: 0.04, t_half: 1 }, gold: { m30: -0.2, peak: -0.25, t_half: 2 }, eurusd: { m30: 0.01, peak: 0.02, t_half: 1 }, ftse: { m30: 0.3, peak: 0.3, t_half: 1 } } };
+  const R2 = [...hist, today];
+  t('releaseAt: the London date and minute of the special', () => {
+    assert.equal(releaseAt(R2, '2026-12-10', '13:30').id, 'today');
+    assert.equal(releaseAt(R2, '2026-12-10', '13:31'), null);
+  });
+  t('againstHistory: rank and ratio against earlier releases only', () => {
+    const h = againstHistory(R2, today, { markets: ['nq', 'gold'] });
+    const nq = h.per.find(p => p.mkt === 'nq');
+    assert.equal(nq.n, 10); assert.equal(nq.rank, 3, '0.26 and 0.28 are bigger than 0.25'); assert.ok(Math.abs(nq.med - 0.19) < 1e-9);
+    assert.equal(h.lead.mkt, 'gold', 'gold 0.2 against a usual 0.1 is the most unusual');
+    assert.match(againstHistoryScript(h), /^Against history: gold moved 0\.20 percent in the first half hour, about twice its usual 0\.10 percent\. That is the biggest first half hour for gold after any of the 11 US CPI releases in our record\.$/);
+    assert.match(againstHistoryScript({ family: 'FOMC', lead: { ...nq, rank: 2 } }), /Only one of the last 10 Fed decisions moved it further, the most recent in/);
+    assert.equal(againstHistory(R2, today, { markets: ['nq'], minN: 11 }), null, 'too short a history: nothing said');
+  });
+  t('firstMovers: real moves only, grouped by minute, index futures left out', () => {
+    const g = firstMovers(R2, today);
+    assert.deepEqual(g, [{ min: 1, mkts: ['zt'] }, { min: 2, mkts: ['gold'] }, { min: 3, mkts: ['nq'] }], 'eurusd moved under half its usual: not a real move; ftse never counted');
+    assert.match(firstMoversScript(g), /^Who moved first, to the minute: the two-year note future within the first minute; gold by minute two; then the Nasdaq took until minute three\./);
+    assert.equal(firstMoversScript([{ min: 1, mkts: ['nq', 'es'] }]), null, 'one group: nothing to order');
+  });
+}
 
 console.log(`shockwaveCore: ${n} tests passed`);

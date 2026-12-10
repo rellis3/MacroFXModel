@@ -257,3 +257,91 @@ export function shockwaveScript({ family, mkt, typ, next, regime = null, allowRe
   return `${lead} Over the last ${typ.n} of them, ${mk} typically moved about ${med} in the first thirty minutes, with half of them between ${lo} and ${hi}.${rg} `
     + `That is the size of the reaction; its direction came out ${typ.up} times up and ${typ.dn} times down${iv}, so history, not a forecast.`;
 }
+
+// ───────── THE RELEASE SPECIAL: against history and who moved first (owner 2026-12-10: "the release replay"; the special's own Against History chapter) ─────────
+// Description of what happened, measured against the family's own past releases in the record. Nothing here says which way the next one goes.
+
+/** The markets a special may lead on (liquid, familiar names); the rate legs and the VIX family are left to the picture. */
+export const HEADLINE_MARKETS = ['nq', 'es', 'eurusd', 'usdjpy', 'gbpusd', 'gold', 'zn', 'dx'];
+const LEG = new Set(['sofr', 'eur', 'spr']);
+// left out of who-moved-first: the rate legs (the picture shows them) and the non-US index futures, which trade thinly outside their own sessions (a FTSE 'first move' after a 19:00 Fed is suspect)
+const NOT_FIRST = new Set([...LEG, 'ftse', 'dax', 'nikkei']);
+
+/** The record row of the special's release: a London date and HH:MM (the special's key), printed, of a family the record shapes. Families in desk order when two share the minute. */
+export function releaseAt(rows, date, hm) {
+  const hit = (Array.isArray(rows) ? rows : []).filter(r => r && r.id && FAMILY_MARKET[r.family] && r.status !== 'upcoming' && !r.inProgress && fin(Date.parse(r.t))
+    && londonParts(Date.parse(r.t)).date === date && londonParts(Date.parse(r.t)).hm === hm);
+  return hit.sort((a, b) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family))[0] ?? null;
+}
+
+/**
+ * Where this release's first half hour sits against every earlier release of its family, per market: ratio to the typical (median |m30| before it), rank (1 = the biggest),
+ * n (earlier releases with a move), and the date of the most recent earlier release that moved it further. lead = the headline market with the most unusual half hour (n >= 8).
+ */
+export function againstHistory(rows, rel, { markets = HEADLINE_MARKETS, minN = 8 } = {}) {
+  if (!rel?.M) return null;
+  const t0 = Date.parse(rel.t), past = releasesOf(rows, rel.family, t0 - 1).filter(r => r.id !== rel.id);
+  const per = [];
+  for (const k of markets) {
+    const m = rel.M?.[k]?.m30; if (!fin(m) || Math.abs(m) < 1e-9) continue;
+    const hist = past.map(r => ({ t: r.t, v: r.M?.[k]?.m30 })).filter(x => fin(x.v));
+    if (hist.length < minN) continue;
+    const med = median(hist.map(x => Math.abs(x.v))); if (!fin(med) || med <= 0) continue;
+    const bigger = hist.filter(x => Math.abs(x.v) > Math.abs(m)).sort((a, b) => Date.parse(b.t) - Date.parse(a.t));
+    per.push({ mkt: k, m30: m, med, ratio: Math.abs(m) / med, rank: bigger.length + 1, n: hist.length, lastBigger: bigger[0]?.t ?? null, unit: marketUnit(k) });
+  }
+  if (!per.length) return null;
+  const lead = per.slice().sort((a, b) => b.ratio - a.ratio)[0];
+  return { family: rel.family, rel, per, lead };
+}
+
+const monthYear = t => { const d = new Date(t); return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const timesWords = r => (r < 0.6 ? 'well under' : r < 0.85 ? 'a little under' : r < 1.2 ? 'about' : r < 1.75 ? 'about one and a half times' : r < 2.5 ? 'about twice' : `about ${Math.round(r)} times`);
+
+/** The Against History line for a special. null without a history to rank against. */
+export function againstHistoryScript(h) {
+  const L = h?.lead; if (!L) return null;
+  const fl = familyLabel(h.family), fam = /decision$/.test(fl) ? `${fl}s` : `${fl} releases`, mk = SPOKEN[L.mkt] ?? marketLabel(L.mkt), all = L.n + 1;
+  const usual = L.unit === '%' ? `${L.med.toFixed(2)} percent` : spokenNative(L.med, L.unit);
+  const size = `${timesWords(L.ratio)} its usual ${usual}`;
+  const moved = `${mk} moved ${L.unit === '%' ? `${Math.abs(L.m30).toFixed(2)} percent` : spokenNative(L.m30, L.unit)} in the first half hour, ${size}`;
+  const nb = L.rank - 1, last = L.lastBigger ? `, the most recent in ${monthYear(L.lastBigger)}` : '';
+  if (L.rank === 1) return `Against history: ${moved}. That is the biggest first half hour for ${mk} after any of the ${all} ${fam} in our record.`;
+  if (nb <= 2) return `Against history: ${moved}. Only ${nb === 1 ? 'one' : 'two'} of the last ${L.n} ${fam} moved it further${last}.`;
+  if (nb <= L.n * 0.25) return `Against history: ${moved}, in the top quarter of this record: ${nb} of the last ${L.n} ${fam} moved it further${last}.`;
+  if (nb >= L.n * 0.75) return `Against history, a quieter one: ${moved}. ${nb} of the last ${L.n} ${fam} moved it further.`;
+  return `Against history: ${moved}, a middling reaction by this record: ${nb} of the last ${L.n} ${fam} moved it further.`;
+}
+
+/**
+ * Who moved first, to the minute: each market that made a real move (its 30-minute peak at least half its usual |m30| for the family) with the minute it first covered half of
+ * that peak (the record's t_half). Grouped by minute, earliest first. One-minute bars: a tie means "the same minute", never an order inside it.
+ */
+export function firstMovers(rows, rel, { minN = 5 } = {}) {
+  if (!rel?.M) return [];
+  const past = releasesOf(rows, rel.family, Date.parse(rel.t) - 1).filter(r => r.id !== rel.id), out = [];
+  for (const { k } of MARKETS) {
+    if (NOT_FIRST.has(k)) continue;
+    const x = rel.M?.[k]; if (!x || !fin(x.t_half) || !fin(x.peak)) continue;
+    const hist = past.map(r => r.M?.[k]?.m30).filter(fin).map(Math.abs); if (hist.length < minN) continue;
+    const med = median(hist); if (!fin(med) || med <= 0 || Math.abs(x.peak) < 0.5 * med) continue;
+    out.push({ mkt: k, min: x.t_half });
+  }
+  const groups = new Map(); for (const o of out.sort((a, b) => a.min - b.min)) (groups.get(o.min) ?? groups.set(o.min, []).get(o.min)).push(o.mkt);
+  return [...groups.entries()].map(([min, mkts]) => ({ min, mkts }));
+}
+
+const PREF = ['zt', 'zn', 'dx', 'usdjpy', 'eurusd', 'gbpusd', 'gold', 'nq', 'es', 'vix', 'dax', 'ftse', 'nikkei', 'bund', 'gilt', 'vxn'];
+const nameList = ks => {
+  const all = ks.slice().sort((a, b) => PREF.indexOf(a) - PREF.indexOf(b)), more = all.length - 3, s = all.slice(0, 3).map(k => SPOKEN[k] ?? marketLabel(k));
+  if (more > 0) return `${s.join(', ')} and ${more === 1 ? 'one other' : `${more} others`}`;
+  return s.length < 2 ? s.join('') : `${s.slice(0, -1).join(', ')} and ${s[s.length - 1]}`;
+};
+const minWords = m => (m <= 1 ? 'within the first minute' : `by minute ${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][m] ?? m}`);
+
+/** The who-moved-first line. null when fewer than two minute groups (everything moved together, or too few real moves to order). */
+export function firstMoversScript(groups) {
+  if (!Array.isArray(groups) || groups.length < 2) return null;
+  const g = groups.length <= 4 ? groups : [groups[0], groups[1], groups[groups.length - 2], groups[groups.length - 1]], parts = g.map((x, i) => `${nameList(x.mkts)} ${i === g.length - 1 && x.min > 1 ? `took until ${minWords(x.min).replace(/^by /, "")}` : minWords(x.min)}`);
+  return `Who moved first, to the minute: ${parts.slice(0, -1).join('; ')}; then ${parts[parts.length - 1]}. One-minute bars, so markets in the same minute moved together.`;
+}

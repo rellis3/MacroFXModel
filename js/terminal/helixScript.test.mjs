@@ -225,7 +225,7 @@ test("FIVE PROGRAMMES, FIVE LENSES: no programme reuses more than a third of ano
   }
   assert.ok(L.morning.includes('dayahead') && L.morning.includes('ranges') && L.morning.includes('cbpaths'), 'morning: what is set up for the day');
   assert.ok(L.evening.includes('daymove') && L.evening.includes('dayreview') && L.evening.includes('rangeused'), 'evening: what happened and why');
-  assert.ok(L.special.includes('relsnap1') && L.special.includes('shockwave'), 'special: the release itself (the fresh snapshot since b864f352; shocktoday is its fallback tier)');
+  assert.ok(L.special.includes('relsnap1') && L.special.includes('shockrel') && L.special.includes('shockfan'), 'special: the release itself (the fresh snapshot since b864f352; shocktoday is its fallback tier), then against history and who moved first (2026-12-10; shockwave is the fallback tier)');
 });
 
 // ───────── THE WEEK IN REVIEW, the owner's fixes of 28 Nov 2026 (https://youtu.be/WwYbnlHISlw): a 13 s chain fly-by that said "on Friday, 13 links held ...; by Friday, 13 held ...",
