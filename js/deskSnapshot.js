@@ -252,6 +252,8 @@ export const FULL_EXCLUDED = [
   { path: 'helix/podcast/forward', why: 'owner / push-auth POST: stores the forward items of a weekly episode for the "Last week we said" look-back a week later (R2 helix/podcast/forward/); a write, nothing to snapshot' },
   { path: 'helix/podcast/voice/info', why: 'owner / push-auth: which two voices the podcast uses and the ElevenLabs budget left; configuration, not data' },
   // the PUBLIC podcast (js/jarvis/helixPodcastPublic.js, 2026-11-28): no-auth read-only list, feed and MP3s for the standalone site's player; the R2 index is the record
+  { path: 'helix/letter/public/index', why: 'public read-only list of The Helix Letter editions (R2 helix/letter/index.json); each edition is the record, written by the broadcast' },
+  { path: 'helix/letter', why: 'owner POST: one Helix Letter edition built by the broadcast at air time into R2 helix/letter/<id>.json; a write, nothing to snapshot' },
   { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },
   { path: 'helix/podcast/public/feed.xml', why: 'public RSS feed for podcast apps, rendered from R2 helix/podcast/index.json on request; XML, not a terminal feed' },
   { path: 'helix/podcast/hide', why: 'owner-only POST that takes an episode off the public list (R2 helix/podcast/hidden.json); a write, nothing to snapshot' },

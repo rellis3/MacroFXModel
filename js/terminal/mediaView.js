@@ -81,7 +81,7 @@ export function mount(root, opts = {}) {
   root.__mxDestroy?.(); ACTIVE.get(opts.variant ?? 'desk')?.destroy();   // a re-mount (Helix redraws its pane) never leaves an orphaned player behind
   if (!doc.getElementById('mx-css')) { const s = doc.createElement('style'); s.id = 'mx-css'; s.textContent = CSS; doc.head.appendChild(s); }
   const ui = { tab: 'videos', part: '', from: '', to: '', q: '', ...pick(lsGet(LS_UI), ['tab']) };
-  const S = { videos: [], podcasts: [], feed: null, err: null, loaded: false, ep: null, speed: 1 };
+  const S = { videos: [], podcasts: [], letters: [], feed: null, err: null, loaded: false, ep: null, speed: 1 };
   const year = new Date().getFullYear();
   root.innerHTML = `<div class="mx${opts.variant === 'helix' ? ' hx' : ''}" data-mx></div>`;
   const box = root.querySelector('[data-mx]');
@@ -110,9 +110,14 @@ export function mount(root, opts = {}) {
     </div>`;
   }
   const head = () => `<div class="mx-top"><span class="mx-h">MEDIA · H.E.L.I.X.</span>
-    <span class="mx-seg" role="group" aria-label="Section"><button data-tab="videos" aria-pressed="${ui.tab === 'videos'}">VIDEOS ${S.videos.length || ''}</button><button data-tab="podcast" aria-pressed="${ui.tab === 'podcast'}">PODCAST ${S.podcasts.length || ''}</button></span>
+    <span class="mx-seg" role="group" aria-label="Section"><button data-tab="videos" aria-pressed="${ui.tab === 'videos'}">VIDEOS ${S.videos.length || ''}</button><button data-tab="podcast" aria-pressed="${ui.tab === 'podcast'}">PODCAST ${S.podcasts.length || ''}</button><button data-tab="letter" aria-pressed="${ui.tab === 'letter'}">LETTER ${S.letters.length || ''}</button></span>
     ${S.feed ? '<button class="mx-btn" data-copy>COPY FEED LINK</button>' : ''}<button class="mx-btn" data-reload title="Fetch the list again">↻</button></div>`;
 
+  // THE HELIX LETTER (owner 2026-12-10): the written edition of each morning and evening programme (letter.html; js/jarvis/helixLetter.js)
+  function letterHtml() {
+    const rows = S.letters.map(x => `<div class="mx-card"><div class="mx-body"><div class="mx-t"><a href="letter.html?id=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${esc(x.date)} · ${x.part === 'evening' ? 'Evening' : 'Morning'} edition ↗</a></div><div class="mx-meta"><span>${esc(x.headline ?? '')}</span><span>${x.sections ?? 0} chapters · ${x.markets ?? 0} markets</span></div></div></div>`).join('');
+    return `<div class="mx-n">The Helix Letter: the written edition of each morning and evening programme, with every market, the calendar, the odds and the expiries. Shared like the podcast (the standalone site's /letter).</div>${rows ? `<div class="mx-grid">${rows}</div>` : '<div class="mx-empty">No editions yet. The first is written with the next morning programme.</div>'}`;
+  }
   function videosHtml() {
     const list = filterItems(S.videos, ui), days = groupByDay(list, year);
     const cards = days.map(d => `<div class="mx-day">${esc(d.label)}</div><div class="mx-grid">${d.items.map(v => { const url = esc(watchUrl(v.id, v.format)); return `<div class="mx-card" data-card="${esc(v.id)}">
@@ -142,7 +147,7 @@ export function mount(root, opts = {}) {
   function paint() {
     if (!S.loaded) { box.innerHTML = `${head()}<div class="mx-empty">Loading…</div>`; return; }
     if (S.err) { box.innerHTML = `${head()}<div class="mx-empty">${esc(S.err)}</div>`; return; }
-    box.innerHTML = head() + (ui.tab === 'podcast' ? podcastHtml() : videosHtml());
+    box.innerHTML = head() + (ui.tab === 'podcast' ? podcastHtml() : ui.tab === 'letter' ? letterHtml() : videosHtml());
     paintScrub();
   }
   function paintPP() { const b = box.querySelector('[data-pp]'); if (b) b.textContent = audio.paused ? '▶' : '❚❚'; }
@@ -198,6 +203,7 @@ export function mount(root, opts = {}) {
       if (!r.ok || !j?.ok) throw new Error(j?.error ? `The media list did not load: ${j.error}` : `The media list did not load (HTTP ${r.status}).`);
       S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
     } catch (e) { S.err = e.message; }
+    try { const r = await fetchFn('/api/helix/letter/public/index', { headers: { accept: 'application/json' } }); const j = await r.json().catch(() => null); S.letters = Array.isArray(j?.editions) ? j.editions : []; } catch (e) { S.letters = []; }
     S.loaded = true; paint();
   }
   const destroy = () => { savePos(true); audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) { /* ignore */ } AUDIOS.delete(audio); if (ACTIVE.get(opts.variant ?? 'desk')?.destroy === destroy) ACTIVE.delete(opts.variant ?? 'desk'); };

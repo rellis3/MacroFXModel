@@ -27,6 +27,8 @@ before(async () => {
     if (m) { const s = +m[1], e = m[2] ? Math.min(+m[2], MP3.length - 1) : MP3.length - 1; if (s >= MP3.length) return res.status(416).set('Content-Range', `bytes */${MP3.length}`).end(); return res.status(206).set('Content-Range', `bytes ${s}-${e}/${MP3.length}`).send(MP3.subarray(s, e + 1)); }
     res.send(MP3);
   });
+  main.get('/api/helix/letter/public/index', (_q, res) => res.json({ ok: true, editions: [{ id: '2026-12-11-morning', date: '2026-12-11', part: 'morning', title: 'THE HELIX LETTER' }] }));
+  main.get('/api/helix/letter/public/:id', (req, res) => (req.params.id === '2026-12-11-morning' ? res.json({ ok: true, edition: { id: '2026-12-11-morning', date: '2026-12-11', part: 'morning', sections: [] } }) : res.status(404).json({ ok: false })));
   main.use((req, res) => res.status(418).send('upstream should never see this'));
   up = await new Promise(r => { const s = main.listen(0, '127.0.0.1', () => r(s)); });
   process.env.MAIN_APP_URL = `http://127.0.0.1:${up.address().port}`;
@@ -46,6 +48,9 @@ test('the allow-list: only the listed paths answer, everything else 404s and nev
     const r = await fetch(base + p); assert.equal(r.status, 404, p); await r.arrayBuffer();
   }
   assert.ok(seen.every(p => p.startsWith('/api/helix/podcast/public/')), `upstream saw ${seen.join(', ')}`);
+  seen = [];
+  for (const p of ['/letter.html', '/api/letter', '/api/letter/../x', '/api/letter/2026-12-11-noon', '/api/helix/letter/public/index']) { const r = await fetch(base + p); assert.equal(r.status, 404, p); await r.arrayBuffer(); }
+  assert.deepEqual(seen, [], 'a bad letter path never reaches the main app');
   const post = await fetch(`${base}/api/podcast/episodes`, { method: 'POST' }); assert.equal(post.status, 404); await post.arrayBuffer();
 });
 
@@ -80,4 +85,16 @@ test('the MP3 streams with Range passed through: 200, 206, 416, download header'
   assert.equal(bad.status, 416); assert.equal(bad.headers.get('content-range'), 'bytes */5000'); await bad.arrayBuffer();
   const dl = await fetch(`${base}/api/podcast/2026-11-27-podcast-weekly.mp3?download=1`); assert.match(dl.headers.get('content-disposition'), /attachment/); await dl.arrayBuffer();
   const missing = await fetch(`${base}/api/podcast/2026-11-20-podcast-daily.mp3`); assert.equal(missing.status, 404); await missing.arrayBuffer();
+});
+
+test('THE HELIX LETTER: /letter is the main app\'s page with the proxy base set, noindex; the index and an edition are proxied; a missing one is 404', async () => {
+  const fs = await import('node:fs'); const path = await import('node:path'); const { fileURLToPath } = await import('node:url'); const here = path.dirname(fileURLToPath(import.meta.url));
+  assert.equal(fs.readFileSync(path.join(here, 'letter.html'), 'utf8'), fs.readFileSync(path.join(here, '..', 'letter.html'), 'utf8'), 'cog-standalone/letter.html must be a copy of letter.html (cp letter.html cog-standalone/)');
+  const page = await fetch(`${base}/letter`); assert.equal(page.status, 200); assert.match(page.headers.get('x-robots-tag'), /noindex/);
+  const html = await page.text(); assert.ok(html.includes("window.LETTER_API='/api/letter'") && html.includes('noindex'), 'proxy base injected');
+  assert.ok(!/<script[^>]+src=/i.test(html), 'no external scripts');
+  const idx = await (await fetch(`${base}/api/letter/index`)).json(); assert.equal(idx.editions[0].id, '2026-12-11-morning');
+  const ed = await fetch(`${base}/api/letter/2026-12-11-morning`); assert.equal(ed.status, 200); assert.equal((await ed.json()).edition.part, 'morning');
+  const miss = await fetch(`${base}/api/letter/2026-12-12-evening`); assert.equal(miss.status, 404); await miss.arrayBuffer();
+  assert.match(await (await fetch(`${base}/robots.txt`)).text(), /Disallow: \/letter/);
 });

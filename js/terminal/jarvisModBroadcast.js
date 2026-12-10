@@ -22,6 +22,8 @@ import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
 import { confidenceMap } from './helixConfidence.js';
 import { storyFor } from '../jarvis/helixStoryCore.js';
+import { buildEdition } from '../jarvis/helixLetterCore.js';
+import { marketName } from './jarvisNames.js';
 
 const LS = 'jarvisBroadcast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };
@@ -334,6 +336,17 @@ registerJarvisModule({
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.
       if (force && prog.programme !== 'weekly' && prog.programme !== 'weekahead') { try { postDayRecord(api.jf, dayRecordBody(cache.inp, plan(cache.inp, q('len').value), { mode: q('len').value, part: partOfDay(dateWords(new Date()).hour) })); } catch (e) { /* the record never touches the broadcast */ } }
+      // THE HELIX LETTER (owner 2026-12-10, js/jarvis/helixLetterCore.js): the written edition of the morning and evening briefings, from these same inputs and the FULL plan's
+      // texts, plus the day's odds and expiries; posted once per programme run. Fire and forget: the paper never touches the broadcast.
+      const lpart = partOfDay(dateWords(new Date()).hour);
+      if (force && prog.programme === 'briefing' && (lpart === 'morning' || lpart === 'evening')) {
+        (async () => {
+          const [odds, expiries] = await Promise.all(['/api/event-odds', '/api/fx-expiries'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
+          const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: londonToday(Date.now()), label: k => marketName(k), dateOf: dOf, extras: { odds, expiries } });
+          await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
+        })().catch(() => { /* the paper never touches the broadcast */ });
+      }
       return cache;
     }
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)

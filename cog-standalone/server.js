@@ -219,7 +219,7 @@ async function cached(key, ttl, load) {
   const v = await load(); cache.set(key, { at: Date.now(), v }); return v;
 }
 
-app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /podcast\nDisallow: /api/podcast\n'));
+app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /podcast\nDisallow: /api/podcast\nDisallow: /letter\nDisallow: /api/letter\n'));
 
 // owner, 30 Nov 2026: Google's OAuth "In production" switch needs a public home page and privacy policy link for the Helix uploader (project desk-terminal-515520).
 const PRIVACY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H.E.L.I.X. privacy</title>
@@ -311,12 +311,37 @@ app.get('/api/podcast/:file', async (req, res) => {
   } catch (e) { if (!res.headersSent) res.status(502).end(); else res.destroy(); }
 });
 
+// ── THE HELIX LETTER (owner 2026-12-10: "roll it out like the podcast") ─────────────────────────────────────
+// The written edition of each Helix morning and evening programme. letter.html is a byte-for-byte copy of the main app's letter.html (server.test.mjs checks it), served
+// with window.LETTER_API pointed at the two proxies below, which pass the main app's PUBLIC letter routes (js/jarvis/helixLetter.js there) through. Same rules as the podcast.
+const LETTER_PAGE = (readFile('letter.html', 'utf8') || '').replace('<script>', "<script>window.LETTER_API='/api/letter';</script><script>");
+const LETTER_ID = /^\d{4}-\d{2}-\d{2}-(morning|evening)$/;
+const letterUp = p => fetch(`${MAIN_APP_URL}/api/helix/letter/public/${p}`, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
+app.get(['/letter', '/letter/'], (_req, res) => {
+  if (!LETTER_PAGE) return res.status(500).type('text/plain').send('letter.html not bundled with this deploy');
+  res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': PAGE_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(LETTER_PAGE);
+});
+app.get('/api/letter/:id', async (req, res) => {
+  res.set('X-Robots-Tag', NOINDEX);
+  const id = String(req.params.id || ''); if (id !== 'index' && !LETTER_ID.test(id)) return res.status(404).json({ ok: false, error: 'not found' });
+  try {
+    const j = await cached(`letter:${id}`, id === 'index' ? 60_000 : 5 * 60_000, async () => {
+      const r = await letterUp(id); if (r.status === 404) return { ok: false, error: 'no such edition', status: 404 };
+      if (!r.ok) throw new Error(`upstream ${r.status}`);
+      const t = await r.text(); if (t.length > 1_500_000) throw new Error('too large');
+      return JSON.parse(t);
+    });
+    if (cache.size > 30) cache.delete(cache.keys().next().value);
+    res.status(j.status === 404 ? 404 : 200).set('Cache-Control', 'public, max-age=60').json(j);
+  } catch (e) { cache.delete(`letter:${id}`); res.status(502).json({ ok: false, error: 'the letter is not available right now' }); }
+});
+
 // Everything else is invisible.
 app.use((_req, res) => res.status(404).type('text/plain').send('Not found'));
 
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => console.log(
-    `[cog-standalone] COG replay on :${PORT} — page ${PAGE.length > 0 ? 'loaded' : 'MISSING'}, podcast ${PODCAST_PAGE ? 'loaded' : 'MISSING'} (main app ${MAIN_APP_URL}), CF KV ${CF_OK ? 'configured' : 'MISSING'}, OANDA ${process.env.OANDA_KEY ? 'configured' : 'MISSING'}`
+    `[cog-standalone] COG replay on :${PORT} — page ${PAGE.length > 0 ? 'loaded' : 'MISSING'}, podcast ${PODCAST_PAGE ? 'loaded' : 'MISSING'}, letter ${LETTER_PAGE ? 'loaded' : 'MISSING'} (main app ${MAIN_APP_URL}), CF KV ${CF_OK ? 'configured' : 'MISSING'}, OANDA ${process.env.OANDA_KEY ? 'configured' : 'MISSING'}`
   ));
 }
-module.exports = { app, rewriteFeed, cleanEpisodes };
+module.exports = { app, rewriteFeed, cleanEpisodes, LETTER_PAGE };
