@@ -116,5 +116,13 @@ console.log(`volLineEngineRoutes: profile 252, ${L2.rows.length} touches logged,
   assert.equal(r2.body.live, false); assert.ok(r2.body.bars.length > 800 && r2.body.rows.length > 0);
   await routes2['/api/vol-line-engine']({ query: { sessions: '1' } }, r2);
   assert.deepEqual(r2.body.sessions.map(x => x.session), ['2026-12-10']); assert.ok(r2.body.sessions[0].touches > 0);
+  // evening: the board has moved to tomorrow (no bars yet) -> the chart stays on the last stored session
+  const routes3 = {}, app3 = { get: (p, h) => { routes3[p] = h; } };
+  const eve = londonMidnightMs('2026-12-10') + 22.5 * 3600e3;
+  const api3 = mountVolLineEngine(app3, { r2Get, r2Put, r2List: async p => [...store.keys()].filter(k => k.startsWith(p)), now: () => eve,
+    getBoard: async () => ({ ...board, session: '2026-12-11' }), candles, log: { warn: () => {} } });
+  await api3.tick();
+  await routes3['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, r2);
+  assert.equal(r2.body.session, '2026-12-10', '22:00-00:00: last stored session, not an empty tomorrow');
   console.log('volLineEngineRoutes: closed market serves the latest stored session; bars and vol strip stored for finished sessions');
 }

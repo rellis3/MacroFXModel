@@ -363,7 +363,9 @@ export function mountVolLineEngine(app, deps) {
       if (bsym) {
         if (!VLE_MARKETS.includes(bsym)) return res.status(400).json({ ok: false, error: `bars: one of ${VLE_MARKETS.join(', ')}` });
         // no date: today while the engine has a session, else (market closed, after a restart) the latest stored session
-        const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : (mem.session ?? (await storedSessions()).pop());
+        // (also 22:00-00:00, when the board has moved to tomorrow's session and it has no bars yet)
+        const hasToday = mem.session && mem.mk[bsym]?.bars?.length;
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : hasToday ? mem.session : ((await storedSessions()).filter(x => !mem.session || x < mem.session).pop() ?? mem.session);
         if (!d) return res.json({ ok: false, error: 'no session stored yet' });
         let bars;
         if (d === mem.session && mem.mk[bsym]?.bars?.length) bars = mem.mk[bsym].bars.map(b => [b.t, b.o, b.h, b.l, b.c]);
