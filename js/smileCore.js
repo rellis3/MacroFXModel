@@ -1,6 +1,6 @@
 /**
  * IV smile replay, the pure part (Desk Terminal, preview; used by the route js/smileRoutes.js and the view js/terminal/smileView.js). The Cboe option chains the server keeps (the end-of-day archive
- * cboe_raw/ for 18 symbols since 2026-10-16, and the 15-minute log cboe_intraday/ for SPX, NDX, SPY and QQQ since 2026-11-01) carry Cboe's own implied vol per contract. This reduces one chain to the
+ * cboe_raw/ for 18 symbols since 2026-10-16, and the 15-minute log cboe_intraday/ for SPX, NDX, SPY and QQQ since 2026-11-01, GLD, SLV, FXE and IWM since 2026-12-10) carry Cboe's own implied vol per contract. This reduces one chain to the
  * smile of its nearest expiries: implied vol against the strike's distance from spot, out-of-the-money options only (puts below spot, calls above, the usual convention), averaged into 0.5% buckets,
  * with the at-the-money vol and a 5% skew read off each curve.
  *
@@ -87,8 +87,8 @@ export function csv(frames) {
 }
 
 /** The symbols the replay offers (the archive holds 18; these are the ones with a useful smile) and the ones with 15-minute chains. */
-export const SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'RUT', 'IWM', 'DJX', 'DIA', 'GLD', 'SLV', 'USO', 'TLT', 'HYG'];
-export const INTRA_SYMS = ['SPX', 'NDX', 'SPY', 'QQQ'];
+export const SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'RUT', 'IWM', 'DJX', 'DIA', 'GLD', 'SLV', 'USO', 'TLT', 'HYG', 'FXE'];
+export const INTRA_SYMS = ['SPX', 'NDX', 'SPY', 'QQQ', 'GLD', 'SLV', 'FXE', 'IWM'];   // GLD/SLV/FXE/IWM logged from 2026-12-10
 /** The OI terrain card's market -> the symbol whose chain stands for it (an ETF proxy for gold). */
 export const SYM_OF_INST = { NQ: 'NDX', SPX500: 'SPX', US2000: 'RUT', US30: 'DJX', GOLD: 'GLD' };
 /** A word a person typed -> a symbol, or null. */

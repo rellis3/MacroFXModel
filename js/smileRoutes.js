@@ -1,6 +1,6 @@
 /**
  * IV smile replay, the route (Desk Terminal, preview). Read-only: it reads the option chains the server already keeps in R2 and writes nowhere, calls no model.
- *   GET /api/replay/smile?sym=SPX                       the days held: end-of-day chains (cboe_raw/, 18 symbols from 2026-10-16) and the days with 15-minute chains (cboe_intraday/, SPX NDX SPY QQQ)
+ *   GET /api/replay/smile?sym=SPX                       the days held: end-of-day chains (cboe_raw/, 18 symbols from 2026-10-16) and the days with 15-minute chains (cboe_intraday/, SPX NDX SPY QQQ, plus GLD SLV FXE IWM from 2026-12-10)
  *   GET /api/replay/smile?sym=SPX&date=2026-11-12       that day's end-of-day chain reduced to the smile of its nearest expiries (one frame)
  *   GET /api/replay/smile?sym=SPX&date=...&mode=intraday  every 15-minute snapshot of that day reduced the same way (one frame each)
  * A past day never changes, so it is cached for 12 hours (today for 2 minutes); one end-of-day chain is about 4 MB decoded for SPX and is reduced to a few KB. Mounted by server.js beside

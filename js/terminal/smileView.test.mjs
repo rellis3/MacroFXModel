@@ -77,7 +77,7 @@ test('the picture and the player definition: tokens only, a ghost of the previou
   assert.match(def.draw(r.frames, 1, { extra: r.extra }), /stroke-dasharray="4 3"/, 'a ghost of the same expiry one step earlier'); assert.doesNotMatch(def.draw(r.frames, 0, { extra: r.extra }), /<path d="M[^"]*" fill="none" stroke="var\(--gold\)" stroke-opacity="\.4"/, 'no ghost on the first step');
   assert.match(smileStage([], 0, {}), /Nothing to draw/); assert.match(def.label(r.frames[1], 1, 2, picks), /Fri 13 Nov · SPX · step 2 of 2/);
   const intra = await def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-13' }); assert.equal(intra.frames.length, 3); assert.match(intra.frames[0].data.label, /14:30 UTC/);
-  await assert.rejects(def.load({ sym: 'GLD', mode: 'intraday', day: '2026-11-13' }), /only kept for SPX, NDX, SPY, QQQ/); await assert.rejects(def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-05' }), /no 15-minute chains are held/);
+  await assert.rejects(def.load({ sym: 'USO', mode: 'intraday', day: '2026-11-13' }), /only kept for SPX, NDX, SPY, QQQ, GLD, SLV, FXE, IWM/); await assert.rejects(def.load({ sym: 'SPX', mode: 'intraday', day: '2026-11-05' }), /no 15-minute chains are held/);
   await assert.rejects(def.load({ sym: 'QQQ', mode: 'eod', day: '' }), /too few end-of-day chains with a drawable smile are held for QQQ/);
 });
 
@@ -85,7 +85,7 @@ test('the SMILE command and the wiring: preview surface, loader, status panel, r
   const c = buildCommands({ isOn: () => true, now: () => Date.now() }).find(x => x.id === 'smile');
   assert.ok(c && c.help.length > 80 && c.example && c.opens && c.surface === 'widget.smile'); assert.doesNotMatch(`${c.help} ${c.opens}`, /\b(buy|sell|entry|target|stop|signal)\b/i);
   assert.deepEqual(c.run('spx').action, { kind: 'smile', sym: 'SPX', mode: 'eod' }); assert.deepEqual(c.run('nq intraday').action, { kind: 'smile', sym: 'NDX', mode: 'intraday' }); assert.deepEqual(c.run('').action, { kind: 'smile', sym: 'SPX', mode: 'eod' });
-  assert.match(c.run('zzz').error, /not a symbol I have a chain for/); assert.match(c.run('gld intraday').error, /15-minute chains are only kept for/);
+  assert.match(c.run('zzz').error, /not a symbol I have a chain for/); assert.match(c.run('uso intraday').error, /15-minute chains are only kept for/);
   const s = SURFACES.find(x => x.id === 'widget.smile'); assert.ok(s && s.hidden === 'preview' && s.kind === 'widget'); assert.ok(FEEL_KEYS.includes('smile')); assert.equal(FEATURES.smile.surface, 'widget.smile'); assert.ok(FEATURES.smile.where.some(w => /terrain card/.test(w)) && FEATURES.smile.where.some(w => /SMILE/.test(w)));
   const feel = fs.readFileSync(new URL('./terminalFeel.js', import.meta.url), 'utf8'); assert.match(feel, /smile: on\('widget\.smile'\)/); assert.match(feel, /import\('\.\/smileView\.js'\)/);
   assert.match(fs.readFileSync(new URL('./commandLine.js', import.meta.url), 'utf8'), /case 'smile'/); assert.doesNotMatch(fs.readFileSync(new URL('./commandCore.js', import.meta.url), 'utf8'), /from '\.\/smileView\.js'/);

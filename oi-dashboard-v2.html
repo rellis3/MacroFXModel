@@ -1072,6 +1072,10 @@ gkPills();
 // ── 05e dealer hedge flow: the schedule of what dealers must trade on the way to each price (js/greekLayers.js hedgeFlow) ───────────
 // ── 05e Day drift: the Cboe levels at the first snapshot of the US day vs now, and (once the 15-minute log has data) what traded between snapshots ──
 const DD_PAIRS = { NAS100_USD: 'NDX', SPX500_USD: 'SPX', US2000_USD: null, US30_USD: null };
+// The 15-minute flow log (/api/cboe-intraday) per market. ETF proxies (GLD, FXE, SLV, IWM; added 2026-12-10) trade in their own price units,
+// so their strikes are shown at the market's price by the ratio of the OI capture's spot to the ETF's spot (approximate: a fixed ratio).
+const DD_FLOW = { NAS100_USD: 'NDX', SPX500_USD: 'SPX', US2000_USD: 'IWM', 'XAU/USD': 'GLD', 'EUR/USD': 'FXE', 'XAG/USD': 'SLV' };
+const DD_PROXY = new Set(['IWM', 'GLD', 'FXE', 'SLV']);
 const DD_LEVELS = [['callWallGamma', 'Call wall (gamma)', '#2f8fcc'], ['putWallGamma', 'Put wall (gamma)', '#c07f22'], ['gexFlip', 'GEX flip', '#9b7be0'], ['maxPain', 'Max pain', '#d6b44a']];
 const DD_CACHE = {};
 async function ddGet(url) { const c = DD_CACHE[url]; if (c && Date.now() - c.at < 120000) return c.j; const r = await fetch(url, { cache: 'no-store' }); const j = await r.json(); DD_CACHE[url] = { at: Date.now(), j }; return j; }
@@ -1089,7 +1093,8 @@ function ddRows(row) {
 async function drawDayDrift() {
   const body = $('#ddBody'); if (!body) return;
   const pair = SYM;
-  if (!(pair in DD_PAIRS)) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty">The Cboe books cover Nasdaq, S&P, Russell and Dow. Pick one of those markets in the bar above.</div>'; return; }
+  if (!(pair in DD_PAIRS) && DD_FLOW[pair]) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty" style="margin-bottom:10px">Cboe level snapshots cover the US indices only; below is what traded in ' + DD_FLOW[pair] + ' options through the day.</div><div id="ddFlow"><div class="empty">Checking the 15-minute log…</div></div>'; drawDayFlow(pair, null); return; }
+  if (!(pair in DD_PAIRS)) { $('#ddDay').style.display = 'none'; body.innerHTML = '<div class="empty">The Cboe books cover Nasdaq, S&P, Russell and Dow, and the 15-minute flow log adds gold, silver and EUR/USD. Pick one of those markets in the bar above.</div>'; return; }
   $('#ddDay').style.display = '';
   let snap;
   try { snap = ((await ddGet('/api/cboe-snapshots?pair=' + encodeURIComponent(pair))).data || {})[pair] || {}; }
@@ -1139,16 +1144,16 @@ async function drawDayDrift() {
 // until then (or on a day it did not cover) this says so rather than drawing nothing.
 async function drawDayFlow(pair, day) {
   const el = $('#ddFlow'); if (!el) return;
-  const sym = DD_PAIRS[pair];
+  const sym = DD_FLOW[pair];
   const msg = t => { el.innerHTML = '<div class="sub" style="margin:0;color:var(--tx2)"><b>What traded through the day</b></div><div class="empty" style="margin-top:6px">' + t + '</div>'; };
-  if (!sym) return msg('The 15-minute volume log covers the S&P (SPX) and Nasdaq (NDX) only.');
+  if (!sym) return msg('The 15-minute volume log covers the S&P, Nasdaq, Russell (IWM), gold (GLD), silver (SLV) and EUR/USD (FXE) only.');
   let idx;
   try { idx = await ddGet('/api/cboe-intraday'); } catch (e) { return msg('The intraday log is not live on the server yet.'); }
   if (!idx?.ok) return msg('The intraday log is not live on the server yet.');
   const have = idx.snapshotsPerDay?.[sym] || {};
   const logged = Object.keys(have).sort();
   if (!logged.length) return msg('The 15-minute log has started but holds no ' + sym + ' snapshots yet. The first ones arrive during the next US session.');
-  const useDay = have[day] ? day : logged[logged.length - 1];
+  const useDay = day && have[day] ? day : logged[logged.length - 1];
   let d;
   try { d = await ddGet('/api/cboe-intraday?sym=' + sym + '&date=' + useDay); } catch (e) { return msg('Could not read the log: ' + esc(e.message)); }
   if (!d?.ok || !d.steps?.length) return msg('Only ' + (have[useDay] || 0) + ' snapshot(s) so far for ' + useDay + '; flow needs two.');
@@ -1157,15 +1162,17 @@ async function drawDayFlow(pair, day) {
   for (const s of d.steps) for (const f of s.flow) { if (Math.abs(f.K - spot) > band) continue; const e = agg.get(f.K) || { K: f.K, c: 0, p: 0 }; e.c += f.callVol; e.p += f.putVol; agg.set(f.K, e); }
   const bars = [...agg.values()].sort((a, b) => b.K - a.K);
   if (!bars.length) return msg('Snapshots exist but nothing traded within 3% of price between them.');
+  const proxy = DD_PROXY.has(sym), ratio = proxy && CUR?.spot > 0 && spot > 0 ? CUR.spot / spot : null;
+  const kTxt = K => ratio ? fmtMove(K) + ' ≈ ' + fmtMove(K * ratio) : fmtMove(K);
   const nearK = bars.reduce((m, b) => (Math.abs(b.K - spot) < Math.abs(m - spot) ? b.K : m), bars[0].K);
   const mx = Math.max(...bars.map(b => Math.max(b.c, b.p)), 1), rowH = 15, Hh = bars.length * rowH + 30, cx = 500, sc = 440 / mx;
   let s = `<svg width="100%" viewBox="0 0 1000 ${Hh}" style="max-width:1000px;display:block"><text x="${cx - 10}" y="12" fill="#c07f22" font-size="12" text-anchor="end">puts traded</text><text x="${cx + 10}" y="12" fill="#2f8fcc" font-size="12">calls traded</text><line x1="${cx}" x2="${cx}" y1="18" y2="${Hh}" stroke="#2a3340"/>`;
-  bars.forEach((b, i) => { const y = 22 + i * rowH, near = b.K === nearK; s += `<rect x="${cx - b.p * sc}" y="${y}" width="${b.p * sc}" height="${rowH - 3}" fill="#c07f22" opacity=".85"/><rect x="${cx}" y="${y}" width="${b.c * sc}" height="${rowH - 3}" fill="#2f8fcc" opacity=".85"/><text x="990" y="${y + 10}" fill="${near ? '#eef1f5' : '#6b7585'}" font-size="10.5" text-anchor="end">${fmtMove(b.K)}${near ? ' ← price' : ''}</text>`; });
+  bars.forEach((b, i) => { const y = 22 + i * rowH, near = b.K === nearK; s += `<rect x="${cx - b.p * sc}" y="${y}" width="${b.p * sc}" height="${rowH - 3}" fill="#c07f22" opacity=".85"/><rect x="${cx}" y="${y}" width="${b.c * sc}" height="${rowH - 3}" fill="#2f8fcc" opacity=".85"/><text x="990" y="${y + 10}" fill="${near ? '#eef1f5' : '#6b7585'}" font-size="10.5" text-anchor="end">${kTxt(b.K)}${near ? ' ← price' : ''}</text>`; });
   s += '</svg>';
   const tot = d.steps.reduce((a, x) => a + x.vol, 0);
   const spark = d.steps.map(x => x.vol), smx = Math.max(...spark, 1);
   const sp = `<svg width="100%" viewBox="0 0 1000 46" style="max-width:1000px;display:block">${spark.map((v, i) => `<rect x="${i * (1000 / spark.length)}" y="${42 - v / smx * 38}" width="${Math.max(2, 1000 / spark.length - 3)}" height="${v / smx * 38}" fill="#6b7585"><title>${esc(d.steps[i].to.slice(11, 16))} UTC: ${v.toLocaleString()} contracts</title></rect>`).join('')}</svg>`;
-  el.innerHTML = `<div class="sub" style="margin:0 0 6px;color:var(--tx2)"><b>What traded through ${esc(useDay)}</b> (${esc(sym)} options, contracts per strike within 3% of price, summed over ${d.steps.length} fifteen-minute steps; ${tot.toLocaleString()} contracts in all)</div>${s}<div class="sub" style="margin:8px 0 2px">Contracts traded in each step</div>${sp}<div class="legend"><span>This is where trading happened, not who was long: Cboe's delayed feed carries no buyer or seller. Volume is the change in the day's cumulative count between snapshots.</span></div>`;
+  el.innerHTML = `<div class="sub" style="margin:0 0 6px;color:var(--tx2)"><b>What traded through ${esc(useDay)}</b> (${esc(sym)} options, contracts per strike within 3% of price, summed over ${d.steps.length} fifteen-minute steps; ${tot.toLocaleString()} contracts in all)${ratio ? '; ' + esc(sym) + ' strike ≈ market price at a ratio of ' + ratio.toFixed(ratio < 10 ? 4 : 2) + ', from the OI capture' : ''}</div>${s}<div class="sub" style="margin:8px 0 2px">Contracts traded in each step</div>${sp}<div class="legend"><span>This is where trading happened, not who was long: Cboe's delayed feed carries no buyer or seller. Volume is the change in the day's cumulative count between snapshots.</span></div>`;
 }
 // ── 05g Gamma and charm through the day: the same book (CME or Cboe, same toggles as the hedging map) re-priced at every price and every 15 minutes ahead ──
 // Model, not measurement: open interest is fixed at the snapshot, IV is held, dealers are assumed long calls / short puts. Time passing shrinks each contract's T
