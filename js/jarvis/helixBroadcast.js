@@ -2,6 +2,7 @@
 // Telegram goes from HERE, never from the laptop: after each upload the laptop tells this server, which sends the owner one note (sender helixBroadcast, ⚙ Alerts).
 //
 //   POST /api/helix/broadcast-published  { videoId, title, part, seconds?, format?, releaseKey? }  -> the "is up" note, once per video id; listed for Helix
+//   POST /api/helix/preview-video?caption=  (video/mp4 body) -> the owner's own Telegram chat, a programme not yet published (owner token only)
 //   POST /api/helix/broadcast-failed     { part, error }                                          -> a short failure note (at most FAIL_CAP a day)
 //   GET  /api/helix/broadcasts           owner only: the last published videos and podcast episodes, and the podcast feed's address
 //   GET  /api/helix/special-due          the rank-3 release (payrolls, CPI, a rate decision) printed 30-80 minutes ago that has no special yet, or none (read-only)
@@ -91,6 +92,19 @@ export async function mount(app, deps) {
         await update(s => { const it = s.items.find(x => x.id === id); if (!it || !!it.unsent === !sent) return { store: null }; if (sent) delete it.unsent; else it.unsent = true; return { store: s }; });
       }
       res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, resent: !!again, url: v.item.url, digest });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+
+  // POST /api/helix/preview-video?caption=  (video/mp4 body, under 49 MB): a programme NOT published yet, sent to the owner's own Telegram chat to look at first
+  // (owner 2026-12-10: "send me the video when it's done via telegram"). Owner token only (KV_WRITE_SECRET or HELIX_PODCAST_SECRET), never open; one try.
+  app.post('/api/helix/preview-video', express.raw({ type: ['video/mp4', 'application/octet-stream'], limit: '49mb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!ownerToken(req.get('X-Auth-Token'))) return res.status(401).json({ ok: false, error: 'owner token required' });
+    const buf = Buffer.isBuffer(req.body) ? req.body : null;
+    if (!buf || buf.length < 1000 || buf.toString('latin1', 4, 8) !== 'ftyp') return res.status(400).json({ ok: false, error: 'need an MP4 body' });
+    try {
+      const r = await deps.tgVideoAs?.('helixBroadcast', buf, String(req.query.caption ?? 'Helix preview (not published)').slice(0, 1000), String(req.query.name ?? 'helix-preview.mp4').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 80) || 'helix-preview.mp4');
+      res.status(r?.ok ? 200 : 502).json({ ok: !!r?.ok, bytes: buf.length, error: r?.error });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

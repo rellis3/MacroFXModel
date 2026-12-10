@@ -37520,6 +37520,14 @@ _mountGhostWalk(app, {
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
+    // a video to the owner's own chat (the Helix preview of a programme before it is published); one try, Telegram's 50 MB cap; the reason when refused
+    tgVideoAs: async (sender, buf, caption = '', name = 'helix-preview.mp4') => {
+      if (!tgAllOn() || !tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return { ok: false, error: 'Telegram is off for this sender' };
+      const fd = new FormData(); fd.append('chat_id', String(state.tg.chatId)); if (caption) fd.append('caption', String(caption).slice(0, 1000)); fd.append('supports_streaming', 'true');
+      fd.append('video', new Blob([buf], { type: 'video/mp4' }), name);
+      const r = await fetch(`https://api.telegram.org/bot${state.tg.token}/sendVideo`, { method: 'POST', body: fd, signal: AbortSignal.timeout(180_000) }), j = await r.json().catch(() => ({}));
+      return j.ok === true ? { ok: true } : { ok: false, error: j.description ?? `HTTP ${r.status}` };
+    },
     r2: { configured: _r2Ok, putBuffer: _r2PutBuffer, getBuffer: _r2GetBuffer, putJSON: _r2PutJSON, getJSON: _r2GetJSON },
     svcInterval, svcTimeout, svcEnabled, londonDate: _dpLondonDate,
     selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
