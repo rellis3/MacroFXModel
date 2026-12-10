@@ -3054,6 +3054,52 @@
    ]
   },
   {
+   "id": "oi-wall-touch-patterns",
+   "programme": "OI levels",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Gold OI lines by DTE, session, touch number, line type, regime",
+   "theory": "An OI line's reaction depends on how close expiry is, the time of day and which touch it is (e.g. 'GEX flip 3rd touch in the afternoon fades 67%').",
+   "why": "Owner 2026-12-10: track each level over different DTE and times of day; find touch patterns.",
+   "objective": "A main effect beats placebo lines by 5pp+ (BH, both halves), or a pattern cell by 8pp+ (BH over all cells, both halves, mirror finds none).",
+   "steps": [
+    {
+     "t": "Pre-registered (2026-12-10, A1 power)",
+     "done": true
+    },
+    {
+     "t": "Gold profiles rebuilt from 00:00 London (Asia in)",
+     "done": true
+    },
+    {
+     "t": "Scored: 0/15 main, 0/308 patterns",
+     "done": true
+    },
+    {
+     "t": "Forward prereg: Asia touches + GEX flip on IBKR intraday capture",
+     "done": false
+    }
+   ],
+   "outcome": "UNDERPOWERED x2: 0/15 main effects and 0/308 patterns pass (mirror on placebo lines 0/294). DTE, London/NY session, regime, call/put walls NULL. Leads: Asia touches +7.2pp [+1.5,+12.5], GEX flip +8.2pp [-0.1,+16.2], both halves, fail BH.",
+   "next": "Forward prereg for the two leads (Asia session, GEX flip) on the IBKR intraday capture (gold/NQ/ES); no DTE or time-of-day tags on the levels.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/oi-wall-touch-patterns/RESULTS.md"
+    ],
+    [
+     "Prereg",
+     "forge/OI_WALL_TOUCH_PATTERNS_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-10",
+     "Registered and scored: UNDERPOWERED x2. DTE, London/NY, regime, call/put walls NULL; leads Asia +7.2pp, GEX flip +8.2pp (both halves, fail BH). GEX flip x 3rd touch held 59.7% vs placebo 58.2%."
+    ]
+   ]
+  },
+  {
    "id": "intraday-heavy-strikes",
    "programme": "OI levels",
    "column": "idea",

@@ -10,15 +10,15 @@ Generated 2026-12-10.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **734** |
+| claims tested (validated + null + underpowered) | **736** |
 | validated | 201 |
 | null | 289 |
-| underpowered | 244 |
+| underpowered | 246 |
 | context (base rates, descriptions: not counted as tests) | 98 |
 | pre-registrations with no banked verdict (below) | 96 |
 
-**What the count says (Lesson 02 §05).** If none of the 734 claims were real, tests at the usual 5% size would still pass
-about **36.7** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 736 claims were real, tests at the usual 5% size would still pass
+about **36.8** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
 **roughly 37 of the 201 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -859,6 +859,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-08 | pa-bias-model-long | price | context | forge/PA_BIAS_MODEL_PREREG.md |
 | 2026-12-09 | line-edge-gold-vs-eur | volatility | underpowered | forge/LINE_EDGE_GOLD_VS_EUR_PREREG.md |
 | 2026-12-10 | oi-wall-building-forward | positioning | null | forge/OI_WALL_BUILDING_FORWARD_PREREG.md |
+| 2026-12-10 | oi-wall-touch-patterns-a | positioning | underpowered | forge/OI_WALL_TOUCH_PATTERNS_PREREG.md |
+| 2026-12-10 | oi-wall-touch-patterns-b | positioning | underpowered | forge/OI_WALL_TOUCH_PATTERNS_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

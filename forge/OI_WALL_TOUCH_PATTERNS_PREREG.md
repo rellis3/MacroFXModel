@@ -160,3 +160,5 @@ Counts come from the touch detector run without outcomes. Filled in before outco
 **Dropped:** the T-1 OI sensitivity (§6). It needs a second 00:00 build. ±0.5U-only placebos for family A stay reported.
 
 ## RESULTS
+
+Scored 2026-12-10: `analysis/output/oi-wall-touch-patterns/RESULTS.md`. Family A UNDERPOWERED (0/15 pass; DTE, London/NY, regime, call/put wall NULL; Asia +7.2pp and GEX flip +8.2pp leads). Family B UNDERPOWERED (0/308 pass, mirror 0/294).

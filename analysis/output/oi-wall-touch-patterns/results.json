@@ -1,0 +1,7116 @@
+{
+ "source": "touches_outcomes_T2_h0000.parquet",
+ "seed": 20261210,
+ "B": 2000,
+ "dates": 853,
+ "counts": {
+  "placebo:back": 3899,
+  "placebo:both": 10,
+  "placebo:through": 4064,
+  "placebo:unresolved": 605,
+  "real:back": 1130,
+  "real:both": 3,
+  "real:through": 1110,
+  "real:unresolved": 204
+ },
+ "all_touches": {
+  "n_real": 2240,
+  "n_plc": 7963,
+  "dates_real": 695,
+  "E_pp": 1.48,
+  "ci_pp": [
+   -0.96,
+   3.84
+  ],
+  "p": 0.249,
+  "halves_pp": [
+   2.2,
+   0.65
+  ],
+  "held_real": 50.4,
+  "held_plc": 49.0
+ },
+ "family_A": [
+  {
+   "cell": "DTE 0-5",
+   "n_real": 590,
+   "n_plc": 1755,
+   "dates_real": 145,
+   "E_pp": 2.35,
+   "ci_pp": [
+    -3.16,
+    7.77
+   ],
+   "p": 0.419,
+   "halves_pp": [
+    5.15,
+    -1.78
+   ],
+   "held_real": 51.2,
+   "held_plc": 48.8,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "DTE 6-15",
+   "n_real": 746,
+   "n_plc": 2770,
+   "dates_real": 256,
+   "E_pp": 1.33,
+   "ci_pp": [
+    -2.53,
+    4.97
+   ],
+   "p": 0.522,
+   "halves_pp": [
+    0.43,
+    2.44
+   ],
+   "held_real": 50.1,
+   "held_plc": 48.8,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "DTE 16+",
+   "n_real": 904,
+   "n_plc": 3438,
+   "dates_real": 294,
+   "E_pp": 1.06,
+   "ci_pp": [
+    -2.84,
+    4.84
+   ],
+   "p": 0.584,
+   "halves_pp": [
+    1.55,
+    0.61
+   ],
+   "held_real": 50.2,
+   "held_plc": 49.2,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "session Asia",
+   "n_real": 393,
+   "n_plc": 1422,
+   "dates_real": 270,
+   "E_pp": 7.23,
+   "ci_pp": [
+    1.47,
+    12.52
+   ],
+   "p": 0.012,
+   "halves_pp": [
+    6.91,
+    7.11
+   ],
+   "held_real": 53.4,
+   "held_plc": 46.2,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "session London",
+   "n_real": 720,
+   "n_plc": 2452,
+   "dates_real": 426,
+   "E_pp": -0.2,
+   "ci_pp": [
+    -4.37,
+    4.04
+   ],
+   "p": 0.917,
+   "halves_pp": [
+    3.85,
+    -4.51
+   ],
+   "held_real": 50.0,
+   "held_plc": 50.2,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "session NewYork",
+   "n_real": 1127,
+   "n_plc": 4089,
+   "dates_real": 525,
+   "E_pp": 0.51,
+   "ci_pp": [
+    -2.91,
+    3.79
+   ],
+   "p": 0.754,
+   "halves_pp": [
+    0.18,
+    1.05
+   ],
+   "held_real": 49.7,
+   "held_plc": 49.2,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "touch 1",
+   "n_real": 1040,
+   "n_plc": 3713,
+   "dates_real": 694,
+   "E_pp": 2.4,
+   "ci_pp": [
+    -1.26,
+    6.13
+   ],
+   "p": 0.198,
+   "halves_pp": [
+    4.57,
+    -0.04
+   ],
+   "held_real": 50.3,
+   "held_plc": 47.9,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "touch 2",
+   "n_real": 587,
+   "n_plc": 2150,
+   "dates_real": 470,
+   "E_pp": -2.24,
+   "ci_pp": [
+    -7.15,
+    2.58
+   ],
+   "p": 0.393,
+   "halves_pp": [
+    -4.59,
+    0.59
+   ],
+   "held_real": 47.5,
+   "held_plc": 49.8,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "touch 3+",
+   "n_real": 613,
+   "n_plc": 2100,
+   "dates_real": 263,
+   "E_pp": 3.46,
+   "ci_pp": [
+    -1.11,
+    7.74
+   ],
+   "p": 0.122,
+   "halves_pp": [
+    4.78,
+    1.87
+   ],
+   "held_real": 53.5,
+   "held_plc": 50.0,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "line call_wall",
+   "n_real": 1080,
+   "n_plc": 3924,
+   "dates_real": 436,
+   "E_pp": 0.48,
+   "ci_pp": [
+    -3.09,
+    3.83
+   ],
+   "p": 0.767,
+   "halves_pp": [
+    1.08,
+    -0.08
+   ],
+   "held_real": 49.5,
+   "held_plc": 49.1,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "line put_wall",
+   "n_real": 876,
+   "n_plc": 3222,
+   "dates_real": 341,
+   "E_pp": 1.26,
+   "ci_pp": [
+    -2.39,
+    4.94
+   ],
+   "p": 0.511,
+   "halves_pp": [
+    1.33,
+    1.06
+   ],
+   "held_real": 50.1,
+   "held_plc": 48.9,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "line gamma_peak",
+   "n_real": 572,
+   "n_plc": 2041,
+   "dates_real": 261,
+   "E_pp": -1.4,
+   "ci_pp": [
+    -6.15,
+    3.65
+   ],
+   "p": 0.568,
+   "halves_pp": [
+    0.99,
+    -3.75
+   ],
+   "held_real": 48.8,
+   "held_plc": 50.2,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "line gex_flip",
+   "n_real": 197,
+   "n_plc": 486,
+   "dates_real": 82,
+   "E_pp": 8.18,
+   "ci_pp": [
+    -0.14,
+    16.18
+   ],
+   "p": 0.055,
+   "halves_pp": [
+    7.93,
+    9.24
+   ],
+   "held_real": 57.4,
+   "held_plc": 49.2,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  },
+  {
+   "cell": "regime PIN",
+   "n_real": 1714,
+   "n_plc": 6279,
+   "dates_real": 572,
+   "E_pp": 1.36,
+   "ci_pp": [
+    -1.42,
+    4.11
+   ],
+   "p": 0.319,
+   "halves_pp": [
+    1.92,
+    0.95
+   ],
+   "held_real": 50.1,
+   "held_plc": 48.7,
+   "bh_q10": false,
+   "verdict": "NULL"
+  },
+  {
+   "cell": "regime BREAKOUT",
+   "n_real": 526,
+   "n_plc": 1684,
+   "dates_real": 123,
+   "E_pp": 1.77,
+   "ci_pp": [
+    -3.9,
+    7.08
+   ],
+   "p": 0.56,
+   "halves_pp": [
+    2.43,
+    -1.85
+   ],
+   "held_real": 51.7,
+   "held_plc": 49.9,
+   "bh_q10": false,
+   "verdict": "UNDERPOWERED"
+  }
+ ],
+ "family_B": {
+  "eligible": 308,
+  "passes": 0,
+  "bh_q10": 0,
+  "nominal_p05_share": 0.0714,
+  "cells": [
+   {
+    "cell": "DTE 0-5 \u00b7 session Asia",
+    "k": 2,
+    "n_real": 112,
+    "n_plc": 344,
+    "dates_real": 73,
+    "E_pp": 11.13,
+    "ci_pp": [
+     0.58,
+     21.53
+    ],
+    "p": 0.042,
+    "halves_pp": [
+     18.43,
+     6.67
+    ],
+    "held_real": 53.6,
+    "held_plc": 42.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London",
+    "k": 2,
+    "n_real": 191,
+    "n_plc": 582,
+    "dates_real": 103,
+    "E_pp": 1.51,
+    "ci_pp": [
+     -7.13,
+     10.7
+    ],
+    "p": 0.763,
+    "halves_pp": [
+     10.13,
+     -9.8
+    ],
+    "held_real": 52.9,
+    "held_plc": 51.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork",
+    "k": 2,
+    "n_real": 287,
+    "n_plc": 829,
+    "dates_real": 114,
+    "E_pp": -0.57,
+    "ci_pp": [
+     -8.29,
+     6.93
+    ],
+    "p": 0.872,
+    "halves_pp": [
+     -1.0,
+     -0.78
+    ],
+    "held_real": 49.1,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia",
+    "k": 2,
+    "n_real": 131,
+    "n_plc": 454,
+    "dates_real": 94,
+    "E_pp": 2.13,
+    "ci_pp": [
+     -7.09,
+     11.28
+    ],
+    "p": 0.646,
+    "halves_pp": [
+     1.96,
+     2.43
+    ],
+    "held_real": 51.9,
+    "held_plc": 49.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London",
+    "k": 2,
+    "n_real": 224,
+    "n_plc": 861,
+    "dates_real": 144,
+    "E_pp": 0.99,
+    "ci_pp": [
+     -5.89,
+     7.74
+    ],
+    "p": 0.799,
+    "halves_pp": [
+     0.67,
+     1.18
+    ],
+    "held_real": 50.0,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork",
+    "k": 2,
+    "n_real": 391,
+    "n_plc": 1455,
+    "dates_real": 196,
+    "E_pp": 1.23,
+    "ci_pp": [
+     -3.97,
+     6.33
+    ],
+    "p": 0.676,
+    "halves_pp": [
+     0.01,
+     3.36
+    ],
+    "held_real": 49.6,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia",
+    "k": 2,
+    "n_real": 150,
+    "n_plc": 624,
+    "dates_real": 103,
+    "E_pp": 8.99,
+    "ci_pp": [
+     -0.43,
+     17.4
+    ],
+    "p": 0.058,
+    "halves_pp": [
+     4.4,
+     10.53
+    ],
+    "held_real": 54.7,
+    "held_plc": 45.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London",
+    "k": 2,
+    "n_real": 305,
+    "n_plc": 1009,
+    "dates_real": 179,
+    "E_pp": -2.35,
+    "ci_pp": [
+     -9.4,
+     3.99
+    ],
+    "p": 0.512,
+    "halves_pp": [
+     1.87,
+     -6.03
+    ],
+    "held_real": 48.2,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork",
+    "k": 2,
+    "n_real": 449,
+    "n_plc": 1805,
+    "dates_real": 215,
+    "E_pp": 0.53,
+    "ci_pp": [
+     -4.48,
+     5.27
+    ],
+    "p": 0.794,
+    "halves_pp": [
+     0.78,
+     0.26
+    ],
+    "held_real": 50.1,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1",
+    "k": 2,
+    "n_real": 289,
+    "n_plc": 835,
+    "dates_real": 145,
+    "E_pp": 7.74,
+    "ci_pp": [
+     -0.16,
+     15.17
+    ],
+    "p": 0.056,
+    "halves_pp": [
+     12.13,
+     2.49
+    ],
+    "held_real": 54.3,
+    "held_plc": 46.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 2",
+    "k": 2,
+    "n_real": 156,
+    "n_plc": 480,
+    "dates_real": 102,
+    "E_pp": -3.24,
+    "ci_pp": [
+     -13.55,
+     6.63
+    ],
+    "p": 0.544,
+    "halves_pp": [
+     -5.46,
+     0.91
+    ],
+    "held_real": 45.5,
+    "held_plc": 48.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 3+",
+    "k": 2,
+    "n_real": 145,
+    "n_plc": 440,
+    "dates_real": 59,
+    "E_pp": -2.15,
+    "ci_pp": [
+     -12.37,
+     7.17
+    ],
+    "p": 0.638,
+    "halves_pp": [
+     3.2,
+     -14.3
+    ],
+    "held_real": 51.0,
+    "held_plc": 53.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1",
+    "k": 2,
+    "n_real": 347,
+    "n_plc": 1338,
+    "dates_real": 256,
+    "E_pp": -2.48,
+    "ci_pp": [
+     -8.56,
+     3.21
+    ],
+    "p": 0.397,
+    "halves_pp": [
+     -3.36,
+     -1.46
+    ],
+    "held_real": 46.4,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 2",
+    "k": 2,
+    "n_real": 201,
+    "n_plc": 753,
+    "dates_real": 173,
+    "E_pp": 5.99,
+    "ci_pp": [
+     -2.42,
+     13.89
+    ],
+    "p": 0.172,
+    "halves_pp": [
+     3.14,
+     9.43
+    ],
+    "held_real": 54.7,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+",
+    "k": 2,
+    "n_real": 198,
+    "n_plc": 679,
+    "dates_real": 97,
+    "E_pp": 3.27,
+    "ci_pp": [
+     -4.1,
+     10.61
+    ],
+    "p": 0.383,
+    "halves_pp": [
+     4.4,
+     1.7
+    ],
+    "held_real": 52.0,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1",
+    "k": 2,
+    "n_real": 404,
+    "n_plc": 1540,
+    "dates_real": 293,
+    "E_pp": 3.02,
+    "ci_pp": [
+     -2.57,
+     8.63
+    ],
+    "p": 0.294,
+    "halves_pp": [
+     6.39,
+     -0.46
+    ],
+    "held_real": 50.7,
+    "held_plc": 47.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2",
+    "k": 2,
+    "n_real": 230,
+    "n_plc": 917,
+    "dates_real": 195,
+    "E_pp": -8.54,
+    "ci_pp": [
+     -16.18,
+     -0.88
+    ],
+    "p": 0.032,
+    "halves_pp": [
+     -10.69,
+     -6.47
+    ],
+    "held_real": 42.6,
+    "held_plc": 51.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+",
+    "k": 2,
+    "n_real": 270,
+    "n_plc": 981,
+    "dates_real": 107,
+    "E_pp": 6.38,
+    "ci_pp": [
+     -0.19,
+     12.79
+    ],
+    "p": 0.06,
+    "halves_pp": [
+     4.92,
+     7.35
+    ],
+    "held_real": 55.9,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 237,
+    "n_plc": 771,
+    "dates_real": 99,
+    "E_pp": 0.96,
+    "ci_pp": [
+     -8.47,
+     10.06
+    ],
+    "p": 0.82,
+    "halves_pp": [
+     4.16,
+     -2.65
+    ],
+    "held_real": 50.6,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 265,
+    "n_plc": 789,
+    "dates_real": 89,
+    "E_pp": -0.37,
+    "ci_pp": [
+     -7.03,
+     6.47
+    ],
+    "p": 0.884,
+    "halves_pp": [
+     0.88,
+     -2.85
+    ],
+    "held_real": 48.7,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 149,
+    "n_plc": 450,
+    "dates_real": 69,
+    "E_pp": -6.16,
+    "ci_pp": [
+     -15.94,
+     4.17
+    ],
+    "p": 0.206,
+    "halves_pp": [
+     0.54,
+     -11.92
+    ],
+    "held_real": 42.3,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line gex_flip",
+    "k": 2,
+    "n_real": 77,
+    "n_plc": 137,
+    "dates_real": 31,
+    "E_pp": 15.94,
+    "ci_pp": [
+     2.41,
+     29.94
+    ],
+    "p": 0.02,
+    "halves_pp": [
+     17.58,
+     10.82
+    ],
+    "held_real": 59.7,
+    "held_plc": 43.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 409,
+    "n_plc": 1487,
+    "dates_real": 158,
+    "E_pp": -0.43,
+    "ci_pp": [
+     -5.28,
+     4.1
+    ],
+    "p": 0.867,
+    "halves_pp": [
+     -1.36,
+     0.43
+    ],
+    "held_real": 47.9,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 258,
+    "n_plc": 1008,
+    "dates_real": 111,
+    "E_pp": 3.21,
+    "ci_pp": [
+     -3.72,
+     9.67
+    ],
+    "p": 0.358,
+    "halves_pp": [
+     1.69,
+     5.18
+    ],
+    "held_real": 52.7,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 196,
+    "n_plc": 679,
+    "dates_real": 85,
+    "E_pp": 6.14,
+    "ci_pp": [
+     -1.59,
+     13.74
+    ],
+    "p": 0.121,
+    "halves_pp": [
+     6.64,
+     5.19
+    ],
+    "held_real": 54.6,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 434,
+    "n_plc": 1666,
+    "dates_real": 179,
+    "E_pp": 1.06,
+    "ci_pp": [
+     -4.15,
+     6.47
+    ],
+    "p": 0.679,
+    "halves_pp": [
+     1.6,
+     0.64
+    ],
+    "held_real": 50.5,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 353,
+    "n_plc": 1425,
+    "dates_real": 141,
+    "E_pp": 1.01,
+    "ci_pp": [
+     -4.84,
+     6.6
+    ],
+    "p": 0.741,
+    "halves_pp": [
+     1.22,
+     0.8
+    ],
+    "held_real": 49.3,
+    "held_plc": 48.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 227,
+    "n_plc": 912,
+    "dates_real": 107,
+    "E_pp": -4.29,
+    "ci_pp": [
+     -12.01,
+     3.28
+    ],
+    "p": 0.276,
+    "halves_pp": [
+     -3.88,
+     -4.67
+    ],
+    "held_real": 48.0,
+    "held_plc": 52.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line gex_flip",
+    "k": 2,
+    "n_real": 73,
+    "n_plc": 204,
+    "dates_real": 30,
+    "E_pp": 8.41,
+    "ci_pp": [
+     -4.55,
+     21.83
+    ],
+    "p": 0.201,
+    "halves_pp": [
+     8.72,
+     7.41
+    ],
+    "held_real": 58.9,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 408,
+    "n_plc": 1211,
+    "dates_real": 110,
+    "E_pp": 1.93,
+    "ci_pp": [
+     -4.92,
+     8.32
+    ],
+    "p": 0.575,
+    "halves_pp": [
+     4.47,
+     -1.0
+    ],
+    "held_real": 51.2,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 182,
+    "n_plc": 544,
+    "dates_real": 35,
+    "E_pp": 3.3,
+    "ci_pp": [
+     -6.54,
+     13.6
+    ],
+    "p": 0.522,
+    "halves_pp": [
+     6.34,
+     -3.9
+    ],
+    "held_real": 51.1,
+    "held_plc": 47.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 557,
+    "n_plc": 2165,
+    "dates_real": 206,
+    "E_pp": 1.37,
+    "ci_pp": [
+     -2.7,
+     5.55
+    ],
+    "p": 0.521,
+    "halves_pp": [
+     0.48,
+     1.98
+    ],
+    "held_real": 49.9,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 189,
+    "n_plc": 605,
+    "dates_real": 50,
+    "E_pp": 1.04,
+    "ci_pp": [
+     -8.99,
+     9.88
+    ],
+    "p": 0.857,
+    "halves_pp": [
+     -0.42,
+     8.52
+    ],
+    "held_real": 50.8,
+    "held_plc": 49.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 749,
+    "n_plc": 2903,
+    "dates_real": 256,
+    "E_pp": 0.96,
+    "ci_pp": [
+     -3.15,
+     5.13
+    ],
+    "p": 0.65,
+    "halves_pp": [
+     0.83,
+     1.04
+    ],
+    "held_real": 49.5,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 155,
+    "n_plc": 535,
+    "dates_real": 38,
+    "E_pp": 1.21,
+    "ci_pp": [
+     -8.79,
+     10.43
+    ],
+    "p": 0.848,
+    "halves_pp": [
+     2.51,
+     -14.69
+    ],
+    "held_real": 53.5,
+    "held_plc": 52.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1",
+    "k": 2,
+    "n_real": 302,
+    "n_plc": 1086,
+    "dates_real": 270,
+    "E_pp": 8.98,
+    "ci_pp": [
+     2.21,
+     15.41
+    ],
+    "p": 0.009,
+    "halves_pp": [
+     6.5,
+     10.44
+    ],
+    "held_real": 53.6,
+    "held_plc": 44.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 2",
+    "k": 2,
+    "n_real": 61,
+    "n_plc": 240,
+    "dates_real": 57,
+    "E_pp": -4.99,
+    "ci_pp": [
+     -18.94,
+     8.88
+    ],
+    "p": 0.492,
+    "halves_pp": [
+     6.54,
+     -11.11
+    ],
+    "held_real": 49.2,
+    "held_plc": 54.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1",
+    "k": 2,
+    "n_real": 353,
+    "n_plc": 1259,
+    "dates_real": 311,
+    "E_pp": 1.85,
+    "ci_pp": [
+     -4.02,
+     7.54
+    ],
+    "p": 0.567,
+    "halves_pp": [
+     11.15,
+     -11.13
+    ],
+    "held_real": 52.1,
+    "held_plc": 50.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2",
+    "k": 2,
+    "n_real": 211,
+    "n_plc": 712,
+    "dates_real": 198,
+    "E_pp": -5.43,
+    "ci_pp": [
+     -13.57,
+     2.72
+    ],
+    "p": 0.187,
+    "halves_pp": [
+     -10.74,
+     0.13
+    ],
+    "held_real": 46.0,
+    "held_plc": 51.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 3+",
+    "k": 2,
+    "n_real": 156,
+    "n_plc": 481,
+    "dates_real": 93,
+    "E_pp": 2.41,
+    "ci_pp": [
+     -6.38,
+     10.97
+    ],
+    "p": 0.59,
+    "halves_pp": [
+     5.18,
+     0.94
+    ],
+    "held_real": 50.6,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1",
+    "k": 2,
+    "n_real": 385,
+    "n_plc": 1368,
+    "dates_real": 319,
+    "E_pp": -2.27,
+    "ci_pp": [
+     -7.75,
+     3.26
+    ],
+    "p": 0.393,
+    "halves_pp": [
+     -2.69,
+     -1.92
+    ],
+    "held_real": 46.0,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2",
+    "k": 2,
+    "n_real": 315,
+    "n_plc": 1198,
+    "dates_real": 278,
+    "E_pp": 0.34,
+    "ci_pp": [
+     -6.2,
+     6.82
+    ],
+    "p": 0.887,
+    "halves_pp": [
+     -2.59,
+     4.95
+    ],
+    "held_real": 48.3,
+    "held_plc": 47.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+",
+    "k": 2,
+    "n_real": 427,
+    "n_plc": 1523,
+    "dates_real": 221,
+    "E_pp": 3.08,
+    "ci_pp": [
+     -2.75,
+     8.62
+    ],
+    "p": 0.275,
+    "halves_pp": [
+     4.46,
+     0.87
+    ],
+    "held_real": 54.1,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 214,
+    "n_plc": 734,
+    "dates_real": 156,
+    "E_pp": 3.37,
+    "ci_pp": [
+     -3.86,
+     10.51
+    ],
+    "p": 0.342,
+    "halves_pp": [
+     -1.54,
+     5.91
+    ],
+    "held_real": 48.6,
+    "held_plc": 45.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 139,
+    "n_plc": 577,
+    "dates_real": 97,
+    "E_pp": 10.24,
+    "ci_pp": [
+     0.63,
+     18.49
+    ],
+    "p": 0.029,
+    "halves_pp": [
+     13.41,
+     8.1
+    ],
+    "held_real": 57.6,
+    "held_plc": 47.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 106,
+    "n_plc": 376,
+    "dates_real": 80,
+    "E_pp": 1.09,
+    "ci_pp": [
+     -9.92,
+     11.13
+    ],
+    "p": 0.823,
+    "halves_pp": [
+     -3.34,
+     3.4
+    ],
+    "held_real": 51.9,
+    "held_plc": 50.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 349,
+    "n_plc": 1190,
+    "dates_real": 240,
+    "E_pp": -0.51,
+    "ci_pp": [
+     -6.57,
+     5.43
+    ],
+    "p": 0.876,
+    "halves_pp": [
+     3.04,
+     -3.41
+    ],
+    "held_real": 49.6,
+    "held_plc": 50.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 285,
+    "n_plc": 1012,
+    "dates_real": 169,
+    "E_pp": -0.38,
+    "ci_pp": [
+     -7.0,
+     6.05
+    ],
+    "p": 0.905,
+    "halves_pp": [
+     3.81,
+     -5.42
+    ],
+    "held_real": 49.1,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 192,
+    "n_plc": 625,
+    "dates_real": 119,
+    "E_pp": -3.53,
+    "ci_pp": [
+     -11.56,
+     4.49
+    ],
+    "p": 0.386,
+    "halves_pp": [
+     -2.63,
+     -4.37
+    ],
+    "held_real": 46.9,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 517,
+    "n_plc": 2000,
+    "dates_real": 291,
+    "E_pp": 0.05,
+    "ci_pp": [
+     -4.75,
+     4.7
+    ],
+    "p": 0.945,
+    "halves_pp": [
+     0.69,
+     -0.7
+    ],
+    "held_real": 49.9,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 452,
+    "n_plc": 1633,
+    "dates_real": 240,
+    "E_pp": -0.54,
+    "ci_pp": [
+     -5.94,
+     4.74
+    ],
+    "p": 0.815,
+    "halves_pp": [
+     -2.43,
+     2.07
+    ],
+    "held_real": 48.5,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 274,
+    "n_plc": 1040,
+    "dates_real": 170,
+    "E_pp": -0.9,
+    "ci_pp": [
+     -7.41,
+     5.37
+    ],
+    "p": 0.789,
+    "halves_pp": [
+     4.62,
+     -7.13
+    ],
+    "held_real": 48.9,
+    "held_plc": 49.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line gex_flip",
+    "k": 2,
+    "n_real": 109,
+    "n_plc": 274,
+    "dates_real": 59,
+    "E_pp": 5.78,
+    "ci_pp": [
+     -6.05,
+     16.88
+    ],
+    "p": 0.295,
+    "halves_pp": [
+     4.14,
+     15.58
+    ],
+    "held_real": 55.0,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 325,
+    "n_plc": 1204,
+    "dates_real": 226,
+    "E_pp": 7.09,
+    "ci_pp": [
+     0.91,
+     12.73
+    ],
+    "p": 0.024,
+    "halves_pp": [
+     5.56,
+     7.55
+    ],
+    "held_real": 53.8,
+    "held_plc": 46.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 68,
+    "n_plc": 218,
+    "dates_real": 44,
+    "E_pp": 8.35,
+    "ci_pp": [
+     -6.44,
+     21.79
+    ],
+    "p": 0.274,
+    "halves_pp": [
+     10.28,
+     5.38
+    ],
+    "held_real": 51.5,
+    "held_plc": 43.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 555,
+    "n_plc": 1937,
+    "dates_real": 343,
+    "E_pp": -1.74,
+    "ci_pp": [
+     -6.51,
+     3.2
+    ],
+    "p": 0.483,
+    "halves_pp": [
+     2.29,
+     -4.74
+    ],
+    "held_real": 47.9,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 165,
+    "n_plc": 515,
+    "dates_real": 83,
+    "E_pp": 4.74,
+    "ci_pp": [
+     -4.32,
+     13.32
+    ],
+    "p": 0.314,
+    "halves_pp": [
+     6.24,
+     -2.58
+    ],
+    "held_real": 57.0,
+    "held_plc": 52.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 834,
+    "n_plc": 3138,
+    "dates_real": 420,
+    "E_pp": 1.15,
+    "ci_pp": [
+     -2.68,
+     4.89
+    ],
+    "p": 0.537,
+    "halves_pp": [
+     0.7,
+     1.66
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 293,
+    "n_plc": 951,
+    "dates_real": 105,
+    "E_pp": -1.46,
+    "ci_pp": [
+     -8.58,
+     5.31
+    ],
+    "p": 0.652,
+    "halves_pp": [
+     -0.95,
+     -5.18
+    ],
+    "held_real": 48.8,
+    "held_plc": 50.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 506,
+    "n_plc": 1818,
+    "dates_real": 435,
+    "E_pp": 2.16,
+    "ci_pp": [
+     -2.97,
+     7.5
+    ],
+    "p": 0.429,
+    "halves_pp": [
+     5.05,
+     -0.83
+    ],
+    "held_real": 49.4,
+    "held_plc": 47.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 405,
+    "n_plc": 1482,
+    "dates_real": 340,
+    "E_pp": 1.95,
+    "ci_pp": [
+     -3.42,
+     7.42
+    ],
+    "p": 0.529,
+    "halves_pp": [
+     2.95,
+     0.84
+    ],
+    "held_real": 50.1,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 260,
+    "n_plc": 940,
+    "dates_real": 260,
+    "E_pp": -4.27,
+    "ci_pp": [
+     -11.48,
+     2.47
+    ],
+    "p": 0.236,
+    "halves_pp": [
+     -2.87,
+     -5.59
+    ],
+    "held_real": 46.2,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line gex_flip",
+    "k": 2,
+    "n_real": 88,
+    "n_plc": 256,
+    "dates_real": 82,
+    "E_pp": 12.22,
+    "ci_pp": [
+     0.35,
+     23.59
+    ],
+    "p": 0.044,
+    "halves_pp": [
+     15.99,
+     5.85
+    ],
+    "held_real": 59.1,
+    "held_plc": 46.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 291,
+    "n_plc": 1060,
+    "dates_real": 270,
+    "E_pp": -4.93,
+    "ci_pp": [
+     -11.85,
+     1.92
+    ],
+    "p": 0.179,
+    "halves_pp": [
+     -6.51,
+     -3.32
+    ],
+    "held_real": 46.4,
+    "held_plc": 51.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 225,
+    "n_plc": 852,
+    "dates_real": 204,
+    "E_pp": -0.5,
+    "ci_pp": [
+     -7.77,
+     6.75
+    ],
+    "p": 0.893,
+    "halves_pp": [
+     -3.62,
+     3.31
+    ],
+    "held_real": 48.4,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 156,
+    "n_plc": 582,
+    "dates_real": 156,
+    "E_pp": 0.42,
+    "ci_pp": [
+     -9.27,
+     10.33
+    ],
+    "p": 0.934,
+    "halves_pp": [
+     4.02,
+     -3.23
+    ],
+    "held_real": 51.3,
+    "held_plc": 50.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line call_wall",
+    "k": 2,
+    "n_real": 283,
+    "n_plc": 1046,
+    "dates_real": 145,
+    "E_pp": 3.1,
+    "ci_pp": [
+     -3.05,
+     9.49
+    ],
+    "p": 0.315,
+    "halves_pp": [
+     2.02,
+     3.75
+    ],
+    "held_real": 53.0,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line put_wall",
+    "k": 2,
+    "n_real": 246,
+    "n_plc": 888,
+    "dates_real": 107,
+    "E_pp": 1.74,
+    "ci_pp": [
+     -4.58,
+     8.33
+    ],
+    "p": 0.607,
+    "halves_pp": [
+     3.2,
+     -0.46
+    ],
+    "held_real": 51.6,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line gamma_peak",
+    "k": 2,
+    "n_real": 156,
+    "n_plc": 519,
+    "dates_real": 78,
+    "E_pp": 1.7,
+    "ci_pp": [
+     -6.37,
+     10.19
+    ],
+    "p": 0.652,
+    "halves_pp": [
+     5.68,
+     -1.05
+    ],
+    "held_real": 50.6,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line gex_flip",
+    "k": 2,
+    "n_real": 62,
+    "n_plc": 91,
+    "dates_real": 29,
+    "E_pp": 1.44,
+    "ci_pp": [
+     -15.68,
+     18.12
+    ],
+    "p": 0.865,
+    "halves_pp": [
+     0.9,
+     5.45
+    ],
+    "held_real": 59.7,
+    "held_plc": 58.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 821,
+    "n_plc": 2972,
+    "dates_real": 572,
+    "E_pp": 2.34,
+    "ci_pp": [
+     -1.61,
+     6.54
+    ],
+    "p": 0.279,
+    "halves_pp": [
+     5.4,
+     -0.15
+    ],
+    "held_real": 49.8,
+    "held_plc": 47.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 219,
+    "n_plc": 741,
+    "dates_real": 122,
+    "E_pp": 2.53,
+    "ci_pp": [
+     -5.83,
+     10.81
+    ],
+    "p": 0.601,
+    "halves_pp": [
+     2.81,
+     2.72
+    ],
+    "held_real": 52.1,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 459,
+    "n_plc": 1680,
+    "dates_real": 379,
+    "E_pp": -3.52,
+    "ci_pp": [
+     -8.94,
+     2.1
+    ],
+    "p": 0.226,
+    "halves_pp": [
+     -8.23,
+     0.57
+    ],
+    "held_real": 46.8,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 128,
+    "n_plc": 470,
+    "dates_real": 91,
+    "E_pp": 2.34,
+    "ci_pp": [
+     -8.22,
+     12.88
+    ],
+    "p": 0.682,
+    "halves_pp": [
+     2.54,
+     -0.06
+    ],
+    "held_real": 50.0,
+    "held_plc": 47.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 434,
+    "n_plc": 1627,
+    "dates_real": 206,
+    "E_pp": 4.69,
+    "ci_pp": [
+     -0.2,
+     9.72
+    ],
+    "p": 0.065,
+    "halves_pp": [
+     7.09,
+     3.15
+    ],
+    "held_real": 53.9,
+    "held_plc": 49.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 179,
+    "n_plc": 473,
+    "dates_real": 57,
+    "E_pp": -0.34,
+    "ci_pp": [
+     -9.34,
+     7.82
+    ],
+    "p": 0.934,
+    "halves_pp": [
+     1.01,
+     -9.0
+    ],
+    "held_real": 52.5,
+    "held_plc": 52.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line call_wall \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 929,
+    "n_plc": 3385,
+    "dates_real": 377,
+    "E_pp": 0.34,
+    "ci_pp": [
+     -3.09,
+     3.9
+    ],
+    "p": 0.829,
+    "halves_pp": [
+     0.62,
+     0.14
+    ],
+    "held_real": 49.4,
+    "held_plc": 49.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line call_wall \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 151,
+    "n_plc": 539,
+    "dates_real": 59,
+    "E_pp": 1.35,
+    "ci_pp": [
+     -9.12,
+     11.9
+    ],
+    "p": 0.807,
+    "halves_pp": [
+     2.47,
+     -4.98
+    ],
+    "held_real": 50.3,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line put_wall \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 652,
+    "n_plc": 2463,
+    "dates_real": 273,
+    "E_pp": 1.76,
+    "ci_pp": [
+     -2.65,
+     6.03
+    ],
+    "p": 0.419,
+    "halves_pp": [
+     1.93,
+     1.63
+    ],
+    "held_real": 50.2,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line put_wall \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 224,
+    "n_plc": 759,
+    "dates_real": 68,
+    "E_pp": -0.33,
+    "ci_pp": [
+     -7.95,
+     6.65
+    ],
+    "p": 0.923,
+    "halves_pp": [
+     0.21,
+     -3.14
+    ],
+    "held_real": 50.0,
+    "held_plc": 50.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line gamma_peak \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 449,
+    "n_plc": 1656,
+    "dates_real": 212,
+    "E_pp": -1.93,
+    "ci_pp": [
+     -7.19,
+     3.73
+    ],
+    "p": 0.487,
+    "halves_pp": [
+     -0.43,
+     -3.21
+    ],
+    "held_real": 47.9,
+    "held_plc": 49.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line gamma_peak \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 123,
+    "n_plc": 385,
+    "dates_real": 49,
+    "E_pp": 0.34,
+    "ci_pp": [
+     -10.64,
+     11.73
+    ],
+    "p": 0.933,
+    "halves_pp": [
+     3.1,
+     -5.13
+    ],
+    "held_real": 52.0,
+    "held_plc": 51.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line gex_flip \u00b7 regime PIN",
+    "k": 2,
+    "n_real": 75,
+    "n_plc": 214,
+    "dates_real": 40,
+    "E_pp": 13.34,
+    "ci_pp": [
+     1.62,
+     23.47
+    ],
+    "p": 0.022,
+    "halves_pp": [
+     14.37,
+     11.4
+    ],
+    "held_real": 58.7,
+    "held_plc": 45.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "line gex_flip \u00b7 regime BREAKOUT",
+    "k": 2,
+    "n_real": 122,
+    "n_plc": 272,
+    "dates_real": 42,
+    "E_pp": 4.35,
+    "ci_pp": [
+     -7.33,
+     15.88
+    ],
+    "p": 0.504,
+    "halves_pp": [
+     4.84,
+     2.63
+    ],
+    "held_real": 56.6,
+    "held_plc": 52.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session Asia \u00b7 touch 1",
+    "k": 3,
+    "n_real": 92,
+    "n_plc": 263,
+    "dates_real": 73,
+    "E_pp": 13.66,
+    "ci_pp": [
+     1.66,
+     25.58
+    ],
+    "p": 0.024,
+    "halves_pp": [
+     16.86,
+     11.94
+    ],
+    "held_real": 54.3,
+    "held_plc": 40.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 touch 1",
+    "k": 3,
+    "n_real": 94,
+    "n_plc": 301,
+    "dates_real": 76,
+    "E_pp": 6.95,
+    "ci_pp": [
+     -5.51,
+     18.92
+    ],
+    "p": 0.258,
+    "halves_pp": [
+     21.18,
+     -17.9
+    ],
+    "held_real": 57.4,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 1",
+    "k": 3,
+    "n_real": 103,
+    "n_plc": 271,
+    "dates_real": 75,
+    "E_pp": 3.49,
+    "ci_pp": [
+     -8.21,
+     13.89
+    ],
+    "p": 0.536,
+    "halves_pp": [
+     0.0,
+     8.29
+    ],
+    "held_real": 51.5,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 2",
+    "k": 3,
+    "n_real": 88,
+    "n_plc": 254,
+    "dates_real": 66,
+    "E_pp": -2.05,
+    "ci_pp": [
+     -15.61,
+     11.41
+    ],
+    "p": 0.789,
+    "halves_pp": [
+     -8.65,
+     14.86
+    ],
+    "held_real": 42.0,
+    "held_plc": 44.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 3+",
+    "k": 3,
+    "n_real": 96,
+    "n_plc": 304,
+    "dates_real": 47,
+    "E_pp": -2.8,
+    "ci_pp": [
+     -16.84,
+     10.16
+    ],
+    "p": 0.648,
+    "halves_pp": [
+     4.63,
+     -26.5
+    ],
+    "held_real": 53.1,
+    "held_plc": 55.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 touch 1",
+    "k": 3,
+    "n_real": 98,
+    "n_plc": 368,
+    "dates_real": 94,
+    "E_pp": 1.09,
+    "ci_pp": [
+     -10.69,
+     12.4
+    ],
+    "p": 0.875,
+    "halves_pp": [
+     -3.85,
+     4.72
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 touch 1",
+    "k": 3,
+    "n_real": 116,
+    "n_plc": 449,
+    "dates_real": 101,
+    "E_pp": 0.11,
+    "ci_pp": [
+     -9.98,
+     9.28
+    ],
+    "p": 0.997,
+    "halves_pp": [
+     3.05,
+     -4.83
+    ],
+    "held_real": 50.0,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 touch 2",
+    "k": 3,
+    "n_real": 66,
+    "n_plc": 257,
+    "dates_real": 65,
+    "E_pp": 0.97,
+    "ci_pp": [
+     -11.61,
+     14.21
+    ],
+    "p": 0.902,
+    "halves_pp": [
+     -4.51,
+     6.73
+    ],
+    "held_real": 50.0,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 1",
+    "k": 3,
+    "n_real": 133,
+    "n_plc": 521,
+    "dates_real": 113,
+    "E_pp": -7.38,
+    "ci_pp": [
+     -16.8,
+     2.03
+    ],
+    "p": 0.125,
+    "halves_pp": [
+     -8.16,
+     -5.35
+    ],
+    "held_real": 40.6,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 2",
+    "k": 3,
+    "n_real": 111,
+    "n_plc": 430,
+    "dates_real": 102,
+    "E_pp": 8.38,
+    "ci_pp": [
+     -3.05,
+     19.76
+    ],
+    "p": 0.162,
+    "halves_pp": [
+     4.8,
+     13.86
+    ],
+    "held_real": 56.8,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 3+",
+    "k": 3,
+    "n_real": 147,
+    "n_plc": 504,
+    "dates_real": 84,
+    "E_pp": 3.57,
+    "ci_pp": [
+     -5.65,
+     12.54
+    ],
+    "p": 0.447,
+    "halves_pp": [
+     4.11,
+     2.51
+    ],
+    "held_real": 52.4,
+    "held_plc": 48.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia \u00b7 touch 1",
+    "k": 3,
+    "n_real": 112,
+    "n_plc": 455,
+    "dates_real": 103,
+    "E_pp": 12.73,
+    "ci_pp": [
+     1.54,
+     23.39
+    ],
+    "p": 0.025,
+    "halves_pp": [
+     9.67,
+     13.67
+    ],
+    "held_real": 56.2,
+    "held_plc": 43.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 1",
+    "k": 3,
+    "n_real": 143,
+    "n_plc": 509,
+    "dates_real": 134,
+    "E_pp": -0.14,
+    "ci_pp": [
+     -9.49,
+     9.53
+    ],
+    "p": 0.982,
+    "halves_pp": [
+     10.62,
+     -12.86
+    ],
+    "held_real": 50.3,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 2",
+    "k": 3,
+    "n_real": 92,
+    "n_plc": 290,
+    "dates_real": 86,
+    "E_pp": -10.76,
+    "ci_pp": [
+     -24.23,
+     2.07
+    ],
+    "p": 0.107,
+    "halves_pp": [
+     -19.13,
+     -2.33
+    ],
+    "held_real": 41.3,
+    "held_plc": 52.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 3+",
+    "k": 3,
+    "n_real": 70,
+    "n_plc": 210,
+    "dates_real": 42,
+    "E_pp": 4.29,
+    "ci_pp": [
+     -9.35,
+     18.12
+    ],
+    "p": 0.54,
+    "halves_pp": [
+     14.18,
+     0.35
+    ],
+    "held_real": 52.9,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 1",
+    "k": 3,
+    "n_real": 149,
+    "n_plc": 576,
+    "dates_real": 131,
+    "E_pp": -1.63,
+    "ci_pp": [
+     -10.27,
+     6.97
+    ],
+    "p": 0.738,
+    "halves_pp": [
+     0.18,
+     -5.29
+    ],
+    "held_real": 47.0,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 2",
+    "k": 3,
+    "n_real": 116,
+    "n_plc": 514,
+    "dates_real": 110,
+    "E_pp": -4.59,
+    "ci_pp": [
+     -14.26,
+     5.37
+    ],
+    "p": 0.393,
+    "halves_pp": [
+     -2.32,
+     -6.51
+    ],
+    "held_real": 44.8,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 3+",
+    "k": 3,
+    "n_real": 184,
+    "n_plc": 715,
+    "dates_real": 90,
+    "E_pp": 5.49,
+    "ci_pp": [
+     -2.65,
+     13.59
+    ],
+    "p": 0.169,
+    "halves_pp": [
+     2.94,
+     7.76
+    ],
+    "held_real": 56.0,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 77,
+    "n_plc": 238,
+    "dates_real": 56,
+    "E_pp": 5.42,
+    "ci_pp": [
+     -10.32,
+     21.25
+    ],
+    "p": 0.495,
+    "halves_pp": [
+     12.63,
+     -1.87
+    ],
+    "held_real": 55.8,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 87,
+    "n_plc": 276,
+    "dates_real": 45,
+    "E_pp": -2.75,
+    "ci_pp": [
+     -15.8,
+     8.89
+    ],
+    "p": 0.639,
+    "halves_pp": [
+     5.86,
+     -14.65
+    ],
+    "held_real": 49.4,
+    "held_plc": 52.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 108,
+    "n_plc": 363,
+    "dates_real": 59,
+    "E_pp": -0.86,
+    "ci_pp": [
+     -13.54,
+     10.61
+    ],
+    "p": 0.895,
+    "halves_pp": [
+     -0.8,
+     -1.93
+    ],
+    "held_real": 50.9,
+    "held_plc": 51.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 131,
+    "n_plc": 370,
+    "dates_real": 66,
+    "E_pp": -5.68,
+    "ci_pp": [
+     -15.75,
+     4.76
+    ],
+    "p": 0.247,
+    "halves_pp": [
+     -8.02,
+     -1.67
+    ],
+    "held_real": 43.5,
+    "held_plc": 49.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 71,
+    "n_plc": 200,
+    "dates_real": 47,
+    "E_pp": -2.34,
+    "ci_pp": [
+     -15.6,
+     10.95
+    ],
+    "p": 0.734,
+    "halves_pp": [
+     5.68,
+     -9.14
+    ],
+    "held_real": 43.7,
+    "held_plc": 46.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 89,
+    "n_plc": 266,
+    "dates_real": 60,
+    "E_pp": -1.31,
+    "ci_pp": [
+     -12.27,
+     9.64
+    ],
+    "p": 0.838,
+    "halves_pp": [
+     -7.71,
+     2.87
+    ],
+    "held_real": 48.3,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 122,
+    "n_plc": 458,
+    "dates_real": 86,
+    "E_pp": 1.09,
+    "ci_pp": [
+     -7.53,
+     9.77
+    ],
+    "p": 0.787,
+    "halves_pp": [
+     5.81,
+     -2.85
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 79,
+    "n_plc": 315,
+    "dates_real": 53,
+    "E_pp": 0.8,
+    "ci_pp": [
+     -10.45,
+     12.14
+    ],
+    "p": 0.902,
+    "halves_pp": [
+     -4.93,
+     7.37
+    ],
+    "held_real": 49.4,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 60,
+    "n_plc": 195,
+    "dates_real": 40,
+    "E_pp": 11.92,
+    "ci_pp": [
+     -1.78,
+     26.29
+    ],
+    "p": 0.097,
+    "halves_pp": [
+     9.92,
+     13.3
+    ],
+    "held_real": 55.0,
+    "held_plc": 43.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 198,
+    "n_plc": 763,
+    "dates_real": 112,
+    "E_pp": -1.11,
+    "ci_pp": [
+     -7.97,
+     5.65
+    ],
+    "p": 0.749,
+    "halves_pp": [
+     -3.48,
+     2.02
+    ],
+    "held_real": 46.5,
+    "held_plc": 47.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 146,
+    "n_plc": 530,
+    "dates_real": 79,
+    "E_pp": 3.99,
+    "ci_pp": [
+     -5.22,
+     12.99
+    ],
+    "p": 0.383,
+    "halves_pp": [
+     4.28,
+     3.89
+    ],
+    "held_real": 53.4,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 97,
+    "n_plc": 367,
+    "dates_real": 59,
+    "E_pp": 5.44,
+    "ci_pp": [
+     -4.03,
+     14.78
+    ],
+    "p": 0.237,
+    "halves_pp": [
+     8.29,
+     1.11
+    ],
+    "held_real": 52.6,
+    "held_plc": 47.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 73,
+    "n_plc": 298,
+    "dates_real": 56,
+    "E_pp": 11.48,
+    "ci_pp": [
+     -1.37,
+     23.31
+    ],
+    "p": 0.081,
+    "halves_pp": [
+     3.39,
+     14.65
+    ],
+    "held_real": 53.4,
+    "held_plc": 41.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 150,
+    "n_plc": 494,
+    "dates_real": 98,
+    "E_pp": -5.01,
+    "ci_pp": [
+     -14.58,
+     4.3
+    ],
+    "p": 0.251,
+    "halves_pp": [
+     -5.68,
+     -4.62
+    ],
+    "held_real": 46.0,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 119,
+    "n_plc": 421,
+    "dates_real": 71,
+    "E_pp": 0.28,
+    "ci_pp": [
+     -10.56,
+     9.92
+    ],
+    "p": 0.913,
+    "halves_pp": [
+     8.65,
+     -7.85
+    ],
+    "held_real": 48.7,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 82,
+    "n_plc": 276,
+    "dates_real": 50,
+    "E_pp": -6.19,
+    "ci_pp": [
+     -18.79,
+     5.39
+    ],
+    "p": 0.314,
+    "halves_pp": [
+     -7.16,
+     -5.71
+    ],
+    "held_real": 46.3,
+    "held_plc": 52.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 211,
+    "n_plc": 874,
+    "dates_real": 120,
+    "E_pp": 1.58,
+    "ci_pp": [
+     -5.63,
+     8.65
+    ],
+    "p": 0.67,
+    "halves_pp": [
+     5.45,
+     -2.46
+    ],
+    "held_real": 52.6,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 175,
+    "n_plc": 733,
+    "dates_real": 95,
+    "E_pp": -0.57,
+    "ci_pp": [
+     -9.05,
+     7.78
+    ],
+    "p": 0.913,
+    "halves_pp": [
+     -3.95,
+     2.68
+    ],
+    "held_real": 48.0,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 106,
+    "n_plc": 473,
+    "dates_real": 64,
+    "E_pp": -4.43,
+    "ci_pp": [
+     -15.54,
+     5.85
+    ],
+    "p": 0.429,
+    "halves_pp": [
+     0.79,
+     -10.11
+    ],
+    "held_real": 49.1,
+    "held_plc": 53.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session Asia \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 81,
+    "n_plc": 252,
+    "dates_real": 58,
+    "E_pp": 10.32,
+    "ci_pp": [
+     -1.34,
+     21.53
+    ],
+    "p": 0.073,
+    "halves_pp": [
+     15.99,
+     7.67
+    ],
+    "held_real": 55.6,
+    "held_plc": 45.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 130,
+    "n_plc": 401,
+    "dates_real": 77,
+    "E_pp": -3.39,
+    "ci_pp": [
+     -13.86,
+     8.04
+    ],
+    "p": 0.528,
+    "halves_pp": [
+     6.41,
+     -13.46
+    ],
+    "held_real": 49.2,
+    "held_plc": 52.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 61,
+    "n_plc": 181,
+    "dates_real": 26,
+    "E_pp": 12.04,
+    "ci_pp": [
+     -2.92,
+     26.03
+    ],
+    "p": 0.124,
+    "halves_pp": [
+     16.01,
+     2.17
+    ],
+    "held_real": 60.7,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 197,
+    "n_plc": 558,
+    "dates_real": 85,
+    "E_pp": 2.02,
+    "ci_pp": [
+     -7.64,
+     11.26
+    ],
+    "p": 0.718,
+    "halves_pp": [
+     0.24,
+     3.2
+    ],
+    "held_real": 50.8,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 90,
+    "n_plc": 271,
+    "dates_real": 29,
+    "E_pp": -6.1,
+    "ci_pp": [
+     -17.24,
+     6.11
+    ],
+    "p": 0.298,
+    "halves_pp": [
+     -3.1,
+     -15.42
+    ],
+    "held_real": 45.6,
+    "held_plc": 51.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 111,
+    "n_plc": 385,
+    "dates_real": 78,
+    "E_pp": 2.0,
+    "ci_pp": [
+     -8.16,
+     12.25
+    ],
+    "p": 0.672,
+    "halves_pp": [
+     1.63,
+     2.24
+    ],
+    "held_real": 51.4,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 167,
+    "n_plc": 678,
+    "dates_real": 111,
+    "E_pp": 0.43,
+    "ci_pp": [
+     -7.13,
+     8.39
+    ],
+    "p": 0.879,
+    "halves_pp": [
+     0.17,
+     0.63
+    ],
+    "held_real": 49.1,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 279,
+    "n_plc": 1102,
+    "dates_real": 155,
+    "E_pp": 1.64,
+    "ci_pp": [
+     -3.85,
+     7.25
+    ],
+    "p": 0.591,
+    "halves_pp": [
+     0.19,
+     2.7
+    ],
+    "held_real": 49.8,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 112,
+    "n_plc": 353,
+    "dates_real": 41,
+    "E_pp": 0.1,
+    "ci_pp": [
+     -12.38,
+     12.13
+    ],
+    "p": 0.976,
+    "halves_pp": [
+     -1.28,
+     12.86
+    ],
+    "held_real": 49.1,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 133,
+    "n_plc": 567,
+    "dates_real": 90,
+    "E_pp": 9.21,
+    "ci_pp": [
+     -0.89,
+     18.18
+    ],
+    "p": 0.08,
+    "halves_pp": [
+     3.21,
+     10.91
+    ],
+    "held_real": 54.9,
+    "held_plc": 45.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 258,
+    "n_plc": 858,
+    "dates_real": 155,
+    "E_pp": -2.56,
+    "ci_pp": [
+     -10.06,
+     4.3
+    ],
+    "p": 0.502,
+    "halves_pp": [
+     1.28,
+     -4.84
+    ],
+    "held_real": 46.5,
+    "held_plc": 49.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 358,
+    "n_plc": 1478,
+    "dates_real": 180,
+    "E_pp": 0.33,
+    "ci_pp": [
+     -5.15,
+     5.68
+    ],
+    "p": 0.885,
+    "halves_pp": [
+     0.24,
+     0.31
+    ],
+    "held_real": 49.7,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 91,
+    "n_plc": 327,
+    "dates_real": 35,
+    "E_pp": 1.19,
+    "ci_pp": [
+     -10.81,
+     12.58
+    ],
+    "p": 0.867,
+    "halves_pp": [
+     1.27,
+     -3.7
+    ],
+    "held_real": 51.6,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 124,
+    "n_plc": 363,
+    "dates_real": 99,
+    "E_pp": 9.09,
+    "ci_pp": [
+     -3.08,
+     20.17
+    ],
+    "p": 0.13,
+    "halves_pp": [
+     15.31,
+     2.33
+    ],
+    "held_real": 55.6,
+    "held_plc": 46.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 121,
+    "n_plc": 371,
+    "dates_real": 89,
+    "E_pp": 5.17,
+    "ci_pp": [
+     -5.35,
+     15.43
+    ],
+    "p": 0.309,
+    "halves_pp": [
+     7.37,
+     2.15
+    ],
+    "held_real": 52.1,
+    "held_plc": 46.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 69,
+    "n_plc": 208,
+    "dates_real": 69,
+    "E_pp": -7.5,
+    "ci_pp": [
+     -21.5,
+     6.87
+    ],
+    "p": 0.288,
+    "halves_pp": [
+     -3.19,
+     -11.09
+    ],
+    "held_real": 39.1,
+    "held_plc": 46.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 2 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 67,
+    "n_plc": 214,
+    "dates_real": 56,
+    "E_pp": -8.21,
+    "ci_pp": [
+     -23.04,
+     5.77
+    ],
+    "p": 0.24,
+    "halves_pp": [
+     -12.25,
+     -1.89
+    ],
+    "held_real": 41.8,
+    "held_plc": 50.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 2 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 69,
+    "n_plc": 208,
+    "dates_real": 57,
+    "E_pp": -5.07,
+    "ci_pp": [
+     -18.95,
+     7.65
+    ],
+    "p": 0.459,
+    "halves_pp": [
+     -4.67,
+     -6.52
+    ],
+    "held_real": 46.4,
+    "held_plc": 51.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 75,
+    "n_plc": 210,
+    "dates_real": 29,
+    "E_pp": -5.14,
+    "ci_pp": [
+     -17.38,
+     4.69
+    ],
+    "p": 0.291,
+    "halves_pp": [
+     -5.45,
+     -8.38
+    ],
+    "held_real": 45.3,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 187,
+    "n_plc": 707,
+    "dates_real": 157,
+    "E_pp": -3.06,
+    "ci_pp": [
+     -11.38,
+     5.34
+    ],
+    "p": 0.47,
+    "halves_pp": [
+     -1.91,
+     -4.32
+    ],
+    "held_real": 45.5,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 123,
+    "n_plc": 491,
+    "dates_real": 111,
+    "E_pp": -2.74,
+    "ci_pp": [
+     -12.72,
+     6.49
+    ],
+    "p": 0.526,
+    "halves_pp": [
+     -6.25,
+     1.12
+    ],
+    "held_real": 47.2,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 85,
+    "n_plc": 322,
+    "dates_real": 85,
+    "E_pp": -0.03,
+    "ci_pp": [
+     -12.32,
+     11.37
+    ],
+    "p": 0.98,
+    "halves_pp": [
+     -6.9,
+     11.31
+    ],
+    "held_real": 50.6,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 2 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 112,
+    "n_plc": 403,
+    "dates_real": 103,
+    "E_pp": 2.51,
+    "ci_pp": [
+     -8.95,
+     13.97
+    ],
+    "p": 0.648,
+    "halves_pp": [
+     2.06,
+     3.03
+    ],
+    "held_real": 50.9,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 2 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 67,
+    "n_plc": 271,
+    "dates_real": 65,
+    "E_pp": 12.12,
+    "ci_pp": [
+     -1.06,
+     24.96
+    ],
+    "p": 0.076,
+    "halves_pp": [
+     6.61,
+     19.25
+    ],
+    "held_real": 61.2,
+    "held_plc": 49.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 110,
+    "n_plc": 377,
+    "dates_real": 57,
+    "E_pp": 1.08,
+    "ci_pp": [
+     -8.72,
+     10.25
+    ],
+    "p": 0.858,
+    "halves_pp": [
+     -3.92,
+     5.17
+    ],
+    "held_real": 49.1,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 68,
+    "n_plc": 246,
+    "dates_real": 34,
+    "E_pp": 5.22,
+    "ci_pp": [
+     -7.71,
+     19.8
+    ],
+    "p": 0.421,
+    "halves_pp": [
+     10.52,
+     -2.58
+    ],
+    "held_real": 54.4,
+    "held_plc": 49.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 195,
+    "n_plc": 748,
+    "dates_real": 179,
+    "E_pp": 2.84,
+    "ci_pp": [
+     -5.28,
+     10.99
+    ],
+    "p": 0.487,
+    "halves_pp": [
+     5.4,
+     0.42
+    ],
+    "held_real": 49.2,
+    "held_plc": 46.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 161,
+    "n_plc": 620,
+    "dates_real": 140,
+    "E_pp": 3.35,
+    "ci_pp": [
+     -5.92,
+     12.19
+    ],
+    "p": 0.503,
+    "halves_pp": [
+     6.74,
+     -0.19
+    ],
+    "held_real": 50.9,
+    "held_plc": 47.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 106,
+    "n_plc": 410,
+    "dates_real": 106,
+    "E_pp": -5.03,
+    "ci_pp": [
+     -16.14,
+     5.7
+    ],
+    "p": 0.333,
+    "halves_pp": [
+     0.97,
+     -11.39
+    ],
+    "held_real": 47.2,
+    "held_plc": 52.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 112,
+    "n_plc": 443,
+    "dates_real": 111,
+    "E_pp": -9.98,
+    "ci_pp": [
+     -20.67,
+     0.97
+    ],
+    "p": 0.083,
+    "halves_pp": [
+     -10.49,
+     -9.55
+    ],
+    "held_real": 44.6,
+    "held_plc": 54.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 89,
+    "n_plc": 373,
+    "dates_real": 82,
+    "E_pp": -7.0,
+    "ci_pp": [
+     -17.36,
+     3.92
+    ],
+    "p": 0.217,
+    "halves_pp": [
+     -12.22,
+     -2.21
+    ],
+    "held_real": 40.4,
+    "held_plc": 47.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 63,
+    "n_plc": 264,
+    "dates_real": 63,
+    "E_pp": -15.31,
+    "ci_pp": [
+     -29.95,
+     -0.63
+    ],
+    "p": 0.042,
+    "halves_pp": [
+     -18.48,
+     -12.63
+    ],
+    "held_real": 38.1,
+    "held_plc": 53.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 127,
+    "n_plc": 475,
+    "dates_real": 61,
+    "E_pp": 8.22,
+    "ci_pp": [
+     -0.51,
+     17.26
+    ],
+    "p": 0.066,
+    "halves_pp": [
+     8.82,
+     7.61
+    ],
+    "held_real": 57.5,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 103,
+    "n_plc": 432,
+    "dates_real": 44,
+    "E_pp": 4.37,
+    "ci_pp": [
+     -5.02,
+     14.48
+    ],
+    "p": 0.386,
+    "halves_pp": [
+     4.98,
+     3.75
+    ],
+    "held_real": 54.4,
+    "held_plc": 50.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 206,
+    "n_plc": 619,
+    "dates_real": 110,
+    "E_pp": 7.03,
+    "ci_pp": [
+     -1.44,
+     15.04
+    ],
+    "p": 0.092,
+    "halves_pp": [
+     11.38,
+     3.19
+    ],
+    "held_real": 54.4,
+    "held_plc": 47.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 83,
+    "n_plc": 216,
+    "dates_real": 35,
+    "E_pp": 9.77,
+    "ci_pp": [
+     -7.43,
+     25.73
+    ],
+    "p": 0.275,
+    "halves_pp": [
+     13.41,
+     1.32
+    ],
+    "held_real": 54.2,
+    "held_plc": 44.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 115,
+    "n_plc": 327,
+    "dates_real": 80,
+    "E_pp": -4.32,
+    "ci_pp": [
+     -17.95,
+     7.44
+    ],
+    "p": 0.505,
+    "halves_pp": [
+     -9.3,
+     1.18
+    ],
+    "held_real": 45.2,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 87,
+    "n_plc": 265,
+    "dates_real": 42,
+    "E_pp": -1.86,
+    "ci_pp": [
+     -17.18,
+     11.42
+    ],
+    "p": 0.783,
+    "halves_pp": [
+     6.05,
+     -18.08
+    ],
+    "held_real": 51.7,
+    "held_plc": 53.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 269,
+    "n_plc": 1049,
+    "dates_real": 206,
+    "E_pp": -2.86,
+    "ci_pp": [
+     -9.78,
+     4.13
+    ],
+    "p": 0.401,
+    "halves_pp": [
+     -3.07,
+     -2.56
+    ],
+    "held_real": 44.6,
+    "held_plc": 47.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 78,
+    "n_plc": 289,
+    "dates_real": 50,
+    "E_pp": -1.42,
+    "ci_pp": [
+     -12.1,
+     9.1
+    ],
+    "p": 0.773,
+    "halves_pp": [
+     -3.89,
+     11.29
+    ],
+    "held_real": 52.6,
+    "held_plc": 54.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 152,
+    "n_plc": 583,
+    "dates_real": 134,
+    "E_pp": 6.84,
+    "ci_pp": [
+     -2.72,
+     16.19
+    ],
+    "p": 0.147,
+    "halves_pp": [
+     3.83,
+     9.28
+    ],
+    "held_real": 56.6,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 136,
+    "n_plc": 533,
+    "dates_real": 72,
+    "E_pp": 3.6,
+    "ci_pp": [
+     -4.57,
+     11.56
+    ],
+    "p": 0.387,
+    "halves_pp": [
+     4.58,
+     2.01
+    ],
+    "held_real": 52.9,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+ \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 62,
+    "n_plc": 146,
+    "dates_real": 25,
+    "E_pp": 3.42,
+    "ci_pp": [
+     -13.74,
+     19.93
+    ],
+    "p": 0.701,
+    "halves_pp": [
+     4.05,
+     -5.0
+    ],
+    "held_real": 50.0,
+    "held_plc": 46.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 346,
+    "n_plc": 1304,
+    "dates_real": 256,
+    "E_pp": 3.61,
+    "ci_pp": [
+     -2.6,
+     9.69
+    ],
+    "p": 0.242,
+    "halves_pp": [
+     8.4,
+     -0.18
+    ],
+    "held_real": 51.2,
+    "held_plc": 47.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 192,
+    "n_plc": 770,
+    "dates_real": 165,
+    "E_pp": -11.06,
+    "ci_pp": [
+     -19.02,
+     -2.57
+    ],
+    "p": 0.01,
+    "halves_pp": [
+     -17.98,
+     -6.14
+    ],
+    "held_real": 40.1,
+    "held_plc": 51.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 211,
+    "n_plc": 829,
+    "dates_real": 92,
+    "E_pp": 7.68,
+    "ci_pp": [
+     0.8,
+     14.78
+    ],
+    "p": 0.03,
+    "halves_pp": [
+     7.7,
+     7.89
+    ],
+    "held_real": 55.5,
+    "held_plc": 47.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 187,
+    "n_plc": 603,
+    "dates_real": 77,
+    "E_pp": -1.35,
+    "ci_pp": [
+     -11.84,
+     8.63
+    ],
+    "p": 0.818,
+    "halves_pp": [
+     1.5,
+     -3.56
+    ],
+    "held_real": 49.7,
+    "held_plc": 51.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 173,
+    "n_plc": 496,
+    "dates_real": 68,
+    "E_pp": 3.26,
+    "ci_pp": [
+     -4.92,
+     11.65
+    ],
+    "p": 0.445,
+    "halves_pp": [
+     3.17,
+     2.89
+    ],
+    "held_real": 51.4,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 92,
+    "n_plc": 293,
+    "dates_real": 21,
+    "E_pp": -7.03,
+    "ci_pp": [
+     -19.3,
+     4.47
+    ],
+    "p": 0.204,
+    "halves_pp": [
+     -2.9,
+     -14.05
+    ],
+    "held_real": 43.5,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 95,
+    "n_plc": 296,
+    "dates_real": 50,
+    "E_pp": -9.7,
+    "ci_pp": [
+     -21.66,
+     2.48
+    ],
+    "p": 0.113,
+    "halves_pp": [
+     -3.22,
+     -14.15
+    ],
+    "held_real": 38.9,
+    "held_plc": 48.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 344,
+    "n_plc": 1272,
+    "dates_real": 135,
+    "E_pp": 0.38,
+    "ci_pp": [
+     -4.53,
+     5.04
+    ],
+    "p": 0.865,
+    "halves_pp": [
+     -0.85,
+     1.15
+    ],
+    "held_real": 48.3,
+    "held_plc": 47.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line call_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 65,
+    "n_plc": 215,
+    "dates_real": 23,
+    "E_pp": -5.01,
+    "ci_pp": [
+     -20.43,
+     11.15
+    ],
+    "p": 0.494,
+    "halves_pp": [
+     -3.44,
+     -7.34
+    ],
+    "held_real": 46.2,
+    "held_plc": 51.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 183,
+    "n_plc": 764,
+    "dates_real": 83,
+    "E_pp": 2.07,
+    "ci_pp": [
+     -5.8,
+     9.71
+    ],
+    "p": 0.617,
+    "halves_pp": [
+     0.76,
+     3.1
+    ],
+    "held_real": 52.5,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 75,
+    "n_plc": 244,
+    "dates_real": 28,
+    "E_pp": 6.61,
+    "ci_pp": [
+     -7.33,
+     19.45
+    ],
+    "p": 0.356,
+    "halves_pp": [
+     2.8,
+     26.67
+    ],
+    "held_real": 53.3,
+    "held_plc": 46.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 156,
+    "n_plc": 556,
+    "dates_real": 67,
+    "E_pp": 7.03,
+    "ci_pp": [
+     -1.7,
+     14.69
+    ],
+    "p": 0.094,
+    "halves_pp": [
+     7.23,
+     6.05
+    ],
+    "held_real": 55.8,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 398,
+    "n_plc": 1510,
+    "dates_real": 165,
+    "E_pp": 0.98,
+    "ci_pp": [
+     -4.57,
+     6.49
+    ],
+    "p": 0.707,
+    "halves_pp": [
+     1.05,
+     0.91
+    ],
+    "held_real": 50.3,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 296,
+    "n_plc": 1203,
+    "dates_real": 122,
+    "E_pp": 0.76,
+    "ci_pp": [
+     -6.1,
+     7.34
+    ],
+    "p": 0.813,
+    "halves_pp": [
+     1.22,
+     0.49
+    ],
+    "held_real": 48.0,
+    "held_plc": 47.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 198,
+    "n_plc": 804,
+    "dates_real": 95,
+    "E_pp": -5.04,
+    "ci_pp": [
+     -13.25,
+     3.12
+    ],
+    "p": 0.241,
+    "halves_pp": [
+     -5.71,
+     -4.92
+    ],
+    "held_real": 46.0,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 163,
+    "n_plc": 570,
+    "dates_real": 156,
+    "E_pp": 4.43,
+    "ci_pp": [
+     -4.35,
+     13.52
+    ],
+    "p": 0.314,
+    "halves_pp": [
+     -6.67,
+     10.8
+    ],
+    "held_real": 48.5,
+    "held_plc": 44.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 102,
+    "n_plc": 422,
+    "dates_real": 97,
+    "E_pp": 12.85,
+    "ci_pp": [
+     1.66,
+     23.27
+    ],
+    "p": 0.023,
+    "halves_pp": [
+     18.05,
+     9.23
+    ],
+    "held_real": 58.8,
+    "held_plc": 46.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 80,
+    "n_plc": 281,
+    "dates_real": 80,
+    "E_pp": 3.03,
+    "ci_pp": [
+     -9.58,
+     15.8
+    ],
+    "p": 0.669,
+    "halves_pp": [
+     -9.18,
+     11.2
+    ],
+    "held_real": 52.5,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 169,
+    "n_plc": 597,
+    "dates_real": 161,
+    "E_pp": 2.17,
+    "ci_pp": [
+     -6.29,
+     10.58
+    ],
+    "p": 0.673,
+    "halves_pp": [
+     11.87,
+     -9.7
+    ],
+    "held_real": 53.3,
+    "held_plc": 51.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 144,
+    "n_plc": 513,
+    "dates_real": 133,
+    "E_pp": 0.96,
+    "ci_pp": [
+     -8.24,
+     9.9
+    ],
+    "p": 0.846,
+    "halves_pp": [
+     8.13,
+     -9.9
+    ],
+    "held_real": 49.3,
+    "held_plc": 48.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 83,
+    "n_plc": 317,
+    "dates_real": 83,
+    "E_pp": -3.54,
+    "ci_pp": [
+     -15.73,
+     8.01
+    ],
+    "p": 0.547,
+    "halves_pp": [
+     2.65,
+     -11.51
+    ],
+    "held_real": 48.2,
+    "held_plc": 51.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 108,
+    "n_plc": 355,
+    "dates_real": 108,
+    "E_pp": -6.9,
+    "ci_pp": [
+     -17.94,
+     4.19
+    ],
+    "p": 0.218,
+    "halves_pp": [
+     -15.54,
+     0.0
+    ],
+    "held_real": 43.5,
+    "held_plc": 50.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 71,
+    "n_plc": 286,
+    "dates_real": 68,
+    "E_pp": -4.56,
+    "ci_pp": [
+     -17.4,
+     8.43
+    ],
+    "p": 0.499,
+    "halves_pp": [
+     -6.1,
+     -3.28
+    ],
+    "held_real": 47.9,
+    "held_plc": 52.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 65,
+    "n_plc": 180,
+    "dates_real": 65,
+    "E_pp": -12.35,
+    "ci_pp": [
+     -26.37,
+     2.48
+    ],
+    "p": 0.089,
+    "halves_pp": [
+     -14.39,
+     -9.78
+    ],
+    "held_real": 41.5,
+    "held_plc": 53.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 72,
+    "n_plc": 238,
+    "dates_real": 44,
+    "E_pp": 2.94,
+    "ci_pp": [
+     -9.09,
+     15.54
+    ],
+    "p": 0.575,
+    "halves_pp": [
+     1.61,
+     1.72
+    ],
+    "held_real": 50.0,
+    "held_plc": 47.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 70,
+    "n_plc": 213,
+    "dates_real": 39,
+    "E_pp": 1.64,
+    "ci_pp": [
+     -12.03,
+     13.62
+    ],
+    "p": 0.822,
+    "halves_pp": [
+     2.1,
+     -0.54
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 174,
+    "n_plc": 651,
+    "dates_real": 157,
+    "E_pp": 0.01,
+    "ci_pp": [
+     -8.87,
+     8.8
+    ],
+    "p": 0.989,
+    "halves_pp": [
+     5.17,
+     -7.51
+    ],
+    "held_real": 46.6,
+    "held_plc": 46.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 159,
+    "n_plc": 547,
+    "dates_real": 148,
+    "E_pp": -4.44,
+    "ci_pp": [
+     -13.23,
+     4.41
+    ],
+    "p": 0.287,
+    "halves_pp": [
+     -8.9,
+     1.3
+    ],
+    "held_real": 45.3,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 97,
+    "n_plc": 342,
+    "dates_real": 97,
+    "E_pp": -10.82,
+    "ci_pp": [
+     -22.6,
+     0.91
+    ],
+    "p": 0.067,
+    "halves_pp": [
+     -4.24,
+     -19.41
+    ],
+    "held_real": 39.2,
+    "held_plc": 50.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 148,
+    "n_plc": 579,
+    "dates_real": 143,
+    "E_pp": -2.14,
+    "ci_pp": [
+     -11.45,
+     7.56
+    ],
+    "p": 0.686,
+    "halves_pp": [
+     -3.73,
+     0.18
+    ],
+    "held_real": 49.3,
+    "held_plc": 51.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 130,
+    "n_plc": 468,
+    "dates_real": 121,
+    "E_pp": 1.54,
+    "ci_pp": [
+     -8.58,
+     11.27
+    ],
+    "p": 0.758,
+    "halves_pp": [
+     -2.69,
+     8.6
+    ],
+    "held_real": 47.7,
+    "held_plc": 46.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 72,
+    "n_plc": 330,
+    "dates_real": 72,
+    "E_pp": 12.93,
+    "ci_pp": [
+     0.28,
+     26.0
+    ],
+    "p": 0.048,
+    "halves_pp": [
+     17.75,
+     7.29
+    ],
+    "held_real": 61.1,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 3,
+    "n_real": 195,
+    "n_plc": 770,
+    "dates_real": 122,
+    "E_pp": 1.9,
+    "ci_pp": [
+     -5.89,
+     9.69
+    ],
+    "p": 0.628,
+    "halves_pp": [
+     0.24,
+     3.61
+    ],
+    "held_real": 53.3,
+    "held_plc": 51.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 3,
+    "n_real": 163,
+    "n_plc": 618,
+    "dates_real": 90,
+    "E_pp": 1.66,
+    "ci_pp": [
+     -6.74,
+     10.42
+    ],
+    "p": 0.707,
+    "halves_pp": [
+     4.28,
+     -2.19
+    ],
+    "held_real": 52.1,
+    "held_plc": 50.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line gamma_peak",
+    "k": 3,
+    "n_real": 105,
+    "n_plc": 368,
+    "dates_real": 66,
+    "E_pp": -1.56,
+    "ci_pp": [
+     -11.75,
+     8.86
+    ],
+    "p": 0.786,
+    "halves_pp": [
+     5.01,
+     -7.04
+    ],
+    "held_real": 49.5,
+    "held_plc": 51.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 246,
+    "n_plc": 913,
+    "dates_real": 226,
+    "E_pp": 9.86,
+    "ci_pp": [
+     2.36,
+     17.09
+    ],
+    "p": 0.01,
+    "halves_pp": [
+     7.69,
+     10.75
+    ],
+    "held_real": 54.9,
+    "held_plc": 45.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 278,
+    "n_plc": 987,
+    "dates_real": 248,
+    "E_pp": -0.94,
+    "ci_pp": [
+     -7.45,
+     5.7
+    ],
+    "p": 0.754,
+    "halves_pp": [
+     9.62,
+     -11.38
+    ],
+    "held_real": 48.2,
+    "held_plc": 49.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 75,
+    "n_plc": 272,
+    "dates_real": 63,
+    "E_pp": 12.25,
+    "ci_pp": [
+     -0.32,
+     23.99
+    ],
+    "p": 0.058,
+    "halves_pp": [
+     14.79,
+     -7.64
+    ],
+    "held_real": 66.7,
+    "held_plc": 54.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 170,
+    "n_plc": 561,
+    "dates_real": 162,
+    "E_pp": -5.4,
+    "ci_pp": [
+     -14.44,
+     3.67
+    ],
+    "p": 0.222,
+    "halves_pp": [
+     -13.4,
+     0.76
+    ],
+    "held_real": 46.5,
+    "held_plc": 51.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 107,
+    "n_plc": 389,
+    "dates_real": 67,
+    "E_pp": 1.72,
+    "ci_pp": [
+     -8.72,
+     12.6
+    ],
+    "p": 0.753,
+    "halves_pp": [
+     5.96,
+     0.29
+    ],
+    "held_real": 49.5,
+    "held_plc": 47.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 297,
+    "n_plc": 1072,
+    "dates_real": 254,
+    "E_pp": -0.9,
+    "ci_pp": [
+     -7.17,
+     5.54
+    ],
+    "p": 0.759,
+    "halves_pp": [
+     0.03,
+     -2.11
+    ],
+    "held_real": 47.1,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 88,
+    "n_plc": 296,
+    "dates_real": 65,
+    "E_pp": -6.94,
+    "ci_pp": [
+     -18.62,
+     4.76
+    ],
+    "p": 0.235,
+    "halves_pp": [
+     -8.48,
+     6.67
+    ],
+    "held_real": 42.0,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 237,
+    "n_plc": 906,
+    "dates_real": 217,
+    "E_pp": -0.55,
+    "ci_pp": [
+     -8.07,
+     7.07
+    ],
+    "p": 0.899,
+    "halves_pp": [
+     -5.05,
+     4.46
+    ],
+    "held_real": 47.7,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 78,
+    "n_plc": 292,
+    "dates_real": 61,
+    "E_pp": 3.08,
+    "ci_pp": [
+     -10.12,
+     16.28
+    ],
+    "p": 0.635,
+    "halves_pp": [
+     1.92,
+     12.5
+    ],
+    "held_real": 50.0,
+    "held_plc": 46.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 300,
+    "n_plc": 1160,
+    "dates_real": 173,
+    "E_pp": 4.58,
+    "ci_pp": [
+     -1.95,
+     10.82
+    ],
+    "p": 0.172,
+    "halves_pp": [
+     6.63,
+     2.84
+    ],
+    "held_real": 54.7,
+    "held_plc": 50.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 127,
+    "n_plc": 363,
+    "dates_real": 48,
+    "E_pp": -1.24,
+    "ci_pp": [
+     -12.28,
+     9.47
+    ],
+    "p": 0.809,
+    "halves_pp": [
+     1.3,
+     -27.44
+    ],
+    "held_real": 52.8,
+    "held_plc": 54.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 196,
+    "n_plc": 678,
+    "dates_real": 141,
+    "E_pp": 3.91,
+    "ci_pp": [
+     -3.28,
+     11.29
+    ],
+    "p": 0.284,
+    "halves_pp": [
+     0.0,
+     5.66
+    ],
+    "held_real": 49.5,
+    "held_plc": 45.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 110,
+    "n_plc": 455,
+    "dates_real": 77,
+    "E_pp": 12.53,
+    "ci_pp": [
+     2.0,
+     21.98
+    ],
+    "p": 0.018,
+    "halves_pp": [
+     17.74,
+     10.37
+    ],
+    "held_real": 60.0,
+    "held_plc": 47.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 91,
+    "n_plc": 316,
+    "dates_real": 70,
+    "E_pp": 3.21,
+    "ci_pp": [
+     -8.34,
+     14.51
+    ],
+    "p": 0.568,
+    "halves_pp": [
+     -0.12,
+     5.13
+    ],
+    "held_real": 53.8,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 306,
+    "n_plc": 1031,
+    "dates_real": 208,
+    "E_pp": -1.91,
+    "ci_pp": [
+     -8.5,
+     4.47
+    ],
+    "p": 0.576,
+    "halves_pp": [
+     -1.28,
+     -2.37
+    ],
+    "held_real": 48.0,
+    "held_plc": 50.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 204,
+    "n_plc": 778,
+    "dates_real": 129,
+    "E_pp": -2.92,
+    "ci_pp": [
+     -10.91,
+     4.86
+    ],
+    "p": 0.451,
+    "halves_pp": [
+     3.63,
+     -8.41
+    ],
+    "held_real": 46.6,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 81,
+    "n_plc": 234,
+    "dates_real": 40,
+    "E_pp": 5.98,
+    "ci_pp": [
+     -5.13,
+     16.71
+    ],
+    "p": 0.3,
+    "halves_pp": [
+     3.63,
+     12.31
+    ],
+    "held_real": 55.6,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 149,
+    "n_plc": 506,
+    "dates_real": 98,
+    "E_pp": -6.38,
+    "ci_pp": [
+     -15.5,
+     2.69
+    ],
+    "p": 0.17,
+    "halves_pp": [
+     -6.71,
+     -6.49
+    ],
+    "held_real": 43.6,
+    "held_plc": 50.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 427,
+    "n_plc": 1676,
+    "dates_real": 250,
+    "E_pp": 0.41,
+    "ci_pp": [
+     -4.41,
+     5.36
+    ],
+    "p": 0.858,
+    "halves_pp": [
+     1.79,
+     -0.9
+    ],
+    "held_real": 50.4,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line call_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 90,
+    "n_plc": 324,
+    "dates_real": 41,
+    "E_pp": -1.6,
+    "ci_pp": [
+     -14.91,
+     11.8
+    ],
+    "p": 0.804,
+    "halves_pp": [
+     -2.32,
+     4.15
+    ],
+    "held_real": 47.8,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 338,
+    "n_plc": 1230,
+    "dates_real": 185,
+    "E_pp": 1.06,
+    "ci_pp": [
+     -5.25,
+     7.06
+    ],
+    "p": 0.737,
+    "halves_pp": [
+     -1.89,
+     4.02
+    ],
+    "held_real": 49.1,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 114,
+    "n_plc": 403,
+    "dates_real": 55,
+    "E_pp": -5.37,
+    "ci_pp": [
+     -15.82,
+     4.73
+    ],
+    "p": 0.277,
+    "halves_pp": [
+     -3.2,
+     -16.67
+    ],
+    "held_real": 46.5,
+    "held_plc": 51.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 209,
+    "n_plc": 834,
+    "dates_real": 130,
+    "E_pp": -1.08,
+    "ci_pp": [
+     -8.08,
+     6.06
+    ],
+    "p": 0.763,
+    "halves_pp": [
+     3.8,
+     -5.23
+    ],
+    "held_real": 48.3,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line gamma_peak \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 65,
+    "n_plc": 206,
+    "dates_real": 40,
+    "E_pp": -0.69,
+    "ci_pp": [
+     -14.14,
+     13.41
+    ],
+    "p": 0.922,
+    "halves_pp": [
+     5.15,
+     -21.75
+    ],
+    "held_real": 50.8,
+    "held_plc": 51.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 line gex_flip \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 68,
+    "n_plc": 159,
+    "dates_real": 31,
+    "E_pp": 4.1,
+    "ci_pp": [
+     -11.23,
+     19.74
+    ],
+    "p": 0.568,
+    "halves_pp": [
+     3.05,
+     33.33
+    ],
+    "held_real": 54.4,
+    "held_plc": 50.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 436,
+    "n_plc": 1576,
+    "dates_real": 377,
+    "E_pp": 0.82,
+    "ci_pp": [
+     -4.66,
+     6.4
+    ],
+    "p": 0.775,
+    "halves_pp": [
+     2.72,
+     -0.68
+    ],
+    "held_real": 47.7,
+    "held_plc": 46.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line call_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 70,
+    "n_plc": 242,
+    "dates_real": 58,
+    "E_pp": 10.41,
+    "ci_pp": [
+     -6.16,
+     25.07
+    ],
+    "p": 0.2,
+    "halves_pp": [
+     12.92,
+     -3.64
+    ],
+    "held_real": 60.0,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 321,
+    "n_plc": 1165,
+    "dates_real": 273,
+    "E_pp": 4.3,
+    "ci_pp": [
+     -1.92,
+     10.23
+    ],
+    "p": 0.186,
+    "halves_pp": [
+     8.67,
+     0.67
+    ],
+    "held_real": 52.0,
+    "held_plc": 47.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 84,
+    "n_plc": 317,
+    "dates_real": 67,
+    "E_pp": -6.99,
+    "ci_pp": [
+     -19.34,
+     5.54
+    ],
+    "p": 0.261,
+    "halves_pp": [
+     -9.29,
+     3.07
+    ],
+    "held_real": 42.9,
+    "held_plc": 49.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 212,
+    "n_plc": 775,
+    "dates_real": 212,
+    "E_pp": -4.78,
+    "ci_pp": [
+     -12.67,
+     2.86
+    ],
+    "p": 0.236,
+    "halves_pp": [
+     -3.78,
+     -5.26
+    ],
+    "held_real": 45.3,
+    "held_plc": 50.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 252,
+    "n_plc": 903,
+    "dates_real": 233,
+    "E_pp": -5.0,
+    "ci_pp": [
+     -12.63,
+     2.38
+    ],
+    "p": 0.192,
+    "halves_pp": [
+     -7.26,
+     -3.14
+    ],
+    "held_real": 46.8,
+    "held_plc": 51.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 173,
+    "n_plc": 653,
+    "dates_real": 159,
+    "E_pp": -2.49,
+    "ci_pp": [
+     -10.9,
+     5.96
+    ],
+    "p": 0.579,
+    "halves_pp": [
+     -10.49,
+     4.45
+    ],
+    "held_real": 46.8,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 2 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 131,
+    "n_plc": 477,
+    "dates_real": 131,
+    "E_pp": -0.83,
+    "ci_pp": [
+     -11.4,
+     10.35
+    ],
+    "p": 0.856,
+    "halves_pp": [
+     1.41,
+     -2.45
+    ],
+    "held_real": 48.9,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 241,
+    "n_plc": 906,
+    "dates_real": 124,
+    "E_pp": 5.08,
+    "ci_pp": [
+     -1.5,
+     11.7
+    ],
+    "p": 0.12,
+    "halves_pp": [
+     6.52,
+     4.08
+    ],
+    "held_real": 55.2,
+    "held_plc": 50.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 158,
+    "n_plc": 645,
+    "dates_real": 80,
+    "E_pp": 1.32,
+    "ci_pp": [
+     -7.0,
+     9.64
+    ],
+    "p": 0.766,
+    "halves_pp": [
+     2.65,
+     0.56
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line put_wall \u00b7 regime BREAKOUT",
+    "k": 3,
+    "n_real": 88,
+    "n_plc": 243,
+    "dates_real": 27,
+    "E_pp": 1.46,
+    "ci_pp": [
+     -9.06,
+     12.03
+    ],
+    "p": 0.775,
+    "halves_pp": [
+     2.88,
+     -5.04
+    ],
+    "held_real": 54.5,
+    "held_plc": 53.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "touch 3+ \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 3,
+    "n_real": 106,
+    "n_plc": 404,
+    "dates_real": 62,
+    "E_pp": 2.38,
+    "ci_pp": [
+     -8.12,
+     13.0
+    ],
+    "p": 0.62,
+    "halves_pp": [
+     6.8,
+     -0.41
+    ],
+    "held_real": 51.9,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 63,
+    "n_plc": 208,
+    "dates_real": 60,
+    "E_pp": -3.01,
+    "ci_pp": [
+     -17.23,
+     11.48
+    ],
+    "p": 0.674,
+    "halves_pp": [
+     -19.04,
+     6.44
+    ],
+    "held_real": 46.0,
+    "held_plc": 49.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 68,
+    "n_plc": 280,
+    "dates_real": 60,
+    "E_pp": -5.65,
+    "ci_pp": [
+     -19.5,
+     8.04
+    ],
+    "p": 0.417,
+    "halves_pp": [
+     -3.04,
+     -8.18
+    ],
+    "held_real": 39.7,
+    "held_plc": 45.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 74,
+    "n_plc": 262,
+    "dates_real": 49,
+    "E_pp": 0.76,
+    "ci_pp": [
+     -11.77,
+     12.31
+    ],
+    "p": 0.922,
+    "halves_pp": [
+     -7.99,
+     10.46
+    ],
+    "held_real": 50.0,
+    "held_plc": 49.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 71,
+    "n_plc": 249,
+    "dates_real": 70,
+    "E_pp": -4.12,
+    "ci_pp": [
+     -18.2,
+     9.89
+    ],
+    "p": 0.529,
+    "halves_pp": [
+     0.85,
+     -9.05
+    ],
+    "held_real": 46.5,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 1 \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 68,
+    "n_plc": 273,
+    "dates_real": 63,
+    "E_pp": -0.93,
+    "ci_pp": [
+     -14.37,
+     12.39
+    ],
+    "p": 0.873,
+    "halves_pp": [
+     9.42,
+     -14.95
+    ],
+    "held_real": 47.1,
+    "held_plc": 48.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 1 \u00b7 line put_wall",
+    "k": 4,
+    "n_real": 64,
+    "n_plc": 236,
+    "dates_real": 59,
+    "E_pp": -2.99,
+    "ci_pp": [
+     -17.51,
+     11.42
+    ],
+    "p": 0.657,
+    "halves_pp": [
+     -9.91,
+     2.08
+    ],
+    "held_real": 45.3,
+    "held_plc": 48.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 3+ \u00b7 line call_wall",
+    "k": 4,
+    "n_real": 87,
+    "n_plc": 356,
+    "dates_real": 53,
+    "E_pp": 4.61,
+    "ci_pp": [
+     -7.39,
+     16.31
+    ],
+    "p": 0.459,
+    "halves_pp": [
+     4.92,
+     4.25
+    ],
+    "held_real": 55.2,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 3+ \u00b7 line put_wall",
+    "k": 4,
+    "n_real": 63,
+    "n_plc": 294,
+    "dates_real": 35,
+    "E_pp": 7.71,
+    "ci_pp": [
+     -5.09,
+     20.75
+    ],
+    "p": 0.226,
+    "halves_pp": [
+     5.03,
+     9.72
+    ],
+    "held_real": 58.7,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session Asia \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 67,
+    "n_plc": 202,
+    "dates_real": 58,
+    "E_pp": 13.65,
+    "ci_pp": [
+     -0.06,
+     27.14
+    ],
+    "p": 0.053,
+    "halves_pp": [
+     18.06,
+     11.85
+    ],
+    "held_real": 56.7,
+    "held_plc": 43.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 70,
+    "n_plc": 217,
+    "dates_real": 57,
+    "E_pp": 2.63,
+    "ci_pp": [
+     -11.21,
+     16.19
+    ],
+    "p": 0.727,
+    "halves_pp": [
+     17.95,
+     -16.07
+    ],
+    "held_real": 52.9,
+    "held_plc": 50.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 69,
+    "n_plc": 200,
+    "dates_real": 52,
+    "E_pp": 5.12,
+    "ci_pp": [
+     -8.73,
+     17.55
+    ],
+    "p": 0.437,
+    "halves_pp": [
+     -0.48,
+     10.56
+    ],
+    "held_real": 53.6,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 64,
+    "n_plc": 167,
+    "dates_real": 52,
+    "E_pp": -0.33,
+    "ci_pp": [
+     -17.29,
+     15.65
+    ],
+    "p": 0.978,
+    "halves_pp": [
+     -9.98,
+     16.18
+    ],
+    "held_real": 42.2,
+    "held_plc": 42.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 64,
+    "n_plc": 191,
+    "dates_real": 33,
+    "E_pp": 1.8,
+    "ci_pp": [
+     -17.76,
+     18.36
+    ],
+    "p": 0.867,
+    "halves_pp": [
+     10.15,
+     -23.21
+    ],
+    "held_real": 56.2,
+    "held_plc": 54.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 82,
+    "n_plc": 304,
+    "dates_real": 78,
+    "E_pp": 1.64,
+    "ci_pp": [
+     -10.59,
+     14.17
+    ],
+    "p": 0.806,
+    "halves_pp": [
+     -5.06,
+     4.85
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 84,
+    "n_plc": 342,
+    "dates_real": 75,
+    "E_pp": -4.2,
+    "ci_pp": [
+     -15.61,
+     7.1
+    ],
+    "p": 0.452,
+    "halves_pp": [
+     -1.63,
+     -7.31
+    ],
+    "held_real": 44.0,
+    "held_plc": 48.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 103,
+    "n_plc": 403,
+    "dates_real": 91,
+    "E_pp": -5.38,
+    "ci_pp": [
+     -16.19,
+     5.38
+    ],
+    "p": 0.311,
+    "halves_pp": [
+     -2.52,
+     -7.34
+    ],
+    "held_real": 40.8,
+    "held_plc": 46.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 79,
+    "n_plc": 320,
+    "dates_real": 77,
+    "E_pp": 8.85,
+    "ci_pp": [
+     -4.62,
+     22.35
+    ],
+    "p": 0.179,
+    "halves_pp": [
+     3.78,
+     13.8
+    ],
+    "held_real": 58.2,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 97,
+    "n_plc": 379,
+    "dates_real": 63,
+    "E_pp": 3.24,
+    "ci_pp": [
+     -6.45,
+     12.96
+    ],
+    "p": 0.521,
+    "halves_pp": [
+     2.45,
+     2.96
+    ],
+    "held_real": 52.6,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 97,
+    "n_plc": 407,
+    "dates_real": 90,
+    "E_pp": 14.24,
+    "ci_pp": [
+     2.02,
+     25.83
+    ],
+    "p": 0.02,
+    "halves_pp": [
+     11.6,
+     14.56
+    ],
+    "held_real": 57.7,
+    "held_plc": 43.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 124,
+    "n_plc": 428,
+    "dates_real": 116,
+    "E_pp": -0.91,
+    "ci_pp": [
+     -10.76,
+     9.3
+    ],
+    "p": 0.853,
+    "halves_pp": [
+     12.61,
+     -12.77
+    ],
+    "held_real": 48.4,
+    "held_plc": 49.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 78,
+    "n_plc": 244,
+    "dates_real": 75,
+    "E_pp": -11.08,
+    "ci_pp": [
+     -24.31,
+     2.27
+    ],
+    "p": 0.1,
+    "halves_pp": [
+     -25.85,
+     0.0
+    ],
+    "held_real": 39.7,
+    "held_plc": 50.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 1 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 125,
+    "n_plc": 469,
+    "dates_real": 111,
+    "E_pp": -0.67,
+    "ci_pp": [
+     -10.41,
+     8.83
+    ],
+    "p": 0.904,
+    "halves_pp": [
+     2.31,
+     -4.89
+    ],
+    "held_real": 48.8,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 2 \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 94,
+    "n_plc": 419,
+    "dates_real": 88,
+    "E_pp": -7.09,
+    "ci_pp": [
+     -17.54,
+     4.17
+    ],
+    "p": 0.216,
+    "halves_pp": [
+     -6.15,
+     -7.4
+    ],
+    "held_real": 42.6,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 3+ \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 139,
+    "n_plc": 590,
+    "dates_real": 77,
+    "E_pp": 6.24,
+    "ci_pp": [
+     -2.79,
+     15.21
+    ],
+    "p": 0.171,
+    "halves_pp": [
+     3.73,
+     7.71
+    ],
+    "held_real": 55.4,
+    "held_plc": 49.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session London \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 62,
+    "n_plc": 187,
+    "dates_real": 45,
+    "E_pp": -3.48,
+    "ci_pp": [
+     -21.03,
+     14.72
+    ],
+    "p": 0.712,
+    "halves_pp": [
+     -4.05,
+     -3.03
+    ],
+    "held_real": 50.0,
+    "held_plc": 53.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 80,
+    "n_plc": 270,
+    "dates_real": 46,
+    "E_pp": -0.09,
+    "ci_pp": [
+     -15.08,
+     13.51
+    ],
+    "p": 0.987,
+    "halves_pp": [
+     1.27,
+     -2.94
+    ],
+    "held_real": 52.5,
+    "held_plc": 52.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 session NewYork \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 88,
+    "n_plc": 234,
+    "dates_real": 49,
+    "E_pp": 0.44,
+    "ci_pp": [
+     -13.0,
+     13.53
+    ],
+    "p": 0.961,
+    "halves_pp": [
+     -5.93,
+     11.41
+    ],
+    "held_real": 46.6,
+    "held_plc": 46.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session Asia \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 81,
+    "n_plc": 245,
+    "dates_real": 54,
+    "E_pp": -1.24,
+    "ci_pp": [
+     -11.88,
+     9.39
+    ],
+    "p": 0.825,
+    "halves_pp": [
+     -8.28,
+     2.92
+    ],
+    "held_real": 48.1,
+    "held_plc": 49.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session London \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 102,
+    "n_plc": 393,
+    "dates_real": 72,
+    "E_pp": 1.65,
+    "ci_pp": [
+     -7.97,
+     11.35
+    ],
+    "p": 0.716,
+    "halves_pp": [
+     5.98,
+     -1.33
+    ],
+    "held_real": 50.0,
+    "held_plc": 48.3,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 161,
+    "n_plc": 634,
+    "dates_real": 96,
+    "E_pp": 0.2,
+    "ci_pp": [
+     -7.14,
+     7.32
+    ],
+    "p": 0.957,
+    "halves_pp": [
+     -2.47,
+     2.33
+    ],
+    "held_real": 47.2,
+    "held_plc": 47.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 101,
+    "n_plc": 388,
+    "dates_real": 57,
+    "E_pp": 3.68,
+    "ci_pp": [
+     -6.23,
+     14.44
+    ],
+    "p": 0.484,
+    "halves_pp": [
+     4.52,
+     2.91
+    ],
+    "held_real": 54.5,
+    "held_plc": 50.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 session NewYork \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 77,
+    "n_plc": 303,
+    "dates_real": 44,
+    "E_pp": 3.43,
+    "ci_pp": [
+     -6.01,
+     12.16
+    ],
+    "p": 0.489,
+    "halves_pp": [
+     5.28,
+     1.03
+    ],
+    "held_real": 51.9,
+    "held_plc": 48.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session Asia \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 70,
+    "n_plc": 287,
+    "dates_real": 53,
+    "E_pp": 11.78,
+    "ci_pp": [
+     -1.56,
+     23.84
+    ],
+    "p": 0.086,
+    "halves_pp": [
+     5.21,
+     14.07
+    ],
+    "held_real": 54.3,
+    "held_plc": 42.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 142,
+    "n_plc": 451,
+    "dates_real": 91,
+    "E_pp": -4.11,
+    "ci_pp": [
+     -13.95,
+     5.53
+    ],
+    "p": 0.369,
+    "halves_pp": [
+     -5.69,
+     -3.08
+    ],
+    "held_real": 45.8,
+    "held_plc": 49.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 96,
+    "n_plc": 355,
+    "dates_real": 59,
+    "E_pp": -0.73,
+    "ci_pp": [
+     -13.83,
+     10.78
+    ],
+    "p": 0.933,
+    "halves_pp": [
+     10.3,
+     -7.41
+    ],
+    "held_real": 46.9,
+    "held_plc": 47.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 73,
+    "n_plc": 250,
+    "dates_real": 46,
+    "E_pp": -7.36,
+    "ci_pp": [
+     -21.21,
+     5.26
+    ],
+    "p": 0.264,
+    "halves_pp": [
+     -10.97,
+     -5.71
+    ],
+    "held_real": 43.8,
+    "held_plc": 51.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 186,
+    "n_plc": 772,
+    "dates_real": 108,
+    "E_pp": 0.73,
+    "ci_pp": [
+     -6.59,
+     8.17
+    ],
+    "p": 0.819,
+    "halves_pp": [
+     4.74,
+     -2.83
+    ],
+    "held_real": 52.2,
+    "held_plc": 51.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 149,
+    "n_plc": 608,
+    "dates_real": 79,
+    "E_pp": -0.06,
+    "ci_pp": [
+     -9.34,
+     9.27
+    ],
+    "p": 0.997,
+    "halves_pp": [
+     -4.35,
+     2.54
+    ],
+    "held_real": 47.0,
+    "held_plc": 47.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 86,
+    "n_plc": 399,
+    "dates_real": 52,
+    "E_pp": -5.12,
+    "ci_pp": [
+     -17.19,
+     5.95
+    ],
+    "p": 0.393,
+    "halves_pp": [
+     0.79,
+     -10.11
+    ],
+    "held_real": 46.5,
+    "held_plc": 51.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 95,
+    "n_plc": 293,
+    "dates_real": 77,
+    "E_pp": 3.8,
+    "ci_pp": [
+     -8.97,
+     16.24
+    ],
+    "p": 0.548,
+    "halves_pp": [
+     5.91,
+     2.2
+    ],
+    "held_real": 51.6,
+    "held_plc": 47.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 0-5 \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 90,
+    "n_plc": 265,
+    "dates_real": 68,
+    "E_pp": 11.36,
+    "ci_pp": [
+     0.22,
+     22.37
+    ],
+    "p": 0.046,
+    "halves_pp": [
+     15.15,
+     7.24
+    ],
+    "held_real": 57.8,
+    "held_plc": 46.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 162,
+    "n_plc": 605,
+    "dates_real": 135,
+    "E_pp": -3.73,
+    "ci_pp": [
+     -12.37,
+     5.66
+    ],
+    "p": 0.416,
+    "halves_pp": [
+     -3.87,
+     -3.5
+    ],
+    "held_real": 43.2,
+    "held_plc": 46.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 91,
+    "n_plc": 375,
+    "dates_real": 83,
+    "E_pp": -2.35,
+    "ci_pp": [
+     -14.22,
+     8.7
+    ],
+    "p": 0.656,
+    "halves_pp": [
+     -2.71,
+     -2.17
+    ],
+    "held_real": 47.3,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 67,
+    "n_plc": 263,
+    "dates_real": 67,
+    "E_pp": -1.32,
+    "ci_pp": [
+     -15.2,
+     11.5
+    ],
+    "p": 0.833,
+    "halves_pp": [
+     -13.61,
+     12.69
+    ],
+    "held_real": 49.3,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 2 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 95,
+    "n_plc": 340,
+    "dates_real": 87,
+    "E_pp": 4.69,
+    "ci_pp": [
+     -7.01,
+     16.77
+    ],
+    "p": 0.431,
+    "halves_pp": [
+     6.45,
+     3.25
+    ],
+    "held_real": 52.6,
+    "held_plc": 47.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 6-15 \u00b7 touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 87,
+    "n_plc": 327,
+    "dates_real": 47,
+    "E_pp": 3.33,
+    "ci_pp": [
+     -7.19,
+     13.77
+    ],
+    "p": 0.552,
+    "halves_pp": [
+     -2.26,
+     6.26
+    ],
+    "held_real": 52.9,
+    "held_plc": 49.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 179,
+    "n_plc": 678,
+    "dates_real": 165,
+    "E_pp": 3.26,
+    "ci_pp": [
+     -5.16,
+     11.88
+    ],
+    "p": 0.435,
+    "halves_pp": [
+     6.98,
+     0.18
+    ],
+    "held_real": 49.7,
+    "held_plc": 46.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 140,
+    "n_plc": 525,
+    "dates_real": 122,
+    "E_pp": 4.38,
+    "ci_pp": [
+     -5.74,
+     13.98
+    ],
+    "p": 0.404,
+    "halves_pp": [
+     11.38,
+     -1.01
+    ],
+    "held_real": 51.4,
+    "held_plc": 47.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 95,
+    "n_plc": 358,
+    "dates_real": 95,
+    "E_pp": -5.36,
+    "ci_pp": [
+     -17.07,
+     5.74
+    ],
+    "p": 0.35,
+    "halves_pp": [
+     2.39,
+     -11.72
+    ],
+    "held_real": 46.3,
+    "held_plc": 51.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 102,
+    "n_plc": 400,
+    "dates_real": 101,
+    "E_pp": -12.84,
+    "ci_pp": [
+     -24.12,
+     -1.28
+    ],
+    "p": 0.025,
+    "halves_pp": [
+     -17.44,
+     -9.13
+    ],
+    "held_real": 42.2,
+    "held_plc": 55.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 2 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 74,
+    "n_plc": 312,
+    "dates_real": 68,
+    "E_pp": -8.64,
+    "ci_pp": [
+     -20.05,
+     3.94
+    ],
+    "p": 0.167,
+    "halves_pp": [
+     -18.89,
+     -2.4
+    ],
+    "held_real": 37.8,
+    "held_plc": 46.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 117,
+    "n_plc": 432,
+    "dates_real": 55,
+    "E_pp": 9.74,
+    "ci_pp": [
+     1.23,
+     18.64
+    ],
+    "p": 0.029,
+    "halves_pp": [
+     12.37,
+     8.32
+    ],
+    "held_real": 58.1,
+    "held_plc": 48.4,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 touch 3+ \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 82,
+    "n_plc": 366,
+    "dates_real": 39,
+    "E_pp": 3.13,
+    "ci_pp": [
+     -7.68,
+     15.54
+    ],
+    "p": 0.598,
+    "halves_pp": [
+     2.6,
+     3.95
+    ],
+    "held_real": 51.2,
+    "held_plc": 48.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 148,
+    "n_plc": 517,
+    "dates_real": 141,
+    "E_pp": 5.9,
+    "ci_pp": [
+     -3.14,
+     15.03
+    ],
+    "p": 0.207,
+    "halves_pp": [
+     -4.14,
+     10.99
+    ],
+    "held_real": 50.0,
+    "held_plc": 44.1,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 80,
+    "n_plc": 340,
+    "dates_real": 77,
+    "E_pp": 16.32,
+    "ci_pp": [
+     3.69,
+     28.17
+    ],
+    "p": 0.01,
+    "halves_pp": [
+     30.0,
+     10.11
+    ],
+    "held_real": 62.5,
+    "held_plc": 46.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session Asia \u00b7 touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 70,
+    "n_plc": 238,
+    "dates_real": 70,
+    "E_pp": 4.12,
+    "ci_pp": [
+     -9.25,
+     18.04
+    ],
+    "p": 0.551,
+    "halves_pp": [
+     -5.56,
+     10.01
+    ],
+    "held_real": 52.9,
+    "held_plc": 48.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 144,
+    "n_plc": 508,
+    "dates_real": 138,
+    "E_pp": -2.28,
+    "ci_pp": [
+     -11.49,
+     6.71
+    ],
+    "p": 0.612,
+    "halves_pp": [
+     5.62,
+     -9.28
+    ],
+    "held_real": 47.9,
+    "held_plc": 50.2,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 112,
+    "n_plc": 397,
+    "dates_real": 103,
+    "E_pp": 0.36,
+    "ci_pp": [
+     -10.1,
+     10.63
+    ],
+    "p": 0.935,
+    "halves_pp": [
+     11.54,
+     -12.45
+    ],
+    "held_real": 48.2,
+    "held_plc": 47.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 69,
+    "n_plc": 257,
+    "dates_real": 69,
+    "E_pp": -7.11,
+    "ci_pp": [
+     -20.94,
+     5.93
+    ],
+    "p": 0.286,
+    "halves_pp": [
+     -0.97,
+     -13.14
+    ],
+    "held_real": 43.5,
+    "held_plc": 50.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 2 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 98,
+    "n_plc": 306,
+    "dates_real": 98,
+    "E_pp": -6.08,
+    "ci_pp": [
+     -17.7,
+     5.82
+    ],
+    "p": 0.319,
+    "halves_pp": [
+     -17.46,
+     1.72
+    ],
+    "held_real": 44.9,
+    "held_plc": 51.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session London \u00b7 touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 64,
+    "n_plc": 217,
+    "dates_real": 39,
+    "E_pp": 5.2,
+    "ci_pp": [
+     -7.79,
+     19.36
+    ],
+    "p": 0.407,
+    "halves_pp": [
+     6.06,
+     3.06
+    ],
+    "held_real": 53.1,
+    "held_plc": 47.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 144,
+    "n_plc": 551,
+    "dates_real": 132,
+    "E_pp": -1.32,
+    "ci_pp": [
+     -10.83,
+     8.18
+    ],
+    "p": 0.805,
+    "halves_pp": [
+     3.96,
+     -7.36
+    ],
+    "held_real": 45.1,
+    "held_plc": 46.5,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 129,
+    "n_plc": 428,
+    "dates_real": 118,
+    "E_pp": 0.01,
+    "ci_pp": [
+     -9.95,
+     9.65
+    ],
+    "p": 0.986,
+    "halves_pp": [
+     -2.11,
+     2.19
+    ],
+    "held_real": 48.8,
+    "held_plc": 48.8,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 1 \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 73,
+    "n_plc": 280,
+    "dates_real": 73,
+    "E_pp": -10.99,
+    "ci_pp": [
+     -24.37,
+     1.81
+    ],
+    "p": 0.097,
+    "halves_pp": [
+     -5.96,
+     -15.71
+    ],
+    "held_real": 39.7,
+    "held_plc": 50.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 122,
+    "n_plc": 474,
+    "dates_real": 119,
+    "E_pp": -1.69,
+    "ci_pp": [
+     -11.64,
+     9.07
+    ],
+    "p": 0.766,
+    "halves_pp": [
+     -2.98,
+     -0.26
+    ],
+    "held_real": 50.0,
+    "held_plc": 51.7,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 2 \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 101,
+    "n_plc": 352,
+    "dates_real": 94,
+    "E_pp": 0.51,
+    "ci_pp": [
+     -11.2,
+     12.12
+    ],
+    "p": 0.928,
+    "halves_pp": [
+     -6.17,
+     9.03
+    ],
+    "held_real": 46.5,
+    "held_plc": 46.0,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 161,
+    "n_plc": 651,
+    "dates_real": 105,
+    "E_pp": 3.67,
+    "ci_pp": [
+     -4.88,
+     12.32
+    ],
+    "p": 0.408,
+    "halves_pp": [
+     4.48,
+     3.08
+    ],
+    "held_real": 55.3,
+    "held_plc": 51.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line put_wall \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 108,
+    "n_plc": 450,
+    "dates_real": 65,
+    "E_pp": 2.96,
+    "ci_pp": [
+     -7.48,
+     13.57
+    ],
+    "p": 0.564,
+    "halves_pp": [
+     4.54,
+     1.71
+    ],
+    "held_real": 51.9,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "session NewYork \u00b7 touch 3+ \u00b7 line gamma_peak \u00b7 regime PIN",
+    "k": 4,
+    "n_real": 77,
+    "n_plc": 287,
+    "dates_real": 52,
+    "E_pp": -0.22,
+    "ci_pp": [
+     -11.82,
+     11.63
+    ],
+    "p": 0.996,
+    "halves_pp": [
+     7.51,
+     -5.06
+    ],
+    "held_real": 50.6,
+    "held_plc": 50.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session London \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 5,
+    "n_real": 66,
+    "n_plc": 223,
+    "dates_real": 65,
+    "E_pp": -3.42,
+    "ci_pp": [
+     -18.59,
+     11.48
+    ],
+    "p": 0.623,
+    "halves_pp": [
+     3.6,
+     -9.11
+    ],
+    "held_real": 45.5,
+    "held_plc": 48.9,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 1 \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 5,
+    "n_real": 60,
+    "n_plc": 240,
+    "dates_real": 56,
+    "E_pp": -1.25,
+    "ci_pp": [
+     -15.54,
+     13.28
+    ],
+    "p": 0.864,
+    "halves_pp": [
+     10.39,
+     -14.81
+    ],
+    "held_real": 48.3,
+    "held_plc": 49.6,
+    "bh_q10": false,
+    "pass": false
+   },
+   {
+    "cell": "DTE 16+ \u00b7 session NewYork \u00b7 touch 3+ \u00b7 line call_wall \u00b7 regime PIN",
+    "k": 5,
+    "n_real": 78,
+    "n_plc": 316,
+    "dates_real": 48,
+    "E_pp": 5.44,
+    "ci_pp": [
+     -6.43,
+     17.75
+    ],
+    "p": 0.378,
+    "halves_pp": [
+     7.97,
+     3.86
+    ],
+    "held_real": 55.1,
+    "held_plc": 49.7,
+    "bh_q10": false,
+    "pass": false
+   }
+  ]
+ },
+ "mirror_B": {
+  "eligible": 294,
+  "passes": 0,
+  "bh_q10": 0,
+  "nominal_p05_share": 0.0374,
+  "passing_cells": []
+ },
+ "pm05_family_A": [
+  {
+   "cell": "DTE 0-5",
+   "n_real": 590,
+   "n_plc": 813,
+   "dates_real": 145,
+   "E_pp": 2.48,
+   "ci_pp": [
+    -3.72,
+    8.0
+   ],
+   "p": 0.403,
+   "halves_pp": [
+    4.93,
+    -1.28
+   ],
+   "held_real": 51.2,
+   "held_plc": 48.7
+  },
+  {
+   "cell": "DTE 6-15",
+   "n_real": 746,
+   "n_plc": 1334,
+   "dates_real": 256,
+   "E_pp": -0.32,
+   "ci_pp": [
+    -4.73,
+    3.77
+   ],
+   "p": 0.849,
+   "halves_pp": [
+    -1.71,
+    1.39
+   ],
+   "held_real": 50.1,
+   "held_plc": 50.4
+  },
+  {
+   "cell": "DTE 16+",
+   "n_real": 904,
+   "n_plc": 1656,
+   "dates_real": 294,
+   "E_pp": 1.67,
+   "ci_pp": [
+    -2.88,
+    6.04
+   ],
+   "p": 0.443,
+   "halves_pp": [
+    0.63,
+    2.57
+   ],
+   "held_real": 50.2,
+   "held_plc": 48.6
+  },
+  {
+   "cell": "session Asia",
+   "n_real": 393,
+   "n_plc": 682,
+   "dates_real": 270,
+   "E_pp": 10.77,
+   "ci_pp": [
+    4.31,
+    16.54
+   ],
+   "p": 0.0,
+   "halves_pp": [
+    9.54,
+    11.08
+   ],
+   "held_real": 53.4,
+   "held_plc": 42.7
+  },
+  {
+   "cell": "session London",
+   "n_real": 720,
+   "n_plc": 1145,
+   "dates_real": 426,
+   "E_pp": -1.09,
+   "ci_pp": [
+    -6.02,
+    3.49
+   ],
+   "p": 0.647,
+   "halves_pp": [
+    0.86,
+    -3.32
+   ],
+   "held_real": 50.0,
+   "held_plc": 51.1
+  },
+  {
+   "cell": "session NewYork",
+   "n_real": 1127,
+   "n_plc": 1976,
+   "dates_real": 525,
+   "E_pp": -0.77,
+   "ci_pp": [
+    -4.57,
+    2.93
+   ],
+   "p": 0.68,
+   "halves_pp": [
+    -0.94,
+    -0.42
+   ],
+   "held_real": 49.7,
+   "held_plc": 50.5
+  },
+  {
+   "cell": "touch 1",
+   "n_real": 1040,
+   "n_plc": 1799,
+   "dates_real": 694,
+   "E_pp": 2.32,
+   "ci_pp": [
+    -1.75,
+    6.14
+   ],
+   "p": 0.256,
+   "halves_pp": [
+    3.56,
+    0.87
+   ],
+   "held_real": 50.3,
+   "held_plc": 48.0
+  },
+  {
+   "cell": "touch 2",
+   "n_real": 587,
+   "n_plc": 1028,
+   "dates_real": 470,
+   "E_pp": -2.66,
+   "ci_pp": [
+    -8.01,
+    2.82
+   ],
+   "p": 0.34,
+   "halves_pp": [
+    -5.9,
+    1.13
+   ],
+   "held_real": 47.5,
+   "held_plc": 50.2
+  },
+  {
+   "cell": "touch 3+",
+   "n_real": 613,
+   "n_plc": 976,
+   "dates_real": 263,
+   "E_pp": 2.89,
+   "ci_pp": [
+    -2.57,
+    7.76
+   ],
+   "p": 0.262,
+   "halves_pp": [
+    3.15,
+    2.29
+   ],
+   "held_real": 53.5,
+   "held_plc": 50.6
+  },
+  {
+   "cell": "line call_wall",
+   "n_real": 1080,
+   "n_plc": 1884,
+   "dates_real": 436,
+   "E_pp": -0.09,
+   "ci_pp": [
+    -3.98,
+    3.68
+   ],
+   "p": 0.991,
+   "halves_pp": [
+    -0.53,
+    0.34
+   ],
+   "held_real": 49.5,
+   "held_plc": 49.6
+  },
+  {
+   "cell": "line put_wall",
+   "n_real": 876,
+   "n_plc": 1533,
+   "dates_real": 341,
+   "E_pp": 0.93,
+   "ci_pp": [
+    -3.25,
+    4.98
+   ],
+   "p": 0.652,
+   "halves_pp": [
+    -0.38,
+    2.0
+   ],
+   "held_real": 50.1,
+   "held_plc": 49.2
+  },
+  {
+   "cell": "line gamma_peak",
+   "n_real": 572,
+   "n_plc": 955,
+   "dates_real": 261,
+   "E_pp": -1.69,
+   "ci_pp": [
+    -7.08,
+    3.41
+   ],
+   "p": 0.537,
+   "halves_pp": [
+    -0.53,
+    -2.84
+   ],
+   "held_real": 48.8,
+   "held_plc": 50.5
+  },
+  {
+   "cell": "line gex_flip",
+   "n_real": 197,
+   "n_plc": 229,
+   "dates_real": 82,
+   "E_pp": 10.2,
+   "ci_pp": [
+    1.16,
+    18.53
+   ],
+   "p": 0.032,
+   "halves_pp": [
+    9.81,
+    11.96
+   ],
+   "held_real": 57.4,
+   "held_plc": 47.2
+  },
+  {
+   "cell": "regime PIN",
+   "n_real": 1714,
+   "n_plc": 3007,
+   "dates_real": 572,
+   "E_pp": 0.71,
+   "ci_pp": [
+    -2.41,
+    3.74
+   ],
+   "p": 0.663,
+   "halves_pp": [
+    -0.26,
+    1.45
+   ],
+   "held_real": 50.1,
+   "held_plc": 49.4
+  },
+  {
+   "cell": "regime BREAKOUT",
+   "n_real": 526,
+   "n_plc": 796,
+   "dates_real": 123,
+   "E_pp": 2.84,
+   "ci_pp": [
+    -3.17,
+    8.48
+   ],
+   "p": 0.356,
+   "halves_pp": [
+    3.08,
+    1.09
+   ],
+   "held_real": 51.7,
+   "held_plc": 48.9
+  }
+ ],
+ "slug": "oi-wall-touch-patterns",
+ "prereg": "forge/OI_WALL_TOUCH_PATTERNS_PREREG.md",
+ "verdicts": {
+  "oi-wall-touch-patterns-a": "UNDERPOWERED",
+  "oi-wall-touch-patterns-b": "UNDERPOWERED"
+ },
+ "data": {
+  "oi": "Databento OG monthlies, T-2, sessions 2022-11-08..2026-04-16",
+  "price": "OANDA XAU_USD M1 mid",
+  "window": "00:00-22:00 London",
+  "profile_built": "00:00 London spot",
+  "sessions_with_touches": 853,
+  "build_check": "20/20"
+ },
+ "bug_audit": {
+  "dte_missing": 0,
+  "touch_hours": "00-21 London",
+  "real_res": {
+   "back": 1130,
+   "through": 1110,
+   "unresolved": 204,
+   "both": 3
+  },
+  "real_on_5usd_round_share_asia": 0.02,
+  "placebo_on_5usd_round_share_asia": 0.04
+ }
+}
