@@ -76,3 +76,14 @@ most likely to show anything, because index spreads are small relative to their 
 - The spread is real on ≥ 90% of trades up to 2026-10-19.
 - Mean cost in R per market against `line-system-portfolio-scan`'s futures cost.
 - No session after 2026-12-02.
+
+## Amendments
+
+**A2 (2026-12-10, before any CFD outcome).** The DAX CFD built no widths: the common sample was 0 sessions.
+- **Cause.** The pre-open-hour RV input (22:00–24:00 London) is missing on every day, because the DAX doesn't trade
+  then.
+- **Fix (DE30 only).** A closed market has zero pre-open RV, so the existing floor (`FRESH_FLOOR × rv`) applies: the
+  missing value is filled with 0 before the floor (`widths_c.py` `de30_fresh`).
+- **Result.** DE30 C widths: 1,725 sessions, 2020-01-02 → 2026-12-02. Every other symbol is untouched.
+- **Futures.** FDAX stays out of the futures scan (A1). Our NT8 FDAX file covers 07:00–21:00 London only, so the Asia
+  RV input is missing as well, and filling that with 0 would invent a quiet Asia session.

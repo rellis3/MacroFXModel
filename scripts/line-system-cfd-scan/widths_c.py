@@ -23,6 +23,19 @@ IV = {"NQ": "VXN", "SPX500": "VIX", "US30": "VXD", "US2000": "RVX", "SILVER": "V
 OUT = extend.EXT / "widths"
 
 
+def de30_fresh(G):
+    """DE30 only (amendment A2): FDAX / the DAX CFD has no bars 22:00-24:00 London, so the pre-open-hour RV is missing on
+    every day and the calc's common sample is empty. A closed market has zero pre-open RV, so the existing floor
+    (FRESH_FLOOR x rv) applies: fill the missing value with 0. Every other symbol is untouched (byte-identical)."""
+    real = G.features
+
+    def features(track):
+        F, b = real(track)
+        F["fresh"] = F["fresh"].fillna(0.0)
+        return F, b
+    G.features = features
+
+
 def build(sym):
     bd = str((extend.EXT / f"c_{sym.lower()}").relative_to(ROOT)).replace("\\", "/")
     os.environ["LADDER_OUT"] = bd
@@ -33,6 +46,8 @@ def build(sym):
     sp = importlib.util.spec_from_file_location("gold_up_c", ROOT / "scripts/gold-calc-upgrades/score.py")
     G = importlib.util.module_from_spec(sp); sp.loader.exec_module(G)
     assert G.L is L, "score.py did not pick up the patched ladder module"
+    if sym == "DE30":
+        de30_fresh(G)
     P = json.loads(PARAMS.read_text())["instruments"][sym]
     G.SYM = sym; G.BUILD = bd
     G.BASE = {"C": {q: P["lines"][q]["arm"] for q in LINES}}
