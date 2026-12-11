@@ -117,10 +117,24 @@ export async function mount(app, deps) {
     res.json({ ok: !!rec.ok, edit: rec });
   });
 
+  // the programme's video for an edition: uploaded after the paper is written, so matched at read time (archive + the published list, minus hidden)
+  const videoOfEdition = async (date, part) => {
+    const [arc, hid, pub] = await Promise.all([r2.getJSON(ARCHIVE_KEY).catch(() => null), r2.getJSON(HIDDEN_KEY).catch(() => null), kv?.get ? kv.get(KV_KEY).catch(() => null) : null]);
+    return videoFor(mergeVideos(readArchive(arc), publishedVideos(readStore(pub).items)).videos, date, part, new Set(readHidden(hid)), londonDate);
+  };
+  // HOLD FOR THE VIDEO (owner 2026-12-11: "release the evening edition after the video so it can be included"): the paper is written at the start of the
+  // programme and the video is uploaded ~25 minutes later. The newest edition stays off the public list until its video is matched, or HOLD_MAX after it
+  // was built (a failed recording never loses the issue). A direct link still opens it.
+  const HOLD_MAX = 60 * 60_000;
   app.get('/api/helix/letter/public/index', async (_req, res) => {
     res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': NOINDEX });
     try {
-      if (!list || Date.now() - list.at > LIST_TTL) { const idx = r2On() ? await r2.getJSON(INDEX_KEY).catch(() => null) : null; list = { at: Date.now(), editions: idx?.editions ?? [] }; }
+      if (!list || Date.now() - list.at > LIST_TTL) {
+        const idx = r2On() ? await r2.getJSON(INDEX_KEY).catch(() => null) : null; let editions = idx?.editions ?? [];
+        const top = editions[0], age = top ? Date.now() - Date.parse(top.builtAt ?? '') : Infinity;
+        if (top && age >= 0 && age < HOLD_MAX) { const v = await videoOfEdition(top.date, top.part).catch(() => null); if (!v) editions = editions.slice(1); }
+        list = { at: Date.now(), editions };
+      }
       res.json({ ok: true, editions: list.editions });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
@@ -134,16 +148,14 @@ export async function mount(app, deps) {
       const e = r2On() ? await r2.getJSON(`helix/letter/${id}.json`).catch(() => null) : null;
       if (!e) return res.status(404).json({ ok: false, error: 'no such edition' });
       if (!e.video) {      // the video goes up after the paper is written: matched at read time (archive + the published list, minus hidden)
-        try {
-          const [arc, hid, pub] = await Promise.all([r2.getJSON(ARCHIVE_KEY).catch(() => null), r2.getJSON(HIDDEN_KEY).catch(() => null), kv?.get ? kv.get(KV_KEY).catch(() => null) : null]);
-          e.video = videoFor(mergeVideos(readArchive(arc), publishedVideos(readStore(pub).items)).videos, e.date, e.part, new Set(readHidden(hid)), londonDate);
-        } catch (err) { e.video = null; }
+        try { e.video = await videoOfEdition(e.date, e.part); } catch (err) { e.video = null; }
       }
       if ((await readMode()) === 'live') {      // the Editor's words go to readers only when the owner switched it live; any field that did not survive keeps the original
         const ed = await r2.getJSON(editKey(id)).catch(() => null);
         e.editor = ed?.ok ? { ...ed.fields, at: ed.at } : null;
       } else delete e.editor;
-      eds.set(id, { at: Date.now(), e }); if (eds.size > 20) eds.delete(eds.keys().next().value);
+      if (e.video || Date.now() - Date.parse(e.builtAt ?? '') > HOLD_MAX) eds.set(id, { at: Date.now(), e });      // no video yet: not cached, so it shows as soon as it is uploaded
+      if (eds.size > 20) eds.delete(eds.keys().next().value);
       res.json({ ok: true, edition: e });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
