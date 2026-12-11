@@ -181,6 +181,57 @@ html.still .boot div{opacity:1}
 .gauge .big{font-size:30px;margin:6px 0}
 .gauge .small{margin:6px 0 0}
 .joke{font:12px/1.5 var(--mono);color:var(--ink3);text-align:center;margin-top:18px}
+/* FIT TO THE SCREEN (owner 2026-12-11): on a computer or tablet each page is one screen, led by one picture; the Data Room and the back page scroll. A page that still
+   does not fit scrolls rather than cut. Phones scroll every page. */
+.hd{flex:none}
+.stats{display:flex;gap:34px;margin:0 0 12px;flex-wrap:wrap}.stats div{display:flex;align-items:baseline;gap:8px}.stats b{font:800 34px/1 var(--mono)}.stats span{font:12px var(--mono);color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px;align-content:start}
+.tile{border-radius:3px;padding:6px 8px;min-height:58px;display:flex;flex-direction:column;justify-content:space-between;cursor:default;border:1px solid rgba(255,255,255,.04)}
+.tile span{font:600 10.5px/1.2 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tile b{font:800 15px/1 var(--mono)}.tile small{font:11px var(--mono);color:var(--ink2)}
+.tile.hot span,.tile.hot b,.tile.hot small{color:#071019}
+.page.on .tile,.page.on .chip,.page.on .aw{animation:pop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.ranks{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;align-items:end;min-height:220px;border-bottom:1px solid var(--ink3);padding-bottom:4px}
+.rcol{display:flex;flex-direction:column-reverse;gap:3px}
+.chip{display:block;font:600 11.5px/1 var(--mono);padding:8px 4px;border-radius:2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--accent) var(--a),var(--card));color:var(--ink);cursor:default}
+.chip.rec{background:var(--accent);color:#000;box-shadow:0 0 12px rgba(255,176,0,.55)}
+.chip.low{background:var(--up);color:#000}
+.raxis{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;font:10.5px var(--mono);color:var(--ink3);text-align:center;margin-top:4px}
+.raxis2{display:flex;justify-content:space-between;gap:10px;font:11px var(--mono);color:var(--ink2);margin-top:6px}
+.aw .ico{font-size:30px;line-height:1;margin-bottom:6px}.aw::before{display:none}
+.covgrid{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start;margin-top:10px}
+.covL .headline{margin:0 0 6px}.covR .lines li{padding:7px 0}.covR .lines li em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.covR .nod{margin-bottom:10px}.covR .nod b{font-size:52px}
+.storygrid{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:12px}.stack .card p.small{font:14px/1.5 var(--serif)}
+.watchgrid{display:grid;grid-template-columns:1.7fr 1fr;gap:26px;align-items:start}.watchgrid.one{grid-template-columns:1fr}.watchgrid .chap{column-count:1}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-content:start}
+.ratesgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.pipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start}
+.exp{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.exp .card{padding:12px}.pipes .gauge p.small{font-size:11.5px;line-height:1.4}
+.pipes .gauge h3{min-height:0;margin-bottom:4px}.pipes .big{font-size:24px;margin:2px 0}.mu{color:var(--ink3)}
+.diarygrid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+.awards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-content:start}
+.aw{padding:14px}.aw b{font-size:18px;margin:4px 0 6px}.aw p{font-size:14px;margin:0 0 8px}
+.bootov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;transition:opacity .45s;cursor:pointer}
+.bootov.gone{opacity:0;pointer-events:none}.bootov .boot{max-width:660px;width:92%;font-size:14px;margin:0}
+.joke{margin-top:26px;font:12px/1.5 var(--mono);color:var(--accent);text-align:center;letter-spacing:.06em}
+@media (min-width:900px) and (min-height:620px){
+  .page.fit .sheet{height:100%;min-height:0;display:flex;flex-direction:column;padding-top:16px;padding-bottom:8px}
+  .page.fit .grow{flex:1 0 auto}
+  .page.fit .ranks{min-height:calc(100vh - 420px)}
+  .page.fit .tile{min-height:64px}
+  .page.fit .yt{max-height:calc(100vh - 330px);max-width:calc((100vh - 330px) * 16 / 9);margin:0 auto}
+  .page.fit h2.ttl{font-size:clamp(24px,2.9vw,38px);margin-bottom:6px}
+  .page.fit .dek{font-size:15.5px;margin-bottom:12px}
+  .page.fit .run{margin-bottom:14px}
+  .page.fit .folio{margin-top:6px}
+  .page.fit .fillcard svg.fill{max-height:calc(100vh - 330px)}
+  .cov .mast h1{font-size:clamp(36px,5.6vw,74px);margin:8px 0 4px}
+  .cov .art svg{max-height:calc(100vh - 470px)}
+}
+@media (max-width:899px){.covgrid,.storygrid,.watchgrid,.ratesgrid,.diarygrid{grid-template-columns:1fr}.ranks{min-height:0}.chip{font-size:8.5px;padding:4px 1px}}
 /* still: the reader turned motion off, or asked the system for less */
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -221,7 +272,7 @@ const fin = Number.isFinite;
 const sgn = (v, d = 2) => (fin(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) : '');
 const fmtDate = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const YT = /^[A-Za-z0-9_-]{11}$/;
-let INDEX = [], CUR = null, PAGES = [], AT = 0, BUSY = false;
+let INDEX = [], CUR = null, PAGES = [], AT = 0, BUSY = false, BOOTED = !!window.LETTER_NOBOOT;
 
 // motion: on unless the system asks for less or the reader switched it off (kept in this browser)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,9 +292,14 @@ const partWord = e => (e.part === 'evening' ? 'Evening' : 'Morning');
 const CODE = { 'The Story': 'STRY', Watch: 'TV', 'The Scorecard': 'ODDS', 'Every Market': 'MKTS', 'The Range Book': 'RNG', 'The Desk Awards': 'AWRD', 'Bonds and the Dollar': 'RATE', 'The Plumbing': 'PIPE', 'The Back Page': 'QUIZ' };
 const codeOf = label => CODE[label] ?? (/Expiries/.test(label) ? 'OPEX' : /Diary|Day Ahead/.test(label) ? 'CAL' : 'NEWS');
 const run = (e, label) => `<div class="run"><span><span class="code">${codeOf(label)}<i>&lt;GO&gt;</i></span>Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
-const JOKES = ['ERR 418 · I AM A TEAPOT · no buy or sell calls are brewed here', 'TIP OF THE DAY: there are no tips. Only numbers.', 'NO MARKETS WERE HARMED IN THE MAKING OF THIS PAGE',
-  'PRESS ANY KEY TO CONTINUE (the arrow keys work best)', 'THIS PAGE CONTAINS 0% OPINION AND 100% ARITHMETIC', 'SYSTEM NOTE: past moves are measured, not promised'];
-const folio = n => `<div class="folio">— ${n} —</div><div class="joke">${esc(JOKES[n % JOKES.length])}</div>`;
+// ONE JOKE PER ISSUE, on the back page, taken in turn by issue number so the list is used up before one repeats (owner 2026-12-11: "dont need to be on every page")
+const JOKES = ['ERR 418 · I AM A TEAPOT · no buy or sell calls are brewed here', 'TIP OF THE DAY: there are no tips. Only numbers.', 'NO MARKETS WERE HARMED IN THE MAKING OF THIS ISSUE',
+  'PRESS ANY KEY TO CONTINUE (the arrow keys work best)', 'THIS ISSUE CONTAINS 0% OPINION AND 100% ARITHMETIC', 'SYSTEM NOTE: past moves are measured, not promised',
+  'ERR 404 · FORECAST NOT FOUND · try the numbers instead', 'WARNING: reading this paper will not make you rich. It may make you curious.', 'CTRL+Z DOES NOT WORK ON MARKETS. We checked.',
+  'LOADING CRYSTAL BALL... FAILED. Falling back to data.', 'THE DESK’S COFFEE INTAKE TODAY: classified', 'ERR 503 · OPINIONS TEMPORARILY UNAVAILABLE · permanently, actually',
+  'FUN FACT: a basis point is a hundredth of a percent, and still somehow everyone argues about it', 'SYNTAX ERROR: "to the moon" is not a valid price', 'REMINDER: the market does not read this paper. Probably.',
+  'ERR 429 · TOO MANY CHARTS · just kidding, there is no such thing', 'STATUS: all pipes rattling within normal parameters', 'THE QUIZ IS GRADED ON A CURVE. The yield curve.'];
+const folio = n => `<div class="folio">— ${n} —</div>`;
 /** A sparkline: the values as one line, the last point marked; no axis (the numbers sit beside it). zero: draw the 0 line when the values cross it. */
 function spark(vals, { w = 120, h = 30, zero = false, col = 'var(--accent)' } = {}) {
   const v = (vals ?? []).filter(fin); if (v.length < 2) return '';
@@ -338,7 +394,7 @@ const pinDiagram = () => `<svg viewBox="0 0 560 190" role="img" aria-label="How 
 
 // ---------- the pages ----------
 function buildPages(e) {
-  const P = [], add = (key, label, html) => P.push({ key, label, html });
+  const P = [], add = (key, label, html, fit = true) => P.push({ key, label, html, fit });
   const nod = nodOf(e), md = e.markets ?? [], ex = e.expiries, exWhen = ex?.when === 'next' ? "Tomorrow's" : "Today's";
   const headline = e.story?.headline || e.lead?.[0] || e.standfirst?.[1] || e.standfirst?.[0] || '';
   const vid = e.video && YT.test(e.video.id ?? '') ? e.video : null;
@@ -352,7 +408,7 @@ function buildPages(e) {
   if (rb.length) plan.push(['ranges', 'The Range Book', recs.length ? `${recs.length} market${recs.length > 1 ? 's' : ''} had the widest day in 60` : `How wide the last full day was, market by market`]);
   if (e.awards?.length) plan.push(['awards', 'The Desk Awards', `${e.awards.length} prizes, nobody asked to accept`]);
   const secs = (e.sections ?? []).filter(s => s.items?.length), groups = [];
-  for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1]; if (g && g.len + len < 1500 && g.secs.length < 3) { g.secs.push(s); g.len += len; } else groups.push({ secs: [s], len }); }
+  for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1]; if (g && g.len + len < 1300 && g.secs.length < 2) { g.secs.push(s); g.len += len; } else groups.push({ secs: [s], len }); }
   groups.forEach((g, i) => plan.push([`ch${i}`, g.secs.map(s => s.name).join(' · '), g.secs.map(s => s.items[0]?.title).filter(Boolean).join(', ')]));
   const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
@@ -360,71 +416,71 @@ function buildPages(e) {
   const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : 'The Day Ahead';
   if (e.calendar?.length || e.odds?.length) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
+  plan.push(['data', 'The Data Room', 'Every table in full, for the number-curious']);
   plan.push(['back', 'The Back Page', 'The open questions, the quiz and past issues']);
   const pageNo = key => plan.findIndex(p => p[0] === key) + 2;
   const fol = key => folio(pageNo(key));
+  const head = (label, title, dek) => `${run(e, label)}<div class="hd"><h2 class="ttl">${esc(title)}</h2>${dek ? `<p class="dek">${dek}</p>` : ''}</div>`;
 
-  // COVER
+  // COVER: one screen. Left: the headline and every market as one bar; right: the number of the day and what is inside.
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
-  const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').slice(0, 6).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
-  add('cover', 'Cover', `<div class="sheet"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${esc(partWord(e))} edition</span><span>Description, not advice</span></div><h1>The Helix Letter</h1><div class="ed">${esc(fmtDate(e.date))}</div></header>
-    ${skyline(md)}
-    ${mood(md)}
-    <div class="headline">${esc(headline)}</div>
-    <div class="coverrow"><ul class="lines">${coverLines}</ul><aside>${nod ? `<div class="nod"><div class="kick">Number of the day</div><b>${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%, ${esc(nod.v)} its usual day: the biggest move against its own norm of the ${md.length} markets we watch.</span></div>` : ''}${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div>${boot(e, issueNo)}</div>`);
+  const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
+  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
+    <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
+    <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
   // THE STORY
   if (e.story?.say || e.lead?.length) {
-    const st = e.story;
-    let h = `<div class="sheet">${run(e, 'The Story')}<div class="kick">The Story</div><h2 class="ttl">${esc(st?.headline || 'The day in one thought')}</h2>`;
-    if (st?.say) h += `<p class="dek">${esc(st.say)}</p>`;
-    h += `<div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}</div>`;
-    if (st?.stories?.length) h += `<div class="grid2" style="margin-top:14px">${st.stories.map(s => `<div class="card">${s.figure ? `<div class="pull"><b>${esc(s.figure)}</b><span>${esc(s.figLabel ?? '')}</span></div>` : ''}<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`;
-    if (st?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(st.against)}</div>`;
-    if (st?.question) h += `<div class="note"><b>The open question:</b> ${esc(st.question)} It goes on the ledger at the back until the data answers it.</div>`;
+    const s0 = e.story;
+    let h = `<div class="sheet">${head('The Story', s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
+    if (s0?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(s0.against)}</div>`;
+    if (s0?.question) h += `<div class="note"><b>The open question:</b> ${esc(s0.question)}</div>`;
+    h += `</div><div class="stack">${(s0?.stories ?? []).map(s => `<div class="card">${s.figure ? `<div class="pull"><b>${esc(s.figure)}</b><span>${esc(s.figLabel ?? '')}</span></div>` : ''}<h3>${esc(s.title)}</h3><p class="small">${esc(s.text)}</p></div>`).join('')}</div></div>`;
     add('story', 'The Story', h + fol('story') + '</div>');
   }
 
-  // WATCH
+  // WATCH: the video left, its chapters right
   if (vid || e.clip) {
     const thumb = e.clip ? `<video data-loop muted loop playsinline autoplay preload="metadata" src="${esc(e.clip)}"></video>` : `<img alt="" loading="lazy" src="https://i.ytimg.com/vi/${vid.id}/hqdefault.jpg">`;
-    let h = `<div class="sheet">${run(e, 'Watch')}<div class="kick">Watch</div><h2 class="ttl">The programme</h2><p class="dek">${esc(vid?.title || 'The programme')}${fin(vid?.seconds) ? ` · ${Math.round(vid.seconds / 60)} minutes` : ''}. The paper carries more of the numbers; the programme shows them moving.</p>`;
+    let h = `<div class="sheet">${head('Watch', 'The programme', `${esc(vid?.title || 'The programme')}${fin(vid?.seconds) ? ` · ${Math.round(vid.seconds / 60)} minutes` : ''}`)}<div class="watchgrid grow${vid && e.chapters?.length ? '' : ' one'}"><div>`;
     h += vid ? `<button class="yt" type="button" data-yt="${esc(vid.id)}" aria-label="Play the programme">${thumb}<span class="play"></span><span class="lbl">Play · YouTube</span></button>` : `<div class="yt">${thumb}</div>`;
-    if (vid && e.chapters?.length) h += `<h3 style="margin-top:22px">Chapters</h3><ol class="chap">${e.chapters.map(c => `<li><a href="https://youtu.be/${vid.id}?t=${Math.max(0, Math.round(c.t))}" target="_blank" rel="noopener"><time>${Math.floor(c.t / 60)}:${String(Math.round(c.t % 60)).padStart(2, '0')}</time>${esc(c.title)}</a></li>`).join('')}</ol>`;
-    if (vid) h += `<p class="small" style="margin-top:14px">Or open it <a href="https://youtu.be/${vid.id}" target="_blank" rel="noopener" style="color:var(--accent)">on YouTube</a>.</p>`;
+    if (vid) h += `<p class="small" style="margin-top:10px">Or open it <a href="https://youtu.be/${vid.id}" target="_blank" rel="noopener" style="color:var(--accent)">on YouTube</a>. The paper carries more of the numbers; the programme shows them moving.</p>`;
+    h += `</div><div>${vid && e.chapters?.length ? `<h3>Chapters</h3><ol class="chap">${e.chapters.map(c => `<li><a href="https://youtu.be/${vid.id}?t=${Math.max(0, Math.round(c.t))}" target="_blank" rel="noopener"><time>${Math.floor(c.t / 60)}:${String(Math.round(c.t % 60)).padStart(2, '0')}</time>${esc(c.title)}</a></li>`).join('')}</ol>` : ''}</div></div>`;
     add('watch', 'Watch', h + fol('watch') + '</div>');
   }
 
   // THE SCORECARD
   if (e.scorecard?.length) {
-    let h = `<div class="sheet">${run(e, 'The Scorecard')}<div class="kick">The Scorecard</div><h2 class="ttl">Priced, then printed</h2><p class="dek">Before each release the prediction markets put odds on every outcome. Here is what they priced and where the number landed. The paper grades the market's odds, never anyone's call.</p>`;
-    h += `<div class="grid2">${e.scorecard.map(o => `<div class="card"><div class="kick">${esc(o.country)} · ${esc(surprise(o.tail))}</div><h3>${esc(o.event)}: ${esc(o.actual)}</h3>${oddsChart(o)}<p class="small">${esc(o.say ?? '')}${o.tail && fin(o.tail.p) ? ` A print this ${o.tail.side === 'high' ? 'high or higher' : 'low or lower'} had a ${Math.round(o.tail.p * 100)}% chance.` : ''}${fin(o.middle) ? ` The middle of the market's range was ${o.middle}.` : ''}</p></div>`).join('')}</div>`;
-    h += `<div class="how"><div class="kick">How to read these charts</div>Each bar is one possible outcome; its height is the chance the prediction market gave it just before the release. The red bar is where the number printed. A print in a tall bar was expected; a print in a short bar at the edge was a surprise. We call a print "as expected" when an outcome at least that far out had a 30% chance or more, "a mild surprise" from 10% to 30%, and "a surprise" below 10%.</div>`;
+    let h = `<div class="sheet">${head('The Scorecard', 'Priced, then printed', 'Before each release the prediction markets put odds on every outcome. The amber bar is where the number landed. The paper grades the odds, never anyone’s call.')}`;
+    h += `<div class="cards4 grow">${e.scorecard.map(o => `<div class="card"><div class="kick">${esc(o.country)} · ${esc(surprise(o.tail))}</div><h3>${esc(o.event)}: ${esc(o.actual)}</h3>${oddsChart(o)}<p class="small">${o.tail && fin(o.tail.p) ? `A print this ${o.tail.side === 'high' ? 'high or higher' : 'low or lower'} had a ${Math.round(o.tail.p * 100)}% chance.` : esc(o.say ?? '')}</p></div>`).join('')}</div>`;
+    h += `<p class="small">"As expected": an outcome at least that far out had a 30% chance or more; "a mild surprise" 10% to 30%; "a surprise" under 10%.</p>`;
     add('score', 'The Scorecard', h + fol('score') + '</div>');
   }
 
-  // EVERY MARKET
+  // EVERY MARKET: a board of tiles, one per market, coloured by the size of its day against usual
   if (md.length) {
-    const b = e.board;
-    let h = `<div class="sheet">${run(e, 'Every Market')}<div class="kick">Every Market</div><h2 class="ttl">The whole board</h2><p class="dek">${md.length} markets${b?.n ? `: ${b.up ?? 0} up, ${b.dn ?? 0} down, ${b.quiet ?? 0} quiet` : ''}. Each is measured against its own usual day, so a sleepy currency and a wild index sit on one scale.</p>`;
-    h += `<div class="how"><div class="kick">How to read this chart</div>Each bar is one market. Its length is today's move divided by that market's usual day's move: a bar to 1× is an ordinary day, past 2× is a big one. Blue rose, orange fell. Hover a bar for the numbers; the full table is underneath.</div>`;
-    h += marketsChart(md) + `<details><summary>The table</summary>${marketsTable(md)}</details>`;
+    const up = md.filter(m => m.x > 0).length, dn = md.filter(m => m.x < 0).length, big = md.filter(m => Math.abs(m.x) >= 2).length;
+    let h = `<div class="sheet">${head('Every Market', 'The whole board', `Each market against its own usual day, so a sleepy currency and a wild index sit on one scale. Hover a tile for its numbers.`)}`;
+    h += `<div class="stats"><div><b class="cnt u" data-n="${up}">${up}</b><span>up</span></div><div><b class="cnt d" data-n="${dn}">${dn}</b><span>down</span></div><div><b class="cnt" data-n="${big}">${big}</b><span>moved 2× a usual day or more</span></div></div>`;
+    h += `<div class="tiles grow">${md.slice().sort((a, c) => (c.x ?? 0) - (a.x ?? 0)).map((m, i) => tile(m, i)).join('')}</div>`;
+    h += `<div class="legend">${[['<0.5×', 0], ['0.5–1×', 1], ['1–2×', 2], ['2–3×', 3], ['3×+', 4]].map(([t, l]) => `<span><i class="sw" style="background:${tileBg(1, l)}"></i><i class="sw" style="background:${tileBg(-1, l)}"></i>${t}</span>`).join('')}<span>blue rose · orange fell</span></div>`;
     add('markets', 'Every Market', h + fol('markets') + '</div>');
   }
 
-  // THE RANGE BOOK: the last full day's high-low range against the 60 days before it
+  // THE RANGE BOOK: every market as a chip, placed by how its last full day ranked against the 60 before it
   if (rb.length) {
     const wider = rb.filter(x => x.x >= 1).length, lows = rb.filter(x => x.record === 'narrowest');
-    let h = `<div class="sheet">${run(e, 'The Range Book')}<h2 class="ttl">How wide was the day?</h2><p class="dek">The last full trading day was ${esc(fmtDay(e.ranges.date))} (New York close). Each market's high-to-low range, set against its own previous 60 days. ${wider} of ${rb.length} were wider than their usual${recs.length ? `; ${recs.length} beat every one of the 60 days before` : ''}${lows.length ? `; ${lows.length} ${lows.length > 1 ? 'were' : 'was'} the narrowest in 60` : ''}.</p>`;
-    h += `<div class="how"><div class="kick">How to read this table</div>The bars are the last 20 days' ranges; the amber bar is the last full day and the dashed line is the 60-day median. "× median" is that day against the median. "Rank" says how many of the 60 earlier days it beat: 100 means it was wider than all of them, 0 narrower than all of them. "Run" counts the days in a row on the same side of the median.</div>`;
-    h += `<table class="dt"><thead><tr><th>Market</th><th>Last 20 days</th><th class="n">Range</th><th class="n">× median</th><th>Rank</th><th class="n">Run</th></tr></thead><tbody>${rb.map(x => `<tr><td>${esc(x.name)}${x.record ? ` <span class="code" style="margin:0 0 0 4px">${x.record === 'widest' ? '60-DAY HIGH' : '60-DAY LOW'}</span>` : ''}</td><td class="sp">${rangeBars(x.spark, x.median)}</td><td class="n">${x.range.toFixed(2)}%</td><td class="n">${x.x.toFixed(2)}</td><td><span class="bar0" style="width:${Math.max(2, x.rank * 0.6)}px"></span> <span class="small">${x.rank}</span></td><td class="n">${x.streak > 0 ? `<span class="u">${x.streak}↑</span>` : `<span class="d">${-x.streak}↓</span>`}</td></tr>`).join('')}</tbody></table><p class="small">Range = (high − low) ÷ the day's open, from daily bars that close at 17:00 New York. ↑ wider than the median, ↓ narrower.</p>`;
+    let h = `<div class="sheet">${head('The Range Book', 'How wide was the day?', `The last full trading day, ${esc(fmtDay(e.ranges.date))} (New York close): each market's high-to-low range, ranked against its own previous 60 days.`)}`;
+    h += `<div class="stats"><div><b class="cnt" data-n="${wider}">${wider}</b><span>of ${rb.length} wider than usual</span></div><div><b class="cnt" data-n="${recs.length}">${recs.length}</b><span>widest in 60 days</span></div><div><b class="cnt" data-n="${lows.length}">${lows.length}</b><span>narrowest in 60 days</span></div></div>`;
+    h += `<div class="grow">${rankChips(rb)}</div>`;
     add('ranges', 'The Range Book', h + fol('ranges') + '</div>');
   }
 
   // THE DESK AWARDS: superlatives with silly names and plain rules (helixLetterCore.js awardsOf): facts, not views
   if (e.awards?.length) {
-    let h = `<div class="sheet">${run(e, 'The Desk Awards')}<h2 class="ttl">The Desk Awards</h2><p class="dek">Silly names, strict rules. Every prize below is a measured fact from this edition's numbers; the rule under each says exactly how it was won. No market was consulted.</p>`;
-    h += `<div class="awards">${e.awards.map(a => `<div class="aw"><div class="kick">${esc(a.award)}</div><b>${esc(a.who)}</b><p>${esc(a.fact)}.</p><small>RULE: ${esc(a.rule)}</small></div>`).join('')}</div>`;
+    const ICON = { main: '🎬', nap: '😴', trip: '🔁', oneway: '➡️', wide: '📏', calm: '🥞', streak: '⚡', yield: '🎢' };
+    let h = `<div class="sheet">${head('The Desk Awards', 'The Desk Awards', 'Silly names, strict rules. Every prize is a measured fact from this edition; the rule under each says how it was won. No market was consulted.')}`;
+    h += `<div class="awards grow">${e.awards.map((a, i) => `<div class="aw" style="--d:${i * 70}ms"><div class="ico">${ICON[a.id === 'streak' && /Snooz/.test(a.award) ? 'nap' : a.id] ?? '🏆'}</div><div class="kick">${esc(a.award)}</div><b>${esc(a.who)}</b><p>${esc(a.fact)}.</p><small>RULE: ${esc(a.rule)}</small></div>`).join('')}</div>`;
     add('awards', 'The Desk Awards', h + fol('awards') + '</div>');
   }
 
@@ -432,64 +488,108 @@ function buildPages(e) {
   groups.forEach((g, gi) => {
     let h = `<div class="sheet">${run(e, g.secs.map(s => s.name).join(' · '))}`;
     g.secs.forEach((s, si) => {
-      h += `<div class="kick"${si ? ' style="margin-top:30px"' : ''}>${esc(s.name)}</div>`;
+      h += `<div class="kick"${si ? ' style="margin-top:22px"' : ''}>${esc(s.name)}</div>`;
       if (si === 0) h += `<h2 class="ttl">${esc(s.items[0]?.title || s.name)}</h2>`;
       h += `<div class="body">${s.items.map((it, ii) => `<div class="item">${it.figure ? `<div class="pull"><b>${esc(it.figure.value)}</b><span>${esc(it.figure.label)}</span></div>` : ''}${(si || ii) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<p class="${si === 0 && ii === 0 ? 'drop' : ''}">${esc(it.text)}</p></div>`).join('')}</div>`;
     });
     add(`ch${gi}`, g.secs.map(s => s.name).join(' · '), h + fol(`ch${gi}`) + '</div>');
   });
 
-  // BONDS AND THE DOLLAR: G10 2y and 10y yields, the curve, the gap to the US; bond volatility (MOVE) and the dollar index
+  // BONDS AND THE DOLLAR: each curve as a dumbbell (2y to 10y) with its 20-day 2y change; MOVE and the dollar index beside
   if (rt.length || st.length) {
-    const mx = Math.max(5, ...rt.map(x => Math.abs(x.c2 ?? 0)));
-    const dbar = v => { if (!fin(v)) return ''; const w = 46 * Math.abs(v) / mx; return `<svg viewBox="0 0 100 12" width="100" height="12" style="width:100px" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="12" stroke="var(--rule)"/><rect x="${v >= 0 ? 50 : 50 - w}" y="2" width="${Math.max(1, w)}" height="8" rx="1" fill="var(${v >= 0 ? '--up' : '--dn'})"/></svg>`; };
-    let h = `<div class="sheet">${run(e, 'Bonds and the Dollar')}<h2 class="ttl">Bonds and the dollar</h2><p class="dek">Two-year yields follow what traders expect from each central bank; ten-year yields add growth, inflation and supply. The gap to the US two-year is one of the things currency traders watch most.</p>`;
-    if (st.length) {
-      const what = { MOVE: 'MOVE: how much movement options price into US Treasuries over the next month. The bond market\'s fear gauge.', DXY: 'DXY: the dollar against six major currencies (mostly the euro).' };
-      h += `<div class="cards3">${st.map(x => `<div class="gauge"><h3>${esc(what[x.id] ?? x.id)}</h3><div class="big">${x.last.toFixed(2)}</div><div>${fin(x.chgPct) ? `<span class="${x.chgPct >= 0 ? 'u' : 'd'}">${sgn(x.chgPct)}%</span> on the day` : ''}${fin(x.rangeVsMedian) ? ` · its range ${x.rangeVsMedian.toFixed(1)}× its usual` : ''}</div>${spark(x.spark, { w: 260, h: 54 })}<p class="small">Last ${x.date ? esc(fmtDay(x.date)) : ''}; the line is the last few sessions, 15-minute steps.</p></div>`).join('')}</div>`;
-    }
-    if (rt.length) h += `<h3 style="margin-top:24px">Government yields</h3><table class="dt"><thead><tr><th>Ccy</th><th class="n">2y</th><th>2y, 20 days (bp)</th><th class="n">10y</th><th class="n">10y, 20d</th><th class="n">10y − 2y</th><th class="n">2y gap to US</th><th>Gap, 30 days</th></tr></thead><tbody>${rt.map(x => `<tr><td><b>${esc(x.ccy)}</b></td><td class="n">${x.y2.toFixed(2)}%</td><td style="white-space:nowrap">${dbar(x.c2).replace('<svg ', '<svg style="display:inline-block;vertical-align:middle;width:100px" ')} <span class="small">${fin(x.c2) ? sgn(x.c2, 0) : ''}</span></td><td class="n">${fin(x.y10) ? x.y10.toFixed(2) + '%' : '–'}</td><td class="n">${fin(x.c10) ? sgn(x.c10, 0) : '–'}</td><td class="n">${fin(x.curve) ? sgn(x.curve, 0) + 'bp' : '–'}</td><td class="n">${fin(x.gap2) ? sgn(x.gap2, 0) + 'bp' : x.ccy === 'USD' ? 'the base' : '–'}</td><td class="sp">${spark(x.spark, { w: 110, h: 22, zero: true, col: 'var(--ink2)' })}</td></tr>`).join('')}</tbody></table>`;
-    h += `<div class="how"><div class="kick">How to read this</div>A bp (basis point) is a hundredth of a percentage point. "10y − 2y" is the slope of the curve: negative means ten-year money pays less than two-year money (an inverted curve). "2y gap to US" is that country's two-year yield minus the US two-year: when it rises, holding that currency's short bonds pays relatively more than before. These are levels and changes, not a forecast.</div>`;
+    const what = { MOVE: 'MOVE · the bond market’s fear gauge (movement priced into Treasuries)', DXY: 'DXY · the dollar against six majors' };
+    let h = `<div class="sheet">${head('Bonds and the Dollar', 'Bonds and the dollar', 'Two-year yields follow what traders expect from each central bank; ten-year yields add growth, inflation and supply.')}`;
+    h += `<div class="ratesgrid grow"><div class="card fillcard">${rt.length ? dumbbell(rt) : ''}</div><div class="stack">${st.map(x => `<div class="gauge"><h3>${esc(what[x.id] ?? x.id)}</h3><div class="big"><span class="cnt" data-n="${x.last}" data-dp="2">${x.last.toFixed(2)}</span></div><div class="small">${fin(x.chgPct) ? `<span class="${x.chgPct >= 0 ? 'u' : 'd'}">${sgn(x.chgPct)}%</span> on the day` : ''}${fin(x.rangeVsMedian) ? ` · range ${x.rangeVsMedian.toFixed(1)}× usual` : ''}${x.date ? ` · ${esc(fmtDay(x.date))}` : ''}</div>${spark(x.spark, { w: 300, h: 50 })}</div>`).join('')}</div></div>`;
+    h += `<p class="small">A bp is a hundredth of a percentage point. Where the 10-year dot sits left of the 2-year ring, the curve is inverted. Full table in the Data Room.</p>`;
     add('rates', 'Bonds and the Dollar', h + fol('rates') + '</div>');
   }
 
-  // THE PLUMBING: the US money-market gauges (/api/funding-board)
+  // THE PLUMBING: the US money-market gauges (/api/funding-board); a dial where we know where the value sits in its year
   if (pipe.length) {
-    const what = { sofr_p99_iorb: 'The dearest 1% of overnight dollar borrowing against Treasuries, minus the rate the Fed pays banks on reserves. It rises when some borrowers have to pay up for cash.', sofr_iorb: 'The typical overnight secured borrowing rate minus the rate the Fed pays on reserves. Above zero: cash costs more in the market than it earns parked at the Fed.', sofr_tgcr: 'Two measures of the same overnight market. A wider gap means its dearer corners are paying more.', rrp: 'Spare cash that money-market funds park at the Fed overnight. Near zero means that cushion is used up.', reserves: 'The banks\' own cash at the Fed: the system\'s main cushion.', tga: 'The US Treasury\'s cash at the Fed. When it rises, cash leaves the banks; when it falls, cash flows back in.', mmf_repo_fed: 'Money-market funds lending to the Fed through repo (monthly figure).' };
-    let h = `<div class="sheet">${run(e, 'The Plumbing')}<h2 class="ttl">The plumbing</h2><p class="dek">Under every market is the overnight market for dollars. Nobody notices the pipes until they rattle. Here is what each gauge read at its last print.</p>`;
-    h += `<div class="cards3">${pipe.map(x => `<div class="gauge"><h3>${esc(x.label)}</h3><div class="big">${x.unit === '$bn' ? '$' + x.value.toLocaleString('en-GB') + 'bn' : x.value + ' ' + esc(x.unit)}</div><div>${fin(x.chg) ? `<span class="${x.chg >= 0 ? 'u' : 'd'}">${x.unit === '$bn' ? (x.chg >= 0 ? '+' : '−') + '$' + Math.abs(x.chg).toFixed(1) + 'bn' : sgn(x.chg, x.unit === 'bp' ? 0 : 1) + (x.unit === 'bp' ? 'bp' : '')}</span> over ${x.over ?? '?'} ${x.id === 'mmf_repo_fed' ? 'month' : 'days'}` : ''}${fin(x.pct) ? ` · higher than ${x.pct}% of the last year` : ''}</div>${spark(x.spark, { w: 220, h: 40 })}<p class="small">${esc(what[x.id] ?? '')}${x.date ? ` Last print ${esc(fmtDay(x.date))}.` : ''}</p></div>`).join('')}</div>`;
+    const what = { sofr_p99_iorb: 'The dearest 1% of overnight borrowing against Treasuries, less the rate the Fed pays on reserves. Rises when some borrowers pay up for cash.', sofr_iorb: 'Typical overnight secured borrowing less the Fed’s reserve rate. Above zero: cash costs more in the market than it earns at the Fed.', sofr_tgcr: 'Two measures of the same overnight market. A wider gap: its dearer corners pay more.', rrp: 'Spare cash money funds park at the Fed overnight. Near zero: that cushion is used up.', reserves: 'The banks’ own cash at the Fed: the main cushion.', tga: 'The Treasury’s cash at the Fed. Up: cash leaves the banks; down: it flows back.', mmf_repo_fed: 'Money funds lending to the Fed through repo (monthly).' };
+    let h = `<div class="sheet">${head('The Plumbing', 'The plumbing', 'Under every market is the overnight market for dollars. Nobody notices the pipes until they rattle.')}`;
+    h += `<div class="pipes grow">${pipe.map(x => `<div class="gauge"><h3>${esc(x.label)}</h3>${fin(x.pct) ? dial(x.pct) : spark(x.spark, { w: 200, h: 44 })}<div class="big">${x.unit === '$bn' ? '$' + x.value.toLocaleString('en-GB') + 'bn' : x.value + ' ' + esc(x.unit)}</div><div class="small">${fin(x.chg) ? `<span class="${x.chg >= 0 ? 'u' : 'd'}">${x.unit === '$bn' ? (x.chg >= 0 ? '+' : '−') + '$' + Math.abs(x.chg).toFixed(1) + 'bn' : sgn(x.chg, x.unit === 'bp' ? 0 : 1) + (x.unit === 'bp' ? 'bp' : '')}</span> over ${x.over ?? '?'} ${x.id === 'mmf_repo_fed' ? 'month' : 'days'}` : ''}${x.date ? ` · ${esc(fmtDay(x.date))}` : ''}</div><p class="small mu">${esc(what[x.id] ?? '')}</p></div>`).join('')}</div>`;
     add('pipe', 'The Plumbing', h + fol('pipe') + '</div>');
   }
 
-  // THE DIARY
+  // THE DIARY: the main releases on the clock, and the prediction markets' odds beside them (the full calendar is in the Data Room)
   if (e.calendar?.length || e.odds?.length) {
-    const hasAct = (e.calendar ?? []).some(c => c.actual != null);
-    let h = `<div class="sheet">${run(e, diaryName)}<div class="kick">${esc(diaryName)}</div><h2 class="ttl">On the clock</h2>`;
-    if (e.calendar?.length) h += `<table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Previous</th>${hasAct ? '<th class="n">Actual</th>' : ''}</tr></thead><tbody>${e.calendar.map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n">${esc(c.previous ?? '')}</td>${hasAct ? `<td class="n">${esc(c.actual ?? '')}</td>` : ''}</tr>`).join('')}</tbody></table><p class="small">High-impact releases in bold.</p>`;
-    if (e.odds?.length) h += `<h3 style="margin-top:26px">What the prediction markets price</h3><p class="small">The chance of each outcome, from Kalshi, liquid markets only. Context, not a forecast.</p><div class="grid2">${e.odds.map(o => `<div class="card"><h3>${esc(o.country)} ${esc(o.event)}</h3>${oddsChart(o)}${o.say ? `<p class="small">${esc(o.say)}</p>` : ''}</div>`).join('')}</div>`;
+    const cal = e.calendar ?? [], key = cal.filter(c => c.impact === 'high'), show = (key.length >= 4 ? key : cal).slice(0, 12);
+    let h = `<div class="sheet">${head(diaryName, 'On the clock', `${cal.length} release${cal.length === 1 ? '' : 's'}${key.length ? `, ${key.length} of them high impact` : ''}. ${cal.length > show.length ? 'The full list is in the Data Room.' : ''}`)}<div class="diarygrid grow">`;
+    h += `<div>${show.length ? `<table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Previous</th></tr></thead><tbody>${show.map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n">${esc(c.previous ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+    h += `<div class="stack">${(e.odds ?? []).slice(0, 2).map(o => `<div class="card"><div class="kick">What the prediction markets price</div><h3>${esc(o.country)} ${esc(o.event)}</h3>${oddsChart(o)}</div>`).join('')}</div></div>`;
     add('diary', diaryName, h + fol('diary') + '</div>');
   }
 
   // EXPIRIES
   if (ex?.list?.length) {
-    let h = `<div class="sheet">${run(e, `${exWhen} Expiries`)}<div class="kick">${exWhen} Option Expiries</div><h2 class="ttl">Where the big strikes sit</h2><p class="dek">${esc(ex.say ?? '')}</p>`;
-    h += `<div class="grid2">${Object.entries(ex.ladders ?? {}).map(([p, L]) => expiryLadder(p, L, ex.list.find(x => x.pair === p))).join('')}</div>`;
-    h += `<div class="how"><div class="kick">The traders' story</div>${pinDiagram()}<p style="margin-top:10px">Banks that sold a large option with a strike near the price hedge it by selling as the price rises through the strike and buying as it falls. Traders say this can hold the price close to the strike until the option expires at 10:00 New York. We have not tested that yet, so read the ladders as where the strikes are, not as a forecast of where the price goes.</p></div>`;
-    h += `<p class="small">${esc(ex.note ?? '')}${ex.cut ? ` ${esc(ex.cut)}.` : ''} Sizes are in the first currency of the pair, from trades reported to the US data repository (DTCC). Trades booked elsewhere are not in it, and very large trades are reported capped, so a "+" means at least that much. Our totals have not yet been checked against published expiry lists.</p>`;
+    let h = `<div class="sheet">${head(`${exWhen} Expiries`, 'Where the big strikes sit', esc(ex.say ?? ''))}`;
+    h += `<div class="cards4 exp grow">${Object.entries(ex.ladders ?? {}).map(([p, L]) => expiryLadder(p, L, ex.list.find(x => x.pair === p))).join('')}<div class="card"><div class="kick">The traders' story (untested by us)</div>${pinDiagram()}<p class="small">A big option near the price is said to hold it close to the strike until the 10:00 New York cut. Read the ladders as where the strikes are, not where the price goes.</p></div></div>`;
+    h += `<p class="small">From trades reported to the US repository (DTCC); trades booked elsewhere are missing and big ones are capped ("+" = at least). Totals not yet checked against published lists.</p>`;
     add('expiries', `${exWhen} Expiries`, h + fol('expiries') + '</div>');
   }
 
-  // THE BACK PAGE: the open questions, the quiz, past issues
+  // THE DATA ROOM: every table in full (this page scrolls)
+  {
+    let h = `<div class="sheet">${head('The Data Room', 'The Data Room', 'Every number behind the pictures, in full. This page scrolls.')}`;
+    if (md.length) h += `<h3>Every market</h3>${marketsTable(md)}`;
+    if (rb.length) h += `<h3 style="margin-top:26px">The Range Book</h3><table class="dt"><thead><tr><th>Market</th><th>Last 20 days</th><th class="n">Range</th><th class="n">× median</th><th class="n">Rank</th><th class="n">Run</th></tr></thead><tbody>${rb.map(x => `<tr><td>${esc(x.name)}${x.record ? ` <span class="code" style="margin:0 0 0 4px">${x.record === 'widest' ? '60-DAY HIGH' : '60-DAY LOW'}</span>` : ''}</td><td class="sp">${rangeBars(x.spark, x.median)}</td><td class="n">${x.range.toFixed(2)}%</td><td class="n">${x.x.toFixed(2)}</td><td class="n">${x.rank}</td><td class="n">${x.streak > 0 ? `<span class="u">${x.streak}↑</span>` : `<span class="d">${-x.streak}↓</span>`}</td></tr>`).join('')}</tbody></table><p class="small">Range = (high − low) ÷ the open, daily bars closing 17:00 New York. Rank = how many of the 60 earlier days it beat. Run = days in a row on one side of the 60-day median.</p>`;
+    if (rt.length) h += `<h3 style="margin-top:26px">Government yields</h3><table class="dt"><thead><tr><th>Ccy</th><th class="n">2y</th><th class="n">2y, 20d</th><th class="n">10y</th><th class="n">10y, 20d</th><th class="n">10y − 2y</th><th class="n">2y gap to US</th><th>Gap, 30 days</th></tr></thead><tbody>${rt.map(x => `<tr><td><b>${esc(x.ccy)}</b></td><td class="n">${x.y2.toFixed(2)}%</td><td class="n">${fin(x.c2) ? sgn(x.c2, 0) + 'bp' : '–'}</td><td class="n">${fin(x.y10) ? x.y10.toFixed(2) + '%' : '–'}</td><td class="n">${fin(x.c10) ? sgn(x.c10, 0) + 'bp' : '–'}</td><td class="n">${fin(x.curve) ? sgn(x.curve, 0) + 'bp' : '–'}</td><td class="n">${fin(x.gap2) ? sgn(x.gap2, 0) + 'bp' : x.ccy === 'USD' ? 'the base' : '–'}</td><td class="sp">${spark(x.spark, { w: 110, h: 22, zero: true, col: 'var(--ink2)' })}</td></tr>`).join('')}</tbody></table>`;
+    if (e.calendar?.length) { const hasAct = e.calendar.some(c => c.actual != null); h += `<h3 style="margin-top:26px">The full calendar</h3><table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Previous</th>${hasAct ? '<th class="n">Actual</th>' : ''}</tr></thead><tbody>${e.calendar.map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n">${esc(c.previous ?? '')}</td>${hasAct ? `<td class="n">${esc(c.actual ?? '')}</td>` : ''}</tr>`).join('')}</tbody></table>`; }
+    if ((e.odds ?? []).length > 2) h += `<h3 style="margin-top:26px">More prediction-market odds</h3><div class="cards4">${e.odds.slice(2).map(o => `<div class="card"><h3>${esc(o.country)} ${esc(o.event)}</h3>${oddsChart(o)}</div>`).join('')}</div>`;
+    add('data', 'The Data Room', h + fol('data') + '</div>', false);
+  }
+
+  // THE BACK PAGE: the open questions, the quiz, past issues, and the issue's one joke (it cycles through the list issue by issue)
   const qs = quizOf(e);
-  const ledger = [...(e.story?.question ? [{ date: e.date, part: e.part, q: e.story.question, now: true }] : []), ...INDEX.filter(x => x.question && x.id !== e.id).slice(0, 6).map(x => ({ date: x.date, part: x.part, q: x.question }))];
-  let h = `<div class="sheet">${run(e, 'The Back Page')}<div class="kick">The Back Page</div><h2 class="ttl">Questions, and a quiz</h2>`;
+  const ledger = [...(e.story?.question ? [{ date: e.date, part: e.part, q: e.story.question, now: true }] : []), ...INDEX.filter(x => x.question && x.id !== e.id).slice(0, 5).map(x => ({ date: x.date, part: x.part, q: x.question }))];
+  let h = `<div class="sheet">${head('The Back Page', 'Questions, and a quiz', '')}`;
   h += `<div class="grid2"><div><h3>The open questions</h3><p class="small">Each edition ends on a question the data has not answered yet. It stays here until the data does.</p>${ledger.length ? `<ol class="ledger">${ledger.map(l => `<li><b>${esc(l.q)}</b><br><span class="small">${esc(fmtDate(l.date))}, ${esc(l.part)}${l.now ? ' · asked in this edition' : ''}</span></li>`).join('')}</ol>` : '<p class="small">None open.</p>'}</div>`;
-  h += `<div><h3>The quiz</h3><p class="small">${qs.length} questions on this edition; every answer is in its pages.</p>${qs.map((q, i) => `<div class="q" data-q="${i}"><b>${i + 1}. ${esc(q.q)}</b><div class="opts">${q.opts.map((o, j) => `<button type="button" data-a="${j}">${esc(o)}</button>`).join('')}</div><div class="ans">${esc(q.why)}</div></div>`).join('')}</div></div>`;
-  if (INDEX.length) h += `<h3 style="margin-top:30px">Past issues</h3><div class="issues">${INDEX.slice(0, 18).map(x => `<div class="issue${x.id === e.id ? ' cur' : ''}" data-open="${esc(x.id)}"><span>${esc(x.date)} · ${esc(x.part)}</span><b>${esc((x.headline || '').slice(0, 70))}</b>${x.top ? `<p>${esc(x.top.name)} ${sgn(x.top.oc)}%</p>` : ''}</div>`).join('')}</div>`;
-  h += `<div class="note" style="margin-top:30px">${esc(e.note ?? '')} The Helix Letter is shared with a small group of friends. It describes markets and teaches how to read them; it never says what to buy or sell.</div>`;
-  add('back', 'The Back Page', h + fol('back') + '</div>');
-  P.quiz = qs; P.plan = plan;
+  h += `<div><h3>The quiz</h3><p class="small">${qs.length} questions; every answer is in this issue.</p>${qs.map((q, i) => `<div class="q" data-q="${i}"><b>${i + 1}. ${esc(q.q)}</b><div class="opts">${q.opts.map((o, j) => `<button type="button" data-a="${j}">${esc(o)}</button>`).join('')}</div><div class="ans">${esc(q.why)}</div></div>`).join('')}</div></div>`;
+  if (INDEX.length) h += `<h3 style="margin-top:24px">Past issues</h3><div class="issues">${INDEX.slice(0, 12).map(x => `<div class="issue${x.id === e.id ? ' cur' : ''}" data-open="${esc(x.id)}"><span>${esc(x.date)} · ${esc(x.part)}</span><b>${esc((x.headline || '').slice(0, 70))}</b>${x.top ? `<p>${esc(x.top.name)} ${sgn(x.top.oc)}%</p>` : ''}</div>`).join('')}</div>`;
+  h += `<div class="note" style="margin-top:24px">${esc(e.note ?? '')} The Helix Letter is shared with a small group of friends. It describes markets and teaches how to read them; it never says what to buy or sell.</div>`;
+  h += `<div class="joke">${esc(JOKES[(issueNo - 1) % JOKES.length])}</div>`;
+  add('back', 'The Back Page', h + fol('back') + '</div>', false);
+  P.quiz = qs; P.plan = plan; P.issueNo = issueNo;
   return P;
+}
+
+/** A market tile: the colour steps with the size of the day against usual (one hue per direction), the numbers in text. */
+const tileLevel = x => { const a = Math.abs(x ?? 0); return a < 0.5 ? 0 : a < 1 ? 1 : a < 2 ? 2 : a < 3 ? 3 : 4; };
+const tileBg = (sign, l) => `color-mix(in srgb, var(${sign >= 0 ? '--up' : '--dn'}) ${[10, 24, 42, 64, 88][l]}%, var(--card))`;
+function tile(m, i) {
+  const l = tileLevel(m.x), t = `${m.name}: ${fin(m.oc) ? sgn(m.oc) + '%' : 'n/a'} today, ${fin(m.x) ? Math.abs(m.x).toFixed(1) + '×' : 'n/a'} its usual day${fin(m.usual) ? ' (usual ' + m.usual.toFixed(2) + '%)' : ''}`;
+  return `<div class="tile${l >= 3 ? ' hot' : ''}" style="background:${tileBg(m.x ?? 0, l)};--d:${i * 12}ms" data-tip="${esc(t)}"><span>${esc(m.name)}</span><b>${fin(m.oc) ? sgn(m.oc) + '%' : ''}</b><small>${fin(m.x) ? Math.abs(m.x).toFixed(1) + '×' : ''}</small></div>`;
+}
+/** The Range Book picture: 11 columns from 'narrowest in 60 days' (rank 0) to 'widest in 60 days' (rank 100), each market a chip stacked in its column. */
+function rankChips(rb) {
+  const cols = Array.from({ length: 11 }, () => []);
+  rb.forEach(x => cols[Math.min(10, Math.floor(x.rank / 10))].push(x));
+  const short = n => String(n).replace(/ \/ /g, '/').slice(0, 13);
+  return `<div class="ranks">${cols.map((c, i) => `<div class="rcol">${c.sort((a, b) => b.x - a.x).map((x, j) => `<span class="chip${x.record === 'widest' ? ' rec' : x.record === 'narrowest' ? ' low' : ''}" style="--a:${Math.round(12 + i * 7)}%;--d:${(i + j) * 30}ms" data-tip="${esc(`${x.name}: ${x.range.toFixed(2)}% range, ${x.x.toFixed(2)}× its 60-day median, wider than ${x.rank}% of the 60 days before; ${Math.abs(x.streak)} day${Math.abs(x.streak) > 1 ? 's' : ''} in a row ${x.streak > 0 ? 'above' : 'below'} its median`)}">${esc(short(x.name))}</span>`).join('')}</div>`).join('')}</div>
+    <div class="raxis">${cols.map((_, i) => `<span>${i === 10 ? '100' : i * 10}</span>`).join('')}</div><div class="raxis2"><span>◂ narrowest of its last 60 days</span><span>rank: how many of the 60 earlier days it beat</span><span>widest of its last 60 days ▸</span></div>`;
+}
+/** Yield curves as dumbbells: a ring at the 2-year, a dot at the 10-year, on one % axis; the 20-day change in the 2-year as a small bar on the right. */
+function dumbbell(rows) {
+  const rs = rows.filter(x => fin(x.y2)), W = 640, rowH = 30, padL = 52, padR = 150, H = rs.length * rowH + 34;
+  const hi = Math.ceil(Math.max(...rs.map(x => Math.max(x.y2, x.y10 ?? 0))) + 0.3), X = v => padL + (W - padL - padR) * v / hi, mx = Math.max(5, ...rs.map(x => Math.abs(x.c2 ?? 0))), cx = W - padR + 75;
+  let g = `<svg class="fill" viewBox="0 0 ${W} ${H}" role="img" aria-label="Two-year and ten-year government yields by currency">`;
+  for (let v = 0; v <= hi; v++) g += `<line x1="${X(v)}" x2="${X(v)}" y1="20" y2="${H - 6}" stroke="var(--rule)" stroke-width=".6"/><text x="${X(v)}" y="13" text-anchor="middle" class="mu">${v}%</text>`;
+  g += `<text x="${cx}" y="13" text-anchor="middle" class="mu">2y, 20 days</text><line x1="${cx}" x2="${cx}" y1="20" y2="${H - 6}" stroke="var(--rule)"/>`;
+  rs.forEach((x, i) => {
+    const y = 34 + i * rowH, t = `${x.ccy}: 2-year ${x.y2.toFixed(2)}%${fin(x.y10) ? `, 10-year ${x.y10.toFixed(2)}%` : ''}${fin(x.c2) ? `; the 2-year ${sgn(x.c2, 0)}bp in 20 days` : ''}${fin(x.gap2) ? `; ${sgn(x.gap2, 0)}bp against the US 2-year` : ''}`;
+    g += `<rect x="0" y="${y - 13}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(t)}"/><text x="${padL - 12}" y="${y + 4}" text-anchor="end" style="font-weight:700">${esc(x.ccy)}</text>`;
+    if (fin(x.y10)) g += `<line x1="${X(x.y2)}" x2="${X(x.y10)}" y1="${y}" y2="${y}" stroke="var(--ink2)" stroke-width="2"/><circle cx="${X(x.y10)}" cy="${y}" r="6" fill="var(--accent)" data-tip="${esc(t)}"/>`;
+    g += `<circle cx="${X(x.y2)}" cy="${y}" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" data-tip="${esc(t)}"/>`;
+    if (fin(x.c2)) { const w = 60 * Math.abs(x.c2) / mx; g += `<rect x="${x.c2 >= 0 ? cx : cx - w}" y="${y - 5}" width="${Math.max(1.5, w)}" height="10" rx="2" fill="var(${x.c2 >= 0 ? '--up' : '--dn'})"/><text x="${x.c2 >= 0 ? cx - 6 : cx + 6}" y="${y + 4}" text-anchor="${x.c2 >= 0 ? 'end' : 'start'}" class="mu">${sgn(x.c2, 0)}</text>`; }
+  });
+  return `${g}</svg><div class="legend"><span><svg width="14" height="14" style="width:14px;display:inline;vertical-align:-2px"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/></svg> 2-year</span><span><i class="sw" style="background:var(--accent);border-radius:50%"></i>10-year</span><span>bars: 2-year change in 20 days, bp (blue up, orange down)</span></div>`;
+}
+/** A dial: where a value sits in its last year (0 = its lowest, 100 = its highest). */
+function dial(p) {
+  const a = Math.PI * (1 - p / 100), cx = 60, cy = 56, r = 44, nx = cx + r * 0.86 * Math.cos(a), ny = cy - r * 0.86 * Math.sin(a);
+  const arc = (from, to, col) => { const a1 = Math.PI * (1 - from / 100), a2 = Math.PI * (1 - to / 100); return `<path d="M${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy - r * Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(cx + r * Math.cos(a2)).toFixed(1)} ${(cy - r * Math.sin(a2)).toFixed(1)}" fill="none" stroke="${col}" stroke-width="8"/>`; };
+  return `<svg viewBox="0 0 120 62" width="150" height="78" style="width:150px" role="img" aria-label="Higher than ${p}% of the last year">${arc(0, 33, 'var(--rule)')}${arc(34, 66, 'color-mix(in srgb,var(--accent) 45%,var(--rule))')}${arc(67, 100, 'var(--accent)')}<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/></svg><div class="small mu">higher than ${p}% of its last year</div>`;
 }
 
 /** TERMINAL MOOD: a count, dressed up. Snoozing = under half a usual day; wide awake = over twice one. */
@@ -535,7 +635,8 @@ function quizOf(e) {
 // ---------- the book ----------
 function render(e) {
   CUR = e; const P = buildPages(e); PAGES = P;
-  $('book').innerHTML = P.map((p, i) => `<section class="page${p.key === 'cover' ? ' cover' : ''}" id="pg${i + 1}" aria-label="${esc(p.label)}">${p.html}</section>`).join('');
+  if (!BOOTED && !still) { BOOTED = true; const ov = document.createElement('div'); ov.className = 'bootov'; ov.innerHTML = boot(e, P.issueNo); document.body.append(ov); const kill = () => { ov.classList.add('gone'); setTimeout(() => ov.remove(), 500); }; ov.addEventListener('click', kill); setTimeout(kill, 3300); }
+  $('book').innerHTML = P.map((p, i) => `<section class="page${p.key === 'cover' ? ' cover' : ''}${p.fit ? ' fit' : ''}" id="pg${i + 1}" aria-label="${esc(p.label)}">${p.html}</section>`).join('');
   $('tocList').innerHTML = P.map((p, i) => `<li data-go="${i + 1}"><span>${i + 1}</span>${esc(p.label)}${i && P.plan[i - 1]?.[2] ? `<em>${esc(P.plan[i - 1][2])}</em>` : ''}</li>`).join('');
   $('dots').innerHTML = P.map((p, i) => `<i data-go="${i + 1}" title="${esc(p.label)}"></i>`).join('');
   const tm = (e.markets ?? []).filter(m => fin(m.oc));
@@ -554,6 +655,16 @@ function render(e) {
   if (INDEX.some(x => x.id === e.id)) $('pick').value = e.id;
 }
 
+/** The numbers marked .cnt count up from zero when their page comes into view (not with motion off). */
+function countUp(pg) {
+  pg.querySelectorAll('.cnt').forEach(el => {
+    const n = +el.dataset.n, dp = +(el.dataset.dp ?? 0), sfx = el.dataset.s ?? '', fmt = v => v.toFixed(dp) + sfx; if (!fin(n)) return;
+    if (still) { el.textContent = fmt(n); return; }
+    const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / 750), v = n * (1 - Math.pow(1 - k, 3)); el.textContent = fmt(v); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
 function go(n, instant = false) {
   const N = PAGES.length; n = Math.max(1, Math.min(N, n)); if (BUSY || n === AT) return;
   const pages = [...document.querySelectorAll('.page')], from = pages[AT - 1], to = pages[n - 1], fwd = n > AT;
@@ -562,6 +673,7 @@ function go(n, instant = false) {
   to.scrollTop = 0;
   if (instant || !from || still) { AT = n; BUSY = false; pages.forEach(p => { p.classList.remove('top', 'out', 'in'); p.classList.toggle('on', p === to); }); }
   else { BUSY = true; AT = n; const leaf = fwd ? from : to; to.classList.add('on'); leaf.classList.add('top', fwd ? 'out' : 'in'); leaf.addEventListener('animationend', done, { once: true }); setTimeout(done, 900); }
+  countUp(to);
   $('count').textContent = `${n} / ${N}`; $('prev').disabled = n <= 1; $('next').disabled = n >= N;
   document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === n - 1));
   history.replaceState(null, '', `${location.pathname}${location.search}#p${n}`);
