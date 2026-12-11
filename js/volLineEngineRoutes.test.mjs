@@ -43,7 +43,7 @@ const board = { ok: true, session: '2026-12-10', levels: Object.fromEntries(VLE_
 const routes = {};
 const app = { get: (p, h) => { routes[p] = h; } };
 const api = mountVolLineEngine(app, { r2Get, r2Put, r2List: async p => [...store.keys()].filter(k => k.startsWith(p)), now: () => clock, getBoard: async () => board, candles,
-  getForecast: () => ({ session_date: '2026-12-10', instruments: Object.fromEntries(VLE_MARKETS.map(s => [s, { ladder: { sigma_daily_pct: 0.7 } }])) }),
+  getForecast: () => ({ session_date: '2026-12-10', instruments: Object.fromEntries(VLE_MARKETS.map(s => [s, { ladder: { sigma_daily_pct: 0.7, sigma_used_pct: 0.7, oh: { p50: 0.42 }, ol: { p50: 0.42 }, hl: { p50: 1.0 } } }])) }),
   getEvents: async () => [{ country: 'US', impact: 'high', event: 'CPI m/m', ms: mid + 13.5 * 3600e3 }], log: { warn: () => {} } });
 
 // vol distribution: GOLD seeded (an empty state through 2026-12-03), the others have no seed
@@ -95,6 +95,19 @@ await routes['/api/vol-line-engine']({ query: {} }, res);
 assert.equal(res.body.markets.GOLD.dist.through, '2026-12-09'); assert.ok(res.body.markets.EURUSD.dist.idle, 'no seed: idle, named');
 await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
 assert.ok(res.body.markets.GOLD.late > 0, 'touches before the profile was ready are late, never scored');
+{ // 2-hour checkpoints: 07:00 ... 15:30 logged once per market (bar 15:29 closed at 15:30), outcomes 2 h on, scored on their own
+  const C = JSON.parse(store.get('vol-line-engine/log/2026-12-10.json')).cp;
+  const g = C.filter(x => x.market === 'GOLD');
+  assert.deepEqual(g.map(x => x.m), Array.from({ length: 18 }, (_, i) => 420 + 30 * i), 'one checkpoint every 30 min from 07:00 to 15:30');
+  assert.equal(new Set(C.map(x => `${x.market}|${x.m}`)).size, C.length, 'each checkpoint logged once');
+  assert.ok(g.filter(x => x.m <= 810).every(x => x.y >= 0) && g.filter(x => x.m > 810).every(x => x.y === -1), 'outcome known 2 h after the checkpoint');
+  assert.ok(C.filter(x => x.market === 'EURUSD').every(x => x.p == null && x.late), 'no vol distribution: no odds, flagged late');
+  assert.ok(g.every(x => x.usual > 0 && x.bigAt > x.usual) && g.filter(x => x.y >= 0).every(x => x.real >= 0), 'usual and real 2-hour move');
+  await routes['/api/vol-line-engine']({ query: { bars: 'GOLD' } }, res);
+  assert.equal(res.body.cp.length, 18); assert.equal(res.body.cp[0].f, undefined);
+  await routes['/api/vol-line-engine']({ query: { summary: '1' } }, res);
+  assert.ok(res.body.checkpoints?.markets?.GOLD, 'the scorecard carries the checkpoints');
+}
 const sc = scoreRows([{ market: 'GOLD', p: 0.8, p_old: 0.3, y: 1 }, { market: 'GOLD', p: 0.2, p_old: 0.3, y: 0 }, { market: 'GOLD', p: 0.9, p_old: 0.3, y: 1, late: true }, { market: 'GOLD', p: 0.5, p_old: 0.3, y: -1 }]);
 assert.equal(sc.markets.GOLD.n, 2); assert.equal(sc.markets.GOLD.late, 1); assert.equal(sc.markets.GOLD.pending, 1); assert.equal(sc.markets.GOLD.nearerPct, 100);
 assert.ok(sc.markets.GOLD.liftPct > 0);

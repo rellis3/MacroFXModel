@@ -19,8 +19,12 @@
 //   >= 50% of minutes; returns checked identical to the research grid). Each 5-minute mark of today: L|h (where each
 //   horizon's vol sits in its last 252 sessions), G|pair (the gaps) and the speed percentiles. Finished sessions' marks in
 //   vol-line-engine/dist-log/<date>.json. GET ?bars=SYM carries the session's marks for the chart.
+// 2-hour checkpoints (book section 45): at 07:00, 07:30 ... 20:00 London the frozen BE1 checkpoint engine (cpRows) gives the
+//   chance the next 2 h carry >= 1.5 x the clock's usual variance, with the old control (forecast + range + hour) as benchmark;
+//   inputs: the Vol Forecast ladder's oh/ol/hl p50 (rescaled to the daily sigma, as the research's history) and today's
+//   vol-distribution gap marks. Logged in the same session file (cp: [...]), outcome filled 2 h later; scored on its own.
 // SIZE ONLY: the odds say how big the next hour is likely to be, never which way. No Telegram.
-import { touchRows, dayShares, minuteReturns, VLE } from './volLineEngine.js';
+import { touchRows, cpRows, dayShares, minuteReturns, VLE } from './volLineEngine.js';
 import { loadState, dumpState, LEVELS as VD_LEVELS, GAPS as VD_GAPS, SPEED_BASE as VD_SPEED_BASE } from './volDistribution.js';
 import { qlikeTodayLevels } from './ladderV2ShadowRoutes.js';
 import { qlikeParams } from './ladderV2Qlike.js';
@@ -229,7 +233,9 @@ export function mountVolLineEngine(app, deps) {
     const b = Math.floor((lastM + 1) / 5) - 1;
     if (b < 0 || b <= D.lastB) return;
     const { r } = minuteReturns(g.open_, g.close);
-    D.marks = D.st.marksTo(D.ctx, r, b).map(distMark);
+    const raw = D.st.marksTo(D.ctx, r, b);
+    D.marks = raw.map(distMark);
+    D.G = raw.map(v => v.G);          // full precision, for the checkpoint engine
     D.lastB = b;
   };
   const distInfo = sym => {
@@ -257,7 +263,7 @@ export function mountVolLineEngine(app, deps) {
   const loadLog = async session => {
     if (logRows && logRows.session === session) return logRows;
     const j = await r2Get(`${PFX}/log/${session}.json`).catch(() => null);
-    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [], days: j?.days ?? {} };
+    logRows = { session, rows: Array.isArray(j?.rows) ? j.rows : [], days: j?.days ?? {}, cp: Array.isArray(j?.cp) ? j.cp : [] };
     return logRows;
   };
 
@@ -335,9 +341,31 @@ export function mountVolLineEngine(app, deps) {
             else if (!old.hour?.usual && r.hour?.usual) { old.hour = hourOf(r.hour); logDirty = true; }
           }
         }
-        summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled };
+        // 2-hour checkpoints: the Vol Forecast widths at the daily sigma (the research's history had used = daily)
+        const Lf = fc?.session_date === session ? fc?.instruments?.[s]?.ladder : null;
+        const sc = fin(Lf?.sigma_used_pct) && Lf.sigma_used_pct > 0 ? sig / Lf.sigma_used_pct : null;
+        const cw = sc ? { oh_p50: Lf.oh?.p50 * sc / 100, ol_p50: Lf.ol?.p50 * sc / 100, hl_p50: Lf.hl?.p50 * sc / 100 } : null;
+        const Dd = dist[s];
+        const cpr = P.cp ? cpRows({ ...day, cw, G: Dd?.ctxDate === session ? Dd.G ?? [] : [] }, P.cp, lastM) : { rows: [] };
+        mk.cpWhy = cpr.why ?? null;
+        let cpAdded = 0;
+        for (const r of cpr.rows) {
+          const old = L.cp.find(x => x.market === s && x.m === r.m);
+          if (!old) {
+            L.cp.push({ market: s, m: r.m, time: new Date(midnight + r.m * 60e3).toISOString(), side: r.side, p0: p8(r.p0), p: r6(r.p), p_old: r6(r.p_old), y: r.y,
+              usual: p8(r.usual), bigAt: p8(r.bigAt), real: p8(r.real), late: t - (midnight + r.m * 60e3) > LATE_MS || r.p == null,
+              f: Object.fromEntries(Object.entries(r.f).filter(([c]) => !c.startsWith('q15_') && !c.startsWith('hr_')).map(([c, v]) => [c, r6(v)])),
+              inputs: { sig: r6(sig / 100), cw: cw && Object.fromEntries(Object.entries(cw).map(([k, v]) => [k, r6(v)])), marks: Dd?.G?.length ?? 0 } });
+            cpAdded++; logDirty = true;
+          } else {
+            if (old.p == null && r.p != null) { old.p = r6(r.p); old.p_old = r6(r.p_old); old.late = true; logDirty = true; }
+            if (old.y === -1 && r.y !== -1) { old.y = r.y; old.real = p8(r.real); logDirty = true; }
+            if (old.usual == null && r.usual != null) { old.usual = p8(r.usual); old.bigAt = p8(r.bigAt); logDirty = true; }
+          }
+        }
+        summary[s] = { bars: mk.bars.length, lastM, touches: rows.length, added, filled, checkpoints: cpr.rows.length, cpAdded, cpWhy: cpr.why ?? null };
       }
-      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows }); logDirty = false; sumCache = null; }
+      if (logDirty) { await r2Put(`${PFX}/log/${session}.json`, { session, note: VLE_NOTE, days: L.days, rows: L.rows, cp: L.cp }); logDirty = false; sumCache = null; }
       lastRun = { at: new Date(t).toISOString(), trigger, session, markets: summary, profile: built, dist: rolled };
       return lastRun;
     } catch (e) { log.warn?.('[vol-line-engine]', e.message); lastRun = { at: new Date(t).toISOString(), trigger, error: e.message }; return lastRun; }
@@ -388,7 +416,8 @@ export function mountVolLineEngine(app, deps) {
           pre = touchRows({ open: dm.open, sig: dm.sig, widths: dm.widths, releases: [], profile: null, ...g0 }, null, VLE.T0 - 1).pre;
         }
         return res.json({ ok: true, session: d, market: bsym, midnight: londonMidnightMs(d), day: dm ?? null, dist: dmarks, pre: pre ?? [],
-          bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
+          bars, live: d === mem.session, rows: (Lg?.rows ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r),
+          cp: (Lg?.cp ?? []).filter(r => r.market === bsym).map(({ f, inputs, ...r }) => r), note: VLE_NOTE });
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         const j = date === mem.session ? await loadLog(date) : await r2Get(`${PFX}/log/${date}.json`).catch(() => null);
@@ -398,7 +427,8 @@ export function mountVolLineEngine(app, deps) {
       const markets = Object.fromEntries(VLE_MARKETS.map(s => {
         const mk = mem.mk[s] ?? {}, P = PARAMS[s];
         return [s, { state: mk.state ?? null, last: mk.bars?.length ? mk.bars[mk.bars.length - 1].c : null, levels: mk.levels ?? null,
-          rows: L.rows.filter(r => r.market === s).map(({ f, inputs, ...r }) => r), frozenThrough: P?.frozen_through, profileSessions: prof[s]?.n ?? 0, dist: distInfo(s) }];
+          rows: L.rows.filter(r => r.market === s).map(({ f, inputs, ...r }) => r),
+          cp: (L.cp ?? []).filter(r => r.market === s).map(({ f, inputs, ...r }) => r), cpWhy: mk.cpWhy ?? null, frozenThrough: P?.frozen_through, profileSessions: prof[s]?.n ?? 0, dist: distInfo(s) }];
       }));
       res.json({ ok: true, session: mem.session, lastRun, markets, note: VLE_NOTE,
         rules: { touch: 'a minute bar reaches the line from inside (high for lines above, low for lines below); re-armed after 0.1 x the day sigma; rows 02:05-20:00 London',
@@ -410,9 +440,15 @@ export function mountVolLineEngine(app, deps) {
   async function summary() {
     if (sumCache && now() - sumCache.at < SUM_TTL) return sumCache.body;
     const keys = (await (deps.r2List ?? (async () => []))(`${PFX}/log/`)).map(k => (typeof k === 'string' ? k : k.key)).filter(k => /\d{4}-\d{2}-\d{2}\.json$/.test(k)).sort();
-    const all = [];
-    for (const k of keys) { const j = k.endsWith(`${mem.session}.json`) && logRows ? logRows : await r2Get(k).catch(() => null); for (const r of j?.rows ?? []) all.push({ ...r, session: k.slice(-15, -5) }); }
+    const all = [], cps = [];
+    for (const k of keys) {
+      const j = k.endsWith(`${mem.session}.json`) && logRows ? logRows : await r2Get(k).catch(() => null);
+      for (const r of j?.rows ?? []) all.push({ ...r, session: k.slice(-15, -5) });
+      for (const r of j?.cp ?? []) cps.push({ ...r, session: k.slice(-15, -5) });
+    }
     body = scoreRows(all, keys.map(k => k.slice(-15, -5)));
+    const c = scoreRows(cps, keys.map(k => k.slice(-15, -5)));
+    body.checkpoints = { markets: c.markets, all: c.all, rule: 'live checkpoints only (odds when bar m-1 closed); outcome = next 2 h >= 1.5 x the clock-implied variance; benchmark forecast + range + hour. Read each market at 500 checkpoints.' };
     sumCache = { at: now(), body };
     return body;
   }

@@ -3671,6 +3671,37 @@
     ]
    ],
    "verdict": "NULL"
+  },
+  {
+   "id": "vts-checkpoint-live",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "2-hour checkpoint engine live (BE7)",
+   "theory": "BE1 checkpoint engine (+14 to +17% over old control, C.OG gaps in) belongs on the desk beside the touch engine",
+   "why": "Queue item after BE3: its gap inputs are now live",
+   "objective": "Port unchanged, parity to 1e-6, forward-logged and scored at 500 a market",
+   "steps": [
+    "Python reference rows (be7_cp_fixture.py)",
+    "cpRows port + parity 323/323",
+    "server: Vol Forecast widths rescaled to sigma_daily, live gap marks, log + scorecard",
+    "vol-line-live table"
+   ],
+   "outcome": "Book section 45. Live; parity 323/323; forward tally starts 2026-12-14.",
+   "next": "Options / bracket brief",
+   "links": [
+    "js/volLineEngine.js",
+    "scripts/vol-term-structure/be7_cp_fixture.py"
+   ],
+   "from": [
+    "vts-live-vol-distribution"
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Built, parity, pushed."
+    ]
+   ],
+   "verdict": "BUILT (forward test running)"
   }
  ],
  "cog_questions": {

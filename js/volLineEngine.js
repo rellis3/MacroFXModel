@@ -210,6 +210,75 @@ export function touchRows(day, params = null, upTo = VLE.NMIN - 1) {
   return { rows, levels, path, pre };
 }
 
+/**
+ * The 2-hour checkpoint engine (BE1 cp, book sections 39 and 45; c1_calibration.build_rows + strong_ctrl + C.OG's gaps): at
+ * 07:00, 07:30 ... 20:00 London, the chance that the next 2 hours carry at least 1.5 x the variance this clock usually
+ * carries (sigma^2 x the trailing-252-session share of minutes m .. m+119). SIZE ONLY. Inputs at checkpoint m use minutes
+ * < m only (the last close is bar m-1's), so the odds are known when bar m-1 closes.
+ * The day object is the touch engine's plus: cw { oh_p50, ol_p50, hl_p50 } (the Vol Forecast ladder widths the research
+ * used, fractions of the open, at the forecast sigma), G [264 marks of { '5m-2h': pct, ... }] (the vol distribution's gap
+ * percentiles; mark b covers minutes to 5b+4, the research's b_of(m) = (m-5)/5).
+ */
+export const CP = { FROM: 420, TO: 1200, STEP: 30, WIN: 120, BIG: 1.5, GAPS: ['5m-2h', '30m-1d', '2h-1w', '1d-4w'] };
+export function cpRows(day, params = null, upTo = VLE.NMIN - 1) {
+  const { NMIN } = VLE;
+  const o = day.open, sg = day.sig, cw = day.cw;
+  if (!fin(o) || !(o > 0) || !fin(sg) || !(sg > 0)) return { rows: [], why: 'no open or sigma' };
+  if (!['oh_p50', 'ol_p50', 'hl_p50'].every(k => fin(cw?.[k]) && cw[k] > 0)) return { rows: [], why: 'no Vol Forecast widths' };
+  const lim = Math.min(upTo, NMIN - 1);
+  const hi = day.high.map((v, i) => (i <= lim && fin(v) ? v : -Infinity));
+  const lo = day.low.map((v, i) => (i <= lim && fin(v) ? v : Infinity));
+  const r = Array.isArray(day.r) ? day.r.map((v, i) => (i <= lim && fin(v) ? v : 0)) : minuteReturns(day.open_ ?? [], day.close.map((v, i) => (i <= lim ? v : null))).r;
+  const cps = cumsum(r.map(x => x * x));
+  const prof = Array.isArray(day.profile) && day.profile.length === NMIN && day.profile.every(fin) ? day.profile : null;
+  const cpp = prof ? cumsum(prof) : null;
+  const sig2 = sg * sg;
+  const hmax = new Array(NMIN), lmin = new Array(NMIN);
+  for (let i = 0; i < NMIN; i++) { hmax[i] = Math.max(i ? hmax[i - 1] : -Infinity, hi[i]); lmin[i] = Math.min(i ? lmin[i - 1] : Infinity, lo[i]); }
+  const lr = (a, b) => {
+    if (!cpp) return null;
+    const rv = cps[b] - cps[a], ex = sig2 * (cpp[b] - cpp[a]);
+    if (!(ex > 0)) return null;
+    const v = Math.log((rv + 0.05 * ex) / ex);
+    return Number.isFinite(v) ? v : null;
+  };
+  const rel = Array.isArray(day.releases) ? day.releases : [];
+  const G = Array.isArray(day.G) ? day.G : [];
+  const rows = [];
+  for (let m = CP.FROM; m <= CP.TO; m += CP.STEP) {
+    if (m - 1 > lim) break;
+    let p0 = null;
+    for (let i = m - 1; i >= 0; i--) if (fin(day.close[i])) { p0 = day.close[i]; break; }
+    if (!fin(p0) || p0 === o) continue;
+    const side = p0 > o ? 1 : -1;
+    const rng = ((hmax[m - 1] - lmin[m - 1]) / o) / cw.hl_p50;
+    const f = {
+      lsig: Math.log(sg), rng: Number.isFinite(rng) ? rng : null, dist_line: (p0 - o) / ((side > 0 ? cw.oh_p50 : cw.ol_p50) * o), side_f: side,
+      rv30: lr(m - 30, m), rvday: lr(0, m),
+      rel_b30: rel.some(x => x >= m - 30 && x < m) ? 1 : 0, rel_a60: rel.some(x => x >= m && x < m + 60) ? 1 : 0,
+    };
+    const q = Math.min(80, Math.max(28, Math.floor(m / 15)));
+    for (let k = 29; k <= 80; k++) f[`q15_${k}`] = q === k ? 1 : 0;
+    const hr = Math.min(19, Math.max(1, Math.floor(m / 60)));
+    for (let h = 8; h <= 19; h++) f[`hr_${h}`] = hr === h ? 1 : 0;
+    const g = G[Math.floor((m - 5) / 5)];
+    for (const p of CP.GAPS) {
+      const v = g?.[p];
+      f[`G|${p}`] = fin(v) ? v : null;
+      f[`G|${p}*s`] = fin(v) ? (v - 0.5) * side : null;
+    }
+    const b = m + CP.WIN;
+    const imp = cpp && b <= NMIN ? sig2 * (cpp[b] - cpp[m]) : null;
+    const known = b <= NMIN && b - 1 <= lim && imp > 0;
+    const row = { m, side, p0, f, y: known ? ((cps[b] - cps[m]) >= CP.BIG * imp ? 1 : 0) : -1,
+      usual: imp > 0 ? o * Math.sqrt(imp) : null, bigAt: imp > 0 ? o * Math.sqrt(CP.BIG * imp) : null,
+      real: known ? o * Math.sqrt(Math.max(0, cps[b] - cps[m])) : null };
+    if (params) { row.p = prob(params, f); row.p_old = prob(params.old_control, f); }
+    rows.push(row);
+  }
+  return { rows };
+}
+
 /** The usual chance of a big move at this clock (the old control's view is per row; this is a plain base rate for display). */
 export function describe(p, pOld) {
   if (!fin(p)) return 'no forecast (a feature is missing)';

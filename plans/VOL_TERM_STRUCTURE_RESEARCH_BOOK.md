@@ -3196,3 +3196,24 @@ touches (over 70% before 09:00 and after 17:00). **Flip idea:** 2nd touches whos
 nearer one (§38 fault 5, target spacing); hit rate is not payoff. Audit: odds are walk-forward, line history walk-forward,
 direction convention as the live page (side > 0 + through = up), NaN rows dropped, control rules behave as expected. The
 NULL stands. The arrow stays on the page as what it is: odds of breakout vs rejection, not a trade direction.
+
+## 45. The 2-hour checkpoint engine live (BE7, 2026-12-11)
+
+The frozen BE1 checkpoint engine (§39: every 30 min 07:00-20:00 London, chance the next 2 h carry >= 1.5 x the clock-implied
+variance; slim control + C.OG's four gaps with side terms; +14 to +17% over the old control out of sample) now runs on the
+server beside the touch engine, unchanged. Port: `cpRows` in js/volLineEngine.js; reference `be7_cp_fixture.py`
+(js/volLineEngine.cpFixture.json); params `volLineEngineParams.json` instruments[I].cp (added; touch params untouched).
+
+**Parity.** 323 checkpoint rows on 12 sessions (4 markets x 3) rebuilt from raw minutes, Vol Forecast widths and the gap
+marks: every feature to 1e-5, engine and old-control odds to 1e-6, outcome exact. Touch parity unchanged (164/164).
+
+**Inputs live.** Sigma = the Vol Forecast's sigma_daily (as the touch engine). Widths oh/ol/hl p50 from the live ladder,
+rescaled by sigma_daily / sigma_used: in the research history used = daily, so the multipliers (OH ~0.6, HL ~1.41) mean
+the same; live today they differ (gold 2.01 vs 1.88), and without the rescale dist_line and rng would shift. Gaps: today's
+vol-distribution marks at full precision (mark b = (m-5)/5, available when bar m-1 closes). Releases: the week calendar's US
+majors. Odds known when bar m-1 closes; odds that come later (distribution not ready, restart) are kept, flagged late,
+never scored.
+
+**Logged and scored.** Same session file (`cp: [...]`), outcome filled 2 h later with the usual and the realised 2-hour
+move; the scorecard (?summary=1) carries `checkpoints` per market (lift over the benchmark, nearer share, bands); read at
+500 a market. Page: vol-line-live "2-hour checkpoints" table and scorecard rows. Size only, never direction.

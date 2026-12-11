@@ -88,6 +88,11 @@
     <div class="note">Each row is one horizon's vol, each column a 5-minute mark (00:00&ndash;22:00 London). Colour = where it sits in its own last 252 sessions: <span style="color:var(--blue)">blue = quiet</span> for that horizon, <span style="color:var(--l75)">orange = busy</span>, grey = middle. Gap rows: orange = the short horizon is running above the long one (vol arriving), blue = below (vol fading). Speed rows: orange = rising fast.</div>
   </div>
   <div class="card">
+    <h2>2-hour checkpoints</h2>
+    <div class="tw" id="cpList"></div>
+    <div class="note" id="cpNote">Every 30 minutes from 07:00 to 20:00 London the checkpoint engine (BE1, book &sect;39 and &sect;45) gives the <b>chance that the next 2 hours are busy</b>: realised movement at least &radic;1.5 &asymp; 1.22&times; what those 2 hours usually carry on this day's forecast. Known when the bar before the checkpoint closes. Benchmark = the forecast, the range so far, how far price is from the open and the hour, nothing else. In the backtest it beat that benchmark by 14&ndash;17%. Size only, never direction. * = odds came late (not scored).</div>
+  </div>
+  <div class="card">
     <h2>Every touch today</h2>
     <div class="tw" id="list"></div>
     <div class="note" id="listNote"></div>
@@ -308,6 +313,14 @@ function list(){
   $('listNote').textContent = done.length ? `Today, live touches with an outcome: ${done.length}. Engine said ${pct(done.reduce((a, r) => a + r.p, 0) / done.length)} on average (benchmark ${pct(done.reduce((a, r) => a + r.p_old, 0) / done.length)}); big hours followed ${pct(done.filter(r => r.y === 1).length / done.length)}; engine nearer on ${pct(done.filter(r => Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old)).length / done.length)}.` : '';
 }
 
+function cpList(){
+  const C = (D.cp || []).slice().sort((a, b) => b.m - a.m);
+  if (!C.length) { $('cpList').innerHTML = '<div class="note">No checkpoint yet (07:00&ndash;20:00 London, every 30 minutes).</div>'; return; }
+  $('cpList').innerHTML = `<table><thead><tr><th>London</th><th>Price vs open</th><th>Busy 2 h odds</th><th>Benchmark</th><th>Usual 2 h &plusmn;</th><th>Busy at</th><th>2 h did</th><th>Outcome</th><th>Engine nearer?</th></tr></thead><tbody>${C.map(r => {
+    const nearer = r.y >= 0 && fin(r.p) && fin(r.p_old) ? Math.abs(r.y - r.p) < Math.abs(r.y - r.p_old) : null;
+    return `<tr><td>${HM.format(new Date(r.time))}</td><td>${r.side > 0 ? '<span class="up">above</span>' : '<span class="dn">below</span>'}</td><td><b>${pct(r.p)}${r.late ? '*' : ''}</b></td><td class="mut">${pct(r.p_old)}</td><td>${px(r.usual)}</td><td>${px(r.bigAt)}</td><td>${fin(r.real) ? px(r.real) : '<span class="mut">–</span>'}</td><td>${r.y === 1 ? '<span class="up">busy</span>' : r.y === 0 ? 'normal' : '<span class="mut">waiting</span>'}</td><td>${nearer == null ? '' : nearer ? '<span class="up">&check;</span>' : '<span class="dn">&cross;</span>'}</td></tr>`; }).join('')}</tbody></table>`;
+}
+
 async function score(){
   try {
     const S = await (await fetch(API + '?summary=1', {cache:'no-store'})).json();
@@ -317,6 +330,7 @@ async function score(){
       <div class="tw"><table><thead><tr><th></th><th>Touches</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(m, MK)}${line(a, 'All 4')}</tbody></table></div>
       ${m.n ? `<h2 style="margin-top:12px">${MK}: said vs happened, by odds band</h2><div class="tw"><table><thead><tr><th>Odds</th><th>Touches</th><th>Said</th><th>Happened</th></tr></thead><tbody>${m.bands.map(b => `<tr><td>${Math.round(b.from * 100)}&ndash;${Math.round(b.to * 100)}%</td><td>${b.n}</td><td>${b.oddsPct ?? '–'}${b.n ? '%' : ''}</td><td>${b.bigPct ?? '–'}${b.n ? '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${m.which?.n ? `<h2 style="margin-top:12px">${MK}: which way within 4 h (base rates)</h2><div class="tw"><table><thead><tr><th></th><th>Through</th><th>Rejected</th><th>Neither</th></tr></thead><tbody><tr><td>Said</td>${m.which.saidPct.map(v => `<td>${v}%</td>`).join('')}</tr><tr><td>Happened</td>${m.which.happenedPct.map(v => `<td>${v}%</td>`).join('')}</tr></tbody></table></div><div class="note">${m.which.n} touches; the most likely of the three happened on ${m.which.mostLikelyRightPct}%.${m.which.lean?.n ? ` Arrow (through vs rejected) on the ${m.which.lean.n} touches that ended one of the two: said ${m.which.lean.saidPct}%, right ${m.which.lean.rightPct}%.` : ''}</div>` : ''}
+      ${(() => { const c = S.checkpoints?.markets?.[MK], ca = S.checkpoints?.all; if (!c) return ''; return `<h2 style="margin-top:12px">2-hour checkpoints</h2><div class="tw"><table><thead><tr><th></th><th>Checkpoints</th><th>Said</th><th>Happened</th><th>Lift</th><th>Nearer</th></tr></thead><tbody>${line(c, MK)}${line(ca, 'All 4')}</tbody></table></div><div class="note">Backtest lift +14 to +17%. Judged at 500 checkpoints a market.</div>`; })()}
       <div class="note">Live touches only. Lift = log-loss gain over the benchmark (forecast + clock alone); in the backtest it was +22 to +30%. Nearer = share of touches where the engine's number sat closer to what happened. Judged at 500 touches a market, not before.</div>`;
   } catch(e){ $('score').innerHTML = '<h2>Scorecard</h2><div class="err">' + e.message + '</div>'; }
 }
@@ -329,7 +343,7 @@ async function load(keepView){
     const range = keepView ? chart.timeScale().getVisibleRange() : null;
     D = j; $('day').value = j.session;
     if (SEL) SEL = D.rows.find(x => keyOf(x) === keyOf(SEL)) || null;
-    draw(); list(); strip(); if (SEL) select(SEL);
+    draw(); list(); cpList(); strip(); if (SEL) select(SEL);
     if (range) chart.timeScale().setVisibleRange(range); else chart.timeScale().fitContent();
     $('stamp').textContent = `${MK} · ${j.session} · ${j.bars.length} minutes · ${j.live ? 'live, refreshes every minute' : !DAY ? 'market closed: latest stored session' : 'stored session'}`;
   } catch(e){ $('stamp').innerHTML = '<span class="err">' + e.message + '</span>'; }
