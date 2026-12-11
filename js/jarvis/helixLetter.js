@@ -8,7 +8,7 @@
 //                                             (video: { id, title, seconds }: the same part on the same London day from the media archive; the owner asked for the
 //                                             video in the paper, so an unlisted video's id is shown to the paper's readers)
 //   THE EDITOR (owner 2026-12-11; js/jarvis/helixEditorCore.js): after each POST, ONE model call rewrites the paper's words for reading (guards in the core).
-//   GET  /api/helix/letter/editor             owner only: the switch { mode: off | shadow | live } (KV helix_letter_editor_v1; default shadow) and today's calls
+//   GET  /api/helix/letter/editor             owner only: the switch { mode: off | shadow | live } (KV helix_letter_editor_v1; default live since 2026-12-11) and today's calls
 //   POST /api/helix/letter/editor             owner only: { mode } sets the switch
 //   GET  /api/helix/letter/edit/<id>          owner only: the edit (R2 helix/letter/edit/<id>.json) beside the edition, for letter.html?editor=1
 //   POST /api/helix/letter/edit/<id>          owner only: run the Editor again for one edition (same day cap; one try, no retry: the paid-API rule)
@@ -33,7 +33,7 @@ export async function mount(app, deps) {
   let list = null; const eds = new Map();
   const calls = { day: null, n: 0 }, running = new Set();
   const today = () => londonDate(Date.now());
-  const readMode = async () => { try { const v = kv?.get ? await kv.get(EDITOR_KV) : null; const m = (typeof v === 'string' ? JSON.parse(v) : v)?.mode; return MODES.has(m) ? m : 'shadow'; } catch { return 'shadow'; } };
+  const readMode = async () => { try { const v = kv?.get ? await kv.get(EDITOR_KV) : null; const m = (typeof v === 'string' ? JSON.parse(v) : v)?.mode; return MODES.has(m) ? m : 'live'; } catch { return 'live'; } };      // owner 2026-12-11: "switch it on" (live unless the switch says otherwise)
 
   // THE EDITOR: one call for one edition; never throws (a failure is stored as { ok: false, error } so the compare view says why)
   async function runEditor(e, prevEntry) {
@@ -56,6 +56,17 @@ export async function mount(app, deps) {
     eds.delete(e.id);
     return rec;
   }
+  // CATCH-UP: shortly after start-up, the newest edition gets its edit if it has none (a deploy or a failed call between the POST and the editor). One call at most.
+  setTimeout(async () => {
+    try {
+      if (!r2On() || (await readMode()) === 'off') return;
+      const idx = await r2.getJSON(INDEX_KEY).catch(() => null), top = (idx?.editions ?? [])[0]; if (!top) return;
+      const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok) return;
+      const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) return;
+      const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
+      console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
+    } catch (err) { console.warn('[helix-letter] editor catch-up failed:', err.message); }
+  }, 90_000).unref?.();
   const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => x.id < id).sort((a, b) => (a.id < b.id ? 1 : -1))[0] ?? null; };
 
   app.post('/api/helix/letter', ownerOnly, async (req, res) => {
