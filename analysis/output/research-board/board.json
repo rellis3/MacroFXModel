@@ -3702,6 +3702,98 @@
     ]
    ],
    "verdict": "BUILT (forward test running)"
+  },
+  {
+   "id": "swing-noise-stop",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Does a C.OG noise-threshold stop beat the swing book's 2.5-sigma stop?",
+   "theory": "C.OG: set the stop just beyond the adverse excursion past which the trade's outcome gets worse, measured per look-back, not at a round number or an MAE percentile.",
+   "why": "Owner's swing-engine brief 2026-12-11, item 2 (noise-threshold stop construction).",
+   "objective": "On the swing book's validated calls (FX 2y shock h3, metals dollar h20, energy 3m 2y h20), a stop one step beyond the measured threshold (look-backs 10/21/42/63, capped at 2.5 sigma) beats 2.5 sigma by >= 0.02 sigma a trade on 2005-09 + 2020-26.",
+   "steps": [
+    {
+     "t": "Pre-register (forge/SWING_NOISE_STOP_PREREG.md)",
+     "done": true
+    },
+    {
+     "t": "Laptop data: replay + OANDA FX highs/lows",
+     "done": true
+    },
+    {
+     "t": "Run and bank",
+     "done": true
+    }
+   ],
+   "outcome": "No noise threshold in any class at any look-back: after an adverse move, holding on did not lose on average (FX +0.05 to +0.12, energy +0.4 to +1.1 sigma, CI above 0). Underpowered against the 0.02 bar. 2.5 sigma stays; NOISE_STOP empty.",
+   "next": "Open question, not a lead: a wider or no stop for energy (needs held-out years or markets).",
+   "links": [
+    [
+     "Results",
+     "analysis/output/swing-noise-stop/RESULTS.md"
+    ],
+    [
+     "Swing Book",
+     "swing-book.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registered with the swing book v3 (PR #1809)."
+    ],
+    [
+     "2026-12-11",
+     "Run on the laptop, 6,770 trades: no threshold; banked UNDERPOWERED."
+    ]
+   ],
+   "from": [
+    "cog-s1"
+   ]
+  },
+  {
+   "id": "swing-book-net-bench",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Does the swing book beat just holding the asset, after costs?",
+   "theory": "A bias engine has to beat a long hold and a coin-flip side after costs, not just be positive before them.",
+   "why": "Owner 2026-12-11: \"so this bias swing trades system is rubbish?\"",
+   "objective": "2023-26, per class: net mean CI > 0, beats long hold (CI > 0), random side p < 0.05.",
+   "steps": [
+    {
+     "t": "Pre-register (forge/SWING_BOOK_NET_BENCH_PREREG.md)",
+     "done": true
+    },
+    {
+     "t": "Replay both windows on the laptop",
+     "done": true
+    },
+    {
+     "t": "Score and bank",
+     "done": true
+    }
+   ],
+   "outcome": "UNDERPOWERED every class. 2023-26 net: FX +0.059 (same as long hold), metals +0.127 (below long hold +0.326), energy -0.178. 2010-19 FX beat long hold with CI above 0.",
+   "next": "Forward record only; FX edge of 0.05 sigma needs decades to prove. Optional: why FX MEDIUM/LOW (small votes disagreeing) earned more than HIGH, own prereg.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/swing-book-net-bench/RESULTS.md"
+    ],
+    [
+     "Swing Book",
+     "swing-book.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registered, run on the laptop, banked UNDERPOWERED."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {

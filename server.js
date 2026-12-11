@@ -22847,7 +22847,8 @@ app.get('/api/core/swing-bias', _coreStoreRoute(_coreSwingStore));
 // London midnight. The history pull is cached 6 hours; the answer 10 minutes. KV (kept across deploys by the swing_book_ prefix rule in kv.js):
 //   swing_book_<date>        write-once midnight snapshot (00:05-00:45 London, weekdays); never back-issued, a missed night is a gap
 //   swing_book_index         one row per snapshot
-//   swing_book_trades_v1     the forward book (opened on each midnight call, closed on the tested hold or a 2.5-sigma stop)
+//   swing_book_trades_v1     the forward book (opened on each midnight call, closed on the tested hold or a 2.5-sigma stop; v3 keeps the thesis,
+//                            its nightly re-reads, the shadow thesis exit and the feature vector at entry and exit on each trade)
 //   swing_book_rev_<date>_<hhmm>  write-once intraday reviews at 06:00, 08:00, 14:30, 21:00 London (information: lifecycle + shadow exit flag)
 const _SB_KEY = d => `swing_book_${d}`, _SB_INDEX = 'swing_book_index', _SB_TRADES = 'swing_book_trades_v1', _SB_REV = (d, hm) => `swing_book_rev_${d}_${hm}`;
 const _sbJson = async (k, dflt) => { try { const raw = await kv.get(k); return raw ? JSON.parse(raw) : dflt; } catch { return dflt; } };
@@ -22968,7 +22969,7 @@ async function _swingBookReviewTick() {
       for (const p of prices) if (p?.bids?.[0] && p?.asks?.[0]) live[p.instrument] = (+p.bids[0].price + +p.asks[0].price) / 2;
     }
     const rec = { date, slot: hm, at: new Date().toISOString(), version: SB.VERSION, rows: SB.review(trades, live, snap),
-      note: 'Information only: the exit stays the tested hold or the 2.5-sigma stop (swing-monitor-test3). shadowExit marks where a daily exit would have closed.' };
+      note: `Information only: the exit is the tested hold or the 2.5-sigma stop (swing-monitor-test3)${SB.RULES.thesisExit === 'live' ? ', or the thesis exit' : ''}. shadowExit marks where a daily exit would have closed; thesis is the trade's reason re-read on tonight's midnight snapshot (markedForExit: gone, exit at the next issue).` };
     await kv.put(key, JSON.stringify(rec));
     _sbRevDone.add(key);
   } finally { _sbRevBusy = false; }
