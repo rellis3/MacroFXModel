@@ -1338,7 +1338,7 @@ export const DESK_EVIDENCE = [
     id: 'vol-layer-features-confirm-fr', domain: 'volatility', verdict: 'validated', date: '2026-11-16', doc: 'forge/VOL_LAYER_FEATURES_CONFIRM_PREREG.md', also: ['analysis/output/vol-layer-features-confirm/RESULTS.md'],
     claim: 'After the Forbes-Rigobon correction, the USD majors are less correlated on loud days than on quiet days',
     result: 'Pre-registered (A1 pre-results: control fixed, statistic and bar unchanged), 942 sessions 2023-01 to 2026-08. Corrected correlation, loud deciles 8-10 minus quiet deciles 1-3: -0.150 [-0.203, -0.093], bar -0.05, Holm p < 0.0005. Raw 0.546 -> 0.612 vs 0.764 the forward map predicts for a dollar-only rise. +1 lag -0.141, 4/4 years.',
-    use: 'Loud days are own-move days, not dollar takeovers. A dollar-cluster cap need not tighten on loud days. The bar is conservative (a dollar-only rise would make it positive).',
+    use: 'Loud days are mostly own-move days, not pure dollar takeovers (raw loud-day correlation 0.612 vs 0.764 for a dollar-only rise). Raw correlation still rises on loud days (0.546 to 0.612, +0.066 [+0.017, +0.115]), so do not say a dollar-cluster cap can stay loose on loud days (corrected 2026-12-11, live-audit-2). The bar is conservative (a dollar-only rise would make it positive).',
     instruments: ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY'],
   },
   {
