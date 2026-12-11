@@ -47,3 +47,22 @@ assert.equal(indexEntry(e).headline, 'Gold leads', 'the story headline heads the
 const vids = [{ id: 'aaaaaaaaaaa', part: 'evening', at: '2026-12-10T21:31:00Z' }, { id: 'bbbbbbbbbbb', part: 'morning', at: '2026-12-10T07:40:00Z' }];
 assert.equal(videoFor(vids, '2026-12-10', 'morning').id, 'bbbbbbbbbbb'); assert.equal(videoFor(vids, '2026-12-10', 'morning', new Set(['bbbbbbbbbbb'])), null); assert.equal(videoFor(vids, '2026-12-11', 'evening'), null);
 console.log('helixLetterCore: ok');
+
+// THE DATA PAGES AND THE DESK AWARDS (2026-12-11)
+{
+  const C2 = await import('./helixLetterCore.js');
+  const pts = n => Array.from({ length: n }, (_, i) => [`2026-0${1 + Math.floor(i / 28)}-${String(1 + (i % 28)).padStart(2, '0')}`, 1 + (i % 5) * 0.1]);
+  const a = pts(70); a.push(['2026-12-10', 5]);
+  const rb = C2.rangesBlock({ markets: { AAA: a, BBB: [...pts(70), ['2026-12-10', 0.5]], CCC: [...pts(70), ['2026-12-10', 1.2]], SHORT: pts(10) } }, k => k.toLowerCase());
+  assert.equal(rb.rows.length, 3, 'markets with under 30 days are left out');
+  assert.equal(rb.rows[0].key, 'AAA'); assert.equal(rb.rows[0].record, 'widest'); assert.equal(rb.rows[0].rank, 100); assert.equal(rb.rows[0].name, 'aaa');
+  assert.equal(rb.rows[2].record, 'narrowest'); assert.ok(rb.rows[2].streak < 0, 'below the median counts as a negative streak');
+  const rt = C2.ratesBlock({ ok: true, rows: [{ ccy: 'USD', short: { value: 4.5, chg20bp: 10 }, long: { value: 4.8, chg20bp: 2 } }, { ccy: 'NZD', missing: true }] });
+  assert.equal(rt.rows.length, 1); assert.equal(rt.rows[0].curve, 30);
+  const md = [{ key: 'A', name: 'A', oc: 2, x: 3, hi: 3, lo: 0 }, { key: 'EURDKK', name: 'Peg', oc: 0, x: 0.01, hi: 0.1, lo: -0.1 }, { key: 'C', name: 'C', oc: 0.1, x: 0.2, hi: 1.5, lo: -1.2 }];
+  const aw = C2.awardsOf(md, rb, rt), by = Object.fromEntries(aw.map(x => [x.id, x]));
+  assert.equal(by.main.who, 'A'); assert.equal(by.nap.who, 'C', 'a pegged market never wins the nap'); assert.match(by.nap.rule, /pegged/);
+  assert.equal(by.trip.who, 'C'); assert.equal(by.wide.award, 'Record Breaker'); assert.equal(by.yield.who, 'USD 2-year');
+  assert.ok(!JSON.stringify(aw).match(/\b(buy|sell|long|short)\b/i), 'awards carry no trade words');
+  console.log('helixLetterCore data pages: ok');
+}

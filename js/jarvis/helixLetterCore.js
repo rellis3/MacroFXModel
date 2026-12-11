@@ -81,8 +81,86 @@ export function expiryBlock(j) {
     ladders: Object.fromEntries(pairs.map(p => [p, { spot: j.spot?.[p] ?? null, strikes: (day?.pairs?.[p]?.strikes ?? []).slice(0, 30) }])) };
 }
 
+/** THE RATES PAGE (from /api/g10-rates): each G10 currency's 2y and 10y yield, their 20-day change in bp, the 10y-2y curve, and the 2y gap to the US 2y with its 30-day spark. */
+export function ratesBlock(j) {
+  if (!j?.ok || !Array.isArray(j.rows)) return null;
+  const rows = j.rows.filter(x => x && !x.missing && fin(x.short?.value)).map(x => ({
+    ccy: x.ccy, y2: r(x.short.value, 3), y10: fin(x.long?.value) ? r(x.long.value, 3) : null, c2: r(x.short.chg20bp, 1), c10: fin(x.long?.chg20bp) ? r(x.long.chg20bp, 1) : null,
+    curve: fin(x.long?.value) ? r((x.long.value - x.short.value) * 100, 0) : null, gap2: fin(x.gapShort?.bp) ? r(x.gapShort.bp, 1) : null, gapChg: fin(x.gapShort?.chg20bp) ? r(x.gapShort.chg20bp, 1) : null,
+    spark: Array.isArray(x.gapShort?.spark) ? x.gapShort.spark.slice(-30).map(v => r(v, 1)) : [], date: x.short.date ?? null, stale: !!(x.short.stale || x.long?.stale),
+  }));
+  return rows.length ? { asOf: j.asOf ?? null, rows } : null;
+}
+
+/** THE STRESS PAGE (from /api/helix/stress): MOVE (bond volatility) and the dollar index, last value, day change, the day's range against its usual, and an intraday spark (at most 60 points). */
+export function stressBlock(j) {
+  const out = Object.entries(j?.series ?? {}).filter(([, v]) => v?.ok && fin(v.last)).map(([id, v]) => {
+    const c = Array.isArray(v.c) ? v.c.filter(fin) : [], step = Math.max(1, Math.ceil(c.length / 60));
+    return { id, last: r(v.last, 2), chgPct: r(v.chgPct, 2), rangeVsMedian: r(v.rangeVsMedian, 2), date: v.date ?? null, spark: c.filter((_, i) => i % step === 0 || i === c.length - 1).map(x => r(x, 3)) };
+  });
+  return out.length ? out : null;
+}
+
+/** THE PLUMBING PAGE (from /api/funding-board): the US money-market gauges, value, change and over how many days, where the value sits in its year (pct250), and the spark. */
+export function plumbingBlock(j) {
+  const out = (j?.items ?? []).filter(x => x && fin(x.value)).map(x => ({
+    id: x.id, label: String(x.label ?? x.id).slice(0, 90), unit: x.unit ?? '', value: r(x.value, 1), chg: fin(x.chg) ? r(x.chg, 1) : fin(x.chg5) ? r(x.chg5, 1) : null, over: fin(x.chgOver) ? x.chgOver : fin(x.chg5) ? 5 : null,
+    pct: fin(x.pct250) ? Math.round(x.pct250) : null, spark: Array.isArray(x.spark) ? x.spark.slice(-30).map(v => r(v, 1)) : [], date: x.date ?? null, stale: !!x.stale,
+  }));
+  return out.length ? { asOf: j.asOf ?? null, items: out } : null;
+}
+
 /**
- * The whole edition. part: 'morning' | 'evening'. extras: { odds, expiries } raw replies (optional); the evening caller asks /api/fx-expiries for the next weekday.
+ * THE RANGE BOOK (from /api/vol-terrain: each market's completed daily high-low range, % of price, New York-close days). For each market the last completed day against the
+ * 60 days before it: its rank (0 = the narrowest of them, 100 = the widest), its size against their median, how many days in a row it has been above (or below) that median,
+ * and the last 20 days. Only completed days; the median and rank use the earlier days only.
+ */
+export function rangesBlock(j, label = k => k) {
+  const rows = [];
+  for (const [key, pts] of Object.entries(j?.markets ?? {})) {
+    const s = (Array.isArray(pts) ? pts : []).filter(p => Array.isArray(p) && fin(p[1]) && p[1] > 0); if (s.length < 30) continue;
+    const last = s.at(-1), prior = s.slice(-61, -1).map(p => p[1]), sorted = prior.slice().sort((a, b) => a - b), n = sorted.length;
+    const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2, below = sorted.filter(v => v < last[1]).length;
+    let streak = 0; const side = last[1] >= med; for (let i = s.length - 1; i >= 0 && (s[i][1] >= med) === side; i--) streak++;
+    rows.push({ key, name: label(key), date: last[0], range: r(last[1], 3), median: r(med, 3), x: r(last[1] / med, 2), rank: Math.round(100 * below / n), n, streak: side ? streak : -streak,
+      record: last[1] > sorted[n - 1] ? 'widest' : last[1] < sorted[0] ? 'narrowest' : null, spark: s.slice(-20).map(p => r(p[1], 3)) });
+  }
+  rows.sort((a, b) => b.x - a.x);
+  return rows.length ? { date: rows[0].date, rows } : null;
+}
+
+/**
+ * THE DESK AWARDS: superlatives with silly names and plain rules, every one a measured fact of the edition (no view on what comes next). markets = marketRows, ranges = rangesBlock.
+ * Each: { id, award, who, fact, rule }.
+ */
+const PEGGED = new Set(['EURDKK', 'USDHKD', 'USDSAR', 'USDAED']);      // held to a band by a central bank: they would win 'Asleep at the Desk' every day
+
+export function awardsOf(markets, ranges, rates) {
+  const md = (markets ?? []).filter(m => fin(m.x)), out = [];
+  const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
+  if (md.length >= 3) {
+    const top = md[0], nap = md.filter(m => !PEGGED.has(m.key)).sort((a, b) => Math.abs(a.x) - Math.abs(b.x))[0], peg = md.find(m => PEGGED.has(m.key));
+    out.push({ id: 'main', award: 'Main Character', who: top.name, fact: `${pct(top.oc)}, ${Math.abs(top.x).toFixed(1)}× its usual day`, rule: 'The biggest move against its own usual day.' });
+    out.push({ id: 'nap', award: 'Asleep at the Desk', who: nap.name, fact: `${pct(nap.oc)}, ${Math.abs(nap.x).toFixed(2)}× its usual day`, rule: `The smallest move against its own usual day.${peg ? ` ${peg.name} is pegged, so it is not allowed to enter.` : ''}` });
+    const trip = md.filter(m => fin(m.hi) && fin(m.lo) && m.hi < 3 && m.lo > -3).map(m => ({ m, gone: m.hi - m.lo - Math.abs(m.x) })).sort((a, b) => b.gone - a.gone)[0];
+    if (trip && trip.gone >= 1) out.push({ id: 'trip', award: 'The Round Trip', who: trip.m.name, fact: `travelled ${(trip.m.hi - trip.m.lo).toFixed(1)} usual moves from its low to its high, and sits ${Math.abs(trip.m.x).toFixed(1)} from the open`, rule: 'The most ground covered for the least to show for it (high minus low, less the net move, in usual moves).' });
+    const oneway = md.filter(m => Math.abs(m.x) >= 1 && fin(m.hi) && fin(m.lo)).map(m => ({ m, back: m.x > 0 ? -m.lo : m.hi })).sort((a, b) => a.back - b.back || Math.abs(b.m.x) - Math.abs(a.m.x))[0];
+    if (oneway && oneway.back <= 0.25) out.push({ id: 'oneway', award: 'One-Way Street', who: oneway.m.name, fact: oneway.back <= 0 ? `${pct(oneway.m.oc)}, and not once on the other side of the open` : `${pct(oneway.m.oc)}, and never more than ${oneway.back.toFixed(2)} usual moves the other side of the open`, rule: 'At least a usual day\'s move, with the least time spent on the wrong side of the open.' });
+  }
+  const rr = ranges?.rows ?? [];
+  if (rr.length >= 3) {
+    const wide = rr.slice().sort((a, b) => b.rank - a.rank || b.x - a.x)[0], calm = rr.slice().sort((a, b) => a.rank - b.rank || a.x - b.x)[0], run = rr.slice().sort((a, b) => Math.abs(b.streak) - Math.abs(a.streak))[0];
+    out.push({ id: 'wide', award: wide.record ? 'Record Breaker' : 'Widest Day', who: wide.name, fact: `a ${wide.range.toFixed(2)}% range, ${wide.x.toFixed(1)}× its median${wide.record ? `, wider than any of the ${wide.n} days before it` : `, wider than ${wide.rank}% of the ${wide.n} days before it`}`, rule: 'The last full day\'s high-low range, ranked against the 60 days before it.' });
+    out.push({ id: 'calm', award: 'Flat as a Pancake', who: calm.name, fact: `a ${calm.range.toFixed(2)}% range${calm.record ? `, narrower than any of the ${calm.n} days before it` : `, narrower than ${100 - calm.rank}% of the ${calm.n} days before it`}`, rule: 'The narrowest last full day, by the same ranking.' });
+    if (Math.abs(run.streak) >= 3) out.push({ id: 'streak', award: run.streak > 0 ? 'Still Wired' : 'Still Snoozing', who: run.name, fact: `${Math.abs(run.streak)} days in a row ${run.streak > 0 ? 'wider' : 'narrower'} than its 60-day median`, rule: 'The longest run of days on one side of the market\'s own median range.' });
+  }
+  const yr = (rates?.rows ?? []).filter(x => fin(x.c2)).sort((a, b) => Math.abs(b.c2) - Math.abs(a.c2))[0];
+  if (yr && Math.abs(yr.c2) >= 5) out.push({ id: 'yield', award: 'Biggest Bond Mood Swing', who: `${yr.ccy} 2-year`, fact: `${yr.c2 > 0 ? 'up' : 'down'} ${Math.abs(yr.c2).toFixed(0)}bp in 20 days, to ${yr.y2.toFixed(2)}%`, rule: 'The largest 20-day change in a G10 2-year yield.' });
+  return out;
+}
+
+/**
+ * The whole edition. part: 'morning' | 'evening'. extras: { odds, expiries, rates, stress, funding, terrain } raw replies (optional); the evening caller asks /api/fx-expiries for the next weekday.
  * odds = the releases still ahead (morning: today; evening: the next weekday). scorecard = the releases already printed, priced against printed (morning: the previous
  * weekday; evening: today): the paper grades the prediction markets, never the desk.
  */
@@ -99,8 +177,10 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     expiries: (() => { const b = expiryBlock(extras.expiries); return b && (part === 'evening' ? b.date > date : b.date === date) ? { ...b, when: b.date === date ? 'today' : 'next', say: b.date === date ? b.say : String(b.say ?? '').replace(/^Option expiries today/, 'Option expiries tomorrow') } : null; })(),      // the evening's are the next day's: today's expired at 10:00 New York
     story: inp?.story?.thesis ? { headline: publicText(inp.story.thesis.headline ?? ''), say: publicText(inp.story.thesis.say ?? ''), against: publicText(inp.story.against ?? ''), question: publicText(inp.story.question ?? ''),
       stories: (inp.story.stories ?? []).slice(0, 3).map(x => ({ title: publicText(x?.title ?? ''), text: publicText(x?.say ?? ''), figure: x?.figure || null, figLabel: x?.figLabel || null })).filter(x => x.title && x.text) } : null,
+    rates: ratesBlock(extras.rates), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
+  e.awards = awardsOf(e.markets, e.ranges, e.rates);
   return e;
 }
 

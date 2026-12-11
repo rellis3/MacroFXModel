@@ -342,9 +342,11 @@ registerJarvisModule({
       if (force && prog.programme === 'briefing' && (lpart === 'morning' || lpart === 'evening')) {
         (async () => {
           const day = londonToday(Date.now()), nextDay = weekdayStep(day, 1);      // the evening's paper prints tomorrow's expiries (today's expired at 10:00 New York)
-          const [odds, expiries] = await Promise.all(['/api/event-odds', lpart === 'evening' ? `/api/fx-expiries?date=${nextDay}` : '/api/fx-expiries'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
+          // plus the data pages (2026-12-11): G10 yields, bond vol and the dollar, the US money-market gauges, and every market's daily range book
+          const [odds, expiries, rates, stress, funding, terrain] = await Promise.all(['/api/event-odds', lpart === 'evening' ? `/api/fx-expiries?date=${nextDay}` : '/api/fx-expiries',
+            '/api/g10-rates', '/api/helix/stress', '/api/funding-board', '/api/vol-terrain'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
           const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
-          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => marketName(k), dateOf: dOf, extras: { odds, expiries } });
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => marketName(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain } });
           await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
         })().catch(() => { /* the paper never touches the broadcast */ });
       }

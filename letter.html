@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#f3ede1">
+<meta name="theme-color" content="#0b0e12">
 <title>The Helix Letter</title>
 <!-- THE HELIX LETTER (owner 2026-12-10): the written edition of the Helix morning and evening programmes, laid out as a magazine you turn page by page
      (js/jarvis/helixLetterCore.js builds the edition, js/jarvis/helixLetter.js stores and serves it). Served by this app for the desk terminal (Media tab) and by the
@@ -13,33 +13,34 @@
      Description and education, not advice. The two copies (this file and cog-standalone/letter.html) are kept identical by cog-standalone/server.test.mjs. -->
 <style>
 :root{
-  --paper:#f3ede1;--paper2:#ebe3d3;--ink:#1b1916;--ink2:#5d564b;--ink3:#8b8376;--rule:#d5cab5;--accent:#8a1c1c;--gold:#a8741a;--up:#2a6fb0;--dn:#c8642a;--card:#fbf8f1;
-  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
-  --display:'Bodoni 72','Didot','Bodoni MT','Playfair Display',Georgia,'Times New Roman',serif;
-  --sans:'Inter','Segoe UI','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
-  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-  --barH:46px;--turnH:52px;
+  /* DESK TERMINAL (owner 2026-12-11: "funnier with desk terminal style look"): a dark screen, amber for the paper's own marks, blue up and orange down (safe for colour-blind readers) */
+  --paper:#0b0e12;--paper2:#07090c;--ink:#e6edf3;--ink2:#9aa7b4;--ink3:#66727f;--rule:#243040;--accent:#ffb000;--gold:#e0a82e;--up:#4cb3ff;--dn:#ff8a3d;--ok:#3ddc84;--card:#11161d;
+  --serif:'Inter','Segoe UI','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
+  --display:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  --sans:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  --barH:46px;--tapeH:28px;--turnH:52px;
 }
-@media (prefers-color-scheme:dark){:root{--paper:#16140f;--paper2:#1d1a14;--ink:#ede6d8;--ink2:#a9a194;--ink3:#7b7468;--rule:#3a342a;--accent:#e0897a;--gold:#d9a54a;--up:#6aa8e0;--dn:#e8925a;--card:#1f1c16}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper2);color:var(--ink)}
-body{font:18px/1.62 var(--serif);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{font:17px/1.62 var(--serif);-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit}
 /* the top bar and the turn bar */
 .bar{position:fixed;left:0;right:0;top:0;height:var(--barH);display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--paper);border-bottom:1px solid var(--rule);z-index:20;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .t b{font:700 15px/1 var(--display);letter-spacing:.06em;text-transform:none;margin-right:10px}
-.bar button,.bar select{font:600 11px/1 var(--sans);letter-spacing:.08em;background:transparent;border:1px solid var(--rule);border-radius:999px;padding:7px 11px;cursor:pointer;color:var(--ink)}
+.bar .t b{font:800 14px/1 var(--display);letter-spacing:.14em;color:var(--accent);margin-right:12px}.bar .t b::after{content:'▌';margin-left:4px;animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.bar .go{font:700 10px var(--mono);color:#000;background:var(--accent);padding:3px 5px;margin-left:6px;letter-spacing:.06em}
+.bar button,.bar select{font:600 11px/1 var(--sans);letter-spacing:.08em;background:transparent;border:1px solid var(--rule);border-radius:2px;padding:7px 11px;cursor:pointer;color:var(--ink)}.bar button:hover{border-color:var(--accent);color:var(--accent)}.bar select{background:var(--card)}
 .bar select{max-width:150px}
 .turn{position:fixed;left:0;right:0;bottom:0;height:var(--turnH);display:flex;align-items:center;justify-content:center;gap:18px;background:var(--paper);border-top:1px solid var(--rule);z-index:20;font:600 12px/1 var(--sans);letter-spacing:.12em}
-.turn button{width:44px;height:36px;border-radius:999px;border:1px solid var(--rule);background:var(--card);cursor:pointer;font:20px/1 var(--serif)}
+.turn button{width:44px;height:36px;border-radius:2px;color:var(--accent);border:1px solid var(--rule);background:var(--card);cursor:pointer;font:20px/1 var(--serif)}
 .turn button:disabled{opacity:.3;cursor:default}
 .turn .dots{display:flex;gap:5px;align-items:center}
 .turn .dots i{width:6px;height:6px;border-radius:50%;background:var(--rule);cursor:pointer}
 .turn .dots i.on{background:var(--accent);width:16px;border-radius:3px}
 @media (max-width:620px){.turn .dots{display:none}}
 /* the book: one page at a time; a turn folds the page over its left edge like a leaf */
-.book{position:fixed;left:0;right:0;top:var(--barH);bottom:var(--turnH);perspective:2200px;overflow:hidden}
+.book{position:fixed;left:0;right:0;top:calc(var(--barH) + var(--tapeH));bottom:var(--turnH);perspective:2200px;overflow:hidden}
 .page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--paper);visibility:hidden;transform-origin:left center;backface-visibility:hidden;-webkit-overflow-scrolling:touch}
 .page.on{visibility:visible;z-index:1}
 .page.top{z-index:3;visibility:visible}
@@ -50,10 +51,10 @@ button{font:inherit;color:inherit}
 @keyframes leafIn{from{transform:rotateY(-98deg)}to{transform:rotateY(0)}}
 @keyframes shade{0%{opacity:0}60%{opacity:1}100%{opacity:.2}}
 .sheet{max-width:1080px;margin:0 auto;padding:26px 28px 70px;min-height:100%}
-.run{display:flex;justify-content:space-between;gap:12px;font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:9px;margin-bottom:22px}
+.run{display:flex;justify-content:space-between;gap:12px;font:600 10.5px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:9px;margin-bottom:22px}
 .kick{font:700 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-h2.ttl{font:700 clamp(34px,5.4vw,60px)/1.02 var(--display);margin:0 0 12px;letter-spacing:-.01em}
-.dek{font:italic 400 clamp(19px,2.2vw,23px)/1.45 var(--serif);color:var(--ink2);margin:0 0 22px;max-width:46em}
+h2.ttl{font:800 clamp(28px,4.4vw,48px)/1.08 var(--display);margin:0 0 12px;letter-spacing:-.02em}
+.dek{font:400 clamp(17px,2vw,20px)/1.5 var(--serif);color:var(--ink2);margin:0 0 22px;max-width:46em}
 h3{font:700 21px/1.25 var(--serif);margin:0 0 6px}
 p{margin:0 0 14px}
 .body{column-count:2;column-gap:40px;column-rule:1px solid var(--rule)}
@@ -62,8 +63,8 @@ p{margin:0 0 14px}
 @media (max-width:760px){.body{column-count:1}.sheet{padding:20px 18px 60px}.run span:nth-child(3){display:none}}
 .drop::first-letter{float:left;font:700 4.1em/.82 var(--display);margin:.06em .08em 0 0;color:var(--accent)}
 .item{margin:0 0 22px}
-.pull{float:right;width:42%;margin:4px 0 10px 18px;padding:10px 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);text-align:left}
-.pull b{display:block;font:700 34px/1 var(--display);color:var(--accent)}
+.pull{float:right;width:42%;margin:4px 0 10px 18px;padding:10px 0;border-top:3px solid var(--accent);border-bottom:1px solid var(--rule);text-align:left}
+.pull b{display:block;font:800 30px/1 var(--display);color:var(--accent)}
 .pull span{font:12px/1.35 var(--sans);color:var(--ink2)}
 .small{font:13px/1.55 var(--sans);color:var(--ink2)}
 .note{font:12.5px/1.55 var(--sans);color:var(--ink2);border-left:3px solid var(--gold);padding:8px 12px;background:var(--card);margin:14px 0}
@@ -83,10 +84,10 @@ svg .mu{fill:var(--ink2)}
 details summary{cursor:pointer;font:600 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:12px 0}
 /* COVER */
 .cover .sheet{display:flex;flex-direction:column;min-height:100%;padding-top:18px}
-.mast{text-align:center;border-bottom:4px double var(--ink);padding-bottom:10px}
+.mast{text-align:center;border-bottom:4px double var(--accent);padding-bottom:10px}
 .mast .tiny{display:flex;justify-content:space-between;gap:10px;font:600 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
-.mast h1{font:700 clamp(46px,10vw,116px)/.92 var(--display);letter-spacing:-.015em;margin:14px 0 8px}
-.mast .ed{font:italic 16px var(--serif);color:var(--ink2)}
+.mast h1{font:800 clamp(40px,8.6vw,100px)/.95 var(--display);letter-spacing:-.04em;margin:14px 0 8px;color:var(--accent);text-shadow:0 0 22px rgba(255,176,0,.25)}
+.mast .ed{font:14px var(--mono);color:var(--ink2);letter-spacing:.08em}
 .art{position:relative;margin:18px 0 4px}
 .art .bars rect{transform-box:fill-box;transform-origin:center bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
 .art .bars rect.dn{transform-origin:center top}
@@ -94,26 +95,26 @@ details summary{cursor:pointer;font:600 12px var(--sans);letter-spacing:.1em;tex
 .art .sweep{animation:sweep 7s linear infinite}
 @keyframes sweep{from{transform:translateX(-120px)}to{transform:translateX(1120px)}}
 .art .cap{display:flex;justify-content:space-between;gap:8px;font:12px var(--sans);color:var(--ink2);margin-top:4px}
-.headline{font:700 clamp(30px,4.6vw,54px)/1.06 var(--display);margin:16px 0 10px;letter-spacing:-.01em}
+.headline{font:800 clamp(24px,3.6vw,42px)/1.15 var(--display);margin:16px 0 10px;letter-spacing:-.01em}
 .coverrow{display:grid;grid-template-columns:1fr 250px;gap:28px;align-items:start;margin-top:6px}
 @media (max-width:760px){.coverrow{grid-template-columns:1fr}.art .cap span:nth-child(2){display:none}}
 .lines{list-style:none;margin:0;padding:0}
 .lines li{border-top:1px solid var(--rule);padding:10px 0;display:flex;gap:14px;align-items:baseline;cursor:pointer}
 .lines li:hover b{color:var(--accent)}
 .lines li span{font:700 12px var(--sans);color:var(--accent);min-width:28px}
-.lines li b{font:700 17px/1.3 var(--serif)}
-.lines li em{display:block;font:italic 15px/1.4 var(--serif);color:var(--ink2)}
-.nod{border:2px solid var(--ink);padding:16px;text-align:center;background:var(--card)}
+.lines li b{font:700 15px/1.3 var(--mono)}
+.lines li em{display:block;font:14px/1.4 var(--serif);color:var(--ink2)}
+.nod{border:1px solid var(--accent);padding:16px;text-align:center;background:var(--card)}
 .nod .kick{margin-bottom:4px}
-.nod b{display:block;font:700 64px/1 var(--display);color:var(--accent);margin:6px 0}
+.nod b{display:block;font:800 60px/1 var(--display);color:var(--accent);margin:6px 0}
 .nod span{font:13.5px/1.45 var(--sans);color:var(--ink2)}
 .watchbadge{margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:center;border:1px solid var(--rule);padding:10px;cursor:pointer;font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;background:var(--card)}
-.watchbadge i{width:0;height:0;border-left:12px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.watchbadge{color:var(--accent)}.watchbadge i{width:0;height:0;border-left:12px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent}
 /* WATCH */
 .yt{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#000;cursor:pointer;overflow:hidden;border-radius:4px}
 .yt img,.yt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
-.yt .play{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:rgba(138,28,28,.92);box-shadow:0 6px 30px rgba(0,0,0,.35)}
-.yt .play::after{content:'';position:absolute;left:34px;top:25px;border-left:26px solid #fff;border-top:18px solid transparent;border-bottom:18px solid transparent}
+.yt .play{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:rgba(255,176,0,.92);box-shadow:0 6px 30px rgba(0,0,0,.35)}
+.yt .play::after{content:'';position:absolute;left:34px;top:25px;border-left:26px solid #000;border-top:18px solid transparent;border-bottom:18px solid transparent}
 .yt .lbl{position:absolute;left:14px;bottom:12px;font:700 11px var(--sans);letter-spacing:.16em;color:#fff;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .chap{list-style:none;padding:0;margin:0;column-count:2;column-gap:30px}
@@ -124,34 +125,70 @@ details summary{cursor:pointer;font:600 12px var(--sans);letter-spacing:.1em;tex
 /* QUIZ, LEDGER, PAST ISSUES */
 .q{margin:0 0 22px}
 .q .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.q button{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font:15px var(--serif)}
-.q button.right{background:var(--up);color:#fff;border-color:var(--up)}
+.q button{border:1px solid var(--rule);background:var(--card);border-radius:2px;padding:8px 14px;cursor:pointer;font:14px var(--mono)}.q button:hover{border-color:var(--accent)}
+.q button.right{background:var(--ok);color:#000;border-color:var(--ok)}
 .q button.wrong{background:var(--dn);color:#fff;border-color:var(--dn)}
 .q .ans{display:none;font:14px/1.5 var(--sans);color:var(--ink2)}
 .q.done .ans{display:block}
 .ledger{padding-left:20px}.ledger li{margin:0 0 12px}
 .issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .issue{border:1px solid var(--rule);background:var(--card);padding:12px;cursor:pointer;min-height:130px}
-.issue b{display:block;font:700 19px/1.05 var(--display);margin:6px 0}
+.issue b{display:block;font:700 15px/1.2 var(--display);margin:6px 0}
 .issue span{font:11px var(--sans);color:var(--ink2);letter-spacing:.08em;text-transform:uppercase}
 .issue p{font:13.5px/1.4 var(--serif);margin:6px 0 0}
 .issue.cur{border-color:var(--accent)}
 /* contents overlay */
-.toc{position:fixed;inset:var(--barH) 0 var(--turnH) 0;background:var(--paper);z-index:15;display:none;overflow:auto}
+.toc{position:fixed;inset:calc(var(--barH) + var(--tapeH)) 0 var(--turnH) 0;background:var(--paper);z-index:15;display:none;overflow:auto}
 .toc.open{display:block}
 .toc ol{max-width:720px;margin:30px auto;padding:0 22px;list-style:none}
-.toc li{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;cursor:pointer;font:700 22px/1.2 var(--display)}
+.toc li{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;cursor:pointer;font:700 18px/1.2 var(--display)}.toc li:hover{color:var(--accent)}
 .toc li span{font:700 12px var(--sans);color:var(--accent);min-width:30px}
-.toc li em{font:italic 15px var(--serif);color:var(--ink2);margin-left:auto;text-align:right}
-.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font:12px/1.4 var(--sans);padding:6px 9px;border-radius:3px;opacity:0;transition:opacity .1s;z-index:30;max-width:300px}
+.toc li em{font:14px var(--serif);color:var(--ink2);margin-left:auto;text-align:right}
+.tip{position:fixed;pointer-events:none;background:#000;color:var(--ink);border:1px solid var(--accent);font:12px/1.4 var(--sans);padding:6px 9px;border-radius:3px;opacity:0;transition:opacity .1s;z-index:30;max-width:300px}
 .empty{text-align:center;color:var(--ink2);margin:80px 0;font-style:italic}
 .folio{text-align:center;font:600 11px var(--sans);letter-spacing:.2em;color:var(--ink3);margin-top:34px}
+/* THE TERMINAL BITS: the tape, the page codes, the boot screen, the award cards, the data pages */
+.tape{position:fixed;left:0;right:0;top:var(--barH);height:var(--tapeH);overflow:hidden;background:#000;border-bottom:1px solid var(--rule);z-index:19;font:600 12px/var(--tapeH) var(--mono);white-space:nowrap}
+.tape .rail{display:inline-block;padding-left:100%;animation:tape var(--tapeS,90s) linear infinite}
+.tape:hover .rail{animation-play-state:paused}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.tape span{margin-right:26px;color:var(--ink2)}.tape b{color:var(--ink);font-weight:700;margin-right:6px}.tape .u{color:var(--up)}.tape .d{color:var(--dn)}
+html.still .tape .rail{padding-left:12px}
+.code{display:inline-block;font:700 10.5px var(--mono);color:#000;background:var(--accent);padding:2px 6px;letter-spacing:.08em;margin-right:8px}
+.code i{font-style:normal;opacity:.7;margin-left:4px}
+.boot{font:13px/1.7 var(--mono);color:var(--ok);background:#000;border:1px solid var(--rule);padding:12px 14px;margin:16px 0 0;white-space:pre-wrap;overflow:hidden}
+.boot div{opacity:0;animation:typeIn .01s forwards;animation-delay:var(--d)}
+.boot .dim{color:var(--ink3)}.boot .amb{color:var(--accent)}
+@keyframes typeIn{to{opacity:1}}
+html.still .boot div{opacity:1}
+.mood{margin:14px 0 0;font:12.5px/1.5 var(--mono);color:var(--ink2);border-left:3px solid var(--accent);padding:6px 10px;background:var(--card)}
+.mood b{color:var(--accent)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.aw{background:var(--card);border:1px solid var(--rule);padding:16px;position:relative;overflow:hidden}
+.aw::before{content:'🏆';position:absolute;right:10px;top:6px;font-size:34px;opacity:.18}
+.aw .kick{color:var(--accent)}
+.aw b{display:block;font:800 21px/1.2 var(--mono);margin:6px 0 8px}
+.aw p{font:15px/1.45 var(--serif);margin:0 0 10px}
+.aw small{display:block;font:11.5px/1.4 var(--mono);color:var(--ink3)}
+.dt td{font-variant-numeric:tabular-nums}
+.dt td.sp{width:120px;padding:3px 8px}
+.dt .bar0{display:inline-block;height:8px;background:var(--accent);vertical-align:middle;border-radius:1px}
+.u{color:var(--up)}.d{color:var(--dn)}
+.big{font:800 40px/1 var(--mono);color:var(--ink)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.gauge{background:var(--card);border:1px solid var(--rule);padding:14px 16px}
+.gauge h3{font:700 13px/1.35 var(--mono);color:var(--ink2);min-height:2.7em}
+.gauge .big{font-size:30px;margin:6px 0}
+.gauge .small{margin:6px 0 0}
+.joke{font:12px/1.5 var(--mono);color:var(--ink3);text-align:center;margin-top:18px}
 /* still: the reader turned motion off, or asked the system for less */
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
+  :root{--paper:#fff;--paper2:#fff;--card:#fff;--ink:#111;--ink2:#444;--ink3:#777;--rule:#ccc;--accent:#8a5a00;--ok:#1d7a44}
   html,body{overflow:visible;height:auto;background:#fff}
-  .bar,.turn,.toc,.tip,.yt .play{display:none!important}
+  .tape,.boot{display:none!important}
+  .bar,.turn,.toc,.tip,.yt .play,.tape{display:none!important}
   .book{position:static;perspective:none;overflow:visible}
   .page{position:static;visibility:visible!important;overflow:visible;break-after:page;transform:none!important;animation:none!important}
   .page::after{display:none}
@@ -161,11 +198,12 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 </head>
 <body>
 <header class="bar">
-  <div class="t"><b>The Helix Letter</b><span id="barEd"></span></div>
+  <div class="t"><b>HELIX LETTER</b><span id="barEd"></span></div>
   <select id="pick" aria-label="Edition" hidden></select>
   <button id="tocBtn" type="button" aria-expanded="false">Contents</button>
   <button id="still" type="button" aria-pressed="false" title="Stop or start the moving pictures">Motion on</button>
 </header>
+<div class="tape" id="tape" aria-hidden="true"><div class="rail" id="rail"></div></div>
 <main class="book" id="book"><section class="page on"><div class="sheet"><p class="empty">Loading the latest edition...</p></div></section></main>
 <nav class="toc" id="toc" aria-label="Contents"><ol id="tocList"></ol></nav>
 <footer class="turn">
@@ -200,8 +238,25 @@ async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if 
 
 // ---------- the pieces ----------
 const partWord = e => (e.part === 'evening' ? 'Evening' : 'Morning');
-const run = (e, label) => `<div class="run"><span>The Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
-const folio = n => `<div class="folio">— ${n} —</div>`;
+const CODE = { 'The Story': 'STRY', Watch: 'TV', 'The Scorecard': 'ODDS', 'Every Market': 'MKTS', 'The Range Book': 'RNG', 'The Desk Awards': 'AWRD', 'Bonds and the Dollar': 'RATE', 'The Plumbing': 'PIPE', 'The Back Page': 'QUIZ' };
+const codeOf = label => CODE[label] ?? (/Expiries/.test(label) ? 'OPEX' : /Diary|Day Ahead/.test(label) ? 'CAL' : 'NEWS');
+const run = (e, label) => `<div class="run"><span><span class="code">${codeOf(label)}<i>&lt;GO&gt;</i></span>Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
+const JOKES = ['ERR 418 · I AM A TEAPOT · no buy or sell calls are brewed here', 'TIP OF THE DAY: there are no tips. Only numbers.', 'NO MARKETS WERE HARMED IN THE MAKING OF THIS PAGE',
+  'PRESS ANY KEY TO CONTINUE (the arrow keys work best)', 'THIS PAGE CONTAINS 0% OPINION AND 100% ARITHMETIC', 'SYSTEM NOTE: past moves are measured, not promised'];
+const folio = n => `<div class="folio">— ${n} —</div><div class="joke">${esc(JOKES[n % JOKES.length])}</div>`;
+/** A sparkline: the values as one line, the last point marked; no axis (the numbers sit beside it). zero: draw the 0 line when the values cross it. */
+function spark(vals, { w = 120, h = 30, zero = false, col = 'var(--accent)' } = {}) {
+  const v = (vals ?? []).filter(fin); if (v.length < 2) return '';
+  const lo = Math.min(...v, zero ? 0 : Infinity), hi = Math.max(...v, zero ? 0 : -Infinity), sp = hi - lo || 1, X = i => 2 + (w - 6) * i / (v.length - 1), Y = x => h - 3 - (h - 6) * (x - lo) / sp;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:${w}px" aria-hidden="true">${zero && lo < 0 && hi > 0 ? `<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>` : ''}<polyline points="${v.map((x, i) => `${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/><circle cx="${X(v.length - 1)}" cy="${Y(v.at(-1))}" r="2.6" fill="${col}"/></svg>`;
+}
+/** Range sparkline: the last 20 days as thin bars, the last day in amber, the median as a dashed line. */
+function rangeBars(vals, med, w = 120, h = 30) {
+  const v = (vals ?? []).filter(fin); if (!v.length) return '';
+  const hi = Math.max(...v, med ?? 0) || 1, bw = w / v.length;
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="width:${w}px" aria-hidden="true">${v.map((x, i) => `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${(h - (h - 2) * x / hi).toFixed(1)}" width="${Math.max(1, bw - 1.5).toFixed(1)}" height="${((h - 2) * x / hi).toFixed(1)}" fill="${i === v.length - 1 ? 'var(--accent)' : 'var(--ink3)'}"/>`).join('')}${fin(med) ? `<line x1="0" x2="${w}" y1="${(h - (h - 2) * med / hi).toFixed(1)}" y2="${(h - (h - 2) * med / hi).toFixed(1)}" stroke="var(--ink)" stroke-dasharray="3 3" stroke-width=".8"/>` : ''}</svg>`;
+}
+const fmtDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const sizeOf = (n, ccy) => { const sym = { EUR: '€', USD: '$', GBP: '£', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', CHF: 'CHF ', JPY: '¥' }[ccy] ?? ''; return n >= 1e9 ? `${sym}${(n / 1e9).toFixed(1)}bn` : `${sym}${Math.round(n / 1e6)}m`; };
 const pairName = p => `${p.slice(0, 3)}/${p.slice(3)}`;
 const dpOf = p => (/JPY$/.test(p) ? 2 : 4);
@@ -212,7 +267,7 @@ const surprise = t => (!t || !fin(t.p) ? '' : t.p >= 0.3 ? 'as expected' : t.p >
 function skyline(rows) {
   const rs = (rows ?? []).filter(r => fin(r.x)).slice().sort((a, b) => a.x - b.x); if (!rs.length) return '';
   const W = 1000, H = 250, base = H / 2, n = rs.length, step = W / n, bw = Math.max(2, step * 0.62), cap = Math.max(3, Math.min(5, Math.ceil(Math.max(...rs.map(r => Math.abs(r.x)))))), k = (base - 14) / cap;
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Every market today, from the biggest fall to the biggest rise, each against its usual day"><defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Every market today, from the biggest fall to the biggest rise, each against its usual day"><defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#ffb000" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
   for (const lv of [1, 2, 3]) if (lv <= cap) for (const s of [-1, 1]) g += `<line x1="0" x2="${W}" y1="${base - s * lv * k}" y2="${base - s * lv * k}" stroke="var(--rule)" stroke-width=".6" stroke-dasharray="2 5"/>`;
   g += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="1"/><g class="bars">`;
   rs.forEach((r, i) => { const v = Math.max(-cap, Math.min(cap, r.x)), h = Math.max(1.5, Math.abs(v) * k), x = i * step + (step - bw) / 2, up = v >= 0; g += `<rect class="${up ? 'up' : 'dn'}" x="${x.toFixed(1)}" y="${(up ? base - h : base).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="var(--${up ? 'up' : 'dn'})" style="--d:${i * 14}ms" data-tip="${esc(`${r.name}: ${sgn(r.oc)}% today, ${Math.abs(r.x).toFixed(1)}× its usual day`)}"/>`; });
@@ -293,9 +348,15 @@ function buildPages(e) {
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
   if (e.scorecard?.length) plan.push(['score', 'The Scorecard', `${e.scorecard.length} prints graded against the prediction markets`]);
   if (md.length) plan.push(['markets', 'Every Market', `${md.length} markets, each against its own usual day`]);
+  const rb = e.ranges?.rows ?? [], recs = rb.filter(x => x.record === 'widest');
+  if (rb.length) plan.push(['ranges', 'The Range Book', recs.length ? `${recs.length} market${recs.length > 1 ? 's' : ''} had the widest day in 60` : `How wide the last full day was, market by market`]);
+  if (e.awards?.length) plan.push(['awards', 'The Desk Awards', `${e.awards.length} prizes, nobody asked to accept`]);
   const secs = (e.sections ?? []).filter(s => s.items?.length), groups = [];
   for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1]; if (g && g.len + len < 1500 && g.secs.length < 3) { g.secs.push(s); g.len += len; } else groups.push({ secs: [s], len }); }
   groups.forEach((g, i) => plan.push([`ch${i}`, g.secs.map(s => s.name).join(' · '), g.secs.map(s => s.items[0]?.title).filter(Boolean).join(', ')]));
+  const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
+  if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
+  if (pipe.length) plan.push(['pipe', 'The Plumbing', 'The money markets under everything']);
   const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : 'The Day Ahead';
   if (e.calendar?.length || e.odds?.length) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
@@ -308,8 +369,9 @@ function buildPages(e) {
   const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').slice(0, 6).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
   add('cover', 'Cover', `<div class="sheet"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${esc(partWord(e))} edition</span><span>Description, not advice</span></div><h1>The Helix Letter</h1><div class="ed">${esc(fmtDate(e.date))}</div></header>
     ${skyline(md)}
+    ${mood(md)}
     <div class="headline">${esc(headline)}</div>
-    <div class="coverrow"><ul class="lines">${coverLines}</ul><aside>${nod ? `<div class="nod"><div class="kick">Number of the day</div><b>${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%, ${esc(nod.v)} its usual day: the biggest move against its own norm of the ${md.length} markets we watch.</span></div>` : ''}${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
+    <div class="coverrow"><ul class="lines">${coverLines}</ul><aside>${nod ? `<div class="nod"><div class="kick">Number of the day</div><b>${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%, ${esc(nod.v)} its usual day: the biggest move against its own norm of the ${md.length} markets we watch.</span></div>` : ''}${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div>${boot(e, issueNo)}</div>`);
 
   // THE STORY
   if (e.story?.say || e.lead?.length) {
@@ -350,6 +412,22 @@ function buildPages(e) {
     add('markets', 'Every Market', h + fol('markets') + '</div>');
   }
 
+  // THE RANGE BOOK: the last full day's high-low range against the 60 days before it
+  if (rb.length) {
+    const wider = rb.filter(x => x.x >= 1).length, lows = rb.filter(x => x.record === 'narrowest');
+    let h = `<div class="sheet">${run(e, 'The Range Book')}<h2 class="ttl">How wide was the day?</h2><p class="dek">The last full trading day was ${esc(fmtDay(e.ranges.date))} (New York close). Each market's high-to-low range, set against its own previous 60 days. ${wider} of ${rb.length} were wider than their usual${recs.length ? `; ${recs.length} beat every one of the 60 days before` : ''}${lows.length ? `; ${lows.length} ${lows.length > 1 ? 'were' : 'was'} the narrowest in 60` : ''}.</p>`;
+    h += `<div class="how"><div class="kick">How to read this table</div>The bars are the last 20 days' ranges; the amber bar is the last full day and the dashed line is the 60-day median. "× median" is that day against the median. "Rank" says how many of the 60 earlier days it beat: 100 means it was wider than all of them, 0 narrower than all of them. "Run" counts the days in a row on the same side of the median.</div>`;
+    h += `<table class="dt"><thead><tr><th>Market</th><th>Last 20 days</th><th class="n">Range</th><th class="n">× median</th><th>Rank</th><th class="n">Run</th></tr></thead><tbody>${rb.map(x => `<tr><td>${esc(x.name)}${x.record ? ` <span class="code" style="margin:0 0 0 4px">${x.record === 'widest' ? '60-DAY HIGH' : '60-DAY LOW'}</span>` : ''}</td><td class="sp">${rangeBars(x.spark, x.median)}</td><td class="n">${x.range.toFixed(2)}%</td><td class="n">${x.x.toFixed(2)}</td><td><span class="bar0" style="width:${Math.max(2, x.rank * 0.6)}px"></span> <span class="small">${x.rank}</span></td><td class="n">${x.streak > 0 ? `<span class="u">${x.streak}↑</span>` : `<span class="d">${-x.streak}↓</span>`}</td></tr>`).join('')}</tbody></table><p class="small">Range = (high − low) ÷ the day's open, from daily bars that close at 17:00 New York. ↑ wider than the median, ↓ narrower.</p>`;
+    add('ranges', 'The Range Book', h + fol('ranges') + '</div>');
+  }
+
+  // THE DESK AWARDS: superlatives with silly names and plain rules (helixLetterCore.js awardsOf): facts, not views
+  if (e.awards?.length) {
+    let h = `<div class="sheet">${run(e, 'The Desk Awards')}<h2 class="ttl">The Desk Awards</h2><p class="dek">Silly names, strict rules. Every prize below is a measured fact from this edition's numbers; the rule under each says exactly how it was won. No market was consulted.</p>`;
+    h += `<div class="awards">${e.awards.map(a => `<div class="aw"><div class="kick">${esc(a.award)}</div><b>${esc(a.who)}</b><p>${esc(a.fact)}.</p><small>RULE: ${esc(a.rule)}</small></div>`).join('')}</div>`;
+    add('awards', 'The Desk Awards', h + fol('awards') + '</div>');
+  }
+
   // THE CHAPTERS: the programme's own chapters, written out
   groups.forEach((g, gi) => {
     let h = `<div class="sheet">${run(e, g.secs.map(s => s.name).join(' · '))}`;
@@ -360,6 +438,28 @@ function buildPages(e) {
     });
     add(`ch${gi}`, g.secs.map(s => s.name).join(' · '), h + fol(`ch${gi}`) + '</div>');
   });
+
+  // BONDS AND THE DOLLAR: G10 2y and 10y yields, the curve, the gap to the US; bond volatility (MOVE) and the dollar index
+  if (rt.length || st.length) {
+    const mx = Math.max(5, ...rt.map(x => Math.abs(x.c2 ?? 0)));
+    const dbar = v => { if (!fin(v)) return ''; const w = 46 * Math.abs(v) / mx; return `<svg viewBox="0 0 100 12" width="100" height="12" style="width:100px" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="12" stroke="var(--rule)"/><rect x="${v >= 0 ? 50 : 50 - w}" y="2" width="${Math.max(1, w)}" height="8" rx="1" fill="var(${v >= 0 ? '--up' : '--dn'})"/></svg>`; };
+    let h = `<div class="sheet">${run(e, 'Bonds and the Dollar')}<h2 class="ttl">Bonds and the dollar</h2><p class="dek">Two-year yields follow what traders expect from each central bank; ten-year yields add growth, inflation and supply. The gap to the US two-year is one of the things currency traders watch most.</p>`;
+    if (st.length) {
+      const what = { MOVE: 'MOVE: how much movement options price into US Treasuries over the next month. The bond market\'s fear gauge.', DXY: 'DXY: the dollar against six major currencies (mostly the euro).' };
+      h += `<div class="cards3">${st.map(x => `<div class="gauge"><h3>${esc(what[x.id] ?? x.id)}</h3><div class="big">${x.last.toFixed(2)}</div><div>${fin(x.chgPct) ? `<span class="${x.chgPct >= 0 ? 'u' : 'd'}">${sgn(x.chgPct)}%</span> on the day` : ''}${fin(x.rangeVsMedian) ? ` · its range ${x.rangeVsMedian.toFixed(1)}× its usual` : ''}</div>${spark(x.spark, { w: 260, h: 54 })}<p class="small">Last ${x.date ? esc(fmtDay(x.date)) : ''}; the line is the last few sessions, 15-minute steps.</p></div>`).join('')}</div>`;
+    }
+    if (rt.length) h += `<h3 style="margin-top:24px">Government yields</h3><table class="dt"><thead><tr><th>Ccy</th><th class="n">2y</th><th>2y, 20 days (bp)</th><th class="n">10y</th><th class="n">10y, 20d</th><th class="n">10y − 2y</th><th class="n">2y gap to US</th><th>Gap, 30 days</th></tr></thead><tbody>${rt.map(x => `<tr><td><b>${esc(x.ccy)}</b></td><td class="n">${x.y2.toFixed(2)}%</td><td style="white-space:nowrap">${dbar(x.c2).replace('<svg ', '<svg style="display:inline-block;vertical-align:middle;width:100px" ')} <span class="small">${fin(x.c2) ? sgn(x.c2, 0) : ''}</span></td><td class="n">${fin(x.y10) ? x.y10.toFixed(2) + '%' : '–'}</td><td class="n">${fin(x.c10) ? sgn(x.c10, 0) : '–'}</td><td class="n">${fin(x.curve) ? sgn(x.curve, 0) + 'bp' : '–'}</td><td class="n">${fin(x.gap2) ? sgn(x.gap2, 0) + 'bp' : x.ccy === 'USD' ? 'the base' : '–'}</td><td class="sp">${spark(x.spark, { w: 110, h: 22, zero: true, col: 'var(--ink2)' })}</td></tr>`).join('')}</tbody></table>`;
+    h += `<div class="how"><div class="kick">How to read this</div>A bp (basis point) is a hundredth of a percentage point. "10y − 2y" is the slope of the curve: negative means ten-year money pays less than two-year money (an inverted curve). "2y gap to US" is that country's two-year yield minus the US two-year: when it rises, holding that currency's short bonds pays relatively more than before. These are levels and changes, not a forecast.</div>`;
+    add('rates', 'Bonds and the Dollar', h + fol('rates') + '</div>');
+  }
+
+  // THE PLUMBING: the US money-market gauges (/api/funding-board)
+  if (pipe.length) {
+    const what = { sofr_p99_iorb: 'The dearest 1% of overnight dollar borrowing against Treasuries, minus the rate the Fed pays banks on reserves. It rises when some borrowers have to pay up for cash.', sofr_iorb: 'The typical overnight secured borrowing rate minus the rate the Fed pays on reserves. Above zero: cash costs more in the market than it earns parked at the Fed.', sofr_tgcr: 'Two measures of the same overnight market. A wider gap means its dearer corners are paying more.', rrp: 'Spare cash that money-market funds park at the Fed overnight. Near zero means that cushion is used up.', reserves: 'The banks\' own cash at the Fed: the system\'s main cushion.', tga: 'The US Treasury\'s cash at the Fed. When it rises, cash leaves the banks; when it falls, cash flows back in.', mmf_repo_fed: 'Money-market funds lending to the Fed through repo (monthly figure).' };
+    let h = `<div class="sheet">${run(e, 'The Plumbing')}<h2 class="ttl">The plumbing</h2><p class="dek">Under every market is the overnight market for dollars. Nobody notices the pipes until they rattle. Here is what each gauge read at its last print.</p>`;
+    h += `<div class="cards3">${pipe.map(x => `<div class="gauge"><h3>${esc(x.label)}</h3><div class="big">${x.unit === '$bn' ? '$' + x.value.toLocaleString('en-GB') + 'bn' : x.value + ' ' + esc(x.unit)}</div><div>${fin(x.chg) ? `<span class="${x.chg >= 0 ? 'u' : 'd'}">${x.unit === '$bn' ? (x.chg >= 0 ? '+' : '−') + '$' + Math.abs(x.chg).toFixed(1) + 'bn' : sgn(x.chg, x.unit === 'bp' ? 0 : 1) + (x.unit === 'bp' ? 'bp' : '')}</span> over ${x.over ?? '?'} ${x.id === 'mmf_repo_fed' ? 'month' : 'days'}` : ''}${fin(x.pct) ? ` · higher than ${x.pct}% of the last year` : ''}</div>${spark(x.spark, { w: 220, h: 40 })}<p class="small">${esc(what[x.id] ?? '')}${x.date ? ` Last print ${esc(fmtDay(x.date))}.` : ''}</p></div>`).join('')}</div>`;
+    add('pipe', 'The Plumbing', h + fol('pipe') + '</div>');
+  }
 
   // THE DIARY
   if (e.calendar?.length || e.odds?.length) {
@@ -392,6 +492,29 @@ function buildPages(e) {
   return P;
 }
 
+/** TERMINAL MOOD: a count, dressed up. Snoozing = under half a usual day; wide awake = over twice one. */
+function mood(md) {
+  const n = md.filter(m => fin(m.x)).length; if (n < 5) return '';
+  const zz = md.filter(m => Math.abs(m.x) < 0.5).length, up = md.filter(m => Math.abs(m.x) > 2).length;
+  const tag = up >= n / 4 ? 'CAFFEINATED' : zz >= n / 2 ? 'SNOOZING' : 'AWAKE';
+  return `<div class="mood">TERMINAL MOOD: <b>${tag}</b> · ${zz} of ${n} markets snoozing (under half a usual day) · ${up} wide awake (over twice one)</div>`;
+}
+/** The boot screen: what this edition loaded, as a console. */
+function boot(e, no) {
+  const L = [];
+  const dots = (t, w = 34) => t + ' ' + '.'.repeat(Math.max(2, w - t.length));
+  L.push(`<span class="amb">&gt; HELIX LETTER · ${esc(partWord(e).toUpperCase())} EDITION · NO. ${no}</span>`);
+  if (e.markets?.length) L.push(`&gt; ${dots(`loading ${e.markets.length} markets`)} OK`);
+  if (e.scorecard?.length) L.push(`&gt; ${dots(`grading ${e.scorecard.length} prints against the odds`)} OK`);
+  if (e.ranges?.rows?.length) L.push(`&gt; ${dots(`ranking ${e.ranges.rows.length} daily ranges`)} OK`);
+  if (e.rates?.rows?.length) L.push(`&gt; ${dots(`reading ${e.rates.rows.length} bond curves`)} OK`);
+  if (e.expiries?.list?.length) L.push(`&gt; ${dots('counting option expiries')} OK`);
+  if (e.awards?.length) L.push(`&gt; ${dots('polishing the trophies')} OK`);
+  L.push(`&gt; ${dots('desk calls')} <span class="amb">NONE FOUND</span> <span class="dim">(this is a paper, not a tip sheet)</span>`);
+  L.push(`&gt; ready. press → to turn the page<span class="amb">▌</span>`);
+  return `<div class="boot" aria-label="What this edition loaded">${L.map((l, i) => `<div style="--d:${300 + i * 260}ms">${l}</div>`).join('')}</div>`;
+}
+
 /** Up to four questions built from the edition's own numbers. */
 function quizOf(e) {
   const out = [], md = e.markets ?? [];
@@ -404,6 +527,8 @@ function quizOf(e) {
   if (sc) { const ans = surprise(sc.tail), opts = ['as expected', 'a mild surprise', 'a surprise']; out.push({ q: `By the prediction markets' own odds, ${sc.country} ${sc.event} at ${sc.actual} was ...`, opts, a: opts.indexOf(ans), why: `A print at least that far out had a ${Math.round(sc.tail.p * 100)}% chance: ${ans}.` }); }
   const b = e.board; if (b?.n && fin(b.dn)) ask(`Of the ${b.n} markets on the board, how many fell?`, String(b.dn), [b.dn + 7, Math.max(0, b.dn - 9), b.dn + 15].map(String), `${b.up ?? 0} up, ${b.dn} down, ${b.quiet ?? 0} little changed.`);
   const ex = e.expiries?.list ?? []; if (ex.length >= 2) { const big = ex.slice().sort((a, c) => c.n - a.n)[0]; ask(`Which pair has the biggest expiry near its price ${e.expiries.when === 'next' ? 'tomorrow' : 'today'}?`, pairName(big.pair), [...new Set(ex.map(x => pairName(x.pair)))].filter(p => p !== pairName(big.pair)).slice(0, 3), `${pairName(big.pair)}: ${sizeOf(big.n, big.pair.slice(0, 3))}${big.cap ? ' or more' : ''} at ${big.k.toFixed(dpOf(big.pair))}.`); }
+  const nap = (e.awards ?? []).find(a => a.id === 'nap');
+  if (nap && md.length >= 8 && out.length < 5) ask('Who won "Asleep at the Desk"?', nap.who, shuffle(md.slice(0, 6).map(m => m.name).filter(n => n !== nap.who)).slice(0, 3), `${nap.who}: ${nap.fact}.`);
   return out;
 }
 
@@ -413,6 +538,9 @@ function render(e) {
   $('book').innerHTML = P.map((p, i) => `<section class="page${p.key === 'cover' ? ' cover' : ''}" id="pg${i + 1}" aria-label="${esc(p.label)}">${p.html}</section>`).join('');
   $('tocList').innerHTML = P.map((p, i) => `<li data-go="${i + 1}"><span>${i + 1}</span>${esc(p.label)}${i && P.plan[i - 1]?.[2] ? `<em>${esc(P.plan[i - 1][2])}</em>` : ''}</li>`).join('');
   $('dots').innerHTML = P.map((p, i) => `<i data-go="${i + 1}" title="${esc(p.label)}"></i>`).join('');
+  const tm = (e.markets ?? []).filter(m => fin(m.oc));
+  $('rail').innerHTML = tm.map(m => `<span><b>${esc(m.name.toUpperCase())}</b><i class="${m.oc >= 0 ? 'u' : 'd'}" style="font-style:normal">${m.oc >= 0 ? '▲' : '▼'} ${sgn(m.oc)}%</i> ${fin(m.x) ? Math.abs(m.x).toFixed(1) + '×' : ''}</span>`).join('');
+  document.documentElement.style.setProperty('--tapeS', `${Math.max(40, tm.length * 4)}s`);
   $('barEd').textContent = `${partWord(e)} · ${new Date(`${e.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`;
   document.title = `The Helix Letter · ${partWord(e)} · ${fmtDate(e.date)}`;
   document.querySelectorAll('.q').forEach(qe => qe.addEventListener('click', ev => { const b = ev.target.closest('button[data-a]'); if (!b || qe.classList.contains('done')) return; const q = P.quiz[+qe.dataset.q]; qe.classList.add('done'); qe.querySelectorAll('button').forEach((x, j) => { if (j === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); }); }));
