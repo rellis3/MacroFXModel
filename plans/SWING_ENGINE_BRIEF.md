@@ -53,6 +53,7 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 | Thesis state + thesis exit (C.OG brief 2026-12-11) | built `core-swingbook-3`: thesis on every call, re-read nightly; exit is a SHADOW (test3 BIAS05 = this exit: no gain, metals worse) | n/a (watch-only) | same | same |
 | Noise-threshold stop | done `swing-noise-stop` 2026-12-11: no threshold, UNDERPOWERED; 2.5σ stays | n/a | same (n 139, very wide) | same; holding on after adverse moves paid on 2010-19 (wider-stop question open) |
 | Lifecycle states, ranking, terminal | built: `js/core/swingBook.js` + `swing-book.html` (all assets; midnight snapshot, forward book, 06/08/14:30/21 reviews, lifecycle new/confirmed/strengthening/weakening/faded/reversed, global ranking) | same | same | same |
+| Net of costs vs long hold + random side | done `swing-book-net-bench` 2026-12-11: 2023-26 +0.059σ net = its long hold; UNDERPOWERED (2010-19 beat long, CI > 0) | watch-only: −0.15σ net, below long hold | +0.13σ net, below long hold +0.33 | −0.18σ net; UNDERPOWERED |
 
 Owner, 2026-12-11 (on PR #1809): keep the thesis exit as a SHADOW (`RULES.thesisExit = 'shadow'`) until a new, properly
 powered test on fresh data shows it helps; metals especially. Order from here: run `swing-noise-stop` on the laptop,

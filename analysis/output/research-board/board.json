@@ -3751,6 +3751,49 @@
    "from": [
     "cog-s1"
    ]
+  },
+  {
+   "id": "swing-book-net-bench",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Does the swing book beat just holding the asset, after costs?",
+   "theory": "A bias engine has to beat a long hold and a coin-flip side after costs, not just be positive before them.",
+   "why": "Owner 2026-12-11: \"so this bias swing trades system is rubbish?\"",
+   "objective": "2023-26, per class: net mean CI > 0, beats long hold (CI > 0), random side p < 0.05.",
+   "steps": [
+    {
+     "t": "Pre-register (forge/SWING_BOOK_NET_BENCH_PREREG.md)",
+     "done": true
+    },
+    {
+     "t": "Replay both windows on the laptop",
+     "done": true
+    },
+    {
+     "t": "Score and bank",
+     "done": true
+    }
+   ],
+   "outcome": "UNDERPOWERED every class. 2023-26 net: FX +0.059 (same as long hold), metals +0.127 (below long hold +0.326), energy -0.178. 2010-19 FX beat long hold with CI above 0.",
+   "next": "Forward record only; FX edge of 0.05 sigma needs decades to prove. Optional: why FX MEDIUM/LOW (small votes disagreeing) earned more than HIGH, own prereg.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/swing-book-net-bench/RESULTS.md"
+    ],
+    [
+     "Swing Book",
+     "swing-book.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registered, run on the laptop, banked UNDERPOWERED."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {
