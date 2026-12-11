@@ -232,6 +232,15 @@ html.still .boot div{opacity:1}
   .cov .art svg{max-height:calc(100vh - 470px)}
 }
 @media (max-width:899px){.covgrid,.storygrid,.watchgrid,.ratesgrid,.diarygrid{grid-template-columns:1fr}.ranks{min-height:0}.chip{font-size:8.5px;padding:4px 1px}}
+.body,.body3,.body3 .item{display:flow-root}.body3 .pull{float:none;width:auto;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;padding:6px 0}.body3 .pull b{font-size:24px}.secname{margin:4px 0 8px;break-after:avoid}.body3{column-count:3;column-gap:30px;column-rule:1px solid var(--rule)}
+@media (max-width:1100px){.body3{column-count:2}}@media (max-width:760px){.body3{column-count:1}}
+.chpic{margin:6px 0 16px}.chpic svg{max-height:190px}
+.chainkey{display:flex;gap:26px;margin:8px 0 4px;font:13px var(--mono);color:var(--ink2)}.chainkey b{font:800 26px/1 var(--mono);margin-right:6px;color:var(--accent)}.chainkey b.d{color:var(--dn)}
+.page.on .pop{animation:pop .4s both;animation-delay:var(--d,0ms)}
+.page.on .growx{transform-box:fill-box;transform-origin:left center;animation:gx .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.clockstrip{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;background:var(--card);border:1px solid var(--rule);padding:10px 14px;margin:0 0 12px;font:13px var(--mono)}
+.pinrow{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:center;margin-top:12px}@media (max-width:760px){.pinrow{grid-template-columns:1fr}}
+.exp .card h3{margin-bottom:2px}
 /* still: the reader turned motion off, or asked the system for less */
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -371,10 +380,10 @@ function oddsChart(o) {
 }
 
 /** EXPIRIES: one ladder per pair, strikes on the price scale, bar length = size expiring, the dashed line = the price when the paper was written. */
-function expiryLadder(pair, L, lead) {
+function expiryLadder(pair, L, lead, tall = false) {
   const sp = L.spot, ks = (L.strikes ?? []).filter(s => fin(s.k) && fin(s.n) && fin(sp) && Math.abs(s.k / sp - 1) <= 0.012);
   if (!ks.length || !fin(sp)) return '';
-  const W = 340, H = 240, padL = 66, padR = 62, lo = sp * 0.988, hi = sp * 1.012, Y = v => 14 + (H - 28) * (1 - (v - lo) / (hi - lo)), maxN = Math.max(...ks.map(s => s.n)), dp = dpOf(pair), ccy = pair.slice(0, 3);
+  const W = tall ? 270 : 340, H = tall ? 320 : 240, padL = tall ? 58 : 66, padR = tall ? 58 : 62, lo = sp * 0.988, hi = sp * 1.012, Y = v => 14 + (H - 28) * (1 - (v - lo) / (hi - lo)), maxN = Math.max(...ks.map(s => s.n)), dp = dpOf(pair), ccy = pair.slice(0, 3);
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pairName(pair))} option expiries"><line x1="${padL}" y1="10" x2="${padL}" y2="${H - 10}" stroke="var(--rule)"/>`;
   g += `<line x1="${padL}" y1="${Y(sp)}" x2="${W - 4}" y2="${Y(sp)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W - 4}" y="${Y(sp) - 5}" text-anchor="end" style="font-weight:700">price ${sp.toFixed(dp)}</text>`;
   const labelled = [Y(sp)], room = y => labelled.every(v => Math.abs(v - y) >= 15);
@@ -408,13 +417,15 @@ function buildPages(e) {
   if (rb.length) plan.push(['ranges', 'The Range Book', recs.length ? `${recs.length} market${recs.length > 1 ? 's' : ''} had the widest day in 60` : `How wide the last full day was, market by market`]);
   if (e.awards?.length) plan.push(['awards', 'The Desk Awards', `${e.awards.length} prizes, nobody asked to accept`]);
   const secs = (e.sections ?? []).filter(s => s.items?.length), groups = [];
-  for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1]; if (g && g.len + len < 1300 && g.secs.length < 2) { g.secs.push(s); g.len += len; } else groups.push({ secs: [s], len }); }
+  const hasPic = s => (s.id === 'chain' && e.chain) || (s.id === 'markets' && md.length >= 4);      // a page with a picture holds less text
+  for (const s of secs) { const len = s.items.reduce((a, i) => a + (i.text?.length ?? 0), 0), g = groups[groups.length - 1], cap = g && (g.pic || hasPic(s)) ? 900 : 1500; if (g && g.len + len < cap && g.secs.length < 3) { g.secs.push(s); g.len += len; g.pic ||= hasPic(s); } else groups.push({ secs: [s], len, pic: hasPic(s) }); }
   groups.forEach((g, i) => plan.push([`ch${i}`, g.secs.map(s => s.name).join(' · '), g.secs.map(s => s.items[0]?.title).filter(Boolean).join(', ')]));
   const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
   if (pipe.length) plan.push(['pipe', 'The Plumbing', 'The money markets under everything']);
   const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : 'The Day Ahead';
-  if (e.calendar?.length || e.odds?.length) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
+  const smallDiary = (e.calendar?.length ?? 0) <= 4 && !(e.odds?.length) && ex?.list?.length;
+  if ((e.calendar?.length || e.odds?.length) && !smallDiary) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
   plan.push(['data', 'The Data Room', 'Every table in full, for the number-curious']);
   plan.push(['back', 'The Back Page', 'The open questions, the quiz and past issues']);
@@ -486,13 +497,14 @@ function buildPages(e) {
 
   // THE CHAPTERS: the programme's own chapters, written out
   groups.forEach((g, gi) => {
-    let h = `<div class="sheet">${run(e, g.secs.map(s => s.name).join(' · '))}`;
+    // one flow of three columns for the whole page (each chapter's name heads its part), and the page's picture across the top when one of its chapters has one
+    const s0 = g.secs[0], pic = g.secs.map(s => chapterPic(s, e)).find(Boolean) ?? '';
+    let h = `<div class="sheet">${run(e, g.secs.map(s => s.name).join(' · '))}<div class="kick">${esc(s0.name)}</div><h2 class="ttl">${esc(s0.items[0]?.title || s0.name)}</h2>${pic}<div class="body body3">`;
     g.secs.forEach((s, si) => {
-      h += `<div class="kick"${si ? ' style="margin-top:22px"' : ''}>${esc(s.name)}</div>`;
-      if (si === 0) h += `<h2 class="ttl">${esc(s.items[0]?.title || s.name)}</h2>`;
-      h += `<div class="body">${s.items.map((it, ii) => `<div class="item">${it.figure ? `<div class="pull"><b>${esc(it.figure.value)}</b><span>${esc(it.figure.label)}</span></div>` : ''}${(si || ii) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<p class="${si === 0 && ii === 0 ? 'drop' : ''}">${esc(it.text)}</p></div>`).join('')}</div>`;
+      if (si) h += `<div class="kick secname">${esc(s.name)}</div>`;
+      h += s.items.map((it, ii) => `<div class="item">${it.figure ? `<div class="pull"><b>${esc(it.figure.value)}</b><span>${esc(it.figure.label)}</span></div>` : ''}${(si || ii) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<p class="${si === 0 && ii === 0 ? 'drop' : ''}">${esc(it.text)}</p></div>`).join('');
     });
-    add(`ch${gi}`, g.secs.map(s => s.name).join(' · '), h + fol(`ch${gi}`) + '</div>');
+    add(`ch${gi}`, g.secs.map(s => s.name).join(' · '), h + '</div>' + fol(`ch${gi}`) + '</div>');
   });
 
   // BONDS AND THE DOLLAR: each curve as a dumbbell (2y to 10y) with its 20-day 2y change; MOVE and the dollar index beside
@@ -513,7 +525,7 @@ function buildPages(e) {
   }
 
   // THE DIARY: the main releases on the clock, and the prediction markets' odds beside them (the full calendar is in the Data Room)
-  if (e.calendar?.length || e.odds?.length) {
+  if ((e.calendar?.length || e.odds?.length) && !smallDiary) {
     const cal = e.calendar ?? [], key = cal.filter(c => c.impact === 'high'), show = (key.length >= 4 ? key : cal).slice(0, 12);
     let h = `<div class="sheet">${head(diaryName, 'On the clock', `${cal.length} release${cal.length === 1 ? '' : 's'}${key.length ? `, ${key.length} of them high impact` : ''}. ${cal.length > show.length ? 'The full list is in the Data Room.' : ''}`)}<div class="diarygrid grow">`;
     h += `<div>${show.length ? `<table><thead><tr><th>UK time</th><th>Where</th><th>Release</th><th class="n">Expected</th><th class="n">Previous</th></tr></thead><tbody>${show.map(c => `<tr><td>${esc(c.time)}</td><td>${esc(c.country)}</td><td>${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}</td><td class="n">${esc(c.forecast ?? '')}</td><td class="n">${esc(c.previous ?? '')}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
@@ -524,7 +536,9 @@ function buildPages(e) {
   // EXPIRIES
   if (ex?.list?.length) {
     let h = `<div class="sheet">${head(`${exWhen} Expiries`, 'Where the big strikes sit', esc(ex.say ?? ''))}`;
-    h += `<div class="cards4 exp grow">${Object.entries(ex.ladders ?? {}).map(([p, L]) => expiryLadder(p, L, ex.list.find(x => x.pair === p))).join('')}<div class="card"><div class="kick">The traders' story (untested by us)</div>${pinDiagram()}<p class="small">A big option near the price is said to hold it close to the strike until the 10:00 New York cut. Read the ladders as where the strikes are, not where the price goes.</p></div></div>`;
+    if (smallDiary && e.calendar?.length) h += `<div class="clockstrip"><span class="kick">${esc(diaryName)}</span>${e.calendar.map(c => `<span><b>${esc(c.time)}</b> ${esc(c.country)} ${c.impact === 'high' ? `<b>${esc(c.event)}</b>` : esc(c.event)}${c.forecast != null ? ` · expected ${esc(c.forecast)}` : ''}${c.previous != null ? ` · previous ${esc(c.previous)}` : ''}</span>`).join('')}</div>`;
+    h += `<div class="cards4 exp grow">${Object.entries(ex.ladders ?? {}).map(([p, L]) => expiryLadder(p, L, ex.list.find(x => x.pair === p), true)).join('')}</div>`;
+    h += `<div class="pinrow"><div>${pinDiagram()}</div><p class="small"><b style="color:var(--accent)">The traders' story, untested by us:</b> a big option near the price is said to hold it close to the strike until the 10:00 New York cut. Read the ladders as where the strikes are, not where the price goes.</p></div>`;
     h += `<p class="small">From trades reported to the US repository (DTCC); trades booked elsewhere are missing and big ones are capped ("+" = at least). Totals not yet checked against published lists.</p>`;
     add('expiries', `${exWhen} Expiries`, h + fol('expiries') + '</div>');
   }
@@ -552,6 +566,37 @@ function buildPages(e) {
   add('back', 'The Back Page', h + fol('back') + '</div>', false);
   P.quiz = qs; P.plan = plan; P.issueNo = issueNo;
   return P;
+}
+
+/** The picture for a chapter, from the data the edition carries: the markets chapter gets the day's biggest movers, the chain chapter its links. */
+function chapterPic(s, e) {
+  if (s.id === 'chain' && e.chain) return chainPic(e.chain);
+  if (s.id === 'markets' && (e.markets ?? []).length >= 4) return moversPic(e.markets.slice(0, 6));
+  return '';      // the volatility and rates chapters have their own pages (the Range Book, Bonds and the Dollar)
+}
+/** The biggest movers as bars on one axis (× a usual day); blue rose, orange fell. ranges: one-sided bars labelled by their own text. */
+function moversPic(rows, ranges = false) {
+  const W = 640, rowH = 26, padL = 150, padR = 120, H = rows.length * rowH + 8, mx = Math.max(1.5, ...rows.map(r => Math.abs(r.x ?? 0))), sc = (W - padL - padR) / mx;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ranges ? 'The widest last days' : 'The biggest movers today, against their usual day'}">`;
+  rows.forEach((r, i) => {
+    const y = 4 + i * rowH, w = Math.abs(r.x ?? 0) * sc, col = ranges ? 'var(--accent)' : (r.x ?? 0) >= 0 ? 'var(--up)' : 'var(--dn)';
+    g += `<text x="${padL - 10}" y="${y + 15}" text-anchor="end">${esc(r.name)}</text><rect x="${padL}" y="${y + 4}" width="${Math.max(2, w).toFixed(1)}" height="${rowH - 10}" rx="3" fill="${col}" style="--d:${i * 60}ms" class="growx"/>`;
+    g += `<text x="${padL + w + 8}" y="${y + 15}">${ranges ? esc(r.label) : `${fin(r.oc) ? sgn(r.oc) + '%' : ''} <tspan class="mu">${Math.abs(r.x).toFixed(1)}×</tspan>`}</text>`;
+  });
+  const pic = `${g}</svg>`;
+  return ranges ? pic : `<div class="card chpic"><div class="kick">The biggest movers against their usual day</div>${pic}</div>`;
+}
+/** The macro chain as links: amber rings hold, orange rings are broken open; the broken links named under it. */
+function chainPic(c) {
+  const n = Math.min(40, c.holding + c.broken), per = Math.min(20, n), rows = Math.ceil(n / per), W = per * 30 + 10, H = rows * 34 + 6;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.holding} links holding, ${c.broken} broken" style="max-width:${W * 1.6}px">`;
+  for (let i = 0; i < n; i++) {
+    const x = 8 + (i % per) * 30, y = 6 + Math.floor(i / per) * 34, br = i >= c.holding;
+    g += br ? `<path d="M${x + 4} ${y + 4} A10 10 0 0 0 ${x + 4} ${y + 22} M${x + 20} ${y + 4} A10 10 0 0 1 ${x + 20} ${y + 22}" fill="none" stroke="var(--dn)" stroke-width="3" stroke-linecap="round" class="pop" style="--d:${i * 30}ms"/>`
+      : `<rect x="${x}" y="${y + 3}" width="24" height="20" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" class="pop" style="--d:${i * 30}ms"/>`;
+  }
+  g += '</svg>';
+  return `<div class="card chpic"><div class="kick">The chain: the links between markets the desk checks</div>${g}<div class="chainkey"><span><b class="cnt" data-n="${c.holding}">${c.holding}</b> holding</span><span><b class="cnt d" data-n="${c.broken}">${c.broken}</b> broken</span></div>${c.links?.length ? `<p class="small">Broken today: ${c.links.map(esc).join(' · ')}</p>` : ''}<p class="small mu">A link holds when two markets that usually move together still do; it breaks when they part company.</p></div>`;
 }
 
 /** A market tile: the colour steps with the size of the day against usual (one hue per direction), the numbers in text. */
@@ -610,7 +655,6 @@ function boot(e, no) {
   if (e.rates?.rows?.length) L.push(`&gt; ${dots(`reading ${e.rates.rows.length} bond curves`)} OK`);
   if (e.expiries?.list?.length) L.push(`&gt; ${dots('counting option expiries')} OK`);
   if (e.awards?.length) L.push(`&gt; ${dots('polishing the trophies')} OK`);
-  L.push(`&gt; ${dots('desk calls')} <span class="amb">NONE FOUND</span> <span class="dim">(this is a paper, not a tip sheet)</span>`);
   L.push(`&gt; ready. press → to turn the page<span class="amb">▌</span>`);
   return `<div class="boot" aria-label="What this edition loaded">${L.map((l, i) => `<div style="--d:${300 + i * 260}ms">${l}</div>`).join('')}</div>`;
 }
@@ -651,9 +695,22 @@ function render(e) {
   document.querySelectorAll('[data-open]').forEach(t => t.addEventListener('click', () => open(t.dataset.open)));
   if (still) document.querySelectorAll('video[data-loop]').forEach(v => v.pause());
   const want = +(/^#p(\d+)$/.exec(location.hash)?.[1] ?? 1);
+  fitPages(); document.fonts?.ready?.then(fitPages);
   AT = 0; BUSY = false; go(Math.min(Math.max(1, want), P.length), true);
   if (INDEX.some(x => x.id === e.id)) $('pick').value = e.id;
 }
+
+/** SHRINK TO FIT (owner 2026-12-11: every page one screen): on a computer or tablet a page whose content runs past the screen is scaled down to fit, to 70% at the most
+ *  (below that it scrolls instead). Re-run when the window changes size. */
+const WIDE = matchMedia('(min-width: 900px) and (min-height: 620px)');
+function fitPages() {
+  document.querySelectorAll('.page.fit .sheet').forEach(sh => {
+    sh.style.zoom = ''; if (!WIDE.matches) return;
+    const pg = sh.parentElement;
+    for (let k = 0; k < 3; k++) { const over = pg.scrollHeight / pg.clientHeight; if (over <= 1.005) break; sh.style.zoom = String(Math.max(0.7, (+sh.style.zoom || 1) / over * 0.995)); if (+sh.style.zoom <= 0.7) break; }
+  });
+}
+let fitT = null; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitPages, 150); });
 
 /** The numbers marked .cnt count up from zero when their page comes into view (not with motion off). */
 function countUp(pg) {
@@ -672,7 +729,7 @@ function go(n, instant = false) {
   const done = () => { if (!BUSY && !instant && from && !still) return; pages.forEach(p => { p.classList.remove('top', 'out', 'in'); p.classList.toggle('on', p === to); }); BUSY = false; };
   to.scrollTop = 0;
   if (instant || !from || still) { AT = n; BUSY = false; pages.forEach(p => { p.classList.remove('top', 'out', 'in'); p.classList.toggle('on', p === to); }); }
-  else { BUSY = true; AT = n; const leaf = fwd ? from : to; to.classList.add('on'); leaf.classList.add('top', fwd ? 'out' : 'in'); leaf.addEventListener('animationend', done, { once: true }); setTimeout(done, 900); }
+  else { BUSY = true; AT = n; const leaf = fwd ? from : to; to.classList.add('on'); leaf.classList.add('top', fwd ? 'out' : 'in'); leaf.addEventListener('animationend', done, { once: true }); setTimeout(done, 720); }
   countUp(to);
   $('count').textContent = `${n} / ${N}`; $('prev').disabled = n <= 1; $('next').disabled = n >= N;
   document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === n - 1));

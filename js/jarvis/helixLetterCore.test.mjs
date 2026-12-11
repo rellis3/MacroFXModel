@@ -66,3 +66,12 @@ console.log('helixLetterCore: ok');
   assert.ok(!JSON.stringify(aw).match(/\b(buy|sell|long|short)\b/i), 'awards carry no trade words');
   console.log('helixLetterCore data pages: ok');
 }
+
+// the chain block (2026-12-11)
+{
+  const C3 = await import('./helixLetterCore.js');
+  const ed = C3.buildEdition({ inp: { chain: { holding: 20, broken: 2, brokenShort: ['Yields → dollar', 'Oil → CAD'] } }, items: [{ kind: 'bumper', seg: { id: 'x', name: 'X' } }, { kind: 'scene', text: 'A line.' }], part: 'morning', date: '2026-12-11' });
+  assert.deepEqual(ed.chain, { holding: 20, broken: 2, quiet: null, links: ['Yields → dollar', 'Oil → CAD'] });
+  assert.equal(C3.buildEdition({ inp: {}, items: [], part: 'morning', date: '2026-12-11' }).chain, null);
+  console.log('helixLetterCore chain: ok');
+}

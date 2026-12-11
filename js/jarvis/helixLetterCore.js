@@ -177,6 +177,9 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     expiries: (() => { const b = expiryBlock(extras.expiries); return b && (part === 'evening' ? b.date > date : b.date === date) ? { ...b, when: b.date === date ? 'today' : 'next', say: b.date === date ? b.say : String(b.say ?? '').replace(/^Option expiries today/, 'Option expiries tomorrow') } : null; })(),      // the evening's are the next day's: today's expired at 10:00 New York
     story: inp?.story?.thesis ? { headline: publicText(inp.story.thesis.headline ?? ''), say: publicText(inp.story.thesis.say ?? ''), against: publicText(inp.story.against ?? ''), question: publicText(inp.story.question ?? ''),
       stories: (inp.story.stories ?? []).slice(0, 3).map(x => ({ title: publicText(x?.title ?? ''), text: publicText(x?.say ?? ''), figure: x?.figure || null, figLabel: x?.figLabel || null })).filter(x => x.title && x.text) } : null,
+    // the macro chain as the programme drew it (2026-12-11: the printed chapter was one line where the video has a diagram): counts and the broken links' names
+    chain: inp?.chain && fin(inp.chain.holding) ? { holding: inp.chain.holding, broken: fin(inp.chain.broken) ? inp.chain.broken : 0, quiet: fin(inp.chain.quiet) ? inp.chain.quiet : null,
+      links: (inp.chain.brokenShort ?? []).map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12) } : null,
     rates: ratesBlock(extras.rates), stress: stressBlock(extras.stress), plumbing: plumbingBlock(extras.funding), ranges: rangesBlock(extras.terrain, label),
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
