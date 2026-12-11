@@ -88,6 +88,7 @@ const prevSecret = process.env.KV_WRITE_SECRET; delete process.env.KV_WRITE_SECR
 let res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'abcDEF12345', title: 'Morning', part: 'morning', seconds: 200 } });
 assert.equal(res.code, 200); assert.ok(res.body.sent && !res.body.duplicate);
 assert.equal(sent.length, 1); assert.equal(sent[0][0], 'helixBroadcast', 'its own sender (⚙ Alerts switch)');
+assert.match(sent[0][1], /The Helix Letter \(read it\): https:\/\/\S+\/letter\?id=\d{4}-\d{2}-\d{2}-morning/, 'the morning note carries the Letter link'); assert.match(res.body.letter, /\/letter\?id=/);
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'abcDEF12345', title: 'Morning', part: 'morning' } });
 assert.ok(res.body.duplicate && !res.body.sent); assert.equal(sent.length, 1, 'a retried notify sends nothing');
 res = await call('POST /api/helix/broadcast-published', { body: { videoId: 'nope', title: 'x', part: 'morning' } }); assert.equal(res.code, 400);

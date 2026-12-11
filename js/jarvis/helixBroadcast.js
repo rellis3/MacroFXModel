@@ -86,12 +86,15 @@ export async function mount(app, deps) {
       // body.resend asks again for a note already marked sent (owner-auth only)
       const id = v.item.id, fresh = !r.duplicate && !r.capped;
       const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && ownerToken(req.get('X-Auth-Token'))));
-      const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '')) : false;
+      // THE HELIX LETTER (owner 2026-12-11: "a link sent to Telegram ... helix videos and podcasts sent to"): the morning and evening notes carry the written edition's link on
+      // the friends' site (the edition is written at air time, before the upload, so it is there when this note goes)
+      const letter = v.item.part === 'morning' || v.item.part === 'evening' ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;
+      const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '') + (letter ? `\nThe Helix Letter (read it): ${letter}` : '')) : false;
       if (fresh || again) {
         if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);
         await update(s => { const it = s.items.find(x => x.id === id); if (!it || !!it.unsent === !sent) return { store: null }; if (sent) delete it.unsent; else it.unsent = true; return { store: s }; });
       }
-      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, resent: !!again, url: v.item.url, digest });
+      res.json({ ok: true, duplicate: r.duplicate, capped: r.capped, sent, resent: !!again, url: v.item.url, digest, letter });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
