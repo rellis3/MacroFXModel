@@ -3637,6 +3637,40 @@
     ]
    ],
    "verdict": "NULL"
+  },
+  {
+   "id": "vts-arrow-direction",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Does the live arrow say which way price goes? (system idea, stage 1)",
+   "theory": "Owner 2026-12-11: trade in the arrow's direction like Jordan's systems; flip on a 2nd touch whose arrow turns",
+   "why": "Cheap evidence check before any trade replay",
+   "objective": "Pre-registered: arrow hit rises with margin AND top fifth beats the best simple rule by >= 5 pp, 3/4 markets, else no stage 2",
+   "steps": [
+    "read-only on BE4 walk-forward rows",
+    "margin fifths vs always-rejected / always-through / line history",
+    "splits family/side/hour/touch",
+    "flip on 2nd touch"
+   ],
+   "outcome": "Book section 44. NULL 0/4: hit rises with margin only because big margin = breakout call; always-breakout on the same rows matches it (within 0.2 pp). Flip = coin toss. No stage 2.",
+   "next": "None; arrow stays as breakout-vs-rejection odds, not a trade direction",
+   "links": [
+    "scripts/vol-term-structure/be6_arrow_direction.py"
+   ],
+   "from": [
+    "vts-live-line-engine"
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Owner go."
+    ],
+    [
+     "2026-12-11",
+     "Ran; NULL 0/4; no stage 2."
+    ]
+   ],
+   "verdict": "NULL"
   }
  ],
  "cog_questions": {

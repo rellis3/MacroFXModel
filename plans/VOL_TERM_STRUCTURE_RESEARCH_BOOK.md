@@ -3168,3 +3168,31 @@ swings both ways (GOLD 2022 said 27.8 / happened 22.8, 2024 31.4 / 42.4, 2026 38
 34.4 / 44.6). A correction learned from earlier years points the wrong way about as often as the right way. The engine's
 early odds still beat the old control by 15-25% on 3 of 4; they are just not calibrated to 3 pp, and this layer cannot make
 them so. Live: early touches stay grey, "not scored". Not reopened without a new input that explains the year-to-year drift.
+
+## 44. BE6 stage 1: does the live arrow say which way price goes? (2026-12-11). NULL, 0 of 4; no stage 2
+
+Owner 2026-12-11: could a Jordan-style system trade in the arrow's direction, and flip on a 2nd touch whose arrow turns?
+Stage 1 is descriptive (no trades), READ-ONLY on the BE4 rows (live rule set, walk-forward which-way odds, 4 h outcome);
+writes only `engine/be6/` and `tables/be6_arrow_direction.json`. Script `be6_arrow_direction.py` (rules in header).
+Arrow = through if w0 >= w1 (as the live page); margin = |w0 - w1|. Benchmarks on the same rows: always-rejected,
+always-through, the line's own history (key x side, earlier years). Pass per market: hit rate rises with margin (top
+fifth - bottom fifth, CI > 0) AND top fifth beats the best simple rule by >= 5 pp (CI > 0); stage 2 only on >= 3/4.
+
+| 2021-2026 | rows | arrow hit, bottom -> top margin fifth | top fifth: best simple rule, arrow minus it | top fifth, decided touches, arrow right |
+|---|---|---|---|---|
+| GOLD | 20,356 | 19.9 -> 37.4% (+17.5 [14.6, 20.4]) | always through, -0.2 [-1.4, 1.1] | 63.7% |
+| EURUSD | 20,073 | 18.0 -> 40.8% (+22.8 [19.8, 26.1]) | always through, +0.1 [-0.4, 0.7] | 66.2% |
+| NQ | 19,169 | 17.6 -> 40.6% (+23.0 [19.9, 26.4]) | line history, -0.1 [-1.1, 1.0] | 62.2% |
+| GBPUSD | 20,558 | 18.0 -> 40.7% (+22.7 [19.6, 25.8]) | always through, +0.2 [-1.1, 1.4] | 66.6% |
+
+**What it says.** The arrow gets more right as its margin grows, but only because a big margin is the engine saying
+"breakout likely" (73-98% of top-fifth arrows are through), and "always call breakout" on those same rows does exactly as
+well. The arrow adds no direction information beyond line, side and time of day. Every split (line family, side, hour,
+1st-4th touch) gives arrow minus best simple rule between -5.5 and +1.5 pp; nothing clears noise. Neither is 35-65% of
+touches (over 70% before 09:00 and after 17:00). **Flip idea:** 2nd touches whose arrow points the other price direction
+(2,700-4,200 a market) go nowhere about 60% of the time; of the decided ones the new arrow is right 49-52% vs the old view
+48-51% (new minus old -0.5, +1.3 [0.2, 2.5], +0.3, -0.1 pp): a coin toss, so "exit and reverse" has nothing to follow.
+**Caution on the 62-67%:** through outcomes are frequent partly because the next line in the through direction is often the
+nearer one (§38 fault 5, target spacing); hit rate is not payoff. Audit: odds are walk-forward, line history walk-forward,
+direction convention as the live page (side > 0 + through = up), NaN rows dropped, control rules behave as expected. The
+NULL stands. The arrow stays on the page as what it is: odds of breakout vs rejection, not a trade direction.
