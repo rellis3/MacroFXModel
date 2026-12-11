@@ -206,6 +206,9 @@ export function validEdition(e) {
 }
 
 /** The index entry kept for the list of editions. */
+/** Edition order: the evening comes after the morning of the same day (a plain id sort puts 'evening' first; it did until 2026-12-11). */
+export const editionKey = id => String(id ?? '').replace(/-morning$/, '-0').replace(/-evening$/, '-1');
+export const newestFirst = (a, b) => (editionKey(a.id) < editionKey(b.id) ? 1 : -1);
 export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
   question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });
 

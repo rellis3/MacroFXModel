@@ -14,7 +14,7 @@
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 
-export const EDITOR_VERSION = 2;      // 2: the evening story (no desk story) is written too
+export const EDITOR_VERSION = 3;      // 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const words = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
