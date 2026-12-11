@@ -52,6 +52,14 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 | Intraday Clock B reviews | ideas only (laptop M1 study awaiting owner) | | | |
 | Thesis state + thesis exit (C.OG brief 2026-12-11) | built `core-swingbook-3`: thesis on every call, re-read nightly; exit is a SHADOW (test3 BIAS05 = this exit: no gain, metals worse) | n/a (watch-only) | same | same |
 | Noise-threshold stop | REGISTERED `swing-noise-stop` (needs laptop data); 2.5σ stays live | n/a | same | same |
+
+Owner, 2026-12-11 (on PR #1809): keep the thesis exit as a SHADOW (`RULES.thesisExit = 'shadow'`) until a new, properly
+powered test on fresh data shows it helps; metals especially. Order from here: run `swing-noise-stop` on the laptop,
+then decide per instrument on a measured stop (capped at 2.5σ), and only then any further exit or input changes.
+
+**Follow-up (input hygiene, not started):** the FX slow vote (`slow`, the swing-bias pair score, U, weight 0.25) includes
+carry, which tested NULL at 10-20 days (`macro-input-horizon-map-confirm` L-h10/L-h20). Decide whether to take carry out
+of that vote or test the composite. Kept out of PR #1809 on purpose (owner: separate piece of work).
 | Lifecycle states, ranking, terminal | built: `js/core/swingBook.js` + `swing-book.html` (all assets; midnight snapshot, forward book, 06/08/14:30/21 reviews, lifecycle new/confirmed/strengthening/weakening/faded/reversed, global ranking) | same | same | same |
 
 ## Owner, 2026-12-06 (later the same day)
