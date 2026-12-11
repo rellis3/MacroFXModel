@@ -85,6 +85,13 @@ export function editorPack(e, prev = null) {
     stress: (e.stress ?? []).map(x => ({ id: x.id, last: x.last, chg_pct: x.chgPct })),
     plumbing: (e.plumbing?.items ?? []).map(x => ({ gauge: x.label, value: x.value, unit: x.unit, change: x.chg, over_days: x.over, higher_than_pct_of_year: x.pct })),
     previous_question: prev?.question ? { asked: `${prev.date} ${prev.part}`, question: prev.question } : null,
+    // the professional pages (js/jarvis/helixLetterData.js): levels (the typical high/low are the tested forecast; the options levels are positioning, not turning points)
+    levels: (e.levels?.markets ?? []).map(m => ({ market: m.key, name: m.name, price: m.price, open: m.open, today_high: m.hi, today_low: m.lo, typical_high: m.reachUp, typical_low: m.reachDn,
+      yesterday_high: m.pdh, yesterday_low: m.pdl, gamma_flip: m.flip, call_wall: m.callWall, put_wall: m.putWall, where: m.where, vs_gamma_flip: m.flipSide })),
+    positioning: e.positioning ? { report: e.positioning.reportDate, rows: e.positioning.rows.slice(0, 8).map(x => ({ market: x.name, percentile_of_3y: x.pct, net_share_of_oi_pct: x.net, week_change_pp: x.week, extreme: x.extreme })) } : null,
+    options: (e.options?.rows ?? []).map(x => ({ market: x.name, implied_vol: x.iv, realised_vol_20d: x.rv, ratio: x.ratio, reads: x.label })),
+    charts: e.charts ? Object.values(e.charts.series).map(c => ({ key: c.key, name: c.name, last: c.last, low_of_window: c.min, high_of_window: c.max, rank_in_window_pct: c.rank, change_20_obs: c.chg20, from: c.points[0]?.[0] })) : [],
+    last_watch: Array.isArray(e.graded) && e.graded.length ? e.graded.map(g => ({ market: g.name, level: g.price, needed: g.side, now: g.now, condition_met_now: g.met })) : null,
   };
 }
 
@@ -110,20 +117,22 @@ OUTPUT: JSON only, no prose around it, exactly this shape:
 {
  "headline": "the front-page headline, at most 12 words",
  "dek": "two or three sentences under the headline, at most 55 words",
- "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture" } ],   // exactly 3, ranked by importance
+ "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture", "level": { "market": "a market key from levels", "price": a price from the data, "side": "above" or "below" } or null } ],   // exactly 3, ranked by importance; give "level" whenever the watch line is a price in one of the levels markets (the next issue checks it)
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
  "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] } or null when there is no story,   // cards: one per story.stories item, same order, rewritten for a non-trader
  "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
+ "chart": { "key": "one key from charts", "title": "at most 10 words", "caption": "at most 40 words: what the line shows and why it matters today" },   // the Chart of the Day: the series that best supports today's main point
  "signoff": "one short dry closing line, no numbers"
-}`;
+}
+When last_watch is given, mention in followUp or a Three Things item how last issue's levels fared (condition met or not), plainly. The levels map's options levels (gamma flip, walls) describe where options sit; never call them support or resistance.`;
 
 /** The prompt: the pack, and the shape reminder. */
 export function editorPrompt(pack) {
   return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\nReturn the JSON object only.`;
 }
 
-const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25 };
+const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25, caption: 48 };
 const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.length <= n ? w.join(' ') : w.slice(0, n).join(' ').replace(/[,;:]$/, '') + '…'; };
 
 /**
@@ -135,7 +144,14 @@ export function applyEditor(out, pack) {
   const f = {};
   const head = g(out?.headline, BUDGET.headline, 'headline'); if (head) f.headline = head.replace(/[.]$/, '');
   const dek = g(out?.dek, BUDGET.dek, 'dek'); if (dek) f.dek = dek;
-  const three = (Array.isArray(out?.three) ? out.three : []).slice(0, 3).map((x, i) => ({ title: g(x?.title, BUDGET.title, `three${i}.title`), text: g(x?.text, BUDGET.three, `three${i}.text`), watch: g(x?.watch, BUDGET.watch, `three${i}.watch`) })).filter(x => x.title && x.text);
+  // each item's watch level: a levels market, a price from the edition, a side (the next issue grades them in code)
+  const mk = new Set((pack.levels ?? []).map(m => m.market));
+  const levelOf = (l, i) => {
+    if (!l) return null;
+    if (mk.has(l.market) && (l.side === 'above' || l.side === 'below') && fin(+l.price) && numberOk(String(+l.price), allowed)) return { market: l.market, price: +l.price, side: l.side };
+    dropped.push({ s: clip(JSON.stringify(l), 160), why: 'watch level not in the levels map or the data', where: `three${i}.level` }); return null;
+  };
+  const three = (Array.isArray(out?.three) ? out.three : []).slice(0, 3).map((x, i) => ({ title: g(x?.title, BUDGET.title, `three${i}.title`), text: g(x?.text, BUDGET.three, `three${i}.text`), watch: g(x?.watch, BUDGET.watch, `three${i}.watch`), level: levelOf(x?.level, i) })).filter(x => x.title && x.text);
   if (three.length) f.three = three;
   if (out?.followUp && pack.previous_question) { const a = g(out.followUp.answer, BUDGET.follow, 'followUp'); if (a) f.followUp = { question: clip(pack.previous_question.question, 220), asked: pack.previous_question.asked, answer: a }; }
   if (out?.word?.term) { const t = g(out.word.text, BUDGET.word, 'word'); if (t) f.word = { term: clip(out.word.term, 40), text: t }; }
@@ -147,6 +163,7 @@ export function applyEditor(out, pack) {
   const ids = new Set((pack.chapters ?? []).map(c => c.id));
   const ch = (Array.isArray(out?.chapters) ? out.chapters : []).filter(c => ids.has(c?.id)).map(c => ({ id: c.id, title: g(c.title, BUDGET.title, `ch:${c.id}.title`), text: g(c.text, BUDGET.chapter, `ch:${c.id}`) })).filter(c => c.text);
   if (ch.length) f.chapters = Object.fromEntries(ch.map(c => [c.id, { title: c.title || null, text: c.text }]));
+  if (out?.chart && (pack.charts ?? []).some(c => c.key === out.chart.key)) { const cap = g(out.chart.caption, BUDGET.caption, 'chart.caption'); f.chart = { key: out.chart.key, title: g(out.chart.title, BUDGET.title, 'chart.title') || null, caption: cap || null }; }
   const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
   return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
 }

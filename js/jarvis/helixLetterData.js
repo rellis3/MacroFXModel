@@ -1,0 +1,147 @@
+// js/jarvis/helixLetterData.js: the Helix Letter's professional pages (owner 2026-12-11: "anything else which will add professional level analysis ... do it then").
+// Every block reads a core dataset (CLAUDE.md: one true analysis) and DESCRIBES; nothing here says which way anything goes.
+//   levelsBlock     THE LEVELS MAP (MacNeil Curry's page): six headline markets against the levels that matter today: the open, the day so far, yesterday's
+//                   high/low/close (core session-refs), the forecast's typical reach from the open (core vol-forecast; the calibrated range lines, the only TESTED
+//                   part), and where the options sit (core oi: gamma flip, call and put walls; in our tests these did NOT act as turning points, so the page
+//                   labels them as positioning, never as support or resistance), plus the biggest FX expiry near the price.
+//   positioningBlock  THE POSITIONING PAGE (Crown's positioning section): speculators' net futures positions as a percentile of three years (core cot).
+//   optionsBlock    CHEAP OR DEAR: each market's at-the-money implied volatility (core oi) against what it has actually moved: realised volatility from its last
+//                   20 daily ranges (Parkinson; the Range Book's New York-close days). A ratio, not a forecast.
+//   chartsBlock     THE CHART OF THE DAY: a short list of macro series (core macro-series points) the Editor picks from; a pure-code default when it does not.
+//   gradeWatch      the last issue's "what would change the picture" levels checked against this issue's prices (pure code).
+// Pure; tested in js/jarvis/helixLetterData.test.mjs.
+
+const fin = Number.isFinite;
+const r = (v, d = 2) => (fin(v) ? Math.round(v * 10 ** d) / 10 ** d : null);
+
+/** The six markets of the Levels Map: our key, its options-store key, and the price decimals. */
+export const LEVEL_MARKETS = [
+  { key: 'NQ', oi: 'NAS100_USD', name: 'Nasdaq 100', dp: 0 }, { key: 'SPX500', oi: 'SPX500_USD', name: 'S&P 500', dp: 0 },
+  { key: 'GOLD', oi: 'XAU/USD', name: 'Gold', dp: 1 }, { key: 'EURUSD', oi: 'EUR/USD', name: 'Euro-dollar', dp: 5 },
+  { key: 'GBPUSD', oi: 'GBP/USD', name: 'Sterling-dollar', dp: 5 }, { key: 'USDJPY', oi: 'USD/JPY', name: 'Dollar-yen', dp: 3 },
+];
+const dataOf = j => j?.data ?? j ?? null;
+
+/**
+ * THE LEVELS MAP. rows = the broadcast's board rows ({ key, oc, oh, ol } in % of the session open), vf / oi / sr = the core envelopes (vol-forecast, oi,
+ * session-refs), expiries = the edition's expiry block. Each market: { key, name, dp, open, price, hi, lo, reachUp, reachDn, reachUp75, reachDn75, pdh, pdl, pdc,
+ * flip, callWall, putWall, expiry {k, n}, oiAsOf, levels: [{ id, label, price, kind }] } where kind = 'tested' | 'ref' | 'options'.
+ */
+export function levelsBlock(rows, vf, oi, sr, expiries = null) {
+  const V = dataOf(vf)?.instruments ?? {}, O = dataOf(oi)?.markets ?? {}, S = dataOf(sr)?.instruments ?? {}, R = Object.fromEntries((rows ?? []).filter(x => x?.key).map(x => [x.key, x]));
+  const out = [];
+  for (const m of LEVEL_MARKETS) {
+    const s = S[m.key], v = V[m.key], o = O[m.oi], row = R[m.key];
+    const open = fin(s?.dayOpen) ? s.dayOpen : null; if (!open) continue;
+    const at = pct => (fin(pct) ? r(open * (1 + pct / 100), m.dp + 1) : null);
+    const price = row && fin(row.oc) ? at(row.oc) : null;
+    const L = {
+      key: m.key, name: m.name, dp: m.dp, date: s.date ?? null, open: r(open, m.dp + 1), price,
+      hi: row && fin(row.oh) ? at(Math.max(row.oh, row.oc ?? 0, 0)) : null, lo: row && fin(row.ol) ? at(-Math.max(row.ol, -(row.oc ?? 0), 0)) : null,
+      reachUp: fin(v?.oh_median) ? at(v.oh_median) : null, reachDn: fin(v?.ol_median) ? at(-v.ol_median) : null,
+      reachUp75: fin(v?.oh_75) ? at(v.oh_75) : null, reachDn75: fin(v?.ol_75) ? at(-v.ol_75) : null, usualRange: fin(v?.hl_median) ? r(v.hl_median, 2) : null,
+      pdh: fin(s.prior?.pdh) ? s.prior.pdh : null, pdl: fin(s.prior?.pdl) ? s.prior.pdl : null, pdc: fin(s.prior?.pdc) ? s.prior.pdc : null,
+      flip: o && !o.dataWarning && fin(o.gammaFlip) ? r(o.gammaFlip, m.dp + 1) : null, callWall: o && !o.dataWarning && fin(o.callWall) ? r(o.callWall, m.dp + 1) : null,
+      putWall: o && !o.dataWarning && fin(o.putWall) ? r(o.putWall, m.dp + 1) : null, oiAsOf: o?.oiAsOf ?? null, expiry: null,
+    };
+    const ex = (expiries?.list ?? []).filter(x => x.pair === m.key).sort((a, b) => b.n - a.n)[0]; if (ex) L.expiry = { k: ex.k, n: ex.n, cap: !!ex.cap };
+    L.levels = [
+      ['reachUp', 'Typical high', 'tested'], ['reachDn', 'Typical low', 'tested'], ['reachUp75', 'Big-day high (1 in 4)', 'tested'], ['reachDn75', 'Big-day low (1 in 4)', 'tested'],
+      ['pdh', "Yesterday's high", 'ref'], ['pdl', "Yesterday's low", 'ref'], ['pdc', "Yesterday's close", 'ref'], ['open', "Today's open", 'ref'],
+      ['flip', 'Gamma flip', 'options'], ['callWall', 'Call wall', 'options'], ['putWall', 'Put wall', 'options'],
+    ].filter(([k]) => fin(L[k])).map(([id, label, kind]) => ({ id, label, price: L[id], kind }));
+    if (L.expiry) L.levels.push({ id: 'expiry', label: 'Biggest expiry', price: L.expiry.k, kind: 'options' });
+    // where the price sits: inside or outside the typical day, and against the gamma flip (the side dealers' hedging tends to amplify, a description)
+    if (fin(price)) {
+      L.where = fin(L.reachUp) && price > L.reachUp ? 'above its typical high' : fin(L.reachDn) && price < L.reachDn ? 'below its typical low' : 'inside its typical day';
+      L.flipSide = fin(L.flip) ? (price >= L.flip ? 'above' : 'below') : null;
+    }
+    out.push(L);
+  }
+  return out.length ? { date: out[0].date, markets: out, oiAsOf: out.find(x => x.oiAsOf)?.oiAsOf ?? null } : null;
+}
+
+/** The COT keys in reading order with plain names (currencies are long-the-currency against the dollar; USD is the dollar index future). */
+const COT_NAMES = { USD: 'US dollar', EUR: 'Euro', GBP: 'Sterling', JPY: 'Yen', CHF: 'Swiss franc', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', MXN: 'Mexican peso',
+  GOLD: 'Gold', NQ: 'Nasdaq 100', ES: 'S&P 500', YM: 'Dow', RTY: 'Russell 2000' };
+
+/** THE POSITIONING PAGE from core cot: [{ key, name, pct (0-100 of 156 weeks), net (share of open interest, %), week (pp change), side, extreme }], most extreme first. */
+export function positioningBlock(cot) {
+  const d = dataOf(cot); if (!d?.markets) return null;
+  const rows = Object.values(d.markets).filter(m => m && fin(m.pct) && COT_NAMES[m.key]).map(m => ({
+    key: m.key, name: COT_NAMES[m.key], pct: Math.round(m.pct), net: r(m.netPctOI, 1), week: r(m.week?.pp, 1), trader: m.trader ?? null,
+    side: m.netPctOI > 0 ? 'long' : m.netPctOI < 0 ? 'short' : 'flat', extreme: m.pct >= 90 ? 'crowded long' : m.pct <= 10 ? 'crowded short' : null,
+  })).sort((a, b) => Math.abs(b.pct - 50) - Math.abs(a.pct - 50));
+  return rows.length ? { reportDate: d.reportDate ?? null, release: d.release ?? null, weeks: d.percentile?.reports ?? 156, rows } : null;
+}
+
+/** Our market key for an options-store key (the Range Book's keys). */
+const OI_TO_KEY = { 'EUR/USD': 'EURUSD', 'GBP/USD': 'GBPUSD', 'USD/JPY': 'USDJPY', 'AUD/USD': 'AUDUSD', 'USD/CAD': 'USDCAD', 'USD/CHF': 'USDCHF', 'XAU/USD': 'GOLD',
+  NAS100_USD: 'NQ', SPX500_USD: 'SPX500', US30_USD: 'US30', US2000_USD: 'US2000', BCO_USD: 'BRENT', WTICO_USD: 'WTI', 'XAG/USD': 'SILVER', 'XCU/USD': 'COPPER',
+  NATGAS_USD: 'NATGAS', CORN_USD: 'CORN', SOYBN_USD: 'SOYBEAN', WHEAT_USD: 'WHEAT', 'XPD/USD': 'PALLADIUM', 'XPT/USD': 'PLATINUM' };
+
+/** Realised volatility (annual %) from daily high-low ranges in % (Parkinson): sqrt(mean(ln(1 + range)^2) / (4 ln 2)) x sqrt(252). At least 10 days. */
+export function parkinson(ranges) {
+  const xs = (ranges ?? []).filter(v => fin(v) && v > 0); if (xs.length < 10) return null;
+  const m = xs.reduce((a, v) => a + Math.log(1 + v / 100) ** 2, 0) / xs.length;
+  return Math.sqrt(m / (4 * Math.log(2))) * Math.sqrt(252) * 100;
+}
+
+/**
+ * CHEAP OR DEAR from core oi and the Range Book: [{ key, name, iv, rv, ratio, rr, term, dte, label }]; ratio = implied / realised. label: 'dear' (ratio >= 1.25),
+ * 'cheap' (<= 0.8), else 'fair'. label = names, ranges = the edition's rangesBlock.
+ */
+export function optionsBlock(oi, ranges, label = k => k) {
+  const O = dataOf(oi)?.markets ?? {}, R = Object.fromEntries((ranges?.rows ?? []).map(x => [x.key, x]));
+  const rows = [];
+  for (const [ok, o] of Object.entries(O)) {
+    const key = OI_TO_KEY[ok]; if (!key || !o || o.dataWarning || !fin(o.atmIV) || o.atmIV <= 0) continue;
+    const rv = parkinson(R[key]?.spark); if (!fin(rv) || rv <= 0) continue;
+    const ratio = o.atmIV / rv;
+    rows.push({ key, name: label(key), iv: r(o.atmIV, 1), rv: r(rv, 1), ratio: r(ratio, 2), rr: fin(o.riskReversal) ? r(o.riskReversal, 2) : null, term: o.termShape ?? null, dte: fin(o.dte) ? o.dte : null,
+      label: ratio >= 1.25 ? 'dear' : ratio <= 0.8 ? 'cheap' : 'fair' });
+  }
+  rows.sort((a, b) => b.ratio - a.ratio);
+  return rows.length ? { asOf: Object.values(O).find(o => o?.oiAsOf)?.oiAsOf ?? null, rows } : null;
+}
+
+/** The Chart of the Day's candidates: core macro-series keys, their plain names and units. */
+export const CHART_SERIES = {
+  hy: { name: 'US high-yield credit spread', unit: '%', what: 'the extra yield riskier US companies pay over the government' },
+  ig: { name: 'US investment-grade credit spread', unit: '%', what: 'the extra yield safer US companies pay over the government' },
+  us2y: { name: 'US 2-year Treasury yield', unit: '%', what: 'follows what traders expect from the Fed' },
+  us10y: { name: 'US 10-year Treasury yield', unit: '%', what: 'the benchmark long-term borrowing cost' },
+  tips: { name: 'US 10-year real yield', unit: '%', what: 'the 10-year yield after expected inflation' },
+  bei: { name: 'US 10-year breakeven inflation', unit: '%', what: 'the inflation rate the bond market is pricing' },
+  tp10: { name: 'US 10-year term premium', unit: '%', what: 'the extra pay for lending for ten years rather than rolling short loans' },
+  vix: { name: 'VIX', unit: '', what: "the stock market's priced swings over the next month" },
+  dxy: { name: 'Broad dollar index', unit: '', what: 'the dollar against the currencies of US trading partners' },
+  sofr: { name: 'SOFR', unit: '%', what: 'the overnight rate banks pay to borrow against Treasuries' },
+};
+
+/** chartsBlock(j): { series: { key: { key, name, unit, what, points: [[date, value]], last, min, max, rank (0-100 within the window), chg20 } }, pick } from /api/core/macro-series/points. */
+export function chartsBlock(j) {
+  const S = j?.series ?? {}, out = {};
+  for (const [key, meta] of Object.entries(CHART_SERIES)) {
+    const s = S[key]; const pts = (s?.points ?? []).filter(p => Array.isArray(p) && fin(p[1])).slice(-90); if (pts.length < 20) continue;
+    const vals = pts.map(p => p[1]), last = vals.at(-1), min = Math.min(...vals), max = Math.max(...vals);
+    out[key] = { key, ...meta, points: pts.map(p => [p[0], r(p[1], 3)]), last: r(last, 3), lastDate: pts.at(-1)[0], min: r(min, 3), max: r(max, 3),
+      rank: Math.round(100 * vals.slice(0, -1).filter(v => v < last).length / Math.max(1, vals.length - 1)), chg20: vals.length > 20 ? r(last - vals.at(-21), 3) : null };
+  }
+  const keys = Object.keys(out); if (!keys.length) return null;
+  // the pure-code default: the series furthest toward the edge of its own window (the Editor may pick another)
+  const pick = keys.slice().sort((a, b) => Math.abs(out[b].rank - 50) - Math.abs(out[a].rank - 50))[0];
+  return { series: out, pick };
+}
+
+/**
+ * The last issue's watch levels graded against this issue: prevThree = the previous edit's three ([{ level: { market, price, side } }]), levels = this edition's
+ * levelsBlock. Each: { market, name, price, side, now, met (true = the condition holds now), title }.
+ */
+export function gradeWatch(prevThree, levels) {
+  const M = Object.fromEntries((levels?.markets ?? []).map(m => [m.key, m]));
+  return (prevThree ?? []).map(t => t?.level).filter(l => l && M[l.market] && fin(l.price) && (l.side === 'above' || l.side === 'below')).map(l => {
+    const m = M[l.market], now = m.price; if (!fin(now)) return null;
+    return { market: l.market, name: m.name, price: l.price, side: l.side, now, dp: m.dp, met: l.side === 'above' ? now > l.price : now < l.price };
+  }).filter(Boolean);
+}

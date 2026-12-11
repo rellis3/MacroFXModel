@@ -80,4 +80,16 @@ const p2 = editorPack(e2, null);
 assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }, { title: 'b', text: 'Quiet.' }] } }, p2).fields.story.cards.length, 2);
 assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }] } }, p2).fields.story.cards.length, 0, 'a short set is not used');
 assert.deepEqual(editorPack({ ...e, board: { up: 5, dn: 8, quiet: 37, n: 50 } }).board, { markets: 50, up: 5, down: 8, barely_moving: 37, over_twice_a_usual_day: 1 }, 'the programme\'s own count');
+// watch levels and the chart: only a levels market and a number from the data; the chart only from the list
+const e3 = { ...e, levels: { markets: [{ key: 'EURUSD', name: 'Euro-dollar', price: 1.0777, flip: 1.0827 }] }, charts: { series: { hy: { key: 'hy', name: 'HY', last: 3.65, min: 3, max: 3.65, rank: 100, chg20: 0.35, points: [['2026-10-01', 3]] } }, pick: 'hy' } };
+const p3 = editorPack(e3, null);
+const r3 = applyEditor({ headline: 'H', three: [
+  { title: 'A', text: 'Gold rose 2.6%.', watch: 'Back above 1.0827.', level: { market: 'EURUSD', price: 1.0827, side: 'above' } },
+  { title: 'B', text: 'Gold rose 2.6%.', watch: 'x', level: { market: 'EURUSD', price: 1.2, side: 'above' } },
+  { title: 'C', text: 'Gold rose 2.6%.', watch: 'x', level: { market: 'GOLD', price: 2.6, side: 'above' } }],
+  chart: { key: 'hy', title: 'Credit', caption: 'The spread is at 3.65%, the top of its window.' } }, p3);
+assert.deepEqual(r3.fields.three.map(t => t.level), [{ market: 'EURUSD', price: 1.0827, side: 'above' }, null, null]);
+assert.equal(r3.dropped.filter(d => d.why.startsWith('watch level')).length, 2);
+assert.equal(r3.fields.chart.key, 'hy');
+assert.equal(applyEditor({ headline: 'H', three: out.three, chart: { key: 'nope', caption: 'x' } }, p3).fields.chart, undefined);
 console.log('helixEditorCore: ok');

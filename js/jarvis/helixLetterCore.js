@@ -6,6 +6,7 @@
 // PUBLIC-SAFE (memory: no long/short in published media; Helix public-safe only): the desk's private segments are never in the published plan, the desk's per-market
 // calls (row.call / row.ev) are never copied, and any sentence carrying a trade word is dropped by the guard below. Description and education, not advice.
 import { printClean } from './helixEditorCore.js';
+import { levelsBlock, positioningBlock, optionsBlock, chartsBlock } from './helixLetterData.js';
 
 export const LETTER_VERSION = 1;
 export const MAX_BYTES = 400_000;
@@ -185,6 +186,11 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
     note: 'Description and education, not advice. Built from the same data and words as the Helix programme of the same time.',
   };
   e.awards = awardsOf(e.markets, e.ranges, e.rates);
+  // the professional pages (2026-12-11, js/jarvis/helixLetterData.js): each from a core dataset, each optional
+  try { e.levels = levelsBlock(inp?.rows, extras.vf, extras.oi, extras.sr, e.expiries); } catch { e.levels = null; }
+  try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
+  try { e.options = optionsBlock(extras.oi, e.ranges, label); } catch { e.options = null; }
+  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
   return e;
 }
 

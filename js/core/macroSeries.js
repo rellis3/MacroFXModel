@@ -57,6 +57,12 @@ export async function readAll(kv) {
   return { series: out, errors };
 }
 
+/** The held observations of one series (the Helix Letter's Chart of the Day, 2026-12-11): { key, id, cadence, points: [[date, value]] }, values copied unchanged. */
+export function pointsOf(key, pts) {
+  const s = SERIES[key], xs = (Array.isArray(pts) ? pts : []).filter(p => p && typeof p.date === 'string' && fin(p.value));
+  return { key, id: s.id, cadence: s.cadence, n: xs.length, points: xs.map(p => [p.date, p.value]) };
+}
+
 export function seriesOf(key, pts) {
   const s = SERIES[key], xs = (Array.isArray(pts) ? pts : []).filter(p => p && typeof p.date === 'string' && fin(p.value));
   const last = xs.at(-1) ?? null, prev = xs.at(-2) ?? null;

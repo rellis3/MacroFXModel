@@ -23162,6 +23162,15 @@ async function _coreMacroSeriesStore() {
   _coreMsCache = { at: Date.now(), env }; return env;
 }
 app.get('/api/core/macro-series', _coreStoreRoute(_coreMacroSeriesStore));
+// the held observations of named series (?keys=hy,us2y; at most 16), values unchanged: the Helix Letter's Chart of the Day reads its history here
+app.get('/api/core/macro-series/points', async (req, res) => {
+  try {
+    const MS = await import('./js/core/macroSeries.js');
+    const keys = String(req.query.keys ?? '').split(',').map(k => k.trim()).filter(k => MS.SERIES[k]).slice(0, 16);
+    const out = {}; for (const k of keys) { try { out[k] = MS.pointsOf(k, await MS.readSeries(kv, k)); } catch (e) { out[k] = { key: k, error: e.message }; } }
+    res.set('Cache-Control', 'public, max-age=300'); res.json({ ok: true, dataset: 'macro-series', series: out });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
 async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));

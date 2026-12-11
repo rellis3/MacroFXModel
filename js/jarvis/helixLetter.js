@@ -21,6 +21,7 @@ import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, merg
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats } from './helixEditorCore.js';
+import { gradeWatch } from './helixLetterData.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
 const NOINDEX = 'noindex, nofollow, noarchive';
@@ -42,13 +43,17 @@ export async function mount(app, deps) {
     if (calls.day !== today()) { calls.day = today(); calls.n = 0; }
     if (calls.n >= EDITOR_DAY_CAP) return { ok: false, error: `the editor's budget for today (${EDITOR_DAY_CAP} calls) is used` };
     calls.n++; running.add(e.id);
-    const t0 = Date.now(), pack = editorPack(e, prevEntry);
+    // the last issue's watch levels, graded in code against this issue's Levels Map (the Editor is told, and the page prints the result)
+    let graded = [];
+    try { const pe = prevEntry?.id ? await r2.getJSON(editKey(prevEntry.id)).catch(() => null) : null; graded = gradeWatch(pe?.fields?.three, e.levels).map(g => ({ ...g, from: prevEntry.id })); } catch { graded = []; }
+    const t0 = Date.now(), pack = editorPack({ ...e, graded }, prevEntry);
     let rec;
     try {
       const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
       const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
       if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
       const r = applyEditor(out, pack);
+      if (graded.length) r.fields.graded = graded;
       rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out };
     } catch (err) { rec = { v: 1, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
     finally { running.delete(e.id); }

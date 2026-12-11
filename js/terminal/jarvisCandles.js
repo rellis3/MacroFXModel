@@ -42,7 +42,7 @@ export function candleRows(vol = {}, bias = {}, desk = {}) {
     const oc = num(v.oc), oh = num(v.oh), ol = num(v.ol), noise = num(v.forecast?.oc_median);
     if (oc == null || oh == null || ol == null || !(noise > 0)) continue;
     const b = bias?.[k], ev = b ? (R.dirOf(b.dir) ?? 0) : null, c = desk?.[k] ?? null, call = c ? c.dir : null, ratio = oc / noise;
-    out.push({ key: k, oc, noise, body: clip(ratio), hi: clip(Math.max(oh, oc, 0) / noise), lo: clip(Math.min(-ol, oc, 0) / noise), ratio, tone: Math.abs(ratio) < 0.5 ? 'quiet' : ratio > 0 ? 'up' : 'dn',
+    out.push({ key: k, oc, oh, ol, noise, body: clip(ratio), hi: clip(Math.max(oh, oc, 0) / noise), lo: clip(Math.min(-ol, oc, 0) / noise), ratio, tone: Math.abs(ratio) < 0.5 ? 'quiet' : ratio > 0 ? 'up' : 'dn',
       call, haveCall: c != null && call != null, rating: c?.rating ?? null, size: c?.size ?? null, conviction: c?.conviction ?? null, callSrc: c?.source ?? null, since: c?.since ?? null, was: c?.was ?? null, why: c?.why ?? '',
       ev, evStrength: num(b?.strength) ?? 0, evRel: R.relation(c ? call : null, ev), hl: num(v.hl), range: num(v.forecast?.hl_median), range75: num(v.forecast?.hl_75) });
   }
