@@ -241,6 +241,8 @@ html.still .boot div{opacity:1}
 .clockstrip{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;background:var(--card);border:1px solid var(--rule);padding:10px 14px;margin:0 0 12px;font:13px var(--mono)}
 .pinrow{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:center;margin-top:12px}@media (max-width:760px){.pinrow{grid-template-columns:1fr}}
 .exp .card h3{margin-bottom:2px}
+.disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
+.disc{margin-top:24px;border:1px solid var(--rule);background:var(--card);padding:14px 18px;font:13px/1.55 var(--serif);color:var(--ink2)}.disc>b{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}.disc ol{margin:8px 0;padding-left:20px}.disc li{margin:0 0 6px}.disc li b{color:var(--ink)}.disc p{margin:6px 0 0;font-size:12px}
 /* still: the reader turned motion off, or asked the system for less */
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -308,7 +310,8 @@ const JOKES = ['ERR 418 · I AM A TEAPOT · no buy or sell calls are brewed here
   'LOADING CRYSTAL BALL... FAILED. Falling back to data.', 'THE DESK’S COFFEE INTAKE TODAY: classified', 'ERR 503 · OPINIONS TEMPORARILY UNAVAILABLE · permanently, actually',
   'FUN FACT: a basis point is a hundredth of a percent, and still somehow everyone argues about it', 'SYNTAX ERROR: "to the moon" is not a valid price', 'REMINDER: the market does not read this paper. Probably.',
   'ERR 429 · TOO MANY CHARTS · just kidding, there is no such thing', 'STATUS: all pipes rattling within normal parameters', 'THE QUIZ IS GRADED ON A CURVE. The yield curve.'];
-const folio = n => `<div class="folio">— ${n} —</div>`;
+// THE DISCLAIMER (owner 2026-12-11 "ok" to the middle level): one line on every page, the full five points on the back page
+const folio = n => `<div class="folio">— ${n} —</div><div class="disc1">Education, not financial advice. Not FCA-regulated. Capital at risk.</div>`;
 /** A sparkline: the values as one line, the last point marked; no axis (the numbers sit beside it). zero: draw the 0 line when the values cross it. */
 function spark(vals, { w = 120, h = 30, zero = false, col = 'var(--accent)' } = {}) {
   const v = (vals ?? []).filter(fin); if (v.length < 2) return '';
@@ -561,7 +564,13 @@ function buildPages(e) {
   h += `<div class="grid2"><div><h3>The open questions</h3><p class="small">Each edition ends on a question the data has not answered yet. It stays here until the data does.</p>${ledger.length ? `<ol class="ledger">${ledger.map(l => `<li><b>${esc(l.q)}</b><br><span class="small">${esc(fmtDate(l.date))}, ${esc(l.part)}${l.now ? ' · asked in this edition' : ''}</span></li>`).join('')}</ol>` : '<p class="small">None open.</p>'}</div>`;
   h += `<div><h3>The quiz</h3><p class="small">${qs.length} questions; every answer is in this issue.</p>${qs.map((q, i) => `<div class="q" data-q="${i}"><b>${i + 1}. ${esc(q.q)}</b><div class="opts">${q.opts.map((o, j) => `<button type="button" data-a="${j}">${esc(o)}</button>`).join('')}</div><div class="ans">${esc(q.why)}</div></div>`).join('')}</div></div>`;
   if (INDEX.length) h += `<h3 style="margin-top:24px">Past issues</h3><div class="issues">${INDEX.slice(0, 12).map(x => `<div class="issue${x.id === e.id ? ' cur' : ''}" data-open="${esc(x.id)}"><span>${esc(x.date)} · ${esc(x.part)}</span><b>${esc((x.headline || '').slice(0, 70))}</b>${x.top ? `<p>${esc(x.top.name)} ${sgn(x.top.oc)}%</p>` : ''}</div>`).join('')}</div>`;
-  h += `<div class="note" style="margin-top:24px">${esc(e.note ?? '')} The Helix Letter is shared with a small group of friends. It describes markets and teaches how to read them; it never says what to buy or sell.</div>`;
+  h += `<div class="disc"><b>Please read</b><ol>
+    <li><b>Not advice.</b> Education and market description only. Nothing here is financial advice or a recommendation to buy, sell or hold anything, and it does not take anyone's circumstances into account.</li>
+    <li><b>Risk.</b> Trading and investing carry a risk of loss, including all the money put in; leveraged products can lose money quickly. Past moves, historical figures and tested patterns do not predict future results.</li>
+    <li><b>Not regulated.</b> The Helix Letter and its authors are not authorised or regulated by the Financial Conduct Authority or any other financial regulator. For decisions about your money, speak to an authorised adviser.</li>
+    <li><b>Data and accuracy.</b> Each issue is built automatically from third-party data, which can be delayed, incomplete or wrong. No guarantee of accuracy or completeness is given, and nothing should be relied on without checking it.</li>
+    <li><b>Sources.</b> Prediction-market odds from Kalshi; option expiries from public DTCC swap-data reports; government yields from FRED, the ECB and the Bank of England; money-market figures from the New York Fed, the US Treasury and the OFR; market prices from broker and exchange feeds. The figures belong to their sources.</li>
+  </ol><p>${esc(e.note ?? '')} Shared with a small group of friends.</p></div>`;
   h += `<div class="joke">${esc(JOKES[(issueNo - 1) % JOKES.length])}</div>`;
   add('back', 'The Back Page', h + fol('back') + '</div>', false);
   P.quiz = qs; P.plan = plan; P.issueNo = issueNo;
