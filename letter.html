@@ -544,8 +544,9 @@ function render(e) {
   $('barEd').textContent = `${partWord(e)} · ${new Date(`${e.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`;
   document.title = `The Helix Letter · ${partWord(e)} · ${fmtDate(e.date)}`;
   document.querySelectorAll('.q').forEach(qe => qe.addEventListener('click', ev => { const b = ev.target.closest('button[data-a]'); if (!b || qe.classList.contains('done')) return; const q = P.quiz[+qe.dataset.q]; qe.classList.add('done'); qe.querySelectorAll('button').forEach((x, j) => { if (j === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); }); }));
-  // the video: a picture until pressed (no YouTube code loads before then)
-  document.querySelectorAll('.yt[data-yt]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.yt; if (!YT.test(id)) return; b.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="The programme" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }, { once: true }));
+  // the video: a picture until pressed (no YouTube code loads before then). The frame sends YouTube this site's origin (only the origin): the page's no-referrer rule made
+  // YouTube refuse the embed with Error 153 (owner 2026-12-11)
+  document.querySelectorAll('.yt[data-yt]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.yt; if (!YT.test(id)) return; b.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="The programme" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }, { once: true }));
   document.querySelectorAll('[data-open]').forEach(t => t.addEventListener('click', () => open(t.dataset.open)));
   if (still) document.querySelectorAll('video[data-loop]').forEach(v => v.pause());
   const want = +(/^#p(\d+)$/.exec(location.hash)?.[1] ?? 1);
