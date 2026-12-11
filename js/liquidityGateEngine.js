@@ -22,6 +22,7 @@ const clip = (v, lo = -1, hi = 1) => Math.max(lo, Math.min(hi, v));
 const round2 = v => (v == null ? null : +v.toFixed(2));
 
 // FRED history point [{date,value}] (any order) -> sorted ascending, cleaned.
+import { netLiquidityBn } from './netLiquidity.js';
 export function toSeries(points) {
   return (points ?? [])
     .filter(p => p && p.value != null && Number.isFinite(p.value))
@@ -77,7 +78,9 @@ export function mergeFedLiquidity(walclSeries, tgaSeries, rrpSeries) {
   const tgaAt = attach(walclSeries, tgaSeries);
   const rrpAt = attach(walclSeries, rrpSeries);
   return walclSeries
-    .map((p, i) => (tgaAt[i] == null || rrpAt[i] == null) ? null : { date: p.date, value: round2(p.value - tgaAt[i] - rrpAt[i]) })
+    // Raw FRED units differ: WALCL and WTREGEN are $ millions, RRPONTSYD is $ billions (js/netLiquidity.js).
+    // Until 2026-12-11 this subtracted RRP in $bn from $mn, so RRP counted at 1/1000 of its weight. Output: $bn.
+    .map((p, i) => (tgaAt[i] == null || rrpAt[i] == null) ? null : { date: p.date, value: round2(netLiquidityBn(p.value, tgaAt[i], rrpAt[i])) })
     .filter(Boolean);
 }
 
