@@ -14,7 +14,7 @@
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 
-export const EDITOR_VERSION = 1;
+export const EDITOR_VERSION = 2;      // 2: the evening story (no desk story) is written too
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const words = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
@@ -120,7 +120,7 @@ OUTPUT: JSON only, no prose around it, exactly this shape:
  "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture", "level": { "market": "a market key from levels", "price": a price from the data, "side": "above" or "below" } or null } ],   // exactly 3, ranked by importance; give "level" whenever the watch line is a price in one of the levels markets (the next issue checks it)
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
- "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] } or null when there is no story,   // cards: one per story.stories item, same order, rewritten for a non-trader
+ "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story; when story is null (the evening), the day's thread told from the movers, chain, chapters and calendar", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] },   // always written. cards: one per story.stories item, same order, rewritten for a non-trader; [] when story is null
  "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
  "chart": { "key": "one key from charts", "title": "at most 10 words", "caption": "at most 40 words: what the line shows and why it matters today" },   // the Chart of the Day: the series that best supports today's main point
  "signoff": "one short dry closing line, no numbers"
@@ -155,9 +155,9 @@ export function applyEditor(out, pack) {
   if (three.length) f.three = three;
   if (out?.followUp && pack.previous_question) { const a = g(out.followUp.answer, BUDGET.follow, 'followUp'); if (a) f.followUp = { question: clip(pack.previous_question.question, 220), asked: pack.previous_question.asked, answer: a }; }
   if (out?.word?.term) { const t = g(out.word.text, BUDGET.word, 'word'); if (t) f.word = { term: clip(out.word.term, 40), text: t }; }
-  if (out?.story && pack.story) {
+  if (out?.story) {      // with no desk story (the evening) the Editor tells the day's thread from the rest of the pack, no cards
     const t = g(out.story.text, BUDGET.story, 'story');
-    const n = pack.story.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
+    const n = pack.story?.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
     if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
   }
   const ids = new Set((pack.chapters ?? []).map(c => c.id));

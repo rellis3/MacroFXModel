@@ -493,7 +493,8 @@ function buildPages(e) {
   const plan = [];
   const ed3 = e.edited && e.editor?.three?.length ? e.editor : null;
   if (ed3) plan.push(['three', 'The Three Things', 'What mattered, in order, and what would change the picture']);
-  if (e.story?.say || e.lead?.length) plan.push(['story', 'The Story', e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
+  const storyOn = !!(e.story?.say || e.story?.stories?.length || (e.lead ?? []).join(' ').split(/\s+/).length >= 40);      // a one-line lead alone (the evening, no Editor story) is not a page
+  if (storyOn) plan.push(['story', 'The Story', e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
   const cod = (() => { const S = e.charts?.series ?? {}, k = (e.edited && e.editor?.chart?.key && S[e.editor.chart.key]) ? e.editor.chart.key : e.charts?.pick; return k && S[k] ? S[k] : null; })();
   if (cod) plan.push(['cod', 'Chart of the Day', cod.name]);
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
@@ -544,7 +545,7 @@ function buildPages(e) {
   }
 
   // THE STORY
-  if (e.story?.say || e.lead?.length) {
+  if (storyOn) {
     const s0 = e.story;
     let h = `<div class="sheet">${head('The Story', s0?.title || s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
     if (s0?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(s0.against)}</div>`;

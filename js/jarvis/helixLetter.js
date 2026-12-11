@@ -20,7 +20,7 @@ import { validEdition, indexEntry, videoFor } from './helixLetterCore.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
-import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats } from './helixEditorCore.js';
+import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
@@ -61,12 +61,12 @@ export async function mount(app, deps) {
     eds.delete(e.id);
     return rec;
   }
-  // CATCH-UP: shortly after start-up, the newest edition gets its edit if it has none (a deploy or a failed call between the POST and the editor). One call at most.
+  // CATCH-UP: shortly after start-up, the newest edition gets its edit if it has none (or one from an older brief) (a deploy or a failed call between the POST and the editor). One call at most.
   setTimeout(async () => {
     try {
       if (!r2On() || (await readMode()) === 'off') return;
       const idx = await r2.getJSON(INDEX_KEY).catch(() => null), top = (idx?.editions ?? [])[0]; if (!top) return;
-      const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok) return;
+      const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) return;      // an older brief's edit is written again once
       const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) return;
       const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
       console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);

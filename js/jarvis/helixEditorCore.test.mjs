@@ -92,4 +92,8 @@ assert.deepEqual(r3.fields.three.map(t => t.level), [{ market: 'EURUSD', price: 
 assert.equal(r3.dropped.filter(d => d.why.startsWith('watch level')).length, 2);
 assert.equal(r3.fields.chart.key, 'hy');
 assert.equal(applyEditor({ headline: 'H', three: out.three, chart: { key: 'nope', caption: 'x' } }, p3).fields.chart, undefined);
+// the evening: no desk story, the Editor's story is still kept, with no cards
+const pe = editorPack({ ...e, story: null });
+const se = applyEditor({ headline: 'H', three: out.three, story: { title: 'The day', text: 'Gold rose 2.6%.', cards: [{ title: 'x', text: 'y' }] } }, pe).fields.story;
+assert.equal(se.text, 'Gold rose 2.6%.'); assert.deepEqual(se.cards, []);
 console.log('helixEditorCore: ok');
