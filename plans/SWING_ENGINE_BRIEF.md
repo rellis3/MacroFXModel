@@ -50,6 +50,8 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 | Europe/UK indices from midnight | n/a | blocked: no DAX/FTSE futures history here (laptop NT8) | | |
 | CHF, NZD | not tested (no 2y history) | | | |
 | Intraday Clock B reviews | ideas only (laptop M1 study awaiting owner) | | | |
+| Thesis state + thesis exit (C.OG brief 2026-12-11) | built `core-swingbook-3`: thesis on every call, re-read nightly; exit is a SHADOW (test3 BIAS05 = this exit: no gain, metals worse) | n/a (watch-only) | same | same |
+| Noise-threshold stop | REGISTERED `swing-noise-stop` (needs laptop data); 2.5σ stays live | n/a | same | same |
 | Lifecycle states, ranking, terminal | built: `js/core/swingBook.js` + `swing-book.html` (all assets; midnight snapshot, forward book, 06/08/14:30/21 reviews, lifecycle new/confirmed/strengthening/weakening/faded/reversed, global ranking) | same | same | same |
 
 ## Owner, 2026-12-06 (later the same day)
