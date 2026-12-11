@@ -12530,7 +12530,10 @@ app.get('/api/news-outcome/backfill', async (_req, res) => {
 app.get('/api/events', async (_req, res) => {
   try {
     const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-    if (!r.ok) return res.json({ ok: false, reason: r.error || 'calendar feed unavailable', events: [] });
+    // A refused feed still hands back the week's saved rows: serve them in the usual shape (a plain list) and say so in headers, rather than
+    // dropping them for {ok:false, events:[]}, which blanked the desk run, Helix and the Calendar tab while ForexFactory 429'd (validation 2026-12-11).
+    if (!r.ok && !r.events?.length) return res.json({ ok: false, reason: r.error || 'calendar feed unavailable', events: [] });
+    if (!r.ok) res.set({ 'X-Calendar-Stale': '1', 'X-Calendar-Reason': String(r.error || 'calendar feed unavailable').replace(/[^\x20-\x7e]/g, ' ').slice(0, 300) });
     // ForexFactory lists only the current week: from Thursday nothing ahead showed anywhere (the Calendar tab, the Overview's next release, the
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
