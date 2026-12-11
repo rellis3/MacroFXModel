@@ -86,3 +86,14 @@ still shown).
 - **UNDERPOWERED:** nothing changes; the gold forward tally keeps running.
 
 ## Amendments
+
+### A1 — 2026-12-11 — PRE-RESULTS
+**Power (§5), from the detector run without outcomes.** No outcome had been computed.
+- Build check 20 of 20. 1,548 sessions built (no build errors); 1,515 with touches. Real touches 4,655; placebo 17,041.
+  GEX flip present on 798 of 1,548 profiles (gold: 374 of 877).
+- H1 Asia: 407 real touches (minimum 300, met). H2 GEX flip: 531 (minimum 150, met). Both are scored.
+- MDE at 80% power, two-sided 5%, date-clustered (same approximation as gold A1): about 9pp at n 407, about 8pp at n 531.
+  So power to detect a true effect the size of the gold leads (+7.2pp, +8.2pp) is only about 50-65%, and a true 5pp effect
+  would usually come out UNDERPOWERED, not VALIDATED. Said now so an UNDERPOWERED verdict is not read as a near-miss.
+- Family A context counts: DTE 1,446 / 1,493 / 1,716; London 1,813, New York 2,435; touch 1,997 / 1,261 / 1,397;
+  PIN 1,837, BREAKOUT 2,818; call wall 1,947, put wall 1,946, gamma peak 1,280.
