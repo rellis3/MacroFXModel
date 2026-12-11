@@ -95,3 +95,6 @@ markets with fewer than 20 contracts within 5% of price are skipped and counted)
 family**, judged with the same H1/H2 rules but never pooled with the primary indices: most FX hedging is over the
 counter and absent from this book, and the CME gamma-range effect tested weak on FX (`gex-fx-crossmatch`, +0.04,
 n.s.). The primary verdict (NQ, SPX500, US2000) is unchanged. No outcome had been computed.
+
+### A-close — 2026-12-11 — POST-HOC (no outcome computed)
+Abandoned. Cboe answered the server with 403 from about 2026-11-19, so the record stopped at about 22 of the 250 sessions needed. The `hedgingForward` job was switched off on 2026-12-10 (owner yes). Nothing was scored; both ledger ids are banked UNDERPOWERED so the attempt is remembered. A retest on the CME book is a new prereg.

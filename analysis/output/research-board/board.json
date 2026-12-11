@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -3081,7 +3081,7 @@
     }
    ],
    "outcome": "UNDERPOWERED x2: 0/15 main effects and 0/308 patterns pass (mirror on placebo lines 0/294). DTE, London/NY session, regime, call/put walls NULL. Leads: Asia touches +7.2pp [+1.5,+12.5], GEX flip +8.2pp [-0.1,+16.2], both halves, fail BH.",
-   "next": "Forward prereg for the two leads (Asia session, GEX flip) on the IBKR intraday capture (gold/NQ/ES); no DTE or time-of-day tags on the levels.",
+   "next": "Euro replication of the Asia and GEX-flip leads (oi-wall-touch-eur) first; a gold forward tally on live captures only if the euro does not null them.",
    "links": [
     [
      "Results",
@@ -3096,6 +3096,55 @@
     [
      "2026-12-10",
      "Registered and scored: UNDERPOWERED x2. DTE, London/NY, regime, call/put walls NULL; leads Asia +7.2pp, GEX flip +8.2pp (both halves, fail BH). GEX flip x 3rd touch held 59.7% vs placebo 58.2%."
+    ],
+    [
+     "2026-12-11",
+     "Euro replication of the two leads registered (oi-wall-touch-eur); the gold forward tally waits on that result."
+    ]
+   ]
+  },
+  {
+   "id": "oi-wall-touch-eur",
+   "programme": "OI levels",
+   "column": "running",
+   "verdict": null,
+   "title": "Do the gold Asia and GEX-flip leads replicate on euro options?",
+   "theory": "If gold OI lines really hold more in Asia and at the GEX flip, the same should show on another market's OI lines, built and scored the same way.",
+   "why": "Owner 2026-12-11: go on the euro retest. Gold leads were picked after seeing results, so they need data that played no part in choosing them; waiting on new gold days would take about 3 years.",
+   "objective": "Asia touches (H1) and GEX-flip touches (H2) each hold at least 5pp more than placebo lines, 95% CI above 0, both halves positive, BH over 2; mirror on placebo lines passes none.",
+   "steps": [
+    {
+     "t": "Pre-registered (2026-12-11)",
+     "done": true
+    },
+    {
+     "t": "Euro profiles built from 00:00 London (Databento EUU 2020-09 to 2026-09)",
+     "done": false
+    },
+    {
+     "t": "Counts and power (A1)",
+     "done": false
+    },
+    {
+     "t": "Scored",
+     "done": false
+    }
+   ],
+   "outcome": "",
+   "next": "Build, count, score.",
+   "from": [
+    "oi-wall-touch-patterns"
+   ],
+   "links": [
+    [
+     "Prereg",
+     "forge/OI_WALL_TOUCH_EUR_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Registered; euro data staged (1,520 OI days, M1 to 2026-12-03)."
     ]
    ]
   },
@@ -3127,7 +3176,7 @@
     }
    ],
    "outcome": "",
-   "next": "Write the prereg when 20 days are in; first look only, then a forward judgement.",
+   "next": "~9 Jan 2027: prereg two questions on the capture: (1) on expiry days, does price pin to the biggest weekly strikes in the last hours vs a mirror level; (2) the heavy-morning-strike reaction.",
    "links": [
     [
      "Capture",
@@ -3138,6 +3187,10 @@
     [
      "2026-12-10",
      "Idea added; Cboe log found blocked (403) since 2026-11-20."
+    ],
+    [
+     "2026-12-11",
+     "Capture now holds open interest, volume and gamma per strike for six markets (GC, NQ, ES, RTY, SI, 6E), weeklies included. First question for the January run: expiry-day pinning to big weekly strikes (the case the monthly-only history could never test)."
     ]
    ]
   },

@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-10.
+Generated 2026-12-11.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **736** |
+| claims tested (validated + null + underpowered) | **738** |
 | validated | 201 |
 | null | 289 |
-| underpowered | 246 |
+| underpowered | 248 |
 | context (base rates, descriptions: not counted as tests) | 98 |
 | pre-registrations with no banked verdict (below) | 96 |
 
-**What the count says (Lesson 02 §05).** If none of the 736 claims were real, tests at the usual 5% size would still pass
-about **36.8** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 738 claims were real, tests at the usual 5% size would still pass
+about **36.9** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
 **roughly 37 of the 201 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -861,6 +861,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-10 | oi-wall-building-forward | positioning | null | forge/OI_WALL_BUILDING_FORWARD_PREREG.md |
 | 2026-12-10 | oi-wall-touch-patterns-a | positioning | underpowered | forge/OI_WALL_TOUCH_PATTERNS_PREREG.md |
 | 2026-12-10 | oi-wall-touch-patterns-b | positioning | underpowered | forge/OI_WALL_TOUCH_PATTERNS_PREREG.md |
+| 2026-12-11 | hedging-state-forward-breaks | positioning | underpowered | forge/HEDGING_STATE_FORWARD_PREREG.md |
+| 2026-12-11 | hedging-state-forward-range | positioning | underpowered | forge/HEDGING_STATE_FORWARD_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -910,7 +912,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/FUTURES_VOL_PREREG.md`: Futures volatility forecast — does intraday futures data beat the incumbent HAR? (shadow study)
 - `forge/HARNESS_REGISTRY_PREREG.md`: Unified study harness, and deflating the registry it will re-score
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
-- `forge/HEDGING_STATE_FORWARD_PREREG.md`: hedging-state-forward — On the full Cboe book, does the dealer-hedging state at the open tell us how the day b
 - `forge/IEP_TIME_PREREG.md`: IEP-TIME: time of day, trading session and day of week in band attainment, first touch and consolidation
 - `forge/INTRADAY_EXTREME_PATHS_PREREG.md`: INTRADAY-EXTREME-PATHS: after a dynamic intraday extreme, what is the probability of continuation, meaningful 
 - `forge/IVRV_COT_PREREG.md`: IV ÷ RV in the book, the rich-IV break rule on the indices, and COT positioning at the lines — pre-registratio
@@ -927,6 +928,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/MACRO_TREND_WEEKDAY_PREREG.md`: Macro state, H1/H4 trend state and weekday at the vol lines — pre-registration
 - `forge/NEWS_TOUCH_PREREG.md`: News at the vol lines — pre-registration
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
+- `forge/OI_WALL_TOUCH_EUR_PREREG.md`: oi-wall-touch-eur — do the two gold leads (Asia touches, GEX flip touches) replicate on euro options?
 - `forge/RANGE_BOOK_EURUSD_PREREG.md`: EURUSD Range Book — pre-registration
 - `forge/REACTION_TRADES_PREREG.md`: Trading the reaction after the touch — pre-registration
 - `forge/REMAINING_TRAVEL_PREREG.md`: Layer 5 — REMAINING TRAVEL: from here, with the time left, how far can price still go?
