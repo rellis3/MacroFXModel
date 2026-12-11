@@ -79,4 +79,5 @@ const e2 = { ...e, story: { ...e.story, stories: [{ title: 'A', text: 'Gold rose
 const p2 = editorPack(e2, null);
 assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }, { title: 'b', text: 'Quiet.' }] } }, p2).fields.story.cards.length, 2);
 assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }] } }, p2).fields.story.cards.length, 0, 'a short set is not used');
+assert.deepEqual(editorPack({ ...e, board: { up: 5, dn: 8, quiet: 37, n: 50 } }).board, { markets: 50, up: 5, down: 8, barely_moving: 37, over_twice_a_usual_day: 1 }, 'the programme\'s own count');
 console.log('helixEditorCore: ok');

@@ -68,7 +68,9 @@ export function editorPack(e, prev = null) {
     programmeHeadline: e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || null,
     story: e.story ? { headline: e.story.headline, say: e.story.say, against: e.story.against, question: e.story.question, stories: e.story.stories } : null,
     lead: e.lead ?? [],
-    board: { up: md.filter(m => m.x > 0).length, down: md.filter(m => m.x < 0).length, under_half_a_usual_day: md.filter(m => Math.abs(m.x) < 0.5).length, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length, markets: md.length },
+    // the programme's own count (up / down / barely moving), so the Editor and the spoken text agree (run 0 read two tallies as a contradiction); the sign split only as a fallback
+    board: e.board?.n ? { markets: e.board.n, up: e.board.up, down: e.board.dn, barely_moving: e.board.quiet, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length }
+      : { markets: md.length, up: md.filter(m => m.x > 0).length, down: md.filter(m => m.x < 0).length, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length },
     movers: md.slice(0, 12).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x, usual_day_pct: m.usual })),
     quietest: md.slice().sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).slice(0, 3).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x })),
     chapters: (e.sections ?? []).map(s => ({ id: s.id, name: s.name, scenes: s.items.map(i => ({ title: i.title, spoken_text: i.text, figure: i.figure })) })),
@@ -108,7 +110,7 @@ OUTPUT: JSON only, no prose around it, exactly this shape:
 {
  "headline": "the front-page headline, at most 12 words",
  "dek": "two or three sentences under the headline, at most 55 words",
- "three": [ { "title": "at most 10 words", "text": "at most 90 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture" } ],   // exactly 3, ranked by importance
+ "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture" } ],   // exactly 3, ranked by importance
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
  "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] } or null when there is no story,   // cards: one per story.stories item, same order, rewritten for a non-trader
@@ -121,7 +123,7 @@ export function editorPrompt(pack) {
   return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\nReturn the JSON object only.`;
 }
 
-const BUDGET = { headline: 14, dek: 65, title: 12, three: 105, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25 };
+const BUDGET = { headline: 14, dek: 65, title: 12, three: 72, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25 };
 const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.length <= n ? w.join(' ') : w.slice(0, n).join(' ').replace(/[,;:]$/, '') + '…'; };
 
 /**
