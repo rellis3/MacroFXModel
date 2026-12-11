@@ -3081,7 +3081,7 @@
     }
    ],
    "outcome": "UNDERPOWERED x2: 0/15 main effects and 0/308 patterns pass (mirror on placebo lines 0/294). DTE, London/NY session, regime, call/put walls NULL. Leads: Asia touches +7.2pp [+1.5,+12.5], GEX flip +8.2pp [-0.1,+16.2], both halves, fail BH.",
-   "next": "Euro replication of the Asia and GEX-flip leads (oi-wall-touch-eur) first; a gold forward tally on live captures only if the euro does not null them.",
+   "next": "Closed. OI work moves to expiry-day pinning on the IBKR capture.",
    "links": [
     [
      "Results",
@@ -3100,14 +3100,18 @@
     [
      "2026-12-11",
      "Euro replication of the two leads registered (oi-wall-touch-eur); the gold forward tally waits on that result."
+    ],
+    [
+     "2026-12-11",
+     "Euro replication: neither lead holds (oi-wall-touch-eur). Forward tally dropped."
     ]
    ]
   },
   {
    "id": "oi-wall-touch-eur",
    "programme": "OI levels",
-   "column": "running",
-   "verdict": null,
+   "column": "done",
+   "verdict": "underpowered",
    "title": "Do the gold Asia and GEX-flip leads replicate on euro options?",
    "theory": "If gold OI lines really hold more in Asia and at the GEX flip, the same should show on another market's OI lines, built and scored the same way.",
    "why": "Owner 2026-12-11: go on the euro retest. Gold leads were picked after seeing results, so they need data that played no part in choosing them; waiting on new gold days would take about 3 years.",
@@ -3118,20 +3122,20 @@
      "done": true
     },
     {
-     "t": "Euro profiles built from 00:00 London (Databento EUU 2020-09 to 2026-09)",
-     "done": false
+     "t": "Euro profiles built (1,548 sessions, check 20/20)",
+     "done": true
     },
     {
-     "t": "Counts and power (A1)",
-     "done": false
+     "t": "Counts and power: Asia 407, GEX flip 531 (A1)",
+     "done": true
     },
     {
-     "t": "Scored",
-     "done": false
+     "t": "Scored: neither lead replicates",
+     "done": true
     }
    ],
-   "outcome": "",
-   "next": "Build, count, score.",
+   "outcome": "UNDERPOWERED x2, not replicated: Asia +2.6pp [-2.9,+7.9] and placebo lines in Asia +4.3pp (a session effect, not OI); GEX flip +0.2pp [-4.7,+5.2].",
+   "next": "None on these leads; gold forward tally dropped. Next OI question: expiry-day pinning to weekly strikes (intraday-heavy-strikes, ~Jan).",
    "from": [
     "oi-wall-touch-patterns"
    ],
@@ -3139,12 +3143,20 @@
     [
      "Prereg",
      "forge/OI_WALL_TOUCH_EUR_PREREG.md"
+    ],
+    [
+     "Results",
+     "analysis/output/oi-wall-touch-eur/RESULTS.md"
     ]
    ],
    "log": [
     [
      "2026-12-11",
      "Registered; euro data staged (1,520 OI days, M1 to 2026-12-03)."
+    ],
+    [
+     "2026-12-11",
+     "Scored: neither lead replicates on euro; mirror shows the Asia hold on placebo lines too."
     ]
    ]
   },

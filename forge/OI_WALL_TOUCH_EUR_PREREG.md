@@ -97,3 +97,7 @@ still shown).
   would usually come out UNDERPOWERED, not VALIDATED. Said now so an UNDERPOWERED verdict is not read as a near-miss.
 - Family A context counts: DTE 1,446 / 1,493 / 1,716; London 1,813, New York 2,435; touch 1,997 / 1,261 / 1,397;
   PIN 1,837, BREAKOUT 2,818; call wall 1,947, put wall 1,946, gamma peak 1,280.
+
+## RESULTS
+
+Scored 2026-12-11: `analysis/output/oi-wall-touch-eur/RESULTS.md`. H1 Asia UNDERPOWERED (+2.6pp [-2.9, +7.9]; mirror +4.3pp), H2 GEX flip UNDERPOWERED (+0.2pp [-4.7, +5.2]). Neither gold lead replicated.

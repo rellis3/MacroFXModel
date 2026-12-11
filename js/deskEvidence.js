@@ -5261,7 +5261,7 @@ export const DESK_EVIDENCE = [
     id: 'oi-wall-touch-patterns-a', domain: 'positioning', verdict: 'underpowered', date: '2026-12-10', doc: 'forge/OI_WALL_TOUCH_PATTERNS_PREREG.md', also: ['analysis/output/oi-wall-touch-patterns/RESULTS.md', 'analysis/output/oi-wall-touch-patterns/results.json'],
     claim: 'A gold OI line holds or breaks differently (vs placebo lines) by days to the front expiry (0-5/6-15/16+), session (Asia/London/New York), touch number (1/2/3+), line type (call wall, put wall, gamma peak, GEX flip) or regime (PIN/BREAKOUT)',
     result: '0 of 15 cells passed (|E| >= 5pp, CI excludes 0, halves agree, BH q 0.10). NULL: DTE 6-15 +1.3, DTE 16+ +1.1, London -0.2, New York +0.5, call wall +0.5, put wall +1.3, PIN +1.4. Leads, UNDERPOWERED: Asia +7.2pp [+1.5, +12.5] halves +6.9/+7.1 n 393 (p 0.012, BH needed 0.0067); GEX flip +8.2pp [-0.1, +16.2] halves +7.9/+9.2 n 197. All touches +1.5pp [-1.0, +3.8], n 2,240. method: Databento OG monthlies T-2, 853 sessions 2022-11 to 2026-04, OI Profile built from the 00:00 London spot through the live path (build check 20/20) plus the GEX flip, every touch 00:00-22:00 London on OANDA M1 mid, 0.25 sigma race back vs through, placebo = lines moved +-0.25/0.5 sigma, E = real minus placebo hold rate in the same cell, date-clustered bootstrap B 2000 seed 20261210.',
-    use: 'Days to expiry, London/New York session, regime and call/put wall do not change how a gold OI line reacts: no DTE or time-of-day strength tags. Asia touches and the GEX flip are forward candidates only (own prereg on the IBKR intraday capture); never shown as a rule.',
+    use: 'Days to expiry, London/New York session, regime and call/put wall do not change how a gold OI line reacts: no DTE or time-of-day strength tags. Asia touches and the GEX flip were forward candidates; 2026-12-11 the euro replication (oi-wall-touch-eur) did not confirm either (GEX flip +0.2pp; Asia +2.6pp with placebo lines +4.3pp in Asia), so the gold forward tally is dropped. Never shown as a rule.',
     instruments: ['GOLD'],
   },
   {
@@ -5270,6 +5270,20 @@ export const DESK_EVIDENCE = [
     result: '0 of 308 cells (every 2-5 factor crossing with >= 60 resolved touches) passed |E| >= 8pp, CI excludes 0, both halves >= 4pp and BH q 0.10; 0 BH hits. Nominal p < 0.05 in 7.1% of cells vs mirror search on placebo lines 3.7% (0 of 294 passed). Strongest: Asia x touch 1 +9.0pp [+2.2, +15.4] n 302; DTE 16+ x touch 2 x PIN -11.1 [-19.0, -2.6] n 192. GEX flip x touch 3+ held 59.7% vs placebo 58.2% (raw fade rates of 55-62% occur on placebo lines too). method: Databento OG monthlies T-2, 853 sessions 2022-11 to 2026-04, OI Profile built from the 00:00 London spot through the live path (build check 20/20) plus the GEX flip, every touch 00:00-22:00 London on OANDA M1 mid, 0.25 sigma race back vs through, placebo = lines moved +-0.25/0.5 sigma, E = real minus placebo hold rate in the same cell, date-clustered bootstrap B 2000 seed 20261210.',
     use: 'No touch-pattern rule ("3rd touch in the afternoon fades X%") exists on gold OI lines at a size 3.5 years can detect; do not publish raw hold rates without the placebo rate beside them.',
     instruments: ['GOLD'],
+  },
+  {
+    id: 'oi-wall-touch-eur-asia', domain: 'positioning', verdict: 'underpowered', date: '2026-12-11', doc: 'forge/OI_WALL_TOUCH_EUR_PREREG.md', also: ['analysis/output/oi-wall-touch-eur/RESULTS.md', 'analysis/output/oi-wall-touch-eur/results.json'],
+    claim: 'Replication of the gold lead (+7.2pp): euro OI-line touches in Asia (00:00-06:00 London) hold more often than placebo-line touches in Asia',
+    result: 'Not replicated. +2.6pp [-2.9, +7.9], halves +2.2/+3.1, held 54.3% vs 51.7%, n 407; UNDERPOWERED by the registered rule (CI upper above +5pp). Mirror (+0.25 sigma placebo copies scored as real) in Asia +4.3pp [-1.4, +10.1], larger than the real lines: placebo lines hold in Asia as much as OI lines, so the Asia number is a session property (a 0.25 daily-sigma race is a big move for the quiet hours), not an OI one. method: Databento EUU monthlies (options on 6E) T-2, 1,548 sessions 2020-09 to 2026-09, OI Profile built from the 00:00 London spot through the live path (build check 20/20) plus the GEX flip, every touch 00:00-22:00 London on OANDA EUR_USD M1 mid, 0.25 sigma race back vs through, placebo = lines moved +-0.25/0.5 sigma, E = real minus placebo hold rate, date-clustered bootstrap B 2000 seed 20261211. Gate E >= +5pp, CI > 0, both halves, BH over 2.',
+    use: 'No Asia strength tag on OI lines. Do not read gold oi-wall-touch-patterns Asia +7.2pp as an OI effect: on euro, placebo lines show it too. Gold forward tally of this lead dropped.',
+    instruments: ['EURUSD'],
+  },
+  {
+    id: 'oi-wall-touch-eur-flip', domain: 'positioning', verdict: 'underpowered', date: '2026-12-11', doc: 'forge/OI_WALL_TOUCH_EUR_PREREG.md', also: ['analysis/output/oi-wall-touch-eur/RESULTS.md', 'analysis/output/oi-wall-touch-eur/results.json'],
+    claim: 'Replication of the gold lead (+8.2pp): euro GEX-flip touches hold more often than placebo touches of GEX-flip sites',
+    result: 'Not replicated. +0.2pp [-4.7, +5.2], halves -0.3/+0.9, held 49.0% vs 48.8%, n 494 resolved; UNDERPOWERED only because the CI upper bound (+5.17) sits 0.2pp above the registered NULL line. Mirror +2.3pp [-3.2, +8.0]. Context: all euro touches +1.4pp [-0.4, +3.3] (gold +1.5pp); 15 family-A cells none pass; pattern search 0/494, nominal p<0.05 5.5% vs mirror 5.0%. method: Databento EUU monthlies (options on 6E) T-2, 1,548 sessions 2020-09 to 2026-09, OI Profile built from the 00:00 London spot through the live path (build check 20/20) plus the GEX flip, every touch 00:00-22:00 London on OANDA EUR_USD M1 mid, 0.25 sigma race back vs through, placebo = lines moved +-0.25/0.5 sigma, E = real minus placebo hold rate, date-clustered bootstrap B 2000 seed 20261211. Gate E >= +5pp, CI > 0, both halves, BH over 2.',
+    use: 'The GEX flip is not a stronger reaction level than a placebo line on euro (6 years) and was unconfirmed on gold; no GEX-flip strength tag. OI lines as reaction levels at monthly-expiry resolution: no usable edge across gold and euro.',
+    instruments: ['EURUSD'],
   },
   {
     id: 'hedging-state-forward-range', domain: 'positioning', verdict: 'underpowered', date: '2026-12-11', doc: 'forge/HEDGING_STATE_FORWARD_PREREG.md',
@@ -5954,6 +5968,8 @@ const POWER = {
   'oi-profile-lines-s4': { n: '66 dates; 784 stacked and 922 single first touches', note: 'MDE about 11pp against a 5pp bar' },
   'oi-wall-touch-patterns-a': { n: '853 sessions; 2,240 resolved real and 7,963 placebo touches; cells n 197-1,714', note: 'MDE about 6pp at n 1,000, 9pp at 400, 13pp at 197 (GEX flip)' },
   'oi-wall-touch-patterns-b': { n: '308 cells with >= 60 resolved real touches', note: 'MDE about 22pp at n 60, 14pp at n 150: only large patterns could pass' },
+  'oi-wall-touch-eur-asia': { n: '1,515 sessions; 407 real Asia touches', note: 'MDE about 9pp; power about 50-65% at the gold lead size' },
+  'oi-wall-touch-eur-flip': { n: '494 resolved real GEX-flip touches on 201 dates', note: 'MDE about 8pp' },
   'hedging-state-forward-range': { n: 'about 22 sessions of 250 needed', note: 'record stopped when Cboe blocked the server; not scored' },
   'hedging-state-forward-breaks': { n: 'about 22 sessions of 250 needed', note: 'record stopped when Cboe blocked the server; not scored' },
   'oi-wall-building-forward': { n: '31 dates; 193 building-wall and 2,910 placebo resolved first touches (date-cluster bootstrap)', note: 'touch count above the 150 the prereg set; CI upper +0.0pp is below the +3pp bar, so null' },
