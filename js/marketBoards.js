@@ -46,8 +46,12 @@ export function yieldBoard(series, fx = {}) {
     const s = series[c.ccy] ?? {}, y2 = last(s.y2), y10 = last(s.y10);
     const gap = c.ccy === 'USD' ? null : (s.y2 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(us2, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
     const f = fx[c.ccy] ?? [];
-    return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: [y2?.date, y10?.date].filter(Boolean).sort()[0] ?? null,
-      slope: y2 && y10 ? r1((y10.value - y2.value) * 100) : null,
+    // Slope on the latest date both legs have (2026-12-11: the US 2y came from an 8 Dec store and the 10y from 9 Dec,
+    // so the board showed 9bp when FRED gave 18bp on 8 Dec and 14bp on 9 Dec).
+    const both = [y2?.date, y10?.date].filter(Boolean).sort()[0] ?? null;
+    const s2 = both ? asOf(s.y2, both) : null, s10 = both ? asOf(s.y10, both) : null;
+    return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: both,
+      slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
       chg2y20d: y2 && ago(s.y2, 20) != null ? r1((y2.value - ago(s.y2, 20)) * 100) : null, chg10y20d: y10 && ago(s.y10, 20) != null ? r1((y10.value - ago(s.y10, 20)) * 100) : null,
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,

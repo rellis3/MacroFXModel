@@ -14793,7 +14793,12 @@ Respond with ONLY valid JSON, no markdown:
 
   const payload = { meetingDate, fomcMeetingDate, analysis, diffSegments, prevDate, sourceUrl: url, generatedAt: new Date().toISOString() };
   await kv.put(`beigebook_analysis_${meetingDate}`, JSON.stringify(payload)).catch(() => {});
-  await kv.put('beigebook_latest', JSON.stringify({ meetingDate })).catch(() => {});
+  // Only move "latest" forward: re-analysing an older edition must not pull the pointer back (2026-12-11: a re-run of
+  // the July edition on 10 Nov made /api/beigebook/latest serve July over the Sep and Oct analyses).
+  let prevLatest = null;
+  try { prevLatest = JSON.parse(await kv.get('beigebook_latest') ?? 'null')?.meetingDate ?? null; } catch { prevLatest = null; }
+  if (!prevLatest || String(meetingDate) >= String(prevLatest))
+    await kv.put('beigebook_latest', JSON.stringify({ meetingDate })).catch(() => {});
   return payload;
 }
 

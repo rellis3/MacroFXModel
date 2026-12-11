@@ -43,4 +43,12 @@ t('term premium and the World stress strip', () => {
   assert.equal(bad.overall, 'stress'); assert.match(bad.tiles[1].detail, /HY 520bp \(\+90 in 20d\)/);
   assert.equal(worldStress({}).overall, null);
 });
+t('yield board: the slope uses the latest date both legs have (2y one print behind the 10y)', () => {
+  const y2 = [{ date: '2026-12-08', value: 4.80 }];
+  const y10 = [{ date: '2026-12-08', value: 4.98 }, { date: '2026-12-09', value: 4.89 }];
+  const r = yieldBoard({ USD: { y2, y10 } }).rows.find(x => x.ccy === 'USD');
+  assert.equal(r.slope, 18);            // 4.98 - 4.80 on 8 Dec, not 4.89 - 4.80 = 9bp across two dates
+  assert.equal(r.asOf, '2026-12-08');
+  assert.equal(r.y10, 4.89);            // the level shown is still the latest 10y
+});
 console.log(`marketBoards: ${n} tests passed`);
