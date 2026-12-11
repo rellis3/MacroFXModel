@@ -3519,7 +3519,7 @@
     "chart: early touches shown, not scored"
    ],
    "outcome": "Book section 42. Midnight start NULL 0/4: early touches beat the old control (+17 to +26%) but the odds are too sure (3-7 pp, which-way up to 15 pp). All-data fit beats 3 years on 4/4.",
-   "next": "Optional: a recalibrated early-touch model (own brief)",
+   "next": "BE5 (vts-early-calibration) NULL: early touches stay not scored",
    "links": [
     "scripts/vol-term-structure/be4_touch_rules.py",
     "scripts/vol-term-structure/be4_summary.py"
@@ -3538,6 +3538,40 @@
     ]
    ],
    "verdict": "NULL (start from midnight); all-data fit kept"
+  },
+  {
+   "id": "vts-early-calibration",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Early touches (00:01-02:04): can a small correction make their odds honest?",
+   "theory": "BE4: early-touch odds beat the old control but are overconfident 3-7 pp",
+   "why": "Score touches from midnight (owner's anchor) without changing the 02:05 engine",
+   "objective": "Pre-registered: corrected big-move and which-way odds within 3 pp per fifth and beat old control; VALIDATED on 3/4",
+   "steps": [
+    "logistic layer on engine odds + minutes since midnight",
+    "walk-forward by year 2021-2026",
+    "audit: shrinkage + 2022 start robustness",
+    "decompose by year"
+   ],
+   "outcome": "Book section 43. NULL 0/4 (robustness also 0/4). The early miss swings direction year to year, so a correction learned from the past can't fix it.",
+   "next": "None unless a new input explains the year-to-year drift",
+   "links": [
+    "scripts/vol-term-structure/be5_early_calibration.py"
+   ],
+   "from": [
+    "vts-touch-rules"
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Owner go."
+    ],
+    [
+     "2026-12-11",
+     "Ran; NULL 0/4, robustness 0/4; early touches stay not scored."
+    ]
+   ],
+   "verdict": "NULL"
   }
  ],
  "cog_questions": {

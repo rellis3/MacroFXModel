@@ -3140,3 +3140,31 @@ early-touch model would be its own brief.
 tie on GBPUSD. Same with touches from midnight. The inputs are scaled to their own regime (forecast, range / forecast,
 realised vs the clock's usual), so older years still teach the model; more rows beat recency here. The frozen engine
 (all rows) stays as it is.
+
+## 43. BE5: a calibration layer for touches 00:01-02:04 (2026-12-11). NULL, 0 of 4
+
+Owner go 2026-12-11 ("can we run that study without upsetting its analysis"). A separate layer for early touches only;
+the 02:05 engine and its live odds untouched. Script `be5_early_calibration.py` (rules in its header), table
+`tables/be5_early_calibration.json`. Rows: BE4 rule-B walk-forward rows, m < 125.
+
+Layer: big move = logistic on [logit p_eng, m/125, product]; which way = multinomial on [log w0..w2, m/125]. Walk-forward by
+year: fit on early touches before year Y, grade on Y, 2021-2026. Pass per market: corrected big-move odds within 3 pp per
+fifth, beat the old control (CI > 0), which-way within 3 pp per fifth; VALIDATED on 3-4 markets.
+
+| | graded | big-move max gap raw -> corrected | corrected over old control | corrected over raw | which-way max gaps corrected |
+|---|---|---|---|---|---|
+| GOLD | 1,624 | 7.6 -> 6.0 pp | +19.4 [13.4, 24.9] | +0.5 [-2.1, 3.3] | 5.6 / 9.6 / 10.6 |
+| EURUSD | 1,129 | 3.3 -> 7.2 pp | +22.9 [16.4, 29.2] | -3.1 [-7.2, 0.7] | 5.5 / 2.6 / 5.9 |
+| NQ | 865 | 6.3 -> 22.7 pp | -56.5 [-90.2, -27.1] | -110 | 3.5 / 5.1 / 6.1 |
+| GBPUSD | 1,018 | 7.9 -> 6.6 pp | +14.6 [8.3, 21.2] | -2.1 [-5.6, 1.6] | 5.4 / 2.9 / 6.3 |
+
+**Audit.** NQ broke because the 2021 fold learned from only 30 early touches with no shrinkage. Robustness run (not the
+pre-registered one, labelled as such): shrinkage C=1 on both models, grading 2022-2026. Still 0 of 4: big-move gaps
+GOLD 8.4, EURUSD 6.7, NQ 7.8, GBPUSD 5.0 pp; corrected over raw -2.1 to +0.9, all CIs across 0; which-way no better. So the
+NULL is not the NQ blow-up.
+
+**Why it fails (decomposition).** The miss is not a fixed bias the past can teach: by year, said vs happened for early touches
+swings both ways (GOLD 2022 said 27.8 / happened 22.8, 2024 31.4 / 42.4, 2026 38.1 / 44.9; GBPUSD 2023 15.0 / 9.5, 2022
+34.4 / 44.6). A correction learned from earlier years points the wrong way about as often as the right way. The engine's
+early odds still beat the old control by 15-25% on 3 of 4; they are just not calibrated to 3 pp, and this layer cannot make
+them so. Live: early touches stay grey, "not scored". Not reopened without a new input that explains the year-to-year drift.
