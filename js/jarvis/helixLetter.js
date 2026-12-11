@@ -45,7 +45,7 @@ export async function mount(app, deps) {
     const t0 = Date.now(), pack = editorPack(e, prevEntry);
     let rec;
     try {
-      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 4000, label: `helix-letter-editor:${e.id}` });
+      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 16000, label: `helix-letter-editor:${e.id}` });
       const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
       if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
       const r = applyEditor(out, pack);
