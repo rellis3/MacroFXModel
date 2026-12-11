@@ -170,6 +170,8 @@ export const TASK_CLASS = {
   // and 2-6k out; a pure-code fact gate checks every number, one retry with the violations, then a template. At most 6 calls a London day.
   // Opus 5.5 since 9 Dec 2026 (owner: every podcast with the banter and script quality of the 8 Dec gold episode, which Opus 5.5 wrote; DeepSeek's
   // flash that day read the markets out one by one). About $0.05-0.40 an episode at $4/$20 per MTok, the conversation pass included.
+  // the Helix Letter's editor (js/jarvis/helixEditorCore.js; owner 2026-12-11): ONE call per edition (about 8k tokens in, 2k out), the paper's words rewritten for reading.
+  'helix-letter-editor': { ledger: null, label: 'Helix Letter: the editor (words for reading)', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   'helix-podcast': { ledger: null,  label: 'Helix podcast: the script', defaultProvider: 'anthropic', models: { anthropic: 'claude-opus-5-5' }, effort: { anthropic: 'medium' } },
   // summarising supplied text — the cheap jobs
   'headlines':    { ledger: null,    label: 'Headline summary',  cheapSafe: true, defaultProvider: 'deepseek' },

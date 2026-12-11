@@ -5,6 +5,7 @@
 //
 // PUBLIC-SAFE (memory: no long/short in published media; Helix public-safe only): the desk's private segments are never in the published plan, the desk's per-market
 // calls (row.call / row.ev) are never copied, and any sentence carrying a trade word is dropped by the guard below. Description and education, not advice.
+import { printClean } from './helixEditorCore.js';
 
 export const LETTER_VERSION = 1;
 export const MAX_BYTES = 400_000;
@@ -33,7 +34,7 @@ export function sectionsFromPlan(items) {
   const out = { standfirst: [], lead: [], sections: [] };
   let cur = null;
   for (const it of Array.isArray(items) ? items : []) {
-    const text = publicText(it?.text);
+    const text = printClean(publicText(it?.text)).trim();   // the spoken quirks made readable (W T I -> WTI, '2 percent' -> '2%', the spoken chapter lead-ins dropped)
     if (it?.kind === 'open' || it?.kind === 'headline') { if (text) out.standfirst.push(text); continue; }
     if (it?.kind === 'lead') { if (text) out.lead.push(text); continue; }
     if (it?.kind === 'bumper') { cur = { id: it.seg?.id ?? it.id ?? null, name: it.seg?.name ?? it.title ?? '', items: [] }; out.sections.push(cur); continue; }

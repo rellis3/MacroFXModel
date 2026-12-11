@@ -1,0 +1,173 @@
+// js/jarvis/helixEditorCore.js: THE HELIX EDITOR (owner 2026-12-11: "build an agent for this page which will write the news letter and the text, like an agent
+// version of Crown and the people he mentioned, but written for normal people to understand"). One model call per edition rewrites the Letter's words for READING:
+// the programme's script was written to be spoken ("W T I", "Starting with the markets"), so the paper read like a transcript.
+//
+// Influences (style only; never their words): Dennis Gartman's daily letter (a short, numbered list of what matters, always following up yesterday), MacNeil Curry's
+// bank notes (the level that matters, and what would change the picture), Matt Levine (finance explained to normal people, genuinely funny), Brent Donnelly's am/FX
+// (an FX trader's plain talk, self-aware humour), John Authers (every argument hangs on one chart), The Daily Shot (one chart, one line). Crown's own brief
+// (education/intake/informational/crown/2026-12-06-crown-macro-letter-origin.md): Gartman's format plus Curry's levels. Its trade setups are NOT taken: the Letter is
+// public-safe (memory: no long/short in published media) and the desk's direction calls have not survived testing.
+//
+// ONE TRUE ANALYSIS: the Editor sees only the edition (the same numbers and words the programme used) and writes words, never new numbers. Pure-code guards:
+//   - every number written must appear in the edition (a sentence with any other number is dropped),
+//   - no trade words (buy, sell, go long, target, stop, entry ...): such a sentence is dropped,
+//   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
+// Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
+
+export const EDITOR_VERSION = 1;
+const fin = Number.isFinite;
+const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const words = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
+const sentences = t => String(t ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'‘“(£$€¥])/).map(s => s.trim()).filter(Boolean);
+
+/** Trade instructions and calls: the published rule, wider than the Letter's own (an editor writes more freely than a template). Mechanisms ('dealers sell rallies') stay. */
+export const TRADE_RX = /\b(buy(?:ing)?|sell(?:ing)?(?! rall)|go(?:ing)? long|go(?:ing)? short|get long|get short|(?:we|i) (?:are|am|would be) (?:long|short)|bullish|bearish|take profit|stop[- ]loss|price target|target(?:ing)? \d|entry (?:at|point|level)|position yourself|load up|time to (?:buy|sell)|trade idea|our call|desk (?:leans|call|is (?:long|short)))\b/i;
+// 'sell' as a mechanism ('dealers sell rallies', 'selling pressure', 'a sell-off') stays: only the reader-directed forms are refused
+const MECH_OK = /\b(dealers?|banks?|funds?|hedgers?|speculators?|traders?|investors?|the market|sellers|buyers|they)\b[^.]{0,40}\b(buy|sell|bought|sold|buying|selling)\b|\bsell-?off\b|\bselling pressure\b|\bbuyers?\b|\bsellers?\b/i;
+export const tradeOk = s => !TRADE_RX.test(s) || (MECH_OK.test(s) && !/\b(you|your|readers?|we suggest|consider)\b[^.]{0,40}\b(buy|sell|long|short)\b/i.test(s) && !/\b(go(?:ing)? long|go(?:ing)? short|take profit|stop[- ]loss|price target|position yourself|load up|time to (?:buy|sell)|trade idea|our call|bullish|bearish)\b/i.test(s));
+
+/** Every number in a text, as written ("1.07767", "2.6", "25,853", "-0.15"), commas removed. Years and clock times are kept too (they must also be in the edition). */
+export function numbersIn(text) {
+  return [...String(text ?? '').matchAll(/(?<![\w.])[-−+]?\d[\d,]*(?:\.\d+)?/g)].map(m => m[0].replace(/[,+]/g, '').replace('−', '-')).filter(x => x !== '-');
+}
+/** The allowed numbers: every number anywhere in the pack, kept as values with their decimals, plus the small counts a writer needs (one to ten, the ranks 1-3). */
+export function allowedNumbers(pack) {
+  const vals = numbersIn(JSON.stringify(pack)).map(Number).filter(fin);
+  // a unit said two ways is the same number: 365 basis points = 3.65 percentage points, 0.5 points = 50 basis points
+  const abs = vals.map(v => Math.abs(v));
+  return { vals: [...new Set([...abs, ...abs.map(v => v / 100), ...abs.map(v => v * 100)])], small: new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 20, 24, 30, 50, 60, 100]) };
+}
+/** A written number is allowed when some pack number rounds to it at the precision it was written with (2.59 may be written 2.6 or 2.59), or it is a small count. */
+export function numberOk(tok, allowed) {
+  const v = Math.abs(Number(tok)); if (!fin(v)) return true;
+  if (Number.isInteger(v) && allowed.small.has(v)) return true;
+  const dp = (String(tok).split('.')[1] ?? '').length, tol = 0.5 * 10 ** -dp + 1e-9;
+  return allowed.vals.some(a => Math.abs(a - v) <= tol || (dp === 0 && v >= 10 && Math.abs(a - v) <= 0.5 + 1e-9));
+}
+
+/** One text through the guards: sentences with an unknown number or a trade word are dropped. Returns { text, dropped: [{ s, why }] }. */
+export function guardText(text, allowed) {
+  const kept = [], dropped = [];
+  for (const s of sentences(text)) {
+    const bad = numbersIn(s).filter(t => !numberOk(t, allowed));
+    if (bad.length) { dropped.push({ s: clip(s, 160), why: `number not in the edition: ${bad.slice(0, 3).join(', ')}` }); continue; }
+    if (!tradeOk(s)) { dropped.push({ s: clip(s, 160), why: 'trade wording' }); continue; }
+    kept.push(s);
+  }
+  return { text: kept.join(' '), dropped };
+}
+
+/**
+ * The pack the Editor reads: the edition's own numbers and words, trimmed to what a writer needs (about 6-9k tokens). prev = the previous edition's index entry
+ * (for the follow-up on its open question), or null.
+ */
+export function editorPack(e, prev = null) {
+  const md = e.markets ?? [];
+  return {
+    edition: { date: e.date, part: e.part },
+    programmeHeadline: e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || null,
+    story: e.story ? { headline: e.story.headline, say: e.story.say, against: e.story.against, question: e.story.question, stories: e.story.stories } : null,
+    lead: e.lead ?? [],
+    board: { up: md.filter(m => m.x > 0).length, down: md.filter(m => m.x < 0).length, under_half_a_usual_day: md.filter(m => Math.abs(m.x) < 0.5).length, over_twice_a_usual_day: md.filter(m => Math.abs(m.x) > 2).length, markets: md.length },
+    movers: md.slice(0, 12).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x, usual_day_pct: m.usual })),
+    quietest: md.slice().sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).slice(0, 3).map(m => ({ market: m.name, pct_today: m.oc, x_usual_day: m.x })),
+    chapters: (e.sections ?? []).map(s => ({ id: s.id, name: s.name, scenes: s.items.map(i => ({ title: i.title, spoken_text: i.text, figure: i.figure })) })),
+    chain: e.chain ?? null,
+    scorecard: (e.scorecard ?? []).map(o => ({ release: `${o.country} ${o.event}`, printed: o.actual, consensus: o.consensus, chance_of_a_print_this_far_out: o.tail?.p ?? null })),
+    odds_ahead: (e.odds ?? []).map(o => ({ release: `${o.country} ${o.event}`, middle: o.middle, range80: o.range80, consensus: o.consensus })),
+    calendar: (e.calendar ?? []).slice(0, 15).map(c => ({ time: c.time, where: c.country, release: c.event, impact: c.impact, expected: c.forecast, previous: c.previous, actual: c.actual })),
+    expiries: e.expiries ? { when: e.expiries.when, biggest: (e.expiries.list ?? []).slice(0, 5).map(x => ({ pair: x.pair, strike: x.k, size: x.n, pips_from_price: x.pips, side: x.side })) } : null,
+    range_book: e.ranges ? { day: e.ranges.date, widest: e.ranges.rows.slice(0, 5).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank, run: x.streak })), narrowest: e.ranges.rows.slice(-3).map(x => ({ market: x.name, range_pct: x.range, x_median: x.x, rank_of_60: x.rank })) } : null,
+    awards: (e.awards ?? []).map(a => ({ award: a.award, who: a.who, fact: a.fact })),
+    rates: (e.rates?.rows ?? []).map(x => ({ ccy: x.ccy, y2: x.y2, y2_chg20bp: x.c2, y10: x.y10, curve_bp: x.curve, gap_to_us_2y_bp: x.gap2 })),
+    stress: (e.stress ?? []).map(x => ({ id: x.id, last: x.last, chg_pct: x.chgPct })),
+    plumbing: (e.plumbing?.items ?? []).map(x => ({ gauge: x.label, value: x.value, unit: x.unit, change: x.chg, over_days: x.over, higher_than_pct_of_year: x.pct })),
+    previous_question: prev?.question ? { asked: `${prev.date} ${prev.part}`, question: prev.question } : null,
+  };
+}
+
+/** The Editor's brief (system prompt). */
+export const EDITOR_SYSTEM = `You are the Helix Editor. You write The Helix Letter, a free daily markets letter read by a small group of friends who are NOT traders. You turn a trading desk's data into something a curious normal person enjoys reading and understands.
+
+YOUR CRAFT (style influences, never copy their words):
+- Dennis Gartman: open with a short numbered list of what matters today, ranked; always follow up on what you asked last time.
+- MacNeil Curry: name the level or number that matters, and say what would change the picture.
+- Matt Levine: explain finance to normal people, with real wit. Dry, warm, never smug, never forced.
+- Brent Donnelly: a trader's plain talk; admit when the picture is muddled.
+- John Authers / The Daily Shot: every point hangs on one number the reader can see in the paper.
+
+HARD RULES (a pure-code checker deletes any sentence that breaks them):
+1. NUMBERS: use only numbers that appear in the data you are given. You may round them (2.59 -> 2.6). Never compute new numbers, never invent one. Spell out small counts as words when natural.
+2. NO TRADING ADVICE: never tell anyone to buy, sell, go long or short; no targets, stops, entries or trade ideas; no "bullish"/"bearish". Describe what happened, why it may matter, and what would change the picture. Mechanisms are fine ("dealers buy dips to stay hedged").
+3. NO FORECASTS of direction. "Has tended to" only when the data says a test found it; otherwise describe.
+4. PLAIN ENGLISH: short sentences. Explain any term a non-trader would not know the first time it appears, in a few words (e.g. "basis point (a hundredth of a percentage point)"). Write tickers the way people say them: WTI crude, the S&P 500, euro-dollar (EUR/USD).
+5. HONEST: if the data is thin or muddled, say so in a line. Do not oversell.
+6. British spelling. No exclamation marks. No emojis.
+
+OUTPUT: JSON only, no prose around it, exactly this shape:
+{
+ "headline": "the front-page headline, at most 12 words",
+ "dek": "two or three sentences under the headline, at most 55 words",
+ "three": [ { "title": "at most 10 words", "text": "at most 90 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture" } ],   // exactly 3, ranked by importance
+ "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
+ "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
+ "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] } or null when there is no story,   // cards: one per story.stories item, same order, rewritten for a non-trader
+ "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
+ "signoff": "one short dry closing line, no numbers"
+}`;
+
+/** The prompt: the pack, and the shape reminder. */
+export function editorPrompt(pack) {
+  return `Today's data for The Helix Letter (${pack.edition.part} edition, ${pack.edition.date}). Write the Letter's words from this and nothing else.\n\n${JSON.stringify(pack)}\n\nReturn the JSON object only.`;
+}
+
+const BUDGET = { headline: 14, dek: 65, title: 12, three: 105, watch: 35, follow: 70, word: 60, story: 200, card: 80, chapter: 150, signoff: 25 };
+const fit = (s, n) => { const w = String(s ?? '').trim().split(/\s+/); return w.length <= n ? w.join(' ') : w.slice(0, n).join(' ').replace(/[,;:]$/, '') + '…'; };
+
+/**
+ * The Editor's reply through the guards. out = the parsed JSON. Returns { v, fields, dropped, ok }: fields holds only what survived (a missing field = the page
+ * keeps the edition's own text); ok = the core of the edit survived (a headline and at least two of the three).
+ */
+export function applyEditor(out, pack) {
+  const allowed = allowedNumbers(pack), dropped = [], g = (t, n, where) => { const r = guardText(t, allowed); r.dropped.forEach(d => dropped.push({ ...d, where })); return r.text ? fit(r.text, n) : ''; };
+  const f = {};
+  const head = g(out?.headline, BUDGET.headline, 'headline'); if (head) f.headline = head.replace(/[.]$/, '');
+  const dek = g(out?.dek, BUDGET.dek, 'dek'); if (dek) f.dek = dek;
+  const three = (Array.isArray(out?.three) ? out.three : []).slice(0, 3).map((x, i) => ({ title: g(x?.title, BUDGET.title, `three${i}.title`), text: g(x?.text, BUDGET.three, `three${i}.text`), watch: g(x?.watch, BUDGET.watch, `three${i}.watch`) })).filter(x => x.title && x.text);
+  if (three.length) f.three = three;
+  if (out?.followUp && pack.previous_question) { const a = g(out.followUp.answer, BUDGET.follow, 'followUp'); if (a) f.followUp = { question: clip(pack.previous_question.question, 220), asked: pack.previous_question.asked, answer: a }; }
+  if (out?.word?.term) { const t = g(out.word.text, BUDGET.word, 'word'); if (t) f.word = { term: clip(out.word.term, 40), text: t }; }
+  if (out?.story && pack.story) {
+    const t = g(out.story.text, BUDGET.story, 'story');
+    const n = pack.story.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
+    if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
+  }
+  const ids = new Set((pack.chapters ?? []).map(c => c.id));
+  const ch = (Array.isArray(out?.chapters) ? out.chapters : []).filter(c => ids.has(c?.id)).map(c => ({ id: c.id, title: g(c.title, BUDGET.title, `ch:${c.id}.title`), text: g(c.text, BUDGET.chapter, `ch:${c.id}`) })).filter(c => c.text);
+  if (ch.length) f.chapters = Object.fromEntries(ch.map(c => [c.id, { title: c.title || null, text: c.text }]));
+  const so = g(out?.signoff, BUDGET.signoff, 'signoff'); if (so && !numbersIn(so).length) f.signoff = so;
+  return { v: EDITOR_VERSION, fields: f, dropped: dropped.slice(0, 40), ok: !!(f.headline && (f.three?.length ?? 0) >= 2) };
+}
+
+/** Quick reading stats for the compare view: words, average sentence length. */
+export function readingStats(fields) {
+  const txt = [fields?.dek, ...(fields?.three ?? []).map(x => x.text), fields?.story?.text, ...Object.values(fields?.chapters ?? {}).map(c => c.text)].filter(Boolean).join(' ');
+  const ss = sentences(txt);
+  return { words: words(txt), sentences: ss.length, avgSentence: ss.length ? Math.round(words(txt) / ss.length * 10) / 10 : null };
+}
+
+/**
+ * THE FREE PRINT CLEAN-UP (no model): the spoken quirks of the programme's script made readable. Used for every edition's texts whatever the Editor does.
+ */
+export function printClean(t) {
+  let s = String(t ?? '');
+  const R = [[/\bW T I\b/g, 'WTI'], [/\bS and P\b/g, 'S&P'], [/\bS and P 500\b/g, 'S&P 500'], [/\bN Z D\b/g, 'NZD'], [/\bU S D\b/g, 'USD'], [/\bB o J\b/gi, 'BoJ'], [/\bE C B\b/g, 'ECB'], [/\bB o E\b/gi, 'BoE'], [/\bR B N Z\b/g, 'RBNZ'], [/\bR B A\b/g, 'RBA'],
+    [/\bC P I\b/g, 'CPI'], [/\bP P I\b/g, 'PPI'], [/\bG D P\b/g, 'GDP'], [/\bF O M C\b/g, 'FOMC'], [/\bV I X\b/g, 'VIX'], [/\bC O T\b/g, 'COT'], [/\bU S\b/g, 'US'], [/\bU K\b/g, 'UK'],
+    [/\bEuro Dollar\b/g, 'euro-dollar'], [/\bDollar Loonie\b/g, 'dollar-Canada'], [/\bKiwi Dollar\b/g, 'kiwi-dollar'], [/\bEuro Pound\b/g, 'euro-sterling'], [/\bDollar Yen\b/g, 'dollar-yen'],
+    [/\b(\d+(?:\.\d+)?) percent\b/g, '$1%'], [/\b(\d+(?:\.\d+)?) basis points\b/g, '$1bp'], [/\bten o'clock New York time\b/g, '10:00 New York']];
+  for (const [a, b] of R) s = s.replace(a, b);
+  // the spoken lead-ins that announce a chapter ("Starting with the markets.", "The bigger picture.", "What drove it, from the news wire.")
+  s = s.replace(/^(Starting with [^.]{0,40}\.|The bigger picture\.|Volatility\.|Rates\.|Positioning, and where the options sit\.|Market tone:)\s*/i, '');
+  s = s.replace(/^What drove it, from the news wire\.\s*/i, '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

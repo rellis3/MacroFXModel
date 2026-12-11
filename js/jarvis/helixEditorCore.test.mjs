@@ -1,0 +1,82 @@
+// node js/jarvis/helixEditorCore.test.mjs
+import assert from 'node:assert/strict';
+import { numbersIn, allowedNumbers, numberOk, guardText, tradeOk, editorPack, applyEditor, printClean, readingStats, EDITOR_SYSTEM, editorPrompt } from './helixEditorCore.js';
+
+// numbers
+assert.deepEqual(numbersIn('Gold rose 2.59% to 4,212.5; EUR/USD -0.15 at 07:00'), ['2.59', '4212.5', '-0.15', '07', '00']);
+const allowed = allowedNumbers({ a: 2.594, b: 4212.5, c: -0.15, t: '07:00' });
+assert.ok(numberOk('2.6', allowed), 'rounded to the precision written');
+assert.ok(numberOk('2.59', allowed));
+assert.ok(numberOk('4,212.5'.replace(',', ''), allowed));
+assert.ok(numberOk('4212', allowed), 'a whole number of a pack value');
+assert.ok(!numberOk('2.7', allowed), 'a new number fails');
+assert.ok(!numberOk('37', allowed), 'an invented count fails');
+assert.ok(numberOk('3', allowed), 'small counts are free');
+assert.ok(numberOk('0.0259', allowed) && numberOk('259', allowed), 'a unit said two ways (bp and %)');
+assert.ok(tradeOk('Below that line, they tend to sell into falls and buy into rises.'), 'a mechanism with they');
+
+// the guards drop whole sentences
+const g = guardText('Gold rose 2.6%. It may reach 4400 next. Buy the dip here. Dealers sell rallies near the strike.', allowed);
+assert.equal(g.text, 'Gold rose 2.6%. Dealers sell rallies near the strike.');
+assert.equal(g.dropped.length, 2);
+assert.ok(tradeOk('Dealers sell rallies to stay hedged.'), 'a mechanism stays');
+assert.ok(!tradeOk('This looks bullish for gold.'));
+assert.ok(!tradeOk('You should buy gold.'));
+assert.ok(!tradeOk('Go long euro-dollar into the print.'));
+assert.ok(tradeOk('Gold had a sell-off after the print.'));
+
+// the pack: only the edition's own fields, never a desk call
+const e = {
+  date: '2026-12-11', part: 'evening', standfirst: ['Good evening.', 'Gold leads.'], lead: ['Gold rose 2.6%.'],
+  markets: [{ key: 'gold', name: 'Gold', oc: 2.594, usual: 0.9, x: 2.88 }, { key: 'eurusd', name: 'EUR/USD', oc: -0.15, usual: 0.3, x: -0.5 }],
+  sections: [{ id: 'markets', name: 'Markets', items: [{ title: 'Gold', text: 'Gold rose 2.6%.', figure: { value: '2.6%', label: 'gold' } }] }],
+  story: { headline: 'Gold runs', say: 'Real yields fell.', against: 'The dollar held.', question: 'Does gold hold above 4200?', stories: [] },
+};
+const prev = { id: '2026-12-11-morning', date: '2026-12-11', part: 'morning', question: 'Will CPI move rates?' };
+const pack = editorPack(e, prev);
+assert.equal(pack.board.up, 1); assert.equal(pack.board.down, 1);
+assert.equal(pack.previous_question.question, 'Will CPI move rates?');
+assert.ok(!JSON.stringify(pack).includes('"call"'));
+assert.ok(editorPrompt(pack).includes('"edition"'));
+assert.ok(EDITOR_SYSTEM.includes('NO TRADING ADVICE'));
+
+// applyEditor: guarded fields, fallbacks, ok flag
+const out = {
+  headline: 'Gold has its biggest day in weeks.',
+  dek: 'Gold rose 2.6%, almost three times a usual day. Buy gold now.',
+  three: [
+    { title: 'Gold ran', text: 'Gold rose 2.6%, about 2.9 times its usual day.', watch: 'A close back under 4200 would change the picture.' },
+    { title: 'The euro was quiet', text: 'Euro-dollar moved 0.15%, half a usual day.', watch: 'Nothing changes until it moves.' },
+    { title: 'Invented', text: 'Oil fell 7.7%.', watch: '' },
+  ],
+  followUp: { question: 'x', answer: 'CPI came and went; rates barely moved.' },
+  word: { term: 'Real yield', text: 'The interest rate after inflation. When it falls, gold tends to look better.' },
+  story: { title: 'Why gold ran', text: 'Real yields fell. The dollar held.' },
+  chapters: [{ id: 'markets', title: 'The board', text: 'Gold rose 2.6%.' }, { id: 'nope', title: 'x', text: 'y' }],
+  signoff: 'Same time tomorrow, if the markets allow it.',
+};
+const r = applyEditor(out, pack);
+assert.ok(r.ok);
+assert.equal(r.fields.headline, 'Gold has its biggest day in weeks');
+assert.equal(r.fields.dek, 'Gold rose 2.6%, almost three times a usual day.', 'the trade sentence went');
+assert.equal(r.fields.three.length, 2, 'the item with an invented number went');
+assert.equal(r.fields.followUp.question, 'Will CPI move rates?', 'the follow-up quotes the real question, not the model');
+assert.deepEqual(Object.keys(r.fields.chapters), ['markets'], 'only chapters that exist');
+assert.ok(r.dropped.some(d => d.why.startsWith('number')));
+assert.ok(r.dropped.some(d => d.why === 'trade wording'));
+assert.ok(readingStats(r.fields).words > 10);
+assert.ok(!applyEditor({}, pack).ok, 'an empty reply is not ok, and leaves no fields');
+assert.deepEqual(applyEditor(null, pack).fields, {});
+
+// the print clean-up
+assert.equal(printClean('W T I fell 2 percent while the S and P 500 rose.'), 'WTI fell 2% while the S&P 500 rose.');
+assert.equal(printClean('Starting with the markets. Gold rose.'), 'Gold rose.');
+assert.equal(printClean('The U S dollar and the E C B.'), 'The US dollar and the ECB.');
+assert.equal(printClean('Yields rose 12 basis points.'), 'Yields rose 12bp.');
+
+// the story cards: only as a full set, in order
+const e2 = { ...e, story: { ...e.story, stories: [{ title: 'A', text: 'Gold rose 2.6%.' }, { title: 'B', text: 'x' }] } };
+const p2 = editorPack(e2, null);
+assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }, { title: 'b', text: 'Quiet.' }] } }, p2).fields.story.cards.length, 2);
+assert.equal(applyEditor({ headline: 'H', three: out.three, story: { text: 'Gold rose.', cards: [{ title: 'a', text: 'Gold rose 2.6%.' }] } }, p2).fields.story.cards.length, 0, 'a short set is not used');
+console.log('helixEditorCore: ok');

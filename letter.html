@@ -241,6 +241,10 @@ html.still .boot div{opacity:1}
 .clockstrip{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;background:var(--card);border:1px solid var(--rule);padding:10px 14px;margin:0 0 12px;font:13px var(--mono)}
 .pinrow{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:center;margin-top:12px}@media (max-width:760px){.pinrow{grid-template-columns:1fr}}
 .exp .card h3{margin-bottom:2px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start}.three .card{display:flex;flex-direction:column;gap:6px}.three .num{font:700 34px/1 var(--mono);color:var(--accent)}.three p{margin:0}.three .watch{border-top:1px dashed var(--rule);padding-top:8px;margin-top:auto}
+@media (max-width:899px){.three{grid-template-columns:1fr}}
+.aiby{font:11px var(--mono);color:var(--ink3);letter-spacing:.03em;margin-top:12px}.signoff{font:italic 15px/1.5 var(--serif,Georgia,serif);color:var(--ink2);text-align:center;margin:18px 0 6px}
+#edbar{position:fixed;left:12px;bottom:12px;z-index:60;background:var(--card);border:1px solid var(--accent);border-radius:4px;padding:8px 10px;font:11.5px/1.4 var(--mono);color:var(--ink2);max-width:360px;box-shadow:0 4px 18px rgba(0,0,0,.4)}#edbar button{font:inherit;background:none;border:1px solid var(--rule);color:var(--accent);border-radius:3px;padding:3px 8px;margin:6px 6px 0 0;cursor:pointer}#edbar details{margin-top:6px}#edbar li{margin:3px 0}
 .disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
 .disc{margin-top:24px;border:1px solid var(--rule);background:var(--card);padding:14px 18px;font:13px/1.55 var(--serif);color:var(--ink2)}.disc>b{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}.disc ol{margin:8px 0;padding-left:20px}.disc li{margin:0 0 6px}.disc li b{color:var(--ink)}.disc p{margin:6px 0 0;font-size:12px}
 /* still: the reader turned motion off, or asked the system for less */
@@ -404,6 +408,25 @@ const pinDiagram = () => `<svg viewBox="0 0 560 190" role="img" aria-label="How 
   <text x="40" y="160" class="mu">before the cut, the price is said to be drawn to the strike and held there ...</text><text x="452" y="84" class="mu">... then freed</text>
 </svg>`;
 
+// ---------- the Editor's words ----------
+/** THE HELIX EDITOR (js/jarvis/helixEditorCore.js, owner 2026-12-11): where the edition carries e.editor (the owner switched the Editor live, or the owner's ?editor=1
+ *  preview) its words replace the programme's spoken text field by field. A field the Editor's checks dropped keeps the original. */
+let SHOW_ORIGINAL = false;
+function withEditor(e) {
+  const ed = e?.editor; if (!ed || SHOW_ORIGINAL) return e;
+  const x = { ...e, story: e.story ? { ...e.story } : (ed.headline ? {} : null), edited: true };
+  if (ed.headline) x.story.headline = ed.headline;
+  if (ed.story?.text) {
+    const ss = ed.story.text.split(/(?<=[.!?])\s+/), paras = [];
+    for (let i = 0; i < ss.length; i += 3) paras.push(ss.slice(i, i + 3).join(' '));
+    x.lead = paras; x.story.title = ed.story.title || null; x.story.say = null;      // the dek moves to The Three Things
+    if (ed.story.cards?.length && x.story.stories?.length) x.story.stories = x.story.stories.map((c, i) => { const k = ed.story.cards[i]; return k?.text ? { ...c, title: k.title || c.title, text: k.text } : c; });
+  }
+  if (ed.chapters) x.sections = (e.sections ?? []).map(s => { const c = ed.chapters[s.id]; return c && s.items?.length ? { ...s, items: [{ ...s.items[0], title: c.title || s.items[0].title, text: c.text, figure: s.items.find(i => i.figure)?.figure ?? null }] } : s; });
+  return x;
+}
+const AIBY = 'Written by the Helix editor (AI) from the desk’s data. Every number is checked against that data before it is printed.';
+
 // ---------- the pages ----------
 function buildPages(e) {
   const P = [], add = (key, label, html, fit = true) => P.push({ key, label, html, fit });
@@ -412,6 +435,8 @@ function buildPages(e) {
   const vid = e.video && YT.test(e.video.id ?? '') ? e.video : null;
   // the page plan first: the cover and the contents list it
   const plan = [];
+  const ed3 = e.edited && e.editor?.three?.length ? e.editor : null;
+  if (ed3) plan.push(['three', 'The Three Things', 'What mattered, in order, and what would change the picture']);
   if (e.story?.say || e.lead?.length) plan.push(['story', 'The Story', e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
   if (e.scorecard?.length) plan.push(['score', 'The Scorecard', `${e.scorecard.length} prints graded against the prediction markets`]);
@@ -443,13 +468,23 @@ function buildPages(e) {
     <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
     <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
+  // THE THREE THINGS (the Editor): Gartman's numbered list, Curry's 'what would change the picture', the follow-up on the last question and a word of the day
+  if (ed3) {
+    let h = `<div class="sheet">${head('The Three Things', ed3.headline || 'The three things', ed3.dek ? esc(ed3.dek) : '')}<div class="three grow">`;
+    h += ed3.three.map((t, i) => `<div class="card"><div class="num">${i + 1}</div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.watch ? `<p class="small watch"><b>What would change the picture:</b> ${esc(t.watch)}</p>` : ''}</div>`).join('') + '</div>';
+    if (ed3.followUp || ed3.word) h += `<div class="grid2" style="margin-top:14px">${ed3.followUp ? `<div class="note"><b>Last time we asked</b> (${esc(ed3.followUp.asked ?? '')}): ${esc(ed3.followUp.question)}<br>${esc(ed3.followUp.answer)}</div>` : '<div></div>'}${ed3.word ? `<div class="note"><b>Word of the day: ${esc(ed3.word.term)}.</b> ${esc(ed3.word.text)}</div>` : ''}</div>`;
+    h += `<p class="aiby">${AIBY}</p>`;
+    add('three', 'The Three Things', h + fol('three') + '</div>');
+  }
+
   // THE STORY
   if (e.story?.say || e.lead?.length) {
     const s0 = e.story;
-    let h = `<div class="sheet">${head('The Story', s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
+    let h = `<div class="sheet">${head('The Story', s0?.title || s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
     if (s0?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(s0.against)}</div>`;
     if (s0?.question) h += `<div class="note"><b>The open question:</b> ${esc(s0.question)}</div>`;
     h += `</div><div class="stack">${(s0?.stories ?? []).map(s => `<div class="card">${s.figure ? `<div class="pull"><b>${esc(s.figure)}</b><span>${esc(s.figLabel ?? '')}</span></div>` : ''}<h3>${esc(s.title)}</h3><p class="small">${esc(s.text)}</p></div>`).join('')}</div></div>`;
+    if (e.edited && e.editor?.story) h = h.replace(/<\/div><div class="stack">/, `<p class="aiby">${AIBY}</p></div><div class="stack">`);
     add('story', 'The Story', h + fol('story') + '</div>');
   }
 
@@ -570,7 +605,8 @@ function buildPages(e) {
     <li><b>Not regulated.</b> The Helix Letter and its authors are not authorised or regulated by the Financial Conduct Authority or any other financial regulator. For decisions about your money, speak to an authorised adviser.</li>
     <li><b>Data and accuracy.</b> Each issue is built automatically from third-party data, which can be delayed, incomplete or wrong. No guarantee of accuracy or completeness is given, and nothing should be relied on without checking it.</li>
     <li><b>Sources.</b> Prediction-market odds from Kalshi; option expiries from public DTCC swap-data reports; government yields from FRED, the ECB and the Bank of England; money-market figures from the New York Fed, the US Treasury and the OFR; market prices from broker and exchange feeds. The figures belong to their sources.</li>
-  </ol><p>${esc(e.note ?? '')} Shared with a small group of friends.</p></div>`;
+  </ol><p>${esc(e.note ?? '')}${e.edited ? ` ${AIBY}` : ''} Shared with a small group of friends.</p></div>`;
+  if (e.edited && e.editor?.signoff) h += `<p class="signoff">${esc(e.editor.signoff)}</p>`;
   h += `<div class="joke">${esc(JOKES[(issueNo - 1) % JOKES.length])}</div>`;
   add('back', 'The Back Page', h + fol('back') + '</div>', false);
   P.quiz = qs; P.plan = plan; P.issueNo = issueNo;
@@ -687,7 +723,7 @@ function quizOf(e) {
 
 // ---------- the book ----------
 function render(e) {
-  CUR = e; const P = buildPages(e); PAGES = P;
+  CUR = e; const P = buildPages(withEditor(e)); PAGES = P; edBar(e);
   if (!BOOTED && !still) { BOOTED = true; const ov = document.createElement('div'); ov.className = 'bootov'; ov.innerHTML = boot(e, P.issueNo); document.body.append(ov); const kill = () => { ov.classList.add('gone'); setTimeout(() => ov.remove(), 500); }; ov.addEventListener('click', kill); setTimeout(kill, 3300); }
   $('book').innerHTML = P.map((p, i) => `<section class="page${p.key === 'cover' ? ' cover' : ''}${p.fit ? ' fit' : ''}" id="pg${i + 1}" aria-label="${esc(p.label)}">${p.html}</section>`).join('');
   $('tocList').innerHTML = P.map((p, i) => `<li data-go="${i + 1}"><span>${i + 1}</span>${esc(p.label)}${i && P.plan[i - 1]?.[2] ? `<em>${esc(P.plan[i - 1][2])}</em>` : ''}</li>`).join('');
@@ -754,9 +790,38 @@ let tx = null, ty = 0;
 $('book').addEventListener('touchstart', ev => { tx = ev.touches[0].clientX; ty = ev.touches[0].clientY; }, { passive: true });
 $('book').addEventListener('touchend', ev => { if (tx == null) return; const dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 70 && Math.abs(dy) < 60 && !ev.target.closest('table')) go(AT + (dx < 0 ? 1 : -1)); }, { passive: true });
 
+// THE OWNER'S PREVIEW (?editor=1): the Editor's words beside the original, before they go to readers. The edit route is owner-only and on the main app only.
+const EDPREVIEW = new URLSearchParams(location.search).get('editor') === '1';
+let EDINFO = null;
+async function withEdit(ed) {
+  EDINFO = null; if (!EDPREVIEW) return ed;
+  try { const j = await getJSON(`/api/helix/letter/edit/${encodeURIComponent(ed.id)}`); EDINFO = j; if (j.edit?.ok && !ed.editor) ed = { ...ed, editor: j.edit.fields }; } catch (err) { EDINFO = { error: err.message }; }
+  return ed;
+}
+function edBar(e) {
+  let bar = document.getElementById('edbar'); if (!EDPREVIEW) { bar?.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'edbar'; document.body.append(bar); }
+  const ed = EDINFO?.edit;
+  let h = `<b>Helix Editor</b> · switch: ${esc(EDINFO?.mode ?? '?')}<br>`;
+  if (EDINFO?.error) h += `Could not read the edit (${esc(EDINFO.error)}).`;
+  else if (!ed) h += EDINFO?.running ? 'Writing now; reload in a minute.' : 'No edit for this edition yet.';
+  else if (!ed.ok) h += `The edit failed: ${esc(ed.error ?? 'too little survived the checks')}.`;
+  else h += `Showing: <b>${SHOW_ORIGINAL ? 'the original' : 'the Editor’s words'}</b> · ${ed.stats?.words ?? '?'} words, ${ed.stats?.avgSentence ?? '?'} per sentence · ${ed.dropped?.length ?? 0} sentences dropped by the checks`;
+  if (ed?.dropped?.length) h += `<details><summary>What the checks dropped</summary><ol>${ed.dropped.map(d => `<li>${esc(d.s)} <i>(${esc(d.why)}, ${esc(d.where)})</i></li>`).join('')}</ol></details>`;
+  if (ed?.ok) h += `<button type="button" id="edSwap">${SHOW_ORIGINAL ? 'Show the Editor' : 'Show the original'}</button>`;
+  h += `<button type="button" id="edRun">${ed ? 'Write it again' : 'Write it now'}</button>`;
+  bar.innerHTML = h;
+  document.getElementById('edSwap')?.addEventListener('click', () => { SHOW_ORIGINAL = !SHOW_ORIGINAL; render(CUR); });
+  document.getElementById('edRun').addEventListener('click', async ev => {
+    ev.target.disabled = true; ev.target.textContent = 'Writing (about a minute) ...';
+    try { const r = await fetch(`/api/helix/letter/edit/${encodeURIComponent(e.id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); const j = await r.json(); if (!j.edit) throw new Error(j.error ?? r.status); EDINFO = { ...(EDINFO ?? {}), edit: j.edit }; const base = { ...CUR }; delete base.editor; render(j.edit.ok ? { ...base, editor: j.edit.fields } : base); }
+    catch (err) { ev.target.textContent = `Failed: ${err.message}`; }
+  });
+}
+
 const fail = msg => { $('book').innerHTML = `<section class="page on"><div class="sheet"><p class="empty">${esc(msg)}</p></div></section>`; };
 async function open(id) {
-  try { const j = await getJSON(`${API}/${encodeURIComponent(id)}`); if (!j.ok) throw new Error(j.error); history.replaceState(null, '', `${location.pathname}?id=${encodeURIComponent(id)}`); render(j.edition); }
+  try { const j = await getJSON(`${API}/${encodeURIComponent(id)}`); if (!j.ok) throw new Error(j.error); history.replaceState(null, '', `${location.pathname}?id=${encodeURIComponent(id)}${EDPREVIEW ? '&editor=1' : ''}`); render(await withEdit(j.edition)); }
   catch (err) { fail(`That edition could not be read (${err.message}).`); }
 }
 

@@ -18,7 +18,7 @@ const items = [
   { kind: 'close', text: 'That is the briefing.' },
 ];
 const s = sectionsFromPlan(items);
-assert.deepEqual(s.standfirst, ['Good morning. This is Helix.', 'Gold leads.']); assert.deepEqual(s.lead, ['First, gold rallied 1.2 percent.']);
+assert.deepEqual(s.standfirst, ['Good morning. This is Helix.', 'Gold leads.']); assert.deepEqual(s.lead, ['First, gold rallied 1.2%.']);
 assert.equal(s.sections.length, 1, 'an empty chapter is dropped'); assert.equal(s.sections[0].items[0].figure.value, '2');
 
 const odds = { events: [{ country: 'US', event: 'CPI m/m', ms: Date.parse('2026-12-10T13:30:00Z'), phase: 'upcoming', odds: { liquid: true, kind: 'ladder', middle: 0.2, range80: [0.1, 0.3], buckets: [{ lo: 0.1, hi: 0.2, p: 0.4 }] }, say: { pre: 'The prediction markets put...' } }, { country: 'US', event: 'Claims', ms: Date.parse('2026-12-10T13:30:00Z'), odds: { liquid: false } }] };

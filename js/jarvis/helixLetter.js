@@ -7,6 +7,12 @@
 //   GET  /api/helix/letter/public/<id>        no auth: one edition (id = YYYY-MM-DD-morning | YYYY-MM-DD-evening), with the programme's YouTube video when it is up
 //                                             (video: { id, title, seconds }: the same part on the same London day from the media archive; the owner asked for the
 //                                             video in the paper, so an unlisted video's id is shown to the paper's readers)
+//   THE EDITOR (owner 2026-12-11; js/jarvis/helixEditorCore.js): after each POST, ONE model call rewrites the paper's words for reading (guards in the core).
+//   GET  /api/helix/letter/editor             owner only: the switch { mode: off | shadow | live } (KV helix_letter_editor_v1; default shadow) and today's calls
+//   POST /api/helix/letter/editor             owner only: { mode } sets the switch
+//   GET  /api/helix/letter/edit/<id>          owner only: the edit (R2 helix/letter/edit/<id>.json) beside the edition, for letter.html?editor=1
+//   POST /api/helix/letter/edit/<id>          owner only: run the Editor again for one edition (same day cap; one try, no retry: the paid-API rule)
+//   In 'live' mode the public edition carries e.editor (the surviving fields); in 'shadow' only the owner's compare view shows them.
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
@@ -14,14 +20,43 @@ import { validEdition, indexEntry, videoFor } from './helixLetterCore.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
+import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats } from './helixEditorCore.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
 const NOINDEX = 'noindex, nofollow, noarchive';
+const EDITOR_KV = 'helix_letter_editor_v1', EDITOR_DAY_CAP = 6, MODES = new Set(['off', 'shadow', 'live']);
+const editKey = id => `helix/letter/edit/${id}.json`;
 
 export async function mount(app, deps) {
   const { ownerOnly, r2, kv } = deps;
   const r2On = () => !!r2?.configured?.();
   let list = null; const eds = new Map();
+  const calls = { day: null, n: 0 }, running = new Set();
+  const today = () => londonDate(Date.now());
+  const readMode = async () => { try { const v = kv?.get ? await kv.get(EDITOR_KV) : null; const m = (typeof v === 'string' ? JSON.parse(v) : v)?.mode; return MODES.has(m) ? m : 'shadow'; } catch { return 'shadow'; } };
+
+  // THE EDITOR: one call for one edition; never throws (a failure is stored as { ok: false, error } so the compare view says why)
+  async function runEditor(e, prevEntry) {
+    if (typeof deps.callModel !== 'function') return { ok: false, error: 'no model on this server' };
+    if (running.has(e.id)) return { ok: false, error: 'already running for this edition' };
+    if (calls.day !== today()) { calls.day = today(); calls.n = 0; }
+    if (calls.n >= EDITOR_DAY_CAP) return { ok: false, error: `the editor's budget for today (${EDITOR_DAY_CAP} calls) is used` };
+    calls.n++; running.add(e.id);
+    const t0 = Date.now(), pack = editorPack(e, prevEntry);
+    let rec;
+    try {
+      const reply = await deps.callModel({ task: 'helix-letter-editor', system: EDITOR_SYSTEM, prompt: editorPrompt(pack), maxTokens: 4000, temperature: 0.6, label: `helix-letter-editor:${e.id}` });
+      const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+      if (!out || typeof out !== 'object') throw new Error(`the editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
+      const r = applyEditor(out, pack);
+      rec = { v: r.v, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: r.ok, fields: r.fields, dropped: r.dropped, stats: readingStats(r.fields), raw: out };
+    } catch (err) { rec = { v: 1, id: e.id, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
+    finally { running.delete(e.id); }
+    try { await r2.putJSON(editKey(e.id), rec); } catch (err) { rec.storeError = err.message; }
+    eds.delete(e.id);
+    return rec;
+  }
+  const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => x.id < id).sort((a, b) => (a.id < b.id ? 1 : -1))[0] ?? null; };
 
   app.post('/api/helix/letter', ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -34,8 +69,36 @@ export async function mount(app, deps) {
       const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort((a, b) => (a.id < b.id ? 1 : -1)).slice(0, KEEP);
       await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
       list = null; eds.delete(v.id);
-      res.json({ ok: true, id: v.id, editions: editions.length });
+      const mode = await readMode();
+      if (mode !== 'off' && r2On()) { const prev = editions.filter(x => x.id < v.id)[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
+      res.json({ ok: true, id: v.id, editions: editions.length, editor: mode });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+
+  app.get('/api/helix/letter/editor', ownerOnly, async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, mode: await readMode(), calls: calls.day === today() ? calls.n : 0, cap: EDITOR_DAY_CAP, model: typeof deps.callModel === 'function' });
+  });
+  app.post('/api/helix/letter/editor', ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const mode = String(req.body?.mode ?? ''); if (!MODES.has(mode)) return res.status(400).json({ ok: false, error: 'mode = off | shadow | live' });
+    try { await kv.put(EDITOR_KV, JSON.stringify({ mode, at: new Date().toISOString() })); eds.clear(); res.json({ ok: true, mode }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+  const idOk = id => /^\d{4}-\d{2}-\d{2}-(morning|evening)$/.test(id);
+  app.get('/api/helix/letter/edit/:id', ownerOnly, async (req, res) => {
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': NOINDEX });
+    const id = String(req.params.id ?? ''); if (!idOk(id)) return res.status(400).json({ ok: false, error: 'bad id' });
+    if (!r2On()) return res.json({ ok: false, error: 'R2 not configured' });
+    const edit = await r2.getJSON(editKey(id)).catch(() => null);
+    res.json({ ok: true, id, mode: await readMode(), running: running.has(id), edit });
+  });
+  app.post('/api/helix/letter/edit/:id', ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const id = String(req.params.id ?? ''); if (!idOk(id)) return res.status(400).json({ ok: false, error: 'bad id' });
+    if (!r2On()) return res.json({ ok: false, error: 'R2 not configured' });
+    const e = await r2.getJSON(`helix/letter/${id}.json`).catch(() => null); if (!e) return res.status(404).json({ ok: false, error: 'no such edition' });
+    const rec = await runEditor({ ...e, id }, await prevOf(id));
+    res.json({ ok: !!rec.ok, edit: rec });
   });
 
   app.get('/api/helix/letter/public/index', async (_req, res) => {
@@ -60,6 +123,10 @@ export async function mount(app, deps) {
           e.video = videoFor(mergeVideos(readArchive(arc), publishedVideos(readStore(pub).items)).videos, e.date, e.part, new Set(readHidden(hid)), londonDate);
         } catch (err) { e.video = null; }
       }
+      if ((await readMode()) === 'live') {      // the Editor's words go to readers only when the owner switched it live; any field that did not survive keeps the original
+        const ed = await r2.getJSON(editKey(id)).catch(() => null);
+        e.editor = ed?.ok ? { ...ed.fields, at: ed.at } : null;
+      } else delete e.editor;
       eds.set(id, { at: Date.now(), e }); if (eds.size > 20) eds.delete(eds.keys().next().value);
       res.json({ ok: true, edition: e });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

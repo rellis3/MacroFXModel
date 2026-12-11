@@ -253,6 +253,8 @@ export const FULL_EXCLUDED = [
   { path: 'helix/podcast/voice/info', why: 'owner / push-auth: which two voices the podcast uses and the ElevenLabs budget left; configuration, not data' },
   // the PUBLIC podcast (js/jarvis/helixPodcastPublic.js, 2026-11-28): no-auth read-only list, feed and MP3s for the standalone site's player; the R2 index is the record
   { path: 'helix/letter/public/index', why: 'public read-only list of The Helix Letter editions (R2 helix/letter/index.json); each edition is the record, written by the broadcast' },
+  { path: 'helix/letter/edit', why: 'owner only: the Helix Editor\'s rewrite of one Letter edition (R2 helix/letter/edit/<id>.json) beside the original, for the owner to compare; the R2 file is the record' },
+  { path: 'helix/letter/editor', why: 'owner only: the Helix Editor switch (off | shadow | live) in KV; configuration, not data' },
   { path: 'helix/letter', why: 'owner POST: one Helix Letter edition built by the broadcast at air time into R2 helix/letter/<id>.json; a write, nothing to snapshot' },
   { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },
   { path: 'helix/podcast/public/feed.xml', why: 'public RSS feed for podcast apps, rendered from R2 helix/podcast/index.json on request; XML, not a terminal feed' },
