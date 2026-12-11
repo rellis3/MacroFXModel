@@ -98,4 +98,6 @@ tests. The per-level tables are descriptive.
 
 ## Amendments
 
-(none)
+- 2026-12-11, before the run: OANDA's London-midnight daily candles include a Sunday-evening stub bar. `fetch_fx_hl.mjs` folds it
+  into Monday, so the hold counts trading sessions. `midnight-daily-bias-backfill/fetch.mjs` was given a Windows fix for its
+  "run directly" check (no data change). No outcome had been computed.
