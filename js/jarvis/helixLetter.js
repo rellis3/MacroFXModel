@@ -16,7 +16,7 @@
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
-import { validEdition, indexEntry, videoFor } from './helixLetterCore.js';
+import { validEdition, indexEntry, videoFor, editionKey, newestFirst } from './helixLetterCore.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
@@ -65,14 +65,17 @@ export async function mount(app, deps) {
   setTimeout(async () => {
     try {
       if (!r2On() || (await readMode()) === 'off') return;
-      const idx = await r2.getJSON(INDEX_KEY).catch(() => null), top = (idx?.editions ?? [])[0]; if (!top) return;
-      const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) return;      // an older brief's edit is written again once
-      const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) return;
-      const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
-      console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
+      const idx = await r2.getJSON(INDEX_KEY).catch(() => null);
+      for (const top of (idx?.editions ?? []).slice().sort(newestFirst).slice(0, 2)) {      // the newest two: a morning and an evening
+        const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) continue;      // an older brief's edit is written again once
+        const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) continue;
+        const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
+        if (!rec.ok && have?.ok) { await r2.putJSON(editKey(top.id), have).catch(() => {}); eds.delete(top.id); }      // a failed rewrite keeps the good edit
+        console.log(`[helix-letter] editor catch-up ${top.id}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
+      }
     } catch (err) { console.warn('[helix-letter] editor catch-up failed:', err.message); }
   }, 90_000).unref?.();
-  const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => x.id < id).sort((a, b) => (a.id < b.id ? 1 : -1))[0] ?? null; };
+  const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => editionKey(x.id) < editionKey(id)).sort(newestFirst)[0] ?? null; };
 
   app.post('/api/helix/letter', ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -82,11 +85,11 @@ export async function mount(app, deps) {
       const e = { ...req.body, id: v.id };
       await r2.putJSON(`helix/letter/${v.id}.json`, e);
       const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
-      const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort((a, b) => (a.id < b.id ? 1 : -1)).slice(0, KEEP);
+      const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
       await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
       list = null; eds.delete(v.id);
       const mode = await readMode();
-      if (mode !== 'off' && r2On()) { const prev = editions.filter(x => x.id < v.id)[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
+      if (mode !== 'off' && r2On()) { const prev = editions.filter(x => editionKey(x.id) < editionKey(v.id))[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
       res.json({ ok: true, id: v.id, editions: editions.length, editor: mode });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
@@ -130,7 +133,7 @@ export async function mount(app, deps) {
     res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': NOINDEX });
     try {
       if (!list || Date.now() - list.at > LIST_TTL) {
-        const idx = r2On() ? await r2.getJSON(INDEX_KEY).catch(() => null) : null; let editions = idx?.editions ?? [];
+        const idx = r2On() ? await r2.getJSON(INDEX_KEY).catch(() => null) : null; let editions = (idx?.editions ?? []).slice().sort(newestFirst);      // the stored list may hold the old order
         const top = editions[0], age = top ? Date.now() - Date.parse(top.builtAt ?? '') : Infinity;
         if (top && age >= 0 && age < HOLD_MAX) { const v = await videoOfEdition(top.date, top.part).catch(() => null); if (!v) editions = editions.slice(1); }
         list = { at: Date.now(), editions };

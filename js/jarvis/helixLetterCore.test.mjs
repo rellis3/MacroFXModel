@@ -75,3 +75,11 @@ console.log('helixLetterCore: ok');
   assert.equal(C3.buildEdition({ inp: {}, items: [], part: 'morning', date: '2026-12-11' }).chain, null);
   console.log('helixLetterCore chain: ok');
 }
+
+// edition order: the evening after the morning of the same day (a plain id sort put 'evening' first)
+{
+  const { newestFirst } = await import('./helixLetterCore.js');
+  const l = ['2026-12-10-evening', '2026-12-11-morning', '2026-12-11-evening', '2026-12-10-morning'].map(id => ({ id })).sort(newestFirst).map(x => x.id);
+  if (l.join() !== '2026-12-11-evening,2026-12-11-morning,2026-12-10-evening,2026-12-10-morning') throw new Error('edition order: ' + l.join());
+  console.log('helixLetterCore order: ok');
+}
