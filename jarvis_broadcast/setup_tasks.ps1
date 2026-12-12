@@ -13,21 +13,28 @@
 #   Helix Upload Retry     daily 08:15, every 2 h to 23:15       run_upload_retry.bat   retries failed uploads; exits at once when there are none
 #   (Helix Podcast Daily   retired 2026-12-06: deleted if found; the podcast is weekly plus release flashes)
 #   Helix Podcast Weekly   Sundays 18:50                         run_podcast.bat weekly the weekly deep dive (no browser), after the 18:00 week ahead; window Sun 18:30-23:59
+#   The themed shows (2026-12-12), each with a same-day catch-up (the build exits at once when the episode is already on the feed), no console window:
+#   Helix Podcast Profile      Mondays 19:30 (22:00)    run_podcast.bat profile      Market Profiles, one market a week
+#   Helix Podcast How It Works Tuesdays 18:30 (22:00)   run_podcast.bat howitworks   one mechanism from the ground up
+#   Helix Podcast Diary        Wednesdays 19:30 (22:00) run_podcast.bat diary        the research diary (PRIVATE feed)
+#   Helix Podcast Teardown     Thursdays 18:30 (22:00)  run_podcast.bat teardown     one paper from the library
+#   Helix Podcast Lesson       Saturdays 10:00 (15:00)  run_podcast.bat lesson       a Theory Lab class talked through
+#   Helix Podcast Preview      Sun-Thu 17:45 (20:15)    run_podcast.bat preview      the night before a big release; exits at once when none is due
 # The Short and the video's podcast episode need no task: they are made by the morning / evening runs. The release FLASH podcast needs none either: special_check.py builds it.
 param([switch]$WhatIf)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $user = "$env:USERDOMAIN\$env:USERNAME"
 
-function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool]$CatchUp, [TimeSpan]$Limit, [string]$What, [string]$Arg = '') {
+function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool]$CatchUp, [TimeSpan]$Limit, [string]$What, [string]$Arg = '', [bool]$Hide = $false) {
   if (Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue) { Write-Host "exists, left as it is: $Name"; return }
   $path = Join-Path $here $Bat
   if (-not (Test-Path $path)) { throw "missing $path" }
   if ($WhatIf) { Write-Host "would register: $Name -> $path $Arg  ($What)"; return }
   # The frequent checks run with no console window (owner, 2026-12-10: a command box kept popping up): wscript + run_hidden.vbs waits for the
   # batch, so the exit code and "do not start a new instance" still work. The recording tasks keep the plain launch.
-  $hidden = @('run_special_check.bat', 'run_upload_retry.bat') -contains $Bat
-  $action = if ($hidden) { New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('//B //Nologo "' + (Join-Path $here 'run_hidden.vbs') + '" "' + $path + '"') -WorkingDirectory $here }
+  $hidden = $Hide -or (@('run_special_check.bat', 'run_upload_retry.bat') -contains $Bat)
+  $action = if ($hidden) { New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('//B //Nologo "' + (Join-Path $here 'run_hidden.vbs') + '" "' + $path + '"' + $(if ($Arg) { ' ' + $Arg } else { '' })) -WorkingDirectory $here }
             elseif ($Arg) { New-ScheduledTaskAction -Execute $path -Argument $Arg -WorkingDirectory $here } else { New-ScheduledTaskAction -Execute $path -WorkingDirectory $here }
   $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit $Limit -MultipleInstances IgnoreNew
   $set.WakeToRun = $Wake
@@ -75,3 +82,15 @@ if (Get-ScheduledTask -TaskName 'Helix Podcast Daily' -ErrorAction SilentlyConti
 # exits at once when this week's episode is already on the feed, so the catch-up only builds when 18:50 did not finish.
 $podWeekly = @((New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '18:50'), (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '21:30'))
 Add-HelixTask 'Helix Podcast Weekly' 'run_podcast.bat' $podWeekly $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. weekly podcast deep dive (audio only, two voices) to the private feed, Sunday evenings. Telegram note from the server.' 'weekly'
+
+# THE THEMED SHOWS (owner, 2026-12-12: "build the schedule and the missing weekly shows ... voiced by the Modal voices"). Each builds one episode a week: the server
+# writes the script (Opus, the same task as the weekly), VibeVoice on Modal voices it with the transcript check, and it is published like the weekly.
+# A same-day catch-up: podcast_build.py exits at once when the episode is already on the feed. No console window (wscript + run_hidden.vbs).
+function Show-Triggers([string]$Day, [string[]]$Times) { @($Times | ForEach-Object { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Day -At $_ }) }
+Add-HelixTask 'Helix Podcast Profile' 'run_podcast.bat' (Show-Triggers 'Monday' @('19:30', '22:00')) $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. podcast: Market Profiles, one market a week (Mondays). Telegram note from the server.' 'profile' $true
+Add-HelixTask 'Helix Podcast How It Works' 'run_podcast.bat' (Show-Triggers 'Tuesday' @('18:30', '22:00')) $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. podcast: How It Works, one mechanism a week (Tuesdays). Telegram note from the server.' 'howitworks' $true
+Add-HelixTask 'Helix Podcast Diary' 'run_podcast.bat' (Show-Triggers 'Wednesday' @('19:30', '22:00')) $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. podcast: the research diary, PRIVATE feed (Wednesdays). Telegram note from the server.' 'diary' $true
+Add-HelixTask 'Helix Podcast Teardown' 'run_podcast.bat' (Show-Triggers 'Thursday' @('18:30', '22:00')) $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. podcast: Paper Teardown, one paper a week (Thursdays). Telegram note from the server.' 'teardown' $true
+Add-HelixTask 'Helix Podcast Lesson' 'run_podcast.bat' (Show-Triggers 'Saturday' @('10:00', '15:00')) $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. podcast: Lesson companion, a Theory Lab class talked through (Saturdays). Telegram note from the server.' 'lesson' $true
+$prev = @((New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday, Monday, Tuesday, Wednesday, Thursday -At '17:45'), (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday, Monday, Tuesday, Wednesday, Thursday -At '20:15'))
+Add-HelixTask 'Helix Podcast Preview' 'run_podcast.bat' $prev $false $true (New-TimeSpan -Hours 1 -Minutes 30) 'H.E.L.I.X. podcast: the release preview, the night before a big release (Sun-Thu). Exits at once when none is due.' 'preview' $true

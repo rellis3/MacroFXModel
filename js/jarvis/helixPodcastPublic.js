@@ -13,8 +13,8 @@
 import { PARTS } from './helixBroadcastCore.js';
 import { byteRange } from './helixMediaCore.js';
 
-export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily', 'podcast-profile', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson'];       // the real shows ONLY, never a video soundtrack
-export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily', 'podcast-profile': 'Market Profiles', 'podcast-howitworks': 'How It Works', 'podcast-teardown': 'Paper Teardown', 'podcast-lesson': 'Lesson companion' };
+export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily', 'podcast-profile', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson', 'podcast-preview'];       // the real shows ONLY, never a video soundtrack; never 'podcast-diary' (private: C.OG material and research numbers)
+export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily', 'podcast-profile': 'Market Profiles', 'podcast-howitworks': 'How It Works', 'podcast-teardown': 'Paper Teardown', 'podcast-lesson': 'Lesson companion', 'podcast-preview': 'Release preview' };
 // The people and each show's line-up (owner 2026-12-08: "each podcast show will have different people"). ONE place: the player shows it, and the script writer reads
 // SHOWS[part].hosts for who speaks. An episode's own hosts (the voices actually heard, sent on upload) win over the show's line-up.
 export const PEOPLE = {
@@ -30,6 +30,7 @@ export const SHOWS = {
   'podcast-howitworks': { line: 'One market mechanism explained from the ground up, such as options gamma, delta hedging or a futures roll.', for: 'Anyone learning: no maths needed to follow it.', hosts: ['Sophie', 'Tom'] },
   'podcast-teardown': { line: 'One research paper taken apart: what it claims, how it was tested, and whether it holds up.', for: 'Quants and curious traders who want to judge research for themselves.', hosts: ['Sophie', 'Tom', 'Graham'] },
   'podcast-lesson': { line: 'The audio companion to a Theory Lab lesson: the same idea, talked through.', for: 'People working through the Theory Lab lessons.', hosts: ['Sophie', 'Tom'] },
+  'podcast-preview': { line: 'The night before a big release: what is due, why it matters, how the last few came in and what is priced. Never which way.', for: 'Anyone who wants to know what to listen for tomorrow.', hosts: ['Sophie', 'Hannah', 'Tom'] },
   'podcast-daily': { line: 'The day in markets (retired 6 Dec 2026). Two narrator voices.', hosts: [] },
 };
 /** The public show list for the player: label, one line, and the line-up with roles. */

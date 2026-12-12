@@ -4,6 +4,8 @@ writes an MP3 with ID3 chapters and uploads it to the private feed (helix_notify
 
   python podcast_build.py --kind daily --force          RETIRED as a scheduled run (owner 2026-12-06: the podcast is weekly plus release flashes); by hand only
   python podcast_build.py --kind weekly                 Sundays 18:50 ("Helix Podcast Weekly", run_podcast.bat weekly): after the 18:00 week ahead
+  python podcast_build.py --kind profile|howitworks|diary|teardown|lesson   the themed shows, one a week each (Mon 19:30, Tue 18:30, Wed 19:30, Thu 18:30, Sat 10:00; catch-ups at 22:00)
+  python podcast_build.py --kind preview                the night before a big release (Sun-Thu 17:45, catch-up 20:15); exits quietly when nothing big is due tomorrow
   python podcast_build.py --kind flash --release-key K --release-ms MS --release-ccy USD --release-name "Non-farm payrolls"   (special_check.py, after a release special)
   python podcast_build.py --kind daily --dry-run        a REAL fact pack from the live public site, the TEMPLATE dialogue (no model call), the first 3 lines voiced with the
                                                         free Edge voices, a short MP3 in --out. Needs node and the repo (scripts/helix_podcast_script.mjs). Never uploads.
@@ -275,6 +277,9 @@ def main(argv=None) -> int:
                     j = None
             if not reuse:
                 j = helix_notify.podcast_script(a.base, a.kind, release, model=not a.template, log=log)
+            if j and j.get('skip'):      # a themed show with nothing to make today (no big release tomorrow, a quiet research week): not a failure
+                log(f"{a.kind} podcast: nothing to make today ({j.get('reason')})")
+                return 0
             if not j or not j.get('ok') or not j.get('segments'):
                 raise RuntimeError(f"no script from the server: {(j or {}).get('error', 'no answer')}")
             segs = j['segments']
@@ -303,7 +308,7 @@ def main(argv=None) -> int:
             if a.kind == 'weekly':
                 clips, segs = with_thesis_clip(clips, segs, now.date())
         (work / 'script.json').write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
-        title = pc.episode_title(a.kind, now.date(), (release or {}).get('name')) + (' (dry run)' if a.dry_run else '')
+        title = pc.episode_title(a.kind, now.date(), (release or {}).get('name'), j.get('episodeTitle')) + (' (dry run)' if a.dry_run else '')
         mp3 = work / f'{ep}.mp3'
         res = assemble(ff, clips, segs, work, mp3, title)
         log(f"built {mp3} ({mp3.stat().st_size // 1024} KB, {res['seconds']} s, {len(res['chapters'])} chapters, measured {res['lufs']} LUFS before normalising to -16)")

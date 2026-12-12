@@ -10,8 +10,14 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-PARTS = {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash'}
-LABEL = {'daily': 'Daily', 'weekly': 'Weekly', 'flash': 'Release flash'}
+PARTS = {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash',
+         # the themed shows (scheduled 2026-12-12; fact packs in js/jarvis/helixPodcastShows.js). diary is PRIVATE: the server never lists it on the public feed
+         'profile': 'podcast-profile', 'howitworks': 'podcast-howitworks', 'teardown': 'podcast-teardown', 'lesson': 'podcast-lesson', 'preview': 'podcast-preview', 'diary': 'podcast-diary'}
+LABEL = {'daily': 'Daily', 'weekly': 'Weekly', 'flash': 'Release flash', 'profile': 'Market Profiles', 'howitworks': 'How It Works', 'teardown': 'Paper Teardown',
+         'lesson': 'Lesson companion', 'preview': 'Release preview', 'diary': 'Research diary'}
+# the weekly slot of each show: (weekday Mon=0, first minute of the London day it may start); the window runs to midnight, so a 22:00 catch-up still builds
+SHOW_SLOT = {'profile': (0, 19 * 60 + 30), 'howitworks': (1, 18 * 60 + 30), 'diary': (2, 19 * 60 + 30), 'teardown': (3, 18 * 60 + 30), 'lesson': (5, 10 * 60)}
+PREVIEW_DAYS, PREVIEW_FROM = (6, 0, 1, 2, 3), 17 * 60     # Sunday to Thursday evenings, for a big release the next day
 SR = 44100
 INTRO_S = 4.0                # the intro sting
 STING_S = 1.6                # the stinger between chapters
@@ -50,8 +56,10 @@ def episode_id(d: date, kind: str, release_key: str | None = None) -> str:
     return f'{d.isoformat()}-{PARTS[kind]}{tail}'[:64]
 
 
-def episode_title(kind: str, d: date, release_name: str | None = None) -> str:
+def episode_title(kind: str, d: date, release_name: str | None = None, show_title: str | None = None) -> str:
     day = f"{d.strftime('%a')} {d.day} {d.strftime('%b')}"
+    if show_title:      # a themed show: the server names the episode ("Market Profiles: the euro against the dollar")
+        return f'H.E.L.I.X. {show_title[:90]} · {day}'
     if kind == 'flash':
         return f"H.E.L.I.X. Release flash · {(release_name or 'the release')[:60]} · {day}"
     return f'H.E.L.I.X. {LABEL[kind]} · {day}'
@@ -68,6 +76,15 @@ def in_window(kind: str, now: datetime) -> tuple[bool, str | None]:
         if now.weekday() != 6:
             return False, 'the weekly podcast is Sundays only'
         return (18 * 60 + 30 <= m), None if 18 * 60 + 30 <= m else 'before 18:30'
+    if kind in SHOW_SLOT:
+        wd, start = SHOW_SLOT[kind]
+        if now.weekday() != wd:
+            return False, f"{LABEL[kind]} is a {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][wd]} show"
+        return (start <= m), None if start <= m else f'before {start // 60:02d}:{start % 60:02d}'
+    if kind == 'preview':
+        if now.weekday() not in PREVIEW_DAYS:
+            return False, 'the release preview runs Sunday to Thursday evenings'
+        return (PREVIEW_FROM <= m), None if PREVIEW_FROM <= m else 'before 17:00'
     return True, None
 
 

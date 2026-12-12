@@ -15,7 +15,11 @@
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
 // pushes open). Never open: the script route can spend money. Description only, like the rest of Helix.
-import { buildFactPack, scriptFor, KINDS, wordCount, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
+import { buildFactPack, scriptFor, KINDS, SHOW_KINDS, wordCount, splitGlossary, TAUGHT_KEY, TAUGHT_PENDING, podEpisodeId } from './helixPodcastCore.js';
+import * as SH from './helixPodcastShows.js';
+import { matchEvidence } from './paperRank.js';
+import { pickAhead } from '../eventOdds.js';
+import { readFile, readdir } from 'node:fs/promises';
 import { gatherInputs, traderReadFrom } from './helixPodcastData.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { cleanForSpeech, cacheKey, capCheck, AudioCache } from './voiceCore.js';
@@ -24,7 +28,7 @@ import { prepareWeekly, forwardItems, cleanForward, historyWanted, R2_FORWARD, R
 import { SEED_FORWARD } from './helixPodcastSeed.js';
 
 export const POLISH_DAY_CAP = 40;             // the conversation pass: one cheap call per chapter (about 9 for a weekly), counted apart from the script calls
-export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
+export const MODEL_DAY_CAP = 12;              // model calls a London day across every kind (a weekly or a show, a preview, two flashes, each with its one retry; 6 -> 12 with the themed shows, 2026-12-12)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
 export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';   // 2026-12-02 owner picked these by ear over Ryan + Libby (more natural). They fail now and then, so each line is tried 3 times, then the fallback below
 export const EDGE_HOST_FALLBACK = 'en-GB-RyanNeural', EDGE_ANALYST_FALLBACK = 'en-GB-LibbyNeural';
@@ -66,6 +70,12 @@ export async function loadPrior(today, getJSON, seeds = SEED_FORWARD) {
   return c?.items?.length ? { ...c, source: 'seed' } : null;
 }
 
+// the repo files the themed shows read (deployed with the app): Theory Lab classes, the learning paths, the market-stats tables, the research board
+const ROOT = new URL('../../', import.meta.url);
+const readText = rel => readFile(new URL(rel, ROOT), 'utf8');
+const readJ = async rel => JSON.parse(await readText(rel));
+const nextIso = iso => new Date(Date.parse(`${iso}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+
 export async function mount(app, deps) {
   const { express, ownerOnly, londonDate } = deps;
   const auth = (req, res, next) => (podAuthOk(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
@@ -74,7 +84,92 @@ export async function mount(app, deps) {
   let calls = { date: null, n: 0 }, polishCalls = { date: null, n: 0 };
   const building = new Map();
 
+  // THE THEMED SHOWS (2026-12-12): the source of this episode, its fact pack, then the same model call and gate as every podcast. Never the template: a show
+  // is published only from a model script (the laptop gets ok:false and a failure note). Returns { skip, reason } when there is nothing to make (no big
+  // release tomorrow, a quiet research week).
+  async function showSource(kind, nowMs, today, state) {
+    const ev = DESK_EVIDENCE;
+    if (kind === 'lesson') {
+      const files = (await readdir(new URL('theory-lab/class/', ROOT))).filter(f => f.endsWith('.json') && !f.endsWith('.timing.json')).map(f => f.slice(0, -5));
+      const order0 = SH.pathOrder(await readText('theory-lab/assets/paths-data.js').catch(() => ''));
+      const order = [...order0.filter(x => files.includes(x)), ...files.filter(x => !order0.includes(x)).sort()];
+      let st = state;
+      for (let k = 0; k < 40; k++) {
+        const id = SH.pickNext(order, st, today); if (!id) break;
+        const cls = await readJ(`theory-lab/class/${id}.json`).catch(() => null);
+        if (cls && SH.lessonUsable(cls).ok) return { pick: id, pack: SH.lessonPack({ cls, evidence: ev, nowMs }) };
+        st = SH.markPicked(st, `0000-skip-${String(k).padStart(2, '0')}`, id);
+      }
+      return { skip: true, reason: 'no Theory Lab class is usable' };
+    }
+    if (kind === 'howitworks') {
+      const id = SH.pickNext(SH.HOW_TOPICS.map(t => t.id), state, today), topic = SH.HOW_TOPICS.find(t => t.id === id);
+      const cls = topic?.lesson ? await readJ(`theory-lab/class/${topic.lesson}.json`).catch(() => null) : null;
+      return { pick: id, pack: SH.howPack({ topic, cls, evidence: ev, nowMs }) };
+    }
+    if (kind === 'teardown') {
+      let lib = null; try { lib = await deps.kv?.get?.('research_pod_papers'); if (typeof lib === 'string') lib = JSON.parse(lib); if (typeof lib === 'string') lib = JSON.parse(lib); } catch { lib = null; }
+      if (!Array.isArray(lib)) return { skip: true, reason: 'the paper library could not be read' };
+      const id = SH.pickNext(SH.paperOrder(lib), state, today), paper = lib.find(x => String(x?.id) === id);
+      lib = null;
+      if (!paper) return { skip: true, reason: 'no paper in the library is usable' };
+      const ourTests = matchEvidence(ev, `${paper.title} ${paper.notes?.claim ?? ''}`, 3);
+      return { pick: id, pack: SH.teardownPack({ paper, ourTests, nowMs }) };
+    }
+    if (kind === 'profile') {
+      const have = (await readdir(new URL('analysis/output/market-stats/web/', ROOT)).catch(() => [])).map(f => f.replace(/\.json$/, ''));
+      const id = SH.pickNext(SH.PROFILE_ORDER.filter(m => have.includes(m)), state, today); if (!id) return { skip: true, reason: 'no market-stats table is held' };
+      const table = await readJ(`analysis/output/market-stats/web/${id}.json`);
+      const [core, cot] = await Promise.all([deps.selfJson('/api/core/cb-pricing').catch(() => null), deps.selfJson('/api/cot-state').catch(() => null)]);
+      return { pick: id, pack: SH.profilePack({ inst: id, table, core, cot, evidenceHits: matchEvidence(ev, `${id} ${SH.MARKET_SAY[id] ?? ''}`, 3), nowMs }) };
+    }
+    if (kind === 'preview') {
+      const tomorrow = nextIso(today), events = await deps.selfJson('/api/events').catch(() => null);
+      const groups = SH.bigReleasesOn(events, tomorrow);
+      if (!groups.length) return { skip: true, reason: `no big release on ${tomorrow}` };
+      const history = {};
+      for (const g of groups) { const e = g.rows[0]; try { const j = await deps.selfJson(`/api/release-history?country=${encodeURIComponent(g.country)}&event=${encodeURIComponent(e.event)}&n=4`); if (j?.found && Array.isArray(j.rows)) history[`${g.country}|${e.event}`] = j.rows.slice(0, 4); } catch { /* said without it */ } }
+      const [rr, core, odds] = await Promise.all([deps.selfJson('/api/release-reactions').catch(() => null), deps.selfJson('/api/core/cb-pricing').catch(() => null), deps.selfJson('/api/event-odds').catch(() => null)]);
+      const ctry = new Set(groups.map(g => g.country)), lon = ms => SH.londonDate(ms);
+      const oddsPre = pickAhead(odds?.events ?? [], e => ctry.has(e.country) && lon(e.ms) === tomorrow, 2).map(b => b.say.pre);
+      const pack = SH.previewPack({ groups, history, rr, core, oddsPre, evidence: ev, nowMs });
+      return pack ? { pick: pack.topic.id, pack } : { skip: true, reason: 'nothing to preview' };
+    }
+    if (kind === 'diary') {
+      const board = await readJ('analysis/output/research-board/board.json').catch(() => null);
+      const pack = board ? SH.diaryPack({ board, today, nowMs }) : null;
+      return pack ? { pick: today, pack } : { skip: true, reason: board ? 'nothing moved on the research board this week' : 'the research board could not be read' };
+    }
+    return { skip: true, reason: `unknown show ${kind}` };
+  }
+  async function buildShow(kind, useModel) {
+    const nowMs = Date.now(), today = day(), r2 = deps.r2?.configured?.() ? deps.r2 : null;
+    const state = r2 ? await r2.getJSON(SH.SHOW_STATE_KEY(kind)).catch(() => null) : null;
+    const src = await showSource(kind, nowMs, today, state);
+    if (src.skip) return { skip: true, reason: src.reason };
+    const pack = src.pack;
+    const taught = r2 ? (await r2.getJSON(TAUGHT_KEY).catch(() => null))?.terms ?? {} : {};
+    { const sp = splitGlossary(pack.glossary, taught, today); pack.glossary = sp.explain; pack.known = sp.known; }
+    const d = today; if (calls.date !== d) calls = { date: d, n: 0 };
+    const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
+    const callModel = allowed ? async args => { calls.n++; return deps.callModel(args); } : null;
+    if (polishCalls.date !== d) polishCalls = { date: d, n: 0 };
+    const polishModel = allowed ? async args => { if (polishCalls.n >= POLISH_DAY_CAP) throw new Error(`the conversation pass budget for today (${POLISH_DAY_CAP} calls) is used`); polishCalls.n++; return deps.callModel(args); } : null;
+    const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed, polishModel });
+    if (useModel && !allowed) out.model.reason = calls.n + 2 > MODEL_DAY_CAP ? `the podcast's model budget for today (${MODEL_DAY_CAP} calls) is used` : out.model.reason;
+    out.words = wordCount(out.segments);
+    out.taught = { explain: pack.glossary.map(g => g.term), known: pack.known ?? [] };
+    out.topic = pack.topic; out.episodeTitle = pack.episodeTitle; out.desc = pack.desc;
+    if (!out.model?.used) return { refuse: `no model script (${out.model?.reason ?? 'unknown'}); a show is never published from the template`, model: out.model };
+    if (r2) {
+      await r2.putJSON(SH.SHOW_STATE_KEY(kind), SH.markPicked(state, today, src.pick)).catch(e => console.warn('[helixPodcast] show state', e?.message));
+      await r2.putJSON(`${TAUGHT_PENDING}${podEpisodeId(kind, today)}.json`, { terms: out.taught.explain, at: new Date().toISOString() }).catch(e => console.warn('[helixPodcast] taught pending', e?.message));
+    }
+    return out;
+  }
+
   async function build(kind, useModel, release) {
+    if (SHOW_KINDS.has(kind)) return buildShow(kind, useModel);
     const nowMs = Date.now();
     const { raw, errors } = await gatherInputs(p => deps.selfJson(p), { concurrency: 3 });
     const tr = traderReadFrom(raw, nowMs);
@@ -134,7 +229,7 @@ export async function mount(app, deps) {
 
   app.post('/api/helix/podcast/script', auth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const kind = String(req.query.kind ?? 'daily').toLowerCase(); if (!KINDS[kind]) return res.status(400).json({ ok: false, error: 'kind must be daily, weekly or flash' });
+    const kind = String(req.query.kind ?? 'daily').toLowerCase(); if (!KINDS[kind]) return res.status(400).json({ ok: false, error: `kind must be one of ${Object.keys(KINDS).join(', ')}` });
     const useModel = req.query.model !== '0', release = kind === 'flash' ? releaseFromQuery(req.query) : null;
     if (kind === 'flash' && !release) return res.status(400).json({ ok: false, error: 'a flash needs releaseMs (and releaseKey, releaseCcy, releaseName)' });
     const key = `${kind}|${day()}|${release?.key ?? ''}|${useModel ? 1 : 0}`, hit = scripts.get(key);
@@ -142,6 +237,8 @@ export async function mount(app, deps) {
     try {
       if (!building.has(key)) building.set(key, build(kind, useModel, release).finally(() => building.delete(key)));
       const out = await building.get(key);
+      if (out?.skip) return res.json({ ok: false, skip: true, reason: out.reason });                 // nothing to make today: the laptop exits quietly
+      if (out?.refuse) return res.status(502).json({ ok: false, error: out.refuse, model: out.model });  // never cached: the next run may get a model script
       scripts.set(key, { at: Date.now(), out }); while (scripts.size > 8) scripts.delete(scripts.keys().next().value);
       res.json({ ok: true, cached: false, ...out });
     } catch (e) { res.status(500).json({ ok: false, error: String(e?.message ?? e).slice(0, 200) }); }

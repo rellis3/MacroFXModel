@@ -15,12 +15,17 @@
 import { familyOf } from '../releasePlaybook.js';
 import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
 
-export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash' };
-export const PART_OF = { daily: 'podcast-daily', weekly: 'podcast-weekly', flash: 'podcast-flash' };
+export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash',
+  // the themed shows (owner 2026-12-08 picked them; scheduled 2026-12-12): their fact packs are built in js/jarvis/helixPodcastShows.js, not here
+  profile: 'Market Profiles', howitworks: 'How It Works', teardown: 'Paper Teardown', lesson: 'Lesson companion', preview: 'Release preview', diary: 'Research diary' };
+export const SHOW_KINDS = new Set(['profile', 'howitworks', 'teardown', 'lesson', 'preview', 'diary']);
+export const PART_OF = { daily: 'podcast-daily', weekly: 'podcast-weekly', flash: 'podcast-flash', profile: 'podcast-profile', howitworks: 'podcast-howitworks', teardown: 'podcast-teardown',
+  lesson: 'podcast-lesson', preview: 'podcast-preview', diary: 'podcast-diary' };
 // THE CAST (owner, 9 Dec 2026: every podcast the way the gold episode was made). Four presenters, voiced by VibeVoice on the laptop (podcast_vv.py);
 // each show has its own line-up, the same as SHOWS in helixPodcastPublic.js. HOST and ANALYST are the older two-voice names (the template still
 // writes them); they become SOPHIE and TOM in every finished script.
-export const CAST = { daily: ['SOPHIE', 'TOM'], weekly: ['SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'], flash: ['SOPHIE', 'HANNAH', 'TOM'] };
+export const CAST = { daily: ['SOPHIE', 'TOM'], weekly: ['SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'], flash: ['SOPHIE', 'HANNAH', 'TOM'],
+  profile: ['SOPHIE', 'TOM', 'HANNAH', 'GRAHAM'], howitworks: ['SOPHIE', 'TOM'], teardown: ['SOPHIE', 'TOM', 'GRAHAM'], lesson: ['SOPHIE', 'TOM'], preview: ['SOPHIE', 'HANNAH', 'TOM'], diary: ['SOPHIE', 'TOM', 'GRAHAM'] };
 export const ROLES = {
   SOPHIE: 'the host: drives the story, reacts, asks "but why?" and "hang on, what does that mean?", and sums up in plain words',
   TOM: 'quant and mathematician: the numbers, base rates and what has or has not been tested; explains cause to effect, link by link',
@@ -35,15 +40,26 @@ const castOf = kind => CAST[kind] ?? CAST.daily;
 const inCast = (kind, n) => (castOf(kind).includes(n) ? n : castOf(kind).at(-1));
 const castLine = kind => `The cast, and the only speaker names you may use: ${castOf(kind).map(n => `${n} (${ROLES[n]})`).join('; ')}. Every one of them speaks, each from their own angle.`;
 // the target length of each programme in spoken words (about 150 words a minute for two British voices at the default rate)
-export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
+export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550],
+  profile: [1900, 2400], howitworks: [1500, 2000], teardown: [1700, 2300], lesson: [1500, 2100], preview: [650, 950], diary: [1100, 1600] };      // a market profile 12-15 minutes (owner 2026-12-08)
 export const CHAPTERS = {
   intro: 'Welcome', lookback: 'Last week we said…', argument: "The week's argument", story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
   concept: 'The idea', scorecard: 'How did Helix do', change: 'What would change the picture', release: 'The release', signoff: 'Sign-off',
+  // the themed shows
+  market: 'The market', numbers: 'By the numbers', mechanism: 'How it works', evidence: 'What our own tests say', paper: 'The paper', method: 'How they tested it',
+  results: 'What they found', verdict: 'Does it hold up?', lesson: 'The lesson, talked through', recap: 'The one thing to remember', history: 'Last time, and the times before',
+  diary: 'This week on the research board', next: 'What is next',
 };
 export const PLAN = {
   daily: ['intro', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
   weekly: ['intro', 'lookback', 'argument', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
   flash: ['intro', 'release', 'priced', 'upcoming', 'signoff'],
+  profile: ['intro', 'market', 'numbers', 'priced', 'signoff'],
+  howitworks: ['intro', 'mechanism', 'evidence', 'signoff'],
+  teardown: ['intro', 'paper', 'method', 'results', 'verdict', 'signoff'],
+  lesson: ['intro', 'lesson', 'evidence', 'recap', 'signoff'],
+  preview: ['intro', 'upcoming', 'history', 'priced', 'signoff'],
+  diary: ['intro', 'diary', 'next', 'signoff'],
 };
 export const SIGNOFF = 'Everything in this programme was description and education: not a forecast, not advice, and not a trade call.';
 
@@ -59,7 +75,7 @@ export function london(ms) {
   return { weekday: p.weekday, day: +p.day, month: p.month, year: +p.year, hm: `${p.hour}:${p.minute}`, date: `${p.year}-${String(mo).padStart(2, '0')}-${String(p.day).padStart(2, '0')}` };
 }
 const dayWords = ms => { const l = london(ms); return `${l.weekday} ${l.day} ${l.month}`; };
-const isoDayWords = iso => { const ms = Date.parse(`${String(iso).slice(0, 10)}T12:00:00Z`); return fin(ms) ? dayWords(ms) : null; };
+export const isoDayWords = iso => { const ms = Date.parse(`${String(iso).slice(0, 10)}T12:00:00Z`); return fin(ms) ? dayWords(ms) : null; };
 
 // ── ear-friendly numbers ──
 /** 0.4123 -> "0.41"; the spoken precision falls with size (a listener cannot hold 4.6137). */
@@ -93,7 +109,7 @@ export const SAY_LABEL = {
 const nodeSay = s => SAY_LABEL[s?.key] ?? String(s?.label ?? '').replace(/\s*\(.*\)$/, '').toLowerCase();
 const PAIR_SAY = { EURUSD: 'euro-dollar', GBPUSD: 'sterling', USDJPY: 'dollar-yen', AUDUSD: 'the Australian dollar', NZDUSD: 'the New Zealand dollar', USDCAD: 'dollar-Canada', USDCHF: 'dollar-Swiss franc', GOLD: 'gold', NQ: 'the Nasdaq', SPX500: 'the S&P 500', WTI: 'oil', COPPER: 'copper', BTC: 'bitcoin' };
 const CCY_SAY = { USD: 'the dollar', EUR: 'the euro', GBP: 'the pound', JPY: 'the yen', CHF: 'the Swiss franc', CAD: 'the Canadian dollar', AUD: 'the Australian dollar', NZD: 'the New Zealand dollar', CNY: 'the Chinese yuan' };
-const CCY_NAME = { USD: 'US', EUR: 'euro area', GBP: 'UK', JPY: 'Japanese', CHF: 'Swiss', CAD: 'Canadian', AUD: 'Australian', NZD: 'New Zealand' };
+export const CCY_NAME = { USD: 'US', EUR: 'euro area', GBP: 'UK', JPY: 'Japanese', CHF: 'Swiss', CAD: 'Canadian', AUD: 'Australian', NZD: 'New Zealand' };
 /**
  * CORE BRAIN (2026-12-03): the core central-bank pricing store (/api/core/cb-pricing, js/core/cbPricing.js) in the shape the priced facts and the weekly
  * look-back read: { ok, asOf, core: true, banks: { CCY: { source, policy, asOf, m12: { bp, date }, path: { meetings: [{ date, stepBp, cumBp, rate, probMove,
@@ -113,8 +129,8 @@ export function cbFromCore(core) {
   return { ok: true, asOf: core.asOf ?? null, core: true, banks: out };
 }
 
-const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
-const CTRY_CCY = { US: 'USD', EU: 'EUR', EZ: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', CH: 'CHF', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CN: 'CNY', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR' };
+export const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', CHF: 'the Swiss National Bank', CAD: 'the Bank of Canada', AUD: 'the Reserve Bank of Australia', NZD: 'the Reserve Bank of New Zealand' };
+export const CTRY_CCY = { US: 'USD', EU: 'EUR', EZ: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', CH: 'CHF', CA: 'CAD', AU: 'AUD', NZ: 'NZD', CN: 'CNY', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR' };
 
 // ── the glossary: every bit of jargon in plain English the first time it is said, with why it matters to a learner ──
 // From education/podcast_transcripts/HOW_THEY_THINK.md section 4, plus the words this programme uses that the owner flagged (e.g. "top of the K").
@@ -624,7 +640,7 @@ export function templateDialogue(pack) {
   const by = seg => pack.facts.filter(f => f.seg === seg);
   const flash = pack.kind === 'flash';
   const date = pack.facts.find(f => f.id === 'date');
-  say('HOST', `Welcome to the H.E.L.I.X. podcast, the ${pack.kind === 'weekly' ? 'weekly deep dive' : flash ? 'release flash' : 'daily briefing'} built for the ear. ${date?.say ?? ''}`, 'intro');
+  say('HOST', `Welcome to the H.E.L.I.X. podcast, the ${pack.kind === 'weekly' ? 'weekly deep dive' : flash ? 'release flash' : SHOW_KINDS.has(pack.kind) ? KINDS[pack.kind] : 'daily briefing'} built for the ear. ${date?.say ?? ''}`, 'intro');
   const rel = pack.facts.find(f => f.id === 'release-name'); if (rel) say('HOST', rel.say, 'intro');
   say('ANALYST', flash ? 'A quick one: what printed, how markets took it, and what is priced now.'
     : `We will go through ${by('lookback').length ? 'what we said last week and whether it held, then ' : ''}what happened and why, the news and how markets actually reacted, what is coming up and what is priced, one idea explained properly, and how our own descriptions scored.`, 'intro');
@@ -718,7 +734,8 @@ export function dialoguePrompt(pack, violations = null) {
   const chapters = pack.plan.filter(s => s !== 'signoff').map(s => CHAPTERS[s]);
   const facts = pack.facts.filter(f => f.seg !== 'signoff').map(f => ({ chapter: CHAPTERS[f.seg] ?? f.seg, say: f.say, src: f.src, asOf: f.asOf }));
   const prompt = [
-    `Programme: the ${KINDS[pack.kind]} episode for ${pack.dayWords}. Length: ${lo} to ${hi} spoken words in total.`,
+    `Programme: the ${KINDS[pack.kind]} episode${pack.topic?.title ? ` on ${pack.topic.title}` : ''} for ${pack.dayWords}. Length: ${lo} to ${hi} spoken words in total.`,
+    ...(Array.isArray(pack.brief) ? pack.brief : []),
     `Chapters, in this order (skip one only if it has no facts): ${chapters.join(' | ')}.`,
     castLine(pack.kind),
     'Style exemplars (the register, not content to copy):', ...STYLE_EXEMPLARS.map(e => `${inCast(pack.kind, seatOf(e.speaker))}: ${e.text}`),
@@ -728,7 +745,7 @@ export function dialoguePrompt(pack, violations = null) {
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
   ].filter(Boolean).join('\n');
-  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 16000 : pack.kind === 'flash' ? 6000 : 9000 };   // generous: billed per token used, and a cut-off reply means the template
+  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 16000 : pack.kind === 'flash' || pack.kind === 'preview' ? 6000 : SHOW_KINDS.has(pack.kind) ? 12000 : 9000 };   // generous: billed per token used, and a cut-off reply means the template
 }
 
 /** The model's reply as script lines. Accepts the JSON contract or "HOST: ..." lines. Returns [{ speaker, text, chapter }] (at most 400 lines). */

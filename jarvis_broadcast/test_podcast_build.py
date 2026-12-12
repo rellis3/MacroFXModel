@@ -18,7 +18,12 @@ import special_check as sc  # noqa: E402
 
 
 def test_episode_ids_titles_and_parts():
-    assert pc.PARTS == {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash'}
+    assert {k: pc.PARTS[k] for k in ('daily', 'weekly', 'flash')} == {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash'}
+    # the themed shows (2026-12-12): the same part names the server accepts (js/jarvis/helixPodcastCore.js PART_OF)
+    for k in ('profile', 'howitworks', 'teardown', 'lesson', 'preview', 'diary'):
+        assert pc.PARTS[k] == f'podcast-{k}' and pc.LABEL[k]
+    assert pc.episode_id(date(2026, 12, 14), 'profile') == '2026-12-14-podcast-profile'
+    assert pc.episode_title('profile', date(2026, 12, 14), None, 'Market Profiles: the euro against the dollar') == 'H.E.L.I.X. Market Profiles: the euro against the dollar · Mon 14 Dec'
     assert pc.episode_id(date(2026, 11, 30), 'daily') == '2026-11-30-podcast-daily'
     assert pc.episode_id(date(2026, 12, 4), 'flash', '2026-12-04|USD|13:30') == '2026-12-04-podcast-flash-2026-12-04-usd-13-30'
     assert len(pc.episode_id(date(2026, 12, 4), 'flash', 'x' * 200)) == 64
@@ -36,6 +41,33 @@ def test_windows():
     assert not pc.in_window('weekly', datetime(2026, 11, 29, 18, 10))[0], 'after the 18:00 week ahead'
     assert not pc.in_window('weekly', datetime(2026, 11, 30, 19, 0))[0]
     assert pc.in_window('flash', datetime(2026, 12, 4, 14, 20))[0]
+
+
+def test_show_windows():
+    # 14 Dec 2026 is a Monday
+    assert pc.in_window('profile', datetime(2026, 12, 14, 19, 30))[0] and pc.in_window('profile', datetime(2026, 12, 14, 22, 0))[0], 'the slot and its catch-up'
+    assert not pc.in_window('profile', datetime(2026, 12, 14, 19, 0))[0] and not pc.in_window('profile', datetime(2026, 12, 15, 19, 30))[0]
+    assert pc.in_window('howitworks', datetime(2026, 12, 15, 18, 30))[0] and pc.in_window('diary', datetime(2026, 12, 16, 19, 30))[0]
+    assert pc.in_window('teardown', datetime(2026, 12, 17, 18, 30))[0] and pc.in_window('lesson', datetime(2026, 12, 19, 10, 0))[0]
+    assert not pc.in_window('lesson', datetime(2026, 12, 19, 9, 30))[0], 'after the 09:00 week in review'
+    assert pc.in_window('preview', datetime(2026, 12, 13, 17, 45))[0], 'Sunday evening'
+    assert not pc.in_window('preview', datetime(2026, 12, 18, 17, 45))[0] and not pc.in_window('preview', datetime(2026, 12, 14, 16, 0))[0], 'never Friday, never before 17:00'
+
+
+def test_show_with_nothing_to_make_exits_quietly():
+    import podcast_build as pb
+    calls, orig = [], (hn.published_ids, hn.podcast_script, pb.claim_lock, pb.wait_for_recorder, hn.notify_failed)
+    try:
+        hn.published_ids = lambda base, **k: set()
+        hn.podcast_script = lambda *a, **k: {'ok': False, 'skip': True, 'reason': 'no big release on 2026-12-15'}
+        pb.claim_lock = lambda out: calls.append('lock') or True
+        pb.wait_for_recorder = lambda out: True
+        hn.notify_failed = lambda *a, **k: calls.append('FAILED')
+        with tempfile.TemporaryDirectory() as d:
+            assert pb.main(['--kind', 'preview', '--force', '--out', d]) == 0
+        assert calls == ['lock'], 'a skip is not a failure: no note'
+    finally:
+        hn.published_ids, hn.podcast_script, pb.claim_lock, pb.wait_for_recorder, hn.notify_failed = orig
 
 
 def test_timeline_puts_the_sting_first_a_stinger_between_chapters_and_marks_the_chapters():
