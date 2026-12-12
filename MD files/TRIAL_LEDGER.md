@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-11.
+Generated 2026-12-12.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **839** |
+| claims tested (validated + null + underpowered) | **842** |
 | validated | 211 |
 | null | 356 |
-| underpowered | 272 |
+| underpowered | 275 |
 | context (base rates, descriptions: not counted as tests) | 123 |
-| pre-registrations with no banked verdict (below) | 25 |
+| pre-registrations with no banked verdict (below) | 22 |
 
-**What the count says (Lesson 02 §05).** If none of the 839 claims were real, tests at the usual 5% size would still pass
-about **42** of them by luck. 211 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 842 claims were real, tests at the usual 5% size would still pass
+about **42.1** of them by luck. 211 passed, so most passes are unlikely to be luck alone, but
 **roughly 42 of the 211 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -989,6 +989,9 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | hedging-state-forward-range | positioning | underpowered | forge/HEDGING_STATE_FORWARD_PREREG.md |
 | 2026-12-11 | oi-wall-touch-eur-asia | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
 | 2026-12-11 | oi-wall-touch-eur-flip | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
+| 2026-12-12 | distribution-forecast | volatility | underpowered | forge/DISTRIBUTION_FORECAST_PREREG.md |
+| 2026-12-12 | level-types-placebo | positioning | underpowered | oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md |
+| 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -999,7 +1002,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DECISION_LAB_FILTERS_PREREG.md`: Decision Lab: filters on rule A (DRAFT, not registered; needs the owner's approval before any test runs)
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
-- `forge/DISTRIBUTION_FORECAST_PREREG.md`: Conditional distribution forecast for today's range, and for each remaining hour
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
 - `forge/LINE_POKE_SIZE_NQ_6E_PREREG.md`: line-poke-size-nq-6e: Jordan's poke-size task on NQ and 6E (gold was done in `gold-line-poke-size`)
@@ -1017,5 +1019,3 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?
-- `oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md`: Pre-registration: do the OTHER level types beat placebo, and how long does a level last?
-- `oi_research_book/OI_TOUCH_ORDER_PREREG.md`: oi-touch-order — Does the reaction at an OI level depend on how many times it has already been tested today, b

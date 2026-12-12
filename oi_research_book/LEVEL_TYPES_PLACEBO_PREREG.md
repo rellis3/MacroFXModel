@@ -59,3 +59,13 @@ types retires the "reaction" wording on the indicator and keeps the levels as a 
 ## Outputs
 
 `scripts/28_level_types_placebo.py`, `data/results/level_types_placebo.json`, `LEVEL_TYPES_PLACEBO_RESULTS.md`.
+
+## Amendments
+
+### A1 — 2026-12-12 — ABANDONED (never run; no results seen)
+
+Owner decision 2026-12-12: abandoned after registration. `scripts/28_level_types_placebo.py` was never written and no
+outcome was computed. The line types were later scored against shifted placebo lines through the live OI Profile build
+(`oi-profile-lines` on our own capture, `oi-profile-gold-history` on Databento gold, `oi-wall-touch-eur` on Databento
+euro), all without a usable edge; those studies did not score this file's hypotheses (P(touch) calibration and shelf
+life stay untested). Banked as `level-types-placebo` (underpowered, not scored) so the search remembers it.
