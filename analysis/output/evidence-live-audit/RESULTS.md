@@ -161,3 +161,18 @@ Code read on every entry, checklist 1-7; no study re-run (the inputs are on the 
 - REOPENED, DESIGN: commodity-rules-heldout. Sides were chosen on gold, silver, WTI and copper over 2003-2025; the "held-out"
   legs Brent and platinum are near-copies of selection legs over the same years. Natgas (+0.181) is the only clean leg.
   Live: js/core/swingBook.js:211-220 and js/core/macroOutlook.js:41-42 quote its hit rates (0.552, 0.563) as shadow inputs.
+
+## Batch live-audit-3 (2026-12-12), group G4: the ladder-v2 and exhaustion-v2 families (119 cells, plus 3 re-audited)
+
+- ladder-v2 (55 cells, plus ladder-v2-gold, -nq-fut and -gbpusd from earlier batches): DESIGN, REOPENED. The primary
+  "regime miss" score groups days into quintiles by the LIVE arm's own sigma over its trailing 250-day median
+  (scripts/ladder-v2/ladder.py:636, 378-382), so only the live arm is scored inside groups cut on its own estimation noise.
+  Signs: whichever simple estimator is live loses to the other by ~1pp; winners no sharper on pinball (EURCHF yz_10 1.003,
+  PALLADIUM yz_20 1.010, US2000-F ewma_090 1.015) still validate. Re-grouping the committed pilot test rows by a neutral
+  sigma (geometric mean of all arms): NQ CFD ties, NQ futures live better, gold and EURUSD HAR-family winners keep about
+  half their gain. Retest: LADDER_LOCK=2026-08-21, neutral grouping and own-arm grouping, CI on pinball/QLIKE vs live.
+  Hazard: since 27005ccc6 the default LOCK is the last complete session, so a re-run without LADDER_LOCK scores holdout days.
+- exhaustion-v2 (64 cells): PLAUSIBLE, STANDS as worded ("better calibrated than the plain ladder odds"). Most of the gain is
+  time left in the session: a driftless vol-clock random walk (X2, nothing fitted) gets most of it (NQ futures 10.10 -> 3.32
+  vs winner 3.24). Do not quote it as information beyond a random walk. The odds the site exports are in-sample bucket rates
+  shrunk to a pool (build_params_rollout.py:88-101), not the walk-forward X7 that passed.
