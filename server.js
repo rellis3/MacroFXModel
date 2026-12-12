@@ -8945,7 +8945,8 @@ async function _mbOvernight() {
   const pick = async id => { const s = await _mbFred(id, 0.2); return s.at(-1)?.value ?? null; };
   const out = {}, errors = {};
   await Promise.all([['USD', 'SOFR'], ['EUR', 'ECBESTRVOLWGTTRMDMNRT'], ['GBP', 'BOE_IUDSOIA']].map(async ([c, id]) => { try { out[c] = await pick(id); } catch (e) { errors[c] = e.message; } }));
-  try { const pr = await _policyRatesNow(); out.JPY = pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } catch (e) { errors.JPY = errors.CHF = e.message; }
+  // JPY: the call rate itself (the overnight leg); policy-rates' JPY `rate` is the BoJ target from 2026-12-12, the call rate rides along as `overnight`
+  try { const pr = await _policyRatesNow(); out.JPY = pr.rates?.JPY?.overnight ?? pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } catch (e) { errors.JPY = errors.CHF = e.message; }
   return { rates: out, errors };
 }
 app.get('/api/xccy-basis', async (_req, res) => {
