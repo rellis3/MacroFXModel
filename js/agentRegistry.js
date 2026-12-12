@@ -237,9 +237,9 @@ export const AGENTS = [
     modelTask: 'desk-analyst', spends: true, roles: ['evidence_memory'], links: [L('Evidence', 'evidence.html')],
   }),
   A('desk-ask', 'Ask the desk (Helix on call)', 'Desk', {
-    purpose: 'Answers a free-form question from the owner. It looks things up with tools (core datasets, live OANDA prices, the news wire, an analyst\'s full report, the Evidence Book, the research register, and the web when its switch is on), then answers with the sources it used. Description and explanation only, never advice.',
+    purpose: 'Answers a free-form question from the owner. It looks things up with tools (core datasets, live OANDA prices, the news wire, an analyst\'s full report, the Evidence Book, the research register, the platform\'s other engines, the learning library, the live book as the signal copier reports it (read only), what changed since the owner last looked, and the web when its switch is on), then answers with the sources it used. It remembers the recent conversation for follow-ups, gives a one- or two-sentence spoken version, and answers "what\'s changed?" in one quick call. Description and explanation only, never advice.',
     trigger: 'Owner asks in the Desk Terminal (Ask the desk), in Helix (typed, or spoken after "Helix"), or from the phone shortcut (POST /api/helix/phone-ask, token HELIX_PHONE_TOKEN; docs/HELIX_PHONE.md). "Ask Rates / Flow / Vol / Calendar / Markets" hands it to a specialist with its own analysts, datasets and voice. At most 60 questions a day.',
-    reads: ['today\'s book and analysts\' headlines', 'core datasets (/api/core/*)', 'OANDA candles', 'the news wire', 'the Evidence Book', 'plans/RESEARCH_REGISTER.md', 'the web (only if the switch is on)'], writes: [],
+    reads: ['today\'s book and analysts\' headlines', 'core datasets (/api/core/*)', 'OANDA candles', 'the news wire', 'the Evidence Book', 'plans/RESEARCH_REGISTER.md', 'wrapped engines (js/core/engines.js)', 'education notes and logs', 'signal_copier_status (read only)', 'the web (only if the switch is on)'], writes: ['KV desk_ask_memory_v1 (recent turns)', 'KV desk_ask_seen_v1 (last catch-up state)'],
     modelTask: 'desk-ask', toggles: ['askWeb'], spends: true, links: [L('Desk Terminal', 'desk-terminal.html')],
   }),
   A('global-desk', 'Global desk', 'Desk', {

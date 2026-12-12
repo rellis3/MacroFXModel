@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TOOLS, CORE_DATASETS, MAX_STEPS, MAX_CALLS_PER_STEP, runAskAgent, parseReply, buildSystem, coreView, atPath, summariseBars,
-  searchEvidence, searchRegister, pickHeadlines, asText, stepLabel } from './deskAskAgent.js';
+  searchEvidence, searchRegister, pickHeadlines, asText, stepLabel, isCatchUp, addTurn, memoryBlock, MEMORY_KEEP, MEMORY_FULL, searchLines, positionsView,
+  makeSnapshot, diffSnapshots, lookingCue } from './deskAskAgent.js';
 
 const rd = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 /** A fake model that plays back replies in order and records the prompts it was sent. */
@@ -119,7 +120,7 @@ test('catalogue: every tool has args and what; web is described as off-platform'
 
 test('server wiring: /api/desk-ask runs the agent, offers web only behind the askWeb switch, and every core dataset has a store', () => {
   const s = rd('../server.js');
-  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 9000);
+  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 16000);
   assert.ok(i > 0);
   assert.match(body, /runAskAgent\(/);
   assert.match(body, /task: 'desk-ask'/);
@@ -170,5 +171,86 @@ test('server wiring: the phone route is token-gated (fails closed) and shares th
   assert.match(body, /_ROE\.tokenOk\(req\.get\('authorization'\), process\.env\.HELIX_PHONE_TOKEN\)/);
   assert.match(body, /_deskAskRun\(/);
   const j = s.indexOf("app.post('/api/desk-ask'");
-  assert.match(s.slice(j, j + 400), /_ownerOnly[\s\S]*_deskAskRun\(req\.body\?\.q, req\.body\?\.who\)/);
+  assert.match(s.slice(j, j + 400), /_ownerOnly[\s\S]*_deskAskRun\(req\.body\?\.q, req\.body\?\.who, /);
+});
+
+// ── 2026-12-12: lessons from Quant Guild's Jarvis build (memory, since-last, voice mode, wider tools) ──
+test('catch-up questions take the fast path; others do not', () => {
+  for (const q of ["What's changed?", 'what has changed since I last looked', 'Catch me up', 'anything new', 'what did i miss']) assert.equal(isCatchUp(q), true, q);
+  for (const q of ['What is the Fed doing?', 'why has gold changed direction this week after the payrolls and the ECB and the BoJ and everything else said']) assert.equal(isCatchUp(q), false, q);
+});
+
+test('memory: turns are clipped and capped; the block gives recent answers and older questions, and drops stale ones', () => {
+  let t = [];
+  for (let i = 0; i < MEMORY_KEEP + 5; i++) t = addTurn(t, { at: i * 60_000, q: `q${i}`, answer: 'a'.repeat(2000) });
+  assert.equal(t.length, MEMORY_KEEP); assert.equal(t.at(-1).q, `q${MEMORY_KEEP + 4}`); assert.ok(t[0].a.length <= 700);
+  const now = (MEMORY_KEEP + 5) * 60_000, b = memoryBlock(t, now);
+  assert.equal((b.match(/^A: /gm) ?? []).length, MEMORY_FULL);
+  assert.match(b, /Earlier questions: "q5"/);
+  assert.equal(memoryBlock(t, now + 4 * 86400e3), '');
+  assert.equal(memoryBlock([], now), '');
+});
+
+test('loop: memory sits in the lead; the spoken line comes back; voice mode and the engines reach the system prompt', async () => {
+  const model = fakeModel([{ answer: 'Long answer.', spoken: 'Short one.' }]);
+  const r = await runAskAgent({ q: 'and gold?', base: 'b', callModel: model, tools: { engine: async () => 1 }, memory: 'Q: how is silver\nA: up', mode: 'voice', engines: { 'credit-board': 'Credit board' }, clock: 'Fri 21:05', cacheMark: '<<M>>' });
+  assert.equal(r.spoken, 'Short one.'); assert.equal(r.answer, 'Long answer.');
+  const [lead] = model.sent[0].prompt.split('<<M>>');
+  assert.match(lead, /RECENT CONVERSATION[\s\S]*how is silver/);
+  assert.match(model.sent[0].system, /VOICE MODE/); assert.match(model.sent[0].system, /credit-board: Credit board/); assert.match(model.sent[0].system, /Fri 21:05/);
+  assert.match(model.sent[0].system, /No rhetorical questions/);
+  const r2 = await runAskAgent({ q: 'x', base: '', callModel: fakeModel([{ answer: 'only' }]), tools: {} });
+  assert.equal(r2.spoken, null);
+});
+
+test('fast path: maxSteps 0 answers in one call with no tool rounds', async () => {
+  const model = fakeModel([{ answer: 'Gold is up.' }]);
+  const r = await runAskAgent({ q: "what's changed", base: 'since', callModel: model, tools: { since_last: async () => ({}) }, maxSteps: 0 });
+  assert.equal(r.ok, true); assert.equal(model.sent.length, 1); assert.match(model.sent[0].prompt, /No more tool calls/);
+});
+
+test('since-last: snapshot and diff (price moves ranked, rating changes, new book), first look says so', () => {
+  const a = makeSnapshot({ at: 0, book: { date: 'd1', headline: 'h1', cards: { GOLD: { rating: 1 }, EURUSD: { rating: 0 } } }, prices: { XAU: 2000, EUR: 1.1, BAD: NaN }, risk: 'calm' });
+  assert.deepEqual(a.prices, { XAU: 2000, EUR: 1.1 });
+  const b = makeSnapshot({ at: 3600e3, book: { date: 'd2', headline: 'h2', cards: { GOLD: { rating: 2 }, EURUSD: { rating: 0 } } }, prices: { XAU: 2040, EUR: 1.1011 }, risk: 'stressed' });
+  const d = diffSnapshots(a, b, ['x']);
+  assert.equal(d.minutes, 60); assert.equal(d.priceMoves[0].market, 'XAU'); assert.equal(d.priceMoves[0].pct, 2);
+  assert.deepEqual(d.ratingChanges, [{ market: 'GOLD', then: 1, now: 2 }]);
+  assert.equal(d.newBook.now, 'd2'); assert.equal(d.riskNow, 'stressed'); assert.deepEqual(d.headlines, ['x']);
+  assert.equal(diffSnapshots(null, b).first, true);
+});
+
+test('library search and the read-only positions view', () => {
+  const hits = searchLines({ 'a.md': 'short\nThe compressed memory keeps the assistant from being a goldfish across sessions\nunrelated line about nothing in particular here', 'b.md': 'goldfish line that is long enough to count as a hit' }, 'goldfish memory');
+  assert.equal(hits[0].file, 'a.md'); assert.equal(hits.length, 2);
+  assert.deepEqual(searchLines({ a: 'x' }, ''), []);
+  const v = positionsView({ data: { mode: 'live', balance: 1000, pushed_at: 100, mt5_positions: [{ symbol: 'XAUUSD', direction: 'BUY', lots: 0.1, open_price: 2000, price: 2010, profit: 100, ticket: 9 }], pending_orders: [{}], today_closed_trades: [{ profit: 5 }, { profit: -2.5 }] } }, 160_000);
+  assert.equal(v.reporting, true); assert.equal(v.ageMin, 1); assert.equal(v.open[0].symbol, 'XAUUSD'); assert.equal(v.open[0].ticket, undefined);
+  assert.equal(v.pending, 1); assert.deepEqual(v.todayClosed, { n: 2, net: 2.5 });
+  assert.equal(positionsView(null, 0).reporting, false);
+});
+
+test('looking cue: specialist, catch-up, topic, default', () => {
+  assert.equal(lookingCue('ask rates about the 2y'), 'Over to Rates');
+  assert.equal(lookingCue("what's changed"), 'Checking what has changed');
+  assert.equal(lookingCue('how is gold'), 'Looking at gold now');
+  assert.equal(lookingCue('hello'), 'Looking now');
+});
+
+test('server wiring: memory, since-last, engines, library and positions; positions only reads; the phone runs in voice mode; forget is owner only', () => {
+  const s = rd('../server.js');
+  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 16000);
+  for (const k of ['engine:', 'library:', 'positions:', 'since_last:', 'A.memoryBlock(', 'A.isCatchUp(', 'A.addTurn(']) assert.ok(body.includes(k), k);
+  assert.match(body, /positions: async \(\) => A\.positionsView\(await _askKvJson\('signal_copier_status'\)/);
+  assert.ok(!/kv\.put\('signal_copier/.test(s.slice(i - 3000, i + 16000)), 'never writes the copier\'s keys');
+  assert.match(body, /NO_SWEEP\.has\(k\)/);          // paid or login-only engines are not offered
+  const ph = s.indexOf("app.post('/api/helix/phone-ask'");
+  assert.match(s.slice(ph, ph + 1500), /mode: 'voice'/);
+  assert.match(s, /app\.post\('\/api\/desk-ask\/forget', _ownerOnly,/);
+});
+
+test('Helix page: hold-to-talk with in-browser Whisper, the looking cue, the spoken line', () => {
+  const v = rd('./terminal/jarvisView.js'), w = rd('./terminal/whisperWorker.js'), p = rd('./terminal/pushToTalk.js');
+  assert.match(v, /makePushToTalk\(win/); assert.match(v, /lookingCue\(text\)/); assert.match(v, /r\.spoken \|\| r\.answer/);
+  assert.match(w, /automatic-speech-recognition/); assert.match(p, /whisperWorker\.js/);
 });
