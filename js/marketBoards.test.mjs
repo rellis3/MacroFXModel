@@ -51,4 +51,18 @@ t('yield board: the slope uses the latest date both legs have (2y one print behi
   assert.equal(r.asOf, '2026-12-08');
   assert.equal(r.y10, 4.89);            // the level shown is still the latest 10y
 });
+t('yield board: the curve direction and the gap move are computed and worded (2026-12-11: 2y +32, 10y +4 read as "steepening")', () => {
+  // 2y up 32bp and 10y up 4bp over 20 observations: the curve flattened 28bp
+  const y2 = days(30, i => (i < 9 ? 4.50 : 4.50 + (i - 9) * 0.016)), y10 = days(30, i => (i < 9 ? 4.88 : 4.88 + (i - 9) * 0.002));
+  const usr = yieldBoard({ USD: { y2, y10 } }).rows.find(x => x.ccy === 'USD');
+  assert.equal(usr.chgSlope20d, -28); assert.match(usr.curve20d, /^2s10s flattened 28bp from 2026-01-10 to 2026-01-30$/);
+  // EUR 2y gap to the US from -168.5 to -185.4 (the gap moved toward the dollar): never 'narrowed'
+  const us2 = days(30, () => 4.80), de2 = days(30, i => (i < 10 ? 4.80 - 1.685 : 4.80 - 1.854));
+  const eu = yieldBoard({ USD: { y2: us2, y10: days(30, () => 5) }, EUR: { y2: de2, y10: days(30, () => 2.7) } }).rows.find(x => x.ccy === 'EUR');
+  assert.equal(eu.gapChg20d, -16.9); assert.match(eu.gapMove20d, /moved 16.9bp in USD's favour/); assert.doesNotMatch(eu.gapMove20d, /narrow|widen/);
+  // a steepening and a short history
+  const st = yieldBoard({ USD: { y2: days(30, () => 4), y10: days(30, i => 4 + i * 0.01) } }).rows.find(x => x.ccy === 'USD');
+  assert.match(st.curve20d, /steepened 20bp/);
+  assert.equal(yieldBoard({ USD: { y2: days(10, () => 4), y10: days(10, () => 4.5) } }).rows.find(x => x.ccy === 'USD').chgSlope20d, undefined);
+});
 console.log(`marketBoards: ${n} tests passed`);

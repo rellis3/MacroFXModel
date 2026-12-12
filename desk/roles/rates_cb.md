@@ -23,5 +23,5 @@ Work through:
    currencies (prereg A13). Where either bank's cycle has moved, give it a point with its impact on EURNOK, USDNOK,
    EURSEK or USDSEK (a hawkish turn strengthens the krone or krona, so its impact on those pairs is negative).
 
-Give each currency where you have evidence an impact from -2 to +2 for rate support. A wide differential that is
-narrowing matters more than a wide one standing still; say which it is.
+Give each currency where you have evidence an impact from -2 to +2 for rate support. Say whether a wide differential is
+narrowing or standing still, with the bp move from the data (which of the two matters more for the currency is untested here).

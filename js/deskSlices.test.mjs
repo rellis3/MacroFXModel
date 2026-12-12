@@ -42,4 +42,12 @@ t('daily-read hands over today only; a slice that throws falls back to the defau
   assert.deepEqual(sliceFeed('no-such-feed', { series: [1], v: 2 }), { v: 2 });
 });
 
+t('real-yield is named for what it is (10y less CPI, monthly), never "real 10Y"; yield-curve says it is monthly', () => {
+  const ry = sliceFeed('real-yield', { ok: true, byCcy: { USD: { latestReal: 1.24, latestY10: 4.97, latestCpiYoy: 3.73, latestDate: '2026-11-01', z: -0.07, score: -0.03 } }, generatedAt: 'g' });
+  assert.deepEqual(ry.byCcy.USD, { tenYearLessCpiYoy: 1.24, y10MonthlyAvg: 4.97, cpiYoy: 3.73, month: '2026-11-01', z: -0.07, score: -0.03 });
+  assert.match(ry.measure, /NOT the market \(TIPS or linker\) real yield/); assert.ok(!JSON.stringify(ry).includes('latestReal'));
+  const yc = sliceFeed('yield-curve', { ok: true, byCcy: { USD: { latestSlope: 0.29, score: -0.44, inverted: false } }, generatedAt: 'g' });
+  assert.match(yc.measure, /^monthly, not today's curve/); assert.equal(yc.byCcy.USD.score, -0.44);
+});
+
 console.log(`deskSlices: ${n} tests passed`);

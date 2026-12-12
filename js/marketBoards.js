@@ -40,6 +40,30 @@ export function changeCorr(a, b, n = 60) {
  * 20-day changes in bp, the 2y gap to the US and its 20-day change, the currency's 20-day move, and how the 2y gap and
  * the currency have moved together over 60 days (correlation of daily changes).
  */
+/**
+ * The direction words, computed so no reader has to infer them (validation 2026-12-12: with the 2y +32bp and the 10y +4bp
+ * over 20 days the desk wrote 'steepening', and with every gap moving in the dollar's favour it wrote 'every non-US 2y
+ * gap narrowed'). chgSlope20d = the 2s10s slope on the shared latest date minus the slope 20 observations of the 2y
+ * earlier (bp); curve20d names it. gapMove20d words gapChg20d by who it favours, never 'narrowed' or 'widened' (a gap
+ * near zero can cross it, and 'narrow' reads as the opposite of the sign for a negative gap).
+ */
+function curveWords(ccy, s, both, gap) {
+  const out = {};
+  const y2 = s.y2 ?? [], i0 = both ? y2.findLastIndex(p => p.date <= both) : -1;
+  if (i0 >= 20) {
+    const d0 = y2[i0].date, d20 = y2[i0 - 20].date, a = asOf(s.y10, d0), b = asOf(s.y10, d20);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      const chg = r1(((a - y2[i0].value) - (b - y2[i0 - 20].value)) * 100);
+      out.chgSlope20d = chg;
+      out.curve20d = Math.abs(chg) < 2 ? `2s10s little changed (${chg >= 0 ? '+' : ''}${chg}bp) from ${d20} to ${d0}` : `2s10s ${chg > 0 ? 'steepened' : 'flattened'} ${Math.abs(chg)}bp from ${d20} to ${d0}`;
+    }
+  }
+  if (gap?.length > 20) {
+    const g = r1((gap.at(-1).value - gap.at(-21).value) * 100);
+    out.gapMove20d = Math.abs(g) < 1 ? `2y gap to the US little changed over 20 days (${g}bp)` : `2y gap to the US moved ${Math.abs(g)}bp in ${g < 0 ? 'USD' : ccy}'s favour over 20 days (${ccy} 2y ${g < 0 ? 'fell' : 'rose'} relative to the US 2y; gapChg20d ${g > 0 ? '+' : ''}${g})`;
+  }
+  return out;
+}
 export function yieldBoard(series, fx = {}) {
   const us2 = series.USD?.y2 ?? [];
   const rows = YIELD_COUNTRIES.map(c => {
@@ -54,10 +78,11 @@ export function yieldBoard(series, fx = {}) {
       slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
       chg2y20d: y2 && ago(s.y2, 20) != null ? r1((y2.value - ago(s.y2, 20)) * 100) : null, chg10y20d: y10 && ago(s.y10, 20) != null ? r1((y10.value - ago(s.y10, 20)) * 100) : null,
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
+      ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
   });
-  return { rows, label: 'government yields, daily from each issuer; gap = 2y minus the US 2y (bp); currency move vs the dollar' };
+  return { rows, label: 'government yields, daily from each issuer; gap = 2y minus the US 2y (bp): a fall in gapChg20d is a move in the dollar\'s favour; chgSlope20d < 0 = the curve flattened; currency move vs the dollar' };
 }
 
 // ── 2. The credit board ──────────────────────────────────────────────────────────────────────────────────────────
