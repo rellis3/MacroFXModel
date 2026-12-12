@@ -1,0 +1,80 @@
+# Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
+
+| | |
+|---|---|
+| Slug | `market-stats-pd-break-forward` |
+| Registered | 2026-12-12, before any forward trade exists (the recorder starts on 2026-12-14) |
+| Owner go | 2026-12-12 ("Yes": the forward recorder for the yesterday's-range break rules) |
+| Seed | 20261212 (bootstrap of the forward record) |
+| Parent | `forge/MARKET_STATS_PREREG.md` A3 (ledger `market-stats`, CONTEXT): 9 of 1,460 templates passed as edge candidates; 7 are this family |
+| Verdict words | VALIDATED, NULL, UNDERPOWERED, CONTEXT |
+
+## Question
+The A3 playbook found that on three index CFDs, trading in the direction of the first break of yesterday's range made
+money after costs over 2016-26. The candidates were picked as the best of 1,460 templates, so part of their edge is
+selection luck (winner's curse). Do they still make money after costs on sessions nobody has seen?
+
+## The rules (frozen exactly as the backtest ran them: `scripts/market-stats/playbook.py` range_obs, BREAK branch)
+- **Range:** yesterday's session high and low over the window, from the previous trading session in the bars.
+  - NQ, US2000: `RTH_PD`, 09:30-16:00 New York. The trading window is today's 09:30-16:00 New York.
+  - DE30: `CASH_PD`, 08:00-16:30 London (window today 08:00-16:30); and `PD`, 00:00-22:00 London (window today 00:00-22:00).
+- **Only days that open inside** yesterday's range (the window's first 1-minute open strictly between the low and the high).
+- **Entry:** the first 1-minute bar that touches either side, if the two sides are not first touched on the same bar. The trade goes
+  in the direction of the break, at the broken level or the bar's open if it gapped through (`max(level, open)` up, `min` down).
+- **Target:** `t` x range beyond the broken level. **Stop:** `s` x range back inside. **Exit:** target, stop, or the window's last close.
+- **Fills:** honest (a stop touched on the entry bar counts, the target only from the next bar, a bar with both is a loss) is the
+  headline; optimistic is reported beside it.
+- **Cost:** the backtest's round trip in % of price (estimates: NQ 0.0068%, US2000 0.013%, DE30 0.007%), in R = cost / (risk % of entry).
+  The live OANDA spread at entry is recorded beside it, so the estimate can be checked.
+- **Bars:** OANDA M1 mid, the same feed as the study.
+
+| Template | Market | Backtest net R [95% CI] | n 2016-26 | Role |
+|---|---|---|---|---|
+| RTH_PD BREAK t1 s0.5 | NQ | +0.064 [+0.011, +0.111] | 1,321 | **primary** |
+| RTH_PD BREAK t0.5 s0.25 | US2000 | +0.071 [+0.004, +0.132] | 1,461 | **primary** |
+| CASH_PD BREAK t0.5 s0.25 | DE30 | +0.107 [+0.032, +0.169] | 1,361 | **primary** |
+| RTH_PD BREAK t1 s1 | NQ | +0.043 [+0.011, +0.071] | 1,321 | secondary |
+| RTH_PD BREAK t0.5 s0.5 | US2000 | +0.046 [+0.004, +0.082] | 1,461 | secondary |
+| CASH_PD BREAK t0.5 s0.5 | DE30 | +0.069 [+0.022, +0.108] | 1,361 | secondary |
+| PD BREAK t0.5 s0.5 | DE30 | +0.042 [+0.000, +0.080] | 1,990 | secondary |
+
+The primary per market is its tightest-stop candidate (highest backtest net R); chosen here, before any forward trade.
+
+## Power (stated before running, and it is the main thing to know)
+From the backtest win, loss and payoff, one trade's R has a standard deviation of about 0.6 to 1.3. To show the backtest effect
+with 80% power at a one-sided 5% test, each template needs about 940 to 2,750 trades: **8 to 16 years** of forward sessions
+(about 120 to 180 a year each). Pooling the three primaries (about 380 trades a year, mean about +0.08R, SD about 1.2) needs
+about 1,400 trades: **about 4 years**. The true effect is probably smaller than the backtest's (selection), so longer still.
+
+A forward record cannot give a quick verdict on edges this size. What it can do quickly is catch harm (a rule that loses
+clearly) and check the costs. A faster route to a powered verdict is an out-of-time backtest on years the study did not use
+(2010-2015 OANDA M1), which needs its own prereg.
+
+## Criteria
+- **Primary:** the pooled three primary templates, mean net R per trade (honest fill, costs in), with a date-block bootstrap
+  (20-session blocks, 2,000 draws, seed above).
+  - **VALIDATED:** at 1,400 pooled trades or more, the 95% CI lower bound is above 0, and each of the three markets' own
+    mean is above 0.
+  - **NULL:** at 1,400 pooled trades the CI includes 0 or is below it. **Early NULL (harm):** at any yearly look
+    (each 14 December) with 250 or more pooled trades, the 95% CI upper bound below 0.
+  - **UNDERPOWERED:** fewer than 1,400 pooled trades and no early NULL. This is the expected state for years.
+- **Secondary templates:** described only (mean, CI, n), no verdict.
+- **Benchmarks shown beside every number:** 0 net R; the backtest's net R; the backtest's random-walk R (about 0).
+- **Cost check (description):** median live spread at entry in % of price vs the estimate, per market, once 50 trades exist.
+
+## Bug audit (before any yearly look)
+- The recorder's trade rule reproduces the backtest: run on the study's own M1 bars for 2026-11, its trades must match the
+  playbook's trades for those sessions (entry, exit, R).
+- Alignment: the window and yesterday's range in the right time zone (New York for NQ and US2000, London for DE30), daylight
+  changes included.
+- Lookahead: a session is recorded only after its window has closed; the entry uses no bar after itself.
+- NaN and missing-session counts; a session with too few bars (New York cash under 300 bars, London day under 600) is skipped,
+  as in the backtest.
+
+## Record
+- Recorder: `js/core/marketStats.js` (forwardSession, the same core dataset), run by the server each weekday at 22:30 London,
+  from 2026-12-14. Store KV `market_stats_forward_v1`. Route `GET /api/core/market-stats/forward`.
+- Results file at each yearly look: `analysis/output/market-stats-pd-break-forward/RESULTS.md`.
+
+## Amendments
+(none)
