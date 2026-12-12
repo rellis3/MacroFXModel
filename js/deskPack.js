@@ -225,7 +225,8 @@ export const DESK_FEEDS = [
   F('yields_curve', 'global-yields', 4 * D),     // §9ag: 2y/10y for US, DE, UK (5y), JP, CA, AU; 2y gap to the US and its link to each currency
   F('yields_curve', 'term-premium', 12 * D),      // §9ag: Kim-Wright 10y term premium vs the expectations part of the 10y
   F('yields_curve', 'real-yield', 4 * D),
-  F('yields_curve', 'yield-context', 4 * D),
+  // the route reads one pair (?symbol=, the four it holds legs for); with no symbol it only ever answered "no yield spread for " (fixed 2026-12-12)
+  ...['EUR_USD', 'GBP_USD', 'EUR_GBP', 'USD_JPY'].map(p => F('yields_curve', `yield-context?symbol=${p}`, 4 * D, { id: `yield-context:${p.replace('_', '')}` })),
   F('yields_curve', 'yield-coupling', 4 * D),
   F('yields_curve', 'yield-spread/plan', 4 * D),
   ...['cpi', 'ppi', 'gdp', 'ism', 'labor-market', 'retail-sales', 'trade-balance', 'consumer-confidence'].map(p => F('macro_economy', p, 100 * D)),
@@ -351,7 +352,7 @@ export function isEmptyPayload(json) {
   if (json == null) return true;
   if (Array.isArray(json)) return json.length === 0;
   if (typeof json !== 'object') return json === '';
-  if (json.ok === false) return true;
+  if (json.ok === false || json.available === false) return true;   // available:false = the route had nothing to say (e.g. yield-context "thin data")
   const keys = Object.keys(json).filter(k => !['ok', 'cached', 'error', 'note'].includes(k));
   if (!keys.length) return true;
   return keys.every(k => { const v = json[k]; return v == null || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length); });
