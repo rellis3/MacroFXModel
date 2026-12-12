@@ -4030,6 +4030,38 @@
    "from": [
     "multiverse-engine"
    ]
+  },
+  {
+   "id": "variance-premium",
+   "programme": "Builds",
+   "column": "brief",
+   "verdict": "",
+   "title": "Variance premium: do options overpricing movement predict index returns?",
+   "theory": "When implied variance (VIX squared) sits well above our forecast of real variance, the S&P tends to rise over the next 1-3 months (Bollerslev, Tauchen and Zhou 2009); timing the premium may beat always selling it",
+   "why": "Turns our best-proven skill (forecasting how much markets move) into a direction and a vol-pricing read, instead of 50/50 macro calls",
+   "objective": "Out-of-sample R2 > 0 on 2008-26 (after the paper), both halves; secondary Nasdaq, gold, 1-month, our M1 forecast vs simple",
+   "steps": [
+    "brief + prereg",
+    "power check",
+    "long sample 1990-2026",
+    "M1 sample 2016-26",
+    "harvest arms"
+   ],
+   "outcome": "",
+   "next": "Owner go, then power check first",
+   "links": [
+    "forge/VARIANCE_PREMIUM_PREREG.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Brief written after river stops NULL and river vs calc VALIDATED."
+    ]
+   ],
+   "from": [
+    "river-vs-calc",
+    "multiverse-engine"
+   ]
   }
  ],
  "cog_questions": {
