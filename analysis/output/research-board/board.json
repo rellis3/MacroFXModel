@@ -3930,6 +3930,97 @@
    "from": [
     "multiverse-engine"
    ]
+  },
+  {
+   "id": "river-vs-calc",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "VALIDATED",
+   "title": "River vs the desk's range calc: whose width is better at 00:00?",
+   "theory": "The Multiverse river forecasts today's London range better than the live export calc",
+   "why": "The river only beat its own clock; the real rival is the width the desk already shows",
+   "objective": "Pinball skill on the 50/75/90% range quantiles, point in time, 34 markets, 2023-26; secondary ladder-v2 HARCJ",
+   "steps": [
+    "prereg",
+    "34 markets scored (oos rows only)",
+    "bug audit: units, dates, control",
+    "HARCJ like-for-like check"
+   ],
+   "outcome": "River beats the live calc +4.2% [+2.7, +6.0], 32/34 markets, both halves. But HARCJ beats both: river -3.4%, calc -7.9%",
+   "next": "Why does the live calc trail HARCJ? Then a river + HARCJ blend under its own prereg",
+   "links": [
+    "forge/RIVER_VS_RANGE_CALC_PREREG.md",
+    "analysis/output/river-vs-calc/results.json"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Registered, run, banked VALIDATED with the HARCJ caveat."
+    ]
+   ],
+   "from": [
+    "multiverse-engine"
+   ]
+  },
+  {
+   "id": "multiverse-generator-v2",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "VALIDATED",
+   "title": "Multiverse generator v2: vol-matched block joins",
+   "theory": "Universes failed realism because calm and wild blocks were glued together; matching vol at the joins fixes it",
+   "why": "The oracle and the book stress test need universes that look like real history",
+   "objective": "Same Q1 gate (AUC < 0.60 on 80% of markets) plus no new leak and no loss of variety",
+   "steps": [
+    "prereg",
+    "control reproduces banked Q1",
+    "3 arms",
+    "oracle on v2"
+   ],
+   "outcome": "AUC < 0.60 on 88% (old 71%); oracle false alarms 4.2%, leaky caught 100%; left: gold and 3 indices, from the mirror",
+   "next": "Universe studies use v2 (engine prereg A6); re-run the swing-book stress on v2 as a new row",
+   "links": [
+    "forge/MULTIVERSE_GENERATOR_V2_PREREG.md",
+    "analysis/output/multiverse-engine/generator_v2.json"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Registered, run, banked VALIDATED."
+    ]
+   ],
+   "from": [
+    "multiverse-engine"
+   ]
+  },
+  {
+   "id": "river-stops",
+   "programme": "Builds",
+   "column": "running",
+   "verdict": "",
+   "title": "River stops: swing-book stops sized by the river's width",
+   "theory": "A stop scaled by the river's width (vs a fixed 2.5 sigma) gets stopped out less without costing R",
+   "why": "Width is the part of the river that is validated; stops are where width matters",
+   "objective": "Stop-out rate down, mean R not worse than -0.02R, drawdown no worse; 2023-26 primary",
+   "steps": [
+    "prereg",
+    "M1 re-simulation of the replay trades",
+    "stress on both arms"
+   ],
+   "outcome": "",
+   "next": "Verdict when the run lands",
+   "links": [
+    "forge/RIVER_STOPS_PREREG.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Registered; first run too slow (per-row date formatting), fixed and re-run."
+    ]
+   ],
+   "from": [
+    "multiverse-engine"
+   ]
   }
  ],
  "cog_questions": {
