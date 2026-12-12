@@ -60,3 +60,15 @@ test('THE SPECIAL (owner 2026-12-12, "how about the specials too"): its first fa
     if (mode === 'short') assert.doesNotMatch(S.items[0].text, /Why it matters/, 'a Short keeps the stakes only'); else assert.match(S.items[0].text, /Why it matters: the consumer price index tracks/);
   }
 });
+
+test('TO WATCH TODAY (owner 2026-12-12, Grok on the morning): before the morning sign-off, the big releases with their times and the test of the story; never in the evening', async () => {
+  const { watchLine } = await import('./broadcastCore.js');
+  const events = [{ time: '13:30', ccy: 'USD', event: 'CPI m/m' }, { time: '13:30', ccy: 'USD', event: 'CPI y/y' }, { time: '14:45', ccy: 'CAD', event: 'BOC Rate Statement' }, { time: '09:00', ccy: 'EUR', event: 'German buba report' }];
+  assert.equal(watchLine({ events }, { against: 'Repo volumes falling back while spreads keep widening.' }),
+    "To watch today: the US inflation figures at 13:30 and the Bank of Canada rate decision at 14:45 London time. And the test of this morning's story: repo volumes falling back while spreads keep widening.");
+  assert.equal(watchLine({ events: [] }, null), '');
+  const am = planBroadcast({ now: new Date('2026-12-10T07:05:00Z'), events }, { hooks: [], mode: 'quick' }), close = am.items[am.items.length - 1].text;
+  assert.match(close, /^To watch today: the US inflation figures at 13:30/); assert.match(close, /That is the briefing\. Description, not advice\./);
+  const pm = planBroadcast({ now: new Date('2026-12-10T21:05:00Z'), events }, { hooks: [], mode: 'quick' });
+  assert.doesNotMatch(pm.items[pm.items.length - 1].text, /To watch today/);
+});

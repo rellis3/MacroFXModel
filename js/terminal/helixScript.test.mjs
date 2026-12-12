@@ -375,7 +375,7 @@ test('VOICE 2. the words changed, the numbers did not: every number said now was
     if (k === 'weekahead') continue;      // rewritten with new content on 29 Nov 2026 (weekahead-v2): its numbers are checked against the block itself in WEEK AHEAD 2
     // the special has no morning lead since b864f352 (owner, 4 Dec 2026: 'no morning headline or lead'), so the old lead's numbers are not owed
     const was = k === 'special' ? BEFORE[k].filter(l => !/^(Here is what matters|And second,)/.test(l)) : BEFORE[k];
-    const before = tagged(was.join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
+    const before = tagged(was.join(' ')), now = tagged(linesOf(P).map(x => String(x.text ?? '').replace(/To watch today:.*?(?=That is the)/, '')).join(' ')), left = [...before];      // the morning's watch line repeats the day's clock times (owner 2026-12-12)
     const added = now.filter(x => { const i = left.indexOf(x) >= 0 ? left.indexOf(x) : left.indexOf(`${x}×`) >= 0 ? left.indexOf(`${x}×`) : left.indexOf(x.replace(/×$/, '')); if (i < 0) return true; left.splice(i, 1); return false; });
     assert.deepEqual(added, [], `${k}: numbers said now that were never said`);
     assert.deepEqual(left.filter(x => !x.endsWith('×')), [], `${k}: only a multiple ("N times") may be said once instead of repeatedly`);

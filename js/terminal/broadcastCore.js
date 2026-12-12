@@ -418,7 +418,21 @@ export const LOOK_TEXT = {
   shockrel: "Every earlier release of this kind is stacked like the pages of a book, and today's is lit up.",
   shockfan: 'The markets are fanned around the release minute, in the order each one got going.',
   relsnap1: "On the chart, this market's five-minute candles around the release.",
+  stress: 'On the stress panel: credit spreads against their past year, then the dollar liquidity in the system, then where speculators sit.',
+  gterrain: 'A wall that stays put is a ridge running front to back, and spot snakes across it.',
 };
+// TO WATCH TODAY (owner 2026-12-12, Grok on the morning briefing: "a clearer 'watch these two things today'"): before the morning sign-off, the day's biggest releases with their
+// London times and the test of the morning's story (its own "what would show this is wrong"). What is on the clock and what would test the story, never which way.
+const lcFirst = t => (t ? t[0].toLowerCase() + t.slice(1) : t);
+export function watchLine(inp, story = null) {
+  const ev = (inp?.events ?? []).map(normEvent).filter(e => e?.time), big = ev.filter(e => e.big || /\brate (statement|decision)\b|policy rate|cash rate|funds rate|bank rate|\bfomc\b/i.test(e.event));
+  const names = [...new Set((big.length ? big : ev).sort((a, b) => a.time.localeCompare(b.time)).map(e => `${releaseSay(e.event, e.ccy)} at ${e.time}`))].slice(0, 2);
+  const t = [];
+  if (names.length) t.push(`To watch today: ${names.length === 2 ? `${names[0]} and ${names[1]}` : names[0]} London time.`);
+  const ag = String(story?.against ?? '').trim();
+  if (ag) t.push(`${names.length ? 'And the' : 'To watch today: the'} test of this morning's story: ${lcFirst(ag).replace(/[.]?$/, '.')}`);
+  return t.join(' ');
+}
 // THE SPECIAL'S "SO WHAT" (owner 2026-12-12): what the release is and why a normal person might care, said once after the opening. What it measures (explainSay), then the stakes.
 const SPECIAL_STAKES = [
   [/\bcpi\b|consumer price|\bhicp\b|\bpce\b|\bppi\b|producer price/i, 'For households, this is the cost of living, and it shapes what banks charge on mortgages and pay on savings.'],
@@ -470,7 +484,7 @@ const SPECIAL_BANK = { USD: 'Fed', EUR: 'ECB', GBP: 'Bank of England', JPY: 'Ban
 export function releaseSay(name, ccy) {
   const n = String(name ?? '').trim(); if (!n) return 'the big release';
   const who = CCY_WORD[ccy] ? `${CCY_WORD[ccy]} ` : '';
-  if (/\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|main refinancing rate|rate decision|monetary policy)\b|\bfomc\b/i.test(n) && SPECIAL_BANK[ccy]) return `the ${SPECIAL_BANK[ccy]} rate decision`;
+  if (/\b(funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|main refinancing rate|rate decision|monetary policy|rate statement)\b|\bfomc\b/i.test(n) && SPECIAL_BANK[ccy]) return `the ${SPECIAL_BANK[ccy]} rate decision`;
   if (/\bcpi\b|consumer price|\bhicp\b/i.test(n)) return `the ${who}inflation figures`;
   if (/non-?farm|payroll/i.test(n)) return `the ${who}jobs report`;
   if (/employment change|unemployment rate|claimant/i.test(n)) return `the ${who}jobs figures`;
@@ -628,7 +642,8 @@ function planBroadcastRaw(inp = {}, { hooks = [], have = null, mode = 'quick', r
         if (text) items.push({ kind: 'scene', seg, scene: sc, title: sc.title, view: sc.view, cam: sc.cam, hold: 0.65, text, figure });
       });
     }
-    items.push({ kind: 'close', seg: { id: 'signoff', name: 'Sign-off', num: total, total }, title: 'Sign-off', view: 'globe', cam: { region: 'world' }, hold: 2.5, text: guide ? GUIDE_CLOSE : signoffLine({ date, part, programme }), date });
+    const watch = !guide && programme === 'briefing' && pod === 'morning' ? watchLine(inp, story ?? inp.story ?? null) : '';
+    items.push({ kind: 'close', seg: { id: 'signoff', name: 'Sign-off', num: total, total }, title: 'Sign-off', view: 'globe', cam: { region: 'world' }, hold: 2.5, text: guide ? GUIDE_CLOSE : [watch, signoffLine({ date, part, programme })].filter(Boolean).join(' '), date });
     return { items, total, totalSec: Math.round(items.reduce((a, x) => a + (x.text ? readSeconds(x.text) : 0) + (x.hold ?? 0), 0)) };
   };
   let segsUsed = segs, P = build(segsUsed.map(x => ({ ...x })));

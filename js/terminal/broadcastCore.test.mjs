@@ -132,7 +132,7 @@ test('planBroadcast QUICK: cold open, the lead, one scene per segment (first ava
   assert.equal(kinds[0], 'open'); assert.deepEqual(kinds.slice(1, 4), ['lead', 'lead', 'lead']); assert.equal(kinds[kinds.length - 1], 'close');
   assert.equal(kinds.filter(k => k === 'bumper').length, 6); assert.equal(kinds.filter(k => k === 'scene').length, 6);
   assert.equal(P.items[0].text, 'Good morning. This is Helix, with the morning briefing for Friday the twentieth of November.');
-  const close = P.items[P.items.length - 1]; assert.equal(close.text, SIGNOFF_TEXT); assert.deepEqual([close.seg.num, close.seg.total], [7, 7]); assert.equal(close.date.card, 'FRIDAY 20 NOVEMBER');
+  const close = P.items[P.items.length - 1]; assert.equal(close.text.replace(/^To watch today:.*?(?=That is the)/, ''), SIGNOFF_TEXT);      // the morning's watch line comes first (owner 2026-12-12) assert.deepEqual([close.seg.num, close.seg.total], [7, 7]); assert.equal(close.date.card, 'FRIDAY 20 NOVEMBER');
   const all = P.items.filter(x => x.kind === 'scene'), scenes = [...all.slice(1), all[0]];      // indices below as before: the outlook (played first) is last here
   assert.match(scenes[0].text, /^Starting with the markets\. Of 5 on the board, 2 are up, 2 down, 1 barely moving\. Beyond the lead, /, 'the lead already named gold and the yen');
   assert.equal(scenes[1].text, 'The chain: 5 links holding, 2 broken.', 'the chain is one line: the counts, no body');
