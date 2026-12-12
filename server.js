@@ -272,7 +272,7 @@ import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
 import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
 import { fxWeekOpen as _fxWeekOpen, clockState as _clockState } from './js/marketClock.js';
-import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
+import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols, legStaleness as _ylStaleness } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
 import { crackHistory as _crackHistory, crackContext as _crackContext } from './js/crackSpread.js';
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
@@ -20159,7 +20159,10 @@ app.get('/api/yield-coupling', async (req, res) => {
       });
     }
 
-    const result = { symbol, granularity: gran, count, corrWindow, maxLag, days,
+    // asOf = the oldest leg's last bar, so the desk pack ages the data; legs a trading day or more behind the FX bar are listed (js/yieldLegs.js legStaleness)
+    const legAge = _ylStaleness(availability, fxInstrument);
+    const result = { symbol, granularity: gran, count, corrWindow, maxLag, days, asOf: legAge.asOf, staleLegs: legAge.stale,
+      ...(legAge.stale.length ? { warning: `bond CFD bars stopped: ${legAge.stale.map(x => `${x.instrument} last ${x.last.slice(0, 16)}Z (${x.tradingDaysBehind} trading days behind ${fxInstrument})`).join('; ')}; the coupling numbers end there` } : {}),
       fxInstrument, availability, ceiling, spreads,
       note: 'Standardized (z) overlay. Bond price is inverse yield; spread oriented FX-bullish-when-positive. 2Y spreads are US-leg-only where OANDA has no foreign 2Y CFD. "Earliest" is the deepest M5 bar OANDA serves per instrument — the ceiling for any backtest.' };
     _yieldCoupCache.set(cacheKey, { data: result, ts: Date.now() });
@@ -20275,7 +20278,10 @@ app.get('/api/yield-context', async (req, res) => {
     const price = series[fxInstrument];
     if (!price || !price.length || s.legs.some(l => !series[l.inst]?.length)) return res.json({ available: false, reason: 'rate data unavailable' });
     const { times, columns } = alignByTime([price, ...s.legs.map(l => series[l.inst])]);
-    if (times.length < 80) return res.json({ available: false, reason: 'thin data' });
+    if (times.length < 80) {
+      const st = _ylStaleness(insts.map(i => ({ instrument: i, last: series[i]?.at(-1)?.t ?? null })), fxInstrument).stale;   // say WHY it is thin when a bond CFD stopped
+      return res.json({ available: false, reason: st.length ? `thin data: ${st.map(x => `${x.instrument} last bar ${x.last.slice(0, 16)}Z`).join(', ')}` : 'thin data' });
+    }
     const spread = buildSpread(s.legs.map((l, i) => ({ price: columns[i + 1], k: l.k })));
     const st = couplingState(columns[0], spread, times, { corrWindow: 60 });
     const finite = spread.filter(Number.isFinite);

@@ -141,3 +141,19 @@ export function buildYieldLeg(name, { official, m15 = [], m5 = [], now = Date.no
   const firstIntraday = y15.length ? y15[0].t : Infinity, before = daily.filter(b => b.t < firstIntraday);
   return { m5: y5, m15: y15, h1: [...before, ...aggregate(y15, 3600)], duration: dur, mode: 'intraday', anchors: anc.length };
 }
+
+/** Weekdays strictly after day a up to and including day b (ms), i.e. trading days elapsed, weekends not counted. */
+const weekdaysBetween = (a, b) => { let n = 0; for (let d = Math.floor(a / 864e5) + 1; d <= Math.floor(b / 864e5); d++) { const w = new Date(d * 864e5).getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
+/**
+ * Bond-CFD legs whose bars stopped while the FX bars ran on. The OANDA bond CFDs printed nothing after Fri 2026-12-04 while EUR_USD ran to
+ * 12-11, and /api/yield-coupling still served a week-old coupling as current (no asOf, catalogue 'pass'). availability: [{ instrument, last }]
+ * (last ISO or ms). A leg more than one trading day behind the FX bar is stale. Returns { asOf (the oldest leg's last bar, ISO), stale: [{ instrument, last, tradingDaysBehind }] }.
+ */
+export function legStaleness(availability = [], fxInstrument) {
+  const ms = v => (typeof v === 'number' ? v : Date.parse(v));
+  const fx = availability.find(a => a.instrument === fxInstrument), fxLast = fx?.last ? ms(fx.last) : NaN;
+  const lasts = availability.filter(a => a.last && Number.isFinite(ms(a.last))).map(a => ms(a.last));
+  const stale = Number.isFinite(fxLast) ? availability.filter(a => a.instrument !== fxInstrument && a.last && Number.isFinite(ms(a.last)) && weekdaysBetween(ms(a.last), fxLast) > 1)
+    .map(a => ({ instrument: a.instrument, last: new Date(ms(a.last)).toISOString(), tradingDaysBehind: weekdaysBetween(ms(a.last), fxLast) })) : [];
+  return { asOf: lasts.length ? new Date(Math.min(...lasts)).toISOString() : null, stale };
+}
