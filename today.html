@@ -6796,7 +6796,7 @@ function openCcyDrawer(ccy) {
     cotHtml = `
       <div class="ccy-explain">${c.derived
         ? `The ICE US Dollar Index future (CFTC code 098662) did not come through in this pull, so USD's position here is derived as the mirror image of the other majors' futures vs USD. Read it as a rough cross-check, not a direct read.${dxyLine}`
-        : `Large speculators (CFTC weekly report) are <b>${dirWord}</b> ${ccy} — about <b>${(c.pct ?? 0).toFixed(1)}%</b> of open interest${c.pctile != null ? ` (${Math.round(c.pctile)}th percentile of recent history)` : ''}. This is <i>who's positioned</i>, not <i>who's moving</i>. Tested here, crowding does not predict which way the market goes (COT direction and squeeze-fuel are banked nulls), so read it as who would have to act, not as a signal.`}</div>
+        : `Large speculators (CFTC weekly report) are <b>${dirWord}</b> ${ccy} — about <b>${(c.pct ?? 0).toFixed(1)}%</b> of open interest${c.pctile != null ? ` (${Math.round(c.pctile)}th percentile of recent history)` : ''}. This is <i>who's positioned</i>, not <i>who's moving</i>. Tested here, crowding does not predict which way the market goes (COT direction and squeeze-fuel were banked null, then reopened by a code audit 2026-10-31, not settled; no crowding test has shown a direction), so read it as who would have to act, not as a signal.`}</div>
       <div class="csrow"><span class="ccy">${ccy}</span><span class="track"><span class="mid"></span>${bar}</span><span class="val">${(c.specNet ?? 0) >= 0 ? '+' : ''}${fmtN(c.specNet ?? 0, 0)}</span></div>
       <div class="ccy-stat">
         ${c.wkChg != null ? `<span>week Δ <b>${c.wkChg >= 0 ? '+' : ''}${fmtN(c.wkChg, 0)}</b></span>` : ''}
