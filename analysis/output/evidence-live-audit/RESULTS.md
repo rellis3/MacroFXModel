@@ -146,3 +146,18 @@ days; the study's own raw correlation rises (+0.066 [+0.017, +0.115]), so the li
 Live surfaces of the reopened five: `break-ivrv` backs the rich-vol rule (`js/paperRecordCore.js`, `js/dailyReadCore.js`,
 paper-record.html); `reversal-hour` is listed in the FX & carry chapter evidence (`js/chapterSpec.js:120`). The other
 three reach the AI prompts only. Their tags now read REOPENED, so `citable()` no longer quotes them as settled.
+
+## Batch live-audit-3 (2026-12-12), group G5: 10 entries, 8 stand, 2 reopened
+
+Code read on every entry, checklist 1-7; no study re-run (the inputs are on the laptop). Rows in LIVE_AUDIT.csv.
+
+- STANDS (PLAUSIBLE): surprise-size-pooled-fx, surprise-size-pooled-us-risk, level-p2-reach, cboe-vol-range-ovx-wti-1d,
+  cboe-vol-range-ovx-wti-5d, cboe-vol-range-ovx-brent-1d, cboe-vol-range-ovx-brent-5d, macro-input-horizon-map-confirm-F5-h3.
+  The surprise-size study reads only the ForexFactory archive CSV (2016-01-05 to 2025-04-07); the live surprise store's
+  Apr 2025-Sep 2026 hole and the two swapped payroll prints are after its sample.
+- REOPENED, FRAGILE: swing-engine-gap-test-VIX20-h40. p 0.0010 vs Holm 0.00102 from a 40-day block bootstrap over 103
+  active days (about 3 blocks per draw, scripts/macro-input-horizon-map/map.py:66-74); the margin is below the Monte Carlo
+  error of p, and the required 2005-19 confirm (risk-reversal-confirm) failed at -0.050.
+- REOPENED, DESIGN: commodity-rules-heldout. Sides were chosen on gold, silver, WTI and copper over 2003-2025; the "held-out"
+  legs Brent and platinum are near-copies of selection legs over the same years. Natgas (+0.181) is the only clean leg.
+  Live: js/core/swingBook.js:211-220 and js/core/macroOutlook.js:41-42 quote its hit rates (0.552, 0.563) as shadow inputs.
