@@ -54,6 +54,12 @@ await t('selectEvidence: domain filter, validated first then nulls, capped; "val
 await t('slice text: gaps named, stale flagged, data cut to budget', () => {
   assert.match(feedBlock({ id: 'fed-path', status: 'empty', error: 'no capture yet' }, 100), /GAP: no capture yet/);
   assert.match(feedBlock({ id: 'x', status: 'stale', asOf: '2026-10-01T00:00:00Z', ageH: 800, data: { a: 1 } }, 100), /STALE/);
+  // a build stamp is labelled as one, never as the data's age (validation 2026-12-12)
+  const built = feedBlock({ id: 'x', status: 'ok', asOf: '2026-12-11T06:35:00.000Z', asOfKind: 'built', ageH: 0.2, data: { a: 1 } }, 100);
+  assert.match(built, /built 2026-12-11T06:35:00.000Z \(data date not stated\), built 0.2h ago/); assert.doesNotMatch(built, /0.2h old/);
+  assert.match(feedBlock({ id: 'x', status: 'ok', asOf: '2026-12-04T21:45:00.000Z', asOfKind: 'data', ageH: 153, data: { a: 1 } }, 100), /data as of 2026-12-04T21:45:00.000Z, 153h old/);
+  assert.match(feedBlock({ id: 'snb/latest', status: 'stale', asOf: '2026-09-24T00:00:00.000Z', asOfKind: 'data', ageH: 1878, staleWhy: 'a decision on 2026-12-10 is not in this document', data: { a: 1 } }, 100), /STALE: a decision on 2026-12-10 is not in this document; say so .*do not call it the latest/);
+  assert.match(feedBlock({ id: 'cvol', status: 'ok', asOf: '2026-12-09T00:00:00.000Z', asOfKind: 'data', ageH: 54, staleParts: ['EVZCLS'], data: { a: 1 } }, 100), /PARTLY STALE \(flagged by the source\): EVZCLS/);
   assert.match(feedBlock({ id: 'x', status: 'ok', data: { rows: Array.from({ length: 8 }, () => ({ s: 'y'.repeat(590) })) } }, 1200), /…\[cut\]$/);
   assert.deepEqual(shareBudget([100, 50_000, 300, 20_000], 30_000), [100, 14_800, 300, 14_800], 'small feeds take what they need, big ones share the rest');
   assert.deepEqual(shareBudget([10, 20], 1000), [10, 20]);

@@ -69,12 +69,17 @@ export function evidenceBlock(entries) {
 
 /** One feed as prompt text: a header with status and age, then its slice (js/deskSlices.js) cut to `budget` characters. */
 export function feedBlock(entry, budget, sliced) {
-  const age = entry.ageH != null ? `, ${entry.ageH}h old` : entry.asOf == null ? ', undated' : '';
-  const head = `### ${entry.id} [${entry.status}${entry.asOf ? `, as of ${entry.asOf}` : ''}${age}]`;
+  // A build stamp is not a data date (validation 2026-12-12: '[ok, as of <today>, 0h old]' on week-old data). Say which it is.
+  const built = entry.asOfKind === 'built';
+  const date = entry.asOf ? (built ? `, built ${entry.asOf} (data date not stated)` : `, data as of ${entry.asOf}`) : '';
+  const age = entry.asOf == null ? ', undated' : entry.ageH != null ? (built ? `, built ${entry.ageH}h ago` : `, ${entry.ageH}h old`) : '';
+  const head = `### ${entry.id} [${entry.status}${date}${age}]`;
   if (entry.status !== 'ok' && entry.status !== 'stale') return `${head}\nGAP: ${entry.error ?? entry.status}`;
   let json = sliced ?? JSON.stringify(sliceFeed(entry.id, entry.data));
   if (json.length > budget) json = json.slice(0, budget) + ' …[cut]';
-  return `${head}${entry.status === 'stale' ? '\nSTALE: older than this feed should be; say so if you use it.' : ''}\n${json}`;
+  const stale = entry.status === 'stale' ? `\nSTALE: ${entry.staleWhy ? `${entry.staleWhy}; ` : 'older than this feed should be; '}say so if you use it, and do not call it the latest.` : '';
+  const parts = entry.staleParts?.length && entry.status !== 'stale' ? `\nPARTLY STALE (flagged by the source): ${entry.staleParts.join(', ')}.` : '';
+  return `${head}${stale}${parts}\n${json}`;
 }
 
 /**
