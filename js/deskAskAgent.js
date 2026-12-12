@@ -113,6 +113,8 @@ export const TOOLS = {
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
 
+import { ANSWER_SHAPE, EXAMPLE, questionKind, unsupportedNumbers, checkNote } from './deskAskStyle.js';
+
 const fin = Number.isFinite;
 const clip = (s, n) => { s = String(s ?? ''); return s.length > n ? `${s.slice(0, n)}… [cut: ${s.length - n} more characters]` : s; };
 
@@ -211,8 +213,8 @@ export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps =
     : `You are ${sp.name}, the desk\'s ${sp.lane} specialist (one of Helix\'s voices). Answer from your lane; if the question is mostly outside it, answer what your lane can and say which colleague (Rates, Flow, Vol, Calendar, Markets) would know the rest. Start the answer with "${sp.name} here."`;
   const eng = engines && tools.includes('engine') ? `\n\nPLATFORM ENGINES (for the engine tool)\n${Object.entries(engines).map(([k, v]) => `  ${k}: ${v}`).join('\n')}` : '';
   const voice = mode === 'voice'
-    ? '- VOICE MODE: the owner is listening, maybe driving. "answer" is at most 4 short sentences; "spoken" at most 2.'
-    : '- Be brief: a few short paragraphs at most, plain words.';
+    ? '- VOICE MODE: the owner is listening, maybe driving. "answer" uses only Bottom line, Think of it like and one line of In context, at most 5 short sentences; "spoken" is the bottom line plus the picture, at most 2 sentences.'
+    : '- Keep each part short: the whole answer reads in under a minute.';
   return `${intro}, answering the owner's question (London date ${today}${clock ? `, time ${clock}` : ''}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews, and the recent conversation when there is one) and TOOLS to look things up. Look up what the question needs, then answer. A follow-up ("and gold?", "why?") refers to the recent conversation.
 
 TOOLS
@@ -232,9 +234,13 @@ ${voice}
 - The live book (positions tool) is described, never managed: no advice to close, add, move a stop or hold.
 - You have at most ${maxSteps} rounds of tool calls, ${MAX_CALLS_PER_STEP} calls a round. Do not repeat a call already made.
 
+${ANSWER_SHAPE}
+
+${EXAMPLE}
+
 REPLY with JSON only, one of:
 { "calls": [ { "tool": "<name>", "args": { ... } } ] }       to look things up
-{ "answer": "plain text", "spoken": "one or two short sentences to read aloud: the gist, no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
+{ "answer": "plain text in the shape above (labels at the start of each part, a blank line between parts)", "spoken": "one or two short sentences to read aloud: the bottom line, and the picture when there is one; no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
 }
 
 /**
@@ -242,10 +248,12 @@ REPLY with JSON only, one of:
  * reported back to the model as the result). Returns { ok, answer, sources, steps: [{ tool, args, ok, ms }], model, rounds } or
  * { ok: false, error, steps }.
  */
-export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix', engines = null, mode = 'screen', clock = '', memory = '' }) {
+export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix', engines = null, mode = 'screen', clock = '', memory = '', check = true }) {
   const names = Object.keys(tools ?? {}).filter(t => TOOLS[t]);
   const system = buildSystem({ tools: names, today, maxSteps, who, engines, mode, clock });
-  const lead = `QUESTION: ${q}\n\nBASE CONTEXT\n${base}\n\n${memory ? `RECENT CONVERSATION (oldest first)\n${memory}\n\n` : ''}`;
+  const kind = questionKind(q);
+  const lead = `QUESTION: ${q}\nKIND OF QUESTION: ${kind.kind}. Checks before answering: ${kind.checks}\n\nBASE CONTEXT\n${base}\n\n${memory ? `RECENT CONVERSATION (oldest first)\n${memory}\n\n` : ''}`;
+  let checked = null, first = null;     // the number check runs once: the flagged numbers, and the first answer as the fallback
   const obs = [];   // { tool, args, text }
   const steps = [];
   const seen = new Set();
@@ -257,17 +265,25 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
     for (let i = 0; i < parts.length - 2 && total > TRANSCRIPT_CHARS; i++) { const short = clip(parts[i], 800); total -= parts[i].length - short.length; parts[i] = short; }
     return `TOOL RESULTS SO FAR\n${parts.join('\n\n')}`;
   };
-  for (let round = 1; round <= maxSteps + 1; round++) {
+  let limit = maxSteps + 1;
+  const evidence = () => `${q}\n${base}\n${memory}\n${obs.map(o => o.text).join('\n')}`;
+  for (let round = 1; round <= limit; round++) {
     const last = round > maxSteps;
-    const tail = `${transcript()}\n\n${last ? 'No more tool calls: reply now with { "answer", "sources" } from what you have.' : `Round ${round} of ${maxSteps}. Reply with calls or the answer.`}`;
-    const r = await callModel({ system, prompt: `${lead}${cacheMark}${tail}`, maxTokens: 2000 });
+    const tail = `${transcript()}\n\n${last ? 'No more tool calls: reply now with { "answer", "spoken", "sources" } from what you have.' : `Round ${round} of ${maxSteps}. Reply with calls or the answer.`}`;
+    const r = await callModel({ system, prompt: `${lead}${cacheMark}${tail}`, maxTokens: 3000 });
     model = r?.model ?? model;
     const j = parseReply(r?.text);
     if (j && typeof j.answer === 'string' && j.answer.trim()) {
       const spoken = typeof j.spoken === 'string' && j.spoken.trim() ? j.spoken.trim().slice(0, 600) : null;
-      return { ok: true, answer: j.answer.trim().slice(0, 4000), spoken, sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], steps, model, rounds: round };
+      const out = { ok: true, answer: j.answer.trim().slice(0, 5000), spoken, sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], steps, model, rounds: round, kind: kind.kind };
+      if (!check) return out;
+      const bad = unsupportedNumbers(`${out.answer}\n${spoken ?? ''}`, evidence());
+      // THE NUMBER CHECK (once): numbers no tool returned go back to the model to look up, remove or label; one more call at most
+      if (!checked && bad.length) { checked = bad; first = out; obs.push({ tool: 'check', args: {}, text: checkNote(bad) }); if (round >= limit) limit = round + 1; continue; }
+      return { ...out, check: { flagged: checked ?? [], fixed: !!checked, still: bad } };
     }
     const calls = Array.isArray(j?.calls) ? j.calls.slice(0, MAX_CALLS_PER_STEP) : [];
+    if (first && (round >= limit || !calls.length)) return { ...first, rounds: round, check: { flagged: checked, fixed: false, still: checked } };
     if (last || !calls.length) {
       if (last) return { ok: false, error: 'the model did not return an answer', steps, model, rounds: round };
       obs.push({ tool: 'format', args: {}, text: 'Your reply was not valid JSON with "calls" or "answer". Reply with JSON only.' });
@@ -284,7 +300,8 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
     }));
     for (const x of results) { obs.push({ tool: x.tool, args: x.args, text: x.text }); steps.push({ tool: x.tool, args: x.args, ok: x.ok, ms: x.ms }); }
   }
-  return { ok: false, error: 'the model did not return an answer', steps, model, rounds: maxSteps + 1 };
+  if (first) return { ...first, check: { flagged: checked, fixed: false, still: checked } };
+  return { ok: false, error: 'the model did not return an answer', steps, model, rounds: limit };
 }
 
 /** A step as one short label for the page ("prices EURUSD D", "core cb-pricing"). */

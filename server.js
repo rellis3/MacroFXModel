@@ -9567,9 +9567,12 @@ async function _deskAskRun(q0, who0, opts = {}) {
       memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : A.MAX_STEPS, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
     if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
     if (seenNext) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
-    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at: Date.now(), q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    const at = Date.now();
+    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, steps: out.steps.map(A.stepLabel) });
+    if (_askLast.size > 40) _askLast.delete(_askLast.keys().next().value);
     const steps = [...(fast ? ['since_last (fast path)'] : []), ...out.steps.map(A.stepLabel)];
-    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length } };
+    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null } };
   } finally { _askBusy = false; }
 }
 app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
@@ -9577,6 +9580,22 @@ app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (re
   catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
 });
 // POST /api/desk-ask/forget: clear Ask's conversation memory (the next question starts clean). Owner only.
+// POST /api/desk-ask/feedback { at, vote: 'up'|'down', note }: the owner's thumbs on one answer (owner 2026-12-12: answers "like an expert ... in a
+// way I can understand"). Kept with the question, the answer, its kind and the number check in KV desk_ask_feedback_v1 (newest 300), so the
+// answer style (js/deskAskStyle.js) can be tuned from what actually landed. Owner only; never calls a model.
+const _ASK_FB_KV = 'desk_ask_feedback_v1', _askLast = new Map();   // at -> the answer, for the next few minutes' feedback
+app.post('/api/desk-ask/feedback', _ownerOnly, express.json({ limit: '8kb' }), async (req, res) => {
+  try {
+    const at = Number(req.body?.at), vote = req.body?.vote === 'up' ? 'up' : req.body?.vote === 'down' ? 'down' : null;
+    if (!vote) return res.status(400).json({ ok: false, error: 'vote is up or down' });
+    const turn = _askLast.get(at) ?? ((await _askKvJson(_ASK_MEM_KV)) ?? []).find(t => t.at === at) ?? null;
+    if (!turn) return res.status(404).json({ ok: false, error: 'that answer is no longer held' });
+    const list = (await _askKvJson(_ASK_FB_KV)) ?? [];
+    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, steps: turn.steps ?? null };
+    await kv.put(_ASK_FB_KV, JSON.stringify([...list.filter(x => x.at !== at), row].slice(-300)));
+    res.json({ ok: true, n: Math.min(300, list.length + 1) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/desk-ask/forget', _ownerOnly, async (_req, res) => {
   try { await kv.put(_ASK_MEM_KV, '[]'); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

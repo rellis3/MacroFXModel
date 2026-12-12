@@ -254,3 +254,58 @@ test('Helix page: hold-to-talk with in-browser Whisper, the looking cue, the spo
   assert.match(v, /makePushToTalk\(win/); assert.match(v, /lookingCue\(text\)/); assert.match(v, /r\.spoken \|\| r\.answer/);
   assert.match(w, /automatic-speech-recognition/); assert.match(p, /whisperWorker\.js/);
 });
+
+// ── 2026-12-12 (2): the expert answer shape, the question playbooks, the number check, feedback ──
+test('style: the shape and the worked example reach the system prompt; the kind of question reaches the lead', async () => {
+  const { ANSWER_SHAPE } = await import('./deskAskStyle.js');
+  const sys = buildSystem({ tools: ['core'] });
+  assert.ok(sys.includes(ANSWER_SHAPE)); assert.match(sys, /Think of it like:/); assert.match(sys, /EXAMPLE of the shape/);
+  const model = fakeModel([{ answer: 'Bottom line: fine.' }]);
+  await runAskAgent({ q: 'why did gold drop', base: '', callModel: model, tools: {} });
+  assert.match(model.sent[0].prompt.split('BASE CONTEXT')[0], /KIND OF QUESTION: why-moved/);
+});
+
+test('style: question kinds', async () => {
+  const { questionKind } = await import('./deskAskStyle.js');
+  const k = q => questionKind(q).kind;
+  assert.equal(k('why did gold drop this morning'), 'why-moved'); assert.equal(k('what is a basis swap'), 'concept');
+  assert.equal(k('how many cuts are priced for the Fed'), 'priced'); assert.equal(k('what are my open positions'), 'my-book');
+  assert.equal(k('what happens to the yen this week'), 'outlook'); assert.equal(k("what's changed"), 'catch-up'); assert.equal(k('hello'), 'general');
+});
+
+test('number check: made-up numbers are flagged; rounding, %, bp, small counts, years and clock times pass', async () => {
+  const { unsupportedNumbers } = await import('./deskAskStyle.js');
+  const ev = '{"last":1.16234,"pct":-0.36} 2y 4.3127 cut odds 0.82 spread 18.4 bp at 13:40';
+  const a = 'EUR/USD is at 1.1623, down 0.36%. The 2-year is 4.31% at 13:40, cut odds 82%, spread 18 bp. Over 5 years since 2021, 3 hikes. Gold 2,345.6, 10y 4.55%.';
+  assert.deepEqual(unsupportedNumbers(a, ev), ['2,345.6', '4.55']);
+  assert.deepEqual(unsupportedNumbers('nothing numeric', ev), []);
+});
+
+test('loop: an answer with unsupported numbers goes back once; the fix is returned with the check; a failed fix falls back to the first', async () => {
+  const model = fakeModel([{ answer: 'Gold is at 2345.' }, { answer: 'Gold is at 2010.5.' }]);
+  const r = await runAskAgent({ q: 'gold?', base: 'gold last 2010.5', callModel: model, tools: {} });
+  assert.equal(r.answer, 'Gold is at 2010.5.'); assert.deepEqual(r.check, { flagged: ['2345'], fixed: true, still: [] });
+  assert.match(model.sent[1].prompt, /CHECK: these numbers .* 2345/);
+  const m2 = fakeModel([{ answer: 'Gold is at 2345.' }, 'not json']);
+  const r2 = await runAskAgent({ q: 'gold?', base: 'x', callModel: m2, tools: {}, maxSteps: 0 });
+  assert.equal(r2.answer, 'Gold is at 2345.'); assert.deepEqual(r2.check.still, ['2345']); assert.equal(m2.sent.length, 2);
+  const m3 = fakeModel([{ answer: 'Gold is at 2345.' }]);
+  const r3 = await runAskAgent({ q: 'gold?', base: 'x', callModel: m3, tools: {}, check: false });
+  assert.equal(m3.sent.length, 1); assert.equal(r3.check, undefined);
+});
+
+test('answerHtml: labels in bold, text escaped', async () => {
+  const { answerHtml } = await import('./deskAskStyle.js');
+  const esc = t => t.replace(/</g, '&lt;');
+  assert.equal(answerHtml('Bottom line: up <b>\nWhy: rates', esc), '<b>Bottom line:</b> up &lt;b>\n<b>Why:</b> rates');
+});
+
+test('server wiring: feedback is owner only, keeps the answer with its kind and check; the answer carries at, kind and check', () => {
+  const s = rd('../server.js');
+  assert.match(s, /app\.post\('\/api\/desk-ask\/feedback', _ownerOnly,/);
+  assert.match(s, /desk_ask_feedback_v1/);
+  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 18000);
+  assert.match(body, /remembered: memTurns\.length, at, kind: out\.kind \?\? null, check: out\.check \?\? null/);
+  const h = rd('../desk-terminal.html'), v = rd('./terminal/jarvisView.js');
+  for (const t of [h, v]) { assert.match(t, /\/api\/desk-ask\/feedback/); assert.match(t, /data-fb="down"/); }
+});
