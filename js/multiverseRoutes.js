@@ -6,6 +6,7 @@
 //      range quantiles, touch odds for the levels, sample paths for drawing. `at` = the cloud as it stood after that many
 //      completed slots today (28 = 07:00): deterministic, so the evening replay re-draws the morning's cloud exactly.
 // GET /api/multiverse/score[?date=]   the forward record: snapshots at 07:00, 12:00, 15:00 London scored after 22:00
+// GET /api/multiverse/scorecard      the prereg's checks Q1-Q5 in one reply (research outputs + the forward record)
 // GET /api/multiverse/status          which libraries are on R2, what is cached, the last snapshot and score runs
 //
 // Data: the day libraries the laptop uploads to R2 multiverse/lib15/<INST>.json (scripts/multiverse-engine/upload_library.py);
@@ -15,6 +16,7 @@
 // MULTIVERSE_LOCAL_DIR (optional, for running a local copy) reads <dir>/<INST>.json or <INST>_dev.json instead of R2.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as M from './core/multiverse.js';
 
 const PFX = 'multiverse';
@@ -29,7 +31,8 @@ const daysBetween = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T0
 const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
 export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async () => [], now = () => Date.now(), log = console,
-  localDir = process.env.MULTIVERSE_LOCAL_DIR || null, getHistory = null, buildInsts = [], getBook = null } = {}) {
+  localDir = process.env.MULTIVERSE_LOCAL_DIR || null, getHistory = null, buildInsts = [], getBook = null,
+  resultsDir = fileURLToPath(new URL('../analysis/output/multiverse-engine/', import.meta.url)) } = {}) {
   const libs = new Map();                            // inst -> { at, lib } (LRU by insertion order)
   const outCache = new Map();
   let index = null, indexAt = 0;
@@ -221,6 +224,22 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       outCache.set(key, { at: now(), data });
       res.json(data);
     } catch (e) { noteErr('book', e); res.status(500).json({ ok: false, error: e.message }); }
+  });
+
+  // ── the scorecard: the prereg's five checks in one place (Q1-Q4 from the committed research outputs, Q5 the forward record) ──
+  /** A committed results file (the real-data run wins over a dev run, which is flagged). */
+  const readResult = name => {
+    for (const [f, dev] of [[`${name}.json`, false], [`${name}_dev.json`, true]]) {
+      try { const p = path.join(resultsDir, f); if (fs.existsSync(p)) return { ...JSON.parse(fs.readFileSync(p, 'utf8')), file: `analysis/output/multiverse-engine/${f}`, devFile: dev }; } catch { /* unreadable: skip */ }
+    }
+    return null;
+  };
+  app.get('/api/multiverse/scorecard', async (req, res) => {
+    try {
+      const forward = (await r2Get(`${PFX}/score/_summary.json`).catch(() => null)) ?? null;
+      res.json({ ok: true, v: M.VERSION, realism: readResult('realism'), oracle: readResult('power_oracle_demo'), mde: readResult('walkforward_mde'),
+        walkforward: readResult('walkforward'), forward, need: 60, prereg: 'forge/MULTIVERSE_ENGINE_PREREG.md' });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
   app.get('/api/multiverse/status', async (req, res) => {

@@ -83,4 +83,19 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   assert.equal(w.wd, 4, 'Friday weights, not Saturday');
 }
 
+// 7. the scorecard: real results beat dev results, missing ones are null, the forward record comes from R2
+{
+  const fs = await import('node:fs'), os = await import('node:os'), pth = await import('node:path');
+  const dir = fs.mkdtempSync(pth.join(os.tmpdir(), 'mvsc-')), r4 = new Map();
+  fs.writeFileSync(pth.join(dir, 'realism_dev.json'), JSON.stringify({ dev: true, gate: { pass: true } }));
+  fs.writeFileSync(pth.join(dir, 'walkforward_dev.json'), JSON.stringify({ dev: true, coverage90_pooled: 0.5 }));
+  fs.writeFileSync(pth.join(dir, 'walkforward.json'), JSON.stringify({ dev: false, coverage90_pooled: 0.9 }));
+  const st = new Map([['multiverse/score/_summary.json', { ok: true, days: [{ date: '2026-12-11', skillRange: 0.02 }] }]]);
+  mountMultiverse({ get: (p, h) => r4.set(p, h) }, { r2Get: async x => st.get(x) ?? null, r2Put: async () => true, getBars: async () => [], now: () => NOW, log: { log() {} }, localDir: null, resultsDir: dir });
+  const sc = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r4.get('/api/multiverse/scorecard')({ query: {} }, res)).catch(reject); });
+  assert.equal(sc.ok, true); assert.equal(sc.realism.devFile, true); assert.equal(sc.walkforward.coverage90_pooled, 0.9, 'the real run wins');
+  assert.equal(sc.oracle, null); assert.equal(sc.forward.days.length, 1); assert.equal(sc.need, 60);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 console.log('multiverse routes: ok');
