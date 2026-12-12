@@ -707,6 +707,8 @@ export const SYSTEM_RULES = [
   'The chapter "Last week we said…" (weekly) checks what the previous episode said against what happened: say every miss as plainly as every hit, keep each outcome word (held, did not hold, not yet, could not check) as the fact gives it, and frame any trader pattern as one anecdote, not a test.',
   "The chapter \"The week's argument\" (weekly) takes each morning's story in turn: GRAHAM (or the host, when GRAHAM is not in the cast) argues against it using its \"what would have shown it wrong\" line and the week's facts; TOM or HANNAH defends it or concedes. Say plainly when a story did not survive the week. Never say what comes next.",
   STORY_RULES,
+  // owner 2026-12-12, the same voice as the Letter and the programmes: humanise the analysis, never hype it
+  'MAKE IT HUMAN: the warmth comes from people, stakes and how markets work, never from big verbs. Say who was on which side when the facts show it (speculators crowded into one bet, bond investors asking more to lend); what people expected against what happened; and, where true, one plain line on why a normal listener might care (petrol, mortgages, savings rates, holiday money). Size words follow the measured size against usual: no "exploded", "soared", "plunged", "crashed" or "skyrocketed". Timing is not proof: never say news caused or triggered a price move; say it "came straight after" or "the market took it as". Admit when nobody has a tidy explanation.',
   'Do not write a sign-off; the programme adds its own.',
   'Reply with JSON only: {"segments":[{"chapter":"<one of the chapter titles given>","speaker":"<one of the cast names given>","text":"..."}]}.',
 ].join('\n');

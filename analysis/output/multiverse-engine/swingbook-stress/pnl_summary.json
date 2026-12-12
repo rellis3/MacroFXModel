@@ -1,0 +1,30 @@
+{
+ "2010_2019_gross": {
+  "trades": 3661,
+  "total": 91.23,
+  "per_year": 8.82,
+  "max_dd": -19.52,
+  "mean_cost_pct_per_trade": 0.0042
+ },
+ "2010_2019_net": {
+  "trades": 3661,
+  "total": 75.93,
+  "per_year": 7.34,
+  "max_dd": -20.56,
+  "mean_cost_pct_per_trade": 0.0042
+ },
+ "2023_2026_gross": {
+  "trades": 1082,
+  "total": 13.79,
+  "per_year": 3.66,
+  "max_dd": -11.29,
+  "mean_cost_pct_per_trade": 0.0043
+ },
+ "2023_2026_net": {
+  "trades": 1082,
+  "total": 9.15,
+  "per_year": 2.43,
+  "max_dd": -11.9,
+  "mean_cost_pct_per_trade": 0.0043
+ }
+}

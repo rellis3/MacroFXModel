@@ -135,3 +135,38 @@ So the river works before the laptop run, the server builds a library for 12 mar
 refreshed weekly, stored on R2 `multiverse/lib15/<INST>.json` with `source: 'oanda-m15-server'`. It has no calendar history, so
 the calendar kernel is inert. A laptop M1 upload replaces it and is never overwritten. Snapshots and scores carry the source.
 
+## Phase 2: the book river (2026-12-12, prereg A4 / Q6)
+
+Every open swing-book trade (`/api/core/swing-book/book`'s store) runs through the same past London sessions at once, so on
+each past day the legs move the way their markets really moved together; that is the one thing a per-market band cannot
+show. `GET /api/multiverse/book`: the book's rest of today in R (each trade's stop distance from entry times its size; a path
+that reaches a stop is closed there), each trade's odds of reaching its stop before 22:00, the chance of one and of two or
+more stops, and the same trades drawn independently; `comovement` = the book's 90% width over the independent width
+(above 1: the trades stack up risk; below 1: they offset). Weights: the geometric mean of the legs' own kernel weights.
+Markets outside the desk list (XAUUSD, NAS100, WTI, ...) get a library built from their OANDA symbol on demand.
+Drawn by `drawBook` (`js/terminal/riverDraw.js`) on multiverse.html, the terminal River tab (Book) and Helix THE BOOK.
+Snapshots at the checkpoints and the evening score feed Q6.
+
+
+## Phase 3: the chosen path (2026-12-12, prereg A5 / Q7)
+Owner: "price would drive off in different ways, then the prediction would choose the path most probable based on all the
+analysis ... a million paths laid out, then a single line draws through it".
+- **The lean.** The macro outlook (L4) is the one place every direction layer already meets, each at its tested rate:
+  - the day-bias engine (1 day);
+  - the validated 5-day rule (2y yield-gap shock, 53.1%, 3-session hold);
+  - the validated 20-day rules (dollar to metals, US 2y to energy).
+
+  `leanFromOutlook` spreads each view over its hold and over the share of the session left, then adds them in z. It
+  never invents weight a layer has not earned. On 2026-12-12 the 1-day bias reads 49.7 to 51.3% across markets, so most leans are tiny.
+- **The tilt.** `tiltTheta` reweights the cloud's paths (each weight times exp(theta x close)) so the share closing up equals the lean.
+- **The line.** `chosenPath` draws 300 candidates from the tilted cloud and keeps the medoid: the one real past session whose
+  path is closest to all the others. The 12 runners-up are drawn faint.
+- **Shape layers.** The vol work (volmom, range and RV so far, calendar, weekday) already picks which past days count. The
+  QLIKE vol forecast and the vol strip are the next layer, each with its own switch, scored against this base (layers on base, never overwritten).
+- **Where it shows.**
+  - `/api/multiverse/cloud` returns `chosen` (`chosen=0` turns it off).
+  - multiverse.html, the terminal River tab and Helix THE RIVER draw every path first, then dim them while the line
+    draws through (`chosenReveal`, `collapse`).
+  - Helix THE MULTIVERSE lays the line on the ridge's crest.
+- **Scored** every evening against a flat line and the untilted cloud (Q7). Until Q7 reads, it is a picture of the most
+  typical way the day unfolds, leaned only as far as the evidence goes.

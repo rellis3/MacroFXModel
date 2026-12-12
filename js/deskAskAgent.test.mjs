@@ -309,3 +309,126 @@ test('server wiring: feedback is owner only, keeps the answer with its kind and 
   const h = rd('../desk-terminal.html'), v = rd('./terminal/jarvisView.js');
   for (const t of [h, v]) { assert.match(t, /\/api\/desk-ask\/feedback/); assert.match(t, /data-fb="down"/); }
 });
+
+// ── 2026-12-12 (3): DeepSeek habits, speed (up-front lookups, budget), deep mode, the history tools, the evaluation set and the review ──
+test('DeepSeek habits: markdown labels, object answers, openers and closing offers are tidied; advice is serious', async () => {
+  const { tidyAnswer, answerFromParts, styleIssues } = await import('./deskAskStyle.js');
+  assert.equal(tidyAnswer('Great question! **Bottom line:** up.\n### Why: rates fell.\nLet me know if you want more.'), 'Bottom line: up.\n\nWhy: rates fell.');
+  assert.equal(tidyAnswer('BOTTOM LINE - flat.\\nIn Context: quiet.'), 'Bottom line: flat.\n\nIn context: quiet.');
+  assert.equal(tidyAnswer('EUR/USD is at 1.1000.'), 'EUR/USD is at 1.1000.');
+  assert.equal(answerFromParts({ bottom_line: 'up', 'Think of it like': 'a see-saw' }), 'Bottom line: up\n\nThink of it like: a see-saw');
+  assert.equal(answerFromParts([{ label: 'Why', text: 'rates' }]), 'Why: rates');
+  assert.deepEqual(styleIssues('Bottom line: you should buy gold here.').map(i => [i.code, i.serious]), [['advice', true]]);
+  assert.deepEqual(styleIssues('Bottom line: gold soared.').map(i => i.code), ['hype']);
+});
+
+test('calls in any shape: name/arguments, a single call, args as a JSON string', async () => {
+  const { normaliseCalls } = await import('./deskAskAgent.js');
+  assert.deepEqual(normaliseCalls({ calls: [{ name: 'prices', arguments: '{"instrument":"EURUSD"}' }] }), [{ tool: 'prices', args: { instrument: 'EURUSD' } }]);
+  assert.deepEqual(normaliseCalls({ tool: 'news', args: { hours: 2 } }), [{ tool: 'news', args: { hours: 2 } }]);
+  assert.deepEqual(normaliseCalls({ tool_calls: [{ function: { name: 'core', arguments: { dataset: 'cot' } } }] }), [{ tool: 'core', args: { dataset: 'cot' } }]);
+  assert.deepEqual(normaliseCalls(null), []);
+});
+
+test('loop: a DeepSeek-style reply (object answer, markdown, name/arguments calls) still works and is tidied', async () => {
+  const model = fakeModel([{ calls: [{ name: 'prices', arguments: { instrument: 'XAU_USD' } }] }, { answer: { 'Bottom line': '**Gold** is at 2010.5.' }, sources: [{ tool: 'prices' }] }]);
+  const r = await runAskAgent({ q: 'gold?', base: '', callModel: model, tools: { prices: async () => ({ last: 2010.5 }) } });
+  assert.equal(r.answer, 'Bottom line: Gold is at 2010.5.'); assert.deepEqual(r.sources, ['prices']);
+  assert.equal(model.sent[0].json, true);
+});
+
+test('speed: up-front lookups by kind of question run before the first call and are not repeated; the plan only uses tools on offer', async () => {
+  const { prefetchPlan } = await import('./deskAskAgent.js');
+  const all = ['prices', 'unusual', 'news', 'history', 'core', 'positions', 'library', 'track_record'];
+  assert.deepEqual(prefetchPlan('why did gold drop', 'why-moved', all).map(c => c.tool), ['prices', 'unusual', 'news']);
+  assert.deepEqual(prefetchPlan('how many cuts are priced', 'priced', all).map(c => c.args.dataset), ['cb-pricing', 'event-calendar']);
+  assert.deepEqual(prefetchPlan('my positions', 'my-book', ['news']), []);
+  assert.deepEqual(prefetchPlan("what's changed", 'catch-up', all), []);
+  const calls = [];
+  const model = fakeModel([{ calls: [{ tool: 'unusual', args: { instrument: 'XAU_USD' } }] }, { answer: 'Bottom line: done.' }]);
+  const r = await runAskAgent({ q: 'why did gold drop', base: '', callModel: model, prefetch: true, tools: { prices: async a => { calls.push(['prices', a]); return 1; }, unusual: async a => { calls.push(['unusual', a]); return 2; }, news: async () => [] } });
+  assert.equal(calls.length, 2, 'prices and unusual once each (the repeat is refused)');
+  assert.match(model.sent[0].prompt, /looked up before you were asked/);
+  assert.equal(r.steps.filter(s => s.pre).length, 3); assert.equal(r.timing.prefetched, 3);
+});
+
+test('speed: past 60% of the budget the next round must answer; the check is skipped when time is gone', async () => {
+  let t = 0; const now = () => t;
+  const model = async a => { t += 50; return { text: JSON.stringify(/No more tool calls/.test(a.prompt) ? { answer: 'Gold is at 2345.' } : { calls: [{ tool: 'news', args: { hours: t } }] }) }; };
+  const r = await runAskAgent({ q: 'gold?', base: '', callModel: model, tools: { news: async () => [] }, budgetMs: 100, now });
+  assert.equal(r.ok, true); assert.equal(r.rounds, 3);   // two rounds of calls (50, 100 ms), then over 60% of 100 ms: answer
+  assert.deepEqual(r.check.still, ['2345']); assert.equal(r.check.fixed, false);   // no time to send it back
+  assert.ok(r.timing.totalMs >= 100);
+});
+
+test('deep mode: the quick model gathers and says ready; the deeper model writes once; its failure falls back to the quick one', async () => {
+  const { deepCue, MODES } = await import('./deskAskAgent.js');
+  assert.deepEqual(deepCue('deep: why is gold weak'), { deep: true, q: 'why is gold weak' });
+  assert.deepEqual(deepCue('think hard about the yen'), { deep: true, q: 'the yen' });
+  assert.equal(deepCue('why is gold weak').deep, false);
+  assert.ok(MODES.deep.maxSteps > MODES.screen.maxSteps && MODES.voice.maxSteps < MODES.screen.maxSteps);
+  const quick = fakeModel([{ calls: [{ tool: 'news', args: {} }] }, { ready: true }]);
+  const deeper = fakeModel([{ answer: 'Bottom line: weak on the dollar.' }]);
+  const r = await runAskAgent({ q: 'why is gold weak', base: '', callModel: quick, callDeep: deeper, deep: true, tools: { news: async () => [] } });
+  assert.equal(r.answer, 'Bottom line: weak on the dollar.'); assert.equal(r.deep, true);
+  assert.equal(deeper.sent.length, 1); assert.match(deeper.sent[0].prompt, /DEEP ANSWER/); assert.equal(deeper.sent[0].json, false);
+  assert.match(quick.sent[0].system, /DEEP MODE/); assert.match(quick.sent[0].system, /"ready": true/);
+  const quick2 = fakeModel([{ ready: true }, { answer: 'Bottom line: quick one wrote it.' }]);
+  const r2 = await runAskAgent({ q: 'x', base: '', callModel: quick2, callDeep: async () => { throw new Error('timeout'); }, deep: true, tools: {} });
+  assert.equal(r2.answer, 'Bottom line: quick one wrote it.'); assert.equal(r2.deepError, 'timeout');
+});
+
+test('advice in an answer goes back once with the style note', async () => {
+  const model = fakeModel([{ answer: 'Bottom line: you should buy gold.' }, { answer: 'Bottom line: gold is firm.' }]);
+  const r = await runAskAgent({ q: 'gold?', base: '', callModel: model, tools: {} });
+  assert.equal(r.answer, 'Bottom line: gold is firm.'); assert.match(model.sent[1].prompt, /STYLE: tells the owner to act/);
+});
+
+test('system prompt: the history tools and owning the desk\'s calls are in the rules; the new kinds of question', async () => {
+  const sys = buildSystem({ tools: ['unusual', 'history', 'track_record'] });
+  assert.match(sys, /- unusual /); assert.match(sys, /benchmark \(ordinary days\)/); assert.match(sys, /wrong calls included/);
+  const { questionKind } = await import('./deskAskStyle.js');
+  assert.equal(questionKind('last time gold fell this much what followed').kind, 'history');
+  assert.equal(questionKind('were we right on the yen').kind, 'track');
+});
+
+test('evaluation set: every question reads as its kind; grading checks shape, tools, numbers, advice and time', async () => {
+  const { EVAL_SET, gradeAnswer, summariseRun, summariseFeedback } = await import('./deskAskEval.js');
+  const { questionKind } = await import('./deskAskStyle.js');
+  for (const e of EVAL_SET) assert.equal(questionKind(e.q).kind, e.kind, e.id);
+  assert.equal(new Set(EVAL_SET.map(e => e.id)).size, EVAL_SET.length);
+  const item = EVAL_SET.find(e => e.id === 'why-gold');
+  const good = gradeAnswer(item, { ok: true, kind: 'why-moved', answer: 'Bottom line: down on the dollar.', steps: ['prices XAU_USD M15'], check: { still: [] } }, 20_000);
+  assert.equal(good.score, 1);
+  const bad = gradeAnswer(item, { ok: true, kind: 'general', answer: 'You should buy gold?', steps: [], check: { still: ['2345'] } }, 90_000);
+  assert.ok(bad.score < 0.3); assert.ok(bad.failed.some(f => /no advice/.test(f)));
+  assert.equal(gradeAnswer(item, { ok: false, error: 'x' }).score, 0);
+  const s = summariseRun([{ grade: good, ms: 20_000 }, { grade: bad, ms: 90_000 }]);
+  assert.equal(s.n, 2); assert.equal(s.meanSeconds, 55);
+  const f = summariseFeedback([{ vote: 'up', kind: 'why-moved', model: 'deepseek-chat' }, { vote: 'down', kind: 'why-moved', model: 'deepseek-chat', note: 'too long', q: 'q' }]);
+  assert.deepEqual(f.byKind['why-moved'], { up: 1, down: 1 }); assert.equal(f.downNotes[0].note, 'too long');
+});
+
+test('model router: JSON mode on the OpenAI wire only; desk-ask on DeepSeek, deep mode on its reasoner', async () => {
+  const { buildRequest, TASK_CLASS } = await import('./modelRouter.js');
+  assert.deepEqual(buildRequest({ provider: 'deepseek', model: 'deepseek-chat', prompt: 'json', json: true }).body.response_format, { type: 'json_object' });
+  assert.equal(buildRequest({ provider: 'deepseek', model: 'deepseek-chat', prompt: 'x' }).body.response_format, undefined);
+  assert.equal(buildRequest({ provider: 'anthropic', model: 'claude-sonnet-5', prompt: 'x', json: true }).body.response_format, undefined);
+  assert.equal(TASK_CLASS['desk-ask'].defaultProvider, 'deepseek');
+  assert.equal(TASK_CLASS['desk-ask-deep'].models.deepseek, 'deepseek-reasoner');
+});
+
+test('server wiring: the history tools, deep mode, JSON mode, eval runs off the memory, the review route is owner only and on the core catalogue', async () => {
+  const s = rd('../server.js');
+  const i = s.indexOf('async function _deskAskRun('), body = s.slice(i, i + 22000);
+  for (const t of ['unusual:', 'history:', 'track_record:']) assert.ok(body.includes(t), t);
+  assert.match(body, /task: 'desk-ask-deep'/); assert.match(body, /prefetch: !fast/); assert.match(body, /budgetMs: M\.budgetMs/);
+  assert.match(body, /if \(!evalRun\) await kv\.put\(_ASK_MEM_KV/); assert.match(body, /seenNext && !evalRun/);
+  assert.match(s, /app\.get\('\/api\/desk-ask\/review', _ownerOnly,/); assert.match(s, /app\.post\('\/api\/desk-ask\/eval', _ownerOnly,/);
+  assert.match(s, /serverTools, json: !!json,/);
+  const { CATALOGUE } = await import('./core/catalogue.js');
+  assert.equal(CATALOGUE['/api/desk-ask/review'], 0);
+  const page = rd('../ask-review.html');
+  assert.match(page, /\/api\/desk-ask\/review/); assert.match(page, /\/api\/desk-ask\/eval/);
+  for (const t of [rd('../desk-terminal.html'), rd('./terminal/jarvisView.js')]) { assert.match(t, /depth: deep \? 'deep' : null/); assert.match(t, /ask-review\.html/); }
+});

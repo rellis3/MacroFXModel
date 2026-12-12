@@ -33,7 +33,7 @@ test('the week in review (its own planner, weekProgrammeCore.js) and the release
   const at = new Date('2026-12-04T14:10:00Z');
   const S = planBroadcast({ now: at }, { hooks: [], programme: 'special', mode: 'short', release: { name: 'Non-Farm Employment Change', ccy: 'USD', hm: '13:30' } });
   assert.equal(S.items[0].title, 'THE RELEASE SPECIAL');
-  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on the US jobs report, out at 13:30 London time.');
+  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on the US jobs report, out at 13:30 London time. For households, this is about jobs and pay.');
   assert.match(S.items[S.items.length - 1].text, /^That is the special\./);
   assert.equal(planBroadcast({ now: at }, { hooks: [], programme: 'nonsense' }).programme, 'briefing', 'an unknown programme is the briefing');
 });
@@ -46,4 +46,29 @@ test('releaseSay: a special names its release the way a person would', async () 
   assert.equal(releaseSay('Employment Change and Unemployment Rate', 'CAD'), 'the Canada jobs figures');
   assert.equal(releaseSay('ISM Services PMI', 'USD'), 'US ISM Services PMI');
   assert.equal(releaseSay('', 'USD'), 'the big release');
+});
+
+test('THE SPECIAL (owner 2026-12-12, "how about the specials too"): its first fact is the hook before the greeting and is not said twice; the stakes follow; one screen line in a Short', async () => {
+  const at = new Date('2026-12-10T13:50:00Z'), rel = { name: 'Core CPI m/m and CPI y/y', ccy: 'USD', hm: '13:30' };
+  const hooks = [{ id: 'relsnap1', build: () => ({ title: 'The reaction', view: 'session', text: 'US inflation printed 0.4 percent against 0.3 percent expected. In the first five minutes, gold fell 0.6 percent, 3.1 times its usual.' }) }];
+  for (const mode of ['short', 'quick']) {
+    const S = planBroadcast({ now: at }, { hooks, have: new Set(['session']), programme: 'special', mode, release: rel }), all = S.items.map(x => x.text).filter(Boolean).join(' ');
+    assert.match(S.items[0].text, /^US inflation printed 0\.4 percent against 0\.3 percent expected\. Good afternoon\. This is Helix, with a release special on the US inflation figures, out at 13:30 London time\./, mode);
+    assert.match(S.items[0].text, /For households, this is the cost of living/, `${mode}: the stakes`);
+    assert.equal((all.match(/printed 0\.4 percent/g) ?? []).length, 1, `${mode}: the hook is not said again`);
+    assert.match(all, /On the chart, this market's five-minute candles around the release\./, `${mode}: the voice says what is on screen`);
+    if (mode === 'short') assert.doesNotMatch(S.items[0].text, /Why it matters/, 'a Short keeps the stakes only'); else assert.match(S.items[0].text, /Why it matters: the consumer price index tracks/);
+  }
+});
+
+test('TO WATCH TODAY (owner 2026-12-12, Grok on the morning): before the morning sign-off, the big releases with their times and the test of the story; never in the evening', async () => {
+  const { watchLine } = await import('./broadcastCore.js');
+  const events = [{ time: '13:30', ccy: 'USD', event: 'CPI m/m' }, { time: '13:30', ccy: 'USD', event: 'CPI y/y' }, { time: '14:45', ccy: 'CAD', event: 'BOC Rate Statement' }, { time: '09:00', ccy: 'EUR', event: 'German buba report' }];
+  assert.equal(watchLine({ events }, { against: 'Repo volumes falling back while spreads keep widening.' }),
+    "To watch today: the US inflation figures at 13:30 and the Bank of Canada rate decision at 14:45 London time. And the test of this morning's story: repo volumes falling back while spreads keep widening.");
+  assert.equal(watchLine({ events: [] }, null), '');
+  const am = planBroadcast({ now: new Date('2026-12-10T07:05:00Z'), events }, { hooks: [], mode: 'quick' }), close = am.items[am.items.length - 1].text;
+  assert.match(close, /^To watch today: the US inflation figures at 13:30/); assert.match(close, /That is the briefing\. Description, not advice\./);
+  const pm = planBroadcast({ now: new Date('2026-12-10T21:05:00Z'), events }, { hooks: [], mode: 'quick' });
+  assert.doesNotMatch(pm.items[pm.items.length - 1].text, /To watch today/);
 });

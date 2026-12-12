@@ -1,0 +1,439 @@
+{
+ "prereg": "forge/SWING_BOOK_NET_BENCH_PREREG.md",
+ "2010-19": {
+  "FX": {
+   "n": 2780,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": 0.092,
+      "lo": -0.002,
+      "hi": 0.181
+     },
+     "hit": 0.51,
+     "longHold": {
+      "est": -0.061,
+      "lo": -0.14,
+      "hi": 0.02
+     },
+     "vsLong": {
+      "est": 0.153,
+      "lo": 0.034,
+      "hi": 0.27
+     },
+     "randomSide": {
+      "mean": -0.031,
+      "p95": 0.026,
+      "p": 0.0005
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": 0.062,
+      "lo": -0.032,
+      "hi": 0.151
+     },
+     "hit": 0.51,
+     "longHold": {
+      "est": -0.091,
+      "lo": -0.17,
+      "hi": -0.01
+     },
+     "vsLong": {
+      "est": 0.153,
+      "lo": 0.034,
+      "hi": 0.27
+     },
+     "randomSide": {
+      "mean": -0.061,
+      "p95": -0.004,
+      "p": 0.0005
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "IDX": {
+   "n": 432,
+   "watch": true,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": -0.014,
+      "lo": -0.376,
+      "hi": 0.402
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": 0.231,
+      "lo": -0.04,
+      "hi": 0.521
+     },
+     "vsLong": {
+      "est": -0.245,
+      "lo": -0.574,
+      "hi": 0.127
+     },
+     "randomSide": {
+      "mean": -0.032,
+      "p95": 0.143,
+      "p": 0.4375
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": -0.044,
+      "lo": -0.406,
+      "hi": 0.372
+     },
+     "hit": 0.46,
+     "longHold": {
+      "est": 0.201,
+      "lo": -0.07,
+      "hi": 0.491
+     },
+     "vsLong": {
+      "est": -0.245,
+      "lo": -0.574,
+      "hi": 0.127
+     },
+     "randomSide": {
+      "mean": -0.062,
+      "p95": 0.113,
+      "p": 0.4375
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "METAL": {
+   "n": 389,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": 0.323,
+      "lo": 0.041,
+      "hi": 0.648
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": 0.075,
+      "lo": -0.361,
+      "hi": 0.521
+     },
+     "vsLong": {
+      "est": 0.247,
+      "lo": -0.191,
+      "hi": 0.749
+     },
+     "randomSide": {
+      "mean": -0.027,
+      "p95": 0.244,
+      "p": 0.017
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": 0.293,
+      "lo": 0.011,
+      "hi": 0.618
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": 0.045,
+      "lo": -0.391,
+      "hi": 0.491
+     },
+     "vsLong": {
+      "est": 0.247,
+      "lo": -0.191,
+      "hi": 0.749
+     },
+     "randomSide": {
+      "mean": -0.057,
+      "p95": 0.214,
+      "p": 0.017
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "ENERGY": {
+   "n": 497,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": 0.455,
+      "lo": -0.084,
+      "hi": 0.976
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": -0.042,
+      "lo": -0.532,
+      "hi": 0.447
+     },
+     "vsLong": {
+      "est": 0.497,
+      "lo": -0.456,
+      "hi": 1.459
+     },
+     "randomSide": {
+      "mean": -0.034,
+      "p95": 0.216,
+      "p": 0.001
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": 0.425,
+      "lo": -0.114,
+      "hi": 0.946
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": -0.072,
+      "lo": -0.562,
+      "hi": 0.417
+     },
+     "vsLong": {
+      "est": 0.497,
+      "lo": -0.456,
+      "hi": 1.459
+     },
+     "randomSide": {
+      "mean": -0.064,
+      "p95": 0.186,
+      "p": 0.001
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  }
+ },
+ "2023-26": {
+  "FX": {
+   "n": 845,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": 0.059,
+      "lo": -0.109,
+      "hi": 0.284
+     },
+     "hit": 0.48,
+     "longHold": {
+      "est": 0.065,
+      "lo": -0.068,
+      "hi": 0.189
+     },
+     "vsLong": {
+      "est": -0.006,
+      "lo": -0.243,
+      "hi": 0.301
+     },
+     "randomSide": {
+      "mean": -0.03,
+      "p95": 0.08,
+      "p": 0.0895
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": 0.029,
+      "lo": -0.139,
+      "hi": 0.254
+     },
+     "hit": 0.47,
+     "longHold": {
+      "est": 0.035,
+      "lo": -0.098,
+      "hi": 0.159
+     },
+     "vsLong": {
+      "est": -0.006,
+      "lo": -0.243,
+      "hi": 0.301
+     },
+     "randomSide": {
+      "mean": -0.06,
+      "p95": 0.05,
+      "p": 0.0895
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "IDX": {
+   "n": 252,
+   "watch": true,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": -0.151,
+      "lo": -0.597,
+      "hi": 0.374
+     },
+     "hit": 0.49,
+     "longHold": {
+      "est": 0.623,
+      "lo": 0.26,
+      "hi": 0.982
+     },
+     "vsLong": {
+      "est": -0.774,
+      "lo": -1.524,
+      "hi": 0.083
+     },
+     "randomSide": {
+      "mean": -0.029,
+      "p95": 0.194,
+      "p": 0.83
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": -0.181,
+      "lo": -0.627,
+      "hi": 0.344
+     },
+     "hit": 0.49,
+     "longHold": {
+      "est": 0.593,
+      "lo": 0.23,
+      "hi": 0.952
+     },
+     "vsLong": {
+      "est": -0.774,
+      "lo": -1.524,
+      "hi": 0.083
+     },
+     "randomSide": {
+      "mean": -0.059,
+      "p95": 0.164,
+      "p": 0.83
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "METAL": {
+   "n": 125,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": 0.127,
+      "lo": -0.406,
+      "hi": 0.659
+     },
+     "hit": 0.5,
+     "longHold": {
+      "est": 0.326,
+      "lo": 0.01,
+      "hi": 0.552
+     },
+     "vsLong": {
+      "est": -0.199,
+      "lo": -0.905,
+      "hi": 0.595
+     },
+     "randomSide": {
+      "mean": -0.029,
+      "p95": 0.354,
+      "p": 0.257
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": 0.097,
+      "lo": -0.436,
+      "hi": 0.629
+     },
+     "hit": 0.49,
+     "longHold": {
+      "est": 0.296,
+      "lo": -0.02,
+      "hi": 0.522
+     },
+     "vsLong": {
+      "est": -0.199,
+      "lo": -0.905,
+      "hi": 0.595
+     },
+     "randomSide": {
+      "mean": -0.059,
+      "p95": 0.324,
+      "p": 0.257
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  },
+  "ENERGY": {
+   "n": 115,
+   "watch": false,
+   "costs": {
+    "0.03": {
+     "net": {
+      "est": -0.178,
+      "lo": -0.694,
+      "hi": 0.386
+     },
+     "hit": 0.37,
+     "longHold": {
+      "est": -0.201,
+      "lo": -0.566,
+      "hi": 0.111
+     },
+     "vsLong": {
+      "est": 0.023,
+      "lo": -0.437,
+      "hi": 0.831
+     },
+     "randomSide": {
+      "mean": -0.03,
+      "p95": 0.411,
+      "p": 0.71
+     },
+     "verdict": "UNDERPOWERED"
+    },
+    "0.06": {
+     "net": {
+      "est": -0.208,
+      "lo": -0.724,
+      "hi": 0.356
+     },
+     "hit": 0.37,
+     "longHold": {
+      "est": -0.231,
+      "lo": -0.596,
+      "hi": 0.081
+     },
+     "vsLong": {
+      "est": 0.023,
+      "lo": -0.437,
+      "hi": 0.831
+     },
+     "randomSide": {
+      "mean": -0.06,
+      "p95": 0.381,
+      "p": 0.71
+     },
+     "verdict": "UNDERPOWERED"
+    }
+   }
+  }
+ }
+}

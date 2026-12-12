@@ -23,7 +23,7 @@
 // v2 (core-outlook-2, owner 2026-12-12): commodity-rules-heldout was reopened (DESIGN), so its two rules (dollar 20d -> metals, US 2y 3-month ->
 // energy) quote no probability and set no direction: a fired one shows on the 20-day horizon as shadow information (NEUTRAL, evidence null).
 // The FX 2y-gap shock (macro-input-horizon-map-confirm) is the only validated rule left. v1 stays reproducible: coreStore(..., { version:
-// 'core-outlook-1' }) gives v1's numbers exactly (macroOutlook.test.mjs pins it). It reads either swing-book version (v2 V+firing, v3 shadowFiring).
+// 'core-outlook-1' }) gives v1's numbers exactly (macroOutlook.test.mjs pins it). It reads any swing-book version (v2/v3 V+firing, v4 shadowFiring).
 //
 // SHADOW: written once at London midnight (server.js) and graded forward by gradeRecord(). Not a trade signal until that record supports it.
 // Pure: no fetch, no clock (now and today are passed in). Tested in js/core/macroOutlook.test.mjs.

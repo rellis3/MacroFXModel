@@ -128,7 +128,12 @@ export const TASK_CLASS = {
   // Helix's morning story (js/jarvis/helixStoryCore.js; owner 2026-12-07): ONE call after the desk run, the analysts' reports (about 10k tokens) in, a short JSON story out; at most two tries a day.
   // Ask the desk / Ask Helix as an agent (owner 2026-12-08; js/deskAskAgent.js): a few rounds of tool calls (core datasets, live prices, the news
   // wire, the Evidence Book, the register) then an answer. Same model as the analysts; each question is 2-6 calls of a few thousand tokens.
-  'desk-ask':     { ledger: null,    label: 'Ask the desk: the agent on call (tools, then an answer)', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
+  // On DeepSeek from 2026-12-12 (owner: "assume these need deepseek apis, so manage speed and response semantics and style"): JSON output mode,
+  // the answers tidied of DeepSeek's habits (js/deskAskStyle.js), lookups made up front and a time budget per mode. The AI models page can still move it.
+  'desk-ask':     { ledger: null,    label: 'Ask the desk: the agent on call (tools, then an answer)', defaultProvider: 'deepseek', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'medium' } },
+  // its deep mode's one write (owner 2026-12-12): the quick model gathers, this one reasons over everything gathered and writes once. DeepSeek's
+  // thinking model; up to a few minutes. MODEL_* / AI_TASK_MODEL_DESK_ASK_DEEP override the id.
+  'desk-ask-deep': { ledger: null,   label: 'Ask the desk: deep mode (the deeper model writes the answer)', defaultProvider: 'deepseek', models: { deepseek: 'deepseek-reasoner', anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'high' } },
   // its web tool: one Anthropic call with the web search server tool (at most 3 searches), behind the askWeb switch. Anthropic only: other
   // providers have no server-side web search, and buildRequest refuses the tool for them.
   'desk-ask-web': { ledger: null,    label: 'Ask the desk: web search (Anthropic server tool)', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'low' } },
@@ -260,7 +265,7 @@ const SYSTEM_CACHE_MIN_CHARS = 4000;
 
 export function buildRequest({
   provider = 'anthropic', model, system = '', standing = '', prompt = '',
-  maxTokens = 4000, maxOutput = null, cache = true, temperature = null, effort = null, images = [], serverTools = null,
+  maxTokens = 4000, maxOutput = null, cache = true, temperature = null, effort = null, images = [], serverTools = null, json = false,
 } = {}) {
   const P = PROVIDERS[provider];
   if (!P) throw new Error(`unknown provider: ${provider}`);
@@ -319,6 +324,9 @@ export function buildRequest({
     body: {
       model, max_tokens,
       ...(temperature == null ? {} : { temperature }),
+      // `json` (2026-12-12, Ask the desk on DeepSeek): JSON output mode, so a reply is always one parseable object. The prompt must say "JSON"
+      // (DeepSeek's rule). The Anthropic wire has no such switch and ignores it (the prompt's own format rule holds there).
+      ...(json ? { response_format: { type: 'json_object' } } : {}),
       messages: [
         ...(sysText ? [{ role: 'system', content: sysText }] : []),
         { role: 'user', content: lead + rest },   // the cache mark removed; the vendor's automatic caching reads the same prefix

@@ -19,6 +19,7 @@
   button[aria-pressed=true] { background:#1f3a5f; color:#cfe3ff; border-color:#3d6aa8; }
   label { color:var(--text2); }
   #stage { position:relative; width:100%; height:min(62vh, 640px); }
+  #bookstage { position:relative; width:100%; height:min(70vh, 720px); } #book { width:100%; height:100%; display:block; }
   #river { width:100%; height:100%; display:block; }
   .facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
   .fact { border:1px solid var(--border); border-radius:6px; padding:8px 10px; }
@@ -55,6 +56,12 @@
   <section class="card"><div id="stage"><canvas id="river" aria-label="Probability river chart"></canvas></div><p class="note" id="words"></p></section>
 
   <section class="card">
+    <h2>The book: every open trade together</h2>
+    <p class="note">The open swing-book trades run through the same past London sessions at once, so on each past day the markets move the way they really moved together. The dashed outline is the same trades drawn independently: where the glow is wider, the trades stack up risk; where it is narrower, they offset. Outcomes are in R (each trade's stop distance from entry, times its size); a path that reaches a stop is closed there.</p>
+    <div id="bookstage"><canvas id="book" aria-label="Book river chart"></canvas></div><p class="note" id="bookwords"></p>
+  </section>
+
+  <section class="card">
     <h2>Today in numbers</h2>
     <div class="facts" id="facts"></div>
   </section>
@@ -67,11 +74,11 @@
 </div>
 
 <script type="module">
-import { drawRiver, riverWords, fmtPrice, closePercentile } from './js/terminal/riverDraw.js';
+import { drawRiver, riverWords, chosenWords, fmtPrice, closePercentile, drawBook, bookWords } from './js/terminal/riverDraw.js';
 const $ = id => document.getElementById(id);
 const FALLBACK = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500', 'DE30'];
 const q = new URLSearchParams(location.search);
-let mode = q.get('mode') ?? 'live', data = null, full = null, anim = null, timer = null;
+let mode = q.get('mode') ?? 'live', book = null, data = null, full = null, anim = null, timer = null;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const colours = () => ({ tx: css('--text'), tx2: css('--text3'), acc: css('--acc'), gold: css('--gold'), up: css('--pos'), dn: css('--neg') });
 const getJson = async u => { try { const r = await fetch(u, { credentials: 'same-origin' }); return await r.json(); } catch (e) { return { ok: false, error: 'The server did not answer.' }; } };
@@ -85,7 +92,19 @@ async function init() {
   $('levels').value = q.get('levels') ?? '';
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   if (!insts.length) $('status').textContent = 'No library on the server yet (the laptop builds and uploads it).';
-  await load(); record();
+  await load(); loadBook(); record(); setInterval(loadBook, 60_000);
+}
+
+async function loadBook() {
+  book = await getJson('/api/multiverse/book');
+  $('bookwords').textContent = book?.ok ? bookWords(book) + (book.missing?.length ? ` Not yet covered: ${book.missing.map(m => m.inst).join(', ')} (their libraries are being built).` : '') : (book?.error ?? '');
+  paintBook(1);
+}
+function paintBook(reveal) {
+  const cv = $('book'), dpr = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect(); if (!r.width) return;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  drawBook(ctx, { x: 0, y: 0, w: r.width, h: r.height }, book, { C: colours(), reveal, font: r.width < 700 ? 10 : 12, compact: r.width < 700 });
 }
 
 async function load() {
@@ -97,9 +116,9 @@ async function load() {
   $('status').textContent = data.ok ? `as of ${new Date(data.asOf).toLocaleTimeString('en-GB', { timeZone: 'Europe/London' })} London` : '';
   $('badge').textContent = data.library?.dev ? 'DEV LIBRARY · not for use' : 'being scored, not yet calibrated';
   $('badge').className = data.library?.dev ? 'badge dev' : 'badge';
-  $('words').textContent = data.ok ? `${riverWords(data, mode === 'live' ? null : (mode === '28' ? '07:00' : '12:00'))} Touch shares are the share of these sessions that reached a level; they are being scored and are not yet shown to be calibrated.` : (data.error ?? '');
+  $('words').textContent = data.ok ? `${riverWords(data, mode === 'live' ? null : (mode === '28' ? '07:00' : '12:00'))} ${chosenWords(data) ? ` ${chosenWords(data)}` : ''} Touch shares are the share of these sessions that reached a level; they are being scored and are not yet shown to be calibrated.` : (data.error ?? '');
   facts();
-  play(mode === 'live' ? 0.9 : 3.5);
+  play(mode === 'live' ? 3.2 : 4.5);
   clearInterval(timer); if (mode === 'live') timer = setInterval(load, 60_000);
 }
 
@@ -111,6 +130,7 @@ function facts() {
     ['90% of 22:00 closes', `${p(d.close[0])} – ${p(d.close[4])}`, '5th to 95th percentile'],
     ['Middle half', `${p(d.close[1])} – ${p(d.close[3])}`, '25th to 75th'],
     ['Range still to come', `${p(d.range[1])} – ${p(d.range[3])}`, 'middle half of the remaining high-low, in price'],
+    ...(d.chosen ? [['The line ends at', p(d.chosen.pts.at(-1)), `${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}: the most typical path`], ['Lean from the layers', `${(d.chosen.pUp * 100).toFixed(1)}% up`, 'each layer at its tested rate (macro outlook)']] : []),
     ['Sessions used', `${d.library.used}`, `effective ${Math.round(d.ess)} after weighting`],
     ['Today\'s tag', d.tag === 'us_t1' ? 'US tier-1 day' : d.tag === 'high' ? 'High-impact day' : 'No major release', `vol momentum ${d.volmom.toFixed(2)}`],
     ...(pct != null ? [['Where it finished', `${Math.round(pct)}th percentile`, `of the ${mode === '28' ? '07:00' : '12:00'} river`]] : []),
@@ -119,15 +139,15 @@ function facts() {
   $('facts').innerHTML = rows.map(([a, b, c]) => `<div class="fact"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
 }
 
-function paint(reveal, rp) {
+function paint(reveal, rp, cr = 1) {
   const cv = $('river'), dpr = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
-  drawRiver(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: colours(), reveal, font: r.width < 700 ? 10 : 12, compact: r.width < 700, replay: rp });
+  drawRiver(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: colours(), reveal, font: r.width < 700 ? 10 : 12, compact: r.width < 700, replay: rp, chosenReveal: cr, collapse: cr });
 }
 function play(sec) {
   cancelAnimationFrame(anim); const t0 = performance.now();
-  const step = now => { const p = Math.min(1, (now - t0) / 1000 / sec); const rp = full?.ok ? { d: full, p: mode === 'live' ? 1 : p } : null; paint(mode === 'live' ? p : 1, rp); if (p < 1) anim = requestAnimationFrame(step); };
+  const step = now => { const p = Math.min(1, (now - t0) / 1000 / sec); const rp = full?.ok ? { d: full, p: mode === 'live' ? 1 : p } : null; const a = Math.min(1, p / 0.55), cr = Math.max(0, (p - 0.55) / 0.45); paint(mode === 'live' ? a : 1, rp ? { ...rp, p: mode === 'live' ? 1 : a } : null, cr); if (p < 1) anim = requestAnimationFrame(step); };
   anim = requestAnimationFrame(step);
 }
 
@@ -135,13 +155,13 @@ async function record() {
   const s = await getJson('/api/multiverse/score');
   if (!s?.days?.length) { $('record').textContent = s?.error ?? 'No scored sessions yet.'; return; }
   const f = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%` : '–');
-  $('record').innerHTML = `<table><thead><tr><th>Session</th><th>Checkpoints</th><th>Skill, remaining range</th><th>Skill, 22:00 close</th><th>90% cover</th></tr></thead><tbody>${s.days.slice(-30).reverse().map(d => `<tr><td>${d.date}</td><td>${d.n}</td><td>${f(d.skillRange)}</td><td>${f(d.skillClose)}</td><td>${Number.isFinite(d.cover90) ? Math.round(d.cover90 * 100) + '%' : '–'}</td></tr>`).join('')}</tbody></table>`;
+  $('record').innerHTML = `<table><thead><tr><th>Session</th><th>Checkpoints</th><th>Skill, remaining range</th><th>Skill, 22:00 close</th><th>90% cover</th><th>Book skill</th><th>Stop-odds Brier (clock)</th><th>Line vs flat</th><th>Tilt skill</th></tr></thead><tbody>${s.days.slice(-30).reverse().map(d => `<tr><td>${d.date}</td><td>${d.n}</td><td>${f(d.skillRange)}</td><td>${f(d.skillClose)}</td><td>${Number.isFinite(d.cover90) ? Math.round(d.cover90 * 100) + '%' : '–'}</td><td>${f(d.bookSkill)}</td><td>${Number.isFinite(d.bookBrier) ? `${d.bookBrier.toFixed(3)} (${d.bookBrierClock.toFixed(3)})` : '–'}</td><td>${f(d.lineSkill)}</td><td>${f(d.tiltSkill)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 $('inst').onchange = load; $('levels').onchange = load;
 for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { mode = b.dataset.mode; for (const x of document.querySelectorAll('[data-mode]')) x.setAttribute('aria-pressed', String(x === b)); load(); };
 $('play').onclick = () => play(mode === 'live' ? 2.5 : 4);
-addEventListener('resize', () => paint(1, full?.ok ? { d: full, p: 1 } : null));
+addEventListener('resize', () => { paint(1, full?.ok ? { d: full, p: 1 } : null); paintBook(1); });
 init();
 </script>
 </body>

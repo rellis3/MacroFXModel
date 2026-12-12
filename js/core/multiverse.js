@@ -282,10 +282,174 @@ export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], 
   return out;
 }
 
+// ── the book: every open trade on the same past dates (phase 2, plans/MULTIVERSE_ENGINE.md "The book river") ─────────────
+
+const quantileEq = (x, q) => { const a = Float64Array.from(x).sort(); return a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]; };
+/** Deterministic shuffle (mulberry32 from a string seed), for the independent comparison. */
+function shuffled(a, seed) {
+  let h = 1779033703; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0;
+  const r = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const out = a.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+/**
+ * One trade's rest of today on each library day and its mirror, in R (multiples of the trade's stop distance from entry,
+ * times its size). A path that reaches the stop is closed at the stop, as the book would close it.
+ *   leg { inst, lib, upto, today, k, price, sigma, side: +1 long / -1 short, size, stopPct, stop (price) }
+ */
+export function legOutcomes(leg, clock = false) {
+  const { lib, upto, today, k, price, sigma, side, size, stopPct, stop } = leg;
+  const w = weights(lib, upto, today, k, clock), f = futures(lib, upto, k), n2 = 2 * upto, R = new Float64Array(n2), hit = new Uint8Array(n2);
+  const zs = Number.isFinite(stop) && stop > 0 ? Math.log(stop / price) / sigma : null;
+  const already = zs != null && (side > 0 ? zs >= 0 : zs <= 0);
+  const rOf = z => side * size * (Math.exp(sigma * z) - 1) * 100 / stopPct;
+  for (let i = 0; i < n2; i++) {
+    const h = !already && zs != null && (side > 0 ? f.dn[i] <= zs : f.up[i] >= zs);
+    hit[i] = h ? 1 : 0; R[i] = already ? 0 : h ? rOf(zs) : rOf(f.close[i]);
+  }
+  return { inst: leg.inst, dates: lib.dates.slice(0, upto), w, R, hit, already, upto };
+}
+
+/**
+ * The book's rest of today: every leg on the SAME past date (and the same mirror, all legs flipped together), so the
+ * markets' real co-movement on that day is kept. The weight of a date is the geometric mean of the legs' own weights.
+ * Beside it, the same legs drawn independently (each from its own weights, dates shuffled apart): the gap between the two
+ * is what the legs' co-movement does to the book. Description: symmetric by design, it says how wide, never which way.
+ */
+export function bookCloud(outs, { seed = '', nInd = 4000, minDates = 50 } = {}) {
+  const maps = outs.map(o => new Map(o.dates.map((d, j) => [d, j])));
+  const common = outs[0].dates.filter(d => maps.every(m => m.has(d)));
+  const N = common.length, n2 = 2 * N, L = outs.length;
+  if (N < minDates) return { ok: false, error: `only ${N} past dates shared by every leg` };
+  const w = new Float64Array(n2), tot = new Float64Array(n2), nHit = new Uint8Array(n2), legHit = outs.map(() => 0);
+  let sw = 0, sw2 = 0;
+  for (let c = 0; c < N; c++) {
+    let lw = 0;
+    for (let l = 0; l < L; l++) lw += Math.log(Math.max(outs[l].w[maps[l].get(common[c])], 1e-300));
+    const x = Math.exp(lw / L); w[c] = x; w[c + N] = x; sw += 2 * x; sw2 += 2 * x * x;
+    for (const m of [0, 1]) {
+      const i = c + m * N;
+      for (let l = 0; l < L; l++) { const ii = maps[l].get(common[c]) + m * outs[l].upto; tot[i] += outs[l].R[ii]; if (outs[l].hit[ii]) { nHit[i]++; legHit[l] += x; } }
+    }
+  }
+  const pOf = f => { let a = 0; for (let i = 0; i < n2; i++) if (f(i)) a += w[i]; return a / sw; };
+  const fineQs = Array.from({ length: 99 }, (_, i) => (i + 1) / 100);
+  const fine = wquantiles(tot, w, fineQs), q = wquantiles(tot, w);
+  let es = 0, esw = 0; for (let i = 0; i < n2; i++) if (tot[i] <= fine[4]) { es += w[i] * tot[i]; esw += w[i]; }
+  // independent: each leg drawn from its own weights, the draws shuffled apart
+  const ind = new Float64Array(nInd), indHit = new Uint8Array(nInd);
+  outs.forEach((o, l) => {
+    const w2 = new Float64Array(2 * o.upto); w2.set(o.w, 0); w2.set(o.w, o.upto);
+    const picks = shuffled(systematic(w2, nInd, `${seed}|${o.inst}|ind`), `${seed}|${o.inst}|perm`);
+    for (let m = 0; m < nInd; m++) { ind[m] += o.R[picks[m]]; indHit[m] += o.hit[picks[m]]; }
+  });
+  const eq = new Float64Array(nInd).fill(1), qi = wquantiles(ind, eq), qiFine = wquantiles(ind, eq, fineQs);
+  let indAny = 0, indTwo = 0; for (let m = 0; m < nInd; m++) { if (indHit[m] >= 1) indAny++; if (indHit[m] >= 2) indTwo++; }
+  const width = qv => qv[4] - qv[0];
+  // a histogram of both, from every weighted outcome (for drawing): 0.5% to 99.5% of the wider of the two, 48 bins
+  const HB = 48, hlo = Math.min(wquantile(tot, w, 0.005), quantileEq(ind, 0.005)), hhi = Math.max(wquantile(tot, w, 0.995), quantileEq(ind, 0.995));
+  const span = hhi - hlo || 1, hj = new Array(HB).fill(0), hi2 = new Array(HB).fill(0), bin = x => Math.max(0, Math.min(HB - 1, Math.floor((x - hlo) / span * HB)));
+  for (let i = 0; i < n2; i++) hj[bin(tot[i])] += w[i] / sw;
+  for (let m = 0; m < nInd; m++) hi2[bin(ind[m])] += 1 / nInd;
+  return {
+    hist: { lo: hlo, hi: hhi, joint: hj, independent: hi2 },
+    ok: true, n: N, ess: sw * sw / sw2, legsN: L, first: common[0], last: common[N - 1],
+    q, fine, es5: esw ? es / esw : null, pLoss1R: pOf(i => tot[i] <= -1), pLoss2R: pOf(i => tot[i] <= -2),
+    pAnyStop: pOf(i => nHit[i] >= 1), pTwoStops: pOf(i => nHit[i] >= 2), expStops: legHit.reduce((a, b) => a + b, 0) / sw,
+    legs: outs.map((o, l) => ({ inst: o.inst, pStop: legHit[l] / sw, already: o.already })),
+    independent: { q: qi, fine: qiFine, pAnyStop: indAny / nInd, pTwoStops: indTwo / nInd },
+    comovement: width(qi) > 0 ? width(q) / width(qi) : null,
+  };
+}
+
 /** Where a realised value sits inside a set of quantiles (q01..q99 or the 5 band): its percentile, 0-100. */
 export function percentileOf(qv, y, qs = null) {
   const q = qs ?? Array.from({ length: qv.length }, (_, i) => (i + 1) / (qv.length + 1));
   if (y <= qv[0]) return q[0] * 100;
   for (let i = 1; i < qv.length; i++) if (y <= qv[i]) return (q[i - 1] + (q[i] - q[i - 1]) * (y - qv[i - 1]) / ((qv[i] - qv[i - 1]) || 1)) * 100;
   return q[q.length - 1] * 100;
+}
+
+// ── the chosen path (phase 3, plans/MULTIVERSE_ENGINE.md "The chosen path"; prereg A5 / Q7) ─────────────────────────────────
+// A million paths, then one line through them. The layers above the Multiverse (the macro outlook: the 1-day bias engine and the
+// validated 5- and 20-day rules, each at its TESTED hit rate) set how likely the rest of today is to close up; the cloud is
+// tilted to that probability (exponential tilting: the least change to the weights that hits it); the line is the most typical
+// real past session in the tilted cloud (its weighted medoid: the path closest, slot by slot, to all the others).
+// With no tested lean (p = 0.5) the cloud stays symmetric and the line is simply the most typical shape of the day.
+
+/** Standard normal CDF (Abramowitz-Stegun 7.1.26 via erf) and its inverse (Acklam). */
+export function normCdf(z) { if (z === 0) return 0.5; const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
+export function normInv(p) {
+  p = Math.min(1 - 1e-9, Math.max(1e-9, p));
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) return -normInv(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/**
+ * The lean on the rest of today from the macro outlook's views for one asset (js/core/macroOutlook.js assets[X].horizons).
+ * Each horizon's view says LONG/SHORT at prob = its tested hit rate (NEUTRAL = 0.5). A view over h days is turned into the
+ * rest-of-today equivalent by assuming a steady drift: z_today = Phi^-1(P(up over h)) * sqrt(frac / h) (h = the rule's tested hold when given), frac = the share of the
+ * session left. The horizons are added in z (treated as independent; the macro outlook never blends them, this only lays them
+ * on one day). Returns { pUp, z, layers: [{ h, view, prob, pUpH, zDay, basis }] }.
+ */
+export function leanFromOutlook(asset, frac = 1) {
+  const layers = [];
+  let z = 0;
+  for (const [key, h0] of [['h1', 1], ['h5', 5], ['h20', 20]]) {
+    const v = asset?.horizons?.[key];
+    if (!v || !Number.isFinite(v.prob)) continue;
+    const h = Number.isFinite(v.hold) && v.hold > 0 ? v.hold : h0;          // a rule's tested hold, when it has one (the 5-day FX rule holds 3)
+    const view = String(v.view ?? ''), pUpH = /LONG/.test(view) ? v.prob : /SHORT/.test(view) ? 1 - v.prob : 0.5;   // LEAN views carry 0.5: untested
+    const zDay = normInv(pUpH) * Math.sqrt(Math.max(0, Math.min(1, frac)) / h);
+    z += zDay;
+    layers.push({ h, view: v.view ?? 'NEUTRAL', prob: v.prob, pUpH, zDay, basis: v.basis ?? null, evidence: v.evidence ?? null });
+  }
+  return { pUp: normCdf(z), z, layers };
+}
+
+/** theta such that sum w e^(theta c) [c > 0] / sum w e^(theta c) = pUp (ties at 0 count half). Bisection; theta = 0 when pUp = 0.5. */
+export function tiltTheta(c, w, pUp) {
+  if (!(pUp > 0 && pUp < 1) || Math.abs(pUp - 0.5) < 1e-9) return 0;
+  const sc = Math.max(1e-9, ...Array.from(c, Math.abs));
+  const share = th => { let up = 0, tot = 0; for (let i = 0; i < c.length; i++) { const x = w[i] * Math.exp(th * c[i] / sc); tot += x; up += c[i] > 0 ? x : c[i] === 0 ? x / 2 : 0; } return up / tot; };
+  let lo = -40, hi = 40;
+  for (let it = 0; it < 80; it++) { const m = (lo + hi) / 2; if (share(m) < pUp) lo = m; else hi = m; }
+  return (lo + hi) / 2 / sc;
+}
+
+/**
+ * The chosen path for a market now. Same inputs as cloud() plus pUp (the lean). Returns
+ *   { theta, pUp, pUpCloud (the tilted cloud's share closing up), z: the line in sigma units from the price now (slots k..87),
+ *     pts: the line in prices, date / mirror (which past session it is), runners: the next most typical paths (prices),
+ *     closeTilted: q05..q95 of the tilted close in prices, fineTilted (q01..q99, sigma units, when fine) }.
+ */
+export function chosenPath(lib, { upto = lib.n, today, k, price, sigma, pUp = 0.5, clock = false, nCand = 300, nRunners = 12, fine = false }) {
+  const S = lib.slots, w1 = weights(lib, upto, today, k, clock), n2 = 2 * upto, w = new Float64Array(n2);
+  w.set(w1, 0); w.set(w1, upto);
+  const f = futures(lib, upto, k), theta = tiltTheta(f.close, w, pUp), wt = new Float64Array(n2);
+  for (let i = 0; i < n2; i++) wt[i] = w[i] * Math.exp(theta * f.close[i]);
+  let up = 0, tot = 0; for (let i = 0; i < n2; i++) { tot += wt[i]; up += f.close[i] > 0 ? wt[i] : f.close[i] === 0 ? wt[i] / 2 : 0; }
+  // candidates: a systematic draw from the tilted weights (repeats = more weight)
+  const cnt = new Map(); for (const i of systematic(wt, nCand, `${lib.inst}|${today.date}|${k}|chosen`)) cnt.set(i, (cnt.get(i) ?? 0) + 1);
+  const ids = [...cnt.keys()], L = S - k, Z = ids.map(i => {
+    const j = i % upto, sg = i < upto ? 1 : -1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, z = new Float64Array(L);
+    for (let s = k; s < S; s++) z[s - k] = sg * (lib.C[o + s] - base);
+    return z;
+  });
+  const cost = ids.map((_, a) => { let tot2 = 0; for (let b = 0; b < ids.length; b++) { if (a === b) continue; let d = 0; const za = Z[a], zb = Z[b]; for (let s = 0; s < L; s++) d += (za[s] - zb[s]) ** 2; tot2 += cnt.get(ids[b]) * d; } return tot2; });
+  const ord = ids.map((_, a) => a).sort((a, b) => cost[a] - cost[b] || ids[a] - ids[b]);
+  const px = z => +(price * Math.exp(sigma * z)).toPrecision(8), pick = ord[0], i0 = ids[pick];
+  const out = {
+    theta, pUp, pUpCloud: up / tot, z: Array.from(Z[pick], v => +v.toFixed(5)), pts: Array.from(Z[pick], px),
+    date: lib.dates[i0 % upto], mirror: i0 >= upto, runners: ord.slice(1, 1 + nRunners).map(a => ({ pts: Array.from(Z[a], px), date: lib.dates[ids[a] % upto], mirror: ids[a] >= upto })),
+    closeTilted: wquantiles(f.close, wt).map(z => px(z)),
+  };
+  if (fine) out.fineTilted = wquantiles(f.close, wt, Array.from({ length: 99 }, (_, i) => (i + 1) / 100));
+  return out;
 }

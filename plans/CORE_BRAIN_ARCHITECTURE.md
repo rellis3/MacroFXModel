@@ -287,7 +287,9 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `macro-regime-fx` | 3 | Currency regime table | /api/macro-regime-fx |
 | `rates-regime` | 3 | Rates regime | /api/rates-regime |
 | `multiverse-cloud` | 3 | Multiverse cloud (the rest of today from past London sessions like it; symmetric, no direction; plans/MULTIVERSE_ENGINE.md) | /api/multiverse/cloud |
+| `multiverse-book` | 3 | Multiverse book river (open swing-book trades on shared past dates: the book's rest of today in R, stop odds, co-movement; reads `/api/core/swing-book/book`'s store) | /api/multiverse/book |
 | `multiverse-score` | 3 | Multiverse forward record (checkpoint snapshots scored after 22:00 against the clock; prereg Q5) | /api/multiverse/score |
+| `multiverse-scorecard` | 3 | Multiverse scorecard (prereg Q1-Q4 from the committed research outputs in analysis/output/multiverse-engine/, Q5 the forward record; the terminal Scorecard and Helix THE SCORECARD) | /api/multiverse/scorecard |
 | `world-stress` | 3 | World stress | /api/world-stress |
 | `risk-flags` | 3 | Risk flags | /api/risk-flags |
 | `funding-read` | 3 | Dollar funding read | /api/funding-read |

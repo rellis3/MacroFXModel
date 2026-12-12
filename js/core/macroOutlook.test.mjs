@@ -33,7 +33,7 @@ h = O.horizonsOf(gold, null, { version: 'core-outlook-1' }); assert.equal(h.h20.
 h = O.horizonsOf(gold); assert.equal(h.h20.view, 'NEUTRAL'); assert.equal(h.h20.evidence, null); assert.equal(h.h20.prob, 0.5);
 assert.match(h.h20.basis, /shadow only, no direction or probability: Dollar index, 20-day change past its tested threshold/); assert.equal(h.h20.shadow[0].key, 'dxy20');
 assert.doesNotMatch(JSON.stringify(h), /0\.552|0\.563/);
-// and from a v3 swing-book record (S / I grade, no vote, shadowFiring)
+// and from a v4 swing-book record (core-swingbook-4) (S / I grade, no vote, shadowFiring)
 h = O.horizonsOf({ ...gold, call: 'FLAT', confidence: null, inputs: [{ key: 'dxy20', label: 'Dollar index, 20-day change', evidence: 'I', z: 1.8, firing: false, shadowFiring: true, push: 0 }] });
 assert.equal(h.h20.view, 'NEUTRAL'); assert.equal(h.h20.shadow.length, 1);
 // the FX 2y-gap shock is unchanged in v2

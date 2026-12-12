@@ -62,8 +62,8 @@ test('2. the headline verb follows the move against its usual move; a big day is
   assert.equal(q.kicker, 'QUIET DAY · FRIDAY 27 NOVEMBER', 'a quiet day keeps its kicker'); assert.equal(q.headline, 'Gold edges higher 0.3%');
   const wide = tuneHeadline(HEAD, { rows: QUIET.map(r => ({ ...r, hl: r.range * 1.2 })) });
   assert.equal(wide.kicker, 'WIDE RANGES · FRIDAY 27 NOVEMBER', 'two in five markets past their range');
-  assert.equal(tuneHeadline({ ...HEAD, headline: 'EUR/USD slips 0.6% and Gold edges higher 2.4%', keys: ['EURUSD', 'GOLD'], say: 'The headline: Euro Dollar slips 0.6% and Gold edges higher 2.4%.' }, { rows: [row('EURUSD', -0.6, -1.2), row('GOLD', 2.4, 2.0)] }).say,
-    'The headline: Euro Dollar moves lower 0.6% and Gold jumps 2.4%.');
+  assert.equal(tuneHeadline({ ...HEAD, headline: 'EUR/USD slips 0.6% and Gold edges higher 2.4%', keys: ['EURUSD', 'GOLD'], say: 'The headline: the euro against the dollar slips 0.6% and Gold edges higher 2.4%.' }, { rows: [row('EURUSD', -0.6, -1.2), row('GOLD', 2.4, 2.0)] }).say,
+    'The headline: the euro against the dollar moves lower 0.6% and Gold jumps 2.4%.');
   assert.equal(tuneHeadline(null), null);
 });
 
@@ -94,7 +94,7 @@ test('5. a figure stays on screen: the segue never speaks it as a bare number (t
   const s = spoken(plan(inpOf(BUSY, NOW.friAm)));
   for (const bad of [/the of 38/, /The bigger picture: 4/, /where the options sit: 0\.4 percent/, /The headline number:/]) assert.doesNotMatch(s, bad);
   assert.match(s, /The bigger picture\. Policy rates from the BIS/); assert.match(s, /Positioning, and where the options sit\. In Nasdaq options/);
-  assert.match(s, /modelled short gamma\. In our tests on equity indices, short-gamma days have moved about as much as usual, not more/, 'the gamma wording the Evidence Book supports (validation 2026-12-12; gex-range: short gamma is ordinary movement)'); assert.doesNotMatch(s, /amplified/);
+  assert.match(s, /modelled short gamma\.(?: Calls glow[^.]*\.)? In our tests on equity indices, short-gamma days have moved about as much as usual, not more/, 'the gamma wording the Evidence Book supports (validation 2026-12-12; gex-range: short gamma is ordinary movement)'); assert.doesNotMatch(s, /amplified/);
   assert.match(gpillarLine, /^In Nasdaq options, spot is 26,721, which is 0\.4 percent below the gamma flip at 26,830/);
   const it = plan(inpOf(BUSY, NOW.friAm)).items.find(x => x.scene?.id === 'moneyglobe'); assert.equal(it.figure.value, '4', 'the figure is still on the card');
 });
@@ -159,10 +159,11 @@ test('10. script lint: no fixture day, in any cut, says what the 27 Nov evening 
 // ───────── THE WEEK PROGRAMMES and WEEKEND MODE (owner, 28 Nov 2026: the Saturday "weekly recap" was a daily snapshot: "Gold up 2.4% so far today", "This morning's typical ranges",
 // an empty currency-strength panel, "AS OF 27 NOV · STALE"). Fixtures: the blocks the server built from the live routes that day (helixWeek.fixtures.mjs). ─────────
 import { WEEK, WEEKAHEAD, WEEK_FILM } from './helixWeek.fixtures.mjs';
-import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel, chainFilm, chainStopText, cotLine, pricedSay } from './weekProgrammeCore.js';
+import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel, chainFilm, chainStopText, cotLine, pricedSay, planWeek } from './weekProgrammeCore.js';
 import { readSeconds } from './showCore.js';
 import { SPECIAL_SEGMENTS, wantedSceneIds } from './broadcastCore.js';
 import { asOfLabel } from './helixAsOf.js';
+import { plainMarket } from './jarvisNames.js';
 
 const SAT = new Date('2026-11-28T09:00:00Z'), SUN = new Date('2026-11-29T18:00:00Z');
 const NEVER_ON_A_WEEKEND = [/so far today/i, /this morning/i, /\btoday's\b/i, /\btoday\b/i, /STALE/, /\bthe last hour\b(?! of)/i, /\bundefined\b/, /\bNaN\b/, /\bnull\b/];
@@ -279,7 +280,7 @@ test('WEEK 1. chainFilm: breaks and heals against the session before, the counts
 
 test('WEEK 5. releases: every print said, each with its actual or one explicit "not in our feed"; never the expected as the result', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), t = P.items.find(x => x.scene?.id === 'wkreleases').text;
-  assert.match(t, /^The week's releases: five high-impact prints, in two releases\./);
+  assert.match(t, /^(?:Along the timeline[^.]*\. )?The week's releases: five high-impact prints, in two releases\./);
   for (const n of ['CPI month on month', 'CPI year on year', 'Trimmed Mean CPI', 'Core PCE Price Index', 'Prelim GDP']) assert.match(t, new RegExp(n), n);
   assert.match(t, /Australia CPI month on month \(0\.4 percent expected\), CPI year on year \(4\.7 percent expected\) and Trimmed Mean CPI month on month \(0\.3 percent expected\) were released; the actuals aren't in our feed\./);
   assert.match(t, /US Core PCE Price Index month on month printed 0\.3 percent, in line with the forecast; and Prelim GDP quarter on quarter printed 4\.3 percent against 3\.5 percent expected, a 5\.4 standard deviation surprise\./);
@@ -292,7 +293,7 @@ test('WEEK 5. releases: every print said, each with its actual or one explicit "
 
 test('WEEK 3. central banks: no decision shows the week\'s CB events and the next decisions with what is priced; a decision week shows the decisions', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), sc = P.items.find(x => x.scene?.id === 'wkcb'), t = sc.text, html = sc.scene.panel.html;
-  assert.match(t, /^No G10 central bank decided this week\. On the calendar instead: the Bank of England's Monetary Policy Report hearings on Wednesday, the Bank of England's Financial Stability Report on Thursday, the ECB's meeting accounts on Thursday and six central-bank speakers\./);
+  assert.match(t, /^(?:On the board[^.]*\. )?No G10 central bank decided this week\. On the calendar instead: the Bank of England's Monetary Policy Report hearings on Wednesday, the Bank of England's Financial Stability Report on Thursday, the ECB's meeting accounts on Thursday and six central-bank speakers\./);
   assert.match(t, /The next decision: the RBA on Tuesday the eighth of December; the January contract sits at the policy rate\. Then the Fed, the Bank of Canada and the RBNZ on Wednesday\./);
   assert.match(html, /NO G10 DECISION · CB EVENTS THIS WEEK/); assert.match(html, /Monetary Policy Report Hearings/); assert.match(html, /ECB Monetary Policy Meeting Accounts/); assert.match(html, /FPC Statement/);
   assert.match(html, /NEXT DECISIONS · WHAT THE FUTURES PRICE/); assert.match(html, /Tue 8 Dec AUD/); assert.match(html, /\+27 bp by JAN/); assert.match(html, /at the meeting/);
@@ -301,16 +302,16 @@ test('WEEK 3. central banks: no decision shows the week\'s CB events and the nex
   // a decision week (the RBA on Tuesday 1 Dec, fixture): the decision is said with its actual and shown in the left box
   const dec = { ...WEEK, cb: { ...WEEK.cb, decisions: [{ date: '2026-11-24', time: '03:30', ccy: 'AUD', bank: 'the RBA', event: 'Cash Rate', actual: '4.85%', forecast: '4.85%', previous: '4.85%' }] } };
   const D2 = weekly(dec).items.find(x => x.scene?.id === 'wkcb');
-  assert.match(D2.text, /^Central banks this week: the RBA set 4\.85 percent\./); assert.match(D2.scene.panel.html, /DECISIONS THIS WEEK/); assert.match(D2.scene.panel.html, /Tue 24 Nov AUD<\/span><b class="bp-tx">4\.85% \(exp 4\.85%\)/);
+  assert.match(D2.text, /^(?:On the board[^.]*\. )?Central banks this week: the RBA set 4\.85 percent\./); assert.match(D2.scene.panel.html, /DECISIONS THIS WEEK/); assert.match(D2.scene.panel.html, /Tue 24 Nov AUD<\/span><b class="bp-tx">4\.85% \(exp 4\.85%\)/);
 });
 
 test('WEEK 4. positioning: positions as of the Tuesday, published the Friday, the Thanksgiving delay, the change from the report before; the same in the week ahead', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), c = P.items.find(x => x.scene?.id === 'wkcot');
-  assert.match(c.text, /^Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\. The largest changes from the report before, 10 to 17 November,/);
+  assert.match(c.text, /^(?:Each bar[^.]*\. )?Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\. The largest changes from the report before, 10 to 17 November,/);
   assert.match(c.scene.panel.html, /CHANGE 10 NOV → 17 NOV, POINTS/); assert.match(c.scene.panel.html, /POSITIONS AS OF TUESDAY 17 NOVEMBER · PUBLISHED FRIDAY 20 NOVEMBER · NEXT \(24 NOV\) DUE MONDAY 30 NOVEMBER/);
   assert.doesNotMatch(c.scene.panel.html, /ON THE WEEK/);
   const A = planBroadcast({ now: SUN, weekAhead: WEEKAHEAD }, { hooks: [], programme: 'weekahead', mode: 'full' }), a = A.items.find(x => x.scene?.id === 'wacot');
-  assert.match(a.text, /^Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
+  assert.match(a.text, /^(?:Each bar[^.]*\. )?Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
   assert.equal(cotLine({ reportDate: '2026-11-17', published: '2026-11-20', next: { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: null, out: true }, late: true }),
     'Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November. The report for positions on Tuesday 24 November should be out by now and is not on file yet.');
   assert.match(cotLine({ reportDate: '2026-11-10', published: '2026-11-13', next: { dataDate: '2026-11-17', release: '2026-11-20', delayed: false, out: false } }), /The next report, positions on Tuesday 17 November, is due Friday 20 November\.$/);
@@ -336,7 +337,8 @@ import { BEFORE } from './helixVoice.before.mjs';
 import { VERB_WORDS } from './speech/phrasing.js';
 const sentencesOf = t => String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).filter(Boolean);
 /** Phrases a programme may say often: names, the structure of a list of prints, the sign-off. */
-const TRIGRAM_OK = [/^(the s and|s and p)$/, /^(description not advice|that is the)$/, /^(percent expected and|a net long|net long of|to a net)$/];
+const TRIGRAM_OK = [/^(the s and|s and p)$/, /(^| )against( |$)/,   // plain spoken market names ("the euro against the dollar", owner yes 2026-12-12) are names, not a verbal habit
+  /^(description not advice|that is the)$/, /^(percent expected and|a net long|net long of|to a net)$/];
 /** The rules, over a programme's lines ([{ kind, scene, text }]): the failures as strings. */
 export function voiceLint(lines) {
   const bad = [], by = new Map();
@@ -373,7 +375,7 @@ test('VOICE 2. the words changed, the numbers did not: every number said now was
     if (k === 'weekahead') continue;      // rewritten with new content on 29 Nov 2026 (weekahead-v2): its numbers are checked against the block itself in WEEK AHEAD 2
     // the special has no morning lead since b864f352 (owner, 4 Dec 2026: 'no morning headline or lead'), so the old lead's numbers are not owed
     const was = k === 'special' ? BEFORE[k].filter(l => !/^(Here is what matters|And second,)/.test(l)) : BEFORE[k];
-    const before = tagged(was.join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
+    const before = tagged(was.join(' ')), now = tagged(linesOf(P).map(x => String(x.text ?? '').replace(/To watch today:.*?(?=That is the)/, '')).join(' ')), left = [...before];      // the morning's watch line repeats the day's clock times (owner 2026-12-12)
     const added = now.filter(x => { const i = left.indexOf(x) >= 0 ? left.indexOf(x) : left.indexOf(`${x}×`) >= 0 ? left.indexOf(`${x}×`) : left.indexOf(x.replace(/×$/, '')); if (i < 0) return true; left.splice(i, 1); return false; });
     assert.deepEqual(added, [], `${k}: numbers said now that were never said`);
     assert.deepEqual(left.filter(x => !x.endsWith('×')), [], `${k}: only a multiple ("N times") may be said once instead of repeatedly`);
@@ -467,7 +469,7 @@ test('WEEK AHEAD 4. why it matters: what each big release measures, the consensu
   const nfp = why[1].text;
   assert.match(nfp, /Nonfarm payrolls is the monthly count of jobs American employers added/); assert.match(nfp, /The consensus is 90 thousand; the previous reading was 165 thousand\./);
   assert.match(nfp, /Alongside it: the unemployment rate, forecast at 4\.1 percent and the average hourly earnings, forecast at 0\.3 percent\./);
-  assert.match(nfp, /Across the 28 payrolls releases the desk has recorded since May 2024, the typical half hour afterwards took Pound Dollar about 0\.23 percent, about 4\.6 times an ordinary half hour\. Size only; it says nothing about which way\.$/);
+  assert.match(nfp, /Across the 28 payrolls releases the desk has recorded since May 2024, the typical half hour afterwards took the pound against the dollar about 0\.23 percent, about 4\.6 times an ordinary half hour\. Size only; it says nothing about which way\.$/);
   assert.match(why[0].text, /A reading above 50 means activity is growing; below 50, shrinking\..*Economists expect 49\.0, after 48\.7 last time\./);
   assert.match(why[2].text, /There is no published consensus in our calendar; last time it came in at minus 4\.7 thousand\./, 'no consensus: said, never guessed');
   assert.doesNotMatch(why[0].text, /half hour after/, 'no history for a family the release study does not hold: none said');
@@ -482,11 +484,11 @@ test('WEEK AHEAD 4. why it matters: what each big release measures, the consensu
 });
 test('WEEK AHEAD 5. central banks: consensus, the price three and twelve months out and its change on the week, speakers with times, then the next decisions; a week with no meeting says so', () => {
   const c = ahead().items.find(x => x.scene?.id === 'wacb').text;
-  assert.match(c, /^Central banks meeting this week: the RBA on Tuesday\. For the RBA, economists expect no change, with the rate held at 4\.85 percent\. Three months out, futures price no change from the policy rate; a week ago that price was 2 basis points lower\. A year out, the strip sits 46 basis points below the policy rate, 10 basis points lower than a week ago\./);
+  assert.match(c, /^(?:On screen[^.]*\. )?Central banks meeting this week: the RBA on Tuesday\. For the RBA, economists expect no change, with the rate held at 4\.85 percent\. Three months out, futures price no change from the policy rate; a week ago that price was 2 basis points lower\. A year out, the strip sits 46 basis points below the policy rate, 10 basis points lower than a week ago\./);
   assert.match(c, /After this week, the next decisions: the RBA on Tuesday the eighth, the Fed on Wednesday the ninth, the Bank of Canada on Wednesday the ninth and the RBNZ on Wednesday the ninth of December\. For the RBA, the January contract sits at the policy rate and for the Fed, the January contract sits 27 basis points above the policy rate\. That is what is priced, not a forecast\.$/);
   const spk = { events: [{ date: '2026-12-02', time: '15:00', ms: 1, ccy: 'GBP', event: 'MPC Member Mann Speaks', speech: true }], speakers: [{ date: '2026-12-01', time: '10:00', ms: Date.parse('2026-12-01T10:00:00Z'), ccy: 'EUR', event: 'ECB President Lagarde Speaks', speech: true }], speakerCount: 1 };
   const N = ahead({ ...WEEKAHEAD, meetings: [], cbEvents: { ...spk, events: [] } }), n = N.items.find(x => x.scene?.id === 'wacb');
-  assert.match(n.text, /^No G10 central bank meets to set rates this week\. Speakers on the calendar: ECB President Lagarde on Tuesday at 10:00\. The next decisions: the RBA on Tuesday the eighth/);
+  assert.match(n.text, /^(?:On screen[^.]*\. )?No G10 central bank meets to set rates this week\. Speakers on the calendar: ECB President Lagarde on Tuesday at 10:00\. The next decisions: the RBA on Tuesday the eighth/);
   assert.match(n.scene.panel.html, /NO G10 RATE DECISION THIS WEEK/); assert.match(n.scene.panel.html, /SPEAKERS AND EVENTS · UK TIME/);
   const d = N.items.find(x => x.scene?.dayFocus === '2026-12-01'); assert.match(d.text, /From the central banks: ECB President Lagarde speaking at 10:00\./, 'the speaker on its day');
 });
@@ -494,8 +496,44 @@ test('WEEK AHEAD 6. the delayed COT report said plainly; the usual week as histo
   const P = ahead(), cot = P.items.find(x => x.scene?.id === 'wacot').text;
   assert.match(cot, /the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
   const r = P.items.find(x => x.scene?.id === 'warange').text;
-  assert.match(r, /the typical week for gold has spanned about 5\.1 percent from its high to its low\. For the others: Nasdaq about 4\.0 percent, the S and P about 2\.1 percent, Euro Dollar about 1\.0 percent and Dollar Yen about 1\.1 percent\. Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one\.$/);
+  assert.match(r, /the typical week for gold has spanned about 5\.1 percent from its high to its low\. For the others: Nasdaq about 4\.0 percent, the S and P about 2\.1 percent, the euro against the dollar about 1\.0 percent and the dollar against the yen about 1\.1 percent\. Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one\.$/);
   const e = P.items.find(x => x.scene?.id === 'waevid').text;
   assert.match(e, /^What the desk's tests say about weeks like this, each with its Evidence Book grade\./); assert.equal((e.match(/\b(Graded validated|Also validated|Validated in the Evidence Book|That one is validated too)\b/g) ?? []).length, 3);
   assert.doesNotMatch(e, /A big surprise/, 'the surprise result has its own scene');
+});
+
+test('WEEK EDITOR SPOKEN (owner 2026-12-12, Grok review): the hook before the greeting, the story after the lead, the people in positioning, the puzzle before the scorecard; the voice says what is on screen; without the words, the template unchanged', () => {
+  const key = (WEEK.moves ?? [])[0]?.key ?? 'GOLD', printed = plainMarket(key);
+  const editor = { headline: 'Central banks did as told, and markets still lost their footing', dek: 'Five banks met. Nothing was calm.',
+    story: { title: 'A week of box-ticking that was not', text: `This was meant to be a quiet week. ${printed} moved 1.1% and 12 bp came off a yield. Traders read the tone, not the rate.` },
+    puzzle: { title: 'Everything on forecast, nothing calm', text: 'Every decision matched the forecast. Markets moved anyway, and long yields fell, which does not fit a hawkish story. The last sentence was clipped and…' },
+    people: 'Speculators had crowded into one side, so they had the most to lose.' };
+  const P = weekly({ ...WEEK, editor }), all = weekLint(P, 'weekly with the editor');
+  assert.match(P.items[0].text, /^Central banks did as told, and markets still lost their footing\. Good morning\. This is Helix/, 'the hook opens the programme');
+  const segs = P.segments.map(s => s.id);
+  assert.equal(segs[0], 'wkstory', 'the story right after the lead');
+  if (segs.includes('wkscore')) assert.equal(segs[segs.indexOf('wkscore') - 1], 'wkpuzzle', 'the puzzle before the scorecard'); else assert.ok(segs.includes('wkpuzzle'));
+  const story = P.items.find(x => x.seg?.id === 'wkstory' && x.kind === 'scene').text;
+  assert.match(story, /1\.1 percent/); assert.match(story, /12 basis points/); assert.ok(!story.includes(' / '), `printed names are spoken: ${story}`);
+  const puz = P.items.find(x => x.seg?.id === 'wkpuzzle' && x.kind === 'scene').text;
+  assert.match(puz, /^The puzzle of the week\. /); assert.ok(!/…|clipped/.test(puz), 'a clipped field ends on its last whole sentence');
+  if (segs.includes('wkcot')) assert.ok(P.items.some(x => x.seg?.id === 'wkcot' && /crowded into one side/.test(x.text ?? '')), 'the people in positioning');
+  if (segs.includes('wkcandles')) assert.match(P.items.find(x => x.seg?.id === 'wkcandles' && x.kind === 'scene').text, /^On screen, each candle is one market's whole week/, 'the voice guides the eye');
+  assert.equal((all.match(/Central banks did as told/g) ?? []).length, 1, 'the hook once');
+  // no words: the template, unchanged; and the Letter's reading (look:false) has no "on screen" lines
+  const T = weekly(WEEK); assert.match(T.items[0].text, /^Good morning\. This is Helix/); assert.ok(!T.segments.some(s => /wkstory|wkpuzzle/.test(s.id)));
+  const L = planWeek('weekly', { ...WEEK, editor }, { look: false });
+  assert.ok(!L.items.some(x => /^On screen|^Read the strip|^Along the timeline/.test(x.text ?? '')), 'no screen lines in print');
+});
+
+test('WEEK AHEAD carries last week\'s Editor words (owner 2026-12-12): the calendar hook before the greeting, the week in a line and its question in Last Week; a forecast hook is dropped; the voice says what is on screen', () => {
+  const editor = { headline: 'Central banks did as told, and markets still lost their footing', puzzle: { title: 'Everything on forecast, nothing calm' }, next: 'Next week brings UK inflation and the Bank of Japan, with no change priced. Then the holidays thin things out.' };
+  const P = ahead({ ...WEEKAHEAD, editor }), all = P.items.map(x => x.text).filter(Boolean).join(' ');
+  assert.match(P.items[0].text, /^This week brings UK inflation and the Bank of Japan, with no change priced\. Good evening\. This is Helix/);
+  if (P.segments.some(s => s.id === 'walast')) assert.match(P.items.find(x => x.seg?.id === 'walast' && x.kind === 'scene').text, /Last week, in a line: Central banks did as told, and markets still lost their footing\. The question it left: Everything on forecast, nothing calm\.$/);
+  for (const bad of NEVER_SAID_AHEAD) assert.doesNotMatch(all, bad);
+  const F = ahead({ ...WEEKAHEAD, editor: { ...editor, next: 'Next week the dollar will rise on the Fed.' } });
+  assert.match(F.items[0].text, /^Good evening\. This is Helix/, 'a forecast hook is dropped');
+  if (P.segments.some(s => s.id === 'wacal')) assert.match(P.items.find(x => x.seg?.id === 'wacal' && x.kind === 'scene').text, /^On the timeline, each pylon is a release/);
+  assert.match(ahead().items[0].text, /^Good evening\. This is Helix/, 'no words: the template opening');
 });

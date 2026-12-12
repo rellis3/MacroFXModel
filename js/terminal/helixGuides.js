@@ -562,12 +562,53 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'mvscore', kind: 'view', title: 'THE SCORECARD',
+    shows: 'Whether the Multiverse engine is honest: its five pre-registered checks as one hologram on the table, with a chip for each check (pass, fail, waiting).',
+    read: [
+      'Inner ring: one glass column per market, rising when the cloud forecasts the range still to come better than a plain clock and sunk below the floor when it does worse. The green disc is the +1% the prereg asks for; the gold shell round the floor is the noise two near-identical clocks make.',
+      'Outer ring: one orb per market at the height of a detector trying to tell the made-up days from real ones. Under the red ring (AUC 0.60) the made-up days pass for real; a gold orb lost the way volatility clusters.',
+      'The crown in the middle: where the close landed inside the cloud, in ten slices. A flat crown at the white ring is an honest cloud; tall end columns mean the band was too narrow.'
+    ],
+    unusual: 'Columns sinking on most markets (the conditioning hurts), orbs above the red ring (the made-up days are detectable), or a crown with tall ends.',
+    notTell: 'Anything about a market. It scores the engine, not the price. Grey chips are checks not yet run on real data; a DEV chip is a dev run and carries no verdict.',
+    evidence: [],
+    lesson: null
+  },
+  {
+    id: 'multiverse', kind: 'view', title: 'THE MULTIVERSE',
+    shows: 'The river in 3D: one market’s London day so far, then thousands of past London sessions like today laid on from now to 22:00, as threads on the floor and a glowing ridge where they bunch.',
+    read: [
+      'Left to right is the day (00:00 to 22:00); across the floor is price. The bright line is today so far, ending at the NOW gate.',
+      'The ridge rises where many past sessions pass the same price at the same time: tall and narrow means little room left, low and wide means the day can still travel.',
+      'The gold rails are the 5% and 95% edges; their prices are written at 22:00. Drag to turn it; PREV and NEXT change the market.',
+      'Once the ridge has risen, today’s white line carries on over its crest as one real past session: the most typical path once the analysis layers lean the valley, each at its tested hit rate.'
+    ],
+    unusual: 'A ridge that stays tall late into the day (a quiet market that rarely breaks out), or today’s line already outside the gold rails.',
+    notTell: 'Direction. Every past session is also used upside down, so the valley is symmetric by design: how far, never which way. Being scored every evening against a plain clock; not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
+    id: 'riverbook', kind: 'view', title: 'THE BOOK',
+    shows: 'Every open swing-book trade run through the same past London sessions together, from now to 22:00: the whole book’s outcome in R, and each trade’s chance of reaching its stop today.',
+    read: [
+      'The glowing bars are the book’s outcome across past sessions like today, with every market moving the way it really moved on that day; the dashed gold outline is the same trades drawn independently.',
+      'Glow wider than the outline: the trades stack up the same risk. Narrower: they offset each other.',
+      'Each row is one trade’s chance of reaching its stop before 22:00, and how many sigma the stop is from the price now. A path that reaches a stop is closed there.'
+    ],
+    unusual: 'Two or more stops likely on the same day, or the glow much wider than the outline (the book is one trade in disguise).',
+    notTell: 'Direction, or whether the trades are good. Symmetric by design: it says how wide the day can go for the book, not which way. Being scored every evening; not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'river', kind: 'view', title: 'THE RIVER',
     shows: 'The rest of today for one market, from now to 22:00 London: thousands of past London sessions like this one, laid on from the current price and scaled to the market’s recent volatility. Sessions are weighted by recent volatility, the calendar, the weekday and how much range today has used so far.',
     read: [
       'The shaded bands hold the middle 50% and 90% of those past sessions at each point in the day; the faint threads are single past sessions.',
       'The river is mirror-symmetric on purpose: every past session also appears upside down, so it says how far the market may still travel, never which way.',
-      'A level you add shows how many of those sessions reached it from now.'
+      'A level you add shows how many of those sessions reached it from now.',
+      'Once every path is drawn they dim, and one gold line draws through them: the most typical real past session after the analysis layers lean the river, each only as far as its tested hit rate allows. Near 50% the line is chosen for its shape (when the day moves), not its direction.'
     ],
     unusual: 'A river much wider or narrower than usual for the time of day, or price already outside the 90% band.',
     notTell: 'Direction. Earlier tests found intraday conditioning helps the width of the day, not its direction. The river is being scored every day against a plain clock and is not yet shown to be calibrated.',
