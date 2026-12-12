@@ -2,7 +2,7 @@
 
 *Started 2026-12-12 (owner: "Yeah let's build it", after the Multiverse proposal in chat). Register row: `multiverse-engine`.
 Pre-registration: `forge/MULTIVERSE_ENGINE_PREREG.md`. Code: `scripts/multiverse-engine/` (research side, Python),
-`js/core/multiverse.js` (live cloud, pure), `js/multiverseRoutes.js` (I/O), `js/views/probabilityRiver.js` (the one renderer).*
+`js/core/multiverse.js` (live cloud, pure), `js/multiverseRoutes.js` (I/O), `js/terminal/riverDraw.js` (the one renderer).*
 
 ## Why it exists
 
@@ -95,7 +95,7 @@ test: the leaky one must be caught.
 
 ## Graphics: one renderer, three mounts
 
-`js/views/probabilityRiver.js` draws on a 2D canvas (it records frame by frame in the Helix recorder, which follows the
+`js/terminal/riverDraw.js` draws on a 2D canvas (it records frame by frame in the Helix recorder, which follows the
 page clock, and needs no GPU): the day's price so far, the future fan (5-95 and 25-75 bands, the median), the sample paths
 glowing additively like a river, ladder levels with their touch odds, and a "now" line. Modes:
 
