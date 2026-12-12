@@ -62,8 +62,8 @@ test('2. the headline verb follows the move against its usual move; a big day is
   assert.equal(q.kicker, 'QUIET DAY · FRIDAY 27 NOVEMBER', 'a quiet day keeps its kicker'); assert.equal(q.headline, 'Gold edges higher 0.3%');
   const wide = tuneHeadline(HEAD, { rows: QUIET.map(r => ({ ...r, hl: r.range * 1.2 })) });
   assert.equal(wide.kicker, 'WIDE RANGES · FRIDAY 27 NOVEMBER', 'two in five markets past their range');
-  assert.equal(tuneHeadline({ ...HEAD, headline: 'EUR/USD slips 0.6% and Gold edges higher 2.4%', keys: ['EURUSD', 'GOLD'], say: 'The headline: Euro Dollar slips 0.6% and Gold edges higher 2.4%.' }, { rows: [row('EURUSD', -0.6, -1.2), row('GOLD', 2.4, 2.0)] }).say,
-    'The headline: Euro Dollar moves lower 0.6% and Gold jumps 2.4%.');
+  assert.equal(tuneHeadline({ ...HEAD, headline: 'EUR/USD slips 0.6% and Gold edges higher 2.4%', keys: ['EURUSD', 'GOLD'], say: 'The headline: the euro against the dollar slips 0.6% and Gold edges higher 2.4%.' }, { rows: [row('EURUSD', -0.6, -1.2), row('GOLD', 2.4, 2.0)] }).say,
+    'The headline: the euro against the dollar moves lower 0.6% and Gold jumps 2.4%.');
   assert.equal(tuneHeadline(null), null);
 });
 
@@ -336,7 +336,8 @@ import { BEFORE } from './helixVoice.before.mjs';
 import { VERB_WORDS } from './speech/phrasing.js';
 const sentencesOf = t => String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).filter(Boolean);
 /** Phrases a programme may say often: names, the structure of a list of prints, the sign-off. */
-const TRIGRAM_OK = [/^(the s and|s and p)$/, /^(description not advice|that is the)$/, /^(percent expected and|a net long|net long of|to a net)$/];
+const TRIGRAM_OK = [/^(the s and|s and p)$/, /(^| )against( |$)/,   // plain spoken market names ("the euro against the dollar", owner yes 2026-12-12) are names, not a verbal habit
+  /^(description not advice|that is the)$/, /^(percent expected and|a net long|net long of|to a net)$/];
 /** The rules, over a programme's lines ([{ kind, scene, text }]): the failures as strings. */
 export function voiceLint(lines) {
   const bad = [], by = new Map();
@@ -467,7 +468,7 @@ test('WEEK AHEAD 4. why it matters: what each big release measures, the consensu
   const nfp = why[1].text;
   assert.match(nfp, /Nonfarm payrolls is the monthly count of jobs American employers added/); assert.match(nfp, /The consensus is 90 thousand; the previous reading was 165 thousand\./);
   assert.match(nfp, /Alongside it: the unemployment rate, forecast at 4\.1 percent and the average hourly earnings, forecast at 0\.3 percent\./);
-  assert.match(nfp, /Across the 28 payrolls releases the desk has recorded since May 2024, the typical half hour afterwards took Pound Dollar about 0\.23 percent, about 4\.6 times an ordinary half hour\. Size only; it says nothing about which way\.$/);
+  assert.match(nfp, /Across the 28 payrolls releases the desk has recorded since May 2024, the typical half hour afterwards took the pound against the dollar about 0\.23 percent, about 4\.6 times an ordinary half hour\. Size only; it says nothing about which way\.$/);
   assert.match(why[0].text, /A reading above 50 means activity is growing; below 50, shrinking\..*Economists expect 49\.0, after 48\.7 last time\./);
   assert.match(why[2].text, /There is no published consensus in our calendar; last time it came in at minus 4\.7 thousand\./, 'no consensus: said, never guessed');
   assert.doesNotMatch(why[0].text, /half hour after/, 'no history for a family the release study does not hold: none said');
@@ -494,7 +495,7 @@ test('WEEK AHEAD 6. the delayed COT report said plainly; the usual week as histo
   const P = ahead(), cot = P.items.find(x => x.scene?.id === 'wacot').text;
   assert.match(cot, /the latest report gives positions as of Tuesday 17 November, published Friday 20 November, so by this Sunday it is twelve days old\. The next report, for positions on Tuesday 24 November, would normally have come out on Friday 27 November; Thanksgiving delayed it to Monday 30 November, the first day of this week\./);
   const r = P.items.find(x => x.scene?.id === 'warange').text;
-  assert.match(r, /the typical week for gold has spanned about 5\.1 percent from its high to its low\. For the others: Nasdaq about 4\.0 percent, the S and P about 2\.1 percent, Euro Dollar about 1\.0 percent and Dollar Yen about 1\.1 percent\. Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one\.$/);
+  assert.match(r, /the typical week for gold has spanned about 5\.1 percent from its high to its low\. For the others: Nasdaq about 4\.0 percent, the S and P about 2\.1 percent, the euro against the dollar about 1\.0 percent and the dollar against the yen about 1\.1 percent\. Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one\.$/);
   const e = P.items.find(x => x.scene?.id === 'waevid').text;
   assert.match(e, /^What the desk's tests say about weeks like this, each with its Evidence Book grade\./); assert.equal((e.match(/\b(Graded validated|Also validated|Validated in the Evidence Book|That one is validated too)\b/g) ?? []).length, 3);
   assert.doesNotMatch(e, /A big surprise/, 'the surprise result has its own scene');

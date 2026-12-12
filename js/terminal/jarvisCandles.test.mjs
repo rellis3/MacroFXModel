@@ -66,7 +66,7 @@ test('buildScenes: a full morning has the wake, movers, candles, the desk\'s cal
   const thin = buildScenes({}); assert.deepEqual(thin.map(s => s.id), ['wake', 'close']);
 });
 test('spoken and readSeconds: plain words for markets; reading time scales with length', () => {
-  assert.equal(spoken('NQ'), 'Nasdaq'); assert.equal(spoken('EURUSD'), 'Euro Dollar');
+  assert.equal(spoken('NQ'), 'Nasdaq'); assert.equal(spoken('EURUSD'), 'the euro against the dollar');   // plain spoken names, owner yes 2026-12-12 (ba6e1367)
   assert.ok(readSeconds('one two three four five six seven eight nine ten') > readSeconds('hi')); assert.ok(readSeconds('') >= 2);
 });
 
