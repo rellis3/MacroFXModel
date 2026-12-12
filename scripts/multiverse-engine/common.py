@@ -185,7 +185,7 @@ def live_export(lib: dict, start: str | None = None) -> dict:
     return dict(v=1, inst=lib["inst"], source=lib["source"], dev=bool(lib.get("dev", False)), slotMin=SLOT_MIN,
                 slots=SLOTS, scale=SCALE, sigmaLookback=SIGMA_LOOKBACK, n=int(keep.sum()),
                 dates=lib["dates"][keep].tolist(), sigma=[float(x) for x in lib["sigma"][keep]],
-                volmom=[round(float(x), 5) for x in lib["volmom"][keep]], tag=lib["tag"][keep].tolist(),
+                volmom=[float(x) for x in lib["volmom"][keep]], tag=lib["tag"][keep].tolist(),
                 wd=lib["wd"][keep].tolist(), c=_b64_i16(lib["C"][keep] / s), h=_b64_i16(lib["H"][keep] / s),
                 l=_b64_i16(lib["L"][keep] / s))
 
