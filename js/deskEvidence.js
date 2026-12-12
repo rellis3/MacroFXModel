@@ -446,7 +446,7 @@ export const DESK_EVIDENCE = [
     id: 'reversal-hour', domain: 'price', verdict: 'validated', date: '2026-08-30', doc: 'memory project_reversal_hour_window',
     claim: 'Late New York (20:00-22:00 UTC) reverts intraday moves; session opens persist',
     result: 'Reversion in the 20:00-22:00 UTC window: EUR/USD +10pp above base at 21:00, XAU/USD +7.6pp; session-open moves persist rather than revert. Also a confounder for the late-NY VuManChu results.',
-    use: 'A move that starts at 21:00 UTC is more likely to be given back than one that starts at the London or New York open. Time of day is a real conditioner; direction still is not.',
+    use: 'Unconfirmed: reopened by audit 2026-12-11 (FRAGILE: no code or data behind the entry; IEP Stage 3\'s registered late window shows no gold reversal in 2022-24 and continuation on majors in 2025-26). A move that starts at 21:00 UTC is more likely to be given back than one that starts at the London or New York open. Time of day is a real conditioner; direction still is not.',
     instruments: ['EURUSD', 'GOLD'],
   },
   {
@@ -5850,7 +5850,7 @@ export const DESK_EVIDENCE = [
     instruments: ['AUDUSD', 'EURUSD', 'GBPUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD'],
     claim: 'Break trades at the Vol Forecast lines (entries 00:00-10:00 London, 0.1/0.2 sigma stop x 5R/10R) make money after spread on days when implied vol is rich versus realised (top third of CVOL IV/RV, edges fixed from 2016-22), on the 7 CVOL instruments',
     result: 'PASS 5 of 5 registered checks; run 2026-10-02 (results committed then). Top third of IV/RV (edges 1.05 / 1.27): +0.118R per trade, n 5,604; middle -0.105, bottom -0.138. Checks: settlement iv30 instead of CVOL (6 FX, 2020-09 on) +0.212R, n 3,191; 7 of 7 instruments positive (EURUSD +0.025 to USDCHF +0.383); 7 of 10 years positive (2016 -0.154, 2017 -0.093, 2019 -0.087); bottom below top in all 4 cells; longs +0.157, shorts +0.081. Post-hoc audit: instrument-day clustered 95% CI [+0.017, +0.223] (1,926 days); IV lagged two days +0.114R [+0.010, +0.218]; first break per instrument-day +0.095R; without the best 1% of trades +0.043R (best 1% carry 64%; median trade -1.09R); 2016-19 -0.070R, 2020-22 +0.237R, 2023-26 +0.163R. Slippage stress: one extra spread leaves +0.005R on FX+gold (one spread = 0.114R per trade).',
-    use: 'A pre-registered pass on the years the lead was found on; it made the rich-IV break a candidate for the forward paper record, not a trading rule. Say it rests on rare large winners, works only from 2020, and is about one spread wide. The later Rule A test before 2020 was null (rule-a-pre2020), so do not size it on this backtest; the forward record decides.',
+    use: 'Unconfirmed: reopened by audit 2026-12-11 (DESIGN: the 5-check pass reuses the trades the lead was found on, so it adds little independent evidence; the best 1% of trades carry 64% and the edge is about one spread). A pre-registered pass on the years the lead was found on; it made the rich-IV break a candidate for the forward paper record, not a trading rule. Say it rests on rare large winners, works only from 2020, and is about one spread wide. The later Rule A test before 2020 was null (rule-a-pre2020), so do not size it on this backtest; the forward record decides.',
   },
   {
     id: 'combined-setups-follow', domain: 'price', verdict: 'null', date: '2026-10-02', doc: 'forge/COMBINED_SETUPS_PREREG.md', also: ['analysis/output/rangebook/COMBINED_SETUPS_RESULTS.md'],
@@ -6165,7 +6165,7 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD'],
     claim: 'A walk-forward gradient-boosting model of how price arrives at a EURUSD forecast line (approach + context features) predicts whether the pass continues to the next line out better than line x pass x London-hour base rates',
     result: 'Run by 2026-09-30. Walk-forward by year 2023-2026 (9,971 test passes): Brier skill +0.0458 [+0.0311, +0.0614] (1,000x day bootstrap). Registered gate (interval above 0) held. Descriptively, high relative volume into the line goes with more continuation (rel. vol 15 min top third 42% to 43% vs bottom 35% to 29%, train to test).',
-    use: 'A page may say how price arrived (volume, momentum) shifts the odds that a line pass carries on to the next line. It must not turn this into a trade: following on the same model lost after spread (approach-book-eurusd-trade).',
+    use: 'Unconfirmed: reopened by audit 2026-12-11 (DESIGN: the model\'s context includes the distances to the two lines whose race is the outcome, which the prereg did not register and the base model lacked, so the skill may be race geometry, not how price arrives). A page may say how price arrived (volume, momentum) shifts the odds that a line pass carries on to the next line. It must not turn this into a trade: following on the same model lost after spread (approach-book-eurusd-trade).',
   },
   {
     id: 'approach-book-eurusd-trade', domain: 'price', verdict: 'null', date: '2026-09-30', doc: 'forge/APPROACH_BOOK_EURUSD_PREREG.md', also: ['analysis/output/rangebook/eurusd_APPROACH_RESULTS.md'],
@@ -6249,7 +6249,7 @@ export const DESK_EVIDENCE = [
     instruments: ['GBPUSD', 'AUDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD'],
     claim: 'Adding CME CVOL implied vol to the price-only gradient-boosting model (M3 vs M2) improves the 0.90 day-range forecast, pooled over 6 unseen instruments',
     result: 'Run by 2026-09-30. Pooled 0.90 pinball skill of M3 vs M2 +0.025 [+0.012, +0.038]: gate held. Individually significant only on GBPUSD +0.037 [+0.006, +0.066] and GOLD +0.046 [+0.007, +0.081]; AUDUSD +0.006, USDCAD +0.030, USDCHF +0.012, USDJPY +0.019 (intervals span 0).',
-    use: 'Implied vol adds to upper-tail range forecasts when pooled; do not claim it helps on every pair individually.',
+    use: 'Unconfirmed: reopened by audit 2026-12-11 (BUG: the pooled interval treats the 6 same-day series as independent days; only 2 of 6 pairs pass alone, and a date-clustered interval may include 0). Implied vol adds to upper-tail range forecasts when pooled; do not claim it helps on every pair individually.',
   },
   {
     id: 'confluence-levels-trade', domain: 'price', verdict: 'null', date: '2026-10-02', doc: 'forge/CONFLUENCE_LEVELS_PREREG.md', also: ['analysis/output/rangebook/CONFLUENCE_RESULTS.md'],
@@ -6570,7 +6570,7 @@ export const DESK_EVIDENCE = [
     instruments: ['AUDCAD', 'AUDCHF', 'AUDJPY', 'AUDNZD', 'AUDUSD', 'CADCHF', 'CADJPY', 'CHFJPY', 'EURAUD', 'EURCAD', 'EURCHF', 'EURGBP', 'EURJPY', 'EURNZD', 'EURUSD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPJPY', 'GBPNZD', 'GBPUSD', 'NZDCAD', 'NZDJPY', 'NZDUSD', 'USDCAD', 'USDCHF', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'Across all instruments, having already reached the p50 line on the extension side raises the chance of reaching p75 beyond a distance-matched geometry baseline (H4d)',
     result: 'Passes as registered (2026-10-10; test 2022-2024): +4.17pp [3.11, 5.23], n 259,093 rows on 778 dates, Holm < 0.001; +4.2 / +3.9 / +4.2 by year; 33 of 34 instruments positive. Sensitivity (not a test): finer distance control +3.14 +/-1.13; adding range used +2.37 to +2.53 +/-1.15.',
-    use: 'A small reach effect beyond distance (about 4pp; about 2.5pp once the day realised range is known), range only. Do not present it as momentum or direction, and do not quote it larger than the matched figure.',
+    use: 'Unconfirmed: reopened by audit 2026-12-11 (FRAGILE: falls under the registered 3pp bar with a finer distance control or with range used; the code ran a binned LPM, not the registered logistic). A small reach effect beyond distance (about 4pp; about 2.5pp once the day realised range is known), range only. Do not present it as momentum or direction, and do not quote it larger than the matched figure.',
   },
   {
     id: 'iep-time-interactions', domain: 'volatility', verdict: 'context', date: '2026-10-10', doc: 'forge/IEP_TIME_PREREG.md', also: ['analysis/output/intraday_extreme_paths/TIME.md'],
@@ -7653,6 +7653,21 @@ export function citable(e) {
     tag: `${base} — single test, power not recorded${docIsStudy ? '' : ', no study doc'}${regTag}${defl}${auditTag}`,
     strong: false, power: null, docIsStudy, deflation, audit,
   };
+}
+
+/**
+ * The verdict word a page badge may show. A banked verdict whose code audit reopened it (or could not verify it)
+ * is shown as UNCONFIRMED, with the banked word and the audit in `note`, never as settled VALIDATED / NULL.
+ */
+export function shownVerdict(e) {
+  const word = String(e?.verdict ?? '').toUpperCase();
+  const au = EVIDENCE_AUDIT[e?.id] ?? null;
+  if (au && (au.status === 'reopened' || au.status === 'unverified')) {
+    const d = au.date ?? EVIDENCE_AUDIT_DATE;
+    const how = au.status === 'reopened' ? `reopened by audit ${d} (${au.audit})` : `unverified by audit ${d}`;
+    return { word: 'UNCONFIRMED', banked: e.verdict, settled: false, note: `banked ${word}; ${how}` };
+  }
+  return { word, banked: e?.verdict, settled: true, note: '' };
 }
 
 /** The registry-wide deflation record, for pages that show it. */
