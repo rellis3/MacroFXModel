@@ -85,7 +85,8 @@ export function summariseLiquidity({ raw = {}, tgaDaily = null, bis = null, g4 =
   const D = clean(dts), W = clean(raw.WALCL), R = clean(raw.RRPONTSYD);
   if (D.length && W.length && R.length) {
     const t = D[D.length - 1], w = W[W.length - 1], r = R[R.length - 1];
-    today = { value: r1(w.value / 1000 - t.value - r.value), walclAsOf: w.date, tgaAsOf: t.date, rrpAsOf: r.date, tga: r1(t.value), rrp: r1(r.value) };
+    // through netLiquidityBn (2026-12-12; was a hand copy): the DTS TGA is $bn, the function takes FRED's $M for it
+    today = { value: r1(netLiquidityBn(w.value, t.value * 1000, r.value)), walclAsOf: w.date, tgaAsOf: t.date, rrpAsOf: r.date, tga: r1(t.value), rrp: r1(r.value) };
   }
 
   // Impulse: 13-week change in net liquidity. Thresholds are descriptive (≈ ±1 s.d. of 13w changes since 2011 is
