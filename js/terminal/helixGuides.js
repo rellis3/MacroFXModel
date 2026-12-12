@@ -422,7 +422,7 @@ export const HELIX_GUIDES = [
       'Beside the column, the last 20 captures\' spot (dots) and that day\'s walls (dashes).'
     ],
     unusual: 'Spot sitting close to the flip, or on the gold side of it, is the reading people look for. The data is the nightly CME capture, not live.',
-    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx null; the FX range test gamma-real-iv was reopened by a code audit, not settled). Walls behave like ordinary levels (wall-placebo null) and max pain is not a magnet (oi-max-pain null).',
+    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx null; the FX range test gamma-real-iv was reopened by a code audit, not settled). Walls behave like ordinary levels (wall-placebo null) and max pain is not shown to be a magnet (oi-max-pain was reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'gamma-exposure-dealer-hedging.html',
   },
@@ -465,7 +465,7 @@ export const HELIX_GUIDES = [
       'The call wall and put wall carry tall labelled pylons; spot is a bright plane across the corridor; max pain is a small floor marker. The IV smile inset shows implied vol by strike.'
     ],
     unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there. That is positioning, not a tested effect: on equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es), and in FX no effect was found (gamma-regime-trades-fx). The capture is nightly, not live.',
-    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and FX does not carry it. Walls act as ordinary levels and max pain is not a magnet.',
+    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx). Walls act as ordinary levels (wall-placebo); max pain is not shown to be a magnet (oi-max-pain reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'open-interest-walls-max-pain.html',
   },
