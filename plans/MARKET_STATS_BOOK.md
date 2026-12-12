@@ -79,6 +79,25 @@ First run 2026-12-12, full tables in `analysis/output/market-stats/RESULTS.md`.
    both sides 52% vs 59%), after fixing a null fault that had overstated it.
 6. **Everything else is geometry**, including all plain "touches the high or low" rates and prior-close revisits.
 
+### 4b. Playbook layer (prereg A3, 2026-12-12; full tables `analysis/output/market-stats/PLAYBOOK.md`)
+
+What a statistical trader trades from, per range and market: adverse move before each touch (stop room), touch
+times, what ran past the break before the turn, a clock table every 30 minutes (state so far -> odds still to come),
+weekday / US event-day / last-250 splits, and 10 fixed trade templates at the first break in R after costs.
+
+- **Templates are cost-bound, not edge-bound.** Gross R ~0 everywhere and the random walk ~0 (the mechanics are
+  clean); spread is ~0.26R on a 0.25x-range stop, so 1,247 of 1,460 cells are reliably negative after costs.
+- **9 edge candidates, 7 one family: indices breaking the prior day's range and going with it** (NQ and US2000 prior
+  RTH, DE30 prior cash day and prior London day; +0.04 to +0.11R, both halves positive). Inputs for a prereg with a
+  forward test; at 1,460 tests some will be luck even after BH.
+- **US event days change the path.** On CPI / NFP / FOMC days the other side after the first break comes ~20 points
+  more often (gold Asia low-first then high 71% vs 45%; AUDUSD 55% vs 31%). 388 rows 10+ points apart.
+- **Recent drift.** Gold's Asia both-sides rate fell from 45% to 26% in the last 250 sessions; 48 rows moved 10+ points.
+- **The "~2%" claim.** No reading of "overnight high taken -> low" is near 2% over 2016-26 (NQ 12-31%, random walk
+  9-23%). Nearest: high taken and held 30 minutes, last 250 sessions NQ 4.7%, low mirror 1.8%: a recent-regime number.
+- **Live tab.** `market-stats.html` Live reads `/api/desk-bars` (OANDA 5-minute) and looks today's state up in the
+  clock tables. Not on the core yet: wiring into the day card / desk run waits for the owner's yes.
+
 ## 5. Next questions (candidates, not results)
 
 Each needs an entry rule, costs, a placebo and a holdout before it is anything more.
@@ -90,6 +109,9 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - **Late low-line extension (family C).** Indices and gold: low line p50 touched after 16:00 London → p75 34% vs 21%.
   A follow trade to p75 needs costs and the vol-line engine's own late-touch rules (book §42) checked first.
 - **C.OG's real lines.** 88 days in KV; repeat Group C on them when the history is long enough (~250 days).
+- **Prior-day break with indices (A3 candidates).** Prereg: NQ/US2000/DE30 go-with the prior-day range break,
+  0.5-1x range target, forward test from the prereg date, honest fills, costs.
+- **Event-day path.** Use the event-day split as a day-card context line once on the core.
 - **Futures check.** NT8 1m in R2 for NQ/ES/GC: confirm the US-cash rows on futures (CFD gaps differ slightly).
 
 ## 6. Log
@@ -97,3 +119,4 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - 2026-12-12: prereg + A1 (null changed before any outcome), engine, page; first run on 34 markets to 2026-12-03.
 - 2026-12-12: bug audit found the 30-minute vol clock missed the open spike (A2, post-hoc, demote-only); re-run on
   1-minute slots; control clean on both; RESULTS written; CONTEXT banked (`market-stats`).
+- 2026-12-12: A3 playbook layer (MAE, timing, clock tables, splits, templates); 34 markets; live tab; banked in the same entry.

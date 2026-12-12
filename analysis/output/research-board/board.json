@@ -3719,8 +3719,8 @@
     "1-min re-run + control",
     "page + book"
    ],
-   "outcome": "Trader numbers reproduce and are geometry (NQ IB 96.2% vs walk 97.8; other side 22.9%). 898 structure rows in 4 families: Asia compressed (2x Asia after first break 44% vs 33%, 21/27 FX), quiet late days stay quiet (20/27 FX), touched lines stay broken (indices), opening first break holds",
-   "next": "Prereg candidates in plans/MARKET_STATS_BOOK.md s5 (Asia 2x follow target, late quiet-day trail, late low-line extension); monthly refresh",
+   "outcome": "Trader numbers reproduce and are geometry (NQ IB 96.2% vs walk 97.8; other side 22.9%). 898 structure rows in 4 families: Asia compressed (2x Asia after first break 44% vs 33%, 21/27 FX), quiet late days stay quiet (20/27 FX), touched lines stay broken (indices), opening first break holds A3 playbook: 1,460 trade templates after costs, 9 edge candidates (7 = indices going with a prior-day range break), 1,247 reliably negative (spread on small ranges); event days ~20 pts more two-sided; live tab on market-stats.html.",
+   "next": "Prereg the prior-day break family (NQ/US2000/DE30) with a forward test; owner yes before wiring odds-from-here into the core / day card.",
    "links": [
     "market-stats.html",
     "analysis/output/market-stats/RESULTS.md",
@@ -3731,7 +3731,11 @@
     [
      "2026-12-12",
      "Owner go; built, audited (null fault fixed), banked CONTEXT; page live on the next deploy."
-    ]
+    ],
+    {
+     "date": "2026-12-12",
+     "text": "A3 playbook run on 34 markets: MAE, touch times, clock tables, weekday/event/last-250 splits, templates in R. analysis/output/market-stats/PLAYBOOK.md"
+    }
    ],
    "from": [
     "tpo-initial-balance",
