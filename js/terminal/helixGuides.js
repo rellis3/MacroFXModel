@@ -562,6 +562,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'river', kind: 'view', title: 'THE RIVER',
+    shows: 'The rest of today for one market, from now to 22:00 London: thousands of past London sessions like this one, laid on from the current price and scaled to the market’s recent volatility. Sessions are weighted by recent volatility, the calendar, the weekday and how much range today has used so far.',
+    read: [
+      'The shaded bands hold the middle 50% and 90% of those past sessions at each point in the day; the faint threads are single past sessions.',
+      'The river is mirror-symmetric on purpose: every past session also appears upside down, so it says how far the market may still travel, never which way.',
+      'A level you add shows how many of those sessions reached it from now.'
+    ],
+    unusual: 'A river much wider or narrower than usual for the time of day, or price already outside the 90% band.',
+    notTell: 'Direction. Earlier tests found intraday conditioning helps the width of the day, not its direction. The river is being scored every day against a plain clock and is not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'diary', kind: 'tool', title: 'DIARY',
     shows: 'Helix’s own memory: every stored day, what each briefing said, which of its descriptive claims checked out by the close, and the rolling scorecard.',
     read: [

@@ -378,6 +378,7 @@ export const CATALOGUE = {
   "/api/multi-factor/status/:jobId": 0,
   "/api/multi-spread-sleeve/defaults": 0,
   "/api/multi-spread-sleeve/status/:jobId": 0,
+  "/api/multiverse/status": 0,
   "/api/mve": 3,
   "/api/mve-book/defaults": 0,
   "/api/mve-book/forward": 6,

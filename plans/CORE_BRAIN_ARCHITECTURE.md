@@ -235,6 +235,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `intraday-levels` Intraday structural levels | 1 | adopted (2026-12-06) | `js/core/intradayLevels.js`, `/api/core/intraday-levels` (KV range_line_confluence, values unchanged) | level-scenario shadow, level-scenarios page, range-line zones | Every reader through the core (checked 2026-12-06); the only other touch is the producer's boot check that the artifact exists |
 | `release-outcomes` Release outcomes | 3 | REMOVED (2026-12-06, owner) | was `js/core/releaseOutcomes.js` | | Both stores matched the price bars on all 11 shared releases; nothing read it |
 | `session-refs` Session references | 1 | shadow (2026-12-04) | `js/core/sessionRefs.js`, `/api/core/session-refs` (OANDA M1 from 00:00 London + D1; each named definition as its readers compute it) | none yet | Compare vs /api/asia-today and /api/market-live; then each reader switches to its own definition |
+| `laptop-jobs` Laptop jobs | 0 | adopted (2026-12-12) | `js/core/laptopJobs.js`, `/api/core/laptop-jobs` (KV laptop_jobs_v1 from scripts/laptop_jobs/report_jobs.py every 15 min) | none: the server saw only the stores the laptop writes, by write time | Each job: ran, exit 0, on time, own verdict OK; laptop still reporting; IB Gateway. A data job failing fails the dataset (desk alert). |
 | `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
 | `tga` Treasury General Account | 1 | switching (2026-12-12) | `js/core/tga.js`, `/api/core/tga` (FRED WTREGEN week average, FRED WDTGAL Wednesday level, the Treasury statement daily close; three definitions kept apart, $bn) | liquidity pulse, the Feed, state layer DTS read (switched, identical by construction, checked on the live sources); liquidity board, COG shadow DTS parse, Helix funding archive (not yet) | Switch the WTREGEN-in-$M readers once net liquidity reads TGA from here |
 
@@ -285,6 +286,8 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `regime` | 3 | Regime | /api/regime |
 | `macro-regime-fx` | 3 | Currency regime table | /api/macro-regime-fx |
 | `rates-regime` | 3 | Rates regime | /api/rates-regime |
+| `multiverse-cloud` | 3 | Multiverse cloud (the rest of today from past London sessions like it; symmetric, no direction; plans/MULTIVERSE_ENGINE.md) | /api/multiverse/cloud |
+| `multiverse-score` | 3 | Multiverse forward record (checkpoint snapshots scored after 22:00 against the clock; prereg Q5) | /api/multiverse/score |
 | `world-stress` | 3 | World stress | /api/world-stress |
 | `risk-flags` | 3 | Risk flags | /api/risk-flags |
 | `funding-read` | 3 | Dollar funding read | /api/funding-read |
@@ -480,3 +483,16 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     close, each under its own name, not merged. Switched (same fetch underneath): liquidity pulse and the state layer (DTS, identical
     on 738 and 273 days against the live source), the Feed (WDTGAL, 228 of 228 to the bit); the Feed and Helix funding board take
     their TGA label from it (same text). Next: the readers that need WTREGEN in $M for net liquidity.
+- 2026-12-12 (laptop jobs: the core now knows whether the laptop's feeds ran and worked):
+  - Owner: "how does this migration know the laptop feeds are working, still active, have done their job?" It didn't: the server judged only
+    the stores the laptop writes, by write time, and one session behind still read "fresh". Found on the day: IB Gateway refused or timed
+    out the API 8-12 Dec, so central-bank futures, basis, skew, index option chains and rate legs failed every run (rate legs not once in
+    three days) while data health showed fresh; the OI download wrote its store with its own verdict NOT OK.
+  - NEW core dataset `laptop-jobs` (layer 0, js/core/laptopJobs.js, /api/core/laptop-jobs). The laptop task "MacroFX job report" (every
+    15 min, hidden, read only) runs scripts/laptop_jobs/report_jobs.py: Task Scheduler's last run, exit code, next run and triggers for
+    every MacroFX / Helix job, the jobs' own verdict lines, IB Gateway port 4002 -> KV laptop_jobs_v1 (allowed in _worker.js). Checks:
+    laptop reporting (warn 40 min, fail 90 min silent), exit 0, on time (1.25 x the trigger gap + 1 h), own verdict OK, gateway.
+    A data job failing fails the dataset, so /api/core/quality raises the desk alert; housekeeping and broadcasts warn. A data job that
+    exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
+  - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
+    listening, CB 0630 and the R2 backup missed their Saturday runs.

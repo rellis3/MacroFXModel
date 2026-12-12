@@ -14,8 +14,8 @@ Generated 2026-12-12.
 | validated | 211 |
 | null | 356 |
 | underpowered | 275 |
-| context (base rates, descriptions: not counted as tests) | 123 |
-| pre-registrations with no banked verdict (below) | 22 |
+| context (base rates, descriptions: not counted as tests) | 124 |
+| pre-registrations with no banked verdict (below) | 24 |
 
 **What the count says (Lesson 02 §05).** If none of the 842 claims were real, tests at the usual 5% size would still pass
 about **42.1** of them by luck. 211 passed, so most passes are unlikely to be luck alone, but
@@ -991,6 +991,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | oi-wall-touch-eur-flip | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
 | 2026-12-12 | distribution-forecast | volatility | underpowered | forge/DISTRIBUTION_FORECAST_PREREG.md |
 | 2026-12-12 | level-types-placebo | positioning | underpowered | oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md |
+| 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
 | 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 
 ## Pre-registered, but no banked verdict
@@ -1003,11 +1004,13 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
+- `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
 - `forge/LINE_POKE_SIZE_NQ_6E_PREREG.md`: line-poke-size-nq-6e: Jordan's poke-size task on NQ and 6E (gold was done in `gold-line-poke-size`)
 - `forge/LINE_SYSTEM_CFD_SCAN_PREREG.md`: line-system-cfd-scan: Jordan's 8-line system on CFDs (FTSE, DAX, EUR/JPY and the futures markets' CFD twins)
 - `forge/LINE_SYSTEM_FORWARD_RECORD_PREREG.md`: line-system-forward-record: Jordan's 8-line system scored on sessions after 2026-12-02 only
 - `forge/LINE_SYSTEM_PORTFOLIO_SCAN_PREREG.md`: line-system-portfolio-scan: on which futures does Jordan's 8-line system make money, and does a portfolio pick
+- `forge/MULTIVERSE_ENGINE_PREREG.md`: multiverse-engine — Is a date-resampling market generator realistic enough to measure our studies, and does it
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?

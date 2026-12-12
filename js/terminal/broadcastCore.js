@@ -5,7 +5,7 @@
 // Voice: a sharp, slightly robotic news anchor. Short declarative sentences, the number first, rounded ("2.4 times its usual move"). Every segue carries a number from the data; the lead's opener
 // rotates by date (deterministic, so a recording is reproducible); no sentence is said twice in one programme; the description-only line is said ONCE, in the sign-off (the corner bug carries it on
 // screen). DESCRIPTION ONLY: nothing here is a forecast, a signal or a trade.
-import { spokenName, marketName } from './jarvisNames.js';
+import { spokenName, marketName, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
@@ -493,7 +493,14 @@ export function keyFigure(text) {
  *   { kind: 'open'|'lead'|'bumper'|'scene'|'close', text, view, cam, title, hold (seconds the card holds with no voice), ...kind fields }.
  * Never throws because of a hook. A segment with no available scene is skipped and the numbering closes up.
  */
-export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick', rate = 1, budgetSec = SHORT_BUDGET_SEC, programme = 'briefing', pod: podAs = null, release = null } = {}) {
+/** The programme with its sentence starts capitalised after a plain spoken name (jarvisNames capStarts): every item's and scene's words. */
+export function planBroadcast(inp, opts) {
+  const P = planBroadcastRaw(inp, opts); if (!P || typeof P !== 'object') return P;
+  for (const it of P.items ?? []) if (it && typeof it.text === 'string') it.text = capStarts(it.text);
+  for (const sg of P.segments ?? []) for (const sc of sg?.scenes ?? []) if (sc && typeof sc.text === 'string') sc.text = capStarts(sc.text);
+  return P;
+}
+function planBroadcastRaw(inp = {}, { hooks = [], have = null, mode = 'quick', rate = 1, budgetSec = SHORT_BUDGET_SEC, programme = 'briefing', pod: podAs = null, release = null } = {}) {
   if (!PROGRAMMES[programme]) programme = 'briefing';
   // THE WEEK PROGRAMMES: their own planner over the server's week blocks (never the day's live feeds)
   if (programme === 'weekly' || programme === 'weekahead') {

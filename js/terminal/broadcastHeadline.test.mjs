@@ -48,7 +48,7 @@ test("a second line that only repeats the headline's numbers is dropped, and pai
   const assets = [{ key: 'USDCAD', label: 'USD/CAD', d1: -0.6 }, { key: 'USDCHF', label: 'USD/CHF', d1: -0.7 }];
   const c = headlineCard({ headline: 'USD/CAD slides 0.6% and USD/CHF slips 0.7%', kicker: 'Quiet day', lede: "Since yesterday's close: USD/CAD fell 0.6%; USD/CHF fell 0.7%; GBP/USD rose 0.6%." }, assets);
   assert.equal(c.means, '', c.means);
-  assert.equal(c.say, 'The headline: Dollar Loonie slides 0.6% and Dollar Franc slips 0.7%.');
+  assert.equal(c.say, 'The headline: the US dollar against the Canadian dollar slides 0.6% and the dollar against the Swiss franc slips 0.7%.');
   assert.equal(c.headline, 'USD/CAD slides 0.6% and USD/CHF slips 0.7%', 'the card still prints the pair');
   const d = headlineCard({ headline: 'USD/CAD slides 0.6%', lede: 'Oil fell 3% as stocks built up. Next.' }, assets);
   assert.equal(d.means, 'Oil fell 3% as stocks built up.');

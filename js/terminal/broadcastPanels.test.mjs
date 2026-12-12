@@ -43,7 +43,7 @@ test('the desk\'s reading: the engine is parsed only as evidence; it is never sa
   assert.equal(biasText(c), biasText(c, null, 'desk'), 'the default source is the desk');
   assert.equal(biasText(c, null, 'v1'), '', 'one voice: the engine is never said as the reading');
   const t = biasText(c, null, 'desk', { agrees: 1, total: 2 });
-  assert.equal(biasText(c, null, 'desk'), "The desk's reading, from this morning's desk run, which is untested. The desk run's reading is negative on gold; positive on Dollar Loonie. A reading, not a call. Two markets have a reading; the rest are neutral.");
+  assert.equal(biasText(c, null, 'desk'), "The desk's reading, from this morning's desk run, which is untested. The desk run's reading is negative on gold; positive on the US dollar against the Canadian dollar. A reading, not a call. Two markets have a reading; the rest are neutral.");
   assert.match(t, /Two markets have a reading; the rest are neutral\. As evidence only, the bias engine agrees with the desk on one of two\.$/);
   assert.deepEqual(engineAgreement([{ key: 'GOLD', dir: 'dn' }, { key: 'USDCAD', dir: 'dn' }, { key: 'NQ', dir: 'up' }], c), { agrees: 1, total: 3 }, 'GOLD agrees, USDCAD disagrees, NQ: the engine stands aside');
   assert.deepEqual(engineAgreement([{ key: 'GOLD', dir: 'dn' }], null), { agrees: 0, total: 0 }, 'no engine, no evidence line');

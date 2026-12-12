@@ -83,3 +83,19 @@ console.log('helixLetterCore: ok');
   if (l.join() !== '2026-12-11-evening,2026-12-11-morning,2026-12-10-evening,2026-12-10-morning') throw new Error('edition order: ' + l.join());
   console.log('helixLetterCore order: ok');
 }
+
+// the weekly issue: the video's week block and scene texts, the Weekly Editor's words, and a valid edition dated its Saturday
+{
+  const { buildWeeklyEdition, validEdition, editionKey } = await import('./helixLetterCore.js');
+  const blk = { ok: true, from: '2026-12-07', to: '2026-12-11', label: 'WEEK TO FRI 11 DEC', moves: [{ key: 'BRENT', oc: -6.3, moveX: 1.8, usualOc: 3.5, hi: 1, lo: -7 }, { key: 'USDCAD', oc: 1.2, moveX: 2.1, usualOc: 0.6, hi: 1.4, lo: -0.1 }],
+    breadth: { n: 2, up: 1, dn: 1, flat: 0 }, days: [{ date: '2026-12-11', label: 'Fri 11 Dec', key: 'BRENT', oc: -5.4, x: 2.7, headline: 'Oil sinks' }], chain: { stillBroken: ['real yields → dollar'], broke: [], days: [{ date: '2026-12-11', holding: 19, broken: 6 }] } };
+  const items = [{ kind: 'open', text: 'Good morning. This is Helix.' }, { kind: 'bumper', seg: { id: 'wkmoves', name: "The Week's Moves" } }, { kind: 'scene', title: 'Moves', text: 'Brent fell 6.3 percent over the week.' }];
+  const ed = { headline: 'A week of calm news and busy prices', dek: 'D.', story: { title: 'T', text: 'S.' }, layers: [{ title: 'The Fed', expected: 'E', happened: 'H', reaction: 'R', told: 'X' }], puzzle: { title: 'P', text: 'Q' }, days: [{ day: 'Fri 11 Dec', text: 'Oil fell.' }] };
+  const e = buildWeeklyEdition({ blk, items, ed, sat: '2026-12-12', label: k => k });
+  if (e.id !== '2026-12-12-weekly' || e.part !== 'weekly' || !validEdition(e).ok) throw new Error('weekly edition invalid');
+  if (e.markets[0].key !== 'USDCAD' || e.markets[0].x !== 2.1 || e.markets[1].x !== -1.8) throw new Error('weekly markets: signed multiple of a usual week, biggest first');
+  if (e.sections[0].items[0].text !== 'Brent fell 6.3% over the week.') throw new Error('chapters from the video scene texts, printed: ' + e.sections[0].items[0].text);
+  if (e.editor.three[0].expected !== 'E' || e.editor.three[0].text !== 'H R' || e.story.stories[0].text !== 'Oil fell.') throw new Error('weekly editor mapping');
+  if (!(editionKey('2026-12-12-weekly') > editionKey('2026-12-11-evening'))) throw new Error('weekly sorts last');
+  console.log('helixLetterCore weekly: ok');
+}
