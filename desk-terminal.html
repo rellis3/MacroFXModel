@@ -1708,7 +1708,7 @@ function mxRateCycle() {
   const wr = E['world-rates'], banks = wr?.ok ? Object.values(wr.banks).filter(b => !b.stale) : [];
   return wr?.ok ? `<div class="sec"><h2>The world's rate cycle</h2><span class="lbl">${banks.length} central banks · ${wr.summary.hiking} hiking, ${wr.summary.cutting} cutting, ${wr.summary.onHold} on hold · BIS, monthly, to ${esc(wr.asOf)} · the map, the biggest 12-month moves and who is hiking or cutting now are a layer on the Overview map</span> <button class="btn" onclick="goMapLayer('rates')">Open the rate cycle on the map</button></div>` : '';
 }
-const mxNote = () => `<p class="muted">Policy rates come from each bank's own series, with their dates (hover for the source); the 3m rate is the interbank carry leg.</p>`;
+const mxNote = () => `<p class="muted">Policy rates come from each bank's own series, with their dates (hover for the source); the short leg is the rate-diff engine's monthly short rate (US 2-year Treasury, UK Bank Rate, call money or 3-month interbank elsewhere), not a 3-month rate for every bank.</p>`;
 // the section the page is on, and where each section was scrolled to
 let MSUB = null, MX_DIRTY = true; const MX_SCROLL = {}, MX_AT = {};
 const mxSubs = () => globalThis.macroSubs;
