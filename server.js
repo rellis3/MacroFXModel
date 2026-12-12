@@ -152,6 +152,7 @@ import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
+import { mountMultiverse as _mountMultiverse } from './js/multiverseRoutes.js';   // the Multiverse live cloud (GET /api/multiverse/cloud, /score, /status; service multiverse; plans/MULTIVERSE_ENGINE.md)
 import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
 import { headlineExpiries as _fxHeadline, expiriesScript as _fxScript, expiriesDeskText as _fxDesk, dayOf as _fxDayOf, instOf as _fxInstOf, PAIR_SAY as _FX_PAIRS } from './js/fxExpiries.js';   // FX option expiries (GET /api/fx-expiries)
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
@@ -8103,27 +8104,52 @@ svcInterval('researchPod', async () => {
 // The desk's names map to OANDA through the vol-forecast list. Cached per instrument, timeframe and span (1 min for 5m up to 10 min for 1h and 4h);
 // concurrent identical requests share one OANDA call.
 const _dbCache = new Map(), _dbInflight = new Map();
+// The desk-bars answer for one instrument, timeframe and span (shared cache and in-flight join): the route below and the
+// Multiverse cloud (js/multiverseRoutes.js, 15-minute bars over 20 days) read through it, so one OANDA call serves both.
+async function _deskBarsData(inst, tfReq, daysReq) {
+  const sym = _dsOanda[inst];
+  if (!sym) { const e = new Error(`unknown instrument ${inst}`); e.status = 400; throw e; }
+  const tf = _dbTfOf(tfReq), days = _dbClampDays(tf, daysReq), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
+  if (hit && Date.now() - hit.at < tf.ttlMs) return hit.data;
+  let job = _dbInflight.get(key);
+  if (!job) {
+    job = (async () => {
+      const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
+      const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
+      return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
+    })().finally(() => _dbInflight.delete(key));
+    _dbInflight.set(key, job);
+  }
+  const data = await job;
+  if (_dbCache.size > 300) _dbCache.clear();
+  _dbCache.set(key, { at: Date.now(), data });
+  return data;
+}
 app.get('/api/desk-bars', async (req, res) => {
   try {
-    const inst = String(req.query.inst ?? '').toUpperCase(), sym = _dsOanda[inst];
-    if (!sym) return res.status(400).json({ ok: false, error: `unknown instrument ${inst}` });
-    const tf = _dbTfOf(req.query.tf), days = _dbClampDays(tf, req.query.days), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
-    if (hit && Date.now() - hit.at < tf.ttlMs) return res.json(hit.data);
-    let job = _dbInflight.get(key);
-    if (!job) {
-      job = (async () => {
-        const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
-        const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
-        return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
-      })().finally(() => _dbInflight.delete(key));
-      _dbInflight.set(key, job);
-    }
-    const data = await job;
-    if (_dbCache.size > 300) _dbCache.clear();
-    _dbCache.set(key, { at: Date.now(), data });
-    res.json(data);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    res.json(await _deskBarsData(String(req.query.inst ?? '').toUpperCase(), req.query.tf, req.query.days));
+  } catch (e) { res.status(e.status ?? 500).json({ ok: false, error: e.message }); }
 });
+// ── The Multiverse live cloud (js/multiverseRoutes.js, js/core/multiverse.js; plans/MULTIVERSE_ENGINE.md) ──
+// GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload, else built here from OANDA M15).
+// Until the laptop uploads M1 libraries, the server builds its own from OANDA 15-minute history since 2021 (about 35 requests
+// a market, one market per 5-minute tick, refreshed weekly); bars are only held while one library is built.
+async function _mvHistory(inst) {
+  const sym = _dsOanda[inst]; if (!sym) throw new Error(`unknown instrument ${inst}`);
+  const out = []; let from = new Date('2021-01-01T00:00:00Z');
+  for (let i = 0; i < 80; i++) {
+    const cs = await _pxCandles(sym, { granularity: 'M15', price: 'M', from, count: 5000 }, { timeoutMs: 30_000, label: `OANDA ${sym} M15 history` });
+    for (const c of cs) { if (c.complete === false || !c.mid) continue; out.push({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }); }
+    if (cs.length < 5000) break;
+    const next = new Date(Date.parse(cs[cs.length - 1].time) + 1000); if (!(next > from)) break; from = next;
+  }
+  return out;
+}
+const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
+  getBars: async inst => (await _deskBarsData(inst, '15m', 20)).bars,
+  getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
+svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);
 // ── Phase 16: the claims checker (js/claimsCheck.js, desk/roles/claims_checker.md, plan §9v) ──
 // After each full run with a newsletter: the numbers pass (no model) and one model pass over what will be shared.
 // Saved apart from the run (desk_run_claims_<date>), so the scored book is never touched.

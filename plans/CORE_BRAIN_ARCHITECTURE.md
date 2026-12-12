@@ -285,6 +285,8 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `regime` | 3 | Regime | /api/regime |
 | `macro-regime-fx` | 3 | Currency regime table | /api/macro-regime-fx |
 | `rates-regime` | 3 | Rates regime | /api/rates-regime |
+| `multiverse-cloud` | 3 | Multiverse cloud (the rest of today from past London sessions like it; symmetric, no direction; plans/MULTIVERSE_ENGINE.md) | /api/multiverse/cloud |
+| `multiverse-score` | 3 | Multiverse forward record (checkpoint snapshots scored after 22:00 against the clock; prereg Q5) | /api/multiverse/score |
 | `world-stress` | 3 | World stress | /api/world-stress |
 | `risk-flags` | 3 | Risk flags | /api/risk-flags |
 | `funding-read` | 3 | Dollar funding read | /api/funding-read |
