@@ -43,7 +43,7 @@ export function zStripSvg(rows) {
 }
 /** The "past prints" drawer for one release (js/releaseHistory.js -> /api/release-history). Always says what it is missing; never a lean. */
 export function historyHtml(h) {
-  const head = '<div class="cd-h">Past prints of this release <span class="chip" title="The size of a surprise is validated; which way the next one lands is not predictable from the series.">size, not direction</span></div>';
+  const head = '<div class="cd-h">Past prints of this release <span class="chip" title="A bigger surprise widens the next 30 minutes (validated, FX and gold); not the whole session (null). Which way the next one lands is not predictable from the series.">size, not direction</span></div>';
   if (!h || h.ok === false || !h.found || !Array.isArray(h.rows) || !h.rows.length) return `${head}<div class="cd-l muted">${esc(h?.note ?? 'No past prints of this release are held yet, so there is nothing to show.')}</div>`;
   const sm = h.summary ?? {};
   const line = `${h.printed} prints held since ${esc(dayWord(h.first))}${h.matched === 'normalised' ? ' (matched by title without its period tag)' : ''}. ${sm.withForecast ? `Against the forecast: ${sm.above} above, ${sm.inline} in line, ${sm.below} below. ` : 'No forecast is stored for these prints. '}${sm.medianAbsZ != null ? `A typical surprise is ${esc(sm.medianAbsZ)}σ of this release's own surprises, the largest ${esc(sm.maxAbsZ)}σ.` : esc(sm.zNote ?? '')}`;

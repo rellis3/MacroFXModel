@@ -72,9 +72,10 @@ t('a title with a period tag matches the stored series, and an unknown release s
   assert.equal(releaseHistory(ALL, { country: '', event: 'x' }).ok, false);
 });
 
-t('the evidence note says size is validated and direction is not predictable', () => {
+t('the evidence note says what is validated (the next 30 minutes) and that direction is not predictable', () => {
   const h = releaseHistory(ALL, { country: 'US', event: 'Core CPI m/m', now: NOW });
-  assert.equal(h.evidence.id, 'surprise-size'); assert.match(h.evidence.say, /size of a surprise is validated/); assert.match(h.evidence.say, /cannot be predicted/);
+  assert.equal(h.evidence.id, 'surprise-size-pooled-fx'); assert.match(h.evidence.say, /next 30 minutes/); assert.match(h.evidence.say, /whole session no wider \(null\)/); assert.match(h.evidence.say, /cannot be predicted/);
+  assert.doesNotMatch(h.evidence.say, /session range/);
 });
 
 t('seriesRows ignores rows with no time and keeps countries apart', () => {

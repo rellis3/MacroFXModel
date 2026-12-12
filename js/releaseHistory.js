@@ -6,7 +6,7 @@
 // where the store has one (US through ALFRED vintages; elsewhere only when a later print restates `previous`).
 //
 // What it does NOT carry, and says so: a forecast range (no free source gives one), non-US revisions before the next print, and a z for a series with fewer than 6
-// scored prints. Evidence: the SIZE of a surprise is validated (surprise-size); which way the next one lands is not predictable from the series alone.
+// scored prints. Evidence: a bigger surprise widens the next 30 minutes in the home currency (surprise-size-pooled-fx, VALIDATED at 30 min only; 2 h context, session null; surprise-size UNDERPOWERED); which way the next one lands is not predictable from the series alone.
 import { seriesKey, parseCalNumber, scoreReleases, polarityFor, DEFAULTS } from './econSurprise.js';
 
 const norm = s => String(s ?? '').trim().toLowerCase();
@@ -74,6 +74,7 @@ export function releaseHistory(all, { country, event, n = 12, now = Date.now() }
       ...(revisions ? [] : ['no revision is stored for the prints shown']),
       ...(zs.length ? [] : ['a surprise z (the series has too few scored prints)']),
     ],
-    evidence: { id: 'surprise-size', say: 'The size of a surprise is validated (it widens the range); which way the next one lands cannot be predicted from the series.' },
+    // validation 2026-12-11: this said "validated (it widens the range)" citing surprise-size, which is UNDERPOWERED; the pooled study is VALIDATED only at 30 minutes
+    evidence: { id: 'surprise-size-pooled-fx', say: 'A bigger surprise widens the next 30 minutes in the home currency (and gold after US data), tested and validated; by 2 hours only a few percent, over the whole session no wider (null). Which way the next one lands cannot be predicted from the series.' },
   };
 }
