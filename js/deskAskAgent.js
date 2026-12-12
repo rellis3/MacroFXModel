@@ -106,6 +106,10 @@ export const TOOLS = {
   desk_report: { args: '{ "analyst": an analyst id from the base context }', what: 'one morning analyst\'s full report (claims, evidence, impact)' },
   evidence: { args: '{ "query": words }', what: 'search the Evidence Book: tested findings with their verdicts (null, supported, underpowered ...)' },
   register: { args: '{ "query": words }', what: 'search the research register: studies claimed, in flight, banked or dropped' },
+  engine: { args: '{ "key": one of the platform engines listed below, "path": optional dotted path into its answer }', what: 'read one of the platform\'s other engines (boards, studies, bots\' status, scorecards): the same answer its page shows' },
+  library: { args: '{ "query": words }', what: 'search what the desk has learned: lesson notes from videos and courses, the quant playbook, method lessons and build ideas' },
+  positions: { args: '{}', what: 'the live book as the signal copier last reported it (read only): open positions, pending orders, balance, today\'s closed trades' },
+  since_last: { args: '{}', what: 'what changed since the owner last asked "what\'s changed": book ratings, key prices, new headlines, the risk state' },
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
 
@@ -198,20 +202,24 @@ export function parseReply(text) {
 }
 
 /** The system prompt: what the agent is, the tools it has, the rules and the reply format. */
-export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS, who = 'helix' } = {}) {
+export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS, who = 'helix', engines = null, mode = 'screen', clock = '' } = {}) {
   const sp = SPECIALISTS[who] ?? SPECIALISTS.helix;
   const list = tools.filter(t => TOOLS[t]).map(t => `- ${t} ${TOOLS[t].args}: ${TOOLS[t].what}`).join('\n');
   const ds = Object.entries(CORE_DATASETS).filter(([k]) => !sp.datasets || sp.datasets.includes(k)).map(([k, v]) => `  ${k}: ${v}`).join('\n');
   const intro = who === 'helix' || !SPECIALISTS[who]
     ? 'You are Helix, the desk\'s analyst on call'
     : `You are ${sp.name}, the desk\'s ${sp.lane} specialist (one of Helix\'s voices). Answer from your lane; if the question is mostly outside it, answer what your lane can and say which colleague (Rates, Flow, Vol, Calendar, Markets) would know the rest. Start the answer with "${sp.name} here."`;
-  return `${intro}, answering the owner's question (London date ${today}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews) and TOOLS to look things up. Look up what the question needs, then answer.
+  const eng = engines && tools.includes('engine') ? `\n\nPLATFORM ENGINES (for the engine tool)\n${Object.entries(engines).map(([k, v]) => `  ${k}: ${v}`).join('\n')}` : '';
+  const voice = mode === 'voice'
+    ? '- VOICE MODE: the owner is listening, maybe driving. "answer" is at most 4 short sentences; "spoken" at most 2.'
+    : '- Be brief: a few short paragraphs at most, plain words.';
+  return `${intro}, answering the owner's question (London date ${today}${clock ? `, time ${clock}` : ''}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews, and the recent conversation when there is one) and TOOLS to look things up. Look up what the question needs, then answer. A follow-up ("and gold?", "why?") refers to the recent conversation.
 
 TOOLS
 ${list}
 
 CORE DATASETS (for the core tool)
-${ds}
+${ds}${eng}
 
 RULES
 - Every number in the answer must come from a tool result or the base context. Never invent or recall a price, yield or figure.
@@ -219,12 +227,14 @@ RULES
 - Description and explanation only: no advice to buy or sell, no entries, stops or targets, no "if it breaks X, next is Y". Other people's positioning may be stated with its holder named. The desk's own card ratings may be quoted as what the desk wrote.
 - When a finding in the Evidence Book bears on the question, respect its verdict (a null is a null).
 - If the data does not answer the question, say so plainly and say what would.
-- Be brief: a few short paragraphs at most, plain words, suitable to be read aloud.
+${voice}
+- Talk like a colleague on the desk: state what is so, plainly. No rhetorical questions, no closing offer ("let me know if ..."), never end on a question.
+- The live book (positions tool) is described, never managed: no advice to close, add, move a stop or hold.
 - You have at most ${maxSteps} rounds of tool calls, ${MAX_CALLS_PER_STEP} calls a round. Do not repeat a call already made.
 
 REPLY with JSON only, one of:
 { "calls": [ { "tool": "<name>", "args": { ... } } ] }       to look things up
-{ "answer": "plain text", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
+{ "answer": "plain text", "spoken": "one or two short sentences to read aloud: the gist, no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
 }
 
 /**
@@ -232,10 +242,10 @@ REPLY with JSON only, one of:
  * reported back to the model as the result). Returns { ok, answer, sources, steps: [{ tool, args, ok, ms }], model, rounds } or
  * { ok: false, error, steps }.
  */
-export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix' }) {
+export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix', engines = null, mode = 'screen', clock = '', memory = '' }) {
   const names = Object.keys(tools ?? {}).filter(t => TOOLS[t]);
-  const system = buildSystem({ tools: names, today, maxSteps, who });
-  const lead = `QUESTION: ${q}\n\nBASE CONTEXT\n${base}\n\n`;
+  const system = buildSystem({ tools: names, today, maxSteps, who, engines, mode, clock });
+  const lead = `QUESTION: ${q}\n\nBASE CONTEXT\n${base}\n\n${memory ? `RECENT CONVERSATION (oldest first)\n${memory}\n\n` : ''}`;
   const obs = [];   // { tool, args, text }
   const steps = [];
   const seen = new Set();
@@ -254,7 +264,8 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
     model = r?.model ?? model;
     const j = parseReply(r?.text);
     if (j && typeof j.answer === 'string' && j.answer.trim()) {
-      return { ok: true, answer: j.answer.trim().slice(0, 4000), sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], steps, model, rounds: round };
+      const spoken = typeof j.spoken === 'string' && j.spoken.trim() ? j.spoken.trim().slice(0, 600) : null;
+      return { ok: true, answer: j.answer.trim().slice(0, 4000), spoken, sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], steps, model, rounds: round };
     }
     const calls = Array.isArray(j?.calls) ? j.calls.slice(0, MAX_CALLS_PER_STEP) : [];
     if (last || !calls.length) {
@@ -279,6 +290,97 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
 /** A step as one short label for the page ("prices EURUSD D", "core cb-pricing"). */
 export function stepLabel(s) {
   const a = s?.args ?? {};
-  const bits = [a.dataset, a.path, a.instrument, a.granularity, a.analyst, a.query && `"${String(a.query).slice(0, 40)}"`, a.hours && `${a.hours}h`].filter(Boolean);
+  const bits = [a.dataset, a.key, a.path, a.instrument, a.granularity, a.analyst, a.query && `"${String(a.query).slice(0, 40)}"`, a.hours && `${a.hours}h`].filter(Boolean);
   return `${s?.tool ?? '?'}${bits.length ? ` ${bits.join(' ')}` : ''}${s?.ok === false ? ' (failed)' : ''}`;
+}
+
+// ── Lessons from Quant Guild's Jarvis build (education/intake/technical/quant-guild/2026-12-12-jarvis-portfolio-manager-livestream.md) ──────────
+// memory between questions ("so it doesn't behave like a goldfish"), a "what changed since I last looked" snapshot, a fast path for the
+// catch-up question, short spoken answers. All pure; the server keeps the state in KV.
+
+/** The catch-up question, answered on the fast path (one model call over the since-last snapshot, no tool rounds). */
+export function isCatchUp(q) {
+  const s = String(q ?? '').toLowerCase().replace(/[’']/g, '').trim();
+  if (s.split(/\s+/).length > 14) return false;
+  return /\b(what(s| has| have)? (changed|moved|happened|i missed|did i miss)|since (i )?(last|we last)|catch me up|anything new|whats new|brief me|morning brief|evening brief|where are we)\b/.test(s);
+}
+
+export const MEMORY_KEEP = 30;        // turns kept in KV
+export const MEMORY_FULL = 6;         // newest turns sent with their answers; older ones as the question only
+export const MEMORY_HOURS = 72;       // turns older than this are not sent
+
+/** Add one finished turn to the list (newest last), answers clipped, at most MEMORY_KEEP kept. */
+export function addTurn(turns, { at, q, answer, who = 'helix' }) {
+  const t = { at: Number(at) || 0, who, q: String(q ?? '').slice(0, 400), a: String(answer ?? '').slice(0, 700) };
+  return [...(Array.isArray(turns) ? turns : []), t].slice(-MEMORY_KEEP);
+}
+
+/** The turns as the prompt block: the newest MEMORY_FULL with answers, older ones (within MEMORY_HOURS) as the question only. '' when none. */
+export function memoryBlock(turns, nowMs) {
+  const live = (Array.isArray(turns) ? turns : []).filter(t => t && nowMs - t.at <= MEMORY_HOURS * 3600e3);
+  if (!live.length) return '';
+  const ago = t => { const m = Math.max(0, Math.round((nowMs - t.at) / 60000)); return m < 90 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+  const older = live.slice(0, -MEMORY_FULL), recent = live.slice(-MEMORY_FULL);
+  const lines = [];
+  if (older.length) lines.push(`Earlier questions: ${older.map(t => `"${t.q}" (${ago(t)})`).join('; ')}`);
+  for (const t of recent) lines.push(`Q (${ago(t)}${t.who && t.who !== 'helix' ? `, to ${t.who}` : ''}): ${t.q}\nA: ${t.a}`);
+  return lines.join('\n');
+}
+
+/** Lines of markdown that match the most query words (a plain search over notes and logs). Each hit: { file, line }. */
+export function searchLines(docs, query, limit = 10) {
+  const ws = words(query); if (!ws.length) return [];
+  const hits = [];
+  for (const [file, text] of Object.entries(docs ?? {})) {
+    for (const line of String(text ?? '').split('\n')) {
+      const l = line.trim(); if (l.length < 20) continue;
+      const n = score(l, ws); if (n) hits.push({ n, file, line: clip(l, 400) });
+    }
+  }
+  return hits.sort((a, b) => b.n - a.n).slice(0, limit).map(({ file, line }) => ({ file, line }));
+}
+
+/** The signal copier's status (KV signal_copier_status) as a small read-only view. Never more than the copier itself reported. */
+export function positionsView(stj, nowMs) {
+  const st = stj?.data ?? stj;
+  if (!st || typeof st !== 'object') return { reporting: false, note: 'the signal copier has not reported a status' };
+  const pushed = Number(st.pushed_at) ? st.pushed_at * 1000 : Number(stj?.timestamp) || null;
+  const closed = Array.isArray(st.today_closed_trades) ? st.today_closed_trades : [];
+  const net = closed.reduce((s, t) => s + (fin(+t.profit) ? +t.profit : 0), 0);
+  return {
+    reporting: true, mode: st.mode ?? null, ageMin: pushed ? Math.round((nowMs - pushed) / 60000) : null, balance: st.balance ?? null, killSwitch: st.kill_switch ?? null,
+    open: (st.mt5_positions ?? []).map(p => ({ symbol: p.symbol, direction: p.direction, lots: p.lots, open: p.open_price, now: p.price, profit: p.profit, sl: p.sl ?? null, tp: p.tp ?? null })),
+    pending: (st.pending_orders ?? []).length,
+    todayClosed: { n: closed.length, net: +net.toFixed(2) },
+  };
+}
+
+/** One snapshot of what the owner would want to see moved: { at, bookDate, cards: {inst: rating}, prices: {inst: last}, risk: text }. */
+export function makeSnapshot({ at, book = null, prices = {}, risk = '' }) {
+  const cards = book?.cards ? Object.fromEntries(Object.entries(book.cards).map(([k, c]) => [k, c?.rating ?? null])) : {};
+  return { at, bookDate: book?.date ?? null, headline: book?.headline ? clip(book.headline, 300) : null, cards,
+    prices: Object.fromEntries(Object.entries(prices).filter(([, v]) => fin(v))), risk: clip(risk, 1500) };
+}
+
+/** What changed between two snapshots, plus the headlines since the last one. prev null = first look (the current state only). */
+export function diffSnapshots(prev, cur, headlines = []) {
+  if (!prev) return { first: true, note: 'no earlier look on record: this is the state now', now: cur, headlines };
+  const mins = Math.round((cur.at - prev.at) / 60000);
+  const moves = Object.entries(cur.prices).filter(([k]) => fin(prev.prices?.[k])).map(([k, v]) => ({ market: k, then: prev.prices[k], now: v, pct: +((v / prev.prices[k] - 1) * 100).toFixed(2) }))
+    .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+  const ratings = Object.entries(cur.cards).filter(([k, r]) => prev.cards?.[k] !== undefined && prev.cards[k] !== r).map(([k, r]) => ({ market: k, then: prev.cards[k], now: r }));
+  return { first: false, since: new Date(prev.at).toISOString(), minutes: mins, newBook: cur.bookDate !== prev.bookDate ? { then: prev.bookDate, now: cur.bookDate, headline: cur.headline } : null,
+    ratingChanges: ratings, priceMoves: moves, riskThen: prev.risk, riskNow: cur.risk, headlines };
+}
+
+/** The line Helix says at once while the agent works, so the wait is not silent ("Looking at rates now"). Browser-safe (jarvisView imports it). */
+export function lookingCue(q) {
+  if (isCatchUp(q)) return 'Checking what has changed';
+  const { who } = pickSpecialist(q);
+  if (who !== 'helix') return `Over to ${SPECIALISTS[who].name}`;
+  const s = String(q ?? '').toLowerCase();
+  const topic = [[/\b(fed|ecb|boe|boj|rate|yield|curve|cut|hike)/, 'rates'], [/\b(cot|position|flow|options?|gamma|oi)\b/, 'positioning'], [/\b(vol|range|iv)\b/, 'volatility'],
+    [/\b(cpi|nfp|payroll|calendar|data|release|event)/, 'the calendar'], [/\b(gold|xau)/, 'gold'], [/\b(oil|wti|brent)/, 'oil'], [/\b(nq|nasdaq|spx|s&p|stocks?|equit)/, 'equities'],
+    [/\b(my (book|positions?|trades?)|open (positions?|trades?)|p&l|pnl)/, 'the book'], [/\b(news|headline)/, 'the news']].find(([re]) => re.test(s))?.[1];
+  return topic ? `Looking at ${topic} now` : 'Looking now';
 }

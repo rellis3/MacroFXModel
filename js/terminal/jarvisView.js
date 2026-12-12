@@ -15,6 +15,8 @@ import { createHelixFetch } from './helixFetch.js';
 import { SECTIONS, COMPANION, labelOf, itemsFor, activeSection } from './jarvisNav.js';
 import { shortLabel } from './chainBoard.js';
 import { glDisposeAll, glInstance, glBudget } from './jarvisGL.js';
+import { makePushToTalk } from './pushToTalk.js';
+import { lookingCue } from '../deskAskAgent.js';
 import { resolveTarget, parseHelixArgs, parseHelixHash, helixHash, collapseStyles, nextStyle, groupOf, STYLE_GROUPS, mergeInbox, sinceSummary, agoText, todayLines, frameBudget, KEYS, sectionForKey, instFor, cyTokenFor, monoFont, mapFont, allItems } from './helixNav.js';
 import { gateTabAlerts, inQuiet, QUIET } from '../jarvis/jarvisLogic.js';
 import { THEMES } from './themes.js';
@@ -426,19 +428,32 @@ export async function openJarvis(win = window, opts = {}) {
   const R = {
     ask(pre = '', auto = false) {
       const p = $('pane'), qd = pre || (st.sel && CHAIN_NODES[st.sel] ? `What is going on with ${CHAIN_NODES[st.sel].label} and the links around it today?` : '');
-      p.innerHTML = `<h3>ASK HELIX</h3><p>Helix starts from today's book and the analysts' reports, then looks up what the question needs (core datasets, live prices, the news wire, the Evidence Book, the research register, and the web when its switch is on). It cites what it used and says when the data does not answer. A few model calls a question, owner only, 60 questions a day.</p>
+      p.innerHTML = `<h3>ASK HELIX</h3><p>Helix starts from today's book and the analysts' reports, then looks up what the question needs: core datasets, live prices, the news wire, the platform's other engines, the Evidence Book, the research register, what the desk has learned, the live book (read only), and the web when its switch is on. It remembers the recent conversation, so "and gold?" works. "What's changed?" is the quick catch-up since you last asked. With VOICE REPLY on it speaks a one-line version. Owner only, 60 questions a day.</p>
 <textarea id="${ID}-q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish? Or ask a specialist: &quot;ask Rates …&quot;, &quot;ask Flow …&quot;, Vol, Calendar, Markets">${esc(qd)}</textarea>
-<div class="jv-row"><button type="button" id="${ID}-go">ASK</button><button type="button" id="${ID}-mic" title="Speak your question">SPEAK</button><button type="button" id="${ID}-voice" aria-pressed="${st.voice}">VOICE REPLY</button><span id="${ID}-st" class="jv-sub"></span></div><div id="${ID}-ans"></div>`;
+<div class="jv-row"><button type="button" id="${ID}-go">ASK</button><button type="button" id="${ID}-ptt" title="Hold, speak, release: Whisper transcribes it in the browser">HOLD TO TALK</button><button type="button" id="${ID}-mic" title="The browser's own recogniser (one sentence)">SPEAK</button><button type="button" id="${ID}-voice" aria-pressed="${st.voice}">VOICE REPLY</button><button type="button" id="${ID}-new" title="Forget the conversation so far">NEW CHAT</button><span id="${ID}-st" class="jv-sub"></span></div><div id="${ID}-ans"></div>`;
       const q = p.querySelector(`#${ID}-q`), stt = p.querySelector(`#${ID}-st`), ans = p.querySelector(`#${ID}-ans`);
       const go = async () => {
         const text = q.value.trim(); if (text.length < 3) return;
-        stt.textContent = 'Looking things up…'; ans.textContent = ''; blip(500, 0.06);
-        const r = await jf('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }), timeoutMs: 120_000 }).catch(e => ({ ok: false, error: e.message }));
-        stt.textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${String(r.name ?? r.who).toUpperCase()} · ` : ''}${r.model ?? ''}` : '';
+        const cue = lookingCue(text);
+        stt.textContent = `${cue}…`; ans.textContent = ''; blip(500, 0.06);
+        if (st.voice) { win.__jarvisKvoiceFor = null; say(`${cue}.`); }      // said at once, so the wait is not silent
+        const r = await jf('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text, mode: st.voice ? 'voice' : 'screen' }), timeoutMs: 120_000 }).catch(e => ({ ok: false, error: e.message }));
+        stt.textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${String(r.name ?? r.who).toUpperCase()} · ` : ''}${r.fast ? 'quick catch-up · ' : ''}${r.remembered ? `remembers ${r.remembered} earlier · ` : ''}${r.model ?? ''}` : '';
         const looked = r.steps?.length ? `<p class="jv-sub">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
         ans.innerHTML = r.ok ? `<div class="jv-ans">${esc(r.answer)}</div>${(r.sources ?? []).map(x => `<span class="jv-src">${esc(x)}</span>`).join('')}${looked}` : `<p class="jv-dn">${esc(r.error ?? 'No answer')}</p>${looked}`;
-        if (r.ok) { win.__jarvisKvoiceFor = r.voice ? { text: r.answer, voice: r.voice } : null; blip(990, 0.08, 'triangle'); say(r.answer); }
+        if (r.ok) { const line = r.spoken || r.answer; win.__jarvisKvoiceFor = r.voice ? { text: line, voice: r.voice } : null; blip(990, 0.08, 'triangle'); say(line); }
       };
+      p.querySelector(`#${ID}-new`).onclick = async () => { const r = await jf('/api/desk-ask/forget', { method: 'POST' }).catch(() => null); stt.textContent = r?.ok ? 'New conversation: Helix has forgotten the earlier questions.' : 'Could not clear the memory.'; };
+      const ptt = makePushToTalk(win, { onStatus: t => { stt.textContent = t; } }), pb = p.querySelector(`#${ID}-ptt`);
+      if (!ptt.supported()) pb.disabled = true;
+      let held = false;
+      pb.onpointerdown = async e => { e.preventDefault(); held = true; blip(780, 0.05); try { await ptt.start(); } catch (err) { held = false; stt.textContent = `Microphone: ${err.message}`; } };
+      const release = async () => {
+        if (!held) return; held = false;
+        try { const t = await ptt.stop(); if (!t) { stt.textContent = 'Did not hear anything.'; return; } q.value = t; st.voice = true; p.querySelector(`#${ID}-voice`).setAttribute('aria-pressed', 'true'); go(); }
+        catch (err) { stt.textContent = `Whisper: ${err.message}. Try SPEAK.`; }
+      };
+      pb.onpointerup = release; pb.onpointerleave = release;
       p.querySelector(`#${ID}-go`).onclick = go;
       p.querySelector(`#${ID}-voice`).onclick = e => { st.voice = !st.voice; e.currentTarget.setAttribute('aria-pressed', String(st.voice)); if (!st.voice) win.speechSynthesis?.cancel(); else say('Voice on.', true); };
       p.querySelector(`#${ID}-mic`).onclick = () => {
