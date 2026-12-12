@@ -62,7 +62,8 @@ session with no M1 cache. Every dev output is stamped `dev: true` and is never u
    signal fires (the signal is computed on the synthetic history so far, so it has no lookahead). In that universe the
    true answer is known.
 4. A universe is written in the canonical bar schema (`time, open, high, low, close, volume`), so any harness can be pointed
-   at it unchanged. On the laptop, `--from-m1` copies each drawn day's real minute bars instead of the 15-minute slots.
+   at it unchanged.
+   Harnesses that need minute bars wait for a minute-level writer (not built yet: the 15-minute slots are what the library keeps).
 
 **Realism check** (`realism.py`, prereg Q1): fat tails, |r| autocorrelation at lags 1 to 10, the intraday U-shape, the
 cross-market correlation matrix, and a classifier asked to tell real 20-session windows from synthetic ones

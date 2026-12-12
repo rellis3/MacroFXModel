@@ -77,7 +77,7 @@ No setup outcome has been computed. Q2's rates are binomial: with 500 universes 
 [0.02, 0.09] band is about ±3 SE. For Q4 the MDE is computed on the laptop before scoring from a **clock-vs-clock control**
 (two clocks with recency half-lives of 4 and 8 years, whose CRPS difference has no state information), date-block bootstrap:
 the CI half-width of that difference is the MDE proxy. If the MDE exceeds the +1.0% bar, Q4 is UNDERPOWERED by design and
-is run as description only; that check is recorded as amendment A1 before Q4 is scored.
+is run as description only; that check is recorded as amendment A2 before Q4 is scored.
 
 Planned n for Q4: about 930 sessions × 34 instruments × 3 checkpoints; the instruments are correlated (data-rules item 7:
 cross-instrument σ errors correlate about 0.47), so dates are the bootstrap unit.
@@ -108,5 +108,16 @@ Q4 to CONTEXT.
   picture), and the conditioning stays as a shadow scored by Q5.
 
 ## Amendments
+
+### A1 — 2026-12-12 — PRE-RESULTS
+Zero-edge universes mirror each drawn date at random (every instrument together: close, high and low negated, high and
+low swapped). Reason: a date-block resample of real days keeps any real day-to-day direction pattern (e.g. the FX 1-day
+reversal in `pa-bias-baseline`), so a "zero-edge" universe would not have zero edge for a directional harness, and Q2's
+false-positive rate would mix a real effect into the leak check. Mirroring keeps |r| clustering, the intraday shape and
+the cross-market co-movement (all instruments flip together) and removes direction. It also makes index skew symmetric
+inside universes; that is noted, not corrected. Q1 is run on mirrored universes, as Q2 uses them.
+Decided from the design, before any registered outcome. In the same session the scripts were run end to end on
+**dev data only** (about two years of free Yahoo hourly bars, 7 instruments, `*_dev` outputs, not the registered M1
+data or window) to check the plumbing; those numbers are not results and are not reported as such.
 
 ## RESULTS
