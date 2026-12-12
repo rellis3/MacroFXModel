@@ -1,6 +1,6 @@
 // js/releaseHistory.test.mjs: the last prints of one release, on synthetic store rows. node js/releaseHistory.test.mjs
 import assert from 'node:assert/strict';
-import { releaseHistory, seriesRows } from './releaseHistory.js';
+import { releaseHistory, seriesRows, historyGaps } from './releaseHistory.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const DAY = 864e5, NOW = Date.parse('2026-11-16T12:00:00Z');
@@ -81,6 +81,19 @@ t('the evidence note says what is validated (the next 30 minutes) and that direc
 t('seriesRows ignores rows with no time and keeps countries apart', () => {
   const r = seriesRows([...ALL, { country: 'US', event: 'Core CPI m/m' }], { country: 'GB', event: 'CPI y/y' });
   assert.equal(r.rows.length, 1);
+});
+
+t('a hole in the stored history is flagged, not shown as consecutive prints (US CPI: 2025-03 then 2026-10, validation 2026-12-11)', () => {
+  const mk = (d, a) => ({ country: 'US', event: 'CPI m/m', ms: Date.parse(d + 'T12:30:00Z'), actual: a, estimate: '0.3%' });
+  const rows = [mk('2024-11-13', '0.3%'), mk('2024-12-11', '0.3%'), mk('2025-01-15', '0.4%'), mk('2025-02-12', '0.5%'), mk('2025-03-12', '0.2%'),
+    mk('2026-10-14', '0.6%'), mk('2026-11-10', '0.4%'), mk('2026-12-10', '-0.1%')];
+  const h = releaseHistory(rows, { country: 'US', event: 'CPI m/m', now: Date.parse('2026-12-12T00:00:00Z') });
+  assert.deepEqual(h.gaps.map(g => [g.from, g.to, g.missing]), [['2025-03-12', '2026-10-14', 18]]);
+  const row = h.rows.find(r => r.date === '2026-10-14');
+  assert.deepEqual(row.gapBefore, { since: '2025-03-12', days: 581, missing: 18 });
+  assert.ok(h.missing.some(m => /between 2025-03-12 and 2026-10-14 \(about 18 not held/.test(m)));
+  assert.equal(h.rows.find(r => r.date === '2026-11-10').gapBefore, undefined);
+  assert.deepEqual(historyGaps(rows.slice(0, 5)), [], 'a regular monthly run has no hole');
 });
 
 console.log(`releaseHistory: ${n} tests passed`);

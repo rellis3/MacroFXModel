@@ -26,6 +26,24 @@ export function seriesRows(all, { country, event }) {
 }
 
 /**
+ * Holes in a series' stored history (validation 2026-12-11): the store has no prints of most US headline series from 2025-04 to 2026-09
+ * (between the vendor backfill and the live capture), and the drawer showed March 2025 and October 2026 as consecutive prints. The cadence
+ * is the median spacing of the printed rows; a spacing over 2.5 cadences (and over 3 weeks) is a hole. printed: newest first.
+ * Returns [{ from, to, days, missing }] newest first, `missing` the approximate number of prints not held.
+ */
+export function historyGaps(printed = []) {
+  const ms = printed.map(e => Number(e.ms)).filter(Number.isFinite).sort((a, b) => b - a);
+  if (ms.length < 4) return [];
+  const steps = ms.slice(1).map((t, i) => ms[i] - t), med = median(steps) / 864e5;
+  // snapped to the calendar cadence it stands for, so the count of missed prints is in releases (weekly, monthly, quarterly)
+  const cadence = (med >= 5 && med <= 9 ? 7 : med >= 25 && med <= 35 ? 30.44 : med >= 80 && med <= 100 ? 91.31 : med) * 864e5;
+  if (!(cadence > 0)) return [];
+  const out = [];
+  for (let i = 0; i < steps.length; i++) if (steps[i] > Math.max(2.5 * cadence, 21 * 864e5)) out.push({ from: isoDay(ms[i + 1]), to: isoDay(ms[i]), days: Math.round(steps[i] / 864e5), missing: Math.max(1, Math.round(steps[i] / cadence) - 1) });
+  return out;
+}
+
+/**
  * The drawer's data. rows = the surprise store rows. Returns { ok, found, ... }.
  *   n          how many past prints to return (newest first), at most 40
  *   now        only prints before this moment count as past (the calendar row being drilled may already be in the store with no actual)
@@ -53,6 +71,8 @@ export function releaseHistory(all, { country, event, n = 12, now = Date.now() }
       ...(e.revision ? { revision: e.revision } : {}),
     };
   });
+  const gaps = historyGaps(printed), gapsShown = [];
+  for (const r of out) { const g = gaps.find(x => x.to === r.date); if (g) { r.gapBefore = { since: g.from, days: g.days, missing: g.missing }; gapsShown.push(g); } }
   const zs = printed.map(e => zBy.get(e.ms)).filter(z => z != null);
   const withEst = printed.filter(e => parseCalNumber(e.estimate) != null && parseCalNumber(e.actual) != null);
   const cnt = k => withEst.filter(e => { const a = parseCalNumber(e.actual), f = parseCalNumber(e.estimate); return k === 'above' ? a > f : k === 'below' ? a < f : a === f; }).length;
@@ -62,7 +82,7 @@ export function releaseHistory(all, { country, event, n = 12, now = Date.now() }
   return {
     ok: true, found: true, country: String(country).toUpperCase(), event, matched, stored: series.length, printed: printed.length,
     first: isoDay(printed.at(-1).ms), last: isoDay(printed[0].ms),
-    rows: out,
+    rows: out, gaps,
     summary: {
       withForecast: withEst.length, above: cnt('above'), inline: cnt('inline'), below: cnt('below'),
       scored: zs.length, medianAbsZ: zs.length ? r2(median(zs.map(Math.abs))) : null, maxAbsZ: zs.length ? r2(Math.max(...zs.map(Math.abs))) : null,
@@ -73,6 +93,7 @@ export function releaseHistory(all, { country, event, n = 12, now = Date.now() }
       us ? 'revisions come from ALFRED vintages where the store has them' : 'revisions for this country appear only when a later print restates the previous value',
       ...(revisions ? [] : ['no revision is stored for the prints shown']),
       ...(zs.length ? [] : ['a surprise z (the series has too few scored prints)']),
+      ...gapsShown.map(g => `the prints between ${g.from} and ${g.to} (about ${g.missing} not held: the store has a hole there, so those two rows are not consecutive releases)`),
     ],
     // validation 2026-12-11: this said "validated (it widens the range)" citing surprise-size, which is UNDERPOWERED; the pooled study is VALIDATED only at 30 minutes
     evidence: { id: 'surprise-size-pooled-fx', say: 'A bigger surprise widens the next 30 minutes in the home currency (and gold after US data), tested and validated; by 2 hours only a few percent, over the whole session no wider (null). Which way the next one lands cannot be predicted from the series.' },
