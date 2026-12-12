@@ -41,4 +41,7 @@ assert.match(env.data.headline, /^Conditions TIGHT/);
 // too few pillars: no composite, a fail, ok false
 const thin = M.coreStore({ fci }, NOW);
 assert.equal(thin.ok, false); assert.equal(thin.data.composite.score, null); assert.equal(thin.quality.status, 'fail');
+// the liquidity board names which TGA it shows; the plumbing pillar still finds it
+const pp = M.plumbingPillar({ items: [...liquidity.items, { label: 'Treasury cash (TGA, H.4.1 week average)', value: 867.5, asOf: '2026-12-09', chg4w: 10 }] }, null);
+assert.ok(pp.inputs.some(x => /Treasury cash \(TGA\)/.test(x.label ?? x.name ?? JSON.stringify(x)) && JSON.stringify(x).includes('867.5')), 'TGA input found under the new label');
 console.log('macroRegime: ok');

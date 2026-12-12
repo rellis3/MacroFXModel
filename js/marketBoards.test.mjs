@@ -43,4 +43,12 @@ t('term premium and the World stress strip', () => {
   assert.equal(bad.overall, 'stress'); assert.match(bad.tiles[1].detail, /HY 520bp \(\+90 in 20d\)/);
   assert.equal(worldStress({}).overall, null);
 });
+t('liquidity board names which TGA it shows and the percentile window', () => {
+  const wk = (k, v) => Array.from({ length: k }, (_, i) => ({ date: new Date(Date.parse('2024-01-03') + i * 7 * 864e5).toISOString().slice(0, 10), value: v }));
+  const b = liquidityBoard({ WALCL: wk(60, 6_743_107), WTREGEN: wk(60, 867_519), RRPONTSYD: days(500, () => 0.281, Date.parse('2024-01-01')), WRESBAL: wk(60, 2_992_295) });
+  const tga = b.items.find(i => /^Treasury cash \(TGA/.test(i.label));
+  assert.equal(tga.label, 'Treasury cash (TGA, H.4.1 week average)'); assert.equal(tga.value, 867.5);
+  assert.match(b.label, /week average/); assert.match(b.label, /percentile = last 5 years/);
+  assert.equal(b.items[0].value, 5875.3);
+});
 console.log(`marketBoards: ${n} tests passed`);
