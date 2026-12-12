@@ -90,4 +90,23 @@ assert.deepEqual(M.instCcys('NQ'), ['USD']);
   }
 }
 
+// 8. the book: legs on the same dates keep their co-movement; the independent draw breaks it
+{
+  const today = { ...fx.cases[2].today }, base = { lib, upto: fx.upto, today, k: fx.cases[2].k, price: 1.1, sigma: 0.004, size: 1, stopPct: 0.5 };
+  const nostop = { ...base, stop: null };
+  const same = M.bookCloud([M.legOutcomes({ ...nostop, inst: 'A', side: 1 }), M.legOutcomes({ ...nostop, inst: 'B', side: 1 })], { minDates: 10, nInd: 20000, seed: 't' });
+  assert.ok(same.ok); assert.ok(Math.abs(same.comovement - Math.SQRT2) < 0.15, `two copies of one leg: ${same.comovement} ~ sqrt 2`);
+  assert.ok(Math.abs(same.q[0] + same.q[4]) < 0.02 * same.q[4], 'no stops: symmetric up to the log-to-percent curve');
+  const hedge = M.bookCloud([M.legOutcomes({ ...nostop, inst: 'A', side: 1 }), M.legOutcomes({ ...nostop, inst: 'B', side: -1 })], { minDates: 10 });
+  assert.ok(hedge.q.every(x => Math.abs(x) < 1e-12) && hedge.comovement < 0.01, 'long and short the same market cancel on every date');
+  const tight = M.legOutcomes({ ...base, inst: 'A', side: 1, stop: 1.1 * Math.exp(-0.004 * 0.5) });
+  const one = M.bookCloud([tight], { minDates: 10 });
+  assert.ok(one.legs[0].pStop > 0 && Math.abs(one.pAnyStop - one.legs[0].pStop) < 1e-12 && one.pTwoStops === 0);
+  assert.ok(one.q[0] >= M.legOutcomes({ ...nostop, inst: 'A', side: 1 }).R.reduce((a, b) => Math.min(a, b), 0) - 1e-12, 'a stop caps the loss');
+  const gone = M.legOutcomes({ ...base, inst: 'A', side: 1, stop: 1.2 });
+  assert.ok(gone.already && gone.R.every(x => x === 0), 'a trade already through its stop is out');
+  assert.equal(M.bookCloud([gone, tight], { minDates: 10 }).legs[0].already, true);
+  assert.equal(M.bookCloud([tight]).ok, false, 'too few shared dates is said, not drawn');
+}
+
 console.log(`multiverse core: ok (${fx.cases.length} parity cases with the Python reference)`);

@@ -282,6 +282,87 @@ export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], 
   return out;
 }
 
+// ── the book: every open trade on the same past dates (phase 2, plans/MULTIVERSE_ENGINE.md "The book river") ─────────────
+
+const quantileEq = (x, q) => { const a = Float64Array.from(x).sort(); return a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))]; };
+/** Deterministic shuffle (mulberry32 from a string seed), for the independent comparison. */
+function shuffled(a, seed) {
+  let h = 1779033703; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0;
+  const r = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const out = a.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+
+/**
+ * One trade's rest of today on each library day and its mirror, in R (multiples of the trade's stop distance from entry,
+ * times its size). A path that reaches the stop is closed at the stop, as the book would close it.
+ *   leg { inst, lib, upto, today, k, price, sigma, side: +1 long / -1 short, size, stopPct, stop (price) }
+ */
+export function legOutcomes(leg, clock = false) {
+  const { lib, upto, today, k, price, sigma, side, size, stopPct, stop } = leg;
+  const w = weights(lib, upto, today, k, clock), f = futures(lib, upto, k), n2 = 2 * upto, R = new Float64Array(n2), hit = new Uint8Array(n2);
+  const zs = Number.isFinite(stop) && stop > 0 ? Math.log(stop / price) / sigma : null;
+  const already = zs != null && (side > 0 ? zs >= 0 : zs <= 0);
+  const rOf = z => side * size * (Math.exp(sigma * z) - 1) * 100 / stopPct;
+  for (let i = 0; i < n2; i++) {
+    const h = !already && zs != null && (side > 0 ? f.dn[i] <= zs : f.up[i] >= zs);
+    hit[i] = h ? 1 : 0; R[i] = already ? 0 : h ? rOf(zs) : rOf(f.close[i]);
+  }
+  return { inst: leg.inst, dates: lib.dates.slice(0, upto), w, R, hit, already, upto };
+}
+
+/**
+ * The book's rest of today: every leg on the SAME past date (and the same mirror, all legs flipped together), so the
+ * markets' real co-movement on that day is kept. The weight of a date is the geometric mean of the legs' own weights.
+ * Beside it, the same legs drawn independently (each from its own weights, dates shuffled apart): the gap between the two
+ * is what the legs' co-movement does to the book. Description: symmetric by design, it says how wide, never which way.
+ */
+export function bookCloud(outs, { seed = '', nInd = 4000, minDates = 50 } = {}) {
+  const maps = outs.map(o => new Map(o.dates.map((d, j) => [d, j])));
+  const common = outs[0].dates.filter(d => maps.every(m => m.has(d)));
+  const N = common.length, n2 = 2 * N, L = outs.length;
+  if (N < minDates) return { ok: false, error: `only ${N} past dates shared by every leg` };
+  const w = new Float64Array(n2), tot = new Float64Array(n2), nHit = new Uint8Array(n2), legHit = outs.map(() => 0);
+  let sw = 0, sw2 = 0;
+  for (let c = 0; c < N; c++) {
+    let lw = 0;
+    for (let l = 0; l < L; l++) lw += Math.log(Math.max(outs[l].w[maps[l].get(common[c])], 1e-300));
+    const x = Math.exp(lw / L); w[c] = x; w[c + N] = x; sw += 2 * x; sw2 += 2 * x * x;
+    for (const m of [0, 1]) {
+      const i = c + m * N;
+      for (let l = 0; l < L; l++) { const ii = maps[l].get(common[c]) + m * outs[l].upto; tot[i] += outs[l].R[ii]; if (outs[l].hit[ii]) { nHit[i]++; legHit[l] += x; } }
+    }
+  }
+  const pOf = f => { let a = 0; for (let i = 0; i < n2; i++) if (f(i)) a += w[i]; return a / sw; };
+  const fineQs = Array.from({ length: 99 }, (_, i) => (i + 1) / 100);
+  const fine = wquantiles(tot, w, fineQs), q = wquantiles(tot, w);
+  let es = 0, esw = 0; for (let i = 0; i < n2; i++) if (tot[i] <= fine[4]) { es += w[i] * tot[i]; esw += w[i]; }
+  // independent: each leg drawn from its own weights, the draws shuffled apart
+  const ind = new Float64Array(nInd), indHit = new Uint8Array(nInd);
+  outs.forEach((o, l) => {
+    const w2 = new Float64Array(2 * o.upto); w2.set(o.w, 0); w2.set(o.w, o.upto);
+    const picks = shuffled(systematic(w2, nInd, `${seed}|${o.inst}|ind`), `${seed}|${o.inst}|perm`);
+    for (let m = 0; m < nInd; m++) { ind[m] += o.R[picks[m]]; indHit[m] += o.hit[picks[m]]; }
+  });
+  const eq = new Float64Array(nInd).fill(1), qi = wquantiles(ind, eq), qiFine = wquantiles(ind, eq, fineQs);
+  let indAny = 0, indTwo = 0; for (let m = 0; m < nInd; m++) { if (indHit[m] >= 1) indAny++; if (indHit[m] >= 2) indTwo++; }
+  const width = qv => qv[4] - qv[0];
+  // a histogram of both, from every weighted outcome (for drawing): 0.5% to 99.5% of the wider of the two, 48 bins
+  const HB = 48, hlo = Math.min(wquantile(tot, w, 0.005), quantileEq(ind, 0.005)), hhi = Math.max(wquantile(tot, w, 0.995), quantileEq(ind, 0.995));
+  const span = hhi - hlo || 1, hj = new Array(HB).fill(0), hi2 = new Array(HB).fill(0), bin = x => Math.max(0, Math.min(HB - 1, Math.floor((x - hlo) / span * HB)));
+  for (let i = 0; i < n2; i++) hj[bin(tot[i])] += w[i] / sw;
+  for (let m = 0; m < nInd; m++) hi2[bin(ind[m])] += 1 / nInd;
+  return {
+    hist: { lo: hlo, hi: hhi, joint: hj, independent: hi2 },
+    ok: true, n: N, ess: sw * sw / sw2, legsN: L, first: common[0], last: common[N - 1],
+    q, fine, es5: esw ? es / esw : null, pLoss1R: pOf(i => tot[i] <= -1), pLoss2R: pOf(i => tot[i] <= -2),
+    pAnyStop: pOf(i => nHit[i] >= 1), pTwoStops: pOf(i => nHit[i] >= 2), expStops: legHit.reduce((a, b) => a + b, 0) / sw,
+    legs: outs.map((o, l) => ({ inst: o.inst, pStop: legHit[l] / sw, already: o.already })),
+    independent: { q: qi, fine: qiFine, pAnyStop: indAny / nInd, pTwoStops: indTwo / nInd },
+    comovement: width(qi) > 0 ? width(q) / width(qi) : null,
+  };
+}
+
 /** Where a realised value sits inside a set of quantiles (q01..q99 or the 5 band): its percentile, 0-100. */
 export function percentileOf(qv, y, qs = null) {
   const q = qs ?? Array.from({ length: qv.length }, (_, i) => (i + 1) / (qv.length + 1));

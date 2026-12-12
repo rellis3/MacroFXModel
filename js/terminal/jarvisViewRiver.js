@@ -4,7 +4,7 @@
 // Helix does not SPEAK the river's numbers until the cloud has passed its calibration test (prereg Q3), so this view has no say() and no headline figure, and no SHOW scene
 // or broadcast segment uses it yet. After Q3 passes, adding it to the broadcast segment tiers is the one switch.
 import { registerJarvisModule } from './jarvisModules.js';
-import { drawRiver, riverWords } from './riverDraw.js';
+import { drawRiver, riverWords, drawBook, bookWords } from './riverDraw.js';
 import { ownerLink } from './links.js';
 
 const TTL = 60_000, KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -51,8 +51,29 @@ const view = {
   draw,
 };
 
+// THE BOOK (view id 'riverbook', phase 2): every open swing-book trade on the same past sessions, the book's rest of today in R
+const B = { d: null, at: 0, busy: null, t0: null };
+async function loadBook(api, force = false) {
+  if (B.busy) return B.busy;
+  if (B.d && !force && Date.now() - B.at < TTL) return B.d;
+  B.busy = (async () => { try { B.d = (await api.jf('/api/multiverse/book')) ?? { ok: false, error: 'The server did not answer.' }; } catch { B.d = { ok: false, error: 'The book is not available right now.' }; } B.at = Date.now(); B.busy = null; return B.d; })();
+  return B.busy;
+}
+const bookView = {
+  id: 'riverbook', label: 'THE BOOK', env: { accent: 'blue2' },
+  onEnter: api => { Object.assign(api.st, { spin: false }); B.t0 = null; loadBook(api); },
+  draw(ctx, g, api) {
+    const { W, H, C, fade, compact, t } = g;
+    if (!B.busy && Date.now() - B.at > TTL) loadBook(api);
+    if (B.d?.ok && B.t0 == null) B.t0 = t;
+    const reveal = B.t0 == null ? 0 : Math.min(1, (t - B.t0) / 1.8);
+    const pad = compact ? 14 : 48, top = compact ? 64 : 92, bottom = compact ? 90 : 110;
+    drawBook(ctx, { x: pad, y: top, w: W - pad * 2, h: Math.max(220, H - top - bottom) }, B.d, { C: { tx: C.tx, tx2: C.tx2, acc: C.blue, gold: C.gold }, fade, reveal, font: compact ? 10 : 12, compact });
+  },
+};
+
 registerJarvisModule({
-  id: 'river', label: 'THE RIVER', views: [view],
+  id: 'river', label: 'THE RIVER', views: [view, bookView],
   async render(pane, api) {
     const esc = api.esc, l = S.list ?? KEYS, cur = chosen(api);
     pane.innerHTML = `<h3>THE RIVER</h3><p>The rest of today for one market, from past London sessions like this one: the darker the band, the more of those sessions passed through it. Symmetric by design: it shows how far, never which way. Being scored against a plain clock every day; not yet shown to be calibrated.</p><div class="jv-row"><select data-rv="mk" aria-label="Market">${l.map(k => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select> ${ownerLink('multiverse.html', 'Full page', { target: '_blank', hide: true })}</div><div data-rv="out" class="muted"></div>`;
@@ -60,5 +81,7 @@ registerJarvisModule({
     const fill = async k => { const d = await loadRiver(api, k, true); if (!pane.isConnected) return; out.textContent = d?.ok ? riverWords(d, null) : (d?.error ?? 'No river for this market right now.'); };
     pane.querySelector('[data-rv="mk"]').onchange = e => { api.st.sel = e.target.value; fill(e.target.value); };
     fill(cur);
+    const bk = document.createElement('p'); bk.className = 'muted'; pane.appendChild(bk);
+    loadBook(api, true).then(b => { if (pane.isConnected) bk.textContent = b?.ok ? `THE BOOK: ${bookWords(b)}` : ''; });
   },
 });

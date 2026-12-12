@@ -157,3 +157,74 @@ export function drawRiver(ctx, box, d, opts = {}) {
   ctx.restore();
   return { pct, X, Y };
 }
+
+// ── the book river (phase 2): the whole open book's rest of today, in R ─────────────────────────────────────────────────
+const pctW = p => `${Math.round(p * 100)}%`;
+const fmtR = r => `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(Math.abs(r) < 10 ? 2 : 1)}R`;
+
+/** Plain words for the book river. */
+export function bookWords(b) {
+  if (!b?.ok) return null;
+  const [lo, , , , hi] = b.q, [ilo, , , , ihi] = b.independent.q, cm = b.comovement;
+  const together = cm == null ? '' : cm > 1.15 ? ` The trades move together: the book's range is ${cm.toFixed(1)} times what it would be if they moved independently, so they add to each other's risk rather than offset it.`
+    : cm < 0.85 ? ` The trades partly offset each other: the book's range is ${cm.toFixed(1)} times what independent trades would give.` : ' The trades neither stack up nor offset much: the book is about as wide as independent trades would make it.';
+  return `Nine in ten of ${b.n.toLocaleString('en-GB')} past sessions like today end the book between ${fmtR(lo)} and ${fmtR(hi)} by 22:00 (independent trades: ${fmtR(ilo)} to ${fmtR(ihi)}).${together} ` +
+    `At least one stop is reached in ${pctW(b.pAnyStop)} of them, two or more in ${pctW(b.pTwoStops)} (independent: ${pctW(b.independent.pAnyStop)} and ${pctW(b.independent.pTwoStops)}). ` +
+    `${b.covered} of ${b.total} open trades are covered. It says how wide, never which way.`;
+}
+
+/**
+ * The book river: top, the book's rest-of-today outcome in R as a glowing histogram (shared dates), with the independent
+ * version outlined over it; below, one row per trade: its stop odds today as a bar, its distance to the stop in sigma.
+ * opts as drawRiver: { C, fade, reveal, font, compact }.
+ */
+export function drawBook(ctx, box, b, opts = {}) {
+  const C = { tx: 'white', tx2: 'gray', acc: 'steelblue', gold: 'goldenrod', up: 'seagreen', dn: 'indianred', ...(opts.C ?? {}) };
+  const fade = opts.fade ?? 1, reveal = Math.max(0, Math.min(1, opts.reveal ?? 1)), fs = opts.font ?? 11, compact = !!opts.compact, F = `${fs}px ui-monospace,monospace`;
+  ctx.save(); ctx.textBaseline = 'middle';
+  if (!b?.ok) { ctx.globalAlpha = fade; ctx.fillStyle = C.tx2; ctx.font = `${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillText(b?.error ?? 'Reading the book...', box.x + box.w / 2, box.y + box.h / 2); ctx.restore(); return; }
+  const legs = [...b.legs].sort((a, c) => c.pStop - a.pStop), rowH = fs * 1.9, nRows = Math.min(legs.length, Math.max(3, Math.floor((box.h * 0.48) / rowH)));
+  const top = box.y + fs * 4.2, histH = box.h - (top - box.y) - nRows * rowH - fs * 6.6, left = box.x + (compact ? 6 : 10), right = box.x + box.w - (compact ? 6 : 10);
+  const lo = b.hist?.lo ?? Math.min(...b.fine), hi = b.hist?.hi ?? Math.max(...b.fine), pad = (hi - lo) * 0.04 || 1, x0 = lo - pad, x1 = hi + pad;
+  const X = r => left + (r - x0) / (x1 - x0) * (right - left), base = top + histH;
+  // title
+  ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.font = `600 ${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'left';
+  ctx.fillText('THE BOOK · the rest of today, every open trade together', left, box.y + fs);
+  ctx.font = F; ctx.fillStyle = C.tx2; ctx.fillText(`${b.covered} of ${b.total} trades · ${b.n.toLocaleString('en-GB')} shared past sessions · effective ${Math.round(b.ess)} · in R · being scored, not yet calibrated`, left, box.y + fs * 2.4);
+  // the joint distribution: a lit curve over a soft fill; the independent one as a dashed gold line
+  const sm = m => m.map((v, i) => 0.25 * (m[i - 1] ?? v) + 0.5 * v + 0.25 * (m[i + 1] ?? v));   // light smoothing: the bins carry sampling noise
+  const H = b.hist ? { ...b.hist, joint: sm(b.hist.joint), independent: sm(b.hist.independent) } : null, curve = (mass, scale) => {
+    const pts = mass.map((m, i) => [X(H.lo + (i + 0.5) / mass.length * (H.hi - H.lo)), base - m / scale * histH * reveal]);
+    return [[X(H.lo), base], ...pts, [X(H.hi), base]];
+  };
+  const path = pts => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } ctx.lineTo(...pts.at(-1)); };
+  if (H) {
+    const scale = Math.max(...H.joint, ...H.independent, 1e-9), pj = curve(H.joint, scale), pi = curve(H.independent, scale);
+    const g = ctx.createLinearGradient(0, top, 0, base); g.addColorStop(0, C.acc); g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = fade * 0.45; ctx.fillStyle = g; path(pj); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [a, lw] of [[0.12, 9], [0.25, 4], [0.95, 1.6]]) { ctx.globalAlpha = fade * a; ctx.strokeStyle = C.acc; ctx.lineWidth = lw; path(pj); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = C.gold; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]); path(pi); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // axis, zero, the 5/95 marks
+  ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = C.tx2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, base + 0.5); ctx.lineTo(right, base + 0.5); ctx.stroke();
+  if (x0 < 0 && x1 > 0) { ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = C.tx; ctx.beginPath(); ctx.moveTo(X(0), top - fs * 0.3); ctx.lineTo(X(0), base + 4); ctx.stroke(); ctx.fillStyle = C.tx; ctx.textAlign = 'left'; ctx.fillText('0 = the book now', X(0) + 5, top + fs * 0.2); }
+  ctx.font = F;
+  for (const [r, lab] of [[b.q[0], '5%'], [b.q[4], '95%']]) { ctx.globalAlpha = fade; ctx.strokeStyle = C.acc; ctx.beginPath(); ctx.moveTo(X(r), base - histH * 0.95); ctx.lineTo(X(r), base + 4); ctx.stroke(); ctx.fillStyle = C.acc; ctx.textAlign = 'center'; ctx.fillText(`${lab} ${fmtR(r)}`, X(r), base + fs * 1.1); }
+  ctx.globalAlpha = fade * 0.75; ctx.fillStyle = C.tx2; ctx.textAlign = 'left';
+  ctx.fillText(compact ? 'glow = together · dashed = independent' : 'glow = the trades on the same past dates (moving together)   dashed gold = the same trades drawn independently', left, base + fs * 2.4);
+  // the legs: stop odds today
+  let y = base + fs * 5.4;
+  const nameW = compact ? fs * 7 : fs * 9, barX = left + nameW, barW = (right - barX) * (compact ? 0.55 : 0.6);
+  ctx.globalAlpha = fade * 0.8; ctx.fillStyle = C.tx2; ctx.fillText('chance of reaching the stop before 22:00', barX, y - rowH * 0.55);
+  for (const l of legs.slice(0, nRows)) {
+    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.textAlign = 'left'; ctx.fillText(`${l.side > 0 ? 'LONG' : 'SHORT'} ${l.inst}`.slice(0, compact ? 12 : 16), left, y);
+    ctx.globalAlpha = fade * 0.25; ctx.fillStyle = C.tx2; ctx.fillRect(barX, y - fs * 0.45, barW, fs * 0.9);
+    ctx.globalAlpha = fade * 0.9; ctx.fillStyle = l.already ? C.tx2 : l.pStop >= 0.2 ? C.gold : C.acc; ctx.fillRect(barX, y - fs * 0.45, barW * Math.min(1, l.pStop) * reveal, fs * 0.9);
+    ctx.globalAlpha = fade; ctx.fillStyle = C.tx; ctx.fillText(l.already ? 'already past its stop' : `${pctW(l.pStop)}  ·  stop ${l.toStopSigma.toFixed(1)} sigma away`, barX + barW + fs, y);
+    y += rowH;
+  }
+  if (legs.length > nRows) { ctx.globalAlpha = fade * 0.7; ctx.fillStyle = C.tx2; ctx.fillText(`+ ${legs.length - nRows} more (lower stop odds)`, left, y); }
+  ctx.restore();
+}

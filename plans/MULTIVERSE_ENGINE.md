@@ -135,3 +135,15 @@ So the river works before the laptop run, the server builds a library for 12 mar
 refreshed weekly, stored on R2 `multiverse/lib15/<INST>.json` with `source: 'oanda-m15-server'`. It has no calendar history, so
 the calendar kernel is inert. A laptop M1 upload replaces it and is never overwritten. Snapshots and scores carry the source.
 
+## Phase 2: the book river (2026-12-12, prereg A4 / Q6)
+
+Every open swing-book trade (`/api/core/swing-book/book`'s store) runs through the same past London sessions at once, so on
+each past day the legs move the way their markets really moved together; that is the one thing a per-market band cannot
+show. `GET /api/multiverse/book`: the book's rest of today in R (each trade's stop distance from entry times its size; a path
+that reaches a stop is closed there), each trade's odds of reaching its stop before 22:00, the chance of one and of two or
+more stops, and the same trades drawn independently; `comovement` = the book's 90% width over the independent width
+(above 1: the trades stack up risk; below 1: they offset). Weights: the geometric mean of the legs' own kernel weights.
+Markets outside the desk list (XAUUSD, NAS100, WTI, ...) get a library built from their OANDA symbol on demand.
+Drawn by `drawBook` (`js/terminal/riverDraw.js`) on multiverse.html, the terminal River tab (Book) and Helix THE BOOK.
+Snapshots at the checkpoints and the evening score feed Q6.
+
