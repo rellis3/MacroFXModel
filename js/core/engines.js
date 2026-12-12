@@ -58,6 +58,9 @@ export const ENGINES = {
   'regime': E('/api/regime', 3, 'Regime', 72),
   'macro-regime-fx': E('/api/macro-regime-fx', 3, 'Currency regime table', 24 * 45, false),
   'rates-regime': E('/api/rates-regime', 3, 'Rates regime', 72),
+  // 2026-12-12 (owner: "let's build it"): the Multiverse live cloud (plans/MULTIVERSE_ENGINE.md): the rest of today drawn from past sessions like it; symmetric, no direction
+  'multiverse-cloud': E('/api/multiverse/cloud', 3, 'Multiverse cloud (the spread of the rest of today from past London sessions like it; how far, never which way)', 1),
+  'multiverse-score': E('/api/multiverse/score', 3, 'Multiverse forward record (07:00, 12:00, 15:00 snapshots scored after 22:00 against the clock; prereg Q5)', 72),
   'world-stress': E('/api/world-stress', 3, 'World stress', 72),
   'risk-flags': E('/api/risk-flags', 3, 'Risk flags', 72),
   'funding-read': E('/api/funding-read', 3, 'Dollar funding read', 72),

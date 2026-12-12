@@ -1,0 +1,291 @@
+/**
+ * CORE BRAIN, layer 3: the Multiverse live cloud (plans/MULTIVERSE_ENGINE.md, forge/MULTIVERSE_ENGINE_PREREG.md).
+ *
+ * The rest of today's London session (to 22:00) for one market, drawn from every library day (a real past session, in
+ * sigma_pt units) weighted by what is known now: vol momentum, the calendar tag, the weekday, recency and, once the
+ * session has started, the range already used and the realised variance so far. Every day enters twice, as itself and
+ * mirrored, so the cloud is symmetric about the current price: it says how far, never which way (direction from
+ * analogues is banked null). No random draws: the same inputs always give the same cloud.
+ * Reference implementation: scripts/multiverse-engine/common.py; js/core/multiverse.test.mjs holds the two to the same
+ * numbers on js/core/multiverse.fixture.json.
+ *
+ * Pure. I/O lives in js/multiverseRoutes.js.
+ */
+
+export const VERSION = 'multiverse-1';
+export const SLOT_MIN = 15;
+export const SLOTS = 88;                 // 00:00-22:00 London
+export const SIGMA_LOOKBACK = 10;
+export const VOLMOM_LOOKBACK = 3;
+export const KERNEL = { bwVolmom: 0.35, bwRange: 0.5, bwRv: 0.5, tagMiss: 0.35, wdMiss: 0.8, halfLifeYears: 4, rvEps: 1e-4 };
+export const TAGS = { none: 0, high: 1, us_t1: 2 };
+export const QS = [0.05, 0.25, 0.5, 0.75, 0.95];
+export const NOTE = 'The spread of the rest of today, drawn from past London sessions like this one (vol, calendar, weekday, the range used so far). ' +
+  'Symmetric by design: it says how far a market can still travel, never which way. A description, not a forecast of direction or advice.';
+
+// ── decoding the library ───────────────────────────────────────────────────────────────────────────────────────
+
+function b64bytes(s) {
+  if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(s, 'base64'));
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function i16(s, scale) {
+  const b = b64bytes(s), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.byteLength / 2, out = new Float64Array(n);
+  for (let i = 0; i < n; i++) out[i] = dv.getInt16(i * 2, true) / scale;
+  return out;
+}
+export const dayNumber = d => Math.round(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000);
+
+/** The R2 export (scripts/multiverse-engine/common.py live_export) -> arrays. */
+export function decodeLibrary(j) {
+  if (!j || j.v !== 1 || j.slots !== SLOTS || j.slotMin !== SLOT_MIN) throw new Error('multiverse: library version or shape not supported');
+  return {
+    inst: j.inst, dev: !!j.dev, source: j.source, n: j.n, slots: j.slots, dates: j.dates,
+    dnum: Int32Array.from(j.dates, dayNumber), sigma: Float64Array.from(j.sigma), volmom: Float64Array.from(j.volmom),
+    tag: Int8Array.from(j.tag), wd: Int8Array.from(j.wd), C: i16(j.c, j.scale), H: i16(j.h, j.scale), L: i16(j.l, j.scale),
+  };
+}
+
+function b64of(bytes) {
+  if (typeof Buffer !== 'undefined') return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+  let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function encI16(rows, sig, scale) {
+  const out = new Uint8Array(rows.length * SLOTS * 2), dv = new DataView(out.buffer);
+  rows.forEach((r, i) => { for (let s = 0; s < SLOTS; s++) dv.setInt16((i * SLOTS + s) * 2, Math.max(-32767, Math.min(32767, Math.round(r[s] / sig[i] * scale))), true); });
+  return b64of(out);
+}
+const SCALE = 1000;
+
+/**
+ * A library built from 15-minute bars, in the R2 export format (common.py sessions_from_bars + build_library + live_export):
+ * every complete past London session, sigma_pt and vol momentum from the 10 and 3 sessions before it, the weekday, and a
+ * calendar tag from tagOf(date) (0 when no history of the calendar is held). Sessions on or after `before` are left out.
+ */
+export function libraryFromBars(inst, bars, { before, nowMs = Date.now(), source = 'oanda-m15-server', dev = false, tagOf = () => TAGS.none } = {}) {
+  const sess = sessionsFromBars(bars, nowMs).filter(s => s.done === SLOTS && (!before || s.date < before));
+  const rv = sess.map(s => sessionRv(s.C)), keep = [], sigma = [], volmom = [];
+  for (let i = SIGMA_LOOKBACK; i < sess.length; i++) {
+    let m10 = 0, m3 = 0;
+    for (let j = i - SIGMA_LOOKBACK; j < i; j++) m10 += rv[j];
+    for (let j = i - VOLMOM_LOOKBACK; j < i; j++) m3 += rv[j];
+    m10 /= SIGMA_LOOKBACK; m3 /= VOLMOM_LOOKBACK;
+    if (m10 > 0) { keep.push(sess[i]); sigma.push(Math.sqrt(m10)); volmom.push(m3 / m10); }
+  }
+  const dates = keep.map(s => s.date);
+  return { v: 1, inst, source, dev, slotMin: SLOT_MIN, slots: SLOTS, scale: SCALE, sigmaLookback: SIGMA_LOOKBACK, n: keep.length, dates, sigma, volmom,
+    tag: dates.map(d => tagOf(d) | 0), wd: dates.map(d => (new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay() + 6) % 7),
+    c: encI16(keep.map(s => s.C), sigma, SCALE), h: encI16(keep.map(s => s.H), sigma, SCALE), l: encI16(keep.map(s => s.L), sigma, SCALE) };
+}
+
+// ── live sessions from 15-minute bars ──────────────────────────────────────────────────────────────────────────
+
+const _fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+export function londonParts(ms) {
+  const p = Object.fromEntries(_fmt.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, mins: +p.hour * 60 + +p.minute, weekday: p.weekday };
+}
+
+/**
+ * Bars ({ t: open epoch seconds, o, h, l, c }, any timeframe dividing 15 min) -> London sessions in 15-minute slots, as
+ * common.py sessions_from_bars: cumulative log returns of each slot's close/high/low from the session open; a missing
+ * slot carries the last close. `done` = slots completed by `nowMs` (88 for a past session).
+ */
+export function sessionsFromBars(bars, nowMs = Date.now(), minFill = 0.6) {
+  const by = new Map();
+  for (const b of bars ?? []) {
+    if (![b.o, b.h, b.l, b.c].every(Number.isFinite)) continue;
+    const lp = londonParts(b.t * 1000);
+    if (lp.mins >= SLOTS * SLOT_MIN || lp.weekday === 'Sat' || lp.weekday === 'Sun') continue;
+    if (!by.has(lp.date)) by.set(lp.date, []);
+    by.get(lp.date).push({ ...b, slot: Math.floor(lp.mins / SLOT_MIN) });
+  }
+  const now = londonParts(nowMs), out = [];
+  for (const [date, bs] of [...by.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    bs.sort((a, b) => a.t - b.t);
+    const isToday = date === now.date;
+    const done = isToday ? Math.min(SLOTS, Math.floor(now.mins / SLOT_MIN)) : SLOTS;
+    const filled = new Set(bs.map(b => b.slot)).size;
+    if (!isToday && filled < minFill * SLOTS) continue;
+    const open = bs[0].o, c = new Array(SLOTS).fill(null), h = new Array(SLOTS).fill(null), l = new Array(SLOTS).fill(null);
+    for (const b of bs) {
+      if (b.slot >= done) continue;                         // a forming slot is not used
+      c[b.slot] = b.c; h[b.slot] = h[b.slot] == null ? b.h : Math.max(h[b.slot], b.h); l[b.slot] = l[b.slot] == null ? b.l : Math.min(l[b.slot], b.l);
+    }
+    let last = open;
+    const C = [], H = [], L = [];
+    for (let s = 0; s < done; s++) {
+      if (c[s] == null) { c[s] = last; h[s] = last; l[s] = last; }
+      last = c[s];
+      C.push(Math.log(c[s] / open)); H.push(Math.log(Math.max(h[s], c[s]) / open)); L.push(Math.log(Math.min(l[s], c[s]) / open));
+    }
+    out.push({ date, open, done, C, H, L, last, lastT: bs[bs.length - 1].t });
+  }
+  return out;
+}
+
+export function sessionRv(C) { let s = 0, p = 0; for (const x of C) { s += (x - p) ** 2; p = x; } return s; }
+
+/** sigma_pt and vol momentum for `date` from the complete sessions before it (common.py sigma_and_volmom). */
+export function sigmaFor(sessions, date) {
+  const prev = sessions.filter(s => s.date < date && s.done === SLOTS).map(s => sessionRv(s.C));
+  if (prev.length < SIGMA_LOOKBACK) return null;
+  const m10 = prev.slice(-SIGMA_LOOKBACK).reduce((a, b) => a + b, 0) / SIGMA_LOOKBACK;
+  const m3 = prev.slice(-VOLMOM_LOOKBACK).reduce((a, b) => a + b, 0) / VOLMOM_LOOKBACK;
+  return m10 > 0 ? { sigma: Math.sqrt(m10), volmom: m3 / m10, sessions: prev.length } : null;
+}
+
+/** Calendar tag of a date for an instrument's currencies (common.py tags_for): live events { country, event, impact, time }. */
+const CCY_COUNTRY = { USD: ['US', 'USD'], EUR: ['EU', 'EUR', 'DE', 'FR', 'IT'], GBP: ['GB', 'UK', 'GBP'], JPY: ['JP', 'JPY'], AUD: ['AU', 'AUD'], NZD: ['NZ', 'NZD'], CAD: ['CA', 'CAD'], CHF: ['CH', 'CHF'] };
+const US_T1 = /payroll|nonfarm|non farm|inflation rate|consumer price|\bcpi\b|producer price|\bppi\b|fed interest rate decision|fomc statement|fomc economic projections|fed press conference|federal funds rate/i;
+const US_T1_EX = /revision|weekly|adp|expectations|speech|minutes/i;
+export function instCcys(inst) {
+  const i = String(inst).toUpperCase();
+  if (/^[A-Z]{6}$/.test(i) && CCY_COUNTRY[i.slice(0, 3)] && CCY_COUNTRY[i.slice(3)]) return [i.slice(0, 3), i.slice(3)];
+  return { DE30: ['EUR'], UK100: ['GBP'] }[i] ?? ['USD'];
+}
+export function tagFor(inst, date, events) {
+  const ccys = instCcys(inst), countries = new Set(ccys.flatMap(c => CCY_COUNTRY[c] ?? []));
+  let tag = TAGS.none;
+  for (const e of events ?? []) {
+    const d = londonParts(Number.isFinite(e.time) ? e.time : Date.parse(e.time ?? e.date)).date;
+    if (d !== date || String(e.impact).toLowerCase() !== 'high') continue;
+    const c = String(e.country ?? '').toUpperCase();
+    if (ccys.includes('USD') && CCY_COUNTRY.USD.includes(c) && US_T1.test(e.event ?? '') && !US_T1_EX.test(e.event ?? '')) return TAGS.us_t1;
+    if (countries.has(c)) tag = TAGS.high;
+  }
+  return tag;
+}
+
+// ── the cloud ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Range used and realised variance over the first k completed slots, in sigma units (common.py so_far). */
+export function soFar(C, H, L, k, off = 0) {
+  if (k <= 0) return { range: 0, rv: 0 };
+  let hi = 0, lo = 0, rv = 0, p = 0;
+  for (let s = 0; s < k; s++) { hi = Math.max(hi, H[off + s]); lo = Math.min(lo, L[off + s]); rv += (C[off + s] - p) ** 2; p = C[off + s]; }
+  return { range: hi - lo, rv };
+}
+
+/** One weight per library day (its mirror shares it). today: { volmom, tag, wd, date, range, rv }. */
+export function weights(lib, upto, today, k, clock = false) {
+  const K = KERNEL, w = new Float64Array(upto);
+  if (clock) return w.fill(1);
+  const t = dayNumber(today.date), S = lib.slots;
+  for (let j = 0; j < upto; j++) {
+    let x = Math.exp(-0.5 * (Math.log(today.volmom / lib.volmom[j]) / K.bwVolmom) ** 2);
+    if (k > 0) {
+      const f = soFar(lib.C, lib.H, lib.L, k, j * S);
+      x *= Math.exp(-0.5 * ((today.range - f.range) / K.bwRange) ** 2);
+      x *= Math.exp(-0.5 * (Math.log((today.rv + K.rvEps) / (f.rv + K.rvEps)) / K.bwRv) ** 2);
+    }
+    x *= lib.tag[j] === today.tag ? 1 : K.tagMiss;
+    x *= lib.wd[j] === today.wd ? 1 : K.wdMiss;
+    x *= 0.5 ** (Math.max(t - lib.dnum[j], 0) / 365.25 / K.halfLifeYears);
+    w[j] = x;
+  }
+  return w;
+}
+
+/** Rest-of-session outcomes from slot k, sigma units; index j = the day, j + upto = its mirror (common.py futures). */
+export function futures(lib, upto, k) {
+  const S = lib.slots, n2 = 2 * upto, close = new Float64Array(n2), up = new Float64Array(n2), dn = new Float64Array(n2), range = new Float64Array(n2);
+  for (let j = 0; j < upto; j++) {
+    const o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, c = lib.C[o + S - 1] - base;
+    let hi = -Infinity, lo = Infinity;
+    for (let s = k; s < S; s++) { hi = Math.max(hi, lib.H[o + s]); lo = Math.min(lo, lib.L[o + s]); }
+    let u = Math.max(hi - base, c, 0), d = Math.min(lo - base, c, 0);
+    close[j] = c; up[j] = u; dn[j] = d; range[j] = u - d;
+    close[j + upto] = -c; up[j + upto] = -d; dn[j + upto] = -u; range[j + upto] = u - d;
+  }
+  return { close, up, dn, range };
+}
+
+/** Indices sorted by value, ties by index (matches numpy's stable argsort on the same concatenated order). */
+function order(x) { return Array.from(x.keys()).sort((a, b) => x[a] - x[b] || a - b); }
+
+/** Inverted-CDF weighted quantile: the smallest x whose cumulative weight share reaches q (common.py wquantile). */
+export function wquantile(x, w, q, ord = order(x)) {
+  let tot = 0; for (const i of ord) tot += w[i];
+  let cum = 0;
+  for (const i of ord) { cum += w[i]; if (cum / tot >= q - 1e-12) return x[i]; }
+  return x[ord[ord.length - 1]];
+}
+export function wquantiles(x, w, qs = QS) { const o = order(x); return qs.map(q => wquantile(x, w, q, o)); }
+
+/** CRPS of the weighted sample at y: sum w|x - y| - 0.5 sum sum w_i w_j |x_i - x_j| (common.py wcrps). */
+export function wcrps(x, w, y) {
+  const o = order(x); let tot = 0; for (const i of o) tot += w[i];
+  let before = 0, a = 0, b = 0;
+  for (const i of o) { const wi = w[i] / tot, after = 1 - before - wi; a += wi * Math.abs(x[i] - y); b += wi * x[i] * (before - after); before += wi; }
+  return a - b;
+}
+
+/** CRPS from equally spaced quantiles (q = 1..99 %): 2 x mean pinball loss. Used to score stored snapshots. */
+export function crpsFromQuantiles(qv, y) {
+  let s = 0; const n = qv.length;
+  for (let i = 0; i < n; i++) { const q = (i + 1) / (n + 1), d = y - qv[i]; s += d >= 0 ? q * d : (q - 1) * d; }
+  return 2 * s / n;
+}
+
+/** Deterministic systematic resampling: n indices drawn in proportion to w, offset from a string seed. */
+export function systematic(w, n, seed = '') {
+  let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const u0 = (h % 100000) / 100000 / n;
+  let tot = 0; for (const x of w) tot += x;
+  const out = []; let cum = w[0] / tot, i = 0;
+  for (let m = 0; m < n; m++) { const u = u0 + m / n; while (cum < u && i < w.length - 1) { i++; cum += w[i] / tot; } out.push(i); }
+  return out;
+}
+
+/**
+ * The cloud for a market now.
+ *   lib     decodeLibrary output; upto = how many library days may be used (point in time: days before today)
+ *   today   { date, volmom, tag, wd, range, rv } (range/rv in sigma units over the k completed slots)
+ *   k       completed slots today (0 before 00:15 London)
+ *   price   the price now; sigma = today's sigma_pt (log units); levels = prices to give touch odds for
+ * Returns prices: per future slot the 5/25/50/75/95 % band, the 22:00 close and remaining-range quantiles, touch odds,
+ * sample paths for drawing, the effective sample size, and the q01..q99 close/range quantiles in sigma units (snapshots).
+ */
+export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], nPaths = 160, clock = false, seed = '', fine = false }) {
+  const S = lib.slots, w1 = weights(lib, upto, today, k, clock), n2 = 2 * upto, w = new Float64Array(n2);
+  w.set(w1, 0); w.set(w1, upto);
+  let sw = 0, sw2 = 0; for (const x of w) { sw += x; sw2 += x * x; }
+  const f = futures(lib, upto, k), px = z => price * Math.exp(sigma * z);
+  const bands = [];
+  const col = new Float64Array(n2);
+  for (let s = k; s < S; s++) {
+    for (let j = 0; j < upto; j++) { const o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, v = lib.C[o + s] - base; col[j] = v; col[j + upto] = -v; }
+    bands.push({ slot: s + 1, q: wquantiles(col, w).map(px) });       // price at the END of slot s
+  }
+  const touch = levels.filter(Number.isFinite).map(level => {
+    const z = Math.log(level / price) / sigma;
+    let hit = 0; for (let i = 0; i < n2; i++) if (z >= 0 ? f.up[i] >= z : f.dn[i] <= z) hit += w[i];
+    return { level, z, p: hit / sw };
+  });
+  const picks = systematic(w, nPaths, `${lib.inst}|${today.date}|${k}`);
+  const paths = picks.map(i => {
+    const j = i % upto, sg = i < upto ? 1 : -1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, pts = [];
+    for (let s = k; s < S; s++) pts.push(+px(sg * (lib.C[o + s] - base)).toPrecision(8));
+    return { pts, date: lib.dates[j], mirror: sg < 0 };
+  });
+  const out = {
+    k, ess: sw * sw / sw2, upto, clock, bands,
+    close: wquantiles(f.close, w).map(px), closeZ: wquantiles(f.close, w),
+    range: wquantiles(f.range, w).map(z => price * (Math.exp(sigma * z) - 1)), rangeZ: wquantiles(f.range, w),
+    touch, paths,
+  };
+  if (fine) { const qs = Array.from({ length: 99 }, (_, i) => (i + 1) / 100); out.fineClose = wquantiles(f.close, w, qs); out.fineRange = wquantiles(f.range, w, qs); }
+  return out;
+}
+
+/** Where a realised value sits inside a set of quantiles (q01..q99 or the 5 band): its percentile, 0-100. */
+export function percentileOf(qv, y, qs = null) {
+  const q = qs ?? Array.from({ length: qv.length }, (_, i) => (i + 1) / (qv.length + 1));
+  if (y <= qv[0]) return q[0] * 100;
+  for (let i = 1; i < qv.length; i++) if (y <= qv[i]) return (q[i - 1] + (q[i] - q[i - 1]) * (y - qv[i - 1]) / ((qv[i] - qv[i - 1]) || 1)) * 100;
+  return q[q.length - 1] * 100;
+}
