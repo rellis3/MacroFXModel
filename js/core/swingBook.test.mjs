@@ -84,7 +84,10 @@ assert.ok(out.data.bookRiskPct <= RULES.bookRiskPct + 1e-6);
   const n = nowcastY2(yv.slice(0, -2), bb, today);
   assert.equal(n.est.length, 2); assert.ok(n.r2 > 0.99); assert.ok(Math.abs(n.est.at(-1).value - yv.at(-1).value) < 1e-6, `${n.est.at(-1).value} vs ${yv.at(-1).value}`);
   assert.ok(n.est.every(p => p.date < today));
-  const weak = nowcastY2(yv.slice(0, -2), bb.map(b => ({ ...b, c: 100 * Math.exp(0.01 * rnd()) })), today); assert.equal(weak.est.length, 0); assert.match(weak.why, /weak/); }
+  const weak = nowcastY2(yv.slice(0, -2), bb.map(b => ({ ...b, c: 100 * Math.exp(0.01 * rnd()) })), today); assert.equal(weak.est.length, 0); assert.match(weak.why, /weak/);
+  // the proxy stopped 5 days before the last official point: official points only, same as before, and the reason names the stop
+  const dead = nowcastY2(yv, bb.filter(b => b.date <= pd[pd.length - 6]), today);
+  assert.equal(dead.est.length, 0); assert.deepEqual(dead.points, yv); assert.equal(dead.why, `bond-future proxy has no bar after ${pd[pd.length - 6]} (official to ${pd.at(-1)}): official points only, no nowcast`); }
 // strength index: a currency that rises against all others has a positive 5-day strength vs any
 { const si = strengthIndex(bars, today); assert.ok(si.USD instanceof Map && si.USD.size > 100); }
 // tested-null inputs never move the score

@@ -126,7 +126,12 @@ export function nowcastY2(points, proxyBars, today) {
   const beta = sxx > 0 ? sxy / sxx : null, r2 = beta != null && syy > 0 ? (beta * sxy) / syy : null;
   out.beta = r3(beta); out.r2 = r2 != null ? Math.round(r2 * 100) / 100 : null;
   if (beta == null || r2 == null || r2 < RULES.nowcastMinR2) { out.why = `fit too weak (R2 ${out.r2})`; return out; }
-  const last = off.at(-1); if (!px.has(last.date)) { out.why = `no bond-future bar on ${last.date}`; return out; }
+  const last = off.at(-1);
+  if (!px.has(last.date)) {      // a proxy that stopped (OANDA's bond CFDs printed nothing after 2026-12-04) is named as such; the official points stand alone either way
+    const lastPx = [...px.keys()].sort().at(-1);
+    out.why = lastPx < last.date ? `bond-future proxy has no bar after ${lastPx} (official to ${last.date}): official points only, no nowcast` : `no bond-future bar on ${last.date}`;
+    return out;
+  }
   const after = [...px.keys()].filter(d => d > last.date).sort().slice(0, RULES.nowcastMaxDays);
   out.est = after.map(d => ({ date: d, value: last.value + beta * (px.get(d) - px.get(last.date)), est: true }));
   out.points = [...off, ...out.est];
