@@ -23177,6 +23177,15 @@ app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+// ── dataset: the laptop's jobs (js/core/laptopJobs.js over KV laptop_jobs_v1, posted every 15 min by scripts/laptop_jobs/report_jobs.py, 2026-12-12) ──
+// Did each scheduled feed on the laptop run, finish with exit 0, on time, with its own verdict OK; is the laptop still reporting. Read only.
+async function _coreLaptopJobsStore() {
+  const LJ = await import('./js/core/laptopJobs.js');
+  let report = null; try { const raw = await kv.get(LJ.KV_KEY); const j = raw ? JSON.parse(raw) : null; report = j?.data ?? j; } catch { report = null; }
+  let writeTimes = {}; try { writeTimes = await kv.writeTimes(); } catch { writeTimes = {}; }
+  return LJ.coreStore(report, { writeTimes, now: Date.now(), uptimeMin: process.uptime() / 60 });
+}
+app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -23217,7 +23226,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
