@@ -167,6 +167,12 @@ this one, and is labelled that way.
 Until Q7 reads, the line is shown as "being scored". It never carries a long/short call into published output (Helix
 programmes, podcast). Decided before any chosen-path snapshot was stored.
 
+### A6 — 2026-12-12 — POST-Q1: generator v2 replaces the universe generator
+Q1 failed on the old generator (stands as banked). Generator v2 (`forge/MULTIVERSE_GENERATOR_V2_PREREG.md`, vol-matched block
+joins, mean block 10) passed its own registered gates (realism 88%, oracle FP 0.042, variety kept). From now on every study
+that draws universes (stress, oracle) uses v2 (`scripts/multiverse-engine/generator_v2.py`, `make_draw("V", state)`), and
+says so. Results already banked on the old generator (the swing-book stress, CONTEXT) are not re-labelled; a re-run is a new row.
+
 ## RESULTS
 
 2026-12-12, laptop, registered M1 libraries (34 markets; NZDCHF has no M1). Full write-up: `analysis/output/multiverse-engine/RESULTS.md`.

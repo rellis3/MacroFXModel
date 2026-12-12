@@ -52,5 +52,27 @@ State is trailing-only (assert on a shifted copy); matched starts never point pa
 ## Files
 `scripts/multiverse-engine/generator_v2.py` → `analysis/output/multiverse-engine/generator_v2.json`, results appended here.
 
-## RESULTS
-(empty until run)
+## RESULTS (run 2026-12-12, `analysis/output/multiverse-engine/generator_v2.json`)
+**VALIDATED** (primary arm V: G1, G2, G3 all pass).
+
+| Arm | AUC < 0.60 on | Median AUC | Still separable | ACF inside | Distinct dates | Vol step at joins |
+|---|---|---|---|---|---|---|
+| OLD (control) | 71% | 0.577 | 10 markets | 100% | 0.632 | 0.356 |
+| **V (primary)** | **88%** | 0.534 | GOLD 0.600, NQ 0.643, UK100 0.623, US30 0.615 | 100% | 0.629 | 0.034 |
+| B40 (secondary) | 94% | 0.486 | SPX500 0.632, US30 0.680 | 100% | 0.624 | 0.320 |
+| V20 (secondary) | 100% | 0.484 | none | 100% | 0.626 | 0.035 |
+
+- **Control:** the OLD arm reproduces the banked Q1 AUCs exactly (max difference 0.0000).
+- **G2:** clean false-positive rate 0.042 (500 zero-edge universes); the leaky demo flagged in 100 of 100. Matching on trailing
+  vol does not leak.
+- **G3:** distinct-date share 0.629 vs 0.632 for OLD (no collapse).
+- **Not gated:** V with mirroring off passes on every market (max AUC 0.599, UK100). So the tell left under V is the mirror:
+  index and gold sessions are not sign-symmetric (down days differ from up days), and flipping them shows.
+- **Bug audit:** the first launch stopped on the trailing-only assert, because the state's scale used each market's
+  full-history median RV; fixed to an expanding median before any arm was scored.
+- Secondary arms (CONTEXT): longer blocks also fix the seam (B40), and V20 is cleanest. Not switched to, because V was
+  the registered primary.
+
+**What it means.** The universes now look like real history to a classifier on 30 of 34 markets. That makes the oracle and the
+stress test usable for verdicts (engine prereg A6). The four left are the sign-asymmetric markets; any study on them should
+also run unmirrored as a check.

@@ -1,0 +1,911 @@
+{
+ "prereg": "forge/MULTIVERSE_GENERATOR_V2_PREREG.md",
+ "seed": 20261212,
+ "k_near": 50,
+ "arms": {
+  "OLD": {
+   "insts": {
+    "AUDCAD": {
+     "auc": 0.5546,
+     "acf_inside": true,
+     "kurt_real": 2.0145830301235295,
+     "kurt_syn": 1.1247430010723107
+    },
+    "AUDCHF": {
+     "auc": 0.5334,
+     "acf_inside": true,
+     "kurt_real": 2.036103362782624,
+     "kurt_syn": 1.0468047461383287
+    },
+    "AUDJPY": {
+     "auc": 0.583,
+     "acf_inside": true,
+     "kurt_real": 2.183418770944156,
+     "kurt_syn": 1.4788997751523363
+    },
+    "AUDNZD": {
+     "auc": 0.5773,
+     "acf_inside": true,
+     "kurt_real": 2.6929436968458313,
+     "kurt_syn": 1.2176577451706443
+    },
+    "AUDUSD": {
+     "auc": 0.5597,
+     "acf_inside": true,
+     "kurt_real": 1.5592912488408492,
+     "kurt_syn": 1.0918005039910152
+    },
+    "CADCHF": {
+     "auc": 0.4736,
+     "acf_inside": true,
+     "kurt_real": 1.7868324454623217,
+     "kurt_syn": 1.2581713580528948
+    },
+    "CADJPY": {
+     "auc": 0.5498,
+     "acf_inside": true,
+     "kurt_real": 3.166469208794365,
+     "kurt_syn": 1.5587320257741117
+    },
+    "CHFJPY": {
+     "auc": 0.5744,
+     "acf_inside": true,
+     "kurt_real": 2.269116079285004,
+     "kurt_syn": 1.843478819585374
+    },
+    "DE30": {
+     "auc": 0.651,
+     "acf_inside": true,
+     "kurt_real": 2.331704953359856,
+     "kurt_syn": 5.472501450263255
+    },
+    "EURAUD": {
+     "auc": 0.6358,
+     "acf_inside": true,
+     "kurt_real": 1.7156754037664141,
+     "kurt_syn": 0.9308283363230392
+    },
+    "EURCAD": {
+     "auc": 0.584,
+     "acf_inside": true,
+     "kurt_real": 0.9301222477888254,
+     "kurt_syn": 1.125973205011106
+    },
+    "EURCHF": {
+     "auc": 0.5648,
+     "acf_inside": true,
+     "kurt_real": 1.9696973394877784,
+     "kurt_syn": 2.6044098349526736
+    },
+    "EURGBP": {
+     "auc": 0.6416,
+     "acf_inside": true,
+     "kurt_real": 1.49933368232161,
+     "kurt_syn": 2.4997442432763464
+    },
+    "EURJPY": {
+     "auc": 0.5942,
+     "acf_inside": true,
+     "kurt_real": 4.248679109168709,
+     "kurt_syn": 3.5095310215899005
+    },
+    "EURNZD": {
+     "auc": 0.5181,
+     "acf_inside": true,
+     "kurt_real": 1.299085814500466,
+     "kurt_syn": 0.9055639547514671
+    },
+    "EURUSD": {
+     "auc": 0.569,
+     "acf_inside": true,
+     "kurt_real": 1.1260361668682508,
+     "kurt_syn": 1.7101440228636573
+    },
+    "GBPAUD": {
+     "auc": 0.5734,
+     "acf_inside": true,
+     "kurt_real": 1.6037484517401532,
+     "kurt_syn": 1.4991533037802434
+    },
+    "GBPCAD": {
+     "auc": 0.561,
+     "acf_inside": true,
+     "kurt_real": 1.4209133387102524,
+     "kurt_syn": 1.3062570153052286
+    },
+    "GBPCHF": {
+     "auc": 0.5168,
+     "acf_inside": true,
+     "kurt_real": 1.5999504334892292,
+     "kurt_syn": 1.845887943637135
+    },
+    "GBPJPY": {
+     "auc": 0.584,
+     "acf_inside": true,
+     "kurt_real": 2.232823854175491,
+     "kurt_syn": 1.5765833906790983
+    },
+    "GBPNZD": {
+     "auc": 0.5981,
+     "acf_inside": true,
+     "kurt_real": 1.1255702054149594,
+     "kurt_syn": 1.2878063302069354
+    },
+    "GBPUSD": {
+     "auc": 0.4925,
+     "acf_inside": true,
+     "kurt_real": 1.3981114761669948,
+     "kurt_syn": 1.818533998700853
+    },
+    "GOLD": {
+     "auc": 0.7053,
+     "acf_inside": true,
+     "kurt_real": 2.207808860887882,
+     "kurt_syn": 3.4120541976616874
+    },
+    "NQ": {
+     "auc": 0.6656,
+     "acf_inside": true,
+     "kurt_real": 2.8365388901844524,
+     "kurt_syn": 5.428673671574865
+    },
+    "NZDCAD": {
+     "auc": 0.5146,
+     "acf_inside": true,
+     "kurt_real": 1.0006251534585662,
+     "kurt_syn": 0.9921288624468905
+    },
+    "NZDJPY": {
+     "auc": 0.5936,
+     "acf_inside": true,
+     "kurt_real": 1.86507743840445,
+     "kurt_syn": 1.1897065026342455
+    },
+    "NZDUSD": {
+     "auc": 0.519,
+     "acf_inside": true,
+     "kurt_real": 0.8490665865923352,
+     "kurt_syn": 1.0554546730209946
+    },
+    "SPX500": {
+     "auc": 0.6525,
+     "acf_inside": true,
+     "kurt_real": 4.5096073405401045,
+     "kurt_syn": 8.003023300602841
+    },
+    "UK100": {
+     "auc": 0.6173,
+     "acf_inside": true,
+     "kurt_real": 2.5727824674061974,
+     "kurt_syn": 2.173155446591334
+    },
+    "US2000": {
+     "auc": 0.6042,
+     "acf_inside": true,
+     "kurt_real": 1.8173090823438312,
+     "kurt_syn": 2.8141229052557035
+    },
+    "US30": {
+     "auc": 0.7302,
+     "acf_inside": true,
+     "kurt_real": 3.161051999510268,
+     "kurt_syn": 6.601264074655296
+    },
+    "USDCAD": {
+     "auc": 0.623,
+     "acf_inside": true,
+     "kurt_real": 0.9076589149638594,
+     "kurt_syn": 1.5292351196420855
+    },
+    "USDCHF": {
+     "auc": 0.5523,
+     "acf_inside": true,
+     "kurt_real": 1.8690823142400852,
+     "kurt_syn": 1.4383062235194943
+    },
+    "USDJPY": {
+     "auc": 0.5728,
+     "acf_inside": true,
+     "kurt_real": 6.978205959087685,
+     "kurt_syn": 3.9158755123707953
+    }
+   },
+   "auc_share": 0.7058823529411765,
+   "acf_share": 1.0,
+   "pass": false,
+   "distinct_share": 0.6317966903073287,
+   "seam_vol_jump": 0.355630862020897
+  },
+  "V": {
+   "insts": {
+    "AUDCAD": {
+     "auc": 0.4234,
+     "acf_inside": true,
+     "kurt_real": 2.0145830301235295,
+     "kurt_syn": 4.088921128107505
+    },
+    "AUDCHF": {
+     "auc": 0.5402,
+     "acf_inside": true,
+     "kurt_real": 2.036103362782624,
+     "kurt_syn": 3.223229569363591
+    },
+    "AUDJPY": {
+     "auc": 0.5827,
+     "acf_inside": true,
+     "kurt_real": 2.183418770944156,
+     "kurt_syn": 2.3628810731514642
+    },
+    "AUDNZD": {
+     "auc": 0.5162,
+     "acf_inside": true,
+     "kurt_real": 2.6929436968458313,
+     "kurt_syn": 3.552765362013375
+    },
+    "AUDUSD": {
+     "auc": 0.4848,
+     "acf_inside": true,
+     "kurt_real": 1.5592912488408492,
+     "kurt_syn": 3.477811917585302
+    },
+    "CADCHF": {
+     "auc": 0.4566,
+     "acf_inside": true,
+     "kurt_real": 1.7868324454623217,
+     "kurt_syn": 2.307229181046603
+    },
+    "CADJPY": {
+     "auc": 0.4826,
+     "acf_inside": true,
+     "kurt_real": 3.166469208794365,
+     "kurt_syn": 2.761682689912215
+    },
+    "CHFJPY": {
+     "auc": 0.4742,
+     "acf_inside": true,
+     "kurt_real": 2.269116079285004,
+     "kurt_syn": 3.1840121296429764
+    },
+    "DE30": {
+     "auc": 0.5237,
+     "acf_inside": true,
+     "kurt_real": 2.331704953359856,
+     "kurt_syn": 2.2895421762594736
+    },
+    "EURAUD": {
+     "auc": 0.5834,
+     "acf_inside": true,
+     "kurt_real": 1.7156754037664141,
+     "kurt_syn": 3.004044083785252
+    },
+    "EURCAD": {
+     "auc": 0.4704,
+     "acf_inside": true,
+     "kurt_real": 0.9301222477888254,
+     "kurt_syn": 1.2316604045378945
+    },
+    "EURCHF": {
+     "auc": 0.5818,
+     "acf_inside": true,
+     "kurt_real": 1.9696973394877784,
+     "kurt_syn": 2.594785670361797
+    },
+    "EURGBP": {
+     "auc": 0.5414,
+     "acf_inside": true,
+     "kurt_real": 1.49933368232161,
+     "kurt_syn": 1.3851939014378587
+    },
+    "EURJPY": {
+     "auc": 0.511,
+     "acf_inside": true,
+     "kurt_real": 4.248679109168709,
+     "kurt_syn": 4.245232660792348
+    },
+    "EURNZD": {
+     "auc": 0.5354,
+     "acf_inside": true,
+     "kurt_real": 1.299085814500466,
+     "kurt_syn": 1.6393545290179148
+    },
+    "EURUSD": {
+     "auc": 0.5395,
+     "acf_inside": true,
+     "kurt_real": 1.1260361668682508,
+     "kurt_syn": 1.01731579886071
+    },
+    "GBPAUD": {
+     "auc": 0.576,
+     "acf_inside": true,
+     "kurt_real": 1.6037484517401532,
+     "kurt_syn": 2.1672939332893497
+    },
+    "GBPCAD": {
+     "auc": 0.5341,
+     "acf_inside": true,
+     "kurt_real": 1.4209133387102524,
+     "kurt_syn": 1.372650341641462
+    },
+    "GBPCHF": {
+     "auc": 0.4547,
+     "acf_inside": true,
+     "kurt_real": 1.5999504334892292,
+     "kurt_syn": 1.67400037507453
+    },
+    "GBPJPY": {
+     "auc": 0.5542,
+     "acf_inside": true,
+     "kurt_real": 2.232823854175491,
+     "kurt_syn": 2.2434364582391026
+    },
+    "GBPNZD": {
+     "auc": 0.5328,
+     "acf_inside": true,
+     "kurt_real": 1.1255702054149594,
+     "kurt_syn": 1.4708024438508343
+    },
+    "GBPUSD": {
+     "auc": 0.4333,
+     "acf_inside": true,
+     "kurt_real": 1.3981114761669948,
+     "kurt_syn": 0.930385959563329
+    },
+    "GOLD": {
+     "auc": 0.6,
+     "acf_inside": true,
+     "kurt_real": 2.207808860887882,
+     "kurt_syn": 2.0551070543950134
+    },
+    "NQ": {
+     "auc": 0.6426,
+     "acf_inside": true,
+     "kurt_real": 2.8365388901844524,
+     "kurt_syn": 2.4519310795754654
+    },
+    "NZDCAD": {
+     "auc": 0.521,
+     "acf_inside": true,
+     "kurt_real": 1.0006251534585662,
+     "kurt_syn": 1.2104519283044866
+    },
+    "NZDJPY": {
+     "auc": 0.5309,
+     "acf_inside": true,
+     "kurt_real": 1.86507743840445,
+     "kurt_syn": 2.307253579744258
+    },
+    "NZDUSD": {
+     "auc": 0.5066,
+     "acf_inside": true,
+     "kurt_real": 0.8490665865923352,
+     "kurt_syn": 1.3350587947119532
+    },
+    "SPX500": {
+     "auc": 0.5683,
+     "acf_inside": true,
+     "kurt_real": 4.5096073405401045,
+     "kurt_syn": 4.081497395918602
+    },
+    "UK100": {
+     "auc": 0.6225,
+     "acf_inside": true,
+     "kurt_real": 2.5727824674061974,
+     "kurt_syn": 3.2299554895106937
+    },
+    "US2000": {
+     "auc": 0.5216,
+     "acf_inside": true,
+     "kurt_real": 1.8173090823438312,
+     "kurt_syn": 1.7312404644162678
+    },
+    "US30": {
+     "auc": 0.615,
+     "acf_inside": true,
+     "kurt_real": 3.161051999510268,
+     "kurt_syn": 3.300459924500906
+    },
+    "USDCAD": {
+     "auc": 0.5875,
+     "acf_inside": true,
+     "kurt_real": 0.9076589149638594,
+     "kurt_syn": 1.1912328929520033
+    },
+    "USDCHF": {
+     "auc": 0.4672,
+     "acf_inside": true,
+     "kurt_real": 1.8690823142400852,
+     "kurt_syn": 3.1241309726025923
+    },
+    "USDJPY": {
+     "auc": 0.5974,
+     "acf_inside": true,
+     "kurt_real": 6.978205959087685,
+     "kurt_syn": 6.346172715176026
+    }
+   },
+   "auc_share": 0.8823529411764706,
+   "acf_share": 1.0,
+   "pass": true,
+   "distinct_share": 0.6294326241134751,
+   "seam_vol_jump": 0.0343999532319544
+  },
+  "B40": {
+   "insts": {
+    "AUDCAD": {
+     "auc": 0.4621,
+     "acf_inside": true,
+     "kurt_real": 2.0145830301235295,
+     "kurt_syn": 3.5184529459850555
+    },
+    "AUDCHF": {
+     "auc": 0.4678,
+     "acf_inside": true,
+     "kurt_real": 2.036103362782624,
+     "kurt_syn": 3.041325845405855
+    },
+    "AUDJPY": {
+     "auc": 0.5715,
+     "acf_inside": true,
+     "kurt_real": 2.183418770944156,
+     "kurt_syn": 1.8715712796798556
+    },
+    "AUDNZD": {
+     "auc": 0.3955,
+     "acf_inside": true,
+     "kurt_real": 2.6929436968458313,
+     "kurt_syn": 2.35972542939992
+    },
+    "AUDUSD": {
+     "auc": 0.5277,
+     "acf_inside": true,
+     "kurt_real": 1.5592912488408492,
+     "kurt_syn": 2.376546533927738
+    },
+    "CADCHF": {
+     "auc": 0.5114,
+     "acf_inside": true,
+     "kurt_real": 1.7868324454623217,
+     "kurt_syn": 1.7142854890148564
+    },
+    "CADJPY": {
+     "auc": 0.4749,
+     "acf_inside": true,
+     "kurt_real": 3.166469208794365,
+     "kurt_syn": 1.8882255098852436
+    },
+    "CHFJPY": {
+     "auc": 0.4618,
+     "acf_inside": true,
+     "kurt_real": 2.269116079285004,
+     "kurt_syn": 1.409677269624133
+    },
+    "DE30": {
+     "auc": 0.4903,
+     "acf_inside": true,
+     "kurt_real": 2.331704953359856,
+     "kurt_syn": 3.7054269992146533
+    },
+    "EURAUD": {
+     "auc": 0.5872,
+     "acf_inside": true,
+     "kurt_real": 1.7156754037664141,
+     "kurt_syn": 2.6710985769252513
+    },
+    "EURCAD": {
+     "auc": 0.4461,
+     "acf_inside": true,
+     "kurt_real": 0.9301222477888254,
+     "kurt_syn": 1.89146916817346
+    },
+    "EURCHF": {
+     "auc": 0.457,
+     "acf_inside": true,
+     "kurt_real": 1.9696973394877784,
+     "kurt_syn": 1.5153693089003717
+    },
+    "EURGBP": {
+     "auc": 0.4154,
+     "acf_inside": true,
+     "kurt_real": 1.49933368232161,
+     "kurt_syn": 1.570816994099638
+    },
+    "EURJPY": {
+     "auc": 0.4605,
+     "acf_inside": true,
+     "kurt_real": 4.248679109168709,
+     "kurt_syn": 2.4203458432775866
+    },
+    "EURNZD": {
+     "auc": 0.4749,
+     "acf_inside": true,
+     "kurt_real": 1.299085814500466,
+     "kurt_syn": 1.484631296135766
+    },
+    "EURUSD": {
+     "auc": 0.4864,
+     "acf_inside": true,
+     "kurt_real": 1.1260361668682508,
+     "kurt_syn": 2.686505907642638
+    },
+    "GBPAUD": {
+     "auc": 0.5229,
+     "acf_inside": true,
+     "kurt_real": 1.6037484517401532,
+     "kurt_syn": 2.4608036304093464
+    },
+    "GBPCAD": {
+     "auc": 0.3714,
+     "acf_inside": true,
+     "kurt_real": 1.4209133387102524,
+     "kurt_syn": 1.1847300429870202
+    },
+    "GBPCHF": {
+     "auc": 0.4666,
+     "acf_inside": true,
+     "kurt_real": 1.5999504334892292,
+     "kurt_syn": 1.5925462542661775
+    },
+    "GBPJPY": {
+     "auc": 0.4224,
+     "acf_inside": true,
+     "kurt_real": 2.232823854175491,
+     "kurt_syn": 1.5405491020720659
+    },
+    "GBPNZD": {
+     "auc": 0.4832,
+     "acf_inside": true,
+     "kurt_real": 1.1255702054149594,
+     "kurt_syn": 1.3494694430869618
+    },
+    "GBPUSD": {
+     "auc": 0.4301,
+     "acf_inside": true,
+     "kurt_real": 1.3981114761669948,
+     "kurt_syn": 1.0745989610238436
+    },
+    "GOLD": {
+     "auc": 0.497,
+     "acf_inside": true,
+     "kurt_real": 2.207808860887882,
+     "kurt_syn": 1.760167980495523
+    },
+    "NQ": {
+     "auc": 0.5683,
+     "acf_inside": true,
+     "kurt_real": 2.8365388901844524,
+     "kurt_syn": 3.5364051810943833
+    },
+    "NZDCAD": {
+     "auc": 0.4285,
+     "acf_inside": true,
+     "kurt_real": 1.0006251534585662,
+     "kurt_syn": 1.2700333560512105
+    },
+    "NZDJPY": {
+     "auc": 0.5034,
+     "acf_inside": true,
+     "kurt_real": 1.86507743840445,
+     "kurt_syn": 1.1636799865333396
+    },
+    "NZDUSD": {
+     "auc": 0.4454,
+     "acf_inside": true,
+     "kurt_real": 0.8490665865923352,
+     "kurt_syn": 1.1846883864700413
+    },
+    "SPX500": {
+     "auc": 0.6317,
+     "acf_inside": true,
+     "kurt_real": 4.5096073405401045,
+     "kurt_syn": 6.8245810885996665
+    },
+    "UK100": {
+     "auc": 0.5808,
+     "acf_inside": true,
+     "kurt_real": 2.5727824674061974,
+     "kurt_syn": 3.1086968042515792
+    },
+    "US2000": {
+     "auc": 0.5206,
+     "acf_inside": true,
+     "kurt_real": 1.8173090823438312,
+     "kurt_syn": 2.8513551296247455
+    },
+    "US30": {
+     "auc": 0.6797,
+     "acf_inside": true,
+     "kurt_real": 3.161051999510268,
+     "kurt_syn": 5.657438798145906
+    },
+    "USDCAD": {
+     "auc": 0.5274,
+     "acf_inside": true,
+     "kurt_real": 0.9076589149638594,
+     "kurt_syn": 1.3220614586734314
+    },
+    "USDCHF": {
+     "auc": 0.4938,
+     "acf_inside": true,
+     "kurt_real": 1.8690823142400852,
+     "kurt_syn": 2.5682951664661067
+    },
+    "USDJPY": {
+     "auc": 0.4874,
+     "acf_inside": true,
+     "kurt_real": 6.978205959087685,
+     "kurt_syn": 2.9879605179752744
+    }
+   },
+   "auc_share": 0.9411764705882353,
+   "acf_share": 1.0,
+   "pass": true,
+   "distinct_share": 0.6239164696611506,
+   "seam_vol_jump": 0.3197719857885142
+  },
+  "V20": {
+   "insts": {
+    "AUDCAD": {
+     "auc": 0.4333,
+     "acf_inside": true,
+     "kurt_real": 2.0145830301235295,
+     "kurt_syn": 0.6239993340334631
+    },
+    "AUDCHF": {
+     "auc": 0.4454,
+     "acf_inside": true,
+     "kurt_real": 2.036103362782624,
+     "kurt_syn": 0.6756654763010972
+    },
+    "AUDJPY": {
+     "auc": 0.4637,
+     "acf_inside": true,
+     "kurt_real": 2.183418770944156,
+     "kurt_syn": 1.6768463220787817
+    },
+    "AUDNZD": {
+     "auc": 0.4736,
+     "acf_inside": true,
+     "kurt_real": 2.6929436968458313,
+     "kurt_syn": 1.5625883045047226
+    },
+    "AUDUSD": {
+     "auc": 0.48,
+     "acf_inside": true,
+     "kurt_real": 1.5592912488408492,
+     "kurt_syn": 0.775008214309516
+    },
+    "CADCHF": {
+     "auc": 0.5149,
+     "acf_inside": true,
+     "kurt_real": 1.7868324454623217,
+     "kurt_syn": 1.5277250301569838
+    },
+    "CADJPY": {
+     "auc": 0.4035,
+     "acf_inside": true,
+     "kurt_real": 3.166469208794365,
+     "kurt_syn": 1.9839503499259568
+    },
+    "CHFJPY": {
+     "auc": 0.4326,
+     "acf_inside": true,
+     "kurt_real": 2.269116079285004,
+     "kurt_syn": 2.6896788436249723
+    },
+    "DE30": {
+     "auc": 0.5126,
+     "acf_inside": true,
+     "kurt_real": 2.331704953359856,
+     "kurt_syn": 2.189959865281457
+    },
+    "EURAUD": {
+     "auc": 0.5568,
+     "acf_inside": true,
+     "kurt_real": 1.7156754037664141,
+     "kurt_syn": 0.5849390658427702
+    },
+    "EURCAD": {
+     "auc": 0.4176,
+     "acf_inside": true,
+     "kurt_real": 0.9301222477888254,
+     "kurt_syn": 0.8872532311763526
+    },
+    "EURCHF": {
+     "auc": 0.4429,
+     "acf_inside": true,
+     "kurt_real": 1.9696973394877784,
+     "kurt_syn": 1.5911204412670648
+    },
+    "EURGBP": {
+     "auc": 0.4838,
+     "acf_inside": true,
+     "kurt_real": 1.49933368232161,
+     "kurt_syn": 1.6640359792112314
+    },
+    "EURJPY": {
+     "auc": 0.512,
+     "acf_inside": true,
+     "kurt_real": 4.248679109168709,
+     "kurt_syn": 1.7666620230446703
+    },
+    "EURNZD": {
+     "auc": 0.5069,
+     "acf_inside": true,
+     "kurt_real": 1.299085814500466,
+     "kurt_syn": 0.8955071965728929
+    },
+    "EURUSD": {
+     "auc": 0.5069,
+     "acf_inside": true,
+     "kurt_real": 1.1260361668682508,
+     "kurt_syn": 0.9942203062041925
+    },
+    "GBPAUD": {
+     "auc": 0.4483,
+     "acf_inside": true,
+     "kurt_real": 1.6037484517401532,
+     "kurt_syn": 1.4880228543786247
+    },
+    "GBPCAD": {
+     "auc": 0.5152,
+     "acf_inside": true,
+     "kurt_real": 1.4209133387102524,
+     "kurt_syn": 3.1113738219662785
+    },
+    "GBPCHF": {
+     "auc": 0.4262,
+     "acf_inside": true,
+     "kurt_real": 1.5999504334892292,
+     "kurt_syn": 1.1974503862530703
+    },
+    "GBPJPY": {
+     "auc": 0.4432,
+     "acf_inside": true,
+     "kurt_real": 2.232823854175491,
+     "kurt_syn": 1.3978879400491495
+    },
+    "GBPNZD": {
+     "auc": 0.5325,
+     "acf_inside": true,
+     "kurt_real": 1.1255702054149594,
+     "kurt_syn": 1.257005253602114
+    },
+    "GBPUSD": {
+     "auc": 0.425,
+     "acf_inside": true,
+     "kurt_real": 1.3981114761669948,
+     "kurt_syn": 2.4625545559249735
+    },
+    "GOLD": {
+     "auc": 0.4474,
+     "acf_inside": true,
+     "kurt_real": 2.207808860887882,
+     "kurt_syn": 1.8936988043927565
+    },
+    "NQ": {
+     "auc": 0.5747,
+     "acf_inside": true,
+     "kurt_real": 2.8365388901844524,
+     "kurt_syn": 3.3481339337698213
+    },
+    "NZDCAD": {
+     "auc": 0.4525,
+     "acf_inside": true,
+     "kurt_real": 1.0006251534585662,
+     "kurt_syn": 0.6726598115350444
+    },
+    "NZDJPY": {
+     "auc": 0.4867,
+     "acf_inside": true,
+     "kurt_real": 1.86507743840445,
+     "kurt_syn": 1.2200773807926097
+    },
+    "NZDUSD": {
+     "auc": 0.4333,
+     "acf_inside": true,
+     "kurt_real": 0.8490665865923352,
+     "kurt_syn": 0.644987993530771
+    },
+    "SPX500": {
+     "auc": 0.5539,
+     "acf_inside": true,
+     "kurt_real": 4.5096073405401045,
+     "kurt_syn": 5.45733138273442
+    },
+    "UK100": {
+     "auc": 0.5268,
+     "acf_inside": true,
+     "kurt_real": 2.5727824674061974,
+     "kurt_syn": 2.1535809119273974
+    },
+    "US2000": {
+     "auc": 0.4272,
+     "acf_inside": true,
+     "kurt_real": 1.8173090823438312,
+     "kurt_syn": 2.000411570237463
+    },
+    "US30": {
+     "auc": 0.5275,
+     "acf_inside": true,
+     "kurt_real": 3.161051999510268,
+     "kurt_syn": 4.380325638934035
+    },
+    "USDCAD": {
+     "auc": 0.5331,
+     "acf_inside": true,
+     "kurt_real": 0.9076589149638594,
+     "kurt_syn": 1.2490737720681233
+    },
+    "USDCHF": {
+     "auc": 0.4938,
+     "acf_inside": true,
+     "kurt_real": 1.8690823142400852,
+     "kurt_syn": 0.8787282555984173
+    },
+    "USDJPY": {
+     "auc": 0.4918,
+     "acf_inside": true,
+     "kurt_real": 6.978205959087685,
+     "kurt_syn": 2.748750629750414
+    }
+   },
+   "auc_share": 1.0,
+   "acf_share": 1.0,
+   "pass": true,
+   "distinct_share": 0.6256895193065406,
+   "seam_vol_jump": 0.03465830592176321
+  }
+ },
+ "control_max_auc_diff_vs_banked": 0.0,
+ "V_unmirrored": {
+  "auc_share": 1.0,
+  "insts": {
+   "AUDCAD": 0.4264,
+   "AUDCHF": 0.5056,
+   "AUDJPY": 0.5088,
+   "AUDNZD": 0.4653,
+   "AUDUSD": 0.4605,
+   "CADCHF": 0.5382,
+   "CADJPY": 0.433,
+   "CHFJPY": 0.5062,
+   "DE30": 0.4273,
+   "EURAUD": 0.4976,
+   "EURCAD": 0.4624,
+   "EURCHF": 0.4816,
+   "EURGBP": 0.5309,
+   "EURJPY": 0.4458,
+   "EURNZD": 0.44,
+   "EURUSD": 0.5584,
+   "GBPAUD": 0.5322,
+   "GBPCAD": 0.4902,
+   "GBPCHF": 0.4138,
+   "GBPJPY": 0.5341,
+   "GBPNZD": 0.4621,
+   "GBPUSD": 0.5034,
+   "GOLD": 0.5338,
+   "NQ": 0.5734,
+   "NZDCAD": 0.4762,
+   "NZDJPY": 0.544,
+   "NZDUSD": 0.4518,
+   "SPX500": 0.5104,
+   "UK100": 0.5986,
+   "US2000": 0.5232,
+   "US30": 0.5027,
+   "USDCAD": 0.5277,
+   "USDCHF": 0.4797,
+   "USDJPY": 0.5184
+  }
+ },
+ "G1": true,
+ "G2": {
+  "clean_fp": 0.042,
+  "leaky_flag": 1.0,
+  "passed": true
+ },
+ "G3": {
+  "V": 0.6294326241134751,
+  "OLD": 0.6317966903073287,
+  "passed": true
+ },
+ "verdict": "VALIDATED"
+}
