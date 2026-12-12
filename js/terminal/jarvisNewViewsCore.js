@@ -29,11 +29,11 @@ export function flipRows(store, inst = null, markets = GAMMA_MARKETS) {
 /** The newest capture date (YYYY-MM-DD) among the rows, or null. */
 export const latestCapture = rows => (rows ?? []).map(r => String(r.savedAt ?? '').slice(0, 10)).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort().pop() ?? null;
 
-/** The headline: "6 of 9 above flip" and one line of words. null with no rows. The short-gamma side keeps the desk's "amplified" wording. */
+/** The headline: "6 of 9 above flip" and one line of words. null with no rows. No "damped"/"amplified": short gamma has meant ordinary movement on equity indices and nothing in FX (gex-range, gamma-real-iv; validation 2026-12-12). */
 export function flipHeadline(f) {
   const rows = f?.rows ?? []; if (!rows.length) return null;
   const above = rows.filter(r => r.above).length, below = rows.length - above;
-  return { hero: `${above} of ${rows.length} above flip`, sub: `${above} with dealers modelled long gamma (moves damped), ${below} short gamma (moves amplified)`, asOf: latestCapture(rows) ? `OI capture ${latestCapture(rows)}` : null };
+  return { hero: `${above} of ${rows.length} above flip`, sub: `${above} with dealers modelled long gamma, ${below} short gamma`, asOf: latestCapture(rows) ? `OI capture ${latestCapture(rows)}` : null };
 }
 
 /** The symmetric half-width of the bar axis, in %: the biggest distance rounded up to a nice step, at least 0.5%. */

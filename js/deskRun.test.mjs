@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS } from './deskRoles.js';
+import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS, roleKeywords, evidenceBlock, evidenceStatus, EVIDENCE_BUDGET } from './deskRoles.js';
 import { SHORTER, runDesk, runSummary, CAPS } from './deskRun.js';
 import { DESK_SKILLS, expandFeeds, buildDeskPack, allInstruments, DESK_CCYS, DESK_UNIVERSE } from './deskPack.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
@@ -51,9 +51,33 @@ await t('selectEvidence: domain filter, validated first then nulls, capped; "val
   assert.deepEqual(selectEvidence(DESK_EVIDENCE, []), []);
 });
 
+await t('selectEvidence by relevance within a budget; reopened entries marked NOT SETTLED (validation 2026-12-12)', async () => {
+  const fs = await import('node:fs');
+  const role = parseRole(fs.readFileSync(new URL('../desk/roles/yields_curve.md', import.meta.url), 'utf8'), 'yields_curve.md');
+  const ev = selectEvidence(DESK_EVIDENCE, role.evidence, { keywords: roleKeywords(role), budget: EVIDENCE_BUDGET });
+  const ids = ev.map(e => e.id);
+  for (const id of ['curve-inversion', 'bull-steepener-fx', 'yield-ladder-nq']) assert.ok(ids.includes(id), `${id} reaches the curve analyst`);
+  assert.ok(evidenceBlock(ev).length <= EVIDENCE_BUDGET, 'held to the budget');
+  assert.ok(ev.length > 30, 'more than the old fixed 30 when they fit');
+  assert.ok(ev.some(e => e.verdict === 'context') && ev.some(e => e.verdict === 'underpowered'), 'context and underpowered entries are no longer crowded out');
+  // a reopened null reads as open, before its verdict
+  const cle = DESK_EVIDENCE.find(e => e.id === 'credit-leads-equities');
+  assert.match(evidenceBlock([cle]), /^- \[credit-leads-equities \| NOT SETTLED, reopened by the code audit: TESTED NULL/);
+  assert.equal(evidenceStatus(DESK_EVIDENCE.find(e => e.id === 'yield-ladder-nq')), '');
+  const { prompt, system, meta } = buildAnalystPrompt({ role, pack, ledger: DESK_EVIDENCE });
+  assert.match(system, /NOT SETTLED \(reopened or unverified by the code audit\) is open either way/);
+  assert.ok(meta.evidence.includes('curve-inversion')); assert.ok(prompt.length > 0);
+});
+
 await t('slice text: gaps named, stale flagged, data cut to budget', () => {
   assert.match(feedBlock({ id: 'fed-path', status: 'empty', error: 'no capture yet' }, 100), /GAP: no capture yet/);
   assert.match(feedBlock({ id: 'x', status: 'stale', asOf: '2026-10-01T00:00:00Z', ageH: 800, data: { a: 1 } }, 100), /STALE/);
+  // a build stamp is labelled as one, never as the data's age (validation 2026-12-12)
+  const built = feedBlock({ id: 'x', status: 'ok', asOf: '2026-12-11T06:35:00.000Z', asOfKind: 'built', ageH: 0.2, data: { a: 1 } }, 100);
+  assert.match(built, /built 2026-12-11T06:35:00.000Z \(data date not stated\), built 0.2h ago/); assert.doesNotMatch(built, /0.2h old/);
+  assert.match(feedBlock({ id: 'x', status: 'ok', asOf: '2026-12-04T21:45:00.000Z', asOfKind: 'data', ageH: 153, data: { a: 1 } }, 100), /data as of 2026-12-04T21:45:00.000Z, 153h old/);
+  assert.match(feedBlock({ id: 'snb/latest', status: 'stale', asOf: '2026-09-24T00:00:00.000Z', asOfKind: 'data', ageH: 1878, staleWhy: 'a decision on 2026-12-10 is not in this document', data: { a: 1 } }, 100), /STALE: a decision on 2026-12-10 is not in this document; say so .*do not call it the latest/);
+  assert.match(feedBlock({ id: 'cvol', status: 'ok', asOf: '2026-12-09T00:00:00.000Z', asOfKind: 'data', ageH: 54, staleParts: ['EVZCLS'], data: { a: 1 } }, 100), /PARTLY STALE \(flagged by the source\): EVZCLS/);
   assert.match(feedBlock({ id: 'x', status: 'ok', data: { rows: Array.from({ length: 8 }, () => ({ s: 'y'.repeat(590) })) } }, 1200), /…\[cut\]$/);
   assert.deepEqual(shareBudget([100, 50_000, 300, 20_000], 30_000), [100, 14_800, 300, 14_800], 'small feeds take what they need, big ones share the rest');
   assert.deepEqual(shareBudget([10, 20], 1000), [10, 20]);

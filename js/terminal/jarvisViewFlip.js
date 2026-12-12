@@ -10,7 +10,7 @@ import { flipRows, flipHeadline, flipScale, latestCapture } from './jarvisNewVie
 
 const S = { f: null, at: 0, busy: null, err: false, scale: 1 };
 const F11 = '11px ui-monospace,monospace', F12 = '12px ui-monospace,monospace', F13 = '600 13px ui-monospace,monospace', F10 = '10px ui-monospace,monospace';
-const KEY = 'centre line = gamma flip · right, cyan ▲ = spot above: dealers modelled long gamma (moves damped) · left, red ▽ = below: short gamma (moves amplified) · length = % of spot · a description, not a forecast';
+const KEY = 'centre line = gamma flip · right, cyan ▲ = spot above: dealers modelled long gamma · left, red ▽ = below: short gamma · length = % of spot · a description, not a forecast';
 const KEY_PH = 'centre = flip · ▲ cyan above (damped) · ▽ red below (amplified) · not a forecast';
 
 export async function loadFlip(api, force = false) {

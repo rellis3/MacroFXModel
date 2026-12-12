@@ -474,8 +474,8 @@ export const HELIX_GUIDES = [
     shows: 'Every market with an option book, one bar each, showing how far spot sits from its gamma flip.',
     read: [
       'The gold centre line is the flip.',
-      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma (moves damped).',
-      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma (moves amplified).',
+      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma.',
+      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma.',
       'Length = distance in percent of spot, one shared scale. The figure on the right adds that distance in units of the market\'s usual day\'s range where the vol forecaster has one.',
       'The OI capture date sits in the corner; markets with no flip near spot are listed.'
     ],

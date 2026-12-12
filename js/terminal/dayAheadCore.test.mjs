@@ -161,7 +161,7 @@ test('dayContext: holiday and half-day tags, the validated pre-release and after
   const ppi = { events: [{ ccy: 'USD', rank: 3, name: 'PPI m/m', family: 'PPI', ms: at('2026-11-10T13:30:00Z') }] };
   assert.equal(dayContext({ day: ppi, now: at('2026-11-10T07:00:00Z') }), null, 'PPI mornings are near normal in the test');
   const b = dayContext({ day: { events: [] }, yday: { events: [{ ...cpi.events[0], actual: '0.3%' }] }, now: at('2026-11-11T07:00:00Z') });
-  assert.deepEqual(b.tags, ['aftercpi']); assert.match(b.text, /session after, on euro-dollar and dollar-Canada, as range, never direction/);
+  assert.deepEqual(b.tags, ['aftercpi']); assert.match(b.text, /did not reliably, so the size of yesterday's surprise is not a guide to today's range/); assert.doesNotMatch(b.text, /shows up in the session after/, 'surprise-size is UNDERPOWERED (2026-11-28): no tested positive');
   assert.deepEqual(dayContext({ day: { events: [] }, now: at('2026-11-16T07:00:00Z') }).tags, ['monday']);
   assert.deepEqual(dayContext({ day: { events: [] }, now: at('2026-12-01T07:00:00Z') }).tags, ['monthstart']);
   assert.equal(dayContext({ day: { events: [] }, now: at('2026-11-18T07:00:00Z') }), null);

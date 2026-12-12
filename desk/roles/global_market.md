@@ -19,5 +19,5 @@ Work through, in order:
 4. What yesterday's snapshot thought, and whether today's data agrees.
 
 Use impact key RISK for risk appetite (+2 = strong risk-on, -2 = strong risk-off), and currency keys where the
-global picture clearly helps or hurts one (risk-off usually lifts JPY, CHF and USD and weighs on AUD, NZD and CAD,
-but say so only if today's data shows it).
+global picture clearly helps or hurts one (the textbook pattern, untested as a rule on this desk: risk-off lifts JPY, CHF and USD and weighs on AUD, NZD and
+CAD; say so only if today's data shows it).
