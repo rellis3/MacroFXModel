@@ -36,8 +36,26 @@ export function marketName(key, { short } = {}) {
   const f = FIXED[key];
   return f ? (short ? f[1] : f[0]) : key;
 }
-/** Words for the voice: "Euro Dollar", "Nasdaq". Always names, whatever the display switch says. */
+// PLAIN ENGLISH for the voice (owner 2026-12-12: the programmes are for friends who are not traders; "Dollar Loonie" and "Euro Kiwi" are trader slang).
+// "the dollar against the Canadian dollar": the first currency is the one that rose or fell, so "jumped" keeps its meaning. A pair of two dollars says "US dollar".
+const PLAIN = { EUR: 'euro', USD: 'dollar', GBP: 'pound', JPY: 'yen', AUD: 'Australian dollar', NZD: 'New Zealand dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc', NOK: 'Norwegian krone', SEK: 'Swedish krona', CNH: 'Chinese yuan', ZAR: 'South African rand' };
+const DOLLARS = new Set(['AUD', 'NZD', 'CAD']);
+/** A lone currency for the voice and for readers: AUD -> "Australian dollar"; USD beside another dollar -> "US dollar". */
+export function plainCurrency(code, other = null) { return code === 'USD' && DOLLARS.has(other) ? 'US dollar' : PLAIN[code] ?? code; }
+/** Words for the voice: "the euro against the dollar", "Nasdaq". Always plain names, whatever the display switch says. */
 export function spokenName(key) {
-  if (isPair(key)) return `${CCY[key.slice(0, 3)]} ${CCY[key.slice(3)]}`;
-  return FIXED[key]?.[2] ?? (CCY[key] ?? key);
+  if (isPair(key)) { const a = key.slice(0, 3), b = key.slice(3); return `the ${plainCurrency(a, b)} against the ${plainCurrency(b, a)}`; }
+  return FIXED[key]?.[2] ?? (PLAIN[key] ? `the ${PLAIN[key]}` : key);
 }
+const WRIT = { AUD: 'Aus dollar', NZD: 'NZ dollar', CAD: 'Can dollar' };      // written, to fit a tile: "NZ dollar / Can dollar"
+/** A market for readers of the published pieces (the Letter, the digest): "Euro / Dollar", "Pound / Australian dollar", "Nasdaq". Never the trader nicknames. */
+export function plainMarket(key) {
+  if (isPair(key)) { const a = key.slice(0, 3), b = key.slice(3), w = c => WRIT[c] ?? plainCurrency(c), A = a === 'USD' && DOLLARS.has(b) ? 'US dollar' : w(a), B = b === 'USD' && DOLLARS.has(a) ? 'US dollar' : w(b); return `${A[0].toUpperCase()}${A.slice(1)} / ${B[0].toUpperCase()}${B.slice(1)}`; }
+  return FIXED[key]?.[0] ?? key;
+}
+/** Sentence starts after a plain spoken name ("... percent. the euro against ..."): capitalised, for the captions. */
+export const capStarts = t => (typeof t === 'string' ? t.replace(/(^|[.!?]\s+)the (?=[a-z])/g, '$1The ') : t);
+/** Trader nicknames in a written label or line ("Dollar/Loonie", "Euro / Kiwi", "Dollar Loonie") as plain names, for the published pieces (the programme's own cards keep theirs). */
+const NICK = Object.fromEntries(Object.entries(CCY).map(([c, n]) => [n, c]));
+const NICK_RX = new RegExp(`\\b(${Object.values(CCY).join('|')})( ?/ ?| )(${Object.values(CCY).join('|')})\\b`, 'g');
+export const plainNicknames = t => (typeof t === 'string' ? t.replace(NICK_RX, (m, a, sep, b) => { const k = NICK[a] + NICK[b]; return isPair(k) ? (sep.trim() === '/' ? plainMarket(k) : spokenName(k).replace(/^the /, '')) : m; }) : t);

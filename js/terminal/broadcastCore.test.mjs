@@ -75,7 +75,7 @@ test('the lead on a thin morning: fewer items, a quiet card, or nothing at all, 
 test('lead lines read like an anchor: a rotating opener, then "First, ..." "Second, ..." "And third, ...", and two movers never share a phrasing', () => {
   const inpC = { ...inp, chainLead: true }, l = leadLines(pickLead(inpC));
   assert.equal(l[0], 'Three stories lead this morning. First, in the chain, two of seven textbook links are broken, led by real yields to dollar.', 'no "That is where the story is." cliché');
-  assert.match(l[1], /^Second, gold has rallied 2\.1 percent, 2\.4 times its usual move\.$/); assert.equal(l[2], 'And third, Dollar Yen has climbed 0.92 percent: about twice a normal day.', 'the exact multiple once in the lead, the next size in words');
+  assert.match(l[1], /^Second, gold has rallied 2\.1 percent, 2\.4 times its usual move\.$/); assert.equal(l[2], 'And third, the dollar against the yen has climbed 0.92 percent: about twice a normal day.', 'the exact multiple once in the lead, the next size in words');
   const two = leadLines(pickLead(inpC).slice(0, 2), 'today'); assert.match(two[0], /^Two stories lead today\. First,/); assert.match(two[1], /^And second, /);
   assert.match(leadLines([{ say: 'gold is up.' }])[0], /^One story leads this morning\. Gold is up\.$/);
   assert.match(leadLines(pickLead(inpC), 'this morning', 1)[0], /^Here is what matters this morning\. First,/); assert.match(leadLines(pickLead(inpC), 'this morning', 2)[0], /^Three things to know this morning\. First,/);
@@ -108,8 +108,8 @@ test('trimWords: whole sentences; QUICK drops a picture-naming opener and always
 });
 
 test('the built-in scenes: candles, chain and the calendar, each failing soft without data', () => {
-  const c = BUILTIN.candles(inp); assert.equal(c.view, 'candles'); assert.equal(c.text, 'The biggest move on the board: gold has climbed 2.1 percent, 2.4 times its usual size. Behind that, Dollar Yen has rallied 0.92 percent. By contrast, W T I crude has slid 2.6 percent.'); assert.equal(c.figure.value, '2.4×');
-  assert.match(BUILTIN.candles({ ...inp, leadKeys: ['GOLD', 'USDJPY'] }).text, /^Beyond the lead, W.* has slid 2\.6 percent, and Euro Dollar has dropped 0\.42 percent\.$/, 'the lead movers are not said twice');
+  const c = BUILTIN.candles(inp); assert.equal(c.view, 'candles'); assert.equal(c.text, 'The biggest move on the board: gold has climbed 2.1 percent, 2.4 times its usual size. Behind that, the dollar against the yen has rallied 0.92 percent. By contrast, W T I crude has slid 2.6 percent.'); assert.equal(c.figure.value, '2.4×');
+  assert.match(BUILTIN.candles({ ...inp, leadKeys: ['GOLD', 'USDJPY'] }).text, /^Beyond the lead, W.* has slid 2\.6 percent, and the euro against the dollar has dropped 0\.42 percent\.$/, 'the lead movers are not said twice');
   assert.equal(BUILTIN.candles({}), null); assert.equal(BUILTIN.chain({}), null); assert.equal(BUILTIN.ahead({ events: [] }), null);
   const one = candleRows({ GOLD: vol.GOLD }, {}); assert.match(SEGMENTS[0].say({ inp: { board: boardSummary(one) } }), /^Starting with the markets\. Of 1 on the board, 1 is up, 0 down, 0 barely moving\.$/);
   assert.match(BUILTIN.chain(inp).text, /real yields to dollar/); assert.equal(BUILTIN.chain(inp).view, 'skyline');
@@ -279,7 +279,7 @@ test('THE OUTLOOK: today\'s typical ranges (sizes, not direction) join the calen
   const v = { NQ: { oc: -0.3, oh: 0.2, ol: 0.5, hl: 0.7, forecast: { oc_median: 0.6, hl_median: 1.4, hl_75: 1.9 } }, GOLD: { oc: 0.4, oh: 0.6, ol: 0.1, hl: 0.7, forecast: { oc_median: 0.5, hl_median: 1.2, hl_75: 1.6 } },
     EURUSD: { oc: 0.05, oh: 0.1, ol: 0.1, hl: 0.2, forecast: { oc_median: 0.28, hl_median: 0.59, hl_75: 0.73 } } };
   const rows = candleRows(v, {}), r = BUILTIN.ranges({ rows });
-  assert.equal(r.text, "The vol model's typical range for today, high to low: Nasdaq about 1.4 percent, gold about 1.2 percent and Euro Dollar about 0.59 percent. Gold has already used 58 percent of it. Half of all days run bigger than the typical range; one day in four runs past 1.9 percent on Nasdaq. Those are sizes, not direction.");
+  assert.equal(r.text, "The vol model's typical range for today, high to low: Nasdaq about 1.4 percent, gold about 1.2 percent and the euro against the dollar about 0.59 percent. Gold has already used 58 percent of it. Half of all days run bigger than the typical range; one day in four runs past 1.9 percent on Nasdaq. Those are sizes, not direction.");
   // Helix review 0.3: the median is not the one-in-four line; without a p75 only the half-the-days fact is said
   assert.match(BUILTIN.ranges({ rows: rows.map(x => ({ ...x, range75: null })) }).text, /Half of all days run bigger than the typical range\. Those are sizes/);
   assert.deepEqual(r.figure, { value: '1.4%', label: `${r.figure.label}` }); assert.equal(r.view, 'vol');

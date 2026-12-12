@@ -152,6 +152,7 @@ import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
+import { mountMultiverse as _mountMultiverse } from './js/multiverseRoutes.js';   // the Multiverse live cloud (GET /api/multiverse/cloud, /score, /status; service multiverse; plans/MULTIVERSE_ENGINE.md)
 import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
 import { headlineExpiries as _fxHeadline, expiriesScript as _fxScript, expiriesDeskText as _fxDesk, dayOf as _fxDayOf, instOf as _fxInstOf, PAIR_SAY as _FX_PAIRS } from './js/fxExpiries.js';   // FX option expiries (GET /api/fx-expiries)
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
@@ -8103,27 +8104,52 @@ svcInterval('researchPod', async () => {
 // The desk's names map to OANDA through the vol-forecast list. Cached per instrument, timeframe and span (1 min for 5m up to 10 min for 1h and 4h);
 // concurrent identical requests share one OANDA call.
 const _dbCache = new Map(), _dbInflight = new Map();
+// The desk-bars answer for one instrument, timeframe and span (shared cache and in-flight join): the route below and the
+// Multiverse cloud (js/multiverseRoutes.js, 15-minute bars over 20 days) read through it, so one OANDA call serves both.
+async function _deskBarsData(inst, tfReq, daysReq) {
+  const sym = _dsOanda[inst];
+  if (!sym) { const e = new Error(`unknown instrument ${inst}`); e.status = 400; throw e; }
+  const tf = _dbTfOf(tfReq), days = _dbClampDays(tf, daysReq), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
+  if (hit && Date.now() - hit.at < tf.ttlMs) return hit.data;
+  let job = _dbInflight.get(key);
+  if (!job) {
+    job = (async () => {
+      const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
+      const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
+      return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
+    })().finally(() => _dbInflight.delete(key));
+    _dbInflight.set(key, job);
+  }
+  const data = await job;
+  if (_dbCache.size > 300) _dbCache.clear();
+  _dbCache.set(key, { at: Date.now(), data });
+  return data;
+}
 app.get('/api/desk-bars', async (req, res) => {
   try {
-    const inst = String(req.query.inst ?? '').toUpperCase(), sym = _dsOanda[inst];
-    if (!sym) return res.status(400).json({ ok: false, error: `unknown instrument ${inst}` });
-    const tf = _dbTfOf(req.query.tf), days = _dbClampDays(tf, req.query.days), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
-    if (hit && Date.now() - hit.at < tf.ttlMs) return res.json(hit.data);
-    let job = _dbInflight.get(key);
-    if (!job) {
-      job = (async () => {
-        const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
-        const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
-        return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
-      })().finally(() => _dbInflight.delete(key));
-      _dbInflight.set(key, job);
-    }
-    const data = await job;
-    if (_dbCache.size > 300) _dbCache.clear();
-    _dbCache.set(key, { at: Date.now(), data });
-    res.json(data);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    res.json(await _deskBarsData(String(req.query.inst ?? '').toUpperCase(), req.query.tf, req.query.days));
+  } catch (e) { res.status(e.status ?? 500).json({ ok: false, error: e.message }); }
 });
+// ── The Multiverse live cloud (js/multiverseRoutes.js, js/core/multiverse.js; plans/MULTIVERSE_ENGINE.md) ──
+// GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload, else built here from OANDA M15).
+// Until the laptop uploads M1 libraries, the server builds its own from OANDA 15-minute history since 2021 (about 35 requests
+// a market, one market per 5-minute tick, refreshed weekly); bars are only held while one library is built.
+async function _mvHistory(inst) {
+  const sym = _dsOanda[inst]; if (!sym) throw new Error(`unknown instrument ${inst}`);
+  const out = []; let from = new Date('2021-01-01T00:00:00Z');
+  for (let i = 0; i < 80; i++) {
+    const cs = await _pxCandles(sym, { granularity: 'M15', price: 'M', from, count: 5000 }, { timeoutMs: 30_000, label: `OANDA ${sym} M15 history` });
+    for (const c of cs) { if (c.complete === false || !c.mid) continue; out.push({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }); }
+    if (cs.length < 5000) break;
+    const next = new Date(Date.parse(cs[cs.length - 1].time) + 1000); if (!(next > from)) break; from = next;
+  }
+  return out;
+}
+const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
+  getBars: async inst => (await _deskBarsData(inst, '15m', 20)).bars,
+  getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
+svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);
 // ── Phase 16: the claims checker (js/claimsCheck.js, desk/roles/claims_checker.md, plan §9v) ──
 // After each full run with a newsletter: the numbers pass (no model) and one model pass over what will be shared.
 // Saved apart from the run (desk_run_claims_<date>), so the scored book is never touched.
@@ -9567,9 +9593,12 @@ async function _deskAskRun(q0, who0, opts = {}) {
       memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : A.MAX_STEPS, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
     if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
     if (seenNext) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
-    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at: Date.now(), q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    const at = Date.now();
+    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, steps: out.steps.map(A.stepLabel) });
+    if (_askLast.size > 40) _askLast.delete(_askLast.keys().next().value);
     const steps = [...(fast ? ['since_last (fast path)'] : []), ...out.steps.map(A.stepLabel)];
-    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length } };
+    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null } };
   } finally { _askBusy = false; }
 }
 app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
@@ -9577,6 +9606,22 @@ app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (re
   catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
 });
 // POST /api/desk-ask/forget: clear Ask's conversation memory (the next question starts clean). Owner only.
+// POST /api/desk-ask/feedback { at, vote: 'up'|'down', note }: the owner's thumbs on one answer (owner 2026-12-12: answers "like an expert ... in a
+// way I can understand"). Kept with the question, the answer, its kind and the number check in KV desk_ask_feedback_v1 (newest 300), so the
+// answer style (js/deskAskStyle.js) can be tuned from what actually landed. Owner only; never calls a model.
+const _ASK_FB_KV = 'desk_ask_feedback_v1', _askLast = new Map();   // at -> the answer, for the next few minutes' feedback
+app.post('/api/desk-ask/feedback', _ownerOnly, express.json({ limit: '8kb' }), async (req, res) => {
+  try {
+    const at = Number(req.body?.at), vote = req.body?.vote === 'up' ? 'up' : req.body?.vote === 'down' ? 'down' : null;
+    if (!vote) return res.status(400).json({ ok: false, error: 'vote is up or down' });
+    const turn = _askLast.get(at) ?? ((await _askKvJson(_ASK_MEM_KV)) ?? []).find(t => t.at === at) ?? null;
+    if (!turn) return res.status(404).json({ ok: false, error: 'that answer is no longer held' });
+    const list = (await _askKvJson(_ASK_FB_KV)) ?? [];
+    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, steps: turn.steps ?? null };
+    await kv.put(_ASK_FB_KV, JSON.stringify([...list.filter(x => x.at !== at), row].slice(-300)));
+    res.json({ ok: true, n: Math.min(300, list.length + 1) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/desk-ask/forget', _ownerOnly, async (_req, res) => {
   try { await kv.put(_ASK_MEM_KV, '[]'); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -23227,6 +23272,15 @@ app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+// ── dataset: the laptop's jobs (js/core/laptopJobs.js over KV laptop_jobs_v1, posted every 15 min by scripts/laptop_jobs/report_jobs.py, 2026-12-12) ──
+// Did each scheduled feed on the laptop run, finish with exit 0, on time, with its own verdict OK; is the laptop still reporting. Read only.
+async function _coreLaptopJobsStore() {
+  const LJ = await import('./js/core/laptopJobs.js');
+  let report = null; try { const raw = await kv.get(LJ.KV_KEY); const j = raw ? JSON.parse(raw) : null; report = j?.data ?? j; } catch { report = null; }
+  let writeTimes = {}; try { writeTimes = await kv.writeTimes(); } catch { writeTimes = {}; }
+  return LJ.coreStore(report, { writeTimes, now: Date.now(), uptimeMin: process.uptime() / 60 });
+}
+app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -23267,7 +23321,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
@@ -37599,8 +37653,10 @@ _mountGhostWalk(app, {
 });
 // Jarvis (owner-only intelligence layer, js/terminal/jarvisView.js): its server pieces live in js/jarvis/<name>.js, each exporting mount(app, deps). A missing file is skipped and a file that throws
 // is logged and skipped, so Jarvis can never stop the server from booting. deps carries only what they need; every route they add is owner-only and read-only unless it says otherwise.
+let _helixRoutesApi = null;      // set when the Helix data routes mount (below); the written weekly reads their week block
 {
   const deps = {
+    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
@@ -37624,7 +37680,7 @@ _mountGhostWalk(app, {
 // Helix data routes (js/helixRoutes.js): /api/g10-rates, /api/funding-board, /api/vol-terrain, /api/helix/{bundle,record,roll-health,stress}. R2 reads and the owner's own routes only;
 // the one write is the owner-only daily record (helix/days/<date>.json). Every cache is a single slot with one build in flight.
 try {
-  mountHelixRoutes(app, {
+  _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history

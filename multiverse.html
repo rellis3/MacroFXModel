@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Probability River</title>
+<style>
+  :root { --bg:#0b0f16; --card:#121821; --border:#273041; --text:#e6edf3; --text2:#c9d1d9; --text3:#8b949e;
+          --acc:#58a6ff; --gold:#d29922; --pos:#3fb950; --neg:#e5534b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 70% -10%, #13233d 0%, var(--bg) 60%); color:var(--text); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh; }
+  .wrap { max-width:1400px; margin:0 auto; padding:18px 16px 48px; display:grid; gap:14px; }
+  h1 { font-size:20px; margin:0; letter-spacing:.02em; } h2 { font-size:12px; margin:0 0 8px; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  .sub { color:var(--text3); max-width:120ch; margin:4px 0 0; }
+  .card { background:color-mix(in srgb, var(--card) 88%, transparent); border:1px solid var(--border); border-radius:8px; padding:14px; min-width:0; }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  select, input[type=text] { background:#1b2230; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:5px 8px; font:inherit; }
+  button { background:#1b2230; color:var(--text2); border:1px solid var(--border); border-radius:5px; padding:5px 10px; font:inherit; cursor:pointer; }
+  button[aria-pressed=true] { background:#1f3a5f; color:#cfe3ff; border-color:#3d6aa8; }
+  label { color:var(--text2); }
+  #stage { position:relative; width:100%; height:min(62vh, 640px); }
+  #river { width:100%; height:100%; display:block; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; }
+  .fact { border:1px solid var(--border); border-radius:6px; padding:8px 10px; }
+  .fact b { display:block; font-size:16px; font-variant-numeric:tabular-nums; } .fact span { color:var(--text3); font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:4px 8px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; } th:first-child, td:first-child { text-align:left; }
+  th { color:var(--text3); font-weight:500; font-size:12px; }
+  .muted { color:var(--text3); } .note { color:var(--text3); font-size:12px; max-width:130ch; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:600; background:#2d2a1f; color:#d8c27a; }
+  .badge.dev { background:#3a1f1f; color:#f0a5a0; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Probability River <span class="badge" id="badge">being scored</span></h1>
+    <p class="sub">The rest of today's London session for one market, drawn from every past session that looked like today at this time: the same volatility, the same kind of calendar day, the same weekday, the same range used so far. Each thread is one of those days, laid from now to 22:00 at today's volatility. Every day also enters mirrored, so the river is symmetric: it shows how far a market can still travel, <b>never which way</b>.</p>
+  </header>
+
+  <section class="card">
+    <div class="controls">
+      <label for="inst">Market</label><select id="inst"></select>
+      <label for="levels">Levels</label><input id="levels" type="text" placeholder="e.g. 1.0850, 1.0900" size="22" spellcheck="false">
+      <span class="muted">|</span>
+      <button type="button" data-mode="live" aria-pressed="true">Live</button>
+      <button type="button" data-mode="28" aria-pressed="false" title="The river as it stood at 07:00 London, with the real day drawn through it">Replay from 07:00</button>
+      <button type="button" data-mode="48" aria-pressed="false">from 12:00</button>
+      <button type="button" id="play" title="Grow the river out of now">Animate</button>
+      <span class="muted" id="status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card"><div id="stage"><canvas id="river" aria-label="Probability river chart"></canvas></div><p class="note" id="words"></p></section>
+
+  <section class="card">
+    <h2>Today in numbers</h2>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="card">
+    <h2>The forward record (prereg Q5)</h2>
+    <p class="note">At 07:00, 12:00 and 15:00 London the server stores each market's river, and the clock's (every past session weighted the same), before the outcome is known; after 22:00 both are scored on what happened (CRPS of the 22:00 close and of the remaining range; lower is better). Skill = how much smaller the river's error is than the clock's. 90% cover should sit near 90%. The verdict comes after 60 sessions (<a href="forge/MULTIVERSE_ENGINE_PREREG.md">pre-registration</a>, <a href="plans/MULTIVERSE_ENGINE.md">design</a>).</p>
+    <div id="record" class="muted">Loading…</div>
+  </section>
+</div>
+
+<script type="module">
+import { drawRiver, riverWords, fmtPrice, closePercentile } from './js/terminal/riverDraw.js';
+const $ = id => document.getElementById(id);
+const FALLBACK = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500', 'DE30'];
+const q = new URLSearchParams(location.search);
+let mode = q.get('mode') ?? 'live', data = null, full = null, anim = null, timer = null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const colours = () => ({ tx: css('--text'), tx2: css('--text3'), acc: css('--acc'), gold: css('--gold'), up: css('--pos'), dn: css('--neg') });
+const getJson = async u => { try { const r = await fetch(u, { credentials: 'same-origin' }); return await r.json(); } catch (e) { return { ok: false, error: 'The server did not answer.' }; } };
+
+async function init() {
+  const st = await getJson('/api/multiverse/status');
+  const insts = Object.keys(st?.libraries ?? {}).sort();
+  const list = insts.length ? insts : FALLBACK;
+  $('inst').innerHTML = list.map(k => `<option>${k}</option>`).join('');
+  $('inst').value = q.get('inst') && list.includes(q.get('inst').toUpperCase()) ? q.get('inst').toUpperCase() : list.includes('EURUSD') ? 'EURUSD' : list[0];
+  $('levels').value = q.get('levels') ?? '';
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  if (!insts.length) $('status').textContent = 'No library on the server yet (the laptop builds and uploads it).';
+  await load(); record();
+}
+
+async function load() {
+  const inst = $('inst').value, lv = $('levels').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(x => Number.isFinite(x) && x > 0).join(',');
+  const at = mode === 'live' ? '' : `&at=${mode}`;
+  $('status').textContent = 'Reading…';
+  data = await getJson(`/api/multiverse/cloud?inst=${inst}${at}&levels=${lv}&paths=200`);
+  full = mode === 'live' ? null : await getJson(`/api/multiverse/cloud?inst=${inst}&paths=0`);
+  $('status').textContent = data.ok ? `as of ${new Date(data.asOf).toLocaleTimeString('en-GB', { timeZone: 'Europe/London' })} London` : '';
+  $('badge').textContent = data.library?.dev ? 'DEV LIBRARY · not for use' : 'being scored, not yet calibrated';
+  $('badge').className = data.library?.dev ? 'badge dev' : 'badge';
+  $('words').textContent = data.ok ? `${riverWords(data, mode === 'live' ? null : (mode === '28' ? '07:00' : '12:00'))} Touch shares are the share of these sessions that reached a level; they are being scored and are not yet shown to be calibrated.` : (data.error ?? '');
+  facts();
+  play(mode === 'live' ? 0.9 : 3.5);
+  clearInterval(timer); if (mode === 'live') timer = setInterval(load, 60_000);
+}
+
+function facts() {
+  const d = data; if (!d?.ok) { $('facts').innerHTML = ''; return; }
+  const p = v => fmtPrice(v, d.price), pct = full?.ok && full.closed ? closePercentile(d.close, full.past.C.at(-1)) : null;
+  const rows = [
+    [mode === 'live' ? 'Price now' : `Price at ${mode === '28' ? '07:00' : '12:00'}`, p(d.price), `${d.k} of 88 quarter-hours done`],
+    ['90% of 22:00 closes', `${p(d.close[0])} – ${p(d.close[4])}`, '5th to 95th percentile'],
+    ['Middle half', `${p(d.close[1])} – ${p(d.close[3])}`, '25th to 75th'],
+    ['Range still to come', `${p(d.range[1])} – ${p(d.range[3])}`, 'middle half of the remaining high-low, in price'],
+    ['Sessions used', `${d.library.used}`, `effective ${Math.round(d.ess)} after weighting`],
+    ['Today\'s tag', d.tag === 'us_t1' ? 'US tier-1 day' : d.tag === 'high' ? 'High-impact day' : 'No major release', `vol momentum ${d.volmom.toFixed(2)}`],
+    ...(pct != null ? [['Where it finished', `${Math.round(pct)}th percentile`, `of the ${mode === '28' ? '07:00' : '12:00'} river`]] : []),
+    ...(d.touch ?? []).map(t => [`Reach ${p(t.level)}`, `${Math.round(t.p * 100)}%`, 'share of sessions that got there (being scored)']),
+  ];
+  $('facts').innerHTML = rows.map(([a, b, c]) => `<div class="fact"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
+}
+
+function paint(reveal, rp) {
+  const cv = $('river'), dpr = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  drawRiver(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: colours(), reveal, font: r.width < 700 ? 10 : 12, compact: r.width < 700, replay: rp });
+}
+function play(sec) {
+  cancelAnimationFrame(anim); const t0 = performance.now();
+  const step = now => { const p = Math.min(1, (now - t0) / 1000 / sec); const rp = full?.ok ? { d: full, p: mode === 'live' ? 1 : p } : null; paint(mode === 'live' ? p : 1, rp); if (p < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+
+async function record() {
+  const s = await getJson('/api/multiverse/score');
+  if (!s?.days?.length) { $('record').textContent = s?.error ?? 'No scored sessions yet.'; return; }
+  const f = v => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%` : '–');
+  $('record').innerHTML = `<table><thead><tr><th>Session</th><th>Checkpoints</th><th>Skill, remaining range</th><th>Skill, 22:00 close</th><th>90% cover</th></tr></thead><tbody>${s.days.slice(-30).reverse().map(d => `<tr><td>${d.date}</td><td>${d.n}</td><td>${f(d.skillRange)}</td><td>${f(d.skillClose)}</td><td>${Number.isFinite(d.cover90) ? Math.round(d.cover90 * 100) + '%' : '–'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+$('inst').onchange = load; $('levels').onchange = load;
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { mode = b.dataset.mode; for (const x of document.querySelectorAll('[data-mode]')) x.setAttribute('aria-pressed', String(x === b)); load(); };
+$('play').onclick = () => play(mode === 'live' ? 2.5 : 4);
+addEventListener('resize', () => paint(1, full?.ok ? { d: full, p: 1 } : null));
+init();
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ import { shortLabel } from './chainBoard.js';
 import { glDisposeAll, glInstance, glBudget } from './jarvisGL.js';
 import { makePushToTalk } from './pushToTalk.js';
 import { lookingCue } from '../deskAskAgent.js';
+import { answerHtml } from '../deskAskStyle.js';
 import { resolveTarget, parseHelixArgs, parseHelixHash, helixHash, collapseStyles, nextStyle, groupOf, STYLE_GROUPS, mergeInbox, sinceSummary, agoText, todayLines, frameBudget, KEYS, sectionForKey, instFor, cyTokenFor, monoFont, mapFont, allItems } from './helixNav.js';
 import { gateTabAlerts, inQuiet, QUIET } from '../jarvis/jarvisLogic.js';
 import { THEMES } from './themes.js';
@@ -440,7 +441,14 @@ export async function openJarvis(win = window, opts = {}) {
         const r = await jf('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text, mode: st.voice ? 'voice' : 'screen' }), timeoutMs: 120_000 }).catch(e => ({ ok: false, error: e.message }));
         stt.textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${String(r.name ?? r.who).toUpperCase()} · ` : ''}${r.fast ? 'quick catch-up · ' : ''}${r.remembered ? `remembers ${r.remembered} earlier · ` : ''}${r.model ?? ''}` : '';
         const looked = r.steps?.length ? `<p class="jv-sub">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
-        ans.innerHTML = r.ok ? `<div class="jv-ans">${esc(r.answer)}</div>${(r.sources ?? []).map(x => `<span class="jv-src">${esc(x)}</span>`).join('')}${looked}` : `<p class="jv-dn">${esc(r.error ?? 'No answer')}</p>${looked}`;
+        const fb = r.ok && r.at ? `<div class="jv-row"><span class="jv-sub">Did that land?</span><button type="button" data-fb="up" title="A good answer">👍</button><button type="button" data-fb="down" title="Not good enough: say why below">👎</button><input id="${ID}-fbn" placeholder="what was wrong or missing (optional)" style="flex:1;min-width:140px"><span id="${ID}-fbs" class="jv-sub"></span></div>` : '';
+        const chk = r.check?.still?.length ? `<p class="jv-sub">Number check: ${r.check.still.map(esc).join(', ')} not found in what Helix looked up; treat as approximate.</p>` : '';
+        ans.innerHTML = r.ok ? `<div class="jv-ans">${answerHtml(r.answer, esc)}</div>${(r.sources ?? []).map(x => `<span class="jv-src">${esc(x)}</span>`).join('')}${chk}${looked}${fb}` : `<p class="jv-dn">${esc(r.error ?? 'No answer')}</p>${looked}`;
+        ans.querySelectorAll('button[data-fb]').forEach(b => { b.onclick = async () => {
+          const note = ans.querySelector(`#${ID}-fbn`)?.value ?? '', s2 = ans.querySelector(`#${ID}-fbs`);
+          const x = await jf('/api/desk-ask/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at: r.at, vote: b.dataset.fb, note }) }).catch(e => ({ ok: false, error: e.message }));
+          if (s2) s2.textContent = x.ok ? 'Thanks: saved.' : `Not saved: ${x.error ?? 'error'}`;
+        }; });
         if (r.ok) { const line = r.spoken || r.answer; win.__jarvisKvoiceFor = r.voice ? { text: line, voice: r.voice } : null; blip(990, 0.08, 'triangle'); say(line); }
       };
       p.querySelector(`#${ID}-new`).onclick = async () => { const r = await jf('/api/desk-ask/forget', { method: 'POST' }).catch(() => null); stt.textContent = r?.ok ? 'New conversation: Helix has forgotten the earlier questions.' : 'Could not clear the memory.'; };
