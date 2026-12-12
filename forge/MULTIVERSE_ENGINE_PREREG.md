@@ -1,0 +1,112 @@
+# multiverse-engine — Is a date-resampling market generator realistic enough to measure our studies, and does its conditioned live cloud describe the rest of the day better than a clock?
+
+**Pre-registered 2026-12-12, before any outcome was computed.** Design: `plans/MULTIVERSE_ENGINE.md`.
+
+| | |
+|---|---|
+| ID / ledger ids | `multiverse-engine-realism` (Q1), `multiverse-engine-oracle` (Q2), `multiverse-engine-calibration` (Q3), `multiverse-engine-skill` (Q4), `multiverse-engine-forward` (Q5) |
+| Branch | `claude/bold-newton-iyqnot` |
+| Register row | `plans/RESEARCH_REGISTER.md` → `multiverse-engine` |
+| Data | every instrument in `data/m1_bidask/` (34: 28 FX, gold, nq, spx, dow, dax, uk100, us2000), M1 mid, London sessions 2016-10 → **2026-08-21** (lockbox). Library slots 15 min. Q5 only: live OANDA 15-min bars from the first session the library is live on R2 |
+| Seed | `20261212` (every script) |
+| Uncertainty | date-block bootstrap (blocks of 20 sessions, B = 2000) for Q3/Q4; binomial intervals for Q2 rates |
+| Scripts / outputs | `scripts/multiverse-engine/` → `analysis/output/multiverse-engine/` |
+| Harness | own scripts: the questions are about a generator and a distribution forecast, which `runStudy.mjs` does not cover |
+
+## 1. The claim
+
+(a) Resampling whole real London sessions in date blocks across all instruments gives alternate histories that a
+classifier cannot tell from real ones and that keep vol clustering, so harness outputs on them are a fair measure of
+false-positive rate and power. (b) A power oracle built on it catches a harness with lookahead and recovers a known
+injected edge. (c) A live distribution of the rest of the session, made from library days weighted by the state known at
+the time, is calibrated and beats the same engine with equal weights (the clock) on CRPS.
+
+## 2. Why it is not already settled
+
+- `market-stats` (banked CONTEXT) used one vol-clock shuffle per day as a null control; nobody has checked that the shuffle,
+  or any resampler, is realistic across days and markets. Q1 and Q2 are new.
+- Nearest banked entries for Q3/Q4: the remaining-range study ("THE MOVING LINE IS A CLOCK": the 3x3 page model beat the
+  hour-only clock at 12 of 21 checkpoints by 1 to 1.5%, short of its bar) and the indicator follow-up (0 of 22). Those were
+  point forecasts of remaining range from a fitted model; Q4 scores the **whole distribution** (CRPS) of the close and the
+  remaining range, from a nonparametric kernel on state, against an equal-weight version of itself. Different question;
+  the banked result sets the expectation low.
+- Direction is not re-tested (§7): the cloud is mirror-symmetric by construction.
+
+## 3. Definitions, fixed in advance
+
+- **Universe.** Stationary bootstrap of the common date index (mean block 10 sessions); one draw serves every instrument.
+  A date where an instrument has no session is skipped for that instrument only.
+- **Realism features (Q1)**, per instrument, from session log returns r (open to 22:00 close) and 15-min returns:
+  excess kurtosis of r; autocorrelation of |r| at lags 1 to 10; mean |15-min return| by slot (U-shape); the pairwise
+  correlation of r across instruments. Windows for the classifier: non-overlapping 20-session windows; features per window:
+  log mean RV, std of log RV, lag-1 autocorrelation of |r|, kurtosis, mean session range / σ_pt, max drawdown in σ units.
+  Classifier: gradient-boosted trees (sklearn `HistGradientBoostingClassifier`, defaults, `random_state` = seed), 5-fold
+  CV AUC, one synthetic universe the same length as the real history.
+- **Oracle (Q2).** Demo harness: signal = sign of the previous session's r; statistic = mean of signal × r_t / σ_pt over all
+  sessions; p from a date-block bootstrap (blocks of 20, B = 400) two-sided at α = 0.05. Leaky demo: signal = sign of the
+  **same** session's r over its first 88 slots (that is, its own close). Edge injection: δ·σ_pt added to the day's path,
+  linearly across slots, signed by the clean signal. 500 universes at δ = 0, 200 each at δ = 0.05 and 0.10.
+- **Cloud (Q3/Q4).** As in the design note: mirror augmentation; kernels on vol momentum, range used so far, RV so far
+  against σ_pt², calendar tag, weekday, recency. **Point in time:** for a scored day, only library days strictly before
+  it enter. Checkpoints 07:00, 12:00, 15:00 London (slots 28, 48, 60).
+- **Outcomes.** (i) the 22:00 close as log return from the price at the checkpoint, in σ_pt units; (ii) the remaining
+  range: max(high after) − min(low after) relative to the checkpoint price, in σ_pt units.
+- **Scores.** CRPS of the weighted empirical distribution (exact formula for weighted samples) for (i) and (ii);
+  coverage of the central 90% band of (i); PIT values for a histogram.
+- **Control.** The clock: same library, same σ_pt scaling, every weight 1 (point in time as well).
+- **Sample.** Q3/Q4 scored on 2023-01-02 → 2026-08-21 (library from 2016-10). Halves: 2023-01 → 2024-10-31 and
+  2024-11 → 2026-08-21.
+
+## 4. Hypotheses, expectation first
+
+| # | Question | Pre-registered expectation |
+|---|---|---|
+| Q1 | Realism | **Yes** for within-day facts (they are real days). The open risk is block seams: expect AUC 0.50 to 0.58 |
+| | **GATE Q1** | CV AUC < 0.60 on ≥ 80% of instruments **and** the synthetic |r| autocorrelation at lags 1 to 5 inside the real series' 95% date-block bootstrap band on ≥ 80% of instruments. Fail → the generator is not used for verdicts until revised under an amendment |
+| Q2 | Oracle validity | **Yes** |
+| | **GATE Q2** | clean harness false-positive rate in [0.02, 0.09] (500 zero-edge universes); leaky harness false-positive rate > 0.50; at δ = 0.10 the mean estimated effect within ±25% of 0.10 and power reported. All three must hold |
+| Q3 | Calibration of the cloud | **Yes, roughly**: coverage of the 90% band 0.87 to 0.93 pooled; per instrument within 0.85 to 0.95 on ≥ 80% |
+| Q4 | Skill vs clock | **Small or none** (banked remaining-range result): pooled CRPS skill (1 − cloud/clock) +0% to +2% |
+| | **GATE Q4** | pooled CRPS skill on outcome (ii) ≥ +1.0% with its 95% CI above 0, positive on ≥ 2/3 of instruments, positive in both halves. Outcome (i) reported, same bar, as its own cell |
+| | **MIRROR** | not applicable: the cloud has no direction |
+| Q5 | Forward | the first 60 live London sessions: Q3 coverage and Q4 skill sign hold on the stored snapshots |
+
+## 5. Power
+
+No setup outcome has been computed. Q2's rates are binomial: with 500 universes the SE of a 5% rate is 1.0 pp, so the
+[0.02, 0.09] band is about ±3 SE. For Q4 the MDE is computed on the laptop before scoring from a **clock-vs-clock control**
+(two clocks with recency half-lives of 4 and 8 years, whose CRPS difference has no state information), date-block bootstrap:
+the CI half-width of that difference is the MDE proxy. If the MDE exceeds the +1.0% bar, Q4 is UNDERPOWERED by design and
+is run as description only; that check is recorded as amendment A1 before Q4 is scored.
+
+Planned n for Q4: about 930 sessions × 34 instruments × 3 checkpoints; the instruments are correlated (data-rules item 7:
+cross-instrument σ errors correlate about 0.47), so dates are the bootstrap unit.
+
+## 6. Multiplicity
+
+Verdict cells: Q1 (1), Q2 (1), Q3 (1), Q4 outcome (ii) (1), Q4 outcome (i) (1), Q5 (1). Q4's two outcome cells are
+Holm-corrected at α = 0.05 (bars 0.025 and 0.05). Per-instrument and per-checkpoint numbers are descriptions under the
+gates, not separate verdicts. Kernel bandwidths are fixed above and are not tuned; any change is an amendment and demotes
+Q4 to CONTEXT.
+
+## 7. What this does NOT test
+
+- Direction. The cloud is symmetric; nothing here says which way any market goes. Analogue direction is banked null.
+- Whether any trading rule makes money. The oracle measures power and leaks; the stress tool describes drawdowns of rules
+  whose own verdicts stand where they are banked.
+- Costs: the cloud is a description, not a trade.
+- Sessions after 2026-08-21 (lockbox), except Q5's forward record from go-live.
+
+## 8. What each verdict changes
+
+- Q1 + Q2 VALIDATED → the power check becomes a gate in `research-protocol` (a study below 50% power at its claimed
+  effect is parked before it runs), and the 103 UNDERPOWERED register rows get a retro pass (separate prereg).
+  Either fails → the oracle stays a demo; the failure is described and the generator revised under an amendment.
+- Q3 holds → the touch odds and bands can be shown as calibrated on the desk and spoken in Helix. Fails → the river is
+  shown with a "not calibrated" badge and Helix does not speak its numbers.
+- Q4 VALIDATED → the conditioned cloud is the default; NULL or UNDERPOWERED → the clock is the default (cheaper, same
+  picture), and the conditioning stays as a shadow scored by Q5.
+
+## Amendments
+
+## RESULTS
