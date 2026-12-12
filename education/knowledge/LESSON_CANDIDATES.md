@@ -17,7 +17,7 @@ Source: [note](../intake/informational/crown/2026-12-06-crown-macro-letter-origi
 C.OG's point that reserves are the wrong place to look, because the leverage and collateral sit with non-banks. A
 lesson would trace one dollar: MMF → tri-party repo → dealer → hedge fund basis trade, with rehypothecation re-using the
 collateral, and show where it breaks (Sep 2019, Mar 2020). Add GC vs specials properly (today one paragraph in
-`collateral-margin-repo-markets`) and the desk's results (`nbfi-rates-vol`, `tff-basis-*`). Dark pools fit a separate
+`collateral-margin-repo-markets`) and the desk's results (`nbfi-rates-vol`, `tff-basis-*`). Link, don't repeat, `rehypothecation-collateral-chains` (Lehman, MF Global, the re-use multiplier), which already covers that link of the chain. Dark pools fit a separate
 market-structure lesson, not this one.
 Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)
 
