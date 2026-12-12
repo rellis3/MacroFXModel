@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow Banking &amp; the Repo Chain: Where the Leverage Sits — Visual Guide — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="deck">
+  <div class="sl-topbar">
+    <a class="sl-back" href="../hub.html">← Theory Lab</a>
+    <div class="sl-toptitle">Shadow Banking &amp; the Repo Chain — Visual Guide</div>
+    <div class="sl-topcount"><span id="sl-count">1</span> / <span id="sl-total">15</span></div>
+  </div>
+  <div class="sl-fullnote">Prefer the full story of September 2019, a haircut calculator with a faded worked example, and a 6-question self-test?<a href="shadow-banking-repo-chain.html">Read the complete lesson →</a></div>
+  <div class="sl-progress" id="sl-progress"></div>
+
+  <div class="sl-viewport" id="sl-viewport">
+
+    <section class="sl-slide active" data-slide="1">
+      <div class="sl-kicker">Collateral, Funding &amp; Rehypothecation 3 (final) · Collateral, Funding &amp; Rehypothecation</div>
+      <h1 class="sl-h1">Shadow Banking, <em>or Where the Leverage Actually Sits</em></h1>
+      <p class="sl-lede">When funding gets tight, everyone looks at bank reserves. But the borrowers who get forced to sell are usually not banks: they are hedge funds financing Treasuries overnight, money funds that want their cash back, and dealers whose balance sheets are full. Follow one dollar down the repo chain and see where it breaks.</p>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="2">
+
+      <div class="sl-kicker">The whole idea</div>
+
+      <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The repo chain. A money market fund lends cash to a dealer through tri-party repo, and the dealer lends it on to a hedge fund in bilateral or sponsored repo. Treasuries travel the other way as collateral. Bank reserves at the Fed only touch the dealer's bank, so they can look ample while the leverage at the hedge fund end is stretched. When a haircut rises or the cash stops, the forced seller is the hedge fund.">
+      <defs><marker id="tlp-sb-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="tlp-arrow" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
+      <text class="tlp-text" x="20" y="22" font-size="14" font-weight="700">One dollar down the repo chain</text>
+      <rect class="tlp-box blue" x="20" y="56" width="140" height="56" rx="6"/><text class="tlp-text" x="90" y="80" text-anchor="middle" font-size="13" font-weight="700">Money fund</text><text class="tlp-text3" x="90" y="98" text-anchor="middle" font-size="11">cash lender</text>
+      <rect class="tlp-box green" x="230" y="56" width="140" height="56" rx="6"/><text class="tlp-text" x="300" y="80" text-anchor="middle" font-size="13" font-weight="700">Dealer</text><text class="tlp-text3" x="300" y="98" text-anchor="middle" font-size="11">middleman</text>
+      <rect class="tlp-box amber" x="440" y="56" width="140" height="56" rx="6"/><text class="tlp-text" x="510" y="80" text-anchor="middle" font-size="13" font-weight="700">Hedge fund</text><text class="tlp-text3" x="510" y="98" text-anchor="middle" font-size="11">leveraged holder</text>
+      <line class="tlp-line thick blue" x1="162" y1="68" x2="226" y2="68" marker-end="url(#tlp-sb-arr)"/><text class="tlp-blue" x="194" y="52" text-anchor="middle" font-size="11" font-weight="700">cash →</text>
+      <line class="tlp-line thick blue" x1="372" y1="68" x2="436" y2="68" marker-end="url(#tlp-sb-arr)"/><text class="tlp-blue" x="404" y="52" text-anchor="middle" font-size="11" font-weight="700">cash →</text>
+      <line class="tlp-line thick purple" x1="436" y1="102" x2="372" y2="102" marker-end="url(#tlp-sb-arr)"/><text class="tlp-purple" x="404" y="128" text-anchor="middle" font-size="11" font-weight="700">← Treasuries</text>
+      <line class="tlp-line thick purple" x1="226" y1="102" x2="162" y2="102" marker-end="url(#tlp-sb-arr)"/><text class="tlp-purple" x="194" y="128" text-anchor="middle" font-size="11" font-weight="700">← Treasuries</text>
+      <rect class="tlp-box purple" x="230" y="150" width="140" height="34" rx="6"/><text class="tlp-text" x="300" y="172" text-anchor="middle" font-size="12" font-weight="700">reserves at the Fed</text>
+      <line class="tlp-line dash" x1="300" y1="150" x2="300" y2="114"/>
+      <text class="tlp-text2" x="20" y="176" font-size="11">Reserves touch only the dealer's bank.</text>
+      <text class="tlp-red" x="440" y="168" font-size="11" font-weight="700">haircut up or cash gone:</text>
+      <text class="tlp-red" x="440" y="184" font-size="11" font-weight="700">this end has to sell</text>
+      <text class="tlp-amber" x="20" y="222" font-size="12" font-weight="700">At a 2% haircut, $1 of the fund's own money holds $50 of bonds. Double the haircut and half must go.</text>
+    </svg>
+    <figcaption>Cash flows from the money fund to the hedge fund; Treasuries flow back as collateral. The Fed's reserves sit beside the dealer, not under the hedge fund, which is why "reserves are fine" and "the chain is stretched" can both be true at once.</figcaption>
+  </figure>
+
+      <section class="tl-listen" data-minutes="4">
+    <div class="tl-listen-head">🎧 Listen · the four-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Everyone watching funding stress looks at bank reserves. Why isn't that enough?</p>
+      <p data-who="Quant">Because the borrowing that blows up usually isn't at a bank. Follow a dollar. A money market fund lends it overnight. A dealer passes it on. A hedge fund uses it to hold Treasuries.</p>
+      <p data-who="Trader">And that hedge fund is the shadow bank?</p>
+      <p data-who="Quant">The whole chain is. Borrowing overnight to hold something long, like a bank, but with no deposit insurance and no direct line to the Fed. Regulators now call it non-bank financial intermediation.</p>
+      <p data-who="Trader">How much leverage are we talking about?</p>
+      <p data-who="Quant">The haircut decides it. If the lender takes two percent off the bond's value, every dollar of the fund's own money holds fifty dollars of bonds.</p>
+      <p data-who="Trader">Fifty to one. On Treasuries.</p>
+      <p data-who="Quant">On Treasuries, in the basis trade: buy the bond, sell the future, pocket a tiny gap, and finance the bond overnight. Tiny gap, so you need the leverage.</p>
+      <p data-who="Trader">And when it goes wrong?</p>
+      <p data-who="Quant">The lender raises the haircut. Two percent becomes four. Same capital, so the fund can now hold half as much. It has to sell half the bonds, into a market where others are selling too.</p>
+      <p data-who="Trader">And the reserves?</p>
+      <p data-who="Quant">They sit with the dealer's bank. In September two thousand and nineteen there were about one point four trillion dollars of them, and overnight repo still printed above five percent for a day. The Fed had to lend directly that morning.</p>
+      <p data-who="Trader">So a repo spike is the warning?</p>
+      <p data-who="Quant">It can be. But most spikes are the calendar: month-end, quarter-end, tax days. The skill is telling a calendar spike from a chain that is actually short of cash.</p>
+      <p data-who="Trader">One line?</p>
+      <p data-who="Quant">Reserves tell you how much cash the banks have. The haircut and the repo rate tell you how much the rest of the system can borrow, and that's where the forced sellers live.</p>
+    </div>
+  </section>
+
+    </section>
+
+    <section class="sl-slide" data-slide="3">
+      <div class="sl-kicker">Section 1</div>
+      <h2 class="sl-h2">A bank's job, done by firms that aren't banks</h2>
+      <p class="sl-sub">Borrow short, hold long, with no deposit insurance and no direct line to the central bank. The FSB counted about $257 trillion of non-bank financial assets at end-2024: 51% of the global total.</p>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">💵</div><div><h4>Money market funds: the cash</h4><p>Investors can redeem any day. The fund lends that cash overnight in tri-party repo, or to the Fed's reverse repo facility when private repo pays less.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🏦</div><div><h4>Dealers: the middle</h4><p>Borrow from money funds, lend on to clients in bilateral or sponsored repo. Part of banking groups, so their balance sheets shrink at quarter-ends.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📈</div><div><h4>Hedge funds: the leverage</h4><p>Borrow the cash to hold Treasuries, often in the basis trade: buy the bond, sell the future, finance the bond overnight.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔁</div><div><h4>Lenders and brokers: the links</h4><p>Securities lenders, prime brokers re-using collateral, derivatives margin. Each is a path a squeeze can travel along.</p></div></div>
+      </div>
+      <div class="sl-quote">"Shadow banking" was coined by Paul McCulley of PIMCO at the Fed's Jackson Hole symposium in 2007. Regulators now call it non-bank financial intermediation.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="4">
+      <div class="sl-kicker">Section 2</div>
+      <h2 class="sl-h2">Follow one dollar down the chain</h2>
+      <p class="sl-sub">Cash goes one way, Treasuries come back the other way as collateral, and the whole thing is rolled every night.</p>
+      <div class="sl-row">
+        <div class="sl-box"><strong>Money fund</strong><br>lends cash overnight</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box green"><strong>Dealer</strong><br>passes it on, sets the haircut</div>
+        <div class="sl-arrow">→</div>
+        <div class="sl-box amber"><strong>Hedge fund</strong><br>holds the Treasuries</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">Where the reserves are</div>
+        <p>Bank reserves at the Fed sit beside the dealer's bank, not under the hedge fund. So "reserves are ample" and "the chain is short of cash" can both be true on the same day.</p>
+      </div>
+      <p class="sl-p">Every night three questions get answered again: will the money fund lend, will the dealer give the hedge fund balance sheet, and at what haircut. The hedge fund needs all three to be yes.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="5">
+      <div class="sl-kicker">Section 3</div>
+      <h2 class="sl-h2">General collateral vs. specials</h2>
+      <p class="sl-sub">Two kinds of repo, two different prices.</p>
+      <div class="sl-compare">
+        <div class="sl-ccard neutral">
+          <span class="sl-ctag blue">General collateral (GC)</span>
+          <ul>
+            <li>Any Treasury from an agreed basket</li>
+            <li>The rate is the price of <strong>cash</strong></li>
+            <li>SOFR is the volume-weighted median of this market, with published 1st, 25th, 75th and 99th percentiles</li>
+          </ul>
+        </div>
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Special</span>
+          <ul>
+            <li>One particular bond many people want to borrow</li>
+            <li>Short sellers lend cash against it at a <strong>lower</strong> rate to get it</li>
+            <li>The gap below GC is the bond's specialness</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-verdict"><strong>In a funding squeeze it's GC that jumps</strong>, because the shortage is of cash. And when SOFR's 99th percentile pulls away from the median, some borrowers are paying far more than the typical one.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="6">
+      <div class="sl-kicker">Section 4</div>
+      <h2 class="sl-h2">The haircut is the leverage</h2>
+      <p class="sl-sub">The lender lends the bond's value minus a haircut h. The fund puts up the haircut from its own money.</p>
+      <div class="sl-quote">leverage = 1 / h  ·  position = E / h  ·  forced sale share s = 1 − h₀ / h₁</div>
+      <div class="sl-row">
+        <div class="sl-box"><strong>E</strong><br>the fund's own money</div>
+        <div class="sl-box"><strong>h₀ → h₁</strong><br>haircut before → after</div>
+        <div class="sl-box amber"><strong>h₀ / h₁</strong><br>share that survives</div>
+        <div class="sl-box"><strong>s</strong><br>share that must be sold</div>
+      </div>
+      <p class="sl-p">$1 billion at a 2% haircut holds 1 / 0.02 = 50 times: $50 billion of bonds. Raise the haircut to 4% and the same billion carries only $25 billion. Half the book has to go, and the fund's size doesn't change the share at all.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="7">
+      <div class="sl-kicker">Section 5</div>
+      <h2 class="sl-h2">Move the haircut, watch the forced sale</h2>
+      <p class="sl-sub">$1 billion of equity. Set the haircut before and after.</p>
+      <div class="sl-card">
+        <div class="sl-card-label"><i></i>Try it</div>
+        <div class="sl-svgwrap">
+          <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bars: the bond position the fund can finance before and after the haircut change, with the forced sale shaded red." id="sbd-svg">
+            <line x1="60" y1="200" x2="620" y2="200" style="stroke:var(--text3);stroke-width:1"/>
+            <rect id="sbd-bar0" x="140" y="20" width="150" height="180" style="fill:var(--blue);opacity:.75"/>
+            <rect id="sbd-bar1" x="380" y="110" width="150" height="90" style="fill:var(--green);opacity:.75"/>
+            <rect id="sbd-gap" x="380" y="20" width="150" height="90" style="fill:var(--red);opacity:.28;stroke:var(--red);stroke-dasharray:4,3"/>
+            <text id="sbd-lab0" x="215" y="14" text-anchor="middle" style="fill:var(--text);font-family:'DM Mono',monospace;font-size:13px;font-weight:700">$50.0bn</text>
+            <text id="sbd-lab1" x="455" y="104" text-anchor="middle" style="fill:var(--text);font-family:'DM Mono',monospace;font-size:13px;font-weight:700">$25.0bn</text>
+            <text x="215" y="220" text-anchor="middle" style="fill:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px">before</text>
+            <text x="455" y="220" text-anchor="middle" style="fill:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px">after</text>
+          </svg>
+        </div>
+        <div class="sl-sliderhead"><span>Haircut before, h₀</span><span class="sl-live" id="sbd-h0-val">2.0%</span></div>
+        <input type="range" class="sl-slider" id="sbd-h0" min="0.5" max="10" step="0.5" value="2">
+        <div class="sl-sliderhead"><span>Haircut after, h₁</span><span class="sl-live" id="sbd-h1-val">4.0%</span></div>
+        <input type="range" class="sl-slider" id="sbd-h1" min="0.5" max="20" step="0.5" value="4">
+        <div class="sl-note" id="sbd-note">Leverage 50× → 25× · sell $25.0bn, 50% of the book</div>
+      </div>
+      <p class="sl-p">A rise of two points in the haircut forces a sale of half the position. Every fund on the same terms faces the same arithmetic on the same day, which is how a small change in terms becomes a wave of selling in the safest bonds there are.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="8">
+      <div class="sl-kicker">Section 6 · It actually happened</div>
+      <h2 class="sl-h2">September 2019: plenty of reserves, repo at 5.25%</h2>
+      <p class="sl-sub">Banks held about $1.4 trillion of reserves. The Fed paid 2.10% on them.</p>
+      <div class="sl-chain">
+        <div class="sl-chain-link shock"><b>16 Sep</b>Corporate tax day and a Treasury coupon settlement move cash into the Treasury's account</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link"><b>Reserves</b>Fall sharply in two days; banks with spare reserves keep them as buffers</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link concept"><b>★ The repo chain</b>Money funds have less to lend; dealers and leveraged holders still must roll overnight</div>
+        <div class="sl-chain-arrow">→</div>
+        <div class="sl-chain-link end"><b>17 Sep</b>SOFR 5.25% (2.20% the Friday before); the New York Fed lends $53bn that morning, its first repo operation since 2008</div>
+      </div>
+      <div class="sl-callout amber">
+        <div class="sl-callout-label">What came after</div>
+        <p>Daily operations, then Treasury bill purchases from October 2019 to rebuild reserves, and in July 2021 the permanent Standing Repo Facility. Reserves were large in total but in the wrong hands.</p>
+      </div>
+    </section>
+
+    <!-- WB:shadow_banking-deck:START -->
+    <section class="sl-slide" data-slide="9">
+      <div class="sl-kicker">▶ Watch it</div>
+      <h2 class="sl-h2">One dollar down the repo chain, drawn step by step</h2>
+      <!-- WB:shadow_banking:START -->
+      <div class="wb" data-title="One dollar down the repo chain, drawn step by step">
+        <script type="application/json">{"w":600,"h":700,"intro":"Follow one dollar from a money fund to a hedge fund, see what the haircut does to the position, then watch September 2019. Press play, or step through.","steps":[{"cap":"Start with a money market fund. Its investors can take their cash back any day, so it lends that cash only overnight.","do":[{"icon":"mmf","name":"piggy","x":20,"y":10,"s":0.8,"tone":"blue","label":"money fund","sym":"$","lsize":16},{"chip":"cash","x":50,"y":130,"text":"cash","tone":"blue"}]},{"cap":"It lends to a dealer in repo, taking Treasuries as collateral. The dealer is the middle of the chain.","do":[{"icon":"dealer","name":"bank","x":230,"y":10,"s":0.8,"tone":"green","label":"dealer","lsize":16},{"move":"cash","x":260,"y":130,"ms":1000},{"arrow":["mmf","dealer"],"label":"cash →","tone":"blue"}]},{"cap":"The dealer lends the same cash on to a hedge fund, which uses it to hold Treasuries: often the basis trade, bond bought, future sold.","do":[{"icon":"hf","name":"up","x":440,"y":10,"s":0.8,"tone":"amber","label":"hedge fund","lsize":16},{"move":"cash","x":470,"y":130,"ms":1000},{"arrow":["dealer","hf"],"label":"cash →","tone":"blue"},{"chip":"tsy","x":450,"y":170,"text":"Treasuries","tone":"purple"}]},{"cap":"The Treasuries travel back up the chain as collateral. Every night the whole chain is rolled again.","do":[{"move":"tsy","x":30,"y":170,"ms":1600},{"note":"roll","x":300,"y":222,"text":"rolled every night: will they lend again, and at what haircut?","size":17,"anchor":"middle","tone":"amber"}]},{"cap":"Where are the bank reserves? At the Fed, beside the dealer's bank. Not under the hedge fund. So reserves can look ample while the end of the chain is short of cash.","do":[{"box":"res","x":200,"y":240,"w":200,"h":56,"text":"reserves at the Fed","tone":"purple","size":17},{"arrow":["res","dealer"],"tone":"purple","dash":true}]},{"cap":"Now the leverage. The lender keeps a haircut, say 2%, which the fund pays from its own money. So $1 billion of equity carries one over 0.02, fifty times: $50 billion of bonds.","do":[{"box":"eq","x":20,"y":320,"w":170,"h":70,"text":"equity","tone":"blue","sub":"$1bn","size":18},{"box":"pos","x":215,"y":320,"w":170,"h":70,"text":"bonds held","tone":"green","sub":"$0bn","size":18},{"box":"hc","x":410,"y":320,"w":170,"h":70,"text":"haircut","tone":"amber","sub":"2%","size":18},{"count":"pos","from":0,"to":50,"dp":0,"pre":"$","suf":"bn","ms":1400}]},{"cap":"In a rough week the dealer raises the haircut to 4%. Same equity, so the fund can carry only $25 billion. Half the book must be sold, whatever the fund's size: one minus two over four.","do":[{"sub":"hc","text":"4%"},{"pulse":"hc"},{"count":"pos","from":50,"to":25,"dp":0,"pre":"$","suf":"bn","ms":1400},{"box":"sell","x":215,"y":404,"w":170,"h":56,"text":"forced sale","tone":"red","sub":"$25bn","size":17}]},{"cap":"September 2019. The Fed paid 2.10% on reserves, and banks held about $1.4 trillion. Overnight repo, measured by SOFR, sat just above at 2.20% on Friday the 13th.","do":[{"chart":"sep","x":10,"y":476,"w":580,"h":190,"title":"SOFR vs interest on reserves, Sep 2019 (%)","xd":[9.5,20.5],"yd":[1.5,5.7],"yt":[[2,"2"],[3,"3"],[4,"4"],[5,"5"]],"xt":[[10,"10"],[13,"13"],[16,"16"],[17,"17"],[18,"18"],[20,"20"]],"pl":34},{"series":"ioer","chart":"sep","pts":[[10,2.1],[18,2.1],[19,1.8],[20,1.8]],"tone":"purple","dash":true,"label":"IOER"},{"series":"sofr","chart":"sep","pts":[[10,2.14],[11,2.15],[12,2.2],[13,2.2]],"tone":"blue","label":"SOFR"}]},{"cap":"Monday the 16th was corporate tax day and a Treasury coupon settlement. Cash drained into the Treasury's account, and on Tuesday the 17th SOFR printed 5.25%.","do":[{"series":"sofr2","chart":"sep","pts":[[13,2.2],[16,2.43],[17,5.25]],"tone":"red"},{"dot":"pk","chart":"sep","at":[17,5.25],"text":"5.25%","tone":"red","dx":10,"dy":4,"anchor":"start"}]},{"cap":"That morning the New York Fed lent $53 billion in its first repo operation since 2008. SOFR fell back, and in 2021 the backstop became permanent as the Standing Repo Facility.","do":[{"series":"sofr3","chart":"sep","pts":[[17,5.25],[18,2.55],[19,1.95],[20,1.86]],"tone":"green"},{"dot":"fed","chart":"sep","at":[18,2.55],"text":"Fed lends $53bn","tone":"green","dx":10,"dy":-14,"anchor":"start"}]},{"cap":"The lesson: reserves tell you the banks' cash. The haircut and the repo rate tell you how much everyone else can borrow, and that is where the forced sellers sit.","do":[{"note":"end","x":300,"y":690,"text":"reserves = banks' cash · haircut + repo rate = everyone else's borrowing","size":16,"anchor":"middle","tone":"green"}]}]}</script>
+      </div>
+      <!-- WB:shadow_banking:END -->
+    </section>
+    <!-- WB:shadow_banking-deck:END -->
+
+    <section class="sl-slide" data-slide="10">
+      <div class="sl-kicker">Section 7</div>
+      <h2 class="sl-h2">Where the textbook breaks<!-- DESK:START -->, and what this desk found<!-- DESK:END --></h2>
+      <div class="sl-callout purple">
+        <div class="sl-callout-label">Where the textbook version breaks</div>
+        <p>"Scarce reserves cause stress, so watch reserves" missed both 2019 (who held them mattered, not the total) and March 2020 (a squeeze in the chain itself, met by Fed Treasury buying of up to $75 billion a day). And most SOFR spikes are not stress at all: they are month-ends, quarter-ends and tax days.</p>
+      </div>
+      <!-- DESK:START -->
+      <div class="sl-stamp null" data-evidence="funding-stress" data-evidence-date="2026-10-02">
+        <span class="sl-stamp-tag">Desk test: nothing found</span>
+        <span><strong>funding-stress:</strong> SOFR above the floor off month-end left 15 episodes (below the pre-registered 20), 12 on the 14th–18th of a month. A drawn SRF was followed by a calmer SPX500, −0.561 ATR [−0.984, −0.181]; it was drawn on 31% of sessions.</span>
+      </div>
+      <div class="sl-stamp underpowered" data-evidence="nbfi-rates-vol" data-evidence-date="2026-10-20">
+        <span class="sl-stamp-tag">Desk test: too small to tell</span>
+        <span><strong>nbfi-rates-vol:</strong> hedge-fund repo leverage (Cayman USD borrowing) vs next-quarter Treasury vol, partial r +0.13 [−0.00, +0.26], halves disagree.</span>
+      </div>
+      <div class="sl-stamp untested">
+        <span class="sl-stamp-tag">Not tested here</span>
+        <span><strong>SOFR's 99th percentile minus its median, calendar stripped out,</strong> as a warning of larger stress. Fair test: drop month-, quarter-, tax and settlement dates, need 20+ episodes, score 5/20/60 sessions of credit spreads, MOVE and range against a calendar-matched control.</span>
+      </div>
+      <!-- DESK:END -->
+    </section>
+
+    <section class="sl-slide" data-slide="11">
+      <div class="sl-kicker">Section 8</div>
+      <h2 class="sl-h2">How practitioners read a repo spike</h2>
+      <div class="sl-icard-grid">
+        <div class="sl-icard"><div class="sl-icard-badge">📅</div><div><h4>Calendar first</h4><p>Month-end, quarter-end, the 15th, coupon settlement, year-end. A spike on one of those days is expected.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">📊</div><div><h4>The distribution, not the print</h4><p>Did the whole range of trades shift, or did the 99th percentile detach from the median?</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">⏱️</div><div><h4>Does it persist?</h4><p>A spike that stays after the reporting date has passed is the one worth watching.</p></div></div>
+        <div class="sl-icard"><div class="sl-icard-badge">🔍</div><div><h4>Look at the non-banks</h4><p>CFTC leveraged-fund Treasury futures shorts, OFR repo data, reverse repo and Standing Repo Facility take-up.</p></div></div>
+      </div>
+      <p class="sl-p">The rules are moving too: the SEC's 2023 rule requires most Treasury cash and repo trades to be centrally cleared, phased in from the end of 2026 to mid-2027, which changes who sits in the middle of the chain.</p>
+    </section>
+
+    <section class="sl-slide" data-slide="12">
+      <div class="sl-kicker">Section 9</div>
+      <h2 class="sl-h2">What people get wrong</h2>
+      <div class="sl-compare">
+        <div class="sl-ccard red">
+          <span class="sl-ctag red">Misread</span>
+          <ul>
+            <li>"Reserves are ample, so funding is fine"</li>
+            <li>"Every SOFR spike is stress"</li>
+            <li>"The Standing Repo Facility was used, so it's a crisis"</li>
+            <li>"A special far below GC means cash is cheap"</li>
+          </ul>
+        </div>
+        <div class="sl-ccard green">
+          <span class="sl-ctag green">Better</span>
+          <ul>
+            <li>Ask whether cash reaches the borrowers who roll each night</li>
+            <li>Check the date before the story</li>
+            <li>The backstop is sometimes just the cheapest lender on a busy day</li>
+            <li>Specialness is demand for one bond, usually from short sellers</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sl-verdict"><strong>And don't forget the haircut.</strong> The repo rate is the visible price; the haircut is the quantity limit, and a doubled haircut forces more selling than almost any rate move.</div>
+    </section>
+
+    <section class="sl-slide" data-slide="13">
+      <div class="sl-kicker">Section 10</div>
+      <h2 class="sl-h2">Check yourself</h2>
+      <p class="sl-sub">Nothing is scored beyond this device. The explanation is the useful part.</p>
+
+      <div class="sl-quiz-q" data-q="1">
+        <div class="sl-quiz-num">Question 1</div>
+        <h4>What makes a chain of non-banks behave like a bank?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Together they borrow short-term money and hold longer-dated assets with it</button>
+        <button class="sl-quiz-opt">They all hold accounts at the Fed</button>
+        <button class="sl-quiz-opt">They all take retail deposits</button>
+        <div class="sl-quiz-explain">Maturity and liquidity transformation is a bank's core job. The chain does it without deposit insurance or a direct line to the central bank, so when the short-term cash stops, the long assets must be sold.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="2">
+        <div class="sl-quiz-num">Question 2</div>
+        <h4>A fund's haircut rises from 2.5% to 5%. What share of its position must it sell?</h4>
+        <button class="sl-quiz-opt" data-correct="true">Half</button>
+        <button class="sl-quiz-opt">2.5%</button>
+        <button class="sl-quiz-opt">It depends on how big the fund is</button>
+        <div class="sl-quiz-explain">s = 1 − h₀/h₁ = 1 − 2.5/5 = 0.5. The equity cancels, so size doesn't matter; only the ratio of the haircuts does.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="3">
+        <div class="sl-quiz-num">Question 3</div>
+        <h4>Which kind of repo does SOFR mostly measure?</h4>
+        <button class="sl-quiz-opt" data-correct="true">General collateral: the price of cash against any Treasury from a basket</button>
+        <button class="sl-quiz-opt">Specials: the price of borrowing one particular bond</button>
+        <button class="sl-quiz-opt">Unsecured bank-to-bank lending</button>
+        <div class="sl-quiz-explain">SOFR is the volume-weighted median of the broad overnight Treasury repo market. Specials trade below it because short sellers pay to get one particular bond.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="4">
+        <div class="sl-quiz-num">Question 4</div>
+        <h4>In September 2019 there were about $1.4 trillion of reserves, yet SOFR hit 5.25%. Why?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The cash wasn't reaching the repo borrowers who had to roll overnight</button>
+        <button class="sl-quiz-opt">The Fed had raised rates that week</button>
+        <button class="sl-quiz-opt">Reserves had fallen to zero</button>
+        <div class="sl-quiz-explain">Tax payments and a coupon settlement drained cash in two days, money funds had less to lend, and banks kept their spare reserves as buffers. The demand came from the chain, outside the reserve accounts.</div>
+      </div>
+
+      <div class="sl-quiz-q" data-q="5">
+        <div class="sl-quiz-num">Question 5</div>
+        <h4>SOFR jumps 15 basis points on the last day of a quarter. What's the first check?</h4>
+        <button class="sl-quiz-opt" data-correct="true">The calendar: quarter-ends are when bank-owned dealers shrink balance sheets</button>
+        <button class="sl-quiz-opt">Sell risk immediately</button>
+        <button class="sl-quiz-opt">Check whether reserves are above $1 trillion</button>
+        <div class="sl-quiz-explain">A one-day, whole-distribution move on a quarter-end is plumbing. Next check whether the top end detached from the median and whether the spike persists after the date.</div>
+      </div>
+    </section>
+
+    <section class="sl-slide sl-vark" data-slide="14">
+
+      <div class="sl-kicker">Your call</div>
+
+      <div class="tl-drill" data-date="2019-09">
+    <div class="tl-drill-label">Scenario drill · September 2019</div>
+    <h3>Overnight repo just doubled</h3>
+    <p>It is the morning of Tuesday 17 September 2019. You run financing for a relative-value fund holding a large basis trade: cash Treasuries financed overnight in repo, short the matching futures. Yesterday was corporate tax day and a Treasury coupon settlement. Overnight GC repo, which was about 2.2% on Friday and 2.4% yesterday, is trading above 5% this morning, with some trades reported much higher. The Fed pays 2.10% on reserves and banks hold about $1.4 trillion of them. What do you do?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Nothing. Reserves are ample, so this must be a data error or a one-off, and the trade's economics haven't changed.<div class="tl-drill-why">"Ample reserves" was true and did not help: the cash was not reaching repo borrowers. Doing nothing leaves you rolling every night at whatever price the market sets, with no plan if your dealer also raises the haircut.</div></li>
+      <li data-verdict="good">Roll what you must, lock in term financing for part of the book if you can, ask your dealers about haircuts now, and size down at the margin rather than be forced to later.<div class="tl-drill-why">It treats the spike as a funding problem, which is what it was, and buys time without assuming it will get worse. Term repo and a smaller book are the levers you control; the haircut is the one that forces sales.</div></li>
+      <li data-verdict="ok">Hold the position, assuming the Fed will step in soon because the funds rate is above its range.<div class="tl-drill-why">A fair read of the incentives, and the Fed did act that morning. But it is a bet on someone else's timing with 50-to-1 leverage, and it leaves no room if the dealer moves first.</div></li>
+      <li data-verdict="bad">Dump the whole position immediately before others do.<div class="tl-drill-why">Selling everything into a squeeze is the forced sale you were trying to avoid, done voluntarily at the worst price. Nothing in the morning's data said the haircut had changed.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> The New York Fed announced and ran an overnight repo operation that morning, its first since 2008, and lent $53 billion against Treasuries. SOFR printed 5.25% for 17 September, 2.55% the next day, and below 2% after the Fed cut rates on 18 September, as the operations continued. In October the Fed began buying Treasury bills to rebuild reserves, and in July 2021 it created the Standing Repo Facility as a permanent ceiling. The episode did not become a wider crisis; the leverage it exposed did unwind six months later, in March 2020.</p><p class="tl-drill-sources">Sources: Federal Reserve Bank of New York, statement regarding repurchase operations, 17 Sep 2019; New York Fed SOFR history (13 and 17 Sep 2019); Anbil, Anderson and Senyuz, "What Happened in Money Markets in September 2019?", FEDS Notes, 27 Feb 2020; Federal Reserve press release on the Standing Repo Facility, 28 Jul 2021</p></div>
+  </div>
+
+    </section>
+
+    <section class="sl-slide" data-slide="15">
+      <div class="sl-kicker">Section 11</div>
+      <h2 class="sl-h2">What to carry forward</h2>
+      <div class="sl-recap">
+        <div class="sl-recap-row"><div class="sl-recap-num">01</div><p>Shadow banking is a bank's job done outside banks: borrowing short and holding long, with no deposit insurance or central-bank line.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">02</div><p>The dollar repo chain runs money fund → dealer → hedge fund, cash one way and Treasuries the other, rolled every night.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">03</div><p>GC is the price of cash; a special is the price of one bond. SOFR measures GC and publishes its percentiles.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">04</div><p>Leverage is 1/h, and a haircut rise from h₀ to h₁ forces a sale of 1 − h₀/h₁ of the book: double the haircut, halve the position.</p></div>
+        <div class="sl-recap-row"><div class="sl-recap-num">05</div><p>Reserves alone mislead: September 2019 had $1.4 trillion and repo at 5.25%. But most SOFR spikes are the calendar, so check the date first.<!-- DESK:START --> The desk's tests of spikes as warnings came back null or too small to tell.<!-- DESK:END --></p></div>
+      </div>
+      <div class="sl-callout green">
+        <div class="sl-callout-label">What this now lets you do</div>
+        <p>Read a "repo stress" headline for what it can and cannot mean: check the calendar, look at the distribution, and ask where the leverage sits and what haircut it is on, instead of stopping at the reserves total.</p>
+      </div>
+      <div class="sl-teaser">
+        <div class="sl-teaser-label">Next on the plumbing path</div>
+        <h3>Reading Macro Research: How to Check Someone Else's Numbers</h3>
+        <p>This closes Collateral, Funding &amp; Rehypothecation. Next, put it to work: how to check a funding-stress research page before you believe it.</p>
+        <div class="sl-teaser-btns">
+          <a class="sl-btn" href="reading-macro-research-micro.html">Next lesson →</a>
+          <a class="sl-btn ghost" href="shadow-banking-repo-chain.html">Read the full lesson →</a>
+          <a class="sl-btn ghost" href="../hub.html">Back to Theory Lab hub</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="sl-navbar">
+    <button class="sl-navbtn" id="sl-prev">← Back</button>
+    <div class="sl-navhint">Use arrow keys to move through the lesson</div>
+    <button class="sl-navbtn primary" id="sl-next">Next →</button>
+  </div>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function(){
+  var h0El = document.getElementById('sbd-h0'), h1El = document.getElementById('sbd-h1');
+  if (!h0El || !h1El) return;
+  var BASE = 200, TOP = 20, H = BASE - TOP;
+  function $(id){ return document.getElementById(id); }
+  function bn(x){ return '$' + x.toFixed(1) + 'bn'; }
+  function render(){
+    var h0 = parseFloat(h0El.value) / 100, h1raw = parseFloat(h1El.value) / 100, h1 = Math.max(h0, h1raw);
+    var p0 = 1 / h0, p1 = 1 / h1, s = 1 - h0 / h1;
+    var y0 = TOP, y1 = BASE - H * p1 / p0;
+    $('sbd-bar0').setAttribute('y', y0); $('sbd-bar0').setAttribute('height', BASE - y0);
+    $('sbd-bar1').setAttribute('y', y1); $('sbd-bar1').setAttribute('height', BASE - y1);
+    $('sbd-gap').setAttribute('y', y0); $('sbd-gap').setAttribute('height', Math.max(0, y1 - y0));
+    $('sbd-lab0').textContent = bn(p0);
+    $('sbd-lab1').setAttribute('y', y1 - 6); $('sbd-lab1').textContent = bn(p1);
+    $('sbd-h0-val').textContent = (h0 * 100).toFixed(1) + '%';
+    $('sbd-h1-val').textContent = (h1raw * 100).toFixed(1) + '%' + (h1raw < h0 ? ' (no change)' : '');
+    var lev = function(h){ return (1 / h).toFixed(1).replace(/\.0$/, '') + '×'; };
+    $('sbd-note').textContent = 'Leverage ' + lev(h0) + ' → ' + lev(h1) + ' · ' + (s > 0 ? 'sell ' + bn(p0 - p1) + ', ' + (s * 100).toFixed(1).replace(/\.0$/, '') + '% of the book' : 'no forced sale');
+  }
+  h0El.addEventListener('input', render); h1El.addEventListener('input', render);
+  render();
+})();
+</script>
+<script src="../assets/verdicts.js" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>
