@@ -9,6 +9,8 @@
 //   digestHtml(d, opts)         a printable page (print CSS: it saves as a PDF from the browser)
 // DESCRIPTION ONLY: what moved, what printed and what followed, and what is on the calendar. Never a forecast or a trade, and no P&L.
 
+import { printClean } from './helixEditorCore.js';
+
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const DAY = 864e5;
@@ -64,7 +66,7 @@ export function buildDigest({ week = [], records = {}, events = [], items = [], 
       const prev = best.get(x.key); if (!prev || Math.abs(x.vsUsual) > Math.abs(prev.vsUsual)) best.set(x.key, x);
     }
     const ev = rec.runs?.evening;
-    for (const p of ev?.plan ?? []) if ((p?.id === 'dayreview' || p?.id === 'shocktoday' || /releases/i.test(String(p?.title ?? ''))) && p.text) reactions.push({ date, text: String(p.text).replace(/\s+/g, ' ').trim().slice(0, 600) });
+    for (const p of ev?.plan ?? []) if ((p?.id === 'dayreview' || p?.id === 'shocktoday' || /releases/i.test(String(p?.title ?? ''))) && p.text) reactions.push({ date, text: printClean(String(p.text).replace(/\s+/g, ' ').trim()).replace(/^Today's releases, and what followed\.\s*/, '').slice(0, 600) });      // the spoken words as print (4.85 percent -> 4.85%), the Letter's rule
     const c = chainOf(rec.runs?.morning) ?? chainOf(run), ce = chainOf(run) ?? c;
     if (c || ce) chainDays.push({ date, start: c, end: ce });
   }
@@ -98,7 +100,7 @@ export function digestText(d, link = null) {
   L.push('THE BIGGEST MOVES AGAINST THEIR USUAL SIZE');
   if (d.moves.length) for (const m of d.moves) L.push(`- ${m.key} ${pctTxt(m.oc)} on ${dayLabel(m.date)}, ${timesTxt(m.vsUsual)} its usual day`); else L.push('- No day records for this week.');
   L.push('', 'THE RELEASES');
-  if (d.releases.length) for (const r of d.releases) L.push(`- ${dayLabel(r.date)} ${r.time} ${relTxt(r)}`); else L.push('- No high-impact prints on the calendar for this week.');
+  if (d.releases.length) for (const r of d.releases) L.push(`- ${dayLabel(r.date)} ${r.time} ${relTxt(r)}`); else L.push(d.calendarOk === false ? '- The calendar could not be read just now, so the week\'s prints are not listed.' : '- No high-impact prints on the calendar for this week.');
   if (d.reactions.length) { L.push('', 'WHAT FOLLOWED (the evening briefings)'); for (const r of d.reactions) L.push(`- ${dayLabel(r.date)}: ${r.text}`); }
   L.push('', 'THE CHAIN');
   if (d.chain.days.length) {
@@ -135,7 +137,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.up{c
   if (!d?.ok) return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Helix Weekly Digest</title><style>${css}</style></head><body><main><h1>H.E.L.I.X. Weekly Digest</h1><p class="sub">Nothing to show for that week.</p></main></body></html>`;
   const tone = v => (fin(v) ? (+v > 0 ? 'up' : +v < 0 ? 'dn' : '') : '');
   const moves = d.moves.length ? `<table><thead><tr><th>MARKET</th><th>DAY</th><th class="n">MOVE</th><th class="n">AGAINST USUAL</th></tr></thead><tbody>${d.moves.map(m => `<tr><td>${e(m.key)}</td><td>${e(dayLabel(m.date))}</td><td class="n ${tone(m.oc)}">${e(pctTxt(m.oc))} ${+m.oc > 0 ? '▲' : +m.oc < 0 ? '▼' : ''}</td><td class="n${Math.abs(m.vsUsual) >= 2 ? ' gold' : ''}">${e(timesTxt(m.vsUsual))}</td></tr>`).join('')}</tbody></table><p class="sub">Each market's biggest day this week, from the briefings' own records: the open-to-close move, and that move against the market's usual day (gold at twice or more). Half of all days run bigger than the usual (median) day.</p>` : '<p class="sub">No Helix day records for this week.</p>';
-  const rel = d.releases.length ? `<table><thead><tr><th>WHEN</th><th>RELEASE</th><th class="n">ACTUAL</th><th class="n">FORECAST</th><th class="n">PREVIOUS</th></tr></thead><tbody>${d.releases.map(r => `<tr><td>${e(dayLabel(r.date))} ${e(r.time)}</td><td>${e(r.ccy)} ${e(r.event)}</td><td class="n">${e(r.actual)}</td><td class="n">${e(r.forecast ?? '–')}</td><td class="n">${e(r.previous ?? '–')}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">No high-impact prints on the calendar for this week (the calendar keeps the current week only).</p>';
+  const rel = d.releases.length ? `<table><thead><tr><th>WHEN</th><th>RELEASE</th><th class="n">ACTUAL</th><th class="n">FORECAST</th><th class="n">PREVIOUS</th></tr></thead><tbody>${d.releases.map(r => `<tr><td>${e(dayLabel(r.date))} ${e(r.time)}</td><td>${e(r.ccy)} ${e(r.event)}</td><td class="n">${e(r.actual)}</td><td class="n">${e(r.forecast ?? '–')}</td><td class="n">${e(r.previous ?? '–')}</td></tr>`).join('')}</tbody></table>` : (d.calendarOk === false ? '<p class="sub">The calendar could not be read just now, so the week\'s prints are not listed (this is a feed problem, not a quiet week).</p>' : '<p class="sub">No high-impact prints on the calendar for this week.</p>');
   const react = d.reactions.length ? `<h2>What followed</h2><div class="card"><ul>${d.reactions.map(r => `<li><b>${e(dayLabel(r.date))}.</b> ${e(r.text)}</li>`).join('')}</ul><p class="sub">The evening briefings' release review: the move in the half hour after a print, which is not proof the print caused it.</p></div>` : '';
   const ch = d.chain.days.length ? `<table><thead><tr><th>DAY</th><th class="n">HOLDING</th><th class="n">BROKEN</th></tr></thead><tbody>${d.chain.days.map(c => `<tr><td>${e(dayLabel(c.date))}</td><td class="n">${e(c.holding ?? '–')}</td><td class="n">${e(c.broken ?? '–')}</td></tr>`).join('')}</tbody></table>
 <ul><li><b>Broke this week:</b> ${e(d.chain.broke.join(', ') || 'none')}</li><li><b>Healed this week:</b> ${e(d.chain.healed.join(', ') || 'none')}</li>${d.chain.stillBroken.length ? `<li><b>Broken all week:</b> ${e(d.chain.stillBroken.join(', '))}</li>` : ''}</ul><p class="sub">The textbook links between markets (the macro chain) and whether each held, from the first morning to the last evening of the week. A broken link is a description of the week, not a signal.</p>` : '<p class="sub">No chain readings for this week.</p>';

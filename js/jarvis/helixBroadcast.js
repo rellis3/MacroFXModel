@@ -22,7 +22,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
 import { DEFAULT_PUBLIC_BASE } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
-import { byteRange } from './helixMediaCore.js';
+import { byteRange, ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden } from './helixMediaCore.js';
 import { cleanForward, R2_FORWARD } from './helixPodcastLookback.js';
 import { markTaught, TAUGHT_KEY, TAUGHT_PENDING } from './helixPodcastCore.js';
 
@@ -147,9 +147,21 @@ export async function mount(app, deps) {
     const hit = digests.get(week[0]); if (hit && Date.now() - hit.at < 10 * 60_000) return hit.d;
     const r2ok = !!deps.r2?.configured?.();
     const recs = await Promise.all(week.map(async d => [d, r2ok ? await deps.r2.getJSON(`helix/days/${d}.json`).catch(() => null) : null]));
-    let events = []; try { const ev = await deps.selfJson('/api/events'); events = Array.isArray(ev) ? ev : Array.isArray(ev?.events) ? ev.events : []; } catch (e) { events = []; }
+    // the week's calendar from the core (owner 2026-12-12: the digest said "no high-impact prints" in a week with the Fed, US CPI, the SNB, the BoC and UK GDP: the live
+    // ForexFactory pull was refused (429) and an empty answer read as "none"). The core dataset keeps the week; the live route only when the core has nothing.
+    let events = [], calendarOk = false, fromCore = false;
+    try { const c = await deps.selfJson('/api/core/event-calendar'); if (Array.isArray(c?.data?.events) && c.data.events.length) { events = c.data.events; calendarOk = fromCore = true; } } catch (e) { /* the live route below */ }
+    if (!calendarOk) { try { const ev = await deps.selfJson('/api/events'); events = Array.isArray(ev) ? ev : Array.isArray(ev?.events) ? ev.events : []; calendarOk = events.length > 0; } catch (e) { events = []; } }
+    if (fromCore) { try { const ev = await deps.selfJson('/api/events'), rows = Array.isArray(ev) ? ev : [], last = Math.max(0, ...events.map(e => Number(e.ms) || 0)); events = [...events, ...rows.filter(e => Number(e?.ms) > last)]; } catch (e) { /* next week stays empty */ } }      // the rows after the core's week (next week) come from the live route
+    // the programmes: the published list (KV, the newest 60 items, podcasts included) plus the video archive the Letter and Media read, minus hidden uploads
     const items = readStore(await kv.get(KV_KEY).catch(() => null)).items;
-    const d = buildDigest({ week, records: Object.fromEntries(recs), events, items, now: Date.now() });
+    if (r2ok) {
+      try {
+        const [arc, hid] = await Promise.all([deps.r2.getJSON(ARCHIVE_KEY).catch(() => null), deps.r2.getJSON(HIDDEN_KEY).catch(() => null)]), hidden = new Set(readHidden(hid)), have = new Set(items.map(x => x.id));
+        for (const v of readArchive(arc)) if (!have.has(v.id) && !hidden.has(v.id)) items.push({ id: v.id, kind: 'video', part: v.part, title: v.title, url: `https://youtu.be/${v.id}`, seconds: v.seconds ?? null, at: v.at });
+      } catch (e) { /* the published list alone */ }
+    }
+    const d = buildDigest({ week, records: Object.fromEntries(recs), events, items, now: Date.now() }); d.calendarOk = calendarOk;
     digests.set(week[0], { at: Date.now(), d }); if (digests.size > 12) digests.delete(digests.keys().next().value);
     return d;
   }

@@ -57,7 +57,7 @@ const SHORT = [
   [/core.*(cpi|consumer price)/i, 'core CPI'], [/\bcpi\b|consumer price/i, 'CPI'], [/core pce/i, 'core PCE'], [/\bpce\b/i, 'PCE'], [/\bppi\b|producer price/i, 'PPI'],
   [/non.?farm|payroll/i, 'payrolls'], [/unemployment claims|jobless claims|initial claims/i, 'jobless claims'], [/unemployment rate/i, 'unemployment'], [/employment change/i, 'jobs'], [/claimant/i, 'claimant count'],
   [/fomc.*(minutes)/i, 'FOMC minutes'], [/minutes/i, 'minutes'], [/fomc|federal funds/i, 'Fed decision'], [/(rate decision|interest rate|cash rate|bank rate|policy rate|main refinancing|monetary policy statement)/i, 'rate decision'],
-  [/press conference/i, 'press conf.'], [/\bgdp\b|gross domestic/i, 'GDP'], [/core retail/i, 'core retail sales'], [/retail sales/i, 'retail sales'],
+  [/press conference/i, 'press conf.'], [/niesr|gdp tracker/i, 'NIESR GDP tracker'], [/\bgdp\b|gross domestic/i, 'GDP'], [/core retail/i, 'core retail sales'], [/retail sales/i, 'retail sales'],
   [/(flash|final)?\s*manufacturing pmi/i, 'mfg PMI'], [/(flash|final)?\s*services pmi/i, 'services PMI'], [/ism manufacturing/i, 'ISM mfg'], [/ism services|ism non/i, 'ISM services'], [/\bpmi\b/i, 'PMI'],
   [/trade balance/i, 'trade balance'], [/consumer (sentiment|confidence)/i, 'consumer sentiment'], [/\bifo\b/i, 'Ifo'], [/\bzew\b/i, 'ZEW'], [/budget|fiscal/i, 'Budget'], [/refunding/i, 'refunding'],
 ];
@@ -75,6 +75,8 @@ export function shortName(event, ccy) {
   return pre2 ? `${pre2} ${body.replace(/^(german|germany|french|france|italian|italy|spanish|spain)\s+/i, '')}` : body;
 }
 /** High-impact by release TYPE (for rows with no vendor rating): the same family as the server's week-ahead list. */
+// a private tracker or nowcast is not the official print (2026-12-11: "NIESR Monthly GDP Tracker" was typed high-impact and read out as "UK GDP came in at 0.4 percent")
+export const NOT_OFFICIAL = /niesr|tracker|nowcast|gdpnow/i;
 export const HIGH_TYPE = /rate decision|interest rate|cash rate|bank rate|fomc|federal funds|\bcpi\b|consumer price|inflation rate|nonfarm|non-farm|payroll|employment change|unemployment rate|\bgdp\b|retail sales|\bpmi\b|\bism\b/i;
 
 // ── the merge ──
@@ -130,7 +132,7 @@ export function mergeDay({ feed = null, cal = null, evday = null, week = null, l
     const m = out.find(x => x.ccy === ccy && Math.abs(x.ms - r.ms) <= 10 * 60e3 && sameName(x.name, r.event));
     if (m) { m.actual ??= actual; m.forecast ??= cons; m.previous ??= prev; if (!m.src.includes('Nasdaq')) m.src += ' + Nasdaq'; continue; }
     const nat = { germany: 'German', france: 'French', italy: 'Italian', spain: 'Spanish' }[String(r.country).trim().toLowerCase()], nm = nat && !new RegExp(nat, 'i').test(r.event) ? `${nat} ${r.event}` : r.event;
-    if (HIGH_TYPE.test(String(r.event ?? ''))) add({ ms: r.ms, ccy, rank: 3, rankFrom: 'type', name: nm, forecast: cons, previous: prev, actual, src: 'Nasdaq' });
+    if (HIGH_TYPE.test(String(r.event ?? '')) && !NOT_OFFICIAL.test(String(r.event ?? ''))) add({ ms: r.ms, ccy, rank: 3, rankFrom: 'type', name: nm, forecast: cons, previous: prev, actual, src: 'Nasdaq' });
   }
   // 5. THE LIVE RELEASE TRACKER (/api/release-reactions live rows): the print within minutes, where every feed above is still empty. The calendar feeds fill
   // hours late: on 9 Dec 2026 the Fed's 4.25% was missing from all four at 21:00, so the evening brief and the FOMC special never read the Fed. Fills gaps only.
