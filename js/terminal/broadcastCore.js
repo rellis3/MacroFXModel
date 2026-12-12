@@ -9,7 +9,7 @@ import { spokenName, marketName, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
-import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekProgrammeCore.js';
+import { planWeek, marketsClosed, lastPricedLabel, weekendWords, explainSay } from './weekProgrammeCore.js';
 import { voice, moversSay } from './speech/phrasing.js';
 import { isDisputed, dropSentences } from './helixFactCheckCore.js';
 import { applyConfidence } from './helixConfidence.js';
@@ -390,6 +390,47 @@ export const GUIDE_TEXT = {
 };
 export const GUIDE_OPEN = "This is the Helix visual guide: each picture you will see in the briefings, what it shows and how to read it. The briefings themselves skip the explanations and go straight to the analysis, so keep this one for reference.";
 export const GUIDE_CLOSE = 'That is every picture in the briefings. Everything here is description, not a forecast and not advice. The briefings go out at seven in the morning and nine at night.';
+// THE VOICE GUIDES THE EYE (owner 2026-12-12, after Grok's review: the picture carried the meaning and the voice never said what to look at). One short line, the first time a picture
+// plays, saying how to read it (added after the word cut, so no analysis is trimmed for it; a Short, under 3 minutes, says only the first). The Visual Guide video keeps the long explanations (GUIDE_TEXT).
+export const LOOK_TEXT = {
+  candles: "On the board, each candle's height is its move against that market's usual day.",
+  wx: "Each panel's weather is its move today: calm skies are quiet, storms are big moves.",
+  moneyglobe: 'On the globe, the lines are flows of money, trade and rates between economies.',
+  surprise: 'Tall towers are data beating forecasts; sunken ones are data missing.',
+  cycle: "On the clock, each economy's trail shows where it sits in the business cycle.",
+  cbpaths: 'Each lane is a central bank: it rises where markets price hikes and falls where they price cuts.',
+  yields: 'The landscape is the Treasury curve through time, the newest days nearest you.',
+  fxgrid: 'Strongest currency first along both edges; the taller the column, the bigger the gap between the two.',
+  ccy: 'The gold tubes join the pairs that moved most today.',
+  vol: "Each ridge is how stretched a day's range was against that market's own normal.",
+  gpillar: 'Calls glow to the right and puts to the left; the gold ring is the gamma flip.',
+  cot: 'Each row is how stretched speculators are against their own history.',
+  dayahead: "On the clock, each mark is one of today's releases, in London time.",
+  ranges: "Each band is today's expected range, from the desk's range forecast.",
+  rangeused: 'Each bar is how much of its usual day a market has already covered.',
+  curve: "Today's Treasury curve, against a week and a month ago.",
+  skew: 'Below zero in stocks means traders are paying more for protection against falls.',
+  net: 'Markets that travel together sit close; green links went the same way, red links the opposite way.',
+  shocktoday: "Today's reaction is the bright line, laid over every past one.",
+  odds: 'The bars are the odds the prediction markets gave each outcome before the release, with the print marked.',
+  oddsahead: 'The bars are the odds the prediction markets give each outcome now, with the consensus marked.',
+  expiries: 'Each column is a market; the blocks are options expiring today near the price.',
+  shockrel: "Every earlier release of this kind is stacked like the pages of a book, and today's is lit up.",
+  shockfan: 'The markets are fanned around the release minute, in the order each one got going.',
+  relsnap1: "On the chart, this market's five-minute candles around the release.",
+};
+// THE SPECIAL'S "SO WHAT" (owner 2026-12-12): what the release is and why a normal person might care, said once after the opening. What it measures (explainSay), then the stakes.
+const SPECIAL_STAKES = [
+  [/\bcpi\b|consumer price|\bhicp\b|\bpce\b|\bppi\b|producer price/i, 'For households, this is the cost of living, and it shapes what banks charge on mortgages and pay on savings.'],
+  [/non-?farm|payroll|employment change|unemployment|jobless|claimant/i, 'For households, this is about jobs and pay.'],
+  [/\bgdp\b/i, 'For households, growth is what feeds jobs and pay.'],
+  [/retail sales/i, "For households, it is everyone's spending, added up."],
+  [/rate decision|funds rate|cash rate|policy rate|bank rate|overnight rate|deposit (facility )?rate|refinancing rate|monetary policy|\bfomc\b/i, 'A rate decision sets the cost of borrowing, from mortgages to business loans, and what savers earn.'],
+];
+export function specialWhy(name, ccy, { short = false } = {}) {
+  const n = String(name ?? ''), ex = explainSay(n, ccy), first = ex ? (ex.match(/^[^.]+\./) ?? [''])[0] : '', st = SPECIAL_STAKES.find(([re]) => re.test(n))?.[1] ?? '';
+  return [!short && first && `Why it matters: ${first[0].toLowerCase()}${first.slice(1)}`, st].filter(Boolean).join(' ');
+}
 export const QUICK_WORDS = 34;
 /** The SHORT broadcast (mode 'short', for a YouTube Short, which must stay under 3 minutes): shorter lines, a two-item lead, and if the estimate still runs long the
  *  least essential segments go first, in this order. Markets, The Chain and The Day Ahead always stay. The budget is an ESTIMATE: a real run took about 1.2x it (transitions, the voice's own pace), so 120 s lands near 2.5 minutes.
@@ -555,12 +596,16 @@ function planBroadcastRaw(inp = {}, { hooks = [], have = null, mode = 'quick', r
   const lines = story ? storyLines(story, lead) : leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
   const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {
-    const total = list.length + 1, items = [], said = new Set();          // + the sign-off
+    const total = list.length + 1, items = [], said = new Set(), looked = new Set();          // + the sign-off
     for (const l of lines) for (const x of sentences(l)) said.add(norm(x));
     const headText = head ? [head.say, head.means].filter(Boolean).join(' ') : '';
     for (const x of sentences(headText)) said.add(norm(x));
     list.forEach((s, i) => { s.num = i + 1; s.total = total; });
-    items.push({ kind: 'open', title: guide ? 'THE VISUAL GUIDE' : programme === 'briefing' ? `THE ${part.toUpperCase()} BRIEFING` : `THE ${PROGRAMMES[programme].toUpperCase()}`, view: 'globe', cam: { region: 'world' }, hold: short ? 3 : 4.2, text: guide ? GUIDE_OPEN : openerLine({ date, part, programme, head, release, when }) });
+    // THE SPECIAL'S HOOK (owner 2026-12-12): its first spoken fact, what printed against what was expected, goes before the greeting (and is not said again); then why it matters
+    const spHook = !guide && programme === 'special' ? (sentences(list.find(s => s.id === 'sprint')?.scenes?.[0]?.text ?? '')[0] ?? '') : '';
+    if (spHook) said.add(norm(spHook));
+    const spWhy = !guide && programme === 'special' ? specialWhy(release?.name, release?.ccy, { short }) : '';      // a Short (under 3 minutes) keeps the stakes line only
+    items.push({ kind: 'open', title: guide ? 'THE VISUAL GUIDE' : programme === 'briefing' ? `THE ${part.toUpperCase()} BRIEFING` : `THE ${PROGRAMMES[programme].toUpperCase()}`, view: 'globe', cam: { region: 'world' }, hold: short ? 3 : 4.2, text: guide ? GUIDE_OPEN : [spHook, openerLine({ date, part, programme, head, release, when }), spWhy].filter(Boolean).join(' ') });
     // THE HEADLINE (the newsletter's one-line story), straight after the title: the market it names on its hourly chart behind the card (the daily feed runs a day behind, so yesterday's big day would be missing)
     if (head) items.push({ kind: 'headline', head, title: 'The Headline', view: head.key ? 'session' : 'globe', cam: head.key ? { chart: head.key, tf: '1h', back: head.day && pod !== 'evening' ? 1 : 0 } : { region: 'world' }, hold: 0.9, text: headText });
     confState.plainSaid = false;      // SCORE FEEDBACK (helixConfidence.js): at most one record phrase per programme; soft kinds are softened
@@ -573,6 +618,7 @@ function planBroadcastRaw(inp = {}, { hooks = [], have = null, mode = 'quick', r
         const w = def?.words ?? words;      // a segment may carry a longer line (the evening's releases: several numbers each with its reaction)
         let body = dedupeBody(quick ? trimWords(src, w + 8) : src, said); if (quick) body = trimWords(body, w);
         if (def?.bodyless && j === 0 && !guide) body = '';
+        if (body && !guide && LOOK_TEXT[sc.id] && !looked.has(sc.id) && (!short || !looked.size)) { looked.add(sc.id); const bs = sentences(body), k = Math.max(0, bs.findIndex(x => /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(x))); body = [...bs.slice(0, k + 1), LOOK_TEXT[sc.id], ...bs.slice(k + 1)].join(' '); }      // the voice says what is on screen, once per picture, after the scene's first number
         const figure = sc.figure && sc.figure.value ? sc.figure : keyFigure(body);
         let segue = '';
         const unitFig = figure && (String(figure.label ?? '').trim() || /[×%:]|bp|\bof\b/.test(String(figure.value))) ? speakFig(figure) : null;      // a bare number ("60" sessions) is not a headline

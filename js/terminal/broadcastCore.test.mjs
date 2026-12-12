@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planBroadcast, pickLead, leadLines, keyFigure, tickerItems, tickerText, subtitleChunks, chunkAt, trimWords, timesWords, timesFig, pctWords, pctFig, dateWords, normEvent, clean,
-  itemSeconds, durText, SEGMENTS, wantedSceneIds, BUILTIN, SIGNOFF_TEXT, QUICK_WORDS, partOfDay, speakFig, dedupeBody, LEAD_OPENERS, SHORT_BUDGET_SEC } from './broadcastCore.js';
+  itemSeconds, durText, SEGMENTS, wantedSceneIds, BUILTIN, SIGNOFF_TEXT, QUICK_WORDS, partOfDay, speakFig, dedupeBody, LEAD_OPENERS, SHORT_BUDGET_SEC, LOOK_TEXT } from './broadcastCore.js';
 import { candleRows, boardSummary, topMovers } from './jarvisCandles.js';
 
 const vol = {
@@ -136,12 +136,12 @@ test('planBroadcast QUICK: cold open, the lead, one scene per segment (first ava
   const all = P.items.filter(x => x.kind === 'scene'), scenes = [...all.slice(1), all[0]];      // indices below as before: the outlook (played first) is last here
   assert.match(scenes[0].text, /^Starting with the markets\. Of 5 on the board, 2 are up, 2 down, 1 barely moving\. Beyond the lead, /, 'the lead already named gold and the yen');
   assert.equal(scenes[1].text, 'The chain: 5 links holding, 2 broken.', 'the chain is one line: the counts, no body');
-  assert.equal(scenes[2].text, 'Rates. The Fed has about 65 basis points of cuts priced.', 'QUICK drops the picture-naming opener and keeps the number; the segue never speaks a bare figure (Helix 27 Nov 2026)');
+  assert.equal(scenes[2].text, 'Rates. The Fed has about 65 basis points of cuts priced. Each lane is a central bank: it rises where markets price hikes and falls where they price cuts.', 'QUICK drops the picture-naming opener and keeps the number; the segue never speaks a bare figure (Helix 27 Nov 2026)');
   assert.match(scenes[4].text, /^Positioning, and where the options sit\. Spot is 0\.1 percent below the flip\./, 'the figure stays on screen, not in the segue');
   assert.match(scenes[5].text, /^The outlook for today: three high-impact releases on the clock\./);
   assert.deepEqual(scenes[2].figure, { value: '65 bp', label: '' }); assert.deepEqual(scenes[4].figure, { value: '5,813', label: 'gamma flip' }, 'a scene may give its own key number');
   assert.equal(scenes[5].view, 'ahead');
-  for (const s of scenes) assert.ok(s.text.split(/\s+/).length <= QUICK_WORDS + 12, s.text);
+  for (const s of scenes) assert.ok(Object.values(LOOK_TEXT).reduce((t, l) => t.replace(l, ''), s.text).trim().split(/\s+/).length <= QUICK_WORDS + 12, s.text);      // the screen line is added after the word cut
   for (const x of P.items) assert.doesNotMatch(x.text, FORECASTY, x.text);
   const bump = P.items.find(x => x.kind === 'bumper'); assert.equal(bump.text, ''); assert.ok(bump.hold > 1);
   assert.ok(P.totalSec > 60 && P.totalSec < 200, `about two minutes, got ${P.totalSec}`);
@@ -152,7 +152,7 @@ test('planBroadcast FULL plays every available scene of a tier; missing views fa
   const full = planBroadcast(inp, { hooks: HOOKS, have: new Set(['reactor', 'cbpaths', 'yields', 'gpillar', 'gterrain', 'ahead']), mode: 'full' });
   assert.deepEqual(full.segments.map(s => s.scenes.join()), ['dayahead', 'candles', 'reactor', 'cbpaths,yields', 'gpillar,gterrain']);
   assert.match(full.items.find(x => x.scene?.id === 'yields').text, /^The curve/, 'only the first scene of a segment carries the segue');
-  assert.match(full.items.find(x => x.scene?.id === 'cbpaths').text, /^Rates\. Rate paths: what futures price\. The Fed has about 65/, 'FULL keeps the whole line');
+  assert.match(full.items.find(x => x.scene?.id === 'cbpaths').text, /^Rates\. Rate paths: what futures price\. The Fed has about 65[^.]*\. Each lane is a central bank/, 'FULL keeps the whole line');
   // nothing new is registered: the HUD's own views carry the programme
   const bare = planBroadcast(inp, { hooks: [], have: new Set(), mode: 'quick' });
   assert.deepEqual(bare.segments.map(s => `${s.num}/${s.total} ${s.name}:${s.scenes}`), ['1/4 The Outlook:ahead', '2/4 Markets:candles', '3/4 The Chain:chain']);

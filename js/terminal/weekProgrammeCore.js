@@ -538,10 +538,10 @@ const LOOK = {
   wkreleases: 'Along the timeline, each pin is a release, placed at the minute it came out.',
   wkcb: "On the board, the week's central-bank news on the left, and each bank's next decision with what the futures price for it.",
   wkrates: 'On the left, where yields, credit and the VIX started and finished the week.',
-  wkcot: "Each bar is how far speculators' net position in a currency moved since the report before.",
+  wkcot: "Each bar is how far speculators' net position in a currency changed since the report before.",
   wacal: 'On the timeline, each pylon is a release; the taller it stands, the bigger its usual impact.',
   wacb: "On screen, this week's central-bank meetings and speakers, and what the futures price for each bank's next decision.",
-  wacot: "Each bar is how far speculators' net position in a currency moved since the report before.",
+  wacot: "Each bar is how far speculators' net position in a currency changed since the report before.",
   wavol: 'The gauge runs from calm on the left to stressed on the right.',
   warange: 'Each bar is how far that market travels in a typical week, from high to low.',
 };

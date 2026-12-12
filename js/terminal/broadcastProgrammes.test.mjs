@@ -33,7 +33,7 @@ test('the week in review (its own planner, weekProgrammeCore.js) and the release
   const at = new Date('2026-12-04T14:10:00Z');
   const S = planBroadcast({ now: at }, { hooks: [], programme: 'special', mode: 'short', release: { name: 'Non-Farm Employment Change', ccy: 'USD', hm: '13:30' } });
   assert.equal(S.items[0].title, 'THE RELEASE SPECIAL');
-  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on the US jobs report, out at 13:30 London time.');
+  assert.equal(S.items[0].text, 'Good afternoon. This is Helix, with a release special on the US jobs report, out at 13:30 London time. For households, this is about jobs and pay.');
   assert.match(S.items[S.items.length - 1].text, /^That is the special\./);
   assert.equal(planBroadcast({ now: at }, { hooks: [], programme: 'nonsense' }).programme, 'briefing', 'an unknown programme is the briefing');
 });
@@ -46,4 +46,17 @@ test('releaseSay: a special names its release the way a person would', async () 
   assert.equal(releaseSay('Employment Change and Unemployment Rate', 'CAD'), 'the Canada jobs figures');
   assert.equal(releaseSay('ISM Services PMI', 'USD'), 'US ISM Services PMI');
   assert.equal(releaseSay('', 'USD'), 'the big release');
+});
+
+test('THE SPECIAL (owner 2026-12-12, "how about the specials too"): its first fact is the hook before the greeting and is not said twice; the stakes follow; one screen line in a Short', async () => {
+  const at = new Date('2026-12-10T13:50:00Z'), rel = { name: 'Core CPI m/m and CPI y/y', ccy: 'USD', hm: '13:30' };
+  const hooks = [{ id: 'relsnap1', build: () => ({ title: 'The reaction', view: 'session', text: 'US inflation printed 0.4 percent against 0.3 percent expected. In the first five minutes, gold fell 0.6 percent, 3.1 times its usual.' }) }];
+  for (const mode of ['short', 'quick']) {
+    const S = planBroadcast({ now: at }, { hooks, have: new Set(['session']), programme: 'special', mode, release: rel }), all = S.items.map(x => x.text).filter(Boolean).join(' ');
+    assert.match(S.items[0].text, /^US inflation printed 0\.4 percent against 0\.3 percent expected\. Good afternoon\. This is Helix, with a release special on the US inflation figures, out at 13:30 London time\./, mode);
+    assert.match(S.items[0].text, /For households, this is the cost of living/, `${mode}: the stakes`);
+    assert.equal((all.match(/printed 0\.4 percent/g) ?? []).length, 1, `${mode}: the hook is not said again`);
+    assert.match(all, /On the chart, this market's five-minute candles around the release\./, `${mode}: the voice says what is on screen`);
+    if (mode === 'short') assert.doesNotMatch(S.items[0].text, /Why it matters/, 'a Short keeps the stakes only'); else assert.match(S.items[0].text, /Why it matters: the consumer price index tracks/);
+  }
 });
