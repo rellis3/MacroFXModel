@@ -40473,19 +40473,34 @@ app.get('/api/calendar-events', async (req, res) => {
       .map(e => ({ ms: e.ms, ccy: e.ccy, rank: e.rank, event: e.event }));
 
     const csvLastMs = events.length ? events[events.length - 1].ms : 0;
+    let liveFromMs = Infinity, storeN = 0; const holes = [];
     if (toMs > csvLastMs) {
       try {
         const wk = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY || process.env.FINHUB_KEY });
         for (const e of (wk?.events ?? [])) {
+          if (Number.isFinite(e.ms)) liveFromMs = Math.min(liveFromMs, e.ms);
           if (!(e.ms > csvLastMs && e.ms >= fromMs && e.ms <= toMs)) continue;
           const ccy = _CAL_COUNTRY_TO_CCY[e.country] ?? e.country;
           const rank = _CAL_IMPACT_RANK[e.impact] ?? 0;
           if (rank >= mr && (!ccys || ccys.has(ccy))) out.push({ ms: e.ms, ccy, rank, event: e.event });
         }
-        out.sort((a, b) => a.ms - b.ms);
       } catch { /* dead live feed ⇒ CSV-only markers, never an error */ }
+      // Validation 2026-12-11: between the CSV's end (2026-07-02) and the live week every window came back ok:true with zero rows, which reads as
+      // a clear calendar. That span is filled from the surprise store (ForexFactory's names and ratings, kept from the live capture, ~2026-09 on);
+      // where the store holds nothing either, the route says so (ok:false, emptyReason) instead of an empty list.
+      const gapTo = Math.min(toMs, liveFromMs - 1, Date.now()), gapFrom = Math.max(fromMs, csvLastMs + 1);
+      if (gapTo > gapFrom) {
+        try {
+          const st = _cah.storeCalendarRows(await _coreSzRows(), { from: gapFrom, to: gapTo, minRank: mr, ccys });
+          out.push(...st.rows); storeN = st.rows.length; holes.push(..._cah.calendarHoles(gapFrom, gapTo, st.held));
+        } catch (e) { console.warn('[calendar-events] store:', e.message); }
+      }
+      out.sort((a, b) => a.ms - b.ms);
     }
-    res.json({ ok: true, n: out.length, csvLastMs, events: out });
+    const why = holes.length ? `no calendar is held for ${holes.map(h => `${h.from} to ${h.to}`).join(', ')}: the CSV archive ends ${new Date(csvLastMs).toISOString().slice(0, 10)}, the surprise store has no rows there and the live feed covers only this week` : null;
+    // ok:false only when nothing at all came back and part of the window is unheld: readers (forecast-path) drop the rows of an ok:false reply
+    if (!out.length && why) return res.json({ ok: false, n: 0, csvLastMs, events: [], emptyReason: `${why}. An empty list here is missing data, not a quiet calendar.` });
+    res.json({ ok: true, n: out.length, csvLastMs, events: out, ...(storeN ? { fromStore: storeN, note: 'rows after the CSV archive and before the live week come from the surprise store (src surprise-store): ForexFactory names and ratings of the releases it keeps' } : {}), ...(holes.length ? { coverageGaps: holes, coverageNote: why } : {}) });
   } catch (e) {
     res.status(500).json({ ok: false, error: e?.message || String(e) });
   }

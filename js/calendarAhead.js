@@ -159,3 +159,26 @@ export function cbDecisions({ from, to } = {}) {
   }
   return out.sort((a, b) => a.ms - b.ms);
 }
+
+// ── /api/calendar-events between the CSV archive's end and the live week (validation 2026-12-11) ──
+// Every window there came back ok:true with zero rows, which read as a clear diary. The surprise store keeps ForexFactory's names and ratings
+// for the releases it captured, so it fills that span; a week or more with no stored row of any kind is reported as a hole (missing data).
+const CCY = { US: 'USD', EU: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', GB: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' };
+/** Surprise-store rows between from and to (ms) as calendar markers { ms, ccy, rank, event, src }, plus every stored instant there (held). */
+export function storeCalendarRows(rows = [], { from, to, minRank = 0, ccys = null } = {}) {
+  const out = [], held = [];
+  for (const e of rows ?? []) {
+    const ms = Number(e?.ms); if (!(ms >= from && ms <= to)) continue;
+    held.push(ms);
+    const ccy = CCY[String(e.country ?? '').toUpperCase()] ?? e.country, rank = RANK[String(e.impact ?? '').toLowerCase()] ?? 0;
+    if (rank >= minRank && (!ccys || ccys.has(ccy))) out.push({ ms, ccy, rank, event: e.event, src: 'surprise-store' });
+  }
+  return { rows: out.sort((a, b) => a.ms - b.ms), held: held.sort((a, b) => a - b) };
+}
+/** Spans of at least minGapMs (a week) inside [from, to] with no held instant: [{ from, to }] as dates. */
+export function calendarHoles(from, to, held = [], minGapMs = 7 * 864e5) {
+  if (!(to > from)) return [];
+  const pts = [from, ...held.filter(t => t >= from && t <= to), to], out = [];
+  for (let i = 1; i < pts.length; i++) if (pts[i] - pts[i - 1] >= minGapMs) out.push({ from: new Date(pts[i - 1]).toISOString().slice(0, 10), to: new Date(pts[i]).toISOString().slice(0, 10) });
+  return out;
+}

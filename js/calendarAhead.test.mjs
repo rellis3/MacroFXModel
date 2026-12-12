@@ -1,7 +1,7 @@
 // Tests for js/calendarAhead.js.   node --test js/calendarAhead.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { impactIndex, rateRow, forwardEvents, cbDecisions } from './calendarAhead.js';
+import { impactIndex, rateRow, forwardEvents, cbDecisions, storeCalendarRows, calendarHoles } from './calendarAhead.js';
 
 // ForexFactory's names and ratings as the surprise store keeps them (EUR prints filed under EU, member state in the title)
 const ff = [
@@ -81,4 +81,15 @@ test('cbDecisions: the banks\' decision instants; forwardEvents adds the ones Na
   const boj = out.filter(e => e.country === 'JP');
   assert.equal(boj.length, 1); assert.equal(boj[0].event, 'BOJ Policy Rate'); assert.equal(boj[0].prev, '1.25%'); assert.equal(boj[0].source, 'cb-calendar'); assert.equal(boj[0].timeTentative, true);
   assert.equal(out.filter(e => e.country === 'GB').length, 1, 'the BoE row from Nasdaq stands; no second copy');
+});
+
+test('calendar-events fill: store rows between the CSV end and the live week, and holes of a week or more reported', () => {
+  const T = iso => Date.parse(iso);
+  const rows = [{ country: 'US', event: 'CPI m/m', impact: 'High', ms: T('2026-10-14T12:30:00Z') }, { country: 'DE', event: 'German Prelim CPI m/m', impact: 'high', ms: T('2026-10-30T13:00:00Z') },
+    { country: 'GB', event: 'Claimant Count Change', impact: 'low', ms: T('2026-10-16T06:00:00Z') }, { country: 'US', event: 'CPI m/m', impact: 'high', ms: T('2026-06-01T12:30:00Z') }];
+  const { rows: got, held } = storeCalendarRows(rows, { from: T('2026-10-01T00:00:00Z'), to: T('2026-10-31T23:59:59Z'), minRank: 3, ccys: new Set(['USD', 'EUR']) });
+  assert.deepEqual(got.map(r => [r.ccy, r.rank, r.event, r.src]), [['USD', 3, 'CPI m/m', 'surprise-store'], ['EUR', 3, 'German Prelim CPI m/m', 'surprise-store']]);
+  assert.equal(held.length, 3, 'every stored instant counts as held, whatever its rank');
+  assert.deepEqual(calendarHoles(T('2026-07-03T00:00:00Z'), T('2026-10-31T00:00:00Z'), held), [{ from: '2026-07-03', to: '2026-10-14' }, { from: '2026-10-16', to: '2026-10-30' }]);
+  assert.deepEqual(calendarHoles(T('2026-10-13T00:00:00Z'), T('2026-10-17T00:00:00Z'), held), [], 'a few quiet days are not a hole');
 });
