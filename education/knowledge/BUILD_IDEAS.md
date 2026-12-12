@@ -14,3 +14,9 @@ From QG's live Jarvis build:
 - a read-only view of the live book.
 The model never places orders. Built in the same session (Ask agent: memory, since_last, voice mode, wider tools).
 Source: [note](../intake/technical/quant-guild/2026-12-12-jarvis-portfolio-manager-livestream.md)
+
+### Non-bank leverage beside the SOFR plumbing block (2026-12-12, C.OG, cog)
+On `rates.html`'s plumbing block, add the lines C.OG says matter more than reserves: CFTC TFF leveraged-fund Treasury
+shorts (basis-trade size), and SOFR 99th minus SOFR (dispersion) next to 99th minus IORB. Display only; both are context
+on the Evidence Book.
+Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)

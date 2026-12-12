@@ -53,6 +53,9 @@ and `evidence.md`), the case study (`education/forecaster-portfolio-case-study/L
   you'll overfit and end up killing the model) / You should instead understand okay I …"
 - Information hierarchy (§11): "This is using a yield spread / Yields are the return on bonds and information hierarchy
   means that in …"
+- Repo types (#Vip-Discussion, 2026-12-12, to Garin): "Have you also ever looked into the different types of repo,
+  general repo / special repo etc?" On modelling SOFR/IORB, SOFR top minus median, SRF: "it could be really useful to
+  look at things like this / Especially spreads" (snippets §18).
 
 **Videos**
 - "Looking at the OHLC data alone … there's probably some overfitting in hindsight you could use to say why this move

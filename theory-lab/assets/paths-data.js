@@ -219,7 +219,8 @@ window.TL_PATHS = {
       "fed-corridor-iorb-srf-discount-window",
       "qe-qt-balance-sheet",
       "collateral-margin-repo-markets",
-      "rehypothecation-collateral-chains"
+      "rehypothecation-collateral-chains",
+      "shadow-banking-repo-chain"
      ]
     },
     {
@@ -282,7 +283,8 @@ window.TL_PATHS = {
      "lessons": [
       "collateral-margin-repo-markets",
       "fed-corridor-iorb-srf-discount-window",
-      "qe-qt-balance-sheet"
+      "qe-qt-balance-sheet",
+      "shadow-banking-repo-chain"
      ]
     },
     {
@@ -978,6 +980,11 @@ window.TL_PATHS = {
   "rehypothecation-collateral-chains": {
    "t": "Rehypothecation & Collateral Chains",
    "min": 16,
+   "micro": true
+  },
+  "shadow-banking-repo-chain": {
+   "t": "Shadow Banking & the Repo Chain: Where the Leverage Sits",
+   "min": 24,
    "micro": true
   },
   "interest-rate-parity": {
