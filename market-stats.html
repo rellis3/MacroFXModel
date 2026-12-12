@@ -451,151 +451,66 @@ function renderDayClock(F, fr) {
 }
 
 // ----------------------------------------------------------------------------------------------------------- LIVE
-const FMT = {};
-function zp(tz, sec) {
-  const f = (FMT[tz] ??= new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' }));
-  const p = Object.fromEntries(f.formatToParts(new Date(sec * 1000)).map(x => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute, wd: p.weekday };
-}
-// bars -> [[date, bars with m (frame minutes) and nym (NY minutes)]], the research's session rules (build_days in scripts/market-stats/run.py)
-function sessionize(bars, fr) {
-  const S = new Map();
-  for (const b of bars) {
-    const p = fr === 'L' ? zp('Europe/London', b.time) : zp('America/New_York', b.time + 6 * 3600);
-    if (p.min >= 1320 || p.wd === 'Sat' || p.wd === 'Sun') continue;
-    const x = { ...b, m: p.min, nym: fr === 'L' ? zp('America/New_York', b.time).min : null };
-    if (!S.has(p.date)) S.set(p.date, []);
-    S.get(p.date).push(x);
-  }
-  return [...S.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-}
-const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
-function adrOf(sess, a, b, skipLast) {
-  const v = [];
-  for (const [, bs] of sess.slice(0, skipLast ? -1 : undefined)) {
-    const xs = bs.filter(x => x.m >= a && x.m < b); if (xs.length < (b - a) / 30 * 0.6) continue;
-    v.push((Math.max(...xs.map(x => x.high)) - Math.min(...xs.map(x => x.low))) / xs[0].open * 100);
-  }
-  return { adr: median(v.slice(-20)), n: Math.min(20, v.length) };
-}
-const LSPEC = {
-  L: [{ name: 'ASIA', build: [0, 360], ev: [360, 1320], po: 'pre' }, { name: 'LON_IB', build: [480, 540], ev: [540, 1320], po: 'pre', cls: ['FX', 'GOLD'] },
-    { name: 'NY_IB', ny: true, ev: [null, 1320], po: 'pre', cls: ['FX', 'GOLD'] }, { name: 'PD', prev: [0, 1320], ev: [0, 1320], po: 'at' },
-    { name: 'PRECASH', build: [0, 480], ev: [480, 990], po: 'at', cls: ['EUIDX'] }, { name: 'CASH_IB', build: [480, 540], ev: [540, 990], po: 'pre', cls: ['EUIDX'] },
-    { name: 'CASH_PD', prev: [480, 990], ev: [480, 990], po: 'at', cls: ['EUIDX'] }],
-  U: [{ name: 'GLOBEX', build: [0, 930], ev: [930, 1320], po: 'at' }, { name: 'RTH_IB', build: [930, 990], ev: [990, 1320], po: 'pre' },
-    { name: 'RTH_OR15', build: [930, 945], ev: [945, 1320], po: 'pre' }, { name: 'RTH_PD', prev: [930, 1320], ev: [930, 1320], po: 'at' }],
-};
-const hi = xs => Math.max(...xs.map(x => x.high)), lo = xs => Math.min(...xs.map(x => x.low));
-function liveRange(sp, B, prev, nowMin) {
-  let RH, RL, ev = [...sp.ev];
-  if (sp.build || sp.ny) {
-    let [a, b] = sp.build || [null, null];
-    if (sp.ny) { const f = B.find(x => x.nym >= 480 && x.nym < 540); if (!f) return { status: 'later', note: 'builds 08:00–09:00 New York' }; a = f.m; b = a + 60; ev[0] = b; }
-    const xs = B.filter(x => x.m >= a && x.m < b);
-    if (!xs.length) return { status: 'later', note: `builds from ${a}` , a, b };
-    RH = hi(xs); RL = lo(xs);
-    if (nowMin < b) return { status: 'building', RH, RL, a, b };
-  } else {
-    const xs = (prev || []).filter(x => x.m >= sp.prev[0] && x.m < sp.prev[1]);
-    if (!xs.length) return null;
-    RH = hi(xs); RL = lo(xs);
-  }
-  const E = B.filter(x => x.m >= ev[0] && x.m < ev[1]);
-  if (!E.length) return { status: 'waiting', RH, RL, ev };
-  const pre = B.filter(x => x.m < ev[0]);
-  const po = sp.po === 'pre' && pre.length ? pre[pre.length - 1].close : E[0].open;
-  const hitH = x => (po < RH ? x.high >= RH : po > RH ? x.low <= RH : true), hitL = x => (po < RL ? x.high >= RL : po > RL ? x.low <= RL : true);
-  const iH = E.findIndex(hitH), iL = E.findIndex(hitL);
-  const pos = RL < po && po < RH ? 'in' : po >= RH ? 'above' : 'below';
-  const last = E[E.length - 1], W = RH - RL, mid = (RH + RL) / 2;
-  let state = null;
-  if (pos === 'in') state = iH >= 0 && iL >= 0 ? 'both' : iH >= 0 ? 'high' : iL >= 0 ? 'low' : last.close >= mid ? 'none_up' : 'none_dn';
-  const advH = iH >= 0 ? Math.max(0, po - lo(E.slice(0, iH + 1))) / W : null, advL = iL >= 0 ? Math.max(0, hi(E.slice(0, iL + 1)) - po) / W : null;
-  const done = nowMin >= ev[1];
-  return { status: done ? 'closed' : 'active', RH, RL, W, mid, po, pos, iH, iL, E, state, ev, advH, advL, eHi: hi(E), eLo: lo(E) };
-}
+// Today's state and its odds come from the core (js/core/marketStats.js, GET /api/core/market-stats?inst=): one calculation for this page, the day
+// card and any system. This page only draws it (moved from here unchanged, 2026-12-12).
 const dec = px => (px >= 1000 ? 1 : px >= 100 ? 2 : px >= 10 ? 3 : 5);
-let LIVE_T = null;
 async function liveRefresh() {
   if (tab !== 'live') return;
-  const inst = $('inst').value, P = await pbOf(inst), cls = D.instruments[inst].cls;
-  let b5, b30;
+  const inst = $('inst').value, P = await pbOf(inst);
+  let env;
   try {
-    [b5, b30] = await Promise.all([fetch(`/api/desk-bars?inst=${inst}&tf=5m&days=6`).then(r => r.json()), fetch(`/api/desk-bars?inst=${inst}&tf=30m&days=20`).then(r => r.json())]);
-  } catch (e) { $('liveHead').textContent = `Live bars unavailable (${e.message}). The Live tab needs the site's server; the Playbook tab works offline.`; return; }
-  if (!b5?.ok || !b5.bars?.length) { $('liveHead').textContent = `No live bars for ${inst}: ${b5?.error ?? 'empty'}`; return; }
+    env = await fetch(`/api/core/market-stats?inst=${inst}`).then(r => r.json());
+  } catch (e) { $('liveHead').textContent = `Live state unavailable (${e.message}). The Live tab needs the site's server; the Playbook tab works offline.`; return; }
+  if (!env?.data?.frames) { $('liveHead').textContent = `No live state for ${inst}: ${env?.data?.withheld ?? env?.staleWhy ?? env?.error ?? 'empty'}`; return; }
   if (inst !== $('inst').value) return;
-  const bars = b5.bars, lastBar = bars[bars.length - 1], px = lastBar.close, dp = dec(px), f = v => v.toFixed(dp);
-  const frames = (P ? Object.keys(P.frames) : ['L']).sort((a, b) => (a === 'U' ? -1 : 1));
+  const S = env.data, px = S.px, dp = dec(px), f = v => v.toFixed(dp);
   const cards = []; let dayHtml = '';
-  for (const fr of frames) {
-    const F = P?.frames?.[fr], sess = sessionize(bars, fr), s30 = sessionize(b30?.bars ?? [], fr);
-    if (!sess.length) continue;
-    const [date, B] = sess[sess.length - 1], prev = sess.length > 1 ? sess[sess.length - 2][1] : null;
-    const isToday = date === (fr === 'L' ? zp('Europe/London', Date.now() / 1000) : zp('America/New_York', Date.now() / 1000 + 6 * 3600)).date;
-    const nowMin = isToday ? B[B.length - 1].m + 5 : 1320;
-    const tNext = Math.ceil(nowMin / STEP) * STEP;
-    // day clock
-    const [da, db] = fr === 'L' ? [0, 1320] : [930, 1320];
-    const { adr, n: adrN } = adrOf(s30, da, db, s30.length && s30[s30.length - 1][0] === date);
-    const DB = B.filter(x => x.m >= da && x.m < db);
-    if (F && DB.length && adr) {
-      const Hs = hi(DB), Ls = lo(DB), unit = adr / 100 * DB[0].open, used = (Hs - Ls) / unit;
-      const bk = USED_B.find(b => used >= b[0] && used < b[1])[2], fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = fr3 < 1 / 3 ? 'low' : fr3 > 2 / 3 ? 'high' : 'mid';
-      const v = F.clock[`${DAYTAG[fr]}|${tNext}|${bk}|${pz}`];
-      dayHtml += `<div class="lcard" style="margin-top:8px"><div class="row"><b>${fr === 'U' ? 'US cash session (09:30–16:00 NY)' : 'London day (00:00–22:00)'}</b><span>${isToday ? badge('live') : '<span class="badge b-wait">last session ' + date + '</span>'}</span></div>
-        <div class="row"><span>Range so far</span><span><b>${f(Ls)} – ${f(Hs)}</b> = ${((Hs - Ls) / DB[0].open * 100).toFixed(2)}% = <b>${used.toFixed(2)}× ADR</b> <span class="muted">(ADR ${adr.toFixed(2)}% from ${adrN} sessions)</span></span></div>
-        <div class="row"><span>Price</span><span>${f(px)}, ${pz === 'high' ? 'near the high' : pz === 'low' ? 'near the low' : 'mid-range'} (${Math.round(fr3 * 100)}% up the range)</span></div>
-        ${v && isToday && tNext < db ? `<div class="prob"><div><span>New ${fr === 'U' ? 'session' : 'day'} high after ${tlab(fr, tNext)}</span><b>${pc(v[1], v[4], v[0])}</b><span>rw ${P0(v[4])} · ${v[0]} days</span></div>
-          <div><span>New low after ${tlab(fr, tNext)}</span><b>${pc(v[2], v[5], v[0])}</b><span>rw ${P0(v[5])} · ${v[0]} days</span></div></div>
-          <div class="story">Median further extension beyond today's range: ${v[3].toFixed(2)}× ADR ≈ ${f(v[3] * unit)} (to ${f(Hs + v[3] * unit)} above or ${f(Ls - v[3] * unit)} below).</div>` : `<div class="story muted">${isToday ? 'Session over for today.' : 'Market closed: showing the last session.'}</div>`}</div>`;
+  for (const [fr, fo] of Object.entries(S.frames)) {
+    const F = P?.frames?.[fr], d = fo.day, isToday = fo.isToday, tNext = fo.tNext, v = d?.odds;
+    if (d) {
+      dayHtml += `<div class="lcard" style="margin-top:8px"><div class="row"><b>${fr === 'U' ? 'US cash session (09:30–16:00 NY)' : 'London day (00:00–22:00)'}</b><span>${isToday ? badge('live') : '<span class="badge b-wait">last session ' + fo.date + '</span>'}</span></div>
+        <div class="row"><span>Range so far</span><span><b>${f(d.low)} – ${f(d.high)}</b> = ${d.rangePct.toFixed(2)}% = <b>${d.used.toFixed(2)}× ADR</b> <span class="muted">(ADR ${d.adrPct.toFixed(2)}% from ${d.adrN} sessions)</span></span></div>
+        <div class="row"><span>Price</span><span>${f(px)}, ${d.pos === 'high' ? 'near the high' : d.pos === 'low' ? 'near the low' : 'mid-range'} (${Math.round(d.posFrac * 100)}% up the range)</span></div>
+        ${v ? `<div class="prob"><div><span>New ${fr === 'U' ? 'session' : 'day'} high after ${tlab(fr, tNext)}</span><b>${pc(v.newHigh.p, v.newHigh.rw, v.n)}</b><span>rw ${P0(v.newHigh.rw)} · ${v.n} days</span></div>
+          <div><span>New low after ${tlab(fr, tNext)}</span><b>${pc(v.newLow.p, v.newLow.rw, v.n)}</b><span>rw ${P0(v.newLow.rw)} · ${v.n} days</span></div></div>
+          <div class="story">Median further extension beyond today's range: ${v.extADR.toFixed(2)}× ADR ≈ ${f(v.extPx)} (to ${f(v.toAbove)} above or ${f(v.toBelow)} below).</div>` : `<div class="story muted">${isToday ? 'Session over for today.' : 'Market closed: showing the last session.'}</div>`}</div>`;
     }
-    for (const sp of LSPEC[fr]) {
-      if (sp.cls && !sp.cls.includes(cls)) continue;
-      if (!F || !Object.keys(F.rates).some(k => k.startsWith(sp.name + '|'))) continue;
-      const L = liveRange(sp, isToday ? B : B, prev, nowMin);
-      if (!L) continue;
-      cards.push(liveCard(sp.name, fr, L, F, px, f, tNext, isToday));
-    }
+    if (F) for (const r of fo.ranges) cards.push(liveCard(r.name, fr, r, F, px, f, tNext, isToday));
   }
   $('liveDay').innerHTML = dayHtml;
   $('liveRanges').innerHTML = cards.join('');
-  const age = Math.round(Date.now() / 1000 - (lastBar.time + 300));
-  $('liveHead').innerHTML = `${inst} ${f(px)} · last 5-min bar ${new Date(lastBar.time * 1000).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London${lastBar.forming ? ' (forming)' : ''}${age > 900 ? ` · <span class="gn">${Math.round(age / 60)} min old</span>` : ''} · refreshes every minute.`;
+  const age = Math.round(Date.now() / 1000 - (S.lastBarTime + 300));
+  $('liveHead').innerHTML = `${inst} ${f(px)} · last 5-min bar ${new Date(S.lastBarTime * 1000).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })} London${S.lastBarForming ? ' (forming)' : ''}${age > 900 ? ` · <span class="gn">${Math.round(age / 60)} min old</span>` : ''} · refreshes every minute.`;
 }
+const pcO = o => pc(o?.p, o?.rw, o?.n ?? 0);
 function liveCard(name, fr, L, F, px, f, tNext, isToday) {
-  const R = F.rates, Dd = F.dist, tl = m => tlab(fr, m);
+  const o = L.odds ?? {}, tl = m => tlab(fr, m);
   const head = `<div class="row"><span class="big">${RANGE[name] || name}</span><span>${L.status === 'active' && isToday ? badge('live') : `<span class="badge b-wait">${L.status}</span>`}</span></div>`;
   if (L.status === 'later') return `<div class="lcard">${head}<div class="story muted">Not built yet today.</div></div>`;
   const W = L.RH - L.RL, dist = lev => `${f(lev)} <span class="muted">(${((lev - px) / px * 100 >= 0 ? '+' : '')}${((lev - px) / px * 100).toFixed(2)}%, ${((lev - px) / W).toFixed(2)}× range)</span>`;
   let h = `<div class="lcard">${head}<div class="row"><span>High</span><span>${dist(L.RH)}</span></div><div class="row"><span>Mid</span><span>${dist((L.RH + L.RL) / 2)}</span></div><div class="row"><span>Low</span><span>${dist(L.RL)}</span></div>
     <div class="row muted"><span>Width</span><span>${f(W)} = ${(W / px * 100).toFixed(3)}%</span></div>`;
   if (L.status === 'building') {
-    const r = R[`${name}|touch_either|in`], o = R[`${name}|other_after_first|in`];
-    return h + `<div class="story">Still forming until ${tl(L.b)}. Once set, on days that open inside: one side gets taken ${pc(r?.rate, r?.null, r?.n ?? 0)} (rw ${P0(r?.null)}), the other side after that ${pc(o?.rate, o?.null, o?.n ?? 0)} (rw ${P0(o?.null)}).</div></div>`;
+    const r = o.touchEither, a = o.otherAfterFirst;
+    return h + `<div class="story">Still forming until ${tl(L.b)}. Once set, on days that open inside: one side gets taken ${pcO(r)} (rw ${P0(r?.rw)}), the other side after that ${pcO(a)} (rw ${P0(a?.rw)}).</div></div>`;
   }
   if (L.status === 'waiting') return h + `<div class="story muted">Range set; its window opens at ${tl(L.ev[0])}.</div></div>`;
-  const tH = L.iH >= 0 ? tl(L.E[L.iH].m) : null, tLw = L.iL >= 0 ? tl(L.E[L.iL].m) : null;
+  const tH = L.tHighMin != null ? tl(L.tHighMin) : null, tLw = L.tLowMin != null ? tl(L.tLowMin) : null;
   h += `<div class="story">Window opened ${L.pos === 'in' ? 'inside' : L.pos} the range at ${f(L.po)} (${tl(L.ev[0])}). High ${tH ? `<b>taken at ${tH}</b>${L.advH != null ? ` after going ${L.advH.toFixed(2)}× range against first` : ''}` : 'not taken yet'}; low ${tLw ? `<b>taken at ${tLw}</b>${L.advL != null ? ` after going ${L.advL.toFixed(2)}× against first` : ''}` : 'not taken yet'}.</div>`;
   if (L.pos !== 'in') {
-    const k = L.pos === 'above' ? 'high' : 'low', r = R[`${name}|touch_${k}|${L.pos}`], rb = R[`${name}|touch_both|${L.pos}`];
-    h += `<div class="story">Opened ${L.pos}: it comes back to the ${k} on ${pc(r?.rate, r?.null, r?.n ?? 0)} of such days (rw ${P0(r?.null)}, n ${r?.n ?? 0}); reaches the far side ${pc(rb?.rate, rb?.null, rb?.n ?? 0)}. Not time-conditioned.</div>`;
+    const r = o.backTo, rb = o.farSide;
+    h += `<div class="story">Opened ${L.pos}: it comes back to the ${r?.side ?? (L.pos === 'above' ? 'high' : 'low')} on ${pcO(r)} of such days (rw ${P0(r?.rw)}, n ${r?.n ?? 0}); reaches the far side ${pcO(rb)}. Not time-conditioned.</div>`;
     return h + '</div>';
   }
-  const v = F.clock[`${name}|${tNext}|${L.state}`];
+  const c = o.clock;
   if (L.status === 'active' && isToday && L.state !== 'both') {
     const lab = { none_up: ['High later', 'Low later'], none_dn: ['High later', 'Low later'], high: ['Low (other side) later', 'New high beyond today\'s'], low: ['High (other side) later', 'New low beyond today\'s'] }[L.state];
-    h += v ? `<div class="prob"><div><span>${lab[0]} · from ${tl(tNext)}</span><b>${pc(v[1], v[3], v[0])}</b><span>rw ${P0(v[3])} · ${v[0]} days</span></div><div><span>${lab[1]}</span><b>${pc(v[2], v[4], v[0])}</b><span>rw ${P0(v[4])}</span></div></div>` : `<div class="story muted">No clock row for ${tl(tNext)} in this state.</div>`;
+    h += c ? `<div class="prob"><div><span>${lab[0]} · from ${tl(tNext)}</span><b>${pc(c.a.p, c.a.rw, c.n)}</b><span>rw ${P0(c.a.rw)} · ${c.n} days</span></div><div><span>${lab[1]}</span><b>${pc(c.b.p, c.b.rw, c.n)}</b><span>rw ${P0(c.b.rw)}</span></div></div>` : `<div class="story muted">No clock row for ${tl(tNext)} in this state.</div>`;
   } else if (L.state === 'both') h += `<div class="story">Both sides done: use the day clock above.</div>`;
   // reference numbers for what is still open
   const ref = [];
-  if (L.state === 'high' || L.state === 'low') {
-    const e2 = Dd[`${name}|other_after_first|in|ext_before_W_hit`], brk = L.state === 'high' ? L.RH : L.RL, sg = L.state === 'high' ? 1 : -1;
-    if (e2) ref.push(`On days that did reach the other side, it first ran a median ${e2.q[1].toFixed(2)}× range past the break (p75 ${e2.q[2].toFixed(2)}×, p90 ${e2.q[3].toFixed(2)}×): ${f(brk + sg * e2.q[2] * W)} / ${f(brk + sg * e2.q[3] * W)}. So far today: ${((L.state === 'high' ? L.eHi - L.RH : L.RL - L.eLo) / W).toFixed(2)}×.`);
-  } else if (L.state && L.state.startsWith('none')) {
-    for (const s of ['high', 'low']) { const a = Dd[`${name}|touch_${s}|in|adverse_W`]; if (a) ref.push(`Days that reached the ${s} first moved a median ${a.q[1].toFixed(2)}× range the other way (p75 ${a.q[2].toFixed(2)}×).`); }
-  }
+  if (o.runPastBreak) { const e = o.runPastBreak; ref.push(`On days that did reach the other side, it first ran a median ${e.medianW.toFixed(2)}× range past the break (p75 ${e.p75W.toFixed(2)}×, p90 ${e.p90W.toFixed(2)}×): ${f(e.p75Px)} / ${f(e.p90Px)}. So far today: ${e.soFarW.toFixed(2)}×.`); }
+  else if (o.againstFirst) for (const s of ['high', 'low']) { const a = o.againstFirst[s]; if (a) ref.push(`Days that reached the ${s} first moved a median ${a.medianW.toFixed(2)}× range the other way (p75 ${a.p75W.toFixed(2)}×).`); }
   if (ref.length) h += `<div class="story muted">${ref.join(' ')}</div>`;
   const tk = Object.keys(F.trades).filter(k => k.startsWith(name + '|'));
   if (tk.length) h += `<details><summary>Trade templates at the first break (history, net R)</summary><table>${tk.map(k => { const t = F.trades[k]; return `<tr><td class="l">${tradeName(k.split('|')[1])}</td><td class="${t.exp_net > 0 ? 'gp' : 'gn'}">${fR(t.exp_net)}</td><td>${badge(t.flag)}</td></tr>`; }).join('')}</table></details>`;

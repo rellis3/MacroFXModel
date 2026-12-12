@@ -120,3 +120,6 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - 2026-12-12: bug audit found the 30-minute vol clock missed the open spike (A2, post-hoc, demote-only); re-run on
   1-minute slots; control clean on both; RESULTS written; CONTEXT banked (`market-stats`).
 - 2026-12-12: A3 playbook layer (MAE, timing, clock tables, splits, templates); 34 markets; live tab; banked in the same entry.
+- 2026-12-12: on the core (owner yes): `js/core/marketStats.js`, `/api/core/market-stats` (?inst= today's state + odds from here; `/base` the
+  full table; layer 3, shadow). Page Live tab switched (966/966 renders identical to the old browser calc on production bars); day-card live
+  shows up to 4 odds lines per market, each with its random walk. Systems read here, never the study files.

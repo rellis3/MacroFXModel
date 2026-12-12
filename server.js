@@ -23361,6 +23361,75 @@ app.get('/api/core/day-card', async (req, res, next) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/core/day-card', _coreStoreRoute(() => _coreDayCardStore()));
+// ── dataset: market stats (js/core/marketStats.js, L3, SHADOW; owner 2026-12-12: "yeah add to the core"). The stat-trader base rates per session range
+// (study tables analysis/output/market-stats/web/<INST>.json, rebuilt monthly) and today's state and odds from here on the shared desk-bars pulls.
+// GET /api/core/market-stats?inst=NQ   today's state + odds      no inst: what is held, the edge candidates (cached 1h)
+// GET /api/core/market-stats/base?inst=NQ&frame=U                 the full base-rate table, enveloped
+const _msTables = new Map();   // a few tables kept (about 100 KB each); the study files only change with a deploy
+function _msTable(inst) {
+  if (!/^[A-Z0-9]{2,10}$/.test(inst)) return null;
+  if (_msTables.has(inst)) return _msTables.get(inst);
+  let t = null;
+  try { t = JSON.parse(fs.readFileSync(path.join(__dirname, 'analysis', 'output', 'market-stats', 'web', `${inst}.json`), 'utf8')); } catch { t = null; }
+  if (_msTables.size >= 12) _msTables.delete(_msTables.keys().next().value);
+  _msTables.set(inst, t);
+  return t;
+}
+async function _coreMarketStatsOf(inst, now = Date.now()) {
+  const MS = await import('./js/core/marketStats.js'), table = _msTable(inst);
+  let bars5 = null, bars30 = null, barsError = null;
+  if (table) {
+    try { [bars5, bars30] = (await Promise.all([_deskBarsData(inst, '5m', 6), _deskBarsData(inst, '30m', 20)])).map(x => x.bars); }
+    catch (e) { barsError = e.message; }
+  }
+  return MS.coreStore({ inst, cls: table?.cls ?? null, table, bars5, bars30, now, barsError });
+}
+let _msIndex = { at: 0, env: null };
+async function _coreMarketStatsIndex() {
+  if (_msIndex.env && Date.now() - _msIndex.at < 3600_000) return _msIndex.env;
+  const MS = await import('./js/core/marketStats.js'), dir = path.join(__dirname, MS.WEB_DIR), tables = {};
+  let index = null;
+  try { index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); } catch { index = null; }
+  for (const f of (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.json') && f !== 'index.json')) {
+    try { tables[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { tables[f.slice(0, -5)] = null; }
+  }
+  _msIndex = { at: Date.now(), env: MS.indexStore({ index, tables, now: Date.now() }) };
+  return _msIndex.env;
+}
+app.get('/api/core/market-stats', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const inst = String(req.query.inst ?? '').toUpperCase();
+    if (!inst) return res.json(await _coreMarketStatsIndex());
+    const MS = await import('./js/core/marketStats.js'), key = MS.instOf(inst);
+    if (!_msTable(key)) return res.status(404).json({ ok: false, error: `no market-stats table for ${inst}` });
+    res.json(await _coreMarketStatsOf(key));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/core/market-stats/base', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const MS = await import('./js/core/marketStats.js'), inst = MS.instOf(String(req.query.inst ?? '').toUpperCase()), table = _msTable(inst);
+    const frame = req.query.frame ? String(req.query.frame).toUpperCase() : null;
+    if (!table) return res.status(404).json({ ok: false, error: `no market-stats table for ${inst || '(no inst)'}` });
+    res.json(MS.baseStore({ inst, table, frame, now: Date.now() }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// the day card's odds lines (owner 2026-12-12: "add to the core"): market-stats lines per card market, refreshed every 5 minutes (34 markets,
+// two shared desk-bars pulls each), so an open day-card page does not pull every market every minute
+let _dcStats = { at: 0, stats: {} }, _dcStatsBusy = null;
+async function _dcStatsOf(assets) {
+  if (Date.now() - _dcStats.at < 5 * 60_000) return _dcStats.stats;
+  _dcStatsBusy ??= (async () => {
+    const MS = await import('./js/core/marketStats.js'), todo = [...new Set(assets)].filter(a => _msTable(MS.instOf(a))), out = {};
+    let i = 0;
+    await Promise.all(Array.from({ length: 3 }, async () => { while (i < todo.length) { const a = todo[i++];
+      try { const env = await _coreMarketStatsOf(MS.instOf(a)); if (env.ok) out[a] = { lines: env.data.lines, asOf: env.asOf, stale: env.stale }; } catch { /* that market has no lines this round */ } } }));
+    _dcStats = { at: Date.now(), stats: out };
+    return out;
+  })().finally(() => { _dcStatsBusy = null; });
+  return _dcStatsBusy;
+}
 // GET /api/core/day-card/live: today's cards traced from the stamped 00:00 price on 5-minute OANDA mid bars since London midnight (cached 60s).
 let _dcLive = { at: 0, key: '', body: null }, _dcLiveBusy = null;
 app.get('/api/core/day-card/live', async (_req, res) => {
@@ -23378,7 +23447,9 @@ app.get('/api/core/day-card/live', async (_req, res) => {
         try { tracks[c.asset] = (await _pxCandles(symOf[c.asset], { granularity: 'M5', price: 'M', from }, { timeoutMs: 10_000, label: 'day-card live' }))
           .filter(k => k.mid).map(k => ({ t: k.time, h: +k.mid.h, l: +k.mid.l, c: +k.mid.c })); }
         catch (e) { errors[c.asset] = e.message; } } }));
-      const body = { ok: !!env?.ok, today: env?.data?.today ?? today, from, stamped: cards.some(c => c.map?.anchorSrc === 'stamped at London 00:00'), errors, ...DC.liveBoard(cards, tracks) };
+      let stats = {};
+      try { stats = await _dcStatsOf(cards.map(c => c.asset)); } catch (e) { console.warn('[day-card live] market-stats:', e.message); }
+      const body = { ok: !!env?.ok, today: env?.data?.today ?? today, from, stamped: cards.some(c => c.map?.anchorSrc === 'stamped at London 00:00'), errors, ...DC.liveBoard(cards, tracks), stats };
       _dcLive = { at: Date.now(), key: today, body };
       return body;
     })().finally(() => { _dcLiveBusy = null; });
@@ -23487,7 +23558,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore, 'market-stats': () => _coreMarketStatsIndex() });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same

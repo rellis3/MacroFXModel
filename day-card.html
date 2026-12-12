@@ -41,6 +41,7 @@ tr.counts td{font-weight:700}
 .scroll{overflow-x:auto}
 .map svg{width:100%;height:auto;display:block;margin:6px 0 2px}
 .flag{font-size:12.5px;color:var(--amber);margin:2px 0}
+.odds{font-size:12px;margin:4px 0;padding:4px 6px;border-left:2px solid var(--line)}
 .lv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 2px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;font-size:12.5px}
 .lv svg{width:120px;height:30px;flex:none}.lv b.up{color:var(--long)}.lv b.dn{color:var(--short)}.lv .hit{font-weight:800}
 .lsum{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}.lsum b{font-size:18px}
@@ -106,6 +107,7 @@ function card(c) {
     <span class="tier ${t}">${esc(c.tier)}</span><span class="mute">${c.tier === 'NO EDGE' ? 'no tested edge' : `${pct(c.prob)} tested`}</span></div>
     <div class="post"><button onclick="navigator.clipboard.writeText(this.parentNode.dataset.t).then(()=>{this.textContent='copied'})">copy</button>${esc(c.text)}</div>
     <div class="lv" id="lv-${esc(c.asset)}" style="display:none"></div>
+    <div class="odds" id="st-${esc(c.asset)}" style="display:none"></div>
     ${c.flags.map(f => `<div class="flag">⚠ ${esc(f.line)}</div>`).join('')}
     <div class="map">${mapSvg(c)}</div>
     <details><summary>Why: the weighting</summary><p style="margin:6px 0">${esc(c.basis)}</p>${weightTable(c)}</details>
@@ -135,6 +137,12 @@ function spark(path, d) {
 }
 function paintLive() {
   if (!LIVE) return;
+  // odds from here (core market-stats, CONTEXT): base rates 2016-26 for the session ranges in play, each with its random walk; no direction
+  for (const [asset, st] of Object.entries(LIVE.stats ?? {})) {
+    const el = document.getElementById(`st-${asset}`); if (!el || !st.lines?.length) continue;
+    el.style.display = '';
+    el.innerHTML = `<div class="mute">Odds from here <span title="How often this happened from the same state, 2016-26 (market-stats study, context only). Random walk in brackets: when the two match, the level adds nothing beyond normal volatility.">ⓘ</span>${st.stale ? ' · bars late' : ''} · <a href="market-stats.html">base rates</a></div>${st.lines.map(l => `<div>· ${esc(l)}</div>`).join('')}`;
+  }
   for (const r of LIVE.rows) {
     const el = document.getElementById(`lv-${r.asset}`), l = r.live; if (!el || !l) continue;
     const d = r.bias === 'LONG' ? 1 : r.bias === 'SHORT' ? -1 : 0, f = v => Number(v).toFixed(r.dp);

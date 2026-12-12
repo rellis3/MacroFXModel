@@ -238,6 +238,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `laptop-jobs` Laptop jobs | 0 | adopted (2026-12-12) | `js/core/laptopJobs.js`, `/api/core/laptop-jobs` (KV laptop_jobs_v1 from scripts/laptop_jobs/report_jobs.py every 15 min) | none: the server saw only the stores the laptop writes, by write time | Each job: ran, exit 0, on time, own verdict OK; laptop still reporting; IB Gateway. A data job failing fails the dataset (desk alert). |
 | `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
 | `tga` Treasury General Account | 1 | switching (2026-12-12) | `js/core/tga.js`, `/api/core/tga` (FRED WTREGEN week average, FRED WDTGAL Wednesday level, the Treasury statement daily close; three definitions kept apart, $bn) | liquidity pulse, the Feed, state layer DTS read (switched, identical by construction, checked on the live sources); liquidity board, COG shadow DTS parse, Helix funding archive (not yet) | Switch the WTREGEN-in-$M readers once net liquidity reads TGA from here |
+| `market-stats` Market stats (stat-trader base rates) | 3 | shadow (2026-12-12) | `js/core/marketStats.js`, `/api/core/market-stats` (?inst= today's state + odds from here; no inst = tables held; `/base` = the full table) over the study tables (analysis/output/market-stats/web) + the shared desk-bars pulls | the market-stats page Live tab's browser calc (moved unchanged; 966/966 renders identical on production bars, 9 markets) | Readers: market-stats page (switched), day-card live odds lines (new). CONTEXT only: no direction. Next: any system that wants a range's odds reads here, never the study files |
 
 ### Wrapped engines (2026-12-03, like for like)
 
@@ -498,3 +499,9 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
   - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
     listening, CB 0630 and the R2 backup missed their Saturday runs.
+- **2026-12-12 (later):** `market-stats` on the core (owner: "yeah add to the core"). Layer 3, shadow. `js/core/marketStats.js` holds the page's live maths
+  unchanged (sessions, ranges, ADR) plus the odds lookups as data, over the market-stats study tables and the shared desk-bars pulls (no new OANDA route).
+  - The page's Live tab now reads `/api/core/market-stats?inst=`; old browser calc vs core compared on production bars (9 markets, every ~35 minutes over
+    4 days): 966 of 966 rendered Live tabs identical.
+  - Day card: `/api/core/day-card/live` carries `stats` (up to 4 odds lines per card market, each with its random walk; refreshed every 5 minutes).
+  - In the quality board (the tables' summary: held and age; no bars). Not yet in the Ask agent (it needs a per-market tool).
