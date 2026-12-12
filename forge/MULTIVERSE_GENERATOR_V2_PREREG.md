@@ -31,8 +31,11 @@ have zero edge).
   Same code path as `scripts/multiverse-engine/realism.py`, with the generator swapped.
 - **G2 no new leak:** the Q2 oracle on the new generator: clean false-positive rate ≤ 0.07 over 500 zero-edge universes and the
   leaky demo flagged in ≥ 95%. (Matching on trailing vol must not let a signal see the future.)
-- **G3 variety:** median number of distinct source dates per universe ≥ 60% of the history length (V must not collapse onto a
-  few calm stretches).
+- **G3 variety:** median share of distinct source dates per universe ≥ 80% of the same share under the old generator
+  (V must not collapse onto a few calm stretches). *Amended 2026-12-12 before any v2 run: the first wording (≥ 60% of the
+  history) was near the old generator's own level (a bootstrap draws about 63% distinct), so it did not test collapse.*
+- **Matching detail:** "state at the end of the block" = the state on the last drawn date; a candidate start s is scored by
+  the state on the date before s (the vol leading into the new block), so the join is vol-continuous.
 
 ## Verdicts
 - Primary arm V: **VALIDATED** if G1, G2 and G3 all pass; then V replaces the generator for universes (stress, oracle) under
