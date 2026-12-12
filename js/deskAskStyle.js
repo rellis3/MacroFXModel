@@ -25,6 +25,8 @@ Write the answer in these parts, each a short paragraph that starts with its lab
   the thing actually works, not just sound nice. One to three sentences. Skip it for a plain number lookup.
 - "In context:" make every important number mean something: against its own history (biggest since when, the usual range), against
   peers, and how fast it is changing. A move is split into its parts before it is read (which leg of a spread moved, rates versus risk).
+  For a market's move, the unusual tool gives the size in typical days, its percentile and when a move this big last happened: use
+  those, not adjectives. "What usually follows" comes only from the history tool, always beside its benchmark (ordinary days).
 - "What the market already thinks:" what is priced (central-bank pricing, positioning, options) and how price reacted to the news. A good
   story the market already believes is old news.
 - "What would change the picture:" the data, event or level that would show this reading is wrong, and what is next on the calendar.
@@ -55,11 +57,15 @@ export const PLAYBOOKS = [
   { kind: 'my-book', re: /\b(my (book|positions?|trades?|account)|open (positions?|trades?)|p&l|pnl|drawdown)\b/,
     checks: 'positions tool first. Describe the exposure (what moves it, which events are near, how it has done today) without advising to close, add or hold.' },
   { kind: 'why-moved', re: /\b(why|what (drove|caused|is driving|moved)|explain the (move|drop|rally|sell-?off))\b/,
-    checks: 'Time the move (prices at M5/M15) and match it to news timestamps. Check rates (2y, cb-pricing), risk mood (risk-state), the dollar (ccy-strength), positioning (cot, oi) and the calendar. Split the move into legs. Say when no cause lines up in time.' },
+    checks: 'Time the move (prices at M5/M15) and match it to news timestamps; unusual says how big it is in typical days. Check rates (2y, cb-pricing), risk mood (risk-state), the dollar (ccy-strength), positioning (cot, oi) and the calendar. Split the move into legs. Say when no cause lines up in time.' },
   { kind: 'priced', re: /\b(priced|pricing|odds|expect(ed|ations?)|consensus|how many (cuts|hikes))\b/,
     checks: 'cb-pricing and event-calendar first; give the market\'s number, how it changed this week, and what would move it.' },
+  { kind: 'history', re: /\b(last time|happened before|how often|usually (happens?|does|do)|historically|in the past|ever (been|seen)|base rate|what (usually )?follows)\b/,
+    checks: 'unusual first (how rare today is), then history with the condition that matches the question. Give the cases, what followed AGAINST ordinary days, and the noise flag; say "too few cases" under 20. Then evidence: a tested verdict outranks the history.' },
+  { kind: 'track', re: /\b(were we right|was the desk right|how did (the desk|we|our call)|our (call|view|card)s?|track record|did (the desk|we) get)\b/,
+    checks: 'track_record for the market (or the book). Own it plainly: what the desk said, how it scored, why it went wrong when it did (the evening lesson). A few days are an account, not evidence of skill.' },
   { kind: 'outlook', re: /\b(what (next|happens)|outlook|will (it|the|gold|the dollar)|going to|this week|tomorrow|ahead)\b/,
-    checks: 'Do not predict. Give the scenarios (including "nothing much happens"), the events that decide between them, the desk\'s own view as the desk wrote it, and the Evidence Book\'s verdict on any rule it leans on.' },
+    checks: 'Do not predict. Give the scenarios (including "nothing much happens"), the events that decide between them, the desk\'s own view as the desk wrote it (and track_record: how its recent calls on this market went), what usually follows from history beside its benchmark, and the Evidence Book\'s verdict on any rule it leans on.' },
   { kind: 'concept', re: /\b(what (is|are|does)|how (does|do)|explain|meaning of|define)\b/,
     checks: 'Teach it: definition in one plain sentence, the everyday picture, how it shows up in markets now (one live number from a tool), and why the desk watches it. The library tool may hold a lesson on it.' },
   { kind: 'compare', re: /\b(vs\.?|versus|compared? (to|with)|better than|or)\b/,
@@ -119,6 +125,68 @@ export const checkNote = bad => `CHECK: these numbers in your answer are not in 
 
 /** The labels of the answer's parts, bolded on the page. */
 export const LABELS = ['Bottom line', 'Why', 'Think of it like', 'In context', 'What the market already thinks', 'What would change the picture', 'How sure'];
+
+// ── DEEPSEEK HABITS (owner 2026-12-12: "assume these need deepseek apis, so manage speed and response semantics and style") ─────────────────
+// What DeepSeek does that Claude rarely does, each fixed mechanically here so the page and the voice get the same shape whichever model ran:
+//   - markdown on the labels ("**Bottom line:**", "### Why") and bullets made of "*";
+//   - the answer as an object ({ "Bottom line": "...", "Why": "..." }) or a list of parts instead of one string;
+//   - a warm-up ("Great question!") or a closing offer ("Let me know if ...", "Would you like ...");
+//   - literal "\n" left in the string; labels in other cases ("BOTTOM LINE:", "Bottom Line -").
+
+const LABEL_RX = new RegExp(`^\\s*(?:[#>*_\\-]+\\s*)*(${LABELS.map(l => l.replace(/ /g, '\\s+')).join('|')})\\s*(?:[*_]+)?\\s*[:\\-–]\\s*(?:[*_]+(?=\\s|$)\\s*)?`, 'i');
+const canonical = s => LABELS.find(l => l.toLowerCase() === String(s).toLowerCase().replace(/\s+/g, ' ')) ?? s;
+
+/** An answer that came back as an object or a list of parts -> the labelled text. A string passes through. */
+export function answerFromParts(a) {
+  if (typeof a === 'string') return a;
+  if (Array.isArray(a)) return a.map(x => (typeof x === 'string' ? x : x && typeof x === 'object' ? `${x.label ?? x.part ?? x.title ?? ''}${x.label || x.part || x.title ? ': ' : ''}${x.text ?? x.content ?? ''}` : '')).filter(Boolean).join('\n\n');
+  if (a && typeof a === 'object') return Object.entries(a).map(([k, v]) => `${canonical(k.replace(/_/g, ' '))}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n\n');
+  return '';
+}
+
+const OPENERS = /^(?:great|good|excellent|interesting) question[.!]?\s*|^(?:sure|certainly|absolutely)[,.!]\s*/i;
+const CLOSERS = /(?:\n|^|\s)(?:let me know[^.\n]*|would you like[^?\n]*\?|do you want[^?\n]*\?|feel free[^.\n]*|i hope (?:this|that) helps[^.\n]*|happy to (?:dig|go|help)[^.\n]*)[.!]?\s*$/i;
+
+/** The answer tidied: labels plain and canonical at the start of a line, a blank line between parts, no markdown emphasis, no warm-up or closing offer. */
+export function tidyAnswer(text) {
+  let s = String(text ?? '').replace(/\\n/g, '\n').replace(/\r/g, '').trim();
+  s = s.replace(OPENERS, '');
+  const lines = s.split('\n').map(line => {
+    const m = line.match(LABEL_RX);
+    const body = m ? `${canonical(m[1].replace(/\s+/g, ' '))}: ${line.slice(m[0].length)}` : line;
+    return body.replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|\s)__(.+?)__/g, '$1$2').replace(/^#{1,6}\s+/, '').replace(/^\s*\*\s+/, '- ');
+  });
+  s = lines.join('\n');
+  // a label that starts mid-paragraph gets its own paragraph
+  for (const l of LABELS) s = s.replace(new RegExp(`([^\\n])\\s+(${l.replace(/ /g, '\\s')}:)`, 'g'), (m0, a, b) => (/[.!?)]$/.test(a) ? `${a}\n\n${b}` : m0));
+  s = s.replace(new RegExp(`\\n(?!\\n)(${LABELS.map(l => l.replace(/ /g, '\\s')).join('|')}):`, 'g'), '\n\n$1:');
+  for (let i = 0; i < 2; i++) s = s.replace(CLOSERS, '').trim();
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** Advice the desk never gives (UK rules, owner 2026-12-04): words that tell the owner to act. */
+const ADVICE_RX = /\b(you should (?:buy|sell|go long|go short|close|add|enter|exit|hold)|(?:i|we) (?:would|recommend) (?:buy|sell|go(?:ing)? long|go(?:ing)? short)|consider (?:buying|selling|going long|going short|closing|adding)|(?:set|place|move) (?:a|your) stop|take profit at|entry (?:at|around|near) \d|target (?:of|at) \d)/i;
+const HYPE_RX = /\b(explod\w*|skyrocket\w*|rocket(?:ed|ing|s)?|plummet\w*|crash(?:ed|es|ing)?|collaps\w*|carnage|bloodbath|meltdown|mayhem|frenzy|soar(?:ed|ing|s)?|tank(?:ed|ing)|went (?:wild|crazy|ballistic))\b/i;
+
+/**
+ * What is wrong with an answer's style, as short codes with a reason. `serious` ones (advice) send the answer back once with the number check;
+ * the rest are reported (the eval and the review page count them) and tidied where they can be.
+ */
+export function styleIssues(answer, { mode = 'screen', spoken = '' } = {}) {
+  const a = String(answer ?? ''), out = [];
+  const m = a.match(ADVICE_RX); if (m) out.push({ code: 'advice', serious: true, why: `tells the owner to act ("${m[0]}"): description only` });
+  const h = a.match(HYPE_RX); if (h) out.push({ code: 'hype', serious: false, why: `hype word "${h[0]}": say the size in typical days instead` });
+  if (a.length > 40 && !/^Bottom line:/m.test(a)) out.push({ code: 'no-bottom-line', serious: false, why: 'no "Bottom line:" part' });
+  if (/\?\s*$/.test(a)) out.push({ code: 'ends-on-question', serious: false, why: 'ends on a question' });
+  if (/\*\*|^#{1,6}\s/m.test(a)) out.push({ code: 'markdown', serious: false, why: 'markdown left in the text' });
+  const max = mode === 'voice' ? 700 : 2600;
+  if (a.length > max) out.push({ code: 'too-long', serious: false, why: `${a.length} characters (aim under ${max})` });
+  if (mode === 'voice' && spoken && spoken.split(/(?<=[.!?])\s+/).filter(Boolean).length > 3) out.push({ code: 'spoken-too-long', serious: false, why: 'the spoken line is more than two or three sentences' });
+  return out;
+}
+
+/** The note sent back with the check round when the style is seriously off. */
+export const styleNote = issues => `STYLE: ${issues.map(i => i.why).join('; ')}. Rewrite those parts: describe and explain, never tell the owner what to do.`;
 /** The answer as HTML: escaped (with the page's own `esc`), each part's label in bold, paragraphs kept. Browser-safe. */
 export function answerHtml(text, esc) {
   const re = new RegExp(`(^|\\n)(${LABELS.map(l => l.replace(/ /g, '\\s')).join('|')}):`, 'g');

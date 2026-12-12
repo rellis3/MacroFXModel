@@ -3853,7 +3853,7 @@ var _egressFlush = null;   // set once egressPersist has loaded; called by the S
 var _deskSnapFlush = null;   // the time machine's unwritten points (set once its service exists); flushed by the SIGTERM handler so a redeploy does not drop the hour in memory
 // `images` ([{ mediaType, data: base64 }]): pictures sent with the prompt, on a provider that reads them (anthropic). A
 // task routed to one that cannot (DeepSeek, Kimi) is refused here with a clear error, never sent (modelRouter refuses too).
-async function callModel({ task = 'misc', system = '', standing = '', prompt = '', maxTokens = 4000, temperature = null, timeoutMs = 300_000, images = [], label = null, serverTools = null } = {}) {
+async function callModel({ task = 'misc', system = '', standing = '', prompt = '', maxTokens = 4000, temperature = null, timeoutMs = 300_000, images = [], label = null, serverTools = null, json = false } = {}) {
   if (Date.now() - _aiOverride.at > 60_000) await _loadAiOverride();   // the owner's routing from the AI models page, never older than a minute
   const cfg = _aiConfig();
   const r = aiResolveTask(task, cfg);
@@ -3876,7 +3876,7 @@ async function callModel({ task = 'misc', system = '', standing = '', prompt = '
   const req = aiBuildRequest({
     provider: r.provider, model: r.model, system, standing, prompt,
     maxTokens, maxOutput: r.maxOutput, cache: cfg.cache, temperature,
-    effort: r.provider === 'anthropic' ? r.effort : null, images, serverTools,
+    effort: r.provider === 'anthropic' ? r.effort : null, images, serverTools, json: !!json,
   });
   const started = Date.now();
   // A provider that never answers must not hold the single brief slot forever (every retry gets a 409 until it ends), so the call is bounded.
@@ -9522,17 +9522,53 @@ async function _askSnapshot(A, book) {
   const risk = await _coreRiskStore().then(e => A.coreView(e, '')).catch(() => '(unavailable)');
   return A.makeSnapshot({ at: Date.now(), book, prices: Object.fromEntries(px), risk: typeof risk === 'string' ? risk : A.asText(risk, 1500) });
 }
+// DAILY HISTORY for the unusual / history tools (js/deskAskHistory.js): about ten years of OANDA daily candles per market, the same feed as the
+// prices tool (the core holds no daily-bars dataset yet), kept 30 minutes. The last bar may be today, still forming.
+const _askDaily = new Map();
+async function _askDailyRows(oanda) {
+  const hit = _askDaily.get(oanda);
+  if (hit && Date.now() - hit.at < 30 * 60_000) return hit.rows;
+  const H = await import('./js/deskAskHistory.js');
+  const rows = H.dailyRows(await fetchIntradayOnce(oanda, 'D', { count: 2600, incomplete: true }));
+  _askDaily.set(oanda, { at: Date.now(), rows });
+  if (_askDaily.size > 40) _askDaily.delete(_askDaily.keys().next().value);
+  return rows;
+}
+// The desk's scored days for track_record: the book's cards (rating, conviction, why), the day score's cards (dir, R) and the evening review.
+let _askDaysCache = null;
+async function _askScoredDays(n = 10) {
+  if (_askDaysCache && Date.now() - _askDaysCache.at < 10 * 60_000) return _askDaysCache.days;
+  const days = await _askScoredDaysRead(n);
+  _askDaysCache = { at: Date.now(), days };
+  return days;
+}
+async function _askScoredDaysRead(n) {
+  const idx = (await _dsLoadIndex().catch(() => [])).slice(-n);
+  return Promise.all(idx.map(async r => {
+    const [run, sc, rf] = await Promise.all([_drLoad(r.date).catch(() => null), kv.get(_DS_SCORE_KEY(r.date)).catch(() => null), kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null)]);
+    const p = x => { try { return x ? JSON.parse(x) : null; } catch { return null; } };
+    const cards = run?.head?.ok ? Object.fromEntries(Object.entries(run.head.book.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, conviction: c.conviction, why: c.why }])) : {};
+    return { date: r.date, cards, score: p(sc) ?? r, reflection: p(rf) };
+  }));
+}
+// A market name as the book's cards spell it: an OANDA name (XAU_USD) maps back through the desk's instrument list (GOLD); else as given.
+const _askCardName = x => { const k = String(x ?? '').toUpperCase().trim(); const hit = Object.entries(_dsOanda).find(([, o]) => o === k || o.replace('_', '') === k.replace('_', '')); return hit ? hit[0] : k; };
+const _askOanda = raw => { const r = String(raw ?? '').trim(); return /^[A-Z0-9]+_[A-Z0-9]+$/.test(r) ? r : OANDA_INSTRUMENT_MAP[r.toLowerCase().replace(/[^a-z0-9]/g, '')] ?? _dsOanda[r.toUpperCase()] ?? null; };
 async function _deskAskRun(q0, who0, opts = {}) {
   const A = await import('./js/deskAskAgent.js');
-  const { who, q } = A.pickSpecialist(String(q0 ?? '').trim().slice(0, 800), who0);
+  const H = await import('./js/deskAskHistory.js');
+  const dc = A.deepCue(String(q0 ?? '').trim().slice(0, 800));
+  const { who, q } = A.pickSpecialist(dc.q, who0);
   const mode = opts.mode === 'voice' ? 'voice' : 'screen';
+  const deep = mode !== 'voice' && (opts.depth === 'deep' || dc.deep);
+  const evalRun = !!opts.eval;   // the evaluation set: no memory read or written, the since-last mark left alone, not counted in the 60
   if (q.length < 3) return { status: 400, body: { ok: false, error: 'ask a question' } };
   if (!_aiAnyKey()) return { status: 503, body: { ok: false, error: 'no model key on the server' } };
   const today = _dpLondonDate(Date.now());
   if (_askDay.date !== today) _askDay = { date: today, n: 0, web: 0 };
-  if (_askDay.n >= 60) return { status: 429, body: { ok: false, error: 'the daily limit of 60 questions is reached' } };
+  if (!evalRun && _askDay.n >= 60) return { status: 429, body: { ok: false, error: 'the daily limit of 60 questions is reached' } };
   if (_askBusy) return { status: 409, body: { ok: false, error: 'the desk is answering another question; try again in a moment' } };
-  _askBusy = true; _askDay.n++;
+  _askBusy = true; if (!evalRun) _askDay.n++;
   try {
     const sp = A.SPECIALISTS[who];
     const run = await _drLoad(today), idx = (await _dsLoadIndex().catch(() => [])).slice(-3);
@@ -9558,7 +9594,7 @@ async function _deskAskRun(q0, who0, opts = {}) {
     const tools = {
       core: async ({ dataset, path: p } = {}) => { const f = stores[String(dataset)]; if (!f) throw new Error(`"${dataset}" is not a dataset ${sp.name} reads; yours: ${Object.keys(stores).join(', ')}`); return A.coreView(await f(), p); },
       prices: async ({ instrument, granularity = 'D', count = 30 } = {}) => {
-        const raw = String(instrument ?? '').trim(), oanda = /^[A-Z0-9]+_[A-Z0-9]+$/.test(raw) ? raw : OANDA_INSTRUMENT_MAP[raw.toLowerCase().replace(/[^a-z0-9]/g, '')];
+        const raw = String(instrument ?? '').trim(), oanda = _askOanda(raw);
         if (!oanda) throw new Error(`unknown instrument "${raw}" (try EURUSD, GOLD, NQ, SPX500, or an OANDA name like EUR_USD)`);
         const g = ['M5', 'M15', 'H1', 'H4', 'D', 'W'].includes(granularity) ? granularity : 'D', n = Math.max(2, Math.min(200, Number(count) || 30));
         return A.summariseBars(await fetchIntradayOnce(oanda, g, { count: n, incomplete: true }), { instrument: oanda, granularity: g });
@@ -9583,6 +9619,9 @@ async function _deskAskRun(q0, who0, opts = {}) {
       },
       positions: async () => A.positionsView(await _askKvJson('signal_copier_status'), Date.now()),
       since_last: sinceLast,
+      unusual: async ({ instrument } = {}) => { const o = _askOanda(instrument); if (!o) throw new Error(`unknown instrument "${instrument}"`); return H.unusual(await _askDailyRows(o), { instrument: o }); },
+      history: async (a = {}) => { const o = _askOanda(a.instrument); if (!o) throw new Error(`unknown instrument "${a.instrument}"`); return H.lastTimes(await _askDailyRows(o), { ...a, instrument: o, horizons: [1, 5, 20] }); },
+      track_record: async ({ instrument } = {}) => H.trackRecord(await _askScoredDays(10), { instrument: instrument ? _askCardName(instrument) : '' }),
     };
     if (await readToggle('askWeb')) tools.web = async ({ query } = {}) => {
       const qq = String(query ?? '').trim().slice(0, 300); if (qq.length < 3) throw new Error('empty query');
@@ -9597,22 +9636,35 @@ async function _deskAskRun(q0, who0, opts = {}) {
     // FAST PATH: "what's changed?" is answered in one model call over the since-last diff, no tool rounds
     const fast = A.isCatchUp(q);
     const fastCtx = fast ? `\n\n## Since the owner last looked (since_last, already fetched)\n${A.asText(await sinceLast(), 9000)}` : '';
-    const memTurns = opts.fresh ? [] : ((await _askKvJson(_ASK_MEM_KV)) ?? []);
+    const memTurns = opts.fresh || evalRun ? [] : ((await _askKvJson(_ASK_MEM_KV)) ?? []);
     const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', weekday: 'short' }).format(new Date());
-    const out = await A.runAskAgent({ q, base: base + fastCtx, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, engines, mode, clock,
-      memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : A.MAX_STEPS, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
-    if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
-    if (seenNext) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
+    // DEEPSEEK (owner 2026-12-12): JSON output mode on the tool rounds, a lowish temperature (steadier JSON and numbers; Anthropic takes none),
+    // and one retry without JSON mode when DeepSeek returns an empty reply (a known habit of its JSON mode). Each call is bounded so the
+    // mode's budget holds: screen 75 s, voice 35 s, deep 4 minutes (js/deskAskAgent.js MODES).
+    const askProvider = t => { try { return aiResolveTask(t, _aiConfig()).provider; } catch { return null; } };
+    const quick = async a => {
+      const p = askProvider('desk-ask'), extra = p && p !== 'anthropic' ? { temperature: 0.4 } : {};
+      const r = await callModel({ task: 'desk-ask', timeoutMs: mode === 'voice' ? 25_000 : 45_000, ...extra, ...a });
+      if (a.json && !String(r?.text ?? '').trim()) return callModel({ task: 'desk-ask', timeoutMs: 45_000, ...extra, ...a, json: false });
+      return r;
+    };
+    const callDeep = a => callModel({ task: 'desk-ask-deep', timeoutMs: 180_000, ...a, json: false });
+    const M = A.MODES[deep ? 'deep' : mode];
+    const out = await A.runAskAgent({ q, base: base + fastCtx, callModel: quick, tools, today, who, engines, mode, clock,
+      memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : M.maxSteps, budgetMs: M.budgetMs, prefetch: !fast, deep, callDeep: deep ? callDeep : null,
+      cacheMark: AI_CACHE_MARK, now: () => Date.now() });
+    if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel), timing: out.timing ?? null } };
+    if (seenNext && !evalRun) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
     const at = Date.now();
-    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
-    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, steps: out.steps.map(A.stepLabel) });
+    if (!evalRun) await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, style: out.style ?? null, deep, timing: out.timing ?? null, steps: out.steps.map(A.stepLabel) });
     if (_askLast.size > 40) _askLast.delete(_askLast.keys().next().value);
     const steps = [...(fast ? ['since_last (fast path)'] : []), ...out.steps.map(A.stepLabel)];
-    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null } };
+    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null, style: out.style ?? null, deep, deepError: out.deepError ?? null, timing: out.timing ?? null } };
   } finally { _askBusy = false; }
 }
 app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
-  try { const r = await _deskAskRun(req.body?.q, req.body?.who, { mode: req.body?.mode, fresh: !!req.body?.fresh }); res.status(r.status).json(r.body); }
+  try { const r = await _deskAskRun(req.body?.q, req.body?.who, { mode: req.body?.mode, fresh: !!req.body?.fresh, depth: req.body?.depth }); res.status(r.status).json(r.body); }
   catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
 });
 // POST /api/desk-ask/forget: clear Ask's conversation memory (the next question starts clean). Owner only.
@@ -9627,10 +9679,55 @@ app.post('/api/desk-ask/feedback', _ownerOnly, express.json({ limit: '8kb' }), a
     const turn = _askLast.get(at) ?? ((await _askKvJson(_ASK_MEM_KV)) ?? []).find(t => t.at === at) ?? null;
     if (!turn) return res.status(404).json({ ok: false, error: 'that answer is no longer held' });
     const list = (await _askKvJson(_ASK_FB_KV)) ?? [];
-    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, steps: turn.steps ?? null };
+    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, style: turn.style ?? null, deep: !!turn.deep, timing: turn.timing ?? null, steps: turn.steps ?? null };
     await kv.put(_ASK_FB_KV, JSON.stringify([...list.filter(x => x.at !== at), row].slice(-300)));
     res.json({ ok: true, n: Math.min(300, list.length + 1) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// THE REVIEW (owner 2026-12-12): GET /api/desk-ask/review = the thumbs (desk_ask_feedback_v1) and the evaluation runs (desk_ask_eval_v1), each
+// summarised (js/deskAskEval.js), for ask-review.html. POST /api/desk-ask/eval { ids } runs the evaluation set (js/deskAskEval.js EVAL_SET)
+// through the same agent, one question at a time, in the background: graded by rules, kept newest 20 runs. Owner only; at most 2 runs a day
+// (14 questions on DeepSeek is a few cents); never writes the conversation memory or the since-last mark.
+const _ASK_EVAL_KV = 'desk_ask_eval_v1';
+let _askEvalJob = null, _askEvalDay = { date: null, n: 0 };
+app.get('/api/desk-ask/review', _ownerOnly, async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const E = await import('./js/deskAskEval.js');
+    const fb = (await _askKvJson(_ASK_FB_KV)) ?? [], runs = (await _askKvJson(_ASK_EVAL_KV)) ?? [];
+    res.json({ ok: true, feedback: { summary: E.summariseFeedback(fb), rows: fb.slice(-120).reverse() }, eval: { set: E.EVAL_SET, runs: runs.slice().reverse(), running: _askEvalJob } });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/desk-ask/eval', _ownerOnly, express.json({ limit: '4kb' }), async (req, res) => {
+  try {
+    const E = await import('./js/deskAskEval.js');
+    if (_askEvalJob) return res.status(409).json({ ok: false, error: 'an evaluation run is already going', running: _askEvalJob });
+    const today = _dpLondonDate(Date.now());
+    if (_askEvalDay.date !== today) _askEvalDay = { date: today, n: 0 };
+    if (_askEvalDay.n >= 2) return res.status(429).json({ ok: false, error: 'two evaluation runs a day at most' });
+    const ids = Array.isArray(req.body?.ids) && req.body.ids.length ? req.body.ids.map(String) : null;
+    const items = E.EVAL_SET.filter(x => !ids || ids.includes(x.id));
+    if (!items.length) return res.status(400).json({ ok: false, error: 'no such questions in the set' });
+    _askEvalDay.n++;
+    const run = { at: Date.now(), done: 0, of: items.length };
+    _askEvalJob = run;
+    res.json({ ok: true, started: run });
+    (async () => {
+      const results = [];
+      for (const it of items) {
+        for (let w = 0; _askBusy && w < 120; w++) await new Promise(r => setTimeout(r, 1000));   // the owner's own questions go first
+        const t = Date.now();
+        let r;
+        try { r = await _deskAskRun(it.q, null, { mode: it.mode ?? 'screen', eval: true }); } catch (e) { r = { status: 500, body: { ok: false, error: e.message } }; }
+        const ms = Date.now() - t, b = r.body ?? {};
+        results.push({ id: it.id, q: it.q, ms, grade: E.gradeAnswer(it, b, ms), answer: b.answer ?? null, error: b.ok ? null : b.error ?? null, model: b.model ?? null, steps: b.steps ?? [], rounds: b.rounds ?? null, check: b.check ?? null, style: b.style ?? null });
+        run.done++;
+      }
+      const prev = (await _askKvJson(_ASK_EVAL_KV)) ?? [];
+      const row = { at: run.at, finishedAt: Date.now(), model: results.find(x => x.model)?.model ?? null, summary: E.summariseRun(results), results };
+      await kv.put(_ASK_EVAL_KV, JSON.stringify([...prev, row].slice(-20))).catch(e => console.warn('[desk-ask] eval not saved:', e.message));
+    })().catch(e => console.warn('[desk-ask] eval run failed:', e.message)).finally(() => { _askEvalJob = null; });
+  } catch (e) { _askEvalJob = null; res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/desk-ask/forget', _ownerOnly, async (_req, res) => {
   try { await kv.put(_ASK_MEM_KV, '[]'); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

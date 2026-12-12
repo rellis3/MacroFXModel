@@ -110,10 +110,14 @@ export const TOOLS = {
   library: { args: '{ "query": words }', what: 'search what the desk has learned: lesson notes from videos and courses, the quant playbook, method lessons and build ideas' },
   positions: { args: '{}', what: 'the live book as the signal copier last reported it (read only): open positions, pending orders, balance, today\'s closed trades' },
   since_last: { args: '{}', what: 'what changed since the owner last asked "what\'s changed": book ratings, key prices, new headlines, the risk state' },
+  unusual: { args: '{ "instrument": as for prices (also bond futures-style CFDs USB10Y_USD, USB02Y_USD, DE10YB_EUR: these are PRICES, so price up = yield down) }', what: 'how unusual today is for one market against about ten years of its own daily history: the move in typical days and its percentile, when a move this big last happened, the range, where it sits in its 20/60/250-day range, the streak' },
+  history: { args: '{ "instrument": as for prices, "condition": "move" | "streak" | "high" | "low", "z": optional move size in typical days, "sign": optional "up" | "down", "n": optional streak length, "days": optional N for a new N-day high or low }', what: 'the last times this happened in that market (defaults: like today) and what followed 1, 5 and 20 days later, beside ordinary days (the benchmark) with a noise flag: history, not a tested rule' },
+  track_record: { args: '{ "instrument": optional market name as the book cards use it (e.g. "EURUSD", "GOLD"); none = the whole book }', what: 'the desk\'s own recent calls and how they scored (card rating, direction, R, the evening review\'s lesson): use it to own a call, right or wrong' },
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
 
-import { ANSWER_SHAPE, EXAMPLE, questionKind, unsupportedNumbers, checkNote } from './deskAskStyle.js';
+import { ANSWER_SHAPE, EXAMPLE, questionKind, unsupportedNumbers, checkNote, answerFromParts, tidyAnswer, styleIssues, styleNote } from './deskAskStyle.js';
+import { instrumentsIn } from './deskAskHistory.js';
 
 const fin = Number.isFinite;
 const clip = (s, n) => { s = String(s ?? ''); return s.length > n ? `${s.slice(0, n)}… [cut: ${s.length - n} more characters]` : s; };
@@ -204,7 +208,7 @@ export function parseReply(text) {
 }
 
 /** The system prompt: what the agent is, the tools it has, the rules and the reply format. */
-export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS, who = 'helix', engines = null, mode = 'screen', clock = '' } = {}) {
+export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps = MAX_STEPS, who = 'helix', engines = null, mode = 'screen', clock = '', deep = false } = {}) {
   const sp = SPECIALISTS[who] ?? SPECIALISTS.helix;
   const list = tools.filter(t => TOOLS[t]).map(t => `- ${t} ${TOOLS[t].args}: ${TOOLS[t].what}`).join('\n');
   const ds = Object.entries(CORE_DATASETS).filter(([k]) => !sp.datasets || sp.datasets.includes(k)).map(([k, v]) => `  ${k}: ${v}`).join('\n');
@@ -232,82 +236,185 @@ RULES
 ${voice}
 - Talk like a colleague on the desk: state what is so, plainly. No rhetorical questions, no closing offer ("let me know if ..."), never end on a question.
 - The live book (positions tool) is described, never managed: no advice to close, add, move a stop or hold.
-- You have at most ${maxSteps} rounds of tool calls, ${MAX_CALLS_PER_STEP} calls a round. Do not repeat a call already made.
+- How big or rare a move is: the unusual tool (size in typical days, percentile, biggest since). What usually follows: the history tool, always
+  with its benchmark (ordinary days) and its noise flag, never as a prediction; under 20 cases is an anecdote. A tested Evidence Book verdict outranks it.
+- The desk's own calls (track_record): when the question touches a market the desk rated lately, say what it said and how it went, plainly,
+  wrong calls included ("we leaned long gold on Tuesday; it fell, because ...").
+- Some results may already be there before your first reply (looked up up front): use them, do not ask for them again.
+- You have at most ${maxSteps} rounds of tool calls, ${MAX_CALLS_PER_STEP} calls a round. Do not repeat a call already made. Ask for everything a round needs at once.${deep ? `
+- DEEP MODE: the owner asked for a thorough answer. Look things up from both sides (what supports the obvious reading and what argues against
+  it), with history, the desk's record and the Evidence Book. When you have what you need, reply { "ready": true }: a deeper model then writes
+  the answer from your results.` : ''}
 
 ${ANSWER_SHAPE}
 
 ${EXAMPLE}
 
-REPLY with JSON only, one of:
-{ "calls": [ { "tool": "<name>", "args": { ... } } ] }       to look things up
-{ "answer": "plain text in the shape above (labels at the start of each part, a blank line between parts)", "spoken": "one or two short sentences to read aloud: the bottom line, and the picture when there is one; no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
+REPLY with one JSON object and nothing else (no text before or after it, no markdown inside the strings), one of:
+{ "calls": [ { "tool": "<name>", "args": { ... } } ] }       to look things up${deep ? `
+{ "ready": true }                                            when the looking up is done (deep mode)` : ''}
+{ "answer": "ONE string of plain text in the shape above (labels at the start of each part, a blank line between parts written as \\n\\n)", "spoken": "one or two short sentences to read aloud: the bottom line, and the picture when there is one; no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
+}
+
+/** A reply's tool calls, whatever shape the model used: { calls: [...] }, one call object, "name"/"arguments"/"parameters", args as a JSON string. */
+export function normaliseCalls(j) {
+  if (!j || typeof j !== 'object') return [];
+  const list = Array.isArray(j.calls) ? j.calls : Array.isArray(j.tool_calls) ? j.tool_calls : Array.isArray(j) ? j : j.tool || j.name ? [j] : [];
+  return list.map(c => {
+    const f = c?.function && typeof c.function === 'object' ? c.function : c;
+    let args = f?.args ?? f?.arguments ?? f?.parameters ?? f?.input ?? {};
+    if (typeof args === 'string') { try { args = JSON.parse(args); } catch { args = {}; } }
+    return { tool: String(f?.tool ?? f?.name ?? ''), args: args && typeof args === 'object' && !Array.isArray(args) ? args : {} };
+  }).filter(c => c.tool);
+}
+
+/** Sources as short strings, whatever the model sent (strings, or { tool, args } objects). */
+const sourceList = a => (Array.isArray(a) ? a : a ? [a] : []).slice(0, 12).map(x => (typeof x === 'string' ? x : x && typeof x === 'object' ? [x.tool ?? x.name ?? x.source ?? '', x.args ? JSON.stringify(x.args) : x.dataset ?? x.id ?? ''].filter(Boolean).join(' ') : String(x)));
+
+/**
+ * SPEED: the lookups the question obviously needs, made before the first model call, in parallel, so a round trip is saved (DeepSeek answers
+ * at a few dozen tokens a second; every round is a full call). Only tools on offer; at most MAX_CALLS_PER_STEP + 1.
+ */
+export function prefetchPlan(q, kind, names = []) {
+  const has = t => names.includes(t), inst = instrumentsIn(q), first = inst[0], plan = [];
+  const add = (tool, args) => { if (has(tool)) plan.push({ tool, args }); };
+  const word = { XAU_USD: 'gold', WTICO_USD: 'oil', NAS100_USD: 'nasdaq', SPX500_USD: 's&p', USB10Y_USD: 'treasury' }[first] ?? (first ? first.replace('_', '') : '');
+  if (kind === 'catch-up') return [];
+  if (kind === 'my-book') { add('positions', {}); return plan; }
+  if (kind === 'priced') { add('core', { dataset: 'cb-pricing' }); add('core', { dataset: 'event-calendar' }); return plan; }
+  if (kind === 'concept') { add('library', { query: String(q).slice(0, 120) }); return plan; }
+  if (kind === 'track') { add('track_record', first ? { instrument: first } : {}); return plan; }
+  if (!first) { if (kind === 'why-moved') { add('news', { hours: 24 }); add('core', { dataset: 'risk-state' }); } return plan; }
+  if (kind === 'why-moved') { add('prices', { instrument: first, granularity: 'M15', count: 96 }); add('unusual', { instrument: first }); add('news', { hours: 24, query: word }); return plan; }
+  if (kind === 'history') { add('unusual', { instrument: first }); add('history', { instrument: first }); return plan; }
+  if (kind === 'compare') { for (const i of inst.slice(0, 2)) add('unusual', { instrument: i }); return plan; }
+  if (kind === 'outlook') { add('prices', { instrument: first, granularity: 'D', count: 30 }); add('unusual', { instrument: first }); add('track_record', { instrument: first }); return plan; }
+  add('prices', { instrument: first, granularity: 'D', count: 30 }); add('unusual', { instrument: first });
+  return plan;
+}
+
+/** Round budgets per mode: voice is short (the owner may be driving), deep gathers more and writes once with the deeper model. */
+export const MODES = {
+  screen: { maxSteps: MAX_STEPS - 1, budgetMs: 75_000 },
+  voice: { maxSteps: 2, budgetMs: 35_000 },
+  deep: { maxSteps: 7, budgetMs: 240_000 },
+};
+
+/** "deep: ...", "think hard about ...", "go deep on ..." -> deep mode, with the cue removed. */
+export function deepCue(q) {
+  const s = String(q ?? '').trim(), m = s.match(/^(?:deep(?:\s+mode)?\s*[:,-]\s*|(?:please\s+)?(?:think (?:hard|harder|deeply|carefully)|go deep|dig deep|deep dive)(?:\s+(?:on|about|into))?\s*[:,-]?\s*)/i);
+  return m && s.length > m[0].length + 2 ? { deep: true, q: s.slice(m[0].length).trim() } : { deep: false, q: s };
 }
 
 /**
- * Run the loop. `callModel({ system, prompt, maxTokens })` -> { text, model }; `tools[name](args)` -> Promise<any> (any value; errors are
- * reported back to the model as the result). Returns { ok, answer, sources, steps: [{ tool, args, ok, ms }], model, rounds } or
+ * Run the loop. `callModel({ system, prompt, maxTokens, json })` -> { text, model }; `tools[name](args)` -> Promise<any> (any value; errors are
+ * reported back to the model as the result). Returns { ok, answer, sources, steps: [{ tool, args, ok, ms }], model, rounds, kind, timing } or
  * { ok: false, error, steps }.
+ *   prefetch  run prefetchPlan's lookups before the first call (server: on; tests: off unless asked)
+ *   budgetMs  wall-clock budget: past 60% of it the next round must answer, and the check round is skipped when there is no time left
+ *   deep      gather with callModel, then ONE write with callDeep (the deeper model: DeepSeek's reasoner) over everything gathered
  */
-export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix', engines = null, mode = 'screen', clock = '', memory = '', check = true }) {
+export async function runAskAgent({ q, base, callModel, tools, today = '', maxSteps = MAX_STEPS, cacheMark = '', now = () => 0, who = 'helix', engines = null, mode = 'screen', clock = '', memory = '', check = true,
+  prefetch = false, budgetMs = Infinity, deep = false, callDeep = null }) {
   const names = Object.keys(tools ?? {}).filter(t => TOOLS[t]);
-  const system = buildSystem({ tools: names, today, maxSteps, who, engines, mode, clock });
+  const system = buildSystem({ tools: names, today, maxSteps, who, engines, mode, clock, deep });
   const kind = questionKind(q);
   const lead = `QUESTION: ${q}\nKIND OF QUESTION: ${kind.kind}. Checks before answering: ${kind.checks}\n\nBASE CONTEXT\n${base}\n\n${memory ? `RECENT CONVERSATION (oldest first)\n${memory}\n\n` : ''}`;
-  let checked = null, first = null;     // the number check runs once: the flagged numbers, and the first answer as the fallback
+  let checked = null, first = null, styled = null;     // the check runs once: the flagged numbers / style, and the first answer as the fallback
   const obs = [];   // { tool, args, text }
   const steps = [];
   const seen = new Set();
+  const t0 = now(), timing = { modelMs: 0, toolMs: 0, calls: 0, prefetched: 0 };
   let model = null;
   const transcript = () => {
     if (!obs.length) return 'No tool calls yet.';
-    const parts = obs.map((o, i) => `#${i + 1} ${o.tool} ${JSON.stringify(o.args)}\n${o.text}`);
+    const parts = obs.map((o, i) => `#${i + 1} ${o.tool} ${JSON.stringify(o.args)}${o.pre ? ' (looked up before you were asked)' : ''}\n${o.text}`);
     let total = parts.reduce((n, p) => n + p.length, 0);
     for (let i = 0; i < parts.length - 2 && total > TRANSCRIPT_CHARS; i++) { const short = clip(parts[i], 800); total -= parts[i].length - short.length; parts[i] = short; }
     return `TOOL RESULTS SO FAR\n${parts.join('\n\n')}`;
   };
-  let limit = maxSteps + 1;
-  const evidence = () => `${q}\n${base}\n${memory}\n${obs.map(o => o.text).join('\n')}`;
-  for (let round = 1; round <= limit; round++) {
-    const last = round > maxSteps;
-    const tail = `${transcript()}\n\n${last ? 'No more tool calls: reply now with { "answer", "spoken", "sources" } from what you have.' : `Round ${round} of ${maxSteps}. Reply with calls or the answer.`}`;
-    const r = await callModel({ system, prompt: `${lead}${cacheMark}${tail}`, maxTokens: 3000 });
-    model = r?.model ?? model;
-    const j = parseReply(r?.text);
-    if (j && typeof j.answer === 'string' && j.answer.trim()) {
-      const spoken = typeof j.spoken === 'string' && j.spoken.trim() ? j.spoken.trim().slice(0, 600) : null;
-      const out = { ok: true, answer: j.answer.trim().slice(0, 5000), spoken, sources: Array.isArray(j.sources) ? j.sources.slice(0, 12).map(String) : [], steps, model, rounds: round, kind: kind.kind };
-      if (!check) return out;
-      const bad = unsupportedNumbers(`${out.answer}\n${spoken ?? ''}`, evidence());
-      // THE NUMBER CHECK (once): numbers no tool returned go back to the model to look up, remove or label; one more call at most
-      if (!checked && bad.length) { checked = bad; first = out; obs.push({ tool: 'check', args: {}, text: checkNote(bad) }); if (round >= limit) limit = round + 1; continue; }
-      return { ...out, check: { flagged: checked ?? [], fixed: !!checked, still: bad } };
-    }
-    const calls = Array.isArray(j?.calls) ? j.calls.slice(0, MAX_CALLS_PER_STEP) : [];
-    if (first && (round >= limit || !calls.length)) return { ...first, rounds: round, check: { flagged: checked, fixed: false, still: checked } };
-    if (last || !calls.length) {
-      if (last) return { ok: false, error: 'the model did not return an answer', steps, model, rounds: round };
-      obs.push({ tool: 'format', args: {}, text: 'Your reply was not valid JSON with "calls" or "answer". Reply with JSON only.' });
-      continue;
-    }
+  const ask = async (fn, a) => { const s = now(); try { return await fn(a); } finally { timing.modelMs += now() - s; timing.calls++; } };
+  const runCalls = async (calls, pre = false) => {
+    const ts = now();
     const results = await Promise.all(calls.map(async c => {
       const tool = String(c?.tool ?? ''), args = c?.args && typeof c.args === 'object' ? c.args : {};
-      const key = `${tool}:${JSON.stringify(args)}`, t0 = now();
+      const key = `${tool}:${JSON.stringify(args)}`, s = now();
       if (!names.includes(tool)) return { tool, args, ok: false, text: `unknown tool "${tool}". Tools: ${names.join(', ')}`, ms: 0 };
       if (seen.has(key)) return { tool, args, ok: false, text: 'already called with these args: use the result above', ms: 0 };
       seen.add(key);
-      try { return { tool, args, ok: true, text: asText(await tools[tool](args)), ms: now() - t0 }; }
-      catch (e) { return { tool, args, ok: false, text: `error: ${clip(e?.message ?? e, 300)}`, ms: now() - t0 }; }
+      try { return { tool, args, ok: true, text: asText(await tools[tool](args)), ms: now() - s }; }
+      catch (e) { return { tool, args, ok: false, text: `error: ${clip(e?.message ?? e, 300)}`, ms: now() - s }; }
     }));
-    for (const x of results) { obs.push({ tool: x.tool, args: x.args, text: x.text }); steps.push({ tool: x.tool, args: x.args, ok: x.ok, ms: x.ms }); }
+    timing.toolMs += now() - ts;
+    for (const x of results) { obs.push({ tool: x.tool, args: x.args, text: x.text, pre }); steps.push({ tool: x.tool, args: x.args, ok: x.ok, ms: x.ms, ...(pre ? { pre: true } : {}) }); }
+  };
+  if (prefetch && maxSteps > 0) { const plan = prefetchPlan(q, kind.kind, names).slice(0, MAX_CALLS_PER_STEP + 1); if (plan.length) { await runCalls(plan, true); timing.prefetched = plan.length; } }
+  const evidence = () => `${q}\n${base}\n${memory}\n${obs.map(o => o.text).join('\n')}`;
+  const late = () => now() - t0 > budgetMs * 0.6;
+  const done = (out, extra = {}) => ({ ...out, ...extra, timing: { ...timing, totalMs: now() - t0 } });
+  /** A reply with an answer -> the finished answer, or null to go round again (the check). */
+  const finish = (j, round) => {
+    const text = tidyAnswer(answerFromParts(j.answer));
+    if (!text) return null;
+    const spoken = typeof j.spoken === 'string' && j.spoken.trim() ? tidyAnswer(j.spoken).slice(0, 600) : null;
+    const out = { ok: true, answer: text.slice(0, 5000), spoken, sources: sourceList(j.sources), steps, model, rounds: round, kind: kind.kind, ...(deep ? { deep: true, ...(deepError ? { deepError } : {}) } : {}) };
+    if (!check) return { out };
+    const bad = unsupportedNumbers(`${out.answer}\n${spoken ?? ''}`, evidence());
+    const st = styleIssues(out.answer, { mode, spoken: spoken ?? '' });
+    const serious = st.filter(i => i.serious);
+    if (st.length) out.style = st.map(i => i.code);
+    // THE CHECK (once): numbers no tool returned, and advice wording, go back to the model to fix; skipped when the time budget is spent
+    if (!checked && !styled && (bad.length || serious.length) && !(now() - t0 > budgetMs * 0.85)) {
+      checked = bad.length ? bad : null; styled = serious.length ? serious : null; first = out;
+      obs.push({ tool: 'check', args: {}, text: [bad.length ? checkNote(bad) : '', serious.length ? styleNote(serious) : ''].filter(Boolean).join('\n') });
+      return { again: true };
+    }
+    return { out: { ...out, check: { flagged: checked ?? [], fixed: !!checked, still: bad } } };
+  };
+  const fallback = round => ({ ...first, rounds: round, check: { flagged: checked ?? [], fixed: false, still: checked ?? [] } });
+  let limit = maxSteps + 1, gathered = false, deepTries = 0, deepError = null;
+  for (let round = 1; round <= limit; round++) {
+    const last = round > maxSteps || late();
+    // DEEP: once the gathering is done (the model says ready, answers, or runs out of rounds), the deeper model writes the answer once
+    const writeDeep = deep && callDeep && !first && deepTries < 2 && (gathered || last);
+    const answerNow = last || (deep && gathered);
+    const tail = `${transcript()}\n\n${writeDeep ? DEEP_WRITE : answerNow ? 'No more tool calls: reply now with { "answer", "spoken", "sources" } from what you have.' : `Round ${round} of ${maxSteps}. Reply with calls or the answer.`}`;
+    let r;
+    if (writeDeep) deepTries++;
+    try { r = await ask(writeDeep ? callDeep : callModel, { system, prompt: `${lead}${cacheMark}${tail}`, maxTokens: writeDeep ? 6000 : 3000, json: !writeDeep }); }
+    catch (e) { if (!writeDeep) throw e; deepError = clip(e?.message ?? e, 200); deepTries = 2; if (round >= limit) limit = round + 1; continue; }   // the deeper model failed: the quick one writes
+    model = r?.model ?? model;
+    const j = parseReply(r?.text);
+    if (writeDeep && !(j && j.answer != null)) { if (round >= limit) limit = round + 1; if (deepTries < 2) obs.push({ tool: 'format', args: {}, text: 'Your reply was not valid JSON with "answer". Reply with JSON only.' }); continue; }
+    if (deep && callDeep && !first && !writeDeep && deepTries < 2 && j && (j.ready === true || j.answer != null)) { gathered = true; if (round >= limit) limit = round + 1; continue; }
+    if (j && j.answer != null) {
+      const f = finish(j, round);
+      if (f?.out) return done(f.out);
+      if (f?.again) { if (round >= limit) limit = round + 1; continue; }
+    }
+    const calls = normaliseCalls(j).slice(0, MAX_CALLS_PER_STEP);
+    if (first && (round >= limit || !calls.length)) return done(fallback(round));
+    if (last || !calls.length) {
+      if (last || (deep && gathered)) { if (first) return done(fallback(round)); return { ok: false, error: 'the model did not return an answer', steps, model, rounds: round, timing: { ...timing, totalMs: now() - t0 } }; }
+      obs.push({ tool: 'format', args: {}, text: 'Your reply was not valid JSON with "calls" or "answer". Reply with JSON only.' });
+      continue;
+    }
+    await runCalls(calls);
   }
-  if (first) return { ...first, check: { flagged: checked, fixed: false, still: checked } };
-  return { ok: false, error: 'the model did not return an answer', steps, model, rounds: limit };
+  if (first) return done(fallback(limit));
+  return { ok: false, error: 'the model did not return an answer', steps, model, rounds: limit, timing: { ...timing, totalMs: now() - t0 } };
 }
+
+/** The deep write's instruction (the deeper model sees everything gathered and writes once). */
+export const DEEP_WRITE = `DEEP ANSWER: the looking up is done. Now think it through before you write: lay out the chain of cause and effect, then argue the strongest case
+AGAINST that reading from the same results, and keep whichever the data supports better (name the other as the weak link). Check every number
+against the results above. Then reply with JSON only: { "answer", "spoken", "sources" } in the shape above. Same length limits as ever: deep
+means better reasoned, not longer.`;
 
 /** A step as one short label for the page ("prices EURUSD D", "core cb-pricing"). */
 export function stepLabel(s) {
   const a = s?.args ?? {};
-  const bits = [a.dataset, a.key, a.path, a.instrument, a.granularity, a.analyst, a.query && `"${String(a.query).slice(0, 40)}"`, a.hours && `${a.hours}h`].filter(Boolean);
+  const bits = [a.dataset, a.key, a.path, a.instrument, a.condition, a.granularity, a.analyst, a.query && `"${String(a.query).slice(0, 40)}"`, a.hours && `${a.hours}h`].filter(Boolean);
   return `${s?.tool ?? '?'}${bits.length ? ` ${bits.join(' ')}` : ''}${s?.ok === false ? ' (failed)' : ''}`;
 }
 
