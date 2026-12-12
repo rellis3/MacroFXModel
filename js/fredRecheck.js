@@ -73,4 +73,36 @@ export function applyFredCheck(rows = [], check = null) {
   });
 }
 
+/**
+ * FIRST PRINTS READ FROM ALFRED BY HAND (validation 2026-12-11/12). The re-check above only reaches a read once POST /api/econ-surprise/fred-recheck
+ * has run and saved its patches; on 2026-12-12 production still served US payrolls 2026-10-02 = 162K (September first printed 29K) and
+ * 2026-11-06 = 29K (October first printed 165K), so the job had not run or not saved, and the read had nothing to fold in. These rows are folded in on
+ * every read whether or not the job ever runs; a saved re-check overrides them row by row. Each value is the release-day vintage of the FRED
+ * series (alfred.stlouisfed.org alfredgraph.csv?id=PAYEMS&vintage_date=<release day>): actual = new month minus the month before in that vintage,
+ * prior = the month before minus the one before it (as the market saw the previous month that morning).
+ *   vintage 2026-09-04: Jun 158892, Jul 158913, Aug 159075            -> Aug +162K, Jul +21K
+ *   vintage 2026-10-02: Jul 158882, Aug 159015, Sep 159044            -> Sep  +29K, Aug +133K
+ *   vintage 2026-11-06: Aug 159068, Sep 159128, Oct 159293            -> Oct +165K, Sep  +60K
+ *   vintage 2026-12-04: Sep 159071, Oct 159215, Nov 159209            -> Nov   -6K, Oct +144K
+ */
+export const FIRST_PRINTS = [
+  { country: 'US', event: 'Non-Farm Employment Change', at: '2026-09-04T12:30:00Z', actual: '162K', prior: '21K' },
+  { country: 'US', event: 'Non-Farm Employment Change', at: '2026-10-02T12:30:00Z', actual: '29K', prior: '133K' },
+  { country: 'US', event: 'Non-Farm Employment Change', at: '2026-11-06T13:30:00Z', actual: '165K', prior: '60K' },
+  { country: 'US', event: 'Non-Farm Employment Change', at: '2026-12-04T13:30:00Z', actual: '-6K', prior: '144K' },
+];
+/** FIRST_PRINTS as re-check results: Map(rowKey -> { actual, prior }). */
+export function firstPrintResults(list = FIRST_PRINTS) {
+  return new Map((list ?? []).map(p => [rowKey({ country: p.country, event: p.event, ms: Date.parse(p.at) }), { actual: p.actual, prior: p.prior }]));
+}
+/**
+ * The check a read folds in: patches from the hand-read first prints (against the rows as they are now), then the saved re-check's patches over
+ * them (the job reads every FRED-filled row; where it has a patch for a row, it wins).
+ */
+export function effectiveCheck(rows = [], saved = null, list = FIRST_PRINTS) {
+  const { patches } = fredCheckPatches(rows, firstPrintResults(list));
+  if (!Object.keys(patches).length) return saved;
+  return { ...(saved ?? {}), checkedAt: saved?.checkedAt ?? 'ALFRED first prints (js/fredRecheck.js FIRST_PRINTS)', patches: { ...patches, ...(saved?.patches ?? {}) } };
+}
+
 export { REV_FIELDS };

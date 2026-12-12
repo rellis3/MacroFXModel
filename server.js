@@ -277,7 +277,7 @@ import { crackHistory as _crackHistory, crackContext as _crackContext } from './
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
-import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
+import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey, effectiveCheck as _fredEffectiveCheck } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
@@ -24839,7 +24839,10 @@ import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
   if (rawRows) return rows;
-  return _dedupeReleases(_applyFredCheck(_applyPolicyCorrections(rows, await _policyCheckLoad()), await _fredCheckLoad()));
+  // the FRED check folded in is the saved re-check over the hand-read ALFRED first prints (js/fredRecheck.js effectiveCheck): the read corrects
+  // the known shifted payrolls even if POST /api/econ-surprise/fred-recheck has never run (validation 2026-12-11: it had not, on production)
+  const fixed = _applyPolicyCorrections(rows, await _policyCheckLoad());
+  return _dedupeReleases(_applyFredCheck(fixed, _fredEffectiveCheck(fixed, await _fredCheckLoad())));
 }
 // THE FRED RE-CHECK (2026-12-05, js/fredRecheck.js): rows filled from FRED before the day-before vintage fix could hold the previous release's
 // number (US payrolls 2026-11-06 = 29K, September's print). Like the policy check, the corrections live in their own key and are folded in on
@@ -24847,9 +24850,10 @@ async function _readSurpriseStore({ raw: rawRows = false } = {}) {
 const _FRED_CHECK_KV = 'econ_surprise_fred_check_v1';
 let _fredCheck = null, _fredCheckLoaded = false, _fredCheckJob = { running: false, last: null };
 async function _fredCheckLoad() {
-  if (_fredCheck || _fredCheckLoaded) return _fredCheck;
-  _fredCheckLoaded = true;
-  try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
+  // a failed KV read is asked again after 10 minutes; before 2026-12-12 one failure left every read uncorrected until the next restart
+  if (_fredCheck || (_fredCheckLoaded && (_fredCheckLoaded === true || Date.now() - _fredCheckLoaded < 10 * 60_000))) return _fredCheck;
+  // getStrict: kv.get turns a Cloudflare read failure into null, which read exactly like "never saved" and was cached as such
+  try { const raw = await kv.getStrict(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; _fredCheckLoaded = true; } catch { _fredCheck = null; _fredCheckLoaded = Date.now(); }
   return _fredCheck;
 }
 // Both one-off jobs below keep their progress in KV every few steps and carry on after a restart (a deploy restarts the server, and other
