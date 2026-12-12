@@ -329,6 +329,8 @@ registerJarvisModule({
       // THE WEEK PROGRAMMES (owner-only server blocks, js/helixRoutes.js): the week in review and the week ahead read only these, never the live intraday feeds
       let week = null, weekAhead = null;
       if (prog.programme === 'weekly') { try { week = await api.jf('/api/helix/week', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { week = null; } }
+      // the Weekly Editor's words (written from Saturday 06:00, already through the Letter's guards): the hook, the story, the people, the puzzle. None = the template alone.
+      if (prog.programme === 'weekly' && week?.ok && week.from) { try { const e = await api.jf(`/api/helix/weekly-editor?week=${week.from}`, { timeoutMs: 8000, cache: 'no-store' }); if (e?.ok && e.fields?.headline) week = { ...week, editor: e.fields }; } catch (e) { /* the template alone */ } }
       if (prog.programme === 'weekly' && week?.ok) { filmLinks = {}; try { const f = await weekFilm(week); if (f) { week = { ...week, film: f.film }; filmLinks = f.links; } } catch (e) { /* the fly-by falls back to the day records */ } }
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
       cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, story, scorecard, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod, factcheck, confidence } };

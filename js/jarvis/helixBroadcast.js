@@ -229,6 +229,13 @@ export async function mount(app, deps) {
     const q = String(req.query.week ?? ''), week = weekDates(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps)); if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
     res.json(await runWeeklyEditor(week, req.headers?.cookie ?? ''));
   });
+  // the Saturday video reads the same words (js/terminal/weekProgrammeCore.js editorSegs: the hook, the story, the people, the puzzle); { ok:false } = the template alone
+  app.get('/api/helix/weekly-editor', deps.ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const q = String(req.query.week ?? ''), week = weekDates(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps)); if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
+    const ed = deps.r2?.configured?.() ? await deps.r2.getJSON(WEDIT(week[0])).catch(() => null) : null;
+    res.json(ed?.ok ? { ok: true, mon: week[0], at: ed.at, fields: ed.fields } : { ok: false, mon: week[0], error: ed ? 'the words did not survive the checks' : 'not written yet' });
+  });
   app.get('/api/helix/weekly-digest', deps.ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const q = String(req.query.week ?? ''), day = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps), week = weekDates(day);

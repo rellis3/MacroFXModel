@@ -159,10 +159,11 @@ test('10. script lint: no fixture day, in any cut, says what the 27 Nov evening 
 // ───────── THE WEEK PROGRAMMES and WEEKEND MODE (owner, 28 Nov 2026: the Saturday "weekly recap" was a daily snapshot: "Gold up 2.4% so far today", "This morning's typical ranges",
 // an empty currency-strength panel, "AS OF 27 NOV · STALE"). Fixtures: the blocks the server built from the live routes that day (helixWeek.fixtures.mjs). ─────────
 import { WEEK, WEEKAHEAD, WEEK_FILM } from './helixWeek.fixtures.mjs';
-import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel, chainFilm, chainStopText, cotLine, pricedSay } from './weekProgrammeCore.js';
+import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel, chainFilm, chainStopText, cotLine, pricedSay, planWeek } from './weekProgrammeCore.js';
 import { readSeconds } from './showCore.js';
 import { SPECIAL_SEGMENTS, wantedSceneIds } from './broadcastCore.js';
 import { asOfLabel } from './helixAsOf.js';
+import { plainMarket } from './jarvisNames.js';
 
 const SAT = new Date('2026-11-28T09:00:00Z'), SUN = new Date('2026-11-29T18:00:00Z');
 const NEVER_ON_A_WEEKEND = [/so far today/i, /this morning/i, /\btoday's\b/i, /\btoday\b/i, /STALE/, /\bthe last hour\b(?! of)/i, /\bundefined\b/, /\bNaN\b/, /\bnull\b/];
@@ -279,7 +280,7 @@ test('WEEK 1. chainFilm: breaks and heals against the session before, the counts
 
 test('WEEK 5. releases: every print said, each with its actual or one explicit "not in our feed"; never the expected as the result', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), t = P.items.find(x => x.scene?.id === 'wkreleases').text;
-  assert.match(t, /^The week's releases: five high-impact prints, in two releases\./);
+  assert.match(t, /^(?:Along the timeline[^.]*\. )?The week's releases: five high-impact prints, in two releases\./);
   for (const n of ['CPI month on month', 'CPI year on year', 'Trimmed Mean CPI', 'Core PCE Price Index', 'Prelim GDP']) assert.match(t, new RegExp(n), n);
   assert.match(t, /Australia CPI month on month \(0\.4 percent expected\), CPI year on year \(4\.7 percent expected\) and Trimmed Mean CPI month on month \(0\.3 percent expected\) were released; the actuals aren't in our feed\./);
   assert.match(t, /US Core PCE Price Index month on month printed 0\.3 percent, in line with the forecast; and Prelim GDP quarter on quarter printed 4\.3 percent against 3\.5 percent expected, a 5\.4 standard deviation surprise\./);
@@ -292,7 +293,7 @@ test('WEEK 5. releases: every print said, each with its actual or one explicit "
 
 test('WEEK 3. central banks: no decision shows the week\'s CB events and the next decisions with what is priced; a decision week shows the decisions', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), sc = P.items.find(x => x.scene?.id === 'wkcb'), t = sc.text, html = sc.scene.panel.html;
-  assert.match(t, /^No G10 central bank decided this week\. On the calendar instead: the Bank of England's Monetary Policy Report hearings on Wednesday, the Bank of England's Financial Stability Report on Thursday, the ECB's meeting accounts on Thursday and six central-bank speakers\./);
+  assert.match(t, /^(?:On the board[^.]*\. )?No G10 central bank decided this week\. On the calendar instead: the Bank of England's Monetary Policy Report hearings on Wednesday, the Bank of England's Financial Stability Report on Thursday, the ECB's meeting accounts on Thursday and six central-bank speakers\./);
   assert.match(t, /The next decision: the RBA on Tuesday the eighth of December; the January contract sits at the policy rate\. Then the Fed, the Bank of Canada and the RBNZ on Wednesday\./);
   assert.match(html, /NO G10 DECISION · CB EVENTS THIS WEEK/); assert.match(html, /Monetary Policy Report Hearings/); assert.match(html, /ECB Monetary Policy Meeting Accounts/); assert.match(html, /FPC Statement/);
   assert.match(html, /NEXT DECISIONS · WHAT THE FUTURES PRICE/); assert.match(html, /Tue 8 Dec AUD/); assert.match(html, /\+27 bp by JAN/); assert.match(html, /at the meeting/);
@@ -301,12 +302,12 @@ test('WEEK 3. central banks: no decision shows the week\'s CB events and the nex
   // a decision week (the RBA on Tuesday 1 Dec, fixture): the decision is said with its actual and shown in the left box
   const dec = { ...WEEK, cb: { ...WEEK.cb, decisions: [{ date: '2026-11-24', time: '03:30', ccy: 'AUD', bank: 'the RBA', event: 'Cash Rate', actual: '4.85%', forecast: '4.85%', previous: '4.85%' }] } };
   const D2 = weekly(dec).items.find(x => x.scene?.id === 'wkcb');
-  assert.match(D2.text, /^Central banks this week: the RBA set 4\.85 percent\./); assert.match(D2.scene.panel.html, /DECISIONS THIS WEEK/); assert.match(D2.scene.panel.html, /Tue 24 Nov AUD<\/span><b class="bp-tx">4\.85% \(exp 4\.85%\)/);
+  assert.match(D2.text, /^(?:On the board[^.]*\. )?Central banks this week: the RBA set 4\.85 percent\./); assert.match(D2.scene.panel.html, /DECISIONS THIS WEEK/); assert.match(D2.scene.panel.html, /Tue 24 Nov AUD<\/span><b class="bp-tx">4\.85% \(exp 4\.85%\)/);
 });
 
 test('WEEK 4. positioning: positions as of the Tuesday, published the Friday, the Thanksgiving delay, the change from the report before; the same in the week ahead', () => {
   const P = weekly({ ...WEEK, film: WEEK_FILM }), c = P.items.find(x => x.scene?.id === 'wkcot');
-  assert.match(c.text, /^Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\. The largest changes from the report before, 10 to 17 November,/);
+  assert.match(c.text, /^(?:Each bar[^.]*\. )?Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\. The largest changes from the report before, 10 to 17 November,/);
   assert.match(c.scene.panel.html, /CHANGE 10 NOV → 17 NOV, POINTS/); assert.match(c.scene.panel.html, /POSITIONS AS OF TUESDAY 17 NOVEMBER · PUBLISHED FRIDAY 20 NOVEMBER · NEXT \(24 NOV\) DUE MONDAY 30 NOVEMBER/);
   assert.doesNotMatch(c.scene.panel.html, /ON THE WEEK/);
   const A = planBroadcast({ now: SUN, weekAhead: WEEKAHEAD }, { hooks: [], programme: 'weekahead', mode: 'full' }), a = A.items.find(x => x.scene?.id === 'wacot');
@@ -499,4 +500,28 @@ test('WEEK AHEAD 6. the delayed COT report said plainly; the usual week as histo
   const e = P.items.find(x => x.scene?.id === 'waevid').text;
   assert.match(e, /^What the desk's tests say about weeks like this, each with its Evidence Book grade\./); assert.equal((e.match(/\b(Graded validated|Also validated|Validated in the Evidence Book|That one is validated too)\b/g) ?? []).length, 3);
   assert.doesNotMatch(e, /A big surprise/, 'the surprise result has its own scene');
+});
+
+test('WEEK EDITOR SPOKEN (owner 2026-12-12, Grok review): the hook before the greeting, the story after the lead, the people in positioning, the puzzle before the scorecard; the voice says what is on screen; without the words, the template unchanged', () => {
+  const key = (WEEK.moves ?? [])[0]?.key ?? 'GOLD', printed = plainMarket(key);
+  const editor = { headline: 'Central banks did as told, and markets still lost their footing', dek: 'Five banks met. Nothing was calm.',
+    story: { title: 'A week of box-ticking that was not', text: `This was meant to be a quiet week. ${printed} moved 1.1% and 12 bp came off a yield. Traders read the tone, not the rate.` },
+    puzzle: { title: 'Everything on forecast, nothing calm', text: 'Every decision matched the forecast. Markets moved anyway, and long yields fell, which does not fit a hawkish story. The last sentence was clipped and…' },
+    people: 'Speculators had crowded into one side, so they had the most to lose.' };
+  const P = weekly({ ...WEEK, editor }), all = weekLint(P, 'weekly with the editor');
+  assert.match(P.items[0].text, /^Central banks did as told, and markets still lost their footing\. Good morning\. This is Helix/, 'the hook opens the programme');
+  const segs = P.segments.map(s => s.id);
+  assert.equal(segs[0], 'wkstory', 'the story right after the lead');
+  if (segs.includes('wkscore')) assert.equal(segs[segs.indexOf('wkscore') - 1], 'wkpuzzle', 'the puzzle before the scorecard'); else assert.ok(segs.includes('wkpuzzle'));
+  const story = P.items.find(x => x.seg?.id === 'wkstory' && x.kind === 'scene').text;
+  assert.match(story, /1\.1 percent/); assert.match(story, /12 basis points/); assert.ok(!story.includes(' / '), `printed names are spoken: ${story}`);
+  const puz = P.items.find(x => x.seg?.id === 'wkpuzzle' && x.kind === 'scene').text;
+  assert.match(puz, /^The puzzle of the week\. /); assert.ok(!/…|clipped/.test(puz), 'a clipped field ends on its last whole sentence');
+  if (segs.includes('wkcot')) assert.ok(P.items.some(x => x.seg?.id === 'wkcot' && /crowded into one side/.test(x.text ?? '')), 'the people in positioning');
+  if (segs.includes('wkcandles')) assert.match(P.items.find(x => x.seg?.id === 'wkcandles' && x.kind === 'scene').text, /^On screen, each candle is one market's whole week/, 'the voice guides the eye');
+  assert.equal((all.match(/Central banks did as told/g) ?? []).length, 1, 'the hook once');
+  // no words: the template, unchanged; and the Letter's reading (look:false) has no "on screen" lines
+  const T = weekly(WEEK); assert.match(T.items[0].text, /^Good morning\. This is Helix/); assert.ok(!T.segments.some(s => /wkstory|wkpuzzle/.test(s.id)));
+  const L = planWeek('weekly', { ...WEEK, editor }, { look: false });
+  assert.ok(!L.items.some(x => /^On screen|^Read the strip|^Along the timeline/.test(x.text ?? '')), 'no screen lines in print');
 });
