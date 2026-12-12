@@ -164,6 +164,21 @@ test('claims: reopened cited as settled, null cited as leading; hedges, other id
   assert.equal(C.scanClaims({ files, evidence, audit, allow: { files: [{ path: 'a.html' }, { path: 'c.js' }], ...allow } }).length, 0);
 });
 
+test('claims: the bare verdict word for a reopened entry, an unverified entry cited as validated, and lesson verdict boxes (2026-12-12)', () => {
+  const evidence = [{ id: 'funding-stress', verdict: 'null' }, { id: 'execution-gate', verdict: 'validated' }, { id: 'tape-speed-persistence', verdict: 'validated' }, { id: 'rates-pivot-lead', verdict: 'null' }];
+  const audit = { 'funding-stress': { status: 'reopened' }, 'execution-gate': { status: 'unverified' }, 'tape-speed-persistence': { status: 'unverified' }, 'rates-pivot-lead': { status: 'stands' } };
+  const files = [
+    { path: 'a.html', text: '<p>The overnight rate is not the warning light (funding-stress, NULL).</p>' },                       // reopened, bare NULL: hit
+    { path: 'b.html', text: '<p>The spread is <strong>Validated</strong> as decisive (<code>execution-gate</code>).</p>' },        // unverified as Validated: hit
+    { path: 'c.html', text: '<p>tape pace persists (tape-speed-persistence, banked VALIDATED, unverified by a code audit).</p>' }, // hedged
+    { path: 'd.html', text: '<div class="tl-verdict null" data-evidence="funding-stress">\n<span>Desk test</span>\n<span><strong>funding-stress: NULL.</strong></span></div>' }, // in its own verdict box: verdicts.js adds the note
+    { path: 'e.html', text: '<div class="tl-verdict null" data-evidence="rates-pivot-lead">\n<span>also funding-stress, NULL here</span></div>' }, // a box for another id does not cover it: hit
+    { path: 'f.html', text: '<p>rates-pivot-lead: NULL, 54.1% against a 54.1% base rate.</p>' },                                  // stands: no rule
+  ];
+  const hits = C.scanClaims({ files, evidence, audit });
+  assert.deepEqual(hits.map(h => [h.file, h.evidenceId, h.rule]), [['a.html', 'funding-stress', 'reopened-as-settled'], ['b.html', 'execution-gate', 'unverified-as-validated'], ['e.html', 'funding-stress', 'reopened-as-settled']]);
+});
+
 test('output: only wrong fails; the markdown lists the problems first', () => {
   const res = [{ group: 'A', id: 'a', label: 'A1', severity: 'ok', detail: 'fine' }, { group: 'B', id: 'b', label: 'B1', severity: 'stale', detail: 'old | data' }];
   assert.equal(C.failed(res), false);
