@@ -468,3 +468,15 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     completed bars would change their meaning. The other readers (levelReach Asia 00-07, levelsV2 and TDE 22:00 UTC + 6h, QMR gates,
     desk 08:00 open, ccyStrengthCore) each use a window the core does not hold; moving any onto the owner's one Asia (00-06 London)
     changes its numbers: owner question.
+- 2026-12-12 (duplicate calculations onto the core, after the 11 Dec validation pass):
+  - NET LIQUIDITY: three more hand copies of WALCL - TGA - RRP call js/netLiquidity.js netLiquidityBn. Production proof, old code vs
+    new on the live route's inputs: /api/liquidity-board all five items identical in value, asOf, 4w/13w change, percentile and state
+    (old code reproduces the live route byte for byte; the unrounded spark points of the net line move in the last bits, max 9e-13);
+    the Feed liquidity panel byte-identical (156 weeks, six rows); /api/state liquidity "today" 5937.2 reproduced, old = new on all
+    225 DTS days. Left, with reasons: the COG shadow G1 (works in $M; through netLiquidityBn its flow rounds differently on 1 of 39
+    stored days, 16.9 -> 16.8bn on 2026-12-08: not identical, owner call), js/globalLiquidityEngine.js (classic script shared with
+    the page, missing legs count as 0), diversification.html (browser copy, same arithmetic), the Python research copies.
+  - TGA: new L1 `tga` (js/core/tga.js, /api/core/tga): the H.4.1 week average, the H.4.1 Wednesday level and the Treasury statement
+    close, each under its own name, not merged. Switched (same fetch underneath): liquidity pulse and the state layer (DTS, identical
+    on 738 and 273 days against the live source), the Feed (WDTGAL, 228 of 228 to the bit); the Feed and Helix funding board take
+    their TGA label from it (same text). Next: the readers that need WTREGEN in $M for net liquidity.
