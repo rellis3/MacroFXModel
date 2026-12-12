@@ -109,6 +109,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
 
   /** Everything the cloud needs for one market now (or as of `at` completed slots today). */
   async function stateFor(inst, sym = null) {
+    if (!sym) sym = (await getIndex().catch(() => null))?.insts?.[inst]?.sym ?? null;     // a swing-book market: its OANDA symbol, stored with its library
     const lib = await loadLib(inst, sym);
     if (!lib) return { ok: false, inst, error: building.has(inst) || queue.some(q => q.inst === inst) ? `building the ${inst} library from OANDA 15-minute history: try again in a minute` : getHistory && (sym || buildInsts.includes(inst)) ? `no Multiverse library for ${inst} yet: building it now, try again in a minute` : `no Multiverse library for ${inst}: it is not in the server's build list; on the laptop run scripts/multiverse-engine/build_library.py then upload_library.py` };
     const raw = await getBars(inst, sym);
@@ -222,7 +223,10 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       outs.push(o);
       legs.push({ ...t, k: n.k, price: n.price, sigma: st.sg.sigma, date: st.today.date, toStopSigma: Math.abs(Math.log(t.stop / n.price)) / st.sg.sigma, openR: t.side * t.size * (n.price / t.entry - 1) * 100 / t.stopPct });
     }
-    if (!outs.length) return { ok: false, error: 'no leg of the book has a library yet', missing };
+    if (!outs.length) {
+      const closed = missing.length && missing.every(m => /no London session today/.test(m.error ?? ''));
+      return { ok: false, error: closed ? 'the book river starts with the London session: the markets are closed (weekend) or have no bar yet today' : 'no leg of the book has a library yet: they are being built from OANDA history', missing };
+    }
     const ks = new Set(legs.map(l => l.k));
     if (ks.size > 1) return { ok: false, error: 'the legs are at different points in the day (a market has no recent bars)', missing, legs };
     const c = M.bookCloud(outs, { seed: `${legs[0].date}|${legs[0].k}|${clock}` });

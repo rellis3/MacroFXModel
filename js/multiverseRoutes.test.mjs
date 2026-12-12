@@ -131,4 +131,13 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// 9. at the weekend the book replays the last full session (main's weekend replay), rather than saying libraries are missing
+{
+  const sat = Date.parse('2026-12-12T12:00:00Z'), r3 = new Map();
+  mountMultiverse({ get: (p, h) => r3.set(p, h) }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async () => true, getBars: async () => hist,
+    now: () => sat, log: { log() {} }, localDir: null, getHistory: async () => hist, buildInsts: [], getBook: async () => [{ status: 'open', asset: 'EURUSD', sym: 'EUR_USD', side: 'LONG', size: 1, entry: 1.1, stopPct: 0.5 }] });
+  const w = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r3.get('/api/multiverse/book')({ query: {} }, res)).catch(reject); });
+  assert.equal(w.ok, true, w.error); assert.ok(w.date < '2026-12-12', 'a weekday session, not Saturday'); assert.equal(w.covered, 1);
+}
+
 console.log('multiverse routes: ok');
