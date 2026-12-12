@@ -11,7 +11,8 @@
  *
  * Before writing, the mapping is checked: (A) over the ForexFactory archive's last months (first list..2025-04-04) against the archive's own
  * prints, and (B, with --store = a saved GET /api/econ-surprise?history=1) over the tracked calendar_events_nasdaq.csv (2026-07-03 on) against
- * the live store's prints. A series is kept when A and B together find at least 2 of its prints and the actual agrees on 90% or more of them. The CSV
+ * the live store's prints. A series is kept when A (or, where A finds fewer than 2 prints, A and B together) finds at least 2 of its prints and
+ * the actual agrees on 90% or more of them. The CSV
  * is used only for check B: it drops units ("-0.1" for "-0.1%", "1.9325e+10" for "19.33B"), so the stored rows take the lists' own text.
  */
 import fs from 'fs';
@@ -80,8 +81,13 @@ const check = (rows, refs, since) => {
   }
   return out;
 };
-// A and B together: at least 2 prints found, the actual equal on 90% or more of them
-const pass = (a, b) => { const m = (a?.matched ?? 0) + (b?.matched ?? 0), e = (a?.actual ?? 0) + (b?.actual ?? 0); return m >= 2 && e / m >= 0.9; };
+// at least 2 prints found, the actual equal on 90% or more of them. A alone decides once it has 2 prints: B's reference is the live store, which
+// has its own faults (2026-12-12: US PPI m/m 1.3% on both 2026-10-15 and 2026-11-13, Nasdaq 0.3% on 11-13; the shifted payrolls), and the CSV's
+// e-notation levels ('1.221e+06') break the pair-by-size rule; B is the fallback for series the archive's last months do not carry.
+const pass = (a, b) => {
+  const [m, e] = (a?.matched ?? 0) >= 2 ? [a.matched, a.actual] : [(a?.matched ?? 0) + (b?.matched ?? 0), (a?.actual ?? 0) + (b?.actual ?? 0)];
+  return m >= 2 && e / m >= 0.9;
+};
 const A_FROM = files[0]?.slice(0, 10) ?? '2025-01-02';   // the first list = New York's previous day
 const c1 = check(holeRows(parsed, { from: A_FROM, to: '2025-04-05', impactOf }), archive, Date.parse(A_FROM + 'T00:00:00Z'));
 // --store <file>: GET /api/econ-surprise?history=1 saved to a file (read-only route); its ForexFactory-named rows from 2026-07 are the second check
