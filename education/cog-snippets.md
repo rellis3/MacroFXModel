@@ -663,3 +663,27 @@ when the move that comes is bigger than the move the option price already allows
 "realised beats our forecast" but "realised beats implied": does the vol-event signal pick hours/days where the move exceeds
 what implied vol charged? That is a harder bar, because options already price recent vol (clustering), which is exactly
 what the strong-control rerun (book §38) measures.
+
+## 18. "Repo market stress does tend to be more an early warning sign … especially spreads" (#Vip-Discussion, 2026-12-12)
+
+**Context (owner screenshots, 21:14-21:28).** Garin (member) described the squeeze loop: short reserves make overnight
+money hard to find and dear, so repo and SOFR jump, overnight-funded positions pay more or can't roll, some are sold;
+"would the fed have to step in?". Jordan (member) asked what a dark pool is.
+
+> **C.OG (21:14):** Have you also ever looked into the different types of repo, general repo / special repo etc? / […]
+> repo market stress does tend to be more an early warning sign of possible larger scale stress / Then if that stress
+> continued to a much more significant level that's then when you could see moves from the fed
+>
+> **C.OG (21:19):** The biggest potential challenge when modelling all of this stuff is that people tend to focus on bank
+> reserves etc when a lot of the leverage and collateral sits outside the traditional banking system / Links a lot to the
+> derivatives markets, shadow banking, dark pools, rehypothecation and so on
+>
+> **C.OG (21:28, to Garin's "SOFR/IORB spreads or top end sofr minus the median or SRF usage?"):** And yes it could be
+> really useful to look at things like this / Especially spreads
+
+### How it maps to this repo
+SOFR − IORB, SOFR 99th − IORB and SRF usage are all tested: `repo-stress-range` CONTEXT (month-end plumbing),
+`funding-stress` NULL (mid-month tax dates; SRF drawn on 31% of sessions, tape calmer after), both on next-5-session
+range. Not tested: SOFR 99th minus the median (dispersion) and escalation over weeks, which is his actual claim. Carded
+as `research-director/agendas/funding-plumbing.md` Q1/Q2. Non-bank leverage: `nbfi-rates-vol`, `tff-basis-*`
+UNDERPOWERED. Full note: `education/intake/cog/2026-12-12-vip-repo-stress-early-warning.md`.

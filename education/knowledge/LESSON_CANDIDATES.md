@@ -12,3 +12,17 @@ a lesson. One line per item, newest at the bottom: concept · source · why it's
 ### How to write a macro morning note (2026-12-06, Nicholas Crown, informational)
 Teach the owner to write the letter themselves: rank what matters, join positioning, gamma, macro and chart into one view, state the level and what invalidates it, then score it. Built on the desk's own inputs.
 Source: [note](../intake/informational/crown/2026-12-06-crown-macro-letter-origin.md)
+
+### Shadow banking and the repo chain: where the leverage actually sits (2026-12-12, C.OG, cog)
+C.OG's point that reserves are the wrong place to look, because the leverage and collateral sit with non-banks. A
+lesson would trace one dollar: MMF → tri-party repo → dealer → hedge fund basis trade, with rehypothecation re-using the
+collateral, and show where it breaks (Sep 2019, Mar 2020). Add GC vs specials properly (today one paragraph in
+`collateral-margin-repo-markets`) and the desk's results (`nbfi-rates-vol`, `tff-basis-*`). Dark pools fit a separate
+market-structure lesson, not this one.
+Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)
+
+### The SOFR distribution, not just the print (2026-12-12, C.OG / Garin, cog)
+A short addition to `fed-corridor-iorb-srf-discount-window`: SOFR is a volume-weighted median with published 1st, 25th,
+75th and 99th percentiles. Level against IORB (where the market sits in the corridor) and dispersion (99th minus median:
+whether some borrowers pay far more) are different questions. Add the dispersion result once `funding-plumbing` Q1 runs.
+Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)
