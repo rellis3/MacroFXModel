@@ -1,0 +1,1875 @@
+{
+ "slug": "shadow-banking-repo-chain",
+ "title": "Shadow banking and the repo chain, from scratch",
+ "lesson": "lessons/shadow-banking-repo-chain.html",
+ "minutes": 18,
+ "blurb": "Follow one dollar from a money fund to a hedge fund, see why a doubled haircut halves the book, and watch September 2019, when overnight repo hit 5.25% with $1.4 trillion of reserves in the system.",
+ "sources": [
+  "lessons/shadow-banking-repo-chain.html",
+  "js/deskEvidence.js: funding-stress, repo-stress-range, nbfi-rates-vol",
+  "FRED: SOFR, IOER, WRESBAL (Sep 2019)"
+ ],
+ "scenes": [
+  {
+   "title": "Everyone looks at reserves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When funding gets tight, almost everyone looks at the same number: bank reserves, the cash banks keep at the Fed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where does the leverage sit?",
+       "size": 30,
+       "anchor": "middle"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 340,
+       "y": 90,
+       "s": 1.2,
+       "tone": "purple",
+       "label": "reserves at the Fed"
+      }
+     ]
+    },
+    {
+     "say": "It's the best-measured part of the system, and the part closest to policy. But it's not where most forced sellers live.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "well measured, close to policy",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A trader-educator put it simply in a Discord thread on repo stress: a lot of the leverage and collateral sits outside the traditional banking system.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 350,
+       "text": "\"a lot of the leverage and collateral sits outside",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 385,
+       "text": "the traditional banking system\"",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class follows one dollar through that outside part, shows what a haircut does to a leveraged position, and walks through September 2019.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 425,
+       "text": "one dollar · one haircut · one bad week",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What a bank does",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with what a bank does. It borrows money that can be asked back at any moment, deposits, and lends or invests it for longer.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "crowd",
+       "x": 60,
+       "y": 90,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "depositors"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 340,
+       "y": 90,
+       "s": 1.1,
+       "tone": "green",
+       "label": "bank"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 620,
+       "y": 90,
+       "s": 1.1,
+       "tone": "amber",
+       "label": "long loans"
+      },
+      {
+       "arrow": [
+        "p",
+        "b"
+       ],
+       "label": "short money",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "b",
+        "h"
+       ],
+       "label": "long loans",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That mismatch is useful and fragile. If everyone asks for their money back at once, the bank can't sell its loans fast enough.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 300,
+       "text": "borrow short, lend long",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So banks get safety nets: deposit insurance, capital rules, and a central bank that lends to them in a run.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 170,
+       "y": 360,
+       "text": "deposit insurance",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 350,
+       "y": 360,
+       "text": "capital rules",
+       "tone": "green"
+      },
+      {
+       "chip": "c3",
+       "x": 510,
+       "y": 360,
+       "text": "lender of last resort",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same job, outside banks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build the same mismatch out of other firms. A money fund takes cash its investors can pull any day, and lends it overnight.",
+     "do": [
+      {
+       "icon": "mmf",
+       "name": "piggy",
+       "x": 40,
+       "y": 80,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "money fund",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "A dealer borrows that cash and lends it on. A hedge fund borrows it and buys ten-year Treasuries.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "bank",
+       "x": 330,
+       "y": 80,
+       "s": 1.0,
+       "tone": "green",
+       "label": "dealer"
+      },
+      {
+       "icon": "hf",
+       "name": "up",
+       "x": 620,
+       "y": 80,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "hedge fund"
+      },
+      {
+       "arrow": [
+        "mmf",
+        "d"
+       ],
+       "label": "cash",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "d",
+        "hf"
+       ],
+       "label": "cash",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Nobody in that chain is called a bank, yet together they borrow short and hold long. That's a shadow bank: a bank's job, with none of a bank's safety nets.",
+     "do": [
+      {
+       "note": "sb",
+       "x": 400,
+       "y": 300,
+       "text": "shadow bank = bank job, no safety nets",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Paul McCulley of PIMCO coined the phrase in 2007. Regulators now say non-bank financial intermediation, and the FSB counted about 257 trillion dollars of it at the end of 2024, 51% of global financial assets.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 200,
+       "y": 350,
+       "w": 400,
+       "h": 80,
+       "text": "non-bank financial assets, end-2024",
+       "tone": "purple",
+       "sub": "≈ $257tn · 51%",
+       "size": 20
+      }
+     ],
+     "speak": "Paul McCulley of pimco coined the phrase in 2007. Regulators now say non-bank financial intermediation, and the F S B counted about 257 trillion dollars of it at the end of 2024, 51 percent of global financial assets.",
+     "ask": {
+      "q": "In one sentence, what makes a chain of non-banks behave like a bank?",
+      "wait": 8
+     }
+    }
+   ]
+  },
+  {
+   "title": "Who is in the chain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four kinds of firm matter most for dollar funding. First, money market funds: they supply the cash, mostly through tri-party repo.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 80,
+       "text": "money funds",
+       "tone": "blue",
+       "sub": "the cash",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, dealers: they borrow from money funds and lend on to clients. They sit inside banking groups, so their balance sheets shrink at quarter-ends.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 80,
+       "text": "dealers",
+       "tone": "green",
+       "sub": "the middle",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, hedge funds: they borrow the cash to hold Treasuries, often in the basis trade.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 80,
+       "text": "hedge funds",
+       "tone": "amber",
+       "sub": "the leverage",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And fourth, securities lenders and prime brokers, who lend and re-use collateral. Each one is a link a squeeze can travel along.",
+     "do": [
+      {
+       "box": "e",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 80,
+       "text": "lenders and brokers",
+       "tone": "purple",
+       "sub": "the links",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Reserves sit with the banks. Most of the leverage sits with the hedge funds. Keep that picture.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 370,
+       "text": "reserves ≠ where the leverage is",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One dollar, every night",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Follow one dollar. The money fund lends it to the dealer overnight and takes Treasuries as collateral.",
+     "do": [
+      {
+       "icon": "mmf",
+       "name": "piggy",
+       "x": 40,
+       "y": 60,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "money fund",
+       "sym": "$"
+      },
+      {
+       "icon": "d",
+       "name": "bank",
+       "x": 340,
+       "y": 60,
+       "s": 0.9,
+       "tone": "green",
+       "label": "dealer"
+      },
+      {
+       "icon": "hf",
+       "name": "up",
+       "x": 640,
+       "y": 60,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "hedge fund"
+      },
+      {
+       "chip": "cash",
+       "x": 80,
+       "y": 190,
+       "text": "$1 cash",
+       "tone": "blue"
+      },
+      {
+       "move": "cash",
+       "x": 380,
+       "y": 190,
+       "ms": 1200
+      },
+      {
+       "arrow": [
+        "mmf",
+        "d"
+       ],
+       "label": "cash →",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The dealer lends the same dollar to the hedge fund, against the hedge fund's Treasuries.",
+     "do": [
+      {
+       "move": "cash",
+       "x": 680,
+       "y": 190,
+       "ms": 1200
+      },
+      {
+       "arrow": [
+        "d",
+        "hf"
+       ],
+       "label": "cash →",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Treasuries travel back the other way as collateral.",
+     "do": [
+      {
+       "chip": "t",
+       "x": 660,
+       "y": 240,
+       "text": "Treasuries",
+       "tone": "purple"
+      },
+      {
+       "move": "t",
+       "x": 60,
+       "y": 240,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "And every night three questions get answered again. Will the money fund lend? Will the dealer give balance sheet? At what haircut?",
+     "do": [
+      {
+       "note": "q1",
+       "x": 400,
+       "y": 320,
+       "text": "1. will the money fund lend?",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 355,
+       "text": "2. will the dealer give balance sheet?",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 390,
+       "text": "3. at what haircut?",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The hedge fund needs all three to be yes, every single night.",
+     "do": [
+      {
+       "pulse": "hf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the reserves are",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where do the reserves fit? They sit at the Fed, in the accounts of banks, including the dealer's bank.",
+     "do": [
+      {
+       "icon": "d",
+       "name": "bank",
+       "x": 340,
+       "y": 50,
+       "s": 0.9,
+       "tone": "green",
+       "label": "dealer"
+      },
+      {
+       "box": "r",
+       "x": 300,
+       "y": 260,
+       "w": 200,
+       "h": 70,
+       "text": "reserves at the Fed",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "r",
+        "d"
+       ],
+       "tone": "purple",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "They don't sit under the hedge fund. The hedge fund has no account at the Fed to draw on.",
+     "do": [
+      {
+       "icon": "hf",
+       "name": "up",
+       "x": 640,
+       "y": 50,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "hedge fund"
+      },
+      {
+       "note": "no",
+       "x": 690,
+       "y": 250,
+       "text": "no Fed account",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So two statements can both be true on the same day: reserves are ample, and the end of the chain is short of cash.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 400,
+       "text": "reserves ample  AND  the chain short of cash",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "General collateral vs. specials",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two kinds of repo. In general collateral, or GC, the cash lender accepts any Treasury from an agreed basket. It just wants its cash back safely.",
+     "do": [
+      {
+       "box": "gc",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "general collateral",
+       "tone": "blue",
+       "sub": "any Treasury from a basket",
+       "size": 22
+      }
+     ],
+     "speak": "Two kinds of repo. In general collateral, or G C, the cash lender accepts any Treasury from an agreed basket. It just wants its cash back safely."
+    },
+    {
+     "say": "So the GC rate is the price of cash. SOFR, the Secured Overnight Financing Rate, is the volume-weighted median of that market.",
+     "do": [
+      {
+       "note": "g1",
+       "x": 210,
+       "y": 250,
+       "text": "GC rate = price of cash",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "note": "g2",
+       "x": 210,
+       "y": 285,
+       "text": "SOFR = its median",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ],
+     "speak": "So the G C rate is the price of cash. sofer, the Secured Overnight Financing Rate, is the volume-weighted median of that market."
+    },
+    {
+     "say": "A special is a repo against one particular bond that lots of people want to borrow, usually to deliver a short sale.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "special",
+       "tone": "amber",
+       "sub": "one particular bond",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "They lend cash against it at a lower rate to get it. The gap below GC is the bond's specialness.",
+     "do": [
+      {
+       "note": "s1",
+       "x": 590,
+       "y": 250,
+       "text": "rate below GC",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "s2",
+       "x": 590,
+       "y": 285,
+       "text": "gap = specialness",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ],
+     "speak": "They lend cash against it at a lower rate to get it. The gap below G C is the bond's specialness."
+    },
+    {
+     "say": "In a funding squeeze it's GC that jumps, because the shortage is of cash, not of one bond.",
+     "do": [
+      {
+       "note": "sq",
+       "x": 400,
+       "y": 380,
+       "text": "squeeze → GC jumps",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ],
+     "speak": "In a funding squeeze it's G C that jumps, because the shortage is of cash, not of one bond."
+    }
+   ]
+  },
+  {
+   "title": "SOFR is a distribution",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "SOFR is a median, and the New York Fed also publishes the 1st, 25th, 75th and 99th percentiles of each day's trades.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 280,
+       "title": "one day of repo trades (illustrative)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "1st"
+        ],
+        [
+         25,
+         "25th"
+        ],
+        [
+         50,
+         "median"
+        ],
+        [
+         75,
+         "75th"
+        ],
+        [
+         99,
+         "99th"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "bars": "db",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         25,
+         0.5,
+         "",
+         "blue"
+        ],
+        [
+         50,
+         0.9,
+         "",
+         "green"
+        ],
+        [
+         75,
+         0.5,
+         "",
+         "blue"
+        ],
+        [
+         99,
+         0.2,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 30
+      }
+     ],
+     "speak": "sofer is a median, and the New York Fed also publishes the 1st, 25th, 75th and 99th percentiles of each day's trades."
+    },
+    {
+     "say": "If the whole distribution moves up together, cash is dearer for everyone, often just a calendar date.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 380,
+       "text": "everything up together: often the calendar",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the 99th percentile pulls away while the median stays calm, some borrowers are paying far more than the typical one. That's a different signal.",
+     "do": [
+      {
+       "note": "b",
+       "x": 400,
+       "y": 415,
+       "text": "top end detaches: some borrowers are short",
+       "size": 21,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The haircut is the leverage",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the number that drives the forced selling: the haircut. A repo lender doesn't lend the full value of the bond. It keeps back a haircut.",
+     "do": [
+      {
+       "box": "bond",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "bond worth $100",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "With a 2% haircut it lends 98 dollars. The fund pays the other 2 from its own money.",
+     "do": [
+      {
+       "box": "lend",
+       "x": 420,
+       "y": 80,
+       "w": 160,
+       "h": 90,
+       "text": "lent",
+       "tone": "blue",
+       "sub": "$98",
+       "size": 22
+      },
+      {
+       "box": "own",
+       "x": 600,
+       "y": 80,
+       "w": 140,
+       "h": 90,
+       "text": "own money",
+       "tone": "amber",
+       "sub": "$2",
+       "size": 22
+      }
+     ],
+     "speak": "With a 2 percent haircut it lends 98 dollars. The fund pays the other 2 from its own money."
+    },
+    {
+     "say": "So each dollar of the fund's own money carries one over the haircut in bonds. At 2%, that's 50 dollars of bonds per dollar.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 260,
+       "size": 40,
+       "parts": [
+        [
+         "leverage = ",
+         "l",
+         null
+        ],
+        [
+         "1 / h",
+         "h",
+         "amber"
+        ]
+       ]
+      }
+     ],
+     "speak": "So each dollar of the fund's own money carries one over the haircut in bonds. At 2 percent, that's 50 dollars of bonds per dollar."
+    },
+    {
+     "say": "A billion dollars of equity at a 2% haircut holds 50 billion dollars of Treasuries. That's the basis trade's typical shape: a tiny gap, a huge position.",
+     "do": [
+      {
+       "box": "pos",
+       "x": 250,
+       "y": 320,
+       "w": 300,
+       "h": 90,
+       "text": "position",
+       "tone": "green",
+       "sub": "$0bn",
+       "size": 22
+      },
+      {
+       "count": "pos",
+       "from": 0,
+       "to": 50,
+       "dp": 0,
+       "pre": "$",
+       "suf": "bn",
+       "ms": 1400
+      }
+     ],
+     "speak": "A billion dollars of equity at a 2 percent haircut holds 50 billion dollars of Treasuries. That's the basis trade's typical shape: a tiny gap, a huge position.",
+     "ask": {
+      "q": "At a 5% haircut, how many dollars of bonds does one dollar of equity carry?",
+      "wait": 8
+     }
+    }
+   ]
+  },
+  {
+   "title": "When the haircut rises",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a rough week. The dealer raises the haircut from 2% to 4%. Same billion of equity.",
+     "do": [
+      {
+       "box": "hc",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "haircut",
+       "tone": "amber",
+       "sub": "2%",
+       "size": 24
+      },
+      {
+       "sub": "hc",
+       "text": "4%"
+      },
+      {
+       "pulse": "hc"
+      }
+     ],
+     "speak": "Now a rough week. The dealer raises the haircut from 2 percent to 4 percent. Same billion of equity."
+    },
+    {
+     "say": "A billion at 4% carries only 25 billion. The fund must sell half its bonds, or find new money, before the next roll.",
+     "do": [
+      {
+       "box": "pos",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "position",
+       "tone": "green",
+       "sub": "$50bn",
+       "size": 24
+      },
+      {
+       "count": "pos",
+       "from": 50,
+       "to": 25,
+       "dp": 0,
+       "pre": "$",
+       "suf": "bn",
+       "ms": 1400
+      }
+     ],
+     "speak": "A billion at 4 percent carries only 25 billion. The fund must sell half its bonds, or find new money, before the next roll."
+    },
+    {
+     "say": "The rule: the share that must be sold is one minus h0 over h1. Two over four is a half, so one minus a half is a half.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 240,
+       "size": 40,
+       "parts": [
+        [
+         "s = 1 − ",
+         "a",
+         null
+        ],
+        [
+         "h0 / h1",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ],
+     "speak": "The rule: the share that must be sold is one minus h nought over h one. Two over four is a half, so one minus a half is a half."
+    },
+    {
+     "say": "Notice the fund's size cancels out. Big or small, a doubled haircut halves the book.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 320,
+       "text": "size cancels: double the haircut, halve the book",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And every fund on the same terms faces that arithmetic on the same day. That's how a small change in terms becomes a wave of selling in the safest bonds there are.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 380,
+       "text": "same terms, same day → a wave of selling",
+       "size": 23,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. A fund has 2 billion dollars of equity at a 5% haircut. How big is its position?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 80,
+       "text": "$2bn equity · 5% haircut → position?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Your turn. A fund has 2 billion dollars of equity at a 5 percent haircut. How big is its position?",
+     "ask": {
+      "q": "$2bn of equity at a 5% haircut. Position?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "One over 5% is 20, so 2 billion times 20 is 40 billion dollars.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 140,
+       "text": "1 / 0.05 = 20  →  $40bn",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ],
+     "speak": "One over 5 percent is 20, so 2 billion times 20 is 40 billion dollars."
+    },
+    {
+     "say": "Now the haircut goes from 5% to 8%. What share must be sold?",
+     "do": [
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 230,
+       "text": "5% → 8%: share sold?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Now the haircut goes from 5 percent to 8 percent. What share must be sold?",
+     "ask": {
+      "q": "Haircut 5% to 8%. What share must be sold?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "One minus five eighths: three eighths, 37.5%. That's 15 billion dollars of bonds.",
+     "do": [
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 290,
+       "text": "1 − 5/8 = 37.5%  →  $15bn",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ],
+     "speak": "One minus five eighths: three eighths, 37.5 percent. That's 15 billion dollars of bonds."
+    }
+   ]
+  },
+  {
+   "title": "Why the haircut beats the rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is the haircut often more dangerous than the repo rate? A higher rate cuts the trade's profit for as long as it lasts. That hurts, but you can wait it out.",
+     "do": [
+      {
+       "box": "rate",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "repo rate up",
+       "tone": "amber",
+       "sub": "profit squeezed",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A higher haircut cuts the size of position you're allowed to hold, immediately. There's no waiting it out.",
+     "do": [
+      {
+       "box": "hcut",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "haircut up",
+       "tone": "red",
+       "sub": "position cut now",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The repo rate is the visible price. The haircut is the quantity limit.",
+     "do": [
+      {
+       "note": "p",
+       "x": 400,
+       "y": 300,
+       "text": "rate = price · haircut = quantity limit",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "September 2019: the setting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real week. September 2019. The Fed's policy range was 2 to 2.25%, and it paid 2.10% on reserves.",
+     "do": [
+      {
+       "chart": "sep",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 330,
+       "title": "SOFR vs interest on reserves, Sep 2019 (%)",
+       "xd": [
+        9.5,
+        20.5
+       ],
+       "yd": [
+        1.5,
+        5.7
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         13,
+         "13"
+        ],
+        [
+         16,
+         "16"
+        ],
+        [
+         17,
+         "17"
+        ],
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 34
+      },
+      {
+       "series": "ioer",
+       "chart": "sep",
+       "pts": [
+        [
+         10,
+         2.1
+        ],
+        [
+         18,
+         2.1
+        ],
+        [
+         19,
+         1.8
+        ],
+        [
+         20,
+         1.8
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "IOER"
+      }
+     ],
+     "speak": "Now a real week. September 2019. The Fed's policy range was 2 to 2.25 percent, and it paid 2.10 percent on reserves."
+    },
+    {
+     "say": "Banks held about 1.4 trillion dollars of reserves. Most people would have called that ample.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 410,
+       "text": "reserves ≈ $1.4 trillion",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Overnight repo, measured by SOFR, sat just above, at 2.20% on Friday the 13th.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "sep",
+       "pts": [
+        [
+         10,
+         2.14
+        ],
+        [
+         11,
+         2.15
+        ],
+        [
+         12,
+         2.2
+        ],
+        [
+         13,
+         2.2
+        ]
+       ],
+       "tone": "blue",
+       "label": "SOFR"
+      }
+     ],
+     "speak": "Overnight repo, measured by sofer, sat just above, at 2.20 percent on Friday the 13th."
+    }
+   ]
+  },
+  {
+   "title": "September 2019: the spike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Monday the 16th was corporate tax day, and a batch of Treasury coupons settled. Both moved cash out of private hands into the Treasury's account at the Fed.",
+     "do": [
+      {
+       "chart": "sep",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 330,
+       "title": "SOFR vs interest on reserves, Sep 2019 (%)",
+       "xd": [
+        9.5,
+        20.5
+       ],
+       "yd": [
+        1.5,
+        5.7
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         13,
+         "13"
+        ],
+        [
+         16,
+         "16"
+        ],
+        [
+         17,
+         "17"
+        ],
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 34
+      },
+      {
+       "series": "ioer",
+       "chart": "sep",
+       "pts": [
+        [
+         10,
+         2.1
+        ],
+        [
+         18,
+         2.1
+        ],
+        [
+         19,
+         1.8
+        ],
+        [
+         20,
+         1.8
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "IOER"
+      },
+      {
+       "series": "s1",
+       "chart": "sep",
+       "pts": [
+        [
+         10,
+         2.14
+        ],
+        [
+         11,
+         2.15
+        ],
+        [
+         12,
+         2.2
+        ],
+        [
+         13,
+         2.2
+        ],
+        [
+         16,
+         2.43
+        ]
+       ],
+       "tone": "blue",
+       "label": "SOFR"
+      }
+     ]
+    },
+    {
+     "say": "That was exactly the cash the repo chain rolls every night. Money funds had less to lend, and banks with spare reserves kept them as buffers.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 410,
+       "text": "the cash the chain rolls every night",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On Tuesday the 17th SOFR printed 5.25%, more than three points above interest on reserves.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "sep",
+       "pts": [
+        [
+         16,
+         2.43
+        ],
+        [
+         17,
+         5.25
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "pk",
+       "chart": "sep",
+       "at": [
+        17,
+        5.25
+       ],
+       "text": "5.25%",
+       "tone": "red",
+       "dx": 10,
+       "dy": 4,
+       "anchor": "start"
+      }
+     ],
+     "speak": "On Tuesday the 17th sofer printed 5.25 percent, more than three points above interest on reserves."
+    },
+    {
+     "say": "That morning the New York Fed lent 53 billion dollars in its first repo operation since 2008. SOFR came back down within days.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "sep",
+       "pts": [
+        [
+         17,
+         5.25
+        ],
+        [
+         18,
+         2.55
+        ],
+        [
+         19,
+         1.95
+        ],
+        [
+         20,
+         1.86
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "dot": "fed",
+       "chart": "sep",
+       "at": [
+        18,
+        2.55
+       ],
+       "text": "Fed lends $53bn",
+       "tone": "green",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ],
+     "speak": "That morning the New York Fed lent 53 billion dollars in its first repo operation since 2008. sofer came back down within days."
+    }
+   ]
+  },
+  {
+   "title": "What September taught",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The total of reserves wasn't the problem. Who held them, and whether they'd lend them, was.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 90,
+       "text": "not how much, but who holds it",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Fed began buying Treasury bills in October to rebuild reserves, and in 2021 it made the backstop permanent: the Standing Repo Facility.",
+     "do": [
+      {
+       "box": "srf",
+       "x": 200,
+       "y": 160,
+       "w": 400,
+       "h": 80,
+       "text": "Standing Repo Facility, 2021",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Six months later, in March 2020, the squeeze was in the chain itself. Funds unwound basis trades as margins rose, and the Fed bought Treasuries at up to 75 billion dollars a day.",
+     "do": [
+      {
+       "box": "m20",
+       "x": 200,
+       "y": 280,
+       "w": 400,
+       "h": 80,
+       "text": "March 2020: up to $75bn a day",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Neither episode would have been flagged by the reserves total alone.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "neither visible in the reserves total",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Most spikes are the calendar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the other side, and it matters just as much. Most days SOFR jumps are not stress at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 60,
+       "text": "most spikes are not stress",
+       "size": 28,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Now the other side, and it matters just as much. Most days sofer jumps are not stress at all."
+    },
+    {
+     "say": "Month-ends and quarter-ends, when bank-owned dealers shrink balance sheets for reporting. The mid-month tax and settlement dates. The year-end.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 110,
+       "y": 150,
+       "text": "month-end",
+       "tone": "amber"
+      },
+      {
+       "chip": "c2",
+       "x": 300,
+       "y": 150,
+       "text": "quarter-end",
+       "tone": "amber"
+      },
+      {
+       "chip": "c3",
+       "x": 500,
+       "y": 150,
+       "text": "the 15th",
+       "tone": "amber"
+      },
+      {
+       "chip": "c4",
+       "x": 650,
+       "y": 150,
+       "text": "year-end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When our own desk tested it, SOFR above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 100,
+       "y": 210,
+       "w": 600,
+       "h": 70,
+       "text": "SOFR above the floor: the calendar",
+       "tone": "red",
+       "sub": "12 of 15 on the 14th–18th",
+       "size": 20
+      }
+     ],
+     "speak": "When our own desk tested it, sofer above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month."
+    },
+    {
+     "say": "And the Standing Repo Facility was drawn on 31% of sessions, so its use is routine plumbing, not an alarm. Markets were, if anything, calmer afterwards.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 70,
+       "text": "SRF drawn on 31% of sessions",
+       "tone": "red",
+       "sub": "tape calmer after, not wider",
+       "size": 20
+      }
+     ],
+     "speak": "And the Standing Repo Facility was drawn on 31 percent of sessions, so its use is routine plumbing, not an alarm. Markets were, if anything, calmer afterwards."
+    },
+    {
+     "say": "So the trader-educator's early-warning idea needs a filter: a spike the calendar explains is plumbing, not a warning.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 410,
+       "text": "calendar spike = plumbing, not a warning",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What is still untested",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What hasn't been tested here is the version that might separate the two: the gap between SOFR's 99th percentile and its median, after stripping out the calendar dates.",
+     "do": [
+      {
+       "box": "u",
+       "x": 100,
+       "y": 80,
+       "w": 600,
+       "h": 90,
+       "text": "99th percentile minus median, calendar removed",
+       "tone": "amber",
+       "sub": "not tested here",
+       "size": 20
+      }
+     ],
+     "speak": "What hasn't been tested here is the version that might separate the two: the gap between sofer's 99th percentile and its median, after stripping out the calendar dates."
+    },
+    {
+     "say": "A fair test would need at least 20 such episodes, and would compare credit spreads, bond volatility and market ranges over the next 5, 20 and 60 sessions against a calendar-matched control.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 230,
+       "text": "need 20+ episodes · 5/20/60 sessions · calendar-matched control",
+       "size": 19,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The hedge-fund leverage measures we have, Cayman borrowing and CFTC futures positions, came back too small to tell as forecasts. They describe the leverage; they don't time it.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 80,
+       "text": "leverage data: describes, doesn't forecast",
+       "tone": "purple",
+       "sub": "too small to tell",
+       "size": 20
+      }
+     ],
+     "speak": "The hedge-fund leverage measures we have, Cayman borrowing and C F T C futures positions, came back too small to tell as forecasts. They describe the leverage; they don't time it."
+    }
+   ]
+  },
+  {
+   "title": "Reading a repo headline",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's how a practitioner reads a repo headline. First, the calendar. Was it one of those days?",
+     "do": [
+      {
+       "note": "1",
+       "x": 400,
+       "y": 80,
+       "text": "1 · calendar first",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the distribution. Did everything shift, or did the top end detach from the median?",
+     "do": [
+      {
+       "note": "2",
+       "x": 400,
+       "y": 150,
+       "text": "2 · whole shift or top end detaching?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, persistence. Did it stay after the date passed?",
+     "do": [
+      {
+       "note": "3",
+       "x": 400,
+       "y": 220,
+       "text": "3 · still there after the date?",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, the non-banks. How big are leveraged funds' Treasury positions, and are haircuts moving?",
+     "do": [
+      {
+       "note": "4",
+       "x": 400,
+       "y": 290,
+       "text": "4 · leverage and haircuts",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ],
+     "ask": {
+      "q": "SOFR jumps on the last day of a quarter. What do you check first?",
+      "wait": 8
+     }
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Shadow banking is a bank's job done outside banks: borrowing short and holding long, with no safety nets.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30,
+       "anchor": "middle"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "A bank's job, outside banks",
+       "tone": "blue",
+       "sub": "money fund → dealer → hedge fund",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "GC is the price of cash, a special is the price of one bond, and SOFR measures GC with published percentiles.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "GC vs specials",
+       "tone": "green",
+       "sub": "SOFR = GC median, plus percentiles",
+       "size": 22
+      }
+     ],
+     "speak": "G C is the price of cash, a special is the price of one bond, and sofer measures G C with published percentiles."
+    },
+    {
+     "say": "The haircut is the leverage. Double it and the book halves, whatever the fund's size.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "Haircut = leverage",
+       "tone": "amber",
+       "sub": "s = 1 − h0/h1",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And reserves alone mislead, but most spikes are the calendar. Check the date, then ask where the leverage sits.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 60,
+       "y": 355,
+       "w": 680,
+       "h": 80,
+       "text": "Reserves mislead; the calendar too",
+       "tone": "red",
+       "sub": "check the date, then the chain",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
