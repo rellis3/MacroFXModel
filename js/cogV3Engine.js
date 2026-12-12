@@ -55,6 +55,7 @@ import {
 import { computeLiquidityGate1A } from './cogLiquidityGate.js';
 import { computeDirectionGate } from './cogDirectionGate.js';
 import { rollingZScore, rollingPercentile, clip } from './nasdaqTransforms.js';
+import { netLiquidityBn } from './netLiquidity.js';
 
 // Net liquidity = Fed balance sheet - Treasury General Account - reverse repo.
 // The standard framework, and the one COG described ("money pumped into the
@@ -77,7 +78,9 @@ export function buildNetLiquiditySeries(seriesById, n, opts = {}) {
   for (let i = 0; i < n; i++) {
     const w = walcl[i], t = tga[i], r = rrp[i];
     if (Number.isFinite(w) && Number.isFinite(t) && Number.isFinite(r)) {
-      net[i] = w - t - r;   // all three are FRED millions-of-USD, same unit
+      // $bn. WALCL and WTREGEN are FRED $ millions, RRPONTSYD is $ billions: until 2026-12-12 this
+      // was w - t - r, which subtracted RRP at 1/1000 weight (cog-v3 runs before then are WALCL - TGA).
+      net[i] = netLiquidityBn(w, t, r);
       present++;
     }
   }

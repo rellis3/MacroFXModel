@@ -50,6 +50,14 @@ test('a reading carried by the VIX leg says so, with the credit-only part; the g
   assert.doesNotMatch(html, /Credit \(Baa − Aaa\)|globalLiquidityEngine\.js|card above|board above/);
 });
 
+test('global liquidity: beta-implied currencies are labelled illustrative, apart from the measured blocks', () => {
+  const html = boardHtml(buildCreditLiquidity({ ...F(), now: NOW }));
+  assert.match(html, /Illustrative: global × assumed beta \(untested\)/);
+  assert.match(html, /CHF: illustrative, global impulse × an assumed beta/);
+  assert.match(html, /USD(&#39;|')s central-bank liquidity impulse/);
+  assert.doesNotMatch(html, /CHF(&#39;|')s central-bank liquidity/);
+});
+
 test('with no CSI it says so instead of drawing', () => {
   assert.equal(buildCreditLiquidity({ csi: { series: [] } }).ok, false);
   assert.match(boardHtml({ ok: false, error: 'the Credit Stress Index has no data yet' }), /no data yet.*stand on their own/);

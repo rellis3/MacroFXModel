@@ -52,7 +52,7 @@ export function liquidity({ walcl, tga, rrp, reserves, sofr, iorb }, { keepWeeks
   }
   const defs = [
     ['walcl', 'Fed balance sheet', '$bn', 'FRED WALCL', W.walcl],
-    ['tga', 'Treasury General Account', '$bn', 'FRED WDTGAL', W.tga],
+    ['tga', 'Treasury General Account (H.4.1 Wednesday level)', '$bn', 'FRED WDTGAL', W.tga],
     ['rrp', 'Reverse repo (RRP)', '$bn', 'FRED RRPONTSYD', W.rrp],
     ['reserves', 'Bank reserves', '$bn', 'FRED WRESBAL', W.reserves],
     ['net', 'Net liquidity', '$bn', 'WALCL − TGA − RRP', net],

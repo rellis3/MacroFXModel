@@ -107,7 +107,7 @@ export function ratesPillar(cbPricing, fci, flags) {
 
 export function plumbingPillar(liquidity, funding) {
   const items = liquidity?.items ?? [], get = l => items.find(i => i.label === l);
-  const net = get('Net liquidity'), res = get('Bank reserves'), rrp = get('Reverse repo'), tga = get('Treasury cash (TGA)');
+  const net = get('Net liquidity'), res = get('Bank reserves'), rrp = get('Reverse repo'), tga = items.find(i => /^Treasury cash \(TGA/.test(i.label));   // the board names which TGA (H.4.1 week average)
   const fit = funding?.items ?? [], f = id => fit.find(i => i.id === id), flags = funding?.flags ?? [];
   if (!net && !fit.length) return { score: null, trend: 0, inputs: [], line: 'plumbing not held', missing: true };
   const P = RULES.plumbing;

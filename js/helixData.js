@@ -191,7 +191,7 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
     spreadItem('sofr_tgcr', 'SOFR minus TGCR', innerJoin(sofr, tgcr), nowMs),
     { ...level('rrp', 'Fed overnight reverse repo take-up', '$bn', rrp.p, { nowMs }), source: rrp.k },
     level('reserves', 'Bank reserves at the Fed', '$bn', res, { scale: 'mn', h: 4, maxAgeDays: 14, nowMs }),
-    { ...level('tga', "Treasury General Account (the Treasury's cash at the Fed)", '$bn', tga.p, { scale: tga.k === 'fred/WTREGEN' ? 'mn' : null, h: tga.k === 'fred/WTREGEN' ? 4 : 20, maxAgeDays: 14, nowMs }), source: tga.k },
+    { ...level('tga', tga.k === 'fred/WTREGEN' ? "Treasury General Account (H.4.1 week average)" : "Treasury General Account (daily closing balance, Treasury statement)", '$bn', tga.p, { scale: tga.k === 'fred/WTREGEN' ? 'mn' : null, h: tga.k === 'fred/WTREGEN' ? 4 : 20, maxAgeDays: 14, nowMs }), source: tga.k },
     level('mmf_repo_fed', 'Money-market funds: repo with the Fed (monthly, OFR)', '$bn', mmf, { scale: mmfUnit, h: 1, maxAgeDays: 75, nowMs }),
   ];
   const day = today ?? lastOf(sofr)?.date ?? new Date(nowMs).toISOString().slice(0, 10);

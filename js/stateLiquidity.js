@@ -97,8 +97,8 @@ export function summariseLiquidity({ raw = {}, tgaDaily = null, bis = null, g4 =
   const add = (id, label, series, scale, unit, why) => { const st = weeklyStats(series, scale); if (st) rows.push({ id, label, unit, why, ...st }); };
   add('net', 'Net liquidity (Fed assets − TGA − RRP)', weekly, 1, '$bn', 'Dollars the Fed has put out, less what the Treasury and money funds park back with it.');
   add('walcl', 'Fed balance sheet (WALCL)', raw.WALCL, 1 / 1000, '$bn', 'QE grows it, QT shrinks it.');
-  add('tga', 'Treasury cash at the Fed (TGA, weekly)', raw.WTREGEN, 1 / 1000, '$bn', 'A rising TGA drains reserves from banks.');
-  if (D.length) add('tgaDaily', 'TGA, daily (Treasury statement)', toWeekly(D), 1, '$bn', 'Same account, daily: the freshest read (changes are weekly).');
+  add('tga', 'Treasury cash at the Fed (TGA, H.4.1 week average)', raw.WTREGEN, 1 / 1000, '$bn', 'A rising TGA drains reserves from banks.');
+  if (D.length) add('tgaDaily', 'TGA, daily closing balance (Treasury statement)', toWeekly(D), 1, '$bn', 'Same account, daily: the freshest read (changes are weekly).');
   add('rrp', 'Overnight reverse repo (RRP)', toWeekly(raw.RRPONTSYD), 1, '$bn', 'Money-fund cash parked at the Fed; falling RRP releases liquidity.');
   add('reserves', 'Bank reserves (WRESBAL)', raw.WRESBAL, 1 / 1000, '$bn', 'The banking system\'s cash; scarce reserves show up in repo rates first.');
   add('swaps', 'Fed swap lines drawn (SWPT)', raw.SWPT, 1 / 1000, '$bn', 'Dollars lent to other central banks; a jump means offshore dollar stress (2008, 2020).');

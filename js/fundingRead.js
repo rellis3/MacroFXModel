@@ -76,6 +76,8 @@ const sg = (v, d = 0) => (v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(d)
  * Build the read. `series` keys: swaplines, sofr, iorb, sofrVol, rrp, reserves, netDueForeign, custodyUst
  * (points already in display units) and ustLev ([{date,value}] $bn, negative = net short).
  */
+const FRESH_DAYS = 28;                  // a structural state flags only when it is new within 4 weeks
+const RESERVES_WINDOW_DAYS = 5 * 365;   // reserves percentile window (same 5 years as the liquidity board)
 export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
   const P = k => toPoints(series[k]);
   const items = [];
@@ -91,19 +93,26 @@ export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
   const sp = stat(spread, { changeDays: 7 });
   add({ id: 'sofrIorb', group: 'Plumbing', label: 'SOFR − IORB', unit: 'bp', stat: sp,
         state: !sp ? null : sp.value >= 5 ? 'tight' : sp.value <= -5 ? 'flush' : 'normal',
-        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, reserves getting scarce (check for month-end)' : ''}` });
+        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (funding-stress tested NULL as a stress signal)' : ''}` });
 
-  const sv = stat(P('sofrVol'));
+  const svPts = P('sofrVol'), sv = stat(svPts);
+  const svAgo = sv && valueDaysAgo(svPts, FRESH_DAYS);
+  const svAgoPct = svAgo ? pctile(svPts.filter(p => p.date <= svAgo.date).map(p => p.value), svAgo.value) : null;
   add({ id: 'sofrVol', group: 'Plumbing', label: 'SOFR volume (repo size)', unit: '$bn', stat: sv,
         state: !sv ? null : sv.pctile >= 95 ? 'record' : 'normal',
+        fresh: !!sv && sv.pctile >= 95 && !(svAgoPct >= 95),
         text: sv && `$${(sv.value / 1000).toFixed(2)}tn a day (${ord(sv.pctile)} pct${sv.change != null ? `, ${sg(sv.change)}bn over 4w` : ''})${sv.pctile >= 95 ? ': near the largest repo market on record, i.e. leverage financed overnight' : ''}` });
 
-  const rr = stat(P('rrp'));
+  const rrPts = P('rrp'), rr = stat(rrPts), rrAgo = rr && valueDaysAgo(rrPts, FRESH_DAYS);
   add({ id: 'rrp', group: 'Plumbing', label: 'Fed overnight reverse repo (excess cash buffer)', unit: '$bn', stat: rr,
         state: !rr ? null : rr.value < 50 ? 'buffer gone' : 'buffer',
+        fresh: !!rr && rr.value < 50 && !(rrAgo && rrAgo.value < 50),
         text: rr && `$${f1(rr.value)}bn${rr.value < 50 ? ': the money-fund cash buffer is used up, so further drains hit bank reserves directly' : ''}` });
 
-  const rs = stat(P('reserves'));
+  // Ranked against the last 5 years (as the liquidity board does), not since 2008: reserves were tens of billions
+  // before QE1, so the 10th pct since 2008 (about $1.0tn) sat below anything seen since 2019 and "low" could not fire.
+  const rsAll = P('reserves'), rsCut = rsAll.length ? new Date(Date.parse(rsAll.at(-1).date + 'T00:00:00Z') - RESERVES_WINDOW_DAYS * 86400e3).toISOString().slice(0, 10) : '';
+  const rs = stat(rsAll.filter(p => p.date >= rsCut));
   add({ id: 'reserves', group: 'Plumbing', label: 'Bank reserves at the Fed', unit: '$bn', stat: rs, state: rs ? (rs.pctile <= 10 ? 'low' : 'normal') : null,
         text: rs && `$${(rs.value / 1000).toFixed(2)}tn (${sg(rs.change)}bn over 4w, ${ord(rs.pctile)} pct since ${rs.since.slice(0, 4)})` });
 
@@ -123,7 +132,11 @@ export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
         state: !cu ? null : (cu.change ?? 0) < -30 ? 'selling' : 'steady',
         text: cu && `$${(cu.value / 1000).toFixed(2)}tn (${sg(cu.change)}bn over 4w)${(cu.change ?? 0) < -30 ? ': reserve managers selling Treasuries, often to defend a currency or raise dollars' : ''}` });
 
-  const flags = items.filter(i => ['stress', 'watch', 'tight', 'record', 'buffer gone', 'low', 'record short', 'selling'].includes(i.state)).map(i => i.id);
+  // 'buffer gone' (RRP) and 'record' (SOFR volume) are structural states: RRP has been under $50bn since 2026-01 and
+  // repo volume trends up with Treasury supply, so as standing flags they held the World stress funding tile red.
+  // They stay as descriptions and count as flags only in the first FRESH_DAYS after the state began.
+  const flags = items.filter(i => ['stress', 'watch', 'tight', 'low', 'record short', 'selling'].includes(i.state)
+    || (['record', 'buffer gone'].includes(i.state) && i.fresh)).map(i => i.id);
   return { builtAt: new Date(now).toISOString(), items, flags,
            evidence: 'untested as forecasts (funding-stress is NULL); descriptions against each series\' own history' };
 }

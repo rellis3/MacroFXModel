@@ -682,7 +682,8 @@ function drawLiquidity(st) {
   }
   const G4 = L.g4;
   if (G4) {
-    const pc = Object.entries(G4.perCcy ?? {}).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${v > 0 ? '+' : ''}${v.toFixed(2)}`).join(' · ');
+    const imp = new Set(G4.perCcyImplied ?? []);
+    const pc = Object.entries(G4.perCcy ?? {}).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)}${imp.has(c) ? '*' : ''} ${v > 0 ? '+' : ''}${v.toFixed(2)}`).join(' · ') + (imp.size ? ' (* illustrative: global × assumed beta, untested)' : '');
     $('liqRows').innerHTML += `<div class="lh-row"><div><b>G4 central-bank liquidity (Fed + ECB + BoJ + PBoC proxy, USD)</b><div class="note">The engine global-liquidity.html runs, now on the server. Cycle ${esc(G4.phase ?? '—')}; regime ${esc(G4.regime ?? '—')}; ${esc(G4.weeks)} weeks to ${esc(G4.asOf)}. ${esc(G4.evidence)}.</div></div>
       <div class="num"><b>${G4.impulse != null ? (G4.impulse > 0 ? '+' : '') + G4.impulse.toFixed(2) : '—'}</b><div class="note">impulse (z)</div></div>
       <div class="wide note">per-currency impulse: ${pc || '—'}</div>
