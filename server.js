@@ -24995,13 +24995,16 @@ svcTimeout('econPollers', async () => {
 const _POLICY_CHECK_KV = 'econ_surprise_policy_check_v1';
 let _policyCheck = null, _policyCheckLoaded = false;
 async function _policyCheckLoad() {
-  if (_policyCheck || _policyCheckLoaded) return _policyCheck;
-  _policyCheckLoaded = true;
-  try { const raw = await kv.get(_POLICY_CHECK_KV); _policyCheck = raw ? JSON.parse(raw) : null; } catch { _policyCheck = null; }
+  // a failed KV read is asked again after 10 minutes; before 2026-12-12 one failure left every read uncorrected until the next restart
+  if (_policyCheck || (_policyCheckLoaded && (_policyCheckLoaded === true || Date.now() - _policyCheckLoaded < 10 * 60_000))) return _policyCheck;
+  // getStrict: kv.get turns a Cloudflare read failure into null, which read exactly like "never saved" and was cached as such
+  try { const raw = await kv.getStrict(_POLICY_CHECK_KV); _policyCheck = raw ? JSON.parse(raw) : null; _policyCheckLoaded = true; } catch { _policyCheck = null; _policyCheckLoaded = Date.now(); }
   return _policyCheck;
 }
 async function _policyCheckRun(rows, { force = false } = {}) {
   const prev = await _policyCheckLoad();
+  // the stored corrections could not be read: a run now would save over them, dropping those of any bank it cannot reach this time
+  if (_policyCheckLoaded !== true) throw new Error('stored corrections unread (KV read failed); not run, retried in 10 minutes');
   if (!force && prev?.checkedAt && Date.now() - Date.parse(prev.checkedAt) < 12 * 3600_000) return prev;
   const since = Date.now() - 400 * 864e5;
   const cand = (rows ?? []).filter(r => typeof r?.src === 'string' && /^(boc|boe|rba):/.test(r.src) && Number(r.ms) >= since);
