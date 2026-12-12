@@ -49,6 +49,7 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
  <b>Shadow.</b> A forward record starts with the first midnight snapshot. Votes follow the evidence:
  <span class="ev V">V</span> validated rules vote in full once past their tested threshold, <span class="ev">U</span>/<span class="ev">H</span> unproven inputs get a small vote,
  <span class="ev X">X</span> tested-null inputs are shown only. HIGH/MEDIUM need a validated rule firing. LOW = small votes only, half size.
+ <span class="ev">S</span> shadow and <span class="ev">I</span> in-sample inputs are shown only (no vote): since 2026-12-12 (core-swingbook-3) the commodity rules, dollar 20d for metals and US 2y 3-month for energy, are shadow only because their held-out test was reopened, and they were in-sample on gold, silver, WTI and copper. So metals and energy are never above LOW.
  Exit = the tested hold or a 2.5σ stop. The daily and intraday re-reads are information (Test 3: daily exits didn't beat the hold).
  <br><b>Sizing like one book:</b> calls that move together share one risk budget (1% of equity), the whole book is capped at 3%. Size shows <b>risk</b>; notional follows from the stop.
  Indices are <b>watch-only</b> (tracked, no risk) until an index input passes a test.
