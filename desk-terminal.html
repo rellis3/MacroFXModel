@@ -337,6 +337,7 @@ html[data-role="owner"] .disclaimer{display:none}
     </div>
     <div class="tabgrp" role="presentation" data-grp="charts">
       <button role="tab" aria-selected="false" data-t="kchart" data-surface="tab.kchart" title="Candle chart with indicators (each with its own settings) and the day's lines (preview)">Chart</button>
+      <button role="tab" aria-selected="false" data-t="river" data-surface="tab.river" title="The probability river: the rest of today from past London sessions like it; how far, never which way (preview)">River</button>
       <button role="tab" aria-selected="false" data-t="replay" data-surface="tab.replay" title="Go back to a day and play it forward">Replay</button>
     </div>
     <div class="tabgrp" role="presentation" data-grp="tools">
@@ -369,6 +370,7 @@ html[data-role="owner"] .disclaimer{display:none}
   <section id="monitor" hidden data-surface="tab.monitor"></section>
   <section id="workspace" hidden data-surface="tab.workspace"></section>
   <section id="kchart" hidden data-surface="tab.kchart"></section>
+  <section id="river" hidden data-surface="tab.river"></section>
   <section id="insight" hidden data-surface="tab.insight"></section>
   <section id="bprocess" hidden data-surface="tab.bprocess"></section>
   <section id="options" hidden data-surface="tab.options"></section>
@@ -2115,17 +2117,25 @@ function wire(root) {
 // ── Ask the desk ──
 $('askbtn').onclick = () => {
   openModal(`<div class="ch"><span class="lbl">Ask the desk</span><button class="x" aria-label="Close">✕</button></div>
-<p class="muted">Helix starts from today's book and the analysts' reports, then looks up what the question needs: core datasets, live prices, the news wire, an analyst's full report, the Evidence Book, the research register (and the web, when that switch is on in Bot Config &gt; Agents). It lists what it looked at, cites its sources and says when the data does not answer.</p>
-<textarea id="q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish?"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><label class="muted" for="qwho">Ask</label><select id="qwho" title="A specialist answers from their own lane: their analysts and datasets"><option value="">Helix (whole desk)</option><option value="rates">Rates: central banks, yields</option><option value="flow">Flow: positioning, COT, options</option><option value="vol">Vol: ranges and levels</option><option value="calendar">Calendar: data and news</option><option value="markets">Markets: cross-asset and risk</option></select><button class="btn" id="qgo">Ask</button><span id="qst" class="muted"></span></div><div class="ans" id="qa"></div>`);
+<p class="muted">Helix starts from today's book and the analysts' reports, then looks up what the question needs: core datasets, live prices, the news wire, an analyst's full report, the platform's other engines, the Evidence Book, the research register, what the desk has learned, the live book (read only), and the web when that switch is on in Bot Config &gt; Agents. It remembers the recent conversation, so follow-ups like "and gold?" work. "What's changed?" is a quick catch-up since you last asked. It lists what it looked at, cites its sources and says when the data does not answer.</p>
+<textarea id="q" placeholder="Why is the desk short USD/JPY when the Fed is hawkish? Or: what's changed since I last looked?"></textarea>
+<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><label class="muted" for="qwho">Ask</label><select id="qwho" title="A specialist answers from their own lane: their analysts and datasets"><option value="">Helix (whole desk)</option><option value="rates">Rates: central banks, yields</option><option value="flow">Flow: positioning, COT, options</option><option value="vol">Vol: ranges and levels</option><option value="calendar">Calendar: data and news</option><option value="markets">Markets: cross-asset and risk</option></select><button class="btn" id="qgo">Ask</button><button class="btn" id="qnew" title="Forget the conversation so far">New chat</button><span id="qst" class="muted"></span></div><div class="ans" id="qa"></div>`);
   $('q').focus();
+  $('qnew').onclick = async () => { const r = await fetch('/api/desk-ask/forget', { method: 'POST' }).then(x => x.json()).catch(() => null); $('qst').textContent = r?.ok ? 'New conversation: the earlier questions are forgotten.' : 'Could not clear the memory.'; };
   $('qgo').onclick = async () => {
     const q = $('q').value.trim(); if (!q) return;
     $('qgo').disabled = true; $('qst').textContent = 'Looking things up… (up to a minute)'; $('qa').textContent = '';
     const r = await fetch('/api/desk-ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, who: $('qwho').value || null }) }).then(x => x.json()).catch(e => ({ ok: false, error: e.message }));
-    $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${r.name} · ` : ''}${r.model ?? ''}${r.web ? ' · web on' : ''}` : '';
+    $('qgo').disabled = false; $('qst').textContent = r.ok ? `${r.who && r.who !== 'helix' ? `${r.name} · ` : ''}${r.fast ? 'quick catch-up · ' : ''}${r.remembered ? `remembers ${r.remembered} earlier · ` : ''}${r.model ?? ''}${r.web ? ' · web on' : ''}` : '';
     const looked = r.steps?.length ? `<p class="muted" style="margin-top:6px">Looked at: ${r.steps.map(esc).join(' · ')}</p>` : '';
-    $('qa').innerHTML = r.ok ? `<div class="synth" style="font-style:normal">${esc(r.answer)}</div>${r.sources?.length ? `<div class="drv">${r.sources.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${looked}` : `<p class="dn">${esc(r.error ?? 'failed')}</p>${looked}`;
+    const lab = t => esc(t).replace(/(^|\n)(Bottom line|Why|Think of it like|In context|What the market already thinks|What would change the picture|How sure):/g, (_, n, l) => `${n}<b>${l}:</b>`);
+    const chk = r.check?.still?.length ? `<p class="muted" style="margin-top:6px">Number check: ${r.check.still.map(esc).join(', ')} not found in what it looked up; treat as approximate.</p>` : '';
+    const fb = r.ok && r.at ? `<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><span class="muted">Did that land?</span><button class="btn" data-fb="up">👍</button><button class="btn" data-fb="down">👎</button><input id="qfbn" placeholder="what was wrong or missing (optional)" style="flex:1"><span id="qfbs" class="muted"></span></div>` : '';
+    $('qa').innerHTML = r.ok ? `<div class="synth" style="font-style:normal;white-space:pre-wrap">${lab(r.answer)}</div>${r.sources?.length ? `<div class="drv">${r.sources.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${chk}${looked}${fb}` : `<p class="dn">${esc(r.error ?? 'failed')}</p>${looked}`;
+    $('qa').querySelectorAll('button[data-fb]').forEach(b => { b.onclick = async () => {
+      const x = await fetch('/api/desk-ask/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at: r.at, vote: b.dataset.fb, note: $('qfbn')?.value ?? '' }) }).then(y => y.json()).catch(e => ({ ok: false, error: e.message }));
+      $('qfbs').textContent = x.ok ? 'Thanks: saved.' : `Not saved: ${x.error ?? 'error'}`;
+    }; });
   };
 };
 

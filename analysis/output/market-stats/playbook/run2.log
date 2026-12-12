@@ -1,0 +1,101 @@
+calendar: 406 US event dates, covered to 2026-12-09; per year {"CPI": {"2014": 12, "2015": 12, "2016": 12, "2017": 12, "2018": 12, "2019": 12, "2020": 12, "2021": 12, "2022": 12, "2023": 12, "2024": 13, "2025": 10, "2026": 11}, "NFP": {"2014": 12, "2015": 12, "2016": 12, "2017": 12, "2018": 12, "2019": 12, "2020": 12, "2021": 12, "2022": 12, "2023": 12, "2024": 12, "2025": 12, "2026": 12}, "FOMC": {"2014": 8, "2015": 8, "2016": 8, "2017": 8, "2018": 8, "2019": 8, "2020": 9, "2021": 8, "2022": 8, "2023": 8, "2024": 8, "2025": 8, "2026": 8}}
+AUDNZD: 4,032,783 M1 bars
+  L: 2832 sessions, cost 0.0215% (measured OANDA spread 2.6 pips (entry hours mean)), 80 rates, 40 trades, 1110 clock cells
+AUDNZD: done in 1528s
+CADJPY: 4,049,598 M1 bars
+  L: 2832 sessions, cost 0.0200% (measured OANDA spread 2.28 pips (entry hours mean)), 68 rates, 40 trades, 1100 clock cells
+CADJPY: done in 1642s
+AUDJPY: 4,033,194 M1 bars
+  L: 2832 sessions, cost 0.0201% (measured OANDA spread 2.24 pips (entry hours mean)), 80 rates, 40 trades, 1111 clock cells
+AUDJPY: done in 1701s
+AUDCHF: 3,939,159 M1 bars
+  L: 2832 sessions, cost 0.0262% (measured OANDA spread 1.47 pips (entry hours mean)), 80 rates, 40 trades, 1086 clock cells
+AUDCHF: done in 1724s
+CHFJPY: 4,039,100 M1 bars
+  L: 2832 sessions, cost 0.0191% (measured OANDA spread 3.82 pips (entry hours mean)), 68 rates, 40 trades, 1077 clock cells
+CHFJPY: done in 1879s
+CADCHF: 3,903,731 M1 bars
+  L: 2832 sessions, cost 0.0462% (estimate: median measured cross spread 2.66 pips (pair not tracked)), 88 rates, 40 trades, 953 clock cells
+CADCHF: done in 1906s
+EURAUD: 3,982,275 M1 bars
+  L: 2832 sessions, cost 0.0206% (measured OANDA spread 3.37 pips (entry hours mean)), 84 rates, 40 trades, 1088 clock cells
+EURAUD: done in 1178s
+EURCHF: 3,848,152 M1 bars
+  L: 2832 sessions, cost 0.0214% (measured OANDA spread 1.97 pips (entry hours mean)), 88 rates, 40 trades, 963 clock cells
+EURCHF: done in 1061s
+EURCAD: 4,051,772 M1 bars
+  L: 2832 sessions, cost 0.0170% (measured OANDA spread 2.74 pips (entry hours mean)), 72 rates, 40 trades, 947 clock cells
+EURCAD: done in 1108s
+EURGBP: 3,917,584 M1 bars
+  L: 2832 sessions, cost 0.0133% (measured OANDA spread 1.15 pips (entry hours mean)), 88 rates, 40 trades, 927 clock cells
+EURGBP: done in 1033s
+EURJPY: 3,983,230 M1 bars
+  L: 2831 sessions, cost 0.0148% (measured OANDA spread 2.72 pips (entry hours mean)), 80 rates, 40 trades, 1099 clock cells
+EURJPY: done in 933s
+EURNZD: 4,042,804 M1 bars
+  L: 2832 sessions, cost 0.0324% (measured OANDA spread 6.44 pips (entry hours mean)), 64 rates, 40 trades, 1076 clock cells
+EURNZD: done in 1023s
+EURUSD: 3,947,882 M1 bars
+  L: 2832 sessions, cost 0.0066% (measured OANDA spread 0.76 pips (entry hours mean)), 72 rates, 40 trades, 970 clock cells
+EURUSD: done in 587s
+GBPCHF: 4,031,945 M1 bars
+  L: 2832 sessions, cost 0.0231% (measured OANDA spread 2.47 pips (entry hours mean)), 76 rates, 40 trades, 941 clock cells
+GBPCHF: done in 627s
+GBPJPY: 4,040,526 M1 bars
+  L: 2832 sessions, cost 0.0177% (measured OANDA spread 3.76 pips (entry hours mean)), 72 rates, 40 trades, 1094 clock cells
+GBPJPY: done in 721s
+GBPAUD: 4,046,201 M1 bars
+  L: 2832 sessions, cost 0.0266% (measured OANDA spread 5.08 pips (entry hours mean)), 64 rates, 40 trades, 1074 clock cells
+GBPAUD: done in 803s
+GBPCAD: 4,040,025 M1 bars
+  L: 2832 sessions, cost 0.0196% (measured OANDA spread 3.65 pips (entry hours mean)), 64 rates, 40 trades, 926 clock cells
+GBPCAD: done in 776s
+GBPNZD: 4,030,765 M1 bars
+  L: 2832 sessions, cost 0.0371% (measured OANDA spread 8.55 pips (entry hours mean)), 64 rates, 40 trades, 1073 clock cells
+GBPNZD: done in 635s
+GBPUSD: 3,922,962 M1 bars
+  L: 2832 sessions, cost 0.0091% (measured OANDA spread 1.22 pips (entry hours mean)), 80 rates, 40 trades, 966 clock cells
+GBPUSD: done in 519s
+NZDUSD: 3,908,705 M1 bars
+  L: 2831 sessions, cost 0.0249% (measured OANDA spread 1.45 pips (entry hours mean)), 80 rates, 40 trades, 1074 clock cells
+NZDUSD: done in 606s
+NZDCAD: 4,029,225 M1 bars
+  L: 2832 sessions, cost 0.0330% (estimate: median measured cross spread 2.66 pips (pair not tracked)), 76 rates, 40 trades, 1086 clock cells
+NZDCAD: done in 757s
+USDCAD: 3,957,919 M1 bars
+  L: 2832 sessions, cost 0.0127% (measured OANDA spread 1.76 pips (entry hours mean)), 84 rates, 40 trades, 952 clock cells
+USDCAD: done in 670s
+NZDJPY: 4,046,635 M1 bars
+  L: 2832 sessions, cost 0.0280% (measured OANDA spread 2.59 pips (entry hours mean)), 80 rates, 40 trades, 1086 clock cells
+NZDJPY: done in 687s
+USDCHF: 3,696,802 M1 bars
+  L: 2829 sessions, cost 0.0185% (measured OANDA spread 1.48 pips (entry hours mean)), 88 rates, 40 trades, 971 clock cells
+USDCHF: done in 704s
+USDJPY: 3,981,128 M1 bars
+  L: 2832 sessions, cost 0.0097% (measured OANDA spread 1.54 pips (entry hours mean)), 72 rates, 40 trades, 1141 clock cells
+USDJPY: done in 629s
+GOLD: 3,824,860 M1 bars
+  L: 2819 sessions, cost 0.0225% (OANDA cost model (cost-verification, conservative vs measured)), 64 rates, 40 trades, 1059 clock cells
+GOLD: done in 424s
+SPX500: 3,391,033 M1 bars
+  L: 2727 sessions, cost 0.0080% (estimate), 44 rates, 20 trades, 896 clock cells
+  U: 2609 sessions, cost 0.0080% (estimate), 96 rates, 40 trades, 361 clock cells
+SPX500: done in 416s
+NQ: 3,796,351 M1 bars
+  L: 2819 sessions, cost 0.0068% (estimate), 36 rates, 20 trades, 872 clock cells
+  U: 2723 sessions, cost 0.0068% (estimate), 76 rates, 40 trades, 359 clock cells
+NQ: done in 456s
+US2000: 3,628,919 M1 bars
+  L: 2815 sessions, cost 0.0130% (estimate), 36 rates, 20 trades, 824 clock cells
+  U: 2723 sessions, cost 0.0130% (estimate), 92 rates, 40 trades, 350 clock cells
+US2000: done in 372s
+DE30: 3,033,516 M1 bars
+  L: 2776 sessions, cost 0.0070% (estimate), 86 rates, 50 trades, 994 clock cells
+DE30: done in 222s
+US30: 3,760,404 M1 bars
+  L: 2819 sessions, cost 0.0060% (estimate), 36 rates, 20 trades, 874 clock cells
+  U: 2722 sessions, cost 0.0060% (estimate), 76 rates, 40 trades, 364 clock cells
+US30: done in 470s
+UK100: 3,093,333 M1 bars
+  L: 2743 sessions, cost 0.0120% (estimate), 110 rates, 50 trades, 968 clock cells
+UK100: done in 172s

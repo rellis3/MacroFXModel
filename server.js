@@ -152,6 +152,7 @@ import { mountLadderV2Shadow } from './js/ladderV2ShadowRoutes.js';   // ladder-
 import { mountQlikeAlerts as _mountQlikeAlerts } from './js/qlikeAlertRoutes.js';   // QLIKE level alerts (GET /api/qlike-alerts, service qlikeAlerts, tgMaster.qlikeLevels)
 import { mountVolLineEngine as _mountVolLineEngine } from './js/volLineEngineRoutes.js';   // live vol line engine (GET /api/vol-line-engine, service volLineEngine; book section 39-40)
 import { mountEventOdds as _mountEventOdds } from './js/eventOddsRoutes.js';   // prediction-market odds per release (GET /api/event-odds, service eventOdds; Kalshi public data)
+import { mountMultiverse as _mountMultiverse } from './js/multiverseRoutes.js';   // the Multiverse live cloud (GET /api/multiverse/cloud, /score, /status; service multiverse; plans/MULTIVERSE_ENGINE.md)
 import { pickOddsLine as _eoPickLine, countryOf as _eoCountryOf, deskOddsText as _eoDeskText } from './js/eventOdds.js';
 import { headlineExpiries as _fxHeadline, expiriesScript as _fxScript, expiriesDeskText as _fxDesk, dayOf as _fxDayOf, instOf as _fxInstOf, PAIR_SAY as _FX_PAIRS } from './js/fxExpiries.js';   // FX option expiries (GET /api/fx-expiries)
 import { mountRealYields as _mountRealYields } from './js/realYieldsRoutes.js';   // the real-yield layer beside the nominal curve (GET /api/real-yields)
@@ -8103,27 +8104,52 @@ svcInterval('researchPod', async () => {
 // The desk's names map to OANDA through the vol-forecast list. Cached per instrument, timeframe and span (1 min for 5m up to 10 min for 1h and 4h);
 // concurrent identical requests share one OANDA call.
 const _dbCache = new Map(), _dbInflight = new Map();
+// The desk-bars answer for one instrument, timeframe and span (shared cache and in-flight join): the route below and the
+// Multiverse cloud (js/multiverseRoutes.js, 15-minute bars over 20 days) read through it, so one OANDA call serves both.
+async function _deskBarsData(inst, tfReq, daysReq) {
+  const sym = _dsOanda[inst];
+  if (!sym) { const e = new Error(`unknown instrument ${inst}`); e.status = 400; throw e; }
+  const tf = _dbTfOf(tfReq), days = _dbClampDays(tf, daysReq), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
+  if (hit && Date.now() - hit.at < tf.ttlMs) return hit.data;
+  let job = _dbInflight.get(key);
+  if (!job) {
+    job = (async () => {
+      const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
+      const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
+      return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
+    })().finally(() => _dbInflight.delete(key));
+    _dbInflight.set(key, job);
+  }
+  const data = await job;
+  if (_dbCache.size > 300) _dbCache.clear();
+  _dbCache.set(key, { at: Date.now(), data });
+  return data;
+}
 app.get('/api/desk-bars', async (req, res) => {
   try {
-    const inst = String(req.query.inst ?? '').toUpperCase(), sym = _dsOanda[inst];
-    if (!sym) return res.status(400).json({ ok: false, error: `unknown instrument ${inst}` });
-    const tf = _dbTfOf(req.query.tf), days = _dbClampDays(tf, req.query.days), key = `${inst}|${tf.key}|${days}`, hit = _dbCache.get(key);
-    if (hit && Date.now() - hit.at < tf.ttlMs) return res.json(hit.data);
-    let job = _dbInflight.get(key);
-    if (!job) {
-      job = (async () => {
-        const cs = await _pxCandles(sym, _dbCandlesQuery(tf, days), { timeoutMs: 30_000, label: `OANDA ${sym} ${tf.gran} HTTP` });
-        const now = Date.now(), bars = _dbShape(cs, now, days), d = _dbDescribe(bars, tf, now);
-        return { ok: true, inst, tf: tf.key, gran: tf.gran, sec: tf.sec, days, asOf: now, forming: d.forming, bars };
-      })().finally(() => _dbInflight.delete(key));
-      _dbInflight.set(key, job);
-    }
-    const data = await job;
-    if (_dbCache.size > 300) _dbCache.clear();
-    _dbCache.set(key, { at: Date.now(), data });
-    res.json(data);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    res.json(await _deskBarsData(String(req.query.inst ?? '').toUpperCase(), req.query.tf, req.query.days));
+  } catch (e) { res.status(e.status ?? 500).json({ ok: false, error: e.message }); }
 });
+// ── The Multiverse live cloud (js/multiverseRoutes.js, js/core/multiverse.js; plans/MULTIVERSE_ENGINE.md) ──
+// GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload, else built here from OANDA M15).
+// Until the laptop uploads M1 libraries, the server builds its own from OANDA 15-minute history since 2021 (about 35 requests
+// a market, one market per 5-minute tick, refreshed weekly); bars are only held while one library is built.
+async function _mvHistory(inst) {
+  const sym = _dsOanda[inst]; if (!sym) throw new Error(`unknown instrument ${inst}`);
+  const out = []; let from = new Date('2021-01-01T00:00:00Z');
+  for (let i = 0; i < 80; i++) {
+    const cs = await _pxCandles(sym, { granularity: 'M15', price: 'M', from, count: 5000 }, { timeoutMs: 30_000, label: `OANDA ${sym} M15 history` });
+    for (const c of cs) { if (c.complete === false || !c.mid) continue; out.push({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }); }
+    if (cs.length < 5000) break;
+    const next = new Date(Date.parse(cs[cs.length - 1].time) + 1000); if (!(next > from)) break; from = next;
+  }
+  return out;
+}
+const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
+  getBars: async inst => (await _deskBarsData(inst, '15m', 20)).bars,
+  getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
+svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);
 // ── Phase 16: the claims checker (js/claimsCheck.js, desk/roles/claims_checker.md, plan §9v) ──
 // After each full run with a newsletter: the numbers pass (no model) and one model pass over what will be shared.
 // Saved apart from the run (desk_run_claims_<date>), so the scored book is never touched.
@@ -9475,9 +9501,21 @@ const _askCoreStores = () => ({
 });
 // One question through the agent, shared by the Desk Terminal / Helix route (owner cookie) and the phone route (bearer token). `who` picks a
 // specialist (js/deskAskAgent.js SPECIALISTS), else it is read from the question ("ask rates ..."). Returns { status, body }.
-async function _deskAskRun(q0, who0) {
+// MEMORY and SINCE-LAST (2026-12-12, from Quant Guild's Jarvis build: "so it doesn't behave like a goldfish"): the last turns are kept in KV
+// desk_ask_memory_v1 (follow-ups like "and gold?" work, across restarts; { fresh: true } or POST /api/desk-ask/forget starts clean), and the state the
+// owner last caught up on in desk_ask_seen_v1 (the since_last tool diffs against it; it moves on only when a since-last answer is given).
+const _ASK_MEM_KV = 'desk_ask_memory_v1', _ASK_SEEN_KV = 'desk_ask_seen_v1';
+const _ASK_SNAP_MARKETS = ['EUR_USD', 'GBP_USD', 'USD_JPY', 'AUD_USD', 'USD_CAD', 'XAU_USD', 'SPX500_USD', 'NAS100_USD', 'WTICO_USD'];
+const _askKvJson = async k => { try { const r = await kv.get(k); return r ? JSON.parse(r) : null; } catch { return null; } };
+async function _askSnapshot(A, book) {
+  const px = await Promise.all(_ASK_SNAP_MARKETS.map(async m => { try { const b = await fetchIntradayOnce(m, 'M15', { count: 2, incomplete: true }); return [m, Number(b?.at(-1)?.close)]; } catch { return [m, NaN]; } }));
+  const risk = await _coreRiskStore().then(e => A.coreView(e, '')).catch(() => '(unavailable)');
+  return A.makeSnapshot({ at: Date.now(), book, prices: Object.fromEntries(px), risk: typeof risk === 'string' ? risk : A.asText(risk, 1500) });
+}
+async function _deskAskRun(q0, who0, opts = {}) {
   const A = await import('./js/deskAskAgent.js');
   const { who, q } = A.pickSpecialist(String(q0 ?? '').trim().slice(0, 800), who0);
+  const mode = opts.mode === 'voice' ? 'voice' : 'screen';
   if (q.length < 3) return { status: 400, body: { ok: false, error: 'ask a question' } };
   if (!_aiAnyKey()) return { status: 503, body: { ok: false, error: 'no model key on the server' } };
   const today = _dpLondonDate(Date.now());
@@ -9497,7 +9535,16 @@ async function _deskAskRun(q0, who0) {
     const riskCtx = await _bkrAskContext(q).catch(() => '(unavailable)');
     const base = `## Today's book (${today})\n${book ? JSON.stringify(book) : '(no book today)'}\n\n## Analysts' headlines (desk_report gives one analyst's full report)\n${JSON.stringify(headlines)}\n\n## The book's factor risk and scenarios\n${riskCtx}\n\n## Last evening reviews\n${A.asText(refl.filter(Boolean), 6000)}`;
     const stores = Object.fromEntries(Object.entries(_askCoreStores()).filter(([k]) => !sp.datasets || sp.datasets.includes(k)));
-    let registerMd = null;
+    let registerMd = null, libDocs = null, seenNext = null;
+    const { NO_SWEEP } = await import('./js/core/engines.js');
+    const engines = Object.fromEntries(Object.entries(_CORE_ENGINES).filter(([k, e]) => !NO_SWEEP.has(k) && !e.path.includes(':')).map(([k, e]) => [k, e.name]));
+    const sinceLast = async () => {
+      const prev = await _askKvJson(_ASK_SEEN_KV), cur = await _askSnapshot(A, book);
+      const wire = await _nwLoad().then(x => x.wire).catch(() => []);
+      const hours = prev ? Math.min(72, Math.max(1, (Date.now() - prev.at) / 3600e3)) : 12;
+      seenNext = cur;
+      return A.diffSnapshots(prev, cur, A.pickHeadlines(wire, { hours, nowMs: Date.now(), limit: 15 }));
+    };
     const tools = {
       core: async ({ dataset, path: p } = {}) => { const f = stores[String(dataset)]; if (!f) throw new Error(`"${dataset}" is not a dataset ${sp.name} reads; yours: ${Object.keys(stores).join(', ')}`); return A.coreView(await f(), p); },
       prices: async ({ instrument, granularity = 'D', count = 30 } = {}) => {
@@ -9510,6 +9557,22 @@ async function _deskAskRun(q0, who0) {
       desk_report: async ({ analyst } = {}) => { const a = okAnalysts.find(([id]) => id === String(analyst))?.[1]; if (!a) throw new Error(`no report from "${analyst}" for ${sp.name} today; yours: ${okAnalysts.map(([id]) => id).join(', ') || 'none'}`); return { headline: a.report.headline, points: (a.report.points ?? []).map(p => ({ claim: p.claim, evidence: p.evidence, impact: p.impact })) }; },
       evidence: async ({ query } = {}) => A.searchEvidence(DESK_EVIDENCE, query),
       register: async ({ query } = {}) => { registerMd ??= await fs.promises.readFile(path.join(__dirname, 'plans', 'RESEARCH_REGISTER.md'), 'utf8').catch(() => ''); return A.searchRegister(registerMd, query); },
+      engine: async ({ key, path: p } = {}) => {
+        const k = String(key ?? ''); if (!engines[k]) throw new Error(`"${k}" is not an engine Helix can read; see the list`);
+        const r = await _dpFetchFeed({ path: _CORE_ENGINES[k].path.replace(/^\/api\//, ''), timeoutMs: 45_000 });
+        if (r.json == null) throw new Error(r.error ?? `HTTP ${r.httpStatus}`);
+        return A.coreView(r.json, p);
+      },
+      library: async ({ query } = {}) => {
+        if (!libDocs) {
+          libDocs = {};
+          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
+          for (const f of files) libDocs[f] = await fs.promises.readFile(path.join(__dirname, f), 'utf8').catch(() => '');
+        }
+        return A.searchLines(libDocs, query, 12);
+      },
+      positions: async () => A.positionsView(await _askKvJson('signal_copier_status'), Date.now()),
+      since_last: sinceLast,
     };
     if (await readToggle('askWeb')) tools.web = async ({ query } = {}) => {
       const qq = String(query ?? '').trim().slice(0, 300); if (qq.length < 3) throw new Error('empty query');
@@ -9521,14 +9584,46 @@ async function _deskAskRun(q0, who0) {
         prompt: `Query: ${qq}` });
       return { summary: String(r.text ?? '').slice(0, 3000), searches: r.webSearches ?? null };
     };
-    const out = await A.runAskAgent({ q, base, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
+    // FAST PATH: "what's changed?" is answered in one model call over the since-last diff, no tool rounds
+    const fast = A.isCatchUp(q);
+    const fastCtx = fast ? `\n\n## Since the owner last looked (since_last, already fetched)\n${A.asText(await sinceLast(), 9000)}` : '';
+    const memTurns = opts.fresh ? [] : ((await _askKvJson(_ASK_MEM_KV)) ?? []);
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', weekday: 'short' }).format(new Date());
+    const out = await A.runAskAgent({ q, base: base + fastCtx, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, engines, mode, clock,
+      memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : A.MAX_STEPS, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
     if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
-    return { status: 200, body: { ok: true, answer: out.answer, speech: A.forSpeech(out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps: out.steps.map(A.stepLabel), rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web } };
+    if (seenNext) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
+    const at = Date.now();
+    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, steps: out.steps.map(A.stepLabel) });
+    if (_askLast.size > 40) _askLast.delete(_askLast.keys().next().value);
+    const steps = [...(fast ? ['since_last (fast path)'] : []), ...out.steps.map(A.stepLabel)];
+    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null } };
   } finally { _askBusy = false; }
 }
 app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
-  try { const r = await _deskAskRun(req.body?.q, req.body?.who); res.status(r.status).json(r.body); }
+  try { const r = await _deskAskRun(req.body?.q, req.body?.who, { mode: req.body?.mode, fresh: !!req.body?.fresh }); res.status(r.status).json(r.body); }
   catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
+});
+// POST /api/desk-ask/forget: clear Ask's conversation memory (the next question starts clean). Owner only.
+// POST /api/desk-ask/feedback { at, vote: 'up'|'down', note }: the owner's thumbs on one answer (owner 2026-12-12: answers "like an expert ... in a
+// way I can understand"). Kept with the question, the answer, its kind and the number check in KV desk_ask_feedback_v1 (newest 300), so the
+// answer style (js/deskAskStyle.js) can be tuned from what actually landed. Owner only; never calls a model.
+const _ASK_FB_KV = 'desk_ask_feedback_v1', _askLast = new Map();   // at -> the answer, for the next few minutes' feedback
+app.post('/api/desk-ask/feedback', _ownerOnly, express.json({ limit: '8kb' }), async (req, res) => {
+  try {
+    const at = Number(req.body?.at), vote = req.body?.vote === 'up' ? 'up' : req.body?.vote === 'down' ? 'down' : null;
+    if (!vote) return res.status(400).json({ ok: false, error: 'vote is up or down' });
+    const turn = _askLast.get(at) ?? ((await _askKvJson(_ASK_MEM_KV)) ?? []).find(t => t.at === at) ?? null;
+    if (!turn) return res.status(404).json({ ok: false, error: 'that answer is no longer held' });
+    const list = (await _askKvJson(_ASK_FB_KV)) ?? [];
+    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, steps: turn.steps ?? null };
+    await kv.put(_ASK_FB_KV, JSON.stringify([...list.filter(x => x.at !== at), row].slice(-300)));
+    res.json({ ok: true, n: Math.min(300, list.length + 1) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/desk-ask/forget', _ownerOnly, async (_req, res) => {
+  try { await kv.put(_ASK_MEM_KV, '[]'); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // POST /api/helix/phone-ask (owner 2026-12-09: talk to Helix in the car). The same agent for a phone shortcut (Siri / Google Assistant): dictated
 // text in ({ "q": "..." } as JSON, or the raw text as text/plain), the answer out as PLAIN TEXT ready to speak (?format=json for the full body).
@@ -9538,7 +9633,7 @@ app.post('/api/helix/phone-ask', express.json({ limit: '16kb' }), express.text({
   const json = req.query.format === 'json';
   const send = (status, body) => (json ? res.status(status).json(body) : res.status(status).type('text/plain').send(body.ok ? body.speech : `Sorry. ${body.error ?? 'Helix could not answer.'}`));
   if (!_ROE.tokenOk(req.get('authorization'), process.env.HELIX_PHONE_TOKEN)) return send(401, { ok: false, error: 'the phone token is missing, wrong, or not set on the server' });
-  try { const q = typeof req.body === 'string' ? req.body : req.body?.q; const r = await _deskAskRun(q, req.body?.who); send(r.status, r.body); }
+  try { const q = typeof req.body === 'string' ? req.body : req.body?.q; const r = await _deskAskRun(q, req.body?.who, { mode: 'voice' }); send(r.status, r.body); }
   catch (e) { send(e.status && e.status < 600 ? e.status : 500, { ok: false, error: e.message }); }
 });
 // POST /api/desk-asset-analyse { inst, force, audience }: ONE market analysed on demand (the Analyse button on the Desk Terminal's
@@ -23178,6 +23273,15 @@ app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+// ── dataset: the laptop's jobs (js/core/laptopJobs.js over KV laptop_jobs_v1, posted every 15 min by scripts/laptop_jobs/report_jobs.py, 2026-12-12) ──
+// Did each scheduled feed on the laptop run, finish with exit 0, on time, with its own verdict OK; is the laptop still reporting. Read only.
+async function _coreLaptopJobsStore() {
+  const LJ = await import('./js/core/laptopJobs.js');
+  let report = null; try { const raw = await kv.get(LJ.KV_KEY); const j = raw ? JSON.parse(raw) : null; report = j?.data ?? j; } catch { report = null; }
+  let writeTimes = {}; try { writeTimes = await kv.writeTimes(); } catch { writeTimes = {}; }
+  return LJ.coreStore(report, { writeTimes, now: Date.now(), uptimeMin: process.uptime() / 60 });
+}
+app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -23218,7 +23322,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
@@ -37550,8 +37654,10 @@ _mountGhostWalk(app, {
 });
 // Jarvis (owner-only intelligence layer, js/terminal/jarvisView.js): its server pieces live in js/jarvis/<name>.js, each exporting mount(app, deps). A missing file is skipped and a file that throws
 // is logged and skipped, so Jarvis can never stop the server from booting. deps carries only what they need; every route they add is owner-only and read-only unless it says otherwise.
+let _helixRoutesApi = null;      // set when the Helix data routes mount (below); the written weekly reads their week block
 {
   const deps = {
+    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
@@ -37575,7 +37681,7 @@ _mountGhostWalk(app, {
 // Helix data routes (js/helixRoutes.js): /api/g10-rates, /api/funding-board, /api/vol-terrain, /api/helix/{bundle,record,roll-health,stress}. R2 reads and the owner's own routes only;
 // the one write is the owner-only daily record (helix/days/<date>.json). Every cache is a single slot with one build in flight.
 try {
-  mountHelixRoutes(app, {
+  _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history

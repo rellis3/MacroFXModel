@@ -14,8 +14,8 @@ Generated 2026-12-12.
 | validated | 201 |
 | null | 289 |
 | underpowered | 254 |
-| context (base rates, descriptions: not counted as tests) | 98 |
-| pre-registrations with no banked verdict (below) | 95 |
+| context (base rates, descriptions: not counted as tests) | 99 |
+| pre-registrations with no banked verdict (below) | 96 |
 
 **What the count says (Lesson 02 §05).** If none of the 744 claims were real, tests at the usual 5% size would still pass
 about **37.2** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
@@ -869,6 +869,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | swing-noise-stop | execution | underpowered | forge/SWING_NOISE_STOP_PREREG.md |
 | 2026-12-12 | g10-carry-book-a0 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
 | 2026-12-12 | g10-carry-book-a1 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
+| 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -932,6 +933,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LINE_TOUCH_COST_PREREG.md`: Pre-registration: the line-touch fade with a per-instrument cost and a stop sized to it
 - `forge/LINE_TOUCH_WIDE_SCAN_PREREG.md`: Pre-registration: wide scan of candle shape / position / time / regime at the forecast lines
 - `forge/MACRO_TREND_WEEKDAY_PREREG.md`: Macro state, H1/H4 trend state and weekday at the vol lines — pre-registration
+- `forge/MULTIVERSE_ENGINE_PREREG.md`: multiverse-engine — Is a date-resampling market generator realistic enough to measure our studies, and does it
 - `forge/NEWS_TOUCH_PREREG.md`: News at the vol lines — pre-registration
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/RANGE_BOOK_EURUSD_PREREG.md`: EURUSD Range Book — pre-registration

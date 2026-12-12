@@ -14,7 +14,8 @@
 //   - word budgets per field; a field that ends empty falls back to the edition's own text (the page reads e.editor field by field).
 // Pure; tested in js/jarvis/helixEditorCore.test.mjs. The server half (one call, the switch, the store) is in js/jarvis/helixLetter.js.
 
-export const EDITOR_VERSION = 1;
+export const EDITOR_VERSION = 4;      // 4: the human-not-hype brief and guards (2026-12-12)
+// earlier: 2: the evening story (no desk story) is written too; 3: previous issue by morning/evening order (v2 runs took the wrong one)
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const words = s => String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
@@ -45,13 +46,19 @@ export function numberOk(tok, allowed) {
   return allowed.vals.some(a => Math.abs(a - v) <= tol || (dp === 0 && v >= 10 && Math.abs(a - v) <= 0.5 + 1e-9));
 }
 
-/** One text through the guards: sentences with an unknown number or a trade word are dropped. Returns { text, dropped: [{ s, why }] }. */
+/** HUMAN, NOT HYPE (owner 2026-12-12: "don't have to use explode, but humanise"): the warmth comes from people, stakes and mechanism, not big verbs; and a move is never said
+ *  to have been CAUSED by the news (timing is not proof: "came straight after" and "the market took it as" are the honest forms). */
+export const HYPE_RX = /\b(explod\w*|skyrocket\w*|rocket(?:ed|ing|s)?|plummet\w*|crash(?:ed|es|ing)?|collaps\w*|carnage|bloodbath|meltdown|mayhem|frenzy|soar(?:ed|ing|s)?|tank(?:ed|ing)|went (?:wild|crazy|ballistic))\b/i;
+export const CAUSE_RX = /\b(caus(?:e|ed|es|ing)|trigger(?:ed|ing|s)?|spark(?:ed|ing|s)?)\b/i;
+/** One text through the guards: sentences with an unknown number, a trade word, a hype verb or a cause claim are dropped. Returns { text, dropped: [{ s, why }] }. */
 export function guardText(text, allowed) {
   const kept = [], dropped = [];
   for (const s of sentences(text)) {
     const bad = numbersIn(s).filter(t => !numberOk(t, allowed));
     if (bad.length) { dropped.push({ s: clip(s, 160), why: `number not in the edition: ${bad.slice(0, 3).join(', ')}` }); continue; }
     if (!tradeOk(s)) { dropped.push({ s: clip(s, 160), why: 'trade wording' }); continue; }
+    if (HYPE_RX.test(s)) { dropped.push({ s: clip(s, 160), why: 'hype word' }); continue; }
+    if (CAUSE_RX.test(s)) { dropped.push({ s: clip(s, 160), why: 'cause claim (timing is not proof)' }); continue; }
     kept.push(s);
   }
   return { text: kept.join(' '), dropped };
@@ -105,6 +112,15 @@ YOUR CRAFT (style influences, never copy their words):
 - Brent Donnelly: a trader's plain talk; admit when the picture is muddled.
 - John Authers / The Daily Shot: every point hangs on one number the reader can see in the paper.
 
+MAKE IT HUMAN (the owner's rule): warmth comes from people, stakes and how markets work, never from big verbs.
+- People: name who was on which side when the data says so (speculators crowded into a bet, bond investors asking more to lend, dealers hedging).
+- Expected against what happened: what people thought beforehand (forecasts, what was priced, the odds) and where they were wrong. That gap is the story.
+- Stakes: one plain line on why a normal person might care, only where true (petrol, mortgages, pensions, holiday money).
+- Mechanism: say how a market works when it explains a move ("when everyone is on one side, even mildly good news for the other side forces them out").
+- Shape: a set-up, what happened, and the twist that did not fit.
+- Calm words for sizes: a move is as big as its multiple of usual says. No hype verbs (exploded, soared, plunged, crashed).
+- Never say news CAUSED a move; timing is not proof. "Came straight after" or "the market took it as" are honest.
+
 HARD RULES (a pure-code checker deletes any sentence that breaks them):
 1. NUMBERS: use only numbers that appear in the data you are given. You may round them (2.59 -> 2.6). Never compute new numbers, never invent one. Spell out small counts as words when natural.
 2. NO TRADING ADVICE: never tell anyone to buy, sell, go long or short; no targets, stops, entries or trade ideas; no "bullish"/"bearish". Describe what happened, why it may matter, and what would change the picture. Mechanisms are fine ("dealers buy dips to stay hedged").
@@ -120,7 +136,7 @@ OUTPUT: JSON only, no prose around it, exactly this shape:
  "three": [ { "title": "at most 10 words", "text": "at most 60 words: what happened, why it matters, in plain English", "watch": "one sentence: the number or level that would change the picture", "level": { "market": "a market key from levels", "price": a price from the data, "side": "above" or "below" } or null } ],   // exactly 3, ranked by importance; give "level" whenever the watch line is a price in one of the levels markets (the next issue checks it)
  "followUp": { "question": "the previous question, shortened", "answer": "at most 60 words: what today's data says about it, or that it is still open" } or null when there is no previous question,
  "word": { "term": "one term from today's paper", "text": "at most 50 words: what it means, with today's real number" },
- "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] } or null when there is no story,   // cards: one per story.stories item, same order, rewritten for a non-trader
+ "story": { "title": "at most 10 words", "text": "at most 180 words: the day's main thread for a reader, rewritten from the desk's story; when story is null (the evening), the day's thread told from the movers, chain, chapters and calendar", "cards": [ { "title": "at most 8 words", "text": "at most 70 words" } ] },   // always written. cards: one per story.stories item, same order, rewritten for a non-trader; [] when story is null
  "chapters": [ { "id": "the chapter id given", "title": "at most 10 words", "text": "at most 130 words: the chapter rewritten for reading" } ],   // one per chapter given, same ids
  "chart": { "key": "one key from charts", "title": "at most 10 words", "caption": "at most 40 words: what the line shows and why it matters today" },   // the Chart of the Day: the series that best supports today's main point
  "signoff": "one short dry closing line, no numbers"
@@ -155,9 +171,9 @@ export function applyEditor(out, pack) {
   if (three.length) f.three = three;
   if (out?.followUp && pack.previous_question) { const a = g(out.followUp.answer, BUDGET.follow, 'followUp'); if (a) f.followUp = { question: clip(pack.previous_question.question, 220), asked: pack.previous_question.asked, answer: a }; }
   if (out?.word?.term) { const t = g(out.word.text, BUDGET.word, 'word'); if (t) f.word = { term: clip(out.word.term, 40), text: t }; }
-  if (out?.story && pack.story) {
+  if (out?.story) {      // with no desk story (the evening) the Editor tells the day's thread from the rest of the pack, no cards
     const t = g(out.story.text, BUDGET.story, 'story');
-    const n = pack.story.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
+    const n = pack.story?.stories?.length ?? 0, cards = (Array.isArray(out.story.cards) ? out.story.cards : []).slice(0, n).map((c, i) => ({ title: g(c?.title, BUDGET.title, `story.card${i}.title`), text: g(c?.text, BUDGET.card, `story.card${i}`) }));
     if (t) f.story = { title: g(out.story.title, BUDGET.title, 'story.title') || null, text: t, cards: cards.length === n ? cards : [] };      // the cards only as a full set, matched by order
   }
   const ids = new Set((pack.chapters ?? []).map(c => c.id));

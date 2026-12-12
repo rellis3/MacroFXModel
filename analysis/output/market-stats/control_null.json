@@ -1,0 +1,32 @@
+{
+ "EURUSD": {
+  "labels": {
+   "STRUCTURAL": 237,
+   "BETWEEN": 27,
+   "SMALL_N": 43
+  },
+  "median_abs_gap": 0.006578910917270697,
+  "p95_abs_gap": 0.035473788751993064,
+  "informative": []
+ },
+ "NQ": {
+  "labels": {
+   "STRUCTURAL": 141,
+   "BETWEEN": 11,
+   "SMALL_N": 17
+  },
+  "median_abs_gap": 0.007791191326306401,
+  "p95_abs_gap": 0.04244342794872507,
+  "informative": []
+ },
+ "GOLD": {
+  "labels": {
+   "STRUCTURAL": 240,
+   "SMALL_N": 48,
+   "BETWEEN": 19
+  },
+  "median_abs_gap": 0.00504703092837229,
+  "p95_abs_gap": 0.0348099919263189,
+  "informative": []
+ }
+}

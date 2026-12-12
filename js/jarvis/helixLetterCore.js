@@ -6,6 +6,7 @@
 // PUBLIC-SAFE (memory: no long/short in published media; Helix public-safe only): the desk's private segments are never in the published plan, the desk's per-market
 // calls (row.call / row.ev) are never copied, and any sentence carrying a trade word is dropped by the guard below. Description and education, not advice.
 import { printClean } from './helixEditorCore.js';
+import { plainNicknames } from '../terminal/jarvisNames.js';
 import { levelsBlock, positioningBlock, optionsBlock, chartsBlock } from './helixLetterData.js';
 
 export const LETTER_VERSION = 1;
@@ -35,15 +36,16 @@ export function sectionsFromPlan(items) {
   const out = { standfirst: [], lead: [], sections: [] };
   let cur = null;
   for (const it of Array.isArray(items) ? items : []) {
-    const text = printClean(publicText(it?.text)).trim();   // the spoken quirks made readable (W T I -> WTI, '2 percent' -> '2%', the spoken chapter lead-ins dropped)
+    const text = plainNicknames(printClean(publicText(it?.text)).trim());   // the spoken quirks made readable; trader nicknames as plain names (W T I -> WTI, '2 percent' -> '2%', the spoken chapter lead-ins dropped)
     if (it?.kind === 'open' || it?.kind === 'headline') { if (text) out.standfirst.push(text); continue; }
     if (it?.kind === 'lead') { if (text) out.lead.push(text); continue; }
     if (it?.kind === 'bumper') { cur = { id: it.seg?.id ?? it.id ?? null, name: it.seg?.name ?? it.title ?? '', items: [] }; out.sections.push(cur); continue; }
     if (it?.kind === 'close') continue;
     if (!text) continue;
     if (!cur) { cur = { id: 'more', name: 'More', items: [] }; out.sections.push(cur); }
-    const fig = it.figure && it.figure.value != null ? { value: String(it.figure.value).slice(0, 24), label: String(it.figure.label ?? '').slice(0, 80) } : null;
-    cur.items.push({ id: it.scene?.id ?? it.id ?? null, title: String(it.title ?? '').slice(0, 80), view: it.view ?? null, text, figure: fig });
+    const fig = it.figure && it.figure.value != null ? { value: String(it.figure.value).slice(0, 24), label: plainNicknames(String(it.figure.label ?? '')).slice(0, 80) } : null;
+    const title = plainNicknames(String(it.title ?? '')).slice(0, 80), said = text.replace(new RegExp(`^${cur.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.\\s+`, 'i'), '');      // a chapter that opens by saying its own name ('Day by day. ...') prints without it
+    cur.items.push({ id: it.scene?.id ?? it.id ?? null, title, view: it.view ?? null, text: said, figure: fig });
   }
   out.sections = out.sections.filter(s => s.items.length);
   return out;
@@ -166,6 +168,39 @@ export function awardsOf(markets, ranges, rates) {
  * odds = the releases still ahead (morning: today; evening: the next weekday). scorecard = the releases already printed, priced against printed (morning: the previous
  * weekday; evening: today): the paper grades the prediction markets, never the desk.
  */
+/**
+ * THE WEEKLY EDITION (owner 2026-12-12: "why is weekly output that but daily output is the helix letter? fix it all"): the Saturday issue of the same Letter, built on the server
+ * from the SAME week block the Week in Review video reads (js/helixRoutes.js weekBlock -> helixWeekCore buildWeek) and that video's own scene texts (items = planWeek('weekly',
+ * block).items), so the paper and the programme are one analysis. ed = the Weekly Editor's fields (helixWeeklyEditorCore applyWeekly), already through its guards, or null.
+ * sat = the Saturday the week is published (the video's date). markets = each market's week against its usual WEEK.
+ */
+export function buildWeeklyEdition({ blk, items, ed = null, sat, now = Date.now(), label = k => k, extras = {} }) {
+  const s = sectionsFromPlan(items);
+  const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
+  const e = {
+    v: LETTER_VERSION, id: `${sat}-weekly`, date: sat, part: 'weekly', builtAt: new Date(now).toISOString(), title: 'THE HELIX LETTER · THE WEEK',
+    week: { from: blk?.from ?? null, to: blk?.to ?? null, label: blk?.label ?? null },
+    standfirst: s.standfirst, lead: s.lead, sections: s.sections,
+    markets: (blk?.moves ?? []).filter(m => fin(m.oc) && fin(m.moveX)).map(m => ({ key: m.key, name: label(m.key), oc: r(m.oc, 3), usual: r(m.usualOc, 3), x: r(sgn(m.oc) * m.moveX, 2), hi: r(m.hi, 2), lo: r(m.lo, 2), tone: null }))
+      .sort((a, b) => Math.abs(b.x) - Math.abs(a.x)),
+    board: blk?.breadth ? { up: blk.breadth.up ?? null, dn: blk.breadth.dn ?? null, quiet: blk.breadth.flat ?? null, n: blk.breadth.n ?? null } : null,
+    calendar: [], odds: [], scorecard: [], expiries: null,
+    // the day-by-day as the story's side cards (the Editor's lines where it wrote them, else each day's top market from the block)
+    story: (() => {
+      const days = ed?.days?.length ? ed.days.map(d => ({ title: d.day, text: d.text })) : (blk?.days ?? []).map(d => ({ title: d.label ?? d.date, text: `${label(d.key)} ${d.oc >= 0 ? 'rose' : 'fell'} ${Math.abs(d.oc).toFixed(2)}%, ${Math.abs(d.x).toFixed(1)} times its usual daily move.${d.headline ? ` ${publicText(printClean(d.headline))}` : ''}` }));
+      return { headline: ed?.headline ?? null, say: null, against: null, question: null, stories: days.slice(0, 5).map(x => ({ title: String(x.title).slice(0, 40), text: publicText(String(x.text)).slice(0, 400), figure: null, figLabel: null })).filter(x => x.text) };
+    })(),
+    chain: (() => { const c = blk?.chain, last = c?.days?.at?.(-1); return last && fin(last.holding) ? { holding: last.holding, broken: fin(last.broken) ? last.broken : 0, quiet: null, links: [...(c.stillBroken ?? []), ...(c.broke ?? [])].map(x => publicText(String(x)).slice(0, 60)).filter(Boolean).slice(0, 12) } : null; })(),
+    rates: null, stress: [], plumbing: null, ranges: null, awards: [], levels: null, options: null,
+    note: 'Description and education, not advice. Built from the same week data and words as the Helix Week in Review programme.',
+  };
+  try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
+  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  if (ed) e.editor = { headline: ed.headline, dek: ed.dek, story: ed.story ? { title: ed.story.title, text: ed.story.text, cards: [] } : undefined,
+    three: (ed.layers ?? []).map(l => ({ title: l.title, text: [l.happened, l.reaction].filter(Boolean).join(' '), expected: l.expected || null, told: l.told || null, watch: null, level: null })),
+    puzzle: ed.puzzle ?? null, people: ed.people ?? null, next: ed.next ?? null, signoff: ed.signoff ?? null, weekly: true };
+  return e;
+}
 export function buildEdition({ inp, items, part, date, now = Date.now(), label = k => k, dateOf = () => null, extras = {} }) {
   const s = sectionsFromPlan(items);
   const e = {
@@ -198,7 +233,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
 export function validEdition(e) {
   if (!e || typeof e !== 'object') return { ok: false, error: 'no edition' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date ?? ''))) return { ok: false, error: 'date must be YYYY-MM-DD' };
-  if (!['morning', 'evening'].includes(e.part)) return { ok: false, error: 'part must be morning or evening' };
+  if (!['morning', 'evening', 'weekly'].includes(e.part)) return { ok: false, error: 'part must be morning, evening or weekly' };
   const raw = JSON.stringify(e); if (raw.length > MAX_BYTES) return { ok: false, error: `edition too large (${Math.round(raw.length / 1000)} KB)` };
   if (/"(call|ev|desk(?:Call|View|Bias))"\s*:/.test(raw)) return { ok: false, error: 'a desk call field is in the edition; the letter is public' };
   if (!Array.isArray(e.sections) || !e.sections.length) return { ok: false, error: 'no sections' };
@@ -206,6 +241,9 @@ export function validEdition(e) {
 }
 
 /** The index entry kept for the list of editions. */
+/** Edition order: the evening comes after the morning of the same day (a plain id sort puts 'evening' first; it did until 2026-12-11). */
+export const editionKey = id => String(id ?? '').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2');      // the weekly (dated its Saturday) after everything that day
+export const newestFirst = (a, b) => (editionKey(a.id) < editionKey(b.id) ? 1 : -1);
 export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
   question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });
 
