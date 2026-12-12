@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Pools &amp; Off-Exchange Trading — Theory Lab — MacroFX</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/whiteboard.css">
+<link rel="stylesheet" href="../assets/theory.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<div id="page">
+  <div class="tl-crumb"><a href="../hub.html">Theory Lab</a> / Market Microstructure / Dark Pools</div>
+  <div class="tl-glosslink">🔎 <a href="../glossary.html">Notation Glossary</a> — what σ, Δ, θ and the rest actually mean</div>
+  <div class="tl-kicker">Market Microstructure · Lesson 7 of 7</div>
+  <h1 class="tl-title">Dark Pools &amp; Off-Exchange Trading</h1>
+  <p class="tl-dek">"Nobody can see the order" is half right. A dark pool hides an order before it trades, borrows its price from the lit exchanges, and still prints every fill on the public tape seconds later. What hiding buys a big order, what it costs, and the bank that was fined for lying about who was swimming in its pool.</p>
+  <div class="tl-meta">
+    <span class="tl-status concept">CONCEPT<!-- DESK:START --> — not built or tested in this repo<!-- DESK:END --></span>
+    <span>~28 min read</span>
+    <span>Prereqs: <a href="limit-order-books.html">Limit Order Books</a>, <a href="market-microstructure.html">Market Microstructure</a></span>
+  </div>
+
+  <button type="button" id="eli5-toggle" class="tl-eli5-toggle">🧒 Explain Like I'm 5</button>
+  <button type="button" id="tts-toggle" class="tl-tts-toggle">🔊 Listen to this lesson</button>
+  <div class="tl-callout">
+    <strong>Prefer pictures to prose?</strong> Try the <a href="dark-pools-off-exchange-trading-micro.html">Visual Guide</a> — the same ground covered here, broken into short interactive slides.
+  </div>
+  <!-- CLASS:START -->
+  <div class="tl-callout tl-class-callout">
+    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l=dark-pools-off-exchange-trading">Class</a>: a teacher explains this lesson while the whiteboard draws it, about 15 minutes.
+  </div>
+  <!-- CLASS:END -->
+  <div class="tl-tldr">
+    <div class="tl-tldr-label">TL;DR</div>
+    <ul>
+      <li>A <strong>dark pool</strong> is a trading venue that does not show its resting orders to anyone. In the US most are <strong>alternative trading systems (ATSs)</strong> under Regulation ATS (1998), run by broker-dealers rather than exchanges.</li>
+      <li>It hides orders <strong>before</strong> they trade, not after. Every fill is reported to a FINRA Trade Reporting Facility within 10 seconds and printed on the consolidated tape, flagged as off-exchange. FINRA also publishes each ATS's weekly volume, two weeks later for the biggest stocks and four weeks later for the rest.</li>
+      <li>Dark pools do not discover prices. Most cross at the <strong>midpoint of the lit market's best bid and offer</strong>, so the price still comes from the exchanges. The big order saves the half-spread and the impact of showing its size.</li>
+      <li>The cost is that a fill is never guaranteed, and the fills you do get are often against faster or better-informed traders (<strong>adverse selection</strong>). Worked example: a $100m sell that fills 30% in the dark saves about 3.3 basis points against going all-lit, but below about a 14% fill the attempt costs money.</li>
+      <li>"Off-exchange" is bigger than dark pools. In 2025 about half of US share volume traded away from exchanges, but most of that was <strong>wholesalers</strong> filling retail orders; ATSs were roughly a fifth of the off-exchange total, about a tenth of all volume.</li>
+      <li><strong>Real-world episode:</strong> New York sued Barclays in June 2014 for misleading clients about high-frequency traders in its dark pool, LX. In January 2016 Barclays admitted wrongdoing and paid $70 million, and Credit Suisse paid $84.3 million over its pool, Crossfinder, the same day.<!-- DESK:START --> The retail claim that dark-pool prints predict index moves is <strong>untested</strong> on this desk, which has no dark-pool data.<!-- DESK:END --></li>
+    </ul>
+  </div>
+
+  <figure class="tl-picture">
+    <div class="tl-picture-label">The whole idea in one picture</div>
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left, a lit exchange whose order book everyone can see, with a best bid of 100.00 and a best offer of 100.04. The midpoint, 100.02, is copied across into a dark pool on the right, where the orders are hidden. A 1 million share sell order crossed at the midpoint saves 2 cents a share, 20,000 dollars, against hitting the bid, if it fills. Both venues feed the public tape below: every trade is reported within 10 seconds, dark fills flagged as off-exchange, and FINRA publishes each dark pool's weekly volume two or four weeks later.">
+      <text class="tlp-blue" x="20" y="20" font-size="14" font-weight="700">Lit exchange: the book is public</text>
+      <rect class="tlp-box red" x="40" y="32" width="120" height="18" rx="2"/>
+      <rect class="tlp-box red" x="40" y="54" width="80" height="18" rx="2"/>
+      <text class="tlp-text2" x="170" y="46" font-size="12">100.05</text>
+      <text class="tlp-text2" x="170" y="68" font-size="12">100.04 offer</text>
+      <rect class="tlp-box green" x="40" y="80" width="90" height="18" rx="2"/>
+      <rect class="tlp-box green" x="40" y="102" width="130" height="18" rx="2"/>
+      <text class="tlp-text2" x="180" y="94" font-size="12">100.00 bid</text>
+      <text class="tlp-text2" x="180" y="116" font-size="12">99.99</text>
+      <text class="tlp-text3" x="20" y="140" font-size="12">everyone sees every size, before it trades</text>
+      <line class="tlp-line amber thick" x1="250" y1="76" x2="345" y2="76"/>
+      <text class="tlp-amber" x="298" y="66" text-anchor="middle" font-size="12.5" font-weight="700">midpoint 100.02</text>
+      <text class="tlp-amber" x="298" y="94" text-anchor="middle" font-size="11.5">price borrowed</text>
+      <rect class="tlp-box purple" x="355" y="30" width="225" height="100" rx="6"/>
+      <text class="tlp-purple" x="467" y="52" text-anchor="middle" font-size="14" font-weight="700">Dark pool (ATS)</text>
+      <text class="tlp-text2" x="467" y="74" text-anchor="middle" font-size="12.5">orders hidden: ? ? ? ?</text>
+      <text class="tlp-text2" x="467" y="94" text-anchor="middle" font-size="12.5">sell 1m at the midpoint</text>
+      <text class="tlp-green" x="467" y="116" text-anchor="middle" font-size="12.5" font-weight="700">saves 2¢ a share = $20,000, if it fills</text>
+      <line class="tlp-line" x1="100" y1="150" x2="100" y2="178"/>
+      <line class="tlp-line" x1="467" y1="134" x2="467" y2="178"/>
+      <rect class="tlp-box blue" x="20" y="180" width="560" height="56" rx="6"/>
+      <text class="tlp-blue" x="300" y="202" text-anchor="middle" font-size="13.5" font-weight="700">The public tape: every fill printed within 10 seconds (dark ones flagged off-exchange)</text>
+      <text class="tlp-text2" x="300" y="224" text-anchor="middle" font-size="12.5">FINRA then publishes each pool's weekly volume: 2 weeks later (largest stocks), 4 weeks (the rest)</text>
+    </svg>
+    <figcaption>A dark pool hides the order, not the trade. It copies its price from the lit book, saves a big order the spread and the cost of showing its hand, and the fill still lands on the public tape seconds later.</figcaption>
+  </figure>
+
+  <section class="tl-listen" data-minutes="4">
+    <div class="tl-listen-head">🎧 Listen · the four-minute version</div>
+    <p class="tl-listen-intro">A trader and a quant talk the lesson through. No symbols, just the idea and one worked number, so it works on a walk or a commute.</p>
+    <div class="tl-listen-script">
+      <p data-who="Trader">Someone in a trading Discord said a dark pool is where big firms hide their orders, so nobody can see them. Is that it?</p>
+      <p data-who="Quant">That's the first half. A dark pool doesn't show its waiting orders to anyone. So a fund selling a million shares doesn't tip off the market before it sells.</p>
+      <p data-who="Trader">And the second half?</p>
+      <p data-who="Quant">The trade itself isn't hidden. In the US every fill is reported within ten seconds and printed on the public tape, flagged as off-exchange. And FINRA publishes every dark pool's weekly volume, two or four weeks later.</p>
+      <p data-who="Trader">So it hides the order before it trades, not the trade after.</p>
+      <p data-who="Quant">Exactly. And the price isn't secret either. Most dark pools cross at the midpoint of the best bid and offer on the lit exchanges. The dark pool borrows its price. It doesn't make one.</p>
+      <p data-who="Trader">Why bother, then?</p>
+      <p data-who="Quant">Two savings. You don't pay half the spread, and you don't move the price by showing your size. Say the stock is bid at a hundred dollars and offered at a hundred and four cents. Selling a million shares at the midpoint instead of the bid saves two cents a share. Twenty thousand dollars, before any impact.</p>
+      <p data-who="Trader">What's the catch?</p>
+      <p data-who="Quant">Nobody promises you a fill. You might sit there all day. And when you do fill, it's often because a faster trader wanted the other side, just before the price moved against you. That's adverse selection.</p>
+      <p data-who="Trader">So is it worth it?</p>
+      <p data-who="Quant">It depends on how much fills. In the lesson's example, going all-lit costs twenty-two basis points. Get thirty percent filled in the dark and the blend comes to under nineteen. But the dark attempt also leaks a little, so below about a fourteen percent fill you'd have been better off not trying.</p>
+      <p data-who="Trader">And this is half of all trading now?</p>
+      <p data-who="Quant">Off-exchange trading was about half of US volume in 2025. But most of that is wholesalers filling retail orders. Dark pools are roughly a tenth.</p>
+      <p data-who="Trader">Can you trust the pool?</p>
+      <p data-who="Quant">Not blindly. In 2014 New York sued Barclays for telling clients its pool kept predatory high-frequency traders out when it didn't. In January 2016 Barclays admitted it and paid seventy million dollars, and Credit Suisse paid eighty-four point three million over its own pool the same day.</p>
+      <p data-who="Trader">One line?</p>
+      <p data-who="Quant">A dark pool hides your order, not your trade, borrows its price from the lit market, and only pays if enough of you fills.</p>
+    </div>
+  </section>
+
+  <div class="tl-section-mark"><span>Section 01</span></div>
+  <h2>Why this matters</h2>
+  <p>
+    Asked "what's a dark pool?" in a trading Discord, a trader answered roughly this: orders that aren't publicly
+    available. If a big firm wants to short a million shares of a stock through a public exchange, everyone can see the
+    order, so they use a dark pool and nobody can see it. Asked whether dark pools "hide data from the DOM" (the depth of
+    market, the visible order book), he agreed.
+  </p>
+  <p>
+    That is a good first sentence, and it is where most people stop. It leaves out three things that change how you
+    should read any claim about dark pools. The order is hidden <strong>before</strong> it trades, but the trade is
+    <strong>public</strong> seconds after it happens. The dark pool does not set the price: it copies it from the lit
+    exchanges. And hiding is not free: you may not get filled at all, and when you do, the person on the other side
+    may know more than you. This lesson fills in all three, puts numbers on the trade-off, and finishes the
+    microstructure series where the previous lessons left off: the <a href="limit-order-books.html">order book</a>
+    is the lit market, and <a href="market-impact-almgren-chriss.html">market impact</a> is why big orders want to
+    leave it.
+  </p>
+
+  <div class="tl-box intuition">
+    <div class="tl-icon-badge blue">💡</div>
+    <div class="tl-box-label">Plain-English intuition</div>
+    <h3>A sealed back room next to a public auction</h3>
+    <p>
+      Picture a busy public auction for one item. Everyone shouts bids and offers, and everyone hears them. If you
+      walk in with a thousand items to sell and say so, the bidders drop their prices before you have sold the first one.
+      That is the lit exchange, and the drop is <strong>market impact</strong>.
+    </p>
+    <p>
+      Next door is a back room with a slot in the door. You post a note saying "I'll sell up to a thousand at whatever
+      the middle price out there is right now." Nobody in the auction hall sees your note. If a buyer slips in a
+      matching note, you trade at the hall's middle price and both of you skip the auctioneer's cut. That is a
+      <strong>dark pool</strong>. Two catches. Maybe no buyer ever comes. And the buyer who does come may be the one who
+      has just heard, faster than you, that the price in the hall is about to fall. Afterwards, the trade is still
+      written on the board in the hall, marked "done in the back room." The note was secret. The deal is not.
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 02</span></div>
+  <h2>How a dark pool actually works</h2>
+
+  <h3>1. Lit versus dark: what each one shows</h3>
+  <div class="tl-compare">
+    <div class="tl-compare-card blue">
+      <h4>Lit exchange (Nasdaq, NYSE, Cboe…)</h4>
+      <p>Shows its order book: every resting limit order's price and size, to anyone with a data feed. That book is
+      where prices are <strong>discovered</strong>: the best bid and offer across all exchanges form the national best
+      bid and offer, the <strong>NBBO</strong>. Showing your size is the price of taking part in discovery, and for a
+      large order it is expensive, because others trade ahead of you.</p>
+    </div>
+    <div class="tl-compare-card amber">
+      <h4>Dark pool (an ATS)</h4>
+      <p>Shows <strong>no</strong> resting orders, to anyone. Orders are matched inside, usually at the NBBO midpoint,
+      sometimes at the bid or offer or at a limit inside them. Subscribers learn only of their own fills. In the US, a
+      dark pool is normally a broker-dealer operating an <strong>alternative trading system</strong> under Regulation
+      ATS, adopted by the SEC in December 1998: it matches buyers and sellers like an exchange but is regulated as a
+      broker-dealer, not as an exchange.</p>
+    </div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>The lit exchange is a shop window with price tags on everything. A dark pool is a shop with the blinds down: you can still buy, at the same prices as the shop window next door, but nobody walking past can see what's on the shelves.</p>
+  </div>
+
+  <h3>2. Hidden before the trade, public after it</h3>
+  <p>
+    This is the part the Discord answer missed. "Dark" describes <strong>pre-trade</strong> transparency only. In US
+    equities, every trade that happens away from an exchange, including every dark-pool fill, must be reported to a
+    FINRA <strong>Trade Reporting Facility</strong> (TRF) as soon as practicable and no later than 10 seconds after it
+    executes. The TRF passes it to the consolidated tape, where it appears with the rest of the day's trades, marked as
+    reported through FINRA rather than on an exchange. Anyone watching the tape sees the print: the stock, the size,
+    the price, the time. They do not see which dark pool it was, or who traded.
+  </p>
+  <p>
+    On top of that, FINRA publishes how much each ATS traded in each stock every week. For the largest stocks (Tier 1:
+    the S&amp;P 500, the Russell 1000 and some exchange-traded products) the figures appear two weeks after the week ends;
+    for every other stock, four weeks after. So "nobody can see the order" is true for the order and false for the
+    trade. A dark pool hides your <em>intention</em> while you are still working it. It does not hide the fact that you
+    traded.
+  </p>
+  <div class="tl-solid amber">
+    <strong>The correction in one line:</strong> dark pools hide orders from the depth of market <em>before</em> they
+    trade. Fills are printed on the public tape within 10 seconds, flagged as off-exchange, and each pool's weekly volume
+    is published two or four weeks later.
+  </div>
+
+  <h3>3. Why big orders hide: leakage and impact</h3>
+  <p>
+    The <a href="market-impact-almgren-chriss.html">market-impact lesson</a> showed that a large order moves the price
+    against itself, roughly in proportion to the square root of its size relative to daily volume. Part of that impact is
+    mechanical (walking the <a href="limit-order-books.html">book</a>) and part of it is <strong>information
+    leakage</strong>: once other traders see, or infer, that a big seller is working, they sell first, pull their bids,
+    or wait for a cheaper price. A 1,000,000-share sell order shown on a lit book is a signal to every algorithm
+    watching. Hiding it removes the signal for the part of the order that can be filled in the dark.
+  </p>
+
+  <h3>4. Where the price comes from: borrowed from the lit market</h3>
+  <p>
+    A dark pool has no visible book, so it cannot discover a price of its own. Most dark trades are
+    <strong>reference-priced</strong>: they cross at the midpoint of the NBBO, or are pegged to the bid or offer.
+    US rules keep them inside the lit quotes. Regulation NMS, adopted in 2005, includes the Order Protection Rule (Rule
+    611), which requires every trading centre, exchange or not, to have policies that prevent trading through a better
+    displayed quote elsewhere. A dark pool cannot fill you at 99.98 while 100.00 is bid on Nasdaq.
+  </p>
+  <p>
+    That has a consequence worth stating plainly: <strong>a dark pool's price is only as good as the lit market's.</strong>
+    If too much volume leaves the lit exchanges, fewer orders set the price everyone else copies. Research finds both
+    sides. Haoxiang Zhu (2014) shows in a model that informed traders, who all want the same side, find dark pools hard
+    to fill, so they stay on the exchange, and adding a dark pool can actually sharpen price discovery while thinning lit
+    liquidity. Comerton-Forde and Putniņš (2015), using Australian data, find that low levels of dark trading are harmless
+    or even helpful, high levels hurt price discovery, and dark block trades show no harm.
+  </p>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>The back room doesn't have its own price tag. It peeks through the door at the auction hall and uses the price halfway between the best bid and the best offer. If everyone moved into the back room, there'd be nobody left in the hall to make that price.</p>
+  </div>
+
+  <h3>5. The cost: no fill promised, and who you fill against</h3>
+  <p>
+    Two costs come with the saving. First, <strong>execution risk</strong>: a dark order trades only if someone happens to
+    want the other side. A big order may fill 10%, 40% or nothing, and the rest has to go to the lit market anyway, later
+    and possibly at a worse price. Second, <strong>adverse selection</strong>: the orders most likely to meet yours in the
+    dark are sometimes the ones that know something. A faster trader who has seen the lit price start to fall will happily
+    buy your midpoint offer a moment before the midpoint drops. You "saved" the half-spread and lost more on the next tick.
+    Desks measure this with <strong>markouts</strong>: how far the price moves in the seconds and minutes after each fill,
+    venue by venue. Good venues show small markouts; toxic ones show fills that are consistently followed by moves
+    against you. The <a href="vpin-order-flow-toxicity.html">order-flow toxicity lesson</a> treats the same problem from the
+    lit side.
+  </p>
+
+  <h3>6. Who runs them</h3>
+  <p>
+    Many of the largest US dark pools have been run by banks and brokers to cross their own clients' orders: Credit
+    Suisse's Crossfinder, Barclays' LX, UBS's ATS, and others. Some are run by independents or agency brokers. IEX began
+    in 2013 as a dark pool built to blunt speed advantages, then won SEC approval as a public exchange in June 2016 and
+    wound down its dark pool once exchange trading began that September. Rules the SEC adopted in 2018 require every ATS trading NMS stocks
+    to file a public <strong>Form ATS-N</strong> describing how it works, who can trade in it and how orders are
+    ranked, a direct response to the cases in the story below.
+  </p>
+
+  <h3>7. Dark pools versus wholesalers: both "off-exchange"</h3>
+  <p>
+    "Off-exchange" covers more than dark pools. When a retail broker routes your market order for 50 shares, it usually
+    sends it to a <strong>wholesaler</strong> (Citadel Securities and Virtu are the largest), which fills it from its own
+    inventory, often at a price slightly better than the NBBO, and may pay the retail broker for the flow
+    (<strong>payment for order flow</strong>, PFOF). That is <strong>internalisation</strong>: one dealer trading against
+    customers, not a pool matching many. It reports to the same TRFs, so on the tape a wholesaler fill and a dark-pool fill
+    look alike: off-exchange.
+  </p>
+  <p>
+    The sizes are easy to mix up, so here they are with dates. Cboe's 2025 review puts trades reported to the TRFs at
+    <strong>50.6%</strong> of all US share volume for 2025, up 3.6 points on the year. Of that off-exchange volume,
+    <strong>18.7%</strong> was on ATS platforms and 81.3% through principal dealers, mostly wholesalers. That makes ATSs
+    roughly <strong>9 to 10%</strong> of all US share volume. Broader counts of "dark" volume, which add single-dealer
+    platforms and similar, come out nearer 17 to 18% (Rosenblatt Securities put it at about 17.7% for 2025). Nasdaq's
+    chief economist noted that November 2024 was the first month in which more US volume traded off-exchange than on,
+    and that dark pools' share had stayed in a range since about 2019. The growth was the wholesalers.
+  </p>
+  <div class="tl-solid red">
+    <strong>The trap:</strong> "half of all trading is dark, so institutions are secretly buying" mixes up two things.
+    Most off-exchange volume is retail orders filled by wholesalers. Dark pools proper are about a tenth.
+  </div>
+
+  <div class="tl-section-mark"><span>Section 03</span></div>
+  <h2>The maths: when hiding pays</h2>
+
+  <div class="tl-eqbuild">
+    <div class="tl-eqbuild-label">Watch the formula build</div>
+    <div class="tl-eqbuild-title">The blended cost of trying the dark pool first, one term at a time</div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ C_{\text{lit}} = \color{#fbbf24}{h + I} = 2 + 20 = 22 \text{ bp} \]</div>
+      <p>The benchmark: send the whole order to the lit market. You pay the half-spread \(h\) and the impact \(I\) of working the block in public.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ C = \color{#fbbf24}{f \cdot a} + (1-f)(h + I) \]</div>
+      <p>Try the dark pool first. A fraction \(f\) fills at the midpoint: no spread, no impact, but a small adverse-selection cost \(a\). The rest goes lit as before.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ C = f \cdot a + (1-f)(h + I + \color{#fbbf24}{L}) \]</div>
+      <p>The dark attempt is not free for the part that doesn't fill: it spent time, and it may have leaked a little. \(L\) is that extra cost on the lit remainder.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ C = 0.3(4) + 0.7(2 + 20 + 3) = 1.2 + 17.5 = \color{#fbbf24}{18.7 \text{ bp}} \]</div>
+      <p>The worked example's numbers: 30% fills in the dark. Against 22 bp all-lit, that saves 3.3 bp.</p>
+    </div>
+    <div class="tl-eqbuild-step">
+      <div class="tl-math">\[ f^{*} = \frac{L}{h + I + L - a} = \frac{3}{21} \approx \color{#10b981}{14.3\%} \]</div>
+      <p>Set \(C = C_{\text{lit}}\) and solve for \(f\): the breakeven fill. Below it, the dark attempt cost more than it saved.</p>
+    </div>
+  </div>
+
+  <h3>The midpoint saving on its own</h3>
+  <p>
+    Start with the simplest number. A stock is bid at 100.00 and offered at 100.04: a 4-cent spread, so the midpoint is
+    100.02. A fund wants to sell \(Q\) = 1,000,000 shares. Hitting the bid gets 100.00; crossing at the midpoint gets
+    100.02. The saving, if the whole order filled at the midpoint and nothing else changed, is half the spread times the
+    shares:
+  </p>
+  <div class="tl-math">\[ \text{saving} = \frac{s}{2} \times Q = \frac{0.04}{2} \times 1{,}000{,}000 = \$20{,}000 \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>s</code><span>the quoted spread, offer minus bid: $0.04 here</span></div>
+    <div class="tl-eq-chip c2"><code>s/2</code><span>half-spread: what a seller gives up by hitting the bid instead of trading at the middle</span></div>
+    <div class="tl-eq-chip c3"><code>Q</code><span>shares traded at the midpoint</span></div>
+  </div>
+  <p>
+    On a $100m order, $20,000 is 2 basis points (1 bp of $100m is $10,000). That is the half-spread \(h\) below. It is
+    real but small. The bigger prize is the impact the order avoids by not showing itself, and the bigger risk is
+    that most of it doesn't fill.
+  </p>
+
+  <h3>The blended cost of a dark-first strategy</h3>
+  <div class="tl-math">\[ C(f) = f \cdot a + (1-f)\,(h + I + L) \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>C(f)</code><span>expected cost of the whole order, in basis points of its value</span></div>
+    <div class="tl-eq-chip c2"><code>f</code><span>fraction filled in the dark pool (0 to 1)</span></div>
+    <div class="tl-eq-chip c3"><code>a</code><span>adverse-selection cost per dark fill: how far price moves against you after it</span></div>
+    <div class="tl-eq-chip c4"><code>h + I + L</code><span>cost per share of the lit remainder: half-spread, impact, and the extra from leakage and delay</span></div>
+  </div>
+  <div class="tl-formula-parts">
+    <div class="tl-fp purple">
+      <div class="tl-fp-term">f · a</div>
+      <div class="tl-fp-name">Dark leg</div>
+      <div class="tl-fp-desc">The share that filled at the midpoint pays no spread and no impact, only the adverse-selection markout a</div>
+    </div>
+    <div class="tl-fp amber">
+      <div class="tl-fp-term">(1 − f)(h + I + L)</div>
+      <div class="tl-fp-name">Lit remainder</div>
+      <div class="tl-fp-desc">Whatever didn't fill pays the full lit cost, plus a leakage penalty L for having waited and been sniffed out</div>
+    </div>
+    <div class="tl-fp red">
+      <div class="tl-fp-term">C_lit = h + I</div>
+      <div class="tl-fp-name">Benchmark</div>
+      <div class="tl-fp-desc">Going all-lit from the start. The dark attempt is worth it only if C(f) is below this</div>
+    </div>
+  </div>
+  <p>
+    Setting \(C(f) = h + I\) and solving gives the breakeven fill rate:
+  </p>
+  <div class="tl-math">\[ f^{*} = \frac{L}{h + I + L - a} \]</div>
+  <div class="tl-eq-break">
+    <div class="tl-eq-chip c1"><code>f*</code><span>the fill fraction at which trying the dark pool exactly breaks even</span></div>
+    <div class="tl-eq-chip c2"><code>L</code><span>the leakage penalty: with none, any dark fill helps (as long as a &lt; h + I)</span></div>
+    <div class="tl-eq-chip c3"><code>h + I + L − a</code><span>what each dark fill saves compared with sending that share lit after the wait</span></div>
+  </div>
+  <p>
+    Read it as a ratio of what the attempt risks to what each fill saves. If waiting in the dark costs nothing
+    (\(L = 0\)), any fill is a gain. If dark fills come with heavy adverse selection (\(a\) close to \(h + I + L\)),
+    you need almost everything to fill. The inputs here are illustrative, chosen to be in a plausible range for a
+    large order in a liquid US stock; real desks estimate \(a\) and \(L\) from their own fills.
+  </p>
+
+  <div class="tl-symbols"><table>
+    <tr><td>Dark pool / ATS</td><td>A venue that matches orders without displaying them. In the US, an alternative trading system run by a broker-dealer under Regulation ATS.</td></tr>
+    <tr><td>Lit market</td><td>An exchange (or other venue) that displays its resting orders, so prices are discovered there.</td></tr>
+    <tr><td>NBBO</td><td>National best bid and offer: the best displayed bid and offer across all US exchanges.</td></tr>
+    <tr><td>Midpoint</td><td>Halfway between the NBBO bid and offer; the usual dark-pool crossing price.</td></tr>
+    <tr><td>TRF</td><td>FINRA Trade Reporting Facility: where off-exchange trades are reported, within 10 seconds, for the public tape.</td></tr>
+    <tr><td>\(h\)</td><td>Half the quoted spread, in basis points of the price.</td></tr>
+    <tr><td>\(I\)</td><td>Market impact of working the order on the lit market, in basis points.</td></tr>
+    <tr><td>\(a\)</td><td>Adverse-selection cost of a dark fill: the average move against you after it (its markout).</td></tr>
+    <tr><td>\(L\)</td><td>Extra cost on the unfilled remainder from delay and information leakage.</td></tr>
+    <tr><td>\(f\), \(f^{*}\)</td><td>Fraction filled in the dark; the breakeven fraction.</td></tr>
+    <tr><td>Internalisation</td><td>A dealer (often a retail wholesaler) filling customer orders against its own inventory.</td></tr>
+  </table></div>
+
+  <div class="tl-chart interactive">
+    <div class="tl-chart-label">Blended cost of a dark-first order against going all-lit</div>
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of the expected cost of a 100 million dollar order, in basis points, against the fraction filled in the dark pool. The all-lit cost is a flat dashed red line at 22 basis points. The dark-first cost is a purple line falling from 25 basis points at zero fill to 4 basis points at full fill. They cross at the breakeven fill of about 14 percent, marked in amber. A dot marks the current fill of 30 percent at 18.7 basis points.">
+      <line x1="70" y1="30" x2="70" y2="270" style="stroke:var(--border)"/>
+      <line x1="70" y1="270" x2="610" y2="270" style="stroke:var(--border)"/>
+      <line x1="70" y1="216.67" x2="610" y2="216.67" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="163.33" x2="610" y2="163.33" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="110" x2="610" y2="110" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <line x1="70" y1="56.67" x2="610" y2="56.67" style="stroke:var(--border);stroke-dasharray:2,4"/>
+      <text x="62" y="274" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0</text>
+      <text x="62" y="220.67" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">10</text>
+      <text x="62" y="167.33" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">20</text>
+      <text x="62" y="114" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">30</text>
+      <text x="62" y="60.67" text-anchor="end" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">40</text>
+      <text x="70" y="286" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">0%</text>
+      <text x="205" y="286" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">25%</text>
+      <text x="340" y="286" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">50%</text>
+      <text x="475" y="286" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">75%</text>
+      <text x="610" y="286" text-anchor="middle" fill="var(--text3)" font-size="10" font-family="'DM Mono',monospace">100%</text>
+      <text x="340" y="298" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace">share of the order filled in the dark, f</text>
+      <text x="22" y="150" text-anchor="middle" fill="var(--text3)" font-size="10.5" font-family="'DM Mono',monospace" transform="rotate(-90 22 150)">cost, basis points</text>
+      <line id="dp-lit" x1="70" y1="152.67" x2="610" y2="152.67" style="stroke:var(--red);stroke-width:2;stroke-dasharray:6,4"/>
+      <text id="dp-lit-label" x="606" y="146.67" text-anchor="end" fill="var(--red)" font-size="10.5" font-family="'DM Mono',monospace">all-lit 22.0 bp</text>
+      <line id="dp-curve" x1="70" y1="136.67" x2="610" y2="248.67" style="stroke:var(--purple);stroke-width:2.5"/>
+      <line id="dp-be" x1="147.14" y1="30" x2="147.14" y2="270" style="stroke:var(--amber);stroke-dasharray:3,3"/>
+      <text id="dp-be-label" x="151.14" y="42" fill="var(--amber)" font-size="10.5" font-family="'DM Mono',monospace">breakeven 14.3%</text>
+      <circle id="dp-dot" cx="232" cy="170.27" r="5" fill="var(--purple)"/>
+    </svg>
+    <div class="tl-legend">
+      <span><i style="background:var(--purple)"></i>dark first, then lit for the rest</span>
+      <span><i style="background:var(--red)"></i>all-lit benchmark (h + I)</span>
+      <span><i style="background:var(--amber)"></i>breakeven fill f*</span>
+    </div>
+    <div class="tl-controls">
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Filled in the dark, f</span><span class="tl-live" id="dp-f-val">30%</span></div>
+        <input type="range" id="dp-f-slider" min="0" max="100" step="1" value="30">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Adverse selection on dark fills, a</span><span class="tl-live" id="dp-a-val">4.0 bp</span></div>
+        <input type="range" id="dp-a-slider" min="0" max="15" step="0.5" value="4">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Leakage on the lit remainder, L</span><span class="tl-live" id="dp-l-val">3.0 bp</span></div>
+        <input type="range" id="dp-l-slider" min="0" max="10" step="0.5" value="3">
+      </div>
+      <div class="tl-control">
+        <div class="tl-control-head"><span>Lit impact of the block, I</span><span class="tl-live" id="dp-i-val">20 bp</span></div>
+        <input type="range" id="dp-i-slider" min="0" max="40" step="1" value="20">
+      </div>
+    </div>
+    <div class="tl-readout">Dark first: <b id="dp-c-out">18.7</b> bp &emsp; All-lit: <b id="dp-lit-out">22.0</b> bp &emsp; Saving: <b id="dp-save-out">3.3</b> bp (<b id="dp-usd-out">$33,000</b> on $100m) &emsp; Breakeven fill: <b id="dp-be-out">14.3%</b></div>
+    <div class="tl-hint">Half-spread h is fixed at 2 bp (a 4-cent spread on a $100 stock). Push adverse selection a up towards the lit cost and watch the breakeven fill climb.</div>
+    <div class="tl-chart-caption">
+      The purple line is \(C(f)\): at zero fill you pay the full lit cost plus the leakage, at full fill only the
+      adverse selection. Where it crosses the red all-lit line is the breakeven fill \(f^{*}\). Left of it, the dark
+      attempt cost money. The inputs are illustrative, not estimates for any real stock or venue.
+    </div>
+  </div>
+
+  <div class="tl-box example">
+    <div class="tl-icon-badge purple">🧮</div>
+    <div class="tl-box-label">Worked example</div>
+    <h3>Selling $100m of stock: dark first, or straight to the lit market?</h3>
+    <p>
+      A fund must sell 1,000,000 shares of a $100 stock, a $100m order. The NBBO is 100.00 / 100.04. The execution desk
+      estimates (illustrative numbers) that working the whole block on the lit market will cost the half-spread of 2 bp
+      plus about 20 bp of impact. If it first rests the order at the midpoint in a dark pool for an hour, it expects
+      dark fills to carry about 4 bp of adverse selection, and the unfilled remainder to cost about 3 bp extra for the
+      delay and leakage. The broker's experience says about 30% will fill.
+    </p>
+    <div class="tl-predict" data-answer="3.3" data-tol="0.3" data-unit=" bp">
+      <div class="tl-predict-q"><strong>Predict first.</strong> With a 30% dark fill, how many basis points does the dark-first route save against going all-lit? Lock in a guess, then check it on the chart's readout above (the sliders start on these numbers).</div>
+      <div class="tl-predict-reveal"><p><strong>3.3 bp, about $33,000.</strong> Dark first costs \(0.3 \times 4 + 0.7 \times (2 + 20 + 3) = 1.2 + 17.5 = 18.7\) bp; all-lit costs 22 bp. Now drag the fill slider down to 10% and see the saving turn into a loss: the breakeven is about 14.3%.</p></div>
+    </div>
+    <div class="tl-steps">
+      <div class="tl-step">
+        <div class="tl-step-num">1</div>
+        <div class="tl-step-body">
+          <h4>The benchmark: all-lit</h4>
+          <div class="tl-math">\[ C_{\text{lit}} = h + I = 2 + 20 = 22 \text{ bp} = \$220{,}000 \]</div>
+          <div class="tl-eq-break">
+            <div class="tl-eq-chip c1"><code>h = 2</code><span>half of the 4-cent spread on a $100 stock</span></div>
+            <div class="tl-eq-chip c2"><code>I = 20</code><span>assumed impact of working the block in public</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">2</div>
+        <div class="tl-step-body">
+          <h4>The dark leg: 30% at the midpoint</h4>
+          <div class="tl-math">\[ f \cdot a = 0.3 \times 4 = 1.2 \text{ bp} \]</div>
+          <div class="tl-eq-break">
+            <div class="tl-eq-chip c1"><code>f = 0.3</code><span>300,000 shares cross in the dark</span></div>
+            <div class="tl-eq-chip c2"><code>a = 4</code><span>average markout against those fills</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">3</div>
+        <div class="tl-step-body">
+          <h4>The lit remainder: 70%, a little more expensive for the wait</h4>
+          <div class="tl-math">\[ (1-f)(h + I + L) = 0.7 \times 25 = 17.5 \text{ bp} \]</div>
+          <div class="tl-eq-break">
+            <div class="tl-eq-chip c1"><code>1 − f = 0.7</code><span>700,000 shares still to sell on the lit market</span></div>
+            <div class="tl-eq-chip c2"><code>L = 3</code><span>extra cost from the hour's delay and any leakage</span></div>
+          </div>
+          <p>For simplicity the impact per share is held at 20 bp even though the lit order is smaller. In a square-root impact model it would be lower, which makes the dark route look better still; keeping it flat is the cautious choice.</p>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-step-num">4</div>
+        <div class="tl-step-body">
+          <h4>Blend, compare, and find the breakeven</h4>
+          <div class="tl-math">\[ C = 1.2 + 17.5 = 18.7 \text{ bp} = \$187{,}000, \qquad f^{*} = \frac{3}{2 + 20 + 3 - 4} = \frac{3}{21} \approx 14.3\% \]</div>
+          <div class="tl-eq-break">
+            <div class="tl-eq-chip c1"><code>18.7</code><span>expected cost of dark first, against 22 all-lit: a saving of 3.3 bp, $33,000</span></div>
+            <div class="tl-eq-chip c2"><code>f* ≈ 14.3%</code><span>fill below which the attempt loses money</span></div>
+          </div>
+          <p>The pure midpoint saving on the filled shares is only 2 bp × 30%. Most of the gain is the impact the hidden 300,000 shares never caused. And the whole gain depends on the fill rate, which nobody can promise.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-fade">
+    <div class="tl-fade-label">✎ Your turn · the same calculation, less help each round</div>
+    <p>Blended cost \(C = f a + (1-f)(h + I + L)\), all-lit cost \(h + I\), saving = all-lit minus blended, breakeven \(f^{*} = L/(h + I + L - a)\). All in basis points. New inputs each round.</p>
+    <div class="tl-fade-round">
+      <h4>Round 1 · one value left to you</h4>
+      <p>\(h = 1\), \(I = 15\), \(a = 3\), \(L = 2\), \(f = 0.4\). Blended \(= 0.4 \times 3 + 0.6 \times 18 = 1.2 + 10.8 = 12.0\) bp. All-lit \(= 16\) bp. Saving: <span class="tl-blank" data-answer="4" data-tol="0.05" data-unit="bp"></span></p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 2 · new inputs, more left to you</h4>
+      <p>\(h = 3\), \(I = 25\), \(a = 5\), \(L = 4\), \(f = 0.2\). The lit remainder costs \(h + I + L = 32\) bp a share, so blended \(=\) <span class="tl-blank" data-answer="26.6" data-tol="0.05" data-unit="bp"></span>, a saving of <span class="tl-blank" data-answer="1.4" data-tol="0.05" data-unit="bp"></span> against 28 all-lit. Breakeven fill \(f^{*} = 4/27 \approx\) <span class="tl-blank" data-answer="14.8" data-tol="0.1" data-unit="%"></span></p>
+    </div>
+    <div class="tl-fade-round">
+      <h4>Round 3 · on your own</h4>
+      <p>Sell 500,000 shares with a 6-cent spread. Midpoint saving on a full fill: $<span class="tl-blank" data-answer="15000" data-tol="1"></span>. Now a toxic pool: \(h = 2\), \(I = 10\), \(a = 6\), \(L = 4\), \(f = 0.25\). Blended <span class="tl-blank" data-answer="13.5" data-tol="0.05" data-unit="bp"></span> against 12 all-lit, so the attempt costs 1.5 bp. Breakeven fill <span class="tl-blank" data-answer="40" data-tol="0.1" data-unit="%"></span>: heavy adverse selection plus leakage needs a high fill to pay.</p>
+    </div>
+  </div>
+
+  <!-- WB:dark_pools:START -->
+  <div class="wb" id="wb-dark_pools" data-title="Hiding a big order, drawn step by step">
+    <script type="application/json">{"w":600,"h":900,"intro":"A lit book everyone can watch, a dark pool next door, and what hiding a big order really buys. The lesson's own numbers, step by step.","steps":[{"cap":"The lit exchange shows its whole book. The best bid is 100.00 and the best offer 100.04, and everyone watching can see every size.","do":[{"box":"o2","x":20,"y":34,"w":200,"h":34,"text":"100.05 offer","tone":"red","size":17},{"box":"o1","x":20,"y":74,"w":200,"h":34,"text":"100.04 offer","tone":"red","size":17},{"box":"b1","x":20,"y":124,"w":200,"h":34,"text":"100.00 bid","tone":"green","size":17},{"box":"b2","x":20,"y":164,"w":200,"h":34,"text":"99.99 bid","tone":"green","size":17},{"note":"lt","x":120,"y":22,"text":"lit exchange: book is public","size":17,"anchor":"middle","tone":"blue"},{"icon":"crowd","name":"crowd","x":238,"y":70,"s":0.55,"label":"everyone sees","lsize":15}]},{"cap":"A fund needs to sell a million shares. If it shows that order on the lit book, every algorithm watching sees a big seller, and the bids step back before it has sold much.","do":[{"icon":"fund","name":"person","x":20,"y":226,"s":0.6,"tone":"purple","label":"fund","lsize":16},{"chip":"ord","x":150,"y":262,"text":"SELL 1,000,000","tone":"purple"},{"note":"drop","x":340,"y":262,"text":"← shown on the book, bids pull back","size":16,"anchor":"start","tone":"red"}]},{"cap":"So it goes next door, to a dark pool. A dark pool shows no resting orders to anyone. The order waits there, invisible.","do":[{"hide":"drop"},{"box":"dp","x":372,"y":34,"w":210,"h":164,"text":"dark pool (ATS)\norders hidden","tone":"purple","sub":"?  ?  ?","size":18},{"move":"ord","x":477,"y":170,"ms":1100}]},{"cap":"The dark pool has no book of its own, so it cannot discover a price. It borrows one: the midpoint of the lit market's best bid and offer, 100.02.","do":[{"arrow":["o1","dp"],"label":"midpoint 100.02","tone":"amber","bend":-30}]},{"cap":"Selling at the midpoint instead of hitting the 100.00 bid saves half the spread: 2 cents a share, $20,000 on a million shares, if it all fills.","do":[{"box":"sav","x":330,"y":226,"w":252,"h":74,"text":"saved vs hitting the bid","tone":"green","sub":"$0","size":17},{"count":"sav","from":0,"to":20000,"dp":0,"pre":"$","ms":1300}]},{"cap":"Catch one: nobody promises a fill. Say 30% crosses in the dark. The other 70% still has to be sold on the lit market, later.","do":[{"hide":"ord"},{"chip":"fill","x":420,"y":330,"text":"30% filled","tone":"green"},{"chip":"rest","x":420,"y":370,"text":"70% still to sell","tone":"amber"},{"move":"rest","x":120,"y":370,"ms":1100}]},{"cap":"Catch two: who filled you? Often a faster trader who has seen the lit price start to fall, and buys from you a moment before it does. That is adverse selection.","do":[{"icon":"fast","name":"bolt","x":250,"y":312,"s":0.5,"tone":"red","label":"faster trader","lsize":15},{"note":"as","x":300,"y":420,"text":"fills just before the price moves against you","size":16,"anchor":"middle","tone":"red"}]},{"cap":"Put numbers on it. All-lit costs the 2 bp half-spread plus 20 bp of impact: 22 bp. Dark first: 30% of fills at 4 bp of adverse selection, 70% lit at 25 bp. That blends to 18.7 bp.","do":[{"chart":"c","x":10,"y":440,"w":580,"h":230,"title":"Cost, bp, by share filled in the dark","xd":[0,100],"yd":[0,30],"yt":[[0,"0"],[10,"10"],[20,"20"],[30,"30"]],"xt":[[0,"0%"],[25,"25%"],[50,"50%"],[75,"75%"],[100,"100%"]],"pl":44},{"series":"lit","chart":"c","pts":[[0,22],[100,22]],"tone":"red","dash":true,"label":"all-lit 22","lat":[78,22]},{"series":"dk","chart":"c","pts":[[0,25],[100,4]],"tone":"purple","label":"dark first","lat":[80,8.2]},{"dot":"now","chart":"c","at":[30,18.7],"text":"30% → 18.7 bp","tone":"purple","dy":18}]},{"cap":"Where the lines cross is the breakeven fill: 3 ÷ 21, about 14.3%. Fill less than that and the dark attempt cost more than it saved.","do":[{"dot":"be","chart":"c","at":[14.3,22],"text":"breakeven 14.3%","tone":"amber","dy":-16}]},{"cap":"And the trade is not secret. Every dark fill is reported within 10 seconds and printed on the public tape, flagged as off-exchange.","do":[{"box":"tape","x":10,"y":690,"w":580,"h":70,"text":"the public tape: printed within 10 seconds","tone":"blue","sub":"flagged off-exchange","size":18}]},{"cap":"FINRA also publishes each dark pool's weekly volume: two weeks later for the largest stocks, four weeks for the rest. Hidden before the trade, public after it.","do":[{"sub":"tape","text":"weekly totals per pool: 2 weeks (Tier 1) · 4 weeks (others)"}]},{"cap":"2014: New York sued Barclays, saying its pool, LX, misled clients about predatory high-frequency traders inside. In January 2016 Barclays admitted it and paid $70 million; Credit Suisse paid $84.3 million over Crossfinder the same day.","do":[{"icon":"warn","name":"warn","x":14,"y":778,"s":0.6,"tone":"red"},{"box":"lx","x":90,"y":776,"w":500,"h":74,"text":"Barclays LX: admitted, $70m (2016)","tone":"red","sub":"Credit Suisse Crossfinder: $84.3m","size":18}]},{"cap":"One line: a dark pool hides your order, not your trade, borrows its price from the lit market, and only pays if enough of you fills.","do":[{"note":"end","x":300,"y":880,"text":"hide the order, not the trade · it pays only if enough fills","size":18,"anchor":"middle","tone":"green"}]}]}</script>
+  </div>
+  <!-- WB:dark_pools:END -->
+
+  <div class="tl-box scenario">
+    <div class="tl-icon-badge amber">🎯</div>
+    <div class="tl-box-label">Real-world trading scenario</div>
+    <h3>The same order, routed by two desks</h3>
+    <p>
+      Two pension funds each need to sell 2% of a mid-cap stock's daily volume over a day. Desk A sends child orders to
+      every dark pool its broker connects to and never checks what happens after its fills. Desk B rests the same orders
+      at the midpoint, but its broker reports markouts by venue every week. After a month, Desk B sees that fills in one
+      pool are followed, on average, by a move of several basis points against it within a minute, while fills in two
+      others show almost none. It drops the first pool and keeps the others.
+    </p>
+    <p>
+      Both desks "used dark pools." Desk A traded with whoever was in the pool, including traders who were only there
+      because they could see the lit price move first. Desk B used the dark to hide its size from the people it was
+      hiding from, and measured whether it worked. The fill rate and the markout, not the word "dark," decide whether
+      the route saved money. (This is an illustrative scenario, not a documented case.)
+    </p>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 04</span></div>
+  <h2>It actually happened: Barclays LX, 2014–2016</h2>
+
+  <div class="tl-story" id="story-1">
+    <div class="tl-story-label">It actually happened</div>
+    <h3>The pool that said it kept the sharks out</h3>
+    <p>
+      By 2014 Barclays' dark pool, LX, was one of the largest in the US; weekly FINRA data had it the second-largest in
+      mid-June. Its pitch to institutional clients was protection. A feature called <strong>Liquidity Profiling</strong>
+      sorted the traders in the pool by how aggressive they were, and clients were told it would continuously police the
+      pool for predatory high-frequency trading and let them avoid it. In March 2014 Michael Lewis's book
+      <em>Flash Boys</em> had made high-frequency traders in dark pools a front-page subject.
+    </p>
+    <p>
+      On <strong>25 June 2014</strong> New York's Attorney General sued Barclays under the state's Martin Act, alleging it
+      had misled clients about how much aggressive high-frequency trading there was in LX and about how the pool protected
+      them, while favouring high-frequency firms. Clients and brokers left fast. Deutsche Bank, Credit Suisse, RBC and ITG
+      were among those reported to have stopped routing orders to LX. FINRA's weekly figures showed LX volume down about
+      37% in the week of the suit, from around 312 million shares to around 197 million, and by the week of 30 June it was
+      the twelfth-largest pool.
+    </p>
+    <p>
+      On <strong>31 January 2016</strong> the SEC and the New York Attorney General announced settlements. Barclays
+      <strong>admitted wrongdoing</strong> and paid <strong>$70 million</strong>, $35 million to each. The SEC found it had
+      not continuously policed the pool or run the surveillance it described, and had moved some subscribers between
+      aggressiveness categories without telling clients. The same day <strong>Credit Suisse</strong> agreed to pay
+      <strong>$84.3 million</strong> ($30 million to each regulator plus $24.3 million of disgorgement and interest) over
+      its pool Crossfinder and a second venue, without admitting or denying the findings. The SEC said Crossfinder had
+      accepted more than 117 million illegal sub-penny orders and had not kept subscribers' order information
+      confidential.
+    </p>
+    <p style="margin-bottom:0">
+      Notice which half of the Discord answer this story turns on. Nobody could see LX's orders: that was the product.
+      What clients could not check was <em>who they were trading against in the dark</em>, which is the adverse-selection
+      term \(a\) in this lesson's formula. And the speed of the exodus is visible only because FINRA publishes each
+      pool's volume after the fact. The orders were dark; the trades and the totals were not.
+    </p>
+  </div>
+
+  <div class="tl-chain">
+    <div class="tl-chain-link shock"><b>Shock</b>NY Attorney General sues Barclays over LX, 25 June 2014</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>The claim</b>Clients were told the pool policed predatory high-frequency trading; the suit says it didn't</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link concept"><b>★ This lesson · adverse selection in the dark</b>Hidden orders protect your size, but you cannot see who fills you, so you rely on the operator's word</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link"><b>Exodus</b>Brokers stop routing; LX volume falls about 37% in a week, visible in FINRA's ATS data</div>
+    <div class="tl-chain-arrow">→</div>
+    <div class="tl-chain-link end"><b>Outcome</b>Jan 2016: Barclays admits wrongdoing, pays $70m; Credit Suisse pays $84.3m. 2018: public Form ATS-N disclosures</div>
+  </div>
+
+  <div class="tl-eli5">
+    <div class="tl-eli5-label">🧒 Explain like I'm 5</div>
+    <p>The back room had a sign on the door: "no pickpockets allowed, we check." People went in because of the sign. It turned out nobody was really checking, and some of the people inside were the very ones the sign said were kept out. When word got around, most people stopped going in.</p>
+  </div>
+
+  <h3>Where the textbook version breaks</h3>
+  <p>
+    The formula treats \(a\), the adverse-selection cost of a dark fill, as a number you know. In practice it is a property
+    of <em>who else is in the pool</em>, which you cannot see, and which the operator controls and may describe wrongly.
+    The textbook says "the dark pool saves the spread and the impact." The LX case says the saving is only as good as the
+    pool's honesty about its participants, and the only check a client has is its own markouts after the fact. Fill rates
+    are also not stable: when a venue's reputation breaks, its liquidity can leave in days, so last month's fill rate is
+    not this month's.
+  </p>
+
+  <!-- DESK:START -->
+  <div class="tl-verdict untested">
+    <span class="tl-verdict-tag">Not tested here</span>
+    <span><strong>Untested here: "dark-pool prints, or dark-pool short volume, predict where the index goes next."</strong>
+    This is popular with retail traders, often through SqueezeMetrics' DIX (a dollar-weighted index built from the short
+    volume reported to FINRA's TRFs for S&amp;P 500 stocks), and through "big dark-pool print" alerts. This desk has no
+    dark-pool or TRF data, so the claim has not been tested here, and nothing in this lesson is evidence for or against
+    it. Note that "short volume" on the TRF largely reflects market makers selling short to fill customer buys, so a high
+    reading is not obviously bearish or bullish.<div class="tl-howtotest"><strong>How to test it:</strong> data: daily DIX
+    (or FINRA's daily short-volume files aggregated to S&amp;P 500 dollar volume) and SPX closes, 2012 to 2025, with
+    2023 to 2025 held out untouched. Rule, fixed in advance: go long the index for the next 5, 10 and 20 sessions when
+    the reading is in the top decile of its trailing 1-year range. Metric: mean forward return per signal versus a
+    control of random days drawn from the same months and matched on 20-day realised volatility, with a block bootstrap.
+    Pass only if, in-sample, at least two of the three horizons beat the control at the 95% level after Holm correction,
+    and then the same horizons pass on the held-out years. Costs: one index-futures round trip per signal. Anything less
+    is CONTEXT at best.</div></span>
+  </div>
+  <!-- DESK:END -->
+
+  <div class="tl-section-mark"><span>Section 05</span></div>
+  <h2>How practitioners actually use this</h2>
+  <div class="tl-icard-grid">
+    <div class="tl-icard">
+      <div class="tl-icon-badge blue">🧭</div>
+      <h4>Dark first, lit for the remainder</h4>
+      <p>Execution algorithms commonly rest part of a large order at the midpoint in several dark pools while working the
+      rest on lit venues, adjusting the mix as fills come in. The worked example is a one-shot version of that policy.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge green">📏</div>
+      <h4>Markouts by venue</h4>
+      <p>Desks measure the price move after each fill, venue by venue, and stop routing to pools whose fills are followed
+      by moves against them. This is how \(a\) is estimated in practice.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge purple">🧱</div>
+      <h4>Minimum fill sizes</h4>
+      <p>Many pools let an order set a minimum quantity per fill, so it only trades with another large order rather than
+      being pinged by small orders probing for hidden size.</p>
+    </div>
+    <div class="tl-icard">
+      <div class="tl-icon-badge amber">📑</div>
+      <h4>Reading the rulebook</h4>
+      <p>Since 2018, Form ATS-N shows how each NMS-stock pool ranks orders, who can trade there and what the operator's
+      own desks can see. Buy-side desks read it before turning a venue on.</p>
+    </div>
+  </div>
+
+  <h3>An FX and futures note</h3>
+  <p>
+    "Dark pool" is an equity-market idea and does not carry over cleanly. <strong>Spot FX</strong> is already mostly
+    over-the-counter: clients trade with dealers directly or on multi-dealer platforms, and dealers trade with each other on
+    interdealer venues and ECNs. There is no single exchange book and no consolidated tape, so there is no one "lit"
+    price to be dark relative to. Much of FX is "dark" in the equity sense by default. That is part of why the
+    <a href="fx-fixings-wm-reuters.html">4pm fix</a> matters so much: it is one of the few published reference prices.
+  </p>
+  <p>
+    <strong>Futures</strong> are the other way round. A contract such as the Nasdaq-100 future on CME trades on a single
+    central limit order book that everyone sees. The off-book channel is the <strong>block trade</strong>: a privately
+    negotiated trade above a minimum size set by the exchange for each contract, executed away from the public book and
+    then reported to the exchange, which publishes it. Like a dark-pool fill, a block hides the negotiation, not the
+    trade.
+  </p>
+
+  <div class="tl-box pitfall">
+    <div class="tl-icon-badge red">⚠️</div>
+    <div class="tl-box-label">Common pitfalls</div>
+    <h3>Where this goes wrong in practice</h3>
+    <p><strong>"Nobody can see the trade."</strong> They can. Every US off-exchange fill is on the tape within 10 seconds,
+    and each pool's weekly volume is published two or four weeks later. Only the order, before it trades, is hidden.</p>
+    <p><strong>Treating a midpoint fill as free money.</strong> The half-spread saved is real, but a fill that is followed by a
+    move against you can cost more than it saved. Without markouts you cannot tell which kind of fill you got.</p>
+    <p><strong>Counting only the filled shares.</strong> The unfilled part pays too: in time, in leakage, in a worse lit
+    price later. A dark-first plan that fills 5% can cost more than going lit at once.</p>
+    <p><strong>Calling all off-exchange volume "dark pools."</strong> Most of it is wholesalers filling retail orders.
+    Dark pools proper were roughly a tenth of US volume in 2025.</p>
+    <p><strong>Reading a big off-exchange print as a directional signal.</strong> A print says a trade happened, not who
+    initiated it or why. It may be one side of a hedge, a portfolio transition or a retail bundle.</p>
+  </div>
+
+  <div class="tl-drill" data-date="2014-06-25">
+    <div class="tl-drill-label">Scenario drill · 25 June 2014</div>
+    <h3>Your broker routes to Barclays LX, and New York has just sued</h3>
+    <p>You run trading at an asset manager. You are halfway through selling a large position over several days, and your broker's algorithm rests part of each slice at the midpoint in several dark pools, Barclays LX among them. This evening the New York Attorney General sues Barclays, alleging it misled clients about high-frequency trading in LX. What do you tell your broker tomorrow morning?</p>
+    <ol class="tl-drill-options">
+      <li data-verdict="bad">Nothing. LX fills have been at the midpoint, so they have been cheap.<div class="tl-drill-why">A midpoint price says nothing about who filled you. The suit is about exactly that: the adverse-selection term you cannot see. "Cheap" fills followed by moves against you are not cheap.</div></li>
+      <li data-verdict="good">Stop routing to LX until it is clearer, keep the other dark venues, and ask for markouts by venue on the fills you already have.<div class="tl-drill-why">You remove the venue whose protection is in question, keep the benefit of hiding your size elsewhere, and check with your own data whether past LX fills were followed by moves against you.</div></li>
+      <li data-verdict="bad">Pull out of all dark trading and sell the rest of the position on the lit market today.<div class="tl-drill-why">That throws away the size-hiding benefit everywhere and pays the full lit impact on a large remaining block, at once. One venue's problem is not a reason to show your whole hand.</div></li>
+      <li data-verdict="ok">Keep LX on but cap its share of your dark routing and ask Barclays for a description of how the pool works.<div class="tl-drill-why">Defensible caution, but you keep trading in a venue whose description of itself is the thing being challenged, and the description is what you would be relying on.</div></li>
+    </ol>
+    <div class="tl-drill-outcome"><p><strong>What happened.</strong> Brokers including Deutsche Bank, Credit Suisse, RBC and ITG were reported to have stopped routing to LX within days, some at the request of their largest clients. FINRA's weekly ATS data showed LX volume down about 37% in the week of the suit, from about 312 million to about 197 million shares, and LX fell from the second-largest US dark pool to the twelfth-largest by the week of 30 June. In January 2016 Barclays admitted wrongdoing and paid $70 million to the SEC and the New York Attorney General; Credit Suisse paid $84.3 million over Crossfinder the same day.</p><p class="tl-drill-sources">Sources: <a href="https://ag.ny.gov/sites/default/files/court-filings/Barclays_complaint_as_filed_June_25_2014.pdf">People of the State of New York v. Barclays Capital Inc., complaint filed 25 June 2014</a>; <a href="https://www.sec.gov/news/press-release/2016-16">SEC press release 2016-16, 31 January 2016</a>; <a href="https://www.foxbusiness.com/features/barclays-dark-pool-volumes-drop-in-wake-of-lawsuit-data-shows">Reuters, "Barclays' dark pool volumes drop in wake of lawsuit, data shows", July 2014</a>.</p></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 06</span></div>
+  <h2>Key Takeaways</h2>
+  <div class="tl-takeaways">
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>A dark pool hides the order, not the trade.</strong> Orders are invisible before they trade; fills are on the public tape within 10 seconds, flagged off-exchange, and each pool's weekly volume is published two or four weeks later.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The price is borrowed.</strong> Most dark trades cross at the midpoint of the lit NBBO, and Reg NMS keeps them inside the lit quotes. Dark pools depend on lit markets for their prices.</span></div>
+    <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Hiding saves the half-spread and the impact of showing size.</strong> Selling 1m shares at the midpoint of a 4-cent spread saves $20,000 on the filled shares; the larger gain is the impact never caused.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>It only pays if enough fills.</strong> \(C = fa + (1-f)(h+I+L)\). In the worked example a 30% fill saves 3.3 bp; below about 14% the attempt loses money.</span></div>
+    <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Off-exchange" is mostly not dark pools.</strong> About half of US volume traded off-exchange in 2025, but ATSs were about a fifth of that, roughly a tenth of all volume; most was wholesalers filling retail orders.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>You cannot see who fills you.</strong> Barclays admitted misleading clients about high-frequency traders in LX and paid $70m in 2016; Credit Suisse paid $84.3m over Crossfinder. Measure your own markouts.<!-- DESK:START --> Whether dark-pool prints predict index moves is untested on this desk, which has no dark-pool data.<!-- DESK:END --></span></div>
+  </div>
+
+  <div class="tl-section-mark"><span>Section 07</span></div>
+  <h2>Self-test</h2>
+  <details class="tl-quiz">
+    <summary>Q1. "Dark pools hide data from the DOM, so nobody can see the trade." What is right and what is wrong in that sentence?</summary>
+    <div class="tl-answer">
+      Right: a dark pool's resting orders are not displayed anywhere, so they never appear in the depth of market. Wrong:
+      the trade is not hidden. In the US every off-exchange fill is reported to a FINRA Trade Reporting Facility within 10
+      seconds and printed on the consolidated tape, flagged as off-exchange, and FINRA publishes each ATS's weekly volume
+      per stock two weeks later for Tier 1 stocks and four weeks later for the rest. Dark means no pre-trade transparency,
+      not no post-trade transparency.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q2. Why can't a dark pool set its own prices, and what would happen if most trading moved into dark pools?</summary>
+    <div class="tl-answer">
+      It has no displayed orders, so there is nothing for the market to discover a price from. It copies the price from the
+      lit market, usually the NBBO midpoint, and Reg NMS's Order Protection Rule keeps it from trading through better
+      displayed quotes. If most volume left the lit exchanges, fewer orders would set the reference price everyone copies,
+      so quotes could become wider and less informative. Comerton-Forde and Putniņš (2015) find that low levels of dark
+      trading are harmless, but high levels harm price discovery.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q3. A fund sells 400,000 shares at the midpoint of a 100.00 / 100.06 market instead of hitting the bid. What does it save, and why might that understate or overstate the real gain?</summary>
+    <div class="tl-answer">
+      Half the spread is $0.03, so 0.03 × 400,000 = $12,000. It understates the gain if hiding the order also avoided
+      impact the lit market would have charged. It overstates the gain if the fills were adversely selected (the price kept
+      falling after the fills, so the fund would have sold higher by waiting) or if the dark attempt delayed the rest of the
+      order and the remainder sold lower.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q4. With h = 2, I = 20, a = 4 and L = 3 basis points, what fill rate makes trying the dark pool break even? What happens to it if adverse selection rises to a = 10?</summary>
+    <div class="tl-answer">
+      \(f^{*} = L/(h + I + L - a) = 3/(25 - 4) = 3/21 \approx 14.3\%\). With \(a = 10\), \(f^{*} = 3/(25 - 10) = 3/15 = 20\%\).
+      More toxic dark fills mean each fill saves less, so more of the order has to fill before the attempt pays for its
+      leakage.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q5. About half of US share volume traded off-exchange in 2025. Why is "half the market is now dark pools" wrong?</summary>
+    <div class="tl-answer">
+      Off-exchange includes wholesalers internalising retail orders, which are not dark pools: a single dealer trades against
+      its customers, often paying for the flow. Cboe's 2025 review puts ATS platforms at 18.7% of off-exchange volume and
+      principal dealers at 81.3%, so ATSs were roughly 9 to 10% of all volume. Broader definitions of dark volume come out
+      nearer 17 to 18%, still nowhere near half.
+    </div>
+  </details>
+  <details class="tl-quiz">
+    <summary>Q6. Why doesn't the "dark pool" idea carry over cleanly to spot FX or to futures?</summary>
+    <div class="tl-answer">
+      Spot FX has no single exchange book or consolidated tape: it is mostly traded over the counter, dealer to client and on
+      dealer platforms and ECNs, so there is no one lit price for a venue to be dark against, and much of it is already
+      non-displayed. Futures are the opposite: a contract like the Nasdaq-100 future trades on one central order book that
+      everyone sees, and the off-book channel is the block trade, a privately negotiated trade above a minimum size that is
+      reported to the exchange and published afterwards.
+    </div>
+  </details>
+
+  <details class="tl-section-collapse">
+  <summary><h2>Further reading</h2></summary>
+  <ul class="tl-refs">
+    <li>US Securities and Exchange Commission, <em>Regulation of Exchanges and Alternative Trading Systems</em>, Release No. 34-40760, December 1998 — the rule that created the ATS category most dark pools operate under.</li>
+    <li>US Securities and Exchange Commission, <em>Regulation NMS</em>, Release No. 34-51808, June 2005 — the national market system rules, including the Order Protection Rule (Rule 611) that keeps off-exchange trades inside the lit quotes.</li>
+    <li>FINRA, <em>OTC Transparency Data</em> (finra.org) and FINRA Rule 6183 — weekly volume by ATS and stock, published two weeks after the week for Tier 1 NMS stocks and four weeks for others.</li>
+    <li>Haoxiang Zhu, "Do Dark Pools Harm Price Discovery?", <em>Review of Financial Studies</em> 27(3), 2014, pp. 747–789 — a model in which informed traders avoid dark pools because their orders cluster on one side and fill less, so adding a dark pool can sharpen price discovery.</li>
+    <li>Carole Comerton-Forde &amp; Tālis Putniņš, "Dark trading and price discovery", <em>Journal of Financial Economics</em> 118(1), 2015, pp. 70–92 — Australian evidence that low levels of dark trading are benign and high levels harm price discovery, while dark blocks do not.</li>
+    <li>SEC press release 2016-16, "Barclays, Credit Suisse Charged With Dark Pool Violations", 31 January 2016 — the settlement findings in the story above.</li>
+    <li>Michael Lewis, <em>Flash Boys: A Wall Street Revolt</em>, W. W. Norton, 2014 — the popular account of high-frequency trading, dark pools and the founding of IEX. A story, not a neutral study.</li>
+    <li>Cboe, "2025 U.S. Equities Year in Review" — the 2025 off-exchange share (50.6% of volume) and its split between ATSs and principal dealers.</li>
+  </ul>
+  </details>
+
+  <nav class="tl-fits" aria-label="Where this lesson fits">
+    <div class="tl-fits-label">Where this fits</div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read first</div>
+      <ul>
+        <li><a href="limit-order-books.html">Limit Order Books &amp; Queue Dynamics</a> <span>· the lit book a dark pool hides from</span></li>
+        <li><a href="market-microstructure.html">Market Microstructure: Price Impact &amp; the Bid-Ask Spread</a> <span>· why spreads and adverse selection exist</span></li>
+        <li><a href="market-impact-almgren-chriss.html">Market Impact Models &amp; Almgren-Chriss</a> <span>· the impact cost hiding tries to avoid</span></li>
+      </ul>
+    </div>
+    <div class="tl-fits-col">
+      <div class="tl-fits-k">Read next</div>
+      <ul>
+        <li><a href="execution-algorithms.html">Execution Algorithms: TWAP, VWAP, POV, IS</a> <span>· the algorithms that decide how much to send dark</span></li>
+        <li><a href="vpin-order-flow-toxicity.html">Order Flow Toxicity &amp; VPIN</a> <span>· measuring when the other side knows more than you</span></li>
+        <li><a href="fx-fixings-wm-reuters.html">FX Fixings &amp; the WM/Reuters 4pm Fix</a> <span>· a reference price in a market with no tape</span></li>
+      </ul>
+    </div>
+    <p class="tl-fits-why"><strong>Why you'd care:</strong> every off-exchange print you see is a trade, not a secret, and knowing what a dark fill saves and costs stops you reading it as more than it is.</p>
+  </nav>
+
+  <div class="tl-footer-nav">
+    <a href="fx-fixings-wm-reuters.html">← FX Fixings &amp; the WM/Reuters 4pm Fix</a>
+    <a href="../hub.html">Theory Lab hub</a>
+  </div>
+</div>
+<script>
+(function(){
+  var fS = document.getElementById('dp-f-slider');
+  if (!fS) return;
+  var aS = document.getElementById('dp-a-slider'), lS = document.getElementById('dp-l-slider'), iS = document.getElementById('dp-i-slider');
+  var H = 2;                       // half-spread, bp (4-cent spread on a $100 stock)
+  var X0 = 70, X1 = 610, Y0 = 270, YMAX = 45, PX = 240 / YMAX;
+  function y(v){ return Y0 - Math.max(0, Math.min(YMAX, v)) * PX; }
+  function x(f){ return X0 + f * (X1 - X0); }
+  function $(id){ return document.getElementById(id); }
+  function usd(bp){ var v = Math.round(Math.abs(bp) * 10000); return (bp < 0 ? '−$' : '$') + v.toLocaleString('en-US'); }
+  function update(){
+    var f = parseFloat(fS.value) / 100, a = parseFloat(aS.value), L = parseFloat(lS.value), I = parseFloat(iS.value);
+    var lit = H + I, rem = H + I + L;
+    var C = f * a + (1 - f) * rem;
+    var save = lit - C;
+    $('dp-f-val').textContent = Math.round(f * 100) + '%';
+    $('dp-a-val').textContent = a.toFixed(1) + ' bp';
+    $('dp-l-val').textContent = L.toFixed(1) + ' bp';
+    $('dp-i-val').textContent = I.toFixed(0) + ' bp';
+    $('dp-c-out').textContent = C.toFixed(1);
+    $('dp-lit-out').textContent = lit.toFixed(1);
+    $('dp-save-out').textContent = save.toFixed(1);
+    $('dp-usd-out').textContent = usd(save);
+    var line = $('dp-lit'); line.setAttribute('y1', y(lit).toFixed(2)); line.setAttribute('y2', y(lit).toFixed(2));
+    $('dp-lit-label').setAttribute('y', (y(lit) - 6).toFixed(2));
+    $('dp-lit-label').textContent = 'all-lit ' + lit.toFixed(1) + ' bp';
+    var cv = $('dp-curve'); cv.setAttribute('y1', y(rem).toFixed(2)); cv.setAttribute('y2', y(a).toFixed(2));
+    var dot = $('dp-dot'); dot.setAttribute('cx', x(f).toFixed(2)); dot.setAttribute('cy', y(C).toFixed(2));
+    dot.setAttribute('fill', save >= 0 ? 'var(--purple)' : 'var(--red)');
+    var den = rem - a, be = $('dp-be'), bl = $('dp-be-label'), out = $('dp-be-out');
+    if (den <= 0) {
+      be.style.display = 'none'; bl.style.display = 'none'; out.textContent = 'never (a ≥ lit cost)';
+    } else {
+      var fs = L / den;
+      if (fs > 1) { be.style.display = 'none'; bl.style.display = 'none'; out.textContent = 'never (above 100%)'; }
+      else {
+        be.style.display = ''; bl.style.display = '';
+        be.setAttribute('x1', x(fs).toFixed(2)); be.setAttribute('x2', x(fs).toFixed(2));
+        bl.setAttribute('x', (fs > 0.7 ? x(fs) - 4 : x(fs) + 4).toFixed(2));
+        bl.setAttribute('text-anchor', fs > 0.7 ? 'end' : 'start');
+        bl.textContent = 'breakeven ' + (fs * 100).toFixed(1) + '%';
+        out.textContent = (fs * 100).toFixed(1) + '%';
+      }
+    }
+  }
+  [fS, aS, lS, iS].forEach(function(el){ el.addEventListener('input', update); });
+  update();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('eli5-toggle');
+  if (!btn) return;
+  var KEY = 'theoryLabELI5';
+
+  function apply(on){
+    document.body.classList.toggle('eli5-on', on);
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '✓ Simple mode on' : "🧒 Explain Like I'm 5";
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e) {}
+  apply(saved === '1');
+
+  btn.addEventListener('click', function(){
+    var on = !document.body.classList.contains('eli5-on');
+    apply(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e) {}
+  });
+})();
+</script>
+<script src="../assets/progress.js?v=1" defer></script>
+<script src="../assets/tts.js?v=6" defer></script>
+<script src="../assets/vark.js?v=2" defer></script>
+<script src="../assets/paths-data.js" defer></script>
+<!-- DESK:START --><script src="../assets/paths-admin.js" defer></script><!-- DESK:END -->
+<script src="../assets/paths.js" defer></script>
+<script src="../assets/whiteboard.js" defer></script>
+</body>
+</html>

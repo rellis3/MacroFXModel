@@ -302,7 +302,7 @@ theory-lab/
   audio/              — recorded two-voice dialogues (education/tools/build_audio.py)
   assets/theory.css   — shared stylesheet (dark theme, MathJax, interactive-
                          chart, real-world-scenario, and skim-path classes)
-  lessons/*.html      — 189 full lessons, each with a <slug>-micro.html visual
+  lessons/*.html      — 191 full lessons, each with a <slug>-micro.html visual
                         guide (360 files as of 2026-10-17; the breakdown below
                         is the original 122-file layout): 5 Foundation Mathematics + 9
                         primers/foundations + 34 numbered theory lessons +

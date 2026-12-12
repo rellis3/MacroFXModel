@@ -395,7 +395,8 @@ window.TL_PATHS = {
       "trade-management-exits",
       "coherent-risk-measures",
       "limit-order-books",
-      "vpin-order-flow-toxicity"
+      "vpin-order-flow-toxicity",
+      "dark-pools-off-exchange-trading"
      ]
     },
     {
@@ -762,6 +763,11 @@ window.TL_PATHS = {
   }
  ],
  "lessons": {
+  "dark-pools-off-exchange-trading": {
+   "t": "Dark Pools & Off-Exchange Trading",
+   "min": 28,
+   "micro": true
+  },
   "primer-stats-normal": {
    "t": "Descriptive Statistics & the Normal Distribution",
    "min": 13,
