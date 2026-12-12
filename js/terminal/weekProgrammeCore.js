@@ -539,6 +539,11 @@ const LOOK = {
   wkcb: "On the board, the week's central-bank news on the left, and each bank's next decision with what the futures price for it.",
   wkrates: 'On the left, where yields, credit and the VIX started and finished the week.',
   wkcot: "Each bar is how far speculators' net position in a currency moved since the report before.",
+  wacal: 'On the timeline, each pylon is a release; the taller it stands, the bigger its usual impact.',
+  wacb: "On screen, this week's central-bank meetings and speakers, and what the futures price for each bank's next decision.",
+  wacot: "Each bar is how far speculators' net position in a currency moved since the report before.",
+  wavol: 'The gauge runs from calm on the left to stressed on the right.',
+  warange: 'Each bar is how far that market travels in a typical week, from high to low.',
 };
 // THE WEEKLY EDITOR'S WORDS, SPOKEN (owner 2026-12-12; Grok: "dry, no so-what, no hook"). blk.editor = the stored Weekly Editor fields (js/jarvis/helixWeeklyEditorCore.js
 // applyWeekly, already through the Letter's guards: every number from the data, no trade words, no hype verbs, nothing said to have caused a move), attached by the recorder
@@ -551,6 +556,15 @@ export function spokenEditor(t, moves = []) {
   for (const m of moves) { const p = plainSafe(m.key); if (p && p.includes(' / ')) s = s.split(p).join(name(m.key)); }      // "Euro / US dollar" in print, "the euro against the dollar" aloud
   s = s.replace(/(\d)\s*bps?\b/g, '$1 basis points').replace(/(\d)\s*×/g, '$1 times').replace(/\bvs\.?\s/g, 'against ');
   return capStarts(clean(s));
+}
+// THE WEEK AHEAD (Sunday) carries LAST week's Editor words forward: the week in a line and the question it left, in Last Week, and the Editor's own "next" (the calendar and
+// what is priced, never a forecast) as the hook before the greeting. A hook sentence with any forecast or trade wording is dropped (the template opening alone).
+const AHEAD_NEVER = /\b(buy|buying|sell|selling|should|recommend\w*|bullish|bearish|target|we expect)\b|\bwill (rise|fall|go|move|climb|drop)\b/i;
+function aheadSegs(ed, blk) {
+  if (!ed?.headline) return null;
+  const say = t => spokenEditor(t, []), first = t => (String(t ?? '').match(/^[^.?!]+[.?!]/) ?? [''])[0].trim();
+  const hook = first(say(String(ed.next ?? '').replace(/\bnext week\b/gi, m => (m[0] === 'N' ? 'This week' : 'this week'))));
+  return { hook: hook && !AHEAD_NEVER.test(hook) && hook.split(/\s+/).length <= 30 ? hook : '', last: `Last week, in a line: ${say(`${ed.headline}.`)}${ed.puzzle?.title ? ` The question it left: ${say(`${ed.puzzle.title.replace(/[.]$/, '')}.`)}` : ''}` };
 }
 function editorSegs(ed, blk) {
   if (!ed?.headline) return null;
@@ -590,9 +604,10 @@ export function planWeek(prog, blk, { have = () => true, hour = 12, short = fals
   const g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const span = ok ? (prog === 'weekahead' ? `the week ahead: ${spokenDate(blk.from)} to ${spokenDate(blk.to)}` : `the week in review: the week to ${spokenDate(blk.to)}`) : prog === 'weekahead' ? 'the week ahead' : 'the week in review';
   const lead = ok ? weekLead(prog, blk) : [], items = [];
-  const ed = ok && prog === 'weekly' ? editorSegs(blk.editor, blk) : null;
+  const ed = ok && prog === 'weekly' ? editorSegs(blk.editor, blk) : ok && prog === 'weekahead' ? aheadSegs(blk.editor, blk) : null;
   let segs = ok ? WEEK_PLAN[prog].map(([sid, nm]) => { let sc = null; try { sc = WEEK_SCENES[sid](blk, have); } catch (e) { sc = null; } const all = (Array.isArray(sc) ? sc : [sc]).filter(x => x?.text); return all.length ? { id: sid, name: nm, scene: all[0], more: all.slice(1) } : null; }).filter(Boolean) : [];
   if (look) segs = segs.map(s => (LOOK[s.id] ? { ...s, scene: { ...s.scene, text: `${LOOK[s.id]} ${s.scene.text}` } } : s));
+  if (ed?.last) segs = segs.map(s => (s.id === 'walast' ? { ...s, scene: { ...s.scene, text: `${s.scene.text} ${ed.last}` } } : s));
   if (ed) {
     if (ed.people) segs = segs.map(s => (s.id === 'wkcot' ? { ...s, more: [...s.more, { ...ed.people, view: s.scene.view, cam: s.scene.cam, panel: s.scene.panel }] } : s));
     if (ed.puzzle) { const k = segs.findIndex(s => s.id === 'wkscore' || s.id === 'wknext'); segs.splice(k < 0 ? segs.length : k, 0, ed.puzzle); }

@@ -85,7 +85,7 @@ export async function mount(app, deps) {
     const sat = new Date(Date.parse(`${week[4]}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
     const blk = deps.helixWeek ? await deps.helixWeek(sat, cookie).catch(() => null) : null;
     if (!blk?.ok) return { ok: false, error: 'no week block' };
-    let plan = null; try { plan = planWeek('weekly', blk, { have: () => true, hour: 9, short: false, date: null, look: false });      // look:false: the video's "on screen..." lines stay out of print } catch (err) { plan = null; }
+    let plan = null; try { plan = planWeek('weekly', blk, { have: () => true, hour: 9, short: false, date: null, look: false }); } catch (err) { plan = null; }      // look:false: the video's "on screen" lines stay out of print
     const items = (plan?.items ?? []).map(it => (typeof it?.text === 'string' ? { ...it, text: capStarts(it.text) } : it));
     const [cot, charts] = await Promise.all([deps.selfJson?.('/api/core/cot').catch(() => null), deps.selfJson?.('/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr').catch(() => null)]);
     const e = buildWeeklyEdition({ blk, items, ed, sat, label: k => { try { return plainMarket(k) || k; } catch { return k; } }, extras: { cot, charts } });
