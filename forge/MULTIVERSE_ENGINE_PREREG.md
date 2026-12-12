@@ -120,4 +120,13 @@ Decided from the design, before any registered outcome. In the same session the 
 **dev data only** (about two years of free Yahoo hourly bars, 7 instruments, `*_dev` outputs, not the registered M1
 data or window) to check the plumbing; those numbers are not results and are not reported as such.
 
+### A3 — 2026-12-12 — PRE-RESULTS (A2 stays reserved for the MDE check above)
+Q5's live library. Until the laptop uploads M1 libraries, the server builds its own for 12 markets (EURUSD, GBPUSD, USDJPY,
+AUDUSD, USDCAD, USDCHF, NZDUSD, EURJPY, GOLD, NQ, SPX500, DE30) from OANDA **15-minute** mid bars since 2021-01-01, with
+`js/core/multiverse.js libraryFromBars`, parity-tested against `common.py sessions_from_bars + build_library + live_export`.
+It holds no calendar history, so every library day's tag is 0 and the calendar kernel has no effect (every day gets the
+same factor). Snapshots record the library's `source`; Q5 is read **separately by source**: rows from the server library
+are a forward record of the cloud without its calendar kernel; rows after a laptop upload are the registered Q5. A laptop
+library is never overwritten by the server. Decided before any snapshot was stored.
+
 ## RESULTS

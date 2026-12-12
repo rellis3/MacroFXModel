@@ -48,6 +48,39 @@ export function decodeLibrary(j) {
   };
 }
 
+function b64of(bytes) {
+  if (typeof Buffer !== 'undefined') return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+  let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function encI16(rows, sig, scale) {
+  const out = new Uint8Array(rows.length * SLOTS * 2), dv = new DataView(out.buffer);
+  rows.forEach((r, i) => { for (let s = 0; s < SLOTS; s++) dv.setInt16((i * SLOTS + s) * 2, Math.max(-32767, Math.min(32767, Math.round(r[s] / sig[i] * scale))), true); });
+  return b64of(out);
+}
+const SCALE = 1000;
+
+/**
+ * A library built from 15-minute bars, in the R2 export format (common.py sessions_from_bars + build_library + live_export):
+ * every complete past London session, sigma_pt and vol momentum from the 10 and 3 sessions before it, the weekday, and a
+ * calendar tag from tagOf(date) (0 when no history of the calendar is held). Sessions on or after `before` are left out.
+ */
+export function libraryFromBars(inst, bars, { before, nowMs = Date.now(), source = 'oanda-m15-server', dev = false, tagOf = () => TAGS.none } = {}) {
+  const sess = sessionsFromBars(bars, nowMs).filter(s => s.done === SLOTS && (!before || s.date < before));
+  const rv = sess.map(s => sessionRv(s.C)), keep = [], sigma = [], volmom = [];
+  for (let i = SIGMA_LOOKBACK; i < sess.length; i++) {
+    let m10 = 0, m3 = 0;
+    for (let j = i - SIGMA_LOOKBACK; j < i; j++) m10 += rv[j];
+    for (let j = i - VOLMOM_LOOKBACK; j < i; j++) m3 += rv[j];
+    m10 /= SIGMA_LOOKBACK; m3 /= VOLMOM_LOOKBACK;
+    if (m10 > 0) { keep.push(sess[i]); sigma.push(Math.sqrt(m10)); volmom.push(m3 / m10); }
+  }
+  const dates = keep.map(s => s.date);
+  return { v: 1, inst, source, dev, slotMin: SLOT_MIN, slots: SLOTS, scale: SCALE, sigmaLookback: SIGMA_LOOKBACK, n: keep.length, dates, sigma, volmom,
+    tag: dates.map(d => tagOf(d) | 0), wd: dates.map(d => (new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay() + 6) % 7),
+    c: encI16(keep.map(s => s.C), sigma, SCALE), h: encI16(keep.map(s => s.H), sigma, SCALE), l: encI16(keep.map(s => s.L), sigma, SCALE) };
+}
+
 // ── live sessions from 15-minute bars ──────────────────────────────────────────────────────────────────────────
 
 const _fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });

@@ -8131,8 +8131,22 @@ app.get('/api/desk-bars', async (req, res) => {
   } catch (e) { res.status(e.status ?? 500).json({ ok: false, error: e.message }); }
 });
 // ── The Multiverse live cloud (js/multiverseRoutes.js, js/core/multiverse.js; plans/MULTIVERSE_ENGINE.md) ──
-// GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload); dormant until one exists.
+// GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload, else built here from OANDA M15).
+// Until the laptop uploads M1 libraries, the server builds its own from OANDA 15-minute history since 2021 (about 35 requests
+// a market, one market per 5-minute tick, refreshed weekly); bars are only held while one library is built.
+async function _mvHistory(inst) {
+  const sym = _dsOanda[inst]; if (!sym) throw new Error(`unknown instrument ${inst}`);
+  const out = []; let from = new Date('2021-01-01T00:00:00Z');
+  for (let i = 0; i < 80; i++) {
+    const cs = await _pxCandles(sym, { granularity: 'M15', price: 'M', from, count: 5000 }, { timeoutMs: 30_000, label: `OANDA ${sym} M15 history` });
+    for (const c of cs) { if (c.complete === false || !c.mid) continue; out.push({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c }); }
+    if (cs.length < 5000) break;
+    const next = new Date(Date.parse(cs[cs.length - 1].time) + 1000); if (!(next > from)) break; from = next;
+  }
+  return out;
+}
 const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
+  getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
   getBars: async inst => (await _deskBarsData(inst, '15m', 20)).bars,
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);

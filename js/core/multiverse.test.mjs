@@ -75,4 +75,19 @@ assert.equal(M.tagFor('GOLD', '2026-06-11', ev), M.TAGS.none);
 assert.equal(M.tagFor('EURGBP', '2026-06-10', [{ country: 'GB', event: 'GDP m/m', impact: 'high', time: Date.UTC(2026, 5, 10, 6) }]), M.TAGS.high);
 assert.deepEqual(M.instCcys('NQ'), ['USD']);
 
+// 7. the server-built library (libraryFromBars) matches common.py sessions_from_bars + build_library + live_export
+{
+  const B = fx.build, bars = B.bars.map(([t, o, h, l, c]) => ({ t, o, h, l, c }));
+  const got = M.libraryFromBars(B.inst, bars, { before: B.before, source: 'test', nowMs: Date.UTC(2026, 11, 1), tagOf: d => B.tagDates[d] ?? 0 });
+  const e = B.export;
+  assert.deepEqual(got.dates, e.dates, 'same sessions kept (thin day dropped, clock change handled)');
+  assert.deepEqual(got.tag, e.tag); assert.deepEqual(got.wd, e.wd);
+  for (const k of ['sigma', 'volmom']) got[k].forEach((x, i) => assert.ok(Math.abs(x - e[k][i]) <= 1e-12 * Math.abs(e[k][i]), `${k}[${i}]`));
+  for (const k of ['c', 'h', 'l']) {
+    const a = M.decodeLibrary({ ...e, [k]: got[k] })[k.toUpperCase()], b = M.decodeLibrary(e)[k.toUpperCase()];
+    let off = 0; a.forEach((x, i) => { const d = Math.abs(x - b[i]); assert.ok(d <= 0.0011, `${k}[${i}]`); if (d > 0) off++; });
+    assert.ok(off <= 2, `${k}: ${off} values off by one unit (rounding ties only)`);
+  }
+}
+
 console.log(`multiverse core: ok (${fx.cases.length} parity cases with the Python reference)`);

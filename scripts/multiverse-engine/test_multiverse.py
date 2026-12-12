@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import json
 import numpy as np
 import pandas as pd
 
@@ -78,6 +79,27 @@ def main() -> None:
 
     out = C.ROOT / "js" / "core" / "multiverse.fixture.json"
     C.make_fixture(lib, out, n=40)
+
+    # the server builds libraries from OANDA 15-minute bars (js/core/multiverse.js libraryFromBars): same rules as here.
+    # 40 weekdays of synthetic bars across the October clock change, with a holiday-thin day and a missing slot.
+    times = pd.date_range("2026-09-21", "2026-11-07", freq="15min", tz="UTC")
+    px = 1.10 * np.exp(np.cumsum(rng.normal(0, 4e-4, len(times))))
+    bars = pd.DataFrame({"time": times, "open": np.r_[1.10, px[:-1]], "close": px})
+    bars["high"] = np.maximum(bars["open"], bars["close"]) * (1 + np.abs(rng.normal(0, 1e-4, len(bars))))
+    bars["low"] = np.minimum(bars["open"], bars["close"]) * (1 - np.abs(rng.normal(0, 1e-4, len(bars))))
+    bars[["open", "high", "low", "close"]] = bars[["open", "high", "low", "close"]].round(5)
+    lt = bars["time"].dt.tz_convert("Europe/London"); ld = lt.dt.strftime("%Y-%m-%d")
+    drop = ((ld == "2026-10-07") & (lt.dt.hour >= 6)) | ((ld == "2026-10-08") & (lt.dt.hour == 9) & (lt.dt.minute == 15))
+    bars = bars[~drop]                                                                              # a thin day (dropped) and a missing slot
+    cal = pd.DataFrame({"date": ["2026-10-16"], "ccy": ["USD"], "event": ["Non Farm Payrolls"], "impact": ["High"]})
+    blib = C.build_library("EURUSD", C.sessions_from_bars(bars), cal, "test")
+    exp = C.live_export(blib)
+    j = json.loads(out.read_text())
+    j["build"] = dict(inst="EURUSD", before="2026-11-07", tagDates={"2026-10-16": 2},
+                      bars=[[int(t.timestamp()), float(o), float(h), float(l), float(c)]
+                            for t, o, h, l, c in zip(bars["time"], bars["open"], bars["high"], bars["low"], bars["close"])],
+                      export=exp)
+    out.write_text(json.dumps(j, separators=(",", ":")))
     print(f"multiverse self-test: ok; fixture {out.relative_to(C.ROOT)} ({out.stat().st_size:,} bytes)")
 
 

@@ -127,3 +127,11 @@ start "" /belownormal /b python scripts/multiverse-engine/power_oracle.py --demo
 start "" /belownormal /b python scripts/multiverse-engine/walkforward.py --all
 railway run python scripts/multiverse-engine/upload_library.py      (writes only under multiverse/ in R2)
 ```
+
+## Server-built libraries (2026-12-12, prereg A3)
+
+So the river works before the laptop run, the server builds a library for 12 markets itself from OANDA 15-minute history since
+2021 (`js/core/multiverse.js libraryFromBars`, same rules as the Python builder, parity-tested), one market per 5-minute tick,
+refreshed weekly, stored on R2 `multiverse/lib15/<INST>.json` with `source: 'oanda-m15-server'`. It has no calendar history, so
+the calendar kernel is inert. A laptop M1 upload replaces it and is never overwritten. Snapshots and scores carry the source.
+
