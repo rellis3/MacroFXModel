@@ -2,8 +2,9 @@
 // Input is the R2 archive js/macroCapture.js and server.js's _archiveDaily write: archive/series/<family>/<id>.json ({ points: [[date, value, firstValue?]] }) and
 // archive/tables/ust_auctions/<type>_<term>.json ({ rows: [...] }). No fetch, no clock read unless passed: tested in js/helixData.test.mjs with fixtures.
 // DESCRIPTION ONLY. The 2y gap to the US is context (deskEvidence nonus-yield-gap-label: context; -direction and -range: null): it explains the day it moves on and does not
-// announce the next one. Funding readings are NULL as signals (deskEvidence funding-stress): SOFR above the floor is month-end dressing or mid-month tax and settlement.
+// announce the next one. Funding readings are not a tested signal (deskEvidence funding-stress, reopened by code audit 2026-10-31, not settled): SOFR above the floor is month-end dressing or mid-month tax and settlement.
 
+import { TGA } from './core/tga.js';   // the TGA definitions and their labels (core, 2026-12-12)
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const r = (v, d = 2) => (Number.isFinite(v) ? +v.toFixed(d) : null);
 /** Archive points ([[date, value, first?]] or [{date, value}]) -> [{date, value}] ascending, finite values only. */
@@ -191,7 +192,7 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
     spreadItem('sofr_tgcr', 'SOFR minus TGCR', innerJoin(sofr, tgcr), nowMs),
     { ...level('rrp', 'Fed overnight reverse repo take-up', '$bn', rrp.p, { nowMs }), source: rrp.k },
     level('reserves', 'Bank reserves at the Fed', '$bn', res, { scale: 'mn', h: 4, maxAgeDays: 14, nowMs }),
-    { ...level('tga', "Treasury General Account (the Treasury's cash at the Fed)", '$bn', tga.p, { scale: tga.k === 'fred/WTREGEN' ? 'mn' : null, h: tga.k === 'fred/WTREGEN' ? 4 : 20, maxAgeDays: 14, nowMs }), source: tga.k },
+    { ...level('tga', tga.k === 'fred/WTREGEN' ? TGA.weekAverage.label : TGA.dailyClose.label, '$bn', tga.p, { scale: tga.k === 'fred/WTREGEN' ? 'mn' : null, h: tga.k === 'fred/WTREGEN' ? 4 : 20, maxAgeDays: 14, nowMs }), source: tga.k },
     level('mmf_repo_fed', 'Money-market funds: repo with the Fed (monthly, OFR)', '$bn', mmf, { scale: mmfUnit, h: 1, maxAgeDays: 75, nowMs }),
   ];
   const day = today ?? lastOf(sofr)?.date ?? new Date(nowMs).toISOString().slice(0, 10);
@@ -201,6 +202,6 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
     ok: items.filter(x => x.value != null).length >= 3, asOf: dates[dates.length - 1] ?? null, items, auctions: auc, calendar: calendarNote(day),
     degraded: [...items.filter(x => x.stale).map(x => x.id), ...auc.filter(a => !a.ok).map(a => a.key)],
     evidence: [{ id: 'funding-stress', verdict: 'null' }],
-    label: 'Description of plumbing, not a stress signal: SOFR above the floor tested NULL as a warning (funding-stress). At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
+    label: 'Description of plumbing, not a stress signal: away from month-end SOFR above the floor gave 15 episodes, too few to test, and the study (funding-stress) was reopened by a code audit 2026-10-31 (its SRF series counts $1-2M test operations as draws), so it is not settled. At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
   };
 }

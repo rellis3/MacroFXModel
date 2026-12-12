@@ -186,9 +186,11 @@ function computeT1_Equity() {
 
   const netLiqTrn = `$${(netLiq / 1000).toFixed(2)}T`;
   const chgStr    = change != null ? `${change >= 0 ? '+' : ''}${change.toFixed(0)}bn` : 'n/a';
+  // Evidence Book net-liquidity-tailwind-spx / -nq: UNDERPOWERED (the equity effect cannot be told from
+  // noise), so the reading names the direction of liquidity, not an equity tailwind.
   const reading   = change == null       ? 'No prior period data'
-    : change >  15 ? 'Expanding — risk-on tailwind for equities'
-    : change < -15 ? 'Contracting — risk-off headwind for equities'
+    : change >  15 ? 'Expanding (context: the equity tailwind tested UNDERPOWERED)'
+    : change < -15 ? 'Contracting (context: the equity headwind tested UNDERPOWERED)'
     :                'Flat — neutral liquidity conditions';
 
   return {

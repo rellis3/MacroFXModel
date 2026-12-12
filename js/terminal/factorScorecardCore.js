@@ -33,7 +33,7 @@ export const EVIDENCE_FOR = {
   ratesMom: ['g10-2y-gap-l20h5', 'rate-diff-xsmom'],
   value: ['fx-factor-value'],
   priceMom: ['fx-factor-momentum'],
-  positioning: ['cot-positioning-factor'],
+  positioning: ['cot-crowding-p9', 'cot-crowding-p10'],   // cot-positioning-factor is reopened by the code audit (js/evidenceAudit.js): not cited as settled
   surprise: ['fx-factor-surprise'],
   risk: [],
   tot: [],
@@ -315,10 +315,20 @@ export function buildScorecard(inputs = {}, { evidence = [], now = null } = {}) 
   const notes = [];
   if (F.surprise.faulted.length) notes.push(`Data surprise: ${F.surprise.faulted.join(', ')} left out (their index reads beyond +-${SURPRISE_SANE} sigma, a broken series, not a reading).`);
   const yMiss = columns.find(c => c.key === 'ratesMom').missing; if (yMiss.length) notes.push(`Rates momentum: no daily 2-year yield for ${yMiss.join(', ')} in the feed.`);
+  // The composite is the registered desk-anchor arm (forge/DESK_ANCHOR_COMPOSITE_PREREG.md), so its members are not changed here; what the
+  // evidence says about each member is stated with it, from the Evidence Book tags (validation 2026-12-12: it ranked on factors whose own evidence says not to).
+  const compositeCaveats = columns.filter(c => c.inComposite).map(c => {
+    const vs = (c.evidence ?? []).map(e => e.verdict);
+    const why = !vs.length ? 'untested' : vs.includes('null') ? `tested: null (${c.evidence.filter(e => e.verdict === 'null').map(e => e.id).join(', ')})` : null;
+    return why ? { key: c.key, label: c.label, why: c.orient < 0 ? `${why}; enters contrarian, a sign no test supports` : why } : null;
+  }).filter(Boolean);
+  if (compositeCaveats.length) notes.push(`Composite: ${compositeCaveats.map(x => `${x.label} is ${x.why}`).join('; ')}. The composite is kept as registered (desk-anchor prereg); it is a description, not a ranking signal.`);
+  // a currency whose composite rests on fewer factors than the others is marked, not ranked beside full ones silently
+  for (const c of G10) if (comp[c] && comp[c].z != null && comp[c].n < comp[c].of) comp[c].partial = true;
   return {
     ok: columns.some(c => c.coverage >= 4), at: now, g10: G10, columns, rows,
     composite: Object.fromEntries(G10.map(c => [c, comp[c]])),
-    compositeEvidence: tags.composite,
+    compositeEvidence: tags.composite, compositeCaveats,
     deadband: DEADBAND, zClip: Z_CLIP,
     asOf: Object.fromEntries(FACTORS.map(f => [f.key, Object.fromEntries(G10.map(c => [c, F[f.key].asOf?.[c] ?? null]))])),
     carryG10Avg: F.carry.g10Avg, riskDays: F.risk.n,

@@ -245,12 +245,14 @@ export function exposureLine({ ccy, fast, real, crowded, trimmed, stretched, rea
 
 /** Said on every row, because the row is the kind of thing that invites the wrong read. */
 export function verdictLine() {
-  return 'Positioning does not say which way this goes. The one registered test of that '
-       + 'failed (rank-IC -0.03, p=0.09, 3,576 rows; the AUD leg was +0.004), and crowded '
-       + 'shorts into a scheduled event were PAID, not squeezed, over 84 meetings. Read '
-       + 'this as who has to act if they are wrong, never as a lean.';
+  return 'Positioning is not shown to say which way this goes. COT features added nothing '
+       + 'out of sample to a price, vol and macro baseline (two registered tests, audit stands). '
+       + 'The direct direction test (rank-IC -0.03, p=0.09, 3,576 rows; the AUD leg was +0.004) and the finding that '
+       + 'crowded shorts into a scheduled event were paid, not squeezed, over 84 meetings were '
+       + 'both reopened by a code audit 2026-10-31 and are not settled. Read this as who has to '
+       + 'act if they are wrong, never as a lean.';
 }
-export const EVIDENCE_IDS = ['cot-positioning-factor', 'crowded-bond-short-fomc', 'squeeze-fuel'];
+export const EVIDENCE_IDS = ['cot-crowding-p9', 'cot-crowding-p10', 'cot-positioning-factor', 'crowded-bond-short-fomc', 'squeeze-fuel'];
 
 /**
  * The whole board: every currency with a book, most exposed first.

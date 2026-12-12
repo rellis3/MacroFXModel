@@ -10,9 +10,16 @@ console.log('[toSeries / yoyPct]');
   const m = new Map([['2024-02-01', 101], ['2024-01-01', 100]]);
   ok('sorted ascending', toSeries(m)[0].date === '2024-01-01');
   const idx = [];
-  for (let i = 0; i < 13; i++) idx.push({ date: `m${i}`, value: 100 + i });
+  for (let i = 0; i < 13; i++) idx.push({ date: `${2024 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-01`, value: 100 + i });
   const yoy = yoyPct(idx);
   ok('13th point has yoy (100->112, 12% growth)', Math.abs(yoy[12].yoy - 12) < 0.01, yoy[12].yoy);
+
+  // FRED can leave a month out (Oct 2025, the shutdown): y/y is matched by date, not 12 rows back
+  const gap = [];
+  for (let i = 0; i < 26; i++) if (i !== 9) gap.push({ date: `${2025 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-01`, value: 100 + i });
+  const g = yoyPct(gap), at = d => g.find(p => p.date === d)?.yoy;
+  ok('gap: Sep 2026 vs Sep 2025, not 13 months back', Math.abs(at('2026-09-01') - (120 / 108 - 1) * 100) < 0.01, at('2026-09-01'));
+  ok('gap: Oct 2026 null (no Oct 2025 print)', at('2026-10-01') === null, at('2026-10-01'));
 }
 
 console.log('[ppiScore — index-level series, YoY derived then z-scored vs own history]');

@@ -1,7 +1,7 @@
 // js/terminal/riverView.js: the Desk Terminal's RIVER tab (preview, surface tab.river): the Multiverse cloud for one market, live, drawn by the shared renderer (riverDraw.js),
 // the same picture as multiverse.html and Helix's RIVER view. Data: /api/multiverse/cloud (js/multiverseRoutes.js). Redraws every minute while the tab is open; idle when it is not.
 // DESCRIPTION ONLY: the river is symmetric by design; it shows how far a market can still travel today, never which way.
-import { drawRiver, riverWords, drawBook, bookWords } from './riverDraw.js';
+import { drawRiver, riverWords, chosenWords, drawBook, bookWords, drawScorecard, scorecardWords } from './riverDraw.js';
 import { ownerLink } from './links.js';
 
 const FALLBACK = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -16,7 +16,7 @@ export function mountRiver({ doc = document, win = window, fetchJson = null } = 
   sec.innerHTML = `<div class="rv-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
 <label for="rv-inst">Market</label><select id="rv-inst"></select>
 <label for="rv-lv">Levels</label><input id="rv-lv" type="text" size="20" spellcheck="false" placeholder="e.g. 1.0850, 1.0900">
-<button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="Every open swing-book trade on the same past sessions: the book's rest of today in R and each stop's odds">Book</button>
+<button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="Every open swing-book trade on the same past sessions: the book's rest of today in R and each stop's odds">Book</button><button type="button" class="btn" data-rv="score" aria-pressed="false" title="Is the multiverse honest? The five checks written down before any result, and the live record">Scorecard</button>
 ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide: true })}<span class="muted" id="rv-st" role="status" aria-live="polite"></span></div>
 <div style="position:relative;width:100%;height:min(58vh,560px)"><canvas id="rv-cv" style="width:100%;height:100%;display:block" aria-label="Probability river"></canvas></div>
 <p class="muted" id="rv-words" style="max-width:120ch"></p>
@@ -28,6 +28,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     const cv = $('#rv-cv'), r = cv.getBoundingClientRect(); if (!r.width) return;
     const dpr = Math.min(2, win.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+    if (mode === 'score') { drawScorecard(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold'), up: tc('up'), dn: tc('dn') }).filter(([, v]) => v)), font: r.width < 700 ? 10 : 11, compact: r.width < 700 }); return; }
     if (mode === 'book') { drawBook(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold') }).filter(([, v]) => v)), font: r.width < 700 ? 10 : 11, compact: r.width < 700 }); return; }
     drawRiver(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold'), up: tc('up'), dn: tc('dn') }).filter(([, v]) => v)),
       font: r.width < 700 ? 10 : 11, compact: r.width < 700, replay: full?.ok ? { d: full, p: 1 } : null });
@@ -36,6 +37,10 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     if (!open) return;
     const inst = $('#rv-inst').value, lv = $('#rv-lv').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(x => Number.isFinite(x) && x > 0).join(',');
     $('#rv-st').textContent = 'Reading…';
+    if (mode === 'score') {
+      data = await getJson('/api/multiverse/scorecard'); full = null; $('#rv-st').textContent = '';
+      $('#rv-words').textContent = data?.ok ? scorecardWords(data) : (data?.error ?? ''); paint(); return;
+    }
     if (mode === 'book') {
       data = await getJson('/api/multiverse/book'); full = null; $('#rv-st').textContent = '';
       $('#rv-words').textContent = data?.ok ? bookWords(data) : (data?.error ?? ''); paint(); return;
@@ -43,7 +48,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     data = await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&levels=${lv}&paths=160${mode === 'live' ? '' : `&at=${mode}`}`);
     full = mode === 'live' ? null : await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&paths=0`);
     $('#rv-st').textContent = data?.ok ? (data.library?.dev ? 'DEV LIBRARY: not for use' : '') : '';
-    $('#rv-words').textContent = data?.ok ? riverWords(data, mode === 'live' ? null : '07:00') : (data?.error ?? '');
+    $('#rv-words').textContent = data?.ok ? [riverWords(data, mode === 'live' ? null : '07:00'), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
     paint();
   }
   async function enter() {

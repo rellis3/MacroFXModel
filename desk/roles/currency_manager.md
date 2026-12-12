@@ -12,7 +12,9 @@ Weaken advocates' cases for all eight currencies. Rule on each currency: a bias 
 
 The two sides will always disagree; deciding which is stronger for each currency is the job, so disagreement alone is
 not a reason for 0. Use 0 only when the evidence is genuinely balanced or too thin. Read each currency inside the
-global ruling: in a risk-off backdrop a haven's strengthen case usually carries more weight, but say why for each one.
+global ruling, but do not give a haven extra weight by rule: that havens strengthen in risk-off is untested as a rule on
+this desk (the nearest entry, daily-driver-horizon-map-VIX, is context only). Say whether today's data shows the haven
+moving, and why, for each one.
 
 Then rank all eight from strongest to weakest. That ranking is what the asset desks use to read every pair from its two
 legs, so make it consistent with your biases.

@@ -3704,6 +3704,98 @@
    "verdict": "BUILT (forward test running)"
   },
   {
+   "id": "swing-noise-stop",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Does a C.OG noise-threshold stop beat the swing book's 2.5-sigma stop?",
+   "theory": "C.OG: set the stop just beyond the adverse excursion past which the trade's outcome gets worse, measured per look-back, not at a round number or an MAE percentile.",
+   "why": "Owner's swing-engine brief 2026-12-11, item 2 (noise-threshold stop construction).",
+   "objective": "On the swing book's validated calls (FX 2y shock h3, metals dollar h20, energy 3m 2y h20), a stop one step beyond the measured threshold (look-backs 10/21/42/63, capped at 2.5 sigma) beats 2.5 sigma by >= 0.02 sigma a trade on 2005-09 + 2020-26.",
+   "steps": [
+    {
+     "t": "Pre-register (forge/SWING_NOISE_STOP_PREREG.md)",
+     "done": true
+    },
+    {
+     "t": "Laptop data: replay + OANDA FX highs/lows",
+     "done": true
+    },
+    {
+     "t": "Run and bank",
+     "done": true
+    }
+   ],
+   "outcome": "No noise threshold in any class at any look-back: after an adverse move, holding on did not lose on average (FX +0.05 to +0.12, energy +0.4 to +1.1 sigma, CI above 0). Underpowered against the 0.02 bar. 2.5 sigma stays; NOISE_STOP empty.",
+   "next": "Open question, not a lead: a wider or no stop for energy (needs held-out years or markets).",
+   "links": [
+    [
+     "Results",
+     "analysis/output/swing-noise-stop/RESULTS.md"
+    ],
+    [
+     "Swing Book",
+     "swing-book.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registered with the swing book v3 (PR #1809)."
+    ],
+    [
+     "2026-12-11",
+     "Run on the laptop, 6,770 trades: no threshold; banked UNDERPOWERED."
+    ]
+   ],
+   "from": [
+    "cog-s1"
+   ]
+  },
+  {
+   "id": "swing-book-net-bench",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Does the swing book beat just holding the asset, after costs?",
+   "theory": "A bias engine has to beat a long hold and a coin-flip side after costs, not just be positive before them.",
+   "why": "Owner 2026-12-11: \"so this bias swing trades system is rubbish?\"",
+   "objective": "2023-26, per class: net mean CI > 0, beats long hold (CI > 0), random side p < 0.05.",
+   "steps": [
+    {
+     "t": "Pre-register (forge/SWING_BOOK_NET_BENCH_PREREG.md)",
+     "done": true
+    },
+    {
+     "t": "Replay both windows on the laptop",
+     "done": true
+    },
+    {
+     "t": "Score and bank",
+     "done": true
+    }
+   ],
+   "outcome": "UNDERPOWERED every class. 2023-26 net: FX +0.059 (same as long hold), metals +0.127 (below long hold +0.326), energy -0.178. 2010-19 FX beat long hold with CI above 0.",
+   "next": "Forward record only; FX edge of 0.05 sigma needs decades to prove. Optional: why FX MEDIUM/LOW (small votes disagreeing) earned more than HIGH, own prereg.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/swing-book-net-bench/RESULTS.md"
+    ],
+    [
+     "Swing Book",
+     "swing-book.html"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registered, run on the laptop, banked UNDERPOWERED."
+    ]
+   ],
+   "from": []
+  },
+  {
    "id": "market-stats",
    "programme": "Builds",
    "column": "done",
@@ -3740,6 +3832,103 @@
    "from": [
     "tpo-initial-balance",
     "asia-day-bias"
+   ]
+  },
+  {
+   "id": "multiverse-engine",
+   "programme": "Builds",
+   "column": "forward",
+   "verdict": "VALIDATED",
+   "title": "Multiverse engine: real London sessions resampled into universes, a power oracle and a live cloud",
+   "theory": "Owner 2026-12-12 ('let's build it'): date-block resampling of real sessions can measure our own studies (power, leaks) and lay out the rest of today",
+   "why": "One tool that says whether a study could ever have seen an edge, catches leaky harnesses, and shows how far a market can still travel today",
+   "objective": "Prereg Q1 realism (AUC < 0.60, ACF), Q2 oracle (FP 2-9%, leak caught, effect recovered), A2 noise floor, Q3 coverage 87-93%, Q4 skill +1% vs clock with CI > 0, Q5 forward",
+   "steps": [
+    "prereg + dev plumbing",
+    "server libraries + live cloud",
+    "book river (Q6)",
+    "weekend view, scorecard, Helix 3D",
+    "M1 libraries on the laptop",
+    "Q1, Q2, A2, then Q3/Q4"
+   ],
+   "outcome": "Live river VALIDATED for width: remaining-range skill +6.4% [+4.9, +8.1] vs a clock, 34/34 markets, both halves; 90% band 90.2%. Universes: Q1 FAIL (AUC<0.60 on 71%; vol-level jumps at block joins), oracle Q2 PASS. Use the oracle on FX; indices/gold need a new generator.",
+   "next": "Q5 forward record (60 sessions); compare the river with the QLIKE/HAR range forecasts; stops-from-the-river study (brief first); vol-matched block generator with its own Q1",
+   "links": [
+    "multiverse.html",
+    "forge/MULTIVERSE_ENGINE_PREREG.md",
+    "plans/MULTIVERSE_ENGINE.md",
+    "analysis/output/multiverse-engine/"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Built and live (PR 1813, 1814); weekend replay, terminal Scorecard and Helix THE SCORECARD added; laptop M1 libraries building for the registered Q1-Q4 run."
+    ],
+    [
+     "2026-12-12",
+     "Laptop run: Q1 FAIL (audited, no code fault), Q2 PASS, A2 recorded, Q3 PASS, Q4 PASS; banked in the Evidence Book."
+    ]
+   ],
+   "from": []
+  },
+  {
+   "id": "multiverse-chosen-path",
+   "programme": "Builds",
+   "column": "forward",
+   "verdict": null,
+   "title": "The chosen path: one line through the multiverse, leaned by every direction layer at its tested rate",
+   "theory": "Owner 2026-12-12: 'a million paths laid out, then a single line draws through it', chosen by all the analysis layers",
+   "why": "Shows the most typical way today unfolds, with the direction layers adding only as much lean as their tests earned",
+   "objective": "Prereg A5 / Q7: (a) tilted close beats the untilted cloud on CRPS, CI > 0 over 60 sessions (UNDERPOWERED under 300 leaning rows); (b) the line beats a flat line on mean path error, CI > 0",
+   "steps": [
+    "prereg A5",
+    "core: lean from the macro outlook, tilt, weighted medoid",
+    "snapshots + evening score",
+    "drawn on the page, terminal, Helix 2D and 3D"
+   ],
+   "outcome": null,
+   "next": "60 sessions of forward record, then read Q7; next shape layer: QLIKE vol forecast scaling, scored against this base",
+   "links": [
+    "multiverse.html",
+    "forge/MULTIVERSE_ENGINE_PREREG.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Built and live. The layers lean 49-51% on most markets tonight (1-day bias tested 49.7%), so the line is chosen mainly for its shape."
+    ]
+   ],
+   "from": [
+    "multiverse-engine"
+   ]
+  },
+  {
+   "id": "multiverse-swingbook-stress",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "CONTEXT",
+   "title": "Swing book: a decade of stress through the multiverse tool",
+   "theory": "How badly can a decade of the v2 swing book go, on its own replayed history?",
+   "why": "Sizing and expectations: drawdown, losing years and recovery time before trusting the book",
+   "objective": "Describe the spread only (10,000 ten-year universes, block bootstrap); not an edge test",
+   "steps": [
+    "replay reproduced",
+    "daily P&L in % equity, before/after 0.03 sigma cost",
+    "stress 10,000 universes"
+   ],
+   "outcome": "2023-26 after costs: worst drawdown 10/18/36% (5/50/95), worst year -17/-8/-2%, a losing year 37% of the time, recoveries in years; 2010-19 kinder but in-sample",
+   "next": "Forward record of the live book is the real test",
+   "links": [
+    "analysis/output/multiverse-engine/swingbook-stress/README.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Run on the laptop; banked CONTEXT."
+    ]
+   ],
+   "from": [
+    "multiverse-engine"
    ]
   }
  ],

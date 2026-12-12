@@ -1,0 +1,6 @@
+FREQ,REF_AREA,UNIT_MEASURE,TITLE,TIME_PERIOD,OBS_VALUE,OBS_STATUS
+D,JP,368,"Central bank policy rates - Japan, Daily",2026-12-05,1.25,A
+D,JP,368,"Central bank policy rates - Japan, Daily",2026-12-08,1.25,A
+D,CA,368,"Central bank policy rates - Canada, Daily",2026-12-07,2.5,A
+D,GB,368,"From 3 Aug 2006 onwards: official bank rate; ""Bank Rate""",2026-12-07,4,A
+D,GB,368,"From 3 Aug 2006 onwards: official bank rate; ""Bank Rate""",2026-12-10,3.75,A

@@ -50,7 +50,7 @@
       <li><strong>Equities</strong> answer "how do investors feel about growth and earnings?" — mood. <strong>Treasuries</strong> answer "how much do people want safety, and what rate path is expected?" <strong>Options (the VIX)</strong> answer "how uncertain is everyone?" — size, not sign. <strong>FX</strong> answers "whose money do people want?" — relative rates and flows.</li>
       <li>A yield rise is ambiguous until you split it: <strong>nominal = real + breakeven inflation</strong>. Which leg moved tells you whether it's a growth/policy story or an inflation story.</li>
       <li>On most days the four answers agree. The days worth studying are the disagreements — stocks and bonds falling together, or the "safe" Treasury being sold in a crash.</li>
-      <li><strong>Read them in the same moment, not in sequence.</strong><!-- DESK:START --> This desk tested the "one market leads the other" claims and they came back null: <code>rates-pivot-lead</code>, <code>front-end-shock</code>, <code>curve-inversion</code>.<!-- DESK:END --></li>
+      <li><strong>Read them in the same moment, not in sequence.</strong><!-- DESK:START --> This desk tested the "one market leads the other" claims: <code>rates-pivot-lead</code> came back null; <code>front-end-shock</code> and <code>curve-inversion</code> were banked null but are reopened by a code audit (2026-10-31), so not settled.<!-- DESK:END --></li>
       <!-- DESK:START --><li>What did survive testing is <em>range</em>, read inside a market: <code>vix-inversion</code> and <code>breadth-all-down</code> are validated, and neither says which way.</li><!-- DESK:END -->
     </ul>
   </div>
@@ -521,7 +521,7 @@
     to test what follows), and gold is <strong>context</strong> too
     (<code>which-gold</code>: across 689 rolling windows, rates gold 19%,
     dollar gold 18%, both 16%, neither 45%). "Fear buys gold" was tested
-    directly and is <strong>null</strong> (<code>fear-gold</code>, see
+    directly and is <strong>underpowered</strong> after a 2026-11-28 re-run: no fear bid shown, none ruled out (<code>fear-gold</code>, see
     lesson 3).
   </p>
 
@@ -531,7 +531,7 @@
       <p><strong>Range, read inside one market.</strong></p>
       <ul>
         <li><code>vix-inversion</code> — VIX above VIX3M → a wider week (SPX500 +0.76 ATR, 86 entries)</li>
-        <li><code>mv-vixterm-range</code> — reproduced over a month (+0.52 [0.38, 0.88] SPX500)</li>
+        <li><code>mv-vixterm-range</code> — reproduced over a month as run (+0.52 [0.38, 0.88] SPX500); reopened by a code audit 2026-10-31 (re-run CI [−0.02, +0.70]), not settled</li>
         <li><code>iv-over-rv-wider</code> — implied far above realised → wider, not calmer</li>
         <li><code>breadth-all-down</code> — every index down → a wider week (+0.31 [+0.17, +0.45])</li>
       </ul>
@@ -540,11 +540,11 @@
       <h4>What the desk learned: null</h4>
       <p><strong>One market forecasting another, or forecasting direction.</strong></p>
       <ul>
-        <li><code>curve-inversion</code> — no forward equity edge; 6 of 10, CI [31%, 83%]</li>
+        <li><code>curve-inversion</code> — no forward equity edge as run; 6 of 10, CI [31%, 83%]; reopened by a code audit 2026-10-31 (underpowered, not null)</li>
         <li><code>rates-pivot-lead</code> — 54.1% hit rate, 54.1% base rate</li>
-        <li><code>front-end-shock</code> — FX calmer, not wilder, after a hawkish 2Y shock</li>
-        <li><code>yields-to-fx-direction</code> — forward coupling null; real only in the same bar</li>
-        <li><code>fear-gold</code> — no fear bid in gold on average</li>
+        <li><code>front-end-shock</code> — FX calmer, not wilder, after a hawkish 2Y shock as run; reopened by a code audit 2026-10-31 (ATR matching absorbs the effect tested), not settled</li>
+        <li><code>yields-to-fx-direction</code> — forward coupling null as run; real only in the same bar; reopened by a code audit 2026-10-31 (lag over-applied, FX dates a day off), not settled</li>
+        <li><code>fear-gold</code> — no fear bid in gold shown on average; underpowered after the 2026-11-28 re-run</li>
       </ul>
     </div>
   </div>
@@ -624,7 +624,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Disagreement is the signal.</strong> Treasuries sold in a crash means a scramble for cash, not ordinary risk-off.</span></div>
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Range read inside a market is validated.</strong> First-day VIX inversion: SPX500 +0.76 ATR next week. Every index down: +0.31 [+0.17, +0.45]. Neither says which way.</span></div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The inverted curve's equity signal is null.</strong> 6 of 10 inversions followed by recession within 24 months, CI [31%, 83%]; forward Nasdaq no different from a matched control.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Rates don't lead equities or FX.</strong> rates-pivot-lead: 54.1% hit rate against a 54.1% base rate. front-end-shock: FX was calmer, not wilder, after a hawkish 2Y shock.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Rates don't lead equities or FX.</strong> rates-pivot-lead: 54.1% hit rate against a 54.1% base rate. front-end-shock: FX was calmer, not wilder, after a hawkish 2Y shock (banked null; reopened by a code audit 2026-10-31, not settled).</span></div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 09</span></div>
@@ -654,7 +654,7 @@
   <!-- DESK:START -->
   <details class="tl-quiz">
     <summary>Q6. Which of this desk's cross-market findings survived testing, and what do they have in common?</summary>
-    <div class="tl-answer">The validated ones — vix-inversion, mv-vixterm-range, iv-over-rv-wider, breadth-all-down — are all <em>range</em> findings read inside a market, and none says which way. The nulls — curve-inversion, rates-pivot-lead, front-end-shock, yields-to-fx-direction, fear-gold — are all one market forecasting another's direction or behaviour.</div>
+    <div class="tl-answer">The validated ones — vix-inversion, iv-over-rv-wider, breadth-all-down — are all <em>range</em> findings read inside a market, and none says which way (mv-vixterm-range belongs with them but is reopened by a code audit, not settled). The nulls — rates-pivot-lead, the underpowered fear-gold, and the reopened, not settled curve-inversion, front-end-shock and yields-to-fx-direction — are all one market forecasting another's direction or behaviour.</div>
   </details>
   <!-- DESK:END -->
 

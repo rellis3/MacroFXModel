@@ -63,7 +63,7 @@
 <script>
 const esc = s => String(s ?? '').replace(/</g, '&lt;');
 const UNIT = { bp: 'bp', pct: '%', pt: 'pt', bn: '$bn' };
-const fmtCh = (s) => s.latest.change == null ? '?' : `${s.latest.change >= 0 ? '+' : ''}${s.latest.change.toFixed(s.kind === 'pct' ? 2 : 1)} ${UNIT[s.kind]}`;
+const fmtCh = (s) => s.latest.change == null ? 'n/a' : `${s.latest.change >= 0 ? '+' : ''}${s.latest.change.toFixed(s.kind === 'pct' ? 2 : 1)} ${UNIT[s.kind]}`;
 const fz = z => z == null ? '?' : `${z >= 0 ? '+' : ''}${z.toFixed(1)}`;
 let DATA = null, sel = null;
 function spark(vals) {

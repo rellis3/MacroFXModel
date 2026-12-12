@@ -120,6 +120,15 @@ Decided from the design, before any registered outcome. In the same session the 
 **dev data only** (about two years of free Yahoo hourly bars, 7 instruments, `*_dev` outputs, not the registered M1
 data or window) to check the plumbing; those numbers are not results and are not reported as such.
 
+### A2 — 2026-12-12 — PRE-Q4: the noise floor (MDE check reserved above)
+Run on the laptop on the registered M1 libraries: 34 markets, scored 2023-01-02 to 2026-08-21, before any Q3/Q4 run
+(`walkforward.py --mde --all`, `analysis/output/multiverse-engine/walkforward_mde.json`).
+- **Remaining range:** clock4 against clock8 skill +0.03%, 95% CI [+0.01%, +0.05%]. The CI half-width is about 0.02%.
+- **22:00 close:** skill +0.00%, CI [-0.00%, +0.00%].
+
+The MDE proxy, about 0.02%, is far below Q4's +1.0% bar, so **Q4 is adequately powered** and is scored as registered.
+The Q4 bar is unchanged. Recorded before `walkforward.py --all` was run.
+
 ### A3 — 2026-12-12 — PRE-RESULTS (A2 stays reserved for the MDE check above)
 Q5's live library. Until the laptop uploads M1 libraries, the server builds its own for 12 markets (EURUSD, GBPUSD, USDJPY,
 AUDUSD, USDCAD, USDCHF, NZDUSD, EURJPY, GOLD, NQ, SPX500, DE30) from OANDA **15-minute** mid bars since 2021-01-01, with
@@ -139,4 +148,33 @@ with a block-bootstrap 95% CI above 0, and (b) its mean stop-odds Brier is below
 the CI of (a) covers 0 and (b) is not lower, UNDERPOWERED if fewer than 60 sessions or fewer than 20 stops hit.
 Description either way: the book river is shown as "being scored" until Q6 reads. Decided before any book snapshot.
 
+### A5 — 2026-12-12 — PRE-RESULTS: Q7, the chosen path (phase 3)
+Owner, 2026-12-12: "a million paths laid out, then a single line draws through it", picked by all the analysis layers.
+`js/core/multiverse.js chosenPath`. The lean is set by the macro outlook (`js/core/macroOutlook.js`, layer 4). Its 1-day bias and its
+validated 5- and 20-day rules each count at their **tested hit rate**; untested leans count 50%. Each view is spread over
+its tested hold and over the share of the session left (`leanFromOutlook`), and the views are added in z. The cloud is
+tilted to that probability of closing up (exponential tilting: the least change to the weights that hits it). The line is
+the tilted cloud's weighted medoid: the real past session closest, slot by slot, to all the others. At 07:00, 12:00 and
+15:00 the lean, the tilted close quantiles and the line are stored with the snapshot, before the outcome. After 22:10 they
+are scored: (a) CRPS of the tilted close against the untilted cloud; (b) mean |line - realised path| per quarter-hour in sigma
+units, against a flat line at the price (the "nothing moves" path).
+**Q7a (the lean)**: over the first 60 sessions, rows where the lean is off 50% by more than half a point. VALIDATED if
+the pooled tilt skill (1 - tilted CRPS / untilted CRPS) is > 0 with a date-block bootstrap 95% CI above 0. NULL if the CI
+covers 0 or sits below it. UNDERPOWERED if fewer than 300 leaning rows.
+**Q7b (the line)**: over the same 60 sessions, every row. VALIDATED if the pooled line skill (1 - line error / flat error)
+is > 0 with CI above 0. NULL otherwise. A NULL here means the line is a picture of a typical day, not a forecast of
+this one, and is labelled that way.
+Until Q7 reads, the line is shown as "being scored". It never carries a long/short call into published output (Helix
+programmes, podcast). Decided before any chosen-path snapshot was stored.
+
 ## RESULTS
+
+2026-12-12, laptop, registered M1 libraries (34 markets; NZDCHF has no M1). Full write-up: `analysis/output/multiverse-engine/RESULTS.md`.
+- **Q1 FAIL.** AUC < 0.60 on 71% of markets (need 80%); the |r| ACF is inside the band on 100%. Bug audit: no code fault.
+  The tell is volatility-level jumps at block joins (long memory), with mirroring adding to it on some markets. The verdict stands.
+- **Q2 PASS.** Clean false-alarm rate 3.8%, leaky harness caught 100%, effect recovered, power 1.00 at delta 0.10.
+- **A2** recorded before Q4: noise floor about 0.02%.
+- **Q3 PASS.** 90% band coverage 90.2% pooled.
+- **Q4 PASS.** Remaining-range CRPS skill against the clock is +6.4% [+4.9%, +8.1%], positive on 34/34 markets and in
+  both halves (+5.5% / +7.2%). The 22:00 close: +0.42% [+0.26%, +0.62%].
+- **Q5, Q6, Q7** are forward and pending.

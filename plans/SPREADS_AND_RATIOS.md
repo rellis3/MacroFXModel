@@ -59,7 +59,7 @@ legs exist; nothing is filled in. Verdict words are read live from `js/deskEvide
 | 15 | 30y minus 5y | us30y minus us5y | 19 (Podcasts 15, C.OG course 4) | 1,498 since 2020-11-16 | rates-spread-asset-lead NULL |
 | 16 | BTC / gold | btc / gold | 18 (Podcasts 12, Crown 5, Colez 1) | 1,545 since 2020-11-16 | none on file |
 | 17 | VVIX / VIX | vvix / vix | 17 (C.OG course 15, Friend 1, Quant Guild 1) | 1,506 since 2020-11-16 | vvix-ratio-range VALIDATED (range); vvix-ratio-direction UNDERPOWERED |
-| 18 | VIX / VIX3M | vix / vix3m | 15 (C.OG course 11, Quant Guild 4) | 1,506 since 2020-11-16 | vix-inversion VALIDATED (range); mv-vixterm-range VALIDATED (range) |
+| 18 | VIX / VIX3M | vix / vix3m | 15 (C.OG course 11, Quant Guild 4) | 1,506 since 2020-11-16 | vix-inversion VALIDATED (range); mv-vixterm-range UNDERPOWERED (re-run 2026-11-28; reopened by code audit, not settled) |
 | 19 | VIX9D / VIX | vix9d / vix | 15 (shared: VIX term) | 1,506 since 2020-11-16 | vol-curve-front VALIDATED (range) |
 | 20 | Copper / gold | copper / gold | 12 (C.OG course 9, Crown 3) | 1,548 since 2020-11-16 | dr-copper NULL (the universal claim is falsified) |
 | 21 | XLE / WTI | xle / oil | 7 (Crown 6, Podcasts 1) | 1,506 since 2020-11-16 | none on file |

@@ -221,14 +221,17 @@ export function pillarScript(P, key) {
   if (!P || !fin(P.spot)) return null; const who = spoken(key), s = [];
   if (P.flip != null) {
     const above = P.spot >= P.flip, long = P.longAt(P.spot);
-    s.push(`In ${who} options, spot is ${say(P.spot)}, which is ${pctOf(P.flip, P.spot)} ${above ? 'above' : 'below'} the gamma flip at ${say(P.flip)}, in the zone where dealers are modelled ${long ? 'long gamma, where moves have tended to be damped' : 'short gamma, where moves have tended to be amplified'}.`);
+    s.push(`In ${who} options, spot is ${say(P.spot)}, which is ${pctOf(P.flip, P.spot)} ${above ? 'above' : 'below'} the gamma flip at ${say(P.flip)}, in the zone where dealers are modelled ${long ? 'long gamma' : 'short gamma'}.`);
   } else s.push(`In ${who} options, spot is ${say(P.spot)} and the book shows no gamma flip nearby.`);
   const w = []; if (P.callWall) w.push(`the biggest call wall is ${say(P.callWall.strike)}, ${pctOf(P.callWall.strike, P.spot)} ${P.callWall.strike >= P.spot ? 'above' : 'below'}`);
   if (P.putWall) w.push(`the biggest put wall is ${say(P.putWall.strike)}, ${pctOf(P.putWall.strike, P.spot)} ${P.putWall.strike >= P.spot ? 'above' : 'below'}`);
   if (w.length) s.push(`${w.join(', and ')}.`.replace(/^t/, 'T'));
-  if (P.flip != null) s.push(`In our tests the gamma regime has been a guide to the size of the day, not its direction, so ${P.longAt(P.spot) ? 'a tighter day is the likelier shape' : 'allow for a wider day'}.`);
-  // Helix review wave 1.9, side by side with the wording above (kept as it is): the FX qualifier in its own sentence, and the capture date of the open interest
-  if (P.flip != null && isFxKey(key)) s.push('That test is on equity indices; in currencies the gamma regime has not carried it.');
+  // What the Evidence Book supports (validation 2026-12-12, replacing "moves have tended to be amplified" and "a guide to the size of the day"): on equity indices long
+  // gamma has coincided with quieter days than a vol-matched baseline, about half of it recent market moves (gex-range underpowered, gex-range-es, gex-split-book null);
+  // short gamma has meant ordinary movement, not amplified; in currencies gamma was tested and carries nothing (gamma-real-iv, gamma-regime-trades-fx null). Never a direction.
+  if (P.flip != null) s.push(isFxKey(key) ? 'In currencies the desk tested the gamma regime and it said nothing about the size of the day.'
+    : P.longAt(P.spot) ? 'In our tests on equity indices, long-gamma days have been quieter than usual, partly because they come with rising markets; it is about size, never direction.'
+    : 'In our tests on equity indices, short-gamma days have moved about as much as usual, not more; it says nothing about direction.');
   const od = oiDateWords(P.savedAt); if (od) s.push(`The open interest is from the ${od} capture.`);
   s.push('A description of positioning, not a forecast.');
   return s.join(' ');

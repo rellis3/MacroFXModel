@@ -445,6 +445,31 @@ A24's factor test; it is the same design on purpose.
 **Unchanged.** A24 steps 1 to 3, the scoring, the arms, the single-prompt control (no anchor) and the judgement date. H2 rows are
 not pooled across 2026-12-07.
 
+### A3 — 2026-12-11 — PRE-RESULTS for H1 (written late: due at day 20, about 2026-12-03)
+
+The §5 power rule, filled in. It reads only the shuffle placebo, never the book's own signs. Disclosure: the
+interim record (`/api/desk-score/record`, public, labelled "interim, not judged") was open when this was written.
+A3 is a fixed calculation, so what it showed cannot change these numbers.
+
+- Control sample: the shuffle placebo's day score (`placebo.mean`) on the first 20 eligible days, 2026-11-04 to
+  2026-12-03 (from `/api/desk-score/record`, fetched 2026-12-11).
+- **SD = 0.550 u** (across days; the mean within-day placebo SD is 0.210 u).
+- **MDE at 120 days = 0.141 u** (`mdeMeanDiff`, 80% power, α 0.05 two-sided, design effect 1), against the 0.05 u bar.
+- **N_req = 950 eligible days** for MDE ≤ 0.05 u.
+- The SD is driven by one day: 2026-11-20 has a placebo day score of 2.12 u. Without it the SD is 0.293 u, the MDE at
+  120 days 0.075 u, and N_req 270. That is a description only: §5 has no rule for dropping a day, so the registered
+  figure is the one above.
+- **What follows, as §5 already says:** the judgement date is max(120, N_req) = 950 eligible days. At about 4-5
+  eligible days a week, the count reaches about 270 by 2027-12-31, so on the registered rule H1 closes
+  **UNDERPOWERED** on 2027-12-31 unless the owner extends the window. H2-H5, the gate and the scoring are unchanged.
+
+### A3a — 2026-12-12 — owner decision on A3: the window is not extended
+
+The owner decided not to extend the window. Extending it after the placebo SD was seen would be a post-hoc change,
+so the registered rule stands: the window closes on **2027-12-31**, and H1 is expected to end **UNDERPOWERED** at the
+registered MDE (0.05 u bar; MDE at 120 days 0.141 u, N_req 950 eligible days, about 270 reachable). No verdict yet:
+recording and scoring continue unchanged until then, and H1 is judged only on the registered rule. H2-H5 unchanged.
+
 ---
 
 ## RESULTS — not run

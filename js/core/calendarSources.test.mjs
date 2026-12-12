@@ -71,9 +71,51 @@ console.log(`calendarSources + pull: ${n} passed`);
     const lg = await C.ffWeekLastGood(saved.savedAt + 3600e3); A.deepEqual(lg.rows, rows); A.equal(lg.savedAt, saved.savedAt);
     A.equal(await C.ffWeekLastGood(saved.savedAt + C.FF_LAST_GOOD_MAX_MS + 1), null);
     _resetForTest(); globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({}), text: async () => '' });
-    const r = await E.fetchWeekEvents({ now: saved.savedAt + 600e3 });
-    A.equal(r.ok, false); A.equal(r.events.length, 1); A.equal(r.events[0].impact, 'high'); A.match(r.error, /last good ForexFactory file, saved .* \(10 min old\)/);
-    A.equal(mem.size, 1);
+    // 40 min on: past the shared calendar's 30-minute cache, so it pulls (refused) and falls back to the saved file
+    const r = await E.fetchWeekEvents({ now: saved.savedAt + 40 * 60e3 });
+    A.equal(r.ok, false); A.equal(r.stale, true); A.equal(r.events.length, 1); A.equal(r.events[0].impact, 'high'); A.match(r.error, /last good ForexFactory file, saved .* \(40 min old\)/);
+    A.equal(JSON.parse(mem.get(C.FF_LAST_GOOD_KEY)).savedAt, saved.savedAt, 'the saved copy is not rewritten by a failed pull');
   } finally { globalThis.fetch = real; _resetForTest(); C._resetFfLastGood(); E._resetCache(); }
   console.log('ffWeek last good: ok');
+}
+
+{ // BACK-OFF (2026-12-12): a refusal waits at least the host's Retry-After, doubling per refusal in a row; the wait is kept in the store so a
+  // restart honours it; a success clears it
+  const A = (await import('node:assert/strict')).default;
+  const C = await import('./calendarSources.js'), { _resetForTest } = await import('./pull.js');
+  const M = 60_000;
+  A.equal(C.ffBackoffMs({ status: 429 }, 0), 20 * M); A.equal(C.ffBackoffMs({ status: 429 }, 1), 40 * M); A.equal(C.ffBackoffMs({ status: 403 }, 2), 80 * M);
+  A.equal(C.ffBackoffMs({ status: 429 }, 9), C.FF_MAX_BACKOFF_MS, 'capped');
+  A.equal(C.ffBackoffMs({ message: 'timeout' }, 0), 5 * M); A.equal(C.ffBackoffMs({ status: 500 }, 1), 10 * M);
+  A.equal(C.ffBackoffMs({ status: 429, retryAfter: '3600' }, 0), 60 * M, 'Retry-After longer than the base wins');
+  A.equal(C.ffBackoffMs({ status: 429, retryAfter: '30' }, 0), 20 * M, 'a short Retry-After does not shorten the base');
+  A.equal(C.retryAfterMs('Sat, 12 Dec 2026 08:00:00 GMT', Date.parse('2026-12-12T07:00:00Z')), 60 * M);
+  A.equal(C.retryAfterMs('junk'), 0);
+
+  const mem = new Map(), store = { get: async k => mem.get(k) ?? null, put: async (k, v) => { mem.set(k, v); } };
+  const realFetch = globalThis.fetch, realNow = Date.now; let t = Date.parse('2026-12-09T12:00:00Z'), calls = 0, answer = 429, retryAfter = '3600';
+  Date.now = () => t;
+  globalThis.fetch = async () => { calls++; return { ok: answer < 400, status: answer, headers: { get: k => (k === 'retry-after' && answer === 429 ? retryAfter : null) },
+    json: async () => [{ title: 'CPI', country: 'USD', date: '2026-12-10T08:30:00-05:00', impact: 'High' }], text: async () => '' }; };
+  _resetForTest(); C._resetFfLastGood(); C.setFfStore(store);
+  try {
+    await A.rejects(C.ffWeek(), e => e.status === 429 && !e.backoff); A.equal(calls, 1);
+    A.equal(C.ffBackoff().until, t + 60 * M); A.equal(C.ffBackoff().fails, 1);
+    await new Promise(r => setTimeout(r, 0)); A.ok(mem.has(C.FF_BACKOFF_KEY), 'the wait is kept in the store');
+    t += 30 * M;
+    await A.rejects(C.ffWeek(), e => e.status === 429 && e.backoff && /backing off, next try in 30 min/.test(e.message)); A.equal(calls, 1, 'no pull while backing off');
+    C._resetFfLastGood(); C.setFfStore(store);                                   // a restart: memory empty, the store holds the wait
+    await A.rejects(C.ffWeek(), e => e.backoff); A.equal(calls, 1, 'a restart honours the wait');
+    t += 31 * M; retryAfter = null;
+    await A.rejects(C.ffWeek(), e => e.status === 429 && !e.backoff); A.equal(calls, 2);
+    A.equal(C.ffBackoff().until, t + 40 * M, 'second refusal in a row: 40 min'); A.equal(C.ffBackoff().fails, 2);
+    t += 41 * M; answer = 200;
+    A.equal((await C.ffWeek()).length, 1); A.equal(calls, 3);
+    A.deepEqual(C.ffBackoff(), { until: 0, fails: 0, status: null }, 'a success clears it');
+    await new Promise(r => setTimeout(r, 0)); A.equal(JSON.parse(mem.get(C.FF_BACKOFF_KEY)).until, 0);
+    // concurrent callers share one download
+    _resetForTest(); calls = 0;
+    const many = await Promise.all([1, 2, 3, 4, 5].map(() => C.ffWeek())); A.equal(calls, 1); A.equal(many.length, 5);
+  } finally { globalThis.fetch = realFetch; Date.now = realNow; _resetForTest(); C._resetFfLastGood(); }
+  console.log('ffWeek back-off: ok');
 }

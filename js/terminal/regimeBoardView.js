@@ -90,7 +90,7 @@ export function boardHtml(rb) {
     chipFor('gr-hmm-trend-direction', 'The two-state label as a next-day call: tested, null; it describes the last fortnight.'),
     chipFor('vix-inversion', 'VIX above VIX3M and the next week: wider, not directional.'),
     chipFor('forecast-miss-shock-fx', 'Stacked stress conditions and FX ranges: wider than forecast, not directional.'),
-    chipFor('regime-divergence-fx', 'A regime divergence as an FX direction: tested, null.'),
+    chipFor('regime-divergence-fx', 'A regime divergence as an FX direction: banked null, reopened by a code audit (lookahead in the labels), not settled.'),
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Regimes here describe size and backdrop. Where a regime has been tested it changed how wide the day runs; none has been shown to call direction.</span></div>`;
   const links = ownerOnly(` ${ownerLink('regime.html', 'Regime page')} · ${ownerLink('state.html', 'Market State page')}.`);

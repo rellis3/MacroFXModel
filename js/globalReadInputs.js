@@ -93,7 +93,8 @@ export function assembleGlobalReadInput(D = {}, { now = Date.now(), skip = [] } 
     medianVolPctFx: median(Object.keys(GR_PAIRS).map(s => vf[s]?.vol_pct)),
     frontState: g.volTerm?.frontState ?? null,
     csi: D['credit-stress']?.current?.csi ?? null,
-    liquidityBlocked: D['liquidity-gate/live']?.instruments ? Object.values(D['liquidity-gate/live'].instruments).some(x => x.composite === 'BLOCKED') : null,
+    // the liquidity reading: information only since 2026-12-12 (owner); shown on the credit axis as context, never scored
+    liquidityReading: D['liquidity-gate/live']?.instruments ? (Object.values(D['liquidity-gate/live'].instruments)[0]?.reading ?? null) : null,
     // BIS cross-border bank credit (quarterly, ~4 months late): shown on the credit axis as CONTEXT, never scored
     // (bank-credit-dollar-dxy underpowered, -nasdaq context; js/bankCredit.js)
     bankCredit: bc ? { latest: D['bank-credit'].latest, usdG: bc.usdG, regime: bc.regime, nbfiG: bc.nbfiG, caymanUsdG: bc.caymanUsdG } : null,

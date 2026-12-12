@@ -27,8 +27,14 @@
  *   prices        { d1: { NAME: [{ t (bar open ms), c, complete }] }, h4: { ... } }  NAME = EURUSD..USDCHF (USD majors), GOLD, ...
  */
 import { legsOf } from './terminal/pairView.js';
+import { weekdayBars } from './ccyStrengthCore.js';
 
 export const ENGINE_VERSION = 'bias-engine-v1';
+/** bias-engine-v1-wd (2026-12-12): V1 unchanged except that daily bars dated Saturday or Sunday (the Sunday-evening stub OANDA's London-aligned
+ *  D bars carry each week) are dropped before any daily calculation, so "20 sessions" is 20 trading days and the D1 slopes run on trading days.
+ *  SHADOW beside V1 (V1 is frozen and scored by forge/BIAS_SCOREBOARD_PREREG.md): buildBiasRecord(inputs, { version: WD_VERSION }). */
+export const WD_VERSION = 'bias-engine-v1-wd';
+export const ENGINE_VERSIONS = [ENGINE_VERSION, WD_VERSION];
 export const WEIGHTS_VERSION = 'theory-v1';
 export const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
 /** Market convention for which currency is the base (earlier = base). */
@@ -153,9 +159,9 @@ export function trendD(zD1, zH4) {
 const trendWord = z => (z == null ? 'n/a' : z >= TH.trendZ[0] ? `up (${z.toFixed(2)})` : z <= -TH.trendZ[0] ? `down (${z.toFixed(2)})` : `flat (${z.toFixed(2)})`);
 
 /** Each currency's log index against the equal-weight 8-currency basket, from the USD majors, aligned on bar time. */
-export function basketIndex(byPair, issueMs, durMs) {
+export function basketIndex(byPair, issueMs, durMs, { weekdayOnly = false } = {}) {
   const series = {};
-  for (const [c, p] of Object.entries(USD_PAIRS)) series[c] = new Map(closedBars(byPair?.[p], issueMs, durMs).map(b => [b.t, b.c]));
+  for (const [c, p] of Object.entries(USD_PAIRS)) { const cb = closedBars(byPair?.[p], issueMs, durMs); series[c] = new Map((weekdayOnly ? weekdayBars(cb) : cb).map(b => [b.t, b.c])); }
   if (Object.values(series).some(m => !m.size)) return null;
   const ts = [...series.EUR.keys()].filter(t => Object.values(series).every(m => m.has(t))).sort((a, b) => a - b);
   const out = Object.fromEntries(CCYS.map(c => [c, []]));
@@ -309,8 +315,8 @@ function trendDriver(name, zD1, zH4, w, asOf, src) {
   return { ...base, d, asOf, reading: `D1 ${trendWord(zD1)}, H4 ${trendWord(zH4)}${zH4 != null && d === 0 && band(zD1, TH.trendZ) && band(zH4, TH.trendZ) && Math.sign(zD1) !== Math.sign(zH4) ? ': timeframes conflict' : ''}` };
 }
 const lastAsOf = (bars, durMs) => (bars?.length ? new Date(bars.at(-1).t + durMs).toISOString() : null);
-function priceTrend(name, inputs, issueMs) {
-  const d1 = closedBars(inputs?.prices?.d1?.[name], issueMs, DAY), h4 = closedBars(inputs?.prices?.h4?.[name], issueMs, H4);
+function priceTrend(name, inputs, issueMs, wd = false) {
+  const d1c = closedBars(inputs?.prices?.d1?.[name], issueMs, DAY), d1 = wd ? weekdayBars(d1c) : d1c, h4 = closedBars(inputs?.prices?.h4?.[name], issueMs, H4);
   const fresh = d1.length && !unusable(lastAsOf(d1, DAY), issueMs, MAX_AGE_DAYS.prices);
   return { d1: fresh ? d1 : [], zD1: fresh ? slopeZ(d1.map(b => Math.log(b.c))) : null, zH4: fresh && h4.length ? slopeZ(h4.map(b => Math.log(b.c))) : null, asOf: lastAsOf(d1, DAY) };
 }
@@ -352,18 +358,20 @@ export function pairFrom(base, quote, ccys) {
 }
 
 /** The whole issue. Deterministic in `inputs`. */
-export function buildBiasRecord(inputs) {
+export function buildBiasRecord(inputs, { version = ENGINE_VERSION } = {}) {
   const asOf = inputs?.asOf, issueMs = Date.parse(asOf ?? '');
   if (!Number.isFinite(issueMs)) throw new Error('inputs.asOf (the issue time) is required');
+  if (!ENGINE_VERSIONS.includes(version)) throw new Error(`bias engine: unknown version ${version}`);
+  const wd = version === WD_VERSION;
   const gaps = [];
 
   // risk
-  const spxBars = priceTrend('SPX500', inputs, issueMs).d1, spx = spxBars.length > 20 ? { ret20: ret20(spxBars), asOf: lastAsOf(spxBars, DAY) } : null;
+  const spxBars = priceTrend('SPX500', inputs, issueMs, wd).d1, spx = spxBars.length > 20 ? { ret20: ret20(spxBars), asOf: lastAsOf(spxBars, DAY) } : null;
   const risk = { ...riskScore(inputs, issueMs, spx), asOf };
   const R = risk;
 
   // currency basket trend
-  const bD1 = basketIndex(inputs?.prices?.d1, issueMs, DAY), bH4 = basketIndex(inputs?.prices?.h4, issueMs, H4);
+  const bD1 = basketIndex(inputs?.prices?.d1, issueMs, DAY, { weekdayOnly: wd }), bH4 = basketIndex(inputs?.prices?.h4, issueMs, H4);
   const bFresh = bD1?.lastT != null && !unusable(new Date(bD1.lastT + DAY).toISOString(), issueMs, MAX_AGE_DAYS.prices);
   const avgOf = (blk, k, ok) => { const v = CCYS.map(c => blk?.[c]).filter(x => x && fin(x[k]) && ok(x)).map(x => x[k]); return v.length >= 4 ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   const rateAvg = avgOf(inputs?.rates, 'level', x => !unusable(x.asOf, issueMs, MAX_AGE_DAYS.rates));
@@ -376,7 +384,7 @@ export function buildBiasRecord(inputs) {
     if (c in COMMODITY_OF) {
       const name = COMMODITY_OF[c], base = { key: 'commodity', label: `Commodity link${name ? ` (${name === 'WTI' ? 'oil' : 'copper'})` : ' (dairy)'}`, w: CCY_WEIGHTS.commodity, source: name ? `OANDA ${name} daily` : 'none' };
       if (!name) dr.push({ ...base, d: null, why: 'no dairy price feed' });
-      else { const bars = priceTrend(name, inputs, issueMs).d1, x = ret20(bars); dr.push(x == null ? { ...base, d: null, why: `no ${name} daily closes` } : { ...base, d: band(x, TH.commodityPct), asOf: lastAsOf(bars, DAY), reading: `${name === 'WTI' ? 'WTI' : 'copper'} ${pctS(x)} in 20 sessions` }); }
+      else { const bars = priceTrend(name, inputs, issueMs, wd).d1, x = ret20(bars); dr.push(x == null ? { ...base, d: null, why: `no ${name} daily closes` } : { ...base, d: band(x, TH.commodityPct), asOf: lastAsOf(bars, DAY), reading: `${name === 'WTI' ? 'WTI' : 'copper'} ${pctS(x)} in 20 sessions` }); }
     } else dr.push({ key: 'commodity', label: 'Commodity link', w: CCY_WEIGHTS.commodity, na: true });
     dr.push(cotDriver(c, inputs, issueMs, CCY_WEIGHTS.positioning));
     dr.push(bFresh ? trendDriver(c, slopeZ(bD1.index[c]), bH4 ? slopeZ(bH4.index[c]) : null, CCY_WEIGHTS.trend, new Date(bD1.lastT + DAY).toISOString(), 'OANDA D1/H4, 7 USD majors → 8-currency basket')
@@ -393,7 +401,7 @@ export function buildBiasRecord(inputs) {
   // assets
   const usd = currencies.USD;
   const goldLike = (name, extraNote) => {
-    const t = priceTrend(name, inputs, issueMs);
+    const t = priceTrend(name, inputs, issueMs, wd);
     const dr = [usRealDriver(inputs, issueMs, GOLD_WEIGHTS.realYield, 'realYield', 'US real yield (falling = +)'), usdDriver(usd, GOLD_WEIGHTS.usd),
       pathDriver('USD', usd, GOLD_WEIGHTS.fedPath, 'Fed path (dovish = +)'), roleDriver(name, R, GOLD_WEIGHTS.risk, name === 'GOLD' ? 'Risk / fear (−R)' : 'Risk (industrial, +0.5 R)'),
       cotDriver(name, inputs, issueMs, GOLD_WEIGHTS.positioning), trendDriver(name, t.zD1, t.zH4, GOLD_WEIGHTS.trend, t.asOf, `OANDA ${name} D1/H4`)];
@@ -403,14 +411,14 @@ export function buildBiasRecord(inputs) {
   markets.SILVER = goldLike('SILVER', 'Gold model with the risk role at +0.5 (industrial demand).');
 
   for (const name of ['NQ', 'SPX500', 'US30', 'US2000']) {
-    const t = priceTrend(name, inputs, issueMs);
+    const t = priceTrend(name, inputs, issueMs, wd);
     const dr = [usRealDriver(inputs, issueMs, INDEX_WEIGHTS.rates, 'rates', 'Rates and real yields (falling = +)'), pathDriver('USD', usd, INDEX_WEIGHTS.fedPath, 'Fed path (dovish = +)'),
       roleDriver(name, R, INDEX_WEIGHTS.risk, 'Risk and credit (R)'), dataDriver('USD', inputs, issueMs, INDEX_WEIGHTS.data, 'data', 'US data momentum'),
       cotDriver(name, inputs, issueMs, INDEX_WEIGHTS.positioning), trendDriver(name, t.zD1, t.zH4, INDEX_WEIGHTS.trend, t.asOf, `OANDA ${name} D1/H4`)];
     markets[name] = finish(name, combine(dr), { model: 'us-index', asOf });
   }
   for (const [name, ccy] of [['DE30', 'EUR'], ['UK100', 'GBP']]) {
-    const t = priceTrend(name, inputs, issueMs), own = currencies[ccy];
+    const t = priceTrend(name, inputs, issueMs, wd), own = currencies[ccy];
     const ccyD = own && fin(own.score) && own.coverage >= MIN_COVERAGE
       ? { key: 'ccy', label: `${ccy} (weaker = +)`, w: EU_INDEX_WEIGHTS.ccy, d: -band(own.score, TH.usdScore) || 0, asOf, source: `bias-engine ${ccy} score`, reading: `${ccy} score ${sgn(own.score)}` }
       : { key: 'ccy', label: `${ccy} (weaker = +)`, w: EU_INDEX_WEIGHTS.ccy, d: null, why: `${ccy} score unavailable` };
@@ -425,7 +433,7 @@ export function buildBiasRecord(inputs) {
     return { score: v.reduce((s, x) => s + x.score, 0) / v.length, n: v.length, asOf: v.map(x => x.asOf).sort().at(-1) };
   })();
   for (const name of ['WTI', 'COPPER']) {
-    const t = priceTrend(name, inputs, issueMs);
+    const t = priceTrend(name, inputs, issueMs, wd);
     const dr = [usdDriver(usd, CMDTY_WEIGHTS.usd),
       gData ? { key: 'globalData', label: 'Global data momentum', w: CMDTY_WEIGHTS.globalData, d: band(gData.score, TH.data), asOf: gData.asOf, source: '/api/macro-scorecard', reading: `mean of ${gData.n} economies ${sgn(gData.score)}` }
         : { key: 'globalData', label: 'Global data momentum', w: CMDTY_WEIGHTS.globalData, d: null, why: `fewer than ${TH.globalDataMin} economies scored` },
@@ -443,7 +451,7 @@ export function buildBiasRecord(inputs) {
   for (const x of risk.missing) note('risk', x);
   for (const [k, who] of byWhy) gaps.push(`${who.join(', ')}: ${k}`);
 
-  return { version: ENGINE_VERSION, weights: WEIGHTS_VERSION, asOf, footnote: FOOTNOTE,
+  return { version, weights: WEIGHTS_VERSION, asOf, footnote: FOOTNOTE,
     risk, currencies, markets, ranking: CCYS.filter(c => fin(currencies[c].score)).sort((a, b) => currencies[b].score - currencies[a].score || a.localeCompare(b)), gaps };
 }
 

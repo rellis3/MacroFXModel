@@ -52,7 +52,7 @@ Every live input, by family, with the job the evidence allows it.
 | rates | curve, real yields, chain links (`/api/macro-changes`, `desk-watch`) | C | state | context | FRED legs 3–5 days behind; broad dollar 11 days |
 | credit | HY, credit-stress composite, liquidity gate | C | state | context (credit gate failed OOS) | HY +47bp/20d, gate BLOCKED |
 | cross-asset | PC1 sides, FX concentration (`/api/today-reads`) | C | state | context | 78% of markets risk-on side |
-| intraday | live range, extreme-in, reach-from-here, reversal hour | L | intraday behaviour | validated | separate engines, hourly |
+| intraday | live range, extreme-in, reach-from-here, reversal hour | L | intraday behaviour | validated (reversal hour: unconfirmed, reopened by audit 2026-12-11) | separate engines, hourly |
 
 **What the audit says.**
 1. **The leading inputs are all about size, not direction.** Two directional inputs have
@@ -189,7 +189,7 @@ engine says so, and hands that question to the validated intraday rules:
 - fast-start → wider rest of day;
 - reach-from-here;
 - extreme-in-probability (+18–21% Brier skill);
-- the 21:00 reversal hour;
+- the 21:00 reversal hour (unconfirmed: reopened by audit 2026-12-11; no code or data behind it, and IEP Stage 3's registered late window contradicts it);
 - tape-speed persistence.
 
 ### 3.5 Scenarios, conviction and invalidation

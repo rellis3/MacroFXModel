@@ -34,8 +34,19 @@ export function priceAt(bars, step, t) {
   return bars[k].c;
 }
 
-/** A pair's normal move over each horizon: median |log move| in its own history. h1 = hourly bars, d = daily bars (ascending [{ t, c }]). */
-export function normalMoves(h1, d) {
+/**
+ * Daily bars without the weekend stubs. OANDA daily bars aligned to 00:00 London carry a Sunday bar (the ~2 hours from the Sunday-evening reopen to
+ * London midnight); a 1-day "move" over that stub is tiny and drags the median daily move down (~15-20%, validation 2026-12-12), and it makes 5 bars
+ * ~5/6 of a week. A bar's day is read at its open + 12 hours, so this works for both the London-midnight and the 17:00 New York alignment (where the
+ * Sunday-evening bar is Monday's session and is kept). Dropping the stub keeps the price path: Monday's move is then measured from Friday's close.
+ */
+export function weekdayBars(d) {
+  return (d ?? []).filter(b => { const wd = new Date(b.t + 12 * HOUR).getUTCDay(); return wd !== 0 && wd !== 6; });
+}
+
+/** A pair's normal move over each horizon: median |log move| in its own history. h1 = hourly bars, d = daily bars (ascending [{ t, c }]; weekend stubs dropped). */
+export function normalMoves(h1, d0) {
+  const d = weekdayBars(d0);
   const out = {}, ab = (a, k) => { const v = []; for (let i = k; i < a.length; i += k) { const x = Math.abs(Math.log(a[i].c / a[i - k].c)); if (Number.isFinite(x)) v.push(x); } return v; };
   out['1H'] = h1.length > 60 ? median(ab(h1, 1)) : null;
   out['4H'] = h1.length > 120 ? median(ab(h1, 4)) : null;

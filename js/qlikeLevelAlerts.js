@@ -13,7 +13,7 @@
  *
  * WORDING: a description of where price is against the forecast's range, never a trade. What the Evidence Book supports:
  *   level-touch (null): drawn levels give no usable bounce or break after costs, so nothing here says what comes next;
- *   line-touch-reach (validated, on the Live Range lines): reaching a line does not stop the day; the next line is often reached;
+ *   line-touch-reach (banked validated, on the Live Range lines; unverified by the 2026-10-31 code audit): reaching a line does not stop the day; the next line is often reached;
  *   each QLIKE line's own hit rate 2020-26 (hits_2020_26 in the params) is quoted as the share of sessions that reached it.
  *
  * Pure: no fetch, no KV; the clock comes in as `now`. Tested in js/qlikeLevelAlerts.test.mjs.
@@ -34,7 +34,7 @@ export const QLA_DEFAULTS = {
   quiet: QUIET,
 };
 export const QLA_EVIDENCE = ['level-touch', 'line-touch-reach'];
-export const QLA_NOTE = 'A description of where price is against the forecast\'s range, not a signal. Drawn levels showed no usable bounce or break after costs (Evidence Book: level-touch); reaching a line does not stop the day, and the next line is often reached too (line-touch-reach, measured on the Live Range lines).';
+export const QLA_NOTE = 'A description of where price is against the forecast\'s range, not a signal. Drawn levels showed no usable bounce or break after costs (Evidence Book: level-touch); reaching a line does not stop the day, and the next line is often reached too (line-touch-reach, measured on the Live Range lines; unverified by a code audit).';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const TAU_WORD = { 50: 'median', 75: '75th-percentile', 90: '90th-percentile' };

@@ -2,7 +2,8 @@
 // gold's sign conventions, determinism, lookahead)
 import assert from 'node:assert/strict';
 import { buildBiasRecord, marketView, fillPolicyFallback, band, combine, labelOf, trendD, slopeZ, closedBars, basketIndex, riskScore, unusable, pairFrom, allPairs, rnd,
-  CCYS, ASSETS, CCY_WEIGHTS, GOLD_WEIGHTS, TH, RISK_ROLE } from './biasEngine.js';
+  CCYS, ASSETS, CCY_WEIGHTS, GOLD_WEIGHTS, TH, RISK_ROLE, WD_VERSION, ENGINE_VERSIONS, ENGINE_VERSION } from './biasEngine.js';
+import { createHash } from 'node:crypto';
 
 let passed = 0;
 const ok = (name, fn) => { fn(); passed++; console.log('  ok ', name); };
@@ -237,3 +238,24 @@ ok('not-held series are n/a (out of the coverage base), and dependants read the 
   if (usd.dir === 'NEUTRAL' && Math.abs(usd.score) >= 0.3) assert.ok(dUsd && dUsd.d !== 0, 'gold uses the USD score even when USD is labelled Neutral');
   if (dUsd) assert.equal(Math.sign(dUsd.d), -Math.sign(usd.score) || 0);
 });
+
+ok('versions: bias-engine-v1 is unchanged (pinned); bias-engine-v1-wd drops weekend daily bars and differs only through them', () => {
+  const H = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
+  const f = fixture();   // daily bars on every calendar day, so Saturdays and Sundays are in it
+  // v1 on this fixture, hash taken from the code before bias-engine-v1-wd was added (2026-12-12)
+  assert.equal(H(buildBiasRecord(f)), '59443974b415b41f3e795d6cb137529ba9282e12808d63f514a8aca6f5085742', 'bias-engine-v1 output changed');
+  assert.equal(ENGINE_VERSION, 'bias-engine-v1'); assert.deepEqual(ENGINE_VERSIONS, ['bias-engine-v1', 'bias-engine-v1-wd']);
+  assert.throws(() => buildBiasRecord(f, { version: 'x' }), /unknown version/);
+  const wd = buildBiasRecord(f, { version: WD_VERSION });
+  assert.equal(wd.version, WD_VERSION);
+  // the same record as v1 run on weekday-only daily bars
+  const weekdays = { ...f, prices: { ...f.prices, d1: Object.fromEntries(Object.entries(f.prices.d1).map(([k, b]) => [k, b.filter(x => ![0, 6].includes(new Date(x.t + 12 * 3600e3).getUTCDay()))])) } };
+  assert.deepEqual({ ...wd, version: null }, { ...buildBiasRecord(weekdays), version: null });
+  // and with no weekend bars at all, the two versions agree
+  assert.deepEqual({ ...buildBiasRecord(weekdays, { version: WD_VERSION }), version: null }, { ...buildBiasRecord(weekdays), version: null });
+  // "20 sessions" now spans 20 weekdays: the S&P return reads from the bar 20 weekdays back
+  const spx = closedBars(f.prices.d1.SPX500, ISSUE_MS, DAY).filter(x => ![0, 6].includes(new Date(x.t + 12 * 3600e3).getUTCDay()));
+  const want = (spx.at(-1).c / spx.at(-21).c - 1) * 100, got = wd.risk.drivers.find(d => d.key === 'spxTrend');
+  assert.equal(got.d, band(want, TH.spxRet20Pct));
+});
+console.log(`biasEngine (with versions): ${passed} tests passed`);

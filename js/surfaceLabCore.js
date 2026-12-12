@@ -73,6 +73,18 @@ export function absorption(closes, { window = 60, keep = 260, comps = 8, anchor 
   return out;
 }
 
+/**
+ * Members whose daily closes stopped while the rest ran on (OANDA's bond CFDs printed nothing after 2026-12-04). absorption() carries a
+ * missing close forward, so a dead member would enter the PCA as a string of zero returns. closes: { name: Map(date -> close) }.
+ * A member whose last date is more than maxBehind weekdays before the latest member's last date is stale. Returns [{ name, last }].
+ */
+export function staleMembers(closes, maxBehind = 3) {
+  const lastOf = m => [...m.keys()].sort().at(-1) ?? null, lasts = Object.entries(closes).map(([k, m]) => [k, lastOf(m)]);
+  const newest = lasts.map(x => x[1]).filter(Boolean).sort().at(-1); if (!newest) return [];
+  const behind = d => { let n = 0; for (let t = Date.parse(d) + 864e5; t <= Date.parse(newest); t += 864e5) { const w = new Date(t).getUTCDay(); if (w && w !== 6) n++; } return n; };
+  return lasts.filter(([, d]) => !d || behind(d) > maxBehind).map(([name, last]) => ({ name, last }));
+}
+
 // ── persistence ────────────────────────────────────────────────────────────────────────────────────
 // bars: ascending [{ t (epoch s), close }], 15-min. VR(q) over the last `days` London days, for q blocks of 15 min.
 export const PERSIST_Q = [2, 4, 8, 16, 32];               // 30m, 1h, 2h, 4h, 8h

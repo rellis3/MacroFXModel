@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { londonOffsetMs, londonIso, londonHm, londonMs, marketsClosed, lastWeek, comingWeek, weekToLabel, weekAheadLabel, weekMoves, dayMovers, dayHeat, weekReleases, usualHalfHour, cbPriced, ratesWeek,
   cotWeek, scoreWeek, calendarRows, topEvents, evidenceFor, WEEK_EVIDENCE, buildWeek, buildWeekAhead } from './helixWeekCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
+import { auditStatus } from '../evidenceAudit.js';
 
 const DAY = 864e5, iso = ms => new Date(ms).toISOString().slice(0, 10);
 /** Daily bars from Sun 2026-05-24 to Fri 2026-11-27 (London-aligned rows, as fetchRange gives): a 1% high-low each weekday, flat closes, then a +3% week to 27 Nov. */
@@ -76,7 +77,13 @@ test('pricing, rates, positioning and the scorecard read their routes; nothing i
 });
 
 test('the week ahead: ranked by impact, meetings with pricing, the base rates are real Evidence Book rows with the verdict they are cited with', () => {
-  for (const [id, e] of Object.entries(WEEK_EVIDENCE)) { const row = DESK_EVIDENCE.find(x => x.id === id); assert.ok(row, id); assert.equal(row.verdict, e.verdict, id); assert.doesNotMatch(e.line, /\b(today|buy|sell|will)\b/i, id); }
+  for (const [id, e] of Object.entries(WEEK_EVIDENCE)) {
+    const row = DESK_EVIDENCE.find(x => x.id === id); assert.ok(row, id);
+    const au = auditStatus(id);
+    if (au === 'reopened' || au === 'unverified') {   // the code audit did not clear it: cited as context, with the ledger word and the audit status kept
+      assert.equal(e.verdict, 'context', `${id}: ${au} by the code audit, so not cited as ${row.verdict}`); assert.equal(e.banked, row.verdict, id); assert.equal(e.audit, au, id);
+      assert.match(e.line, new RegExp(au), `${id}: the line says ${au}`);
+    } else assert.equal(row.verdict, e.verdict, id); assert.doesNotMatch(e.line, /\b(today|buy|sell|will)\b/i, id); }
   const ev = [{ country: 'US', event: 'Nonfarm Payrolls', impact: 'high', ms: Date.parse('2026-12-04T13:30:00Z') }, { country: 'AU', event: 'Cash Rate', impact: 'high', ms: Date.parse('2026-12-01T03:30:00Z') }, { country: 'CA', event: 'GDP m/m', impact: 'high', ms: Date.parse('2026-11-30T13:30:00Z') }];
   const rows = calendarRows(ev, '2026-11-30', '2026-12-04'); assert.deepEqual(topEvents(rows).map(x => x.event), ['Cash Rate', 'Nonfarm Payrolls', 'GDP m/m']);
   const ids = evidenceFor(rows, '2026-11-30', '2026-12-04', { inverted: true }).map(x => x.id);

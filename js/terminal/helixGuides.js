@@ -417,12 +417,12 @@ export const HELIX_GUIDES = [
     read: [
       'Height = strike price, ticks on the left. Call open interest glows out to the right, put open interest to the left, on one shared linear scale in contracts.',
       'The ribbon up the middle = net dealer gamma: it leans right and glows cyan where positive, leans left and glows gold where negative.',
-      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma (the damping zone), gold glass where they are net short (the amplifying zone).',
+      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma, gold glass where they are net short. On equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es); in FX no effect was found (gamma-regime-trades-fx).',
       'Spot is the white laser plane; the biggest call and put strikes (walls) are labelled; max pain is a small diamond.',
       'Beside the column, the last 20 captures\' spot (dots) and that day\'s walls (dashes).'
     ],
     unusual: 'Spot sitting close to the flip, or on the gold side of it, is the reading people look for. The data is the nightly CME capture, not live.',
-    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and FX does not carry it (gamma-real-iv null). Walls behave like ordinary levels (wall-placebo null) and max pain is not a magnet (oi-max-pain null).',
+    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx null; the FX range test gamma-real-iv was reopened by a code audit, not settled). Walls behave like ordinary levels (wall-placebo null) and max pain is not shown to be a magnet (oi-max-pain was reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'gamma-exposure-dealer-hedging.html',
   },
@@ -451,8 +451,8 @@ export const HELIX_GUIDES = [
       'A gold beacon at the front marks a market at the 90th percentile or above, or the 10th or below, of its own history (52 weeks minimum). JPY, CAD and CHF are in USD-pair terms.'
     ],
     unusual: 'A gold beacon: positioning at an extreme of its own past.',
-    notTell: 'Who holds what, not which way the market goes. The registered test found crowded positioning does not predict returns (cot-positioning-factor null). One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
-    evidence: ['cot-positioning-factor', 'positioning-into-release-direction'],
+    notTell: 'Who holds what, not which way the market goes. Registered tests found COT features add nothing out of sample to a price, vol and macro baseline (cot-crowding-p9, p10: null); the direct direction test (cot-positioning-factor) is reopened, so it is not quoted as settled. One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
+    evidence: ['cot-crowding-p9', 'cot-crowding-p10', 'positioning-into-release-direction'],
     lesson: null,
   },
   {
@@ -464,8 +464,8 @@ export const HELIX_GUIDES = [
       'The glowing ribbon traces net gamma strike by strike: cyan above the gamma flip, gold below it. The flip is a bright ring.',
       'The call wall and put wall carry tall labelled pylons; spot is a bright plane across the corridor; max pain is a small floor marker. The IV smile inset shows implied vol by strike.'
     ],
-    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there, the zone the desk calls amplified. The capture is nightly, not live.',
-    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and FX does not carry it. Walls act as ordinary levels and max pain is not a magnet.',
+    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there. That is positioning, not a tested effect: on equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es), and in FX no effect was found (gamma-regime-trades-fx). The capture is nightly, not live.',
+    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx). Walls act as ordinary levels (wall-placebo); max pain is not shown to be a magnet (oi-max-pain reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'open-interest-walls-max-pain.html',
   },
@@ -474,8 +474,8 @@ export const HELIX_GUIDES = [
     shows: 'Every market with an option book, one bar each, showing how far spot sits from its gamma flip.',
     read: [
       'The gold centre line is the flip.',
-      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma (moves damped).',
-      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma (moves amplified).',
+      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma.',
+      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma.',
       'Length = distance in percent of spot, one shared scale. The figure on the right adds that distance in units of the market\'s usual day\'s range where the vol forecaster has one.',
       'The OI capture date sits in the corner; markets with no flip near spot are listed.'
     ],
@@ -494,7 +494,7 @@ export const HELIX_GUIDES = [
       'The cyan bar beside each tower is the only measured height: today\'s open-to-close move against its usual move, a notch per usual move, clipped at 3 times with a gold cap. There is no shared scale with the towers.'
     ],
     unusual: 'A high-conviction call next to a large cyan bar, or a market that moved a lot with no call on it.',
-    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote null). The bias engine\'s lean is deliberately not drawn here.',
+    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote: banked null, unverified by the code audit). The bias engine\'s lean is deliberately not drawn here.',
     evidence: ['conviction-vote'],
     lesson: 'process-vs-outcome-decision-journals.html',
   },
@@ -507,7 +507,7 @@ export const HELIX_GUIDES = [
       'Units are the market\'s own typical 30-minute reaction, so 2 means twice the usual move.'
     ],
     unusual: 'A release family whose past reactions are mostly well beyond 1 unit moves that market a lot; one bunched near zero barely moves it.',
-    notTell: 'History, not a forecast. The Evidence Book found each release moves each pair by a characteristic size and most move nothing (event-impact-map), and a bigger surprise brings a bigger range (surprise-size), but the direction after news is a coin flip.',
+    notTell: 'History, not a forecast. The Event Response Book describes each release moving each pair by a characteristic size, with most moving nothing (event-impact-map: a description, unverified by the code audit). Within release days a bigger surprise was not reliably wider (surprise-size, re-run 2026-11-28: underpowered). Nothing here says the direction after news.',
     evidence: ['event-impact-map', 'surprise-size'],
     lesson: 'event-trading-playbook.html',
   },
@@ -562,6 +562,33 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'mvscore', kind: 'view', title: 'THE SCORECARD',
+    shows: 'Whether the Multiverse engine is honest: its five pre-registered checks as one hologram on the table, with a chip for each check (pass, fail, waiting).',
+    read: [
+      'Inner ring: one glass column per market, rising when the cloud forecasts the range still to come better than a plain clock and sunk below the floor when it does worse. The green disc is the +1% the prereg asks for; the gold shell round the floor is the noise two near-identical clocks make.',
+      'Outer ring: one orb per market at the height of a detector trying to tell the made-up days from real ones. Under the red ring (AUC 0.60) the made-up days pass for real; a gold orb lost the way volatility clusters.',
+      'The crown in the middle: where the close landed inside the cloud, in ten slices. A flat crown at the white ring is an honest cloud; tall end columns mean the band was too narrow.'
+    ],
+    unusual: 'Columns sinking on most markets (the conditioning hurts), orbs above the red ring (the made-up days are detectable), or a crown with tall ends.',
+    notTell: 'Anything about a market. It scores the engine, not the price. Grey chips are checks not yet run on real data; a DEV chip is a dev run and carries no verdict.',
+    evidence: [],
+    lesson: null
+  },
+  {
+    id: 'multiverse', kind: 'view', title: 'THE MULTIVERSE',
+    shows: 'The river in 3D: one market’s London day so far, then thousands of past London sessions like today laid on from now to 22:00, as threads on the floor and a glowing ridge where they bunch.',
+    read: [
+      'Left to right is the day (00:00 to 22:00); across the floor is price. The bright line is today so far, ending at the NOW gate.',
+      'The ridge rises where many past sessions pass the same price at the same time: tall and narrow means little room left, low and wide means the day can still travel.',
+      'The gold rails are the 5% and 95% edges; their prices are written at 22:00. Drag to turn it; PREV and NEXT change the market.',
+      'Once the ridge has risen, today’s white line carries on over its crest as one real past session: the most typical path once the analysis layers lean the valley, each at its tested hit rate.'
+    ],
+    unusual: 'A ridge that stays tall late into the day (a quiet market that rarely breaks out), or today’s line already outside the gold rails.',
+    notTell: 'Direction. Every past session is also used upside down, so the valley is symmetric by design: how far, never which way. Being scored every evening against a plain clock; not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'riverbook', kind: 'view', title: 'THE BOOK',
     shows: 'Every open swing-book trade run through the same past London sessions together, from now to 22:00: the whole book’s outcome in R, and each trade’s chance of reaching its stop today.',
     read: [
@@ -580,7 +607,8 @@ export const HELIX_GUIDES = [
     read: [
       'The shaded bands hold the middle 50% and 90% of those past sessions at each point in the day; the faint threads are single past sessions.',
       'The river is mirror-symmetric on purpose: every past session also appears upside down, so it says how far the market may still travel, never which way.',
-      'A level you add shows how many of those sessions reached it from now.'
+      'A level you add shows how many of those sessions reached it from now.',
+      'Once every path is drawn they dim, and one gold line draws through them: the most typical real past session after the analysis layers lean the river, each only as far as its tested hit rate allows. Near 50% the line is chosen for its shape (when the day moves), not its direction.'
     ],
     unusual: 'A river much wider or narrower than usual for the time of day, or price already outside the 90% band.',
     notTell: 'Direction. Earlier tests found intraday conditioning helps the width of the day, not its direction. The river is being scored every day against a plain clock and is not yet shown to be calibrated.',

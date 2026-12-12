@@ -92,7 +92,7 @@ test('todayLines: one line per section, every line opens a real place; missing i
   for (const s of SECTIONS.filter(x => x.id !== 'ask')) assert.ok(empty.some(l => l.sec === s.id), s.id);
   for (const l of empty) assert.ok(allItems().some(i => i.kind === l.go.kind && i.id === l.go.id), l.label);
   const full = todayLines({ lead: 'Dollar firm.', chain: { holding: 9, broken: 2, brokenShort: ['oil→CAD', 'gold→real yield'] }, unusual: [{ label: 'Gold', text: 'up 2%' }], board: { n: 30, up: 12, dn: 10, quiet: 8 }, next: { time: '13:30', ccy: 'USD', event: 'CPI' }, walls: { label: 'NQ', call: '21,000', put: '20,000', flip: '20,500', long: false }, alerts: { n: 2, last: 'x' } });
-  assert.match(full[1].text, /2 textbook links broken: oil→CAD/); assert.match(full[5].text, /short gamma, moves amplified/); assert.equal(full[1].tone, 'warn');
+  assert.match(full[1].text, /2 textbook links broken: oil→CAD/); assert.match(full[5].text, /spot below the flip \(short gamma\)/); assert.doesNotMatch(full[5].text, /amplified/); assert.equal(full[1].tone, 'warn');
   for (const l of full) assert.doesNotMatch(l.text, /\b(buy|sell|long the|short the|will rise|will fall)\b/i);
 });
 test('frameBudget: slow frames drop the DPR to 1, fast ones bring it back; idle or reduced motion caps at 30 fps', () => {

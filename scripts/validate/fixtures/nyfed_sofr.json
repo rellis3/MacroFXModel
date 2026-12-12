@@ -1,0 +1,1 @@
+{ "refRates": [ { "effectiveDate": "2026-12-10", "type": "SOFR" ,"percentRate": 4.15 }, { "effectiveDate": "2026-12-09", "type": "SOFR" ,"percentRate": 3.91 } ] }

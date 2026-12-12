@@ -126,7 +126,7 @@ t('tomorrow is scheduled-only and the ban on direction is explicit', () => {
   const { eod, brief } = build();
   const p = buildEodReviewPrompt(eodSnapshot({ eod, brief, morning, nowISO: new Date(NOW).toISOString() }));
   assert.match(p, /NOTHING ABOUT TOMORROW'S DIRECTION/);
-  assert.match(p, /priced-in claim tested null here/);
+  assert.match(p, /priced-in was reopened by a code audit/); assert.doesNotMatch(p, /tested null|surprise size (is )?validated/i);   // reopened / re-banked entries are not quoted as settled
   assert.match(p, /widens the range, never which way it goes/);
   assert.match(p, /"tomorrow":"[^"]*NO direction/);
   assert.match(p, /INTO TOMORROW \(scheduled only\)/);

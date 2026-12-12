@@ -1,7 +1,7 @@
 // Tests for js/calendarAhead.js.   node --test js/calendarAhead.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { impactIndex, rateRow, forwardEvents } from './calendarAhead.js';
+import { impactIndex, rateRow, forwardEvents, cbDecisions, storeCalendarRows, calendarHoles } from './calendarAhead.js';
 
 // ForexFactory's names and ratings as the surprise store keeps them (EUR prints filed under EU, member state in the title)
 const ff = [
@@ -44,4 +44,52 @@ test('forwardEvents: the /api/events shape, rated, one row per release and time,
   assert.equal(out.length, 2);
   assert.deepEqual(out.map(e => [e.country, e.event, e.impact, e.estimate]), [['US', 'Nonfarm Payrolls', 'high', '50K'], ['CA', 'Employment Change', 'high', '10K']]);
   assert.equal(out[0].time, '2026-12-04 13:30:00'); assert.equal(out[0].actual, null); assert.equal(out[0].source, 'nasdaq');
+});
+
+// Validation 2026-12-11: Nasdaq lists the m/m and the y/y under one name; the kept row's previous came from the other period.
+test('forwardEvents: a same-name pair is named by its previous (the release whose last print it equals), the unlisted period dropped', () => {
+  const at = Date.parse('2026-11-13T13:30:00Z');
+  const store2 = [...ff,
+    { country: 'US', event: 'PPI m/m', impact: 'high', ms: at, actual: '1.3%' }, { country: 'US', event: 'Housing Starts', impact: 'low', ms: at, actual: '1.31M' },
+    { country: 'GB', event: 'CPI y/y', impact: 'high', ms: at, actual: '3.6%' }, { country: 'GB', event: 'CPI m/m', impact: 'low', ms: at, actual: '0.4%', revised: '0.5%' },
+    { country: 'CH', event: 'CPI m/m', impact: 'high', ms: at, actual: '0.1%' }, { country: 'CH', event: 'CPI y/y', impact: 'medium', ms: at, actual: '0.3%' }];
+  const ix = impactIndex(store2, { since: Date.parse('2025-04-05T00:00:00Z') });
+  const now = Date.parse('2026-12-12T04:00:00Z'), T1 = Date.parse('2026-12-15T13:30:00Z'), T2 = Date.parse('2026-12-16T07:00:00Z');
+  const row = (country, event, previous, ms) => ({ ms, country, event, released: false, raw: { consensus: '', previous } });
+  const out = forwardEvents([row('United States', 'PPI', '6.5%', T1), row('United States', 'PPI', '1.3%', T1), row('United States', 'Housing Starts', '9.9%', T1), row('United States', 'Housing Starts', '1.309M', T1),
+    row('United Kingdom', 'CPI', '0.5%', T2), row('United Kingdom', 'CPI', '3.6%', T2), row('Switzerland', 'CPI', '0.2%', T2), row('Switzerland', 'CPI', '0.4%', T2)], ix, { now });
+  const pick = (cc, ev) => out.filter(e => e.country === cc && e.event.startsWith(ev)).map(e => [e.event, e.prev, e.ratedAs, e.periodUnknown ?? false]);
+  assert.deepEqual(pick('US', 'PPI'), [['PPI m/m', '1.3%', 'PPI m/m', false]], 'the 6.5% y/y is not shown as the m/m prior');
+  assert.deepEqual(pick('US', 'Housing'), [['Housing Starts', '1.309M', 'Housing Starts', false]], 'the level, not the 9.9% change');
+  assert.deepEqual(pick('GB', 'CPI').sort(), [['CPI m/m', '0.5%', 'CPI m/m', false], ['CPI y/y', '3.6%', 'CPI y/y', false]], 'each period named; the m/m by its revised print');
+  assert.deepEqual(pick('CH', 'CPI'), [['CPI', null, 'CPI m/m', true]], 'neither previous matches and the sizes are close: no number from a guessed period');
+});
+
+test('cbDecisions: the banks\' decision instants; forwardEvents adds the ones Nasdaq does not list', () => {
+  const from = Date.parse('2026-12-12T00:00:00Z'), to = from + 10 * 864e5;
+  const d = cbDecisions({ from, to });
+  const iso = cc => d.filter(x => x.cc === cc).map(x => new Date(x.ms).toISOString());
+  assert.deepEqual(iso('JP'), ['2026-12-18T03:00:00.000Z']);
+  assert.equal(d.find(x => x.cc === 'JP').tentative, true);
+  assert.deepEqual(iso('EU'), ['2026-12-17T13:15:00.000Z']);
+  assert.deepEqual(iso('GB'), ['2026-12-17T12:00:00.000Z']);
+  const ix = impactIndex([...ff, { country: 'JP', event: 'BOJ Policy Rate', impact: 'high', ms: Date.parse('2026-10-30T03:00:00Z'), actual: '1.25%' },
+    { country: 'GB', event: 'Official Bank Rate', impact: 'high', ms: Date.parse('2026-11-05T12:00:00Z'), actual: '4.00%' }], { since: 0 });
+  const nas = [{ ms: Date.parse('2026-12-17T12:00:00Z'), country: 'United Kingdom', event: 'BoE Interest Rate Decision', released: false, raw: { consensus: '4.00%', previous: '4.00%' } },
+    { ms: Date.parse('2026-12-18T06:30:00Z'), country: 'Japan', event: 'BoJ Press Conference', released: false, raw: { consensus: '', previous: '' } }];
+  const out = forwardEvents(nas, ix, { now: from, decisions: d });
+  const boj = out.filter(e => e.country === 'JP');
+  assert.equal(boj.length, 1); assert.equal(boj[0].event, 'BOJ Policy Rate'); assert.equal(boj[0].prev, '1.25%'); assert.equal(boj[0].source, 'cb-calendar'); assert.equal(boj[0].timeTentative, true);
+  assert.equal(out.filter(e => e.country === 'GB').length, 1, 'the BoE row from Nasdaq stands; no second copy');
+});
+
+test('calendar-events fill: store rows between the CSV end and the live week, and holes of a week or more reported', () => {
+  const T = iso => Date.parse(iso);
+  const rows = [{ country: 'US', event: 'CPI m/m', impact: 'High', ms: T('2026-10-14T12:30:00Z') }, { country: 'DE', event: 'German Prelim CPI m/m', impact: 'high', ms: T('2026-10-30T13:00:00Z') },
+    { country: 'GB', event: 'Claimant Count Change', impact: 'low', ms: T('2026-10-16T06:00:00Z') }, { country: 'US', event: 'CPI m/m', impact: 'high', ms: T('2026-06-01T12:30:00Z') }];
+  const { rows: got, held } = storeCalendarRows(rows, { from: T('2026-10-01T00:00:00Z'), to: T('2026-10-31T23:59:59Z'), minRank: 3, ccys: new Set(['USD', 'EUR']) });
+  assert.deepEqual(got.map(r => [r.ccy, r.rank, r.event, r.src]), [['USD', 3, 'CPI m/m', 'surprise-store'], ['EUR', 3, 'German Prelim CPI m/m', 'surprise-store']]);
+  assert.equal(held.length, 3, 'every stored instant counts as held, whatever its rank');
+  assert.deepEqual(calendarHoles(T('2026-07-03T00:00:00Z'), T('2026-10-31T00:00:00Z'), held), [{ from: '2026-07-03', to: '2026-10-14' }, { from: '2026-10-16', to: '2026-10-30' }]);
+  assert.deepEqual(calendarHoles(T('2026-10-13T00:00:00Z'), T('2026-10-17T00:00:00Z'), held), [], 'a few quiet days are not a hole');
 });

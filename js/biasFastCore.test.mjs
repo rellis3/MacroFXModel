@@ -48,4 +48,13 @@ t('panelFromH1: the price at h:00 London is the close of the bar ending then; op
   assert.equal(p.px.X[1][HOURS.indexOf(10)], 1.5); assert.equal(p.px.X[1][HOURS.indexOf(11)], null);   // 10:00Z bar not closed
   assert.equal(p.px.X[0][HOURS.indexOf(11)], 2);
 });
+t('a stopped US 2y CFD: no call, the reason names the CFD and its last priced session; the numbers of the other markets are unchanged', () => {
+  const Q = structuredClone(P), n = Q.sessions.length; for (let j = n - 5; j < n; j++) Q.px.US02Y[j] = new Array(NH).fill(null);
+  const L = liveCalls(Q, 14, { targets: ['GOLD'] });
+  assert.equal(L.calls.GOLD.ok, false);
+  assert.match(L.calls.GOLD.why, /no US 2y bond CFD price since 07:00 \(USB02Y_USD last priced /); assert.ok(L.calls.GOLD.why.includes(Q.sessions[n - 6]));
+  const R = structuredClone(P); R.px.EURUSD[n - 1][0] = null;      // a missing FX price keeps the old reason
+  assert.equal(liveCalls(R, 14, { targets: ['GOLD'] }).calls.GOLD.why, 'missing prices since 07:00');
+  assert.deepEqual(liveCalls(P, 14, { targets: ['GOLD'] }), liveCalls(structuredClone(P), 14, { targets: ['GOLD'] }));
+});
 console.log(`\n${pass} passed`);

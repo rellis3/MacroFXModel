@@ -44,7 +44,7 @@
       <li>The worked example computes total pain by hand at four candidate strikes on a small seven-strike chain and finds the minimum away from both the call wall and the put wall — the max-pain strike is rarely one of the outlier walls themselves.</li>
       <li>The put/call open-interest ratio and OI skew are simple aggregate summaries of the same chain — cheap, useful context, and no more predictive than any other positioning snapshot on their own.</li>
       <li>A wall is a snapshot, not a fixed target: open interest opens and closes continuously, so a wall that held yesterday can be materially weaker — or already gone — by the next test.</li>
-      <li><strong>Real-world episode:</strong> in January 2021 GameStop's call chain was overrun and rebuilt higher within days, and the stock went from under $20 to an intraday $483. Whether dealer hedging of those calls (a "gamma squeeze") drove it is contested.<!-- DESK:START --> Tested here: price does <strong>not</strong> pin to max pain (<code>oi-max-pain</code>, NULL), and walls as range fences are still untested.<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> in January 2021 GameStop's call chain was overrun and rebuilt higher within days, and the stock went from under $20 to an intraday $483. Whether dealer hedging of those calls (a "gamma squeeze") drove it is contested.<!-- DESK:START --> Tested here: pinning to max pain was banked NULL (<code>oi-max-pain</code>), then reopened by a code audit (2026-10-31: it scored next-day returns, not the pin into expiry), so it is not settled; walls as range fences are still untested.<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -467,7 +467,7 @@ TotalPain      204,000  127,500  89,500   74,500   83,000   113,500  191,000
             240–260, with a commonly claimed pull from 255 down toward 250 as
             the nearest expiry approaches — a claim that tests of max pain as
             a magnet have not supported<!-- DESK:START -->, including this
-            desk's own (oi-max-pain, NULL, below)<!-- DESK:END -->. Treat it as
+            desk's own (oi-max-pain, banked NULL, reopened by a code audit, below)<!-- DESK:END -->. Treat it as
             a description of this one snapshot of open interest, not a forecast.
           </p>
         </div>
@@ -768,7 +768,7 @@ TotalPain      204,000  127,500  89,500   74,500   83,000   113,500  191,000
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Walls and max pain sketch a range, not a certainty.</strong> The worked example's 240–260 range, with the commonly claimed pull toward max pain at 250, is a read of one snapshot, not a forecast — and tests have not found that pull.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A wall is a live snapshot, not a fixed structural level.</strong> It weakens or vanishes as positions close — re-check it every session, never assume it persists.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Headline OI overstates true mechanical strength whenever non-hedging participants hold a meaningful share of it</strong> — and that share is never directly observable.</span></div>
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><!-- DESK:START --><strong>Price does not pin to max pain on this desk's data (oi-max-pain, NULL),</strong> and the wall-magnet direction was falsified at 48.8% against a 49.9% placebo. <!-- DESK:END -->Walls can also fail the other way: GameStop in January 2021 saw them overrun and rebuilt higher within days. Whether dealer hedging of them drove the squeeze is contested, not settled.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><!-- DESK:START --><strong>Pinning to max pain is not shown on this desk's data (oi-max-pain: banked NULL, reopened by a code audit 2026-10-31, not settled),</strong> and the wall-magnet direction was falsified at 48.8% against a 49.9% placebo. <!-- DESK:END -->Walls can also fail the other way: GameStop in January 2021 saw them overrun and rebuilt higher within days. Whether dealer hedging of them drove the squeeze is contested, not settled.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

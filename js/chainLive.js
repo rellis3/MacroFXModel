@@ -90,6 +90,22 @@ export function liveYieldMove({ bars, step, official, fix, D, pNow, now, tRef })
 }
 
 /**
+ * The yield reading when the bond CFD feed is dead (js/yieldLegs.js cfdStale; OANDA's bond CFDs printed nothing after 2026-12-04 21:45 UTC):
+ * no implied move, only the official closes. now = the latest official print struck by `now`, ref = the print in force at tRef. deltaBp is
+ * official minus official, and only when the two are different prints (the same print would read as a flat 0 bp that nobody measured).
+ * stale = { instrument, lastBar (ISO or null) }. Returns { now, ref, deltaBp|null, official: true, basis, cfdStale, asOf, anchorNow, anchorRef } or null.
+ */
+export function officialYieldMove({ official, fix, now, tRef, stale }) {
+  const pts = (official ?? []).filter(o => Number.isFinite(o.value)).map(o => ({ t: fix(o.date), y: o.value, date: o.date }));
+  const aNow = anchorAt(pts, now), aRef = anchorAt(pts, tRef);
+  if (!aNow) return null;
+  const stopped = stale?.lastBar ? stale.lastBar.slice(0, 10) : 'unknown date';
+  return { now: aNow.y, ref: aRef ? aRef.y : null, deltaBp: aRef && aRef.t !== aNow.t ? (aNow.y - aRef.y) * 100 : null, official: true,
+    basis: `official close (bond CFD feed stopped ${stopped})`, cfdStale: stale ?? null, asOf: new Date(aNow.t * 1000).toISOString(), officialDate: aNow.date,
+    anchorNow: aNow.t, anchorRef: aRef?.t ?? null };
+}
+
+/**
  * Assemble the live node map from priced inputs.
  *   markets: { <node>: { price, ref, asOf, closed } }   (OANDA live price and last completed daily close)
  *   yields : { us2y|us10y|us30y|bund10: { now, ref, deltaBp, asOf } }   (liveYieldMove results)
@@ -104,14 +120,17 @@ export function buildLiveNodes({ markets = {}, yields = {}, tipsLast = null }) {
     out[node] = { delta: d, last: m.price, ref: m.ref, asOf: m.asOf ?? null, basis: 'live', closed: !!m.closed };
   }
   for (const k of ['us2y', 'us10y', 'us30y']) {
-    const y = yields[k]; if (!y || !Number.isFinite(y.deltaBp)) continue;
+    const y = yields[k];
+    // a dead bond CFD: the official close, never presented as a live move (mergeLive shows it as a last print)
+    if (y?.official) { if (Number.isFinite(y.now)) out[k] = { delta: Number.isFinite(y.deltaBp) ? y.deltaBp : null, last: y.now, ref: y.ref ?? null, asOf: y.asOf ?? null, basis: y.basis, official: true, cfdStale: y.cfdStale ?? null, closed: true }; continue; }
+    if (!y || !Number.isFinite(y.deltaBp)) continue;
     out[k] = { delta: y.deltaBp, last: y.now, ref: y.ref, asOf: y.asOf ?? null, basis: 'implied', closed: !!y.closed };
   }
-  const u10 = yields.us10y;
+  const u10 = yields.us10y?.official ? null : yields.us10y;      // real yield and the Bund gap are implied moves: not from official prints
   if (u10 && Number.isFinite(u10.deltaBp)) {
     out.real = { delta: u10.deltaBp, last: tipsLast != null ? tipsLast + u10.deltaBp / 100 : null, ref: null, asOf: u10.asOf ?? null, basis: 'implied, breakevens assumed flat', closed: !!u10.closed };
   }
-  const bd = yields.bund10;
+  const bd = yields.bund10?.official ? null : yields.bund10;
   if (bd && u10 && Number.isFinite(bd.deltaBp) && Number.isFinite(u10.deltaBp)) {
     out.bundgap = { delta: bd.deltaBp - u10.deltaBp, last: bd.now - u10.now, ref: bd.ref - u10.ref, asOf: bd.asOf ?? null, basis: 'implied', closed: !!(bd.closed && u10.closed) };
   }
@@ -131,6 +150,10 @@ export function mergeLive(liveNodes, printVals) {
     if (liveNodes?.[k]) continue;
     out[k] = v ? { ...v, basis: 'last-print' } : null;
   }
-  for (const [k, v] of Object.entries(liveNodes ?? {})) out[k] = v;
+  for (const [k, v] of Object.entries(liveNodes ?? {})) {
+    // an official-close node (the bond CFD feed stopped) is not live: keep the page's own print if it has one, tagged last-print with the reason
+    if (v?.official) { const p = printVals?.[k]; out[k] = p ? { ...p, basis: 'last-print', note: v.basis } : { ...v, basis: 'last-print', note: v.basis }; continue; }
+    out[k] = v;
+  }
   return out;
 }

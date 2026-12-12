@@ -109,4 +109,22 @@ assert.deepEqual(M.instCcys('NQ'), ['USD']);
   assert.equal(M.bookCloud([tight]).ok, false, 'too few shared dates is said, not drawn');
 }
 
+// 9. the chosen path: no lean leaves the cloud symmetric; a lean tilts it to exactly that share; the line is a real past session
+{
+  const t9 = { ...fx.cases[2].today }, base = { upto: j, today: t9, k: 48, price: 1.1, sigma: 0.004 };
+  const c0 = M.chosenPath(lib, { ...base, pUp: 0.5 });
+  close(c0.theta, 0, 0, 'no lean, no tilt'); close(c0.pUpCloud, 0.5, 1e-9, 'the mirrored cloud closes up half the time');
+  assert.equal(c0.z.length, S - 48); assert.equal(c0.pts.length, S - 48); assert.ok(lib.dates.includes(c0.date), 'the line is a real past session');
+  assert.ok(c0.runners.length > 0 && c0.runners.every(r => r.pts.length === S - 48));
+  const c1 = M.chosenPath(lib, { ...base, pUp: 0.6 });
+  assert.ok(c1.theta > 0); close(c1.pUpCloud, 0.6, 1e-6, 'tilted to the lean');
+  assert.ok(Math.log(c1.closeTilted[2] / 1.1) >= Math.log(c0.closeTilted[2] / 1.1) - 1e-12, 'the tilted median does not fall');
+  const c2 = M.chosenPath(lib, { ...base, pUp: 0.6 });
+  assert.deepEqual(c2.z, c1.z, 'deterministic');
+  const lean = M.leanFromOutlook({ horizons: { h1: { view: 'SHORT', prob: 0.6 }, h5: { view: 'NEUTRAL', prob: 0.5 } } }, 1);
+  close(lean.pUp, 0.4, 1e-6, 'a 60% short is a 40% up'); assert.equal(lean.layers.length, 2);
+  close(M.leanFromOutlook({ horizons: { h20: { view: 'LONG', prob: 0.6 } } }, 1).zDay ?? M.leanFromOutlook({ horizons: { h20: { view: 'LONG', prob: 0.6 } } }, 1).z, M.normInv(0.6) / Math.sqrt(20), 1e-12, 'a 20-day view is spread over 20 days');
+  close(M.leanFromOutlook(null).pUp, 0.5, 1e-9, 'no outlook, no lean');
+}
+
 console.log(`multiverse core: ok (${fx.cases.length} parity cases with the Python reference)`);

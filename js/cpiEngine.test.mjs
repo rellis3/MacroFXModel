@@ -10,9 +10,18 @@ console.log('[toSeries / yoyPct]');
   const m = new Map([['2024-01-01', 100], ['2024-02-01', 101]]);
   ok('sorted ascending', toSeries(m)[0].date === '2024-01-01');
   const idx = [];
-  for (let i = 0; i < 13; i++) idx.push({ date: `m${i}`, value: 100 + i });
+  for (let i = 0; i < 13; i++) idx.push({ date: `${2024 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-01`, value: 100 + i });
   const yoy = yoyPct(idx);
   ok('13th point has yoy (100->112, 12% growth)', Math.abs(yoy[12].yoy - 12) < 0.01, yoy[12].yoy);
+  ok('first 12 points have no yoy', yoy.slice(0, 12).every(p => p.yoy === null));
+  // FRED leaves out a month with no print (CPIAUCSL, Oct 2025): the y/y must still compare with the same month a year earlier, not 12 rows back.
+  const gap = [];
+  for (let i = 0; i < 26; i++) if (i !== 9) gap.push({ date: `${2025 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-01`, value: 100 + i });
+  const g = yoyPct(gap), at = d => g.find(p => p.date === d)?.yoy;
+  ok('Sep 2026 vs Sep 2025 despite the missing Oct 2025', Math.abs(at('2026-09-01') - (120 / 108 - 1) * 100) < 0.01, at('2026-09-01'));
+  ok('Oct 2026 has no y/y (no Oct 2025 print)', at('2026-10-01') === null, at('2026-10-01'));
+  ok('Nov 2026 vs Nov 2025', Math.abs(at('2026-11-01') - (122 / 110 - 1) * 100) < 0.01, at('2026-11-01'));
+  ok('year boundary: Jan 2026 vs Jan 2025', Math.abs(at('2026-01-01') - 12) < 0.01, at('2026-01-01'));
 }
 
 console.log('[levelVsTargetScore — index-level series (USD-style)]');

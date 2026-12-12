@@ -7,7 +7,7 @@
  *                         tally for the real level against the same level mirrored through the start-day spot (the by-chance control).
  *   3. OI GAUGE           the calls-against-puts gauge the Options tab draws, day by day, tinted by what price did that day, with a strip of daily moves.
  * DESCRIPTION ONLY. Point in time: a day's capture exists from its saved time (the capture is saved ~06:45 London and describes the previous settlement: `asOf`); the level walk
- * counts touches only on days AFTER the start day. Prior art says walls attract nothing: Evidence Book wall-placebo NULL, oi-max-pain NULL, wall-dte-style underpowered/null.
+ * counts touches only on days AFTER the start day. Prior art says walls attract nothing: Evidence Book wall-placebo NULL, oi-max-pain NULL (reopened by a code audit, not settled), wall-dte-style underpowered/null.
  * What is NOT held: the per-expiry book (the archive keeps only the primary expiry's summary), so there is no 8d/7d/6d ladder by expiry band; the DTE shown is the primary expiry's.
  */
 import { londonDate } from './replayCore.js';

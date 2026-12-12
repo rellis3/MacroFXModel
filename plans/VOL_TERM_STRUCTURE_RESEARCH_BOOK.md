@@ -1984,7 +1984,7 @@ The blocker was the laptop minute caches (`VolRangeForecaster/data/m1`, `portfol
 - `scripts/extend_m1_cache.py` (new) appends them to both caches: originals copied once to
   `C:\Users\relli\m1_cache_backup_2026-08-20`, temp-file swap, seam check, log in `<cache>/_extended.json`. Laptop
   only: no R2, no Railway. Rerun both steps any day to bring the caches to that day.
-- `ladder.py` LOCK now defaults to the last complete London session (`LADDER_LOCK=2026-08-21` reproduces old runs).
+- `ladder.py` LOCK now defaults to the last complete London session (`LADDER_LOCK=2026-08-21` reproduces old runs). **Reverted 2026-12-12 (audit G4):** the default is the lockbox 2026-08-21 again; a run to today needs `LADDER_LOCK=today` (or a date) set on purpose, and warns.
 - `analysis/output/forecast_history` (the Forecast lines, main repo) rebuilt from the extended caches: every instrument to 2026-12-02 except DOW (its own older file; US30 is extended).
 
 ### Q1 outcome (run 2026-12-03). Tool check, then market finding (exploratory), 2018-01 → 2026-12-02

@@ -317,8 +317,8 @@ t('nothing in the brief forecasts tomorrow', () => {
   const b = endOfDayBrief({ eod: buildEod(), moved: [], ahead: [{ date: '2026-09-24', n: 2, events: [{ event: 'CPI' }] }], nowMs: NOW });
   const txt = JSON.stringify([b.headline, b.paragraphs, b.cards, b.caveat]);
   assert.doesNotMatch(txt, /\b(will (rise|fall|go)|expect .* to (rise|fall)|should (rise|fall|rally|drop)|tomorrow .* (higher|lower)|target|forecast that)\b/i);
-  assert.match(b.caveat, /came back null/);
-  assert.match(b.caveat, /range only/);
+  assert.match(b.caveat, /priced-in test was reopened by a code audit/); assert.doesNotMatch(b.caveat, /came back null|validated for range/);   // reopened / re-banked entries are not quoted as settled
+  assert.match(b.caveat, /Release days run wider/);
 });
 
 t('a day with no direction called is reported as the absence of a call, not a miss', () => {

@@ -1,0 +1,130 @@
+{
+ "US30": {
+  "mirrored": 0.73,
+  "by_feature": {
+   "log mean RV": 0.537,
+   "sd log RV": 0.671,
+   "|r| ac1": 0.409,
+   "kurtosis": 0.494,
+   "mean range/sigma": 0.52,
+   "max drawdown": 0.567
+  },
+  "drawdown_real_vs_syn": [
+   3.28,
+   3.88
+  ],
+  "unmirrored": 0.621
+ },
+ "GOLD": {
+  "mirrored": 0.705,
+  "by_feature": {
+   "log mean RV": 0.587,
+   "sd log RV": 0.675,
+   "|r| ac1": 0.543,
+   "kurtosis": 0.438,
+   "mean range/sigma": 0.526,
+   "max drawdown": 0.437
+  },
+  "drawdown_real_vs_syn": [
+   3.89,
+   3.66
+  ],
+  "unmirrored": 0.656
+ },
+ "NQ": {
+  "mirrored": 0.666,
+  "by_feature": {
+   "log mean RV": 0.487,
+   "sd log RV": 0.614,
+   "|r| ac1": 0.632,
+   "kurtosis": 0.4,
+   "mean range/sigma": 0.589,
+   "max drawdown": 0.482
+  },
+  "drawdown_real_vs_syn": [
+   3.5,
+   3.77
+  ],
+  "unmirrored": 0.635
+ },
+ "SPX500": {
+  "mirrored": 0.652,
+  "by_feature": {
+   "log mean RV": 0.436,
+   "sd log RV": 0.653,
+   "|r| ac1": 0.537,
+   "kurtosis": 0.439,
+   "mean range/sigma": 0.519,
+   "max drawdown": 0.455
+  },
+  "drawdown_real_vs_syn": [
+   3.52,
+   3.59
+  ],
+  "unmirrored": 0.65
+ },
+ "DE30": {
+  "mirrored": 0.651,
+  "by_feature": {
+   "log mean RV": 0.512,
+   "sd log RV": 0.581,
+   "|r| ac1": 0.49,
+   "kurtosis": 0.439,
+   "mean range/sigma": 0.459,
+   "max drawdown": 0.538
+  },
+  "drawdown_real_vs_syn": [
+   3.87,
+   3.85
+  ],
+  "unmirrored": 0.578
+ },
+ "EURGBP": {
+  "mirrored": 0.642,
+  "by_feature": {
+   "log mean RV": 0.517,
+   "sd log RV": 0.634,
+   "|r| ac1": 0.481,
+   "kurtosis": 0.444,
+   "mean range/sigma": 0.562,
+   "max drawdown": 0.508
+  },
+  "drawdown_real_vs_syn": [
+   4.01,
+   3.74
+  ],
+  "unmirrored": 0.581
+ },
+ "USDCAD": {
+  "mirrored": 0.623,
+  "by_feature": {
+   "log mean RV": 0.579,
+   "sd log RV": 0.621,
+   "|r| ac1": 0.517,
+   "kurtosis": 0.459,
+   "mean range/sigma": 0.534,
+   "max drawdown": 0.468
+  },
+  "drawdown_real_vs_syn": [
+   3.39,
+   3.59
+  ],
+  "unmirrored": 0.621
+ },
+ "EURUSD": {
+  "mirrored": 0.569,
+  "by_feature": {
+   "log mean RV": 0.542,
+   "sd log RV": 0.648,
+   "|r| ac1": 0.496,
+   "kurtosis": 0.574,
+   "mean range/sigma": 0.511,
+   "max drawdown": 0.474
+  },
+  "drawdown_real_vs_syn": [
+   4.21,
+   4.14
+  ],
+  "unmirrored": 0.599
+ }
+}

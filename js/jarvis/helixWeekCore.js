@@ -361,8 +361,10 @@ const rankScore = x => (x.cb ? 3 : 0) + (x.tier1 ? 2.5 : 0) + (x.big ? 1 : 0) + 
 export const topEvents = (rows, n = 3) => [...rows].sort((a, b) => rankScore(b) - rankScore(a) || a.ms - b.ms).slice(0, n);
 
 // ── the validated base rates the week-ahead may say (js/deskEvidence.js; the test checks each id exists with this verdict) ──
+// An entry the code audit (js/evidenceAudit.js) reopened or could not verify is cited as CONTEXT, never as validated: it keeps
+// `banked` (the ledger word) and `audit` (the audit status) so the test can check both, and its line says so.
 export const WEEK_EVIDENCE = {
-  'event-impact-map': { verdict: 'validated', line: 'The desk\'s event book measures the first half hour after a release against an ordinary half hour: central-bank decisions run five to nine times, US payrolls about three times, US core CPI 2.8 times, and most releases move nothing. Size, not direction.' },
+  'event-impact-map': { verdict: 'context', banked: 'validated', audit: 'unverified', line: 'The desk\'s event book (a description of past releases, not a test: banked validated, unverified by the 2026-10-31 code audit) measures the first half hour after a release against an ordinary half hour: central-bank decisions run five to nine times, US payrolls about three times, US core CPI 2.8 times, and most releases move nothing. Size, not direction.' },
   'pre-release-ranging': { verdict: 'validated', line: 'On a tier-one US release day the London morning into the print has run about 10 percent narrower than an ordinary morning, for payrolls and CPI; about half of the day\'s range comes after the number.' },
   'calendar-range-profile': { verdict: 'context', line: 'Mondays have been the quietest day of the week on every market the desk measured, about 8 percent under an average day; the first two sessions of a month have run about 12 percent wider.' },
   'forecast-miss-month-end-fx': { verdict: 'validated', line: 'Around a month end, the last two and first two London sessions, currency ranges have run about 7 percent beyond the desk\'s range forecast.' },

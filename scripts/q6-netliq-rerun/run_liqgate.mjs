@@ -46,7 +46,9 @@ const NAMES = ['LIQ_GATE_PUB_LAG_WEEKLY', 'LIQ_GATE_Z_WINDOW', 'LIQ_GATE_MIN_Z_W
   '_computeLiquidityGate', '_liqGateBarsFromH1'];
 const netLiqUrl = pathToFileURL(path.join(ROOT, 'js', 'netLiquidity.js')).href;
 const metricsUrl = pathToFileURL(path.join(ROOT, 'js', 'metricsCore.js')).href;
-const modSrc = `import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from ${JSON.stringify(netLiqUrl)};\n`
+const momUrl = pathToFileURL(path.join(ROOT, 'js', 'netLiqMomentum.js')).href;   // referenced by the gate since 2026-12-12; this run keeps the legacy line
+const modSrc = `import { netLiqMomentumZ as _netLiqMomentumZ } from ${JSON.stringify(momUrl)};\n`
+  + `import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from ${JSON.stringify(netLiqUrl)};\n`
   + `import { sharpeStdError as _sharpeStdError, minTrackRecordLength as _minTrackRecordLength } from ${JSON.stringify(metricsUrl)};\n`
   + NAMES.map(lift).join('\n\n') + `\nexport { _computeLiquidityGate, _liqGateBarsFromH1 };\n`;
 const tmp = path.join(os.tmpdir(), `liqgate_${process.pid}.mjs`);
@@ -74,7 +76,7 @@ async function readH1(stem) {
     .filter(b => b.t.substring(0, 10) >= FROM && b.t.substring(0, 10) <= END);
 }
 const INSTR = { NAS100_USD: 'nas100_usd', SPX500_USD: 'spx500', US30_USD: 'us30', US2000_USD: 'us2000', DE30_USD: 'de30', UK100_GBP: 'uk100' };
-const cfg = { netliqThreshold: 0.25, stopPct: 3.0, riskPct: 1.0, requireBoth: true };
+const cfg = { netliqThreshold: 0.25, stopPct: 3.0, riskPct: 1.0, requireBoth: true, netliqDef: 'daily-legacy' };   // the line this study ran on (2026-10-24)
 const out = { mode, ranAt: new Date().toISOString(), from: FROM, end: END, cfg, fredFetchedAt: fred._fetchedAt, results: {} };
 for (const [inst, stem] of Object.entries(INSTR)) {
   const bars = _liqGateBarsFromH1(await readH1(stem));

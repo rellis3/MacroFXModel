@@ -243,8 +243,8 @@ export function calendarHealth(ff = null, nas = null) {
  * The `keys` are a TRANSMISSION CHANNEL, not a prediction: they say which tiles
  * carry the news, never which way any of them goes. The sign genuinely depends on
  * what was already priced, and this desk's own tests are blunt about that — the
- * "priced-in" claim came back null, and surprise size validated for RANGE only, not
- * for direction. Nothing here says up or down.
+ * "priced-in" claim came back null but was reopened by a code audit (not settled), and
+ * surprise size re-ran underpowered for the session (release days are wider; never a direction). Nothing here says up or down.
  *
  * The match is on the event NAME, and names drift. An unmatched release is returned
  * with `family: null` and is still shown — a diary that quietly drops what it cannot

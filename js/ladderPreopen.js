@@ -112,6 +112,7 @@ export function preopenDayLevels(sym, track, v) {
   o.zone50_pct = P.zone_sigma[0] * v.sigma;
   o.zone75_pct = P.zone_sigma[1] * v.sigma;
   o.odds = P.odds;
+  o.oddsLabel = 'in-sample bucket rates, not the tested model';   // 2026-12-12: not the walk-forward exhaustion-v2 model
   o.asof = v.asof;
   o.preopen = true;
   return o;

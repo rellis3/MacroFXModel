@@ -370,3 +370,86 @@ export function percentileOf(qv, y, qs = null) {
   for (let i = 1; i < qv.length; i++) if (y <= qv[i]) return (q[i - 1] + (q[i] - q[i - 1]) * (y - qv[i - 1]) / ((qv[i] - qv[i - 1]) || 1)) * 100;
   return q[q.length - 1] * 100;
 }
+
+// ── the chosen path (phase 3, plans/MULTIVERSE_ENGINE.md "The chosen path"; prereg A5 / Q7) ─────────────────────────────────
+// A million paths, then one line through them. The layers above the Multiverse (the macro outlook: the 1-day bias engine and the
+// validated 5- and 20-day rules, each at its TESTED hit rate) set how likely the rest of today is to close up; the cloud is
+// tilted to that probability (exponential tilting: the least change to the weights that hits it); the line is the most typical
+// real past session in the tilted cloud (its weighted medoid: the path closest, slot by slot, to all the others).
+// With no tested lean (p = 0.5) the cloud stays symmetric and the line is simply the most typical shape of the day.
+
+/** Standard normal CDF (Abramowitz-Stegun 7.1.26 via erf) and its inverse (Acklam). */
+export function normCdf(z) { if (z === 0) return 0.5; const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
+export function normInv(p) {
+  p = Math.min(1 - 1e-9, Math.max(1e-9, p));
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) return -normInv(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/**
+ * The lean on the rest of today from the macro outlook's views for one asset (js/core/macroOutlook.js assets[X].horizons).
+ * Each horizon's view says LONG/SHORT at prob = its tested hit rate (NEUTRAL = 0.5). A view over h days is turned into the
+ * rest-of-today equivalent by assuming a steady drift: z_today = Phi^-1(P(up over h)) * sqrt(frac / h) (h = the rule's tested hold when given), frac = the share of the
+ * session left. The horizons are added in z (treated as independent; the macro outlook never blends them, this only lays them
+ * on one day). Returns { pUp, z, layers: [{ h, view, prob, pUpH, zDay, basis }] }.
+ */
+export function leanFromOutlook(asset, frac = 1) {
+  const layers = [];
+  let z = 0;
+  for (const [key, h0] of [['h1', 1], ['h5', 5], ['h20', 20]]) {
+    const v = asset?.horizons?.[key];
+    if (!v || !Number.isFinite(v.prob)) continue;
+    const h = Number.isFinite(v.hold) && v.hold > 0 ? v.hold : h0;          // a rule's tested hold, when it has one (the 5-day FX rule holds 3)
+    const view = String(v.view ?? ''), pUpH = /LONG/.test(view) ? v.prob : /SHORT/.test(view) ? 1 - v.prob : 0.5;   // LEAN views carry 0.5: untested
+    const zDay = normInv(pUpH) * Math.sqrt(Math.max(0, Math.min(1, frac)) / h);
+    z += zDay;
+    layers.push({ h, view: v.view ?? 'NEUTRAL', prob: v.prob, pUpH, zDay, basis: v.basis ?? null, evidence: v.evidence ?? null });
+  }
+  return { pUp: normCdf(z), z, layers };
+}
+
+/** theta such that sum w e^(theta c) [c > 0] / sum w e^(theta c) = pUp (ties at 0 count half). Bisection; theta = 0 when pUp = 0.5. */
+export function tiltTheta(c, w, pUp) {
+  if (!(pUp > 0 && pUp < 1) || Math.abs(pUp - 0.5) < 1e-9) return 0;
+  const sc = Math.max(1e-9, ...Array.from(c, Math.abs));
+  const share = th => { let up = 0, tot = 0; for (let i = 0; i < c.length; i++) { const x = w[i] * Math.exp(th * c[i] / sc); tot += x; up += c[i] > 0 ? x : c[i] === 0 ? x / 2 : 0; } return up / tot; };
+  let lo = -40, hi = 40;
+  for (let it = 0; it < 80; it++) { const m = (lo + hi) / 2; if (share(m) < pUp) lo = m; else hi = m; }
+  return (lo + hi) / 2 / sc;
+}
+
+/**
+ * The chosen path for a market now. Same inputs as cloud() plus pUp (the lean). Returns
+ *   { theta, pUp, pUpCloud (the tilted cloud's share closing up), z: the line in sigma units from the price now (slots k..87),
+ *     pts: the line in prices, date / mirror (which past session it is), runners: the next most typical paths (prices),
+ *     closeTilted: q05..q95 of the tilted close in prices, fineTilted (q01..q99, sigma units, when fine) }.
+ */
+export function chosenPath(lib, { upto = lib.n, today, k, price, sigma, pUp = 0.5, clock = false, nCand = 300, nRunners = 12, fine = false }) {
+  const S = lib.slots, w1 = weights(lib, upto, today, k, clock), n2 = 2 * upto, w = new Float64Array(n2);
+  w.set(w1, 0); w.set(w1, upto);
+  const f = futures(lib, upto, k), theta = tiltTheta(f.close, w, pUp), wt = new Float64Array(n2);
+  for (let i = 0; i < n2; i++) wt[i] = w[i] * Math.exp(theta * f.close[i]);
+  let up = 0, tot = 0; for (let i = 0; i < n2; i++) { tot += wt[i]; up += f.close[i] > 0 ? wt[i] : f.close[i] === 0 ? wt[i] / 2 : 0; }
+  // candidates: a systematic draw from the tilted weights (repeats = more weight)
+  const cnt = new Map(); for (const i of systematic(wt, nCand, `${lib.inst}|${today.date}|${k}|chosen`)) cnt.set(i, (cnt.get(i) ?? 0) + 1);
+  const ids = [...cnt.keys()], L = S - k, Z = ids.map(i => {
+    const j = i % upto, sg = i < upto ? 1 : -1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, z = new Float64Array(L);
+    for (let s = k; s < S; s++) z[s - k] = sg * (lib.C[o + s] - base);
+    return z;
+  });
+  const cost = ids.map((_, a) => { let tot2 = 0; for (let b = 0; b < ids.length; b++) { if (a === b) continue; let d = 0; const za = Z[a], zb = Z[b]; for (let s = 0; s < L; s++) d += (za[s] - zb[s]) ** 2; tot2 += cnt.get(ids[b]) * d; } return tot2; });
+  const ord = ids.map((_, a) => a).sort((a, b) => cost[a] - cost[b] || ids[a] - ids[b]);
+  const px = z => +(price * Math.exp(sigma * z)).toPrecision(8), pick = ord[0], i0 = ids[pick];
+  const out = {
+    theta, pUp, pUpCloud: up / tot, z: Array.from(Z[pick], v => +v.toFixed(5)), pts: Array.from(Z[pick], px),
+    date: lib.dates[i0 % upto], mirror: i0 >= upto, runners: ord.slice(1, 1 + nRunners).map(a => ({ pts: Array.from(Z[a], px), date: lib.dates[ids[a] % upto], mirror: ids[a] >= upto })),
+    closeTilted: wquantiles(f.close, wt).map(z => px(z)),
+  };
+  if (fine) out.fineTilted = wquantiles(f.close, wt, Array.from({ length: 99 }, (_, i) => (i + 1) / 100));
+  return out;
+}

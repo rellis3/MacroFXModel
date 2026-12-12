@@ -26,18 +26,20 @@ export const PANEL = [
   { id: 'cpbill',  label: 'CP less bill',    derive: ['cp', 'bill'], kind: 'bp' },
   { id: 'cp',      label: 'CP 3m',           fred: 'DCPF3M',       kind: 'bp', hidden: true },
   { id: 'bill',    label: 'Bill 3m',         fred: 'DTB3',         kind: 'bp', hidden: true },
-  { id: 'credit',  label: 'Bank credit',     fred: 'TOTBKCR',      kind: 'pct' },
-  { id: 'reserves', label: 'Reserves',       fred: 'WRESBAL',      kind: 'pct' },
+  // weekly: a weekly release, so a Friday with no new print shows no change (null), never a 0. lagDays: the H.8 prints a Wednesday's level ~9 days
+  // later (Friday of the next week), so a Friday may only use observations dated 9+ days earlier (it used the Wednesday two days before: ~7 days of lookahead)
+  { id: 'credit',  label: 'Bank credit',     fred: 'TOTBKCR',      kind: 'pct', weekly: true, lagDays: 9 },
+  { id: 'reserves', label: 'Reserves',       fred: 'WRESBAL',      kind: 'pct', weekly: true },
   { id: 'rrp',     label: 'RRP',             fred: 'RRPONTSYD',    kind: 'bn' },
   { id: 'netliq',  label: 'Net liquidity',   derive3: ['walcl', 'tga', 'rrp'], kind: 'bn' },
-  { id: 'walcl',   label: 'Fed balance sheet', fred: 'WALCL',      kind: 'bn', hidden: true, scale: 1 / 1000 },
-  { id: 'tga',     label: 'Treasury account', fred: 'WTREGEN',     kind: 'bn', hidden: true, scale: 1 / 1000 },
+  { id: 'walcl',   label: 'Fed balance sheet', fred: 'WALCL',      kind: 'bn', hidden: true, scale: 1 / 1000, weekly: true },
+  { id: 'tga',     label: 'Treasury account', fred: 'WTREGEN',     kind: 'bn', hidden: true, scale: 1 / 1000, weekly: true },
   // plumbing: overnight money against the Fed's floor (IORB; IOER before 2021-07-29), and the backstops
   { id: 'plumb',   label: 'SOFR − floor',    derive: ['sofr', 'floor'], kind: 'bp' },
   { id: 'sofr99',  label: 'SOFR 99th − floor', derive: ['sofr99raw', 'floor'], kind: 'bp' },
   { id: 'effrfloor', label: 'EFFR − floor',  derive: ['effr', 'floor'], kind: 'bp' },
   { id: 'srf',     label: 'Repo backstop',   fred: 'RPONTSYD',     kind: 'bn' },
-  { id: 'dw',      label: 'Discount window', fred: 'WLCFLPCL',     kind: 'bn', scale: 1 / 1000 },
+  { id: 'dw',      label: 'Discount window', fred: 'WLCFLPCL',     kind: 'bn', scale: 1 / 1000, weekly: true },
   { id: 'sofr',    label: 'SOFR',            fred: 'SOFR',         kind: 'bp', hidden: true },
   { id: 'sofr99raw', label: 'SOFR 99th',     nyfed: 'sofr99',      kind: 'bp', hidden: true },
   { id: 'effr',    label: 'EFFR',            fred: 'EFFR',         kind: 'bp', hidden: true },
@@ -62,12 +64,22 @@ export function fridays(fromMs, toMs) {
   for (let t = d.getTime(); t >= fromMs; t -= 7 * DAY) out.push(new Date(t).toISOString().slice(0, 10));
   return out.reverse();
 }
-export function weekly(obs, fris) {
+export function weekly(obs, fris, opts) { return weeklyObs(obs, fris, opts).values; }
+/** weekly() plus the observation date behind each Friday's value. lagDays: only observations dated lagDays or more before the Friday (publication lag);
+ *  staleness (> 10 days) is measured from that cut-off. */
+export function weeklyObs(obs, fris, { lagDays = 0 } = {}) {
   const rows = (obs ?? []).filter(o => o && Number.isFinite(o.value)).sort((a, b) => a.date < b.date ? -1 : 1);
-  const out = []; let i = 0, last = null;
-  for (const f of fris) { while (i < rows.length && rows[i].date <= f) { last = rows[i]; i++; } out.push(last && (Date.parse(f) - Date.parse(last.date)) <= 10 * DAY ? last.value : null); }
-  return out;
+  const values = [], dates = []; let i = 0, last = null;
+  for (const f of fris) {
+    const cut = lagDays ? new Date(Date.parse(f) - lagDays * DAY).toISOString().slice(0, 10) : f;
+    while (i < rows.length && rows[i].date <= cut) { last = rows[i]; i++; }
+    const ok = last && (Date.parse(cut) - Date.parse(last.date)) <= 10 * DAY;
+    values.push(ok ? last.value : null); dates.push(ok ? last.date : null);
+  }
+  return { values, dates };
 }
+/** Weekly changes with a week that carries the previous week's observation (no new print) set to null, not 0. */
+export function freshChanges(ch, dates) { return ch.map((c, i) => (i > 0 && dates?.[i] != null && dates[i] === dates[i - 1] ? null : c)); }
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const sd = a => { const m = mean(a); return a.length > 2 ? Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)) : null; };
 export const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };

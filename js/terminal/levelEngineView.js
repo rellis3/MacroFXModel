@@ -6,18 +6,21 @@
 import { levelCard, ladderLevels, COMPONENTS, HORIZONS, HORIZON_LABEL } from './levelEngineCore.js';
 import { harSigmaDailyPct } from './reachCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
+import { auditStatus } from '../evidenceAudit.js';
 import { esc } from './boardViz.js';
 
 const EV = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
-const WORD = { validated: 'validated', null: 'null', underpowered: 'underpowered', context: 'context', notbanked: 'not banked' };
+const WORD = { validated: 'validated', null: 'null', underpowered: 'underpowered', context: 'context', notbanked: 'not banked', unverified: 'unverified', reopened: 'reopened' };
 const pc = p => (p == null || !Number.isFinite(p) ? 'n/a' : p >= 0.995 ? '&gt;99%' : p < 0.005 ? '&lt;1%' : `${Math.round(p * 100)}%`);
 const px = (v, sym) => (!Number.isFinite(v) ? 'n/a' : v >= 1000 ? v.toFixed(1) : v >= 100 ? v.toFixed(2) : v >= 10 ? v.toFixed(3) : /JPY/.test(sym) ? v.toFixed(3) : v.toFixed(5));
 const utc = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'n/a');
 
-/** The verdict chip for one component: the verdict as the Evidence Book holds it now (falls back to the component's own), then the Evidence id. */
+/** The verdict chip for one component: the verdict as the Evidence Book holds it now (falls back to the component's own), then the Evidence id.
+ *  A verdict the code audit reopened or could not verify (js/evidenceAudit.js) shows that status instead: it may not be cited as settled. */
 export function chip(key) {
   const c = COMPONENTS[key]; if (!c) return '';
-  const e = c.ev ? EV.get(c.ev) : null, v = c.shown ?? e?.verdict ?? c.verdict;
+  const e = c.ev ? EV.get(c.ev) : null, au = c.ev ? auditStatus(c.ev) : null;
+  const v = c.shown ?? (au === 'reopened' || au === 'unverified' ? au : e?.verdict ?? c.verdict);
   const ids = [c.ev, c.ev2].filter(Boolean);
   return `<span class="in-vd ${esc(v)}">${esc(WORD[v] ?? v)}</span><span class="le-id">${ids.length ? ids.map(esc).join(' / ') : esc(c.doc ?? '')}</span>`;
 }

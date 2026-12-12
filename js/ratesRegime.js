@@ -124,6 +124,23 @@ export function attributionLine(a, label = 'Today') {
   return `${base} Little of the move is rates.`;
 }
 
+/**
+ * The /api/rates-regime body from the stored row. asOf at the top level is the DATA's time (the last bar), so the desk pack ages the
+ * data, not the tick (until 2026-12-12 it only saw updatedAt, which every tick refreshes, so a week of dead US 2y CFD bars read as fresh).
+ * Stale (the read's own flag, or bars over 3 days old): the attribution lines are labelled with the bars' date, never "Today", and a
+ * warning says how old the data is.
+ */
+export function regimePayload(p, last = {}, now = Date.now()) {
+  const s = p?.state ?? null, asOfMs = s?.asOf ? Date.parse(s.asOf) : NaN;
+  const ageH = Number.isFinite(asOfMs) ? Math.round((now - asOfMs) / 3600e3 * 10) / 10 : null;
+  const stale = !!s?.ok && (!!s.stale || (ageH != null && ageH > 72));
+  const day = s?.asOf ? String(s.asOf).slice(0, 10) : '', hm = s?.asOf ? String(s.asOf).slice(11, 16) : '';
+  return { ok: !!s?.ok, asOf: s?.asOf ?? null, dataAgeH: ageH, stale, ...(stale ? { warning: `the US 2y CFD / NAS100 bars end ${day} ${hm} UTC (${ageH}h ago): the regime and the lines below are that old` } : {}),
+    state: s, daily: p?.daily ?? [], updatedAt: p?.updatedAt ?? null, lastAlert: p?.lastAlert ?? null,
+    lines: s?.ok ? { today: attributionLine(s.today, stale ? `Session of ${day} (last data)` : 'Today'), lastHour: attributionLine(s.lastHour, stale ? `Last hour of data (to ${day} ${hm} UTC)` : 'Last hour') } : null,
+    lastTick: last.at ? new Date(last.at).toISOString() : null, error: last.error ?? null };
+}
+
 /** Telegram text for a transition; null when nothing worth sending. */
 export function alertText(prev, cur) {
   if (!cur?.ok) return null;

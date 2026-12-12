@@ -42,7 +42,7 @@
       <li>The textbook chain for a hot inflation print: <strong>front-end yields up → dollar up → USD/JPY up; real yields up → gold down and equity multiples down; credit spreads wider; volatility up.</strong> Each link is a mechanism someone is <em>forced</em> to act on, not a mood.</li>
       <li>Which leg moves most tells you which story it is: the 2-year rising more than the 10-year is the signature of a short-run inflation/policy shock rather than a long-run supply or credibility story.</li>
       <li>Chains can break. In the UK gilt crisis of autumn 2022, yields soared and the currency <em>fell</em> — a credibility shock running the textbook FX link backwards, then amplified by forced selling until the Bank of England stepped in.</li>
-      <!-- DESK:START --><li><strong>The desk's verdict:</strong> the chain is real as a description of <em>mechanism</em>, and it mostly happens in the <em>same bar</em>. The timing and tradeability claims built on it — "rates turn first, then equities", "a 2-year shock means a wild FX week", "fear buys gold" — were tested here and came back null.</li><!-- DESK:END -->
+      <!-- DESK:START --><li><strong>The desk's verdict:</strong> the chain is real as a description of <em>mechanism</em>, and it mostly happens in the <em>same bar</em>. The timing and tradeability claims built on it — "rates turn first, then equities", "a 2-year shock means a wild FX week" — were tested here and came back null; "fear buys gold" is underpowered after a 2026-11-28 re-run: no fear bid shown, none ruled out.</li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -552,9 +552,9 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="fear-gold" data-evidence-date="2026-09-21">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>"Fear buys gold" (<code>fear-gold</code>, 2026-09-21).</strong> 58 VIX spikes 2010–2026. Gold five sessions on: +0.42% vs +0.35% ordinary, excess +0.07% [−0.42, +0.30]. Twenty sessions on: +0.01% vs +1.20%, excess −1.19% [−2.30, −0.48]. No fear bid on average, and a month later gold had <em>lagged</em>. If gold is up in a fear week, look for the rates or dollar leg instead.</span>
+  <div class="tl-verdict underpowered" data-evidence="fear-gold" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>"Fear buys gold" (<code>fear-gold</code>, re-run 2026-11-28).</strong> 63 VIX spikes 2010 to 2026-08. Gold five sessions on: +0.39% vs +0.20% ordinary, excess +0.19% [−0.46, +0.87]; higher at five sessions 49% [37–61]. Twenty sessions on: +0.70% vs +0.78%, excess −0.08% [−1.48, +1.26]. No fear bid shown either way, and the test is too small to rule a modest one in or out. The earlier "a month later gold had lagged" finding came from mis-dated bars and is withdrawn. If gold is up in a fear week, look for the rates or dollar leg instead.</span>
   </div>
   <!-- DESK:END -->
 
@@ -662,7 +662,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Broken links are the signal.</strong> Yields up with the currency down (UK 2022) told you it was a credibility shock on day one.</span></div>
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Tested null: "rates turn first, then equities".</strong> 2,010 events, Nasdaq −0.005% vs control; 54.1% hit rate against a 54.1% base rate. They move in the same bar.</span></div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Tested null: "a 2-year shock means a volatile FX week".</strong> After hawkish 2-year shocks EUR/USD and GBP/USD ran calmer (−0.34 and −0.28 ATR).</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Tested null: "fear buys gold".</strong> Excess +0.07% at five sessions, −1.19% at twenty. Look for the rates or dollar leg instead.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Too small to tell: "fear buys gold".</strong> Excess +0.19% [−0.46, +0.87] at five sessions, −0.08% [−1.48, +1.26] at twenty: no fear bid shown, none ruled out. Look for the rates or dollar leg instead.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Leverage turns a chain into a loop.</strong> Forced sellers (LDI in 2022, carry traders in 2024) are what made those episodes violent — the subject of the next lesson.</span></div>
   </div>
 
@@ -766,10 +766,10 @@
       ],
       steps: [
         { from: 'shock', to: 'y2', dir: 'up', tag: 'mech', head: 'Rates traders price fewer cuts.', text: 'The 2-year is mostly a forecast of the policy rate over two years, so it reprices first and most. If it rises more than the 10-year, the curve is telling you this is a short-run policy story.' },
-        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'Higher US rates pull money into dollars.', text: 'Mechanism holds in the same bar. Tested here as a forecast: "Forward coupling null; the relationship is real only in the same bar" (yields-to-fx-direction). Never write that a yield move implies where a pair goes next.' },
-        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY, the most rate-sensitive major, pops.', text: 'front-end-shock: null on EUR/USD, USD/JPY and GBP/USD (~211 shocks each). After 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). The hawkish domino did not mean a volatile FX week.' },
+        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'Higher US rates pull money into dollars.', text: 'Mechanism holds in the same bar. Tested here as a forecast: "Forward coupling null; the relationship is real only in the same bar" (yields-to-fx-direction, reopened by a code audit 2026-10-31 for its lag and date handling; a 2026-11-28 re-run agreed but the audit has not cleared it, so not settled). Never write that a yield move implies where a pair goes next.' },
+        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY, the most rate-sensitive major, pops.', text: 'front-end-shock (banked null; reopened by a code audit 2026-10-31, not settled): null as run on EUR/USD, USD/JPY and GBP/USD (~211 shocks each). After 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). The hawkish domino did not mean a volatile FX week.' },
         { from: 'y2', to: 'real', dir: 'up', bend: 0, tag: 'mech', head: 'The rise spreads along the curve into real yields.', text: 'Nominal = real + breakeven. Whatever the breakeven does not absorb shows up as a higher real yield: money genuinely got more expensive.' },
-        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'Gold pays nothing, so a higher real yield raises its carrying cost. But which-gold (context): rates drove gold in only 19% of rolling windows, the dollar 18%, both 16%, neither 45%. And fear-gold tested null: no fear bid on average.' },
+        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'Gold pays nothing, so a higher real yield raises its carrying cost. But which-gold (context): rates drove gold in only 19% of rolling windows, the dollar 18%, both 16%, neither 45%. And fear-gold, re-run 2026-11-28, is underpowered: no fear bid shown, none ruled out.' },
         { from: 'real', to: 'eq', dir: 'down', tag: 'nul', head: 'Future profits are discounted harder.', text: 'P/E = 1/(k − g): raise k, the multiple falls, most for long-duration growth stocks. rates-pivot-lead tested null: rates and equities move in the SAME bar, not in sequence — a 54.1% hit rate against a 54.1% base rate.' },
         { from: 'eq', to: 'credit', dir: 'wider', tag: 'ctx', head: 'Lenders demand more for the same risk.', text: 'Tighter money raises refinancing risk for weaker borrowers; spreads widen. The equity–credit ordering holds here as a description, not as a validated forward signal.' },
         { from: 'eq', to: 'vol', dir: 'up', tag: 'ctx', head: 'Stocks and bonds fall together; protection gets dearer.', text: 'With bonds no longer cushioning equities, portfolios lose on both legs and implied vol rises. stock-bond-flip (context): 71 such episodes since 2008, median 5 sessions, p75 17. Too few clean flips to test what follows.' }
@@ -786,10 +786,10 @@
         { id: 'eq', label: 'Equity multiples', x: 430, y: 220 }
       ],
       steps: [
-        { from: 'shock', to: 'be', dir: 'up', tag: 'nul', head: 'Petrol is in the CPI basket; inflation expectations rise.', text: 'oil-to-breakevens tested null on the LAG: oil and breakevens move in the same window or not at all. A quiet breakeven beside a big oil move is the bond market disagreeing, not "not yet".' },
+        { from: 'shock', to: 'be', dir: 'up', tag: 'nul', head: 'Petrol is in the CPI basket; inflation expectations rise.', text: 'oil-to-breakevens found no lag (oil and breakevens moved in the same window or not at all), but a code audit reopened it on 2026-10-31: it tested all oil moves, not the quiet-breakeven cases the "not yet" claim is about, so the lag question is not settled.' },
         { from: 'be', to: 'y2', dir: 'up', tag: 'unt', head: 'Easing bets collapse.', text: 'If the oil move is believed, cuts get priced out and the front end rises. Priced Fed easing (fed funds futures) is not on this desk, so this link is untested here.' },
         { from: 'y2', to: 'curve', dir: 'mixed', tag: 'mech', head: 'Read which end moved more.', text: '2-year up more than 10-year: the market reads oil as a short-run inflation shock. If the 2-year stops rising while oil keeps rising, it is looking through the oil move — shift focus elsewhere.' },
-        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'The dollar firms on the rate gap.', text: 'Same-bar mechanism; as a forecast of the next move, tested null (yields-to-fx-direction).' },
+        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'The dollar firms on the rate gap.', text: 'Same-bar mechanism; as a forecast of the next move, not shown: a re-run found forward coupling below chance, but the test (yields-to-fx-direction) stays reopened by a code audit, so it is not settled.' },
         { from: 'be', to: 'gold', dir: 'mixed', tag: 'ctx', head: 'Gold gets two opposite pushes.', text: 'Breakevens up is gold’s friend; real yields and the dollar up are its enemies. Which wins varies — in 45% of rolling windows neither rates nor the dollar explained gold (which-gold, context).' },
         { from: 'y2', to: 'eq', dir: 'down', tag: 'nul', head: 'Multiples compress.', text: 'Price falls while earnings estimates may even rise: the multiple compresses from the numerator. rates-pivot-lead: the equity move arrives in the same bar as the rates move, not after it.' }
       ]

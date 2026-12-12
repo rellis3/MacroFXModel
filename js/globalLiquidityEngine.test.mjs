@@ -72,5 +72,14 @@ console.log('[GlobalLiquidity/backtestCore — computeRegressionTest]');
   ok('marked as not-real when fredSource says synthetic', reg.real === false);
 }
 
+console.log('[globalLiquidityEngine — per-currency: measured vs implied]');
+{
+  const r = E.run(E.synthetic(400, 7));
+  const pc = r.gli.perCcy, imp = r.gli.perCcyImplied ?? [];
+  ok('perCcyImplied lists the beta-implied currencies', ['GBP', 'CHF', 'AUD', 'NZD', 'CAD', 'XAU'].every(c => imp.includes(c)), imp.join(','));
+  ok('measured blocks are not marked implied', ['USD', 'EUR', 'JPY'].every(c => c in pc && !imp.includes(c)));
+  ok('every implied currency has a value', imp.every(c => c in pc));
+}
+
 console.log(failures === 0 ? '\nALL PASSED ✓' : `\n${failures} CHECK(S) FAILED ✗`);
 process.exit(failures === 0 ? 0 : 1);

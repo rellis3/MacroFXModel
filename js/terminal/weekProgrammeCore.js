@@ -7,7 +7,7 @@
 // Input: the server blocks (GET /api/helix/week, /api/helix/week-ahead; js/jarvis/helixWeekCore.js). No live intraday feed is read and no line says "today" or "this morning".
 // Returns the planner's shape ({ programme, date, lead, segments, items, ticker, totalSec }) so the broadcast director plays it unchanged. Panels are HTML drawn by the overlay.
 // DESCRIPTION ONLY: sizes, prints, pricing and validated base rates. Never a direction, a forecast or a trade.
-import { spokenName, marketName } from './jarvisNames.js';
+import { spokenName, marketName, plainMarket, capStarts } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { voice, moversSay, perfectToPast } from './speech/phrasing.js';
 
@@ -530,6 +530,53 @@ export const WEEK_PLAN = {
     ['wavol', 'The Vol Regime'], ['warange', 'A Typical Week'], ['waevid', 'What Usually Happens']],
 };
 const BUMPER_SAY = { wkchain: 'The week, looking back.', walast: 'The week ahead.' };
+// THE VOICE GUIDES THE EYE (owner 2026-12-12, after Grok's review of the Week in Review: the picture carried the meaning and the voice never said what to look at). One line
+// before a scene, saying what is on screen and how to read it. Video only: the Letter, which reads these scene texts too, passes { look: false }.
+const LOOK = {
+  wkcandles: "On screen, each candle is one market's whole week, from Monday's open to Friday's close, sized against its usual week.",
+  wkheat: 'Read the strip across: one row per market, one column per day. The deeper the colour, the bigger that day was against its usual; green up, red down.',
+  wkreleases: 'Along the timeline, each pin is a release, placed at the minute it came out.',
+  wkcb: "On the board, the week's central-bank news on the left, and each bank's next decision with what the futures price for it.",
+  wkrates: 'On the left, where yields, credit and the VIX started and finished the week.',
+  wkcot: "Each bar is how far speculators' net position in a currency changed since the report before.",
+  wacal: 'On the timeline, each pylon is a release; the taller it stands, the bigger its usual impact.',
+  wacb: "On screen, this week's central-bank meetings and speakers, and what the futures price for each bank's next decision.",
+  wacot: "Each bar is how far speculators' net position in a currency changed since the report before.",
+  wavol: 'The gauge runs from calm on the left to stressed on the right.',
+  warange: 'Each bar is how far that market travels in a typical week, from high to low.',
+};
+// THE WEEKLY EDITOR'S WORDS, SPOKEN (owner 2026-12-12; Grok: "dry, no so-what, no hook"). blk.editor = the stored Weekly Editor fields (js/jarvis/helixWeeklyEditorCore.js
+// applyWeekly, already through the Letter's guards: every number from the data, no trade words, no hype verbs, nothing said to have caused a move), attached by the recorder
+// (js/terminal/jarvisModBroadcast.js). They give the programme its hook (the headline before the greeting), THE STORY after the lead, the people in Positioning and THE PUZZLE
+// before the scorecard. Without them the programme is the template, unchanged.
+const plainSafe = k => { try { return plainMarket(k); } catch (e) { return ''; } };
+export function spokenEditor(t, moves = []) {
+  let s = String(t ?? '').replace(/\s+/g, ' ').trim();
+  if (/…$/.test(s)) { const k = Math.max(s.lastIndexOf('. '), s.lastIndexOf('? '), s.lastIndexOf('! ')); s = k > 0 ? s.slice(0, k + 1) : ''; }      // a clipped field: end on its last whole sentence
+  for (const m of moves) { const p = plainSafe(m.key); if (p && p.includes(' / ')) s = s.split(p).join(name(m.key)); }      // "Euro / US dollar" in print, "the euro against the dollar" aloud
+  s = s.replace(/(\d)\s*bps?\b/g, '$1 basis points').replace(/(\d)\s*×/g, '$1 times').replace(/\bvs\.?\s/g, 'against ');
+  return capStarts(clean(s));
+}
+// THE WEEK AHEAD (Sunday) carries LAST week's Editor words forward: the week in a line and the question it left, in Last Week, and the Editor's own "next" (the calendar and
+// what is priced, never a forecast) as the hook before the greeting. A hook sentence with any forecast or trade wording is dropped (the template opening alone).
+const AHEAD_NEVER = /\b(buy|buying|sell|selling|should|recommend\w*|bullish|bearish|target|we expect)\b|\bwill (rise|fall|go|move|climb|drop)\b/i;
+function aheadSegs(ed, blk) {
+  if (!ed?.headline) return null;
+  const say = t => spokenEditor(t, []), first = t => (String(t ?? '').match(/^[^.?!]+[.?!]/) ?? [''])[0].trim();
+  const hook = first(say(String(ed.next ?? '').replace(/\bnext week\b/gi, m => (m[0] === 'N' ? 'This week' : 'this week'))));
+  return { hook: hook && !AHEAD_NEVER.test(hook) && hook.split(/\s+/).length <= 30 ? hook : '', last: `Last week, in a line: ${say(`${ed.headline}.`)}${ed.puzzle?.title ? ` The question it left: ${say(`${ed.puzzle.title.replace(/[.]$/, '')}.`)}` : ''}` };
+}
+function editorSegs(ed, blk) {
+  if (!ed?.headline) return null;
+  const say = t => spokenEditor(t, blk.moves ?? []), box = (h, t) => `<section class="bp-box"><h3>${esc(h)}</h3><p class="wk-line">${esc(t)}</p></section>`;
+  const story = say(ed.story?.text), puzzle = say(ed.puzzle?.text), people = say(ed.people);
+  return {
+    hook: say(`${ed.headline}.`),
+    story: story ? { id: 'wkstory', name: 'The Story', scene: SC('wkstory', ed.story.title || 'The story of the week', story, panel('wkstory', blk.label, 'The story of the week', box(ed.story.title || ed.headline, ed.dek || ed.headline))), more: [] } : null,
+    puzzle: puzzle ? { id: 'wkpuzzle', name: 'The Puzzle', scene: SC('wkpuzzle', ed.puzzle.title || 'The puzzle of the week', `The puzzle of the week. ${puzzle}`, panel('wkpuzzle', blk.label, 'The puzzle of the week', box(ed.puzzle.title || 'What did not fit', ed.puzzle.title ? ed.headline : ''))), more: [] } : null,
+    people: people ? SC('wkcot', 'The people in it', people, null) : null,
+  };
+}
 
 /** The lead: the week's top three. Weekly: the biggest movers the owner trades against their usual week, then the release with the biggest half-hour move. Week ahead: the top events. */
 export function weekLead(prog, blk) {
@@ -552,21 +599,29 @@ export function weekLead(prog, blk) {
  * The whole week programme. prog 'weekly' | 'weekahead'; blk = the server block (null = not in yet: a short programme that says so). opts = { have: view id test, now (Date), mode, short }.
  * Same return shape as planBroadcast.
  */
-export function planWeek(prog, blk, { have = () => true, hour = 12, short = false, date = null } = {}) {
+export function planWeek(prog, blk, { have = () => true, hour = 12, short = false, date = null, look = true } = {}) {
   const id = WEEK_IDENTITY[prog] ?? WEEK_IDENTITY.weekly, ok = !!blk?.ok, h = hour;
   const g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const span = ok ? (prog === 'weekahead' ? `the week ahead: ${spokenDate(blk.from)} to ${spokenDate(blk.to)}` : `the week in review: the week to ${spokenDate(blk.to)}`) : prog === 'weekahead' ? 'the week ahead' : 'the week in review';
   const lead = ok ? weekLead(prog, blk) : [], items = [];
-  const segs = ok ? WEEK_PLAN[prog].map(([sid, nm]) => { let sc = null; try { sc = WEEK_SCENES[sid](blk, have); } catch (e) { sc = null; } const all = (Array.isArray(sc) ? sc : [sc]).filter(x => x?.text); return all.length ? { id: sid, name: nm, scene: all[0], more: all.slice(1) } : null; }).filter(Boolean) : [];
+  const ed = ok && prog === 'weekly' ? editorSegs(blk.editor, blk) : ok && prog === 'weekahead' ? aheadSegs(blk.editor, blk) : null;
+  let segs = ok ? WEEK_PLAN[prog].map(([sid, nm]) => { let sc = null; try { sc = WEEK_SCENES[sid](blk, have); } catch (e) { sc = null; } const all = (Array.isArray(sc) ? sc : [sc]).filter(x => x?.text); return all.length ? { id: sid, name: nm, scene: all[0], more: all.slice(1) } : null; }).filter(Boolean) : [];
+  if (look) segs = segs.map(s => (LOOK[s.id] ? { ...s, scene: { ...s.scene, text: `${LOOK[s.id]} ${s.scene.text}` } } : s));
+  if (ed?.last) segs = segs.map(s => (s.id === 'walast' ? { ...s, scene: { ...s.scene, text: `${s.scene.text} ${ed.last}` } } : s));
+  if (ed) {
+    if (ed.people) segs = segs.map(s => (s.id === 'wkcot' ? { ...s, more: [...s.more, { ...ed.people, view: s.scene.view, cam: s.scene.cam, panel: s.scene.panel }] } : s));
+    if (ed.puzzle) { const k = segs.findIndex(s => s.id === 'wkscore' || s.id === 'wknext'); segs.splice(k < 0 ? segs.length : k, 0, ed.puzzle); }
+    if (ed.story) segs.unshift(ed.story);
+  }
   const used = short ? segs.slice(0, 5) : segs, total = used.length + 1;
-  items.push({ kind: 'open', title: `THE ${id.card.join(' ')}`, view: 'globe', cam: { region: 'world' }, hold: 4.2, text: `${g}. This is Helix, with ${span}.${ok ? '' : ' The week\'s data is not in yet, so this one is short.'}` });
+  items.push({ kind: 'open', title: `THE ${id.card.join(' ')}`, view: 'globe', cam: { region: 'world' }, hold: 4.2, text: `${ed?.hook ? `${ed.hook} ` : ''}${g}. This is Helix, with ${span}.${ok ? '' : ' The week\'s data is not in yet, so this one is short.'}` });
   const ords = lead.length === 1 ? [''] : lead.length === 2 ? ['First, ', 'And second, '] : ['First, ', 'Second, ', 'And third, '];
   const opener = prog === 'weekahead' ? `${cap1(numWord(lead.length))} things on next week's calendar lead.` : `Here is what mattered over the week.`;
   lead.forEach((x, i) => items.push({ kind: 'lead', idx: i, n: lead.length, lead: x, title: 'The Lead', view: 'globe', cam: x.key ? { focus: x.key } : { region: 'world' }, hold: 0.6, text: `${i === 0 ? `${opener} ` : ''}${ords[i]}${ords[i] && /^The /.test(x.say) ? `t${x.say.slice(1)}` : x.say}` }));
   used.forEach((s, i) => {
     const seg = { id: s.id, name: s.name, num: i + 1, total };
     items.push({ kind: 'bumper', seg, title: s.name, view: s.scene.view, cam: null, hold: short ? 1.2 : 1.9, text: '' });
-    const text = (i === 0 && BUMPER_SAY[s.id] ? `${BUMPER_SAY[s.id]} ` : '') + s.scene.text;
+    const text = (i === (ed?.story ? 1 : 0) && BUMPER_SAY[s.id] ? `${BUMPER_SAY[s.id]} ` : '') + s.scene.text;
     items.push({ kind: 'scene', seg, scene: s.scene, title: s.scene.title, view: s.scene.view, cam: s.scene.cam, hold: 0.65, text, figure: s.scene.figure });
     for (const m of s.more ?? []) items.push({ kind: 'scene', seg, scene: m, title: m.title, view: m.view, cam: m.cam, hold: 0.65, text: m.text, figure: m.figure });
   });

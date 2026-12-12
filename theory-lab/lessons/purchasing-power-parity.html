@@ -45,7 +45,7 @@
     <li>The <strong>real exchange rate</strong> (\(S \times P_{\text{foreign}}/P_{\text{domestic}}\)) is the practical "cheap or expensive" gauge: if PPP held exactly it would be constant, but in practice it wanders for years above or below its own average.</li>
     <li>PPP deviations are real but close so slowly — Rogoff's "PPP puzzle" finds half-lives of roughly three to five years — that it is a hopeless short-run timing signal; a "20% undervalued" reading can widen for years before it narrows.</li>
     <!-- DESK:START --><li>This repo has no PPP-based signal or CPI/price-level data pipeline today — it's a stated gap, not a built brick.</li><!-- DESK:END -->
-    <li><strong>Real-world episode:</strong> in 2022–24 the yen was deeply cheap on PPP, with Japanese inflation below US inflation, and it kept falling: USD/JPY passed 160 in 2024 as the Fed–BoJ rate gap overpowered the price gap.<!-- DESK:START --> The desk's nearest test of "far from fair value reverts" is <code>residual-reversion-fx</code>, NULL.<!-- DESK:END --></li>
+    <li><strong>Real-world episode:</strong> in 2022–24 the yen was deeply cheap on PPP, with Japanese inflation below US inflation, and it kept falling: USD/JPY passed 160 in 2024 as the Fed–BoJ rate gap overpowered the price gap.<!-- DESK:START --> The desk's nearest test of "far from fair value reverts" is <code>residual-reversion-fx</code>, banked NULL (unverified: a code audit did not trace its scoring).<!-- DESK:END --></li>
   </ul>
 </div>
 
@@ -626,7 +626,7 @@
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A PPP deviation can widen before it narrows.</strong> There's no mechanism that stops an undervalued currency from becoming more undervalued next month or next year.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>PPP's usefulness is horizon-conditional.</strong> Nearly useless for a trading-horizon decision; a genuinely relevant input for a multi-year strategic hedge or allocation decision.</span></div>
     <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>This repo has no PPP module today.</strong> No CPI data pipeline, no real-exchange-rate computation — a stated gap, not a built brick.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Cheap" kept getting cheaper<!-- DESK:START -->, and fair-value reversion is null on this desk's data<!-- DESK:END -->.</strong> The yen sank to a multi-decade real low in 2022–24 while relative PPP pointed the other way.<!-- DESK:START --> residual-reversion-fx (NULL): only 1/6 instruments cleared both bars, mean hit rate 0.485. PPP itself is untested here.<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Cheap" kept getting cheaper<!-- DESK:START -->, and fair-value reversion found nothing on this desk's data<!-- DESK:END -->.</strong> The yen sank to a multi-decade real low in 2022–24 while relative PPP pointed the other way.<!-- DESK:START --> residual-reversion-fx (banked NULL, unverified by a code audit): only 1/6 instruments cleared both bars, mean hit rate 0.485. PPP itself is untested here.<!-- DESK:END --></span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 05</span></div>

@@ -1,6 +1,6 @@
 // Synthetic, no-network unit tests for the Surface Lab maths.
 //   node js/surfaceLabCore.test.mjs
-import { eigenSym, absorption, persistence, volTime, windowShare, curveRegime, rates, regimeOutcomes, TENORS } from './surfaceLabCore.js';
+import { eigenSym, absorption, staleMembers, persistence, volTime, windowShare, curveRegime, rates, regimeOutcomes, TENORS } from './surfaceLabCore.js';
 
 let failures = 0;
 const ok = (name, cond, extra = '') => { console.log(`  ${cond ? '✓' : '✗ FAIL'} ${name}${extra ? '  ' + extra : ''}`); if (!cond) failures++; };
@@ -54,6 +54,15 @@ ok('front-led fall reads bull steepener', R.regime[100] === 'bull steepener', R.
 const asset = new Map(R.weeks.map((w, i) => [w, 100 + i]));
 const O = regimeOutcomes(R, { X: asset });
 ok('outcomes counted for a rising asset', O.byAsset.X['bull steepener']?.newer?.upRate === 1);
+
+console.log('[staleMembers: a feed that stopped]');
+{
+  const days = d => { const m = new Map(); for (let t = Date.parse('2026-11-02'); t <= Date.parse(d); t += 864e5) { const w = new Date(t).getUTCDay(); if (w && w !== 6) m.set(new Date(t).toISOString().slice(0, 10), 1); } return m; };
+  const c = { EURUSD: days('2026-12-11'), NQ: days('2026-12-10'), UST10Y: days('2026-12-04'), EMPTY: new Map() };
+  const st = staleMembers(c);
+  ok('a member 5 weekdays behind is stale, one day behind is not, an empty one is', JSON.stringify(st) === JSON.stringify([{ name: 'UST10Y', last: '2026-12-04' }, { name: 'EMPTY', last: null }]), JSON.stringify(st));
+  ok('3 weekdays behind is kept', staleMembers({ A: days('2026-12-11'), B: days('2026-12-08') }).length === 0);
+}
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

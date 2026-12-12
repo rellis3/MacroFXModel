@@ -50,7 +50,7 @@
       <li><strong>Suspect 2, too few points.</strong> With \(n\) independent points, chance alone produces correlations up to about \(2/\sqrt{n}\). Nine points need about 0.67 before a correlation means anything.</li>
       <li><strong>Suspect 3, the calendar.</strong> Overnight funding tightens at month-ends, quarter-ends and mid-month tax dates. A reading taken across one of those dates needs that date's own baseline.</li>
       <li><strong>Suspect 4, the residual premium.</strong> "Price is 4× what the model says" divides the price by a model. The premium contains every error the model makes, so it moves when the model is wrong as well as when the market is.</li>
-      <!-- DESK:START --><li><strong>The desk's verdicts on plumbing claims:</strong> SOFR above the floor is the calendar (<code>funding-stress</code>, NULL); the 99th-percentile SOFR spike is month-end plumbing (<code>repo-stress-range</code>, CONTEXT); a thin reverse-repo buffer and bigger quarter-end spikes go together, but the test is too small to tell (<code>quarter-end-funding-spike</code>, UNDERPOWERED).</li><!-- DESK:END -->
+      <!-- DESK:START --><li><strong>The desk's verdicts on plumbing claims:</strong> SOFR above the floor looked like the calendar (<code>funding-stress</code>: banked NULL, reopened by a code audit 2026-10-31, not settled); the 99th-percentile SOFR spike is month-end plumbing (<code>repo-stress-range</code>, CONTEXT); a thin reverse-repo buffer and bigger quarter-end spikes go together, but the test is too small to tell (<code>quarter-end-funding-spike</code>, UNDERPOWERED).</li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -571,7 +571,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Chance produces correlations up to about 2/√n.</strong> Nine points need about 0.67; twenty need about 0.44.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Funding readings need their own calendar slot as the baseline.</strong> Month-ends, quarter-ends, tax dates and holidays lift rates every time.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>A premium over a model is the model's residual.</strong> Its name is a hypothesis about what the model left out.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>SOFR over the floor did not flag stress on this desk's data (funding-stress, NULL).</strong> 12 of 15 non-month-end episodes fell on the 14th–18th.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>SOFR over the floor did not flag stress on this desk's data as run (funding-stress: banked NULL, reopened by a code audit 2026-10-31, not settled).</strong> 12 of 15 non-month-end episodes fell on the 14th–18th.</span></div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The thin-buffer lead is too small to tell (quarter-end-funding-spike, UNDERPOWERED).</strong> Spearman −0.32 [−0.65, +0.07] on 33 quarter-ends; the dated forward record is about +15bp at 31 Dec 2026.</span></div><!-- DESK:END -->
   </div>
 

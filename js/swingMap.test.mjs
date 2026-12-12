@@ -79,6 +79,7 @@ console.log('[thin books and the agreement line]');
   const sg = signalCheck(ex, { dir: 'down' });
   ok('a 261-contract book is thin; the 7,770 one is not', ex[2].thin && !ex[0].thin && ex[1].thin);
   ok('near lean up while near charm sells -> they disagree', sg.nearLean === 'up' && sg.charm === 'sell' && sg.agree === false, sg.text);
+  ok('the lean sentence is marked untested, not a call', /^Untested, where open interest sits, not a direction call: /.test(sg.text), sg.text);
   ok('thin books are left out of the buckets', pullByBucket(ex).buckets[1].n === 1);
 }
 

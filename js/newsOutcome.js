@@ -8,8 +8,8 @@
  *
  * That is the half worth having, and not because it will vindicate the playbook. This
  * desk's own morning brief already says it: "size only, direction after news is a coin
- * flip". The surprise-size result validated for RANGE and the priced-in claim came back
- * null. So the honest expectation is that the direction claim lands near 50%, and the
+ * flip". Release days run wider (surprise size itself re-ran underpowered), and the priced-in
+ * claim came back null but was reopened by a code audit (not settled). So the honest expectation is that the direction claim lands near 50%, and the
  * running tally is here to SHOW that, repeatedly, rather than to hide it.
  *
  * Two outcomes are therefore kept apart and never blended:
@@ -134,6 +134,6 @@ export function claimTally(rows = []) {
       ? 'No release has been scored yet.'
       : n < TALLY_MIN
       ? `${right} of ${n} so far — too few to quote a percentage, and it will be shown as one only past ${TALLY_MIN}.`
-      : `${right} of ${n} (${Math.round((100 * right) / n)}%). This desk's tested position is that direction after news is a coin flip, so a number near 50 is the expected result, not a failure of the playbook.`,
+      : `${right} of ${n} (${Math.round((100 * right) / n)}%). This desk's tests found no direction after news (post-release-momentum-pooled and cb-tone-direction: null; priced-in-direction and news-asymmetry were reopened by a code audit, not settled): a coin flip, so a number near 50 is the expected result, not a failure of the playbook.`,
   };
 }

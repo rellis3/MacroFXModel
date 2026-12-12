@@ -1,7 +1,7 @@
 // node js/jarvis/helixStoryCore.test.mjs: the morning story's facts, check and cards (description only; every figure from the analysts' own text)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { storyFacts, storyPrompt, checkStory, storyFor, storyHead, storyLead, storyLines, storyLineSafe } from './helixStoryCore.js';
+import { storyFacts, storyPrompt, checkStory, storyFor, storyHead, storyLead, storyLines, storyLineSafe, storyLineClaims, factUnits, lostFigures, STORY_SYSTEM } from './helixStoryCore.js';
 
 const RUN = { date: '2026-12-07', analysts: {
   cot_positioning: { ok: true, report: { headline: 'The only crowded COT book is EURUSD shorts (92nd percentile, crowd starting to leave).', points: [{ claim: 'Speculators hold 118,400 contracts net short euro.', impact: { EUR: -1 } }] } },
@@ -12,10 +12,10 @@ const RUN = { date: '2026-12-07', analysts: {
 } };
 const FACTS = storyFacts(RUN);
 const GOOD = {
-  thesis: { headline: 'The dollar story is in rates, not fear', say: 'Futures price a Fed hike at 98 percent while credit is calm. The pressure sits in rates, and in options books where dealers are short gamma, so their hedging adds to moves rather than damping them.' },
+  thesis: { headline: 'The dollar story is in rates, not fear', say: 'Futures price a Fed hike at 98 percent while credit is calm. The pressure sits in rates, and in options books dealers are modelled short gamma on every currency but gold.' },
   stories: [
-    { key: 'EURUSD', title: 'Euro shorts are crowded', figure: '92nd pct', figLabel: 'speculators short, percentile', say: 'Euro dollar sits 1.17 percent below the level where dealer hedging switches. Speculators are net short 118,400 contracts, the 92nd percentile of their own history, and the crowd has started to leave. Dealers are short gamma there, so their hedging adds to moves either way.' },
-    { key: 'GOLD', title: 'Gold is pinned', figure: '3646', figLabel: 'gamma flip', say: 'Gold is the one market where dealers are long gamma. It sits above its 3646 flip, where their hedging damps moves, so the options book is holding it in place while everything else in the book is free to move.' },
+    { key: 'EURUSD', title: 'Euro shorts are crowded', figure: '92nd pct', figLabel: 'speculators short, percentile', say: 'Euro dollar sits 1.17 percent below the level where dealer hedging switches. Speculators are net short 118,400 contracts, the 92nd percentile of their own history, and the crowd has started to leave. Dealers are modelled short gamma there.' },
+    { key: 'GOLD', title: 'Gold is pinned', figure: '3646', figLabel: 'gamma flip', say: 'Gold is the one market where dealers are long gamma. It sits above its 3646 flip, on the long gamma side, while every currency book sits on the short side.' },
     { key: 'USDJPY', title: 'Yen options price more', figure: '1.47×', figLabel: 'implied over realised', say: 'Dollar yen options price far more movement than the market has delivered, implied volatility at 1.47 times realised. That is the options market paying up for yen movement while every other book is calm.' },
   ],
   against: 'A Fed hike priced at 98 percent alongside a weaker dollar would show the rates story is not the driver.',
@@ -46,6 +46,8 @@ test('a direction or a trade word drops that story; in the thesis it sinks the p
   // the 7 Dec 2026 live draft: positioning shares are statistics, said with their holder
   for (const t of ['Retail traders are 64.8 percent long.', 'Speculators sit only at the 26th percentile long dollar in COT terms.', 'Retail positioning is the most one-sided in the file at 67.6 percent long gold.']) assert.equal(storyLineSafe(t), true, t);
   assert.equal(storyLineSafe('Dealers are short gamma there, so their hedging adds to moves.'), true);
+  assert.equal(storyLineClaims('Dealers are short gamma there, so their hedging adds to moves.'), 'gamma effect', 'safe is not honest: the FX gamma effect is null');
+  assert.equal(storyLineClaims('Dealers are modelled short gamma below 1.0919.'), null);
   assert.equal(storyLineSafe('Speculators are net short 118,400 contracts.'), true);
   for (const t of ['Go short the euro.', 'Shorts look good here.', 'We are long gold.']) assert.equal(storyLineSafe(t), false, t);
 });
@@ -55,6 +57,27 @@ test('a figure the analysts never wrote drops its story; in the thesis it sinks 
   const r = checkStory(o, FACTS); assert.equal(r.ok, true); assert.equal(r.story.stories.length, 2); assert.match(r.dropped[0], /1\.85/);
   const t = structuredClone(GOOD); t.thesis.say = t.thesis.say.replace('98 percent', '97.5 percent');
   assert.match(checkStory(t, FACTS).reason, /figures not in the reports: 97\.5/);
+});
+
+test('a figure must sit in an analyst point about the same thing, not anywhere in the reports (validation 2026-12-12)', () => {
+  // 1.17 is the euro's distance to its switch point; said about the Treasury curve it is attached to the wrong market and is dropped
+  const o = structuredClone(GOOD); o.stories[2].say = `${o.stories[2].say} The Treasury curve steepened by 1.17 percent this week, the widest gap in a year.`;
+  const r = checkStory(o, FACTS); assert.equal(r.ok, true); assert.deepEqual(r.story.stories.map(s => s.key), ['EURUSD', 'GOLD']); assert.match(r.dropped[0], /figures not in the reports: 1\.17/);
+  // the same figure about the same thing passes
+  assert.deepEqual(lostFigures('Euro dollar sits 1.17 percent below the switch point.', factUnits(FACTS)), []);
+  assert.equal(factUnits(FACTS).length, 6, 'one unit per headline or claim, analyst headers excluded');
+});
+
+test('an untested cause or gamma effect sinks the thesis and drops a story (the 11 Dec 2026 headline and gamma line)', () => {
+  for (const bad of ['Credit spreads, not CPI, are repricing the hawkish Fed.', 'The hawkish Fed hike pushed high yield spreads to a one-year high.', 'Funding stress is behind the risk-off tape.']) {
+    const t = structuredClone(GOOD); t.thesis.say = `${t.thesis.say} ${bad}`;
+    assert.match(checkStory(t, FACTS).reason, /asserts an untested cause/, bad);
+  }
+  const o = structuredClone(GOOD); o.stories[0].say = `${o.stories[0].say} Dealers are short gamma in euro and sterling, so that repricing moves faster through currencies.`;
+  const r = checkStory(o, FACTS); assert.equal(r.ok, true); assert.deepEqual(r.story.stories.map(s => s.key), ['GOLD', 'USDJPY']); assert.match(r.dropped[0], /asserts an untested gamma effect/);
+  // described together, not as a cause: allowed
+  assert.equal(storyLineClaims('High yield spreads rose to a one-year high in the same window as the Fed hike.'), null);
+  assert.match(STORY_SYSTEM, /Do not assert a cause/); assert.doesNotMatch(STORY_SYSTEM, /so their hedging adds to moves/);
 });
 
 test('missing or thin pieces are refused', () => {

@@ -23,6 +23,18 @@ imports it). Host-level rows (OANDA, Yahoo, central-bank sites) are many differe
 
 Rows not in the list are bot logs and config (switched-off bots), the central-bank statement stores (one route family each) and provider hosts.
 
+## Calculations worked out more than once (2026-12-12, after the 11 Dec validation pass)
+
+Not raw reads: the same formula written out in several places. Status after the 12 Dec batch (log on plans/CORE_BRAIN_ARCHITECTURE.md):
+
+| Calculation | One definition | On it | Still a copy (why left) |
+|---|---|---|---|
+| Net liquidity WALCL - TGA - RRP | `js/netLiquidity.js` netLiquidityBn | macro.js, stateLiquidity (weekly + "today" from 12 Dec), liquidityGateEngine, cogV3Engine, netLiqMomentum, macroEquityEngine, liquidityNetRegressionCore, marketBoards liquidity board (12 Dec), feedCore (12 Dec) | COG shadow G1 (rounding differs on 1 of 39 days), globalLiquidityEngine (classic script, missing = 0), diversification.html (browser), Python research scripts |
+| TGA (three definitions) | core `tga` (`js/core/tga.js`) | liquidity pulse, state layer DTS, Feed (12 Dec); labels: Feed, Helix funding board | liquidity board and weekly net liquidity (need WTREGEN in $M), COG shadow's own DTS parse (own 600-row window, $M), Helix funding board data (R2 archive) |
+| "20d" change of a yield | `js/terminal/ratesBoardCore.js` changeBp(s, 28) | rates board, /api/rates, global-yields US 2y/10y, credit-liquidity, curve board | global-yields gapChg20d, fxChg20d and the curve words' gap move (20 prints): switching changes their numbers, so left (owner rule) |
+| y/y % of a monthly index | `js/cpiEngine.js` yoyPct (date-matched) | cpi, ism, ppi, retail, labour, real yield | paperBoardsCore core PCE (by index; PCEPILFE has no gap today, so the same numbers; rounds with Math.round; loaded in the browser), regimeCore yoy (CAD CPI, by month bucket, unrounded), globalBoards REER chg12m (at(-13), BIS monthly). Moving any changes rounding: left |
+| Policy rate now | `/api/policy-rates` (js/policyRates.js, server `_policyRatesNow`) | about ten server readers call `_policyRatesNow` (world-rates overlay, the xccy basis overnight step, carry-vol, the Taylor board, and others) | none reads a "now" rate another way; the other DFEDTARU / ECBDFR / IUDBEDR / WS_CBPOL reads are histories or monthly means with their own meaning (/api/rates upper bound, weekMap, the overnight-to-policy step, release actuals, BoE path, world-rates BIS cycle) |
+
 ## Full table
 
 540 analysis routes, 416 traced to a raw read; 194 raw sources; 77 read by two or more separate pieces of code (13 of them already held by a core dataset).

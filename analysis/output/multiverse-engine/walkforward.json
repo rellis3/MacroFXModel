@@ -1,0 +1,220 @@
+{
+ "per_inst": {
+  "AUDCAD": {
+   "crps_range": 0.04047,
+   "crps_close": 0.00204
+  },
+  "AUDCHF": {
+   "crps_range": 0.06505,
+   "crps_close": 0.00461
+  },
+  "AUDJPY": {
+   "crps_range": 0.07478,
+   "crps_close": 0.00642
+  },
+  "AUDNZD": {
+   "crps_range": 0.04327,
+   "crps_close": 0.00143
+  },
+  "AUDUSD": {
+   "crps_range": 0.0722,
+   "crps_close": 0.00651
+  },
+  "CADCHF": {
+   "crps_range": 0.05146,
+   "crps_close": 0.00313
+  },
+  "CADJPY": {
+   "crps_range": 0.0639,
+   "crps_close": 0.00499
+  },
+  "CHFJPY": {
+   "crps_range": 0.07154,
+   "crps_close": 0.00425
+  },
+  "DE30": {
+   "crps_range": 0.0881,
+   "crps_close": 0.00492
+  },
+  "EURAUD": {
+   "crps_range": 0.05614,
+   "crps_close": 0.00545
+  },
+  "EURCAD": {
+   "crps_range": 0.04093,
+   "crps_close": 0.00249
+  },
+  "EURCHF": {
+   "crps_range": 0.06878,
+   "crps_close": 0.00479
+  },
+  "EURGBP": {
+   "crps_range": 0.04722,
+   "crps_close": 0.00383
+  },
+  "EURJPY": {
+   "crps_range": 0.07726,
+   "crps_close": 0.00418
+  },
+  "EURNZD": {
+   "crps_range": 0.04129,
+   "crps_close": 0.00272
+  },
+  "EURUSD": {
+   "crps_range": 0.04334,
+   "crps_close": -0.00096
+  },
+  "GBPAUD": {
+   "crps_range": 0.04523,
+   "crps_close": 0.0023
+  },
+  "GBPCAD": {
+   "crps_range": 0.03074,
+   "crps_close": 0.00082
+  },
+  "GBPCHF": {
+   "crps_range": 0.05945,
+   "crps_close": 0.00337
+  },
+  "GBPJPY": {
+   "crps_range": 0.0794,
+   "crps_close": 0.005
+  },
+  "GBPNZD": {
+   "crps_range": 0.03636,
+   "crps_close": 0.00135
+  },
+  "GBPUSD": {
+   "crps_range": 0.04595,
+   "crps_close": 0.00306
+  },
+  "GOLD": {
+   "crps_range": 0.05543,
+   "crps_close": 0.00371
+  },
+  "NQ": {
+   "crps_range": 0.09607,
+   "crps_close": 0.0088
+  },
+  "NZDCAD": {
+   "crps_range": 0.02913,
+   "crps_close": 0.00127
+  },
+  "NZDJPY": {
+   "crps_range": 0.0663,
+   "crps_close": 0.00407
+  },
+  "NZDUSD": {
+   "crps_range": 0.06808,
+   "crps_close": 0.00561
+  },
+  "SPX500": {
+   "crps_range": 0.11145,
+   "crps_close": 0.01249
+  },
+  "UK100": {
+   "crps_range": 0.08721,
+   "crps_close": 0.00526
+  },
+  "US2000": {
+   "crps_range": 0.08179,
+   "crps_close": 0.00603
+  },
+  "US30": {
+   "crps_range": 0.07347,
+   "crps_close": 0.00679
+  },
+  "USDCAD": {
+   "crps_range": 0.04424,
+   "crps_close": 0.00294
+  },
+  "USDCHF": {
+   "crps_range": 0.05553,
+   "crps_close": 0.00284
+  },
+  "USDJPY": {
+   "crps_range": 0.09027,
+   "crps_close": 0.00218
+  }
+ },
+ "pooled": {
+  "crps_range": {
+   "skill": 0.06367380540075318,
+   "ci": [
+    0.04903382309287962,
+    0.08126655180482537
+   ],
+   "half1": 0.05484222804467942,
+   "half2": 0.07212455115033523,
+   "share_inst_positive": 1.0
+  },
+  "crps_close": {
+   "skill": 0.00421897789896275,
+   "ci": [
+    0.0026287873848723415,
+    0.006168351066039814
+   ],
+   "half1": 0.002929696393004777,
+   "half2": 0.005537246303523924,
+   "share_inst_positive": 0.9705882352941176
+  }
+ },
+ "coverage90": {
+  "AUDCAD": 0.911723163841808,
+  "AUDCHF": 0.899364406779661,
+  "AUDJPY": 0.9060734463276836,
+  "AUDNZD": 0.907132768361582,
+  "AUDUSD": 0.903954802259887,
+  "CADCHF": 0.8997175141242938,
+  "CADJPY": 0.9180790960451978,
+  "CHFJPY": 0.899364406779661,
+  "DE30": 0.8983783783783784,
+  "EURAUD": 0.9081920903954802,
+  "EURCAD": 0.9036016949152542,
+  "EURCHF": 0.8972457627118644,
+  "EURGBP": 0.9018361581920904,
+  "EURJPY": 0.9110169491525424,
+  "EURNZD": 0.9067796610169492,
+  "EURUSD": 0.8997175141242938,
+  "GBPAUD": 0.9018361581920904,
+  "GBPCAD": 0.8983050847457628,
+  "GBPCHF": 0.8961864406779662,
+  "GBPJPY": 0.902542372881356,
+  "GBPNZD": 0.8997175141242938,
+  "GBPUSD": 0.8912429378531074,
+  "GOLD": 0.9009584664536742,
+  "NQ": 0.9117021276595745,
+  "NZDCAD": 0.9064265536723164,
+  "NZDJPY": 0.9043079096045198,
+  "NZDUSD": 0.9011299435028248,
+  "SPX500": 0.9017730496453901,
+  "UK100": 0.8840262582056893,
+  "US2000": 0.9049645390070922,
+  "US30": 0.8868794326241135,
+  "USDCAD": 0.903954802259887,
+  "USDCHF": 0.8968926553672316,
+  "USDJPY": 0.905367231638418
+ },
+ "coverage90_pooled": 0.9020899685672058,
+ "pit_hist": [
+  8930,
+  8505,
+  9011,
+  9181,
+  9491,
+  9868,
+  10200,
+  10494,
+  10517,
+  9880
+ ],
+ "ess_median": 1551.8331680876445,
+ "dev": false,
+ "seed": 20261212,
+ "start": "2023-01-02",
+ "end": "2026-08-21",
+ "names": [
+  "cloud",
+  "clock"
+ ]
+}

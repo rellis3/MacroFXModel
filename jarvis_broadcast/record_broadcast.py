@@ -770,7 +770,7 @@ def main() -> None:
     ap.add_argument('--format', choices=['wide', 'short'], default='wide', help='wide (default): 1920x1080, the full programme, a normal video; short: 1080x1920 under 3 min, a YouTube Short')
     ap.add_argument('--len', choices=['short', 'quick', 'full', 'guide'], default=None, help='the programme cut (default: quick for wide, short for a Short)')
     ap.add_argument('--voice', choices=['server', 'kokoro'], default='server', help='server (steady) or kokoro (open-source, needs a fast machine)')
-    ap.add_argument('--rate', type=float, choices=[0.9, 1.0, 1.1, 1.15, 1.3], default=1.1, help='voice speed: 0.9 calm, 1 normal, 1.1 steady (default), 1.15 brisk, 1.3 fast')
+    ap.add_argument('--rate', type=float, choices=[0.9, 1.0, 1.1, 1.15, 1.3], default=None, help='voice speed: 0.9 calm, 1 normal (default; owner 2026-12-12, Grok: too dense to absorb), 1.1 steady (default for a Short, under 3 minutes), 1.15 brisk, 1.3 fast')
     ap.add_argument('--live', action='store_true', help='record in real time (the old way; drops frames on a busy machine)')
     ap.add_argument('--frames', action='store_true', help='record frame by frame (the morning default)')
     ap.add_argument('--fps', type=int, choices=[24, 25, 30], default=30, help='frame-by-frame: frames per second (default 30)')
@@ -799,6 +799,8 @@ def main() -> None:
         OUT_W, OUT_H = W * DPR, H * DPR
     if a.len is None:
         a.len = 'short' if a.format == 'short' or a.part == 'special' else 'quick'
+    if a.rate is None:
+        a.rate = 1.1 if a.len == 'short' or a.format == 'short' else 1.0
     if a.login:
         return do_login(a.base)
     if a.youtube_auth or a.youtube_auth_captions:

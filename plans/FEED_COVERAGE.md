@@ -8,14 +8,14 @@ A feed counts as used only if its data reaches a field that js/newsletter.js rea
 
 ## Summary
 
-105 feeds and engines are on the register. 62 reach a newsletter and 43 do not. 42 are institutional grade, of which 32 are used and 10 are not.
+109 feeds and engines are on the register. 63 reach a newsletter and 46 do not. 43 are institutional grade, of which 32 are used and 11 are not.
 
 | Grade | daily and weekly | daily | weekly | neither | Total |
 | --- | --- | --- | --- | --- | --- |
-| institutional | 21 | 0 | 11 | 10 | 42 |
-| public-standard | 7 | 0 | 1 | 21 | 29 |
-| own-model | 20 | 1 | 1 | 12 | 34 |
-| All | 48 | 1 | 13 | 43 | 105 |
+| institutional | 21 | 0 | 11 | 11 | 43 |
+| public-standard | 7 | 0 | 1 | 22 | 30 |
+| own-model | 20 | 2 | 1 | 13 | 36 |
+| All | 48 | 2 | 13 | 46 | 109 |
 
 Institutional means primary data a macro desk or fund would pay for or treat as primary: CFTC positioning, CME settlements and implied vol, the Cboe vol family, listed options open interest and dealer gamma, STIR futures, central bank statements, ALFRED vintage surprises, BIS statistics, ICE BofA spreads, nowcasts and official auctions and calendars.
 
@@ -64,11 +64,12 @@ These are the feeds that could be forgotten. Each row says what the ledger found
 
 | Feed | Source | Ledger verdict | Why not, and what it could add |
 | --- | --- | --- | --- |
-| Cboe listed option chains | Cboe delayed quotes | gamma-real-iv: null | Not traced; the newsletter option zone reads the CME open interest store instead. The ledger says null, so context only. |
+| Cboe listed option chains | Cboe delayed quotes | gamma-real-iv: null (reopened by code audit 2026-10-31, not settled) | Not traced; the newsletter option zone reads the CME open interest store instead. The ledger says null, but the code audit reopened it (2026-10-31), so context only and not settled. |
 | Credit stress index overlay | ICE BofA OAS via FRED, own index | hy-spread-vol-idx: context | Not traced; it is a test overlay, and the newsletter shows the spreads themselves instead. The ledger says context only. |
 | STIR futures: SOFR, Euribor and short sterling legs | CME and ICE futures through Databento | stir-curve-map: context | Not wired; the page cog-chart.html uses it. The ledger says it describes the same bar only, so it is context on how rates moved today, not a lead. The ledger says context only. |
 | ECB yield curve and euro short-term rate | ECB Data Portal | no ledger test | Not traced; no euro rates field is built into n. No ledger test yet. |
-| CFTC positioning by pair | CFTC Commitments of Traders | cot-positioning-factor: null | Loaded by Atlas for the country card only; the newsletter takes the same CFTC report through cot-crowding instead. The ledger says null, so context only. |
+| What the CFTC itself has published (newest report date) | CFTC public reporting API | no ledger test | Only words the data-check line: it says whether a stale COT report is the CFTC being late or our refresh being behind. It carries no number into the issue. No ledger test yet. |
+| CFTC positioning by pair | CFTC Commitments of Traders | cot-positioning-factor: null (reopened by code audit 2026-10-31, not settled) | Loaded by Atlas for the country card only; the newsletter takes the same CFTC report through cot-crowding instead. The ledger says null, but the code audit reopened it (2026-10-31), so context only and not settled. |
 | COT duration, tails and aftermath studies | CFTC with own analysis | positioning-into-release-range: null | Not traced; research output. The ledger finds a range effect is null, so it adds no size context. The ledger says null, so context only. |
 | Who must act after a release when positioning is crowded | CFTC with own analysis | positioning-into-release-direction: validated | Not traced as its own field. The ledger finds crowded funds get hit harder against them on high impact releases, which could become one line on a release row. The ledger validates it, so it is safe to print as stated. |
 | Ripple book: gamma by days to expiry | CME QuikStrike settlements | no ledger test | Not traced; a forward-test record on its own page. No ledger test yet. |
@@ -86,7 +87,7 @@ These are the feeds that could be forgotten. Each row says what the ledger found
 | Real yield by currency | FRED and national sources | neither | Not traced into n; it feeds the macro scorecard only. |
 | Policy rate differentials | FRED and central banks | neither | Not traced into n; it feeds the macro scorecard only. |
 | International government yields | Bank of England, Bundesbank, Japan MoF | neither | Not traced; the newsletter prints US yields only. |
-| Retail FX sentiment | Myfxbook community outlook | neither | Not traced; the ledger finds retail crowding is null as squeeze fuel. |
+| Retail FX sentiment | Myfxbook community outlook | neither | Not traced; the ledger banked retail crowding as null squeeze fuel, reopened by a code audit (not settled). |
 | OANDA order and position books | OANDA clients | neither | Not traced; no field of n carries it. |
 | Gold ETF flows | Yahoo Finance | neither | Not traced; the newsletter prints the gold price only. |
 | Labour market engine | FRED and national statistics | neither | Not traced into n; it feeds the macro scorecard. |
@@ -103,6 +104,7 @@ These are the feeds that could be forgotten. Each row says what the ledger found
 | Forward calendar from Nasdaq | Nasdaq economic calendar | weekly | buildIssue merges rows later than the ForexFactory week into n.week.events for the weekly day by day calendar. |
 | Calendar with printed actuals | ForexFactory and Nasdaq | neither | Atlas loads it for its own page only; nlInput does not read it, so printed results never reach the issue. |
 | Big company earnings dates | Nasdaq earnings calendar | daily and weekly | n.extras.earnings prints Big companies reporting in Beyond the calendar. |
+| Big company earnings results | Finnhub earnings calendar (same day) + Nasdaq calendar and earnings-surprise table | neither | Terminal Calendar tab and the News tab, and the shared Telegram channel; not in the newsletter yet, and never a direction call. |
 | Market holidays and early closes | exchange calendars kept by hand | daily and weekly | n.extras.closures prints Markets shut or closing early in Beyond the calendar. |
 | Sector ETFs and eight mega-cap shares | Yahoo Finance | daily and weekly | n.stocks prints Stocks under the hood, with 20 day leaders among sectors and among the big companies. |
 | Brent, WTI, natural gas, copper, gold and silver | FRED, Yahoo Finance and OANDA | daily and weekly | n.commodities prints the Commodities tiles, and Brent is also a tile in The numbers. |
@@ -114,14 +116,14 @@ These are the feeds that could be forgotten. Each row says what the ledger found
 | Feed | Newsletter | Ledger | Note |
 | --- | --- | --- | --- |
 | Range pressure gauge: validated bigger-day signals | daily and weekly | vol-curve-front: validated | n.rangePressure prints the section Is today set up for a bigger day than usual, with each ledger signal on or off. |
-| Fear versus the Nasdaq: VIX and VVIX against Nasdaq moves | daily and weekly | vvix-ratio-range: validated | n.fearVsNasdaq prints the section Fear versus the Nasdaq with a normal or extreme pill for VIX and for VVIX. |
-| dR/dt: how fast the VIX reaction to the Nasdaq is changing | daily and weekly | vix-beta-change: validated | n.vixBeta prints the C.OG dR/dt row, labelled research, inside the fear section. |
-| Priced-in ratio VVIX over VXN and how it is changing | daily and weekly | vix-second-derivative: validated | n.impliedRatio prints the Priced-in ratio VVIX/VXN row inside the fear section. |
+| Fear versus the Nasdaq: VIX and VVIX against Nasdaq moves | daily and weekly | vvix-ratio-range: underpowered | n.fearVsNasdaq prints the section Fear versus the Nasdaq with a normal or extreme pill for VIX and for VVIX. |
+| dR/dt: how fast the VIX reaction to the Nasdaq is changing | daily and weekly | vix-beta-change: underpowered | n.vixBeta prints the C.OG dR/dt row, labelled research, inside the fear section. |
+| Priced-in ratio VVIX over VXN and how it is changing | daily and weekly | vix-second-derivative: underpowered | n.impliedRatio prints the Priced-in ratio VVIX/VXN row inside the fear section. |
 | IV implied expected move on USD majors and gold | neither | iv-forecast: validated | Not traced into any field of n; the newsletter prints only the calibrated typical day from the range forecast. It could sit beside the typical day on each market card. |
 | Jump versus diffusion read of today's session | neither | jump-diffusion: context | Not traced; no field of n carries it. |
-| Exhaustion ladder: how spent is the day's move | neither | exhaustion-schedule: null | Not traced; no field of n carries it, and the ledger says price distance alone does not show exhaustion. |
+| Exhaustion ladder: how spent is the day's move | neither | exhaustion-schedule: null (reopened by code audit 2026-10-31, not settled) | Not traced; no field of n carries it, and the ledger says price distance alone does not show exhaustion. |
 | Calibrated daily range forecast | daily and weekly | forecast-pick: validated | The typical day size hlMed in n.assets and n.ranges prints on each market card, in the track record and in the expected size table. |
-| Live session range used so far | daily and weekly | intraday-range: validated | The used and hl75Ratio fields in n.assets draw the bar showing how much of a normal day has been used on each market card. |
+| Live session range used so far | daily and weekly | intraday-range: validated (unverified by code audit 2026-10-31) | The used and hl75Ratio fields in n.assets draw the bar showing how much of a normal day has been used on each market card. |
 | Weekly range forecast | weekly | horizon-reversion: validated | n.week.ranges prints the table How far each market is expected to travel this week, in the weekly issue only. |
 | Band reach probability from here | neither | band-reach-from-here: validated | Not traced; no field of n carries reach odds, though the ledger validates them. |
 | Event day: today’s release, decision, Budget or refunding against the same events before, plus the rate legs | daily | fiscal-reaction-uk-size: underpowered | n.eventDay: on the daily opening sheet, a release or decision that has a Release Reaction record shows how many earlier ones there were and their typical first-30-minute move, in place of the older usual-effect phrase (wired 2026-11-01). Also feeds the morning brief, the pair analysis, today.html and the Atlas Global and Pair views. |
@@ -134,16 +136,18 @@ These are the feeds that could be forgotten. Each row says what the ledger found
 | What changed over one, five and twenty days | neither | no ledger test | nlInput builds n.changes but js/newsletter.js never reads it. |
 | Six-factor currency scorecard | neither | no ledger test | Loaded by Atlas for the country card; nlInput does not pass it to the newsletter. |
 | Stress warnings: VIX, credit speed, yen bid, FX vol, stock-bond correlation | daily and weekly | no ledger test | n.riskFlags prints the stress dial, the proximity bars and the stress count in the 30-second strip. |
-| Event impact book: which releases move which market | daily and weekly | event-impact-map: validated | eventNote adds the History line to each release row when the desk measured an unusually big move around it. |
-| News outcome loop: what markets did after releases | neither | news-asymmetry: null | Not traced; the event impact map is the part that reaches the issue. |
+| Event impact book: which releases move which market | daily and weekly | event-impact-map: validated (unverified by code audit 2026-10-31) | eventNote adds the History line to each release row when the desk measured an unusually big move around it. |
+| News outcome loop: what markets did after releases | neither | news-asymmetry: null (reopened by code audit 2026-10-31, not settled) | Not traced; the event impact map is the part that reaches the issue. |
 | Currency league table | daily and weekly | no ledger test | n.strengths prints the Today's currency league table and the rank line on each currency card. |
 | Chain of impact: textbook links tested on the last 20 days | daily and weekly | broken-link-resolution: context | n.links prints the chain picture, the broken link count in the 30-second strip and the idea of the day. |
+| This morning's desk story (Helix) | daily | no ledger test | The daily's headline and opening when no brief was written that day: the desk run's thesis and three stories, description only, every figure from the analysts' text. |
 | Market-state model, hourly and daily | daily and weekly | no ledger test | n.hmm prints the quiet or active pill and the strip on each market card, with the hourly part in the daily issue only and a 30 day strip in the weekly. |
 | Desk Watch: watched conditions firing | daily and weekly | no ledger test | The firing list feeds the Right now sentence of n.position and the monitors chip on each market card. |
 | Stored Intelligence brief | daily and weekly | no ledger test | n.brief gives the headline, drivers, transmission rows, market reads, watch lines and the lesson. |
 | Evening written review | daily and weekly | no ledger test | n.eod.hook prints the Yesterday line in The bigger picture. |
 | Newsletter archive and range-calibration score | daily and weekly | forecast-record-pit: context | n.record prints how the last issue sizes came out, and n.since lists what changed against the previous issue. |
 | Chain read, cached AI narrative | neither | no ledger test | Loaded by Atlas for its own page only; nlInput does not read it. |
+| Chain, live window (prices since the last close) | neither | no ledger test | Loaded by Today for the Live pill of the chain only; breakevens, credit, funding, MOVE and VIX have no live price and keep their last print. |
 | AI model routing config | neither | no ledger test | Plumbing for the Atlas model picker; not market data, so nothing to put in an issue. |
 | Daily COG style range lines | neither | level-touch: null | Not traced; the newsletter prints range size, not line prices. |
 | Evidence score, 1 to 10 per market: the tested direction arm against base rates, with its forward track record | daily and weekly | direction-bar: context | n.reads rows carry .score (wired 2026-11-02): the daily pair table and the weekly market section print the score and its band in the direction column; the ledger row model direction-score is scored against the next close and read back by band (?scoreTrack=1). |

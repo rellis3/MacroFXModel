@@ -162,10 +162,20 @@ export function toSeries(obsMap) {
   return [...obsMap.entries()].map(([date, value]) => ({ date, value })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// Date-matched: the reference is the observation dated `periodsBack` months earlier, not the one `periodsBack` rows back. FRED leaves a month
+// out when it has no print (CPIAUCSL / CPILFESL have none for Oct 2025, the shutdown), and counting rows then made every y/y for the next
+// twelve months a 13-month change (Sep 2026 read 4.02% against a true 3.72%; validation 2026-12-11). A missing reference month gives null.
+const _monthsBack = (date, n) => {
+  const m = /^(\d{4})-(\d{2})(.*)$/.exec(String(date ?? ''));
+  if (!m) return null;
+  const k = Number(m[1]) * 12 + (Number(m[2]) - 1) - n;
+  return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}${m[3]}`;
+};
 export function yoyPct(series, periodsBack = 12) {
-  return series.map((pt, i) => {
-    const ref = series[i - periodsBack];
-    if (!ref || ref.value === 0) return { ...pt, yoy: null };
+  const byDate = new Map(series.map(pt => [pt.date, pt]));
+  return series.map(pt => {
+    const ref = byDate.get(_monthsBack(pt.date, periodsBack));
+    if (!ref || ref.value == null || ref.value === 0 || pt.value == null) return { ...pt, yoy: null };
     return { ...pt, yoy: +((pt.value / ref.value - 1) * 100).toFixed(2) };
   });
 }

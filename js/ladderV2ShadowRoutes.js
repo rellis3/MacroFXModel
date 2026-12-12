@@ -126,7 +126,7 @@ async function seriesFor(sym, from, to) {
 export async function levelsRange(pair, from, to, track = 'cfd') {
   const sym = PAIR_SYM[String(pair).toLowerCase()];
   if (!sym) return { ok: false, error: `no v2 levels for ${pair}; on the site: ${Object.keys(PARAMS.instruments).join(', ')}` };
-  if (!PARAMS.instruments[sym][track]) return { ok: false, error: `${sym} has no validated v2 ${track === 'fut' ? 'futures' : 'CFD'} ladder` };
+  if (!PARAMS.instruments[sym][track]) return { ok: false, error: `${sym} has no v2 ${track === 'fut' ? 'futures' : 'CFD'} ladder` };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return { ok: false, error: 'from/to as YYYY-MM-DD' };
   const span = (Date.parse(to) - Date.parse(from)) / 86400e3;
   if (!(span >= 0) || span > MAX_DAYS) return { ok: false, error: `range must be 0-${MAX_DAYS} days` };
@@ -334,7 +334,7 @@ export function mountLadderV2Shadow(app) {
     };
     const first = setTimeout(() => { warm(); setInterval(warm, 30 * 60e3).unref?.(); }, 180e3); first.unref?.();
   }
-  // which instruments have a validated v2 ladder on each track (the reversion page reads this)
+  // which instruments have a v2 ladder on each track (the reversion page reads this; the sigma race behind it is reopened by audit 2026-12-12: regime groups cut on the live arm's own sigma, not settled)
   app.get('/api/vol-forecast/ladder-v2/instruments', (req, res) => {
     const pick = t => Object.keys(PARAMS.instruments).filter(s => PARAMS.instruments[s][t]).map(s => s.toLowerCase());
     res.json({ ok: true, cfd: pick('cfd'), fut: pick('fut'), off_site: PARAMS.rollout?.off_site ?? [],

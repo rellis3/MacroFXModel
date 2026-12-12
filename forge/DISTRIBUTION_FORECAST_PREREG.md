@@ -125,3 +125,13 @@ suggest at the daily horizon — a result worth banking.
 
 One model, one feature set, one fit. No feature search after seeing the result. A second model
 needs its own registration naming what the first one missed and why.
+
+## Amendments
+
+### A1 — 2026-12-12 — ABANDONED (never run; no results seen)
+
+Owner decision 2026-12-12: abandoned after registration. No model was fitted and no outcome computed. Superseded: the
+production baseline named above (`hl_median` / `hl_75`) has since been replaced by the chosen persistence + implied-vol
+lines, and `one-range-forecast` (2026-10-18) found the validated range flags add little on top of those lines; the
+2022-2026-09 test window also runs into the 2026-08-21 lockbox. Banked as `distribution-forecast` (underpowered, not
+scored) so the search remembers it. A retest is a new prereg against the chosen lines.

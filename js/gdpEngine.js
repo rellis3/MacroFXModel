@@ -10,13 +10,15 @@
 // `{cc}Q657S` suffix = "Growth rate previous period, Seasonally Adjusted"
 // — quarter-over-quarter, NOT annualized. This deliberately uses the OECD
 // series for USD too (`NAEXKP01USQ657S`) rather than the more commonly
-// headlined BEA annualized print (`GDPC1`/`A191RL1Q225SBEA`) — the US
+// headlined BEA annualized print (`A191RL1Q225SBEA`) — the US
 // convention of annualizing QoQ growth (compounding to an implied annual
 // rate) is NOT directly comparable to the other 7 currencies' raw QoQ
 // prints, and mixing methodologies would produce a currency-strength
 // comparison that looks meaningful but silently isn't. One series family,
 // one methodology, genuinely comparable across the board — worth the
-// tradeoff of reporting a less commonly-quoted number for USD.
+// tradeoff of reporting a less commonly-quoted number for USD. (From
+// 2026-12-12 USD takes that same non-annualised q/q from BEA's level
+// GDPC1 instead of the OECD copy, which lagged BEA's revisions; see below.)
 //
 // EUR uses Germany (`NAEXKP01DEQ657S`), consistent with ECON_UNIVERSE's
 // existing EUR-via-Germany convention for rate/y10/unemp/CPI.
@@ -27,8 +29,13 @@
 // here; re-verify the first time this actually runs against FRED.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
 
+// USD (validation 2026-12-11): the OECD mirror NAEXKP01USQ657S still carried BEA's ADVANCE estimate (0.83% q/q for 2026 Q3) two weeks
+// after BEA's second estimate (1.05%), so the USD growth pillar lagged BEA's revisions by weeks. USD now reads BEA's real GDP level GDPC1
+// and takes the same unit from it: % change on the previous quarter, seasonally adjusted, NOT annualised. Checked 2025 Q3 to 2026 Q2
+// against the OECD series: equal to three decimals (0.956, 0.052, 0.617, 0.550); they differ only where the OECD copy is behind.
+export const GDP_FROM_LEVEL = { USD: 'GDPC1' };
 export const GDP_UNIVERSE = {
-  USD: 'NAEXKP01USQ657S',
+  USD: 'GDPC1',
   EUR: 'NAEXKP01DEQ657S',
   GBP: 'NAEXKP01GBQ657S',
   JPY: 'NAEXKP01JPQ657S',
@@ -95,12 +102,25 @@ export function gdpScore(obsMap) {
 // Fetch the one configured series for one currency. Never throws — a
 // failed fetch just reports via availability, same pattern as every other
 // engine here.
+/** A quarterly level series (Map date -> level) as % change on the previous quarter, matched by date (a missing quarter gives no point). */
+export function qoqFromLevel(levelMap) {
+  const out = new Map();
+  if (!levelMap) return out;
+  const prevQ = d => { const [y, m] = d.split('-').map(Number); const k = y * 12 + (m - 1) - 3; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-01`; };
+  for (const [d, v] of [...levelMap.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const p = levelMap.get(prevQ(d));
+    if (Number.isFinite(v) && Number.isFinite(p) && p !== 0) out.set(d, (v / p - 1) * 100);
+  }
+  return out;
+}
+
 export async function fetchGdpData(ccy, fredKey, fromDate = '1995-01-01') {
   const seriesId = GDP_UNIVERSE[ccy];
   if (!seriesId) throw new Error(`No GDP series configured for ${ccy}`);
   try {
-    const obs = await fetchFredObservations(seriesId, fromDate, fredKey);
-    return { data: obs, availability: [{ series: seriesId, n: obs.size }] };
+    const raw = await fetchFredObservations(seriesId, fromDate, fredKey);
+    const obs = GDP_FROM_LEVEL[ccy] ? qoqFromLevel(raw) : raw;
+    return { data: obs, availability: [{ series: seriesId, n: obs.size, ...(GDP_FROM_LEVEL[ccy] ? { unit: '% q/q from the level (BEA, not annualised)' } : {}) }] };
   } catch (e) {
     return { data: null, availability: [{ series: seriesId, n: 0, error: e.message }] };
   }

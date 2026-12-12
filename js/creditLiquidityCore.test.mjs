@@ -2,7 +2,8 @@
 //   node js/creditLiquidityCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCreditLiquidity, describe, csiWord, csiTone } from './creditLiquidityCore.js';
+import { buildCreditLiquidity, describe, csiWord, csiTone, creditQualityRecord, creditQualityFreshness } from './creditLiquidityCore.js';
+import { latestObservationDate } from './releasePoller.js';
 import { boardHtml } from './terminal/creditLiquidityView.js';
 import { moreFixtures } from './terminal/moreBoards.fixtures.mjs';
 
@@ -50,6 +51,14 @@ test('a reading carried by the VIX leg says so, with the credit-only part; the g
   assert.doesNotMatch(html, /Credit \(Baa − Aaa\)|globalLiquidityEngine\.js|card above|board above/);
 });
 
+test('global liquidity: beta-implied currencies are labelled illustrative, apart from the measured blocks', () => {
+  const html = boardHtml(buildCreditLiquidity({ ...F(), now: NOW }));
+  assert.match(html, /Illustrative: global × assumed beta \(untested\)/);
+  assert.match(html, /CHF: illustrative, global impulse × an assumed beta/);
+  assert.match(html, /USD(&#39;|')s central-bank liquidity impulse/);
+  assert.doesNotMatch(html, /CHF(&#39;|')s central-bank liquidity/);
+});
+
 test('with no CSI it says so instead of drawing', () => {
   assert.equal(buildCreditLiquidity({ csi: { series: [] } }).ok, false);
   assert.match(boardHtml({ ok: false, error: 'the Credit Stress Index has no data yet' }), /no data yet.*stand on their own/);
@@ -64,4 +73,16 @@ test('the board: own surface, evidence chips, the gate verdict absent, owner lin
   assert.doesNotMatch(html, /#[0-9a-f]{3,6}\b|rgb\(/i, 'tokens only');
   assert.match(html, /next-day corr/i);
   assert.match(html, /<svg/);
+});
+
+test('credit-quality record: latestDate is the Moody\'s observation date (the CSI row is stamped +2 days), and staleness is flagged at read time', () => {
+  const now = Date.parse('2026-12-11T22:05:00Z');
+  const rec = creditQualityRecord(0.42, '2026-12-10', now);
+  assert.equal(rec.latestDate, '2026-12-08'); assert.equal(rec.pitStamp, '2026-12-10'); assert.equal(rec.quality, 0.42);
+  assert.deepEqual(creditQualityFreshness(rec, now), { ageDays: 3, stale: false });
+  const old = creditQualityFreshness(rec, Date.parse('2026-12-14T09:00:00Z'));
+  assert.equal(old.stale, true); assert.match(old.staleWhy, /6 days old/);
+  assert.equal(creditQualityFreshness(null, now).stale, true);
+  // what the release poller reads must be the observation date only (the stamp would make a 3-day-old print look 1 day old)
+  assert.equal(latestObservationDate({ latestDate: rec.latestDate }), '2026-12-08');
 });
