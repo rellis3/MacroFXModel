@@ -55,16 +55,20 @@ const ms = s => { const t = Date.parse(s ?? ''); return fin(t) ? t : null; };
 const hm = min => (min >= 120 ? `${Math.round(min / 60)} h` : `${Math.round(min)} min`);
 
 /** One job's checks. */
-export function jobQuality(j, now) {
-  const meta = JOBS[j.name] ?? { tier: 'ops', feeds: [] }, data = meta.tier === 'data';
+export function jobQuality(j, now, writeTimes = {}) {
+  const meta = JOBS[j.name] ?? { tier: 'ops', feeds: [] };
   const last = ms(j.last), lastOk = last != null && last <= now + 10 * 60_000;   // a far-future last run (a one-off task's placeholder) is no run
   const scheduled = fin(j.gapH) && j.gapH > 0 && j.enabled !== false;
   const code = j.result, okCode = code === 0 || code === RUNNING || code === QUEUED || j.state === 'Running';
+  // a data job that exits non-zero but wrote its stores after it started (the OI download exits 1 when its own compare falls short) is a warning:
+  // the store is fresh, the job's own check is what failed
+  const wrote = lastOk && (meta.feeds ?? []).some(k => fin(writeTimes[k]) && writeTimes[k] >= last);
+  const data = meta.tier === 'data' && !(wrote && !okCode);
   const lateBy = scheduled && lastOk ? (now - last) / 6e4 - (j.gapH * 1.25 * 60 + 60) : null;
   return Q.item([
     !lastOk ? (scheduled ? Q.res('exit', 'warn', 'no run on record') : null)
       : code === NEVER_RUN ? Q.res('exit', 'warn', 'never run')
-      : Q.rule('exit', okCode, data ? 'fail' : 'warn', `exit ${code}${code > 0xffff ? ` (0x${Number(code).toString(16).toUpperCase()})` : ''} at ${j.last.slice(0, 16).replace('T', ' ')} UTC`),
+      : Q.rule('exit', okCode, data ? 'fail' : 'warn', `exit ${code}${code > 0xffff ? ` (0x${Number(code).toString(16).toUpperCase()})` : ''} at ${j.last.slice(0, 16).replace('T', ' ')} UTC${wrote ? ' (it wrote its stores after it started)' : ''}`),
     lateBy == null ? null : Q.rule('on-time', lateBy <= 0, data ? 'fail' : 'warn', `last ran ${hm((now - last) / 6e4)} ago; it normally runs every ${hm(j.gapH * 60)}`),
     j.verdict && j.verdict.ok === false ? Q.res('verdict', 'warn', `its own verdict: ${j.verdict.text}`) : null,
   ]);
@@ -81,7 +85,7 @@ export function coreStore(report, { writeTimes = {}, now = Date.now(), uptimeMin
   ]);
   const jobs = (Array.isArray(report?.jobs) ? report.jobs : []).map(j => {
     const meta = JOBS[j.name] ?? { tier: 'ops', feeds: [], what: null };
-    const it = jobQuality(j, now); items[j.name] = it;
+    const it = jobQuality(j, now, writeTimes); items[j.name] = it;
     return { name: j.name, what: meta.what ?? null, tier: meta.tier, ibkr: !!meta.ibkr, status: it.status, why: it.issues.map(x => x.why).join('; ') || null,
       last: j.last ?? null, next: j.next ?? null, result: j.result ?? null, gapH: j.gapH ?? null, verdict: j.verdict ?? null,
       feeds: (meta.feeds ?? []).map(k => ({ key: k, lastWrite: fin(writeTimes[k]) ? new Date(writeTimes[k]).toISOString() : null })) };

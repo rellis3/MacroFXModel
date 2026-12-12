@@ -468,3 +468,16 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     completed bars would change their meaning. The other readers (levelReach Asia 00-07, levelsV2 and TDE 22:00 UTC + 6h, QMR gates,
     desk 08:00 open, ccyStrengthCore) each use a window the core does not hold; moving any onto the owner's one Asia (00-06 London)
     changes its numbers: owner question.
+- 2026-12-12 (laptop jobs: the core now knows whether the laptop's feeds ran and worked):
+  - Owner: "how does this migration know the laptop feeds are working, still active, have done their job?" It didn't: the server judged only
+    the stores the laptop writes, by write time, and one session behind still read "fresh". Found on the day: IB Gateway refused or timed
+    out the API 8-12 Dec, so central-bank futures, basis, skew, index option chains and rate legs failed every run (rate legs not once in
+    three days) while data health showed fresh; the OI download wrote its store with its own verdict NOT OK.
+  - NEW core dataset `laptop-jobs` (layer 0, js/core/laptopJobs.js, /api/core/laptop-jobs). The laptop task "MacroFX job report" (every
+    15 min, hidden, read only) runs scripts/laptop_jobs/report_jobs.py: Task Scheduler's last run, exit code, next run and triggers for
+    every MacroFX / Helix job, the jobs' own verdict lines, IB Gateway port 4002 -> KV laptop_jobs_v1 (allowed in _worker.js). Checks:
+    laptop reporting (warn 40 min, fail 90 min silent), exit 0, on time (1.25 x the trigger gap + 1 h), own verdict OK, gateway.
+    A data job failing fails the dataset, so /api/core/quality raises the desk alert; housekeeping and broadcasts warn. A data job that
+    exits non-zero but wrote its stores after it started warns (the OI download's own compare). JOBS maps each job to the stores it feeds.
+  - First live read 14:07: 23 jobs, 4 data jobs failing (the three IBKR central-bank / basis / skew / chain runs, OI), IB Gateway not
+    listening, CB 0630 and the R2 backup missed their Saturday runs.

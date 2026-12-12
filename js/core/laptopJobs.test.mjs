@@ -34,5 +34,8 @@ assert.equal(coreStore(rep([]), { now: now + 45 * 6e4 }).quality.status, 'warn')
 assert.equal(coreStore(rep([]), { now: now + 2 * 3600e3 }).quality.status, 'fail');
 assert.equal(coreStore(null, { now }).quality.status, 'fail');
 assert.equal(coreStore(null, { now, uptimeMin: 5 }).quality.status, 'warn');
+// a data job that exits 1 but wrote its store after it started only warns (the OI download's own compare)
+assert.equal(jobQuality(job('Download OI data', { result: 1, last: '2026-12-12T06:25:00Z', gapH: 48 }), now, { oi_store: Date.parse('2026-12-12T07:01:00Z') }).status, 'warn');
+assert.equal(jobQuality(job('Download OI data', { result: 1, last: '2026-12-12T06:25:00Z', gapH: 48 }), now, { oi_store: Date.parse('2026-12-11T07:01:00Z') }).status, 'fail');
 assert.ok(QUALITY.every(q => q.id && q.what));
 console.log('core laptop-jobs: ok');
