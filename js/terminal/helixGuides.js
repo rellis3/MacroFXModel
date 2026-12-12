@@ -580,7 +580,8 @@ export const HELIX_GUIDES = [
     read: [
       'Left to right is the day (00:00 to 22:00); across the floor is price. The bright line is today so far, ending at the NOW gate.',
       'The ridge rises where many past sessions pass the same price at the same time: tall and narrow means little room left, low and wide means the day can still travel.',
-      'The gold rails are the 5% and 95% edges; their prices are written at 22:00. Drag to turn it; PREV and NEXT change the market.'
+      'The gold rails are the 5% and 95% edges; their prices are written at 22:00. Drag to turn it; PREV and NEXT change the market.',
+      'Once the ridge has risen, today’s white line carries on over its crest as one real past session: the most typical path once the analysis layers lean the valley, each at its tested hit rate.'
     ],
     unusual: 'A ridge that stays tall late into the day (a quiet market that rarely breaks out), or today’s line already outside the gold rails.',
     notTell: 'Direction. Every past session is also used upside down, so the valley is symmetric by design: how far, never which way. Being scored every evening against a plain clock; not yet shown to be calibrated.',
@@ -606,7 +607,8 @@ export const HELIX_GUIDES = [
     read: [
       'The shaded bands hold the middle 50% and 90% of those past sessions at each point in the day; the faint threads are single past sessions.',
       'The river is mirror-symmetric on purpose: every past session also appears upside down, so it says how far the market may still travel, never which way.',
-      'A level you add shows how many of those sessions reached it from now.'
+      'A level you add shows how many of those sessions reached it from now.',
+      'Once every path is drawn they dim, and one gold line draws through them: the most typical real past session after the analysis layers lean the river, each only as far as its tested hit rate allows. Near 50% the line is chosen for its shape (when the day moves), not its direction.'
     ],
     unusual: 'A river much wider or narrower than usual for the time of day, or price already outside the 90% band.',
     notTell: 'Direction. Earlier tests found intraday conditioning helps the width of the day, not its direction. The river is being scored every day against a plain clock and is not yet shown to be calibrated.',

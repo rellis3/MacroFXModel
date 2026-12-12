@@ -4,7 +4,7 @@
 // Helix does not SPEAK the river's numbers until the cloud has passed its calibration test (prereg Q3), so this view has no say() and no headline figure, and no SHOW scene
 // or broadcast segment uses it yet. After Q3 passes, adding it to the broadcast segment tiers is the one switch.
 import { registerJarvisModule } from './jarvisModules.js';
-import { drawRiver, riverWords, drawBook, bookWords } from './riverDraw.js';
+import { drawRiver, riverWords, chosenWords, drawBook, bookWords } from './riverDraw.js';
 import { ownerLink } from './links.js';
 
 const TTL = 60_000, KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -32,10 +32,10 @@ function draw(ctx, g, api) {
   const { W, H, C, fade, compact, t } = g;
   const want = chosen(api); if (!S.busy && (want !== S.key || Date.now() - S.at > TTL)) loadRiver(api, want);
   if (S.d?.ok && S.t0 == null) S.t0 = t;
-  const reveal = S.t0 == null ? 0 : Math.min(1, (t - S.t0) / 2.4);
+  const reveal = S.t0 == null ? 0 : Math.min(1, (t - S.t0) / 2.4), cr = S.t0 == null ? 0 : Math.max(0, Math.min(1, (t - S.t0 - 2.6) / 2));   // every world first, then the one line
   const pad = compact ? 14 : 48, top = compact ? 64 : 92, bottom = compact ? 90 : 120;
   const box = { x: pad, y: top, w: W - pad * 2, h: Math.max(160, H - top - bottom) };
-  drawRiver(ctx, box, S.d, { C: { tx: C.tx, tx2: C.tx2, acc: C.blue, gold: C.gold, up: C.up, dn: C.dn }, fade: fade * (0.94 + 0.06 * Math.sin(t * 1.3)), reveal, font: compact ? 10 : 12, compact });
+  drawRiver(ctx, box, S.d, { C: { tx: C.tx, tx2: C.tx2, acc: C.blue, gold: C.gold, up: C.up, dn: C.dn }, fade: fade * (0.94 + 0.06 * Math.sin(t * 1.3)), reveal, chosenReveal: cr, collapse: cr, font: compact ? 10 : 12, compact });
   if (!compact) {
     const l = S.list ?? KEYS, i = Math.max(0, l.indexOf(S.key));
     ctx.save(); ctx.globalAlpha = fade * 0.8; ctx.fillStyle = C.tx2; ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -78,7 +78,7 @@ registerJarvisModule({
     const esc = api.esc, l = S.list ?? KEYS, cur = chosen(api);
     pane.innerHTML = `<h3>THE RIVER</h3><p>The rest of today for one market, from past London sessions like this one: the darker the band, the more of those sessions passed through it. Symmetric by design: it shows how far, never which way. Being scored against a plain clock every day; not yet shown to be calibrated.</p><div class="jv-row"><select data-rv="mk" aria-label="Market">${l.map(k => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select> ${ownerLink('multiverse.html', 'Full page', { target: '_blank', hide: true })}</div><div data-rv="out" class="muted"></div>`;
     const out = pane.querySelector('[data-rv="out"]');
-    const fill = async k => { const d = await loadRiver(api, k, true); if (!pane.isConnected) return; out.textContent = d?.ok ? riverWords(d, null) : (d?.error ?? 'No river for this market right now.'); };
+    const fill = async k => { const d = await loadRiver(api, k, true); if (!pane.isConnected) return; out.textContent = d?.ok ? [riverWords(d, null), chosenWords(d)].filter(Boolean).join(' ') : (d?.error ?? 'No river for this market right now.'); };
     pane.querySelector('[data-rv="mk"]').onchange = e => { api.st.sel = e.target.value; fill(e.target.value); };
     fill(cur);
     const bk = document.createElement('p'); bk.className = 'muted'; pane.appendChild(bk);

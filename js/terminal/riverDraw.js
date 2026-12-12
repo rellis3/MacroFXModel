@@ -54,10 +54,22 @@ export function riverWords(d, asOf = null) {
   return `${weekend}${left}${band} It says how far, never which way.`;
 }
 
+const pctS = p => `${Math.round(p * 1000) / 10}%`;
+/** Plain words for the chosen line: what picked it and how much the lean is worth (each layer at its tested rate). */
+export function chosenWords(d) {
+  const ch = d?.chosen; if (!ch?.pts?.length) return null;
+  const hName = { 1: '1-day bias', 3: '5-day rule', 5: '5-day rule', 20: '20-day rule' };
+  const parts = (ch.lean?.layers ?? []).map(l => /LONG|SHORT/.test(l.view) && l.prob !== 0.5 ? `${hName[l.h] ?? `${l.h}-day`} ${l.view.replace('LEAN ', 'leans ').toLowerCase()} (right ${pctS(l.prob)} when tested)` : null).filter(Boolean);
+  const lean = Math.abs(ch.pUp - 0.5) < 0.005 ? 'The layers add no tested lean today, so the line is chosen for its shape alone: when the day moves and how far, not which way.'
+    : `The layers lean ${ch.pUp > 0.5 ? 'up' : 'down'}: ${pctS(ch.pUp)} of the rest of today closes ${ch.pUp > 0.5 ? 'higher' : 'lower'} once they are laid on${parts.length ? ` (${parts.join('; ')})` : ''}. That is the size of the evidence, so the tilt is small.`;
+  const end = ch.pts.at(-1);
+  return `The gold line is one real past London session (${ch.date}${ch.mirror ? ', mirrored' : ''}), the most typical of all the paths once the layers have leaned them; it ends at ${fmtPrice(end, d.price)}. ${lean} Being scored every evening against a flat line and the untilted cloud (prereg Q7).`;
+}
+
 /**
  * Draw the river. ctx = 2D context; box = { x, y, w, h } in canvas px; d = /api/multiverse/cloud answer.
  * opts: { C: { tx, tx2, acc, gold, up, dn, bg }, fade (0..1), reveal (0..1: the threads grow out of NOW), replay: { d: the full-day answer, p (0..1) } | null,
- *         font (px, default 11), compact, title (bool, default true) }
+ *         font (px, default 11), compact, title (bool, default true), chosen (default true: draw d.chosen), chosenReveal (0..1), collapse (0..1: dim the other paths) }
  */
 export function drawRiver(ctx, box, d, opts = {}) {
   const C = { tx: 'white', tx2: 'gray', acc: 'steelblue', gold: 'goldenrod', up: 'seagreen', dn: 'indianred', ...(opts.C ?? {}) };   // callers pass the theme's colours (opts.C); these named ones are only a fallback
@@ -99,7 +111,7 @@ export function drawRiver(ctx, box, d, opts = {}) {
   if (paths.length) {
     ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();   // tail sessions stay inside the plot
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = C.acc; ctx.lineWidth = compact ? 0.8 : 1;
-    const a = Math.min(0.5, 6 / paths.length + 0.02);
+    const a = Math.min(0.5, 6 / paths.length + 0.02) * (d.chosen && opts.chosen !== false ? 1 - 0.55 * Math.max(0, Math.min(1, opts.collapse ?? 1)) : 1);   // the chosen line: the other worlds dim
     for (const p of paths) {
       const n = Math.max(1, Math.round(p.pts.length * reveal));
       ctx.globalAlpha = fade * a; ctx.beginPath(); ctx.moveTo(xNow, Y(d.price));
@@ -107,6 +119,20 @@ export function drawRiver(ctx, box, d, opts = {}) {
       ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.restore();
+  }
+  // the chosen line (phase 3): the runners-up faint, then the one path drawn through the river in gold
+  const ch = opts.chosen !== false ? d.chosen : null;
+  if (ch?.pts?.length) {
+    const cr = Math.max(0, Math.min(1, opts.chosenReveal ?? 1)), line = (pts, upto) => { ctx.beginPath(); ctx.moveTo(xNow, Y(d.price)); for (let i = 0; i < upto; i++) ctx.lineTo(X(k + i + 1), Y(pts[i])); };
+    ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = C.gold;
+    for (const r of ch.runners ?? []) { ctx.globalAlpha = fade * 0.13 * cr; ctx.lineWidth = 1; line(r.pts, r.pts.length); ctx.stroke(); }
+    const n = Math.max(1, Math.round(ch.pts.length * cr));
+    for (const [al, lw] of [[0.10, compact ? 7 : 10], [0.22, compact ? 3.5 : 5], [0.95, compact ? 1.6 : 2.2]]) { ctx.globalAlpha = fade * al; ctx.lineWidth = lw; line(ch.pts, n); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    if (cr > 0) { const xe = X(k + n), ye = Y(ch.pts[n - 1]); ctx.globalAlpha = fade; ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(xe, ye, compact ? 3 : 4, 0, 6.2832); ctx.fill(); }
+    ctx.restore();
+    if (cr >= 1) { ctx.globalAlpha = fade; ctx.font = `600 ${fs}px ui-monospace,monospace`; ctx.textAlign = 'left'; ctx.fillStyle = C.gold; ctx.fillText(`THE LINE · ${Math.round(ch.pUp * 100)}% up`, right + 4, Y(ch.pts.at(-1))); }
   }
   // band edges
   for (const [i, al] of [[0, 0.55], [4, 0.55], [1, 0.35], [3, 0.35]]) {

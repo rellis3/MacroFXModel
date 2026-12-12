@@ -31,7 +31,7 @@ const daysBetween = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T0
 const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
 export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async () => [], now = () => Date.now(), log = console,
-  localDir = process.env.MULTIVERSE_LOCAL_DIR || null, getHistory = null, buildInsts = [], getBook = null,
+  localDir = process.env.MULTIVERSE_LOCAL_DIR || null, getHistory = null, buildInsts = [], getBook = null, getOutlook = null,
   resultsDir = fileURLToPath(new URL('../analysis/output/multiverse-engine/', import.meta.url)) } = {}) {
   const libs = new Map();                            // inst -> { at, lib } (LRU by insertion order)
   const outCache = new Map();
@@ -148,6 +148,21 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     return { k, price, today: t, out: M.cloud(lib, { upto: st.upto, today: t, k, price, sigma: sg.sigma, levels, nPaths, clock, fine }) };
   }
 
+  // ── the chosen path (phase 3): the layers' lean at their tested rates, the most typical real path in the tilted cloud ──────
+  const OUTLOOK_KEY = { GOLD: 'XAUUSD', SILVER: 'XAGUSD', NQ: 'NAS100', SPX500: 'US500', DE30: 'DE40' };
+  let outlook = { at: 0, body: null };
+  async function leanFor(inst, k) {
+    if (!getOutlook) return { ...M.leanFromOutlook(null), source: null };
+    if (now() - outlook.at > 10 * 60e3) { outlook = { at: now(), body: await getOutlook().catch(e => { noteErr('outlook', e); return null; }) }; }
+    const b = outlook.body?.data ?? outlook.body, a = b?.assets?.[OUTLOOK_KEY[inst] ?? inst] ?? null;
+    return { ...M.leanFromOutlook(a, (M.SLOTS - k) / M.SLOTS), source: a ? 'macro-outlook' : null, outlookDate: b?.today ?? null, asset: a?.asset ?? null };
+  }
+  async function chosenAt(st, at, { clock = false, fine = false, nRunners = 12 } = {}) {
+    const n = nowOf(st, at), lean = await leanFor(st.inst, n.k);
+    const c = M.chosenPath(st.lib, { upto: st.upto, today: n.t, k: n.k, price: n.price, sigma: st.sg.sigma, pUp: lean.pUp, clock, fine, nRunners });
+    return { ...c, lean };
+  }
+
   app.get('/api/multiverse/cloud', async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
@@ -156,18 +171,19 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       const at = req.query.at != null && req.query.at !== '' ? Math.max(0, Math.min(87, parseInt(req.query.at, 10) || 0)) : null;
       const levels = String(req.query.levels ?? '').split(',').filter(x => x.trim() !== '').map(Number).filter(x => Number.isFinite(x) && x > 0).slice(0, 12);
       const clock = req.query.clock === '1', nPaths = Math.max(0, Math.min(400, parseInt(req.query.paths ?? '160', 10) || 0));
-      const key = `${inst}|${at}|${levels.join(',')}|${clock}|${nPaths}`, hit = outCache.get(key);
+      const key = `${inst}|${at}|${levels.join(',')}|${clock}|${nPaths}|${req.query.chosen ?? ''}`, hit = outCache.get(key);
       if (hit && now() - hit.at < 60e3) return res.json(hit.data);
       const st = await stateFor(inst);
       if (!st.ok) return res.json({ ok: false, inst, error: st.error, note: M.NOTE });
       const c = cloudAt(st, at, { levels, clock, nPaths });
+      const chosen = nPaths > 0 && req.query.chosen !== '0' && !clock ? await chosenAt(st, at).catch(e => { noteErr('chosen', e); return null; }) : null;
       const { today, lib, sg } = st;
       const data = {
         ok: true, v: M.VERSION, inst, date: today.date, lastSession: !!st.lastSession, asOf: now(), lastBar: today.lastT, k: c.k, done: today.done, closed: today.done >= M.SLOTS,
         price: c.price, open: today.open, sigma: sg.sigma, volmom: sg.volmom, tag: Object.keys(M.TAGS).find(x => M.TAGS[x] === st.tag), wd: st.wd,
         slotMin: M.SLOT_MIN, sessionStartMs: Date.parse(`${today.date}T00:00:00Z`) - londonOffsetMs(today.date),
         past: { C: today.C.map(x => +(today.open * Math.exp(x)).toPrecision(8)), H: today.H.map(x => +(today.open * Math.exp(x)).toPrecision(8)), L: today.L.map(x => +(today.open * Math.exp(x)).toPrecision(8)) },
-        ...c.out, library: { n: lib.n, used: st.upto, first: lib.dates[0], last: lib.dates[lib.n - 1], dev: lib.dev, source: lib.source }, note: M.NOTE,
+        ...c.out, chosen, library: { n: lib.n, used: st.upto, first: lib.dates[0], last: lib.dates[lib.n - 1], dev: lib.dev, source: lib.source }, note: M.NOTE,
       };
       if (outCache.size > 200) outCache.clear();
       outCache.set(key, { at: now(), data });
@@ -270,8 +286,10 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
           const st = await stateFor(inst);
           if (!st.ok || st.today.done < due) continue;
           const a = cloudAt(st, due, { nPaths: 0, fine: true }), b = cloudAt(st, due, { nPaths: 0, fine: true, clock: true });
+          const ch = await chosenAt(st, due, { fine: true, nRunners: 0 }).catch(e => { noteErr(`chosen snap ${inst}`, e); return null; });
           await r2Put(key, { v: M.VERSION, inst, date: lp.date, k: due, storedAt: new Date(now()).toISOString(), price: a.price, sigma: st.sg.sigma,
-            ess: a.out.ess, upto: st.upto, dev: st.lib.dev, source: st.lib.source, cloud: { close: a.out.fineClose, range: a.out.fineRange }, clock: { close: b.out.fineClose, range: b.out.fineRange } });
+            ess: a.out.ess, upto: st.upto, dev: st.lib.dev, source: st.lib.source, cloud: { close: a.out.fineClose, range: a.out.fineRange }, clock: { close: b.out.fineClose, range: b.out.fineRange },
+            ...(ch ? { chosen: { pUp: ch.pUp, theta: ch.theta, z: ch.z, close: ch.fineTilted, date: ch.date, mirror: ch.mirror, lean: ch.lean.layers, source: ch.lean.source } } : {}) });
           wrote++;
         } catch (e) { noteErr(`snap ${inst}`, e); }
       }
@@ -294,6 +312,22 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     if (lp.mins >= M.SLOTS * M.SLOT_MIN + 10 && !(await r2Get(`${PFX}/score/${lp.date}.json`).catch(() => null))) await scoreDay(lp.date, insts);
   }
 
+  /** The day's chosen-path record: tilt skill (tilted vs untilted cloud on the close), line skill (line vs flat line), lean hit rate. */
+  function chosenDay(rows) {
+    const r = rows.filter(x => x.chosen && Number.isFinite(x.chosen.crpsClose)); if (!r.length) return {};
+    const s = f => r.reduce((a, x) => a + f(x), 0), leaning = r.filter(x => Math.abs(x.chosen.pUp - 0.5) > 1e-6);
+    return { chosenN: r.length, tiltSkill: 1 - s(x => x.chosen.crpsClose) / s(x => x.cloud.crpsClose), lineSkill: 1 - s(x => x.chosen.maeLine) / s(x => x.chosen.maeFlat),
+      leanN: leaning.length, leanHit: leaning.length ? leaning.filter(x => (x.chosen.pUp > 0.5) === x.chosen.up).length / leaning.length : null };
+  }
+
+  /** Q7 (prereg A5): the tilted close against the untilted cloud (CRPS), and the line against a flat line at the price (mean |error| per slot, sigma units). */
+  function chosenScore(s, day, base) {
+    const y = [], yC = (day.C[M.SLOTS - 1] - base) / s.sigma;
+    for (let i = s.k; i < M.SLOTS; i++) y.push((day.C[i] - base) / s.sigma);
+    let eLine = 0, eFlat = 0; y.forEach((v, i) => { eLine += Math.abs((s.chosen.z[i] ?? 0) - v); eFlat += Math.abs(v); });
+    return { pUp: s.chosen.pUp, crpsClose: s.chosen.close ? M.crpsFromQuantiles(s.chosen.close, yC) : null, maeLine: eLine / y.length, maeFlat: eFlat / y.length, up: yC > 0 };
+  }
+
   async function scoreDay(date, insts) {
     const rows = [];
     for (const inst of insts) {
@@ -310,13 +344,15 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
           const yR = Math.max((hi - lo) / s.sigma, Math.abs(yC));
           rows.push({ inst, k: s.k, yClose: yC, yRange: yR, dev: !!s.dev, source: s.source ?? null,
             cloud: { crpsClose: M.crpsFromQuantiles(s.cloud.close, yC), crpsRange: M.crpsFromQuantiles(s.cloud.range, yR), cover90: s.cloud.close[4] <= yC && yC <= s.cloud.close[94], pct: M.percentileOf(s.cloud.close, yC) },
-            clock: { crpsClose: M.crpsFromQuantiles(s.clock.close, yC), crpsRange: M.crpsFromQuantiles(s.clock.range, yR), cover90: s.clock.close[4] <= yC && yC <= s.clock.close[94] } });
+            clock: { crpsClose: M.crpsFromQuantiles(s.clock.close, yC), crpsRange: M.crpsFromQuantiles(s.clock.range, yR), cover90: s.clock.close[4] <= yC && yC <= s.clock.close[94] },
+            ...(s.chosen?.z?.length ? { chosen: chosenScore(s, day, base) } : {}) });
         }
       } catch (e) { noteErr(`score ${inst}`, e); }
     }
     const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
     const out = { ok: true, v: M.VERSION, date, scoredAt: new Date(now()).toISOString(), n: rows.length, rows,
-      day: rows.length ? { skillRange: 1 - sum(r => r.cloud.crpsRange) / sum(r => r.clock.crpsRange), skillClose: 1 - sum(r => r.cloud.crpsClose) / sum(r => r.clock.crpsClose), cover90: sum(r => r.cloud.cover90 ? 1 : 0) / rows.length } : null };
+      day: rows.length ? { skillRange: 1 - sum(r => r.cloud.crpsRange) / sum(r => r.clock.crpsRange), skillClose: 1 - sum(r => r.cloud.crpsClose) / sum(r => r.clock.crpsClose), cover90: sum(r => r.cloud.cover90 ? 1 : 0) / rows.length,
+        ...chosenDay(rows) } : null };
     if (getBook) out.book = await scoreBook(date).catch(e => { noteErr('score book', e); return []; });
     await r2Put(`${PFX}/score/${date}.json`, out);
     const roll = (await r2Get(`${PFX}/score/_summary.json`).catch(() => null)) ?? { ok: true, days: [] };

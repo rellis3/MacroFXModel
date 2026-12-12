@@ -1,7 +1,7 @@
 // js/terminal/riverView.js: the Desk Terminal's RIVER tab (preview, surface tab.river): the Multiverse cloud for one market, live, drawn by the shared renderer (riverDraw.js),
 // the same picture as multiverse.html and Helix's RIVER view. Data: /api/multiverse/cloud (js/multiverseRoutes.js). Redraws every minute while the tab is open; idle when it is not.
 // DESCRIPTION ONLY: the river is symmetric by design; it shows how far a market can still travel today, never which way.
-import { drawRiver, riverWords, drawBook, bookWords, drawScorecard, scorecardWords } from './riverDraw.js';
+import { drawRiver, riverWords, chosenWords, drawBook, bookWords, drawScorecard, scorecardWords } from './riverDraw.js';
 import { ownerLink } from './links.js';
 
 const FALLBACK = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -48,7 +48,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     data = await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&levels=${lv}&paths=160${mode === 'live' ? '' : `&at=${mode}`}`);
     full = mode === 'live' ? null : await getJson(`/api/multiverse/cloud?inst=${encodeURIComponent(inst)}&paths=0`);
     $('#rv-st').textContent = data?.ok ? (data.library?.dev ? 'DEV LIBRARY: not for use' : '') : '';
-    $('#rv-words').textContent = data?.ok ? riverWords(data, mode === 'live' ? null : '07:00') : (data?.error ?? '');
+    $('#rv-words').textContent = data?.ok ? [riverWords(data, mode === 'live' ? null : '07:00'), chosenWords(data)].filter(Boolean).join(' ') : (data?.error ?? '');
     paint();
   }
   async function enter() {

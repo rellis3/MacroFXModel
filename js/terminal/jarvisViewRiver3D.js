@@ -6,6 +6,8 @@
 //   across the floor price: the day so far comes in from the left as one bright line and stops at the NOW gate.
 //   threads          past London sessions like today, laid on from now to 22:00 at today's volatility (the same 160 to 200 paths the 2D river draws),
 //                    faint and additive on the floor, so where many agree they glow.
+//   the line         phase 3: today's white line carries on from NOW over the ridge as ONE real past session, the most typical once the layers
+//                    (macro outlook: 1-day bias, validated 5/20-day rules, each at its tested rate) have leaned the cloud; the runners-up stay faint.
 //   the ridge        height = how densely those sessions pass each price at each quarter-hour (riverDraw.js densityGrid): a tall narrow ridge = little room
 //                    left; a low wide one = a day that can still travel. The 5% and 95% edges run along the floor as gold rails, priced at the far end.
 // DATA  /api/multiverse/cloud (js/multiverseRoutes.js), the same answer as the River tab and multiverse.html; a 60-second cache.
@@ -13,7 +15,7 @@
 // passed its calibration test (prereg Q3), so there is no SHOW scene and no say() here.
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
-import { densityGrid, priceRange, fmtPrice, riverWords, SLOTS } from './riverDraw.js';
+import { densityGrid, priceRange, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
 
 const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72;
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -37,10 +39,10 @@ async function load(api, key = null, force = false) {
 function setup(L, H, api) {
   const { THREE } = L, kit = H.kit, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
   scene.add(kit.dust(1400, 40, api.colours?.()?.tx2 || 'white'));
-  let grp = null, geo = null, C0 = null, surf = null, threads = null;
+  let grp = null, geo = null, C0 = null, surf = null, threads = null, chLine = null, runners = null;
   load(api);
   const X = slot => -LEN / 2 + slot / SLOTS * LEN;
-  const dispose = () => { if (!grp) return; scene.remove(grp); kit.forget(grp); grp.traverse(o => o.geometry?.dispose?.()); grp = null; surf = threads = null; };
+  const dispose = () => { if (!grp) return; scene.remove(grp); kit.forget(grp); grp.traverse(o => o.geometry?.dispose?.()); grp = null; surf = threads = chLine = runners = null; };
 
   function build(g) {
     dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; if (!d?.ok) return;
@@ -92,6 +94,19 @@ function setup(L, H, api) {
       grp.add(kit.lineSegs(ribs, C.blue, 1, 0.16));
       surf.userData.nx = nx;
     }
+    // the chosen line (phase 3): the most typical real path once the layers have leaned the cloud, riding over the ridge in gold; runners-up faint on the floor
+    if (d.chosen?.pts?.length) {
+      // it rides the ridge: its height is how many worlds pass where it goes, so it shows it is a typical path, not an outlier
+      const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1;
+      const crest = (i, p) => { if (!dg) return 0; const r = dg.rows[Math.min(dg.rows.length - 1, i)], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0; return Math.min(1.15, Math.pow((r[j0] * (1 - f) + r[Math.min(NZ - 1, j0 + 1)] * f) / ref, 0.8)) * HU; };
+      const pts = [[X(k), 0.12, Z(d.price)], ...d.chosen.pts.map((p, i) => [X(k + i + 1), crest(i, p) + 0.14, Z(clamp(p, p0, p1))])];
+      geo.chosenPts = pts;
+      chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.tx, 2.6, 0.95), head: kit.flare(C.tx, 0.7, 0.95) };
+      grp.add(chLine.glow, chLine.core, chLine.head);
+      const rs = [];
+      for (const r of d.chosen.runners ?? []) { let prev = [X(k), 0.03, Z(d.price)]; r.pts.forEach((v, i) => { const q = [X(k + i + 1), 0.03, Z(clamp(v, p0, p1))]; rs.push([...prev, ...q]); prev = q; }); }
+      if (rs.length) { runners = kit.lineSegs(rs, C.tx, 1, 0.1); grp.add(runners); }
+    }
     // the 5% and 95% rails along the floor
     for (const qi of [0, 4]) {
       const pts = [[X(k), 0.03, Z(d.price)], ...(d.bands ?? []).map(b => [X(b.slot), 0.03, Z(b.q[qi])])];
@@ -109,7 +124,17 @@ function setup(L, H, api) {
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
       if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.22 * r; }
-      if (threads) threads.material.opacity = THREAD_A(S.d?.paths?.length) * r;
+      const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
+      if (threads) threads.material.opacity = THREAD_A(S.d?.paths?.length) * r * (chLine ? 1 - 0.6 * cr : 1);
+      if (chLine && geo?.chosenPts) {
+        const P = geo.chosenPts, n = Math.max(2, Math.round(P.length * cr)), part = P.slice(0, n);
+        if (chLine.n !== n) {                                              // rebuilt as it grows: a fat line keeps the instance count it was first drawn with
+          for (const kk of ['glow', 'core']) { grp.remove(chLine[kk]); kit.forget(chLine[kk]); }
+          chLine.glow = kit.line(part, g.C.gold, 10, 0.2); chLine.core = kit.line(part, g.C.tx, 2.6, 0.95); grp.add(chLine.glow, chLine.core); chLine.n = n;
+        }
+        chLine.glow.visible = chLine.core.visible = chLine.head.visible = cr > 0; chLine.head.position.set(...part[part.length - 1]);
+        if (runners) runners.material.opacity = 0.1 * cr;
+      }
       const aspect = g.W / Math.max(1, g.H), glide = H.calm ? 0 : Math.sin(t * 0.09) * 0.08;
       H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.35) + glide }, { dist: (aspect < 1 ? 24 : 17), elev: 0.5, target: [geo ? X(geo.k) * 0.4 : 0, 0.6, 0] });
     },
@@ -121,6 +146,7 @@ function setup(L, H, api) {
       ctx.fillText(`THE MULTIVERSE · ${d.inst}${d.lastSession ? ` · replay of ${d.date}` : ''}`, x0, y0);
       ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
       ctx.fillText(`${d.library?.used ?? '?'} past London sessions like today · ridge = where they bunch · gold = 5% and 95% · how far, never which way · being scored`, x0, y0 + F * 1.6);
+      if (d.chosen && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(`the bright line: the most typical past session once the layers lean it · ${(d.chosen.pUp * 100).toFixed(1)}% up (each layer at its tested rate) · ${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}`, x0, y0 + F * 3); }
       const words = riverWords(d, null); if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 60); }
       if (!g.compact) { ctx.fillStyle = C.tx2; ctx.textAlign = 'right'; ctx.fillText('◂ PREV    NEXT ▸', g.W - x0, y0); g.hit('mv:prev', g.W - x0 - 100, y0); g.hit('mv:next', g.W - x0 - 20, y0); }
       if (geo) {
@@ -145,6 +171,6 @@ registerJarvisModule({
   })],
   async render(pane, api) {
     const d = await load(api, null, true); if (!pane.isConnected) return;
-    pane.innerHTML = `<h3>THE MULTIVERSE</h3><p>The river in 3D. Left to right is the London day; across the floor is price. Every faint thread is a past London session like today, laid on from now; the glowing ridge rises where many of them pass, so a tall narrow ridge means little room left and a low wide one means the day can still travel. The gold rails are the 5% and 95% edges. Symmetric by design: how far, never which way. Being scored every evening; not yet shown to be calibrated.</p><p class="muted">${api.esc(d?.ok ? riverWords(d, null) : d?.error ?? '')}</p>`;
+    pane.innerHTML = `<h3>THE MULTIVERSE</h3><p>The river in 3D. Left to right is the London day; across the floor is price. Every faint thread is a past London session like today, laid on from now; the glowing ridge rises where many of them pass, so a tall narrow ridge means little room left and a low wide one means the day can still travel. The gold rails are the 5% and 95% edges. Symmetric by design: how far, never which way. Being scored every evening; not yet shown to be calibrated.</p><p class="muted">${api.esc(d?.ok ? [riverWords(d, null), chosenWords(d)].filter(Boolean).join(' ') : d?.error ?? '')}</p>`;
   },
 });
