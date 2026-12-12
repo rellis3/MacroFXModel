@@ -218,6 +218,13 @@
    "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
+   "slug": "dark-pools-off-exchange-trading",
+   "title": "Dark pools, from scratch",
+   "minutes": 15,
+   "blurb": "What a dark pool hides and what it doesn't: midpoint prices borrowed from the lit market, fills printed on the tape within seconds, the fill rate that decides whether hiding pays, and the Barclays LX case.",
+   "lesson": "lessons/dark-pools-off-exchange-trading.html"
+  },
+  {
    "slug": "data-architecture-storage-versioning",
    "title": "Data architecture and versioning, from scratch",
    "minutes": 21,
@@ -1168,6 +1175,13 @@
    "minutes": 19,
    "blurb": "How a vol move alone, or a day passing alone, forces a dealer to re-hedge: vanna, charm, vomma and the niche three, and the day the small terms became the loss.",
    "lesson": "lessons/second-order-greeks.html"
+  },
+  {
+   "slug": "shadow-banking-repo-chain",
+   "title": "Shadow banking and the repo chain, from scratch",
+   "minutes": 18,
+   "blurb": "Follow one dollar from a money fund to a hedge fund, see why a doubled haircut halves the book, and watch September 2019, when overnight repo hit 5.25% with $1.4 trillion of reserves in the system.",
+   "lesson": "lessons/shadow-banking-repo-chain.html"
   },
   {
    "slug": "sharpe-family-deflated",
