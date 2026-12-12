@@ -486,7 +486,7 @@ function renderExceptions() {
   }
 
   const cs = S.credit?.current;
-  if (cs && cs.exposure < 1) items.push({ cls: cs.exposure === 0 ? 'c-red' : 'c-amber', txt: `Credit stress: CSI ${fmt(cs.csi, 2)}σ → exposure tier ${cs.exposure} (${cs.date})` });
+  if (cs && cs.exposure < 1) items.push({ cls: cs.exposure === 0 ? 'c-red' : 'c-amber', txt: `Credit stress: CSI ${fmt(cs.csi, 2)}σ (${cs.date}); the CSI gate tested null, so this is descriptive only, not a sizing tier` });
 
   for (const c of (S.cot?.instruments || [])) {
     // one scale (owner 2026-12-03): z and percentile of net as a share of open interest; the raw contract-count read is retired

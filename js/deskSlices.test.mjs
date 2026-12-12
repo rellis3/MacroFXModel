@@ -42,4 +42,11 @@ t('daily-read hands over today only; a slice that throws falls back to the defau
   assert.deepEqual(sliceFeed('no-such-feed', { series: [1], v: 2 }), { v: 2 });
 });
 
+t('credit-stress: the exposure tier is dropped and the NULL gate verdict travels with the slice', () => {
+  const s = sliceFeed('credit-stress', { current: { date: '2026-12-10', csi: 1.3, exposure: 0.5, componentZ: { quality: 1 } }, evaluation: { pass: false, verdict: 'no-gate' }, primary: { a: 1 }, csiSeries: [1, 2] });
+  assert.equal(s.current.exposure, undefined); assert.equal(s.current.csi, 1.3);
+  assert.equal(s.evaluation.verdict, 'no-gate'); assert.match(s.gate, /tested: null/); assert.ok(!('csiSeries' in s));
+  assert.match(sliceFeed('credit-stress', {}).gate, /not a sizing rule/);
+});
+
 console.log(`deskSlices: ${n} tests passed`);
