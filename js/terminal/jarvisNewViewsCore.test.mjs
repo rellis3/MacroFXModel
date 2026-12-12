@@ -14,9 +14,9 @@ test('flipRows: distance in % of spot, above/below, sorted, usual-range units, n
   assert.deepEqual(f.noFlip, ['GOLD']);
 });
 
-test('flipHeadline keeps the amplified wording and the capture date', () => {
+test('flipHeadline: long/short gamma without an untested effect word (validation 2026-12-12), and the capture date', () => {
   const h = flipHeadline({ rows: [{ above: true, savedAt: '2026-11-25' }, { above: false, savedAt: '2026-11-26T01:00Z' }] });
-  assert.equal(h.hero, '1 of 2 above flip'); assert.match(h.sub, /amplified/); assert.equal(h.asOf, 'OI capture 2026-11-26');
+  assert.equal(h.hero, '1 of 2 above flip'); assert.equal(h.sub, '1 with dealers modelled long gamma, 1 short gamma'); assert.doesNotMatch(h.sub, /amplified|damped/); assert.equal(h.asOf, 'OI capture 2026-11-26');
   assert.equal(flipHeadline({ rows: [] }), null);
   assert.equal(latestCapture([{ savedAt: null }]), null);
 });

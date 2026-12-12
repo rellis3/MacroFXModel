@@ -83,7 +83,7 @@ test('spoken lines: plain, short, one caveat, no forecast words', () => {
   const rows = []; for (let k = 5800; k <= 6100; k += 25) rows.push({ strike: k, callOI: k > 5900 ? 500 : 10, putOI: k < 5900 ? 600 : 10, netGex: (k - 5880) });
   const P = buildPillar({ spot: 5930, gexProfile: rows, gammaFlip: 5880, callWall: 6000, putWall: 5800, callWallOI: 900, putWallOI: 800 }, 'SPX500_USD');
   const t = pillarScript(P, 'SPX500'); assert.match(t, /gamma flip at 5,880/); assert.match(t, /long gamma/); assert.match(t, /call wall is 6,000/); assert.match(t, /not a forecast/);
-  assert.ok(t.split(/\s+/).length <= 95, t); assert.match(t, /size of the day, not its direction/); assert.doesNotMatch(t, /\bwill\b|expect|target/i); assert.equal(pillarScript(null, 'SPX500'), null);
+  assert.ok(t.split(/\s+/).length <= 95, t); assert.match(t, /long-gamma days have been quieter than usual, partly because they come with rising markets; it is about size, never direction/); assert.doesNotMatch(t, /\bwill\b|expect|target/i); assert.equal(pillarScript(null, 'SPX500'), null);
   const D = terrainDays(rawJ, sumJ, 'SPX500_USD'), s = terrainScript(D, 'SPX500'); assert.match(s, /last 6 captures/); assert.match(s, /call wall held near 5,100/); assert.match(s, /put wall moved from 4,950 to 4,985/);
   assert.doesNotMatch(s, /\bwill\b|expect|target/i); assert.equal(terrainScript([], 'X'), null);
   assert.equal(pickMain([{ key: 'NQ' }, { key: 'SPX500' }]), 'NQ'); assert.equal(pickMain([{ key: 'SPX500' }, { key: 'GOLD' }]), 'GOLD'); assert.equal(pickMain([{ key: 'NQ' }]), 'NQ'); assert.equal(pickMain([]), null); assert.equal(fmtDay('2026-11-20'), '20 Nov');
@@ -96,12 +96,13 @@ test('box placement takes the first free candidate inside the bounds, else null'
   assert.equal(placeBox([{ x: 500, y: 0, w: 40, h: 10 }], taken, { x0: 0, y0: 0, x1: 400, y1: 400 }), null); assert.equal(placeBox([{ x: NaN }], taken), null);
 });
 
-test('pillarScript: the OI capture date, and for FX the "does not carry it" qualifier in its own sentence; the amplified wording unchanged (Helix review wave 1.9)', () => {
+test('pillarScript: the OI capture date; gamma worded as the Evidence Book supports (validation 2026-12-12: no "amplified", no FX size effect)', () => {
   const rows = []; for (let k = 1.08; k <= 1.12; k += 0.0025) rows.push({ strike: +k.toFixed(4), callOI: k > 1.1 ? 500 : 10, putOI: k < 1.1 ? 600 : 10, netGex: (k - 1.105) * 1e4 });
   const P = buildPillar({ spot: 1.1, gexProfile: rows, gammaFlip: 1.105, callWall: 1.11, putWall: 1.09, savedAt: '2026-11-26T21:40:00Z' }, 'EUR/USD');
   const t = pillarScript(P, 'EURUSD');
-  assert.match(t, /short gamma, where moves have tended to be amplified/, 'the amplified wording stays as it is');
-  assert.match(t, /That test is on equity indices; in currencies the gamma regime has not carried it\./); assert.match(t, /The open interest is from the 26 Nov capture\./);
+  assert.match(t, /modelled short gamma\./); assert.doesNotMatch(t, /amplif|damp/, 'short gamma is ordinary movement (gex-range); FX carries nothing');
+  assert.match(t, /In currencies the desk tested the gamma regime and it said nothing about the size of the day\./); assert.match(t, /The open interest is from the 26 Nov capture\./);
   const idx = pillarScript(buildPillar({ spot: 5930, gexProfile: [{ strike: 5900, callOI: 5, putOI: 9, netGex: -1 }, { strike: 5950, callOI: 9, putOI: 5, netGex: 1 }], gammaFlip: 5925 }, 'SPX500_USD'), 'SPX500');
-  assert.doesNotMatch(idx, /in currencies/); assert.doesNotMatch(idx, /open interest is from/, 'no date when the store has none');
+  assert.doesNotMatch(idx, /in currencies/i); assert.doesNotMatch(idx, /open interest is from/, 'no date when the store has none');
+  assert.match(idx, /long-gamma days have been quieter than usual/);
 });

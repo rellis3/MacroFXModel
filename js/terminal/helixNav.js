@@ -154,7 +154,7 @@ export function todayLines(inp = {}) {
   const n = inp.next;
   L.push({ sec: 'markets', label: 'NEXT RELEASE', text: n ? `${n.time} ${n.ccy} ${n.event}`.trim() : 'No high-impact release left today.', go: go('view', 'ahead'), tone: null });
   const w = inp.walls;
-  L.push({ sec: 'pos', label: 'GAMMA', text: w ? `${w.label}: call wall ${w.call}, put wall ${w.put}${w.flip ? `, flip ${w.flip}` : ''}${w.long == null ? '' : w.long ? ' · spot above the flip (long gamma, moves damped)' : ' · spot below the flip (short gamma, moves amplified)'}.` : 'No option book read yet.', go: go('view', 'flipmap'), tone: null });
+  L.push({ sec: 'pos', label: 'GAMMA', text: w ? `${w.label}: call wall ${w.call}, put wall ${w.put}${w.flip ? `, flip ${w.flip}` : ''}${w.long == null ? '' : w.long ? ' · spot above the flip (long gamma)' : ' · spot below the flip (short gamma)'}.` : 'No option book read yet.', go: go('view', 'flipmap'), tone: null });
   const a = inp.alerts;
   L.push({ sec: 'sys', label: 'ALERTS', text: a?.n ? `${a.n} today${a.last ? `; latest: ${a.last}` : ''}` : 'No alerts today.', go: go('tool', 'alerts'), tone: a?.n ? 'warn' : null });
   return L;

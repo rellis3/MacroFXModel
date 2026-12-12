@@ -94,7 +94,7 @@ test('5. a figure stays on screen: the segue never speaks it as a bare number (t
   const s = spoken(plan(inpOf(BUSY, NOW.friAm)));
   for (const bad of [/the of 38/, /The bigger picture: 4/, /where the options sit: 0\.4 percent/, /The headline number:/]) assert.doesNotMatch(s, bad);
   assert.match(s, /The bigger picture\. Policy rates from the BIS/); assert.match(s, /Positioning, and where the options sit\. In Nasdaq options/);
-  assert.match(s, /moves have tended to be amplified/, 'the gamma wording is kept');
+  assert.match(s, /modelled short gamma\. In our tests on equity indices, short-gamma days have moved about as much as usual, not more/, 'the gamma wording the Evidence Book supports (validation 2026-12-12; gex-range: short gamma is ordinary movement)'); assert.doesNotMatch(s, /amplified/);
   assert.match(gpillarLine, /^In Nasdaq options, spot is 26,721, which is 0\.4 percent below the gamma flip at 26,830/);
   const it = plan(inpOf(BUSY, NOW.friAm)).items.find(x => x.scene?.id === 'moneyglobe'); assert.equal(it.figure.value, '4', 'the figure is still on the card');
 });
@@ -381,7 +381,7 @@ test('VOICE 2. the words changed, the numbers did not: every number said now was
   }
   // description only, the gamma wording kept
   const all = Object.values(PROGS).flatMap(P => linesOf(P).map(x => x.text)).join(' ');
-  assert.match(all, /moves have tended to be amplified/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i);
+  assert.match(all, /short-gamma days have moved about as much as usual/); assert.doesNotMatch(all, /tended to be amplified/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i);
 });
 
 // ───────── THE PODCAST'S LOOK-BACK ("Last week we said…", js/jarvis/helixPodcastLookback.js, 28 Nov 2026): every kind and every outcome, spoken by the weekly template, through
