@@ -1,0 +1,629 @@
+{
+ "prereg": "forge/RIVER_VS_RANGE_CALC_PREREG.md",
+ "seed": 20261212,
+ "markets": 34,
+ "rows": 32026,
+ "audit": {
+  "AUDCAD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0016
+  },
+  "AUDCHF": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0018
+  },
+  "AUDJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0023
+  },
+  "AUDNZD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0011
+  },
+  "AUDUSD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0022
+  },
+  "CADCHF": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0015
+  },
+  "CADJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0019
+  },
+  "CHFJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0017
+  },
+  "DE30": {
+   "fh_rows": 2716,
+   "fh_oos_window": 925,
+   "joined": 925,
+   "lib_vs_rhl_median_gap": 0.0032
+  },
+  "EURAUD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0016
+  },
+  "EURCAD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0013
+  },
+  "EURCHF": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0011
+  },
+  "EURGBP": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0009
+  },
+  "EURJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0017
+  },
+  "EURNZD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0016
+  },
+  "EURUSD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0016
+  },
+  "GBPAUD": {
+   "fh_rows": 2770,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0017
+  },
+  "GBPCAD": {
+   "fh_rows": 2770,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0014
+  },
+  "GBPCHF": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0014
+  },
+  "GBPJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0019
+  },
+  "GBPNZD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0016
+  },
+  "GBPUSD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0017
+  },
+  "GOLD": {
+   "fh_rows": 2758,
+   "fh_oos_window": 939,
+   "joined": 939,
+   "lib_vs_rhl_median_gap": 0.0037
+  },
+  "NQ": {
+   "fh_rows": 2761,
+   "fh_oos_window": 941,
+   "joined": 940,
+   "lib_vs_rhl_median_gap": 0.004
+  },
+  "NZDCAD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0017
+  },
+  "NZDJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0023
+  },
+  "NZDUSD": {
+   "fh_rows": 2772,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0022
+  },
+  "SPX500": {
+   "fh_rows": 2761,
+   "fh_oos_window": 941,
+   "joined": 940,
+   "lib_vs_rhl_median_gap": 0.0028
+  },
+  "UK100": {
+   "fh_rows": 2700,
+   "fh_oos_window": 920,
+   "joined": 914,
+   "lib_vs_rhl_median_gap": 0.0024
+  },
+  "US2000": {
+   "fh_rows": 2761,
+   "fh_oos_window": 941,
+   "joined": 940,
+   "lib_vs_rhl_median_gap": 0.0047
+  },
+  "US30": {
+   "fh_rows": 2761,
+   "fh_oos_window": 941,
+   "joined": 940,
+   "lib_vs_rhl_median_gap": 0.0027
+  },
+  "USDCAD": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0011
+  },
+  "USDCHF": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0018
+  },
+  "USDJPY": {
+   "fh_rows": 2771,
+   "fh_oos_window": 944,
+   "joined": 944,
+   "lib_vs_rhl_median_gap": 0.0019
+  }
+ },
+ "per": {
+  "AUDCAD": {
+   "n": 944,
+   "skill_vs_calc": 0.0025071128553358912,
+   "clock_vs_kernel": 0.015448597646801177,
+   "cov90_river": 0.9078389830508474,
+   "cov90_calc": 0.913135593220339,
+   "blend_vs_calc": 0.010823791176111208,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.0506762132004801,
+   "calc_vs_harcj": -0.053286141118335406
+  },
+  "AUDCHF": {
+   "n": 944,
+   "skill_vs_calc": 0.06029800714403366,
+   "clock_vs_kernel": 0.0361425047270123,
+   "cov90_river": 0.8983050847457628,
+   "cov90_calc": 0.9046610169491526,
+   "blend_vs_calc": 0.053402097991474884,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.06044178836452807,
+   "calc_vs_harcj": -0.1305813599342318
+  },
+  "AUDJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.06766556731119955,
+   "clock_vs_kernel": 0.04631310969097924,
+   "cov90_river": 0.9036016949152542,
+   "cov90_calc": 0.9057203389830508,
+   "blend_vs_calc": 0.05635063129271689,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.02845637956817848,
+   "calc_vs_harcj": -0.10442514240363265
+  },
+  "AUDNZD": {
+   "n": 944,
+   "skill_vs_calc": -0.023921801792513575,
+   "clock_vs_kernel": 0.009626664011154085,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.9120762711864406,
+   "blend_vs_calc": 0.0034270896547901053,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.04192786761100309,
+   "calc_vs_harcj": -0.017577775123954087
+  },
+  "AUDUSD": {
+   "n": 944,
+   "skill_vs_calc": 0.0022138897672803193,
+   "clock_vs_kernel": 0.03406747601793236,
+   "cov90_river": 0.9036016949152542,
+   "cov90_calc": 0.9120762711864406,
+   "blend_vs_calc": 0.011917901904253458,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.024464579254167784,
+   "calc_vs_harcj": -0.02662119531722329
+  },
+  "CADCHF": {
+   "n": 944,
+   "skill_vs_calc": 0.048841489009372796,
+   "clock_vs_kernel": 0.02520130180210367,
+   "cov90_river": 0.8919491525423728,
+   "cov90_calc": 0.9046610169491526,
+   "blend_vs_calc": 0.031457953963401786,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.05437572513422406,
+   "calc_vs_harcj": -0.1086386681420548
+  },
+  "CADJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.04312625923360802,
+   "clock_vs_kernel": 0.044764246215188486,
+   "cov90_river": 0.9046610169491526,
+   "cov90_calc": 0.9067796610169492,
+   "blend_vs_calc": 0.05049867002192343,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.033877728530250506,
+   "calc_vs_harcj": -0.07978710170004932
+  },
+  "CHFJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.06614281561984336,
+   "clock_vs_kernel": 0.03747315159963138,
+   "cov90_river": 0.8908898305084746,
+   "cov90_calc": 0.913135593220339,
+   "blend_vs_calc": 0.056877984005394566,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.014176264204435407,
+   "calc_vs_harcj": -0.08515994876552857
+  },
+  "DE30": {
+   "n": 925,
+   "skill_vs_calc": 0.056476992239558266,
+   "clock_vs_kernel": 0.05941943375773273,
+   "cov90_river": 0.9081081081081082,
+   "cov90_calc": 0.9037837837837838,
+   "blend_vs_calc": 0.03815585362577756,
+   "n_harcj": 924,
+   "skill_vs_harcj": -0.0595235648415926,
+   "calc_vs_harcj": -0.12311608996335055
+  },
+  "EURAUD": {
+   "n": 944,
+   "skill_vs_calc": 0.04582148785540063,
+   "clock_vs_kernel": 0.02965665244383109,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.9057203389830508,
+   "blend_vs_calc": 0.040795541560823434,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.04305228365791125,
+   "calc_vs_harcj": -0.09414955428078975
+  },
+  "EURCAD": {
+   "n": 944,
+   "skill_vs_calc": 0.025928476034526526,
+   "clock_vs_kernel": 0.0189019318833743,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.9067796610169492,
+   "blend_vs_calc": 0.029858718655010885,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.031454217613958946,
+   "calc_vs_harcj": -0.058917071343367766
+  },
+  "EURCHF": {
+   "n": 944,
+   "skill_vs_calc": 0.07132485511614695,
+   "clock_vs_kernel": 0.028474343893772236,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.8951271186440678,
+   "blend_vs_calc": 0.052628409697694334,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.050403121274745555,
+   "calc_vs_harcj": -0.1304477091454208
+  },
+  "EURGBP": {
+   "n": 944,
+   "skill_vs_calc": 0.045806699265173445,
+   "clock_vs_kernel": 0.02295912526581112,
+   "cov90_river": 0.9004237288135594,
+   "cov90_calc": 0.899364406779661,
+   "blend_vs_calc": 0.04108934252433594,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.0018789748005068052,
+   "calc_vs_harcj": -0.04984347802277811
+  },
+  "EURJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.06737613485174565,
+   "clock_vs_kernel": 0.0443477386589437,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.8983050847457628,
+   "blend_vs_calc": 0.05921392175173834,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.025393731590332758,
+   "calc_vs_harcj": -0.09851701392251111
+  },
+  "EURNZD": {
+   "n": 944,
+   "skill_vs_calc": 0.036734024605740045,
+   "clock_vs_kernel": 0.01769747953743095,
+   "cov90_river": 0.8940677966101694,
+   "cov90_calc": 0.909957627118644,
+   "blend_vs_calc": 0.04293852782849106,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.03887832338888231,
+   "calc_vs_harcj": -0.07890389329411551
+  },
+  "EURUSD": {
+   "n": 944,
+   "skill_vs_calc": 0.015138498792473531,
+   "clock_vs_kernel": 0.02600058691012952,
+   "cov90_river": 0.8951271186440678,
+   "cov90_calc": 0.9057203389830508,
+   "blend_vs_calc": 0.018440539038096726,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.01132244733485055,
+   "calc_vs_harcj": -0.026889206913434993
+  },
+  "GBPAUD": {
+   "n": 944,
+   "skill_vs_calc": 0.0818426115474612,
+   "clock_vs_kernel": 0.016072504549229594,
+   "cov90_river": 0.8930084745762712,
+   "cov90_calc": 0.9311440677966102,
+   "blend_vs_calc": 0.07162945701995349,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.035531762687589064,
+   "calc_vs_harcj": -0.12876705545145195
+  },
+  "GBPCAD": {
+   "n": 944,
+   "skill_vs_calc": 0.02682534696831762,
+   "clock_vs_kernel": 0.011425848463838761,
+   "cov90_river": 0.8877118644067796,
+   "cov90_calc": 0.9046610169491526,
+   "blend_vs_calc": 0.032305891772027806,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.02596544142616919,
+   "calc_vs_harcj": -0.054238259085374274
+  },
+  "GBPCHF": {
+   "n": 944,
+   "skill_vs_calc": 0.06093268876845248,
+   "clock_vs_kernel": 0.02484598698095808,
+   "cov90_river": 0.899364406779661,
+   "cov90_calc": 0.8898305084745762,
+   "blend_vs_calc": 0.052699013016004215,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.035446995659354164,
+   "calc_vs_harcj": -0.10195090080036762
+  },
+  "GBPJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.06786689556670988,
+   "clock_vs_kernel": 0.0399976022228159,
+   "cov90_river": 0.902542372881356,
+   "cov90_calc": 0.9152542372881356,
+   "blend_vs_calc": 0.060043374741937106,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.02294194896595525,
+   "calc_vs_harcj": -0.09652259799613372
+  },
+  "GBPNZD": {
+   "n": 944,
+   "skill_vs_calc": 0.013705063110132754,
+   "clock_vs_kernel": 0.013055124271054819,
+   "cov90_river": 0.8972457627118644,
+   "cov90_calc": 0.9141949152542372,
+   "blend_vs_calc": 0.030498938919716778,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.023598354165231816,
+   "calc_vs_harcj": -0.03805705712242413
+  },
+  "GBPUSD": {
+   "n": 944,
+   "skill_vs_calc": 0.018568115147932773,
+   "clock_vs_kernel": 0.018173326007995705,
+   "cov90_river": 0.8961864406779662,
+   "cov90_calc": 0.8972457627118644,
+   "blend_vs_calc": 0.020897856035151707,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.023236547371120908,
+   "calc_vs_harcj": -0.04244455503122602
+  },
+  "GOLD": {
+   "n": 939,
+   "skill_vs_calc": 0.05502802050793332,
+   "clock_vs_kernel": 0.029308777593275992,
+   "cov90_river": 0.8998935037273695,
+   "cov90_calc": 0.9052183173588925,
+   "blend_vs_calc": 0.03576462818587989,
+   "n_harcj": 938,
+   "skill_vs_harcj": -0.034609480019400785,
+   "calc_vs_harcj": -0.09517606732395567
+  },
+  "NQ": {
+   "n": 940,
+   "skill_vs_calc": 0.08353383289845207,
+   "clock_vs_kernel": 0.06299302933351958,
+   "cov90_river": 0.9074468085106383,
+   "cov90_calc": 0.9127659574468086,
+   "blend_vs_calc": 0.050609841864069915
+  },
+  "NZDCAD": {
+   "n": 944,
+   "skill_vs_calc": -0.029343620454233665,
+   "clock_vs_kernel": 0.005898862763565993,
+   "cov90_river": 0.8908898305084746,
+   "cov90_calc": 0.9057203389830508,
+   "blend_vs_calc": -0.0017338305893306316,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.034597736969627535,
+   "calc_vs_harcj": -0.0050953097552024484
+  },
+  "NZDJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.05822194146380333,
+   "clock_vs_kernel": 0.039718293200754595,
+   "cov90_river": 0.9067796610169492,
+   "cov90_calc": 0.9088983050847458,
+   "blend_vs_calc": 0.05391190857950501,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.03220689001455623,
+   "calc_vs_harcj": -0.09627592157304732
+  },
+  "NZDUSD": {
+   "n": 944,
+   "skill_vs_calc": 0.00044132283686793006,
+   "clock_vs_kernel": 0.027191761241274204,
+   "cov90_river": 0.8930084745762712,
+   "cov90_calc": 0.9014830508474576,
+   "blend_vs_calc": 0.010385529474312483,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.01835384301139209,
+   "calc_vs_harcj": -0.018804203533810293
+  },
+  "SPX500": {
+   "n": 940,
+   "skill_vs_calc": 0.08328887359501136,
+   "clock_vs_kernel": 0.0828724458832436,
+   "cov90_river": 0.9010638297872341,
+   "cov90_calc": 0.9106382978723404,
+   "blend_vs_calc": 0.056061960411163625,
+   "n_harcj": 938,
+   "skill_vs_harcj": -0.05797318275503627,
+   "calc_vs_harcj": -0.15351163311982008
+  },
+  "UK100": {
+   "n": 914,
+   "skill_vs_calc": 0.06344498219101236,
+   "clock_vs_kernel": 0.06151170678809337,
+   "cov90_river": 0.9070021881838074,
+   "cov90_calc": 0.9037199124726477,
+   "blend_vs_calc": 0.04367129457283603,
+   "n_harcj": 913,
+   "skill_vs_harcj": -0.05732539890552446,
+   "calc_vs_harcj": -0.12881059216671642
+  },
+  "US2000": {
+   "n": 940,
+   "skill_vs_calc": 0.059336034576566,
+   "clock_vs_kernel": 0.05613422083385933,
+   "cov90_river": 0.902127659574468,
+   "cov90_calc": 0.902127659574468,
+   "blend_vs_calc": 0.05312293089873854,
+   "n_harcj": 937,
+   "skill_vs_harcj": -0.04528774437544336,
+   "calc_vs_harcj": -0.11018585727150998
+  },
+  "US30": {
+   "n": 940,
+   "skill_vs_calc": 0.06780092661080162,
+   "clock_vs_kernel": 0.05802985425275986,
+   "cov90_river": 0.9148936170212766,
+   "cov90_calc": 0.9042553191489362,
+   "blend_vs_calc": 0.04477840263511568,
+   "n_harcj": 938,
+   "skill_vs_harcj": -0.039827247703655866,
+   "calc_vs_harcj": -0.11522288921900947
+  },
+  "USDCAD": {
+   "n": 944,
+   "skill_vs_calc": 0.03798412459077294,
+   "clock_vs_kernel": 0.023043297808621577,
+   "cov90_river": 0.9004237288135594,
+   "cov90_calc": 0.9046610169491526,
+   "blend_vs_calc": 0.026723610803390585,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.005355358906101504,
+   "calc_vs_harcj": -0.04505010531898623
+  },
+  "USDCHF": {
+   "n": 944,
+   "skill_vs_calc": 0.014332646848371211,
+   "clock_vs_kernel": 0.021786810119526323,
+   "cov90_river": 0.8813559322033898,
+   "cov90_calc": 0.8983050847457628,
+   "blend_vs_calc": 0.01493860961084248,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.02789179361316041,
+   "calc_vs_harcj": -0.04274384266743536
+  },
+  "USDJPY": {
+   "n": 944,
+   "skill_vs_calc": 0.03547912349988058,
+   "clock_vs_kernel": 0.05173937467060907,
+   "cov90_river": 0.9078389830508474,
+   "cov90_calc": 0.9290254237288136,
+   "blend_vs_calc": 0.04357901471049741,
+   "n_harcj": 943,
+   "skill_vs_harcj": -0.017838961229825978,
+   "calc_vs_harcj": -0.054642985747914485
+  }
+ },
+ "headline": {
+  "skill": 0.0420814540642111,
+  "ci": [
+   0.026729247060352776,
+   0.059761619728821345
+  ]
+ },
+ "halves": {
+  "first": 0.03227657147464423,
+  "second": 0.048966972239849665
+ },
+ "control_kernel_vs_clock": {
+  "skill": 0.03353803444255382,
+  "ci": [
+   0.01951819777030681,
+   0.048865262849920016
+  ]
+ },
+ "blend_vs_calc": {
+  "skill": 0.038169570804524905,
+  "ci": [
+   0.02939976380467001,
+   0.04725871236283123
+  ]
+ },
+ "vs_harcj": {
+  "markets": 33,
+  "river": [
+   -0.03358460297421808,
+   [
+    -0.05439594068697336,
+    -0.01745052498496648
+   ]
+  ],
+  "calc": [
+   -0.07861700553258108,
+   [
+    -0.11816330987653947,
+    -0.050135970929216046
+   ]
+  ]
+ },
+ "verdict": "VALIDATED (river better)",
+ "share_markets_river_better": 0.9411764705882353
+}

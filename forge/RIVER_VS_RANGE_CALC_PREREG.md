@@ -41,5 +41,27 @@ with clock weights must score worse than the kernel river (Q4 says so) or the ru
 ## Files
 `scripts/river-vs-calc/run.py` → `analysis/output/river-vs-calc/results.json`; results appended here.
 
-## RESULTS
-(empty until run)
+## RESULTS (run 2026-12-12, `analysis/output/river-vs-calc/results.json`)
+**VALIDATED (river better than the live calc)**, with a caveat that changes what it means: the research HARCJ model beats both.
+
+| | Skill | 95% CI |
+|---|---|---|
+| River vs live calc (34 markets, 32,026 sessions) | **+4.2%** | [+2.7, +6.0] |
+| Halves (to 2024-10 / after) | +3.2% / +4.9% | |
+| Markets where the river wins | 32 of 34 (losers AUDNZD −2.4%, NZDCAD −2.9%) | |
+| Control: kernel river vs clock river | +3.4% | [+2.0, +4.9] |
+| 50/50 blend vs calc (CONTEXT) | +3.8% | [+2.9, +4.7] |
+| **River vs ladder-v2 HARCJ (33 markets, secondary)** | **−3.4%** | [−5.4, −1.7] |
+| Live calc vs HARCJ | −7.9% | [−11.8, −5.0] |
+
+- 90% coverage: river 0.881 to 0.915 by market, calc 0.890 to 0.931; both close to 90%.
+- Bug audit clean: library realised range vs `r_hl` median gap 0.1% to 0.5% (units and dates line up); river library strictly
+  before each date (asserted); calc `oos = 1` rows only; no NaN rows dropped inside the window; the kernel beats its own clock
+  (the control). ladder-v2's realised `hl` equals `r_hl` exactly on joined dates (EURUSD, GOLD), so HARCJ is a like-for-like rival.
+- US30's forecast file is named DOW.csv; the first run skipped it, the second (reported) run includes it via an alias. The
+  first run's headline was +4.1% [+2.6, +5.8] on 33 markets.
+
+**What it means.** The river is a better width than the one the desk shows today, on 32 of 34 markets, out of sample. It is
+not the best width we have: the ladder-v2 HARCJ forecaster is better than both, by more than the river beats the calc. The
+honest next step is not "use the river for width"; it is to ask why the live calc still trails HARCJ (that is the 7.9% gap),
+and whether a river + HARCJ blend beats HARCJ (a new prereg; not looked at here).
