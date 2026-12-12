@@ -36,7 +36,7 @@ book as it stands after any earlier update today, where every market is now in t
 morning's p50 distance) with the lines it has touched, and the events, risk and liquidity feeds as they read now.
 
 Change a card only for a reason you can name from the data given:
-1. A new fact contradicts the card's legs: a release, a central-bank surprise, a risk or liquidity gate that changed.
+1. A new fact contradicts the card's legs: a release, a central-bank surprise, a risk gate that changed (the liquidity reading is information only, not a gate).
 2. The move has already happened: price has reached the lean-side p75 or p90 line, so there is little left of the day
    in the card's favour. Take the size down rather than flipping the view.
 3. The day has gone hard against the card: price is through the opposite p75 line and the reason for the card has

@@ -1,5 +1,5 @@
 // node js/netLiqMomentum.test.mjs — weekly-print net-liquidity momentum for the live liquidity gate.
-import { netLiqWeeklyMomentum, netLiqMomentumZ, NETLIQ_MOMENTUM_DEFAULTS } from './netLiqMomentum.js';
+import { netLiqWeeklyMomentum, netLiqMomentumZ, NETLIQ_MOMENTUM_DEFAULTS, describeLiquidity } from './netLiqMomentum.js';
 
 let fail = 0;
 const ok = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); if (!cond) fail++; };
@@ -60,6 +60,24 @@ ok('live gate route uses the weekly-print line', /_netLiqMomentumZ\(fredRaw, dat
 ok('live gate route carries evidenceStatus and evidence', /evidenceStatus: 'untested'/.test(live) && /evidence \}\)/.test(live));
 const ids = JSON.parse(server.match(/const LIQ_GATE_EVIDENCE_IDS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 ok('every evidence id is in the Evidence Book', ids.every(id => DESK_EVIDENCE.some(e => e.id === id)), ids.join(', '));
+
+// Information only (owner 2026-12-12): the reading describes; nothing in it can block or veto.
+const dFlat = describeLiquidity({ netliqZ: 0.004, curveZ: -1.69, creditZ: -1.47 });
+ok('flat momentum reads as normal pace, not BLOCKED', dFlat.netliq === 'flat' && /normal pace/.test(dFlat.reading) && !/BLOCKED/.test(JSON.stringify(dFlat)));
+ok('no verdict fields in the reading', !('gate1' in dFlat) && !('gate2Pass' in dFlat) && !('composite' in dFlat) && /information only/.test(dFlat.role));
+const dUp = describeLiquidity({ netliqZ: 1.2, curveZ: 0.5, creditZ: 0.3 });
+ok('rising with curve and credit the same way', dUp.netliq === 'rising' && dUp.sameWay === 2 && /point the same way/.test(dUp.reading));
+const dDn = describeLiquidity({ netliqZ: -0.9, curveZ: 0.5, creditZ: -0.3 });
+ok('falling, one of two the same way', dDn.netliq === 'falling' && dDn.sameWay === 1);
+ok('missing z reads not available', describeLiquidity({}).netliq === null && /not available/.test(describeLiquidity({}).reading));
+ok('threshold option', describeLiquidity({ netliqZ: 0.3 }, { threshold: 0.5 }).netliq === 'flat');
+ok('live route serves no gate verdicts', !/gate1|gate2Pass|composite:|'BLOCKED'/.test(live) && /_describeLiquidity\(zs/.test(live) && /role: _LIQ_READING_ROLE/.test(live));
+// No reader acts on the old verdict any more.
+for (const f of ['js/globalReadInputs.js', 'js/globalReadCore.js', 'js/newsletterTermV2.js', 'js/deskApp.js', 'bot-config.html']) {
+  let src = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  if (f === 'bot-config.html') src = src.slice(src.indexOf('function _lgOiOverlay'), src.indexOf('window.lgLoadLive'));   // the liquidity tab only (other bots have their own gate1)
+  ok(`${f} does not act on the gate verdict`, !/composite === 'BLOCKED'|liquidityBlocked \?|\.gate1\b|gate2Pass/.test(src));
+}
 
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');
 process.exit(fail ? 1 : 0);

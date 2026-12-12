@@ -10,7 +10,7 @@
  * checks each sigma against the Python for both.
  */
 import { readFileSync, existsSync } from 'node:fs';
-import { specSeries, sigmaForSession } from './ladderV2Shadow.js';
+import { specSeries, sigmaForSession, ODDS_LABEL } from './ladderV2Shadow.js';
 
 const load = f => { const u = new URL(f, import.meta.url); return existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : { instruments: {} }; };
 export const QPARAMS = load('./ladderV2QlikeParams.json');
@@ -51,6 +51,7 @@ export function qlikeDayLevels(sym, series, session, track = 'fut') {
   o.zone50_pct = P.zone_sigma[0] * o.sigma;
   o.zone75_pct = P.zone_sigma[1] * o.sigma;
   o.odds = P.odds;
+  o.oddsLabel = ODDS_LABEL;   // in-sample bucket rates, not the tested model (2026-12-12)
   o.asof = asof;
   return o;
 }

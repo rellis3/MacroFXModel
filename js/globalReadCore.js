@@ -281,7 +281,7 @@ export function stateAxes(o = {}) {
   // credit / liquidity (+ = stress)
   if (o.hy20dBp != null) put('credit', 'HY 20d', clamp(o.hy20dBp / 50, -1, 1), `HY ${o.hy20dBp > 0 ? '+' : ''}${o.hy20dBp}bp over 20d`);
   if (o.csi != null) put('credit', 'credit stress index', clamp(o.csi / 2, -1, 1), `credit-stress composite ${o.csi}`);
-  if (o.liquidityBlocked != null) put('credit', 'liquidity gate', o.liquidityBlocked ? 0.6 : -0.3, o.liquidityBlocked ? 'index liquidity gate BLOCKED' : 'liquidity gate open');
+  // The liquidity gate no longer votes (owner, 2026-12-12: information only; untested as a filter). Its reading is a context line below.
 
   const out = {};
   for (const [k, xs] of Object.entries(ax)) {
@@ -297,6 +297,7 @@ export function stateAxes(o = {}) {
     out.credit.context = [{ id: 'bank credit (BIS)', text: `cross-border USD lending ${sg(bc.usdG)} y/y (${bc.regime}, ${bc.latest}); non-banks ${sg(bc.nbfiG)}, Cayman $ ${sg(bc.caymanUsdG)}` }];
   }
   if (o.fundingLine && out.credit) (out.credit.context ??= []).push({ id: 'funding & leverage', text: o.fundingLine.replace(/^Funding & leverage: /, '').replace(/ Context, untested as a forecast\.$/, '') });
+  if (o.liquidityReading && out.credit) (out.credit.context ??= []).push({ id: 'liquidity reading', text: `${o.liquidityReading} Information only, untested as a filter.` });
   return out;
 }
 

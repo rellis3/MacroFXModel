@@ -25,13 +25,23 @@
 //   - EVENT RISK (shown only): high-impact releases for the call's currencies in the next 24 hours. FOR / AGAINST: one plain sentence per market.
 //   - INDICES are watch-only: no validated input, and their LOW calls lost in replay. They stay in the forward record (risk 0) to build evidence.
 //
+// v3 (owner 2026-12-12, after commodity-rules-heldout was reopened (DESIGN) and swing-engine-gap-test-VIX20-h40 reopened (FRAGILE)):
+//   - The commodity rules (dollar 20d -> metals, US 2y 3-month -> energy) are SHADOW ONLY: shown, marked when past their tested threshold, no vote.
+//     Grades: 'S' (shadow: passed a held-out test that is now reopened) for platinum's dollar rule and the 2y rule on Brent/natgas; 'I' (in-sample
+//     only) where the market was in the rule's fit set: the dollar rule on gold and silver, the 2y rule on WTI and copper. Metals and energy therefore have no voting validated input and are never above LOW.
+//   - Everything else is v2 unchanged. v2 stays reproducible: coreStore(inputs, { version: 'core-swingbook-2' }) gives v2's numbers exactly
+//     (swingBook.test.mjs pins it). Stored snapshots and index rows carry the version that made them; trades opened under v3 carry it too.
+//
 // SHADOW: a forward record starts with the first midnight snapshot (server.js keeps it). Pure: no fetch, no clock (now and today are passed in).
 // Tested in js/core/swingBook.test.mjs.
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-book', VERSION = 'core-swingbook-2';
+export const DATASET = 'swing-book', VERSION = 'core-swingbook-3';
+/** Every version this module can reproduce (oldest first). The live build uses VERSION. */
+export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3'];
+const V2 = 'core-swingbook-2';
 
 /** The universe. sym = the OANDA instrument; cls drives the input set. */
 export const ASSETS = [
@@ -65,7 +75,8 @@ export const QUALITY = [
   { id: 'bars', what: 'each asset has a daily bar within 5 days of the snapshot', warn: 'older or missing (the asset reads FLAT on thin data)' },
   { id: 'future', what: 'no input dated on or after the snapshot date (point in time at London midnight)', fail: 'dated on or after it' },
 ];
-export const EVIDENCE = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)' };
+export const EVIDENCE_V2 = Object.freeze({ V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)' });
+export const EVIDENCE = { ...EVIDENCE_V2, S: 'shadow: passed a held-out test that is reopened (shown, no vote)', I: 'in-sample only: this market was in the fit set (shown, no vote)' };
 export const RULES = {
   wU: 0.25, wH: 0.15,     // small votes (owner 2026-12-06): push = w * clip(z / 2, -1, 1)
   wSlow: 0.25,            // the FX slow layers (swing-bias pair score, a U/H composite): push = wSlow * clip(score / 1, -1, 1)
@@ -208,9 +219,14 @@ function inputsFor(a, ctx) {
         asOf: p.at(-1)?.date ?? null, note: 'daily-driver-horizon-map: VIX 5-day rise -> risk-off over 5 days (CONTEXT)' }); }
     mom(21, '1-month price trend', 'X');
   } else if (a.cls === 'METAL') {
-    // Held out on platinum only; gold and silver were the fit set (cross-asset-swing-test, CONTEXT). The vote stays as frozen (core-swingbook-2);
-    // the wording says where it was validated (validation 2026-12-12). Grading it U for gold/silver is the owner's call: it changes the frozen rules.
+    // Held out on platinum only; gold and silver were the fit set (cross-asset-swing-test, CONTEXT). v2 keeps its frozen full vote (wording from the
+    // 2026-12-12 validation); v3 (owner 2026-12-12) makes it shadow only: S on platinum, I (in-sample) on gold and silver.
     const heldOut = a.asset === 'XPTUSD';
+    if (ctx.version !== V2) {   // v3: shadow only (S on platinum, I on gold/silver: their fit set), no vote
+      out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: heldOut ? 'S' : 'I', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
+        note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
+          : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout (cross-asset-swing-test: CONTEXT); the held-out pass was on platinum and is reopened: shown, no vote` });
+    } else
     out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
       validatedOn: 'XPTUSD', ...(heldOut ? {} : { inSampleHere: true }),
       note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19, held out (fitted on gold/silver)'
@@ -222,7 +238,11 @@ function inputsFor(a, ctx) {
     mom(63, '3-month price trend', 'U');
     cotIn(COT_KEY[a.asset]);
   } else if (a.cls === 'ENERGY') {
-    ser('us2y', 63, 'US 2y yield, 3-month change', 'V', -1, { q: 1.5, hold: 20, note: 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19' });
+    // v3: shadow only. Held out on Brent and natgas (S); WTI and copper were its fit set (I, in-sample), the same split as the dollar rule on metals.
+    if (ctx.version !== V2) { const ho = a.asset === 'BRENT' || a.asset === 'NATGAS';
+      ser('us2y', 63, 'US 2y yield, 3-month change', ho ? 'S' : 'I', -1, { q: 1.5, hold: 20, note: ho ? 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
+        : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout; the held-out pass was on Brent/natgas and is reopened: shown, no vote` }); }
+    else ser('us2y', 63, 'US 2y yield, 3-month change', 'V', -1, { q: 1.5, hold: 20, note: 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19' });
     ser('bei', 5, '10y breakevens, 5-day change', 'U', 1);
     dxyIn(20, 'H', 'the dollar rule was tested on metals, not energy');
     usData(1, 'H');
@@ -271,6 +291,7 @@ export function decideAsset(a, ctx) {
     else if (i.evidence === 'V') { if (Math.abs(i.z) >= i.q) { i.firing = true; i.push = i.side * Math.sign(i.z); fired.push(i); } }
     else if (i.evidence === 'U') i.push = RULES.wU * i.side * clip(i.z / 2);
     else if (i.evidence === 'H') i.push = RULES.wH * i.side * clip(i.z / 2);
+    else if (i.evidence === 'S' || i.evidence === 'I') i.shadowFiring = Math.abs(i.z) >= i.q;   // v3: no vote; past its tested threshold is shown
     S += i.push; if (i.firing) vPush += i.push;
   }
   for (const i of list) if (!i.firing && i.push && fin(vPush) && vPush !== 0 && Math.sign(i.push) !== Math.sign(vPush)) oppSmall += Math.abs(i.push);
@@ -288,6 +309,8 @@ export function decideAsset(a, ctx) {
     const top = list.filter(i => i.push && Math.sign(i.push) === Math.sign(S)).sort((x, y) => Math.abs(y.push) - Math.abs(x.push)).slice(0, 2).map(i => i.label);
     why = `no validated input firing; unproven inputs lean ${call.toLowerCase()} (${top.join(', ')}): half size`;
   } else why = fired.length ? 'validated inputs cancel out' : 'no validated input firing and the small votes are mixed';
+  const shadowed = list.filter(i => i.shadowFiring);
+  if (shadowed.length) why += `; shadow only, no vote: ${shadowed.map(i => `${i.label} past its tested threshold (${i.side * Math.sign(i.z) > 0 ? 'long' : 'short'} side)`).join(', ')}`;
   const stopPct = fin(sig) ? RULES.stopK * sig : null, size = confidence ? RULES.size[confidence] : null;
   const watchOnly = a.cls === 'IDX';
   const ccys = a.cls === 'FX' ? [a.asset.slice(0, 3), a.asset.slice(3)] : (EVENT_CCYS[a.asset] ?? EVENT_CCYS[a.cls] ?? ['USD']);
@@ -299,7 +322,8 @@ export function decideAsset(a, ctx) {
     riskPct: confidence && !watchOnly ? r3(RULES.riskPct * size) : 0, group: null,
     notionalPctOfEquity: confidence && stopPct && !watchOnly ? r2(RULES.riskPct / stopPct * 100 * size) : null,
     inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
-      threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null })) };
+      threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null,
+      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}) })) };
 }
 
 /**
@@ -353,10 +377,11 @@ export function dxyChange(bars, today, w = 20) {
  * event-calendar data.events), prev (yesterday's snapshot data or null) }. today = the London date of the snapshot (YYYY-MM-DD); only data dated
  * before it is used (events: those after `now`, for the event-risk flag only).
  */
-export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
+export function coreStore(inputs = {}, { now = Date.now(), today, version = VERSION } = {}) {
+  if (!VERSIONS.includes(version)) throw new Error(`swing book: unknown version ${version} (have ${VERSIONS.join(', ')})`);
   const bars = inputs.bars ?? {}, nowcast = {}, y2 = {};
   for (const [c, pts] of Object.entries(inputs.y2 ?? {})) { const n = Y2_PROXY[c] ? nowcastY2(pts, bars[Y2_PROXY[c]], today) : { points: before(pts, today), est: [] }; nowcast[c] = n; y2[c] = n.points; }
-  const ctx = { today, now, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
+  const ctx = { version, today, now, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
     strength: strengthIndex(bars, today), cot: inputs.cot ?? null, surprise: inputs.surprise ?? null, events: inputs.events ?? [] };
   const prev = inputs.prev?.assets ?? {}, qItems = {}, assets = {};
   for (const a of ASSETS) {
@@ -381,16 +406,17 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const times = sources.map(s => Date.parse(s.asOf)).filter(fin);
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
   return envelope(DATASET, {
-    ok: Object.values(assets).some(x => x.lastDate), version: VERSION, builtAt: new Date(now).toISOString(), asOf: times.length ? new Date(Math.max(...times)).toISOString() : null,
+    ok: Object.values(assets).some(x => x.lastDate), version, builtAt: new Date(now).toISOString(), asOf: times.length ? new Date(Math.max(...times)).toISOString() : null,
     stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
     notes: [
       'SHADOW: the forward record starts with the first midnight snapshot. Not live until that record (or |t| >= 3) supports it.',
-      'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.',
+      version === V2 ? 'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.'
+        : 'Votes follow the evidence: the validated input (2y-gap shock for FX) casts a full vote past its tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. The commodity rules (dollar 20d for metals, US 2y 3-month change for energy) are shadow only since 2026-12-12 (commodity-rules-heldout reopened; in-sample for gold and silver): shown, no vote. Indices, metals and energy have no voting validated input, so they are never above LOW.',
       'Exit = the tested hold (FX shock 3, metals/energy 20, LOW 5) or a 2.5-sigma stop. The daily re-read is lifecycle information (swing-monitor-test3: daily exits did not beat the hold).',
       'Only data dated before the snapshot date is used (point in time at London midnight). Official 2y yields publish a day late: missing days are estimated from bond futures (see y2).',
       `Sizing: calls that move together (60-day correlation >= ${RULES.corr}) share one ${RULES.groupRiskPct}% risk budget; the book is capped at ${RULES.bookRiskPct}%. Indices are watch-only (risk 0).`,
     ],
-    data: { today, rules: RULES, evidence: EVIDENCE, dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
+    data: { today, ...(version !== V2 ? { version } : {}), rules: RULES, evidence: version === V2 ? EVIDENCE_V2 : EVIDENCE, dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
       bookRiskPct: r3(groups.reduce((s, g) => s + g.riskPct, 0)), ranking, assets,
       counts: { calls: ranking.filter(x => !x.watchOnly).length, watch: ranking.filter(x => x.watchOnly).length, high: ranking.filter(x => x.confidence === 'HIGH').length,
         medium: ranking.filter(x => x.confidence === 'MEDIUM').length, low: ranking.filter(x => x.confidence === 'LOW' && !x.watchOnly).length, groups: groups.length } },
@@ -420,7 +446,7 @@ export function updateBook(trades = [], snap, bars = {}) {
     if (out.some(t => t.status === 'open' && t.asset === a.asset)) continue;
     out.push({ id: `${today}-${a.asset}`, asset: a.asset, sym: a.sym, cls: a.cls, side: a.call, confidence: a.confidence, score: a.score, size: a.size,
       entryDate: today, entry: a.lastClose, sigmaPct: a.sigmaDailyPct, stopPct: a.stopPct, hold: a.hold, days: 0, status: 'open', why: a.why,
-      watch: !!a.watchOnly, riskPct: a.riskPct ?? null, group: a.group ?? null, events: (a.eventRisk ?? []).length });
+      watch: !!a.watchOnly, riskPct: a.riskPct ?? null, group: a.group ?? null, events: (a.eventRisk ?? []).length, ...(snap.version ? { version: snap.version } : {}) });
   }
   return out;
 }

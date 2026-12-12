@@ -5494,7 +5494,7 @@ python YieldSpreadBot/yield_spread_bot.py --live --url &lt;dashboard-url&gt;</pr
       <div class="bot-banner-icon">💧</div>
       <div style="flex:1">
         <div class="bot-banner-title" style="color:#22d3ee">Liquidity Gate — Net Liquidity + Cross-Asset Coherence</div>
-        <div class="bot-banner-sub">Standalone macro signal · 6 index futures · Gate 1: Fed Net Liquidity regime (FRED) · Gate 2: curve/credit coherence confirm · Gate 3: OI overlay (informational)</div>
+        <div class="bot-banner-sub">Information only (2026-12-12): net-liquidity momentum, curve and credit z-scores, OI overlay. Untested as a filter; it blocks nothing.</div>
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0;align-items:center">
         <a href="liquidity-gate-backtest.html" style="text-decoration:none">
@@ -5505,7 +5505,7 @@ python YieldSpreadBot/yield_spread_bot.py --live --url &lt;dashboard-url&gt;</pr
     </div>
 
     <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin:16px 0 8px">
-      Live Gate Status — As Of <span id="lgAsOf">—</span>
+      Liquidity reading (information only) — As Of <span id="lgAsOf">—</span>
     </div>
 
     <div id="lgCards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
@@ -5513,7 +5513,7 @@ python YieldSpreadBot/yield_spread_bot.py --live --url &lt;dashboard-url&gt;</pr
     </div>
 
     <div class="info-box" style="margin-top:14px">
-      <strong style="color:#22d3ee">Reading this panel:</strong> Gate 1 direction comes from the Net Liquidity 252-day rolling z-score (WALCL − WTREGEN − RRPON, 5-day publication lag). Gate 2 PASS means the yield curve (T10Y2Y) and HY credit spread (inverted) z-scores agree with Gate 1's direction. Gate 1 and Gate 2 are identical across all 6 instruments since they're FRED-only — the per-instrument Gate 3 overlay below reads each instrument's saved options-OI data (📊 OI button, main dashboard) to show whether dealer positioning (max pain / call &amp; put walls) agrees or conflicts with the macro bias. Gate 3 is informational only, not a hard gate.
+      <strong style="color:#22d3ee">Reading this panel:</strong> Net-liquidity momentum is the change between weekly Fed (H.4.1) prints (WALCL − WTREGEN − RRP, $bn), z against the previous 52 weeks, held until the next print: ADDING above +0.25, DRAINING below −0.25, otherwise NORMAL PACE. Curve (T10Y2Y) and credit (HY spread, sign flipped so + = tighter) are 1-year z-scores. The readings are the same for every index (FRED only); the OI overlay reads each instrument's saved options-OI data. This is information only: as a trade filter it is untested, and the related studies are NULL (three-domain agreement, Baa credit) and UNDERPOWERED (HY version; net-liquidity tailwind).
     </div>
 
   </div><!-- /tab-liquiditygate -->
@@ -7893,7 +7893,7 @@ function _lgOiOverlay(sym, gate1) {
   const agrees = gate1 !== 'NEUTRAL' && maxPainDir !== 'NEUTRAL' && maxPainDir === gate1;
   const conflicts = gate1 !== 'NEUTRAL' && maxPainDir !== 'NEUTRAL' && maxPainDir !== gate1;
   const agreeColor = agrees ? '#10b981' : conflicts ? '#ef4444' : 'var(--text3)';
-  const agreeLabel = agrees ? 'AGREES with Gate 1' : conflicts ? 'CONFLICTS with Gate 1' : 'no Gate 1 bias to compare';
+  const agreeLabel = agrees ? 'same side as net-liquidity momentum' : conflicts ? 'opposite side to net-liquidity momentum' : 'net-liquidity momentum flat: nothing to compare';
   return `
     <div style="font-size:11px;font-family:'DM Mono',monospace;margin-top:8px;line-height:1.6">
       <div>Spot ${spot.toFixed(2)} · closer to <strong>${closerTo}</strong></div>
@@ -7903,26 +7903,24 @@ function _lgOiOverlay(sym, gate1) {
 }
 
 function _lgCardHtml(sym, live) {
-  const g1 = live?.gate1 ?? 'NEUTRAL';
-  const g2 = !!live?.gate2Pass;
-  const composite = live?.composite ?? 'BLOCKED';
-  const compColor = composite === 'ALIGNED' ? '#10b981' : composite === 'MIXED' ? '#f59e0b' : '#ef4444';
-  const g1Color = g1 === 'LONG' ? '#10b981' : g1 === 'SHORT' ? '#ef4444' : 'var(--text3)';
+  // Information only (owner, 2026-12-12): the route serves a reading, no long / short / blocked verdict.
+  const NL = { rising: 'ADDING', falling: 'DRAINING', flat: 'NORMAL PACE' };
+  const word = NL[live?.netliq] ?? 'n/a';
+  const col = 'var(--text2)';
   return `
-    <div class="card" style="border-top:3px solid ${compColor}">
+    <div class="card" style="border-top:3px solid var(--border)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <div class="card-title" style="margin-bottom:0">${LG_FRIENDLY[sym] ?? sym}</div>
-        <div style="font-size:11px;font-weight:700;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:${compColor}22;color:${compColor}">${composite}</div>
+        <div style="font-size:11px;font-weight:700;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:var(--bg3, #222);color:${col}">${word}</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;font-family:'DM Mono',monospace;font-size:12px">
-        <div style="color:var(--text3)">Gate 1 (Net Liq)</div><div style="font-weight:700;color:${g1Color}">${g1}</div>
-        <div style="color:var(--text3)">NetLiq Z</div><div style="font-weight:600">${live?.netliqZ ?? '—'}</div>
-        <div style="color:var(--text3)">Gate 2 (Coherence)</div><div style="font-weight:700;color:${g2 ? '#10b981' : '#ef4444'}">${g2 ? 'PASS' : 'FAIL'}</div>
+        <div style="color:var(--text3)">NetLiq momentum Z</div><div style="font-weight:600">${live?.netliqZ ?? '—'}</div>
         <div style="color:var(--text3)">Curve Z / Credit Z</div><div style="font-weight:600">${live?.curveZ ?? '—'} / ${live?.creditZ ?? '—'}</div>
       </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">${live?.reading ?? ''} Information only: untested as a filter, it blocks nothing.</div>
       <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
         <div style="font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;font-family:'DM Mono',monospace">Gate 3 — OI Overlay (informational)</div>
-        ${_lgOiOverlay(sym, g1)}
+        ${_lgOiOverlay(sym, live?.netliq === 'rising' ? 'LONG' : live?.netliq === 'falling' ? 'SHORT' : 'NEUTRAL')}
       </div>
     </div>`;
 }

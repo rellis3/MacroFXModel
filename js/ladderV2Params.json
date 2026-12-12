@@ -7,6 +7,8 @@
   "12-16",
   "16-22"
  ],
+ "odds_label": "in-sample bucket rates, not the tested model",
+ "odds_note": "The next-line odds are each instrument's share of ALL first touches 2018 to 2026-08 by rung and London bucket, shrunk to a pool: in-sample, and the plain-odds kind that lost the exhaustion-v2 races (calibration miss ~10pp). What passed walk-forward (exhaustion-v2-<sym>) is a clock-aware model per touch (X7 on the pilots); export: scripts/exhaustion-v2/export_model.py, not yet on the site.",
  "instruments": {
   "NQ": {
    "oanda": "NAS100_USD",

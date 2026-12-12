@@ -113,3 +113,32 @@ console.log('riskState core: ok');
   assert.equal(rRecordKey('2026-12-04'), 'core_risk_r_2026-12-04');
   console.log('riskState core R = bias engine R: ok');
 }
+
+// ── core-risk-r-2: weekend (Sunday-stub) daily bars dropped; r-1 unchanged ──────────────────────────────────────────────────────────────────
+{
+  const { computeR, R_VERSIONS, R_RECORD } = await import('./riskState.js');
+  const { buildBiasRecord, WD_VERSION } = await import('../biasEngine.js');
+  const { createHash } = await import('node:crypto'), H = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
+  assert.deepEqual(R_VERSIONS, ['core-risk-r-1', 'core-risk-r-2']); assert.equal(R_RECORD.version, 'core-risk-r-1');
+  // London-aligned D bars: one per weekday at 00:00 London plus a short Sunday bar (opens Sunday 00:00 London, holds Sunday 23:00-24:00 trading)
+  const issueMs = Date.parse('2026-12-11T05:30:00Z'), spxD1 = [];
+  for (let t = Date.parse('2026-06-01T00:00:00Z'); t < issueMs - 864e5; t += 864e5) {
+    const wd = new Date(t).getUTCDay(); if (wd === 6) continue;
+    spxD1.push({ t: t - 3600e3, c: 6000 + 40 * Math.sin(t / 864e5 / 9) + (t - Date.parse('2026-06-01T00:00:00Z')) / 864e5, complete: true });
+  }
+  const risk = { vix: { level: 20, pct1y: 60, asOf: '2026-12-10T23:59:00.000Z' }, vixTerm: { ratio: 0.95, asOf: '2026-12-10T23:59:00.000Z' }, hy: { chg20bp: 10, level: 3.2, asOf: '2026-12-10T23:59:00.000Z' } };
+  const r1 = computeR({ risk, spxD1 }, issueMs), r1b = computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-1' }), r2 = computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-2' });
+  assert.equal(H(r1), H(r1b), 'default is r-1');
+  assert.deepEqual(r1, buildBiasRecord({ asOf: new Date(issueMs).toISOString(), risk, prices: { d1: { SPX500: spxD1 }, h4: {} } }).risk, 'r-1 still equals bias-engine-v1');
+  assert.deepEqual(r2, buildBiasRecord({ asOf: new Date(issueMs).toISOString(), risk, prices: { d1: { SPX500: spxD1 }, h4: {} } }, { version: WD_VERSION }).risk, 'r-2 equals bias-engine-v1-wd');
+  // r-2's 20 sessions are 20 weekdays: the return reads from 2026-11-12 (20 weekdays before 12-10); r-1 reaches only to 11-16 (Sunday stubs count)
+  const wkd = spxD1.filter(b => ![0, 6].includes(new Date(b.t + 12 * 3600e3).getUTCDay()));
+  const want2 = (wkd.at(-1).c / wkd.at(-21).c - 1) * 100, want1 = (spxD1.at(-1).c / spxD1.at(-21).c - 1) * 100;
+  assert.equal(new Date(wkd.at(-21).t + 12 * 3600e3).toISOString().slice(0, 10), '2026-11-12');
+  assert.match(r2.drivers.find(d => d.key === 'spxTrend').reading, new RegExp(`${Math.abs(want2).toFixed(1)}%`));
+  assert.match(r1.drivers.find(d => d.key === 'spxTrend').reading, new RegExp(`${Math.abs(want1).toFixed(1)}%`));
+  // only the S&P driver can differ
+  for (const k of ['vixLevel', 'vixTerm', 'credit']) assert.deepEqual(r2.drivers.find(d => d.key === k), r1.drivers.find(d => d.key === k));
+  assert.throws(() => computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-9' }), /unknown version/);
+  console.log('riskState core-risk-r-2: ok');
+}

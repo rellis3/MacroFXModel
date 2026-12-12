@@ -20,6 +20,11 @@
 //            its probability is the replay's out-of-sample hit rate for the class and strength (scripts/day-bias-replay). Graded every day.
 //   Blending horizons or inputs into one learned score made results worse every time (overconfident), so the horizons are shown side by side.
 //
+// v2 (core-outlook-2, owner 2026-12-12): commodity-rules-heldout was reopened (DESIGN), so its two rules (dollar 20d -> metals, US 2y 3-month ->
+// energy) quote no probability and set no direction: a fired one shows on the 20-day horizon as shadow information (NEUTRAL, evidence null).
+// The FX 2y-gap shock (macro-input-horizon-map-confirm) is the only validated rule left. v1 stays reproducible: coreStore(..., { version:
+// 'core-outlook-1' }) gives v1's numbers exactly (macroOutlook.test.mjs pins it). It reads either swing-book version (v2 V+firing, v3 shadowFiring).
+//
 // SHADOW: written once at London midnight (server.js) and graded forward by gradeRecord(). Not a trade signal until that record supports it.
 // Pure: no fetch, no clock (now and today are passed in). Tested in js/core/macroOutlook.test.mjs.
 
@@ -27,7 +32,9 @@ import { envelope } from './registry.js';
 import * as Q from './quality.js';
 import { auditStatus, auditDate } from '../evidenceAudit.js';
 
-export const DATASET = 'macro-outlook', VERSION = 'core-outlook-1';
+export const DATASET = 'macro-outlook', VERSION = 'core-outlook-2';
+export const VERSIONS = ['core-outlook-1', 'core-outlook-2'];
+const V1 = 'core-outlook-1';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
 const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null);
@@ -37,10 +44,17 @@ const pct = p => (fin(p) ? `${Math.round(p * 1000) / 10}%` : 'n/a');
 export const HORIZONS = [{ id: 'h20', label: '20-day', n: 20 }, { id: 'h5', label: '5-day', n: 5 }, { id: 'h1', label: '1-day', n: 1 }];
 
 /** The validated rules: the swing-book input key, the horizon it speaks for, its out-of-sample hit rate and the study that gave it. */
-export const RULE_EVIDENCE = {
+export const RULE_EVIDENCE_V1 = Object.freeze({
   gapShock5: { horizon: 'h5', hold: 3, hit: 0.531, study: 'macro-input-horizon-map-confirm', sample: 'FX 2005-15, 5,235 calls, net +0.085 sigma per trade' },
   dxy20: { horizon: 'h20', hold: 20, hit: 0.552, study: 'commodity-rules-heldout', sample: 'platinum 2005-19 (fitted on gold and silver), net +0.24 sigma' },
   us2y63: { horizon: 'h20', hold: 20, hit: 0.563, study: 'commodity-rules-heldout', sample: 'Brent and natgas 2005-19 (fitted on WTI and copper), net +0.22 sigma' },
+});
+/** v2: the rules that may set a direction and quote a probability. */
+export const RULE_EVIDENCE = { gapShock5: RULE_EVIDENCE_V1.gapShock5 };
+/** v2: rules shown as shadow information only (no direction, no probability), and why. */
+export const SHADOW_RULES = {
+  dxy20: { horizon: 'h20', study: 'commodity-rules-heldout', why: 'reopened 2026-12-12 (DESIGN); in-sample on gold and silver' },
+  us2y63: { horizon: 'h20', study: 'commodity-rules-heldout', why: 'reopened 2026-12-12 (DESIGN); in-sample on WTI and copper' },
 };
 export const RULES = { leanSlow: 0.2, crowd: [10, 90], neutralP: 0.5 };
 
@@ -60,14 +74,16 @@ const side = s => (s > 0 ? 'LONG' : s < 0 ? 'SHORT' : 'NEUTRAL');
 const auditNote = id => { const s = auditStatus(id); return s === 'reopened' ? `; ${id} was reopened by a code audit ${auditDate(id)}, not settled` : s === 'unverified' ? `; ${id} is unverified by the code audit` : ''; };
 
 /** One asset's three horizons from its swing-book record. */
-export function horizonsOf(a, day = null) {
-  const inputs = a.inputs ?? [], fired = inputs.filter(i => i.evidence === 'V' && i.firing && RULE_EVIDENCE[i.key]);
+export function horizonsOf(a, day = null, { version = VERSION } = {}) {
+  const RE = version === V1 ? RULE_EVIDENCE_V1 : RULE_EVIDENCE;
+  const inputs = a.inputs ?? [], fired = inputs.filter(i => i.evidence === 'V' && i.firing && RE[i.key]);
+  const shadow = version === V1 ? [] : inputs.filter(i => SHADOW_RULES[i.key] && ((i.evidence === 'V' && i.firing) || i.shadowFiring));
   const out = {};
   for (const h of ['h20', 'h5']) {
-    const v = fired.find(i => RULE_EVIDENCE[i.key].horizon === h);
+    const v = fired.find(i => RE[i.key].horizon === h);
     if (v && a.call !== 'FLAT') {
-      const ev = RULE_EVIDENCE[v.key];
-      out[h] = { view: a.call, prob: ev.hit, evidence: 'V', confidence: a.confidence, basis: `${v.label} fired (z ${r2(v.z)}); ${ev.study}: hit ${pct(ev.hit)} out of sample (${ev.sample}); tested hold ${ev.hold} sessions${auditNote(ev.study)}`, hold: ev.hold };
+      const ev = RE[v.key];
+      out[h] = { view: a.call, prob: ev.hit, evidence: 'V', confidence: a.confidence, basis: `${v.label} fired (z ${r2(v.z)}); ${ev.study}: hit ${pct(ev.hit)} out of sample (${ev.sample}); tested hold ${ev.hold} sessions${version === V1 ? '' : auditNote(ev.study)}`, hold: ev.hold };
       continue;
     }
     if (h === 'h20' && a.cls === 'FX') {
@@ -77,7 +93,10 @@ export function horizonsOf(a, day = null) {
     if (h === 'h5' && a.call !== 'FLAT' && a.confidence === 'LOW') {
       out[h] = { view: `LEAN ${a.call}`, prob: RULES.neutralP, evidence: 'U', confidence: 'LOW', basis: `small votes from unproven inputs add up (${a.why}); no validated rule fires, so 50%` }; continue;
     }
-    out[h] = { view: 'NEUTRAL', prob: RULES.neutralP, evidence: null, confidence: null, basis: h === 'h20' ? 'no validated 20-day input fires' : 'no validated 5-day input fires' };
+    const sh = shadow.filter(i => SHADOW_RULES[i.key].horizon === h);
+    out[h] = { view: 'NEUTRAL', prob: RULES.neutralP, evidence: null, confidence: null, basis: (h === 'h20' ? 'no validated 20-day input fires' : 'no validated 5-day input fires')
+      + (sh.length ? `; shadow only, no direction or probability: ${sh.map(i => `${i.label} past its tested threshold (z ${r2(i.z)}; ${SHADOW_RULES[i.key].study} ${SHADOW_RULES[i.key].why})`).join('; ')}` : '') };
+    if (sh.length) out[h].shadow = sh.map(i => ({ key: i.key, label: i.label, z: r2(i.z), study: SHADOW_RULES[i.key].study, why: SHADOW_RULES[i.key].why }));
   }
   const live = ['h20', 'h5'].map(h => out[h]).find(x => x.evidence === 'V'), inside = live ? `; today sits inside the ${live.view} call (${live.hold}-session hold)` : '';
   if (day && /LONG|SHORT/.test(day.view)) {
@@ -145,7 +164,7 @@ export function breakdownOf(a, ctx, pos, cats) {
 }
 
 export function assetOutlook(a, ctx) {
-  const day = ctx.dayBias?.calls?.[a.asset] ?? null, h = horizonsOf(a, day), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
+  const day = ctx.dayBias?.calls?.[a.asset] ?? null, h = horizonsOf(a, day, { version: ctx.version ?? VERSION }), al = alignment(h), ccys = ccysOf(a), cats = catalystsFor(ccys, ctx.catalysts);
   const call = h.h5.evidence === 'V' ? h.h5.view : h.h20.evidence === 'V' ? h.h20.view : h.h20.view !== 'NEUTRAL' ? h.h20.view : h.h5.view;
   const pos = positioning(a, ctx.cot, call), range = rangeOf(ctx.vol, VF_KEY[a.asset] === undefined ? a.asset : VF_KEY[a.asset]);
   const ctxC = ccys.map(c => ({ ccy: c, ...(ctx.regime?.data?.byCcy?.[c] ?? {}) }));
@@ -175,8 +194,9 @@ export const QUALITY = [
   { id: 'bars', what: 'the asset has a recent daily bar in the swing book', warn: 'no bar: its horizons read NEUTRAL on thin data' },
 ];
 
-export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
-  const sb = inputs.swingBook?.data, ctx = { regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol, swingBias: inputs.swingBias, dayBias: inputs.dayBias };
+export function coreStore(inputs = {}, { now = Date.now(), today, version = VERSION } = {}) {
+  if (!VERSIONS.includes(version)) throw new Error(`macro outlook: unknown version ${version} (have ${VERSIONS.join(', ')})`);
+  const sb = inputs.swingBook?.data, ctx = { version, regime: inputs.regime, catalysts: inputs.catalysts, cot: inputs.cot, vol: inputs.vol, swingBias: inputs.swingBias, dayBias: inputs.dayBias };
   const qItems = {
     direction: Q.item([Q.rule('direction', !!sb?.assets, 'fail', 'swing book not held')]),
     layers: Q.item(['regime', 'catalysts', 'cot', 'vol'].map(k => Q.rule('layers', !!ctx[k]?.data, 'warn', `${k} not held`))),
@@ -196,18 +216,19 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
     .map(([id, label, at]) => ({ id, label, asOf: at ?? null, ageH: at ? Math.round((now - Date.parse(at)) / 36e5) : null }));
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
   return envelope(DATASET, {
-    ok: !!sb?.assets, version: VERSION, builtAt: new Date(now).toISOString(), asOf: sources.map(s => s.asOf).filter(Boolean).sort().at(-1) ?? null,
+    ok: !!sb?.assets, version, builtAt: new Date(now).toISOString(), asOf: sources.map(s => s.asOf).filter(Boolean).sort().at(-1) ?? null,
     stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
     notes: [
       'SHADOW: a forward record from the first midnight snapshot. Not a trade signal until that record supports it.',
-      'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.',
+      version === V1 ? 'Probabilities are the out-of-sample hit rates of the validated rule that fired (RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%.'
+        : 'Probabilities are the out-of-sample hit rate of the validated rule that fired (the FX 2y-gap shock, RULE_EVIDENCE), never fitted or guessed. Unproven leans read 50%. The commodity rules (dollar 20d -> metals, US 2y 3-month -> energy) are shadow only since 2026-12-12 (commodity-rules-heldout reopened): shown, no direction, no probability.',
       '1-day: the day-bias engine (price, dollar, rates & risk at midnight), probability = its 2022-to-today replay hit rate for the class and strength; graded every day from the stamped midnight price.',
       'Environment, catalysts and positioning explain and size; they cast no direction vote (their own verdicts are on macro-regime and catalysts).',
     ],
     data: { today: today ?? sb?.today ?? null, headline, environment: env ? { headline: env.headline, composite: env.composite, pillars: env.pillars.map(p => ({ id: p.id, name: p.name, state: p.state, trend: p.trend, line: p.line })) } : null,
       catalysts: cat ? { headline: cat.headline, meetings: cat.meetings, calendarTo: cat.calendarTo } : null,
       views: views.map(x => ({ asset: x.asset, label: x.label, cls: x.cls, h20: x.horizons.h20.view, p20: x.horizons.h20.prob, h5: x.horizons.h5.view, p5: x.horizons.h5.prob, alignment: x.alignment.state, summary: x.summary })),
-      assets, rules: RULES, evidence: RULE_EVIDENCE },
+      assets, rules: RULES, evidence: version === V1 ? RULE_EVIDENCE_V1 : RULE_EVIDENCE, ...(version === V1 ? {} : { shadowRules: SHADOW_RULES, version }) },
   });
 }
 

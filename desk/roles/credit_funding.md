@@ -14,7 +14,8 @@ Work through:
 1. Credit spreads: high yield and investment grade, the level against their own history and the direction over
    about a week and a month (credit-stress, credit-quality).
 2. Funding: secured overnight rates against the Fed's floor, leverage and funding reads (funding-read).
-3. Liquidity: the net-liquidity and liquidity-gate reads, and whether liquidity is being added or drained.
+3. Liquidity: the net-liquidity and liquidity-gate reads, and whether liquidity is being added or drained. The liquidity-gate feed is
+   information only: untested as a filter (related studies NULL / UNDERPOWERED), so describe it; never call it a block, a veto or a trade signal.
 4. Bank credit (bank-credit): quarterly, so background only; say how old it is.
 
 Credit and equities usually move together in the same window. Whether credit leads them is not settled here: on 22

@@ -497,7 +497,7 @@ import { makeClassAudioHandler, CLASS_AUDIO_RE } from './js/classAudio.js';
 import { INSTRUMENTS as _DL_INSTRUMENTS, HORIZONS as _DL_HORIZONS, closesFromCandles as _dlClosesFromCandles, issueRecord as _dlIssue, outcomeRecord as _dlOutcome, summarise as _dlSummarise } from './js/directionLedger.js';
 import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET as _DL_EUR_OFFSET, FX_CARRY_MAX_AGE_DAYS as _DL_RATE_MAX_AGE_DAYS } from './js/directionResearch.js';
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
-import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
+import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy, WD_VERSION as _BE_WD_VERSION } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
 import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
 import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
 import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
@@ -523,7 +523,7 @@ import { evaluateSessions, dailySessionContributions } from './js/forecastSessio
 import { _fetchAllH1 as _fetchH1AB, _fetchAllH1 as _fetchH1 } from './js/sessionStats.js';
 import { runMacroEquityBacktest } from './js/macroEquityEngine.js';
 import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from './js/netLiquidity.js';
-import { netLiqMomentumZ as _netLiqMomentumZ } from './js/netLiqMomentum.js';
+import { netLiqMomentumZ as _netLiqMomentumZ, describeLiquidity as _describeLiquidity, LIQ_READING_ROLE as _LIQ_READING_ROLE } from './js/netLiqMomentum.js';
 import { loadEngine as loadGliEngine } from './GlobalLiquidity/engineLoader.mjs';
 import { computeBacktest as computeGliBacktest, computeNqBacktest as computeGliNqBacktest, computeRegressionTest as computeGliRegressionTest, accumulateWeekly as gliAccumulateWeekly, weeklyReturnsFromByWeek as gliWeeklyFromByWeek, FRED_IDS as GLI_FRED_IDS, FX_FILE_ALIAS as GLI_FX_ALIAS } from './GlobalLiquidity/backtestCore.mjs';
 import { computeNetLiquidityRegression } from './analysis/liquidityNetRegressionCore.mjs';
@@ -22762,7 +22762,9 @@ async function _coreRiskR(issueMs) {
   let spxD1 = [], spxWhy = null;
   try { spxD1 = (await _fetchOandaCandles('SPX500_USD', 'D', 130)).map(b => ({ t: Date.parse(b.time), c: b.close, complete: b.complete })); } catch (e) { spxWhy = e.message; }
   const risk = RS.riskInputs({ vix, vix3m, hy, vixSource }, _dpLondonDate(issueMs));
-  return { ...RS.computeR({ risk, spxD1 }, issueMs), version: RS.R_RECORD.version, vixSource, ...(spxWhy ? { spxWhy } : {}) };
+  // r2: core-risk-r-2 (weekend daily bars dropped: 20 sessions = 20 trading days), SHADOW beside r-1 in the same record; nothing reads it yet
+  return { ...RS.computeR({ risk, spxD1 }, issueMs), version: RS.R_RECORD.version, vixSource, ...(spxWhy ? { spxWhy } : {}),
+    r2: { ...RS.computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-2' }), version: 'core-risk-r-2' } };
 }
 let _crBusy = false; const _crDone = new Set();
 async function _coreRiskRTick() {
@@ -22777,7 +22779,7 @@ async function _coreRiskRTick() {
     await kv.put(RS.rRecordKey(date), JSON.stringify(rec));
     let idx = []; try { idx = JSON.parse((await kv.get(W.index)) ?? '[]'); } catch { idx = []; }
     idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
-    idx.push({ date, asOf: rec.asOf, score: rec.score, coverage: rec.coverage });
+    idx.push({ date, asOf: rec.asOf, score: rec.score, coverage: rec.coverage, scoreR2: rec.r2?.score ?? null });
     idx.sort((a, b) => (a.date < b.date ? -1 : 1));
     await kv.put(W.index, JSON.stringify(idx.slice(-2000)));
     _crDone.add(date);
@@ -26095,8 +26097,8 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
   if (!fredKey) return res.status(503).json({ ok: false, error: 'FRED_KEY not set' });
 
+  // Information only (owner, 2026-12-12): no long / short / blocked verdicts; the reading describes, it blocks and vetoes nothing.
   const netliqThreshold = req.query.netliqThreshold != null ? parseFloat(req.query.netliqThreshold) : 0.25;
-  const requireBoth     = req.query.requireBoth != null ? req.query.requireBoth === 'true' : true;
 
   try {
     const fredRaw = await _getLiquidityGateFred(LIQ_GATE_FROM_DEFAULT, fredKey);
@@ -26111,32 +26113,21 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
 
     const lastIdx = dates.length - 1;
     const z = netliqZ[lastIdx];
-    const gate1 = !isFinite(z) ? 'NEUTRAL' : z > netliqThreshold ? 'LONG' : z < -netliqThreshold ? 'SHORT' : 'NEUTRAL';
-    let gate2Pass = false;
-    if (gate1 !== 'NEUTRAL' && isFinite(curveZ[lastIdx]) && isFinite(creditZ[lastIdx])) {
-      const want = gate1 === 'LONG' ? 1 : -1;
-      const curveAgree  = Math.sign(curveZ[lastIdx])  === want;
-      const creditAgree = Math.sign(creditZ[lastIdx]) === want;
-      gate2Pass = requireBoth ? (curveAgree && creditAgree) : (curveAgree || creditAgree);
-    }
-
-    const shared = {
-      asOf: dates[lastIdx],
-      gate1, gate2Pass,
+    const zs = {
       netliqZ: isFinite(z) ? +z.toFixed(3) : null,
       curveZ:  isFinite(curveZ[lastIdx])  ? +curveZ[lastIdx].toFixed(3)  : null,
       creditZ: isFinite(creditZ[lastIdx]) ? +creditZ[lastIdx].toFixed(3) : null,
-      composite: gate1 === 'NEUTRAL' ? 'BLOCKED' : gate2Pass ? 'ALIGNED' : 'MIXED',
     };
+    const shared = { asOf: dates[lastIdx], ...zs, ..._describeLiquidity(zs, { threshold: netliqThreshold }) };
 
     const instruments = {};
     for (const inst of LIQUIDITY_GATE_INSTRUMENTS) instruments[inst] = shared;
     // Evidence: the gate as a trade filter has no Evidence Book entry (untested). The nearest
     // banked studies use the same three domains; verdicts read from the book so they stay in step.
     const evidence = LIQ_GATE_EVIDENCE_IDS.map(id => { const e = _DESK_EVIDENCE.find(x => x.id === id); return e ? { id, verdict: e.verdict } : null; }).filter(Boolean);
-    res.json({ ok: true, asOf: dates[lastIdx], instruments,
+    res.json({ ok: true, asOf: dates[lastIdx], instruments, role: _LIQ_READING_ROLE,
       netliqDef: 'weekly H.4.1 prints: % change between successive Wednesdays, z vs the previous 52 weeks, held until the next print',
-      evidenceStatus: 'untested', evidenceLabel: 'context, untested as a filter (same-domain agreement tested NULL for direction)', evidence });
+      evidenceStatus: 'untested', evidenceLabel: 'information only; untested as a filter (related studies: three-domain agreement NULL on Baa credit, UNDERPOWERED on HY; net-liquidity tailwind UNDERPOWERED)', evidence });
   } catch (err) {
     console.error('[liquidity-gate live]', err.stack ?? err.message);
     res.status(500).json({ ok: false, error: err.message });
@@ -31021,10 +31012,17 @@ async function _beGather(issueMs) {
   ]);
   return { inputs, status };
 }
-async function _beCompute(issueMs) {
+async function _beCompute(issueMs, { shadowWd = false } = {}) {
   const { inputs, status } = await _beGather(issueMs);
-  return { ..._beBuild(inputs), date: _dpLondonDate(issueMs), issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null };
+  const meta = { date: _dpLondonDate(issueMs), issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null };
+  const rec = { ..._beBuild(inputs), ...meta };
+  // bias-engine-v1-wd (weekend daily bars dropped) on the SAME inputs, SHADOW: non-enumerable, so V1's stored record is byte for byte as before
+  if (shadowWd) Object.defineProperty(rec, 'shadowWd', { value: { ..._beBuild(inputs, { version: _BE_WD_VERSION }), ...meta }, enumerable: false });
+  return rec;
 }
+// bias_engine_wd_<date> (kept by the bias_engine_ prefix rule): bias-engine-v1-wd beside the 05:30 V1 issue, same inputs; not scored, nothing reads it
+// but GET /api/bias-engine?variant=wd. V1 stays the scored record (forge/BIAS_SCOREBOARD_PREREG.md): switching it needs a prereg amendment.
+const _BE_WD_KEY = date => `bias_engine_wd_${date}`;
 async function _beLoadIndex() { try { const raw = await kv.get(_BE_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
 let _beIssuing = false;
 const _beDone = new Set();
@@ -31034,9 +31032,10 @@ async function _biasEngineTick() {
   _beIssuing = true;
   try {
     if (await kv.get(_BE_KEY(date))) { _beDone.add(date); return; }   // write-once
-    const rec = await _beCompute(now);
+    const rec = await _beCompute(now, { shadowWd: true });
     if (Date.now() >= _bsLondonMs(date, 6)) { console.warn(`[bias-engine] ${date}: gather finished after 06:00, not stored`); return; }
     await kv.put(_BE_KEY(date), JSON.stringify(rec));
+    if (rec.shadowWd) await kv.put(_BE_WD_KEY(date), JSON.stringify(rec.shadowWd)).catch(e => console.warn('[bias-engine] wd shadow not stored:', e.message));
     const idx = (await _beLoadIndex()).filter(r => r.date !== date);
     idx.push({ date, asOf: rec.asOf, version: rec.version, weights: rec.weights, gaps: rec.gaps.length,
       currencies: Object.fromEntries(Object.entries(rec.currencies).map(([c, v]) => [c, { score: v.score, dir: v.dir, strength: v.strength, coverage: v.coverage }])) });
@@ -31179,6 +31178,14 @@ app.get('/api/bias-engine', async (req, res) => {
     const qd = String(req.query.date ?? ''), today = _dpLondonDate(Date.now());
     if (qd && !/^\d{4}-\d{2}-\d{2}$/.test(qd)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
     let rec = null, live = false;
+    // ?variant=wd: the bias-engine-v1-wd shadow (weekend daily bars dropped), stored beside the issue from 2026-12-12; live = computed now
+    if (req.query.variant === 'wd') {
+      const rawWd = qd ? await kv.get(_BE_WD_KEY(qd)).catch(() => null) : null;
+      if (qd && !rawWd) return res.status(404).json({ ok: false, error: `no stored bias-engine-v1-wd shadow for ${qd} (stored from 2026-12-12 beside the 05:30 issue)` });
+      const w = rawWd ? JSON.parse(rawWd) : (await _beCompute(Date.now(), { shadowWd: true })).shadowWd;
+      const mw = req.query.market ? _beMarket(w, req.query.market) : null;
+      return res.json({ ok: true, live: !rawWd, shadow: true, date: w.date, asOf: w.asOf, version: w.version, ...(req.query.market ? { market: mw } : w) });
+    }
     // ?live=1: a preview computed now from the current code and inputs, even when today's issue is stored. It is labelled
     // live, never stored and never scored (the stored issue stays the record).
     const raw = req.query.live === '1' && !qd ? null : await kv.get(_BE_KEY(qd || today)).catch(() => null);

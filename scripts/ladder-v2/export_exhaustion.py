@@ -25,6 +25,13 @@ sys.path.insert(0, str(ROOT / "scripts/ladder-v2"))
 import export_shadow as E  # noqa: E402
 
 SYMS = ("GOLD", "EURUSD", "NQ")
+# 2026-12-12 (owner): these odds are in-sample bucket rates. What passed exhaustion-v2 is the walk-forward clock-aware model
+# (X7 on the pilots), exported by scripts/exhaustion-v2/export_model.py; until the site evaluates it, every surface says so.
+ODDS_LABEL = "in-sample bucket rates, not the tested model"
+ODDS_NOTE = ("The next-line odds are each instrument's share of ALL first touches 2018 to 2026-08 by rung and London bucket, shrunk to a "
+             "pool: in-sample, and the plain-odds kind that lost the exhaustion-v2 races (calibration miss ~10pp). What passed walk-forward "
+             "(exhaustion-v2-<sym>) is a clock-aware model per touch (X7 on the pilots); export: scripts/exhaustion-v2/export_model.py, "
+             "not yet on the site.")
 SHRINK = 50
 BUCKETS = "00-07 · 07-12 · 12-16 · 16-22"
 
@@ -63,7 +70,8 @@ def block(name, sig, m, odds, zs, sym):
     L = [pre + "─" * max(0, 30 - len(pre)),
          f"Sigma daily             : {sig:.3f}%",
          f"Zone past line          : {z50 * sig:.3f}% median · {z75 * sig:.3f}% 75th  ({z50:.2f}σ · {z75:.2f}σ)",
-         f"Time buckets (London)   : {BUCKETS}"]
+         f"Time buckets (London)   : {BUCKETS}",
+         f"Odds basis              : {ODDS_LABEL}"]
     for side, q in (("OH", "oh"), ("OL", "ol")):
         for t in (50, 75, 90):
             lvl = m[(q, t)] * sig
