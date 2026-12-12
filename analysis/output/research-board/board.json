@@ -3794,6 +3794,53 @@
     ]
    ],
    "from": []
+  },
+  {
+   "id": "g10-carry-book",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "underpowered",
+   "title": "Book A: does a ranked, vol-scaled G10 carry book earn after costs?",
+   "theory": "Cross-sectional carry is the best-documented FX premium (Lustig, Roussanov & Verdelhan); a trend filter is the classic carry-crash guard.",
+   "why": "Owner 2026-12-11: split the swing work into books; carry (Book A) is the one new test worth running.",
+   "objective": "2005-26, 10 currencies: net Sharpe CI above 0 (Holm), both halves positive, beats random ranks; filter at least as good as plain carry.",
+   "steps": [
+    {
+     "t": "Pre-register, owner approval",
+     "done": true
+    },
+    {
+     "t": "Fetch NOK/SEK prices and rates",
+     "done": true
+    },
+    {
+     "t": "Checks, controls, run, bank",
+     "done": true
+    }
+   ],
+   "outcome": "Plain carry Sharpe +0.24 [-0.20, +0.68], all after 2016 (+0.55); 2008 crash -23% in 3 months. On CFD financing it is -0.05. The trend filter removed the premium (Sharpe 0.00). Both UNDERPOWERED.",
+   "next": "Frozen script re-run on new data: checkpoints 2027-12-31 and 2028-12-31. Not tradeable on CFD.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/g10-carry-book/RESULTS.md"
+    ],
+    [
+     "Prereg",
+     "forge/G10_CARRY_BOOK_PREREG.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-11",
+     "Pre-registration drafted."
+    ],
+    [
+     "2026-12-12",
+     "Owner approved; run on the laptop; banked UNDERPOWERED."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {
