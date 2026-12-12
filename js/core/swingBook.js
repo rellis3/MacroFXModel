@@ -203,8 +203,13 @@ function inputsFor(a, ctx) {
         asOf: p.at(-1)?.date ?? null, note: 'daily-driver-horizon-map: VIX 5-day rise -> risk-off over 5 days (CONTEXT)' }); }
     mom(21, '1-month price trend', 'X');
   } else if (a.cls === 'METAL') {
+    // Held out on platinum only; gold and silver were the fit set (cross-asset-swing-test, CONTEXT). The vote stays as frozen (core-swingbook-2);
+    // the wording says where it was validated (validation 2026-12-12). Grading it U for gold/silver is the owner's call: it changes the frozen rules.
+    const heldOut = a.asset === 'XPTUSD';
     out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
-      note: 'commodity-rules-heldout: +0.24 on platinum 2005-19 (fitted on gold/silver)' });
+      validatedOn: 'XPTUSD', ...(heldOut ? {} : { inSampleHere: true }),
+      note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19, held out (fitted on gold/silver)'
+        : `commodity-rules-heldout validated this on platinum only; ${a.label.toLowerCase()} was in the fit set (in-sample, cross-asset-swing-test: CONTEXT)` });
     ser('tips', 20, 'US 10y real yield, 20-day change', 'U', -1);
     ser('us2y', 5, 'US 2y yield, 5-day change', 'H', -1);
     if (a.asset === 'XAUUSD') ser('vix', 5, 'VIX, 5-day change (haven demand)', 'H', 1);
@@ -270,7 +275,7 @@ export function decideAsset(a, ctx) {
   if (!fin(sig)) why = 'no recent price bars: no call';
   else if (fired.length && vPush !== 0 && Math.sign(S) === Math.sign(vPush) && Math.abs(S) >= RULES.callV) {
     call = S > 0 ? 'LONG' : 'SHORT'; confidence = oppSmall < RULES.agree ? 'HIGH' : 'MEDIUM'; hold = Math.max(...vFor.map(i => i.hold));
-    why = `${vFor.map(i => i.label).join(' + ')} fired (validated)${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
+    why = `${vFor.map(i => i.label).join(' + ')} fired (${vFor.every(i => i.inSampleHere) ? 'validated on platinum only; in-sample for this market' : 'validated'})${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
   } else if (fired.length && vPush !== 0) {
     why = 'a validated input fired but the other inputs outvote it: no trade (conflict)';
   } else if (Math.abs(S) >= RULES.callLow) {
