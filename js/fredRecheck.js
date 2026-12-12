@@ -90,6 +90,20 @@ export const FIRST_PRINTS = [
   { country: 'US', event: 'Non-Farm Employment Change', at: '2026-10-02T12:30:00Z', actual: '29K', prior: '133K' },
   { country: 'US', event: 'Non-Farm Employment Change', at: '2026-11-06T13:30:00Z', actual: '165K', prior: '60K' },
   { country: 'US', event: 'Non-Farm Employment Change', at: '2026-12-04T13:30:00Z', actual: '-6K', prior: '144K' },
+  // The same sweep over every FRED-filled US print 2026-09-04..12-10 (93 rows, 2026-12-12): 86 agree; these seven held the previous release.
+  //   UNRATE      vintage 2026-11-06: Sep 4.2, Oct 4.1                       | 2026-12-04: Oct 4.1, Nov 4.0
+  //   CES0500000003 (hourly earnings) 2026-11-06: Aug 37.76, Sep 37.86, Oct 38.00 -> Oct +0.4%, Sep +0.3% | 2026-12-04: Sep 37.88, Oct 38.02, Nov 38.10 -> +0.2%, +0.4%
+  //   ICSA        vintage 2026-12-03: w/e 11-21 191000, 11-28 181000         | 2026-12-10: 11-28 181000, 12-05 193000
+  //   PPIFIS      vintage 2026-11-13: Aug 157.482, Sep 159.699, Oct 160.254 -> Oct +0.3% (stored 1.3%, z +3.0), Sep +1.4%
+  //   PPIFES      vintage 2026-11-13: Aug 154.960, Sep 156.230, Oct 156.740 -> Oct +0.3% (stored 0.7%), Sep +0.8%
+  { country: 'US', event: 'Unemployment Rate', at: '2026-11-06T13:30:00Z', actual: '4.1%', prior: '4.2%' },
+  { country: 'US', event: 'Unemployment Rate', at: '2026-12-04T13:30:00Z', actual: '4.0%', prior: '4.1%' },
+  { country: 'US', event: 'Average Hourly Earnings m/m', at: '2026-11-06T13:30:00Z', actual: '0.4%', prior: '0.3%' },
+  { country: 'US', event: 'Average Hourly Earnings m/m', at: '2026-12-04T13:30:00Z', actual: '0.2%', prior: '0.4%' },
+  { country: 'US', event: 'Unemployment Claims', at: '2026-12-03T13:30:00Z', actual: '181K', prior: '191K' },
+  { country: 'US', event: 'Unemployment Claims', at: '2026-12-10T13:30:00Z', actual: '193K', prior: '181K' },
+  { country: 'US', event: 'PPI m/m', at: '2026-11-13T13:30:00Z', actual: '0.3%', prior: '1.4%' },
+  { country: 'US', event: 'Core PPI m/m', at: '2026-11-13T13:30:00Z', actual: '0.3%', prior: '0.8%' },
 ];
 /** FIRST_PRINTS as re-check results: Map(rowKey -> { actual, prior }). */
 export function firstPrintResults(list = FIRST_PRINTS) {

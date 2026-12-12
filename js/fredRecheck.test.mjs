@@ -57,7 +57,7 @@ const live = [
 ];
 
 test('the read corrects the two shifted payrolls with no saved re-check: Sep 29K (a miss vs 89K), Oct 165K (a beat vs 65K)', () => {
-  assert.equal(FIRST_PRINTS.length, 4);
+  assert.equal(FIRST_PRINTS.filter(p => p.event === 'Non-Farm Employment Change').length, 4);
   const out = applyFredCheck(live, effectiveCheck(live, null));
   const by = d => out.find(r => r.time?.startsWith(d) && r.event.startsWith('Non-Farm'));
   assert.equal(by('2026-10-02').actual, '29K'); assert.equal(by('2026-10-02').fredCheck.was, '162K');
@@ -71,6 +71,15 @@ test('the read corrects the two shifted payrolls with no saved re-check: Sep 29K
   assert.equal(by('2026-10-02').revised, '60K'); assert.equal(by('2026-11-06').revised, '144K');
   assert.equal(out.find(r => r.event === 'CPI m/m'), live.at(-1), 'other series untouched');
   assert.equal(live[3].actual, '29K', 'raw rows not changed');
+});
+
+test('the other shifted prints of the sweep: US PPI 2026-11-13 stored 1.3% (z +3) reads 0.3%, a small miss against 0.4%', () => {
+  const rows = [{ country: 'US', event: 'PPI m/m', ms: 1792067400000, actual: '1.3%', estimate: '0.6%' }, { country: 'US', event: 'PPI m/m', ms: 1794576600000, actual: '1.3%', estimate: '0.4%', src: 'fred:PPIFIS' },
+    { country: 'US', event: 'Unemployment Claims', ms: 1795613400000, actual: '189K', estimate: '201K' }, { country: 'US', event: 'Unemployment Claims', ms: 1796304600000, actual: '189K', estimate: '192K' },
+    { country: 'US', event: 'Unemployment Claims', ms: 1796909400000, actual: '193K', estimate: '192K', revision: { of: 1796304600000, was: '189K', now: '181K', delta: '−8K' } }];
+  const out = applyFredCheck(rows, effectiveCheck(rows, null));
+  assert.equal(out[1].actual, '0.3%'); assert.deepEqual(out[1].revision, { of: 1792067400000, was: '1.3%', now: '1.4%', delta: '+0.1%' });
+  assert.equal(out[3].actual, '181K'); assert.equal(out[4].actual, '193K'); assert.equal(out[4].revision, undefined, 'the 12-10 claims revision was built on the wrong 189K: gone');
 });
 
 test('a saved re-check overrides the hand-read prints row by row; rows already right produce no patch', () => {
