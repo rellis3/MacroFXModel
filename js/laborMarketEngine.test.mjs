@@ -44,6 +44,10 @@ console.log('[toSeries / monthOverMonth]');
   ok('first chg is null', mom[0].chg === null);
   ok('second chg is +5', mom[1].chg === 5);
   ok('third chg is -2', mom[2].chg === -2);
+  // UNRATE/CIVPART have no Oct 2025: the Nov 2025 row must not report a two-month change as one month's
+  const hole = monthOverMonth([{ date: '2025-09-01', value: 4.4 }, { date: '2025-11-01', value: 4.5 }, { date: '2025-12-01', value: 4.4 }]);
+  ok('gap: change across a missing month is null', hole[1].chg === null, hole[1].chg);
+  ok('gap: next month after the hole is a normal change', Math.abs(hole[2].chg + 0.1) < 1e-9, hole[2].chg);
 }
 
 console.log('[yoyPct]');
@@ -53,6 +57,13 @@ console.log('[yoyPct]');
   const s = yoyPct(toSeries(m));
   ok('first 12 points have no yoy (no 12-back reference)', s[11].yoy === null);
   ok('13th point has yoy = (112/100-1)*100 = 12%', s[12].yoy === 12, s[12].yoy);
+
+  // FRED can leave a month out (Oct 2025, the shutdown): y/y is matched by date, not 12 rows back
+  const gap = [];
+  for (let i = 0; i < 26; i++) if (i !== 9) gap.push({ date: `${2025 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}-01`, value: 100 + i });
+  const g = yoyPct(gap), at = d => g.find(p => p.date === d)?.yoy;
+  ok('gap: Sep 2026 vs Sep 2025, not 13 months back', Math.abs(at('2026-09-01') - (120 / 108 - 1) * 100) < 0.01, at('2026-09-01'));
+  ok('gap: Oct 2026 null (no Oct 2025 print)', at('2026-10-01') === null, at('2026-10-01'));
 }
 
 console.log('[latestZScore]');
