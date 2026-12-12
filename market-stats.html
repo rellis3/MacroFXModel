@@ -370,14 +370,25 @@ function claimText(k) {
 }
 const baseLabel = (inst, fr, key) => { try { const r = rowsOf(inst, fr).find(x => x.key === key); return r ? badge(r.label) : ''; } catch { return ''; } };
 
+// market-stats-prior-break (forge/MARKET_STATS_PRIOR_BREAK_PREREG.md): cost x1.5, next-bar entry, placebo level; on past data a check can only demote
+let PBK = null;
+const pbCheck = r => {
+  const c = PBK?.cells?.[`${r.inst}|${r.frame}|${r.key}`];
+  if (!c) return '<span class="muted">not checked</span>';
+  const why = [c.H2_cost ? '' : 'loses at 1.5x costs', c.H3_entry ? '' : 'needs the break-bar fill', c.H4_level === 'not the level' ? 'a fake level does as well' : ''].filter(Boolean).join('; ');
+  return c.backward === 'KEPT'
+    ? `<b>kept</b>, forward test running <span class="muted">(fake level: ${c.H4_level})</span>`
+    : `<span class="muted">demoted: ${why}</span>`;
+};
+
 function renderCands() {
   if (!PBI) { $('cands').innerHTML = '<p class="note">Playbook not built yet.</p>'; return; }
   const c = PBI.edge_candidates;
   $('cands').innerHTML = `<p class="note">${PBI.n_templates.toLocaleString()} trade templates tested (34 markets × ranges × 10 templates, honest fills, costs in).
     ${c.length} pass as <b>edge candidates</b> (net R confidence interval above 0, both halves above 0, false-discovery q ≤ 0.10 within the market); ${PBI.negative_count} are reliably negative.
     A candidate is something to pre-register and forward-test, not a result: about ${Math.round(PBI.n_templates * 0.05)} would pass a 5% test by luck before the corrections.</p>` +
-    (c.length ? `<table><tr><th class="l">Market</th><th class="l">Range</th><th class="l">Template</th><th>n</th><th>Win</th><th>Loss</th><th>Net R / trade</th><th>95% CI</th><th>1st half</th><th>2nd half</th><th>Last 250</th><th>Optimistic</th><th>Random walk</th></tr>` +
-      c.map(r => `<tr><td>${r.inst}${r.frame === 'U' ? ' <span class="muted">US day</span>' : ''}</td><td class="l">${RANGE[r.key.split('|')[0]] || r.key.split('|')[0]}</td><td class="l">${tradeName(r.key.split('|')[1])}</td><td>${r.n}</td><td>${P0(r.win)}</td><td>${P0(r.loss)}</td><td class="gp"><b>${fR(r.exp_net)}</b></td><td class="muted">${fR(r.ci_net[0])} … ${fR(r.ci_net[1])}</td><td>${fR(r.h1_net)}</td><td>${fR(r.h2_net)}</td><td>${fR(r.r250_net)}</td><td>${fR(r.exp_opt - r.cost_R)}</td><td>${fR(r.null_exp)}</td></tr>`).join('') + '</table>' : '');
+    (c.length ? `<table><tr><th class="l">Market</th><th class="l">Range</th><th class="l">Template</th><th>n</th><th>Win</th><th>Loss</th><th>Net R / trade</th><th>95% CI</th><th>1st half</th><th>2nd half</th><th>Last 250</th><th>Optimistic</th><th>Random walk</th><th class="l">Prereg check</th></tr>` +
+      c.map(r => `<tr><td>${r.inst}${r.frame === 'U' ? ' <span class="muted">US day</span>' : ''}</td><td class="l">${RANGE[r.key.split('|')[0]] || r.key.split('|')[0]}</td><td class="l">${tradeName(r.key.split('|')[1])}</td><td>${r.n}</td><td>${P0(r.win)}</td><td>${P0(r.loss)}</td><td class="gp"><b>${fR(r.exp_net)}</b></td><td class="muted">${fR(r.ci_net[0])} … ${fR(r.ci_net[1])}</td><td>${fR(r.h1_net)}</td><td>${fR(r.h2_net)}</td><td>${fR(r.r250_net)}</td><td>${fR(r.exp_opt - r.cost_R)}</td><td>${fR(r.null_exp)}</td><td class="l">${pbCheck(r)}</td></tr>`).join('') + '</table>' : '');
 }
 
 async function renderPlay() {
@@ -528,6 +539,7 @@ $('maintabs').onclick = e => {
   if (tab === 'play') renderPlay(); if (tab === 'live') liveRefresh();
 };
 fetch(WEB + 'index.json').then(r => r.json()).then(j => { PBI = j; renderCands(); }).catch(() => renderCands());
+fetch(WEB + 'prior-break.json').then(r => r.json()).then(j => { PBK = j; renderCands(); }).catch(() => {});
 setInterval(liveRefresh, 60_000);
 
 fetch('market-stats.json').then(r => r.json()).then(d => {

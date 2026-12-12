@@ -123,3 +123,6 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - 2026-12-12: on the core (owner yes): `js/core/marketStats.js`, `/api/core/market-stats` (?inst= today's state + odds from here; `/base` the
   full table; layer 3, shadow). Page Live tab switched (966/966 renders identical to the old browser calc on production bars); day-card live
   shows up to 4 odds lines per market, each with its random walk. Systems read here, never the study files.
+- 2026-12-12: prior-day break prereg (`forge/MARKET_STATS_PRIOR_BREAK_PREREG.md`) run backward: all 9 reproduce, shuffled control
+  0/48; KEPT DE30 CASH_PD BREAK t0.5 s0.25 / s0.5 and NQ RTH_PD BREAK t1 s0.5 / s1; DEMOTED 5 on cost x1.5; family -0.002R.
+  Page edge-candidates table shows the check (`web/prior-break.json`). Results `analysis/output/market-stats/prior-break/RESULTS.md`.

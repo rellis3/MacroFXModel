@@ -3812,7 +3812,7 @@
     "page + book"
    ],
    "outcome": "Trader numbers reproduce and are geometry (NQ IB 96.2% vs walk 97.8; other side 22.9%). 898 structure rows in 4 families: Asia compressed (2x Asia after first break 44% vs 33%, 21/27 FX), quiet late days stay quiet (20/27 FX), touched lines stay broken (indices), opening first break holds A3 playbook: 1,460 trade templates after costs, 9 edge candidates (7 = indices going with a prior-day range break), 1,247 reliably negative (spread on small ranges); event days ~20 pts more two-sided; live tab on market-stats.html.",
-   "next": "Prereg the prior-day break family (NQ/US2000/DE30) with a forward test; owner yes before wiring odds-from-here into the core / day card.",
+   "next": "Prior-day break prereg done (market-stats-prior-break: 4 kept for forward, 5 demoted, family flat). Owner yes before wiring odds-from-here further.",
    "links": [
     "market-stats.html",
     "analysis/output/market-stats/RESULTS.md",
@@ -3833,6 +3833,45 @@
     "tpo-initial-balance",
     "asia-day-bias"
    ]
+  },
+  {
+   "programme": "Builds",
+   "links": [
+    "market-stats.html",
+    "analysis/output/market-stats/RESULTS.md",
+    "plans/MARKET_STATS_BOOK.md",
+    "forge/MARKET_STATS_PREREG.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Owner go; built, audited (null fault fixed), banked CONTEXT; page live on the next deploy."
+    ],
+    {
+     "date": "2026-12-12",
+     "text": "A3 playbook run on 34 markets: MAE, touch times, clock tables, weekday/event/last-250 splits, templates in R. analysis/output/market-stats/PLAYBOOK.md"
+    }
+   ],
+   "from": [
+    "tpo-initial-balance",
+    "asia-day-bias"
+   ],
+   "id": "market-stats-prior-break",
+   "column": "done",
+   "verdict": "UNDERPOWERED",
+   "title": "Market Stats: do the 9 template edge candidates survive? (indices prior-day break)",
+   "theory": "A3 playbook: 9 of 1,460 templates had net R above 0 after costs, 7 = indices going with a prior-day range break",
+   "why": "Picked from 1,460 tests, so check them before anyone trades them: worse costs, later entry, a fake level, shuffled paths; then a forward test",
+   "objective": "Backward checks can only demote; forward (250 trades or 2027-12-13) is the only route to VALIDATED",
+   "steps": [
+    "prereg before run",
+    "reproduce A3 (all 9 within 0.005R)",
+    "cost x1.5, next-bar entry, fake level, shuffled control",
+    "48-cell family pooled",
+    "page check column"
+   ],
+   "outcome": "4 kept: DE30 prior cash day break t0.5 (+0.07 to +0.11R, beats a fake level: level-specific) and NQ prior RTH break t1 (+0.04 to +0.06R, a fake level does nearly as well: momentum). 5 demoted at 1.5x costs. Family of 48 flat (-0.002R); shuffled control picks 0/48.",
+   "next": "Forward rerun monthly after the M1 cache extends (prior_break.py --after 2026-12-12); judge at 250 trades or 2027-12-13. NQ/ES futures check later."
   },
   {
    "id": "multiverse-engine",

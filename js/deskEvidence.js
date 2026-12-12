@@ -2780,6 +2780,14 @@ export const DESK_EVIDENCE = [
     use: 'Quote touch rates as base rates for targets, labelled geometry where they are. Do not call the IB/overnight 96-98% an edge. Structure families are prereg candidates only (book section 5). A small Asia is not a small day; Asia direction is still not a day call (asia-day-bias). Playbook templates: the 9 candidates are prereg + forward-test inputs only (multiplicity: 1,460 tested); never trade or wire a template into a bot from this table.',
   },
   {
+    id: 'market-stats-prior-break', domain: 'price', verdict: 'underpowered', date: '2026-12-12', doc: 'forge/MARKET_STATS_PRIOR_BREAK_PREREG.md',
+    also: ['analysis/output/market-stats/prior-break/RESULTS.md', 'plans/MARKET_STATS_BOOK.md', 'market-stats.html'],
+    instruments: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'EURJPY'],
+    claim: 'The 9 market-stats A3 trade-template edge candidates (7 = indices going with a prior-day range break) survive cost x1.5, next-bar entry and a same-width fake level, and the 48-cell index prior-range break family is positive after costs.',
+    result: 'Backward run 2016-01 to 2026-12-11 (can only demote). All 9 reproduce A3 within 0.005R; the candidate rule picks 0 of 48 family cells on vol-clock shuffled days. KEPT 4: DE30 prior cash day go-with-break t0.5/s0.25 +0.106R [+0.037, +0.176] and t0.5/s0.5 +0.069R, both survive 1.5x costs and next-bar entry, and beat a fake level by +0.10 to +0.14R (CI above 0: level-specific); NQ prior RTH t1/s0.5 +0.061R and t1/s1 +0.041R survive costs and entry but a fake level earns nearly as much (difference +0.01 to +0.02, CI spans 0: momentum, not the line). DEMOTED 5 on 1.5x costs (US2000 x2, DE30 prior London day, UK100 PD fade, EURJPY PD break). Family pooled -0.002R [-0.019, +0.016], real minus fake level +0.003R: no family-wide effect.',
+    use: 'Do not say indices go with a prior-day break as a rule: the family is flat after costs. DE30 prior cash day break (t0.5) and NQ prior RTH break (t1) are forward-test candidates only (H6, judged at 250 forward trades or 2027-12-13); the NQ pair is momentum after any break, not the prior RTH line. Never wire into a bot, desk run or day card before H6 VALIDATED and the owner yes.',
+  },
+  {
     id: 'residual-pca-wide10', domain: 'price', verdict: 'null', date: '2026-10-31', doc: 'forge/RESIDUAL_PCA_FAMILY_PREREG.md', also: ['analysis/output/residual-pca-family/RESULTS.md', 'education/residual_pca_currency_test/RESULTS.md'],
     claim: 'C.OG micro bank q1 (mean reversion of PCA residuals, the lesson loop unchanged: window 120, K by the noise-band rule, dead band 0.2, cap 1.5, factor-neutral) works on a wider basket: FX8 + gold + silver, 17:00 New York closes, next-day residual.',
     result: '2018-06 to 2026-08 (2,108 signal days, K 2): daily IC +0.0075 [-0.010, +0.025], NW t 0.85, p 0.20; IS +0.006, OOS +0.009 (gate needed p <= 0.05); MDE 0.027 vs bar 0.03, CI excludes the bar. Gold/silver residuals trend IS (-0.04/-0.02). Book net Sharpe IS -0.49, OOS +0.05, OOS 2x cost -0.15. Engine reproduces the banked q1 run exactly.',
@@ -7483,6 +7491,7 @@ const POWER = {
   'tpo-ib-strategy': { n: '1,024 / 1,023 follow and 1,339 / 1,320 fade trades', note: 'MDE 0.18-0.35R vs bar 0.05R: underpowered by design' },
   'tpo-ib-flow': { n: '1,038-1,371 events per cell (proxy); 49 real-aggressor sessions descriptive', note: 'MDE 0.115-0.138 per SD vs bar 0.15; proxy only' },
   'tpo-ib-candle': { n: '1,038-1,371 events per cell', note: 'MDE 0.115-0.138 per SD vs bar 0.15: powered' },
+  'market-stats-prior-break': { n: '1,325-2,217 trades per candidate; 83,240 in the 48-cell family', note: 'backward checks can only demote; forward SE ~0.06R at 250 trades, so only the DE30 cells (+0.07 to +0.11R) can confirm alone' },
   'market-stats': { n: '2,700-2,830 sessions per market; conditional rows 100-2,800', note: 'descriptive; full-sample row SE ~1 pt, n~300 rows cannot reach structure below ~8 pts' },
   'value-migration-nq-strategy': { n: '2,606 sessions, 804 to 11,793 trades per cell, 24 cells', note: '14 cells powered (MDE vs random <= lift needed from the cost-only control to +0.05R), 10 underpowered' },
   'close-window-momentum': { n: '2,356 and 2,350 futures days (week-cluster bootstrap)', note: 'MDE 0.015/0.018 (slope) and 0.022/0.027 (first half hour) vs bars 0.025/0.035: powered; all four bars ruled out' },

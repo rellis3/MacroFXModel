@@ -1,0 +1,213 @@
+{
+ "prereg": "forge/MARKET_STATS_PRIOR_BREAK_PREREG.md",
+ "family": {
+  "real": {
+   "cells": 48,
+   "n": 83240,
+   "net": -0.0018,
+   "ci_month": [
+    -0.0186,
+    0.0162
+   ],
+   "net15": -0.0116,
+   "ci15_month": [
+    -0.0289,
+    0.0064
+   ]
+  },
+  "null": {
+   "cells": 48,
+   "n": 82148,
+   "net": -0.033,
+   "ci_month": [
+    -0.0492,
+    -0.015
+   ],
+   "net15": -0.0427,
+   "ci15_month": [
+    -0.0592,
+    -0.0266
+   ]
+  },
+  "placebo": {
+   "n": 102560,
+   "net": -0.0048,
+   "real_minus_plac": 0.003,
+   "ci_diff_month": [
+    -0.0167,
+    0.0218
+   ]
+  }
+ },
+ "control": {
+  "null": {
+   "cells": 48,
+   "candidates": 0,
+   "which": []
+  },
+  "real": {
+   "cells": 48,
+   "candidates": 3,
+   "which": [
+    "DE30|L|CASH_PD|BREAK_t0.5_s0.25",
+    "DE30|L|CASH_PD|BREAK_t0.5_s0.5",
+    "NQ|U|RTH_PD|BREAK_t1_s1"
+   ]
+  }
+ },
+ "cells": {
+  "NQ|U|RTH_PD|BREAK_t1_s0.5": {
+   "backward": "KEPT",
+   "H2_cost": true,
+   "H3_entry": true,
+   "H4_level": "unclear",
+   "net15": 0.0549,
+   "ci15_month": [
+    0.0049,
+    0.1058
+   ],
+   "next_net": 0.0595,
+   "real_minus_plac": 0.0143,
+   "ci_diff_month": [
+    -0.0473,
+    0.0785
+   ]
+  },
+  "NQ|U|RTH_PD|BREAK_t1_s1": {
+   "backward": "KEPT",
+   "H2_cost": true,
+   "H3_entry": true,
+   "H4_level": "unclear",
+   "net15": 0.0377,
+   "ci15_month": [
+    0.0089,
+    0.0661
+   ],
+   "next_net": 0.0379,
+   "real_minus_plac": 0.0223,
+   "ci_diff_month": [
+    -0.0155,
+    0.0631
+   ]
+  },
+  "US2000|U|RTH_PD|BREAK_t0.5_s0.25": {
+   "backward": "DEMOTED",
+   "H2_cost": false,
+   "H3_entry": true,
+   "H4_level": "unclear",
+   "net15": 0.0508,
+   "ci15_month": [
+    -0.0206,
+    0.1171
+   ],
+   "next_net": 0.0596,
+   "real_minus_plac": 0.0545,
+   "ci_diff_month": [
+    -0.0361,
+    0.1426
+   ]
+  },
+  "US2000|U|RTH_PD|BREAK_t0.5_s0.5": {
+   "backward": "DEMOTED",
+   "H2_cost": false,
+   "H3_entry": true,
+   "H4_level": "unclear",
+   "net15": 0.0351,
+   "ci15_month": [
+    -0.01,
+    0.0787
+   ],
+   "next_net": 0.0399,
+   "real_minus_plac": 0.0319,
+   "ci_diff_month": [
+    -0.0272,
+    0.0895
+   ]
+  },
+  "DE30|L|CASH_PD|BREAK_t0.5_s0.25": {
+   "backward": "KEPT",
+   "H2_cost": true,
+   "H3_entry": true,
+   "H4_level": "level-specific",
+   "net15": 0.0906,
+   "ci15_month": [
+    0.0218,
+    0.1632
+   ],
+   "next_net": 0.0815,
+   "real_minus_plac": 0.1387,
+   "ci_diff_month": [
+    0.0445,
+    0.2289
+   ]
+  },
+  "DE30|L|CASH_PD|BREAK_t0.5_s0.5": {
+   "backward": "KEPT",
+   "H2_cost": true,
+   "H3_entry": true,
+   "H4_level": "level-specific",
+   "net15": 0.0618,
+   "ci15_month": [
+    0.0194,
+    0.1046
+   ],
+   "next_net": 0.0505,
+   "real_minus_plac": 0.0986,
+   "ci_diff_month": [
+    0.0417,
+    0.1585
+   ]
+  },
+  "DE30|L|PD|BREAK_t0.5_s0.5": {
+   "backward": "DEMOTED",
+   "H2_cost": false,
+   "H3_entry": true,
+   "H4_level": "unclear",
+   "net15": 0.0339,
+   "ci15_month": [
+    -0.0023,
+    0.0674
+   ],
+   "next_net": 0.0214,
+   "real_minus_plac": 0.0266,
+   "ci_diff_month": [
+    -0.0262,
+    0.0806
+   ]
+  },
+  "UK100|L|PD|FADE_other_s1": {
+   "backward": "DEMOTED",
+   "H2_cost": false,
+   "H3_entry": true,
+   "H4_level": "level-specific",
+   "net15": 0.0203,
+   "ci15_month": [
+    -0.0059,
+    0.046
+   ],
+   "next_net": 0.0305,
+   "real_minus_plac": 0.0454,
+   "ci_diff_month": [
+    0.0118,
+    0.0812
+   ]
+  },
+  "EURJPY|L|PD|BREAK_t1_s1": {
+   "backward": "DEMOTED",
+   "H2_cost": false,
+   "H3_entry": true,
+   "H4_level": "level-specific",
+   "net15": 0.0132,
+   "ci15_month": [
+    -0.0091,
+    0.036
+   ],
+   "next_net": 0.0212,
+   "real_minus_plac": 0.0576,
+   "ci_diff_month": [
+    0.027,
+    0.0904
+   ]
+  }
+ }
+}

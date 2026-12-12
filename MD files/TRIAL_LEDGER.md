@@ -10,14 +10,14 @@ Generated 2026-12-13.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **851** |
+| claims tested (validated + null + underpowered) | **852** |
 | validated | 214 |
 | null | 359 |
-| underpowered | 278 |
+| underpowered | 279 |
 | context (base rates, descriptions: not counted as tests) | 124 |
 | pre-registrations with no banked verdict (below) | 24 |
 
-**What the count says (Lesson 02 §05).** If none of the 851 claims were real, tests at the usual 5% size would still pass
+**What the count says (Lesson 02 §05).** If none of the 852 claims were real, tests at the usual 5% size would still pass
 about **42.6** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
 **roughly 43 of the 214 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
@@ -994,6 +994,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-12 | distribution-forecast | volatility | underpowered | forge/DISTRIBUTION_FORECAST_PREREG.md |
 | 2026-12-12 | level-types-placebo | positioning | underpowered | oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md |
 | 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
+| 2026-12-12 | market-stats-prior-break | price | underpowered | forge/MARKET_STATS_PRIOR_BREAK_PREREG.md |
 | 2026-12-12 | multiverse-cloud-range | volatility | validated | forge/MULTIVERSE_ENGINE_PREREG.md |
 | 2026-12-12 | multiverse-generator-v2 | misc | validated | forge/MULTIVERSE_GENERATOR_V2_PREREG.md |
 | 2026-12-12 | multiverse-river-vs-calc | volatility | validated | forge/RIVER_VS_RANGE_CALC_PREREG.md |
