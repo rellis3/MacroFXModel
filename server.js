@@ -11993,7 +11993,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
         const o = findPair(key); if (!o) continue;
         const gex = o.exposures?.gex;
         if (gex == null && o.callWall == null) continue;
-        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') : ''}`
+        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') + (key === 'NAS100_USD' ? '' : ' [untested here: every banked FX gamma test is null; the range effect is equity-index only]') : ''}`
           + (o.callWall != null ? `, call wall ${o.callWall}` : '') + (o.putWall != null ? `, put wall ${o.putWall}` : '')
           + (o.dte != null ? `, ${o.dte}d to expiry` : ''));
       }
@@ -23759,7 +23759,7 @@ async function computeRiskFlags() {
     computed_at: new Date().toISOString(),
     flags, active, available: known.length, total: flags.length, level,
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
-    note: active >= 3 ? 'Three or more risk flags active — the lesson rule says cut gross exposure, expect correlated moves.'
+    note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'
         : 'Cross-asset risk backdrop calm — pair-specific drivers dominate.',
   };

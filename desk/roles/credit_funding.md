@@ -17,5 +17,6 @@ Work through:
 3. Liquidity: the net-liquidity and liquidity-gate reads, and whether liquidity is being added or drained.
 4. Bank credit (bank-credit): quarterly, so background only; say how old it is.
 
-Credit tends to lead equity volatility. Say whether credit agrees with the equity tape or disagrees, because a
-disagreement is the useful part. Use RISK for the overall read and USD where funding stress is dollar stress.
+Credit and equities usually move together. On 22 years of Moody's spreads credit did not lead equities (credit-leads-equities: null,
+reopened by an audit); a lead of HY over equity vol is untested on long data, and HY adds nothing beyond the equity drawdown (hy-spread-vol-fx, context). Report whether credit agrees with the equity tape
+or disagrees, as description, not as a forecast. Use RISK for the overall read and USD where funding stress is dollar stress.
