@@ -181,11 +181,11 @@ export const DATASETS = {
   },
   'market-stats': {
     layer: 3, status: 'shadow', name: 'Market stats (stat-trader base rates per session range, today\'s state and the odds from here)', since: '2026-12-12',
-    module: 'js/core/marketStats.js', routes: { core: '/api/core/market-stats', base: '/api/core/market-stats/base' },
+    module: 'js/core/marketStats.js', routes: { core: '/api/core/market-stats', base: '/api/core/market-stats/base', forward: '/api/core/market-stats/forward' },
     shape: '?inst=X: data { inst, cls, px, lastBarTime, frames { L|U: { date, isToday, nowMin, tNext, day { high, low, used (x ADR), adrPct, pos, odds { n, newHigh {p, rw}, newLow {p, rw}, extADR, toAbove, toBelow } }, ranges[{ name, label, status later|building|waiting|active|closed, RH, RL, po, pos in|above|below, state none_up|none_dn|high|low|both, tHighMin, tLowMin, advH, advL, odds { clock {n, a {what, p, rw}, b}, backTo, farSide, touchEither, otherAfterFirst, runPastBreak, againstFirst } }] } }, lines[] }; no inst: the tables held + edge candidates; /base?inst=&frame=: the full base-rate table',
     builtOn: 'the market-stats study tables (analysis/output/market-stats/web/<INST>.json, scripts/market-stats/playbook.py, prereg A3, 34 markets 2016-26, rebuilt monthly) + /api/desk-bars OANDA 5-minute (6 days) and 30-minute (20 days) bars (server.js _deskBarsData, shared cache)',
     oldWays: ['market-stats.html Live tab computed the same state in the browser from /api/desk-bars (moved here unchanged)'],
-    readers: ['market-stats.html Live tab', 'day-card live (odds lines per card)'],
+    readers: ['market-stats.html Live tab', 'day-card live (odds lines per card)', 'Ask agent session_odds tool', 'forward record of the prior-day break rules (R2 market-stats/forward_v1.json, prereg market-stats-pd-break-forward)'],
     findings: ['2026-12-12 SHADOW (owner: "yeah add to the core"). CONTEXT, ledger market-stats: descriptive base rates with the random walk beside each, no direction. The page Live tab switched with identical output (old browser calc vs core on production bars).'],
   },
   'risk-state': {

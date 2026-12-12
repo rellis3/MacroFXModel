@@ -290,3 +290,133 @@ export function askView(env) {
   return { ok: true, inst: d.inst, price: d.px, asOf: env.asOf, stale: env.stale, lines: d.lines, frames,
     read: 'Base rates 2016-26 from the same state (p) beside the random walk (rw). p close to rw = ordinary volatility, nothing special about the level. History, not a forecast or a trade (CONTEXT).' };
 }
+
+// ── FORWARD RECORD: the prior-day break candidates (forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md, owner yes 2026-12-12) ───────────────────────
+// The trade rule is scripts/market-stats/playbook.py range_obs (BREAK branch) + sim, ported line for line; a session is recorded once its window
+// has closed. Primary = the pooled three tightest-stop templates; power needs about 1,400 pooled trades (about 4 years), so UNDERPOWERED is the
+// expected state for years; an early NULL is called at a yearly look when the CI is wholly below 0.
+const R1 = (id, inst, frame, range, win, prev, t, s, primary, bt) => ({ id, inst, frame, range, win, prev, t, s, primary, bt });
+export const FORWARD = {
+  version: 'msf-1', start: '2026-12-14', r2Key: 'market-stats/forward_v1.json', seed: 20261212, needPooled: 1400, earlyMin: 250,
+  prereg: 'forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md',
+  costPct: { NQ: 0.0068, US2000: 0.013, DE30: 0.007 },   // the backtest's round-trip estimates (scripts/market-stats/playbook.py COST_EST_PCT)
+  rules: [
+    R1('NQ|RTH_PD|BREAK_t1_s0.5', 'NQ', 'U', 'RTH_PD', [930, 1320], [930, 1320], 1, 0.5, true, { net: 0.064, ci: [0.011, 0.111], n: 1321 }),
+    R1('US2000|RTH_PD|BREAK_t0.5_s0.25', 'US2000', 'U', 'RTH_PD', [930, 1320], [930, 1320], 0.5, 0.25, true, { net: 0.071, ci: [0.004, 0.132], n: 1461 }),
+    R1('DE30|CASH_PD|BREAK_t0.5_s0.25', 'DE30', 'L', 'CASH_PD', [480, 990], [480, 990], 0.5, 0.25, true, { net: 0.107, ci: [0.032, 0.169], n: 1361 }),
+    R1('NQ|RTH_PD|BREAK_t1_s1', 'NQ', 'U', 'RTH_PD', [930, 1320], [930, 1320], 1, 1, false, { net: 0.043, ci: [0.011, 0.071], n: 1321 }),
+    R1('US2000|RTH_PD|BREAK_t0.5_s0.5', 'US2000', 'U', 'RTH_PD', [930, 1320], [930, 1320], 0.5, 0.5, false, { net: 0.046, ci: [0.004, 0.082], n: 1461 }),
+    R1('DE30|CASH_PD|BREAK_t0.5_s0.5', 'DE30', 'L', 'CASH_PD', [480, 990], [480, 990], 0.5, 0.5, false, { net: 0.069, ci: [0.022, 0.108], n: 1361 }),
+    R1('DE30|PD|BREAK_t0.5_s0.5', 'DE30', 'L', 'PD', [0, 1320], [0, 1320], 0.5, 0.5, false, { net: 0.042, ci: [0.000, 0.080], n: 1990 }),
+  ],
+};
+
+/** M1 bars -> sessions exactly as scripts/market-stats/run.py build_days keeps them (weekday, minute < 1320; L >= 600 bars, U >= 300 bars from 09:30). */
+export function sessionsM1(bars, fr) {
+  const S = sessionize(bars, fr).filter(([, B]) => (fr === 'L' ? B.length >= 600 : B.filter(x => x.m >= 930).length >= 300));
+  return S;
+}
+
+/** playbook.py sim: one trade from eval-slice index t. Returns { honest, opt, code } in R (1R = the stop distance), or null. */
+export function simTrade(E, t, dir, entry, target, stop) {
+  const risk = Math.abs(entry - stop); if (!(risk > 0)) return null;
+  const rw = Math.abs(target - entry) / risk, X = E.slice(t);
+  const sm = X.map(b => (dir > 0 ? b.low <= stop : b.high >= stop)), tm = X.map(b => (dir > 0 ? b.high >= target : b.low <= target));
+  const first = (a, from = 0) => { const i = a.indexOf(true, from); return i < 0 ? Infinity : i; };
+  const atClose = dir * (E[E.length - 1].close - entry) / risk;
+  let honest, code = 0;
+  { const s = first(sm), g = first(tm, 1);
+    if (s < Infinity && s <= g) { honest = -1; code = -1; } else if (g < Infinity) { honest = rw; code = 1; } else honest = atClose; }
+  let opt;
+  { const g = first(tm), s = first(sm, 1);
+    if (g < Infinity && g <= s) opt = rw; else if (s < Infinity) opt = -1; else opt = atClose; }
+  return { honest, opt, code };
+}
+
+/** One rule on one completed session `date` of M1 mid bars (each may carry spreadPct). The record row: a trade, or why there was none. */
+export function forwardSession(bars, rule, date, { costPct = FORWARD.costPct[rule.inst] } = {}) {
+  const base = { date, rule: rule.id, inst: rule.inst, primary: rule.primary, version: FORWARD.version };
+  const days = sessionsM1(bars, rule.frame), i = days.findIndex(([d]) => d === date);
+  if (i < 0) return { ...base, status: 'no-session' };
+  if (i < 1) return { ...base, status: 'no-prev-session' };
+  const P = days[i - 1][1].filter(x => x.m >= rule.prev[0] && x.m < rule.prev[1]);
+  if (P.length < 10) return { ...base, status: 'no-prev-range' };
+  const RH = hi(P), RL = lo(P), W = RH - RL, E = days[i][1].filter(x => x.m >= rule.win[0] && x.m < rule.win[1]);
+  if (!(W > 0) || E.length < 10) return { ...base, status: 'short-window' };
+  const po = E[0].open, pos = RL < po && po < RH ? 'in' : po >= RH ? 'above' : 'below';
+  const row = { ...base, prevDate: days[i - 1][0], RH, RL, po, pos };
+  if (pos !== 'in') return { ...row, status: `opened-${pos}` };
+  const tH = E.findIndex(x => x.high >= RH), tL = E.findIndex(x => x.low <= RL);   // po is strictly inside, so level_hit is high >= RH / low <= RL
+  const I = v => (v < 0 ? Infinity : v);
+  if (I(tH) === Infinity && I(tL) === Infinity) return { ...row, status: 'no-break' };
+  if (tH === tL) return { ...row, status: 'both-sides-same-bar' };
+  const up = I(tH) < I(tL), t = up ? tH : tL, brk = up ? RH : RL, sg = up ? 1 : -1;
+  const entry = up ? Math.max(brk, E[t].open) : Math.min(brk, E[t].open), target = brk + sg * rule.t * W, stop = brk - sg * rule.s * W;
+  const r = simTrade(E, t, sg, entry, target, stop); if (!r) return { ...row, status: 'zero-risk' };
+  const costR = costPct / (Math.abs(entry - stop) / entry * 100);
+  const sp = E[t].spreadPct ?? null;
+  return { ...row, status: 'trade', side: up ? 'LONG' : 'SHORT', entryMin: E[t].m, entryTime: E[t].time, entry, target, stop, W,
+    rHonest: r4(r.honest), rOpt: r4(r.opt), code: r.code, costR: r4(costR), netR: r4(r.honest - costR),
+    spreadPctAtEntry: sp, liveCostR: sp != null ? r4(sp / (Math.abs(entry - stop) / entry * 100)) : null };
+}
+
+/** Merge new rows into the stored record (one row per date and rule; a later row for the same key replaces it). */
+export function mergeForward(old, rows) {
+  const m = new Map((old ?? []).map(r => [`${r.date}|${r.rule}`, r]));
+  for (const r of rows) m.set(`${r.date}|${r.rule}`, r);
+  return [...m.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.rule < b.rule ? -1 : 1));
+}
+
+function blockBoot(trades, seed, B = 2000, block = 20) {
+  if (trades.length < 2) return null;
+  const dates = [...new Set(trades.map(t => t.date))].sort(), byDate = new Map(dates.map(d => [d, []]));
+  for (const t of trades) byDate.get(t.date).push(t.netR);
+  let s = seed >>> 0; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const nb = Math.ceil(dates.length / block), means = [];
+  for (let b = 0; b < B; b++) {
+    let sum = 0, n = 0;
+    for (let k = 0; k < nb; k++) { const st = Math.floor(rnd() * dates.length); for (let j = 0; j < block; j++) { for (const v of byDate.get(dates[(st + j) % dates.length])) { sum += v; n++; } } }
+    if (n) means.push(sum / n);
+  }
+  means.sort((a, b) => a - b);
+  return [r4(means[Math.floor(0.025 * means.length)]), r4(means[Math.floor(0.975 * means.length)])];
+}
+
+/** The record summarised against the prereg's criteria. */
+export function forwardSummary(rows, { now = Date.now() } = {}) {
+  const trades = (rows ?? []).filter(r => r.status === 'trade' && r.date >= FORWARD.start);
+  const mean = a => (a.length ? r4(a.reduce((x, y) => x + y, 0) / a.length) : null);
+  const per = FORWARD.rules.map(rule => {
+    const t = trades.filter(x => x.rule === rule.id), sessions = (rows ?? []).filter(x => x.rule === rule.id && x.date >= FORWARD.start);
+    return { rule: rule.id, primary: rule.primary, sessions: sessions.length, trades: t.length, meanNetR: mean(t.map(x => x.netR)), meanOptR: mean(t.map(x => x.rOpt - x.costR)),
+      win: t.length ? r4(t.filter(x => x.code === 1).length / t.length) : null, loss: t.length ? r4(t.filter(x => x.code === -1).length / t.length) : null,
+      ci: blockBoot(t, FORWARD.seed), backtest: rule.bt, liveSpreadMedianPct: (() => { const s = t.map(x => x.spreadPctAtEntry).filter(fin).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; })(),
+      costPctEstimate: FORWARD.costPct[rule.inst] };
+  });
+  const prim = trades.filter(x => x.primary), ci = blockBoot(prim, FORWARD.seed), mn = mean(prim.map(x => x.netR));
+  const markets = FORWARD.rules.filter(r => r.primary).map(r => mean(prim.filter(x => x.rule === r.id).map(x => x.netR)));
+  let verdict = 'UNDERPOWERED', why = `${prim.length} of ${FORWARD.needPooled} pooled primary trades`;
+  if (prim.length >= FORWARD.needPooled && ci) {
+    if (ci[0] > 0 && markets.every(m => m > 0)) { verdict = 'VALIDATED'; why = 'CI above 0 and each market above 0 at the powered count'; }
+    else { verdict = 'NULL'; why = 'at the powered count the CI includes or is below 0, or a market is not above 0'; }
+  } else if (prim.length >= FORWARD.earlyMin && ci && ci[1] < 0) { verdict = 'NULL (early: harm)'; why = 'CI wholly below 0 (judged only at the yearly look, 14 December)'; }
+  return { start: FORWARD.start, version: FORWARD.version, prereg: FORWARD.prereg, primary: { trades: prim.length, meanNetR: mn, ci, perMarket: markets, need: FORWARD.needPooled },
+    standing: { verdict, why, note: 'A standing read, not a banked verdict: verdicts are banked only at the yearly look per the prereg.' }, rules: per,
+    lastDate: (rows ?? []).map(r => r.date).sort().at(-1) ?? null, builtAt: new Date(now).toISOString() };
+}
+
+/** The forward record enveloped (GET /api/core/market-stats/forward). */
+export function forwardStore(rows, { now = Date.now(), lastRunAt = null } = {}) {
+  const s = forwardSummary(rows, { now }), lastD = s.lastDate;
+  const ageD = lastD ? (now - Date.parse(`${lastD}T22:00:00Z`)) / 864e5 : null;
+  const q = Q.item([
+    Q.rule('record', true, 'warn', ''),
+    now > Date.parse(`${FORWARD.start}T23:30:00Z`) ? Q.rule('record-age', ageD != null && ageD <= 4, 'warn', lastD ? `last recorded session ${lastD}` : 'nothing recorded yet') : null,
+  ]);
+  return envelope(DATASET, { quality: Q.summarise({ forward: q }, { now }), ok: true, version: FORWARD.version, builtAt: new Date(now).toISOString(),
+    asOf: lastD ? `${lastD}T22:00:00.000Z` : null, stale: ageD != null && ageD > 4, staleWhy: ageD != null && ageD > 4 ? `last recorded session ${lastD}` : null,
+    sources: [{ id: FORWARD.r2Key, label: 'Forward record of the prior-day break rules (OANDA M1 mid + bid/ask at entry), written each weekday 22:30 London', asOf: lastRunAt, ageH: null }],
+    data: { ...s, rows: (rows ?? []).slice(-300) },
+    notes: ['Pre-registered forward test (forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md). Honest fills, costs in. Power: about 1,400 pooled trades (about 4 years) for a verdict.',
+      'The backtest numbers beside each rule are 2016-26 and were picked from 1,460 templates (selection): expect the forward mean to be lower.'] });
+}

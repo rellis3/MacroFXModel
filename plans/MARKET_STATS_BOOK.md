@@ -126,3 +126,5 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
 - 2026-12-12: prior-day break prereg (`forge/MARKET_STATS_PRIOR_BREAK_PREREG.md`) run backward: all 9 reproduce, shuffled control
   0/48; KEPT DE30 CASH_PD BREAK t0.5 s0.25 / s0.5 and NQ RTH_PD BREAK t1 s0.5 / s1; DEMOTED 5 on cost x1.5; family -0.002R.
   Page edge-candidates table shows the check (`web/prior-break.json`). Results `analysis/output/market-stats/prior-break/RESULTS.md`.
+- 2026-12-12: Ask agent `session_odds`; prereg `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md` (pooled primary, power about 4 years) and the
+  forward recorder on the core from 2026-12-14. Stop-room numbers do not fit swing-book stops (intraday, per range touch); not tested there.

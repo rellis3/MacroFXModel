@@ -65,6 +65,7 @@ clearly) and check the costs. A faster route to a powered verdict is an out-of-t
 ## Bug audit (before any yearly look)
 - The recorder's trade rule reproduces the backtest: run on the study's own M1 bars for 2026-11, its trades must match the
   playbook's trades for those sessions (entry, exit, R).
+  Done 2026-12-12 before any forward trade: 340 of 340 trades identical (honest R, optimistic R, cost R) on the study M1 for 2026-08 to 2026-12.
 - Alignment: the window and yesterday's range in the right time zone (New York for NQ and US2000, London for DE30), daylight
   changes included.
 - Lookahead: a session is recorded only after its window has closed; the entry uses no bar after itself.
@@ -73,7 +74,7 @@ clearly) and check the costs. A faster route to a powered verdict is an out-of-t
 
 ## Record
 - Recorder: `js/core/marketStats.js` (forwardSession, the same core dataset), run by the server each weekday at 22:30 London,
-  from 2026-12-14. Store KV `market_stats_forward_v1`. Route `GET /api/core/market-stats/forward`.
+  from 2026-12-14. Store R2 `market-stats/forward_v1.json` (permanent). Route `GET /api/core/market-stats/forward`.
 - Results file at each yearly look: `analysis/output/market-stats-pd-break-forward/RESULTS.md`.
 
 ## Amendments

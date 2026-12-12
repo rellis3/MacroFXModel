@@ -23473,6 +23473,48 @@ app.get('/api/core/market-stats/base', async (req, res) => {
     res.json(MS.baseStore({ inst, table, frame, now: Date.now() }));
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// FORWARD RECORD of the prior-day break candidates (forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md, owner yes 2026-12-12). Each weekday after 22:30
+// London: OANDA M1 (mid + bid/ask) for NQ, US2000 and DE30 from four days back, every completed session since the last recorded one, the frozen
+// rules (js/core/marketStats.js FORWARD), merged into R2 market-stats/forward_v1.json (permanent; a KV key off the worker's list would expire in 48 h). GET /api/core/market-stats/forward = the record and the standing.
+let _msfLastRun = null;
+async function _msfRecord({ force = false } = {}) {
+  const MS = await import('./js/core/marketStats.js'), F = MS.FORWARD, now = Date.now();
+  const lon = MS.zp('Europe/London', now / 1000);
+  if (!force && (lon.min < 22 * 60 + 30 || lon.wd === 'Sat' || lon.wd === 'Sun')) return { skipped: 'before 22:30 London or weekend' };
+  if (!_r2Ok()) return { skipped: 'R2 not configured' };
+  const old = (await _r2GetJSON(F.r2Key)) ?? [];   // a read error throws and stops the run (never overwrite the record from an empty read); missing = []
+  if (!Array.isArray(old)) throw new Error('forward record is not an array: not overwritten');
+  if (!force && old.some(r => r.date === lon.date)) return { skipped: `already recorded ${lon.date}` };
+  const symOf = { NQ: 'NAS100_USD', US2000: 'US2000_USD', DE30: 'DE30_EUR' }, rows = [], errors = {};
+  const from = new Date(now - 4 * 86400_000).toISOString();
+  for (const inst of Object.keys(symOf)) {
+    try {
+      const cs = await _pxCandles(symOf[inst], { granularity: 'M1', price: 'MBA', from, count: 5000 }, { timeoutMs: 30_000, label: 'market-stats forward' });
+      const bars = cs.filter(c => c.complete !== false && c.mid).map(c => ({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
+        spreadPct: c.ask && c.bid ? (+c.ask.o - +c.bid.o) / +c.mid.o * 100 : null }));
+      for (const rule of F.rules.filter(r => r.inst === inst)) {
+        const nowF = rule.frame === 'L' ? MS.zp('Europe/London', now / 1000) : MS.zp('America/New_York', now / 1000 + 6 * 3600);
+        for (const [d] of MS.sessionsM1(bars, rule.frame)) {
+          if (d < F.start) continue;
+          if (d === nowF.date && nowF.min < rule.win[1]) continue;   // the window is not closed yet
+          rows.push(MS.forwardSession(bars, rule, d));
+        }
+      }
+    } catch (e) { errors[inst] = e.message; }
+  }
+  const merged = MS.mergeForward(old, rows.filter(r => r.status !== 'no-session' && r.status !== 'no-prev-session'));
+  if (rows.length) await _r2PutJSON(F.r2Key, merged);
+  _msfLastRun = new Date().toISOString();
+  return { ok: !Object.keys(errors).length, rows: rows.length, stored: merged.length, errors };
+}
+svcInterval('marketStatsForward', () => _msfRecord().catch(e => console.warn('[market-stats forward]', e.message)), 30 * 60_000);
+app.get('/api/core/market-stats/forward', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const MS = await import('./js/core/marketStats.js'), rows = (_r2Ok() ? await _r2GetJSON(MS.FORWARD.r2Key).catch(() => null) : null) ?? [];
+    res.json(MS.forwardStore(rows, { now: Date.now(), lastRunAt: _msfLastRun }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // the day card's odds lines (owner 2026-12-12: "add to the core"): market-stats lines per card market, refreshed every 5 minutes (34 markets,
 // two shared desk-bars pulls each), so an open day-card page does not pull every market every minute
 let _dcStats = { at: 0, stats: {} }, _dcStatsBusy = null;

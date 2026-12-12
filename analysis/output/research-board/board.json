@@ -4136,6 +4136,34 @@
    "from": [
     "river-stops"
    ]
+  },
+  {
+   "id": "market-stats-pd-break-forward",
+   "programme": "Builds",
+   "column": "forward",
+   "verdict": "UNDERPOWERED",
+   "title": "Market Stats forward: index prior-day break rules (NQ, US2000, DE30)",
+   "theory": "A3 playbook: going with the first break of yesterday's range made +0.04 to +0.11R after costs 2016-26 on three index CFDs, picked from 1,460 templates (selection luck likely)",
+   "why": "The only market-stats rules that made money after costs; a forward record tells whether that survives on unseen sessions and checks the cost estimates",
+   "objective": "Pooled three tightest-stop templates: VALIDATED at 1,400+ trades with CI > 0 and each market > 0; early NULL at a yearly look if CI wholly < 0",
+   "steps": [
+    "prereg (power: about 4 years pooled)",
+    "recorder on the core from 2026-12-14 (R2 market-stats/forward_v1.json)",
+    "yearly look each 14 Dec",
+    "faster route: 2010-15 out-of-time backtest (own prereg, not yet)"
+   ],
+   "outcome": "Recording from 2026-12-14; nothing scored yet. UNDERPOWERED is the expected state for years",
+   "next": "Yearly look 2027-12-14; brief the 2010-15 out-of-time backtest",
+   "links": [
+    "forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md",
+    "/api/core/market-stats/forward"
+   ],
+   "log": [
+    "2026-12-12: prereg + recorder built (owner yes)"
+   ],
+   "from": [
+    "market-stats"
+   ]
   }
  ],
  "cog_questions": {

@@ -505,3 +505,6 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
     4 days): 966 of 966 rendered Live tabs identical.
   - Day card: `/api/core/day-card/live` carries `stats` (up to 4 odds lines per card market, each with its random walk; refreshed every 5 minutes).
   - In the quality board (the tables' summary: held and age; no bars). Not yet in the Ask agent (it needs a per-market tool).
+  - Forward record (same dataset): the A3 prior-day break candidates (NQ, US2000, DE30) scored each weekday after 22:30 London on OANDA M1
+    into R2 `market-stats/forward_v1.json`; `/api/core/market-stats/forward`. Prereg `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`.
+  - Ask agent: `session_odds` tool reads `/api/core/market-stats` (same state as the page and the day card).

@@ -76,3 +76,42 @@ assert.equal(av.ok, true); assert.ok(av.frames['London day'].ranges.length > 0);
 assert.ok(JSON.stringify(av).length < 8000, 'small enough for the transcript');
 assert.equal(MS.askView(none).ok, false);
 console.log('core market-stats ask view: ok');
+
+// ── forward record (prereg market-stats-pd-break-forward) ──
+{
+  // simTrade: honest = a stop on the entry bar counts, the target only from the next bar; a bar with both is a loss (optimistic: the reverse)
+  const bar = (h, l, c = (h + l) / 2) => ({ open: c, high: h, low: l, close: c });
+  assert.deepEqual(MS.simTrade([bar(101, 99)], 0, 1, 100, 101, 99.5), { honest: -1, opt: 2, code: -1 }, 'entry bar touching both');
+  assert.equal(MS.simTrade([bar(100.2, 99.9), bar(101.1, 100)], 0, 1, 100, 101, 99.5).honest, 2, 'target on the next bar wins 2R');
+  assert.equal(MS.simTrade([bar(100.2, 99.9), bar(100.3, 100.1, 100.25)], 0, 1, 100, 101, 99.5).honest, 0.5, 'held to the close: R at the last close');
+  assert.equal(MS.simTrade([bar(100.2, 99.9)], 0, -1, 100, 99, 100.5).code, 0);
+
+  // two London days for the DE30 whole-day rule: yesterday 100-101, today opens 100.5 and breaks up at 10:00, then runs to 101.6
+  const t0 = Date.parse('2026-12-17T00:00:00Z') / 1000, bars = [];
+  for (let m = 0; m < 1320; m++) { const p = 100.5 + 0.5 * Math.sin(m / 50); bars.push({ time: t0 + m * 60, open: p, high: Math.min(101, p + 0.01), low: Math.max(100, p - 0.01), close: p }); }
+  const t1 = t0 + 86400;
+  for (let m = 0; m < 1320; m++) { const p = m < 600 ? 100.5 + 0.2 * Math.sin(m / 40) : Math.min(101.6, 100.95 + (m - 600) * 0.01); bars.push({ time: t1 + m * 60, open: p, high: p + 0.005, low: p - 0.005, close: p, spreadPct: 0.002 }); }
+  const rule = MS.FORWARD.rules.find(r => r.id === 'DE30|PD|BREAK_t0.5_s0.5');
+  const r = MS.forwardSession(bars, rule, '2026-12-18');
+  assert.equal(r.status, 'trade'); assert.equal(r.side, 'LONG'); assert.equal(r.pos, 'in'); assert.equal(r.prevDate, '2026-12-17');
+  assert.ok(Math.abs(r.RH - 101) < 1e-9 && Math.abs(r.RL - 100) < 1e-9);
+  assert.equal(r.code, 1); assert.equal(r.rHonest, 1); assert.ok(r.netR < 1 && r.netR > 0.95, 'costs come off');
+  assert.ok(r.liveCostR > 0);
+  assert.equal(MS.forwardSession(bars, rule, '2026-12-17').status, 'no-prev-session');
+  assert.equal(MS.forwardSession(bars, rule, '2026-12-19').status, 'no-session');
+  // a day opening above yesterday's high is no trade
+  const gap = bars.map(b => (b.time >= t1 ? { ...b, open: b.open + 5, high: b.high + 5, low: b.low + 5, close: b.close + 5 } : b));
+  assert.equal(MS.forwardSession(gap, rule, '2026-12-18').status, 'opened-above');
+
+  // merge replaces by date and rule; summary and envelope
+  const merged = MS.mergeForward([{ ...r, netR: 9 }], [r, { ...r, date: '2026-12-21' }]);
+  assert.equal(merged.length, 2); assert.equal(merged[0].netR, r.netR);
+  const sum = MS.forwardSummary(merged);
+  assert.equal(sum.standing.verdict, 'UNDERPOWERED'); assert.equal(sum.primary.trades, 0, 'a secondary rule is not in the primary pool');
+  assert.equal(sum.rules.find(x => x.rule === rule.id).trades, 2);
+  const fe = MS.forwardStore(merged, { now: Date.parse('2026-12-22T09:00:00Z') });
+  assert.deepEqual(checkEnvelope(fe), []);
+  // before the start date nothing counts
+  assert.equal(MS.forwardSummary([{ ...r, date: '2026-12-11' }]).rules.find(x => x.rule === rule.id).trades, 0);
+  console.log('core market-stats forward: ok');
+}
