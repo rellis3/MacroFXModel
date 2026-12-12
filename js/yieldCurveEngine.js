@@ -10,9 +10,10 @@
 // Slope = long (10Y) minus short. Positive = normal upward-sloping curve
 // (long pays more than short, the historical norm). Negative = inverted —
 // the classic recession/rate-cut-expectation signal a trader watches for.
-// Like Real Yield, the raw slope itself is genuinely cross-currency
-// comparable (a percentage-point spread, already normalized for currency
-// and economy size), so it's reported as the primary read (`latestSlope`),
+// The raw slope is reported as the primary read (`latestSlope`), but it is
+// NOT like-for-like across currencies: the short leg is the US 2-year, UK Bank
+// Rate, call money (EUR/JPY/CAD) or 3-month interbank (AUD/CHF/NZD), monthly
+// averages (corrected 2026-12-12; this said "genuinely cross-currency comparable"),
 // with a z-vs-own-history trend score alongside it (is the curve unusually
 // flat/steep/inverted relative to THIS currency's own recent norm) — same
 // "level + trend" two-dimension pattern Real Yield and CPI use.

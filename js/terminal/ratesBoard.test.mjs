@@ -167,3 +167,12 @@ test('/api/rates change20d: 28 calendar days before the last print, bp for yield
   assert.equal(c.us2y, 22, 'bp, from the last print, not from today');
   assert.equal(c.dw, -409, '$m, not x100'); assert.equal(c.rrp, 5, '$bn'); assert.equal(c.srf, null); assert.equal(c.tp, null);
 });
+
+test('rate labels say what the number is (validation 2026-12-12)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rd = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const dt = rd('desk-terminal.html'), tabs = rd('js/terminal/terminalTabs.js'), yc = rd('yield-curve.html');
+  assert.doesNotMatch(dt, /3m rate/, 'the rate-diff short leg is the US 2y / Bank Rate / call money, not a 3-month rate');
+  assert.doesNotMatch(tabs, /'Real 10Y'/, '10Y minus CPI y/y is not the TIPS real yield');
+  assert.doesNotMatch(yc, /directly comparable across currencies/, 'the short leg differs by currency');
+});
