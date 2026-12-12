@@ -208,7 +208,7 @@ export const DESK_FEEDS = [
   F('events_news', 'fiscal/events', 30 * D, { keep: 'first' }),
   // ── currency ────────────────────────────────────────────────────────────────
   F('rates_cb', 'rates', 4 * D),
-  F('rates_cb', 'rate-diff', 4 * D),
+  F('rates_cb', 'rate-diff', 100 * D),   // monthly FRED short rates; asOf = the oldest currency's last month (2026-12-12), not the build time
   F('rates_cb', 'rates-regime', 4 * D),
   F('rates_cb', 'fed-path', 6 * D, { join: 'core/cb-pricing', trim: fedPathWithCore }),   // zq from the core pricing store (2026-12-03); the Atlanta Fed tracker publishes ~2 business days late (asOf); the fresh leg is zq (fed funds futures, nightly)
   F('rates_cb', 'fed-speakers', 7 * D),
@@ -220,11 +220,11 @@ export const DESK_FEEDS = [
   F('rates_cb', 'world-rates', 100 * D),   // dated by the month's first day and published weeks after the month ends        // §9af: the world's policy-rate cycle (BIS, ~39 banks, monthly): who is hiking, who is cutting
   F('rates_cb', 'rbnz/decisions', 120 * D),   // OCR decisions from RSS headlines: the RBNZ statements are firewalled from the server
   F('rates_cb', 'treasury-auctions', 10 * D, { keep: 'first' }),
-  F('yields_curve', 'yield-curve', 4 * D),
+  F('yields_curve', 'yield-curve', 100 * D),   // monthly averages; asOf = the oldest currency's last month
   F('yields_curve', 'intl-yields', 4 * D),
   F('yields_curve', 'global-yields', 4 * D),     // §9ag: 2y/10y for US, DE, UK (5y), JP, CA, AU; 2y gap to the US and its link to each currency
   F('yields_curve', 'term-premium', 12 * D),      // §9ag: Kim-Wright 10y term premium vs the expectations part of the 10y
-  F('yields_curve', 'real-yield', 4 * D),
+  F('yields_curve', 'real-yield', 100 * D),   // monthly 10y minus CPI y/y; asOf = the oldest currency's last month
   // the route reads one pair (?symbol=, the four it holds legs for); with no symbol it only ever answered "no yield spread for " (fixed 2026-12-12)
   ...['EUR_USD', 'GBP_USD', 'EUR_GBP', 'USD_JPY'].map(p => F('yields_curve', `yield-context?symbol=${p}`, 4 * D, { id: `yield-context:${p.replace('_', '')}` })),
   F('yields_curve', 'yield-coupling', 4 * D),
