@@ -99,4 +99,7 @@ STRUCTURAL rows go on the stats page as target/sizing references with "geometry"
 
 ## Amendments
 
+### A1 — 2026-12-12 — PRE-RESULTS
+Null changed. A permutation *within* each clock hour keeps every hourly close identical to the real day, so it can only test minute-level ordering and would call every cross-hour pattern (trend days, "high then low") geometry by construction. New null: each bar's log return and high/low offsets (from the previous close) are divided by the instrument's average bar size for its 30-minute clock slot (RMS over all sessions, same frame), the standardised bars are permuted across the whole frame-day, then rescaled by the destination slot's average size. This keeps the day's own shocks and the intraday vol clock and destroys order. Two shuffles per day, seed 20261212. No outcome had been computed.
+
 ## RESULTS
