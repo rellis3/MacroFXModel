@@ -514,9 +514,9 @@
   <p>
     Two neighbouring results point the same way: a 2-year shock of ±14bp in a
     week was <strong>not</strong> followed by a more volatile FX week
-    (<code>front-end-shock</code>, null), and conditioning on what yields did
+    (<code>front-end-shock</code>, banked null, reopened by a code audit 2026-10-31, not settled), and conditioning on what yields did
     into a data release made a predictor <em>worse</em> than a shuffled
-    placebo (<code>priced-in-direction</code>, null).
+    placebo (<code>priced-in-direction</code>, banked null, reopened by a code audit 2026-10-31, not settled).
   </p><!-- DESK:END -->
 
   <!-- DESK:START -->
@@ -569,7 +569,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Inversions are usually built at the front end.</strong> The Fed hikes, the 2-year rises above the 10-year, and forwards price cuts later.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Bull/bear × steepening/flattening tells you which end moved and why.</strong> The end of an inversion is usually a bull steepening as cuts arrive.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Recessions are NBER-dated in hindsight.</strong> "Two negative quarters" is shorthand, and what the curve "predicts" is labelled only after the fact.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The inversion trade found nothing on this desk (curve-inversion).</strong> Never write that an inversion means equities fall.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>The inversion trade found nothing on this desk as run (curve-inversion: banked null, reopened by a code audit 2026-10-31 as underpowered on ten episodes, not settled).</strong> Never write that an inversion means equities fall: that is not shown either way.</span></div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -592,7 +592,7 @@
   </details>
 <!-- DESK:START -->  <details class="tl-quiz">
     <summary>Q5. What killed the curve-inversion test on this desk?</summary>
-    <div class="tl-answer">The mirror. If inversions specifically warn of weaker equities, steepenings should look different. Instead, steepening episodes returned −1.1% at +12 months on n=6 — worse than inversions — and the inversion returns never separated from a month-matched control. Curve shape is not what separates the periods.</div>
+    <div class="tl-answer">The mirror. If inversions specifically warn of weaker equities, steepenings should look different. Instead, steepening episodes returned −1.1% at +12 months on n=6 — worse than inversions — and the inversion returns never separated from a month-matched control. Curve shape is not what separates the periods. (A code audit on 2026-10-31 reopened this test: ten episodes is underpowered rather than null, and steepenings also come as cuts start, so the mirror cannot kill the signal on its own. Not settled.)</div>
   </details><!-- DESK:END -->
 
   <details class="tl-section-collapse">

@@ -228,7 +228,7 @@
       <!-- DESK:START -->
       <div class="sl-stamp null">
         <span class="sl-stamp-tag">Desk test: nothing found</span>
-        <span><strong>front-end-shock:</strong> ~211 2Y shocks per pair. After a 2Y UP shock EUR/USD and GBP/USD ran <em>calmer</em> (−0.34 and −0.28 ATR).</span>
+        <span><strong>front-end-shock</strong> (banked null; reopened by a code audit 2026-10-31, not settled): ~211 2Y shocks per pair. After a 2Y UP shock EUR/USD and GBP/USD ran <em>calmer</em> (−0.34 and −0.28 ATR).</span>
       </div>
       <!-- DESK:END -->
       <!-- DESK:START -->
@@ -269,11 +269,11 @@
       <div class="sl-compare">
         <div class="sl-ccard green">
           <span class="sl-ctag green">Validated — range</span>
-          <p>vix-inversion · mv-vixterm-range · iv-over-rv-wider · breadth-all-down. All read <strong>inside one market</strong>. None says which way.</p>
+          <p>vix-inversion · mv-vixterm-range (reopened, not settled) · iv-over-rv-wider · breadth-all-down. All read <strong>inside one market</strong>. None says which way.</p>
         </div>
         <div class="sl-ccard red">
           <span class="sl-ctag red">Null — leads &amp; direction</span>
-          <p>curve-inversion · rates-pivot-lead · front-end-shock · yields-to-fx-direction · fear-gold. All <strong>one market forecasting another</strong>.</p>
+          <p>curve-inversion · rates-pivot-lead · front-end-shock · yields-to-fx-direction · fear-gold (curve-inversion, front-end-shock and yields-to-fx-direction are reopened by a code audit, not settled). All <strong>one market forecasting another</strong>.</p>
         </div>
       </div>
       <div class="sl-quote">Markets talk to each other <strong>at the same moment</strong>, not in a queue. Read all four together to understand today; don't use one to forecast another.</div>
@@ -406,7 +406,7 @@
     calm:      { eq:['on','▲','Confident','Indices up'], ust:['mix','◆','No haven bid','Yields steady'], vix:['on','▼','Low','VIX drifts lower'], fx:['on','▲','Risk appetite','JPY, CHF soften'],
                  note:'<b>No disagreement</b> — the boring case.' },
     riskoff:   { eq:['off','▼','Fearful','Broad selling'], ust:['off','▼','Safety wanted','Yields fall'], vix:['off','▲','Rising','VIX up'], fx:['off','▲','Havens bid','USD, JPY, CHF up'],
-                 note:'<b>Usually none.</b> Gold up too? Not "fear" — fear-gold is null; look for the rates or dollar leg.' },
+                 note:'<b>Usually none.</b> Gold up too? Not "fear" — fear-gold shows no fear bid (underpowered); look for the rates or dollar leg.' },
     inflation: { eq:['off','▼','Worried','Rates hit valuations'], ust:['odd','▲','Bonds sold','Breakevens lead'], vix:['off','▲','Up','VIX higher'], fx:['mix','◆','Relative rates','USD firm if hawkish'],
                  note:'<b>Stocks and bonds fall together</b> — the usual hedge fails.' },
     growth:    { eq:['off','▼','Earnings fear','Cyclicals lead'], ust:['off','▼','Cuts priced','2Y falls fastest'], vix:['off','▲','Up','VIX higher'], fx:['off','▼','Growth FX sold','AUD down, JPY up'],

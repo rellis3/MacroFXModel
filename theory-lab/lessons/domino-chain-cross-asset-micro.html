@@ -391,9 +391,9 @@
       steps: [
         { from: 'shock', to: 'y2', dir: 'up', tag: 'mech', head: 'Rates traders price fewer cuts.', text: 'The 2-year is mostly a forecast of the policy rate over two years, so it reprices first and most.' },
         { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'Higher US rates pull money into dollars.', text: 'Holds in the same bar. As a forecast: "Forward coupling null; the relationship is real only in the same bar" (yields-to-fx-direction, reopened by a code audit, not settled).' },
-        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY pops.', text: 'front-end-shock: after 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). Not a volatile FX week.' },
+        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY pops.', text: 'front-end-shock (reopened by a code audit, not settled): as run, after 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). Not a volatile FX week.' },
         { from: 'y2', to: 'real', dir: 'up', bend: 0, tag: 'mech', head: 'The rise spreads into real yields.', text: 'Nominal = real + breakeven. Whatever the breakeven does not absorb lands in the real yield.' },
-        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'which-gold (context): rates drove gold in only 19% of rolling windows; neither rates nor the dollar in 45%. fear-gold tested null.' },
+        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'which-gold (context): rates drove gold in only 19% of rolling windows; neither rates nor the dollar in 45%. fear-gold is underpowered after a re-run: no fear bid shown.' },
         { from: 'real', to: 'eq', dir: 'down', tag: 'nul', head: 'Future profits discounted harder.', text: 'rates-pivot-lead tested null: rates and equities move in the SAME bar, not in sequence.' },
         { from: 'eq', to: 'credit', dir: 'wider', tag: 'ctx', head: 'Lenders demand more for the same risk.', text: 'The equity–credit ordering holds as a description here, not as a validated forward signal.' },
         { from: 'eq', to: 'vol', dir: 'up', tag: 'ctx', head: 'Stocks and bonds fall together.', text: 'stock-bond-flip (context): 71 episodes since 2008, median 5 sessions. Too few clean flips to test what follows.' }
