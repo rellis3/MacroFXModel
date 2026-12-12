@@ -522,6 +522,7 @@ import { evaluateSessions, dailySessionContributions } from './js/forecastSessio
 import { _fetchAllH1 as _fetchH1AB, _fetchAllH1 as _fetchH1 } from './js/sessionStats.js';
 import { runMacroEquityBacktest } from './js/macroEquityEngine.js';
 import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from './js/netLiquidity.js';
+import { netLiqMomentumZ as _netLiqMomentumZ } from './js/netLiqMomentum.js';
 import { loadEngine as loadGliEngine } from './GlobalLiquidity/engineLoader.mjs';
 import { computeBacktest as computeGliBacktest, computeNqBacktest as computeGliNqBacktest, computeRegressionTest as computeGliRegressionTest, accumulateWeekly as gliAccumulateWeekly, weeklyReturnsFromByWeek as gliWeeklyFromByWeek, FRED_IDS as GLI_FRED_IDS, FX_FILE_ALIAS as GLI_FX_ALIAS } from './GlobalLiquidity/backtestCore.mjs';
 import { computeNetLiquidityRegression } from './analysis/liquidityNetRegressionCore.mjs';
@@ -25735,6 +25736,9 @@ function _liqGateRollingZ(values, window = LIQ_GATE_Z_WINDOW, minWindow = LIQ_GA
   return out;
 }
 
+// LEGACY line (kept unchanged for the q6-netliq-rerun backtest, cfg.netliqDef 'daily-legacy').
+// The live gate and the backtest default use js/netLiqMomentum.js since 2026-12-12: this 1-day
+// % change of forward-filled weekly data is zero four days in five, so the z fired on Wednesdays.
 // Net liquidity = WALCL - WTREGEN - RRPON, %-change, 5-day publication lag, 252d rolling z.
 // UNITS (verified 2026-10-17): WALCL and WTREGEN are $MILLIONS, RRPONTSYD is $BILLIONS.
 // The 2026-07-02 fix converted WALCL only and left TGA in millions, so this series was
@@ -25778,10 +25782,11 @@ function _computeLiquidityGate(bars, fredRaw, cfg = {}) {
     stopPct         = 3.0,
     riskPct         = 1.0,
     requireBoth     = true,
+    netliqDef       = 'weekly',   // 'daily-legacy' = the pre-2026-12-12 line (q6-netliq-rerun)
   } = cfg;
 
   const dates = bars.map(b => b.date);
-  const netliqZ = computeNetLiqZ(fredRaw, dates);
+  const netliqZ = netliqDef === 'daily-legacy' ? computeNetLiqZ(fredRaw, dates) : _netLiqMomentumZ(fredRaw, dates);
   const { curveZ, creditZ } = computeCoherenceZ(fredRaw, dates);
 
   const gate1Series = new Array(dates.length).fill('NEUTRAL');
@@ -25940,6 +25945,7 @@ app.get('/api/liquidity-gate/backtest', async (req, res) => {
     stopPct:         req.query.stopPct         != null ? parseFloat(req.query.stopPct)         : 3.0,
     riskPct:         req.query.riskPct         != null ? parseFloat(req.query.riskPct)         : 1.0,
     requireBoth:     req.query.requireBoth != null ? req.query.requireBoth === 'true' : true,
+    netliqDef:       req.query.netliqDef === 'daily-legacy' ? 'daily-legacy' : 'weekly',
   };
 
   try {
@@ -25967,6 +25973,7 @@ app.get('/api/liquidity-gate/sweep', async (req, res) => {
     stopPct:         req.query.stopPct         != null ? parseFloat(req.query.stopPct)         : 3.0,
     riskPct:         req.query.riskPct         != null ? parseFloat(req.query.riskPct)         : 1.0,
     requireBoth:     req.query.requireBoth != null ? req.query.requireBoth === 'true' : true,
+    netliqDef:       req.query.netliqDef === 'daily-legacy' ? 'daily-legacy' : 'weekly',
   };
 
   try {
@@ -25989,6 +25996,7 @@ app.get('/api/liquidity-gate/sweep', async (req, res) => {
   }
 });
 
+const LIQ_GATE_EVIDENCE_IDS = ['macro-confluence-baa-credit', 'macro-confluence-direction', 'net-liquidity-tailwind-spx'];
 app.get('/api/liquidity-gate/live', async (req, res) => {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
   if (!fredKey) return res.status(503).json({ ok: false, error: 'FRED_KEY not set' });
@@ -26003,7 +26011,8 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
     const dates = [...allDates].sort();
     if (!dates.length) throw new Error('No FRED data returned');
 
-    const netliqZ = computeNetLiqZ(fredRaw, dates);
+    // Weekly-print momentum (js/netLiqMomentum.js), held between H.4.1 releases.
+    const netliqZ = _netLiqMomentumZ(fredRaw, dates);
     const { curveZ, creditZ } = computeCoherenceZ(fredRaw, dates);
 
     const lastIdx = dates.length - 1;
@@ -26028,7 +26037,12 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
 
     const instruments = {};
     for (const inst of LIQUIDITY_GATE_INSTRUMENTS) instruments[inst] = shared;
-    res.json({ ok: true, asOf: dates[lastIdx], instruments });
+    // Evidence: the gate as a trade filter has no Evidence Book entry (untested). The nearest
+    // banked studies use the same three domains; verdicts read from the book so they stay in step.
+    const evidence = LIQ_GATE_EVIDENCE_IDS.map(id => { const e = _DESK_EVIDENCE.find(x => x.id === id); return e ? { id, verdict: e.verdict } : null; }).filter(Boolean);
+    res.json({ ok: true, asOf: dates[lastIdx], instruments,
+      netliqDef: 'weekly H.4.1 prints: % change between successive Wednesdays, z vs the previous 52 weeks, held until the next print',
+      evidenceStatus: 'untested', evidenceLabel: 'context, untested as a filter (same-domain agreement tested NULL for direction)', evidence });
   } catch (err) {
     console.error('[liquidity-gate live]', err.stack ?? err.message);
     res.status(500).json({ ok: false, error: err.message });
