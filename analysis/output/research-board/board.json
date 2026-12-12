@@ -3837,8 +3837,8 @@
   {
    "id": "multiverse-engine",
    "programme": "Builds",
-   "column": "running",
-   "verdict": null,
+   "column": "forward",
+   "verdict": "VALIDATED",
    "title": "Multiverse engine: real London sessions resampled into universes, a power oracle and a live cloud",
    "theory": "Owner 2026-12-12 ('let's build it'): date-block resampling of real sessions can measure our own studies (power, leaks) and lay out the rest of today",
    "why": "One tool that says whether a study could ever have seen an edge, catches leaky harnesses, and shows how far a market can still travel today",
@@ -3851,8 +3851,8 @@
     "M1 libraries on the laptop",
     "Q1, Q2, A2, then Q3/Q4"
    ],
-   "outcome": null,
-   "next": "Libraries finish ~21:00; run Q1/Q2/A2 at below-normal priority, record A2, then Q3/Q4",
+   "outcome": "Live river VALIDATED for width: remaining-range skill +6.4% [+4.9, +8.1] vs a clock, 34/34 markets, both halves; 90% band 90.2%. Universes: Q1 FAIL (AUC<0.60 on 71%; vol-level jumps at block joins), oracle Q2 PASS. Use the oracle on FX; indices/gold need a new generator.",
+   "next": "Q5 forward record (60 sessions); compare the river with the QLIKE/HAR range forecasts; stops-from-the-river study (brief first); vol-matched block generator with its own Q1",
    "links": [
     "multiverse.html",
     "forge/MULTIVERSE_ENGINE_PREREG.md",
@@ -3863,6 +3863,10 @@
     [
      "2026-12-12",
      "Built and live (PR 1813, 1814); weekend replay, terminal Scorecard and Helix THE SCORECARD added; laptop M1 libraries building for the registered Q1-Q4 run."
+    ],
+    [
+     "2026-12-12",
+     "Laptop run: Q1 FAIL (audited, no code fault), Q2 PASS, A2 recorded, Q3 PASS, Q4 PASS; banked in the Evidence Book."
     ]
    ],
    "from": []

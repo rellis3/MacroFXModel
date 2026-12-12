@@ -23,6 +23,20 @@ import { EVIDENCE_AUDIT, EVIDENCE_AUDIT_DATE } from './evidenceAudit.js';
 
 export const DESK_EVIDENCE = [
   {
+    id: 'multiverse-cloud-range', domain: 'volatility', verdict: 'validated', date: '2026-12-12', doc: 'forge/MULTIVERSE_ENGINE_PREREG.md', also: ['analysis/output/multiverse-engine/RESULTS.md'],
+    claim: 'The Multiverse cloud (past London sessions weighted by volatility momentum, range and RV so far, calendar and weekday) forecasts the rest of today\'s range better than a plain clock, and its 90% band is calibrated',
+    result: 'Q4: remaining-range CRPS skill against the clock (same sessions, equal weights) +6.4% [+4.9%, +8.1%], 34/34 markets positive, both halves (+5.5% / +7.2%); noise floor (A2) about 0.02%. Indices gain most (SPX500 +11.1%, NQ +9.6%, DE30 +8.8%), crosses least (NZDCAD +2.9%). Q3: 90% band held the close 90.2% of the time (88.4% to 91.8% by market). 22:00 close +0.42% from width alone. Scored 2023-01-02 to 2026-08-21, point in time, at 07:00, 12:00 and 15:00.',
+    use: 'Width only: how far the rest of today can travel, never which way (the cloud is mirrored). The benchmark is a clock; it has not been compared with the QLIKE/HAR range forecasts. Live readings are also scored forward (Q5).',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
+  },
+  {
+    id: 'multiverse-universe-realism', domain: 'misc', verdict: 'null', date: '2026-12-12', doc: 'forge/MULTIVERSE_ENGINE_PREREG.md', also: ['analysis/output/multiverse-engine/RESULTS.md', 'analysis/output/multiverse-engine/q1_audit.json'],
+    claim: 'Date-block resampled universes are realistic enough to stand in for real history (detector AUC < 0.60 on 80% of markets)',
+    result: 'Q1 FAIL: AUC < 0.60 on 71% of 34 markets (US30 0.73, GOLD 0.71, NQ 0.67, SPX500/DE30 0.65); |r| clustering inside the band on 100%. Audit: no code fault; the tell is volatility-level jumps at block joins (within-window spread of log RV, 0.58 to 0.68 alone on every market), mirroring adds to it on US30, GOLD, DE30, EURGBP. Q2 (the oracle) PASSED: clean false alarms 3.8%, leaky harness caught 100%, injected effect recovered.',
+    use: 'Use the power oracle on markets that passed Q1 (mostly FX). For indices and gold its universes are detectably unreal; a longer-block or vol-matched generator needs its own registered test.',
+    instruments: ['US30', 'GOLD', 'NQ', 'SPX500', 'DE30'],
+  },
+  {
     id: 'atlas-honest-gonogo-vote', domain: 'price', verdict: 'null', date: '2026-11-28', doc: 'forge/ATLAS_HONEST_GONOGO_PREREG.md', also: ['analysis/output/atlas-honest-gonogo/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCHF', 'EURAUD', 'EURCHF', 'AUDJPY', 'CADJPY', 'CHFJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'With the known leaks removed (in-sample-only vote book, causal session-vol inputs), the Vote Atlas fade/follow vote at the production margin (>= 3) makes money on real OANDA bid/ask fills and beats the same trades with its decisions shuffled',
