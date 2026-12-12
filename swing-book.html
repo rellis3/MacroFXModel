@@ -50,6 +50,9 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
  <span class="ev V">V</span> validated rules vote in full once past their tested threshold, <span class="ev">U</span>/<span class="ev">H</span> unproven inputs get a small vote,
  <span class="ev X">X</span> tested-null inputs are shown only. HIGH/MEDIUM need a validated rule firing. LOW = small votes only, half size.
  Exit = the tested hold or a 2.5σ stop. The daily and intraday re-reads are information (Test 3: daily exits didn't beat the hold).
+ <br><b>Thesis:</b> each call names the validated input that made it. Every midnight the book re-reads it on open trades. When it falls inside its noise band or flips, the reason is gone.
+ That exit is recorded beside the hold as a <b>shadow</b> (Test 3 scored this same exit: no gain, worse for metals), so the forward record can show whether it should go live.
+ The noise-threshold stop (C.OG method) is pre-registered and not yet measured, so 2.5σ stays the stop.
  <br><b>Sizing like one book:</b> calls that move together share one risk budget (1% of equity), the whole book is capped at 3%. Size shows <b>risk</b>; notional follows from the stop.
  Indices are <b>watch-only</b> (tracked, no risk) until an index input passes a test.
 </div>
@@ -93,16 +96,19 @@ const CLS = { ALL: 'All', FX: 'FX', IDX: 'Indices', METAL: 'Metals', ENERGY: 'En
 let D = null, filt = 'ALL';
 const detail = a => `<div class="detail"><div class="scroll"><table><thead><tr><th>Input</th><th>Clock</th><th>Ev.</th><th class="n">z</th><th class="n">Vote</th><th>As of</th></tr></thead><tbody>${
   a.inputs.map(i => `<tr><td>${esc(i.label)}${i.firing ? ' <span class="fire">FIRING</span>' : ''}${i.threshold ? `<div class="mute">fires at |z| ≥ ${i.threshold}, ${i.side} the move, hold ${i.hold}</div>` : ''}${i.note ? `<div class="mute">${esc(i.note)}</div>` : ''}</td>
-  <td>${esc(i.clock)}</td><td><span class="ev ${i.evidence}">${i.evidence}</span></td><td class="n">${i.key === 'slow' ? 'score ' + f2(i.slowScore) : f2(i.z)}</td><td class="n">${f2(i.push)}</td><td class="mute">${esc(String(i.asOf ?? '–').slice(0, 10))}</td></tr>`).join('')
-  }</tbody></table></div><div class="mute" style="margin-top:6px">${a.cls === 'FX' && D?.data?.y2 ? y2note(a) : ''}Score ${f2(a.score)} · daily σ ${a.sigmaDailyPct ?? '–'}% · last close ${a.lastClose ?? '–'} (${a.lastDate ?? '–'}) · vs yesterday: ${esc(a.lifecycle)}${a.prevCall ? ` (was ${a.prevCall})` : ''}</div></div>`;
+  <td>${esc(i.clock)}</td><td><span class="ev ${i.evidence}">${i.evidence}</span></td><td class="n">${i.key === 'slow' ? 'score ' + f2(i.slowScore) : f2(i.z)}</td><td class="n">${i.role && i.role !== 'direction' ? `<span class="mute">${esc(i.role)}</span>` : f2(i.push)}</td><td class="mute">${esc(String(i.asOf ?? '–').slice(0, 10))}</td></tr>`).join('')
+  }</tbody></table></div><div class="mute" style="margin-top:6px">${a.cls === 'FX' && D?.data?.y2 ? y2note(a) : ''}Score ${f2(a.score)} · daily σ ${a.sigmaDailyPct ?? '–'}% · last close ${a.lastClose ?? '–'} (${a.lastDate ?? '–'}) · vs yesterday: ${esc(a.lifecycle)}${a.prevCall ? ` (was ${a.prevCall})` : ''}${a.stop ? `<br>Stop: ${esc(a.stop.note)}` : ''}</div></div>`;
 const y2note = a => { const c = [a.asset.slice(0, 3), a.asset.slice(3)].map(k => [k, D.data.y2[k]]).filter(([, v]) => v);
   return c.length ? `2y data: ${c.map(([k, v]) => `${k} official ${v.official ?? '–'}${v.estimatedTo ? `, estimated to ${v.estimatedTo} (${v.proxy}, R² ${v.r2})` : v.why ? ` (no estimate: ${esc(v.why)})` : ''}`).join('; ')}<br>` : ''; };
+const thesisLine = a => { const t = a.thesis; if (!t) return '';
+  return t.kind === 'validated' ? `<span class="fa">Thesis: ${t.inputs.map(i => `${esc(i.label)} z ${f2(i.zEntry)} (fired at |z| ≥ ${i.threshold}; reason gone below ${i.band})`).join('; ')} · thesis exit ${esc(t.exitMode)}</span>`
+    : `<span class="fa">Thesis (no validated input, shown only): ${t.inputs.map(i => esc(i.label)).join(', ') || '–'}</span>`; };
 const size = a => a.watchOnly ? 'watch-only · no risk' : `risk ${a.riskPct}% · notional ${a.notionalPctOfEquity}%`;
 const card = a => `<div class="card call" onclick="this.classList.toggle('open')">
   <span class="side ${a.call}">${a.call}</span><span class="nm">${esc(a.label)} ${a.confidence ? `<span class="chip ${a.confidence}">${a.confidence}</span>` : ''}${a.watchOnly && a.call !== 'FLAT' ? ' <span class="chip WATCH">WATCH</span>' : ''}</span>
   <span class="nums">${a.call !== 'FLAT' ? `hold ${a.hold}d · stop ${a.stopPct}% · ${size(a)}` : f2(a.score)}</span>
   <span class="why">${esc(a.why)}${a.call !== 'FLAT' ? ` · ${esc(a.lifecycle)}` : ''}${a.groupLabel && a.call !== 'FLAT' ? ` · <span class="grp">bet ${a.group}: ${esc(a.groupLabel)}</span>` : ''}</span>
-  ${a.forAgainst ? `<span class="fa">${esc(a.forAgainst)}</span>` : ''}
+  ${a.forAgainst ? `<span class="fa">${esc(a.forAgainst)}</span>` : ''}${a.call !== 'FLAT' ? thesisLine(a) : ''}
   ${a.eventRisk?.length ? `<span class="ev-risk">⚠ Event risk: ${a.eventRisk.map(e => `${esc(e.ccy)} ${esc(e.event)} ${new Date(e.at).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' })}`).join(' · ')}</span>` : ''}${detail(a)}</div>`;
 function render() {
   const A = Object.values(D.data.assets).filter(a => filt === 'ALL' || a.cls === filt);
@@ -121,16 +127,21 @@ fetch('/api/core/swing-book', { cache: 'no-store' }).then(r => (r.ok ? r.json() 
     + (env.stale ? ` · <span style="color:var(--short)">${esc(env.staleWhy)}</span>` : '') + env.notes.filter(n => n.startsWith('inputs that failed') || n.startsWith('event risk:')).map(n => `<div>${esc(n)}</div>`).join('');
   render();
 }).catch(e => { $('meta').textContent = `Could not load /api/core/swing-book: ${e.message}`; });
+const thesisCell = (t, r) => { const th = t.thesis; if (!th) return '<span class="mute">–</span>';
+  if (th.kind !== 'validated') return '<span class="mute">lean (no thesis exit)</span>';
+  const z = r?.thesis?.zNow ?? th.reads?.at(-1)?.z, st = th.exit ? `${th.exitMode === 'live' ? 'closed' : 'shadow exit'} ${th.exit.date} (${th.exit.state}, ${f2(th.exit.pnlSigma)}σ)` : (r?.thesis?.state ?? th.state);
+  return `${esc(th.inputs.map(i => i.key).join(', '))} z ${th.inputs.map(i => f2(i.zEntry)).join('/')} → ${z ? z.map(f2).join('/') : '–'} · ${esc(st)}`; };
 fetch('/api/core/swing-book/book', { cache: 'no-store' }).then(r => r.json()).then(b => {
   const rev = new Map((b.latestReview?.rows ?? []).map(r => [r.asset, r]));
   const st = b.stats?.all;
-  $('book').innerHTML = (b.open?.length ? `<div class="scroll"><table><thead><tr><th>Market</th><th>Side</th><th>Since</th><th class="n">Day</th><th class="n">Risk</th><th class="n">Move</th><th>Now</th></tr></thead><tbody>${
+  $('book').innerHTML = (b.open?.length ? `<div class="scroll"><table><thead><tr><th>Market</th><th>Side</th><th>Since</th><th class="n">Day</th><th class="n">Risk</th><th class="n">Move</th><th>Now</th><th>Thesis</th></tr></thead><tbody>${
     b.open.map(t => { const r = rev.get(t.asset); return `<tr><td>${esc(t.asset)} <span class="chip ${t.confidence}">${t.confidence}</span></td><td><span class="side ${t.side}">${t.side}</span></td><td>${esc(t.entryDate)}</td><td class="n">${t.days}/${t.hold}</td><td class="n">${t.watch ? 'watch' : t.riskPct != null ? t.riskPct + '%' : '–'}</td>
-      <td class="n">${r ? f2(r.moveSigma) + 'σ' : (t.openPnlPct != null ? f2(t.openPnlPct) + '%' : '–')}</td><td>${esc(r?.state ?? 'awaiting review')}</td></tr>`; }).join('')}</tbody></table></div>`
+      <td class="n">${r ? f2(r.moveSigma) + 'σ' : (t.openPnlPct != null ? f2(t.openPnlPct) + '%' : '–')}</td><td>${esc(r?.state ?? 'awaiting review')}</td><td>${thesisCell(t, r)}</td></tr>`; }).join('')}</tbody></table></div>`
     : '<div class="card mute">No open trades yet: the first midnight snapshot opens the book.</div>')
     + `<div class="mute" style="margin-top:6px">${b.latestReview ? `Latest review ${esc(b.latestReview.slot.slice(0, 2))}:${esc(b.latestReview.slot.slice(2))} London. ` : 'Reviews run at 06:00, 08:00, 14:30 and 21:00 London. '}`
     + `Closed record: ${st ? `${st.n} trades, ${f2(st.meanSigma)}σ a trade, ${Math.round(st.hit * 100)}% winners` : 'none yet'}.`
-    + (b.stats?.watch ? ` Watch-only (indices): ${b.stats.watch.n} trades, ${f2(b.stats.watch.meanSigma)}σ a trade.` : '') + `</div>`;
+    + (b.stats?.watch ? ` Watch-only (indices): ${b.stats.watch.n} trades, ${f2(b.stats.watch.meanSigma)}σ a trade.` : '')
+    + (b.stats?.thesisExit ? ` Thesis exit (${esc(b.stats.thesisExit.mode)}) vs the tested hold on ${b.stats.thesisExit.n} validated trades (${b.stats.thesisExit.fired} where the reason went early): ${f2(b.stats.thesisExit.meanSigma)}σ vs ${f2(b.stats.thesisExit.holdMeanSigma)}σ a trade.` : '') + `</div>`;
 }).catch(e => { $('book').textContent = `Could not load the book: ${e.message}`; });
 }
 </script>

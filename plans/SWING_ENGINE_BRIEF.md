@@ -50,7 +50,23 @@ This file is the scope. Long chats get summarised and lose it; this file does no
 | Europe/UK indices from midnight | n/a | blocked: no DAX/FTSE futures history here (laptop NT8) | | |
 | CHF, NZD | not tested (no 2y history) | | | |
 | Intraday Clock B reviews | ideas only (laptop M1 study awaiting owner) | | | |
+| Thesis state + thesis exit (C.OG brief 2026-12-11) | built `core-swingbook-3`: thesis on every call, re-read nightly; exit is a SHADOW (test3 BIAS05 = this exit: no gain, metals worse) | n/a (watch-only) | same | same |
+| Noise-threshold stop | done `swing-noise-stop` 2026-12-11: no threshold, UNDERPOWERED; 2.5σ stays | n/a | same (n 139, very wide) | same; holding on after adverse moves paid on 2010-19 (wider-stop question open) |
 | Lifecycle states, ranking, terminal | built: `js/core/swingBook.js` + `swing-book.html` (all assets; midnight snapshot, forward book, 06/08/14:30/21 reviews, lifecycle new/confirmed/strengthening/weakening/faded/reversed, global ranking) | same | same | same |
+| Net of costs vs long hold + random side | done `swing-book-net-bench` 2026-12-11: 2023-26 +0.059σ net = its long hold; UNDERPOWERED (2010-19 beat long, CI > 0) | watch-only: −0.15σ net, below long hold | +0.13σ net, below long hold +0.33 | −0.18σ net; UNDERPOWERED |
+
+Owner, 2026-12-11 (on PR #1809): keep the thesis exit as a SHADOW (`RULES.thesisExit = 'shadow'`) until a new, properly
+powered test on fresh data shows it helps; metals especially. Order from here: run `swing-noise-stop` on the laptop,
+then decide per instrument on a measured stop (capped at 2.5σ), and only then any further exit or input changes.
+
+**Follow-up (input hygiene, not started):** the FX slow vote (`slow`, the swing-bias pair score, U, weight 0.25) includes
+carry, which tested NULL at 10-20 days (`macro-input-horizon-map-confirm` L-h10/L-h20). Decide whether to take carry out
+of that vote or test the composite. Kept out of PR #1809 on purpose (owner: separate piece of work).
+
+Owner, 2026-12-11 (after `swing-noise-stop`): the 0.5-4σ adverse zone is all noise for these entries, so the stop's only
+job is disaster protection. (1) Live stop stays 2.5σ (ceiling) until a pre-registered held-out test shows a better number;
+no MAE-percentile stops. (2) Thesis exit stays SHADOW. (3) A wider stop, or none, for energy (and maybe metals) only as
+its own properly powered study; no live change on this result.
 
 ## Owner, 2026-12-06 (later the same day)
 

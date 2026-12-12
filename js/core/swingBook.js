@@ -25,13 +25,31 @@
 //   - EVENT RISK (shown only): high-impact releases for the call's currencies in the next 24 hours. FOR / AGAINST: one plain sentence per market.
 //   - INDICES are watch-only: no validated input, and their LOW calls lost in replay. They stay in the forward record (risk 0) to build evidence.
 //
+// v3 (2026-12-11, owner's C.OG brief: "hold while the original reason remains valid; exit when that reason is gone"; plans/SWING_ENGINE_BRIEF.md):
+//   - THESIS STATE: every call carries its thesis, the validated input(s) that fired (key, z at entry, the threshold it fired at, the noise band, the
+//     side it argues). Each midnight the book re-reads that same input on every open trade: intact / inside noise / flipped.
+//   - THESIS EXIT, SHADOW BY DEFAULT (RULES.thesisExit): the reason is gone when the thesis input reads s*z < band (inside its noise band, or flipped)
+//     at a midnight issue. band = 0.5, the exit band swing-monitor-test3 pre-registered (BIAS05: "enter at 1.0/1.5, leave below 0.5"); a measured
+//     per-input band goes in THESIS_NOISE. That test already scored this exact exit on these entries (its "bias" was the entry input's own z):
+//     0 of 18 cells beat the hold, and for dollar -> metals at 20 days it was WORSE (-0.074 sigma/day, CONTEXT). So the trade keeps the tested hold
+//     and the thesis exit is recorded beside it (thesis.exit: date, price, P&L): bookStats.thesisExit compares the two on the forward record.
+//     'live' closes the trade on it (exitWhy 'thesis'); switch only when that record, or a re-test, supports it. LOW calls have no validated input,
+//     so their thesis is shown (the leading small votes) and never exits a trade.
+//   - STOP CONSTRUCTION (stopFor): the 2.5-sigma (20-day) stop stays the live stop and the hard ceiling. A C.OG noise-threshold stop (education/
+//     cog-snippets.md #1: the adverse excursion past which the trade's outcome gets worse, per look-back 10/21/42/63 sessions, set just beyond it)
+//     is read from NOISE_STOP, which is EMPTY until the pre-registered study forge/SWING_NOISE_STOP_PREREG.md is run: no untested number is used.
+//     A VALIDATED entry is used live (never wider than 2.5 sigma); a CONTEXT entry is shown only. Sizing is unchanged: risk % fixed, notional = risk/stop.
+//   - ROLES: direction comes only from 'direction' inputs (V full vote; U/H small votes; the slow layer); X inputs are 'shown'; Clock B inputs (the
+//     move up to midnight, event risk) are 'timing' and never vote. Each call shows roles { direction, size, timing }.
+//   - LOG: each trade keeps the feature vector at entry and at exit and the thesis reads; reviews carry the thesis state.
+//
 // SHADOW: a forward record starts with the first midnight snapshot (server.js keeps it). Pure: no fetch, no clock (now and today are passed in).
 // Tested in js/core/swingBook.test.mjs.
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-book', VERSION = 'core-swingbook-2';
+export const DATASET = 'swing-book', VERSION = 'core-swingbook-3';
 
 /** The universe. sym = the OANDA instrument; cls drives the input set. */
 export const ASSETS = [
@@ -81,7 +99,24 @@ export const RULES = {
   bookRiskPct: 3.0,       // the whole book's risk cap
   nowcastMinR2: 0.2, nowcastMinObs: 60, nowcastMaxDays: 5,
   eventHours: 24,         // event risk window after the snapshot
+  // v3 thesis exit and stop construction (see the header)
+  thesisExit: 'shadow',   // 'shadow' = record the thesis exit beside the tested hold; 'live' = close on it (exitWhy 'thesis')
+  thesisBand: 0.5,        // the reason is gone when the thesis input reads s*z < 0.5 (swing-monitor-test3 BIAS05 exit band, pre-registered there)
+  thesisReads: 1,         // midnight reads in a row with the reason gone (test3 exited at the first such midnight)
+  stopLookbacks: [10, 21, 42, 63],   // the noise-stop look-back family (2 weeks, 1, 2, 3 months), forge/SWING_NOISE_STOP_PREREG.md
 };
+/**
+ * Measured noise band per validated input key: { band, verdict, source }. EMPTY: no input has a measured band yet, so RULES.thesisBand (the band
+ * swing-monitor-test3 pre-registered) applies to every thesis.
+ */
+export const THESIS_NOISE = {};
+/**
+ * The noise-threshold stop per asset or class: { lookback (sessions), k (stop = k x that look-back's daily sigma), verdict, source }. EMPTY until
+ * forge/SWING_NOISE_STOP_PREREG.md is run. verdict VALIDATED = the live stop (capped at RULES.stopK x 20-day sigma); CONTEXT = shown only.
+ */
+export const NOISE_STOP = {};
+/** Clock B inputs: information about timing. They may delay an entry or cut size once a timing rule is validated; they never set the side. */
+export const TIMING_KEYS = new Set(['str1', 'mom1']);
 
 const fin = Number.isFinite;
 const r3 = v => (fin(v) ? Math.round(v * 1000) / 1000 : null), r2 = v => (fin(v) ? Math.round(v * 100) / 100 : null);
@@ -103,8 +138,8 @@ export function changeZ(vals, w) {
 /** Completed daily closes (ascending) dated before today. bars: [{date, c, complete?}] */
 const closes = (bars, today) => (bars ?? []).filter(b => b && fin(Number(b.c)) && Number(b.c) > 0 && b.complete !== false && String(b.date) < today)
   .sort((a, b) => (a.date < b.date ? -1 : 1));
-/** 20-day sd of daily log moves, % (the stop ruler). */
-function sigmaPct(cl) { if (cl.length < 21) return null; const r = []; for (let i = cl.length - 20; i < cl.length; i++) r.push(Math.log(cl[i].c / cl[i - 1].c)); return sd(r) * 100; }
+/** n-day sd of daily log moves, % (20 days = the stop ruler). */
+export function sigmaPct(cl, n = 20) { if (cl.length < n + 1) return null; const r = []; for (let i = cl.length - n; i < cl.length; i++) r.push(Math.log(cl[i].c / cl[i - 1].c)); return sd(r) * 100; }
 function logChangeZ(cl, w) { return changeZ(cl.map(b => Math.log(b.c)), w); }
 
 /**
@@ -250,13 +285,67 @@ function eventsFor(ccys, events, now) {
     .sort((x, y) => x.ms - y.ms).map(e => ({ ccy: CTRY[e.country] ?? e.country, event: e.event, at: new Date(e.ms).toISOString() }));
 }
 
+/** An input's role: 'timing' (Clock B, never votes), 'shown' (X: tested, no edge) or 'direction' (votes on the side). */
+export const roleOf = i => (TIMING_KEYS.has(i.key) ? 'timing' : i.evidence === 'X' ? 'shown' : 'direction');
+
+/** The noise band for a thesis input: a measured one (THESIS_NOISE) or the band swing-monitor-test3 pre-registered. */
+const bandFor = key => (fin(THESIS_NOISE[key]?.band) ? { band: THESIS_NOISE[key].band, basis: `measured: ${THESIS_NOISE[key].source}` }
+  : { band: RULES.thesisBand, basis: 'swing-monitor-test3 exit band (BIAS05: enter at 1.0/1.5, leave below 0.5); no measured band yet' });
+
+/**
+ * The thesis of a call: why the trade exists. V call = the validated input(s) that fired, each with its z at entry, the threshold it fired at and its
+ * noise band; LOW = the leading small votes (shown; no thesis exit, since no validated input made the call). FLAT = null.
+ */
+export function thesisFor(list, call, vFor) {
+  if (call === 'FLAT') return null;
+  const dir = call === 'LONG' ? 1 : -1;
+  if (vFor.length) return { kind: 'validated', dir, exitMode: RULES.thesisExit,
+    inputs: vFor.map(i => ({ key: i.key, label: i.label, side: i.side, zEntry: r2(i.z), threshold: i.q, ...bandFor(i.key), hold: i.hold })),
+    rule: `the reason is gone when ${vFor.map(i => i.label).join(' / ')} reads inside its noise band (side x z < ${bandFor(vFor[0].key).band}) or flips, at a midnight issue` };
+  const lean = list.filter(i => i.push && Math.sign(i.push) === dir).sort((x, y) => Math.abs(y.push) - Math.abs(x.push)).slice(0, 3);
+  return { kind: 'lean', dir, exitMode: 'none', inputs: lean.map(i => ({ key: i.key, label: i.label, evidence: i.evidence, push: r3(i.push), z: r2(i.z) })),
+    rule: 'no validated input made this call: the thesis is shown, the exit is the fixed hold or the stop' };
+}
+
+/**
+ * Re-read a validated thesis against tonight's inputs ([{key, z}]): 'intact', 'inside noise' (0 <= s*z < band), 'flipped' (s*z < 0) or 'unknown'
+ * (the input has no value tonight). With several thesis inputs the reason is gone only when all are gone. Returns { state, gone, reads: [{key, z, sz}] }.
+ */
+export function thesisCheck(thesis, inputs = []) {
+  if (!thesis || thesis.kind !== 'validated') return { state: 'none', gone: false, reads: [] };
+  const by = new Map(inputs.map(i => [i.key, i]));
+  const reads = thesis.inputs.map(t => { const z = by.get(t.key)?.z, sz = fin(z) ? r2(t.side * z * thesis.dir) : null;
+    return { key: t.key, z: fin(z) ? z : null, sz, state: sz == null ? 'unknown' : sz < 0 ? 'flipped' : sz < t.band ? 'inside noise' : 'intact' }; });
+  const known = reads.filter(r => r.state !== 'unknown');
+  if (!known.length) return { state: 'unknown', gone: false, reads };
+  const gone = known.length === reads.length && known.every(r => r.state !== 'intact');
+  return { state: gone ? (known.some(r => r.state === 'inside noise') ? 'inside noise' : 'flipped') : 'intact', gone, reads };
+}
+
+/**
+ * The stop. Live: RULES.stopK x the 20-day daily sigma (the hard ceiling). A noise-threshold stop from NOISE_STOP (asset, then class) replaces it
+ * when its verdict is VALIDATED and it is tighter; a CONTEXT entry is shown only. Returns { stopPct, basis, sigma20, ceilingPct, noise, note }.
+ */
+export function stopFor(a, cl) {
+  const sig = sigmaPct(cl, 20), ceiling = fin(sig) ? RULES.stopK * sig : null, m = NOISE_STOP[a.asset] ?? NOISE_STOP[a.cls] ?? null;
+  const out = { stopPct: ceiling, basis: 'sigma', sigma20: fin(sig) ? RULES.stopK : null, ceilingPct: r3(ceiling), noise: null,
+    note: `${RULES.stopK} x 20-day sigma; noise-threshold stop not measured yet (pre-registered: forge/SWING_NOISE_STOP_PREREG.md)` };
+  if (!m || !fin(ceiling)) return out;
+  const sL = sigmaPct(cl, m.lookback), pct = fin(sL) ? m.k * sL : null;
+  out.noise = { lookback: m.lookback, k: m.k, verdict: m.verdict, source: m.source, stopPct: r3(pct), sigma20: fin(pct) ? r2(pct / sig) : null };
+  if (m.verdict !== 'VALIDATED' || !fin(pct)) { out.note = `${RULES.stopK} x 20-day sigma; noise stop ${m.verdict ?? 'unscored'}: shown only`; return out; }
+  if (pct >= ceiling) { out.note = `noise stop (${m.k} x ${m.lookback}-day sigma) is wider than the ${RULES.stopK}-sigma ceiling: ceiling used`; return out; }
+  return { ...out, stopPct: pct, basis: 'noise', sigma20: r2(pct / sig), note: `noise threshold: ${m.k} x ${m.lookback}-day sigma (${m.source}); ceiling ${RULES.stopK} x 20-day sigma` };
+}
+
 /** Decide one asset. */
 export function decideAsset(a, ctx) {
   const { list, cl } = inputsFor(a, ctx);
   let S = 0, vPush = 0, oppSmall = 0; const fired = [];
   for (const i of list) {
-    i.firing = false; i.push = 0;
-    if (i.key === 'slow') { if (fin(i.slowScore)) i.push = RULES.wSlow * clip(i.slowScore / 1); }
+    i.firing = false; i.push = 0; i.role = roleOf(i);
+    if (i.role !== 'direction') i.push = 0;                    // X inputs and Clock B timing inputs never set the side
+    else if (i.key === 'slow') { if (fin(i.slowScore)) i.push = RULES.wSlow * clip(i.slowScore / 1); }
     else if (!fin(i.z)) i.push = 0;
     else if (i.evidence === 'V') { if (Math.abs(i.z) >= i.q) { i.firing = true; i.push = i.side * Math.sign(i.z); fired.push(i); } }
     else if (i.evidence === 'U') i.push = RULES.wU * i.side * clip(i.z / 2);
@@ -278,17 +367,23 @@ export function decideAsset(a, ctx) {
     const top = list.filter(i => i.push && Math.sign(i.push) === Math.sign(S)).sort((x, y) => Math.abs(y.push) - Math.abs(x.push)).slice(0, 2).map(i => i.label);
     why = `no validated input firing; unproven inputs lean ${call.toLowerCase()} (${top.join(', ')}): half size`;
   } else why = fired.length ? 'validated inputs cancel out' : 'no validated input firing and the small votes are mixed';
-  const stopPct = fin(sig) ? RULES.stopK * sig : null, size = confidence ? RULES.size[confidence] : null;
+  const stop = stopFor(a, cl), stopPct = stop.stopPct, size = confidence ? RULES.size[confidence] : null;
   const watchOnly = a.cls === 'IDX';
   const ccys = a.cls === 'FX' ? [a.asset.slice(0, 3), a.asset.slice(3)] : (EVENT_CCYS[a.asset] ?? EVENT_CCYS[a.cls] ?? ['USD']);
   const eventRisk = eventsFor(ccys, ctx.events, ctx.now);
   const dir = call === 'LONG' ? 1 : call === 'SHORT' ? -1 : Math.sign(S);
+  const thesis = thesisFor(list, call, vFor);
   return { asset: a.asset, label: a.label, cls: a.cls, sym: a.sym, call, confidence, score: r3(S), hold, size, why, watchOnly,
-    forAgainst: forAgainst(list, dir), eventRisk,
+    forAgainst: forAgainst(list, dir), eventRisk, thesis,
+    stop: { basis: stop.basis, sigma20: stop.sigma20, ceilingPct: stop.ceilingPct, noise: stop.noise, note: stop.note },
+    roles: { direction: { side: call, score: r3(S), from: list.filter(i => i.push && Math.sign(i.push) === dir).map(i => i.key), validated: vFor.map(i => i.key) },
+      size: null,   // filled after grouping (coreStore)
+      timing: { inputs: list.filter(i => i.role === 'timing').map(i => i.key), events: eventRisk.length,
+        rule: 'Clock B (the move up to midnight, event risk): may delay an entry or cut size once a timing rule is validated; never flips the midnight side. None validated yet, so it changes nothing tonight.' } },
     lastClose: cl.at(-1)?.c ?? null, lastDate: cl.at(-1)?.date ?? null, sigmaDailyPct: r3(sig), stopPct: r3(stopPct),
     riskPct: confidence && !watchOnly ? r3(RULES.riskPct * size) : 0, group: null,
     notionalPctOfEquity: confidence && stopPct && !watchOnly ? r2(RULES.riskPct / stopPct * 100 * size) : null,
-    inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
+    inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, role: i.role, z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
       threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null })) };
 }
 
@@ -360,6 +455,9 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const confRank = { HIGH: 3, MEDIUM: 2, LOW: 1 };
   const ranked = Object.values(assets).filter(x => x.call !== 'FLAT').sort((x, y) => (x.watchOnly - y.watchOnly) || confRank[y.confidence] - confRank[x.confidence] || Math.abs(y.score) - Math.abs(x.score));
   const groups = groupRisk(ranked.filter(x => !x.watchOnly), bars, today);
+  for (const x of Object.values(assets)) x.roles.size = x.call === 'FLAT' ? null : { confidence: x.confidence, size: x.size, riskPct: x.riskPct, group: x.group,
+    stopPct: x.stopPct, stopBasis: x.stop.basis, notionalPctOfEquity: x.notionalPctOfEquity, watchOnly: x.watchOnly,
+    rule: `risk ${RULES.riskPct}% x size (HIGH 1, MEDIUM 0.75, LOW 0.5); calls that move together share ${RULES.groupRiskPct}%; book cap ${RULES.bookRiskPct}%` };
   const ranking = ranked.map((x, i) => ({ rank: i + 1, asset: x.asset, label: x.label, cls: x.cls, call: x.call, confidence: x.confidence, score: x.score, hold: x.hold, why: x.why,
     watchOnly: x.watchOnly, riskPct: x.riskPct, group: x.group, events: x.eventRisk.length }));
   const y2Info = Object.fromEntries(Object.entries(nowcast).map(([c, n]) => [c, { official: n.points.filter(p => !p.est).at(-1)?.date ?? null, estimatedTo: n.est?.at(-1)?.date ?? null,
@@ -377,6 +475,8 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
       'SHADOW: the forward record starts with the first midnight snapshot. Not live until that record (or |t| >= 3) supports it.',
       'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.',
       'Exit = the tested hold (FX shock 3, metals/energy 20, LOW 5) or a 2.5-sigma stop. The daily re-read is lifecycle information (swing-monitor-test3: daily exits did not beat the hold).',
+      `Thesis: every call names the validated input that made it. Each midnight the book re-reads it; the reason is gone when it reads inside its noise band (side x z < ${RULES.thesisBand}) or flips. That exit is ${RULES.thesisExit === 'live' ? 'LIVE' : 'a SHADOW recorded beside the hold'} (swing-monitor-test3 scored this exit on these entries: no gain anywhere, worse for metals).`,
+      `Stop: ${RULES.stopK} x 20-day sigma, the ceiling. ${Object.keys(NOISE_STOP).length ? 'Noise-threshold stops where validated (stop.basis).' : 'Noise-threshold stops (C.OG method) are pre-registered, not yet measured: none in use.'} Direction, size and timing are separate (roles): Clock B inputs never set the side.`,
       'Only data dated before the snapshot date is used (point in time at London midnight). Official 2y yields publish a day late: missing days are estimated from bond futures (see y2).',
       `Sizing: calls that move together (60-day correlation >= ${RULES.corr}) share one ${RULES.groupRiskPct}% risk budget; the book is capped at ${RULES.bookRiskPct}%. Indices are watch-only (risk 0).`,
     ],
@@ -387,30 +487,53 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   });
 }
 
+/** The feature vector kept with a trade: { score, confidence, x: { key: [z or slow score, vote] } } (calibration later). */
+export const features = a => (a ? { score: a.score, confidence: a.confidence, call: a.call,
+  x: Object.fromEntries((a.inputs ?? []).map(i => [i.key, [i.key === 'slow' ? i.slowScore : i.z, i.push]])) } : null);
+
 /**
  * The forward book (pure). trades = the stored list; snap = tonight's coreStore data; bars as above (for stops: highs/lows after entry).
  * Opens a trade for each call with no open trade in that asset (entry = the last close before the snapshot); closes on the hold (counted in snapshots)
- * or the stop (daily high/low touch, checked on completed bars after entry; stop first if both in one bar). P&L in % and in entry sigma.
+ * or the stop (daily high/low touch, checked on every completed bar of the trade from the entry session on; stop first if both in one bar). P&L in %
+ * and in entry sigma. v3: each open trade re-reads its thesis input at every snapshot (thesis.reads). When the reason is gone for RULES.thesisReads midnights in a row, the
+ * thesis exit is taken at the last close: recorded in thesis.exit (shadow) or, with RULES.thesisExit 'live', the trade closes (exitWhy 'thesis').
+ * Order on one night: stop, then the tested hold, then the thesis. features at entry and exitFeatures at the close are kept with the trade.
  */
 export function updateBook(trades = [], snap, bars = {}) {
-  const out = trades.map(t => ({ ...t })), today = snap.today;
+  const out = trades.map(t => ({ ...t, thesis: t.thesis ? { ...t.thesis, reads: [...(t.thesis.reads ?? [])] } : t.thesis })), today = snap.today;
+  const pnl = (t, px) => (t.side === 'LONG' ? 1 : -1) * (px / t.entry - 1) * 100;
   for (const t of out.filter(x => x.status === 'open')) {
     t.days = (t.days ?? 0) + 1;
-    const after = (bars[t.sym] ?? []).filter(b => b.complete !== false && b.date > t.entryDate && b.date < today).sort((x, y) => (x.date < y.date ? -1 : 1));
+    // the trade's sessions: from the bar dated entryDate (entry = the close before it, at that midnight) to the last completed bar before tonight.
+    // (v2 started at entryDate + 1, so a stop touched in the first session was missed; fixed 2026-12-11.)
+    const after = (bars[t.sym] ?? []).filter(b => b.complete !== false && b.date >= t.entryDate && b.date < today).sort((x, y) => (x.date < y.date ? -1 : 1));
     const stopPx = t.side === 'LONG' ? t.entry * (1 - t.stopPct / 100) : t.entry * (1 + t.stopPct / 100);
     const hit = after.find(b => (t.side === 'LONG' ? b.l <= stopPx : b.h >= stopPx));
-    const last = after.at(-1);
-    if (hit) Object.assign(t, { status: 'closed', exitDate: hit.date, exit: stopPx, exitWhy: 'stop' });
-    else if (t.days >= t.hold && last) Object.assign(t, { status: 'closed', exitDate: last.date, exit: last.c, exitWhy: 'hold' });
-    if (t.status === 'closed') { const pct = (t.side === 'LONG' ? 1 : -1) * (t.exit / t.entry - 1) * 100; t.pnlPct = r3(pct); t.pnlSigma = t.sigmaPct ? r2(pct / t.sigmaPct) : null; }
-    else if (last) { const pct = (t.side === 'LONG' ? 1 : -1) * (last.c / t.entry - 1) * 100; t.openPnlPct = r3(pct); }
+    const last = after.at(-1), now = snap.assets?.[t.asset];
+    if (t.thesis?.kind === 'validated' && !t.thesis.exit) {
+      const c = thesisCheck(t.thesis, now?.inputs);
+      t.thesis.goneReads = c.gone ? (t.thesis.goneReads ?? 0) + 1 : c.state === 'unknown' ? (t.thesis.goneReads ?? 0) : 0;
+      t.thesis.state = c.state;
+      t.thesis.reads.push({ date: today, state: c.state, z: c.reads.map(r => r.z) });
+      if (t.thesis.reads.length > 60) t.thesis.reads = t.thesis.reads.slice(-60);
+      if (!hit && last && t.thesis.goneReads >= RULES.thesisReads && t.days < t.hold) {
+        const pct = pnl(t, last.c);
+        t.thesis.exit = { date: last.date, issue: today, px: last.c, day: t.days, pnlPct: r3(pct), pnlSigma: t.sigmaPct ? r2(pct / t.sigmaPct) : null, state: c.state };
+        if (RULES.thesisExit === 'live') Object.assign(t, { status: 'closed', exitDate: last.date, exit: last.c, exitWhy: 'thesis' });
+      }
+    }
+    if (t.status === 'open' && hit) Object.assign(t, { status: 'closed', exitDate: hit.date, exit: stopPx, exitWhy: 'stop' });
+    else if (t.status === 'open' && t.days >= t.hold && last) Object.assign(t, { status: 'closed', exitDate: last.date, exit: last.c, exitWhy: 'hold' });
+    if (t.status === 'closed') { const pct = pnl(t, t.exit); t.pnlPct = r3(pct); t.pnlSigma = t.sigmaPct ? r2(pct / t.sigmaPct) : null; t.exitFeatures = features(now); }
+    else if (last) t.openPnlPct = r3(pnl(t, last.c));
   }
   for (const a of Object.values(snap.assets)) {
     if (a.call === 'FLAT' || !fin(a.lastClose) || !fin(a.stopPct)) continue;
     if (out.some(t => t.status === 'open' && t.asset === a.asset)) continue;
     out.push({ id: `${today}-${a.asset}`, asset: a.asset, sym: a.sym, cls: a.cls, side: a.call, confidence: a.confidence, score: a.score, size: a.size,
-      entryDate: today, entry: a.lastClose, sigmaPct: a.sigmaDailyPct, stopPct: a.stopPct, hold: a.hold, days: 0, status: 'open', why: a.why,
-      watch: !!a.watchOnly, riskPct: a.riskPct ?? null, group: a.group ?? null, events: (a.eventRisk ?? []).length });
+      entryDate: today, entry: a.lastClose, sigmaPct: a.sigmaDailyPct, stopPct: a.stopPct, stopBasis: a.stop?.basis ?? 'sigma', hold: a.hold, days: 0, status: 'open', why: a.why,
+      watch: !!a.watchOnly, riskPct: a.riskPct ?? null, group: a.group ?? null, events: (a.eventRisk ?? []).length,
+      thesis: a.thesis ? { ...a.thesis, state: a.thesis.kind === 'validated' ? 'intact' : 'none', goneReads: 0, reads: [] } : null, features: features(a) });
   }
   return out;
 }
@@ -419,17 +542,31 @@ export function updateBook(trades = [], snap, bars = {}) {
 export function bookStats(trades = []) {
   const closed = trades.filter(t => t.status === 'closed' && fin(t.pnlSigma)), g = {};
   for (const t of closed) for (const k of t.watch ? ['watch', `watch ${t.cls}`] : ['all', t.cls, t.confidence]) { (g[k] ??= []).push(t.pnlSigma); }
-  return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { n: v.length, meanSigma: r2(v.reduce((s, x) => s + x, 0) / v.length), hit: r2(v.filter(x => x > 0).length / v.length) }]));
+  const mean = v => r2(v.reduce((s, x) => s + x, 0) / v.length);
+  const out = Object.fromEntries(Object.entries(g).map(([k, v]) => [k, { n: v.length, meanSigma: mean(v), hit: r2(v.filter(x => x > 0).length / v.length) }]));
+  // the thesis exit beside the tested hold, on the same closed trades (shadow mode: a trade whose thesis held to the end exits on the hold or stop in both)
+  const th = closed.filter(t => !t.watch && t.thesis?.kind === 'validated' && t.exitWhy !== 'thesis');
+  if (th.length) { const tv = th.map(t => (fin(t.thesis.exit?.pnlSigma) ? t.thesis.exit.pnlSigma : t.pnlSigma)), hv = th.map(t => t.pnlSigma);
+    out.thesisExit = { n: th.length, meanSigma: mean(tv), hit: r2(tv.filter(x => x > 0).length / tv.length), holdMeanSigma: mean(hv),
+      diffSigma: r2(mean(tv) - mean(hv)), fired: th.filter(t => t.thesis.exit).length, mode: RULES.thesisExit,
+      note: 'thesis exit vs the tested hold on the same validated trades, sigma a trade, before costs' }; }
+  return out;
 }
 
-/** Intraday review (06:00, 08:00, 14:30, 21:00 London): for each open trade, the move since entry in sigma, and the shadow exit flag. Information only. */
+/** Intraday review (06:00, 08:00, 14:30, 21:00 London): for each open trade, the move since entry in sigma, the thesis state (re-read on the midnight
+ * snapshot: daily inputs only change then) and the shadow exit flags. Information only. */
 export function review(trades = [], live = {}, snap = null) {
   return trades.filter(t => t.status === 'open').map(t => {
     const px = live[t.sym], pct = fin(px) ? (t.side === 'LONG' ? 1 : -1) * (px / t.entry - 1) * 100 : null, sig = fin(pct) && t.sigmaPct ? pct / t.sigmaPct : null;
     const now = snap?.assets?.[t.asset];
     const biasNow = now ? (now.call === t.side ? 'still with the trade' : now.call === 'FLAT' ? 'faded to flat' : 'reversed') : 'unknown';
     const shock = fin(sig) && sig <= -RULES.shockK;
-    return { asset: t.asset, side: t.side, entryDate: t.entryDate, days: t.days, movePct: r3(pct), moveSigma: r2(sig), biasNow,
+    const th = t.thesis?.kind === 'validated' ? (t.thesis.exit ? { state: t.thesis.exit.state, gone: true } : thesisCheck(t.thesis, now?.inputs)) : null;
+    const thesis = t.thesis ? { kind: t.thesis.kind, inputs: t.thesis.inputs.map(i => i.key), zEntry: t.thesis.inputs.map(i => i.zEntry ?? i.z ?? null),
+      zNow: th?.reads?.map(r => r.z) ?? null, state: th?.state ?? 'none', snapDate: snap?.today ?? null,
+      exitTaken: t.thesis.exit ? `${RULES.thesisExit === 'live' ? 'closed' : 'shadow exit'} ${t.thesis.exit.date} (${t.thesis.exit.state})` : null,
+      markedForExit: !!(th?.gone && !t.thesis.exit) } : null;
+    return { asset: t.asset, side: t.side, entryDate: t.entryDate, days: t.days, movePct: r3(pct), moveSigma: r2(sig), biasNow, thesis,
       shadowExit: shock || biasNow === 'reversed', state: shock ? 'shock against (shadow exit)' : biasNow === 'reversed' ? 'bias reversed (shadow exit)' : fin(sig) && sig > 0 ? 'confirmed' : 'weakening' };
   });
 }
