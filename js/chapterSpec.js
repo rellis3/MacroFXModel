@@ -118,7 +118,7 @@ export const CHAPTERS = [
     ],
     receipts: ['dxy'],
     evidence: ['yield-spread-sleeve', 'multi-spread-sleeve', 'yields-to-fx-direction', 'spread-leads-fx-hours', 'reversal-hour'],
-    note: 'The one validated directional sleeve on this desk trades the SPREAD\'s mean-reversion, not the level of rates.',
+    note: 'The spread sleeves trade the SPREAD\'s mean-reversion, not the level of rates. Both are banked CONTEXT, not validated: the registry deflation found a GS2 lookahead in the single-spread version.',
   },
   {
     key: 'J', name: 'Commodities', built: true,
