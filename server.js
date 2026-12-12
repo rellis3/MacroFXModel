@@ -39455,19 +39455,25 @@ async function _refreshCalFeed() {
 // CPI and Japan's large-scale retail included. A row no ForexFactory release matches is left out. Index: the surprise store's live ForexFactory
 // rows (2025-04 on). Cached 6 h.
 let _calAhead = { at: 0, rows: null };
+// Validation 2026-12-11: the list stopped at Dec 17 while the window reached Dec 20; a day whose Nasdaq list failed or came back empty was cached
+// for 6 h unseen. Each day's count is kept (`days`), and a list with a failed or empty weekday is asked again after 1 h. Rate decisions come
+// from the banks' own calendars where Nasdaq has no row for them (js/calendarAhead.js cbDecisions: the BoJ on Dec 18 was missing).
 async function _calAheadRows() {
-  if (_calAhead.rows && Date.now() - _calAhead.at < 6 * 3600e3) return _calAhead;
-  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [];
+  if (_calAhead.rows && Date.now() - _calAhead.at < (_calAhead.gaps ? 3600e3 : 6 * 3600e3)) return _calAhead;
+  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [], days = [];
   for (let k = 0; k <= 9; k++) {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
-      nas.push(..._calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }));
-    } catch (e) { if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
+      const got = _calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() });
+      nas.push(...got); days.push({ date: d, n: got.length });
+    } catch (e) { days.push({ date: d, n: 0, error: e.status ? `HTTP ${e.status}` : e.message }); if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   let index = {}; try { index = _cah.impactIndex(await _readSurpriseStore(), { since: Date.parse('2025-04-05T00:00:00Z') }); } catch (e) { console.warn('[calendar-ahead] store:', e.message); }
-  const rows = _cah.forwardEvents(nas, index, { now: Date.now() });
-  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows };   // never replace a good list with an empty one from a failed fetch
+  const now = Date.now(), rows = _cah.forwardEvents(nas, index, { now, decisions: _cah.cbDecisions({ from: now, to: now + 10 * 864e5 }) });
+  // ?date=D lists the day before in New York, so a Sunday file (D = Monday) is near empty by nature: only weekday files count as gaps
+  const gaps = days.filter(x => (x.error || !x.n) && ![0, 1].includes(new Date(x.date + 'T12:00:00Z').getUTCDay())).map(x => x.date);
+  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows, days, gaps: gaps.length ? gaps : null };   // never replace a good list with an empty one from a failed fetch
   return _calAhead;
 }
 /** One copy of each release when /api/events (which now carries the forward rows) is merged with /api/calendar-ahead. */
@@ -39476,7 +39482,7 @@ app.get('/api/calendar-ahead', async (_req, res) => {
   try {
     const a = await _calAheadRows();
     res.set('Cache-Control', 'public, max-age=1800');
-    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out' });
+    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, days: a.days ?? null, missingDays: a.gaps ?? null, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out. A name Nasdaq gives two periods (m/m and y/y) is named by its previous; rate decisions missing from Nasdaq come from the banks\' calendars (source cb-calendar; BoJ time tentative)' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
