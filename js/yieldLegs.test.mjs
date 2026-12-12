@@ -1,6 +1,6 @@
 // node js/yieldLegs.test.mjs
 import assert from 'assert/strict';
-import { zonedEpoch, anchors, estimateDuration, impliedYieldBars, buildYieldLeg, yieldMeta, YIELD_LEGS, aggregate } from './yieldLegs.js';
+import { zonedEpoch, anchors, estimateDuration, impliedYieldBars, buildYieldLeg, yieldMeta, YIELD_LEGS, aggregate, legStaleness } from './yieldLegs.js';
 
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ok ', name); };
 
@@ -64,5 +64,12 @@ ok('meta rows carry kind "yield" for every leg', () => {
 ok('aggregate to 1h keeps open/close and the extremes', () => {
   const a = aggregate([{ t: 0, o: 1, h: 2, l: 0.5, c: 1.5 }, { t: 900, o: 1.5, h: 3, l: 1, c: 2 }], 3600);
   assert.deepEqual(a, [{ t: 0, o: 1, h: 3, l: 0.5, c: 2 }]);
+});
+ok('legStaleness: a bond CFD a week behind the FX bar is stale; a Friday leg on Monday morning is not', () => {
+  const av = [{ instrument: 'EUR_USD', last: '2026-12-11T06:40:00Z' }, { instrument: 'USB02Y_USD', last: '2026-12-04T21:00:00Z' }, { instrument: 'DE10YB_EUR', last: '2026-12-11T06:35:00Z' }];
+  const r = legStaleness(av, 'EUR_USD');
+  assert.equal(r.asOf, '2026-12-04T21:00:00.000Z'); assert.deepEqual(r.stale.map(x => x.instrument), ['USB02Y_USD']); assert.equal(r.stale[0].tradingDaysBehind, 5);
+  const mon = legStaleness([{ instrument: 'EUR_USD', last: '2026-12-07T07:00:00Z' }, { instrument: 'USB02Y_USD', last: '2026-12-04T21:00:00Z' }], 'EUR_USD');
+  assert.equal(mon.stale.length, 0);
 });
 console.log(`yieldLegs: ${n} tests passed`);

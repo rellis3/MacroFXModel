@@ -1,4 +1,4 @@
-// js/core/curve.js: CORE BRAIN, layer 1. Dataset: YIELD-CURVE SHAPE (per currency: the short and long government rates, the 2s10s slope, its z
+// js/core/curve.js: CORE BRAIN, layer 1. Dataset: YIELD-CURVE SHAPE (per currency: the short and long rates, the 10y-minus-short-leg slope (a 2s10s only for USD: the short leg is Bank Rate, call money or 3-month interbank elsewhere), its z
 // against the currency's own history, the score, inverted or not).
 //
 // WHY THIS FILE EXISTS (2026-12-04, plans/core_duplicate_reads.md batch E: new layer-1 datasets so the routes above have a slot to read from).

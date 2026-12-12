@@ -1,7 +1,7 @@
 // Tests for js/marketBoards.js.   node js/marketBoards.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { yieldBoard, changeCorr, creditBoard, liquidityBoard, xccyBasis, basisBoard, termPremium, worldStress, pctile } from './marketBoards.js';
+import { yieldBoard, changeCorr, creditBoard, liquidityBoard, xccyBasis, basisBoard, termPremium, worldStress, pctile, overnightToPolicy } from './marketBoards.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const days = (k, f, start = Date.parse('2026-01-01')) => Array.from({ length: k }, (_, i) => ({ date: new Date(start + i * 864e5).toISOString().slice(0, 10), value: f(i) }));
 t('cross-currency basis matches the study\'s own rows (scripts/xccy-basis/build.py)', () => {
@@ -75,5 +75,18 @@ t('yield board: the curve direction and the gap move are computed and worded (20
   const st = yieldBoard({ USD: { y2: days(30, () => 4), y10: days(30, i => 4 + i * 0.01) } }).rows.find(x => x.ccy === 'USD');
   assert.match(st.curve20d, /steepened 20bp/);
   assert.equal(yieldBoard({ USD: { y2: days(10, () => 4), y10: days(10, () => 4.5) } }).rows.find(x => x.ccy === 'USD').chgSlope20d, undefined);
+});
+t('yield board: "20d" is 28 calendar days before the last print (the rates board\'s definition), not 20 prints', () => {
+  const pts = [['2026-11-09', 4.56], ['2026-11-10', 4.73], ['2026-11-11', 4.75], ...Array.from({ length: 21 }, (_, i) => [new Date(Date.parse('2026-11-12') + i * 864e5).toISOString().slice(0, 10), 4.8]), ['2026-12-09', 4.78]];
+  const y2 = pts.map(([date, value]) => ({ date, value }));
+  const b = yieldBoard({ USD: { y2, y10: y2 } });
+  assert.equal(b.rows.find(r => r.ccy === 'USD').chg2y20d, 3);   // 12-09 4.78 vs 11-11 4.75 (28 days before); 20 prints back (11-13, 4.80) would say -2
+});
+t('overnightToPolicy: a hike after the fixing\'s date is added (SOFR 3.91 on 12-09, range top 4.00 -> 4.25 on 12-10)', () => {
+  const sofr = [{ date: '2026-12-08', value: 3.92 }, { date: '2026-12-09', value: 3.91 }], top = [{ date: '2026-12-09', value: 4 }, { date: '2026-12-10', value: 4.25 }];
+  assert.deepEqual(overnightToPolicy(sofr, top), { value: 4.16, date: '2026-12-09', adjBp: 25, policyDate: '2026-12-10' });
+  assert.equal(overnightToPolicy([...sofr, { date: '2026-12-10', value: 4.15 }], top).adjBp, 0, 'a fixing after the move: as published');
+  assert.equal(overnightToPolicy(sofr, [{ date: '2026-12-01', value: 4 }]).value, 3.91);
+  assert.equal(overnightToPolicy([], top), null);
 });
 console.log(`marketBoards: ${n} tests passed`);

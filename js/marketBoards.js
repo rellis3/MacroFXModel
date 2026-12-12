@@ -5,6 +5,7 @@
  *
  * Pure. Tested in js/marketBoards.test.mjs.
  */
+import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -76,7 +77,8 @@ export function yieldBoard(series, fx = {}) {
     const s2 = both ? asOf(s.y2, both) : null, s10 = both ? asOf(s.y10, both) : null;
     return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: both,
       slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
-      chg2y20d: y2 && ago(s.y2, 20) != null ? r1((y2.value - ago(s.y2, 20)) * 100) : null, chg10y20d: y10 && ago(s.y10, 20) != null ? r1((y10.value - ago(s.y10, 20)) * 100) : null,
+      // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
+      chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
       ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
@@ -124,6 +126,19 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
 export const xccyBasis = (F, S, t, ru, rf, fxBasis = 360) => ((S * (1 + (ru / 100) * t / 360) / F - 1) * fxBasis / t * 100 - rf) * 100;
 export const XCCY = { EUR: { root: '6E', fxBasis: 360, rate: '€STR' }, GBP: { root: '6B', fxBasis: 365, rate: 'SONIA' }, JPY: { root: '6J', fxBasis: 360, rate: 'TONA' }, CHF: { root: '6S', fxBasis: 360, rate: 'SARON (policy rate proxy)' } };
 /** The live board from the laptop's pull: { asOf, legs: { EUR: { F, S, t, contract } } } and overnight rates { USD, EUR, GBP, JPY, CHF } (%). */
+/**
+ * An overnight rate (SOFR, ESTR, SONIA) brought up to today's policy setting. The published fixing runs a day or two behind (on the morning
+ * after the 9 Dec 2026 hike the latest SOFR was still the pre-hike 3.91), and the basis holds it flat for ~92 days, so a policy move after the
+ * fixing's date is added to it: value = fixing + (policy now - policy on the fixing's date). on, policy: [{ date, value }] ascending.
+ * Returns { value, date, adjBp } or null.
+ */
+export function overnightToPolicy(on, policy) {
+  const o = last(on); if (!o || !Number.isFinite(o.value)) return null;
+  const p1 = last(policy), p0 = asOf(policy, o.date);
+  if (!p1 || p0 == null || p1.date <= o.date || !Number.isFinite(p1.value) || Math.abs(p1.value - p0) < 1e-9) return { value: o.value, date: o.date, adjBp: 0 };
+  return { value: +(o.value + p1.value - p0).toFixed(4), date: o.date, adjBp: Math.round((p1.value - p0) * 100), policyDate: p1.date };
+}
+
 export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];

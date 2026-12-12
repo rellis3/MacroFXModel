@@ -155,6 +155,10 @@ t('packEntry judges data age: rates-regime, yield-curve, cvol and a central-bank
 
 t('isEmptyPayload: null, {}, [], ok:false and all-empty fields are gaps; real content is not', () => {
   for (const v of [null, {}, [], { ok: false, error: 'no data' }, { ok: true, rows: [], meta: {} }, '']) assert.ok(isEmptyPayload(v), JSON.stringify(v));
+  assert.ok(isEmptyPayload({ available: false, reason: 'thin data' }), 'yield-context with nothing to say is a gap, not ok');
+  const yc = DESK_FEEDS.filter(f => f.path.startsWith('yield-context'));
+  assert.ok(yc.length >= 1 && yc.every(f => /\?symbol=[A-Z]{3}_[A-Z]{3}$/.test(f.path)), 'yield-context always gets a pair (with none it answered "no yield spread for ")');
+  assert.equal(new Set(yc.map(f => f.id)).size, yc.length);
   for (const v of [{ ok: true, value: 0 }, [1], { rows: [1] }, { flag: false }]) assert.ok(!isEmptyPayload(v), JSON.stringify(v));
 });
 
