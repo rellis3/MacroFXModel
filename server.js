@@ -9115,7 +9115,7 @@ _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
     brent && nok ? _gbCommodity({ ccy: 'NOK', basket: 'Brent crude', commodity: brent, fx: nok, fxInverted: true }) : null,
   ].filter(Boolean);
   return { ok: rows.some(r => r.ok), fetchedAt: new Date().toISOString(), errors, rows, missing: 'NZD: no free dairy price series (Global Dairy Trade is not keyless)',
-    label: 'each commodity currency against the basket it exports, monthly: a currency far behind its basket is cheap against its exports, far ahead is rich. corr = how closely the two moved month to month over three years.' };
+    label: 'each commodity currency against the basket it exports, finished months only: a currency far behind its basket reads cheap against its exports, far ahead rich, only where the two have tracked each other (corr 0.4 or more); corr = how closely they moved month to month over three years. Description, untested as a signal (no Evidence Book entry).' };
 });
 _mbRoute('/api/carry-vol', 'carryvol', 4, async () => {
   const pr = await _policyRatesNow(), rates = Object.fromEntries(Object.entries(pr?.rates ?? {}).map(([k, v]) => [k, Number(v?.rate)]).filter(([, v]) => Number.isFinite(v))), closes = {}, errors = {};

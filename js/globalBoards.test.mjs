@@ -38,6 +38,12 @@ t('a commodity currency against its basket: inversion, gap and read', () => {
   const r = commodityFx({ ccy: 'CAD', basket: 'BCPI', commodity, fx, fxInverted: true });
   assert.ok(r.ok && r.commodity12m > 8 && r.ccy12m === 0 && /lagged/.test(r.read));
   assert.equal(commodityFx({ ccy: 'X', commodity: [], fx: [] }).ok, false);
+  // a currency that has not tracked its basket (corr below 0.4) is never called cheap or rich; the month in progress is dropped
+  const wob = months.map((d, i) => ({ date: d, value: 1.35 * (1 + (i % 2 ? 0.02 : -0.02)) }));
+  const nt = commodityFx({ ccy: 'CAD', basket: 'BCPI', commodity, fx: wob, fxInverted: true, now: Date.parse('2026-12-12') });
+  assert.ok(nt.corr36m < 0.4 && nt.tracks === false && /not tracked/.test(nt.read) && !/: (cheap|rich) against/.test(nt.read), nt.read);
+  const part = commodityFx({ ccy: 'CAD', basket: 'BCPI', commodity, fx, fxInverted: true, now: Date.parse('2026-06-15') });
+  assert.equal(part.asOf, '2026-05', 'June 2026 is in progress on 15 June');
   assert.deepEqual(monthly([{ date: '2026-01-05', close: 1 }, { date: '2026-01-30', close: 2 }, { date: '2026-02-02', close: 3 }]), [{ date: '2026-01', value: 2 }, { date: '2026-02', value: 3 }]);
 });
 t('carry against volatility: sign, ratio, ranking', () => {
@@ -46,6 +52,8 @@ t('carry against volatility: sign, ratio, ranking', () => {
   const b = carryVol({ AUD: 4.6, JPY: 1.23, CHF: 0, EUR: 2.5 }, { AUDJPY: calm, EURCHF: up, AUDCHF: calm });
   const aj = b.rows.find(r => r.pair === 'AUDJPY'); assert.equal(aj.carry, 3.37); assert.equal(aj.side, 'long');
   assert.equal(b.rows[0].pair, 'AUDCHF'); assert.ok(!b.rows.find(r => r.pair === 'EURJPY'), 'no closes, no row');
+  assert.ok(b.missing.includes('USD') && b.missing.includes('NZD') && !b.missing.includes('AUD'), 'currencies without a rate are listed');
+  assert.doesNotMatch(b.label, /pays well/); assert.match(b.label, /underpowered/);
 });
 t('session heat: London hours, shares sum to 100', () => {
   const bars = []; for (let d = 0; d < 3; d++) for (let h = 0; h < 24; h++) { const t = Date.UTC(2026, 0, 5 + d, h); bars.push({ time: new Date(t).toISOString(), open: 1, high: 1 + (h === 13 ? 0.01 : 0.001), low: 1 }); }

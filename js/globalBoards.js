@@ -101,16 +101,24 @@ const chg = (s, n) => (s.length > n && s.at(-1 - n).value ? (s.at(-1).value / s.
  * A commodity currency against its exports. commodity and fx are monthly [{date:'YYYY-MM', value}]; fxInverted when
  * the pair quotes the dollar first (USD/CAD up = CAD weaker), so the currency's own strength is the inverse.
  */
-export function commodityFx({ ccy, basket, commodity, fx, fxInverted = false }) {
+// Below this 36-month correlation the currency has not tracked its basket, so a gap is not read as cheap or rich (validation 2026-12-12: CAD was
+// called "cheap against its exports" with corr36m -0.25). Untested as a signal: no Evidence Book entry for commodity-basket valuation.
+export const TRACK_CORR = 0.4;
+export function commodityFx({ ccy, basket, commodity, fx, fxInverted = false, now = Date.now() }) {
   const cur = (fx ?? []).map(x => ({ date: x.date, value: fxInverted ? 1 / x.value : x.value }));
-  const by = new Map(cur.map(x => [x.date, x.value])), both = (commodity ?? []).filter(x => by.has(x.date));
+  // the month in progress is not a month yet (a daily series makes one from its latest close): only finished months are compared
+  const thisMonth = new Date(now).toISOString().slice(0, 7);
+  const by = new Map(cur.map(x => [x.date, x.value])), both = (commodity ?? []).filter(x => by.has(x.date) && String(x.date).slice(0, 7) < thisMonth);
   if (both.length < 14) return { ccy, basket, ok: false, error: `only ${both.length} overlapping months` };
   const c = both.map(x => ({ date: x.date, value: x.value })), f = both.map(x => ({ date: x.date, value: by.get(x.date) }));
   const dc = c.slice(1).map((x, i) => Math.log(x.value / c[i].value)), df = f.slice(1).map((x, i) => Math.log(x.value / f[i].value)), k = Math.min(36, dc.length);
   const a = dc.slice(-k), b = df.slice(-k), ma = mean(a), mb = mean(b), corr = a.reduce((s, x, i) => s + (x - ma) * (b[i] - mb), 0) / Math.sqrt(a.reduce((s, x) => s + (x - ma) ** 2, 0) * b.reduce((s, x) => s + (x - mb) ** 2, 0) || 1);
   const c12 = chg(c, 12), f12 = chg(f, 12), gap = c12 != null && f12 != null ? c12 - f12 : null;
   return { ccy, basket, ok: true, asOf: c.at(-1).date, commodity3m: r2(chg(c, 3)), commodity12m: r2(c12), ccy3m: r2(chg(f, 3)), ccy12m: r2(f12), gap12m: r2(gap), corr36m: r2(corr),
-    read: gap == null ? '' : gap >= 8 ? `${ccy} has lagged its commodity basket by ${gap.toFixed(1)}pp over a year: cheap against its exports` : gap <= -8 ? `${ccy} has run ${(-gap).toFixed(1)}pp ahead of its commodity basket over a year: rich against its exports` : `${ccy} is moving roughly with its commodity basket`,
+    tracks: corr >= TRACK_CORR,
+    read: gap == null ? '' : Math.abs(gap) < 8 ? `${ccy} is moving roughly with its commodity basket`
+      : corr < TRACK_CORR ? `${ccy} has ${gap > 0 ? 'lagged' : 'run ahead of'} its commodity basket by ${Math.abs(gap).toFixed(1)}pp over a year, but it has not tracked the basket (3-year corr ${corr.toFixed(2)}), so the gap is not read as cheap or rich`
+      : gap > 0 ? `${ccy} has lagged its commodity basket by ${gap.toFixed(1)}pp over a year: cheap against its exports (description, untested as a signal)` : `${ccy} has run ${(-gap).toFixed(1)}pp ahead of its commodity basket over a year: rich against its exports (description, untested as a signal)`,
     spark: { commodity: c.slice(-36).map(x => x.value), ccy: f.slice(-36).map(x => x.value) } };
 }
 
@@ -132,7 +140,10 @@ export function carryVol(rates, closes, { n = 20 } = {}) {
     const carry = rb - rq, ratio = carry / vol;
     rows.push({ pair: p.id, base: p.base, quote: p.quote, carry: r2(carry), vol: r2(vol), ratio: r2(ratio), side: carry >= 0 ? 'long' : 'short', earn: r2(Math.abs(carry)), payRatio: r2(Math.abs(ratio)) });
   }
-  return { rows: rows.sort((a, b) => b.payRatio - a.payRatio), label: `carry = the policy-rate gap a year (long the higher-yielding side), vol = ${n}-day realised, annualised; the ratio is the carry earned per unit of risk. Above ~0.5 a carry trade pays well for its risk; carry trades unwind together in risk-off.` };
+  // currencies with no policy rate drop every pair they are in: say which, so "all 28 pairs" is never silently 21
+  const missing = [...new Set(PAIRS.flatMap(p => [p.base, p.quote]))].filter(c => !Number.isFinite(rates?.[c]));
+  return { rows: rows.sort((a, b) => b.payRatio - a.payRatio), missing,
+    label: `carry = the policy-rate gap a year (long the higher-yielding side), vol = ${n}-day realised, annualised; the ratio is the carry earned per unit of 20-day risk. Description only: no ratio level is tested as a signal (fx-factor-carry: underpowered).` };
 }
 
 const londonHour = ms => Number(new Date(ms).toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/London' })) % 24;
