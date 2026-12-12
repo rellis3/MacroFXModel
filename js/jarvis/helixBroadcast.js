@@ -91,7 +91,7 @@ export async function mount(app, deps) {
       const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && ownerToken(req.get('X-Auth-Token'))));
       // THE HELIX LETTER (owner 2026-12-11: "a link sent to Telegram ... helix videos and podcasts sent to"): the morning and evening notes carry the written edition's link on
       // the friends' site (the edition is written at air time, before the upload, so it is there when this note goes)
-      const letter = v.item.part === 'morning' || v.item.part === 'evening' ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;
+      const letter = ['morning', 'evening', 'weekly'].includes(v.item.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;      // the weekly too (2026-12-12): the friends' magazine, not the owner-only digest
       const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '') + (letter ? `\nThe Helix Letter (read it): ${letter}` : '')) : false;
       if (fresh || again) {
         if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);
@@ -202,6 +202,9 @@ export async function mount(app, deps) {
     const have = await deps.r2.getJSON(WEDIT(mon)).catch(() => null);
     if (rec.ok || !have?.ok) await deps.r2.putJSON(WEDIT(mon), rec).catch(() => {});      // a failed run never replaces a good one
     digests.delete(mon);
+    // the weekly issue of the Letter (the friends' magazine) carries these words: built or rebuilt now (js/jarvis/helixLetter.js deps.letterWeekly)
+    const good = rec.ok ? rec : have?.ok ? have : null;
+    try { const L = await deps.letterWeekly?.({ week, ed: good?.fields ?? null, cookie }); if (L && !L.ok) console.warn(`[helix-weekly] letter issue not built: ${L.error}`); } catch (err) { console.warn('[helix-weekly] letter issue:', err.message); }
     console.log(`[helix-weekly] editor ${mon}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
     return rec;
   }
@@ -212,8 +215,11 @@ export async function mount(app, deps) {
       const now = Date.now(), day = londonDay(deps, now), dow = new Date(`${day}T12:00:00Z`).getUTCDay(), hr = +LONDON_HOUR.format(now);
       if (!(dow === 6 && hr >= 6) && dow !== 0) return;
       const week = weekDates(day); if (!week.length) return;
-      const have = await deps.r2.getJSON(WEDIT(week[0])).catch(() => null); if (have?.ok && (have.v ?? 0) >= WEEKLY_VERSION) return;
-      if (have && !have.ok && Date.now() - Date.parse(have.at ?? 0) < 3 * 3600e3) return;      // a failure waits three hours before the next try
+      const have = await deps.r2.getJSON(WEDIT(week[0])).catch(() => null), sat = isoOf(Date.parse(`${week[4]}T12:00:00Z`) + 864e5);
+      if (have && (have.ok ? (have.v ?? 0) >= WEEKLY_VERSION : Date.now() - Date.parse(have.at ?? 0) < 3 * 3600e3)) {      // written (or a failure waiting its three hours)
+        if (deps.letterHas && !(await deps.letterHas(`${sat}-weekly`))) await deps.letterWeekly?.({ week, ed: have.ok ? have.fields : null });      // the issue exists even if the words failed
+        return;
+      }
       await runWeeklyEditor(week);
     } catch (e) { console.warn('[helix-weekly] tick:', e.message); }
   };
@@ -221,16 +227,16 @@ export async function mount(app, deps) {
   app.post('/api/helix/weekly-digest/editor', deps.ownerOnly, async (req, res) => {      // owner: write the week again
     res.set('Cache-Control', 'no-store');
     const q = String(req.query.week ?? ''), week = weekDates(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps)); if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
-    res.json(await runWeeklyEditor(week, req.headers.cookie ?? ''));
+    res.json(await runWeeklyEditor(week, req.headers?.cookie ?? ''));
   });
   app.get('/api/helix/weekly-digest', deps.ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const q = String(req.query.week ?? ''), day = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps), week = weekDates(day);
     if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
     try {
-      const d0 = await weekDigest(week), [blk, ed] = await Promise.all([weekOf(week, req.headers.cookie ?? ''), deps.r2?.configured?.() ? deps.r2.getJSON(WEDIT(week[0])).catch(() => null) : null]);
+      const d0 = await weekDigest(week), [blk, ed] = await Promise.all([weekOf(week, req.headers?.cookie ?? ''), deps.r2?.configured?.() ? deps.r2.getJSON(WEDIT(week[0])).catch(() => null) : null]);
       const d = { ...d0, wk: blk?.ok ? blk : null, editor: ed?.ok && String(req.query.editor ?? '') !== 'off' ? ed.fields : null };
-      if (!ed?.ok && weekDone(week) && !wbusy.has(week[0])) runWeeklyEditor(week, req.headers.cookie ?? '').catch(() => {});      // first open of a finished week with no words: write them (the next open shows them)
+      if (!ed?.ok && weekDone(week) && !wbusy.has(week[0])) runWeeklyEditor(week, req.headers?.cookie ?? '').catch(() => {});      // first open of a finished week with no words: write them (the next open shows them)
       const fmt = String(req.query.format ?? 'html'), self = `/api/helix/weekly-digest?week=${week[0]}`;
       if (fmt === 'json') return res.json(d);
       if (fmt === 'text') return res.type('text/plain; charset=utf-8').send(digestText(d, `${origin(req)}${self}`));

@@ -317,7 +317,7 @@ app.get('/api/podcast/:file', async (req, res) => {
 // The written edition of each Helix morning and evening programme. letter.html is a byte-for-byte copy of the main app's letter.html (server.test.mjs checks it), served
 // with window.LETTER_API pointed at the two proxies below, which pass the main app's PUBLIC letter routes (js/jarvis/helixLetter.js there) through. Same rules as the podcast.
 const LETTER_PAGE = (readFile('letter.html', 'utf8') || '').replace('<script>', "<script>window.LETTER_API='/api/letter';</script><script>");
-const LETTER_ID = /^\d{4}-\d{2}-\d{2}-(morning|evening)$/;
+const LETTER_ID = /^\d{4}-\d{2}-\d{2}-(morning|evening|weekly)$/;
 const letterUp = p => fetch(`${MAIN_APP_URL}/api/helix/letter/public/${p}`, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
 app.get(['/letter', '/letter/'], (_req, res) => {
   if (!LETTER_PAGE) return res.status(500).type('text/plain').send('letter.html not bundled with this deploy');

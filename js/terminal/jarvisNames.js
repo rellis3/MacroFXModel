@@ -55,3 +55,7 @@ export function plainMarket(key) {
 }
 /** Sentence starts after a plain spoken name ("... percent. the euro against ..."): capitalised, for the captions. */
 export const capStarts = t => (typeof t === 'string' ? t.replace(/(^|[.!?]\s+)the (?=[a-z])/g, '$1The ') : t);
+/** Trader nicknames in a written label or line ("Dollar/Loonie", "Euro / Kiwi", "Dollar Loonie") as plain names, for the published pieces (the programme's own cards keep theirs). */
+const NICK = Object.fromEntries(Object.entries(CCY).map(([c, n]) => [n, c]));
+const NICK_RX = new RegExp(`\\b(${Object.values(CCY).join('|')})( ?/ ?| )(${Object.values(CCY).join('|')})\\b`, 'g');
+export const plainNicknames = t => (typeof t === 'string' ? t.replace(NICK_RX, (m, a, sep, b) => { const k = NICK[a] + NICK[b]; return isPair(k) ? (sep.trim() === '/' ? plainMarket(k) : spokenName(k).replace(/^the /, '')) : m; }) : t);
