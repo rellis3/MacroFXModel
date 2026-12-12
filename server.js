@@ -37474,7 +37474,7 @@ async function _stateLiquidityRaw() {
         const r = eng.run(payload);
         if (!r.error) {
           const h = r.history ?? {}, n = (h.dates ?? []).length;
-          g4 = { asOf: r.asOf, weeks: r.weeks, level: r.gli.level, impulse: r.gli.impulse, cycle: r.gli.cycle, phase: r.gli.cyclePhase, perCcy: r.gli.perCcy,
+          g4 = { asOf: r.asOf, weeks: r.weeks, level: r.gli.level, impulse: r.gli.impulse, cycle: r.gli.cycle, phase: r.gli.cyclePhase, perCcy: r.gli.perCcy, perCcyImplied: r.gli.perCcyImplied ?? [],
             regime: r.regime?.state ?? null, history: (h.dates ?? []).slice(Math.max(0, n - 156)).map((d, i) => ({ date: d, value: h.level[Math.max(0, n - 156) + i] })).filter(p => Number.isFinite(p.value)) };
         } else errors.push(`G4 engine: ${r.error}`);
       } else errors.push('G4 engine: ECB/BoJ balance sheets not loaded');

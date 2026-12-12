@@ -67,7 +67,9 @@ const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'CNY', 'XA
 function globalCard(cl) {
   const g = cl.g4, n = cl.net;
   const line = g ? glowLine((g.history ?? []).map(p => p.v), { w: 300, h: 74, zeroLine: true, tone: 'var(--blue)', label: 'Global central-bank liquidity, three years' }) : '';
-  const per = g?.perCcy ? CCYS.filter(c => fin(g.perCcy[c])).map(c => zBar(c, g.perCcy[c], { max: 2, hot: 'up', cool: 'dn', title: `${c}'s central-bank liquidity, standardised` })).join('') : '';
+  const implied = new Set(g?.perCcyImplied ?? []), bar = c => zBar(implied.has(c) ? `${c}*` : c, g.perCcy[c], { max: 2, hot: 'up', cool: 'dn', title: implied.has(c) ? `${c}: illustrative, global impulse × an assumed beta (untested), not ${c} data` : `${c}'s central-bank liquidity impulse, standardised` });
+  const shown = g?.perCcy ? CCYS.filter(c => fin(g.perCcy[c])) : [], meas = shown.filter(c => !implied.has(c)), imp = shown.filter(c => implied.has(c));
+  const per = meas.map(bar).join('') + (imp.length ? `<div class="bv-cap">* Illustrative: global × assumed beta (untested)</div>${imp.map(bar).join('')}` : '');
   return `<div class="card"><div class="ch"><span class="lbl">Global liquidity</span><span class="r">${g?.phase ? `<span class="chip ${/fall/i.test(g.phase) ? 'dn' : /ris/i.test(g.phase) ? 'up' : ''}">${esc2(String(g.phase).toLowerCase())}</span>` : ''} <span class="muted">${esc2(g?.asOf ?? '')}</span></span></div>
 ${g ? `<div class="bv-stats"><div><span class="lbl">Level</span><div class="mono bv-kv">${sg(g.level)}</div></div><div><span class="lbl">Impulse</span><div class="mono bv-kv">${sg(g.impulse)}</div></div><div><span class="lbl">Cycle</span><div class="mono bv-kv">${sg(g.cycle)}</div></div><div><span class="lbl">Net liquidity pct</span><div class="mono bv-kv">${n?.pct != null ? `${ordinal(n.pct)}` : '–'}</div></div></div>${line}
 <div class="bv-cap">By central bank (standardised)</div>${per}` : '<p class="muted">Global liquidity is not loaded yet.</p>'}

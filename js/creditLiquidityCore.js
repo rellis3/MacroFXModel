@@ -52,7 +52,7 @@ export function buildCreditLiquidity({ components, csi, state, gate = null, puls
       pct5y: credP.p5.pct, pct20y: credP.p20.pct, spark: every(credit.slice(-260), 4).map(p => Math.round(p.value * 100)),
       quality: quality.length ? { bp: bpOf(quality), pct5y: qualP.p5.pct, pct20y: qualP.p20.pct, chg20d: changeBp(quality, 28) != null ? Math.round(changeBp(quality, 28)) : null } : null,
     } : null,
-    g4: g4 ? { asOf: String(g4.asOf) > new Date(now).toISOString().slice(0, 10) ? new Date(now).toISOString().slice(0, 10) : g4.asOf, level: r2(g4.level), impulse: r2(g4.impulse), cycle: r2(g4.cycle), phase: g4.phase ?? null, regime: g4.regime ?? null, perCcy: g4.perCcy ?? null,
+    g4: g4 ? { asOf: String(g4.asOf) > new Date(now).toISOString().slice(0, 10) ? new Date(now).toISOString().slice(0, 10) : g4.asOf, level: r2(g4.level), impulse: r2(g4.impulse), cycle: r2(g4.cycle), phase: g4.phase ?? null, regime: g4.regime ?? null, perCcy: g4.perCcy ?? null, perCcyImplied: g4.perCcyImplied ?? [],
       history: every((g4.history ?? []).slice(-156), 2).map(p => ({ d: p.date, v: r2(p.value) })) } : null,
     net: net ? { last: net.last, asOf: net.asOf, chg4w: net.chg4w, chg13w: net.chg13w, chg52w: net.chg52w, pct: net.pctAll, impulse: net.impulse ?? null, tga: net.today?.tga ?? null, rrp: net.today?.rrp ?? null } : null,
     gateZ: inst ? { asOf: inst.asOf, netliq: r2(inst.netliqZ), curve: r2(inst.curveZ), credit: r2(inst.creditZ) } : null,
