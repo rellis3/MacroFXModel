@@ -14606,7 +14606,7 @@ setInterval(() => { jget('/api/vol-forecast').then(f => { if (f?.instruments) { 
 
      WHAT IT DELIBERATELY DOES NOT DO: invent causation. "Yields are high SO the
      dollar is firm" is a claim this desk has tested and not found
-     (yields-to-fx-direction, null; forward coupling is same-bar only). So the
+     (yields-to-fx-direction, null as run but reopened by a code audit, not settled; forward coupling is same-bar only). So the
      picture states what IS, in priority order, and lets the reader join it up.
      Facts, not a story with arrows in it.
 

@@ -2,7 +2,7 @@
 // headlines on today's book") kept under a name for the whole desk; one click applies it, and the owner can turn its words into a keyword alert
 // (js/deskAlertRulesCore.js kind news_keyword). Nothing here reads or ranks headlines: the filter is js/terminal/newsView.js filterNews.
 // Direction note: the arrows on a headline are the news analyst's reading of the first move it implies. The Evidence Book holds no validated headline-direction
-// rule (news-asymmetry, bad-versus-good surprise size, is NULL), so a saved search finds headlines and never says which way to trade them.
+// rule (post-release-momentum-pooled is NULL; news-asymmetry, bad-versus-good surprise size, was banked NULL but is reopened by a code audit, not settled), so a saved search finds headlines and never says which way to trade them.
 import { NEWS_KEYS } from './newsView.js';
 
 export const MAX_SEARCHES = 12;

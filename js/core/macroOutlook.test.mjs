@@ -11,6 +11,10 @@ let h = O.horizonsOf(fx());
 assert.equal(h.h5.view, 'LONG'); assert.equal(h.h5.prob, 0.531); assert.equal(h.h5.evidence, 'V'); assert.equal(h.h5.hold, 3);
 assert.equal(h.h20.view, 'LEAN LONG'); assert.equal(h.h20.prob, 0.5);
 assert.equal(h.h1.view, 'NO DATA'); assert.match(h.h1.basis, /inside the LONG call/);
+assert.doesNotMatch(h.h5.basis, /reopened/, 'a standing study carries no audit note');
+// a rule whose study the code audit reopened (commodity-rules-heldout, 2026-12-12) says so in its basis
+{ const m = O.horizonsOf({ asset: 'XAUUSD', label: 'Gold', cls: 'METAL', call: 'LONG', confidence: 'HIGH', why: 'x', lastDate: '2026-12-04', inputs: [{ key: 'dxy20', label: 'dollar 20-day', evidence: 'V', z: 1.2, firing: true }] });
+  assert.equal(m.h20.evidence, 'V'); assert.match(m.h20.basis, /commodity-rules-heldout was reopened by a code audit 2026-12-12, not settled/); }
 const day = { view: 'SHORT', prob: 0.5026, score: -1.2, strength: 'strong', weights: 'own', replay: { hit: 0.5026, calls: 11871, netSigma: -0.027 } };
 h = O.horizonsOf(fx(), day);
 assert.equal(h.h1.view, 'SHORT'); assert.equal(h.h1.prob, 0.5026); assert.equal(h.h1.evidence, 'R'); assert.equal(h.h1.confidence, 'STRONG'); assert.equal(h.h1.hold, 1);

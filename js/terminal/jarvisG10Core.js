@@ -1,6 +1,6 @@
 // js/terminal/jarvisG10Core.js: the pure half of Helix's G10 RATES + FUNDING view (jarvisViewG10.js). Formats /api/g10-rates and /api/funding-board (built by js/helixData.js) into
 // table cells and plain-words lines. DESCRIPTION ONLY: the 2y gap to the US is context (nonus-yield-gap-label), never a direction call (nonus-yield-gap-direction: null); funding readings
-// are not stress signals (funding-stress: null). No word here says long, short, buy, sell, or what happens next.
+// are not tested stress signals (funding-stress: banked null, reopened by a code audit, not settled). No word here says long, short, buy, sell, or what happens next.
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 export const pct = (v, d = 2) => (fin(v) ? `${v.toFixed(d)}%` : '—');
 export const bp = (v, d = 0) => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}bp` : '—');

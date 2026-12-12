@@ -61,8 +61,8 @@ export const CELLS = [
   // real yields
   { driver: 'real', target: 'gold', face: 'the textbook enemy',      chain: ['real-gold'], note: 'Gold pays nothing, so a higher real yield is its textbook enemy.' },
   { driver: 'real', target: 'equities', face: '+0.19 to +0.23 ATR after a down-week',  chain: ['real-nq', 'real-spx'], ev: 'nq-down-week', note: 'Long-duration equity discounts hardest. The forward test that survives is the Nasdaq down-WEEK widening the next session; the yield leg itself predicts nothing.' },
-  { driver: 'real', target: 'fx', face: 'same window only',        chain: ['real-dxy'], ev: 'yields-to-fx-direction', note: 'Capital chases real return in theory. Tested here: no forward edge to FX direction.' },
-  { driver: 'real', target: 'direction', face: 'no forward edge', ev: 'yields-to-fx-direction' },
+  { driver: 'real', target: 'fx', face: 'same window only',        chain: ['real-dxy'], ev: 'yields-to-fx-direction', note: 'Capital chases real return in theory. Tested here: no forward edge to FX direction as run, but that test is reopened by a code audit (not settled).' },
+  { driver: 'real', target: 'direction', face: 'no edge shown (test reopened)', ev: 'yields-to-fx-direction' },
   { driver: 'real', target: 'rates', face: 'the split IS the story',     chain: ['us10y-real', 'bei-us10y'], note: 'A nominal yield is a real yield plus expected inflation; which leg moved is the whole story.' },
 
   // the dollar
@@ -71,16 +71,16 @@ export const CELLS = [
   { driver: 'dollar', target: 'equities', face: 'drifts after an FOMC', ev: 'post-fomc-usd-drift', note: 'No standing same-window link on the board; the dollar’s one validated forward behaviour is its own drift after an FOMC.' },
 
   // oil and the crack
-  { driver: 'oil',   target: 'rates', face: 'same window or never',  chain: ['oil-bei'], ev: 'oil-to-breakevens', note: 'Oil reaches inflation pricing in the SAME window or not at all — there is no lag to wait for.' },
+  { driver: 'oil',   target: 'rates', face: 'same window or never',  chain: ['oil-bei'], ev: 'oil-to-breakevens', note: 'Oil reached inflation pricing in the SAME window or not at all as run; that no-lag result is reopened by a code audit (not settled).' },
   { driver: 'oil',   target: 'fx', face: 'Canada exports it',     chain: ['oil-usdcad'], note: 'Canada exports it.' },
   { driver: 'crack', target: 'rates', face: '+15bp of breakevens when they disagree',  chain: ['crack-bei'], ev: 'crack-inflation-channel', note: 'The refining margin carries inflation pricing beyond crude itself.' },
   { driver: 'crack', target: 'range', face: 'no wider month',  ev: 'crack-blowout-range' },
-  { driver: 'crack', target: 'direction', face: '62% [48-75], a coin', ev: 'crack-disagreement-direction' },
+  { driver: 'crack', target: 'direction', face: '62% [48-75], reopened', ev: 'crack-disagreement-direction' },
 
   // fear and credit
   { driver: 'fear',   target: 'range', face: '+0.43 to +0.82 ATR for a week',    ev: 'vix-inversion', note: 'The term structure inverting is the cleanest range signal this desk owns.' },
   { driver: 'fear',   target: 'fx', face: 'fear buys the yen',       chain: ['vix-usdjpy'], note: 'Fear buys the yen, in the same window.' },
-  { driver: 'fear',   target: 'gold', face: 'no bid; lags a month later',     ev: 'fear-gold', note: 'The famous one, and it is not there.' },
+  { driver: 'fear',   target: 'gold', face: 'no bid shown (underpowered)',     ev: 'fear-gold', note: 'The famous one: no fear bid shown, none ruled out (re-run 2026-11-28).' },
   { driver: 'fear',   target: 'equities', face: 'over-insured calms down', ev: 'iv-over-rv-wider', note: 'Over-insurance calms down; it does not fall.' },
   { driver: 'credit', target: 'equities', face: 'lenders vote with fear', chain: ['vix-hy'], note: 'Lenders and equity fear move together. No forward test here yet.' },
 
@@ -90,12 +90,12 @@ export const CELLS = [
 
   // events
   { driver: 'surprise', target: 'range', face: '+0.17 to +0.51 ATR by family',     ev: 'surprise-size', note: 'By family: rate decisions and jobs widen the day, CPI widens the day AFTER.' },
-  { driver: 'surprise', target: 'direction', face: 'priced-in changes nothing', ev: 'priced-in-direction' },
+  { driver: 'surprise', target: 'direction', face: 'priced-in: not settled (reopened)', ev: 'priced-in-direction' },
   { driver: 'surprise', target: 'fx', face: 'a size per pair, per release',        ev: 'event-impact-map', note: 'Each release has a characteristic SIZE per pair — the Event Response Book.' },
   { driver: 'fed',      target: 'range', face: 'a third wider, like any big day',     ev: 'fed-two-moves' },
   { driver: 'fed',      target: 'direction', face: 'one cell, thin', ev: 'fomc-leadup-surprise-table' },
   { driver: 'fed',      target: 'fx', face: 'the dollar drifts up for 5 days',        ev: 'post-fomc-usd-drift', note: 'The one validated dollar drift on the book.' },
-  { driver: 'fed',      target: 'rates', face: 'a shock means CALMER FX',     ev: 'front-end-shock' },
+  { driver: 'fed',      target: 'rates', face: 'calmer FX as run (reopened)',     ev: 'front-end-shock' },
 
   // the non-US legs
   { driver: 'gaps', target: 'fx', face: 'bunds 74%, JGBs 70%, gilts a coin',        ev: 'nonus-yield-gap-label', chain: ['giltgap-gbpusd', 'bundgap-eurusd', 'jgbgap-usdjpy'], note: 'Same window: bunds 74% of 20-day windows, JGBs 70%, gilts a coin flip at 57%.' },
@@ -104,10 +104,10 @@ export const CELLS = [
 
   // the session itself
   { driver: 'asia',    target: 'range', face: 'up to -29pp on the odds',     ev: 'asia-range-london', note: 'Overnight range says how much of the day is LEFT — the largest day-to-day conditioner on the board, and it says nothing about which way.' },
-  { driver: 'tape',    target: 'range', face: 'pace persists an hour',     ev: 'tape-speed-persistence' },
+  { driver: 'tape',    target: 'range', face: 'pace persists an hour (unverified)',     ev: 'tape-speed-persistence' },
   { driver: 'breadth', target: 'range', face: 'every index down = wider week',     ev: 'breadth-all-down' },
-  { driver: 'crowd',   target: 'direction', face: 'crowding is constant', ev: 'squeeze-fuel', note: 'Crowding is nearly constant, so it cannot mark a turn.' },
-  { driver: 'crowd',   target: 'range', face: 'wrong on all three counts',     ev: 'crowded-bond-short-fomc', note: 'The one crowding setup tested against an event: wrong on all three counts.' },
+  { driver: 'crowd',   target: 'direction', face: 'crowding is constant', ev: 'squeeze-fuel', note: 'Crowding is nearly constant, so it cannot mark a turn. (The squeeze-fuel test is reopened by a code audit, not settled.)' },
+  { driver: 'crowd',   target: 'range', face: 'wrong on all three (reopened)',     ev: 'crowded-bond-short-fomc', note: 'The one crowding setup tested against an event: wrong on all three counts as run, but reopened by a code audit (not settled).' },
 ];
 
 /**

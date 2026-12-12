@@ -191,3 +191,8 @@ test('word range for the written issue (about 4,500 words on live data; wide bou
   const m = model(); assert.ok(m.words > 900 && m.words < 8000, `words ${m.words}`);
   if (process.env.NEWSLETTER_RENDER_CHECK) { const { spawnSync } = await import('node:child_process'); const r = spawnSync('python', ['scripts/newsletter_term_v2_pagecheck.py', process.env.NEWSLETTER_RENDER_CHECK], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout + r.stderr); }
 });
+
+test('an evidence chip for an entry the code audit reopened says so (credit-leads-equities), and a standing one does not', () => {
+  assert.match(N.evidenceChip('credit-leads-equities', 'x').verdict, /^NULL \(reopened, not settled\)$/);
+  assert.equal(N.evidenceChip('vix-inversion', 'x').verdict, 'VALIDATED');
+});

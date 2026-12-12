@@ -4,7 +4,7 @@
 //   similar releases what this release has done to each market in the past (js/eventImpactMap.js, the Event Response Book): the SIZE of the 30-minute move, n prints, and the next-day direction shown as the coin flip it is
 //   nowcast gap      the Cleveland Fed CPI nowcast or GDPNow against the calendar's consensus estimate for the matching US row
 //
-// Evidence kept: event-impact-map banked VALIDATED for size but UNVERIFIED by the 2026-10-31 code audit (a description, not a test), so shown as past sizes; direction (up %) is shown only to say it is a coin flip; nowcast-gap-cpi NULL and nowcast-gap-gdp CONTEXT, so a gap is shown as
+// Evidence kept: event-impact-map banked VALIDATED for size but UNVERIFIED by the 2026-10-31 code audit (a description, not a test), so shown as past sizes; direction (up %) is shown only to say it is a coin flip; nowcast-gap-cpi NULL (reopened by the code audit, not settled) and nowcast-gap-gdp CONTEXT, so a gap is shown as
 // context with its grade and never as a lean. The owner's private "call" on a release (higher or lower, made before the print) is never shown to the desk login.
 import { eventImpactFor } from '../eventImpactMap.js';
 import { familyOf, surpriseWord, sizeWord, isAnnouncement } from '../releaseScorecard.js';
@@ -21,8 +21,8 @@ export function parseNum(s) {
 
 // ── nowcast gap ──
 export const NOWCAST_EVIDENCE = {
-  cpi: { id: 'nowcast-gap-cpi', grade: 'null', say: 'The CPI nowcast gap test found no usable edge, so this is context only.' },
-  core: { id: 'nowcast-gap-cpi', grade: 'null', say: 'The CPI nowcast gap test found no usable edge, so this is context only.' },
+  cpi: { id: 'nowcast-gap-cpi', grade: 'null', say: 'The CPI nowcast gap test found no usable edge as run, and a code audit reopened it (not settled), so this is context only.' },
+  core: { id: 'nowcast-gap-cpi', grade: 'null', say: 'The CPI nowcast gap test found no usable edge as run, and a code audit reopened it (not settled), so this is context only.' },
   gdp: { id: 'nowcast-gap-gdp', grade: 'context', say: 'The GDP nowcast gap is context: it is not tested as a lean.' },
 };
 /** Which nowcast (if any) matches a US calendar row: { kind:'cpi'|'core'|'gdp', label } or null. */

@@ -12,7 +12,7 @@
  *
  * Description only. What the Evidence Book says about reading these: broken-link-resolution (context: when real yields and
  * the dollar or gold disagree, history does not say which leg gives way), which-gold (context: real yields drive gold in only
- * part of the windows), cog-spread-direction (null: no daily rate spread, real yields and breakevens included, gives
+ * part of the windows), cog-spread-direction (null, unverified by the code audit: no daily rate spread, real yields and breakevens included, gives
  * direction at the lines), yield-ladder-nq (underpowered: no shown lead from real yields or breakevens to Nasdaq).
  *
  * Pure: series in, payload out; `now` is passed. Tested in js/realYields.test.mjs.

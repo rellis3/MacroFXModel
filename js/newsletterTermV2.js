@@ -19,6 +19,7 @@ import { rankBundle, expectedByChance } from './terminal/unusualCore.js';
 import { ladderRows } from './terminal/reachCore.js';
 import { similarReleases } from './terminal/calendarDrillsCore.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
+import { auditStatus } from './evidenceAudit.js';
 import { renderPosterV2 } from './newsletterTermV2Poster.js';
 import * as M from './newsletterTermV2More.js';
 import { wrapLines } from './newsletterTermV2Wrap.js';
@@ -36,7 +37,9 @@ export const DISCLAIMER_V2 = 'Not financial advice. Educational macro analysis f
 export const wordCount = s => (String(s ?? '').replace(/<[^>]*>/g, ' ').match(/[A-Za-z0-9%][A-Za-z0-9%'’.\-+−/]*/g) ?? []).length;
 
 /** The Evidence Book's verdict word for an id, or null when the id is unknown (a test fails if any id used here goes missing). */
-export function evidenceChip(id, label) { const e = DESK_EVIDENCE.find(x => x.id === id); return e ? { id, label, verdict: String(e.verdict).toUpperCase() } : null; }
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
+export function evidenceChip(id, label) { const e = DESK_EVIDENCE.find(x => x.id === id); return e ? { id, label, verdict: String(e.verdict).toUpperCase() + auditTag(id) } : null; }
 export const EVIDENCE_IDS = ['band-reach-from-here', 'gex-range', 'surprise-size', 'calendar-range-profile', 'cb-tone-direction'];
 const ev = (...a) => evidenceChip(...a);
 
@@ -238,7 +241,7 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const where = sc ? (sc.S > sc.placebo?.p95 ? 'above the random-coin band' : 'inside the random-coin band') : null;
   return { headline, tone, conviction: rul?.conviction || null, caution, surface, foundation, credit, gate, funding, ladder, events, fedLine, risk, S: sc?.S ?? null, p95: sc?.placebo?.p95 ?? null,
     review: sc ? { scored: sc.live ? `${sc.scored} of ${sc.live}` : `${sc.scored}`, race: sc.race?.resolved ? `${sc.race.leanFirst} of ${sc.race.resolved}` : null, band: where } : null,
-    flips: (rul?.flips ?? []).slice(0, 3).map(t => shortClause(t, 66)).filter(Boolean), tested: verdict ? `The desk's tested result: credit stress leading equities is ${verdict}. Use it as context for caution, not as a call.` : '' };
+    flips: (rul?.flips ?? []).slice(0, 3).map(t => shortClause(t, 66)).filter(Boolean), tested: verdict ? (/reopened|unverified/.test(verdict) ? 'Credit stress leading equities: tested null, but a code audit reopened it. Context for caution, not a call.' : `The desk's tested result: credit stress leading equities is ${verdict}. Use it as context for caution, not as a call.`) : '' };
 }
 const uniqEvents = rows => { const seen = new Set(), out = []; for (const c of rows) { const l = `${c.time} ${c.ccy}`; if (seen.has(l)) continue; seen.add(l); out.push({ hours: c.hours, label: l }); } return out.slice(0, 4); };
 /** The 5 to 7 takeaways of the issue, each a short headline plus a visual: the poster is built from these, not from decoration. */

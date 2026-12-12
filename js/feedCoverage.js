@@ -79,7 +79,7 @@ export const FEEDS = [
   { id: 'exhaustion-ladder', label: 'Exhaustion ladder: how spent is the day\'s move', endpoint: '/api/exhaustion-ladder', module: 'js/exhaustionLadderEngine.js', kind: 'volatility',
     source: 'own model', grade: 'own-model', newsletter: 'none',
     how: 'Not traced; no field of n carries it, and the ledger says price distance alone does not show exhaustion.',
-    verdict: 'exhaustion-schedule', trap: 'Null as a fade level; only the clock effect holds.' },
+    verdict: 'exhaustion-schedule', trap: 'Banked null as a fade level, reopened by a code audit (not settled); only the clock effect holds.' },
 
   // ───────── range forecasts ─────────
   { id: 'range-forecast-daily', label: 'Calibrated daily range forecast', endpoint: '/api/vol-forecast', module: 'js/forecastCore.js', kind: 'volatility',
@@ -137,7 +137,7 @@ export const FEEDS = [
     verdict: 'stir-curve-map', trap: 'Same bar only, no lead. Expired contracts need splicing.' },
   { id: 'yield-curve-shape', label: 'US yield curve shape', endpoint: '/api/yield-curve', module: null, kind: 'rates',
     source: 'FRED series', grade: 'public-standard', newsletter: 'none',
-    how: 'Not traced; the newsletter shows two, ten and real yields from the market bundle, not the curve engine.', verdict: 'curve-inversion', trap: 'Inversion is null as a recession or risk signal in this desk\'s test.' },
+    how: 'Not traced; the newsletter shows two, ten and real yields from the market bundle, not the curve engine.', verdict: 'curve-inversion', trap: 'Inversion was banked null as a recession or risk signal here, but the test is reopened by a code audit (ten episodes: underpowered), not settled.' },
   { id: 'real-yield-engine', label: 'Real yield by currency', endpoint: '/api/real-yield', module: 'js/realYieldEngine.js', kind: 'rates',
     source: 'FRED and national sources', grade: 'public-standard', newsletter: 'none',
     how: 'Not traced into n; it feeds the macro scorecard only.', verdict: 'yields-to-fx-direction', trap: null },
@@ -206,7 +206,7 @@ export const FEEDS = [
     verdict: 'tff-basis-rates-vol-level', trap: 'Not tested as a forecast; the repo funding stress test is null.' },
   { id: 'retail-sentiment', label: 'Retail FX sentiment', endpoint: '/api/sentiment', module: null, kind: 'positioning',
     source: 'Myfxbook community outlook', grade: 'public-standard', newsletter: 'none',
-    how: 'Not traced; the ledger finds retail crowding is null as squeeze fuel.', verdict: 'squeeze-fuel', trap: 'A sample of one broker community, not the market.' },
+    how: 'Not traced; the ledger banked retail crowding as null squeeze fuel, reopened by a code audit (not settled).', verdict: 'squeeze-fuel', trap: 'A sample of one broker community, not the market.' },
   { id: 'oanda-order-books', label: 'OANDA order and position books', endpoint: '/api/oanda-book/history', module: null, kind: 'positioning',
     source: 'OANDA clients', grade: 'public-standard', newsletter: 'none',
     how: 'Not traced; no field of n carries it.', verdict: null, trap: 'One broker\'s clients only.' },
