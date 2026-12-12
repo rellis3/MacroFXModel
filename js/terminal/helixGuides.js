@@ -417,12 +417,12 @@ export const HELIX_GUIDES = [
     read: [
       'Height = strike price, ticks on the left. Call open interest glows out to the right, put open interest to the left, on one shared linear scale in contracts.',
       'The ribbon up the middle = net dealer gamma: it leans right and glows cyan where positive, leans left and glows gold where negative.',
-      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma (the damping zone), gold glass where they are net short (the amplifying zone).',
+      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma, gold glass where they are net short. On equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es); in FX no effect was found (gamma-regime-trades-fx).',
       'Spot is the white laser plane; the biggest call and put strikes (walls) are labelled; max pain is a small diamond.',
       'Beside the column, the last 20 captures\' spot (dots) and that day\'s walls (dashes).'
     ],
     unusual: 'Spot sitting close to the flip, or on the gold side of it, is the reading people look for. The data is the nightly CME capture, not live.',
-    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and FX does not carry it (gamma-real-iv null). Walls behave like ordinary levels (wall-placebo null) and max pain is not a magnet (oi-max-pain null).',
+    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx null; the FX range test gamma-real-iv was reopened by a code audit, not settled). Walls behave like ordinary levels (wall-placebo null) and max pain is not a magnet (oi-max-pain null).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'gamma-exposure-dealer-hedging.html',
   },
@@ -464,7 +464,7 @@ export const HELIX_GUIDES = [
       'The glowing ribbon traces net gamma strike by strike: cyan above the gamma flip, gold below it. The flip is a bright ring.',
       'The call wall and put wall carry tall labelled pylons; spot is a bright plane across the corridor; max pain is a small floor marker. The IV smile inset shows implied vol by strike.'
     ],
-    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there, the zone the desk calls amplified. The capture is nightly, not live.',
+    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there. That is positioning, not a tested effect: on equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es), and in FX no effect was found (gamma-regime-trades-fx). The capture is nightly, not live.',
     notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and FX does not carry it. Walls act as ordinary levels and max pain is not a magnet.',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'open-interest-walls-max-pain.html',

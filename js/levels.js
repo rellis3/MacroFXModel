@@ -407,15 +407,15 @@ function buildCardModel(pair, quote, tierData, volRegime, bayes, posSize, f, s, 
     }
   }
 
-  // GEX regime note — tells the trader whether to expect pinning or amplification.
+  // GEX regime note: says which side of zero the modelled dealer book is on (positioning only; no FX effect found, gamma-regime-trades-fx).
   const oiForRationale = getPairOI(sym);
   if (oiForRationale?.exposures?.gex != null && verdict !== 'AVOID') {
     const gex = oiForRationale.exposures.gex;
     if (gex < 0) {
-      rationale += ` GEX negative (BREAKOUT) — dealer hedging amplifies moves.`;
+      rationale += ` GEX negative: dealers modelled short gamma (no effect found in FX: gamma-regime-trades-fx).`;
     } else if (gex > 0 && oiForRationale.maxPain) {
       const mpDir = oiForRationale.maxPain > (price ?? 0) ? '↑' : '↓';
-      rationale += ` GEX positive (PIN) — gravity toward max pain ${oiForRationale.maxPain.toFixed(dp)} ${mpDir}.`;
+      rationale += ` GEX positive: dealers modelled long gamma; max pain ${oiForRationale.maxPain.toFixed(dp)} ${mpDir} (not a tested magnet).`;
     }
   }
 
@@ -753,12 +753,12 @@ function oiHtml(m) {
   // Regime narrative
   const narrative = (() => {
     if (regime === 'PIN') {
-      return `Net GEX is <strong>positive</strong> — dealers are long gamma and actively delta-hedge in the opposite direction of moves. Expect price to be attracted toward high-OI strikes and volatility to be dampened. Max pain at <strong>${fmt(maxPain)}</strong> acts as a gravitational target ${mpDir}${mpDist != null ? ` (${mpDist}p away)` : ''}.`;
+      return `Net GEX is <strong>positive</strong>: dealers are modelled long gamma. In FX the desk's tests found no effect from this (trading the gamma regime lost money on EUR/USD, GBP/USD and AUD/USD: gamma-regime-trades-fx); on equity indices long gamma only coincided with quieter days, partly because markets were rising (gex-range-es). Max pain at <strong>${fmt(maxPain)}</strong> ${mpDir}${mpDist != null ? ` (${mpDist}p away)` : ''} is where open interest sits, not a tested target (oi-max-pain was reopened by a code audit; walls behave like ordinary levels, wall-placebo).`;
     }
     if (regime === 'BREAKOUT') {
-      return `Net GEX is <strong>negative</strong> — dealers are short gamma and must hedge by trading <em>with</em> the move, amplifying momentum. Breakout moves are more likely to extend; fade attempts are riskier. Watch the gamma flip at <strong>${fmt(gexFlip)}</strong> as a potential inflection point.`;
+      return `Net GEX is <strong>negative</strong>: dealers are modelled short gamma. In FX the desk's tests found no effect from this (trading the gamma regime lost money: gamma-regime-trades-fx), so it does not make breakouts more likely to extend. The gamma flip is at <strong>${fmt(gexFlip)}</strong>: where the modelled book changes sign, not a tested turning point.`;
     }
-    return 'Net GEX is near zero — no clear gamma-driven bias. Price can move freely without dealer hedging headwinds or tailwinds.';
+    return 'Net GEX is near zero: the modelled dealer book is roughly flat. Describes positioning only.';
   })();
 
   // Top call / put walls as level rows
