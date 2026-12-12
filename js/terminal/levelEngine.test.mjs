@@ -112,6 +112,13 @@ test('after a touch: the ladder line is named, next-line odds and the X7 window 
   assert.deepEqual(c.after.reaction.items, ['reaction', 'nearMiss', 'lineRace']); for (const k of c.after.reaction.items) assert.equal(COMPONENTS[k].verdict, 'null');
 });
 
+test('a component whose test the code audit could not verify shows UNVERIFIED, not validated (line-touch-reach)', () => {
+  assert.match(chip('nextRung'), /in-vd unverified">unverified</);
+  assert.doesNotMatch(chip('nextRung'), />validated</);
+  assert.match(chip('m1'), /in-vd validated">validated</, 'a standing validated entry keeps its word');
+  assert.match(COMPONENTS.nextRung.note, /unverified/);
+});
+
 test('every component cites a real Evidence Book entry with the verdict it holds there (a chip cannot claim more than the book)', () => {
   const ev = new Map(DESK_EVIDENCE.map(e => [e.id, e]));
   for (const [k, c] of Object.entries(COMPONENTS)) {

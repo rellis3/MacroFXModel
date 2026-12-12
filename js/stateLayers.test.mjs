@@ -50,6 +50,16 @@ test('economies: one row per currency; USD carries nowcast and the Fed path', ()
   assert.match(e.note, /not a lean/);
 });
 
+test('economies: the next Fed meeting skips a meeting already held (fed-path keeps it in its list)', () => {
+  const fedPath = { ok: true, asOf: '2026-12-09', zq: { meetings: [{ meeting: '2026-12-09', moveBp: 24.4, direction: 'hike' }, { meeting: '2027-01-27', moveBp: 6, direction: 'hike' }] } };
+  const after = summariseEconomies({ fedPath, now: new Date('2026-12-11T12:00:00Z') }).rows[0].policyPath.nextMeeting;
+  assert.equal(after.date, '2027-01-27');
+  const dayOf = summariseEconomies({ fedPath, now: new Date('2026-12-09T08:00:00Z') }).rows[0].policyPath.nextMeeting;
+  assert.equal(dayOf.date, '2026-12-09');
+  const none = summariseEconomies({ fedPath, now: new Date('2027-02-01T00:00:00Z') }).rows[0].policyPath.nextMeeting;
+  assert.equal(none, null);
+});
+
 test('layers: vol sorted by vol percentile; COT by how stretched; OI regimes kept', () => {
   const l = summariseLayers({
     volForecast: { session_date: '2026-11-02', computed_at: 'c', instruments: { EURUSD: { vol_annual: 7, vol_pct: 34, ladder_flat: { hl_p50: 0.45, hl_p75: 0.58 } }, GOLD: { vol_annual: 18, vol_pct: 81, hl_median: 1.1, hl_75: 1.4 } } },

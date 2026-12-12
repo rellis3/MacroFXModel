@@ -1,7 +1,7 @@
 // Synthetic tests for js/chainLive.js. No network, no clock.
 //   node js/chainLive.test.mjs
-import { marketReading, DOLLAR_BASKET, pctMove, dollarBasketPct, anchorAt, impliedYield, liveYieldMove, buildLiveNodes, mergeLive } from './chainLive.js';
-import { zonedEpoch } from './yieldLegs.js';
+import { marketReading, DOLLAR_BASKET, pctMove, dollarBasketPct, anchorAt, impliedYield, liveYieldMove, buildLiveNodes, mergeLive, officialYieldMove } from './chainLive.js';
+import { zonedEpoch, cfdStale, YIELD_LEGS } from './yieldLegs.js';
 
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
@@ -105,6 +105,31 @@ console.log('[marketReading: the weekend anchor]');
   ok('frozen with only one daily candle falls back to the normal reading, never a fake', !marketReading([d[1]], [lastM1], { frozen: true, nowS: SAT }).frozen);
   let threw = false; try { marketReading([], [lastM1], { frozen: true }); } catch { threw = true; }
   ok('no candles throws, as before', threw);
+}
+
+console.log('[bond CFD feed stopped: official closes only]');
+{
+  const fix = YIELD_LEGS.Y_US2.fix, official = [{ date: '2026-12-09', value: 3.50 }, { date: '2026-12-10', value: 3.47 }, { date: '2026-12-11', value: 3.52 }];
+  const t = iso => Date.parse(iso) / 1000, fresh = [{ t: t('2026-12-11T19:15:00Z'), c: 100 }], dead = [{ t: t('2026-12-04T21:45:00Z'), c: 100 }];
+  ok('cfdStale: bars to the last official date are fresh', cfdStale(official, fresh, 'USB02Y_USD') === null);
+  const st = cfdStale(official, dead, 'USB02Y_USD');
+  ok('cfdStale: a last bar 5 trading days before the last official date is stale and named', st?.instrument === 'USB02Y_USD' && st.lastBar === '2026-12-04T21:45:00.000Z', JSON.stringify(st));
+  ok('cfdStale: no bars at all is stale', cfdStale(official, [], 'USB02Y_USD')?.lastBar === null);
+  ok('cfdStale: 3 trading days behind is still allowed', cfdStale([{ date: '2026-12-09', value: 3.5 }], [{ t: t('2026-12-04T21:45:00Z') }], 'X') === null);
+  // ref = Thu 2026-12-10 22:00 UTC (the last completed daily close), now = Fri 12-11 23:00 UTC (after the 12-11 fix)
+  const tRef = t('2026-12-10T22:00:00Z'), now = t('2026-12-11T23:00:00Z');
+  const mv = officialYieldMove({ official, fix, now, tRef, stale: st });
+  ok('official move: now = the latest print, ref = the print in force at the reference', mv.now === 3.52 && mv.ref === 3.47 && mv.official === true, JSON.stringify(mv));
+  ok('official move: delta is official minus official (two different prints)', near(mv.deltaBp, 5, 1e-9));
+  ok('official move: the basis names the stop date', mv.basis === 'official close (bond CFD feed stopped 2026-12-04)');
+  const same = officialYieldMove({ official, fix, now: t('2026-12-11T12:00:00Z'), tRef, stale: st });
+  ok('official move: the same print at both ends gives no delta (not a measured 0 bp)', same.now === 3.47 && same.deltaBp === null);
+  const nodes = buildLiveNodes({ markets: {}, yields: { us2y: mv, us10y: { ...mv, now: 4.1, ref: 4.12, deltaBp: -2 }, bund10: { ...mv, now: 2.6 } } });
+  ok('node: the yield carries the official close and the basis, flagged official', nodes.us2y.last === 3.52 && nodes.us2y.official === true && /bond CFD feed stopped/.test(nodes.us2y.basis));
+  ok('node: no implied real yield or Bund gap from official prints', !('real' in nodes) && !('bundgap' in nodes));
+  const merged = mergeLive(nodes, { us2y: { delta: 5, last: 3.52, asOf: '2026-12-11' } });
+  ok('page: an official node shows as a last print (not judged live), with the reason', merged.us2y.basis === 'last-print' && merged.us2y.delta === 5 && /feed stopped/.test(merged.us2y.note));
+  ok('page: with no print of its own it keeps the official close, still last-print', merged.us10y.basis === 'last-print' && merged.us10y.last === 4.1);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

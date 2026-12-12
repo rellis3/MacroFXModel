@@ -37,6 +37,7 @@
 // api.stlouisfed.org directly, same constraint as every other fetch
 // module here) — re-verify the first time this actually runs against FRED.
 import { fetchFredObservations } from './zscoreSpreadEngine.js';
+import { yoyPct } from './cpiEngine.js';
 
 export const ISM_UNIVERSE = {
   USD: { industrialProduction: 'INDPRO', philFed: 'GACDFSA066MSFRBPHI', empireState: 'GACDISA066MSFRBNY' },
@@ -56,13 +57,9 @@ export function toSeries(obsMap) {
   return [...obsMap.entries()].map(([date, value]) => ({ date, value })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function yoyPct(series, periodsBack = 12) {
-  return series.map((pt, i) => {
-    const ref = series[i - periodsBack];
-    if (!ref || ref.value === 0) return { ...pt, yoy: null };
-    return { ...pt, yoy: +((pt.value / ref.value - 1) * 100).toFixed(2) };
-  });
-}
+// Date-matched y/y, the one copy in js/cpiEngine.js (validation 2026-12-11): the reference is the observation dated 12 months earlier, not
+// 12 rows back, so a month FRED leaves out (the Oct 2025 shutdown) cannot turn the next year's y/y into 13-month changes. Missing -> null.
+export { yoyPct };
 
 export function latestZScore(values, lookback = 24, minBaseline = 6) {
   const clean = values.filter(v => v != null && Number.isFinite(v));

@@ -2315,7 +2315,7 @@ async function loadCommodityDrivers() {
 // a claim -- MD files/FOUR_GOLDS.md. Reserve gold is the residual (gold rising
 // against both textbook drivers) and cannot be confirmed from a free feed.
 // The fear flag: a VIX spike in the last five sessions with gold up over the
-// same five -- G1 says this is the gold people buy and the one that does not pay.
+// same five -- G1 (re-run 2026-11-28) is underpowered: no fear bid shown, none ruled out.
 const GOLD_SHARES = { rates: 19, dollar: 18, both: 16, neither: 45 };   // G2, 689 windows 2010-2026
 function whichGold() {
   const links = chainLinks(); if (!links.length) return null;
@@ -2338,7 +2338,7 @@ function goldKindChip(r) {
   if (r.name !== 'GOLD') return '';
   const w = whichGold(); if (!w) return '';
   const cls = w.kind === 'rates gold' || w.kind === 'dollar gold' ? 'neu' : w.kind === 'reserve gold' ? 'warn' : 'dim';
-  const fearTxt = w.fear ? ` FEAR FLAG: VIX +${w.fear.dv} in five sessions with gold ${w.fear.dg >= 0 ? '+' : ''}${w.fear.dg}%. Tested here (58 spikes): no fear bid on average (+0.07% [-0.42, +0.30] at five sessions), and a month later gold has lagged by 1.2% [0.5, 2.3]. The gold people buy, and the one that has not paid.` : '';
+  const fearTxt = w.fear ? ` FEAR FLAG: VIX +${w.fear.dv} in five sessions with gold ${w.fear.dg >= 0 ? '+' : ''}${w.fear.dg}%. Tested here (63 spikes, re-run 2026-11-28): no fear bid shown and none ruled out (excess +0.19% [-0.46, +0.87] at five sessions, -0.08% [-1.48, +1.26] at twenty). Too small to tell; if gold is up, look for the rates or dollar leg.` : '';
   return `<span class="chip ${cls}" title="${esc0(`Which gold: ${w.why}. Four golds (Crown): rates, dollar, reserve, fear -- only one drives at a time. Over 2010-2026: rates gold ${GOLD_SHARES.rates}% of windows, dollar ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%. A label from the chain's own verdicts, not a lean.${fearTxt}`)}">◈ ${esc0(w.kind)}${w.fear ? ' · fear flag' : ''}</span>`;
 }
 function commodityChip(r) {
@@ -3164,9 +3164,10 @@ function renderGate() {
  * when this prints, who is holding the position that has to move?
  *
  * It does NOT say which way. `cot-positioning-factor` pre-registered that question and
- * failed (rank-IC -0.03 at p=0.09 over 3,576 rows; the AUD leg was +0.004), and
+ * missed its bar (rank-IC -0.03 at p=0.09 over 3,576 rows; the AUD leg was +0.004), and
  * `crowded-bond-short-fomc` found crowded shorts into a scheduled event got PAID rather
- * than squeezed over 84 meetings. The caveat is printed in the panel, not buried here,
+ * than squeezed over 84 meetings; a code audit (2026-10-31) reopened both, so neither is
+ * settled. COT added nothing out of sample in cot-crowding-p9/p10 (audit stands). The caveat is printed in the panel, not buried here,
  * because this is exactly the panel a reader would otherwise turn into a lean.
  *
  * Costs nothing extra: loadGate already fetches both feeds.
@@ -4311,7 +4312,7 @@ function chainGraphHtml(links) {
     const today = [...ins, ...outs].map(l => `<div><span class="chain-v ${vcls[l.verdict] === 'none' ? 'quiet' : vcls[l.verdict]}">${vword[l.verdict]}</span> <span class="chain-q-link" style="cursor:pointer" onclick="selectChainLink('${l.id}', event)">${esc0(l.short)}</span>${l.punch ? ` — ${esc0(l.punch)}` : ''}</div>`).join('');
     const tps = (_chainNodeSel === 'us10y' || _chainNodeSel === 'us30y') && win !== 'live' ? termPremiumSplit(win) : null;
     const wg = _chainNodeSel === 'gold' ? whichGold() : null;
-    const goldSplit = wg ? `<div style="margin-top:5px"><b>Which gold is trading:</b> <b>${esc0(wg.kind)}</b> — ${esc0(wg.why)}. Four golds (rates, dollar, reserve, fear), one at a time; over 2010–2026 rates gold ${GOLD_SHARES.rates}% of windows, dollar ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%.${wg.fear ? ` <b>Fear flag:</b> VIX +${wg.fear.dv} in five sessions with gold ${wg.fear.dg >= 0 ? '+' : ''}${wg.fear.dg}% — tested on 58 spikes: no fear bid on average, and a month later gold lagged by 1.2% [0.5, 2.3]. The gold people buy, and the one that has not paid.` : ' Fear gold, tested: no bid on average after a VIX spike and a lag a month later — the one that does not pay.'} <a href="MD files/FOUR_GOLDS.md" target="_blank">FOUR_GOLDS.md</a></div>` : '';
+    const goldSplit = wg ? `<div style="margin-top:5px"><b>Which gold is trading:</b> <b>${esc0(wg.kind)}</b> — ${esc0(wg.why)}. Four golds (rates, dollar, reserve, fear), one at a time; over 2010–2026 rates gold ${GOLD_SHARES.rates}% of windows, dollar ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%.${wg.fear ? ` <b>Fear flag:</b> VIX +${wg.fear.dv} in five sessions with gold ${wg.fear.dg >= 0 ? '+' : ''}${wg.fear.dg}% — tested on 63 spikes (re-run 2026-11-28): no fear bid shown, none ruled out (too small to tell). Look for the rates or dollar leg.` : ' Fear gold, tested: no fear bid shown after a VIX spike, none ruled out (too small to tell).'} <a href="MD files/FOUR_GOLDS.md" target="_blank">FOUR_GOLDS.md</a></div>` : '';
     const bp = v => `${v > 0 ? '+' : ''}${Math.round(v)}bp`;
     const split = tps ? `<div style="margin-top:5px"><b>Why it moved</b> (the ACM model, not a claim): of the 10-year\u2019s ${bp(tps.fitted)} ${_chainOver(win)}, <b>${bp(tps.tp)}</b> is term premium \u2014 what investors demand for holding duration: supply, deficits, uncertainty \u2014 and <b>${bp(tps.path)}</b> is the expected Fed path. ${Math.abs(tps.tp) > Math.abs(tps.path) ? 'A term-premium move is a supply or credibility story, not a growth story.' : 'A path move is the market re-pricing the Fed: growth and inflation, not supply.'}${_chainNodeSel === 'us30y' ? ' The 30-year has no published split; the 10-year\u2019s is the nearest reading.' : ''} <span class="muted">term premium now ${tps.level != null ? tps.level.toFixed(2) + '%' : '\u2014'} \u00b7 <a href="rates.html" target="_blank">rates.html</a></span></div>` : '';
     return `<div class="chain-node-card"><span class="x" onclick="selectChainNode(null, event)">close ✕</span><b>${esc0(n.label)}</b>${e?.delta != null ? ` · ${esc0(e.text)} ${_chainOver(win)}${e.basis && e.basis !== 'live' && win === 'live' ? ` (${esc0(e.basis)})` : ''}${e.moved ? '' : ' (inside its noise floor, so quiet)'}` : ''}<br>${esc0(n.what)}${split}${goldSplit}${ways}${from}<div style="margin-top:5px">${today || 'No link on the board touches this today.'}</div><div class="muted" style="font-size:10.5px;margin-top:4px">Tap a link name for the textbook, the why and today\u2019s verdict.</div></div>`;
@@ -5550,7 +5551,7 @@ function rateLegsLine() {
 }
 
 /* Funding & leverage (js/fundingRead.js): where each plumbing series sits in its own history.
-   Untested as forecasts (funding-stress is NULL), so states are descriptions; flagged rows lead. */
+   Untested as forecasts (funding-stress reopened by code audit, not settled), so states are descriptions; flagged rows lead. */
 function fundingBlock() {
   if (!fundingRead) return '';
   if (fundingRead.down) return `<div class="riskverdict muted" style="margin-top:3px">Funding &amp; leverage: unavailable · ${esc0(fundingRead.error ?? '')}</div>`;
@@ -6110,7 +6111,7 @@ function leanGroupsText() {
 function renderDrawerRegimePair(r) {
   const sec = $('drRegimeSec'), box = $('drRegimePair'); if (!sec || !box) return;
   if (r.name === 'GOLD') { const w = whichGold(); if (!w) { sec.style.display = 'none'; return; } sec.style.display = '';
-    box.innerHTML = `<span class="lbl" style="font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:700;margin-right:6px">Which gold</span><b>${esc0(w.kind)}</b> — ${esc0(w.why)}. Only one of the four golds drives at a time; over 2010–2026 rates gold ${GOLD_SHARES.rates}% of windows, dollar gold ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%. ${w.fear ? `<b>Fear flag</b>: VIX +${w.fear.dv} in five sessions with gold ${w.fear.dg >= 0 ? '+' : ''}${w.fear.dg}% — ` : 'Fear gold, tested: '}after 58 VIX spikes gold showed no bid on average at five sessions (+0.07% [−0.42, +0.30]) and lagged by 1.2% [0.5, 2.3] a month later — the gold people buy, and the one that has not paid. <a href="MD files/FOUR_GOLDS.md" target="_blank">the test →</a>`; return; }
+    box.innerHTML = `<span class="lbl" style="font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:700;margin-right:6px">Which gold</span><b>${esc0(w.kind)}</b> — ${esc0(w.why)}. Only one of the four golds drives at a time; over 2010–2026 rates gold ${GOLD_SHARES.rates}% of windows, dollar gold ${GOLD_SHARES.dollar}%, both ${GOLD_SHARES.both}%, neither ${GOLD_SHARES.neither}%. ${w.fear ? `<b>Fear flag</b>: VIX +${w.fear.dv} in five sessions with gold ${w.fear.dg >= 0 ? '+' : ''}${w.fear.dg}% — ` : 'Fear gold, tested: '}after 63 VIX spikes (re-run 2026-11-28) gold showed no fear bid at five sessions (excess +0.19% [−0.46, +0.87]) or twenty (−0.08% [−1.48, +1.26]): none shown, none ruled out, too small to tell. <a href="MD files/FOUR_GOLDS.md" target="_blank">the test →</a>`; return; }
   const C = regime?.currencies; const cc = PAIR_CCY[r.name]; if (!C || !cc) { sec.style.display = 'none'; return; }
   const [b, q] = [cc[0], cc[1]]; const B = C[b]?.now, Q = C[q]?.now;
   const W = { goldilocks: 'goldilocks', reflation: 'reflation', stagflation: 'stagflation', deflation: 'deflation / risk-off' };
@@ -6795,7 +6796,7 @@ function openCcyDrawer(ccy) {
     cotHtml = `
       <div class="ccy-explain">${c.derived
         ? `The ICE US Dollar Index future (CFTC code 098662) did not come through in this pull, so USD's position here is derived as the mirror image of the other majors' futures vs USD. Read it as a rough cross-check, not a direct read.${dxyLine}`
-        : `Large speculators (CFTC weekly report) are <b>${dirWord}</b> ${ccy} — about <b>${(c.pct ?? 0).toFixed(1)}%</b> of open interest${c.pctile != null ? ` (${Math.round(c.pctile)}th percentile of recent history)` : ''}. This is <i>who's positioned</i>, not <i>who's moving</i>. Tested here, crowding does not predict which way the market goes (COT direction and squeeze-fuel are banked nulls), so read it as who would have to act, not as a signal.`}</div>
+        : `Large speculators (CFTC weekly report) are <b>${dirWord}</b> ${ccy} — about <b>${(c.pct ?? 0).toFixed(1)}%</b> of open interest${c.pctile != null ? ` (${Math.round(c.pctile)}th percentile of recent history)` : ''}. This is <i>who's positioned</i>, not <i>who's moving</i>. Tested here, crowding does not predict which way the market goes (COT direction and squeeze-fuel were banked null, then reopened by a code audit 2026-10-31, not settled; no crowding test has shown a direction), so read it as who would have to act, not as a signal.`}</div>
       <div class="csrow"><span class="ccy">${ccy}</span><span class="track"><span class="mid"></span>${bar}</span><span class="val">${(c.specNet ?? 0) >= 0 ? '+' : ''}${fmtN(c.specNet ?? 0, 0)}</span></div>
       <div class="ccy-stat">
         ${c.wkChg != null ? `<span>week Δ <b>${c.wkChg >= 0 ? '+' : ''}${fmtN(c.wkChg, 0)}</b></span>` : ''}
@@ -7061,25 +7062,26 @@ function buildMacro() {
     threads.push({ ic: '🌡️', t: 'The market mood', body, so });
   }
 
-  // 3b) Credit spreads — the bond market's early-warning system (risk appetite)
+  // 3b) Credit spreads (risk appetite). Not called a leading indicator: credit-leads-equities is NULL and reopened, and HY adds nothing beyond
+  // the equity drawdown (hy-spread-vol: context). Described, not read forward (validation 2026-12-12).
   const cg = creditGate();
   if (cg) {
     const dirWord = cg.widening > 0 ? 'widening' : cg.widening < 0 ? 'tightening' : 'flat';
     // the percentile is over ~4 months of history: say so, and judge the LEVEL against the long-run 4.5% line
     const lvlWord = `${cg.hyNow > 4.5 ? 'elevated' : 'contained'} by long-run standards${cg.pct != null ? ` (${cg.pct >= 80 ? 'near the top' : cg.pct <= 25 ? 'near the bottom' : 'mid-range'} of the last ~4 months)` : ''}`;
-    let body = `Corporate bond investors are the market's early-warning system — they carry the downside of a bad economy, so they get nervous <b>before</b> stocks do. The extra yield they demand over government bonds (the “spread”) is <b>${cg.hyBps} bps</b>, ${lvlWord}`;
+    let body = `Corporate bond investors carry the downside of a bad economy, so their spread is a read on risk appetite; credit and stocks usually move together. The extra yield they demand over government bonds (the “spread”) is <b>${cg.hyBps} bps</b>, ${lvlWord}`;
     body += cg.pct != null ? ` (${cg.pct}th percentile of the last few months). ` : '. ';
     body += `It has been <b>${dirWord}</b>${cg.d5 != null ? ` (${cg.d5 >= 0 ? '+' : ''}${cg.d5} bps over ~a week)` : ''}${cg.widening > 0 && cg.accel > 0 ? ' and the move is <b>speeding up</b>' : cg.widening < 0 && cg.accel < 0 ? ' and easing quickly' : ''}.`;
     { const igS = fredHist?.ig, igNow = igS?.at(-1)?.value, ig20 = window.crossAssetBrick?.seriesChange?.(igS, 20, 'bp');
       if (Number.isFinite(igNow)) body += ` Investment-grade spreads are <b>${Math.round(igNow * 100)} bps</b>${ig20 != null ? ` (${ig20 >= 0 ? '+' : ''}${Math.round(ig20)} over 20 sessions)` : ''}${ig20 != null && cg.d5 != null && Math.abs(ig20) >= 4 ? (Math.sign(ig20) === Math.sign(cg.widening || 0) ? ' — moving with high yield, so the read is broad' : ' — moving against high yield, so the move is confined to the riskiest credit') : ''}.`; }
     if (cg.qNow != null) body += ` The riskiest borrowers (CCC-rated) are being treated ${cg.qDir > 0 ? '<b>more</b> harshly' : cg.qDir < 0 ? '<b>less</b> harshly' : 'about the same'} vs safer high-yield — the sharpest read on risk appetite.`;
     const so = cg.widening > 0
-      ? `Spreads widening is a <b>warning</b>: credit stress often <b>leads equity volatility and risk-off moves</b>. Headwind for <b>NAS100 / SPX500</b>, and it tends to <b>weigh on EUR/USD</b> (a risk proxy) while helping the safe-haven yen, franc and gold.`
+      ? `Spreads are <b>widening</b>: risk appetite in credit is fading. On 22 years of Moody's spreads credit did not lead equities (credit-leads-equities: null, reopened by an audit); the high-yield version is untested on long data, and its vol read was fully explained by the stock drawdown. Any effect on EUR/USD, the yen, franc or gold is untested here.`
       : cg.widening < 0
-      ? `Spreads tightening means <b>improving risk appetite</b> — supportive for <b>NAS100 / SPX500</b> and, at the margin, for <b>EUR/USD</b> and the growth currencies. The all-clear, until it turns.`
+      ? `Spreads are <b>tightening</b>: risk appetite in credit is improving. That describes today; it is not tested as a call on stocks or currencies.`
       : `Spreads are steady — no fresh signal from credit today; it's neither confirming nor warning.`;
-    body += ` <a href="credit-leadlag.html" style="font-size:11px">Is this proven? See the lead-lag study →</a>`;
-    threads.push({ ic: '🚨', t: 'Credit spreads — the early warning', body, so });
+    body += ` <a href="credit-leadlag.html" style="font-size:11px">Not proven: the lead-lag study (on ~3 years of HY data) →</a>`;
+    threads.push({ ic: '🚨', t: 'Credit spreads — risk appetite', body, so });
   }
 
   // 4) Yield curve — recession/rate-cut signal
@@ -9265,7 +9267,7 @@ function drStatusHtml(r) {
 // The old single row -- every chip, unranked -- for the drawer's "All reads".
 function allReadsHtml(r) {
   const d = r.d;
-  const row = `${directionChip(r)} ${tapeTagChip(r)} ${biasLine(r)} ${r.agr?.chip ?? ''}${costChip(r)}${r.isProx ? `<span class="chip warn">⚑ ${r.near.tag} ${r.near.pips.toFixed(0)}${d.ac === 'fx' ? 'p' : 'pt'} away</span>` : ''}${r.ct?.level === 'EXTREME' && !divergenceFor(r) ? `<span class="chip neu" title="Speculators are at an extreme of their own history. The desk's tests found crowding on its own does not say which way price goes (cot-positioning-factor, cot-crowding-programme).">COT ${r.ct.dir} extreme${r.ct.derived ? ' (derived)' : ''}</span>` : ''}${r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip ${r.oi.regime === 'PIN' ? 'range' : 'bear'}">◎ ${r.oi.regime}</span>` : ''}${moveDecompChip(r)}${divergenceChip(r)}${ivRvChip(r)}${tapeSpeedChip(r)}${outlookChip(r)}${mveChip(r)}${commodityChip(r)}${goldKindChip(r)}${sessionResearchChip(r)}`;
+  const row = `${directionChip(r)} ${tapeTagChip(r)} ${biasLine(r)} ${r.agr?.chip ?? ''}${costChip(r)}${r.isProx ? `<span class="chip warn">⚑ ${r.near.tag} ${r.near.pips.toFixed(0)}${d.ac === 'fx' ? 'p' : 'pt'} away</span>` : ''}${r.ct?.level === 'EXTREME' && !divergenceFor(r) ? `<span class="chip neu" title="Speculators are at an extreme of their own history. No settled test here shows crowding on its own says which way price goes: COT added nothing out of sample (cot-crowding-p9/p10); the direct test (cot-positioning-factor) was reopened by a code audit 2026-10-31.">COT ${r.ct.dir} extreme${r.ct.derived ? ' (derived)' : ''}</span>` : ''}${r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip ${r.oi.regime === 'PIN' ? 'range' : 'bear'}">◎ ${r.oi.regime}</span>` : ''}${moveDecompChip(r)}${divergenceChip(r)}${ivRvChip(r)}${tapeSpeedChip(r)}${outlookChip(r)}${mveChip(r)}${commodityChip(r)}${goldKindChip(r)}${sessionResearchChip(r)}`;
   return `<div style="display:flex;flex-wrap:wrap;gap:4px">${row}</div>`;   // turn zones have their own full section under Levels
 }
 function pairStripsHtml(r) { return hmmCardStrip(r.name); }   // the ladder and motif strips live in the drawer (ladder → Levels, motif → Research); the card carries the thin hourly market-state strip
@@ -9298,7 +9300,7 @@ function beforeYouTradeHtml(r) {
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
     if (ct?.pctile != null) parts.push(`large specs net <b>${ct.dir}</b>, ${ord(ct.pctile)} percentile of their history${ct.level ? ` (${ct.level.toLowerCase()})` : ''}`); else if (ct?.dir) parts.push(`large specs ${ct.dir}`);
     if (bk?.longPct != null) parts.push(`retail ${Math.round(bk.longPct)}% long${bk.pain ? `, ${Math.round(bk.longPct >= 50 ? bk.pain.longsUnderwaterPct ?? 0 : bk.pain.shortsUnderwaterPct ?? 0)}% of the crowd underwater` : ''}`);
-    const t = parts.length ? `${parts.join(' · ')}. Crowding is shown, not traded: squeeze-fuel tested null here (retail is ~60% long every major every day).` : 'positioning not loaded for this instrument.';
+    const t = parts.length ? `${parts.join(' · ')}. Crowding is shown, not traded: untested as a signal here (squeeze-fuel was reopened by a code audit 2026-10-31, the outcome window straddled the snapshot in summer; not settled; retail is ~60% long every major every day).` : 'positioning not loaded for this instrument.';
     rows.push(line(2, 'Crowding', t, 'lean', parts.length ? { t: ct?.level === 'EXTREME' ? 'extreme, tested null as a squeeze' : 'descriptive', cls: ct?.level === 'EXTREME' ? 'warn' : 'neu' } : null)); }
   // 3 stretch: range used, the band, the tape
   { const t = _tape[d.sym]; const parts = [];
@@ -9927,7 +9929,7 @@ function booksCardHtml() {
     row('portfolio-book.html', '📚', 'Portfolio Book', 'five standard sleeves (beta, trend, carry, FOMC drift, vol premium) in one book; standard backtest + trade export', 'harness-scored 2008-2026; weights are live, every try counts as a trial');
     row('forecast-line-backtest.html', '🧪', 'Forecast Line Backtest', 'the chosen lines and rule trades, day by day since 2020', 'point-in-time lines, every trade checked on 1-minute bars; grows with each lesson');
     row('level-scenarios.html', '🎯', 'Level Scenarios', 'reach chance, which-first and timing for every level, live', 'calibrated reach model (Phase 2): where a level is, not what it is; after the touch is ~50/50');
-    row('paper-record.html', '📒', 'Rich-Vol Break Record', 'the one rule that passed, forward-tested', 'every break logged with its context (tag, persistence, dollar share) to test what helps');
+    row('paper-record.html', '📒', 'Rich-Vol Break Record', 'forward test of the rich-vol break rule; its backtest pass (break-ivrv) is unconfirmed: reopened by audit 2026-12-11', 'every break logged with its context (tag, persistence, dollar share) to test what helps');
     row('exhaustion-surface.html', '🧱', 'Exhaustion research', 'why fade vs continue is decided before the open', 'the line-calibration surface: lines too tight on rich-option days, too wide on cheap ones');
   })();
   // positioning and walls
@@ -10113,8 +10115,8 @@ function renderEodBrief(r, inp, amTxt) {
       <div class="eb-ck">${esc0(c.k)}</div><div class="eb-cb">${c.body}</div></div>`).join('')}</div>`;
 
   // Tomorrow is an INVENTORY, not a view: what is scheduled, which tiles it lands on,
-  // and which calls are still standing. No direction anywhere — the priced-in claim was
-  // tested on this desk and came back null.
+  // and which calls are still standing. No direction anywhere — no direction test has passed
+  // here (the priced-in test was reopened by a code audit 2026-10-31 and is not settled).
   const T = b.tomorrow;
   let fwd = '';
   if (T.day || T.standing.up || T.standing.down) {
@@ -10224,7 +10226,7 @@ function renderEodReviewBlock() {
     ${rv.tomorrow ? `<div class="eb-rv" style="margin-top:9px">${sec('Into tomorrow', esc0(rv.tomorrow))}</div>` : ''}
     ${terms}
     ${W && !W.final ? `<div class="eb-note" style="color:var(--amber)">${esc0(W.note)} Press re-write after ${Math.floor(W.minsToUsClose / 60)}h ${W.minsToUsClose % 60}m for the day's final read.</div>` : ''}
-    <div class="eb-note">Written by a model from the measured facts above — it may phrase something badly, but every number in it came from this page. It is asked never to say which way anything goes tomorrow: the priced-in claim tested null here and surprise size validated for range only.</div>
+    <div class="eb-note">Written by a model from the measured facts above — it may phrase something badly, but every number in it came from this page. It is asked never to say which way anything goes tomorrow: no direction test has passed here (the priced-in test was reopened by a code audit 2026-10-31 and is not settled). Release days run wider than ordinary days; a bigger surprise was not reliably wider (surprise-size: underpowered).</div>
   </div>`;
 }
 
@@ -11201,7 +11203,7 @@ function renderDrawerFlow(r) {
         + ` · ${st.ev ? `evidence: ${esc0(st.ev)} (${esc0(st.verdict)})` : 'descriptive'} · context, never a direction</div></div>`
       : '';
     const extreme = !st && ct.level === 'EXTREME'
-      ? `<div class="ccy-explain" style="margin-top:6px"><b>Crowded.</b> Speculators are at an extreme of their own history. The desk's tests found that crowding on its own does not say which way price goes, or that a sharp move against the crowd is more likely (cot-positioning-factor, cot-crowding-programme).</div>`
+      ? `<div class="ccy-explain" style="margin-top:6px"><b>Crowded.</b> Speculators are at an extreme of their own history. No settled test here shows that crowding on its own says which way price goes, or that a sharp move against the crowd is more likely: COT added nothing out of sample (cot-crowding-p9, cot-crowding-p10), and the direct direction test (cot-positioning-factor) was reopened by a code audit 2026-10-31 and is not settled.</div>`
       : ct.trimmed ? `<div class="ccy-explain" style="margin-top:6px"><b>Smallest position in years.</b> The percentile is extreme but the net sits on the other side: positions have been cut right back, the opposite of crowded.</div>` : '';
     $('drCotDetail').innerHTML = derived + (rows.length ? `<div class="ccy-legs" style="margin-top:6px">${rows.join('')}</div>` : '') + stateBlock + extreme;
   } else {
@@ -12246,7 +12248,7 @@ function biasFactors(r, arima) {
   if (g?.label === 'TREND' && g.trend_dir) F.push({ k:'HTF trend', dir: _trendDir(g.trend_dir) === 'up' ? 1 : -1, d:`HMM trending ${_trendDir(g.trend_dir) ?? g.trend_dir} (${g.trend_prob}%)` });
   else if (g?.label === 'RANGE') F.push({ k:'HTF regime', dir:0, d:`ranging (${g.range_prob}%) — no trend to back a directional trade` });
   const bd = r.s?.bias_detail; if (bd) F.push({ k:'Today’s tape', dir: _biasDir(bd) === 'up' ? 1 : _biasDir(bd) === 'down' ? -1 : 0, d: bd.toLowerCase() });
-  if (r.ct?.level === 'EXTREME') { const cdir = /long/i.test(r.ct.dir) ? 1 : -1; F.push({ k:'Positioning', dir: -cdir, d:`specs extreme ${r.ct.dir} — crowded (context; squeeze-fuel tested null)` }); }
+  if (r.ct?.level === 'EXTREME') { const cdir = /long/i.test(r.ct.dir) ? 1 : -1; F.push({ k:'Positioning', dir: -cdir, d:`specs extreme ${r.ct.dir} — crowded (context; untested as a signal: squeeze-fuel reopened by audit 2026-10-31, not settled)` }); }
   else if (r.ct?.dir) F.push({ k:'Positioning', dir:0, d:`specs ${r.ct.dir} — not crowded` });
   const rl = RISK_LEAN[r.name], gr = globalRisk();
   if (rl != null && rl !== 0 && gr !== 0) F.push({ k:'Risk mood', dir: rl * gr, d:`${gr > 0 ? 'risk-on' : 'risk-off'} backdrop ${rl * gr > 0 ? 'supports' : 'weighs on'} this ${rl > 0 ? 'risk-sensitive' : 'haven'} pair` });
@@ -14435,7 +14437,7 @@ setInterval(() => { jget('/api/vol-forecast').then(f => { if (f?.instruments) { 
 <!-- Positioning into the releases (js/positioningIntoEvent.js): the COT book joined to
      the calendar. Pure; both feeds are already fetched by loadGate, so this costs no
      extra request. It states who is exposed and REFUSES to state a direction, because
-     the registered test of that failed (cot-positioning-factor). -->
+     no settled test shows one (cot-positioning-factor was reopened by a code audit 2026-10-31; COT added nothing out of sample in cot-crowding-p9/p10). -->
 <script type="module">
   import * as PosEvent from './js/positioningIntoEvent.js';
   window.posEventBrick = PosEvent;
@@ -14604,7 +14606,7 @@ setInterval(() => { jget('/api/vol-forecast').then(f => { if (f?.instruments) { 
 
      WHAT IT DELIBERATELY DOES NOT DO: invent causation. "Yields are high SO the
      dollar is firm" is a claim this desk has tested and not found
-     (yields-to-fx-direction, null; forward coupling is same-bar only). So the
+     (yields-to-fx-direction, null as run but reopened by a code audit, not settled; forward coupling is same-bar only). So the
      picture states what IS, in priority order, and lets the reader join it up.
      Facts, not a story with arrows in it.
 

@@ -80,6 +80,22 @@ export function moveFromBars(bars, ms, offMin) {
   }
   return base && end ? r3((end / base - 1) * 100) : null;
 }
+/**
+ * Why a market has no move at +offMin (validation 2026-12-11: the US 2y read null for the 2026-12-09 FOMC and 12-10 CPI with nothing to say
+ * why; OANDA's bond CFDs had printed no bar since 2026-12-04). bars as for moveFromBars; lastBarMs: the newest bar OANDA has before the end
+ * of the window (null when unknown). Returns a sentence, or null when the move can be measured.
+ */
+export function noMoveReason(bars, ms, offMin, lastBarMs = null) {
+  if (moveFromBars(bars, ms, offMin) != null) return null;
+  const day = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
+  if (!(bars ?? []).length) {
+    if (fin(lastBarMs) && lastBarMs < ms - 24 * 3600e3) return `not measured: OANDA has no price for this market since ${day(lastBarMs)} UTC (the feed stopped)`;
+    return 'not measured: no OANDA price bars around the release (market shut or feed down)';
+  }
+  const closeMs = b => b.t * 1000 + 60_000;
+  return (bars ?? []).some(b => closeMs(b) <= ms && closeMs(b) > ms - 15 * 60_000) ? `not measured: no price bar near +${offMin} min` : 'not measured: no price bar at the release minute';
+}
+
 /** The dollar basket's move from its legs' moves (needs all four). */
 export function dxMove(moves) {
   let num = 0, den = 0;
@@ -151,6 +167,19 @@ export function scoreRelease(rec, hist, horizon = 30) {
     return { ...m, [`exp${horizon}`]: e.expected, [`usual${horizon}`]: e.usual, [`n${horizon}`]: e.n, [`src${horizon}`]: e.src, [`perUnit${horizon}`]: e.perUnit, [`label${horizon}`]: L.label, [`gap${horizon}`]: L.gap, [`sizeOnly${horizon}`]: !!L.sizeOnly };
   });
   return { ...rec, markets, [`label${horizon}`]: overallLabel(markets, horizon) };
+}
+
+/** For records stored before noMoveReason: a market measured as null with no reason says so in words instead of a bare null. */
+export function explainNulls(rec) {
+  if (!rec?.markets) return rec;
+  let changed = false;
+  const markets = rec.markets.map(m => {
+    const add = {};
+    for (const h of [30, 240]) if (rec[`done${h}`] && m[`m${h}`] == null && !m[`why${h}`]) add[`why${h}`] = 'not measured: no price bars in the window (market shut or the feed stopped)';
+    if (Object.keys(add).length) { changed = true; return { ...m, ...add }; }
+    return m;
+  });
+  return changed ? { ...rec, markets } : rec;
 }
 
 /** The history rows a record is scored against: same family (or, with no family, the same event), strictly earlier. */

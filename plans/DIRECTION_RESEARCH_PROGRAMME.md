@@ -51,7 +51,7 @@ finding.
 | `positioning-into-release-direction` | +0.064 ATR against a crowded leveraged book on release days, 6 of 6 pairs | crowded spec books forced to cut when news hits |
 | `cot-crowding-p5` (state D) | crowded-trend pullback while the crowd is leaving → trend resumes, +0.27σ over 4 weeks, holdout markets | a positioning reset: weak hands out, trend holders stay |
 | `vix-beta-change`, `vix-second-derivative` | VIX reacting much harder than usual against Nasdaq → NQ +0.76% over 5 sessions vs +0.33% | vol sellers and dealers re-hedging after a vol shock, then the mean reversion of vol |
-| `reversal-hour` | 20:00–22:00 UTC moves revert; session-open moves persist | liquidity providers flattening into the NY close |
+| `reversal-hour` (unconfirmed: reopened by audit 2026-12-11, no code or data behind it and IEP Stage 3's late window contradicts it) | 20:00–22:00 UTC moves revert; session-open moves persist | liquidity providers flattening into the NY close |
 | carry (`rate-diff-xsmom` control) | rank by rate level: +5.0%/yr, Sharpe 0.54, 1976–2014 | compensation for crash risk: carry is paid to whoever holds the risk |
 
 Two things to notice. First, the edges are small: 0.06 of a day's range, or 65% against 49%. Second, none of them is

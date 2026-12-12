@@ -44,7 +44,7 @@
       <li>Common structures: far out-of-the-money puts (pure convexity, but expensive due to the volatility skew), put spreads/collars (cheaper, but capped), and volatility-linked hedges (pay off from a rise in volatility itself, not just price direction).</li>
       <li>The honest tradeoff is cost-of-carry: a tail hedge is designed to lose money in calm years, by construction — that "bleed" is the premium for the protection, not a flaw to be optimized away.</li>
       <li>Whether a specific tail-hedge program's payoff justifies its cost, over a specific real history, is an empirical question this lesson does not answer — it explains the mechanism, not a validated edge.</li>
-      <li><strong>Real-world episode:</strong> March 2020. After years in which standing put protection mostly expired worthless, the S&amp;P 500 fell about 34% in five weeks and the VIX closed at a record 82.69. Long far out-of-the-money puts paid on both price and volatility, while gold and even Treasuries sold off for a time in the dash for cash.<!-- DESK:START --> On this desk's data, gold is not a fear hedge (<code>fear-gold</code>, NULL).<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> March 2020. After years in which standing put protection mostly expired worthless, the S&amp;P 500 fell about 34% in five weeks and the VIX closed at a record 82.69. Long far out-of-the-money puts paid on both price and volatility, while gold and even Treasuries sold off for a time in the dash for cash.<!-- DESK:START --> On this desk's data, no fear bid in gold is shown (<code>fear-gold</code>, UNDERPOWERED after a 2026-11-28 re-run: none shown, none ruled out).<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -508,13 +508,13 @@
   </p>
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="fear-gold" data-evidence-date="2026-09-21">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>fear-gold: gold is not a fear hedge on this desk's data.</strong> The tempting cheap alternative to
-    buying puts is "fear buys gold". Tested on <strong>58 VIX spikes</strong> (+5 points in five sessions) 2010-2026: gold
-    five sessions on +0.42% vs +0.35% ordinary, excess <strong>+0.07% [-0.42, +0.30]</strong>; twenty sessions on +0.01%
-    vs +1.20%, excess <strong>-1.19% [-2.30, -0.48]</strong>. No fear bid on average, and a month after a fear spike gold
-    has lagged its ordinary drift. Holding gold carries no option-like convexity.</span>
+  <div class="tl-verdict underpowered" data-evidence="fear-gold" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>fear-gold: no fear bid in gold is shown on this desk's data, and none is ruled out.</strong> The tempting cheap alternative to
+    buying puts is "fear buys gold". Re-run 2026-11-28 on <strong>63 VIX spikes</strong> (+5 points in five sessions) 2010 to 2026-08: gold
+    five sessions on +0.39% vs +0.20% ordinary, excess <strong>+0.19% [-0.46, +0.87]</strong>; twenty sessions on +0.70%
+    vs +0.78%, excess <strong>-0.08% [-1.48, +1.26]</strong>. The test is too small to rule a modest fear bid in or out. The earlier
+    "gold lags a month after a fear spike" figure came from mis-dated bars and is withdrawn. Holding gold carries no option-like convexity.</span>
   </div>
   <div class="tl-desktool">🛠 On the desk: <a href="../../vix-vol-carry-backtest.html">VIX Vol-Carry Backtester</a> shows a short-volatility carry book's win rate next to its worst single day, the short-convexity profile from this lesson in real numbers.</div>
   <!-- DESK:END -->
@@ -630,7 +630,7 @@
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The cost is real and by design — not a bug to eliminate.</strong> A tail hedge that never costs anything in calm markets isn't providing real protection; the premium bleed is the whole mechanism.</span></div>
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The multi-year compounding illustration is stylized, not empirical.</strong> Whether a specific hedge program's payoff justifies its cost over a specific real history depends entirely on the actual frequency and severity of crashes in that history — an empirical question this lesson does not claim to have answered.</span></div>
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Nothing here is built or backtested in this repo.</strong> This lesson explains the mechanism and the honest tradeoff; it is not a validated tail-hedge overlay or a claim that any such overlay has edge.</span></div><!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Gold is not a substitute for convexity<!-- DESK:START --> (<code>fear-gold</code>, NULL)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk's test found no fear bid in gold after VIX spikes.<!-- DESK:END --> In March 2020 gold and even Treasuries fell for a time in the dash for cash, while long puts paid on both price and volatility.</span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Gold is not a substitute for convexity<!-- DESK:START --> (<code>fear-gold</code>, UNDERPOWERED)<!-- DESK:END -->.</strong><!-- DESK:START --> The desk's re-run (2026-11-28) found no fear bid in gold after VIX spikes, and could not rule one out.<!-- DESK:END --> In March 2020 gold and even Treasuries fell for a time in the dash for cash, while long puts paid on both price and volatility.</span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

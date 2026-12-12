@@ -10,11 +10,18 @@
  * not printed yet.
  */
 const REGIMES = { '+-': 'goldilocks', '++': 'reflation', '-+': 'stagflation', '--': 'deflation' };
+// usual = what this desk's own table shows (MD files/REGIME.md, 2007-2026, next-month returns, a tilt only where the bootstrap interval excludes zero).
+// It used to be the education notes' 1970-2024 prose, which contradicted the table (validation 2026-12-12: "long-duration growth stocks have not
+// [liked reflation]" beside Nasdaq +2.4% a month). That prose is kept as `textbook`, for readers that label it as such (js/atlasPosition.js).
 export const REGIME_WORDS = {
-  goldilocks: { label: 'Goldilocks', what: 'growth improving, inflation easing', usual: 'the backdrop that lets central banks sit still: risk assets have liked it, gold and the dollar have not' },
-  reflation:  { label: 'Reflation',  what: 'growth improving, inflation rising', usual: 'commodities and value have liked it; bonds and long-duration growth stocks have not' },
-  stagflation:{ label: 'Stagflation', what: 'growth fading, inflation rising', usual: 'the trap: gold and cash have held; equities and bonds both struggled' },
-  deflation:  { label: 'Deflation / risk-off', what: 'growth fading, inflation easing', usual: 'duration and the dollar have been the shelter; cyclicals, EM and credit the casualties' },
+  goldilocks: { label: 'Goldilocks', what: 'growth improving, inflation easing', usual: 'on this desk\'s 2007-26 data the S&P 500 and Nasdaq have risen the next month (+1.2% and +1.4% a month); gold, bonds, oil, copper and the dollar show no tilt',
+    textbook: 'the backdrop that lets central banks sit still: risk assets have liked it, gold and the dollar have not' },
+  reflation:  { label: 'Reflation',  what: 'growth improving, inflation rising', usual: 'on this desk\'s 2007-26 data the S&P 500 and Nasdaq have risen the next month (+1.5% and +2.4% a month); gold, bonds, oil, copper and the dollar show no tilt',
+    textbook: 'commodities and value have liked it; bonds and long-duration growth stocks have not' },
+  stagflation:{ label: 'Stagflation', what: 'growth fading, inflation rising', usual: 'on this desk\'s 2007-26 data no market shows a next-month tilt; ranges have been widest in this regime for every market',
+    textbook: 'the trap: gold and cash have held; equities and bonds both struggled' },
+  deflation:  { label: 'Deflation / risk-off', what: 'growth fading, inflation easing', usual: 'on this desk\'s 2007-26 data gold has risen the next month (+2.3% a month); equities, bonds and the dollar show no tilt',
+    textbook: 'duration and the dollar have been the shelter; cyclicals, EM and credit the casualties' },
 };
 export const TRANSITIONS = [
   { from: 'goldilocks', to: 'reflation', tells: 'wages accelerating, commodities rising, breakevens widening', typical: '3-6 months' },
@@ -112,5 +119,5 @@ export function regimeNow(hist) {
   if (!hist?.length) return null;
   const sp = spells(hist); const cur = sp[sp.length - 1]; const prev = sp[sp.length - 2] ?? null;
   const w = REGIME_WORDS[cur.regime]; const next = TRANSITIONS.find(t => t.from === cur.regime);
-  return { regime: cur.regime, label: w.label, what: w.what, usual: w.usual, months: cur.months, since: cur.from, previous: prev ? { regime: prev.regime, months: prev.months } : null, watchFor: next ? { to: next.to, tells: next.tells, typical: next.typical } : null, scores: { growth: hist[hist.length - 1].growth, inflation: hist[hist.length - 1].inflation } };
+  return { regime: cur.regime, label: w.label, what: w.what, usual: w.usual, textbook: w.textbook, months: cur.months, since: cur.from, previous: prev ? { regime: prev.regime, months: prev.months } : null, watchFor: next ? { to: next.to, tells: next.tells, typical: next.typical } : null, scores: { growth: hist[hist.length - 1].growth, inflation: hist[hist.length - 1].inflation } };
 }

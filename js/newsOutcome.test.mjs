@@ -109,6 +109,8 @@ t('past the floor it quotes the record AND what the record is expected to be', (
   assert.ok(tt.pct >= 45 && tt.pct <= 55);
   assert.match(tt.line, /coin flip/);
   assert.match(tt.line, /near 50 is the expected result, not a failure/);
+  assert.match(tt.line, /post-release-momentum-pooled and cb-tone-direction: null/, 'cites the tests that stand');
+  assert.match(tt.line, /priced-in-direction and news-asymmetry were reopened by a code audit, not settled/, 'names the reopened ones as not settled');
 });
 
 t('unscorable releases never enter the denominator', () => {

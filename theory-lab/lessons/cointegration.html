@@ -45,7 +45,7 @@
       <li>The Engle-Granger two-step method fixes this: regress the levels to get a hedge ratio β (Step 1), then run an ADF test — with stricter Engle-Granger/MacKinnon critical values, not plain Dickey-Fuller — on the residual spread to check it's actually stationary (Step 2).</li>
       <li>Johansen's test generalizes this to a basket of three or more series at once, avoiding Engle-Granger's arbitrary Y-vs-X choice and finding how many independent cointegrating relationships exist simultaneously.</li>
       <li>The worked AUD/USD-vs-NZD/USD example shows the same high Step-1 R² can hide either a real mean-reverting spread or a spurious one — only the Step-2 ADF test tells them apart<!-- DESK:START -->; this repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) already screens pairs with an Engle-Granger test, but no cointegration-pairs result has been scored on the desk ledger<!-- DESK:END -->.</li>
-      <li><strong>Real-world episode:</strong> LTCM in 1998. Its convergence trades (on-the-run vs off-the-run Treasuries and more) had genuine economic leashes, but after Russia's default the spreads stretched far beyond their history while the fund was levered about 25:1. A Fed-brokered $3.6bn takeover by 14 firms followed.<!-- DESK:START --> This desk's own residual-fade test on FX was null (<code>residual-reversion-fx</code>).<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> LTCM in 1998. Its convergence trades (on-the-run vs off-the-run Treasuries and more) had genuine economic leashes, but after Russia's default the spreads stretched far beyond their history while the fund was levered about 25:1. A Fed-brokered $3.6bn takeover by 14 firms followed.<!-- DESK:START --> This desk's own residual-fade test on FX was banked null (<code>residual-reversion-fx</code>; unverified: a code audit did not trace its scoring).<!-- DESK:END --></li>
     </ul>
   </div>
 
@@ -962,7 +962,7 @@
     <!-- DESK:START -->
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The machinery exists here; a scored result does not.</strong> This repo's pairs backtester (portfolioBacktest/portfolio_backtest.py) screens pairs with statsmodels' Engle-Granger <code>coint</code> test, but no cointegration-pairs result has been scored on the desk ledger.</span></div>
     <!-- DESK:END -->
-    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A cointegrated spread is bounded in the long run, not over your funding horizon.</strong> LTCM's 1998 convergence trades had real economic leashes and still stretched far enough to end the fund.<!-- DESK:START --> On this desk, fading a levels-regression residual on FX was null (residual-reversion-fx: 1/6 instruments, mean hit rate 0.485).<!-- DESK:END --></span></div>
+    <div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A cointegrated spread is bounded in the long run, not over your funding horizon.</strong> LTCM's 1998 convergence trades had real economic leashes and still stretched far enough to end the fund.<!-- DESK:START --> On this desk, fading a levels-regression residual on FX was banked null (residual-reversion-fx: 1/6 instruments, mean hit rate 0.485; unverified by a code audit).<!-- DESK:END --></span></div>
   </div>
 
   <div class="tl-section-mark"><span>Section 06</span></div>

@@ -27,7 +27,7 @@ export const FOMC_MEETINGS = [
   { date: '2027-07-28', sep: false },
   { date: '2027-09-15', sep: true },
   { date: '2027-10-27', sep: false },
-  { date: '2027-12-08', sep: true },
+  { date: '2027-11-17', sep: true },  // Fed calendar (updated 2026-12-09): Nov 16-17 with SEP; no December meeting in 2027
 ];
 
 const DAY_MS = 86_400_000;

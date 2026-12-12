@@ -40,7 +40,9 @@ def wdict(m):
 def main():
     odds, zs = X.odds_tables(), X.zone_sigma()
     P = {"version": "ladder-v2-shadow-2026-11-19", "research_window_end": "2026-08-21",
-         "buckets_london": ["00-07", "07-12", "12-16", "16-22"], "instruments": {}}
+         "buckets_london": ["00-07", "07-12", "12-16", "16-22"],
+         # 2026-12-12 (owner): the odds below are in-sample bucket rates, not the model that passed exhaustion-v2 (see export_exhaustion.py)
+         "odds_label": X.ODDS_LABEL, "odds_note": X.ODDS_NOTE, "instruments": {}}
     # NQ
     rows = pd.read_parquet(ROOT / "analysis/output/ladder-v2-nq/rows_C.parquet").set_index("date")
     w = wdict(E.widths(rows, rows["E6"]))

@@ -486,7 +486,7 @@ function renderExceptions() {
   }
 
   const cs = S.credit?.current;
-  if (cs && cs.exposure < 1) items.push({ cls: cs.exposure === 0 ? 'c-red' : 'c-amber', txt: `Credit stress: CSI ${fmt(cs.csi, 2)}σ → exposure tier ${cs.exposure} (${cs.date})` });
+  if (cs && cs.exposure < 1) items.push({ cls: cs.exposure === 0 ? 'c-red' : 'c-amber', txt: `Credit stress: CSI ${fmt(cs.csi, 2)}σ (${cs.date}); the CSI gate tested null, so this is descriptive only, not a sizing tier` });
 
   for (const c of (S.cot?.instruments || [])) {
     // one scale (owner 2026-12-03): z and percentile of net as a share of open interest; the raw contract-count read is retired
@@ -634,11 +634,12 @@ function renderContext() {
 
   const liq = S.liq;
   if (liq && !liq.error) {
-    cards.push(`<div class="card"><div class="card-hd">Net-liquidity gate ${TRUST.ctx}</div><div class="pad chips">
-      ${chip(`gate: ${liq.gate1 ?? '—'}`, liq.gate1 === 'LONG' ? 'c-green' : liq.gate1 === 'SHORT' ? 'c-red' : 'c-dim')}
-      ${chip(`netliq z ${fmt(liq.netliqZ, 2)}`, 'c-dim')}${chip(`curve z ${fmt(liq.curveZ, 2)}`, 'c-dim')}${chip(`credit z ${fmt(liq.creditZ, 2)}`, 'c-dim')}
+    const nl = Object.values(liq.instruments ?? {})[0] ?? liq;   // information only since 2026-12-12: no gate verdict
+    cards.push(`<div class="card"><div class="card-hd">Net-liquidity reading ${TRUST.ctx}</div><div class="pad chips">
+      ${chip(`net liquidity: ${({ rising: 'adding', falling: 'draining', flat: 'normal pace' })[nl.netliq] ?? '—'}`, 'c-dim')}
+      ${chip(`netliq z ${fmt(nl.netliqZ, 2)}`, 'c-dim')}${chip(`curve z ${fmt(nl.curveZ, 2)}`, 'c-dim')}${chip(`credit z ${fmt(nl.creditZ, 2)}`, 'c-dim')}
       <a class="dim sm" href="global-liquidity.html" target="_blank">GLI ↗</a></div>
-      <div class="dim sm pad">context only — gate backtests did not validate as a standalone signal</div></div>`);
+      <div class="dim sm pad">information only — untested as a filter, it blocks nothing (related studies NULL / UNDERPOWERED)</div></div>`);
   }
 
   const cot = S.cot?.instruments;

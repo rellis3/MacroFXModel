@@ -88,6 +88,8 @@ const bars = syntheticBlocked(Math.ceil((MIN_BARS + 400) / 60), 60, { seed: 7 })
 
   const nearPut = wallModifier({ callWall: 1.1200, putWall: 1.0995, gexProfile: [] }, spot, pip);
   ok(nearPut.near?.level === 'put_wall', 'within tolPips of put wall => classified put_wall');
+  // walls are ordinary levels (wall-placebo null) and FX gamma has no tested effect (gamma-regime-trades-fx): no continuation/fade claim
+  ok(![nearCall, nearPut].some(w => /favou?rs|amplif|dampen/i.test(w.near.effect)), 'wall note claims no untested gamma effect');
 
   const neither = wallModifier({ callWall: 1.1500, putWall: 1.0500, gexProfile: [] }, spot, pip);
   ok(neither.near === null, 'far from both walls => near is null, but maxPain/walls still reported');

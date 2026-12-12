@@ -181,7 +181,7 @@ function renderCalib() {
   const zz = g.z[pi];
   Plotly.react('c2', [{ type:'bar', x, y:zz, marker:{ color:zz.map((v, j) => j === pj ? C.pick : (v >= 0 ? C.warm : C.cool)), line:{ width:0 } }, customdata:g.n[pi], hovertemplate:'%{x}: %{y:+.1f}pp · n %{customdata}<extra></extra>' }], Object.assign(l2, { bargap:0.25 }), cfg);
   document.getElementById('c2t').textContent = `2) the ${qLab(S.pick.q)} line across IV÷σ deciles`;
-  document.getElementById('c2n').textContent = 'The same line goes from too wide on cheap-option days to too tight on rich ones. That tilt is the rich-vol break edge.';
+  document.getElementById('c2n').textContent = 'The same line goes from too wide on cheap-option days to too tight on rich ones. That tilt is what the rich-vol break rule trades; its backtest pass (break-ivrv) is unconfirmed: reopened by audit 2026-12-11 (the checks reused the trades the lead was found on, and the edge is about one spread).';
 }
 
 function renderTime() {

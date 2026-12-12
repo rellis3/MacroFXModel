@@ -31,6 +31,15 @@
  */
 
 import { zqFromCore } from './fedPathYieldsCore.js';
+import { latestAndPrevious as fomcLast } from './fomcCalendar.js';
+import { latestAndPrevious as ecbLast } from './ecbCalendar.js';
+import { latestAndPrevious as boeLast } from './boeCalendar.js';
+import { latestAndPrevious as bojLast } from './bojCalendar.js';
+import { latestAndPrevious as bocLast } from './bocCalendar.js';
+import { latestAndPrevious as rbaLast } from './rbaCalendar.js';
+import { latestAndPrevious as rbnzLast } from './rbnzCalendar.js';
+import { latestAndPrevious as snbLast } from './snbCalendar.js';
+import { latestAndPrevious as beigeLast } from './beigeBookCalendar.js';
 
 export const DESK_PACK_VERSION = 1;
 
@@ -158,11 +167,16 @@ export function eventOddsForDesk(d) {
   return { asOf: d.asOf, note: d.note, events: d.events.filter(e => e.found !== false && e.odds).map(e => ({ country: e.country, event: e.event, ms: e.ms, phase: e.phase, odds: keep(e.odds), say: e.say?.post || e.say?.pre || null })) };
 }
 const F = (skill, path, maxAgeH, extra = {}) => ({ id: path.replace(/\?.*$/, ''), skill, path, maxAgeH, ...extra });
+// A central bank's newest decision on or before `now` (its calendar in js/<bank>Calendar.js), as YYYY-MM-DD. A bank's
+// */latest document older than this does not cover that decision, so the pack marks it stale (validation 2026-12-12:
+// on 11 Dec the desk read the SNB's September summary as current the morning after the 10 Dec decision).
+const CB_LAST = { fomc: fomcLast, ecb: ecbLast, boe: boeLast, boj: bojLast, boc: bocLast, rba: rbaLast, rbnz: rbnzLast, snb: snbLast, beigebook: beigeLast };
+const lastDecisionOf = bank => now => CB_LAST[bank](now)?.latest?.date ?? null;
 
 export const DESK_FEEDS = [
   // ── global ──────────────────────────────────────────────────────────────────
   F('global_market', 'global-read', 2 * H),
-  F('global_market', 'wider-market', 1 * D),
+  F('global_market', 'wider-market', 4 * D, { asOfPath: 'to' }),   // US daily closes, dated by the board's last day (`to`), not its most lagging series
   F('global_market', 'risk-flags', 4 * D),   // US daily closes: a Monday read is ~3 days old by construction
   F('global_market', 'regime', 45 * D),
   F('global_market', 'hmm/regimes', 1 * D),
@@ -170,9 +184,9 @@ export const DESK_FEEDS = [
   F('global_market', 'gpr', 10 * D),
   F('global_market', 'crack', 10 * D),
   F('global_market', 'gold-etf-flow', 5 * D),
-  F('global_market', 'desk-watch', 1 * D),
+  F('global_market', 'desk-watch', 4 * D),   // watch states carry the daily close date: yesterday's (Friday's on a Monday)
   F('global_market', 'spread-episodes/live', 3 * D),
-  F('global_market', 'trend-basket', 3 * D),
+  F('global_market', 'trend-basket', 3 * D, { asOfPath: 'last' }),
   F('global_market', 'daily-snapshot?days=2', 3 * D),
   F('global_market', 'market-sense/last', 10 * D),
   F('global_market', 'world-stress', 1 * D),     // §9ag: one line across risk, credit, funding, basis, EM, liquidity, term premium, rate cycle
@@ -187,7 +201,7 @@ export const DESK_FEEDS = [
   // Moody's series land a day or two late, so over a weekend the newest row is ~4-5 days old while the feed is healthy
   F('credit_funding', 'credit-stress', 6 * D),
   F('credit_funding', 'credit-quality', 6 * D),
-  F('credit_funding', 'credit-board', 4 * D),     // §9ag: IG / BBB / HY / CCC, euro HY, EM corporate spreads with percentiles
+  F('credit_funding', 'credit-board', 6 * D),     // FRED spreads land a day late, so on a Monday the newest row is ~4-5 days old (as credit-stress); §9ag: IG / BBB / HY / CCC, euro HY, EM corporate spreads with percentiles
   F('credit_funding', 'liquidity-board', 10 * D), // §9ag: Fed net liquidity, TGA, reverse repo, reserves
   F('credit_funding', 'xccy-basis', 4 * D),       // §9ag: EUR/GBP/JPY/CHF cross-currency basis (dollar shortage)
   F('credit_funding', 'bank-credit', 120 * D),
@@ -208,34 +222,37 @@ export const DESK_FEEDS = [
   F('events_news', 'fiscal/events', 30 * D, { keep: 'first' }),
   // ── currency ────────────────────────────────────────────────────────────────
   F('rates_cb', 'rates', 4 * D),
-  F('rates_cb', 'rate-diff', 4 * D),
+  F('rates_cb', 'rate-diff', 100 * D),   // monthly FRED short rates; asOf = the oldest currency's last month (2026-12-12), not the build time
   F('rates_cb', 'rates-regime', 4 * D),
   F('rates_cb', 'fed-path', 6 * D, { join: 'core/cb-pricing', trim: fedPathWithCore }),   // zq from the core pricing store (2026-12-03); the Atlanta Fed tracker publishes ~2 business days late (asOf); the fresh leg is zq (fed funds futures, nightly)
   F('rates_cb', 'fed-speakers', 7 * D),
-  F('rates_cb', 'speech-drift', null),          // build list 4: each bank's speakers against its last statement (js/cbSpeeches.js); dated per speech inside
-  ...['fomc', 'ecb', 'boe', 'boj', 'boc', 'rba', 'rbnz', 'snb'].map(b => F('rates_cb', `${b}/latest`, null)),
-  F('rates_cb', 'beigebook/latest', null),
+  F('rates_cb', 'speech-drift', null, { asOfPath: false }),          // build list 4: each bank's speakers against its last statement (js/cbSpeeches.js); dated per speech inside
+  // dated by meetingDate; stale when the bank has decided since (lastDecision), whatever the age (meetings are 6 to 13 weeks apart)
+  ...['fomc', 'ecb', 'boe', 'boj', 'boc', 'rba', 'rbnz', 'snb'].map(b => F('rates_cb', `${b}/latest`, null, { lastDecision: lastDecisionOf(b) })),
+  F('rates_cb', 'beigebook/latest', null, { lastDecision: lastDecisionOf('beigebook') }),
   F('rates_cb', 'policy-rates', 4 * D),        // §9aa: every bank's own policy rate with its date (not the 3m interbank rate)
   F('rates_cb', 'cb-expectations', 3 * D, { join: 'core/cb-pricing', trim: cbxWithCore }),     // numbers from the core pricing store (2026-12-03); §9aa: what short-rate futures price for every bank (laptop IBKR pull)
   F('rates_cb', 'world-rates', 100 * D),   // dated by the month's first day and published weeks after the month ends        // §9af: the world's policy-rate cycle (BIS, ~39 banks, monthly): who is hiking, who is cutting
   F('rates_cb', 'rbnz/decisions', 120 * D),   // OCR decisions from RSS headlines: the RBNZ statements are firewalled from the server
   F('rates_cb', 'treasury-auctions', 10 * D, { keep: 'first' }),
-  F('yields_curve', 'yield-curve', 4 * D),
+  F('yields_curve', 'yield-curve', 100 * D),   // monthly averages; asOf = the oldest currency's last month
   F('yields_curve', 'intl-yields', 4 * D),
   F('yields_curve', 'global-yields', 4 * D),     // §9ag: 2y/10y for US, DE, UK (5y), JP, CA, AU; 2y gap to the US and its link to each currency
   F('yields_curve', 'term-premium', 12 * D),      // §9ag: Kim-Wright 10y term premium vs the expectations part of the 10y
-  F('yields_curve', 'real-yield', 4 * D),
-  F('yields_curve', 'yield-context', 4 * D),
+  F('yields_curve', 'real-yield', 100 * D),   // monthly 10y minus CPI y/y; asOf = the oldest currency's last month
+  // the route reads one pair (?symbol=, the four it holds legs for); with no symbol it only ever answered "no yield spread for " (fixed 2026-12-12)
+  ...['EUR_USD', 'GBP_USD', 'EUR_GBP', 'USD_JPY'].map(p => F('yields_curve', `yield-context?symbol=${p}`, 4 * D, { id: `yield-context:${p.replace('_', '')}` })),
   F('yields_curve', 'yield-coupling', 4 * D),
   F('yields_curve', 'yield-spread/plan', 4 * D),
-  ...['cpi', 'ppi', 'gdp', 'ism', 'labor-market', 'retail-sales', 'trade-balance', 'consumer-confidence'].map(p => F('macro_economy', p, 100 * D)),
+  F('macro_economy', 'gdp', 220 * D),   // quarterly, dated the quarter's first day: Q3 (1 Jul) stays the newest until the Q4 advance print in late January
+  ...['cpi', 'ppi', 'ism', 'labor-market', 'retail-sales', 'trade-balance', 'consumer-confidence'].map(p => F('macro_economy', p, 100 * D)),
   F('macro_economy', 'econ-surprise', 7 * D, { maxBytes: 400_000 }),   // oversize at 150 KB on the first Railway pack
-  F('macro_economy', 'econ-trend', 45 * D),
+  F('macro_economy', 'econ-trend', 45 * D, { asOfPath: 'last' }),
   F('macro_economy', 'nowcast', 10 * D),
-  F('macro_economy', 'macro-scorecard', 4 * D),
+  F('macro_economy', 'macro-scorecard', 70 * D),   // ranks monthly and quarterly prints; dated by the newest of them (a month's 1st)
   F('macro_economy', 'macro-changes', 7 * D),
-  F('cot_positioning', 'cot-state', 10 * D),
-  F('cot_positioning', 'cot-extremes', 10 * D, { trim: cotOneScale }),   // one scale: the raw contract-count percentile is cut (2026-12-03)
+  F('cot_positioning', 'cot-state', 12 * D),   // CFTC: Tuesday's report lands on Friday, so the newest is ~10.9 days old just before the next release
+  F('cot_positioning', 'cot-extremes', 12 * D, { trim: cotOneScale }),   // one scale: the raw contract-count percentile is cut (2026-12-03)
   F('cot_positioning', 'oanda-book/history', 2 * D),
   // ── asset ───────────────────────────────────────────────────────────────────
   F('vol_iv', 'vol-forecast', 1 * D, { maxBytes: 400_000 }),   // the core vol feed: every instrument's lines; ~200 KB raw
@@ -243,13 +260,13 @@ export const DESK_FEEDS = [
   F('vol_iv', 'vol-forecast/persist-ladder/json', 1 * D),   // "Forecast · chosen ★" (forecast-pick, validated): the card price lines where it covers the market (prereg A17)
   F('vol_iv', 'vol-forecast/weekly', 7 * D),
   F('vol_iv', 'vol-forecast/intelligence', 1 * D),
-  F('vol_iv', 'cvol', 3 * D),
+  F('vol_iv', 'cvol', 5 * D),   // FRED daily vol indices: Thursday's close is the newest on a Monday morning; stale series are named by the payload (staleParts)
   F('vol_iv', 'forecast-path/summary', 3 * D),
   F('vol_iv', 'forecast-path/iv', 3 * D),
   F('vol_iv', 'exhaustion-ladder', 8 * D),
   F('vol_iv', 'options-skew', 4 * D),           // risk reversals, butterflies, ATM vol (laptop IBKR pull, js/optionsSkew.js)   // a weekly refit (serviceFlags exhaustionLadder)
   F('vol_iv', 'daily-read', 3 * D, { trim: dailyReadSlice }),   // the payload carries every scored day since September (240 KB): the analyst gets the newest 10
-  F('vol_iv', 'today-reads', 1 * D),
+  F('vol_iv', 'today-reads', 4 * D),   // built the evening before from that day's closes (Friday's on a Monday)
   F('options_oi', 'oi-today', 3 * D),
   F('options_oi', 'oi-levels', 3 * D),
   F('options_oi', 'chain-read', 3 * D),
@@ -260,8 +277,8 @@ export const DESK_FEEDS = [
   F('levels_structure', 'range-calls', 3 * D),
   F('levels_structure', 'daily-open-fib', 3 * D),
   // ── evidence & memory ───────────────────────────────────────────────────────
-  F('evidence_memory', 'ledger', 7 * D),
-  F('evidence_memory', 'direction-ledger', 7 * D),
+  F('evidence_memory', 'ledger', 7 * D, { asOfPath: 'latestDay' }),
+  F('evidence_memory', 'direction-ledger', 7 * D, { asOfPath: 'last' }),
   F('evidence_memory', 'data-health', 1 * D),
   F('evidence_memory', 'morning-brief', 3 * D),
   F('evidence_memory', 'eod-review', 3 * D),
@@ -274,8 +291,8 @@ export const DESK_FEEDS = [
 
 /** Feeds read once per instrument. `{inst}` is the upper-case key, `{lower}` the lower-case one. */
 export const DESK_INSTRUMENT_FEEDS = [
-  { skill: 'options_oi', tpl: 'swing-map?inst={inst}', base: 'swing-map', maxAgeH: 3 * D, subset: 'swingMap' },
-  { skill: 'levels_structure', tpl: 'trade-decision/state/{lower}', base: 'trade-decision/state', maxAgeH: 1 * D, subset: 'tde' },
+  { skill: 'options_oi', tpl: 'swing-map?inst={inst}', base: 'swing-map', maxAgeH: 5 * D, subset: 'swingMap' },   // dated by its OI lines (CME, a day late: Thursday's on a Monday)
+  { skill: 'levels_structure', tpl: 'trade-decision/state/{lower}', base: 'trade-decision/state', maxAgeH: 2 * D, subset: 'tde' },   // dated by its newest input (the daily macro read is yesterday's)
 ];
 
 /** The full list of requests for one build, instrument feeds expanded. */
@@ -308,10 +325,19 @@ export function londonClock(now) {
   return { hour, minute, weekday: !['Sat', 'Sun'].includes(parts.weekday) };
 }
 
-// Field names that say when a payload's data is from, in priority order. A top-level hit wins; otherwise the
-// newest hit one level down (payloads keyed by instrument or by series).
-const ASOF_KEYS = ['asOf', 'as_of', 'asof', 'dataAsOf', 'latestDate', 'lastDate', 'last_date', 'updatedAt', 'updated_at', 'lastUpdated',
-  'updated', 'generatedAt', 'generated_at', 'builtAt', 'fetchedAt', 'computedAt', 'ts', 'timestamp', 'date', 'day'];
+// When is a payload's data from? Two kinds of field (validation pass 2026-12-12: only 27 of 132 feeds were dated by a
+// data date; a payload rebuilt this morning from week-old data read as 0h old because its build stamp won):
+//   DATA_KEYS   the date of the data itself (an observation, a session, a report, a meeting).
+//   BUILD_KEYS  when the payload was computed or fetched. Used only when no data date is found, and labelled 'built'.
+// STRONG data keys are searched at the top level, then one level down (objects and the rows of an array), then two
+// levels down (by currency, by instrument); the newest hit at the first level that has one wins. 'date' and 'day' are
+// weaker (calendars and request echoes use them too) and are tried after every strong key, objects only.
+const STRONG_DATA_KEYS = ['asOf', 'as_of', 'asof', 'dataAsOf', 'asOfDate', 'asOfDay', 'latestDate', 'latestDay', 'lastDate', 'last_date', 'lastAsOf',
+  'reportDate', 'report_date', 'session_date', 'sessionDate', 'meetingDate', 'meeting_date'];
+const WEAK_DATA_KEYS = ['date', 'day'];
+const BUILD_KEYS = ['updatedAt', 'updated_at', 'lastUpdated', 'updated', 'generatedAt', 'generated_at', 'builtAt', 'fetchedAt', 'fetched_at',
+  'computedAt', 'computed_at', 'ts', 'timestamp'];
+const MIN_DATE_MS = Date.UTC(2000, 0, 1);   // a small number under a date key (a count, a price) is not a date
 
 /** A date-like value as ms, or null. Numbers below 1e11 are taken as seconds. */
 export function toMs(v) {
@@ -323,27 +349,82 @@ export function toMs(v) {
   return Number.isFinite(ms) ? ms : null;
 }
 
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 /**
- * When a payload's data is from, as { ms, key } or null. Times more than a day in the future are ignored (a
- * calendar's next event is not the feed's as-of).
+ * When a payload's data is from, as { ms, key, kind } or null. kind 'data' = a data date; kind 'built' = only a
+ * build or fetch stamp was found, so the age is how long ago it was built, not how old its data is. Times more than
+ * a day in the future are ignored (a calendar's next event is not the feed's as-of).
  */
 export function findAsOf(json, now) {
-  if (!json || typeof json !== 'object' || Array.isArray(json)) {
-    if (Array.isArray(json)) {               // an array of rows: the newest dated row
+  if (Array.isArray(json)) {               // an array of rows: the newest dated row
+    let best = null;
+    const rank = h => (h.kind === 'data' ? 1 : 0);   // a row's data date beats another row's build stamp
+    for (const row of json.slice(-200)) { const h = findAsOf(row, now); if (h && (!best || rank(h) > rank(best) || (rank(h) === rank(best) && h.ms > best.ms))) best = h; }
+    return best;
+  }
+  if (!isObj(json)) return null;
+  const ok = ms => ms != null && ms >= MIN_DATE_MS && ms <= now + D * 3600e3;
+  // A value under a data key: a date, or a map of dates (cvol's asOf: { EVZCLS: '2025-03-11', GVZCLS: '2026-12-09' }) whose newest counts.
+  const valMs = (v, allowMap) => {
+    const ms = toMs(v); if (ok(ms)) return ms;
+    if (allowMap && isObj(v)) { let b = null; for (const x of Object.values(v)) { const m = toMs(x); if (ok(m) && (b == null || m > b)) b = m; } return b; }
+    return null;
+  };
+  // Objects to search at each depth, with their path. Depth 1 includes the rows of a top-level array field (last 200).
+  const levels = [[['', json]]];
+  for (let d = 1; d <= 2; d++) {
+    const next = [];
+    for (const [path, o] of levels[d - 1]) for (const [k, v] of Object.entries(o)) {
+      const p = path ? `${path}.${k}` : k;
+      if (isObj(v)) next.push([p, v]);
+      else if (d === 1 && Array.isArray(v)) for (const row of v.slice(-200)) if (isObj(row)) next.push([`${p}[]`, row]);
+    }
+    levels.push(next);
+  }
+  const search = (keys, depths, { rows = true, maps = false } = {}) => {
+    for (const d of depths) {
       let best = null;
-      for (const row of json.slice(-200)) { const h = findAsOf(row, now); if (h && (!best || h.ms > best.ms)) best = h; }
-      return best;
+      for (const [path, o] of levels[d]) {
+        if (!rows && path.includes('[]')) continue;
+        for (const k of keys) { const ms = valMs(o[k], maps); if (ms != null && (!best || ms > best.ms)) best = { ms, key: path ? `${path}.${k}` : k }; }
+      }
+      if (best) return best;
     }
     return null;
+  };
+  const data = search(STRONG_DATA_KEYS, [0, 1, 2], { maps: true }) ?? search(WEAK_DATA_KEYS, [0, 1, 2], { rows: false });
+  if (data) return { ...data, kind: 'data' };
+  const built = search(BUILD_KEYS, [0, 1], { rows: false });
+  return built ? { ...built, kind: 'built' } : null;
+}
+
+/** findAsOf, or the date at a feed's own `asOfPath` (dot path) when it has one; asOfPath false = never dated. */
+export function asOfAt(json, asOfPath, now) {
+  if (asOfPath === false) return null;
+  if (typeof asOfPath === 'string' && isObj(json)) {
+    const v = asOfPath.split('.').reduce((o, k) => (o == null ? o : o[k]), json), ms = toMs(v);
+    if (ms != null && ms >= MIN_DATE_MS && ms <= now + D * 3600e3) return { ms, key: asOfPath, kind: 'data' };
   }
-  const ok = ms => ms != null && ms <= now + D * 3600e3;
-  for (const k of ASOF_KEYS) { const ms = toMs(json[k]); if (ok(ms)) return { ms, key: k }; }
-  let best = null;
-  for (const [k1, v] of Object.entries(json)) {
-    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-    for (const k of ASOF_KEYS) { const ms = toMs(v[k]); if (ok(ms) && (!best || ms > best.ms)) best = { ms, key: `${k1}.${k}` }; }
-  }
-  return best;
+  return findAsOf(json, now);
+}
+
+/**
+ * A payload's own staleness flags: `stale: true` at the top level or one level down (rates-regime's state.stale), and a
+ * map of per-series flags (cvol's stale: { EVZCLS: true, GVZCLS: false }). Returns { all, parts }: all = the payload
+ * says it is stale as a whole (a top-level true, a nested true, or every series in a map flagged); parts = the names
+ * the payload flags, for the analyst's header.
+ */
+export function staleFlags(json) {
+  if (!isObj(json)) return { all: false, parts: [] };
+  const parts = []; let all = false;
+  const read = (v, where) => {
+    if (v === true) { all = true; parts.push(where); }
+    else if (isObj(v)) { const ks = Object.keys(v).filter(k => typeof v[k] === 'boolean'); const t = ks.filter(k => v[k] === true);
+      if (t.length) { parts.push(...t.map(k => (where === 'stale' ? k : `${where}.${k}`))); if (t.length === ks.length) all = true; } }
+  };
+  read(json.stale, 'stale');
+  for (const [k, v] of Object.entries(json)) if (isObj(v) && v.stale === true) read(true, `${k}.stale`);
+  return { all, parts };
 }
 
 /** Whether a payload has nothing in it. `{ ok: false, ... }` counts as empty: the route said it has no data. */
@@ -351,7 +432,7 @@ export function isEmptyPayload(json) {
   if (json == null) return true;
   if (Array.isArray(json)) return json.length === 0;
   if (typeof json !== 'object') return json === '';
-  if (json.ok === false) return true;
+  if (json.ok === false || json.available === false) return true;   // available:false = the route had nothing to say (e.g. yield-context "thin data")
   const keys = Object.keys(json).filter(k => !['ok', 'cached', 'error', 'note'].includes(k));
   if (!keys.length) return true;
   return keys.every(k => { const v = json[k]; return v == null || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length); });
@@ -404,17 +485,27 @@ export function packEntry(feed, result, now, { maxBytes = feed.maxBytes ?? 150_0
     const why = ['error', 'message', 'reason', 'note'].map(k => json?.[k]).find(v => typeof v === 'string' && v) ?? null;
     return { ...base, status: 'empty', ...(why ? { error: why.slice(0, 300) } : {}), asOf: null, data: null };
   }
-  const hit = findAsOf(json, now);
+  const hit = asOfAt(json, feed.asOfPath, now);
   const asOf = hit ? new Date(hit.ms).toISOString() : null;
   const ageH = hit ? Math.round(((now - hit.ms) / 3600e3) * 10) / 10 : null;
-  const stale = feed.maxAgeH != null && ageH != null && ageH > feed.maxAgeH;
+  // Stale when (a) the data is older than the feed allows, (b) the payload flags itself stale, or (c) a central-bank
+  // document predates that bank's latest decision (feed.lastDecision, from the bank's calendar).
+  const flags = staleFlags(json);
+  const decision = feed.lastDecision ? feed.lastDecision(now) : null;
+  const behindDecision = decision && hit?.kind === 'data' && toMs(decision) > hit.ms ? decision : null;
+  const staleWhy = feed.maxAgeH != null && ageH != null && ageH > feed.maxAgeH ? `${hit.kind === 'built' ? 'built' : 'data'} ${ageH}h old, this feed allows ${feed.maxAgeH}h`
+    : flags.all ? `the payload marks itself stale (${flags.parts.join(', ')})`
+    : behindDecision ? `a decision on ${behindDecision} is not in this document (it covers ${asOf.slice(0, 10)})`
+    : null;
+  const stale = staleWhy != null;
+  const dating = { asOfKind: hit?.kind ?? null, ...(staleWhy ? { staleWhy } : {}), ...(flags.parts.length ? { staleParts: flags.parts.slice(0, 12) } : {}) };
   const rawBytes = bytesOf(json);
   let { data, truncated } = slimPayload(json, { keep: feed.keep ?? 'last' });
   let bytes = bytesOf(data);
   if (bytes > maxBytes) { ({ data, truncated } = slimPayload(json, { keep: feed.keep ?? 'last', maxArray: 15, maxString: 1500, maxDepth: 6 })); bytes = bytesOf(data); }
-  if (bytes > maxBytes) return { ...base, status: 'oversize', asOf, asOfKey: hit?.key ?? null, ageH, rawBytes, data: null, shape: shapeOf(json) };
+  if (bytes > maxBytes) return { ...base, status: 'oversize', asOf, asOfKey: hit?.key ?? null, ...dating, ageH, rawBytes, data: null, shape: shapeOf(json) };
   return {
-    ...base, status: stale ? 'stale' : 'ok', asOf, asOfKey: hit?.key ?? null, ageH, maxAgeH: feed.maxAgeH ?? null,
+    ...base, status: stale ? 'stale' : 'ok', asOf, asOfKey: hit?.key ?? null, ...dating, ageH, maxAgeH: feed.maxAgeH ?? null,
     rawBytes, bytes, ...(truncated.length ? { truncated: truncated.slice(0, 40), truncatedCount: truncated.length } : {}), data,
   };
 }
@@ -423,13 +514,15 @@ export function packEntry(feed, result, now, { maxBytes = feed.maxBytes ?? 150_0
 export function packHealth(entries) {
   const blank = () => ({ ok: 0, stale: 0, empty: 0, error: 0, timeout: 0, oversize: 0, total: 0 });
   const all = blank(), bySkill = {};
-  const gaps = [];
+  const gaps = [], dating = { data: 0, built: 0, none: 0 }, unknownAge = [];
   for (const e of entries) {
     const s = (bySkill[e.skill] ??= blank());
     all[e.status]++; all.total++; s[e.status]++; s.total++;
-    if (e.status !== 'ok') gaps.push({ id: e.id, skill: e.skill, status: e.status, ...(e.ageH != null ? { ageH: e.ageH } : {}), ...(e.error ? { error: e.error } : {}) });
+    if (e.status !== 'ok') gaps.push({ id: e.id, skill: e.skill, status: e.status, ...(e.ageH != null ? { ageH: e.ageH } : {}), ...(e.staleWhy ? { why: e.staleWhy } : {}), ...(e.error ? { error: e.error } : {}) });
+    // How each usable feed was dated: by its data, only by a build stamp, or not at all (its data age is unknown).
+    if (e.status === 'ok' || e.status === 'stale') { const k = e.asOfKind ?? 'none'; dating[k] = (dating[k] ?? 0) + 1; if (k !== 'data') unknownAge.push(e.id); }
   }
-  return { ...all, usable: all.ok + all.stale, bySkill, gaps };
+  return { ...all, usable: all.ok + all.stale, bySkill, gaps, dating, unknownAge };
 }
 
 /**

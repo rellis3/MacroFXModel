@@ -57,7 +57,7 @@ function lastAndChange(pts, days = 30) {
  * One row per economy. Every figure is labelled context: none is a tested lean (nowcasts N1 null, surprise index
  * untested as a direction, COT crowding states null except D).
  */
-export function summariseEconomies({ surprise = null, nowcast = null, fedPath = null, fredHist = {}, intlYields = null, cot = null } = {}) {
+export function summariseEconomies({ surprise = null, nowcast = null, fedPath = null, fredHist = {}, intlYields = null, cot = null, now = new Date() } = {}) {
   const ccyOf = s => surprise?.byCcy?.[s] ?? null;
   const y = (key) => key === 'us10y' ? lastAndChange(fredHist?.us10y) : lastAndChange(intlYields?.[key] ?? fredHist?.[key]);
   const rows = ECONOMIES.map(e => {
@@ -76,7 +76,10 @@ export function summariseEconomies({ surprise = null, nowcast = null, fedPath = 
                     gdpNow: num(nowcast.gdpnow?.value), gdpQuarter: nowcast.gdpnow?.quarter ?? null, asOf: nowcast.cleveland?.asOf ?? isoOf(nowcast.at) };
   }
   if (fedPath && fedPath.ok !== false) {
-    const w = fedPath.windows?.[0], m = fedPath.zq?.meetings?.[0];
+    // The next meeting is the first one not yet held: /api/fed-path keeps the meeting just held in its list
+    // (2026-12-11: the 2026-12-09 meeting still showed as "next" two days after the decision).
+    const today = new Date(now).toISOString().slice(0, 10);
+    const w = fedPath.windows?.[0], m = (fedPath.zq?.meetings ?? []).find(x => x?.meeting && String(x.meeting).slice(0, 10) >= today);
     usd.policyPath = { currentRange: fedPath.currentRange ?? null, nextWindow: w ? { ref: w.ref, cutPct: num(w.cut), hikePct: num(w.hike), mean: num(w.mean) } : null,
                        nextMeeting: m ? { date: m.meeting, moveBp: num(m.moveBp), direction: m.direction ?? null } : null, asOf: fedPath.asOf ?? null, ageDays: fedPath.ageDays ?? null };
   }

@@ -40,7 +40,7 @@ const fx = () => {
     OI: { data: { NAS100_USD: { spot: 27739, refMove: { move: 867 }, maxPain: 28785, gexFlip: 28108, callWall: 29335, putWall: 25935, savedAt: '16/11/2026, 06:47' } } },
     CRED: { rows: [{ id: 'BAMLH0A3HYC', label: 'US CCC', oas: 1314, chg20d: 32, pctile5y: 98, pctile1y: 95 }, { id: 'BAMLC0A0CM', label: 'US investment grade', oas: 89, chg20d: 5, pctile5y: 63, pctile1y: 92 }] },
     FUND: { items: [{ id: 'rrp', stat: { value: 0.325, pctile: 9, change: 0.2 } }, { id: 'reserves', stat: { value: 2960.6, pctile: 70, change: -61.5 } }, { id: 'basisTrade', stat: { value: -764.6, pctile: 11, change: -67 } }] },
-    GATE: { instruments: Object.fromEntries(['NAS100_USD', 'SPX500_USD', 'US30_USD', 'US2000_USD', 'DE30_USD', 'UK100_GBP'].map(k => [k, { composite: 'BLOCKED', creditZ: -1.47, curveZ: -1.69 }])) },
+    GATE: { instruments: Object.fromEntries(['NAS100_USD', 'SPX500_USD', 'US30_USD', 'US2000_USD', 'DE30_USD', 'UK100_GBP'].map(k => [k, { netliq: 'flat', netliqZ: 0.004, creditZ: -1.47, curveZ: -1.69, reading: 'net liquidity changing at a normal pace' }])) },
     BARS5: { bars: bars(1, 5) }, BARS15: { bars: bars(13, 15) }, RR: { live: [] }, ARCH: { issues: [{ kind: 'desk-evening', date: '2026-11-15', subject: 'Evening: Hot PPI and hawkish Fed talk lift the dollar' }] },
   };
 };
@@ -101,7 +101,7 @@ test('print: A4 portrait, @page, colour printing kept, the poster is page 1, pag
 test('the poster explains the issue: headline, big picture, three warning lights, strength ladder, events, review, triggers; every number matches the issue; no text is clipped', async () => {
   const PO = await import('./newsletterTermV2Poster.js'), m = model(), { svg, placed } = PO.renderPosterV2(m), txt = svg.replace(/<[^>]+>/g, ' ');
   assert.match(svg, /viewBox="0 0 1080 1500"/); assert.match(txt, /RISK-OFF/); assert.match(txt, /MEDIUM CONVICTION/); assert.match(txt, /THREE WARNING LIGHTS/); assert.match(txt, /CURRENCY STRENGTH LADDER/); assert.match(txt, /TODAY'S EVENTS/); assert.match(txt, /YESTERDAY'S REVIEW/); assert.match(txt, /WHAT COULD CHANGE THE VIEW/); assert.match(txt, /RISK CONCENTRATION/);
-  assert.match(txt, /1,314 bp/); assert.match(txt, /98th percentile of five years/); assert.match(txt, /BLOCKED/); assert.match(txt, /\$765bn/); assert.match(txt, /3\.21 effective bets/); assert.match(txt, /\+0\.32u/); assert.match(txt, /HISTORICAL REVIEW, NOT PROOF OF EDGE/);
+  assert.match(txt, /1,314 bp/); assert.match(txt, /98th percentile of five years/); assert.match(txt, /NORMAL PACE/); assert.doesNotMatch(txt, /BLOCKED/); assert.match(txt, /information only/); assert.match(txt, /\$765bn/); assert.match(txt, /3\.21 effective bets/); assert.match(txt, /\+0\.32u/); assert.match(txt, /HISTORICAL REVIEW, NOT PROOF OF EDGE/);
   assert.ok(m.poster.headline === m.headline && txt.includes('Credit cracks at the tail'), 'the poster headline is the issue headline');
   assert.ok(placed.length > 20 && !placed.some(l => l.overflow), 'no wrapped block overflows its lines: ' + JSON.stringify(placed.find(l => l.overflow)));
   for (const l of placed) { const left = l.anchor === 'middle' ? l.x - l.w / 2 : l.anchor === 'end' ? l.x - l.w : l.x, right = left + l.w; assert.ok(left >= 8 && right <= 1072, `inside the canvas: ${l.text}`); assert.ok(l.w <= l.maxW + 1, `fits its wrap width: ${l.text}`); }
@@ -190,4 +190,9 @@ test('layout: full-bleed page, content flows (no whole-section page breaks), hea
 test('word range for the written issue (about 4,500 words on live data; wide bounds here) and the render check is available when asked for', async () => {
   const m = model(); assert.ok(m.words > 900 && m.words < 8000, `words ${m.words}`);
   if (process.env.NEWSLETTER_RENDER_CHECK) { const { spawnSync } = await import('node:child_process'); const r = spawnSync('python', ['scripts/newsletter_term_v2_pagecheck.py', process.env.NEWSLETTER_RENDER_CHECK], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout + r.stderr); }
+});
+
+test('an evidence chip for an entry the code audit reopened says so (credit-leads-equities), and a standing one does not', () => {
+  assert.match(N.evidenceChip('credit-leads-equities', 'x').verdict, /^NULL \(reopened, not settled\)$/);
+  assert.equal(N.evidenceChip('vix-inversion', 'x').verdict, 'VALIDATED');
 });

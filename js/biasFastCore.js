@@ -85,6 +85,18 @@ export function callWords(c, target) {
   return `since 07:00: dollar ${pct(c.U)}, US 2y price ${bp(-c.Y)}; implies ${target} ${c.z >= 0 ? '+' : '−'}${Math.abs(c.z).toFixed(2)}σ (dollar ${c.partU >= 0 ? '+' : '−'}${Math.abs(c.partU).toFixed(2)}, 2y ${c.partY >= 0 ? '+' : '−'}${Math.abs(c.partY).toFixed(2)}); ${target} itself ${c.ownZ == null ? 'n/a' : `${c.ownZ >= 0 ? '+' : '−'}${Math.abs(c.ownZ).toFixed(2)}σ`}`;
 }
 
+/** Why a fitted market has no call: names the US 2y bond CFD when it is the missing input (OANDA's bond CFDs printed nothing after 2026-12-04).
+ *  The 2y leg is an hourly move since 07:00, so there is no daily fallback: the call stays null with this reason. */
+export function noCallWhy(panel, si, target, slot) {
+  const i = HOURS.indexOf(slot);
+  if (i >= 1 && rates(panel, si, 0, i) == null) {
+    const row = panel.px[RATES.key] ?? [];
+    let last = null; for (let j = si; j >= 0 && !last; j--) if ((row[j] ?? []).some(v => v != null)) last = panel.sessions[j];
+    return `no US 2y bond CFD price since 07:00 (${OANDA[RATES.key]} last priced ${last ?? 'never in the panel'}); the 2y leg needs hourly moves, so no daily fallback`;
+  }
+  return 'missing prices since 07:00';
+}
+
 /** Live: every target's fit (on sessions before the last) and its call at `slot` on the last session of the panel. */
 export function liveCalls(panel, slot, { targets = TARGETS } = {}) {
   const si = panel.sessions.length - 1, out = {};
@@ -93,7 +105,7 @@ export function liveCalls(panel, slot, { targets = TARGETS } = {}) {
     const fit = fitBeta(panel, si, t);
     if (!fit.ok) { out[t] = { ok: false, why: fit.why }; continue; }
     const c = callAt(panel, si, t, slot, fit);
-    out[t] = c ? { ok: true, ...c, bU: fit.bU, bY: fit.bY, sigma: fit.sigma, lagging: c.dir !== 0 && c.momDir !== 0 && c.dir !== c.momDir } : { ok: false, why: 'missing prices since 07:00' };
+    out[t] = c ? { ok: true, ...c, bU: fit.bU, bY: fit.bY, sigma: fit.sigma, lagging: c.dir !== 0 && c.momDir !== 0 && c.dir !== c.momDir } : { ok: false, why: noCallWhy(panel, si, t, slot) };
   }
   return { date: panel.sessions[si], slot, calls: out };
 }

@@ -50,7 +50,11 @@ export const SLICES = {
   'trend-basket': d => slimDefault(pick(d, ['last', 'current', 'oos'])),
   'daily-snapshot': d => slimDefault((d.days ?? []).slice(-1)[0] ?? null, { maxArray: 6 }),
   // ── credit and funding ──
-  'credit-stress': d => slimDefault(pick(d, ['last', 'current', 'primary', 'secondary', 'vega'])),
+  // the CSI exposure gate tested NULL (MD files/CREDIT_STRESS_TEST.md, run 2026-07-18: gating made the book worse out of sample). The tier is dropped and the
+  // verdict travels with the slice, so the analyst never sees a sizing tier without it (validation 2026-12-12).
+  'credit-stress': d => { const { exposure, ...current } = d?.current ?? {};
+    return { ...slimDefault(pick({ ...d, current: d?.current ? current : undefined }, ['last', 'current', 'primary', 'secondary', 'vega', 'evaluation'])),
+      gate: 'tested: null (no-gate, MD files/CREDIT_STRESS_TEST.md 2026-07-18): the CSI exposure tiers are not a sizing rule; the CSI is a descriptive stress read only' }; },
   'liquidity-pulse/data': d => ({ stats: slimDefault(d.stats), recent: (d.dates ?? []).slice(-5).map((dt, i, a) => ({ date: dt, liqPulse: d.liqPulse?.slice(-a.length)[i] ?? null })) }),
   'bank-credit': d => slimDefault(pick(d, ['latest', 'firstSeen', 'line', 'headline', 'currencies']), { maxArray: 5 }),
   // ── events ──
@@ -61,7 +65,7 @@ export const SLICES = {
   'release-calls': d => slimDefault(pick(d, ['calls', 'summary']), { maxArray: 10 }),
   'fiscal/events': d => slimDefault(pick(d, ['events']), { maxArray: 5, keep: 'first' }),
   // ── rates and central banks ──
-  'rates': d => slimDefault(pick(d, ['now', 'change20d', 'pct5y', 'pct10y', 'plumbing', 'at'])),
+  'rates': d => slimDefault(pick(d, ['now', 'change20d', 'fieldNotes', 'pct5y', 'pct10y', 'plumbing', 'at'])),   // fieldNotes: policy is the UPPER bound; change20d units
   'fed-path': d => slimDefault(pick(d, ['asOf', 'ageDays', 'currentRange', 'note', 'windows', 'zq', 'source'])),
   ...Object.fromEntries(['fomc', 'ecb', 'boe', 'boj', 'boc', 'rba', 'rbnz', 'snb'].map(b => [`${b}/latest`, CB])),
   // the speakers since each bank's last statement: drift per bank and the scored speeches (no full texts)
@@ -69,6 +73,13 @@ export const SLICES = {
     recent: (d.recent ?? []).slice(0, 14).map(e => ({ ...pick(e, ['bank', 'date', 'speaker', 'role', 'tier', 'relevance', 'score', 'delta', 'headline', 'currency']), quote: e.keyQuotes?.[0]?.quote ?? null })) }),
   'beigebook/latest': d => ({ meetingDate: d.meetingDate, generatedAt: d.generatedAt, analysis: slimDefault(d.analysis, { maxArray: 6, maxString: 500 }) }),
   // ── yields ──
+  // Validation 2026-12-12: 'latestReal' was cited as 'US real 10Y yield 1.24%' while the market (TIPS) real yield was 2.8%; it is
+  // the monthly 10y average minus the last CPI y/y. The slice names it for what it is (same numbers, nothing computed).
+  'real-yield': d => ({ measure: 'ex-post real rate, monthly: the 10-year government yield (monthly average) minus the latest CPI y/y. NOT the market (TIPS or linker) real yield; call it "the 10y less CPI inflation". Each currency is dated by its own month.',
+    byCcy: mapObj(d.byCcy, r => ({ tenYearLessCpiYoy: r.latestReal ?? null, y10MonthlyAvg: r.latestY10 ?? null, cpiYoy: r.latestCpiYoy ?? null, month: r.latestDate ?? null, z: r.z ?? null, score: r.score ?? null })),
+    generatedAt: d.generatedAt ?? null }),
+  'yield-curve': d => ({ measure: 'monthly, not today\'s curve: each currency\'s 10y minus its short rate as monthly averages dated the 1st. z and score place the slope against its own history (negative = flatter than usual, which is not the same as inverted; `inverted` says that). For the US curve today use global-yields (slope, curve20d).',
+    byCcy: d.byCcy ?? null, generatedAt: d.generatedAt ?? null }),
   'yield-coupling': d => slimDefault(pick(d, ['fxInstrument', 'spreads', 'ceiling', 'note'])),
   'intl-yields': d => ({ meta: d.meta, latest: mapObj(d.series, s => (Array.isArray(s) ? s.slice(-5) : s)) }),
   // ── macro ──

@@ -130,7 +130,8 @@ export const DATASETS = {
     oldWays: [],
     readers: ['swing-book.html (owner)'],
     findings: ['2026-12-06 SHADOW (owner: "a fx, indices and metals bias engine which we can at midnight London trade on"): validated inputs from macro-input-horizon-map-confirm (FX 2y-gap shock) and commodity-rules-heldout (dollar -> metals, US 2y 3m -> energy); indices LOW only. Midnight snapshot + forward book in KV from day one; exits per swing-monitor-test3 (fixed hold + stop).',
-      '2026-12-06 v2 (owner: "fix them all"): late 2y days nowcast from bond futures; more inputs as small votes (strength, risk-off, VIX term, VXN, US surprises, dollar/2y for indices and energy; COT shown); correlated calls share one 1% risk budget, book cap 3%; event risk and for/against shown; indices watch-only (swing-book-index-inputs 2005-09: UNDERPOWERED, wrong-sign lean).'],
+      '2026-12-06 v2 (owner: "fix them all"): late 2y days nowcast from bond futures; more inputs as small votes (strength, risk-off, VIX term, VXN, US surprises, dollar/2y for indices and energy; COT shown); correlated calls share one 1% risk budget, book cap 3%; event risk and for/against shown; indices watch-only (swing-book-index-inputs 2005-09: UNDERPOWERED, wrong-sign lean).',
+      '2026-12-12 v3 core-swingbook-3 (owner): commodity-rules-heldout reopened (DESIGN), so the dollar -> metals and US 2y 3-month -> energy rules are shadow only (S; I = in-sample where the market was in the fit set: gold, silver, WTI, copper), no vote. v2 stays reproducible (coreStore version option, pinned in the test). Macro outlook core-outlook-2 quotes no probability for them.'],
   },
   'macro-regime': {
     layer: 3, status: 'shadow', name: 'Macro regime (the environment: conditions, credit, rates, plumbing, banking, risk, growth/inflation)', since: '2026-12-07',
@@ -163,7 +164,7 @@ export const DATASETS = {
     layer: 4, status: 'shadow', name: 'Macro outlook (20-day, 5-day and 1-day directional outlook at London midnight)', since: '2026-12-07',
     module: 'js/core/macroOutlook.js', routes: { core: '/api/core/macro-outlook', record: '/api/core/macro-outlook/record' },
     shape: 'data: { today, headline, environment { headline, composite, pillars[] }, catalysts { headline, meetings[], calendarTo }, views[] { asset, h20, p20, h5, p5, alignment, summary }, assets[ASSET] { horizons { h20, h5, h1: { view, prob, evidence V|U|R|null (R = the day-bias replay rate), confidence, basis, hold } }, alignment { state ALIGNED|CONFLICT|ONE HORIZON|NO VIEW, line }, summary, catalysts { h1, h5, h20: { meetings[], events[] } }, positioning { legs[], line }, range { h1, h5, h20 (median high-low %), volPct }, context[] (per currency), risk }, rules, evidence }',
-    builtOn: 'in process: swing-book (L4: direction from validated inputs only), macro-regime and catalysts (L3), cot and vol-forecast (L1). Probability = the out-of-sample hit rate of the validated rule that fired (macro-input-horizon-map-confirm 53.1%, commodity-rules-heldout 55.2% / 56.3%); unproven leans 50%; 1-day from day-bias (L4) at its replay hit rate',
+    builtOn: 'in process: swing-book (L4: direction from validated inputs only), macro-regime and catalysts (L3), cot and vol-forecast (L1). Probability = the out-of-sample hit rate of the validated rule that fired (macro-input-horizon-map-confirm 53.1%); since core-outlook-2 (2026-12-12) the commodity-rules-heldout rules are shadow only, no probability (the study was reopened); unproven leans 50%; 1-day from day-bias (L4) at its replay hit rate',
     oldWays: [],
     readers: ['macro-outlook.html (owner)'],
     findings: ['2026-12-07 SHADOW (owner: "a multi-horizon, macro-driven market bias engine ... a reasoned, evidence-backed directional bias before London trading begins"). Write-once midnight snapshot macro_outlook_<date>; graded forward by gradeRecord at /api/core/macro-outlook/record.'],
@@ -282,6 +283,15 @@ export const DATASETS = {
     oldWays: ['about a dozen own reads of fredhistory_series_<key>: /api/fredhistory, /api/macro-changes, the risk flags, the chain, stateRoutes, the bias engines\' VIX/VIX3M/HY fallbacks and US real yield, the regime read', '/api/fred (KV fred_data_v3, a second pull of the same series for the dashboard)'],
     readers: ['chain watch inputs (_watchInputs)', 'funding floor (SOFR/IORB/IOER)', '/api/macro-changes', 'risk flags (HY, USD/JPY, VIX, VIX3M)', '/api/state'],
     findings: ['2026-12-05 ADOPTED (owner: "do them all"): every reader on the core read except the writer (refreshFredHistory) and the bias engines’ frozen FRED reads (V1 inputs frozen). Old ways wait out the clean period, then are deleted (retired).', '2026-12-04: every FRED-cache reader on the core except the bias engine inputs (frozen by owner rule).', '2026-12-04: production 22/22 same-day values equal to /api/fred (fred_data_v3), 0 differ, 4 a day apart; 29 pass, 2 warn (ECB and BoJ short-rate steps). Five readers switched (same read and parse): macro-changes identical, risk flags and state differ only in live prices.'],
+  },
+  'tga': {
+    layer: 1, status: 'switching', name: 'Treasury General Account (three definitions, kept apart)', since: '2026-12-12',
+    module: 'js/core/tga.js', routes: { core: '/api/core/tga' },
+    shape: 'data: { series[weekAverage|wednesdayLevel|dailyClose]: { kind, id, label, meaning, cadence, unit $bn, n, from, last {date, value}, prev, chg }, sameWednesday { date, weekAverage, wednesdayLevel, dailyClose, weekAverageMinusLevel, dailyCloseMinusLevel } }',
+    builtOn: 'FRED WTREGEN (H.4.1 week average) and WDTGAL (H.4.1 Wednesday level) through js/core/fred.js; the Daily Treasury Statement closing balance through js/treasuryDts.js (js/core/usOfficial.js). Converted to $bn once, as the readers did (FRED x 1e-3).',
+    oldWays: ['each reader naming and converting its own TGA: /api/liquidity-pulse/data (DTS), the Feed liquidity panel (WDTGAL), the state layer\'s daily TGA (DTS)'],
+    readers: ['/api/liquidity-pulse/data (dailyClose)', 'the Feed liquidity panel (wednesdayLevel)', 'the state layer liquidity "today" estimate and TGA daily row (dailyClose)'],
+    findings: ['2026-12-12 built (validation pass: three TGA definitions on the plumbing boards, 867.5 vs 823.0 for the same date with no label). The three are different numbers by meaning and are not merged. Switched with the same fetch underneath, so identical by construction, checked against the live sources: liquidity pulse (DTS), Feed (WDTGAL), state layer (DTS). Not switched yet: the liquidity board and the Bias/state weekly net liquidity (they need WTREGEN in $M for js/netLiquidity.js), the COG shadow\'s own DTS parse (its own 600-row window, $M), Helix funding board (reads the R2 archive, label already the same text).'],
   },
 };
 

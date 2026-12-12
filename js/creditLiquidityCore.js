@@ -9,8 +9,8 @@
  * global central-bank liquidity (Fed + ECB + BoJ + PBoC proxy), and the three z-scores the liquidity gate reads (net liquidity, curve, credit).
  * It does NOT carry the gate's long / short / blocked verdicts, the CSI's gated exposure tiers or any backtest: those are trade filters.
  *
- * Description, not a signal. The Evidence Book on the same ground: macro-confluence-baa-credit NULL, net-liquidity-tailwind-spx UNDERPOWERED,
- * funding-stress NULL; the TGA/RRP "liquidity pulse" next-day correlation is ~0 (stats below, shown as measured).
+ * Description, not a signal. The Evidence Book on the same ground: macro-confluence-baa-credit NULL (reopened by code audit), net-liquidity-tailwind-spx UNDERPOWERED,
+ * funding-stress NULL (reopened by code audit, not settled); the TGA/RRP "liquidity pulse" next-day correlation is ~0 (stats below, shown as measured).
  */
 import { pctile, changeBp } from './terminal/ratesBoardCore.js';
 
@@ -21,6 +21,19 @@ const DAY = 864e5, ts = d => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`);
 const toDV = a => (a ?? []).filter(p => p && fin(p.v)).map(p => ({ date: p.d, value: p.v }));
 // Moody's Baa/Aaa spreads are stamped point-in-time two days after the print (js/creditStressEngine.js lagDays 2): show the observation date
 const LAG_DAYS = 2, shiftDay = (d, n) => new Date(Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/**
+ * The /api/credit-quality record (KV credit_quality_v1) from the CSI's last row. The CSI rows are stamped point-in-time (the Moody's print + 2 days),
+ * and that stamp was stored as latestDate, which state.html / today.html show as the as-of: two days after the observation (validation 2026-12-12).
+ * latestDate is now the observation date; pitDate keeps the point-in-time stamp under a name the release poller does not read as an observation.
+ */
+export function creditQualityRecord(quality, pitDate, now = Date.now()) {
+  return { quality: fin(quality) ? quality : null, latestDate: pitDate ? shiftDay(pitDate, -LAG_DAYS) : null, pitStamp: pitDate ?? null, lagDays: LAG_DAYS, generatedAt: new Date(now).toISOString() };
+}
+/** Staleness of a stored record at read time: the observation's age in days; stale past maxDays (a daily series: a weekend plus a holiday is 4). */
+export function creditQualityFreshness(rec, now = Date.now(), { maxDays = 4 } = {}) {
+  const ageDays = rec?.latestDate ? Math.floor((now - ts(rec.latestDate)) / DAY) : null;
+  return { ageDays, stale: ageDays == null || ageDays > maxDays, ...(ageDays != null && ageDays > maxDays ? { staleWhy: `observation ${rec.latestDate} is ${ageDays} days old` } : {}) };
+}
 const every = (a, k) => { const out = a.filter((_, i) => (a.length - 1 - i) % k === 0); return out; };
 
 /** The CSI's reading in words, on its own scale (1-year rolling z of an equal-weight composite; 0 = a normal year). */
@@ -52,7 +65,7 @@ export function buildCreditLiquidity({ components, csi, state, gate = null, puls
       pct5y: credP.p5.pct, pct20y: credP.p20.pct, spark: every(credit.slice(-260), 4).map(p => Math.round(p.value * 100)),
       quality: quality.length ? { bp: bpOf(quality), pct5y: qualP.p5.pct, pct20y: qualP.p20.pct, chg20d: changeBp(quality, 28) != null ? Math.round(changeBp(quality, 28)) : null } : null,
     } : null,
-    g4: g4 ? { asOf: String(g4.asOf) > new Date(now).toISOString().slice(0, 10) ? new Date(now).toISOString().slice(0, 10) : g4.asOf, level: r2(g4.level), impulse: r2(g4.impulse), cycle: r2(g4.cycle), phase: g4.phase ?? null, regime: g4.regime ?? null, perCcy: g4.perCcy ?? null,
+    g4: g4 ? { asOf: String(g4.asOf) > new Date(now).toISOString().slice(0, 10) ? new Date(now).toISOString().slice(0, 10) : g4.asOf, level: r2(g4.level), impulse: r2(g4.impulse), cycle: r2(g4.cycle), phase: g4.phase ?? null, regime: g4.regime ?? null, perCcy: g4.perCcy ?? null, perCcyImplied: g4.perCcyImplied ?? [],
       history: every((g4.history ?? []).slice(-156), 2).map(p => ({ d: p.date, v: r2(p.value) })) } : null,
     net: net ? { last: net.last, asOf: net.asOf, chg4w: net.chg4w, chg13w: net.chg13w, chg52w: net.chg52w, pct: net.pctAll, impulse: net.impulse ?? null, tga: net.today?.tga ?? null, rrp: net.today?.rrp ?? null } : null,
     gateZ: inst ? { asOf: inst.asOf, netliq: r2(inst.netliqZ), curve: r2(inst.curveZ), credit: r2(inst.creditZ) } : null,

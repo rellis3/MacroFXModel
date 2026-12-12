@@ -107,10 +107,10 @@ export function wallModifier(inst, spot, pip, tolPips = 10) {
   let near = null;
   if (dCall != null && dCall <= tolPips) {
     near = { level: 'call_wall', price: inst.callWall, distPips: dCall,
-      effect: 'short-gamma / amplifying — favors continuation through the level' };
+      effect: 'call wall nearby: where open interest sits, an ordinary level (wall-placebo null); no tested gamma effect in FX (gamma-regime-trades-fx)' };
   } else if (dPut != null && dPut <= tolPips) {
     near = { level: 'put_wall', price: inst.putWall, distPips: dPut,
-      effect: 'long-gamma / dampening — favors fade at the level' };
+      effect: 'put wall nearby: where open interest sits, an ordinary level (wall-placebo null); no tested gamma effect in FX (gamma-regime-trades-fx)' };
   }
   return { maxPain: inst.maxPain ?? null, callWall: inst.callWall ?? null, putWall: inst.putWall ?? null,
     flip, distFlip, near };

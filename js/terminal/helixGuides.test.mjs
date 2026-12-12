@@ -60,3 +60,12 @@ test('guideText reads as one paragraph; guideHtml escapes and links the evidence
   assert.ok(guideHtml(null, esc).includes('No guide'));
   assert.equal(guideText(null), '');
 });
+
+test('gamma views describe positioning, not an untested damping or amplifying effect (gex-range-es, gamma-regime-trades-fx)', () => {
+  for (const id of ['gpillar']) {
+    const t = guideText(guideFor(id));
+    assert.doesNotMatch(t, /damping zone|amplifying zone|calls amplified/i, id);
+  }
+  const all = HELIX_GUIDES.map(g => guideText(g)).join('\n');
+  assert.doesNotMatch(all, /the zone the desk calls amplified|\(the damping zone\)|\(the amplifying zone\)/);
+});

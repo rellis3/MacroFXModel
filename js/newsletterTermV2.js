@@ -19,6 +19,7 @@ import { rankBundle, expectedByChance } from './terminal/unusualCore.js';
 import { ladderRows } from './terminal/reachCore.js';
 import { similarReleases } from './terminal/calendarDrillsCore.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
+import { auditStatus } from './evidenceAudit.js';
 import { renderPosterV2 } from './newsletterTermV2Poster.js';
 import * as M from './newsletterTermV2More.js';
 import { wrapLines } from './newsletterTermV2Wrap.js';
@@ -36,7 +37,9 @@ export const DISCLAIMER_V2 = 'Not financial advice. Educational macro analysis f
 export const wordCount = s => (String(s ?? '').replace(/<[^>]*>/g, ' ').match(/[A-Za-z0-9%][A-Za-z0-9%'’.\-+−/]*/g) ?? []).length;
 
 /** The Evidence Book's verdict word for an id, or null when the id is unknown (a test fails if any id used here goes missing). */
-export function evidenceChip(id, label) { const e = DESK_EVIDENCE.find(x => x.id === id); return e ? { id, label, verdict: String(e.verdict).toUpperCase() } : null; }
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
+export function evidenceChip(id, label) { const e = DESK_EVIDENCE.find(x => x.id === id); return e ? { id, label, verdict: String(e.verdict).toUpperCase() + auditTag(id) } : null; }
 export const EVIDENCE_IDS = ['band-reach-from-here', 'gex-range', 'surprise-size', 'calendar-range-profile', 'cb-tone-direction'];
 const ev = (...a) => evidenceChip(...a);
 
@@ -214,7 +217,6 @@ export function shortClause(t, max = 66) {
   const y = c > max * 0.55 ? cut.slice(0, c) : cut.replace(/\s+\S*$/, '');
   return y.replace(/[,;:\s]+$/, '').replace(/\b(a|an|the|of|to|in|on|at|by|with|and|or|into|against|than)$/i, '').trim();
 }
-const GATE_NAME = { NAS100_USD: 'Nasdaq', SPX500_USD: 'S&P 500', US30_USD: 'Dow', US2000_USD: 'Russell 2000', DE30_USD: 'DAX', UK100_GBP: 'FTSE 100', JP225_USD: 'Nikkei' };
 const RISK_LABEL = { USD: 'Dollar', RISK: 'Risk-on', CARRY: 'Carry', COMMOD: 'Commodities', RATES: 'Rates' };
 const lonHm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London', hour12: false });
 /** The facts the poster draws, from the same routes and the same desk run as the written issue (nothing invented; a missing source leaves its field null). */
@@ -224,12 +226,13 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const lvl = (x, hi, mid) => (x >= hi ? 'stress' : x >= mid ? 'watch' : 'ok');
   const foundation = ccc ? { level: lvl(ccc.pctile5y, 95, 80), word: ccc.pctile5y >= 95 ? 'Credit stress' : ccc.pctile5y >= 80 ? 'Credit strained' : 'Credit sound' } : null;
   const surface = rf ? { level: rf.level, word: rf.level === 'ok' ? 'Calm' : rf.level === 'watch' ? 'Edgy' : 'Stressed' } : null;
-  const gi = d.GATE?.instruments ? Object.entries(d.GATE.instruments) : [], blocked = gi.filter(([, v]) => v.composite === 'BLOCKED'), g0 = blocked[0]?.[1] ?? gi[0]?.[1];
-  const gate = gi.length ? { level: blocked.length >= 3 ? 'stress' : blocked.length ? 'watch' : 'ok', word: blocked.length === gi.length ? 'BLOCKED' : blocked.length ? 'PARTLY BLOCKED' : 'OPEN', n: blocked.length || gi.length, names: (blocked.length ? blocked : gi).map(([k]) => GATE_NAME[k] ?? k.replace(/_.*/, '')).join(', '), creditZ: g0?.creditZ ?? null, curveZ: g0?.curveZ ?? null } : null;
+  // Liquidity reading: information only since 2026-12-12 (owner). No BLOCKED / OPEN verdict and no stress level from it.
+  const g0 = d.GATE?.instruments ? Object.values(d.GATE.instruments)[0] : null, NLW = { rising: 'ADDING', falling: 'DRAINING', flat: 'NORMAL PACE' };
+  const gate = g0 ? { level: 'info', word: NLW[g0.netliq] ?? 'n/a', netliqZ: g0.netliqZ ?? null, creditZ: g0.creditZ ?? null, curveZ: g0.curveZ ?? null, note: 'information only' } : null;
   const fi = Object.fromEntries((d.FUND?.items ?? []).map(i => [i.id, i.stat])), rrp = fi.rrp, res = fi.reserves, bas = fi.basisTrade;
   const hits = [rrp && rrp.pctile <= 10, res && res.change < -50, bas && bas.pctile <= 10].filter(Boolean).length;
   const funding = rrp || res || bas ? { level: hits >= 2 ? 'stress' : hits === 1 ? 'watch' : 'ok', rrp: rrp?.value ?? null, rrpPct: rrp?.pctile ?? null, res: res?.value ?? null, resChg: res?.change ?? null, basis: bas?.value ?? null } : null;
-  const credit = ccc ? { level: foundation.level, ccc: ccc.oas, chg: ccc.chg20d, pct5: ccc.pctile5y, ig: ig?.oas ?? null, igPct: ig?.pctile1y ?? null } : null;
+  const credit = ccc ? { level: foundation.level, ccc: ccc.oas, chg: ccc.chg20d, pct5: ccc.pctile5y, pct5Years: ccc.pctile5yWindow?.years ?? null, ig: ig?.oas ?? null, igPct: ig?.pctile1y ?? null } : null;
   const ladder = order.map(c => ({ ccy: c, w1: sc1w[c], w4: sc4h?.[c] ?? null, word: sc1w[c] >= 1 ? 'Firm' : sc1w[c] <= -1 ? 'Weak' : 'Neutral' }));
   const seen = new Set(), events = []; for (const r of calRows) { const kk = r.time + '|' + r.ccy; if (seen.has(kk)) continue; seen.add(kk); events.push({ name: r.name, ccy: r.ccy, time: lonHm(r.ms) }); if (events.length >= 3) break; }
   const br = run?.debate?.bookRisk?.summary, risk = br?.factors?.length ? { enb: br.effectiveBets ?? null, factors: br.factors.filter(f => f.share >= 0.03).sort((a, b) => b.share - a.share).map(f => ({ label: RISK_LABEL[f.key] ?? f.key, share: f.share })) } : null;
@@ -238,7 +241,7 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const where = sc ? (sc.S > sc.placebo?.p95 ? 'above the random-coin band' : 'inside the random-coin band') : null;
   return { headline, tone, conviction: rul?.conviction || null, caution, surface, foundation, credit, gate, funding, ladder, events, fedLine, risk, S: sc?.S ?? null, p95: sc?.placebo?.p95 ?? null,
     review: sc ? { scored: sc.live ? `${sc.scored} of ${sc.live}` : `${sc.scored}`, race: sc.race?.resolved ? `${sc.race.leanFirst} of ${sc.race.resolved}` : null, band: where } : null,
-    flips: (rul?.flips ?? []).slice(0, 3).map(t => shortClause(t, 66)).filter(Boolean), tested: verdict ? `The desk's tested result: credit stress leading equities is ${verdict}. Use it as context for caution, not as a call.` : '' };
+    flips: (rul?.flips ?? []).slice(0, 3).map(t => shortClause(t, 66)).filter(Boolean), tested: verdict ? (/reopened|unverified/.test(verdict) ? 'Credit stress leading equities: tested null, but a code audit reopened it. Context for caution, not a call.' : `The desk's tested result: credit stress leading equities is ${verdict}. Use it as context for caution, not as a call.`) : '' };
 }
 const uniqEvents = rows => { const seen = new Set(), out = []; for (const c of rows) { const l = `${c.time} ${c.ccy}`; if (seen.has(l)) continue; seen.add(l); out.push({ hours: c.hours, label: l }); } return out.slice(0, 4); };
 /** The 5 to 7 takeaways of the issue, each a short headline plus a visual: the poster is built from these, not from decoration. */

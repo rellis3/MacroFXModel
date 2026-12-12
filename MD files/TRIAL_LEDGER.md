@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-11.
+Generated 2026-12-12.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **740** |
-| validated | 201 |
-| null | 289 |
-| underpowered | 250 |
-| context (base rates, descriptions: not counted as tests) | 98 |
-| pre-registrations with no banked verdict (below) | 95 |
+| claims tested (validated + null + underpowered) | **842** |
+| validated | 211 |
+| null | 356 |
+| underpowered | 275 |
+| context (base rates, descriptions: not counted as tests) | 123 |
+| pre-registrations with no banked verdict (below) | 22 |
 
-**What the count says (Lesson 02 §05).** If none of the 740 claims were real, tests at the usual 5% size would still pass
-about **37** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
-**roughly 37 of the 201 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 842 claims were real, tests at the usual 5% size would still pass
+about **42.1** of them by luck. 211 passed, so most passes are unlikely to be luck alone, but
+**roughly 42 of the 211 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -106,8 +106,79 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-09-29 | v4-dirtag | price | null | forge/V4_EURUSD_DIRTAG_PREREG.md |
 | 2026-09-29 | v4-stage0 | price | null | forge/V4_STAGE0_PREREG.md |
 | 2026-09-29 | v4-stage1 | price | null | forge/V4_EURUSD_STAGE1_PREREG.md |
+| 2026-09-30 | approach-book-eurusd-info | price | validated | forge/APPROACH_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | approach-book-eurusd-single | price | null | forge/APPROACH_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | approach-book-eurusd-trade | price | null | forge/APPROACH_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | combo-eurusd | price | null | forge/COMBO_EURUSD_PREREG.md |
+| 2026-09-30 | confirmed-break-indices | price | null | forge/CONFIRMED_BREAK_INDICES_PREREG.md |
+| 2026-09-30 | crosspair-range-book-bigday | volatility | validated | forge/CROSSPAIR_RANGE_BOOK_PREREG.md |
+| 2026-09-30 | crosspair-range-book-iv | volatility | validated | forge/CROSSPAIR_RANGE_BOOK_PREREG.md |
+| 2026-09-30 | crosspair-range-book-pooled | volatility | validated | forge/CROSSPAIR_RANGE_BOOK_PREREG.md |
+| 2026-09-30 | crosspair-range-book-usd | volatility | null | forge/CROSSPAIR_RANGE_BOOK_PREREG.md |
+| 2026-09-30 | entry-timing-eurusd | execution | null | forge/ENTRY_TIMING_EURUSD_PREREG.md |
+| 2026-09-30 | eurusd-model-day-size | volatility | underpowered | forge/EURUSD_MODEL_PREREG.md |
+| 2026-09-30 | eurusd-model-direction | price | null | forge/EURUSD_MODEL_PREREG.md |
+| 2026-09-30 | eurusd-model-iv | volatility | underpowered | forge/EURUSD_MODEL_PREREG.md |
+| 2026-09-30 | eurusd-model-touch | price | null | forge/EURUSD_MODEL_PREREG.md |
+| 2026-09-30 | exits-fade | execution | null | forge/EXITS_PREREG.md |
+| 2026-09-30 | exits-follow | execution | null | forge/EXITS_PREREG.md |
+| 2026-09-30 | range-book-eurusd-base | volatility | context | forge/RANGE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | range-book-eurusd-completion | volatility | underpowered | forge/RANGE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | range-book-eurusd-reach-event | volatility | validated | forge/RANGE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | range-book-eurusd-regime | volatility | null | forge/RANGE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | rubber-band-intraday | price | null | forge/RUBBER_BAND_PREREG.md |
+| 2026-09-30 | rubber-band-slow | price | underpowered | forge/RUBBER_BAND_PREREG.md |
+| 2026-09-30 | rubber-band-swing | price | null | forge/RUBBER_BAND_PREREG.md |
+| 2026-09-30 | sequence-book-eurusd-passes | price | null | forge/SEQUENCE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | sequence-book-eurusd-path-reach | volatility | null | forge/SEQUENCE_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | slow-mr-book | price | null | forge/SLOW_MR_BOOK_PREREG.md |
+| 2026-09-30 | touch-book-eurusd | price | null | forge/TOUCH_BOOK_EURUSD_PREREG.md |
+| 2026-09-30 | touch-book-eurusd-excursions | price | context | forge/TOUCH_BOOK_EURUSD_PREREG.md |
+| 2026-10-01 | asymmetric-trades | price | null | forge/ASYMMETRIC_TRADES_PREREG.md |
 | 2026-10-01 | curve-inversion | macro | null | MD files/CURVE_INVERSION_PREREG.md |
+| 2026-10-01 | divergence-reaction-d1 | price | null | forge/DIVERGENCE_REACTION_PREREG.md |
+| 2026-10-01 | divergence-reaction-odds | price | context | forge/DIVERGENCE_REACTION_PREREG.md |
+| 2026-10-01 | divergence-reaction-trades | price | null | forge/DIVERGENCE_REACTION_PREREG.md |
+| 2026-10-01 | exhaustion-playbook-eurusd | price | null | forge/EXHAUSTION_PLAYBOOK_EURUSD_PREREG.md |
+| 2026-10-01 | flow-columns-absorption | price | null | forge/FLOW_COLUMNS_PREREG.md |
+| 2026-10-01 | flow-columns-expiry | positioning | underpowered | forge/FLOW_COLUMNS_PREREG.md |
+| 2026-10-01 | flow-columns-gamma | positioning | null | forge/FLOW_COLUMNS_PREREG.md |
+| 2026-10-01 | flow-columns-odds | events | context | forge/FLOW_COLUMNS_PREREG.md |
+| 2026-10-01 | flow-columns-trades | price | null | forge/FLOW_COLUMNS_PREREG.md |
+| 2026-10-01 | news-touch-surprise | events | null | forge/NEWS_TOUCH_PREREG.md |
+| 2026-10-01 | news-touch-trades | events | null | forge/NEWS_TOUCH_PREREG.md |
+| 2026-10-01 | reaction-trades-cut-rule | execution | null | forge/REACTION_TRADES_PREREG.md |
+| 2026-10-01 | reaction-trades-tight-fade | price | null | forge/REACTION_TRADES_PREREG.md |
+| 2026-10-01 | theory-features-levels-info | price | null | forge/THEORY_FEATURES_LEVELS_PREREG.md |
+| 2026-10-01 | theory-features-levels-trade | price | null | forge/THEORY_FEATURES_LEVELS_PREREG.md |
+| 2026-10-02 | break-ivrv | price | validated | forge/BREAK_IVRV_PREREG.md |
+| 2026-10-02 | combined-setups-break-cot | price | underpowered | forge/COMBINED_SETUPS_PREREG.md |
+| 2026-10-02 | combined-setups-fade | price | null | forge/COMBINED_SETUPS_PREREG.md |
+| 2026-10-02 | combined-setups-follow | price | null | forge/COMBINED_SETUPS_PREREG.md |
+| 2026-10-02 | confluence-levels-effect | price | context | forge/CONFLUENCE_LEVELS_PREREG.md |
+| 2026-10-02 | confluence-levels-oi-walls | positioning | underpowered | forge/CONFLUENCE_LEVELS_PREREG.md |
+| 2026-10-02 | confluence-levels-trade | price | null | forge/CONFLUENCE_LEVELS_PREREG.md |
+| 2026-10-02 | confluence-levels-trend | price | null | forge/CONFLUENCE_LEVELS_PREREG.md |
 | 2026-10-02 | funding-stress | macro | null | MD files/FUNDING_STRESS_PREREG.md |
+| 2026-10-02 | ivrv-cot-cot-odds | positioning | context | forge/IVRV_COT_PREREG.md |
+| 2026-10-02 | ivrv-cot-index-break | price | underpowered | forge/IVRV_COT_PREREG.md |
+| 2026-10-02 | ivrv-cot-iv-odds | volatility | context | forge/IVRV_COT_PREREG.md |
+| 2026-10-02 | ivrv-cot-trades | price | null | forge/IVRV_COT_PREREG.md |
+| 2026-10-02 | line-cluster-mfe-cluster | price | null | forge/LINE_CLUSTER_MFE_PREREG.md |
+| 2026-10-02 | line-cluster-mfe-excursion | price | context | forge/LINE_CLUSTER_MFE_PREREG.md |
+| 2026-10-02 | macro-trend-weekday-htf-continue | price | context | forge/MACRO_TREND_WEEKDAY_PREREG.md |
+| 2026-10-02 | macro-trend-weekday-htf-trade | price | null | forge/MACRO_TREND_WEEKDAY_PREREG.md |
+| 2026-10-02 | stack-richiv-trend-counter | price | underpowered | forge/STACK_RICHIV_TREND_PREREG.md |
+| 2026-10-02 | stack-richiv-trend-spread | execution | null | forge/STACK_RICHIV_TREND_PREREG.md |
+| 2026-10-02 | swing-fib | price | null | forge/SWING_FIB_PREREG.md |
+| 2026-10-02 | three-fade-setups-cheap-vol | price | null | forge/THREE_FADE_SETUPS_PREREG.md |
+| 2026-10-02 | three-fade-setups-counter-trend | price | underpowered | forge/THREE_FADE_SETUPS_PREREG.md |
+| 2026-10-02 | three-fade-setups-london-close | price | null | forge/THREE_FADE_SETUPS_PREREG.md |
+| 2026-10-02 | trendday-retest-asia-filter | price | null | forge/TRENDDAY_RETEST_PREREG.md |
+| 2026-10-02 | trendday-retest-retest | execution | null | forge/TRENDDAY_RETEST_PREREG.md |
+| 2026-10-02 | vix-divergence | price | underpowered | forge/VIX_DIVERGENCE_PREREG.md |
+| 2026-10-02 | vix-divergence-fade | price | null | forge/VIX_DIVERGENCE_PREREG.md |
+| 2026-10-02 | vix-divergence-follow | price | context | forge/VIX_DIVERGENCE_PREREG.md |
 | 2026-10-03 | skew-fade | volatility | null | forge/SKEW_FADE_PREREG.md |
 | 2026-10-03 | tag-x-persistence | volatility | null | forge/TAG_X_PERSISTENCE_PREREG.md |
 | 2026-10-04 | directional-rescore | volatility | null | forge/DIRECTIONAL_RESCORE_PREREG.md |
@@ -123,11 +194,13 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-05 | line-touch-reach | volatility | validated | forge/LINE_TOUCH_REACH_PREREG.md |
 | 2026-10-05 | us-extras-confirm | volatility | validated | forge/US_EXTRAS_CONFIRM_PREREG.md |
 | 2026-10-05 | vol-target | volatility | validated | forge/VOL_TARGET_PREREG.md |
+| 2026-10-06 | confidence-layer6 | volatility | context | forge/CONFIDENCE_PREREG.md |
 | 2026-10-06 | forecast-persistence-fix | volatility | validated | forge/FORECAST_FIX_PREREG.md |
 | 2026-10-06 | forecast-pick | volatility | validated | forge/FORECAST_PICK_PREREG.md |
 | 2026-10-06 | forecast-record-pit | volatility | context | forge/FORECAST_RECORD_PREREG.md |
 | 2026-10-06 | jump-p90-event-term | volatility | null | forge/JUMPS_PREREG.md |
 | 2026-10-06 | jump-structure | volatility | context | forge/JUMPS_PREREG.md |
+| 2026-10-06 | lean-trade-rule | price | underpowered | MD files/LEAN_TRADE_RULE_PREREG.md |
 | 2026-10-06 | live-range-book | price | null | forge/LIVE_RANGE_BOOK_PREREG.md |
 | 2026-10-06 | live-range-jump-through | volatility | context | forge/LIVE_RANGE_HISTORY_PREREG.md |
 | 2026-10-06 | live-range-line-race | price | null | forge/LIVE_RANGE_HISTORY_PREREG.md |
@@ -136,6 +209,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-06 | meta-label-trust-lines | volatility | null | forge/META_LABEL_PREREG.md |
 | 2026-10-06 | meta-label-trust-lines-persist | volatility | null | forge/META_LABEL_PREREG.md |
 | 2026-10-06 | meta-label-yield-spread | volatility | null | forge/META_LABEL_YS_PREREG.md |
+| 2026-10-06 | remaining-travel | volatility | null | forge/REMAINING_TRAVEL_PREREG.md |
+| 2026-10-06 | stop-risk-map | execution | context | forge/STOP_RISK_PREREG.md |
 | 2026-10-07 | card-checks-01-09-11 | execution | context | forge/CARD_CHECKS_PREREG.md |
 | 2026-10-07 | cog-setups-direction | price | null | forge/COG_SETUPS_PREREG.md |
 | 2026-10-07 | cog-spread-direction | macro | null | forge/COG_SPREAD_DIRECTION_PREREG.md |
@@ -145,10 +220,17 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-07 | live-range-features | volatility | null | forge/LIVE_RANGE_FEATURES_PREREG.md |
 | 2026-10-07 | meta-label-long | volatility | null | forge/META_LABEL_LONG_PREREG.md |
 | 2026-10-07 | meta-label-proper | volatility | null | forge/META_LABEL_PROPER_PREREG.md |
+| 2026-10-07 | stability-plateau | volatility | context | forge/STABILITY_AND_HOLDOUT_PREREG.md |
 | 2026-10-07 | ys-long-breadth | macro | null | forge/YS_LONG_CONFIRM_PREREG.md |
 | 2026-10-07 | ys-long-confirm | macro | context | forge/YS_LONG_CONFIRM_PREREG.md |
 | 2026-10-08 | direction-vote-at-lines | price | context | forge/DIRECTION_VOTE_PREREG.md |
 | 2026-10-08 | extreme-in-probability | volatility | validated | forge/LIVE_RANGE_SHADOW_PREREG.md |
+| 2026-10-08 | line-reaction-approach | price | null | forge/LINE_REACTION_PREREG.md |
+| 2026-10-08 | line-reaction-level | price | null | forge/LINE_REACTION_PREREG.md |
+| 2026-10-08 | line-touch-adaptive-stop | execution | null | forge/LINE_TOUCH_ADAPTIVE_STOP_PREREG.md |
+| 2026-10-08 | line-touch-cost | execution | underpowered | forge/LINE_TOUCH_COST_PREREG.md |
+| 2026-10-08 | line-touch-wide-scan-gross | price | context | forge/LINE_TOUCH_WIDE_SCAN_PREREG.md |
+| 2026-10-08 | line-touch-wide-scan-net | execution | underpowered | forge/LINE_TOUCH_WIDE_SCAN_PREREG.md |
 | 2026-10-08 | live-range-break-linestate | price | null | forge/LIVE_RANGE_SHADOW_PREREG.md |
 | 2026-10-08 | policy-direction-at-lines | macro | null | forge/POLICY_DIRECTION_PREREG.md |
 | 2026-10-08 | rate-diff-xsmom | macro | null | forge/RATE_XSMOM_PREREG.md |
@@ -156,8 +238,24 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-08 | stir-curve-map | macro | context | analysis/output/stir_maturity_map/RESULTS.md |
 | 2026-10-08 | stir-residual-catchup | macro | null | forge/STIR_RESIDUAL_PREREG.md |
 | 2026-10-08 | stir-wide-scan | macro | null | forge/STIR_WIDE_SCAN_PROTOCOL.md |
+| 2026-10-09 | futures-vol-cfd | volatility | validated | forge/FUTURES_VOL_PREREG.md |
+| 2026-10-09 | futures-vol-intraday | volatility | validated | forge/FUTURES_VOL_PREREG.md |
+| 2026-10-09 | futures-vol-need-futures | volatility | null | forge/FUTURES_VOL_PREREG.md |
+| 2026-10-09 | iep-consolidation | volatility | context | forge/INTRADAY_EXTREME_PATHS_PREREG.md |
+| 2026-10-09 | iep-direction | price | null | forge/INTRADAY_EXTREME_PATHS_PREREG.md |
 | 2026-10-09 | rate-diff-nq-leadlag | macro | null | analysis/output/rate_diff_nq/REPORT.md |
+| 2026-10-10 | iep-late-reversal | price | null | forge/INTRADAY_EXTREME_PATHS_PREREG.md |
+| 2026-10-10 | iep-subgroup-scan | price | null | forge/INTRADAY_EXTREME_PATHS_PREREG.md |
+| 2026-10-10 | iep-time-band-attainment | volatility | null | forge/IEP_TIME_PREREG.md |
+| 2026-10-10 | iep-time-extension-all | volatility | validated | forge/IEP_TIME_PREREG.md |
+| 2026-10-10 | iep-time-gold-band | volatility | underpowered | forge/IEP_TIME_PREREG.md |
+| 2026-10-10 | iep-time-hour-cons | volatility | validated | forge/IEP_TIME_PREREG.md |
+| 2026-10-10 | iep-time-interactions | volatility | context | forge/IEP_TIME_PREREG.md |
+| 2026-10-10 | iep-time-session-carry | price | null | forge/IEP_TIME_PREREG.md |
 | 2026-10-10 | stir-composite-nq | macro | null | forge/STIR_COMPOSITE_NQ_PREREG.md |
+| 2026-10-10 | vf3-stage-c-p1 | volatility | context | forge/VF3_STAGE_C_PREREG.md |
+| 2026-10-10 | vf3-stage-c-p2 | volatility | underpowered | forge/VF3_STAGE_C_PREREG.md |
+| 2026-10-11 | futures-cost-rescore | execution | null | forge/FUTURES_COST_RESCORE_PREREG.md |
 | 2026-10-11 | level-p2-identity | price | null | forge/LEVEL_P2_PREREG.md |
 | 2026-10-11 | level-p2-race | price | null | forge/LEVEL_P2_PREREG.md |
 | 2026-10-11 | level-p2-reach | volatility | validated | forge/LEVEL_P2_PREREG.md |
@@ -166,7 +264,16 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-14 | cog-exact-pair-lead | macro | null | forge/COG_EXACT_PAIR_LEAD_PREREG.md |
 | 2026-10-14 | cog-trend-state | macro | null | forge/COG_TREND_STATE_PREREG.md |
 | 2026-10-14 | cog-video-claims | macro | null | forge/COG_VIDEO_CLAIMS_PREREG.md |
+| 2026-10-15 | cog-event-features-direction | macro | underpowered | forge/COG_EVENT_FEATURES_PREREG.md |
+| 2026-10-15 | cog-event-features-turn | macro | null | forge/COG_EVENT_FEATURES_PREREG.md |
+| 2026-10-15 | cog-event-features-vol | volatility | null | forge/COG_EVENT_FEATURES_PREREG.md |
 | 2026-10-15 | cog-pinned-history | macro | null | forge/COG_PINNED_HISTORY_CONFIRM_PREREG.md |
+| 2026-10-15 | cog-shape-agnostic | macro | context | forge/COG_SHAPE_AGNOSTIC_PREREG.md |
+| 2026-10-15 | cog-turn-events-direction | macro | underpowered | forge/COG_TURN_EVENTS_PREREG.md |
+| 2026-10-15 | cog-turn-events-vol | volatility | context | forge/COG_TURN_EVENTS_PREREG.md |
+| 2026-10-15 | gex-ladder-confluence | positioning | underpowered | oi_research_book/GEX_LADDER_CONFLUENCE_PREREG.md |
+| 2026-10-15 | ripple-book-range | positioning | underpowered | oi_research_book/RIPPLE_BOOK_PREREG.md |
+| 2026-10-15 | ripple-book-walls | positioning | null | oi_research_book/RIPPLE_BOOK_PREREG.md |
 | 2026-10-16 | breadth-tilt-semis | price | null | MD files/BREADTH_TILT_SEMIS_PREREG.md |
 | 2026-10-16 | cog-matched-pairs | macro | null | analysis/output/cog_video_0918/MATCHED_PAIRS_RESULTS.md |
 | 2026-10-16 | cog-rate-futures-other-tests | macro | null | analysis/output/cog_video_0918/MEETING_PATH.md |
@@ -179,6 +286,10 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-18 | zero-gamma-distance | volatility | underpowered | oi_research_book/ZERO_GAMMA_DISTANCE_PREREG.md |
 | 2026-10-19 | ai-crack-metals | macro | null | forge/AI_CRACK_METALS_PREREG.md |
 | 2026-10-19 | ai-crack-metals-silver | macro | null | forge/AI_CRACK_METALS_PREREG.md |
+| 2026-10-19 | cog-theories-legs-lead | macro | null | forge/COG_THEORIES_PREREG.md |
+| 2026-10-19 | cog-theories-legs-link | macro | context | forge/COG_THEORIES_PREREG.md |
+| 2026-10-19 | cog-theories-selection | macro | context | forge/COG_THEORIES_PREREG.md |
+| 2026-10-19 | cog-theories-time-of-day | macro | null | forge/COG_THEORIES_PREREG.md |
 | 2026-10-19 | credit-leads-equities | macro | null | forge/CREDIT_LEADS_EQUITIES_PREREG.md |
 | 2026-10-19 | gamma-regime-trades | positioning | null | forge/GAMMA_REGIME_TRADES_PREREG.md |
 | 2026-10-19 | opex-cycle-range | volatility | underpowered | forge/OPEX_CYCLE_RANGE_PREREG.md |
@@ -221,16 +332,26 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-22 | funding-forecast-error-squeeze | volatility | underpowered | forge/FUNDING_FORECAST_ERROR_PREREG.md |
 | 2026-10-22 | hy-spread-vol-fx | volatility | context | forge/HY_SPREAD_VOL_PREREG.md |
 | 2026-10-22 | hy-spread-vol-idx | volatility | context | forge/HY_SPREAD_VOL_PREREG.md |
+| 2026-10-22 | macro-trend-weekday-macro | macro | null | forge/MACRO_TREND_WEEKDAY_PREREG.md |
+| 2026-10-22 | macro-trend-weekday-weekday | price | context | forge/MACRO_TREND_WEEKDAY_PREREG.md |
 | 2026-10-22 | positioning-into-release-direction | positioning | validated | MD files/POSITIONING_INTO_RELEASE_PREREG.md |
 | 2026-10-22 | positioning-into-release-range | positioning | null | MD files/POSITIONING_INTO_RELEASE_PREREG.md |
 | 2026-10-22 | quarter-end-funding-spike | macro | underpowered | forge/QUARTER_END_FUNDING_PREREG.md |
 | 2026-10-22 | quarter-end-funding-usd | macro | underpowered | forge/QUARTER_END_FUNDING_PREREG.md |
+| 2026-10-22 | residual-intraday | price | null | forge/RESIDUAL_INTRADAY_PREREG.md |
+| 2026-10-22 | vmc-divergence-indices-effect | price | context | forge/VMC_DIVERGENCE_INDICES_PREREG.md |
+| 2026-10-22 | vmc-divergence-indices-trade | price | null | forge/VMC_DIVERGENCE_INDICES_PREREG.md |
+| 2026-10-22 | vrp-forecast | volatility | null | forge/VRP_FORECAST_PREREG.md |
 | 2026-10-23 | basis-stress-chf-fxvol | volatility | null | forge/BASIS_STRESS_JPYCHF_PREREG.md |
 | 2026-10-23 | basis-stress-chf-usd | macro | underpowered | forge/BASIS_STRESS_JPYCHF_PREREG.md |
 | 2026-10-23 | basis-stress-jpy-fxvol | volatility | null | forge/BASIS_STRESS_JPYCHF_PREREG.md |
 | 2026-10-23 | basis-stress-jpy-usd | macro | null | forge/BASIS_STRESS_JPYCHF_PREREG.md |
 | 2026-10-23 | basis-yearend-chf | events | validated | forge/BASIS_STRESS_JPYCHF_PREREG.md |
 | 2026-10-23 | basis-yearend-jpy | events | underpowered | forge/BASIS_STRESS_JPYCHF_PREREG.md |
+| 2026-10-23 | cog-analog | macro | null | forge/COG_ANALOG_PREREG.md |
+| 2026-10-23 | cog-match-confirm | macro | null | forge/COG_MATCH_CONFIRM_PREREG.md |
+| 2026-10-23 | cog-variable-lead-factor | macro | null | forge/COG_VARIABLE_LEAD_PREREG.md |
+| 2026-10-23 | cog-variable-lead-persist | macro | underpowered | forge/COG_VARIABLE_LEAD_PREREG.md |
 | 2026-10-23 | garin-vix-intraday-oos | price | underpowered | forge/VIX_CALCULUS_PREREG.md |
 | 2026-10-23 | short-vx-rule | volatility | underpowered | forge/SHORT_VX_RULE_PREREG.md |
 | 2026-10-23 | vix-beta-change | price | underpowered | forge/VIX_NASDAQ_BETA_PREREG.md |
@@ -241,6 +362,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-10-23 | vix-second-derivative | price | underpowered | forge/VIX_CALCULUS_PREREG.md |
 | 2026-10-23 | vvix-ratio-direction | volatility | underpowered | forge/VVIX_NASDAQ_RATIO_PREREG.md |
 | 2026-10-23 | vvix-ratio-range | volatility | underpowered | forge/VVIX_NASDAQ_RATIO_PREREG.md |
+| 2026-10-24 | cog-event-align | macro | underpowered | forge/COG_EVENT_ALIGN_PREREG.md |
 | 2026-10-24 | cot-crowding-a1 | positioning | null | forge/COT_CROWDING_PROGRAMME_PREREG.md |
 | 2026-10-24 | cot-crowding-a2 | positioning | null | forge/COT_CROWDING_PROGRAMME_PREREG.md |
 | 2026-10-24 | cot-crowding-a3 | positioning | null | forge/COT_CROWDING_PROGRAMME_PREREG.md |
@@ -821,6 +943,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-01 | line-system-tick-3mkt | volatility | null | forge/LINE_SYSTEM_TICK_3MKT_PREREG.md |
 | 2026-12-01 | line-system-vwap-anchor | volatility | null | forge/LINE_SYSTEM_VWAP_ANCHOR_PREREG.md |
 | 2026-12-02 | line-system-target-stop-pick | volatility | null | forge/LINE_SYSTEM_TARGET_STOP_PICK_PREREG.md |
+| 2026-12-03 | desk-anchor-composite-history-bias-engines | macro | context | forge/DESK_ANCHOR_COMPOSITE_PREREG.md |
+| 2026-12-03 | desk-anchor-composite-history-pillars | macro | context | forge/DESK_ANCHOR_COMPOSITE_PREREG.md |
 | 2026-12-03 | line-system-mae-pct-stop | volatility | null | forge/LINE_SYSTEM_MAE_PCT_STOP_PREREG.md |
 | 2026-12-05 | line-reaction-decomp | volatility | null | forge/LINE_REACTION_DECOMP_PREREG.md |
 | 2026-12-06 | commodity-rules-heldout | macro | validated | forge/COMMODITY_RULES_HELDOUT_PREREG.md |
@@ -865,103 +989,33 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | hedging-state-forward-range | positioning | underpowered | forge/HEDGING_STATE_FORWARD_PREREG.md |
 | 2026-12-11 | oi-wall-touch-eur-asia | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
 | 2026-12-11 | oi-wall-touch-eur-flip | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
+| 2026-12-12 | distribution-forecast | volatility | underpowered | forge/DISTRIBUTION_FORECAST_PREREG.md |
+| 2026-12-12 | level-types-placebo | positioning | underpowered | oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md |
+| 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
 These were designed as tests but never reached the Evidence Book. Each is either still to run, or ran and was not banked (the second is the failure Lesson 02 warns about: a search that forgets its misses looks better than it is). Bank or close each one.
 
-- `MD files/LEAN_TRADE_RULE_PREREG.md`: LEAN-TRADE-RULE — the lean traded as a real trade, with a stop
-- `forge/APPROACH_BOOK_EURUSD_PREREG.md`: EURUSD Approach Book — pre-registration (how price arrives at a line)
-- `forge/ASYMMETRIC_TRADES_PREREG.md`: Tight stop, far target at the forecast levels — pre-registration
 - `forge/BIAS_SCOREBOARD_PREREG.md`: bias-scoreboard — whose morning bias beats the shared public base on the same rows?
-- `forge/BREAK_IVRV_PREREG.md`: Break trades when implied vol is rich — pre-registration
 - `forge/CB_TONE_REACTION_PREREG.md`: cb-tone-reaction — does the ECB / BoE / BoJ statement's hawkish shift line up with the first-30-minute move in
-- `forge/COG_ANALOG_PREREG.md`: COG-ANALOG: match the last 12 hours of the line against its own past and read what Nasdaq did next
-- `forge/COG_CROSS_ASSET_PREREG.md`: COG-CROSS-ASSET: does the SOFR-Euribor / SOFR-ESTR information relate to, or lead, gold, EURUSD, USDJPY, the R
-- `forge/COG_DYNAMIC_LEAD_PREREG.md`: COG-DYNAMIC-LEAD: do yield and futures spreads begin moving first, in identifiable periods, and does FX (or go
-- `forge/COG_EVENT_ALIGN_PREREG.md`: 
-- `forge/COG_EVENT_FEATURES_PREREG.md`: COG-EVENT-FEATURES: do the slope, speed, persistence, magnitude and variability of the SOFR-Euribor series add
-- `forge/COG_INDICATOR_OPTIONS_PREREG.md`: COG-INDICATOR-OPTIONS: do the settings in C.OG's indicator hide a forecasting read?
-- `forge/COG_LEGS_SESSION_PREREG.md`: COG-LEGS-SESSION: does what each leg does in the European morning say anything about Nasdaq's US session?
-- `forge/COG_MATCHED_PAIRS_PREREG.md`: COG-MATCHED-PAIRS: do better-matched SOFR and euro legs (same reference period, SOFR vs ESTR) carry what C.OG'
-- `forge/COG_MATCH_CONFIRM_PREREG.md`: COG-MATCH-CONFIRM: the owner's own procedure, run mechanically on all history
-- `forge/COG_MEETING_PATH_PREREG.md`: COG-MEETING-PATH: does the near-term priced Fed path (30-day fed funds strip) give notice of Nasdaq moves?
-- `forge/COG_SEQUENCE_EVENTS_PREREG.md`: COG-SEQUENCE-EVENTS: an interpretable test of the sequence "direction change, then confirmation / confluence, 
-- `forge/COG_SHAPE_AGNOSTIC_PREREG.md`: COG-SHAPE-AGNOSTIC: does ANY repeatable shape in the SOFR-Euribor line (turn, confirmation, second move, diver
-- `forge/COG_THEORIES_PREREG.md`: COG-THEORIES: three testable theories behind the message to C.OG (time of day, carried-forward legs, selection
-- `forge/COG_TURN_EVENTS_PREREG.md`: COG-TURN-EVENTS: do SOFR-Euribor turning points carry information about Nasdaq's next turn, breakout or move?
-- `forge/COG_VARIABLE_LEAD_PREREG.md`: COG-VARIABLE-LEAD: can a lead that varies be known in advance?
-- `forge/COMBINED_SETUPS_PREREG.md`: Combined continue and fade setups — pre-registration
-- `forge/COMBO_EURUSD_PREREG.md`: EURUSD combination test — pre-registration (approach × day size × further target)
-- `forge/CONFIDENCE_PREREG.md`: Layer 6 — CONFIDENCE (meta-labelling): can today's conditions sharpen layer 5's probabilities?
-- `forge/CONFIRMED_BREAK_INDICES_PREREG.md`: Confirmed break on the Close median — pre-registered confirmation on unseen indices
-- `forge/CONFLUENCE_LEVELS_PREREG.md`: Confluence levels at the Vol Forecast lines — pre-registration
-- `forge/CROSSPAIR_RANGE_BOOK_PREREG.md`: Cross-pair Range Book — pre-registration
-- `forge/DE2Y_NQ_15M_LEAD_PREREG.md`: DE2Y-NQ-15M-LEAD: does a German 2-year yield move lead Nasdaq by one 15-minute bar? (one confirmation test)
 - `forge/DECISION_LAB_FILTERS_PREREG.md`: Decision Lab: filters on rule A (DRAFT, not registered; needs the owner's approval before any test runs)
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
-- `forge/DESK_ANCHOR_COMPOSITE_PREREG.md`: desk-anchor-composite — Which composite should anchor the desk's currency direction?
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
-- `forge/DISTRIBUTION_FORECAST_PREREG.md`: Conditional distribution forecast for today's range, and for each remaining hour
-- `forge/DIVERGENCE_REACTION_PREREG.md`: WaveTrend divergence, the reaction after the touch, and the all-features ceiling — pre-registration
-- `forge/ENTRY_TIMING_EURUSD_PREREG.md`: EURUSD Touch Book, part 2 — entry timing (pre-registration)
-- `forge/EURUSD_MODEL_PREREG.md`: EURUSD model step — pre-registration
-- `forge/EXHAUSTION_PLAYBOOK_EURUSD_PREREG.md`: The exhaustion playbook on EURUSD — pre-registration
-- `forge/EXITS_PREREG.md`: Study 1 — Exits driven by the range book (pre-registration)
-- `forge/FED_PATH_LEAD_PREREG.md`: FED-PATH-LEAD: does the Fed-path slope lead EURUSD / AUD / silver / DAX? (one confirmation test)
-- `forge/FLOW_COLUMNS_PREREG.md`: Flow and positioning columns at the vol lines — pre-registration
-- `forge/FUTURES_COST_RESCORE_PREREG.md`: Futures-cost re-score of the line-touch fade (registered 2026-10-11, before the re-score is computed)
-- `forge/FUTURES_VOL_PREREG.md`: Futures volatility forecast — does intraday futures data beat the incumbent HAR? (shadow study)
-- `forge/HARNESS_REGISTRY_PREREG.md`: Unified study harness, and deflating the registry it will re-score
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
-- `forge/IEP_TIME_PREREG.md`: IEP-TIME: time of day, trading session and day of week in band attainment, first touch and consolidation
-- `forge/INTRADAY_EXTREME_PATHS_PREREG.md`: INTRADAY-EXTREME-PATHS: after a dynamic intraday extreme, what is the probability of continuation, meaningful 
-- `forge/IVRV_COT_PREREG.md`: IV ÷ RV in the book, the rich-IV break rule on the indices, and COT positioning at the lines — pre-registratio
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
-- `forge/LINE_CLUSTER_MFE_PREREG.md`: Clusters of the forecast lines, and fade MFE / MAE at every touch — pre-registration
 - `forge/LINE_POKE_SIZE_NQ_6E_PREREG.md`: line-poke-size-nq-6e: Jordan's poke-size task on NQ and 6E (gold was done in `gold-line-poke-size`)
-- `forge/LINE_REACTION_PREREG.md`: LINE-REACTION: how price approaches the chosen forecast's lines, and what it does next
 - `forge/LINE_SYSTEM_CFD_SCAN_PREREG.md`: line-system-cfd-scan: Jordan's 8-line system on CFDs (FTSE, DAX, EUR/JPY and the futures markets' CFD twins)
 - `forge/LINE_SYSTEM_FORWARD_RECORD_PREREG.md`: line-system-forward-record: Jordan's 8-line system scored on sessions after 2026-12-02 only
 - `forge/LINE_SYSTEM_PORTFOLIO_SCAN_PREREG.md`: line-system-portfolio-scan: on which futures does Jordan's 8-line system make money, and does a portfolio pick
-- `forge/LINE_TOUCH_ADAPTIVE_STOP_PREREG.md`: Pre-registration: stop sized to the context of the moment (time of day, current volatility)
-- `forge/LINE_TOUCH_COST_PREREG.md`: Pre-registration: the line-touch fade with a per-instrument cost and a stop sized to it
-- `forge/LINE_TOUCH_WIDE_SCAN_PREREG.md`: Pre-registration: wide scan of candle shape / position / time / regime at the forecast lines
-- `forge/MACRO_TREND_WEEKDAY_PREREG.md`: Macro state, H1/H4 trend state and weekday at the vol lines — pre-registration
-- `forge/NEWS_TOUCH_PREREG.md`: News at the vol lines — pre-registration
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
-- `forge/RANGE_BOOK_EURUSD_PREREG.md`: EURUSD Range Book — pre-registration
-- `forge/REACTION_TRADES_PREREG.md`: Trading the reaction after the touch — pre-registration
-- `forge/REMAINING_TRAVEL_PREREG.md`: Layer 5 — REMAINING TRAVEL: from here, with the time left, how far can price still go?
-- `forge/REOPENED_AUDIT_RERUN_PREREG.md`: reopened-audit-rerun — do the 11 validated entries the 2026-10-31 code audit REOPENED stand once their specifi
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?
-- `forge/RESIDUAL_INTRADAY_PREREG.md`: Study 3 — intraday relative value: does a lagging market catch up? (pre-registration)
-- `forge/RUBBER_BAND_PREREG.md`: Study 2 — the rubber band: stretch from fair value at three speeds (pre-registration)
 - `forge/RULE_A_BOOK_FORWARD_PREREG.md`: rule-a-book-forward: forward record of rule A on the chosen lines, alongside the portfolio book, as one combin
 - `forge/RUSSELL_FED_PATH_LEAD_PREREG.md`: russell-fed-path-lead — does the Russell 2000's relative return lead the fed path, or only move with it?
-- `forge/SEQUENCE_BOOK_EURUSD_PREREG.md`: EURUSD Sequence Book — pre-registration (passes, pullbacks, timing)
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
-- `forge/SLOW_MR_BOOK_PREREG.md`: Slow mean-reversion book — pre-registration
 - `forge/SPX_USDCHF_NEXT_DAY_PREREG.md`: spx-usdchf-next-day — after a strong US stock day, does USD/CHF fall the next day?
-- `forge/STABILITY_AND_HOLDOUT_PREREG.md`: STEP D — Parameter stability + the sealed holdout (Lesson 01 cards 07 and 03)
-- `forge/STACK_RICHIV_TREND_PREREG.md`: Stacking the H1 trend state and spread conditions on the rich-IV break rule — pre-registration
-- `forge/STOP_RISK_PREREG.md`: Layer 7 — STOP RISK MAP: how often does a stop fill worse than its price, and by how much?
-- `forge/SWING_FIB_PREREG.md`: Swing-based Fibonacci retracements at the vol lines — pre-registration
-- `forge/THEORY_FEATURES_LEVELS_PREREG.md`: Theory-lab features at the levels — pre-registration (EURUSD)
-- `forge/THREE_FADE_SETUPS_PREREG.md`: Three fade setups from an outside framework — pre-registration
-- `forge/TOUCH_BOOK_EURUSD_PREREG.md`: EURUSD Touch Book — pre-registration (continue vs fade at the lines, with excursions)
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
-- `forge/TRENDDAY_RETEST_PREREG.md`: Trend-day filter and acceptance-retest entry for the rich-IV break rule — pre-registration
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
-- `forge/VF3_STAGE_C_PREREG.md`: Vol Forecast V3, Stage C: registered experiments (2026-10-10, before any Stage C outcome is computed)
-- `forge/VIX_DIVERGENCE_PREREG.md`: VIX vs Nasdaq divergence at the vol lines (hourly) — pre-registration
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
-- `forge/VMC_DIVERGENCE_INDICES_PREREG.md`: VuManChu Cipher B divergence at the vol lines (NQ first) — pre-registration
-- `forge/VOTE_DIRECTION_DAY_PREREG.md`: Does the direction vote predict the DAY, and can a time-exit geometry carry it? (S7)
-- `forge/VRP_FORECAST_PREREG.md`: Your vol forecast vs the market's — variance risk premium (pre-registration)
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?
-- `oi_research_book/GEX_LADDER_CONFLUENCE_PREREG.md`: Pre-registration — does a forecast-ladder line that sits on a GEX level react more than one that doesn't?
-- `oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md`: Pre-registration: do the OTHER level types beat placebo, and how long does a level last?
-- `oi_research_book/OI_TOUCH_ORDER_PREREG.md`: oi-touch-order — Does the reaction at an OI level depend on how many times it has already been tested today, b
-- `oi_research_book/RIPPLE_BOOK_PREREG.md`: Pre-registration — does the gamma-weighted full book (the "ripple") read the tape better than the book the bot

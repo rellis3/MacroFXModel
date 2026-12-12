@@ -5,7 +5,7 @@
 // Data: OANDA daily candles (27 FX pairs, gold, NAS100), OANDA 15-minute candles (8 instruments, ~300 days),
 // FRED constant-maturity Treasury yields (11 tenors) and the broad dollar index. KV `surface_lab_v1`.
 // Re-derivable from source, but kept as a permanent key so a deploy or a failed fetch still shows the last build.
-import { absorption, persistence, volTime, windowShare, rates, regimeOutcomes, currencyFactors, volClock, volTerm, CCYS, TENORS, PERSIST_Q, TERM_TENORS } from './surfaceLabCore.js';
+import { absorption, staleMembers, persistence, volTime, windowShare, rates, regimeOutcomes, currencyFactors, volClock, volTerm, CCYS, TENORS, PERSIST_Q, TERM_TENORS } from './surfaceLabCore.js';
 import { DAILY_READ_KV } from './dailyReadCore.js';
 import { dailyCsv as cboeDaily } from './core/cboe.js';   // the one door to Cboe (core layer 0)
 
@@ -67,6 +67,7 @@ export function createSurfaceLab({ kv, fetchCandles, fetchFred, getSession = asy
   async function buildCross() {
     const closes = {}, skipped = [];
     for (const [inst, sym] of CROSS) { try { closes[sym] = await dailyCloses(inst, 470); } catch (e) { skipped.push(sym); } }
+    for (const x of staleMembers(closes)) { delete closes[x.name]; skipped.push(`${x.name} (no bar after ${x.last ?? 'ever'})`); }      // a dead feed would read as zero returns
     if (Object.keys(closes).length < 5) throw new Error(`only ${Object.keys(closes).length} markets loaded (skipped: ${skipped.join(', ')})`);
     const a = absorption(closes, { window: 60, keep: 260, comps: 8, anchor: 'NQ' });
     return { ...a, skipped, now: summarise(a) };

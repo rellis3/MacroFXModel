@@ -345,6 +345,8 @@ function runEngine(data, cfg) {
   let prevMonthEnd = -1;
   let spyAlloc = 0.6;
   let tltAlloc = 0.4;
+  // months with no credit z (FRED serves the ICE BofA HY OAS only from 2023-12-12) sit at the default 60/40: counted, so the page can say so
+  let fallbackMonths = 0, firstScoreDate = null;
 
   for (const idx of monthEnds) {
     const cr = crZ[idx];
@@ -380,6 +382,7 @@ function runEngine(data, cfg) {
         ret:      ret,
       });
       signals.push({ date: dates[idx], value: score });
+      if (!isFinite(score)) fallbackMonths++; else if (!firstScoreDate) firstScoreDate = dates[idx];
     }
 
     spyAlloc = newSpyAlloc;
@@ -387,7 +390,7 @@ function runEngine(data, cfg) {
     prevMonthEnd = idx;
   }
 
-  return { monthlyRet, monthlyDates, trades, signals };
+  return { monthlyRet, monthlyDates, trades, signals, fallbackMonths, firstScoreDate };
 }
 
 // ── Signal chart (LightweightCharts) ─────────────────────────────────────────
@@ -568,7 +571,9 @@ async function runBacktest() {
     saveResult('p2', result, cfg);
 
     const nMonths = result.monthlyRet.length;
-    setStatus('ok', `Complete — ${data.dateIndex.length} trading days · ${nMonths} monthly obs · ${result.trades.length} rebalances`);
+    // the honest part: months where the signal could not be computed held the default 60/40, which is not the system
+    const fb = result.fallbackMonths, fbNote = fb ? ` · ${fb} of ${nMonths} months had no credit signal and held the default 60/40 (the system itself runs from ${result.firstScoreDate ?? 'never'}; FRED serves HY OAS only from late 2023)` : '';
+    setStatus(fb > nMonths / 2 ? 'err' : 'ok', `Complete — ${data.dateIndex.length} trading days · ${nMonths} monthly obs · ${result.trades.length} rebalances${fbNote}`);
   } catch (e) {
     setStatus('err', 'Error: ' + e.message);
     console.error(e);

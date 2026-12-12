@@ -164,7 +164,9 @@ export function signalCheck(expiries, live) {
   const charmDir = charm === 'buy' ? 'up' : charm === 'sell' ? 'down' : null;
   const agree = nl && charmDir ? nl === charmDir : null;
   return { nearLean: nl, farLean: fl, charm, charmSum, charmNotional, agree, handover: nl && fl && nl !== 'balanced' && fl !== 'balanced' && nl !== fl,
-    text: parts.length ? parts.join('; ') + '.' + (agree === false ? ' These disagree: the OI location and the dealer charm flow point opposite ways.' : agree ? ' These agree.' : '') : 'No readable expiries.' };
+    // "lean up" = more open interest sits above price. Untested as a direction (the payload's own proofs grade it UNTESTED; swing-walk-gamma-strike: null),
+    // so the sentence says so before the desk reads it as a call (validation 2026-12-12).
+    text: parts.length ? 'Untested, where open interest sits, not a direction call: ' + parts.join('; ') + '.' + (agree === false ? ' These disagree: the OI location and the dealer charm flow point opposite ways.' : agree ? ' These agree.' : '') : 'No readable expiries.' };
 }
 function fmtMoney(x) { return x >= 1e9 ? `$${(x / 1e9).toFixed(1)}bn` : x >= 1e6 ? `$${(x / 1e6).toFixed(0)}m` : `$${Math.round(x / 1e3)}k`; }
 

@@ -15,7 +15,7 @@
 // Units: every path in the record is the market's move since the release minute in its own unit: % of price for FX, indices, gold and bond futures, basis points for the SOFR / Euribor legs
 // and their spread, index points for VIX / VXN. The view divides by the market's usual 30-minute reaction to that family (unitFor), so "1" is an ordinary reaction, "3" a large one, and
 // markets with different units can stand side by side in ALL MARKETS. The native size is always given beside it.
-// DESCRIPTION ONLY: history of past reactions. The direction of a release reaction is not predictable from the release alone (Evidence Book news-asymmetry NULL); nothing here says where the next one goes.
+// DESCRIPTION ONLY: history of past reactions. The direction of a release reaction is not predictable from the release alone (Evidence Book: post-release-momentum-pooled and cb-tone-direction NULL; news-asymmetry banked NULL but reopened by a code audit, not settled); nothing here says where the next one goes.
 import { londonParts } from './dayAheadCore.js';
 import { wilson } from '../jarvis/precedentCore.js';
 import { voice } from './speech/phrasing.js';

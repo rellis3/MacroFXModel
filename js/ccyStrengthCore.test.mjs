@@ -2,7 +2,7 @@
 //   node js/ccyStrengthCore.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CCYS, PAIRS, HORIZONS, priceAt, normalMoves, fitStrength, buildStrength, describeStrength } from './ccyStrengthCore.js';
+import { CCYS, PAIRS, HORIZONS, priceAt, normalMoves, weekdayBars, fitStrength, buildStrength, describeStrength } from './ccyStrengthCore.js';
 import { makeStrengthFeed } from './deskBoardRoutes.js';
 import { boardHtml, geometry, stampHtml } from './terminal/ccyStrengthView.js';
 
@@ -55,7 +55,8 @@ test('every currency is one number: triangle consistency holds (EURUSD move = EU
 
 test('normal moves: the median absolute move at the horizon, from hourly bars (1H, 4H) and daily bars (1D, 1W)', () => {
   const h1 = Array.from({ length: 200 }, (_, i) => ({ t: i * H, c: 100 * Math.exp(0.001 * i) }));       // +0.1% every hour exactly
-  const d = Array.from({ length: 120 }, (_, i) => ({ t: i * 24 * H, c: 100 * Math.exp(0.01 * i) }));    // +1% every day exactly
+  const d = Array.from({ length: 170 }, (_, i) => i * 24 * H).filter(t => ![0, 6].includes(new Date(t).getUTCDay()))   // weekdays only (weekend stubs are dropped)
+    .map((t, i) => ({ t, c: 100 * Math.exp(0.01 * i) }));                                              // +1% every session exactly
   const n = normalMoves(h1, d);
   assert.ok(Math.abs(n['1H'] - 0.001) < 1e-9 && Math.abs(n['4H'] - 0.004) < 1e-9);
   assert.ok(Math.abs(n['1D'] - 0.01) < 1e-9 && Math.abs(n['1W'] - 0.05) < 1e-9);
@@ -360,4 +361,20 @@ test('the feed exposes its bars for the core without a second pull', async () =>
   await feed.get(); const n = calls, b = feed.bars();
   assert.equal(calls, n, 'bars() fetches nothing');
   assert.equal(Object.keys(b).length, 28); assert.equal(b.EUR_USD.h1[0].c, 1.1); assert.ok(Array.isArray(b.EUR_USD.m5) && Array.isArray(b.EUR_USD.d));
+});
+
+test('normal moves drop the Sunday stub bar of London-aligned daily bars (it shrank the 1D/1W unit and inflated every σ score)', () => {
+  // weekdays move 1% a day; the Sunday stub (opens Sunday 00:00 London) moves 0.05%. With the stub kept the median daily move is pulled down.
+  const d = []; let c = 1, t = Date.parse('2026-01-05T00:00:00Z');   // a Monday, GMT
+  for (let i = 0; i < 300; i++, t += 864e5) { const wd = new Date(t).getUTCDay(); if (wd === 6) continue; c *= wd === 0 ? 1.0005 : (i % 2 ? 1.01 : 0.99); d.push({ t, c }); }
+  assert.ok(d.some(b => new Date(b.t).getUTCDay() === 0), 'fixture has Sunday stubs');
+  const kept = weekdayBars(d);
+  assert.equal(kept.some(b => new Date(b.t).getUTCDay() === 0), false);
+  const n = normalMoves([], d);
+  assert.ok(n['1D'] > 0.009, `1D normal move ${n['1D']} should be the weekday ~1% move, not pulled toward the stub`);
+  // BST: the London-midnight bar opens 23:00 UTC the day before; a Sunday-London bar opens Saturday 23:00 UTC and is still dropped, Monday's (Sunday 23:00 UTC) kept
+  const bst = [{ t: Date.parse('2026-06-13T23:00:00Z'), c: 1 }, { t: Date.parse('2026-06-14T23:00:00Z'), c: 1 }];
+  assert.deepEqual(weekdayBars(bst).map(b => b.t), [Date.parse('2026-06-14T23:00:00Z')]);
+  // 17:00 New York alignment: the Sunday-evening bar is Monday's session and is kept
+  assert.equal(weekdayBars([{ t: Date.parse('2026-06-14T21:00:00Z'), c: 1 }]).length, 1);
 });

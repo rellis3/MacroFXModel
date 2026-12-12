@@ -508,7 +508,7 @@ function drawGlobal(st) {
     if (g.risk.move) t.push(tile('Bond-market fear (MOVE)', `${g.risk.move.level?.toFixed(0) ?? '—'}`, `${g.risk.move.pct1y ?? '—'}th pct of 1y · 20d ${g.risk.move.chg20 > 0 ? '+' : ''}${g.risk.move.chg20?.toFixed(1) ?? '—'}`));
   }
   if (g.funding) t.push(tile('Funding & leverage', g.funding.flags?.length ? `<span class="pill warn">${esc(g.funding.flags.join(', '))}</span>` : '<span class="pill ok">no stress flags</span>', esc(g.funding.line ?? '')));
-  if (g.creditQuality) t.push(tile('Credit quality (Baa−Aaa z)', `${g.creditQuality.z > 0 ? '+' : ''}${g.creditQuality.z.toFixed(2)}`, `${g.creditQuality.z > 1 ? 'quality spread wide: stress building' : g.creditQuality.z < -1 ? 'quality spread tight: complacent' : 'within normal'} · ${esc(dt(g.creditQuality.asOf))}`));
+  if (g.creditQuality) t.push(tile('Credit quality (Baa−Aaa z)', `${g.creditQuality.z > 0 ? '+' : ''}${g.creditQuality.z.toFixed(2)}`, `${g.creditQuality.z > 1 ? 'quality spread wide vs the past year' : g.creditQuality.z < -1 ? 'quality spread narrow vs the past year' : 'within normal'} · ${esc(dt(g.creditQuality.asOf))}${g.creditQuality.asOf && Date.now() - Date.parse(g.creditQuality.asOf) > 4 * 864e5 ? ' · stale' : ''}`));
   if (g.conviction) t.push(tile('Desk conviction', `range ${g.conviction.range ?? '—'} · direction ${g.conviction.direction ?? '—'}`, 'Global Read: evidence-weighted; direction is 0 when no tested directional input is active'));
   $('globalTiles').innerHTML = t.join('') || '<div class="note">No global inputs loaded.</div>';
   $('globalNote').textContent = g.headline ? `Global Read: ${g.headline}` : '';
@@ -682,7 +682,8 @@ function drawLiquidity(st) {
   }
   const G4 = L.g4;
   if (G4) {
-    const pc = Object.entries(G4.perCcy ?? {}).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${v > 0 ? '+' : ''}${v.toFixed(2)}`).join(' · ');
+    const imp = new Set(G4.perCcyImplied ?? []);
+    const pc = Object.entries(G4.perCcy ?? {}).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)}${imp.has(c) ? '*' : ''} ${v > 0 ? '+' : ''}${v.toFixed(2)}`).join(' · ') + (imp.size ? ' (* illustrative: global × assumed beta, untested)' : '');
     $('liqRows').innerHTML += `<div class="lh-row"><div><b>G4 central-bank liquidity (Fed + ECB + BoJ + PBoC proxy, USD)</b><div class="note">The engine global-liquidity.html runs, now on the server. Cycle ${esc(G4.phase ?? '—')}; regime ${esc(G4.regime ?? '—')}; ${esc(G4.weeks)} weeks to ${esc(G4.asOf)}. ${esc(G4.evidence)}.</div></div>
       <div class="num"><b>${G4.impulse != null ? (G4.impulse > 0 ? '+' : '') + G4.impulse.toFixed(2) : '—'}</b><div class="note">impulse (z)</div></div>
       <div class="wide note">per-currency impulse: ${pc || '—'}</div>

@@ -142,7 +142,7 @@ export const LESSONS = [
     teach: (ctx) => ({
       seen: `Gold is ${textOf(ctx, 'gold')} over twenty days. Real yields ${textOf(ctx, 'real')}, the dollar ${textOf(ctx, 'dxy')}.`,
       means: 'Gold answers to one driver at a time, and which one it is changes the whole trade. RATES gold moves on real yields (an asset that pays nothing competes with one that does). DOLLAR gold is a currency trade — gold and the dollar as mirror images. RESERVE gold is central banks buying, and it ignores both. FEAR gold is the famous one. The way to tell which is trading is to look at whether the two chain links are holding.',
-      notMeans: 'It does not mean fear buys gold. This desk tested 58 VIX spikes: no bid on average at five sessions, and a month later gold had LAGGED its ordinary drift. Fear gold is the one everybody buys and the one that has not paid.',
+      notMeans: 'It does not mean fear buys gold. This desk tested 63 VIX spikes (re-run 2026-11-28): no fear bid shown at five or twenty sessions, and none ruled out (too small to tell). If gold is up in a fear week, look for the rates or dollar leg.',
       words: '"This is dollar gold, not rates gold — I’m really trading the dollar here."',
       evidence: ['which-gold', 'fear-gold'],
     }),
@@ -169,9 +169,9 @@ export const LESSONS = [
       return {
         seen: `Next up: ${e.country ?? ''} ${e.event}${e.inHours != null ? `, in ${e.inHours < 1 ? Math.round(e.inHours * 60) + ' minutes' : Math.round(e.inHours) + ' hours'}` : ''}${e.spike ? ` — the book says it moves this pair ${e.spike}× an ordinary half-hour` : ''}.`,
         means: 'Every recurring release has a characteristic SIZE: how far the market travels in the thirty minutes after it, measured against an ordinary half-hour at the same clock time. That is stable enough to plan around — it tells you how wide to expect the reaction, whether your stop is inside the noise, and whether to be flat.',
-        notMeans: 'It does not tell you which way. This desk has scored direction after prints by family and it is a coin flip; it also tested whether a "priced-in" decision moves less (it does not) and whether a big surprise means a bigger follow-through (it does not). Size, never side.',
+        notMeans: 'It does not tell you which way. Following the first move after a tier-1 US print tested null (post-release-momentum-pooled), and the Fed statement\'s tone gives no next-day lean (cb-tone-direction, null); the by-family up-rates in the event book are close to a coin flip, but that book is a description, not a test. Whether a "priced-in" decision moves less was tested and reopened by a code audit (priced-in-direction, not settled), and within release days a bigger surprise was not reliably a bigger session (surprise-size, underpowered). Size, never side.',
         words: '"Jobs is a three-times-normal half-hour for Aussie — I’ll be flat into it or sized for it."',
-        evidence: ['event-impact-map', 'surprise-size', 'priced-in-direction'],
+        evidence: ['event-impact-map', 'surprise-size', 'post-release-momentum-pooled', 'cb-tone-direction', 'priced-in-direction'],
       };
     },
   },

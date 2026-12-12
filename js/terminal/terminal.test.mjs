@@ -324,6 +324,9 @@ test('options view: gauges read against own history, lines carry evidence words,
   assert.equal(OPV.walkOptsFor(sm, 'strike').maxDte, 200, 'the path reads out to the 200-day horizon');
   assert.match(OPV.pairCard('EURUSD', { oi, hist }), /puts per call/); assert.match(OPV.pairCard('NZDUSD', { oi, hist }), /No listed options book/);
   assert.equal(OPV.idOf('XAU/USD'), 'GOLD'); assert.equal(OPV.idOf('SPX500_USD'), 'SPX500');
+  // the short-gamma mechanism is only evidenced on equity indices; on FX it is marked tested null
+  assert.match(OPV.gammaCaveat('EURUSD'), /tested null/); assert.equal(OPV.gammaCaveat('NQ'), ''); assert.match(OPV.gammaCaveat('GOLD'), /untested/);
+  assert.match(OPV.pairCard('EURUSD', { oi, hist, hs: { markets: [{ pair: 'EUR/USD', state: 'speeds', switchPoint: 1.1, switchDistPct: 0.2, lines: [] }] } }), /hedging speeds moves<\/span> \(on FX: tested null/);
 });
 
 // ── news (js/terminal/newsView.js) ──

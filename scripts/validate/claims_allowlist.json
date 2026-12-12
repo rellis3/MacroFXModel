@@ -1,0 +1,8 @@
+{
+  "_doc": "Claim hits from scripts/validate/daily_check.mjs (check D) that were read and are fine. files: skip a whole file (path from the repo root). hits: skip one evidence id under one rule in one file. Every row needs a reason.",
+  "files": [],
+  "hits": [
+    { "file": "js/deskRoles.js", "id": "credit-leads-equities", "rule": "reopened-as-settled", "reason": "the comment quotes the old wrong label ('TESTED NULL') to document the bug the code fixes; 'REOPENED' follows after the next id" },
+    { "file": "js/impliedMove.js", "id": "iv-ladder-gold", "rule": "unverified-as-validated", "reason": "code, not prose: reads the ledger verdict to decide whether gold's implied move counts as validated. Whether an unverified entry should still unlock gold is an owner decision, reported 2026-12-12" }
+  ]
+}

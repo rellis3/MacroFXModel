@@ -417,12 +417,12 @@ export const HELIX_GUIDES = [
     read: [
       'Height = strike price, ticks on the left. Call open interest glows out to the right, put open interest to the left, on one shared linear scale in contracts.',
       'The ribbon up the middle = net dealer gamma: it leans right and glows cyan where positive, leans left and glows gold where negative.',
-      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma (the damping zone), gold glass where they are net short (the amplifying zone).',
+      'The glass is split at the gamma flip (a bright gold ring with its price): cyan glass where the data puts dealers net long gamma, gold glass where they are net short. On equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es); in FX no effect was found (gamma-regime-trades-fx).',
       'Spot is the white laser plane; the biggest call and put strikes (walls) are labelled; max pain is a small diamond.',
       'Beside the column, the last 20 captures\' spot (dots) and that day\'s walls (dashes).'
     ],
     unusual: 'Spot sitting close to the flip, or on the gold side of it, is the reading people look for. The data is the nightly CME capture, not live.',
-    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and FX does not carry it (gamma-real-iv null). Walls behave like ordinary levels (wall-placebo null) and max pain is not a magnet (oi-max-pain null).',
+    notTell: 'Our studies found no proven direction from these levels. The long-quiet / short-wider range pattern held on ES (validated) but is underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx null; the FX range test gamma-real-iv was reopened by a code audit, not settled). Walls behave like ordinary levels (wall-placebo null) and max pain is not shown to be a magnet (oi-max-pain was reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'gamma-exposure-dealer-hedging.html',
   },
@@ -451,8 +451,8 @@ export const HELIX_GUIDES = [
       'A gold beacon at the front marks a market at the 90th percentile or above, or the 10th or below, of its own history (52 weeks minimum). JPY, CAD and CHF are in USD-pair terms.'
     ],
     unusual: 'A gold beacon: positioning at an extreme of its own past.',
-    notTell: 'Who holds what, not which way the market goes. The registered test found crowded positioning does not predict returns (cot-positioning-factor null). One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
-    evidence: ['cot-positioning-factor', 'positioning-into-release-direction'],
+    notTell: 'Who holds what, not which way the market goes. Registered tests found COT features add nothing out of sample to a price, vol and macro baseline (cot-crowding-p9, p10: null); the direct direction test (cot-positioning-factor) is reopened, so it is not quoted as settled. One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
+    evidence: ['cot-crowding-p9', 'cot-crowding-p10', 'positioning-into-release-direction'],
     lesson: null,
   },
   {
@@ -464,8 +464,8 @@ export const HELIX_GUIDES = [
       'The glowing ribbon traces net gamma strike by strike: cyan above the gamma flip, gold below it. The flip is a bright ring.',
       'The call wall and put wall carry tall labelled pylons; spot is a bright plane across the corridor; max pain is a small floor marker. The IV smile inset shows implied vol by strike.'
     ],
-    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there, the zone the desk calls amplified. The capture is nightly, not live.',
-    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and FX does not carry it. Walls act as ordinary levels and max pain is not a magnet.',
+    unusual: 'Spot below the flip (on the gold side): dealers are modelled net short gamma there. That is positioning, not a tested effect: on equity indices long gamma has coincided with quieter days, partly because markets were rising (gex-range-es), and in FX no effect was found (gamma-regime-trades-fx). The capture is nightly, not live.',
+    notTell: 'Where open interest sits and the gamma it implies, never a forecast or target. The range pattern is validated on ES, underpowered on NQ and gold, and no FX effect was found (gamma-regime-trades-fx). Walls act as ordinary levels (wall-placebo); max pain is not shown to be a magnet (oi-max-pain reopened by a code audit, not settled).',
     evidence: ['gex-range', 'gex-range-es', 'gex-range-gold', 'gamma-real-iv', 'wall-placebo', 'oi-max-pain'],
     lesson: 'open-interest-walls-max-pain.html',
   },
@@ -474,8 +474,8 @@ export const HELIX_GUIDES = [
     shows: 'Every market with an option book, one bar each, showing how far spot sits from its gamma flip.',
     read: [
       'The gold centre line is the flip.',
-      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma (moves damped).',
-      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma (moves amplified).',
+      'A cyan bar to the right ending in a filled up-triangle = spot above the flip: dealers modelled net long gamma.',
+      'A red bar to the left ending in a hollow down-triangle = spot below the flip: short gamma.',
       'Length = distance in percent of spot, one shared scale. The figure on the right adds that distance in units of the market\'s usual day\'s range where the vol forecaster has one.',
       'The OI capture date sits in the corner; markets with no flip near spot are listed.'
     ],
@@ -494,7 +494,7 @@ export const HELIX_GUIDES = [
       'The cyan bar beside each tower is the only measured height: today\'s open-to-close move against its usual move, a notch per usual move, clipped at 3 times with a gold cap. There is no shared scale with the towers.'
     ],
     unusual: 'A high-conviction call next to a large cyan bar, or a market that moved a lot with no call on it.',
-    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote null). The bias engine\'s lean is deliberately not drawn here.',
+    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote: banked null, unverified by the code audit). The bias engine\'s lean is deliberately not drawn here.',
     evidence: ['conviction-vote'],
     lesson: 'process-vs-outcome-decision-journals.html',
   },
@@ -507,7 +507,7 @@ export const HELIX_GUIDES = [
       'Units are the market\'s own typical 30-minute reaction, so 2 means twice the usual move.'
     ],
     unusual: 'A release family whose past reactions are mostly well beyond 1 unit moves that market a lot; one bunched near zero barely moves it.',
-    notTell: 'History, not a forecast. The Evidence Book found each release moves each pair by a characteristic size and most move nothing (event-impact-map), and a bigger surprise brings a bigger range (surprise-size), but the direction after news is a coin flip.',
+    notTell: 'History, not a forecast. The Event Response Book describes each release moving each pair by a characteristic size, with most moving nothing (event-impact-map: a description, unverified by the code audit). Within release days a bigger surprise was not reliably wider (surprise-size, re-run 2026-11-28: underpowered). Nothing here says the direction after news.',
     evidence: ['event-impact-map', 'surprise-size'],
     lesson: 'event-trading-playbook.html',
   },

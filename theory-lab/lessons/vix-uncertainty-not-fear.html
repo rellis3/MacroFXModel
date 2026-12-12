@@ -47,7 +47,7 @@
       <li><strong>How to read it:</strong> divide by \(\sqrt{12}\) for a one-month, one-standard-deviation move. A VIX of 20 ≈ ±5.8% over the next month; divide by about 16 for a day (≈ ±1.25%).</li>
       <li><strong>Why "fear gauge" misleads:</strong> it prices uncertainty in <em>both</em> directions. It usually rises when stocks fall only because people pay up for crash protection — it can, and sometimes does, rise in a rally.</li>
       <li><strong>The shape matters:</strong> normally the VIX sits below the 3-month VIX3M (contango). When the 30-day climbs above it (backwardation), near-term uncertainty is being priced above the longer horizon<!-- DESK:START --> — and this desk found the following week runs <em>wider</em><!-- DESK:END -->.</li>
-      <!-- DESK:START --><li><strong>The desk's verdicts are all about size:</strong> <code>vix-inversion</code>, <code>mv-vixterm-range</code> and <code>iv-over-rv-wider</code> are validated <em>range</em> findings; <code>fear-gold</code> — "fear buys gold" — is <strong>null</strong>. Vol tells you about size, never sign.</li><!-- DESK:END -->
+      <!-- DESK:START --><li><strong>The desk's verdicts are all about size:</strong> <code>vix-inversion</code> and <code>iv-over-rv-wider</code> are validated <em>range</em> findings; <code>mv-vixterm-range</code> was banked as one but is reopened by a code audit (2026-10-31: re-run CI [−0.02, +0.70] SPX500), not settled; <code>fear-gold</code> — "fear buys gold" — is <strong>underpowered</strong> after a 2026-11-28 re-run. Vol tells you about size, never sign.</li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -547,14 +547,14 @@
   <!-- DESK:END -->
 
   <!-- DESK:START -->
-  <div class="tl-verdict null" data-evidence="fear-gold" data-evidence-date="2026-09-21">
-    <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>"Fear buys gold"</strong> (<code>fear-gold</code>). 58 VIX spikes (+5 points in five sessions) 2010-2026. Gold five sessions on +0.42% vs +0.35% ordinary: excess +0.07% [-0.42, +0.30]; higher at five sessions 53% [41-66]. Twenty sessions on +0.01% vs +1.20%: excess -1.19% [-2.30, -0.48]. Spiked then gave back half by day 20: 24% of spikes; the rest never spiked. <em>No fear bid in gold on average, and a month after a fear spike gold has lagged its ordinary drift.</em></span>
+  <div class="tl-verdict underpowered" data-evidence="fear-gold" data-evidence-date="2026-11-28">
+    <span class="tl-verdict-tag">Desk test: too small to tell</span>
+    <span><strong>"Fear buys gold"</strong> (<code>fear-gold</code>, re-run 2026-11-28). 63 VIX spikes (+5 points in five sessions) 2010 to 2026-08. Gold five sessions on +0.39% vs +0.20% ordinary: excess +0.19% [-0.46, +0.87]; higher at five sessions 49% [37-61]. Twenty sessions on +0.70% vs +0.78%: excess -0.08% [-1.48, +1.26]. Spiked then gave back half by day 20: 13% [7-23]. <em>No fear bid in gold shown either way, and the test is too small to rule a modest one in or out.</em> The earlier "a month later gold lagged" finding came from mis-dated bars and is withdrawn.</span>
   </div>
   <!-- DESK:END -->
 
 <!-- DESK:START -->  <div class="tl-solid blue">
-    <strong>The house rule these four verdicts add up to:</strong> volatility tells you about <em>size</em>, never about <em>sign</em>. Every validated VIX finding here widens the expected range; none of them says which way. The one test that read the VIX as a directional fear signal — fear buys gold — failed.
+    <strong>The house rule these four verdicts add up to:</strong> volatility tells you about <em>size</em>, never about <em>sign</em>. Every validated VIX finding here widens the expected range; none of them says which way. The one test that read the VIX as a directional fear signal — fear buys gold — showed no fear bid, though it is too small to rule a modest one out.
   </div><!-- DESK:END -->
 
   <!-- DESK:START -->
@@ -602,7 +602,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>VIX ÷ √12 is a one-month 1σ move.</strong> VIX 20 ≈ ±5.8% a month; VIX ÷ 16 ≈ the daily move.</span></div>
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>An inverted VIX curve means a wider coming week and month</strong> — validated twice here, from two harnesses. Range, not direction.</span></div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Implied far above realised preceded wider ranges, not calmer ones.</strong> Realised catches up to implied.</span></div><!-- DESK:END -->
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>"Fear buys gold" found nothing here.</strong> Do not read a VIX spike as a reason to buy gold.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>"Fear buys gold" is too small to tell here.</strong> No fear bid shown, none ruled out. Do not read a VIX spike as a reason to buy gold.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The bell curve is a guide, not a promise.</strong> Real returns are fat-tailed, the VIX includes an insurance premium, and intraday prints can mislead.</span></div>
   </div>
 

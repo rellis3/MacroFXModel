@@ -102,3 +102,13 @@ export function coreStore({ stores = {}, errors = {} } = {}, now = Date.now()) {
     notes: ['Values copied unchanged from the release engines’ stores; this dataset adds one level shape and the quality check. date = the print’s period (YYYY-MM-01) or its calendar release day.',
       ...(missing.length ? [`Not read: ${missing.join(', ')}.`] : [])] });
 }
+
+/**
+ * The DATA date of a { byCcy: { CCY: { latestDate } } } engine payload (rate-diff, real-yield, yield-curve), for the route to send at the top level:
+ * asOf = the OLDEST currency's latest observation (what the whole table is as of), newestDataDate beside it. Until 2026-12-12 these routes carried only
+ * generatedAt, so the desk pack aged monthly data from October by today's build time and called it fresh. { asOf, newestDataDate } (nulls without dates).
+ */
+export function byCcyDataAsOf(p) {
+  const d = Object.values(p?.byCcy ?? {}).map(r => r?.latestDate).filter(x => /^\d{4}-\d{2}(-\d{2})?/.test(String(x ?? ''))).map(x => String(x).slice(0, 10)).sort();
+  return { asOf: d[0] ?? null, newestDataDate: d.at(-1) ?? null };
+}

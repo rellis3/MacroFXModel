@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DESK_FEEDS, DESK_SKILLS, expandFeeds, findAsOf, toMs, isEmptyPayload, slimPayload, packEntry, buildDeskPack,
   packForSkill, packSummary, upsertIndex, indexRow, shouldBuild, londonDate, allInstruments, instrumentLegs, groupOf,
-  DESK_SUBSETS, DESK_CCYS, DESK_EXTRA_CCYS, packFresh,
+  DESK_SUBSETS, DESK_CCYS, DESK_EXTRA_CCYS, packFresh, staleFlags,
 } from './deskPack.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -93,8 +93,72 @@ t('findAsOf: top level first, then the newest one level down, future dates ignor
   assert.equal(findAsOf({ value: 3 }, NOW), null);
 });
 
+t('findAsOf: a data date beats a build stamp, at any depth; real payload shapes from the 2026-12-11 pack', () => {
+  const N = Date.parse('2026-12-11T06:45:58Z');
+  // rates-regime: rebuilt this morning (updatedAt) from data that ended on 4 Dec (state.asOf), and says so (state.stale)
+  const rr = { updatedAt: '2026-12-11T06:34:35Z', lastTick: '2026-12-11T06:34:36Z', state: { asOf: '2026-12-04T21:45:00Z', stale: true, window: { from: '2026-11-09', to: '2026-12-04' } } };
+  assert.deepEqual(findAsOf(rr, N), { ms: Date.parse('2026-12-04T21:45:00Z'), key: 'state.asOf', kind: 'data' });
+  // yield-curve: monthly, two levels down by currency; the newest currency counts
+  const yc = { generatedAt: '2026-12-11T06:35:00Z', byCcy: { USD: { latestDate: '2026-11-01', slope: 0.29 }, EUR: { latestDate: '2026-10-01' } } };
+  assert.equal(findAsOf(yc, N).key, 'byCcy.USD.latestDate');
+  // cvol: a map of per-series dates under asOf; its newest
+  const cv = { asOf: { EVZCLS: '2025-03-11', GVZCLS: '2026-12-09', CME_EURUSD: '2026-08-20' }, stale: { EVZCLS: true, GVZCLS: false, CME_EURUSD: true } };
+  assert.equal(findAsOf(cv, N).ms, Date.parse('2026-12-09'));
+  // keys the old list missed: session_date, reportDate, meetingDate
+  assert.equal(findAsOf({ session_date: '2026-12-11', computed_at: '2026-12-10T23:39:34Z' }, N).key, 'session_date');
+  assert.equal(findAsOf({ reportDate: '2026-12-01', generated: '2026-12-11T05:35:20Z' }, N).key, 'reportDate');
+  assert.equal(findAsOf({ meetingDate: '2026-07-15', generatedAt: '2026-11-10T05:48:50Z' }, N).key, 'meetingDate');
+  // rows of an array field: credit-board rows[].asOf, the newest row
+  assert.equal(findAsOf({ fetchedAt: '2026-12-11T05:40:14Z', rows: [{ asOf: '2026-12-08' }, { asOf: '2026-12-09' }] }, N).key, 'rows[].asOf');
+  // only a build stamp: kept, but labelled built
+  assert.deepEqual(findAsOf({ generatedAt: '2026-12-11T05:45:22Z', byCcy: { USD: { value: 3 } } }, N), { ms: Date.parse('2026-12-11T05:45:22Z'), key: 'generatedAt', kind: 'built' });
+  // a small number under a date key is not a date (a count or a price would read as 1970)
+  assert.equal(findAsOf({ date: 5 }, N), null);
+});
+
+t('staleFlags: a top-level or nested stale:true is stale; a per-series map is stale only when every series is', () => {
+  assert.deepEqual(staleFlags({ stale: true }), { all: true, parts: ['stale'] });
+  assert.deepEqual(staleFlags({ state: { stale: true } }), { all: true, parts: ['state.stale'] });
+  assert.deepEqual(staleFlags({ stale: { EVZCLS: true, GVZCLS: false } }), { all: false, parts: ['EVZCLS'] });
+  assert.equal(staleFlags({ stale: { A: true, B: true } }).all, true);
+  assert.deepEqual(staleFlags({ stale: false, x: { stale: false } }), { all: false, parts: [] });
+});
+
+t('packEntry judges data age: rates-regime, yield-curve, cvol and a central-bank document behind its decision', () => {
+  const N = Date.parse('2026-12-11T06:45:58Z');
+  const byId = id => DESK_FEEDS.find(f => f.id === id);
+  const rr = packEntry(byId('rates-regime'), { json: { updatedAt: '2026-12-11T06:34:35Z', state: { asOf: '2026-12-04T21:45:00Z', stale: true } }, httpStatus: 200 }, N);
+  assert.equal(rr.status, 'stale'); assert.equal(rr.asOfKind, 'data'); assert.match(rr.staleWhy, /153h old/);
+  // the payload's own flag makes it stale even when the date is inside the allowance
+  const flagged = packEntry(feed({ maxAgeH: 96 }), { json: { updatedAt: '2026-12-11T06:00:00Z', state: { asOf: '2026-12-10', stale: true } }, httpStatus: 200 }, N);
+  assert.equal(flagged.status, 'stale'); assert.match(flagged.staleWhy, /marks itself stale/);
+  // yield-curve is monthly: November's value on 11 Dec is normal for its cadence, so ok, but dated by its data (966.8h), not 0h
+  const yc = packEntry(byId('yield-curve'), { json: { generatedAt: '2026-12-11T06:35:00Z', byCcy: { USD: { latestDate: '2026-11-01' } } }, httpStatus: 200 }, N);
+  assert.equal(yc.status, 'ok'); assert.equal(yc.asOfKey, 'byCcy.USD.latestDate'); assert.equal(yc.ageH, 966.8);
+  const cv = packEntry(byId('cvol'), { json: { asOf: { EVZCLS: '2025-03-11', GVZCLS: '2026-12-09' }, stale: { EVZCLS: true, GVZCLS: false } }, httpStatus: 200 }, N);
+  assert.equal(cv.status, 'ok'); assert.deepEqual(cv.staleParts, ['EVZCLS']);
+  // central-bank documents: stale when the bank has decided since the document's meeting (SNB decided 10 Dec 2026)
+  const snb = packEntry(byId('snb/latest'), { json: { meetingDate: '2026-09-24', generatedAt: '2026-10-27T00:03:52Z', analysis: { headline: 'x' } }, httpStatus: 200 }, N);
+  assert.equal(snb.status, 'stale'); assert.match(snb.staleWhy, /decision on 2026-12-10 is not in this document/);
+  const fomc = packEntry(byId('fomc/latest'), { json: { meetingDate: '2026-12-09', analysis: { headline: 'x' } }, httpStatus: 200 }, N);
+  assert.equal(fomc.status, 'ok', 'the FOMC document covers the 9 Dec decision');
+  const bb = packEntry(byId('beigebook/latest'), { json: { meetingDate: '2026-07-15', analysis: { headline: 'x' } }, httpStatus: 200 }, N);
+  assert.equal(bb.status, 'stale', 'the 25 Nov Beige Book is out');
+  // a feed's own asOfPath: wider-market is dated by its board's last day, not its most lagging series
+  const wm = packEntry(byId('wider-market'), { json: { to: '2026-12-10', boardFreshness: { worst: { lastDate: '2026-12-04' } }, rows: [1] }, httpStatus: 200 }, N);
+  assert.equal(wm.asOfKey, 'to'); assert.equal(wm.status, 'ok');
+  assert.equal(packEntry(byId('speech-drift'), { json: { lastRun: { budget: { date: '2026-12-11' } }, banks: { Fed: 1 } }, httpStatus: 200 }, N).asOf, null, 'asOfPath false = undated');
+  // a build-stamp-only feed is labelled built, and health lists it as unknown age
+  const built = packEntry(feed({ maxAgeH: 96 }), { json: { generatedAt: '2026-12-11T06:00:00Z', v: 1 }, httpStatus: 200 }, N);
+  assert.equal(built.asOfKind, 'built');
+});
+
 t('isEmptyPayload: null, {}, [], ok:false and all-empty fields are gaps; real content is not', () => {
   for (const v of [null, {}, [], { ok: false, error: 'no data' }, { ok: true, rows: [], meta: {} }, '']) assert.ok(isEmptyPayload(v), JSON.stringify(v));
+  assert.ok(isEmptyPayload({ available: false, reason: 'thin data' }), 'yield-context with nothing to say is a gap, not ok');
+  const yc = DESK_FEEDS.filter(f => f.path.startsWith('yield-context'));
+  assert.ok(yc.length >= 1 && yc.every(f => /\?symbol=[A-Z]{3}_[A-Z]{3}$/.test(f.path)), 'yield-context always gets a pair (with none it answered "no yield spread for ")');
+  assert.equal(new Set(yc.map(f => f.id)).size, yc.length);
   for (const v of [{ ok: true, value: 0 }, [1], { rows: [1] }, { flag: false }]) assert.ok(!isEmptyPayload(v), JSON.stringify(v));
 });
 

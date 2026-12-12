@@ -1,5 +1,5 @@
 // Shape tests for js/deskEvidence.js.   node js/deskEvidence.test.mjs
-import { DESK_EVIDENCE, evidenceFor, evidenceForPrompt, evidenceBrief, citable, unrecordedPower, registryDeflation } from './deskEvidence.js';
+import { DESK_EVIDENCE, evidenceFor, evidenceForPrompt, evidenceBrief, citable, unrecordedPower, registryDeflation, shownVerdict } from './deskEvidence.js';
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
 ok('ids unique', new Set(DESK_EVIDENCE.map(e => e.id)).size === DESK_EVIDENCE.length);
@@ -43,6 +43,15 @@ for (const id of ['oi-max-pain']) {  // yields-to-fx-direction got a study doc i
 // a caller that can over-claim, which is the whole point of this.
 ok('BOTH prompt builders carry the hedge', /power not recorded/.test(evidenceForPrompt()) && /power not recorded/.test(evidenceBrief()));
 ok('unrecordedPower() lists the backlog', Array.isArray(unrecordedPower()) && unrecordedPower().includes('oi-max-pain'));
+// Owner 2026-12-12: entries the 2026-12-11 audit reopened are shown as unconfirmed, never as VALIDATED.
+const REOPENED_1211 = ['break-ivrv', 'reversal-hour', 'approach-book-eurusd-info', 'crosspair-range-book-iv', 'iep-time-extension-all'];
+for (const id of REOPENED_1211) {
+  const e = DESK_EVIDENCE.find(x => x.id === id);
+  ok(`${id}: badge UNCONFIRMED, use text says reopened by audit 2026-12-11`, e && shownVerdict(e).word === 'UNCONFIRMED' && !shownVerdict(e).settled
+    && /reopened by audit 2026-12-11/.test(shownVerdict(e).note) && /^Unconfirmed: reopened by audit 2026-12-11 \(/.test(e.use));
+}
+ok('a verdict that stands keeps its own badge word', DESK_EVIDENCE.filter(e => citable(e).audit?.status === 'stands').every(e => shownVerdict(e).word === e.verdict.toUpperCase() && shownVerdict(e).settled));
+ok('every reopened or unverified entry badges UNCONFIRMED', DESK_EVIDENCE.filter(e => ['reopened', 'unverified'].includes(citable(e).audit?.status)).every(e => shownVerdict(e).word === 'UNCONFIRMED'));
 console.log(`  i ${unrecordedPower().length} of ${DESK_EVIDENCE.length} entries have no recorded power -- the backlog this shrinks`);
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

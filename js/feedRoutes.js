@@ -9,6 +9,7 @@
 // Rates and options are not rebuilt here: feed.html reads them from Surface Lab (/api/surface-lab?field=rates|volTerm)
 // and links to the OI dashboard.
 import { liquidity, crossAsset, commodities } from './feedCore.js';
+import { loadTga, asMap as asTgaMap } from './core/tga.js';   // the core TGA (three definitions, kept apart)
 
 export const FEED_KV = 'feed_v1';
 // The weekly notebook on feed.html: one note per week (what moved / what it might mean / what would prove me wrong),
@@ -64,7 +65,8 @@ export function createFeed({ kv, fetchCandles, fetchFred = null, fredCsv, log = 
   async function buildLiquidity() {
     // WALCL, WDTGAL and WRESBAL are $m; RRPONTSYD is already $bn
     // one at a time: six parallel hits on FRED is the shape that gets a 503
-    const walcl = await fred('WALCL', 1e-3), tga = await fred('WDTGAL', 1e-3), reserves = await fred('WRESBAL', 1e-3);
+    // TGA: the core's H.4.1 Wednesday level (js/core/tga.js wednesdayLevel, the same FRED pull through this file's fred(), $bn), 2026-12-12
+    const walcl = await fred('WALCL', 1e-3), tga = asTgaMap(await loadTga('wednesdayLevel', { from: since, fetchFred: id => fred(id) })), reserves = await fred('WRESBAL', 1e-3);
     const rrp = await fred('RRPONTSYD'), sofr = await fred('SOFR'), iorb = await fred('IORB');
     return liquidity({ walcl, tga, rrp, reserves, sofr, iorb });
   }

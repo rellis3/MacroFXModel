@@ -155,3 +155,28 @@ t('y/y and m/m look the prior value up by DATE: FRED has no Oct-2025 CPI (the sh
   assert.equal(actualFromVintage(fredSpecFor('US', 'CPI m/m'), rel, v).actual, '0.6%');
 });
 console.log(`fredActuals: ${n} groups, all passed`);
+
+// server.js _policyCheckLoad (2026-12-12): a failed KV read is not cached as "nothing saved" for the life of the process, and the
+// twice-daily run does not save over corrections it could not read. The functions are lifted from server.js and run on a fake kv.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const start = src.indexOf('let _policyCheck = null, _policyCheckLoaded = false;');
+  const end = src.indexOf("if (!force && prev?.checkedAt", start);
+  assert.ok(start > 0 && end > start, 'policy-check loader found in server.js');
+  const body = src.slice(start, end);
+  const make = new Function('kv', '_POLICY_CHECK_KV', 'clock', `const Date = { now: () => clock.t };\n${body} return 'ran'; }\nreturn { load: _policyCheckLoad, run: _policyCheckRun };`);
+  const clock = { t: 1e12 };
+  let fail = true, reads = 0;
+  const kv = { getStrict: async () => { reads++; if (fail) throw new Error('KV 503'); return JSON.stringify({ corrections: { 'boc:x': { was: '2.25%', now: '2.50%' } } }); },
+               get: async () => null };
+  const P = make(kv, 'k', clock);
+  assert.equal(await P.load(), null);
+  await assert.rejects(P.run([]), /not run/, 'a run after a failed read must not save over the stored corrections');
+  assert.equal(reads, 1, 'within 10 minutes the failed read is not asked again');
+  fail = false; clock.t += 11 * 60_000;
+  assert.equal((await P.load())?.corrections?.['boc:x']?.now, '2.50%', 'after 10 minutes the read is asked again and succeeds');
+  assert.equal(await P.run([]), 'ran');
+  const n = reads; await P.load(); assert.equal(reads, n, 'a good read is cached');
+  console.log('policy-check loader: retry after a failed KV read OK');
+}

@@ -49,7 +49,7 @@ import { readStore as _coreOiRead, readKey as _coreOiReadKey, readStoreWhole as 
 import { readSeries as _coreMsRead, readDash as _coreMsDash } from './js/core/macroSeries.js';
 import { readIndex as _coreVfIndex, readReferenceIndex as _coreVfRefIndex, readReference as _coreVfRef, readDayPlain as _coreVfDay, readSessionPlain as _coreVfSession, readHitRates as _coreVfHit } from './js/core/volForecast.js';
 import { readMpt as _coreMptRead } from './js/core/cbPricing.js';   // core brain 2026-12-04: the core reads (OI, FRED cache, vol archive and C.OG references, MPT): same parse, same errors
-import { readEngine as _coreElRead } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
+import { readEngine as _coreElRead, byCcyDataAsOf as _coreElDataAsOf } from './js/core/econLevels.js';   // the release engines' stores, one read (same plain parse)
 import { transportStats as _coreOandaStats, candles as _pxCandles, pricing as _pxPricing, oandaBase as _pxBase, book as _pxBook, accountInstruments as _pxAccountInstruments } from './js/core/oanda.js';   // the one read door to OANDA prices (layer 0): GET candles / pricing only, same Response
 import { webFetch as _webFetch } from './js/core/web.js';   // the door for every download with no source door of its own (news/research feeds, literature, fiscal pages): same Response, logged (layer 0)
 import { cbFetch as _cbFetch } from './js/core/cbDocs.js';   // the one door to the central banks' own pages (layer 0)
@@ -251,7 +251,7 @@ import { volSigmaSeries as _volSigmaSeries, nextSigma as _nextSigma } from './js
 import { runCreditLeadLag as _runCreditLeadLag, alignByDate as _alignByDate } from './js/creditLeadLagEngine.js';
 import { compareForecastLines as _compareForecastLines } from './js/forecastDriftCompare.js';
 import { buildEventWindows as _buildEventWindows } from './js/eventGateCore.js';
-import { fetchWeekEvents as _fetchWeekEventsRaw } from './js/econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEventsRaw, setImpactRowsProvider as _ecSetImpactRows, refreshRows as _calRefreshRows } from './js/econCalendar.js';
 import { withTrackerActuals as _ecWithTrackerActuals } from './js/core/eventCalendar.js';
 // The week calendar every reader takes (about twenty), with the live release tracker's print laid on rows ForexFactory leaves without an actual
 // (it leaves all of them: 10 Dec 2026). One place, so the desk, the specials, the evening brief and the terminal see a print within minutes.
@@ -266,18 +266,19 @@ import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
 import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn, setFfStore as _calSetFfStore } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 _calSetFfStore({ get: k => kv.get(k), put: (k, v) => kv.put(k, v) });   // the last good ForexFactory week survives a restart (KV ff_week_last_good_v1, 2026-12-09)
+_ecSetImpactRows(() => _readSurpriseStore());   // when ForexFactory refuses, Nasdaq's week is rated with ForexFactory's own impacts from the store's rows (2026-12-12)
 import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
-import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
+import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading, officialYieldMove as _clOfficialMove } from './js/chainLive.js';
 import { fxWeekOpen as _fxWeekOpen, clockState as _clockState } from './js/marketClock.js';
-import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
+import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols, legStaleness as _ylStaleness, cfdStale as _ylCfdStale } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
 import { crackHistory as _crackHistory, crackContext as _crackContext } from './js/crackSpread.js';
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
-import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
+import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey, effectiveCheck as _fredEffectiveCheck } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
@@ -322,9 +323,9 @@ import * as _RRM from './js/researchRoom.js';   // research rooms: a case shown 
 import * as _RIM from './js/researchImages.js';   // pictures attached to research questions: read once by a vision model, then text
 import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv as _sxToolkitCsv, terminalCsv as _sxTerminalCsv, liveVsExpected as _sxLiveVsExpected } from './js/systemExports.js';   // §9ac
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
-import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso } from './js/worldRates.js';   // §9af
+import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
-import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress } from './js/marketBoards.js';   // §9ag
+import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
 import { parseEer as _gbEer, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
@@ -361,7 +362,7 @@ import { expandFeeds as _dpExpandFeeds, buildDeskPack as _dpBuild, packForSkill 
 import { evaluateTriggers as _evaluateTriggers, diffStates as _diffStates, formatTelegram as _formatWatchTelegram } from './js/deskWatch.js';
 import { scoreClaimFires as _scoreClaimFires, CLAIMS as _WATCH_CLAIMS } from './js/claimWatch.js';   // the watch register (Crown setups + desk findings) — rides the desk-watch tick, log and Telegram
 import { evaluateGauges as _evaluateGauges, vixTermCommon as _vixTermCommon } from './js/deskWatch.js';
-import { ratesRegimeRead as _ratesRegimeRead, alertText as _ratesRegimeAlert, attributionLine as _ratesRegimeAttrib } from './js/ratesRegime.js';
+import { ratesRegimeRead as _ratesRegimeRead, alertText as _ratesRegimeAlert, regimePayload as _ratesRegimePayload } from './js/ratesRegime.js';
 import { buildCase1 as _seBuild1, buildCase2 as _seBuild2, analyse as _seAnalyse, alertText as _seAlertText } from './js/spreadEpisodes.js';
 import { alignDaily as _nqrAlign, rollingMonitor as _nqrRolling, describe as _nqrDescribe } from './js/nqRatesResidual.js';
 import { night as _dofNight, adrFrom as _dofAdrFrom, sessionAnchor as _dofAnchor, sessionKey as _dofKey, nyWallToUtc as _dofNyWall, sessionFromCandles as _dofSessionFrom, preFromCandles as _dofPreFrom, summarise as _dofSummarise, DOF_DEFAULTS as _DOF_DEFAULTS, DOF_ANCHORS as _DOF_ANCHORS } from './js/dailyOpenFib.js';
@@ -429,7 +430,7 @@ import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from '.
 import { releaseHistory as _relHistory } from './js/releaseHistory.js';   // the Calendar drill's past prints of one release (route /api/release-history)
 import { SHARED_KV as _SR_KV, SHARED_KINDS as _SR_KINDS, dayKey as _srDayKey, rollStore as _srRoll, readToday as _srReadToday, readLatest as _srReadLatest, putRead as _srPutRead, countCall as _srCountCall, callsToday as _srCallsToday, decideRead as _srDecide, createSingleFlight as _srCreateSingleFlight, normInst as _srNormInst, CHAIN_WINDOWS as _SR_CHAIN_WINDOWS } from './js/deskSharedReads.js';
 import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates as _cbbPastDates, shapeBank as _cbbShape, boardPayload as _cbbPayload, stanceOf as _cbbStance } from './js/terminal/cbBoardCore.js';
-import { buildRatesBoard as _buildRatesBoard } from './js/terminal/ratesBoardCore.js';
+import { buildRatesBoard as _buildRatesBoard, ratesChange20d as _rbChange20d } from './js/terminal/ratesBoardCore.js';
 import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
 import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
 import { buildPricedVsDesk as _pvdBuild } from './js/terminal/pricedVsDeskCore.js';   // what's priced vs what the desk thinks, per currency (route /api/priced-vs-desk)
@@ -496,7 +497,7 @@ import { makeClassAudioHandler, CLASS_AUDIO_RE } from './js/classAudio.js';
 import { INSTRUMENTS as _DL_INSTRUMENTS, HORIZONS as _DL_HORIZONS, closesFromCandles as _dlClosesFromCandles, issueRecord as _dlIssue, outcomeRecord as _dlOutcome, summarise as _dlSummarise } from './js/directionLedger.js';
 import { RESEARCH as _DL_RESEARCH, volFlags as _dlVolFlags, FX_CARRY_EUR_OFFSET as _DL_EUR_OFFSET, FX_CARRY_MAX_AGE_DAYS as _DL_RATE_MAX_AGE_DAYS } from './js/directionResearch.js';
 import { SAMEDAY_INSTRUMENTS as _BS_INSTRUMENTS, SAMEDAY_TARGETS as _BS_TARGETS, issueSameDay as _bsIssue, outcomeSameDay as _bsOutcome, summariseSameDay as _bsSummarise, midAt as _bsMidAt, sigmaDay as _bsSigmaDay, londonMs as _bsLondonMs, targetEndMs as _bsEndMs, isWeekday as _bsIsWeekday, MID_LOOKBACK_MS as _BS_LOOKBACK } from './js/directionLedger.js';   // bias-scoreboard same-day rows (forge/BIAS_SCOREBOARD_PREREG.md)
-import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
+import { buildBiasRecord as _beBuild, marketView as _beMarket, fillPolicyFallback as _beFillPolicy, WD_VERSION as _BE_WD_VERSION } from './js/biasEngine.js';   // bias engine v1 (plans/BIAS_ENGINE_SPEC.md)
 import { YIELD2Y_KV as _Y2_KV, buildYield2yPayload as _y2Payload, yieldWeekChange as _y2Week } from './js/yield2y.js';   // 2y government yields: the bias engine's policy fallback
 import { biasEngine as _bsBiasEngine, h4Trend as _bsH4Trend, deskRating as _bsDeskRating, deskCcy as _bsDeskCcy, maxSignals as _bsMaxSignals, surpriseRule as _bsSurpriseRule, fundabias as _bsFundabias, FUNDABIAS_ENABLED as _BS_FUNDABIAS_ON, processAi as _bsProcessAi, processSystem as _bsProcessSystem, instOfMarket as _bsInstOf, DESK_NAME as _BS_DESK_NAME } from './js/biasForecasters.js';
 import { PROCESS_MARKETS as _DBP_MARKETS, OANDA as _DBP_OANDA, buildLayers as _dbpLayers, buildPack as _dbpPack, historyFor as _dbpHistory, runProcessAi as _dbpAi, finishCard as _dbpFinish, dayRecord as _dbpDay, PROCESS_VERSION as _DBP_VERSION } from './js/deskBiasProcess.js';   // Desk Bias Process (plans/DESK_BIAS_PROCESS_SPEC.md)
@@ -522,6 +523,7 @@ import { evaluateSessions, dailySessionContributions } from './js/forecastSessio
 import { _fetchAllH1 as _fetchH1AB, _fetchAllH1 as _fetchH1 } from './js/sessionStats.js';
 import { runMacroEquityBacktest } from './js/macroEquityEngine.js';
 import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from './js/netLiquidity.js';
+import { netLiqMomentumZ as _netLiqMomentumZ, describeLiquidity as _describeLiquidity, LIQ_READING_ROLE as _LIQ_READING_ROLE } from './js/netLiqMomentum.js';
 import { loadEngine as loadGliEngine } from './GlobalLiquidity/engineLoader.mjs';
 import { computeBacktest as computeGliBacktest, computeNqBacktest as computeGliNqBacktest, computeRegressionTest as computeGliRegressionTest, accumulateWeekly as gliAccumulateWeekly, weeklyReturnsFromByWeek as gliWeeklyFromByWeek, FRED_IDS as GLI_FRED_IDS, FX_FILE_ALIAS as GLI_FX_ALIAS } from './GlobalLiquidity/backtestCore.mjs';
 import { computeNetLiquidityRegression } from './analysis/liquidityNetRegressionCore.mjs';
@@ -3321,14 +3323,14 @@ You are a professional FX/futures prop desk analyst — but you are briefing a S
 Rules for your response:
 1. Every level you mention must be a specific price, not a description. Say "1.0847" not "near resistance".
 2. Every vol / spread observation must reference the actual numbers. Say "GARCH forecasts 42 pips today, 28 used, 14 remaining" not "volatility is moderate".
-3. Retail crowd data is a fact about the crowd, not a signal: tested here (squeeze-fuel, null), crowded-and-underwater retail days were not wider and the move went neither with nor against the crowd. Never call it a tailwind, squeeze fuel or a setup.
+3. Retail crowd data is a fact about the crowd, not a signal: the one test here (squeeze-fuel) found crowded-and-underwater retail days were not wider and the move went neither with nor against the crowd, but a code audit reopened it (2026-10-31, timing defect), so it is untested, not settled. Never call it a tailwind, squeeze fuel or a setup.
 4. Spread classification gates entry quality. If spread is WIDE or EXTREME, say "do not enter now, wait for spread < X pips" with the actual X.
 5. avgLongPrice and avgShortPrice are real liquidity clusters. If price is approaching avgShortPrice from below, that is a resistance cluster with real stops above it. Say so.
 6. The headline must be one sentence a trader can act on. Not "mixed signals suggest caution." Something like "Fade the 1.0847 Fib/retail-cluster confluence short, target 1.0812, stop 1.0858, wait for spread to normalise below 0.6 pips."
 7. goodToDoNow must be specific actions, not attitudes. "Wait for price to reach 1.0847 then look for 5m bearish engulf" not "be patient".
 8. avoidNow must also be specific. "Do not chase the move if price is already below 1.0830" not "avoid chasing".
 9. riskWarnings must reference actual values from the snapshot. "VIX at 24 (prev 19) - rising fear, USD bid likely to persist" not "volatility risk".
-10. If retailCrowding is EXTREME, you may say the crowd is one-sided as context; do not call it a squeeze setup or put it in the headline as a reason to trade (squeeze-fuel, null).
+10. If retailCrowding is EXTREME, you may say the crowd is one-sided as context; do not call it a squeeze setup or put it in the headline as a reason to trade (squeeze-fuel: reopened by audit, untested).
 11. NEVER mention that data is unavailable, offline, not loaded, missing, or "N/A". The snapshot above may itself contain placeholder lines like "COT data not available", "GARCH not available", "N/A", or "not loaded" — IGNORE those completely, never repeat or acknowledge them. If you weren't given something, simply DON'T write about it — leave that field an empty string "". No caveats about missing inputs. Write only from the real numbers you actually have.
 12. "brief" is the MAIN OUTPUT and READABILITY IS THE #1 GOAL — it must read like a sharp human analyst talking to a non-specialist, NOT a data readout. INTERPRETATION OVER RECITATION is the rule: lead every fact with WHAT IT MEANS and its IMPACT on the plan, and mention a number ONLY if it changes the decision. Do NOT catalogue levels — a paragraph that lists max pain, both walls, GEX, DEX, vol magnets, clusters, percentiles etc. is a FAILURE even if accurate. If a level/number doesn't change what you'd do, LEAVE IT OUT. Say "options are pricing a bigger move than gold has been making — a soft argument to fade spikes" NOT "GVZ 25.1% vs realized 24.6%, 89th percentile". Use 4-6 SHORT paragraphs SEPARATED BY BLANK LINES (\\n\\n) — NEVER one long block. Structure:
    • Para 1 (2-3 sentences): the plain-English "so what" + the plan, in words anyone understands, BEFORE any jargon (e.g. "EUR/USD is stuck just under a heavy options ceiling and vol is cheap to fade — the lean is to sell pushes back toward the middle, small size, low conviction.").
@@ -8845,7 +8847,9 @@ async function _policyRatesSeries() {
   // tab showed the BoJ rate as "–" all evening. Now a failed bank keeps its last good rate (its own asOf says how old), marked `carried`, and a
   // result with any failure is cached for 30 minutes, not 6 hours, so the source is asked again soon.
   for (const [ccy, why] of Object.entries(r.errors ?? {})) if (!r.rates[ccy] && _prLastGood[ccy]) r.rates[ccy] = { ..._prLastGood[ccy], carried: true, error: why };
-  for (const [ccy, v] of Object.entries(r.rates)) if (!v.carried) _prLastGood[ccy] = v;
+  // a lagging fallback (NZD from BIS when the RBNZ fails) never replaces a last good reading from the bank's own source that is as new or newer
+  for (const [ccy, v] of Object.entries(r.rates)) if (v.fallback && _prLastGood[ccy] && String(_prLastGood[ccy].asOf) >= String(v.asOf)) r.rates[ccy] = { ..._prLastGood[ccy], carried: true, error: `own source failed; ${v.fallback} has ${v.rate} at ${v.asOf}` };
+  for (const [ccy, v] of Object.entries(r.rates)) if (!v.carried && !v.fallback) _prLastGood[ccy] = v;
   const data = { ok: Object.keys(r.rates).length > 0, fetchedAt: new Date().toISOString(), ...r,
     // the spreads are given, not left to the reader: the analysts subtracted wrongly ("275bp to EUR" for 4.00 - 2.50), js/policyRates.js spreadsToUsd
     spreadToUsdBp: _prSpreads(r.rates), spreadNote: 'spreadToUsdBp = each bank\'s policy rate minus the Fed\'s policy rate as listed under rates.USD, in basis points (negative = below the Fed)' };
@@ -8866,7 +8870,9 @@ app.get('/api/world-rates', async (_req, res) => {
       const wr = _wrBuild(mg.byArea, { lastDay: mg.lastDay });
       _wrCache = { at: Date.now(), data: { ok: true, fetchedAt: new Date().toISOString(), ...wr, iso: Object.fromEntries(Object.entries(_wrByIso(wr)).map(([k, b]) => [k, b.area])) } };
     }
-    res.json(_wrCache.data);
+    // BIS lags decisions (the Fed at 3.875 "on hold" two days after the 9 Dec hike): the desk's eight banks take their own series where newer (js/worldRates.js overlayOfficial)
+    const pr = await _policyRatesNow().catch(() => null);
+    res.json(pr?.rates ? _wrOverlay(_wrCache.data, pr.rates) : _wrCache.data);
   } catch (e) { res.status(_wrCache.data ? 200 : 502).json(_wrCache.data ? { ..._wrCache.data, warning: e.message } : { ok: false, error: e.message }); }
 });
 // §9af: EM gauges (USD/CNH, USD/MXN, USD/ZAR, USD/TRY): read, never traded. OANDA daily closes, cached 2 h.
@@ -8942,11 +8948,24 @@ _mbRoute('/api/term-premium', 'tp', 6, async () => {
 // Cross-currency basis: the laptop's IBKR pull of the front CME FX futures and spot (scripts/rates_line/refresh_xccy_basis.py
 // → KV xccy_basis_v1) against today's overnight rates; one point a day is kept in xccy_basis_hist for the 5-day change.
 async function _mbOvernight() {
-  const pick = async id => { const s = await _mbFred(id, 0.2); return s.at(-1)?.value ?? null; };
-  const out = {}, errors = {};
-  await Promise.all([['USD', 'SOFR'], ['EUR', 'ECBESTRVOLWGTTRMDMNRT'], ['GBP', 'BOE_IUDSOIA']].map(async ([c, id]) => { try { out[c] = await pick(id); } catch (e) { errors[c] = e.message; } }));
-  try { const pr = await _policyRatesNow(); out.JPY = pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } catch (e) { errors.JPY = errors.CHF = e.message; }
-  return { rates: out, errors };
+  // the fixings run a day or two behind a decision (the 11 Dec basis used the pre-hike SOFR 3.91): a policy move after the fixing's date is added
+  // (js/marketBoards.js overnightToPolicy), from the policy series plus any decision the release tracker holds that the series has not caught up with
+  const out = {}, errors = {}, adjusted = {};
+  const pr = await _policyRatesNow().catch(() => null);
+  await Promise.all([['USD', 'SOFR', 'DFEDTARU'], ['EUR', 'ECBESTRVOLWGTTRMDMNRT', 'ECBDFR'], ['GBP', 'BOE_IUDSOIA', 'BOE_IUDBEDR']].map(async ([c, id, pid]) => {
+    try {
+      const on = await _mbFred(id, 0.2);
+      let pol = await _mbFred(pid, 0.2).catch(() => []);
+      const d = pr?.rates?.[c];
+      if (d?.fromDecision) { const v = c === 'USD' ? d.upper : d.rate, day = new Date(Date.parse(d.asOf) + 864e5).toISOString().slice(0, 10); if (Number.isFinite(v) && (!pol.length || pol.at(-1).date < day)) pol = [...pol, { date: day, value: v }]; }
+      const a = _mbOvernightToPolicy(on, pol);
+      out[c] = a?.value ?? null;
+      if (a?.adjBp) adjusted[c] = `${id} ${on.at(-1).value} on ${a.date} + ${a.adjBp}bp policy move from ${a.policyDate}`;
+    } catch (e) { errors[c] = e.message; }
+  }));
+  // JPY: the call rate itself (the overnight leg); policy-rates' JPY `rate` is the BoJ target from 2026-12-12, the call rate rides along as `overnight`
+  if (pr) { out.JPY = pr.rates?.JPY?.overnight ?? pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } else errors.JPY = errors.CHF = 'policy rates unavailable';
+  return { rates: out, errors, adjusted };
 }
 app.get('/api/xccy-basis', async (_req, res) => {
   try {
@@ -8959,7 +8978,7 @@ app.get('/api/xccy-basis', async (_req, res) => {
       let changed = false; for (const r of b.rows) if (r.basis != null) { const h = (hist[r.ccy] ??= []); if (h.at(-1)?.date !== day) { h.push({ date: day, value: r.basis }); hist[r.ccy] = h.slice(-260); changed = true; } }
       if (changed) await kv.put('xccy_basis_hist', JSON.stringify(hist)).catch(() => {});
     }
-    res.json({ ok: b.rows.some(r => r.basis != null), ageH: pull.asOf ? +((Date.now() - Date.parse(pull.asOf)) / 3600e3).toFixed(1) : null, rates: ov.rates, rateErrors: ov.errors, ...b });
+    res.json({ ok: b.rows.some(r => r.basis != null), ageH: pull.asOf ? +((Date.now() - Date.parse(pull.asOf)) / 3600e3).toFixed(1) : null, rates: ov.rates, rateErrors: ov.errors, rateAdjusted: ov.adjusted ?? {}, ...b });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/options-skew: risk reversals, butterflies and ATM vol from the laptop's IBKR pull (KV options_skew_v1,
@@ -9115,7 +9134,7 @@ _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
     brent && nok ? _gbCommodity({ ccy: 'NOK', basket: 'Brent crude', commodity: brent, fx: nok, fxInverted: true }) : null,
   ].filter(Boolean);
   return { ok: rows.some(r => r.ok), fetchedAt: new Date().toISOString(), errors, rows, missing: 'NZD: no free dairy price series (Global Dairy Trade is not keyless)',
-    label: 'each commodity currency against the basket it exports, monthly: a currency far behind its basket is cheap against its exports, far ahead is rich. corr = how closely the two moved month to month over three years.' };
+    label: 'each commodity currency against the basket it exports, finished months only: a currency far behind its basket reads cheap against its exports, far ahead rich, only where the two have tracked each other (corr 0.4 or more); corr = how closely they moved month to month over three years. Description, untested as a signal (no Evidence Book entry).' };
 });
 _mbRoute('/api/carry-vol', 'carryvol', 4, async () => {
   const pr = await _policyRatesNow(), rates = Object.fromEntries(Object.entries(pr?.rates ?? {}).map(([k, v]) => [k, Number(v?.rate)]).filter(([, v]) => Number.isFinite(v))), closes = {}, errors = {};
@@ -9828,10 +9847,7 @@ app.get('/api/rates-regime', async (_req, res) => {
   try {
     const raw = await _durableGet(_RR_KV).catch(() => null);
     const p = raw ? JSON.parse(raw) : null;
-    const s = p?.state ?? null;
-    res.json({ ok: !!s?.ok, state: s, daily: p?.daily ?? [], updatedAt: p?.updatedAt ?? null, lastAlert: p?.lastAlert ?? null,
-               lines: s?.ok ? { today: _ratesRegimeAttrib(s.today, 'Today'), lastHour: _ratesRegimeAttrib(s.lastHour, 'Last hour') } : null,
-               lastTick: _rrLast.at ? new Date(_rrLast.at).toISOString() : null, error: _rrLast.error ?? null });
+    res.json(_ratesRegimePayload(p, _rrLast));   // top-level asOf = the last bar, stale + warning when the bars stopped (js/ratesRegime.js regimePayload)
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // ── C.OG rate-spread line (js/cogLine.js) ────────────────────────────────────────
@@ -10148,6 +10164,7 @@ async function _ylLeg(name) {
   const v = { ok: true, name, label: s.label, group: _YL_GROUP, side: s.side, kind: 'yield', period: L.mode === 'intraday' ? 'intraday, anchored to each official close' : 'daily official close',
              source: s.cfd ? `${s.daily.src === 'fred' ? 'FRED' : 'Bundesbank'} ${s.daily.id} + OANDA ${s.cfd}` : `Bundesbank ${s.daily.id}`, convention: 'bar-open time; yield in %', first, staticAsOf: asOf,
              liveAsOf: L.mode === 'intraday' ? asOf : null, segments: null, duration: L.duration, mode: L.mode, m5: _ylCols(L.m5), m15: _ylCols(L.m15), h1: _ylCols(L.h1) };
+  if (L.cfdStale) Object.assign(v, { cfdStale: L.cfdStale, warning: `OANDA ${L.cfdStale.instrument} has no bar ${L.cfdStale.lastBar ? `after ${L.cfdStale.lastBar.slice(0, 16).replace('T', ' ')} UTC` : 'at all'}: drawn from the official daily closes only` });      // the bond CFD feed stopped (2026-12-04)
   _ylCache.set(name, { at: Date.now(), v }); return v;
 }
 // Nasdaq vs rates monitor for the chart page (js/nqRatesResidual.js; analysis/output/nq-rates-residual-monitor/RESULTS.md, exploratory, CONTEXT):
@@ -10213,6 +10230,9 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   const from = new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10);
   const [b5, m1] = await Promise.all([fetchIntraday(s.cfd, 'M5', { from }), fetchIntradayOnce(s.cfd, 'M1', { count: 3, incomplete: true })]);
   const bars = b5.map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })), px = m1.at(-1);
+  // the bond CFD feed stopped (OANDA printed nothing after 2026-12-04 21:45 UTC): the official close, not an error and not an implied move
+  const lastT = Math.max(bars.at(-1)?.t ?? -Infinity, px?.time ?? -Infinity), stale = _ylCfdStale(official, Number.isFinite(lastT) ? [{ t: lastT }] : [], s.cfd);
+  if (stale) { const om = _clOfficialMove({ official, fix: s.fix, now: nowS, tRef, stale }); if (!om) throw new Error('no official print'); return { ...om, D, closed: true }; }
   if (!px || !bars.length) throw new Error('no CFD bars');
   const mv = _clYieldMove({ bars, step: 300, official, fix: s.fix, D, pNow: px.close, now: nowS, tRef });
   if (!mv) throw new Error('no anchor');
@@ -10233,7 +10253,7 @@ async function _chainLive(mode = 'now') {
     const nodes = _clBuildNodes({ markets, yields });
     const closedNow = frozen && Object.values(markets).some(x => x.frozen);
     const v = { ok: true, asOf: new Date().toISOString(), refAt: new Date(tRef * 1000).toISOString(), frozen: closedNow, window: closedNow ? { from: new Date(tRef * 1000).toISOString(), to: new Date(endS * 1000).toISOString(), label: _clockState(Date.now()).closeLabel } : null, nodes, errors,
-      method: { markets: 'OANDA last M1 price vs the close of the last completed D candle', yields: 'US 2/10/30Y and Bund 10Y: official yield moved by the bond CFD price change through a fitted duration (js/yieldLegs.js); approximate, ~1-2bp drift', real: '10Y implied move, breakevens assumed flat', dollar: 'EUR/JPY/GBP/CAD basket, ICE DXY weights renormalised', notLive: 'breakevens, credit spreads, funding, MOVE, VIX, crack, sector ETFs, JGB and gilt gaps: no live price here' } };
+      method: { markets: 'OANDA last M1 price vs the close of the last completed D candle', yields: 'US 2/10/30Y and Bund 10Y: official yield moved by the bond CFD price change through a fitted duration (js/yieldLegs.js); approximate, ~1-2bp drift. When a bond CFD has no bar for more than 3 trading days the node is the official close (basis says so), not judged live', real: '10Y implied move, breakevens assumed flat', dollar: 'EUR/JPY/GBP/CAD basket, ICE DXY weights renormalised', notLive: 'breakevens, credit spreads, funding, MOVE, VIX, crack, sector ETFs, JGB and gilt gaps: no live price here' } };
     Object.assign(C, { at: Date.now(), v, p: null }); return v;
   })().catch(e => { C.p = null; throw e; });
   return C.p;
@@ -10853,7 +10873,7 @@ svcBoot('bankCredit', () => _bcTick({ silent: true }).catch(e => console.error('
 // Fed swap lines, SOFR−IORB, SOFR volume, ON RRP, reserves (FRED), CFTC leveraged-fund net Treasury futures
 // (basis-trade size), foreign banks' net due to head offices (H.8), foreign-official Treasury custody (H.4.1).
 // Every 6 h; one durable row per day in funding_read_v1 so the read itself builds a forward record.
-// Context only: none of these is tested as a forecast (funding-stress is NULL).
+// Context only: none of these is tested as a forecast (funding-stress was reopened by a code audit 2026-10-31, not settled).
 const _FR_KV = 'funding_read_v1';
 let _frLast = { at: 0, error: null, read: null, spark: null }, _frRunning = false;
 async function _frTick() {
@@ -11974,7 +11994,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
       if (ends.length) {
         bits.push(`COT, speculative positioning as a percentile of its own history (report is ${Math.min(...Object.values(cot).map(v => v.ageDays ?? 99))}d old${stale ? ', and some of it is stale' : ''}): `
           + ends.slice(0, 5).map(([k, v]) => `${k} ${v.pct}${v.pct >= 80 ? 'th \u2014 crowded long' : 'th \u2014 crowded short'}`).join(', ')
-          + '. Tested here: a crowded book does NOT make a release day wider (positioning-into-release-range, null) and does not say which way price goes (cot-positioning-factor, null). On 2018-2025 release days price drifted slightly against a crowded book, about 0.06 of a day range (positioning-into-release-direction, awaiting held-out confirmation): use it only in those words, never as a trade direction. A crowded trend whose price pulls back while the crowd reduces has been followed by the trend resuming more often (cot-crowding-p5): a positioning reset, never an unwind warning.');
+          + '. Tested here: a crowded book does NOT make a release day wider (positioning-into-release-range, null) and is not shown to say which way price goes (cot-crowding-p9/p10: COT added nothing out of sample; the direct test cot-positioning-factor was reopened by a code audit, not settled). On 2018-2025 release days price drifted slightly against a crowded book, about 0.06 of a day range (positioning-into-release-direction, awaiting held-out confirmation): use it only in those words, never as a trade direction. A crowded trend whose price pulls back while the crowd reduces has been followed by the trend resuming more often (cot-crowding-p5): a positioning reset, never an unwind warning.');
       } else {
         bits.push('COT: nothing at an extreme \u2014 speculative positioning is mid-range across the board, so no market has a crowded side today.');
       }
@@ -11993,7 +12013,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
         const o = findPair(key); if (!o) continue;
         const gex = o.exposures?.gex;
         if (gex == null && o.callWall == null) continue;
-        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') : ''}`
+        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') + (key === 'NAS100_USD' ? '' : ' [untested here: every banked FX gamma test is null; the range effect is equity-index only]') : ''}`
           + (o.callWall != null ? `, call wall ${o.callWall}` : '') + (o.putWall != null ? `, put wall ${o.putWall}` : '')
           + (o.dte != null ? `, ${o.dte}d to expiry` : ''));
       }
@@ -12382,8 +12402,8 @@ app.post('/api/morning-brief', _ownerOnly, express.json({ limit: '64kb' }), asyn
 // move after the print, against an ordinary half-hour for that instrument.
 //
 // It is NOT expected to vindicate the playbook. This desk's own morning brief says
-// "direction after news is a coin flip", the priced-in claim tested null and surprise
-// size validated for RANGE only. The running tally exists to show that, which is the
+// "direction after news is a coin flip", the priced-in test was reopened by a code audit (not settled)
+// and surprise size re-ran underpowered (release days are wider; bigger surprises not reliably so). The running tally exists to show that, which is the
 // whole reason the panel is worth having.
 //
 // Cached ten minutes and capped, because each uncached release is an OANDA M5 fetch.
@@ -12530,7 +12550,10 @@ app.get('/api/news-outcome/backfill', async (_req, res) => {
 app.get('/api/events', async (_req, res) => {
   try {
     const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-    if (!r.ok) return res.json({ ok: false, reason: r.error || 'calendar feed unavailable', events: [] });
+    // A refused feed still hands back the week's saved rows: serve them in the usual shape (a plain list) and say so in headers, rather than
+    // dropping them for {ok:false, events:[]}, which blanked the desk run, Helix and the Calendar tab while ForexFactory 429'd (validation 2026-12-11).
+    if (!r.ok && !r.events?.length) return res.json({ ok: false, reason: r.error || 'calendar feed unavailable', events: [] });
+    if (!r.ok) res.set({ 'X-Calendar-Stale': '1', 'X-Calendar-Reason': String(r.error || 'calendar feed unavailable').replace(/[^\x20-\x7e]/g, ' ').slice(0, 300) });
     // ForexFactory lists only the current week: from Thursday nothing ahead showed anywhere (the Calendar tab, the Overview's next release, the
     // Trader's read). The rated forward rows past ForexFactory's last event are appended, marked source 'nasdaq' (review 2026-11-27).
     let ahead = []; try { const last = Math.max(0, ...r.events.map(e => Number(e.ms) || 0)); ahead = (await _calAheadRows()).rows.filter(e => e.ms > last); } catch (e) { console.warn('[events] ahead:', e.message); }
@@ -12674,7 +12697,7 @@ RULES:
 - Ground every claim in the data above. Never invent a level, a catalyst, or a number you were not given.
 - COT is a crowding conditioner, not a timing signal — a crowded reading says who is exposed, never when or whether it turns. Frame trade ideas accordingly: as candidates worth watching / sizing around, not certainties.
 - Commercial confluence (spec crowded one way, commercials independently at their own opposite extreme) is the strongest version of this data's read — weight it accordingly when picking trade ideas.
-- Tested here: crowded positioning does not say which way a market goes (cot-positioning-factor, null). A crowded trend whose price pulls back while the crowd PARES back has been followed by the trend resuming more often than an ordinary pullback, with fewer large adverse moves (cot-crowding-p5, validated on held-out markets, rare): read paring as a positioning reset, never as the start of an unwind. Say so where a trade idea rests on it.
+- Tested here: crowded positioning is not shown to say which way a market goes (COT added nothing out of sample, cot-crowding-p9/p10; the direct test cot-positioning-factor was reopened by a code audit, not settled). A crowded trend whose price pulls back while the crowd PARES back has been followed by the trend resuming more often than an ordinary pullback, with fewer large adverse moves (cot-crowding-p5, validated on held-out markets, rare): read paring as a positioning reset, never as the start of an unwind. Say so where a trade idea rests on it.
 - Return at most the 3 BEST trade ideas, ranked by conviction — not one per crowded market. If nothing on the board clears the bar for a real trade idea, say so plainly and return an empty tradeIdeas array rather than forcing one.
 - Every trade idea needs a stated invalidation (what would prove the idea wrong) — an idea with no invalidation is not usable.
 - Return at most 3 risk warnings, and only ones specific to THIS week's data (a live cross-theme interaction, a data blind spot that changes how to read a specific number above) — not generic reminders that this page already states elsewhere (COT is lagged, positioning isn't a timing signal, etc).
@@ -14793,7 +14816,12 @@ Respond with ONLY valid JSON, no markdown:
 
   const payload = { meetingDate, fomcMeetingDate, analysis, diffSegments, prevDate, sourceUrl: url, generatedAt: new Date().toISOString() };
   await kv.put(`beigebook_analysis_${meetingDate}`, JSON.stringify(payload)).catch(() => {});
-  await kv.put('beigebook_latest', JSON.stringify({ meetingDate })).catch(() => {});
+  // Only move "latest" forward: re-analysing an older edition must not pull the pointer back (2026-12-11: a re-run of
+  // the July edition on 10 Nov made /api/beigebook/latest serve July over the Sep and Oct analyses).
+  let prevLatest = null;
+  try { prevLatest = JSON.parse(await kv.get('beigebook_latest') ?? 'null')?.meetingDate ?? null; } catch { prevLatest = null; }
+  if (!prevLatest || String(meetingDate) >= String(prevLatest))
+    await kv.put('beigebook_latest', JSON.stringify({ meetingDate })).catch(() => {});
   return payload;
 }
 
@@ -15387,7 +15415,7 @@ app.get('/api/real-yield', async (_req, res) => {
   try {
     const p = await _coreElRead(kv, 'realYield');   // core read (js/core/econLevels.js readEngine), same parse
     if (!p) return res.json({ ok: false, error: 'No real yield data yet — click Refresh.' });
-    res.json({ ok: true, ...p });
+    res.json({ ok: true, ...p, ..._coreElDataAsOf(p) });   // asOf = the oldest currency's last observation (monthly data), so the desk pack ages the data, not the build
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _realYieldRunning = false;
@@ -15508,7 +15536,7 @@ app.get('/api/rate-diff', async (_req, res) => {
   try {
     const p = await _coreElRead(kv, 'rateDiff');   // core read (js/core/econLevels.js readEngine), same parse
     if (!p) return res.json({ ok: false, error: 'No rate differential data yet — click Refresh.' });
-    res.json({ ok: true, ...p });
+    res.json({ ok: true, ...p, ..._coreElDataAsOf(p) });   // asOf = the oldest currency's last observation (monthly data), so the desk pack ages the data, not the build
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _rateDiffRunning = false;
@@ -15658,7 +15686,7 @@ app.get('/api/yield-curve', async (_req, res) => {
   try {
     const p = await _coreElRead(kv, 'yieldCurve');   // core read (js/core/econLevels.js readEngine), same parse
     if (!p) return res.json({ ok: false, error: 'No yield curve data yet — click Refresh.' });
-    res.json({ ok: true, ...p });
+    res.json({ ok: true, ...p, ..._coreElDataAsOf(p) });   // asOf = the oldest currency's last observation (monthly data), so the desk pack ages the data, not the build
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _yieldCurveRunning = false;
@@ -20145,7 +20173,10 @@ app.get('/api/yield-coupling', async (req, res) => {
       });
     }
 
-    const result = { symbol, granularity: gran, count, corrWindow, maxLag, days,
+    // asOf = the oldest leg's last bar, so the desk pack ages the data; legs a trading day or more behind the FX bar are listed (js/yieldLegs.js legStaleness)
+    const legAge = _ylStaleness(availability, fxInstrument);
+    const result = { symbol, granularity: gran, count, corrWindow, maxLag, days, asOf: legAge.asOf, staleLegs: legAge.stale,
+      ...(legAge.stale.length ? { warning: `bond CFD bars stopped: ${legAge.stale.map(x => `${x.instrument} last ${x.last.slice(0, 16)}Z (${x.tradingDaysBehind} trading days behind ${fxInstrument})`).join('; ')}; the coupling numbers end there` } : {}),
       fxInstrument, availability, ceiling, spreads,
       note: 'Standardized (z) overlay. Bond price is inverse yield; spread oriented FX-bullish-when-positive. 2Y spreads are US-leg-only where OANDA has no foreign 2Y CFD. "Earliest" is the deepest M5 bar OANDA serves per instrument — the ceiling for any backtest.' };
     _yieldCoupCache.set(cacheKey, { data: result, ts: Date.now() });
@@ -20261,7 +20292,10 @@ app.get('/api/yield-context', async (req, res) => {
     const price = series[fxInstrument];
     if (!price || !price.length || s.legs.some(l => !series[l.inst]?.length)) return res.json({ available: false, reason: 'rate data unavailable' });
     const { times, columns } = alignByTime([price, ...s.legs.map(l => series[l.inst])]);
-    if (times.length < 80) return res.json({ available: false, reason: 'thin data' });
+    if (times.length < 80) {
+      const st = _ylStaleness(insts.map(i => ({ instrument: i, last: series[i]?.at(-1)?.t ?? null })), fxInstrument).stale;   // say WHY it is thin when a bond CFD stopped
+      return res.json({ available: false, reason: st.length ? `thin data: ${st.map(x => `${x.instrument} last bar ${x.last.slice(0, 16)}Z`).join(', ')}` : 'thin data' });
+    }
     const spread = buildSpread(s.legs.map((l, i) => ({ price: columns[i + 1], k: l.k })));
     const st = couplingState(columns[0], spread, times, { corrWindow: 60 });
     const finite = spread.filter(Number.isFinite);
@@ -20498,7 +20532,8 @@ async function _buildCreditQualityRead() {
   const { components } = await buildCsiInputs(fredKey, '2004-01-01');
   const csi = buildCsi(components, { zWindow: CSI_DEFAULTS.zWindow });
   const latest = csi.series.at(-1);
-  const payload = { quality: csi.componentZ?.quality ?? null, latestDate: latest?.d ?? null, generatedAt: new Date().toISOString() };
+  // latestDate = the Moody's OBSERVATION date (the CSI row is stamped 2 days later, point in time): js/creditLiquidityCore.js creditQualityRecord
+  const payload = (await import('./js/creditLiquidityCore.js')).creditQualityRecord(csi.componentZ?.quality ?? null, latest?.d ?? null);
   await kv.put(_CREDIT_QUALITY_KV, JSON.stringify(payload)).catch(() => {});
   return payload;
 }
@@ -20506,7 +20541,8 @@ app.get('/api/credit-quality', async (_req, res) => {
   try {
     const raw = await kv.get(_CREDIT_QUALITY_KV);
     if (!raw) return res.json({ ok: false, error: 'No data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const rec = JSON.parse(raw);
+    res.json({ ok: true, ...rec, ...(await import('./js/creditLiquidityCore.js')).creditQualityFreshness(rec) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _creditQualityRunning = false;
@@ -20526,7 +20562,10 @@ app.get('/api/credit-quality/refresh-status', async (_req, res) => {
 const _creditQualityPoller = _createReleasePoller({
   name: 'creditQuality', dueAfterDays: 1,   // daily
   build: async () => { _creditQualityRunning = true; try { await _buildCreditQualityRead(); } finally { _creditQualityRunning = false; } },
-  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  // only the observation date: the record's point-in-time stamp (2 days later) made a print look a day old when it was three, so after a restart
+  // the poller idled 6 hours on a print already behind (validation 2026-12-12). Records stored before the fix carry the stamp as latestDate: shift it.
+  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); if (!r) return null; const p = JSON.parse(r);
+    return { latestDate: p.pitStamp || p.lagDays ? p.latestDate : (p.latestDate ? new Date(Date.parse(`${p.latestDate}T00:00:00Z`) - 2 * 864e5).toISOString().slice(0, 10) : null) }; },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _creditQualityPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -22723,7 +22762,9 @@ async function _coreRiskR(issueMs) {
   let spxD1 = [], spxWhy = null;
   try { spxD1 = (await _fetchOandaCandles('SPX500_USD', 'D', 130)).map(b => ({ t: Date.parse(b.time), c: b.close, complete: b.complete })); } catch (e) { spxWhy = e.message; }
   const risk = RS.riskInputs({ vix, vix3m, hy, vixSource }, _dpLondonDate(issueMs));
-  return { ...RS.computeR({ risk, spxD1 }, issueMs), version: RS.R_RECORD.version, vixSource, ...(spxWhy ? { spxWhy } : {}) };
+  // r2: core-risk-r-2 (weekend daily bars dropped: 20 sessions = 20 trading days), SHADOW beside r-1 in the same record; nothing reads it yet
+  return { ...RS.computeR({ risk, spxD1 }, issueMs), version: RS.R_RECORD.version, vixSource, ...(spxWhy ? { spxWhy } : {}),
+    r2: { ...RS.computeR({ risk, spxD1 }, issueMs, { version: 'core-risk-r-2' }), version: 'core-risk-r-2' } };
 }
 let _crBusy = false; const _crDone = new Set();
 async function _coreRiskRTick() {
@@ -22738,7 +22779,7 @@ async function _coreRiskRTick() {
     await kv.put(RS.rRecordKey(date), JSON.stringify(rec));
     let idx = []; try { idx = JSON.parse((await kv.get(W.index)) ?? '[]'); } catch { idx = []; }
     idx = (Array.isArray(idx) ? idx : []).filter(r => r.date !== date);
-    idx.push({ date, asOf: rec.asOf, score: rec.score, coverage: rec.coverage });
+    idx.push({ date, asOf: rec.asOf, score: rec.score, coverage: rec.coverage, scoreR2: rec.r2?.score ?? null });
     idx.sort((a, b) => (a.date < b.date ? -1 : 1));
     await kv.put(W.index, JSON.stringify(idx.slice(-2000)));
     _crDone.add(date);
@@ -23171,6 +23212,23 @@ app.get('/api/core/macro-series/points', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=300'); res.json({ ok: true, dataset: 'macro-series', series: out });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── dataset: the Treasury General Account, three definitions kept apart (js/core/tga.js, 2026-12-12). Readers take theirs through _coreTgaLoad. ──
+const _coreTgaLoad = async (kind, from) => (await import('./js/core/tga.js')).loadTga(kind, { from,
+  fetchFred: (id, f) => fetchFredSeries(id, f, process.env.FRED_KEY), fetchDts: f => _fetchDtsTga(f) });
+let _coreTgaMemo = { at: 0, env: null, inflight: null };
+async function _coreTgaStore() {
+  if (_coreTgaMemo.env && Date.now() - _coreTgaMemo.at < 6 * 3600_000) return _coreTgaMemo.env;
+  if (_coreTgaMemo.inflight) return _coreTgaMemo.inflight;
+  _coreTgaMemo.inflight = (async () => {
+    const T = await import('./js/core/tga.js'), from = new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10), series = {}, errors = {};
+    for (const k of T.KINDS) { try { series[k] = await _coreTgaLoad(k, from); } catch (e) { errors[k] = e.message; } }
+    const env = T.coreStore({ series, errors }, Date.now());
+    if (env.ok) _coreTgaMemo = { at: Date.now(), env, inflight: null };
+    return env;
+  })().finally(() => { _coreTgaMemo.inflight = null; });
+  return _coreTgaMemo.inflight;
+}
+app.get('/api/core/tga', _coreStoreRoute(_coreTgaStore));
 // ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
 async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
@@ -23754,7 +23812,7 @@ async function computeRiskFlags() {
     computed_at: new Date().toISOString(),
     flags, active, available: known.length, total: flags.length, level,
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
-    note: active >= 3 ? 'Three or more risk flags active — the lesson rule says cut gross exposure, expect correlated moves.'
+    note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'
         : 'Cross-asset risk backdrop calm — pair-specific drivers dominate.',
   };
@@ -24029,6 +24087,7 @@ setTimeout(() => _refreshRegime().catch(e => console.error('[regime] first pass 
 // 10Y TIPS real yield, the 10Y breakeven, the target rate, and the Kim-Wright
 // 10Y term premium (THREEFYTP10 -- what the long end pays over expected policy).
 // rates.html reads it; the sidebar's Rates & Policy row reads the same numbers.
+// policy = the Fed funds target range UPPER bound (rates.html labels it "policy (upper)"); policyLower beside it; the midpoint is /api/policy-rates USD.
 const _RATES_IDS = { us2y: 'DGS2', us10y: 'DGS10', us30y: 'DGS30', real: 'DFII10', bei: 'T10YIE', policy: 'DFEDTARU', tp: 'THREEFYTP10', sofr: 'SOFR', effr: 'EFFR', iorb: 'IORB', srf: 'RPONTSYD', dw: 'WLCFLPCL', rrp: 'RRPONTSYD' };
 let _rates = { at: 0, series: null, error: null };
 async function _refreshRates() {
@@ -24037,6 +24096,7 @@ async function _refreshRates() {
     for (const [k, id] of Object.entries(_RATES_IDS)) out[k] = (await _fredCsv(id)).filter(o => o.date >= since);
     try { out.sofr99 = (await _nyfedSofr99()).filter(o => o.date >= since); } catch (e) { console.warn('[rates] sofr99', e.message); }
     try { out.us5y = (await _fredCsv('DGS5')).filter(o => o.date >= since); } catch (e) { console.warn('[rates] us5y (the curve board draws without it)', e.message); }
+    try { out.policyLower = (await _fredCsv('DFEDTARL')).filter(o => o.date >= since); } catch (e) { console.warn('[rates] policyLower', e.message); }
     _rates = { at: Date.now(), series: out, error: null };
   } catch (e) { _rates.error = e.message; console.warn('[rates]', e.message); }
   return _rates;
@@ -24047,12 +24107,15 @@ app.get('/api/rates', async (_req, res) => {
     if (!_rates.series) return res.status(503).json({ ok: false, error: _rates.error ?? 'no rates yet' });
     const S = _rates.series; const last = k => S[k]?.[S[k].length - 1] ?? null;
     const pct = (k, years) => { const v = last(k)?.value; if (v == null) return null; const from = new Date(Date.now() - years * 365.25 * 864e5).toISOString().slice(0, 10); const w = S[k].filter(o => o.date >= from).map(o => o.value); return w.length ? Math.round(100 * w.filter(x => x <= v).length / w.length) : null; };
-    const now = Object.fromEntries(Object.keys(_RATES_IDS).map(k => [k, last(k)]));
-    const chg = (k, days) => { const a = S[k]; if (!a?.length) return null; const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); const prev = [...a].reverse().find(o => o.date <= cut); return prev ? +((a[a.length - 1].value - prev.value) * 100).toFixed(0) : null; };
+    const now = Object.fromEntries([...Object.keys(_RATES_IDS), 'policyLower'].map(k => [k, last(k)]));
+    // change20d: 28 calendar days before the LAST PRINT (the rates board's and global yields' "20d", ratesBoardCore changeBp), in bp for rates; the amounts
+    // (srf, rrp in $bn, dw in $m) change in their own units. Until 2026-12-12 it was 28 days back from today and every key x100, dw included (-40900 for -$409m).
     const trim = k => S[k].filter(o => o.date >= new Date(Date.now() - 3 * 365.25 * 864e5).toISOString().slice(0, 10)).map(o => [o.date, o.value]);
     const keys = Object.keys(S);
     const plumbing = (() => { const l = k => S[k]?.[S[k].length - 1]; const iorb = l('iorb')?.value, sofr = l('sofr')?.value, s99 = l('sofr99')?.value, effr = l('effr')?.value; return { sofr: l('sofr'), sofr99: l('sofr99'), effr: l('effr'), iorb: l('iorb'), srf: l('srf'), dw: l('dw'), rrp: l('rrp'), sofrFloorBp: sofr != null && iorb != null ? Math.round((sofr - iorb) * 100) : null, sofr99FloorBp: s99 != null && iorb != null ? Math.round((s99 - iorb) * 100) : null, effrFloorBp: effr != null && iorb != null ? Math.round((effr - iorb) * 100) : null }; })();
-    res.json({ ok: true, now, change20d: Object.fromEntries(keys.map(k => [k, chg(k, 28)])), pct5y: { tp: pct('tp', 5), real: pct('real', 5), bei: pct('bei', 5), us10y: pct('us10y', 5) }, pct10y: { tp: pct('tp', 10) }, plumbing, series: Object.fromEntries(keys.map(k => [k, trim(k)])), at: new Date(_rates.at).toISOString() });
+    res.json({ ok: true, now, change20d: _rbChange20d(S),
+      fieldNotes: { policy: 'Fed funds target range UPPER bound (DFEDTARU); policyLower is DFEDTARL; the midpoint is /api/policy-rates rates.USD.rate', real: '10y TIPS real yield (DFII10)', change20d: 'change over the 28 calendar days (~20 trading days) before each series\' last print: bp for yields and rates; srf and rrp in $bn, dw in $m' },
+      pct5y: { tp: pct('tp', 5), real: pct('real', 5), bei: pct('bei', 5), us10y: pct('us10y', 5) }, pct10y: { tp: pct('tp', 10) }, plumbing, series: Object.fromEntries(keys.map(k => [k, trim(k)])), at: new Date(_rates.at).toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // The Desk Terminal's Rates & policy board (Macro tab): the Treasury curve, its slopes against their own 1y/5y history, the curve a
@@ -24831,7 +24894,10 @@ import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
   if (rawRows) return rows;
-  return _dedupeReleases(_applyFredCheck(_applyPolicyCorrections(rows, await _policyCheckLoad()), await _fredCheckLoad()));
+  // the FRED check folded in is the saved re-check over the hand-read ALFRED first prints (js/fredRecheck.js effectiveCheck): the read corrects
+  // the known shifted payrolls even if POST /api/econ-surprise/fred-recheck has never run (validation 2026-12-11: it had not, on production)
+  const fixed = _applyPolicyCorrections(rows, await _policyCheckLoad());
+  return _dedupeReleases(_applyFredCheck(fixed, _fredEffectiveCheck(fixed, await _fredCheckLoad())));
 }
 // THE FRED RE-CHECK (2026-12-05, js/fredRecheck.js): rows filled from FRED before the day-before vintage fix could hold the previous release's
 // number (US payrolls 2026-11-06 = 29K, September's print). Like the policy check, the corrections live in their own key and are folded in on
@@ -24839,9 +24905,10 @@ async function _readSurpriseStore({ raw: rawRows = false } = {}) {
 const _FRED_CHECK_KV = 'econ_surprise_fred_check_v1';
 let _fredCheck = null, _fredCheckLoaded = false, _fredCheckJob = { running: false, last: null };
 async function _fredCheckLoad() {
-  if (_fredCheck || _fredCheckLoaded) return _fredCheck;
-  _fredCheckLoaded = true;
-  try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
+  // a failed KV read is asked again after 10 minutes; before 2026-12-12 one failure left every read uncorrected until the next restart
+  if (_fredCheck || (_fredCheckLoaded && (_fredCheckLoaded === true || Date.now() - _fredCheckLoaded < 10 * 60_000))) return _fredCheck;
+  // getStrict: kv.get turns a Cloudflare read failure into null, which read exactly like "never saved" and was cached as such
+  try { const raw = await kv.getStrict(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; _fredCheckLoaded = true; } catch { _fredCheck = null; _fredCheckLoaded = Date.now(); }
   return _fredCheck;
 }
 // Both one-off jobs below keep their progress in KV every few steps and carry on after a restart (a deploy restarts the server, and other
@@ -24937,6 +25004,47 @@ app.post('/api/econ-surprise/us-jobs-gap', (req, res) => {
   if (!_usJobsGap.running) _usJobsGapRun({ dry: req.query.dry === '1', from: req.query.from || undefined, to: req.query.to || undefined }).catch(() => {});
   res.json({ ok: true, started: true, dry: req.query.dry === '1' });
 });
+// THE 2025-04..2026-09 HOLE (2026-12-12, js/surpriseHoleFill.js): most US headline series and a few EU/GB/CA/CH ones held no print between the
+// ForexFactory archive (to 2025-04-04) and the live capture (from ~2026-09). backfill/surprise_hole_fill.json holds those prints, ForexFactory-named,
+// from Nasdaq's daily lists (actual + consensus), built offline by scripts/build_surprise_hole_fill.mjs. It is merged ONCE per file version: no
+// network, one store write, outside the London quiet windows (00:00-00:45 rebuild, 06:45-07:15 and 20:45-21:15 broadcasts), at most one try a day.
+// A row is added only where the store holds no print of that release (same series, or same family + actual under another name, within 36 h), so a
+// stored actual is never overwritten and nothing is counted twice; every added row carries src 'nasdaq-hole'. Status: GET /api/econ-surprise/hole-fill.
+import { runHoleFill as _holeFillRunCore, shouldRun as _holeShouldRun, holeCoverage as _holeCoverage, HOLE as _HOLE } from './js/surpriseHoleFill.js';
+const _HOLE_FILL_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'backfill', 'surprise_hole_fill.json');
+const _HOLE_FILL_KV = 'econ_surprise_hole_fill_v1';
+let _holeFill = { running: false, last: null };
+function _holeFillPack() { try { const p = JSON.parse(fs.readFileSync(_HOLE_FILL_FILE, 'utf8')); return { version: p.version, source: p.source, from: p.from, to: p.to, count: p.count, rows: _expandBackfill(p) }; } catch { return null; } }
+async function _holeFillRun() {
+  if (_holeFill.running) return { skipped: 'running' };
+  const pack = _holeFillPack();
+  if (!pack) return { skipped: 'no fill file' };
+  if (_holeFill.last?.version === pack.version && _holeFill.last?.done) return { skipped: 'done for this file' };
+  _holeFill.running = true;
+  try {
+    const out = await _holeFillRunCore({ pack,
+      loadState: async () => { const raw = await kv.getStrict(_HOLE_FILL_KV); return raw ? JSON.parse(raw) : null; },
+      saveState: st => kv.put(_HOLE_FILL_KV, JSON.stringify(st)),
+      readStore: () => _readSurpriseStore({ raw: true }),
+      writeStore: async rows => { await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows, updatedAt: Date.now() }, timestamp: Date.now() })); _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows }; } });
+    if (out.done || out.error) { _holeFill.last = out; console.log(`[hole-fill] ${out.error ? `failed: ${out.error}` : `+${out.added} prints of ${out.candidates} in the file (${out.skipped.sameSeries} already held, ${out.skipped.sameRelease} held under another name)`}`); }
+    else if (out.state?.done && out.state.version === pack.version) _holeFill.last = out.state;
+    return out;
+  } finally { _holeFill.running = false; }
+}
+// read-only: the file's coverage and the saved run record; ?store=1 also counts what the store holds inside the hole now (reads the whole store)
+app.get('/api/econ-surprise/hole-fill', async (req, res) => {
+  try {
+    const pack = _holeFillPack();
+    let state = null; try { const raw = await kv.getStrict(_HOLE_FILL_KV); state = raw ? JSON.parse(raw) : null; } catch (e) { state = { unread: e.message }; }
+    const out = { ok: true, hole: _HOLE, running: _holeFill.running, state, next: _holeShouldRun(state, pack?.version),
+      file: pack ? { version: pack.version, source: pack.source, from: pack.from, to: pack.to, count: pack.count, coverage: _holeCoverage(pack.rows) } : null };
+    if (req.query.store === '1') out.store = _holeCoverage(await _readSurpriseStore());
+    res.json(out);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+svcTimeout('econPollers', () => _holeFillRun().catch(e => console.warn('[hole-fill]', e.message)), 12 * 60_000);
+svcInterval('econPollers', () => _holeFillRun().catch(e => console.warn('[hole-fill]', e.message)), 60 * 60_000);
 // after a restart: carry on with any job that was cut off (not done, no error)
 svcTimeout('econPollers', async () => {
   const all = await _econFixLoad();
@@ -24951,13 +25059,16 @@ svcTimeout('econPollers', async () => {
 const _POLICY_CHECK_KV = 'econ_surprise_policy_check_v1';
 let _policyCheck = null, _policyCheckLoaded = false;
 async function _policyCheckLoad() {
-  if (_policyCheck || _policyCheckLoaded) return _policyCheck;
-  _policyCheckLoaded = true;
-  try { const raw = await kv.get(_POLICY_CHECK_KV); _policyCheck = raw ? JSON.parse(raw) : null; } catch { _policyCheck = null; }
+  // a failed KV read is asked again after 10 minutes; before 2026-12-12 one failure left every read uncorrected until the next restart
+  if (_policyCheck || (_policyCheckLoaded && (_policyCheckLoaded === true || Date.now() - _policyCheckLoaded < 10 * 60_000))) return _policyCheck;
+  // getStrict: kv.get turns a Cloudflare read failure into null, which read exactly like "never saved" and was cached as such
+  try { const raw = await kv.getStrict(_POLICY_CHECK_KV); _policyCheck = raw ? JSON.parse(raw) : null; _policyCheckLoaded = true; } catch { _policyCheck = null; _policyCheckLoaded = Date.now(); }
   return _policyCheck;
 }
 async function _policyCheckRun(rows, { force = false } = {}) {
   const prev = await _policyCheckLoad();
+  // the stored corrections could not be read: a run now would save over them, dropping those of any bank it cannot reach this time
+  if (_policyCheckLoaded !== true) throw new Error('stored corrections unread (KV read failed); not run, retried in 10 minutes');
   if (!force && prev?.checkedAt && Date.now() - Date.parse(prev.checkedAt) < 12 * 3600_000) return prev;
   const since = Date.now() - 400 * 864e5;
   const cand = (rows ?? []).filter(r => typeof r?.src === 'string' && /^(boc|boe|rba):/.test(r.src) && Number(r.ms) >= since);
@@ -25113,9 +25224,12 @@ async function _fillActualsFromFred(events, stored) {
 }
 async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-  if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
+  // a refused feed still hands back the held week (cached or last-good file): the fills only need its releases and times (js/econCalendar.js refreshRows)
+  const wk = _calRefreshRows(r); if (wk.stale) console.warn('[surprise] calendar feed failed, refreshing from the held week:', wk.stale);
   const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
-  const events = (r.events ?? []).map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
+  // copy: the feed's cache must not carry our fills. A Nasdaq week (ForexFactory refused) carries Nasdaq's names: those rows enter below through
+  // the Nasdaq path with their src, never as ForexFactory rows, which would split series and feed Nasdaq names into the impact index (2026-12-12)
+  const events = (r.source === 'nasdaq' ? [] : wk.events).map(e => ({ ...e }));
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
   // each day's high-impact releases, so recent ones join the candidates.
@@ -25620,7 +25734,7 @@ app.get('/api/liquidity-pulse/data', async (req, res) => {
     console.log(`[liq-pulse] fetching RRP (FRED), TGA (Treasury DTS), NQ (OANDA) from ${fromDate}…`);
     const [rrpMap, tgaMap, nqBars] = await Promise.all([
       fetchFredSeries('RRPONTSYD', fromDate, fredKey),
-      fetchDtsTgaBalance(fromDate),
+      _coreTgaLoad('dailyClose', fromDate).then(pts => new Map(pts.map(p => [p.date, p.value]))),   // core TGA, the Treasury statement close (2026-12-12)
       fetchOandaD1Range('NAS100_USD', fromDate),
     ]);
     console.log(`[liq-pulse] RRP ${rrpMap.size} obs | TGA ${tgaMap.size} obs | NQ ${nqBars.length} bars`);
@@ -25735,6 +25849,9 @@ function _liqGateRollingZ(values, window = LIQ_GATE_Z_WINDOW, minWindow = LIQ_GA
   return out;
 }
 
+// LEGACY line (kept unchanged for the q6-netliq-rerun backtest, cfg.netliqDef 'daily-legacy').
+// The live gate and the backtest default use js/netLiqMomentum.js since 2026-12-12: this 1-day
+// % change of forward-filled weekly data is zero four days in five, so the z fired on Wednesdays.
 // Net liquidity = WALCL - WTREGEN - RRPON, %-change, 5-day publication lag, 252d rolling z.
 // UNITS (verified 2026-10-17): WALCL and WTREGEN are $MILLIONS, RRPONTSYD is $BILLIONS.
 // The 2026-07-02 fix converted WALCL only and left TGA in millions, so this series was
@@ -25778,10 +25895,11 @@ function _computeLiquidityGate(bars, fredRaw, cfg = {}) {
     stopPct         = 3.0,
     riskPct         = 1.0,
     requireBoth     = true,
+    netliqDef       = 'weekly',   // 'daily-legacy' = the pre-2026-12-12 line (q6-netliq-rerun)
   } = cfg;
 
   const dates = bars.map(b => b.date);
-  const netliqZ = computeNetLiqZ(fredRaw, dates);
+  const netliqZ = netliqDef === 'daily-legacy' ? computeNetLiqZ(fredRaw, dates) : _netLiqMomentumZ(fredRaw, dates);
   const { curveZ, creditZ } = computeCoherenceZ(fredRaw, dates);
 
   const gate1Series = new Array(dates.length).fill('NEUTRAL');
@@ -25940,6 +26058,7 @@ app.get('/api/liquidity-gate/backtest', async (req, res) => {
     stopPct:         req.query.stopPct         != null ? parseFloat(req.query.stopPct)         : 3.0,
     riskPct:         req.query.riskPct         != null ? parseFloat(req.query.riskPct)         : 1.0,
     requireBoth:     req.query.requireBoth != null ? req.query.requireBoth === 'true' : true,
+    netliqDef:       req.query.netliqDef === 'daily-legacy' ? 'daily-legacy' : 'weekly',
   };
 
   try {
@@ -25967,6 +26086,7 @@ app.get('/api/liquidity-gate/sweep', async (req, res) => {
     stopPct:         req.query.stopPct         != null ? parseFloat(req.query.stopPct)         : 3.0,
     riskPct:         req.query.riskPct         != null ? parseFloat(req.query.riskPct)         : 1.0,
     requireBoth:     req.query.requireBoth != null ? req.query.requireBoth === 'true' : true,
+    netliqDef:       req.query.netliqDef === 'daily-legacy' ? 'daily-legacy' : 'weekly',
   };
 
   try {
@@ -25989,12 +26109,13 @@ app.get('/api/liquidity-gate/sweep', async (req, res) => {
   }
 });
 
+const LIQ_GATE_EVIDENCE_IDS = ['macro-confluence-baa-credit', 'macro-confluence-direction', 'net-liquidity-tailwind-spx'];
 app.get('/api/liquidity-gate/live', async (req, res) => {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
   if (!fredKey) return res.status(503).json({ ok: false, error: 'FRED_KEY not set' });
 
+  // Information only (owner, 2026-12-12): no long / short / blocked verdicts; the reading describes, it blocks and vetoes nothing.
   const netliqThreshold = req.query.netliqThreshold != null ? parseFloat(req.query.netliqThreshold) : 0.25;
-  const requireBoth     = req.query.requireBoth != null ? req.query.requireBoth === 'true' : true;
 
   try {
     const fredRaw = await _getLiquidityGateFred(LIQ_GATE_FROM_DEFAULT, fredKey);
@@ -26003,32 +26124,27 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
     const dates = [...allDates].sort();
     if (!dates.length) throw new Error('No FRED data returned');
 
-    const netliqZ = computeNetLiqZ(fredRaw, dates);
+    // Weekly-print momentum (js/netLiqMomentum.js), held between H.4.1 releases.
+    const netliqZ = _netLiqMomentumZ(fredRaw, dates);
     const { curveZ, creditZ } = computeCoherenceZ(fredRaw, dates);
 
     const lastIdx = dates.length - 1;
     const z = netliqZ[lastIdx];
-    const gate1 = !isFinite(z) ? 'NEUTRAL' : z > netliqThreshold ? 'LONG' : z < -netliqThreshold ? 'SHORT' : 'NEUTRAL';
-    let gate2Pass = false;
-    if (gate1 !== 'NEUTRAL' && isFinite(curveZ[lastIdx]) && isFinite(creditZ[lastIdx])) {
-      const want = gate1 === 'LONG' ? 1 : -1;
-      const curveAgree  = Math.sign(curveZ[lastIdx])  === want;
-      const creditAgree = Math.sign(creditZ[lastIdx]) === want;
-      gate2Pass = requireBoth ? (curveAgree && creditAgree) : (curveAgree || creditAgree);
-    }
-
-    const shared = {
-      asOf: dates[lastIdx],
-      gate1, gate2Pass,
+    const zs = {
       netliqZ: isFinite(z) ? +z.toFixed(3) : null,
       curveZ:  isFinite(curveZ[lastIdx])  ? +curveZ[lastIdx].toFixed(3)  : null,
       creditZ: isFinite(creditZ[lastIdx]) ? +creditZ[lastIdx].toFixed(3) : null,
-      composite: gate1 === 'NEUTRAL' ? 'BLOCKED' : gate2Pass ? 'ALIGNED' : 'MIXED',
     };
+    const shared = { asOf: dates[lastIdx], ...zs, ..._describeLiquidity(zs, { threshold: netliqThreshold }) };
 
     const instruments = {};
     for (const inst of LIQUIDITY_GATE_INSTRUMENTS) instruments[inst] = shared;
-    res.json({ ok: true, asOf: dates[lastIdx], instruments });
+    // Evidence: the gate as a trade filter has no Evidence Book entry (untested). The nearest
+    // banked studies use the same three domains; verdicts read from the book so they stay in step.
+    const evidence = LIQ_GATE_EVIDENCE_IDS.map(id => { const e = _DESK_EVIDENCE.find(x => x.id === id); return e ? { id, verdict: e.verdict } : null; }).filter(Boolean);
+    res.json({ ok: true, asOf: dates[lastIdx], instruments, role: _LIQ_READING_ROLE,
+      netliqDef: 'weekly H.4.1 prints: % change between successive Wednesdays, z vs the previous 52 weeks, held until the next print',
+      evidenceStatus: 'untested', evidenceLabel: 'information only; untested as a filter (related studies: three-domain agreement NULL on Baa credit, UNDERPOWERED on HY; net-liquidity tailwind UNDERPOWERED)', evidence });
   } catch (err) {
     console.error('[liquidity-gate live]', err.stack ?? err.message);
     res.status(500).json({ ok: false, error: err.message });
@@ -30913,10 +31029,17 @@ async function _beGather(issueMs) {
   ]);
   return { inputs, status };
 }
-async function _beCompute(issueMs) {
+async function _beCompute(issueMs, { shadowWd = false } = {}) {
   const { inputs, status } = await _beGather(issueMs);
-  return { ..._beBuild(inputs), date: _dpLondonDate(issueMs), issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null };
+  const meta = { date: _dpLondonDate(issueMs), issuedAt: new Date().toISOString(), inputsStatus: status, code: process.env.RAILWAY_GIT_COMMIT_SHA || null };
+  const rec = { ..._beBuild(inputs), ...meta };
+  // bias-engine-v1-wd (weekend daily bars dropped) on the SAME inputs, SHADOW: non-enumerable, so V1's stored record is byte for byte as before
+  if (shadowWd) Object.defineProperty(rec, 'shadowWd', { value: { ..._beBuild(inputs, { version: _BE_WD_VERSION }), ...meta }, enumerable: false });
+  return rec;
 }
+// bias_engine_wd_<date> (kept by the bias_engine_ prefix rule): bias-engine-v1-wd beside the 05:30 V1 issue, same inputs; not scored, nothing reads it
+// but GET /api/bias-engine?variant=wd. V1 stays the scored record (forge/BIAS_SCOREBOARD_PREREG.md): switching it needs a prereg amendment.
+const _BE_WD_KEY = date => `bias_engine_wd_${date}`;
 async function _beLoadIndex() { try { const raw = await kv.get(_BE_INDEX_KV); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; } catch { return []; } }
 let _beIssuing = false;
 const _beDone = new Set();
@@ -30926,9 +31049,10 @@ async function _biasEngineTick() {
   _beIssuing = true;
   try {
     if (await kv.get(_BE_KEY(date))) { _beDone.add(date); return; }   // write-once
-    const rec = await _beCompute(now);
+    const rec = await _beCompute(now, { shadowWd: true });
     if (Date.now() >= _bsLondonMs(date, 6)) { console.warn(`[bias-engine] ${date}: gather finished after 06:00, not stored`); return; }
     await kv.put(_BE_KEY(date), JSON.stringify(rec));
+    if (rec.shadowWd) await kv.put(_BE_WD_KEY(date), JSON.stringify(rec.shadowWd)).catch(e => console.warn('[bias-engine] wd shadow not stored:', e.message));
     const idx = (await _beLoadIndex()).filter(r => r.date !== date);
     idx.push({ date, asOf: rec.asOf, version: rec.version, weights: rec.weights, gaps: rec.gaps.length,
       currencies: Object.fromEntries(Object.entries(rec.currencies).map(([c, v]) => [c, { score: v.score, dir: v.dir, strength: v.strength, coverage: v.coverage }])) });
@@ -31071,6 +31195,14 @@ app.get('/api/bias-engine', async (req, res) => {
     const qd = String(req.query.date ?? ''), today = _dpLondonDate(Date.now());
     if (qd && !/^\d{4}-\d{2}-\d{2}$/.test(qd)) return res.status(400).json({ ok: false, error: 'date must be YYYY-MM-DD' });
     let rec = null, live = false;
+    // ?variant=wd: the bias-engine-v1-wd shadow (weekend daily bars dropped), stored beside the issue from 2026-12-12; live = computed now
+    if (req.query.variant === 'wd') {
+      const rawWd = qd ? await kv.get(_BE_WD_KEY(qd)).catch(() => null) : null;
+      if (qd && !rawWd) return res.status(404).json({ ok: false, error: `no stored bias-engine-v1-wd shadow for ${qd} (stored from 2026-12-12 beside the 05:30 issue)` });
+      const w = rawWd ? JSON.parse(rawWd) : (await _beCompute(Date.now(), { shadowWd: true })).shadowWd;
+      const mw = req.query.market ? _beMarket(w, req.query.market) : null;
+      return res.json({ ok: true, live: !rawWd, shadow: true, date: w.date, asOf: w.asOf, version: w.version, ...(req.query.market ? { market: mw } : w) });
+    }
     // ?live=1: a preview computed now from the current code and inputs, even when today's issue is stored. It is labelled
     // live, never stored and never scored (the stored issue stays the record).
     const raw = req.query.live === '1' && !qd ? null : await kv.get(_BE_KEY(qd || today)).catch(() => null);
@@ -37448,7 +37580,7 @@ async function _stateLiquidityRaw() {
     try { const b = await _bcRead(); if (b?.snap) bis = { latest: b.snap.latest, headline: b.snap.headline, line: _bcLine(b.snap), usdHistory: b.snap.history?.usd ?? [], source: b.snap.source }; else if (b?.error) errors.push(`BIS: ${b.error}`); }
     catch (e) { errors.push(`BIS: ${e.message}`); }
     let tgaDaily = null;
-    try { tgaDaily = Object.fromEntries(await _fetchDtsTga(new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10))); } catch (e) { errors.push(`TGA DTS: ${e.message}`); }
+    try { tgaDaily = Object.fromEntries((await _coreTgaLoad('dailyClose', new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10))).map(p => [p.date, p.value])); } catch (e) { errors.push(`TGA DTS: ${e.message}`); }   // core TGA (2026-12-12)
     let g4 = null;
     try {
       const eng = _loadGliEngine();
@@ -37460,7 +37592,7 @@ async function _stateLiquidityRaw() {
         const r = eng.run(payload);
         if (!r.error) {
           const h = r.history ?? {}, n = (h.dates ?? []).length;
-          g4 = { asOf: r.asOf, weeks: r.weeks, level: r.gli.level, impulse: r.gli.impulse, cycle: r.gli.cycle, phase: r.gli.cyclePhase, perCcy: r.gli.perCcy,
+          g4 = { asOf: r.asOf, weeks: r.weeks, level: r.gli.level, impulse: r.gli.impulse, cycle: r.gli.cycle, phase: r.gli.cyclePhase, perCcy: r.gli.perCcy, perCcyImplied: r.gli.perCcyImplied ?? [],
             regime: r.regime?.state ?? null, history: (h.dates ?? []).slice(Math.max(0, n - 156)).map((d, i) => ({ date: d, value: h.level[Math.max(0, n - 156) + i] })).filter(p => Number.isFinite(p.value)) };
         } else errors.push(`G4 engine: ${r.error}`);
       } else errors.push('G4 engine: ECB/BoJ balance sheets not loaded');
@@ -38592,9 +38724,13 @@ async function _computeNasdaqMacroLeadSummary() {
     `Fair value (level regression, ~${(NML_FV_PARAMS.horizonBars * 4)}h ahead)`,
     fast.times, fast.targetClose, combinedLevels, NML_FV_COLS);
 
+  // an input whose bars stopped (OANDA's bond CFDs printed nothing after 2026-12-04) is carried forward flat by alignToTarget: say so, numbers unchanged
+  const nmlStale = _ylStaleness(Object.entries(bars).map(([k, b]) => ({ instrument: NML_FAST_INSTRUMENTS[k], last: b.at(-1)?.t != null ? b.at(-1).t * 1000 : null })), 'NAS100_USD').stale;
   return {
     ok: true,
     generated_at: new Date().toISOString(),
+    stale_inputs: nmlStale,
+    ...(nmlStale.length ? { warning: `${nmlStale.map(x => `${x.instrument} has no bar after ${x.last.slice(0, 10)}`).join('; ')}: carried forward flat, so its returns read 0 and its level is frozen since then (the bond-CFD fast features need these H4 bars; FRED daily is a different series, so no substitute)` } : {}),
     target: 'NAS100_USD',
     granularity: 'H4',
     walk_forward_params: {
@@ -39447,19 +39583,25 @@ async function _refreshCalFeed() {
 // CPI and Japan's large-scale retail included. A row no ForexFactory release matches is left out. Index: the surprise store's live ForexFactory
 // rows (2025-04 on). Cached 6 h.
 let _calAhead = { at: 0, rows: null };
+// Validation 2026-12-11: the list stopped at Dec 17 while the window reached Dec 20; a day whose Nasdaq list failed or came back empty was cached
+// for 6 h unseen. Each day's count is kept (`days`), and a list with a failed or empty weekday is asked again after 1 h. Rate decisions come
+// from the banks' own calendars where Nasdaq has no row for them (js/calendarAhead.js cbDecisions: the BoJ on Dec 18 was missing).
 async function _calAheadRows() {
-  if (_calAhead.rows && Date.now() - _calAhead.at < 6 * 3600e3) return _calAhead;
-  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [];
+  if (_calAhead.rows && Date.now() - _calAhead.at < (_calAhead.gaps ? 3600e3 : 6 * 3600e3)) return _calAhead;
+  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [], days = [];
   for (let k = 0; k <= 9; k++) {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
-      nas.push(..._calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }));
-    } catch (e) { if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
+      const got = _calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() });
+      nas.push(...got); days.push({ date: d, n: got.length });
+    } catch (e) { days.push({ date: d, n: 0, error: e.status ? `HTTP ${e.status}` : e.message }); if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   let index = {}; try { index = _cah.impactIndex(await _readSurpriseStore(), { since: Date.parse('2025-04-05T00:00:00Z') }); } catch (e) { console.warn('[calendar-ahead] store:', e.message); }
-  const rows = _cah.forwardEvents(nas, index, { now: Date.now() });
-  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows };   // never replace a good list with an empty one from a failed fetch
+  const now = Date.now(), rows = _cah.forwardEvents(nas, index, { now, decisions: _cah.cbDecisions({ from: now, to: now + 10 * 864e5 }) });
+  // ?date=D lists the day before in New York, so a Sunday file (D = Monday) is near empty by nature: only weekday files count as gaps
+  const gaps = days.filter(x => (x.error || !x.n) && ![0, 1].includes(new Date(x.date + 'T12:00:00Z').getUTCDay())).map(x => x.date);
+  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows, days, gaps: gaps.length ? gaps : null };   // never replace a good list with an empty one from a failed fetch
   return _calAhead;
 }
 /** One copy of each release when /api/events (which now carries the forward rows) is merged with /api/calendar-ahead. */
@@ -39468,7 +39610,7 @@ app.get('/api/calendar-ahead', async (_req, res) => {
   try {
     const a = await _calAheadRows();
     res.set('Cache-Control', 'public, max-age=1800');
-    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out' });
+    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, days: a.days ?? null, missingDays: a.gaps ?? null, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out. A name Nasdaq gives two periods (m/m and y/y) is named by its previous; rate decisions missing from Nasdaq come from the banks\' calendars (source cb-calendar; BoJ time tentative)' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -40087,14 +40229,24 @@ async function _rrxBars(inst, fromMs, toMs) {
 async function _rrxMeasure(rec, horizon) {
   const h = `m${horizon}`, moves = {}, errors = {};
   const ids = [...new Set([...rec.markets.map(m => m.id).filter(id => id !== 'dx'), ...(rec.markets.some(m => m.id === 'dx') ? _rrx.DX_BASKET.map(([id]) => id) : [])])];
+  const whys = {};
   for (const id of ids) {
     const inst = _rrx.REACTION_MARKETS[id]?.inst; if (!inst) continue;
-    try { moves[id] = _rrx.moveFromBars(await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000), rec.ms, horizon); }
+    try {
+      const bars = await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000);
+      moves[id] = _rrx.moveFromBars(bars, rec.ms, horizon);
+      if (moves[id] == null) {   // say why instead of a bare null (the US 2y CFD printed nothing after 2026-12-04)
+        let last = null;
+        if (!bars.length) { try { const c = await _pxCandles(inst, { granularity: 'M1', price: 'M', count: 1, to: new Date(Math.min(rec.ms + horizon * 60_000, Date.now())).toISOString() }, { timeoutMs: 15_000 }); last = c.length ? Date.parse(c.at(-1).time) : null; } catch { /* reason without the date */ } }
+        whys[id] = _rrx.noMoveReason(bars, rec.ms, horizon, last);
+      }
+    }
     catch (e) { errors[id] = e.message; }
     await new Promise(r => setTimeout(r, 80));
   }
   moves.dx = _rrx.dxMove(moves);
-  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null })) }, errors };
+  if (moves.dx == null && _rrx.DX_BASKET.some(([id]) => whys[id])) whys.dx = 'not measured: a leg of the dollar basket has no price';
+  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null, ...(whys[m.id] ? { [`why${horizon}`]: whys[m.id] } : {}) })) }, errors };
 }
 async function _rrxTick(trigger = 'poll') {
   if (_rrxRunning) return { ok: false, why: 'already running' };
@@ -40151,13 +40303,13 @@ app.get('/api/release-reactions', async (req, res) => {
     const study = await _rrxStudy(), all = _rrxCombined(study), summary = _rrx.summarise(all), n = Math.min(300, Math.max(1, parseInt(req.query.n) || 30));
     if (req.query.pack) {   // the events_news analyst's feed: the summary and the latest live reads, small
       const slim = r => ({ at: r.at, country: r.country, event: r.event, family: r.family, surprise: r.surprise?.diffText ?? r.surprise?.diff, z: r.surprise?.z ?? null, regime: r.regime?.tone ?? null, label30: r.label30 ?? null, label240: r.label240 ?? null,
-        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null })) });
+        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null, ...(m.why30 || m.why240 ? { why: m.why30 ?? m.why240 } : {}) })) });
       return res.json({ ok: true, asOf: _rrx0.log[0]?.at ?? study.recs.at(-1)?.at ?? null, note: _RRX_NOTE, summaryText: _rrx.summaryText(summary),
         byFamily: summary.filter(r => r.regime === 'all').slice(0, 10).map(r => ({ family: r.family, n: r.n, live: r.live, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn, labels: r.m30.labels }, m240: { expected: r.m240.expected, pricedIn: r.m240.pricedIn } })),
         byRegime: summary.filter(r => r.family === 'ALL' && r.regime !== 'all').map(r => ({ regime: r.regime, n: r.n, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn } })),
-        recent: _rrx0.log.slice(0, 8).map(slim) });
+        recent: _rrx0.log.slice(0, 8).map(_rrx.explainNulls).map(slim) });
     }
-    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
+    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/release-reactions/run', async (_req, res) => { try { res.json(await _rrxTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
@@ -40459,19 +40611,34 @@ app.get('/api/calendar-events', async (req, res) => {
       .map(e => ({ ms: e.ms, ccy: e.ccy, rank: e.rank, event: e.event }));
 
     const csvLastMs = events.length ? events[events.length - 1].ms : 0;
+    let liveFromMs = Infinity, storeN = 0; const holes = [];
     if (toMs > csvLastMs) {
       try {
         const wk = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY || process.env.FINHUB_KEY });
         for (const e of (wk?.events ?? [])) {
+          if (Number.isFinite(e.ms)) liveFromMs = Math.min(liveFromMs, e.ms);
           if (!(e.ms > csvLastMs && e.ms >= fromMs && e.ms <= toMs)) continue;
           const ccy = _CAL_COUNTRY_TO_CCY[e.country] ?? e.country;
           const rank = _CAL_IMPACT_RANK[e.impact] ?? 0;
           if (rank >= mr && (!ccys || ccys.has(ccy))) out.push({ ms: e.ms, ccy, rank, event: e.event });
         }
-        out.sort((a, b) => a.ms - b.ms);
       } catch { /* dead live feed ⇒ CSV-only markers, never an error */ }
+      // Validation 2026-12-11: between the CSV's end (2026-07-02) and the live week every window came back ok:true with zero rows, which reads as
+      // a clear calendar. That span is filled from the surprise store (ForexFactory's names and ratings, kept from the live capture, ~2026-09 on);
+      // where the store holds nothing either, the route says so (ok:false, emptyReason) instead of an empty list.
+      const gapTo = Math.min(toMs, liveFromMs - 1, Date.now()), gapFrom = Math.max(fromMs, csvLastMs + 1);
+      if (gapTo > gapFrom) {
+        try {
+          const st = _cah.storeCalendarRows(await _coreSzRows(), { from: gapFrom, to: gapTo, minRank: mr, ccys });
+          out.push(...st.rows); storeN = st.rows.length; holes.push(..._cah.calendarHoles(gapFrom, gapTo, st.held));
+        } catch (e) { console.warn('[calendar-events] store:', e.message); }
+      }
+      out.sort((a, b) => a.ms - b.ms);
     }
-    res.json({ ok: true, n: out.length, csvLastMs, events: out });
+    const why = holes.length ? `no calendar is held for ${holes.map(h => `${h.from} to ${h.to}`).join(', ')}: the CSV archive ends ${new Date(csvLastMs).toISOString().slice(0, 10)}, the surprise store has no rows there and the live feed covers only this week` : null;
+    // ok:false only when nothing at all came back and part of the window is unheld: readers (forecast-path) drop the rows of an ok:false reply
+    if (!out.length && why) return res.json({ ok: false, n: 0, csvLastMs, events: [], emptyReason: `${why}. An empty list here is missing data, not a quiet calendar.` });
+    res.json({ ok: true, n: out.length, csvLastMs, events: out, ...(storeN ? { fromStore: storeN, note: 'rows after the CSV archive and before the live week come from the surprise store (src surprise-store): ForexFactory names and ratings of the releases it keeps' } : {}), ...(holes.length ? { coverageGaps: holes, coverageNote: why } : {}) });
   } catch (e) {
     res.status(500).json({ ok: false, error: e?.message || String(e) });
   }

@@ -1,7 +1,7 @@
 // Tests for js/worldRates.js.   node js/worldRates.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS } from './worldRates.js';
+import { parseCbpol, parseCbpolDaily, mergeDaily, worldRates, byIsoNumeric, AREAS, EURO_MEMBERS, overlayOfficial } from './worldRates.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const csv = readFileSync(new URL('../tests/fixtures/world_rates/cbpol_sample.csv', import.meta.url), 'utf8');
 t('parses the real BIS CSV (quoted fields with commas)', () => {
@@ -28,5 +28,16 @@ t('the daily series brings the newest month up to the last published day', () =>
   assert.equal(w.asOf, '2026-11'); assert.equal(w.asOfDay, '2026-11-24'); assert.equal(w.banks.US.rate, 3.875); assert.equal(w.banks.US.asOfDay, '2026-11-24');
   assert.equal(w.banks.US.change3m, -0.5); assert.match(w.source, /daily/);
   const only = worldRates(m); assert.equal(only.asOfDay, null); assert.equal(only.banks.US.asOfDay, null); assert.match(only.source, /monthly$/);
+});
+t('overlayOfficial: a newer own-series rate replaces the lagging BIS one (the Fed at 3.875 "on hold" two days after a hike)', () => {
+  const wr = { asOf: '2026-12', asOfDay: '2026-12-08', source: 'BIS', banks: {
+    US: { area: 'US', rate: 3.875, asOf: '2026-12', asOfDay: '2026-12-08', change3m: 0, change12m: 0.25, cycle: 'on hold', stale: false, spark: [3.625, 3.875] },
+    XM: { area: 'XM', rate: 2.5, asOf: '2026-12', asOfDay: '2026-12-08', change3m: 0, change12m: 0.5, cycle: 'on hold after hikes', stale: false },
+    CA: { area: 'CA', rate: 2.5, asOf: '2026-12', asOfDay: '2026-12-07', change3m: 0.25, change12m: 0.25, cycle: 'hiking', stale: false } }, summary: {} };
+  const o = overlayOfficial(wr, { USD: { rate: 4.125, asOf: '2026-12-11', source: 'DFEDTARL-DFEDTARU' }, EUR: { rate: 2.5, asOf: '2026-12-11' }, CAD: { rate: 2.75, asOf: '2026-12-05' } });
+  assert.equal(o.banks.US.rate, 4.125); assert.equal(o.banks.US.bisRate, 3.875); assert.equal(o.banks.US.asOfDay, '2026-12-11'); assert.equal(o.banks.US.change3m, 0.25); assert.equal(o.banks.US.cycle, 'hiking'); assert.match(o.banks.US.official, /BIS not yet updated/);
+  assert.equal(o.banks.XM, wr.banks.XM, 'same rate: untouched'); assert.equal(o.banks.CA, wr.banks.CA, 'an own-series date not after the BIS day: untouched');
+  assert.equal(o.summary.hiking, 2); assert.equal(o.overlaid, 1); assert.equal(wr.banks.US.rate, 3.875, 'input not mutated');
+  assert.equal(overlayOfficial(wr, {}), wr);
 });
 console.log(`worldRates: ${n} tests passed`);

@@ -2,7 +2,8 @@
  * ladder-v2 SHADOW ladder + exhaustion zones — the site port of scripts/ladder-v2/export_shadow.py and
  * export_exhaustion.py. Pure functions; the route (js/ladderV2ShadowRoutes.js) fetches the OANDA bars.
  *
- * Per instrument (banked 2026-11-19: ladder-v2-nq / -gold / -eurusd, exhaustion-v2-*, reversal-zones):
+ * Per instrument (banked 2026-11-19: ladder-v2-nq / -gold / -eurusd, exhaustion-v2-*, reversal-zones). The ladder-v2 sigma race (all 58
+ * ladder-v2 cells) is reopened by audit 2026-12-12: regime groups cut on the live arm's own sigma; not settled. Estimators and numbers unchanged:
  *   NQ      sigma = har_rv_log on NY-close daily bars (OANDA, from 2016-01-04); futures reuse the CFD widths
  *   GOLD    sigma = HAR-CJ on OANDA 5-minute RV; CFD widths, and CME GC widths fitted on the same spot sigma
  *   EURUSD  sigma = HAR-CJ on OANDA 5-minute RV; 6E reuses the CFD widths
@@ -14,6 +15,8 @@ import { readFileSync } from 'node:fs';
 import { harRvLogSigma, SIGMA_ESTIMATORS } from './forecastSigma.js';
 
 export const PARAMS = JSON.parse(readFileSync(new URL('./ladderV2Params.json', import.meta.url), 'utf8'));
+/** 2026-12-12 (owner): the next-line odds are in-sample bucket rates, not the walk-forward model that passed exhaustion-v2. */
+export const ODDS_LABEL = PARAMS.odds_label ?? 'in-sample bucket rates, not the tested model';
 const SQRT252 = Math.sqrt(252);
 const QS = ['hl', 'oc', 'oh', 'ol'];
 const TAUS = ['50', '75', '90'];
@@ -104,7 +107,8 @@ function exhaustionBlock(name, sym, sigma, L) {
   const [z50, z75] = P.zone_sigma;
   const out = [div(name), `Sigma daily             : ${sigma.toFixed(3)}%`,
     `Zone past line          : ${(z50 * sigma).toFixed(3)}% median · ${(z75 * sigma).toFixed(3)}% 75th  (${z50.toFixed(2)}σ · ${z75.toFixed(2)}σ${P.zone_note ? ', pooled' : ''})`,
-    `Time buckets (London)   : ${PARAMS.buckets_london.join(' · ')}`];
+    `Time buckets (London)   : ${PARAMS.buckets_london.join(' · ')}`,
+    `Odds basis              : ${ODDS_LABEL}`];
   for (const [side, q] of [['OH', 'oh'], ['OL', 'ol']]) {
     for (const t of TAUS) {
       const word = t === '90' ? '+0.25σ' : 'next';
@@ -328,5 +332,6 @@ export function dayLevels(sym, track, sigma) {
   o.zone50_pct = P.zone_sigma[0] * sigma;
   o.zone75_pct = P.zone_sigma[1] * sigma;
   o.odds = P.odds;                     // { '50': [4 buckets], '75': [...], '90': [...] }, % ; buckets 00-07/07-12/12-16/16-22 London
+  o.oddsLabel = ODDS_LABEL;            // in-sample bucket rates, not the tested model
   return o;
 }

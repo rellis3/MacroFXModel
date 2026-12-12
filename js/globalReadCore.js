@@ -75,13 +75,13 @@ export const REGISTRY = [
   { id: 'hmm-trend', label: 'HMM trend direction', family: 'price-state', question: 'direction', timing: 'coincident', horizon: 'days',
     tier: 'null', ic: 0, evidenceIds: ['gr-hmm-trend-direction'], evidence: 'gr-hmm-trend-direction (null, IC -0.011 [-0.030, +0.008], 7 pairs 2016-2026)' },
   { id: 'trend', label: '12m trend basket', family: 'price-state', question: 'direction', timing: 'lagging', horizon: 'months',
-    tier: 'null', ic: 0, evidence: 'trend-following-fx (null)' },
+    tier: 'null', ic: 0, evidence: 'trend-following-fx (null; unverified by the code audit)' },
   { id: 'macro-score', label: 'Macro scorecard', family: 'macro-state', question: 'direction', timing: 'lagging', horizon: 'weeks',
-    tier: 'null', ic: 0, evidence: 'macro-direction, analogue-weeks, regime-divergence-fx (null)' },
+    tier: 'null', ic: 0, evidence: 'macro-direction, analogue-weeks (null); regime-divergence-fx (null, reopened by code audit, not settled)' },
   { id: 'cb-tone', label: 'Central-bank tone', family: 'events', question: 'direction', timing: 'lagging', horizon: 'days',
     tier: 'null', ic: 0, evidence: 'cb-tone-direction (t 0.32)' },
   { id: 'cot', label: 'COT positioning', family: 'positioning', question: 'direction', timing: 'lagging', horizon: 'weeks',
-    tier: 'null', ic: 0, evidence: 'crowded-bond-short-fomc, squeeze-fuel (null)' },
+    tier: 'null', ic: 0, evidence: 'crowded-bond-short-fomc, squeeze-fuel (both reopened by code audit 2026-10-31, not settled: untested here)' },
   // story-only reads: no test has asked these to lead, so weight 0 in the tested arm; the story arm scores them forward
   { id: 'us-yields', label: 'US 10Y yield trend', family: 'rates', question: 'direction', timing: 'coincident', horizon: 'days', tier: 'null', ic: 0, evidenceIds: ['gr-us-yields-direction'], evidence: 'gr-us-yields-direction (null, IC +0.017 [-0.012, +0.045]); the coupling is same-bar only' },
   { id: 'dollar-tape', label: 'Dollar trend (20d)', family: 'price-state', question: 'direction', timing: 'lagging', horizon: 'days', tier: 'null', ic: 0, evidenceIds: ['gr-dollar-tape-direction'], evidence: 'gr-dollar-tape-direction (null, IC +0.006 [-0.019, +0.032])' },
@@ -90,7 +90,7 @@ export const REGISTRY = [
   { id: 'real-yields', label: 'Real yield trend', family: 'rates', question: 'direction', timing: 'coincident', horizon: 'days', tier: 'untested', ic: 0, evidence: 'gold/NQ real-yield links tested quiet, not drivers (chain read)' },
   { id: 'vix-tone', label: 'VIX curve tone', family: 'vol-surface', question: 'direction', timing: 'coincident', horizon: 'days', tier: 'untested', ic: 0, evidence: 'VIX curve validated for range only; direction untested' },
   { id: 'oi-walls', label: 'OI walls / max pain', family: 'positioning', question: 'direction', timing: 'coincident', horizon: 'session',
-    tier: 'null', ic: 0, evidence: 'oi-max-pain, wall-placebo (null)' },
+    tier: 'null', ic: 0, evidence: 'wall-placebo (null); oi-max-pain (null, reopened by code audit, not settled)' },
   // range — joint coefficients (forge/COMBINED_RANGE_PREREG.md, test pinball 0.90 / 0.94)
   { id: 'iv-sigma', label: 'IV ÷ σ', family: 'vol-surface', question: 'range', timing: 'leading', tier: 'validated', evidenceIds: ['combined-range', 'iv-ladder', 'iv-forecast'], evidence: 'combined-range, iv-ladder, iv-forecast' },
   { id: 'vix-term', label: 'VIX curve (inversion / front)', family: 'vol-surface', question: 'range', timing: 'leading', tier: 'confirmed', evidenceIds: ['vix-inversion', 'vol-curve-front', 'mv-vixterm-range'], evidence: 'vix-inversion + vol-curve-front stand; mv-vixterm-range reopened (BUG)' },
@@ -281,7 +281,7 @@ export function stateAxes(o = {}) {
   // credit / liquidity (+ = stress)
   if (o.hy20dBp != null) put('credit', 'HY 20d', clamp(o.hy20dBp / 50, -1, 1), `HY ${o.hy20dBp > 0 ? '+' : ''}${o.hy20dBp}bp over 20d`);
   if (o.csi != null) put('credit', 'credit stress index', clamp(o.csi / 2, -1, 1), `credit-stress composite ${o.csi}`);
-  if (o.liquidityBlocked != null) put('credit', 'liquidity gate', o.liquidityBlocked ? 0.6 : -0.3, o.liquidityBlocked ? 'index liquidity gate BLOCKED' : 'liquidity gate open');
+  // The liquidity gate no longer votes (owner, 2026-12-12: information only; untested as a filter). Its reading is a context line below.
 
   const out = {};
   for (const [k, xs] of Object.entries(ax)) {
@@ -297,6 +297,7 @@ export function stateAxes(o = {}) {
     out.credit.context = [{ id: 'bank credit (BIS)', text: `cross-border USD lending ${sg(bc.usdG)} y/y (${bc.regime}, ${bc.latest}); non-banks ${sg(bc.nbfiG)}, Cayman $ ${sg(bc.caymanUsdG)}` }];
   }
   if (o.fundingLine && out.credit) (out.credit.context ??= []).push({ id: 'funding & leverage', text: o.fundingLine.replace(/^Funding & leverage: /, '').replace(/ Context, untested as a forecast\.$/, '') });
+  if (o.liquidityReading && out.credit) (out.credit.context ??= []).push({ id: 'liquidity reading', text: `${o.liquidityReading} Information only, untested as a filter.` });
   return out;
 }
 
@@ -381,7 +382,7 @@ export function scenarios({ envLabel, ax, persist = {}, eventsDue = [], vixInvNo
   out.push({ name: 'Alternative: stress transmits to equity vol', p: r2(persist.vixInvert5d),
     pWhy: 'unconditional base rate (VIX ≥ VIX3M first day, n=86 since 2008). Credit widening may raise it; that conditional is untested.',
     text: 'VIX curve inverts → tested next-5-session range: SPX +0.76, NQ +0.82, USDJPY +0.44, gold +0.43 ATR (vix-inversion). Direction is not part of the finding.' });
-  if (eventsDue.length) out.push({ name: 'Event: a scheduled print reprices the day', p: null, pWhy: 'size is tested (event-impact-map); direction is not',
+  if (eventsDue.length) out.push({ name: 'Event: a scheduled print reprices the day', p: null, pWhy: 'size is described from past releases (event-impact-map, unverified by the code audit, not a test); direction is not',
     text: eventsDue.map(e => `${e.label}. Tested next-session range: ${(e.effects ?? []).map(x => `${x.inst} +${x.effAtr} ATR`).join(', ') || 'size not measured for these pairs'} (surprise-size). The 22:00 ladder rebuild carries the event multiplier, so the next read's lines already include it.`).join(' ') });
   if (persist.macroMonthly != null) out.push({ name: 'Slow: macro quadrant', p: r2(persist.macroMonthly), pWhy: 'historical monthly persistence of the current quadrant', text: 'quadrant is a monthly, lagging description; it sets context only' });
   return out;

@@ -194,6 +194,7 @@ export const CATALOGUE = {
   "/api/ecb/meeting/:date": 1,
   "/api/eco-grid": 3,
   "/api/econ-surprise/backfill-nasdaq": 0,
+  "/api/econ-surprise/hole-fill": 0,
   "/api/econ-trend": 2,
   "/api/egress-audit": 0,
   "/api/eod-activity": 3,

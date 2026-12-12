@@ -1,6 +1,6 @@
 // node js/core/swingBook.test.mjs
 import assert from 'node:assert/strict';
-import { coreStore, changeZ, gapShock, dxyChange, lifecycle, updateBook, bookStats, review, nowcastY2, groupRisk, strengthIndex, ASSETS, DXY_W, RULES, Y2_PROXY } from './swingBook.js';
+import { coreStore, VERSION, VERSIONS, changeZ, gapShock, dxyChange, lifecycle, updateBook, bookStats, review, nowcastY2, groupRisk, strengthIndex, ASSETS, DXY_W, RULES, Y2_PROXY } from './swingBook.js';
 import { checkEnvelope } from './registry.js';
 
 const today = '2026-12-07', now = Date.parse('2026-12-07T00:05:00Z');
@@ -34,7 +34,9 @@ const events = [{ country: 'USD', event: 'Non-Farm Employment Change', impact: '
   { country: 'JPY', event: 'GDP', impact: 'High', ms: Date.parse('2026-12-09T23:50:00Z') }, { country: 'USD', event: 'Old', impact: 'High', ms: Date.parse('2026-12-04T13:30:00Z') }];
 const swingBias = { asOf: '2026-12-06T23:00:00.000Z', data: { pairs: { USDJPY: { score: 0.6, read: 'BULLISH', decision: { crowd: null } }, EURUSD: { score: -0.6, read: 'BEARISH', decision: {} } } } };
 
-const out = coreStore({ swingBias, y2, bars, series, cot, surprise, events, prev: { assets: { USDJPY: { call: 'LONG', score: 0.5 }, XAUUSD: { call: 'LONG', score: 1 } } } }, { now, today });
+// The assertions below describe core-swingbook-2 (kept reproducible); v3 is checked against it at the end.
+const fixture = { swingBias, y2, bars, series, cot, surprise, events, prev: { assets: { USDJPY: { call: 'LONG', score: 0.5 }, XAUUSD: { call: 'LONG', score: 1 } } } };
+const out = coreStore(fixture, { now, today, version: 'core-swingbook-2' });
 assert.deepEqual(checkEnvelope(out), []);
 assert.equal(out.dataset, 'swing-book');
 assert.equal(out.quality.counts.fail, 0, JSON.stringify(out.quality.issues));
@@ -59,6 +61,10 @@ for (const a of Object.values(A)) if (a.call !== 'FLAT') assert.match(a.forAgain
 assert.deepEqual(A.USDJPY.eventRisk.map(e => e.event), ['Non-Farm Employment Change']);
 assert.deepEqual(A.EURGBP.eventRisk, []);
 assert.equal(A.XAUUSD.eventRisk.length, 1);
+// dxy20 was held out on platinum only: gold's input and its reason say so (the vote is the frozen one)
+{ const gi = A.XAUUSD.inputs.find(i => i.key === 'dxy20'), pi = A.XPTUSD.inputs.find(i => i.key === 'dxy20');
+  assert.match(gi.note, /platinum only \(reopened by a code audit 2026-12-12, not settled\); gold was in the fit set/); assert.match(pi.note, /held out/);
+  assert.match(A.XAUUSD.why, /fired/, A.XAUUSD.why); assert.match(A.XAUUSD.why, /passed on platinum only \(commodity-rules-heldout, reopened by a code audit 2026-12-12, not settled\); in-sample for this market/); assert.doesNotMatch(A.XAUUSD.why, /validated/); }
 assert.ok(A.XAUUSD.inputs.some(i => i.key === 'cot' && i.evidence === 'X' && i.push === 0));
 assert.ok(A.NAS100.inputs.some(i => i.key === 'vxn5') && A.NAS100.inputs.some(i => i.key === 'vixTerm' && i.z != null));
 assert.ok(A.USDJPY.inputs.some(i => i.key === 'str5' && i.z != null) && A.USDJPY.inputs.some(i => i.key === 'riskOff'));
@@ -80,7 +86,10 @@ assert.ok(out.data.bookRiskPct <= RULES.bookRiskPct + 1e-6);
   const n = nowcastY2(yv.slice(0, -2), bb, today);
   assert.equal(n.est.length, 2); assert.ok(n.r2 > 0.99); assert.ok(Math.abs(n.est.at(-1).value - yv.at(-1).value) < 1e-6, `${n.est.at(-1).value} vs ${yv.at(-1).value}`);
   assert.ok(n.est.every(p => p.date < today));
-  const weak = nowcastY2(yv.slice(0, -2), bb.map(b => ({ ...b, c: 100 * Math.exp(0.01 * rnd()) })), today); assert.equal(weak.est.length, 0); assert.match(weak.why, /weak/); }
+  const weak = nowcastY2(yv.slice(0, -2), bb.map(b => ({ ...b, c: 100 * Math.exp(0.01 * rnd()) })), today); assert.equal(weak.est.length, 0); assert.match(weak.why, /weak/);
+  // the proxy stopped 5 days before the last official point: official points only, same as before, and the reason names the stop
+  const dead = nowcastY2(yv, bb.filter(b => b.date <= pd[pd.length - 6]), today);
+  assert.equal(dead.est.length, 0); assert.deepEqual(dead.points, yv); assert.equal(dead.why, `bond-future proxy has no bar after ${pd[pd.length - 6]} (official to ${pd.at(-1)}): official points only, no nowcast`); }
 // strength index: a currency that rises against all others has a positive 5-day strength vs any
 { const si = strengthIndex(bars, today); assert.ok(si.USD instanceof Map && si.USD.size > 100); }
 // tested-null inputs never move the score
@@ -108,4 +117,36 @@ assert.equal(lifecycle({ call: 'LONG', score: 0.5 }, { call: 'LONG', score: 1 })
   const rv = review([{ asset: 'X', sym: 'X', side: 'LONG', entry: 100, sigmaPct: 1, status: 'open' }], { X: 98 }, snap);
   assert.equal(rv[0].shadowExit, true); }
 
+// ── versions ──
+// v2 reproduces exactly: the whole v2 envelope on this fixture is pinned (hash taken from the v2 code before v3 was added, 2026-12-12).
+{ const { createHash } = await import('node:crypto');
+  assert.equal(out.version, 'core-swingbook-2');
+  assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex'), '0f6ade99bb6ee48cea81072629e677dc2d192b5d24c81679a997cf99e28f6530', 'core-swingbook-2 output changed'); }
+assert.equal(VERSION, 'core-swingbook-3'); assert.deepEqual(VERSIONS, ['core-swingbook-2', 'core-swingbook-3']);
+assert.throws(() => coreStore(fixture, { now, today, version: 'core-swingbook-9' }), /unknown version/);
+// v3 differs only as intended: the commodity rules are shadow only (no vote), dxy20 is in-sample (I) on gold/silver, shadow (S) on platinum
+{ const o3 = coreStore(fixture, { now, today }), A3 = o3.data.assets;
+  assert.equal(o3.version, 'core-swingbook-3'); assert.equal(o3.data.version, 'core-swingbook-3'); assert.deepEqual(checkEnvelope(o3), []);
+  assert.ok(o3.data.evidence.S && o3.data.evidence.I && !out.data.evidence.S);
+  const SHADOW = { XAUUSD: ['dxy20', 'I'], XAGUSD: ['dxy20', 'I'], XPTUSD: ['dxy20', 'S'], WTI: ['us2y63', 'I'], BRENT: ['us2y63', 'S'], NATGAS: ['us2y63', 'S'], COPPER: ['us2y63', 'I'] };
+  const SIZING = ['riskPct', 'group', 'groupLabel', 'notionalPctOfEquity'];   // the shared risk budget moves when commodity calls drop out
+  const strip = a => Object.fromEntries(Object.entries(a).filter(([k]) => !SIZING.includes(k)));
+  for (const k of Object.keys(A)) {
+    if (!SHADOW[k]) { assert.deepEqual(strip(A3[k]), strip(A[k]), `${k} must be unchanged in v3`); continue; }
+    const [key, grade] = SHADOW[k], i2 = A[k].inputs.find(i => i.key === key), i3 = A3[k].inputs.find(i => i.key === key);
+    assert.equal(i2.evidence, 'V'); assert.equal(i3.evidence, grade, `${k} ${key}`); assert.equal(i3.push, 0, `${k} ${key} casts no vote`); assert.equal(i3.firing, false);
+    assert.equal(i3.z, i2.z); assert.equal(i3.threshold, i2.threshold);
+    assert.equal(i3.shadowFiring, Math.abs(i2.z) >= i2.threshold);
+    // every other input is the same reading with the same vote
+    for (const j of A3[k].inputs.filter(x => x.key !== key)) assert.deepEqual(j, A[k].inputs.find(x => x.key === j.key), `${k} ${j.key}`);
+    assert.ok([null, 'LOW'].includes(A3[k].confidence), `${k} has no voting validated input in v3: ${A3[k].confidence}`);
+    if (i3.shadowFiring) assert.match(A3[k].why, /shadow only, no vote: .*past its tested threshold/);
+  }
+  assert.ok(A.XAUUSD.confidence === 'HIGH' || A.XAUUSD.confidence === 'MEDIUM'); assert.notEqual(A3.XAUUSD.confidence, A.XAUUSD.confidence);
+  assert.match(A3.XAUUSD.inputs.find(i => i.key === 'dxy20').note, /in-sample only/);
+  assert.match(o3.notes.join(' '), /shadow only since 2026-12-12/);
+  // trades opened under v3 carry the version; v2 snapshots (no data.version) open trades exactly as before
+  const t3 = updateBook([], o3.data, bars), t2 = updateBook([], out.data, bars);
+  assert.ok(t3.length && t3.every(t => t.version === 'core-swingbook-3')); assert.ok(t2.every(t => !('version' in t)));
+  console.log('swingBook v3 vs v2:', Object.keys(SHADOW).map(k => `${k} ${A[k].call}/${A[k].confidence ?? '-'} -> ${A3[k].call}/${A3[k].confidence ?? '-'}`).join('; ')); }
 console.log('swingBook ok', out.data.counts);

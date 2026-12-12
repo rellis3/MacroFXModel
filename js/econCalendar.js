@@ -30,7 +30,9 @@
  */
 
 import { parseFinnhubTimeUTC } from './eventGateCore.js';
-import { ffWeek, ffWeekLastGood, finnhubEconomic, URLS as CAL_URLS } from './core/calendarSources.js';   // the one door to the calendars (core layer 0)
+import { ffWeek, ffWeekLastGood, finnhubEconomic, nasdaqEconomic, URLS as CAL_URLS } from './core/calendarSources.js';   // the one door to the calendars (core layer 0)
+import { parseNasdaq, etOffsetMs } from './calendarFeed.js';
+import { impactIndex, weekEvents, FF_NAMES_SINCE } from './calendarAhead.js';
 
 export const FF_URL = CAL_URLS.ffWeek;
 
@@ -105,23 +107,78 @@ export function normalizeFinnhub(rows) {
 // Module-level cache — one fetch feeds every consumer (morning brief, per-pair
 // snapshots, /api/events) for the TTL.
 let _cache = { at: 0, res: null };
+let _inflight = null, _finnhubOffUntil = 0, _impactRows = null, _failMemo = null;
+// After a call where every source failed, its answer is reused for FAIL_MEMO_MS, so twenty readers do not each re-ask Nasdaq's seven days.
+export const FAIL_MEMO_MS = 5 * 60_000;
+
+/** The server hands over the rows that carry ForexFactory's names and ratings (the surprise store), used to rate Nasdaq's week. */
+export function setImpactRowsProvider(fn) { _impactRows = typeof fn === 'function' ? fn : null; }
+
+/** Start of ForexFactory's week (Sunday 00:00 New York) holding `now`, in ms. Its this-week file runs Sunday to Saturday, New York time. */
+export function weekStartMs(now = Date.now()) {
+  const local = now + etOffsetMs(now), d = new Date(local);
+  const sunLocal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay());
+  return sunLocal - etOffsetMs(sunLocal);
+}
+/** Do these events cover the week holding `now` (any row inside it)? A previous week's file has none. */
+export function coversWeek(events, now = Date.now()) {
+  const ws = weekStartMs(now), we = ws + 7 * 864e5;
+  return (events ?? []).some(e => Number(e?.ms) >= ws && Number(e?.ms) < we);
+}
+const _age = (ms, now = Date.now()) => `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC (${Math.round((now - ms) / 6e4)} min old)`;
+
+/** Nasdaq's list for each day of the week holding `now`, rated with ForexFactory's own impacts; { events, days, failed } or throws. */
+async function _nasdaqWeek(now, { fetchImpl, ffRows = [] } = {}) {
+  const ws = weekStartMs(now), we = ws + 7 * 864e5, nas = []; let failed = 0, lastErr = null;
+  // Nasdaq's list for ?date=D is New York's day D-1 (js/calendarFeed.js parseNasdaq): the week's Sunday..Saturday is ?date= Monday..Sunday
+  for (let k = 1; k <= 7; k++) {
+    const d = new Date(ws + 12 * 3600e3 + k * 864e5).toISOString().slice(0, 10);
+    try { nas.push(...parseNasdaq(await nasdaqEconomic(d, { timeoutMs: 12_000, label: 'Nasdaq calendar HTTP', fetchImpl }), d, { fetchMs: Date.now() })); }
+    catch (e) { failed++; lastErr = e; }
+    if (!fetchImpl && k < 7) await new Promise(r => setTimeout(r, 250));   // spaced, as /api/calendar-ahead asks it
+  }
+  if (failed === 7) throw lastErr ?? new Error('Nasdaq calendar: no day answered');
+  let store = []; try { store = _impactRows ? (await _impactRows()) ?? [] : []; } catch { /* the week file's own names still rate it */ }
+  const index = impactIndex([...ffRows, ...(Array.isArray(store) ? store : [])], { since: FF_NAMES_SINCE });
+  return { events: weekEvents(nas, index, { from: ws, to: we }), failed };
+}
 
 /**
- * Fetch this week's scheduled events. ForexFactory (free) is primary; Finnhub
- * (premium — usually 403) is a best-effort fallback only if a key is present.
+ * Fetch this week's scheduled events. ForexFactory (free) is primary. When it fails, in order: the week's rows already held (in memory or the
+ * last good file in the store) if they cover the current week, marked stale; else Nasdaq's list for the week, rated with ForexFactory's own
+ * impacts (source 'nasdaq'); else Finnhub (premium, usually 403) if a key is present; else whatever rows are held, marked stale.
  *
- * @returns {Promise<{ok:boolean, source:'forexfactory'|'finnhub'|null,
- *                     error:string|null, events:Array}>}
- *   ok=false means the feed itself failed (distinct from a quiet week). On
- *   failure any still-cached events are returned so consumers degrade to stale
- *   rather than blank.
+ * ONE FETCH FOR EVERY READER (2026-12-12): about twenty readers call this; concurrent callers share one promise, so a cold cache after a
+ * restart is one pull, not twenty. After a restart a copy of the file fetched within ttlMs (kept in the store) is served without pulling.
+ *
+ * @returns {Promise<{ok:boolean, source:'forexfactory'|'nasdaq'|'finnhub'|null, error:string|null, events:Array, stale?:boolean}>}
+ *   ok=false means the feed itself failed (distinct from a quiet week). stale=true: the rows were not fetched by this call's sources just now
+ *   (a held copy), with error saying how old. Consumers degrade to stale rather than blank.
  */
-export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = Date.now(), _fetch = fetch } = {}) {
+export async function fetchWeekEvents(opts = {}) {
+  const { ttlMs = 30 * 60_000, now = Date.now(), _fetch = fetch } = opts;
   if (_cache.res?.ok && now - _cache.at < ttlMs) return _cache.res;
+  if (_fetch !== fetch) return _fetchWeek(opts);              // a test's fake: never shared
+  if (_failMemo && now >= _failMemo.from && now < _failMemo.until) return _failMemo.res;
+  if (!_inflight) _inflight = _fetchWeek(opts).then(r => { _failMemo = r.ok ? null : { from: now, until: now + FAIL_MEMO_MS, res: r }; return r; })
+    .finally(() => { _inflight = null; });
+  return _inflight;
+}
+
+async function _fetchWeek({ finnhubKey, ttlMs = 30 * 60_000, now = Date.now(), _fetch = fetch } = {}) {
+  const fetchImpl = _fetch === fetch ? undefined : _fetch;   // a test's fake goes straight through
+  // After a restart: the copy in the store, if it was fetched within the cache's life and is this week's, is what a pull would give.
+  let lg = null;
+  if (!_cache.res && !fetchImpl) {
+    try { lg = await ffWeekLastGood(now); } catch { lg = null; }
+    if (lg && now - lg.fetchedAt < ttlMs) {
+      const events = normalizeForexFactory(lg.rows);
+      if (coversWeek(events, now)) { const res = { ok: true, source: 'forexfactory', error: null, events }; _cache = { at: lg.fetchedAt, res }; return res; }
+    }
+  }
 
   // Primary: ForexFactory
   let ffErr = null;
-  const fetchImpl = _fetch === fetch ? undefined : _fetch;   // a test's fake goes straight through
   try {
     const rows = await ffWeek({ headers: { 'User-Agent': 'MacroFXDashboard/1.0' }, timeoutMs: 12_000, label: 'ForexFactory HTTP', fetchImpl });
     if (Array.isArray(rows)) {
@@ -134,8 +191,36 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
     ffErr = e.status ? e.message : `ForexFactory: ${e.message}`;
   }
 
-  // Fallback: Finnhub (only worth trying if a key exists; usually 403 on free plans)
-  if (finnhubKey) {
+  // What is held: the cached week, else the last good file the door saved (a restart while ForexFactory refuses, 2026-12-09).
+  let held = _cache.res?.events?.length ? { events: _cache.res.events, at: _cache.res.fetchedAt ?? _cache.at, source: _cache.res.source } : null;
+  if (!held && !fetchImpl) {
+    try { lg ??= await ffWeekLastGood(now); } catch { lg = null; }
+    if (lg) {
+      held = { events: normalizeForexFactory(lg.rows), at: lg.savedAt, source: 'forexfactory', lastGood: true };
+      _cache = { at: 0, res: { ok: true, source: 'forexfactory', error: null, events: held.events, fetchedAt: lg.savedAt } };   // at 0: the next call tries again
+    }
+  }
+  const stale = extra => ({ ok: false, source: null, stale: true, staleSource: held.source ?? null, error: `${ffErr}${extra}; serving ${held.lastGood ? 'the last good ForexFactory file' : `the ${held.source ?? 'cached'} rows`}${held.at ? `, saved ${_age(held.at, now)}` : ''}`, events: held.events });
+  // a held ForexFactory week is served as it is; a held Nasdaq week is asked for again (its actuals fill in), and kept if Nasdaq fails too
+  if (held && held.source !== 'nasdaq' && coversWeek(held.events, now)) return stale('');
+
+  // Fallback 1: Nasdaq's week, rated with ForexFactory's own impacts (the held file's names help rate it)
+  try {
+    const ffRows = (held?.source === 'forexfactory' ? held.events : []).map(e => ({ country: e.country, event: e.event, impact: e.impact, ms: e.ms }));
+    const nq = await _nasdaqWeek(now, { fetchImpl, ffRows });
+    if (nq.events.length) {
+      const res = { ok: true, source: 'nasdaq', error: null, events: nq.events, fallbackFrom: ffErr,
+        note: `ForexFactory failed (${ffErr}); Nasdaq's list for the week, rated with ForexFactory's own impact, unmatched releases left out${nq.failed ? `; ${nq.failed} of 7 days did not answer` : ''}` };
+      _cache = { at: now, res };
+      return res;
+    }
+    ffErr = `${ffErr}; Nasdaq: no rated rows for the week`;
+  } catch (e) {
+    ffErr = `${ffErr}; ${e.status ? e.message : `Nasdaq: ${e.message}`}`;
+  }
+
+  // Fallback 2: Finnhub (only worth trying if a key exists; free plans answer 403, so after a 403 it is not asked again for a day)
+  if (finnhubKey && (fetchImpl || now >= _finnhubOffUntil)) {
     try {
       const from = new Date(now).toISOString().slice(0, 10);
       const to   = new Date(now + 6 * 864e5).toISOString().slice(0, 10);
@@ -144,24 +229,28 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
       _cache = { at: now, res };
       return res;
     } catch (e) {
+      if (!fetchImpl && (e.status === 401 || e.status === 403)) _finnhubOffUntil = now + 864e5;
       ffErr = e.status ? `${ffErr}; ${e.message}` : `${ffErr}; Finnhub: ${e.message}`;
     }
   }
 
-  // Both sources down — surface the failure, degrade to stale events if any.
-  // Nothing cached (a restart while ForexFactory refuses): the last good file the door saved, unchanged, reported as failed with its age (2026-12-09).
-  if (!_cache.res?.events?.length && !fetchImpl) {
-    try {
-      const lg = await ffWeekLastGood(now);
-      if (lg) {
-        const events = normalizeForexFactory(lg.rows), saved = new Date(lg.savedAt).toISOString().slice(0, 16).replace('T', ' ');
-        _cache = { at: 0, res: { ok: true, source: 'forexfactory', error: null, events } };   // at 0: the next call tries ForexFactory again
-        return { ok: false, source: null, error: `${ffErr}; serving the last good ForexFactory file, saved ${saved} UTC (${Math.round((now - lg.savedAt) / 6e4)} min old)`, events };
-      }
-    } catch { /* no copy */ }
-  }
-  return { ok: false, source: null, error: ffErr, events: _cache.res?.events ?? [] };
+  // Every source down: surface the failure, degrade to stale events if any (an older week's rows, marked so).
+  if (held) return stale(coversWeek(held.events, now) ? '' : ' (an earlier week: the current week is not held)');
+  return { ok: false, source: null, error: ffErr, events: [] };
+}
+
+/**
+ * The rows the hourly surprise refresh may work from (validation 2026-12-11). fetchWeekEvents returns ok:false WITH the cached or last-good
+ * week when ForexFactory refuses the server; the refresh threw on ok:false, so no actual (FRED, statistics offices, Nasdaq) was stored for as
+ * long as the refusal lasted. Those rows carry the week's releases and times, which is all the fills need. Throws only when there are none.
+ * Returns { events, stale: error text or null }.
+ */
+export function refreshRows(r) {
+  const events = Array.isArray(r?.events) ? r.events : [];
+  if (r?.ok) return { events, stale: null };
+  if (!events.length) throw new Error(`calendar feed unavailable: ${r?.error || 'unknown'}`);
+  return { events, stale: r?.error || 'calendar feed failed; using the held week' };
 }
 
 // Test seam — reset the module cache between unit tests.
-export function _resetCache() { _cache = { at: 0, res: null }; }
+export function _resetCache() { _cache = { at: 0, res: null }; _inflight = null; _finnhubOffUntil = 0; _failMemo = null; }

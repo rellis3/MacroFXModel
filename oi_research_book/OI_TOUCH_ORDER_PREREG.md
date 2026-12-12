@@ -96,3 +96,10 @@ Consequences, fixed now: (i) a result inside ±5 pp is **UNDERPOWERED, not NULL*
 
 ### A1 — 2026-11-18 — PRE-RESULTS
 Owner instruction: ignore the holdout days. Arm A's window now runs to the last date the Databento book and M1 cover (2026-09-04) instead of stopping at 2026-08-21; the §3 second half and the header row follow. Reason it is allowed: `forge/LOCKBOX_PROTOCOL.md` freezes and guards layers 3 (HAR-800 ladder), 5 (remaining travel) and 6 (confidence); this study scores none of them and fits nothing, so it cannot spend the holdout. No outcome had been computed: the only reads before this amendment were touch timestamps for the §5 counts. The 246 event rows dated after 2026-08-21 are now inside Arm A. Arm B is unchanged: its gate is statistical power (1,000 O2+ touches), not the lockbox. Arm A and Arm B overlap on calendar days 2026-08-03 → 2026-09-04 but use different level sources (monthly book vs nightly day book); they are reported separately and never pooled.
+
+### A2 — 2026-12-12 — ABANDONED (never run; no results seen)
+Owner decision 2026-12-12: abandoned after registration. Only touch timestamps were read (for the §5 counts);
+`35_oi_touch_order.py` was never written and no outcome was computed for Arm A or Arm B. The design already expected
+H1/H2 UNDERPOWERED (MDE about 7.6pp vs the 5pp bar), and `oi-profile-lines-s3` (2026-11-23, our own capture, the Arm B
+source) scored touch order as null (-0.15pp [-4.6, +4.1]). Banked as `oi-touch-order` (underpowered, not scored) so the
+search remembers it.
