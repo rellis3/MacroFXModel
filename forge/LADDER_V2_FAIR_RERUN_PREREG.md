@@ -128,7 +128,11 @@ needs a point estimate near or above 0. Neither more data nor a design change is
 
 ## Amendments
 
-(none)
+### A1 — 2026-12-12 — PRE-RESULTS (no cell of this study scored; the sandbox pilot check in §RESULTS is on the committed pilot rows only)
+§6 said NATGAS, SOYBEAN, WHEAT and CORN C would be "scored but held". The harness's `tracks_for` leaves the
+inventory-fail CFD tracks (`INVENTORY_FAIL`: NATGAS, SOYBEAN, WHEAT, CORN, SUGAR C) out, so they are **not re-scored**.
+They keep their banked UNDERPOWERED (rollout A2) and enter the BH family with p = 1. Their futures are re-scored.
+About 65 cells are re-scored. `summarise.py` implements this.
 
 ## RESULTS
 

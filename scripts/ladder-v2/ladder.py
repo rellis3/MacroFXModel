@@ -758,6 +758,8 @@ def cmd_score(sym, race="main"):
     OUT = out_dir(sym); rng = np.random.default_rng(SEED); arms = arms_for(sym, iv_race)
     sfx = "_iv" if iv_race else ""
     tracks = ("C",) if iv_race else tuple(tracks_for(sym))
+    if os.environ.get("LADDER_TRACKS"):               # score committed rows without the M1 files (a code-path check)
+        tracks = tuple(t for t in os.environ["LADDER_TRACKS"].split(",") if (OUT / f"rows_{t}.parquet").exists())
     flags_p = ROOT / f"analysis/output/data_screens/{sym}/flags.csv"
     flags = pd.read_csv(flags_p, parse_dates=["date"]) if flags_p.exists() else None
     say(f"{sym} ({race} race): arms {arms}; flags {'from ' + rel(flags_p) if flags is not None else 'MISSING'}")
