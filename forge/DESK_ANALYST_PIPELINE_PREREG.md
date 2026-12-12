@@ -463,6 +463,13 @@ A3 is a fixed calculation, so what it showed cannot change these numbers.
   eligible days a week, the count reaches about 270 by 2027-12-31, so on the registered rule H1 closes
   **UNDERPOWERED** on 2027-12-31 unless the owner extends the window. H2-H5, the gate and the scoring are unchanged.
 
+### A3a — 2026-12-12 — owner decision on A3: the window is not extended
+
+The owner decided not to extend the window. Extending it after the placebo SD was seen would be a post-hoc change,
+so the registered rule stands: the window closes on **2027-12-31**, and H1 is expected to end **UNDERPOWERED** at the
+registered MDE (0.05 u bar; MDE at 120 days 0.141 u, N_req 950 eligible days, about 270 reachable). No verdict yet:
+recording and scoring continue unchanged until then, and H1 is judged only on the registered rule. H2-H5 unchanged.
+
 ---
 
 ## RESULTS — not run
