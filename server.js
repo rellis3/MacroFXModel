@@ -9640,6 +9640,11 @@ async function _deskAskRun(q0, who0, opts = {}) {
       since_last: sinceLast,
       unusual: async ({ instrument } = {}) => { const o = _askOanda(instrument); if (!o) throw new Error(`unknown instrument "${instrument}"`); return H.unusual(await _askDailyRows(o), { instrument: o }); },
       history: async (a = {}) => { const o = _askOanda(a.instrument); if (!o) throw new Error(`unknown instrument "${a.instrument}"`); return H.lastTimes(await _askDailyRows(o), { ...a, instrument: o, horizons: [1, 5, 20] }); },
+      session_odds: async ({ instrument } = {}) => {   // core market-stats (js/core/marketStats.js): the same state and odds as the page and the day card
+        const MS = await import('./js/core/marketStats.js'), k = MS.instFromAny(instrument);
+        if (!_msTable(k)) throw new Error(`no session statistics for "${instrument}" (34 markets: FX majors and crosses, GOLD, NQ, SPX500, US30, US2000, DE30, UK100)`);
+        return MS.askView(await _coreMarketStatsOf(k));
+      },
       track_record: async ({ instrument } = {}) => H.trackRecord(await _askScoredDays(10), { instrument: instrument ? _askCardName(instrument) : '' }),
     };
     if (await readToggle('askWeb')) tools.web = async ({ query } = {}) => {

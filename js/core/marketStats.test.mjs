@@ -68,3 +68,11 @@ const base = MS.baseStore({ inst: 'EURUSD', table, frame: 'L', now });
 assert.deepEqual(checkEnvelope(base), []); assert.ok(base.data.frames.L.rates['PD|touch_either|in']);
 assert.equal(MS.baseStore({ inst: 'EURUSD', table, frame: 'U', now }).ok, false, 'FX has no US frame');
 console.log('core market-stats: ok');
+
+// the Ask agent's view and market names
+assert.equal(MS.instFromAny('XAU_USD'), 'GOLD'); assert.equal(MS.instFromAny('nas100'), 'NQ'); assert.equal(MS.instFromAny('EUR_USD'), 'EURUSD'); assert.equal(MS.instFromAny('DE30_EUR'), 'DE30');
+const av = MS.askView(e);
+assert.equal(av.ok, true); assert.ok(av.frames['London day'].ranges.length > 0); assert.match(av.read, /random walk/);
+assert.ok(JSON.stringify(av).length < 8000, 'small enough for the transcript');
+assert.equal(MS.askView(none).ok, false);
+console.log('core market-stats ask view: ok');

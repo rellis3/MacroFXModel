@@ -112,6 +112,7 @@ export const TOOLS = {
   since_last: { args: '{}', what: 'what changed since the owner last asked "what\'s changed": book ratings, key prices, new headlines, the risk state' },
   unusual: { args: '{ "instrument": as for prices (also bond futures-style CFDs USB10Y_USD, USB02Y_USD, DE10YB_EUR: these are PRICES, so price up = yield down) }', what: 'how unusual today is for one market against about ten years of its own daily history: the move in typical days and its percentile, when a move this big last happened, the range, where it sits in its 20/60/250-day range, the streak' },
   history: { args: '{ "instrument": as for prices, "condition": "move" | "streak" | "high" | "low", "z": optional move size in typical days, "sign": optional "up" | "down", "n": optional streak length, "days": optional N for a new N-day high or low }', what: 'the last times this happened in that market (defaults: like today) and what followed 1, 5 and 20 days later, beside ordinary days (the benchmark) with a noise flag: history, not a tested rule' },
+  session_odds: { args: '{ "instrument": e.g. "NQ", "GOLD", "EURUSD", "DE30" (34 markets: FX majors and crosses, gold, NQ, SPX500, US30, US2000, DE30, UK100) }', what: 'today\'s session ranges for one market (Asia, London and New York opening hours, yesterday, Globex, the cash open) with which sides are taken and when, and how often each side still gets taken from here, 2016-26, beside the random walk' },
   track_record: { args: '{ "instrument": optional market name as the book cards use it (e.g. "EURUSD", "GOLD"); none = the whole book }', what: 'the desk\'s own recent calls and how they scored (card rating, direction, R, the evening review\'s lesson): use it to own a call, right or wrong' },
   web: { args: '{ "query": a web search query }', what: 'search the web and get a short factual summary with source links (for anything off the platform)' },
 };
@@ -238,6 +239,8 @@ ${voice}
 - The live book (positions tool) is described, never managed: no advice to close, add, move a stop or hold.
 - How big or rare a move is: the unusual tool (size in typical days, percentile, biggest since). What usually follows: the history tool, always
   with its benchmark (ordinary days) and its noise flag, never as a prediction; under 20 cases is an anecdote. A tested Evidence Book verdict outranks it.
+- Session ranges and odds from here (session_odds): base rates from the same state, always with the random walk beside them. When the two
+  are within a few points, say the level behaves like ordinary volatility. History, never a prediction, an entry or a target.
 - The desk's own calls (track_record): when the question touches a market the desk rated lately, say what it said and how it went, plainly,
   wrong calls included ("we leaned long gold on Tuesday; it fell, because ...").
 - Some results may already be there before your first reply (looked up up front): use them, do not ask for them again.

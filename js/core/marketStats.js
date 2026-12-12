@@ -28,6 +28,15 @@ export const RANGE_NAMES = { ASIA: 'Asia range (00:00–06:00 London)', LON_IB: 
 // the day card's market names -> this dataset's (js/core/swingBook.js ASSETS vs the study's instruments)
 export const ALIAS = { US500: 'SPX500', NAS100: 'NQ', DE40: 'DE30', XAUUSD: 'GOLD' };
 export const instOf = asset => ALIAS[asset] ?? asset;
+// OANDA symbols as the Ask agent or a bot may name them (EUR_USD, XAU_USD, NAS100_USD ...)
+const OANDA_ALIAS = { XAU_USD: 'GOLD', NAS100_USD: 'NQ', SPX500_USD: 'SPX500', US30_USD: 'US30', US2000_USD: 'US2000', DE30_EUR: 'DE30', UK100_GBP: 'UK100' };
+/** Any market name (desk, day card or OANDA form) -> this dataset's name. */
+export function instFromAny(raw) {
+  const u = String(raw ?? '').trim().toUpperCase();
+  if (OANDA_ALIAS[u]) return OANDA_ALIAS[u];
+  const flat = u.replace(/[_/ ]/g, '');
+  return ALIAS[flat] ?? ALIAS[u] ?? (flat === 'XAUUSD' ? 'GOLD' : flat);
+}
 
 export const QUALITY = [
   { id: 'table', what: 'a base-rate table is held for the market', fail: 'none (withheld)' },
@@ -262,4 +271,22 @@ export function baseStore({ inst, table, frame = null, now = Date.now() }) {
         clock: 'RANGE|<minute>|<none_up|none_dn|high|low>: [n, pA, pB, rwA, rwB]; DAY|RTH|<minute>|<used ADR bucket>|<low|mid|high>: [n, pNewHigh, pNewLow, extADR, rwHigh, rwLow]',
         dist: 'RANGE|touch_<side>|in|adverse_W and |time: { q[p25,p50,p75,p90], null_q }', trades: 'RANGE|<template>: net R after costs, CI, halves, flag' } } : null,
     notes: ['Minutes: frame L from 00:00 London; frame U from 18:00 New York (930 = 09:30 NY).'] });
+}
+
+/** A core answer cut down for the Ask agent: the lines, and each range's state and odds with its random walk (no bars, no tables). */
+export function askView(env) {
+  if (!env?.data?.frames) return { ok: false, why: env?.data?.withheld ?? env?.staleWhy ?? 'no live state' };
+  const d = env.data, r4p = v => (fin(v) ? Math.round(v * 1000) / 1000 : v);
+  const frames = {};
+  for (const [fr, fo] of Object.entries(d.frames)) {
+    frames[fr === 'U' ? 'US day (from 18:00 New York)' : 'London day'] = {
+      session: fo.date, live: fo.isToday, nextHalfHour: fo.tNextLabel,
+      day: fo.day ? { high: fo.day.high, low: fo.day.low, usedADR: r4p(fo.day.used), pos: fo.day.pos, odds: fo.day.odds ? { from: fo.day.odds.fromLabel, days: fo.day.odds.n,
+        newHigh: fo.day.odds.newHigh, newLow: fo.day.odds.newLow, medianFurtherADR: r4p(fo.day.odds.extADR) } : null } : null,
+      ranges: fo.ranges.map(r => ({ range: r.label, status: r.status, high: r.RH ?? null, low: r.RL ?? null, opened: r.pos ?? null, state: r.state ?? null,
+        highTakenAt: r.tHighMin != null ? tlab(fr, r.tHighMin) : null, lowTakenAt: r.tLowMin != null ? tlab(fr, r.tLowMin) : null, odds: r.odds })),
+    };
+  }
+  return { ok: true, inst: d.inst, price: d.px, asOf: env.asOf, stale: env.stale, lines: d.lines, frames,
+    read: 'Base rates 2016-26 from the same state (p) beside the random walk (rw). p close to rw = ordinary volatility, nothing special about the level. History, not a forecast or a trade (CONTEXT).' };
 }
