@@ -562,6 +562,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'multiverse', kind: 'view', title: 'THE MULTIVERSE',
+    shows: 'The river in 3D: one market’s London day so far, then thousands of past London sessions like today laid on from now to 22:00, as threads on the floor and a glowing ridge where they bunch.',
+    read: [
+      'Left to right is the day (00:00 to 22:00); across the floor is price. The bright line is today so far, ending at the NOW gate.',
+      'The ridge rises where many past sessions pass the same price at the same time: tall and narrow means little room left, low and wide means the day can still travel.',
+      'The gold rails are the 5% and 95% edges; their prices are written at 22:00. Drag to turn it; PREV and NEXT change the market.'
+    ],
+    unusual: 'A ridge that stays tall late into the day (a quiet market that rarely breaks out), or today’s line already outside the gold rails.',
+    notTell: 'Direction. Every past session is also used upside down, so the valley is symmetric by design: how far, never which way. Being scored every evening against a plain clock; not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'riverbook', kind: 'view', title: 'THE BOOK',
     shows: 'Every open swing-book trade run through the same past London sessions together, from now to 22:00: the whole book’s outcome in R, and each trade’s chance of reaching its stop today.',
     read: [

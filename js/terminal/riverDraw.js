@@ -230,3 +230,29 @@ export function drawBook(ctx, box, b, opts = {}) {
   if (legs.length > nRows) { ctx.globalAlpha = fade * 0.7; ctx.fillStyle = C.tx2; ctx.fillText(`+ ${legs.length - nRows} more (lower stop odds)`, left, y); }
   ctx.restore();
 }
+
+// ── the valley (Helix 3D, jarvisViewRiver3D.js): how densely the past sessions pass each price at each quarter-hour ────────
+/**
+ * Density of the paths across price at every future slot: rows = slots k+1..88, columns = nz price cells over [p0, p1].
+ * A Gaussian kernel per path point (Silverman width, at least 1.5 cells), each row scaled so its total is 1; `peak` = the largest cell overall.
+ * Pure (no DOM), so the 3D view and its test share it.
+ */
+export function densityGrid(d, nz = 64, range = null) {
+  const paths = d?.paths ?? []; if (!paths.length) return null;
+  const [p0, p1] = range ?? priceRange(d), span = p1 - p0 || 1, rows = [], bw = 1.5;
+  const nSlot = paths[0].pts.length;
+  let peak = 0;
+  for (let s = 0; s < nSlot; s++) {
+    const row = new Float64Array(nz), cs = paths.map(p => (p.pts[s] - p0) / span * (nz - 1));
+    const mu = cs.reduce((a, x) => a + x, 0) / cs.length, sd = Math.sqrt(cs.reduce((a, x) => a + (x - mu) ** 2, 0) / cs.length);
+    const h = Math.max(bw, 1.06 * sd * cs.length ** -0.2);              // Silverman's rule: smooth hills, not sampling grain
+    for (const c of cs) {
+      const lo = Math.max(0, Math.floor(c - 3 * h)), hi = Math.min(nz - 1, Math.ceil(c + 3 * h));
+      for (let j = lo; j <= hi; j++) row[j] += Math.exp(-0.5 * ((j - c) / h) ** 2);
+    }
+    let tot = 0; for (const v of row) tot += v;
+    if (tot > 0) for (let j = 0; j < nz; j++) { row[j] /= tot; if (row[j] > peak) peak = row[j]; }
+    rows.push(row);
+  }
+  return { rows, nz, p0, p1, k: d.k, peak };
+}

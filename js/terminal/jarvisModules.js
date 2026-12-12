@@ -26,6 +26,6 @@ export const MODULE_FILES = ['./jarvisModPrecedent.js', './jarvisModPapers.js', 
   // desk layers (2026-11-28): each market's 25-delta risk reversal and butterfly against its last 20 prints
   './jarvisViewSkew.js',
   // the Multiverse probability river (2026-12-12, plans/MULTIVERSE_ENGINE.md): drawn by riverDraw.js, shared with the River tab and multiverse.html; not spoken or aired until prereg Q3 passes
-  './jarvisViewRiver.js'];
+  './jarvisViewRiver.js', './jarvisViewRiver3D.js'];
 export const viewsOf = () => EXTRA.flatMap(m => (Array.isArray(m.views) ? m.views : []));
 export async function loadModules() { await Promise.all(MODULE_FILES.map(f => import(f).catch(() => null))); return EXTRA; }
