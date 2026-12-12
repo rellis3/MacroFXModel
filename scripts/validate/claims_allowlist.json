@@ -1,0 +1,7 @@
+{
+  "_doc": "Claim hits from scripts/validate/daily_check.mjs (check D) that were read and are fine. files: skip a whole file (path from the repo root). hits: skip one evidence id under one rule in one file. Every row needs a reason.",
+  "files": [],
+  "hits": [
+    { "file": "js/newsOutcome.js", "id": "priced-in", "rule": "reopened-as-settled", "reason": "'validated' in that comment belongs to the surprise-size result named just before; priced-in is described as 'came back null' on the next line" }
+  ]
+}
