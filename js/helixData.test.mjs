@@ -64,7 +64,7 @@ test('funding board: spreads in bp, units to $bn, fallbacks, calendar always att
   assert.equal(it.sofr_p99_iorb.value, 15); assert.equal(it.sofr_p99_iorb.pct250, 100); assert.equal(it.sofr_iorb.value, -7); assert.equal(it.sofr_tgcr.value, 3);
   assert.equal(it.rrp.source, 'fred/RRPONTSYD'); assert.equal(it.reserves.value, 3320); assert.equal(it.tga.value, 800); assert.equal(it.mmf_repo_fed.value, 210); assert.equal(it.mmf_repo_fed.stale, true);
   assert.ok(B.calendar.text.length > 20); assert.equal(B.auctions.length, 3); assert.ok(B.auctions[0].ok); assert.ok(B.degraded.includes('Bond_30-Year'));
-  assert.match(B.label, /NULL/); assert.equal(B.evidence[0].id, 'funding-stress');
+  assert.match(B.label, /reopened by a code audit/); assert.doesNotMatch(B.label, /tested NULL/i); assert.equal(B.evidence[0].id, 'funding-stress');
   assert.ok(FUNDING_KEYS.includes('nyfed/SOFR_P99'));
 });
 

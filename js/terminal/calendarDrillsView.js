@@ -57,7 +57,7 @@ export function historyHtml(h) {
 export function drillHtml(event, nowcast) {
   const g = nowcastGap(event, nowcast), s = similarReleases(event);
   const gap = g ? `<div class="cd-sec"><div class="cd-h">Nowcast gap <span class="chip" title="${esc(g.evidence.say)}">${g.evidence.grade === 'null' ? 'context only: tested, no edge' : 'context'}</span></div><div class="cd-l">${esc(g.words)}</div></div>` : '';
-  const sim = s ? `<div class="cd-sec"><div class="cd-h">What this release has done before <span class="chip" title="Size is validated (event-impact-map); direction is not">size, not direction</span></div><div class="cd-l">${esc(s.words)}</div>
+  const sim = s ? `<div class="cd-sec"><div class="cd-h">What this release has done before <span class="chip" title="Past sizes, measured not tested: the Event Response Book (event-impact-map) is a description of past moves, unverified by the 2026-10-31 code audit (should read CONTEXT). It never says direction">size, not direction</span></div><div class="cd-l">${esc(s.words)}</div>
 <table class="cd-t"><thead><tr><th>Market</th><th>30-min move vs normal</th><th>Prints</th><th>Next day up</th></tr></thead><tbody>${s.rows.map(r => `<tr><td class="mono">${esc(r.inst)}</td><td class="n mono">${esc(r.spike)}×</td><td class="n mono">${esc(r.n)}</td><td class="n mono muted">${esc(r.upPct)}%</td></tr>`).join('')}</tbody></table></div>` : '';
   return gap + sim || '<div class="cd-l muted">Nothing held about this release beyond the calendar line: the Event Response Book has no entry for it (a release that never moved markets much has none).</div>';
 }

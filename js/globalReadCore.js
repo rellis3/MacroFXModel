@@ -81,7 +81,7 @@ export const REGISTRY = [
   { id: 'cb-tone', label: 'Central-bank tone', family: 'events', question: 'direction', timing: 'lagging', horizon: 'days',
     tier: 'null', ic: 0, evidence: 'cb-tone-direction (t 0.32)' },
   { id: 'cot', label: 'COT positioning', family: 'positioning', question: 'direction', timing: 'lagging', horizon: 'weeks',
-    tier: 'null', ic: 0, evidence: 'crowded-bond-short-fomc, squeeze-fuel (null)' },
+    tier: 'null', ic: 0, evidence: 'crowded-bond-short-fomc, squeeze-fuel (both reopened by code audit 2026-10-31, not settled: untested here)' },
   // story-only reads: no test has asked these to lead, so weight 0 in the tested arm; the story arm scores them forward
   { id: 'us-yields', label: 'US 10Y yield trend', family: 'rates', question: 'direction', timing: 'coincident', horizon: 'days', tier: 'null', ic: 0, evidenceIds: ['gr-us-yields-direction'], evidence: 'gr-us-yields-direction (null, IC +0.017 [-0.012, +0.045]); the coupling is same-bar only' },
   { id: 'dollar-tape', label: 'Dollar trend (20d)', family: 'price-state', question: 'direction', timing: 'lagging', horizon: 'days', tier: 'null', ic: 0, evidenceIds: ['gr-dollar-tape-direction'], evidence: 'gr-dollar-tape-direction (null, IC +0.006 [-0.019, +0.032])' },
@@ -381,7 +381,7 @@ export function scenarios({ envLabel, ax, persist = {}, eventsDue = [], vixInvNo
   out.push({ name: 'Alternative: stress transmits to equity vol', p: r2(persist.vixInvert5d),
     pWhy: 'unconditional base rate (VIX ≥ VIX3M first day, n=86 since 2008). Credit widening may raise it; that conditional is untested.',
     text: 'VIX curve inverts → tested next-5-session range: SPX +0.76, NQ +0.82, USDJPY +0.44, gold +0.43 ATR (vix-inversion). Direction is not part of the finding.' });
-  if (eventsDue.length) out.push({ name: 'Event: a scheduled print reprices the day', p: null, pWhy: 'size is tested (event-impact-map); direction is not',
+  if (eventsDue.length) out.push({ name: 'Event: a scheduled print reprices the day', p: null, pWhy: 'size is described from past releases (event-impact-map, unverified by the code audit, not a test); direction is not',
     text: eventsDue.map(e => `${e.label}. Tested next-session range: ${(e.effects ?? []).map(x => `${x.inst} +${x.effAtr} ATR`).join(', ') || 'size not measured for these pairs'} (surprise-size). The 22:00 ladder rebuild carries the event multiplier, so the next read's lines already include it.`).join(' ') });
   if (persist.macroMonthly != null) out.push({ name: 'Slow: macro quadrant', p: r2(persist.macroMonthly), pWhy: 'historical monthly persistence of the current quadrant', text: 'quadrant is a monthly, lagging description; it sets context only' });
   return out;

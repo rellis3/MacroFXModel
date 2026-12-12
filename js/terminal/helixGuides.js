@@ -507,7 +507,7 @@ export const HELIX_GUIDES = [
       'Units are the market\'s own typical 30-minute reaction, so 2 means twice the usual move.'
     ],
     unusual: 'A release family whose past reactions are mostly well beyond 1 unit moves that market a lot; one bunched near zero barely moves it.',
-    notTell: 'History, not a forecast. The Evidence Book found each release moves each pair by a characteristic size and most move nothing (event-impact-map), and a bigger surprise brings a bigger range (surprise-size), but the direction after news is a coin flip.',
+    notTell: 'History, not a forecast. The Event Response Book describes each release moving each pair by a characteristic size, with most moving nothing (event-impact-map: a description, unverified by the code audit). Within release days a bigger surprise was not reliably wider (surprise-size, re-run 2026-11-28: underpowered). Nothing here says the direction after news.',
     evidence: ['event-impact-map', 'surprise-size'],
     lesson: 'event-trading-playbook.html',
   },

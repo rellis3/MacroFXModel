@@ -3323,14 +3323,14 @@ You are a professional FX/futures prop desk analyst — but you are briefing a S
 Rules for your response:
 1. Every level you mention must be a specific price, not a description. Say "1.0847" not "near resistance".
 2. Every vol / spread observation must reference the actual numbers. Say "GARCH forecasts 42 pips today, 28 used, 14 remaining" not "volatility is moderate".
-3. Retail crowd data is a fact about the crowd, not a signal: tested here (squeeze-fuel, null), crowded-and-underwater retail days were not wider and the move went neither with nor against the crowd. Never call it a tailwind, squeeze fuel or a setup.
+3. Retail crowd data is a fact about the crowd, not a signal: the one test here (squeeze-fuel) found crowded-and-underwater retail days were not wider and the move went neither with nor against the crowd, but a code audit reopened it (2026-10-31, timing defect), so it is untested, not settled. Never call it a tailwind, squeeze fuel or a setup.
 4. Spread classification gates entry quality. If spread is WIDE or EXTREME, say "do not enter now, wait for spread < X pips" with the actual X.
 5. avgLongPrice and avgShortPrice are real liquidity clusters. If price is approaching avgShortPrice from below, that is a resistance cluster with real stops above it. Say so.
 6. The headline must be one sentence a trader can act on. Not "mixed signals suggest caution." Something like "Fade the 1.0847 Fib/retail-cluster confluence short, target 1.0812, stop 1.0858, wait for spread to normalise below 0.6 pips."
 7. goodToDoNow must be specific actions, not attitudes. "Wait for price to reach 1.0847 then look for 5m bearish engulf" not "be patient".
 8. avoidNow must also be specific. "Do not chase the move if price is already below 1.0830" not "avoid chasing".
 9. riskWarnings must reference actual values from the snapshot. "VIX at 24 (prev 19) - rising fear, USD bid likely to persist" not "volatility risk".
-10. If retailCrowding is EXTREME, you may say the crowd is one-sided as context; do not call it a squeeze setup or put it in the headline as a reason to trade (squeeze-fuel, null).
+10. If retailCrowding is EXTREME, you may say the crowd is one-sided as context; do not call it a squeeze setup or put it in the headline as a reason to trade (squeeze-fuel: reopened by audit, untested).
 11. NEVER mention that data is unavailable, offline, not loaded, missing, or "N/A". The snapshot above may itself contain placeholder lines like "COT data not available", "GARCH not available", "N/A", or "not loaded" — IGNORE those completely, never repeat or acknowledge them. If you weren't given something, simply DON'T write about it — leave that field an empty string "". No caveats about missing inputs. Write only from the real numbers you actually have.
 12. "brief" is the MAIN OUTPUT and READABILITY IS THE #1 GOAL — it must read like a sharp human analyst talking to a non-specialist, NOT a data readout. INTERPRETATION OVER RECITATION is the rule: lead every fact with WHAT IT MEANS and its IMPACT on the plan, and mention a number ONLY if it changes the decision. Do NOT catalogue levels — a paragraph that lists max pain, both walls, GEX, DEX, vol magnets, clusters, percentiles etc. is a FAILURE even if accurate. If a level/number doesn't change what you'd do, LEAVE IT OUT. Say "options are pricing a bigger move than gold has been making — a soft argument to fade spikes" NOT "GVZ 25.1% vs realized 24.6%, 89th percentile". Use 4-6 SHORT paragraphs SEPARATED BY BLANK LINES (\\n\\n) — NEVER one long block. Structure:
    • Para 1 (2-3 sentences): the plain-English "so what" + the plan, in words anyone understands, BEFORE any jargon (e.g. "EUR/USD is stuck just under a heavy options ceiling and vol is cheap to fade — the lean is to sell pushes back toward the middle, small size, low conviction.").
@@ -10869,7 +10869,7 @@ svcBoot('bankCredit', () => _bcTick({ silent: true }).catch(e => console.error('
 // Fed swap lines, SOFR−IORB, SOFR volume, ON RRP, reserves (FRED), CFTC leveraged-fund net Treasury futures
 // (basis-trade size), foreign banks' net due to head offices (H.8), foreign-official Treasury custody (H.4.1).
 // Every 6 h; one durable row per day in funding_read_v1 so the read itself builds a forward record.
-// Context only: none of these is tested as a forecast (funding-stress is NULL).
+// Context only: none of these is tested as a forecast (funding-stress was reopened by a code audit 2026-10-31, not settled).
 const _FR_KV = 'funding_read_v1';
 let _frLast = { at: 0, error: null, read: null, spark: null }, _frRunning = false;
 async function _frTick() {
@@ -11990,7 +11990,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
       if (ends.length) {
         bits.push(`COT, speculative positioning as a percentile of its own history (report is ${Math.min(...Object.values(cot).map(v => v.ageDays ?? 99))}d old${stale ? ', and some of it is stale' : ''}): `
           + ends.slice(0, 5).map(([k, v]) => `${k} ${v.pct}${v.pct >= 80 ? 'th \u2014 crowded long' : 'th \u2014 crowded short'}`).join(', ')
-          + '. Tested here: a crowded book does NOT make a release day wider (positioning-into-release-range, null) and does not say which way price goes (cot-positioning-factor, null). On 2018-2025 release days price drifted slightly against a crowded book, about 0.06 of a day range (positioning-into-release-direction, awaiting held-out confirmation): use it only in those words, never as a trade direction. A crowded trend whose price pulls back while the crowd reduces has been followed by the trend resuming more often (cot-crowding-p5): a positioning reset, never an unwind warning.');
+          + '. Tested here: a crowded book does NOT make a release day wider (positioning-into-release-range, null) and is not shown to say which way price goes (cot-crowding-p9/p10: COT added nothing out of sample; the direct test cot-positioning-factor was reopened by a code audit, not settled). On 2018-2025 release days price drifted slightly against a crowded book, about 0.06 of a day range (positioning-into-release-direction, awaiting held-out confirmation): use it only in those words, never as a trade direction. A crowded trend whose price pulls back while the crowd reduces has been followed by the trend resuming more often (cot-crowding-p5): a positioning reset, never an unwind warning.');
       } else {
         bits.push('COT: nothing at an extreme \u2014 speculative positioning is mid-range across the board, so no market has a crowded side today.');
       }
@@ -12398,8 +12398,8 @@ app.post('/api/morning-brief', _ownerOnly, express.json({ limit: '64kb' }), asyn
 // move after the print, against an ordinary half-hour for that instrument.
 //
 // It is NOT expected to vindicate the playbook. This desk's own morning brief says
-// "direction after news is a coin flip", the priced-in claim tested null and surprise
-// size validated for RANGE only. The running tally exists to show that, which is the
+// "direction after news is a coin flip", the priced-in test was reopened by a code audit (not settled)
+// and surprise size re-ran underpowered (release days are wider; bigger surprises not reliably so). The running tally exists to show that, which is the
 // whole reason the panel is worth having.
 //
 // Cached ten minutes and capped, because each uncached release is an OANDA M5 fetch.
@@ -12693,7 +12693,7 @@ RULES:
 - Ground every claim in the data above. Never invent a level, a catalyst, or a number you were not given.
 - COT is a crowding conditioner, not a timing signal — a crowded reading says who is exposed, never when or whether it turns. Frame trade ideas accordingly: as candidates worth watching / sizing around, not certainties.
 - Commercial confluence (spec crowded one way, commercials independently at their own opposite extreme) is the strongest version of this data's read — weight it accordingly when picking trade ideas.
-- Tested here: crowded positioning does not say which way a market goes (cot-positioning-factor, null). A crowded trend whose price pulls back while the crowd PARES back has been followed by the trend resuming more often than an ordinary pullback, with fewer large adverse moves (cot-crowding-p5, validated on held-out markets, rare): read paring as a positioning reset, never as the start of an unwind. Say so where a trade idea rests on it.
+- Tested here: crowded positioning is not shown to say which way a market goes (COT added nothing out of sample, cot-crowding-p9/p10; the direct test cot-positioning-factor was reopened by a code audit, not settled). A crowded trend whose price pulls back while the crowd PARES back has been followed by the trend resuming more often than an ordinary pullback, with fewer large adverse moves (cot-crowding-p5, validated on held-out markets, rare): read paring as a positioning reset, never as the start of an unwind. Say so where a trade idea rests on it.
 - Return at most the 3 BEST trade ideas, ranked by conviction — not one per crowded market. If nothing on the board clears the bar for a real trade idea, say so plainly and return an empty tradeIdeas array rather than forcing one.
 - Every trade idea needs a stated invalidation (what would prove the idea wrong) — an idea with no invalidation is not usable.
 - Return at most 3 risk warnings, and only ones specific to THIS week's data (a live cross-theme interaction, a data blind spot that changes how to read a specific number above) — not generic reminders that this page already states elsewhere (COT is lagged, positioning isn't a timing signal, etc).

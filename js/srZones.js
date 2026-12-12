@@ -141,7 +141,7 @@ export function gexPeakLegs(inst, spot) {
 /** Overbought / oversold read. Two parts, kept apart because their evidence differs:
  *  day  = how far price is from the London open in σ and which forecast line it has passed (past p75 typically leaves ~0.3σ of travel:
  *         nq-lines-as-exhaustion; reach is the validated part of the lines);
- *  cot  = speculators' net positioning vs its 3-year range (extremes alone tested null as a reversal call: squeeze-fuel, cot-positioning-factor;
+ *  cot  = speculators' net positioning vs its 3-year range (extremes alone are not a tested reversal call: squeeze-fuel and cot-positioning-factor were reopened by a code audit 2026-10-31, not settled;
  *         only COT state D, crowded with the trend while price pulls back and the crowd reduces, passed on history). */
 export function stretchContext({ spot, open, sigma, ladder, cot } = {}) {
   const parts = [];

@@ -16,8 +16,8 @@
  *   1. Invent or round a number. Every figure it may use is in the snapshot. A review
  *      whose numbers drift from the page is worse than no review, because it reads as
  *      authoritative and cannot be checked.
- *   2. Forecast tomorrow's direction. The priced-in claim was tested here and came back
- *      null; surprise size validated for RANGE only; the page's own lean record is 19 of
+ *   2. Forecast tomorrow's direction. The priced-in test was reopened by a code audit
+ *      (2026-10-31, not settled); surprise size re-ran underpowered (release days are wider, bigger surprises not reliably so); the page's own lean record is 19 of
  *      33. The forward section names what is scheduled and what is still standing.
  *   3. Assert WHY something moved as fact. Attribution on one session is a story. It may
  *      offer candidate explanations, clearly marked as candidates, with the test that
@@ -174,7 +174,7 @@ HOW TO WRITE IT:
 - Numbers inline and plain, exactly as given. Never round to a different value. Never invent one.
 - Gloss every term in four words the first time ("breakevens — what inflation is priced at").
 - Short sentences. Contractions fine. No filler, no hedging throat-clearing, no "as always".
-- NOTHING ABOUT TOMORROW'S DIRECTION. Name what is scheduled, which markets it lands on, what is still standing, and what would change your reading. The priced-in claim tested null here and surprise size validated for RANGE only — say a release widens the range, never which way it goes.
+- NOTHING ABOUT TOMORROW'S DIRECTION. Name what is scheduled, which markets it lands on, what is still standing, and what would change your reading. Whether prior repricing makes a decision day smaller is not settled here (priced-in was reopened by a code audit 2026-10-31: its lead-up window included the decision-day move). Release days run wider than ordinary days, but a bigger surprise was not reliably wider (surprise-size, re-run 2026-11-28: underpowered) — say a release widens the range, never which way it goes.
 - EVIDENCE FIRST. Where a TESTED ON THIS DESK line covers what you are writing, use it and say so in four words ("tested here: null"). Never assert something those lines mark null.
 - No entries, stops, sizes, products or calls to action. Never name a central-bank official; use the role.
 - If the day was quiet and the page was roughly right, say so and keep it short. A dull day honestly reported is worth more than a manufactured story.

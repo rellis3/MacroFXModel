@@ -209,7 +209,7 @@ function inputsFor(a, ctx) {
     out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
       validatedOn: 'XPTUSD', ...(heldOut ? {} : { inSampleHere: true }),
       note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19, held out (fitted on gold/silver)'
-        : `commodity-rules-heldout validated this on platinum only; ${a.label.toLowerCase()} was in the fit set (in-sample, cross-asset-swing-test: CONTEXT)` });
+        : `commodity-rules-heldout passed this on platinum only (reopened by a code audit 2026-12-12, not settled); ${a.label.toLowerCase()} was in the fit set (in-sample, cross-asset-swing-test: CONTEXT)` });
     ser('tips', 20, 'US 10y real yield, 20-day change', 'U', -1);
     ser('us2y', 5, 'US 2y yield, 5-day change', 'H', -1);
     if (a.asset === 'XAUUSD') ser('vix', 5, 'VIX, 5-day change (haven demand)', 'H', 1);

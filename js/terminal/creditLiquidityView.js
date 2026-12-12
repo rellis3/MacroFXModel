@@ -93,7 +93,7 @@ export function boardHtml(cl, extra = {}) {
   const ev = [
     chipFor('macro-confluence-baa-credit', 'Tightening Baa credit and the next day of risk-on pairs: tested, no edge.'),
     chipFor('net-liquidity-tailwind-spx', 'Rising net liquidity and the next four weeks of stocks: within noise on 15 years.'),
-    chipFor('funding-stress', 'A funding-stress reading and what follows: tested, null.'),
+    chipFor('funding-stress', 'A funding-stress reading and what follows: reopened by code audit 2026-10-31 (SRF test operations counted as draws), not settled.'),
   ].filter(Boolean).join('');
   const stamp = `<div class="bv-stamp"><span class="lbl">Evidence Book</span>${ev}<span class="muted">Context, not a signal: these describe how tight money is today. None of them has been shown to call the next move, so none is turned into a lean.</span></div>`;
   const links = ownerOnly(` ${ownerLink('credit-stress.html', 'Credit stress page')} · ${ownerLink('liquidity-pulse.html', 'Liquidity pulse page')} · ${ownerLink('global-liquidity.html', 'Global liquidity page')}.`);

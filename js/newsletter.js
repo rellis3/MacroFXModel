@@ -400,7 +400,7 @@ export function buildNewsletter(n) {
   const since = n.since;
 
   // ── Positioning: who is crowded, from the weekly CFTC report (Tuesday's book, published Friday evening). Context for who must act if they are wrong, never a direction signal:
-  //    the desk's registered test found crowded positioning does not predict which way a market goes (ledger cot-positioning-factor) or make a release day wider. ──
+  //    no settled test shows crowded positioning predicts which way a market goes (the direct test, cot-positioning-factor, was reopened by a code audit 2026-10-31; COT added nothing out of sample in cot-crowding-p9/p10), nor that it makes a release day wider. ──
   const POS_NAME = { NQ: 'Nasdaq futures', ES: 'S&P 500 futures', YM: 'Dow futures', RTY: 'Russell 2000 futures', GOLD: 'Gold', BTC: 'Bitcoin', WTI: 'Oil' };
   const POS_WORD = { 'crowded long': 'crowded long', 'crowded short': 'crowded short', 'smallest long in years': 'smallest long in years', 'smallest short in years': 'smallest short in years' };
   // Read by currency ("JPY: crowded long" = long the yen), so JPY/CAD/CHF use ccyState/ccyPct (atlasPosition.crowding).

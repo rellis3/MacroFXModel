@@ -93,7 +93,7 @@ export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
   const sp = stat(spread, { changeDays: 7 });
   add({ id: 'sofrIorb', group: 'Plumbing', label: 'SOFR − IORB', unit: 'bp', stat: sp,
         state: !sp ? null : sp.value >= 5 ? 'tight' : sp.value <= -5 ? 'flush' : 'normal',
-        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (funding-stress tested NULL as a stress signal)' : ''}` });
+        text: sp && `${sg(sp.value)}bp (${ord(sp.pctile)} pct since ${sp.since.slice(0, 4)})${sp.value >= 5 ? ': repo trading above the Fed floor, mostly calendar: month-end / mid-month (not a tested stress signal: funding-stress reopened by audit 2026-10-31, not settled)' : ''}` });
 
   const svPts = P('sofrVol'), sv = stat(svPts);
   const svAgo = sv && valueDaysAgo(svPts, FRESH_DAYS);
@@ -138,7 +138,7 @@ export function buildFundingRead(series = {}, { now = Date.now() } = {}) {
   const flags = items.filter(i => ['stress', 'watch', 'tight', 'low', 'record short', 'selling'].includes(i.state)
     || (['record', 'buffer gone'].includes(i.state) && i.fresh)).map(i => i.id);
   return { builtAt: new Date(now).toISOString(), items, flags,
-           evidence: 'untested as forecasts (funding-stress is NULL); descriptions against each series\' own history' };
+           evidence: 'untested as forecasts (funding-stress reopened by code audit 2026-10-31, not settled); descriptions against each series\' own history' };
 }
 
 /** One line for the brief / Global Read. Context wording only. */

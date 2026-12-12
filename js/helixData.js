@@ -2,7 +2,7 @@
 // Input is the R2 archive js/macroCapture.js and server.js's _archiveDaily write: archive/series/<family>/<id>.json ({ points: [[date, value, firstValue?]] }) and
 // archive/tables/ust_auctions/<type>_<term>.json ({ rows: [...] }). No fetch, no clock read unless passed: tested in js/helixData.test.mjs with fixtures.
 // DESCRIPTION ONLY. The 2y gap to the US is context (deskEvidence nonus-yield-gap-label: context; -direction and -range: null): it explains the day it moves on and does not
-// announce the next one. Funding readings are NULL as signals (deskEvidence funding-stress): SOFR above the floor is month-end dressing or mid-month tax and settlement.
+// announce the next one. Funding readings are not a tested signal (deskEvidence funding-stress, reopened by code audit 2026-10-31, not settled): SOFR above the floor is month-end dressing or mid-month tax and settlement.
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const r = (v, d = 2) => (Number.isFinite(v) ? +v.toFixed(d) : null);
@@ -201,6 +201,6 @@ export function buildFundingBoard(series, auctions = {}, { nowMs = Date.now(), t
     ok: items.filter(x => x.value != null).length >= 3, asOf: dates[dates.length - 1] ?? null, items, auctions: auc, calendar: calendarNote(day),
     degraded: [...items.filter(x => x.stale).map(x => x.id), ...auc.filter(a => !a.ok).map(a => a.key)],
     evidence: [{ id: 'funding-stress', verdict: 'null' }],
-    label: 'Description of plumbing, not a stress signal: SOFR above the floor tested NULL as a warning (funding-stress). At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
+    label: 'Description of plumbing, not a stress signal: away from month-end SOFR above the floor gave 15 episodes, too few to test, and the study (funding-stress) was reopened by a code audit 2026-10-31 (its SRF series counts $1-2M test operations as draws), so it is not settled. At month-end it is balance-sheet dressing, mid-month it is tax and settlement dates.',
   };
 }

@@ -3164,9 +3164,10 @@ function renderGate() {
  * when this prints, who is holding the position that has to move?
  *
  * It does NOT say which way. `cot-positioning-factor` pre-registered that question and
- * failed (rank-IC -0.03 at p=0.09 over 3,576 rows; the AUD leg was +0.004), and
+ * missed its bar (rank-IC -0.03 at p=0.09 over 3,576 rows; the AUD leg was +0.004), and
  * `crowded-bond-short-fomc` found crowded shorts into a scheduled event got PAID rather
- * than squeezed over 84 meetings. The caveat is printed in the panel, not buried here,
+ * than squeezed over 84 meetings; a code audit (2026-10-31) reopened both, so neither is
+ * settled. COT added nothing out of sample in cot-crowding-p9/p10 (audit stands). The caveat is printed in the panel, not buried here,
  * because this is exactly the panel a reader would otherwise turn into a lean.
  *
  * Costs nothing extra: loadGate already fetches both feeds.
@@ -5550,7 +5551,7 @@ function rateLegsLine() {
 }
 
 /* Funding & leverage (js/fundingRead.js): where each plumbing series sits in its own history.
-   Untested as forecasts (funding-stress is NULL), so states are descriptions; flagged rows lead. */
+   Untested as forecasts (funding-stress reopened by code audit, not settled), so states are descriptions; flagged rows lead. */
 function fundingBlock() {
   if (!fundingRead) return '';
   if (fundingRead.down) return `<div class="riskverdict muted" style="margin-top:3px">Funding &amp; leverage: unavailable · ${esc0(fundingRead.error ?? '')}</div>`;
@@ -9266,7 +9267,7 @@ function drStatusHtml(r) {
 // The old single row -- every chip, unranked -- for the drawer's "All reads".
 function allReadsHtml(r) {
   const d = r.d;
-  const row = `${directionChip(r)} ${tapeTagChip(r)} ${biasLine(r)} ${r.agr?.chip ?? ''}${costChip(r)}${r.isProx ? `<span class="chip warn">⚑ ${r.near.tag} ${r.near.pips.toFixed(0)}${d.ac === 'fx' ? 'p' : 'pt'} away</span>` : ''}${r.ct?.level === 'EXTREME' && !divergenceFor(r) ? `<span class="chip neu" title="Speculators are at an extreme of their own history. The desk's tests found crowding on its own does not say which way price goes (cot-positioning-factor, cot-crowding-programme).">COT ${r.ct.dir} extreme${r.ct.derived ? ' (derived)' : ''}</span>` : ''}${r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip ${r.oi.regime === 'PIN' ? 'range' : 'bear'}">◎ ${r.oi.regime}</span>` : ''}${moveDecompChip(r)}${divergenceChip(r)}${ivRvChip(r)}${tapeSpeedChip(r)}${outlookChip(r)}${mveChip(r)}${commodityChip(r)}${goldKindChip(r)}${sessionResearchChip(r)}`;
+  const row = `${directionChip(r)} ${tapeTagChip(r)} ${biasLine(r)} ${r.agr?.chip ?? ''}${costChip(r)}${r.isProx ? `<span class="chip warn">⚑ ${r.near.tag} ${r.near.pips.toFixed(0)}${d.ac === 'fx' ? 'p' : 'pt'} away</span>` : ''}${r.ct?.level === 'EXTREME' && !divergenceFor(r) ? `<span class="chip neu" title="Speculators are at an extreme of their own history. No settled test here shows crowding on its own says which way price goes: COT added nothing out of sample (cot-crowding-p9/p10); the direct test (cot-positioning-factor) was reopened by a code audit 2026-10-31.">COT ${r.ct.dir} extreme${r.ct.derived ? ' (derived)' : ''}</span>` : ''}${r.oi && !r.oi.stale && r.oi.regime ? `<span class="chip ${r.oi.regime === 'PIN' ? 'range' : 'bear'}">◎ ${r.oi.regime}</span>` : ''}${moveDecompChip(r)}${divergenceChip(r)}${ivRvChip(r)}${tapeSpeedChip(r)}${outlookChip(r)}${mveChip(r)}${commodityChip(r)}${goldKindChip(r)}${sessionResearchChip(r)}`;
   return `<div style="display:flex;flex-wrap:wrap;gap:4px">${row}</div>`;   // turn zones have their own full section under Levels
 }
 function pairStripsHtml(r) { return hmmCardStrip(r.name); }   // the ladder and motif strips live in the drawer (ladder → Levels, motif → Research); the card carries the thin hourly market-state strip
@@ -9299,7 +9300,7 @@ function beforeYouTradeHtml(r) {
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
     if (ct?.pctile != null) parts.push(`large specs net <b>${ct.dir}</b>, ${ord(ct.pctile)} percentile of their history${ct.level ? ` (${ct.level.toLowerCase()})` : ''}`); else if (ct?.dir) parts.push(`large specs ${ct.dir}`);
     if (bk?.longPct != null) parts.push(`retail ${Math.round(bk.longPct)}% long${bk.pain ? `, ${Math.round(bk.longPct >= 50 ? bk.pain.longsUnderwaterPct ?? 0 : bk.pain.shortsUnderwaterPct ?? 0)}% of the crowd underwater` : ''}`);
-    const t = parts.length ? `${parts.join(' · ')}. Crowding is shown, not traded: squeeze-fuel tested null here (retail is ~60% long every major every day).` : 'positioning not loaded for this instrument.';
+    const t = parts.length ? `${parts.join(' · ')}. Crowding is shown, not traded: untested as a signal here (squeeze-fuel was reopened by a code audit 2026-10-31, the outcome window straddled the snapshot in summer; not settled; retail is ~60% long every major every day).` : 'positioning not loaded for this instrument.';
     rows.push(line(2, 'Crowding', t, 'lean', parts.length ? { t: ct?.level === 'EXTREME' ? 'extreme, tested null as a squeeze' : 'descriptive', cls: ct?.level === 'EXTREME' ? 'warn' : 'neu' } : null)); }
   // 3 stretch: range used, the band, the tape
   { const t = _tape[d.sym]; const parts = [];
@@ -10114,8 +10115,8 @@ function renderEodBrief(r, inp, amTxt) {
       <div class="eb-ck">${esc0(c.k)}</div><div class="eb-cb">${c.body}</div></div>`).join('')}</div>`;
 
   // Tomorrow is an INVENTORY, not a view: what is scheduled, which tiles it lands on,
-  // and which calls are still standing. No direction anywhere — the priced-in claim was
-  // tested on this desk and came back null.
+  // and which calls are still standing. No direction anywhere — no direction test has passed
+  // here (the priced-in test was reopened by a code audit 2026-10-31 and is not settled).
   const T = b.tomorrow;
   let fwd = '';
   if (T.day || T.standing.up || T.standing.down) {
@@ -10225,7 +10226,7 @@ function renderEodReviewBlock() {
     ${rv.tomorrow ? `<div class="eb-rv" style="margin-top:9px">${sec('Into tomorrow', esc0(rv.tomorrow))}</div>` : ''}
     ${terms}
     ${W && !W.final ? `<div class="eb-note" style="color:var(--amber)">${esc0(W.note)} Press re-write after ${Math.floor(W.minsToUsClose / 60)}h ${W.minsToUsClose % 60}m for the day's final read.</div>` : ''}
-    <div class="eb-note">Written by a model from the measured facts above — it may phrase something badly, but every number in it came from this page. It is asked never to say which way anything goes tomorrow: the priced-in claim tested null here and surprise size validated for range only.</div>
+    <div class="eb-note">Written by a model from the measured facts above — it may phrase something badly, but every number in it came from this page. It is asked never to say which way anything goes tomorrow: no direction test has passed here (the priced-in test was reopened by a code audit 2026-10-31 and is not settled). Release days run wider than ordinary days; a bigger surprise was not reliably wider (surprise-size: underpowered).</div>
   </div>`;
 }
 
@@ -11202,7 +11203,7 @@ function renderDrawerFlow(r) {
         + ` · ${st.ev ? `evidence: ${esc0(st.ev)} (${esc0(st.verdict)})` : 'descriptive'} · context, never a direction</div></div>`
       : '';
     const extreme = !st && ct.level === 'EXTREME'
-      ? `<div class="ccy-explain" style="margin-top:6px"><b>Crowded.</b> Speculators are at an extreme of their own history. The desk's tests found that crowding on its own does not say which way price goes, or that a sharp move against the crowd is more likely (cot-positioning-factor, cot-crowding-programme).</div>`
+      ? `<div class="ccy-explain" style="margin-top:6px"><b>Crowded.</b> Speculators are at an extreme of their own history. No settled test here shows that crowding on its own says which way price goes, or that a sharp move against the crowd is more likely: COT added nothing out of sample (cot-crowding-p9, cot-crowding-p10), and the direct direction test (cot-positioning-factor) was reopened by a code audit 2026-10-31 and is not settled.</div>`
       : ct.trimmed ? `<div class="ccy-explain" style="margin-top:6px"><b>Smallest position in years.</b> The percentile is extreme but the net sits on the other side: positions have been cut right back, the opposite of crowded.</div>` : '';
     $('drCotDetail').innerHTML = derived + (rows.length ? `<div class="ccy-legs" style="margin-top:6px">${rows.join('')}</div>` : '') + stateBlock + extreme;
   } else {
@@ -12247,7 +12248,7 @@ function biasFactors(r, arima) {
   if (g?.label === 'TREND' && g.trend_dir) F.push({ k:'HTF trend', dir: _trendDir(g.trend_dir) === 'up' ? 1 : -1, d:`HMM trending ${_trendDir(g.trend_dir) ?? g.trend_dir} (${g.trend_prob}%)` });
   else if (g?.label === 'RANGE') F.push({ k:'HTF regime', dir:0, d:`ranging (${g.range_prob}%) — no trend to back a directional trade` });
   const bd = r.s?.bias_detail; if (bd) F.push({ k:'Today’s tape', dir: _biasDir(bd) === 'up' ? 1 : _biasDir(bd) === 'down' ? -1 : 0, d: bd.toLowerCase() });
-  if (r.ct?.level === 'EXTREME') { const cdir = /long/i.test(r.ct.dir) ? 1 : -1; F.push({ k:'Positioning', dir: -cdir, d:`specs extreme ${r.ct.dir} — crowded (context; squeeze-fuel tested null)` }); }
+  if (r.ct?.level === 'EXTREME') { const cdir = /long/i.test(r.ct.dir) ? 1 : -1; F.push({ k:'Positioning', dir: -cdir, d:`specs extreme ${r.ct.dir} — crowded (context; untested as a signal: squeeze-fuel reopened by audit 2026-10-31, not settled)` }); }
   else if (r.ct?.dir) F.push({ k:'Positioning', dir:0, d:`specs ${r.ct.dir} — not crowded` });
   const rl = RISK_LEAN[r.name], gr = globalRisk();
   if (rl != null && rl !== 0 && gr !== 0) F.push({ k:'Risk mood', dir: rl * gr, d:`${gr > 0 ? 'risk-on' : 'risk-off'} backdrop ${rl * gr > 0 ? 'supports' : 'weighs on'} this ${rl > 0 ? 'risk-sensitive' : 'haven'} pair` });
@@ -14436,7 +14437,7 @@ setInterval(() => { jget('/api/vol-forecast').then(f => { if (f?.instruments) { 
 <!-- Positioning into the releases (js/positioningIntoEvent.js): the COT book joined to
      the calendar. Pure; both feeds are already fetched by loadGate, so this costs no
      extra request. It states who is exposed and REFUSES to state a direction, because
-     the registered test of that failed (cot-positioning-factor). -->
+     no settled test shows one (cot-positioning-factor was reopened by a code audit 2026-10-31; COT added nothing out of sample in cot-crowding-p9/p10). -->
 <script type="module">
   import * as PosEvent from './js/positioningIntoEvent.js';
   window.posEventBrick = PosEvent;
