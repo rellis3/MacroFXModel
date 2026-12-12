@@ -158,3 +158,12 @@ test('policy path card from the core central-bank pricing store', async () => {
   const down = boardHtml(rb, fpWithCore({ ok: true, zq: { asOf: '2026-12-01', meetings: [{ meeting: '2027-01-27', rBefore: 3.6, rAfter: 3.4, moveBp: -20 }] } }, null), null);
   assert.doesNotMatch(down, /2027-01-27/); assert.match(down, /not loaded/);   // core down: no meeting rows, no fall back to the old pull
 });
+
+test('/api/rates change20d: 28 calendar days before the last print, bp for yields, own units for amounts', () => {
+  const d = (k, v) => ({ date: iso(Date.parse('2026-11-01T00:00:00Z') + k * 864e5), value: v });
+  const us2y = [d(0, 4.73), d(1, 4.56), d(10, 4.9), d(29, 4.78)];   // last print 11-30; 28 days before = 11-02 -> 4.56
+  const dw = [d(0, 5000), d(29, 4591)], rrp = [d(1, 10), d(29, 15)];
+  const c = C.ratesChange20d({ us2y, dw, rrp, srf: [], tp: [d(29, 0.9)] });
+  assert.equal(c.us2y, 22, 'bp, from the last print, not from today');
+  assert.equal(c.dw, -409, '$m, not x100'); assert.equal(c.rrp, 5, '$bn'); assert.equal(c.srf, null); assert.equal(c.tp, null);
+});

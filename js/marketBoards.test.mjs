@@ -43,4 +43,10 @@ t('term premium and the World stress strip', () => {
   assert.equal(bad.overall, 'stress'); assert.match(bad.tiles[1].detail, /HY 520bp \(\+90 in 20d\)/);
   assert.equal(worldStress({}).overall, null);
 });
+t('yield board: "20d" is 28 calendar days before the last print (the rates board\'s definition), not 20 prints', () => {
+  const pts = [['2026-11-09', 4.56], ['2026-11-10', 4.73], ['2026-11-11', 4.75], ...Array.from({ length: 21 }, (_, i) => [new Date(Date.parse('2026-11-12') + i * 864e5).toISOString().slice(0, 10), 4.8]), ['2026-12-09', 4.78]];
+  const y2 = pts.map(([date, value]) => ({ date, value }));
+  const b = yieldBoard({ USD: { y2, y10: y2 } });
+  assert.equal(b.rows.find(r => r.ccy === 'USD').chg2y20d, 3);   // 12-09 4.78 vs 11-11 4.75 (28 days before); 20 prints back (11-13, 4.80) would say -2
+});
 console.log(`marketBoards: ${n} tests passed`);

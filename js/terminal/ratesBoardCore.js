@@ -32,6 +32,19 @@ export function onOrBefore(a, date) {
 
 /** Change in basis points over n calendar days (the same rule the rest of the terminal uses: the last print against
  *  the last print on or before n days earlier). null when the series cannot answer. */
+/** /api/rates change20d: per series, the change over the 28 calendar days before its last print. Yields and rates in bp (changeBp, rounded); the
+ *  amount series (srf and rrp in $bn, dw in $m) in their own units, never x100. */
+export const RATES_AMOUNT_KEYS = ['srf', 'dw', 'rrp'];
+export function ratesChange20d(S) {
+  const out = {};
+  for (const [k, a] of Object.entries(S ?? {})) {
+    if (!a?.length) { out[k] = null; continue; }
+    if (!RATES_AMOUNT_KEYS.includes(k)) { const v = changeBp(a, 28); out[k] = v == null ? null : Math.round(v); continue; }
+    const l = a[a.length - 1], ref = onOrBefore(a, iso(ts(l.date) - 28 * DAY));
+    out[k] = ref && ref.date !== l.date ? +(l.value - ref.value).toFixed(1) : null;
+  }
+  return out;
+}
 export function changeBp(a, n) {
   const l = last(a); if (!l) return null;
   const ref = onOrBefore(a, iso(ts(l.date) - n * DAY));

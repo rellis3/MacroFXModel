@@ -61,7 +61,7 @@ export const SLICES = {
   'release-calls': d => slimDefault(pick(d, ['calls', 'summary']), { maxArray: 10 }),
   'fiscal/events': d => slimDefault(pick(d, ['events']), { maxArray: 5, keep: 'first' }),
   // ── rates and central banks ──
-  'rates': d => slimDefault(pick(d, ['now', 'change20d', 'pct5y', 'pct10y', 'plumbing', 'at'])),
+  'rates': d => slimDefault(pick(d, ['now', 'change20d', 'fieldNotes', 'pct5y', 'pct10y', 'plumbing', 'at'])),   // fieldNotes: policy is the UPPER bound; change20d units
   'fed-path': d => slimDefault(pick(d, ['asOf', 'ageDays', 'currentRange', 'note', 'windows', 'zq', 'source'])),
   ...Object.fromEntries(['fomc', 'ecb', 'boe', 'boj', 'boc', 'rba', 'rbnz', 'snb'].map(b => [`${b}/latest`, CB])),
   // the speakers since each bank's last statement: drift per bank and the scored speeches (no full texts)

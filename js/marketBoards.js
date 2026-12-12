@@ -5,6 +5,7 @@
  *
  * Pure. Tested in js/marketBoards.test.mjs.
  */
+import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -48,7 +49,8 @@ export function yieldBoard(series, fx = {}) {
     const f = fx[c.ccy] ?? [];
     return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: [y2?.date, y10?.date].filter(Boolean).sort()[0] ?? null,
       slope: y2 && y10 ? r1((y10.value - y2.value) * 100) : null,
-      chg2y20d: y2 && ago(s.y2, 20) != null ? r1((y2.value - ago(s.y2, 20)) * 100) : null, chg10y20d: y10 && ago(s.y10, 20) != null ? r1((y10.value - ago(s.y10, 20)) * 100) : null,
+      // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
+      chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
