@@ -4,12 +4,13 @@
  *   buildWeekMap(raw, { now })  raw: { [panelId]: [{date, value}] } for every
  *   PANEL entry with a `fred` or `oanda` source.
  */
-import { PANEL, TARGETS, HORIZONS, MIN_YEARS_FOR_STATE, fridays, weekly, changes, zSeries, zWord, histogram, analogues, forward, median } from './weekMap.js';
+import { PANEL, TARGETS, HORIZONS, MIN_YEARS_FOR_STATE, fridays, weeklyObs, freshChanges, changes, zSeries, zWord, histogram, analogues, forward, median } from './weekMap.js';
 
 export function buildWeekMap(raw, { now = Date.now(), sparkWeeks = 26 } = {}) {
   const fris = fridays(Date.parse('1990-01-05'), now);
   const vals = {};
-  for (const p of PANEL) if (raw[p.id]) vals[p.id] = weekly(raw[p.id], fris).map(v => v == null ? null : v * (p.scale ?? 1));
+  const obsDates = {};
+  for (const p of PANEL) if (raw[p.id]) { const w = weeklyObs(raw[p.id], fris, { lagDays: p.lagDays ?? 0 }); vals[p.id] = w.values.map(v => v == null ? null : v * (p.scale ?? 1)); if (p.weekly) obsDates[p.id] = w.dates; }
   for (const p of PANEL) {
     // splice: one series until a date, another after (IOER -> IORB on 2021-07-29)
     if (p.splice) { const [a, b, at] = p.splice; if (vals[a] || vals[b]) vals[p.id] = fris.map((f, i) => f < at ? (vals[a]?.[i] ?? null) : (vals[b]?.[i] ?? vals[a]?.[i] ?? null)); }
@@ -22,9 +23,9 @@ export function buildWeekMap(raw, { now = Date.now(), sparkWeeks = 26 } = {}) {
   const series = {};
   for (const p of PANEL) {
     if (!vals[p.id]) continue;
-    const ch = changes(vals[p.id], p.kind); const z = zSeries(ch);
+    const ch0 = changes(vals[p.id], p.kind), ch = obsDates[p.id] ? freshChanges(ch0, obsDates[p.id]) : ch0; const z = zSeries(ch);
     const firstIdx = vals[p.id].findIndex(v => v != null); const years = firstIdx >= 0 ? (fris.length - firstIdx) / 52 : 0;
-    series[p.id] = { id: p.id, label: p.label, kind: p.kind, hidden: !!p.hidden, short: !!p.short, years: +years.toFixed(1), stateEligible: years >= MIN_YEARS_FOR_STATE && !p.short && !p.hidden, values: vals[p.id], changes: ch, z, latest: { date: fris[fris.length - 1], value: vals[p.id].at(-1), change: ch.at(-1), z: z.at(-1), word: zWord(z.at(-1)) }, spark: vals[p.id].slice(-sparkWeeks), hist: histogram(ch) };
+    series[p.id] = { id: p.id, label: p.label, kind: p.kind, hidden: !!p.hidden, short: !!p.short, years: +years.toFixed(1), stateEligible: years >= MIN_YEARS_FOR_STATE && !p.short && !p.hidden, values: vals[p.id], changes: ch, z, latest: { date: fris[fris.length - 1], ...(obsDates[p.id] ? { obsDate: obsDates[p.id].at(-1) } : {}), value: vals[p.id].at(-1), change: ch.at(-1), z: z.at(-1), word: ch.at(-1) == null && vals[p.id].at(-1) != null ? 'no new print' : zWord(z.at(-1)) }, spark: vals[p.id].slice(-sparkWeeks), hist: histogram(ch) };
   }
   // the state and the analogues for the latest week
   const stateIds = PANEL.filter(p => series[p.id]?.stateEligible).map(p => p.id);
