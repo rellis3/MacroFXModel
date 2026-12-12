@@ -1,0 +1,87 @@
+{
+ "dev": false,
+ "seed": 20261212,
+ "alpha": 0.05,
+ "insts": [
+  "AUDCAD",
+  "AUDCHF",
+  "AUDJPY",
+  "AUDNZD",
+  "AUDUSD",
+  "CADCHF",
+  "CADJPY",
+  "CHFJPY",
+  "DE30",
+  "EURAUD",
+  "EURCAD",
+  "EURCHF",
+  "EURGBP",
+  "EURJPY",
+  "EURNZD",
+  "EURUSD",
+  "GBPAUD",
+  "GBPCAD",
+  "GBPCHF",
+  "GBPJPY",
+  "GBPNZD",
+  "GBPUSD",
+  "GOLD",
+  "NQ",
+  "NZDCAD",
+  "NZDJPY",
+  "NZDUSD",
+  "SPX500",
+  "UK100",
+  "US2000",
+  "US30",
+  "USDCAD",
+  "USDCHF",
+  "USDJPY"
+ ],
+ "sessions": 2538,
+ "results": {
+  "clean": {
+   "0.0": {
+    "delta": 0.0,
+    "n": 500,
+    "reject_rate": 0.038,
+    "reject_se": 0.00855055553750749,
+    "mean_effect": 0.0006874039817434426,
+    "sd_effect": 0.007118141484464347
+   },
+   "0.05": {
+    "delta": 0.05,
+    "n": 200,
+    "reject_rate": 1.0,
+    "reject_se": 0.0,
+    "mean_effect": 0.04974234778106521,
+    "sd_effect": 0.007525699933330134
+   },
+   "0.1": {
+    "delta": 0.1,
+    "n": 200,
+    "reject_rate": 1.0,
+    "reject_se": 0.0,
+    "mean_effect": 0.09978696899438808,
+    "sd_effect": 0.006532413560952463
+   }
+  },
+  "leaky": {
+   "0.0": {
+    "delta": 0.0,
+    "n": 500,
+    "reject_rate": 1.0,
+    "reject_se": 0.0,
+    "mean_effect": 0.769295654349548,
+    "sd_effect": 0.004802536107633835
+   }
+  }
+ },
+ "gate": {
+  "clean_fp": 0.038,
+  "leaky_fp": 1.0,
+  "recovered": true,
+  "power_at_claimed": 1.0,
+  "passed": true
+ }
+}

@@ -120,6 +120,15 @@ Decided from the design, before any registered outcome. In the same session the 
 **dev data only** (about two years of free Yahoo hourly bars, 7 instruments, `*_dev` outputs, not the registered M1
 data or window) to check the plumbing; those numbers are not results and are not reported as such.
 
+### A2 — 2026-12-12 — PRE-Q4: the noise floor (MDE check reserved above)
+Run on the laptop on the registered M1 libraries: 34 markets, scored 2023-01-02 to 2026-08-21, before any Q3/Q4 run
+(`walkforward.py --mde --all`, `analysis/output/multiverse-engine/walkforward_mde.json`).
+- **Remaining range:** clock4 against clock8 skill +0.03%, 95% CI [+0.01%, +0.05%]. The CI half-width is about 0.02%.
+- **22:00 close:** skill +0.00%, CI [-0.00%, +0.00%].
+
+The MDE proxy, about 0.02%, is far below Q4's +1.0% bar, so **Q4 is adequately powered** and is scored as registered.
+The Q4 bar is unchanged. Recorded before `walkforward.py --all` was run.
+
 ### A3 — 2026-12-12 — PRE-RESULTS (A2 stays reserved for the MDE check above)
 Q5's live library. Until the laptop uploads M1 libraries, the server builds its own for 12 markets (EURUSD, GBPUSD, USDJPY,
 AUDUSD, USDCAD, USDCHF, NZDUSD, EURJPY, GOLD, NQ, SPX500, DE30) from OANDA **15-minute** mid bars since 2021-01-01, with
