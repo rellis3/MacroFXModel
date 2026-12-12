@@ -102,4 +102,13 @@ STRUCTURAL rows go on the stats page as target/sizing references with "geometry"
 ### A1 — 2026-12-12 — PRE-RESULTS
 Null changed. A permutation *within* each clock hour keeps every hourly close identical to the real day, so it can only test minute-level ordering and would call every cross-hour pattern (trend days, "high then low") geometry by construction. New null: each bar's log return and high/low offsets (from the previous close) are divided by the instrument's average bar size for its 30-minute clock slot (RMS over all sessions, same frame), the standardised bars are permuted across the whole frame-day, then rescaled by the destination slot's average size. This keeps the day's own shocks and the intraday vol clock and destroys order. Two shuffles per day, seed 20261212. No outcome had been computed.
 
+### A2 — 2026-12-12 — POST-HOC (results seen)
+Bug audit found the A1 null does not keep the vol clock at the opens: with 30-minute slots the spike in the first
+minutes after 08:00 London / 09:30 NY is averaged away, so the null's 5-minute opening range is 18-61% narrower than
+the real one (EURUSD 1.18x, GOLD 1.24x, NQ 1.52x, DE30 1.61x; IB 1.07-1.13x on gold/indices). That inflates every
+opening-range and IB gap. Fix: the same null with **1-minute slots** (`MS_SLOT=1`, outputs in
+`analysis/output/market-stats/slot1/`). Because results were seen, the fix may only demote: the page shows the 1-minute
+null's numbers, and a row is labelled structure only if it is INFORMATIVE under **both** nulls. Controls kept:
+the random-walk-in control (0 INFORMATIVE rows on EURUSD/NQ/GOLD) is re-run on the 1-minute null.
+
 ## RESULTS
