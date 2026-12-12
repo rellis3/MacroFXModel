@@ -10,6 +10,7 @@
 // tested as a direction signal (G1 net-liquidity tide) and came back null; the page says so next to the table.
 //
 // Tested in js/feedCore.test.mjs.
+import { netLiquidityBn } from './netLiquidity.js';
 
 const fin = Number.isFinite;
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -42,7 +43,9 @@ export function liquidity({ walcl, tga, rrp, reserves, sofr, iorb }, { keepWeeks
   const W = { walcl: weekly(walcl), tga: weekly(tga), rrp: weekly(rrp), reserves: weekly(reserves) };
   // net liquidity on the weeks where all three legs exist
   const net = new Map();
-  for (const [w, b] of W.walcl) { const t = W.tga.get(w), p = W.rrp.get(w); if (fin(t) && fin(p)) net.set(w, b - t - p); }
+  // through the one definition, js/netLiquidity.js netLiquidityBn (2026-12-12; was a hand copy). The legs arrive here in $bn (js/feedRoutes.js
+  // scales WALCL and WDTGAL by 1e-3), so they go back to FRED's $M for the call; the answer is the same $bn to the last displayed digit.
+  for (const [w, b] of W.walcl) { const t = W.tga.get(w), p = W.rrp.get(w); if (fin(t) && fin(p)) net.set(w, netLiquidityBn(b * 1000, t * 1000, p)); }
   // the funding-stress spread: SOFR less the rate on reserves, in bp. Weekly mean of the daily spread.
   const spread = new Map();
   if (sofr && iorb) {

@@ -5,6 +5,7 @@
  *
  * Pure. Tested in js/marketBoards.test.mjs.
  */
+import { netLiquidityBn } from './netLiquidity.js';
 import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
@@ -122,7 +123,8 @@ export function creditBoard(series) {
  * weekly) minus reverse repo (RRPONTSYD, $bn daily); reserves (WRESBAL, $m weekly) beside it. Reported in $bn.
  */
 export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESBAL = [] } = {}) {
-  const net = WALCL.map(p => { const tga = asOf(WTREGEN, p.date), rrp = asOf(RRPONTSYD, p.date); return tga != null && rrp != null ? { date: p.date, value: (p.value - tga) / 1000 - rrp } : null; }).filter(Boolean);
+  // net liquidity through the one definition (js/netLiquidity.js netLiquidityBn: WALCL $M, WTREGEN $M, RRP $bn), 2026-12-12; was a hand copy
+  const net = WALCL.map(p => { const tga = asOf(WTREGEN, p.date), rrp = asOf(RRPONTSYD, p.date); return tga != null && rrp != null ? { date: p.date, value: netLiquidityBn(p.value, tga, rrp) } : null; }).filter(Boolean);
   const chg = (s, n) => (s.length > n ? r1(s.at(-1).value - s.at(-1 - n).value) : null);
   const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? r1(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chg(v, 20), chg13w: weeks ? chg(v, 13) : chg(v, 65), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
   const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA, H.4.1 week average)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
