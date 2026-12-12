@@ -18,6 +18,7 @@ actually does" sections record where the code falls short. Both are useful.
 - **Classify independence by mechanism before looking at data**: "real diversification is structural, not statistical." [diversification-vs-hedging, dalio-holy-grail]
 - **Quant and discretionary play the same game**: a time-variant policy π*. Quants keep discretion upstream (research); discretion can be "low touch", switching a systematic engine on and off; "high vol" is relative to the market's own past. [quant-vs-discretionary]
 - **"Over conditioning or under conditioning, that really is the game."** [fama-macbeth-regressions]
+- **Building an assistant: smoke-test each API alone, let tools compute (the model only routes), keep a compressed memory and a since-last snapshot, and keep spoken answers short with no questions back.** [jarvis-portfolio-manager-livestream]
 - **Frontier models: start from the nearest tractable relative**, add one change at a time, name what each loses. [how-to-learn]
 - **Rank tools by use in your role.** [model-tier-list, math-tier-list]
 - **Engineering: think end to end first; never hard-code strikes/expiries** (rebuild from spot each run). [live-vol-surface-ibkr]
@@ -109,3 +110,5 @@ actually does" sections record where the code falls short. Both are useful.
 - "If everything is surprising, nothing is surprising."
 - "Everybody's operating in this beautiful ex post world."
 - "There is no free lunch."
+- "I would never make a market order. Ever. I would place a limit at mid."
+- "So it doesn't behave like a goldfish."
