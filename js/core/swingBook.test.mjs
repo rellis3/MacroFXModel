@@ -61,8 +61,8 @@ assert.deepEqual(A.EURGBP.eventRisk, []);
 assert.equal(A.XAUUSD.eventRisk.length, 1);
 // dxy20 was held out on platinum only: gold's input and its reason say so (the vote is the frozen one)
 { const gi = A.XAUUSD.inputs.find(i => i.key === 'dxy20'), pi = A.XPTUSD.inputs.find(i => i.key === 'dxy20');
-  assert.match(gi.note, /platinum only; gold was in the fit set/); assert.match(pi.note, /held out/);
-  assert.match(A.XAUUSD.why, /fired/, A.XAUUSD.why); assert.match(A.XAUUSD.why, /validated on platinum only; in-sample for this market/); }
+  assert.match(gi.note, /platinum only \(reopened by a code audit 2026-12-12, not settled\); gold was in the fit set/); assert.match(pi.note, /held out/);
+  assert.match(A.XAUUSD.why, /fired/, A.XAUUSD.why); assert.match(A.XAUUSD.why, /passed on platinum only \(commodity-rules-heldout, reopened by a code audit 2026-12-12, not settled\); in-sample for this market/); assert.doesNotMatch(A.XAUUSD.why, /validated/); }
 assert.ok(A.XAUUSD.inputs.some(i => i.key === 'cot' && i.evidence === 'X' && i.push === 0));
 assert.ok(A.NAS100.inputs.some(i => i.key === 'vxn5') && A.NAS100.inputs.some(i => i.key === 'vixTerm' && i.z != null));
 assert.ok(A.USDJPY.inputs.some(i => i.key === 'str5' && i.z != null) && A.USDJPY.inputs.some(i => i.key === 'riskOff'));

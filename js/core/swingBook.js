@@ -275,7 +275,7 @@ export function decideAsset(a, ctx) {
   if (!fin(sig)) why = 'no recent price bars: no call';
   else if (fired.length && vPush !== 0 && Math.sign(S) === Math.sign(vPush) && Math.abs(S) >= RULES.callV) {
     call = S > 0 ? 'LONG' : 'SHORT'; confidence = oppSmall < RULES.agree ? 'HIGH' : 'MEDIUM'; hold = Math.max(...vFor.map(i => i.hold));
-    why = `${vFor.map(i => i.label).join(' + ')} fired (${vFor.every(i => i.inSampleHere) ? 'validated on platinum only; in-sample for this market' : 'validated'})${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
+    why = `${vFor.map(i => i.label).join(' + ')} fired (${vFor.every(i => i.validatedOn === 'XPTUSD') ? `passed on platinum only (commodity-rules-heldout, reopened by a code audit 2026-12-12, not settled)${vFor.every(i => i.inSampleHere) ? '; in-sample for this market' : ''}` : 'validated'})${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
   } else if (fired.length && vPush !== 0) {
     why = 'a validated input fired but the other inputs outvote it: no trade (conflict)';
   } else if (Math.abs(S) >= RULES.callLow) {
