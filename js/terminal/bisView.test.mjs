@@ -36,7 +36,7 @@ test('model: one axis from the earliest to the latest quarter, five rows, missin
 });
 
 test('the evidence chips come from the Evidence Book and the words say context, never direction', () => {
-  const ev = C.evidenceWords(J, [{ id: 'bank-credit-dollar-dxy', verdict: 'underpowered' }, { id: 'bank-credit-dollar-nasdaq', verdict: 'context' }]); assert.deepEqual(ev.map(e => e.verdict), ['UNDERPOWERED', 'CONTEXT']); assert.match(ev[1].what, /2000-02 and 2008-09/);
+  const ev = C.evidenceWords(J, [{ id: 'bank-credit-dollar-dxy', verdict: 'underpowered' }, { id: 'bank-credit-dollar-nasdaq', verdict: 'context' }]); assert.deepEqual(ev.map(e => e.verdict), ['UNDERPOWERED (unverified)', 'CONTEXT'], 'the code audit could not verify the dollar link: the chip says so'); assert.match(ev[1].what, /2000-02 and 2008-09/);
   assert.deepEqual(C.evidenceWords(J, []), []);
 });
 

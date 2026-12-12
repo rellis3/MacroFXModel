@@ -126,18 +126,52 @@ export function yieldMeta(builtAsOf = {}) {
 export function buildYieldLeg(name, { official, m15 = [], m5 = [], now = Date.now() / 1000 }) {
   const s = YIELD_LEGS[name]; if (!s) throw new Error('unknown yield leg ' + name);
   const daily = dailyBars(official, s.fix);
-  if (!s.cfd || !m15.length) {
+  // a CFD leg whose bars stopped (OANDA's bond CFDs printed nothing after 2026-12-04 21:45 UTC) is built from the official series alone and says so
+  const stale = s.cfd ? cfdStale(official, m15, s.cfd) : null;
+  if (!s.cfd || !m15.length || stale) {
     // a daily value holds until the next print: one marker bar (same value) up to the next business day's fix + 1 h (publication
     // slack), capped at now, so the page carries it across the day and the weekend instead of stopping at the fix (it never
     // carries a leg past its last bar); a missed print shows as a gap after that
     const last = daily[daily.length - 1], lastDate = official.filter(o => Number.isFinite(o.value)).map(o => o.date).sort().pop();
     const end = last ? Math.min(Math.floor(now / 900) * 900, s.fix(nextBusinessDay(lastDate)) + 3600 - 900) : null;
     const withHold = last && end > last.t ? [...daily, { ...last, t: end }] : daily;
-    return { m5: withHold, m15: withHold, h1: withHold, duration: null, mode: 'daily' };
+    return { m5: withHold, m15: withHold, h1: withHold, duration: null, mode: 'daily', ...(stale ? { cfdStale: stale } : {}) };
   }
   const anc = anchors(official, m15, 900, s.fix), dur = estimateDuration(anc, s.D);
   const y15 = impliedYieldBars(m15, anc, dur.D), y5 = m5.length ? impliedYieldBars(m5, anc, dur.D) : [];
   // history before the CFD window: the official daily closes
   const firstIntraday = y15.length ? y15[0].t : Infinity, before = daily.filter(b => b.t < firstIntraday);
   return { m5: y5, m15: y15, h1: [...before, ...aggregate(y15, 3600)], duration: dur, mode: 'intraday', anchors: anc.length };
+}
+
+/** Weekdays strictly after day a up to and including day b (ms), i.e. trading days elapsed, weekends not counted. */
+const weekdaysBetween = (a, b) => { let n = 0; for (let d = Math.floor(a / 864e5) + 1; d <= Math.floor(b / 864e5); d++) { const w = new Date(d * 864e5).getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; };
+/**
+ * Bond-CFD legs whose bars stopped while the FX bars ran on. The OANDA bond CFDs printed nothing after Fri 2026-12-04 while EUR_USD ran to
+ * 12-11, and /api/yield-coupling still served a week-old coupling as current (no asOf, catalogue 'pass'). availability: [{ instrument, last }]
+ * (last ISO or ms). A leg more than one trading day behind the FX bar is stale. Returns { asOf (the oldest leg's last bar, ISO), stale: [{ instrument, last, tradingDaysBehind }] }.
+ */
+export function legStaleness(availability = [], fxInstrument) {
+  const ms = v => (typeof v === 'number' ? v : Date.parse(v));
+  const fx = availability.find(a => a.instrument === fxInstrument), fxLast = fx?.last ? ms(fx.last) : NaN;
+  const lasts = availability.filter(a => a.last && Number.isFinite(ms(a.last))).map(a => ms(a.last));
+  const stale = Number.isFinite(fxLast) ? availability.filter(a => a.instrument !== fxInstrument && a.last && Number.isFinite(ms(a.last)) && weekdaysBetween(ms(a.last), fxLast) > 1)
+    .map(a => ({ instrument: a.instrument, last: new Date(ms(a.last)).toISOString(), tradingDaysBehind: weekdaysBetween(ms(a.last), fxLast) })) : [];
+  return { asOf: lasts.length ? new Date(Math.min(...lasts)).toISOString() : null, stale };
+}
+
+/** Trading days (weekdays) a CFD's last bar may trail the official series' last date before the leg falls back to the official dailies. */
+export const CFD_STALE_TRADING_DAYS = 3;
+/**
+ * Is a yield leg's bond CFD dead? official: [{date, value}]; bars: CFD bars [{t (epoch s), ...}] ascending; instrument: the CFD name.
+ * Stale when there are no bars, or the last bar's UTC date is more than CFD_STALE_TRADING_DAYS weekdays before the official series' last date.
+ * Returns null (fresh) or { instrument, lastBar (ISO or null) }.
+ */
+export function cfdStale(official, bars, instrument) {
+  const lastT = bars?.length ? bars[bars.length - 1].t : null;
+  const lastBar = Number.isFinite(lastT) ? new Date(lastT * 1000).toISOString() : null;
+  if (!lastBar) return { instrument, lastBar: null };
+  const lastDate = (official ?? []).filter(o => Number.isFinite(o.value)).map(o => o.date).sort().pop();
+  if (!lastDate) return null;      // nothing to compare against: keep the CFD
+  return weekdaysBetween(Date.parse(lastBar.slice(0, 10)), Date.parse(lastDate)) > CFD_STALE_TRADING_DAYS ? { instrument, lastBar } : null;
 }

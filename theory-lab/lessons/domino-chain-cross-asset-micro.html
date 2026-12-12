@@ -250,7 +250,7 @@
       <div class="sl-stamp null"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>"Rates turn first, then equities" (rates-pivot-lead).</strong> 2,010 de-clustered events: Nasdaq −0.005% vs control [−0.021, +0.012]. Hit rate 54.1% against a 54.1% base rate. Rates and equities move in the <em>same</em> bar.</span></div>
       <!-- DESK:END -->
       <!-- DESK:START -->
-      <div class="sl-stamp null"><span class="sl-stamp-tag">Desk test: nothing found</span><span><strong>"Fear buys gold" (fear-gold).</strong> 58 VIX spikes: excess +0.07% [−0.42, +0.30] at five sessions, −1.19% [−2.30, −0.48] at twenty.</span></div>
+      <div class="sl-stamp underpowered" data-evidence="fear-gold" data-evidence-date="2026-11-28"><span class="sl-stamp-tag">Desk test: too small to tell</span><span><strong>"Fear buys gold" (fear-gold, re-run 2026-11-28).</strong> 63 VIX spikes: excess +0.19% [−0.46, +0.87] at five sessions, −0.08% [−1.48, +1.26] at twenty. No fear bid shown, none ruled out.</span></div>
       <!-- DESK:END -->
       <!-- DESK:START -->
       <div class="sl-stamp context" data-evidence="stock-bond-flip" data-evidence-date="2026-09-17"><span class="sl-stamp-tag">Desk data: base rate</span><span><strong>Stocks and bonds falling together (stock-bond-flip).</strong> 71 episodes since 2008, median 5 sessions, p75 17. Too few clean flips to test what follows.</span></div>
@@ -287,7 +287,7 @@
         <button class="sl-quiz-opt">Fall — yields rose</button>
         <button class="sl-quiz-opt" data-correct="true">Nothing from rates — the real yield didn't move; the whole rise was inflation expectations</button>
         <button class="sl-quiz-opt">Rise because of fear</button>
-        <div class="sl-quiz-explain">Nominal = real + breakeven, so the real yield is unchanged. Gold's carrying cost didn't rise.<!-- DESK:START --> (And "fear buys gold" tested null here.)<!-- DESK:END --></div>
+        <div class="sl-quiz-explain">Nominal = real + breakeven, so the real yield is unchanged. Gold's carrying cost didn't rise.<!-- DESK:START --> (And "fear buys gold" showed no fear bid here, though the test is too small to rule one out.)<!-- DESK:END --></div>
       </div>
       <div class="sl-quiz-q" data-q="3">
         <div class="sl-quiz-num">Question 3</div>
@@ -390,10 +390,10 @@
       ],
       steps: [
         { from: 'shock', to: 'y2', dir: 'up', tag: 'mech', head: 'Rates traders price fewer cuts.', text: 'The 2-year is mostly a forecast of the policy rate over two years, so it reprices first and most.' },
-        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'Higher US rates pull money into dollars.', text: 'Holds in the same bar. As a forecast: "Forward coupling null; the relationship is real only in the same bar" (yields-to-fx-direction).' },
-        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY pops.', text: 'front-end-shock: after 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). Not a volatile FX week.' },
+        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'Higher US rates pull money into dollars.', text: 'Holds in the same bar. As a forecast: "Forward coupling null; the relationship is real only in the same bar" (yields-to-fx-direction, reopened by a code audit, not settled).' },
+        { from: 'usd', to: 'jpy', dir: 'up', tag: 'nul', head: 'USD/JPY pops.', text: 'front-end-shock (reopened by a code audit, not settled): as run, after 2Y UP shocks, EUR/USD and GBP/USD ran CALMER the next week (−0.34 and −0.28 ATR). Not a volatile FX week.' },
         { from: 'y2', to: 'real', dir: 'up', bend: 0, tag: 'mech', head: 'The rise spreads into real yields.', text: 'Nominal = real + breakeven. Whatever the breakeven does not absorb lands in the real yield.' },
-        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'which-gold (context): rates drove gold in only 19% of rolling windows; neither rates nor the dollar in 45%. fear-gold tested null.' },
+        { from: 'real', to: 'gold', dir: 'down', tag: 'ctx', head: 'Holding gold costs more.', text: 'which-gold (context): rates drove gold in only 19% of rolling windows; neither rates nor the dollar in 45%. fear-gold is underpowered after a re-run: no fear bid shown.' },
         { from: 'real', to: 'eq', dir: 'down', tag: 'nul', head: 'Future profits discounted harder.', text: 'rates-pivot-lead tested null: rates and equities move in the SAME bar, not in sequence.' },
         { from: 'eq', to: 'credit', dir: 'wider', tag: 'ctx', head: 'Lenders demand more for the same risk.', text: 'The equity–credit ordering holds as a description here, not as a validated forward signal.' },
         { from: 'eq', to: 'vol', dir: 'up', tag: 'ctx', head: 'Stocks and bonds fall together.', text: 'stock-bond-flip (context): 71 episodes since 2008, median 5 sessions. Too few clean flips to test what follows.' }
@@ -410,10 +410,10 @@
         { id: 'eq', label: 'Equity multiples', x: 430, y: 220 }
       ],
       steps: [
-        { from: 'shock', to: 'be', dir: 'up', tag: 'nul', head: 'Inflation expectations rise.', text: 'oil-to-breakevens tested null on the LAG: they move in the same window or not at all. Never write "not yet".' },
+        { from: 'shock', to: 'be', dir: 'up', tag: 'nul', head: 'Inflation expectations rise.', text: 'oil-to-breakevens found no lag, but a code audit reopened it (2026-10-31): it never tested the quiet-breakeven case, so not settled.' },
         { from: 'be', to: 'y2', dir: 'up', tag: 'unt', head: 'Easing bets collapse.', text: 'Priced Fed easing is not on this desk, so this link is untested here.' },
         { from: 'y2', to: 'curve', dir: 'mixed', tag: 'mech', head: 'Read which end moved more.', text: '2-year up more than 10-year: a short-run inflation shock. If the 2-year stops rising while oil keeps rising, the market is looking through it.' },
-        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'The dollar firms.', text: 'Same-bar mechanism; as a forecast, tested null (yields-to-fx-direction).' },
+        { from: 'y2', to: 'usd', dir: 'up', tag: 'nul', head: 'The dollar firms.', text: 'Same-bar mechanism; as a forecast, not shown (yields-to-fx-direction: reopened by a code audit, not settled).' },
         { from: 'be', to: 'gold', dir: 'mixed', tag: 'ctx', head: 'Gold gets two opposite pushes.', text: 'Breakevens up helps gold; real yields and the dollar up hurt it. Which wins varies (which-gold, context).' },
         { from: 'y2', to: 'eq', dir: 'down', tag: 'nul', head: 'Multiples compress.', text: 'Price falls even if earnings estimates rise. The equity move arrives in the same bar as rates (rates-pivot-lead).' }
       ]

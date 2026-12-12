@@ -8,7 +8,7 @@
 //     method, body  for a source asked by POST (BLS, StatCan): a body alone means POST. Shared in flight only with the same
 //                method and body, never cached. Left out, the request is the plain GET it always was
 //     label      the reader's own error text: `${label} ${status}`, or a function (status, url, body) => message.
-//                Default `${host} HTTP ${status}`. The error carries .status.
+//                Default `${host} HTTP ${status}`. The error carries .status (and .retryAfter, the Retry-After header, when sent).
 //     maxAgeMs   serve a copy fetched within this many ms with the same cacheTag (default 0: always a fresh pull)
 //     fetchImpl  a test's fake fetch; injected calls are never shared or cached
 //   Identical requests in flight share one download.
@@ -25,7 +25,8 @@ export async function pull(url, { as = 'text', timeoutMs = 30_000, headers, meth
     if (!r.ok) {
       const body = typeof label === 'function' ? await r.text().catch(() => '') : '';
       const msg = typeof label === 'function' ? label(r.status, url, body) : `${label ?? `${host} HTTP`} ${r.status}`;
-      throw Object.assign(new Error(msg), { status: r.status });
+      const retryAfter = r.headers?.get?.('retry-after') ?? null;   // a refusing host's own wait (seconds or a date), for a reader that backs off
+      throw Object.assign(new Error(msg), { status: r.status, ...(retryAfter != null ? { retryAfter } : {}) });
     }
     return as === 'json' ? r.json() : as === 'buffer' ? Buffer.from(await r.arrayBuffer()) : as === 'page' ? { text: await r.text(), url: r.url } : r.text();
   };

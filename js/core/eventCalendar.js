@@ -52,7 +52,7 @@ export function coreStore(res, now = Date.now()) {
   return envelope(DATASET, { quality: Q.summarise({ week: qi }, { now }), ok: ev.length > 0 || !!res?.ok, version: VERSION, builtAt: new Date(now).toISOString(),
     asOf: ms.length ? new Date(Math.min(...ms)).toISOString() : null, stale,
     staleWhy: stale ? (!ev.length ? (res?.ok ? 'a quiet week: no rows' : `no rows (${res?.error ?? 'pull failed'})`) : 'the newest row is over 8 days old') : null,
-    sources: [{ id: 'fetchWeekEvents', label: `js/econCalendar.js fetchWeekEvents (${res?.source ?? 'none'}; ForexFactory this week, Finnhub fallback; 30-minute cache shared by every reader)`, ok: !!res?.ok, error: res?.error ?? null }],
+    sources: [{ id: 'fetchWeekEvents', label: `js/econCalendar.js fetchWeekEvents (${res?.source ?? 'none'}; ForexFactory this week; Nasdaq rated with ForexFactory impacts, then Finnhub, as fallbacks; 30-minute cache shared by every reader)`, ok: !!res?.ok, error: res?.error ?? null }],
     data: { source: res?.source ?? null, n: ev.length, released, byImpact, nextHigh, events: ev },
     notes: ['Rows copied unchanged from fetchWeekEvents (the shape every reader receives). The second ForexFactory pull (server.js _refreshCalFeed) is the compare.'] });
 }

@@ -18,7 +18,7 @@
  * priced tape, thirty instruments from their session open to now.
  *
  * AND IT SAYS NOTHING ABOUT TOMORROW'S DIRECTION. This desk has tested that repeatedly:
- * the priced-in claim came back null, surprise size validated for RANGE only, and the
+ * the priced-in test was reopened by a code audit (not settled), surprise size re-ran underpowered, and the
  * page's own lean record has never cleared a coin flip. So the forward section names
  * what is scheduled,
  * which tiles it transmits through, and which calls are still standing — never which
@@ -486,7 +486,7 @@ export function endOfDayBrief({ morning = null, eod = null, moved = [], ahead = 
     dollar: usd, risk, standouts: out, boardTrade: bt, freshness: fresh,
     printed: printed ?? null,
     tomorrow: fwd,
-    caveat: 'Written from the numbers on the page, not from a model call — every figure here is a comparison between what this page published this morning and what the tape has done since. Nothing in it says which way anything goes tomorrow: this desk tested the priced-in claim and it came back null, and surprise size validated for range only.',
+    caveat: 'Written from the numbers on the page, not from a model call — every figure here is a comparison between what this page published this morning and what the tape has done since. Nothing in it says which way anything goes tomorrow: no direction test has passed here (the priced-in test was reopened by a code audit 2026-10-31 and is not settled). Release days run wider than ordinary days; a bigger surprise was not reliably wider (surprise-size: underpowered).',
   };
 }
 

@@ -38,7 +38,8 @@ const GENERIC = {
   stale: ['The data is older than this feed allows.', 'Check the job that refreshes it.'],
   oversize: ['The payload is too big to hand to an analyst.', 'Give the feed a slicer or a larger byte cap.'],
 };
-const causeOf = g => { const hit = KNOWN.find(([re]) => re.test(g.id)); return hit ? { cause: typeof hit[1] === 'function' ? hit[1](g) : hit[1], fix: hit[2] } : { cause: GENERIC[g.status]?.[0] ?? 'Unknown.', fix: GENERIC[g.status]?.[1] ?? '' }; };
+const causeOf = g => { const hit = KNOWN.find(([re]) => re.test(g.id)); return hit ? { cause: typeof hit[1] === 'function' ? hit[1](g) : hit[1], fix: hit[2] }
+  : { cause: (g.status === 'stale' && g.why ? `Stale: ${g.why}.` : null) ?? GENERIC[g.status]?.[0] ?? 'Unknown.', fix: GENERIC[g.status]?.[1] ?? '' }; };
 const base = id => id.replace(/:.*$/, '');
 
 /** The morning assessment from a pack's health. */
@@ -58,7 +59,10 @@ export function assess(health) {
   if (blind.length) reasons.push(`${blind.map(a => a.skill).join(', ')} can see under 40% of its data`);
   const decision = reasons.length ? 'hold' : criticalOut.length || usableShare < 0.85 ? 'run-with-gaps' : 'run';
   if (decision === 'run-with-gaps') reasons.push(criticalOut.length ? `missing: ${criticalOut.map(g => g.id).join(', ')}` : `only ${Math.round(usableShare * 100)}% of feeds usable`);
-  return { decision, reasons, usableShare: +usableShare.toFixed(2), byAnalyst: byAnalyst.sort((a, b) => a.share - b.share), gaps: gaps.sort((a, b) => (b.scoring - a.scoring) || (b.critical - a.critical) || a.id.localeCompare(b.id)) };
+  // Critical feeds whose data age the pack could not judge (no data date, or only a build stamp): listed, not counted
+  // against the run, so the officer's 'run' is not read as 'every critical feed is known fresh'.
+  const unknownAgeCritical = (health?.unknownAge ?? []).filter(id => CRITICAL_FEEDS.includes(base(id)) || SCORING_FEEDS.includes(base(id)));
+  return { decision, reasons, usableShare: +usableShare.toFixed(2), unknownAgeCritical, byAnalyst: byAnalyst.sort((a, b) => a.share - b.share), gaps: gaps.sort((a, b) => (b.scoring - a.scoring) || (b.critical - a.critical) || a.id.localeCompare(b.id)) };
 }
 
 /**

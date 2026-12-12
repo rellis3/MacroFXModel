@@ -16,7 +16,10 @@
     • DIRECTION is a coin flip, and five registered tests (three banked before
       this work, plus §6 and §7) failed to predict it from the outcome, the
       statement's tone, the surprise magnitude, the lead-up in the 2y, or a
-      composite pre-event state matched by nearest-neighbour.
+      composite pre-event state matched by nearest-neighbour. Audit 2026-10-31:
+      the tone test (cb-tone-direction) stands; the lead-up and pre-event-state
+      tests (priced-in-direction) and the outcome-asymmetry test (news-asymmetry)
+      were reopened by a code audit, so those nulls are not settled.
 
   So the page shows a DISTRIBUTION, never an arrow. "What may be" is a range and
   a pair of odds, and the odds are ~50/50 — which is itself the useful thing to
@@ -287,7 +290,7 @@ function boot(){
     deliberately reports <b>no direction</b>, which does not. Five registered tests have now failed to predict the
     direction of the move that follows a release — from the outcome itself, from the statement's tone, from the
     surprise magnitude, from the lead-up in the 2-year yield, and from a six-dimensional pre-event state matched
-    by nearest neighbour. The next-day up-rate across all 558 family×instrument rows has a median of
+    by nearest neighbour (a code audit on 2026-10-31 reopened the lead-up, pre-event-state and outcome-asymmetry tests, so those three are not settled; the tone test stands). The next-day up-rate across all 558 family×instrument rows has a median of
     <b>50.5%</b>. Where a distribution below straddles zero, that is the finding, not a gap in the analysis.
     Sample sizes are printed on everything; where a cell would have fewer than 12 events it is omitted rather than
     shown small. Full method, the frozen designs and every verdict: <code>MD files/EVENT_RESPONSE_BOOK.md</code>.`;

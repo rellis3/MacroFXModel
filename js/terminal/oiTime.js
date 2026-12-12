@@ -13,6 +13,7 @@ import * as PR from '../pathReplayCore.js';
 import { INSTRUMENTS } from '../replayCore.js';
 import { recentSessions, londonDay, niceDate } from '../replayVizCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
+import { auditStatus } from '../evidenceAudit.js';
 import { GHOST_MARKETS, hmOf } from '../ghostWalkCore.js';
 import { dayFrames, terrainScale, terrainCaption, LEVEL_KINDS, walkLevel, tally, tallySentence, walkCaption, gaugeFrames, gaugeCaption, coverage, HORIZON, fin } from '../oiTimeCore.js';
 
@@ -26,10 +27,12 @@ export const VIEWS = [
 ];
 export const viewByWord = w => { const k = String(w ?? '').toLowerCase(); return VIEWS.find(v => v.id === k || v.words.includes(k)) ?? null; };
 
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
 /** What the Evidence Book already says about these levels, as small chips. */
 export function evidenceChips(book = DESK_EVIDENCE) {
   const want = [['wall-placebo', 'walls against a mirrored placebo'], ['oi-max-pain', 'max pain'], ['wall-dte-style-h1', 'near and far expiry walls']];
-  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? `<span class="chip" title="Evidence Book: ${e.id} (${e.verdict})">${what}: ${String(e.verdict).toUpperCase()}</span>` : ''; }).filter(Boolean);
+  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? `<span class="chip" title="Evidence Book: ${e.id} (${e.verdict})">${what}: ${String(e.verdict).toUpperCase()}${auditTag(id)}</span>` : ''; }).filter(Boolean);
 }
 
 const held = new Map();

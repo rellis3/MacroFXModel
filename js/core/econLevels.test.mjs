@@ -31,4 +31,6 @@ await assert.rejects(EL.readEngine(kv, 'nope'));
 const down = { get: async () => { throw new Error('down'); } };
 await assert.rejects(EL.readEngine(down, 'cpi')); assert.equal(await EL.readEngine(down, 'cpi', { kvSafe: true }), null);
 assert.equal((await EL.readAll(down)).errors.cpi, 'down');
+assert.deepEqual(EL.byCcyDataAsOf({ byCcy: { USD: { latestDate: '2026-11-01' }, EUR: { latestDate: '2026-10-01' }, NZD: { latestDate: null } }, generatedAt: '2026-12-11T23:32:00Z' }), { asOf: '2026-10-01', newestDataDate: '2026-11-01' });
+assert.deepEqual(EL.byCcyDataAsOf(null), { asOf: null, newestDataDate: null });
 console.log('core econ-levels: ok');

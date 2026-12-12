@@ -11,6 +11,7 @@ import { ghostStage } from './ghostWalkDraw.js';
 import { INSTRUMENTS, londonDate } from '../replayCore.js';
 import { recentSessions, londonDay, niceDate } from '../replayVizCore.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
+import { auditStatus } from '../evidenceAudit.js';
 import { GHOST_MARKETS, GHOST_FILTERS, MIN_GHOSTS, selectGhosts, makeFrames, bandAt, levelLines, touchTimes, touchSummary, touchSentence, coverageOf, captionFor, hmOf, ghostCsv, STEP_MS, fin } from '../ghostWalkCore.js';
 import { chartToPng, saveBlob } from './exportView.js';
 
@@ -18,10 +19,12 @@ const J = async u => { const r = await fetch(u, { credentials: 'same-origin' });
 const label = k => INSTRUMENTS[k]?.label ?? k;
 const pxF = (v, dp) => (fin(v) ? Number(v).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp }) : '–');
 
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
 /** What the Evidence Book already says about these levels, as small chips (read from the book itself, so a changed verdict changes the chip). */
 export function evidenceChips(book = DESK_EVIDENCE) {
   const want = [['wall-placebo', 'walls against a mirrored placebo'], ['oi-max-pain', 'max pain'], ['gex-range-es', 'gamma and the size of the day (S&P)']];
-  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? `<span class="chip" title="Evidence Book: ${e.id} (${e.verdict})">${what}: ${String(e.verdict).toUpperCase()}</span>` : ''; }).filter(Boolean);
+  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? `<span class="chip" title="Evidence Book: ${e.id} (${e.verdict})">${what}: ${String(e.verdict).toUpperCase()}${auditTag(id)}</span>` : ''; }).filter(Boolean);
 }
 
 /** The market a terrain card heading names ("Nasdaq (NQ)", "Gold", "EURUSD"...) -> a desk key, or null. */

@@ -48,6 +48,8 @@ test('the layer: rows, impulse, today estimate from DTS, evidence statuses, no u
   assert.equal(L.net.impulse, 'flat');            // 13w: −65 (WALCL) + 0 (RRP floored at 0) → −65
   assert.equal(L.net.today.tga, 870);
   assert.equal(L.net.today.tgaAsOf, '2026-10-30');
+  // today = netLiquidityBn(last WALCL $M, DTS TGA $bn x 1000, last RRP $bn): (7,000,000 - 119 x 5,000)/1000 - 870 - 0
+  assert.equal(L.net.today.value, 6405 - 870);
   assert.ok(['net', 'walcl', 'tga', 'tgaDaily', 'rrp', 'reserves', 'swaps', 'bankCredit'].every(id => L.rows.some(r => r.id === id)));
   assert.ok(L.rows.find(r => r.id === 'bankCredit').yoyPct > 0);
   assert.equal(L.evidence.find(e => e.id === 'net-liquidity-tailwind-spx').status, 'stands');

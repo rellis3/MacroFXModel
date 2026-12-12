@@ -122,3 +122,19 @@ t('summarise: by family and regime, moved-as-expected share, priced-in share and
 });
 
 console.log(`releaseReaction: ${n} tests passed`);
+
+// Validation 2026-12-11: the US 2y read null for the FOMC and CPI with no reason (OANDA's bond CFDs stopped after 2026-12-04).
+{
+  const { noMoveReason, explainNulls } = await import('./releaseReaction.js');
+  const ms = Date.parse('2026-12-10T13:30:00Z'), s = ms / 1000;
+  const bars = [{ t: s - 120, c: 100 }, { t: s - 60, c: 100 }, { t: s + 29 * 60, c: 100.2 }];
+  const assertEq = (a, b, m) => { if (a !== b) { console.error('FAIL', m, a, b); process.exitCode = 1; } else console.log('  ok', m); };
+  assertEq(noMoveReason(bars, ms, 30), null, 'measurable: no reason');
+  assertEq(/since 2026-12-04 21:59 UTC \(the feed stopped\)/.test(noMoveReason([], ms, 30, Date.parse('2026-12-04T21:59:00Z'))), true, 'no bars, last bar days before: the feed stopped, with its date');
+  assertEq(/market shut or feed down/.test(noMoveReason([], ms, 30, null)), true, 'no bars and no last bar: says it cannot tell');
+  assertEq(noMoveReason([{ t: s - 60, c: 100 }], ms, 30), 'not measured: no price bar near +30 min', 'base bar but no end bar');
+  const rec = { done30: 'x', markets: [{ id: 'zt', m30: null }, { id: 'eurusd', m30: -0.2 }] };
+  const ex = explainNulls(rec);
+  assertEq(/not measured/.test(ex.markets[0].why30), true, 'stored null gets a reason on read'); assertEq(ex.markets[1].why30, undefined, 'a measured market gets none');
+  assertEq(explainNulls({ markets: [{ id: 'zt', m30: null }] }).markets[0].why30, undefined, 'not yet measured: no reason');
+}

@@ -65,6 +65,14 @@ export function mergeDaily(byArea, daily) {
   return { byArea: out, lastDay };
 }
 
+/** The cycle word from the 3- and 12-month changes (pp). */
+export const cycleOf = (d3, d12) => (d3 == null ? 'unknown' : d3 >= 0.2 ? 'hiking' : d3 <= -0.2 ? 'cutting' : d12 != null && Math.abs(d12) >= 0.5 ? (d12 > 0 ? 'on hold after hikes' : 'on hold after cuts') : 'on hold');
+const summarise = banks => {
+  const list = Object.values(banks).filter(b => !b.stale), count = c => list.filter(b => b.cycle === c).length;
+  return { banks: list.length, hiking: count('hiking'), cutting: count('cutting'), onHold: list.length - count('hiking') - count('cutting'),
+    hikers: list.filter(b => b.cycle === 'hiking').map(b => b.area), cutters: list.filter(b => b.cycle === 'cutting').map(b => b.area) };
+};
+
 /** Per bank: the latest rate, its month (and its day when the daily series has it), the change over 3 and 12 months (pp), and the cycle. */
 export function worldRates(byArea, { staleMonths = 4, lastDay = {} } = {}) {
   const latestAll = Object.values(byArea).map(s => s.at(-1)?.period).filter(Boolean).sort().at(-1);
@@ -73,15 +81,37 @@ export function worldRates(byArea, { staleMonths = 4, lastDay = {} } = {}) {
     const meta = AREAS[area]; if (!meta || !s.length) continue;
     const last = s.at(-1), ch3 = at(s, back(last.period, 3)), ch12 = at(s, back(last.period, 12));
     const d3 = ch3 == null ? null : last.rate - ch3, d12 = ch12 == null ? null : last.rate - ch12;
-    const cycle = d3 == null ? 'unknown' : d3 >= 0.2 ? 'hiking' : d3 <= -0.2 ? 'cutting' : d12 != null && Math.abs(d12) >= 0.5 ? (d12 > 0 ? 'on hold after hikes' : 'on hold after cuts') : 'on hold';
+    const cycle = cycleOf(d3, d12);
     banks[area] = { area, iso: meta[0], name: meta[1], ccy: meta[2], rate: last.rate, asOf: last.period, asOfDay: lastDay[area]?.startsWith(last.period) ? lastDay[area] : null, change3m: r2(d3), change12m: r2(d12), cycle,
       stale: latestAll && back(latestAll, staleMonths) > last.period, spark: s.slice(-13).map(x => x.rate) };
   }
-  const list = Object.values(banks).filter(b => !b.stale);
-  const count = c => list.filter(b => b.cycle === c).length;
   const asOfDay = Object.values(banks).map(b => b.asOfDay).filter(Boolean).sort().at(-1) ?? null;
-  return { asOf: latestAll, asOfDay, banks, summary: { banks: list.length, hiking: count('hiking'), cutting: count('cutting'), onHold: list.length - count('hiking') - count('cutting'),
-    hikers: list.filter(b => b.cycle === 'hiking').map(b => b.area), cutters: list.filter(b => b.cycle === 'cutting').map(b => b.area) }, source: asOfDay ? 'BIS central bank policy rates (WS_CBPOL), daily to the last published day, monthly history' : 'BIS central bank policy rates (WS_CBPOL), monthly' };
+  return { asOf: latestAll, asOfDay, banks, summary: summarise(banks), source: asOfDay ? 'BIS central bank policy rates (WS_CBPOL), daily to the last published day, monthly history' : 'BIS central bank policy rates (WS_CBPOL), monthly' };
+}
+
+/**
+ * The BIS series lags a decision by days to weeks (on 2026-12-11 it still had the Fed at 3.875, "on hold", two days after the 9 Dec hike to
+ * 4.00-4.25, and the BoC a hike behind). For the desk's own eight banks, a rate from /api/policy-rates (each bank's own series, decisions laid
+ * over) dated AFTER the BIS day and different from it replaces the BIS rate: rate, asOfDay, change3m/12m (moved by the same step) and the cycle,
+ * marked `official` with the BIS value kept as `bisRate`. rates: { CCY: { rate, asOf } }. Pure; returns a new object.
+ */
+export const DESK_AREAS = { US: 'USD', XM: 'EUR', GB: 'GBP', JP: 'JPY', CA: 'CAD', AU: 'AUD', CH: 'CHF', NZ: 'NZD' };
+export function overlayOfficial(wr, rates = {}) {
+  if (!wr?.banks) return wr;
+  const banks = { ...wr.banks }; let n = 0;
+  for (const [area, ccy] of Object.entries(DESK_AREAS)) {
+    const b = banks[area], o = rates?.[ccy], r = Number(o?.rate);
+    if (!b || !Number.isFinite(r) || !o?.asOf || Math.abs(r - b.rate) < 1e-9) continue;
+    const bisDay = b.asOfDay ?? `${b.asOf}-01`;
+    if (String(o.asOf).slice(0, 10) <= bisDay) continue;
+    const step = r - b.rate, d3 = b.change3m == null ? null : b.change3m + step, d12 = b.change12m == null ? null : b.change12m + step;
+    banks[area] = { ...b, rate: r, asOfDay: String(o.asOf).slice(0, 10), change3m: r2(d3), change12m: r2(d12), cycle: cycleOf(d3, d12), bisRate: b.rate, bisAsOfDay: b.asOfDay,
+      official: o.source ? `the bank's own series (${o.source}); BIS not yet updated` : 'the bank\'s own series; BIS not yet updated', spark: [...(b.spark ?? []).slice(0, -1), r] };
+    n++;
+  }
+  if (!n) return wr;
+  const asOfDay = Object.values(banks).map(b => b.asOfDay).filter(Boolean).sort().at(-1) ?? wr.asOfDay;
+  return { ...wr, banks, asOfDay, summary: summarise(banks), overlaid: n, source: `${wr.source}; the desk's eight banks laid over from their own series where newer than BIS` };
 }
 
 /** ISO numeric → the bank record (the euro area spread over its members), for the map. */

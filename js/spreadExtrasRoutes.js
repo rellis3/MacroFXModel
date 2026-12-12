@@ -16,7 +16,7 @@ export const EXTRA_FRED = [
   { key: 'iorb', id: 'IORB', scale: 1, unit: '%', what: "interest on reserve balances (the Fed's floor)" },
   { key: 'rrp', id: 'RRPONTSYD', scale: 1, unit: '$bn', what: 'overnight reverse-repo balance' },
   { key: 'walcl', id: 'WALCL', scale: 1e-3, unit: '$bn', what: 'Fed balance sheet (weekly)' },
-  { key: 'tga', id: 'WDTGAL', scale: 1e-3, unit: '$bn', what: 'Treasury General Account (weekly)' },
+  { key: 'tga', id: 'WDTGAL', scale: 1e-3, unit: '$bn', what: 'Treasury General Account (H.4.1 Wednesday level)' },
 ];
 export const TTL_MS = 6 * 3600e3;
 const YEARS = 6.5;

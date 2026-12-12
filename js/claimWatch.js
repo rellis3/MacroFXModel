@@ -237,7 +237,7 @@ export const CLAIMS = [
     id: 'watch-repo-headline', evidenceId: 'repo-stress-range', group: 'funding', source: 'desk', kind: 'claim',
     label: 'SOFR above the Fed floor (headline, ≥ 10bp)', source_doc: 'PLUMBING.md P1 / FUNDING_STRESS_PREREG.md',
     claim: 'Repo stress — SOFR well above the Fed floor — precedes a wider week.',
-    verdict: 'CONTEXT, not a trigger (26 episodes 2018–2026): SPX500 +0.14 ATR [−0.54, +0.98], EUR/USD +0.13, USD/JPY +0.08; the dollar moved LESS. Fires on a quarter of sessions since 2024 — month-end plumbing. funding-stress (NULL) found the away-from-month-end version is mid-month tax dates.',
+    verdict: 'CONTEXT, not a trigger (26 episodes 2018–2026): SPX500 +0.14 ATR [−0.54, +0.98], EUR/USD +0.13, USD/JPY +0.08; the dollar moved LESS. Fires on a quarter of sessions since 2024 — month-end plumbing. funding-stress found the away-from-month-end version is mid-month tax dates (that study was reopened by a code audit 2026-10-31 for its SRF series, not settled).',
     rule: 'Headline SOFR minus the Fed floor (IORB) at or above 10bp (P1 used the SOFR 99th percentile, which no free feed carries daily; the headline is the knowable proxy).',
     lookFor: 'Read it as month-end or mid-month settlement tightness unless the backstops (SRF, discount window) are drawn. Do not write “funding stress”. Watch whether it clears within two sessions, which is what plumbing does.',
     instruments: ['SPX500', 'EURUSD', 'USDJPY'],

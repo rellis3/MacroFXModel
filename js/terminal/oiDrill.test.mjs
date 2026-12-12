@@ -53,7 +53,7 @@ test('words and evidence: plain sentences, the archive limit said, no direction 
   const m = C.drill(days, 'callwall'), w = C.words(m, 'Nasdaq 100', 1);
   assert.match(w, /biggest call strike for 40 straight captures, and in the top 8 on 30 of the last 30/); assert.match(w, /Its open interest is [\d,]+ contracts, (up|down) [\d,]+ on five captures ago/); assert.match(w, /8 biggest strikes per side, so "below the top 8" is not zero/); assert.match(w, /Nasdaq 100: 40 captures held, from 2026-10-01/);
   assert.doesNotMatch(w, /\b(will|should|buy|sell|bullish|bearish|signal|target)\b/i, w); assert.match(C.words(C.drill(days, 'maxpain'), null, 1), /followed over the last 30 captures/); assert.equal(C.words({ ok: false, why: 'x' }), 'x');
-  assert.deepEqual(C.evidenceWords([{ id: 'wall-placebo', verdict: 'null' }, { id: 'oi-max-pain', verdict: 'null' }]).map(e => e.verdict), ['NULL', 'NULL']);
+  assert.deepEqual(C.evidenceWords([{ id: 'wall-placebo', verdict: 'null' }, { id: 'oi-max-pain', verdict: 'null' }]).map(e => e.verdict), ['NULL', 'NULL (reopened, not settled)'], 'oi-max-pain was reopened by the code audit: its chip may not read as a settled null');
   const csv = C.drillCsv(m).split('\n'); assert.equal(csv.length, 31); assert.match(csv[0], /^date,level,oi,rank_in_top8,close,distance_adr,traded_through/); assert.equal(C.drillCsv({ ok: false }), '');
   for (const [a, b] of [['call', 'callwall'], ['Max Pain', 'maxpain'], ['flip', 'gammaflip'], ['puts', 'putwall'], ['x', null]]) assert.equal(C.targetFromWord(a), b);
 });

@@ -1,0 +1,46 @@
+# Daily self-check: repeats the 2026-12-11 validation pass by machine (scripts/validate/daily_check.mjs). It compares what the
+# live site serves with the primary sources (FRED/ALFRED, NY Fed, Treasury Fiscal Data, BIS, federalreserve.gov), checks feed
+# freshness and the calendar, and scans pages and prompts for claims the Evidence Book does not back.
+#
+# It runs HERE, not inside the live server: loading data on the server costs memory and restarts (CLAUDE.md). Production is called
+# GET-only, about 13 read-only routes; about 25 calls go to the public sources. No secrets.
+#
+# The job fails (and GitHub emails the owner) ONLY on severity "wrong": a served number that contradicts its source beyond
+# tolerance, or an empty calendar on a weekday. Stale feeds and claim hits are warnings in the summary. The full result is the
+# daily-self-check artifact (daily_check.json). Same run locally:  node scripts/validate/daily_check.mjs
+name: Daily self-check
+
+on:
+  schedule:
+    # 05:17 UTC (05:17 London in winter, 06:17 in summer): after the 00:00-00:45 London rebuild, before the 07:00 broadcast,
+    # off the hour so it is not queued behind every other :00 job
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-self-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # no npm install: the check imports only the repo's own dependency-free modules (js/deskPack.js, js/fomcCalendar.js, the Evidence Book)
+      - name: Run the self-check (writes the job summary)
+        run: node scripts/validate/daily_check.mjs --out selfcheck_out
+      - name: Upload the full result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-self-check
+          path: selfcheck_out/
+          retention-days: 30
+          if-no-files-found: warn

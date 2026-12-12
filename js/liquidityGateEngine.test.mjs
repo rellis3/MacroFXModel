@@ -41,8 +41,9 @@ console.log('[cbLiquidityLeg — expanding balance sheet reads positive]');
 
 console.log('[mergeFedLiquidity — forward-fills TGA/RRP onto WALCL dates, nets USD-only]');
 {
-  const walcl = [{ date: '2024-01-01', value: 8000 }, { date: '2024-01-08', value: 8010 }, { date: '2024-01-15', value: 8020 }];
-  const tga = [{ date: '2024-01-01', value: 500 }, { date: '2024-01-10', value: 520 }];
+  // Raw FRED units: WALCL and WTREGEN in $ millions, RRPONTSYD in $ billions. Output is $ billions.
+  const walcl = [{ date: '2024-01-01', value: 8000000 }, { date: '2024-01-08', value: 8010000 }, { date: '2024-01-15', value: 8020000 }];
+  const tga = [{ date: '2024-01-01', value: 500000 }, { date: '2024-01-10', value: 520000 }];
   const rrp = [{ date: '2024-01-01', value: 300 }];
   const merged = mergeFedLiquidity(walcl, tga, rrp);
   ok('one merged point per WALCL date', merged.length === 3);
@@ -51,16 +52,22 @@ console.log('[mergeFedLiquidity — forward-fills TGA/RRP onto WALCL dates, nets
   ok('Jan-15 uses the Jan-10 TGA update', merged[2].value === 8020 - 520 - 300, merged[2].value);
 }
 
+console.log('[mergeFedLiquidity — RRP in $bn carries its full weight against $mn WALCL/TGA (2026-12-11 unit fix)]');
+{
+  const walcl = [{ date: '2022-06-01', value: 8900000 }], tga = [{ date: '2022-06-01', value: 750000 }], rrp = [{ date: '2022-06-01', value: 2200 }];
+  ok('2022-scale RRP of $2.2tn is subtracted as $2,200bn', mergeFedLiquidity(walcl, tga, rrp)[0].value === 8900 - 750 - 2200, mergeFedLiquidity(walcl, tga, rrp)[0].value);
+}
+
 console.log('[fedNetLiquidityLeg — draining liquidity (rising TGA/RRP faster than WALCL) reads negative]');
 {
   const walcl = [], tga = [], rrp = [];
   for (let i = 0; i < 19; i++) {
-    walcl.push({ date: `d${String(i).padStart(2, '0')}`, value: 8000 });
-    tga.push({ date: `d${String(i).padStart(2, '0')}`, value: 500 });
+    walcl.push({ date: `d${String(i).padStart(2, '0')}`, value: 8000000 });
+    tga.push({ date: `d${String(i).padStart(2, '0')}`, value: 500000 });
     rrp.push({ date: `d${String(i).padStart(2, '0')}`, value: 300 });
   }
-  walcl.push({ date: 'd19', value: 8000 });
-  tga.push({ date: 'd19', value: 700 }); // TGA jumps hard -> net liquidity drains
+  walcl.push({ date: 'd19', value: 8000000 });
+  tga.push({ date: 'd19', value: 700000 }); // TGA jumps hard -> net liquidity drains
   rrp.push({ date: 'd19', value: 300 });
   const r = fedNetLiquidityLeg(walcl, tga, rrp);
   ok('score negative (liquidity draining)', r.score < 0, r.score);

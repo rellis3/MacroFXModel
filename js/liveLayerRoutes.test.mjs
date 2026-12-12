@@ -68,6 +68,16 @@ test('a failing part never drops the rest, and says why', async () => {
   assert.equal(L.status().parts.pricing.ok, false);
 });
 
+test('a stopped bond CFD (official-close reading) is not shown as an implied intraday yield; the error says why', async () => {
+  const { d } = deps({ clYield: async name => (name === 'Y_US2'
+    ? { now: 3.52, ref: 3.47, deltaBp: 5, official: true, basis: 'official close (bond CFD feed stopped 2026-12-04)', closed: true }
+    : { now: 4.0, ref: 4.1, deltaBp: -10, D: 5, asOf: '2026-11-12T14:30:00Z', closed: false }) });
+  const a = await makeLiveLayer(d).get();
+  assert.equal(a.yields.rows.length, 4);
+  assert.ok(!a.yields.rows.some(r => r.name === 'Y_US2'));
+  assert.match(a.yields.errors.Y_US2, /bond CFD feed stopped 2026-12-04/);
+});
+
 test('a rebuild that throws serves the last good copy with a warning', async () => {
   let boom = false; const { d } = deps({ now: () => T }); const L = makeLiveLayer({ ...d, getSession: async () => { if (boom) throw new Error('x'); return { instruments: {} }; } });
   await L.get(); T += OPEN_TTL_MS + 1;

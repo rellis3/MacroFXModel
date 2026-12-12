@@ -186,9 +186,9 @@ gold:{name:'Gold',how:'Gold is priced in dollars, so most inputs are US: real yi
 nq:{name:'Nasdaq (NQ)',how:'An index is a basket of companies: earnings, discount rates and risk appetite. Its base rate is up on 56% of days, so the bar to beat is long-only, not 50%.',inputs:[
  ['S','Earnings revisions momentum','not held yet',.15,.7,'N','Core index driver in every bank model. No data source in the core.'],
  ['S','Equity risk premium','earnings yield − real yield',.15,-.3,'N','Valuation stretched: a drag.'],
- ['M','US real 10y (1m change)','real-yield engine',.10,.2,'X','Rates → Nasdaq leads: null (rates-residual-catchup, stir-composite-nq).'],
+ ['M','US real 10y (1m change)','real-yield engine',.10,.2,'X','Rates → Nasdaq leads: null (rates-residual-catchup; stir-composite-nq banked null, reopened by a code audit 2026-10-31, not settled).'],
  ['M','Fed priced 12m path','cbPricing core',.08,.4,'H','Already priced.'],
- ['M','HY credit spreads','FRED HY OAS',.07,.3,'X','credit-leads-equities: null.'],
+ ['M','HY credit spreads','FRED HY OAS',.07,.3,'X','credit-leads-equities: banked null, reopened by a code audit 2026-10-31, not settled.'],
  ['P','Fed policy gap','expected − priced Fed path',.20,.4,'N','Not tested.'],
  ['N','CPI / NFP surprise','surpriseZ core',.07,.2,'U','Underpowered.'],
  ['N','Pre-FOMC drift','calendar',.04,0,'U','+14bp, the paper\'s 49bp ruled out; underpowered.'],

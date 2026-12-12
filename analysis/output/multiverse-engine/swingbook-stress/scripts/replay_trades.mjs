@@ -33,10 +33,10 @@ for (const today of nights) {
   const b = Object.fromEntries(Object.entries(bars).map(([k, v]) => [k, tail(v, today, 340)]));
   const s = Object.fromEntries(Object.entries(series).map(([k, v]) => [k, k === 'us2y' ? tail(v, cut) : tail(v, cut)]));
   const y = Object.fromEntries(Object.entries(y2).map(([k, v]) => [k, tail(v, today)]));
-  const env = coreStore({ swingBias: null, y2: y, bars: b, series: s, prev }, { now: Date.parse(today + 'T00:10:00Z'), today });
+  const env = coreStore({ swingBias: null, y2: y, bars: b, series: s, prev }, { now: Date.parse(today + 'T00:10:00Z'), today, version: 'core-swingbook-2' });   // the v2 book this stress replayed (pinned once v3/v4 came)
   for (const a of Object.values(env.data.assets)) { if (a.confidence) hits.calls[a.confidence]++; for (const i of a.inputs) if (i.firing) hits.V[i.key] = (hits.V[i.key] ?? 0) + 1; }
   // the book closes on bars up to D-1; bars dated before today are complete
-  trades = updateBook(trades, env.data, b);
+  trades = updateBook(trades, env.data, b, { firstSessionStop: false });   // v2's book (stops from entryDate + 1), as run 2026-12-12
   prev = env.data;
   if (process.env.DUMP && today === nights.at(-1)) fs.writeFileSync(process.env.DUMP, JSON.stringify(env));   // the last night's envelope (page check)
 }

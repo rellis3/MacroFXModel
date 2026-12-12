@@ -59,3 +59,15 @@ console.log(`deskDataQuality: ${n} tests passed`);
   if (!/week late/.test(by('term-premium').cause)) throw new Error('term premium is the source lag');
   console.log('deskDataQuality: cause wording ok');
 }
+
+// data-age dating (validation 2026-12-12): a stale gap carries the pack's reason; critical feeds of unknown age are listed, not counted
+{
+  const { assess } = await import('./deskDataQuality.js');
+  const a = assess({ total: 4, usable: 4, unknownAge: ['oi-levels', 'chain-extra'], gaps: [
+    { id: 'snb/latest', skill: 'rates_cb', status: 'stale', why: 'a decision on 2026-12-10 is not in this document (it covers 2026-09-24)' },
+  ], bySkill: {} });
+  if (!/decision on 2026-12-10/.test(a.gaps[0].cause)) throw new Error('stale cause carries the pack reason');
+  if (JSON.stringify(a.unknownAgeCritical) !== '["oi-levels"]') throw new Error('unknown-age critical feeds listed: ' + JSON.stringify(a.unknownAgeCritical));
+  if (a.decision !== 'run') throw new Error('unknown age alone does not change the decision');
+  console.log('deskDataQuality: data-age reasons ok');
+}

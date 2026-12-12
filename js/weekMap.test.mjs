@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fridays, weekly, changes, zSeries, zWord, histogram, analogues, forward, placeboTest, median } from './weekMap.js';
+import { fridays, weekly, weeklyObs, freshChanges, changes, zSeries, zWord, histogram, analogues, forward, placeboTest, median } from './weekMap.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 
@@ -11,6 +11,16 @@ t('fridays: ends on the last Friday on or before `to`, steps back by seven days'
 t('weekly: the last observation on or before each Friday; a stale series (>10 days) reads null', () => {
   const obs = [{ date: '2026-09-10', value: 1 }, { date: '2026-09-11', value: 2 }, { date: '2026-09-17', value: 3 }];
   assert.deepEqual(weekly(obs, ['2026-09-11', '2026-09-18', '2026-10-02']), [2, 3, null]);
+});
+t('a weekly release: publication lag honoured, and a Friday with no new print is a null change, not a fake 0 (TOTBKCR 2026-12-11)', () => {
+  const h8 = [{ date: '2026-11-18', value: 100 }, { date: '2026-11-25', value: 101 }, { date: '2026-12-02', value: 102 }, { date: '2026-12-09', value: 103 }];
+  const fr = ['2026-12-04', '2026-12-11'];
+  assert.deepEqual(weekly(h8, fr), [102, 103], 'no lag: the Friday sees the Wednesday two days earlier (not yet published)');
+  const w = weeklyObs(h8, fr, { lagDays: 9 });
+  assert.deepEqual(w.values, [101, 102]); assert.deepEqual(w.dates, ['2026-11-25', '2026-12-02']);
+  const late = weeklyObs(h8.slice(0, 3), ['2026-12-11', '2026-12-18'], { lagDays: 9 });   // the 12-09 print is late: the second Friday carries 12-02
+  const ch = freshChanges(changes(late.values, 'pct'), late.dates);
+  assert.equal(ch[1], null, 'carried print: no change, not 0');
 });
 t('changes by kind, z walk-forward needs a year', () => {
   assert.deepEqual(changes([4.5, 4.6, 4.4], 'bp').map(x => x == null ? null : +x.toFixed(6)), [null, 10, -20]);

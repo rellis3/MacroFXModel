@@ -2,6 +2,8 @@
 // (2026-12-11) so both read identical data. See replay.mjs for the data notes.
 import fs from 'node:fs'; import path from 'node:path';
 import { coreStore } from '../../js/core/swingBook.js';
+// The engine version these studies ran on (swing-noise-stop, swing-book-net-bench: core-swingbook-3). SWING_BOOK_VERSION replays another one.
+const VERSION = process.env.SWING_BOOK_VERSION ?? 'core-swingbook-3';
 
 export function load(DIR) {
   const J = f => JSON.parse(fs.readFileSync(path.join(DIR, f)));
@@ -33,5 +35,5 @@ export function night(D, today, prev = null) {
   const b = Object.fromEntries(Object.entries(bars).map(([k, v]) => [k, tail(v, today, 340)]));
   const s = Object.fromEntries(Object.entries(series).map(([k, v]) => [k, tail(v, cut)]));
   const y = Object.fromEntries(Object.entries(y2).map(([k, v]) => [k, tail(v, today)]));
-  return { env: coreStore({ swingBias: null, y2: y, bars: b, series: s, prev }, { now: Date.parse(today + 'T00:10:00Z'), today }), bars: b };
+  return { env: coreStore({ swingBias: null, y2: y, bars: b, series: s, prev }, { now: Date.parse(today + 'T00:10:00Z'), today, version: VERSION }), bars: b };
 }

@@ -29,6 +29,7 @@
 
 import { envelope } from './registry.js';
 import { labelOf, riskScore, closedBars, unusable, MAX_AGE_DAYS } from '../biasEngine.js';
+import { weekdayBars } from '../ccyStrengthCore.js';
 import * as Q from './quality.js';
 
 /** The quant check on every driver behind R and on R itself (js/core/quality.js). A fail withholds the direction and score (null, reason in quality):
@@ -62,6 +63,10 @@ const m1 = (s, re) => { const m = String(s ?? '').replace(/−/g, '-').match(re)
 // bias engine's own riskScore (imported, unchanged), exactly as its gather (server.js _beGather 'risk' step) and buildBiasRecord do. The server
 // stores one write-once record a weekday at the same 05:30 London issue (KV core_risk_r_<date>), so it can be proved equal to the bias engine's
 // stored R day by day before any reader moves to it. When V1 is retired, riskScore moves into this file unchanged.
+// core-risk-r-2 (2026-12-12): the same R except that S&P 500 daily bars dated Saturday or Sunday (the Sunday-evening stub of OANDA's London-aligned
+// D bars) are dropped first, so "20 sessions" is 20 trading days (r-1 spans about 17). SHADOW: stored beside r-1 in the same daily record (field r2);
+// r-1 stays the version that must equal the bias engine's stored R, and nothing reads r-2 until the owner switches a reader.
+export const R_VERSIONS = ['core-risk-r-1', 'core-risk-r-2'];
 export const R_RECORD = { version: 'core-risk-r-1', prefix: 'core_risk_r_', index: 'core_risk_r_index', hour: 5, minute: 30, untilHour: 6 };
 export const rRecordKey = date => `${R_RECORD.prefix}${date}`;
 const DAY_MS = 864e5;
@@ -82,8 +87,9 @@ export function riskInputs({ vix = [], vix3m = [], hy = [], vixSource = 'CBOE' }
   return risk;
 }
 /** R at an issue time: the S&P 500 20-day return from closed, fresh OANDA D1 bars ([{ t, c, complete }]) and riskScore, as buildBiasRecord. */
-export function computeR({ risk = {}, spxD1 = [] } = {}, issueMs) {
-  const d1 = closedBars(spxD1, issueMs, DAY_MS), lastAsOf = d1.length ? new Date(d1.at(-1).t + DAY_MS).toISOString() : null;
+export function computeR({ risk = {}, spxD1 = [] } = {}, issueMs, { version = R_RECORD.version } = {}) {
+  if (!R_VERSIONS.includes(version)) throw new Error(`core R: unknown version ${version}`);
+  const closed = closedBars(spxD1, issueMs, DAY_MS), d1 = version === 'core-risk-r-1' ? closed : weekdayBars(closed), lastAsOf = d1.length ? new Date(d1.at(-1).t + DAY_MS).toISOString() : null;
   const bars = d1.length && !unusable(lastAsOf, issueMs, MAX_AGE_DAYS.prices) ? d1 : [];
   const spx = bars.length > 20 ? { ret20: (bars.at(-1).c / bars.at(-21).c - 1) * 100, asOf: lastAsOf } : null;
   return { ...riskScore({ risk }, issueMs, spx), asOf: new Date(issueMs).toISOString() };

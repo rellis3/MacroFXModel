@@ -1,6 +1,6 @@
 // node js/ratesRegime.test.mjs — shape + behaviour of js/ratesRegime.js on synthetic data.
 import assert from 'node:assert/strict';
-import { pairedChanges, band, ratesRegimeRead, alertText } from './ratesRegime.js';
+import { pairedChanges, band, ratesRegimeRead, alertText, regimePayload } from './ratesRegime.js';
 
 let fails = 0;
 const ok = (name, fn) => { try { fn(); console.log('ok  ', name); } catch (e) { fails++; console.log('FAIL', name, '-', e.message); } };
@@ -60,6 +60,16 @@ ok('alertText: band change and silence when unchanged', () => {
   const msg = alertText({ band: { key: 'weak' }, lastBar: cur.lastBar }, { ...cur, lastBar: { ...cur.lastBar, shock: false } });
   assert.ok(msg && msg.includes('strong, opposite'));
   assert.ok(msg.includes('Context, not a signal'));
+});
+ok('regimePayload: top-level asOf is the last bar; dead bars are stale, warned, and never called "Today"', () => {
+  const a = { bars: 20, yieldBp: -8.3, nasdaqPct: -2.14, explainedPct: -1, explainedShare: 0.5 };
+  const p = { state: { ok: true, asOf: '2026-12-04T21:45:00.000Z', stale: false, today: a, lastHour: a }, updatedAt: '2026-12-11T23:32:00Z', daily: [] };
+  const r = regimePayload(p, { at: 0 }, Date.parse('2026-12-11T23:32:00Z'));
+  assert.equal(r.asOf, '2026-12-04T21:45:00.000Z'); assert.equal(r.stale, true); assert.match(r.warning, /2026-12-04 21:45/);
+  assert.match(r.lines.today, /^Session of 2026-12-04/); assert.doesNotMatch(r.lines.today, /^Today/);
+  const fresh = regimePayload(p, {}, Date.parse('2026-12-04T22:00:00Z'));
+  assert.equal(fresh.stale, false); assert.match(fresh.lines.today, /^Today:/); assert.equal(fresh.warning, undefined);
+  assert.equal(regimePayload(null).ok, false);
 });
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

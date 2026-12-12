@@ -42,6 +42,14 @@
 //   - ROLES: direction comes only from 'direction' inputs (V full vote; U/H small votes; the slow layer); X inputs are 'shown'; Clock B inputs (the
 //     move up to midnight, event risk) are 'timing' and never vote. Each call shows roles { direction, size, timing }.
 //   - LOG: each trade keeps the feature vector at entry and at exit and the thesis reads; reviews carry the thesis state.
+// v4 (owner 2026-12-12, after commodity-rules-heldout was reopened (DESIGN) and swing-engine-gap-test-VIX20-h40 reopened (FRAGILE)):
+//   - The commodity rules (dollar 20d -> metals, US 2y 3-month -> energy) are SHADOW ONLY: shown, marked when past their tested threshold, no vote.
+//     Grades: 'S' (shadow: passed a held-out test that is now reopened) for platinum's dollar rule and the 2y rule on Brent/natgas; 'I' (in-sample
+//     only) where the market was in the rule's fit set: the dollar rule on gold and silver, the 2y rule on WTI and copper. Metals and energy therefore
+//     have no voting validated input and are never above LOW (so they carry no validated thesis either).
+//   - Everything else is v3 unchanged. Every older version stays reproducible: coreStore(inputs, { version: 'core-swingbook-2' }) or
+//     'core-swingbook-3' gives that version's envelope exactly (swingBook.test.mjs pins both by hash). Stored snapshots and index rows carry the
+//     version that made them; trades opened under v4 carry it too. (updateBook's first-session stop fix of 2026-12-11 applies to every version.)
 //
 // SHADOW: a forward record starts with the first midnight snapshot (server.js keeps it). Pure: no fetch, no clock (now and today are passed in).
 // Tested in js/core/swingBook.test.mjs.
@@ -49,7 +57,10 @@
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
 
-export const DATASET = 'swing-book', VERSION = 'core-swingbook-3';
+export const DATASET = 'swing-book', VERSION = 'core-swingbook-4';
+/** Every version this module can reproduce (oldest first). The live build uses VERSION. */
+export const VERSIONS = ['core-swingbook-2', 'core-swingbook-3', 'core-swingbook-4'];
+const V2 = 'core-swingbook-2', V3 = 'core-swingbook-3', V4 = 'core-swingbook-4';
 
 /** The universe. sym = the OANDA instrument; cls drives the input set. */
 export const ASSETS = [
@@ -83,7 +94,8 @@ export const QUALITY = [
   { id: 'bars', what: 'each asset has a daily bar within 5 days of the snapshot', warn: 'older or missing (the asset reads FLAT on thin data)' },
   { id: 'future', what: 'no input dated on or after the snapshot date (point in time at London midnight)', fail: 'dated on or after it' },
 ];
-export const EVIDENCE = { V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)' };
+export const EVIDENCE_V2 = Object.freeze({ V: 'validated out of sample', U: 'unproven / underpowered', H: 'held, not tested', X: 'tested: no edge (shown only)' });
+export const EVIDENCE = { ...EVIDENCE_V2, S: 'shadow: passed a held-out test that is reopened (shown, no vote)', I: 'in-sample only: this market was in the fit set (shown, no vote)' };
 export const RULES = {
   wU: 0.25, wH: 0.15,     // small votes (owner 2026-12-06): push = w * clip(z / 2, -1, 1)
   wSlow: 0.25,            // the FX slow layers (swing-bias pair score, a U/H composite): push = wSlow * clip(score / 1, -1, 1)
@@ -105,6 +117,9 @@ export const RULES = {
   thesisReads: 1,         // midnight reads in a row with the reason gone (test3 exited at the first such midnight)
   stopLookbacks: [10, 21, 42, 63],   // the noise-stop look-back family (2 weeks, 1, 2, 3 months), forge/SWING_NOISE_STOP_PREREG.md
 };
+/** RULES as core-swingbook-2 published them (the v3 thesis and stop keys came later). */
+const V3_RULE_KEYS = ['thesisExit', 'thesisBand', 'thesisReads', 'stopLookbacks'];
+const rulesV2 = () => Object.fromEntries(Object.entries(RULES).filter(([k]) => !V3_RULE_KEYS.includes(k)));
 /**
  * Measured noise band per validated input key: { band, verdict, source }. EMPTY: no input has a measured band yet, so RULES.thesisBand (the band
  * swing-monitor-test3 pre-registered) applies to every thesis.
@@ -161,7 +176,12 @@ export function nowcastY2(points, proxyBars, today) {
   const beta = sxx > 0 ? sxy / sxx : null, r2 = beta != null && syy > 0 ? (beta * sxy) / syy : null;
   out.beta = r3(beta); out.r2 = r2 != null ? Math.round(r2 * 100) / 100 : null;
   if (beta == null || r2 == null || r2 < RULES.nowcastMinR2) { out.why = `fit too weak (R2 ${out.r2})`; return out; }
-  const last = off.at(-1); if (!px.has(last.date)) { out.why = `no bond-future bar on ${last.date}`; return out; }
+  const last = off.at(-1);
+  if (!px.has(last.date)) {      // a proxy that stopped (OANDA's bond CFDs printed nothing after 2026-12-04) is named as such; the official points stand alone either way
+    const lastPx = [...px.keys()].sort().at(-1);
+    out.why = lastPx < last.date ? `bond-future proxy has no bar after ${lastPx} (official to ${last.date}): official points only, no nowcast` : `no bond-future bar on ${last.date}`;
+    return out;
+  }
   const after = [...px.keys()].filter(d => d > last.date).sort().slice(0, RULES.nowcastMaxDays);
   out.est = after.map(d => ({ date: d, value: last.value + beta * (px.get(d) - px.get(last.date)), est: true }));
   out.points = [...off, ...out.est];
@@ -238,8 +258,20 @@ function inputsFor(a, ctx) {
         asOf: p.at(-1)?.date ?? null, note: 'daily-driver-horizon-map: VIX 5-day rise -> risk-off over 5 days (CONTEXT)' }); }
     mom(21, '1-month price trend', 'X');
   } else if (a.cls === 'METAL') {
+    // Held out on platinum only; gold and silver were the fit set (cross-asset-swing-test, CONTEXT). v2 keeps its frozen full vote (wording from the
+    // 2026-12-12 validation); v3 keeps its frozen vote and wording as stored; v4 (owner 2026-12-12) makes it shadow only: S on platinum, I on gold/silver.
+    const heldOut = a.asset === 'XPTUSD';
+    if (ctx.version === V3) out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1,
+      asOf: dxy[20]?.asOf ?? null, note: 'commodity-rules-heldout: +0.24 on platinum 2005-19 (fitted on gold/silver)' });
+    else if (ctx.version === V4) {   // v4: shadow only (S on platinum, I on gold/silver: their fit set), no vote
+      out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: heldOut ? 'S' : 'I', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
+        note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
+          : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout (cross-asset-swing-test: CONTEXT); the held-out pass was on platinum and is reopened: shown, no vote` });
+    } else
     out.push({ key: 'dxy20', label: 'Dollar index, 20-day change', clock: 'daily', evidence: 'V', q: 1.5, hold: 20, z: dxy[20]?.z ?? null, side: -1, asOf: dxy[20]?.asOf ?? null,
-      note: 'commodity-rules-heldout: +0.24 on platinum 2005-19 (fitted on gold/silver)' });
+      validatedOn: 'XPTUSD', ...(heldOut ? {} : { inSampleHere: true }),
+      note: heldOut ? 'commodity-rules-heldout: +0.24 on platinum 2005-19, held out (fitted on gold/silver)'
+        : `commodity-rules-heldout passed this on platinum only (reopened by a code audit 2026-12-12, not settled); ${a.label.toLowerCase()} was in the fit set (in-sample, cross-asset-swing-test: CONTEXT)` });
     ser('tips', 20, 'US 10y real yield, 20-day change', 'U', -1);
     ser('us2y', 5, 'US 2y yield, 5-day change', 'H', -1);
     if (a.asset === 'XAUUSD') ser('vix', 5, 'VIX, 5-day change (haven demand)', 'H', 1);
@@ -247,7 +279,11 @@ function inputsFor(a, ctx) {
     mom(63, '3-month price trend', 'U');
     cotIn(COT_KEY[a.asset]);
   } else if (a.cls === 'ENERGY') {
-    ser('us2y', 63, 'US 2y yield, 3-month change', 'V', -1, { q: 1.5, hold: 20, note: 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19' });
+    // v4: shadow only. Held out on Brent and natgas (S); WTI and copper were its fit set (I, in-sample), the same split as the dollar rule on metals.
+    if (ctx.version === V4) { const ho = a.asset === 'BRENT' || a.asset === 'NATGAS';
+      ser('us2y', 63, 'US 2y yield, 3-month change', ho ? 'S' : 'I', -1, { q: 1.5, hold: 20, note: ho ? 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19 held out; reopened 2026-12-12 (DESIGN): shadow, no vote'
+        : `in-sample only: ${a.label.toLowerCase()} was in the fit set of commodity-rules-heldout; the held-out pass was on Brent/natgas and is reopened: shown, no vote` }); }
+    else ser('us2y', 63, 'US 2y yield, 3-month change', 'V', -1, { q: 1.5, hold: 20, note: 'commodity-rules-heldout: +0.22 on Brent/natgas 2005-19' });
     ser('bei', 5, '10y breakevens, 5-day change', 'U', 1);
     dxyIn(20, 'H', 'the dollar rule was tested on metals, not energy');
     usData(1, 'H');
@@ -350,6 +386,7 @@ export function decideAsset(a, ctx) {
     else if (i.evidence === 'V') { if (Math.abs(i.z) >= i.q) { i.firing = true; i.push = i.side * Math.sign(i.z); fired.push(i); } }
     else if (i.evidence === 'U') i.push = RULES.wU * i.side * clip(i.z / 2);
     else if (i.evidence === 'H') i.push = RULES.wH * i.side * clip(i.z / 2);
+    else if (i.evidence === 'S' || i.evidence === 'I') i.shadowFiring = Math.abs(i.z) >= i.q;   // v4: no vote; past its tested threshold is shown
     S += i.push; if (i.firing) vPush += i.push;
   }
   for (const i of list) if (!i.firing && i.push && fin(vPush) && vPush !== 0 && Math.sign(i.push) !== Math.sign(vPush)) oppSmall += Math.abs(i.push);
@@ -359,7 +396,7 @@ export function decideAsset(a, ctx) {
   if (!fin(sig)) why = 'no recent price bars: no call';
   else if (fired.length && vPush !== 0 && Math.sign(S) === Math.sign(vPush) && Math.abs(S) >= RULES.callV) {
     call = S > 0 ? 'LONG' : 'SHORT'; confidence = oppSmall < RULES.agree ? 'HIGH' : 'MEDIUM'; hold = Math.max(...vFor.map(i => i.hold));
-    why = `${vFor.map(i => i.label).join(' + ')} fired (validated)${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
+    why = `${vFor.map(i => i.label).join(' + ')} fired (${vFor.every(i => i.validatedOn === 'XPTUSD') ? `passed on platinum only (commodity-rules-heldout, reopened by a code audit 2026-12-12, not settled)${vFor.every(i => i.inSampleHere) ? '; in-sample for this market' : ''}` : 'validated'})${oppSmall >= RULES.agree ? '; some slower inputs disagree' : '; nothing weighted disagrees'}`;
   } else if (fired.length && vPush !== 0) {
     why = 'a validated input fired but the other inputs outvote it: no trade (conflict)';
   } else if (Math.abs(S) >= RULES.callLow) {
@@ -367,24 +404,27 @@ export function decideAsset(a, ctx) {
     const top = list.filter(i => i.push && Math.sign(i.push) === Math.sign(S)).sort((x, y) => Math.abs(y.push) - Math.abs(x.push)).slice(0, 2).map(i => i.label);
     why = `no validated input firing; unproven inputs lean ${call.toLowerCase()} (${top.join(', ')}): half size`;
   } else why = fired.length ? 'validated inputs cancel out' : 'no validated input firing and the small votes are mixed';
-  const stop = stopFor(a, cl), stopPct = stop.stopPct, size = confidence ? RULES.size[confidence] : null;
+  const shadowed = list.filter(i => i.shadowFiring);
+  if (shadowed.length) why += `; shadow only, no vote: ${shadowed.map(i => `${i.label} past its tested threshold (${i.side * Math.sign(i.z) > 0 ? 'long' : 'short'} side)`).join(', ')}`;
+  const stop = stopFor(a, cl), stopPct = stop.stopPct, size = confidence ? RULES.size[confidence] : null;   // v2's stop = the same 2.5 sigma (NOISE_STOP empty)
   const watchOnly = a.cls === 'IDX';
   const ccys = a.cls === 'FX' ? [a.asset.slice(0, 3), a.asset.slice(3)] : (EVENT_CCYS[a.asset] ?? EVENT_CCYS[a.cls] ?? ['USD']);
   const eventRisk = eventsFor(ccys, ctx.events, ctx.now);
   const dir = call === 'LONG' ? 1 : call === 'SHORT' ? -1 : Math.sign(S);
-  const thesis = thesisFor(list, call, vFor);
+  const v2 = ctx.version === V2, thesis = v2 ? null : thesisFor(list, call, vFor);   // v2 had no thesis, stop or roles fields
   return { asset: a.asset, label: a.label, cls: a.cls, sym: a.sym, call, confidence, score: r3(S), hold, size, why, watchOnly,
-    forAgainst: forAgainst(list, dir), eventRisk, thesis,
+    forAgainst: forAgainst(list, dir), eventRisk, ...(v2 ? {} : { thesis,
     stop: { basis: stop.basis, sigma20: stop.sigma20, ceilingPct: stop.ceilingPct, noise: stop.noise, note: stop.note },
     roles: { direction: { side: call, score: r3(S), from: list.filter(i => i.push && Math.sign(i.push) === dir).map(i => i.key), validated: vFor.map(i => i.key) },
       size: null,   // filled after grouping (coreStore)
       timing: { inputs: list.filter(i => i.role === 'timing').map(i => i.key), events: eventRisk.length,
-        rule: 'Clock B (the move up to midnight, event risk): may delay an entry or cut size once a timing rule is validated; never flips the midnight side. None validated yet, so it changes nothing tonight.' } },
+        rule: 'Clock B (the move up to midnight, event risk): may delay an entry or cut size once a timing rule is validated; never flips the midnight side. None validated yet, so it changes nothing tonight.' } } }),
     lastClose: cl.at(-1)?.c ?? null, lastDate: cl.at(-1)?.date ?? null, sigmaDailyPct: r3(sig), stopPct: r3(stopPct),
     riskPct: confidence && !watchOnly ? r3(RULES.riskPct * size) : 0, group: null,
     notionalPctOfEquity: confidence && stopPct && !watchOnly ? r2(RULES.riskPct / stopPct * 100 * size) : null,
-    inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, role: i.role, z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
-      threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null })) };
+    inputs: list.map(i => ({ key: i.key, label: i.label, clock: i.clock, evidence: i.evidence, ...(v2 ? {} : { role: i.role }), z: r2(i.z), slowScore: r3(i.slowScore), firing: i.firing,
+      threshold: i.q ?? null, hold: i.hold ?? null, side: i.side === -1 ? 'against' : 'with', push: r3(i.push), asOf: i.asOf ?? null, note: i.note ?? null,
+      ...(i.shadowFiring != null ? { shadowFiring: i.shadowFiring } : {}) })) };
 }
 
 /**
@@ -438,10 +478,11 @@ export function dxyChange(bars, today, w = 20) {
  * event-calendar data.events), prev (yesterday's snapshot data or null) }. today = the London date of the snapshot (YYYY-MM-DD); only data dated
  * before it is used (events: those after `now`, for the event-risk flag only).
  */
-export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
+export function coreStore(inputs = {}, { now = Date.now(), today, version = VERSION } = {}) {
+  if (!VERSIONS.includes(version)) throw new Error(`swing book: unknown version ${version} (have ${VERSIONS.join(', ')})`);
   const bars = inputs.bars ?? {}, nowcast = {}, y2 = {};
   for (const [c, pts] of Object.entries(inputs.y2 ?? {})) { const n = Y2_PROXY[c] ? nowcastY2(pts, bars[Y2_PROXY[c]], today) : { points: before(pts, today), est: [] }; nowcast[c] = n; y2[c] = n.points; }
-  const ctx = { today, now, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
+  const ctx = { version, today, now, y2, nowcast, series: inputs.series ?? {}, bars, swingBias: inputs.swingBias ?? null, dxy: { 5: dxyChange(bars, today, 5), 20: dxyChange(bars, today, 20) },
     strength: strengthIndex(bars, today), cot: inputs.cot ?? null, surprise: inputs.surprise ?? null, events: inputs.events ?? [] };
   const prev = inputs.prev?.assets ?? {}, qItems = {}, assets = {};
   for (const a of ASSETS) {
@@ -455,7 +496,7 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const confRank = { HIGH: 3, MEDIUM: 2, LOW: 1 };
   const ranked = Object.values(assets).filter(x => x.call !== 'FLAT').sort((x, y) => (x.watchOnly - y.watchOnly) || confRank[y.confidence] - confRank[x.confidence] || Math.abs(y.score) - Math.abs(x.score));
   const groups = groupRisk(ranked.filter(x => !x.watchOnly), bars, today);
-  for (const x of Object.values(assets)) x.roles.size = x.call === 'FLAT' ? null : { confidence: x.confidence, size: x.size, riskPct: x.riskPct, group: x.group,
+  if (version !== V2) for (const x of Object.values(assets)) x.roles.size = x.call === 'FLAT' ? null : { confidence: x.confidence, size: x.size, riskPct: x.riskPct, group: x.group,
     stopPct: x.stopPct, stopBasis: x.stop.basis, notionalPctOfEquity: x.notionalPctOfEquity, watchOnly: x.watchOnly,
     rule: `risk ${RULES.riskPct}% x size (HIGH 1, MEDIUM 0.75, LOW 0.5); calls that move together share ${RULES.groupRiskPct}%; book cap ${RULES.bookRiskPct}%` };
   const ranking = ranked.map((x, i) => ({ rank: i + 1, asset: x.asset, label: x.label, cls: x.cls, call: x.call, confidence: x.confidence, score: x.score, hold: x.hold, why: x.why,
@@ -469,18 +510,19 @@ export function coreStore(inputs = {}, { now = Date.now(), today } = {}) {
   const times = sources.map(s => Date.parse(s.asOf)).filter(fin);
   const missing = sources.filter(s => !s.asOf).map(s => s.label);
   return envelope(DATASET, {
-    ok: Object.values(assets).some(x => x.lastDate), version: VERSION, builtAt: new Date(now).toISOString(), asOf: times.length ? new Date(Math.max(...times)).toISOString() : null,
+    ok: Object.values(assets).some(x => x.lastDate), version, builtAt: new Date(now).toISOString(), asOf: times.length ? new Date(Math.max(...times)).toISOString() : null,
     stale: missing.length > 0, staleWhy: missing.length ? `not held: ${missing.join(', ')}` : null, sources, quality: Q.summarise(qItems, { now }),
     notes: [
       'SHADOW: the forward record starts with the first midnight snapshot. Not live until that record (or |t| >= 3) supports it.',
-      'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.',
+      version !== V4 ? 'Votes follow the evidence: validated inputs (2y-gap shock for FX; dollar 20d for metals; US 2y 3-month change for energy) cast full votes past their tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. Indices have no validated input yet, so they are never above LOW.'
+        : 'Votes follow the evidence: the validated input (2y-gap shock for FX) casts a full vote past its tested threshold; unproven inputs cast small votes; tested-null inputs are shown only. The commodity rules (dollar 20d for metals, US 2y 3-month change for energy) are shadow only since 2026-12-12 (commodity-rules-heldout reopened; in-sample for gold and silver): shown, no vote. Indices, metals and energy have no voting validated input, so they are never above LOW.',
       'Exit = the tested hold (FX shock 3, metals/energy 20, LOW 5) or a 2.5-sigma stop. The daily re-read is lifecycle information (swing-monitor-test3: daily exits did not beat the hold).',
-      `Thesis: every call names the validated input that made it. Each midnight the book re-reads it; the reason is gone when it reads inside its noise band (side x z < ${RULES.thesisBand}) or flips. That exit is ${RULES.thesisExit === 'live' ? 'LIVE' : 'a SHADOW recorded beside the hold'} (swing-monitor-test3 scored this exit on these entries: no gain anywhere, worse for metals).`,
-      `Stop: ${RULES.stopK} x 20-day sigma, the ceiling. ${Object.keys(NOISE_STOP).length ? 'Noise-threshold stops where validated (stop.basis).' : 'Noise-threshold stops (C.OG method) are pre-registered, not yet measured: none in use.'} Direction, size and timing are separate (roles): Clock B inputs never set the side.`,
+      ...(version === V2 ? [] : [`Thesis: every call names the validated input that made it. Each midnight the book re-reads it; the reason is gone when it reads inside its noise band (side x z < ${RULES.thesisBand}) or flips. That exit is ${RULES.thesisExit === 'live' ? 'LIVE' : 'a SHADOW recorded beside the hold'} (swing-monitor-test3 scored this exit on these entries: no gain anywhere, worse for metals).`,
+      `Stop: ${RULES.stopK} x 20-day sigma, the ceiling. ${Object.keys(NOISE_STOP).length ? 'Noise-threshold stops where validated (stop.basis).' : 'Noise-threshold stops (C.OG method) are pre-registered, not yet measured: none in use.'} Direction, size and timing are separate (roles): Clock B inputs never set the side.`]),
       'Only data dated before the snapshot date is used (point in time at London midnight). Official 2y yields publish a day late: missing days are estimated from bond futures (see y2).',
       `Sizing: calls that move together (60-day correlation >= ${RULES.corr}) share one ${RULES.groupRiskPct}% risk budget; the book is capped at ${RULES.bookRiskPct}%. Indices are watch-only (risk 0).`,
     ],
-    data: { today, rules: RULES, evidence: EVIDENCE, dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
+    data: { today, ...(version === V4 ? { version } : {}), rules: version === V2 ? rulesV2() : RULES, evidence: version === V4 ? EVIDENCE : EVIDENCE_V2, dxy: { z: r2(ctx.dxy[20].z), change20: r3(ctx.dxy[20].value), z5: r2(ctx.dxy[5].z), asOf: ctx.dxy[20].asOf }, y2: y2Info, groups,
       bookRiskPct: r3(groups.reduce((s, g) => s + g.riskPct, 0)), ranking, assets,
       counts: { calls: ranking.filter(x => !x.watchOnly).length, watch: ranking.filter(x => x.watchOnly).length, high: ranking.filter(x => x.confidence === 'HIGH').length,
         medium: ranking.filter(x => x.confidence === 'MEDIUM').length, low: ranking.filter(x => x.confidence === 'LOW' && !x.watchOnly).length, groups: groups.length } },
@@ -498,15 +540,16 @@ export const features = a => (a ? { score: a.score, confidence: a.confidence, ca
  * and in entry sigma. v3: each open trade re-reads its thesis input at every snapshot (thesis.reads). When the reason is gone for RULES.thesisReads midnights in a row, the
  * thesis exit is taken at the last close: recorded in thesis.exit (shadow) or, with RULES.thesisExit 'live', the trade closes (exitWhy 'thesis').
  * Order on one night: stop, then the tested hold, then the thesis. features at entry and exitFeatures at the close are kept with the trade.
+ * opts.firstSessionStop = false reproduces the v2 book exactly (stops checked from entryDate + 1), for replays of core-swingbook-2 only.
  */
-export function updateBook(trades = [], snap, bars = {}) {
+export function updateBook(trades = [], snap, bars = {}, { firstSessionStop = true } = {}) {
   const out = trades.map(t => ({ ...t, thesis: t.thesis ? { ...t.thesis, reads: [...(t.thesis.reads ?? [])] } : t.thesis })), today = snap.today;
   const pnl = (t, px) => (t.side === 'LONG' ? 1 : -1) * (px / t.entry - 1) * 100;
   for (const t of out.filter(x => x.status === 'open')) {
     t.days = (t.days ?? 0) + 1;
     // the trade's sessions: from the bar dated entryDate (entry = the close before it, at that midnight) to the last completed bar before tonight.
     // (v2 started at entryDate + 1, so a stop touched in the first session was missed; fixed 2026-12-11.)
-    const after = (bars[t.sym] ?? []).filter(b => b.complete !== false && b.date >= t.entryDate && b.date < today).sort((x, y) => (x.date < y.date ? -1 : 1));
+    const after = (bars[t.sym] ?? []).filter(b => b.complete !== false && (firstSessionStop ? b.date >= t.entryDate : b.date > t.entryDate) && b.date < today).sort((x, y) => (x.date < y.date ? -1 : 1));
     const stopPx = t.side === 'LONG' ? t.entry * (1 - t.stopPct / 100) : t.entry * (1 + t.stopPct / 100);
     const hit = after.find(b => (t.side === 'LONG' ? b.l <= stopPx : b.h >= stopPx));
     const last = after.at(-1), now = snap.assets?.[t.asset];
@@ -533,7 +576,8 @@ export function updateBook(trades = [], snap, bars = {}) {
     out.push({ id: `${today}-${a.asset}`, asset: a.asset, sym: a.sym, cls: a.cls, side: a.call, confidence: a.confidence, score: a.score, size: a.size,
       entryDate: today, entry: a.lastClose, sigmaPct: a.sigmaDailyPct, stopPct: a.stopPct, stopBasis: a.stop?.basis ?? 'sigma', hold: a.hold, days: 0, status: 'open', why: a.why,
       watch: !!a.watchOnly, riskPct: a.riskPct ?? null, group: a.group ?? null, events: (a.eventRisk ?? []).length,
-      thesis: a.thesis ? { ...a.thesis, state: a.thesis.kind === 'validated' ? 'intact' : 'none', goneReads: 0, reads: [] } : null, features: features(a) });
+      thesis: a.thesis ? { ...a.thesis, state: a.thesis.kind === 'validated' ? 'intact' : 'none', goneReads: 0, reads: [] } : null, features: features(a),
+      ...(snap.version ? { version: snap.version } : {}) });
   }
   return out;
 }

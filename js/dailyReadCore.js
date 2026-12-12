@@ -33,7 +33,7 @@ export const EXPECT_P75 = { exhaust: 0.130, fair: 0.223, continue: 0.348, design
 
 export const TAGS = {
   continue: { label: 'CONTINUE', short: 'lines likely too tight',
-    read: 'Options price more movement than the lines assume. Breaks of p50/p75 tend to run to the next line. Follow breaks early (the rich-vol rule); do not fade.' },
+    read: 'Options price more movement than the lines assume. Breaks of p50/p75 tend to run to the next line. Follow breaks early (the rich-vol rule, unconfirmed: reopened by audit 2026-12-11); do not fade.' },
   fair:     { label: 'FAIR', short: 'lines about right',
     read: 'Options and the lines agree. A touch is close to a coin flip and the line spacing already prices it. No edge at a touch either way.' },
   exhaust:  { label: 'EXHAUST', short: 'lines likely too wide',
@@ -134,7 +134,7 @@ export const LESSONS = [
     body: ({ x }) => `${x.sym} was tagged CONTINUE last night (IV ÷ σ ${x.ratio}) and its range ran ${x.resid}× the median line, landing ${BAND_LABEL[x.band]}. ` +
       `The lines are built from past prices only; options are priced from what traders fear next. When the two disagree, the forward-looking one is usually closer. ` +
       `But options still overprice movement on average (on rich days the range is about 0.82 of what options imply) — sellers are paid a premium for carrying the risk. ` +
-      `That is why the edge is a directional break trade, not buying options.` },
+      `That is why the rich-vol rule is a directional break trade, not buying options. Its backtest pass (break-ivrv) is unconfirmed: reopened by audit 2026-12-11 (the checks reused the trades the lead was found on; the edge is about one spread).` },
   { id: 'stall', title: 'Exhaustion is a stall, not a reversal',
     link: 'theory-lab/lessons/extreme-value-theory-micro.html',
     when: ({ rows }) => { const x = rows.find(w => w.tag === 'exhaust' && (w.hit.oh_p75 || w.hit.ol_p75) && !(w.hit.oh_p90 || w.hit.ol_p90)); return x && { x }; },

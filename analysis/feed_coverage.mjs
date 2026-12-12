@@ -5,15 +5,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEEDS, GAPS_NOTE } from '../js/feedCoverage.js';
 import { DESK_EVIDENCE } from '../js/deskEvidence.js';
+import { EVIDENCE_AUDIT, auditDate } from '../js/evidenceAudit.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const word = Object.fromEntries(DESK_EVIDENCE.map(e => [e.id, e.verdict]));
 const cell = s => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const when = n => ({ both: 'daily and weekly', daily: 'daily', weekly: 'weekly', none: 'neither' })[n];
-const led = f => (f.verdict ? `${f.verdict}: ${word[f.verdict]}` : 'no ledger test');
+// The code audit (js/evidenceAudit.js): a reopened or unverified verdict may not be printed as settled.
+const auditOf = id => { const a = EVIDENCE_AUDIT[id]; return a && (a.status === 'reopened' || a.status === 'unverified') ? { status: a.status, date: auditDate(id) } : null; };
+const auditWords = a => (a.status === 'reopened' ? `reopened by code audit ${a.date}, not settled` : `unverified by code audit ${a.date}`);
+const led = f => { if (!f.verdict) return 'no ledger test'; const a = auditOf(f.verdict); return `${f.verdict}: ${word[f.verdict]}${a ? ` (${auditWords(a)})` : ''}`; };
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(r => `| ${r.map(cell).join(' | ')} |`)].join('\n');
 const contextNote = f => {
-  const w = f.verdict ? word[f.verdict] : null;
+  const w = f.verdict ? word[f.verdict] : null, a = f.verdict ? auditOf(f.verdict) : null;
+  if (a) return `The ledger says ${w}, but the code audit ${a.status === 'reopened' ? 'reopened it' : 'could not verify it'} (${a.date}), so context only and not settled.`;
   if (w === 'null') return 'The ledger says null, so context only.';
   if (w === 'context') return 'The ledger says context only.';
   if (w === 'underpowered') return 'The ledger says underpowered, so context only until tested.';

@@ -86,7 +86,7 @@ test('terrain heading text maps to a desk market', () => {
 
 test('the evidence chips come from the Evidence Book itself', () => {
   const chips = evidenceChips([{ id: 'wall-placebo', verdict: 'null' }, { id: 'oi-max-pain', verdict: 'null' }, { id: 'gex-range-es', verdict: 'validated' }]);
-  assert.equal(chips.length, 3); assert.match(chips[0], /NULL/); assert.match(chips[2], /VALIDATED/); assert.equal(evidenceChips([]).length, 0);
+  assert.equal(chips.length, 3); assert.match(chips[0], /NULL/); assert.match(chips[2], /VALIDATED/); assert.match(chips[1], /max pain: NULL \(reopened, not settled\)/, 'a reopened entry is not shown as a settled null'); assert.doesNotMatch(chips[0], /reopened/); assert.equal(evidenceChips([]).length, 0);
   assert.ok(evidenceChips().length >= 1, 'the real book carries at least one of the ids');
 });
 

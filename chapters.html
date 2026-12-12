@@ -98,7 +98,7 @@
 <script type="module">
 import { gauge, gaugeSentence } from './js/gaugeRead.js';
 import { receipt, receiptSentence, curveFactors, curveSentence } from './js/chapterEngine.js';
-import { DESK_EVIDENCE } from './js/deskEvidence.js';
+import { DESK_EVIDENCE, shownVerdict } from './js/deskEvidence.js';
 import { CHAPTERS, builtChapters } from './js/chapterSpec.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,7 +118,7 @@ function evidenceBlock(ids) {
   const rows = ids.map(id => DESK_EVIDENCE.find(e => e.id === id)).filter(Boolean);
   if (!rows.length) return '';
   return `<div class="ev"><b>What this desk has measured about these readings</b>
-    ${rows.map(e => `<p><span class="v ${VERDICT_CLASS[e.verdict] ?? ''}">${esc(String(e.verdict).toUpperCase())}</span> — ${esc(e.claim)}. <span style="color:var(--text3)">${esc(e.use ?? '')}</span></p>`).join('')}
+    ${rows.map(e => { const sv = shownVerdict(e); return `<p><span class="v ${sv.settled ? (VERDICT_CLASS[e.verdict] ?? '') : 'v-ctx'}" title="${esc(sv.note)}">${esc(sv.word)}</span>${sv.settled ? '' : ` <span style="color:var(--text3)">(${esc(sv.note)})</span>`} — ${esc(e.claim)}. <span style="color:var(--text3)">${esc(e.use ?? '')}</span></p>`; }).join('')}
   </div>`;
 }
 

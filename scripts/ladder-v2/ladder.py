@@ -6,8 +6,16 @@
 Which sigma keeps an instrument's daily reach ladder (OH/OL/HL/OC p50/75/90, % of the London-midnight open) on target
 in every sigma regime, walk-forward, CFD (C) and futures (F)? Rules: forge/LADDER_V2_<SYM>_PREREG.md, which follows
 forge/LADDER_V2_NQ_PREREG.md plus the standards from its amendment A2 (3-month blocks; stress windows left out in
-turn; data-fault days left out; price-move flags descriptive only). Sessions after LOCK are never scored (default: the last complete
-London session; LADDER_LOCK=2026-08-21 reproduces the pre-2026-12-03 runs).
+turn; data-fault days left out; price-move flags descriptive only). Sessions after LOCK are never scored. LOCK defaults to the
+lockbox date 2026-08-21 (data-rules: sessions after it are the H-A holdout, forge/LOCKBOX_PROTOCOL.md). A later LOCK needs
+LADDER_LOCK=<date> or LADDER_LOCK=today set on purpose, for a sealed-holdout run under its own prereg; it prints a warning.
+
+Regime grouping for the PRIMARY regime miss (LADDER_REGIME; forge/LADDER_V2_FAIR_RERUN_PREREG.md):
+    live     quintiles of the live arm's own sigma / its trailing 250-session median (as banked; the default, reproduces them)
+    neutral  quintiles of the geometric mean of every arm's sigma / its trailing 250-session median (no arm defines the bins)
+    own      each arm scored in quintiles of its own sigma / its own trailing 250-session median
+Every mode also reports all three groupings and a paired block-bootstrap CI of pinball (ratio) and QLIKE (difference)
+vs A0 per arm, on a separate generator so the registered numbers do not move.
 """
 from __future__ import annotations
 
@@ -34,8 +42,28 @@ def _last_complete_session():
     return (now.normalize() if now.hour >= 22 else now.normalize() - pd.Timedelta(days=1)).tz_localize(None)
 
 
-# LADDER_LOCK=2026-08-21 reproduces the runs made before the caches were extended (2026-12-03).
-LOCK = pd.Timestamp(os.environ["LADDER_LOCK"]) if os.environ.get("LADDER_LOCK") else _last_complete_session()
+LOCKBOX = pd.Timestamp("2026-08-21")       # data-rules: last London session research may score (H-A holdout after it)
+
+
+def lock_from_env(value=None):
+    """LOCK for this run. Unset -> the lockbox date. 'today' -> the last complete session. A date -> that date.
+    Anything past the lockbox scores holdout sessions: allowed only on purpose, so it is announced on stderr.
+    (From 2026-12-03 to 2026-12-12 the unset default was the last complete session; audit 2026-12-12 reverted it.)"""
+    v = (os.environ.get("LADDER_LOCK", "") if value is None else value).strip()
+    if not v:
+        return LOCKBOX
+    d = _last_complete_session() if v.lower() == "today" else pd.Timestamp(v)
+    if d > LOCKBOX:
+        print(f"WARNING ladder.py: LADDER_LOCK={v} -> {d.date()} is past the lockbox {LOCKBOX.date()}: holdout sessions "
+              f"will be scored. Only for a sealed-holdout run under its own prereg.", file=sys.stderr, flush=True)
+    return d
+
+
+LOCK = lock_from_env()
+REGIMES = ("live", "neutral", "own")
+REGIME = os.environ.get("LADDER_REGIME", "live").strip().lower() or "live"
+if REGIME not in REGIMES:
+    raise SystemExit(f"LADDER_REGIME must be one of {REGIMES}, got {REGIME!r}")
 EST = ["yz_10", "ewma_094", "ewma_090", "yz_20", "yz_30", "naive", "har_rv_log"]
 # c: OANDA M1 cache; f: NT8 root; iv: CBOE index or None; ref: ladder_candidates d1 name (positive control 1);
 # live: live estimator (js/forecastLadderIvAdjParams.js); invert: futures quoted the other way up (6J/6S/6C).
@@ -328,8 +356,31 @@ def fit_k(tr):
     return float((zs @ y) / (zs @ zs + 1.0)) / sd, mu
 
 
-def walk_forward(S, sym, track, arms, years=None, quiet=False, train_from=None):
-    """train_from: optional first date of the training window (ladder-mix-2020s); default = all history."""
+def add_regime_cols(W, arms, win=250, minp=60):
+    """Regime ratios for the neutral and own groupings, point in time: each arm's sigma at a session is formed before
+    it, and the trailing median uses the sessions before it (shift 1), as the live 'rel'. rel_neutral = geometric mean
+    of every arm's sigma (NaN unless all are positive) over its trailing median; rel_<arm> = that arm's own ratio
+    (rel_A0 is the live 'rel' itself)."""
+    def ratio(x):
+        return x / x.rolling(win, min_periods=minp).median().shift(1)
+    X = W[list(arms)].astype(float)
+    g = np.exp(np.log(X.where(X > 0)).mean(axis=1, skipna=False))
+    new = {"rel_neutral": ratio(g)}
+    for a in arms:
+        new[f"rel_{a}"] = W["rel"] if a == "A0" else ratio(X[a].where(X[a] > 0))
+    for k, v in new.items():
+        W[k] = v
+
+
+def regime_need(arms, mode=None):
+    """Columns a test row must have under a regime mode (live: just 'rel', as banked)."""
+    mode = REGIME if mode is None else mode
+    return [] if mode == "live" else ["rel_neutral"] + [f"rel_{a}" for a in arms]
+
+
+def walk_forward(S, sym, track, arms, years=None, quiet=False, train_from=None, need=()):
+    """train_from: optional first date of the training window (ladder-mix-2020s); default = all history.
+    need: extra columns a test row must have (regime_need); the regime ratios are added to every test row."""
     years = YEARS if years is None else years
     t0 = pd.Timestamp(train_from) if train_from else pd.Timestamp("1900-01-01")
     S = S.copy()
@@ -358,6 +409,7 @@ def walk_forward(S, sym, track, arms, years=None, quiet=False, train_from=None):
             W["V3"] = W["A0"] * np.exp(kk * (W["x"] - mu))
         if "B_har_iv" in arms:
             W["B_har_iv"] = 0.5 * (W[har_col(sym)] + W["V4"])
+        add_regime_cols(W, arms)
         tr = W[(W["date"] < start) & (W["date"] >= t0)]
         te = W[(W["date"] >= start) & (W["date"] < end)].copy()
         te["year"] = Y
@@ -371,15 +423,29 @@ def walk_forward(S, sym, track, arms, years=None, quiet=False, train_from=None):
     T = pd.concat(out, ignore_index=True)
     cols = [f"{a}_{q}_{t}" for a in arms for q in QS for t in TAUS]
     n0 = len(T)
-    T = T.dropna(subset=cols + ["rel"])
+    T = T.dropna(subset=cols + ["rel"] + list(need))
     if not quiet:
         say(f"  {track}: test rows {len(T)} (dropped {n0 - len(T)} with a missing arm or regime)")
     return T
 
 
-def quintiles(T):
-    edges = np.quantile(T["rel"], [0.2, 0.4, 0.6, 0.8])
-    return np.searchsorted(edges, T["rel"].to_numpy())
+def quintiles(T, col="rel"):
+    edges = np.quantile(T[col], [0.2, 0.4, 0.6, 0.8])
+    return np.searchsorted(edges, T[col].to_numpy())
+
+
+def regime_labels(T, arms, mode=None):
+    """Quintile labels for the PRIMARY: (n,) for live / neutral, (n, arms) for own (each arm on its own ratio)."""
+    mode = REGIME if mode is None else mode
+    if mode == "live":
+        return quintiles(T)
+    if mode == "neutral":
+        return quintiles(T, "rel_neutral")
+    return np.column_stack([quintiles(T, f"rel_{a}") for a in arms])
+
+
+def arm_labels(q, k):
+    return q if q.ndim == 1 else q[:, k]
 
 
 def exceed(T, arms):
@@ -390,6 +456,9 @@ def exceed(T, arms):
 
 def primary(R, Wq, idx):
     w = Wq[idx]; cnt = w.sum(0)
+    if w.ndim == 3:                                   # own grouping: per-arm bins, Wq (n, arms, 5)
+        rate = np.einsum("nak,nac->akc", w, R[idx]) / np.maximum(cnt, 1)[:, :, None]
+        return np.abs(rate - TG6[None, None, :]).mean((1, 2)) * 100
     rate = np.einsum("nk,nac->akc", w, R[idx]) / np.maximum(cnt, 1)[None, :, None]
     return np.abs(rate - TG6[None, None, :]).mean((1, 2)) * 100
 
@@ -401,6 +470,8 @@ def blocks(n, rng, block=BLOCK):
 
 
 def floor_dist(Wq, rng):
+    if Wq.ndim == 3:                                  # own grouping: every arm's bins hold the same counts (quintiles)
+        Wq = Wq[:, 0]
     cnt = Wq.sum(0).astype(np.int64)
     d = rng.binomial(cnt[None, :, None].repeat(B, 0).repeat(6, 2), TG6[None, None, :]) / cnt[None, :, None]
     return np.abs(d - TG6[None, None, :]).mean((1, 2)) * 100
@@ -414,7 +485,7 @@ def pinball(T, a):
 def diff_ci(T, arms, elig, i0, rng, q=None):
     """90% CI of (winner re-selected in each block-bootstrap draw - A0), and the point PRIMARY per arm.
     q: quintile labels to use (halves keep the pooled edges, as registered); None = recut on these rows."""
-    q = quintiles(T) if q is None else q
+    q = regime_labels(T, arms) if q is None else q
     Wq = np.eye(5)[q]; R, _ = exceed(T, arms)
     BI = blocks(len(T), rng)
     PB = np.array([primary(R, Wq, b) for b in BI])
@@ -440,7 +511,7 @@ def top_windows(T, k=4, w=63):
 
 
 def score_track(sym, T, track, arms, rng, flags):
-    q = quintiles(T); Wq = np.eye(5)[q]
+    q = regime_labels(T, arms); Wq = np.eye(5)[q]
     R, U = exceed(T, arms); n = len(T)
     i0 = arms.index("A0")
     guard = np.abs(U.mean(0) - TG12[None, :]).mean(1) * 100
@@ -482,7 +553,8 @@ def score_track(sym, T, track, arms, rng, flags):
     by_q = {}
     for a in dict.fromkeys(["A0", arms[chosen], arms[win], "H8"]):
         k = arms.index(a)
-        by_q[a] = [[float(R[q == j, k, 0].mean() * 100), float(R[q == j, k, 1].mean() * 100)] for j in range(5)]
+        qk = arm_labels(q, k)
+        by_q[a] = [[float(R[qk == j, k, 0].mean() * 100), float(R[qk == j, k, 1].mean() * 100)] for j in range(5)]
     res["hl75_hl90_by_quintile"] = by_q
     res["hl75_hl90_by_year"] = {a: {int(y): [float((g["hl"] > g[f"{a}_hl_75"]).mean() * 100),
                                              float((g["hl"] > g[f"{a}_hl_90"]).mean() * 100)] for y, g in T.groupby("year")}
@@ -519,8 +591,73 @@ def score_track(sym, T, track, arms, rng, flags):
             f"{'' if 'descriptive' in k or v['ci90'][1] < 0 else '  <-- FAILS'}")
     for a, rows in by_q.items():
         say(f"  HL>p75/p90 by quintile {a:14}: " + "  ".join(f"Q{j + 1} {r[0]:4.1f}/{r[1]:4.1f}" for j, r in enumerate(rows)))
-    say(f"  VERDICT {sym} {track}: {verdict}")
+    say(f"  VERDICT {sym} {track}: {verdict}   (regime grouping: {REGIME})")
+    res["regime"] = REGIME
+    res["regime_report"] = regime_report(T, arms, elig, i0, chosen)
+    if REGIME == "neutral":
+        res["fair"] = fair_verdict(res, ci)
+        say(f"  FAIR VERDICT {sym} {track}: {res['fair']['verdict']}  {res['fair']['gates']}")
     return res
+
+
+def regime_report(T, arms, elig, i0, chosen):
+    """Reported for every mode, on rows that have all three groupings, with its own generator (seed SEED) so the
+    registered stream is untouched: per grouping the PRIMARY per arm, the re-selected winner - A0 and the chosen arm -
+    A0 (90% block CIs, the same draws for every grouping); and a paired CI of each arm vs A0 on pinball (ratio of mean
+    loss, HL/OH/OL x p50/75/90 as pinball()) and QLIKE vs the squared NY-day return (difference of means)."""
+    rg = np.random.default_rng(SEED)
+    ok = np.isfinite(T[["rel", "rel_neutral"] + [f"rel_{a}" for a in arms]].to_numpy(float)).all(1)
+    Tm = T[ok].reset_index(drop=True); n = len(Tm)
+    R, _ = exceed(Tm, arms); BI = blocks(n, rg); rows = np.arange(B)
+    ci = lambda d: [float(np.quantile(d, 0.05)), float(np.quantile(d, 0.95))]
+    out = {"n": n, "dropped_without_all_groupings": int((~ok).sum()), "groupings": {}}
+    for g in REGIMES:
+        Wq = np.eye(5)[regime_labels(Tm, arms, g)]
+        PB = np.array([primary(R, Wq, b) for b in BI]); pt = primary(R, Wq, np.arange(n))
+        sel = np.argmin(PB + np.where(elig, 0, np.inf)[None, :], 1)
+        win = min((i for i in range(len(arms)) if elig[i]), key=lambda i: pt[i])
+        out["groupings"][g] = {"primary": {a: float(pt[i]) for i, a in enumerate(arms)}, "winner": arms[win],
+                               "reselected_minus_A0_ci90": ci(PB[rows, sel] - PB[:, i0]),
+                               "chosen_minus_A0": float(pt[chosen] - pt[i0]),
+                               "chosen_minus_A0_ci90": ci(PB[:, chosen] - PB[:, i0])}
+    Lp = np.column_stack([sum(V.pinball_loss(Tm[q].to_numpy(), Tm[f"{a}_{q}_{t}"].to_numpy(), t / 100)
+                              for q in ("hl", "oh", "ol") for t in TAUS) for a in arms])
+    M = np.stack([Lp[b].mean(0) for b in BI]); M = M / M[:, [i0]]
+    out["pinball_vs_A0"] = {a: {"ratio": float(Lp[:, i].mean() / Lp[:, i0].mean()), "ci90": ci(M[:, i])}
+                            for i, a in enumerate(arms)}
+    if "r2_d" in Tm:
+        okq = (np.isfinite(Tm["r2_d"]) & (Tm["r2_d"] >= 0)).to_numpy()
+        h = Tm[arms].to_numpy(float) ** 2
+        Lq = np.where(okq[:, None], np.log(h) + Tm["r2_d"].to_numpy(float)[:, None] / h, np.nan)
+        M = np.stack([np.nanmean(Lq[b], 0) for b in BI]); M = M - M[:, [i0]]
+        pt = np.nanmean(Lq, 0)
+        out["qlike_minus_A0"] = {a: {"diff": float(pt[i] - pt[i0]), "ci90": ci(M[:, i])} for i, a in enumerate(arms)}
+        out["qlike_n"] = int(okq.sum())
+    c = arms[chosen]
+    say(f"  regime groupings on {n} rows (chosen {c}):")
+    for g, v in out["groupings"].items():
+        say(f"    {g:8} A0 {v['primary']['A0']:.2f}  chosen {v['primary'][c]:.2f}  winner {v['winner']}  chosen-A0 "
+            f"CI [{v['chosen_minus_A0_ci90'][0]:+.2f},{v['chosen_minus_A0_ci90'][1]:+.2f}]  re-selected-A0 CI "
+            f"[{v['reselected_minus_A0_ci90'][0]:+.2f},{v['reselected_minus_A0_ci90'][1]:+.2f}]")
+    pv = out["pinball_vs_A0"][c]
+    say(f"    pinball {c}/A0 {pv['ratio']:.4f} CI [{pv['ci90'][0]:.4f},{pv['ci90'][1]:.4f}]" + (
+        f"   QLIKE {c}-A0 {out['qlike_minus_A0'][c]['diff']:+.4f} CI [{out['qlike_minus_A0'][c]['ci90'][0]:+.4f},"
+        f"{out['qlike_minus_A0'][c]['ci90'][1]:+.4f}]" if "qlike_minus_A0" in out else ""))
+    return out
+
+
+def fair_verdict(res, ci):
+    """forge/LADDER_V2_FAIR_RERUN_PREREG.md: VALIDATED needs (1) the registered rule on neutral bins (pooled re-selected
+    CI and every registered check < 0), (2) chosen - A0 < 0 on own bins (90% CI upper), (3) pinball chosen/A0 90% CI
+    upper < 1, and the chosen arm is not A0. Otherwise NULL when the neutral pooled CI lower bound > -0.3pp, else
+    UNDERPOWERED. (BH across cells and the inventory demotion are applied by the banking script.)"""
+    rr, c = res["regime_report"], res["chosen"]
+    gates = {"neutral_rule": res["verdict"] == "VALIDATED",
+             "own_chosen_beats_A0": rr["groupings"]["own"]["chosen_minus_A0_ci90"][1] < 0,
+             "pinball_sharper": rr["pinball_vs_A0"][c]["ci90"][1] < 1.0,
+             "chosen_not_A0": c != "A0"}
+    v = "VALIDATED" if all(gates.values()) else ("NULL" if ci[0] > -0.3 else "UNDERPOWERED")
+    return {"verdict": v, "gates": gates, "neutral_ci90_reselected": ci}
 
 
 def mirror(sym, S, track, rng, draws=20):
@@ -621,6 +758,8 @@ def cmd_score(sym, race="main"):
     OUT = out_dir(sym); rng = np.random.default_rng(SEED); arms = arms_for(sym, iv_race)
     sfx = "_iv" if iv_race else ""
     tracks = ("C",) if iv_race else tuple(tracks_for(sym))
+    if os.environ.get("LADDER_TRACKS"):               # score committed rows without the M1 files (a code-path check)
+        tracks = tuple(t for t in os.environ["LADDER_TRACKS"].split(",") if (OUT / f"rows_{t}.parquet").exists())
     flags_p = ROOT / f"analysis/output/data_screens/{sym}/flags.csv"
     flags = pd.read_csv(flags_p, parse_dates=["date"]) if flags_p.exists() else None
     say(f"{sym} ({race} race): arms {arms}; flags {'from ' + rel(flags_p) if flags is not None else 'MISSING'}")
@@ -629,12 +768,19 @@ def cmd_score(sym, race="main"):
         raise SystemExit("positive control 2 FAILED: nothing scored")
     files = ([m1_paths(sym, "C")] if "C" in tracks else []) +             ([m1_paths(sym, "F", "unadj"), m1_paths(sym, "F", "ratio")] if "F" in tracks else []) +             [OUT / f"rows_{t}.parquet" for t in tracks] + ([flags_p] if flags is not None else [])
     res = {"symbol": sym, "race": race, "test_years": [min(YEARS), max(YEARS)], "seed": SEED, "B": B, "block": BLOCK,
+           "lock": str(LOCK.date()), "regime": REGIME,
            "arms": arms, "positive_control_2": pc, "build": json.loads((OUT / "build.json").read_text()),
-           "input_sha256": input_hashes([rel(f) for f in files])}
+           "input_sha256": input_hashes([rel(f) for f in files if Path(f).exists()]),
+           "inputs_missing": [rel(f) for f in files if not Path(f).exists()]}
+    say(f"LOCK {LOCK.date()} (sessions after it are never scored); regime grouping {REGIME}")
     for track in tracks:
         S = pd.read_parquet(OUT / f"rows_{track}.parquet")
+        late = S["date"] > LOCK
+        if late.any():                                # rows built under a later LOCK: never score past this one
+            say(f"  {track}: {int(late.sum())} rows after LOCK {LOCK.date()} left out")
+            S = S[~late].reset_index(drop=True)
         S["rel"] = S["A0"] / S["A0"].rolling(250, min_periods=60).median().shift(1)
-        T = walk_forward(S, sym, track, arms)
+        T = walk_forward(S, sym, track, arms, need=regime_need(arms))
         T.to_parquet(OUT / f"test_{track}{sfx}.parquet")
         res[track] = score_track(sym, T, track, arms, rng, flags)
         res[track]["mirror"] = mirror(sym, S, track, rng)
@@ -643,7 +789,7 @@ def cmd_score(sym, race="main"):
             non = [a for a in arms if a not in ivs and res[track]["arms"][a]["eligible"]]
             bi = min(ivs, key=lambda a: res[track]["arms"][a]["primary"])
             bn = min(non, key=lambda a: res[track]["arms"][a]["primary"])
-            q = quintiles(T); Wq = np.eye(5)[q]; R, _ = exceed(T, [bi, bn]); BI = blocks(len(T), rng)
+            q = regime_labels(T, [bi, bn]); Wq = np.eye(5)[q]; R, _ = exceed(T, [bi, bn]); BI = blocks(len(T), rng)
             d = np.array([float(np.subtract(*primary(R, Wq, b_))) for b_ in BI])
             out = {"iv": bi, "non_iv": bn, "point": res[track]["arms"][bi]["primary"] - res[track]["arms"][bn]["primary"],
                    "ci90": [float(np.quantile(d, .05)), float(np.quantile(d, .95))]}

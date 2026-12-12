@@ -5,6 +5,8 @@
  *
  * Pure. Tested in js/marketBoards.test.mjs.
  */
+import { netLiquidityBn } from './netLiquidity.js';
+import { changeBp } from './terminal/ratesBoardCore.js';   // "20d" = 28 calendar days before the last print, the one definition the rates board and /api/rates use
 const r1 = x => (Number.isFinite(x) ? +x.toFixed(1) : null), r2 = x => (Number.isFinite(x) ? +x.toFixed(2) : null);
 const last = s => (s?.length ? s.at(-1) : null);
 /** The value n observations before the last (or null). */
@@ -40,20 +42,50 @@ export function changeCorr(a, b, n = 60) {
  * 20-day changes in bp, the 2y gap to the US and its 20-day change, the currency's 20-day move, and how the 2y gap and
  * the currency have moved together over 60 days (correlation of daily changes).
  */
+/**
+ * The direction words, computed so no reader has to infer them (validation 2026-12-12: with the 2y +32bp and the 10y +4bp
+ * over 20 days the desk wrote 'steepening', and with every gap moving in the dollar's favour it wrote 'every non-US 2y
+ * gap narrowed'). chgSlope20d = the 2s10s slope on the shared latest date minus the slope 20 observations of the 2y
+ * earlier (bp); curve20d names it. gapMove20d words gapChg20d by who it favours, never 'narrowed' or 'widened' (a gap
+ * near zero can cross it, and 'narrow' reads as the opposite of the sign for a negative gap).
+ */
+function curveWords(ccy, s, both, gap) {
+  const out = {};
+  const y2 = s.y2 ?? [], i0 = both ? y2.findLastIndex(p => p.date <= both) : -1;
+  if (i0 >= 20) {
+    const d0 = y2[i0].date, d20 = y2[i0 - 20].date, a = asOf(s.y10, d0), b = asOf(s.y10, d20);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      const chg = r1(((a - y2[i0].value) - (b - y2[i0 - 20].value)) * 100);
+      out.chgSlope20d = chg;
+      out.curve20d = Math.abs(chg) < 2 ? `2s10s little changed (${chg >= 0 ? '+' : ''}${chg}bp) from ${d20} to ${d0}` : `2s10s ${chg > 0 ? 'steepened' : 'flattened'} ${Math.abs(chg)}bp from ${d20} to ${d0}`;
+    }
+  }
+  if (gap?.length > 20) {
+    const g = r1((gap.at(-1).value - gap.at(-21).value) * 100);
+    out.gapMove20d = Math.abs(g) < 1 ? `2y gap to the US little changed over 20 days (${g}bp)` : `2y gap to the US moved ${Math.abs(g)}bp in ${g < 0 ? 'USD' : ccy}'s favour over 20 days (${ccy} 2y ${g < 0 ? 'fell' : 'rose'} relative to the US 2y; gapChg20d ${g > 0 ? '+' : ''}${g})`;
+  }
+  return out;
+}
 export function yieldBoard(series, fx = {}) {
   const us2 = series.USD?.y2 ?? [];
   const rows = YIELD_COUNTRIES.map(c => {
     const s = series[c.ccy] ?? {}, y2 = last(s.y2), y10 = last(s.y10);
     const gap = c.ccy === 'USD' ? null : (s.y2 ?? []).map(p => ({ date: p.date, value: p.value - (asOf(us2, p.date) ?? NaN) })).filter(p => Number.isFinite(p.value));
     const f = fx[c.ccy] ?? [];
-    return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: [y2?.date, y10?.date].filter(Boolean).sort()[0] ?? null,
-      slope: y2 && y10 ? r1((y10.value - y2.value) * 100) : null,
-      chg2y20d: y2 && ago(s.y2, 20) != null ? r1((y2.value - ago(s.y2, 20)) * 100) : null, chg10y20d: y10 && ago(s.y10, 20) != null ? r1((y10.value - ago(s.y10, 20)) * 100) : null,
+    // Slope on the latest date both legs have (2026-12-11: the US 2y came from an 8 Dec store and the 10y from 9 Dec,
+    // so the board showed 9bp when FRED gave 18bp on 8 Dec and 14bp on 9 Dec).
+    const both = [y2?.date, y10?.date].filter(Boolean).sort()[0] ?? null;
+    const s2 = both ? asOf(s.y2, both) : null, s10 = both ? asOf(s.y10, both) : null;
+    return { ...c, y2: y2?.value ?? null, y10: y10?.value ?? null, asOf: both,
+      slope: y2 && y10 && Number.isFinite(s2) && Number.isFinite(s10) ? r1((s10 - s2) * 100) : null,
+      // 20d = 28 calendar days before the last print (until 2026-12-12 it was 20 prints back, so the US 2y "20d" read +22bp here, +5 on the rates board, -10 on /api/rates)
+      chg2y20d: r1(changeBp(s.y2, 28)), chg10y20d: r1(changeBp(s.y10, 28)),
       gapToUs: gap?.length ? r1(gap.at(-1).value * 100) : null, gapChg20d: gap?.length > 20 ? r1((gap.at(-1).value - gap.at(-21).value) * 100) : null,
+      ...curveWords(c.ccy, s, both, gap),
       fxChg20d: f.length > 20 ? r2((f.at(-1).value / f.at(-21).value - 1) * 100) : null, gapFxCorr: gap ? changeCorr(gap, f) : null,
       spark2y: spark(s.y2), sparkGap: gap ? spark(gap) : [] };
   });
-  return { rows, label: 'government yields, daily from each issuer; gap = 2y minus the US 2y (bp); currency move vs the dollar' };
+  return { rows, label: 'government yields, daily from each issuer; gap = 2y minus the US 2y (bp): a fall in gapChg20d is a move in the dollar\'s favour; chgSlope20d < 0 = the curve flattened; currency move vs the dollar' };
 }
 
 // ── 2. The credit board ──────────────────────────────────────────────────────────────────────────────────────────
@@ -63,13 +95,26 @@ export const CREDIT_SERIES = [
   { id: 'BAMLHE00EHYIOAS', label: 'Euro high yield', group: 'Europe' }, { id: 'BAMLEMCBPIOAS', label: 'EM corporate', group: 'EM' },
 ];
 /** series: { FREDID: [{date, value}] } option-adjusted spreads in %. Spreads reported in bp. */
+// The window pctile(s, n) actually used: FRED now serves the ICE BofA series only from 2023-12-12, so "5y" (1260 prints) is ~3 years. Measured, not assumed.
+export function windowOf(s, n) {
+  const w = (s ?? []).slice(-n); if (w.length < 2) return { n: w.length, from: w[0]?.date ?? null, years: null, full: false };
+  return { n: w.length, from: w[0].date, years: Math.round((Date.parse(w.at(-1).date) - Date.parse(w[0].date)) / (365.25 * 864e5) * 10) / 10, full: w.length >= n };
+}
+// "stress" needs an absolute floor as well as a high 1-year percentile (validation 2026-12-12: HY 376bp after a calm year read "stress" on percentile alone,
+// beside today.html calling the same spread contained). Floor = the HY level creditCore's gate treats as stressed (js/creditCore.js stressBps 450).
+export const CREDIT_STRESS_FLOOR_BP = 450;
 export function creditBoard(series) {
   const rows = CREDIT_SERIES.map(c => { const s = series[c.id] ?? [], l = last(s);
     return { ...c, oas: l ? Math.round(l.value * 100) : null, asOf: l?.date ?? null, chg20d: l && ago(s, 20) != null ? Math.round((l.value - ago(s, 20)) * 100) : null,
-      pctile1y: pctile(s), pctile5y: pctile(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
+      pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
   const hy = rows.find(r => r.id === 'BAMLH0A0HYM2');
-  const state = !hy?.oas ? null : hy.chg20d >= 75 || hy.pctile1y >= 90 ? 'stress' : hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
-  return { rows, state, label: 'ICE BofA option-adjusted spreads via FRED; bp; percentile = where today sits in the last year' };
+  const fast = hy?.chg20d >= 75, highPct = hy?.pctile1y >= 90, aboveFloor = hy?.oas >= CREDIT_STRESS_FLOOR_BP;
+  // a top-decile year below the floor is 'widening' (the watch level), not 'stress'; the thresholds themselves are unchanged
+  const state = !hy?.oas ? null : fast || (highPct && aboveFloor) ? 'stress' : highPct || hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
+  const stateWhy = !hy?.oas ? null : fast ? `HY +${hy.chg20d}bp in 20 days (75bp or more)` : highPct ? `HY at the ${hy.pctile1y}th percentile of the past year, ${aboveFloor ? 'at or above' : `below the ${CREDIT_STRESS_FLOOR_BP}bp floor, so not called stress`} (${hy.oas}bp)` : null;
+  const yrs = hy?.pctile5yWindow?.years;
+  return { rows, state, stateWhy, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+    label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 
 // ── 3. The liquidity board ───────────────────────────────────────────────────────────────────────────────────────
@@ -78,12 +123,13 @@ export function creditBoard(series) {
  * weekly) minus reverse repo (RRPONTSYD, $bn daily); reserves (WRESBAL, $m weekly) beside it. Reported in $bn.
  */
 export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESBAL = [] } = {}) {
-  const net = WALCL.map(p => { const tga = asOf(WTREGEN, p.date), rrp = asOf(RRPONTSYD, p.date); return tga != null && rrp != null ? { date: p.date, value: (p.value - tga) / 1000 - rrp } : null; }).filter(Boolean);
+  // net liquidity through the one definition (js/netLiquidity.js netLiquidityBn: WALCL $M, WTREGEN $M, RRP $bn), 2026-12-12; was a hand copy
+  const net = WALCL.map(p => { const tga = asOf(WTREGEN, p.date), rrp = asOf(RRPONTSYD, p.date); return tga != null && rrp != null ? { date: p.date, value: netLiquidityBn(p.value, tga, rrp) } : null; }).filter(Boolean);
   const chg = (s, n) => (s.length > n ? r1(s.at(-1).value - s.at(-1 - n).value) : null);
   const item = (label, s, scale = 1, weeks = true) => { const v = s.map(p => ({ date: p.date, value: p.value * scale })), l = last(v); return { label, value: l ? r1(l.value) : null, asOf: l?.date ?? null, chg4w: weeks ? chg(v, 4) : chg(v, 20), chg13w: weeks ? chg(v, 13) : chg(v, 65), pctile: pctile(v, weeks ? 260 : 1260), spark: spark(v, weeks ? 52 : 120) }; };
-  const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
+  const items = [item('Net liquidity', net), item('Fed balance sheet', WALCL, 1 / 1000), item('Treasury cash (TGA, H.4.1 week average)', WTREGEN, 1 / 1000), item('Reverse repo', RRPONTSYD, 1, false), item('Bank reserves', WRESBAL, 1 / 1000)];
   const n = items[0], state = n.chg4w == null ? null : n.chg4w <= -150 ? 'draining' : n.chg4w >= 150 ? 'adding' : 'steady';
-  return { items, state, label: '$bn; net liquidity = Fed assets - TGA - reverse repo (weekly)' };
+  return { items, state, label: '$bn; net liquidity = Fed assets (Wednesday level) - TGA (H.4.1 week average, WTREGEN) - reverse repo (weekly); percentile = last 5 years' };
 }
 
 // ── 4. Cross-currency basis ──────────────────────────────────────────────────────────────────────────────────────
@@ -95,6 +141,19 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
 export const xccyBasis = (F, S, t, ru, rf, fxBasis = 360) => ((S * (1 + (ru / 100) * t / 360) / F - 1) * fxBasis / t * 100 - rf) * 100;
 export const XCCY = { EUR: { root: '6E', fxBasis: 360, rate: '€STR' }, GBP: { root: '6B', fxBasis: 365, rate: 'SONIA' }, JPY: { root: '6J', fxBasis: 360, rate: 'TONA' }, CHF: { root: '6S', fxBasis: 360, rate: 'SARON (policy rate proxy)' } };
 /** The live board from the laptop's pull: { asOf, legs: { EUR: { F, S, t, contract } } } and overnight rates { USD, EUR, GBP, JPY, CHF } (%). */
+/**
+ * An overnight rate (SOFR, ESTR, SONIA) brought up to today's policy setting. The published fixing runs a day or two behind (on the morning
+ * after the 9 Dec 2026 hike the latest SOFR was still the pre-hike 3.91), and the basis holds it flat for ~92 days, so a policy move after the
+ * fixing's date is added to it: value = fixing + (policy now - policy on the fixing's date). on, policy: [{ date, value }] ascending.
+ * Returns { value, date, adjBp } or null.
+ */
+export function overnightToPolicy(on, policy) {
+  const o = last(on); if (!o || !Number.isFinite(o.value)) return null;
+  const p1 = last(policy), p0 = asOf(policy, o.date);
+  if (!p1 || p0 == null || p1.date <= o.date || !Number.isFinite(p1.value) || Math.abs(p1.value - p0) < 1e-9) return { value: o.value, date: o.date, adjBp: 0 };
+  return { value: +(o.value + p1.value - p0).toFixed(4), date: o.date, adjBp: Math.round((p1.value - p0) * 100), policyDate: p1.date };
+}
+
 export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];
@@ -133,7 +192,7 @@ export function worldStress(i = {}) {
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);
-  if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}`); }
+  if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; const asOf = i.cycle.asOfDay ?? i.cycle.asOf; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}${asOf ? ` (BIS, as of ${asOf}; decisions since then not in it)` : ''}`); }
   const score = tiles.reduce((a, t) => a + LV[t.level], 0), reds = tiles.filter(t => t.level === 'stress').length;
   const overall = !tiles.length ? null : reds >= 2 || score >= tiles.length ? 'stress' : reds === 1 || score >= 2 ? 'watch' : 'calm';
   return { overall, score, tiles, label: 'each input green (ok), amber (watch) or red (stress); overall stress with two reds, watch with one red or two ambers' };

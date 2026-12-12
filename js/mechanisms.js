@@ -114,7 +114,7 @@ export const MECHANISMS = {
       'If NEITHER explains it, the buyer is someone who does not care about either — a central bank adding reserves, or somebody frightened. That is the third and fourth gold, and you identify them by elimination rather than by a number.',
     ],
     see: 'Gold, the 10-year TIPS yield and the broad dollar on one screen. Two of them should explain most days; the days they do not are the interesting ones.',
-    tested: 'The rates and dollar legs are measured on the board every day. The "fear gold" leg tested NULL here — gold does not reliably rise on fear — so treat the elimination case as "something not on this board", not as proof of a panic.',
+    tested: 'The rates and dollar legs are measured on the board every day. The "fear gold" leg is UNDERPOWERED here (fear-gold, re-run 2026-11-28: no fear bid shown, none ruled out) — so treat the elimination case as "something not on this board", not as proof of a panic.',
     tv: { main: 'OANDA:XAUUSD', compare: ['OANDA:USB10YUSD', 'FRED:DFII10'], expr: null,
           invert: ['OANDA:USB10YUSD'],
           note: 'Gold is OANDA-native. The 10-year bond stands in for the rates leg and runs upside down to the yield. There is no OANDA dollar index — the nearest OANDA-native dollar is EURUSD read inverted, or use TVC:DXY.' },

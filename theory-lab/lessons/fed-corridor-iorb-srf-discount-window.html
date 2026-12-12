@@ -50,7 +50,7 @@
       <li><strong>The ceiling:</strong> the <strong>Standing Repo Facility (SRF)</strong>, made permanent in July 2021, lends cash against Treasuries at a fixed minimum rate. Nobody eligible should pay much more than that in the market. The <strong>discount window</strong> lends to banks at the same top-of-range rate, but borrowing there carries a stigma.</li>
       <li><strong>The mid-month chain:</strong> on tax dates, cash leaves money market funds, funds pull cash out of repo, cash gets scarcer, and SOFR rises. It's a calendar effect, not a crisis.</li>
       <li><strong>Two real tests:</strong> in September 2019 there was no standing ceiling, and SOFR spiked far above the target range until the Fed restarted repo operations. In March 2023, after SVB failed, discount-window borrowing hit a record and the Fed launched a new facility, the BTFP.</li>
-      <!-- DESK:START --><li><strong>The desk's verdict:</strong> SOFR above the floor and SRF usage are <strong>not stress signals</strong> (<code>funding-stress</code>, NULL). A drawn SRF was followed by a <em>calmer</em> tape, −0.561 ATR. That was the opposite of the desk's own written prior, and it matches the "arbitrage, not collapse" reading.</li><!-- DESK:END -->
+      <!-- DESK:START --><li><strong>The desk's verdict:</strong> the test of SOFR above the floor and SRF usage as stress signals (<code>funding-stress</code>) was banked NULL, but it is reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, so it is not settled. As banked, a drawn SRF was followed by a <em>calmer</em> tape, −0.561 ATR, the opposite of the desk's own written prior; read that as unconfirmed until the re-run.</li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -590,7 +590,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>funding-stress: a drawn SRF was followed by a CALMER tape, not a wider one.</strong> 21 episodes. SPX500
+    <span><strong>funding-stress (banked null; reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, not settled): as run, a drawn SRF was followed by a CALMER tape, not a wider one.</strong> 21 episodes. SPX500
     next-5-session range <strong>−0.561 ATR [−0.984, −0.181]</strong> versus control, negative in both halves (−0.928 /
     −0.228). EUR/USD −0.483 [−1.150, +0.119] and USD/JPY +0.417 [−0.066, +0.963] are both null. And the SRF is drawn on
     <strong>667 of 2,123 sessions (31%)</strong>, which makes "the backstop was used" routine plumbing rather than a stress
@@ -658,7 +658,7 @@
     <p style="margin-bottom:0">
       The catalogue's policy group carries SOFR, IORB, the SRF (<code>RPONTSYD</code>), the ON RRP (<code>RRPONTSYD</code>)
       and the discount window (<code>WLCFLPCL</code>). The verdicts quoted above are the ledger entries
-      <code>funding-stress</code> (null) and <code>repo-stress-range</code> (context) in <code>js/deskEvidence.js</code>.
+      <code>funding-stress</code> (banked null, reopened by a code audit 2026-10-31, not settled) and <code>repo-stress-range</code> (context) in <code>js/deskEvidence.js</code>.
       The discount-window series has not been tested; the 94.7%-non-zero usage rate means any test must use its level, not
       a used/not-used flag.
     </p>
@@ -699,7 +699,7 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Each wall is an arbitrage.</strong> No one lends below what the Fed pays them; no one with access borrows above what the Fed charges.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>The mid-month chain is calendar, not crisis.</strong> Tax date → money fund withdrawals → funds pull cash from repo → cash scarcer → SOFR lifts.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Two doors, two meanings.</strong> The SRF is the routine price cap; the discount window is the stigmatised emergency door, used in size in March 2023 alongside the new BTFP.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>SOFR above the floor is not a stress signal on this desk's data (funding-stress, NULL).</strong> 12 of 15 non-month-end episodes land on the 14th–18th of a month.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>SOFR above the floor has not been shown to be a stress signal on this desk's data (funding-stress: banked null, reopened by a code audit 2026-10-31: its SRF series was mostly small operational tests, merged into one episode, not settled).</strong> 12 of 15 non-month-end episodes land on the 14th–18th of a month.</span></div><!-- DESK:END -->
     <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>A drawn SRF did not precede a wider tape; the desk's prior lost.</strong> SPX500 −0.561 ATR [−0.984, −0.181] (calmer), with the SRF drawn on 667 of 2,123 sessions (31%). Reported as measured, not as proof the backstop works.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>The ceiling is soft, and the sample has no 2008-style crisis.</strong> September 2019's spike happened without a standing ceiling.<!-- DESK:START --> Whether stress matters when no facility caps it is still untested here.<!-- DESK:END --></span></div>
   </div>

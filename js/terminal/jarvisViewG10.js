@@ -4,7 +4,7 @@
 //   FUNDING:   SOFR 99th percentile − IORB, SOFR − IORB, SOFR − TGCR (bp, with where today sits in the last 250 sessions), reverse repo, reserves, the TGA, money-fund repo with the Fed,
 //              the last 2y / 10y / 30y auctions (bid-to-cover percentile vs the last 12 of that tenor), and the calendar note (month-end, mid-month settlement and tax dates).
 // Data: /api/g10-rates and /api/funding-board (js/helixRoutes.js, from the R2 archive). The maths is in js/helixData.js; the formatting in jarvisG10Core.js.
-// DESCRIPTION ONLY. The gap to the US is context (deskEvidence nonus-yield-gap-label); its direction and range tests are NULL. Funding readings tested NULL as stress signals (funding-stress).
+// DESCRIPTION ONLY. The gap to the US is context (deskEvidence nonus-yield-gap-label); its direction and range tests are NULL. Funding readings are not a tested stress signal: the study (funding-stress) was reopened by a code audit 2026-10-31 (SRF test operations counted as draws), not settled.
 import { registerJarvisModule } from './jarvisModules.js';
 import { g10Rows, fundingRows, auctionRows, g10Brief, zTxt } from './jarvisG10Core.js';
 import { asOfInfo, drawAsOf } from './helixAsOf.js';

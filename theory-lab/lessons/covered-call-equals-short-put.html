@@ -528,7 +528,7 @@
   <!-- DESK:START -->
   <div class="tl-verdict null">
     <span class="tl-verdict-tag">Desk test: nothing found</span>
-    <span><strong>Pinning to max pain (oi-max-pain):</strong> "price pins to options max pain into expiry" was tested on 2026-09-10 and came back null; the publish-lag timing risk, DTE, gamma, sign convention and spot basis were all checked. The honest weakness: the entry records <strong>no sample size and no interval</strong>, which makes it the weakest null in the ledger. Read it as "not shown", not "proven false". Max pain is a level to know about, not a magnet.</span>
+    <span><strong>Pinning to max pain (oi-max-pain):</strong> "price pins to options max pain into expiry" was tested on 2026-09-10 and banked null, but a code audit (2026-10-31) reopened it: it scored next-day returns on all days rather than the pin into expiry, and the spot basis was not handled. Not settled. The entry also records <strong>no sample size and no interval</strong>. Read it as "not shown", not "proven false". Max pain is a level to know about, not a tested magnet.</span>
   </div>
   <!-- DESK:END -->
   <!-- DESK:START --><div class="tl-desktool">🛠 On the desk: <a href="../../oi-dashboard.html">OI Analytics</a> shows put/call open interest, max pain and the GEX flip; read its call-heavy days with this lesson in mind, since open interest never records who opened the contract.</div><!-- DESK:END -->

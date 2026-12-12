@@ -36,6 +36,9 @@
     (from 21:00 London, retried until every market has prices) from the options capture’s implied vol (FX, gold) or the CBOE vol index
     (NQ VXN, SPX VIX, DOW VXD, US2000 RVX). Most trades lose 1R and a few 5R winners carry the result, so it needs a few hundred trades
     before the number means much. <code>forge/RULE_A_BOOK_FORWARD_PREREG.md</code>; older arm <code>forge/BREAK_IVRV_PREREG.md</code>.
+    <br><b>Evidence status:</b> the backtest pass this rule comes from (<code>break-ivrv</code>) is <b>unconfirmed: reopened by audit 2026-12-11</b>
+    (design: its 5 checks reuse the trades the rich-IV lead was found on, so they add little independent evidence; the best 1% of trades carry 64%;
+    the edge is about one spread). Rule A before 2020 was null (<code>rule-a-pre2020</code>). Only this forward record can confirm it.
   </div>
   <button onclick="tick()">▶ Run a check now</button>
   <button class="sec" onclick="load()">↻ Reload</button>

@@ -172,7 +172,7 @@ export function positionLines({ regime, axes, firing, events, fedPath, meeting, 
     behind.push(`The backdrop is ${regime.label.toLowerCase()} (${regime.what}), month ${regime.months}${regime.previous ? ` after ${regime.previous.months} months of ${regime.previous.regime}` : ''}.`);
     // The textbook and the measured record are kept as two lines on purpose: the study's own prose and its own table can disagree
     // (on 2026-10-22 the prose said growth stocks had not liked reflation while the table had the Nasdaq +2.38% a month, 75% of months up).
-    if (regime.usual) behind.push(`The textbook says: ${regime.usual}.`);
+    if (regime.textbook ?? regime.usual) behind.push(`The textbook (1970-2024 notes, not this desk's data) says: ${regime.textbook ?? regime.usual}.`);
     const pick = ['SPX500', 'NQ', 'GOLD', 'DXY'].map(k => regime.markets?.find(m => m.key === k)).filter(Boolean);
     if (pick.length) behind.push(`The measured record since 2007 in this regime: ${pick.map(m => `${m.label} ${m.mean >= 0 ? '+' : ''}${m.mean}% a month (${m.posShare}% of months up)`).join(', ')}.`);
   }

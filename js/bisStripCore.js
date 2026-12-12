@@ -6,6 +6,7 @@
  * It DESCRIBES credit growth. It is context only: the Evidence Book found the dollar link underpowered (bank-credit-dollar-dxy) and the Nasdaq link "context" because it rests on the 2000-02 and
  * 2008-09 busts (bank-credit-dollar-nasdaq), so nothing here says where any market goes next. No model call.
  */
+import { auditStatus } from './evidenceAudit.js';
 export const SERIES = [
   { key: 'total', label: 'All cross-border bank claims' }, { key: 'usd', label: 'US dollar claims' }, { key: 'nbfi', label: 'Non-bank financials' },
   { key: 'caymanUsd', label: 'Cayman USD claims' }, { key: 'yenOffshore', label: 'Yen to non-Japan borrowers' },
@@ -42,10 +43,12 @@ const rowsStart = rows => { const late = rows.filter(r => r.first && r.first > r
 /** Year ticks for the strip: every 5th year as { i, label }. */
 export function yearTicks(m) { const out = []; for (let i = 0; i < m.n; i++) { const q = m.lo + i; if (q % 4 === 0 && Math.floor(q / 4) % 5 === 0) out.push({ i, label: String(Math.floor(q / 4)) }); } return out; }
 
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
 /** The evidence words the board shows: the entries the route names, read from the Evidence Book so a changed verdict changes the chip. */
 export function evidenceWords(j, book) {
   const ids = ['bank-credit-dollar-dxy', 'bank-credit-dollar-nasdaq'], what = { 'bank-credit-dollar-dxy': 'bank credit growth and the dollar', 'bank-credit-dollar-nasdaq': 'bank credit growth and the Nasdaq (rests on 2000-02 and 2008-09)' };
-  return ids.map(id => { const e = (book ?? []).find(x => x.id === id); return e ? { id, verdict: String(e.verdict).toUpperCase(), what: what[id] } : null; }).filter(Boolean);
+  return ids.map(id => { const e = (book ?? []).find(x => x.id === id); return e ? { id, verdict: String(e.verdict).toUpperCase() + auditTag(id), what: what[id] } : null; }).filter(Boolean);
 }
 
 export function csv(m) {

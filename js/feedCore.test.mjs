@@ -27,12 +27,19 @@ tga.set(W.at(-1), 600);
 const L = liquidity({ walcl, tga, rrp, reserves, sofr, iorb });
 const g = k => L.rows.find(r => r.key === k);
 ok('six rows', L.rows.length === 6, L.rows.map(r => r.key).join(','));
+ok('the TGA row names the H.4.1 Wednesday level (core TGA label)', g('tga').label === 'Treasury General Account (H.4.1 Wednesday level)', g('tga').label);
 ok('net liquidity = balance sheet − TGA − RRP', Math.abs(g('net').latest - (g('walcl').latest - g('tga').latest - g('rrp').latest)) < 0.2);
 ok('SOFR − IORB is −7bp', Math.abs(g('spread').latest + 7) < 0.01, String(g('spread').latest));
 ok('year change on the balance sheet is −260', Math.abs(g('walcl').year + 260) < 0.01, String(g('walcl').year));
 ok('a 200bn TGA drain is an unusual week for net liquidity', g('net').zWeek > 3, String(g('net').zWeek));
 ok('the read names the TGA drain', /rose .* with the TGA draining/.test(L.read), L.read);
 ok('read is null without a net row', liquidityRead([]) === null);
+{ // the net row goes through js/netLiquidity.js netLiquidityBn: legs in $bn here, 2022-sized RRP at full weight
+  const { netLiquidityBn } = await import('./netLiquidity.js');
+  const Wk = weds(30), m = v => new Map(Wk.map(d => [d, v]));
+  const N = liquidity({ walcl: m(8600), tga: m(400), rrp: m(2200), reserves: m(3000) }).rows.find(r => r.key === 'net');
+  ok('net = netLiquidityBn(8,600,000 $M, 400,000 $M, 2,200 $bn) = 6,000 $bn', N.latest === 6000 && N.latest === netLiquidityBn(8_600_000, 400_000, 2_200), String(N.latest));
+}
 
 console.log('cross-asset');
 ok('pearson of a line with itself is 1', Math.abs(pearson([1, 2, 3, 4], [2, 4, 6, 8]) - 1) < 1e-12);

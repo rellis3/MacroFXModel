@@ -133,7 +133,7 @@ export function coreStore(extremes, now = Date.now()) {
     data: { reportDate, release: releaseOf(reportDate), percentile: LOOKBACK, markets },
     notes: ['Positions as of the Tuesday report date, published the Friday after (Monday in a federal-holiday week). Weekly.',
       'Currencies in "long the currency" terms (JPY, CAD, CHF turned back from the feed\'s USD-pair rows); USD = the ICE dollar index future; assets in their own terms.',
-      'Percentile = share of open interest ranked against the prior up to 155 reports. Context, not a direction: the COT positioning factor tested null (cot-positioning-factor).',
+      'Percentile = share of open interest ranked against the prior up to 155 reports. Context, not a direction: COT features added nothing out of sample to a price, vol and macro baseline (cot-crowding-p9 and p10: null, audit stands). The direct direction test (cot-positioning-factor, null) was reopened by a code audit and is not cited as settled.',
       ...(behind.length ? [`Behind the newest report: ${behind.join(', ')} (carried forward by the worker).`] : []),
       ...(missing.length ? [`No row: ${missing.join(', ')}.`] : [])] });
 }

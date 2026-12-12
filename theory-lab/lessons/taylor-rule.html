@@ -45,7 +45,7 @@
       <li>What traders actually watch isn't the level of \(i\) itself but the gap between the Taylor-implied rate and the actual policy rate.</li>
       <li>"Behind the curve" means actual policy sits below the implied rate (looser than the data justify, hawkish-repricing risk); "ahead of the curve" means actual policy sits above it (tighter than justified, cut risk).</li>
       <!-- DESK:START --><li>This repo has no Taylor-Rule calculator built yet — this lesson is the theory behind the existing yield-spread notes, not a shipped tool.</li><!-- DESK:END -->
-      <li><strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's coefficients, pointed to several percentage points higher. The gap stayed open for a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>, NULL.<!-- DESK:END --></li>
+      <li><strong>Real-world episode:</strong> in 2021 the Fed held 0–0.25% and called inflation "transitory" while the rule, on this lesson's coefficients, pointed to several percentage points higher. The gap stayed open for a year, then closed with 75bp hikes and a 20-year-high dollar.<!-- DESK:START --> The Taylor gap as a signal is untested here, and the yields-lead-FX step is <code>yields-to-fx-direction</code>, banked NULL and reopened by a code audit (2026-10-31: lag over-applied, FX dates a day off), so not settled.<!-- DESK:END --></li>
     </ul>
   </div>
 

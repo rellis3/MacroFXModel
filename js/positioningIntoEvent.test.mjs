@@ -79,7 +79,7 @@ test('nothing anywhere in a row claims a direction', () => {
   for (const banned of ['bearish', 'bullish', 'will fall', 'will rise', 'expect a drop', 'target']) {
     assert.ok(!text.includes(banned), `a positioning row must never say "${banned}"`);
   }
-  assert.match(board.verdict, /does not say which way/);
+  assert.match(board.verdict, /not shown to say which way/);
   assert.match(board.verdict, /\+0\.004/, 'the AUD leg result belongs in the caveat, by name');
 });
 
@@ -123,6 +123,8 @@ test('an empty board returns a shape rather than throwing', () => {
   assert.equal(positioningBoard([], []).usd, null);
   assert.equal(exposureLine({}), null);
   assert.ok(verdictLine().length > 80);
+  // cot-positioning-factor and crowded-bond-short-fomc are reopened by the code audit: the line may not call them settled
+  assert.match(verdictLine(), /reopened by a code audit/); assert.doesNotMatch(verdictLine(), /test of that failed/);
 });
 
 // today.html keeps its own newsKind for the news playbook, and this module needs the same

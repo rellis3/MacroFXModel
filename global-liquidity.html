@@ -334,13 +334,15 @@
     // Per-currency impulse
     var order = ['USD', 'EUR', 'JPY', 'GBP', 'CHF', 'CNY', 'AUD', 'NZD', 'CAD', 'XAU'];
     html += '<div class="card"><div class="card-hdr"><span>Per-currency liquidity impulse</span><span class="dim">z-score</span></div><div class="card-body">';
+    var implied = g.perCcyImplied || [];
     order.forEach(function (c) {
       if (!(c in g.perCcy)) return;
       var z = g.perCcy[c];
-      html += '<div class="ccy-row"><span class="ccy-name">' + c + '</span>' +
+      html += '<div class="ccy-row"' + (implied.indexOf(c) >= 0 ? ' title="Illustrative: global impulse x an assumed beta (untested), not ' + c + ' data"' : '') + '><span class="ccy-name">' + c + (implied.indexOf(c) >= 0 ? '*' : '') + '</span>' +
               '<span class="ccy-bar-wrap">' + ccyBar(z) + '</span>' +
               '<span class="ccy-z ' + zClass(z) + '">' + fmtZ(z) + '</span></div>';
     });
+    if (implied.length) html += '<div class="dim">* ' + implied.join(', ') + ': illustrative, global impulse &times; assumed beta (untested), not measured balance sheets</div>';
     html += '</div></div>';
 
     // Target book

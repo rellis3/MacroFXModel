@@ -32,7 +32,7 @@ export const FAMILIES = {
   UKFISCAL: { name: 'UK Budget / fiscal statement', ccys: ['GBP'], assets: ['gilt', 'gbpusd', 'ftse'],
     evidence: 'Tested here (fiscal-reaction-uk-size, underpowered; 32 events 2010-2026): a Budget widens the gilt swing while it is read (high-to-low 1.6x an ordinary day, described) but has not left a bigger net move by the end of the window; no direction from gilt-sales revisions (fiscal-reaction-uk-direction, underpowered).' },
   REFUNDING: { name: 'US Treasury refunding', ccys: ['USD'], assets: ['zn', 'dx', 'nq'],
-    evidence: 'Tested here (fiscal-reaction-us-size, null; 75 statements 2008-2026): a refunding statement is not a market event for the 10y on the day, and coupon-size changes give no direction (fiscal-reaction-us-direction, null).' },
+    evidence: 'Tested here (fiscal-reaction-us-size: banked null on 75 statements 2008-2026, reopened by a code audit, not settled): a refunding statement was not shown to be a market event for the 10y on the day, and coupon-size changes give no direction (fiscal-reaction-us-direction, null).' },
 };
 
 const fmt = (v, unit, dp) => `${v > 0 ? '+' : v < 0 ? MINUS : ''}${Math.abs(v).toFixed(dp ?? (unit === 'bp' ? 1 : 2))}${unit === 'pt' ? ' pt' : unit}`;
@@ -158,6 +158,6 @@ export function frontEnds(legs = {}, { now = Date.now(), maxAgeH = 30 } = {}) {
   const usBp = rows.find(r => r.name === 'SR3Z6'), euBp = rows.find(r => r.name === 'IZ6') ?? rows.find(r => r.name === 'ER3Z6');
   const lead = usBp && euBp ? ` The US front end moved ${size(usBp.d1, 'bp')} against the euro front end's ${size(euBp.d1, 'bp')}, so ${Math.max(Math.abs(usBp.d1), Math.abs(euBp.d1)) < 2 ? 'neither moved much' : Math.abs(usBp.d1) > 1.5 * Math.abs(euBp.d1) ? 'the US side did the moving' : Math.abs(euBp.d1) > 1.5 * Math.abs(usBp.d1) ? 'the euro side did the moving' : 'neither side clearly led'}.` : '';
   const line = `RATE LEGS, latest session ${rows[0].session} (futures, last bar ${londonClock(asOf)} London${stale ? `; NOT UPDATED for ${Math.round((now - asOf) / 3600e3)} hours, so this is not today` : ''}). Short-rate legs in bp of implied rate; bond futures as PRICE change (price down = yields up): `
-    + rows.map(one).join('; ') + `.${lead} Context only: these move with FX and the indices in the same bar, and no lead from them survived testing (stir-composite-nq, stir-wide-scan, spread-episodes-eurusd, all null).`;
+    + rows.map(one).join('; ') + `.${lead} Context only: these move with FX and the indices in the same bar, and no lead from them survived testing (stir-wide-scan and spread-episodes-eurusd null; stir-composite-nq null but reopened by a code audit, not settled).`;
   return { rows, line, stale, asOf };
 }

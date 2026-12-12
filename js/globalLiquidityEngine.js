@@ -272,12 +272,15 @@
     const { book, ranking } = buildBook(gli, reg, i);
     const perCcy = {};
     Object.keys(gli.perCcyImpulse).forEach((k) => { perCcy[k] = round(last(gli.perCcyImpulse[k])); });
-    for (const c of Object.keys(CFG.CCY_BETA)) if (!(c in perCcy)) perCcy[c] = round(ccyImpulse(gli, c, i));
+    // Only the measured balance sheets (keys of perCcyImpulse) are data; the rest are the global impulse
+    // times a hand-set CCY_BETA (no Evidence Book entry backs the betas). Readers label these as illustrative.
+    const perCcyImplied = [];
+    for (const c of Object.keys(CFG.CCY_BETA)) if (!(c in perCcy)) { perCcy[c] = round(ccyImpulse(gli, c, i)); perCcyImplied.push(c); }
     return {
       asOf: dates[i],
       weeks: dates.length,
       gli: { level: round(gli.level[i]), impulse: round(gli.impulse[i]),
-             cycle: round(gli.cycle[i]), cyclePhase: phaseLabel(gli.cycle[i]), perCcy },
+             cycle: round(gli.cycle[i]), cyclePhase: phaseLabel(gli.cycle[i]), perCcy, perCcyImplied },
       regime: { state: reg.regime[i], vol: REGIMES[reg.regime[i]].vol,
                 tilt: round(reg.tilt[i]), conviction: round(reg.conviction[i]),
                 gate: reg.gate[i], grossMult: round(reg.grossMult[i]),

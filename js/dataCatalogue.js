@@ -63,7 +63,7 @@ export const CATALOGUE = [
   { id: 'DGS3MO', source: 'fred', group: 'curve', label: 'US 3-month', why: 'The 10y-3m recession spread’s short leg.', readBy: ['chapters'], evidence: ['fred-untested-range'] },
   { id: 'DGS6MO', source: 'fred', group: 'curve', label: 'US 6-month', why: 'Fills the gap between bills and the 1-year.', readBy: ['chapters'], evidence: ['fred-untested-range'] },
   { id: 'DGS1',   source: 'fred', group: 'curve', label: 'US 1-year',  why: 'Policy expectations one year out.', readBy: ['chapters'], evidence: ['fred-untested-range'] },
-  { id: 'DGS2',   source: 'fred', group: 'curve', label: 'US 2-year',  why: 'Almost purely a vote on the central bank between now and then; the leg the validated FX sleeve trades.', readBy: ['chapters', 'drill', 'weekMap', 'rates', 'nowcast'], evidence: ['yield-spread-sleeve', 'front-end-shock'] },
+  { id: 'DGS2',   source: 'fred', group: 'curve', label: 'US 2-year',  why: 'Almost purely a vote on the central bank between now and then; the leg the FX spread sleeve trades (yield-spread-sleeve, banked CONTEXT).', readBy: ['chapters', 'drill', 'weekMap', 'rates', 'nowcast'], evidence: ['yield-spread-sleeve', 'front-end-shock'] },
   { id: 'DGS3',   source: 'fred', group: 'curve', label: 'US 3-year',  why: 'Belly of the policy path.', readBy: ['chapters'], evidence: ['fred-untested-range'] },
   { id: 'DGS5',   source: 'fred', group: 'curve', label: 'US 5-year',  why: 'Hinge between policy and inflation pricing.', readBy: ['chapters', 'drill'], evidence: ['fred-untested-range'] },
   { id: 'DGS7',   source: 'fred', group: 'curve', label: 'US 7-year',  why: 'Curve shape, for the level/slope/curvature split.', readBy: ['chapters'], evidence: ['fred-untested-range'] },
