@@ -35,7 +35,11 @@ export function makeLiveLayer(d) {
   async function yields(nowS) {
     const m = await d.clMarket('EUR_USD'), tRef = m.refOpen + 86400, mvs = {}, official = {}, errors = {};
     await Promise.all(YIELD_LIVE.map(async ([name]) => {
-      try { mvs[name] = await d.clYield(name, tRef, nowS); } catch (e) { errors[name] = e.message; }
+      try {
+        const mv = await d.clYield(name, tRef, nowS);
+        if (mv?.official) errors[name] = `${mv.basis}: no implied intraday yield`;      // a dead bond CFD: the daily boards carry the official print
+        else mvs[name] = mv;
+      } catch (e) { errors[name] = e.message; }
       try { const o = (await d.ylOfficial(d.YL[name].daily)).at(-1); if (o) official[name] = o; } catch { /* no official print beside it */ }
     }));
     return { ...overlayYields({ mvs, official }), errors, refAt: new Date(tRef * 1000).toISOString() };

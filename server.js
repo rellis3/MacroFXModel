@@ -271,9 +271,9 @@ import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
 import { londonDateKey as _londonDateKey, isLondonBoundary as _isLondonBoundary } from './js/forecastAnalyser.js';
-import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading } from './js/chainLive.js';
+import { liveYieldMove as _clYieldMove, buildLiveNodes as _clBuildNodes, marketReading as _clMarketReading, officialYieldMove as _clOfficialMove } from './js/chainLive.js';
 import { fxWeekOpen as _fxWeekOpen, clockState as _clockState } from './js/marketClock.js';
-import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols, legStaleness as _ylStaleness } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
+import { YIELD_LEGS as _YL, YIELD_GROUP as _YL_GROUP, yieldMeta as _ylMeta, buildYieldLeg as _ylBuild, toColumns as _ylCols, legStaleness as _ylStaleness, cfdStale as _ylCfdStale } from './js/yieldLegs.js';   // gilts, JGBs, bunds daily, for the chain's gap chips
 import { crackHistory as _crackHistory, crackContext as _crackContext } from './js/crackSpread.js';
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
@@ -10164,6 +10164,7 @@ async function _ylLeg(name) {
   const v = { ok: true, name, label: s.label, group: _YL_GROUP, side: s.side, kind: 'yield', period: L.mode === 'intraday' ? 'intraday, anchored to each official close' : 'daily official close',
              source: s.cfd ? `${s.daily.src === 'fred' ? 'FRED' : 'Bundesbank'} ${s.daily.id} + OANDA ${s.cfd}` : `Bundesbank ${s.daily.id}`, convention: 'bar-open time; yield in %', first, staticAsOf: asOf,
              liveAsOf: L.mode === 'intraday' ? asOf : null, segments: null, duration: L.duration, mode: L.mode, m5: _ylCols(L.m5), m15: _ylCols(L.m15), h1: _ylCols(L.h1) };
+  if (L.cfdStale) Object.assign(v, { cfdStale: L.cfdStale, warning: `OANDA ${L.cfdStale.instrument} has no bar ${L.cfdStale.lastBar ? `after ${L.cfdStale.lastBar.slice(0, 16).replace('T', ' ')} UTC` : 'at all'}: drawn from the official daily closes only` });      // the bond CFD feed stopped (2026-12-04)
   _ylCache.set(name, { at: Date.now(), v }); return v;
 }
 // Nasdaq vs rates monitor for the chart page (js/nqRatesResidual.js; analysis/output/nq-rates-residual-monitor/RESULTS.md, exploratory, CONTEXT):
@@ -10229,6 +10230,9 @@ async function _clYield(name, tRef, nowS, frozen = false) {
   const from = new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10);
   const [b5, m1] = await Promise.all([fetchIntraday(s.cfd, 'M5', { from }), fetchIntradayOnce(s.cfd, 'M1', { count: 3, incomplete: true })]);
   const bars = b5.map(b => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close })), px = m1.at(-1);
+  // the bond CFD feed stopped (OANDA printed nothing after 2026-12-04 21:45 UTC): the official close, not an error and not an implied move
+  const lastT = Math.max(bars.at(-1)?.t ?? -Infinity, px?.time ?? -Infinity), stale = _ylCfdStale(official, Number.isFinite(lastT) ? [{ t: lastT }] : [], s.cfd);
+  if (stale) { const om = _clOfficialMove({ official, fix: s.fix, now: nowS, tRef, stale }); if (!om) throw new Error('no official print'); return { ...om, D, closed: true }; }
   if (!px || !bars.length) throw new Error('no CFD bars');
   const mv = _clYieldMove({ bars, step: 300, official, fix: s.fix, D, pNow: px.close, now: nowS, tRef });
   if (!mv) throw new Error('no anchor');
@@ -10249,7 +10253,7 @@ async function _chainLive(mode = 'now') {
     const nodes = _clBuildNodes({ markets, yields });
     const closedNow = frozen && Object.values(markets).some(x => x.frozen);
     const v = { ok: true, asOf: new Date().toISOString(), refAt: new Date(tRef * 1000).toISOString(), frozen: closedNow, window: closedNow ? { from: new Date(tRef * 1000).toISOString(), to: new Date(endS * 1000).toISOString(), label: _clockState(Date.now()).closeLabel } : null, nodes, errors,
-      method: { markets: 'OANDA last M1 price vs the close of the last completed D candle', yields: 'US 2/10/30Y and Bund 10Y: official yield moved by the bond CFD price change through a fitted duration (js/yieldLegs.js); approximate, ~1-2bp drift', real: '10Y implied move, breakevens assumed flat', dollar: 'EUR/JPY/GBP/CAD basket, ICE DXY weights renormalised', notLive: 'breakevens, credit spreads, funding, MOVE, VIX, crack, sector ETFs, JGB and gilt gaps: no live price here' } };
+      method: { markets: 'OANDA last M1 price vs the close of the last completed D candle', yields: 'US 2/10/30Y and Bund 10Y: official yield moved by the bond CFD price change through a fitted duration (js/yieldLegs.js); approximate, ~1-2bp drift. When a bond CFD has no bar for more than 3 trading days the node is the official close (basis says so), not judged live', real: '10Y implied move, breakevens assumed flat', dollar: 'EUR/JPY/GBP/CAD basket, ICE DXY weights renormalised', notLive: 'breakevens, credit spreads, funding, MOVE, VIX, crack, sector ETFs, JGB and gilt gaps: no live price here' } };
     Object.assign(C, { at: Date.now(), v, p: null }); return v;
   })().catch(e => { C.p = null; throw e; });
   return C.p;
