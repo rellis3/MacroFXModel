@@ -21,7 +21,7 @@ const PFX = 'multiverse';
 const LIB_MAX = 8;                                   // libraries held in memory (about 3 MB each for six years); the book reads its legs one at a time
 const CHECKPOINTS = [28, 48, 60];                    // 07:00, 12:00, 15:00 London
 const SERVER_SOURCE = 'oanda-m15-server';             // a library the server built itself (buildLib); a laptop upload replaces it
-const MIN_DAYS = 250, REBUILD_DAYS = 7;
+const MIN_DAYS = 250, REBUILD_DAYS = 7, WEEKEND_AT = 28;   // weekends replay the last session from 07:00
 const BOOK_NOTE = 'The open swing-book trades run through the same past London sessions together, so their real co-movement on each day is kept. ' +
   'Beside it, the same trades drawn independently: the gap is what the legs moving together does to the book. Symmetric by design (how wide, never which way). ' +
   'Being scored every evening; not yet shown to be calibrated.';
@@ -112,18 +112,23 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
     const bars = (raw ?? []).map(b => ({ t: b.time ?? b.t, o: b.open ?? b.o, h: b.high ?? b.h, l: b.low ?? b.l, c: b.close ?? b.c }));
     const sessions = M.sessionsFromBars(bars, now());
     const lp = M.londonParts(now());
-    const today = sessions.find(s => s.date === lp.date);
-    if (!today) return { ok: false, inst, error: 'no London session today yet (weekend, or before the first bar)', lib, sessions };
+    let today = sessions.find(s => s.date === lp.date), lastSession = false;
+    if (!today && (lp.weekday === 'Sat' || lp.weekday === 'Sun')) {        // the weekend: the last full session, replayed from 07:00 with the real day through it
+      today = [...sessions].reverse().find(s => s.done === M.SLOTS) ?? null; lastSession = !!today;
+    }
+    if (!today) return { ok: false, inst, error: 'no London session today yet (before the first bar)', lib, sessions };
     const sg = M.sigmaFor(sessions, today.date);
     if (!sg) return { ok: false, inst, error: 'fewer than 10 complete sessions in the bar history for sigma_pt', lib, sessions };
     const events = await getEvents().catch(() => []);
     let upto = 0; while (upto < lib.n && lib.dates[upto] < today.date) upto++;
-    return { ok: true, inst, lib, sessions, today, sg, upto, tag: M.tagFor(inst, today.date, events), wd: WD[lp.weekday] ?? 0 };
+    const wd = lastSession ? (new Date(`${today.date}T12:00:00Z`).getUTCDay() + 6) % 7 : WD[lp.weekday] ?? 0;
+    return { ok: true, inst, lib, sessions, today, sg, upto, tag: M.tagFor(inst, today.date, events), wd, lastSession };
   }
 
   /** Where the day stands for one market (now, or after `at` completed slots): k, the price then, the weighting descriptor. */
   function nowOf(st, at) {
     const { today, sg } = st;
+    if (at == null && st.lastSession) at = WEEKEND_AT;
     const k = Math.max(0, Math.min(at ?? today.done, today.done, M.SLOTS - 1));
     const sf = M.soFar(today.C.map(x => x / sg.sigma), today.H.map(x => x / sg.sigma), today.L.map(x => x / sg.sigma), k);
     const price = k > 0 ? today.open * Math.exp(today.C[k - 1]) : today.open;
@@ -132,6 +137,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
 
   function cloudAt(st, at, { levels = [], clock = false, nPaths = 160, fine = false } = {}) {
     const { lib, today, sg } = st;
+    if (at == null && st.lastSession) at = WEEKEND_AT;
     const k = Math.max(0, Math.min(at ?? today.done, today.done, M.SLOTS - 1));
     const sf = M.soFar(today.C.map(x => x / sg.sigma), today.H.map(x => x / sg.sigma), today.L.map(x => x / sg.sigma), k);
     const price = k > 0 ? today.open * Math.exp(today.C[k - 1]) : today.open;
@@ -154,7 +160,7 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
       const c = cloudAt(st, at, { levels, clock, nPaths });
       const { today, lib, sg } = st;
       const data = {
-        ok: true, v: M.VERSION, inst, date: today.date, asOf: now(), lastBar: today.lastT, k: c.k, done: today.done, closed: today.done >= M.SLOTS,
+        ok: true, v: M.VERSION, inst, date: today.date, lastSession: !!st.lastSession, asOf: now(), lastBar: today.lastT, k: c.k, done: today.done, closed: today.done >= M.SLOTS,
         price: c.price, open: today.open, sigma: sg.sigma, volmom: sg.volmom, tag: Object.keys(M.TAGS).find(x => M.TAGS[x] === st.tag), wd: st.wd,
         slotMin: M.SLOT_MIN, sessionStartMs: Date.parse(`${today.date}T00:00:00Z`) - londonOffsetMs(today.date),
         past: { C: today.C.map(x => +(today.open * Math.exp(x)).toPrecision(8)), H: today.H.map(x => +(today.open * Math.exp(x)).toPrecision(8)), L: today.L.map(x => +(today.open * Math.exp(x)).toPrecision(8)) },

@@ -47,9 +47,11 @@ export function riverWords(d, asOf = null) {
   if (!d?.ok) return null;
   const name = d.inst, closeLo = d.close?.[0], closeHi = d.close?.[4];
   const hrs = Math.round((SLOTS - d.k) * SLOT_MIN / 60 * 10) / 10;
+  if (d.lastSession && !asOf) asOf = `07:00 on ${d.date}`;
   const left = asOf ? `As the river stood at ${asOf}, with ${hrs} hours of the session to go.` : d.k >= SLOTS ? 'The session is over.' : `${hrs} hours of the London session are left.`;
+  const weekend = d.lastSession ? 'Markets are closed: this is the last session, replayed. ' : '';
   const band = fin(closeLo) && fin(closeHi) ? ` Nine in ten of the ${d.library?.used ?? 'past'} sessions like today would finish ${name} between ${fmtPrice(closeLo, d.price)} and ${fmtPrice(closeHi, d.price)}.` : '';
-  return `${left}${band} It says how far, never which way.`;
+  return `${weekend}${left}${band} It says how far, never which way.`;
 }
 
 /**
@@ -60,7 +62,7 @@ export function riverWords(d, asOf = null) {
 export function drawRiver(ctx, box, d, opts = {}) {
   const C = { tx: 'white', tx2: 'gray', acc: 'steelblue', gold: 'goldenrod', up: 'seagreen', dn: 'indianred', ...(opts.C ?? {}) };   // callers pass the theme's colours (opts.C); these named ones are only a fallback
   const fade = opts.fade ?? 1, reveal = Math.max(0, Math.min(1, opts.reveal ?? 1)), fs = opts.font ?? 11, compact = !!opts.compact;
-  const rp = opts.replay?.d?.ok ? opts.replay : null;
+  const rp = opts.replay?.d?.ok ? opts.replay : d?.lastSession ? { d, p: opts.replayP ?? 1 } : null;   // the weekend: the last session through its 07:00 river
   ctx.save();
   if (!d?.ok) {
     ctx.globalAlpha = fade; ctx.fillStyle = C.tx2; ctx.font = `${fs + 2}px ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

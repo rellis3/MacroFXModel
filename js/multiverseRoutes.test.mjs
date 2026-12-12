@@ -73,4 +73,14 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   assert.ok(snap && snap.legs.length === 2 && snap.cloud.fine.length === 99 && snap.clock.fine.length === 99, 'the 12:00 book snapshot is stored');
 }
 
+// 6. the weekend: the last full session, replayed from 07:00
+{
+  const sat = Date.parse('2026-12-12T15:00:00Z'), r3 = new Map();
+  mountMultiverse({ get: (p, h) => r3.set(p, h) }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async () => true,
+    getBars: async () => synth('2026-11-20T00:00:00Z', Date.parse('2026-12-11T22:00:00Z'), 11), now: () => sat, log: { log() {} }, localDir: null, buildInsts: [] });
+  const w = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r3.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '0' } }, res)).catch(reject); });
+  assert.equal(w.ok, true, w.error); assert.equal(w.lastSession, true); assert.equal(w.date, '2026-12-11'); assert.equal(w.k, 28); assert.equal(w.closed, true);
+  assert.equal(w.wd, 4, 'Friday weights, not Saturday');
+}
+
 console.log('multiverse routes: ok');
