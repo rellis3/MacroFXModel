@@ -46,7 +46,7 @@ Each cell gives 5% / median / 95% of 10,000 ten-year universes, in % of equity. 
 - **2010-19 is in-sample.** It overlaps the confirm samples of the engine's rules, so its spread is optimistic.
 - **2023-26 is the more honest window, but short.** It has 950 days, so its bootstrap is noisy.
 - **The combined series has a seam.** It joins the two windows over the 2020-22 gap, and some blocks splice across that join.
-- **Prices are Yahoo daily opens.** They stand in for the London-midnight / 23:00 prints. Stops are checked on daily highs and lows. The replay holds 15 FX pairs; live trades 28.
+- **Prices are Yahoo daily opens.** They stand in for the London-midnight / 23:00 prints. Stops are checked on daily highs and lows for metals and futures only. **Correction 2026-12-12 (river-stops audit):** the FX bars come from `prices.json` opens with high = low = open (`scripts/replay_trades.mjs` line 17), so FX stops were only checked at midnight prices. On M1 the same 2023-26 FX trades stop out 15.4% of the time, not 5.3%, and mean R per trade is +0.013, not +0.042 (`forge/RIVER_STOPS_PREREG.md`). The FX trades in this stress are therefore flattered per trade. The M1 stress of the 891 FX + gold trades (median 10-year max drawdown 14.3%) covers a different subset, so it does not size the bias in the whole-book numbers above. The replay holds 15 FX pairs; live trades 28.
 - **Some inputs are missing.** COT, data surprises, the calendar and the swing-bias slow layer are absent. Yields are same-day 2y yields, not nowcasts.
 - **The cost is an estimate.** It comes from RESULTS.md, not measured fills.
 - **What the tool measures.** It resamples the history and describes how much it can vary. It does not test for edge.

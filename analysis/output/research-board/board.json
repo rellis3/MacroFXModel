@@ -3925,6 +3925,10 @@
     [
      "2026-12-12",
      "Run on the laptop; banked CONTEXT."
+    ],
+    [
+     "2026-12-12",
+     "Correction: replay FX bars had no highs/lows, so FX stops were checked at midnight only; per-trade FX results flattered (river-stops audit)."
     ]
    ],
    "from": [
@@ -3996,8 +4000,8 @@
   {
    "id": "river-stops",
    "programme": "Builds",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "NULL",
    "title": "River stops: swing-book stops sized by the river's width",
    "theory": "A stop scaled by the river's width (vs a fixed 2.5 sigma) gets stopped out less without costing R",
    "why": "Width is the part of the river that is validated; stops are where width matters",
@@ -4007,15 +4011,20 @@
     "M1 re-simulation of the replay trades",
     "stress on both arms"
    ],
-   "outcome": "",
-   "next": "Verdict when the run lands",
+   "outcome": "Stop-outs 16.2% vs 16.0% (-0.1 pt [-1.0, +0.6]), R unchanged, drawdown 14.3 vs 14.1%: the river moves the stop only ±5% at 00:00. Audit found the v2 replay checked FX stops on midnight prices only (5.3% vs 15.4% on M1)",
+   "next": "Keep 2.5 sigma. A stronger width scaling (the ratio does rank stop risk by tercile) would need its own prereg",
    "links": [
-    "forge/RIVER_STOPS_PREREG.md"
+    "forge/RIVER_STOPS_PREREG.md",
+    "analysis/output/river-stops/results.json"
    ],
    "log": [
     [
      "2026-12-12",
      "Registered; first run too slow (per-row date formatting), fixed and re-run."
+    ],
+    [
+     "2026-12-12",
+     "Run on M1; banked NULL; replay FX stop blind spot found and noted in swingbook-stress README."
     ]
    ],
    "from": [

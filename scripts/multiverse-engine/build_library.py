@@ -32,18 +32,32 @@ YAHOO = {"EURUSD": "EURUSD=X", "GBPUSD": "GBPUSD=X", "USDJPY": "USDJPY=X", "AUDU
          "GOLD": "GC=F", "NQ": "NQ=F", "SPX500": "ES=F", "US30": "YM=F", "US2000": "RTY=F", "DE30": "^GDAXI", "UK100": "^FTSE"}
 
 
-def find_m1(inst: str) -> Path | None:
+def find_m1(inst: str, latest: bool = False) -> Path | None:
+    """First M1 file found in M1_DIRS order; with latest=True, the candidate whose last bar is newest (the laptop caches
+    are extended to today by scripts/extend_m1_cache.py, data/m1_bidask is not)."""
     keys = C.INSTRUMENTS[inst][:2]
-    for d in M1_DIRS:
-        for k in keys:
-            p = d / f"{k}_m1.parquet"
-            if p.exists():
-                return p
-    return None
+    found = [d / f"{k}_m1.parquet" for d in M1_DIRS for k in keys if (d / f"{k}_m1.parquet").exists()]
+    if not found:
+        return None
+    if not latest:
+        return found[0]
+    return max(found, key=lambda p: last_bar(p))
+
+
+def last_bar(path: Path) -> pd.Timestamp:
+    import pyarrow.parquet as pq
+    f = pq.ParquetFile(path)
+    col = "time" if "time" in f.schema_arrow.names else "datetime"
+    t = pd.to_datetime(f.read_row_group(f.num_row_groups - 1, columns=[col]).column(col).to_pandas())
+    return (t.dt.tz_localize("UTC") if t.dt.tz is None else t.dt.tz_convert("UTC")).max()
 
 
 def load_m1(path: Path) -> pd.DataFrame:
-    df = pd.read_parquet(path, columns=["time", "open", "high", "low", "close"])
+    import pyarrow.parquet as pq
+    if "time" in pq.ParquetFile(path).schema_arrow.names:
+        df = pd.read_parquet(path, columns=["time", "open", "high", "low", "close"])
+    else:                                                   # laptop caches: datetime index (UTC)
+        df = pd.read_parquet(path, columns=["open", "high", "low", "close"]).rename_axis("time").reset_index()
     df = df.dropna()
     t = pd.to_datetime(df["time"])
     if t.min().year < 2000:
@@ -69,6 +83,7 @@ def main() -> None:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--source", choices=["m1", "yahoo"], default="m1")
     ap.add_argument("--live-start", default="2016-01-01", help="first date in the live export")
+    ap.add_argument("--latest", action="store_true", help="use the M1 file that ends latest, not the first in M1_DIRS")
     a = ap.parse_args()
     insts = list(C.INSTRUMENTS) if a.all else [i.upper() for i in a.insts]
     if not insts:
@@ -82,7 +97,7 @@ def main() -> None:
                 print(f"{inst}: no Yahoo symbol, skipped"); continue
             df, src, dev, min_fill = load_yahoo(inst), f"yahoo:{YAHOO[inst]}:1h", True, 0.15
         else:
-            p = find_m1(inst)
+            p = find_m1(inst, a.latest)
             if p is None:
                 print(f"{inst}: no M1 file in {', '.join(str(d.relative_to(C.ROOT)) for d in M1_DIRS)}, skipped"); continue
             df, src, dev, min_fill = load_m1(p), str(p.relative_to(C.ROOT)), False, 0.6

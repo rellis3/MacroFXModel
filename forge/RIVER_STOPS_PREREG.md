@@ -48,5 +48,30 @@ Description either way: the clamp's hit rate, R by ratio tercile, and the second
 - **NaN count.**
 - **Costs on.**
 
-## RESULTS
-(pending)
+## RESULTS (run 2026-12-12, `analysis/output/river-stops/results.json`)
+**NULL.** Criterion 1 fails; 2 and 3 hold. Not underpowered (891 trades, 144 base stop-outs).
+
+| Primary 2023-01 to 2026-08 (891 trades, 15 FX + gold) | Base 2.5σ | River stop | Difference [95% CI] |
+|---|---|---|---|
+| Stop-out rate | 16.2% | 16.0% | −0.1 pt [−1.0, +0.6] (needs CI < 0: **fails**) |
+| Mean R after cost | +0.013 | +0.013 | +0.000 [−0.004, +0.006] (needs lower > −0.02: holds) |
+| Median 10-year max drawdown (10,000 universes) | 14.3% | 14.1% | no worse (holds) |
+
+- Secondary 2016-11 to 2019 (in-sample for the engine's rules, reported only): stop-outs 14.5% → 13.7%, −0.8 pt
+  [−1.4, −0.2]; mean R +0.002 [−0.001, +0.006].
+- **Why it is null (decomposition).** The river hardly moves the stop: river/clock ratio median 1.006, 10th-90th
+  percentile 0.95 to 1.06, never clamped. At London 00:00 nothing of today has traded, and the river's kernel (volume momentum,
+  calendar, weekday) adds little to σ, which is already in the 2.5σ. It also forecasts one session, while these
+  holds run 3 to 20. The ratio still ranks stop risk: base stop-outs by ratio tercile were 12.8% (narrow), 17.2% (middle)
+  and 18.5% (wide). That is an observation, not a test. A stronger scaling would be a new prereg, not a retune of this one.
+- **Bug audit:** the ratio-1 control reproduces the base arm on every trade (asserted); no NaN. Dropped: 187 trades with no M1 or
+  library (silver, platinum, energy, copper, as registered), 4 with under 60 library days. Base vs replay exit reason agrees on 90%.
+- **Finding from the audit (affects other work):** the v2 replay's FX bars are built from midnight prices only
+  (`h = l = open`, `swingbook-stress/scripts/replay_trades.mjs` line 17), so the replay never saw intraday FX stop touches. On
+  the same trades M1 stops FX out 15.4% of the time vs the replay's 5.3%; metals agree (30% vs 32%). Mean R per trade is
+  +0.013 on M1 vs +0.042 in the replay. The swing-book stress (CONTEXT, banked earlier today) used replay P&L and so flatters
+  FX; its README now says so. The 70 extra FX stops not explained by the entry day are spread across the day (no 22:00
+  rollover cluster), so they are real touches, not spread spikes.
+- Runs: the first launch was stopped after an hour (pandas per-row date formatting) and relaunched with a vectorised London
+  date (checked identical to the old method on three bars and the BST boundary); a reporting-column clash was fixed after the
+  simulation. No numbers were seen before the final run.

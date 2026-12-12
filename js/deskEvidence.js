@@ -51,6 +51,13 @@ export const DESK_EVIDENCE = [
     instruments: ['GOLD', 'NQ', 'UK100', 'US30', 'SPX500', 'DE30'],
   },
   {
+    id: 'river-stops', domain: 'volatility', verdict: 'null', date: '2026-12-12', doc: 'forge/RIVER_STOPS_PREREG.md', also: ['analysis/output/river-stops/results.json'],
+    claim: 'Swing-book stops scaled by the Multiverse river\'s width at entry (river / clock median range, clamped 0.5 to 2) get stopped out less than the fixed 2.5-sigma stop without costing R or drawdown',
+    result: 'NULL. 891 v2 replay trades (15 FX + gold, 2023-01 to 2026-08) re-simulated on M1: stop-outs 16.2% vs 16.0%, difference -0.1 pt [-1.0, +0.6]; mean R +0.013 both, difference +0.000 [-0.004, +0.006]; median 10-year max drawdown 14.3% vs 14.1%. The river barely moves the stop (ratio 0.95 to 1.06 for 80% of trades): at 00:00 it knows little beyond sigma, and it forecasts one session against 3 to 20 session holds. The ratio does rank stop risk (base stop-outs 12.8% / 17.2% / 18.5% by tercile): an observation, not tested. Audit finding: the v2 replay checked FX stops on midnight prices only (h = l = open), so it showed FX stop-outs at 5.3% against 15.4% on M1; the live book uses real daily highs and lows.',
+    use: 'Keep the 2.5-sigma stop. Do not size stops from the river at entry. Treat replay-based FX stop and P&L figures from swingbook-stress as flattered per trade.',
+    instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD'],
+  },
+  {
     id: 'atlas-honest-gonogo-vote', domain: 'price', verdict: 'null', date: '2026-11-28', doc: 'forge/ATLAS_HONEST_GONOGO_PREREG.md', also: ['analysis/output/atlas-honest-gonogo/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCHF', 'EURAUD', 'EURCHF', 'AUDJPY', 'CADJPY', 'CHFJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'With the known leaks removed (in-sample-only vote book, causal session-vol inputs), the Vote Atlas fade/follow vote at the production margin (>= 3) makes money on real OANDA bid/ask fills and beats the same trades with its decisions shuffled',
