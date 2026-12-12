@@ -34,4 +34,10 @@ assert.equal(scorecardGates({ ...S, realism: { ...S.realism, dev: true } }).q1.s
 assert.match(scorecardWords(S), /Q1 realism: FAIL.*Q4 skill: PASS.*Q5 forward: waiting/);
 const ctx = new Proxy({ measureText: t => ({ width: String(t).length * 6 }), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
 drawScorecard(ctx, { x: 0, y: 0, w: 1200, h: 560 }, S); drawScorecard(ctx, { x: 0, y: 0, w: 600, h: 560 }, { ok: true }, { compact: true }); drawScorecard(ctx, { x: 0, y: 0, w: 600, h: 400 }, { ok: false });
+const { scoreGeometry } = await import('./jarvisViewScore3D.js');
+const sg = scoreGeometry(S);
+assert.equal(sg.cols.length, 3); assert.ok(sg.cols[0].h > 0 && sg.cols.at(-1).h < 0, 'best market rises, a losing one sinks');
+assert.ok(sg.bar > 0 && sg.noise[0] < 0 && sg.noise[1] > 0, '+1% disc above the floor; noise shell straddles it');
+assert.equal(sg.orbs.length, 2); assert.ok(sg.orbs.find(o => o.k === 'GOLD').h > sg.ceil && sg.orbs.find(o => o.k === 'EURUSD').h < sg.ceil, 'AUC 0.62 over the red ring, 0.55 under');
+assert.equal(sg.crown.length, 10); assert.equal(scoreGeometry({}).cols.length, 0);
 console.log('river renderer: ok');

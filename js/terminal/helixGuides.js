@@ -562,6 +562,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'mvscore', kind: 'view', title: 'THE SCORECARD',
+    shows: 'Whether the Multiverse engine is honest: its five pre-registered checks as one hologram on the table, with a chip for each check (pass, fail, waiting).',
+    read: [
+      'Inner ring: one glass column per market, rising when the cloud forecasts the range still to come better than a plain clock and sunk below the floor when it does worse. The green disc is the +1% the prereg asks for; the gold shell round the floor is the noise two near-identical clocks make.',
+      'Outer ring: one orb per market at the height of a detector trying to tell the made-up days from real ones. Under the red ring (AUC 0.60) the made-up days pass for real; a gold orb lost the way volatility clusters.',
+      'The crown in the middle: where the close landed inside the cloud, in ten slices. A flat crown at the white ring is an honest cloud; tall end columns mean the band was too narrow.'
+    ],
+    unusual: 'Columns sinking on most markets (the conditioning hurts), orbs above the red ring (the made-up days are detectable), or a crown with tall ends.',
+    notTell: 'Anything about a market. It scores the engine, not the price. Grey chips are checks not yet run on real data; a DEV chip is a dev run and carries no verdict.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'multiverse', kind: 'view', title: 'THE MULTIVERSE',
     shows: 'The river in 3D: one market’s London day so far, then thousands of past London sessions like today laid on from now to 22:00, as threads on the floor and a glowing ridge where they bunch.',
     read: [
