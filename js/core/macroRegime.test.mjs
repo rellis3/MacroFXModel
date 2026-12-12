@@ -24,6 +24,10 @@ assert.match(ra.line, /HIKE 80bp/); assert.match(ra.line, /1 of 2 G10 banks pric
 const pl = M.plumbingPillar(liquidity, funding); assert.equal(pl.score, -2, 'two flags -1.5, net liquidity -150bn -0.5'); assert.equal(pl.trend, -1);
 const bk = M.bankingPillar(funding, null); assert.equal(bk.score, 0);
 assert.equal(M.creditPillar(null).missing, true);
+{ // the "5y" percentile names the window it really had (FRED serves ICE BofA from 2023-12-12 only); score unchanged
+  const hyRow = { id: 'BAMLH0A0HYM2', label: 'US high yield', oas: 376, chg20d: 56, pctile1y: 99, pctile5y: 98, pctile5yWindow: { n: 786, from: '2023-12-12', years: 3, full: false } };
+  const c3 = M.creditPillar({ rows: [hyRow] }, null); assert.match(c3.line, /98th percentile of 3 years \(all FRED serves\)/); assert.equal(c3.score, -2);
+}
 
 // the envelope: composite over the held conditions pillars, growth kept out of the average
 const env = M.coreStore({ fci, credit, flags, cbPricing, liquidity, funding, riskState, regime, surprise }, NOW);

@@ -94,13 +94,26 @@ export const CREDIT_SERIES = [
   { id: 'BAMLHE00EHYIOAS', label: 'Euro high yield', group: 'Europe' }, { id: 'BAMLEMCBPIOAS', label: 'EM corporate', group: 'EM' },
 ];
 /** series: { FREDID: [{date, value}] } option-adjusted spreads in %. Spreads reported in bp. */
+// The window pctile(s, n) actually used: FRED now serves the ICE BofA series only from 2023-12-12, so "5y" (1260 prints) is ~3 years. Measured, not assumed.
+export function windowOf(s, n) {
+  const w = (s ?? []).slice(-n); if (w.length < 2) return { n: w.length, from: w[0]?.date ?? null, years: null, full: false };
+  return { n: w.length, from: w[0].date, years: Math.round((Date.parse(w.at(-1).date) - Date.parse(w[0].date)) / (365.25 * 864e5) * 10) / 10, full: w.length >= n };
+}
+// "stress" needs an absolute floor as well as a high 1-year percentile (validation 2026-12-12: HY 376bp after a calm year read "stress" on percentile alone,
+// beside today.html calling the same spread contained). Floor = the HY level creditCore's gate treats as stressed (js/creditCore.js stressBps 450).
+export const CREDIT_STRESS_FLOOR_BP = 450;
 export function creditBoard(series) {
   const rows = CREDIT_SERIES.map(c => { const s = series[c.id] ?? [], l = last(s);
     return { ...c, oas: l ? Math.round(l.value * 100) : null, asOf: l?.date ?? null, chg20d: l && ago(s, 20) != null ? Math.round((l.value - ago(s, 20)) * 100) : null,
-      pctile1y: pctile(s), pctile5y: pctile(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
+      pctile1y: pctile(s), pctile5y: pctile(s, 1260), pctile5yWindow: windowOf(s, 1260), z1y: z(s), spark: spark(s, 120) }; });
   const hy = rows.find(r => r.id === 'BAMLH0A0HYM2');
-  const state = !hy?.oas ? null : hy.chg20d >= 75 || hy.pctile1y >= 90 ? 'stress' : hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
-  return { rows, state, label: 'ICE BofA option-adjusted spreads via FRED; bp; percentile = where today sits in the last year' };
+  const fast = hy?.chg20d >= 75, highPct = hy?.pctile1y >= 90, aboveFloor = hy?.oas >= CREDIT_STRESS_FLOOR_BP;
+  // a top-decile year below the floor is 'widening' (the watch level), not 'stress'; the thresholds themselves are unchanged
+  const state = !hy?.oas ? null : fast || (highPct && aboveFloor) ? 'stress' : highPct || hy.chg20d >= 30 || hy.pctile1y >= 75 ? 'widening' : hy.pctile1y <= 15 ? 'tight' : 'normal';
+  const stateWhy = !hy?.oas ? null : fast ? `HY +${hy.chg20d}bp in 20 days (75bp or more)` : highPct ? `HY at the ${hy.pctile1y}th percentile of the past year, ${aboveFloor ? 'at or above' : `below the ${CREDIT_STRESS_FLOOR_BP}bp floor, so not called stress`} (${hy.oas}bp)` : null;
+  const yrs = hy?.pctile5yWindow?.years;
+  return { rows, state, stateWhy, stateBasis: `stress = HY up 75bp or more in 20 days, or HY in the top decile of its past year AND at or above ${CREDIT_STRESS_FLOOR_BP}bp; widening = up 30bp, or above the 75th percentile of the past year`,
+    label: `ICE BofA option-adjusted spreads via FRED; bp; 1y percentile = where today sits in the last year; long percentile (pctile5y) = over the history FRED serves, which is ${yrs != null ? `${yrs} years (from ${hy.pctile5yWindow.from})` : 'shorter than 5 years'}, not 5 years` };
 }
 
 // ── 3. The liquidity board ───────────────────────────────────────────────────────────────────────────────────────

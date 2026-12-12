@@ -140,7 +140,7 @@ function render(j){
     ${critChip(c.beatsVixOos,'CSI > VIX-gate OOS')}
     ${critChip(c.isConsistent,'IS ranking consistent (ties ok)')}
   </div>`;
-  const cur = j.current ? `<span class="chip ${j.current.exposure===1?'expo1':j.current.exposure===0.5?'expo05':'expo0'}">CSI ${fmt(j.current.csi)}σ → exposure ×${j.current.exposure}</span>
+  const cur = j.current ? `<span class="chip ${j.current.exposure===1?'expo1':j.current.exposure===0.5?'expo05':'expo0'}">CSI ${fmt(j.current.csi)}σ → the tested gate's tier ×${j.current.exposure} (tested: null, not a sizing rule)</span>
     ${Object.entries(j.current.componentZ).map(([k,v])=>`<span class="chip">${k} ${fmt(v)}σ</span>`).join(' ')}
     <span class="chip">as of ${j.current.date}</span>` : '–';
   const fred=(j.fredAvailability||[]).map(a=>`<tr><td>${a.component}</td><td class="mono">${a.series}</td><td class="mono">${a.n||0}</td><td class="mono">${a.first||a.error||'–'}</td><td class="mono">${a.last||''}</td></tr>`).join('');

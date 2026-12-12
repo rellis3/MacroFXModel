@@ -78,7 +78,7 @@ export function creditPillar(credit, flags) {
   const inputs = rows.filter(r => fin(r.oas)).map(r => inp(`${r.label} OAS`, r.oas, 'bp', r.asOf, { chg20d: r.chg20d, pctile1y: r.pctile1y, pctile5y: r.pctile5y }));
   if (fin(hy5)) inputs.push(inp('US high yield, change over the last 5 prints', hy5, 'bp', null));
   return { score, trend: t, inputs, asOf: hy.asOf,
-    line: `HY ${hy.oas}bp, ${ord(p)} percentile of 5 years (${score <= -1 ? 'wide' : score >= 1 ? 'tight' : 'middling'})${ig ? `, IG ${ig.oas}bp` : ''}; ${fin(hy5) && Math.abs(hy5) >= C.trend5dBp ? `${hy5 > 0 ? 'widened' : 'narrowed'} ${Math.abs(hy5)}bp in 5 prints` : `${hy.chg20d >= 0 ? '+' : ''}${hy.chg20d}bp in 20 days`}` };
+    line: `HY ${hy.oas}bp, ${ord(p)} percentile of ${fin(hy.pctile5yWindow?.years) && hy.pctile5yWindow.years < 4.9 ? `${hy.pctile5yWindow.years} years (all FRED serves)` : '5 years'} (${score <= -1 ? 'wide' : score >= 1 ? 'tight' : 'middling'})${ig ? `, IG ${ig.oas}bp` : ''}; ${fin(hy5) && Math.abs(hy5) >= C.trend5dBp ? `${hy5 > 0 ? 'widened' : 'narrowed'} ${Math.abs(hy5)}bp in 5 prints` : `${hy.chg20d >= 0 ? '+' : ''}${hy.chg20d}bp in 20 days`}` };
 }
 
 /** Rates: what the Fed path prices (cb-pricing core), its 1-week repricing, yields against their history (FCI parts), MOVE, and the global cycle. */

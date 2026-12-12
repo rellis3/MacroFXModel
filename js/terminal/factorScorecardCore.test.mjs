@@ -185,7 +185,7 @@ test('buildScorecard: one row per G10 currency, every factor column, as-of per i
   assert.equal(out.asOf.carry.USD, '2026-11-29'); assert.equal(out.asOf.positioning.EUR, '2026-11-17'); assert.equal(out.asOf.surprise.USD, '2026-11-25'); assert.equal(out.asOf.value.JPY, '2026-10');
   assert.equal(out.asOf.priceMom.EUR, '2026-11-27');
   assert.deepEqual(out.columns.find(c => c.key === 'ratesMom').missing, ['NZD', 'CHF']);
-  assert.ok(out.notes.some(n => /NZD, CHF/.test(n)) && !out.notes.some(n => /Terms of trade/.test(n)), 'the "not a column yet" note is gone');
+  assert.ok(out.notes.some(n => /NZD, CHF/.test(n)) && !out.notes.some(n => /^Terms of trade/.test(n)), 'the "not a column yet" note is gone');
   assert.ok(G10.every(c => out.composite[c] && 'z' in out.composite[c] && out.composite[c].of === (['AUD', 'NZD', 'CAD'].includes(c) ? 7 : 6)));
   assert.equal(out.composite.NZD.n, 6, 'NZD has no 2y but has terms of trade: 6 of 7');
   assert.equal(out.composite.USD.n, 6, 'USD: 6 of 6');
@@ -194,4 +194,10 @@ test('buildScorecard: one row per G10 currency, every factor column, as-of per i
   assert.equal(out.rows.find(r => r.ccy === 'AUD').factors.tot.z, 0.8); assert.equal(out.rows.find(r => r.ccy === 'EUR').factors.tot.detail, 'not a commodity currency');
   assert.ok(out.compositeEvidence.length && out.compositeEvidence[0].id === 'fx-factor-stack');
   assert.match(out.label, /descriptive/i);
+  // the composite states what the evidence says about its members (ratesMom null, positioning contrarian unsupported, terms of trade untested)
+  const cav = Object.fromEntries(out.compositeCaveats.map(x => [x.key, x.why]));
+  assert.match(cav.ratesMom, /tested: null.*g10-2y-gap-l20h5/); assert.match(cav.positioning, /contrarian/); assert.equal(cav.tot, 'untested');
+  assert.ok(out.notes.some(n => /^Composite: .*kept as registered/.test(n)));
+  assert.equal(out.composite.NZD.partial, true, 'NZD 6 of 7 is marked partial'); assert.equal(out.composite.USD.partial, undefined);
+  assert.ok(!out.columns.find(c => c.key === 'positioning').evidence.some(e => e.id === 'cot-positioning-factor'), 'the reopened COT null is not cited as settled');
 });

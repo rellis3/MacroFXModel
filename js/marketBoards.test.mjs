@@ -28,6 +28,13 @@ t('credit board: bp, changes, percentiles and the state', () => {
   const hy = days(300, i => (i < 280 ? 3 : 3 + (i - 279) * 0.05)); const b = creditBoard({ BAMLH0A0HYM2: hy });
   const r = b.rows.find(x => x.id === 'BAMLH0A0HYM2'); assert.equal(r.oas, 400); assert.equal(r.chg20d, 100); assert.equal(r.pctile1y, 100); assert.equal(b.state, 'stress');
   assert.equal(pctile(days(10, i => i)), null);
+  // top decile of a calm year but under the 450bp floor and not moving fast: widening, not stress (HY 376bp, +56bp, 1y pct 99 on 2026-12-11)
+  const calm = days(300, i => (i < 280 ? 3.1 : 3.2 + (i - 279) * 0.0275)), c = creditBoard({ BAMLH0A0HYM2: calm }), ch = c.rows.find(x => x.id === 'BAMLH0A0HYM2');
+  assert.ok(ch.oas < 450 && ch.chg20d < 75 && ch.pctile1y >= 90, JSON.stringify(ch)); assert.equal(c.state, 'widening'); assert.match(c.stateWhy, /below the 450bp floor/);
+  const wide = creditBoard({ BAMLH0A0HYM2: days(300, i => (i < 280 ? 4.2 : 4.3 + (i - 279) * 0.02)) });
+  assert.equal(wide.state, 'stress', 'top decile and above the floor');
+  // the "5y" percentile states the window it really had: 300 daily prints = 0.8 years, not 5
+  assert.deepEqual(r.pctile5yWindow, { n: 300, from: '2026-01-01', years: 0.8, full: false }); assert.match(b.label, /0\.8 years \(from 2026-01-01\), not 5 years/);
 });
 t('liquidity board: net liquidity and its state', () => {
   const w = k => days(30, () => k, Date.parse('2026-01-07')).map((p, i) => ({ ...p, date: new Date(Date.parse('2026-01-07') + i * 7 * 864e5).toISOString().slice(0, 10) }));

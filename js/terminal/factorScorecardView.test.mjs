@@ -37,7 +37,7 @@ test('the chip: agrees / disagrees with the factors, gold only when it disagrees
 test('each column header carries its Evidence Book tag; risk beta says untested', () => {
   const h = tableHtml(P, {});
   assert.match(h, /fxf-ev fxf-ev-underpowered/); assert.match(h, /fxf-ev fxf-ev-null/); assert.match(h, />untested</);
-  assert.match(h, /fx-factor-carry/); assert.match(h, /cot-positioning-factor/);
+  assert.match(h, /fx-factor-carry/); assert.match(h, /cot-crowding-p9/);
 });
 
 test('no rates or prices in the fixture: those cells are dashes, never zeros; an unusable payload draws nothing', () => {

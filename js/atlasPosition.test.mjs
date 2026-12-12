@@ -50,7 +50,7 @@ ok('nowcast card keeps its own "not a lean" note', /context/.test(P.nowcastCard(
 
 const pl = P.positionLines({ regime: rc, axes: P.axesRows(gr), firing: P.deskFiring(ds), events: ah, fedPath: fp, meeting: P.nextMeeting({ meetings: [{ date: '2026-12-09' }] }, NOW), now: NOW });
 ok('position lines: three tenses, each non-empty, each names its numbers', pl.behind.length >= 1 && pl.right.length >= 1 && pl.ahead.length >= 1 && /month 1 after 5 months of goldilocks/.test(pl.behind[0]) && /94.1%/.test(pl.ahead.join(' ')));
-ok('textbook and measured record are separate, labelled lines', pl.behind.some(l => /^The textbook says/.test(l)) && pl.behind.some(l => /^The measured record since 2007/.test(l) && /S&P 500 \+1.49% a month \(69% of months up\)/.test(l)), pl.behind.join(' | '));
+ok('textbook and measured record are separate, labelled lines', pl.behind.some(l => /^The textbook \(1970-2024 notes, not this desk's data\) says/.test(l)) && pl.behind.some(l => /^The measured record since 2007/.test(l) && /S&P 500 \+1.49% a month \(69% of months up\)/.test(l)), pl.behind.join(' | '));
 ok('position lines never state a direction', !JSON.stringify(pl).match(/\bwill (rise|fall|go|move|drop)\b|\bbullish\b|\bbearish\b|predict/i));
 { const j = P.crowding({ instruments: [{ sym: 'JPY', group: 'fx', specSharePct: 95, specShare: 20 }] },
     { instruments: { USDJPY: { sym: 'JPY', key: 'D', label: 'Crowded, pulling back as the crowd leaves', line: 'x', ev: 'cot-crowding-p5', verdict: 'validated', zone: 'with' } } })[0];

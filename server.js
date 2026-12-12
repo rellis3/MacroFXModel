@@ -9133,7 +9133,7 @@ _mbRoute('/api/commodity-fx', 'commodityfx', 12, async () => {
     brent && nok ? _gbCommodity({ ccy: 'NOK', basket: 'Brent crude', commodity: brent, fx: nok, fxInverted: true }) : null,
   ].filter(Boolean);
   return { ok: rows.some(r => r.ok), fetchedAt: new Date().toISOString(), errors, rows, missing: 'NZD: no free dairy price series (Global Dairy Trade is not keyless)',
-    label: 'each commodity currency against the basket it exports, monthly: a currency far behind its basket is cheap against its exports, far ahead is rich. corr = how closely the two moved month to month over three years.' };
+    label: 'each commodity currency against the basket it exports, finished months only: a currency far behind its basket reads cheap against its exports, far ahead rich, only where the two have tracked each other (corr 0.4 or more); corr = how closely they moved month to month over three years. Description, untested as a signal (no Evidence Book entry).' };
 });
 _mbRoute('/api/carry-vol', 'carryvol', 4, async () => {
   const pr = await _policyRatesNow(), rates = Object.fromEntries(Object.entries(pr?.rates ?? {}).map(([k, v]) => [k, Number(v?.rate)]).filter(([, v]) => Number.isFinite(v))), closes = {}, errors = {};
@@ -12008,7 +12008,7 @@ async function _buildMorningBrief(mode = 'column', context = '', { timeoutMs } =
         const o = findPair(key); if (!o) continue;
         const gex = o.exposures?.gex;
         if (gex == null && o.callWall == null) continue;
-        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') : ''}`
+        rows.push(`${key} ${gex != null ? (gex > 0 ? 'positive gamma (dealers dampen moves, ranges compress)' : 'negative gamma (dealers amplify, ranges extend)') + (key === 'NAS100_USD' ? '' : ' [untested here: every banked FX gamma test is null; the range effect is equity-index only]') : ''}`
           + (o.callWall != null ? `, call wall ${o.callWall}` : '') + (o.putWall != null ? `, put wall ${o.putWall}` : '')
           + (o.dte != null ? `, ${o.dte}d to expiry` : ''));
       }
@@ -20527,7 +20527,8 @@ async function _buildCreditQualityRead() {
   const { components } = await buildCsiInputs(fredKey, '2004-01-01');
   const csi = buildCsi(components, { zWindow: CSI_DEFAULTS.zWindow });
   const latest = csi.series.at(-1);
-  const payload = { quality: csi.componentZ?.quality ?? null, latestDate: latest?.d ?? null, generatedAt: new Date().toISOString() };
+  // latestDate = the Moody's OBSERVATION date (the CSI row is stamped 2 days later, point in time): js/creditLiquidityCore.js creditQualityRecord
+  const payload = (await import('./js/creditLiquidityCore.js')).creditQualityRecord(csi.componentZ?.quality ?? null, latest?.d ?? null);
   await kv.put(_CREDIT_QUALITY_KV, JSON.stringify(payload)).catch(() => {});
   return payload;
 }
@@ -20535,7 +20536,8 @@ app.get('/api/credit-quality', async (_req, res) => {
   try {
     const raw = await kv.get(_CREDIT_QUALITY_KV);
     if (!raw) return res.json({ ok: false, error: 'No data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const rec = JSON.parse(raw);
+    res.json({ ok: true, ...rec, ...(await import('./js/creditLiquidityCore.js')).creditQualityFreshness(rec) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _creditQualityRunning = false;
@@ -20555,7 +20557,10 @@ app.get('/api/credit-quality/refresh-status', async (_req, res) => {
 const _creditQualityPoller = _createReleasePoller({
   name: 'creditQuality', dueAfterDays: 1,   // daily
   build: async () => { _creditQualityRunning = true; try { await _buildCreditQualityRead(); } finally { _creditQualityRunning = false; } },
-  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  // only the observation date: the record's point-in-time stamp (2 days later) made a print look a day old when it was three, so after a restart
+  // the poller idled 6 hours on a print already behind (validation 2026-12-12). Records stored before the fix carry the stamp as latestDate: shift it.
+  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); if (!r) return null; const p = JSON.parse(r);
+    return { latestDate: p.pitStamp || p.lagDays ? p.latestDate : (p.latestDate ? new Date(Date.parse(`${p.latestDate}T00:00:00Z`) - 2 * 864e5).toISOString().slice(0, 10) : null) }; },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _creditQualityPoller.tick().catch(() => {}); }, 10 * 60_000);
@@ -23783,7 +23788,7 @@ async function computeRiskFlags() {
     computed_at: new Date().toISOString(),
     flags, active, available: known.length, total: flags.length, level,
     move: move ? { ...move, vixRatio: vix ? +(move.level / vix).toFixed(2) : null } : null,
-    note: active >= 3 ? 'Three or more risk flags active — the lesson rule says cut gross exposure, expect correlated moves.'
+    note: active >= 3 ? `Three or more risk flags active: ${flags.filter(f => f.on).map(f => f.label).join(', ')}. Correlations tend to rise in stress; the lesson's "cut gross exposure" rule is untested here (no Evidence Book entry).`
         : active === 2 ? 'Two risk flags active — risk appetite is fragile, correlations may tighten.'
         : 'Cross-asset risk backdrop calm — pair-specific drivers dominate.',
   };

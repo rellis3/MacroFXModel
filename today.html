@@ -7061,25 +7061,26 @@ function buildMacro() {
     threads.push({ ic: '🌡️', t: 'The market mood', body, so });
   }
 
-  // 3b) Credit spreads — the bond market's early-warning system (risk appetite)
+  // 3b) Credit spreads (risk appetite). Not called a leading indicator: credit-leads-equities is NULL and reopened, and HY adds nothing beyond
+  // the equity drawdown (hy-spread-vol: context). Described, not read forward (validation 2026-12-12).
   const cg = creditGate();
   if (cg) {
     const dirWord = cg.widening > 0 ? 'widening' : cg.widening < 0 ? 'tightening' : 'flat';
     // the percentile is over ~4 months of history: say so, and judge the LEVEL against the long-run 4.5% line
     const lvlWord = `${cg.hyNow > 4.5 ? 'elevated' : 'contained'} by long-run standards${cg.pct != null ? ` (${cg.pct >= 80 ? 'near the top' : cg.pct <= 25 ? 'near the bottom' : 'mid-range'} of the last ~4 months)` : ''}`;
-    let body = `Corporate bond investors are the market's early-warning system — they carry the downside of a bad economy, so they get nervous <b>before</b> stocks do. The extra yield they demand over government bonds (the “spread”) is <b>${cg.hyBps} bps</b>, ${lvlWord}`;
+    let body = `Corporate bond investors carry the downside of a bad economy, so their spread is a read on risk appetite; credit and stocks usually move together. The extra yield they demand over government bonds (the “spread”) is <b>${cg.hyBps} bps</b>, ${lvlWord}`;
     body += cg.pct != null ? ` (${cg.pct}th percentile of the last few months). ` : '. ';
     body += `It has been <b>${dirWord}</b>${cg.d5 != null ? ` (${cg.d5 >= 0 ? '+' : ''}${cg.d5} bps over ~a week)` : ''}${cg.widening > 0 && cg.accel > 0 ? ' and the move is <b>speeding up</b>' : cg.widening < 0 && cg.accel < 0 ? ' and easing quickly' : ''}.`;
     { const igS = fredHist?.ig, igNow = igS?.at(-1)?.value, ig20 = window.crossAssetBrick?.seriesChange?.(igS, 20, 'bp');
       if (Number.isFinite(igNow)) body += ` Investment-grade spreads are <b>${Math.round(igNow * 100)} bps</b>${ig20 != null ? ` (${ig20 >= 0 ? '+' : ''}${Math.round(ig20)} over 20 sessions)` : ''}${ig20 != null && cg.d5 != null && Math.abs(ig20) >= 4 ? (Math.sign(ig20) === Math.sign(cg.widening || 0) ? ' — moving with high yield, so the read is broad' : ' — moving against high yield, so the move is confined to the riskiest credit') : ''}.`; }
     if (cg.qNow != null) body += ` The riskiest borrowers (CCC-rated) are being treated ${cg.qDir > 0 ? '<b>more</b> harshly' : cg.qDir < 0 ? '<b>less</b> harshly' : 'about the same'} vs safer high-yield — the sharpest read on risk appetite.`;
     const so = cg.widening > 0
-      ? `Spreads widening is a <b>warning</b>: credit stress often <b>leads equity volatility and risk-off moves</b>. Headwind for <b>NAS100 / SPX500</b>, and it tends to <b>weigh on EUR/USD</b> (a risk proxy) while helping the safe-haven yen, franc and gold.`
+      ? `Spreads are <b>widening</b>: risk appetite in credit is fading. On 22 years of Moody's spreads credit did not lead equities (credit-leads-equities: null, reopened by an audit); the high-yield version is untested on long data, and its vol read was fully explained by the stock drawdown. Any effect on EUR/USD, the yen, franc or gold is untested here.`
       : cg.widening < 0
-      ? `Spreads tightening means <b>improving risk appetite</b> — supportive for <b>NAS100 / SPX500</b> and, at the margin, for <b>EUR/USD</b> and the growth currencies. The all-clear, until it turns.`
+      ? `Spreads are <b>tightening</b>: risk appetite in credit is improving. That describes today; it is not tested as a call on stocks or currencies.`
       : `Spreads are steady — no fresh signal from credit today; it's neither confirming nor warning.`;
-    body += ` <a href="credit-leadlag.html" style="font-size:11px">Is this proven? See the lead-lag study →</a>`;
-    threads.push({ ic: '🚨', t: 'Credit spreads — the early warning', body, so });
+    body += ` <a href="credit-leadlag.html" style="font-size:11px">Not proven: the lead-lag study (on ~3 years of HY data) →</a>`;
+    threads.push({ ic: '🚨', t: 'Credit spreads — risk appetite', body, so });
   }
 
   // 4) Yield curve — recession/rate-cut signal
