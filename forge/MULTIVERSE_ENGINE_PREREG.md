@@ -129,4 +129,14 @@ same factor). Snapshots record the library's `source`; Q5 is read **separately b
 are a forward record of the cloud without its calendar kernel; rows after a laptop upload are the registered Q5. A laptop
 library is never overwritten by the server. Decided before any snapshot was stored.
 
+### A4 — 2026-12-12 — PRE-RESULTS: Q6, the book river (phase 2)
+`/api/multiverse/book` runs every open swing-book trade through the same past sessions together (`js/core/multiverse.js
+bookCloud`): the book's rest of today in R (stops closed at the stop), each stop's odds, and the same trades drawn
+independently. At 07:00, 12:00 and 15:00 the book cloud and its clock (equal weights) are stored before the outcome; after
+22:10 they are scored (CRPS of the book's realised R; Brier of each trade's stop odds).
+**Q6**: over the first 60 sessions with a stored book snapshot, (a) the book cloud's CRPS skill against the clock is > 0
+with a block-bootstrap 95% CI above 0, and (b) its mean stop-odds Brier is below the clock's. VALIDATED if both, NULL if
+the CI of (a) covers 0 and (b) is not lower, UNDERPOWERED if fewer than 60 sessions or fewer than 20 stops hit.
+Description either way: the book river is shown as "being scored" until Q6 reads. Decided before any book snapshot.
+
 ## RESULTS

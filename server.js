@@ -8134,8 +8134,8 @@ app.get('/api/desk-bars', async (req, res) => {
 // GET /api/multiverse/cloud, /score, /status. Libraries from R2 multiverse/lib15/ (laptop upload, else built here from OANDA M15).
 // Until the laptop uploads M1 libraries, the server builds its own from OANDA 15-minute history since 2021 (about 35 requests
 // a market, one market per 5-minute tick, refreshed weekly); bars are only held while one library is built.
-async function _mvHistory(inst) {
-  const sym = _dsOanda[inst]; if (!sym) throw new Error(`unknown instrument ${inst}`);
+async function _mvHistory(inst, symHint = null) {
+  const sym = _dsOanda[inst] ?? symHint; if (!sym) throw new Error(`unknown instrument ${inst}`);
   const out = []; let from = new Date('2021-01-01T00:00:00Z');
   for (let i = 0; i < 80; i++) {
     const cs = await _pxCandles(sym, { granularity: 'M15', price: 'M', from, count: 5000 }, { timeoutMs: 30_000, label: `OANDA ${sym} M15 history` });
@@ -8145,9 +8145,18 @@ async function _mvHistory(inst) {
   }
   return out;
 }
+const _mvBarsCache = new Map();
 const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON,
   getHistory: _mvHistory, buildInsts: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'],
-  getBars: async inst => (await _deskBarsData(inst, '15m', 20)).bars,
+  // a market outside the desk's list (a swing-book leg: XAUUSD, NAS100, ...) reads its 15-minute bars by its OANDA symbol
+  getBars: async (inst, sym = null) => {
+    if (_dsOanda[inst] || !sym) return (await _deskBarsData(inst, '15m', 20)).bars;
+    const hit = _mvBarsCache.get(sym); if (hit && Date.now() - hit.at < 60_000) return hit.bars;
+    const bars = _dbShape(await _pxCandles(sym, { granularity: 'M15', count: 2000, price: 'M' }, { timeoutMs: 30_000, label: `OANDA ${sym} M15` }), Date.now(), 20).filter(b => !b.forming);
+    if (_mvBarsCache.size > 60) _mvBarsCache.clear();
+    _mvBarsCache.set(sym, { at: Date.now(), bars }); return bars;
+  },
+  getBook: async () => (await _sbJson(_SB_TRADES, [])) ?? [],
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);
 // ── Phase 16: the claims checker (js/claimsCheck.js, desk/roles/claims_checker.md, plan §9v) ──

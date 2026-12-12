@@ -31,7 +31,7 @@ const mv = mountMultiverse(app, {
 // 1. before any library: the cloud says it is building; the tick builds the first market in the list
 let r = await call('/api/multiverse/cloud', { inst: 'EURUSD' });
 assert.equal(r.ok, false); assert.match(r.error, /building/);
-await mv.tick();
+await mv.idle(); await mv.tick(); await mv.idle();
 const lib = store.get('multiverse/lib15/EURUSD.json');
 assert.ok(lib && lib.source === 'oanda-m15-server' && lib.n >= 250, 'EURUSD library built');
 assert.ok(lib.dates.every(d => d < '2026-12-10'), 'today is never in the library');
@@ -42,10 +42,9 @@ r = await call('/api/multiverse/cloud', { inst: 'EURUSD', paths: '0' });
 assert.equal(r.ok, true, r.error); assert.equal(r.library.source, 'oanda-m15-server'); assert.equal(r.library.used, lib.n);
 assert.ok(r.bands.length > 0 && r.close.length === 5 && r.close[0] < r.close[4]);
 
-// 3. a failing market is noted and skipped for six hours; the tick moves on to the next
-await mv.tick(); await mv.tick();
-assert.ok(store.get('multiverse/lib15/GBPUSD.json'), 'the tick moved past the failing market');
-const before = fetched; await mv.tick(); assert.equal(fetched, before, 'nothing left to build, nothing fetched');
+// 3. a failing market is noted and skipped for six hours; the queue moves on to the next
+assert.ok(store.get('multiverse/lib15/GBPUSD.json'), 'the queue moved past the failing market');
+const before = fetched; await mv.tick(); await mv.idle(); assert.equal(fetched, before, 'nothing left to build, nothing fetched');
 r = await call('/api/multiverse/status');
 assert.deepEqual(Object.keys(r.libraries).sort(), ['EURUSD', 'GBPUSD']); assert.ok(r.runs.errors.some(e => e.where === 'build NOPE'));
 
@@ -53,7 +52,25 @@ assert.deepEqual(Object.keys(r.libraries).sort(), ['EURUSD', 'GBPUSD']); assert.
 store.set('multiverse/lib15/GBPUSD.json', { ...store.get('multiverse/lib15/GBPUSD.json'), source: 'm1:data/m1_bidask' });
 const k = 'multiverse/lib15/GBPUSD.json', snap = JSON.stringify(store.get(k));
 const fn = mountMultiverse({ get() {} }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async (x, v) => store.set(x, v), getBars: async () => recent, now: () => NOW + 30 * 86400e3, log: { log() {} }, localDir: null, getHistory: async () => hist, buildInsts: ['GBPUSD'] });
-await fn.tick();
+await fn.tick(); await fn.idle();
 assert.equal(JSON.stringify(store.get(k)), snap);
+
+// 5. the book: open trades read from the swing book, legs on shared dates, stored at a checkpoint before the outcome
+{
+  const book = [{ status: 'open', asset: 'EURUSD', sym: 'EUR_USD', side: 'LONG', size: 1, entry: 1.1, stopPct: 0.5 },
+    { status: 'open', asset: 'GBPUSD', sym: 'GBP_USD', side: 'SHORT', size: 0.5, entry: 1.1, stopPct: 0.8 },
+    { status: 'closed', asset: 'USDJPY', side: 'LONG', size: 1, entry: 150, stopPct: 1 }];
+  const at = Date.parse('2026-12-10T12:05:00Z'), routes2 = new Map();
+  const mvb = mountMultiverse({ get: (p, h) => routes2.set(p, h) }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async (x, v) => store.set(x, structuredClone(v)),
+    getBars: async () => recent.concat(synth('2026-12-10T11:00:00Z', at, 5).map(b => ({ ...b, open: b.open * recent.at(-1).close / 1.1, high: b.high * recent.at(-1).close / 1.1, low: b.low * recent.at(-1).close / 1.1, close: b.close * recent.at(-1).close / 1.1 }))),
+    now: () => at, log: { log() {} }, localDir: null, getHistory: async () => hist, buildInsts: ['EURUSD'], getBook: async () => book });
+  const b = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(routes2.get('/api/multiverse/book')({ query: {} }, res)).catch(reject); });
+  assert.equal(b.ok, true, b.error); assert.equal(b.covered, 2); assert.equal(b.total, 2, 'closed trades are not in the book');
+  assert.ok(b.legs.every(l => l.pStop >= 0 && l.pStop <= 1) && b.pAnyStop >= Math.max(...b.legs.map(l => l.pStop)) - 1e-12);
+  assert.ok(b.q[0] < b.q[4] && b.comovement > 0 && b.independent.q.length === 5);
+  await mvb.tick();
+  const snap = store.get('multiverse/booksnap/2026-12-10-48.json');
+  assert.ok(snap && snap.legs.length === 2 && snap.cloud.fine.length === 99 && snap.clock.fine.length === 99, 'the 12:00 book snapshot is stored');
+}
 
 console.log('multiverse routes: ok');

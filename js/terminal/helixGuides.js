@@ -562,6 +562,19 @@ export const HELIX_GUIDES = [
     lesson: null
   },
   {
+    id: 'riverbook', kind: 'view', title: 'THE BOOK',
+    shows: 'Every open swing-book trade run through the same past London sessions together, from now to 22:00: the whole book’s outcome in R, and each trade’s chance of reaching its stop today.',
+    read: [
+      'The glowing bars are the book’s outcome across past sessions like today, with every market moving the way it really moved on that day; the dashed gold outline is the same trades drawn independently.',
+      'Glow wider than the outline: the trades stack up the same risk. Narrower: they offset each other.',
+      'Each row is one trade’s chance of reaching its stop before 22:00, and how many sigma the stop is from the price now. A path that reaches a stop is closed there.'
+    ],
+    unusual: 'Two or more stops likely on the same day, or the glow much wider than the outline (the book is one trade in disguise).',
+    notTell: 'Direction, or whether the trades are good. Symmetric by design: it says how wide the day can go for the book, not which way. Being scored every evening; not yet shown to be calibrated.',
+    evidence: [],
+    lesson: null
+  },
+  {
     id: 'river', kind: 'view', title: 'THE RIVER',
     shows: 'The rest of today for one market, from now to 22:00 London: thousands of past London sessions like this one, laid on from the current price and scaled to the market’s recent volatility. Sessions are weighted by recent volatility, the calendar, the weekday and how much range today has used so far.',
     read: [
