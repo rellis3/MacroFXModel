@@ -1174,7 +1174,7 @@ function drawOverlay() {
               const od = bands.odds[rung]?.[lonBucket(tp.t)];
               if (od != null) {
                 octx.font = "11px 'DM Mono', monospace"; octx.fillStyle = L.color; octx.textAlign = 'left';
-                octx.fillText(`${rung === '90' ? '+0.25σ' : 'next'} ${Math.round(od)}%`, mx + 8, my + (L.side > 0 ? -10 : 10));
+                octx.fillText(`${rung === '90' ? '+0.25σ' : 'next'} ${Math.round(od)}% (in-sample)`, mx + 8, my + (L.side > 0 ? -10 : 10));   // in-sample bucket rates, not the tested model (bands.oddsLabel)
               }
             }
             octx.restore();

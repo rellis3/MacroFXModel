@@ -15,6 +15,8 @@ import { readFileSync } from 'node:fs';
 import { harRvLogSigma, SIGMA_ESTIMATORS } from './forecastSigma.js';
 
 export const PARAMS = JSON.parse(readFileSync(new URL('./ladderV2Params.json', import.meta.url), 'utf8'));
+/** 2026-12-12 (owner): the next-line odds are in-sample bucket rates, not the walk-forward model that passed exhaustion-v2. */
+export const ODDS_LABEL = PARAMS.odds_label ?? 'in-sample bucket rates, not the tested model';
 const SQRT252 = Math.sqrt(252);
 const QS = ['hl', 'oc', 'oh', 'ol'];
 const TAUS = ['50', '75', '90'];
@@ -105,7 +107,8 @@ function exhaustionBlock(name, sym, sigma, L) {
   const [z50, z75] = P.zone_sigma;
   const out = [div(name), `Sigma daily             : ${sigma.toFixed(3)}%`,
     `Zone past line          : ${(z50 * sigma).toFixed(3)}% median · ${(z75 * sigma).toFixed(3)}% 75th  (${z50.toFixed(2)}σ · ${z75.toFixed(2)}σ${P.zone_note ? ', pooled' : ''})`,
-    `Time buckets (London)   : ${PARAMS.buckets_london.join(' · ')}`];
+    `Time buckets (London)   : ${PARAMS.buckets_london.join(' · ')}`,
+    `Odds basis              : ${ODDS_LABEL}`];
   for (const [side, q] of [['OH', 'oh'], ['OL', 'ol']]) {
     for (const t of TAUS) {
       const word = t === '90' ? '+0.25σ' : 'next';
@@ -329,5 +332,6 @@ export function dayLevels(sym, track, sigma) {
   o.zone50_pct = P.zone_sigma[0] * sigma;
   o.zone75_pct = P.zone_sigma[1] * sigma;
   o.odds = P.odds;                     // { '50': [4 buckets], '75': [...], '90': [...] }, % ; buckets 00-07/07-12/12-16/16-22 London
+  o.oddsLabel = ODDS_LABEL;            // in-sample bucket rates, not the tested model
   return o;
 }

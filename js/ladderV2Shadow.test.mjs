@@ -29,10 +29,17 @@ for (const kind of ['forecast', 'exhaustion']) {
   const f = new URL(`../analysis/output/ladder-v2-shadow/${S}${kind === 'forecast' ? '' : '_exhaustion'}_cfd.txt`, import.meta.url);
   if (existsSync(f)) {
     const py = readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trim();
-    assert.equal(text.trim(), py, `${kind} CFD text differs from the Python export`);
+    // exports written before 2026-12-12 have no 'Odds basis' line (added to both the Python and JS exports that day)
+    const jsText = /Odds basis/.test(py) ? text.trim() : text.trim().split('\n').filter(l => !l.startsWith('Odds basis')).join('\n');
+    assert.equal(jsText, py, `${kind} CFD text differs from the Python export`);
   }
   assert.ok(buildText(kind, 'fut', sig, S).includes('Futures charts'));
 }
+// the next-line odds say what they are: in-sample bucket rates, not the walk-forward model that passed (owner 2026-12-12)
+{ const t = buildText('exhaustion', 'cfd', sig, S); assert.match(t, /Odds basis +: in-sample bucket rates, not the tested model/);
+  assert.equal(PARAMS.odds_label, 'in-sample bucket rates, not the tested model'); assert.match(PARAMS.odds_note, /export_model\.py/);
+  const { dayLevels } = await import('./ladderV2Shadow.js'); assert.equal(dayLevels('NQ', 'cfd', 1).oddsLabel, PARAMS.odds_label);
+  assert.match(readFileSync(new URL('../forecast-reversion.html', import.meta.url), 'utf8'), /Math\.round\(od\)\}% \(in-sample\)/); }
 // futures gold uses its own (wider) widths; NQ / EURUSD reuse the CFD ones
 assert.ok(PARAMS.instruments.GOLD.fut.widths.hl['75'] > PARAMS.instruments.GOLD.cfd.widths.hl['75']);
 assert.deepEqual(PARAMS.instruments.NQ.fut.widths, PARAMS.instruments.NQ.cfd.widths);
