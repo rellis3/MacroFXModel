@@ -120,6 +120,15 @@ Decided from the design, before any registered outcome. In the same session the 
 **dev data only** (about two years of free Yahoo hourly bars, 7 instruments, `*_dev` outputs, not the registered M1
 data or window) to check the plumbing; those numbers are not results and are not reported as such.
 
+### A2 — 2026-12-12 — PRE-Q4: the noise floor (MDE check reserved above)
+Run on the laptop on the registered M1 libraries: 34 markets, scored 2023-01-02 to 2026-08-21, before any Q3/Q4 run
+(`walkforward.py --mde --all`, `analysis/output/multiverse-engine/walkforward_mde.json`).
+- **Remaining range:** clock4 against clock8 skill +0.03%, 95% CI [+0.01%, +0.05%]. The CI half-width is about 0.02%.
+- **22:00 close:** skill +0.00%, CI [-0.00%, +0.00%].
+
+The MDE proxy, about 0.02%, is far below Q4's +1.0% bar, so **Q4 is adequately powered** and is scored as registered.
+The Q4 bar is unchanged. Recorded before `walkforward.py --all` was run.
+
 ### A3 — 2026-12-12 — PRE-RESULTS (A2 stays reserved for the MDE check above)
 Q5's live library. Until the laptop uploads M1 libraries, the server builds its own for 12 markets (EURUSD, GBPUSD, USDJPY,
 AUDUSD, USDCAD, USDCHF, NZDUSD, EURJPY, GOLD, NQ, SPX500, DE30) from OANDA **15-minute** mid bars since 2021-01-01, with
@@ -159,3 +168,13 @@ Until Q7 reads, the line is shown as "being scored". It never carries a long/sho
 programmes, podcast). Decided before any chosen-path snapshot was stored.
 
 ## RESULTS
+
+2026-12-12, laptop, registered M1 libraries (34 markets; NZDCHF has no M1). Full write-up: `analysis/output/multiverse-engine/RESULTS.md`.
+- **Q1 FAIL.** AUC < 0.60 on 71% of markets (need 80%); the |r| ACF is inside the band on 100%. Bug audit: no code fault.
+  The tell is volatility-level jumps at block joins (long memory), with mirroring adding to it on some markets. The verdict stands.
+- **Q2 PASS.** Clean false-alarm rate 3.8%, leaky harness caught 100%, effect recovered, power 1.00 at delta 0.10.
+- **A2** recorded before Q4: noise floor about 0.02%.
+- **Q3 PASS.** 90% band coverage 90.2% pooled.
+- **Q4 PASS.** Remaining-range CRPS skill against the clock is +6.4% [+4.9%, +8.1%], positive on 34/34 markets and in
+  both halves (+5.5% / +7.2%). The 22:00 close: +0.42% [+0.26%, +0.62%].
+- **Q5, Q6, Q7** are forward and pending.
