@@ -251,7 +251,7 @@ import { volSigmaSeries as _volSigmaSeries, nextSigma as _nextSigma } from './js
 import { runCreditLeadLag as _runCreditLeadLag, alignByDate as _alignByDate } from './js/creditLeadLagEngine.js';
 import { compareForecastLines as _compareForecastLines } from './js/forecastDriftCompare.js';
 import { buildEventWindows as _buildEventWindows } from './js/eventGateCore.js';
-import { fetchWeekEvents as _fetchWeekEventsRaw } from './js/econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEventsRaw, setImpactRowsProvider as _ecSetImpactRows } from './js/econCalendar.js';
 import { withTrackerActuals as _ecWithTrackerActuals } from './js/core/eventCalendar.js';
 // The week calendar every reader takes (about twenty), with the live release tracker's print laid on rows ForexFactory leaves without an actual
 // (it leaves all of them: 10 Dec 2026). One place, so the desk, the specials, the evening brief and the terminal see a print within minutes.
@@ -266,6 +266,7 @@ import { parseBubaCsv as _parseBubaCsv } from './js/intlYields.js';
 import { chart as _yahooChart } from './js/core/yahoo.js';   // the one Yahoo chart client (core layer 0)
 import { ffWeek as _calFF, nasdaqEconomic as _calNasdaq, nasdaqEarnings as _calNasdaqEarn, nasdaqEarningsSurprise as _calNasdaqSurprise, finnhubEconomic as _calFinnhub, finnhubEarnings as _calFinnhubEarn, setFfStore as _calSetFfStore } from './js/core/calendarSources.js';   // the one door to the calendars (core layer 0)
 _calSetFfStore({ get: k => kv.get(k), put: (k, v) => kv.put(k, v) });   // the last good ForexFactory week survives a restart (KV ff_week_last_good_v1, 2026-12-09)
+_ecSetImpactRows(() => _readSurpriseStore());   // when ForexFactory refuses, Nasdaq's week is rated with ForexFactory's own impacts from the store's rows (2026-12-12)
 import { statFetch as _osFetch, URLS as _osUrls } from './js/core/officialStats.js';   // the one door to the official statistics sources (core layer 0)
 import { pubFetch as _pfFetch, URLS as _pfUrls } from './js/core/publisherFiles.js';   // the one door to the issuers' and researchers' files (core layer 0)
 import { buildFlowChain as _buildFlowChain } from './js/flowChainSources.js';
@@ -25154,7 +25155,9 @@ async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
   if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
   const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
-  const events = (r.events ?? []).map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
+  // copy: the feed's cache must not carry our fills. A Nasdaq week (ForexFactory refused) carries Nasdaq's names: those rows enter below through
+  // the Nasdaq path with their src, never as ForexFactory rows, which would split series and feed Nasdaq names into the impact index (2026-12-12)
+  const events = (r.source === 'nasdaq' ? [] : r.events ?? []).map(e => ({ ...e }));
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
   // each day's high-impact releases, so recent ones join the candidates.

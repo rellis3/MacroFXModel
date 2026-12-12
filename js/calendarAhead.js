@@ -72,3 +72,30 @@ export function forwardEvents(nasRows = [], index, { now, after = now } = {}) {
   }
   return [...out.values()].sort((a, b) => a.ms - b.ms);
 }
+
+/** ForexFactory's names in the surprise store run from here (the server's /api/calendar-ahead index uses the same date). */
+export const FF_NAMES_SINCE = Date.parse('2025-04-05T00:00:00Z');
+const _cell = v => { const s = String(v ?? '').replace(/&nbsp;|&#160;| /gi, '').trim(); return s || null; };
+
+/**
+ * THE WEEK FROM NASDAQ, when ForexFactory refuses (2026-12-12: production drew 429s and the week calendar went blank). Nasdaq rows
+ * ({ ms, country, event, released, raw }) in [from, to) -> the fetchWeekEvents shape ({ country, event, impact, time, ms, estimate, prev, actual,
+ * source 'nasdaq', ratedAs }), released rows included with their actual. Impact is ForexFactory's own rating for the same release (rateRow), so
+ * 'high' means what it means on a ForexFactory week; a row that matches no ForexFactory release is left out rather than guessed. Values stay
+ * Nasdaq's strings ("0.2%", "193K"), the same form ForexFactory's are in. Nasdaq names m/m and y/y prints alike ("CPI"), so rows that share a
+ * name and time are kept apart by their figures and keep Nasdaq's name: which of the two each is cannot be told from the feed.
+ */
+export function weekEvents(nasRows = [], index, { from = -Infinity, to = Infinity } = {}) {
+  const out = new Map();
+  for (const x of nasRows ?? []) {
+    if (!x || !(Number(x.ms) >= from && Number(x.ms) < to)) continue;
+    const r = rateRow(x, index); if (!r) continue;
+    const pre = MEMBER[x.country], event = pre && !new RegExp(`^${pre}\\b`, 'i').test(x.event) ? `${pre} ${x.event}` : x.event;
+    const estimate = _cell(x.raw?.consensus), prev = _cell(x.raw?.previous), actual = x.released ? _cell(x.raw?.actual) : null;
+    const key = `${r.cc}|${String(event).toLowerCase()}|${x.ms}|${estimate}|${prev}|${actual}`;
+    if (out.has(key)) continue;
+    out.set(key, { country: r.cc, event, impact: r.impact, time: new Date(x.ms).toISOString().replace('T', ' ').slice(0, 19), ms: x.ms,
+      estimate, prev, actual, source: 'nasdaq', ratedAs: r.name });
+  }
+  return [...out.values()].sort((a, b) => a.ms - b.ms);
+}
