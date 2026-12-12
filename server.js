@@ -38659,9 +38659,13 @@ async function _computeNasdaqMacroLeadSummary() {
     `Fair value (level regression, ~${(NML_FV_PARAMS.horizonBars * 4)}h ahead)`,
     fast.times, fast.targetClose, combinedLevels, NML_FV_COLS);
 
+  // an input whose bars stopped (OANDA's bond CFDs printed nothing after 2026-12-04) is carried forward flat by alignToTarget: say so, numbers unchanged
+  const nmlStale = _ylStaleness(Object.entries(bars).map(([k, b]) => ({ instrument: NML_FAST_INSTRUMENTS[k], last: b.at(-1)?.t != null ? b.at(-1).t * 1000 : null })), 'NAS100_USD').stale;
   return {
     ok: true,
     generated_at: new Date().toISOString(),
+    stale_inputs: nmlStale,
+    ...(nmlStale.length ? { warning: `${nmlStale.map(x => `${x.instrument} has no bar after ${x.last.slice(0, 10)}`).join('; ')}: carried forward flat, so its returns read 0 and its level is frozen since then (the bond-CFD fast features need these H4 bars; FRED daily is a different series, so no substitute)` } : {}),
     target: 'NAS100_USD',
     granularity: 'H4',
     walk_forward_params: {
