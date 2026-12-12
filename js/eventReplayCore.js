@@ -4,7 +4,7 @@
  * last five releases of the same kind. Every path is the market's move since the release minute, in % of its price at that minute (the study's own unit), and the picture divides it by
  * the market's typical 30-minute reaction to this kind of release, so a "1" is an ordinary reaction and a "3" is a large one.
  *
- * It describes SIZE and TIMING. Which way a release moves a market is not predictable from the release alone (Evidence Book: surprise-size VALIDATED for the size of the move,
+ * It describes SIZE and TIMING. Which way a release moves a market is not predictable from the release alone (Evidence Book: surprise-size-pooled-fx VALIDATED for the first 30 minutes' size, surprise-size UNDERPOWERED for the session,
  * news-asymmetry NULL for any "bad news hits harder" claim), so nothing here, and no caption, says where the next one will go. No model call, nothing is invented.
  */
 
@@ -117,7 +117,7 @@ export function facts(focus) {
 
 /** The evidence chips, read from the Evidence Book so a changed verdict changes the chip. */
 export function evidenceWords(book) {
-  const want = [['surprise-size', 'the size of the move grows with the size of the surprise'], ['news-asymmetry', '"bad news hits harder" claims']];
+  const want = [['surprise-size-pooled-fx', 'a bigger surprise widens the first 30 minutes'], ['surprise-size', 'a bigger surprise widens the whole session'], ['news-asymmetry', '"bad news hits harder" claims']];
   return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? { id, verdict: String(e.verdict).toUpperCase(), what } : null; }).filter(Boolean);
 }
 

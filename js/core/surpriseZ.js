@@ -20,8 +20,9 @@
 // SHADOW ONLY. Nothing reads this file's output to make a call yet. The maths of A is not changed here; this file only gives it one fixed shape.
 //
 // THE ONE SHAPE: data.ccys[CCY] = the per-currency index (score in sigma, counts, recency, top movers); data.releases = every print of the last RELEASE_DAYS
-// that A's route carries (its last 4 prints per series), with its z on A's documented scale (data.scale). DESCRIPTION, NOT A FORECAST: the evidence book
-// validates surprise SIZE for the session range (surprise-size), not direction.
+// that A's route carries (its last 4 prints per series), with its z on A's documented scale (data.scale). DESCRIPTION, NOT A FORECAST. Evidence Book:
+// a bigger surprise widens the home currency's next 30 minutes (surprise-size-pooled-fx, gold surprise-size-pooled-us-risk: VALIDATED at 30 min only);
+// 2 h CONTEXT, the rest of the session NULL, within-session by family UNDERPOWERED (surprise-size); never a direction.
 //
 // Pure: no fetch, no clock (now is passed in). Tested in js/core/surpriseZ.test.mjs.
 
@@ -110,7 +111,7 @@ export function coreStore(es, now = Date.now()) {
     stale: !!es?.ok && stale, staleWhy: stale ? (fin(latestMs) ? `no new print for ${Math.round(ageH)}h (allowed ${STALE_H}h)` : 'the store reports no live print') : null,
     sources: [{ id: 'econ_surprise_v1', label: `the surprise store (${es?.storedReleases ?? '?'} releases; ${es?.health?.source ?? 'ForexFactory + Nasdaq consensus, FRED actuals'})`, asOf: fin(latestMs) ? new Date(latestMs).toISOString() : null, ageH }],
     data: { ccys, releases, scale: SCALE, scored: es?.scoredCount ?? null, series: es?.seriesCount ?? null, halfLifeDays: es?.halfLifeDays ?? null },
-    notes: ['Built on /api/econ-surprise (js/econSurprise.js). DESCRIPTION, NOT A FORECAST: surprise size is validated for the session range, not direction.',
+    notes: ['Built on /api/econ-surprise (js/econSurprise.js). DESCRIPTION, NOT A FORECAST: a bigger surprise widens the next 30 minutes in the home currency and gold (surprise-size-pooled-fx, validated); by 2 hours only a few percent (context) and over the session nothing (null; surprise-size underpowered). Never a direction.',
       'z is in-sample: a series\' dispersion includes prints after the one being scored, so an old print\'s z can shift as history grows.',
       ...(staleOnly.length ? [`No index for ${staleOnly.join(', ')} (too few recent prints).`] : [])] });
 }

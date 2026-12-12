@@ -49,6 +49,7 @@
 // live FRED series — several broader OECD families exist but stopped
 // updating around 2023, so they're excluded rather than shipped stale).
 import { fetchFredObservations, fetchFredInitialRelease } from './zscoreSpreadEngine.js';
+import { yoyPct } from './cpiEngine.js';
 import { ECON_UNIVERSE } from './econTrendEngine.js';
 
 export const LABOR_UNIVERSE = Object.fromEntries(
@@ -169,20 +170,21 @@ export function toSeries(obsMap) {
 // Consecutive-observation deltas — for a monthly level series (PAYEMS,
 // CES0500000003) this IS the headline print each month ("payrolls rose by
 // X"). Returns [{date, value, chg}], chg null on the first point.
+// A month FRED leaves out (UNRATE/CIVPART have no Oct 2025, the shutdown) would make the next row's change a two-month one: when both dates
+// are months, the previous row must be the month before, else chg is null (validation 2026-12-11).
+const _monthIdx = d => { const m = /^(\d{4})-(\d{2})(-01)?$/.exec(String(d ?? '')); return m ? Number(m[1]) * 12 + Number(m[2]) : null; };
 export function monthOverMonth(series) {
-  return series.map((pt, i) => ({ ...pt, chg: i === 0 ? null : pt.value - series[i - 1].value }));
+  return series.map((pt, i) => {
+    if (i === 0) return { ...pt, chg: null };
+    const a = _monthIdx(series[i - 1].date), b = _monthIdx(pt.date);
+    return { ...pt, chg: a != null && b != null && b - a !== 1 ? null : pt.value - series[i - 1].value };
+  });
 }
 
 // YoY % change — the usual framing for wage growth headlines ("wages up
-// 3.9% y/y"). Needs a same-month observation ~12 periods back; monthly data
-// only, tolerant of a handful of missing points via nearest-index lookback.
-export function yoyPct(series, periodsBack = 12) {
-  return series.map((pt, i) => {
-    const ref = series[i - periodsBack];
-    if (!ref || ref.value === 0) return { ...pt, yoy: null };
-    return { ...pt, yoy: +((pt.value / ref.value - 1) * 100).toFixed(2) };
-  });
-}
+// 3.9% y/y"). Date-matched y/y, the one copy in js/cpiEngine.js (validation 2026-12-11): the reference is the observation dated 12 months earlier, not
+// 12 rows back, so a month FRED leaves out (the Oct 2025 shutdown) cannot turn the next year's y/y into 13-month changes. Missing -> null.
+export { yoyPct };
 
 // z-score of the LATEST value in `values` against the trailing `lookback`
 // points BEFORE it (excludes the latest point from its own baseline — this

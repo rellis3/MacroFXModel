@@ -69,11 +69,17 @@ const row = (date, estimate, actual, prev, extra = {}) => ({ country: 'US', even
 const STORE = ['2026-01-14', '2026-02-11', '2026-03-11', '2026-04-14', '2026-05-12', '2026-06-10', '2026-07-14', '2026-08-12'].map((d, i) => row(d, ['0.3%', '0.3%', '0.2%', '0.3%', '0.4%', '0.3%', '0.3%', '0.2%'][i], ['0.3%', '0.4%', '0.2%', '0.2%', '0.5%', '0.3%', '0.4%', '<img src=x>'][i], '0.3%'));
 const HIST = releaseHistory(STORE, { country: 'US', event: 'Core Inflation Rate MoM', n: 12, now: NOW });
 
+test('the past-prints drawer marks a row that follows a hole in the stored history', () => {
+  const H = { ok: true, found: true, printed: 2, first: '2025-03-12', rows: [{ date: '2026-10-14', forecast: '0.3%', actual: '0.6%', gapBefore: { since: '2025-03-12', days: 581, missing: 18 } }, { date: '2025-03-12', forecast: '0.3%', actual: '0.2%' }], summary: {}, missing: ['the prints between 2025-03-12 and 2026-10-14 (about 18 not held: the store has a hole there, so those two rows are not consecutive releases)'] };
+  const h = historyHtml(H);
+  assert.equal((h.match(/· gap/g) ?? []).length, 1); assert.match(h, /about 18 missing/); assert.match(h, /about 18 not held/);
+});
+
 test('the past-prints drawer: a row per print, the surprise with its z, what is missing, the size-not-direction chip and the Evidence Book verdict', () => {
   const h = historyHtml(HIST);
   assert.equal((h.match(/<tr><td class="mono">/g) ?? []).length, HIST.rows.length);
   assert.match(h, /Past prints of this release/); assert.match(h, /size, not direction/); assert.match(h, /Not available: a forecast range/);
-  assert.match(h, /data-ev="surprise-size"/); assert.match(h, /8 prints held since/); assert.match(h, /above, \d+ in line, \d+ below/);
+  assert.match(h, /data-ev="surprise-size-pooled-fx"/); assert.match(h, /8 prints held since/); assert.match(h, /above, \d+ in line, \d+ below/);
   assert.match(h, /<svg class="cd-z"/);
   assert.match(h, /usual surprise of this release \(its median\)/, 'the z is explained');
   assert.ok(!/NaN|undefined/.test(h), 'no NaN or undefined');

@@ -54,7 +54,8 @@ test('captions describe size and timing and never say which way the next release
 });
 
 test('the evidence chips come from the Evidence Book and the picture is tokens only, with the right pieces', () => {
-  const ev = C.evidenceWords([{ id: 'surprise-size', verdict: 'validated' }, { id: 'news-asymmetry', verdict: 'null' }]); assert.deepEqual(ev.map(e => e.verdict), ['VALIDATED', 'NULL']);
+  const ev = C.evidenceWords([{ id: 'surprise-size-pooled-fx', verdict: 'validated' }, { id: 'surprise-size', verdict: 'underpowered' }, { id: 'news-asymmetry', verdict: 'null' }]); assert.deepEqual(ev.map(e => e.verdict), ['VALIDATED', 'UNDERPOWERED', 'NULL']);
+  assert.match(ev[0].what, /first 30 minutes/); assert.match(ev[1].what, /whole session/);
   const unit = 0.5, fr = C.makeFrames(paths[rows[7].id].nq, [6, 5, 4].map(i => paths[rows[i].id].nq), unit);
   const extra = { mkt: 'nq', mktLabel: 'Nasdaq', unit, family: 'CPI', focusLabel: 'US CPI 10 Aug 2026', ghostIds: ['a', 'b', 'c'], facts: C.facts(rows[7]), evidence: ev, thin: true };
   for (const i of [0, 40, 100, 270]) { const h = eventStage(fr, i, extra, { reduced: i === 100 }); assert.match(h, /<svg/); assert.doesNotMatch(h, /#[0-9a-fA-F]{3,8}\b|rgb\(/, 'theme tokens only'); assert.match(h, /VALIDATED/); assert.match(h, /data-evr-ex="csv"/); assert.match(h, /thin data/); assert.doesNotMatch(h, /NaN|undefined/); }

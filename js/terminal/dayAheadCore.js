@@ -10,7 +10,7 @@
 //
 // Sources and what each contributes:
 //   /api/calendar-feed      ahead[].events[] = ForexFactory's week (rank 3 = High only, carries forecast + previous); printed.rows[] = Nasdaq's released rows (actual, consensus, previous; no impact rating)
-//   /api/calendar-events    { events: [{ ms, ccy, rank, event }] } (the CSV archive + live top-up; often empty past 2026-07, kept as a second source for medium-impact rows)
+//   /api/calendar-events    { events: [{ ms, ccy, rank, event }] } (the CSV archive to 2026-07-02, the surprise store after it, then the live week; a span none holds comes back as coverageGaps, or ok:false when nothing is held; kept as a second source for medium-impact rows)
 //   /api/event-day          { events: [{ id, family, name, t, released, ccys, line }] } central-bank decisions and big US releases, with the desk's Release Reaction paragraph
 // Nasdaq's printed rows carry no impact rating, so a printed row is kept only when its TYPE is a high-impact one (rate decision, CPI, jobs, GDP, retail sales, PMI) and is flagged rankFrom: 'type'.
 // DESCRIPTION ONLY: a schedule and a typical-activity profile. Nothing here says which way anything goes or what a release will print.

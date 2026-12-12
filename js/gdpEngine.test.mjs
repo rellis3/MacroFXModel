@@ -1,6 +1,6 @@
 // Synthetic tests for gdpEngine.js. No network.
 //   node js/gdpEngine.test.mjs
-import { GDP_UNIVERSE, toSeries, latestZScore, gdpScore } from './gdpEngine.js';
+import { GDP_UNIVERSE, GDP_FROM_LEVEL, qoqFromLevel, toSeries, latestZScore, gdpScore } from './gdpEngine.js';
 
 let failures = 0;
 const ok = (n, c, e = '') => { console.log(`  ${c ? '✓' : '✗ FAIL'} ${n}${e ? '  ' + e : ''}`); if (!c) failures++; };
@@ -86,7 +86,20 @@ console.log('[gdpScore — score field itself is rounded, not just latestGrowth 
 console.log('[GDP_UNIVERSE sanity]');
 {
   ok('covers all 8 currencies', ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD'].every(c => GDP_UNIVERSE[c]));
-  ok('every series uses the same OECD Q657S family (genuinely comparable across currencies)', Object.values(GDP_UNIVERSE).every(s => /^NAEXKP01[A-Z]{2}Q657S$/.test(s)));
+  ok('every non-USD series uses the same OECD Q657S family (genuinely comparable across currencies)', Object.entries(GDP_UNIVERSE).filter(([c]) => c !== 'USD').every(([, s]) => /^NAEXKP01[A-Z]{2}Q657S$/.test(s)));
+  ok('USD reads BEA GDPC1 and converts the level to the same q/q unit', GDP_UNIVERSE.USD === 'GDPC1' && GDP_FROM_LEVEL.USD === 'GDPC1');
+}
+
+console.log('[qoqFromLevel — USD q/q from BEA GDPC1, same unit as the OECD Q657S series (validation 2026-12-11)]');
+{
+  // FRED GDPC1 (2026-12-12) and NAEXKP01USQ657S: the OECD copy still held the advance estimate for 2026 Q3 (0.832)
+  const lvl = new Map([['2025-04-01', 23884.563], ['2025-07-01', 24112.966], ['2025-10-01', 24125.479], ['2026-01-01', 24274.383], ['2026-04-01', 24408.011], ['2026-07-01', 24665.201]]);
+  const q = qoqFromLevel(lvl), oecd = { '2025-07-01': 0.956278747909711, '2025-10-01': 0.051893242830348, '2026-01-01': 0.617206398264192, '2026-04-01': 0.550489789997766 };
+  ok('first quarter has no previous: no point', !q.has('2025-04-01'));
+  ok('2025 Q3 to 2026 Q2 equal the OECD series to 3 dp', Object.entries(oecd).every(([d, v]) => Math.abs(q.get(d) - v) < 0.0015), JSON.stringify([...q]));
+  ok('2026 Q3 is BEA second estimate 1.05% (not the stale 0.83%)', Math.abs(q.get('2026-07-01') - 1.054) < 0.001, q.get('2026-07-01'));
+  const gap = qoqFromLevel(new Map([['2025-01-01', 100], ['2025-07-01', 102]]));
+  ok('a missing quarter gives no point (no half-year change as a quarter)', gap.size === 0);
 }
 
 if (failures) { console.error(`\n${failures} FAILURE(S)`); process.exit(1); }

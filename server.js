@@ -251,7 +251,7 @@ import { volSigmaSeries as _volSigmaSeries, nextSigma as _nextSigma } from './js
 import { runCreditLeadLag as _runCreditLeadLag, alignByDate as _alignByDate } from './js/creditLeadLagEngine.js';
 import { compareForecastLines as _compareForecastLines } from './js/forecastDriftCompare.js';
 import { buildEventWindows as _buildEventWindows } from './js/eventGateCore.js';
-import { fetchWeekEvents as _fetchWeekEventsRaw, setImpactRowsProvider as _ecSetImpactRows } from './js/econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEventsRaw, setImpactRowsProvider as _ecSetImpactRows, refreshRows as _calRefreshRows } from './js/econCalendar.js';
 import { withTrackerActuals as _ecWithTrackerActuals } from './js/core/eventCalendar.js';
 // The week calendar every reader takes (about twenty), with the live release tracker's print laid on rows ForexFactory leaves without an actual
 // (it leaves all of them: 10 Dec 2026). One place, so the desk, the specials, the evening brief and the terminal see a print within minutes.
@@ -278,7 +278,7 @@ import { crackHistory as _crackHistory, crackContext as _crackContext } from './
 import { BAND_REACH_PARAMS as _BAND_REACH_PARAMS } from './js/bandReachParams.js';   // T7b: the band clock and the Asia conditioner, for the digest's board   // the 3-2-1 refining margin (MD files/CRACK_SPREAD.md)
 import { isBoeSeries as _isBoeSeries, fetchBoeSeries as _fetchBoeSeries } from './js/boeSeries.js';
 import { toSurpriseRows as _nqRows, dedupeAgainst as _nqDedupe, usJobsRows as _nqUsJobsRows } from './js/nasdaqReleases.js';
-import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey } from './js/fredRecheck.js';
+import { fredCheckPatches as _fredCheckPatches, applyFredCheck as _applyFredCheck, rowKey as _fredRowKey, effectiveCheck as _fredEffectiveCheck } from './js/fredRecheck.js';
 import { fredSpecFor as _fredSpecFor, actualFromVintage as _fredActual, vintageWindow as _fredVintageWindow, fetchStart as _fredFetchStart, priorAgrees as _fredPriorAgrees, pendingRows as _fredPending, revisionOf as _fredRevisionOf, policyActualFrom as _policyActual, applyPolicyCorrections as _applyPolicyCorrections, onsSeries as _onsSeries, statcanSeries as _statcanSeries, jsonStatSeries as _jsonStatSeries } from './js/fredActuals.js';   // the actuals ForexFactory's free feed never carries, rebuilt from FRED vintages   // real economic-surprise index (actual vs consensus), accumulated week by week
 import { createReleasePoller as _createReleasePoller } from './js/releasePoller.js';   // poll until the DATA advances; a once-a-day schedule misses the release
 import { buildRegimeStudy as _buildRegimeStudy, buildCalendarStudy as _buildCalendarStudy, currentRegime as _currentRegime, buildEventStudy as _buildEventStudy } from './js/macroRegimeFx.js';   // what FX has historically done in the macro conditions holding right now, and on release days
@@ -24871,7 +24871,10 @@ import { dedupeReleases as _dedupeReleases } from './js/econSurprise.js';
 async function _readSurpriseStore({ raw: rawRows = false } = {}) {
   const rows = await _readSurpriseStoreRaw();
   if (rawRows) return rows;
-  return _dedupeReleases(_applyFredCheck(_applyPolicyCorrections(rows, await _policyCheckLoad()), await _fredCheckLoad()));
+  // the FRED check folded in is the saved re-check over the hand-read ALFRED first prints (js/fredRecheck.js effectiveCheck): the read corrects
+  // the known shifted payrolls even if POST /api/econ-surprise/fred-recheck has never run (validation 2026-12-11: it had not, on production)
+  const fixed = _applyPolicyCorrections(rows, await _policyCheckLoad());
+  return _dedupeReleases(_applyFredCheck(fixed, _fredEffectiveCheck(fixed, await _fredCheckLoad())));
 }
 // THE FRED RE-CHECK (2026-12-05, js/fredRecheck.js): rows filled from FRED before the day-before vintage fix could hold the previous release's
 // number (US payrolls 2026-11-06 = 29K, September's print). Like the policy check, the corrections live in their own key and are folded in on
@@ -24879,9 +24882,10 @@ async function _readSurpriseStore({ raw: rawRows = false } = {}) {
 const _FRED_CHECK_KV = 'econ_surprise_fred_check_v1';
 let _fredCheck = null, _fredCheckLoaded = false, _fredCheckJob = { running: false, last: null };
 async function _fredCheckLoad() {
-  if (_fredCheck || _fredCheckLoaded) return _fredCheck;
-  _fredCheckLoaded = true;
-  try { const raw = await kv.get(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; } catch { _fredCheck = null; }
+  // a failed KV read is asked again after 10 minutes; before 2026-12-12 one failure left every read uncorrected until the next restart
+  if (_fredCheck || (_fredCheckLoaded && (_fredCheckLoaded === true || Date.now() - _fredCheckLoaded < 10 * 60_000))) return _fredCheck;
+  // getStrict: kv.get turns a Cloudflare read failure into null, which read exactly like "never saved" and was cached as such
+  try { const raw = await kv.getStrict(_FRED_CHECK_KV); _fredCheck = raw ? JSON.parse(raw) : null; _fredCheckLoaded = true; } catch { _fredCheck = null; _fredCheckLoaded = Date.now(); }
   return _fredCheck;
 }
 // Both one-off jobs below keep their progress in KV every few steps and carry on after a restart (a deploy restarts the server, and other
@@ -25153,11 +25157,12 @@ async function _fillActualsFromFred(events, stored) {
 }
 async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-  if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
+  // a refused feed still hands back the held week (cached or last-good file): the fills only need its releases and times (js/econCalendar.js refreshRows)
+  const wk = _calRefreshRows(r); if (wk.stale) console.warn('[surprise] calendar feed failed, refreshing from the held week:', wk.stale);
   const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
   // copy: the feed's cache must not carry our fills. A Nasdaq week (ForexFactory refused) carries Nasdaq's names: those rows enter below through
   // the Nasdaq path with their src, never as ForexFactory rows, which would split series and feed Nasdaq names into the impact index (2026-12-12)
-  const events = (r.source === 'nasdaq' ? [] : r.events ?? []).map(e => ({ ...e }));
+  const events = (r.source === 'nasdaq' ? [] : wk.events).map(e => ({ ...e }));
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
   // each day's high-impact releases, so recent ones join the candidates.
@@ -39502,19 +39507,25 @@ async function _refreshCalFeed() {
 // CPI and Japan's large-scale retail included. A row no ForexFactory release matches is left out. Index: the surprise store's live ForexFactory
 // rows (2025-04 on). Cached 6 h.
 let _calAhead = { at: 0, rows: null };
+// Validation 2026-12-11: the list stopped at Dec 17 while the window reached Dec 20; a day whose Nasdaq list failed or came back empty was cached
+// for 6 h unseen. Each day's count is kept (`days`), and a list with a failed or empty weekday is asked again after 1 h. Rate decisions come
+// from the banks' own calendars where Nasdaq has no row for them (js/calendarAhead.js cbDecisions: the BoJ on Dec 18 was missing).
 async function _calAheadRows() {
-  if (_calAhead.rows && Date.now() - _calAhead.at < 6 * 3600e3) return _calAhead;
-  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [];
+  if (_calAhead.rows && Date.now() - _calAhead.at < (_calAhead.gaps ? 3600e3 : 6 * 3600e3)) return _calAhead;
+  const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, nas = [], days = [];
   for (let k = 0; k <= 9; k++) {
     const d = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
     try {
-      nas.push(..._calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() }));
-    } catch (e) { if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
+      const got = _calParseNasdaq(await _calNasdaq(d, { headers: H }), d, { fetchMs: Date.now() });
+      nas.push(...got); days.push({ date: d, n: got.length });
+    } catch (e) { days.push({ date: d, n: 0, error: e.status ? `HTTP ${e.status}` : e.message }); if (!e.status) console.warn('[calendar-ahead]', d, e.message); }
     await new Promise(r => setTimeout(r, 250));
   }
   let index = {}; try { index = _cah.impactIndex(await _readSurpriseStore(), { since: Date.parse('2025-04-05T00:00:00Z') }); } catch (e) { console.warn('[calendar-ahead] store:', e.message); }
-  const rows = _cah.forwardEvents(nas, index, { now: Date.now() });
-  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows };   // never replace a good list with an empty one from a failed fetch
+  const now = Date.now(), rows = _cah.forwardEvents(nas, index, { now, decisions: _cah.cbDecisions({ from: now, to: now + 10 * 864e5 }) });
+  // ?date=D lists the day before in New York, so a Sunday file (D = Monday) is near empty by nature: only weekday files count as gaps
+  const gaps = days.filter(x => (x.error || !x.n) && ![0, 1].includes(new Date(x.date + 'T12:00:00Z').getUTCDay())).map(x => x.date);
+  if (rows.length || !_calAhead.rows) _calAhead = { at: Date.now(), rows, days, gaps: gaps.length ? gaps : null };   // never replace a good list with an empty one from a failed fetch
   return _calAhead;
 }
 /** One copy of each release when /api/events (which now carries the forward rows) is merged with /api/calendar-ahead. */
@@ -39523,7 +39534,7 @@ app.get('/api/calendar-ahead', async (_req, res) => {
   try {
     const a = await _calAheadRows();
     res.set('Cache-Control', 'public, max-age=1800');
-    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out' });
+    res.json({ ok: true, at: new Date(a.at).toISOString(), rows: a.rows, days: a.days ?? null, missingDays: a.gaps ?? null, note: 'Nasdaq forward lists, each rated with ForexFactory\'s own impact for the same release; a release ForexFactory does not list is left out. A name Nasdaq gives two periods (m/m and y/y) is named by its previous; rate decisions missing from Nasdaq come from the banks\' calendars (source cb-calendar; BoJ time tentative)' });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -40142,14 +40153,24 @@ async function _rrxBars(inst, fromMs, toMs) {
 async function _rrxMeasure(rec, horizon) {
   const h = `m${horizon}`, moves = {}, errors = {};
   const ids = [...new Set([...rec.markets.map(m => m.id).filter(id => id !== 'dx'), ...(rec.markets.some(m => m.id === 'dx') ? _rrx.DX_BASKET.map(([id]) => id) : [])])];
+  const whys = {};
   for (const id of ids) {
     const inst = _rrx.REACTION_MARKETS[id]?.inst; if (!inst) continue;
-    try { moves[id] = _rrx.moveFromBars(await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000), rec.ms, horizon); }
+    try {
+      const bars = await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000);
+      moves[id] = _rrx.moveFromBars(bars, rec.ms, horizon);
+      if (moves[id] == null) {   // say why instead of a bare null (the US 2y CFD printed nothing after 2026-12-04)
+        let last = null;
+        if (!bars.length) { try { const c = await _pxCandles(inst, { granularity: 'M1', price: 'M', count: 1, to: new Date(Math.min(rec.ms + horizon * 60_000, Date.now())).toISOString() }, { timeoutMs: 15_000 }); last = c.length ? Date.parse(c.at(-1).time) : null; } catch { /* reason without the date */ } }
+        whys[id] = _rrx.noMoveReason(bars, rec.ms, horizon, last);
+      }
+    }
     catch (e) { errors[id] = e.message; }
     await new Promise(r => setTimeout(r, 80));
   }
   moves.dx = _rrx.dxMove(moves);
-  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null })) }, errors };
+  if (moves.dx == null && _rrx.DX_BASKET.some(([id]) => whys[id])) whys.dx = 'not measured: a leg of the dollar basket has no price';
+  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null, ...(whys[m.id] ? { [`why${horizon}`]: whys[m.id] } : {}) })) }, errors };
 }
 async function _rrxTick(trigger = 'poll') {
   if (_rrxRunning) return { ok: false, why: 'already running' };
@@ -40206,13 +40227,13 @@ app.get('/api/release-reactions', async (req, res) => {
     const study = await _rrxStudy(), all = _rrxCombined(study), summary = _rrx.summarise(all), n = Math.min(300, Math.max(1, parseInt(req.query.n) || 30));
     if (req.query.pack) {   // the events_news analyst's feed: the summary and the latest live reads, small
       const slim = r => ({ at: r.at, country: r.country, event: r.event, family: r.family, surprise: r.surprise?.diffText ?? r.surprise?.diff, z: r.surprise?.z ?? null, regime: r.regime?.tone ?? null, label30: r.label30 ?? null, label240: r.label240 ?? null,
-        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null })) });
+        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null, ...(m.why30 || m.why240 ? { why: m.why30 ?? m.why240 } : {}) })) });
       return res.json({ ok: true, asOf: _rrx0.log[0]?.at ?? study.recs.at(-1)?.at ?? null, note: _RRX_NOTE, summaryText: _rrx.summaryText(summary),
         byFamily: summary.filter(r => r.regime === 'all').slice(0, 10).map(r => ({ family: r.family, n: r.n, live: r.live, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn, labels: r.m30.labels }, m240: { expected: r.m240.expected, pricedIn: r.m240.pricedIn } })),
         byRegime: summary.filter(r => r.family === 'ALL' && r.regime !== 'all').map(r => ({ regime: r.regime, n: r.n, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn } })),
-        recent: _rrx0.log.slice(0, 8).map(slim) });
+        recent: _rrx0.log.slice(0, 8).map(_rrx.explainNulls).map(slim) });
     }
-    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
+    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/release-reactions/run', async (_req, res) => { try { res.json(await _rrxTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
@@ -40514,19 +40535,34 @@ app.get('/api/calendar-events', async (req, res) => {
       .map(e => ({ ms: e.ms, ccy: e.ccy, rank: e.rank, event: e.event }));
 
     const csvLastMs = events.length ? events[events.length - 1].ms : 0;
+    let liveFromMs = Infinity, storeN = 0; const holes = [];
     if (toMs > csvLastMs) {
       try {
         const wk = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY || process.env.FINHUB_KEY });
         for (const e of (wk?.events ?? [])) {
+          if (Number.isFinite(e.ms)) liveFromMs = Math.min(liveFromMs, e.ms);
           if (!(e.ms > csvLastMs && e.ms >= fromMs && e.ms <= toMs)) continue;
           const ccy = _CAL_COUNTRY_TO_CCY[e.country] ?? e.country;
           const rank = _CAL_IMPACT_RANK[e.impact] ?? 0;
           if (rank >= mr && (!ccys || ccys.has(ccy))) out.push({ ms: e.ms, ccy, rank, event: e.event });
         }
-        out.sort((a, b) => a.ms - b.ms);
       } catch { /* dead live feed ⇒ CSV-only markers, never an error */ }
+      // Validation 2026-12-11: between the CSV's end (2026-07-02) and the live week every window came back ok:true with zero rows, which reads as
+      // a clear calendar. That span is filled from the surprise store (ForexFactory's names and ratings, kept from the live capture, ~2026-09 on);
+      // where the store holds nothing either, the route says so (ok:false, emptyReason) instead of an empty list.
+      const gapTo = Math.min(toMs, liveFromMs - 1, Date.now()), gapFrom = Math.max(fromMs, csvLastMs + 1);
+      if (gapTo > gapFrom) {
+        try {
+          const st = _cah.storeCalendarRows(await _coreSzRows(), { from: gapFrom, to: gapTo, minRank: mr, ccys });
+          out.push(...st.rows); storeN = st.rows.length; holes.push(..._cah.calendarHoles(gapFrom, gapTo, st.held));
+        } catch (e) { console.warn('[calendar-events] store:', e.message); }
+      }
+      out.sort((a, b) => a.ms - b.ms);
     }
-    res.json({ ok: true, n: out.length, csvLastMs, events: out });
+    const why = holes.length ? `no calendar is held for ${holes.map(h => `${h.from} to ${h.to}`).join(', ')}: the CSV archive ends ${new Date(csvLastMs).toISOString().slice(0, 10)}, the surprise store has no rows there and the live feed covers only this week` : null;
+    // ok:false only when nothing at all came back and part of the window is unheld: readers (forecast-path) drop the rows of an ok:false reply
+    if (!out.length && why) return res.json({ ok: false, n: 0, csvLastMs, events: [], emptyReason: `${why}. An empty list here is missing data, not a quiet calendar.` });
+    res.json({ ok: true, n: out.length, csvLastMs, events: out, ...(storeN ? { fromStore: storeN, note: 'rows after the CSV archive and before the live week come from the surprise store (src surprise-store): ForexFactory names and ratings of the releases it keeps' } : {}), ...(holes.length ? { coverageGaps: holes, coverageNote: why } : {}) });
   } catch (e) {
     res.status(500).json({ ok: false, error: e?.message || String(e) });
   }
