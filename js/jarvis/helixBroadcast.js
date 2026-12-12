@@ -22,12 +22,15 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
 import { DEFAULT_PUBLIC_BASE } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
+import { weeklyPack, WEEKLY_SYSTEM, weeklyPrompt, applyWeekly, WEEKLY_VERSION } from './helixWeeklyEditorCore.js';
 import { byteRange, ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden } from './helixMediaCore.js';
 import { cleanForward, R2_FORWARD } from './helixPodcastLookback.js';
 import { markTaught, TAUGHT_KEY, TAUGHT_PENDING } from './helixPodcastCore.js';
 
 const R2_PREFIX = 'helix/podcast/';
 const origin = req => { const h = String(req.get('host') ?? ''); return `${/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h) ? 'http' : 'https'}://${h}`; };      // Railway terminates TLS in front of us
+const LONDON_HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' });      // one formatter at load (never per call: the 22 Nov memory fault)
+const isoOf = ms => new Date(ms).toISOString().slice(0, 10);
 const londonDay = (deps, ms = Date.now()) => (deps.londonDate ? deps.londonDate(ms) : new Date(ms).toISOString().slice(0, 10));
 
 /** An MP3 body: an ID3 tag or an MPEG audio frame sync at the start. */
@@ -165,12 +168,70 @@ export async function mount(app, deps) {
     digests.set(week[0], { at: Date.now(), d }); if (digests.size > 12) digests.delete(digests.keys().next().value);
     return d;
   }
+  // ── THE WEEKLY EDITOR (owner 2026-12-12: humanise the weekly; js/jarvis/helixWeeklyEditorCore.js): one model call per finished week, stored at helix/weekly/edit/<monday>.json.
+  // It reads the Saturday video's own week block (deps.helixWeek -> js/helixRoutes.js weekBlock) and this page's rows, plus the week's Letter stories. At most 3 calls a London day.
+  const WEDIT = mon => `helix/weekly/edit/${mon}.json`, wcalls = { day: null, n: 0 }, wbusy = new Set(), WEEK_CAP = 3;
+  const weekDone = week => londonDay(deps) > week[4];      // the week is finished from the Saturday (London)
+  const weekOf = async (week, cookie = '') => { try { return deps.helixWeek ? await deps.helixWeek(isoOf(Date.parse(`${week[4]}T12:00:00Z`) + 864e5), cookie) : null; } catch (e) { return null; } };
+  async function weekStories(week) {
+    if (!deps.r2?.configured?.()) return [];
+    const out = [];
+    for (const d of week) for (const part of ['morning', 'evening']) {
+      const id = `${d}-${part}`, ed = await deps.r2.getJSON(`helix/letter/edit/${id}.json`).catch(() => null);
+      if (ed?.ok && (ed.fields?.story?.text || ed.fields?.headline)) out.push({ date: d, part, headline: ed.fields.headline ?? '', text: ed.fields.story?.text ?? ed.fields.dek ?? '' });
+    }
+    return out;
+  }
+  async function runWeeklyEditor(week, cookie = '') {
+    if (typeof deps.callModel !== 'function') return { ok: false, error: 'no model on this server' };
+    const mon = week[0]; if (wbusy.has(mon)) return { ok: false, error: 'already running for this week' };
+    const day = londonDay(deps); if (wcalls.day !== day) { wcalls.day = day; wcalls.n = 0; }
+    if (wcalls.n >= WEEK_CAP) return { ok: false, error: `the weekly editor's budget for today (${WEEK_CAP} calls) is used` };
+    wcalls.n++; wbusy.add(mon);
+    const t0 = Date.now(); let rec;
+    try {
+      const [blk, dg, stories] = await Promise.all([weekOf(week, cookie), weekDigest(week), weekStories(week)]);
+      const pack = weeklyPack(blk, dg, { stories });
+      const reply = await deps.callModel({ task: 'helix-weekly-editor', system: WEEKLY_SYSTEM, prompt: weeklyPrompt(pack), maxTokens: 16000, label: `helix-weekly-editor:${mon}` });
+      const out = deps.parseModelJson ? deps.parseModelJson(reply?.text ?? '') : JSON.parse(String(reply?.text ?? '').replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+      if (!out || typeof out !== 'object') throw new Error(`the weekly editor returned no JSON (stop: ${reply?.stop_reason ?? '?'})`);
+      const a = applyWeekly(out, pack);
+      rec = { v: a.v, mon, at: new Date().toISOString(), ms: Date.now() - t0, model: reply?.model ?? null, ok: a.ok, fields: a.fields, dropped: a.dropped, weekBlock: !!blk?.ok, raw: out };
+    } catch (err) { rec = { v: WEEKLY_VERSION, mon, at: new Date().toISOString(), ms: Date.now() - t0, ok: false, error: String(err?.message ?? err).slice(0, 300) }; }
+    finally { wbusy.delete(mon); }
+    const have = await deps.r2.getJSON(WEDIT(mon)).catch(() => null);
+    if (rec.ok || !have?.ok) await deps.r2.putJSON(WEDIT(mon), rec).catch(() => {});      // a failed run never replaces a good one
+    digests.delete(mon);
+    console.log(`[helix-weekly] editor ${mon}: ${rec.ok ? 'ok' : rec.error ?? 'too little survived the checks'}${rec.dropped?.length ? `, ${rec.dropped.length} sentences dropped` : ''}`);
+    return rec;
+  }
+  // the finished week gets its words without anyone opening the page: checked every 30 minutes from Saturday 06:00 London (after the Friday close, before the 09:00 programme)
+  const weeklyTick = async () => {
+    try {
+      if (!deps.r2?.configured?.()) return;
+      const now = Date.now(), day = londonDay(deps, now), dow = new Date(`${day}T12:00:00Z`).getUTCDay(), hr = +LONDON_HOUR.format(now);
+      if (!(dow === 6 && hr >= 6) && dow !== 0) return;
+      const week = weekDates(day); if (!week.length) return;
+      const have = await deps.r2.getJSON(WEDIT(week[0])).catch(() => null); if (have?.ok && (have.v ?? 0) >= WEEKLY_VERSION) return;
+      if (have && !have.ok && Date.now() - Date.parse(have.at ?? 0) < 3 * 3600e3) return;      // a failure waits three hours before the next try
+      await runWeeklyEditor(week);
+    } catch (e) { console.warn('[helix-weekly] tick:', e.message); }
+  };
+  setTimeout(weeklyTick, 120_000).unref?.(); setInterval(weeklyTick, 30 * 60_000).unref?.();
+  app.post('/api/helix/weekly-digest/editor', deps.ownerOnly, async (req, res) => {      // owner: write the week again
+    res.set('Cache-Control', 'no-store');
+    const q = String(req.query.week ?? ''), week = weekDates(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps)); if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
+    res.json(await runWeeklyEditor(week, req.headers.cookie ?? ''));
+  });
   app.get('/api/helix/weekly-digest', deps.ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const q = String(req.query.week ?? ''), day = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonDay(deps), week = weekDates(day);
     if (!week.length) return res.status(400).json({ ok: false, error: 'week=YYYY-MM-DD' });
     try {
-      const d = await weekDigest(week), fmt = String(req.query.format ?? 'html'), self = `/api/helix/weekly-digest?week=${week[0]}`;
+      const d0 = await weekDigest(week), [blk, ed] = await Promise.all([weekOf(week, req.headers.cookie ?? ''), deps.r2?.configured?.() ? deps.r2.getJSON(WEDIT(week[0])).catch(() => null) : null]);
+      const d = { ...d0, wk: blk?.ok ? blk : null, editor: ed?.ok && String(req.query.editor ?? '') !== 'off' ? ed.fields : null };
+      if (!ed?.ok && weekDone(week) && !wbusy.has(week[0])) runWeeklyEditor(week, req.headers.cookie ?? '').catch(() => {});      // first open of a finished week with no words: write them (the next open shows them)
+      const fmt = String(req.query.format ?? 'html'), self = `/api/helix/weekly-digest?week=${week[0]}`;
       if (fmt === 'json') return res.json(d);
       if (fmt === 'text') return res.type('text/plain; charset=utf-8').send(digestText(d, `${origin(req)}${self}`));
       const shift = n => { const t = Date.parse(`${week[0]}T12:00:00Z`) + n * 7 * 864e5; return `/api/helix/weekly-digest?week=${new Date(t).toISOString().slice(0, 10)}`; };

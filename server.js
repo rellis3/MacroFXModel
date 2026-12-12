@@ -37608,8 +37608,10 @@ _mountGhostWalk(app, {
 });
 // Jarvis (owner-only intelligence layer, js/terminal/jarvisView.js): its server pieces live in js/jarvis/<name>.js, each exporting mount(app, deps). A missing file is skipped and a file that throws
 // is logged and skipped, so Jarvis can never stop the server from booting. deps carries only what they need; every route they add is owner-only and read-only unless it says otherwise.
+let _helixRoutesApi = null;      // set when the Helix data routes mount (below); the written weekly reads their week block
 {
   const deps = {
+    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
@@ -37633,7 +37635,7 @@ _mountGhostWalk(app, {
 // Helix data routes (js/helixRoutes.js): /api/g10-rates, /api/funding-board, /api/vol-terrain, /api/helix/{bundle,record,roll-health,stress}. R2 reads and the owner's own routes only;
 // the one write is the owner-only daily record (helix/days/<date>.json). Every cache is a single slot with one build in flight.
 try {
-  mountHelixRoutes(app, {
+  _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history

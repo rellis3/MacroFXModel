@@ -23,7 +23,7 @@ import { dayRecordBody, postDayRecord } from './helixRecord.js';
 import { confidenceMap } from './helixConfidence.js';
 import { storyFor } from '../jarvis/helixStoryCore.js';
 import { buildEdition, weekdayStep } from '../jarvis/helixLetterCore.js';
-import { marketName } from './jarvisNames.js';
+import { plainMarket } from './jarvisNames.js';
 
 const LS = 'jarvisBroadcast:v1';
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } };
@@ -348,7 +348,7 @@ registerJarvisModule({
             '/api/g10-rates', '/api/helix/stress', '/api/funding-board', '/api/vol-terrain', '/api/core/vol-forecast', '/api/core/oi', '/api/core/session-refs', '/api/core/cot',
             '/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr'].map(u => api.jf(u, { timeoutMs: 45_000 }).catch(() => null)));
           const dOf = ms => (Number.isFinite(ms) ? new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) : null);
-          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => marketName(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts } });
+          const ed = buildEdition({ inp: cache.inp, items: plan(cache.inp, 'full')?.items ?? [], part: lpart, date: day, label: k => plainMarket(k), dateOf: dOf, extras: { odds, expiries, rates, stress, funding, terrain, vf, oi, sr, cot, charts } });
           await api.jf('/api/helix/letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ed), timeoutMs: 30_000 });
         })().catch(() => { /* the paper never touches the broadcast */ });
       }
