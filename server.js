@@ -324,7 +324,7 @@ import { normaliseTrades as _sxNormalise, tearsheet as _sxTearsheet, toolkitCsv 
 import { selectPairs as _psSelect } from './js/pairSelector.js';   // §9ae
 import { WORLD_RATES_URL as _WR_URL, WORLD_RATES_DAILY_URL as _WR_DURL, parseCbpol as _wrParse, parseCbpolDaily as _wrParseD, mergeDaily as _wrMerge, worldRates as _wrBuild, byIsoNumeric as _wrByIso, overlayOfficial as _wrOverlay } from './js/worldRates.js';   // §9af
 import { EM_PAIRS as _EM_PAIRS, emGauges as _emBuild } from './js/emGauges.js';
-import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress } from './js/marketBoards.js';   // §9ag
+import { yieldBoard as _mbYields, creditBoard as _mbCredit, CREDIT_SERIES as _MB_CREDIT, liquidityBoard as _mbLiquidity, basisBoard as _mbBasis, termPremium as _mbTermPremium, worldStress as _mbStress, overnightToPolicy as _mbOvernightToPolicy } from './js/marketBoards.js';   // §9ag
 import { fetchBund as _yfBund, fetchJgbBoth as _yfJgb, fetchCanada as _yfCanada, fetchAustralia as _yfAustralia, parseValet as _yfValet } from './js/yieldFeeds.js';
 import { updateHist as _osHist, skewBoard as _osBoard } from './js/optionsSkew.js';
 import { parseEer as _gbEer, fairValue as _gbFair, parseOecdCli as _gbCli, cliBoard as _gbCliBoard, parseRbaI2 as _gbRba, monthly as _gbMonthly, commodityFx as _gbCommodity, carryVol as _gbCarry, sessionHeat as _gbHeat, ratioBoard as _gbRatio, PAIRS as _GB_PAIRS } from './js/globalBoards.js';
@@ -8946,12 +8946,24 @@ _mbRoute('/api/term-premium', 'tp', 6, async () => {
 // Cross-currency basis: the laptop's IBKR pull of the front CME FX futures and spot (scripts/rates_line/refresh_xccy_basis.py
 // → KV xccy_basis_v1) against today's overnight rates; one point a day is kept in xccy_basis_hist for the 5-day change.
 async function _mbOvernight() {
-  const pick = async id => { const s = await _mbFred(id, 0.2); return s.at(-1)?.value ?? null; };
-  const out = {}, errors = {};
-  await Promise.all([['USD', 'SOFR'], ['EUR', 'ECBESTRVOLWGTTRMDMNRT'], ['GBP', 'BOE_IUDSOIA']].map(async ([c, id]) => { try { out[c] = await pick(id); } catch (e) { errors[c] = e.message; } }));
+  // the fixings run a day or two behind a decision (the 11 Dec basis used the pre-hike SOFR 3.91): a policy move after the fixing's date is added
+  // (js/marketBoards.js overnightToPolicy), from the policy series plus any decision the release tracker holds that the series has not caught up with
+  const out = {}, errors = {}, adjusted = {};
+  const pr = await _policyRatesNow().catch(() => null);
+  await Promise.all([['USD', 'SOFR', 'DFEDTARU'], ['EUR', 'ECBESTRVOLWGTTRMDMNRT', 'ECBDFR'], ['GBP', 'BOE_IUDSOIA', 'BOE_IUDBEDR']].map(async ([c, id, pid]) => {
+    try {
+      const on = await _mbFred(id, 0.2);
+      let pol = await _mbFred(pid, 0.2).catch(() => []);
+      const d = pr?.rates?.[c];
+      if (d?.fromDecision) { const v = c === 'USD' ? d.upper : d.rate, day = new Date(Date.parse(d.asOf) + 864e5).toISOString().slice(0, 10); if (Number.isFinite(v) && (!pol.length || pol.at(-1).date < day)) pol = [...pol, { date: day, value: v }]; }
+      const a = _mbOvernightToPolicy(on, pol);
+      out[c] = a?.value ?? null;
+      if (a?.adjBp) adjusted[c] = `${id} ${on.at(-1).value} on ${a.date} + ${a.adjBp}bp policy move from ${a.policyDate}`;
+    } catch (e) { errors[c] = e.message; }
+  }));
   // JPY: the call rate itself (the overnight leg); policy-rates' JPY `rate` is the BoJ target from 2026-12-12, the call rate rides along as `overnight`
-  try { const pr = await _policyRatesNow(); out.JPY = pr.rates?.JPY?.overnight ?? pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } catch (e) { errors.JPY = errors.CHF = e.message; }
-  return { rates: out, errors };
+  if (pr) { out.JPY = pr.rates?.JPY?.overnight ?? pr.rates?.JPY?.rate ?? null; out.CHF = pr.rates?.CHF?.rate ?? null; } else errors.JPY = errors.CHF = 'policy rates unavailable';
+  return { rates: out, errors, adjusted };
 }
 app.get('/api/xccy-basis', async (_req, res) => {
   try {
@@ -8964,7 +8976,7 @@ app.get('/api/xccy-basis', async (_req, res) => {
       let changed = false; for (const r of b.rows) if (r.basis != null) { const h = (hist[r.ccy] ??= []); if (h.at(-1)?.date !== day) { h.push({ date: day, value: r.basis }); hist[r.ccy] = h.slice(-260); changed = true; } }
       if (changed) await kv.put('xccy_basis_hist', JSON.stringify(hist)).catch(() => {});
     }
-    res.json({ ok: b.rows.some(r => r.basis != null), ageH: pull.asOf ? +((Date.now() - Date.parse(pull.asOf)) / 3600e3).toFixed(1) : null, rates: ov.rates, rateErrors: ov.errors, ...b });
+    res.json({ ok: b.rows.some(r => r.basis != null), ageH: pull.asOf ? +((Date.now() - Date.parse(pull.asOf)) / 3600e3).toFixed(1) : null, rates: ov.rates, rateErrors: ov.errors, rateAdjusted: ov.adjusted ?? {}, ...b });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/options-skew: risk reversals, butterflies and ATM vol from the laptop's IBKR pull (KV options_skew_v1,

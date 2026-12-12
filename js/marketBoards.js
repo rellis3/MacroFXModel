@@ -97,6 +97,19 @@ export function liquidityBoard({ WALCL = [], WTREGEN = [], RRPONTSYD = [], WRESB
 export const xccyBasis = (F, S, t, ru, rf, fxBasis = 360) => ((S * (1 + (ru / 100) * t / 360) / F - 1) * fxBasis / t * 100 - rf) * 100;
 export const XCCY = { EUR: { root: '6E', fxBasis: 360, rate: '€STR' }, GBP: { root: '6B', fxBasis: 365, rate: 'SONIA' }, JPY: { root: '6J', fxBasis: 360, rate: 'TONA' }, CHF: { root: '6S', fxBasis: 360, rate: 'SARON (policy rate proxy)' } };
 /** The live board from the laptop's pull: { asOf, legs: { EUR: { F, S, t, contract } } } and overnight rates { USD, EUR, GBP, JPY, CHF } (%). */
+/**
+ * An overnight rate (SOFR, ESTR, SONIA) brought up to today's policy setting. The published fixing runs a day or two behind (on the morning
+ * after the 9 Dec 2026 hike the latest SOFR was still the pre-hike 3.91), and the basis holds it flat for ~92 days, so a policy move after the
+ * fixing's date is added to it: value = fixing + (policy now - policy on the fixing's date). on, policy: [{ date, value }] ascending.
+ * Returns { value, date, adjBp } or null.
+ */
+export function overnightToPolicy(on, policy) {
+  const o = last(on); if (!o || !Number.isFinite(o.value)) return null;
+  const p1 = last(policy), p0 = asOf(policy, o.date);
+  if (!p1 || p0 == null || p1.date <= o.date || !Number.isFinite(p1.value) || Math.abs(p1.value - p0) < 1e-9) return { value: o.value, date: o.date, adjBp: 0 };
+  return { value: +(o.value + p1.value - p0).toFixed(4), date: o.date, adjBp: Math.round((p1.value - p0) * 100), policyDate: p1.date };
+}
+
 export function basisBoard(pull, rates, history = {}) {
   const rows = Object.entries(XCCY).map(([ccy, c]) => {
     const l = pull?.legs?.[ccy], ru = rates?.USD, rf = rates?.[ccy];
