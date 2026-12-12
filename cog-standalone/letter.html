@@ -308,7 +308,7 @@ document.addEventListener('mousemove', e => { const t = e.target.closest?.('[dat
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
 
 // ---------- the pieces ----------
-const partWord = e => (e.part === 'evening' ? 'Evening' : 'Morning');
+const partWord = e => (e.part === 'evening' ? 'Evening' : e.part === 'weekly' ? 'The Week' : 'Morning');
 const CODE = { 'The Story': 'STRY', Watch: 'TV', 'The Scorecard': 'ODDS', 'Every Market': 'MKTS', 'The Range Book': 'RNG', 'The Desk Awards': 'AWRD', 'Bonds and the Dollar': 'RATE', 'The Plumbing': 'PIPE', 'The Back Page': 'QUIZ' };
 const codeOf = label => CODE[label] ?? (/Expiries/.test(label) ? 'OPEX' : /Diary|Day Ahead/.test(label) ? 'CAL' : 'NEWS');
 const run = (e, label) => `<div class="run"><span><span class="code">${codeOf(label)}<i>&lt;GO&gt;</i></span>Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
@@ -492,7 +492,8 @@ function buildPages(e) {
   // the page plan first: the cover and the contents list it
   const plan = [];
   const ed3 = e.edited && e.editor?.three?.length ? e.editor : null;
-  if (ed3) plan.push(['three', 'The Three Things', 'What mattered, in order, and what would change the picture']);
+  const WK = e.part === 'weekly';
+  if (ed3) plan.push(['three', WK ? 'The Week in Three' : 'The Three Things', WK ? 'What was expected, what happened, and the story told' : 'What mattered, in order, and what would change the picture']);
   const storyOn = !!(e.story?.say || e.story?.stories?.length || (e.lead ?? []).join(' ').split(/\s+/).length >= 40);      // a one-line lead alone (the evening, no Editor story) is not a page
   if (storyOn) plan.push(['story', 'The Story', e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
   const cod = (() => { const S = e.charts?.series ?? {}, k = (e.edited && e.editor?.chart?.key && S[e.editor.chart.key]) ? e.editor.chart.key : e.charts?.pick; return k && S[k] ? S[k] : null; })();
@@ -528,20 +529,20 @@ function buildPages(e) {
   // COVER: one screen. Left: the headline and every market as one bar; right: the number of the day and what is inside.
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
   const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
-  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
+  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
     <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
     <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
   // THE THREE THINGS (the Editor): Gartman's numbered list, Curry's 'what would change the picture', the follow-up on the last question and a word of the day
   if (ed3) {
-    let h = `<div class="sheet">${head('The Three Things', ed3.headline || 'The three things', ed3.dek ? esc(ed3.dek) : '')}<div class="three grow">`;
-    h += ed3.three.map((t, i) => `<div class="card"><div class="num">${i + 1}</div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.watch ? `<p class="small watch"><b>What would change the picture:</b> ${esc(t.watch)}</p>` : ''}</div>`).join('') + '</div>';
+    let h = `<div class="sheet">${head(WK ? 'The Week in Three' : 'The Three Things', ed3.headline || 'The three things', ed3.dek ? esc(ed3.dek) : '')}<div class="three grow">`;
+    h += ed3.three.map((t, i) => `<div class="card"><div class="num">${i + 1}</div><h3>${esc(t.title)}</h3>${t.expected ? `<p class="small watch"><b>Expected:</b> ${esc(t.expected)}</p>` : ''}<p>${esc(t.text)}</p>${t.told ? `<p class="small watch"><b>The story told:</b> ${esc(t.told)}</p>` : ''}${t.watch ? `<p class="small watch"><b>What would change the picture:</b> ${esc(t.watch)}</p>` : ''}</div>`).join('') + '</div>';
     const notes = [ed3.followUp ? `<div class="note"><b>Last time we asked</b> (${esc(ed3.followUp.asked ?? '')}): ${esc(ed3.followUp.question)}<br>${esc(ed3.followUp.answer)}</div>` : '', ed3.word ? `<div class="note"><b>Word of the day: ${esc(ed3.word.term)}.</b> ${esc(ed3.word.text)}</div>` : ''].filter(Boolean);
     if (notes.length) h += `<div class="${notes.length > 1 ? 'grid2' : ''}" style="margin-top:14px">${notes.join('')}</div>`;      // one note runs full width (no empty box)
     const gr = e.editor?.graded ?? [];
     if (gr.length) h += `<div class="graded"><b>Last issue's levels, checked:</b> ${gr.map(g => `${esc(g.name)} ${g.side} ${fmtP(g.price, g.dp ?? 2)}: <span class="${g.met ? 'y' : 'n'}">${g.met ? 'yes' : 'no'}</span>, now ${fmtP(g.now, g.dp ?? 2)}`).join(' · ')}</div>`;
     h += `<p class="aiby">${AIBY}</p>`;
-    add('three', 'The Three Things', h + fol('three') + '</div>');
+    add('three', WK ? 'The Week in Three' : 'The Three Things', h + fol('three') + '</div>');
   }
 
   // THE STORY
@@ -550,6 +551,10 @@ function buildPages(e) {
     let h = `<div class="sheet">${head('The Story', s0?.title || s0?.headline || 'The day in one thought', s0?.say ? esc(s0.say) : '')}<div class="storygrid grow"><div class="body one">${(e.lead ?? []).map((t, i) => `<p class="${i === 0 ? 'drop' : ''}">${esc(t)}</p>`).join('')}`;
     if (s0?.against) h += `<div class="note"><b>What would show this is the wrong explanation:</b> ${esc(s0.against)}</div>`;
     if (s0?.question) h += `<div class="note"><b>The open question:</b> ${esc(s0.question)}</div>`;
+    const ew = e.edited && e.editor?.weekly ? e.editor : null;
+    if (ew?.puzzle) h += `<div class="note"><b>The puzzle${ew.puzzle.title ? `: ${esc(ew.puzzle.title)}` : ''}.</b> ${esc(ew.puzzle.text)}</div>`;
+    if (ew?.people) h += `<div class="note"><b>The people in it.</b> ${esc(ew.people)}</div>`;
+    if (ew?.next) h += `<div class="note"><b>The week ahead.</b> ${esc(ew.next)}</div>`;
     h += `</div><div class="stack">${(s0?.stories ?? []).map(s => `<div class="card">${s.figure ? `<div class="pull"><b>${esc(s.figure)}</b><span>${esc(s.figLabel ?? '')}</span></div>` : ''}<h3>${esc(s.title)}</h3><p class="small">${esc(s.text)}</p></div>`).join('')}</div></div>`;
     if (e.edited && e.editor?.story) h = h.replace(/<\/div><div class="stack">/, `<p class="aiby">${AIBY}</p></div><div class="stack">`);
     add('story', 'The Story', h + fol('story') + '</div>');
@@ -826,8 +831,15 @@ function quizOf(e) {
 }
 
 // ---------- the book ----------
+/** THE WEEKLY'S WORDS: the page frames were written for a day; on the weekly every market is measured against its usual WEEK. Exact template phrases only. */
+const WEEK_SWAP = [["against its own usual day", "against its own usual week"], ["each against its usual day", "each against its usual week"], ["a usual day's", "a usual week's"], ["Number of the day", "Number of the week"],
+  ["Chart of the Day", "Chart of the Week"], ["up today", "up this week"], ["down today", "down this week"], ["Every market today", "Every market this week"], ["move today against its usual day", "move this week against its usual week"],
+  ["× its usual day", "× its usual week"], ["% today,", "% this week,"], ["their usual day", "their usual week"], ["half a usual day", "half a usual week"], ["Each market against its own usual day", "Each market against its own usual week"],
+  ["The biggest movers today", "The biggest movers this week"], ["The day in one thought", "The week in one thought"], ["The thread through the day", "The thread through the week"]];
+const weekWords = h => WEEK_SWAP.reduce((t, [a, b]) => t.split(a).join(b), String(h ?? ''));
 function render(e) {
   CUR = e; const P = buildPages(withEditor(e)); PAGES = P; edBar(e);
+  if (e.part === 'weekly') P.forEach(p => { p.html = weekWords(p.html); p.label = weekWords(p.label); });
   if (!BOOTED && !still) { BOOTED = true; const ov = document.createElement('div'); ov.className = 'bootov'; ov.innerHTML = boot(e, P.issueNo); document.body.append(ov); const kill = () => { ov.classList.add('gone'); setTimeout(() => ov.remove(), 500); }; ov.addEventListener('click', kill); setTimeout(kill, 3300); }
   $('book').innerHTML = P.map((p, i) => `<section class="page${p.key === 'cover' ? ' cover' : ''}${p.fit ? ' fit' : ''}" id="pg${i + 1}" aria-label="${esc(p.label)}">${p.html}</section>`).join('');
   $('tocList').innerHTML = P.map((p, i) => `<li data-go="${i + 1}"><span>${i + 1}</span>${esc(p.label)}${i && P.plan[i - 1]?.[2] ? `<em>${esc(P.plan[i - 1][2])}</em>` : ''}</li>`).join('');
@@ -935,7 +947,7 @@ async function open(id) {
     const j = await getJSON(`${API}/index`); INDEX = j.editions ?? [];
     if (!INDEX.length) return fail('No editions yet. The first is written with the next morning programme.');
     $('pick').hidden = false;
-    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : 'morning'}</option>`).join('');
+    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : x.part === 'weekly' ? 'the week' : 'morning'}</option>`).join('');
     $('pick').onchange = () => open($('pick').value);
     const want = new URLSearchParams(location.search).get('id');
     open(want && INDEX.some(x => x.id === want) ? want : INDEX[0].id);

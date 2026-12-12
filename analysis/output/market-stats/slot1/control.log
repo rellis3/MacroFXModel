@@ -1,0 +1,9 @@
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.006
+EURUSD {'STRUCTURAL': 250, 'SMALL_N': 43, 'BETWEEN': 14} 0.0067 0.0319 []
+  frame L: 2819 sessions, lines matched 2758/2819 (98%), open vs forecast_history median |diff| 1.83e-08, p99 4.53e-08
+  frame L: null/real day range ratio median 1.006
+NQ {'STRUCTURAL': 139, 'BETWEEN': 13, 'SMALL_N': 17} 0.0072 0.0405 []
+  frame L: 2819 sessions, lines matched 2758/2819 (98%), open vs forecast_history median |diff| 1.93e-08, p99 5.09e-08
+  frame L: null/real day range ratio median 1.011
+GOLD {'STRUCTURAL': 244, 'SMALL_N': 48, 'BETWEEN': 15} 0.0065 0.0321 []

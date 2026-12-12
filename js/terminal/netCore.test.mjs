@@ -198,6 +198,6 @@ test('a split needs a residual z of 2 on the pair\'s spread, said against the co
   // a real break: +2 sd against -1.5 sd -> d = 3.5 / 0.77 = 4.5
   mv.GBPUSD = { move: -0.3, ratio: 1.5 }; mv.EURUSD = { move: 0.4, ratio: 2 };
   const t2 = netBriefParts(net, mv).map(x => x.text).join(' ');
-  assert.match(t2, /Euro Dollar and .* normally move together, at 0\.70, but today .* rose while .* fell, 4\.5 sigma out of line/);
+  assert.match(t2, /the euro against the dollar and .* normally move together, at 0\.70, but today .* rose while .* fell, 4\.5 sigma out of line/);
   assert.match(netBriefFigure(net, mv).value, /EURUSD ▲ · GBPUSD ▼/);
 });
