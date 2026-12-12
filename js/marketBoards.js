@@ -133,7 +133,7 @@ export function worldStress(i = {}) {
   if (i.em?.stress) add('em', 'EM carry', i.em.stress.level === 'stress' ? 'stress' : i.em.stress.level === 'watch' ? 'watch' : 'ok', `z ${i.em.stress.z}`);
   if (i.liquidity?.state) add('liquidity', 'Fed liquidity', i.liquidity.state === 'draining' ? 'watch' : 'ok', i.liquidity.items?.[0]?.chg4w != null ? `net ${i.liquidity.items[0].chg4w >= 0 ? '+' : ''}${i.liquidity.items[0].chg4w}bn in 4w` : '');
   if (i.termPremium?.chg20d != null) add('tp', 'Term premium', i.termPremium.chg20d >= 25 ? 'watch' : 'ok', `${i.termPremium.value}% (${i.termPremium.chg20d >= 0 ? '+' : ''}${i.termPremium.chg20d}bp in 20d)`);
-  if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}`); }
+  if (i.cycle?.summary) { const s = i.cycle.summary, h = s.banks ? s.hiking / s.banks : 0; const asOf = i.cycle.asOfDay ?? i.cycle.asOf; add('cycle', 'Global rate cycle', h >= 0.4 ? 'watch' : 'ok', `${s.hiking} hiking, ${s.cutting} cutting of ${s.banks}${asOf ? ` (BIS, as of ${asOf}; decisions since then not in it)` : ''}`); }
   const score = tiles.reduce((a, t) => a + LV[t.level], 0), reds = tiles.filter(t => t.level === 'stress').length;
   const overall = !tiles.length ? null : reds >= 2 || score >= tiles.length ? 'stress' : reds === 1 || score >= 2 ? 'watch' : 'calm';
   return { overall, score, tiles, label: 'each input green (ok), amber (watch) or red (stress); overall stress with two reds, watch with one red or two ambers' };

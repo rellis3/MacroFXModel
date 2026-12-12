@@ -42,6 +42,9 @@ t('term premium and the World stress strip', () => {
   const bad = worldStress({ risk: { level: 'RISK_OFF', active: 4, available: 6 }, credit: { state: 'stress', rows: [{ id: 'BAMLH0A0HYM2', oas: 520, chg20d: 90 }] } });
   assert.equal(bad.overall, 'stress'); assert.match(bad.tiles[1].detail, /HY 520bp \(\+90 in 20d\)/);
   assert.equal(worldStress({}).overall, null);
+  // BIS policy rates lag a few days: the cycle tile says how old they are
+  const cyc = worldStress({ cycle: { asOf: '2026-12', asOfDay: '2026-12-08', summary: { banks: 38, hiking: 1, cutting: 3 } } }).tiles.find(x => x.id === 'cycle');
+  assert.match(cyc.detail, /BIS, as of 2026-12-08/);
 });
 t('liquidity board names which TGA it shows and the percentile window', () => {
   const wk = (k, v) => Array.from({ length: k }, (_, i) => ({ date: new Date(Date.parse('2024-01-03') + i * 7 * 864e5).toISOString().slice(0, 10), value: v }));
