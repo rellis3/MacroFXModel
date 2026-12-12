@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yieldBoard, changeCorr, creditBoard, liquidityBoard, xccyBasis, basisBoard, termPremium, worldStress, pctile, overnightToPolicy } from './marketBoards.js';
+import { netLiquidityBn } from './netLiquidity.js';
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
 const days = (k, f, start = Date.parse('2026-01-01')) => Array.from({ length: k }, (_, i) => ({ date: new Date(start + i * 864e5).toISOString().slice(0, 10), value: f(i) }));
 t('cross-currency basis matches the study\'s own rows (scripts/xccy-basis/build.py)', () => {
@@ -60,6 +61,12 @@ t('liquidity board names which TGA it shows and the percentile window', () => {
   assert.equal(tga.label, 'Treasury cash (TGA, H.4.1 week average)'); assert.equal(tga.value, 867.5);
   assert.match(b.label, /week average/); assert.match(b.label, /percentile = last 5 years/);
   assert.equal(b.items[0].value, 5875.3);
+});
+t('liquidity board: net liquidity is js/netLiquidity.js netLiquidityBn (RRP in $bn counts at full weight)', () => {
+  const wk = (k, v) => Array.from({ length: k }, (_, i) => ({ date: new Date(Date.parse('2022-01-05') + i * 7 * 864e5).toISOString().slice(0, 10), value: v }));
+  // 2022-sized RRP: $2,200bn. A mixed-unit copy (RRP subtracted from $M) would read ~8,200 instead of ~6,000
+  const b = liquidityBoard({ WALCL: wk(30, 8_600_000), WTREGEN: wk(30, 400_000), RRPONTSYD: days(220, () => 2_200, Date.parse('2022-01-01')), WRESBAL: wk(30, 3_000_000) });
+  assert.equal(b.items[0].value, +netLiquidityBn(8_600_000, 400_000, 2_200).toFixed(1)); assert.equal(b.items[0].value, 6000);
 });
 t('yield board: the slope uses the latest date both legs have (2y one print behind the 10y)', () => {
   const y2 = [{ date: '2026-12-08', value: 4.80 }];

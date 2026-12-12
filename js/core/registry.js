@@ -284,6 +284,15 @@ export const DATASETS = {
     readers: ['chain watch inputs (_watchInputs)', 'funding floor (SOFR/IORB/IOER)', '/api/macro-changes', 'risk flags (HY, USD/JPY, VIX, VIX3M)', '/api/state'],
     findings: ['2026-12-05 ADOPTED (owner: "do them all"): every reader on the core read except the writer (refreshFredHistory) and the bias engines’ frozen FRED reads (V1 inputs frozen). Old ways wait out the clean period, then are deleted (retired).', '2026-12-04: every FRED-cache reader on the core except the bias engine inputs (frozen by owner rule).', '2026-12-04: production 22/22 same-day values equal to /api/fred (fred_data_v3), 0 differ, 4 a day apart; 29 pass, 2 warn (ECB and BoJ short-rate steps). Five readers switched (same read and parse): macro-changes identical, risk flags and state differ only in live prices.'],
   },
+  'tga': {
+    layer: 1, status: 'switching', name: 'Treasury General Account (three definitions, kept apart)', since: '2026-12-12',
+    module: 'js/core/tga.js', routes: { core: '/api/core/tga' },
+    shape: 'data: { series[weekAverage|wednesdayLevel|dailyClose]: { kind, id, label, meaning, cadence, unit $bn, n, from, last {date, value}, prev, chg }, sameWednesday { date, weekAverage, wednesdayLevel, dailyClose, weekAverageMinusLevel, dailyCloseMinusLevel } }',
+    builtOn: 'FRED WTREGEN (H.4.1 week average) and WDTGAL (H.4.1 Wednesday level) through js/core/fred.js; the Daily Treasury Statement closing balance through js/treasuryDts.js (js/core/usOfficial.js). Converted to $bn once, as the readers did (FRED x 1e-3).',
+    oldWays: ['each reader naming and converting its own TGA: /api/liquidity-pulse/data (DTS), the Feed liquidity panel (WDTGAL), the state layer\'s daily TGA (DTS)'],
+    readers: ['/api/liquidity-pulse/data (dailyClose)', 'the Feed liquidity panel (wednesdayLevel)', 'the state layer liquidity "today" estimate and TGA daily row (dailyClose)'],
+    findings: ['2026-12-12 built (validation pass: three TGA definitions on the plumbing boards, 867.5 vs 823.0 for the same date with no label). The three are different numbers by meaning and are not merged. Switched with the same fetch underneath, so identical by construction, checked against the live sources: liquidity pulse (DTS), Feed (WDTGAL), state layer (DTS). Not switched yet: the liquidity board and the Bias/state weekly net liquidity (they need WTREGEN in $M for js/netLiquidity.js), the COG shadow\'s own DTS parse (its own 600-row window, $M), Helix funding board (reads the R2 archive, label already the same text).'],
+  },
 };
 
 // THE WRAPPED ENGINES (2026-12-03, owner: "like for like, just migrate it"): every other engine the site runs, registered on its layer with maths,
