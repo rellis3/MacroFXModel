@@ -846,3 +846,6 @@ analysis/output/pa-bias-model/preds.parquet
 # IBKR futures-options capture logs (laptop only)
 scripts/ibkr-fop-capture/logs/
 scripts/fx_expiries/logs/
+
+# scripts/validate/daily_check.mjs output (the daily self-check; CI uploads it as an artifact)
+selfcheck_out/
