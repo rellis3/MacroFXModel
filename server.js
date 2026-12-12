@@ -251,7 +251,7 @@ import { volSigmaSeries as _volSigmaSeries, nextSigma as _nextSigma } from './js
 import { runCreditLeadLag as _runCreditLeadLag, alignByDate as _alignByDate } from './js/creditLeadLagEngine.js';
 import { compareForecastLines as _compareForecastLines } from './js/forecastDriftCompare.js';
 import { buildEventWindows as _buildEventWindows } from './js/eventGateCore.js';
-import { fetchWeekEvents as _fetchWeekEventsRaw } from './js/econCalendar.js';
+import { fetchWeekEvents as _fetchWeekEventsRaw, refreshRows as _calRefreshRows } from './js/econCalendar.js';
 import { withTrackerActuals as _ecWithTrackerActuals } from './js/core/eventCalendar.js';
 // The week calendar every reader takes (about twenty), with the live release tracker's print laid on rows ForexFactory leaves without an actual
 // (it leaves all of them: 10 Dec 2026). One place, so the desk, the specials, the evening brief and the terminal see a print within minutes.
@@ -25121,9 +25121,10 @@ async function _fillActualsFromFred(events, stored) {
 }
 async function _refreshSurpriseStore() {
   const r = await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY });
-  if (!r.ok) throw new Error(`calendar feed unavailable: ${r.error || 'unknown'}`);
+  // a refused feed still hands back the held week (cached or last-good file): the fills only need its releases and times (js/econCalendar.js refreshRows)
+  const wk = _calRefreshRows(r); if (wk.stale) console.warn('[surprise] calendar feed failed, refreshing from the held week:', wk.stale);
   const stored = await _readSurpriseStore({ raw: true });   // raw: this merges and writes back
-  const events = (r.events ?? []).map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
+  const events = wk.events.map(e => ({ ...e }));   // copy: the feed's cache must not carry our fills
   // The feed only shows the current week, but some actuals land later than that
   // (the ECB's rate applies six days after the decision). The daily snapshot keeps
   // each day's high-impact releases, so recent ones join the candidates.

@@ -5,7 +5,7 @@
 //
 //   node js/econCalendar.test.mjs
 
-import { normalizeForexFactory, normalizeFinnhub, msToCalTimeUTC, parseFFDate, CCY_TO_COUNTRY } from './econCalendar.js';
+import { normalizeForexFactory, normalizeFinnhub, msToCalTimeUTC, parseFFDate, CCY_TO_COUNTRY, refreshRows } from './econCalendar.js';
 
 let failures = 0;
 const ok = (name, cond, extra = '') => { console.log(`  ${cond ? '✓' : '✗ FAIL'} ${name}${extra ? '  ' + extra : ''}`); if (!cond) failures++; };
@@ -53,6 +53,16 @@ const fh = normalizeFinnhub([
 ]);
 ok('finnhub: keeps country code, drops bad time', fh.length === 1 && fh[0].country === 'US');
 ok('finnhub: parses "YYYY-MM-DD HH:MM:SS" as UTC', fh[0].ms === Date.parse('2026-07-14T12:30:00Z'), String(fh[0].ms));
+
+// The hourly surprise refresh works from the held week when the feed refuses (validation 2026-12-11), and stops only when there is none.
+{
+  const held = [{ country: 'US', event: 'CPI m/m', ms: 1 }];
+  const a = refreshRows({ ok: false, error: 'ForexFactory HTTP 429 (cooling down)', events: held });
+  ok('refreshRows: ok:false with held rows -> the rows, flagged stale', a.events === held && /429/.test(a.stale));
+  ok('refreshRows: ok:true -> the rows, not stale', refreshRows({ ok: true, events: held }).stale === null);
+  let threw = null; try { refreshRows({ ok: false, error: 'down', events: [] }); } catch (e) { threw = e.message; }
+  ok('refreshRows: ok:false and no rows -> throws as before', /calendar feed unavailable: down/.test(threw ?? ''), threw);
+}
 
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nAll econCalendar tests passed');
 process.exit(failures ? 1 : 0);

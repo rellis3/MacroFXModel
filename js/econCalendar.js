@@ -163,5 +163,18 @@ export async function fetchWeekEvents({ finnhubKey, ttlMs = 30 * 60_000, now = D
   return { ok: false, source: null, error: ffErr, events: _cache.res?.events ?? [] };
 }
 
+/**
+ * The rows the hourly surprise refresh may work from (validation 2026-12-11). fetchWeekEvents returns ok:false WITH the cached or last-good
+ * week when ForexFactory refuses the server; the refresh threw on ok:false, so no actual (FRED, statistics offices, Nasdaq) was stored for as
+ * long as the refusal lasted. Those rows carry the week's releases and times, which is all the fills need. Throws only when there are none.
+ * Returns { events, stale: error text or null }.
+ */
+export function refreshRows(r) {
+  const events = Array.isArray(r?.events) ? r.events : [];
+  if (r?.ok) return { events, stale: null };
+  if (!events.length) throw new Error(`calendar feed unavailable: ${r?.error || 'unknown'}`);
+  return { events, stale: r?.error || 'calendar feed failed; using the held week' };
+}
+
 // Test seam — reset the module cache between unit tests.
 export function _resetCache() { _cache = { at: 0, res: null }; }
