@@ -5,7 +5,7 @@
 // one read of seven pillars, each with a STATE (where it is against its own history), a TREND (which way it is moving) and the inputs behind it.
 //
 // CONTEXT, NOT DIRECTION. Every pillar carries the Evidence Book verdicts of the studies that tested it as a direction signal. None passed at a swing
-// horizon (funding-stress NULL, credit-leads-equities NULL, regime-divergence-fx NULL, net-liquidity-tailwind UNDERPOWERED, ...), so the pillars
+// horizon (funding-stress, credit-leads-equities and regime-divergence-fx banked NULL but reopened by the 2026-10-31 code audit, net-liquidity-tailwind UNDERPOWERED, ...), so the pillars
 // explain the environment and set risk (size, stops, what could break) but cast no direction vote. Direction votes live in swing-book (validated only).
 //
 // Scale: each conditions pillar scores -2..+2, + = easier / supportive of risk, - = tighter / stressed. State words: EASY >= +0.5, TIGHT <= -0.5, else
@@ -32,12 +32,12 @@ const FCI_REGION = { USD: 'US', EUR: 'EA', GBP: 'UK', JPY: 'JP' };
 /** The pillars, in the owner's order. kind: conditions (scored, in the composite) or descriptor (its own axis, not averaged in). */
 export const PILLARS = [
   { id: 'fc', name: 'Financial conditions', kind: 'conditions', clock: 'daily', evidence: [['fci-board', 'held, not tested as a direction signal']] },
-  { id: 'credit', name: 'Credit', kind: 'conditions', clock: 'daily', evidence: [['credit-leads-equities', 'null'], ['macro-confluence-baa-credit', 'null'], ['mv-creditstack-range', 'context']] },
-  { id: 'rates', name: 'Rates, yields and rate expectations', kind: 'conditions', clock: 'daily', evidence: [['rates-follow-through-regimes', 'context'], ['rates-vol-gap-move', 'null'], ['macro-input-horizon-map-confirm', 'validated (2y-gap SHOCK for FX, 3-5 days: used in swing-book, not here)']] },
-  { id: 'plumbing', name: 'Financial plumbing (SOFR, repo, RRP, reserves, TGA)', kind: 'conditions', clock: 'daily / weekly', evidence: [['funding-stress', 'null'], ['net-liquidity-tailwind-spx', 'underpowered'], ['net-liquidity-tailwind-nq', 'underpowered']] },
+  { id: 'credit', name: 'Credit', kind: 'conditions', clock: 'daily', evidence: [['credit-leads-equities', 'null, reopened by a code audit 2026-10-31, not settled'], ['macro-confluence-baa-credit', 'null, reopened by a code audit 2026-10-31, not settled'], ['mv-creditstack-range', 'context']] },
+  { id: 'rates', name: 'Rates, yields and rate expectations', kind: 'conditions', clock: 'daily', evidence: [['rates-follow-through-regimes', 'context'], ['rates-vol-gap-move', 'null, reopened by a code audit 2026-10-31, not settled'], ['macro-input-horizon-map-confirm', 'validated (2y-gap SHOCK for FX, 3-5 days: used in swing-book, not here)']] },
+  { id: 'plumbing', name: 'Financial plumbing (SOFR, repo, RRP, reserves, TGA)', kind: 'conditions', clock: 'daily / weekly', evidence: [['funding-stress', 'null, reopened by a code audit 2026-10-31, not settled'], ['net-liquidity-tailwind-spx', 'underpowered'], ['net-liquidity-tailwind-nq', 'underpowered']] },
   { id: 'banking', name: 'Banking and offshore dollars', kind: 'conditions', clock: 'weekly / quarterly', evidence: [['bank-credit-dollar-dxy', 'underpowered'], ['bank-credit-dollar-nasdaq', 'context'], ['bank-credit-panel-fx', 'null'], ['fx-dollar-funding-exposure-follow', 'null']] },
   { id: 'risk', name: 'Risk appetite (cross-asset)', kind: 'conditions', clock: 'daily', evidence: [['vix-inversion', 'validated (range, not direction)'], ['credit and VIX direction', 'worked 2020-22, then stopped (midnight-bias study)']] },
-  { id: 'growth', name: 'Growth and inflation', kind: 'descriptor', clock: 'monthly / on releases', evidence: [['regime-divergence-fx', 'null'], ['surprise-size', 'underpowered']] },
+  { id: 'growth', name: 'Growth and inflation', kind: 'descriptor', clock: 'monthly / on releases', evidence: [['regime-divergence-fx', 'null, reopened by a code audit 2026-10-31, not settled'], ['surprise-size', 'underpowered']] },
 ];
 
 /** Frozen descriptive cut-offs (2026-12-07). */

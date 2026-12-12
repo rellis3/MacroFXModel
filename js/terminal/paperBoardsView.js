@@ -227,7 +227,7 @@ export function trendCard(mx) {
 <div class="bv-chips" style="margin-top:6px">${cur}</div><p class="muted bv-note">The chips are each currency's trend sign now: its rate <b>against the US dollar</b> above or below where it was 252 trading days ago, to ${esc(String(t.asOf ?? '').slice(0, 10))}. The fair-value and commodity cards measure a currency against a trade-weighted basket or its exports, so a currency can be falling here and rising there. A state, not an order.</p></div>
 <div class="card"><div class="ch"><span class="lbl">The record</span></div><div class="scroll"><table><thead><tr><th></th><th class="n">Sharpe</th><th class="n">Per year</th><th class="n">Worst drop</th><th class="n">Days</th></tr></thead><tbody>${m('Out of sample', t.oos)}${m('Whole history', t.all)}${m('Benchmark (the same basket, no rule)', t.benchmark)}</tbody></table></div>
 <p class="muted bv-note">Out of sample means the part of the history the rule's settings were not fitted on. Trend rules that work across many asset classes have not been shown to work on these seven currencies: the out-of-sample Sharpe here is small and its range includes zero.</p></div></div>`,
-    `${chipFor('trend-following-fx', 'Trend following on G10 FX: null.')}<span class="muted">Shown because the question comes up, with its verdict beside it.</span>`);
+    `${chipFor('trend-following-fx', 'Trend following on G10 FX: banked null, unverified by the code audit.')}<span class="muted">Shown because the question comes up, with its verdict beside it.</span>`);
 }
 
 // ── OI walls in expected moves ───────────────────────────────────────────────────────────────────────────────────

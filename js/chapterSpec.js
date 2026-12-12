@@ -36,7 +36,7 @@ export const CHAPTERS = [
     ],
     receipts: ['y10', 'y2', 'y30'],
     evidence: ['front-end-shock', 'rates-pivot-lead', 'yields-to-fx-direction', 'spread-leads-fx-hours', 'yield-spread-sleeve'],
-    note: 'A yield move you have not split is uninterpretable — see Chapter C for the real/inflation halves. Four of the five findings below are null: this chapter describes the curve, and almost everything people claim FOLLOWS from it was tested here and closed.',
+    note: 'A yield move you have not split is uninterpretable — see Chapter C for the real/inflation halves. The findings below are mostly null (rates-pivot-lead and spread-leads-fx-hours stand); front-end-shock and yields-to-fx-direction were banked null but are reopened by a code audit (2026-10-31), so they are not settled. This chapter describes the curve; what people claim FOLLOWS from it has either tested null or is waiting on a re-run.',
   },
   {
     key: 'B', name: 'Policy path', built: true,
@@ -58,7 +58,7 @@ export const CHAPTERS = [
     ],
     receipts: ['real10', 'bei10'],
     evidence: ['fear-gold', 'which-gold', 'oil-to-breakevens', 'yields-to-fx-direction'],
-    note: 'Real yield up is money genuinely dearer. Breakeven up is not a tightening at all. The split is arithmetic and holds; what was tested and came back null is everything claimed to follow from it.',
+    note: 'Real yield up is money genuinely dearer. Breakeven up is not a tightening at all. The split is arithmetic and holds; what is claimed to follow from it has not been shown here: fear buying gold is underpowered, and the oil-to-breakevens and yields-to-FX tests were banked null but are reopened by a code audit, not settled.',
   },
   {
     key: 'D', name: 'Inflation complex', built: true,
@@ -71,7 +71,7 @@ export const CHAPTERS = [
     ],
     receipts: ['bei5', 'bei10', 'bei5y5y'],
     evidence: ['oil-to-breakevens', 'surprise-size', 'front-end-shock'],
-    note: 'A breakeven that moves while the real yield does not is the market changing its mind about prices, not about policy. Note the nulls below — oil reaching breakevens has no lag here, and a quiet breakeven beside a big oil move is disagreement rather than delay.',
+    note: 'A breakeven that moves while the real yield does not is the market changing its mind about prices, not about policy. Read the verdicts below with their status: oil reaching breakevens showed no lag as run, but that null (oil-to-breakevens) is reopened by a code audit because it never tested the quiet-breakeven case, so a quiet breakeven beside a big oil move is not settled either way.',
   },
   {
     key: 'E', name: 'Growth', built: true,
@@ -129,7 +129,7 @@ export const CHAPTERS = [
     ],
     receipts: ['oil', 'gold', 'copper'],
     evidence: ['oil-to-breakevens', 'crack-inflation-channel', 'crack-blowout-range', 'which-gold', 'fear-gold', 'dr-copper'],
-    note: 'Gold is four trades wearing one name, and the fear one tested null here. Most of this chapter is closed findings: read it as a description of what commodities are doing, not as a set of signals.',
+    note: 'Gold is four trades wearing one name, and the fear one is underpowered here (fear-gold). Most of this chapter is null, context or reopened findings (oil-to-breakevens is reopened by a code audit, not settled): read it as a description of what commodities are doing, not as a set of signals.',
   },
   {
     key: 'K', name: 'Positioning', built: false,
@@ -137,7 +137,7 @@ export const CHAPTERS = [
     members: [],
     receipts: [],
     evidence: ['oi-max-pain', 'squeeze-fuel', 'crowded-bond-short-fomc', 'conviction-vote'],
-    note: 'Four of the five findings here are null. Positioning says which way a surprise would hurt more; it has never said which way price goes.',
+    note: 'Every finding here was banked null, and all four are reopened or unverified by a code audit (2026-10-31), so none is settled. Positioning says which way a surprise would hurt more; no settled test has shown it says which way price goes.',
   },
   {
     key: 'L', name: 'Volatility', built: true,

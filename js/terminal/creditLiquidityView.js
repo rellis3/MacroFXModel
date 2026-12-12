@@ -91,7 +91,7 @@ export function boardHtml(cl, extra = {}) {
   if (!cl?.ok) return `<div class="sfc" data-surface="panel.macro.creditliq">${head}<div class="card"><p class="muted">${esc2(cl?.error ?? 'not loaded yet')}. The credit and liquidity cards above stand on their own.</p></div></div>`;
   const say = describe(cl);
   const ev = [
-    chipFor('macro-confluence-baa-credit', 'Tightening Baa credit and the next day of risk-on pairs: tested, no edge.'),
+    chipFor('macro-confluence-baa-credit', 'Tightening Baa credit and the next day of risk-on pairs: no edge as run, reopened by a code audit, not settled.'),
     chipFor('net-liquidity-tailwind-spx', 'Rising net liquidity and the next four weeks of stocks: within noise on 15 years.'),
     chipFor('funding-stress', 'A funding-stress reading and what follows: reopened by code audit 2026-10-31 (SRF test operations counted as draws), not settled.'),
   ].filter(Boolean).join('');

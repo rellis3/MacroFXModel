@@ -56,7 +56,7 @@
       <li><strong>Men traded 45% more than women</strong> in the same kind of data, and trading cut their net returns by 2.65 points a year against 1.72 for women (Barber &amp; Odean, 2001).</li>
       <li><strong>The arithmetic is plain:</strong> annual cost drag ≈ turnover × round-trip cost. It compounds. A 2.5-point drag on a 10% return gives up about 43% of the gain over 20 years.</li>
       <li><strong>Two quieter biases feed it:</strong> the illusion of control (acting makes you feel you've improved the odds) and hindsight bias (the past looks predictable, so the future feels predictable too).</li>
-      <!-- DESK:START --><li><strong>Desk verdicts:</strong> trading costs are a hard wall (execution-gate, validated: above a spread of 0.15 of the daily range, zero of 30 strategy cells made money). And a confidence score is not an edge: one of the desk's own systems was scored and its conviction vote was <em>anti</em>-predictive (conviction-vote, null).</li><!-- DESK:END -->
+      <!-- DESK:START --><li><strong>Desk verdicts:</strong> trading costs looked like a hard wall (execution-gate: above a spread of 0.15 of the daily range, zero of 30 strategy cells made money; banked validated, unverified because a code audit could not reproduce it). And a confidence score was not an edge in the one system scored: its conviction vote was <em>anti</em>-predictive (conviction-vote: banked null, unverified, no sample size or interval on record).</li><!-- DESK:END -->
     </ul>
   </div>
 
@@ -683,9 +683,9 @@
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Overconfidence is a measurable miscalibration.</strong> People's 90% ranges catch the truth far less than 90% of the time. CFOs' 80% stock-market ranges caught it 36% of the time.</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>It costs money through turnover.</strong> The most active fifth of 66,465 households earned 11.4% net against the market's 17.9% (Barber &amp; Odean, 2000). Men traded 45% more than women and lost more to it (2001).</span></div>
     <div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Drag ≈ turnover × round-trip cost, and it compounds.</strong> 250% turnover at 1% costs 2.5 points a year, about 43% of a 20-year gain at 10%.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cost against the move is a hard wall (execution-gate, validated).</strong> Above a spread of 0.15 of ATR, zero of 30 strategy cells made money. Faster charts mean more trades, each costing more as a share of the move.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway green"><span class="tl-takeaway-icon">✓</span><span><strong>Cost against the move looked like a hard wall (execution-gate: banked validated, unverified by a 2026-10-31 code audit, which could not reproduce it).</strong> Above a spread of 0.15 of ATR, zero of 30 strategy cells made money. Faster charts mean more trades, each costing more as a share of the move.</span></div><!-- DESK:END -->
     <div class="tl-takeaway amber"><span class="tl-takeaway-icon">⚠</span><span><strong>Illusion of control and hindsight bias feed the loop.</strong> Acting feels like improving the odds, and the past always looks predictable from the right-hand edge of the chart.</span></div>
-    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Confidence is not edge (conviction-vote, null).</strong> One of the desk's own systems scored its conviction on every entry. The score was anti-predictive, and the system lost money on a 30% win rate. Score your A/B/C tags before you size on them.</span></div><!-- DESK:END -->
+    <!-- DESK:START --><div class="tl-takeaway red"><span class="tl-takeaway-icon">✗</span><span><strong>Confidence was not edge in the one system scored (conviction-vote: banked null, unverified: no sample size or interval on record).</strong> One of the desk's own systems scored its conviction on every entry. The score was anti-predictive, and the system lost money on a 30% win rate. Score your A/B/C tags before you size on them.</span></div><!-- DESK:END -->
   </div>
 
   <div class="tl-section-mark"><span>Section 07</span></div>
@@ -712,7 +712,7 @@
   </details>
   <details class="tl-quiz">
     <summary>Q6. You tag your trades A, B or C by conviction. What would tell you the tags are worth sizing on?</summary>
-    <div class="tl-answer">A scored record: after a decent sample (dozens of trades per tag, not five), A trades should do clearly better than C trades after costs. If they don't, the tag measures how you feel, not what happens next, and sizing on it adds risk without adding return.<!-- DESK:START --> The desk's conviction-vote null is exactly this check, and it failed.<!-- DESK:END --></div>
+    <div class="tl-answer">A scored record: after a decent sample (dozens of trades per tag, not five), A trades should do clearly better than C trades after costs. If they don't, the tag measures how you feel, not what happens next, and sizing on it adds risk without adding return.<!-- DESK:START --> The desk's conviction-vote result is exactly this check, and it failed (banked null; a code audit could not reproduce it, so treat it as unverified).<!-- DESK:END --></div>
   </details>
 
   <details class="tl-section-collapse">

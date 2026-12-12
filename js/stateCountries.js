@@ -13,7 +13,7 @@
  *
  * Scores are the stores' own: z of the latest print against the series' recent history, /2.5, clipped to ±1
  * (inflation: distance from target). Composites are plain means of what is present, and say what they used.
- * Evidence: macro-direction, regime-divergence-fx, cb-tone-direction are tested NULL as FX direction here; this is the
+ * Evidence: macro-direction and cb-tone-direction are tested NULL as FX direction here (regime-divergence-fx was too, but is reopened by a code audit); this is the
  * description a desk reads, never a lean.
  */
 
@@ -111,6 +111,6 @@ export function summariseCountries({ stores = {}, cb = {}, surprise = null, cpiF
     stanceRange: stances.length ? { hawkish: stances.reduce((a, b) => (b.policy.stance > a.policy.stance ? b : a)).ccy, dovish: stances.reduce((a, b) => (b.policy.stance < a.policy.stance ? b : a)).ccy } : null,
     storesAsOf,
     missingStores: Object.entries(stores).filter(([, v]) => !v?.byCcy).map(([k]) => k),
-    note: 'Each economy from the stores the server already builds (FRED/OECD/ONS/Eurostat/StatCan via the release pollers) and the central-bank statement reads. Scores −1…+1 vs each series\' own recent history (inflation: vs target). Macro divergence and CB tone are tested NULL as FX direction here (macro-direction, regime-divergence-fx, cb-tone-direction): read as position, not a lean.',
+    note: 'Each economy from the stores the server already builds (FRED/OECD/ONS/Eurostat/StatCan via the release pollers) and the central-bank statement reads. Scores −1…+1 vs each series\' own recent history (inflation: vs target). Macro divergence and CB tone are tested NULL as FX direction here (macro-direction, cb-tone-direction; regime-divergence-fx banked null but reopened by a code audit, not settled): read as position, not a lean.',
   };
 }

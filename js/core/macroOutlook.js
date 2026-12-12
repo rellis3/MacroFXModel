@@ -25,6 +25,7 @@
 
 import { envelope } from './registry.js';
 import * as Q from './quality.js';
+import { auditStatus, auditDate } from '../evidenceAudit.js';
 
 export const DATASET = 'macro-outlook', VERSION = 'core-outlook-1';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -55,6 +56,9 @@ export function ccysOf(a) {
 }
 const side = s => (s > 0 ? 'LONG' : s < 0 ? 'SHORT' : 'NEUTRAL');
 
+// A study the code audit reopened or could not verify (js/evidenceAudit.js) is named as such: its hit rate is quoted, never as settled.
+const auditNote = id => { const s = auditStatus(id); return s === 'reopened' ? `; ${id} was reopened by a code audit ${auditDate(id)}, not settled` : s === 'unverified' ? `; ${id} is unverified by the code audit` : ''; };
+
 /** One asset's three horizons from its swing-book record. */
 export function horizonsOf(a, day = null) {
   const inputs = a.inputs ?? [], fired = inputs.filter(i => i.evidence === 'V' && i.firing && RULE_EVIDENCE[i.key]);
@@ -63,7 +67,7 @@ export function horizonsOf(a, day = null) {
     const v = fired.find(i => RULE_EVIDENCE[i.key].horizon === h);
     if (v && a.call !== 'FLAT') {
       const ev = RULE_EVIDENCE[v.key];
-      out[h] = { view: a.call, prob: ev.hit, evidence: 'V', confidence: a.confidence, basis: `${v.label} fired (z ${r2(v.z)}); ${ev.study}: hit ${pct(ev.hit)} out of sample (${ev.sample}); tested hold ${ev.hold} sessions`, hold: ev.hold };
+      out[h] = { view: a.call, prob: ev.hit, evidence: 'V', confidence: a.confidence, basis: `${v.label} fired (z ${r2(v.z)}); ${ev.study}: hit ${pct(ev.hit)} out of sample (${ev.sample}); tested hold ${ev.hold} sessions${auditNote(ev.study)}`, hold: ev.hold };
       continue;
     }
     if (h === 'h20' && a.cls === 'FX') {

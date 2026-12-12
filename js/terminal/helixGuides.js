@@ -494,7 +494,7 @@ export const HELIX_GUIDES = [
       'The cyan bar beside each tower is the only measured height: today\'s open-to-close move against its usual move, a notch per usual move, clipped at 3 times with a gold cap. There is no shared scale with the towers.'
     ],
     unusual: 'A high-conviction call next to a large cyan bar, or a market that moved a lot with no call on it.',
-    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote null). The bias engine\'s lean is deliberately not drawn here.',
+    notTell: 'These are the desk\'s own written calls, not a forecast of ours, and the cyan bar is not a score. A higher conviction score has not been shown to mean a better trade (conviction-vote: banked null, unverified by the code audit). The bias engine\'s lean is deliberately not drawn here.',
     evidence: ['conviction-vote'],
     lesson: 'process-vs-outcome-decision-journals.html',
   },

@@ -69,7 +69,7 @@ export function coverageLine(id, cov) {
 // ── what the Evidence Book says about each kind of reading (js/deskEvidence.js ids in brackets) ──
 export const EVIDENCE = {
   pc: { word: 'UNTESTED', line: 'The put/call ratio has not been tested here: positioning, not a forecast.' },
-  max_pain: { word: 'NULL', line: 'Max pain does not pin price (oi-max-pain, swing-walk-max-pain).' },
+  max_pain: { word: 'NOT SHOWN', line: 'Max pain is not shown to pin price (swing-walk-max-pain; oi-max-pain was banked null, reopened by a code audit, not settled).' },
   call_wall: { word: 'NULL', line: 'Walls behaved like ordinary levels in a placebo test (wall-placebo).' },
   put_wall: { word: 'NULL', line: 'Walls behaved like ordinary levels in a placebo test (wall-placebo).' },
   gamma_flip: { word: 'NULL', line: 'Trading the flip lost money in FX and indices (gamma-regime-trades, gamma-regime-trades-fx).' },

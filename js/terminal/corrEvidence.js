@@ -24,7 +24,7 @@ export const VIEW_EVIDENCE = {
   factors: {
     ids: [['spread-sleeve-factor-audit', 'The shared USD / risk factors behind the USD pairs, from a book audit since deflated.'],
       ['fx-factor-book-v2', 'A correlation-factor overlay on trend: no large improvement, realistic ones untestable here.'],
-      ['fx-dollar-funding-exposure-hit', 'Which currencies get hit in risk-off weeks: the dollar-funding ranking tested null.']],
+      ['fx-dollar-funding-exposure-hit', 'Which currencies get hit in risk-off weeks: the dollar-funding ranking banked null, unverified by the code audit.']],
   },
   hedges: {
     untested: ['Per-market hedges: the variance a ratio removes out of sample is measured (hedge-method-comparison, 12 sets), but no entry tests that hedging one market with these rows cuts its losses, tail or drawdowns. Past co-movement only.'],

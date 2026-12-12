@@ -7,6 +7,7 @@
  * price. It DESCRIBES where a level was and what price did against it. The Evidence Book found walls are no better than a mirrored placebo (wall-placebo NULL) and max pain no target, so nothing
  * here says price is drawn to a level or where it will go. No model call.
  */
+import { auditStatus } from './evidenceAudit.js';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const median = a => { const s = a.filter(fin).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
@@ -107,10 +108,12 @@ export function words(m, label, dp = 1) {
   return out.join(' ');
 }
 
+// A verdict the code audit reopened or could not verify (js/evidenceAudit.js) is not settled: the chip says so.
+const auditTag = id => { const s = auditStatus(id); return s === 'reopened' ? ' (reopened, not settled)' : s === 'unverified' ? ' (unverified)' : ''; };
 /** The evidence chips from the Evidence Book. */
 export function evidenceWords(book) {
   const want = [['wall-placebo', 'walls against a mirrored placebo'], ['oi-max-pain', 'max pain'], ['gex-range-es', 'gamma and the size of the day (S&P)']];
-  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? { id, verdict: String(e.verdict).toUpperCase(), what } : null; }).filter(Boolean);
+  return want.map(([id, what]) => { const e = (book ?? []).find(x => x.id === id); return e ? { id, verdict: String(e.verdict).toUpperCase() + auditTag(id), what } : null; }).filter(Boolean);
 }
 
 /** CSV of the drill rows. */

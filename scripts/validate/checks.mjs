@@ -319,7 +319,11 @@ export function checkBondBars(rr, nowMs, { maxDays = 3 } = {}) {
 // (bounded by the next id on the line). Hits are warnings. A hit that is fine goes in scripts/validate/claims_allowlist.json.
 export const CLAIM_RULES = [
   { rule: 'reopened-as-settled', why: 'js/evidenceAudit.js marks the entry REOPENED: it may not be cited as settled (validated / tested null)',
-    applies: (e, audit) => audit?.status === 'reopened', phrase: /\b(validated|VALIDATED|proven|tested null|tested NULL)\b/, hedge: /reopen|under review|re-run|rerun|unverified|not settled|unconfirmed|pending/i },
+    applies: (e, audit) => audit?.status === 'reopened', phrase: /\b(validated|VALIDATED|Validated|proven|tested null|tested NULL|NULL)\b/, hedge: /reopen|under review|re-run|rerun|unverified|not settled|unconfirmed|pending/i },
+  // 2026-12-12: the same for an entry the audit could not verify (it may not be cited as validated), and the bare verdict word
+  // in capitals ("(funding-stress, NULL)", "execution-gate, Validated"), which the phrase lists above missed.
+  { rule: 'unverified-as-validated', why: 'js/evidenceAudit.js marks the entry UNVERIFIED: it may not be cited as validated',
+    applies: (e, audit) => audit?.status === 'unverified' && e.verdict === 'validated', phrase: /\b(validated|VALIDATED|Validated|proven)\b/, hedge: /unverified|not verified|could not (?:verify|reproduce|trace)|not traced|unconfirmed|reopen|not settled|under review/i },
   { rule: 'null-as-positive', why: 'the entry is NULL: it may not be described as leading, predicting or validated',
     applies: (e, audit) => e.verdict === 'null' && audit?.status !== 'reopened', phrase: /\b(leads|predicts|validated|VALIDATED|proven)\b/, hedge: /\b(not|no|null|NULL|never|didn't|doesn't|does not|did not|failed|fails|untested|nothing)\b/ },
 ];
@@ -336,18 +340,24 @@ export function scanClaims({ files, evidence, audit, allow = {}, window = 140 })
   for (const { path, text } of files) {
     if (skipFiles.has(path)) continue;
     const lines = String(text).split('\n');
+    // A lesson verdict box (data-evidence="id") gets theory-lab/assets/verdicts.js's live "Under review" / "Not yet checked" note when
+    // the audit reopened or could not verify the entry, so text inside the box naming that id is not a claim hit. The box is the nearest
+    // data-evidence attribute on this line or the 8 lines above it.
+    const boxed = (i, id) => { if (!/\.html$/.test(path)) return false; for (let k = i; k >= Math.max(0, i - 8); k--) { const m = lines[k].match(/data-evidence="([^"]+)"/); if (m) return m[1].split(',').map(s => s.trim()).includes(id); } return false; };
     lines.forEach((line, i) => {
       if (!line.includes('-')) return;
       // every hyphenated token bounds a window (another id, or a word like month-end): a phrase belongs to the nearest id only
       const toks = [...line.matchAll(ID_TOKEN)].filter(m => !/[\w-]/.test(line[m.index - 1] ?? '') && !/[\w-]/.test(line[m.index + m[0].length] ?? ''));
       toks.forEach((m, k) => {
-        if (!byId.has(m[0])) return;
+        if (!byId.has(m[0]) || boxed(i, m[0])) return;
         const e = byId.get(m[0]), au = audit?.[m[0]];
         const lo = Math.max(k > 0 ? toks[k - 1].index + toks[k - 1][0].length : 0, m.index - window), hi = Math.min(k + 1 < toks.length ? toks[k + 1].index : line.length, m.index + m[0].length + window);
         // and the clause: from the last , ; . ! ? before the id to the first one after it
         const before = line.slice(lo, m.index).replace(/<[^>]+>/g, ' '), after = line.slice(m.index + m[0].length, hi).replace(/<[^>]+>/g, ' ');
         const cutB = Math.max(...[',', ';', '. ', '!', '?'].map(c => before.lastIndexOf(c))), cutA = Math.min(...[',', ';', '. ', '!', '?'].map(c => { const j = after.indexOf(c); return j < 0 ? after.length : j; }));
-        const w = before.slice(cutB + 1) + ' ' + after.slice(0, cutA), wide = before + ' ' + after;   // the phrase must be in the clause; a hedge anywhere near clears it
+        // "(id, NULL)" / "id, Validated": a verdict word right after the id and its comma belongs to the id, though the comma ends the clause
+        const tag = after.match(/^\s*,\s*([A-Za-z]+)\b/)?.[1] ?? '';
+        const w = before.slice(cutB + 1) + ' ' + after.slice(0, cutA) + ' ' + tag, wide = before + ' ' + after;   // the phrase must be in the clause; a hedge anywhere near clears it
         for (const rule of CLAIM_RULES) {
           if (!rule.applies(e, au)) continue;
           const p = w.match(rule.phrase); if (!p || rule.hedge.test(wide)) continue;

@@ -67,7 +67,7 @@ export function selectEvidence(ledger, domains, { max = 30, keywords = null, bud
 
 // ── relevance (validation 2026-12-12) ─────────────────────────────────────────────────────────────────────────────
 // The fixed cap handed every macro analyst the same first 30 of 139 macro entries (validated, then nulls, newest first), so the
-// curve analyst never saw curve-inversion (null) or bull-steepener-fx ('do not read curve shape as a week-ahead FX cue'), and no
+// curve analyst never saw curve-inversion (null, since reopened by the code audit) or bull-steepener-fx ('do not read curve shape as a week-ahead FX cue'), and no
 // context or underpowered macro entry reached any macro analyst. All 139 are ~80 KB, too much for one analyst prompt. So the
 // entries are ranked by how much their id and claim share with the role (its own text and the ids of the feeds it reads),
 // rarer shared words counting more (idf), then by verdict and date; validated entries fill up to half of a character budget

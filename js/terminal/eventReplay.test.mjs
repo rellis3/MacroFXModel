@@ -54,7 +54,7 @@ test('captions describe size and timing and never say which way the next release
 });
 
 test('the evidence chips come from the Evidence Book and the picture is tokens only, with the right pieces', () => {
-  const ev = C.evidenceWords([{ id: 'surprise-size-pooled-fx', verdict: 'validated' }, { id: 'surprise-size', verdict: 'underpowered' }, { id: 'news-asymmetry', verdict: 'null' }]); assert.deepEqual(ev.map(e => e.verdict), ['VALIDATED', 'UNDERPOWERED', 'NULL']);
+  const ev = C.evidenceWords([{ id: 'surprise-size-pooled-fx', verdict: 'validated' }, { id: 'surprise-size', verdict: 'underpowered' }, { id: 'news-asymmetry', verdict: 'null' }]); assert.deepEqual(ev.map(e => e.verdict), ['VALIDATED', 'UNDERPOWERED', 'NULL (reopened, not settled)']);
   assert.match(ev[0].what, /first 30 minutes/); assert.match(ev[1].what, /whole session/);
   const unit = 0.5, fr = C.makeFrames(paths[rows[7].id].nq, [6, 5, 4].map(i => paths[rows[i].id].nq), unit);
   const extra = { mkt: 'nq', mktLabel: 'Nasdaq', unit, family: 'CPI', focusLabel: 'US CPI 10 Aug 2026', ghostIds: ['a', 'b', 'c'], facts: C.facts(rows[7]), evidence: ev, thin: true };

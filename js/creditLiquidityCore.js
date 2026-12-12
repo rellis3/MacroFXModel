@@ -9,8 +9,8 @@
  * global central-bank liquidity (Fed + ECB + BoJ + PBoC proxy), and the three z-scores the liquidity gate reads (net liquidity, curve, credit).
  * It does NOT carry the gate's long / short / blocked verdicts, the CSI's gated exposure tiers or any backtest: those are trade filters.
  *
- * Description, not a signal. The Evidence Book on the same ground: macro-confluence-baa-credit NULL, net-liquidity-tailwind-spx UNDERPOWERED,
- * funding-stress NULL; the TGA/RRP "liquidity pulse" next-day correlation is ~0 (stats below, shown as measured).
+ * Description, not a signal. The Evidence Book on the same ground: macro-confluence-baa-credit NULL (reopened by code audit), net-liquidity-tailwind-spx UNDERPOWERED,
+ * funding-stress NULL (reopened by code audit, not settled); the TGA/RRP "liquidity pulse" next-day correlation is ~0 (stats below, shown as measured).
  */
 import { pctile, changeBp } from './terminal/ratesBoardCore.js';
 

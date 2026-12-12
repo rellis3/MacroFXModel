@@ -10,7 +10,7 @@
 //   Q4 MOVE      how far price may go AGAINST on the way: the chance of an adverse move of m before X is touched, from the same race (geometry, CONTEXT); with the
 //                drawdown layer (drawdown-forecast-error-fx / -idx VALIDATED: after a 20-day S&P fall of 2% or more, ranges run ~6-7% FX / ~3% index wider than the
 //                lines) shown SIDE BY SIDE, never replacing the base number.
-//   Q3 REACTION  what happens after a touch: next-rung odds (line-touch-reach VALIDATED; exhaustion-v2-lockbox VALIDATED for NQ, GOLD, EURUSD by London hour) and the
+//   Q3 REACTION  what happens after a touch: next-rung odds (line-touch-reach banked VALIDATED, UNVERIFIED by the 2026-10-31 code audit: a calibration check, not traced; exhaustion-v2-lockbox VALIDATED for NQ, GOLD, EURUSD by London hour) and the
 //                fade / continue edge, which is NULL: placebo after costs (level-context-engine, level-near-miss-entry, live-range-line-race).
 //   Q5 TRADE     none. No level trade has positive expectancy after costs; the engine says so and never implies a direction.
 //
@@ -40,7 +40,7 @@ export const COMPONENTS = {
   geometry:   { ev: 'level-p2-reach', verdict: 'validated', shown: 'context', note: 'Plain random-walk geometry, not a fitted model: within the day it overstates reach by 5-9 points at the decile level (Phase 2; M1 fixes that), and the near-miss study found it under-predicts at very short range. The chip is the Phase 2 model it is scaled to (to 22:00) or compared with (to Friday): read these as approximate.' },
   race:       { ev: 'level-p2-race', verdict: 'null', note: 'Which level first: a fitted model does not beat the random walk b/(a+b) (+0.05% [-0.03, +0.12]); b/(a+b) is already calibrated within about 2 points. Within a time limit the same walk is used, scaled so the reach of each level matches M1. Real lines race like placebo lines (live-range-line-race).' },
   drawdown:   { ev: 'drawdown-forecast-error-fx', ev2: 'drawdown-forecast-error-idx', verdict: 'validated', note: 'After a 20-day S&P fall of 2% or more, FX ranges run about 6.7% and index ranges about 2.8% wider than the shipped daily lines (validated on daily London sessions only, so the card never applies it to the week; the forward shadow record is research only).' },
-  nextRung:   { ev: 'line-touch-reach', verdict: 'validated', note: 'After a line is touched, the odds of the next line before the close hold: p50 to p75 about 50%, p75 to p90 about 40%.' },
+  nextRung:   { ev: 'line-touch-reach', verdict: 'validated', note: 'After a line is touched, the odds of the next line before the close held as measured: p50 to p75 about 50%, p75 to p90 about 40%. Banked validated, but unverified: the 2026-10-31 code audit did not trace it (a calibration check).' },
   exhaustion: { ev: 'exhaustion-v2-lockbox', verdict: 'validated', note: 'Out of sample (2026-08-24 to 2026-11-18, ~1,560 touches a track): next-rung odds fall through the London day, 25-27% observed after 16:00.' },
   adverse:    { ev: 'vol-layer-stops-confirm-skill', verdict: 'validated', shown: 'context', note: 'The vol-clock + spread model of adverse-move odds beats sigma-only on unseen data; it is not wired into the terminal yet, so the adverse-move odds here are the plain geometry (the chip says context: that validation is not borrowed).' },
   reaction:   { ev: 'level-context-engine', verdict: 'null', note: 'Fading or following a touch: net -0.18R / -0.15R, line minus placebo about 0 (645k futures + 1.1M CFD touches, 2020-2026). Placebo after costs.' },
