@@ -2,7 +2,8 @@
  * ladder-v2 SHADOW ladder + exhaustion zones — the site port of scripts/ladder-v2/export_shadow.py and
  * export_exhaustion.py. Pure functions; the route (js/ladderV2ShadowRoutes.js) fetches the OANDA bars.
  *
- * Per instrument (banked 2026-11-19: ladder-v2-nq / -gold / -eurusd, exhaustion-v2-*, reversal-zones):
+ * Per instrument (banked 2026-11-19: ladder-v2-nq / -gold / -eurusd, exhaustion-v2-*, reversal-zones). The ladder-v2 sigma race (all 58
+ * ladder-v2 cells) is reopened by audit 2026-12-12: regime groups cut on the live arm's own sigma; not settled. Estimators and numbers unchanged:
  *   NQ      sigma = har_rv_log on NY-close daily bars (OANDA, from 2016-01-04); futures reuse the CFD widths
  *   GOLD    sigma = HAR-CJ on OANDA 5-minute RV; CFD widths, and CME GC widths fitted on the same spot sigma
  *   EURUSD  sigma = HAR-CJ on OANDA 5-minute RV; 6E reuses the CFD widths
