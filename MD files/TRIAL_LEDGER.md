@@ -4,7 +4,7 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-11.
+Generated 2026-12-12.
 
 ## The count
 
@@ -14,8 +14,8 @@ Generated 2026-12-11.
 | validated | 201 |
 | null | 289 |
 | underpowered | 252 |
-| context (base rates, descriptions: not counted as tests) | 98 |
-| pre-registrations with no banked verdict (below) | 95 |
+| context (base rates, descriptions: not counted as tests) | 99 |
+| pre-registrations with no banked verdict (below) | 96 |
 
 **What the count says (Lesson 02 §05).** If none of the 742 claims were real, tests at the usual 5% size would still pass
 about **37.1** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
@@ -867,6 +867,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | oi-wall-touch-eur-flip | positioning | underpowered | forge/OI_WALL_TOUCH_EUR_PREREG.md |
 | 2026-12-11 | swing-book-net-bench | macro | underpowered | forge/SWING_BOOK_NET_BENCH_PREREG.md |
 | 2026-12-11 | swing-noise-stop | execution | underpowered | forge/SWING_NOISE_STOP_PREREG.md |
+| 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -914,6 +915,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/FLOW_COLUMNS_PREREG.md`: Flow and positioning columns at the vol lines — pre-registration
 - `forge/FUTURES_COST_RESCORE_PREREG.md`: Futures-cost re-score of the line-touch fade (registered 2026-10-11, before the re-score is computed)
 - `forge/FUTURES_VOL_PREREG.md`: Futures volatility forecast — does intraday futures data beat the incumbent HAR? (shadow study)
+- `forge/G10_CARRY_BOOK_PREREG.md`: g10-carry-book: ranked, vol-scaled G10 carry book with a trend filter (pre-registration, DRAFT for owner revie
 - `forge/HARNESS_REGISTRY_PREREG.md`: Unified study harness, and deflating the registry it will re-score
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/IEP_TIME_PREREG.md`: IEP-TIME: time of day, trading session and day of week in band attainment, first touch and consolidation

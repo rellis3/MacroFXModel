@@ -118,6 +118,14 @@ export function mountHelixRoutes(app, deps) {
     return out;
   }
   const r2day = async k => { try { return r2Ok() ? await r2GetJSON(k) : null; } catch (e) { return null; } };
+  // the week's calendar: the core dataset (it keeps the week when the live ForexFactory pull is refused, as on 2026-12-12), then the live route's rows after it (next week)
+  const weekEvents = async cookie => {
+    const c = await self(cookie, '/api/core/event-calendar'), core = Array.isArray(c?.data?.events) ? c.data.events : [];
+    const live = evList(await self(cookie, '/api/events'));
+    if (!core.length) return live;
+    const last = Math.max(0, ...core.map(e => Number(e.ms) || 0));
+    return [...core, ...live.filter(e => Number(e?.ms) > last)];
+  };
   function weekBlock(end, cookie) {
     return cached(`w|${end}`, 30 * 60e3, async () => {
       const t = now(), wk = lastWeek(end), mon = wk[0], fri = wk[4], addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
@@ -125,7 +133,7 @@ export function mountHelixRoutes(app, deps) {
         barsFor(TERRAIN_MARKETS, 'D', addD(mon, -200), addD(fri, 1)),
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(mon, -1), addD(fri, 1)),
         Promise.all(wk.map(async d => [d, await r2day(`helix/days/${d}.json`)])), Promise.all(wk.map(async d => [d, await r2day(`helix/scores/${d}.json`)])),
-        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
+        weekEvents(cookie), self(cookie, '/api/weekmap'), cbCore(cookie), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
         self(cookie, '/api/release-reactions'), g10Week(), self(cookie, '/api/calendar-feed'),
       ]);
       // the actuals the calendar no longer carries: each past high-impact print looked up once in the surprise store (/api/release-history; at most 12 lookups, inside this 30-minute cache)
@@ -193,5 +201,5 @@ export function mountHelixRoutes(app, deps) {
     try { const j = r2Ok() ? await r2GetJSON(`helix/days/${date}.json`) : null; res.json(j ? { ok: true, ...j } : { ok: false, error: 'no record for that day' }); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
-  return { g10, funding, rollHealth, stress, terrain };
+  return { g10, funding, rollHealth, stress, terrain, weekBlock };      // weekBlock: the written weekly reads the same block as the video (owner 2026-12-12)
 }

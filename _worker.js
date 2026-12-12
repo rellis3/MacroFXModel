@@ -72,6 +72,7 @@ function isAllowedKVKey(key) {
     'oi_ripple_log', 'oi_vol_bot_config', 'oi_vol_bot_credentials', 'oi_vol_bot_status', 'oi_vol_bot_zones', 'oi_vol_bot_trade_log', 'oi_vol_bot_state',
     'oi_conf_bot_config', 'oi_conf_bot_credentials', 'oi_conf_bot_status', 'oi_conf_bot_zones', 'oi_conf_bot_trade_log', 'oi_conf_bot_state',
     'zq_path_v1',
+    'laptop_jobs_v1',   // the laptop's job report every 15 min (scripts/laptop_jobs/report_jobs.py; core dataset laptop-jobs, 2026-12-12)
     'cb_rate_futures_v1',
     'residual_fx8_forward_v1',
     'xccy_basis_v1',

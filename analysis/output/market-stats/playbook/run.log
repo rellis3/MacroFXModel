@@ -1,0 +1,31 @@
+calendar: 406 US event dates, covered to 2026-12-09; per year {"CPI": {"2014": 12, "2015": 12, "2016": 12, "2017": 12, "2018": 12, "2019": 12, "2020": 12, "2021": 12, "2022": 12, "2023": 12, "2024": 13, "2025": 10, "2026": 11}, "NFP": {"2014": 12, "2015": 12, "2016": 12, "2017": 12, "2018": 12, "2019": 12, "2020": 12, "2021": 12, "2022": 12, "2023": 12, "2024": 12, "2025": 12, "2026": 12}, "FOMC": {"2014": 8, "2015": 8, "2016": 8, "2017": 8, "2018": 8, "2019": 8, "2020": 9, "2021": 8, "2022": 8, "2023": 8, "2024": 8, "2025": 8, "2026": 8}}
+AUDCAD: 4,035,477 M1 bars
+  L: 2832 sessions, cost 0.0240% (measured OANDA spread 2.35 pips (entry hours mean)), 80 rates, 40 trades, 1084 clock cells
+AUDCAD: done in 1846s
+AUDUSD: 3,792,941 M1 bars
+  L: 2829 sessions, cost 0.0182% (measured OANDA spread 1.28 pips (entry hours mean)), 84 rates, 40 trades, 1079 clock cells
+AUDUSD: done in 1831s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "c:\python314\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\scripts\market-stats\playbook.py", line 454, in run_one
+    cost, cost_src, px = cost_pct_of(inst, days)
+                         ~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\scripts\market-stats\playbook.py", line 436, in cost_pct_of
+    pips = sp[sym]["entryHoursMean"]
+           ~~^^^^^
+KeyError: 'CAD_CHF'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\relli\OneDrive\Documents\Programming\Trading\v2 trading model\MacroFXModel\scripts\market-stats\playbook.py", line 502, in <module>
+    for m_ in pool.imap_unordered(run_one, jobs):
+              ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "c:\python314\Lib\multiprocessing\pool.py", line 873, in next
+    raise value
+KeyError: 'CAD_CHF'

@@ -256,6 +256,15 @@ export const DATASETS = {
     readers: ['level-scenario shadow (getConfluence)', '/api/range-line-bot/confluence (level-scenarios.html)', '/api/range-line-bot/zones'],
     findings: ['2026-12-04: the three readers on the core; the producer bootstrap keeps an existence check only.', '2026-12-04: production 19/19 equal to the old route; 20/20 pass; the three readers byte-identical after the switch (the shadow differs only in lastTick after the restart).'],
   },
+  'laptop-jobs': {
+    layer: 0, status: 'adopted', name: 'Laptop jobs (did each scheduled feed run, work, and on time)', since: '2026-12-12',
+    module: 'js/core/laptopJobs.js', routes: { core: '/api/core/laptop-jobs' },
+    shape: 'data: { host, reportedAt, silentMin, ibGateway { port4002, process }, counts { jobs, fail, warn, pass }, jobs[{ name, what, tier (data|ops), ibkr, status, why, last, next, result, gapH, verdict { ok, text }, feeds[{ key, lastWrite }] }] }',
+    builtOn: 'KV laptop_jobs_v1, posted every 15 minutes by the laptop (scripts/laptop_jobs/report_jobs.py: Windows Task Scheduler last run, exit code, next run and triggers; the verdict lines in the jobs\' own logs; IB Gateway port 4002) + kv.writeTimes for the stores each job feeds',
+    oldWays: ['none: before this the server saw only the stores the laptop writes, by write time (data health), one session behind still "fresh"'],
+    readers: ['/api/core/quality (desk alert on fail)'],
+    findings: ['2026-12-12 BUILT (owner: "how does this migration know the laptop feeds are working, still active, have done their job?"). First report: IB Gateway listens on 4002 but refuses or times out the API; every IBKR job failed 8-12 Dec (central-bank futures, basis, skew, index option chains, rate legs) while data health showed those stores fresh; the OI download wrote its store with its own verdict NOT OK (compare fell short).'],
+  },
   'event-calendar': {
     layer: 1, status: 'adopted', name: 'Economic calendar (this week)', since: '2026-12-04',
     module: 'js/core/eventCalendar.js', routes: { core: '/api/core/event-calendar', compare: '/api/core/compare/event-calendar' },

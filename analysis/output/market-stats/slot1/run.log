@@ -1,0 +1,144 @@
+AUDUSD: 3,792,941 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:17:00+00:00
+  frame L: 2829 sessions, lines matched 2768/2829 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.039
+AUDUSD: done in 60s
+AUDNZD: 4,032,783 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:16:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.112
+AUDNZD: done in 60s
+AUDCAD: 4,035,477 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:13:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.070
+AUDCAD: done in 62s
+AUDCHF: 3,939,159 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:14:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.057
+AUDCHF: done in 63s
+CADCHF: 3,903,731 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:18:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.053
+CADCHF: done in 63s
+AUDJPY: 4,033,194 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:15:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 2.26e-08, p99 5.29e-08
+  frame L: null/real day range ratio median 1.042
+AUDJPY: done in 64s
+CHFJPY: 4,039,100 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:21:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 1.80e-08, p99 4.94e-08
+  frame L: null/real day range ratio median 1.061
+CHFJPY: done in 71s
+CADJPY: 4,049,598 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:20:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 1.95e-08, p99 4.93e-08
+  frame L: null/real day range ratio median 1.031
+CADJPY: done in 71s
+EURAUD: 3,982,275 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:25:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.045
+EURAUD: done in 71s
+EURCHF: 3,848,152 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:28:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.084
+EURCHF: done in 70s
+EURGBP: 3,917,584 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:29:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.060
+EURGBP: done in 71s
+EURCAD: 4,051,772 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:26:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.026
+EURCAD: done in 72s
+EURJPY: 3,983,230 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:31:00+00:00
+  frame L: 2831 sessions, lines matched 2770/2831 (98%), open vs forecast_history median |diff| 2.26e-08, p99 5.42e-08
+  frame L: null/real day range ratio median 1.030
+EURJPY: done in 77s
+EURNZD: 4,042,804 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:32:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.048
+EURNZD: done in 78s
+GBPAUD: 4,046,201 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:36:00+00:00
+  frame L: 2832 sessions, lines matched 2770/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.065
+GBPAUD: done in 77s
+GBPCAD: 4,040,025 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:37:00+00:00
+  frame L: 2832 sessions, lines matched 2770/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.042
+GBPCAD: done in 78s
+EURUSD: 3,947,882 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:34:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.020
+EURUSD: done in 81s
+GBPCHF: 4,031,945 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:39:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.060
+GBPCHF: done in 79s
+GBPJPY: 4,040,526 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:41:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 2.29e-08, p99 5.29e-08
+  frame L: null/real day range ratio median 1.053
+GBPJPY: done in 63s
+GBPNZD: 4,030,765 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:45:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.088
+GBPNZD: done in 62s
+GBPUSD: 3,922,962 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:48:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.032
+GBPUSD: done in 62s
+NZDCAD: 4,029,225 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:53:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.055
+NZDCAD: done in 63s
+NZDJPY: 4,046,635 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:55:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 2.41e-08, p99 5.62e-08
+  frame L: null/real day range ratio median 1.045
+NZDJPY: done in 63s
+NZDUSD: 3,908,705 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:58:00+00:00
+  frame L: 2831 sessions, lines matched 2770/2831 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.030
+NZDUSD: done in 63s
+USDCAD: 3,957,919 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:08:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.043
+USDCAD: done in 56s
+USDCHF: 3,696,802 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:10:00+00:00
+  frame L: 2829 sessions, lines matched 2768/2829 (98%), open vs forecast_history median |diff| 0.00e+00, p99 0.00e+00
+  frame L: null/real day range ratio median 1.040
+USDCHF: done in 56s
+USDJPY: 3,981,128 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:12:00+00:00
+  frame L: 2832 sessions, lines matched 2771/2832 (98%), open vs forecast_history median |diff| 1.91e-08, p99 5.27e-08
+  frame L: null/real day range ratio median 1.031
+USDJPY: done in 57s
+GOLD: 3,824,860 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:51:00+00:00
+  frame L: 2819 sessions, lines matched 2758/2819 (98%), open vs forecast_history median |diff| 1.93e-08, p99 5.09e-08
+  frame L: null/real day range ratio median 1.008
+GOLD: done in 55s
+SPX500: 3,391,033 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:01:00+00:00
+  frame L: 2727 sessions, lines matched 2666/2727 (98%), open vs forecast_history median |diff| 2.05e-08, p99 4.70e-08
+  frame L: null/real day range ratio median 1.018
+  frame U: 2609 sessions
+  frame U: null/real day range ratio median 1.020
+SPX500: done in 64s
+NQ: 3,796,351 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 19:52:00+00:00
+  frame L: 2819 sessions, lines matched 2758/2819 (98%), open vs forecast_history median |diff| 1.83e-08, p99 4.53e-08
+  frame L: null/real day range ratio median 0.984
+  frame U: 2723 sessions
+  frame U: null/real day range ratio median 0.978
+NQ: done in 67s
+DE30: 3,033,516 M1 bars 2016-01-04 07:00:00+00:00 -> 2026-12-03 19:23:00+00:00
+  frame L: 2776 sessions, lines matched 2715/2776 (98%), open vs forecast_history median |diff| 1.47e-08, p99 4.18e-08
+  frame L: null/real day range ratio median 0.989
+DE30: done in 42s
+UK100: 3,093,333 M1 bars 2016-01-04 01:00:00+00:00 -> 2026-12-03 20:04:00+00:00
+  frame L: 2743 sessions, lines matched 2682/2743 (98%), open vs forecast_history median |diff| 1.84e-08, p99 4.70e-08
+  frame L: null/real day range ratio median 0.993
+UK100: done in 42s
+US30: 3,760,404 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:07:00+00:00
+  frame L: 2819 sessions, lines matched 2758/2819 (98%), open vs forecast_history median |diff| 1.50e-08, p99 4.70e-08
+  frame L: null/real day range ratio median 0.990
+  frame U: 2722 sessions
+  frame U: null/real day range ratio median 0.977
+US30: done in 54s
+US2000: 3,628,919 M1 bars 2016-01-04 00:00:00+00:00 -> 2026-12-03 20:05:00+00:00
+  frame L: 2815 sessions, lines matched 2754/2815 (98%), open vs forecast_history median |diff| 2.07e-08, p99 5.26e-08
+  frame L: null/real day range ratio median 0.966
+  frame U: 2723 sessions
+  frame U: null/real day range ratio median 0.960
+US2000: done in 53s

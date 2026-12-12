@@ -19,6 +19,6 @@ test('unknown keys pass through; spoken names never carry a raw code and ignore 
   setNameStyle('names'); assert.equal(marketName('FOO'), 'FOO'); assert.equal(marketName('USD*'), 'USD*');
   setNameStyle('codes');
   for (const k of MARKET_KEYS) assert.ok(!/\b[A-Z]{6}\b/.test(spokenName(k)) && !/\b(EUR|USD|GBP|JPY|AUD|NZD|CAD|CHF|NOK|SEK)\b/.test(spokenName(k)), spokenName(k));
-  assert.equal(spokenName('EURUSD'), 'Euro Dollar'); assert.equal(spokenName('NQ'), 'Nasdaq');
+  assert.equal(spokenName('EURUSD'), 'the euro against the dollar'); assert.equal(spokenName('NQ'), 'Nasdaq');
   setNameStyle('names');
 });

@@ -9475,9 +9475,21 @@ const _askCoreStores = () => ({
 });
 // One question through the agent, shared by the Desk Terminal / Helix route (owner cookie) and the phone route (bearer token). `who` picks a
 // specialist (js/deskAskAgent.js SPECIALISTS), else it is read from the question ("ask rates ..."). Returns { status, body }.
-async function _deskAskRun(q0, who0) {
+// MEMORY and SINCE-LAST (2026-12-12, from Quant Guild's Jarvis build: "so it doesn't behave like a goldfish"): the last turns are kept in KV
+// desk_ask_memory_v1 (follow-ups like "and gold?" work, across restarts; { fresh: true } or POST /api/desk-ask/forget starts clean), and the state the
+// owner last caught up on in desk_ask_seen_v1 (the since_last tool diffs against it; it moves on only when a since-last answer is given).
+const _ASK_MEM_KV = 'desk_ask_memory_v1', _ASK_SEEN_KV = 'desk_ask_seen_v1';
+const _ASK_SNAP_MARKETS = ['EUR_USD', 'GBP_USD', 'USD_JPY', 'AUD_USD', 'USD_CAD', 'XAU_USD', 'SPX500_USD', 'NAS100_USD', 'WTICO_USD'];
+const _askKvJson = async k => { try { const r = await kv.get(k); return r ? JSON.parse(r) : null; } catch { return null; } };
+async function _askSnapshot(A, book) {
+  const px = await Promise.all(_ASK_SNAP_MARKETS.map(async m => { try { const b = await fetchIntradayOnce(m, 'M15', { count: 2, incomplete: true }); return [m, Number(b?.at(-1)?.close)]; } catch { return [m, NaN]; } }));
+  const risk = await _coreRiskStore().then(e => A.coreView(e, '')).catch(() => '(unavailable)');
+  return A.makeSnapshot({ at: Date.now(), book, prices: Object.fromEntries(px), risk: typeof risk === 'string' ? risk : A.asText(risk, 1500) });
+}
+async function _deskAskRun(q0, who0, opts = {}) {
   const A = await import('./js/deskAskAgent.js');
   const { who, q } = A.pickSpecialist(String(q0 ?? '').trim().slice(0, 800), who0);
+  const mode = opts.mode === 'voice' ? 'voice' : 'screen';
   if (q.length < 3) return { status: 400, body: { ok: false, error: 'ask a question' } };
   if (!_aiAnyKey()) return { status: 503, body: { ok: false, error: 'no model key on the server' } };
   const today = _dpLondonDate(Date.now());
@@ -9497,7 +9509,16 @@ async function _deskAskRun(q0, who0) {
     const riskCtx = await _bkrAskContext(q).catch(() => '(unavailable)');
     const base = `## Today's book (${today})\n${book ? JSON.stringify(book) : '(no book today)'}\n\n## Analysts' headlines (desk_report gives one analyst's full report)\n${JSON.stringify(headlines)}\n\n## The book's factor risk and scenarios\n${riskCtx}\n\n## Last evening reviews\n${A.asText(refl.filter(Boolean), 6000)}`;
     const stores = Object.fromEntries(Object.entries(_askCoreStores()).filter(([k]) => !sp.datasets || sp.datasets.includes(k)));
-    let registerMd = null;
+    let registerMd = null, libDocs = null, seenNext = null;
+    const { NO_SWEEP } = await import('./js/core/engines.js');
+    const engines = Object.fromEntries(Object.entries(_CORE_ENGINES).filter(([k, e]) => !NO_SWEEP.has(k) && !e.path.includes(':')).map(([k, e]) => [k, e.name]));
+    const sinceLast = async () => {
+      const prev = await _askKvJson(_ASK_SEEN_KV), cur = await _askSnapshot(A, book);
+      const wire = await _nwLoad().then(x => x.wire).catch(() => []);
+      const hours = prev ? Math.min(72, Math.max(1, (Date.now() - prev.at) / 3600e3)) : 12;
+      seenNext = cur;
+      return A.diffSnapshots(prev, cur, A.pickHeadlines(wire, { hours, nowMs: Date.now(), limit: 15 }));
+    };
     const tools = {
       core: async ({ dataset, path: p } = {}) => { const f = stores[String(dataset)]; if (!f) throw new Error(`"${dataset}" is not a dataset ${sp.name} reads; yours: ${Object.keys(stores).join(', ')}`); return A.coreView(await f(), p); },
       prices: async ({ instrument, granularity = 'D', count = 30 } = {}) => {
@@ -9510,6 +9531,22 @@ async function _deskAskRun(q0, who0) {
       desk_report: async ({ analyst } = {}) => { const a = okAnalysts.find(([id]) => id === String(analyst))?.[1]; if (!a) throw new Error(`no report from "${analyst}" for ${sp.name} today; yours: ${okAnalysts.map(([id]) => id).join(', ') || 'none'}`); return { headline: a.report.headline, points: (a.report.points ?? []).map(p => ({ claim: p.claim, evidence: p.evidence, impact: p.impact })) }; },
       evidence: async ({ query } = {}) => A.searchEvidence(DESK_EVIDENCE, query),
       register: async ({ query } = {}) => { registerMd ??= await fs.promises.readFile(path.join(__dirname, 'plans', 'RESEARCH_REGISTER.md'), 'utf8').catch(() => ''); return A.searchRegister(registerMd, query); },
+      engine: async ({ key, path: p } = {}) => {
+        const k = String(key ?? ''); if (!engines[k]) throw new Error(`"${k}" is not an engine Helix can read; see the list`);
+        const r = await _dpFetchFeed({ path: _CORE_ENGINES[k].path.replace(/^\/api\//, ''), timeoutMs: 45_000 });
+        if (r.json == null) throw new Error(r.error ?? `HTTP ${r.httpStatus}`);
+        return A.coreView(r.json, p);
+      },
+      library: async ({ query } = {}) => {
+        if (!libDocs) {
+          libDocs = {};
+          const files = ['education/intake/INDEX.md', 'education/RESEARCH_METHOD_LESSONS.md', 'education/knowledge/BUILD_IDEAS.md', 'education/intake/technical/quant-guild/PLAYBOOK.md', 'MD files/CROWN_WATCH.md', 'education/podcast_transcripts/PODCAST_INSIGHTS.md', 'education/cog-snippets.md'];
+          for (const f of files) libDocs[f] = await fs.promises.readFile(path.join(__dirname, f), 'utf8').catch(() => '');
+        }
+        return A.searchLines(libDocs, query, 12);
+      },
+      positions: async () => A.positionsView(await _askKvJson('signal_copier_status'), Date.now()),
+      since_last: sinceLast,
     };
     if (await readToggle('askWeb')) tools.web = async ({ query } = {}) => {
       const qq = String(query ?? '').trim().slice(0, 300); if (qq.length < 3) throw new Error('empty query');
@@ -9521,14 +9558,46 @@ async function _deskAskRun(q0, who0) {
         prompt: `Query: ${qq}` });
       return { summary: String(r.text ?? '').slice(0, 3000), searches: r.webSearches ?? null };
     };
-    const out = await A.runAskAgent({ q, base, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
+    // FAST PATH: "what's changed?" is answered in one model call over the since-last diff, no tool rounds
+    const fast = A.isCatchUp(q);
+    const fastCtx = fast ? `\n\n## Since the owner last looked (since_last, already fetched)\n${A.asText(await sinceLast(), 9000)}` : '';
+    const memTurns = opts.fresh ? [] : ((await _askKvJson(_ASK_MEM_KV)) ?? []);
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', weekday: 'short' }).format(new Date());
+    const out = await A.runAskAgent({ q, base: base + fastCtx, callModel: a => callModel({ task: 'desk-ask', timeoutMs: 60_000, ...a }), tools, today, who, engines, mode, clock,
+      memory: A.memoryBlock(memTurns, Date.now()), maxSteps: fast ? 0 : A.MAX_STEPS, cacheMark: AI_CACHE_MARK, now: () => Date.now() });
     if (!out.ok) return { status: 502, body: { ok: false, error: out.error, who, steps: out.steps.map(A.stepLabel) } };
-    return { status: 200, body: { ok: true, answer: out.answer, speech: A.forSpeech(out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps: out.steps.map(A.stepLabel), rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web } };
+    if (seenNext) await kv.put(_ASK_SEEN_KV, JSON.stringify(seenNext)).catch(e => console.warn('[desk-ask] seen not saved:', e.message));
+    const at = Date.now();
+    await kv.put(_ASK_MEM_KV, JSON.stringify(A.addTurn(memTurns, { at, q, answer: out.answer, who }))).catch(e => console.warn('[desk-ask] memory not saved:', e.message));
+    _askLast.set(at, { q, answer: out.answer.slice(0, 3000), who, kind: out.kind ?? null, model: out.model ?? null, check: out.check ?? null, steps: out.steps.map(A.stepLabel) });
+    if (_askLast.size > 40) _askLast.delete(_askLast.keys().next().value);
+    const steps = [...(fast ? ['since_last (fast path)'] : []), ...out.steps.map(A.stepLabel)];
+    return { status: 200, body: { ok: true, answer: out.answer, spoken: out.spoken ?? null, speech: A.forSpeech(mode === 'voice' && out.spoken ? out.spoken : out.answer), who, name: sp.name, voice: sp.voice, sources: out.sources, steps, rounds: out.rounds, model: out.model ?? null, bookDate: book?.date ?? null, web: !!tools.web, fast, remembered: memTurns.length, at, kind: out.kind ?? null, check: out.check ?? null } };
   } finally { _askBusy = false; }
 }
 app.post('/api/desk-ask', _ownerOnly, express.json({ limit: '16kb' }), async (req, res) => {
-  try { const r = await _deskAskRun(req.body?.q, req.body?.who); res.status(r.status).json(r.body); }
+  try { const r = await _deskAskRun(req.body?.q, req.body?.who, { mode: req.body?.mode, fresh: !!req.body?.fresh }); res.status(r.status).json(r.body); }
   catch (e) { res.status(e.status && e.status < 600 ? e.status : 500).json({ ok: false, error: e.message }); }
+});
+// POST /api/desk-ask/forget: clear Ask's conversation memory (the next question starts clean). Owner only.
+// POST /api/desk-ask/feedback { at, vote: 'up'|'down', note }: the owner's thumbs on one answer (owner 2026-12-12: answers "like an expert ... in a
+// way I can understand"). Kept with the question, the answer, its kind and the number check in KV desk_ask_feedback_v1 (newest 300), so the
+// answer style (js/deskAskStyle.js) can be tuned from what actually landed. Owner only; never calls a model.
+const _ASK_FB_KV = 'desk_ask_feedback_v1', _askLast = new Map();   // at -> the answer, for the next few minutes' feedback
+app.post('/api/desk-ask/feedback', _ownerOnly, express.json({ limit: '8kb' }), async (req, res) => {
+  try {
+    const at = Number(req.body?.at), vote = req.body?.vote === 'up' ? 'up' : req.body?.vote === 'down' ? 'down' : null;
+    if (!vote) return res.status(400).json({ ok: false, error: 'vote is up or down' });
+    const turn = _askLast.get(at) ?? ((await _askKvJson(_ASK_MEM_KV)) ?? []).find(t => t.at === at) ?? null;
+    if (!turn) return res.status(404).json({ ok: false, error: 'that answer is no longer held' });
+    const list = (await _askKvJson(_ASK_FB_KV)) ?? [];
+    const row = { at, votedAt: Date.now(), vote, note: String(req.body?.note ?? '').slice(0, 600), q: turn.q, answer: turn.answer ?? turn.a, who: turn.who, kind: turn.kind ?? null, model: turn.model ?? null, check: turn.check ?? null, steps: turn.steps ?? null };
+    await kv.put(_ASK_FB_KV, JSON.stringify([...list.filter(x => x.at !== at), row].slice(-300)));
+    res.json({ ok: true, n: Math.min(300, list.length + 1) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/desk-ask/forget', _ownerOnly, async (_req, res) => {
+  try { await kv.put(_ASK_MEM_KV, '[]'); res.json({ ok: true }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // POST /api/helix/phone-ask (owner 2026-12-09: talk to Helix in the car). The same agent for a phone shortcut (Siri / Google Assistant): dictated
 // text in ({ "q": "..." } as JSON, or the raw text as text/plain), the answer out as PLAIN TEXT ready to speak (?format=json for the full body).
@@ -9538,7 +9607,7 @@ app.post('/api/helix/phone-ask', express.json({ limit: '16kb' }), express.text({
   const json = req.query.format === 'json';
   const send = (status, body) => (json ? res.status(status).json(body) : res.status(status).type('text/plain').send(body.ok ? body.speech : `Sorry. ${body.error ?? 'Helix could not answer.'}`));
   if (!_ROE.tokenOk(req.get('authorization'), process.env.HELIX_PHONE_TOKEN)) return send(401, { ok: false, error: 'the phone token is missing, wrong, or not set on the server' });
-  try { const q = typeof req.body === 'string' ? req.body : req.body?.q; const r = await _deskAskRun(q, req.body?.who); send(r.status, r.body); }
+  try { const q = typeof req.body === 'string' ? req.body : req.body?.q; const r = await _deskAskRun(q, req.body?.who, { mode: 'voice' }); send(r.status, r.body); }
   catch (e) { send(e.status && e.status < 600 ? e.status : 500, { ok: false, error: e.message }); }
 });
 // POST /api/desk-asset-analyse { inst, force, audience }: ONE market analysed on demand (the Analyse button on the Desk Terminal's
@@ -23178,6 +23247,15 @@ app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
 // ── dataset: intraday structural levels (js/core/intradayLevels.js over KV range_line_confluence; values unchanged; the producer untouched). Shadow. ──
 async function _coreIntradayLevelsStore() { const IL = await import('./js/core/intradayLevels.js'); return IL.coreStore(await IL.readArtifact(kv), Date.now()); }
 app.get('/api/core/intraday-levels', _coreStoreRoute(_coreIntradayLevelsStore));
+// ── dataset: the laptop's jobs (js/core/laptopJobs.js over KV laptop_jobs_v1, posted every 15 min by scripts/laptop_jobs/report_jobs.py, 2026-12-12) ──
+// Did each scheduled feed on the laptop run, finish with exit 0, on time, with its own verdict OK; is the laptop still reporting. Read only.
+async function _coreLaptopJobsStore() {
+  const LJ = await import('./js/core/laptopJobs.js');
+  let report = null; try { const raw = await kv.get(LJ.KV_KEY); const j = raw ? JSON.parse(raw) : null; report = j?.data ?? j; } catch { report = null; }
+  let writeTimes = {}; try { writeTimes = await kv.writeTimes(); } catch { writeTimes = {}; }
+  return LJ.coreStore(report, { writeTimes, now: Date.now(), uptimeMin: process.uptime() / 60 });
+}
+app.get('/api/core/laptop-jobs', _coreStoreRoute(_coreLaptopJobsStore));
 // ── dataset: this week's economic calendar (js/core/eventCalendar.js over fetchWeekEvents, the shared 30-minute cache; no extra pull). Shadow. ──
 async function _coreEventCalendarStore() { const EC = await import('./js/core/eventCalendar.js'); return EC.coreStore(await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }), Date.now()); }
 _coreCompareFns['event-calendar'] = async () => {
@@ -23218,7 +23296,7 @@ app.get('/api/core/compare/session-refs', _coreCompareRoute('session-refs'));
 const _coreQualityStores = () => ({ 'cb-pricing': _coreCbpStore, 'yield-2y': _coreY2Store, 'ccy-strength': _coreCcysStore, 'surprise-z': _coreSzStore, cot: _coreCotStore,
   'risk-state': _coreRiskStore, 'cb-language': _coreCblStore, 'fundamental-core': _coreFundStore, oi: _coreOiStore, 'vol-forecast': _coreVfStore, curve: _coreCurveStore,
   'macro-series': _coreMacroSeriesStore, 'econ-levels': _coreEconLevelsStore, 'intraday-levels': _coreIntradayLevelsStore, 'event-calendar': _coreEventCalendarStore,
-  'session-refs': _coreSessionRefsStore });
+  'session-refs': _coreSessionRefsStore, 'laptop-jobs': _coreLaptopJobsStore });
 // the one door to the central banks' own pages (js/core/cbDocs.js, layer 0): every statement / minutes / speech / RSS pull since this restart, by bank
 // and status (host and path only). GET /api/core/cb-doc-pulls.
 // the one read door to the stores the core holds (js/core/stores.js, 2026-12-06): the stored text of a held key, verbatim, in the same
@@ -37550,8 +37628,10 @@ _mountGhostWalk(app, {
 });
 // Jarvis (owner-only intelligence layer, js/terminal/jarvisView.js): its server pieces live in js/jarvis/<name>.js, each exporting mount(app, deps). A missing file is skipped and a file that throws
 // is logged and skipped, so Jarvis can never stop the server from booting. deps carries only what they need; every route they add is owner-only and read-only unless it says otherwise.
+let _helixRoutesApi = null;      // set when the Helix data routes mount (below); the written weekly reads their week block
 {
   const deps = {
+    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
@@ -37575,7 +37655,7 @@ _mountGhostWalk(app, {
 // Helix data routes (js/helixRoutes.js): /api/g10-rates, /api/funding-board, /api/vol-terrain, /api/helix/{bundle,record,roll-health,stress}. R2 reads and the owner's own routes only;
 // the one write is the owner-only daily record (helix/days/<date>.json). Every cache is a single slot with one build in flight.
 try {
-  mountHelixRoutes(app, {
+  _helixRoutesApi = mountHelixRoutes(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, archive: _archive,
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history
