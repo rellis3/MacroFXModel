@@ -83,3 +83,29 @@ export function netLiqMomentumZ(fredRaw, dates, opts = {}) {
     return ptr >= 0 ? rows[ptr].z : NaN;
   });
 }
+
+/**
+ * The live liquidity reading, information only (owner, 2026-12-12: "the liquidity gate becomes information only").
+ * It used to be served as a trade filter (gate1 LONG/SHORT, gate2Pass, composite ALIGNED/MIXED/BLOCKED) that Global Read
+ * scored as "BLOCKED" and the desk pack handed to the analysts as a verdict. As a filter it is untested; the nearest banked
+ * studies on the same three domains are NULL / UNDERPOWERED. So this returns a description and nothing that can block or veto.
+ *   netliqZ: net-liquidity momentum z (+ = liquidity being added faster than usual)
+ *   curveZ:  10y-2y curve z (+ = steeper)
+ *   creditZ: high-yield spread z, sign flipped so + = spreads tighter than usual (the route's own convention)
+ * Returns { netliq, curve, credit: 'rising'|'falling'|'flat'|null, sameWay: count of the three pointing with net liquidity, reading, role }.
+ */
+export const LIQ_READING_ROLE = 'information only: a description of conditions; it blocks, vetoes and votes on nothing';
+export function describeLiquidity({ netliqZ, curveZ, creditZ } = {}, { threshold = 0.25 } = {}) {
+  const side = (z, t) => (!fin(z) ? null : z > t ? 'rising' : z < -t ? 'falling' : 'flat');
+  const netliq = side(netliqZ, threshold), curve = side(curveZ, 0), credit = side(creditZ, 0);
+  const f2 = (z) => (fin(z) ? `${z > 0 ? '+' : ''}${z.toFixed(2)}` : 'n/a');
+  const NL = { rising: 'net liquidity being added faster than usual', falling: 'net liquidity being drained faster than usual', flat: 'net liquidity changing at a normal pace' };
+  let sameWay = null, tail = '';
+  if (netliq === 'rising' || netliq === 'falling') {
+    sameWay = [curve, credit].filter((s) => s === netliq).length;
+    tail = sameWay === 2 ? '; curve and credit point the same way' : sameWay === 1 ? '; one of curve and credit points the same way' : '; curve and credit point the other way';
+  }
+  const reading = netliq == null ? 'net-liquidity momentum not available'
+    : `${NL[netliq]} (z ${f2(netliqZ)})${tail}. Curve z ${f2(curveZ)}, credit z ${f2(creditZ)} (+ = tighter spreads).`;
+  return { netliq, curve, credit, sameWay, reading, role: LIQ_READING_ROLE };
+}

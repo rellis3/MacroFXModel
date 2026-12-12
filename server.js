@@ -523,7 +523,7 @@ import { evaluateSessions, dailySessionContributions } from './js/forecastSessio
 import { _fetchAllH1 as _fetchH1AB, _fetchAllH1 as _fetchH1 } from './js/sessionStats.js';
 import { runMacroEquityBacktest } from './js/macroEquityEngine.js';
 import { netLiquiditySeriesBn as _netLiquiditySeriesBn, netLiqUnitWarnings as _netLiqUnitWarnings } from './js/netLiquidity.js';
-import { netLiqMomentumZ as _netLiqMomentumZ } from './js/netLiqMomentum.js';
+import { netLiqMomentumZ as _netLiqMomentumZ, describeLiquidity as _describeLiquidity, LIQ_READING_ROLE as _LIQ_READING_ROLE } from './js/netLiqMomentum.js';
 import { loadEngine as loadGliEngine } from './GlobalLiquidity/engineLoader.mjs';
 import { computeBacktest as computeGliBacktest, computeNqBacktest as computeGliNqBacktest, computeRegressionTest as computeGliRegressionTest, accumulateWeekly as gliAccumulateWeekly, weeklyReturnsFromByWeek as gliWeeklyFromByWeek, FRED_IDS as GLI_FRED_IDS, FX_FILE_ALIAS as GLI_FX_ALIAS } from './GlobalLiquidity/backtestCore.mjs';
 import { computeNetLiquidityRegression } from './analysis/liquidityNetRegressionCore.mjs';
@@ -26050,8 +26050,8 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
   const fredKey = process.env.FRED_KEY || process.env.FRED_API_KEY;
   if (!fredKey) return res.status(503).json({ ok: false, error: 'FRED_KEY not set' });
 
+  // Information only (owner, 2026-12-12): no long / short / blocked verdicts; the reading describes, it blocks and vetoes nothing.
   const netliqThreshold = req.query.netliqThreshold != null ? parseFloat(req.query.netliqThreshold) : 0.25;
-  const requireBoth     = req.query.requireBoth != null ? req.query.requireBoth === 'true' : true;
 
   try {
     const fredRaw = await _getLiquidityGateFred(LIQ_GATE_FROM_DEFAULT, fredKey);
@@ -26066,32 +26066,21 @@ app.get('/api/liquidity-gate/live', async (req, res) => {
 
     const lastIdx = dates.length - 1;
     const z = netliqZ[lastIdx];
-    const gate1 = !isFinite(z) ? 'NEUTRAL' : z > netliqThreshold ? 'LONG' : z < -netliqThreshold ? 'SHORT' : 'NEUTRAL';
-    let gate2Pass = false;
-    if (gate1 !== 'NEUTRAL' && isFinite(curveZ[lastIdx]) && isFinite(creditZ[lastIdx])) {
-      const want = gate1 === 'LONG' ? 1 : -1;
-      const curveAgree  = Math.sign(curveZ[lastIdx])  === want;
-      const creditAgree = Math.sign(creditZ[lastIdx]) === want;
-      gate2Pass = requireBoth ? (curveAgree && creditAgree) : (curveAgree || creditAgree);
-    }
-
-    const shared = {
-      asOf: dates[lastIdx],
-      gate1, gate2Pass,
+    const zs = {
       netliqZ: isFinite(z) ? +z.toFixed(3) : null,
       curveZ:  isFinite(curveZ[lastIdx])  ? +curveZ[lastIdx].toFixed(3)  : null,
       creditZ: isFinite(creditZ[lastIdx]) ? +creditZ[lastIdx].toFixed(3) : null,
-      composite: gate1 === 'NEUTRAL' ? 'BLOCKED' : gate2Pass ? 'ALIGNED' : 'MIXED',
     };
+    const shared = { asOf: dates[lastIdx], ...zs, ..._describeLiquidity(zs, { threshold: netliqThreshold }) };
 
     const instruments = {};
     for (const inst of LIQUIDITY_GATE_INSTRUMENTS) instruments[inst] = shared;
     // Evidence: the gate as a trade filter has no Evidence Book entry (untested). The nearest
     // banked studies use the same three domains; verdicts read from the book so they stay in step.
     const evidence = LIQ_GATE_EVIDENCE_IDS.map(id => { const e = _DESK_EVIDENCE.find(x => x.id === id); return e ? { id, verdict: e.verdict } : null; }).filter(Boolean);
-    res.json({ ok: true, asOf: dates[lastIdx], instruments,
+    res.json({ ok: true, asOf: dates[lastIdx], instruments, role: _LIQ_READING_ROLE,
       netliqDef: 'weekly H.4.1 prints: % change between successive Wednesdays, z vs the previous 52 weeks, held until the next print',
-      evidenceStatus: 'untested', evidenceLabel: 'context, untested as a filter (same-domain agreement tested NULL for direction)', evidence });
+      evidenceStatus: 'untested', evidenceLabel: 'information only; untested as a filter (related studies: three-domain agreement NULL on Baa credit, UNDERPOWERED on HY; net-liquidity tailwind UNDERPOWERED)', evidence });
   } catch (err) {
     console.error('[liquidity-gate live]', err.stack ?? err.message);
     res.status(500).json({ ok: false, error: err.message });

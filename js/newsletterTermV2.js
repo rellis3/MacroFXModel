@@ -214,7 +214,6 @@ export function shortClause(t, max = 66) {
   const y = c > max * 0.55 ? cut.slice(0, c) : cut.replace(/\s+\S*$/, '');
   return y.replace(/[,;:\s]+$/, '').replace(/\b(a|an|the|of|to|in|on|at|by|with|and|or|into|against|than)$/i, '').trim();
 }
-const GATE_NAME = { NAS100_USD: 'Nasdaq', SPX500_USD: 'S&P 500', US30_USD: 'Dow', US2000_USD: 'Russell 2000', DE30_USD: 'DAX', UK100_GBP: 'FTSE 100', JP225_USD: 'Nikkei' };
 const RISK_LABEL = { USD: 'Dollar', RISK: 'Risk-on', CARRY: 'Carry', COMMOD: 'Commodities', RATES: 'Rates' };
 const lonHm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London', hour12: false });
 /** The facts the poster draws, from the same routes and the same desk run as the written issue (nothing invented; a missing source leaves its field null). */
@@ -224,8 +223,9 @@ function posterFacts({ d, run, rul, sc, rank, order, sc1w, sc4h, calRows, winds,
   const lvl = (x, hi, mid) => (x >= hi ? 'stress' : x >= mid ? 'watch' : 'ok');
   const foundation = ccc ? { level: lvl(ccc.pctile5y, 95, 80), word: ccc.pctile5y >= 95 ? 'Credit stress' : ccc.pctile5y >= 80 ? 'Credit strained' : 'Credit sound' } : null;
   const surface = rf ? { level: rf.level, word: rf.level === 'ok' ? 'Calm' : rf.level === 'watch' ? 'Edgy' : 'Stressed' } : null;
-  const gi = d.GATE?.instruments ? Object.entries(d.GATE.instruments) : [], blocked = gi.filter(([, v]) => v.composite === 'BLOCKED'), g0 = blocked[0]?.[1] ?? gi[0]?.[1];
-  const gate = gi.length ? { level: blocked.length >= 3 ? 'stress' : blocked.length ? 'watch' : 'ok', word: blocked.length === gi.length ? 'BLOCKED' : blocked.length ? 'PARTLY BLOCKED' : 'OPEN', n: blocked.length || gi.length, names: (blocked.length ? blocked : gi).map(([k]) => GATE_NAME[k] ?? k.replace(/_.*/, '')).join(', '), creditZ: g0?.creditZ ?? null, curveZ: g0?.curveZ ?? null } : null;
+  // Liquidity reading: information only since 2026-12-12 (owner). No BLOCKED / OPEN verdict and no stress level from it.
+  const g0 = d.GATE?.instruments ? Object.values(d.GATE.instruments)[0] : null, NLW = { rising: 'ADDING', falling: 'DRAINING', flat: 'NORMAL PACE' };
+  const gate = g0 ? { level: 'info', word: NLW[g0.netliq] ?? 'n/a', netliqZ: g0.netliqZ ?? null, creditZ: g0.creditZ ?? null, curveZ: g0.curveZ ?? null, note: 'information only' } : null;
   const fi = Object.fromEntries((d.FUND?.items ?? []).map(i => [i.id, i.stat])), rrp = fi.rrp, res = fi.reserves, bas = fi.basisTrade;
   const hits = [rrp && rrp.pctile <= 10, res && res.change < -50, bas && bas.pctile <= 10].filter(Boolean).length;
   const funding = rrp || res || bas ? { level: hits >= 2 ? 'stress' : hits === 1 ? 'watch' : 'ok', rrp: rrp?.value ?? null, rrpPct: rrp?.pctile ?? null, res: res?.value ?? null, resChg: res?.change ?? null, basis: bas?.value ?? null } : null;

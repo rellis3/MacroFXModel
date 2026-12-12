@@ -65,7 +65,7 @@ t('behaviour labels follow P(beyond p75)', () => {
 });
 
 t('state axes and label: real-rate dollar, calm vol, credit leaking', () => {
-  const ax = stateAxes({ dxy20dPct: 2.7, usdMove20Pct: 1.7, us10y20dBp: 21, real20dBp: 19, hikesPriced: 3.5, medianVolPctIdx: 13, medianVolPctFx: 43, frontState: 'calm', hy20dBp: 47, csi: 0.8, liquidityBlocked: true });
+  const ax = stateAxes({ dxy20dPct: 2.7, usdMove20Pct: 1.7, us10y20dBp: 21, real20dBp: 19, hikesPriced: 3.5, medianVolPctIdx: 13, medianVolPctFx: 43, frontState: 'calm', hy20dBp: 47, csi: 0.8 });
   assert.equal(ax.usd.agree, '2/2'); assert.ok(ax.rates.score > 0.4 && ax.vol.score < -0.3 && ax.credit.score > 0.3);
   assert.match(environmentLabel(ax), /real-rate dollar regime.*compressed volatility.*credit widening under a calm tape/);
   // CSI is + = stress (creditStressCore cuts exposure at z >= 1): a calm CSI must pull the credit axis DOWN
@@ -77,6 +77,18 @@ t('state axes and label: real-rate dollar, calm vol, credit leaking', () => {
   assert.equal(withBc.agree, without.agree);
   assert.match(withBc.context[0].text, /\+12\.2% y\/y \(fast, 2026-Q1\)/);
   assert.equal(stateAxes({ bankCredit: bcObs.bankCredit }).credit, undefined);   // no axis is invented for a context line
+});
+
+t('liquidity gate is information only: a context line, never in the credit score (owner 2026-12-12)', () => {
+  const base = { csi: 0.8, hy20dBp: 20 };
+  const plain = stateAxes(base).credit;
+  const withLiq = stateAxes({ ...base, liquidityReading: 'net liquidity changing at a normal pace (z +0.00).' }).credit;
+  assert.equal(withLiq.score, plain.score); assert.equal(withLiq.agree, plain.agree);
+  assert.ok(!withLiq.inputs.some(i => /liquidity/.test(i.id)));
+  assert.match(withLiq.context.find(c => c.id === 'liquidity reading').text, /normal pace.*Information only/);
+  // the retired flag no longer moves anything
+  assert.deepEqual(stateAxes({ ...base, liquidityBlocked: true }).credit, plain);
+  assert.equal(stateAxes({ liquidityReading: 'x' }).credit, undefined);
 });
 
 t('buildGlobalRead ranks by clarity and reports separate range / direction conviction', () => {

@@ -21,7 +21,7 @@ export const moreFixtures = {
         g4: { asOf: '2026-11-16', level: -1.068, impulse: -1.139, cycle: 0.276, phase: 'Falling', regime: 'GOLDILOCKS_LATE', history: hist,
           perCcy: { USD: -0.549, EUR: -0.306, JPY: 0.521, CNY: -0.417, GBP: -0.228, CHF: 0.911, AUD: -1.025, NZD: -1.025, CAD: -0.684, XAU: -0.797 }, perCcyImplied: ['GBP', 'CHF', 'AUD', 'NZD', 'CAD', 'XAU'] },
         net: { last: 5844.3, asOf: '2026-11-11', chg4w: -27.7, chg13w: 49.1, chg52w: 223.6, pctAll: 67, impulse: 'flat', today: { tga: 933.1, rrp: 0.3 } } } } },
-      gate: { ok: true, instruments: { NAS100_USD: { asOf: '2026-11-13', gate1: 'NEUTRAL', gate2Pass: false, netliqZ: -0.028, curveZ: -1.688, creditZ: -1.47, composite: 'BLOCKED' } } },
+      gate: { ok: true, instruments: { NAS100_USD: { asOf: '2026-11-13', netliqZ: -0.028, curveZ: -1.688, creditZ: -1.47, netliq: 'flat', curve: 'falling', credit: 'falling', sameWay: null, reading: 'net liquidity changing at a normal pace (z -0.03). Curve z -1.69, credit z -1.47 (+ = tighter spreads).', role: 'information only' } } },
       pulse: { ok: true, stats: { n: 2035, corrSameDay: -0.0176, corrNextDay: -0.0024, hitRateNextDay: 0.4959, hitRateSettlement: 0.5223, hitRateNonSettlement: 0.4776 } },
     };
   },
