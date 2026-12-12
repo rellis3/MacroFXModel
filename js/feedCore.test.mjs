@@ -27,6 +27,7 @@ tga.set(W.at(-1), 600);
 const L = liquidity({ walcl, tga, rrp, reserves, sofr, iorb });
 const g = k => L.rows.find(r => r.key === k);
 ok('six rows', L.rows.length === 6, L.rows.map(r => r.key).join(','));
+ok('the TGA row names the H.4.1 Wednesday level (core TGA label)', g('tga').label === 'Treasury General Account (H.4.1 Wednesday level)', g('tga').label);
 ok('net liquidity = balance sheet − TGA − RRP', Math.abs(g('net').latest - (g('walcl').latest - g('tga').latest - g('rrp').latest)) < 0.2);
 ok('SOFR − IORB is −7bp', Math.abs(g('spread').latest + 7) < 0.01, String(g('spread').latest));
 ok('year change on the balance sheet is −260', Math.abs(g('walcl').year + 260) < 0.01, String(g('walcl').year));

@@ -236,6 +236,7 @@ Status values: `planned` → `shadow` → `switching` → `adopted` → `retired
 | `release-outcomes` Release outcomes | 3 | REMOVED (2026-12-06, owner) | was `js/core/releaseOutcomes.js` | | Both stores matched the price bars on all 11 shared releases; nothing read it |
 | `session-refs` Session references | 1 | shadow (2026-12-04) | `js/core/sessionRefs.js`, `/api/core/session-refs` (OANDA M1 from 00:00 London + D1; each named definition as its readers compute it) | none yet | Compare vs /api/asia-today and /api/market-live; then each reader switches to its own definition |
 | `event-calendar` Economic calendar | 1 | adopted (2026-12-06) | `js/core/eventCalendar.js`, `/api/core/event-calendar` (fetchWeekEvents, values unchanged) | ~20 readers share fetchWeekEvents; a second ForexFactory pull in _refreshCalFeed | The two ForexFactory pulls folded into one (ffWeek 10-minute shared copy) after the compare agreed 103/103 and 23/23 on the new week |
+| `tga` Treasury General Account | 1 | switching (2026-12-12) | `js/core/tga.js`, `/api/core/tga` (FRED WTREGEN week average, FRED WDTGAL Wednesday level, the Treasury statement daily close; three definitions kept apart, $bn) | liquidity pulse, the Feed, state layer DTS read (switched, identical by construction, checked on the live sources); liquidity board, COG shadow DTS parse, Helix funding archive (not yet) | Switch the WTREGEN-in-$M readers once net liquidity reads TGA from here |
 
 ### Wrapped engines (2026-12-03, like for like)
 

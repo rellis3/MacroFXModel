@@ -23206,6 +23206,23 @@ app.get('/api/core/macro-series/points', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=300'); res.json({ ok: true, dataset: 'macro-series', series: out });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── dataset: the Treasury General Account, three definitions kept apart (js/core/tga.js, 2026-12-12). Readers take theirs through _coreTgaLoad. ──
+const _coreTgaLoad = async (kind, from) => (await import('./js/core/tga.js')).loadTga(kind, { from,
+  fetchFred: (id, f) => fetchFredSeries(id, f, process.env.FRED_KEY), fetchDts: f => _fetchDtsTga(f) });
+let _coreTgaMemo = { at: 0, env: null, inflight: null };
+async function _coreTgaStore() {
+  if (_coreTgaMemo.env && Date.now() - _coreTgaMemo.at < 6 * 3600_000) return _coreTgaMemo.env;
+  if (_coreTgaMemo.inflight) return _coreTgaMemo.inflight;
+  _coreTgaMemo.inflight = (async () => {
+    const T = await import('./js/core/tga.js'), from = new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10), series = {}, errors = {};
+    for (const k of T.KINDS) { try { series[k] = await _coreTgaLoad(k, from); } catch (e) { errors[k] = e.message; } }
+    const env = T.coreStore({ series, errors }, Date.now());
+    if (env.ok) _coreTgaMemo = { at: Date.now(), env, inflight: null };
+    return env;
+  })().finally(() => { _coreTgaMemo.inflight = null; });
+  return _coreTgaMemo.inflight;
+}
+app.get('/api/core/tga', _coreStoreRoute(_coreTgaStore));
 // ── dataset: economic level series (js/core/econLevels.js over the release engines' KV stores; values copied unchanged; the engines untouched). Shadow. ──
 async function _coreEconLevelsStore() { const EL = await import('./js/core/econLevels.js'); return EL.coreStore(await EL.readAll(kv), Date.now()); }
 app.get('/api/core/econ-levels', _coreStoreRoute(_coreEconLevelsStore));
@@ -25670,7 +25687,7 @@ app.get('/api/liquidity-pulse/data', async (req, res) => {
     console.log(`[liq-pulse] fetching RRP (FRED), TGA (Treasury DTS), NQ (OANDA) from ${fromDate}…`);
     const [rrpMap, tgaMap, nqBars] = await Promise.all([
       fetchFredSeries('RRPONTSYD', fromDate, fredKey),
-      fetchDtsTgaBalance(fromDate),
+      _coreTgaLoad('dailyClose', fromDate).then(pts => new Map(pts.map(p => [p.date, p.value]))),   // core TGA, the Treasury statement close (2026-12-12)
       fetchOandaD1Range('NAS100_USD', fromDate),
     ]);
     console.log(`[liq-pulse] RRP ${rrpMap.size} obs | TGA ${tgaMap.size} obs | NQ ${nqBars.length} bars`);
@@ -37511,7 +37528,7 @@ async function _stateLiquidityRaw() {
     try { const b = await _bcRead(); if (b?.snap) bis = { latest: b.snap.latest, headline: b.snap.headline, line: _bcLine(b.snap), usdHistory: b.snap.history?.usd ?? [], source: b.snap.source }; else if (b?.error) errors.push(`BIS: ${b.error}`); }
     catch (e) { errors.push(`BIS: ${e.message}`); }
     let tgaDaily = null;
-    try { tgaDaily = Object.fromEntries(await _fetchDtsTga(new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10))); } catch (e) { errors.push(`TGA DTS: ${e.message}`); }
+    try { tgaDaily = Object.fromEntries((await _coreTgaLoad('dailyClose', new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10))).map(p => [p.date, p.value])); } catch (e) { errors.push(`TGA DTS: ${e.message}`); }   // core TGA (2026-12-12)
     let g4 = null;
     try {
       const eng = _loadGliEngine();

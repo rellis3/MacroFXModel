@@ -11,6 +11,7 @@
 //
 // Tested in js/feedCore.test.mjs.
 import { netLiquidityBn } from './netLiquidity.js';
+import { TGA } from './core/tga.js';
 
 const fin = Number.isFinite;
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -55,7 +56,7 @@ export function liquidity({ walcl, tga, rrp, reserves, sofr, iorb }, { keepWeeks
   }
   const defs = [
     ['walcl', 'Fed balance sheet', '$bn', 'FRED WALCL', W.walcl],
-    ['tga', 'Treasury General Account (H.4.1 Wednesday level)', '$bn', 'FRED WDTGAL', W.tga],
+    ['tga', TGA.wednesdayLevel.label, '$bn', 'FRED WDTGAL', W.tga],   // label from the core TGA (js/core/tga.js)
     ['rrp', 'Reverse repo (RRP)', '$bn', 'FRED RRPONTSYD', W.rrp],
     ['reserves', 'Bank reserves', '$bn', 'FRED WRESBAL', W.reserves],
     ['net', 'Net liquidity', '$bn', 'WALCL − TGA − RRP', net],
