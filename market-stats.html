@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Stats</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --text2:#c9d1d9; --text3:#8b949e;
+          --pos:#3fb950; --neg:#e5534b; --amber:#d29922; --blue:#4a8ee8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1240px; margin:0 auto; padding:18px 16px 48px; display:grid; gap:16px; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:13px; margin:0 0 8px; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  .sub { color:var(--text3); max-width:110ch; margin:4px 0 0; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:14px; min-width:0; }
+  .tbl { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 8px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child, td.l, th.l { text-align:left; } th { color:var(--text3); font-weight:500; font-size:12px; position:sticky; top:0; background:var(--card); }
+  td.l { white-space:normal; min-width:280px; }
+  .muted { color:var(--text3); } .note { color:var(--text3); font-size:12px; max-width:120ch; }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  select, input[type=text] { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:4px 8px; font:inherit; }
+  label { color:var(--text2); }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; font-weight:600; }
+  .b-INFORMATIVE { background:#1f3a5f; color:#9cc7ff; } .b-STRUCTURAL { background:#21262d; color:var(--text3); }
+  .b-BETWEEN { background:#2d2a1f; color:#d8c27a; } .b-SMALL_N, .b-NO_NULL { background:#21262d; color:#6e7681; }
+  .gp { color:var(--pos); } .gn { color:var(--neg); }
+  tr.small td { color:#6e7681; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; }
+  .kpi { background:#0d1117; border:1px solid var(--border); border-radius:5px; padding:10px; }
+  .kpi b { display:block; font-size:17px; } .kpi span { color:var(--text3); font-size:12px; } .kpi i { color:var(--text3); font-style:normal; font-size:12px; display:block; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs button { background:#21262d; color:var(--text2); border:1px solid var(--border); border-radius:5px; padding:4px 10px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:#1f3a5f; color:#fff; border-color:#1f6feb; }
+  .scroll { max-height:640px; overflow:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Market Stats: how often each reference level gets reached</h1>
+    <p class="sub">A statistical trader's reference sheet, built from 1-minute bars for 34 markets (2016 to the latest cached session).
+      Every probability is shown <b>next to the same number from a random walk</b>. The random walk is the same day's own 1-minute moves, put in random order
+      but keeping the normal size of moves at each time of day. A rate close to the random walk is <b>geometry</b>: it will happen most days
+      whatever the market does, so it is good for targets and sizing but it is not an edge. A rate well away from it is <b>structure</b>.
+      Descriptive only. No costs, no entries, no direction calls. Study: <code>forge/MARKET_STATS_PREREG.md</code>, verdict CONTEXT.</p>
+    <p class="note" id="built"></p>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <label>Market <select id="inst"></select></label>
+      <label>Day <select id="frame"></select></label>
+      <span class="muted" id="frameNote"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Key stats</h2>
+    <div class="kpis" id="kpis"></div>
+    <p class="note">Ranges as % of the session open. "1σ" = average + one standard deviation of that range over all sessions.
+      "Last year" = median of the last 250 sessions. Random walk in brackets. Gap = real minus random walk, in percentage points.</p>
+  </div>
+
+  <div class="card">
+    <h2>All statistics for this market</h2>
+    <div class="controls" style="margin-bottom:8px">
+      <div class="tabs" id="groups"></div>
+      <label><input type="checkbox" id="onlyInf"> only rows away from the random walk</label>
+      <input type="text" id="q" placeholder="filter…">
+    </div>
+    <div class="tbl scroll"><table id="rows"></table></div>
+    <p class="note"><span class="badge b-STRUCTURAL">geometry</span> within 3 points of the random walk.
+      <span class="badge b-INFORMATIVE">structure</span> 5+ points away, the confidence interval excludes zero, the same sign and at least 3 points in both halves of the sample, after a false-discovery correction.
+      <span class="badge b-BETWEEN">unclear</span> everything else. <span class="badge b-SMALL_N">small n</span> fewer than 100 days.
+      Low / mid / high vol = the rate in each third of sessions ranked by recent daily range (known before the day).
+      Confidence interval = day-block bootstrap (20-session blocks), on the gap.</p>
+  </div>
+
+  <div class="card">
+    <h2>Compare one statistic across markets</h2>
+    <div class="controls" style="margin-bottom:8px"><label>Statistic <select id="xkey" style="max-width:680px"></select></label></div>
+    <div class="tbl"><table id="xrows"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Range sizes</h2>
+    <div class="tbl"><table id="sizes"></table></div>
+  </div>
+</div>
+
+<script>
+const RANGE = {
+  ASIA: 'Asia range (00:00–06:00 London)', LON_IB: 'London initial balance (08:00–09:00)', NY_IB: 'New York initial balance (08:00–09:00 NY)',
+  LON_OR5: 'London 5-min opening range', LON_OR15: 'London 15-min opening range', LON_OR30: 'London 30-min opening range',
+  PD: 'Prior day (00:00–22:00 London)', GLOBEX: 'Overnight / Globex range (18:00 NY → 09:30 NY)', RTH_IB: 'Initial balance (09:30–10:30 NY)',
+  RTH_OR5: 'Cash 5-min opening range', RTH_OR15: 'Cash 15-min opening range', RTH_OR30: 'Cash 30-min opening range',
+  RTH_PD: 'Prior cash day (09:30–16:00 NY)', PRECASH: 'Pre-cash range (to 08:00 London)', CASH_IB: 'Cash initial balance (08:00–09:00 London)',
+  CASH_OR5: 'Cash 5-min opening range', CASH_OR15: 'Cash 15-min opening range', CASH_OR30: 'Cash 30-min opening range',
+  CASH_PD: 'Prior cash day (08:00–16:30 London)', C: 'Forecast lines', D: 'Day so far', B: 'Asia by size',
+};
+const GROUPS = [
+  ['all', 'All'], ['on', 'Overnight / Asia', ['ASIA', 'GLOBEX', 'PRECASH', 'B']], ['ib', 'Initial balance', ['LON_IB', 'NY_IB', 'RTH_IB', 'CASH_IB']],
+  ['or', 'Opening ranges', ['LON_OR5', 'LON_OR15', 'LON_OR30', 'RTH_OR5', 'RTH_OR15', 'RTH_OR30', 'CASH_OR5', 'CASH_OR15', 'CASH_OR30']],
+  ['pd', 'Prior day', ['PD', 'RTH_PD', 'CASH_PD']], ['c', 'Forecast lines', ['C']], ['d', 'Day so far', ['D']],
+];
+const COND = {
+  all: 'every day', in: 'when it opens inside the range', above: 'when it opens above the range', below: 'when it opens below the range',
+  inPrev: "when it opens inside yesterday's range of the same kind", outPrev: "when it opens outside yesterday's range of the same kind",
+  touched: 'once the line is touched', small: 'small Asia (bottom third vs last year)', mid: 'mid-sized Asia', large: 'large Asia (top third)',
+};
+const hhmm = s => s.slice(0, 2) + ':' + s.slice(2);
+function cpLabel(range, cp) {
+  const m = +cp;
+  if (['GLOBEX', 'RTH_IB', 'RTH_OR5', 'RTH_OR15', 'RTH_OR30', 'RTH_PD'].includes(range)) {
+    const t = (m + 18 * 60) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} NY`;
+  }
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} London`;
+}
+function plain(key) {
+  const p = key.split('|'), range = p[0], cond = p[p.length - 1], stat = p.slice(1, -1).join('|');
+  const R = RANGE[range] || range;
+  let s;
+  if (range === 'C') {
+    const [line, what] = stat.split('|');
+    const nm = line.replace(/^OH/, 'high line p').replace(/^OL/, 'low line p').replace(/^HL/, 'range line p').replace(/^OC/, 'close line p');
+    if (what === 'touch') s = `Touches the ${nm}`;
+    else if (what === 'reach') s = line.startsWith('HL') ? `Day range reaches the ${nm}` : `Close is at least the ${nm} from the open`;
+    else if (what === 'close_back_inside') s = `22:00 close is back inside the ${nm}`;
+    else s = `${nm} ${what}`;
+    let c = COND[cond];
+    if (!c) {
+      let m;
+      if ((m = cond.match(/^given_(O[HL])(\d+)_at_(.+)$/))) c = `once the ${m[1] === 'OH' ? 'high' : 'low'} line p${m[2]} is touched between ${m[3]} London`;
+      else if ((m = cond.match(/^given_(O[HL])(\d+)_in_asia$/))) c = `once the ${m[1] === 'OH' ? 'high' : 'low'} line p${m[2]} is touched in Asia`;
+      else if ((m = cond.match(/^given_(O[HL])(\d+)$/))) c = `once the ${m[1] === 'OH' ? 'high' : 'low'} line p${m[2]} is touched`;
+      else if ((m = cond.match(/^after_(O[HL])50_first$/))) c = `after the ${m[1] === 'OH' ? 'high' : 'low'} line p50 is touched first`;
+      else if ((m = cond.match(/^touched_at_(.+)$/))) c = `once touched between ${m[1]} London`;
+      else c = cond;
+    }
+    return `${s}, ${c}`;
+  }
+  if (range === 'D') {
+    const [cp, what] = stat.split('|');
+    const used = cond.replace('used_', '').replace('lt', '< ').replace('ge', '≥ ');
+    const w = { new_high_or_low: 'makes a new day high or low after', HL75_reach: 'day range reaches the p75 range line, from', HL90_reach: 'day range reaches the p90 range line, from' }[what] || what;
+    return `Day ${w} ${hhmm(cp)} London, when range used by then is ${used} × the p50 range line`;
+  }
+  if (range === 'B') {
+    const w = { both_sides_after_0600: 'Both Asia high and low get taken after 06:00', extreme_holds_as_day_extreme: 'Asia high or Asia low stays the day high or low',
+      mid_revisit_after_first_break: 'Price comes back to the Asia midpoint after the first break', day_HL50_reach: 'Day range reaches the p50 range line',
+      day_HL75_reach: 'Day range reaches the p75 range line' }[stat.split('|')[1]] || stat;
+    return `${w}, ${COND[cond] || cond}`;
+  }
+  let m;
+  const words = { touch_high: 'Touches the high', touch_low: 'Touches the low', touch_either: 'Touches the high or the low', touch_both: 'Touches both high and low',
+    low_after_high: 'After touching the high first, also touches the low', high_after_low: 'After touching the low first, also touches the high',
+    other_after_first: 'After one side is touched, the other side is touched too', touch_prior_close: "Touches the prior day's close",
+    gap_above_PDH_back_to_PDH: "After gapping above the prior high, trades back to it", gap_below_PDL_back_to_PDL: "After gapping below the prior low, trades back to it" };
+  if (words[stat]) s = words[stat];
+  else if ((m = stat.match(/^ext([\d.]+)x_after_first$/))) s = `After the first break, runs to ${m[1]}× the range (measured from the far side)`;
+  else if ((m = stat.match(/^either_by_(\d+)$/))) s = `High or low already touched by ${cpLabel(range, m[1])}`;
+  else s = stat;
+  if (range === 'PD' || range === 'RTH_PD' || range === 'CASH_PD') {
+    s = s.replace('the high', 'the prior high').replace('the low', 'the prior low').replace('both high and low', 'both prior high and prior low');
+  }
+  return `${R}: ${s}, ${COND[cond] || cond}`;
+}
+
+const KEYS = {
+  USIDX: { U: [
+    ['RTH_IB|touch_either|in', 'IB high or low gets taken'], ['RTH_IB|touch_either|inPrev', "…if it opens inside yesterday's IB"],
+    ['RTH_IB|other_after_first|in', 'IB: after one side breaks, the other goes too'], ['GLOBEX|touch_either|in', 'Opens inside Globex: touches its high or low'],
+    ['GLOBEX|other_after_first|in', 'Globex: after one side, the other side'], ['RTH_PD|gap_above_PDH_back_to_PDH|above', 'Gap above prior RTH high: trades back to it'],
+    ['RTH_PD|gap_below_PDL_back_to_PDL|below', 'Gap below prior RTH low: trades back to it'], ['RTH_OR30|touch_both|in', '30-min opening range: both sides go'],
+  ], L: [] },
+  EUIDX: { L: [
+    ['CASH_IB|touch_either|in', 'Cash IB high or low gets taken'], ['CASH_IB|other_after_first|in', 'Cash IB: after one side, the other side'],
+    ['PRECASH|touch_either|in', 'Pre-cash range: touches its high or low'], ['CASH_PD|touch_either|in', 'Opens inside prior cash day: touches its high or low'],
+    ['CASH_OR30|touch_both|in', '30-min opening range: both sides go'],
+  ] },
+  FX: { L: [
+    ['ASIA|touch_either|in', 'Asia high or low gets taken after 06:00'], ['ASIA|other_after_first|in', 'Asia: after one side, the other side'],
+    ['LON_IB|touch_either|in', 'London IB high or low gets taken'], ['LON_IB|other_after_first|in', 'London IB: after one side, the other side'],
+    ['NY_IB|touch_either|in', 'NY IB high or low gets taken'], ['PD|touch_either|in', 'Opens inside prior day: touches its high or low'],
+    ['PD|touch_prior_close|all', "Touches yesterday's close"], ['C|HL75|reach|all', 'Day range reaches the p75 range line'],
+  ] },
+};
+KEYS.GOLD = KEYS.FX;
+const SIZE_KEYS = { U: [['RTH|day_range_pct', 'Cash-session range'], ['RTH_IB|width_pct', 'Initial balance'], ['GLOBEX|width_pct', 'Globex range']],
+  L: [['DAY|hl_pct', 'Day range (00–22 London)'], ['ASIA|width_pct', 'Asia range'], ['LON_IB|width_pct', 'London IB'], ['NY_IB|width_pct', 'NY IB'], ['CASH_IB|width_pct', 'Cash IB'], ['PRECASH|width_pct', 'Pre-cash range']] };
+
+let D, group = 'all';
+const pct = x => x == null ? '–' : (x * 100).toFixed(1) + '%';
+const pp = x => x == null ? '–' : `<span class="${x > 0.03 ? 'gp' : x < -0.03 ? 'gn' : ''}">${x > 0 ? '+' : ''}${(x * 100).toFixed(1)}</span>`;
+const LBL = { INFORMATIVE: 'structure', STRUCTURAL: 'geometry', BETWEEN: 'unclear', SMALL_N: 'small n', NO_NULL: 'no null' };
+const badge = l => `<span class="badge b-${l}">${LBL[l] || l}</span>`;
+const rowsOf = (inst, fr) => { const f = D.instruments[inst].frames[fr]; return f.rows.map(r => Object.fromEntries(f.cols.map((c, i) => [c, r[i]]))); };
+
+function renderKpis() {
+  const inst = $('inst').value, fr = $('frame').value, I = D.instruments[inst], f = I.frames[fr];
+  const rows = Object.fromEntries(rowsOf(inst, fr).map(r => [r.key, r]));
+  const out = [];
+  for (const [k, nm] of SIZE_KEYS[fr]) {
+    const s = f.sizes[k]; if (!s) continue;
+    out.push(`<div class="kpi"><span>${nm}</span><b>${s.p50.toFixed(2)}% <span class="muted">median</span></b><i>1σ ${(s.mean + s.sd).toFixed(2)}% · p75 ${s.p75.toFixed(2)}% · p90 ${s.p90.toFixed(2)}% · last year ${s.last250_p50.toFixed(2)}%</i></div>`);
+  }
+  for (const [k, nm] of ((KEYS[I.cls] || {})[fr] || [])) {
+    const r = rows[k]; if (!r) continue;
+    out.push(`<div class="kpi"><span>${nm}</span><b>${pct(r.rate)} <span class="muted">(${pct(r.null)})</span></b><i>gap ${pp(r.gap)} pts · n ${r.n} · ${badge(r.label)}</i></div>`);
+  }
+  $('kpis').innerHTML = out.join('');
+}
+
+function renderRows() {
+  const inst = $('inst').value, fr = $('frame').value, only = $('onlyInf').checked, q = $('q').value.toLowerCase();
+  const g = GROUPS.find(x => x[0] === group);
+  let rows = rowsOf(inst, fr).filter(r => !g[2] || g[2].includes(r.key.split('|')[0]));
+  if (only) rows = rows.filter(r => r.label === 'INFORMATIVE');
+  rows = rows.map(r => ({ ...r, txt: plain(r.key) })).filter(r => !q || r.txt.toLowerCase().includes(q) || r.key.toLowerCase().includes(q));
+  $('rows').innerHTML = `<tr><th class="l">Statistic</th><th>n days</th><th>Real</th><th>Random walk</th><th>Gap (pts)</th><th>95% CI</th><th>1st half</th><th>2nd half</th><th>Low vol</th><th>Mid vol</th><th>High vol</th><th>Label</th></tr>` +
+    rows.map(r => `<tr class="${r.n < 100 ? 'small' : ''}" title="${r.key}"><td class="l">${r.txt}</td><td>${r.n}</td><td><b>${pct(r.rate)}</b></td><td>${pct(r.null)}</td><td>${pp(r.gap)}</td>` +
+      `<td class="muted">${r.lo == null ? '' : `${(r.lo * 100).toFixed(1)} … ${(r.hi * 100).toFixed(1)}`}</td><td>${pp(r.h1)}</td><td>${pp(r.h2)}</td>` +
+      `<td>${pct(r.regLo)}</td><td>${pct(r.regMid)}</td><td>${pct(r.regHi)}</td><td>${badge(r.label)}</td></tr>`).join('');
+}
+
+function renderCross() {
+  const key = $('xkey').value, [fr] = key.split('@'), k = key.split('@')[1];
+  const out = [];
+  for (const [inst, I] of Object.entries(D.instruments)) {
+    if (!I.frames[fr]) continue;
+    const r = rowsOf(inst, fr).find(x => x.key === k); if (!r) continue;
+    out.push({ inst, cls: I.cls, ...r });
+  }
+  const order = { USIDX: 0, EUIDX: 1, GOLD: 2, FX: 3 };
+  out.sort((a, b) => order[a.cls] - order[b.cls] || (b.gap ?? 0) - (a.gap ?? 0));
+  $('xrows').innerHTML = `<tr><th class="l">Market</th><th class="l">Class</th><th>n</th><th>Real</th><th>Random walk</th><th>Gap (pts)</th><th>1st half</th><th>2nd half</th><th>Label</th></tr>` +
+    out.map(r => `<tr><td>${r.inst}</td><td class="l muted">${r.cls}</td><td>${r.n}</td><td><b>${pct(r.rate)}</b></td><td>${pct(r.null)}</td><td>${pp(r.gap)}</td><td>${pp(r.h1)}</td><td>${pp(r.h2)}</td><td>${badge(r.label)}</td></tr>`).join('');
+}
+
+function renderSizes() {
+  const inst = $('inst').value, fr = $('frame').value, s = D.instruments[inst].frames[fr].sizes;
+  const keys = Object.keys(s).sort();
+  $('sizes').innerHTML = `<tr><th class="l">Range</th><th>Unit</th><th>n</th><th>Average</th><th>1σ (avg + sd)</th><th>p25</th><th>Median</th><th>p75</th><th>p90</th><th>Last year median</th></tr>` +
+    keys.map(k => { const v = s[k], [rg, u] = k.split('|'); const unit = u.endsWith('adr') ? '× ADR' : '% of open';
+      return `<tr><td class="l">${RANGE[rg] || (rg === 'DAY' ? 'Day range (00–22 London)' : rg === 'RTH' ? 'Cash-session range' : rg)}</td><td class="muted">${unit}</td><td>${v.n}</td><td>${v.mean.toFixed(3)}</td><td>${(v.mean + v.sd).toFixed(3)}</td><td>${v.p25.toFixed(3)}</td><td><b>${v.p50.toFixed(3)}</b></td><td>${v.p75.toFixed(3)}</td><td>${v.p90.toFixed(3)}</td><td>${v.last250_p50.toFixed(3)}</td></tr>`; }).join('');
+}
+
+function setFrames() {
+  const I = D.instruments[$('inst').value];
+  const fs = Object.keys(I.frames).sort((a, b) => (a === 'U' ? -1 : 1));
+  $('frame').innerHTML = fs.map(f => `<option value="${f}">${f === 'U' ? 'US cash day (18:00 NY → 16:00 NY)' : 'London day (00:00 → 22:00 London)'}</option>`).join('');
+  updFrame();
+}
+function updFrame() {
+  const I = D.instruments[$('inst').value], f = I.frames[$('frame').value];
+  $('frameNote').textContent = `${f.sessions} sessions, ${f.first} → ${f.last}. Random-walk day range ÷ real day range: ${f.nullHlRatio}`;
+  renderKpis(); renderRows(); renderSizes();
+}
+function $(id) { return document.getElementById(id); }
+
+fetch('market-stats.json').then(r => r.json()).then(d => {
+  D = d;
+  $('built').textContent = `Data to ${d.built}. Rebuild: python scripts/market-stats/run.py && python scripts/market-stats/summarise.py (monthly).`;
+  const order = { USIDX: 0, EUIDX: 1, GOLD: 2, FX: 3 };
+  const insts = Object.keys(d.instruments).sort((a, b) => order[d.instruments[a].cls] - order[d.instruments[b].cls] || a.localeCompare(b));
+  $('inst').innerHTML = insts.map(i => `<option>${i}</option>`).join('');
+  $('groups').innerHTML = GROUPS.map(g => `<button data-g="${g[0]}" class="${g[0] === group ? 'on' : ''}">${g[1]}</button>`).join('');
+  $('groups').onclick = e => { const b = e.target.closest('button'); if (!b) return; group = b.dataset.g; [...$('groups').children].forEach(x => x.classList.toggle('on', x === b)); renderRows(); };
+  const xk = new Set();
+  for (const I of Object.values(d.instruments)) for (const [fr, f] of Object.entries(I.frames)) for (const r of f.rows) xk.add(fr + '@' + r[0]);
+  $('xkey').innerHTML = [...xk].sort().map(k => `<option value="${k}">${k.startsWith('U@') ? '[US cash] ' : ''}${plain(k.slice(2))}</option>`).join('');
+  $('xkey').value = [...xk].includes('L@ASIA|other_after_first|in') ? 'L@ASIA|other_after_first|in' : $('xkey').value;
+  $('inst').onchange = setFrames; $('frame').onchange = updFrame; $('onlyInf').onchange = renderRows; $('q').oninput = renderRows; $('xkey').onchange = renderCross;
+  setFrames(); renderCross();
+});
+</script>
+</body>
+</html>

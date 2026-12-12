@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -3702,6 +3702,41 @@
     ]
    ],
    "verdict": "BUILT (forward test running)"
+  },
+  {
+   "id": "market-stats",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "CONTEXT",
+   "title": "Market Stats: base rates of every reference level, vs a random walk",
+   "theory": "Owner 2026-12-12 (statistical-trader clip): IB taken 98%, overnight high/low 97-98%, other side 28%; plus Asia interaction and C.OG-style line stats, across all assets",
+   "why": "A stats page of key probabilities for targets and sizing, with each number shown next to what a random walk gives so geometry is not mistaken for edge",
+   "objective": "Descriptive (CONTEXT): rows labelled geometry / structure / unclear; structure needs 5+ pts, CI, both halves, BH, both nulls",
+   "steps": [
+    "prereg + A1 null",
+    "engine on 34 CFDs",
+    "audit: 30-min vol clock missed the open spike (A2, demote-only)",
+    "1-min re-run + control",
+    "page + book"
+   ],
+   "outcome": "Trader numbers reproduce and are geometry (NQ IB 96.2% vs walk 97.8; other side 22.9%). 898 structure rows in 4 families: Asia compressed (2x Asia after first break 44% vs 33%, 21/27 FX), quiet late days stay quiet (20/27 FX), touched lines stay broken (indices), opening first break holds",
+   "next": "Prereg candidates in plans/MARKET_STATS_BOOK.md s5 (Asia 2x follow target, late quiet-day trail, late low-line extension); monthly refresh",
+   "links": [
+    "market-stats.html",
+    "analysis/output/market-stats/RESULTS.md",
+    "plans/MARKET_STATS_BOOK.md",
+    "forge/MARKET_STATS_PREREG.md"
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Owner go; built, audited (null fault fixed), banked CONTEXT; page live on the next deploy."
+    ]
+   ],
+   "from": [
+    "tpo-initial-balance",
+    "asia-day-bias"
+   ]
   }
  ],
  "cog_questions": {

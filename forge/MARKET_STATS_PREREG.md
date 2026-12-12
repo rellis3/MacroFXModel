@@ -111,4 +111,11 @@ opening-range and IB gap. Fix: the same null with **1-minute slots** (`MS_SLOT=1
 null's numbers, and a row is labelled structure only if it is INFORMATIVE under **both** nulls. Controls kept:
 the random-walk-in control (0 INFORMATIVE rows on EURUSD/NQ/GOLD) is re-run on the 1-minute null.
 
-## RESULTS
+## RESULTS — run 2026-12-12
+
+**CONTEXT.** Full write-up: `analysis/output/market-stats/RESULTS.md`. Mirror passed; random-walk control 0
+INFORMATIVE rows on both nulls; A2 fixed a null fault at the opens. 8,594 rows: 5,865 geometry, 898 structure (both
+nulls), 2,058 unclear, 1,773 small n. The trader's IB/overnight touch rates reproduce within ~2 pts and are geometry.
+Structure concentrates in four families: Asia compression (breaks run 2-3x Asia more than random, 21-23/27 FX), day
+shape persistence (quiet late days stay quiet, 20/27 FX), line touches that stay broken (indices, gold, 13/27 FX) and
+opening-range first breaks that hold. All are prereg candidates, none is a strategy.

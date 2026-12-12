@@ -2723,6 +2723,14 @@ export const DESK_EVIDENCE = [
     use: 'Close location of a 30-minute candle carries nothing to the next 30 minutes or the close on index futures, at the IB or anywhere else.',
   },
   {
+    id: 'market-stats', domain: 'price', verdict: 'context', date: '2026-12-12', doc: 'forge/MARKET_STATS_PREREG.md',
+    also: ['analysis/output/market-stats/RESULTS.md', 'plans/MARKET_STATS_BOOK.md', 'market-stats.html'],
+    instruments: ['NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURGBP', 'EURJPY', 'GBPJPY', 'AUDJPY', 'EURCHF', 'EURAUD', 'EURCAD', 'EURNZD', 'GBPAUD', 'GBPCAD', 'GBPCHF', 'GBPNZD', 'AUDCAD', 'AUDCHF', 'AUDNZD', 'CADCHF', 'CADJPY', 'CHFJPY', 'NZDCAD', 'NZDJPY'],
+    claim: 'Statistical-trader base rates (IB / overnight / Asia / opening range / prior day / ladder-line touch, break and extension odds, range sizes) on 34 CFDs 2016-2026-12, each vs a same-day vol-clock random walk (1-minute slots).',
+    result: 'Descriptive. Mirror and random-walk control clean (0 false structure rows). 8,594 rows: 5,865 geometry (within 3 pts of the walk), 898 structure on both nulls. Trader numbers reproduce and are geometry: NQ IB taken 96.2% (walk 97.8), other side after IB break 22.9% (27.2), Globex high/low 95.8% (96.1). Structure families: Asia compressed 11-23% vs its bars, so breaks reach 2x Asia 44% vs 33% (21/27 FX); quiet at 16:00 London stays quiet (new high/low 56% vs 65%, 20/27 FX); touched lines stay broken (US indices close back inside p75 42% vs 50%); late low-line p50 touch on indices extends to p75 34% vs 21% (4/4); opening-range first break holds (London IB other side 58% vs 63%).',
+    use: 'Quote touch rates as base rates for targets, labelled geometry where they are. Do not call the IB/overnight 96-98% an edge. Structure families are prereg candidates only (book section 5). A small Asia is not a small day; Asia direction is still not a day call (asia-day-bias).',
+  },
+  {
     id: 'residual-pca-wide10', domain: 'price', verdict: 'null', date: '2026-10-31', doc: 'forge/RESIDUAL_PCA_FAMILY_PREREG.md', also: ['analysis/output/residual-pca-family/RESULTS.md', 'education/residual_pca_currency_test/RESULTS.md'],
     claim: 'C.OG micro bank q1 (mean reversion of PCA residuals, the lesson loop unchanged: window 120, K by the noise-band rule, dead band 0.2, cap 1.5, factor-neutral) works on a wider basket: FX8 + gold + silver, 17:00 New York closes, next-day residual.',
     result: '2018-06 to 2026-08 (2,108 signal days, K 2): daily IC +0.0075 [-0.010, +0.025], NW t 0.85, p 0.20; IS +0.006, OOS +0.009 (gate needed p <= 0.05); MDE 0.027 vs bar 0.03, CI excludes the bar. Gold/silver residuals trend IS (-0.04/-0.02). Book net Sharpe IS -0.49, OOS +0.05, OOS 2x cost -0.15. Engine reproduces the banked q1 run exactly.',
@@ -6519,6 +6527,7 @@ const POWER = {
   'tpo-ib-strategy': { n: '1,024 / 1,023 follow and 1,339 / 1,320 fade trades', note: 'MDE 0.18-0.35R vs bar 0.05R: underpowered by design' },
   'tpo-ib-flow': { n: '1,038-1,371 events per cell (proxy); 49 real-aggressor sessions descriptive', note: 'MDE 0.115-0.138 per SD vs bar 0.15; proxy only' },
   'tpo-ib-candle': { n: '1,038-1,371 events per cell', note: 'MDE 0.115-0.138 per SD vs bar 0.15: powered' },
+  'market-stats': { n: '2,700-2,830 sessions per market; conditional rows 100-2,800', note: 'descriptive; full-sample row SE ~1 pt, n~300 rows cannot reach structure below ~8 pts' },
   'value-migration-nq-strategy': { n: '2,606 sessions, 804 to 11,793 trades per cell, 24 cells', note: '14 cells powered (MDE vs random <= lift needed from the cost-only control to +0.05R), 10 underpowered' },
   'close-window-momentum': { n: '2,356 and 2,350 futures days (week-cluster bootstrap)', note: 'MDE 0.015/0.018 (slope) and 0.022/0.027 (first half hour) vs bars 0.025/0.035: powered; all four bars ruled out' },
   'close-window-momentum-gamma': { n: '216 and 174 negative-gamma days of 636 and 611 (2020-11 to 2026-08)', note: 'beta_neg MDE 0.042/0.061 vs 0.066; interaction MDE 0.055 (NQ, powered) / 0.075 (ES, underpowered by design) vs 0.058' },
