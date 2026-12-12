@@ -24985,6 +24985,47 @@ app.post('/api/econ-surprise/us-jobs-gap', (req, res) => {
   if (!_usJobsGap.running) _usJobsGapRun({ dry: req.query.dry === '1', from: req.query.from || undefined, to: req.query.to || undefined }).catch(() => {});
   res.json({ ok: true, started: true, dry: req.query.dry === '1' });
 });
+// THE 2025-04..2026-09 HOLE (2026-12-12, js/surpriseHoleFill.js): most US headline series and a few EU/GB/CA/CH ones held no print between the
+// ForexFactory archive (to 2025-04-04) and the live capture (from ~2026-09). backfill/surprise_hole_fill.json holds those prints, ForexFactory-named,
+// from Nasdaq's daily lists (actual + consensus), built offline by scripts/build_surprise_hole_fill.mjs. It is merged ONCE per file version: no
+// network, one store write, outside the London quiet windows (00:00-00:45 rebuild, 06:45-07:15 and 20:45-21:15 broadcasts), at most one try a day.
+// A row is added only where the store holds no print of that release (same series, or same family + actual under another name, within 36 h), so a
+// stored actual is never overwritten and nothing is counted twice; every added row carries src 'nasdaq-hole'. Status: GET /api/econ-surprise/hole-fill.
+import { runHoleFill as _holeFillRunCore, shouldRun as _holeShouldRun, holeCoverage as _holeCoverage, HOLE as _HOLE } from './js/surpriseHoleFill.js';
+const _HOLE_FILL_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'backfill', 'surprise_hole_fill.json');
+const _HOLE_FILL_KV = 'econ_surprise_hole_fill_v1';
+let _holeFill = { running: false, last: null };
+function _holeFillPack() { try { const p = JSON.parse(fs.readFileSync(_HOLE_FILL_FILE, 'utf8')); return { version: p.version, source: p.source, from: p.from, to: p.to, count: p.count, rows: _expandBackfill(p) }; } catch { return null; } }
+async function _holeFillRun() {
+  if (_holeFill.running) return { skipped: 'running' };
+  const pack = _holeFillPack();
+  if (!pack) return { skipped: 'no fill file' };
+  if (_holeFill.last?.version === pack.version && _holeFill.last?.done) return { skipped: 'done for this file' };
+  _holeFill.running = true;
+  try {
+    const out = await _holeFillRunCore({ pack,
+      loadState: async () => { const raw = await kv.getStrict(_HOLE_FILL_KV); return raw ? JSON.parse(raw) : null; },
+      saveState: st => kv.put(_HOLE_FILL_KV, JSON.stringify(st)),
+      readStore: () => _readSurpriseStore({ raw: true }),
+      writeStore: async rows => { await kv.put(_SURPRISE_KV, JSON.stringify({ data: { rows, updatedAt: Date.now() }, timestamp: Date.now() })); _relHistCache = { at: 0, rows: null }; _lsr0.store = { at: 0, rows: _lsr0.store.rows }; } });
+    if (out.done || out.error) { _holeFill.last = out; console.log(`[hole-fill] ${out.error ? `failed: ${out.error}` : `+${out.added} prints of ${out.candidates} in the file (${out.skipped.sameSeries} already held, ${out.skipped.sameRelease} held under another name)`}`); }
+    else if (out.state?.done && out.state.version === pack.version) _holeFill.last = out.state;
+    return out;
+  } finally { _holeFill.running = false; }
+}
+// read-only: the file's coverage and the saved run record; ?store=1 also counts what the store holds inside the hole now (reads the whole store)
+app.get('/api/econ-surprise/hole-fill', async (req, res) => {
+  try {
+    const pack = _holeFillPack();
+    let state = null; try { const raw = await kv.getStrict(_HOLE_FILL_KV); state = raw ? JSON.parse(raw) : null; } catch (e) { state = { unread: e.message }; }
+    const out = { ok: true, hole: _HOLE, running: _holeFill.running, state, next: _holeShouldRun(state, pack?.version),
+      file: pack ? { version: pack.version, source: pack.source, from: pack.from, to: pack.to, count: pack.count, coverage: _holeCoverage(pack.rows) } : null };
+    if (req.query.store === '1') out.store = _holeCoverage(await _readSurpriseStore());
+    res.json(out);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+svcTimeout('econPollers', () => _holeFillRun().catch(e => console.warn('[hole-fill]', e.message)), 12 * 60_000);
+svcInterval('econPollers', () => _holeFillRun().catch(e => console.warn('[hole-fill]', e.message)), 60 * 60_000);
 // after a restart: carry on with any job that was cut off (not done, no error)
 svcTimeout('econPollers', async () => {
   const all = await _econFixLoad();
