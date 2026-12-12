@@ -111,6 +111,23 @@ opening-range and IB gap. Fix: the same null with **1-minute slots** (`MS_SLOT=1
 null's numbers, and a row is labelled structure only if it is INFORMATIVE under **both** nulls. Controls kept:
 the random-walk-in control (0 INFORMATIVE rows on EURUSD/NQ/GOLD) is re-run on the 1-minute null.
 
+### A3 — 2026-12-12 — POST-HOC (results seen): the playbook layer, descriptive only
+Owner asked for the statistics a statistical trader trades from. Added `scripts/market-stats/playbook.py` (same data, sessions,
+seed and 1-minute vol-clock null; outputs `analysis/output/market-stats/playbook/` and `market-stats-playbook.json`). For each
+main range (Asia, London IB, New York IB, prior day, pre-cash, cash IB, Globex, RTH IB, RTH OR15, prior RTH) it adds:
+(1) adverse move before each touch and time of touch; (2) a clock table every 30 minutes: given the sides taken so far and
+where price sits, the chance of each side later (range clock, days opening inside only) and of a new day high / low (day
+clock, by range used vs ADR and position); (3) splits by weekday and by US CPI / NFP / FOMC days (calendar tags; days past
+calendar coverage untagged); (4) the rate over the last 250 sessions; (5) alternative definitions of the "overnight high
+taken, low ~2%" claim; (6) fixed trade templates after the first break, in R: FADE (target mid or other side, stop 0.25 /
+0.5 / 1.0 x range beyond) and BREAK (target 0.5 / 1.0 x beyond, stop 0.25 x / mid / other side), held to the window end at
+most. Fill rule, headline = honest: stop counted on the entry bar, target not, a bar touching both is a loss; the
+optimistic bound (target counted on the entry bar, stop not) is reported next to it. Costs: measured OANDA spread for FX and
+gold (/api/spread-profile, entry-hours mean, saved with the outputs), estimates for indices, one spread per round trip.
+**Nothing here is promoted.** A template whose net R has a CI above 0 in both halves after BH (q 0.10 over every template
+in the market) is shown as an "edge candidate" for a new prereg and a forward test, never as a result. Every other number
+is a description of what happened, for targets, stops and timing.
+
 ## RESULTS — run 2026-12-12
 
 **CONTEXT.** Full write-up: `analysis/output/market-stats/RESULTS.md`. Mirror passed; random-walk control 0
