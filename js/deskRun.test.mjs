@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS } from './deskRoles.js';
+import { parseRole, selectEvidence, sliceText, buildAnalystPrompt, buildHeadPrompt, feedBlock, shareBudget, priceLadder, scandiContext, groupData, SCANDI_DIGITS, roleKeywords, evidenceBlock, evidenceStatus, EVIDENCE_BUDGET } from './deskRoles.js';
 import { SHORTER, runDesk, runSummary, CAPS } from './deskRun.js';
 import { DESK_SKILLS, expandFeeds, buildDeskPack, allInstruments, DESK_CCYS, DESK_UNIVERSE } from './deskPack.js';
 import { DESK_EVIDENCE } from './deskEvidence.js';
@@ -49,6 +49,24 @@ await t('selectEvidence: domain filter, validated first then nulls, capped; "val
   const v = selectEvidence(DESK_EVIDENCE, ['validated'], { max: 500 });
   assert.ok(v.every(e => e.verdict === 'validated') && new Set(v.map(e => e.domain)).size > 1);
   assert.deepEqual(selectEvidence(DESK_EVIDENCE, []), []);
+});
+
+await t('selectEvidence by relevance within a budget; reopened entries marked NOT SETTLED (validation 2026-12-12)', async () => {
+  const fs = await import('node:fs');
+  const role = parseRole(fs.readFileSync(new URL('../desk/roles/yields_curve.md', import.meta.url), 'utf8'), 'yields_curve.md');
+  const ev = selectEvidence(DESK_EVIDENCE, role.evidence, { keywords: roleKeywords(role), budget: EVIDENCE_BUDGET });
+  const ids = ev.map(e => e.id);
+  for (const id of ['curve-inversion', 'bull-steepener-fx', 'yield-ladder-nq']) assert.ok(ids.includes(id), `${id} reaches the curve analyst`);
+  assert.ok(evidenceBlock(ev).length <= EVIDENCE_BUDGET, 'held to the budget');
+  assert.ok(ev.length > 30, 'more than the old fixed 30 when they fit');
+  assert.ok(ev.some(e => e.verdict === 'context') && ev.some(e => e.verdict === 'underpowered'), 'context and underpowered entries are no longer crowded out');
+  // a reopened null reads as open, before its verdict
+  const cle = DESK_EVIDENCE.find(e => e.id === 'credit-leads-equities');
+  assert.match(evidenceBlock([cle]), /^- \[credit-leads-equities \| NOT SETTLED, reopened by the code audit: TESTED NULL/);
+  assert.equal(evidenceStatus(DESK_EVIDENCE.find(e => e.id === 'yield-ladder-nq')), '');
+  const { prompt, system, meta } = buildAnalystPrompt({ role, pack, ledger: DESK_EVIDENCE });
+  assert.match(system, /NOT SETTLED \(reopened or unverified by the code audit\) is open either way/);
+  assert.ok(meta.evidence.includes('curve-inversion')); assert.ok(prompt.length > 0);
 });
 
 await t('slice text: gaps named, stale flagged, data cut to budget', () => {

@@ -25,7 +25,7 @@ import { citable } from './deskEvidence.js';
 import { CACHE_MARK } from './modelRouter.js';
 import { sliceFeed } from './deskSlices.js';
 import { SCHEMA_PROMPTS } from './deskSchemas.js';
-import { DESK_UNIVERSE, instrumentLegs, allInstruments } from './deskPack.js';
+import { DESK_UNIVERSE, DESK_FEEDS, instrumentLegs, allInstruments } from './deskPack.js';
 
 const REQUIRED = ['id', 'layer', 'tier', 'output'];
 
@@ -48,23 +48,68 @@ export function parseRole(text, file = 'role') {
 }
 
 const VERDICT_RANK = { validated: 0, null: 1, context: 2, underpowered: 3 };
+/** Characters of Evidence Book text one analyst gets (the old 30-entry cap was ~15 KB for macro; all 139 macro entries are ~80 KB). */
+export const EVIDENCE_BUDGET = 32_000;
 
 /**
  * The Evidence Book entries a role sees: its domains, validated first, then nulls (they stop the role claiming
  * things already tested and found empty), newest first within each, capped at `max`. The domain "validated"
  * means every validated finding, whatever its domain (the evidence clerk's view).
  */
-export function selectEvidence(ledger, domains, { max = 30 } = {}) {
+export function selectEvidence(ledger, domains, { max = 30, keywords = null, budget = 0 } = {}) {
   if (!domains?.length) return [];
   const all = domains.includes('validated');
   const pick = ledger.filter(e => (all && e.verdict === 'validated') || domains.includes(e.domain));
   pick.sort((a, b) => (VERDICT_RANK[a.verdict] ?? 9) - (VERDICT_RANK[b.verdict] ?? 9) || String(b.date).localeCompare(String(a.date)));
-  return pick.slice(0, max);
+  if (!keywords) return pick.slice(0, max);
+  return selectByRelevance(pick, keywords, { budget });
+}
+
+// ── relevance (validation 2026-12-12) ─────────────────────────────────────────────────────────────────────────────
+// The fixed cap handed every macro analyst the same first 30 of 139 macro entries (validated, then nulls, newest first), so the
+// curve analyst never saw curve-inversion (null) or bull-steepener-fx ('do not read curve shape as a week-ahead FX cue'), and no
+// context or underpowered macro entry reached any macro analyst. All 139 are ~80 KB, too much for one analyst prompt. So the
+// entries are ranked by how much their id and claim share with the role (its own text and the ids of the feeds it reads),
+// rarer shared words counting more (idf), then by verdict and date; validated entries fill up to half of a character budget
+// first (about twice the old 30-entry block), then every entry by relevance fills the rest. With no budget, all of them.
+const EV_STOP = new Set(['that', 'this', 'with', 'from', 'than', 'then', 'into', 'over', 'more', 'less', 'each', 'when', 'what', 'which', 'where', 'whether', 'their', 'there',
+  'have', 'been', 'does', 'only', 'also', 'same', 'next', 'days', 'day', 'session', 'sessions', 'test', 'tested', 'tests', 'after', 'before', 'about', 'other', 'every', 'they',
+  'them', 'your', 'says', 'said', 'role', 'desk', 'data', 'feed', 'feeds', 'read', 'reads', 'impact', 'currency', 'currencies', 'market', 'markets', 'move', 'moves', 'moved',
+  'level', 'levels', 'change', 'week', 'month', 'year', 'today', 'between', 'against', 'under', 'above', 'below', 'while', 'would', 'could', 'should', 'will', 'make', 'makes']);
+const evStems = t => (String(t ?? '').toLowerCase().match(/[a-z][a-z0-9]{2,}/g) ?? []).filter(w => !EV_STOP.has(w)).map(w => w.slice(0, 6));
+/** The words a role is about: its prompt text and the ids of every feed in the slices it reads. */
+export function roleKeywords(role) {
+  const feeds = DESK_FEEDS.filter(f => (role?.reads ?? []).includes(f.skill)).map(f => f.id.replace(/[/?:=-]/g, ' '));
+  return new Set(evStems(`${role?.body ?? ''} ${feeds.join(' ')}`));
+}
+const entryLine = e => `- [${e.id} | ${evidenceStatus(e)}${citable(e).tag}] ${e.claim}. USE: ${e.use}`;
+export function selectByRelevance(entries, keywords, { budget = 40_000 } = {}) {
+  const kw = keywords instanceof Set ? keywords : new Set(keywords ?? []);
+  const toks = entries.map(e => new Set(evStems(`${String(e.id).replace(/-/g, ' ')} ${e.claim ?? ''}`)));
+  const df = new Map(); for (const t of toks) for (const w of t) df.set(w, (df.get(w) ?? 0) + 1);
+  const N = entries.length || 1;
+  const scored = entries.map((e, i) => { let sc = 0; for (const w of toks[i]) if (kw.has(w)) sc += Math.log(1 + N / df.get(w)); return { e, sc, i }; });
+  scored.sort((a, b) => b.sc - a.sc || a.i - b.i);   // ties keep the verdict-then-date order
+  // two passes: validated entries first (most relevant first) up to half the budget, then every entry by relevance to the full budget
+  const out = new Set(); let used = 0;
+  const fill = (xs, cap) => { for (const { e } of xs) { if (out.has(e)) continue; const n = entryLine(e).length + 1; if (budget && used + n > cap) continue; used += n; out.add(e); } };
+  fill(scored.filter(x => x.e.verdict === 'validated'), budget ? budget / 2 : Infinity);
+  fill(scored, budget || Infinity);
+  return scored.filter(x => out.has(x.e)).map(x => x.e);
+}
+
+/**
+ * The audit status in front of the verdict, so a reopened result is read as open (validation 2026-12-12: analysts wrote
+ * 'credit-leads-equities: TESTED NULL' and 'basis-stress-usd: TESTED NULL' though both are REOPENED by the code audit).
+ */
+export function evidenceStatus(e) {
+  const st = citable(e).audit?.status;
+  return st === 'reopened' ? 'NOT SETTLED, reopened by the code audit: ' : st === 'unverified' ? 'NOT SETTLED, unverified by the code audit: ' : '';
 }
 
 export function evidenceBlock(entries) {
   if (!entries.length) return '(no Evidence Book entries for this role)';
-  return entries.map(e => `- [${e.id} | ${citable(e).tag}] ${e.claim}. USE: ${e.use}`).join('\n');
+  return entries.map(entryLine).join('\n');
 }
 
 /** One feed as prompt text: a header with status and age, then its slice (js/deskSlices.js) cut to `budget` characters. */
@@ -111,13 +156,14 @@ const RULES = `Rules:
 - Use only the data below and the Evidence Book entries given. Never invent a number. Name the feed id behind every claim.
 - A feed marked GAP or STALE must be named in "gaps" if it mattered; a gap is not evidence that nothing happened.
 - An Evidence Book entry tagged null or underpowered means the desk tested that idea and found no reliable edge: do not lean on it as if it worked.
+- An entry marked NOT SETTLED (reopened or unverified by the code audit) is open either way: never call it a tested null or a validated result; say "not settled (reopened)" and do not lean on it.
 - Context, not trade signals: you describe what the data says and what it means for currencies and risk.
 - Reply with JSON only, no text before or after it, in exactly this shape:`;
 
 /** The system and user prompts for one analyst. */
 export function buildAnalystPrompt({ role, pack, ledger, maxChars }) {
   const slice = sliceText(pack, role.reads, { maxChars });
-  const ev = selectEvidence(ledger, role.evidence);
+  const ev = selectEvidence(ledger, role.evidence, { keywords: roleKeywords(role), budget: EVIDENCE_BUDGET });
   const system = `${role.body}\n\n${RULES}\n${SCHEMA_PROMPTS[role.output]}`;
   const prompt = `Desk date: ${pack.date} (pack built ${pack.builtAt}).\n\n## Evidence Book entries for your area\n${evidenceBlock(ev)}\n\n${CACHE_MARK}## Today's data\n${slice.text}`;
   return { system, prompt, meta: { feeds: slice.feeds, usable: slice.usable, evidence: ev.map(e => e.id) } };
