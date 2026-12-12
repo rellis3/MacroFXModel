@@ -40102,14 +40102,24 @@ async function _rrxBars(inst, fromMs, toMs) {
 async function _rrxMeasure(rec, horizon) {
   const h = `m${horizon}`, moves = {}, errors = {};
   const ids = [...new Set([...rec.markets.map(m => m.id).filter(id => id !== 'dx'), ...(rec.markets.some(m => m.id === 'dx') ? _rrx.DX_BASKET.map(([id]) => id) : [])])];
+  const whys = {};
   for (const id of ids) {
     const inst = _rrx.REACTION_MARKETS[id]?.inst; if (!inst) continue;
-    try { moves[id] = _rrx.moveFromBars(await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000), rec.ms, horizon); }
+    try {
+      const bars = await _rrxBars(inst, rec.ms - 16 * 60_000, rec.ms + (horizon + 1) * 60_000);
+      moves[id] = _rrx.moveFromBars(bars, rec.ms, horizon);
+      if (moves[id] == null) {   // say why instead of a bare null (the US 2y CFD printed nothing after 2026-12-04)
+        let last = null;
+        if (!bars.length) { try { const c = await _pxCandles(inst, { granularity: 'M1', price: 'M', count: 1, to: new Date(Math.min(rec.ms + horizon * 60_000, Date.now())).toISOString() }, { timeoutMs: 15_000 }); last = c.length ? Date.parse(c.at(-1).time) : null; } catch { /* reason without the date */ } }
+        whys[id] = _rrx.noMoveReason(bars, rec.ms, horizon, last);
+      }
+    }
     catch (e) { errors[id] = e.message; }
     await new Promise(r => setTimeout(r, 80));
   }
   moves.dx = _rrx.dxMove(moves);
-  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null })) }, errors };
+  if (moves.dx == null && _rrx.DX_BASKET.some(([id]) => whys[id])) whys.dx = 'not measured: a leg of the dollar basket has no price';
+  return { rec: { ...rec, markets: rec.markets.map(m => ({ ...m, [h]: moves[m.id] ?? null, ...(whys[m.id] ? { [`why${horizon}`]: whys[m.id] } : {}) })) }, errors };
 }
 async function _rrxTick(trigger = 'poll') {
   if (_rrxRunning) return { ok: false, why: 'already running' };
@@ -40166,13 +40176,13 @@ app.get('/api/release-reactions', async (req, res) => {
     const study = await _rrxStudy(), all = _rrxCombined(study), summary = _rrx.summarise(all), n = Math.min(300, Math.max(1, parseInt(req.query.n) || 30));
     if (req.query.pack) {   // the events_news analyst's feed: the summary and the latest live reads, small
       const slim = r => ({ at: r.at, country: r.country, event: r.event, family: r.family, surprise: r.surprise?.diffText ?? r.surprise?.diff, z: r.surprise?.z ?? null, regime: r.regime?.tone ?? null, label30: r.label30 ?? null, label240: r.label240 ?? null,
-        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null })) });
+        moves: (r.markets ?? []).slice(0, 4).map(m => ({ m: m.label, m30: m.m30 ?? null, exp30: m.exp30 ?? null, m240: m.m240 ?? null, exp240: m.exp240 ?? null, ...(m.why30 || m.why240 ? { why: m.why30 ?? m.why240 } : {}) })) });
       return res.json({ ok: true, asOf: _rrx0.log[0]?.at ?? study.recs.at(-1)?.at ?? null, note: _RRX_NOTE, summaryText: _rrx.summaryText(summary),
         byFamily: summary.filter(r => r.regime === 'all').slice(0, 10).map(r => ({ family: r.family, n: r.n, live: r.live, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn, labels: r.m30.labels }, m240: { expected: r.m240.expected, pricedIn: r.m240.pricedIn } })),
         byRegime: summary.filter(r => r.family === 'ALL' && r.regime !== 'all').map(r => ({ regime: r.regime, n: r.n, m30: { expected: r.m30.expected, pricedIn: r.m30.pricedIn } })),
-        recent: _rrx0.log.slice(0, 8).map(slim) });
+        recent: _rrx0.log.slice(0, 8).map(_rrx.explainNulls).map(slim) });
     }
-    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
+    res.json({ ok: true, lastRun: _rrx0.lastRun, muted: !tgOn('surpriseReader'), live: _rrx0.log.slice(0, n).map(_rrx.explainNulls), studyN: study.recs.length, recent: all.slice(0, n), summary, summaryText: _rrx.summaryText(summary), note: _RRX_NOTE });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/release-reactions/run', async (_req, res) => { try { res.json(await _rrxTick('manual')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
