@@ -451,8 +451,8 @@ export const HELIX_GUIDES = [
       'A gold beacon at the front marks a market at the 90th percentile or above, or the 10th or below, of its own history (52 weeks minimum). JPY, CAD and CHF are in USD-pair terms.'
     ],
     unusual: 'A gold beacon: positioning at an extreme of its own past.',
-    notTell: 'Who holds what, not which way the market goes. The registered test found crowded positioning does not predict returns (cot-positioning-factor null). One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
-    evidence: ['cot-positioning-factor', 'positioning-into-release-direction'],
+    notTell: 'Who holds what, not which way the market goes. Registered tests found COT features add nothing out of sample to a price, vol and macro baseline (cot-crowding-p9, p10: null); the direct direction test (cot-positioning-factor) is reopened, so it is not quoted as settled. One release-day result passed (price drifted slightly against a crowded book) but waits for held-out confirmation.',
+    evidence: ['cot-crowding-p9', 'cot-crowding-p10', 'positioning-into-release-direction'],
     lesson: null,
   },
   {
