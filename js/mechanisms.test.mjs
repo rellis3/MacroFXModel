@@ -119,8 +119,9 @@ t('the two mechanisms that contradict the textbook say so explicitly', () => {
   // oil -> breakevens has NO lag here, which is the opposite of the usual telling
   assert.match(MECHANISMS['oil-breakevens'].tested, /NO lag/);
   assert.match(MECHANISMS['oil-breakevens'].tested, /disagreement, not delay/);
-  // "fear gold" is a banked null on this desk
-  assert.match(MECHANISMS['which-gold'].tested, /NULL/);
+  // "fear gold" is banked underpowered (fear-gold re-run 2026-11-28; was null)
+  assert.match(MECHANISMS['which-gold'].tested, /UNDERPOWERED/);
+  assert.doesNotMatch(MECHANISMS['which-gold'].tested, /tested NULL/);
 });
 
 t('nothing in the teaching layer promises a forward edge', () => {
