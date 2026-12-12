@@ -139,4 +139,23 @@ with a block-bootstrap 95% CI above 0, and (b) its mean stop-odds Brier is below
 the CI of (a) covers 0 and (b) is not lower, UNDERPOWERED if fewer than 60 sessions or fewer than 20 stops hit.
 Description either way: the book river is shown as "being scored" until Q6 reads. Decided before any book snapshot.
 
+### A5 — 2026-12-12 — PRE-RESULTS: Q7, the chosen path (phase 3)
+Owner, 2026-12-12: "a million paths laid out, then a single line draws through it", picked by all the analysis layers.
+`js/core/multiverse.js chosenPath`. The lean is set by the macro outlook (`js/core/macroOutlook.js`, layer 4). Its 1-day bias and its
+validated 5- and 20-day rules each count at their **tested hit rate**; untested leans count 50%. Each view is spread over
+its tested hold and over the share of the session left (`leanFromOutlook`), and the views are added in z. The cloud is
+tilted to that probability of closing up (exponential tilting: the least change to the weights that hits it). The line is
+the tilted cloud's weighted medoid: the real past session closest, slot by slot, to all the others. At 07:00, 12:00 and
+15:00 the lean, the tilted close quantiles and the line are stored with the snapshot, before the outcome. After 22:10 they
+are scored: (a) CRPS of the tilted close against the untilted cloud; (b) mean |line - realised path| per quarter-hour in sigma
+units, against a flat line at the price (the "nothing moves" path).
+**Q7a (the lean)**: over the first 60 sessions, rows where the lean is off 50% by more than half a point. VALIDATED if
+the pooled tilt skill (1 - tilted CRPS / untilted CRPS) is > 0 with a date-block bootstrap 95% CI above 0. NULL if the CI
+covers 0 or sits below it. UNDERPOWERED if fewer than 300 leaning rows.
+**Q7b (the line)**: over the same 60 sessions, every row. VALIDATED if the pooled line skill (1 - line error / flat error)
+is > 0 with CI above 0. NULL otherwise. A NULL here means the line is a picture of a typical day, not a forecast of
+this one, and is labelled that way.
+Until Q7 reads, the line is shown as "being scored". It never carries a long/short call into published output (Helix
+programmes, podcast). Decided before any chosen-path snapshot was stored.
+
 ## RESULTS
