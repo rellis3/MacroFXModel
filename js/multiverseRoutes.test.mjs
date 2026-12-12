@@ -78,7 +78,7 @@ assert.equal(JSON.stringify(store.get(k)), snap);
   const r5 = new Map(), st5 = new Map(store);
   const outlookBody = { data: { today: '2026-12-10', assets: { EURUSD: { asset: 'EURUSD', horizons: { h1: { view: 'LONG', prob: 0.56 }, h5: { view: 'LEAN SHORT', prob: 0.5 }, h20: { view: 'NEUTRAL', prob: 0.5 } } } } } };
   mountMultiverse({ get: (p, h) => r5.set(p, h) }, { r2Get: async x => (st5.has(x) ? structuredClone(st5.get(x)) : null), r2Put: async (x, v) => { st5.set(x, structuredClone(v)); return true; },
-    getBars: async () => recent, now: () => NOW, log: { log() {} }, localDir: null, getOutlook: async () => outlookBody });
+    getBars: async () => recent, now: () => NOW, log: { log() {} }, localDir: null, getOutlook: async date => (date === '2026-12-10' ? outlookBody : null) });
   const c = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r5.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '40' } }, res)).catch(reject); });
   assert.equal(c.ok, true, c.error); assert.ok(c.chosen, 'the cloud carries the chosen line');
   assert.equal(c.chosen.pts.length, 88 - c.k); assert.equal(c.chosen.lean.source, 'macro-outlook');
@@ -107,10 +107,13 @@ assert.equal(JSON.stringify(store.get(k)), snap);
 {
   const sat = Date.parse('2026-12-12T15:00:00Z'), r3 = new Map();
   mountMultiverse({ get: (p, h) => r3.set(p, h) }, { r2Get: async x => (store.has(x) ? structuredClone(store.get(x)) : null), r2Put: async () => true,
-    getBars: async () => synth('2026-11-20T00:00:00Z', Date.parse('2026-12-11T22:00:00Z'), 11), now: () => sat, log: { log() {} }, localDir: null, buildInsts: [] });
+    getBars: async () => synth('2026-11-20T00:00:00Z', Date.parse('2026-12-11T22:00:00Z'), 11), now: () => sat, log: { log() {} }, localDir: null, buildInsts: [],
+    getOutlook: async date => ({ data: { today: '2026-12-12', assets: { EURUSD: { horizons: { h1: { view: 'LONG', prob: 0.7 } } } } } }) });
   const w = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r3.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '0' } }, res)).catch(reject); });
   assert.equal(w.ok, true, w.error); assert.equal(w.lastSession, true); assert.equal(w.date, '2026-12-11'); assert.equal(w.k, 28); assert.equal(w.closed, true);
   assert.equal(w.wd, 4, 'Friday weights, not Saturday');
+  const w2 = await new Promise((resolve, reject) => { const res = { set() {}, status() { return res; }, json: resolve }; Promise.resolve(r3.get('/api/multiverse/cloud')({ query: { inst: 'EURUSD', paths: '20' } }, res)).catch(reject); });
+  assert.equal(w2.chosen.lean.source, null, "Saturday's outlook is never laid on Friday's replay"); assert.ok(Math.abs(w2.chosen.pUp - 0.5) < 1e-12);
 }
 
 // 7. the scorecard: real results beat dev results, missing ones are null, the forward record comes from R2

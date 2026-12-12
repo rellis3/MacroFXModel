@@ -379,7 +379,7 @@ export function percentileOf(qv, y, qs = null) {
 // With no tested lean (p = 0.5) the cloud stays symmetric and the line is simply the most typical shape of the day.
 
 /** Standard normal CDF (Abramowitz-Stegun 7.1.26 via erf) and its inverse (Acklam). */
-export function normCdf(z) { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
+export function normCdf(z) { if (z === 0) return 0.5; const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); }
 export function normInv(p) {
   p = Math.min(1 - 1e-9, Math.max(1e-9, p));
   const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],

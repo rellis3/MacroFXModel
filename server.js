@@ -8157,7 +8157,7 @@ const _multiverse = _mountMultiverse(app, { r2Get: _r2GetJSON, r2Put: _r2PutJSON
     _mvBarsCache.set(sym, { at: Date.now(), bars }); return bars;
   },
   getBook: async () => (await _sbJson(_SB_TRADES, [])) ?? [],
-  getOutlook: () => _coreMacroOutlookStore(),   // phase 3 chosen path: the macro outlook's views (1-day bias + validated 5/20-day rules) at their tested rates
+  getOutlook: async date => (date ? await _sbJson(_MO_KEY(date), null) : null) ?? (date === _dpLondonDate(Date.now()) ? await _coreMacroOutlookStore() : null),   // phase 3 chosen path: the midnight outlook FOR that session (1-day bias + validated 5/20-day rules at their tested rates); live only for today
   getEvents: async () => (await _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }))?.events ?? [] });
 svcInterval('multiverse', () => _multiverse.tick().catch(e => console.warn('[multiverse]', e.message)), 5 * 60_000);
 // ── Phase 16: the claims checker (js/claimsCheck.js, desk/roles/claims_checker.md, plan §9v) ──

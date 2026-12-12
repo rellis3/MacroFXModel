@@ -150,15 +150,16 @@ export function mountMultiverse(app, { r2Get, r2Put, getBars, getEvents = async 
 
   // ── the chosen path (phase 3): the layers' lean at their tested rates, the most typical real path in the tilted cloud ──────
   const OUTLOOK_KEY = { GOLD: 'XAUUSD', SILVER: 'XAGUSD', NQ: 'NAS100', SPX500: 'US500', DE30: 'DE40' };
-  let outlook = { at: 0, body: null };
-  async function leanFor(inst, k) {
+  const outlooks = new Map();                                          // date -> { at, body }: the midnight outlook FOR that session (a weekend replay reads Friday's, never tonight's)
+  async function leanFor(inst, k, date) {
     if (!getOutlook) return { ...M.leanFromOutlook(null), source: null };
-    if (now() - outlook.at > 10 * 60e3) { outlook = { at: now(), body: await getOutlook().catch(e => { noteErr('outlook', e); return null; }) }; }
-    const b = outlook.body?.data ?? outlook.body, a = b?.assets?.[OUTLOOK_KEY[inst] ?? inst] ?? null;
+    let o = outlooks.get(date);
+    if (!o || now() - o.at > 10 * 60e3) { o = { at: now(), body: await getOutlook(date).catch(e => { noteErr('outlook', e); return null; }) }; outlooks.set(date, o); if (outlooks.size > 8) outlooks.delete(outlooks.keys().next().value); }
+    const b = o.body?.data ?? o.body, a = b?.today && b.today !== date ? null : b?.assets?.[OUTLOOK_KEY[inst] ?? inst] ?? null;   // an outlook for another day is not used
     return { ...M.leanFromOutlook(a, (M.SLOTS - k) / M.SLOTS), source: a ? 'macro-outlook' : null, outlookDate: b?.today ?? null, asset: a?.asset ?? null };
   }
   async function chosenAt(st, at, { clock = false, fine = false, nRunners = 12 } = {}) {
-    const n = nowOf(st, at), lean = await leanFor(st.inst, n.k);
+    const n = nowOf(st, at), lean = await leanFor(st.inst, n.k, st.today.date);
     const c = M.chosenPath(st.lib, { upto: st.upto, today: n.t, k: n.k, price: n.price, sigma: st.sg.sigma, pUp: lean.pUp, clock, fine, nRunners });
     return { ...c, lean };
   }
