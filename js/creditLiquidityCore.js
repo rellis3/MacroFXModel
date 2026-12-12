@@ -21,6 +21,19 @@ const DAY = 864e5, ts = d => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`);
 const toDV = a => (a ?? []).filter(p => p && fin(p.v)).map(p => ({ date: p.d, value: p.v }));
 // Moody's Baa/Aaa spreads are stamped point-in-time two days after the print (js/creditStressEngine.js lagDays 2): show the observation date
 const LAG_DAYS = 2, shiftDay = (d, n) => new Date(Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/**
+ * The /api/credit-quality record (KV credit_quality_v1) from the CSI's last row. The CSI rows are stamped point-in-time (the Moody's print + 2 days),
+ * and that stamp was stored as latestDate, which state.html / today.html show as the as-of: two days after the observation (validation 2026-12-12).
+ * latestDate is now the observation date; pitDate keeps the point-in-time stamp under a name the release poller does not read as an observation.
+ */
+export function creditQualityRecord(quality, pitDate, now = Date.now()) {
+  return { quality: fin(quality) ? quality : null, latestDate: pitDate ? shiftDay(pitDate, -LAG_DAYS) : null, pitStamp: pitDate ?? null, lagDays: LAG_DAYS, generatedAt: new Date(now).toISOString() };
+}
+/** Staleness of a stored record at read time: the observation's age in days; stale past maxDays (a daily series: a weekend plus a holiday is 4). */
+export function creditQualityFreshness(rec, now = Date.now(), { maxDays = 4 } = {}) {
+  const ageDays = rec?.latestDate ? Math.floor((now - ts(rec.latestDate)) / DAY) : null;
+  return { ageDays, stale: ageDays == null || ageDays > maxDays, ...(ageDays != null && ageDays > maxDays ? { staleWhy: `observation ${rec.latestDate} is ${ageDays} days old` } : {}) };
+}
 const every = (a, k) => { const out = a.filter((_, i) => (a.length - 1 - i) % k === 0); return out; };
 
 /** The CSI's reading in words, on its own scale (1-year rolling z of an equal-weight composite; 0 = a normal year). */

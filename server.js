@@ -20498,7 +20498,8 @@ async function _buildCreditQualityRead() {
   const { components } = await buildCsiInputs(fredKey, '2004-01-01');
   const csi = buildCsi(components, { zWindow: CSI_DEFAULTS.zWindow });
   const latest = csi.series.at(-1);
-  const payload = { quality: csi.componentZ?.quality ?? null, latestDate: latest?.d ?? null, generatedAt: new Date().toISOString() };
+  // latestDate = the Moody's OBSERVATION date (the CSI row is stamped 2 days later, point in time): js/creditLiquidityCore.js creditQualityRecord
+  const payload = (await import('./js/creditLiquidityCore.js')).creditQualityRecord(csi.componentZ?.quality ?? null, latest?.d ?? null);
   await kv.put(_CREDIT_QUALITY_KV, JSON.stringify(payload)).catch(() => {});
   return payload;
 }
@@ -20506,7 +20507,8 @@ app.get('/api/credit-quality', async (_req, res) => {
   try {
     const raw = await kv.get(_CREDIT_QUALITY_KV);
     if (!raw) return res.json({ ok: false, error: 'No data yet — click Refresh.' });
-    res.json({ ok: true, ...JSON.parse(raw) });
+    const rec = JSON.parse(raw);
+    res.json({ ok: true, ...rec, ...(await import('./js/creditLiquidityCore.js')).creditQualityFreshness(rec) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 let _creditQualityRunning = false;
@@ -20526,7 +20528,10 @@ app.get('/api/credit-quality/refresh-status', async (_req, res) => {
 const _creditQualityPoller = _createReleasePoller({
   name: 'creditQuality', dueAfterDays: 1,   // daily
   build: async () => { _creditQualityRunning = true; try { await _buildCreditQualityRead(); } finally { _creditQualityRunning = false; } },
-  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); return r ? JSON.parse(r) : null; },
+  // only the observation date: the record's point-in-time stamp (2 days later) made a print look a day old when it was three, so after a restart
+  // the poller idled 6 hours on a print already behind (validation 2026-12-12). Records stored before the fix carry the stamp as latestDate: shift it.
+  read: async () => { const r = await kv.get(_CREDIT_QUALITY_KV).catch(() => null); if (!r) return null; const p = JSON.parse(r);
+    return { latestDate: p.pitStamp || p.lagDays ? p.latestDate : (p.latestDate ? new Date(Date.parse(`${p.latestDate}T00:00:00Z`) - 2 * 864e5).toISOString().slice(0, 10) : null) }; },
   log: m => console.log(m),
 });
 svcInterval('econPollers', () => { if (process.env.FRED_KEY) _creditQualityPoller.tick().catch(() => {}); }, 10 * 60_000);

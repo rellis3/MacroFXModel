@@ -508,7 +508,7 @@ function drawGlobal(st) {
     if (g.risk.move) t.push(tile('Bond-market fear (MOVE)', `${g.risk.move.level?.toFixed(0) ?? '—'}`, `${g.risk.move.pct1y ?? '—'}th pct of 1y · 20d ${g.risk.move.chg20 > 0 ? '+' : ''}${g.risk.move.chg20?.toFixed(1) ?? '—'}`));
   }
   if (g.funding) t.push(tile('Funding & leverage', g.funding.flags?.length ? `<span class="pill warn">${esc(g.funding.flags.join(', '))}</span>` : '<span class="pill ok">no stress flags</span>', esc(g.funding.line ?? '')));
-  if (g.creditQuality) t.push(tile('Credit quality (Baa−Aaa z)', `${g.creditQuality.z > 0 ? '+' : ''}${g.creditQuality.z.toFixed(2)}`, `${g.creditQuality.z > 1 ? 'quality spread wide: stress building' : g.creditQuality.z < -1 ? 'quality spread tight: complacent' : 'within normal'} · ${esc(dt(g.creditQuality.asOf))}`));
+  if (g.creditQuality) t.push(tile('Credit quality (Baa−Aaa z)', `${g.creditQuality.z > 0 ? '+' : ''}${g.creditQuality.z.toFixed(2)}`, `${g.creditQuality.z > 1 ? 'quality spread wide vs the past year' : g.creditQuality.z < -1 ? 'quality spread narrow vs the past year' : 'within normal'} · ${esc(dt(g.creditQuality.asOf))}${g.creditQuality.asOf && Date.now() - Date.parse(g.creditQuality.asOf) > 4 * 864e5 ? ' · stale' : ''}`));
   if (g.conviction) t.push(tile('Desk conviction', `range ${g.conviction.range ?? '—'} · direction ${g.conviction.direction ?? '—'}`, 'Global Read: evidence-weighted; direction is 0 when no tested directional input is active'));
   $('globalTiles').innerHTML = t.join('') || '<div class="note">No global inputs loaded.</div>';
   $('globalNote').textContent = g.headline ? `Global Read: ${g.headline}` : '';
