@@ -1,0 +1,1260 @@
+[
+ {
+  "id": "vol-layer-feedback-confirm-persist",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-feedback-confirm/run.py; scripts/forecast_history/build.mjs",
+  "lines": {
+   "1": {
+    "answer": "Daily rows from analysis/output/forecast_history/<SYM>.csv, built in build.mjs from real M1 bars: hi/lo come from a loop over bars[k].high / bars[k].low, so r_oh=(hi-o)/o*100 and r_hl are real session extremes. rv5 = sum of squared 5-minute log returns x1e4 off a 5-minute close grid. No high=low=close construction on this path.",
+    "ref": "scripts/forecast_history/build.mjs:94-98,118-128"
+   },
+   "2": {
+    "answer": "London 00:00-22:00. londonMidnight() reads the London hour at 12:00Z (12 GMT / 13 BST) to get the London-midnight UTC epoch per calendar date, once, used for every bar cut - DST handled explicitly. The confirm script re-derives London dates from UTC M1 with tz_convert('Europe/London') for hourly RV.",
+    "ref": "scripts/forecast_history/build.mjs:43-48; scripts/vol-layer-feedback-confirm/run.py:196-197"
+   },
+   "3": {
+    "answer": "No trade. The cell is a within-instrument pooled slope of today's log miss e_t on yesterday's e_{t-1}; the regressor is groupby('inst').shift(1) and the miss divides rv5 by ratio.shift(1).expanding(120).mean(). Nothing uses the same session's outcome as an input.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:103-105,346,470-473"
+   },
+   "4": {
+    "answer": "Descriptive slope, no fitted forecast in this cell. The sigma scored is point-in-time: build.mjs takes the newest walk-forward fold with trainedThrough strictly before the session open; the chosen sigma's fold loop trains on rows before the fold start with a 5-session embargo.",
+    "ref": "scripts/forecast_history/build.mjs:83-84; scripts/forecast_history/line_reaction.py:108-110"
+   },
+   "5": {
+    "answer": "rv5 is a sum of squared log 5-minute returns x1e4; sigma and the OH/OL lines are arithmetic percent of open. The miss is log(rv5 / (cal * sig^2)) with cal a per-instrument past-only expanding mean of rv5/sig^2, so the level/unit mismatch is absorbed before the slope. The slope is unit-free.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:100-105"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost; the cell scores a forecast's error autocorrelation.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:468-496"
+   },
+   "7": {
+    "answer": "Within-instrument row shuffle of the regressor (100 draws) and whole-month block permutation (200 draws), both with a beats_all gate; a placebo-SD rule replaces the bootstrap p when the placebo sd > 1.25x the bootstrap se; plus a log-HAR descriptive benchmark and a block-60 bootstrap sensitivity.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:487-495,618-628"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1/5: the hourly RV grid is reindexed to all 22 hours and fillna(0.0) (run.py:202), so an hour with no M1 bars contributes 0 variance rather than missing; a partly-missing morning is deflated, not dropped (bucket_miss only drops a bucket whose total is exactly 0).",
+   "Line 1: build.mjs carries the last close forward into a 5-minute slot with no bar (build.mjs:119-123), so gaps give zero returns and understate rv5 rather than inventing moves."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-feedback-confirm-morning",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-feedback-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Hourly realised variance built in the confirm script itself from m1_bidask mid closes on a 5-minute grid: c5['r'] = log(close).groupby(date).diff(), summed to hour buckets. Session range/extremes are not used by this cell, so no high/low construction enters it.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:193-208"
+   },
+   "2": {
+    "answer": "UTC M1 timestamps tz_localize('UTC').tz_convert('Europe/London'); the London date and hour come from that conversion, hours < 22 kept, so DST is handled by the conversion not a fixed offset.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:196-199"
+   },
+   "3": {
+    "answer": "No trade. The slope regresses the 13:00-22:00 miss on the 00:00-13:00 miss of the same session; the regressor window ends before the outcome window begins, and each bucket's calibration is ratio.shift(1).expanding(120).mean() (past only). No overlap between the two windows.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:213-224,438-439,499-501"
+   },
+   "4": {
+    "answer": "No fitted forecast in this cell; the only estimated quantity is the per-instrument past-only calibration of each bucket's RV against sigma^2.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:219-224"
+   },
+   "5": {
+    "answer": "Both sides are log-return realised variances in the same x1e4 units, each divided by the same pit_sig_used^2 with its own past-only calibration constant, so the two sides are the same quantity on the same scale.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:219-224,438-439"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:498-522"
+   },
+   "7": {
+    "answer": "Whole-month block permutation (200 draws) with beats_all; plateau variants (00-12 -> 12-22, 00-14 -> 14-22), a skip-the-13:00-hour variant, a block-60 bootstrap, per-year and per-instrument breadth gates.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:503-520"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: hours with no M1 bars are filled with 0.0 variance (run.py:202), which deflates a partly-missing morning or afternoon bucket rather than dropping it."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-feedback-confirm-qlike-plain",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-feedback-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Same forecast_history daily rows (rv5, r_hl from real M1 bar highs/lows). No stop or touch depends on highs/lows in this cell.",
+    "ref": "scripts/forecast_history/build.mjs:94-128"
+   },
+   "2": {
+    "answer": "London session date as above, DST handled by londonMidnight(); rows cut by London date <= 2026-08-20 and M1 read with time < 2026-08-20 23:00 UTC.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:48-49,430"
+   },
+   "3": {
+    "answer": "No trade. The feedback adjustment at t is b1 * EWMA(e) where e is shifted by lag>=1 (feats(): e = g['e_p'].shift(lag)), so only misses through t-1 enter. A lag-2 variant is reported as a gate.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:141-147,531"
+   },
+   "4": {
+    "answer": "Sound. The slope b1=0.67559 is fitted by pooled OLS on discovery rows only (fit_b asserts X.date <= 2022-12-30) in step 0, written to frozen.json, and applied unchanged to 2023-2026; step 0 refuses to proceed unless it reproduces the stage-3 numbers. The scale factor is a past-only expanding mean of rv5/raw (shift(1)). The log-HAR benchmark refits each January on earlier rows only.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:173-179,150-155,119-138,385-395"
+   },
+   "5": {
+    "answer": "QLIKE(rv5, h) with both arms' h = cal * sig^2 * exp(adj) in the same units; the per-instrument calibration absorbs the log-RV vs arithmetic-percent-sigma mismatch identically in numerator and denominator, so the ratio is unit-free. A 'scale frozen at 2022-12-30' sensitivity is reported.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:114-116,150-155,546-552"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost; the cell scores a realised-vol loss ratio.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:524-589"
+   },
+   "7": {
+    "answer": "Month placebo in which the EWMA input is drawn from another month with the frozen b1 and the scale recomputed past-only, 200 draws, with a beats_all gate and a numpy cross-check of the real number; plus hl=2/hl=3 plateau, lag-2, per-year, per-instrument (>=26 of 34) and class gates, and a log-HAR descriptive benchmark.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:553-589,670-677"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 5: rv5 (squared log returns) and sigma (arithmetic percent of open) are different quantities; the study relies on the per-instrument expanding calibration ratio to reconcile them. This cancels in the ratio and does not change the conclusion."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-feedback-confirm-qlike-chosen",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-feedback-confirm/run.py; scripts/forecast_history/line_reaction.py",
+  "lines": {
+   "1": {
+    "answer": "As -qlike-plain: forecast_history rows from real M1 bars; the chosen sigma and its lines come from line_reaction.py chosen_lines.csv, which is sigma x width multipliers, no high/low construction.",
+    "ref": "scripts/forecast_history/line_reaction.py:103-140"
+   },
+   "2": {
+    "answer": "Same London session and cut as -qlike-plain.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:46-49"
+   },
+   "3": {
+    "answer": "No trade; the adjustment uses e_c shifted by lag>=1 only, and the chosen sigma's own calibration uses ratio.shift(1).expanding(40).mean().",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:100-105,141-147"
+   },
+   "4": {
+    "answer": "Sound. b1=0.42989 fitted on discovery rows only and frozen; the chosen sigma itself is built by forecast_pick's fold loop, trained on rows strictly before the fold's first date with a 5-session embargo, with widths fitted on training rows only.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:173-179; scripts/forecast_history/line_reaction.py:104-125"
+   },
+   "5": {
+    "answer": "As -qlike-plain, with mp=40 instead of 120 for the chosen sigma's calibration; numerator and denominator share the same units.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:150-155"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:524-589"
+   },
+   "7": {
+    "answer": "Same month placebo, plateau, lag, year, instrument-breadth and class gates as -qlike-plain.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:553-589,670-677"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same line-5 note as -qlike-plain (log RV vs arithmetic percent sigma, reconciled by a past-only calibration ratio)."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-feedback-confirm-cov75",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-feedback-confirm/run.py; scripts/forecast_history/line_reaction.py",
+  "lines": {
+   "1": {
+    "answer": "The hit is r_oh > c_oh_p75 (and r_ol > c_ol_p75). r_oh/r_ol are (hi-o)/o*100 and (o-lo)/o*100 from real M1 bar highs and lows in build.mjs - the one cell in this prereg that depends on session extremes, and they are genuine extremes.",
+    "ref": "scripts/forecast_history/build.mjs:94-98,133"
+   },
+   "2": {
+    "answer": "London 00:00-22:00 session, DST handled by londonMidnight(); coverage counted per session date.",
+    "ref": "scripts/forecast_history/build.mjs:43-48,76-78"
+   },
+   "3": {
+    "answer": "No trade and no intrabar decision: the outcome is whether the whole session's open-to-high exceeded a line fixed before the open. No bar-level fill or skip.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:592-614"
+   },
+   "4": {
+    "answer": "The p75 lines are the chosen forecast's walk-forward lines: fit_beta and widths are fitted per fold on rows strictly before the fold start with a 5-session embargo, and only the test fold's lines are kept.",
+    "ref": "scripts/forecast_history/line_reaction.py:104-134"
+   },
+   "5": {
+    "answer": "Both sides are arithmetic percent of the session open (r_oh from build.mjs, the line = sig_pct x width multiplier), so the realised measure and the forecast measure are the same quantity on the same session definition.",
+    "ref": "scripts/forecast_history/build.mjs:80,133; scripts/forecast_history/line_reaction.py:126-131"
+   },
+   "6": {
+    "answer": "n/a - coverage of a line, no fill or cost.",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:592-614"
+   },
+   "7": {
+    "answer": "TOST against the registered 22.5-27.5% band rather than a point null, p50/p90 rungs reported alongside, both sides mirrored, per-year and per-tercile in-band gates, block-60 sensitivity, and a drop-the-top-1%-dates concentration check. No shuffle placebo for this cell (a coverage rate has no natural shuffle).",
+    "ref": "scripts/vol-layer-feedback-confirm/run.py:600-613,678-682"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 7: no permutation placebo for this cell; the control is the TOST band and the p50/p90 rungs."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-features-confirm-tod",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-features-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "1-minute log mid of the bid/ask close from data/m1_bidask, on a [day x 1320-minute] grid; missing minutes are forward-filled up to 30 minutes and a session is only 'good' when all 7 majors have >= 900 real minutes. No high/low is used at all (variance from mid closes), so no high=low=close risk.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:133-153,419"
+   },
+   "2": {
+    "answer": "UTC timestamps tz_convert('Europe/London'); minute-of-day from the converted index; the grid is pd.bdate_range of London dates. DST handled by the conversion.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:136-141,165"
+   },
+   "3": {
+    "answer": "No trade. The dollar share in a time bucket uses the beta estimated from the previous 20 sessions with .shift(1+lag), so the day's own beta is never used; the shares themselves are variance decompositions of the bucket's own 5-minute returns, which is the quantity being described.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:211-216,232-241"
+   },
+   "4": {
+    "answer": "Sound. pit_beta is a rolling 20-session sum of cross-products shifted 1 (plus a lag=1 robustness variant), so the hedge ratio on day t uses only sessions before t.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:211-216"
+   },
+   "5": {
+    "answer": "Everything is in log returns of the mid; the dollar share is a ratio of variances (2*beta*Sxd - beta^2*Sdd) / Sxx, dimensionless, and the overlap minus Asia difference is a difference of shares in the same units, sign-flipped for USDCAD via TSIGN.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:232-254"
+   },
+   "6": {
+    "answer": "n/a - a variance decomposition, no fill or cost.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:244-254"
+   },
+   "7": {
+    "answer": "A dedicated positive_control() on simulated sessions with planted loud days and a known dollar factor, an h-profile check, a lag=1 variant, and per-pair/per-year/half-sample breadth gates with BH and a chance baseline.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:483-600"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: minutes with no bar are forward-filled up to 30 minutes (FFILL), which understates 5-minute variance in thin minutes; the RAW >= 900 'good session' filter limits how far this can go."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-features-confirm-fr",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-features-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Same 1-minute mid grid; 5-minute returns only, no highs or lows.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:133-153,279-295"
+   },
+   "2": {
+    "answer": "As -tod: London minute-of-day from tz_convert, business-day grid, 'good' sessions only (>= 200 complete 5-minute bars across all 7).",
+    "ref": "scripts/vol-layer-features-confirm/run.py:136-141,283-290"
+   },
+   "3": {
+    "answer": "No trade and no intrabar decision; the loud/quiet label is the day's own cross-pair average 5-minute variance, which is the conditioning variable the claim is about, not a predictor used ahead of an outcome.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:279-290"
+   },
+   "4": {
+    "answer": "No fitted model: the Forbes-Rigobon correction is the closed-form rho / sqrt(1 + delta(1-rho^2)) applied to the top-3 and bottom-3 activity deciles' pooled covariance matrices.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:305-318"
+   },
+   "5": {
+    "answer": "All in log returns of the mid; correlations are dimensionless and the delta term is a ratio of own variances, so loud and quiet days are compared on the same quantity.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:305-318"
+   },
+   "6": {
+    "answer": "n/a - a correlation statistic, no fill or cost.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:320-333"
+   },
+   "7": {
+    "answer": "The raw (uncorrected) and 'fwd' (reverse-corrected) differences are reported beside the corrected one as the control for the correction itself; positive_control() with planted loud days; per-year and half-sample gates.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:315-318,529-599"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4 (selection): the activity deciles are cut with pd.qcut within each calendar year of the scored window (run.py:296-303), so the loud/quiet boundary uses the whole year's distribution. It is the conditioning variable, not a forecast, but a real-time user would not know the boundary."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-features-confirm-eq",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-features-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Same 1-minute mid grid plus a half-spread grid HS = (log(ask)-log(bid))/2 per minute. No high/low; the follow-through is measured on mid closes.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:144-153,369-372"
+   },
+   "2": {
+    "answer": "London minute-of-day from tz_convert; horizons are capped at minute 1319 (22:00) with okx, so nothing runs past the session.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:136-141,366-372"
+   },
+   "3": {
+    "answer": "NO trigger-bar close is used for the entry. The big move is measured over [t-h, t]; the entry price is ent = U[d, t+1], the mid one minute AFTER the triggering bar's end, and the exit is at t+1+H. The event threshold is a rolling 60-session mean of the percentile, shifted 1 (+ a lag variant).",
+    "ref": "scripts/vol-layer-features-confirm/run.py:348-366"
+   },
+   "4": {
+    "answer": "Sound: beta from the previous 20 sessions shifted 1; the event threshold from a trailing 60-session mean shifted 1; sigma = live_sig_used known at the open.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:211-216,345-351"
+   },
+   "5": {
+    "answer": "Follow-through f_* and the cost c_* are both in sigma units (divided by the same per-session sigma), so the 'within half a round-trip spread' comparison is like for like. The dollar/own split uses the share c^2/(c^2+e^2), dimensionless.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:356-372"
+   },
+   "6": {
+    "answer": "Costs measured, not assumed: c_{hz} = (half-spread at the entry minute t+1 + half-spread at the exit minute) / sigma, i.e. a full round trip from the real bid/ask, reported beside each follow-through so the claim is read against it. Entry one minute after the signal bar is itself a slippage allowance.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:369-372,398-413"
+   },
+   "7": {
+    "answer": "positive_control() on simulated data with a planted dollar factor, stop_through() checks, a lag=1 variant, same_half() halves check, per-pair breadth and BH with a chance baseline.",
+    "ref": "scripts/vol-layer-features-confirm/run.py:494-605"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: minutes with no bar forward-filled up to 30 minutes, so an entry or exit price can be a carried mid rather than a traded one.",
+   "Line 3: the event threshold is a cross-sectional percentile of the day's own |x/sigma| series (nanpercentile over the session's bars) before the 60-session trailing mean, so the percentile for day t is computed on day t's own bars; only the rolling mean of those percentiles, shifted 1, is used as the threshold."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-sizing-confirm-a",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-sizing-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Only r_ocs = (close - open)/open*100 from analysis/output/forecast_history/<SYM>.csv is used; highs and lows never enter, because the hold is open -> 22:00 with no stop. r_ocs comes from real M1 session open and last close.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:139; scripts/forecast_history/build.mjs:99,133"
+   },
+   "2": {
+    "answer": "London 00:00-22:00 sessions as built by build.mjs (londonMidnight, DST explicit); rows hard-cut at the window end with an assert that end < 2026-08-21.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:140,147,166"
+   },
+   "3": {
+    "answer": "No intrabar decision. The hold is direction-free (always long one unit, open to 22:00) and every size is known before the open: sigma is the session's pre-open forecast and every trailing input is .shift(1+lag). A lag=1 rerun delaying all inputs a further session is reported.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:145-161,333-344"
+   },
+   "4": {
+    "answer": "No fitted model. The sizes are sigma, sigma^2, trailing RV10/20/40 and sqrt(sigma^2 + 0.25 x trailing-250 median sigma^2), all built from past-only rolling windows with explicit shifts.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:155-158,191-198"
+   },
+   "5": {
+    "answer": "r_ocs and sigma are both arithmetic percent of the session open, so z = r_ocs/sigma is a clean standardised return; the cell statistic is |monthly SD of z - 1| in the same units for every arm.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:201-222"
+   },
+   "6": {
+    "answer": "No spread or commission. The claim is about the steadiness of realised risk, not about profit, so no profit is banked without costs; but the result is literally cost-free.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:201-222"
+   },
+   "7": {
+    "answer": "Both a positive control (z built from sigma x t(5) noise, which must show F beating U by more than 0.08) and a null control (z built from iid normal noise, which must show F worse than U by more than 0.08), plus a 200-draw mirror shuffle of sigma, per-class/year slices with BH and a chance baseline.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:247-283"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4 (normalisation): scale() divides each arm's z by that instrument's SD of z over the scored window itself (run.py:201-211), so the equal-average-risk normalisation uses the window's own future. It is declared in the docstring and applied identically to every arm, and a frozen-SD path (sdref) exists but is not used for the main cells."
+  ],
+  "likely_direction": "unknown",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-sizing-confirm-b",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-sizing-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "As cell a: r_ocs only, no highs or lows.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:139"
+   },
+   "2": {
+    "answer": "As cell a.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:140,147"
+   },
+   "3": {
+    "answer": "No intrabar decision; T20 = sqrt(mean of the previous 20 sessions' r_ocs^2), .shift(1+lag), so the day's own return never enters its own size.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:155"
+   },
+   "4": {
+    "answer": "No fitted model; both arms are past-only rolling statistics.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:155,191-193"
+   },
+   "5": {
+    "answer": "T20 is a trailing RV of the same open-to-close percent return that the forecast sigma targets, so both arms size the same quantity; this is an equivalence cell with a registered TOST margin of +/-0.02.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:43,155"
+   },
+   "6": {
+    "answer": "No costs. A steadiness-equivalence claim, not a profit claim.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:299-330"
+   },
+   "7": {
+    "answer": "Same positive and null controls and mirror shuffle as cell a; the TOST is one-sided at the registered margin on both ends.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:97-99,247-283"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same full-window SD normalisation note as cell a (run.py:201-211)."
+  ],
+  "likely_direction": "unknown",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-sizing-confirm-e",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-sizing-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "As cell a: r_ocs only.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:139"
+   },
+   "2": {
+    "answer": "As cell a.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:140,147"
+   },
+   "3": {
+    "answer": "No intrabar decision; MM = sigma^2 with sigma known before the open.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:191-192"
+   },
+   "4": {
+    "answer": "No fitted model. A power ladder (P75, P125, P175, P225) is reported around the sigma^1 and sigma^2 arms as the plateau check.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:191-198"
+   },
+   "5": {
+    "answer": "1/sigma^2 and 1/sigma are both applied to the same r_ocs, and both normalised to unit average risk per instrument, so the monthly-SD deviation is on the same scale for both.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:201-222"
+   },
+   "6": {
+    "answer": "No costs. 1/sigma^2 sizing would in practice trade much larger in quiet markets; turnover and financing are not priced. A steadiness claim, not a profit claim.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:299-330"
+   },
+   "7": {
+    "answer": "Same positive/null controls and mirror shuffle; the power ladder is the neighbour plateau.",
+    "ref": "scripts/vol-layer-sizing-confirm/run.py:191-198,247-283"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same full-window SD normalisation note as cell a (run.py:201-211)."
+  ],
+  "likely_direction": "unknown",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-state-confirm-over",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-state-confirm/{build,run}.py; scripts/vol-layer-deep/state.py",
+  "lines": {
+   "1": {
+    "answer": "Session table built by state.fast_sessions from M1: high = np.maximum.reduceat(bar highs), low = np.minimum.reduceat(bar lows) per London session, so hl = (high-low)/open*100 is a real session range. Sessions with fewer than MIN_RET 5-minute returns are dropped. No high=low=open/close construction.",
+    "ref": "scripts/vol-layer-deep/state.py (fast_sessions): 'high': np.maximum.reduceat(h, starts), 'low': np.minimum.reduceat(l, starts)"
+   },
+   "2": {
+    "answer": "m1.index.tz_convert('Europe/London'), minute < 22*60, weekdays only; the London session date is the normalised converted index. DST handled by the conversion. The build asserts the table ends at 2026-08-20 and reproduces every pre-2023 row of the discovery table to 1e-9.",
+    "ref": "scripts/vol-layer-state-confirm/build.py:29-31,62-79"
+   },
+   "3": {
+    "answer": "No trade, no stop, no touch. The cell is a cross-sectional gap: mean(hl/sigma | lowest sigma fifth) - mean(hl/sigma | highest sigma fifth), with sigma fixed before the session open.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:277-290,459-461"
+   },
+   "4": {
+    "answer": "No fitted forecast in the scored cell. sigma is live_sig_used (the shipped spec applied historically, computed from pre-open bars). A past-only alternative (q_past, the rank of today's sigma against its own previous 252 sessions) is computed and reported as an extra neighbour, and pit_sig_used (the true point-in-time fold sigma) is reported as a described variant.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:197-207,467-469,476-478"
+   },
+   "5": {
+    "answer": "hl and sigma are both arithmetic percent of the session open (state.py: hl = (high-low)/open*100, sig = live_sig_used in percent), so hl/sigma is a consistent ratio and the fifths are of the same quantity.",
+    "ref": "scripts/vol-layer-deep/state.py (hl, sig definitions)"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:459-482"
+   },
+   "7": {
+    "answer": "Step 0 reproduces six discovery numbers to 3 dp and runs six plants/zero cases (calibrated month-shuffle zero, a planted 0.15 slope, a planted error gap, two D plants against closed forms); the confirm cell adds a 200-draw within-instrument month-block shuffle placebo with a 97.5th-percentile bar, a block-60 bootstrap, tercile/decile neighbours, a lag-1 variant and class/instrument/year/regime slices with BH.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:336-427,459-482"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4 (selection): the base cell's sigma fifths are cut with pd.qcut within each instrument over the scored window (fifths(), run.py:93-94), so the quintile boundaries use the whole confirm window. A past-only-fifths variant is reported alongside (run.py:467-469), which is the right mitigation but is not the headline number.",
+   "Line 4: sigma is live_sig_used, i.e. the currently shipped estimator and width multipliers applied back through history, not the point-in-time fold choice. The claim is explicitly about the live sigma, and pit_sig_used is reported as a described variant."
+  ],
+  "likely_direction": "unknown",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-state-confirm-error",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-state-confirm/run.py",
+  "lines": {
+   "1": {
+    "answer": "Same session table: real M1 session high/low for hl; rv5 is a sum of squared 5-minute log returns between adjacent non-empty slots (never zero-filled across a hole).",
+    "ref": "scripts/vol-layer-deep/state.py (fast_sessions)"
+   },
+   "2": {
+    "answer": "As -over.",
+    "ref": "scripts/vol-layer-state-confirm/build.py:29-31"
+   },
+   "3": {
+    "answer": "No trade. F5c is the chosen sigma's error EWMA through t-1 minus its expanding mean through t-1 (both .shift(1) inside the per-instrument transform), so the predictor for session t uses only errors up to t-1, and the outcome is session t's hl/chosen-sigma. A lag-1 variant (F5c_l1) is reported.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:216-224,573"
+   },
+   "4": {
+    "answer": "No fitted model; the only estimated quantities are the EWMA and expanding mean, both past-only. Half-life neighbours 5 and 20 are reported.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:216-224,571-572"
+   },
+   "5": {
+    "answer": "The outcome hl/c_sig is a ratio of arithmetic percents. The predictor F5c = 0.5*log(rv5) - log(c_sig) mixes a log-RV with a percent sigma, so it is a standardised but not dimensionally matched quantity; it is only used to rank sessions into fifths, so the mismatch cannot change the ordering within an instrument.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:216"
+   },
+   "6": {
+    "answer": "n/a - no fill, stop or cost.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:568-600"
+   },
+   "7": {
+    "answer": "A 200-draw month-block shuffle of F5c with the fifths recut on the shuffled predictor (so the binning itself is controlled), a block-60 bootstrap, half-life neighbours, a lag-1 variant, mirror against the middle fifth, and class/instrument/year/regime slices with BH; plus the step-0 C_plant and C_zero plants.",
+    "ref": "scripts/vol-layer-state-confirm/run.py:580-600,410-418"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4 (selection): unlike cell A1, cell C has no past-only-fifths variant; the F5c quintile edges are cut on the scored window (fifths(E,'F5c'), run.py:286-289). The month-shuffle placebo recuts the fifths, so the binning is controlled for, but the real cell's boundaries still use the whole window."
+  ],
+  "likely_direction": "unknown",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-stops-confirm-skill",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-stops-confirm/{score,freeze_discovery}.py; scripts/vol-layer-deep/execution_wide.py",
+  "lines": {
+   "1": {
+    "answer": "M1 bid/ask parquet with real separate columns (high, low, close, bid_o, bid_l, bid_c, ask_o, ask_h, ask_c). Adverse excursions use bl[].min() and ah[].max() over the hold, i.e. genuine bid lows and ask highs. Sessions need >= 600 bars. Nothing is a copy of the open or close.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:108-109,124-126,179-185"
+   },
+   "2": {
+    "answer": "UTC M1 tz_convert('Europe/London'), London date from normalize(), weekdays only, minute < 22:00; the confirm window is cut at 2026-08-20 22:00 London converted to UTC before any frame is read, with asserts and a PdProxy lockbox guard.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:118-133; scripts/vol-layer-stops-confirm/score.py:52,64-72,86"
+   },
+   "3": {
+    "answer": "CLEAN on the trigger bar. Entries are 6 random minutes per session (rng.choice over minutes 15-21:00), so there is no signal to leak. The entry price is the entry bar's own ask close (long) / bid close (short), and every excursion is measured over slice(prev+1, j+1), strictly AFTER the entry bar, so the entry bar's own high and low never count toward the hit. A sigma-delayed-one-session rerun with the frozen coefficients is reported.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:152,159-185; scripts/vol-layer-stops-confirm/score.py:600-602"
+   },
+   "4": {
+    "answer": "Sound. Both models' coefficients are fitted in freeze_discovery.py, which asserts E.date.max() <= 2022-12-30 and fits on 2017-01-01 to 2022-12-30 only, and are applied unchanged to 2023-2026; the vol-clock intraday profile is also the discovery profile. score.py control step 0 refuses to score unless it reproduces the frozen in-sample numbers to 0.02pp.",
+    "ref": "scripts/vol-layer-stops-confirm/freeze_discovery.py:43-44,220-238; score.py:318-353,520-522"
+   },
+   "5": {
+    "answer": "Stop distance d, adverse excursion mae and spread are all in units of the same sigma (divided by s*mid); the vol clock V is a dimensionless share of a day's variance. y = (mae >= d) compares two quantities built from the same bid/ask path and the same sigma. A per-row scale = s/sigma_col re-expresses mae when the lagged sigma is used.",
+    "ref": "scripts/vol-layer-stops-confirm/freeze_discovery.py:114-138; execution_wide.py:161,182-185"
+   },
+   "6": {
+    "answer": "CLEAN. Long is entered at the ask close and stopped on the bid low; short entered at the bid close and stopped on the ask high, so the full round-trip spread is paid inside the hit definition. The overshoot record fills at min(stop, bid_open of the hit bar) for a long and max(stop, ask_open) for a short, i.e. at the bar's open when the bar gapped through, and records gap_min.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:182-183,202-223"
+   },
+   "7": {
+    "answer": "A full positive control: random-walk M1 built with Brownian-bridge bar highs and lows on the real timestamps and spreads, run through the exact build and scoring code; gates require M_rw's CITL within 0.3pp and slope in [0.97,1.03] at the known zero, and a planted sigma x1.10 to break the 1pp band. M_sigma and M_rw are scored on the same rows, with a frozen reliability table, three ablations, and BH disaggregation with a chance baseline.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:281-422,536-596"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4: sigma is live_sig_used, the shipped spec applied back through history (score.py:95), not the point-in-time fold sigma. It is declared in the prereg as 'known at the open' and it enters both arms identically as the unit of d, so it is not a predictor in either model.",
+   "Line 4 (reporting only): the sigma terciles used for disaggregation are qcut within instrument over the confirm sessions (score.py:575-578); the code labels them a slicing label, not a predictor."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-stops-confirm-steady",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-stops-confirm/score.py; scripts/vol-layer-deep/execution_wide.py",
+  "lines": {
+   "1": {
+    "answer": "Same real bid/ask M1 path; the cell uses L_eod / S_eod, the adverse excursions to 22:00 measured on bid lows and ask highs after the entry bar.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:179-185; scripts/vol-layer-stops-confirm/score.py:223-231"
+   },
+   "2": {
+    "answer": "As -skill; the statistic is grouped by calendar month (date.str[:7]) of the London session date.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:229"
+   },
+   "3": {
+    "answer": "CLEAN on the trigger bar: random entries, excursion measured strictly after the entry bar. The fixed width is s_fix = sigma.shift(1).rolling(252, min_periods=60).median(), past only, and a lagged-plain variant is reported as a gate.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:98-99,230,674"
+   },
+   "4": {
+    "answer": "No fitted model in this cell; the random-walk reference 2*Phi(-d/sqrt(V)) uses the frozen discovery vol-clock profile only.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:223-228"
+   },
+   "5": {
+    "answer": "The fixed-width stop is re-expressed as d0 * (s_fix/s) in units of the day's sigma so it can be compared on the same excursion series; both arms subtract the same random-walk reference 2*Phi(-d0/sqrt(V)) in sigma units.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:228-231"
+   },
+   "6": {
+    "answer": "CLEAN: the excursion is already a bid/ask round trip (long entered at ask, measured to bid low), so the hit rates carry the spread.",
+    "ref": "scripts/vol-layer-deep/execution_wide.py:182-183"
+   },
+   "7": {
+    "answer": "Whole-month cluster bootstrap (not a date bootstrap), neighbour stop sizes 0.5 and 1.5 sigma required to show at least half the base effect, a lagged-sigma plain arm, a quarterly version, and the same simulated positive control as -skill.",
+    "ref": "scripts/vol-layer-stops-confirm/score.py:227-246,670-674"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 5 (definitional): the fixed-width arm's hit rate is differenced against a random walk scaled by the day's sigma, not by the fixed width, so the fixed arm's benchmark does not track its own stop size. This is exactly what the registered statistic says (prereg section 'Cell (b)'), and it is why the direction of the result is close to built-in; it is declared, not hidden.",
+   "Line 4: same live_sig_used note as -skill."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-jumps-confirm-touch",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer-jumps-confirm/run.py; scripts/jump-after/run.py; forge/jump_lm.py; scripts/vol-layer/reaction.py",
+  "lines": {
+   "1": {
+    "answer": "The confirm script rebuilds every path from raw M1 bid/ask (bid_o, bid_l, bid_c, ask_o, ask_h, ask_c) - it reads only the setup columns of the event file, not its carried-forward exit prices. The burst detector's 5-minute panel uses real slot highs/lows (np.maximum.at / np.minimum.at) with NaN for empty slots, and returns are NaN across a hole, never zero-filled.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:58,71-85; scripts/vol-layer/reaction.py (slot_panel); forge/jump_lm.py:28-33"
+   },
+   "2": {
+    "answer": "M1 kept by London-timezone bounds (pd.Timestamp(t0, tz='Europe/London').tz_convert('UTC')); event and 22:00 cut times built with london_ns(), which localises the London date then converts to UTC, so DST is handled per date. The vol-clock profile derives the London day and minute from the converted index.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:77-79,88-90,97-102"
+   },
+   "3": {
+    "answer": "The entry bar j is the last bar starting before the burst slot's end (searchsorted(ns, te)-1), the entry price is that bar's ask close (long) / bid close (short) - the price AT the slot end, which is when the burst is known - and the stop window starts at a = j+1, so the trigger bar's own high and low never count toward the hit. A +1 lag variant entering at the next slot's close is scored. The burst threshold is each instrument's own rolling 500-session 88th percentile of session max |L|, .shift(1).",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:126-146,161-170,190-204; scripts/jump-after/run.py:58-62"
+   },
+   "4": {
+    "answer": "Sound. The vol-clock profile is built from discovery M1 only (load_m1(inst, DISC0, DISC_END) with DISC_END = 2023-01-01) and applied to the confirm window. The burst detector's time-of-day factor and local sigma are rolling medians/means with explicit .shift(1), so nothing on day t uses day t's own statistics.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:94-96; forge/jump_lm.py:36-52"
+   },
+   "5": {
+    "answer": "Stop distance d is in sigma units times the entry mid (u = sg*mid with sg = live_sig_used/100), overshoot is divided by the same u, and the benchmark is 2*Phi(-(d)/sqrt(V)) with V the dimensionless share of session variance after the slot. Consistent.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:117-122,126-146,171-177"
+   },
+   "6": {
+    "answer": "CLEAN. Long entered at the ask close and stopped when a later bid low reaches the stop, filled at min(stop, that bar's bid open) - so the stop or the open when gapped through; short the mirror with max(stop, ask open). The full bid/ask round trip is paid.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:126-146"
+   },
+   "7": {
+    "answer": "Near-burst control bars (the first slot with 3 <= |L| < the session's own critical value, before the burst) post-stratified on instrument x hour to the burst mix, plus a 'control' step with simulated paths and planted effects that must pass before anything real is scored, and 200 draws for the placebo comparison.",
+    "ref": "scripts/vol-layer-jumps-confirm/run.py:4-7,244-259; scripts/jump-after/run.py:107-117"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: the vol-clock profile carries the last seen close forward across missing 5-minute slots (prev_ff, run.py:109-111), so a gap's move lands in the next slot that has a bar; this redistributes the profile slightly. Declared in the comment.",
+   "Line 3: the near-burst control slot is taken from the same session as the burst and strictly before it, so the two populations are not independent sessions; this is the registered design."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "gold-line-system-base-mae",
+  "grade": "FAULT",
+  "script": "scripts/gold-line-system-base/run.py (sim, manage); scripts/gold-rolling-mae-window/run_entry.py; scripts/gold-line-target-stop/run.py",
+  "lines": {
+   "1": {
+    "answer": "GC M1 with volume from scripts/gold-line-target-stop/run.py sessions(); the simulator is handed O, H, Lo, C arrays per session and uses real bar highs and lows for arming, filling and stopping. No high=low=close construction found.",
+    "ref": "scripts/gold-line-system-base/run.py:149-165,180-191"
+   },
+   "2": {
+    "answer": "London session sessions built by LT.sessions(); the run is cut to date >= 2021-01-01 with IS 2021-22 and OOS 2023 to 2026-08-21 (the lockbox start), and the time exit is the last bar of the session (oc = TIME at j == n-1).",
+    "ref": "scripts/gold-line-system-base/run.py:33,52-53,191"
+   },
+   "3": {
+    "answer": "FAULT. On the bar in which a line arms, the fill test is the arming bar's OWN CLOSE: `hit_f = (C[j] <= lv) if same else (Lo[j] <= lv)` for a short line and `(C[j] >= lv) if same else (H[j] >= lv)` for a long line, where `same = armbar[side] == j`. The fill price is then the line itself (e = lv). So a same-minute arm-and-retest is taken only when that minute closed back through the line - the engine keeps same-minute fills that already moved its way and skips the ones that went against it. The cancel test on the same bar (`hit_c and not hit_f`) uses the same bar's high and close too. M1 cannot order the poke and the retouch inside the minute, so this is the trigger-bar selection the repo has been bitten by before.",
+    "ref": "scripts/gold-line-system-base/run.py:106-119"
+   },
+   "4": {
+    "answer": "The rolling-MAE stop is R.rolling_stops(T, nsess, 'usd', wins=['3m']) - a trailing 3-month per-line MAE - and the widths come from the shadow-line parquet; the IS/OOS split is 2021-22 vs 2023+. No full-sample coefficient fit was found in this script.",
+    "ref": "scripts/gold-line-system-base/run.py:239-240,168-177"
+   },
+   "5": {
+    "answer": "All distances are in dollars of GC price: stop S in USD, target VWAP +/- 0.5 sigma_v in price, R = (gross - cost)/S. The stop floor is 5 ticks and sigma is converted to price (sig/100*o). Consistent.",
+    "ref": "scripts/gold-line-system-base/run.py:163-164,168-177,74-78"
+   },
+   "6": {
+    "answer": "Costs are applied (slip_in 0.10 + commission 0.12 + slip_out 0.10, no exit slippage on a limit target) and the exit side is pessimistic: on the FILL bar only the stop can trigger, not the target (`j > fbar` guards the target), and a stop gapped through fills at the bar's open O[j]. The exit mechanics are honest; the ENTRY selection is not.",
+    "ref": "scripts/gold-line-system-base/run.py:41-54,75,237"
+   },
+   "7": {
+    "answer": "100 fake-line permutations (each session's lines borrowed from a random same-year session) with a p95 gate, a block bootstrap (63 sessions, B 2000), BH over the two primaries, and a positive control reproducing 957 trades of the earlier 4-line study.",
+    "ref": "scripts/gold-line-system-base/run.py:266-302"
+   }
+  },
+  "fault_lines": [
+   "3"
+  ],
+  "notes": [
+   "This is the one in the batch that was already diagnosed, and the banked number is NOT the honest-fill one. The repo's own `evidence-live-audit` (2026-11-28) REOPENED this id for exactly this reason: 'the same simulator fills in the poking minute only when that minute closes back through the line ... a selection M1 bars cannot avoid' (analysis/output/evidence-live-audit/LIVE_AUDIT.csv:10).",
+   "The sister study `gold-line-tick-check` ran this same engine on a Dukascopy tick path so the order inside each minute is real: OOS +0.302R became +0.076R [-0.074, +0.195], IS -0.085 became -0.173, and the total without the top 1% went from +104R to -71R. Under M1 the same-minute fills showed +0.64R; with ticks they earn +0.07, the same as later fills (analysis/output/gold-line-tick-check/RESULTS.md).",
+   "js/deskEvidence.js:3960 still carries this entry as verdict 'validated' with OOS +0.106R [+0.032, +0.160]. The RESULTS.md's own 'concentrated in the smallest stops / top 1% of trades' section is the signature of the same effect.",
+   "The engine itself is otherwise careful: pessimistic same-bar exits, gap fills at the open, costs on, fake-line placebo."
+  ],
+  "likely_direction": "too high",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-nq",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py; scripts/ladder-v2/ladder.py",
+  "lines": {
+   "1": {
+    "answer": "Raw M1 bars per London session (g['high'], g['low'], g['close']); the touch test is hi >= level / lo <= level on real bar extremes, and the running pre-touch low/high are minimum/maximum.accumulate over bars strictly before t. The lines come from ladder-v2 test rows, whose sessions are built with group['high'].max() / group['low'].min().",
+    "ref": "scripts/exhaustion-v2/touches.py:131-141; scripts/ladder-v2/ladder.py:222"
+   },
+   "2": {
+    "answer": "session_frames filters on index.tz_convert('Europe/London') with hour < 22 and dayofweek < 5, and groups by the normalised London date; tau = 1320 - minute, so the horizon ends at 22:00 London. DST handled by the conversion.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101,144-146"
+   },
+   "3": {
+    "answer": "The forecast features are all strictly pre-touch: run_lo/run_hi are accumulated over np.r_[o, lo[:-1]] (bar 0 sees only the open), rv_before = cumsum(r^2)[:-1], range_before = run_hi[t]-run_lo[t], and the VWAP is cum_pv/cum_v built from bars before t. BUT the outcome itself includes the touch bar: further = suf_hi[t] - level where suf_hi = maximum.accumulate(hi[::-1])[::-1] includes bar t's own high, so a target reached inside the touch minute counts.",
+    "ref": "scripts/exhaustion-v2/touches.py:134-141,152-158; score.py:79"
+   },
+   "4": {
+    "answer": "Sound in the scoring: every candidate is fitted per test year on touches from earlier years only (tr = d[d.year < Y]), the vol clock for test year Y is built from weekday bars before 1 Jan Y, and the X4/X5/X6 grid searches minimise log loss on the training years. The ladder lines are walk-forward per session.",
+    "ref": "scripts/exhaustion-v2/score.py:116-171; touches.py:124-137"
+   },
+   "5": {
+    "answer": "Consistent: the targets d_next and d_sig and the realised `further` are all price differences; sp = sig/100 * open converts the percent sigma to price, rho divides a log-return realised variance by (sig/100)^2 x the elapsed clock share, and u is range_before/sp. The reflection-principle benchmark takes delta/s_price with both in price.",
+    "ref": "scripts/exhaustion-v2/score.py:56-59,86-96; touches.py:146-150"
+   },
+   "6": {
+    "answer": "n/a as a trade sim - no fill, stop or cost. This is a calibration-and-sharpness study: the scored quantity is a 20-cell calibration miss and a log loss against the plain ladder odds, so the no-cost result is not banked as profit.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "Strong. A positive control of 20 synthetic Brownian histories on the real vol clock (60 substeps a minute, so the bar highs and lows are real path extremes), which must recover X2's bias within 1pp and X0's worst time-bucket miss above 5pp before anything real is scored; a clustered noise floor from those histories; a line placebo (each session's lines borrowed from a random same-year session) reported; both halves, 5 stress windows out, fault-flag days out, and the winner re-selected in every bootstrap draw.",
+    "ref": "scripts/exhaustion-v2/score.py:345-413,431-460; touches.py:216-224"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 3: `further` includes the touch bar's own high/low, so a reach that happens inside the touch minute counts. Both the candidates and the X0 baseline predict the same outcome, so this does not bias one arm against the other, but as a tradeable statement it overstates what a decision taken at the touch could capture.",
+   "Line 4 (selection): line_arm() takes the ladder arm from the banked results.json winner, i.e. the sigma race was decided over the whole ladder-v2 sample, so which lines are traded is a full-sample choice. The lines themselves are walk-forward.",
+   "Line 4 (reporting): the scoring quintile edges qedges are cut on the whole test window's session `rel` (score.py:256); the left-out checks recut them on the kept sessions (score.py:331-342)."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-nq-fut",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py",
+  "lines": {
+   "1": {
+    "answer": "NT8 CME NQ M1 with volume; the volume series is re-stamped `raw.index - 1 minute` to match the bar-start convention of the price frame before being joined. Touch tests on real bar highs/lows as on the CFD track.",
+    "ref": "scripts/exhaustion-v2/touches.py:196-199,131-141"
+   },
+   "2": {
+    "answer": "As the CFD cell: London hour < 22, weekdays, normalised London session date.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101"
+   },
+   "3": {
+    "answer": "As the CFD cell for the pre-touch features and the outcome, plus one extra: the futures-only candidate X8 uses vol_ratio = v[t] / vol_med[minute], the TOUCH BAR'S OWN full-minute volume, which is not known at the instant of the touch. X8 was not the chosen candidate on any of the six cells (X7 was), so it does not carry the banked number. vwap_dist uses only bars before t.",
+    "ref": "scripts/exhaustion-v2/touches.py:139-141,169-171; score.py:147-151; analysis/output/exhaustion-v2-nq/RESULTS.md"
+   },
+   "4": {
+    "answer": "As the CFD cell; vol_med (the per-minute median volume used to normalise) is built from bars before 2018-01-01 only, i.e. before the first test year.",
+    "ref": "scripts/exhaustion-v2/touches.py:202-206; score.py:161-171"
+   },
+   "5": {
+    "answer": "As the CFD cell; vwap_dist is divided by sp so it is in sigma units, vol_ratio is a dimensionless ratio to a past median.",
+    "ref": "scripts/exhaustion-v2/touches.py:169-171"
+   },
+   "6": {
+    "answer": "n/a - calibration study, no fill or cost.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "The positive control runs on the C track and must pass before either track is scored; the line placebo, halves, stress windows and fault-flag checks are run on F as well.",
+    "ref": "scripts/exhaustion-v2/score.py:415-460"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 3: X8's vol_ratio reads the touch bar's own volume. It is a genuine trigger-bar input, but X8 lost on calibration in all three futures cells (NQ RESULTS.md lists X7 as chosen), so the banked number is not built on it.",
+   "Same `further` includes-the-touch-bar note, full-sample line-arm selection note and full-window qedges note as exhaustion-v2-nq."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-gold",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py",
+  "lines": {
+   "1": {
+    "answer": "As exhaustion-v2-nq: real M1 bar highs and lows, ladder-v2-gold CFD lines (HAR-CJ arm).",
+    "ref": "scripts/exhaustion-v2/touches.py:131-141; scripts/ladder-v2/ladder.py:222"
+   },
+   "2": {
+    "answer": "As exhaustion-v2-nq.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101"
+   },
+   "3": {
+    "answer": "Pre-touch features only (run_lo/run_hi over bars before t, rv_before, range_before, pre-touch VWAP); the outcome `further` includes the touch bar's own extreme.",
+    "ref": "scripts/exhaustion-v2/touches.py:134-141,152-158"
+   },
+   "4": {
+    "answer": "Candidates fitted per test year on earlier years only; vol clock per test year from bars before 1 Jan of that year.",
+    "ref": "scripts/exhaustion-v2/score.py:116-171; touches.py:124-137"
+   },
+   "5": {
+    "answer": "As exhaustion-v2-nq (price-unit deltas, sp = sig/100*open).",
+    "ref": "scripts/exhaustion-v2/score.py:86-96"
+   },
+   "6": {
+    "answer": "n/a - calibration study.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "The strongest control in the batch: the gold run is where the A1/A2 pre-results fixes were made (60 substeps a minute after 8 substeps was found to bias X2 by +0.9 to +1.5pp, and a clustered noise floor from 20 synthetic histories replacing the independent-touch floor). Both are visible in the code.",
+    "ref": "scripts/exhaustion-v2/score.py:30,346-413; analysis/output/exhaustion-v2-gold/RESULTS.md"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same three notes as exhaustion-v2-nq: the outcome includes the touch bar's own extreme; the traded line arm is the full-sample banked ladder winner; the scoring quintile edges are cut on the whole test window (recut in the left-out checks)."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-gold-fut",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py",
+  "lines": {
+   "1": {
+    "answer": "NT8 GC M1 with volume, re-stamped by one minute for the volume join; real bar highs and lows; lines from the ladder-v2-gold futures arm (HAR-RV 5-min), which line_arm() keeps separate from the CFD arm because gold's c_vs_f was 'different'.",
+    "ref": "scripts/exhaustion-v2/touches.py:28-37,196-199"
+   },
+   "2": {
+    "answer": "As the CFD cell.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101"
+   },
+   "3": {
+    "answer": "As the gold CFD cell, plus X8's vol_ratio reading the touch bar's own volume. The gold RESULTS.md records X8 at 4.26pp with the best log loss but worse calibration, and X7 as chosen, so X8 is not in the banked number.",
+    "ref": "scripts/exhaustion-v2/touches.py:169-171; analysis/output/exhaustion-v2-gold/RESULTS.md"
+   },
+   "4": {
+    "answer": "As the CFD cell; vol_med from bars before 2018-01-01.",
+    "ref": "scripts/exhaustion-v2/touches.py:202-206"
+   },
+   "5": {
+    "answer": "As the CFD cell.",
+    "ref": "scripts/exhaustion-v2/score.py:86-96"
+   },
+   "6": {
+    "answer": "n/a - calibration study.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "As the gold CFD cell (20 synthetic histories, 60 substeps, clustered floor, line placebo, halves, stress windows, fault days).",
+    "ref": "scripts/exhaustion-v2/score.py:346-460"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same notes as exhaustion-v2-gold, plus X8's touch-bar volume (not the chosen candidate)."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-eurusd",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py",
+  "lines": {
+   "1": {
+    "answer": "As exhaustion-v2-nq: real M1 bar highs and lows; ladder-v2-eurusd HAR-CJ lines.",
+    "ref": "scripts/exhaustion-v2/touches.py:131-141"
+   },
+   "2": {
+    "answer": "As exhaustion-v2-nq.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101"
+   },
+   "3": {
+    "answer": "Pre-touch features only; the outcome includes the touch bar's own extreme. Releases-still-to-come use US and Euro Area Major events, selected by EVENT_COUNTRIES from the pair's currencies, and `ev` is filtered to times strictly after the touch bar.",
+    "ref": "scripts/exhaustion-v2/touches.py:40-56,147-150,158"
+   },
+   "4": {
+    "answer": "Candidates fitted per test year on earlier years only; vol clock per test year from earlier bars.",
+    "ref": "scripts/exhaustion-v2/score.py:116-171"
+   },
+   "5": {
+    "answer": "As exhaustion-v2-nq.",
+    "ref": "scripts/exhaustion-v2/score.py:86-96"
+   },
+   "6": {
+    "answer": "n/a - calibration study.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "20 synthetic histories with the clustered floor (gold's fixes registered up front for this run), line placebo, halves, 5 left-out windows, fault days out.",
+    "ref": "scripts/exhaustion-v2/score.py:346-460; analysis/output/exhaustion-v2-eurusd/RESULTS.md"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same three notes as exhaustion-v2-nq."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "exhaustion-v2-eurusd-fut",
+  "grade": "NOTE",
+  "script": "scripts/exhaustion-v2/{touches,score}.py",
+  "lines": {
+   "1": {
+    "answer": "NT8 6E M1 with volume; line_arm() returns the CFD arm for 6E because the ladder-v2-eurusd c_vs_f test said 'same', so the 6E track reuses the EURUSD CFD spec. Real bar highs and lows.",
+    "ref": "scripts/exhaustion-v2/touches.py:28-37"
+   },
+   "2": {
+    "answer": "As the CFD cell.",
+    "ref": "scripts/exhaustion-v2/touches.py:93-101"
+   },
+   "3": {
+    "answer": "As the CFD cell, plus X8's vol_ratio on the touch bar's own volume; X7 is the chosen candidate on this cell too.",
+    "ref": "scripts/exhaustion-v2/touches.py:169-171; analysis/output/exhaustion-v2-eurusd/RESULTS.md"
+   },
+   "4": {
+    "answer": "As the CFD cell; vol_med from bars before 2018-01-01.",
+    "ref": "scripts/exhaustion-v2/touches.py:202-206"
+   },
+   "5": {
+    "answer": "As the CFD cell.",
+    "ref": "scripts/exhaustion-v2/score.py:86-96"
+   },
+   "6": {
+    "answer": "n/a - calibration study.",
+    "ref": "scripts/exhaustion-v2/score.py:175-226"
+   },
+   "7": {
+    "answer": "As the CFD cell.",
+    "ref": "scripts/exhaustion-v2/score.py:346-460"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Same notes as exhaustion-v2-eurusd, plus X8's touch-bar volume (not the chosen candidate) and the fact that the 6E line spec is inherited from the CFD track by the ladder's own c_vs_f decision."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "us-extras-confirm",
+  "grade": "NOTE",
+  "script": "forge/run_us_extras_confirm.py; forge/run_combined_range.py (asof_before, cboe); forge/vol.py (ESTIMATORS, fit_width_multiplier)",
+  "lines": {
+   "1": {
+    "answer": "Yahoo daily OHLC JSON for GSPC/NDX/DJI/RUT (plus GDAXI/FTSE for the breadth flag), cash session. hl = (high - low)/open * 100 from real daily highs and lows, with a sanity filter df[(high >= low) & (open > 0)] and duplicate dates dropped. No high/low is copied from open or close.",
+    "ref": "forge/run_us_extras_confirm.py:28-36,56"
+   },
+   "2": {
+    "answer": "Dates are taken as datetime.fromtimestamp(t, timezone.utc).date() of the Yahoo daily stamps. For US cash indices (14:30 UTC open) and for GDAXI/FTSE (07:00-08:00 UTC) the UTC date equals the local session date, so no shift; but the handling is naive and there is no explicit exchange-timezone conversion. Every covariate is then taken with asof_before(), so a one-day shift would be conservative rather than forward-looking. No London session is involved.",
+    "ref": "forge/run_us_extras_confirm.py:30-31,55-63"
+   },
+   "3": {
+    "answer": "No trade, no intrabar decision. Every feature on date D is asof_before(D, series): the last value strictly before D - sigma (yz_10 annualised), the IV level, the VIX9D/VIX ratio, the all-six-down breadth flag and the NQ-down-week flag. The outcome hl is that day's own range.",
+    "ref": "forge/run_us_extras_confirm.py:55-63"
+   },
+   "4": {
+    "answer": "Sound within this window. The ridge coefficients, the per-instrument centring means and the feature standard deviations are all computed on the first 60% of dates (Z[tr], yc[tr], sd = Z[tr].std()); the width multipliers V.fit_width_multiplier are fitted on each instrument's train rows and applied to its test rows. The front_dear/front_calm cut-offs (0.9669, 0.8858) are hard-coded constants carried in from the earlier 2016-2026 discovery, so they are not fitted on 2011-2015 at all - which is the point of an independent-window confirm.",
+    "ref": "forge/run_us_extras_confirm.py:60-62,84-94"
+   },
+   "5": {
+    "answer": "hl is an arithmetic percent of the open; sig_d is the annualised Yang-Zhang sigma divided by sqrt(252), i.e. a daily percent; y = log(hl/sig_d). iv_sig = log(iv/s) compares two annualised percents. The Yang-Zhang estimator is log-based while hl is arithmetic, so the two are not literally the same quantity, but fit_width_multiplier is fitted on train and absorbs the level, and the scored statistic is a pinball ratio between two arms that share the same scaling.",
+    "ref": "forge/run_us_extras_confirm.py:52-58,88-94"
+   },
+   "6": {
+    "answer": "n/a - a range-forecast accuracy study, no fill, stop or cost.",
+    "ref": "forge/run_us_extras_confirm.py:84-99"
+   },
+   "7": {
+    "answer": "The control is the design itself: an independent window (2011-2015) that no earlier test touched, with arm A (IV/sigma only) as the plain baseline on the same rows, a train/test split inside the window, and a sign check of every extra's joint beta against the ledger's pre-registered expected sign. Also a per-state p75 exceedance table for A and B.",
+    "ref": "forge/run_us_extras_confirm.py:23-24,84-104"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 7: there is no permutation, shuffle or bootstrap anywhere - the verdict is 'median B/A ratio < 0.99 and better on at least 3 of 4 indices', computed on 4 instruments with no interval. CONFIRMED is decided on a point estimate.",
+   "Line 2: Yahoo timestamps are converted with a bare UTC .date() rather than the exchange timezone (run.py:30-31).",
+   "Line 5: Yang-Zhang (log) sigma against an arithmetic high-low percent; reconciled by the train-fitted width multiplier."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "line-touch-reach",
+  "grade": "NOTE",
+  "script": "forge/run_line_touch_reach.py; forge/run_intraday_range.py (build_frame, hourly_paths, cellvals)",
+  "lines": {
+   "1": {
+    "answer": "M1 resampled to hourly highs and lows per London session: hh = groupby(day, hour)['high'].max(), ll = ...['low'].min(), reindexed to hours 0-21 with NaN where no bars. Running extremes use np.fmax.accumulate(np.where(isnan(H), -inf, H)) and the mirror with +inf, so an empty hour leaves the running extreme unchanged - it is NOT replaced by a carried close. This is the right way round and the opposite of the swing-book fault.",
+    "ref": "forge/run_intraday_range.py:34-44,74-76"
+   },
+   "2": {
+    "answer": "load_m1(...).tz_convert('Europe/London'), hours < 22, session date from the tz-naive normalised index; checkpoints are London hours 1-21 and the outcome runs to hour 21. DST handled by the conversion. A session must have a bar in hours 19-21 to count as complete.",
+    "ref": "forge/run_intraday_range.py:36-39,80-81"
+   },
+   "3": {
+    "answer": "No trade, no fill, no stop. State at checkpoint h is the running extreme through hour h-1 (cumH[:, h-1]) plus the previous hour's own range as 'speed'; the outcome U/Dn is the further excursion from that running extreme to the final session extreme (hours h..21). The two windows do not overlap, so no bar is in both the state and the outcome.",
+    "ref": "forge/run_intraday_range.py:82-92"
+   },
+   "4": {
+    "answer": "Sound. Per class the frame is split at the 60th-percentile date; the cell edges (tertiles of 'used' and 'speed') and the q50/q75/q90 line distances all come from the TRAIN rows only (np.quantile(tr[...])), and the realised share is measured on the TEST rows. cellvals falls back to the whole checkpoint's train values when a cell has fewer than 30 train days.",
+    "ref": "forge/run_line_touch_reach.py:36-46; forge/run_intraday_range.py:47-52"
+   },
+   "5": {
+    "answer": "Everything is in units of one daily sigma in price (unit = s_d * open / 100, with s_d the asof-before daily sigma); the lines are quantiles of the same U/Dn distribution the outcome is measured in, so the forecast measure and the realised measure are identical by construction. Rows where the line sits on the current extreme (lo <= 0) are skipped so a trivial 'reach' is not counted.",
+    "ref": "forge/run_intraday_range.py:78-92; forge/run_line_touch_reach.py:55-57"
+   },
+   "6": {
+    "answer": "n/a - a reach-probability calibration, no fill or cost. Overshoot past p75 is reported as a fraction of the p75-p90 gap, not as P&L.",
+    "ref": "forge/run_line_touch_reach.py:58-70"
+   },
+   "7": {
+    "answer": "The control is the model's own implied share, computed on the train rows with the same cell and rung definitions, compared with the realised test share; a cell passes within +/-5pp and the verdict needs 80% of eligible cells (>= 200 touches). There is no shuffle, placebo or random-level benchmark.",
+    "ref": "forge/run_line_touch_reach.py:48-72"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 7: no placebo and no uncertainty at all - no bootstrap, no confidence interval. The verdict is a count of cells within a fixed +/-5pp band, pooling instruments and checkpoints into one accumulator per (side, hour group, measure), so correlated rows are treated as independent when deciding eligibility.",
+   "Line 4: the sigma estimator per instrument comes from ladder_estimators(), i.e. the banked per-instrument estimator choice, which was made over the full history.",
+   "Line 1: the hourly aggregation means a touch is only ever resolved to the hour, not the minute; the reach statistic is 'the session's final extreme passed the line', not 'price reached the line then the next one in order'. For p75 -> p90 on the same side that ordering is implied, but it is not separately checked."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vol-layer-rv5-increment",
+  "grade": "NOTE",
+  "script": "scripts/vol-layer/rv5_increment.py; scripts/forecast_history/forecast_pick.py; scripts/vol-layer/proof.py",
+  "lines": {
+   "1": {
+    "answer": "forecast_history rows only: rv5 (sum of squared 5-minute log returns x1e4) and the realised r_oh/r_ol/r_hl/r_oc percents, all built in build.mjs from real M1 bar highs, lows and a 5-minute close grid. No stop or touch, so no dependence on a constructed high/low.",
+    "ref": "scripts/vol-layer/rv5_increment.py:41-44; scripts/forecast_history/build.mjs:94-98,133"
+   },
+   "2": {
+    "answer": "London 00:00-22:00 sessions from build.mjs's londonMidnight (DST explicit); the walk-forward folds are by London date and the pinball is evaluated on test-fold rows only.",
+    "ref": "scripts/forecast_history/build.mjs:43-48; scripts/vol-layer/rv5_increment.py:60-64"
+   },
+   "3": {
+    "answer": "No trade. The two new features are strictly lagged: rv1 = groupby('inst')['_rv'].shift(1) and rv5m = a rolling 5-session mean of rv1 (min 3). The code even carries an explicit RV_MODE='leak' switch that replaces rv1 with today's own realised vol, used by proof.py as a positive control - so the leak path is a deliberate test, not the live path.",
+    "ref": "scripts/vol-layer/rv5_increment.py:43-50"
+   },
+   "4": {
+    "answer": "Sound. Per fold, training is X[X.date < prior[-EMBARGO]] - rows strictly before the fold's first date with a 5-session embargo - fit_beta and the width multipliers are fitted on those rows per asset class, and only test-fold predictions are kept. Each fold refits.",
+    "ref": "scripts/vol-layer/rv5_increment.py:60-78"
+   },
+   "5": {
+    "answer": "_rv = log(sqrt(rv5)/live_sig_daily) is a dimensionless log ratio, so the feature is scale-free. The scored loss is the pinball of the realised percent quantity against the arm's percent line, summed over 12 rungs and divided by the same plain sigma for both arms, so the ratio is unit-free. The regime bands are fixed at log(0.85)/log(1.15), not sample quantiles.",
+    "ref": "scripts/vol-layer/rv5_increment.py:41-43,79-86"
+   },
+   "6": {
+    "answer": "n/a - a forecast-accuracy study (pinball loss and p75 coverage), no fill, stop or cost.",
+    "ref": "scripts/vol-layer/rv5_increment.py:84-105"
+   },
+   "7": {
+    "answer": "Three proof modes run through the identical pipeline: 'leak' (today's own realised vol as the feature - must show a large gain), 'weak' (a 15% leak - must show a small gain) and 'shuffle' (the features permuted within instrument - must show none). Plus a date-block bootstrap, per-fold and per-instrument breakdowns, and four gates including 'no class worse by 0.5%' and 'the HL p75 regime miss no worse'.",
+    "ref": "scripts/vol-layer/rv5_increment.py:45-53,88-100"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 4: the feature is normalised by live_sig_daily, the shipped spec applied back through history, rather than the point-in-time fold sigma; it enters both the S and the S+RV arm's design in the same way and the beta is refit per fold."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "vmc-nq-cipher-sequencing",
+  "grade": "NOT A SIM",
+  "script": "scripts/vmc-nq-cipher/{score,validate,synth,s0_dataset,vmcds}.py",
+  "lines": {
+   "1": {
+    "answer": "NQ futures 1-minute bars resampled to 1/3/5/15/30/60/240m with high=('high','max'), low=('low','min'), close=last - real extremes. Stage 0 writes a data-quality block that counts zero-range bars and OHLC inconsistencies, so a flat high=low bar would be visible rather than silent. Money Flow is (close-open)/(high-low), so it does depend on the bar's high and low, and they are genuine.",
+    "ref": "scripts/vmc-nq-cipher/s0_dataset.py:129-141,255-256"
+   },
+   "2": {
+    "answer": "UTC clock bins labelled at the bar open, with t_open and t_close on every row; the daily timeframe uses the CME trade date (17:00 Chicago boundary). Higher-timeframe values may only be attached to a lower-timeframe row when the HTF bar had closed by that row's close, enforced by an assert in align().",
+    "ref": "scripts/vmc-nq-cipher/vmcds.py:9-13,47-57"
+   },
+   "3": {
+    "answer": "No fill, no stop, no entry. The sequencing statistic is the share of WaveTrend crosses preceded within 10 bars by a same-direction Money Flow zero cross, both computed from the same bar series. The MF zero-cross index is carried forward with np.maximum.accumulate and lead = cross_index - last_zero_cross, so a zero cross on the SAME bar as the WT cross counts as 'MF first' (lead = 0); the synthetic histories are scored with the identical code, so the tie convention cancels in the comparison.",
+    "ref": "scripts/vmc-nq-cipher/score.py:194-208"
+   },
+   "4": {
+    "answer": "Nothing is fitted for this cell - it is a count of indicator orderings against a shuffle distribution. The gate is pre-registered as discovery (trade date <= 2022-12-31) and again on validation (2023 to 2026-08-20), with the lockbox (>= 2026-08-21) refused by the loader unless an environment flag is set, and an assert that no exploratory table contains a lockbox date.",
+    "ref": "scripts/vmc-nq-cipher/vmcds.py:21-45; validate.py:122-137"
+   },
+   "5": {
+    "answer": "The statistic is a share (0-1) on both the real and the synthetic side, compared at the same timeframes (1/5/15/60m) over the same period mask, so there is no unit question. sigma is a trailing 500-bar return sd used only for the other families' normalisation.",
+    "ref": "scripts/vmc-nq-cipher/score.py:194-208; s0_dataset.py:22"
+   },
+   "6": {
+    "answer": "n/a - no trade, no cost. This cell makes no profit claim.",
+    "ref": "scripts/vmc-nq-cipher/score.py:194-208"
+   },
+   "7": {
+    "answer": "The control IS the test: K synthetic NQ histories in which each trade date's 1-minute bar contents are permuted within the day (gap, high/low/close offsets and volume travelling together) and trade dates are permuted in 20-day blocks, re-chained from the first real price, then put through the identical Stage 0 feature build. The gate requires the real share above the shuffle 97.5th percentile on at least 3 of the 4 timeframes, in discovery and again in validation.",
+    "ref": "scripts/vmc-nq-cipher/synth.py:1-69; validate.py:122-137"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Graded NOT A SIM: no fill, stop, touch or fitted forecast. Lines 1, 2 and 5 are answered from the code and are sound; the shuffle control is the strongest part of this entry.",
+   "Line 3: a same-bar MF zero cross counts as 'MF first'. Identical on both sides of the comparison.",
+   "The within-day permutation destroys intraday sequencing but keeps each bar's own high/low/close shape, which is the right null for this claim."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "noise-area-momentum-spy",
+  "grade": "NOTE",
+  "script": "scripts/noise-area-momentum/{engine,run_spy,run,control}.py",
+  "lines": {
+   "1": {
+    "answer": "IBKR SPY 1-minute TRADES bars (bar-START stamps), 09:30-15:59 as 390 columns. PATTERN (a) IS PRESENT: minutes with no bar inside the session are forward-filled with the carried close and the code sets H = L = that close explicitly (`miss = np.isnan(C) & ~after; H = np.where(miss, Cf, H); L = np.where(miss, Cf, L)`), with volume 0. It does NOT matter here, because the strategy has no stop and no touch: highs and lows enter only the VWAP typical price (H+L+C)/3, and those bars carry volume 0 so they contribute nothing to the VWAP. Nothing else in the study uses a high, a low or a range. A day needs >= 200 of 390 real minutes to be kept.",
+    "ref": "scripts/noise-area-momentum/engine.py:100-112,233-238"
+   },
+   "2": {
+    "answer": "America/New_York throughout: bar-start stamps tz_convert(NY), minute-of-day measured from 09:30, weekdays only, day = the tz-naive normalised NY date. DST handled by the conversion. Half-days are handled explicitly (IB's SPY ETF hours run 15 minutes past a 13:00 close, so the last 15 bars of a short day are dropped - amendment A1) and no day after 2026-08-21 is ever built.",
+    "ref": "scripts/noise-area-momentum/engine.py:69-84,22"
+   },
+   "3": {
+    "answer": "The decision at check bar c uses that bar's CLOSE (cc = C[:, c] against the band and the VWAP) and the fill is AT that same close (p0 = C[:, c]); the exit is the close of the next check bar or the day's last bar. Signal and fill are the same price, so the intrabar order never matters and no later bar is read - but it does assume a fill at the closing print of the signal minute with no latency. `live = c < last` stops a decision being taken at the exit bar. No stop-loss exists, so there is no gap or intrabar ordering question at all.",
+    "ref": "scripts/noise-area-momentum/engine.py:270-299,301-325"
+   },
+   "4": {
+    "answer": "Sound. The band's sigma is a rolling 14-day mean of |C/O - 1| per minute, ffill then .shift(1), so day t's band uses only earlier days; the vol-target leverage uses daily_sigma, a rolling 14-day close-to-close std, .shift(1). The variant scored in each window (V2 for the paper window, V3 for the later one) is fixed in the prereg, not chosen on the data; the paper's own parameters are used, not re-tuned.",
+    "ref": "scripts/noise-area-momentum/engine.py:211-229,245-250; run_spy.py:19-23"
+   },
+   "5": {
+    "answer": "Consistent arithmetic throughout: sigma is a mean of |close/open - 1|, the band is hi_ref * (1 + vm*sigma) with hi_ref = max(open, prev close), and the P&L is (p1 - p0)/open. The only log quantities are inside the permutation null, which rebuilds a path from shuffled log returns and so preserves the day's total log return rather than its arithmetic one - a second-order difference in the null, not in the strategy.",
+    "ref": "scripts/noise-area-momentum/engine.py:253-262,311-315,370-388"
+   },
+   "6": {
+    "answer": "Costs applied as registered: COST_RT_PTS['SPY'] = 0.009 per share per round trip (the paper's $0.0035 commission + $0.001 slippage per side), charged as units * (cost/2) / open, i.e. a half round trip for every position change including the closing one. A heavier version with an extra half-cent spread per side ($0.019 round trip) is computed and reported beside it as spread_sharpe.",
+    "ref": "scripts/noise-area-momentum/engine.py:24-26,316-322; run_spy.py:24,70-75"
+   },
+   "7": {
+    "answer": "Two controls. (a) control.py: a Gaussian random walk at ES-like minute vol, where V2's gross mean daily return must be within 2 SE of zero (a band rule on a martingale earns nothing), and the same walk with a planted day drift, where V2's gross Sharpe must exceed 1. (b) the pre-registered null: each day's minute log returns shuffled within the day, carrying their volume and high/low offsets, 200 draws, and the real Sharpe must sit above the 97.5th percentile. Plus a week-block bootstrap, both halves positive, and a reproduction check against the paper's monthly series (correlation >= 0.8 and the S1 Sharpes within 0.25).",
+    "ref": "scripts/noise-area-momentum/control.py:1-60; engine.py:368-388; run_spy.py:31-45,77-90"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: H = L = carried close on missing in-session minutes (engine.py:108-110). Not a fault here only because no stop, touch, reach or range is used; if a stop is ever added to this engine it becomes one.",
+   "Line 1/3: closes are forward-filled inside the session too (C = ffill), so a check bar whose minute had no trade signals and fills on a stale price. A day is kept with as few as 200 of 390 real minutes.",
+   "Line 3: entry and exit at the signal bar's own close assumes a fill at the closing print; the cost line is the only allowance for that.",
+   "Declared limitation (not a checklist line): the S1 window 2007-2024.04 is the paper's own sample, so these are the authors' in-sample years."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "noise-area-build-wf",
+  "grade": "NOTE",
+  "script": "scripts/noise-area-build/{scan,run}.py; scripts/noise-area-momentum/engine.py (build_days, sigma_open, vwap, daily_sigma)",
+  "lines": {
+   "1": {
+    "answer": "Same day-matrix builder as the SPY study, so PATTERN (a) is present: missing in-session minutes get H = L = the carried close with volume 0 (engine.py:178-186 for futures, 105-112 for SPY). No exit in the 1,440-design grid uses a high or a low - 'trail' is a VWAP-hold on closes, not a price trail - so stops and touches are unaffected. The one place a range does depend on it is the NR4 day filter, which compares daily (max high - min low)/open across the previous four days. For futures there is a second source note: amendment A1 fills NT8 holes with OANDA cash-session minutes scaled to the futures level, recorded in a `src` flag, with exchange-holiday Globex sessions dropped.",
+    "ref": "scripts/noise-area-momentum/engine.py:128-205; scripts/noise-area-build/scan.py:102-108,160-178"
+   },
+   "2": {
+    "answer": "America/New_York, 09:30-15:59, weekdays, with NT8's end-stamped bars shifted back one minute to bar-start and OANDA's naive-UTC stamps localised before conversion. Lockbox: no day after 2026-08-21 is built. The walk-forward is by calendar year of the NY session date.",
+    "ref": "scripts/noise-area-momentum/engine.py:30-54; scripts/noise-area-build/run.py:66-80"
+   },
+   "3": {
+    "answer": "As the SPY study: the decision at each check bar uses that bar's own close against the band and the VWAP, and the fill is at the same close; the exit is the next check bar's close or the day's last bar. No stop-loss anywhere in the grid, so there is no intrabar ordering or gap question.",
+    "ref": "scripts/noise-area-build/scan.py:60-88"
+   },
+   "4": {
+    "answer": "Sound and the point of the study. Each January the design is re-chosen from `hist = yrs < Y` only (at least 600 earlier days), by a plateau-smoothed Sharpe over the 3x3x3 neighbourhood of the band/lookback/check axes, with ties broken by distance to the paper's own spec. All inputs are past-only: sigma_open ffill+shift(1), daily_sigma shift(1), the VIX filter uses the last VIX close strictly before the session date, and NR4 uses days d-4..d-1.",
+    "ref": "scripts/noise-area-build/run.py:66-80; scan.py:189-218,143-158"
+   },
+   "5": {
+    "answer": "Arithmetic throughout: band = max(open, prev close) * (1 + vm*sigma) with sigma a mean of |close/open - 1|; P&L = (close_exit - close_entry)/open; costs divided by the unadjusted open so a points cost is converted to the same fraction-of-open unit as the returns.",
+    "ref": "scripts/noise-area-build/scan.py:60-88,224-238"
+   },
+   "6": {
+    "answer": "Costs as registered: SPY $0.019/share round trip, ES 0.59 / NQ 0.725 / YM 2.9 / RTY 0.29 index points per round trip (1 tick each side + $4.50), charged as units * (cost/2) / unadjusted open for every position change including the close-out. Fills at the check bar's close; no slippage beyond the cost constant.",
+    "ref": "scripts/noise-area-build/scan.py:24; day_pnl in scan.py:224-238"
+   },
+   "7": {
+    "answer": "Strong. B1's statistic is the walk-forward stream MINUS the paper's own fixed spec on the same days, so the benchmark is a real rival rule rather than zero; a week-block bootstrap with B reps; both halves reported; a deflated Sharpe that prices the 1,440-design search (with the noise-maximum reported beside it); BH q = 0.10 across instruments; and the shared engine's random-walk / planted-drift positive control.",
+    "ref": "scripts/noise-area-build/run.py:76-92,52-56; scan.py:270-290"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 1: the NR4 filter is a range built partly on H = L = carried-close minutes. The SPY walk-forward (the only VALIDATED cell) chose the 'none' filter in 13 of 17 years, so this touches the banked number only in the minority years.",
+   "Line 1: for the futures instruments some days are OANDA CFD minutes scaled to the futures level (src flag), not futures prints; SPY has no such fill.",
+   "Line 3: fills at the signal bar's close, as in the SPY study.",
+   "Declared limitation: the design space was written knowing the paper's rule and its results, and SPY's 2010-2024.04 walk-forward years are inside the paper's own sample."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ },
+ {
+  "id": "level-p2-reach",
+  "grade": "NOTE",
+  "script": "scripts/levels/p2_build.py; scripts/levels/p2_eval.py; forge/iep_build.py (sessions)",
+  "lines": {
+   "1": {
+    "answer": "Local M1 per London session straight from the parquet (open/high/low/close arrays), sessions with fewer than 600 bars dropped and weekends skipped. Every extreme used - the pre-decision range, the Asia and London session high/low, and the forward running max/min for the first touch - is a max or min over real bar highs and lows. No carried-close substitution anywhere on this path.",
+    "ref": "forge/iep_build.py:55-80; scripts/levels/p2_build.py:60-100"
+   },
+   "2": {
+    "answer": "df.index.tz_convert('Europe/London'), the London calendar date and minute-of-day derived once from that, DST handled by the conversion. Checkpoints are London 03/07/10/13/16 and the horizon ends at 22:00 London; Asia is bars before 07:00 and London is 07:00-12:00, matching the repo's session convention. Sessions are cut at 2026-08-20.",
+    "ref": "forge/iep_build.py:58-62,35; scripts/levels/p2_build.py:23-24,62-72"
+   },
+   "3": {
+    "answer": "CLEAN on the trigger bar. The decision bar is dec = searchsorted(m, hh*60) - 1, the last bar BEFORE the checkpoint; the reference price is that bar's close and the eligibility range is h[:dec+1].max() / l[:dec+1].min(); the forward touch window starts at s0 = dec + 1, so the decision bar's own high and low are excluded from the outcome. In the race cell a same-bar double touch is labelled 'amb' rather than resolved in the trade's favour, matching the prereg.",
+    "ref": "scripts/levels/p2_build.py:62-64,89-110"
+   },
+   "4": {
+    "answer": "Sound. The logistic model and its StandardScaler are fitted only on block == 'fit' (dates < 2022-01-01) and scored on dev (2022-2024) and conf (2025 to 2026-08-20); the ladder levels are the point-in-time pit_oh/pit_ol lines and the dev/conf rows additionally require oos == 1; the registry levels are pre-session; and the vol-clock hour profile comes from intraday_extreme_paths' discovery profile, built on dates before 2022-01-01, the same boundary as the fit window.",
+    "ref": "scripts/levels/p2_eval.py:16-18,51-62,98-101; forge/iep_build.py:36,84"
+   },
+   "5": {
+    "answer": "Consistent. unit = open * pit_sig_daily/100 is one daily sigma in price; dist, used and D are all in that unit; v is a dimensionless share of a day's variance from the hour profile; z = |dist|/sqrt(v). The two baselines are the same reflection-principle form on two clocks - B0 on wall-clock hours (d/sqrt(h/24)), B1 on the vol clock (z) - so the model's input and the benchmark's input are the same quantity.",
+    "ref": "scripts/levels/p2_build.py:52-56,101-108; p2_eval.py:98-101"
+   },
+   "6": {
+    "answer": "n/a - a touch-probability and time-to-reach model, no fill, stop or cost. No profit is claimed.",
+    "ref": "scripts/levels/p2_eval.py:64-79"
+   },
+   "7": {
+    "answer": "Two nested geometric benchmarks (B0 plain clock, B1 vol clock) scored on the same rows, with B1_vs_B0 reported so the clock's own contribution is separated from the model's; a family-invariance check (adding family dummies must not add skill) and its per-family breakdown; a 5-day block bootstrap over dates, 1,000 reps; a 10-bin calibration table for every arm; and breakdowns by class, family, hour, distance band and year.",
+    "ref": "scripts/levels/p2_eval.py:28-46,102-112"
+   }
+  },
+  "fault_lines": [],
+  "notes": [
+   "Line 7: no shuffle or placebo-level control - the controls are the two geometric baselines and the family-invariance test, which is a weaker guard against 'any level works' than a random-level placebo would be. Several neighbouring studies in this repo do run one.",
+   "Line 3: the intraday references (open, Asia, London) are eligibility-tested by an approximation - 'price is on one side now' with |dist| >= 0.05 sigma - rather than by checking they have not been re-touched since they formed. The code says so (p2_build.py:74-77).",
+   "Line 1: the Asia window is taken as bars before 07:00 London and London as 07:00-12:00, which matches the owner's 2026-12-04 Asia ruling only loosely (00:00-06:00); here it is 00:00-07:00."
+  ],
+  "likely_direction": "n/a",
+  "missing": ""
+ }
+]

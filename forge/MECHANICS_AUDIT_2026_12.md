@@ -171,3 +171,56 @@ Other notes from this batch:
   `gold-calc-upgrades`'s pre-open floor lookahead, with the withdrawn numbers kept in the result). `gold-calc-upgrades` runs a
   real seeded-noise placebo that returned +0.02% [-0.04, +0.07]. The `forecast-miss-*` entries are the best-controlled in the
   book: a rolled-label placebo as a verdict gate, BH over 34 discovery cells and a pre-registered confirmation window.
+
+### Batch B returned (30 entries: vol-layer confirms, exhaustion v2, lines, noise area, VMC) — 1 FAULT, 28 NOTE, 1 NOT A SIM
+Rows in `analysis/output/mechanics-audit/out_B.json`. Producing code found and read for all 30.
+
+**THE FAULT, and it is the one that matters most: `gold-line-system-base-mae`, line 3. Every element verified by hand.**
+- The code: `scripts/gold-line-system-base/run.py:108-110` — when a line arms and fills in the same minute, the fill test is
+  that minute's **own close** (`hit_f = (C[j] <= lv) if same else (Lo[j] <= lv)`). The engine therefore keeps same-minute
+  retouch fills that already moved its way and skips the ones that went against it: a selection no M1 bar can make. The
+  same-bar cancel test reads that bar's high and close too.
+- **This is the third-time bias, already diagnosed in-house.** `analysis/output/evidence-live-audit/LIVE_AUDIT.csv:10` carries this
+  exact id as **FRAGILE / REOPENED, severity high, dated 2026-11-28**, with the measurement written out: the same-minute fills
+  carry +210R of the 8-line version's +226R, and "same-minute ignored: +0.032R". The tick-data replication
+  (`gold-line-tick-check`, Dukascopy, real order inside each minute) took OOS **+0.302R to +0.076R [-0.074, +0.195]** and the
+  total without the top 1% from +104R to **-71R**.
+- **And `js/deskEvidence.js` still carries it as `verdict: 'validated'`, OOS +0.106R [+0.032, +0.160], +224R** (confirmed by
+  reading the live module, 2026-12-13). The repo's own audit reopened it two weeks ago and the Evidence Book was never updated.
+  **This is an owner decision, not an audit action: no verdict was changed here.** The tick-check numbers would put it at NULL or
+  UNDERPOWERED, not validated.
+- The rest of that engine is careful: pessimistic same-bar exits (the stop can trigger on the fill bar but the target cannot),
+  gap fills at the bar's open, costs on, 100 fake-line permutations. It fails one line, not on craft.
+
+**The trigger-bar question across the rest of the batch: clean.** Fifteen of the 30 are fill or touch simulations and, apart from
+the gold line system, none uses the trigger bar's close or intrabar order to decide a fill, skip or stop. The best-built are
+`vol-layer-stops-confirm` and `vol-layer-jumps-confirm-touch`: adverse excursions measured strictly after the entry bar, long
+enters at the **ask** close and stops on a later **bid** low (so the full round-trip spread is inside the hit definition), fill at
+`min(stop, bid_open)` with the gap recorded. `level-p2-reach` labels a same-bar double touch `amb` rather than resolving it.
+- One live-adjacent note: exhaustion's futures-only candidate **X8 reads the touch bar's own full-minute volume** — a genuine
+  trigger-bar input — but X8 lost on calibration in all three futures cells, so it is in no banked number.
+
+**Pattern (a), flat bars on missing data: found again, harmless where found.** `scripts/noise-area-momentum/engine.py:105-112,178-186`
+carries the close with `H = L = C` and volume 0. Neither noise-area study has a stop, touch or reach, and highs/lows enter only
+the VWAP typical price on zero-volume bars, so they contribute nothing; the one range-dependent use (the NR4 day filter) was not
+selected in 13 of 17 walk-forward years. Noted on both rows: **if a stop is ever added to that engine it becomes a fault.** The
+correct construction is in `line-touch-reach` (`np.fmax.accumulate` over `-inf`-filled gaps, leaving the running extreme
+unchanged on an empty hour). Softer relatives: the vol-layer-feedback hourly RV grid `fillna(0.0)`s an empty hour; features-confirm
+forward-fills the 1-minute mid up to 30 minutes.
+
+**Pattern (b), log vs arithmetic: present everywhere, reconciled everywhere, no fault.** Studies mixing `rv5` (log) with sigma and
+OH/OL lines (arithmetic percent) divide by a past-only expanding calibration ratio that absorbs the level and cancels in the
+scored ratio. `us-extras-confirm` reconciles with a train-fitted width multiplier.
+
+Other notes: full-window binning of the conditioning variable recurs here too (state-confirm sigma fifths, features-confirm
+activity deciles, exhaustion scoring quintiles; cell A1 reports a past-only variant, **cell C does not**).
+`vol-layer-sizing-confirm` normalises each arm by its SD of z **over the scored window** (declared, identical for every arm, and a
+frozen-SD path exists but is unused). `vol-layer-stops-confirm-steady` differences the fixed-width arm against a random walk
+scaled by the day's sigma rather than by the stop width, so its direction is near-built-in — that is the registered statistic, not
+a hidden choice. **Three entries have no placebo and two have no interval at all**: `line-touch-reach` (count of cells within
+±5pp, pooled, no bootstrap), `us-extras-confirm` (median ratio over 4 instruments, no interval), `level-p2-reach` (bootstrap and
+two baselines, but no random-level placebo). `level-p2-reach` also treats Asia as before 07:00 London, against the owner's
+2026-12-04 ruling of 00:00-06:00.
+Best controlled in the batch: `vol-layer-rv5-increment`, which ships deliberate leak / weak / shuffle modes through the identical
+pipeline. `exhaustion-v2-gold` shows a control being fixed before the run (60 substeps a minute after 8 was found to bias a
+candidate by +0.9 to +1.5pp).
