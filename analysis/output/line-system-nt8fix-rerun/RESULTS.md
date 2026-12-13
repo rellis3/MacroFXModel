@@ -39,3 +39,14 @@ LS_EXT_TO=2026-12-02; the old build is kept in `ext_build_2026-12-02_pre_nt8fix/
 
 Not re-run: the earlier studies (gold-line-system-base / -jordan, tick-check, poke-size). They are superseded by the
 above and use the same widths, so expect the same small downward shift.
+
+> **CORRECTION 2026-12-13 — the expected direction above is wrong, measured.** `gold-line-system-base` was re-run on the
+> corrected bars with the gold widths rebuilt through this same chain (the rebuild matches this study's corrected widths to
+> 0.00% on all 16 columns and all 1,664 shared sessions, so it is an independent reproduction). Its banked arm moved **UP**,
+> from the withdrawn +0.106R / +224R to **+0.125R / +268.7R** — not down. The harness reproduced that new reference to
+> 0.000000 on all six quantities by two independent code paths. **Do not skip a re-run of the other three on the strength of
+> the sentence above**: the sign of the shift was assumed, never measured, and it was wrong for the one study that has now
+> been checked. (Separately, `gold-line-system-base` is retired as superseded: its entire edge was the arming-minute fill —
+> 44% of trades filled in the arming minute earn +0.356R against −0.058R for the rest; honest fill +0.004R [−0.086, +0.072],
+> real tick order −0.130R [−0.224, −0.058]. Its line placement still beats shuffled lines at the 98th percentile.
+> See `forge/GOLD_LINE_SYSTEM_BASE_PREREG.md` A4/A5.)
