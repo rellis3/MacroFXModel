@@ -111,4 +111,8 @@ One primary test (H1). H2-H5 are descriptive and carry no verdict. No cell is ch
 
 ## Amendments
 
-(none)
+- **A1, 2026-12-13, PRE-RESULTS (fetch still running, no bar read).** Added a reported-only item, **H6: the file's own
+  bid/ask spread** (OANDA stores bid and ask candles back to 2004) at session hours, median per year as % of price,
+  next to the Dec-2026 cost estimate the headline uses. Descriptive: it says whether the headline cost is too kind to
+  the early years. No verdict depends on it. Also fixed the bug-audit 3 command:
+  `python scripts/market-stats/oot_2005_15.py --window 2016-01-04 2026-12-11 --tag repro`.
