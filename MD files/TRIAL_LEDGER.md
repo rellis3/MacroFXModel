@@ -4,21 +4,21 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-12.
+Generated 2026-12-13.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **849** |
+| claims tested (validated + null + underpowered) | **851** |
 | validated | 214 |
-| null | 358 |
-| underpowered | 277 |
+| null | 359 |
+| underpowered | 278 |
 | context (base rates, descriptions: not counted as tests) | 124 |
-| pre-registrations with no banked verdict (below) | 25 |
+| pre-registrations with no banked verdict (below) | 24 |
 
-**What the count says (Lesson 02 §05).** If none of the 849 claims were real, tests at the usual 5% size would still pass
-about **42.5** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
+**What the count says (Lesson 02 §05).** If none of the 851 claims were real, tests at the usual 5% size would still pass
+about **42.6** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
 **roughly 43 of the 214 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
@@ -1000,6 +1000,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-12 | multiverse-universe-realism | misc | null | forge/MULTIVERSE_ENGINE_PREREG.md |
 | 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 | 2026-12-12 | river-stops | volatility | null | forge/RIVER_STOPS_PREREG.md |
+| 2026-12-13 | variance-premium-direction | volatility | underpowered | forge/VARIANCE_PREMIUM_PREREG.md |
+| 2026-12-13 | variance-premium-timing | volatility | null | forge/VARIANCE_PREMIUM_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 
@@ -1026,7 +1028,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/SIGNAL_JOURNAL_PREREG.md`: Signal Journal — live alerts with stated odds, tracked forward (Lesson 01 card 10, Lesson 16)
 - `forge/SPX_USDCHF_NEXT_DAY_PREREG.md`: spx-usdchf-next-day — after a strong US stock day, does USD/CHF fall the next day?
 - `forge/TRADE_PLAN_SHADOW_PREREG.md`: trade-plan-shadow — does joining the tested direction score (which way) to the vol forecast (stop, target, siz
-- `forge/VARIANCE_PREMIUM_PREREG.md`: Variance premium: does "options price more movement than we forecast" predict index returns, and is it worth h
 - `forge/VF3_SHADOW_P1_PREREG.md`: VF3 shadow S1: time-aware intraday probabilities, prospective evaluation (registered 2026-10-10)
 - `forge/VIX_SIGNALS_FORWARD_PREREG.md`: vix-signals-forward: forward record of the four VIX/Nasdaq signals banked 2026-10-23
 - `forge/WHICH_GOLD_OIL_PREREG.md`: which-gold-oil — Which gold is trading now, and is oil a third leg?

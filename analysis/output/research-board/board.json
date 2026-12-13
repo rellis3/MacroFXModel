@@ -4034,8 +4034,8 @@
   {
    "id": "variance-premium",
    "programme": "Builds",
-   "column": "brief",
-   "verdict": "",
+   "column": "done",
+   "verdict": "UNDERPOWERED / NULL",
    "title": "Variance premium: do options overpricing movement predict index returns?",
    "theory": "When implied variance (VIX squared) sits well above our forecast of real variance, the S&P tends to rise over the next 1-3 months (Bollerslev, Tauchen and Zhou 2009); timing the premium may beat always selling it",
    "why": "Turns our best-proven skill (forecasting how much markets move) into a direction and a vol-pricing read, instead of 50/50 macro calls",
@@ -4047,15 +4047,20 @@
     "M1 sample 2016-26",
     "harvest arms"
    ],
-   "outcome": "",
-   "next": "Owner go, then power check first",
+   "outcome": "Power check first: 224 months from 2008 detect a 2% R2 only 9% of the time, so direction is UNDERPOWERED (estimate +4.3% [-9.7, +14.7], right sign, both halves positive, control and placebo clean). Timing the short-vol premium: Sharpe 0.20 vs 0.11 always-short, CI spans 0, Feb 2020 hits every arm: NULL",
+   "next": "Not a direction input. One thread for later: our M1 variance forecast makes the premium correlate +0.28 with returns vs -0.19 for the simple version (92 months, descriptive); needs years more data",
    "links": [
-    "forge/VARIANCE_PREMIUM_PREREG.md"
+    "forge/VARIANCE_PREMIUM_PREREG.md",
+    "analysis/output/variance-premium/results.json"
    ],
    "log": [
     [
      "2026-12-12",
      "Brief written after river stops NULL and river vs calc VALIDATED."
+    ],
+    [
+     "2026-12-13",
+     "Run (FRED/Cboe/Yahoo + our M1); banked UNDERPOWERED (Q1) and NULL (Q2)."
     ]
    ],
    "from": [

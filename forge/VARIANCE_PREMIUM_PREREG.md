@@ -1,6 +1,6 @@
 # Variance premium: does "options price more movement than we forecast" predict index returns, and is it worth harvesting?
 
-Owner 2026-12-12 ("Yeah do it, sounds interesting"): brief written; **waiting for the owner's go before any run.**
+Owner 2026-12-12 ("Yeah do it, sounds interesting"; then "Either, in your hands"): run 2026-12-13.
 
 ## The idea in plain words
 Options usually charge for more movement than actually happens. That gap is the **variance risk premium (VRP)**:
@@ -61,5 +61,41 @@ published in-sample slope sign on 1990-2007 as a control.
 ## Files
 `scripts/variance-premium/run.py` → `analysis/output/variance-premium/results.json`; results appended here.
 
-## RESULTS
-(waiting for go)
+## RESULTS (run 2026-12-13, `analysis/output/variance-premium/results.json`)
+**Q1 UNDERPOWERED. Q2 NULL (timing adds nothing over always-short).**
+
+**Power check (ran first, as registered).** With month-end sampling from 2008 (224 months, about 75 independent quarters), the
+registered test detects an out-of-sample R² of 2% only **9%** of the time, and the paper's own in-sample 7% only **37%** of the
+time. So Q1 could not have given a verdict either way; the estimate below is for the record.
+
+| Q1: 3-month S&P excess return on VRP, recursive OOS, 2008-01 to 2026-11 | |
+|---|---|
+| OOS R² vs the historical mean | **+4.3%** [−9.7%, +14.7%] |
+| Slope by half (2008-16 / 2017-26) | +1.40 / +0.62 (both positive) |
+| Simple VRP (VIX² − last month's RV) instead of the HAR forecast | reported in results.json (`Q1_simple_vrp`) |
+| Secondaries (Holm across 3, all p = 1.0) | S&P 1-month +1.4% [−5.4, +7.6]; Nasdaq 3-month −4.1% [−16.1, +2.5]; gold 3-month +0.1% [−2.7, +1.7] |
+
+- Right sign and the paper's order of magnitude, with an interval exactly as wide as the power check said it would be. Not evidence.
+- Audit: 1990-2007 control reproduces the published positive slope (1.03 simple, 1.15 HAR); shuffled-VRP placebo mean OOS R²
+  −0.4%; HAR forecast vs realised log-correlation 0.72, median realised/forecast 0.83 (the forecast runs a little high, which
+  makes the measured premium conservative). Point in time: HAR refit monthly on windows closed by the fit date; returns from
+  the month-end close forward; T-bill excess.
+- **Our M1 forecast vs the simple VRP (descriptive, 92 months 2019-26, in-sample correlations with the 3-month return):** M1-HAR VRP
+  +0.28, daily-HAR VRP +0.19, simple VRP −0.19. The better the variance forecast, the cleaner the premium looks. 92 months cannot
+  test it; it is the one thread here worth a longer sample, which only time gives.
+
+| Q2: short variance, monthly, 2008-2026 (226 months), variance points per unit vega | Always | Above-median VRP | Scaled |
+|---|---|---|---|
+| Sharpe | 0.11 | 0.20 | 0.17 |
+| Mean / month | +22 | +33 | +55 |
+| Worst month | −7,408 (Feb 2020) | −7,408 | −14,816 |
+| Sharpe difference vs always, 95% CI | | +0.09 [−0.26, +0.74] | +0.07 [−0.35, +1.04] |
+
+- Since 1994 (394 months) always-short Sharpe 0.35; timing arms 0.42 and 0.40, again not separable from it.
+- Crash months: Feb 2020, Sep 2008, Aug 2008, Oct 2008, Mar 2025. The premium is real on average and is paid for in a handful
+  of months; neither timing rule avoided them (both were short going into Feb 2020).
+
+**What it means.** The variance premium does not give us a direction call we can stand behind: the horizon is too long for the
+data to ever decide it at our bar, so it does not enter the macro outlook. Harvesting the premium is a known trade whose return
+is a crash-insurance fee; our forecast did not show a way to time it. Neither result is reopened without a materially longer
+sample or a different (shorter-horizon, higher-frequency) design under a new prereg.

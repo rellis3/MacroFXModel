@@ -58,6 +58,20 @@ export const DESK_EVIDENCE = [
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'GOLD'],
   },
   {
+    id: 'variance-premium-direction', domain: 'volatility', verdict: 'underpowered', date: '2026-12-13', doc: 'forge/VARIANCE_PREMIUM_PREREG.md', also: ['analysis/output/variance-premium/results.json'],
+    claim: 'The variance risk premium (VIX squared minus a HAR forecast of next-month realised variance) predicts S&P 500 excess returns over the next 3 months, out of sample 2008 to 2026 (Bollerslev, Tauchen and Zhou 2009, whose data ended in 2007)',
+    result: 'UNDERPOWERED by the rule fixed before the run: with month-end data from 2008 (224 months) the test detects a 2% out-of-sample R2 only 9% of the time and the paper\'s own 7% only 37%. For the record: OOS R2 +4.3% [-9.7%, +14.7%], slope positive in both halves (+1.40, +0.62); S&P 1-month +1.4% [-5.4, +7.6], Nasdaq -4.1% [-16.1, +2.5], gold +0.1% [-2.7, +1.7]. Audit clean: 1990-2007 control reproduces the published positive slope; shuffled placebo -0.4%; HAR forecast log-correlation 0.72 with realised. Descriptive only (92 months): the premium built on our M1 variance forecast correlates +0.28 with the 3-month return against -0.19 for the simple VIX-minus-last-month version.',
+    use: 'Not a direction input: the horizon is too long for the data to decide it at our bar. Do not put the variance premium in the macro outlook. Reopen only with a shorter-horizon, higher-frequency design under a new prereg.',
+    instruments: ['SPX500', 'NQ', 'GOLD'],
+  },
+  {
+    id: 'variance-premium-timing', domain: 'volatility', verdict: 'null', date: '2026-12-13', doc: 'forge/VARIANCE_PREMIUM_PREREG.md', also: ['analysis/output/variance-premium/results.json'],
+    claim: 'Selling S&P variance only when the premium (implied minus our forecast) is fat beats always selling it',
+    result: 'NULL. Monthly short-variance proxy 2008-2026 (226 months, 1 vol point cost): always-short Sharpe 0.11, above-median-premium 0.20, premium-scaled 0.17; Sharpe differences +0.09 [-0.26, +0.74] and +0.07 [-0.35, +1.04]. Worst month Feb 2020 (-7,408 variance points against a +22 mean) in every arm; scaling doubled it. Since 1994: 0.35 vs 0.42 and 0.40, again not separable. Crash months: Feb 2020, Sep/Aug/Oct 2008, Mar 2025.',
+    use: 'The premium is real on average and is a crash-insurance fee; our forecast did not show a way to time it. No short-vol book from this. A tradable version (VIX futures, straddles) is not briefed.',
+    instruments: ['SPX500'],
+  },
+  {
     id: 'atlas-honest-gonogo-vote', domain: 'price', verdict: 'null', date: '2026-11-28', doc: 'forge/ATLAS_HONEST_GONOGO_PREREG.md', also: ['analysis/output/atlas-honest-gonogo/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCHF', 'EURAUD', 'EURCHF', 'AUDJPY', 'CADJPY', 'CHFJPY', 'GOLD', 'NQ', 'SPX500', 'US30', 'US2000', 'DE30', 'UK100'],
     claim: 'With the known leaks removed (in-sample-only vote book, causal session-vol inputs), the Vote Atlas fade/follow vote at the production margin (>= 3) makes money on real OANDA bid/ask fills and beats the same trades with its decisions shuffled',
