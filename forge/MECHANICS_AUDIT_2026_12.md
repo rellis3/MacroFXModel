@@ -109,3 +109,65 @@ by the commissioning session against the code before being recorded here:
   blend arm was ruled UNDERPOWERED for missing by 0.03pp: the rule was applied as written, but the margin is thin.
 - **Full-sample quantile strata** appear again in `gex-range-es` and `hedge-finder-book-es` (matching/binning, not forecasting),
   the same note as the ladder-v2 read.
+
+### Batch A1 returned (129 entries: 56 ladder-v2, 59 exhaustion-v2, 2 NQ pilot, 12 forecast/calc) — 1 FAULT, 128 NOTE
+Rows in `analysis/output/mechanics-audit/out_A1.json`. Line 6 is "NOT A SIM" on all 129: nothing in this batch fills, stops or
+pays a cost. The reader confirmed the commissioning session's partial read of `ladder.py` at every cited line, corrected one
+citation (the walk-forward refit is at `:393-401`, not `:169`), and **disputed the batch description**: the 111 "rollout"
+entries are not one code path but three (56 `ladder-v2/ladder.py`, 59 `exhaustion-v2/{touches,score}.py` — a different study
+with a touch and an outcome window — and 2 on the ancestral `ladder-v2-nq/`, verified mechanically identical).
+
+**THE FAULT — `range-ladder-placebo-confirm`, line 3 (verified by hand).** `js/rangeLineAnalyser.js:236-245`: the triple-barrier
+walk is `for (let k = touchIdx; k < n; k++)` and inside every bar tests the favourable barrier before the adverse one
+(`if (bar.low <= inner) reverted; if (bar.high >= outer) continued;`). So the trigger bar's own low can decide the outcome, and
+any bar spanning both barriers is scored **reverted** — the direction of the hypothesis. The same file's `walkChandelierExit`
+documents the opposite convention eight lines earlier ("Adverse-first within a bar (conservative)", `:135-137`): the convention
+existed and was not used here. **Likely direction: the 45.31% absolute revert rate is too high.** The headline +2.92pp is partly
+protected because the eight placebo ladders run the identical code, so the bias largely differences out — but not exactly, since
+wide straddling bars cluster at real range extremes. Magnitude bounded (barriers sit 0.5x range apart, so one M1 bar must span a
+full range) but not measured.
+**Live impact, checked by the commissioning session: none directly.** `js/gradeLevelV2.js` is a "live mirror" only of the
+conditioners: it grades at `touchIdx = bars.length - 1` ("now") and contains no forward barrier walk at all (no `outcome`, no
+loop). The live path therefore cannot look ahead — but it applies expectancy and hit-rate numbers that were measured with the
+biased labelling, so live "revert" expectancies inherit the overstatement.
+
+**The substantive finding (line 7): the noise floor is computed everywhere, gated nowhere.**
+`chosen_calibrated_to_noise` is reported but is not part of `validated`, which needs only the chosen-minus-live CI and the
+left-out checks below 0. It is **FALSE for 13 banked ladder tracks** (EURGBP C, GBPAUD C, GBPUSD F, NATGAS C, NZDUSD F,
+PALLADIUM C, PLATINUM C, SPX500 C and F, US30 C and F, USDCAD F, CORN F, plus NQ F disclosed as "0.18pp above"). The ladder
+entries **do disclose it** — 57 of 62 validated ladder result strings carry the figure, e.g. `ladder-v2-spx500`: "Noise floor p90
+1.63pp (outside)" against a chosen miss of 1.69pp — while the claim sentence still reads "keeps the ladder on target in every
+sigma fifth". The precise position: the *difference* claim (chosen beats the live arm, CI below 0, winner re-selected per
+bootstrap draw, BH q=0.10 across 67 tracks) survives; the *absolute* "on target" wording is not supported on those 13.
+**For exhaustion the disclosure is absent**: `chosen_calibrated_to_noise` is false on 68 of 70 scored tracks, and only 2 of 66
+validated exhaustion result strings mention a floor at all (checked directly against `js/deskEvidence.js`). Its borrowed-line
+placebo did separate (47-55% borrowed vs 44-48% real on every track) but is reported only as a mean pair, never re-scored on
+PRIMARY, so it cannot say whether the edge over the baseline survives on meaningless levels.
+
+Other notes from this batch:
+- **Line 4 is wider than the partial read said**: the GUARD eligibility filter is full-sample (`ladder.py:517-518`) and the
+  winning arm is chosen by minimising the primary over all test years at once — but better handled than feared, because the
+  headline CI re-selects the winner inside every bootstrap draw (`:492-494`) and VALIDATED requires that upper bound below 0.
+- **Line 3 (ladder): clean.** `merge_asof(..., allow_exact_matches=False)`; the NY-close day labelled X ends 21:00-22:00 London
+  on X and never crosses midnight, so the newest usable bar is wholly before the 00:00 open, in DST weeks too.
+- **Line 3 (exhaustion): note, measured.** Conditioners exclude the touch bar, but the outcome `further = max(high[t:]) - level`
+  includes the touch bar's own high. Measured on spx500: among touches in the last 19 minutes, 0/32 reached the next rung and
+  1/44 reached 0.25 sigma, so the contribution is near zero in practice. Nothing is entered or filled.
+- **Line 5: note, both families.** Sigma is measured on NY-close 24-hour bars; the realised ladder is the 22-hour London session
+  as percent-of-open. Pure scale, absorbed by the per-year fitted width multiplier, identical for every arm.
+- **`exhaustion-v2-lockbox`**: holdout touches come from **5-minute** bars while X0/X7 were fitted on **1-minute** research
+  touches — five times the intrabar travel feeding "further travel". Both arms share the coarser outcome so the relative claim
+  stands; the absolute holdout hit rate is biased high. Its verdict is also two bare point comparisons with no interval or floor
+  on ~1,560 touches, and the research floor p90 for those symbols (~2.9pp) sits above the reported 2.4pp.
+- **Positive control 1** (bars against the JS daily builder) runs only on the C track and only where a reference file exists
+  (`:296-304`), so no futures and no commodity CFD track has an independent bar check. The futures roll itself is clean
+  (`nt8_stitch.py` switches at 18:00 ET, outside the scored session).
+- **Decision-rule weaknesses, not mechanics**: `iv-ladder` / `iv-ladder-gold` pass on a fold/pair count with no interval and no
+  correction across 7 pairs, and use 30-day IV / sqrt(252) as a one-day sigma; `ladder-calibration` has no interval on its
+  headline difference; `forecast-pick` selects among five candidates with no re-selection inside the bootstrap.
+- **The good news, stated as plainly as the faults.** No instance of the 2026-12-12 flat-bar fault anywhere in this batch: every
+  builder was checked individually and takes real M1 (or 5-minute) extremes. Two earlier faults were caught in-house and
+  disclosed in the banked text (`ladder-calibration`'s Sunday-stub bars, claim narrowed from "fixes" to "reduces"; and
+  `gold-calc-upgrades`'s pre-open floor lookahead, with the withdrawn numbers kept in the result). `gold-calc-upgrades` runs a
+  real seeded-noise placebo that returned +0.02% [-0.04, +0.07]. The `forecast-miss-*` entries are the best-controlled in the
+  book: a rolled-label placebo as a verdict gate, BH over 34 discovery cells and a pre-registered confirmation window.
