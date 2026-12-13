@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "how_to_add": "One card per theory. Move it across the columns as it goes; add a dated line to its log each time something happens (why it moved, what we learned). Never delete a card: finished ones go to Done with their verdict, paused ones to Parked with the reason. Each card lists where it came from (a C.OG message, a lesson or an earlier card); the page shows 'came from' and 'led to'.",
  "objective": {
   "title": "End goal: a level engine that trades",
@@ -4324,6 +4324,41 @@
    "from": [
     "mechanics-audit-2026-12"
    ]
+  },
+  {
+   "id": "vts-phase-convexity",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "The second derivative as a state, and the term structure's convexity (D3)",
+   "theory": "C.OG 29 Nov: 'how fast the rate of change in volatility itself is changing'. Owner 13 Dec: assume his vol is a level, so his 2nd derivative = our acceleration; retest it as a phase-plane STATE (speed sign x acceleration sign, all three lags agreeing), not a number, plus the vol distribution's curvature across horizons",
+   "why": "The number version was tested 15 ways and found lag-dependent and empty beyond recent vol; a state read only when the lags agree cannot flip with the lag, and convexity across horizons had never been built",
+   "objective": "On the c1_strong rows (30-min checkpoints, next-2h vol expansion, strong control): (a) states add over strong + continuous speed, (b) convexity adds over strong + gaps; pass = 95% range clear of 0 and both halves > 0 on >= 3 of 4",
+   "steps": [
+    "brief + script, helpers unit-tested (PR #1820)",
+    "smoke run NQ 2 blocks",
+    "full run core 4, 13 blocks"
+   ],
+   "outcome": "(a) NULL 0/4: states within +-0.15 over strong + speed on every market; the bottoming state (FB, 0.5-0.8% of rows) leans + on gold/EURUSD and - on NQ/GBPUSD, every range across 0. (b) exact 0.00 everywhere: convexity is a linear combination of the gaps already in the model, so the test as written was INVALID, not a null. Reproduction of section 38 exact to two decimals",
+   "next": "M4 closed as a state as well as a number. Only untried readings left: derivatives in volume time (NT8 futures, export stopped 7 Dec) and intraday implied-vol speed/curvature (1-min VXN); each its own brief",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 47",
+    "scripts/vol-term-structure/d3_phase_convexity.py",
+    "analysis/output/vol-term-structure-surface/tables/d3_phase_NQ.json"
+   ],
+   "from": [
+    "vts-fix-strongctrl"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Brief written on the owner's call to assume the reading (his vol is a level). Pass rules and expected outcomes fixed first."
+    ],
+    [
+     "2026-12-13",
+     "Run on the laptop: (a) NULL 0/4; (b) INVALID by design (exact zero). M4 closed as a state too."
+    ]
+   ],
+   "verdict": "NULL (a); INVALID by design (b)"
   }
  ],
  "cog_questions": {

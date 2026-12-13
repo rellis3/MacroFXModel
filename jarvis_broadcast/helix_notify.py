@@ -160,14 +160,14 @@ def podcast_script(base: str, kind: str, release: dict | None = None, model: boo
     path, retries = f'/api/helix/podcast/script?{urlencode(q)}', kw.pop('retries', 1)
     wait, sleep, log = kw.pop('restart_wait', 240), kw.get('sleep', time.sleep), kw.get('log', print)
     seen: dict = {}
-    j = call(base, path, data=b'{}', ctype='application/json', timeout=900, retries=retries, seen=seen, **kw)   # 900 s: Opus 5.5 writes the script and then the conversation pass, chapter by chapter (2026-12-09)
+    j = call(base, path, data=b'{}', ctype='application/json', timeout=1500, retries=retries, seen=seen, **kw)   # 1500 s: Opus 5.5 writes the script (up to 32k tokens with its thinking, two tries) and then the conversation pass, chapter by chapter (2026-12-09; 2026-12-13)
     # 13 Dec 2026: a push to main redeployed the server mid-script and the weekly died on the proxy's 502 (the old server, and its model call, were gone). Only that
     # case is asked once more, after the restart: a 502/503 with no JSON error from our server. Never after our server's own refusal (the model failed: paid APIs
     # stop on a failure), and never after a timeout or network error (the first call may still be running and a second could pay twice).
     if j is None and seen.get('restart'):
         log(f'{path}: the server was restarting (a deploy): one more try in {wait} s')
         sleep(wait)
-        j = call(base, path, data=b'{}', ctype='application/json', timeout=900, retries=1, **kw)
+        j = call(base, path, data=b'{}', ctype='application/json', timeout=1500, retries=1, **kw)
     return j
 
 

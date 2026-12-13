@@ -753,7 +753,8 @@ export function dialoguePrompt(pack, violations = null) {
     'FACT PACK (every number you may say is in these sentences):', JSON.stringify(facts),
     violations?.length ? `Your previous script failed the fact gate. Fix every one of these and change nothing else: ${JSON.stringify(violations.slice(0, 30))}` : '',
   ].filter(Boolean).join('\n');
-  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 16000 : pack.kind === 'flash' || pack.kind === 'preview' ? 6000 : SHOW_KINDS.has(pack.kind) ? 12000 : 9000 };   // generous: billed per token used, and a cut-off reply means the template
+  return { system: SYSTEM_RULES, prompt, maxTokens: pack.kind === 'weekly' ? 32000 : pack.kind === 'flash' || pack.kind === 'preview' ? 12000 : SHOW_KINDS.has(pack.kind) ? 24000 : 16000 };   // generous: billed per token used, and a cut-off reply means the template.
+  // 13 Dec 2026: Opus's thinking counts against this cap; the weekly (3,000-3,700 words) hit 16,000 twice and went out on the template. 32,000 is the router's ceiling.
 }
 
 /** The model's reply as script lines. Accepts the JSON contract or "HOST: ..." lines. Returns [{ speaker, text, chapter }] (at most 400 lines). */

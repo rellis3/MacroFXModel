@@ -3316,6 +3316,40 @@ a number. **Expected:** (a) RD reproduces continuous speed; FB the only state wi
 derivatives (needs the NT8 export refreshed, stopped 7 Dec) and intraday implied-vol derivatives (VXN 1-min captures): both
 listed in the 13 Dec review as later retests.
 
+### §47 outcome (run 2026-12-13 on the laptop, all four markets, 13 blocks 2020-10 → 2026-12-01). Both tests closed.
+
+Reproduction check passes exactly: strong control over weak control 13.08 / 12.22 / 15.88 / 14.14 (GOLD / EURUSD / NQ / GBPUSD),
+continuous speed −0.18 / +0.33 / +0.99* / +0.79*, gaps +0.50* / +0.37* / +0.99* / +0.94*, all equal to §38's c1_strong tables to
+two decimals. So the rows and the control are the same ones.
+
+**(a) Phase-plane states: NULL, 0 of 4.** The lag-agreement rule is strict: on the 30m-1d gap the four states cover 42-45% of
+checkpoints (RA 18-19%, FA 22%, RD 0.7-3.4%, FB 0.5-0.8%) and "mixed" the rest.
+
+| | phase over strong + speed (TEST a) | phase over strong alone | FB (bottoming) O2 observed − control said, pp [95%], n |
+|---|---|---|---|
+| GOLD | −0.12 [−0.29, 0.04] | −0.05 [−0.22, 0.13] | +3.0 [−2.2, 8.6], 207 |
+| EURUSD | −0.10 [−0.20, 0.00] | +0.10 [−0.08, 0.29] | +4.2 [−0.4, 9.6], 195 |
+| NQ | −0.07 [−0.31, 0.17] | +0.24 [−0.12, 0.58] | −1.0 [−4.8, 2.9], 307 |
+| GBPUSD | −0.14 [−0.29, −0.00] | +0.16 [−0.13, 0.54] | −0.4 [−5.1, 4.6], 160 |
+
+The states carry a little of what continuous speed already carries (phase alone +0.1 to +0.24 on three markets, none clear
+of 0) and nothing on top of it (TEST a within ±0.15 everywhere, GBPUSD's range just below 0). RD ("about to peak") reads
++2.2 / −1.7 / +1.5 / −3.7 pp against the control, signs disagree across markets. FB, the one state with an untested
+mechanism, leans positive on gold and EURUSD and negative on NQ and GBPUSD, every range across 0; at 160-307 rows a market it
+is UNDERPOWERED on its own and would need a looser agreement rule (2 of 3 lags) to get rows, which would be a new brief.
+**M4 is now closed as a state as well as a number.** Expectation written in the brief held.
+
+**(b) Convexity across horizons: INVALID as designed, not a null.** The add is exactly 0.00 on all four with a range of
+[−0.00, 0.00]. X_short and X_mid are linear combinations of the four gap percentiles that are already in the model, so a
+logistic regression cannot gain from them: the test could not have found anything and says nothing about convexity. A
+version that could (convexity at its extremes as flags, or as an interaction with the level) is a different brief; given the
+gaps' own add is +0.4 to +1.0%, the expectation for it is small. Not run.
+
+**What this changes.** Nothing in the engine or on the pages beyond one line in the §38 box. The second derivative stays out
+of the base engine. The two retests left from the 13 Dec review (derivatives in volume time on NT8 futures; intraday
+implied-vol speed and curvature from the 1-minute VXN captures) remain the only untried readings of M4, each its own brief.
+Tables `tables/d3_phase_<I>.json`; log `data/d3_phase_GOLD_EURUSD_NQ_GBPUSD.log`.
+
 **Script and cost.** `scripts/vol-term-structure/d3_phase_convexity.py` (rules in its header; pure helpers unit-tested on
 synthetic series: a concave rising series reads RD on 100% of marks). Needs the local a3/a1 caches and the forecast history,
 so it runs on the laptop: `VTS_LINES=qlike python scripts/vol-term-structure/d3_phase_convexity.py`, below-normal priority
