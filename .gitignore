@@ -850,3 +850,5 @@ scripts/fx_expiries/logs/
 # scripts/validate/daily_check.mjs output (the daily self-check; CI uploads it as an artifact)
 selfcheck_out/
 scripts/laptop_jobs/report.log
+# market-stats-pd-break-oot: 22-year OANDA M1 fetch (NQ, DE30, US2000), about 1 GB; never the live m1 store
+VolRangeForecaster/data/m1_long/
