@@ -76,3 +76,36 @@ Provisional, not a grade:
   forecast's hit rate, it does not trade); the futures QLIKE trades entry is in batch A2 and does trade.
 
 Nothing here is a verdict. The point of the full audit is the lines not yet read.
+
+### Batch D returned (7 entries: GEX range ES, 3 hedge books, 3 Multiverse) — 0 FAULT, 7 NOTE, 0 CANNOT TELL
+Rows in `analysis/output/mechanics-audit/out_D.json`. The reader found and read the producing code for all seven. Nothing
+graded CLEAN because every entry carries at least one note. The two notes that touch banked numbers were re-checked by hand
+by the commissioning session against the code before being recorded here:
+
+- **Flat slots in the Multiverse library (verified).** `scripts/multiverse-engine/common.py:119-120` gives any 15-minute slot
+  with no M1 bar `high = low =` the carried close (`h = np.where(np.isnan(h), c, h)`). This is the *same fault class* as the
+  swing-book replay's flat FX bars, which is what started this audit. Measured share of flat slots: EURUSD 0.08%, AUDNZD 0.09%,
+  GOLD 0.78%, NQ 1.51% (median 0 to 1 slots a session), against the replay's 100% of FX sessions. It applies identically to the
+  scored day and to every library day, so it cannot favour the cloud over the clock. Recorded as a note, not a fault; the
+  honest statement is that the Q4 remaining-range outcome depends on highs and lows and about 1% of NQ slots do not have real ones.
+- **Log vs arithmetic percent in river-vs-calc (verified).** The river's range quantiles are a *log* range in percent
+  (`common.py:124` builds `log(h/o)`, `river-vs-calc/run.py:50-57` scales by `sigma x 100`), while `pit_hl_*` and the realised
+  `r_hl` are *arithmetic* percent of the open. They are not the same quantity. The prereg's own STOP check measured the gap at
+  a 0.1% to 0.5% median against a 2% tolerance, so it is small next to the +4.2% skill, and a log range is the smaller number,
+  which penalises the river. Direction therefore probably against the river (+4.2% if anything understated), magnitude not
+  separately measured. **To fix properly the comparison should be redone in one unit** — a new row, not a re-verdict.
+- **The clock control for Q4 (note).** The clock keeps the cloud's 4-year recency decay, so the +6.4% mixes state conditioning
+  with recency weighting. Amendment A2's clock4-vs-clock8 run bounds the recency part at about +0.03%, but a no-decay clock
+  against clock4 was never run. Noted.
+- **generator-v2 realism (note, conservative).** The AUC uses shuffled 5-fold CV over 20-session windows, not a time-ordered
+  split. Shuffling raises AUC, and the gate passes on *low* AUC, so this makes the VALIDATED harder to get, not easier.
+- **gex-range-es: publication timing is handled** (`27_gex_range_es.py:105-115` asserts the target session opens only after
+  OI(D) is public, with a perturbation check), but **CME ES/NQ futures-option strikes are scored against OANDA CFD spot**, with
+  only a 0.5x-2x bracket guard; the exposed quantity is the net-GEX sign near zero gamma. Owner-visible note.
+- **Hedge books: `hedge-finder-book-es` does charge costs** (half the measured round-trip spread per unit turnover, plus a
+  2x-cost arm); carry/swap is the declared omission. `hedge-method-comparison` and `hedge-today-pick` charge nothing but measure
+  variance removed rather than P&L, and the winning arm turns over slightly *less* than the benchmark it beats (0.0216 vs
+  0.0221 a day), so costs cannot reverse that comparison. `hedge-method-comparison` passed its 1.0pp bar by 0.095pp, and its
+  blend arm was ruled UNDERPOWERED for missing by 0.03pp: the rule was applied as written, but the margin is thin.
+- **Full-sample quantile strata** appear again in `gex-range-es` and `hedge-finder-book-es` (matching/binning, not forecasting),
+  the same note as the ladder-v2 read.
