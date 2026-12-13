@@ -1,0 +1,57 @@
+{
+ "prereg": "forge/G10_CARRY_BOOK_PREREG.md",
+ "seed": 20261211,
+ "months": 260,
+ "window": [
+  "2005-02-01",
+  "2026-10-01"
+ ],
+ "eurOffset": 0.008667064279859879,
+ "mechanics": {
+  "identityGap": 4.0245584642661925e-16,
+  "maxWeightSum": 0.0,
+  "costHandGap": 0.0,
+  "entryAfterRebalance": true
+ },
+ "controls": {
+  "plantedA0": "VALIDATED",
+  "plantedA0Sharpe": 1.2168331459479318,
+  "plantedA1": "UNDERPOWERED",
+  "random300": {
+   "mean": -0.0035585505828504217,
+   "sd": 0.21111972336777654
+  }
+ }
+}
+{
+ "A0": {
+  "sharpe": 0.23736979091289961,
+  "ci": [
+   -0.20431759361425933,
+   0.6756418659376313
+  ],
+  "pHolm": 0.305,
+  "halves": [
+   -0.024813697364510574,
+   0.5500669293868631
+  ],
+  "recent": 0.5413628897949527,
+  "case2": -0.05455986626929287,
+  "verdict": "UNDERPOWERED"
+ },
+ "A1": {
+  "sharpe": -0.0033285849646007325,
+  "ci": [
+   -0.43504451602515487,
+   0.41771873250490416
+  ],
+  "pHolm": 0.536,
+  "halves": [
+   -0.07557829013713398,
+   0.0729205039701596
+  ],
+  "recent": 0.16337214893735003,
+  "case2": -0.2213256825121801,
+  "verdict": "UNDERPOWERED"
+ }
+}

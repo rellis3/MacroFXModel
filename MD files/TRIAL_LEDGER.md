@@ -10,16 +10,16 @@ Generated 2026-12-13.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **852** |
-| validated | 214 |
+| claims tested (validated + null + underpowered) | **855** |
+| validated | 215 |
 | null | 359 |
-| underpowered | 279 |
+| underpowered | 281 |
 | context (base rates, descriptions: not counted as tests) | 124 |
-| pre-registrations with no banked verdict (below) | 24 |
+| pre-registrations with no banked verdict (below) | 25 |
 
-**What the count says (Lesson 02 §05).** If none of the 852 claims were real, tests at the usual 5% size would still pass
-about **42.6** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
-**roughly 43 of the 214 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 855 claims were real, tests at the usual 5% size would still pass
+about **42.8** of them by luck. 215 passed, so most passes are unlikely to be luck alone, but
+**roughly 43 of the 215 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -992,6 +992,8 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-11 | swing-book-net-bench | macro | underpowered | forge/SWING_BOOK_NET_BENCH_PREREG.md |
 | 2026-12-11 | swing-noise-stop | execution | underpowered | forge/SWING_NOISE_STOP_PREREG.md |
 | 2026-12-12 | distribution-forecast | volatility | underpowered | forge/DISTRIBUTION_FORECAST_PREREG.md |
+| 2026-12-12 | g10-carry-book-a0 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
+| 2026-12-12 | g10-carry-book-a1 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
 | 2026-12-12 | level-types-placebo | positioning | underpowered | oi_research_book/LEVEL_TYPES_PLACEBO_PREREG.md |
 | 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
 | 2026-12-12 | market-stats-prior-break | price | underpowered | forge/MARKET_STATS_PRIOR_BREAK_PREREG.md |
@@ -1001,6 +1003,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-12 | multiverse-universe-realism | misc | null | forge/MULTIVERSE_ENGINE_PREREG.md |
 | 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 | 2026-12-12 | river-stops | volatility | null | forge/RIVER_STOPS_PREREG.md |
+| 2026-12-13 | g10-carry-book-pre2005 | macro | validated | forge/G10_CARRY_BOOK_PRE2005_PREREG.md |
 | 2026-12-13 | variance-premium-direction | volatility | underpowered | forge/VARIANCE_PREMIUM_PREREG.md |
 | 2026-12-13 | variance-premium-timing | volatility | null | forge/VARIANCE_PREMIUM_PREREG.md |
 
@@ -1013,7 +1016,6 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/DECISION_LAB_FILTERS_PREREG.md`: Decision Lab: filters on rule A (DRAFT, not registered; needs the owner's approval before any test runs)
 - `forge/DESK_ANALYST_PIPELINE_PREREG.md`: desk-analyst-pipeline — Does the desk's morning book call the day's direction better than chance, a single pro
 - `forge/DIRECTION_SCORE_PILOT_PREREG.md`: direction-score-pilot — what 1-to-10 score does the tested direction evidence give each market, and does it ea
-- `forge/G10_CARRY_BOOK_PREREG.md`: g10-carry-book: ranked, vol-scaled G10 carry book with a trend filter (pre-registration, DRAFT for owner revie
 - `forge/HEDGING_PLAN_OI_PREREG.md`: HEDGING PLAN, OI-LEVEL VERSION: do orders on the OI map's own levels do better than orders on the forecast lin
 - `forge/LADDER_V2_FAIR_RERUN_PREREG.md`: ladder-v2-fair-rerun — does the chosen sigma still beat the live sigma when no arm defines the regime groups?
 - `forge/LEVEL_SCENARIO_SHADOW_PREREG.md`: S3 shadow: level scenarios, live reach / which-first / time (registered 2026-10-11, before any live session is
@@ -1021,6 +1023,8 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/LINE_SYSTEM_CFD_SCAN_PREREG.md`: line-system-cfd-scan: Jordan's 8-line system on CFDs (FTSE, DAX, EUR/JPY and the futures markets' CFD twins)
 - `forge/LINE_SYSTEM_FORWARD_RECORD_PREREG.md`: line-system-forward-record: Jordan's 8-line system scored on sessions after 2026-12-02 only
 - `forge/LINE_SYSTEM_PORTFOLIO_SCAN_PREREG.md`: line-system-portfolio-scan: on which futures does Jordan's 8-line system make money, and does a portfolio pick
+- `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`: Market stats: are the live odds calibrated? (forward)
+- `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`: Market stats: the prior-day break rules, forward (NQ, US2000, DE30)
 - `forge/OI_GAMMA_PEAK_PIN_PREREG.md`: oi-gamma-peak-pin — On sessions after 2026-11-23, does the OI Profile's gamma peak, on a PIN day, hold on its 
 - `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?

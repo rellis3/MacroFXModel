@@ -37,3 +37,35 @@ At 0.06σ cost: FX +0.029, metals +0.097, energy −0.208. Book (grouped risk, b
   to the same moves; trade counts match the replay. Nothing found.
 
 Files: `results.json`, `replay_2010_2019.json`, `replay_2023_2026.json` (per-trade lists kept on the laptop only, 8 MB).
+
+## A1 (2026-12-12): with CFD financing as well as spreads
+
+Financing markup floor (1.09 pp a year, no rate-gap credit or debit), per trade: FX 0.022-0.028σ, metals 0.021-0.030σ, energy
+0.017-0.028σ. Net σ a trade, spread + financing:
+
+| Class | 2010-19 net [CI] | 2023-26 net [CI] | 2023-26 vs long hold | verdict |
+|---|---|---|---|---|
+| FX | +0.070 [−0.023, +0.158] | **+0.032 [−0.137, +0.256]** | −0.006 | UNDERPOWERED |
+| Metals | +0.293 [+0.015, +0.614] | +0.105 [−0.433, +0.644] | −0.199 | UNDERPOWERED |
+| Energy | +0.426 [−0.111, +0.947] | −0.195 [−0.703, +0.366] | +0.023 | UNDERPOWERED |
+| Indices (watch) | −0.034 | −0.168 | −0.774 | not judged |
+
+FX 2023-26: gross +0.089σ, costs now about 0.058σ (two thirds of the gross). No verdict changes. The numbers to quote from here are these.
+
+## A2 (2026-12-13): FX stops on real highs and lows (fault fix) + spread + financing. These are the numbers to quote.
+
+The replay's FX bars had high = low = open, so FX stops almost never fired (fault found by the multiverse-engine session). Re-run on
+OANDA daily bars: stops closed 294 of 1,359 trades in 2023-26 (was 194 of 1,337) and 842 of 4,157 in 2010-19 (was 555).
+
+| Class | 2010-19 net [CI] | 2023-26 net [CI] | 2023-26 vs long hold [CI] | verdict (2023-26) |
+|---|---|---|---|---|
+| FX | +0.032 [−0.065, +0.121] | **−0.059 [−0.247, +0.181]** | −0.055 [−0.339, +0.348] | UNDERPOWERED |
+| Metals | +0.424 [+0.157, +0.731] | +0.013 [−0.641, +0.615] | −0.317 | UNDERPOWERED |
+| Energy | +0.408 [−0.113, +0.933] | −0.195 [−0.703, +0.366] | +0.023 | UNDERPOWERED |
+| Indices (watch) | −0.052 | −0.136 | −0.737 [−1.484, −0.050] | (not judged; would be NULL vs long hold) |
+
+Book (grouped risk, before costs): 2023-26 +1.1% a year, max drawdown −13.5% (was +3.6%, −11.3%); 2010-19 +8.1% a year, −19.6%.
+
+**Reading:** with honest stops and costs the FX part of the swing book does not earn in 2023-26 (−0.06σ a trade) and only barely in
+2010-19 (+0.03σ, CI spanning 0). FX is about two thirds of the book's trades. Metals in 2010-19 (+0.42σ, CI above 0) is the only cell
+with an interval clear of zero, and it is in the years that overlap the rule's confirm sample. The swing book stays a bias reference.

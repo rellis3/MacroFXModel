@@ -1,7 +1,7 @@
-# g10-carry-book: ranked, vol-scaled G10 carry book with a trend filter (pre-registration, DRAFT for owner review)
+# g10-carry-book: ranked, vol-scaled G10 carry book with a trend filter (pre-registration)
 
-*Drafted 2026-12-11. No return, Sharpe or rank for this study has been computed. Status DRAFT: nothing runs until the owner
-has reviewed this file and said go. Changes made after review are recorded under Amendments, before the run.*
+*Drafted 2026-12-11; owner approved as written 2026-12-12 ("Do what you suggest"), before any return, Sharpe or rank was computed.
+Changes after approval are recorded under Amendments.*
 
 ## Question
 
@@ -106,3 +106,10 @@ outcome even if the premium is real.** NULL needs the whole interval below 0.3, 
 ## Amendments
 
 (none yet)
+
+### A1 — 2026-12-12 — POST-RESULTS (forward record only; no change to the judged study)
+
+Both arms came back UNDERPOWERED (not NULL), so the forward record named above applies. It is the frozen code
+(`scripts/g10-carry-book/`, the commit before `analysis/output/g10-carry-book/RESULTS.md`) re-run on data after 2026-10-01, scoring only
+holds that start after that date. Checkpoints: 2027-12-31 (descriptive only) and 2028-12-31 (A0 forward Sharpe reported beside the
+history; no verdict expected at 24 months: SE ~0.7). Case 2 (CFD markup) stays the tradeable label. No recorder, route or page is built.

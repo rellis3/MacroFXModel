@@ -1,0 +1,152 @@
+{
+ "window": [
+  "2010-01-04",
+  "2019-12-31"
+ ],
+ "nights": 2603,
+ "firingDays": {
+  "gapShock5": 4763,
+  "dxy20": 1188,
+  "us2y63": 2920
+ },
+ "assetCalls": {
+  "HIGH": 6251,
+  "MEDIUM": 2584,
+  "LOW": 2989
+ },
+ "trades": 4157,
+ "stats": {
+  "all": {
+   "n": 3721,
+   "meanSigma": 0.18,
+   "hit": 0.51
+  },
+  "FX": {
+   "n": 2831,
+   "meanSigma": 0.08,
+   "hit": 0.52
+  },
+  "HIGH": {
+   "n": 2560,
+   "meanSigma": 0.16,
+   "hit": 0.51
+  },
+  "watch": {
+   "n": 436,
+   "meanSigma": 0,
+   "hit": 0.47
+  },
+  "watch IDX": {
+   "n": 436,
+   "meanSigma": 0,
+   "hit": 0.47
+  },
+  "LOW": {
+   "n": 577,
+   "meanSigma": 0.17,
+   "hit": 0.49
+  },
+  "METAL": {
+   "n": 390,
+   "meanSigma": 0.48,
+   "hit": 0.49
+  },
+  "MEDIUM": {
+   "n": 584,
+   "meanSigma": 0.28,
+   "hit": 0.48
+  },
+  "ENERGY": {
+   "n": 500,
+   "meanSigma": 0.47,
+   "hit": 0.47
+  },
+  "thesisExit": {
+   "n": 3144,
+   "meanSigma": 0.14,
+   "hit": 0.5,
+   "holdMeanSigma": 0.18,
+   "diffSigma": -0.04,
+   "fired": 873,
+   "mode": "shadow",
+   "note": "thesis exit vs the tested hold on the same validated trades, sigma a trade, before costs"
+  }
+ },
+ "byClassConf": {
+  "FX HIGH": {
+   "n": 2334,
+   "meanSigma": 0.105,
+   "hit": 0.52
+  },
+  "IDX LOW (watch)": {
+   "n": 436,
+   "meanSigma": -0.002,
+   "hit": 0.47
+  },
+  "FX LOW": {
+   "n": 170,
+   "meanSigma": -0.081,
+   "hit": 0.48
+  },
+  "METAL LOW": {
+   "n": 236,
+   "meanSigma": 0.431,
+   "hit": 0.5
+  },
+  "FX MEDIUM": {
+   "n": 327,
+   "meanSigma": 0.018,
+   "hit": 0.5
+  },
+  "ENERGY LOW": {
+   "n": 171,
+   "meanSigma": 0.05,
+   "hit": 0.49
+  },
+  "METAL MEDIUM": {
+   "n": 70,
+   "meanSigma": 0.563,
+   "hit": 0.44
+  },
+  "METAL HIGH": {
+   "n": 84,
+   "meanSigma": 0.57,
+   "hit": 0.48
+  },
+  "ENERGY HIGH": {
+   "n": 142,
+   "meanSigma": 0.761,
+   "hit": 0.45
+  },
+  "ENERGY MEDIUM": {
+   "n": 187,
+   "meanSigma": 0.625,
+   "hit": 0.45
+  }
+ },
+ "byExit": {
+  "hold": {
+   "n": 3315,
+   "meanSigma": 0.833,
+   "hit": 0.63
+  },
+  "stop": {
+   "n": 842,
+   "meanSigma": -2.5,
+   "hit": 0
+  }
+ },
+ "bookV2": {
+  "totalPct": 84.09,
+  "perYearPct": 8.14,
+  "maxDrawdownPct": -19.64,
+  "retOverDD": 4.28
+ },
+ "bookV1Flat": {
+  "totalPct": 114.03,
+  "perYearPct": 11.04,
+  "maxDrawdownPct": -23.68,
+  "retOverDD": 4.82
+ },
+ "note": "exploratory replay, prices = Yahoo opens, cost not deducted (sigma units per trade); 2y yields same-day (live nowcasts the publication lag)"
+}

@@ -1,5 +1,7 @@
 # swing-book-replay — exploratory, not pre-registered (2026-12-06)
 
+> **2026-12-13 fault:** FX bars here had high = low = open, so FX stops were understated. Corrected numbers: `analysis/output/swing-book-net-bench/RESULTS.md` A2.
+
 Wiring check of `js/core/swingBook.js` (the multi-asset midnight swing bias), replayed night by night with
 `scripts/swing-book-replay/replay.mjs` on downloaded history: Yahoo midnight / 23:00 futures opens, FRED cut at D−2,
 2y issuer files dated before D, no swing-bias slow layer (not held historically), no costs (about 0.03σ a trade).
