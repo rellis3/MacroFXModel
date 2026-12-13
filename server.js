@@ -1184,6 +1184,10 @@ function authDecodeCookie(raw, requiredZone) {
   return { zone, role };
 }
 
+/** The owner's session for this server's calls to ITSELF (127.0.0.1) when no visitor cookie is there (the Letter's week builders); never sent anywhere else. */
+function _internalOwnerCookie() {
+  return AUTH_ENABLED ? `${AUTH_COOKIE_NAME}_main=${authMakeCookie('main')}` : '';
+}
 function authVerifyCookie(raw, requiredZone) {
   return !!authDecodeCookie(raw, requiredZone);
 }
@@ -38109,8 +38113,11 @@ _mountGhostWalk(app, {
 let _helixRoutesApi = null;      // set when the Helix data routes mount (below); the written weekly reads their week block
 {
   const deps = {
-    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
-    helixWeekAhead: (day, cookie = '') => (_helixRoutesApi?.weekAhead ? _helixRoutesApi.weekAhead(day, cookie) : Promise.resolve(null)),      // the Letter's week-ahead issue reads the Sunday video's block
+    // 13 Dec 2026: the Letter builds these with no visitor (a publish call, a timer), and the blocks read their data from this server's own owner-only routes
+    // (calendar, central banks, positioning): without a login every one was refused and the week-ahead issue printed an empty week. A short-lived owner
+    // cookie, made here and sent only to 127.0.0.1, stands in when no cookie is given.
+    helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie || _internalOwnerCookie()) : Promise.resolve(null)),
+    helixWeekAhead: (day, cookie = '') => (_helixRoutesApi?.weekAhead ? _helixRoutesApi.weekAhead(day, cookie || _internalOwnerCookie()) : Promise.resolve(null)),      // the Letter's week-ahead issue reads the Sunday video's block
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
