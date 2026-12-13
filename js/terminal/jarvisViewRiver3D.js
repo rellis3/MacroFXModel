@@ -94,25 +94,35 @@ function setup(L, H, api) {
     const gate = [[X(k), 0, -WID / 2, X(k), 0, WID / 2], [X(k), 0, -WID / 2, X(k), gh, -WID / 2], [X(k), 0, WID / 2, X(k), gh, WID / 2]];
     grp.add(kit.lineSegs(gate, C.tx, 1.1, 0.26));
     const now = kit.flare(C.tx, 0.5, 0.9); now.position.set(X(k), 0.05, Z(d.price)); grp.add(now);
-    // the futures, as a BRANCHING TIMELINE TREE (owner 2026-12-13): the equally weighted sample paths are bundled, and a
-    // bundle forks where its members stop agreeing (js/terminal/riverTree.js). A branch's HEIGHT and WIDTH are both its
-    // share of today's futures, so the trunk stands tall out of the NOW gate and the rare futures trail along the floor.
+    // ONE MEANING FOR HEIGHT (owner, 2026-12-13: "what's the width and the terrain bits for too?"). It used to carry three
+    // things at once — branch height = share of futures, branch thickness = the SAME share again, terrain height = how many
+    // futures pass that price. Three channels, one fact, and height meaning two different things depending where you looked.
+    // Now height is only ever HOW CROWDED THAT PRICE IS AT THAT TIME: the terrain is that surface, and the tree and the gold
+    // line lie on it. Thickness is the one other channel and it carries the one other fact: how many futures take that branch.
+    const dg = densityGrid(d, NZ, [p0, p1]);
+    // Scaled to the ridge an hour out, and RAMPED over that first hour. Every path leaves the gate at one price, so the first
+    // three quarter-hours all pin the ceiling: without the ramp the surface (and everything lying on it) shot to full height in
+    // one 15-minute step and fell back, which read as a white spike through the picture. It now rises out of the gate.
+    const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1;
+    const hOf = (v, i) => Math.min(1.15, (v / ref) ** 0.8) * HU * Math.min(1, i / RISE_T);
+    /** The height of the density surface at (future slot i, price p): what the tree, the gold line and the terrain all stand on. */
+    const crest = (i, p) => {
+      if (!dg) return 0.05;
+      const r = dg.rows[Math.min(dg.rows.length - 1, Math.max(0, i))], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0;
+      return hOf(r[j0] * (1 - f) + r[Math.min(NZ - 1, j0 + 1)] * f, i + 1);
+    };
     const scale = Math.abs((d.bands?.at(-1)?.q?.[4] ?? p1) - (d.bands?.at(-1)?.q?.[0] ?? p0)) / 3.29 || (p1 - p0) / 6;
     const tree = buildTree(d.paths ?? [], { scale, splitSd: 0.5, minLeaf: 5, maxDepth: 8 });
     geo.tree = tree;
-    const yOf = sh => 0.05 + Math.sqrt(sh) * HU * 0.92;
-    const RAMP = 6;                                                   // slots over which a branch eases from its parent's height to its own: a bough tapers, it does not step
+    const LIFT = 0.06;                                                // a hair above the surface, so a branch is not z-fighting the terrain it lies on
     const trunks = [], bpts = [];                                     // bpts: each branch's world points, kept so a tap can be matched to a branch and the pick drawn over it
     for (const b of tree.branches) {
       const pts = [];
-      const yA = b.parent < 0 ? yOf(1) : yOf(tree.branches[b.parent].share), yB = yOf(b.share);
-      const at = (i, y) => 0.05 + (y - 0.05) * Math.min(1, (i + 1) / RISE_T);
       if (b.parent < 0) pts.push([X(k), 0.05, Z(d.price)]);
-      else if (Number.isFinite(b.yJoin)) pts.push([X(k + 1 + b.s0), at(b.s0, yA), Z(clamp(b.yJoin, p0, p1))]);
+      else if (Number.isFinite(b.yJoin)) { const v0 = clamp(b.yJoin, p0, p1); pts.push([X(k + 1 + b.s0), crest(b.s0, v0) + LIFT, Z(v0)]); }
       for (let i = (pts.length && b.parent >= 0 ? b.s0 + 1 : b.s0); i <= b.s1; i++) {
         const v = b.y[i - b.s0];
-        const t = Math.min(1, (i - b.s0) / RAMP), ease = t * t * (3 - 2 * t);
-        if (Number.isFinite(v)) pts.push([X(k + 1 + i), at(i, yA + (yB - yA) * ease), Z(clamp(v, p0, p1))]);
+        if (Number.isFinite(v)) { const vc = clamp(v, p0, p1); pts.push([X(k + 1 + i), crest(i, vc) + LIFT, Z(vc)]); }
       }
       bpts.push(pts.length >= 2 ? pts : null);
       if (pts.length < 2) continue;
@@ -124,15 +134,9 @@ function setup(L, H, api) {
     }
     geo.bpts = bpts;
     if (trunks.length) { threads = new THREE.Group(); for (const t of trunks) threads.add(t); grp.add(threads); }
-    // the ridge: density over price at each future quarter-hour
-    const dg = densityGrid(d, NZ, [p0, p1]);
+    // THE TERRAIN: that same density surface, drawn. It is the ground the tree and the gold line lie on, not a second reading.
     if (dg) {
       const nx = dg.rows.length + 1, pos = new Float32Array(nx * NZ * 3), col = new Float32Array(nx * NZ * 3), cA = new THREE.Color(C.blue), cB = new THREE.Color(C.tx), c = new THREE.Color();
-      // Scaled to the ridge an hour out, and RAMPED over that first hour. Every path leaves the gate at one price, so the first three
-      // quarter-hours all pin the ceiling: without the ramp the ridge (and the line riding it) shot to full height in one 15-minute
-      // step and fell back, which read as a white spike through the picture (owner, 2026-12-13). The ridge now rises out of the gate.
-      const ref = Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1, RISE = RISE_T;
-      const hOf = (v, i) => Math.min(1.15, Math.pow(v / ref, 0.8)) * HU * Math.min(1, i / RISE);
       for (let i = 0; i < nx; i++) for (let j = 0; j < NZ; j++) {
         const v = i === 0 ? 0 : dg.rows[i - 1][j], h = hOf(v, i), o = (i * NZ + j) * 3;
         pos[o] = X(k + i); pos[o + 1] = h; pos[o + 2] = -WID / 2 + j / (NZ - 1) * WID;
@@ -152,10 +156,8 @@ function setup(L, H, api) {
     }
     // the chosen line (phase 3): the most typical real path once the layers have leaned the cloud, riding over the ridge in gold; runners-up faint on the floor
     if (d.chosen?.pts?.length) {
-      // it rides the ridge: its height is how many worlds pass where it goes, so it shows it is a typical path, not an outlier
-      const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1, RISE = RISE_T;
-      const crest = (i, p) => { if (!dg) return 0; const r = dg.rows[Math.min(dg.rows.length - 1, i)], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0; return Math.min(1.15, Math.pow((r[j0] * (1 - f) + r[Math.min(NZ - 1, j0 + 1)] * f) / ref, 0.8)) * HU * Math.min(1, (i + 1) / RISE); };
-      const pts = [[X(k), 0.12, Z(d.price)], ...d.chosen.pts.map((p, i) => [X(k + i + 1), crest(i, p) + 0.14, Z(clamp(p, p0, p1))])];
+      // it lies on the same surface: its height is how many futures pass where it goes, so a typical path rides the ridge and an outlier runs low
+      const pts = [[X(k), 0.12, Z(d.price)], ...d.chosen.pts.map((p, i) => [X(k + i + 1), crest(i, clamp(p, p0, p1)) + LIFT * 2, Z(clamp(p, p0, p1))])];
       geo.chosenPts = pts;
       chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.gold, 2.6, 0.95), head: kit.flare(C.gold, 0.6, 0.9) };
       grp.add(chLine.glow, chLine.core, chLine.head);
@@ -221,11 +223,15 @@ function setup(L, H, api) {
       if (!d?.ok) { ctx.fillText(d?.error ?? 'Reading the Multiverse...', x0, y0); ctx.restore(); return; }
       ctx.fillText(`THE MULTIVERSE · ${d.inst}${d.lastSession ? ` · replay of ${d.date}` : ''}`, x0, y0);
       ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
-      ctx.fillText(g.compact ? `${d.library?.used ?? '?'} past sessions like today · how far, never which way`
-        : `${d.library?.used ?? '?'} past London sessions like today · ridge = where they bunch · how far, never which way · being scored`, x0, y0 + F * 1.6);
+      // the two channels, named: the picture has exactly two, and until today it had three carrying one fact between them.
+      // On a phone that does not fit on one line, so it is two rather than cut off at the edge.
+      const sub = g.compact
+        ? [`${d.library?.used ?? '?'} past sessions like today`, 'floor = time x price · high = crowded', 'how far, never which way']
+        : [`${d.library?.used ?? '?'} past London sessions like today · the floor is time across price · HEIGHT = how crowded that price is then · how far, never which way · being scored`];
+      sub.forEach((t, i) => ctx.fillText(t, x0, y0 + F * (1.6 + i * 1.4)));
       if (d.chosen && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(`the gold line: the most typical past session once the layers lean it · ${(d.chosen.pUp * 100).toFixed(1)}% up (each layer at its tested rate) · ${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}`, x0, y0 + F * 3); }
       // the controls, drawn on a PHONE as well as a desktop: the market was PREV/NEXT text hidden behind !compact, so a phone was stuck on one market
-      const bar = y0 + F * (g.compact ? 3.6 : 5.2);
+      const bar = y0 + F * (g.compact ? 6.8 : 5.2);
       let bx = btn(ctx, g, '◂', x0, bar, 'mv:prev');
       bx = btn(ctx, g, d.inst, bx, bar, 'mv:next', true);
       bx = btn(ctx, g, '▸', bx, bar, 'mv:next') + (g.compact ? 8 : 16);
@@ -235,7 +241,7 @@ function setup(L, H, api) {
       ctx.font = `${F}px ui-monospace,monospace`;
       // THE NUMBERS, in words. A price axis across a floor that runs away from you is never going to be read on a phone,
       // and without it the picture says nothing you can act on (owner, 2026-12-13: "the price isn't included anywhere").
-      const cq = d.close, ch = d.chosen?.pts?.at(-1), nx = y0 + F * (g.compact ? 6.2 : 7.8);
+      const cq = d.close, ch = d.chosen?.pts?.at(-1), nx = y0 + F * (g.compact ? 9.6 : 7.8);
       ctx.fillStyle = C.tx; ctx.font = `600 ${F + 1}px ui-monospace,monospace`;
       ctx.fillText(`now ${fmtPrice(d.price, d.price)}`, x0, nx);
       ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
@@ -246,9 +252,9 @@ function setup(L, H, api) {
       }
       if (Number.isFinite(ch)) ctx.fillText(`the most typical one ends ${fmtPrice(ch, d.price)}`, x0, nx + F * (cq?.length === 5 ? 5.9 : 1.7));
       // the KEY: four lines that say what each colour is, because nothing on the picture said
-      const kx = x0, kRows = [[C.tx, 2.4, 'today so far'], [C.blue, 2.4, g.compact ? 'where it can still go' : 'where today can still go · thicker = more of those sessions went that way'],
+      const kx = x0, kRows = [[C.tx, 2.4, 'today so far'], [C.blue, 2.4, g.compact ? 'where it can still go · thicker = more of them' : 'where today can still go · THICKER = more futures take that branch'],
         [C.gold, 2.4, g.compact ? 'the most typical one' : 'the most typical one of them'], [C.gold, 1.6, g.compact ? '5% and 95% edges' : 'the 5% and 95% edges, along the floor']];
-      let ky = g.H - (g.compact ? 92 : 112);
+      const keyTop = g.H - (g.compact ? 92 : 112); let ky = keyTop;
       for (const [col, w, lab] of kRows) {
         ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = 0.9;
         ctx.setLineDash(w < 2 ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 18, ky); ctx.stroke(); ctx.setLineDash([]);
@@ -297,7 +303,7 @@ function setup(L, H, api) {
         const pw = Math.min(g.compact ? g.W - x0 * 2 + 16 : 560, g.W - x0 * 2 + 16);
         ctx.font = `${F}px ui-monospace,monospace`;
         const lines = wrap(ctx, words, pw - 28), ph = lines.length * F * 1.55 + F * 4.4;
-        const py = g.H - ph - (g.compact ? 104 : 124);
+        const py = keyTop - ph - F * 1.4;                            // the panel sits clear above the key, whatever its height
         ctx.fillStyle = S.bg; ctx.globalAlpha = 0.86;
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 - 8, py - 8, pw, ph, 8); else ctx.rect(x0 - 8, py - 8, pw, ph);
         ctx.fill(); ctx.strokeStyle = C.blue; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
@@ -306,7 +312,7 @@ function setup(L, H, api) {
         ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
         lines.forEach((ln, i) => ctx.fillText(ln, x0 + 4, py + F * (2.4 + i * 1.55)));
         btn(ctx, g, 'CLOSE', x0 + 4, py + ph - F * 1.1, 'mv:unpick');
-      } else if (geo?.bpts?.length) { ctx.fillStyle = C.tx2; ctx.font = `${F}px ui-monospace,monospace`; ctx.fillText('tap a branch to ask why those sessions are in it', x0, g.H - (g.compact ? 104 : 124)); }
+      } else if (geo?.bpts?.length) { ctx.fillStyle = C.tx2; ctx.font = `${F}px ui-monospace,monospace`; ctx.fillText('tap a branch to ask why those sessions are in it', x0, keyTop - F * 1.6); }
       ctx.restore();
     },
     dispose() { dispose(); },
