@@ -4110,8 +4110,8 @@
   {
    "id": "mechanics-audit-2026-12",
    "programme": "Builds",
-   "column": "running",
-   "verdict": "",
+   "column": "done",
+   "verdict": "CONTEXT",
    "title": "Mechanics audit: how was every validated result actually simulated?",
    "theory": "The swing-book replay's flat FX bars (high = low = open) were found by accident; the same question asked of every validated entry may find more",
    "why": "The Evidence Book is what the site trusts; a silent bar, fill or lookahead fault makes a validated number wrong without anyone noticing",
@@ -4122,15 +4122,20 @@
     "second read of every FAULT + 10% of CLEAN",
     "RESULTS: faults, cannot-tells, counts"
    ],
-   "outcome": "",
-   "next": "Owner picks which faults are re-run first",
+   "outcome": "214 entries, 5 readers, 7 fixed lines each: 3 FAULT (all the decision bar: gold line same-minute fill, range-ladder barrier order, execution-gate close fill), 197 NOTE, 13 NOT A SIM, 1 CANNOT TELL, 0 CLEAN. Friday's flat-bar fault is not a house style - every builder behind 214 entries was read. The real weakness: gates computed and never enforced (the noise floor was false on 13 ladder and 60 of 68 exhaustion tracks, and 66 exhaustion entries carried no floor figure at all)",
+   "next": "Gold line re-run under prereg A4/A5 (its control found the banked number is not reproducible: bars rebuilt 2026-12-07). Open list in RESULTS.md, worst is swing-engine-gap-test-VIX20-h40 (3-block interval, net below its own MDE)",
    "links": [
-    "forge/MECHANICS_AUDIT_2026_12.md"
+    "forge/MECHANICS_AUDIT_2026_12.md",
+    "analysis/output/mechanics-audit/RESULTS.md"
    ],
    "log": [
     [
      "2026-12-13",
      "Checklist registered; readers started."
+    ],
+    [
+     "2026-12-13",
+     "Complete. Owner decisions actioned: gold-line caveat + registered tick re-run; noise floor figures added to all 68 exhaustion entries; two standing rules added to research-protocol."
     ]
    ],
    "from": [
