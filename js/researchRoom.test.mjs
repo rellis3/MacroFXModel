@@ -142,3 +142,15 @@ test('the register answers a room: via the card it was opened on, or a row that 
   assert.equal(R.stages(c).find(s => s.id === 'verdict').done, false, 'no links: the old behaviour');
   assert.deepEqual(R.registerLinks(c, {}), []);
 });
+
+test('the seats\' model: default routing unless the room switches to Claude; the tasks follow; the summary says which', () => {
+  let c = room();
+  assert.equal(R.seatsModel(c), 'default'); assert.equal(R.podTask(c), 'research-pod'); assert.equal(R.talkTask(c), 'research-room');
+  assert.match(R.setSeat(c, 'model', 'gpt').error, /one of: default, claude/);
+  c = R.setSeat(c, 'model', 'claude').case;
+  assert.equal(c.room.seatsModel, 'claude'); assert.equal(R.podTask(c), 'research-pod-claude'); assert.equal(R.talkTask(c), 'research-room-claude'); assert.equal(R.roomSummary(c).seatsModel, 'claude');
+  assert.equal(R.seatsModel(R.setSeat(c, 'model', 'default').case), 'default');
+  assert.equal(R.newRoom({ id: 'r', date: 'd', ownerText: 'an idea in words', seatsModel: 'claude' }).room.seatsModel, 'claude');
+  assert.equal(R.newRoom({ id: 'r', date: 'd', ownerText: 'an idea in words', seatsModel: 'odd' }).room.seatsModel, 'default');
+  assert.equal(R.podTask({ rounds: [], reviews: [] }), 'research-pod', 'a case that is not a room');
+});

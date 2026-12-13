@@ -6533,7 +6533,7 @@ async function _rcRound(id, text, job, images = []) {
       ['How to answer', _RCS.ROUND_RULES],
       rs.at(-1),
     ], libCtx, { beforeLast: true }), _RC_PROMPT_CHARS) });   // the owner's message stays last
-    const v = await _modelJson({ task: 'research-pod', system, prompt, maxTokens: 6000, label: `desk:case-${lens}`, validate: o => _RCS.validateRoundAnswer(o, lens, { ownIds: own, paperIds }) });
+    const v = await _modelJson({ task: c.room ? _RRM.podTask(c) : 'research-pod', system, prompt, maxTokens: 6000, label: `desk:case-${lens}`, validate: o => _RCS.validateRoundAnswer(o, lens, { ownIds: own, paperIds }) });   // a room can put its seats on Claude (A/B, 2026-12-13)
     if (v.ok) answers[lens] = { ...v.value, notes: v.notes, model: v.model }; else errors[lens] = v.errors.join('; ');
   };
   if (turns) { for (const lens of lenses) await runLens(lens); } else await Promise.all(lenses.map(runLens));
@@ -7680,7 +7680,7 @@ async function _rmLibrary(query) {
 const _rmView = async c => {
   const [lib, links] = await Promise.all([_rpGet(_RP.library, []), _rmLinks(c)]), job = _rmJob(c.id);
   return { ok: true, label: _RCS.LABEL, id: c.id, title: c.title, status: c.status, question: c.question, room: _RRM.roomOf(c), timeline: _RRM.timeline(c, lib, { links }), stages: _RRM.stages(c, job, { links }), seats: _RRM.seats(c, job), register: links,
-    waiting: _RRM.waitingOn(c, job), job, guests: Object.fromEntries(Object.entries(_RRM.GUESTS).map(([k, g]) => [k, { label: g.label, short: g.short }])), maxGuests: _RRM.MAX_GUESTS, standing: _RRM.STANDING_GUESTS, talk: await _rmTalk.status(), plan: _RCS.planProposal(c) };
+    waiting: _RRM.waitingOn(c, job), job, guests: Object.fromEntries(Object.entries(_RRM.GUESTS).map(([k, g]) => [k, { label: g.label, short: g.short }])), maxGuests: _RRM.MAX_GUESTS, standing: _RRM.STANDING_GUESTS, seatModels: Object.fromEntries(Object.entries(_RRM.SEAT_MODELS).map(([k, m]) => [k, { label: m.label }])), talk: await _rmTalk.status(), plan: _RCS.planProposal(c) };
 };
 // GET /api/research-room/list: every case as a room row (rooms first by update), sorted by who it waits on on the page.
 app.get('/api/research-room/list', _agentsGate, async (_req, res) => {
@@ -7721,7 +7721,7 @@ app.post('/api/research-room/open', _agentsGate, _agentsSameOrigin, async (req, 
     const power = seriesIds.length ? _RRM.powerSeat(await Promise.all(seriesIds.map(async sid => { try { const q = _qtQuality(await Promise.race([_qtLoad(sid, _QT_CATALOGUE), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 20_000))])); return { id: sid, n: q.n, from: q.from, to: q.to }; } catch { return { id: sid, n: 0 }; } }))) : null;
     await _rcEnsure();
     const date = _dpLondonDate(Date.now()), id = `room-${date}-${Date.now().toString(36)}`;
-    const c = _RRM.newRoom({ id, date, brief, dataCheck, ownerText: text, shape, onFile, library, reading, fromCard: req.body?.fromCard ?? null, power });
+    const c = _RRM.newRoom({ id, date, brief, dataCheck, ownerText: text, shape, onFile, library, reading, fromCard: req.body?.fromCard ?? null, power, seatsModel: String(req.body?.seatsModel ?? 'default') });
     await _rcLock(async () => { await _rcPut(c); });
     res.status(201).json({ ok: true, id, view: await _rmView(c) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -7746,7 +7746,7 @@ async function _rmRunTalk(id, who, job) {
     job.stage = `${_RRM.seatLabel(t)} is thinking`;
     let okToCall; try { okToCall = await _rmTalk.reserve(); } catch (e) { said.push({ who: t, at: new Date().toISOString(), pass: true, text: '', error: `the call counter cannot be read, so nothing was sent: ${e.message}` }); break; }
     if (!okToCall) { said.push({ who: t, at: new Date().toISOString(), pass: true, text: '', error: `the ${_RRM.TALK_CAP}-call cap for short remarks is used up` }); break; }
-    const v = await _modelJson({ task: 'research-room', system: _RRM.talkSystem(t), prompt: _RRM.talkPrompt(c, t, { lib, earlier: said.filter(x => !x.error) }), maxTokens: 700, timeoutMs: 90_000, label: `research:room-${t}`, tries: 1,
+    const v = await _modelJson({ task: _RRM.talkTask(c), system: _RRM.talkSystem(t), prompt: _RRM.talkPrompt(c, t, { lib, earlier: said.filter(x => !x.error) }), maxTokens: 700, timeoutMs: 90_000, label: `research:room-${t}`, tries: 1,
       validate: o => _RRM.validateTalk(o, { who: t }) }).catch(e => ({ ok: false, errors: [e.message] }));
     said.push(v.ok ? { who: t, at: new Date().toISOString(), ...v.value, model: v.model ?? null } : { who: t, at: new Date().toISOString(), pass: true, text: '', error: (v.errors ?? ['failed']).join('; ') });
   }

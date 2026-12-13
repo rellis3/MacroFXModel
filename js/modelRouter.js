@@ -147,6 +147,9 @@ export const TASK_CLASS = {
   // 64k context and 8,192-token output); the Head of Research, who peer-reviews their work against the whole book,
   // runs on Anthropic and only when the owner presses the button. Both sit under a per-task choice like desk-news.
   'research-pod':  { ledger: 'brief', label: 'Research pod: the three researchers', defaultProvider: 'deepseek' },
+  // the same three researchers when a room's owner switches its seats to Claude (research.html, Guests box, 2026-12-13): the
+  // A/B the agent scorecard reads (js/researchScorecard.js modelSplit: the Head's peer-review flags by the seats' model)
+  'research-pod-claude':  { ledger: 'brief', label: 'Research pod: the three researchers on Claude (room A/B)', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' } },
   // one market analysed on demand (owner 2026-11-10: the Analyse button on the Desk Terminal; js/assetAnalysis.js): about
   // 30-40k tokens in and 2-3k out, so about a cent a press on DeepSeek. Its own task so the morning desk stays on Anthropic.
   'desk-asset':    { ledger: 'brief', label: 'Desk Terminal: analyse one market', defaultProvider: 'deepseek' },
@@ -164,6 +167,7 @@ export const TASK_CLASS = {
   // Concept cards (js/libraryConcepts.js): the library digests and the owner's education text turned into reviewable cards, up to 12 calls a press, hard cap of 400 in KV (library_concepts_v1).
   // research rooms (js/researchRoom.js): one short remark per voice at the table (a guest, or "Let them discuss"), about 3-5k tokens in and a few hundred out; hard cap in KV research_room_talk_v1.
   'research-room': { ledger: null, label: 'Research rooms: short remarks at the table', defaultProvider: 'deepseek' },
+  'research-room-claude': { ledger: null, label: 'Research rooms: short remarks on Claude (room A/B)', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' } },
   'research-brief': { ledger: 'brief', label: 'Research: translate an idea into a brief', defaultProvider: 'deepseek' },
   'library-concepts': { ledger: 'brief', label: 'Paper library: concept cards', defaultProvider: 'deepseek' },
   'research-head': { ledger: 'full',  label: 'Research pod: Head of Research review', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'high' } },

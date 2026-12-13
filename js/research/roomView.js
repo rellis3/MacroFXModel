@@ -58,15 +58,16 @@ export function tableHtml(seats = [], { title = '', waiting = null } = {}) {
 }
 
 /** The guests box and the bench under the table. */
-export function guestsBox({ room = {}, guests = {}, maxGuests = 2, seats = [], standing = ['skeptic'] } = {}) {
+export function guestsBox({ room = {}, guests = {}, maxGuests = 2, seats = [], standing = ['skeptic'], models = null } = {}) {
   const at = room.guests ?? [], sugg = (room.suggested ?? []).filter(g => !at.includes(g)), others = Object.keys(guests).filter(g => !at.includes(g) && !sugg.includes(g));
   const chairs = at.filter(g => !standing.includes(g)).length, full = chairs >= maxGuests;
   const row = (g, btns) => `<div class="grow">${avatar(g, 'sm')}<span>${esc(guests[g]?.label ?? g)}${standing.includes(g) ? ' <small class="muted">standing seat</small>' : ''}</span><span class="gb">${btns}</span></div>`;
   const core = seats.filter(s => s.kind === 'core');
   return `<div class="card gbox"><div class="ch"><h3>Guests</h3><span class="r lbl">${chairs} of ${maxGuests} chairs used</span></div>`
     + (at.length ? at.map(g => row(g, `<button type="button" class="btn" data-act="talk" data-who="${esc(g)}">Ask</button><button type="button" class="btn ghost" data-act="seat" data-action="remove" data-who="${esc(g)}">Remove</button>`)).join('') : '')
-    + (sugg.length ? `<p class="muted">Suggested from the topic:</p>${sugg.map(g => row(g, `<button type="button" class="btn gold" data-act="seat" data-action="accept" data-who="${esc(g)}"${full ? ' disabled' : ''}>Accept</button><button type="button" class="btn ghost" data-act="seat" data-action="dismiss" data-who="${esc(g)}">Not now</button>`)).join('')}` : '')
-    + (others.length ? `<p class="muted">Invite someone else:</p><div class="inv">${others.map(g => `<button type="button" class="btn ghost" data-act="seat" data-action="accept" data-who="${esc(g)}"${full ? ' disabled' : ''}>+ ${esc(guests[g]?.label ?? g)}</button>`).join('')}</div>` : '')
+    + (sugg.length ? `<p class="muted">Suggested from the topic:</p>${sugg.map(g => row(g, `<button type="button" class="btn gold" data-act="seat" data-action="accept" data-who="${esc(g)}"${full && !standing.includes(g) ? ' disabled' : ''}>Accept</button><button type="button" class="btn ghost" data-act="seat" data-action="dismiss" data-who="${esc(g)}">Not now</button>`)).join('')}` : '')
+    + (others.length ? `<p class="muted">Invite someone else:</p><div class="inv">${others.map(g => `<button type="button" class="btn ghost" data-act="seat" data-action="accept" data-who="${esc(g)}"${full && !standing.includes(g) ? ' disabled' : ''}>+ ${esc(guests[g]?.label ?? g)}</button>`).join('')}</div>` : '')
+    + (models ? `<div class="smodel"><p class="muted">The researchers answer on:</p>${Object.entries(models).map(([k, m]) => `<button type="button" class="btn ${(room.seatsModel ?? 'default') === k ? 'gold' : 'ghost'}" data-act="seat" data-action="model" data-who="${esc(k)}" aria-pressed="${(room.seatsModel ?? 'default') === k}">${esc(m.label)}</button>`).join('')}<small class="muted">An A/B for the scorecard: the Head's peer-review flags are counted by the seats' model. Claude costs more per answer.</small></div>` : '')
     + `<div class="bench"><p class="muted">Core researchers. Bench one when it has nothing to add here; it stays at the table, greyed out.</p>${core.map(s => `<button type="button" class="btn ${s.state === 'benched' ? 'gold' : 'ghost'}" data-act="seat" data-action="${s.state === 'benched' ? 'unbench' : 'bench'}" data-who="${esc(s.who)}">${s.state === 'benched' ? 'Bring back' : 'Bench'} ${esc(label(s.who).replace(' researcher', ''))}</button>`).join('')}</div></div>`;
 }
 

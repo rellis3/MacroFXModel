@@ -41,7 +41,7 @@ function renderRoom(d) {
   $('rmTitle').textContent = d.title; document.title = `${d.title} · Research`;
   $('rmStages').innerHTML = stageLine(d.stages);
   $('rmTable').innerHTML = tableHtml(d.seats, { title: d.title, waiting: d.waiting });
-  $('rmGuests').innerHTML = guestsBox({ room: d.room, guests: d.guests, maxGuests: d.maxGuests, seats: d.seats, standing: d.standing });
+  $('rmGuests').innerHTML = guestsBox({ room: d.room, guests: d.guests, maxGuests: d.maxGuests, seats: d.seats, standing: d.standing, models: d.seatModels });
   const tl = S.filter ? d.timeline.filter(m => m.who === S.filter || m.kind === 'system') : d.timeline;
   const conv = $('rmConv'), atEnd = conv.scrollHeight - conv.scrollTop - conv.clientHeight < 80;
   conv.innerHTML = (S.filter ? `<div class="filterbar">Showing only ${esc(LABEL[S.filter] ?? S.filter)} <button type="button" class="btn ghost" data-act="unfilter">Show everyone</button></div>` : '') + conversationHtml(tl);

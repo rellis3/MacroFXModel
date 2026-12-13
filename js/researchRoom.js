@@ -23,6 +23,11 @@ import { newCase, latestReview, pickRelevant, clip, caseText } from './researchC
 import { readingText } from './researchHub.js';
 
 export const CORE = ['quant', 'macro', 'flow'];
+/** Which model family the three researchers (and the guests' remarks) answer on in this room: the default routing (DeepSeek unless the AI models page says otherwise) or Claude. The agent scorecard splits the Head's peer-review flags by it (2026-12-13). */
+export const SEAT_MODELS = { default: { label: 'Default (DeepSeek)', task: 'research-pod', talkTask: 'research-room' }, claude: { label: 'Claude', task: 'research-pod-claude', talkTask: 'research-room-claude' } };
+export const seatsModel = c => (SEAT_MODELS[c?.room?.seatsModel] ? c.room.seatsModel : 'default');
+export const podTask = c => SEAT_MODELS[seatsModel(c)].task;
+export const talkTask = c => SEAT_MODELS[seatsModel(c)].talkTask;
 export const MAX_GUESTS = 2;
 export const MAX_TALK = 80;                       // remarks kept per room
 export const TALK_CAP = 300;                      // model calls, ever (proposed default; the owner sets the number)
@@ -140,7 +145,7 @@ export function powerSeat(series, { horizons = POWER_HORIZONS, tail = POWER_TAIL
 }
 
 /** A new room: a case with the room block. Nothing runs until the owner starts the discussion. */
-export function newRoom({ id, date, at = new Date().toISOString(), brief = null, dataCheck = null, ownerText = '', shape = null, onFile = [], library = null, reading = null, fromCard = null, power = null }) {
+export function newRoom({ id, date, at = new Date().toISOString(), brief = null, dataCheck = null, ownerText = '', shape = null, onFile = [], library = null, reading = null, fromCard = null, power = null, seatsModel = 'default' }) {
   const question = briefQuestion(brief, { shape, ownerText });
   if (!question) throw new Error('a room needs an idea or a brief');
   const c = newCase({ id, question, date, at, origin: 'owner' });
@@ -148,11 +153,11 @@ export function newRoom({ id, date, at = new Date().toISOString(), brief = null,
   const card = /^[a-z0-9-]+#Q\d+$/.exec(String(fromCard ?? '').trim().split(/\s/)[0] ?? '') ? String(fromCard).trim().split(/\s/)[0] : null;
   return { ...c, room: { v: 1, brief: brief ?? null, dataCheck: dataCheck ?? null, ownerText: str(ownerText, 4000), shape: SHAPES[shape] ? shape : null,
     onFile, library, reading: reading?.cards?.length || reading?.intake?.length ? reading : null, suggested: suggestGuests(`${question} ${(library?.papers ?? []).map(p => p.title).join(' ')}`, { exclude: STANDING_GUESTS }),
-    guests: [...STANDING_GUESTS], benched: [], talk: [], fromCard: card, power: power ?? null } };
+    guests: [...STANDING_GUESTS], benched: [], talk: [], fromCard: card, power: power ?? null, seatsModel: SEAT_MODELS[seatsModel] ? seatsModel : 'default' } };
 }
 
 /** The room block of any case (an older case without one gets the defaults, so every case can be shown as a room). */
-export const roomOf = c => ({ v: 1, brief: null, dataCheck: null, ownerText: '', shape: null, onFile: [], library: null, reading: null, suggested: [], guests: [], benched: [], talk: [], fromCard: null, power: null, ...(c?.room ?? {}) });
+export const roomOf = c => ({ v: 1, brief: null, dataCheck: null, ownerText: '', shape: null, onFile: [], library: null, reading: null, suggested: [], guests: [], benched: [], talk: [], fromCard: null, power: null, seatsModel: 'default', ...(c?.room ?? {}) });
 
 /**
  * The register rows that answer this room (code, free): the rows joined to the card the room was opened from (js/researchHub.js joinAgendas),
@@ -181,6 +186,9 @@ export function setSeat(c, action, who, at = new Date().toISOString()) {
   } else if (action === 'remove') {
     if (!r.guests.includes(who)) return { ok: false, error: 'that guest is not at the table' };
     r.guests = r.guests.filter(g => g !== who);
+  } else if (action === 'model') {
+    if (!SEAT_MODELS[who]) return { ok: false, error: `the seats answer on one of: ${Object.keys(SEAT_MODELS).join(', ')}` };
+    r.seatsModel = who;
   } else if (action === 'dismiss') {
     r.suggested = r.suggested.filter(g => g !== who);
   } else if (action === 'bench') {
@@ -364,7 +372,7 @@ export function timeline(c, lib = [], { links = [] } = {}) {
 /** The rooms list row. links: registerLinks(c, …). */
 export function roomSummary(c, job = null, { links = [] } = {}) {
   const tl = timeline(c, [], { links }), line = m => m.text || m.headline || '', last = [...tl].reverse().find(m => line(m) && m.kind !== 'system');
-  return { id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt, createdAt: c.createdAt, isRoom: !!c.room, origin: c.origin, fromCard: roomOf(c).fromCard,
+  return { id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt, createdAt: c.createdAt, isRoom: !!c.room, origin: c.origin, fromCard: roomOf(c).fromCard, seatsModel: seatsModel(c),
     waiting: waitingOn(c, job), stages: stages(c, job, { links }), seats: seats(c, job).filter(s => s.state !== 'suggested' && s.state !== 'idle').map(s => ({ who: s.who, short: s.short, state: s.state })),
     register: links.map(l => ({ id: l.id, status: l.status, verdict: l.verdict ?? null })),
     last: last ? { who: last.who, label: seatLabel(last.who), text: String(line(last)).slice(0, 200) } : null, rounds: c.rounds.length, reviews: c.reviews.length };
