@@ -199,7 +199,10 @@ t('deskLinks: related Evidence Book entries, strongest first, at most five, the 
     link('Pre-FOMC Announcement Drift', CASES[8][1]),
   ];
   for (const l of probes) { assert.ok(l.length >= 1 && l.length <= 5); for (const x of l) { const e = ev.get(x.id); assert.ok(e, `unknown entry ${x.id}`); assert.equal(x.verdict, e.verdict); assert.equal(x.claim, e.claim); assert.ok(verdicts.has(x.verdict)); assert.deepEqual(Object.keys(x), ['id', 'verdict', 'claim']); } assert.equal(new Set(l.map(x => x.id)).size, l.length); }
-  assert.equal(probes[0][0].id, 'fx-factor-carry'); assert.ok(probes[0].some(x => /carry/.test(x.id)));
+  // Pinned 'fx-factor-carry' as the top link until 2026-12-13, when g10-carry-book-a0 was banked and took the slot. Both are carry
+  // entries, so the ranking was right and the pin was stale: any new carry bank displaces one id. The invariant is that a carry
+  // paper's strongest links are carry entries, which is checked here on the top two rather than on one name that keeps moving.
+  assert.ok(probes[0].slice(0, 2).every(x => /carry/.test(x.id)), probes[0].map(x => x.id).join());
   assert.ok(probes[1].some(x => x.id === 'jump-diffusion') && probes[1].every(x => /jump/i.test(`${x.id} ${x.claim}`)));
   assert.ok(probes[2].slice(0, 3).every(x => /^gex|gamma/.test(x.id)), probes[2].map(x => x.id).join());
   assert.ok(probes[3].slice(0, 2).every(x => /cot/.test(x.id)), probes[3].map(x => x.id).join());

@@ -159,12 +159,13 @@ test('dry run: a slug with results, a prereg and a register row but no entry dra
   const base = realCtx('g10-2y-gap-momentum');
   assert.equal(B.buildDraft({ ...base, qa: null }).code, 'no-qa', 'nothing is banked before Research QA has run');
 
-  // The real QA pass on this study: one mechanical UNDERPOWERED cell, so banking it as null is refused and as underpowered allowed.
+  // The real QA pass on this study: nothing blocks it. Its cells.2 MDE (0.0477) is above the bar (0.03), but the realised CI
+  // [-0.0443, +0.0152] rules the bar out, so power is not the story — the reason this study was a false positive until 2026-12-13.
   const qa = runQa('g10-2y-gap-momentum', { root });
-  assert.equal(B.buildDraft({ ...base, qa }).code, 'qa-blocks');
-  const d = B.buildDraft({ ...base, qa, results: { ...base.results, verdict: 'underpowered' } });
+  assert.deepEqual(qa.outcomes.map(o => o.code), ['PASS'], 'a CI below the bar is not an underpowered cell');
+  const d = B.buildDraft({ ...base, qa });
   assert.equal(d.ok, true, d.refusal);
-  assert.equal(d.entry.verdict, 'underpowered'); assert.equal(d.entry.doc, 'forge/G10_2Y_GAP_MOMENTUM_PREREG.md'); assert.equal(d.entry.date, '2026-11-28');
+  assert.equal(d.entry.verdict, 'null'); assert.equal(d.entry.doc, 'forge/G10_2Y_GAP_MOMENTUM_PREREG.md'); assert.equal(d.entry.date, '2026-11-28');
   assert.match(d.entry.result, /g10-2y-gap-l20h5/); assert.ok(d.checks.length >= 3);
   assert.equal(typeof B.formatDraft(d, 'g10-2y-gap-momentum'), 'string');
 });

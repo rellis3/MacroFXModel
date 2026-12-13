@@ -118,9 +118,19 @@ test('UNDERPOWERED: null cell whose CI includes the bar, MDE above the bar, n be
   const q = Q.qaRules({ ...base, results: r });
   const u = q.outcomes.filter(o => o.code === 'UNDERPOWERED');
   assert.equal(u.length, 3);
-  assert.deepEqual(u[0].numbers, { lo: -0.06, hi: 0.08, bar: 0.05, n: 308 });
-  assert.deepEqual(u[1].numbers, { mde: 0.09, bar: 0.05, n: 308 });
+  assert.deepEqual(u[0].numbers, { lo: -0.06, hi: 0.08, bar: 0.05, n: 308, mde: 0.09 });
+  assert.deepEqual(u[1].numbers, { mde: 0.09, bar: 0.05, n: 308, hi: 0.08 });
   assert.deepEqual(u[2].numbers, { n: 308, gate: 400 });
+
+  // The MDE is what the design COULD have found; the realised interval is what it DID find. When the CI's upper bound is below the
+  // bar the useful effect is ruled out, so power is not the story however the MDE came out (dbp-without-v1, read by hand 2026-12-13).
+  const ruled = Q.qaRules({ ...base, results: { ...good, cells: [{ name: 'main', n: 7677, est: -0.012, lo: -0.047, hi: 0.026, mde: 0.0526, verdict: 'null' }] } });
+  assert.ok(!codes(ruled).includes('UNDERPOWERED'), 'a CI that excludes the bar is stronger evidence than the MDE');
+  assert.ok(ruled.notes.some(n => /the useful effect IS ruled out; power not flagged/.test(n)));
+  // and when the interval does NOT rule the bar out, the line says whether the prereg's own power rule was met, so the reader can see which standard is in play
+  const grey = Q.qaRules({ ...base, results: { ...good, cells: [{ name: 'A60', n: 1203, est: 0.092, lo: 0.028, hi: 0.163, bar: 0.15, mde: 0.14, verdict: 'null' }] } }).outcomes.find(o => o.code === 'UNDERPOWERED');
+  assert.match(grey.detail, /the prereg's own power rule \(MDE 0\.14 below the bar\) was met/);
+  assert.match(grey.detail, /RULE OUT the bar or only fail to reach it is the standard to settle/);
 });
 
 test('UNDERPOWERED: "bar not found" is said, not guessed', () => {
