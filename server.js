@@ -9779,6 +9779,34 @@ app.get('/api/desk-ask/review', _ownerOnly, async (_req, res) => {
     res.json({ ok: true, feedback: { summary: E.summariseFeedback(fb), rows: fb.slice(-120).reverse() }, eval: { set: E.EVAL_SET, runs: runs.slice().reverse(), running: _askEvalJob } });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// THE REAL-DATA CHECK (owner 2026-12-13): GET /api/desk-ask/selfcheck runs the unusual / history tools on five markets' real OANDA daily
+// history and checks the rows (count, freshness, order, bad bars, jumps, the last close against the live M5 price), plus track_record's
+// card matching, so a broken feed shows on ask-review.html before it shows in an answer. Owner only; OANDA reads only, no model call.
+app.get('/api/desk-ask/selfcheck', _ownerOnly, async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const H = await import('./js/deskAskHistory.js');
+    const today = new Date().toISOString().slice(0, 10);
+    const markets = await Promise.all(['XAU_USD', 'EUR_USD', 'NAS100_USD', 'USD_JPY', 'USB10Y_USD'].map(async o => {
+      try {
+        _askDaily.delete(o);   // a fresh read, not the 30-minute copy
+        const [rows, m5] = await Promise.all([_askDailyRows(o), fetchIntradayOnce(o, 'M5', { count: 3, incomplete: true }).catch(() => [])]);
+        return H.selfCheck(rows, { instrument: o, liveClose: m5?.at?.(-1)?.close ?? null, today });
+      } catch (e) { return { instrument: o, ok: false, checks: [{ ok: false, what: `read failed: ${e.message}` }] }; }
+    }));
+    _askDaysCache = null;
+    const days = await _askScoredDays(10).catch(() => []);
+    const withCards = days.filter(d => Object.keys(d.cards ?? {}).length), gold = H.trackRecord(days, { instrument: _askCardName('XAU_USD') });
+    const track = { ok: withCards.length > 0 && _askCardName('XAU_USD') !== 'XAU_USD', checks: [
+      { ok: days.length > 0, what: `${days.length} recent desk days read` },
+      { ok: withCards.length > 0, what: `${withCards.length} of them with the book's cards` },
+      { ok: _askCardName('XAU_USD') !== 'XAU_USD', what: `XAU_USD maps to the card name "${_askCardName('XAU_USD')}"` },
+      { ok: (gold?.rows?.length ?? gold?.calls?.length ?? 0) > 0, what: `track_record finds gold calls (${gold?.rows?.length ?? gold?.calls?.length ?? 0})` },
+    ] };
+    track.ok = track.checks.every(c => c.ok);
+    res.json({ ok: markets.every(m => m.ok) && track.ok, at: new Date().toISOString(), markets, track });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/desk-ask/eval', _ownerOnly, express.json({ limit: '4kb' }), async (req, res) => {
   try {
     const E = await import('./js/deskAskEval.js');

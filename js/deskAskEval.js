@@ -7,6 +7,7 @@
  * taken), not whether the market reading is right: that needs the owner's thumbs (desk_ask_feedback_v1), which the review page shows beside it.
  * Pure. Tested in js/deskAskAgent.test.mjs.
  */
+import { styleIssues } from './deskAskStyle.js';
 
 /** { id, q, kind (expected), tools (an expert would use at least one), mode, picture (an everyday picture expected) } */
 export const EVAL_SET = [
@@ -44,7 +45,8 @@ export function gradeAnswer(item, r, ms = null) {
   add(!(r.check?.still ?? []).length, `every number backed by a tool (unbacked: ${(r.check?.still ?? []).join(', ') || 'none'})`);
   add(!ADVICE.test(a), 'no advice wording');
   add(!/\?\s*$/.test(a) && !/\*\*|^#{1,6}\s/m.test(a), 'no closing question, no markdown');
-  if (item.picture) add(/^Think of it like:/m.test(a), 'an everyday picture (Think of it like)');
+  if (item.picture) add(/^Think of it like:|\b(?:(?:it(?:'|’)?s|it is|this is|that(?:'|’)?s|think of it) (?:a bit |rather |much |a little )?like|picture (?:a|an|it)|imagine)\b/im.test(a), 'an everyday picture');
+  add(!styleIssues(a).some(x => x.code === 'wiki' || x.code === 'textbook'), 'talks like a person (no template, no textbook phrases)');
   add(a.length <= (voice ? 700 : 2600), `length ${a.length} characters (limit ${voice ? 700 : 2600})`);
   if (voice) add(!!r.spoken && r.spoken.split(/(?<=[.!?])\s+/).length <= 3, 'a short spoken line');
   if (Number.isFinite(ms)) add(ms <= (voice ? 35_000 : 75_000), `answered in ${Math.round(ms / 1000)} s (limit ${voice ? 35 : 75} s)`);

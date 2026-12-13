@@ -70,7 +70,8 @@ export function unusual(rows, { instrument = '' } = {}) {
       pct: r4(d.ret), typicalDayPct: r4(sig), inTypicalDays: sig ? r2(d.ret / sig) : null,
       percentileOfSize: r2(pctRank(absHist, Math.abs(d.ret))),
       biggestSince: ago(since), biggestEitherWaySince: ago(sinceAny),
-      meaning: 'percentileOfSize: share of past days with a smaller move either way; inTypicalDays: the move over the standard deviation of the 60 days before',
+      notable: pctRank(absHist, Math.abs(d.ret)) >= 75,
+      meaning: 'percentileOfSize: share of past days with a smaller move either way; inTypicalDays: the move over the standard deviation of the 60 days before; notable false = an everyday move, so "biggest since" is not worth saying',
     },
     range: { pct: r4(d.range), percentile: r2(pctRank(rangeHist, d.range)), medianPct: r4(median(rangeHist)) },
     position: { d20: inRange(20), d60: inRange(60), d250: inRange(Math.min(250, n)) },
@@ -97,6 +98,15 @@ export const CONDITIONS = ['move', 'streak', 'high', 'low'];
  * Events closer than `gap` days to the previous counted one are skipped (one episode, one count). Forward moves are close to close.
  * Returns per horizon the events' mean/median/share up AGAINST all days in the same sample (the benchmark) and a noise flag.
  */
+/** A direction as the model may write it ('up', 'down', -1, '+1', 'fall', 'rally' ...) -> 1, -1 or 0 (not given: today's direction). */
+export function signOf(s) {
+  if (typeof s === 'number') return Math.sign(s);
+  const t = String(s ?? '').trim().toLowerCase();
+  if (/^[+]?1$|^(up|rise|rises|rising|rally|higher|gain|gains|positive|long|bull\w*)$/.test(t)) return 1;
+  if (/^-1$|^(down|fall|falls|falling|drop|drops|decline|lower|loss|negative|short|bear\w*|sell-?off)$/.test(t)) return -1;
+  return 0;
+}
+
 export function lastTimes(rows, { condition = 'move', z = null, sign = null, n: streakN = null, days = 60, horizons = [1, 5, 20], gap = 5, instrument = '' } = {}) {
   const N = rows?.length ?? 0;
   if (N < 120) return { ok: false, error: `only ${N} daily bars for ${instrument}: too few for a history` };
@@ -104,9 +114,10 @@ export function lastTimes(rows, { condition = 'move', z = null, sign = null, n: 
   const last = N - 1, today = rows[last];
   const sigToday = sigmaBefore(rows, last, 60);
   const zz = fin(+z) && +z > 0 ? +z : sigToday ? Math.max(1, Math.abs(today.ret / sigToday)) : 2;
-  const sg = sign === 'up' ? 1 : sign === 'down' ? -1 : Math.sign(today.ret) || 1;
+  const sgIn = signOf(sign);
+  const sg = sgIn || Math.sign(today.ret) || 1;
   const sn = fin(+streakN) && +streakN >= 2 ? Math.round(+streakN) : Math.max(2, Math.abs(streakAt(rows, last)));
-  const ss = condition === 'streak' ? (sign ? sg : Math.sign(streakAt(rows, last)) || 1) : sg;
+  const ss = condition === 'streak' ? (sgIn || Math.sign(streakAt(rows, last)) || 1) : sg;
   const dd = Math.max(10, Math.min(250, Math.round(+days) || 60));
   const hit = i => {
     const r = rows[i]; if (!fin(r.ret)) return false;
@@ -189,4 +200,40 @@ export function instrumentsIn(q) {
   const out = [];
   for (const f of found.sort((x, y) => x.at - y.at)) if (!out.includes(f.id)) out.push(f.id);
   return out.slice(0, 3);
+}
+
+/**
+ * THE REAL-DATA CHECK (owner 2026-12-13): the daily rows the unusual / history tools read, checked against themselves and the live price,
+ * so a broken feed shows on the review page before it shows in an answer. `liveClose` is the latest M5 close (null when unavailable),
+ * `today` YYYY-MM-DD. Returns { instrument, ok, checks: [{ ok, what }], unusual, history } (small summaries to eyeball against a chart).
+ */
+export function selfCheck(rows, { instrument = '', liveClose = null, today = '' } = {}) {
+  const checks = [], add = (ok, what) => checks.push({ ok: !!ok, what });
+  const n = rows?.length ?? 0;
+  add(n >= 2000, `${n} daily bars (about ten years wanted, at least 2000)`);
+  if (!n) return { instrument, ok: false, checks };
+  const last = rows[n - 1];
+  const lag = today ? Math.round((Date.parse(today) - Date.parse(last.date)) / 86400e3) : 0;
+  add(lag <= 4, `last bar ${last.date}${today ? ` (${lag} days before today)` : ''}`);
+  let order = 0, bad = 0, jump = 0;
+  for (let i = 0; i < n; i++) {
+    const r = rows[i];
+    if (i && !(r.date > rows[i - 1].date)) order++;
+    if (!(r.l > 0 && r.h >= r.l && r.c >= r.l - 1e-9 && r.c <= r.h + 1e-9)) bad++;
+    if (fin(r.ret) && Math.abs(r.ret) > 25) jump++;
+  }
+  add(!order, `dates in order with no repeats (${order} out of order)`);
+  add(!bad, `every bar has low <= close <= high and positive prices (${bad} bad)`);
+  add(!jump, `no one-day move over 25%, the sign of a broken bar (${jump} found)`);
+  if (fin(liveClose)) { const gap = Math.abs(last.c / liveClose - 1) * 100; add(gap < 1, `last daily close ${last.c} vs live ${liveClose} (${gap.toFixed(2)}% apart)`); }
+  else add(false, 'live price unavailable to compare with');
+  const u = unusual(rows, { instrument });
+  add(u.ok && u.move.typicalDayPct > 0 && u.move.percentileOfSize >= 0 && u.move.percentileOfSize <= 100, `unusual runs (typical day ${u.ok ? u.move.typicalDayPct : '?'}%)`);
+  const h = lastTimes(rows, { condition: 'move', z: 2, instrument });
+  add(h.ok && h.events > 0 && h.after?.['5d']?.benchmark?.n > 1000, `history runs (${h.ok ? h.events : 0} days of 2+ typical days, benchmark ${h.ok ? h.after?.['5d']?.benchmark?.n : 0} days)`);
+  return {
+    instrument, ok: checks.every(c => c.ok), checks,
+    unusual: u.ok ? { date: u.date, close: u.close, movePct: u.move.pct, inTypicalDays: u.move.inTypicalDays, percentileOfSize: u.move.percentileOfSize, label: u.label, biggestSince: u.move.notable ? u.move.biggestSince : null, streak: u.streak.days } : null,
+    history: h.ok ? { condition: h.condition, events: h.events, after5d: h.after?.['5d'] ? { meanPct: h.after['5d'].meanPct, upShare: h.after['5d'].upShare, benchmarkUpShare: h.after['5d'].benchmark?.upShare, noise: h.after['5d'].noise } : null } : null,
+  };
 }

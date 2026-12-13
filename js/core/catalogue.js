@@ -147,6 +147,7 @@ export const CATALOGUE = {
   "/api/desk-layouts": 0,
   "/api/desk-memory": 0,
   "/api/desk-ask/review": 0,
+  "/api/desk-ask/selfcheck": 0,
   "/api/desk-monitors": 3,
   "/api/desk-news-searches": 0,
   "/api/desk-news/record": 5,

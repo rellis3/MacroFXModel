@@ -259,7 +259,7 @@ test('Helix page: hold-to-talk with in-browser Whisper, the looking cue, the spo
 test('style: the shape and the worked example reach the system prompt; the kind of question reaches the lead', async () => {
   const { ANSWER_SHAPE } = await import('./deskAskStyle.js');
   const sys = buildSystem({ tools: ['core'] });
-  assert.ok(sys.includes(ANSWER_SHAPE)); assert.match(sys, /Think of it like:/); assert.match(sys, /EXAMPLE of the shape/);
+  assert.ok(sys.includes(ANSWER_SHAPE)); assert.match(sys, /CHOOSE FIRST/); assert.match(sys, /EXAMPLE of the shape/);
   const model = fakeModel([{ answer: 'Bottom line: fine.' }]);
   await runAskAgent({ q: 'why did gold drop', base: '', callModel: model, tools: {} });
   assert.match(model.sent[0].prompt.split('BASE CONTEXT')[0], /KIND OF QUESTION: why-moved/);
@@ -431,4 +431,37 @@ test('server wiring: the history tools, deep mode, JSON mode, eval runs off the 
   const page = rd('../ask-review.html');
   assert.match(page, /\/api\/desk-ask\/review/); assert.match(page, /\/api\/desk-ask\/eval/);
   for (const t of [rd('../desk-terminal.html'), rd('./terminal/jarvisView.js')]) { assert.match(t, /depth: deep \? 'deep' : null/); assert.match(t, /ask-review\.html/); }
+});
+
+// ── 2026-12-13: human, not a wiki page (owner: "picking the best parts of the reply and humanising it") ──
+test('style: a template answer is flagged (serious) and sent back; the worked example passes clean', async () => {
+  const { styleIssues, EXAMPLE } = await import('./deskAskStyle.js');
+  const wiki = 'Bottom line: up.\n\nWhy: rates.\n\nThink of it like: a see-saw.\n\nIn context: big.\n\nHow sure: fairly.';
+  const w = styleIssues(wiki).find(x => x.code === 'wiki'); assert.ok(w?.serious, 'four or more labels = template');
+  assert.ok(styleIssues('Bottom line: up.\n- a\n- b\n- c\n- d').some(x => x.code === 'wiki'), 'bullet lists = template');
+  assert.ok(styleIssues('Bottom line: up. It is important to note the dollar.').some(x => x.code === 'textbook'));
+  const ex = EXAMPLE.split('\n').slice(2).join('\n');
+  assert.deepEqual(styleIssues(ex).map(x => x.code), [], 'the example the model copies is itself clean');
+  const model = fakeModel([{ answer: wiki }, { answer: 'Bottom line: up.\n\nRates did it, a bit like a see-saw.' }]);
+  const r = await runAskAgent({ q: 'why did gold rise', base: '', callModel: model, tools: {} });
+  assert.equal(model.sent.length, 2, 'one rewrite round'); assert.match(model.sent[1].prompt, /reads like a template/);
+  assert.doesNotMatch(r.answer, /Why:/);
+});
+
+test('eval: a woven-in picture counts, a template fails the talk check', async () => {
+  const { gradeAnswer } = await import('./deskAskEval.js');
+  const item = { id: 'x', q: 'what is carry', kind: 'concept', tools: [], picture: true };
+  const human = gradeAnswer(item, { ok: true, kind: 'concept', answer: 'Bottom line: carry is the interest you earn.\n\nIt is a bit like rent on a flat.' });
+  assert.deepEqual(human.failed, []);
+  const tpl = gradeAnswer(item, { ok: true, kind: 'concept', answer: 'Bottom line: x.\n\nWhy: y.\n\nIn context: z.\n\nHow sure: w.' });
+  assert.ok(tpl.failed.some(f => /talks like a person/.test(f))); assert.ok(tpl.failed.some(f => /picture/.test(f)));
+});
+
+test('server wiring: the real-data check is owner only, on the core catalogue, and on the review page', async () => {
+  const { CATALOGUE } = await import('./core/catalogue.js');
+  const s = rd('../server.js');
+  assert.match(s, /app\.get\('\/api\/desk-ask\/selfcheck', _ownerOnly,/);
+  assert.match(s, /H\.selfCheck\(rows, \{ instrument: o, liveClose/);
+  assert.equal(CATALOGUE['/api/desk-ask/selfcheck'], 0);
+  assert.match(rd('../ask-review.html'), /\/api\/desk-ask\/selfcheck/);
 });

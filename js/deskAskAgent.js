@@ -218,7 +218,7 @@ export function buildSystem({ tools = Object.keys(TOOLS), today = '', maxSteps =
     : `You are ${sp.name}, the desk\'s ${sp.lane} specialist (one of Helix\'s voices). Answer from your lane; if the question is mostly outside it, answer what your lane can and say which colleague (Rates, Flow, Vol, Calendar, Markets) would know the rest. Start the answer with "${sp.name} here."`;
   const eng = engines && tools.includes('engine') ? `\n\nPLATFORM ENGINES (for the engine tool)\n${Object.entries(engines).map(([k, v]) => `  ${k}: ${v}`).join('\n')}` : '';
   const voice = mode === 'voice'
-    ? '- VOICE MODE: the owner is listening, maybe driving. "answer" uses only Bottom line, Think of it like and one line of In context, at most 5 short sentences; "spoken" is the bottom line plus the picture, at most 2 sentences.'
+    ? '- VOICE MODE: the owner is listening, maybe driving. "answer" is the Bottom line plus one short paragraph of talk (the one finding that matters, the picture if it helps), at most 5 short sentences; "spoken" is how you would say it out loud to a friend, at most 2 sentences, one number at most.'
     : '- Keep each part short: the whole answer reads in under a minute.';
   return `${intro}, answering the owner's question (London date ${today}${clock ? `, time ${clock}` : ''}). You have the base context below (today's book, the analysts' headlines, the book's risk, the last evening reviews, and the recent conversation when there is one) and TOOLS to look things up. Look up what the question needs, then answer. A follow-up ("and gold?", "why?") refers to the recent conversation.
 
@@ -256,7 +256,7 @@ ${EXAMPLE}
 REPLY with one JSON object and nothing else (no text before or after it, no markdown inside the strings), one of:
 { "calls": [ { "tool": "<name>", "args": { ... } } ] }       to look things up${deep ? `
 { "ready": true }                                            when the looking up is done (deep mode)` : ''}
-{ "answer": "ONE string of plain text in the shape above (labels at the start of each part, a blank line between parts written as \\n\\n)", "spoken": "one or two short sentences to read aloud: the bottom line, and the picture when there is one; no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
+{ "answer": "ONE string of plain text in the shape above (Bottom line: first, then two or three short paragraphs of talk, a blank line between paragraphs written as \\n\\n)", "spoken": "one or two short sentences to read aloud: the bottom line, and the picture when there is one; no numbers beyond the one or two that matter", "sources": ["tool calls, analyst ids, card names, ledger ids or web sites you used"] }   when you can answer`;
 }
 
 /** A reply's tool calls, whatever shape the model used: { calls: [...] }, one call object, "name"/"arguments"/"parameters", args as a JSON string. */
@@ -411,8 +411,8 @@ export async function runAskAgent({ q, base, callModel, tools, today = '', maxSt
 /** The deep write's instruction (the deeper model sees everything gathered and writes once). */
 export const DEEP_WRITE = `DEEP ANSWER: the looking up is done. Now think it through before you write: lay out the chain of cause and effect, then argue the strongest case
 AGAINST that reading from the same results, and keep whichever the data supports better (name the other as the weak link). Check every number
-against the results above. Then reply with JSON only: { "answer", "spoken", "sources" } in the shape above. Same length limits as ever: deep
-means better reasoned, not longer.`;
+against the results above. Then choose: the finding that settles it and the two or three that matter most; drop the rest. Then reply with JSON only: { "answer", "spoken", "sources" } in the shape above. Same length limits as ever: deep
+means better reasoned, not longer, and still said like a person.`;
 
 /** A step as one short label for the page ("prices EURUSD D", "core cb-pricing"). */
 export function stepLabel(s) {

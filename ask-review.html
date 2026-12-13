@@ -43,7 +43,7 @@
     The <b>evaluation set</b> is fourteen fixed questions, run through the same agent and graded by rules: the answer's shape, the tools an expert
     would reach for, numbers backed by a lookup, no advice and time taken. A grade checks the form of an answer, not whether its market reading is right.
     Your thumbs are the judge of that.</p>
-  <div class="tabs"><button data-t="fb" class="on">Your thumbs</button><button data-t="ev">Evaluation runs</button></div>
+  <div class="tabs"><button data-t="fb" class="on">Your thumbs</button><button data-t="ev">Evaluation runs</button><button data-t="dc">Data check</button></div>
   <div id="out" class="empty">Loading…</div>
 </div>
 <script>
@@ -88,9 +88,26 @@ function drawEval() {
     ${x.answer ? `<details><summary>the answer</summary><div class="ans">${lab(x.answer)}</div></details>` : `<div class="err">${esc(x.error)}</div>`}</div>`).join('');
   return head + trend + `<h3 style="margin:10px 0 6px;font-size:13px">Latest run, question by question</h3>` + detail;
 }
+// The real-data check: the unusual / history tools on five markets' real daily history, and track_record's card matching (GET /api/desk-ask/selfcheck).
+let C = null;
+function drawCheck() {
+  const head = `<div class="card"><button class="btn" id="dcgo">Check the tools on real data</button> <span id="dcs" class="meta">five markets, about ten years of daily prices each, against the live price; no model call</span></div>`;
+  if (!C) return head;
+  if (!C.markets) return head + `<p class="err">${esc(C.error)}</p>`;
+  const box = (title, x, extra) => `<div class="card"><div class="q"><span class="chip ${x.ok ? 'up' : 'down'}">${x.ok ? 'PASS' : 'FAIL'}</span>${esc(title)}</div>
+    ${x.checks.map(c => `<div class="${c.ok ? 'meta' : 'fail'}">${c.ok ? '✓' : '✗'} ${esc(c.what)}</div>`).join('')}${extra || ''}</div>`;
+  const read = m => m.unusual ? `<div class="meta">today as the tool reads it: ${m.unusual.date}, close ${m.unusual.close}, move ${m.unusual.movePct}% (${m.unusual.inTypicalDays} typical days, ${esc(m.unusual.label)}, bigger than ${m.unusual.percentileOfSize}% of days), streak ${m.unusual.streak}${m.history?.after5d ? `; after 2+ typical-day moves: ${m.history.events} cases, up ${Math.round(m.history.after5d.upShare * 100)}% of the time over 5 days vs ${Math.round(m.history.after5d.benchmarkUpShare * 100)}% for ordinary days (${esc(m.history.after5d.noise)})` : ''}. Compare the close with your chart.</div>` : '';
+  return head + `<p class="meta">checked ${when(Date.parse(C.at))}</p>` + C.markets.map(m => box(m.instrument, m, read(m))).join('') + box("The desk's own calls (track_record)", C.track);
+}
 function draw() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  document.getElementById('out').innerHTML = tab === 'fb' ? drawFeedback() : drawEval();
+  document.getElementById('out').innerHTML = tab === 'fb' ? drawFeedback() : tab === 'dc' ? drawCheck() : drawEval();
+  const dc = document.getElementById('dcgo');
+  if (dc) dc.onclick = async () => {
+    dc.disabled = true; document.getElementById('dcs').textContent = 'checking… (up to a minute)';
+    C = await fetch('/api/desk-ask/selfcheck', { cache: 'no-store' }).then(x => x.json()).catch(e => ({ error: e.message }));
+    draw();
+  };
   const go = document.getElementById('go');
   if (go) go.onclick = async () => {
     go.disabled = true; document.getElementById('gs').textContent = 'starting…';

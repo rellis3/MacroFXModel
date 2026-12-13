@@ -1,7 +1,7 @@
 // Ask the desk's history tools (js/deskAskHistory.js): unusual, lastTimes, trackRecord, instrumentsIn. Synthetic bars, no network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyRows, unusual, lastTimes, trackRecord, instrumentsIn, streakAt, barDate, dayLabel } from './deskAskHistory.js';
+import { dailyRows, unusual, lastTimes, trackRecord, instrumentsIn, streakAt, barDate, dayLabel, signOf } from './deskAskHistory.js';
 
 /** Daily bars from a list of % moves (deterministic), starting at 100, one per day from 2020-01-01 (OANDA's 22:00 UTC open). */
 const barsFrom = moves => { let c = 100; const t0 = Date.parse('2019-12-31T22:00:00Z') / 1000; return moves.map((m, i) => { const o = c; c = c * (1 + m / 100); return { time: t0 + i * 86400, open: o, high: Math.max(o, c) * 1.001, low: Math.min(o, c) * 0.999, close: c, complete: true }; }); };
@@ -78,4 +78,24 @@ test('instrumentsIn: pairs, words, bonds; a pair named in full is not also its l
   assert.deepEqual(instrumentsIn('what are 10-year treasuries doing'), ['USB10Y_USD']);
   assert.deepEqual(instrumentsIn('how is the desk'), []);
   assert.equal(dayLabel(2), 'a big day');
+});
+
+test('signOf: the directions a model may write', () => {
+  for (const s of ['up', 'UP', 1, '+1', 'rise', 'rally', 'higher']) assert.equal(signOf(s), 1, String(s));
+  for (const s of ['down', -1, '-1', 'fall', 'drop', 'sell-off', 'lower']) assert.equal(signOf(s), -1, String(s));
+  for (const s of [null, undefined, '', 'sideways']) assert.equal(signOf(s), 0, String(s));
+});
+
+test('selfCheck: real-shaped daily history passes; a broken bar, a stale feed and a live-price gap fail by name', async () => {
+  const { selfCheck } = await import('./deskAskHistory.js');
+  const bars = []; let p = 100;
+  for (let i = 0; i < 2600; i++) { const t = Date.UTC(2016, 0, 4) / 1000 + i * 86400 - 2 * 3600; p *= 1 + 0.006 * Math.sin(i * 1.7) + (i % 97 === 0 ? 0.03 : 0); bars.push({ time: t, open: p, high: p * 1.004, low: p * 0.996, close: p }); }
+  const rows = dailyRows(bars), today = rows.at(-1).date;
+  const ok = selfCheck(rows, { instrument: 'X', liveClose: rows.at(-1).c, today });
+  assert.ok(ok.ok, JSON.stringify(ok.checks.filter(c => !c.ok)));
+  const broken = rows.map((r, i) => (i === 900 ? { ...r, h: r.l - 1 } : r));
+  assert.match(selfCheck(broken, { liveClose: rows.at(-1).c, today }).checks.find(c => !c.ok).what, /low <= close <= high/);
+  const stale = selfCheck(rows, { liveClose: rows.at(-1).c, today: '2040-01-01' });
+  assert.ok(!stale.ok && stale.checks.some(c => !c.ok && /last bar/.test(c.what)));
+  assert.ok(selfCheck(rows, { liveClose: rows.at(-1).c * 1.05, today }).checks.some(c => !c.ok && /apart/.test(c.what)));
 });

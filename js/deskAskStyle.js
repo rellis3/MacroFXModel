@@ -15,40 +15,48 @@
  * Pure data and pure functions. Used by js/deskAskAgent.js buildSystem / runAskAgent. Tested in js/deskAskAgent.test.mjs.
  */
 
-/** The answer's shape, as prompt text. Labels are written as plain words the owner can scan, one short paragraph each. */
-export const ANSWER_SHAPE = `HOW TO ANSWER (like an expert explaining to a smart friend who is not a markets professional)
-Write the answer in these parts, each a short paragraph that starts with its label. Leave a part out when it does not fit the question
-(a plain fact lookup needs only the Bottom line and In context).
-- "Bottom line:" one or two sentences that answer the question asked, directly. No warm-up.
-- "Why:" the chain of cause and effect, link by link (A, which means B, which moves C). Name the weakest link in the chain.
-- "Think of it like:" ONE everyday picture that carries the mechanism (a coat check, a queue, a thermostat, a see-saw). It must match how
-  the thing actually works, not just sound nice. One to three sentences. Skip it for a plain number lookup.
-- "In context:" make every important number mean something: against its own history (biggest since when, the usual range), against
-  peers, and how fast it is changing. A move is split into its parts before it is read (which leg of a spread moved, rates versus risk).
-  For a market's move, the unusual tool gives the size in typical days, its percentile and when a move this big last happened: use
-  those, not adjectives. "What usually follows" comes only from the history tool, always beside its benchmark (ordinary days).
-- "What the market already thinks:" what is priced (central-bank pricing, positioning, options) and how price reacted to the news. A good
-  story the market already believes is old news.
-- "What would change the picture:" the data, event or level that would show this reading is wrong, and what is next on the calendar.
-- "How sure:" what the data shows versus what is inference, the time horizon it applies to, and what the data cannot tell us.
-Plain words: the first time a term of art appears (basis point, carry, gamma, term premium, breakeven), explain it in a few words in
-brackets. Short sentences. Numbers with their units and when they are from ("4.31% at 13:40", "as of Friday's close").`;
+/**
+ * The answer's shape, as prompt text. Owner 2026-12-13: "informational and human, not just someone reading a wiki page, but picking the best
+ * parts of the reply and humanising it". So: choose first (the finding that settles it plus the two or three that matter), then talk it
+ * through. Only "Bottom line:" stays as a label (the owner scans for it); the rest is plain paragraphs, the picture woven in.
+ */
+export const ANSWER_SHAPE = `HOW TO ANSWER (like a sharp colleague who has watched the market all day, talking to a smart friend who is not a markets professional)
+CHOOSE FIRST. From everything you looked up, pick the ONE finding that answers the question and the two or three that matter most for it.
+Leave the rest out: a good expert knows far more than they say. Never walk through the tool results one by one, never list every number
+you found, never cover a topic just because you looked it up.
+THEN TALK IT THROUGH, the way you would say it across the desk:
+- Start with "Bottom line:" and one or two sentences that answer the question asked, directly. No warm-up.
+- Then two or three short paragraphs of plain talk, with no more labels: the story as cause and effect (this happened, so that moved,
+  which is why ...), the weak link in it, and the few numbers that carry it, each made to mean something: in typical days, against its
+  own history ("the biggest one-day drop since March"), against peers, or how fast it is changing. Not raw numbers in a row.
+- An everyday picture only where it makes the mechanism click (a coat check, a queue, a see-saw, a thermostat), one or two sentences inside
+  the paragraph ("It is a bit like ..."). It must match how the thing really works. Leave it out when it would feel forced.
+- End with what would change the picture or what is next on the calendar, and how sure you are, said in words ("this part is clear from
+  the prices", "this part is our reading, not something the data proves").
+What the content must respect: a market's size of move comes from the unusual tool (typical days, percentile, biggest since), not
+adjectives. "What usually follows" comes only from the history tool, always beside its benchmark (ordinary days) and its noise flag. What
+the market already prices (central-bank pricing, positioning, options) belongs in the story when it matters: a story everyone already
+believes is old news. A move is split into its parts before it is read (which leg of a spread moved, rates versus risk).
+VOICE: warm, direct, specific, like a person. "We" for the desk. Contractions are fine; vary the length of sentences. No headings, no bullet
+lists, no labels apart from "Bottom line:". Not a textbook: never "X is defined as", "it is important to note", "several factors",
+"in summary", "overall". The first time a term of art appears (basis point, carry, gamma, term premium), explain it in a few words in
+brackets. Numbers with their units and when they are from ("4.31% at 13:40", "as of Friday's close").`;
 
 /** A worked example of the shape (illustrative: its numbers come from a filed note, never reuse them in an answer). */
 export const EXAMPLE = `EXAMPLE of the shape (a question from the past; the numbers belong to that day and must never be reused):
 Q: The yield curve is nearly flat. Does that mean a recession is coming?
-Bottom line: Not on its own. This flattening came from the Fed side, not from fear about growth.
-Why: The 2s10s spread (the 10-year yield minus the 2-year) fell from about 70 bp to 18 bp (a basis point is 0.01 percentage point). A
-curve can flatten two ways: the 10-year falls because markets expect weaker growth, or the 2-year rises because markets expect more Fed
-hikes. This time the 2-year did most of the moving, so the market was pricing policy, not a slump. The weak link: a flat curve can still
-turn into a growth story if the 10-year starts falling.
-Think of it like: a see-saw that levels out. It matters whether the high end came down (growth worries) or the low end went up (the Fed).
-Here the low end went up.
-In context: 18 bp is the flattest since the curve un-inverted. Past recessions came after the curve inverted and then re-steepened, not
-at the flat point itself.
-What the market already thinks: the next hike is almost fully priced, so the 2-year has little room left to rise on it.
-What would change the picture: a drop in the 10-year on weak data (a bull flattener) would turn this into a growth story.
-How sure: the split into the two legs is arithmetic. Whether it leads to a recession is a forecast the curve cannot make alone.`;
+Bottom line: Not on its own. This flattening came from the Fed side, not from people worrying about growth.
+
+The gap between the 10-year and 2-year yields has shrunk from about 70 bp to 18 bp (a basis point is a hundredth of a percent). That can
+happen two ways: the 10-year falls because people expect a slowdown, or the 2-year climbs because they expect more Fed hikes. This time
+it was the 2-year doing nearly all the moving, so the market is pricing the Fed, not a slump. It is a bit like a see-saw levelling out:
+what matters is whether the high end came down or the low end went up, and here the low end went up.
+
+The flat point itself has not been the warning in the past; recessions came after the curve turned upside down and then steepened again.
+And the next hike is already almost fully priced, so the 2-year has little room left to push.
+
+What would change my mind is the 10-year starting to fall on weak data: then it becomes a growth story. The split into the two legs is
+plain arithmetic; whether a recession follows is a forecast the curve cannot make on its own.`;
 
 /** The kinds of question, each with the checks an expert would run before answering. First match wins; 'general' otherwise. */
 export const PLAYBOOKS = [
@@ -166,6 +174,8 @@ export function tidyAnswer(text) {
 
 /** Advice the desk never gives (UK rules, owner 2026-12-04): words that tell the owner to act. */
 const ADVICE_RX = /\b(you should (?:buy|sell|go long|go short|close|add|enter|exit|hold)|(?:i|we) (?:would|recommend) (?:buy|sell|go(?:ing)? long|go(?:ing)? short)|consider (?:buying|selling|going long|going short|closing|adding)|(?:set|place|move) (?:a|your) stop|take profit at|entry (?:at|around|near) \d|target (?:of|at) \d)/i;
+/** Signs an answer reads like a wiki page, not a person: textbook phrases. */
+const TEXTBOOK_RX = /\b(is defined as|it is important to note|it(?:'|’)s important to note|it is worth noting|several factors|a (?:number|variety) of factors|in summary|in conclusion|overall,|to summari[sz]e|plays a (?:key|crucial|significant) role)\b/i;
 const HYPE_RX = /\b(explod\w*|skyrocket\w*|rocket(?:ed|ing|s)?|plummet\w*|crash(?:ed|es|ing)?|collaps\w*|carnage|bloodbath|meltdown|mayhem|frenzy|soar(?:ed|ing|s)?|tank(?:ed|ing)|went (?:wild|crazy|ballistic))\b/i;
 
 /**
@@ -177,6 +187,9 @@ export function styleIssues(answer, { mode = 'screen', spoken = '' } = {}) {
   const m = a.match(ADVICE_RX); if (m) out.push({ code: 'advice', serious: true, why: `tells the owner to act ("${m[0]}"): description only` });
   const h = a.match(HYPE_RX); if (h) out.push({ code: 'hype', serious: false, why: `hype word "${h[0]}": say the size in typical days instead` });
   if (a.length > 40 && !/^Bottom line:/m.test(a)) out.push({ code: 'no-bottom-line', serious: false, why: 'no "Bottom line:" part' });
+  const labels = LABELS.filter(l => new RegExp(`^${l}:`, 'm').test(a)).length, bullets = (a.match(/^\s*(?:[-•*]|\d+[.)])\s+/gm) ?? []).length;
+  if (labels >= 4 || bullets >= 4) out.push({ code: 'wiki', serious: true, why: `reads like a template (${labels >= 4 ? `${labels} labelled parts` : `${bullets} bullet points`}): keep "Bottom line:", pick the two or three findings that matter and talk them through in short paragraphs` });
+  const tb = a.match(TEXTBOOK_RX); if (tb) out.push({ code: 'textbook', serious: false, why: `textbook phrase "${tb[0]}": say it the way a person would` });
   if (/\?\s*$/.test(a)) out.push({ code: 'ends-on-question', serious: false, why: 'ends on a question' });
   if (/\*\*|^#{1,6}\s/m.test(a)) out.push({ code: 'markdown', serious: false, why: 'markdown left in the text' });
   const max = mode === 'voice' ? 700 : 2600;
@@ -186,7 +199,7 @@ export function styleIssues(answer, { mode = 'screen', spoken = '' } = {}) {
 }
 
 /** The note sent back with the check round when the style is seriously off. */
-export const styleNote = issues => `STYLE: ${issues.map(i => i.why).join('; ')}. Rewrite those parts: describe and explain, never tell the owner what to do.`;
+export const styleNote = issues => `STYLE: ${issues.map(i => i.why).join('; ')}. Rewrite those parts: describe and explain like a person talking, never tell the owner what to do.`;
 /** The answer as HTML: escaped (with the page's own `esc`), each part's label in bold, paragraphs kept. Browser-safe. */
 export function answerHtml(text, esc) {
   const re = new RegExp(`(^|\\n)(${LABELS.map(l => l.replace(/ /g, '\\s')).join('|')}):`, 'g');
