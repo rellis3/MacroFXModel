@@ -1,0 +1,175 @@
+{
+ "instrument": "NQ",
+ "outcome": "O2 vol expansion next 2h",
+ "rows": 54015,
+ "from": "2018-09-24",
+ "to": "2026-07-02",
+ "share_yes": 17.0,
+ "series": [
+  "30m",
+  "2h",
+  "1d",
+  "5m-2h",
+  "30m-1d"
+ ],
+ "lags": [
+  0.5,
+  1.0,
+  2.0
+ ],
+ "states": [
+  "RA",
+  "RD",
+  "FB",
+  "FA"
+ ],
+ "models": {
+  "strong control over weak control": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": 15.88,
+   "ci": [
+    14.17,
+    17.53
+   ],
+   "halves": [
+    16.7,
+    15.0
+   ],
+   "pass": true
+  },
+  "strong + speed (continuous)": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": 0.99,
+   "ci": [
+    0.38,
+    1.61
+   ],
+   "halves": [
+    1.19,
+    0.78
+   ],
+   "pass": true
+  },
+  "TEST a: phase over strong + speed": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": -0.07,
+   "ci": [
+    -0.31,
+    0.17
+   ],
+   "halves": [
+    0.12,
+    -0.26
+   ],
+   "pass": false
+  },
+  "phase over strong": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": 0.24,
+   "ci": [
+    -0.12,
+    0.58
+   ],
+   "halves": [
+    0.34,
+    0.14
+   ],
+   "pass": false
+  },
+  "strong + gaps": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": 0.99,
+   "ci": [
+    0.48,
+    1.45
+   ],
+   "halves": [
+    0.81,
+    1.18
+   ],
+   "pass": true
+  },
+  "TEST b: convexity over strong + gaps": {
+   "n": 40006,
+   "days": 1482,
+   "lift_pct": 0.0,
+   "ci": [
+    0.0,
+    0.01
+   ],
+   "halves": [
+    -0.0,
+    0.01
+   ],
+   "pass": false
+  }
+ },
+ "pass": {
+  "a_phase": false,
+  "b_convexity": false
+ },
+ "state_read": {
+  "30m-1d": {
+   "RA": {
+    "n": 7530,
+    "share_of_rows_pct": 18.8,
+    "o2_observed_pct": 21.7,
+    "o2_control_said_pct": 21.9,
+    "observed_minus_said_pp": -0.22,
+    "ci": [
+     -1.35,
+     0.82
+    ]
+   },
+   "RD": {
+    "n": 1294,
+    "share_of_rows_pct": 3.2,
+    "o2_observed_pct": 17.5,
+    "o2_control_said_pct": 16.0,
+    "observed_minus_said_pp": 1.5,
+    "ci": [
+     -0.97,
+     4.19
+    ]
+   },
+   "FB": {
+    "n": 307,
+    "share_of_rows_pct": 0.8,
+    "o2_observed_pct": 18.2,
+    "o2_control_said_pct": 19.3,
+    "observed_minus_said_pp": -1.03,
+    "ci": [
+     -4.78,
+     2.92
+    ]
+   },
+   "FA": {
+    "n": 8702,
+    "share_of_rows_pct": 21.8,
+    "o2_observed_pct": 14.3,
+    "o2_control_said_pct": 15.3,
+    "observed_minus_said_pp": -0.98,
+    "ci": [
+     -1.82,
+     -0.15
+    ]
+   },
+   "mixed": {
+    "n": 22173,
+    "share_of_rows_pct": 55.4,
+    "o2_observed_pct": 17.2,
+    "o2_control_said_pct": 17.5,
+    "observed_minus_said_pp": -0.27,
+    "ci": [
+     -0.91,
+     0.37
+    ]
+   }
+  }
+ }
+}
