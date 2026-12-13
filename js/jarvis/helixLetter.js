@@ -132,8 +132,9 @@ export async function mount(app, deps) {
     if (aheadRetry?.unref) aheadRetry.unref();
     return { ok: true, id: v.id };
   };
-  // owner login, or the laptop's key (X-Auth-Token = KV_WRITE_SECRET, closed when unset): the recorder can ask for the issue again
-  const ownerOrLaptop = (req, res, next) => (pushOk(req.get('X-Auth-Token'), process.env.KV_WRITE_SECRET ?? '', false) ? next() : ownerOnly(req, res, next));
+  // owner login, or the laptop's key (X-Auth-Token = KV_WRITE_SECRET or HELIX_PODCAST_SECRET, closed when unset): the recorder can ask for the issue again
+  const laptopKey = tok => [process.env.KV_WRITE_SECRET, process.env.HELIX_PODCAST_SECRET].some(x => String(x ?? '').length >= 12 && pushOk(String(tok ?? ''), String(x), false));      // the same keys as helixBroadcast's ownerToken
+  const ownerOrLaptop = (req, res, next) => (laptopKey(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
   app.post('/api/helix/letter/weekahead', ownerOrLaptop, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try { res.json(await deps.letterWeekAhead({ sun: req.body?.sun ?? req.query.sun ?? null, cookie: req.headers.cookie ?? '' })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
