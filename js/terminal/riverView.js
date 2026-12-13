@@ -1,7 +1,7 @@
 // js/terminal/riverView.js: the Desk Terminal's RIVER tab (preview, surface tab.river): the Multiverse cloud for one market, live, drawn by the shared renderer (riverDraw.js),
 // the same picture as multiverse.html and Helix's RIVER view. Data: /api/multiverse/cloud (js/multiverseRoutes.js). Redraws every minute while the tab is open; idle when it is not.
 // DESCRIPTION ONLY: the river is symmetric by design; it shows how far a market can still travel today, never which way.
-import { drawRiver, riverWords, chosenWords, drawBook, bookWords, drawScorecard, scorecardWords } from './riverDraw.js';
+import { drawRiver, riverWords, chosenWords, drawBook, bookWords, drawScorecard, scorecardWords, fmtPrice } from './riverDraw.js';
 import { pickBranch, explainBranch, branchWords } from './riverTree.js';
 import { ownerLink } from './links.js';
 
@@ -42,9 +42,9 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
   const sayWhy = () => {
     const t = data?._tree, b = pick >= 0 ? t?.branches?.[pick] : null;
     if (!b || !data?.todayK || !data?.kernel) { why.style.display = 'none'; why.textContent = ''; return; }
-    const x = explainBranch(t, b, data.paths, data.todayK, data.kernel, data.chosen?.date ?? null);
+    const x = explainBranch(t, b, data.paths, data.todayK, data.kernel, data.chosen?.date ?? null, data.price);
     const hhmm = sl => { const m = (data.k + sl) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-    why.textContent = x ? `WHY THIS ONE — ${branchWords(x, hhmm)} (click it again, or anywhere else, to clear)` : '';
+    why.textContent = x ? `WHY THIS ONE — ${branchWords(x, hhmm, v => fmtPrice(v, data.price))} (click it again, or anywhere else, to clear)` : '';
     why.style.display = x ? '' : 'none';
   };
   async function load() {

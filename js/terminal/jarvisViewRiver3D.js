@@ -186,7 +186,7 @@ function setup(L, H, api) {
         const i = +bm[1]; S.pick = S.pick === i ? -1 : i; st.sel = null; S.why = null; api.blip?.(S.pick < 0 ? 520 : 900, 0.05);
       } else if (st.sel === 'mv:unpick') { S.pick = -1; S.why = null; st.sel = null; api.blip?.(520, 0.05); }
       if (S.pick >= 0 && !S.why && geo?.tree && S.d?.todayK && S.d?.kernel)
-        S.why = explainBranch(geo.tree, geo.tree.branches[S.pick], S.d.paths, S.d.todayK, S.d.kernel, S.d.chosen?.date ?? null);
+        S.why = explainBranch(geo.tree, geo.tree.branches[S.pick], S.d.paths, S.d.todayK, S.d.kernel, S.d.chosen?.date ?? null, S.d.price);
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
       if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.15 * r; }
@@ -293,7 +293,7 @@ function setup(L, H, api) {
       ctx.textAlign = 'left'; ctx.globalAlpha = 1;
       if (S.why) {
         const hhmm = sl => { const m = (geo.k + sl) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-        const words = branchWords(S.why, hhmm) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '');
+        const words = branchWords(S.why, hhmm, v => fmtPrice(v, d.price)) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '');
         const pw = Math.min(g.compact ? g.W - x0 * 2 + 16 : 560, g.W - x0 * 2 + 16);
         ctx.font = `${F}px ui-monospace,monospace`;
         const lines = wrap(ctx, words, pw - 28), ph = lines.length * F * 1.55 + F * 4.4;

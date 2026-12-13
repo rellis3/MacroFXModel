@@ -163,7 +163,7 @@ export function explainWords(e, chosen = false) {
  * features), `today`/`kernel` come from the same payload (todayK, kernel), `chosenDate` marks the gold line.
  * Nothing here re-weights anything: it reads the numbers the engine already used.
  */
-export function explainBranch(tree, b, paths, today, kernel, chosenDate = null) {
+export function explainBranch(tree, b, paths, today, kernel, chosenDate = null, price = null) {
   if (!tree || !b || !paths?.length) return null;
   const src = tree.src ?? paths, ids = b.ids ?? [], mine = ids.map(i => src[i]).filter(Boolean);
   if (!mine.length) return null;
@@ -175,22 +175,43 @@ export function explainBranch(tree, b, paths, today, kernel, chosenDate = null) 
   const common = [...holds.entries()].sort((a, c) => c[1] - a[1])[0] ?? null;
   const dates = [...new Set(mine.map(p => p.date))];
   const carriesLine = !!chosenDate && dates.includes(chosenDate);
-  return { n: mine.length, share: b.share, s0: b.s0, s1: b.s1, depth: b.depth, end: b.y[b.y.length - 1],
+  // THE WHOLE FUTURE THIS BOUGH STANDS FOR, IN PRICE. A branch holds only the slots since it parted company, so on its own
+  // it starts mid-air; the spine walks the parent chain back to the gate, giving the price path from now to 22:00 and with
+  // it the end, and the highest and lowest the bundle's mean reaches on the way. Means of real sessions, not a forecast.
+  const spine = [];
+  for (let i = tree.branches.indexOf(b), guard = 0; i >= 0 && guard < 64; i = tree.branches[i].parent, guard++) {
+    const seg = tree.branches[i];
+    for (let s = seg.s0; s <= seg.s1; s++) if (spine[s] === undefined) spine[s] = seg.y[s - seg.s0];
+  }
+  const run = spine.filter(fin);
+  const end = b.y[b.y.length - 1];
+  return { n: mine.length, share: b.share, s0: b.s0, s1: b.s1, depth: b.depth, end,
+    hi: run.length ? Math.max(...run) : NaN, lo: run.length ? Math.min(...run) : NaN,
+    price: fin(price) ? price : NaN, move: fin(price) && fin(end) ? end - price : NaN, spine,
     best: byW[0], worst: byW[byW.length - 1], dates, carriesLine,
     holdBack: common ? { id: common[0], label: ex.find(e => e.worst?.id === common[0]).worst.label, share: common[1] / ex.length } : null };
 }
 
 /** Plain words for a branch: how many futures take it, when it parted company, and what marks the days on it. */
-export function branchWords(x, hhmm = s => `slot ${s}`) {
+export function branchWords(x, hhmm = s => `slot ${s}`, fmt = v => String(Math.round(v * 1e5) / 1e5)) {
   if (!x) return '';
   const pct = v => `${Math.round(v * 100)}%`;
   const head = x.depth === 0
     ? `THE TRUNK: every one of today's futures starts here and holds together until ${hhmm(x.s1 + 1)}.`
     : `${pct(x.share)} of today's futures take this branch. It parts from its parent at ${hhmm(x.s0)} and runs to ${hhmm(x.s1 + 1)}.`;
+  // WHERE IT GOES, IN PRICE. The owner, 2026-12-13: "is there no prices included in this analysis? Even price right now?"
+  // This is the bundle's own mean path, so it is a description of those past sessions, not a call: the cloud carries every
+  // session with its mirror, so a bough the same distance the other way is in there too. That is why it says how far, not which way.
+  let where = '';
+  if (fin(x.end)) {
+    const mv = fin(x.move) ? ` ${x.move >= 0 ? 'up' : 'down'} ${fmt(Math.abs(x.move))}${fin(x.price) && x.price ? ` (${x.move >= 0 ? '+' : '-'}${(Math.abs(x.move) / Math.abs(x.price) * 100).toFixed(2)}%)` : ''} from ${fmt(x.price)} now` : '';
+    const band = fin(x.hi) && fin(x.lo) && x.hi !== x.lo ? `, after running between ${fmt(x.lo)} and ${fmt(x.hi)} on the way` : '';
+    where = ` Follow it and today ends at ${fmt(x.end)}${mv}${band}. Its mirror runs the same distance the other way: the cloud holds both.`;
+  }
   const line = x.carriesLine ? ' The gold line runs inside it.' : '';
   const hold = x.holdBack ? ` What costs these days the most weight: ${x.holdBack.label} (worst feature for ${pct(x.holdBack.share)} of them).` : '';
   const best = x.best ? ` Its best-matching day is ${x.best.date}${x.best.mirror ? ' (mirrored)' : ''}: ${x.best.best.label} ${pct(x.best.best.v)}, ${x.best.worst.label} ${pct(x.best.worst.v)}.` : '';
-  return head + line + hold + best;
+  return head + where + line + hold + best;
 }
 
 /** Nearest branch to a canvas point, for click/hover. `map` converts (slot, price) -> {x, y}. */

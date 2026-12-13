@@ -131,3 +131,35 @@ test('§10 explainBranch reads the branch\'s own days, and branchWords says how 
   assert.equal(branchWords(null), '');
   assert.equal(explainBranch(tree, root, [], today, K), null);
 });
+
+// §11 the prices: a branch says where it goes, not just which sessions it holds (owner, 2026-12-13)
+test('§11 explainBranch prices the bough from now to 22:00, over the whole chain back to the gate', () => {
+  const K = { bwVolmom: 0.35, bwRange: 0.5, bwRv: 0.6, rvEps: 0.05, tagMiss: 0.45, wdMiss: 0.7, halfLifeYears: 4 };
+  const today = { volmom: 1.0, range: 0.5, rv: 0.3, tag: 1, wd: 2 };
+  const paths = Array.from({ length: 24 }, (_, i) => {
+    const up = i < 12, pts = [];
+    for (let s = 0; s < 40; s++) pts.push(100 + (up ? 1 : -1) * s * 0.05 + ((i % 3) - 1) * 0.01);   // offset centred on zero, so the two sides are exact mirrors
+    return { pts, date: `20${up ? 24 : 16}-0${1 + (i % 9)}-01`, mirror: false,
+      volmom: up ? 1.0 : 3.0, range: 0.5, rv: 0.3, tag: 1, wd: up ? 2 : 5, ageYears: up ? 0.5 : 9 };
+  });
+  const tree = buildTree(paths, { scale: 1, splitSd: 0.3, minLeaf: 4, maxDepth: 4, minAbs: 0.01 });
+  const kids = tree.branches.filter(b => b.parent === 0);
+  const PRICE = 100;
+  const xs = kids.map(b => explainBranch(tree, b, paths, today, K, null, PRICE));
+  const up = xs.find(x => x.move > 0), dn = xs.find(x => x.move < 0);
+  assert.ok(up && dn, 'one side ends above the price now, the other below');
+  assert.ok(Math.abs(up.move + dn.move) < 0.02, 'the two sides are mirror images, so their moves cancel');
+  assert.ok(Math.abs(up.end - (PRICE + up.move)) < 1e-9, 'move is end minus the price now');
+  // the spine runs the whole day, not just the branch's own slots, so hi/lo cover the trunk too
+  assert.equal(up.spine.filter(v => Number.isFinite(v)).length, 40, 'the spine reaches back to the gate');
+  assert.ok(up.lo <= PRICE + 0.02 && up.hi >= up.end - 1e-9, 'hi/lo bracket the whole run, including the trunk at the price now');
+  const w = branchWords(up, s => `${String(Math.floor(s / 4)).padStart(2, '0')}:00`, v => v.toFixed(2));
+  assert.match(w, /Follow it and today ends at \d+\.\d\d up \d+\.\d\d \(\+\d+\.\d\d%\) from 100\.00 now/);
+  assert.match(w, /after running between \d+\.\d\d and \d+\.\d\d on the way/);
+  assert.match(w, /mirror runs the same distance the other way/, 'the symmetry is stated, not hidden');
+  assert.match(branchWords(dn, s => `${s}`, v => v.toFixed(2)), /ends at \d+\.\d\d down /);
+  // no price given: the words still work, they just say nothing about price moves
+  const noP = explainBranch(tree, kids[0], paths, today, K);
+  assert.ok(Number.isNaN(noP.move) && Number.isFinite(noP.end));
+  assert.ok(!/from .* now/.test(branchWords(noP)), 'without a price it does not invent one');
+});
