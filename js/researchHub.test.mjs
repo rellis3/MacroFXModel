@@ -133,3 +133,73 @@ test('the map: six steps, live counts, and null (not 0) when a source could not 
   assert.ok(t('shelf', 'Papers in the library').lock);
   assert.ok(t('ask', 'New idea').link);
 });
+
+test('cards join the register: a Register: line, a backticked slug in the heading, and a row that cites "<theme> agenda Qn"; verdicts come from the Evidence Book', () => {
+  const md = '# Agenda: gex\n\n### Q1. Split-book — score 14/15 — **RUN 2026-11-03: NULL** (`gex-split-book`)\n> q1\n\n### Q2. Dose — score 12/15\n> q2\n\nRegister: `gex-dose`, gex-dose-confirm\n\n### Q3. Fresh flips — score 10/15\n> q3\n\n### Q4. Parked one — score 8/15, parked until data\n> q4\n';
+  const a = H.parseAgenda(md, 'gex-range.md');
+  assert.deepEqual(a.cards.map(c => c.register), [['gex-split-book'], ['gex-dose', 'gex-dose-confirm'], [], []]);
+  assert.equal(a.cards[1].text, 'q2', 'the Register line is not part of the quote');
+  const rows = [
+    { id: 'gex-split-book', status: 'BANKED', updated: '2026-11-03', ledger: 'gex-split-book', next: 'closed', question: 'q' },
+    { id: 'gex-dose', status: 'RUNNING', updated: '2026-12-10', ledger: '', next: 'running', question: 'q' },
+    { id: 'gex-dose-confirm', status: 'REGISTERED', updated: '2026-12-11', ledger: '', next: '', question: 'q' },
+    { id: 'flips', status: 'EXPLORATORY', updated: '2026-12-01', ledger: '', next: 'done (gex-range agenda Q3)', question: 'is new short gamma different?', prereg: 'forge/FLIPS_PREREG.md' },
+    { id: 'unrelated', status: 'BANKED', updated: '2026-12-01', ledger: 'x', next: 'Q9 of something else', question: 'q' },
+  ];
+  const ev = [{ id: 'gex-split-book', verdict: 'null', doc: 'forge/GEX_SPLIT_BOOK_PREREG.md' }, { id: 'flips-x', verdict: 'underpowered', doc: 'forge/FLIPS_PREREG.md' }];
+  const cites = H.cardCitations(rows, ['gex-range']);
+  assert.deepEqual([...cites.get('flips')], ['gex-range#Q3']); assert.equal(cites.has('unrelated'), false);
+  const [j] = H.joinAgendas([a], rows, ev);
+  assert.deepEqual(j.cards.map(c => [c.status, c.verdict]), [['banked', 'null'], ['running', null], ['explored', 'underpowered'], ['parked', null]]);
+  assert.deepEqual(j.cards[1].rows.map(r => r.id), ['gex-dose', 'gex-dose-confirm']);
+  assert.equal(j.cards[2].rows[0].verdict, 'underpowered', 'an exploratory row finds its verdict through the prereg doc');
+  assert.equal(H.joinAgendas(null, rows, ev), null);
+  const m = H.hubMap({ agendas: [j], register: rows });
+  assert.equal(m.find(s => s.id === 'ask').tiles[0].value, 0, 'no card is still open');
+  assert.match(m.find(s => s.id === 'ask').tiles[0].hint, /3 cards have a register row/);
+  assert.equal(H.relatedReading('short gamma flips dose', { cards: j.cards }).cards.length, 0, 'answered cards are not offered as reading');
+});
+
+test('every register row that cites an agenda card names a card that exists, and every Register: slug names a row (the hub would otherwise mislead)', () => {
+  const dir = path.join(root, H.AGENDA_DIR);
+  const agendas = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => H.parseAgenda(fs.readFileSync(path.join(dir, f), 'utf8'), f));
+  const rows = H.parseRegister(fs.readFileSync(path.join(root, H.REGISTER_FILE), 'utf8'));
+  const keys = new Set(agendas.flatMap(a => a.cards.map(c => c.key))), ids = new Set(rows.map(r => r.id)), bad = [];
+  for (const [rid, ks] of H.cardCitations(rows, agendas.map(a => a.theme))) for (const k of ks) if (!keys.has(k)) bad.push(`register row ${rid} cites ${k}, which is not a card`);
+  for (const a of agendas) for (const c of a.cards) for (const s of c.register) if (!ids.has(s)) bad.push(`${c.key} names register row ${s}, which does not exist`);
+  assert.deepEqual(bad, [], bad.join('\n'));
+  const joined = H.joinAgendas(agendas, rows, []), answered = joined.flatMap(a => a.cards).filter(c => c.rows.length);
+  assert.ok(answered.length >= 8, `at least the eight cards found on 2026-12-13 should join a row; got ${answered.length}`);
+  assert.ok(answered.some(c => c.key === 'daily-bias#Q1' && c.rows.some(r => r.id === 'day-type-expansion')));
+});
+
+test('the register: every status parses, FORWARD rows carry a score date, the Done section is marked, RESULTS rows are kept', () => {
+  const md = '## Active\n| ID | Question | Status | Branch | Updated | Prereg | Results | Ledger | Next |\n|---|---|---|---|---|---|---|---|---|\n| fw | q | FORWARD | main | 2026-12-09 | `forge/FW_PREREG.md` | — | — | waiting for data: score on/after 2027-06-02 |\n| fw2 | q | FORWARD | main | 2026-12-09 | — | — | — | judge each at 20 events or 2028-10-23; futility look ~Aug 2028 |\n| fw3 | q | FORWARD | main | 2026-12-09 | — | — | — | records daily, due 2027-01-15, R2 review 2027-11-12 |\n| rs | q | RESULTS | b | 2026-12-10 | p | r | — | bank it |\n| part | q | BANKED (partial) | b | 2026-12-10 | p | r | a, b | n |\n## Done\n| ID | Question | Status | Branch | Updated | Prereg | Results | Ledger | Next |\n|---|---|---|---|---|---|---|---|---|\n| old | q | BANKED | main | 2026-10-01 | p | r | old-id | closed |\n';
+  const rows = H.parseRegister(md);
+  assert.deepEqual(rows.map(r => [r.id, r.status, r.due, r.section]), [['fw', 'FORWARD', '2027-06-02', 'Active'], ['fw2', 'FORWARD', '2028-10-23', 'Active'], ['fw3', 'FORWARD', '2027-01-15', 'Active'], ['rs', 'RESULTS', null, 'Active'], ['part', 'BANKED', null, 'Active'], ['old', 'BANKED', null, 'Done']]);
+  assert.equal(rows[0].prereg, 'forge/FW_PREREG.md'); assert.equal(rows[4].ledger, 'a, b');
+  assert.equal(H.dueDate('nothing here'), null); assert.equal(H.dueDate('from 2026-11-12 the recorder runs'), null, 'a start date is not a score date');
+  const v = H.withVerdicts(rows, [{ id: 'a', verdict: 'null' }, { id: 'b', verdict: 'validated' }, { id: 'old-id', verdict: 'context' }]);
+  assert.equal(v[4].verdict, 'null, validated'); assert.equal(v[5].verdict, 'context'); assert.equal(v[0].verdict, null);
+  const m = H.hubMap({ register: rows, today: '2027-01-20' });
+  const fw = m.find(s => s.id === 'test').tiles.find(t => t.label === 'Forward records');
+  assert.equal(fw.value, 3); assert.match(fw.hint, /1 due to score/); assert.equal(fw.warn, true);
+  assert.equal(m.find(s => s.id === 'test').tiles[0].value, 1, 'RESULTS counts as live work');
+});
+
+test('Research QA summary: codes from QA.json, PASS when none, banking blocked on misalignment or a wrong test', () => {
+  assert.deepEqual(H.qaSummary(JSON.stringify({ at: '2026-12-13T10:00:00Z', outcomes: [{ code: 'UNDERPOWERED', detail: 'x' }, { code: 'underpowered' }, { code: 'MISALIGNED' }] })), { codes: ['UNDERPOWERED', 'MISALIGNED'], at: '2026-12-13', blocksBanking: true });
+  assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', blocksBanking: false });
+  assert.equal(H.qaSummary('not json'), null); assert.equal(H.QA_FILE('x-y'), 'analysis/output/x-y/QA.json');
+});
+
+test('the theory desk on the hub: proposals cut to the Ask step, a tile with the count, never a result word added', () => {
+  const rec = { week: '2026-W50', date: '2026-12-12', headline: 'Three questions from the repeated lessons', label: 'proposals to pre-register, not results',
+    theories: [{ title: 'Gold size into tier-1 US data', variable: 'v', condition: 'c', horizons: '1-5 days', benchmark: 'b', placebo: 'p', priority: 'high', near: [{ kind: 'register', id: 'gold-nfp', status: 'BANKED', score: 0.6 }] }, { title: 'T2', variable: 'v2', benchmark: 'b2', placebo: 'p2', priority: 'odd' }] };
+  const th = H.theoryForHub(rec);
+  assert.equal(th.theories.length, 2); assert.deepEqual(th.theories[0].near, [{ kind: 'register', id: 'gold-nfp', status: 'BANKED' }]); assert.equal(th.theories[1].priority, 'medium'); assert.equal(th.theories[1].n, 2);
+  assert.equal(H.theoryForHub(null), null); assert.equal(H.theoryForHub({ ok: false }), null);
+  const tile = H.hubMap({ theory: th }).find(s => s.id === 'ask').tiles.find(t => t.label === 'Theory desk proposals');
+  assert.equal(tile.value, 2); assert.match(tile.hint, /2026-W50 · 1 not near a banked study · proposals, not results/);
+  assert.equal(H.hubMap({}).find(s => s.id === 'ask').tiles.find(t => t.label === 'Theory desk proposals').value, null);
+});

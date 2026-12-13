@@ -38,6 +38,26 @@ What the page / bot / brief does now; what would reopen it.
 
 `analysis/study.mjs bank` reads `ranAt` to check the prereg came first.
 
+## Two scripts: QA, then the bank draft (2026-12-13)
+
+Both read the same files: `analysis/output/<slug>/results.json` (+ `RESULTS.md`), the prereg (`forge/<STEM>_PREREG.md`, or the
+`prereg` path in results.json), and git's first-commit dates. Neither judges whether the hypothesis is true.
+
+- `node scripts/research_qa.mjs <slug> [--write] [--json]` (rules in `js/researchQa.js`) says whether the result can be
+  **interpreted**: one line per outcome with the numbers behind it. UNDERPOWERED (a null cell whose CI still includes the
+  pass bar, MDE above the bar, n below a registered gate), MISALIGNED (ran before the prereg's first commit, scored data past
+  the lockbox `2026-08-21` unless the prereg says forward, prereg missing), MISSING_CONTROL (no placebo / control / mirror /
+  benchmark anywhere), WRONG_TEST (verdict not one of the four words, no seed, a CI with no B, a validated cell whose CI
+  includes 0 or the bar), NOT_REPLICATED (validated on a single period), else PASS. Where no pass bar can be found it says
+  "bar not found" rather than guessing. `--write` saves `QA.json` beside the results; exit 2 only when the slug has no results.
+- `node scripts/bank_result.mjs <slug> [--domain d] [--instruments A,B] [--write]` (builder in `js/bankResult.js`) drafts the
+  ledger entry and the `POWER` row: verdict translated by the table below (and it says when it had to), date = run date (ranAt,
+  else RESULTS.md "Run <date>", else the file's first commit marked "run by"), claim from prereg §1, result from the primary
+  block, use from prereg §8, instruments from the Data row. Every guessed field carries `// CHECK: why`. It prints the block for
+  the TOP of `DESK_EVIDENCE` (newest first) and the `POWER` line; `--write` inserts both and runs `node js/deskEvidence.test.mjs`,
+  restoring the file if that fails. It refuses (exit 2) when the id is already banked (a re-run updates the old entry), when the
+  verdict word is missing (MIXED included: split it), and when the slug has no register row.
+
 ## Verdict words: translate legacy terms
 
 | Seen in a results file | Bank as |

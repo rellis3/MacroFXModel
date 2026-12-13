@@ -12,7 +12,7 @@ const room = () => R.newRoom({ id: 'room-1', date: '2026-11-12', at: '2026-11-12
 test('a room is a case with the brief as its question, and nothing has run', () => {
   const c = room();
   assert.equal(c.title, 'Vol as a shared state'); assert.match(c.question, /In one line: A shared vol state/); assert.match(c.question, /When does it work/);
-  assert.equal(c.rounds.length, 0); assert.deepEqual(c.room.guests, []); assert.ok(c.room.suggested.includes('volopt'), 'vol topics suggest the vol & options guest');
+  assert.equal(c.rounds.length, 0); assert.deepEqual(c.room.guests, ['skeptic'], 'the skeptic has a standing seat (2026-12-13)'); assert.ok(c.room.suggested.includes('volopt'), 'vol topics suggest the vol & options guest'); assert.ok(!c.room.suggested.includes('skeptic'));
   assert.equal(R.waitingOn(c).on, 'you'); assert.match(R.waitingOn(c).why, /start the discussion/);
   assert.throws(() => R.newRoom({ id: 'x', date: 'd' }), /needs an idea/);
 });
@@ -27,15 +27,17 @@ test('guests: suggested by topic, at most two, the skeptic when nothing matches'
 test('seats: accept up to two guests, bench but never all three researchers', () => {
   let c = room();
   c = R.setSeat(c, 'accept', 'volopt').case; c = R.setSeat(c, 'accept', 'rates').case;
-  assert.deepEqual(c.room.guests, ['volopt', 'rates']); assert.ok(!c.room.suggested.includes('volopt'));
-  assert.match(R.setSeat(c, 'accept', 'skeptic').error, /at most 2/);
+  assert.deepEqual(c.room.guests, ['skeptic', 'volopt', 'rates']); assert.ok(!c.room.suggested.includes('volopt'));
+  assert.match(R.setSeat(c, 'accept', 'theory').error, /at most 2/, 'the skeptic does not use a chair');
+  assert.equal(R.setSeat(R.setSeat(c, 'remove', 'skeptic').case, 'accept', 'skeptic').ok, true, 'removed and re-seated even when the chairs are full');
   assert.equal(R.setSeat(c, 'accept', 'nobody').ok, false);
   c = R.setSeat(c, 'bench', 'flow').case; c = R.setSeat(c, 'bench', 'macro').case;
   assert.deepEqual(R.activeLenses(c), ['quant']); assert.match(R.setSeat(c, 'bench', 'quant').error, /at least one/);
   assert.equal(R.setSeat(c, 'bench', 'volopt').ok, false);
   c = R.setSeat(c, 'unbench', 'macro').case; assert.deepEqual(R.activeLenses(c), ['quant', 'macro']);
-  assert.deepEqual(R.talkTargets(c, 'discuss'), ['quant', 'macro', 'volopt', 'rates']);
-  assert.deepEqual(R.talkTargets(c, 'skeptic'), [], 'a guest not at the table cannot speak');
+  assert.deepEqual(R.talkTargets(c, 'discuss'), ['quant', 'macro', 'skeptic', 'volopt', 'rates']);
+  assert.deepEqual(R.talkTargets(c, 'theory'), [], 'a guest not at the table cannot speak');
+  assert.deepEqual(R.talkTargets(c, 'skeptic'), ['skeptic'], 'the standing skeptic can');
   assert.deepEqual(R.talkTargets(c, 'flow'), [], 'a benched researcher cannot speak');
 });
 
@@ -109,4 +111,46 @@ test('on file: the most related Evidence Book entries, and none for empty text',
   const ledger = [{ id: 'a', claim: 'carry in G10', verdict: 'null' }, { id: 'b', claim: 'vol state at the lines', verdict: 'null', use: 'sizing untested' }, { id: 'c', claim: 'jump diffusion predicts', verdict: 'context' }];
   assert.deepEqual(R.onFileEntries(ledger, 'vol state jump', 2).map(e => e.id).sort(), ['b', 'c']);
   assert.deepEqual(R.onFileEntries(ledger, '   '), []);
+});
+
+test('the power clerk (code): shortest series sets n, n_eff falls with the horizon, the floor is named, nothing is a result', () => {
+  const p = R.powerSeat([{ id: 'oanda:EURUSD', n: 5000, from: '2006-01-02', to: '2026-08-21' }, { id: 'fred:DGS2', n: 3000, from: '2014-01-02', to: '2026-08-20' }, { id: 'fred:MISSING', n: 0 }]);
+  assert.equal(p.n, 3000); assert.deepEqual(p.held, ['oanda:EURUSD', 'fred:DGS2']); assert.deepEqual(p.missing, ['fred:MISSING']);
+  assert.equal(p.from, '2014-01-02'); assert.equal(p.to, '2026-08-20');
+  assert.deepEqual(p.rows.map(r => r.h), R.POWER_HORIZONS); assert.equal(p.rows[0].nEff, 3000); assert.equal(p.rows[2].nEff, 600); assert.equal(p.rows[2].nTail, 60);
+  assert.ok(p.rows[0].mde < p.rows[5].mde, 'a longer horizon can only find a bigger effect'); assert.ok(p.rows[2].mdeTail > p.rows[2].mde);
+  assert.match(p.text, /not results/); assert.doesNotMatch(p.text, /floor/);
+  assert.match(R.powerSeat([{ id: 'x', n: 400 }]).text, /750-day floor/);
+  assert.equal(R.powerSeat([{ id: 'x', n: 0 }]), null); assert.equal(R.powerSeat([]), null);
+  const c = R.newRoom({ id: 'room-p', date: '2026-12-13', ownerText: 'Does the 2-year lead EURUSD over a week?', power: p });
+  assert.ok(R.timeline(c).some(m => m.kind === 'power' && m.power.n === 3000)); assert.match(R.roomText(c), /Power clerk/); assert.match(R.talkPrompt(c, 'quant'), /POWER \(code\)/);
+  assert.equal(R.seats(c).find(s => s.who === 'power').state, 'spoke'); assert.equal(R.seats(room()).find(s => s.who === 'power').state, 'idle');
+});
+
+test('the register answers a room: via the card it was opened on, or a row that names the room id; the stage line and the summary follow', () => {
+  const c = R.newRoom({ id: 'room-2026-12-13-abc', date: '2026-12-13', ownerText: 'From the Director: does a tier-1 release carry the hold?', fromCard: 'daily-bias#Q8 Does the event carry the hold? text text' });
+  assert.equal(c.room.fromCard, 'daily-bias#Q8');
+  assert.equal(R.newRoom({ id: 'r', date: 'd', ownerText: 'plain words, no card here' }).room.fromCard, null);
+  const cards = [{ key: 'daily-bias#Q8', rows: [{ id: 'event-hold', status: 'BANKED', verdict: 'null', updated: '2026-12-01', next: 'closed: NULL' }] }];
+  const rows = [{ id: 'event-hold', status: 'BANKED' }, { id: 'room-clerk-study', status: 'REGISTERED', updated: '2026-12-12', next: 'prereg from research.html#room/room-2026-12-13-abc', question: 'q' }, { id: 'other', status: 'RUNNING', question: 'x', next: 'y' }];
+  const links = R.registerLinks(c, { cards, rows });
+  assert.deepEqual(links.map(l => [l.id, l.via]), [['event-hold', 'card'], ['room-clerk-study', 'room']]);
+  const tl = R.timeline(c, [], { links });
+  const reg = tl.filter(m => m.kind === 'register'); assert.equal(reg.length, 2); assert.match(reg[0].text, /event-hold: BANKED · NULL/); assert.equal(reg[0].at, '2026-12-01T23:59:00.000Z');
+  const st = R.stages(c, null, { links }); assert.equal(st.find(s => s.id === 'test').done, true); assert.match(st.find(s => s.id === 'verdict').label, /null/); assert.equal(st.find(s => s.id === 'verdict').done, true);
+  assert.deepEqual(R.roomSummary(c, null, { links }).register, [{ id: 'event-hold', status: 'BANKED', verdict: 'null' }, { id: 'room-clerk-study', status: 'REGISTERED', verdict: null }]);
+  assert.equal(R.stages(c).find(s => s.id === 'verdict').done, false, 'no links: the old behaviour');
+  assert.deepEqual(R.registerLinks(c, {}), []);
+});
+
+test('the seats\' model: default routing unless the room switches to Claude; the tasks follow; the summary says which', () => {
+  let c = room();
+  assert.equal(R.seatsModel(c), 'default'); assert.equal(R.podTask(c), 'research-pod'); assert.equal(R.talkTask(c), 'research-room');
+  assert.match(R.setSeat(c, 'model', 'gpt').error, /one of: default, claude/);
+  c = R.setSeat(c, 'model', 'claude').case;
+  assert.equal(c.room.seatsModel, 'claude'); assert.equal(R.podTask(c), 'research-pod-claude'); assert.equal(R.talkTask(c), 'research-room-claude'); assert.equal(R.roomSummary(c).seatsModel, 'claude');
+  assert.equal(R.seatsModel(R.setSeat(c, 'model', 'default').case), 'default');
+  assert.equal(R.newRoom({ id: 'r', date: 'd', ownerText: 'an idea in words', seatsModel: 'claude' }).room.seatsModel, 'claude');
+  assert.equal(R.newRoom({ id: 'r', date: 'd', ownerText: 'an idea in words', seatsModel: 'odd' }).room.seatsModel, 'default');
+  assert.equal(R.podTask({ rounds: [], reviews: [] }), 'research-pod', 'a case that is not a room');
 });

@@ -50,6 +50,22 @@ if (cmd === 'papers') {
     if (r.head) console.log(`Head: ${r.head.headline}${r.head.nextStep ? ` -> next: ${r.head.nextStep}` : ''}${r.head.why ? ` (${r.head.why})` : ''}`);
     for (const t of r.remarks) console.log(`- ${t.who}: ${t.text}`);
   }
+} else if (cmd === 'room') {
+  const id = rest.find(x => !x.startsWith('--')); if (!id) die('usage: shelf.mjs room <room-id> [--json]');
+  const d = await call(`/api/research-shared/room?id=${encodeURIComponent(id)}`);
+  if (rest.includes('--json')) { console.log(JSON.stringify(d, null, 2)); }
+  else {
+    const c = d.room, rm = c.room ?? {};
+    console.log(`## ${c.title}  [${c.id}] ${c.status}, ${c.rounds.length} rounds, ${c.reviews.length} Head reviews, updated ${String(c.updatedAt).slice(0, 10)}`);
+    console.log(c.question);
+    if (rm.fromCard) console.log(`Opened on agenda card ${rm.fromCard}`);
+    if (rm.power?.text) console.log(`\nPower clerk: ${rm.power.text}`);
+    if (rm.brief?.claim) console.log(`\nBrief: ${rm.brief.claim}`);
+    for (const r of c.rounds) { console.log(`\n### Round ${r.n}`); for (const [who, a] of Object.entries(r.answers ?? {})) console.log(`- ${who}: ${a.headline ?? ''}`); }
+    for (const rv of c.reviews) { console.log(`\n### Head after round ${rv.afterRound ?? '?'}: ${rv.headline ?? ''}`); if (rv.nextStep) console.log(`next: ${rv.nextStep}${rv.nextStepWhy ? ` (${rv.nextStepWhy})` : ''}`); if (rv.plan) console.log(`plan: ${JSON.stringify(rv.plan)}`); }
+    for (const t of (rm.talk ?? []).filter(t => !t.pass)) console.log(`- ${t.who}: ${t.text}`);
+    if (d.register?.length) { console.log('\nRegister rows that answer this room:'); for (const r of d.register) console.log(`- ${r.id}: ${r.status}${r.verdict ? ` · ${r.verdict}` : ''} (${r.via})`); }
+  }
 } else if (cmd === 'queue') {
   const d = await call(`/api/research-shared/queue?status=${encodeURIComponent(rest[0] ?? 'queued')}`);
   console.log(JSON.stringify(d.items, null, 2));

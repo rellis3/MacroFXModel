@@ -23,6 +23,11 @@ import { newCase, latestReview, pickRelevant, clip, caseText } from './researchC
 import { readingText } from './researchHub.js';
 
 export const CORE = ['quant', 'macro', 'flow'];
+/** Which model family the three researchers (and the guests' remarks) answer on in this room: the default routing (DeepSeek unless the AI models page says otherwise) or Claude. The agent scorecard splits the Head's peer-review flags by it (2026-12-13). */
+export const SEAT_MODELS = { default: { label: 'Default (DeepSeek)', task: 'research-pod', talkTask: 'research-room' }, claude: { label: 'Claude', task: 'research-pod-claude', talkTask: 'research-room-claude' } };
+export const seatsModel = c => (SEAT_MODELS[c?.room?.seatsModel] ? c.room.seatsModel : 'default');
+export const podTask = c => SEAT_MODELS[seatsModel(c)].task;
+export const talkTask = c => SEAT_MODELS[seatsModel(c)].talkTask;
 export const MAX_GUESTS = 2;
 export const MAX_TALK = 80;                       // remarks kept per room
 export const TALK_CAP = 300;                      // model calls, ever (proposed default; the owner sets the number)
@@ -42,6 +47,8 @@ export const SEATS = {
   translator: { label: 'Translator', short: 'Tr' },
   onfile: { label: 'Already on file', short: 'EB' },
   librarian: { label: 'Librarian', short: 'Li' },
+  power: { label: 'Power clerk', short: 'Pw' },         // code: how much history the named series give, and the smallest effect it could find (2026-12-13)
+  register: { label: 'Register', short: 'Rg' },         // code: the register rows and verdicts that answer this room (2026-12-13)
   quant: { label: RESEARCHERS.quant.label, short: 'Q' },
   macro: { label: RESEARCHERS.macro.label, short: 'M' },
   flow: { label: RESEARCHERS.flow.label, short: 'F' },
@@ -64,6 +71,9 @@ export const GUESTS = {
     lens: 'theory: what the established models and papers say about the mechanism, which assumptions they need, and which earlier questions in the register it repeats.' },
 };
 export const GUEST_IDS = Object.keys(GUESTS);
+/** The skeptic sits at every table from the start (2026-12-13) and does not use one of the MAX_GUESTS chairs; the owner can still remove it. */
+export const STANDING_GUESTS = ['skeptic'];
+const chairsUsed = guests => (guests ?? []).filter(g => !STANDING_GUESTS.includes(g)).length;
 const seatOf = who => SEATS[who] ?? (GUESTS[who] ? { label: GUESTS[who].label, short: GUESTS[who].short } : { label: String(who), short: '?' });
 export const seatLabel = who => seatOf(who).label;
 
@@ -106,18 +116,62 @@ export function onFileEntries(ledger, query, max = 4) {
     .map(e => ({ id: e.id, verdict: e.verdict ?? null, claim: cut(e.claim, 220), use: cut(e.use, 220) }));
 }
 
+// ── the power clerk (code, free): how much history the room's series give, and the smallest effect that history could find ──────
+
+export const POWER_HORIZONS = [1, 2, 5, 10, 20, 60];
+export const POWER_TAIL = 0.1;                      // "at an extreme" = the top or bottom tenth of the conditioning variable
+const MDE_Z = 2.8;                                  // z(0.975) + z(0.80): two-sided 5%, 80% power, one-sample mean against zero
+const r2 = v => (Number.isFinite(v) ? +v.toFixed(2) : null);
+/**
+ * series: [{ id, label?, n, from?, to? }] (daily points held for each series the brief names; n 0 or missing = not held).
+ * The overlap is taken as the shortest series. At each horizon h the windows overlap, so n_eff ≈ n / h; the smallest mean effect a
+ * test could find with 80% power is about 2.8 / sqrt(n_eff) standard deviations of the h-day outcome, and conditioning on a 10% extreme
+ * divides n_eff by ten again. Returns { n, from, to, held, missing, rows: [{ h, nEff, mde, nTail, mdeTail }], text } or null when nothing is held.
+ */
+export function powerSeat(series, { horizons = POWER_HORIZONS, tail = POWER_TAIL, floor = 750 } = {}) {
+  const held = (series ?? []).filter(s => Number.isFinite(s?.n) && s.n > 0), missing = (series ?? []).filter(s => !(Number.isFinite(s?.n) && s.n > 0)).map(s => s.id);
+  if (!held.length) return null;
+  const shortest = held.reduce((a, b) => (a.n <= b.n ? a : b)), n = shortest.n;
+  const from = held.map(s => s.from).filter(Boolean).sort().at(-1) ?? null, to = held.map(s => s.to).filter(Boolean).sort()[0] ?? null;
+  const rows = horizons.map(h => { const nEff = Math.floor(n / h), nTail = Math.floor(nEff * tail); return { h, nEff, mde: nEff > 1 ? r2(MDE_Z / Math.sqrt(nEff)) : null, nTail, mdeTail: nTail > 1 ? r2(MDE_Z / Math.sqrt(nTail)) : null }; });
+  const text = [
+    `Power clerk (code, no model): ${held.length} of ${held.length + missing.length} series held; the shortest is ${shortest.id} with ${n.toLocaleString('en-GB')} daily points${from && to ? ` (overlap about ${from} to ${to})` : ''}.`,
+    `Smallest mean effect the history could find (80% power, two-sided 5%), in standard deviations of the outcome: ${rows.map(r => `${r.h}d: n ${r.nEff.toLocaleString('en-GB')}, ${r.mde ?? '–'} sd (on a ${Math.round(tail * 100)}% extreme: n ${r.nTail}, ${r.mdeTail ?? '–'} sd)`).join('; ')}.`,
+    rows[0]?.nEff < floor ? `Below the quick test's ${floor}-day floor at the 1-day horizon: any null here is UNDERPOWERED unless the effect is large.` : '',
+    missing.length ? `Not held: ${missing.join(', ')}.` : '',
+    'These are ceilings on what a test could see, not results.',
+  ].filter(Boolean).join(' ');
+  return { n, from, to, held: held.map(s => s.id), missing, rows, text };
+}
+
 /** A new room: a case with the room block. Nothing runs until the owner starts the discussion. */
-export function newRoom({ id, date, at = new Date().toISOString(), brief = null, dataCheck = null, ownerText = '', shape = null, onFile = [], library = null, reading = null }) {
+export function newRoom({ id, date, at = new Date().toISOString(), brief = null, dataCheck = null, ownerText = '', shape = null, onFile = [], library = null, reading = null, fromCard = null, power = null, seatsModel = 'default' }) {
   const question = briefQuestion(brief, { shape, ownerText });
   if (!question) throw new Error('a room needs an idea or a brief');
   const c = newCase({ id, question, date, at, origin: 'owner' });
   if (brief?.title) c.title = brief.title;
+  const card = /^[a-z0-9-]+#Q\d+$/.exec(String(fromCard ?? '').trim().split(/\s/)[0] ?? '') ? String(fromCard).trim().split(/\s/)[0] : null;
   return { ...c, room: { v: 1, brief: brief ?? null, dataCheck: dataCheck ?? null, ownerText: str(ownerText, 4000), shape: SHAPES[shape] ? shape : null,
-    onFile, library, reading: reading?.cards?.length || reading?.intake?.length ? reading : null, suggested: suggestGuests(`${question} ${(library?.papers ?? []).map(p => p.title).join(' ')}`), guests: [], benched: [], talk: [] } };
+    onFile, library, reading: reading?.cards?.length || reading?.intake?.length ? reading : null, suggested: suggestGuests(`${question} ${(library?.papers ?? []).map(p => p.title).join(' ')}`, { exclude: STANDING_GUESTS }),
+    guests: [...STANDING_GUESTS], benched: [], talk: [], fromCard: card, power: power ?? null, seatsModel: SEAT_MODELS[seatsModel] ? seatsModel : 'default' } };
 }
 
 /** The room block of any case (an older case without one gets the defaults, so every case can be shown as a room). */
-export const roomOf = c => ({ v: 1, brief: null, dataCheck: null, ownerText: '', shape: null, onFile: [], library: null, reading: null, suggested: [], guests: [], benched: [], talk: [], ...(c?.room ?? {}) });
+export const roomOf = c => ({ v: 1, brief: null, dataCheck: null, ownerText: '', shape: null, onFile: [], library: null, reading: null, suggested: [], guests: [], benched: [], talk: [], fromCard: null, power: null, seatsModel: 'default', ...(c?.room ?? {}) });
+
+/**
+ * The register rows that answer this room (code, free): the rows joined to the card the room was opened from (js/researchHub.js joinAgendas),
+ * and any row whose question, next step or prereg names the room id (the room-clerk skill writes it into the prereg header).
+ * -> [{ id, status, verdict, updated, next, due, via: 'card' | 'room' }]
+ */
+export function registerLinks(c, { cards = [], rows = [] } = {}) {
+  const r = roomOf(c), out = new Map();
+  const add = (row, via) => { if (row?.id && !out.has(row.id)) out.set(row.id, { id: row.id, status: row.status, verdict: row.verdict ?? null, updated: row.updated ?? '', next: str(row.next, 200), due: row.due ?? null, via }); };
+  if (r.fromCard) for (const row of (cards ?? []).find(x => x.key === r.fromCard)?.rows ?? []) add(row, 'card');
+  for (const row of rows ?? []) if (`${row.question ?? ''} ${row.next ?? ''} ${row.prereg ?? ''}`.includes(c.id)) add(row, 'room');
+  return [...out.values()];
+}
+const BANKED_LINK = l => ['BANKED', 'RESULTS', 'EXPLORATORY', 'ABANDONED'].includes(l.status);
 
 // ── seats: guests and the bench ─────────────────────────────────────────────────────────────────────────────────
 
@@ -127,11 +181,14 @@ export function setSeat(c, action, who, at = new Date().toISOString()) {
   if (action === 'accept') {
     if (!GUESTS[who]) return { ok: false, error: 'not a guest' };
     if (r.guests.includes(who)) return { ok: true, case: c };
-    if (r.guests.length >= MAX_GUESTS) return { ok: false, error: `at most ${MAX_GUESTS} guests in a room: remove one first` };
+    if (!STANDING_GUESTS.includes(who) && chairsUsed(r.guests) >= MAX_GUESTS) return { ok: false, error: `at most ${MAX_GUESTS} guests in a room: remove one first` };
     r.guests = [...r.guests, who]; r.suggested = r.suggested.filter(g => g !== who);
   } else if (action === 'remove') {
     if (!r.guests.includes(who)) return { ok: false, error: 'that guest is not at the table' };
     r.guests = r.guests.filter(g => g !== who);
+  } else if (action === 'model') {
+    if (!SEAT_MODELS[who]) return { ok: false, error: `the seats answer on one of: ${Object.keys(SEAT_MODELS).join(', ')}` };
+    r.seatsModel = who;
   } else if (action === 'dismiss') {
     r.suggested = r.suggested.filter(g => g !== who);
   } else if (action === 'bench') {
@@ -177,6 +234,7 @@ export function talkSystem(who) {
 export function roomText(c) {
   const r = roomOf(c), out = [];
   if (r.onFile.length) out.push(`Already on file in the Evidence Book (checked by code):\n${r.onFile.map(e => `- ${e.id} [${e.verdict ?? '?'}]: ${e.claim}`).join('\n')}`);
+  if (r.power?.text) out.push(r.power.text);
   if (r.reading) out.push(readingText(r.reading));
   if (r.guests.length) out.push(`Guests at the table: ${r.guests.map(g => GUESTS[g]?.label ?? g).join(', ')}`);
   if (r.benched.length) out.push(`Benched by the owner for this room: ${r.benched.map(seatLabel).join(', ')}`);
@@ -191,6 +249,7 @@ export function talkPrompt(c, who, { lib = [], earlier = [] } = {}) {
   return [
     `THE CONVERSATION SO FAR (oldest first):\n${clip(caseText(c, lib, { replyChars: 700 }), 9000)}`,
     roomOf(c).onFile.length ? `ALREADY ON FILE (Evidence Book):\n${roomOf(c).onFile.map(e => `- ${e.id} [${e.verdict ?? '?'}]: ${e.claim}`).join('\n')}` : '',
+    roomOf(c).power?.text ? `POWER (code): ${roomOf(c).power.text}` : '',
     roomOf(c).reading ? clip(readingText(roomOf(c).reading), 2500) : '',
     `SHORT REMARKS SO FAR:\n${remarks}`,
     `You are ${seatLabel(who)}. Add your one short remark now, or pass.`,
@@ -238,17 +297,18 @@ export function waitingOn(c, job = null) {
   return { on: 'you', why: `round ${c.rounds.length} done: reply, let them discuss, or ask the Head` };
 }
 
-/** The stage line across the top: it follows what happened, the owner never moves anything. */
-export function stages(c, job = null) {
+/** The stage line across the top: it follows what happened, the owner never moves anything. links: registerLinks(c, …) (2026-12-13: a register row moves Test and Verdict). */
+export function stages(c, job = null, { links = [] } = {}) {
   const r = roomOf(c), rv = latestReview(c), closed = c.status === 'closed';
-  const test = rv && ['quick-test', 'architect', 'preregister'].includes(rv.nextStep);
+  const test = (rv && ['quick-test', 'architect', 'preregister'].includes(rv.nextStep)) || links.length > 0;
+  const banked = links.filter(BANKED_LINK), live = links.find(l => !BANKED_LINK(l));
   const list = [
     { id: 'brief', label: 'Brief', done: !!(r.brief || c.question) },
     { id: 'papers', label: 'Papers', done: !!(r.library?.papers?.length) },
     { id: 'discussion', label: c.rounds.length ? `Discussion · round ${c.rounds.length}` : 'Discussion', done: c.rounds.length > 0 },
     { id: 'head', label: 'Head', done: !!rv },
-    { id: 'test', label: rv?.nextStep ? `Test · ${rv.nextStep}` : 'Test', done: !!test },
-    { id: 'verdict', label: 'Verdict', done: closed },
+    { id: 'test', label: live ? `Test · ${live.id} ${live.status.toLowerCase()}` : rv?.nextStep ? `Test · ${rv.nextStep}` : 'Test', done: !!test },
+    { id: 'verdict', label: banked.length ? `Verdict · ${[...new Set(banked.map(l => l.verdict).filter(Boolean))].join(', ') || banked[0].status.toLowerCase()}` : 'Verdict', done: closed || banked.length > 0 },
   ];
   const nowIdx = job?.status === 'running' ? (job.kind === 'review' ? 3 : 2) : list.findIndex(s => !s.done && s.id !== 'papers');
   return list.map((s, i) => ({ ...s, state: s.done ? 'done' : i === nowIdx ? 'now' : 'todo' }));
@@ -263,10 +323,11 @@ export function seats(c, job = null) {
   return [
     { who: 'translator', ...seatOf('translator'), kind: 'fixed', state: r.brief ? 'spoke' : 'idle' },
     { who: 'librarian', ...seatOf('librarian'), kind: 'fixed', state: r.library?.papers?.length ? 'spoke' : 'idle', note: r.library?.papers?.length ? `${r.library.papers.length} papers` : '' },
+    { who: 'power', ...seatOf('power'), kind: 'fixed', state: r.power ? 'spoke' : 'idle', note: r.power ? `${r.power.n.toLocaleString('en-GB')} days` : 'no series named' },
     ...core,
     { who: 'head', ...seatOf('head'), kind: 'fixed', state: working && job.kind === 'review' ? 'thinking' : c.reviews.length ? 'spoke' : 'idle', note: c.reviews.length ? '' : 'when you call' },
-    ...r.guests.map(g => ({ who: g, ...seatOf(g), kind: 'guest', state: working && job.kind === 'talk' ? 'thinking' : spoke.has(g) ? 'spoke' : 'waiting' })),
-    ...r.suggested.filter(g => !r.guests.includes(g)).slice(0, Math.max(0, MAX_GUESTS - r.guests.length)).map(g => ({ who: g, ...seatOf(g), kind: 'guest', state: 'suggested' })),
+    ...r.guests.map(g => ({ who: g, ...seatOf(g), kind: 'guest', standing: STANDING_GUESTS.includes(g), state: working && job.kind === 'talk' ? 'thinking' : spoke.has(g) ? 'spoke' : 'waiting' })),
+    ...r.suggested.filter(g => !r.guests.includes(g)).slice(0, Math.max(0, MAX_GUESTS - chairsUsed(r.guests))).map(g => ({ who: g, ...seatOf(g), kind: 'guest', state: 'suggested' })),
   ];
 }
 
@@ -274,7 +335,7 @@ export function seats(c, job = null) {
  * The conversation, oldest first: [{ key, at, who, kind, ... }]. kinds: owner | brief | onfile | library | answer |
  * error | head | talk | pending | system. Built from the case, so an older case shows as a room too.
  */
-export function timeline(c, lib = []) {
+export function timeline(c, lib = [], { links = [] } = {}) {
   const r = roomOf(c), byId = Object.fromEntries((lib ?? []).map(p => [p.id, p])), out = [];
   const t0 = c.createdAt ?? c.updatedAt ?? '';
   const pics = list => (list ?? []).filter(a => a?.id && a?.url).map(a => ({ id: a.id, url: a.url }));
@@ -283,6 +344,7 @@ export function timeline(c, lib = []) {
   push({ key: 'q', at: t0, who: 'owner', kind: 'owner', text: r.ownerText || c.question || c.title, images: pics(c.images) }, i++);
   if (r.brief) push({ key: 'brief', at: t0, who: 'translator', kind: 'brief', brief: r.brief, dataCheck: r.dataCheck }, i++);
   if (r.onFile.length) push({ key: 'onfile', at: t0, who: 'onfile', kind: 'onfile', entries: r.onFile }, i++);
+  if (r.power) push({ key: 'power', at: t0, who: 'power', kind: 'power', power: r.power }, i++);
   if (r.library?.papers?.length) push({ key: 'library', at: t0, who: 'librarian', kind: 'library', papers: r.library.papers }, i++);
   if (r.reading) push({ key: 'reading', at: t0, who: 'librarian', kind: 'reading', cards: r.reading.cards ?? [], intake: r.reading.intake ?? [] }, i++);
   if (c.dossier) push({ key: 'dossier', at: t0, who: 'librarian', kind: 'system', text: `Literature dossier ${c.dossier.id}: ${c.dossier.verdict ?? ''} ${c.dossier.summary ?? ''}`.trim() }, i++);
@@ -301,13 +363,17 @@ export function timeline(c, lib = []) {
   for (const t of r.talk) push({ key: t.id, at: t.at, who: t.who, kind: 'talk', text: t.pass ? '' : t.text, pass: t.pass, replyTo: t.replyTo || '', error: t.error ?? null }, i++);
   if (c.pending?.owner) push({ key: 'pending', at: c.pending.at, who: 'owner', kind: 'pending', text: c.pending.owner, images: pics(c.pending.images) }, i++);
   if (c.lastError) push({ key: 'err', at: c.lastError.at ?? c.updatedAt, who: 'system', kind: 'error', text: String(c.lastError.error ?? c.lastError.message ?? c.lastError).slice(0, 300) }, i++);
+  // What the register says back (code, free): each linked row as a message dated by its last update, so a verdict lands in the conversation.
+  for (const l of links ?? []) push({ key: `reg-${l.id}`, at: /^\d{4}-\d{2}-\d{2}$/.test(l.updated) ? `${l.updated}T23:59:00.000Z` : (c.updatedAt ?? t0), who: 'register', kind: 'register', id: l.id, status: l.status, verdict: l.verdict ?? null, next: l.next ?? '', due: l.due ?? null, via: l.via,
+    text: `${l.id}: ${l.status}${l.verdict ? ` · ${l.verdict.toUpperCase()}` : ''}${l.next ? ` · ${l.next}` : ''}` }, i++);
   return out.sort((a, b) => String(a.at).localeCompare(String(b.at)) || a.order - b.order).map(({ order, ...m }) => m);
 }
 
-/** The rooms list row. */
-export function roomSummary(c, job = null) {
-  const tl = timeline(c), line = m => m.text || m.headline || '', last = [...tl].reverse().find(m => line(m) && m.kind !== 'system');
-  return { id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt, createdAt: c.createdAt, isRoom: !!c.room, origin: c.origin,
-    waiting: waitingOn(c, job), stages: stages(c, job), seats: seats(c, job).filter(s => s.state !== 'suggested' && s.state !== 'idle').map(s => ({ who: s.who, short: s.short, state: s.state })),
+/** The rooms list row. links: registerLinks(c, …). */
+export function roomSummary(c, job = null, { links = [] } = {}) {
+  const tl = timeline(c, [], { links }), line = m => m.text || m.headline || '', last = [...tl].reverse().find(m => line(m) && m.kind !== 'system');
+  return { id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt, createdAt: c.createdAt, isRoom: !!c.room, origin: c.origin, fromCard: roomOf(c).fromCard, seatsModel: seatsModel(c),
+    waiting: waitingOn(c, job), stages: stages(c, job, { links }), seats: seats(c, job).filter(s => s.state !== 'suggested' && s.state !== 'idle').map(s => ({ who: s.who, short: s.short, state: s.state })),
+    register: links.map(l => ({ id: l.id, status: l.status, verdict: l.verdict ?? null })),
     last: last ? { who: last.who, label: seatLabel(last.who), text: String(line(last)).slice(0, 200) } : null, rounds: c.rounds.length, reviews: c.reviews.length };
 }

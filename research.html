@@ -212,6 +212,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--pur)}
 details.done>summary{font-size:10.5px}
 .reg,.queue{list-style:none;margin:0;padding:0}.reg li,.queue li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
 .reg li:last-child,.queue li:last-child{border-bottom:0}
+.qcard.th header{display:flex;justify-content:space-between;gap:8px;align-items:center}.qcard .near{display:block;margin:4px 0 6px;color:var(--mut,#9aa)}.qcard .rows{font-size:12px;line-height:1.7}.qa{margin-left:6px}.pw{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.pw th,.pw td{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid var(--line)}.pw th{color:var(--tx2);font-weight:500}
 .chip.bad{color:var(--dn);border-color:rgba(255,93,120,.4);background:var(--dnbg)}
 .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
 .steps{margin:0;padding-left:18px;color:var(--tx2);font-size:13px}.steps li{margin:0 0 10px}
@@ -249,6 +250,9 @@ code{font:12px var(--mono);color:var(--pur2)}
         <p class="muted">Set by the research-director skill (on your phone or here), from a theme, a C.OG idea, a video you fed in or a finished result. Each card is ranked out of 15 and already checked against the Evidence Book. <b>Open a room</b> starts the conversation from it.</p>
         <div id="hubAgendas"></div>
         <p class="muted" style="margin-top:12px">Also: <a href="roe.html">scanner questions</a> (the laptop scan's research opportunities) · <a href="#new">your own idea</a>.</p>
+        <div class="ch" id="theory" style="margin-top:18px"><h3>② The theory desk's proposals</h3><span class="r lbl">desk/roles/theory_desk.md · Saturdays</span></div>
+        <p class="muted">Every Saturday the theory desk reads the Evidence Book, the register, the desk's scored record and the lessons its end-of-day reviews kept repeating, and proposes questions in the Director's form (variable, condition, horizons, benchmark, placebo). Proposals, never results. <b>Open a room</b> hands one to the researchers.</p>
+        <div id="hubTheory"></div>
       </section>
       <div class="hubside">
         <section id="sec-test" class="card" aria-label="Studies in flight">
@@ -260,6 +264,7 @@ code{font:12px var(--mono);color:var(--pur2)}
           <div class="ch"><h3>⑤ Latest verdicts</h3><a class="r btn ghost" href="evidence.html">Evidence Book</a></div>
           <div id="hubLatest"></div>
           <p class="muted"><a href="research-log.html">Research Log</a>: what each study found, in plain words.</p>
+          <details class="done"><summary>The agents' scorecard: what the rooms recommended, against what the register did</summary><div id="hubScorecard"></div></details>
         </section>
         <section id="sec-shelf" class="card" aria-label="The shelf">
           <div class="ch"><h3>⑥ What you've fed in</h3><span class="r lbl">education/intake</span></div>

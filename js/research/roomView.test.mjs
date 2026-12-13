@@ -35,9 +35,12 @@ test('the rooms list groups by who it waits on; the table places every seat', ()
 });
 
 test('the guests box: accept is disabled when the chairs are full; the bench toggles', () => {
-  const guests = { volopt: { label: 'Vol & options' }, rates: { label: 'Rates & curves' }, skeptic: { label: 'Skeptic' } };
-  const full = V.guestsBox({ room: { guests: ['volopt', 'rates'], suggested: ['skeptic'] }, guests, maxGuests: 2, seats: [{ who: 'flow', kind: 'core', state: 'benched' }] });
-  assert.match(full, /2 of 2 chairs used/); assert.match(full, /data-action="accept" data-who="skeptic" disabled/); assert.match(full, /Bring back Flow/);
+  const guests = { volopt: { label: 'Vol & options' }, rates: { label: 'Rates & curves' }, skeptic: { label: 'Skeptic' }, theory: { label: 'Theory' } };
+  const full = V.guestsBox({ room: { guests: ['volopt', 'rates'], suggested: ['skeptic'] }, guests, maxGuests: 2, seats: [{ who: 'flow', kind: 'core', state: 'benched' }], models: { default: { label: 'Default (DeepSeek)' }, claude: { label: 'Claude' } } });
+  assert.match(full, /2 of 2 chairs used/); assert.doesNotMatch(full, /data-who="skeptic" disabled/, 'the standing seat needs no chair'); assert.match(full, /data-action="accept" data-who="theory" disabled/); assert.match(full, /Bring back Flow/);
+  assert.match(full, /data-action="model" data-who="default" aria-pressed="true"/); assert.match(full, /data-action="model" data-who="claude" aria-pressed="false"/);
+  assert.match(V.guestsBox({ room: { seatsModel: 'claude' }, guests, models: { default: { label: 'D' }, claude: { label: 'C' } } }), /data-who="claude" aria-pressed="true"/);
+  assert.doesNotMatch(V.guestsBox({ room: {}, guests }), /answer on/);
   const open = V.guestsBox({ room: { guests: [], suggested: ['skeptic'] }, guests, seats: [] });
   assert.ok(!/data-who="skeptic" disabled/.test(open)); assert.match(open, /\+ Vol &amp; options/);
 });
