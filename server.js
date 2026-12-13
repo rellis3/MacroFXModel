@@ -7842,6 +7842,7 @@ app.post('/api/research-hub/drop/image', _agentsGate, _agentsSameOrigin, express
 //   GET  /api/research-shared/papers?q=&n=            library search with each paper's desk notes (rule-based, free)
 //   GET  /api/research-shared/paper?id=&full=1        one paper's notes, and its full text when held (at most 120k characters)
 //   GET  /api/research-shared/rooms                   every room: brief, status, the Head's latest verdict and next step
+//   GET  /api/research-shared/room?id=                one room in full (rounds, reviews, room block, register rows) for the room clerk
 const _rhShareGate = (req, res, next) => {
   const h = req.get('authorization');
   if (_ROE.tokenOk(h, process.env.RESEARCH_READ_TOKEN) || _ROE.tokenOk(h, process.env.ROE_PUSH_TOKEN)) { res.set('Cache-Control', 'no-store'); return next(); }
@@ -7891,6 +7892,21 @@ app.get('/api/research-shared/rooms', _rhShareGate, async (_req, res) => {
       return { id: c.id, title: c.title, status: c.status, updatedAt: c.updatedAt, isRoom: !!c.room, question: c.question, rounds: c.rounds.length,
         head: rv ? { headline: rv.headline ?? '', nextStep: rv.nextStep ?? null, why: rv.nextStepWhy ?? '', plan: rv.plan ?? null } : null,
         remarks: r.talk.filter(t => !t.pass).slice(-6).map(t => ({ who: t.who, text: t.text })) }; }) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+// One room in full for a session (the room-clerk skill drafts a prereg from it, 2026-12-13): the raw case (rounds, the Head's reviews
+// with agree/disagree, the room block: brief, data check, on-file, power seat, talk) and the register rows that answer it. Picture
+// bytes never travel: images keep id and reading only.
+app.get('/api/research-shared/room', _rhShareGate, async (req, res) => {
+  try {
+    const id = String(req.query.id ?? '').trim();
+    if (!id) return res.status(400).json({ ok: false, error: 'id required' });
+    const st = await _rcStore();
+    const c = st.cases.find(x => x.id === id);
+    if (!c) return res.status(404).json({ ok: false, error: 'no such room' });
+    const slim = imgs => (Array.isArray(imgs) ? imgs.map(i => ({ id: i.id, reading: i.reading ?? i.text ?? null })) : undefined);
+    const out = { ...c, images: slim(c.images), rounds: c.rounds.map(r => ({ ...r, images: slim(r.images) })) };
+    res.json({ ok: true, room: out, register: await _rmLinks(c) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.get('/api/research-pod/concepts', async (req, res) => {

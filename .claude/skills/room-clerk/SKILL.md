@@ -18,17 +18,13 @@ the protocol's. Read `.claude/skills/research-protocol/SKILL.md`, its `reference
 
 ## The workflow
 
-**(a) Read the room.** Two ways in:
-
-- `node .claude/skills/research-director/scripts/shelf.mjs rooms` lists every room with the Head's headline, next step and plan.
-  Needs `RESEARCH_READ_TOKEN` (or the laptop's `ROE_PUSH_TOKEN`) in the environment, never on the command line or in a file.
-  The shared list route (`GET /api/research-shared/rooms`) carries the Head's **plan, headline, next step and why**, the title, the
-  question and the last six remarks. It does **not** carry the brief, the data check, the on-file list, the rounds or the Head's
-  agree / disagree (there is no shared single-room route yet).
-- For the full room, the owner opens `research.html#room=<id>`, saves `GET /api/research-room?id=<id>` from the browser (it is behind
-  the dashboard login, so a session cannot fetch it), and hands the file over. That JSON (the room view with its `timeline`) carries
-  everything. Until a shared detail route exists, this is how a full draft is made; from the shared list alone the draft leans on
-  the plan and leaves §1 to §3 and §7 mostly `<TODO>`, and says so in its clerk notes.
+**(a) Read the room.** `node .claude/skills/research-director/scripts/shelf.mjs room <room-id>` prints the full room: the brief,
+the rounds' headlines, every Head review with its next step and plan, the skeptic's remarks, the power clerk and the register rows
+that already answer it (`--json` for the raw reply). It needs `RESEARCH_READ_TOKEN` (or the laptop's `ROE_PUSH_TOKEN`) in the
+environment, never on the command line or in a file. The route is `GET /api/research-shared/room?id=` (raw case plus register rows;
+picture bytes never travel). `shelf.mjs rooms` lists every room with the Head's headline and next step, to find the id.
+`room_to_prereg.mjs <room-id>` fetches the same route itself. If a server predates the route, `--from-json <file>` takes the room
+view saved from `GET /api/research-room?id=<id>` in the browser, or the shared list row (plan only, with more TODOs).
 
 **(b) Draft.**
 
@@ -97,5 +93,5 @@ the room settled, and what is still a guess or an open question (the Head's ques
 ## Growing this skill
 
 When a draft section is wrong for a kind of room (a programme room, a dossier case, a room with two claims), fix the builder and add
-the case to the fixture, dated. When the shared detail route exists, add a `room <id>` command to `research-director/scripts/shelf.mjs`
-and let the drafter read it; remove the save-from-the-browser step above in the same change.
+the case to the fixture, dated. The shared detail route and `shelf.mjs room <id>` landed on 2026-12-13; if a field the drafter needs is
+missing from the raw case, add it to the route, not to a browser step.

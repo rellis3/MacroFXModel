@@ -32,7 +32,7 @@
 3. Concept cards (Theory Lab and C.OG education) in the researchers' reading.
 4. Test results posted back into the room as a message, with the count of changes tried on the idea.
 5. Pictures (screenshots) attached to a room message from this page (the case routes already accept them).
-- Built 2026-12-13: the room → prereg hand-off is the `room-clerk` skill (`.claude/skills/room-clerk/`): when the Head says preregister or architect, `scripts/room_to_prereg.mjs` drafts `forge/<STEM>_PREREG.md` and the CLAIMED register row from the Head's plan, the brief and the on-file list, with the room id in the prereg header. Still to come: a shared single-room route (`/api/research-shared/room?id=`), so a session gets the full room without the owner saving `GET /api/research-room?id=` from the browser.
+- Built 2026-12-13: the room → prereg hand-off is the `room-clerk` skill (`.claude/skills/room-clerk/`): when the Head says preregister or architect, `scripts/room_to_prereg.mjs` drafts `forge/<STEM>_PREREG.md` and the CLAIMED register row from the Head's plan, the brief and the on-file list, with the room id in the prereg header. Same day: `GET /api/research-shared/room?id=` (bearer, `_rhShareGate`) returns the raw case with its register rows, and `shelf.mjs room <id>` prints it, so a session gets the full room without the owner saving anything from the browser.
 
 ## The research hub (2026-11-12): one front door, two ways in
 

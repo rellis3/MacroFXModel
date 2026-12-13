@@ -520,6 +520,7 @@ export const CATALOGUE = {
   "/api/research-shared/paper": 6,
   "/api/research-shared/papers": 6,
   "/api/research-shared/queue": 0,
+  "/api/research-shared/room": 3,
   "/api/research-shared/rooms": 3,
   "/api/residual-fx8-forward": 6,
   "/api/residual-reversion-all": 0,

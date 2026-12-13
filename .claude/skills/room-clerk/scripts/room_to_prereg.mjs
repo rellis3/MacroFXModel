@@ -300,8 +300,12 @@ async function fetchSharedRoom(id) {
   const BASE = (process.env.RESEARCH_BASE_URL || 'https://macrofxmodel-production.up.railway.app').replace(/\/+$/, '');
   const TOKEN = (process.env.RESEARCH_READ_TOKEN || process.env.ROE_PUSH_TOKEN || '').trim();
   if (TOKEN.length < 24) throw new Error('No token: set RESEARCH_READ_TOKEN (or ROE_PUSH_TOKEN) in the environment, never on the command line. Or save the room JSON from the browser and use --from-json.');
-  const r = await fetch(`${BASE}/api/research-shared/rooms`, { headers: { authorization: `Bearer ${TOKEN}` } });
-  const d = await r.json().catch(() => ({ ok: false, error: `unreadable reply (${r.status})` }));
+  const get = async p => { const r = await fetch(`${BASE}${p}`, { headers: { authorization: `Bearer ${TOKEN}` } }); const d = await r.json().catch(() => ({ ok: false, error: `unreadable reply (${r.status})` })); return { r, d }; };
+  // The full room (raw case) from the shared detail route (2026-12-13); the list row only if the server predates it.
+  const full = await get(`/api/research-shared/room?id=${encodeURIComponent(id)}`);
+  if (full.r.ok && full.d.ok !== false && full.d.room) return full.d.room;
+  if (full.r.status !== 404) throw new Error(`${full.r.status}: ${full.d.error ?? 'failed'}`);
+  const { r, d } = await get('/api/research-shared/rooms');
   if (!r.ok || d.ok === false) throw new Error(`${r.status}: ${d.error ?? 'failed'}`);
   const room = (d.rooms ?? []).find(x => x.id === id);
   if (!room) throw new Error(`no room ${id} on the shelf. Rooms: ${(d.rooms ?? []).slice(0, 20).map(x => x.id).join(', ')}`);
