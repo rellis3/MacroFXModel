@@ -184,3 +184,13 @@ test('core brain: cbPriced and nextDecisions read the core store (m3/m6/m12 bp a
   const W = buildWeekAhead({ start: '2026-11-30', now: Date.parse('2026-11-29T18:00:00Z'), events: [], core });
   assert.equal(W.priced[0].m3.bp, 19.6); assert.equal(W.nextDecisions.find(x => x.ccy === 'GBP').priced.bp, 4);
 });
+
+test('one central-bank decision is one meeting and one lead slot: the rate and its vote count are not two', async () => {
+  const { oneDecision, topEvents } = await import('./helixWeekCore.js');
+  const ms = Date.parse('2026-12-17T12:00:00Z');
+  const rows = [{ ccy: 'GBP', event: 'MPC Official Bank Rate Votes', cb: true, date: '2026-12-17', ms, forecast: '6-0-3' }, { ccy: 'GBP', event: 'Official Bank Rate', cb: true, date: '2026-12-17', ms, forecast: '3.75%' },
+    { ccy: 'USD', event: 'Core PPI m/m', cb: false, tier1: true, date: '2026-12-15', ms: ms - 2 * 864e5 }, { ccy: 'EUR', event: 'Main Refinancing Rate', cb: true, date: '2026-12-17', ms: ms + 3600e3 }];
+  const one = oneDecision(rows);
+  assert.equal(one.filter(x => x.ccy === 'GBP').length, 1); assert.equal(one.find(x => x.ccy === 'GBP').event, 'Official Bank Rate', 'the rate row leads');
+  assert.deepEqual(topEvents(rows).map(x => x.event), ['Core PPI m/m', 'Official Bank Rate', 'Main Refinancing Rate'], 'a tier-one US print ties a decision; the earlier leads');
+});

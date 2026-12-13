@@ -358,7 +358,23 @@ export function calendarRows(events, from, to, { reactions = [] } = {}) {
     .sort((a, b) => a.ms - b.ms);
 }
 const rankScore = x => (x.cb ? 3 : 0) + (x.tier1 ? 2.5 : 0) + (x.big ? 1 : 0) + (x.ccy === 'USD' ? 0.5 : 0);
-export const topEvents = (rows, n = 3) => [...rows].sort((a, b) => rankScore(b) - rankScore(a) || a.ms - b.ms).slice(0, n);
+// one central-bank decision, one row: a bank's rate and its vote count print at the same minute (13 Dec 2026: the BoE filled two of the three lead slots and
+// was named twice in the meetings line); the rate row leads
+const isVotes = x => /\bvotes?\b/i.test(String(x?.event ?? ''));
+export function oneDecision(rows) {
+  const out = [], seen = new Map();
+  for (const x of [...rows].sort((a, b) => Number(isVotes(a)) - Number(isVotes(b)))) {
+    if (!x.cb) { out.push(x); continue; }
+    const k = `${x.ccy}|${x.date ?? ''}|${x.ms ?? ''}`; if (seen.has(k)) continue; seen.set(k, x); out.push(x);
+  }
+  return out.sort((a, b) => (a.ms ?? 0) - (b.ms ?? 0));
+}
+// the lead: one slot per release (prints in the same currency at the same minute are one release, the highest-ranked leads)
+export function topEvents(rows, n = 3) {
+  const out = [], seen = new Set();
+  for (const x of oneDecision(rows).sort((a, b) => rankScore(b) - rankScore(a) || a.ms - b.ms)) { const k = `${x.ccy}|${x.ms}`; if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; }
+  return out;
+}
 
 // ── the validated base rates the week-ahead may say (js/deskEvidence.js; the test checks each id exists with this verdict) ──
 // An entry the code audit (js/evidenceAudit.js) reopened or could not verify is cited as CONTEXT, never as validated: it keeps
@@ -471,7 +487,7 @@ export function buildWeekAhead(inp = {}) {
   const mon = week[0], fri = week[4], now = inp.now ?? Date.now(), missing = [];
   const rows = calendarRows(inp.events ?? [], mon, fri, { reactions: inp.reactions ?? [] }); if (!rows.length) missing.push('calendar');
   const priced = cbPriced(inp.cbx, inp.core);
-  const meetings = rows.filter(x => x.cb).map(x => ({ ...x, bank: BANK[x.ccy] ?? x.ccy, priced: priced.find(p => p.ccy === x.ccy) ?? null }));
+  const meetings = oneDecision(rows.filter(x => x.cb)).map(x => ({ ...x, bank: BANK[x.ccy] ?? x.ccy, priced: priced.find(p => p.ccy === x.ccy) ?? null }));
   const closures = (Array.isArray(inp.closures) ? inp.closures : []).filter(c => c?.date >= mon && c?.date <= fri).slice(0, 12);
   const cot = cotWeek(inp.cot, { asOf: addDays(mon, -3), ...('cotCore' in inp ? { core: inp.cotCore } : {}) }); if (!cot) missing.push('cot');
   const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: {}, vixHist: inp.vixHist, end: addDays(mon, -3) });
