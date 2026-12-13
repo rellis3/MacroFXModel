@@ -11,7 +11,9 @@
 //   GET  /api/helix/record       owner-only: ?date=YYYY-MM-DD, the day's record
 // Every cache is a single slot with one shared promise in flight, so a burst of requests costs one build. Read-only except the record. DESCRIPTION ONLY.
 import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS, core2ySeries, CORE2Y } from './helixData.js';
-import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates } from './jarvis/helixWeekCore.js';
+import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates, releaseExplain, usualAt } from './jarvis/helixWeekCore.js';
+import { buildScenarios } from './core/releaseScenarios.js';
+import { releaseHistory } from './releaseHistory.js';
 import { closuresBetween } from './marketCalendars.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
 
@@ -32,7 +34,7 @@ export function slot(build, ttlMs, { now = () => Date.now(), keepMs = 24 * 3600e
 
 const POINTS_KEEP = 400, ROWS_KEEP = 40;
 export function mountHelixRoutes(app, deps) {
-  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now(), coreCbp = null, coreY2 = null } = deps;
+  const { ownerOnly, r2GetJSON, r2ListKeys, r2Ok = () => true, archive, drill = async () => null, fetchRange = null, selfFetch, log = console, now = () => Date.now(), coreCbp = null, coreY2 = null, surpriseStore = null } = deps;
   const seriesOf = async keys => {
     const out = {};
     await Promise.all(keys.map(async k => { try { const j = await r2GetJSON(`archive/series/${k}.json`); if (j?.points) out[k] = j.points.slice(-POINTS_KEEP); } catch (e) { /* missing series = empty row */ } }));
@@ -172,11 +174,27 @@ export function mountHelixRoutes(app, deps) {
       // 13 Dec 2026: just after a restart the calendar's first fetch outran the 20 s wait and the block came out with no week; it is asked once more (by then the
       // calendar module has its rows), and a block still without a calendar is not kept (below), so the next caller tries again
       let evs = evList(ev); if (!evs.length) evs = evList(await self(cookie, '/api/events'));
-      return buildWeekAhead({ start: wk[0], now: now(), events: evs, core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
-        relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
+      const relRows = Array.isArray(rel?.rows) ? rel.rows : [];
+      const blk = buildWeekAhead({ start: wk[0], now: now(), events: evs, core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
+        relRows, m15 });
+      // RELEASE SCENARIOS (owner 2026-12-13, js/core/releaseScenarios.js, served at /api/release-scenarios): above / in line / below for each big release, from the
+      // surprise store's record and the release study's first half hour; the banks' first-half-hour size on the same ordinary-half-hour scale as the data releases
+      if (blk?.ok !== false) {
+        let store = null; try { store = surpriseStore ? await surpriseStore() : null; } catch (e) { log.warn?.('[helix] scenarios: surprise store', e.message); }
+        const usual = (key, hm) => { const u = usualAt(m15?.[key], hm); return u > 0 ? u : null; };
+        const cbSizes = releaseExplain((blk.meetings ?? []).map(x => ({ ...x, cb: false, big: true })), { relRows, usual, cap: 20 });
+        blk.scenarios = buildScenarios(blk, { relRows, historyOf: store ? (country, event) => releaseHistory(store, { country, event, n: 40, now: now() }) : () => null,
+          cbSize: x => cbSizes.find(y => y.ccy === x.ccy && y.ms === x.ms)?.hist ?? null });
+      }
+      return blk;
     }).then(v => { if (v?.missing?.includes('calendar')) weekCache.delete(`a|${wk[0]}`); return v; });
   }
 
+  // GET /api/release-scenarios?start=YYYY-MM-DD: the week's release scenarios (core layer 3, js/core/releaseScenarios.js), from the week-ahead block. History with its count.
+  app.get('/api/release-scenarios', ownerOnly, (req, res) => {
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.start ?? '')) ? String(req.query.start) : londonIso(now());
+    send(res, weekAhead(start, req.headers.cookie ?? '').then(b => b?.scenarios ?? { ok: false, error: b?.error ?? 'no week-ahead block' }), 120);
+  });
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
   app.get('/api/funding-board', (_req, res) => send(res, funding()));
   app.get('/api/vol-terrain', (_req, res) => send(res, terrain(), 120));

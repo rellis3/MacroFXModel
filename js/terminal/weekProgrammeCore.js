@@ -238,6 +238,23 @@ const SAME_MINUTE = ['Out at the same minute', 'Alongside it', 'In the same rele
 /** A release name inside a sentence: ordinary words in lower case, acronyms kept ("Average Hourly Earnings (YoY)" is "average hourly earnings over the year"). */
 const lc = n => clean(n).replace(/\s*\(YoY\)/i, ' over the year').replace(/\s*\(MoM\)/i, ' over the month').replace(/\b([A-Z])([a-z]+)\b/g, (m, p, q) => p.toLowerCase() + q);
 const alsoSay = y => { const n = lc(y.event); return `${/^(average|unemployment|employment|trade|current|core)/.test(n) ? 'the ' : ''}${n}`; };
+// THE RELEASE SCENARIOS (owner 2026-12-13, js/core/releaseScenarios.js; the Letter's "Above or Below" page reads the same rows): which way the release's main market
+// went in the first 30 minutes after a beat and after a miss, with the count, and always the tested line that it has not held to the close. History, never a call.
+const scenOf = (a, x) => (a.scenarios?.rows ?? []).find(y => y.ccy === x.ccy && Date.parse(y.at) === x.ms) ?? null;
+const SC_CAVEAT = ['That is the first half hour only: in our test of big US releases, the first move did not carry on to the close.', 'Only the first half hour, though: in our tests that first move has not lasted to the close.', 'A first-half-hour pattern only; in our tests it did not hold to the close.'];
+export function scenarioSay(sc, i = 0) {
+  if (!sc?.direction || !(sc.cases ?? []).length) return '';
+  const mk = sc.direction.id === 'gold' ? 'gold' : sc.direction.id === 'nq' ? 'the Nasdaq' : label(String(sc.direction.id).toUpperCase());
+  const part = c => { const n = c.up + c.down, k = Math.max(c.up, c.down); if (!(n > 0) || k / n < 2 / 3) return `${mk} went both ways`; return `${mk} ${c.up >= c.down ? 'rose' : 'fell'} in the first half hour ${numWord(k)} times out of ${numWord(c.n)}`; };
+  const hot = sc.cases.find(c => c.case === 'hot'), cold = sc.cases.find(c => c.case === 'cold'), w = /JOBS$|^NFP$/.test(sc.family ?? '') ? ['stronger', 'weaker'] : ['above', 'below'];
+  const t = [`On our stored history: after a print ${w[0]} than forecast, ${part(hot)}; after one ${w[1]}, ${part(cold)}.`];
+  return `${t[0]} ${SC_CAVEAT[i % SC_CAVEAT.length]}`;
+}
+export function cbRecordSay(sc) {
+  const r = sc?.record; if (!r || !(r.n >= 6)) return '';
+  const off = r.above + r.below, since = String(r.first ?? '').slice(0, 4), b = sc.bank ?? 'the bank';
+  return off === 0 ? `In the ${numWord(r.n)} decisions on our records since ${since}, ${b} has always matched the consensus.` : `On our records since ${since}, ${b} has matched the consensus ${numWord(r.inline)} times out of ${numWord(r.n)}.`;
+}
 /** One scene per big release: what it is, why markets care, the consensus and the previous print, the other prints at that minute, and the desk's history after it. */
 function whyScenes(a) {
   const ex = (a.explain ?? []).filter(x => explainSay(x.event, x.ccy) || x.hist).slice(0, 3); if (!ex.length) return null;
@@ -247,6 +264,7 @@ function whyScenes(a) {
     const also = (x.also ?? []).filter(y => figSay(y.forecast)).slice(0, 3).map(y => `${alsoSay(y)}, forecast at ${figSay(y.forecast)}`);
     if (also.length) t.push(`${SAME_MINUTE[i % 3]}: ${list(also)}.`);
     t.push(histSay(x.hist, i));
+    t.push(scenarioSay(scenOf(a, x), i));
     const rows = [[`${shortDay(x.date)} ${x.time} UK`, `${x.ccy}`], ['CONSENSUS', x.forecast ?? '–'], ['PREVIOUS', x.previous ?? '–'], ...(x.also ?? []).slice(0, 3).map(y => [String(y.event).slice(0, 28), `${y.forecast ?? '–'} (prev ${y.previous ?? '–'})`]),
       ...(x.hist ? [[`USUAL 30 MIN · ${label(x.hist.key)}`, `±${x.hist.abs30}% · ${timesFig(x.hist.x30)} a normal 30m`], ['HISTORY', `${x.hist.n} releases${x.hist.from ? ` since ${String(x.hist.from).slice(0, 7)}` : ''}`]] : [])];
     const html = `<div class="bp-grid bp-g2"><section class="bp-box"><h3>${esc(String(x.event).toUpperCase().slice(0, 40))}</h3>${rowsHtml(rows)}</section><section class="bp-box"><h3>THE WEEK</h3>${timelineHtml(a.events ?? [], dates, { pylons: true, focus: x.date })}</section></div><div class="bp-foot">Consensus and previous as the calendar publishes them. The usual move is the median absolute 30-minute move over the desk's past releases of this family, against an ordinary half hour of the four weeks before. Size, not direction.</div>`;
@@ -442,6 +460,7 @@ export const WEEK_SCENES = {
       if (f) t.push(f === pv ? `For ${x.bank}, economists expect no change, with the rate held at ${f}.` : `For ${x.bank}, the consensus is ${f}${pv ? `, from ${pv} now` : ''}.`);
       if (p?.m3) t.push(`Three months out, ${p.m3.bp === 0 ? 'futures price no change from the policy rate' : `futures price ${bpWords(p.m3.bp)} of ${p.m3.bp > 0 ? 'hikes' : 'cuts'}`}${fin(p.m3.weekBp) && p.m3.weekBp ? `; a week ago that price was ${bpWords(Math.abs(p.m3.weekBp))} ${p.m3.weekBp > 0 ? 'lower' : 'higher'}` : ', little changed on the week'}.`);
       if (p?.m12) t.push(`A year out, the strip sits ${bp(p.m12.bp)}${fin(p.m12.weekBp) && p.m12.weekBp ? `, ${bpWords(Math.abs(p.m12.weekBp))} ${p.m12.weekBp > 0 ? 'higher' : 'lower'} than a week ago` : ''}.`);
+      { const cr = cbRecordSay(scenOf(a, x)); if (cr) t.push(cr); }
     }
     if (spk.length) t.push(`Speakers on the calendar: ${list(spk.slice(0, 3).map(x => `${clean(x.event).replace(/\s*Speaks\b/i, '')} on ${wday(x.date)} at ${x.time}`))}${spk.length > 3 ? `, and ${numWord(spk.length - 3)} more` : ''}.`);
     const ev = cbEvPick(evs);

@@ -248,6 +248,7 @@ html.still .boot div{opacity:1}
 .lvrow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}.lvrow:last-child{border:0}.lvname b{display:block;font:700 14px var(--sans);color:var(--ink)}.lvname span{font:11.5px var(--mono);color:var(--ink2)}
 .lvsvg{width:100%;height:auto;overflow:visible}.lvsvg text{font:10.5px var(--mono);fill:var(--ink2)}.lvsvg .pxl{fill:var(--accent);font-weight:700}.lvkey{display:flex;flex-wrap:wrap;gap:14px;font:11px var(--mono);color:var(--ink2);margin-top:8px}.lvkey i{display:inline-block;width:18px;height:8px;margin-right:5px;vertical-align:middle;border-radius:2px}
 .cod svg{width:100%;height:auto}.cod svg text{font:11px var(--mono);fill:var(--ink2)}.cod .cap{font:15px/1.55 var(--sans);color:var(--ink);margin:10px 0 0}
+.sccases{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.sccases .kicker{display:block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.scbar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin:4px 0 2px}.scbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .posrow,.optrow{display:grid;grid-template-columns:150px 1fr 230px;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font:12px var(--mono);color:var(--ink2)}.posrow b,.optrow b{font:600 13.5px var(--sans);color:var(--ink)}.posrow svg,.optrow svg{width:100%;height:22px;overflow:visible}
 .graded{margin-top:12px;font:12px/1.6 var(--mono);color:var(--ink2)}.graded b{color:var(--ink)}.graded .y{color:var(--ok)}.graded .n{color:var(--dn)}
 .disc1{text-align:center;font:10.5px var(--mono);color:var(--ink3);margin-top:2px;letter-spacing:.04em}
@@ -496,6 +497,9 @@ function buildPages(e) {
   if (ed3) plan.push(['three', WK ? 'The Week in Three' : 'The Three Things', WK ? 'What was expected, what happened, and the story told' : 'What mattered, in order, and what would change the picture']);
   const storyOn = !!(e.story?.say || e.story?.stories?.length || (e.lead ?? []).join(' ').split(/\s+/).length >= 40);      // a one-line lead alone (the evening, no Editor story) is not a page
   if (storyOn) plan.push(['story', 'The Story', e.part === 'weekahead' ? 'The releases that lead the week, and why they matter' : e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
+  const scD = (e.scenarios?.rows ?? []).filter(x => x.kind === 'data'), scC = (e.scenarios?.rows ?? []).filter(x => x.kind === 'cb');
+  if (scD.length) plan.push(['scen', 'Above or Below', `${scD.length} big release${scD.length > 1 ? 's' : ''}: what the first half hour did after a beat and after a miss`]);
+  if (scC.length) plan.push(['scencb', 'The Central Banks', `${scC.length} decision${scC.length > 1 ? 's' : ''}: how often each bank has matched the forecast`]);
   const cod = (() => { const S = e.charts?.series ?? {}, k = (e.edited && e.editor?.chart?.key && S[e.editor.chart.key]) ? e.editor.chart.key : e.charts?.pick; return k && S[k] ? S[k] : null; })();
   if (cod) plan.push(['cod', 'Chart of the Day', cod.name]);
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
@@ -625,6 +629,12 @@ function buildPages(e) {
     h += `<p class="small">Implied: at-the-money options${e.options.asOf ? ` (${esc(fmtDay(e.options.asOf))})` : ''}, annualised. Realised: from the last 20 daily high-to-low ranges (Parkinson), annualised. Options usually cost a little more than realised, the insurer's margin, so the grey band (0.8× to 1.25×) counts as fair. A description of prices, not a forecast.</p>`;
     add('options', 'Cheap or Dear', h + fol('options') + '</div>');
   }
+
+  // ABOVE OR BELOW (owner 2026-12-13): the release scenarios (js/core/releaseScenarios.js), the same rows the Week Ahead programme reads. History with its count, never a call.
+  const scSplit = c => { const n = c.up + c.down || 1, u = Math.round(c.up / n * 100); return `<div class="scbar" title="${c.up} up, ${c.down} down"><i style="width:${u}%"></i></div><span class="small">${c.up} up · ${c.down} down · of ${c.n}</span>`; };
+  const scCard = x => `<div class="card"><b>${esc(x.when)} · ${esc(x.ccy ?? '')} ${esc(x.event)}</b>${x.lines.map(l => `<p>${esc(l)}</p>`).join('')}${x.cases.length ? `<div class="sccases">${x.cases.map(c => `<div><span class="kicker">${c.case === 'hot' ? 'After a beat' : 'After a miss'}${x.market ? ` · ${esc(x.market)}, first 30 min` : ''}</span>${scSplit(c)}<p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}</div>`;
+  if (scD.length) add('scen', 'Above or Below', `<div class="sheet">${head('Above or Below', 'If it comes in above or below', 'For each big release: how often it has beaten the forecast, how big its first half hour usually is, and which way its main market went in the first 30 minutes after a beat and after a miss. Counted from our stored releases.')}<div class="grow">${scD.map(scCard).join('')}</div><p class="small"><b>${esc(e.scenarios.caveat)}</b> A beat or a miss is the print against the consensus forecast; jobs reports are read as stronger or weaker than forecast.</p>${fol('scen')}</div>`, false);
+  if (scC.length) add('scencb', 'The Central Banks', `<div class="sheet">${head('The Central Banks', 'What is expected, and how often they deliver', 'Each decision this week: the consensus, what markets price, how often the bank has matched the consensus on our records, and how big the first half hour after its decisions usually is.')}<div class="grow">${scC.map(scCard).join('')}</div>${fol('scencb')}</div>`, false);
 
   // POSITIONING (Crown): the speculators' net futures positions as a percentile of three years
   if (ps.length) {

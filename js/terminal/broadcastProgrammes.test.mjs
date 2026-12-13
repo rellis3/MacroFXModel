@@ -72,3 +72,13 @@ test('TO WATCH TODAY (owner 2026-12-12, Grok on the morning): before the morning
   const pm = planBroadcast({ now: new Date('2026-12-10T21:05:00Z'), events }, { hooks: [], mode: 'quick' });
   assert.doesNotMatch(pm.items[pm.items.length - 1].text, /To watch today/);
 });
+
+test('the release scenarios on air (owner 2026-12-13): the count each side, the caveat always, never a call', async () => {
+  const { scenarioSay, cbRecordSay } = await import('./weekProgrammeCore.js');
+  const sc = { family: 'CAJOBS', direction: { id: 'usdcad' }, cases: [{ case: 'hot', n: 16, up: 4, down: 12 }, { case: 'cold', n: 11, up: 10, down: 1 }] };
+  const t = scenarioSay(sc, 0);
+  assert.match(t, /stronger than forecast, .* fell in the first half hour twelve times out of (sixteen|16); after one weaker, .* rose in the first half hour ten times out of eleven\./);
+  assert.match(t, /did not carry on to the close/); assert.doesNotMatch(t, /\b(buy|sell|long|short)\b/i);
+  assert.equal(scenarioSay({ cases: [] }), ''); assert.equal(scenarioSay(null), '');
+  assert.match(cbRecordSay({ bank: 'the Bank of England', record: { n: 60, above: 1, inline: 57, below: 2, first: '2015-02-05' } }), /matched the consensus (fifty-seven|57) times out of (sixty|60)/);
+});

@@ -13,6 +13,7 @@
 // number heard must be in a fact. A show is published only from a model script (the route refuses the template: reading a lesson out is not a show).
 import { lint, GLOSSARY, GRADE_SAY, london, cbFromCore, earNum, rateNum, WHY_FAMILY, SPEECH_RE, SIGNOFF, BASE_RATES, PLAN, KINDS, BANK, CCY_NAME, CTRY_CCY, isoDayWords } from './helixPodcastCore.js';
 import { familyOf } from '../releasePlaybook.js';
+import { casesFor, idsFor, CAVEAT as SCEN_CAVEAT } from '../core/releaseScenarios.js';
 
 const fin = Number.isFinite;
 const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -325,7 +326,7 @@ export function bigReleasesOn(events, dateIso) {
   return out.slice(0, 3);
 }
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export function previewPack({ groups, history = {}, rr = null, core = null, oddsPre = [], evidence = [], nowMs }) {
+export function previewPack({ groups, history = {}, rr = null, core = null, oddsPre = [], evidence = [], relRows = [], nowMs }) {
   const p = packer();
   if (!groups?.length) return null;
   const ccys = new Set();
@@ -340,6 +341,10 @@ export function previewPack({ groups, history = {}, rr = null, core = null, odds
       if (x.actual == null || x.forecast == null) continue;
       p.push('history', `hist-${gi}-${i}`, `In ${mo} ${d.getUTCFullYear()} it came in at ${x.actual} against a forecast of ${x.forecast}${x.beat === 'above' ? ', above forecasts' : x.beat === 'below' ? ', below forecasts' : ', in line'}.`, '/api/release-history (surprise store)', x.date ?? null);
     }
+    // the release scenarios (owner 2026-12-13, js/core/releaseScenarios.js; the Week Ahead programme and the Letter say the same counts): which way the main market went in the
+    // first half hour after a beat and after a miss, with n, and always the tested line that it has not held to the close
+    const sc = casesFor(relRows, gr.family, idsFor(ccy));
+    if (sc.direction) p.push('history', `scen-${gi}`, `${sc.cases.map(c => c.text).join(' ')} ${SCEN_CAVEAT}`, 'analysis/output/release_layer1 (the release study, first 30 minutes)', sc.direction.to ?? null);
     const past = [...(rr?.live ?? []), ...(rr?.recent ?? [])].filter(x => x.family === gr.family), by = {};
     for (const x of past) for (const m of x.markets ?? []) if (fin(m.m30)) (by[m.label] ??= { unit: m.unit, v: [] }).v.push(Math.abs(m.m30));
     const med = a => { const s = [...a].sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
@@ -365,7 +370,8 @@ export function previewPack({ groups, history = {}, rr = null, core = null, odds
     desc: `The night before ${hn}: what is due, why it matters, how the last few came in, and what is priced. Never which way.`,
     brief: [
       'SHOW: Release preview, the night before a big release, about five minutes. Sophie hosts; Hannah carries the macro (why it matters, what the central bank is watching); Tom carries the record (how the last few came in, the usual first half hour, the base rates with grades).',
-      'Explain what the consensus is and why the reaction follows the surprise, not the number. Say what is priced, and what would count as a surprise either way, without ever saying which is more likely or which way markets go.',
+      'Explain what the consensus is and why the reaction follows the surprise, not the number. Say what is priced, and what would count as a surprise either way, without ever saying which is more likely or which way markets will go.',
+      'Where the record gives it, say which way the main market went in the first half hour after past beats and misses, with the count, and always add that in our tests that first move did not hold to the close. It is history, never a call on tomorrow.',
     ],
   });
 }

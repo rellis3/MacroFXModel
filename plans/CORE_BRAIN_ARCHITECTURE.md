@@ -295,6 +295,7 @@ Owner: "like for like ... just migrate it to the brand new architecture". Every 
 | `risk-flags` | 3 | Risk flags | /api/risk-flags |
 | `funding-read` | 3 | Dollar funding read | /api/funding-read |
 | `cb-expectations` | 3 | Central-bank expectations board | /api/cb-expectations |
+| `release-scenarios` | 3 | Release scenarios (2026-12-13): per big release of the week, its record against forecast, the first half hour against an ordinary one, the first-30-minute direction after above / below prints with n (data only), banks: consensus matched; never held to the close (js/core/releaseScenarios.js) | /api/release-scenarios |
 | `fed-path` | 3 | Fed path | /api/fed-path |
 | `rates-board` | 3 | Rates board | /api/rates-board |
 | `vol-forecast` | 3 | Vol forecast | /api/vol-forecast |

@@ -126,3 +126,19 @@ console.log('helixLetterCore: ok');
   for (const p of LETTER_PARTS) if (!re.test(`2026-12-13-${p}`)) throw new Error(`the friends' site refuses ${p} issues: add it to LETTER_ID in cog-standalone/server.js`);
   console.log('helixLetterCore friends-site ids: ok');
 }
+
+{ // the week-ahead issue carries the release scenarios: cases kept apart from the lines, the caveat once, trade words dropped
+  const { scenariosBlock } = await import('./helixLetterCore.js');
+  const cav = 'That is the first half hour only.';
+  const b = scenariosBlock({ caveat: cav, version: 'core-rs-1', rows: [
+    { kind: 'data', day: 'Friday', time: '13:30', ccy: 'CAD', event: 'Employment Change', direction: { label: 'USD/CAD' },
+      cases: [{ case: 'hot', n: 16, up: 4, down: 12, text: 'After a print stronger than forecast, USD/CAD fell 12 times out of 16.' }],
+      lines: ['The forecast is 10K.', 'After a print stronger than forecast, USD/CAD fell 12 times out of 16.', cav, 'Go long the loonie into it.'] },
+    { kind: 'cb', day: 'Thursday', time: '12:00', ccy: 'GBP', event: 'Official Bank Rate', bank: 'the Bank of England', cases: [], lines: ['Economists expect 3.75%.'] },
+    { kind: 'data', lines: [] }] });
+  assert.equal(b.rows.length, 2);
+  assert.deepEqual(b.rows[0].lines, ['The forecast is 10K.']);
+  assert.equal(b.rows[0].cases[0].up, 4); assert.equal(b.rows[0].when, 'Fri 13:30'); assert.equal(b.caveat, cav);
+  assert.equal(scenariosBlock(null), null);
+}
+console.log('scenarios block ok');

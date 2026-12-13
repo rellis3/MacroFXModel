@@ -38146,6 +38146,7 @@ try {
     coreCbp: () => _coreCbpStore(),   // core brain (2026-12-03): Helix week's central-bank pricing, in process (js/core/cbPricing.js), not /api/cb-expectations
     coreCot: () => _coreCotStore(),   // core brain (2026-12-03): Helix week positioning (net % of OI + week change, currency terms) from js/core/cot.js, not recomputed from /api/desk-cot-history
     coreY2: () => _y2Read(),          // core brain (2026-12-03): /api/g10-rates and Helix week 2y legs from the core 2y store (KV yield2y_daily_v1), not the archive's
+    surpriseStore: async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; return _relHistCache.rows; },   // the release scenarios' record (2026-12-13), the Calendar drill's cache
     drill: async () => { if (!_drillBundle.data || Date.now() - _drillBundle.at > 24 * 3600_000) await _refreshDrillBundle().catch(() => {}); return _drillBundle.data; },
     fetchRange: process.env.OANDA_KEY ? (sym, gran, fromISO, toISO) => fetchOandaCandleRange(_liqGateOandaSym(sym), gran, fromISO, toISO) : null,
     selfFetch: async (p, { cookie = '' } = {}) => {

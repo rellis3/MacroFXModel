@@ -223,7 +223,23 @@ export function buildWeekAheadEdition({ blk, items, sun, now = Date.now(), extra
   };
   try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
   try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  try { e.scenarios = scenariosBlock(blk?.scenarios); } catch { e.scenarios = null; }
   return e;
+}
+/**
+ * The release scenarios page (owner 2026-12-13; js/core/releaseScenarios.js, the same rows the Week Ahead programme reads): per big release its record against the
+ * forecast, the first half hour against an ordinary one and, for data, which way the main market went in the first 30 minutes after above- and below-forecast prints, with n.
+ * The caveat travels with the block. History with its count, never a call. null when the block has no rows.
+ */
+export function scenariosBlock(sc, { cap = 8 } = {}) {
+  const rows = (sc?.rows ?? []).filter(x => x?.lines?.length).slice(0, cap).map(x => {
+    const caseTexts = new Set((x.cases ?? []).map(c => c.text));
+    return { kind: x.kind === 'cb' ? 'cb' : 'data', when: `${String(x.day ?? '').slice(0, 3)} ${x.time ?? ''}`.trim(), ccy: x.ccy ?? null, event: publicText(String(x.event ?? '')).slice(0, 70),
+      bank: x.bank ?? null, market: x.direction?.label ?? null,
+      lines: x.lines.filter(l => l !== sc.caveat && !caseTexts.has(l)).map(l => publicText(l).slice(0, 260)).filter(Boolean).slice(0, 4),
+      cases: (x.cases ?? []).map(c => ({ case: c.case === 'cold' ? 'cold' : 'hot', n: c.n, up: c.up, down: c.down, text: publicText(c.text).slice(0, 220) })) };
+  });
+  return rows.length ? { rows, caveat: publicText(sc.caveat ?? ''), version: sc.version ?? null } : null;
 }
 export function buildEdition({ inp, items, part, date, now = Date.now(), label = k => k, dateOf = () => null, extras = {} }) {
   const s = sectionsFromPlan(items);

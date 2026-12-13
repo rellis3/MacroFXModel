@@ -67,6 +67,8 @@ export const ENGINES = {
   'risk-flags': E('/api/risk-flags', 3, 'Risk flags', 72),
   'funding-read': E('/api/funding-read', 3, 'Dollar funding read', 72),
   'cb-expectations': E('/api/cb-expectations', 3, 'Central-bank expectations board', 48),
+  // 2026-12-13 (owner: "if the priced rate happens, the last time that happened price did x"): per big release of the week, above / in line / below from stored history
+  'release-scenarios': E('/api/release-scenarios', 3, 'Release scenarios (each big release: its record against forecast, the first half hour against an ordinary one, the first-30-minute direction after above / below prints with n; banks: consensus matched; never held to the close)', 24 * 7, false),
   'fed-path': E('/api/fed-path', 3, 'Fed path', 48),
   'rates-board': E('/api/rates-board', 3, 'Rates board', 48),
   'vol-forecast': E('/api/vol-forecast', 3, 'Vol forecast', 48),
