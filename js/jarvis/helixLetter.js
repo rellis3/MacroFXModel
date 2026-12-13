@@ -16,7 +16,7 @@
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
-import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition } from './helixLetterCore.js';
+import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition, buildWeekAheadEdition, LETTER_PARTS } from './helixLetterCore.js';
 import { planWeek } from '../terminal/weekProgrammeCore.js';
 import { plainMarket, capStarts } from '../terminal/jarvisNames.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
@@ -29,6 +29,9 @@ const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_T
 const NOINDEX = 'noindex, nofollow, noarchive';
 const EDITOR_KV = 'helix_letter_editor_v1', EDITOR_DAY_CAP = 6, MODES = new Set(['off', 'shadow', 'live']);
 const editKey = id => `helix/letter/edit/${id}.json`;
+// the daily Editor (one model call) rewrites the morning and evening only; the weekly has its own Editor, the week ahead is printed from the programme's own words
+const DAILY = x => x?.part === 'morning' || x?.part === 'evening';
+const ID_RE = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-(${LETTER_PARTS.join('|')})$`);
 
 export async function mount(app, deps) {
   const { ownerOnly, r2, kv } = deps;
@@ -68,7 +71,7 @@ export async function mount(app, deps) {
     try {
       if (!r2On() || (await readMode()) === 'off') return;
       const idx = await r2.getJSON(INDEX_KEY).catch(() => null);
-      for (const top of (idx?.editions ?? []).filter(x => x.part !== 'weekly').sort(newestFirst).slice(0, 2)) {      // the newest two: a morning and an evening
+      for (const top of (idx?.editions ?? []).filter(DAILY).sort(newestFirst).slice(0, 2)) {      // the newest two: a morning and an evening
         const have = await r2.getJSON(editKey(top.id)).catch(() => null); if (have?.ok && (have.v ?? 1) >= EDITOR_VERSION) continue;      // an older brief's edit is written again once
         const e = await r2.getJSON(`helix/letter/${top.id}.json`).catch(() => null); if (!e) continue;
         const rec = await runEditor({ ...e, id: top.id }, await prevOf(top.id));
@@ -100,8 +103,35 @@ export async function mount(app, deps) {
     console.log(`[helix-letter] weekly issue ${v.id}: ${e.sections.length} chapters, ${e.markets.length} markets, editor ${ed ? 'yes' : 'no'}`);
     return { ok: true, id: v.id };
   };
+  // THE WEEK AHEAD ISSUE (owner 2026-12-13: "we should have a helix letter for the look ahead and this video included"): built from the Sunday programme's own
+  // block (deps.helixWeekAhead -> js/helixRoutes.js weekAhead) and scene texts (planWeek('weekahead')), dated its Sunday. Called when the Week Ahead video is
+  // published (js/jarvis/helixBroadcast.js), so the issue and its video go out together; POST /api/helix/letter/weekahead builds it by hand.
+  deps.letterWeekAhead = async ({ sun = null, cookie = '' } = {}) => {
+    if (!r2On()) return { ok: false, error: 'R2 not configured' };
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(sun ?? '')) ? sun : today();
+    const blk = deps.helixWeekAhead ? await deps.helixWeekAhead(day, cookie).catch(() => null) : null;
+    if (!blk?.ok) return { ok: false, error: 'no week-ahead block' };
+    let plan = null; try { plan = planWeek('weekahead', blk, { have: () => true, hour: 18, short: false, date: null, look: false }); } catch (err) { plan = null; }
+    const items = (plan?.items ?? []).map(it => (typeof it?.text === 'string' ? { ...it, text: capStarts(it.text) } : it));
+    const [cot, charts] = await Promise.all([deps.selfJson?.('/api/core/cot').catch(() => null), deps.selfJson?.('/api/core/macro-series/points?keys=hy,ig,us2y,us10y,tips,bei,tp10,vix,dxy,sofr').catch(() => null)]);
+    const e = buildWeekAheadEdition({ blk, items, sun: day, extras: { cot, charts } });
+    const v = validEdition(e); if (!v.ok) return v;
+    const old = await r2.getJSON(`helix/letter/${v.id}.json`).catch(() => null);
+    if (old?.builtAt) e.builtAt = old.builtAt;
+    await r2.putJSON(`helix/letter/${v.id}.json`, { ...e, id: v.id });
+    const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+    const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
+    await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
+    list = null; eds.delete(v.id);
+    console.log(`[helix-letter] week-ahead issue ${v.id}: ${e.sections.length} chapters, ${e.calendar.length} releases`);
+    return { ok: true, id: v.id };
+  };
+  app.post('/api/helix/letter/weekahead', ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try { res.json(await deps.letterWeekAhead({ sun: req.body?.sun ?? req.query.sun ?? null, cookie: req.headers.cookie ?? '' })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
   deps.letterHas = async id => !!(r2On() && await r2.getJSON(`helix/letter/${id}.json`).catch(() => null));
-  const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => x.part !== 'weekly' && editionKey(x.id) < editionKey(id)).sort(newestFirst)[0] ?? null; };      // the weekly has its own Editor
+  const prevOf = async id => { const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] }; return (idx.editions ?? []).filter(x => DAILY(x) && editionKey(x.id) < editionKey(id)).sort(newestFirst)[0] ?? null; };      // the weekly has its own Editor
 
   app.post('/api/helix/letter', ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -115,7 +145,7 @@ export async function mount(app, deps) {
       await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
       list = null; eds.delete(v.id);
       const mode = await readMode();
-      if (mode !== 'off' && r2On() && e.part !== 'weekly') { const prev = editions.filter(x => x.part !== 'weekly' && editionKey(x.id) < editionKey(v.id))[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
+      if (mode !== 'off' && r2On() && DAILY(e)) { const prev = editions.filter(x => DAILY(x) && editionKey(x.id) < editionKey(v.id))[0] ?? null; runEditor(e, prev).catch(() => {}); }   // after the reply: the broadcast does not wait for the editor
       res.json({ ok: true, id: v.id, editions: editions.length, editor: mode });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
@@ -129,7 +159,7 @@ export async function mount(app, deps) {
     const mode = String(req.body?.mode ?? ''); if (!MODES.has(mode)) return res.status(400).json({ ok: false, error: 'mode = off | shadow | live' });
     try { await kv.put(EDITOR_KV, JSON.stringify({ mode, at: new Date().toISOString() })); eds.clear(); res.json({ ok: true, mode }); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
-  const idOk = id => /^\d{4}-\d{2}-\d{2}-(morning|evening|weekly)$/.test(id);
+  const idOk = id => ID_RE.test(id);
   app.get('/api/helix/letter/edit/:id', ownerOnly, async (req, res) => {
     res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': NOINDEX });
     const id = String(req.params.id ?? ''); if (!idOk(id)) return res.status(400).json({ ok: false, error: 'bad id' });
@@ -154,7 +184,7 @@ export async function mount(app, deps) {
   // HOLD FOR THE VIDEO (owner 2026-12-11: "release the evening edition after the video so it can be included"): the paper is written at the start of the
   // programme and the video is uploaded ~25 minutes later. The newest edition stays off the public list until its video is matched, or HOLD_MAX after it
   // was built (a failed recording never loses the issue). A direct link still opens it.
-  const HOLD_MAX = 60 * 60_000, holdOf = part => (part === 'weekly' ? 5 * 3600_000 : HOLD_MAX);      // the weekly is written from 06:00 Saturday, its video goes up ~09:25
+  const HOLD_MAX = 60 * 60_000, holdOf = part => (part === 'weekly' ? 5 * 3600_000 : part === 'weekahead' ? 3 * 3600_000 : HOLD_MAX);      // the weekly is written from 06:00 Saturday, its video goes up ~09:25
   app.get('/api/helix/letter/public/index', async (_req, res) => {
     res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': NOINDEX });
     try {
@@ -170,7 +200,7 @@ export async function mount(app, deps) {
 
   app.get('/api/helix/letter/public/:id', async (req, res) => {
     res.set({ 'Cache-Control': 'public, max-age=120', 'X-Robots-Tag': NOINDEX });
-    const id = String(req.params.id ?? ''); if (!/^\d{4}-\d{2}-\d{2}-(morning|evening|weekly)$/.test(id)) return res.status(400).json({ ok: false, error: 'id = YYYY-MM-DD-morning | -evening | -weekly' });
+    const id = String(req.params.id ?? ''); if (!ID_RE.test(id)) return res.status(400).json({ ok: false, error: `id = YYYY-MM-DD-${LETTER_PARTS.join(' | -')}` });
     try {
       const hit = eds.get(id);
       if (hit && Date.now() - hit.at < ED_TTL) return res.json({ ok: true, edition: hit.e });

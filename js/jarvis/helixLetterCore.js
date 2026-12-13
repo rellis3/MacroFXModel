@@ -201,6 +201,30 @@ export function buildWeeklyEdition({ blk, items, ed = null, sat, now = Date.now(
     puzzle: ed.puzzle ?? null, people: ed.people ?? null, next: ed.next ?? null, signoff: ed.signoff ?? null, weekly: true };
   return e;
 }
+/**
+ * THE WEEK AHEAD ISSUE (owner 2026-12-13: the Sunday video had no Letter; every video gets its issue, built for the video's purpose): the same week-ahead block
+ * (js/jarvis/helixWeekCore.js buildWeekAhead, /api/helix/week-ahead) and the same scene texts (planWeek('weekahead')) the Sunday programme speaks, plus the whole
+ * week's calendar the video only skims. Dated its Sunday, like the video. Never a direction: the week's releases, why each matters, what is priced, the base rates.
+ */
+export function buildWeekAheadEdition({ blk, items, sun, now = Date.now(), extras = {} }) {
+  const s = sectionsFromPlan(items);
+  const say = x => `${x.day ?? ''} at ${x.time ?? ''} UK time${x.cb ? ': a central-bank decision' : x.tier1 ? ': a tier-one US release' : ''}.`;
+  const e = {
+    v: LETTER_VERSION, id: `${sun}-weekahead`, date: sun, part: 'weekahead', builtAt: new Date(now).toISOString(), title: 'THE HELIX LETTER · THE WEEK AHEAD',
+    week: { from: blk?.from ?? null, to: blk?.to ?? null, label: blk?.label ?? null },
+    standfirst: s.standfirst, lead: s.lead, sections: s.sections, markets: [], board: null,
+    calendar: (blk?.events ?? []).slice(0, 40).map(x => ({ time: `${String(x.day ?? '').slice(0, 3)} ${x.time ?? ''}`.trim(), country: x.ccy ?? null, event: String(x.event ?? '').slice(0, 80), impact: 'high',
+      forecast: x.forecast ?? null, previous: x.previous ?? null, actual: null })).filter(x => x.event),
+    odds: [], scorecard: [], expiries: null,
+    story: { title: 'The week ahead in brief', headline: null, say: null, against: null, question: null,
+      stories: (blk?.top ?? []).slice(0, 3).map(x => ({ title: `${x.ccy ?? ''} ${publicText(String(x.event ?? ''))}`.trim().slice(0, 60), text: publicText(say(x)).slice(0, 400), figure: x.time ?? null, figLabel: String(x.day ?? '').slice(0, 20) || null })).filter(x => x.title && x.text) },
+    chain: null, rates: null, stress: [], plumbing: null, ranges: null, awards: [], levels: null, options: null,
+    note: 'Description and education, not advice, never which way. Built from the same week data and words as the Helix Week Ahead programme.',
+  };
+  try { e.positioning = positioningBlock(extras.cot); } catch { e.positioning = null; }
+  try { e.charts = chartsBlock(extras.charts); } catch { e.charts = null; }
+  return e;
+}
 export function buildEdition({ inp, items, part, date, now = Date.now(), label = k => k, dateOf = () => null, extras = {} }) {
   const s = sectionsFromPlan(items);
   const e = {
@@ -230,10 +254,12 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
 }
 
 /** Server-side check of a posted edition: shape, size and the published rule (no desk call field anywhere). */
+/** Every programme with a video has its issue (owner 2026-12-13: "every video should be included as a page in a newsletter"). */
+export const LETTER_PARTS = ['morning', 'evening', 'weekly', 'weekahead'];
 export function validEdition(e) {
   if (!e || typeof e !== 'object') return { ok: false, error: 'no edition' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date ?? ''))) return { ok: false, error: 'date must be YYYY-MM-DD' };
-  if (!['morning', 'evening', 'weekly'].includes(e.part)) return { ok: false, error: 'part must be morning, evening or weekly' };
+  if (!LETTER_PARTS.includes(e.part)) return { ok: false, error: `part must be one of ${LETTER_PARTS.join(', ')}` };
   const raw = JSON.stringify(e); if (raw.length > MAX_BYTES) return { ok: false, error: `edition too large (${Math.round(raw.length / 1000)} KB)` };
   if (/"(call|ev|desk(?:Call|View|Bias))"\s*:/.test(raw)) return { ok: false, error: 'a desk call field is in the edition; the letter is public' };
   if (!Array.isArray(e.sections) || !e.sections.length) return { ok: false, error: 'no sections' };
@@ -242,7 +268,7 @@ export function validEdition(e) {
 
 /** The index entry kept for the list of editions. */
 /** Edition order: the evening comes after the morning of the same day (a plain id sort puts 'evening' first; it did until 2026-12-11). */
-export const editionKey = id => String(id ?? '').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2');      // the weekly (dated its Saturday) after everything that day
+export const editionKey = id => String(id ?? '').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2').replace(/-weekahead$/, '-3');      // the weekly (dated its Saturday) after everything that day
 export const newestFirst = (a, b) => (editionKey(a.id) < editionKey(b.id) ? 1 : -1);
 export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
   question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });

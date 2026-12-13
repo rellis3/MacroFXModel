@@ -38110,6 +38110,7 @@ let _helixRoutesApi = null;      // set when the Helix data routes mount (below)
 {
   const deps = {
     helixWeek: (end, cookie = '') => (_helixRoutesApi?.weekBlock ? _helixRoutesApi.weekBlock(end, cookie) : Promise.resolve(null)),
+    helixWeekAhead: (day, cookie = '') => (_helixRoutesApi?.weekAhead ? _helixRoutesApi.weekAhead(day, cookie) : Promise.resolve(null)),      // the Letter's week-ahead issue reads the Sunday video's block
     kv, PORT, express, ownerOnly: _ownerOnly, aiAnyKey: _aiAnyKey, callModel, parseModelJson: _parseModelJson,
     tgOn, tgSend: async text => { if (!tgOn('jarvis') || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },
     tgSendAs: async (sender, text) => { if (!tgOn(sender) || !state.tg?.token || !state.tg?.chatId) return false; return sendTelegram(state.tg.token, state.tg.chatId, text); },

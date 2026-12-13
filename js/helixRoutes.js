@@ -153,8 +153,13 @@ export function mountHelixRoutes(app, deps) {
   });
   app.get('/api/helix/week-ahead', ownerOnly, (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const q = String(req.query.start ?? ''), cookie = req.headers.cookie ?? '', wk = comingWeek(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonIso(now()));
-    cached(`a|${wk[0]}`, 20 * 60e3, async () => {
+    const q = String(req.query.start ?? '');
+    weekAhead(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonIso(now()), req.headers.cookie ?? '').then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
+  });
+  // THE WEEK AHEAD block, shared by the route above and the Letter's week-ahead issue (owner 2026-12-13: every video has its issue, from the same data)
+  function weekAhead(day, cookie = '') {
+    const wk = comingWeek(day);
+    return cached(`a|${wk[0]}`, 20 * 60e3, async () => {
       // plus (owner, 29 Nov 2026: the first run explained nothing) the release study's rows for the usual 30-minute move after each big release, and four weeks of 15-minute bars
       // for the release markets: the size of an ordinary half hour that move is measured against
       const addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
@@ -166,8 +171,8 @@ export function mountHelixRoutes(app, deps) {
       const cotC = await cotCore(cookie);   // core cot (2026-12-03): the positioning block's numbers
       return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
         relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
-    }).then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
-  });
+    });
+  }
 
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
   app.get('/api/funding-board', (_req, res) => send(res, funding()));
@@ -201,5 +206,5 @@ export function mountHelixRoutes(app, deps) {
     try { const j = r2Ok() ? await r2GetJSON(`helix/days/${date}.json`) : null; res.json(j ? { ok: true, ...j } : { ok: false, error: 'no record for that day' }); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
-  return { g10, funding, rollHealth, stress, terrain, weekBlock };      // weekBlock: the written weekly reads the same block as the video (owner 2026-12-12)
+  return { g10, funding, rollHealth, stress, terrain, weekBlock, weekAhead };      // weekBlock: the written weekly reads the same block as the video (owner 2026-12-12)
 }

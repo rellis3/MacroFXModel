@@ -308,7 +308,7 @@ document.addEventListener('mousemove', e => { const t = e.target.closest?.('[dat
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
 
 // ---------- the pieces ----------
-const partWord = e => (e.part === 'evening' ? 'Evening' : e.part === 'weekly' ? 'The Week' : 'Morning');
+const partWord = e => (e.part === 'evening' ? 'Evening' : e.part === 'weekly' ? 'The Week' : e.part === 'weekahead' ? 'The Week Ahead' : 'Morning');
 const CODE = { 'The Story': 'STRY', Watch: 'TV', 'The Scorecard': 'ODDS', 'Every Market': 'MKTS', 'The Range Book': 'RNG', 'The Desk Awards': 'AWRD', 'Bonds and the Dollar': 'RATE', 'The Plumbing': 'PIPE', 'The Back Page': 'QUIZ' };
 const codeOf = label => CODE[label] ?? (/Expiries/.test(label) ? 'OPEX' : /Diary|Day Ahead/.test(label) ? 'CAL' : 'NEWS');
 const run = (e, label) => `<div class="run"><span><span class="code">${codeOf(label)}<i>&lt;GO&gt;</i></span>Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
@@ -495,7 +495,7 @@ function buildPages(e) {
   const WK = e.part === 'weekly';
   if (ed3) plan.push(['three', WK ? 'The Week in Three' : 'The Three Things', WK ? 'What was expected, what happened, and the story told' : 'What mattered, in order, and what would change the picture']);
   const storyOn = !!(e.story?.say || e.story?.stories?.length || (e.lead ?? []).join(' ').split(/\s+/).length >= 40);      // a one-line lead alone (the evening, no Editor story) is not a page
-  if (storyOn) plan.push(['story', 'The Story', e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
+  if (storyOn) plan.push(['story', 'The Story', e.part === 'weekahead' ? 'The releases that lead the week, and why they matter' : e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
   const cod = (() => { const S = e.charts?.series ?? {}, k = (e.edited && e.editor?.chart?.key && S[e.editor.chart.key]) ? e.editor.chart.key : e.charts?.pick; return k && S[k] ? S[k] : null; })();
   if (cod) plan.push(['cod', 'Chart of the Day', cod.name]);
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
@@ -516,7 +516,7 @@ function buildPages(e) {
   const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
   if (pipe.length) plan.push(['pipe', 'The Plumbing', 'The money markets under everything']);
-  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : 'The Day Ahead';
+  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : 'The Day Ahead';
   const smallDiary = (e.calendar?.length ?? 0) <= 4 && !(e.odds?.length) && ex?.list?.length;
   if ((e.calendar?.length || e.odds?.length) && !smallDiary) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
@@ -529,7 +529,7 @@ function buildPages(e) {
   // COVER: one screen. Left: the headline and every market as one bar; right: the number of the day and what is inside.
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
   const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
-  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
+  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
     <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
     <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
@@ -947,7 +947,7 @@ async function open(id) {
     const j = await getJSON(`${API}/index`); INDEX = j.editions ?? [];
     if (!INDEX.length) return fail('No editions yet. The first is written with the next morning programme.');
     $('pick').hidden = false;
-    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : x.part === 'weekly' ? 'the week' : 'morning'}</option>`).join('');
+    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : x.part === 'weekly' ? 'the week' : x.part === 'weekahead' ? 'the week ahead' : 'morning'}</option>`).join('');
     $('pick').onchange = () => open($('pick').value);
     const want = new URLSearchParams(location.search).get('id');
     open(want && INDEX.some(x => x.id === want) ? want : INDEX[0].id);

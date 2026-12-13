@@ -91,7 +91,13 @@ export async function mount(app, deps) {
       const again = r.duplicate && ((r.store?.items ?? []).some(x => x.id === id && x.unsent) || (req.body?.resend === true && ownerToken(req.get('X-Auth-Token'))));
       // THE HELIX LETTER (owner 2026-12-11: "a link sent to Telegram ... helix videos and podcasts sent to"): the morning and evening notes carry the written edition's link on
       // the friends' site (the edition is written at air time, before the upload, so it is there when this note goes)
-      const letter = ['morning', 'evening', 'weekly'].includes(v.item.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;      // the weekly too (2026-12-12): the friends' magazine, not the owner-only digest
+      // the week-ahead issue is built now, from the Sunday video's own block, so the note can carry it (owner 2026-12-13: every video has its issue); 45 s at most
+      let aheadOk = false;
+      if (v.item.part === 'weekahead' && (fresh || again) && deps.letterWeekAhead) {
+        try { const L = await Promise.race([deps.letterWeekAhead({ sun: londonDay(deps) }), new Promise(r => setTimeout(() => r({ ok: false, error: 'still building after 45 s' }), 45_000).unref?.())]); aheadOk = !!L?.ok; if (!L?.ok) console.warn(`[helixBroadcast] week-ahead letter issue not built: ${L?.error}`); }
+        catch (err) { console.warn('[helixBroadcast] week-ahead letter issue:', err.message); }
+      }
+      const letter = ['morning', 'evening', 'weekly'].includes(v.item.part) || aheadOk ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;      // the weekly too (2026-12-12): the friends' magazine, not the owner-only digest
       const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '') + (letter ? `\nThe Helix Letter (read it): ${letter}` : '')) : false;
       if (fresh || again) {
         if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);

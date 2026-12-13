@@ -99,3 +99,19 @@ console.log('helixLetterCore: ok');
   if (!(editionKey('2026-12-12-weekly') > editionKey('2026-12-11-evening'))) throw new Error('weekly sorts last');
   console.log('helixLetterCore weekly: ok');
 }
+
+// the week-ahead issue (owner 2026-12-13: every video has its issue): the Sunday video's block and scene texts, the week's calendar, dated its Sunday
+{
+  const { buildWeekAheadEdition, validEdition, editionKey, LETTER_PARTS } = await import('./helixLetterCore.js');
+  const blk = { ok: true, from: '2026-12-14', to: '2026-12-18', label: 'WEEK AHEAD · 14–18 DEC',
+    events: [{ date: '2026-12-15', day: 'Tue 15 Dec', time: '13:30', ccy: 'USD', event: 'Core PPI m/m', forecast: '0.2%', previous: '0.3%', tier1: true }, { date: '2026-12-17', day: 'Thu 17 Dec', time: '12:00', ccy: 'GBP', event: 'Official Bank Rate', cb: true }],
+    top: [{ day: 'Thu 17 Dec', time: '12:00', ccy: 'GBP', event: 'Official Bank Rate', cb: true }] };
+  const items = [{ kind: 'open', text: 'Good evening. This is Helix, with the week ahead.' }, { kind: 'bumper', seg: { id: 'wacal', name: 'The Calendar' } }, { kind: 'scene', title: 'Calendar', text: 'Twenty releases, 2 percent of them central banks.' }];
+  const e = buildWeekAheadEdition({ blk, items, sun: '2026-12-13' });
+  if (!LETTER_PARTS.includes('weekahead') || e.id !== '2026-12-13-weekahead' || !validEdition(e).ok) throw new Error('week-ahead edition invalid');
+  if (e.calendar.length !== 2 || e.calendar[0].time !== 'Tue 13:30' || e.calendar[0].forecast !== '0.2%') throw new Error('week calendar: day and time, consensus: ' + JSON.stringify(e.calendar[0]));
+  if (e.story.stories[0].text !== 'Thu 17 Dec at 12:00 UK time: a central-bank decision.' || e.sections[0].items[0].text !== 'Twenty releases, 2% of them central banks.') throw new Error('week-ahead story and chapters');
+  if (/"(call|ev|desk(?:Call|View|Bias))"\s*:/.test(JSON.stringify(e))) throw new Error('no desk call in print');
+  if (!(editionKey('2026-12-13-weekahead') > editionKey('2026-12-12-weekly'))) throw new Error('the week ahead sorts after Saturday');
+  console.log('helixLetterCore week ahead: ok');
+}
