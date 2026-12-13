@@ -354,9 +354,15 @@ export function qaRules(inp) {
     if (b.verdict && nullish(b.verdict) && cellBar != null) {
       // With a pass bar of zero, a null whose CI contains zero is exactly what null means; the check only says something when the bar is positive.
       if (b.lo != null && cellBar > 0 && includes(b.lo, b.hi, cellBar))
-        add('UNDERPOWERED', `${b.path}: verdict ${b.verdict} but the 95% CI still includes the pass bar`, { lo: r(b.lo), hi: r(b.hi), bar: cellBar, n: b.n });
+        add('UNDERPOWERED', `${b.path}: verdict ${b.verdict} but the 95% CI still includes the pass bar${b.mde != null && b.mde <= cellBar ? `, though the prereg's own power rule (MDE ${r(b.mde)} below the bar) was met: whether a null must RULE OUT the bar or only fail to reach it is the standard to settle` : ''}`, { lo: r(b.lo), hi: r(b.hi), bar: cellBar, n: b.n, ...(b.mde != null ? { mde: r(b.mde) } : {}) });
       else if (b.lo != null && cellBar === 0 && includes(b.lo, b.hi, 0)) notes.push(`${b.path}: pass bar is 0, so a null CI containing 0 is the verdict, not a contradiction; CI-vs-bar not checked`);
-      if (b.mde != null && b.mde > cellBar) add('UNDERPOWERED', `${b.path}: MDE exceeds the pass bar`, { mde: r(b.mde), bar: cellBar, n: b.n });
+      // The MDE is a PLANNING quantity: what the design could have found before the data was read. The realised interval is the
+      // evidence, and when its upper bound sits below the bar the useful effect is ruled out however the MDE came out — which is the
+      // mapping preregs actually register (dbp-without-v1 §5: "NULL = the 95% CI's upper bound is below +0.05 R"). Found by reading
+      // that study by hand, 2026-12-13: its pooled CI [-0.047, +0.026] rules out a bar of 0.05 while its MDE is 0.0526.
+      if (b.mde != null && b.mde > cellBar && !(b.hi != null && b.hi < cellBar))
+        add('UNDERPOWERED', `${b.path}: MDE exceeds the pass bar${b.hi != null ? ', and the CI does not rule the bar out either' : ''}`, { mde: r(b.mde), bar: cellBar, n: b.n, ...(b.hi != null ? { hi: r(b.hi) } : {}) });
+      else if (b.mde != null && b.mde > cellBar) notes.push(`${b.path}: MDE ${r(b.mde)} is above the bar ${cellBar}, but the realised CI upper bound ${r(b.hi)} is below it, so the useful effect IS ruled out; power not flagged`);
     }
     const rm = regMdeFor(b);
     if (b.mde != null && rm != null && b.mde > rm * 1.5 && b.verdict && nullish(b.verdict))

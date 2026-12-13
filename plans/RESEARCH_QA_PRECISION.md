@@ -32,8 +32,8 @@ test in `js/researchQa.test.mjs` ("what the back-catalogue sweep found the pass 
 | `commodity-rules-heldout` (validated) | scored data to 2026-12-04 | the date is `cells.2.coverage.NG.1`, the same thing two levels deeper | **false positive** — same fix |
 | `ladder-v2-lockbox` (underpowered) | scored data to 2026-11-18 | it IS the one-shot lockbox holdout, pre-registered 2026-11-19 with a Holdout row of post-cut sessions | **false positive** — a registered holdout row now reads as forward |
 | `pre-release-ranging` (validated) | cell B marked validated but the CI includes the pass bar | true as arithmetic, but the prereg's gate registers "(c2) estimate ≥ the pass bar", and est 0.104 ≥ bar 0.085 | **false positive against the registered rule** — now an "asks" line, not a block |
-| `dbp-without-v1` (null) | MDE 0.0526 exceeds the bar 0.05 (and 0.0594 on cell 1) | correct: the design could only have found an effect above the bar, so "null" is stronger than the data supports | **true positive** (marginal, 5% over) |
-| `footprint-absorption` (null) | cell 1 verdict null but the CI [0.0278, 0.1627] includes the bar 0.15 | correct: the interval cannot rule the bar out | **true positive** |
+| `dbp-without-v1` (null) | MDE 0.0526 exceeds the bar 0.05 (and 0.0594 on cell 1) | its prereg §5 registers "**NULL** = the 95% CI's upper bound is below +0.05 R", and the pooled CI is [-0.047, **+0.026**] — the useful effect IS ruled out. The study applied that mapping cell by cell and marked gold and indices `underpowered` because their intervals reach above the bar | **false positive** — the realised interval beats the MDE, and the check now honours that |
+| `footprint-absorption` (null) | cell A60 verdict null but the CI [+0.028, **+0.163**] includes the bar 0.15 | the interval really does not rule the bar out. But its prereg §5 registers the MDE rule ("a cell whose MDE passes its bar is UNDERPOWERED, never NULL"; MDE 0.140 < 0.15, so POWERED), the gate asked the estimate to REACH +0.15, and RESULTS.md says in as many words "below the bar; candidate — a candidate, not a result" | **open question of standard**, not a demonstrable error. The line now says so on its face |
 
 Three more classes came out of reading the unbanked fires, and were fixed the same way:
 
@@ -50,15 +50,28 @@ Three more classes came out of reading the unbanked fires, and were fixed the sa
 
 | | first run | after the fixes |
 |---|---|---|
-| banked results the gate would stop | 106 | 90 |
-| studies with a contradiction | 37 | 25 |
-| banked studies with a contradiction | 6 | 2 |
-| MISALIGNED fires | 178 | 98 |
+| banked results the gate would stop | 106 | 89 |
+| studies with a contradiction | 37 | 19 |
+| banked studies with a contradiction | 6 | 1 (an open question of standard) |
+| MISALIGNED fires | 178 | 99, of which 2 exempt |
+| UNDERPOWERED fires | 35 | 4 |
 
-On the class that makes a claim about a result, the measured precision on banked studies went from **2 of 6** to **2 of 2**. Both
-survivors are real and both are the same shape: a verdict of "null" where the design or the interval could not rule the bar out,
-which is what "underpowered" is for. Neither is retracted by this sweep — the gate stops a new bank, not an old one — and both are
-worth a human decision.
+### Correction, same day
+
+The two studies above were first written up here as true positives, and asked of the owner as decisions. He asked for the evidence,
+and the evidence does not support either claim. Reading each prereg's registered verdict mapping shows:
+
+- `dbp-without-v1` is a **false positive**. The MDE is what a design COULD have found before the data was read; the realised
+  interval is what it DID find. When the CI's upper bound sits below the bar, the useful effect is ruled out however the MDE came
+  out — which is the mapping preregs actually register. The check now fires only when the interval fails to rule the bar out too.
+  That one line removed **29 of the 33** UNDERPOWERED fires across the whole catalogue, including `g10-2y-gap-momentum`, which this
+  session had used as its demonstration that the gate works. That demonstration was itself a false positive.
+- `footprint-absorption` is a question about which standard governs, not an error. Both readings are defensible: the prereg
+  registered the MDE rule and the gate asked the estimate to reach the bar; a stricter house rule would ask the interval to exclude
+  it. The outcome line now carries both facts so whoever reads the refusal sees the choice instead of being told a fault was found.
+
+So on the class that makes a claim about a result, the honest score on banked studies is **0 of 6 demonstrable true positives**, with
+one open question of standard. Not 2 of 6, and not 2 of 2.
 
 ## What this does NOT measure, and should be said plainly
 
@@ -69,6 +82,9 @@ worth a human decision.
 - **The two heuristic codes were not adjudicated.** MISSING_CONTROL fired 62 times and NOT_REPLICATED 43, both keyword searches
   over the prereg and results text. They block nothing, so they cost a question rather than a refusal, and their precision is still
   unknown.
-- **One judgement call is mine, not the owner's**: holding the CI-vs-bar check to the rule the prereg registered. It makes the pass
+- **The adjudication itself was wrong the first time.** Five of the six banked contradictions were called correctly only on the
+  second pass, after reading each prereg's registered verdict mapping rather than the arithmetic alone. The first pass compared the
+  numbers to a rule the preregs had not registered. Any later reading of this pass should start from the prereg, not from the check.
+- **Two judgement calls are mine, not the owner's**: holding the CI-vs-bar check to the rule the prereg registered. It makes the pass
   read the gate instead of imposing a stricter one. A prereg that registers the INTERVAL clearing the bar is still held to that,
   and a CI that includes **zero** on a validated cell blocks whatever the gate says.
