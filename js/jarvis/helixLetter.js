@@ -24,6 +24,7 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { londonDate } from '../terminal/mediaCore.js';
 import { editorPack, EDITOR_SYSTEM, editorPrompt, applyEditor, readingStats, EDITOR_VERSION } from './helixEditorCore.js';
 import { gradeWatch } from './helixLetterData.js';
+import { pushOk } from './helixBroadcast.js';
 
 const INDEX_KEY = 'helix/letter/index.json', KEEP = 400, LIST_TTL = 60_000, ED_TTL = 10 * 60_000;
 const NOINDEX = 'noindex, nofollow, noarchive';
@@ -106,7 +107,8 @@ export async function mount(app, deps) {
   // THE WEEK AHEAD ISSUE (owner 2026-12-13: "we should have a helix letter for the look ahead and this video included"): built from the Sunday programme's own
   // block (deps.helixWeekAhead -> js/helixRoutes.js weekAhead) and scene texts (planWeek('weekahead')), dated its Sunday. Called when the Week Ahead video is
   // published (js/jarvis/helixBroadcast.js), so the issue and its video go out together; POST /api/helix/letter/weekahead builds it by hand.
-  deps.letterWeekAhead = async ({ sun = null, cookie = '' } = {}) => {
+  let aheadRetry = null;
+  deps.letterWeekAhead = async ({ sun = null, cookie = '', retry = false } = {}) => {
     if (!r2On()) return { ok: false, error: 'R2 not configured' };
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(sun ?? '')) ? sun : today();
     const blk = deps.helixWeekAhead ? await deps.helixWeekAhead(day, cookie).catch(() => null) : null;
@@ -123,10 +125,16 @@ export async function mount(app, deps) {
     const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
     await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
     list = null; eds.delete(v.id);
-    console.log(`[helix-letter] week-ahead issue ${v.id}: ${e.sections.length} chapters, ${e.calendar.length} releases`);
+    console.log(`[helix-letter] week-ahead issue ${v.id}: ${e.sections.length} chapters, ${e.calendar.length} releases${retry ? ' (rebuild)' : ''}`);
+    // 13 Dec 2026: the first build after a deploy came out with no calendar (the calendar fetch was slow, and the empty block is cached 20 minutes). Built again
+    // ONCE after the cache has turned over. No model call here: this only re-reads the data.
+    if (!e.calendar.length && !retry && !aheadRetry) aheadRetry = setTimeout(() => { aheadRetry = null; deps.letterWeekAhead({ sun: day, cookie, retry: true }).catch(() => {}); }, 22 * 60_000);
+    if (aheadRetry?.unref) aheadRetry.unref();
     return { ok: true, id: v.id };
   };
-  app.post('/api/helix/letter/weekahead', ownerOnly, async (req, res) => {
+  // owner login, or the laptop's key (X-Auth-Token = KV_WRITE_SECRET, closed when unset): the recorder can ask for the issue again
+  const ownerOrLaptop = (req, res, next) => (pushOk(req.get('X-Auth-Token'), process.env.KV_WRITE_SECRET ?? '', false) ? next() : ownerOnly(req, res, next));
+  app.post('/api/helix/letter/weekahead', ownerOrLaptop, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try { res.json(await deps.letterWeekAhead({ sun: req.body?.sun ?? req.query.sun ?? null, cookie: req.headers.cookie ?? '' })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
