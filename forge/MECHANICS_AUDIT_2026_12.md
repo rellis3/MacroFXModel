@@ -48,5 +48,31 @@ shows +0.013R. Two banked studies (swing-book-replay, swing-book-net-bench) inhe
 The 2026-12-12 finding was a one-off. What a dirty one would mean: the Evidence Book has a systematic blind spot and the trial
 ledger's 214 is not 214. Either answer is worth the reading time; neither is predicted here.
 
-## RESULTS
-(empty until the batches return)
+## RESULTS (opened 2026-12-13)
+**Status: not complete.** Five readers were started on the five batches; all five were stopped by the account's 5-hour usage
+limit within minutes, before any wrote a row. No batch output exists and no reader transcript survived, so **this audit has
+found nothing yet**. The readers resume when the limit clears.
+
+### Partial, read by hand meanwhile: the ladder-v2 code path (111 of the 214 validated entries)
+`scripts/ladder-v2/ladder.py` (809 lines; about 120 read: loaders, session builder, feature/fit blocks, regime binning).
+Provisional, not a grade:
+- **Line 1 bars: sound.** London sessions are built from M1 with `h = group['high'].max()`, `l = group['low'].min()`
+  (`ladder.py:222`) — real highs and lows, the opposite of the swing-book replay's flat FX bars. Inverted pairs swap high and
+  low correctly (`ladder.py:213`).
+- **Line 2 session: sound.** UTC index, explicit `tz_convert('Europe/London')` then `normalize()` for the session date
+  (`ladder.py:205, 217-220`); DST is handled by the conversion, not by a fixed offset. Sessions are cut at `LOCK`
+  (`ladder.py:211, 224`) and `LOCK` defaults to the lockbox date with a stderr warning if it is pushed past it (`ladder.py:48-58`).
+- **Line 4 fits: sound where read.** GARCH arms are fitted per walk-forward year on data before 1 January of that year
+  (`ladder.py:270`); regressions are refit each walk-forward year (`ladder.py:169`); the target is the *next* session
+  (`y.shift(-1)`, `ladder.py:331`), so features at t predict t+1; regime denominators are trailing medians with an explicit
+  `.shift(1)` (`ladder.py:365, 728, 782`).
+- **NOTE (line 4, selection):** the volatility-regime quintile edges are taken on the whole scored sample
+  (`np.quantile(T['rel'], [.2,.4,.6,.8])`, `ladder.py:433`). The bins only group results, but the winning arm is chosen partly
+  on its behaviour across those bins, so the *selection* saw the full-sample volatility distribution. Not a forecast leak;
+  it means "best in each quintile" is slightly optimistic about a future whose quintile boundaries are unknown. Size unknown.
+- **NOTE (line 1, sample):** sessions with under 600 M1 bars are dropped (`ladder.py:224`). That removes holidays and
+  half-sessions, which are also the thinnest and sometimes widest days. Declared in the prereg; noted, not a fault.
+- Lines 3, 6 and 7 not reached in this partial read, and line 6 is mostly "NOT A SIM" for this family (ladder-v2 scores a
+  forecast's hit rate, it does not trade); the futures QLIKE trades entry is in batch A2 and does trade.
+
+Nothing here is a verdict. The point of the full audit is the lines not yet read.
