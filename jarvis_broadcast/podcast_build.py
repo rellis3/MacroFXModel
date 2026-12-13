@@ -257,8 +257,8 @@ def main(argv=None) -> int:
             release_lock(OUT)
             return 1
     try:
-        ff = ffmpeg_exe()
         if a.dry_run:
+            ff = ffmpeg_exe()
             j = dry_script(a.kind, a.base, work, max(1, min(12, a.lines)), release)
             got = [c for c in j.get('clips', []) if c.get('file')]
             if not got:
@@ -282,6 +282,9 @@ def main(argv=None) -> int:
                 return 0
             if not j or not j.get('ok') or not j.get('segments'):
                 raise RuntimeError(f"no script from the server: {(j or {}).get('error', 'no answer')}")
+            # ffmpeg is looked up here, after the skip, so a show with nothing to make exits quietly on a machine without it (the CI runner,
+            # 2026-12-13: test_show_with_nothing_to_make_exits_quietly); a real build still fails before any voice is rendered or anything is uploaded
+            ff = ffmpeg_exe()
             segs = j['segments']
             part_f.write_text(json.dumps(j, indent=1, ensure_ascii=False), encoding='utf-8')
             mdl = j.get('model') or {}
