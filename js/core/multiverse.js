@@ -267,16 +267,22 @@ export function cloud(lib, { upto = lib.n, today, k, price, sigma, levels = [], 
     return { level, z, p: hit / sw };
   });
   const picks = systematic(w, nPaths, `${lib.inst}|${today.date}|${k}`);
+  // Each drawn path carries the six numbers the kernel judged its day on, so a reader can be shown WHY that future is
+  // in the picture and how heavily it counts (js/terminal/riverTree.js explainPath). They are the kernel's own inputs,
+  // not a retelling: weights() above multiplies exactly these together.
+  const tnum = dayNumber(today.date), p6 = x => +x.toPrecision(6);
   const paths = picks.map(i => {
     const j = i % upto, sg = i < upto ? 1 : -1, o = j * S, base = k > 0 ? lib.C[o + k - 1] : 0, pts = [];
     for (let s = k; s < S; s++) pts.push(+px(sg * (lib.C[o + s] - base)).toPrecision(8));
-    return { pts, date: lib.dates[j], mirror: sg < 0 };
+    const sf = soFar(lib.C, lib.H, lib.L, k, o);
+    return { pts, date: lib.dates[j], mirror: sg < 0, w: p6(w1[j]), volmom: p6(lib.volmom[j]), range: p6(sf.range), rv: p6(sf.rv),
+      tag: lib.tag[j], wd: lib.wd[j], ageYears: +(Math.max(tnum - lib.dnum[j], 0) / 365.25).toPrecision(4) };
   });
   const out = {
     k, ess: sw * sw / sw2, upto, clock, bands,
     close: wquantiles(f.close, w).map(px), closeZ: wquantiles(f.close, w),
     range: wquantiles(f.range, w).map(z => price * (Math.exp(sigma * z) - 1)), rangeZ: wquantiles(f.range, w),
-    touch, paths,
+    touch, paths, kernel: KERNEL, todayK: { date: today.date, volmom: today.volmom, range: today.range, rv: today.rv, tag: today.tag, wd: today.wd },
   };
   if (fine) { const qs = Array.from({ length: 99 }, (_, i) => (i + 1) / 100); out.fineClose = wquantiles(f.close, w, qs); out.fineRange = wquantiles(f.range, w, qs); }
   return out;

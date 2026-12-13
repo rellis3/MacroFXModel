@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { SECTIONS, COMPANION, ENGINE_TOOLS, labelOf, sectionOf, itemsFor, activeSection } from './jarvisNav.js';
 
 test('sections: six, unique ids, every item belongs to exactly one section, every section has a home that is one of its items', () => {
@@ -29,6 +31,25 @@ test('GUARD: every module the HUD loads is reachable from the menu (derived from
     if (!nav.includes(`['view', '${m[1]}'`) && !nav.includes(`['tool', '${m[1]}'`)) stranded.push(`${f} registers '${m[1]}' but no menu item opens it`);
   }
   assert.deepEqual(stranded, [], stranded.join('; '));
+});
+
+// GUARD (2026-12-13): every HUD module PARSES as an ES module. These files are loaded by dynamic import at runtime,
+// so they are in no page's static graph (js/browserModuleGraph.contract.test.mjs walks those) and no test imports them:
+// a syntax error in one shipped green and killed only that view in the browser. `node --check` on a .js in this package
+// checks it as CommonJS and lets `export`-shaped mistakes through, so this parses them as real ES modules instead.
+// One child process for the whole list (about half a second); one per file took fourteen seconds of every pre-push.
+test('GUARD: every module the HUD loads parses as an ES module', () => {
+  const dir = new URL('.', import.meta.url);
+  const mods = fs.readFileSync(new URL('jarvisModules.js', dir), 'utf8');
+  const files = [...mods.matchAll(/'\.\/(jarvis[A-Za-z0-9]+\.js)'/g)].map(m => fileURLToPath(new URL(m[1], dir))).filter(f => fs.existsSync(f));
+  const code = "const vm = require('node:vm'), fs = require('node:fs'); const out = [];"
+    + " for (const f of process.argv.slice(1)) { try { new vm.SourceTextModule(fs.readFileSync(f, 'utf8'), { identifier: f }); } catch (e) { out.push(`${f}: ${e.message}`); } }"
+    + " console.log(JSON.stringify(out));";
+  const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code, '--', ...files], { encoding: 'utf8' });
+  assert.equal(r.status, 0, `the parse check did not run: ${r.stderr}`);
+  const broken = JSON.parse(r.stdout.trim() || '[]').map(x => x.split(/[\\/]/).slice(-2).join('/'));
+  assert.ok(files.length > 20, `expected the HUD's module list, found ${files.length}`);
+  assert.deepEqual(broken, [], broken.join('; '));
 });
 
 test('every picture and panel the HUD ships is reachable from some section', () => {

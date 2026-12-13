@@ -108,7 +108,7 @@ export function buildTree(paths, { minLeaf = 6, splitSd = 0.62, maxDepth = 7, mi
   };
   walk(all, 0, 0, -1);
   const leaves = branches.filter(b => b.leaf).reduce((t, b) => t + b.w, 0);
-  return { branches, n, slots, depth: maxDepthSeen, leaves };
+  return { branches, n, slots, depth: maxDepthSeen, leaves, src: list };   // src: the paths the ids index into (the input minus any without points), so an explainer never reads the wrong day
 }
 
 /**
@@ -118,7 +118,10 @@ export function buildTree(paths, { minLeaf = 6, splitSd = 0.62, maxDepth = 7, mi
  */
 export function explainPath(day, today, kernel) {
   if (!day || !today || !kernel) return null;
-  const K = kernel, parts = [];
+  // The core spells its constants in camelCase (js/core/multiverse.js KERNEL); the snake spellings are the older local names.
+  const k0 = kernel, K = { bw_volmom: k0.bwVolmom ?? k0.bw_volmom, bw_range: k0.bwRange ?? k0.bw_range, bw_rv: k0.bwRv ?? k0.bw_rv,
+    rv_eps: k0.rvEps ?? k0.rv_eps, tag_miss: k0.tagMiss ?? k0.tag_miss, wd_miss: k0.wdMiss ?? k0.wd_miss, half_life_years: k0.halfLifeYears ?? k0.half_life_years };
+  const parts = [];
   const g = (x, bw) => Math.exp(-0.5 * (x / bw) ** 2);
   if (fin(day.volmom) && fin(today.volmom) && day.volmom > 0 && today.volmom > 0)
     parts.push({ id: 'volmom', label: 'volatility momentum', v: g(Math.log(today.volmom / day.volmom), K.bw_volmom),
@@ -152,6 +155,42 @@ export function explainWords(e, chosen = false) {
   if (chosen) return `${head} is THE LINE: the most typical of all the futures once the layers lean them. Its weight is ${e.weight.toExponential(1)} — closest match: ${e.best.label} (${pct(e.best.v)}).`;
   const w = e.worst;
   return `${head} carries weight ${e.weight.toExponential(1)}. What held it back most: ${w.label} — ${w.detail} (${pct(w.v)} of full weight). Closest match: ${e.best.label} (${pct(e.best.v)}).`;
+}
+
+/**
+ * WHY THIS BRANCH. A branch is a bundle of equally weighted futures, so it is explained by what its members have in
+ * common and by the one the kernel liked best. `paths` is the cloud's own path list (each carrying the six kernel
+ * features), `today`/`kernel` come from the same payload (todayK, kernel), `chosenDate` marks the gold line.
+ * Nothing here re-weights anything: it reads the numbers the engine already used.
+ */
+export function explainBranch(tree, b, paths, today, kernel, chosenDate = null) {
+  if (!tree || !b || !paths?.length) return null;
+  const src = tree.src ?? paths, ids = b.ids ?? [], mine = ids.map(i => src[i]).filter(Boolean);
+  if (!mine.length) return null;
+  const ex = mine.map(p => explainPath(p, today, kernel)).filter(Boolean);
+  if (!ex.length) return null;
+  const byW = [...ex].sort((a, c) => c.weight - a.weight);
+  const holds = new Map();                                  // the feature that costs this bundle the most, counted over its members
+  for (const e of ex) if (e.worst) holds.set(e.worst.id, (holds.get(e.worst.id) ?? 0) + 1);
+  const common = [...holds.entries()].sort((a, c) => c[1] - a[1])[0] ?? null;
+  const dates = [...new Set(mine.map(p => p.date))];
+  const carriesLine = !!chosenDate && dates.includes(chosenDate);
+  return { n: mine.length, share: b.share, s0: b.s0, s1: b.s1, depth: b.depth, end: b.y[b.y.length - 1],
+    best: byW[0], worst: byW[byW.length - 1], dates, carriesLine,
+    holdBack: common ? { id: common[0], label: ex.find(e => e.worst?.id === common[0]).worst.label, share: common[1] / ex.length } : null };
+}
+
+/** Plain words for a branch: how many futures take it, when it parted company, and what marks the days on it. */
+export function branchWords(x, hhmm = s => `slot ${s}`) {
+  if (!x) return '';
+  const pct = v => `${Math.round(v * 100)}%`;
+  const head = x.depth === 0
+    ? `THE TRUNK: every one of today's futures starts here and holds together until ${hhmm(x.s1 + 1)}.`
+    : `${pct(x.share)} of today's futures take this branch. It parts from its parent at ${hhmm(x.s0)} and runs to ${hhmm(x.s1 + 1)}.`;
+  const line = x.carriesLine ? ' The gold line runs inside it.' : '';
+  const hold = x.holdBack ? ` What costs these days the most weight: ${x.holdBack.label} (worst feature for ${pct(x.holdBack.share)} of them).` : '';
+  const best = x.best ? ` Its best-matching day is ${x.best.date}${x.best.mirror ? ' (mirrored)' : ''}: ${x.best.best.label} ${pct(x.best.best.v)}, ${x.best.worst.label} ${pct(x.best.worst.v)}.` : '';
+  return head + line + hold + best;
 }
 
 /** Nearest branch to a canvas point, for click/hover. `map` converts (slot, price) -> {x, y}. */

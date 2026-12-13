@@ -123,10 +123,24 @@ export function drawRiver(ctx, box, d, opts = {}) {
   if (paths.length && opts.tree) {
     const scale = bands.length ? Math.abs(bands.at(-1).q[4] - bands.at(-1).q[0]) / 3.29 : (p1 - p0) / 6;
     if (!d._tree || d._tree.n !== paths.length) d._tree = T.buildTree(paths, { scale, splitSd: 0.5, minLeaf: 5, maxDepth: 8 });
+    const map = (s, v) => (fin(v) ? { x: X(k + 1 + s), y: Y(v) } : null);
+    d._map = map;                                      // kept so a click can be turned back into a branch (riverView.js: tap a bough, ask why those sessions are in it)
     ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();
-    const dim = d.chosen && opts.chosen !== false ? 1 - 0.5 * Math.max(0, Math.min(1, opts.collapse ?? 1)) : 1;
-    T.drawTree(ctx, d._tree, (s, v) => (fin(v) ? { x: X(k + 1 + s), y: Y(v) } : null),
-      { maxWidth: compact ? 6 : 10, alpha: fade * dim, reveal, origin: { x: xNow, y: Y(d.price) }, C: { fil: C.acc, glow: C.acc } });
+    const picked = Number.isInteger(opts.pick) && opts.pick >= 0 ? d._tree.branches[opts.pick] : null;
+    const dim = (d.chosen && opts.chosen !== false ? 1 - 0.5 * Math.max(0, Math.min(1, opts.collapse ?? 1)) : 1) * (picked ? 0.22 : 1);
+    T.drawTree(ctx, d._tree, map, { maxWidth: compact ? 6 : 10, alpha: fade * dim, reveal, origin: { x: xNow, y: Y(d.price) }, C: { fil: C.acc, glow: C.acc } });
+    if (picked) {                                      // the bough being explained, drawn back over the dimmed tree
+      const pts = [];
+      for (let i = picked.s0; i <= picked.s1; i++) { const q = map(i, picked.y[i - picked.s0]); if (q) pts.push(q); }
+      if (pts.length > 1) {
+        ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = ctx.lineCap = 'round';
+        for (const [lw, al] of [[compact ? 8 : 12, 0.18], [compact ? 2 : 3, 1]]) {
+          ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+          ctx.strokeStyle = C.tx; ctx.lineWidth = lw; ctx.globalAlpha = fade * al; ctx.stroke();
+        }
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      }
+    }
     ctx.restore();
   } else if (paths.length) {
     ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();   // tail sessions stay inside the plot

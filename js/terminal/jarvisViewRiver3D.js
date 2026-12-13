@@ -16,13 +16,21 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
 import { densityGrid, priceRange, priceTicks, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
-import { buildTree } from './riverTree.js';
+import { buildTree, explainBranch, branchWords } from './riverTree.js';
 
 const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72, RISE_T = 9;   // RISE_T: slots the ridge, the tree and the chosen line take to climb out of the NOW gate
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
-const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null };
+const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null, pick: -1, why: null, bg: 'black' };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), THREAD_A = n => Math.min(0.22, 4 / (n || 1) + 0.02);
 const chosen = api => { const s = api.st?.sel, l = S.list ?? KEYS; return l.includes(s) ? s : S.key; };
+
+/** Break a sentence into lines that fit `w` pixels at the context's current font. */
+function wrap(ctx, text, w) {
+  const out = []; let line = '';
+  for (const word of String(text).split(/\s+/)) { const t = line ? `${line} ${word}` : word; if (ctx.measureText(t).width > w && line) { out.push(line); line = word; } else line = t; }
+  if (line) out.push(line);
+  return out;
+}
 
 /** A drawn, tappable button on the glass (a phone has no wheel and no hover, so the market and the camera are buttons). Returns the x the next one starts at. */
 function btn(ctx, g, label, x, y, key, on = false) {
@@ -60,7 +68,7 @@ function setup(L, H, api) {
   const dispose = () => { if (!grp) return; scene.remove(grp); kit.forget(grp); grp.traverse(o => o.geometry?.dispose?.()); grp = null; surf = threads = chLine = runners = null; };
 
   function build(g) {
-    dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; if (!d?.ok) return;
+    dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; S.pick = -1; S.why = null; if (!d?.ok) return;
     const [p0, p1] = priceRange(d), Z = p => -WID / 2 + (p - p0) / (p1 - p0) * WID, k = d.k;
     geo = { p0, p1, Z, k, gh: HU * 0.3 };
     grp = new THREE.Group(); scene.add(grp);
@@ -94,8 +102,7 @@ function setup(L, H, api) {
     geo.tree = tree;
     const yOf = sh => 0.05 + Math.sqrt(sh) * HU * 0.92;
     const RAMP = 6;                                                   // slots over which a branch eases from its parent's height to its own: a bough tapers, it does not step
-    const lift = i => 0.05 + Math.min(1, (i + 1) / RISE_T);           // and the whole tree GROWS OUT OF THE GATE over the first two hours: at full height from slot one it read as a pipe hanging in the air
-    const trunks = [];
+    const trunks = [], bpts = [];                                     // bpts: each branch's world points, kept so a tap can be matched to a branch and the pick drawn over it
     for (const b of tree.branches) {
       const pts = [];
       const yA = b.parent < 0 ? yOf(1) : yOf(tree.branches[b.parent].share), yB = yOf(b.share);
@@ -107,12 +114,15 @@ function setup(L, H, api) {
         const t = Math.min(1, (i - b.s0) / RAMP), ease = t * t * (3 - 2 * t);
         if (Number.isFinite(v)) pts.push([X(k + 1 + i), at(i, yA + (yB - yA) * ease), Z(clamp(v, p0, p1))]);
       }
+      bpts.push(pts.length >= 2 ? pts : null);
       if (pts.length < 2) continue;
       const w = Math.max(0.8, Math.sqrt(b.share) * 9);
       const glow = kit.line(pts, C.blue, w * 2.6, 0.16), core = kit.line(pts, C.blue, w, 0.40 + 0.5 * Math.sqrt(b.share));
       glow.userData.a0 = 0.16; core.userData.a0 = 0.40 + 0.5 * Math.sqrt(b.share);
+      glow.userData.b = core.userData.b = bpts.length - 1;            // which branch this line belongs to, so a pick can dim the rest
       trunks.push(glow, core);
     }
+    geo.bpts = bpts;
     if (trunks.length) { threads = new THREE.Group(); for (const t of trunks) threads.add(t); grp.add(threads); }
     // the ridge: density over price at each future quarter-hour
     const dg = densityGrid(d, NZ, [p0, p1]);
@@ -170,12 +180,24 @@ function setup(L, H, api) {
       // the camera buttons: a phone has no wheel, so zoom and the home pose are on the glass as well as under two fingers
       if (st.sel === 'mv:zin' || st.sel === 'mv:zout') { st.zoom = clamp((st.zoom ?? 1) * (st.sel === 'mv:zin' ? 1.25 : 0.8), 0.4, 3.5); st.sel = null; api.blip?.(700, 0.04); }
       if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.35, pitch: -0.45, zoom: 1 }); st.sel = null; api.blip?.(620, 0.05); }
+      // WHY THIS FUTURE: tapping a branch asks the engine's own numbers why those past sessions are in the picture
+      const bm = /^mv:b(\d+)$/.exec(String(st.sel ?? ''));
+      if (bm) {
+        const i = +bm[1]; S.pick = S.pick === i ? -1 : i; st.sel = null; S.why = null; api.blip?.(S.pick < 0 ? 520 : 900, 0.05);
+      } else if (st.sel === 'mv:unpick') { S.pick = -1; S.why = null; st.sel = null; api.blip?.(520, 0.05); }
+      if (S.pick >= 0 && !S.why && geo?.tree && S.d?.todayK && S.d?.kernel)
+        S.why = explainBranch(geo.tree, geo.tree.branches[S.pick], S.d.paths, S.d.todayK, S.d.kernel, S.d.chosen?.date ?? null);
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
       if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.15 * r; }
       const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
       // threads is a Group of per-branch lines (the tree), so fade each child by its own base opacity
-      if (threads) { const f = r * (chLine ? 1 - 0.6 * cr : 1); for (const o of threads.children) if (o.material) o.material.opacity = (o.userData.a0 ?? 0.2) * f; }
+      // a picked bough stays lit and the rest of the tree steps back, so the one being explained is unmistakable
+      if (threads) {
+        const f = r * (chLine ? 1 - 0.6 * cr : 1);
+        for (const o of threads.children) if (o.material) { const on = S.pick < 0 || o.userData.b === S.pick; o.material.opacity = (o.userData.a0 ?? 0.2) * f * (on ? 1 : 0.14); }
+      }
+      if (surf) surf.material.opacity = 0.15 * r * (S.pick >= 0 ? 0.4 : 1);
       if (chLine && geo?.chosenPts) {
         const P = geo.chosenPts, n = Math.max(2, Math.round(P.length * cr)), part = P.slice(0, n);
         if (chLine.n !== n) {                                              // rebuilt as it grows: a fat line keeps the instance count it was first drawn with
@@ -247,7 +269,44 @@ function setup(L, H, api) {
         ctx.globalAlpha = 1;
         const b = d.bands?.at(-1);
         if (b) for (const [q0, lab] of [[b.q[0], '5%'], [b.q[4], '95%']]) { const q = edge(q0, 0.25, F * 8); if (q) { ctx.fillStyle = C.gold; ctx.textAlign = q.al; ctx.fillText(`${lab} ${fmtPrice(q0, d.price)}`, q.x, q.y); } }
+        // every branch is tappable: a hit every few slots, so a tap anywhere along a bough finds it
+        const bs = geo.bpts ?? [];
+        for (let bi = 0; bi < bs.length; bi++) {
+          const wpts = bs[bi]; if (!wpts) continue;
+          const step = Math.max(1, Math.round(wpts.length / 6));
+          for (let i = Math.floor(step / 2); i < wpts.length; i += step) { const q = H.toScreen(wpts[i], camera); if (q.vis) g.hit(`mv:b${bi}`, q.x, q.y); }
+        }
+        // the picked bough, drawn over the hologram so there is no doubt which one was tapped
+        if (S.pick >= 0 && bs[S.pick]) {
+          const scr = bs[S.pick].map(w => H.toScreen(w, camera)).filter(q => q.vis);
+          if (scr.length > 1) {
+            ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+            for (const [lw, al] of [[14, 0.16], [6, 0.3], [2.5, 1]]) {
+              ctx.beginPath(); scr.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+              ctx.strokeStyle = C.tx; ctx.lineWidth = lw; ctx.globalAlpha = al; ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
       }
+      // THE ANSWER to "why this one": the engine's own kernel numbers for the days on the bough that was tapped.
+      ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+      if (S.why) {
+        const hhmm = sl => { const m = (geo.k + sl) * 15; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+        const words = branchWords(S.why, hhmm) + (d.clock ? ' (clock control: the weights are flat, so these are what the kernel WOULD have said.)' : '');
+        const pw = Math.min(g.compact ? g.W - x0 * 2 + 16 : 560, g.W - x0 * 2 + 16);
+        ctx.font = `${F}px ui-monospace,monospace`;
+        const lines = wrap(ctx, words, pw - 28), ph = lines.length * F * 1.55 + F * 4.4;
+        const py = g.H - ph - (g.compact ? 104 : 124);
+        ctx.fillStyle = S.bg; ctx.globalAlpha = 0.86;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 - 8, py - 8, pw, ph, 8); else ctx.rect(x0 - 8, py - 8, pw, ph);
+        ctx.fill(); ctx.strokeStyle = C.blue; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = C.tx; ctx.font = `600 ${F}px ui-monospace,monospace`;
+        ctx.fillText(`WHY THIS ONE · ${S.why.n} of ${d.paths?.length ?? '?'} futures`, x0 + 4, py + F);
+        ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
+        lines.forEach((ln, i) => ctx.fillText(ln, x0 + 4, py + F * (2.4 + i * 1.55)));
+        btn(ctx, g, 'CLOSE', x0 + 4, py + ph - F * 1.1, 'mv:unpick');
+      } else if (geo?.bpts?.length) { ctx.fillStyle = C.tx2; ctx.font = `${F}px ui-monospace,monospace`; ctx.fillText('tap a branch to ask why those sessions are in it', x0, g.H - (g.compact ? 104 : 124)); }
       ctx.restore();
     },
     dispose() { dispose(); },
@@ -258,7 +317,10 @@ registerJarvisModule({
   id: ID, label: 'THE MULTIVERSE',
   views: [glView({
     id: ID, label: 'THE MULTIVERSE', env: { accent: 'blue2', chrome: 'clean', scan: false }, setup,
-    onEnter: api => { S.spin = api.st.spin; S.posed = null; Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.builtFor = null; load(api); },
+    onEnter: api => { S.spin = api.st.spin; S.posed = null;
+      // the explain panel sits on the page's own background, so it follows the theme
+      try { S.bg = api.win.getComputedStyle(api.doc.documentElement).getPropertyValue('--bg1').trim() || 'black'; } catch (e) { S.bg = 'black'; }
+      Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.builtFor = null; load(api); },
     onLeave: api => { if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
   })],
   async render(pane, api) {

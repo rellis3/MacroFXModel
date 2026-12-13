@@ -37,6 +37,20 @@ assert.equal(out.paths.length, 40);
 assert.ok(out.paths.every(p => p.pts.length === S - 48));
 for (const b of out.bands) assert.ok(b.q[0] <= b.q[1] && b.q[1] <= b.q[2] && b.q[2] <= b.q[3] && b.q[3] <= b.q[4]);
 
+// 2b. every drawn path carries the six numbers the kernel judged its day on, and they MULTIPLY BACK to the weight the
+// engine actually used (js/terminal/riverTree.js explainPath reads these to say why a future is in the picture).
+assert.ok(out.kernel?.bwVolmom && out.todayK?.date === today.date, 'the cloud carries its kernel and today, so a reader can redo the sum');
+const wAll = M.weights(lib, j, today, 48);
+for (const f of ['w', 'volmom', 'range', 'rv', 'tag', 'wd', 'ageYears']) assert.ok(out.paths.every(p => Number.isFinite(p[f])), `every path carries ${f}`);
+const { explainPath } = await import('../terminal/riverTree.js');
+for (const p of out.paths.slice(0, 12)) {
+  const e = explainPath(p, out.todayK, out.kernel);
+  close(e.weight, wAll[lib.dates.indexOf(p.date)], 2e-5, `${p.date}: the explanation multiplies back to the engine's own weight`);
+  assert.equal(e.parts.length, 6, 'six parts, one per thing the kernel measures');
+}
+assert.ok(out.paths.some(p => p.mirror) && out.paths.some(p => !p.mirror), 'both a session and its mirror are drawn');
+close(out.paths.find(p => p.mirror).w, wAll[lib.dates.indexOf(out.paths.find(p => p.mirror).date)], 2e-5, 'a mirror carries its day\'s weight');
+
 // 3. determinism and point in time: same inputs, same cloud; upto limits the days used
 assert.deepEqual(M.cloud(lib, { upto: j, today, k: 48, price: 1.1, sigma: 0.004, nPaths: 20 }).paths,
   M.cloud(lib, { upto: j, today, k: 48, price: 1.1, sigma: 0.004, nPaths: 20 }).paths);

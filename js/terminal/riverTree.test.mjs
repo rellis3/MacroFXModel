@@ -1,7 +1,7 @@
 // Tests for js/terminal/riverTree.js: the branching-timeline view of the Multiverse cloud.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTree, explainPath, explainWords, pickBranch } from './riverTree.js';
+import { buildTree, explainPath, explainWords, explainBranch, branchWords, pickBranch } from './riverTree.js';
 
 const mkPaths = (groups, slots = 20, split = 6) =>
   groups.flatMap(({ n, drift }) => Array.from({ length: n }, (_, j) =>
@@ -98,4 +98,36 @@ test('§9 every child joins its parent: yJoin is the parent\'s value at the fork
     assert.equal(b.yJoin, p.y[p.y.length - 1], 'a branch must start where its parent ended');
     assert.equal(b.s0, p.s1, 'and at the slot its parent ended');
   }
+});
+
+// §10 explainBranch: a branch is explained by the days on it, and by the kernel numbers the engine itself used
+test('§10 explainBranch reads the branch\'s own days, and branchWords says how many futures take it', () => {
+  const K = { bwVolmom: 0.35, bwRange: 0.5, bwRv: 0.6, rvEps: 0.05, tagMiss: 0.45, wdMiss: 0.7, halfLifeYears: 4 };
+  const today = { volmom: 1.0, range: 0.5, rv: 0.3, tag: 1, wd: 2 };
+  // 24 futures: half drift up, half down, so the cloud forks; the up half is recent and matches today, the down half is old and does not
+  const paths = Array.from({ length: 24 }, (_, i) => {
+    const up = i < 12, pts = [];
+    for (let s = 0; s < 40; s++) pts.push(100 + (up ? 1 : -1) * s * 0.05 + (i % 3) * 0.01);
+    return { pts, date: `20${up ? 24 : 16}-0${1 + (i % 9)}-01`, mirror: false,
+      volmom: up ? 1.0 : 3.0, range: 0.5, rv: 0.3, tag: 1, wd: up ? 2 : 5, ageYears: up ? 0.5 : 9 };
+  });
+  const tree = buildTree(paths, { scale: 1, splitSd: 0.3, minLeaf: 4, maxDepth: 4, minAbs: 0.01 });
+  assert.ok(tree.branches.length >= 3, 'the cloud forks');
+  const root = tree.branches[0];
+  assert.equal(explainBranch(tree, root, paths, today, K).n, 24, 'the trunk holds every future');
+  const kids = tree.branches.filter(b => b.parent === 0);
+  assert.equal(kids.length, 2);
+  const ups = kids.map(b => explainBranch(tree, b, paths, today, K));
+  const recent = ups.find(x => x.best.date.startsWith('2024')), old = ups.find(x => x.best.date.startsWith('2016'));
+  assert.ok(recent && old, 'each side is explained by its own days');
+  assert.ok(recent.best.weight > old.best.weight * 10, 'the side that matches today is worth far more weight');
+  assert.equal(old.holdBack.id, 'volmom', 'the old, high-vol side is held back by volatility momentum');
+  assert.ok(Math.abs(recent.share + old.share - 1) < 1e-9, 'the two children share today\'s futures between them');
+  assert.ok(!recent.carriesLine && explainBranch(tree, kids[0], paths, today, K, paths[0].date).carriesLine === (kids[0].ids.includes(0)),
+    'the gold line is marked only on the branch that holds its date');
+  const w = branchWords(recent, s => `${String(Math.floor(s / 4)).padStart(2, '0')}:00`);
+  assert.match(w, /% of today's futures take this branch/);
+  assert.match(branchWords(explainBranch(tree, root, paths, today, K)), /THE TRUNK/);
+  assert.equal(branchWords(null), '');
+  assert.equal(explainBranch(tree, root, [], today, K), null);
 });
