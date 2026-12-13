@@ -73,6 +73,23 @@ put unrelated studies in someone else's output folder.
   is a **reusable candidate**: list it with its numbers in the family's index (e.g. `plans/MISC_STUDIES.md`) as an
   input for later preregs, never as a result. Pre-register the components with the main test so they can't be chosen
   after the fact. First used by `daily-open-fib-retest`.
+- **Every computed gate is an enforced gate (owner's rule, 2026-12-13, from the mechanics audit).** If a study computes a
+  check that could fail its claim - a noise floor, a placebo, an MDE, a positive control - that check is part of the verdict.
+  It may not be printed beside a `VALIDATED` and then left out of the pass rule. The audit found the noise floor
+  (`chosen_calibrated_to_noise`) computed in every ladder-v2 and exhaustion-v2 study and gated in none: it was false on 13
+  banked ladder tracks and 60 of 68 exhaustion tracks against the independent floor. Concretely:
+  - the prereg's pass marks must name every check that can fail, and the results file must print each one's pass or fail;
+  - a check that fails while the headline passes is disclosed **in the Evidence Book `result` string, with its number**, not
+    only in the study's own files - exhaustion's 66 entries carried no floor figure until 2026-12-13;
+  - where a claim is comparative ("better than the live arm") and the absolute check fails, say both: the comparison stands,
+    the absolute does not. Don't demote a sound comparison, and don't let it imply an absolute it never earned;
+  - an MDE is consulted whether or not a gate failed. `swing-engine-gap-test-VIX20-h40` banked a net of 0.177 against its own
+    MDE of 0.212 because the code only reads `mde` when a gate fails.
+- **Don't trust your own bars (owner's rule, 2026-12-13).** Before reporting any number that depends on a high, a low, a
+  touch or a stop, read the bar builder and say in the results file where the highs and lows come from. The
+  2026-12-12 swing-book fault was FX daily bars built as `h = l = open`, which understated FX stop-outs by a factor of three.
+  The same pattern (a missing bar filled with the carried close) is harmless where nothing reads a high or low, so the test is
+  not "does the pattern exist" but "does anything in this study depend on it".
 - **Misc family (2026-10-27).** Studies outside every programme (retail playbooks from videos, one-off desk questions)
   use Evidence Book domain `misc` and get a row in `plans/MISC_STUDIES.md` as well as the register.
 - **Four verdict words, no others:** `VALIDATED`, `NULL`, `UNDERPOWERED`, `CONTEXT` (the Evidence Book's

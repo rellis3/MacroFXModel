@@ -90,6 +90,30 @@ arming rule: a separate layer after this base is measured. Trailing stops. The l
   - S1 and all other arms are descriptive. Each instrument's own best rolling-MAE window (from `gold-rolling-mae-window`
     W run on it, also unchanged) is reported alongside, not tested.
 
+### A4 - 2026-12-13 - PRE-RUN: honest-fill re-run of the 18-line base (mechanics audit)
+The 2026-12 mechanics audit re-found, and the commissioning session verified, the same-minute fill rule already flagged by the
+repo's own live audit on 2026-11-28 (FRAGILE / REOPENED, high): `run.py:108-110` tests the arming minute's **own close**
+(`hit_f = (C[j] <= lv) if same else (Lo[j] <= lv)`), so the engine keeps same-minute retouch fills that already moved its way and
+skips those that went against it. The 8-line sibling's tick replication took OOS +0.302R to +0.076R [-0.074, +0.195]. The owner's
+instruction (2026-12-13) is to **re-run the 18-line base on ticks before any verdict changes**; the entry carries a visible
+caveat meanwhile. Registered before the run:
+
+- **Arms, all on the identical engine, costs and lines, 2021-2026 as banked.**
+  1. `base` - as banked (same-minute fill if that minute closes back through the line).
+  2. `next` - no same-minute fill at all: the honest M1 bound, needs no ticks.
+  3. `pess` - same-minute fill always taken, regardless of that minute's close.
+  4. `tick` - the real order inside each arming minute, from the local Dukascopy XAUUSD tick cache (2021-2026), fill only if the
+     line is actually touched after arming within that minute.
+- **Headline:** per the owner's standing intrabar rule, the **honest fill is the headline**. `tick` is the headline where tick
+  data covers the trade; `next` is the headline bound elsewhere. `base` is reported alongside as the withdrawn number.
+- **Pass marks:** the entry stays VALIDATED only if the `tick` arm's OOS mean R keeps a 95% CI lower bound above 0 **and** the
+  total without the best 1% of trades stays positive. CI spanning 0 -> NULL; CI above 0 but the trimmed total negative ->
+  UNDERPOWERED with the reason. Tick coverage below 80% of OOS fills -> report `next` as the headline and mark the tick arm
+  descriptive.
+- **Controls:** the ratio-1 identity (base arm reproduced byte-for-byte before patching) and the existing 100 fake-line
+  permutations re-run on the headline arm.
+- **No verdict is changed before this runs.** Whatever it shows is banked as written here.
+
 ## RESULTS
 
 `analysis/output/gold-line-system-base/RESULTS.md`: S2 (rolling-MAE stop) VALIDATED, OOS +0.106R [+0.032, +0.160], n 2,119,

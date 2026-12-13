@@ -224,3 +224,105 @@ two baselines, but no random-level placebo). `level-p2-reach` also treats Asia a
 Best controlled in the batch: `vol-layer-rv5-increment`, which ships deliberate leak / weak / shuffle modes through the identical
 pipeline. `exhaustion-v2-gold` shows a control being fixed before the run (60 substeps a minute after 8 was found to bias a
 candidate by +0.9 to +1.5pp).
+
+### Batch A2 returned (20 entries: futures vol, QLIKE trades, cross-pair/combined/intraday range, Cboe vol indices, cross IV, IV forecast, vol target, vol curve front, break IV/RV, horizon reversion) — 0 FAULT, 20 NOTE
+Rows in `analysis/output/mechanics-audit/out_A2.json`. Producing code read for all 20. Four came close to a fault:
+- **`fqt-p90-follow` (line 6).** The stop **entry** is always filled at `p90 + 1 tick` with no check of the trigger bar's open,
+  while the stop **exit** correctly fills at `min(stop, open)`; a p90 break bar is by construction a fast bar. Modelled friction
+  is 0.038R a trade against a banked CI lower bound of **+0.007R**, so one more unit of the same friction puts the lower bound
+  below zero. It also has **no null control** (only a planted positive), and part B was not a pre-registered primary
+  (`score.py` hard-codes `okB = False`; RESULTS heads it "post-hoc describe").
+- **`break-ivrv` (line 6).** One round-trip spread is charged and **the repo already knows the margin is one spread wide**: its
+  own stress gives +0.118R to +0.005R at two spreads and -0.109R at three. `DEFAULT_SLIP_PCT`, documented as "extra on FOLLOW
+  (stop) entries", is not charged even though a BREAK is a follow entry.
+- **`vol-target` (claim text).** The Evidence Book claim reads "...and the choice of sigma matters", but the code's second
+  primary printed **FAIL** and the prereg's own results record "PRIMARY 2 - the sigma choice matters: FAIL". **Half the banked
+  claim sentence failed its own gate.** Costs are zero throughout (declared; the primary is risk stability), yet the trial
+  ledger's basis for this entry is a **gross** Sharpe on a book that opens and closes 28 positions a session.
+- **`crosspair-range-book-bigday` / `-iv` (line 7).** The bootstrap groups rows by `pair|date`, so pooling six correlated
+  instruments treats same-date rows as independent; the `-iv` claim is banked pooled, so its interval is too narrow by an
+  unknown amount.
+Also: no flat-bar pattern anywhere in this batch (every builder read individually); `forge/run_futures_vol.py:47-50` omits the
+NT8 end-stamp minus-one-minute correction every other futures reader applies, so its sessions sit one minute off the repo's
+others (immaterial for a daily range, recorded); `vol-curve-front` scores a London 00:00-24:00 day against widths fitted on
+london22, which puts its absolute exceedance shares 1-3pp high while the DEAR-vs-CALM contrast it banks is unaffected (its four
+trade hypotheses all FAILED and the entry says so). **Repo-wide pattern worth naming:** `break-ivrv`, `crosspair-*`,
+`vol-curve-front` and `band-reach-from-here` all draw lines from `js/forecastLadderParams.js`, frozen from the *last*
+walk-forward fold, applied back to 2016-17. Strongest controls in the book: `scripts/cboe-vol-indices-range/score.py` (gated
+planted-lookahead **and** pure-noise controls that must both pass before any cell scores, 20 date-shift placebos a cell with a
+19-of-20 gate, Holm within family, replication track, MDE check).
+
+### Batch C returned (28 entries: older test books, events, macro, positioning) — 1 FAULT, 14 NOTE, 12 NOT A SIM, 1 CANNOT TELL
+Rows in `analysis/output/mechanics-audit/out_C.json`.
+- **FAULT `execution-gate` (line 3).** `vmcResearch/ext/feasibility.py:84-105`: the signal is computed from bar i's own close
+  and the entry price **is that same close**. The outcome walk is clean (starts at i+1, both-barrier bars mark to close). This is
+  the zero-latency variety, not future information; the checklist names the trigger bar's close, so it is recorded as a fault,
+  and a re-grader may reasonably call it the conventional signal-close fill. Direction: gross slightly too high, which makes the
+  gate's conclusion (nothing survives above spread/ATR 0.15) **conservative**. Two extras: the 80-cell grid's **driver script is
+  missing from the repo**, so the published numbers' bar build and clock cannot be verified; and the gate's x-axis is spread per
+  **per-bar ATR**, not spread per the day's range as the memory note implies.
+- **CANNOT TELL `reversal-hour`.** No code in the repo produces the banked table ("+10.1pp at 21:00" EURUSD). The label builder
+  exists and is sound, and passes `hour` as one of 82 features, but nothing tabulates by hour; a site audit reached the same
+  conclusion on 2026-12-11 and reopened it. The data survives, so it is re-computable. Two mechanics pinned anyway: the hour is
+  **UTC, not DST-aware NY local**, for a claim explicitly about the New York close; and unresolved races are **dropped**, so the
+  figure is P(reversal | resolved within 2h) and the resolution rate itself varies by hour.
+- **Event alignment: strong, in places exemplary.** No entry scores a release on a bar that already contains it. `post-fomc`
+  starts 30 minutes after the statement and measures the announcement separately; `pre-release-ranging` measures the running
+  extreme through the minute strictly before; `surprise-size-pooled` reconstructs the release clock from a broken archive
+  (Tehran-midnight placeholders re-imputed in the issuer timezone, Iran's 2022 DST abolition, ECB/BoE hour-late stamps).
+  `build_event_response_book.mjs` lets the market arbitrate the clock with a 2x-and-1.5x gate; **caveat**, for archive families
+  the chosen shift maximises the statistic then reported, but only **2 of 76** families were shifted and 18 candidates were
+  dropped rather than shifted.
+- **COT lag handled conservatively in both entries** (`usable = report_date + 6 days`, three days later than required; shutdown
+  reports excised so none is used early).
+- **Point-in-time findings:** `event-impact-map` standardises surprises by the **whole series'** median and MAD (feeds only the
+  conditional grid, which is itself reported as noise, not the size claim); the two `basis-yearend` entries use the
+  `basis_realised` variant the builder labels "only known after delivery - never a live input" (correct for a historical cost
+  claim, must never be read as a signal); `macro-input-horizon-map-confirm-F5-h3`'s inputs are not in the repo, which matters
+  because the GBP 2y slot held the **5-year** par yield mislabelled as 2y until 2026-12-03 and three of twelve screened pairs
+  carry a GBP leg.
+- **The weakest entry in the book, on power:** `swing-engine-gap-test-VIX20-h40`. The OOS cell has 103 distinct active days and
+  the bootstrap uses 40-day blocks, so the interval comes from **3 blocks**. The prereg's power section assumed ~23 blocks (that
+  figure was for a different cell). The code's own MDE for this cell is **0.212, larger than the measured net of 0.177**, but MDE
+  is only consulted when a gate fails, so it never reached the verdict. The rule's direction was also selected in-sample, and
+  there is **no financing** on a 40-session carry-shaped basket.
+- Others that change how an entry reads: `approach-book-eurusd-info`'s benchmark is denied the race geometry the model gets, so
+  its +0.0458 Brier skill mixes approach information with geometry; `iep-time-extension-all` replaced the registered logistic with
+  a binned linear probability model (undisclosed deviation) with bin edges cut on the test rows, passing by 0.11pp;
+  `rule-a-portfolio-second-book`'s correlation sets rule A to exactly 0.0 on every non-trading day, which mechanically pulls it
+  toward zero (the script shows the size of this elsewhere: 0.22 unconditional vs 0.38 on days both halves trade), and the
+  claim's second half is a non-rejection (p = 0.19) presented as a demonstration; `first-hour-fraction` measures the
+  07:00-08:00 hour's **own excursion** as a share of the session range, not "fraction of the eventual range already travelled" as
+  worded and as the shipped tooltip reads; `band-reach-from-here` applies frozen last-fold ladder widths back to 2017 and
+  hard-codes `eventTag = 'none'`, whose multiplier is deliberately sub-1.0, so release-day bands are drawn narrower than live;
+  `commodity-rules-heldout` uses unadjusted continuous futures whose rolls inject signed untradeable steps over a 20-session hold
+  (its own RESULTS already says t is about 2.4-2.6, below the bar for anything live).
+- **Two notes where the error runs against the claim** (so the banked number is conservative): `post-fomc-usd-drift`'s baseline
+  admits windows that contain an FOMC (~16% of baseline days), raising the bar; `fast-start-rest-of-day`'s ATR matching includes
+  the setup session's own range, pushing the measured difference toward zero.
+- **The best craft in the audit, and it predates this audit.** `bias-fast-lag`'s authors found that the prereg's own scoring
+  statistic carried lookahead **in its weights** (a call weighs 1/(calls that session), and the count depends on later slots).
+  It turned a +0.019 call-level edge into **-0.131**. They disclosed it, switched statistic under a rule that a post-hoc change
+  may only demote, and reported both. Its script also exits non-zero without scoring if the planted-effect control fails to
+  recover. `rule-a-portfolio-second-book` found and fixed a ranking-tie artefact between runs; the approach/range-book builders
+  run future-scramble self-checks that abort the build if a feature changes when the future is replaced.
+
+## Totals across all five batches (214 entries)
+| Grade | n |
+|---|---|
+| FAULT | **3** (`gold-line-system-base-mae`, `range-ladder-placebo-confirm`, `execution-gate`) |
+| NOTE | 197 |
+| NOT A SIM | 13 |
+| CANNOT TELL | **1** (`reversal-hour`) |
+| CLEAN | 0 |
+
+No reader awarded CLEAN to anything: every entry carries at least one substantiated note. The single most common blemish, in
+every batch, is **control or binning strata cut on full-sample quantiles while the underlying features are point in time** —
+not a forecast leak, but the stratification saw a distribution a live user would not have known.
+
+**Answering the question this audit was opened with:** the 2026-12-12 flat-bar fault is **not** a house style. Every bar builder
+in 214 entries was read individually; the pattern recurs in only two places, both harmless where found (Multiverse library slots
+with no M1 bar, 0.08% to 1.51%; the noise-area engine, which has no stop, touch or reach), and the correct construction appears
+repeatedly elsewhere. Three studies found this exact class of fault in their own work and disclosed it before this audit existed.
+The Evidence Book's weakness is not fabricated bars: it is **gates that are computed and not enforced**, and **claim sentences
+that outrun the gate that was enforced**.
