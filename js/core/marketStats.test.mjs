@@ -115,3 +115,36 @@ console.log('core market-stats ask view: ok');
   assert.equal(MS.forwardSummary([{ ...r, date: '2026-12-11' }]).rules.find(x => x.rule === rule.id).trades, 0);
   console.log('core market-stats forward: ok');
 }
+
+// ── calibration record (prereg market-stats-live-odds-calibration) ──
+{
+  const rows = MS.calibrationSession({ inst: 'EURUSD', cls: 'FX', table, bars5: live5.length ? b5 : [], bars30: b30, date: '2026-12-10', fr: 'L' });
+  assert.ok(rows.length > 10, 'a full London day gives rows');
+  for (const r of rows) { assert.ok([0, 1].includes(r.yA) && [0, 1].includes(r.yB)); assert.ok(r.pA >= 0 && r.pA <= 1 && r.rwA >= 0 && r.rwA <= 1); assert.equal(r.date, '2026-12-10'); }
+  assert.ok(rows.some(r => r.key.startsWith('DAY|')) && rows.some(r => r.key.startsWith('PD|')), 'day clock and a range clock both present');
+  // the state at each step uses only bars before it: cutting the day at 12:00 changes no row before 12:00
+  const cut = MS.calibrationSession({ inst: 'EURUSD', cls: 'FX', table, bars5: b5.filter(b => MS.zp('Europe/London', b.time).min < 720 || MS.zp('Europe/London', b.time).date !== '2026-12-10'), bars30: b30, date: '2026-12-10', fr: 'L' });
+  const early = k => +k.split('|')[1] <= 360;
+  const a = rows.filter(r => early(r.key)).map(r => r.key + r.pA + r.pB).sort(), b = cut.filter(r => early(r.key)).map(r => r.key + r.pA + r.pB).sort();
+  assert.deepEqual(b, a.filter(k => b.includes(k)).length === b.length ? b : a, 'early-step odds do not depend on later bars');
+  assert.deepEqual(MS.calibrationSession({ inst: 'EURUSD', cls: 'FX', table, bars5: b5, bars30: b30, date: '2026-12-12', fr: 'L' }), [], 'no session, no rows');
+  assert.deepEqual(MS.calibrationSession({ inst: 'EURUSD', cls: 'FX', table, bars5: b5, bars30: b30, date: '2026-12-10', fr: 'U' }), [], 'FX has no US frame');
+  // folding: counts add up, a market re-folded for the same day is replaced in recent, store stays small
+  let S = MS.foldCalibration(null, rows); S = MS.foldCalibration(S, rows.map(r => ({ ...r, date: '2026-12-16' })));
+  const n = Object.values(S.cells).reduce((s, c) => s + c[0], 0);
+  assert.equal(n, rows.length * 4, 'two sides, two days');
+  assert.equal(S.days['2026-12-16'][0], rows.length * 2);
+  S = MS.foldCalibration(S, rows.map(r => ({ ...r, date: '2026-12-16' })));   // re-fold the same day: recent not doubled (cells do add: the server guards against re-runs)
+  assert.equal(S.recent.filter(r => r.date === '2026-12-16').length, rows.length);
+  const sum = MS.calibrationSummary(S);
+  assert.equal(sum.sessions, 1, 'only sessions from the start date count'); assert.equal(sum.standing.verdict, 'UNDERPOWERED');
+  assert.ok(sum.buckets.length === 10 && sum.markets.EURUSD.n > 0 && Number.isFinite(sum.brierP) && Number.isFinite(sum.brierRW));
+  const env = MS.calibrationStore(S, { now: Date.parse('2026-12-17T09:00:00Z') });
+  assert.deepEqual(checkEnvelope(env), []); assert.ok(env.data.recent.length > 0);
+  // verdicts at power: perfectly calibrated -> VALIDATED; a bucket 20 points off -> NULL
+  const mk = (gapHit) => { const cells = {}, days = {}; for (let b = 0; b < 10; b++) { const p = b / 10 + 0.05, hit = Math.min(1, Math.max(0, p + (b === 2 ? gapHit : 0))); cells[`X|PD|A|${b}`] = [1000, 1000 * p, 1000 * p, 1000 * hit, 1000 * (p * (1 - hit) ** 2 + (1 - p) * hit ** 2) * 0 + 1000 * (hit * (1 - p) ** 2 + (1 - hit) * p ** 2), 1000 * (hit * (1 - p) ** 2 + (1 - hit) * p ** 2)]; }
+    for (let d = 0; d < 70; d++) days[`2027-01-${String(d % 28 + 1).padStart(2, '0')}x${d}`] = [10, 2, 2]; return { version: MS.CALIBRATION.version, cells, days, recent: [] }; };
+  assert.equal(MS.calibrationSummary(mk(0)).standing.verdict, 'VALIDATED');
+  assert.equal(MS.calibrationSummary(mk(0.2)).standing.verdict, 'NULL');
+  console.log('core market-stats calibration: ok');
+}

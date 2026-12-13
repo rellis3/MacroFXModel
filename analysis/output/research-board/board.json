@@ -4164,6 +4164,34 @@
    "from": [
     "market-stats"
    ]
+  },
+  {
+   "id": "market-stats-live-odds-calibration",
+   "programme": "Builds",
+   "column": "forward",
+   "verdict": "UNDERPOWERED",
+   "title": "Market Stats: do the live odds come true? (calibration record)",
+   "theory": "The core quotes 2016-26 base rates as today's odds (65% the high still gets taken from here). If those drift, every reader is misled; the check is whether p happens p of the time and beats the random walk where they differ",
+   "why": "The first thing a statistical trader checks on a live stats engine: calibration. Nobody tracked it until now",
+   "objective": "Pooled, from 2026-12-15: every 0.1 bucket with 200+ rows within 5 points, Brier at or below the random walk = VALIDATED; else NULL (names the drifting buckets); UNDERPOWERED under 60 sessions",
+   "steps": [
+    "prereg 2026-12-13",
+    "recorder in the 22:30 core job from 2026-12-15 (the served 5-minute state at each half hour vs what followed)",
+    "first look at 60 sessions (about 2027-03), then quarterly"
+   ],
+   "outcome": "Recording from 2026-12-15. Tool check on 9 markets x 3 days before the start: no mechanical fault; the gap swung +27 / -16 points by day (trend day vs quiet day), so the record is judged by sessions",
+   "next": "First look about 2027-03. CONTEXT question alongside: where p and rw differ by 10+ points, does the outcome follow p or rw?",
+   "links": [
+    "forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md",
+    "/api/core/market-stats/calibration",
+    "market-stats.html (Forward tab)"
+   ],
+   "log": [
+    "2026-12-13: prereg + recorder built"
+   ],
+   "from": [
+    "market-stats"
+   ]
   }
  ],
  "cog_questions": {

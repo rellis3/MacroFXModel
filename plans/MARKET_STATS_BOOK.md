@@ -128,3 +128,7 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
   Page edge-candidates table shows the check (`web/prior-break.json`). Results `analysis/output/market-stats/prior-break/RESULTS.md`.
 - 2026-12-12: Ask agent `session_odds`; prereg `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md` (pooled primary, power about 4 years) and the
   forward recorder on the core from 2026-12-14. Stop-room numbers do not fit swing-book stops (intraday, per range touch); not tested there.
+- 2026-12-13: calibration record of the live odds (prereg `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`, recorder from 12-15, first
+  look at 60 sessions). Tool check on 9 markets x 3 days: no fault; the gap swings by day type (+27 trend day, -16 quiet day), which is the
+  statistical point of the whole page: the clock odds are averages over day types. Forward tab on market-stats.html shows both records.
+  Forward recorder bug fixed before its first run: one OANDA call caps at 5,000 M1 bars (3.5 days); now paged from 5 days back.

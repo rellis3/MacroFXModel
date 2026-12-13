@@ -508,3 +508,6 @@ Layers 3–6 get rows as their work starts (migration steps 3–6 in the owner's
   - Forward record (same dataset): the A3 prior-day break candidates (NQ, US2000, DE30) scored each weekday after 22:30 London on OANDA M1
     into R2 `market-stats/forward_v1.json`; `/api/core/market-stats/forward`. Prereg `forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md`.
   - Ask agent: `session_odds` tool reads `/api/core/market-stats` (same state as the page and the day card).
+  - Calibration record (2026-12-13): every market's live odds replayed at each half hour on the served 5-minute bars against what followed,
+    folded into R2 `market-stats/calibration_v1.json`; `/api/core/market-stats/calibration`. Prereg `forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md`.
+    The forward and calibration records show on the market-stats page's Forward tab.

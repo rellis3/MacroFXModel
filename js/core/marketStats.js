@@ -420,3 +420,104 @@ export function forwardStore(rows, { now = Date.now(), lastRunAt = null } = {}) 
     notes: ['Pre-registered forward test (forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md). Honest fills, costs in. Power: about 1,400 pooled trades (about 4 years) for a verdict.',
       'The backtest numbers beside each rule are 2016-26 and were picked from 1,460 templates (selection): expect the forward mean to be lower.'] });
 }
+
+// ── CALIBRATION RECORD: do the live odds come true? (forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md, 2026-12-13) ─────────────────────────
+// Every weekday after the sessions close, each market's day is replayed in half-hour steps on the same 5-minute bars the live route serves:
+// at each step the state and the odds the core WOULD have shown (liveRange + the clock tables), and what then happened by the window's end.
+// Kept as counts per market, range, side and 0.1 probability bucket (n, sum p, sum rw, sum hits, squared errors), plus a per-day line and the
+// last three days' rows. The question is calibration (does 65% happen 65% of the time, and does it beat the random walk where they differ),
+// a check on the engine, not an edge.
+export const CALIBRATION = { version: 'msc-1', start: '2026-12-15', r2Key: 'market-stats/calibration_v1.json', bucket: 0.1, minRowsBucket: 200, minSessions: 60, tol: 0.05,
+  prereg: 'forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md' };
+
+const maxHi = xs => (xs.length ? Math.max(...xs.map(x => x.high)) : -Infinity), minLo = xs => (xs.length ? Math.min(...xs.map(x => x.low)) : Infinity);
+/** One market's completed session replayed at every half hour: rows { date, inst, fr, key, n, pA, rwA, yA, pB, rwB, yB }. */
+export function calibrationSession({ inst, cls, table, bars5, bars30, date, fr }) {
+  const F = table?.frames?.[fr]; if (!F) return [];
+  const sess = sessionize(bars5, fr), i = sess.findIndex(([d]) => d === date); if (i < 0) return [];
+  const B = sess[i][1], prev = i > 0 ? sess[i - 1][1] : null, rows = [];
+  const push = (key, v, iA, iB, yA, yB) => rows.push({ date, inst, fr, key, n: v[0], pA: v[iA[0]], rwA: v[iA[1]], yA: yA ? 1 : 0, pB: v[iB[0]], rwB: v[iB[1]], yB: yB ? 1 : 0 });
+  for (const sp of LSPEC[fr]) {
+    if (sp.cls && !sp.cls.includes(cls)) continue;
+    if (!Object.keys(F.rates).some(k => k.startsWith(sp.name + '|'))) continue;
+    const L = liveRange(sp, B, prev, 1320);
+    if (!L || L.status !== 'closed' || L.pos !== 'in') continue;
+    const tHigh = L.iH >= 0 ? L.E[L.iH].m : null, tLow = L.iL >= 0 ? L.E[L.iL].m : null;
+    for (let ts = Math.floor(L.ev[0] / STEP) * STEP + STEP; ts < L.ev[1]; ts += STEP) {
+      const Lt = liveRange(sp, B.filter(x => x.m < ts), prev, ts);
+      if (!Lt || Lt.status !== 'active' || Lt.pos !== 'in' || Lt.state === 'both' || !Lt.state) continue;
+      const v = F.clock[`${sp.name}|${ts}|${Lt.state}`]; if (!v) continue;
+      const highLater = tHigh != null && tHigh >= ts, lowLater = tLow != null && tLow >= ts;
+      const before = L.E.filter(x => x.m < ts), after = L.E.filter(x => x.m >= ts);
+      if (Lt.state === 'high') push(`${sp.name}|${ts}|high`, v, [1, 3], [2, 4], lowLater, maxHi(after) > maxHi(before));
+      else if (Lt.state === 'low') push(`${sp.name}|${ts}|low`, v, [1, 3], [2, 4], highLater, minLo(after) < minLo(before));
+      else push(`${sp.name}|${ts}|${Lt.state}`, v, [1, 3], [2, 4], highLater, lowLater);
+    }
+  }
+  // the day clock, as the live route computes it (ADR from the 30-minute bars' last 20 sessions before today)
+  const [da, db] = fr === 'L' ? [0, 1320] : [930, 1320], s30 = sessionize(bars30 ?? [], fr);
+  const { adr } = adrOf(s30, da, db, s30.length && s30[s30.length - 1][0] === date);
+  const DB = B.filter(x => x.m >= da && x.m < db);
+  if (adr && DB.length >= 30) {
+    const unit = adr / 100 * DB[0].open;
+    for (let ts = da + STEP; ts < db; ts += STEP) {
+      const before = DB.filter(x => x.m < ts), after = DB.filter(x => x.m >= ts); if (!before.length || !after.length) continue;
+      const Hs = maxHi(before), Ls = minLo(before), px = before[before.length - 1].close, used = (Hs - Ls) / unit;
+      const bk = USED_B.find(b => used >= b[0] && used < b[1])[2], fr3 = Hs > Ls ? (px - Ls) / (Hs - Ls) : 0.5, pz = fr3 < 1 / 3 ? 'low' : fr3 > 2 / 3 ? 'high' : 'mid';
+      const v = F.clock[`${DAYTAG[fr]}|${ts}|${bk}|${pz}`]; if (!v) continue;
+      push(`${DAYTAG[fr]}|${ts}|${bk}|${pz}`, v, [1, 4], [2, 5], maxHi(after) > Hs, minLo(after) < Ls);
+    }
+  }
+  return rows;
+}
+
+const bucketOf = p => Math.min(9, Math.floor(p / CALIBRATION.bucket + 1e-9));
+/** Fold rows into the aggregate store { version, cells { inst|range|side|bucket: [n, sp, srw, sy, se, serw] }, days { date: [rows, se, serw] }, recent[] }. */
+export function foldCalibration(store, rows, { keepRecentDays = 3 } = {}) {
+  const S = store?.version === CALIBRATION.version ? store : { version: CALIBRATION.version, cells: {}, days: {}, recent: [] };
+  for (const r of rows) {
+    const range = r.key.split('|')[0];
+    for (const [side, p, rw, y] of [['A', r.pA, r.rwA, r.yA], ['B', r.pB, r.rwB, r.yB]]) {
+      if (!fin(p) || !fin(rw)) continue;
+      const k = `${r.inst}|${range}|${side}|${bucketOf(p)}`, c = (S.cells[k] ??= [0, 0, 0, 0, 0, 0]);
+      c[0]++; c[1] += p; c[2] += rw; c[3] += y; c[4] += (p - y) ** 2; c[5] += (rw - y) ** 2;
+      const d = (S.days[r.date] ??= [0, 0, 0]); d[0]++; d[1] += (p - y) ** 2; d[2] += (rw - y) ** 2;
+    }
+  }
+  const dates = [...new Set([...S.recent.map(r => r.date), ...rows.map(r => r.date)])].sort().slice(-keepRecentDays);
+  S.recent = [...S.recent.filter(r => dates.includes(r.date) && !rows.some(x => x.date === r.date && x.inst === r.inst)), ...rows.filter(r => dates.includes(r.date))];
+  return S;
+}
+
+/** The record against the prereg: reliability per bucket (pooled), Brier vs the random walk, the gap test, standing. */
+export function calibrationSummary(S, { now = Date.now() } = {}) {
+  const cells = Object.entries(S?.cells ?? {}), days = Object.entries(S?.days ?? {}).filter(([d]) => d >= CALIBRATION.start);
+  const sessions = days.length, n = days.reduce((a, [, d]) => a + d[0], 0);
+  const brierP = n ? days.reduce((a, [, d]) => a + d[1], 0) / n : null, brierRW = n ? days.reduce((a, [, d]) => a + d[2], 0) / n : null;
+  const buckets = Array.from({ length: 10 }, (_, b) => ({ bucket: `${(b / 10).toFixed(1)}-${((b + 1) / 10).toFixed(1)}`, n: 0, meanP: 0, meanRW: 0, hit: 0 }));
+  for (const [k, c] of cells) { const b = +k.split('|')[3], B = buckets[b]; B.n += c[0]; B.meanP += c[1]; B.meanRW += c[2]; B.hit += c[3]; }
+  for (const B of buckets) { if (B.n) { B.meanP = r4(B.meanP / B.n); B.meanRW = r4(B.meanRW / B.n); B.hit = r4(B.hit / B.n); B.gap = r4(B.hit - B.meanP); } else { B.meanP = B.meanRW = B.hit = B.gap = null; } }
+  const big = buckets.filter(B => B.n >= CALIBRATION.minRowsBucket), off = big.filter(B => Math.abs(B.gap) > CALIBRATION.tol);
+  const perMarket = {};
+  for (const [k, c] of cells) { const inst = k.split('|')[0], m = (perMarket[inst] ??= [0, 0, 0]); m[0] += c[0]; m[1] += c[4]; m[2] += c[5]; }
+  const markets = Object.fromEntries(Object.entries(perMarket).map(([i, m]) => [i, { n: m[0], brierP: r4(m[1] / m[0]), brierRW: r4(m[2] / m[0]) }]));
+  let verdict = 'UNDERPOWERED', why = `${sessions} of ${CALIBRATION.minSessions} sessions`;
+  if (sessions >= CALIBRATION.minSessions && big.length) {
+    if (!off.length && brierP <= brierRW) { verdict = 'VALIDATED'; why = 'every bucket with 200+ rows within 5 points; Brier at or below the random walk'; }
+    else { verdict = 'NULL'; why = off.length ? `${off.length} bucket(s) off by more than 5 points: ${off.map(B => `${B.bucket} ${B.gap > 0 ? '+' : ''}${Math.round(B.gap * 100)}`).join(', ')}` : 'Brier worse than the random walk'; }
+  }
+  return { version: CALIBRATION.version, start: CALIBRATION.start, prereg: CALIBRATION.prereg, sessions, rows: n, brierP: r4(brierP), brierRW: r4(brierRW), buckets, markets,
+    standing: { verdict, why, note: 'A standing read; the verdict is banked at the first look with 60 sessions, then quarterly (prereg).' }, builtAt: new Date(now).toISOString() };
+}
+
+export function calibrationStore(S, { now = Date.now(), lastRunAt = null } = {}) {
+  const s = calibrationSummary(S, { now }), lastD = Object.keys(S?.days ?? {}).sort().at(-1) ?? null;
+  const ageD = lastD ? (now - Date.parse(`${lastD}T22:00:00Z`)) / 864e5 : null;
+  const q = Q.item([now > Date.parse(`${CALIBRATION.start}T23:30:00Z`) ? Q.rule('record-age', ageD != null && ageD <= 4, 'warn', lastD ? `last recorded session ${lastD}` : 'nothing recorded yet') : null]);
+  return envelope(DATASET, { quality: Q.summarise({ calibration: q }, { now }), ok: true, version: CALIBRATION.version, builtAt: new Date(now).toISOString(),
+    asOf: lastD ? `${lastD}T22:00:00.000Z` : null, stale: ageD != null && ageD > 4, staleWhy: ageD != null && ageD > 4 ? `last recorded session ${lastD}` : null,
+    sources: [{ id: CALIBRATION.r2Key, label: 'Calibration record of the live odds (the served 5-minute state at each half hour vs what followed), each weekday after the close', asOf: lastRunAt, ageH: null }],
+    data: { ...s, recent: (S?.recent ?? []).slice(-400) },
+    notes: ['Pre-registered calibration check of the live odds (forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md): does p happen p of the time, and does it beat the random walk where the two differ. Not an edge test.',
+      'Rows within a day are correlated (many ranges, many half-hours): judged by sessions, not rows.'] });
+}

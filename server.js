@@ -23477,6 +23477,18 @@ app.get('/api/core/market-stats/base', async (req, res) => {
 // London: OANDA M1 (mid + bid/ask) for NQ, US2000 and DE30 from four days back, every completed session since the last recorded one, the frozen
 // rules (js/core/marketStats.js FORWARD), merged into R2 market-stats/forward_v1.json (permanent; a KV key off the worker's list would expire in 48 h). GET /api/core/market-stats/forward = the record and the standing.
 let _msfLastRun = null;
+// OANDA M1 mid + bid/ask from `fromMs` to now, paged (OANDA caps one call at 5,000 bars = 3.5 days): bars with spreadPct at the open.
+async function _msM1Since(sym, fromMs, label) {
+  const out = []; let from = new Date(fromMs);
+  for (let i = 0; i < 4; i++) {
+    const cs = await _pxCandles(sym, { granularity: 'M1', price: 'MBA', from: from.toISOString(), count: 5000 }, { timeoutMs: 30_000, label });
+    for (const c of cs) { if (c.complete === false || !c.mid) continue; out.push({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
+      spreadPct: c.ask && c.bid ? (+c.ask.o - +c.bid.o) / +c.mid.o * 100 : null }); }
+    if (cs.length < 5000) break;
+    const next = new Date(Date.parse(cs[cs.length - 1].time) + 1000); if (!(next > from)) break; from = next;
+  }
+  return out;
+}
 async function _msfRecord({ force = false } = {}) {
   const MS = await import('./js/core/marketStats.js'), F = MS.FORWARD, now = Date.now();
   const lon = MS.zp('Europe/London', now / 1000);
@@ -23486,12 +23498,9 @@ async function _msfRecord({ force = false } = {}) {
   if (!Array.isArray(old)) throw new Error('forward record is not an array: not overwritten');
   if (!force && old.some(r => r.date === lon.date)) return { skipped: `already recorded ${lon.date}` };
   const symOf = { NQ: 'NAS100_USD', US2000: 'US2000_USD', DE30: 'DE30_EUR' }, rows = [], errors = {};
-  const from = new Date(now - 4 * 86400_000).toISOString();
   for (const inst of Object.keys(symOf)) {
     try {
-      const cs = await _pxCandles(symOf[inst], { granularity: 'M1', price: 'MBA', from, count: 5000 }, { timeoutMs: 30_000, label: 'market-stats forward' });
-      const bars = cs.filter(c => c.complete !== false && c.mid).map(c => ({ time: Math.floor(Date.parse(c.time) / 1000), open: +c.mid.o, high: +c.mid.h, low: +c.mid.l, close: +c.mid.c,
-        spreadPct: c.ask && c.bid ? (+c.ask.o - +c.bid.o) / +c.mid.o * 100 : null }));
+      const bars = await _msM1Since(symOf[inst], now - 5 * 86400_000, 'market-stats forward');   // today + the previous session (a Monday needs Friday)
       for (const rule of F.rules.filter(r => r.inst === inst)) {
         const nowF = rule.frame === 'L' ? MS.zp('Europe/London', now / 1000) : MS.zp('America/New_York', now / 1000 + 6 * 3600);
         for (const [d] of MS.sessionsM1(bars, rule.frame)) {
@@ -23507,7 +23516,40 @@ async function _msfRecord({ force = false } = {}) {
   _msfLastRun = new Date().toISOString();
   return { ok: !Object.keys(errors).length, rows: rows.length, stored: merged.length, errors };
 }
-svcInterval('marketStatsForward', () => _msfRecord().catch(e => console.warn('[market-stats forward]', e.message)), 30 * 60_000);
+// CALIBRATION of the live odds (forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md, 2026-12-13): each weekday after 22:30 London every market's day
+// replayed in half-hour steps on the same desk-bars pulls the live route serves (shared cache; no new OANDA call), folded into R2
+// market-stats/calibration_v1.json as counts per market, range, side and probability bucket. GET /api/core/market-stats/calibration.
+let _mscLastRun = null;
+async function _mscRecord({ force = false } = {}) {
+  const MS = await import('./js/core/marketStats.js'), C = MS.CALIBRATION, now = Date.now(), lon = MS.zp('Europe/London', now / 1000);
+  if (!force && (lon.min < 22 * 60 + 30 || lon.wd === 'Sat' || lon.wd === 'Sun')) return { skipped: 'before 22:30 London or weekend' };
+  if (!_r2Ok()) return { skipped: 'R2 not configured' };
+  let S = await _r2GetJSON(C.r2Key);   // a read error throws: the record is never overwritten from an empty read
+  if (S != null && (typeof S !== 'object' || Array.isArray(S))) throw new Error('calibration record has the wrong shape: not overwritten');
+  if (!force && S?.days?.[lon.date]) return { skipped: `already recorded ${lon.date}` };
+  const idx = await _coreMarketStatsIndex(), insts = Object.keys(idx.data.markets).filter(i => idx.data.markets[i]), rows = [], errors = {}, nyd = MS.zp('America/New_York', now / 1000 + 6 * 3600).date;
+  for (const inst of insts) {
+    try {
+      const table = _msTable(inst); if (!table) continue;
+      const [b5, b30] = (await Promise.all([_deskBarsData(inst, '5m', 6), _deskBarsData(inst, '30m', 20)])).map(x => x.bars);
+      for (const fr of Object.keys(table.frames)) rows.push(...MS.calibrationSession({ inst, cls: table.cls, table, bars5: b5, bars30: b30, date: fr === 'L' ? lon.date : nyd, fr }));
+    } catch (e) { errors[inst] = e.message; }
+  }
+  if (rows.length) await _r2PutJSON(C.r2Key, MS.foldCalibration(S, rows));
+  _mscLastRun = new Date().toISOString();
+  return { ok: !Object.keys(errors).length, rows: rows.length, markets: insts.length, errors };
+}
+app.get('/api/core/market-stats/calibration', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const MS = await import('./js/core/marketStats.js'), S = _r2Ok() ? await _r2GetJSON(MS.CALIBRATION.r2Key).catch(() => null) : null;
+    res.json(MS.calibrationStore(S, { now: Date.now(), lastRunAt: _mscLastRun }));
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+svcInterval('marketStatsForward', async () => {
+  await _msfRecord().catch(e => console.warn('[market-stats forward]', e.message));
+  await _mscRecord().catch(e => console.warn('[market-stats calibration]', e.message));
+}, 30 * 60_000);
 app.get('/api/core/market-stats/forward', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');

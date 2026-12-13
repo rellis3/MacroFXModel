@@ -65,7 +65,7 @@
   <div class="card">
     <div class="controls">
       <div class="tabs maintabs" id="maintabs">
-        <button data-t="live" class="on">Live today</button><button data-t="play">Playbook</button><button data-t="all">All statistics</button>
+        <button data-t="live" class="on">Live today</button><button data-t="play">Playbook</button><button data-t="all">All statistics</button><button data-t="fwd">Forward</button>
       </div>
       <label>Market <select id="inst"></select></label>
       <label id="frameWrap">Day <select id="frame"></select></label>
@@ -116,6 +116,22 @@
   </div>
 
   <!-- ============================================================ ALL STATISTICS -->
+  <div class="pane" id="pane-fwd">
+    <div class="card">
+      <h2>Forward test: the prior-day break rules</h2>
+      <p class="note">The only market-stats trade templates that made money after costs in 2016-26 (7 of 1,460: NQ and US2000 breaking yesterday's cash range, DE30 breaking yesterday's cash or whole-day range, going with the break), recorded on unseen sessions from 15 December 2026 with honest fills and costs. They were picked from 1,460, so expect less than the backtest. Pre-registered: <code>forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md</code>. Power: about 1,400 pooled trades (about 4 years) before a verdict; "underpowered" is the expected reading for years. Source <code>/api/core/market-stats/forward</code>.</p>
+      <div id="fwdHead" class="note">Loading…</div>
+      <div id="fwdRules" class="tbl"></div>
+      <div id="fwdRows" class="tbl"></div>
+    </div>
+    <div class="card">
+      <h2>Do the live odds come true? (calibration record)</h2>
+      <p class="note">Every weekday after the close, each market's day is replayed in half-hour steps on the same 5-minute bars the Live tab uses: the odds the core would have quoted against what then happened. Calibrated means a quoted 65% happens about 65% of the time and the Brier score is no worse than the random walk's. Judged by sessions (rows within a day move together: on a trend day every level gets taken). First look at 60 sessions. Pre-registered: <code>forge/MARKET_STATS_LIVE_ODDS_CALIBRATION_PREREG.md</code>. Source <code>/api/core/market-stats/calibration</code>.</p>
+      <div id="calHead" class="note">Loading…</div>
+      <div id="calBuckets" class="tbl"></div>
+      <div id="calMarkets" class="tbl"></div>
+    </div>
+  </div>
   <div class="pane" id="pane-all">
   <div class="card">
     <h2>Key stats</h2>
@@ -534,10 +550,34 @@ $('dpos').onchange = () => renderPlay();
 $('maintabs').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t;
   [...$('maintabs').children].forEach(x => x.classList.toggle('on', x === b));
-  for (const t of ['live', 'play', 'all']) $('pane-' + t).classList.toggle('on', t === tab);
-  $('frameWrap').style.display = tab === 'live' ? 'none' : '';
-  if (tab === 'play') renderPlay(); if (tab === 'live') liveRefresh();
+  for (const t of ['live', 'play', 'all', 'fwd']) $('pane-' + t).classList.toggle('on', t === tab);
+  $('frameWrap').style.display = tab === 'live' || tab === 'fwd' ? 'none' : '';
+  if (tab === 'play') renderPlay(); if (tab === 'live') liveRefresh(); if (tab === 'fwd') renderForward();
 };
+// ----------------------------------------------------------------------------------------------------------- FORWARD
+let FWD_DONE = false;
+async function renderForward() {
+  if (FWD_DONE) return; FWD_DONE = true;
+  const P1 = x => (x == null ? '–' : Math.round(x * 100) + '%'), sd = x => (x == null ? '–' : (x < 0 ? '−' : '+') + Math.abs(x).toFixed(3));
+  try {
+    const e = await fetch('/api/core/market-stats/forward').then(r => r.json()), d = e.data;
+    const pr = d.primary;
+    $('fwdHead').innerHTML = `<b>${d.standing.verdict}</b>: ${d.standing.why}. Pooled primary: ${pr.trades} trades${pr.meanNetR != null ? `, mean net ${sd(pr.meanNetR)}R` : ''}${pr.ci ? ` [${sd(pr.ci[0])}, ${sd(pr.ci[1])}]` : ''}. Last recorded session ${d.lastDate ?? 'none yet'}. ${d.standing.note}`;
+    $('fwdRules').innerHTML = `<table><tr><th class="l">Rule</th><th>Role</th><th>Sessions</th><th>Trades</th><th>Win</th><th>Loss</th><th>Mean net R</th><th>95% CI</th><th>Backtest net R</th><th>Live spread % (median)</th><th>Cost estimate %</th></tr>` +
+      d.rules.map(r => `<tr><td class="l">${r.rule.replace(/\|/g, ' · ')}</td><td>${r.primary ? '<b>primary</b>' : 'secondary'}</td><td>${r.sessions}</td><td>${r.trades}</td><td>${P1(r.win)}</td><td>${P1(r.loss)}</td><td class="${r.meanNetR > 0 ? 'gp' : r.meanNetR < 0 ? 'gn' : ''}">${sd(r.meanNetR)}</td><td class="muted">${r.ci ? sd(r.ci[0]) + ' … ' + sd(r.ci[1]) : '–'}</td><td class="muted">${sd(r.backtest.net)} [${sd(r.backtest.ci[0])}, ${sd(r.backtest.ci[1])}]</td><td>${r.liveSpreadMedianPct != null ? r.liveSpreadMedianPct.toFixed(4) : '–'}</td><td class="muted">${r.costPctEstimate}</td></tr>`).join('') + '</table>';
+    const tr = (d.rows ?? []).filter(r => r.status === 'trade').slice(-40).reverse();
+    $('fwdRows').innerHTML = tr.length ? `<h3 style="margin-top:12px">Last trades</h3><table><tr><th class="l">Date</th><th class="l">Rule</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Honest R</th><th>Optimistic R</th><th>Cost R</th><th>Net R</th></tr>` +
+      tr.map(r => `<tr><td class="l">${r.date}</td><td class="l">${r.rule.replace(/\|/g, ' · ')}</td><td>${r.side}</td><td>${r.entry}</td><td>${r.stop.toFixed(2)}</td><td>${r.target.toFixed(2)}</td><td>${sd(r.rHonest)}</td><td class="muted">${sd(r.rOpt)}</td><td class="muted">${r.costR}</td><td class="${r.netR > 0 ? 'gp' : 'gn'}">${sd(r.netR)}</td></tr>`).join('') + '</table>' : '<p class="note">No trades recorded yet.</p>';
+  } catch (err) { $('fwdHead').textContent = `Forward record not available (${err.message}). Needs the site's server.`; }
+  try {
+    const e = await fetch('/api/core/market-stats/calibration').then(r => r.json()), d = e.data;
+    $('calHead').innerHTML = `<b>${d.standing.verdict}</b>: ${d.standing.why}. ${d.sessions} sessions, ${d.rows.toLocaleString()} quoted odds. Brier: quoted ${d.brierP ?? '–'} vs random walk ${d.brierRW ?? '–'} (a constant 50% scores 0.25; lower is better). ${d.standing.note}`;
+    $('calBuckets').innerHTML = `<table><tr><th class="l">Quoted odds</th><th>n</th><th>Mean quoted</th><th>Mean random walk</th><th>Happened</th><th>Gap (happened − quoted)</th></tr>` +
+      d.buckets.map(b => `<tr><td class="l">${b.bucket}</td><td>${b.n}</td><td>${P1(b.meanP)}</td><td class="muted">${P1(b.meanRW)}</td><td><b>${P1(b.hit)}</b></td><td class="${b.n >= 200 && b.gap != null && Math.abs(b.gap) > 0.05 ? 'gn' : ''}">${b.gap == null ? '–' : (b.gap > 0 ? '+' : '') + Math.round(b.gap * 100) + ' pts'}</td></tr>`).join('') + '</table>';
+    const m = Object.entries(d.markets ?? {}).sort();
+    $('calMarkets').innerHTML = m.length ? `<h3 style="margin-top:12px">Per market</h3><table><tr><th class="l">Market</th><th>n</th><th>Brier quoted</th><th>Brier random walk</th></tr>${m.map(([k, v]) => `<tr><td class="l">${k}</td><td>${v.n}</td><td class="${v.brierP <= v.brierRW ? 'gp' : 'gn'}">${v.brierP}</td><td class="muted">${v.brierRW}</td></tr>`).join('')}</table>` : '';
+  } catch (err) { $('calHead').textContent = `Calibration record not available (${err.message}).`; }
+}
 fetch(WEB + 'index.json').then(r => r.json()).then(j => { PBI = j; renderCands(); }).catch(() => renderCands());
 fetch(WEB + 'prior-break.json').then(r => r.json()).then(j => { PBK = j; renderCands(); }).catch(() => {});
 setInterval(liveRefresh, 60_000);
