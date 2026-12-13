@@ -3355,3 +3355,115 @@ synthetic series: a concave rising series reads RD on 100% of marks). Needs the 
 so it runs on the laptop: `VTS_LINES=qlike python scripts/vol-term-structure/d3_phase_convexity.py`, below-normal priority
 (set in the script), about the cost of c1_strong (tens of minutes per market). `C1_SMOKE=1` for a two-block wiring check first.
 Tables `tables/d3_phase_<I>.json`; register row `vts-phase-convexity`. Results go here as §47 outcome and on the page.
+
+## 49. Verification queue + D4: the second derivative on its own (2026-12-13, owner "yes do them all")
+
+Owner, after the D3 null: "should we not approach the 2nd derivative separately, not as an extension of the 1st derivative?"
+Every test so far added acceleration to a model that already held level and speed, with the estimator (Savitzky-Golay) shared
+with speed. D4 gives it its own estimator, its own outcome, its own conditioning and its own benchmark, in C.OG's register.
+
+**Verification queue (written before the runs; results below as they land).**
+1. Forward score of the frozen BE1 checkpoint engines on sessions after 2026-12-01 (`be1_forward.py cp qlike`, chain rebuilt to
+   2026-12-11 with `VTS_END`), and the live touch engine from the server logs (`be1_forward.py live`).
+2. Placebo on the §38 checkpoint result: gap and speed percentiles shuffled across sessions within each slot (`c1_verify.py`).
+   Expected: within ±0.2 of 0, no pass.
+3. Holm across the four C.OG families per market on the §38 tables (checkpoints and touches), p from the bootstrap range.
+4. Outcome sweep: the §38 adds on next 2 h ≥ 1.25× / 2×, next 1 h ≥ 1.5× / 2× (`c1_verify.py`). Expected: gap keeps its sign.
+5. Breadth: §48 (another session) covers it.
+6. B1 with placebos matched on the last 30 min's realised variance as well (`VTS_B1_VMATCH=1 b1_resolution.py`, audit finding 6).
+   Expected: resolve-vs-fizzle lift shrinks; passes that survive are the ones to keep.
+7. O1 stage 1 (§46): realised vs implied, daily, NQ / GOLD / EURUSD (`o1_realised_vs_implied.py`).
+
+**D4 brief.** Variable: three-point curvature of log realised variance at horizon h, K_h(t) = y_h(t) − 2·y_h(t−h) + y_h(t−2h),
+h = 30 min, 2 h, 1 day, at the C1 checkpoints (07:00–20:00 every 30 min), inputs to the minute before. Speed for comparison
+s_h(t) = y_h(t) − y_h(t−h). Both de-clocked (minus the trailing-252-session mean at that slot) and percentiled against the
+previous year (A3's trailing percentile). Outcome: the next change in vol at the same horizon, f_h = y_h(t+h) − y_h(t),
+de-clocked the same way (excess change), plus the turn: vol rising now and falling next, or the reverse.
+Reads: (A) alone: mean excess change in the top vs bottom decile of K, and the turn rate by K decile within rising and within
+falling vol, against the unconditional at the same clock. (B) beyond speed: the same top-minus-bottom read inside each speed
+tercile. (C) walk-forward OLS (C1 blocks): excess change on level + speed, with and without K; SSE lift, and a within-slot
+shuffled-K placebo. Day bootstrap 1000, halves at 2023-10-01, 2020-10 to 2026-12-01.
+Pass, fixed before the run: (A) top-minus-bottom range clear of 0 in both halves with one sign on ≥3 of 4 markets; (B) the same
+sign inside all three speed terciles on those markets; (C) SSE lift range clear of 0 on ≥3 of 4. All three → the second
+derivative stands on its own and D4 becomes a layer brief. (A) only → it is speed and level in another coat (the §38 read).
+None → NULL. Expectation: (A) passes with a negative sign (a vol jump fades: mean reversion), (B) and (C) do not, as A3 found
+acceleration 70–84% explained by level, speed and lagged speed.
+Script `d4_second_derivative.py`, tables `tables/d4_second_derivative_<I>.json`, on the frozen 2026-12-01 chain.
+
+### §49 D4 outcome (run 2026-12-13, frozen 2026-12-01 chain, 2020-10 to 2026-12-01, ~43,000 checkpoints per market)
+
+| | (A) alone: top − bottom K decile, excess change at 1 d | (B) same inside speed terciles (falling / flat / rising) | (C) SSE lift of K over level + speed, 1 d | K alone over clock, 1 d | speed alone over clock, 1 d |
+|---|---|---|---|---|---|
+| GOLD | −0.25 [−0.34, −0.16] halves −0.37 / −0.18 | +0.02 / **+0.42*** / +0.43 | +1.08 [−0.57, 2.72] | +1.64* | +8.3* |
+| EURUSD | −0.32 [−0.40, −0.23] halves −0.25 / −0.38 | +0.24 / −0.04 / +0.03 | +0.77 [−0.21, 1.87] | +3.85* | +10.6* |
+| NQ | −0.26 [−0.37, −0.15] halves −0.32 / −0.21 | +0.05 / +0.19 / −0.00 | +0.17 [−0.30, 0.61] | +1.19* | +5.4* |
+| GBPUSD | −0.27 [−0.34, −0.19] halves −0.22 / −0.31 | +0.09 / +0.11 / +0.19 | +0.57 [−0.36, 1.52] | +1.98* | +7.9* |
+
+(A) passes at 1 day on 4 of 4 (and at 30 min and 2 h on EURUSD and GBPUSD; gold and NQ are too noisy at those horizons: a few
+near-empty 30-minute windows swing the log variance by many units, so their short-horizon ranges span ±2). (B) fails on every
+market: the top K decile is almost entirely rising-vol rows and the bottom decile falling-vol rows (3,500 vs 30 at 1 d), and
+inside a speed tercile the difference is near 0 or **positive**, the opposite sign to (A). (C) fails: 0 of 4 clear at 1 day
+(all positive, all ranges across 0); the one clear cell is NQ at 2 h, +0.38 [0.14, 0.64]. Shuffled-K placebo −0.01 to +0.00
+everywhere. Turn rates by K decile are U-shaped (both extremes raise the odds that rising vol falls next), which is a jump
+reverting, not a direction read.
+
+**Verdict by the pre-registered rules: (A) only → the second derivative on its own is speed and level in another coat.**
+A negative three-point curvature today says vol just jumped and will fade, which speed already says more strongly (speed alone
++5 to +11% SSE lift at 1 d; K alone +1 to +4%). Exploratory, not pre-registered: K × speed sign over level + speed at 1 d is
+clear on EURUSD +1.99 [0.66, 3.33] and GBPUSD +1.45 [0.22, 2.74], not on gold or NQ. If anything of the second derivative is
+still worth a brief, it is that one reading (acceleration while rising vs decelerating while rising, daily, FX), with a small
+expectation. M4 is now closed as a number (C1, §38), as a state (D3) and standalone (D4).
+
+### §49 verification results (2026-12-13; items 4 and 6 fill in as they land)
+
+**1. Forward score.** Chain rebuilt to 2026-12-11 (`VTS_END`), frozen BE1 checkpoint engines scored on sessions 2026-12-02 to 12-10
+(`forward/be1_tally_cp_qlike.json`): 189 rows and 7 days per market; log-loss lift over the frozen old control GOLD +9.6%,
+EURUSD +18.3%, NQ +27.1%, GBPUSD +20.3%; top fifth forecast vs happened 29/29, 43/50, 70/74, 53/53. Not readable yet (rule:
+500 rows per market, about 20 sessions); the sign and size match the test period. Live touch engine (`be1_tally_live.json`):
+two logged sessions only (10 and 11 Dec), 25-31 touches per market, lifts +6 to +43%, not readable. Both tallies are now
+produced by a script that runs; before today neither had been.
+**2. Placebo (`c1_verify.py`).** The registered outcome recomputed matches c1_strong's o2 column row for row (0 mismatches of
+60,500-60,900). Gap percentiles shuffled across sessions within each slot: GOLD −0.02 [−0.06, 0.01], EURUSD −0.05 [−0.09,
+−0.01], NQ −0.05 [−0.10, 0.01], GBPUSD −0.02 [−0.09, 0.09]; speed shuffled −0.06 to −0.11. The real adds reproduce §38 to two
+decimals (gaps +0.50 / +0.37 / +0.99 / +0.94). As expected: the pipeline does not leak.
+**3. Holm.** p from each bootstrap range (normal), Holm within market across the four families, and across all 16 cells.
+Checkpoints: the gap survives both on all four (GOLD, NQ, GBPUSD p < 0.001; EURUSD p = 0.004, Holm-16 0.041). NQ level and
+speed survive both; GBPUSD speed survives within market (0.024), not across 16 (0.081). Curvature nowhere. Line touches (U2,
+our lines): gap survives within market on GOLD (0.019), NQ and GBPUSD (< 0.001), not EURUSD (0.39); across all 16 only NQ and
+GBPUSD. On his lines the same, plus NQ level and speed. My pre-run expectation (gold and EURUSD borderline at checkpoints)
+was wrong for gold; EURUSD is the borderline one.
+**4. Outcome sweep (`c1_verify.py`, tables `c1_verify_<I>.json`; 54,000 rows per market).** Family add over the strong control,
+% log-loss lift, * = range clear of 0 and both halves > 0 (GOLD / EURUSD / NQ / GBPUSD):
+
+| outcome | share yes | gaps | speed | curvature |
+|---|---|---|---|---|
+| next 2 h ≥ 1.25× | 22-24% | +0.37* / +0.31* / +0.94* / +0.78* | −0.06 / +0.32 / +1.02* / +0.67* | +0.27 / −0.04 / +0.17 / +0.23 |
+| next 2 h ≥ 1.5× (§38, registered) | 16-18% | +0.50* / +0.37* / +0.99* / +0.94* | −0.18 / +0.33 / +0.99* / +0.79* | +0.14 / −0.28 / +0.20 / +0.27 |
+| next 2 h ≥ 2× | 8-10% | +0.64* / +0.44* / +1.00* / +0.82* | −0.15 / +0.25 / +0.79* / +0.60* | −0.03 / −0.25 / +0.22 / +0.17 |
+| next 1 h ≥ 1.5× | 14-17% | +0.80* / +0.38* / +0.84* / +0.73* | +0.35* / +0.58* / +0.74* / +0.96* | **+0.49* / +0.12 / +0.41* / +0.53*** |
+| next 1 h ≥ 2× | 8-10% | +1.03* / +0.28* / +0.89* / +0.86* | +0.09 / +0.44* / +0.47* / +1.11* | +0.29 / −0.11 / +0.25 / +0.55 |
+
+The gap passes all 16 cells (13 survive Holm across the 48 sweep cells): it is not shaped to the 1.5× / 2 h threshold. Speed
+passes every 1-hour cell at 1.5× and is strongest at the shorter horizon. **Curvature at the 1-hour outcome is the one new
+thing in the sweep**: +0.49 / +0.41 / +0.53 on gold, NQ and GBPUSD at 1.5× (both halves positive on each), not EURUSD, and not
+at 2×. It is a sweep find, not a pre-registered cell: 1 of 4 outcomes, gold alone survives Holm across the 48 cells (NQ
+0.52, GBPUSD 0.80 adjusted). Read: the second derivative at its short lags (15 / 30 / 60 min on the 30-minute series) carries
+something about the next hour that the 30-min and 2-hour realised-vol levels do not, and nothing about the next two hours. It
+is a hypothesis for a confirm, not a result: pre-register "curvature adds at the 1-hour expansion over the strong control"
+and test it on the §48 ten markets the core fits never saw, and on the forward log.
+**6. B1 vol-matched placebos.** Pending (runs after the sweep).
+**7. O1 stage 1 (`o1_realised_vs_implied.py`, tables `o1_realised_vs_implied_<I>.json`).** 1,416-1,438 test rows per market
+(2020-10 to 2026-10/12), unconditional log(RV/IV) −0.44 to −0.62 (the variance premium plus the 22:00-24:00 gap). Context: IV +
+HAR beats IV alone by 28% SSE at one day, so a 30-day implied is a weak one-day benchmark, as the brief said.
+At **h = 1 session**: the strong family (recent realised vol at 22:00 vs the clock, release flags) passes on all three: SSE
++12.1% / +4.9% / +11.1% (NQ / GOLD / EURUSD), top decile +0.39 / +0.10 / +0.21 above the unconditional, both halves, and on
+no-release rows +0.57 / +0.55 / not clear. The gap family passes on NQ only (+3.5%, top decile +0.28, no-release +0.31
+[0.18, 0.45]); gold −0.3%, EURUSD +1.4% (not clear). Regime nowhere. The NQ tenor check (VXN × VIX9D/VIX) gives the same picture
+(strong +8.6%, gaps +1.8% [0.01, 3.45]). At **h = 5 and 10 sessions**, where a 30-day implied is a fair benchmark, nothing
+passes on any market; the many-variable models lose to the base (−7 to −31% SSE).
+**Reading.** By the §46 rule the strong family is "VALIDATED on 2 of 2" at one day and the gap family 1 of 2 → UNDERPOWERED.
+The honest version: at one day the vol layer beats a 30-day implied because the tenor is wrong and because recent realised vol
+is information the daily HAR lacks; that is §38's vol-clustering finding, not C.OG's. His gap adds on NQ only. Where implied
+is a fair benchmark (one to two weeks) realised does not beat it. Stage 2 (synthetic straddle) is only worth running at one
+day, and stage 3 (real short-dated options data) is the only test that can call this an edge. Verdict: CONTEXT at one day
+(proxy), NULL at one to two weeks.

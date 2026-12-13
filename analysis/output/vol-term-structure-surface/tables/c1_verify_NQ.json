@@ -1,0 +1,381 @@
+{
+ "instrument": "NQ",
+ "rows_all": 54015,
+ "o2_recompute_mismatches": 0,
+ "strong_control": [
+  "lsig",
+  "rng",
+  "dist_line",
+  "side_f",
+  "rv30",
+  "rv120",
+  "rvday",
+  "rv30_120",
+  "rel_b30",
+  "rel_a60",
+  "q15_29",
+  "q15_30",
+  "q15_31",
+  "q15_32",
+  "q15_33",
+  "q15_34",
+  "q15_35",
+  "q15_36",
+  "q15_37",
+  "q15_38",
+  "q15_39",
+  "q15_40",
+  "q15_41",
+  "q15_42",
+  "q15_43",
+  "q15_44",
+  "q15_45",
+  "q15_46",
+  "q15_47",
+  "q15_48",
+  "q15_49",
+  "q15_50",
+  "q15_51",
+  "q15_52",
+  "q15_53",
+  "q15_54",
+  "q15_55",
+  "q15_56",
+  "q15_57",
+  "q15_58",
+  "q15_59",
+  "q15_60",
+  "q15_61",
+  "q15_62",
+  "q15_63",
+  "q15_64",
+  "q15_65",
+  "q15_66",
+  "q15_67",
+  "q15_68",
+  "q15_69",
+  "q15_70",
+  "q15_71",
+  "q15_72",
+  "q15_73",
+  "q15_74",
+  "q15_75",
+  "q15_76",
+  "q15_77",
+  "q15_78",
+  "q15_79",
+  "q15_80"
+ ],
+ "placebo": {
+  "outcome": "O2 vol expansion next 2h >= 1.5x (c1_strong)",
+  "models": {
+   "strong + gaps (real)": {
+    "n": 40006,
+    "days": 1482,
+    "lift_pct": 0.99,
+    "ci": [
+     0.48,
+     1.5
+    ],
+    "halves": [
+     0.81,
+     1.18
+    ],
+    "pass": true
+   },
+   "strong + gaps (shuffled within slot)": {
+    "n": 40006,
+    "days": 1482,
+    "lift_pct": -0.05,
+    "ci": [
+     -0.1,
+     0.01
+    ],
+    "halves": [
+     -0.06,
+     -0.03
+    ],
+    "pass": false
+   },
+   "strong + speed (real)": {
+    "n": 40006,
+    "days": 1482,
+    "lift_pct": 0.99,
+    "ci": [
+     0.42,
+     1.59
+    ],
+    "halves": [
+     1.19,
+     0.78
+    ],
+    "pass": true
+   },
+   "strong + speed (shuffled within slot)": {
+    "n": 40006,
+    "days": 1482,
+    "lift_pct": -0.11,
+    "ci": [
+     -0.18,
+     -0.04
+    ],
+    "halves": [
+     -0.09,
+     -0.13
+    ],
+    "pass": false
+   }
+  },
+  "rows": 54015
+ },
+ "sweep": {
+  "next 120 min >= 1.25x clock-implied": {
+   "rows": 54015,
+   "share_yes": 23.2,
+   "models": {
+    "strong control over weak control": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 16.77,
+     "ci": [
+      15.16,
+      18.45
+     ],
+     "halves": [
+      18.37,
+      14.99
+     ],
+     "pass": true
+    },
+    "strong + gaps": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.94,
+     "ci": [
+      0.5,
+      1.39
+     ],
+     "halves": [
+      0.76,
+      1.14
+     ],
+     "pass": true
+    },
+    "strong + speed": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 1.02,
+     "ci": [
+      0.5,
+      1.6
+     ],
+     "halves": [
+      1.23,
+      0.8
+     ],
+     "pass": true
+    },
+    "strong + curvature": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.17,
+     "ci": [
+      -0.3,
+      0.59
+     ],
+     "halves": [
+      0.04,
+      0.31
+     ],
+     "pass": false
+    }
+   }
+  },
+  "next 120 min >= 2.0x clock-implied": {
+   "rows": 54015,
+   "share_yes": 9.7,
+   "models": {
+    "strong control over weak control": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 13.66,
+     "ci": [
+      11.77,
+      15.61
+     ],
+     "halves": [
+      13.79,
+      13.53
+     ],
+     "pass": true
+    },
+    "strong + gaps": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 1.0,
+     "ci": [
+      0.59,
+      1.41
+     ],
+     "halves": [
+      0.79,
+      1.22
+     ],
+     "pass": true
+    },
+    "strong + speed": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.79,
+     "ci": [
+      0.12,
+      1.46
+     ],
+     "halves": [
+      0.93,
+      0.65
+     ],
+     "pass": true
+    },
+    "strong + curvature": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.22,
+     "ci": [
+      -0.29,
+      0.74
+     ],
+     "halves": [
+      0.31,
+      0.13
+     ],
+     "pass": false
+    }
+   }
+  },
+  "next 60 min >= 1.5x clock-implied": {
+   "rows": 54015,
+   "share_yes": 16.6,
+   "models": {
+    "strong control over weak control": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 19.45,
+     "ci": [
+      17.77,
+      20.89
+     ],
+     "halves": [
+      20.72,
+      18.06
+     ],
+     "pass": true
+    },
+    "strong + gaps": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.84,
+     "ci": [
+      0.48,
+      1.2
+     ],
+     "halves": [
+      0.78,
+      0.92
+     ],
+     "pass": true
+    },
+    "strong + speed": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.74,
+     "ci": [
+      0.3,
+      1.17
+     ],
+     "halves": [
+      0.97,
+      0.5
+     ],
+     "pass": true
+    },
+    "strong + curvature": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.41,
+     "ci": [
+      0.05,
+      0.74
+     ],
+     "halves": [
+      0.57,
+      0.23
+     ],
+     "pass": true
+    }
+   }
+  },
+  "next 60 min >= 2.0x clock-implied": {
+   "rows": 54015,
+   "share_yes": 9.7,
+   "models": {
+    "strong control over weak control": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 18.04,
+     "ci": [
+      16.06,
+      19.8
+     ],
+     "halves": [
+      18.24,
+      17.83
+     ],
+     "pass": true
+    },
+    "strong + gaps": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.89,
+     "ci": [
+      0.51,
+      1.27
+     ],
+     "halves": [
+      0.74,
+      1.06
+     ],
+     "pass": true
+    },
+    "strong + speed": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.47,
+     "ci": [
+      0.01,
+      0.91
+     ],
+     "halves": [
+      0.62,
+      0.31
+     ],
+     "pass": true
+    },
+    "strong + curvature": {
+     "n": 40006,
+     "days": 1482,
+     "lift_pct": 0.25,
+     "ci": [
+      -0.14,
+      0.64
+     ],
+     "halves": [
+      0.23,
+      0.27
+     ],
+     "pass": false
+    }
+   }
+  }
+ }
+}

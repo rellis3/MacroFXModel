@@ -4389,6 +4389,102 @@
       "status": "done",
       "answer": "Built raw (A3, C1) and as expected change from the forecaster (E1, L1).",
       "where": "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md",
+  },
+  {
+   "id": "vts-verify-queue-2026-12-13",
+   "programme": "Vol term structure",
+   "column": "running",
+   "title": "Verification of the section 38 result: forward, placebo, Holm, sweep, B1 re-run",
+   "theory": "Owner 13 Dec, after the peer review: \"what else do we need to verify and validate the approach, analysis and outcome on?\" then \"yes do them all\"",
+   "why": "A result is not validated until it survives a placebo, a multiple-testing correction, other thresholds, and new data the fit never saw",
+   "objective": "Forward-score the frozen BE1 engines; shuffled-gap placebo (expect ~0); Holm across families; gap add at 1.25x / 2x / 1 h; B1 with placebos matched on recent vol (audit finding 6)",
+   "steps": [
+    "chain rebuilt to 2026-12-11 and forward tally produced (was never run before)",
+    "placebo + sweep script c1_verify.py",
+    "Holm on the section 38 tables",
+    "B1 vol-matched placebo flag VTS_B1_VMATCH"
+   ],
+   "outcome": "Forward 189 rows per market, lifts +10 to +27% over the frozen old control (not readable before 500 rows, about 30 Dec); placebo -0.02 to -0.11 with the real adds reproduced exactly; Holm: gap survives on 4 of 4 at checkpoints and 3 of 4 at touches, curvature nowhere in the registered cell; sweep: gap passes all 16 cells, speed every 1-hour cell; one sweep find: curvature +0.4 to +0.5 at the next-hour outcome on gold, NQ, GBPUSD (gold alone survives Holm across 48 cells). Pending: B1 vol-matched",
+   "next": "Read the forward tally weekly; 500 rows per market about 2026-12-30. Bank the surviving gap add in the Evidence Book once B1 lands",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 49",
+    "scripts/vol-term-structure/c1_verify.py",
+    "analysis/output/vol-term-structure-surface/forward/be1_tally_cp_qlike.json"
+   ],
+   "from": [
+    "vts-fix-strongctrl"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Queue written with expectations; chain rebuilt; forward, placebo, Holm, 1.25x done; sweep and B1 running"
+    ],
+    [
+     "2026-12-13",
+     "Sweep done: gap robust to threshold and horizon; curvature shows at the 1-hour outcome only (sweep find, goes to a confirm on the section 48 markets)"
+    ]
+   ],
+   "verdict": ""
+  },
+  {
+   "id": "vts-d4-second-derivative",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "The second derivative on its own (D4): own estimator, outcome, conditioning, benchmark",
+   "theory": "Owner 13 Dec: \"should we not approach the 2nd derivative separately, not as an extension of the 1st derivative?\" C.OG 29 Nov: how fast the rate of change in vol is itself changing",
+   "why": "Every earlier test added acceleration to a model that already held speed, from the same smoothing fit. A standalone read answers whether the idea has information at all, then whether speed already carries it",
+   "objective": "Three-point curvature of log realised variance at 30 min / 2 h / 1 d; outcome = the next change in vol at that horizon; (A) top vs bottom decile alone, (B) inside speed terciles, (C) walk-forward OLS lift over level + speed with a shuffled placebo",
+   "steps": [
+    "brief pre-registered in book section 49",
+    "run on the frozen 2026-12-01 chain, 4 markets, ~43,000 checkpoints each"
+   ],
+   "outcome": "(A) passes at 1 d on 4 of 4: top minus bottom -0.25 to -0.32 (a vol jump fades). (B) fails everywhere: inside a speed tercile the difference is ~0 or positive. (C) 0 of 4 clear (+0.2 to +1.1, ranges across 0; placebo 0). Speed alone carries +5 to +11% SSE, curvature alone +1 to +4%: the second derivative is speed and level in another coat",
+   "next": "Exploratory only: curvature read with the speed sign at 1 d is clear on EURUSD and GBPUSD, not gold / NQ. A small brief if the owner wants it; otherwise M4 stays closed as number, state and standalone",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 49",
+    "scripts/vol-term-structure/d4_second_derivative.py",
+    "analysis/output/vol-term-structure-surface/tables/d4_second_derivative_EURUSD.json"
+   ],
+   "from": [
+    "vts-phase-convexity"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Pre-registered (A/B/C rules, expectation: A passes, B and C do not); run; outcome as expected"
+    ]
+   ],
+   "verdict": "NULL as a standalone signal (speed and level in another coat)"
+  },
+  {
+   "id": "vts-o1-realised-vs-implied",
+   "programme": "Vol term structure",
+   "column": "done",
+   "title": "Options stage 1: does the vol layer say when realised beats implied? (O1)",
+   "theory": "C.OG 9 Dec: options structures where direction does not matter. Book section 46 brief: realised vs implied, daily, as the first test",
+   "why": "Options already price recent vol; the vol layer only matters for a straddle if it beats implied, not the clock",
+   "objective": "log(RV_h / IV_h) for h = 1 / 5 / 10 sessions over IV + HAR, walk-forward; strong / gaps / regime families; release rows apart; VXN, GVZ, iv30 (30-day tenor, stated)",
+   "steps": [
+    "script o1_realised_vs_implied.py on data already local",
+    "NQ tenor check with VXN x VIX9D/VIX"
+   ],
+   "outcome": "1 day: strong family passes NQ / GOLD / EURUSD (+12 / +5 / +11% SSE, top decile +0.39 / +0.10 / +0.21); gaps NQ only (+3.5%, no-release +0.31). 5 and 10 sessions: nothing on any market. The 1-day pass is recent realised vol against a 30-day implied, the wrong tenor",
+   "next": "Stage 2 (synthetic straddle at 1 day) only with an owner go; stage 3 needs real short-dated options data. Until then no options claim",
+   "links": [
+    "plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md section 46 and 49",
+    "scripts/vol-term-structure/o1_realised_vs_implied.py",
+    "analysis/output/vol-term-structure-surface/tables/o1_realised_vs_implied_NQ.json"
+   ],
+   "from": [
+    "vts-fix-strongctrl"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Run on NQ / GOLD / EURUSD; CONTEXT at 1 day (proxy), NULL at 1-2 weeks"
+    ]
+   ],
+   "verdict": "CONTEXT (1 day, proxy); NULL (5-10 sessions)"
       "card": "vts-c1"
      },
      {
