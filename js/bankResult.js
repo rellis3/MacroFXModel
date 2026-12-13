@@ -4,7 +4,7 @@
  * is targeted. It refuses when the id is already banked, the verdict word is missing, or the slug has no register row.
  * Pure: the CLI (scripts/bank_result.mjs) reads the files and does the insert. Tested in js/bankResult.test.mjs.
  */
-import { parsePrereg, parseResultsMd, collectBlocks, scanResults, verdictWordOf, parseInstruments, VERDICT_WORDS } from './researchQa.js';
+import { parsePrereg, parseResultsMd, collectBlocks, scanResults, verdictWordOf, parseInstruments, qaGate, QA_FILE_OF, VERDICT_WORDS } from './researchQa.js';
 
 export const DOMAINS = ['macro', 'events', 'positioning', 'price', 'volatility', 'execution', 'misc'];
 
@@ -97,6 +97,13 @@ export function buildDraft(ctx) {
   const vw = verdictWordOf(ctx.results ?? {}, md);
   const tv = translateVerdict(vw.raw);
   if (!tv.word) return { ok: false, code: 'no-verdict', refusal: `verdict word missing: ${tv.note} (source: ${vw.source}). Write one of ${VERDICT_WORDS.join('/')} in results.json or under "## Verdict:" in RESULTS.md.` };
+  // THE QA GATE (owner, 2026-12-13: the mechanical checks are gates, the heuristic ones prompts). A study is not banked until Research QA
+  // has run on it and nothing mechanical stands against the verdict word it claims. A heuristic outcome never refuses: it is printed as a question.
+  const qaChecks = qaGate(ctx.qa, tv.word);
+  if (!qaChecks.found) return { ok: false, code: 'no-qa', refusal: `no Research QA for '${slug}': ${QA_FILE_OF(slug)} is missing. Run it first (research-protocol step 4.5):\n    node scripts/research_qa.mjs ${slug} --write\nthen commit QA.json with the results and bank again.` };
+  if (!qaChecks.ok) return { ok: false, code: 'qa-blocks', refusal: `Research QA (${qaChecks.at}) blocks banking '${slug}' as ${tv.word}:\n${qaChecks.blocking.map(b => `    ${b.code}: ${b.detail}${Object.keys(b.numbers ?? {}).length ? `  ${JSON.stringify(b.numbers)}` : ''}`).join('\n')}\nThese are mechanical: arithmetic on the numbers in the files, or a date comparison. Fix the study, bank a verdict the check allows (an UNDERPOWERED cell can be banked AS underpowered), or declare an exemption with its reason in the prereg:\n    **QA exemption:** <CODE> - <why this study is a deliberate exception>` };
+  for (const a of qaChecks.asks) notes.push(`Research QA asks: ${a.code} - ${a.detail}. A keyword search, so it can misfire: answer it in RESULTS.md or exempt it in the prereg.`);
+  for (const e of qaChecks.exempt) notes.push(`Research QA ${e.code} is exempted by the prereg: ${e.exemption}`);
   if (tv.translated) check('verdict', tv.note);
   if (vw.all && vw.all.length > 1) check('verdict', `results.json holds ${vw.all.length} verdicts (${vw.all.join(', ')}): one entry per scored question, this draft covers the first`);
 

@@ -1,0 +1,64 @@
+{
+  "id": "g10-2y-gap-momentum",
+  "at": "2026-12-13T14:02:32.009Z",
+  "outcomes": [
+    {
+      "code": "UNDERPOWERED",
+      "detail": "cells.2: MDE exceeds the pass bar",
+      "numbers": {
+        "mde": 0.0477,
+        "bar": 0.03,
+        "n": 5401
+      },
+      "kind": "mechanical",
+      "blocks": [
+        "validated",
+        "null"
+      ]
+    }
+  ],
+  "verdictWord": "null",
+  "notes": [
+    "prereg first commit sits at the shallow-clone root (2026-12-10T22:24:18+00:00); its true add date is unknown here, so the order check used the header date"
+  ],
+  "inputs": {
+    "prereg": "forge/G10_2Y_GAP_MOMENTUM_PREREG.md",
+    "preregRegistered": "2026-11-28",
+    "preregFirstCommit": {
+      "sha": "317892d2",
+      "date": "2026-12-10T22:24:18+00:00",
+      "shallowRoot": true
+    },
+    "resultsJson": "analysis/output/g10-2y-gap-momentum/results.json",
+    "resultsMd": "analysis/output/g10-2y-gap-momentum/RESULTS.md",
+    "resultsFirstCommit": {
+      "sha": "317892d2",
+      "date": "2026-12-10T22:24:18+00:00",
+      "shallowRoot": true
+    },
+    "ranAt": "2026-11-28T00:12:14Z",
+    "ranAtSource": "ranAt",
+    "verdictRaw": "null",
+    "verdictSource": "results.json verdict",
+    "seed": 20261128,
+    "B": 2000,
+    "blocks": 28,
+    "bar": 0.03,
+    "barSource": "results.json",
+    "gateN": null,
+    "registeredMde": null,
+    "registeredMdeProse": "MDE ≈ 3.1",
+    "controls": [
+      "mirror_reversal"
+    ],
+    "splits": [
+      "half_split"
+    ],
+    "latestScoredDate": {
+      "key": "meta.end",
+      "date": "2026-08-20"
+    },
+    "lockboxEnd": "2026-08-21",
+    "forward": false
+  }
+}

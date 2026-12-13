@@ -34,8 +34,11 @@ export function agendasHtml(agendas) {
   }).join('');
 }
 
-const QA_CLS = { PASS: 'up', UNDERPOWERED: 'gold', MISALIGNED: 'bad', WRONG_TEST: 'bad', MISSING_CONTROL: 'gold', NOT_REPLICATED: 'gold' };
-const qaChips = qa => (qa?.codes?.length ? ` <span class="qa" title="Research QA (scripts/research_qa.mjs), ${esc(qa.at ?? '')}">${qa.codes.map(c => `<span class="chip ${QA_CLS[c] ?? ''}">QA ${esc(c.toLowerCase().replace('_', ' '))}</span>`).join(' ')}</span>` : '');
+// PASS is never shown as a tick: it means the six checks found nothing, not that the result is sound (owner, 2026-12-13).
+// A chip is red only where the outcome blocks the bank; a heuristic outcome (a keyword search) is gold and asks a question; an exempted one is muted.
+const QA_LABEL = { PASS: 'no check fired', UNDERPOWERED: 'underpowered', MISALIGNED: 'misaligned', WRONG_TEST: 'wrong test', MISSING_CONTROL: 'control not found', NOT_REPLICATED: 'no split shown' };
+const qaCls = (qa, c) => (qa.exempt?.includes(c) ? 'nul' : c === 'PASS' ? '' : qa.asks?.includes(c) ? 'gold' : qa.blocksBanking ? 'bad' : 'gold');
+const qaChips = qa => (qa?.codes?.length ? ` <span class="qa" title="Research QA (scripts/research_qa.mjs), ${esc(qa.at ?? '')}${qa.blocksBanking ? ': blocks banking until answered' : qa.asks?.length ? ': asks a question, does not block (a keyword search, so it can misfire)' : ''}">${qa.codes.map(c => `<span class="chip ${qaCls(qa, c)}">QA ${esc(QA_LABEL[c] ?? c.toLowerCase().replace(/_/g, ' '))}${qa.exempt?.includes(c) ? ' (exempt)' : ''}</span>`).join(' ')}</span>` : '');
 /** The register's live rows (claimed, registered, running, results) and, below them, the forward records with the date each is scored. */
 /** The theory desk's latest proposals (Saturday run): each with its benchmark and placebo, what it sits near, and an "Open a room" button. Never a result. */
 export function theoryHtml(theory) {

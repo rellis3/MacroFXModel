@@ -189,3 +189,43 @@ test('smoke: runQa over three real slugs does not throw and returns outcomes wit
   }
   assert.equal(Q.runQa('zzz-not-a-study', { root }), null);
 });
+
+test('authority: a mechanical outcome blocks only the verdict words it names; a heuristic one asks and never blocks', () => {
+  assert.equal(Q.AUTHORITY_OF('MISALIGNED'), 'blocks'); assert.equal(Q.AUTHORITY_OF('UNDERPOWERED'), 'blocks'); assert.equal(Q.AUTHORITY_OF('WRONG_TEST'), 'blocks');
+  assert.equal(Q.AUTHORITY_OF('MISSING_CONTROL'), 'asks'); assert.equal(Q.AUTHORITY_OF('NOT_REPLICATED'), 'asks'); assert.equal(Q.AUTHORITY_OF('PASS'), 'none');
+  assert.deepEqual(Q.BLOCKS.UNDERPOWERED, ['validated', 'null'], 'a study may still be banked AS underpowered: that verdict says what happened');
+  assert.deepEqual(Q.BLOCKS.MISSING_CONTROL, []);
+  const q = Q.qaRules({ ...base, md: { ...md, controlsSection: null, controlMentions: 0 }, results: { id: 'demo-study', verdict: 'null', ranAt: good.ranAt, seed: 1, B: 2000, bar: 0.05, cells: [{ name: 'main', n: 412, est: 0.01, lo: -0.06, hi: 0.08, verdict: 'null' }] } });
+  const by = c => q.outcomes.find(o => o.code === c);
+  assert.equal(by('UNDERPOWERED').kind, 'mechanical'); assert.deepEqual(by('UNDERPOWERED').blocks, ['validated', 'null']);
+  assert.equal(by('MISSING_CONTROL').kind, 'heuristic'); assert.deepEqual(by('MISSING_CONTROL').blocks, []);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: [], inputs: {} }), /BLOCKS\s+UNDERPOWERED/);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: [], inputs: {} }), /asks\s+MISSING_CONTROL/);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'underpowered', outcomes: q.outcomes, notes: [], inputs: {} }), /noted\s+UNDERPOWERED/, 'banking it as underpowered is not blocked');
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'underpowered', outcomes: q.outcomes, notes: [], inputs: {} }), /nothing blocks the bank/);
+});
+
+test('a prereg exempts itself from a check with a reason: the outcome is still reported, carries the reason and stops blocking', () => {
+  const ex = Q.parseQaExemptions('**QA exemption:** LOCKBOX — owner rule: this study tracks live data past the cut on purpose');
+  assert.deepEqual(ex.exemptions, [{ code: 'MISALIGNED', reason: 'owner rule: this study tracks live data past the cut on purpose' }]);
+  assert.deepEqual(Q.parseQaExemptions('- QA exemptions: CONTROL - the benchmark is the clock itself, named in §4; REPLICATION - one market only, said in §6').exemptions.map(e => e.code), ['MISSING_CONTROL', 'NOT_REPLICATED']);
+  assert.deepEqual(Q.parseQaExemptions('QA exemption: MISALIGNED').bad, ['MISALIGNED (no reason given)'], 'a bare code is refused: a reason is the point');
+  assert.deepEqual(Q.parseQaExemptions('QA exemption: BANANA - because I say so').bad, ['BANANA']);
+  assert.deepEqual(Q.parseQaExemptions('nothing here'), { exemptions: [], bad: [] });
+  const prereg = Q.parsePrereg(`${PREREG}\n\n**QA exemption:** LOCKBOX — owner rule "analysis shows all data" (2026-12)\n`);
+  assert.deepEqual(prereg.qaExemptions, [{ code: 'MISALIGNED', reason: 'owner rule "analysis shows all data" (2026-12)' }]);
+  const q = Q.qaRules({ ...base, prereg, results: { ...good, data_end: '2026-12-03' } });
+  const m = q.outcomes.find(o => o.code === 'MISALIGNED');
+  assert.ok(m, 'the fact is still reported: hiding it would read as if the check never fired');
+  assert.deepEqual(m.blocks, []); assert.match(m.exemption, /analysis shows all data/);
+  assert.ok(q.notes.some(n => /MISALIGNED is exempted by the prereg/.test(n)));
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: q.notes, inputs: {} }), /exempt\s+MISALIGNED/);
+  const bad = Q.qaRules({ ...base, prereg: Q.parsePrereg(`${PREREG}\n\nQA exemption: BANANA - no such code\n`), results: good });
+  assert.ok(bad.notes.some(n => /cannot read: BANANA/.test(n)));
+});
+
+test('PASS never reads as a tick', () => {
+  const q = Q.qaRules({ ...base, results: good });
+  assert.deepEqual(codes(q), ['PASS']);
+  assert.match(q.outcomes[0].detail, /NOT that the result is sound/);
+});

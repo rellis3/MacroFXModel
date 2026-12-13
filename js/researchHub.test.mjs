@@ -187,9 +187,19 @@ test('the register: every status parses, FORWARD rows carry a score date, the Do
   assert.equal(m.find(s => s.id === 'test').tiles[0].value, 1, 'RESULTS counts as live work');
 });
 
-test('Research QA summary: codes from QA.json, PASS when none, banking blocked on misalignment or a wrong test', () => {
-  assert.deepEqual(H.qaSummary(JSON.stringify({ at: '2026-12-13T10:00:00Z', outcomes: [{ code: 'UNDERPOWERED', detail: 'x' }, { code: 'underpowered' }, { code: 'MISALIGNED' }] })), { codes: ['UNDERPOWERED', 'MISALIGNED'], at: '2026-12-13', blocksBanking: true });
-  assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', blocksBanking: false });
+test('Research QA summary: a mechanical outcome blocks only the verdict words it names, a heuristic one asks, an exempted one does neither', () => {
+  const q = H.qaSummary(JSON.stringify({ at: '2026-12-13T10:00:00Z', verdictWord: 'null', outcomes: [
+    { code: 'UNDERPOWERED', detail: 'x', kind: 'mechanical', blocks: ['validated', 'null'] }, { code: 'underpowered' },
+    { code: 'MISSING_CONTROL', kind: 'heuristic', blocks: [] }] }));
+  assert.deepEqual(q, { codes: ['UNDERPOWERED', 'MISSING_CONTROL'], at: '2026-12-13', verdict: 'null', blocksBanking: true, asks: ['MISSING_CONTROL'], exempt: [] });
+  const asUnder = H.qaSummary({ verdictWord: 'underpowered', outcomes: [{ code: 'UNDERPOWERED', blocks: ['validated', 'null'] }] });
+  assert.equal(asUnder.blocksBanking, false, 'banking it AS underpowered is what that verdict is for');
+  const exempt = H.qaSummary({ verdictWord: 'null', outcomes: [{ code: 'MISALIGNED', blocks: [], exemption: 'owner rule: all data on purpose' }] });
+  assert.deepEqual([exempt.blocksBanking, exempt.exempt, exempt.asks], [false, ['MISALIGNED'], []]);
+  // a QA.json written before the authority split (no `blocks` per outcome) falls back to the code map, and blocks when the verdict word is unknown
+  assert.equal(H.qaSummary({ outcomes: [{ code: 'MISALIGNED' }] }).blocksBanking, true);
+  assert.equal(H.qaSummary({ verdictWord: 'context', outcomes: [{ code: 'WRONG_TEST' }] }).blocksBanking, false);
+  assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', verdict: null, blocksBanking: false, asks: [], exempt: [] });
   assert.equal(H.qaSummary('not json'), null); assert.equal(H.QA_FILE('x-y'), 'analysis/output/x-y/QA.json');
 });
 

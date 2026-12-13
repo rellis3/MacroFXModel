@@ -179,11 +179,21 @@ export function parseRegister(md) {
 
 export const QA_FILE = slug => `analysis/output/${slug}/QA.json`;
 /** A QA.json -> { codes: ['PASS' | 'UNDERPOWERED' | 'MISALIGNED' | 'MISSING_CONTROL' | 'WRONG_TEST' | 'NOT_REPLICATED' ...], at, blocksBanking }. Null when unreadable. */
+// Which outcome blocks a bank when the QA.json predates the authority split (2026-12-13); a newer file carries `blocks` per outcome.
+const QA_BLOCKS = { MISALIGNED: ['validated', 'null', 'underpowered', 'context'], UNDERPOWERED: ['validated', 'null'], WRONG_TEST: ['validated', 'null'] };
 export function qaSummary(json) {
   const o = typeof json === 'string' ? (() => { try { return JSON.parse(json); } catch { return null; } })() : json;
   if (!o || typeof o !== 'object') return null;
-  const codes = [...new Set((Array.isArray(o.outcomes) ? o.outcomes : []).map(x => String(x?.code ?? x ?? '').toUpperCase()).filter(Boolean))];
-  return { codes: codes.length ? codes : ['PASS'], at: String(o.at ?? '').slice(0, 10), blocksBanking: codes.some(c => c === 'MISALIGNED' || c === 'WRONG_TEST') };
+  const rows = (Array.isArray(o.outcomes) ? o.outcomes : []).map(x => (typeof x === 'object' && x ? x : { code: String(x ?? '') }))
+    .map(x => ({ code: String(x.code ?? '').toUpperCase(), blocks: Array.isArray(x.blocks) ? x.blocks : null, exempt: !!x.exemption }))
+    .filter(x => x.code);
+  const seen = new Map(); for (const r of rows) if (!seen.has(r.code) || seen.get(r.code).exempt) seen.set(r.code, r);
+  const codes = [...seen.keys()], verdict = String(o.verdictWord ?? '').toLowerCase();
+  // A heuristic outcome (asks) never blocks; an exempted one never blocks; a mechanical one blocks only the verdict words it names,
+  // and blocks whatever the verdict when the word could not be read.
+  const blocksBanking = [...seen.values()].some(r => { const b = r.blocks ?? QA_BLOCKS[r.code] ?? []; return b.length > 0 && (!verdict || b.includes(verdict)); });
+  const asks = codes.filter(c => !seen.get(c).exempt && c !== 'PASS' && (seen.get(c).blocks ?? QA_BLOCKS[c] ?? []).length === 0);
+  return { codes: codes.length ? codes : ['PASS'], at: String(o.at ?? '').slice(0, 10), verdict: verdict || null, blocksBanking, asks, exempt: codes.filter(c => seen.get(c).exempt) };
 }
 
 // ── the intake ledger (education/intake/INDEX.md) ───────────────────────────────────────────────────────────────

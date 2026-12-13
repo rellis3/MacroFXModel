@@ -12,9 +12,19 @@ import path from 'node:path';
 
 export const LOCKBOX_END = '2026-08-21';
 export const VERDICT_WORDS = ['validated', 'null', 'underpowered', 'context'];
+
+// HOW MUCH AUTHORITY EACH OUTCOME HAS (owner, 2026-12-13: "treat the mechanical checks as gates and the heuristic ones as prompts").
+//   mechanical  arithmetic on numbers in the files, or a date comparison: the fact is either true or it is not, so it may block a bank.
+//   heuristic   a keyword search over results.json and RESULTS.md: it checks for the MENTION, not the thing, so it asks a question and
+//               never blocks. A control named something else fires a false positive; prose saying "we controlled for" passes with no control.
+export const OUTCOME_KIND = { UNDERPOWERED: 'mechanical', MISALIGNED: 'mechanical', WRONG_TEST: 'mechanical', MISSING_CONTROL: 'heuristic', NOT_REPLICATED: 'heuristic', PASS: 'none' };
+/** Which verdict words an outcome blocks banking as. An UNDERPOWERED cell can still be banked as underpowered: that verdict says what happened. */
+export const BLOCKS = { MISALIGNED: [...VERDICT_WORDS], UNDERPOWERED: ['validated', 'null'], WRONG_TEST: ['validated', 'null'], MISSING_CONTROL: [], NOT_REPLICATED: [], PASS: [] };
+export const AUTHORITY_OF = code => (BLOCKS[code]?.length ? 'blocks' : OUTCOME_KIND[code] === 'heuristic' ? 'asks' : 'none');
 const PREREG_DIRS = ['forge', 'MD files', 'oi_research_book'];
 
 // ── small helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
+export const QA_FILE_OF = slug => `analysis/output/${slug}/QA.json`;
 export const stemOf = slug => String(slug).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').toUpperCase();
 /** JSON.parse that tolerates the NaN / Infinity tokens Python's json.dump writes (gold-night-range-breakout). */
 export function parseLooseJson(text) {
@@ -24,6 +34,29 @@ const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const num = v => (isNum(v) ? v : typeof v === 'string' && /^[+-]?\d*\.?\d+(e[+-]?\d+)?$/i.test(v.trim()) ? Number(v) : null);
 const dateOf = s => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(s ?? '').trim()); return m ? m[1] : null; };
 const normWord = w => String(w ?? '').trim().toLowerCase().replace(/[^a-z ]/g, '').trim();
+
+/**
+ * QA exemptions a prereg declares for itself, so an owner rule is honoured instead of flagged on every run (2026-12-13):
+ *   **QA exemption:** MISALIGNED - owner rule: this study tracks live data past the lockbox cut on purpose
+ * The code may also be written LOCKBOX, ORDER, POWER, CONTROL or REPLICATION. A reason is required: a bare code is ignored and noted.
+ * -> [{ code, reason }]
+ */
+const EX_ALIAS = { LOCKBOX: 'MISALIGNED', ORDER: 'MISALIGNED', POWER: 'UNDERPOWERED', CONTROL: 'MISSING_CONTROL', PLACEBO: 'MISSING_CONTROL', REPLICATION: 'NOT_REPLICATED', TEST: 'WRONG_TEST' };
+export function parseQaExemptions(text) {
+  const out = [], bad = [];
+  for (const m of String(text ?? '').matchAll(/^[^\S\n]*(?:[-*]\s*)?(?:\*\*)?QA exemptions?:?(?:\*\*)?:?[^\S\n]*(.+)$/gim)) {
+    for (const part of m[1].split(/;|(?<=\))\s*,/)) {
+      const c = /^[^A-Za-z]*([A-Za-z_]+)/.exec(part.trim());
+      if (!c) continue;
+      const code = EX_ALIAS[c[1].toUpperCase()] ?? c[1].toUpperCase();
+      if (!Object.hasOwn(OUTCOME_KIND, code) || code === 'PASS') { bad.push(c[1]); continue; }
+      const reason = part.trim().slice(c[0].length).replace(/^[\s:\u2013\u2014-]+/, '').trim();
+      if (reason.length >= 10) out.push({ code, reason: reason.slice(0, 300) });
+      else bad.push(`${code} (no reason given)`);
+    }
+  }
+  return { exemptions: out, bad };
+}
 
 /** Prereg path for a slug: forge/<STEM>_PREREG.md, else the results file's `prereg`, else any *PREREG*.md whose stem matches. */
 export function findPrereg(slug, { root = process.cwd(), results = null } = {}) {
@@ -70,8 +103,9 @@ export function parsePrereg(md) {
   const bars = parseBars(`${power}\n${multiplicity}\n${gateSec}`);
   const powerTable = parsePowerTable(power);
   const forward = /(?<!walk[- ])\bforward[- ](record|test|run|period|sample|scor)/i.test(dataRow + '\n' + gateSec + '\n' + title);
+  const ex = parseQaExemptions(text);
   return { title, registered, header, dataRow, sections, claim, power, multiplicity, changes, gateSec, bars, powerTable, forward,
-    instruments: parseInstruments(dataRow || text.slice(0, 4000)) };
+    qaExemptions: ex.exemptions, qaExemptionsBad: ex.bad, instruments: parseInstruments(dataRow || text.slice(0, 4000)) };
 }
 
 /** Numbers that follow "pass bar", "bar", "MDE", "minimum detectable", "gate" in prose. Nothing is guessed: no match, no bar. */
@@ -251,7 +285,15 @@ const r = (x, d = 4) => (x == null ? null : Number(Number(x).toFixed(d)));
  */
 export function qaRules(inp) {
   const out = []; const notes = [];
-  const add = (code, detail, numbers = {}) => out.push({ code, detail, numbers });
+  // A prereg may exempt itself from a check with a reason (parseQaExemptions). The outcome is still reported, because the fact still
+  // holds; it simply stops blocking, and carries the reason. Hiding it would make the QA.json read as if the check had never fired.
+  const ex = new Map((inp.prereg?.qaExemptions ?? []).map(e => [e.code, e.reason]));
+  for (const b of inp.prereg?.qaExemptionsBad ?? []) notes.push(`prereg declares a QA exemption this pass cannot read: ${b}`);
+  const add = (code, detail, numbers = {}) => {
+    const exemption = ex.get(code) ?? null;
+    out.push({ code, detail, numbers, kind: OUTCOME_KIND[code] ?? 'mechanical', blocks: exemption ? [] : [...(BLOCKS[code] ?? [])], ...(exemption ? { exemption } : {}) });
+    if (exemption) notes.push(`${code} is exempted by the prereg: ${exemption}`);
+  };
   const results = inp.results ?? {}; const md = inp.md ?? null; const pr = inp.prereg ?? null;
   const blocks = collectBlocks(results); const scan = scanResults(results);
   const vw = verdictWordOf(results, md);
@@ -320,7 +362,7 @@ export function qaRules(inp) {
   if (validated && !scan.splits.length && !blocks.some(b => b.split) && !(md?.splitMentions > 0))
     add('NOT_REPLICATED', 'a validated verdict with no halves / by-year / OOS field in results.json and no mention of halves or out-of-sample in RESULTS.md', {});
 
-  if (!out.length) add('PASS', 'none of the checks fired', {});
+  if (!out.length) add('PASS', 'no check fired. That is what this says: the six checks found nothing, NOT that the result is sound', {});
   return { outcomes: out, notes, verdictWord: vw, blocks: blocks.length, bar, barSrc, gateN, registeredMde: regMde, registeredMdeProse: pr?.bars?.mde?.text ?? null, controls: scan.controls, splits: scan.splits, latestDate: scan.latest, seed: scan.seed ?? md?.seed ?? null, B: scan.B ?? md?.B ?? null, ranAt: ran, ranSrc };
 }
 
@@ -348,11 +390,38 @@ export function runQa(slug, { root = process.cwd(), git = gitFirstAdd } = {}) {
   };
 }
 
-/** One line per outcome with its numbers, then the inputs. */
+/**
+ * Does the QA pass stand in the way of banking this slug as `verdict`? Reads a QA.json of any age: an outcome written before the
+ * authority split carries no `blocks`, so the code map stands in. -> { found, at, blocking, asks, exempt, ok }
+ *   blocking  mechanical outcomes that name this verdict word (or any, when the word could not be read): the bank waits on them
+ *   asks      heuristic outcomes: a question to answer in RESULTS.md or to exempt in the prereg, never a refusal
+ */
+export function qaGate(qa, verdict = null) {
+  const o = typeof qa === 'string' ? (() => { try { return JSON.parse(qa); } catch { return null; } })() : qa;
+  if (!o || !Array.isArray(o.outcomes)) return { found: false, at: null, blocking: [], asks: [], exempt: [], ok: true };
+  const v = String(verdict ?? o.verdictWord ?? '').toLowerCase() || null;
+  const blocking = [], asks = [], exempt = [];
+  for (const x of o.outcomes) {
+    const code = String(x?.code ?? '').toUpperCase(); if (!code || code === 'PASS') continue;
+    if (x?.exemption) { exempt.push({ code, detail: x.detail ?? '', exemption: x.exemption }); continue; }
+    const b = Array.isArray(x.blocks) ? x.blocks : (BLOCKS[code] ?? []);
+    if (b.length && (!v || b.includes(v))) blocking.push({ code, detail: x.detail ?? '', numbers: x.numbers ?? {} });
+    else if (!b.length) asks.push({ code, detail: x.detail ?? '' });
+  }
+  return { found: true, at: String(o.at ?? '').slice(0, 10) || null, blocking, asks, exempt, ok: blocking.length === 0 };
+}
+
+/** One line per outcome with its authority and numbers, then the inputs. */
 export function formatQa(q) {
-  const L = [`Research QA: ${q.id}  (verdict word: ${q.verdictWord ?? 'none'})`];
-  for (const o of q.outcomes) L.push(`  ${o.code.padEnd(16)} ${o.detail}${Object.keys(o.numbers).length ? '  ' + JSON.stringify(o.numbers) : ''}`);
-  for (const n of q.notes) L.push(`  note             ${n}`);
+  const v = q.verdictWord ?? null;
+  const mark = o => (o.exemption ? 'exempt' : (o.blocks ?? BLOCKS[o.code] ?? []).length === 0 ? (o.code === 'PASS' ? '' : 'asks ') : (!v || (o.blocks ?? BLOCKS[o.code] ?? []).includes(v)) ? 'BLOCKS' : 'noted');
+  const L = [`Research QA: ${q.id}  (verdict word: ${v ?? 'none'})`];
+  for (const o of q.outcomes) L.push(`  ${String(mark(o)).padEnd(7)} ${o.code.padEnd(16)} ${o.detail}${o.exemption ? ` [prereg exemption: ${o.exemption}]` : ''}${Object.keys(o.numbers).length ? '  ' + JSON.stringify(o.numbers) : ''}`);
+  for (const n of q.notes) L.push(`          note             ${n}`);
+  const blocked = q.outcomes.some(o => { const b = o.blocks ?? BLOCKS[o.code] ?? []; return b.length && (!v || b.includes(v)); });
+  L.push(blocked ? `  => banking as ${v ?? 'any verdict'} is blocked until the BLOCKS lines are answered (mechanical: arithmetic or a date, not a guess)`
+    : q.outcomes.some(o => (o.blocks ?? BLOCKS[o.code] ?? []).length === 0 && o.code !== 'PASS' && !o.exemption) ? '  => nothing blocks the bank; the "asks" lines are keyword searches and can misfire, so answer them in RESULTS.md or exempt them in the prereg'
+    : '  => nothing blocks the bank');
   L.push('  inputs:');
   for (const [k, v] of Object.entries(q.inputs)) L.push(`    ${k}: ${typeof v === 'object' && v !== null ? JSON.stringify(v) : v}`);
   return L.join('\n');
