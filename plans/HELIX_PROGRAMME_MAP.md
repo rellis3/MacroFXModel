@@ -19,6 +19,12 @@ figure in the analysts' own text. Each output below uses it differently.
 | **Week ahead** (Sun) | What is on the calendar and priced for next week? | Not used: `/api/helix/week-ahead` | last week's moves as news |
 | **Weekly podcast** (Sun) | Did the week's stories survive the week? | "The week's argument": each morning's thesis and its "what would show it wrong", argued (HOST against, ANALYST for or concedes) | the videos' panel tour; long/short words |
 | **Release flash** (podcast) | The release, for the ear | Not used: the release snapshot | the morning's data |
+| **Release preview** (podcast, Sun-Thu 17:45) | What is due tomorrow, and what to listen for | Not used: tomorrow's calendar, the last four prints, the usual first half hour, the priced path, Kalshi odds as context | which way; any forecast |
+| **Market Profiles** (podcast, Mon 19:30) | One market, properly | Not used: the market-stats base rates beside the random walk, the priced path, positioning | the week's news; trivia |
+| **How It Works** (podcast, Tue 18:30) | One mechanism from the ground up | Not used: a fixed list of 14 mechanisms, each with its Theory Lab class and the desk's tests | today's markets |
+| **Research diary** (podcast, Wed 19:30, PRIVATE) | What the research board did this week | Not used: board.json cards with this week's log lines | anything public |
+| **Paper Teardown** (podcast, Thu 18:30) | Does this paper hold up? | Not used: one library paper's desk notes and the related Evidence Book tests | overselling the paper |
+| **Lesson companion** (podcast, Sat 10:00) | One Theory Lab class, talked through | Not used: the class's own steps in learning-path order | today's markets |
 | **Newsletter daily** | The written argument, with depth | Opening = the story when no brief was written that day | (newsletter book and Telegram button left as is, owner 2026-12-04) |
 
 ## Accountability
