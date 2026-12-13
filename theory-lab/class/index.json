@@ -1179,7 +1179,7 @@
   {
    "slug": "shadow-banking-repo-chain",
    "title": "Shadow banking and the repo chain, from scratch",
-   "minutes": 18,
+   "minutes": 11,
    "blurb": "Follow one dollar from a money fund to a hedge fund, see why a doubled haircut halves the book, and watch September 2019, when overnight repo hit 5.25% with $1.4 trillion of reserves in the system.",
    "lesson": "lessons/shadow-banking-repo-chain.html"
   },

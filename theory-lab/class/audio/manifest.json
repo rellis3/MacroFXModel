@@ -187,6 +187,12 @@
    "md5": "9cff8a90091783c6d9d2f8ebd93f63c4",
    "timing": "c20da7af"
   },
+  "dark-pools-off-exchange-trading": {
+   "bytes": 5493771,
+   "sha256": "4a0528792c01d4daf89fad58370c262bdc58d72983b2e2cd2f4a3f21cb8d02ac",
+   "md5": "743152ed49de9922d26640ed0bbcb084",
+   "timing": "e635beaf"
+  },
   "data-architecture-storage-versioning": {
    "bytes": 7488714,
    "sha256": "c60c1517fb7d0006f5857202a309d9fe3f89b0d9d22d8cb256bf0410b117d319",
@@ -1002,6 +1008,12 @@
    "sha256": "c3a337761cc13df87d11fa8f568dcc74979ba974445f1eeda860a12b49b75f47",
    "md5": "5ca5466f8f185745e643d0bd0e6989e4",
    "timing": "4d89c7d6"
+  },
+  "shadow-banking-repo-chain": {
+   "bytes": 3846088,
+   "sha256": "51b44411d89635ca8d68f66388e590e6aebb8a630466d3ba5c89080bdbdc735f",
+   "md5": "6773074ace3b3ba5eb21042222c5bef2",
+   "timing": "02de559e"
   },
   "sharpe-family-deflated": {
    "bytes": 7472932,

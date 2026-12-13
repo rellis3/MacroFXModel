@@ -1,0 +1,1174 @@
+{
+ "slug": "shadow-banking-repo-chain",
+ "hash": "02de559e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 673.512,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.851,
+     "When funding gets tight, almost everyone looks at the same number: bank reserves, the cash banks keep at the Fed."
+    ]
+   ],
+   "end": 8.851
+  },
+  {
+   "start": 9.601,
+   "sents": [
+    [
+     9.601,
+     13.739,
+     "It's the best-measured part of the system, and the part closest to policy."
+    ],
+    [
+     14.019,
+     16.558,
+     "But it's not where most forced sellers live."
+    ]
+   ],
+   "end": 16.558
+  },
+  {
+   "start": 17.308,
+   "sents": [
+    [
+     17.308,
+     26.268,
+     "A trader-educator put it simply in a Discord thread on repo stress: a lot of the leverage and collateral sits outside the traditional banking system."
+    ]
+   ],
+   "end": 26.268
+  },
+  {
+   "start": 27.018,
+   "sents": [
+    [
+     27.018,
+     35.551,
+     "This class follows one dollar through that outside part, shows what a haircut does to a leveraged position, and walks through September 2019."
+    ]
+   ],
+   "end": 35.551
+  },
+  {
+   "start": 36.851,
+   "sents": [
+    [
+     36.851,
+     38.75,
+     "Start with what a bank does."
+    ],
+    [
+     39.03,
+     44.363,
+     "It borrows money that can be asked back at any moment, deposits, and lends or invests it for longer."
+    ]
+   ],
+   "end": 44.363
+  },
+  {
+   "start": 45.113,
+   "sents": [
+    [
+     45.113,
+     47.716,
+     "That mismatch is useful and fragile."
+    ],
+    [
+     47.996,
+     52.86,
+     "If everyone asks for their money back at once, the bank can't sell its loans fast enough."
+    ]
+   ],
+   "end": 52.86
+  },
+  {
+   "start": 53.61,
+   "sents": [
+    [
+     53.61,
+     59.989,
+     "So banks get safety nets: deposit insurance, capital rules, and a central bank that lends to them in a run."
+    ]
+   ],
+   "end": 59.989
+  },
+  {
+   "start": 61.289,
+   "sents": [
+    [
+     61.289,
+     64.211,
+     "Now build the same mismatch out of other firms."
+    ],
+    [
+     64.491,
+     69.313,
+     "A money fund takes cash its investors can pull any day, and lends it overnight."
+    ]
+   ],
+   "end": 69.313
+  },
+  {
+   "start": 70.063,
+   "sents": [
+    [
+     70.063,
+     72.708,
+     "A dealer borrows that cash and lends it on."
+    ],
+    [
+     72.988,
+     76.316,
+     "A hedge fund borrows it and buys ten-year Treasuries."
+    ]
+   ],
+   "end": 76.316
+  },
+  {
+   "start": 77.066,
+   "sents": [
+    [
+     77.066,
+     81.909,
+     "Nobody in that chain is called a bank, yet together they borrow short and hold long."
+    ],
+    [
+     82.189,
+     86.135,
+     "That's a shadow bank: a bank's job, with none of a bank's safety nets."
+    ]
+   ],
+   "end": 86.135
+  },
+  {
+   "start": 86.885,
+   "sents": [
+    [
+     86.885,
+     90.789,
+     "Paul McCulley of PIMCO coined the phrase in 2007."
+    ],
+    [
+     91.069,
+     104.296,
+     "Regulators now say non-bank financial intermediation, and the FSB counted about 257 trillion dollars of it at the end of 2024, 51% of global financial assets."
+    ]
+   ],
+   "end": 104.296,
+   "ask": {
+    "q": "In one sentence, what makes a chain of non-banks behave like a bank?",
+    "at": 104.296,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 113.596,
+   "sents": [
+    [
+     113.596,
+     116.455,
+     "Four kinds of firm matter most for dollar funding."
+    ],
+    [
+     116.735,
+     121.513,
+     "First, money market funds: they supply the cash, mostly through tri-party repo."
+    ]
+   ],
+   "end": 121.513
+  },
+  {
+   "start": 122.263,
+   "sents": [
+    [
+     122.263,
+     126.231,
+     "Second, dealers: they borrow from money funds and lend on to clients."
+    ],
+    [
+     126.511,
+     130.671,
+     "They sit inside banking groups, so their balance sheets shrink at quarter-ends."
+    ]
+   ],
+   "end": 130.671
+  },
+  {
+   "start": 131.421,
+   "sents": [
+    [
+     131.421,
+     136.307,
+     "Third, hedge funds: they borrow the cash to hold Treasuries, often in the basis trade."
+    ]
+   ],
+   "end": 136.307
+  },
+  {
+   "start": 137.057,
+   "sents": [
+    [
+     137.057,
+     141.963,
+     "And fourth, securities lenders and prime brokers, who lend and re-use collateral."
+    ],
+    [
+     142.243,
+     145.23,
+     "Each one is a link a squeeze can travel along."
+    ]
+   ],
+   "end": 145.23
+  },
+  {
+   "start": 145.98,
+   "sents": [
+    [
+     145.98,
+     147.879,
+     "Reserves sit with the banks."
+    ],
+    [
+     148.159,
+     150.868,
+     "Most of the leverage sits with the hedge funds."
+    ],
+    [
+     151.148,
+     152.471,
+     "Keep that picture."
+    ]
+   ],
+   "end": 152.471
+  },
+  {
+   "start": 153.771,
+   "sents": [
+    [
+     153.771,
+     155.328,
+     "Follow one dollar."
+    ],
+    [
+     155.608,
+     160.216,
+     "The money fund lends it to the dealer overnight and takes Treasuries as collateral."
+    ]
+   ],
+   "end": 160.216
+  },
+  {
+   "start": 160.966,
+   "sents": [
+    [
+     160.966,
+     165.574,
+     "The dealer lends the same dollar to the hedge fund, against the hedge fund's Treasuries."
+    ]
+   ],
+   "end": 165.574
+  },
+  {
+   "start": 166.324,
+   "sents": [
+    [
+     166.324,
+     169.439,
+     "The Treasuries travel back the other way as collateral."
+    ]
+   ],
+   "end": 169.439
+  },
+  {
+   "start": 170.189,
+   "sents": [
+    [
+     170.189,
+     173.026,
+     "And every night three questions get answered again."
+    ],
+    [
+     173.306,
+     175.183,
+     "Will the money fund lend?"
+    ],
+    [
+     175.463,
+     177.533,
+     "Will the dealer give balance sheet?"
+    ],
+    [
+     177.813,
+     179.263,
+     "At what haircut?"
+    ]
+   ],
+   "end": 179.263
+  },
+  {
+   "start": 180.013,
+   "sents": [
+    [
+     180.013,
+     183.683,
+     "The hedge fund needs all three to be yes, every single night."
+    ]
+   ],
+   "end": 183.683
+  },
+  {
+   "start": 184.983,
+   "sents": [
+    [
+     184.983,
+     186.711,
+     "Where do the reserves fit?"
+    ],
+    [
+     186.991,
+     190.788,
+     "They sit at the Fed, in the accounts of banks, including the dealer's bank."
+    ]
+   ],
+   "end": 190.788
+  },
+  {
+   "start": 191.538,
+   "sents": [
+    [
+     191.538,
+     193.65,
+     "They don't sit under the hedge fund."
+    ],
+    [
+     193.93,
+     197.045,
+     "The hedge fund has no account at the Fed to draw on."
+    ]
+   ],
+   "end": 197.045
+  },
+  {
+   "start": 197.795,
+   "sents": [
+    [
+     197.795,
+     204.131,
+     "So two statements can both be true on the same day: reserves are ample, and the end of the chain is short of cash."
+    ]
+   ],
+   "end": 204.131
+  },
+  {
+   "start": 205.431,
+   "sents": [
+    [
+     205.431,
+     207.031,
+     "Two kinds of repo."
+    ],
+    [
+     207.311,
+     212.815,
+     "In general collateral, or GC, the cash lender accepts any Treasury from an agreed basket."
+    ],
+    [
+     213.095,
+     215.356,
+     "It just wants its cash back safely."
+    ]
+   ],
+   "end": 215.356
+  },
+  {
+   "start": 216.106,
+   "sents": [
+    [
+     216.106,
+     218.773,
+     "So the GC rate is the price of cash."
+    ],
+    [
+     219.053,
+     224.599,
+     "SOFR, the Secured Overnight Financing Rate, is the volume-weighted median of that market."
+    ]
+   ],
+   "end": 224.599
+  },
+  {
+   "start": 225.349,
+   "sents": [
+    [
+     225.349,
+     232.368,
+     "A special is a repo against one particular bond that lots of people want to borrow, usually to deliver a short sale."
+    ]
+   ],
+   "end": 232.368
+  },
+  {
+   "start": 233.118,
+   "sents": [
+    [
+     233.118,
+     236.211,
+     "They lend cash against it at a lower rate to get it."
+    ],
+    [
+     236.491,
+     239.435,
+     "The gap below GC is the bond's specialness."
+    ]
+   ],
+   "end": 239.435
+  },
+  {
+   "start": 240.185,
+   "sents": [
+    [
+     240.185,
+     245.497,
+     "In a funding squeeze it's GC that jumps, because the shortage is of cash, not of one bond."
+    ]
+   ],
+   "end": 245.497
+  },
+  {
+   "start": 246.797,
+   "sents": [
+    [
+     246.797,
+     255.267,
+     "SOFR is a median, and the New York Fed also publishes the 1st, 25th, 75th and 99th percentiles of each day's trades."
+    ]
+   ],
+   "end": 255.267
+  },
+  {
+   "start": 256.017,
+   "sents": [
+    [
+     256.017,
+     261.777,
+     "If the whole distribution moves up together, cash is dearer for everyone, often just a calendar date."
+    ]
+   ],
+   "end": 261.777
+  },
+  {
+   "start": 262.527,
+   "sents": [
+    [
+     262.527,
+     269.417,
+     "If the 99th percentile pulls away while the median stays calm, some borrowers are paying far more than the typical one."
+    ],
+    [
+     269.697,
+     271.34,
+     "That's a different signal."
+    ]
+   ],
+   "end": 271.34
+  },
+  {
+   "start": 272.64,
+   "sents": [
+    [
+     272.64,
+     275.904,
+     "Now the number that drives the forced selling: the haircut."
+    ],
+    [
+     276.184,
+     279.491,
+     "A repo lender doesn't lend the full value of the bond."
+    ],
+    [
+     279.771,
+     281.563,
+     "It keeps back a haircut."
+    ]
+   ],
+   "end": 281.563
+  },
+  {
+   "start": 282.313,
+   "sents": [
+    [
+     282.313,
+     285.577,
+     "With a 2% haircut it lends 98 dollars."
+    ],
+    [
+     285.857,
+     288.566,
+     "The fund pays the other 2 from its own money."
+    ]
+   ],
+   "end": 288.566
+  },
+  {
+   "start": 289.316,
+   "sents": [
+    [
+     289.316,
+     293.817,
+     "So each dollar of the fund's own money carries one over the haircut in bonds."
+    ],
+    [
+     294.097,
+     297.169,
+     "At 2%, that's 50 dollars of bonds per dollar."
+    ]
+   ],
+   "end": 297.169
+  },
+  {
+   "start": 297.919,
+   "sents": [
+    [
+     297.919,
+     303.295,
+     "A billion dollars of equity at a 2% haircut holds 50 billion dollars of Treasuries."
+    ],
+    [
+     303.575,
+     307.778,
+     "That's the basis trade's typical shape: a tiny gap, a huge position."
+    ]
+   ],
+   "end": 307.778,
+   "ask": {
+    "q": "At a 5% haircut, how many dollars of bonds does one dollar of equity carry?",
+    "at": 307.778,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 317.078,
+   "sents": [
+    [
+     317.078,
+     318.614,
+     "Now a rough week."
+    ],
+    [
+     318.894,
+     322.542,
+     "The dealer raises the haircut from 2% to 4%."
+    ],
+    [
+     322.822,
+     324.785,
+     "Same billion of equity."
+    ]
+   ],
+   "end": 324.785
+  },
+  {
+   "start": 325.535,
+   "sents": [
+    [
+     325.535,
+     329.097,
+     "A billion at 4% carries only 25 billion."
+    ],
+    [
+     329.377,
+     333.58,
+     "The fund must sell half its bonds, or find new money, before the next roll."
+    ]
+   ],
+   "end": 333.58
+  },
+  {
+   "start": 334.33,
+   "sents": [
+    [
+     334.33,
+     338.746,
+     "The rule: the share that must be sold is one minus h0 over h1."
+    ],
+    [
+     339.026,
+     342.653,
+     "Two over four is a half, so one minus a half is a half."
+    ]
+   ],
+   "end": 342.653
+  },
+  {
+   "start": 343.403,
+   "sents": [
+    [
+     343.403,
+     345.877,
+     "Notice the fund's size cancels out."
+    ],
+    [
+     346.157,
+     349.251,
+     "Big or small, a doubled haircut halves the book."
+    ]
+   ],
+   "end": 349.251
+  },
+  {
+   "start": 350.001,
+   "sents": [
+    [
+     350.001,
+     354.459,
+     "And every fund on the same terms faces that arithmetic on the same day."
+    ],
+    [
+     354.739,
+     359.817,
+     "That's how a small change in terms becomes a wave of selling in the safest bonds there are."
+    ]
+   ],
+   "end": 359.817
+  },
+  {
+   "start": 361.117,
+   "sents": [
+    [
+     361.117,
+     362.226,
+     "Your turn."
+    ],
+    [
+     362.506,
+     366.623,
+     "A fund has 2 billion dollars of equity at a 5% haircut."
+    ],
+    [
+     366.903,
+     368.759,
+     "How big is its position?"
+    ]
+   ],
+   "end": 368.759,
+   "ask": {
+    "q": "$2bn of equity at a 5% haircut. Position?",
+    "at": 368.759,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 377.509,
+   "sents": [
+    [
+     377.509,
+     382.864,
+     "One over 5% is 20, so 2 billion times 20 is 40 billion dollars."
+    ]
+   ],
+   "end": 382.864
+  },
+  {
+   "start": 383.614,
+   "sents": [
+    [
+     383.614,
+     387.027,
+     "Now the haircut goes from 5% to 8%."
+    ],
+    [
+     387.307,
+     389.142,
+     "What share must be sold?"
+    ]
+   ],
+   "end": 389.142,
+   "ask": {
+    "q": "Haircut 5% to 8%. What share must be sold?",
+    "at": 389.142,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 397.892,
+   "sents": [
+    [
+     397.892,
+     401.732,
+     "One minus five eighths: three eighths, 37.5%."
+    ],
+    [
+     402.012,
+     404.529,
+     "That's 15 billion dollars of bonds."
+    ]
+   ],
+   "end": 404.529
+  },
+  {
+   "start": 405.829,
+   "sents": [
+    [
+     405.829,
+     409.328,
+     "Why is the haircut often more dangerous than the repo rate?"
+    ],
+    [
+     409.608,
+     413.064,
+     "A higher rate cuts the trade's profit for as long as it lasts."
+    ],
+    [
+     413.344,
+     415.456,
+     "That hurts, but you can wait it out."
+    ]
+   ],
+   "end": 415.456
+  },
+  {
+   "start": 416.206,
+   "sents": [
+    [
+     416.206,
+     420.793,
+     "A higher haircut cuts the size of position you're allowed to hold, immediately."
+    ],
+    [
+     421.073,
+     422.95,
+     "There's no waiting it out."
+    ]
+   ],
+   "end": 422.95
+  },
+  {
+   "start": 423.7,
+   "sents": [
+    [
+     423.7,
+     426.111,
+     "The repo rate is the visible price."
+    ],
+    [
+     426.391,
+     428.716,
+     "The haircut is the quantity limit."
+    ]
+   ],
+   "end": 428.716
+  },
+  {
+   "start": 430.016,
+   "sents": [
+    [
+     430.016,
+     431.595,
+     "Now a real week."
+    ],
+    [
+     431.875,
+     434.413,
+     "September 2019."
+    ],
+    [
+     434.693,
+     440.539,
+     "The Fed's policy range was 2 to 2.25%, and it paid 2.10% on reserves."
+    ]
+   ],
+   "end": 440.539
+  },
+  {
+   "start": 441.289,
+   "sents": [
+    [
+     441.289,
+     444.809,
+     "Banks held about 1.4 trillion dollars of reserves."
+    ],
+    [
+     445.089,
+     447.286,
+     "Most people would have called that ample."
+    ]
+   ],
+   "end": 447.286
+  },
+  {
+   "start": 448.036,
+   "sents": [
+    [
+     448.036,
+     454.009,
+     "Overnight repo, measured by SOFR, sat just above, at 2.20% on Friday the 13th."
+    ]
+   ],
+   "end": 454.009
+  },
+  {
+   "start": 455.309,
+   "sents": [
+    [
+     455.309,
+     460.216,
+     "Monday the 16th was corporate tax day, and a batch of Treasury coupons settled."
+    ],
+    [
+     460.496,
+     464.933,
+     "Both moved cash out of private hands into the Treasury's account at the Fed."
+    ]
+   ],
+   "end": 464.933
+  },
+  {
+   "start": 465.683,
+   "sents": [
+    [
+     465.683,
+     469.417,
+     "That was exactly the cash the repo chain rolls every night."
+    ],
+    [
+     469.697,
+     474.411,
+     "Money funds had less to lend, and banks with spare reserves kept them as buffers."
+    ]
+   ],
+   "end": 474.411
+  },
+  {
+   "start": 475.161,
+   "sents": [
+    [
+     475.161,
+     482.18,
+     "On Tuesday the 17th SOFR printed 5.25%, more than three points above interest on reserves."
+    ]
+   ],
+   "end": 482.18
+  },
+  {
+   "start": 482.93,
+   "sents": [
+    [
+     482.93,
+     489.415,
+     "That morning the New York Fed lent 53 billion dollars in its first repo operation since 2008."
+    ],
+    [
+     489.695,
+     492.042,
+     "SOFR came back down within days."
+    ]
+   ],
+   "end": 492.042
+  },
+  {
+   "start": 493.342,
+   "sents": [
+    [
+     493.342,
+     495.774,
+     "The total of reserves wasn't the problem."
+    ],
+    [
+     496.054,
+     498.678,
+     "Who held them, and whether they'd lend them, was."
+    ]
+   ],
+   "end": 498.678
+  },
+  {
+   "start": 499.428,
+   "sents": [
+    [
+     499.428,
+     508.857,
+     "The Fed began buying Treasury bills in October to rebuild reserves, and in 2021 it made the backstop permanent: the Standing Repo Facility."
+    ]
+   ],
+   "end": 508.857
+  },
+  {
+   "start": 509.607,
+   "sents": [
+    [
+     509.607,
+     514.663,
+     "Six months later, in March 2020, the squeeze was in the chain itself."
+    ],
+    [
+     514.943,
+     522.154,
+     "Funds unwound basis trades as margins rose, and the Fed bought Treasuries at up to 75 billion dollars a day."
+    ]
+   ],
+   "end": 522.154
+  },
+  {
+   "start": 522.904,
+   "sents": [
+    [
+     522.904,
+     526.744,
+     "Neither episode would have been flagged by the reserves total alone."
+    ]
+   ],
+   "end": 526.744
+  },
+  {
+   "start": 528.044,
+   "sents": [
+    [
+     528.044,
+     530.967,
+     "Now the other side, and it matters just as much."
+    ],
+    [
+     531.247,
+     534.084,
+     "Most days SOFR jumps are not stress at all."
+    ]
+   ],
+   "end": 534.084
+  },
+  {
+   "start": 534.834,
+   "sents": [
+    [
+     534.834,
+     539.698,
+     "Month-ends and quarter-ends, when bank-owned dealers shrink balance sheets for reporting."
+    ],
+    [
+     539.978,
+     542.282,
+     "The mid-month tax and settlement dates."
+    ],
+    [
+     542.562,
+     543.885,
+     "The year-end."
+    ]
+   ],
+   "end": 543.885
+  },
+  {
+   "start": 544.635,
+   "sents": [
+    [
+     544.635,
+     553.68,
+     "When our own desk tested it, SOFR above the floor away from month-end left just 15 episodes, and 12 of them fell on the 14th to the 18th of a month."
+    ]
+   ],
+   "end": 553.68
+  },
+  {
+   "start": 554.43,
+   "sents": [
+    [
+     554.43,
+     561.427,
+     "And the Standing Repo Facility was drawn on 31% of sessions, so its use is routine plumbing, not an alarm."
+    ],
+    [
+     561.707,
+     564.417,
+     "Markets were, if anything, calmer afterwards."
+    ]
+   ],
+   "end": 564.417
+  },
+  {
+   "start": 565.167,
+   "sents": [
+    [
+     565.167,
+     572.143,
+     "So the trader-educator's early-warning idea needs a filter: a spike the calendar explains is plumbing, not a warning."
+    ]
+   ],
+   "end": 572.143
+  },
+  {
+   "start": 573.443,
+   "sents": [
+    [
+     573.443,
+     582.936,
+     "What hasn't been tested here is the version that might separate the two: the gap between SOFR's 99th percentile and its median, after stripping out the calendar dates."
+    ]
+   ],
+   "end": 582.936
+  },
+  {
+   "start": 583.686,
+   "sents": [
+    [
+     583.686,
+     595.078,
+     "A fair test would need at least 20 such episodes, and would compare credit spreads, bond volatility and market ranges over the next 5, 20 and 60 sessions against a calendar-matched control."
+    ]
+   ],
+   "end": 595.078
+  },
+  {
+   "start": 595.828,
+   "sents": [
+    [
+     595.828,
+     603.7,
+     "The hedge-fund leverage measures we have, Cayman borrowing and CFTC futures positions, came back too small to tell as forecasts."
+    ],
+    [
+     603.98,
+     606.625,
+     "They describe the leverage; they don't time it."
+    ]
+   ],
+   "end": 606.625
+  },
+  {
+   "start": 607.925,
+   "sents": [
+    [
+     607.925,
+     611.104,
+     "So here's how a practitioner reads a repo headline."
+    ],
+    [
+     611.384,
+     612.899,
+     "First, the calendar."
+    ],
+    [
+     613.179,
+     615.013,
+     "Was it one of those days?"
+    ]
+   ],
+   "end": 615.013
+  },
+  {
+   "start": 615.763,
+   "sents": [
+    [
+     615.763,
+     617.534,
+     "Second, the distribution."
+    ],
+    [
+     617.814,
+     621.441,
+     "Did everything shift, or did the top end detach from the median?"
+    ]
+   ],
+   "end": 621.441
+  },
+  {
+   "start": 622.191,
+   "sents": [
+    [
+     622.191,
+     623.727,
+     "Third, persistence."
+    ],
+    [
+     624.007,
+     626.183,
+     "Did it stay after the date passed?"
+    ]
+   ],
+   "end": 626.183
+  },
+  {
+   "start": 626.933,
+   "sents": [
+    [
+     626.933,
+     628.554,
+     "Fourth, the non-banks."
+    ],
+    [
+     628.834,
+     632.909,
+     "How big are leveraged funds' Treasury positions, and are haircuts moving?"
+    ]
+   ],
+   "end": 632.909,
+   "ask": {
+    "q": "SOFR jumps on the last day of a quarter. What do you check first?",
+    "at": 632.909,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 642.209,
+   "sents": [
+    [
+     642.209,
+     643.425,
+     "Let's recap."
+    ],
+    [
+     643.705,
+     649.721,
+     "Shadow banking is a bank's job done outside banks: borrowing short and holding long, with no safety nets."
+    ]
+   ],
+   "end": 649.721
+  },
+  {
+   "start": 650.471,
+   "sents": [
+    [
+     650.471,
+     657.596,
+     "GC is the price of cash, a special is the price of one bond, and SOFR measures GC with published percentiles."
+    ]
+   ],
+   "end": 657.596
+  },
+  {
+   "start": 658.346,
+   "sents": [
+    [
+     658.346,
+     660.351,
+     "The haircut is the leverage."
+    ],
+    [
+     660.631,
+     663.789,
+     "Double it and the book halves, whatever the fund's size."
+    ]
+   ],
+   "end": 663.789
+  },
+  {
+   "start": 664.539,
+   "sents": [
+    [
+     664.539,
+     668.059,
+     "And reserves alone mislead, but most spikes are the calendar."
+    ],
+    [
+     668.339,
+     671.112,
+     "Check the date, then ask where the leverage sits."
+    ]
+   ],
+   "end": 671.112
+  }
+ ]
+}

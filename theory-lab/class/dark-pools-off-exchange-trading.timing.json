@@ -1,0 +1,1751 @@
+{
+ "slug": "dark-pools-off-exchange-trading",
+ "hash": "e635beaf",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 925.481,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.928,
+     "Here is a question someone asked in a trading Discord."
+    ],
+    [
+     6.208,
+     7.872,
+     "What is a dark pool?"
+    ]
+   ],
+   "end": 7.872
+  },
+  {
+   "start": 8.622,
+   "sents": [
+    [
+     8.622,
+     10.67,
+     "The answer they got was this."
+    ],
+    [
+     10.95,
+     13.169,
+     "Orders that aren't publicly available."
+    ],
+    [
+     13.449,
+     18.697,
+     "If a big firm wants to short a million shares on a public exchange, everyone sees the order."
+    ],
+    [
+     18.977,
+     21.878,
+     "So it uses a dark pool, and nobody can see it."
+    ]
+   ],
+   "end": 21.878
+  },
+  {
+   "start": 22.628,
+   "sents": [
+    [
+     22.628,
+     24.697,
+     "That is a good first sentence."
+    ],
+    [
+     24.977,
+     27.303,
+     "It is also only half of the story."
+    ]
+   ],
+   "end": 27.303
+  },
+  {
+   "start": 28.053,
+   "sents": [
+    [
+     28.053,
+     35.455,
+     "By the end of this class you will know both halves: what a dark pool hides, what it doesn't, what hiding buys a big order, and what it costs."
+    ]
+   ],
+   "end": 35.455
+  },
+  {
+   "start": 36.755,
+   "sents": [
+    [
+     36.755,
+     38.227,
+     "Start with a picture."
+    ],
+    [
+     38.507,
+     43.329,
+     "A public auction hall, where everyone shouts bids and offers, and everyone hears them."
+    ]
+   ],
+   "end": 43.329
+  },
+  {
+   "start": 44.079,
+   "sents": [
+    [
+     44.079,
+     47.172,
+     "Walk in with a thousand items to sell, and say so."
+    ],
+    [
+     47.452,
+     50.908,
+     "The bidders drop their prices before you have sold the first one."
+    ]
+   ],
+   "end": 50.908
+  },
+  {
+   "start": 51.658,
+   "sents": [
+    [
+     51.658,
+     53.791,
+     "That drop is market impact."
+    ],
+    [
+     54.071,
+     56.333,
+     "Showing a big order costs you money."
+    ]
+   ],
+   "end": 56.333
+  },
+  {
+   "start": 57.083,
+   "sents": [
+    [
+     57.083,
+     59.237,
+     "That hall is a lit exchange."
+    ],
+    [
+     59.517,
+     61.373,
+     "Its order book is public."
+    ]
+   ],
+   "end": 61.373
+  },
+  {
+   "start": 62.673,
+   "sents": [
+    [
+     62.673,
+     65.553,
+     "Next door is a back room with a slot in the door."
+    ],
+    [
+     65.833,
+     71.593,
+     "You post a note: I will sell up to a thousand, at whatever the middle price is out in the hall right now."
+    ]
+   ],
+   "end": 71.593
+  },
+  {
+   "start": 72.343,
+   "sents": [
+    [
+     72.343,
+     74.669,
+     "Nobody in the hall sees your note."
+    ],
+    [
+     74.949,
+     79.279,
+     "If a buyer slips in a matching note, you both trade at the hall's middle price."
+    ]
+   ],
+   "end": 79.279
+  },
+  {
+   "start": 80.029,
+   "sents": [
+    [
+     80.029,
+     82.184,
+     "That back room is a dark pool."
+    ],
+    [
+     82.464,
+     89.973,
+     "In the United States it is usually an alternative trading system, an ATS, run by a broker rather than an exchange."
+    ]
+   ],
+   "end": 89.973
+  },
+  {
+   "start": 90.723,
+   "sents": [
+    [
+     90.723,
+     97.913,
+     "The rule that created that category is Regulation ATS, adopted by the SEC in December 1998."
+    ]
+   ],
+   "end": 97.913
+  },
+  {
+   "start": 99.213,
+   "sents": [
+    [
+     99.213,
+     101.175,
+     "Put the two side by side."
+    ],
+    [
+     101.455,
+     105.658,
+     "The lit exchange shows every resting order: its price and its size."
+    ]
+   ],
+   "end": 105.658
+  },
+  {
+   "start": 106.408,
+   "sents": [
+    [
+     106.408,
+     112.701,
+     "The best bid and offer across all the exchanges is called the national best bid and offer, the NBBO."
+    ],
+    [
+     112.981,
+     115.179,
+     "That is where prices are discovered."
+    ]
+   ],
+   "end": 115.179
+  },
+  {
+   "start": 115.929,
+   "sents": [
+    [
+     115.929,
+     118.361,
+     "The dark pool shows nothing to anyone."
+    ],
+    [
+     118.641,
+     121.563,
+     "Subscribers learn only about their own fills."
+    ]
+   ],
+   "end": 121.563
+  },
+  {
+   "start": 122.313,
+   "sents": [
+    [
+     122.313,
+     124.767,
+     "So far, the Discord answer is right."
+    ],
+    [
+     125.047,
+     127.991,
+     "The order is invisible in the depth of market."
+    ]
+   ],
+   "end": 127.991
+  },
+  {
+   "start": 129.291,
+   "sents": [
+    [
+     129.291,
+     131.424,
+     "Now the half that was left out."
+    ],
+    [
+     131.704,
+     134.307,
+     "Dark describes the order before it trades."
+    ],
+    [
+     134.587,
+     136.72,
+     "It does not describe the trade."
+    ]
+   ],
+   "end": 136.72
+  },
+  {
+   "start": 137.47,
+   "sents": [
+    [
+     137.47,
+     144.531,
+     "In the United States, every off-exchange fill must be reported to a FINRA trade reporting facility within 10 seconds."
+    ]
+   ],
+   "end": 144.531
+  },
+  {
+   "start": 145.281,
+   "sents": [
+    [
+     145.281,
+     151.489,
+     "From there it goes onto the public tape, with the stock, the size, the price and the time, flagged as off-exchange."
+    ]
+   ],
+   "end": 151.489
+  },
+  {
+   "start": 152.239,
+   "sents": [
+    [
+     152.239,
+     156.101,
+     "What the tape doesn't show is which dark pool it was, or who traded."
+    ]
+   ],
+   "end": 156.101
+  },
+  {
+   "start": 156.851,
+   "sents": [
+    [
+     156.851,
+     161.395,
+     "Then, every week, FINRA publishes how much each dark pool traded in each stock."
+    ],
+    [
+     161.675,
+     168.544,
+     "Two weeks later for the biggest stocks, the S and P 500 and the Russell 1000, and four weeks later for the rest."
+    ]
+   ],
+   "end": 168.544
+  },
+  {
+   "start": 169.294,
+   "sents": [
+    [
+     169.294,
+     171.107,
+     "So the order is dark."
+    ],
+    [
+     171.387,
+     172.987,
+     "The trade is not."
+    ]
+   ],
+   "end": 172.987
+  },
+  {
+   "start": 174.287,
+   "sents": [
+    [
+     174.287,
+     178.383,
+     "Second thing the answer left out: where does the dark pool's price come from?"
+    ]
+   ],
+   "end": 178.383
+  },
+  {
+   "start": 179.133,
+   "sents": [
+    [
+     179.133,
+     180.925,
+     "Here is a lit market."
+    ],
+    [
+     181.205,
+     186.197,
+     "The best bid is 100.00, and the best offer is 100.04."
+    ]
+   ],
+   "end": 186.197
+  },
+  {
+   "start": 186.947,
+   "sents": [
+    [
+     186.947,
+     190.702,
+     "The dark pool has no book of its own, so it can't discover a price."
+    ],
+    [
+     190.982,
+     194.459,
+     "It copies one: the midpoint, 100.02."
+    ]
+   ],
+   "end": 194.459
+  },
+  {
+   "start": 195.209,
+   "sents": [
+    [
+     195.209,
+     197.044,
+     "And the rules keep it there."
+    ],
+    [
+     197.324,
+     204.407,
+     "Regulation NMS, from 2005, says no trading centre may trade through a better displayed quote elsewhere."
+    ]
+   ],
+   "end": 204.407
+  },
+  {
+   "start": 205.157,
+   "sents": [
+    [
+     205.157,
+     208.89,
+     "So a dark pool's price is only as good as the lit market's."
+    ],
+    [
+     209.17,
+     213.885,
+     "If everyone moved into the back room, nobody would be left in the hall to make the price."
+    ]
+   ],
+   "end": 213.885
+  },
+  {
+   "start": 215.185,
+   "sents": [
+    [
+     215.185,
+     220.241,
+     "If dark pools copy the lit price, does moving trades into the dark make that price worse?"
+    ],
+    [
+     220.521,
+     222.675,
+     "Researchers have looked hard at this."
+    ]
+   ],
+   "end": 222.675
+  },
+  {
+   "start": 223.425,
+   "sents": [
+    [
+     223.425,
+     227.073,
+     "Haoxiang Zhu, in 2014, built a model with a twist."
+    ],
+    [
+     227.353,
+     232.601,
+     "Informed traders all want the same side, so in a dark pool they struggle to find a match."
+    ]
+   ],
+   "end": 232.601
+  },
+  {
+   "start": 233.351,
+   "sents": [
+    [
+     233.351,
+     237.383,
+     "So they stay on the exchange, and the uninformed flow goes dark."
+    ],
+    [
+     237.663,
+     243.487,
+     "In his model, adding a dark pool can actually sharpen price discovery, while thinning lit liquidity."
+    ]
+   ],
+   "end": 243.487
+  },
+  {
+   "start": 244.237,
+   "sents": [
+    [
+     244.237,
+     248.931,
+     "Comerton-Forde and Putniņš, in 2015, looked at real Australian data."
+    ],
+    [
+     249.211,
+     252.325,
+     "A little dark trading was harmless, even helpful."
+    ],
+    [
+     252.605,
+     254.931,
+     "A lot of it hurt price discovery."
+    ]
+   ],
+   "end": 254.931
+  },
+  {
+   "start": 255.681,
+   "sents": [
+    [
+     255.681,
+     258.433,
+     "Dark block trades, they found, showed no harm."
+    ],
+    [
+     258.713,
+     260.291,
+     "The dose matters."
+    ]
+   ],
+   "end": 260.291
+  },
+  {
+   "start": 261.591,
+   "sents": [
+    [
+     261.591,
+     262.893,
+     "Now the money."
+    ],
+    [
+     263.173,
+     266.138,
+     "A fund must sell a million shares at that market."
+    ]
+   ],
+   "end": 266.138
+  },
+  {
+   "start": 266.888,
+   "sents": [
+    [
+     266.888,
+     269.576,
+     "Hit the bid, and it sells at 100.00."
+    ],
+    [
+     269.856,
+     273.675,
+     "Cross at the midpoint, and it sells at 100.02."
+    ]
+   ],
+   "end": 273.675
+  },
+  {
+   "start": 274.425,
+   "sents": [
+    [
+     274.425,
+     277.475,
+     "The difference is half the spread: 2 cents a share."
+    ]
+   ],
+   "end": 277.475
+  },
+  {
+   "start": 278.225,
+   "sents": [
+    [
+     278.225,
+     282.321,
+     "Times a million shares, that is 20,000 dollars, if it all fills."
+    ]
+   ],
+   "end": 282.321
+  },
+  {
+   "start": 283.071,
+   "sents": [
+    [
+     283.071,
+     288.085,
+     "And the bigger prize is the impact it avoids, because nobody saw a million shares coming."
+    ]
+   ],
+   "end": 288.085
+  },
+  {
+   "start": 289.385,
+   "sents": [
+    [
+     289.385,
+     290.814,
+     "Now the catches."
+    ],
+    [
+     291.094,
+     293.654,
+     "Catch one: nobody promises you a fill."
+    ]
+   ],
+   "end": 293.654
+  },
+  {
+   "start": 294.404,
+   "sents": [
+    [
+     294.404,
+     298.201,
+     "A dark order only trades if someone happens to want the other side."
+    ],
+    [
+     298.481,
+     301.489,
+     "Say 30 percent of the million fills in the dark."
+    ]
+   ],
+   "end": 301.489
+  },
+  {
+   "start": 302.239,
+   "sents": [
+    [
+     302.239,
+     308.447,
+     "The other 70 percent still has to be sold on the lit market, later, and possibly at a worse price."
+    ]
+   ],
+   "end": 308.447
+  },
+  {
+   "start": 309.197,
+   "sents": [
+    [
+     309.197,
+     311.757,
+     "And while it waited, it may have leaked a little."
+    ],
+    [
+     312.037,
+     314.832,
+     "Call that extra cost on the remainder L."
+    ]
+   ],
+   "end": 314.832
+  },
+  {
+   "start": 316.132,
+   "sents": [
+    [
+     316.132,
+     319.14,
+     "Catch two: who is on the other side of your dark fill?"
+    ]
+   ],
+   "end": 319.14
+  },
+  {
+   "start": 319.89,
+   "sents": [
+    [
+     319.89,
+     323.879,
+     "Often it's a faster trader who has just seen the lit price start to fall."
+    ],
+    [
+     324.159,
+     327.658,
+     "They buy your midpoint offer a moment before the midpoint drops."
+    ]
+   ],
+   "end": 327.658
+  },
+  {
+   "start": 328.408,
+   "sents": [
+    [
+     328.408,
+     331.587,
+     "You saved the half-spread, and lost more on the next tick."
+    ],
+    [
+     331.867,
+     333.765,
+     "That is adverse selection."
+    ],
+    [
+     334.045,
+     335.688,
+     "Call its cost a."
+    ]
+   ],
+   "end": 335.688
+  },
+  {
+   "start": 336.438,
+   "sents": [
+    [
+     336.438,
+     342.838,
+     "Desks measure it with markouts: how far the price moves in the seconds and minutes after each fill, venue by venue."
+    ]
+   ],
+   "end": 342.838
+  },
+  {
+   "start": 343.588,
+   "sents": [
+    [
+     343.588,
+     345.871,
+     "Good pools show small markouts."
+    ],
+    [
+     346.151,
+     350.524,
+     "Toxic ones show fills that are followed, again and again, by moves against you."
+    ]
+   ],
+   "end": 350.524
+  },
+  {
+   "start": 351.824,
+   "sents": [
+    [
+     351.824,
+     353.061,
+     "Put it together."
+    ],
+    [
+     353.341,
+     357.075,
+     "Going all-lit costs the half-spread h, plus the impact I."
+    ]
+   ],
+   "end": 357.075
+  },
+  {
+   "start": 357.825,
+   "sents": [
+    [
+     357.825,
+     361.963,
+     "Trying the dark first: a fraction f fills dark, and pays only a."
+    ],
+    [
+     362.243,
+     365.23,
+     "The rest pays h plus I plus the leakage L."
+    ]
+   ],
+   "end": 365.23
+  },
+  {
+   "start": 365.98,
+   "sents": [
+    [
+     365.98,
+     367.708,
+     "The dark leg is cheap."
+    ],
+    [
+     367.988,
+     370.932,
+     "The lit remainder is where most of the cost lives."
+    ]
+   ],
+   "end": 370.932
+  },
+  {
+   "start": 371.682,
+   "sents": [
+    [
+     371.682,
+     376.055,
+     "The dark attempt is worth it only if C comes out below the all-lit cost."
+    ]
+   ],
+   "end": 376.055
+  },
+  {
+   "start": 377.355,
+   "sents": [
+    [
+     377.355,
+     378.998,
+     "The lesson's numbers."
+    ],
+    [
+     379.278,
+     384.547,
+     "Half-spread 2 basis points, impact 20, so all-lit costs 22 basis points."
+    ]
+   ],
+   "end": 384.547
+  },
+  {
+   "start": 385.297,
+   "sents": [
+    [
+     385.297,
+     390.887,
+     "Dark fills carry 4 basis points of adverse selection, and the remainder 3 extra for leakage."
+    ],
+    [
+     391.167,
+     392.873,
+     "30 percent fills."
+    ]
+   ],
+   "end": 392.873
+  },
+  {
+   "start": 393.623,
+   "sents": [
+    [
+     393.623,
+     397.079,
+     "Dark first: 0.3 times 4 is 1.2."
+    ],
+    [
+     397.359,
+     401.349,
+     "Then 0.7 times 25 is 17.5."
+    ],
+    [
+     401.629,
+     404.402,
+     "Total, 18.7 basis points."
+    ]
+   ],
+   "end": 404.402
+  },
+  {
+   "start": 405.152,
+   "sents": [
+    [
+     405.152,
+     408.757,
+     "Against 22, that saves 3.3 basis points."
+    ],
+    [
+     409.037,
+     412.984,
+     "On a 100 million dollar order, about 33,000 dollars."
+    ]
+   ],
+   "end": 412.984
+  },
+  {
+   "start": 413.734,
+   "sents": [
+    [
+     413.734,
+     415.974,
+     "These inputs are illustrative."
+    ],
+    [
+     416.254,
+     419.475,
+     "Real desks estimate a and L from their own fills."
+    ]
+   ],
+   "end": 419.475
+  },
+  {
+   "start": 420.775,
+   "sents": [
+    [
+     420.775,
+     423.57,
+     "How much has to fill before trying is worth it?"
+    ],
+    [
+     423.85,
+     426.175,
+     "Draw the cost against the fill rate."
+    ]
+   ],
+   "end": 426.175
+  },
+  {
+   "start": 426.925,
+   "sents": [
+    [
+     426.925,
+     429.379,
+     "All-lit is a flat line at 22."
+    ],
+    [
+     429.659,
+     433.627,
+     "Dark first falls from 25 at no fill, to 4 at a full fill."
+    ]
+   ],
+   "end": 433.627
+  },
+  {
+   "start": 434.377,
+   "sents": [
+    [
+     434.377,
+     439.603,
+     "They cross where the fill is 3 divided by 21, about 14.3 percent."
+    ]
+   ],
+   "end": 439.603
+  },
+  {
+   "start": 440.353,
+   "sents": [
+    [
+     440.353,
+     443.66,
+     "Fill less than that, and the attempt cost more than it saved."
+    ],
+    [
+     443.94,
+     446.884,
+     "Our 30 percent sits comfortably to the right."
+    ]
+   ],
+   "end": 446.884
+  },
+  {
+   "start": 447.634,
+   "sents": [
+    [
+     447.634,
+     450.087,
+     "Here is a question from the self-test."
+    ],
+    [
+     450.367,
+     455.039,
+     "If adverse selection rose to 10 basis points, what would the breakeven fill be?"
+    ],
+    [
+     455.319,
+     457.005,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 457.005,
+   "ask": {
+    "q": "With h = 2, I = 20, L = 3 and a = 10 bp, what is the breakeven fill?",
+    "at": 457.005,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 467.755,
+   "sents": [
+    [
+     467.755,
+     472.768,
+     "3 divided by 25 minus 10, which is 3 over 15: 20 percent."
+    ],
+    [
+     473.048,
+     475.523,
+     "More toxic fills, so more has to fill."
+    ]
+   ],
+   "end": 475.523
+  },
+  {
+   "start": 476.823,
+   "sents": [
+    [
+     476.823,
+     478.828,
+     "One more thing people mix up."
+    ],
+    [
+     479.108,
+     481.647,
+     "Off-exchange is bigger than dark pools."
+    ]
+   ],
+   "end": 481.647
+  },
+  {
+   "start": 482.397,
+   "sents": [
+    [
+     482.397,
+     489.97,
+     "When your retail broker routes a small market order, it usually goes to a wholesaler, such as Citadel Securities or Virtu."
+    ],
+    [
+     490.25,
+     493.002,
+     "The wholesaler fills it from its own inventory."
+    ]
+   ],
+   "end": 493.002
+  },
+  {
+   "start": 493.752,
+   "sents": [
+    [
+     493.752,
+     496.205,
+     "It often pays the broker for that flow."
+    ],
+    [
+     496.485,
+     499.301,
+     "That is payment for order flow."
+    ]
+   ],
+   "end": 499.301
+  },
+  {
+   "start": 500.051,
+   "sents": [
+    [
+     500.051,
+     504.126,
+     "A dark pool is different: many buyers and sellers matched without display."
+    ],
+    [
+     504.406,
+     508.417,
+     "But both report to the same facility, so on the tape they look alike."
+    ]
+   ],
+   "end": 508.417
+  },
+  {
+   "start": 509.167,
+   "sents": [
+    [
+     509.167,
+     516.697,
+     "In 2025 about half of all US share volume traded off-exchange, 50.6 percent by Cboe's count."
+    ]
+   ],
+   "end": 516.697
+  },
+  {
+   "start": 517.447,
+   "sents": [
+    [
+     517.447,
+     521.245,
+     "But only 18.7 percent of that was on ATSs."
+    ],
+    [
+     521.525,
+     524.49,
+     "So dark pools were roughly a tenth of all volume."
+    ],
+    [
+     524.77,
+     527.095,
+     "The rest was mostly wholesalers."
+    ]
+   ],
+   "end": 527.095
+  },
+  {
+   "start": 528.395,
+   "sents": [
+    [
+     528.395,
+     530.187,
+     "Who runs dark pools?"
+    ],
+    [
+     530.467,
+     535.63,
+     "Many of the biggest have been run by banks and brokers, to cross their own clients' orders."
+    ]
+   ],
+   "end": 535.63
+  },
+  {
+   "start": 536.38,
+   "sents": [
+    [
+     536.38,
+     538.535,
+     "Credit Suisse ran Crossfinder."
+    ],
+    [
+     538.815,
+     540.671,
+     "Barclays ran LX."
+    ],
+    [
+     540.951,
+     542.913,
+     "Both come back in a moment."
+    ]
+   ],
+   "end": 542.913
+  },
+  {
+   "start": 543.663,
+   "sents": [
+    [
+     543.663,
+     548.954,
+     "IEX started in 2013 as a dark pool built to blunt speed advantages."
+    ],
+    [
+     549.234,
+     553.522,
+     "In June 2016 the SEC approved it as a public exchange."
+    ]
+   ],
+   "end": 553.522
+  },
+  {
+   "start": 554.272,
+   "sents": [
+    [
+     554.272,
+     563.381,
+     "And since rules adopted in 2018, every dark pool trading US listed stocks files a public form, Form ATS-N, describing how it works."
+    ]
+   ],
+   "end": 563.381
+  },
+  {
+   "start": 564.681,
+   "sents": [
+    [
+     564.681,
+     566.089,
+     "Now the story."
+    ],
+    [
+     566.369,
+     571.724,
+     "By June 2014 Barclays LX was one of the largest dark pools in the US."
+    ]
+   ],
+   "end": 571.724
+  },
+  {
+   "start": 572.474,
+   "sents": [
+    [
+     572.474,
+     574.245,
+     "Its pitch was protection."
+    ],
+    [
+     574.525,
+     581.906,
+     "A feature called Liquidity Profiling, clients were told, would continuously police the pool for predatory high-frequency traders."
+    ]
+   ],
+   "end": 581.906
+  },
+  {
+   "start": 582.656,
+   "sents": [
+    [
+     582.656,
+     593.408,
+     "On the 25th of June 2014, New York's Attorney General sued Barclays, alleging it had misled clients about how much aggressive high-frequency trading there was in LX."
+    ]
+   ],
+   "end": 593.408
+  },
+  {
+   "start": 594.158,
+   "sents": [
+    [
+     594.158,
+     596.121,
+     "Notice what was at stake."
+    ],
+    [
+     596.401,
+     599.238,
+     "Not the hidden orders: hiding was the product."
+    ],
+    [
+     599.518,
+     602.185,
+     "It was who you were trading against in the dark."
+    ],
+    [
+     602.465,
+     604.577,
+     "The adverse-selection term a."
+    ]
+   ],
+   "end": 604.577
+  },
+  {
+   "start": 605.877,
+   "sents": [
+    [
+     605.877,
+     607.477,
+     "Clients left fast."
+    ],
+    [
+     607.757,
+     614.967,
+     "Deutsche Bank, Credit Suisse, RBC and ITG were among the brokers reported to have stopped routing orders to LX."
+    ]
+   ],
+   "end": 614.967
+  },
+  {
+   "start": 615.717,
+   "sents": [
+    [
+     615.717,
+     626.341,
+     "FINRA's weekly data showed LX volume down about 37 percent in the week of the suit, from about 312 million shares to about 197 million."
+    ]
+   ],
+   "end": 626.341
+  },
+  {
+   "start": 627.091,
+   "sents": [
+    [
+     627.091,
+     630.163,
+     "And we only know that because of the post-trade data."
+    ],
+    [
+     630.443,
+     632.065,
+     "The orders were dark."
+    ],
+    [
+     632.345,
+     634.649,
+     "The trades and the totals were not."
+    ]
+   ],
+   "end": 634.649
+  },
+  {
+   "start": 635.399,
+   "sents": [
+    [
+     635.399,
+     643.505,
+     "On the 31st of January 2016, Barclays admitted wrongdoing and paid 70 million dollars to the SEC and New York."
+    ]
+   ],
+   "end": 643.505
+  },
+  {
+   "start": 644.255,
+   "sents": [
+    [
+     644.255,
+     651.615,
+     "The same day, Credit Suisse paid 84.3 million dollars over Crossfinder, without admitting or denying the findings."
+    ]
+   ],
+   "end": 651.615
+  },
+  {
+   "start": 652.915,
+   "sents": [
+    [
+     652.915,
+     654.025,
+     "Your turn."
+    ],
+    [
+     654.305,
+     657.739,
+     "It's the evening of the 25th of June 2014."
+    ],
+    [
+     658.019,
+     665.059,
+     "You're halfway through selling a big position, and your broker rests part of each slice in several dark pools, LX among them."
+    ]
+   ],
+   "end": 665.059
+  },
+  {
+   "start": 665.809,
+   "sents": [
+    [
+     665.809,
+     668.049,
+     "New York has just sued Barclays."
+    ],
+    [
+     668.329,
+     670.591,
+     "What do you tell your broker in the morning?"
+    ],
+    [
+     670.871,
+     672.492,
+     "Pause and decide."
+    ]
+   ],
+   "end": 672.492,
+   "ask": {
+    "q": "Keep LX, drop all dark pools, or drop LX and check your markouts?",
+    "at": 672.492,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 681.242,
+   "sents": [
+    [
+     681.242,
+     682.906,
+     "The best call is B."
+    ],
+    [
+     683.186,
+     688.306,
+     "A midpoint price says nothing about who filled you, which is exactly what the suit is about."
+    ]
+   ],
+   "end": 688.306
+  },
+  {
+   "start": 689.056,
+   "sents": [
+    [
+     689.056,
+     695.072,
+     "And C throws away the size-hiding benefit everywhere, paying full lit impact on a big block at once."
+    ],
+    [
+     695.352,
+     698.893,
+     "One venue's problem isn't a reason to show your whole hand."
+    ]
+   ],
+   "end": 698.893
+  },
+  {
+   "start": 700.193,
+   "sents": [
+    [
+     700.193,
+     702.476,
+     "Where does the textbook version break?"
+    ],
+    [
+     702.756,
+     705.295,
+     "The formula treats a as a number you know."
+    ]
+   ],
+   "end": 705.295
+  },
+  {
+   "start": 706.045,
+   "sents": [
+    [
+     706.045,
+     712.551,
+     "In practice it depends on who else is in the pool, which you can't see, and which the operator describes, maybe wrongly."
+    ]
+   ],
+   "end": 712.551
+  },
+  {
+   "start": 713.301,
+   "sents": [
+    [
+     713.301,
+     715.264,
+     "And fill rates aren't stable."
+    ],
+    [
+     715.544,
+     720.451,
+     "When a pool's reputation breaks, its liquidity can leave in days, as LX showed."
+    ]
+   ],
+   "end": 720.451
+  },
+  {
+   "start": 721.201,
+   "sents": [
+    [
+     721.201,
+     725.297,
+     "The only check a client really has is its own markouts, after the fact."
+    ]
+   ],
+   "end": 725.297
+  },
+  {
+   "start": 726.597,
+   "sents": [
+    [
+     726.597,
+     729.733,
+     "Does any of this carry over to FX or futures?"
+    ],
+    [
+     730.013,
+     731.271,
+     "Not cleanly."
+    ]
+   ],
+   "end": 731.271
+  },
+  {
+   "start": 732.021,
+   "sents": [
+    [
+     732.021,
+     739.232,
+     "Spot FX is mostly over the counter: clients trade with dealers, and dealers with each other on platforms and ECNs."
+    ],
+    [
+     739.512,
+     743.331,
+     "There's no single exchange book and no consolidated tape."
+    ]
+   ],
+   "end": 743.331
+  },
+  {
+   "start": 744.081,
+   "sents": [
+    [
+     744.081,
+     746.833,
+     "So there's no one lit price to be dark against."
+    ],
+    [
+     747.113,
+     750.419,
+     "Much of FX is already dark, in the equity sense."
+    ]
+   ],
+   "end": 750.419
+  },
+  {
+   "start": 751.169,
+   "sents": [
+    [
+     751.169,
+     753.089,
+     "Futures are the opposite."
+    ],
+    [
+     753.369,
+     760.836,
+     "A contract like the Nasdaq-100 future on CME trades on one public book, and the off-book route is the block trade."
+    ]
+   ],
+   "end": 760.836
+  },
+  {
+   "start": 761.586,
+   "sents": [
+    [
+     761.586,
+     766.706,
+     "A block is negotiated privately above a minimum size, then reported and published."
+    ],
+    [
+     766.986,
+     770.591,
+     "Like a dark fill, it hides the negotiation, not the trade."
+    ]
+   ],
+   "end": 770.591
+  },
+  {
+   "start": 771.891,
+   "sents": [
+    [
+     771.891,
+     775.177,
+     "How do professional desks actually use dark pools?"
+    ],
+    [
+     775.457,
+     778.721,
+     "Mostly as one part of an execution algorithm."
+    ]
+   ],
+   "end": 778.721
+  },
+  {
+   "start": 779.471,
+   "sents": [
+    [
+     779.471,
+     787.343,
+     "The algorithm rests part of a big order at the midpoint in several pools, works the rest on lit venues, and shifts the mix as fills come in."
+    ]
+   ],
+   "end": 787.343
+  },
+  {
+   "start": 788.093,
+   "sents": [
+    [
+     788.093,
+     795.943,
+     "Many pools let an order set a minimum fill size, so it only trades with another large order, not small orders probing for hidden size."
+    ]
+   ],
+   "end": 795.943
+  },
+  {
+   "start": 796.693,
+   "sents": [
+    [
+     796.693,
+     802.603,
+     "And desks keep markouts by venue, and switch off pools whose fills keep being followed by moves against them."
+    ]
+   ],
+   "end": 802.603
+  },
+  {
+   "start": 803.903,
+   "sents": [
+    [
+     803.903,
+     806.335,
+     "Some common ways people get this wrong."
+    ]
+   ],
+   "end": 806.335
+  },
+  {
+   "start": 807.085,
+   "sents": [
+    [
+     807.085,
+     809.239,
+     "One: nobody can see the trade."
+    ],
+    [
+     809.519,
+     810.565,
+     "They can."
+    ],
+    [
+     810.845,
+     812.893,
+     "It's on the tape within seconds."
+    ]
+   ],
+   "end": 812.893
+  },
+  {
+   "start": 813.643,
+   "sents": [
+    [
+     813.643,
+     815.968,
+     "Two: a midpoint fill is free money."
+    ],
+    [
+     816.248,
+     819.043,
+     "Not if the price keeps moving against you afterwards."
+    ]
+   ],
+   "end": 819.043
+  },
+  {
+   "start": 819.793,
+   "sents": [
+    [
+     819.793,
+     822.395,
+     "Three: counting only the shares that filled."
+    ],
+    [
+     822.675,
+     825.726,
+     "The unfilled part pays too, in time and leakage."
+    ]
+   ],
+   "end": 825.726
+  },
+  {
+   "start": 826.476,
+   "sents": [
+    [
+     826.476,
+     829.612,
+     "Four: calling all off-exchange volume dark pools."
+    ],
+    [
+     829.892,
+     832.985,
+     "Most of it is wholesalers filling retail orders."
+    ]
+   ],
+   "end": 832.985
+  },
+  {
+   "start": 833.735,
+   "sents": [
+    [
+     833.735,
+     837.127,
+     "And five: reading a big off-exchange print as a signal."
+    ],
+    [
+     837.407,
+     840.842,
+     "A print says a trade happened, not who started it, or why."
+    ]
+   ],
+   "end": 840.842
+  },
+  {
+   "start": 842.142,
+   "sents": [
+    [
+     842.142,
+     843.678,
+     "What our tests found."
+    ],
+    [
+     843.958,
+     848.694,
+     "Nothing: this one is not tested here, and the desk has no dark-pool data at all."
+    ]
+   ],
+   "end": 848.694
+  },
+  {
+   "start": 849.444,
+   "sents": [
+    [
+     849.444,
+     858.468,
+     "The tempting claim, popular with retail traders, is that dark-pool prints, or dark-pool short volume such as the DIX, predict where the index goes next."
+    ]
+   ],
+   "end": 858.468
+  },
+  {
+   "start": 859.218,
+   "sents": [
+    [
+     859.218,
+     861.607,
+     "One caution even before testing."
+    ],
+    [
+     861.887,
+     871.189,
+     "Short volume on the reporting facilities is largely market makers selling short to fill customer buys, so a high reading isn't obviously bearish or bullish."
+    ]
+   ],
+   "end": 871.189
+  },
+  {
+   "start": 871.939,
+   "sents": [
+    [
+     871.939,
+     880.707,
+     "A fair test would fix horizons of 5, 10 and 20 sessions in advance, and compare top-decile readings with random days matched on volatility."
+    ]
+   ],
+   "end": 880.707
+  },
+  {
+   "start": 881.457,
+   "sents": [
+    [
+     881.457,
+     884.827,
+     "And it would have to pass again on years held out from the start."
+    ],
+    [
+     885.107,
+     887.731,
+     "Until then, it's a claim, not a result."
+    ]
+   ],
+   "end": 887.731
+  },
+  {
+   "start": 889.031,
+   "sents": [
+    [
+     889.031,
+     890.247,
+     "Let's recap."
+    ],
+    [
+     890.527,
+     893.194,
+     "A dark pool hides your order before it trades."
+    ],
+    [
+     893.474,
+     900.13,
+     "The trade is on the public tape within 10 seconds, and each pool's weekly volume is published two or four weeks later."
+    ]
+   ],
+   "end": 900.13
+  },
+  {
+   "start": 900.88,
+   "sents": [
+    [
+     900.88,
+     904.613,
+     "Its price is borrowed from the lit market, usually the midpoint."
+    ],
+    [
+     904.893,
+     908.712,
+     "Hiding saves the half-spread and the impact of showing your size."
+    ]
+   ],
+   "end": 908.712
+  },
+  {
+   "start": 909.462,
+   "sents": [
+    [
+     909.462,
+     913.025,
+     "But it only pays if enough fills, and you can't see who fills you."
+    ],
+    [
+     913.305,
+     916.462,
+     "Measure your markouts, as Barclays' clients learned."
+    ]
+   ],
+   "end": 916.462
+  },
+  {
+   "start": 917.212,
+   "sents": [
+    [
+     917.212,
+     921.372,
+     "The full lesson lets you move every input of the cost formula yourself."
+    ],
+    [
+     921.652,
+     923.081,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 923.081
+  }
+ ]
+}
