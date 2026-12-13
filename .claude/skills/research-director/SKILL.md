@@ -92,6 +92,7 @@ chooses what goes in.
 | `references/cog-inbox.md` | processing new C.OG messages from `education/cog_inbox/` |
 | `agendas/*.md` | the current agenda for a theme; update it rather than starting a new one. The research hub (research.html, Home) shows every card with an "Open a room" button, so keep the `### Q<n>. title — score s/15` heading and the `>` quoted statement (js/researchHub.test.mjs fails on a card it cannot read) |
 | `scripts/shelf.mjs` | the shared shelf: library papers, research rooms, the hub's drop box (see step 1) |
+| `../room-clerk/SKILL.md` | a room's Head said preregister or architect: the clerk drafts the prereg and the CLAIMED register row from the room by code, then `research-protocol` takes it from there |
 
 ## Growing this skill
 
