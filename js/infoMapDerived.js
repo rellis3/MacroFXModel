@@ -131,7 +131,7 @@ export const DERIVED = {
     {
      "file": "gdp.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -143,7 +143,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "macro_economy",
-      "maxAgeH": 2400
+      "maxAgeH": 5280
      }
     },
     {
@@ -452,7 +452,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "macro_economy",
-      "maxAgeH": 96
+      "maxAgeH": 1680
      }
     }
    ],
@@ -583,7 +583,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-11-01",
+     "lastModified": "2026-12-12",
      "hub": [
       "live"
      ]
@@ -741,7 +741,7 @@ export const DERIVED = {
     {
      "file": "state.html",
      "exists": true,
-     "lastModified": "2026-11-01",
+     "lastModified": "2026-12-12",
      "hub": [
       "live"
      ]
@@ -1451,7 +1451,7 @@ export const DERIVED = {
     {
      "file": "yield-curve.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1463,7 +1463,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "yields_curve",
-      "maxAgeH": 96
+      "maxAgeH": 2400
      }
     }
    ],
@@ -1504,7 +1504,7 @@ export const DERIVED = {
     {
      "file": "rates.html",
      "exists": true,
-     "lastModified": "2026-10-15",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1666,7 +1666,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1727,7 +1727,7 @@ export const DERIVED = {
     {
      "file": "rates.html",
      "exists": true,
-     "lastModified": "2026-10-15",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -1781,7 +1781,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "yields_curve",
-      "maxAgeH": 96
+      "maxAgeH": 2400
      }
     }
    ],
@@ -1995,7 +1995,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "rates_cb",
-      "maxAgeH": 96
+      "maxAgeH": 2400
      }
     },
     {
@@ -2076,7 +2076,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "credit_funding",
-      "maxAgeH": 96
+      "maxAgeH": 144
      }
     }
    ],
@@ -2117,7 +2117,7 @@ export const DERIVED = {
     {
      "file": "credit-stress.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "null"
      ]
@@ -2304,7 +2304,7 @@ export const DERIVED = {
     {
      "file": "global-liquidity.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "retired"
      ]
@@ -2489,7 +2489,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "global_market",
-      "maxAgeH": 24
+      "maxAgeH": 96
      }
     }
    ],
@@ -2529,7 +2529,7 @@ export const DERIVED = {
     {
      "file": "vol-forecast-v3.html",
      "exists": true,
-     "lastModified": "2026-11-30",
+     "lastModified": "2026-12-12",
      "hub": [
       "live"
      ]
@@ -2577,7 +2577,7 @@ export const DERIVED = {
     {
      "file": "exhaustion-surface.html",
      "exists": true,
-     "lastModified": "2026-10-03",
+     "lastModified": "2026-12-12",
      "hub": [
       "vol"
      ]
@@ -2626,7 +2626,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "vol_iv",
-      "maxAgeH": 72
+      "maxAgeH": 120
      }
     },
     {
@@ -2765,7 +2765,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "vol_iv",
-      "maxAgeH": 72
+      "maxAgeH": 120
      }
     },
     {
@@ -3057,7 +3057,7 @@ export const DERIVED = {
     {
      "file": "cot-extremes.html",
      "exists": true,
-     "lastModified": "2026-12-06",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -3069,7 +3069,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "cot_positioning",
-      "maxAgeH": 240
+      "maxAgeH": 288
      }
     },
     {
@@ -3077,7 +3077,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "cot_positioning",
-      "maxAgeH": 240
+      "maxAgeH": 288
      }
     },
     {
@@ -3204,7 +3204,7 @@ export const DERIVED = {
     {
      "file": "event-response.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -3224,7 +3224,7 @@ export const DERIVED = {
      "exists": true,
      "pack": {
       "skill": "cot_positioning",
-      "maxAgeH": 240
+      "maxAgeH": 288
      }
     },
     {
@@ -3276,7 +3276,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -3485,7 +3485,7 @@ export const DERIVED = {
     {
      "file": "event-response.html",
      "exists": true,
-     "lastModified": "2026-10-28",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -4172,7 +4172,7 @@ export const DERIVED = {
     {
      "file": "market-view.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -5054,7 +5054,7 @@ export const DERIVED = {
     {
      "file": "chapters.html",
      "exists": true,
-     "lastModified": "2026-10-26",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -5646,7 +5646,7 @@ export const DERIVED = {
     {
      "file": "weekmap.html",
      "exists": true,
-     "lastModified": "2026-09-21",
+     "lastModified": "2026-12-12",
      "hub": [
       "macro"
      ]
@@ -5821,7 +5821,7 @@ export const DERIVED = {
   }
  },
  "unclassified": [],
- "rootPageCount": 278,
- "packFeeds": 117,
- "generatedAt": "2026-12-12"
+ "rootPageCount": 279,
+ "packFeeds": 120,
+ "generatedAt": "2026-12-13"
 };
