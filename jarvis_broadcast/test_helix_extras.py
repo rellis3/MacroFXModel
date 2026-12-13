@@ -182,3 +182,21 @@ def test_special_launcher_picks_once_per_release():
     assert sc.pick_special(due, {'k1': {'tries': 2}, 'k2': {'tries': 2}}) is None, 'two failed tries and it stops'
     args = sc.release_args(due[0])
     assert args[:4] == ['--part', 'special', '--release-key', 'k1'] and '--wait-busy' in args and args[args.index('--release-ccy') + 1] == 'USD'
+
+
+def test_podcast_script_asks_again_after_a_restart_but_never_after_our_refusal():
+    """13 Dec 2026: a deploy cut the weekly's script request (the proxy's 502). That is asked once more after a wait; our server's own refusal
+    (a JSON error: the model failed) is not, because a second ask could pay for a second model call."""
+    def proxy_502(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 502, 'Bad Gateway', {}, io.BytesIO(b'<html>Application failed to respond</html>'))
+    good = json.dumps({'ok': True, 'segments': [{'speaker': 'SOPHIE', 'text': 'Hi'}]}).encode()
+    seq, waits, logs = [proxy_502, lambda r, t: _Resp(good)], [], []
+    j = hn.podcast_script('https://h', 'weekly', opener=lambda r, t: seq.pop(0)(r, t), sleep=waits.append, log=logs.append)
+    assert j and j['ok'] and waits == [240] and not seq, (j, waits, logs)
+
+    calls = []
+    def refused(req, timeout):
+        calls.append(1)
+        raise urllib.error.HTTPError(req.full_url, 502, 'no', {}, io.BytesIO(b'{"ok":false,"error":"no model script; never published from the template"}'))
+    assert hn.podcast_script('https://h', 'weekly', opener=refused, sleep=waits.append, log=logs.append) is None
+    assert calls == [1], 'our refusal is asked once only'

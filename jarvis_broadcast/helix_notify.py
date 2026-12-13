@@ -60,8 +60,9 @@ _open = urlopen
 
 
 def call(base: str, path: str, *, body=None, data: bytes | None = None, ctype: str = 'application/json', method: str | None = None, retries: int = 4,
-         timeout: float = 30, opener=_open, sleep=time.sleep, log=print) -> dict | None:
-    """One request with retries on network errors and 5xx (2, 4, 8 s ...). Returns the parsed JSON (also for 4xx, which are not retried), or None."""
+         timeout: float = 30, opener=_open, sleep=time.sleep, log=print, seen: dict | None = None) -> dict | None:
+    """One request with retries on network errors and 5xx (2, 4, 8 s ...). Returns the parsed JSON (also for 4xx, which are not retried), or None.
+    `seen`, when given, gets 'restart': True when the last failure was a 502/503 that did not come from our server (no JSON error: the proxy during a redeploy)."""
     url = base.rstrip('/') + path
     payload = data if data is not None else (json.dumps(body).encode('utf-8') if body is not None else None)
     headers = {'User-Agent': UA, 'Accept': 'application/json'}
@@ -84,8 +85,12 @@ def call(base: str, path: str, *, body=None, data: bytes | None = None, ctype: s
             if e.code < 500:
                 log(f'{path}: HTTP {e.code} {j.get("error", "")}'.strip())
                 return {'ok': False, 'status': e.code, **j}
-            log(f'{path}: HTTP {e.code} (attempt {attempt + 1} of {retries})')
+            if seen is not None:
+                seen['restart'] = e.code in (502, 503) and not j.get('error')
+            log(f'{path}: HTTP {e.code}{" " + str(j.get("error"))[:160] if j.get("error") else ""} (attempt {attempt + 1} of {retries})')
         except Exception as e:                      # network, timeout, bad JSON
+            if seen is not None:
+                seen['restart'] = False
             log(f'{path}: {e} (attempt {attempt + 1} of {retries})')
         if attempt + 1 < retries:
             sleep(2 ** (attempt + 1))
@@ -152,7 +157,18 @@ def podcast_script(base: str, kind: str, release: dict | None = None, model: boo
     q = {'kind': kind, **({} if model else {'model': '0'})}
     if release:
         q.update({'releaseKey': release.get('key') or '', 'releaseCcy': release.get('ccy') or '', 'releaseMs': int(release.get('ms') or 0), 'releaseName': (release.get('name') or '')[:80]})
-    return call(base, f'/api/helix/podcast/script?{urlencode(q)}', data=b'{}', ctype='application/json', timeout=900, retries=kw.pop('retries', 1), **kw)   # 900 s: Opus 5.5 writes the script and then the conversation pass, chapter by chapter (2026-12-09)
+    path, retries = f'/api/helix/podcast/script?{urlencode(q)}', kw.pop('retries', 1)
+    wait, sleep, log = kw.pop('restart_wait', 240), kw.get('sleep', time.sleep), kw.get('log', print)
+    seen: dict = {}
+    j = call(base, path, data=b'{}', ctype='application/json', timeout=900, retries=retries, seen=seen, **kw)   # 900 s: Opus 5.5 writes the script and then the conversation pass, chapter by chapter (2026-12-09)
+    # 13 Dec 2026: a push to main redeployed the server mid-script and the weekly died on the proxy's 502 (the old server, and its model call, were gone). Only that
+    # case is asked once more, after the restart: a 502/503 with no JSON error from our server. Never after our server's own refusal (the model failed: paid APIs
+    # stop on a failure), and never after a timeout or network error (the first call may still be running and a second could pay twice).
+    if j is None and seen.get('restart'):
+        log(f'{path}: the server was restarting (a deploy): one more try in {wait} s')
+        sleep(wait)
+        j = call(base, path, data=b'{}', ctype='application/json', timeout=900, retries=1, **kw)
+    return j
 
 
 def podcast_voice_info(base: str, **kw) -> dict | None:
