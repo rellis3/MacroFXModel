@@ -115,3 +115,14 @@ console.log('helixLetterCore: ok');
   if (!(editionKey('2026-12-13-weekahead') > editionKey('2026-12-12-weekly'))) throw new Error('the week ahead sorts after Saturday');
   console.log('helixLetterCore week ahead: ok');
 }
+
+// the friends' site proxies only the ids it knows: every Letter part must pass (13 Dec 2026: the first week-ahead link 404'd there)
+{
+  const { LETTER_PARTS } = await import('./helixLetterCore.js');
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../cog-standalone/server.js', import.meta.url), 'utf8');
+  const m = src.match(/const LETTER_ID = \/(.+)\/;/); if (!m) throw new Error('cog-standalone/server.js LETTER_ID not found');
+  const re = new RegExp(m[1]);
+  for (const p of LETTER_PARTS) if (!re.test(`2026-12-13-${p}`)) throw new Error(`the friends' site refuses ${p} issues: add it to LETTER_ID in cog-standalone/server.js`);
+  console.log('helixLetterCore friends-site ids: ok');
+}
