@@ -4067,6 +4067,36 @@
     "river-vs-calc",
     "multiverse-engine"
    ]
+  },
+  {
+   "id": "mechanics-audit-2026-12",
+   "programme": "Builds",
+   "column": "running",
+   "verdict": "",
+   "title": "Mechanics audit: how was every validated result actually simulated?",
+   "theory": "The swing-book replay's flat FX bars (high = low = open) were found by accident; the same question asked of every validated entry may find more",
+   "why": "The Evidence Book is what the site trusts; a silent bar, fill or lookahead fault makes a validated number wrong without anyone noticing",
+   "objective": "Seven fixed lines per entry, graded CLEAN / NOTE / FAULT / CANNOT TELL / NOT A SIM; faults listed with the likely direction of the error; nothing re-verdicted inside the audit",
+   "steps": [
+    "checklist fixed before reading",
+    "214 entries in 5 batches, independent readers",
+    "second read of every FAULT + 10% of CLEAN",
+    "RESULTS: faults, cannot-tells, counts"
+   ],
+   "outcome": "",
+   "next": "Owner picks which faults are re-run first",
+   "links": [
+    "forge/MECHANICS_AUDIT_2026_12.md"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Checklist registered; readers started."
+    ]
+   ],
+   "from": [
+    "river-stops"
+   ]
   }
  ],
  "cog_questions": {
