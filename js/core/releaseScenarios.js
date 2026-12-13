@@ -81,7 +81,8 @@ export const idsFor = (ccy, deskKey = null) => [DESK_ID[deskKey], HOME_ID[ccy], 
 
 /** One data release: { kind: 'data', event, ccy, family, record, size, direction, cases, lines }. */
 export function dataScenario(x, { relRows = [], history = null } = {}) {
-  const family = x.family ?? familyOf(x.event, CCY_COUNTRY[x.ccy] ?? x.ccy), record = recordOf(history), size = x.hist ?? null;
+  // the family from the lead row, else from a print at the same minute (13 Dec 2026: the UK jobs report leads with the unemployment rate; the study files it under average earnings)
+  const cc = CCY_COUNTRY[x.ccy] ?? x.ccy, family = x.family ?? familyOf(x.event, cc) ?? (x.also ?? []).map(y => familyOf(y?.event, cc)).find(Boolean) ?? null, record = recordOf(history), size = x.hist ?? null;
   const { direction, cases } = casesFor(relRows, family, idsFor(x.ccy, size?.key));
   const lines = [];
   const fc = x.forecast != null && x.forecast !== '' ? `The forecast is ${x.forecast}${x.previous != null && x.previous !== '' ? `, after ${x.previous} last time` : ''}.` : null;

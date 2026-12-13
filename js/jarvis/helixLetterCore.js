@@ -227,6 +227,39 @@ export function buildWeekAheadEdition({ blk, items, sun, now = Date.now(), extra
   return e;
 }
 /**
+ * THE RELEASE SPECIAL ISSUE (owner 2026-12-13): the special video's page in the Letter. snap: /api/helix/release-snapshot (js/jarvis/releaseSnapCore.js buildSnapshot,
+ * the same cut the special speaks); sc: the release's scenario row (js/core/releaseScenarios.js dataScenario / cbScenario: its record, usual size, and the first half hour
+ * after past beats and misses, with n and the caveat); video: the special's own upload. Description, never which way next. null without a key or a snapshot.
+ */
+export function buildSpecialEdition({ snap, sc = null, caveat = null, releaseKey, video = null, now = Date.now(), title = null }) {
+  const id = specialId(releaseKey); if (!id || !snap) return null;
+  const date = id.slice(0, 10), clean = t => plainNicknames(printClean(publicText(String(t ?? ''))).trim());
+  const name = SPECIAL_NAME[snap.ccy] ?? snap.ccy, lead = (snap.prints ?? [])[0] ?? null;
+  const hm = fin(snap.ms) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(snap.ms)) : '';
+  const print = [snap.printLine, snap.shared, snap.pricedLine, snap.oddsLine].map(clean).filter(Boolean);
+  const reaction = (snap.order ?? []).map(k => ({ id: `m-${k}`, title: SNAP_TITLE[k] ?? k, view: null, text: clean(snap.lines?.[k]),
+    figure: fin(snap.markets?.[k]?.m30) ? { value: `${snap.markets[k].m30 > 0 ? '+' : ''}${r(snap.markets[k].m30, 2)}%`, label: 'after half an hour' } : null })).filter(x => x.text);
+  const hist = (sc?.lines ?? []).map(clean).filter(Boolean);
+  const sections = [
+    { id: 'print', name: 'The Print', items: print.map((t, i) => ({ id: `p${i}`, title: i === 0 ? 'What came out' : '', view: null, text: t, figure: null })) },
+    { id: 'reaction', name: 'The Reaction', items: reaction },
+    { id: 'history', name: 'What Usually Happens', items: hist.map((t, i) => ({ id: `h${i}`, title: i === 0 ? 'On our stored history' : '', view: null, text: t, figure: null })) },
+  ].filter(x => x.items.length && !(x.id === 'history' && sc?.lines?.length));      // the history has its own page (Above or Below / The Central Banks) when the scenario row is there
+  const e = {
+    v: LETTER_VERSION, id, date, part: 'special', builtAt: new Date(now).toISOString(), title: 'THE HELIX LETTER · RELEASE SPECIAL', releaseKey,
+    standfirst: [title ? clean(title) : `${name} ${clean(lead?.event ?? 'release')} at ${hm} UK time`, print[0]].filter(Boolean), lead: [], sections, markets: [], board: null,
+    calendar: (snap.prints ?? []).slice(0, 8).map(p => ({ time: hm, country: snap.ccy, event: String(p.event ?? '').slice(0, 80), impact: 'high', forecast: p.forecast ?? null, previous: p.previous ?? p.prev ?? null, actual: p.actual ?? null })).filter(x => x.event),
+    odds: [], scorecard: [], expiries: null, story: null, chain: null, rates: null, stress: [], plumbing: null, ranges: null, awards: [], levels: null, options: null,
+    video: video?.id ? { id: String(video.id), title: String(video.title ?? '').slice(0, 100), seconds: fin(video.seconds) ? video.seconds : null } : null,
+    note: 'Description and education, not advice, never which way next. The same cut of the market the Helix release special speaks, taken when it was made.',
+  };
+  try { e.scenarios = sc ? scenariosBlock({ rows: [sc], caveat: caveat ?? '', version: null }) : null; } catch { e.scenarios = null; }
+  return e;
+}
+const SPECIAL_NAME = { USD: 'US', EUR: 'Euro-area', GBP: 'UK', JPY: 'Japan', CAD: 'Canada', AUD: 'Australia', NZD: 'New Zealand', CHF: 'Swiss' };
+const SNAP_TITLE = { GOLD: 'Gold', NQ: 'Nasdaq', EURUSD: 'EUR/USD', USDJPY: 'USD/JPY', GBPUSD: 'GBP/USD', USDCAD: 'USD/CAD', AUDUSD: 'AUD/USD', NZDUSD: 'NZD/USD', USDCHF: 'USD/CHF' };
+
+/**
  * The release scenarios page (owner 2026-12-13; js/core/releaseScenarios.js, the same rows the Week Ahead programme reads): per big release its record against the
  * forecast, the first half hour against an ordinary one and, for data, which way the main market went in the first 30 minutes after above- and below-forecast prints, with n.
  * The caveat travels with the block. History with its count, never a call. null when the block has no rows.
@@ -271,7 +304,7 @@ export function buildEdition({ inp, items, part, date, now = Date.now(), label =
 
 /** Server-side check of a posted edition: shape, size and the published rule (no desk call field anywhere). */
 /** Every programme with a video has its issue (owner 2026-12-13: "every video should be included as a page in a newsletter"). */
-export const LETTER_PARTS = ['morning', 'evening', 'weekly', 'weekahead'];
+export const LETTER_PARTS = ['morning', 'evening', 'weekly', 'weekahead', 'special'];
 export function validEdition(e) {
   if (!e || typeof e !== 'object') return { ok: false, error: 'no edition' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date ?? ''))) return { ok: false, error: 'date must be YYYY-MM-DD' };
@@ -279,14 +312,20 @@ export function validEdition(e) {
   const raw = JSON.stringify(e); if (raw.length > MAX_BYTES) return { ok: false, error: `edition too large (${Math.round(raw.length / 1000)} KB)` };
   if (/"(call|ev|desk(?:Call|View|Bias))"\s*:/.test(raw)) return { ok: false, error: 'a desk call field is in the edition; the letter is public' };
   if (!Array.isArray(e.sections) || !e.sections.length) return { ok: false, error: 'no sections' };
-  return { ok: true, id: `${e.date}-${e.part}` };
+  if (e.part === 'special' && !(SPECIAL_ID_RE.test(String(e.id ?? '')) && String(e.id).startsWith(`${e.date}-`))) return { ok: false, error: 'a special needs id YYYY-MM-DD-special-HHMM-ccy' };
+  return { ok: true, id: editionId(e) };
 }
 
 /** The index entry kept for the list of editions. */
 /** Edition order: the evening comes after the morning of the same day (a plain id sort puts 'evening' first; it did until 2026-12-11). */
-export const editionKey = id => String(id ?? '').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2').replace(/-weekahead$/, '-3');      // the weekly (dated its Saturday) after everything that day
+// THE RELEASE SPECIAL ISSUE (owner 2026-12-13: every video has its issue): one per special video, so a day can hold several; id YYYY-MM-DD-special-HHMM-ccy (the release key's UTC clock)
+export const SPECIAL_ID_RE = /^(\d{4}-\d{2}-\d{2})-special-(\d{4})-([a-z]{3})$/;
+export const editionId = e => (e?.part === 'special' ? String(e.id) : `${e?.date}-${e?.part}`);
+/** "2026-12-18|USD|13:30" (helixBroadcastCore.releaseKey) -> "2026-12-18-special-1330-usd", or null. */
+export function specialId(releaseKey) { const m = /^(\d{4}-\d{2}-\d{2})\|([A-Z]{3})\|(\d{2}):(\d{2})$/.exec(String(releaseKey ?? '')); return m ? `${m[1]}-special-${m[3]}${m[4]}-${m[2].toLowerCase()}` : null; }
+export const editionKey = id => String(id ?? '').replace(/-special-(\d{4})-[a-z]{3}$/, '-0.$1').replace(/-morning$/, '-0').replace(/-evening$/, '-1').replace(/-weekly$/, '-2').replace(/-weekahead$/, '-3');      // the weekly (dated its Saturday) after everything that day
 export const newestFirst = (a, b) => (editionKey(a.id) < editionKey(b.id) ? 1 : -1);
-export const indexEntry = e => ({ id: `${e.date}-${e.part}`, date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
+export const indexEntry = e => ({ id: editionId(e), date: e.date, part: e.part, title: e.title, headline: (e.story?.headline || e.standfirst?.[1] || e.standfirst?.[0] || '').slice(0, 220), builtAt: e.builtAt, sections: e.sections.length, markets: e.markets?.length ?? 0,
   question: e.story?.question ? String(e.story.question).slice(0, 220) : null, top: e.markets?.[0] ? { name: e.markets[0].name, oc: e.markets[0].oc, x: e.markets[0].x } : null });
 
 /**

@@ -97,7 +97,14 @@ export async function mount(app, deps) {
         try { const L = await Promise.race([deps.letterWeekAhead({ sun: londonDay(deps) }), new Promise(r => setTimeout(() => r({ ok: false, error: 'still building after 45 s' }), 45_000).unref?.())]); aheadOk = !!L?.ok; if (!L?.ok) console.warn(`[helixBroadcast] week-ahead letter issue not built: ${L?.error}`); }
         catch (err) { console.warn('[helixBroadcast] week-ahead letter issue:', err.message); }
       }
-      const letter = ['morning', 'evening', 'weekly'].includes(v.item.part) || aheadOk ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/letter?id=${londonDay(deps)}-${v.item.part}` : null;      // the weekly too (2026-12-12): the friends' magazine, not the owner-only digest
+      // a release special's issue (owner 2026-12-13): built now, from the same release snapshot the special spoke, with the video already known; 45 s at most
+      let specialId = null;
+      if (v.item.part === 'special' && v.item.releaseKey && (fresh || again) && deps.letterSpecial) {
+        try { const L = await Promise.race([deps.letterSpecial({ releaseKey: v.item.releaseKey, video: { id: v.item.id, title: v.item.title, seconds: v.item.seconds }, title: v.item.title }), new Promise(r => setTimeout(() => r({ ok: false, error: 'still building after 45 s' }), 45_000).unref?.())]); specialId = L?.ok ? L.id : null; if (!L?.ok) console.warn(`[helixBroadcast] special letter issue not built: ${L?.error}`); }
+        catch (err) { console.warn('[helixBroadcast] special letter issue:', err.message); }
+      }
+      const pubBase = String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '');
+      const letter = ['morning', 'evening', 'weekly'].includes(v.item.part) || aheadOk ? `${pubBase}/letter?id=${londonDay(deps)}-${v.item.part}` : specialId ? `${pubBase}/letter?id=${specialId}` : null;      // the weekly too (2026-12-12): the friends' magazine, not the owner-only digest
       const sent = fresh || again ? await send(publishedText(v.item) + (digest ? `\nWritten digest (prints to PDF): ${digest}` : '') + (letter ? `\nThe Helix Letter (read it): ${letter}` : '')) : false;
       if (fresh || again) {
         if (!sent) console.warn(`[helixBroadcast] Telegram note NOT sent for ${v.item.part} ${id} (marked unsent; the next notify call retries it)`);

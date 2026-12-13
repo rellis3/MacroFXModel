@@ -123,7 +123,7 @@ console.log('helixLetterCore: ok');
   const src = readFileSync(new URL('../../cog-standalone/server.js', import.meta.url), 'utf8');
   const m = src.match(/const LETTER_ID = \/(.+)\/;/); if (!m) throw new Error('cog-standalone/server.js LETTER_ID not found');
   const re = new RegExp(m[1]);
-  for (const p of LETTER_PARTS) if (!re.test(`2026-12-13-${p}`)) throw new Error(`the friends' site refuses ${p} issues: add it to LETTER_ID in cog-standalone/server.js`);
+  for (const p of LETTER_PARTS) if (!re.test(p === 'special' ? '2026-12-13-special-1330-usd' : `2026-12-13-${p}`)) throw new Error(`the friends' site refuses ${p} issues: add it to LETTER_ID in cog-standalone/server.js`);
   console.log('helixLetterCore friends-site ids: ok');
 }
 
@@ -140,5 +140,22 @@ console.log('helixLetterCore: ok');
   assert.deepEqual(b.rows[0].lines, ['The forecast is 10K.']);
   assert.equal(b.rows[0].cases[0].up, 4); assert.equal(b.rows[0].when, 'Fri 13:30'); assert.equal(b.caveat, cav);
   assert.equal(scenariosBlock(null), null);
+}
+{ // the release special issue (owner 2026-12-13): id from the release key, ordered between the morning and the evening, the video carried, the history on its own page
+  const { buildSpecialEdition, specialId, editionKey, validEdition, indexEntry } = await import('./helixLetterCore.js');
+  assert.equal(specialId('2026-12-18|USD|13:30'), '2026-12-18-special-1330-usd'); assert.equal(specialId('bad'), null);
+  assert.ok(editionKey('2026-12-18-morning') < editionKey('2026-12-18-special-1330-usd') && editionKey('2026-12-18-special-1330-usd') < editionKey('2026-12-18-evening'));
+  const snap = { ms: Date.parse('2026-12-18T13:30:00Z'), ccy: 'USD', prints: [{ event: 'Non-Farm Employment Change', actual: '120K', forecast: '55K', previous: '64K' }],
+    printLine: 'Payrolls came in at 120 thousand against 55 thousand forecast.', order: ['USDJPY', 'GOLD'], markets: { USDJPY: { m30: 0.31 }, GOLD: { m30: -0.4 } },
+    lines: { USDJPY: 'In the first five minutes dollar yen rose 0.3 percent.', GOLD: 'Gold fell 0.4 percent. The desk is long gold.' } };
+  const sc = { kind: 'data', ccy: 'USD', event: 'Non-Farm Employment Change', lines: ['Since 2016, it has come in above forecast 60 times.', 'After a print stronger than forecast, USD/JPY rose in the first 30 minutes 11 times out of 16.', 'CAV'], cases: [{ case: 'hot', n: 16, up: 11, down: 5, text: 'After a print stronger than forecast, USD/JPY rose in the first 30 minutes 11 times out of 16.' }] };
+  const e = buildSpecialEdition({ snap, sc, caveat: 'CAV', releaseKey: '2026-12-18|USD|13:30', video: { id: 'abcdefghijk', title: 'Payrolls special', seconds: 240 } });
+  assert.equal(e.id, '2026-12-18-special-1330-usd'); assert.equal(e.part, 'special'); assert.equal(e.video.id, 'abcdefghijk');
+  assert.ok(validEdition(e).ok); assert.equal(validEdition(e).id, e.id); assert.equal(indexEntry(e).id, e.id);
+  assert.deepEqual(e.sections.map(x => x.id), ['print', 'reaction'], 'the history is on the Above or Below page, not repeated');
+  assert.ok(!JSON.stringify(e).includes('desk is long'), 'a desk call never reaches the page');
+  assert.equal(e.scenarios.rows[0].cases[0].up, 11); assert.equal(e.calendar[0].actual, '120K');
+  assert.ok(!validEdition({ ...e, id: '2026-12-18-special' }).ok);
+  assert.equal(buildSpecialEdition({ snap, releaseKey: 'x' }), null);
 }
 console.log('scenarios block ok');

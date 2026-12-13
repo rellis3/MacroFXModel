@@ -309,7 +309,7 @@ document.addEventListener('mousemove', e => { const t = e.target.closest?.('[dat
 async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
 
 // ---------- the pieces ----------
-const partWord = e => (e.part === 'evening' ? 'Evening' : e.part === 'weekly' ? 'The Week' : e.part === 'weekahead' ? 'The Week Ahead' : 'Morning');
+const partWord = e => (e.part === 'evening' ? 'Evening' : e.part === 'weekly' ? 'The Week' : e.part === 'weekahead' ? 'The Week Ahead' : e.part === 'special' ? 'Release Special' : 'Morning');
 const CODE = { 'The Story': 'STRY', Watch: 'TV', 'The Scorecard': 'ODDS', 'Every Market': 'MKTS', 'The Range Book': 'RNG', 'The Desk Awards': 'AWRD', 'Bonds and the Dollar': 'RATE', 'The Plumbing': 'PIPE', 'The Back Page': 'QUIZ' };
 const codeOf = label => CODE[label] ?? (/Expiries/.test(label) ? 'OPEX' : /Diary|Day Ahead/.test(label) ? 'CAL' : 'NEWS');
 const run = (e, label) => `<div class="run"><span><span class="code">${codeOf(label)}<i>&lt;GO&gt;</i></span>Helix Letter · ${esc(partWord(e))}</span><span>${esc(label)}</span><span>${esc(fmtDate(e.date))}</span></div>`;
@@ -498,8 +498,6 @@ function buildPages(e) {
   const storyOn = !!(e.story?.say || e.story?.stories?.length || (e.lead ?? []).join(' ').split(/\s+/).length >= 40);      // a one-line lead alone (the evening, no Editor story) is not a page
   if (storyOn) plan.push(['story', 'The Story', e.part === 'weekahead' ? 'The releases that lead the week, and why they matter' : e.story?.headline ? 'The thread through the day' : 'What happened, and why it matters']);
   const scD = (e.scenarios?.rows ?? []).filter(x => x.kind === 'data'), scC = (e.scenarios?.rows ?? []).filter(x => x.kind === 'cb');
-  if (scD.length) plan.push(['scen', 'Above or Below', `${scD.length} big release${scD.length > 1 ? 's' : ''}: what the first half hour did after a beat and after a miss`]);
-  if (scC.length) plan.push(['scencb', 'The Central Banks', `${scC.length} decision${scC.length > 1 ? 's' : ''}: how often each bank has matched the forecast`]);
   const cod = (() => { const S = e.charts?.series ?? {}, k = (e.edited && e.editor?.chart?.key && S[e.editor.chart.key]) ? e.editor.chart.key : e.charts?.pick; return k && S[k] ? S[k] : null; })();
   if (cod) plan.push(['cod', 'Chart of the Day', cod.name]);
   if (vid || e.clip) plan.push(['watch', 'Watch', 'The programme, chapter by chapter']);
@@ -511,6 +509,8 @@ function buildPages(e) {
   if (rb.length) plan.push(['ranges', 'The Range Book', recs.length ? `${recs.length} market${recs.length > 1 ? 's' : ''} had the widest day in 60` : `How wide the last full day was, market by market`]);
   const op = e.options?.rows ?? [], ps = e.positioning?.rows ?? [];
   if (op.length) plan.push(['options', 'Cheap or Dear', `What options charge against what ${op.length} markets have actually moved`]);
+  if (scD.length) plan.push(['scen', 'Above or Below', `${scD.length} big release${scD.length > 1 ? 's' : ''}: what the first half hour did after a beat and after a miss`]);
+  if (scC.length) plan.push(['scencb', 'The Central Banks', `${scC.length} decision${scC.length > 1 ? 's' : ''}: how often each bank has matched the forecast`]);
   if (ps.length) plan.push(['positioning', 'Positioning', `Where the speculators sit, ${ps.filter(x => x.extreme).length} at an extreme`]);
   if (e.awards?.length) plan.push(['awards', 'The Desk Awards', `${e.awards.length} prizes, nobody asked to accept`]);
   const secs = (e.sections ?? []).filter(s => s.items?.length), groups = [];
@@ -520,7 +520,7 @@ function buildPages(e) {
   const rt = e.rates?.rows ?? [], st = e.stress ?? [], pipe = e.plumbing?.items ?? [];
   if (rt.length || st.length) plan.push(['rates', 'Bonds and the Dollar', `${rt.length} government curves, bond volatility and the dollar`]);
   if (pipe.length) plan.push(['pipe', 'The Plumbing', 'The money markets under everything']);
-  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : 'The Day Ahead';
+  const diaryName = e.part === 'evening' ? "Tomorrow's Diary" : e.part === 'weekahead' ? "The Week's Diary" : e.part === 'special' ? 'The Prints' : 'The Day Ahead';
   const smallDiary = (e.calendar?.length ?? 0) <= 4 && !(e.odds?.length) && ex?.list?.length;
   if ((e.calendar?.length || e.odds?.length) && !smallDiary) plan.push(['diary', diaryName, e.odds?.length ? `${e.calendar?.length ?? 0} releases, ${e.odds.length} priced by the prediction markets` : `${e.calendar?.length ?? 0} releases on the clock`]);
   if (ex?.list?.length) plan.push(['expiries', `${exWhen} Expiries`, `${sizeOf(ex.list[0].n, ex.list[0].pair.slice(0, 3))} at ${ex.list[0].k.toFixed(dpOf(ex.list[0].pair))} in ${pairName(ex.list[0].pair)}, and where the rest sit`]);
@@ -533,7 +533,7 @@ function buildPages(e) {
   // COVER: one screen. Left: the headline and every market as one bar; right: the number of the day and what is inside.
   const issueNo = (() => { const i = INDEX.findIndex(x => x.id === e.id); return i >= 0 ? INDEX.length - i : 1; })();
   const coverLines = plan.filter(p => !/^ch\d/.test(p[0]) || p[0] === 'ch0').filter(p => p[0] !== 'data').slice(0, 7).map(p => `<li data-go="${pageNo(p[0])}"><span>p.${pageNo(p[0])}</span><div><b>${esc(p[1])}</b><em>${esc(p[2])}</em></div></li>`).join('');
-  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
+  add('cover', 'Cover', `<div class="sheet cov"><header class="mast"><div class="tiny"><span>No. ${issueNo}</span><span>${e.part === 'weekly' ? 'Weekly' : e.part === 'weekahead' ? 'Week ahead' : e.part === 'special' ? 'Release special' : esc(partWord(e))} edition · ${esc(fmtDate(e.date))}</span><span>Description, not advice</span></div><h1>The Helix Letter</h1></header>
     <div class="covgrid grow"><div class="covL"><div class="headline">${esc(headline)}</div>${skyline(md)}${mood(md)}</div>
     <aside class="covR">${nod ? `<div class="nod"><div class="kick">Number of the day</div><b class="cnt" data-n="${Math.abs(nod.m.x)}" data-dp="1" data-s="×">${esc(nod.v)}</b><span>${esc(nod.m.name)} ${nod.m.oc < 0 ? 'fell' : 'rose'} ${Math.abs(nod.m.oc).toFixed(2)}%: the biggest move against its own usual day of the ${md.length} markets.</span></div>` : ''}<ul class="lines">${coverLines}</ul>${vid || e.clip ? `<div class="watchbadge" data-go="${pageNo('watch')}"><i></i>Watch the programme</div>` : ''}</aside></div></div>`);
 
@@ -632,7 +632,7 @@ function buildPages(e) {
 
   // ABOVE OR BELOW (owner 2026-12-13): the release scenarios (js/core/releaseScenarios.js), the same rows the Week Ahead programme reads. History with its count, never a call.
   const scSplit = c => { const n = c.up + c.down || 1, u = Math.round(c.up / n * 100); return `<div class="scbar" title="${c.up} up, ${c.down} down"><i style="width:${u}%"></i></div><span class="small">${c.up} up · ${c.down} down · of ${c.n}</span>`; };
-  const scCard = x => `<div class="card"><b>${esc(x.when)} · ${esc(x.ccy ?? '')} ${esc(x.event)}</b>${x.lines.map(l => `<p>${esc(l)}</p>`).join('')}${x.cases.length ? `<div class="sccases">${x.cases.map(c => `<div><span class="kicker">${c.case === 'hot' ? 'After a beat' : 'After a miss'}${x.market ? ` · ${esc(x.market)}, first 30 min` : ''}</span>${scSplit(c)}<p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}</div>`;
+  const scCard = x => `<div class="card"><b>${x.when ? `${esc(x.when)} · ` : ''}${esc(x.ccy ?? '')} ${esc(x.event)}</b>${x.lines.map(l => `<p>${esc(l)}</p>`).join('')}${x.cases.length ? `<div class="sccases">${x.cases.map(c => `<div><span class="kicker">${c.case === 'hot' ? 'After a beat' : 'After a miss'}${x.market ? ` · ${esc(x.market)}, first 30 min` : ''}</span>${scSplit(c)}<p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}</div>`;
   if (scD.length) add('scen', 'Above or Below', `<div class="sheet">${head('Above or Below', 'If it comes in above or below', 'For each big release: how often it has beaten the forecast, how big its first half hour usually is, and which way its main market went in the first 30 minutes after a beat and after a miss. Counted from our stored releases.')}<div class="grow">${scD.map(scCard).join('')}</div><p class="small"><b>${esc(e.scenarios.caveat)}</b> A beat or a miss is the print against the consensus forecast; jobs reports are read as stronger or weaker than forecast.</p>${fol('scen')}</div>`, false);
   if (scC.length) add('scencb', 'The Central Banks', `<div class="sheet">${head('The Central Banks', 'What is expected, and how often they deliver', 'Each decision this week: the consensus, what markets price, how often the bank has matched the consensus on our records, and how big the first half hour after its decisions usually is.')}<div class="grow">${scC.map(scCard).join('')}</div>${fol('scencb')}</div>`, false);
 
@@ -957,7 +957,7 @@ async function open(id) {
     const j = await getJSON(`${API}/index`); INDEX = j.editions ?? [];
     if (!INDEX.length) return fail('No editions yet. The first is written with the next morning programme.');
     $('pick').hidden = false;
-    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : x.part === 'weekly' ? 'the week' : x.part === 'weekahead' ? 'the week ahead' : 'morning'}</option>`).join('');
+    $('pick').innerHTML = INDEX.map(x => `<option value="${esc(x.id)}">${esc(x.date)} · ${x.part === 'evening' ? 'evening' : x.part === 'weekly' ? 'the week' : x.part === 'weekahead' ? 'the week ahead' : x.part === 'special' ? `special ${esc(String(x.id).slice(19, 21))}:${esc(String(x.id).slice(21, 23))} UTC` : 'morning'}</option>`).join('');
     $('pick').onchange = () => open($('pick').value);
     const want = new URLSearchParams(location.search).get('id');
     open(want && INDEX.some(x => x.id === want) ? want : INDEX[0].id);

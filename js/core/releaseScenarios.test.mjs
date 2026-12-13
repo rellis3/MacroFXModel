@@ -55,3 +55,9 @@ test('buildScenarios orders by time and survives a failing history lookup', () =
   assert.deepEqual(out.rows.map(r => r.kind), ['cb', 'data']);
   assert.equal(recordOf(null), null);
 });
+
+test('the family can come from a print at the same minute (the UK jobs report leads with unemployment)', () => {
+  const gb = [...Array(5)].map(() => ({ family: 'GBJOBS', surprise: 1, t: '2025-01-01', M: { gbpusd: { m30: 0.1 } } })).concat([...Array(5)].map(() => ({ family: 'GBJOBS', surprise: -1, t: '2025-02-01', M: { gbpusd: { m30: -0.1 } } })));
+  const s = dataScenario({ event: 'Unemployment Rate', ccy: 'GBP', ms: 0, also: [{ event: 'Average Earnings Index 3m/y' }] }, { relRows: gb });
+  assert.equal(s.family, 'GBJOBS'); assert.equal(s.direction.id, 'gbpusd'); assert.equal(s.cases[0].up, 5);
+});

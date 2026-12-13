@@ -16,7 +16,9 @@
 //
 // Shared with a small group of friends like the podcast: noindex on every reply, no analytics. Public-safe by construction (validEdition refuses a desk call field;
 // buildEdition drops trade-instruction sentences). Description and education only.
-import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition, buildWeekAheadEdition, LETTER_PARTS } from './helixLetterCore.js';
+import { validEdition, indexEntry, videoFor, editionKey, newestFirst, buildWeeklyEdition, buildWeekAheadEdition, buildSpecialEdition, LETTER_PARTS } from './helixLetterCore.js';
+import { dataScenario, cbScenario, CCY_COUNTRY as SC_COUNTRY, CAVEAT as SC_CAVEAT } from '../core/releaseScenarios.js';
+import { CB_RE } from './helixWeekCore.js';
 import { planWeek } from '../terminal/weekProgrammeCore.js';
 import { plainMarket, capStarts } from '../terminal/jarvisNames.js';
 import { ARCHIVE_KEY, HIDDEN_KEY, readArchive, readHidden, publishedVideos, mergeVideos } from './helixMediaCore.js';
@@ -32,7 +34,7 @@ const EDITOR_KV = 'helix_letter_editor_v1', EDITOR_DAY_CAP = 6, MODES = new Set(
 const editKey = id => `helix/letter/edit/${id}.json`;
 // the daily Editor (one model call) rewrites the morning and evening only; the weekly has its own Editor, the week ahead is printed from the programme's own words
 const DAILY = x => x?.part === 'morning' || x?.part === 'evening';
-const ID_RE = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-(${LETTER_PARTS.join('|')})$`);
+const ID_RE = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-(${LETTER_PARTS.map(p => (p === 'special' ? 'special-\\d{4}-[a-z]{3}' : p)).join('|')})$`);      // a special: YYYY-MM-DD-special-HHMM-ccy (helixLetterCore specialId)
 
 export async function mount(app, deps) {
   const { ownerOnly, r2, kv } = deps;
@@ -133,9 +135,39 @@ export async function mount(app, deps) {
     if (aheadRetry?.unref) aheadRetry.unref();
     return { ok: true, id: v.id };
   };
+  // THE RELEASE SPECIAL ISSUE (owner 2026-12-13: every video has its issue): built when the special's upload is reported (helixBroadcast broadcast-published), from the
+  // same release snapshot the special spoke and the release's scenario row (js/core/releaseScenarios.js). No model call. One issue per special (id by its release key).
+  deps.letterSpecial = async ({ releaseKey, video = null, title = null } = {}) => {
+    if (!r2On()) return { ok: false, error: 'R2 not configured' };
+    const k = encodeURIComponent(String(releaseKey ?? ''));
+    const snap = await deps.selfJson?.(`/api/helix/release-snapshot?key=${k}`).catch(() => null);
+    if (!snap?.prints && !snap?.lines) return { ok: false, error: snap?.error ?? 'no release snapshot' };
+    const lead = (snap.prints ?? [])[0] ?? null, country = SC_COUNTRY[snap.ccy] ?? snap.ccy;
+    let sc = null;
+    if (lead?.event) {
+      const [hist, rel] = await Promise.all([deps.selfJson?.(`/api/release-history?country=${encodeURIComponent(country)}&event=${encodeURIComponent(lead.event)}&n=40`).catch(() => null), deps.selfJson?.('/api/release-layer1').catch(() => null)]);
+      const x = { event: lead.event, ccy: snap.ccy, ms: snap.ms, forecast: lead.forecast ?? null, previous: lead.previous ?? lead.prev ?? null, hist: null };
+      try { sc = CB_RE.test(lead.event) ? cbScenario(x, { history: hist }) : dataScenario(x, { relRows: Array.isArray(rel?.rows) ? rel.rows : [], history: hist }); } catch { sc = null; }
+      if (sc) sc.lines = sc.lines.filter(l => !/^(The forecast is|Economists expect)/.test(l));      // the print itself is on the page already
+    }
+    const e = buildSpecialEdition({ snap, sc, caveat: SC_CAVEAT, releaseKey, video, title });
+    if (!e) return { ok: false, error: 'no special issue (release key?)' };
+    const v = validEdition(e); if (!v.ok) return v;
+    await r2.putJSON(`helix/letter/${v.id}.json`, e);
+    const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };
+    const editions = [indexEntry(e), ...(idx.editions ?? []).filter(x => x.id !== v.id)].sort(newestFirst).slice(0, KEEP);
+    await r2.putJSON(INDEX_KEY, { v: 1, updatedAt: new Date().toISOString(), editions });
+    list = null; eds.delete(v.id);
+    console.log(`[helix-letter] special issue ${v.id}: ${e.sections.length} sections, ${e.scenarios?.rows?.length ? 'with' : 'no'} history`);
+    return { ok: true, id: v.id };
+  };
   // owner login, or the laptop's key (X-Auth-Token = KV_WRITE_SECRET or HELIX_PODCAST_SECRET, closed when unset): the recorder can ask for the issue again
   const laptopKey = tok => [process.env.KV_WRITE_SECRET, process.env.HELIX_PODCAST_SECRET].some(x => String(x ?? '').length >= 12 && pushOk(String(tok ?? ''), String(x), false));      // the same keys as helixBroadcast's ownerToken
   const ownerOrLaptop = (req, res, next) => (laptopKey(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
+  app.post('/api/helix/letter/special', ownerOrLaptop, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try { res.json(await deps.letterSpecial({ releaseKey: req.body?.releaseKey ?? req.query.key ?? null, video: req.body?.video ?? null, title: req.body?.title ?? null })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
   app.post('/api/helix/letter/weekahead', ownerOrLaptop, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try { res.json(await deps.letterWeekAhead({ sun: req.body?.sun ?? req.query.sun ?? null, cookie: req.headers.cookie ?? '' })); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
