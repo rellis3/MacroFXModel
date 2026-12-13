@@ -2,8 +2,8 @@
 // Days are London days. Within a day the programmes run in broadcast order: morning, short, afternoon, evening, weekly, the week ahead, specials, the visual guide.
 // Description only: a row is a title, a programme, a length and a date.
 
-export const PART_ORDER = ['morning', 'short', 'afternoon', 'evening', 'weekly', 'weekahead', 'special', 'guide', 'podcast', 'podcast-daily', 'podcast-weekly', 'podcast-flash', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson', 'podcast-profile'];
-export const PART_LABEL = { morning: 'MORNING', short: 'SHORT', afternoon: 'AFTERNOON', evening: 'EVENING', weekly: 'WEEKLY', weekahead: 'WEEK AHEAD', special: 'SPECIAL', guide: 'GUIDE', podcast: 'PODCAST', 'podcast-daily': 'DAILY POD', 'podcast-weekly': 'WEEKLY POD', 'podcast-flash': 'FLASH', 'podcast-howitworks': 'HOW IT WORKS', 'podcast-lesson': 'LESSON', 'podcast-profile': 'PROFILES', 'podcast-teardown': 'TEARDOWN' };
+export const PART_ORDER = ['morning', 'short', 'afternoon', 'evening', 'weekly', 'weekahead', 'special', 'guide', 'podcast', 'podcast-daily', 'podcast-weekly', 'podcast-flash', 'podcast-howitworks', 'podcast-teardown', 'podcast-lesson', 'podcast-profile', 'podcast-preview', 'podcast-diary'];
+export const PART_LABEL = { morning: 'MORNING', short: 'SHORT', afternoon: 'AFTERNOON', evening: 'EVENING', weekly: 'WEEKLY', weekahead: 'WEEK AHEAD', special: 'SPECIAL', guide: 'GUIDE', podcast: 'PODCAST', 'podcast-daily': 'DAILY POD', 'podcast-weekly': 'WEEKLY POD', 'podcast-flash': 'FLASH', 'podcast-howitworks': 'HOW IT WORKS', 'podcast-lesson': 'LESSON', 'podcast-profile': 'PROFILES', 'podcast-teardown': 'TEARDOWN', 'podcast-preview': 'PREVIEW', 'podcast-diary': 'DIARY' };
 export const SPEEDS = [1, 1.25, 1.5];
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -96,4 +96,25 @@ export function scoreText(s) {
   if (Number.isFinite(s.claims) && s.claims > 0) a.push(`${s.claims} claim${s.claims === 1 ? '' : 's'}`, `${s.held} held`);
   if (Number.isFinite(s.disputed)) a.push(`${s.disputed} number${s.disputed === 1 ? '' : 's'} disputed`);
   return a.join(', ');
+}
+
+// ── the podcast release schedule (GET /api/helix/media `podcastSchedule`, from js/jarvis/helixPodcastPublic.js SCHEDULE): series and time, never the episodes ──
+const SDAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let WDF = null;
+/** The London weekday of a time, 1 = Monday .. 7 = Sunday. */
+export function londonWeekday(ms = Date.now()) {
+  WDF ??= new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' });
+  return SDAY.indexOf(WDF.format(new Date(ms))) || 0;
+}
+/** The rows to draw: { when: 'Mon 19:30' | 'Sun–Thu 17:45' | text, label, part, today, note?, private? }, fixed days first in week order. */
+export function scheduleLines(schedule, ms = Date.now()) {
+  const wd = londonWeekday(ms), out = [];
+  for (const r of Array.isArray(schedule) ? schedule : []) {
+    if (!r || typeof r.part !== 'string' || typeof r.label !== 'string') continue;
+    const days = Array.isArray(r.days) ? r.days : Number.isInteger(r.day) ? [r.day] : [];
+    const dayTxt = days.length > 1 ? `${SDAY[days[0]]}–${SDAY[days[days.length - 1]]}` : days.length ? SDAY[days[0]] : '';
+    const when = [dayTxt, r.time || ''].filter(Boolean).join(' ') || 'Any day', note = r.when || '';
+    out.push({ part: r.part, label: r.label, when, today: days.includes(wd), order: days.length === 1 ? days[0] : days.length ? 8 : 9, ...(note ? { note } : {}), ...(r.private ? { private: true } : {}) });
+  }
+  return out.sort((a, b) => a.order - b.order);
 }

@@ -12,6 +12,7 @@ import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { pushOk, feedKey } from './helixBroadcast.js';
 import { HIDDEN_KEY, readHidden, ARCHIVE_KEY, readArchive, publishedVideos, mergeVideos, validateBackfill, podcastRows } from './helixMediaCore.js';
 import { dayScore, londonDate } from '../terminal/mediaCore.js';
+import { podcastSchedule } from './helixPodcastPublic.js';
 
 export async function mount(app, deps) {
   const { express, kv } = deps;
@@ -44,13 +45,13 @@ export async function mount(app, deps) {
     try {
       const pub = publishedVideos(readStore(await kv.get(KV_KEY)).items);
       const fk = feedKey(), feedBase = fk ? `/api/helix/podcast/${fk}` : null;
-      if (!r2On()) return res.json({ ok: true, videos: mergeVideos([], pub).videos, podcasts: [], podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: false });
+      if (!r2On()) return res.json({ ok: true, videos: mergeVideos([], pub).videos, podcasts: [], podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: false });
       const r = await withArchive(a => { const m = mergeVideos(a, pub); return { ...m, write: m.added > 0 }; });
       const idx = await r2.getJSON('helix/podcast/index.json').catch(() => null);
       const hidden = new Set(readHidden(await r2.getJSON(HIDDEN_KEY).catch(() => null)));
       const videos = r.videos.filter(v => !hidden.has(v.id));
       let scores = {}; try { scores = await scoresFor(videos); } catch (e) { scores = {}; }
-      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
+      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase), podcastSchedule: podcastSchedule({ withPrivate: true }), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

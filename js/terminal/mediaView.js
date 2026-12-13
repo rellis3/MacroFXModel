@@ -3,7 +3,7 @@
 //   VIDEOS   every H.E.L.I.X. video by London day, newest first, programmes in broadcast order; a card plays in place (youtube-nocookie, one player at a time).
 //   PODCAST  the episodes by day and one audio player: play/pause, scrubber, 1x / 1.25x / 1.5x, the place in each episode kept in this browser.
 // Unlisted videos stay unlisted: nothing here lists them anywhere, it only embeds them for the owner. Description only.
-import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText } from './mediaCore.js';
+import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText, scheduleLines } from './mediaCore.js';
 
 const LS_POS = 'helixMedia:pos:v1', LS_UI = 'helixMedia:ui:v1';
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -68,6 +68,7 @@ const CSS = `
 .mx-ep .mx-t{flex:1;min-width:0}
 .mx-ep small{color:var(--tx3,#8088ae);font-size:11px;white-space:nowrap}
 .mx-bar{height:3px;border-radius:2px;background:var(--line,#1f2950);margin-top:4px;overflow:hidden}.mx-bar i{display:block;height:100%;background:var(--mxa)}
+.mx-sched{margin:10px 0 12px;border:1px solid var(--line2,#2c3866);border-radius:10px;padding:8px 12px;font-size:12px}.mx-sched summary{cursor:pointer;color:var(--tx3,#8088ae);font-size:11px;letter-spacing:.06em}.mx-sr{display:grid;grid-template-columns:92px auto 1fr;gap:10px;align-items:center;padding:4px 0;color:var(--tx2,#a9b0d0)}.mx-sr b{font-variant-numeric:tabular-nums;color:var(--tx,#e6e9f5);font-weight:600}.mx-sr.on b,.mx-sr em{color:var(--teal,#5fd0c9);font-style:normal}
 .mx-note{color:var(--tx3,#8088ae);font-size:11px;margin-top:14px}
 @media (max-width:560px){.mx{padding:10px 16px 20px}.mx-f select,.mx-f label{flex:1 1 45%}.mx-f label input{flex:1}}
 `;
@@ -81,7 +82,7 @@ export function mount(root, opts = {}) {
   root.__mxDestroy?.(); ACTIVE.get(opts.variant ?? 'desk')?.destroy();   // a re-mount (Helix redraws its pane) never leaves an orphaned player behind
   if (!doc.getElementById('mx-css')) { const s = doc.createElement('style'); s.id = 'mx-css'; s.textContent = CSS; doc.head.appendChild(s); }
   const ui = { tab: 'videos', part: '', from: '', to: '', q: '', ...pick(lsGet(LS_UI), ['tab']) };
-  const S = { videos: [], podcasts: [], letters: [], feed: null, err: null, loaded: false, ep: null, speed: 1 };
+  const S = { videos: [], podcasts: [], schedule: [], letters: [], feed: null, err: null, loaded: false, ep: null, speed: 1 };
   const year = new Date().getFullYear();
   root.innerHTML = `<div class="mx${opts.variant === 'helix' ? ' hx' : ''}" data-mx></div>`;
   const box = root.querySelector('[data-mx]');
@@ -140,7 +141,9 @@ export function mount(root, opts = {}) {
       return `<button class="mx-ep${ep?.id === e.id ? ' on' : ''}" data-ep="${esc(e.id)}"><span class="mx-badge ${esc(e.part)}">${esc(PART_LABEL[e.part] ?? 'EPISODE')}</span>
         <span class="mx-t">${esc(e.title)}${frac > 0.01 ? `<span class="mx-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</span><small>${esc(clock(e.seconds))}</small></button>`;
     }).join('')}`).join('');
-    return `${player}${filtersHtml(S.podcasts)}${rows || `<div class="mx-empty">${S.podcasts.length ? 'No episode matches these filters.' : S.feed ? 'No episodes yet.' : 'The podcast feed is off on the server (no HELIX_PODCAST_KEY).'}</div>`}
+    const sched = scheduleLines(S.schedule).map(r => `<div class="mx-sr${r.today ? ' on' : ''}"><b>${esc(r.when)}</b><span class="mx-badge ${esc(r.part)}">${esc(PART_LABEL[r.part] ?? r.label)}</span><span>${esc(r.label)}${r.private ? ' (private)' : ''}${r.note ? ` · ${esc(r.note)}` : ''}${r.today ? ' · <em>today</em>' : ''}</span></div>`).join('');
+    const schedBox = sched ? `<details class="mx-sched" open><summary>RELEASE SCHEDULE (London time)</summary>${sched}</details>` : '';
+    return `${player}${schedBox}${filtersHtml(S.podcasts)}${rows || `<div class="mx-empty">${S.podcasts.length ? 'No episode matches these filters.' : S.feed ? 'No episodes yet.' : 'The podcast feed is off on the server (no HELIX_PODCAST_KEY).'}</div>`}
       <div class="mx-note">The feed link opens in any podcast app. It is private: anyone with the link can listen, so keep it to yourself.</div>`;
   }
 
@@ -201,7 +204,7 @@ export function mount(root, opts = {}) {
       if (r.status === 401 || r.status === 403) throw new Error('Media is owner only: sign in with the main login.');
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) throw new Error(j?.error ? `The media list did not load: ${j.error}` : `The media list did not load (HTTP ${r.status}).`);
-      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
+      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.schedule = Array.isArray(j.podcastSchedule) ? j.podcastSchedule : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
     } catch (e) { S.err = e.message; }
     try { const r = await fetchFn('/api/helix/letter/public/index', { headers: { accept: 'application/json' } }); const j = await r.json().catch(() => null); S.letters = Array.isArray(j?.editions) ? j.editions : []; } catch (e) { S.letters = []; }
     S.loaded = true; paint();

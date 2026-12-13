@@ -154,3 +154,23 @@ test('an episode names who is on it: its own cast (guests) as sent, else its hos
   assert.equal(r2.cast[1].name, 'Iris'); assert.equal(r2.audience, 'Quants');
   assert.ok(publicRss([r2]).includes('Iris (research director (agent))') && publicRss([r2]).includes('For: Quants'));
 });
+
+// ── the release schedule (owner 2026-12-13): series and time only; the public one never lists the private diary; it matches the laptop tasks ──
+test('the podcast schedule: public leaves out the diary, the owner sees it, and the times match setup_tasks.ps1', async () => {
+  const { podcastSchedule, SCHEDULE } = await import('./helixPodcastPublic.js');
+  const pub = podcastSchedule(), own = podcastSchedule({ withPrivate: true });
+  assert.ok(!pub.some(r => r.part === 'podcast-diary'));
+  assert.ok(own.some(r => r.part === 'podcast-diary' && r.private));
+  for (const r of pub) assert.ok(PUBLIC_PARTS.includes(r.part), `${r.part} is a public show`);
+  for (const r of own) assert.ok(r.label && (r.time || r.when));
+  const { readFileSync } = await import('node:fs');
+  const ps1 = readFileSync(new URL('../../jarvis_broadcast/setup_tasks.ps1', import.meta.url), 'utf8');
+  const DAY = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const want = { 'podcast-profile': 'Profile', 'podcast-howitworks': 'How It Works', 'podcast-diary': 'Diary', 'podcast-teardown': 'Teardown', 'podcast-lesson': 'Lesson' };
+  for (const r of SCHEDULE.filter(x => want[x.part])) {
+    const line = ps1.split('\n').find(l => l.startsWith(`Add-HelixTask 'Helix Podcast ${want[r.part]}'`));
+    assert.ok(line && line.includes(`'${DAY[r.day]}'`) && line.includes(`'${r.time}'`), `${r.part} ${DAY[r.day]} ${r.time} matches its laptop task`);
+  }
+  assert.match(ps1, /Helix Podcast Weekly\s+Sundays 18:50/);
+  assert.match(ps1, /Helix Podcast Preview\s+Sun-Thu 17:45/);
+});

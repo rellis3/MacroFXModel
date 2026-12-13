@@ -1,7 +1,7 @@
 // js/terminal/mediaCore.test.mjs: the MEDIA section's pure half: London days, broadcast order, filters, YouTube addresses, the podcast resume rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { londonDate, dayLabel, groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, resumeAt, nextSpeed, trimPositions, safeSrc } from './mediaCore.js';
+import { londonDate, dayLabel, groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, resumeAt, nextSpeed, trimPositions, safeSrc, scheduleLines, londonWeekday } from './mediaCore.js';
 
 const V = (id, part, at, title = `${part} ${id}`) => ({ id, part, at, title });
 const items = [
@@ -59,4 +59,20 @@ test('podcast: resume rule, speeds, the saved positions stay small, and only the
 
 test('the week ahead sorts after the week in review in the broadcast order', () => {
   assert.deepEqual(partsIn([V('b', 'weekahead', '2026-11-29T18:30:00Z'), V('a', 'weekly', '2026-11-28T09:30:00Z')]), ['weekly', 'weekahead']);
+});
+
+test('scheduleLines: week order, ranges, no-time shows last, today marked in London', () => {
+  const sch = [{ part: 'podcast-flash', label: 'Release flash', when: 'Soon after a big release' }, { part: 'podcast-weekly', label: 'Weekly deep-dive', day: 7, time: '18:50' },
+    { part: 'podcast-profile', label: 'Market Profiles', day: 1, time: '19:30' }, { part: 'podcast-preview', label: 'Release preview', days: [7, 1, 2, 3, 4], time: '17:45', when: 'the evening before a big release' },
+    { part: 'podcast-diary', label: 'Research diary', day: 3, time: '19:30', private: true }, null, { part: 1 }];
+  const sun = Date.parse('2026-12-13T12:00:00Z');                       // a Sunday in London
+  assert.equal(londonWeekday(sun), 7);
+  assert.equal(londonWeekday(Date.parse('2026-12-14T00:30:00Z')), 1);  // 00:30 London Monday
+  assert.equal(londonWeekday(Date.parse('2026-07-12T23:30:00Z')), 1);  // BST: 23:30 UTC Sunday is 00:30 Monday in London
+  const rows = scheduleLines(sch, sun);
+  assert.deepEqual(rows.map(r => r.when), ['Mon 19:30', 'Wed 19:30', 'Sun 18:50', 'Sun–Thu 17:45', 'Any day']);
+  assert.deepEqual(rows.filter(r => r.today).map(r => r.part), ['podcast-weekly', 'podcast-preview']);
+  assert.equal(rows[1].private, true);
+  assert.equal(rows[3].note, 'the evening before a big release');
+  assert.deepEqual(scheduleLines(undefined), []);
 });

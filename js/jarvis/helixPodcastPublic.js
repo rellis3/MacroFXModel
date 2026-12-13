@@ -33,6 +33,23 @@ export const SHOWS = {
   'podcast-preview': { line: 'The night before a big release: what is due, why it matters, how the last few came in and what is priced. Never which way.', for: 'Anyone who wants to know what to listen for tomorrow.', hosts: ['Sophie', 'Hannah', 'Tom'] },
   'podcast-daily': { line: 'The day in markets (retired 6 Dec 2026). Two narrator voices.', hosts: [] },
 };
+// The release schedule: when each show comes out (London time), the laptop's scheduled tasks in jarvis_broadcast/setup_tasks.ps1. Series and time only, never
+// the episodes ahead (owner 2026-12-13). `day` 1 = Monday .. 7 = Sunday; `days` for a show that can run on several evenings; `when` for one with no fixed time.
+// A change to a laptop task changes this list in the same commit.
+export const SCHEDULE = [
+  { part: 'podcast-profile', day: 1, time: '19:30' },
+  { part: 'podcast-howitworks', day: 2, time: '18:30' },
+  { part: 'podcast-diary', day: 3, time: '19:30', private: true },
+  { part: 'podcast-teardown', day: 4, time: '18:30' },
+  { part: 'podcast-lesson', day: 6, time: '10:00' },
+  { part: 'podcast-weekly', day: 7, time: '18:50' },
+  { part: 'podcast-preview', days: [7, 1, 2, 3, 4], time: '17:45', when: 'only when a big release is due the next day' },
+  { part: 'podcast-flash', when: 'soon after a big release or central bank decision' },
+];
+const LABEL_ALL = { ...PART_LABEL, 'podcast-diary': 'Research diary' };
+/** The schedule for a page: the public one leaves out private shows; the owner's (withPrivate) keeps them, marked. */
+export const podcastSchedule = ({ withPrivate = false } = {}) => SCHEDULE.filter(r => withPrivate || !r.private)
+  .map(r => ({ part: r.part, label: LABEL_ALL[r.part] || r.part, ...(r.day ? { day: r.day } : {}), ...(r.days ? { days: r.days } : {}), ...(r.time ? { time: r.time } : {}), ...(r.when ? { when: r.when } : {}), ...(r.private ? { private: true } : {}) }));
 /** The public show list for the player: label, one line, and the line-up with roles. */
 export const publicShows = () => PUBLIC_PARTS.filter(p => SHOWS[p]).map(p => ({ part: p, label: PART_LABEL[p], line: SHOWS[p].line, ...(SHOWS[p].for ? { for: SHOWS[p].for } : {}),
   hosts: SHOWS[p].hosts.filter(n => PEOPLE[n]).map(n => ({ name: n, role: PEOPLE[n].role, bio: PEOPLE[n].bio })) }));
@@ -130,7 +147,7 @@ export async function mount(app, deps) {
     if (!r2On()) return res.status(503).json({ ok: false, error: 'storage not configured' });
     try {
       const r = await rows();
-      res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex, nofollow' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, shows: publicShows(), episodes: r });
+      res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex, nofollow' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, shows: publicShows(), schedule: podcastSchedule(), episodes: r });
     } catch (e) { res.status(500).json({ ok: false, error: 'could not read the episode list' }); }
   });
 
