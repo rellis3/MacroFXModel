@@ -78,4 +78,14 @@ clearly) and check the costs. A faster route to a powered verdict is an out-of-t
 - Results file at each yearly look: `analysis/output/market-stats-pd-break-forward/RESULTS.md`.
 
 ## Amendments
-(none)
+- **A1 - 2026-12-13 - PRE-RESULTS (no forward trade exists; the recorder starts 2026-12-14).** Another session's backward check on the same
+  nine candidates (`forge/MARKET_STATS_PRIOR_BREAK_PREREG.md`, results `analysis/output/market-stats/prior-break/RESULTS.md`, 2026-12-12)
+  kept four and demoted five on a 50%-worse cost: both US2000 rules, DE30 whole-day, UK100 and EURJPY. It also found the NQ gain is
+  about the same at a fake level (momentum after any break), while DE30 cash-day is specific to the level. Changes, all demote-only:
+  - **Primary pool = the four kept cells:** NQ RTH_PD t1 s0.5 and t1 s1, DE30 CASH_PD t0.5 s0.25 and t0.5 s0.5. US2000 RTH_PD t0.5 s0.25
+    moves to secondary (recorded and described, no verdict). The pooled count for a verdict stays 1,400 trades; the pool now runs at about
+    490 trades a year, so about 3 years.
+  - The yearly look moves to 13 December, the same date as that study's forward judge (its own rule: 250 trades or 2027-12-13), so the two
+    records are read together. That study's forward read comes from re-running its script on the extended M1 cache; this record is the daily
+    instrument. Neither validates anything on its own.
+  - Markets are judged as two, NQ and DE30: each market's own mean above 0 for VALIDATED.

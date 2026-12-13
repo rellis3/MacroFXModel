@@ -132,3 +132,6 @@ Each needs an entry rule, costs, a placebo and a holdout before it is anything m
   look at 60 sessions). Tool check on 9 markets x 3 days: no fault; the gap swings by day type (+27 trend day, -16 quiet day), which is the
   statistical point of the whole page: the clock odds are averages over day types. Forward tab on market-stats.html shows both records.
   Forward recorder bug fixed before its first run: one OANDA call caps at 5,000 M1 bars (3.5 days); now paged from 5 days back.
+- 2026-12-13: forward prereg amended pre-results (A1): primary = the four cells `market-stats-prior-break` kept; US2000 secondary; the two
+  forward reads are judged together each 13 December. Two sessions reached the same candidates from two directions in one day: the
+  backward check (cost x1.5, fake level, next-bar entry) and the daily recorder; neither validates anything alone.

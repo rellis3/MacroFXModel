@@ -293,7 +293,8 @@ export function askView(env) {
 
 // ── FORWARD RECORD: the prior-day break candidates (forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md, owner yes 2026-12-12) ───────────────────────
 // The trade rule is scripts/market-stats/playbook.py range_obs (BREAK branch) + sim, ported line for line; a session is recorded once its window
-// has closed. Primary = the pooled three tightest-stop templates; power needs about 1,400 pooled trades (about 4 years), so UNDERPOWERED is the
+// has closed. Primary (amendment A1, 2026-12-13) = the four cells the backward check market-stats-prior-break kept (NQ x2, DE30 cash-day x2);
+// power needs about 1,400 pooled trades (about 3 years), so UNDERPOWERED is the
 // expected state for years; an early NULL is called at a yearly look when the CI is wholly below 0.
 const R1 = (id, inst, frame, range, win, prev, t, s, primary, bt) => ({ id, inst, frame, range, win, prev, t, s, primary, bt });
 export const FORWARD = {
@@ -302,11 +303,11 @@ export const FORWARD = {
   costPct: { NQ: 0.0068, US2000: 0.013, DE30: 0.007 },   // the backtest's round-trip estimates (scripts/market-stats/playbook.py COST_EST_PCT)
   rules: [
     R1('NQ|RTH_PD|BREAK_t1_s0.5', 'NQ', 'U', 'RTH_PD', [930, 1320], [930, 1320], 1, 0.5, true, { net: 0.064, ci: [0.011, 0.111], n: 1321 }),
-    R1('US2000|RTH_PD|BREAK_t0.5_s0.25', 'US2000', 'U', 'RTH_PD', [930, 1320], [930, 1320], 0.5, 0.25, true, { net: 0.071, ci: [0.004, 0.132], n: 1461 }),
+    R1('US2000|RTH_PD|BREAK_t0.5_s0.25', 'US2000', 'U', 'RTH_PD', [930, 1320], [930, 1320], 0.5, 0.25, false, { net: 0.071, ci: [0.004, 0.132], n: 1461 }),
     R1('DE30|CASH_PD|BREAK_t0.5_s0.25', 'DE30', 'L', 'CASH_PD', [480, 990], [480, 990], 0.5, 0.25, true, { net: 0.107, ci: [0.032, 0.169], n: 1361 }),
-    R1('NQ|RTH_PD|BREAK_t1_s1', 'NQ', 'U', 'RTH_PD', [930, 1320], [930, 1320], 1, 1, false, { net: 0.043, ci: [0.011, 0.071], n: 1321 }),
+    R1('NQ|RTH_PD|BREAK_t1_s1', 'NQ', 'U', 'RTH_PD', [930, 1320], [930, 1320], 1, 1, true, { net: 0.043, ci: [0.011, 0.071], n: 1321 }),
     R1('US2000|RTH_PD|BREAK_t0.5_s0.5', 'US2000', 'U', 'RTH_PD', [930, 1320], [930, 1320], 0.5, 0.5, false, { net: 0.046, ci: [0.004, 0.082], n: 1461 }),
-    R1('DE30|CASH_PD|BREAK_t0.5_s0.5', 'DE30', 'L', 'CASH_PD', [480, 990], [480, 990], 0.5, 0.5, false, { net: 0.069, ci: [0.022, 0.108], n: 1361 }),
+    R1('DE30|CASH_PD|BREAK_t0.5_s0.5', 'DE30', 'L', 'CASH_PD', [480, 990], [480, 990], 0.5, 0.5, true, { net: 0.069, ci: [0.022, 0.108], n: 1361 }),
     R1('DE30|PD|BREAK_t0.5_s0.5', 'DE30', 'L', 'PD', [0, 1320], [0, 1320], 0.5, 0.5, false, { net: 0.042, ci: [0.000, 0.080], n: 1990 }),
   ],
 };
@@ -394,10 +395,10 @@ export function forwardSummary(rows, { now = Date.now() } = {}) {
       costPctEstimate: FORWARD.costPct[rule.inst] };
   });
   const prim = trades.filter(x => x.primary), ci = blockBoot(prim, FORWARD.seed), mn = mean(prim.map(x => x.netR));
-  const markets = FORWARD.rules.filter(r => r.primary).map(r => mean(prim.filter(x => x.rule === r.id).map(x => x.netR)));
+  const markets = [...new Set(FORWARD.rules.filter(r => r.primary).map(r => r.inst))].map(inst => mean(prim.filter(x => x.inst === inst).map(x => x.netR)));
   let verdict = 'UNDERPOWERED', why = `${prim.length} of ${FORWARD.needPooled} pooled primary trades`;
   if (prim.length >= FORWARD.needPooled && ci) {
-    if (ci[0] > 0 && markets.every(m => m > 0)) { verdict = 'VALIDATED'; why = 'CI above 0 and each market above 0 at the powered count'; }
+    if (ci[0] > 0 && markets.every(m => m > 0)) { verdict = 'VALIDATED'; why = 'CI above 0 and each market (NQ, DE30) above 0 at the powered count'; }
     else { verdict = 'NULL'; why = 'at the powered count the CI includes or is below 0, or a market is not above 0'; }
   } else if (prim.length >= FORWARD.earlyMin && ci && ci[1] < 0) { verdict = 'NULL (early: harm)'; why = 'CI wholly below 0 (judged only at the yearly look, 14 December)'; }
   return { start: FORWARD.start, version: FORWARD.version, prereg: FORWARD.prereg, primary: { trades: prim.length, meanNetR: mn, ci, perMarket: markets, need: FORWARD.needPooled },

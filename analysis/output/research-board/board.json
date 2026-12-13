@@ -4145,7 +4145,7 @@
    "title": "Market Stats forward: index prior-day break rules (NQ, US2000, DE30)",
    "theory": "A3 playbook: going with the first break of yesterday's range made +0.04 to +0.11R after costs 2016-26 on three index CFDs, picked from 1,460 templates (selection luck likely)",
    "why": "The only market-stats rules that made money after costs; a forward record tells whether that survives on unseen sessions and checks the cost estimates",
-   "objective": "Pooled three tightest-stop templates: VALIDATED at 1,400+ trades with CI > 0 and each market > 0; early NULL at a yearly look if CI wholly < 0",
+   "objective": "Pooled four kept cells (NQ RTH_PD t1 s0.5/s1, DE30 CASH_PD t0.5 s0.25/s0.5): VALIDATED at 1,400+ trades with CI > 0 and NQ and DE30 each > 0; early NULL at a yearly look if CI wholly < 0; US2000 and the rest secondary",
    "steps": [
     "prereg (power: about 4 years pooled)",
     "recorder on the core from 2026-12-14 (R2 market-stats/forward_v1.json)",
@@ -4159,10 +4159,12 @@
     "/api/core/market-stats/forward"
    ],
    "log": [
-    "2026-12-12: prereg + recorder built (owner yes)"
+    "2026-12-12: prereg + recorder built (owner yes)",
+    "2026-12-13: amendment A1 (pre-results): primary pool = market-stats-prior-break's four kept cells; US2000 to secondary; yearly look 13 Dec with that study's judge"
    ],
    "from": [
-    "market-stats"
+    "market-stats",
+    "market-stats-prior-break"
    ]
   },
   {

@@ -119,7 +119,7 @@
   <div class="pane" id="pane-fwd">
     <div class="card">
       <h2>Forward test: the prior-day break rules</h2>
-      <p class="note">The only market-stats trade templates that made money after costs in 2016-26 (7 of 1,460: NQ and US2000 breaking yesterday's cash range, DE30 breaking yesterday's cash or whole-day range, going with the break), recorded on unseen sessions from 15 December 2026 with honest fills and costs. They were picked from 1,460, so expect less than the backtest. Pre-registered: <code>forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md</code>. Power: about 1,400 pooled trades (about 4 years) before a verdict; "underpowered" is the expected reading for years. Source <code>/api/core/market-stats/forward</code>.</p>
+      <p class="note">The market-stats trade templates that made money after costs in 2016-26 (7 of 1,460, all going with a break of yesterday's range), recorded on unseen sessions from 15 December 2026 with honest fills and costs. The primary pool is the four cells a separate backward check kept (NQ cash range t1 s0.5 and t1 s1; DE30 cash day t0.5 s0.25 and s0.5); the rest were demoted on a 50%-worse cost and are recorded as secondary. Picked from 1,460, so expect less than the backtest; the NQ gain was about the same at a fake level (momentum after any break), DE30 cash day was specific to the level. Pre-registered: <code>forge/MARKET_STATS_PD_BREAK_FORWARD_PREREG.md</code>. Power: about 1,400 pooled trades (about 3 years) before a verdict; "underpowered" is the expected reading for years. Source <code>/api/core/market-stats/forward</code>.</p>
       <div id="fwdHead" class="note">Loading…</div>
       <div id="fwdRules" class="tbl"></div>
       <div id="fwdRows" class="tbl"></div>
