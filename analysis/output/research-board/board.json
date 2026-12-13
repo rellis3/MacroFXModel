@@ -3775,7 +3775,7 @@
      "done": true
     }
    ],
-   "outcome": "UNDERPOWERED every class. 2023-26 net: FX +0.059 (same as long hold), metals +0.127 (below long hold +0.326), energy -0.178. 2010-19 FX beat long hold with CI above 0.",
+   "outcome": "After the FX-stop fault fix and spread + financing, 2023-26 FX -0.059 sigma a trade, metals +0.013, energy -0.195; nothing beats a long hold. UNDERPOWERED every class.",
    "next": "Forward record only; FX edge of 0.05 sigma needs decades to prove. Optional: why FX MEDIUM/LOW (small votes disagreeing) earned more than HIGH, own prereg.",
    "links": [
     [
@@ -3791,6 +3791,10 @@
     [
      "2026-12-11",
      "Pre-registered, run on the laptop, banked UNDERPOWERED."
+    ],
+    [
+     "2026-12-13",
+     "A1 financing + A2 FX-stop fault fix: 2023-26 FX net -0.059 sigma; still UNDERPOWERED."
     ]
    ],
    "from": []
@@ -3880,6 +3884,49 @@
     "tpo-initial-balance",
     "asia-day-bias"
    ]
+  },
+  {
+   "id": "g10-carry-book-pre2005",
+   "programme": "Bias",
+   "column": "done",
+   "verdict": "validated",
+   "title": "Does the frozen G10 carry rule earn on 1985-2004, years nobody here used?",
+   "theory": "If carry is a premium and not a decade, a rule frozen on 2005-26 should earn on earlier, unseen years.",
+   "why": "Owner 2026-12-12: step 1 of 'what next to improve the analysis' (break the power wall with new data).",
+   "objective": "1985-2004, 2x spreads: one-sided p < 0.05, beats random ranks, both halves positive.",
+   "steps": [
+    {
+     "t": "Inventory FRED series, pre-register",
+     "done": true
+    },
+    {
+     "t": "Checks and controls",
+     "done": true
+    },
+    {
+     "t": "Run, audit, bank",
+     "done": true
+    }
+   ],
+   "outcome": "VALIDATED: net Sharpe +0.88 [+0.41, +1.45], both halves positive, CFD markup case +0.63. Pooled 1985-2026 +0.56 [+0.25, +0.93]. Return is the rate gap (+9.1%/yr), not price.",
+   "next": "Owner call: a CFD-aware carry book design (lower gross, or only when rate gaps are wide), its own prereg.",
+   "links": [
+    [
+     "Results",
+     "analysis/output/g10-carry-book/pre2005/RESULTS.md"
+    ]
+   ],
+   "log": [
+    [
+     "2026-12-12",
+     "Pre-registered and run."
+    ],
+    [
+     "2026-12-13",
+     "Audited and banked VALIDATED."
+    ]
+   ],
+   "from": []
   }
  ],
  "cog_questions": {

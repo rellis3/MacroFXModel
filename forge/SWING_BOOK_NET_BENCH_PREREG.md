@@ -28,3 +28,20 @@ and beat the same trades with a coin-flip side?**
 - Pass bar of "useful" = +0.05σ net a trade, set here before looking.
 
 No engine change follows from this alone; any change is a plain owner yes.
+
+## Amendments
+
+### A1 — 2026-12-12 — POST-RESULTS cost sensitivity (owner "Yeah" to step 2)
+
+The banked run charged spreads only (0.03σ). This adds the CFD financing markup that every held CFD pays: 1.09 pp a year on notional
+(measured in `overnight-hold-fx`), charged per calendar day held (entry midnight to the exit bar's closing midnight), in entry σ, on the
+trade and on the long-hold benchmark alike. The rate-gap part of financing (a credit or a debit by side) is not modelled: this is the
+always-paid floor. Same trades, same scorer (`FIN=0.0109`), output `results_financing.json`. Verdict words unchanged; no new trial.
+
+### A2 — 2026-12-13 — FAULT FIX (found by the multiverse-engine session, `forge/RIVER_STOPS_PREREG.md`)
+
+`scripts/swing-book-replay/load.mjs` built FX bars from midnight opens with high = low = open, so intraday FX stop touches were never
+seen (2023-26 FX stops 5% in the replay vs 15% on M1). The live book uses real OANDA daily highs and lows. Fix: `FXHL=1` replaces each FX
+pair's bars with the OANDA London-midnight daily mid bars already fetched for `swing-noise-stop` (`<dataDir>/fxhl`). Both windows re-run,
+scored with spread + financing (A1). Same scorer, same verdict words. The A2 numbers supersede the banked FX numbers; metals and energy
+also move a little because their dollar inputs read FX closes.

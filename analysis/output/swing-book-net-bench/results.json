@@ -1,9 +1,11 @@
 {
  "prereg": "forge/SWING_BOOK_NET_BENCH_PREREG.md",
+ "financingMarkup": 0,
  "2010-19": {
   "FX": {
    "n": 2780,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -58,6 +60,7 @@
   "IDX": {
    "n": 432,
    "watch": true,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -112,6 +115,7 @@
   "METAL": {
    "n": 389,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -166,6 +170,7 @@
   "ENERGY": {
    "n": 497,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -222,6 +227,7 @@
   "FX": {
    "n": 845,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -276,6 +282,7 @@
   "IDX": {
    "n": 252,
    "watch": true,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -330,6 +337,7 @@
   "METAL": {
    "n": 125,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {
@@ -384,6 +392,7 @@
   "ENERGY": {
    "n": 115,
    "watch": false,
+   "finSigmaPerTrade": 0,
    "costs": {
     "0.03": {
      "net": {

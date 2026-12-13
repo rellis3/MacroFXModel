@@ -14,6 +14,13 @@ export function load(DIR) {
   const px = J('prices.json'), bars = {};
   for (const [p, s] of Object.entries(px)) bars[`${p.slice(0, 3)}_${p.slice(3)}`] = toBars(s.filter(x => [1, 2, 3, 4, 5].includes(new Date(x.d + 'T12:00:00Z').getUTCDay())).map(x => ({ date: x.d, o: x.o, h: x.o, l: x.o })));
   bars.USD_SEK = toBars(yahoo('fx_USDSEK.json')); bars.USD_CHF = toBars(yahoo('fx_USDCHF.json'));
+  // FXHL=1 (fault fix 2026-12-12): the FX bars above carry high = low = open (prices.json holds midnight opens only), so intraday stop
+  // touches were never seen. With FXHL=1 every FX pair that has <dataDir>/fxhl/<PAIR>.json (OANDA London-midnight daily mid, Sunday stub
+  // folded into Monday; scripts/swing-noise-stop/fetch_fx_hl.mjs) uses those full bars instead, as the live book does.
+  if (process.env.FXHL) for (const k of Object.keys(bars).filter(x => /^[A-Z]{3}_[A-Z]{3}$/.test(x))) {
+    const f = path.join(DIR, 'fxhl', k.replace('_', '') + '.json'); if (!fs.existsSync(f)) continue;
+    bars[k] = J(path.join('fxhl', k.replace('_', '') + '.json')).map(r => ({ date: r.date, o: r.o, h: r.h, l: r.l, c: r.c, complete: true }));
+  }
   const FUT = { SPX500_USD: 'ES', NAS100_USD: 'NQ', US30_USD: 'YM', US2000_USD: 'RTY', JP225_USD: 'NIY', XAU_USD: 'GC', XAG_USD: 'SI', XPT_USD: 'PL', WTICO_USD: 'CL', BCO_USD: 'BZ', NATGAS_USD: 'NG', XCU_USD: 'HG' };
   for (const [s, f] of Object.entries(FUT)) bars[s] = toBars(yahoo(`fut/${f}.json`));
   const y2 = J('y2.json');

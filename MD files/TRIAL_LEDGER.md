@@ -4,22 +4,22 @@
 bank a verdict in the Evidence Book, then regenerate. Forecaster Portfolio Lesson 02 §05: a programme that records only
 its successes cannot correct for how hard it searched.*
 
-Generated 2026-12-12.
+Generated 2026-12-13.
 
 ## The count
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **744** |
-| validated | 201 |
+| claims tested (validated + null + underpowered) | **745** |
+| validated | 202 |
 | null | 289 |
 | underpowered | 254 |
 | context (base rates, descriptions: not counted as tests) | 99 |
 | pre-registrations with no banked verdict (below) | 96 |
 
-**What the count says (Lesson 02 §05).** If none of the 744 claims were real, tests at the usual 5% size would still pass
-about **37.2** of them by luck. 201 passed, so most passes are unlikely to be luck alone, but
-**roughly 37 of the 201 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 745 claims were real, tests at the usual 5% size would still pass
+about **37.3** of them by luck. 202 passed, so most passes are unlikely to be luck alone, but
+**roughly 37 of the 202 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -870,6 +870,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-12 | g10-carry-book-a0 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
 | 2026-12-12 | g10-carry-book-a1 | macro | underpowered | forge/G10_CARRY_BOOK_PREREG.md |
 | 2026-12-12 | market-stats | price | context | forge/MARKET_STATS_PREREG.md |
+| 2026-12-13 | g10-carry-book-pre2005 | macro | validated | forge/G10_CARRY_BOOK_PRE2005_PREREG.md |
 
 ## Pre-registered, but no banked verdict
 

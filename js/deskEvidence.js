@@ -5829,6 +5829,13 @@ export const DESK_EVIDENCE = [
     use: "Bias is recomputed daily as lifecycle information; exits stay a fixed hold per entry. Combined exit only as a forward shadow.",
   },
   {
+    id: 'g10-carry-book-pre2005', domain: 'macro', verdict: 'validated', date: '2026-12-13', doc: 'forge/G10_CARRY_BOOK_PRE2005_PREREG.md', also: ['analysis/output/g10-carry-book/pre2005/RESULTS.md', 'analysis/output/g10-carry-book/RESULTS.md'],
+    instruments: ['GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDNOK', 'USDSEK', 'EURUSD'],
+    claim: "The frozen G10 carry rule (g10-carry-book A0: long top 3 / short bottom 3 by 3m rate gap, monthly, 10% vol, cap 4x) earns a positive net Sharpe on 1985-2004, years no study here had used (FRED H.10 prices, OECD rates known 45 days after month end, 2x measured spreads).",
+    result: "Net Sharpe +0.88 [+0.41,+1.45], one-sided p 0.0005; halves +0.59 / +1.17; +10.1% a year, max DD 26%, worst 3 months -14%; placebo p95 0.30 beaten; mirror -0.91; CFD markup case +0.63. Return = +9.1%/yr rate gap, +1.2% price. Pooled 1985-2026 (500 months) +0.56 [+0.25,+0.93]. Audit: big moves are real devaluations/unwinds that hurt the book; no data spikes; without 1985 +0.95.",
+    use: "G10 carry may be described as a pre-registered, out-of-sample-confirmed premium (1985-2004), with a 10-year flat spell 2005-15 and crash risk (-23% in 3 months in 2008). Not a desk call and not live. On CFD it pays only when rate gaps are wide (2005-26 markup case -0.05): any book on the owner's accounts needs its own prereg and an owner yes.",
+  },
+  {
     id: 'g10-carry-book-a0', domain: 'macro', verdict: 'underpowered', date: '2026-12-12', doc: 'forge/G10_CARRY_BOOK_PREREG.md', also: ['analysis/output/g10-carry-book/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'NZDUSD', 'USDCAD', 'USDNOK', 'USDSEK'],
     claim: "A ranked G10 carry book (10 currencies, long top 3 / short bottom 3 by 3m rate gap, monthly, vol-scaled to 10%, cap 4x) earns a positive net Sharpe on 2005-26 after measured spreads, beats random ranks and holds in both halves.",
@@ -5846,7 +5853,7 @@ export const DESK_EVIDENCE = [
     id: 'swing-book-net-bench', domain: 'macro', verdict: 'underpowered', date: '2026-12-11', doc: 'forge/SWING_BOOK_NET_BENCH_PREREG.md', also: ['analysis/output/swing-book-net-bench/RESULTS.md'],
     instruments: ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'GOLD', 'SI', 'PL', 'CL', 'BZ', 'NG', 'HG'],
     claim: "The swing book (core-swingbook-3, replayed 2023-26) earns per class after 0.03 sigma costs, beats a long hold of the same asset over the same dates, and beats a random side.",
-    result: "2023-26 net sigma/trade: FX +0.059 [-0.109,+0.284] (= its long hold, diff -0.006), metals +0.127 (below long hold +0.326), energy -0.178; none beats long or random side -> UNDERPOWERED all. 2010-19 (overlaps confirm samples): FX beat long +0.153 [+0.034,+0.270], all classes beat random side. FX HIGH alone ~0 net in 2023-26.",
+    result: "Fault-fixed (A2: real FX highs/lows; the first replay never saw intraday FX stops) and with spread + 1.09 pp CFD financing, 2023-26 net sigma/trade: FX -0.059 [-0.247,+0.181] (vs long hold -0.055), metals +0.013 (below long hold), energy -0.195, indices -0.136 (below long hold, CI < 0); none beats long or random side -> UNDERPOWERED. 2010-19 (overlaps confirm samples): FX +0.032 [-0.065,+0.121], metals +0.424 [+0.157,+0.731], energy +0.408.",
     use: "Do not describe the swing book as having a proven edge. It is a built, working rules engine whose recent-years return after costs is indistinguishable from holding the assets. Forward record continues; no engine change from this alone.",
   },
   {
@@ -5953,6 +5960,7 @@ const POWER = {
   'cross-asset-swing-test': { n: '2008-01 to 2026-08 walk-forward, 2-5 instruments per class, blocks of max(20, h), 240 cells', note: 'MDE 0.10-0.35 vs bar 0.05: underpowered by design' },
   'cross-asset-swing-test-context': { n: 'about 4,500 class-days, 20-40-day blocks', note: 'MDE 0.19-0.23' },
   'cross-asset-swing-test-blend': { n: 'about 4,600 prediction days per class', note: 'Brier SE 0.4-2.3%; trading MDE 0.11-0.20' },
+  'g10-carry-book-pre2005': { n: '240 monthly holds 1985-2004, 9-10 currencies, 3-month blocks', note: 'Sharpe SE ~0.20 (random worlds 0.205); passed at 0.88' },
   'g10-carry-book-a0': { n: '260 monthly holds 2005-26, 10 currencies, 3-month blocks', note: 'Sharpe SE ~0.21 (random worlds 0.211); CI excludes 0 only above ~0.42' },
   'g10-carry-book-a1': { n: '260 monthly holds, 48 flat', note: 'same SE; A1-A0 CI [-5.8%, +0.8%] a year' },
   'swing-book-net-bench': { n: '2023-26: FX 845, metals 125, energy 115 trades; 20-session entry-date blocks', note: 'FX CI +-0.2 sigma vs bar 0.05: ~16x the data needed' },

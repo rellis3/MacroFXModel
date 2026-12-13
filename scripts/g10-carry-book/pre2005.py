@@ -67,6 +67,8 @@ def placebo(D, rng, n=1000):
 
 if __name__ == '__main__':
     g.START = pd.Timestamp('1985-01-01')
+    g.HALF = pd.Timestamp('1995-01-01')       # the prereg's halves (1985-94 / 1995-2004); run.py's judge() splits at 2016 for 2005-26
+    g.RECENT = pd.Timestamp('2000-01-01')
     px, rates, avail, obs = load()
     D = g.build(px, rates)
     A = np.array([avail.loc[d].to_numpy() for d in D['rebs']])
@@ -87,6 +89,7 @@ if __name__ == '__main__':
     ok = b['p'] < 0.05 and g.sharpe(net) > np.nanpercentile(pl, 95) and net[h].mean() > 0 and net[~h].mean() > 0
     verdict = 'VALIDATED' if ok else ('NULL' if b['hi'] < 0.3 else 'UNDERPOWERED')
     # pooled with the 2005-26 A0 series (OANDA data, 1x spreads, as banked)
+    g.START = pd.Timestamp('2005-01-01')      # back to the banked study's start for its own series
     px2, r2, _ = g.load(); D2 = g.build(px2, r2); net2 = g.book(D2, False)[0]
     pooled = np.concatenate([net, net2]); bp = g.boot(pooled, np.random.default_rng(SEED))
     W = g.book(D, False, cost_x=2.0)[1]

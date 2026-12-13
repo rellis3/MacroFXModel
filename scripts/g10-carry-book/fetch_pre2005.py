@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 FX = ['DEXGEUS', 'DEXUSEU', 'DEXUSUK', 'DEXJPUS', 'DEXSZUS', 'DEXUSAL', 'DEXUSNZ', 'DEXCAUS', 'DEXNOUS', 'DEXSDUS']
-RT = [f'IR3TIB01{c}M156N' for c in ['US', 'DE', 'EZ', 'GB', 'JP', 'CH', 'AU', 'NZ', 'CA', 'NO', 'SE']]
+RT = [f'IR3TIB01{c}M156N' for c in ['US', 'DE', 'EZ', 'GB', 'JP', 'CH', 'AU', 'NZ', 'CA', 'NO', 'SE']] + ['IR3TCD01JPM156N', 'IRSTCI01CHM156N']
 for sid in FX + RT:
     try: txt = urllib.request.urlopen(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}', timeout=60).read().decode()
     except Exception as e: print(f'{sid:18s} MISSING ({e})'); continue

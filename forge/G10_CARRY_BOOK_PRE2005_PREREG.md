@@ -57,3 +57,14 @@ entries after rebalances; planted world → VALIDATED; 300 random worlds centre 
 - UNDERPOWERED: the pooled 42-year figure is the best available description; no change.
 
 No page, route or live change in any case.
+
+## Amendments
+
+### A1 — 2026-12-13 — harness fixes made before any result was read
+
+- The two proxy rate series named above (`IR3TCD01JPM156N`, `IRSTCI01CHM156N`) were added to the fetch list (first run stopped on a missing file).
+- The controls reuse `run.py`'s `judge()`, whose halves split at 2016; on this sample one half was empty, so the planted world read
+  UNDERPOWERED. The halves split was set to 1995 as registered above. Nothing else in the rule changed.
+- The pooled step rebuilt the 2005-26 series with the 1985 start date still set and stopped on an assertion; the start was reset to
+  2005 for that series. The 1985-2004 result was neither printed nor saved before the fix.
+- EUR entered the ranking in 2000, not 1999, because the registered 252-day availability rule needs a year of prices after its launch.
