@@ -1,0 +1,61 @@
+{
+ "prereg": "A4 2026-12-13",
+ "status": "control_failed",
+ "control": {
+  "reproduced": false,
+  "banked": {
+   "IS_R": 0.04407005,
+   "OOS_R": 0.10579976,
+   "OOS_lo": 0.03194274,
+   "OOS_hi": 0.16005537,
+   "OOS_n": 2119,
+   "OOS_totR": 224.18969
+  },
+  "got": {
+   "IS_R": 0.04407005482227704,
+   "OOS_R": 0.09979969921486706,
+   "OOS_lo": 0.021973935455035353,
+   "OOS_hi": 0.15849287357228284,
+   "OOS_n": 2119,
+   "OOS_totR": 211.4755626363033
+  },
+  "diff": {
+   "IS_R": 4.822277042959566e-09,
+   "OOS_R": -0.006000060785132946,
+   "OOS_lo": -0.009968804544964644,
+   "OOS_hi": -0.0015624964277171638,
+   "OOS_n": 0.0,
+   "OOS_totR": -12.714127363696718
+  },
+  "counts": {
+   "armed": 4980,
+   "chased": 596,
+   "cancelled": 656,
+   "filled": 3711
+  },
+  "banked_dates": 1237,
+  "now_dates": 1218,
+  "dates_only_banked": 20,
+  "dates_only_now": 1,
+  "divergent_dates": 788,
+  "first_divergent": "2023-01-11",
+  "identical_through": "2023-01-06",
+  "is_identical": true
+ },
+ "coverage": {
+  "oos_fills": 2119,
+  "arm_minute": 0.5469561113732893,
+  "arm_fill_exit": 0.5299669655497876,
+  "whole_window": 0.5021236432279377,
+  "all_fills": 3189,
+  "all_arm_fill_exit": 0.5252430228911885,
+  "hours_needed": 7083,
+  "hours_cached": 2973,
+  "headline": "next",
+  "rule": "A4: 'Tick coverage below 80% of OOS fills -> report `next` as the headline and mark the tick arm descriptive.' Coverage = the share of OOS fills whose arm, fill and exit minutes all hold real ticks, as the 8-line sibling reported it (it had 97%)."
+ },
+ "inputs": {
+  "m1": "C:\\Users\\relli\\OneDrive\\Documents\\Programming\\Trading\\v2 trading model\\MacroFXModel\\analysis\\output\\nt8\\continuous\\GC_1m_unadj.parquet",
+  "widths": "C:\\Users\\relli\\OneDrive\\Documents\\Programming\\Trading\\v2 trading model\\MacroFXModel\\analysis\\output\\gold-rolling-mae-window\\widths\\F_GOLD.parquet"
+ }
+}
