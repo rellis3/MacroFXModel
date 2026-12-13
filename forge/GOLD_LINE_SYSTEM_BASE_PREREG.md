@@ -114,6 +114,31 @@ caveat meanwhile. Registered before the run:
   permutations re-run on the headline arm.
 - **No verdict is changed before this runs.** Whatever it shows is banked as written here.
 
+### A5 - 2026-12-13 - PRE-RUN: A4's reference and coverage clause, after A4's control failed
+A4's mandatory control did its job and stopped the run: the banked arm, **unpatched**, gives OOS +0.0998R / +211.5R against the
+banked +0.106R / +224R, with in-sample identical to 9 decimal places. The engine is the banked engine; the **bars changed**.
+`analysis/output/nt8/continuous/GC_1m_unadj.parquet` was rebuilt 2026-12-07 by the NT8 back-adjusted-merge fix (five fake roll
+windows since 2020, the first in Jan 2023 - exactly where the equity curves diverge), while the widths in
+`analysis/output/gold-rolling-mae-window/widths/F_GOLD.parquet` are still the pre-fix 2026-11-27 set. The banked +0.106R / +224R
+is therefore **not reproducible on any data now on disk**, before any fill-rule question. `analysis/output/line-system-nt8fix-rerun/RESULTS.md`
+had already recorded that these gold-line studies were not re-run and to expect a downward shift.
+
+Owner decisions, 2026-12-13, registered before the re-run:
+1. **Reference:** the gold widths are **rebuilt on the corrected bars** (as the nt8fix re-run did) and the `base` arm is
+   **re-banked on that corrected pair** as the new ratio-1 reference. The pre-fix bars are not restored: they contain the fake
+   roll windows and are known to be wrong. The new reference number is reported alongside the withdrawn one, and the withdrawn
+   one is never quoted again.
+2. **Coverage:** the missing Dukascopy hours are **fetched** (the 18-line base needs 7,083 distinct UTC hours, 2,973 cached,
+   4,110 missing; the cache was filled for the 8-line sibling, which trades a third as often). A4's clause "tick coverage below
+   80% -> `next` is the headline" is therefore **not** triggered by the 53% measured on the stale cache; it is re-measured after
+   the fetch and applied to that figure. If coverage is still below 80% after the fetch, `next` becomes the headline as A4 says.
+- **Pass marks are unchanged from A4** and now read against the re-banked reference: VALIDATED only if the headline honest-fill
+  arm's OOS mean R keeps a 95% CI lower bound above 0 **and** the total without the best 1% stays positive; CI spanning 0 ->
+  NULL; CI above 0 with the trimmed total negative -> UNDERPOWERED. A4 wrote the pass mark for the `tick` arm only; it is hereby
+  read across to whichever arm the coverage clause makes the headline. No pass mark is loosened.
+- Control, unchanged and still mandatory: the re-banked `base` arm must reproduce byte-for-byte through the patched harness
+  before any other arm is reported.
+
 ## RESULTS
 
 `analysis/output/gold-line-system-base/RESULTS.md`: S2 (rolling-MAE stop) VALIDATED, OOS +0.106R [+0.032, +0.160], n 2,119,
