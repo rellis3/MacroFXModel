@@ -60,4 +60,40 @@ export function memoryFeed(days, { keep = 5 } = {}) {
   };
 }
 
+
+// ── the memory bridge (2026-12-13): reflections that recur become theory desk candidates ────────────────────────────
+// A reflection lesson is a one-day anecdote. The same lesson written on several days is still not evidence, but it is
+// the cheapest research question the desk has (it came from its own scored record), so the theory desk reads the
+// repeated ones and can propose a prereg. Grouping is by (scope, about) when the reviewer named a subject, else by word
+// overlap between the lesson sentences.
+const T_STOP = new Set('the a an of to in on and or for with by is are be at as from vs does do it its this that than when after before into over per same day days session was were not no had has have card cards size'.split(' '));
+const tWords = s => new Set(String(s ?? '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !T_STOP.has(w)));
+const tOverlap = (a, b) => { if (!a.size || !b.size) return 0; let k = 0; for (const w of a) if (b.has(w)) k++; return k / Math.min(a.size, b.size); };
+/**
+ * Lessons that recurred across days. `days` is the desk-memory shape: [{ date, reflection: { lessons: [{ lesson, scope, about }] } }].
+ * -> [{ key, scope, about, count, dates, latest, lessons }] sorted by count then recency, only themes seen on `min` days or more.
+ */
+export function lessonThemes(days, { min = 2, keep = 8, overlap = 0.5 } = {}) {
+  const themes = [];
+  const rows = [...(days ?? [])].filter(d => d?.date && Array.isArray(d.reflection?.lessons)).sort((a, b) => a.date.localeCompare(b.date));
+  for (const d of rows) for (const l of d.reflection.lessons) {
+    const text = String(l?.lesson ?? '').trim(); if (!text) continue;
+    const scope = String(l?.scope ?? 'process'), about = String(l?.about ?? '').trim().toLowerCase(), w = tWords(text);
+    let t = about ? themes.find(x => x.scope === scope && x.about === about) : null;
+    if (!t) t = themes.find(x => x.scope === scope && (!about || !x.about) && tOverlap(w, x.w) >= overlap);
+    if (!t) { t = { key: `${scope}:${about || [...w].slice(0, 3).join('-')}`, scope, about, w, dates: new Set(), lessons: [] }; themes.push(t); }
+    if (about && !t.about) t.about = about;
+    for (const x of w) t.w.add(x);
+    t.dates.add(d.date); if (!t.lessons.includes(text)) t.lessons.push(text);
+  }
+  return themes.filter(t => t.dates.size >= min).map(t => ({ key: t.key, scope: t.scope, about: t.about, count: t.dates.size, dates: [...t.dates].sort(), latest: [...t.dates].sort().at(-1), lessons: t.lessons.slice(-3) }))
+    .sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest)).slice(0, keep);
+}
+/** The themes as prompt text for the theory desk, with the label a model must keep. */
+export function lessonThemesText(themes, { days = 0 } = {}) {
+  if (!themes?.length) return days ? `(no lesson recurred across the last ${days} scored days)` : '(no reflections yet)';
+  return [`One-day anecdotes from the desk's own end-of-day reviews that recurred on two or more days${days ? ` (last ${days} scored days)` : ''}. Not evidence, not tested: a repeated one is a candidate question. Propose it only with a benchmark and a placebo, and say which dates it came from.`,
+    ...themes.map(t => `- [${t.scope}${t.about ? ` · ${t.about}` : ''}] seen on ${t.count} days (${t.dates.slice(0, 6).join(', ')}${t.dates.length > 6 ? ', …' : ''}): ${t.lessons.at(-1)}`)].join('\n');
+}
+
 export { cardDir };

@@ -37,6 +37,24 @@ export function agendasHtml(agendas) {
 const QA_CLS = { PASS: 'up', UNDERPOWERED: 'gold', MISALIGNED: 'bad', WRONG_TEST: 'bad', MISSING_CONTROL: 'gold', NOT_REPLICATED: 'gold' };
 const qaChips = qa => (qa?.codes?.length ? ` <span class="qa" title="Research QA (scripts/research_qa.mjs), ${esc(qa.at ?? '')}">${qa.codes.map(c => `<span class="chip ${QA_CLS[c] ?? ''}">QA ${esc(c.toLowerCase().replace('_', ' '))}</span>`).join(' ')}</span>` : '');
 /** The register's live rows (claimed, registered, running, results) and, below them, the forward records with the date each is scored. */
+/** The theory desk's latest proposals (Saturday run): each with its benchmark and placebo, what it sits near, and an "Open a room" button. Never a result. */
+export function theoryHtml(theory) {
+  if (theory === null || theory === undefined) return '<p class="muted">The theory desk has not written yet (it runs Saturday 09:00 London; the Desk Office can run it now).</p>';
+  const pri = { high: 'gold', medium: '', low: 'nul' };
+  const near = t => (t.near.length ? `<small class="near">near: ${t.near.map(x => `${esc(x.kind === 'evidence' ? 'banked' : 'register')} <b>${esc(x.id)}</b>${x.status ? ` (${esc(x.status)})` : ''}`).join(' · ')}</small>` : '');
+  return `<p class="muted">${esc(theory.week ?? theory.date ?? '')} · <b>${esc(theory.headline ?? '')}</b> · ${esc(theory.label ?? 'proposals to pre-register, not results')}</p>`
+    + theory.theories.map(t => `<article class="qcard th"><header><b>${esc(t.n)}. ${esc(t.title)}</b><span class="chip ${pri[t.priority] ?? ''}">${esc(t.priority)}</span></header>`
+      + `<p><b>Variable</b> ${esc(t.variable)}${t.condition ? ` · <b>Condition</b> ${esc(t.condition)}` : ''}${t.horizons ? ` · <b>Horizons</b> ${esc(t.horizons)}` : ''}</p>`
+      + `<p><b>Beats</b> ${esc(t.benchmark)} · <b>Placebo</b> ${esc(t.placebo)}${t.power ? ` · <b>Power</b> ${esc(t.power)}` : ''}</p>`
+      + (t.source || t.whyNew ? `<p class="muted">${t.source ? `Source: ${esc(t.source)}` : ''}${t.source && t.whyNew ? ' · ' : ''}${t.whyNew ? `Why new: ${esc(t.whyNew)}` : ''}</p>` : '')
+      + near(t) + `<button type="button" class="btn" data-theory="${esc(t.n)}">Open a room on this →</button></article>`).join('');
+}
+
+/** The text a room starts from when opened on a theory desk proposal (the New idea box). */
+export function theoryRoomText(t, theory) {
+  return `From the theory desk (${theory?.week ?? 'latest'}), proposal ${t.n}: ${t.title}.\n\nVariable: ${t.variable}\nCondition: ${t.condition ?? '(not given)'}\nHorizons: ${t.horizons ?? '(not given)'}\nBenchmark: ${t.benchmark}\nPlacebo: ${t.placebo}${t.data ? `\nData: ${t.data}` : ''}${t.power ? `\nPower: ${t.power}` : ''}${t.source ? `\nSource: ${t.source}` : ''}${t.whyNew ? `\nWhy new: ${t.whyNew}` : ''}\n\nA proposal to pre-register, not a result.`;
+}
+
 export function registerHtml(rows, { forward = [], today = new Date().toISOString().slice(0, 10) } = {}) {
   const row = r => `<li>${statusChip(r.status)}${r.verdict ? ` ${verdictChip(r.verdict)}` : ''} <b>${esc(r.id)}</b> <span class="muted">${esc(r.updated)}</span>${qaChips(r.qa)}<br><small>${esc(r.question)}</small>${r.next ? `<br><small class="muted">Next: ${esc(r.next.slice(0, 260))}</small>` : ''}</li>`;
   const live = rows?.length ? `<ul class="reg">${rows.map(row).join('')}</ul>` : '<p class="muted">Nothing claimed or running.</p>';

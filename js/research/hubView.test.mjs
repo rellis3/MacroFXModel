@@ -42,3 +42,14 @@ test('a card the register answered shows its row and verdict and no room button;
   assert.match(r, /<details class="done" open>/, 'a due record opens the list');
   assert.doesNotMatch(V.registerHtml([{ id: 'live', status: 'RUNNING', question: 'q', updated: '', next: '' }]), /forward records/);
 });
+
+test('theory desk proposals render with benchmark, placebo, what they sit near and a room button; the room text is a proposal', () => {
+  const theory = { week: '2026-W50', headline: 'h <b>', label: 'proposals to pre-register, not results', theories: [
+    { n: 1, title: 'Gold into US data', variable: 'v', condition: 'c', horizons: '1-5', benchmark: 'b', placebo: 'p', data: null, power: 'n≈60', source: 'reflection 2026-12-01', whyNew: null, priority: 'high', near: [{ kind: 'evidence', id: 'gold-nfp', status: 'null' }] },
+    { n: 2, title: 'T2', variable: 'v2', condition: null, horizons: null, benchmark: 'b2', placebo: 'p2', data: null, power: null, source: null, whyNew: null, priority: 'low', near: [] }] };
+  const h = V.theoryHtml(theory);
+  assert.match(h, /h &lt;b&gt;/); assert.equal((h.match(/data-theory=/g) ?? []).length, 2); assert.match(h, /near: banked <b>gold-nfp<\/b> \(null\)/); assert.match(h, /Placebo<\/b> p2/); assert.match(h, /chip gold">high/);
+  assert.match(V.theoryHtml(null), /has not written yet/);
+  const txt = V.theoryRoomText(theory.theories[1], theory);
+  assert.match(txt, /^From the theory desk \(2026-W50\), proposal 2: T2\./); assert.match(txt, /Condition: \(not given\)/); assert.match(txt, /not a result\.$/);
+});

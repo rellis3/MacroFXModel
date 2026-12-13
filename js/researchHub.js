@@ -270,13 +270,22 @@ export function readingText(r) {
   return out.join('\n\n');
 }
 
+// ── the theory desk on the hub (2026-12-13) ──────────────────────────────────────────────────────────────────────────
+/** The latest theory desk record (KV desk_theory_latest, /api/desk-theory) cut to what the Ask step shows: proposals, never results. */
+export function theoryForHub(rec) {
+  if (!rec || !Array.isArray(rec.theories)) return null;
+  return { week: rec.week ?? null, date: rec.date ?? null, headline: clean(rec.headline, 300), label: rec.label ?? 'proposals to pre-register, not results',
+    theories: rec.theories.slice(0, 8).map((t, i) => ({ n: i + 1, title: clean(t.title, 160), variable: clean(t.variable, 500), condition: clean(t.condition, 400), horizons: clean(t.horizons, 200),
+      benchmark: clean(t.benchmark, 300), placebo: clean(t.placebo, 300), data: clean(t.data, 400), power: clean(t.power, 300), source: clean(t.source, 300), whyNew: clean(t.whyNew, 400),
+      priority: ['high', 'medium', 'low'].includes(t.priority) ? t.priority : 'medium', near: Array.isArray(t.near) ? t.near.slice(0, 3).map(x => ({ kind: x.kind, id: x.id, status: x.status })) : [] })) };
+}
 // ── the map ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
  * The six steps of the loop with their live counts and links. Every input is optional: a source that could not be
  * read is null and its tile says "could not read" (never a silent zero).
  */
-export function hubMap({ rooms = null, roe = null, agendas = null, register = null, intake = null, queue = null, lessons = null, evidence = null, papers = null, backlog = null, concepts = null, today = new Date().toISOString().slice(0, 10) } = {}) {
+export function hubMap({ rooms = null, roe = null, agendas = null, register = null, intake = null, queue = null, lessons = null, evidence = null, papers = null, backlog = null, concepts = null, theory = null, today = new Date().toISOString().slice(0, 10) } = {}) {
   const n = v => (v == null ? null : v);
   const cards = agendas ? agendas.flatMap(a => a.cards) : null;
   const openCards = cards ? cards.filter(c => LIVE_CARD.has(c.status)) : null;
@@ -295,6 +304,7 @@ export function hubMap({ rooms = null, roe = null, agendas = null, register = nu
     ] },
     { id: 'ask', n: 2, title: 'Ask', sub: 'the questions', tiles: [
       { label: "Director's open questions", value: openCards ? openCards.length : null, href: '#ask', hint: agendas ? `${agendas.length} agendas · ${answered.length} cards have a register row` : '' },
+      { label: 'Theory desk proposals', value: theory ? theory.theories.length : null, href: '#theory', hint: theory ? `${theory.week ?? theory.date ?? ''} · ${theory.theories.filter(t => !t.near.length).length} not near a banked study · proposals, not results` : 'Saturday 09:00: the theory desk reads the Evidence Book, the register and the desk\'s repeated lessons' },
       { label: 'Scanner questions', value: n(roe?.questions ?? null), href: 'roe.html', hint: roe?.status ?? '' },
       { label: 'New idea', value: null, link: true, href: '#new', hint: 'your words become a brief, then a room' },
     ] },

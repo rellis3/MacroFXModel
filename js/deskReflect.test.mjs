@@ -1,6 +1,6 @@
 // Tests for js/deskReflect.js.   node js/deskReflect.test.mjs
 import assert from 'node:assert/strict';
-import { reflectionSections, movers, memoryFeed } from './deskReflect.js';
+import { reflectionSections, movers, memoryFeed, lessonThemes, lessonThemesText } from './deskReflect.js';
 import { validateReflection } from './deskSchemas.js';
 
 let n = 0; const t = (name, fn) => { try { fn(); n++; } catch (e) { console.log('FAIL', name); throw e; } };
@@ -37,6 +37,24 @@ t('a reflection needs a headline and at least one lesson; at most five are kept'
   assert.equal(validateReflection({ headline: 'x', lessons: [] }).ok, false);
   assert.equal(validateReflection({ lessons: [{ lesson: 'a' }] }).ok, false);
   assert.equal(validateReflection({ headline: 'x', lessons: Array.from({ length: 9 }, () => ({ lesson: 'a', scope: 'global' })) }).value.lessons.length, 5);
+});
+
+
+t('lesson themes: the same lesson on two days is a theme, one-offs are not, (scope, about) groups before word overlap', () => {
+  const days = [
+    { date: '2026-12-01', reflection: { lessons: [{ lesson: 'Gold cards sized 1 lost on NFP days; size gold at 0.5 into tier-1 US data.', scope: 'card', about: 'GOLD' }, { lesson: 'The 14:30 update helped once.', scope: 'process', about: '' }] } },
+    { date: '2026-12-03', reflection: { lessons: [{ lesson: 'Gold was again sized 1 into US data and lost.', scope: 'card', about: 'gold' }, { lesson: 'STRONG conviction cards did no better than plain cards.', scope: 'conviction', about: '' }] } },
+    { date: '2026-12-04', reflection: { lessons: [{ lesson: 'Plain cards matched STRONG conviction cards again; conviction did not add.', scope: 'conviction', about: '' }] } },
+    { date: '2026-12-02', reflection: null },
+  ];
+  const th = lessonThemes(days);
+  assert.deepEqual(th.map(x => [x.scope, x.about, x.count]), [['conviction', '', 2], ['card', 'gold', 2]], 'equal counts: the most recent first');
+  assert.deepEqual(th[1].dates, ['2026-12-01', '2026-12-03']); assert.equal(th[0].latest, '2026-12-04'); assert.equal(th[1].lessons.length, 2);
+  assert.deepEqual(lessonThemes(days, { min: 1 }).map(x => x.count), [2, 2, 1]);
+  assert.deepEqual(lessonThemes([]), []); assert.deepEqual(lessonThemes(null), []);
+  const txt = lessonThemesText(th, { days: 30 });
+  assert.match(txt, /Not evidence, not tested/); assert.match(txt, /\[card · gold\] seen on 2 days \(2026-12-01, 2026-12-03\)/); assert.match(txt, /conviction did not add/);
+  assert.match(lessonThemesText([], { days: 30 }), /no lesson recurred across the last 30/);
 });
 
 console.log(`deskReflect: ${n} tests passed`);

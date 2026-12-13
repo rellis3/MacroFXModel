@@ -298,7 +298,7 @@ import { buildGlobalRead as _buildGlobalRead, recordRow as _grRecordRow, snapsho
 import { assembleGlobalReadInput as _grAssemble, GLOBAL_READ_ENDPOINTS as _GR_ENDPOINTS } from './js/globalReadInputs.js';
 import { parseRole as _deskParseRole, buildStagePrompt as _deskStagePrompt } from './js/deskRoles.js';
 import { scoreDay as _dsScoreDay, eligible as _dsEligible, windowFor as _dsWindow, record as _dsRecord, londonMs as _dsLondonMs } from './js/deskScore.js';
-import { reflectionSections as _dsReflectSections, memoryFeed as _dsMemoryFeed, movers as _dsMovers } from './js/deskReflect.js';
+import { reflectionSections as _dsReflectSections, memoryFeed as _dsMemoryFeed, movers as _dsMovers, lessonThemes as _dsLessonThemes, lessonThemesText as _dsLessonThemesText } from './js/deskReflect.js';
 import { scoreRunDay as _ascScoreRunDay, compactDay as _ascCompact, upsertDay as _ascUpsert, scorecard as _ascCard, trackRecordSections as _ascSections, trackRecordText as _ascText } from './js/analystScorecard.js';
 import { validateReflection as _dsValidateReflection, validateNewsletterIssue as _dsValidateIssue, validateSessionUpdate as _duValidate } from './js/deskSchemas.js';
 import { SLOTS as _DU_SLOTS, slotMs as _duSlotMs, isReleaseSlot as _duIsRelease, releaseSlotDue as _duReleaseDue, releaseText as _duReleaseText, pricedAtMeeting as _duPricedAt, isDecision as _duIsDecision, orderedSlots as _duOrdered, marketSince as _duMarketSince, marketText as _duMarketText, liveView as _duLiveView, scoreUpdates as _duScoreUpdates } from './js/deskUpdate.js';
@@ -5611,13 +5611,17 @@ app.get('/api/desk-score/record', async (_req, res) => {
   try { res.set('Cache-Control', 'no-store'); const days = await _dsLoadIndex(); res.json({ ok: true, record: _dsRecord(days, { seed: _DS_SEED }), attribution: _atRecord(days), days: days.slice(-60), job: _dsJob }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+/** The last n scored days with their reflections (oldest first), for the memory feed and the theory desk's lesson themes (2026-12-13). */
+async function _dsReflections(n = 30) {
+  const idx = (await _dsLoadIndex()).slice(-n);
+  return Promise.all(idx.map(async r => { const ref = await kv.get(_DS_REFLECT_KEY(r.date)).catch(() => null); return { date: r.date, score: r, reflection: ref ? JSON.parse(ref) : null, savedAt: r.savedAt }; }));
+}
 // GET /api/desk-memory: the last five days' reflections, for the morning evidence clerk (Desk Pack feed desk-memory)
 app.get('/api/desk-memory', async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const idx = (await _dsLoadIndex()).slice(-5);
-    const days = await Promise.all(idx.map(async r => { const ref = await kv.get(_DS_REFLECT_KEY(r.date)); return { date: r.date, score: r, reflection: ref ? JSON.parse(ref) : null, savedAt: r.savedAt }; }));
-    res.json({ ok: true, ..._dsMemoryFeed(days) });
+    const all = await _dsReflections(30), days = all.slice(-5);
+    res.json({ ok: true, ..._dsMemoryFeed(days), themes: { label: 'lessons that recurred on two or more of the last 30 scored days; one-day anecdotes, not evidence', days: all.length, rows: _dsLessonThemes(all) } });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // POST /api/desk-score/run?date=YYYY-MM-DD: score a day now (only once its 21:00 London window has closed)
@@ -6194,11 +6198,13 @@ async function _tdRun() {
   const { DESK_EVIDENCE, evidenceBrief } = await import('./js/deskEvidence.js');
   _tdOpsNow(); const rows = _roCache.rows ?? [];
   const idx = await _dsLoadIndex().catch(() => []);
+  const reflections = await _dsReflections(30).catch(() => []);   // the memory bridge (2026-12-13): repeated reflection lessons are candidate questions
   const date = _dpLondonDate(Date.now());
   const { system, prompt } = _deskStagePrompt({ role, pack: { date }, ledger: DESK_EVIDENCE, sections: [
     ['The Evidence Book (every entry: [tag] claim -> use)', evidenceBrief(DESK_EVIDENCE)],
     ['The research register (id [status] question -> next)', _tdRegisterText(rows)],
     ["The desk's scored record (Phase 4)", idx.length ? { record: _dsRecord(idx, { seed: _DS_SEED }), attribution: _atRecord(idx), lastDays: idx.slice(-20).map(d => ({ date: d.date, S: d.S, counts: d.eligible, scored: d.scored })) } : '(no scored days yet)'],
+    ["The desk's repeated lessons (end-of-day reviews that said the same thing on two or more days)", _dsLessonThemesText(_dsLessonThemes(reflections), { days: reflections.length })],
     ['151 Trading Strategies: the screen of the book against this repo', [_tdSection(_tdRead('education/151_STRATEGIES_PROPOSALS.md'), '3.', 6000), _tdSection(_tdRead('education/151_STRATEGIES_PROPOSALS.md'), '4.', 4000)].join('\n\n')],
     ["QuantConnect strategy notes (outline)", _tdOutline(_tdRead('education/quantconnect_strategies.md'))],
     ['QuantConnect blog notes (outline)', _tdOutline(_tdRead('education/quantconnect_blogs.md'))],
@@ -7794,18 +7800,19 @@ app.get('/api/research-hub', _agentsGate, async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const sh = await _rhShelf(), safe = p => p.catch(() => null);
-    const [st, queue, lib, bq, concepts, roeReg, roeIdx] = await Promise.all([
+    const [st, queue, lib, bq, concepts, roeReg, roeIdx, theoryRaw] = await Promise.all([
       safe(_rcStore()), safe(_rhQueue()), safe(_rpGet(_LIT.papers, null)), safe(_rpGet(_RL.queue, null)), safe(_libApi.concepts.cards()),
-      safe(_ROE.readRegistry(kv)), _r2Ok() ? safe(_r2GetJSON(_ROE.QUESTIONS_INDEX_KEY)) : null,
+      safe(_ROE.readRegistry(kv)), _r2Ok() ? safe(_r2GetJSON(_ROE.QUESTIONS_INDEX_KEY)) : null, safe(kv.get(_TD_KEY)),
     ]);
+    const theory = _RHUB.theoryForHub(theoryRaw ? JSON.parse(theoryRaw) : null);   // the theory desk's Saturday proposals on the Ask step (2026-12-13)
     const rooms = st ? st.cases.map(c => _RRM.roomSummary(c, _rmJob(c.id), { links: _RRM.registerLinks(c, { cards: sh.cards ?? [], rows: sh.register ?? [] }) })) : null;
     const roeGroups = roeIdx ? _ROE.boardGroups(roeIdx) : null;
     const roe = roeReg || roeGroups ? { questions: roeGroups ? roeGroups.reduce((n, g) => n + g.rows.length, 0) : null, status: roeReg ? _ROE.boardStatus(roeReg).message : '' } : null;
     const papers = Array.isArray(lib) ? { count: lib.length, read: lib.filter(p => p.notes?.claim).length } : null;
     const backlog = bq?.items ? { pending: bq.items.filter(x => x.status === 'pending').length } : null;
     const evidence = sh.evidence ?? null, today = _dpLondonDate(Date.now());
-    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, today });
-    res.json({ ok: true, map, lanes: _RHUB.LANES, today,
+    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, theory, today });
+    res.json({ ok: true, map, lanes: _RHUB.LANES, today, theory,
       agendas: sh.agendas, register: (sh.register ?? []).filter(r => _RHUB.REG_LIVE.includes(r.status)), forward: (sh.register ?? []).filter(r => r.status === 'FORWARD'),
       intake: (sh.intake ?? []).slice(-40).reverse(), queue: queue.items.slice(0, 60), lessons: sh.lessons,
       rooms: (rooms ?? []).filter(r => r.status === 'open').slice(0, 8), shared: { configured: !!(process.env.RESEARCH_READ_TOKEN || process.env.ROE_PUSH_TOKEN) } });

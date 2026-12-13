@@ -192,3 +192,14 @@ test('Research QA summary: codes from QA.json, PASS when none, banking blocked o
   assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', blocksBanking: false });
   assert.equal(H.qaSummary('not json'), null); assert.equal(H.QA_FILE('x-y'), 'analysis/output/x-y/QA.json');
 });
+
+test('the theory desk on the hub: proposals cut to the Ask step, a tile with the count, never a result word added', () => {
+  const rec = { week: '2026-W50', date: '2026-12-12', headline: 'Three questions from the repeated lessons', label: 'proposals to pre-register, not results',
+    theories: [{ title: 'Gold size into tier-1 US data', variable: 'v', condition: 'c', horizons: '1-5 days', benchmark: 'b', placebo: 'p', priority: 'high', near: [{ kind: 'register', id: 'gold-nfp', status: 'BANKED', score: 0.6 }] }, { title: 'T2', variable: 'v2', benchmark: 'b2', placebo: 'p2', priority: 'odd' }] };
+  const th = H.theoryForHub(rec);
+  assert.equal(th.theories.length, 2); assert.deepEqual(th.theories[0].near, [{ kind: 'register', id: 'gold-nfp', status: 'BANKED' }]); assert.equal(th.theories[1].priority, 'medium'); assert.equal(th.theories[1].n, 2);
+  assert.equal(H.theoryForHub(null), null); assert.equal(H.theoryForHub({ ok: false }), null);
+  const tile = H.hubMap({ theory: th }).find(s => s.id === 'ask').tiles.find(t => t.label === 'Theory desk proposals');
+  assert.equal(tile.value, 2); assert.match(tile.hint, /2026-W50 · 1 not near a banked study · proposals, not results/);
+  assert.equal(H.hubMap({}).find(s => s.id === 'ask').tiles.find(t => t.label === 'Theory desk proposals').value, null);
+});

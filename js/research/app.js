@@ -2,7 +2,7 @@
 // Server: /api/research-room* (js/researchRoom.js) for the rooms, the table and short remarks; /api/research-pod/brief for the translator;
 // /api/research-pod/case/{reply,review,status} for rounds, the Head and parking (the same case machinery the Desk Office uses).
 import { esc, roomsList, tableHtml, guestsBox, stageLine, conversationHtml, briefCard, SHAPES, LABEL, verdictChip } from './roomView.js';
-import { loopHtml, agendasHtml, registerHtml, latestHtml, queueHtml, intakeHtml } from './hubView.js';
+import { loopHtml, agendasHtml, theoryHtml, theoryRoomText, registerHtml, latestHtml, queueHtml, intakeHtml } from './hubView.js';
 
 const $ = id => document.getElementById(id);
 const S = { view: null, id: null, poll: null, data: null, filter: null, to: 'all', shape: null, brief: null, lastCount: -1, pics: [], hub: null, lane: 'auto', fromCard: null };
@@ -166,6 +166,7 @@ async function loadHub(view = 'home', anchor = null) {
     const d = S.hub = await api('/api/research-hub');
     $('hubLoop').innerHTML = loopHtml(d.map);
     $('hubAgendas').innerHTML = agendasHtml(d.agendas);
+    $('hubTheory').innerHTML = theoryHtml(d.theory);
     $('hubReg').innerHTML = registerHtml(d.register, { forward: d.forward, today: d.today });
     $('hubLatest').innerHTML = latestHtml(d.map.find(s => s.id === 'known')?.latest);
     $('hubIntake').innerHTML = intakeHtml(d.intake?.slice(0, 6) ?? null);
@@ -185,6 +186,12 @@ function wireHub() {
     const c = (S.hub?.agendas ?? []).flatMap(a => a.cards.map(x => ({ ...x, agenda: a.title }))).find(x => x.key === b.dataset.card); if (!c) return;
     S.fromCard = `${c.key} ${c.title} ${c.text}`;
     $('niText').value = `From the Director's agenda "${c.agenda}", Q${c.n} (${c.score ?? '?'}/15): ${c.title}.\n\n${c.text}`;
+    location.hash = 'new';
+  });
+  $('hubTheory').addEventListener('click', e => {
+    const b = e.target.closest('[data-theory]'); if (!b) return;
+    const t = (S.hub?.theory?.theories ?? []).find(x => String(x.n) === b.dataset.theory); if (!t) return;
+    S.fromCard = null; $('niText').value = theoryRoomText(t, S.hub.theory);
     location.hash = 'new';
   });
   $('inLanes').addEventListener('click', e => { const b = e.target.closest('[data-lane]'); if (!b) return; S.lane = b.dataset.lane; document.querySelectorAll('#inLanes [data-lane]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.lane === S.lane))); });

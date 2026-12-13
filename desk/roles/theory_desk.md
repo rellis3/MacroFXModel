@@ -28,3 +28,7 @@ House rules:
   say so in "power" and lower its priority.
 - Prefer questions whose answer would change what the desk does tomorrow: a card, a size, a stage of the pipeline.
 - Name your source for each one: the note heading, the paper title, the ledger id or the scored-history fact.
+- The desk's repeated lessons (end-of-day reviews that said the same thing on two or more days) are the cheapest
+  questions you have, because they came from the desk's own scored record. They are anecdotes, not evidence. When one
+  is testable, propose it like any other theory, name the dates it came from in "source", and never treat the repeat
+  itself as a finding.
