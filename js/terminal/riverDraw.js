@@ -23,6 +23,15 @@ export function fmtPrice(v, ref = v) {
   return !fin(v) ? '' : a >= 1000 ? v.toFixed(1) : a >= 100 ? v.toFixed(2) : a >= 20 ? v.toFixed(3) : v.toFixed(5);
 }
 
+/** Round price levels inside [lo, hi] for an axis: about `want` of them, a step of 1, 2 or 5 times a power of ten. Returns [] if the range is not a range. */
+export function priceTicks(lo, hi, want = 5) {
+  if (!fin(lo) || !fin(hi) || !(hi > lo) || !(want >= 1)) return [];
+  const raw = (hi - lo) / want, mag = 10 ** Math.floor(Math.log10(raw)), n = raw / mag;
+  const step = (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag, out = [];      // nearest of 1/2/5, not the next one up, so a range never collapses to two ticks
+  for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi + step * 1e-9 && out.length < 200; i++) out.push(i * step);
+  return out;
+}
+
 /** The price range the picture must hold: the day so far, the outer band, the levels (only those within 1.5x the band's reach). */
 export function priceRange(d, replay = null) {
   const vals = [...(d.past?.H ?? []), ...(d.past?.L ?? []), d.price, d.open];

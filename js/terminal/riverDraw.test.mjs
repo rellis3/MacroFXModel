@@ -1,7 +1,7 @@
 // js/terminal/riverDraw.test.mjs: the pure parts of the river renderer (the 3D valley's density grid, the words, the price range).
 // Run: node js/terminal/riverDraw.test.mjs
 import assert from 'node:assert/strict';
-import { densityGrid, priceRange, riverWords, bookWords, scorecardGates, scorecardWords, drawScorecard } from './riverDraw.js';
+import { densityGrid, priceRange, priceTicks, riverWords, bookWords, scorecardGates, scorecardWords, drawScorecard } from './riverDraw.js';
 
 const d = { ok: true, inst: 'EURUSD', k: 86, price: 1, open: 1, past: { C: [1], H: [1.01], L: [0.99] }, close: [0.98, 0.99, 1, 1.01, 1.02], library: { used: 100 },
   paths: [{ pts: [1, 1.01] }, { pts: [1, 0.99] }, { pts: [1, 1] }] };
@@ -14,6 +14,19 @@ assert.ok(sdOf(g.rows[1]) > 2 * sdOf(g.rows[0]), 'the hill widens as the paths s
 assert.ok(Math.abs(g.rows[1][14] - g.rows[1][26]) < 1e-9, 'paths placed symmetrically give a symmetric hill');
 assert.equal(densityGrid({ paths: [] }), null);
 const [lo, hi] = priceRange({ ...d, bands: [{ slot: 88, q: [0.98, 0.99, 1, 1.01, 1.02] }] }); assert.ok(lo < 0.98 && hi > 1.02, "the 90% band sits inside the range");
+
+// the price axis: round levels the eye reads, on every scale the desk trades (FX, JPY, gold, an index)
+for (const [lo, hi] of [[1.0512, 1.0638], [152.1, 155.4], [2611.3, 2694.8], [19840, 21260], [0.00031, 0.00047]]) {
+  const t = priceTicks(lo, hi, 5);
+  assert.ok(t.length >= 3 && t.length <= 11, `${lo}-${hi}: ${t.length} ticks is a readable number`);
+  assert.ok(t.every(v => v >= lo && v <= hi), 'every tick is inside the range');
+  const step = t[1] - t[0];
+  assert.ok(t.every((v, i) => i === 0 || Math.abs(v - t[i - 1] - step) < Math.abs(step) * 1e-6), 'the ticks are evenly spaced');
+  const mant = Math.abs(step) / 10 ** Math.floor(Math.log10(Math.abs(step)));
+  assert.ok([1, 2, 5, 10].some(m => Math.abs(mant - m) < 1e-6), `the step ${step} is 1, 2 or 5 times a power of ten`);
+}
+assert.ok(priceTicks(1, 2, 10).length > priceTicks(1, 2, 3).length, 'asking for more ticks gives more');
+for (const bad of [[1, 1], [2, 1], [NaN, 1], [1, Infinity]]) assert.deepEqual(priceTicks(...bad), [], 'a range that is not a range gives no ticks');
 assert.match(riverWords({ ...d, lastSession: true, date: '2026-12-11', k: 28 }), /Markets are closed.*07:00 on 2026-12-11/);
 assert.equal(bookWords({ ok: false }), null);
 // the scorecard: states from the result files, and the drawing runs on every panel without throwing

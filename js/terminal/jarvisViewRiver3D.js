@@ -15,14 +15,28 @@
 // passed its calibration test (prereg Q3), so there is no SHOW scene and no say() here.
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
-import { densityGrid, priceRange, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
+import { densityGrid, priceRange, priceTicks, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
 import { buildTree } from './riverTree.js';
 
-const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72;
+const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72, RISE_T = 9;   // RISE_T: slots the ridge, the tree and the chosen line take to climb out of the NOW gate
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
-const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null };
+const S = { key: 'EURUSD', d: null, at: 0, busy: null, list: null, builtFor: null, t0: 0, spin: null, posed: null };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), THREAD_A = n => Math.min(0.22, 4 / (n || 1) + 0.02);
 const chosen = api => { const s = api.st?.sel, l = S.list ?? KEYS; return l.includes(s) ? s : S.key; };
+
+/** A drawn, tappable button on the glass (a phone has no wheel and no hover, so the market and the camera are buttons). Returns the x the next one starts at. */
+function btn(ctx, g, label, x, y, key, on = false) {
+  const F = g.compact ? 10 : 12, pad = g.compact ? 7 : 9, h = g.compact ? 24 : 26;
+  ctx.font = `${on ? 600 : 400} ${F}px ui-monospace,monospace`;
+  const w = Math.max(h, ctx.measureText(label).width + pad * 2);
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y - h / 2, w, h, 6); else ctx.rect(x, y - h / 2, w, h);
+  ctx.globalAlpha = on ? 0.5 : 0.28; ctx.strokeStyle = g.C.blue; ctx.lineWidth = 1; ctx.stroke();
+  ctx.globalAlpha = 1; ctx.fillStyle = on ? g.C.tx : g.C.tx2; ctx.textAlign = 'center';
+  ctx.fillText(label, x + w / 2, y); ctx.textAlign = 'left';
+  g.hit(key, x + w / 2, y);
+  return x + w + 6;
+}
 
 async function load(api, key = null, force = false) {
   if (S.busy) return S.busy;
@@ -48,7 +62,7 @@ function setup(L, H, api) {
   function build(g) {
     dispose(); const d = S.d; C0 = g.C; S.builtFor = d; S.t0 = g.t; if (!d?.ok) return;
     const [p0, p1] = priceRange(d), Z = p => -WID / 2 + (p - p0) / (p1 - p0) * WID, k = d.k;
-    geo = { p0, p1, Z, k };
+    geo = { p0, p1, Z, k, gh: HU * 0.3 };
     grp = new THREE.Group(); scene.add(grp);
     const C = g.C;
     // the floor: hour posts and a frame
@@ -56,6 +70,10 @@ function setup(L, H, api) {
     for (let h = 0; h <= 22; h += 2) fl.push([X(h * 4), 0, -WID / 2, X(h * 4), 0, WID / 2]);
     fl.push([X(0), 0, -WID / 2, X(SLOTS), 0, -WID / 2], [X(0), 0, WID / 2, X(SLOTS), 0, WID / 2]);
     grp.add(kit.segments(fl, C.blue, 0.1));
+    // the PRICE AXIS: round price levels run the length of the floor and are named at both ends, so the valley is in money, not in nothing
+    geo.ticks = priceTicks(p0, p1, 5);
+    const pl = geo.ticks.map(v => [X(0), 0, Z(v), X(SLOTS), 0, Z(v)]);
+    if (pl.length) grp.add(kit.segments(pl, C.blue, 0.085));
     // the day so far
     const past = (d.past?.C ?? []).slice(0, k);
     if (past.length) {
@@ -63,8 +81,10 @@ function setup(L, H, api) {
       grp.add(kit.line(pts, C.tx, 6, 0.08)); grp.add(kit.line(pts, C.tx, 2, 0.8));
     }
     // the NOW gate
-    const gate = [[X(k), 0, -WID / 2, X(k), 0, WID / 2], [X(k), 0, -WID / 2, X(k), HU * 1.05, -WID / 2], [X(k), 0, WID / 2, X(k), HU * 1.05, WID / 2], [X(k), HU * 1.05, -WID / 2, X(k), HU * 1.05, WID / 2]];
-    grp.add(kit.lineSegs(gate, C.tx, 1.4, 0.55));
+    // (short uprights, not a full-height white frame: at a low camera the frame read as a giant white spike through the picture)
+    const gh = HU * 0.3;
+    const gate = [[X(k), 0, -WID / 2, X(k), 0, WID / 2], [X(k), 0, -WID / 2, X(k), gh, -WID / 2], [X(k), 0, WID / 2, X(k), gh, WID / 2]];
+    grp.add(kit.lineSegs(gate, C.tx, 1.1, 0.26));
     const now = kit.flare(C.tx, 0.5, 0.9); now.position.set(X(k), 0.05, Z(d.price)); grp.add(now);
     // the futures, as a BRANCHING TIMELINE TREE (owner 2026-12-13): the equally weighted sample paths are bundled, and a
     // bundle forks where its members stop agreeing (js/terminal/riverTree.js). A branch's HEIGHT and WIDTH are both its
@@ -74,16 +94,18 @@ function setup(L, H, api) {
     geo.tree = tree;
     const yOf = sh => 0.05 + Math.sqrt(sh) * HU * 0.92;
     const RAMP = 6;                                                   // slots over which a branch eases from its parent's height to its own: a bough tapers, it does not step
+    const lift = i => 0.05 + Math.min(1, (i + 1) / RISE_T);           // and the whole tree GROWS OUT OF THE GATE over the first two hours: at full height from slot one it read as a pipe hanging in the air
     const trunks = [];
     for (const b of tree.branches) {
       const pts = [];
       const yA = b.parent < 0 ? yOf(1) : yOf(tree.branches[b.parent].share), yB = yOf(b.share);
-      if (b.parent < 0) pts.push([X(k), yA, Z(d.price)]);
-      else if (Number.isFinite(b.yJoin)) pts.push([X(k + 1 + b.s0), yA, Z(clamp(b.yJoin, p0, p1))]);
-      for (let i = (pts.length ? b.s0 + 1 : b.s0); i <= b.s1; i++) {
+      const at = (i, y) => 0.05 + (y - 0.05) * Math.min(1, (i + 1) / RISE_T);
+      if (b.parent < 0) pts.push([X(k), 0.05, Z(d.price)]);
+      else if (Number.isFinite(b.yJoin)) pts.push([X(k + 1 + b.s0), at(b.s0, yA), Z(clamp(b.yJoin, p0, p1))]);
+      for (let i = (pts.length && b.parent >= 0 ? b.s0 + 1 : b.s0); i <= b.s1; i++) {
         const v = b.y[i - b.s0];
         const t = Math.min(1, (i - b.s0) / RAMP), ease = t * t * (3 - 2 * t);
-        if (Number.isFinite(v)) pts.push([X(k + 1 + i), yA + (yB - yA) * ease, Z(clamp(v, p0, p1))]);
+        if (Number.isFinite(v)) pts.push([X(k + 1 + i), at(i, yA + (yB - yA) * ease), Z(clamp(v, p0, p1))]);
       }
       if (pts.length < 2) continue;
       const w = Math.max(0.8, Math.sqrt(b.share) * 9);
@@ -96,16 +118,20 @@ function setup(L, H, api) {
     const dg = densityGrid(d, NZ, [p0, p1]);
     if (dg) {
       const nx = dg.rows.length + 1, pos = new Float32Array(nx * NZ * 3), col = new Float32Array(nx * NZ * 3), cA = new THREE.Color(C.blue), cB = new THREE.Color(C.tx), c = new THREE.Color();
-      const ref = Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1, hOf = v => Math.min(1.15, Math.pow(v / ref, 0.8)) * HU;   // scaled to the ridge an hour out, so the first quarter-hour's spike does not flatten the rest
+      // Scaled to the ridge an hour out, and RAMPED over that first hour. Every path leaves the gate at one price, so the first three
+      // quarter-hours all pin the ceiling: without the ramp the ridge (and the line riding it) shot to full height in one 15-minute
+      // step and fell back, which read as a white spike through the picture (owner, 2026-12-13). The ridge now rises out of the gate.
+      const ref = Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1, RISE = RISE_T;
+      const hOf = (v, i) => Math.min(1.15, Math.pow(v / ref, 0.8)) * HU * Math.min(1, i / RISE);
       for (let i = 0; i < nx; i++) for (let j = 0; j < NZ; j++) {
-        const v = i === 0 ? 0 : dg.rows[i - 1][j], h = hOf(v), o = (i * NZ + j) * 3;
+        const v = i === 0 ? 0 : dg.rows[i - 1][j], h = hOf(v, i), o = (i * NZ + j) * 3;
         pos[o] = X(k + i); pos[o + 1] = h; pos[o + 2] = -WID / 2 + j / (NZ - 1) * WID;
         const f = clamp(h / HU, 0, 1); c.copy(cA).multiplyScalar(0.25 + 0.55 * f).lerp(cB, f ** 3 * 0.6); col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
       }
       const idx = [];
       for (let i = 0; i < nx - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j, b = a + NZ; idx.push(a, b, a + 1, b, b + 1, a + 1); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.setIndex(idx); sg.computeVertexNormals();
-      surf = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false }));
+      surf = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false }));
       grp.add(surf);
       // contour ribs across the ridge every hour, and along it every few price cells: the hologram wireframe
       const ribs = [];
@@ -117,20 +143,20 @@ function setup(L, H, api) {
     // the chosen line (phase 3): the most typical real path once the layers have leaned the cloud, riding over the ridge in gold; runners-up faint on the floor
     if (d.chosen?.pts?.length) {
       // it rides the ridge: its height is how many worlds pass where it goes, so it shows it is a typical path, not an outlier
-      const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1;
-      const crest = (i, p) => { if (!dg) return 0; const r = dg.rows[Math.min(dg.rows.length - 1, i)], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0; return Math.min(1.15, Math.pow((r[j0] * (1 - f) + r[Math.min(NZ - 1, j0 + 1)] * f) / ref, 0.8)) * HU; };
+      const ref = dg ? Math.max(...dg.rows[Math.min(dg.rows.length - 1, 3)]) || dg.peak || 1 : 1, RISE = RISE_T;
+      const crest = (i, p) => { if (!dg) return 0; const r = dg.rows[Math.min(dg.rows.length - 1, i)], c = clamp((p - p0) / (p1 - p0) * (NZ - 1), 0, NZ - 1), j0 = Math.floor(c), f = c - j0; return Math.min(1.15, Math.pow((r[j0] * (1 - f) + r[Math.min(NZ - 1, j0 + 1)] * f) / ref, 0.8)) * HU * Math.min(1, (i + 1) / RISE); };
       const pts = [[X(k), 0.12, Z(d.price)], ...d.chosen.pts.map((p, i) => [X(k + i + 1), crest(i, p) + 0.14, Z(clamp(p, p0, p1))])];
       geo.chosenPts = pts;
-      chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.tx, 2.6, 0.95), head: kit.flare(C.tx, 0.7, 0.95) };
+      chLine = { glow: kit.line(pts, C.gold, 10, 0.2), core: kit.line(pts, C.gold, 2.6, 0.95), head: kit.flare(C.gold, 0.6, 0.9) };
       grp.add(chLine.glow, chLine.core, chLine.head);
       const rs = [];
       for (const r of d.chosen.runners ?? []) { let prev = [X(k), 0.03, Z(d.price)]; r.pts.forEach((v, i) => { const q = [X(k + i + 1), 0.03, Z(clamp(v, p0, p1))]; rs.push([...prev, ...q]); prev = q; }); }
-      if (rs.length) { runners = kit.lineSegs(rs, C.tx, 1, 0.1); grp.add(runners); }
+      if (rs.length) { runners = kit.lineSegs(rs, C.tx, 1, 0.05); grp.add(runners); }
     }
     // the 5% and 95% rails along the floor
     for (const qi of [0, 4]) {
       const pts = [[X(k), 0.03, Z(d.price)], ...(d.bands ?? []).map(b => [X(b.slot), 0.03, Z(b.q[qi])])];
-      if (pts.length > 1) grp.add(kit.line(pts, C.gold, 2, 0.85));
+      if (pts.length > 1) grp.add(kit.line(pts, C.gold, 1.6, 0.42));            // dimmer than the chosen line, which is the same gold
     }
   }
 
@@ -141,9 +167,12 @@ function setup(L, H, api) {
       if (S.builtFor !== S.d || C0?.blue !== g.C.blue) build(g);
       const st = api.st;
       if (st.sel === 'mv:prev' || st.sel === 'mv:next') { const l = S.list ?? KEYS, i = Math.max(0, l.indexOf(S.key)); st.sel = l[(i + (st.sel === 'mv:next' ? 1 : -1) + l.length) % l.length]; api.blip?.(780, 0.05); }
+      // the camera buttons: a phone has no wheel, so zoom and the home pose are on the glass as well as under two fingers
+      if (st.sel === 'mv:zin' || st.sel === 'mv:zout') { st.zoom = clamp((st.zoom ?? 1) * (st.sel === 'mv:zin' ? 1.25 : 0.8), 0.4, 3.5); st.sel = null; api.blip?.(700, 0.04); }
+      if (st.sel === 'mv:home') { Object.assign(st, { yaw: 0.35, pitch: -0.45, zoom: 1 }); st.sel = null; api.blip?.(620, 0.05); }
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
-      if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.10 * r; }
+      if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.15 * r; }
       const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
       // threads is a Group of per-branch lines (the tree), so fade each child by its own base opacity
       if (threads) { const f = r * (chLine ? 1 - 0.6 * cr : 1); for (const o of threads.children) if (o.material) o.material.opacity = (o.userData.a0 ?? 0.2) * f; }
@@ -151,31 +180,73 @@ function setup(L, H, api) {
         const P = geo.chosenPts, n = Math.max(2, Math.round(P.length * cr)), part = P.slice(0, n);
         if (chLine.n !== n) {                                              // rebuilt as it grows: a fat line keeps the instance count it was first drawn with
           for (const kk of ['glow', 'core']) { grp.remove(chLine[kk]); kit.forget(chLine[kk]); }
-          chLine.glow = kit.line(part, g.C.gold, 10, 0.2); chLine.core = kit.line(part, g.C.tx, 2.6, 0.95); grp.add(chLine.glow, chLine.core); chLine.n = n;
+          chLine.glow = kit.line(part, g.C.gold, 10, 0.2); chLine.core = kit.line(part, g.C.gold, 2.6, 0.95); grp.add(chLine.glow, chLine.core); chLine.n = n;
         }
         chLine.glow.visible = chLine.core.visible = chLine.head.visible = cr > 0; chLine.head.position.set(...part[part.length - 1]);
-        if (runners) runners.material.opacity = 0.1 * cr;
+        if (runners) runners.material.opacity = 0.05 * cr;
       }
+      // the valley is 14 units long, so a tall phone frame needs the camera further back or the day runs off the side (it did)
       const aspect = g.W / Math.max(1, g.H), glide = H.calm ? 0 : Math.sin(t * 0.09) * 0.08;
-      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.35) + glide }, { dist: (aspect < 1 ? 24 : 17), elev: 0.5, target: [geo ? X(geo.k) * 0.4 : 0, 0.6, 0] });
+      const tall = aspect < 0.75;
+      if (tall !== S.posed) { S.posed = tall; st.yaw = tall ? 0.95 : 0.35; }     // portrait: the day runs away from you, so all 22 hours fit down the frame
+      const dist = tall ? 25 : aspect < 1 ? 26 : 17;
+      H.orbit(camera, { ...st, yaw: (st.yaw ?? 0.35) + glide }, { dist, elev: tall ? 0.42 : 0.5, target: [tall ? 0 : (geo ? X(geo.k) * 0.4 : 0), tall ? 0.9 : 0.6, 0] });
     },
     overlay(ctx, g) {
       const d = S.d, C = g.C, F = g.compact ? 10 : 12; ctx.save(); ctx.textBaseline = 'middle';
       ctx.font = `600 ${F + 3}px ui-monospace,monospace`; ctx.fillStyle = C.tx; ctx.textAlign = 'left';
-      const x0 = g.compact ? 16 : 40, y0 = g.compact ? 70 : 96;
+      const x0 = g.compact ? 14 : 40, y0 = g.compact ? 70 : 96;
       if (!d?.ok) { ctx.fillText(d?.error ?? 'Reading the Multiverse...', x0, y0); ctx.restore(); return; }
       ctx.fillText(`THE MULTIVERSE · ${d.inst}${d.lastSession ? ` · replay of ${d.date}` : ''}`, x0, y0);
       ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
-      ctx.fillText(`${d.library?.used ?? '?'} past London sessions like today · ridge = where they bunch · gold = 5% and 95% · how far, never which way · being scored`, x0, y0 + F * 1.6);
-      if (d.chosen && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(`the bright line: the most typical past session once the layers lean it · ${(d.chosen.pUp * 100).toFixed(1)}% up (each layer at its tested rate) · ${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}`, x0, y0 + F * 3); }
-      const words = riverWords(d, null); if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 60); }
-      if (!g.compact) { ctx.fillStyle = C.tx2; ctx.textAlign = 'right'; ctx.fillText('◂ PREV    NEXT ▸', g.W - x0, y0); g.hit('mv:prev', g.W - x0 - 100, y0); g.hit('mv:next', g.W - x0 - 20, y0); }
+      ctx.fillText(g.compact ? `${d.library?.used ?? '?'} past sessions like today · how far, never which way`
+        : `${d.library?.used ?? '?'} past London sessions like today · ridge = where they bunch · how far, never which way · being scored`, x0, y0 + F * 1.6);
+      if (d.chosen && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(`the gold line: the most typical past session once the layers lean it · ${(d.chosen.pUp * 100).toFixed(1)}% up (each layer at its tested rate) · ${d.chosen.date}${d.chosen.mirror ? ' mirrored' : ''}`, x0, y0 + F * 3); }
+      // the controls, drawn on a PHONE as well as a desktop: the market was PREV/NEXT text hidden behind !compact, so a phone was stuck on one market
+      const bar = y0 + F * (g.compact ? 3.6 : 5.2);
+      let bx = btn(ctx, g, '◂', x0, bar, 'mv:prev');
+      bx = btn(ctx, g, d.inst, bx, bar, 'mv:next', true);
+      bx = btn(ctx, g, '▸', bx, bar, 'mv:next') + (g.compact ? 8 : 16);
+      bx = btn(ctx, g, '−', bx, bar, 'mv:zout');
+      bx = btn(ctx, g, '+', bx, bar, 'mv:zin');
+      btn(ctx, g, '⟲', bx, bar, 'mv:home');
+      ctx.font = `${F}px ui-monospace,monospace`;
+      // THE NUMBERS, in words. A price axis across a floor that runs away from you is never going to be read on a phone,
+      // and without it the picture says nothing you can act on (owner, 2026-12-13: "the price isn't included anywhere").
+      const cq = d.close, ch = d.chosen?.pts?.at(-1), nx = y0 + F * (g.compact ? 6.2 : 7.8);
+      ctx.fillStyle = C.tx; ctx.font = `600 ${F + 1}px ui-monospace,monospace`;
+      ctx.fillText(`now ${fmtPrice(d.price, d.price)}`, x0, nx);
+      ctx.font = `${F}px ui-monospace,monospace`; ctx.fillStyle = C.tx2;
+      if (cq?.length === 5) {
+        ctx.fillText(`9 in 10 of them close between`, x0, nx + F * 1.7);
+        ctx.fillStyle = C.gold; ctx.fillText(`${fmtPrice(cq[0], d.price)}  and  ${fmtPrice(cq[4], d.price)}`, x0, nx + F * 3.1);
+        ctx.fillStyle = C.tx2; ctx.fillText(`half of them between ${fmtPrice(cq[1], d.price)} and ${fmtPrice(cq[3], d.price)}`, x0, nx + F * 4.5);
+      }
+      if (Number.isFinite(ch)) ctx.fillText(`the most typical one ends ${fmtPrice(ch, d.price)}`, x0, nx + F * (cq?.length === 5 ? 5.9 : 1.7));
+      // the KEY: four lines that say what each colour is, because nothing on the picture said
+      const kx = x0, kRows = [[C.tx, 2.4, 'today so far'], [C.blue, 2.4, g.compact ? 'where it can still go' : 'where today can still go · thicker = more of those sessions went that way'],
+        [C.gold, 2.4, g.compact ? 'the most typical one' : 'the most typical one of them'], [C.gold, 1.6, g.compact ? '5% and 95% edges' : 'the 5% and 95% edges, along the floor']];
+      let ky = g.H - (g.compact ? 92 : 112);
+      for (const [col, w, lab] of kRows) {
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = 0.9;
+        ctx.setLineDash(w < 2 ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 18, ky); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalAlpha = 1; ctx.fillStyle = C.tx2; ctx.fillText(lab, kx + 26, ky); ky += F * 1.6;
+      }
+      const words = riverWords(d, null); if (words && !g.compact) { ctx.fillStyle = C.tx; ctx.fillText(words.length > 150 ? words.slice(0, 147) + '…' : words, x0, g.H - 34); }
       if (geo) {
         ctx.textAlign = 'center'; ctx.fillStyle = C.tx2;
         for (let h = 0; h <= 22; h += g.compact ? 6 : 2) { const p = H.toScreen([X(h * 4), 0, WID / 2 + 0.5], camera); if (p.vis) ctx.fillText(`${String(h).padStart(2, '0')}:00`, p.x, p.y); }
-        const n = H.toScreen([X(geo.k), HU * 1.12, -WID / 2], camera); if (n.vis) { ctx.fillStyle = C.tx; ctx.fillText('NOW', n.x, n.y); }
+        const n = H.toScreen([X(geo.k), geo.gh + 0.3, -WID / 2], camera); if (n.vis) { ctx.fillStyle = C.tx; ctx.fillText('NOW', n.x, n.y); }
+        // PRICE: the round levels are named at whichever end of the floor the frame is holding (on a phone the 22:00 end is off the side)
+        // the end NEAREST the camera, if the frame is holding it: on a phone the day recedes, so the near end is the one with room to read
+        const edge = (p, y, pad) => [[SLOTS + 0.35, 'left'], [-0.35, 'right']].map(([sl, al]) => ({ ...H.toScreen([X(sl), y, geo.Z(p)], camera), al }))
+          .filter(q => q.vis && q.x > (q.al === 'left' ? 4 : pad) && q.x < g.W - (q.al === 'left' ? pad : 4) && q.y > 8 && q.y < g.H - 8)
+          .sort((a, b) => a.z - b.z)[0] ?? null;
+        const taken = [];
+        for (const v of geo.ticks ?? []) { const q = edge(v, 0, F * 5); if (q && !taken.some(u => Math.abs(u.y - q.y) < F * 1.3 && Math.abs(u.x - q.x) < F * 9)) { taken.push(q); ctx.globalAlpha = 0.65; ctx.fillStyle = C.tx2; ctx.textAlign = q.al; ctx.fillText(fmtPrice(v, d.price), q.x, q.y); } }
+        ctx.globalAlpha = 1;
         const b = d.bands?.at(-1);
-        if (b) for (const [q, lab] of [[b.q[0], '5%'], [b.q[4], '95%']]) { const p = H.toScreen([X(SLOTS) + 0.4, 0, geo.Z(q)], camera); if (p.vis) { ctx.fillStyle = C.gold; ctx.textAlign = 'left'; ctx.fillText(`${lab} ${fmtPrice(q, d.price)}`, p.x, p.y); } }
+        if (b) for (const [q0, lab] of [[b.q[0], '5%'], [b.q[4], '95%']]) { const q = edge(q0, 0.25, F * 8); if (q) { ctx.fillStyle = C.gold; ctx.textAlign = q.al; ctx.fillText(`${lab} ${fmtPrice(q0, d.price)}`, q.x, q.y); } }
       }
       ctx.restore();
     },
@@ -187,7 +258,7 @@ registerJarvisModule({
   id: ID, label: 'THE MULTIVERSE',
   views: [glView({
     id: ID, label: 'THE MULTIVERSE', env: { accent: 'blue2', chrome: 'clean', scan: false }, setup,
-    onEnter: api => { S.spin = api.st.spin; Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.builtFor = null; load(api); },
+    onEnter: api => { S.spin = api.st.spin; S.posed = null; Object.assign(api.st, { yaw: 0.35, pitch: -0.45, zoom: 1, spin: false }); S.builtFor = null; load(api); },
     onLeave: api => { if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
   })],
   async render(pane, api) {
