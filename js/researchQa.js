@@ -11,6 +11,9 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 export const LOCKBOX_END = '2026-08-21';
+// data-rules, step 5: "Pass end='2026-08-22' and then keep London dates <= 2026-08-21". So a scored end of exactly 2026-08-22 is the
+// documented EXCLUSIVE bound, not data past the cut. The sweep of 2026-12-13 found five banked studies failed on that one day alone.
+export const LOCKBOX_EXCLUSIVE_END = '2026-08-22';
 export const VERDICT_WORDS = ['validated', 'null', 'underpowered', 'context'];
 
 // HOW MUCH AUTHORITY EACH OUTCOME HAS (owner, 2026-12-13: "treat the mechanical checks as gates and the heuristic ones as prompts").
@@ -25,6 +28,8 @@ const PREREG_DIRS = ['forge', 'MD files', 'oi_research_book'];
 
 // ── small helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
 export const QA_FILE_OF = slug => `analysis/output/${slug}/QA.json`;
+// The tail of a slug that names an instrument, not a question: FX pairs, the indices and the metals/energy we run.
+export const INSTRUMENT_TAIL = /^(?:[a-z]{3}(?:usd|eur|jpy|gbp|chf|aud|nzd|cad)|usd[a-z]{3}|nq|es|spx500|us30|ger40|uk100|jp225|gold|xauusd|silver|xagusd|brent|wti|oil|ng|copper|btcusd|eth)$/i;
 export const stemOf = slug => String(slug).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').toUpperCase();
 /** JSON.parse that tolerates the NaN / Infinity tokens Python's json.dump writes (gold-night-range-breakout). */
 export function parseLooseJson(text) {
@@ -69,6 +74,24 @@ export function findPrereg(slug, { root = process.cwd(), results = null } = {}) 
     const hit = readdirSync(path.join(root, d)).find(f => /PREREG/i.test(f) && f.replace(/_?PREREG.*$/i, '').toUpperCase() === stem);
     if (hit) return `${d}/${hit}`;
   }
+  // A family run: one prereg covers several instruments and the slug names the instrument (exhaustion-v2-audcad -> EXHAUSTION_V2_*).
+  // The sweep of 2026-12-13 found 30-odd banked studies reported as "prereg missing" for this reason alone. The family prereg is only
+  // accepted when the dropped segment looks like an instrument, so an unrelated slug never borrows its neighbour's registration.
+  const parts = String(slug).split(/[^a-z0-9]+/i).filter(Boolean);
+  if (parts.length > 1 && INSTRUMENT_TAIL.test(parts[parts.length - 1])) {
+    const famStem = stemOf(parts.slice(0, -1).join('-'));
+    const tail = parts[parts.length - 1].toUpperCase();
+    for (const d of PREREG_DIRS) {
+      if (!existsSync(path.join(root, d))) continue;
+      const names = readdirSync(path.join(root, d)).filter(f => /PREREG/i.test(f));
+      const exact = names.find(f => f.replace(/_?PREREG.*$/i, '').toUpperCase() === `${famStem}_${tail}`);
+      if (exact) return `${d}/${exact}`;
+      const fam = names.find(f => f.replace(/_?PREREG.*$/i, '').toUpperCase() === famStem);
+      if (fam) return `${d}/${fam}`;
+      const sib = names.find(f => f.replace(/_?PREREG.*$/i, '').toUpperCase().startsWith(`${famStem}_`));
+      if (sib) return `${d}/${sib}`;
+    }
+  }
   return null;
 }
 
@@ -102,7 +125,13 @@ export function parsePrereg(md) {
   const dataRow = Object.entries(header).find(([k]) => /^data\b|periods?$/.test(k))?.[1] ?? '';
   const bars = parseBars(`${power}\n${multiplicity}\n${gateSec}`);
   const powerTable = parsePowerTable(power);
-  const forward = /(?<!walk[- ])\bforward[- ](record|test|run|period|sample|scor)/i.test(dataRow + '\n' + gateSec + '\n' + title);
+  // A prereg that registers a HOLDOUT row of post-cut sessions, or calls itself a one-shot / lockbox holdout, has registered scoring
+  // past the lockbox: that is what forge/LOCKBOX_PROTOCOL.md's one-shot evaluation is. ladder-v2-lockbox is the case that showed this up
+  // (sweep, 2026-12-13). "Ends at the lockbox" and the like must NOT match, so the words are the ones that claim post-cut scoring.
+  const holdoutRow = Object.entries(header).find(([k]) => /^(holdout|heldout|forward|holdout sessions)$/.test(k))?.[1] ?? '';
+  const holdoutDates = [...String(holdoutRow).matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map(m => m[1]);
+  const registeredHoldout = holdoutDates.some(d => d > LOCKBOX_END) || /\b(one[- ]shot|lockbox) holdout\b|\bholdout sessions\b/i.test(title + '\n' + dataRow);
+  const forward = registeredHoldout || /(?<!walk[- ])\bforward[- ](record|test|run|period|sample|scor)/i.test(dataRow + '\n' + gateSec + '\n' + title);
   const ex = parseQaExemptions(text);
   return { title, registered, header, dataRow, sections, claim, power, multiplicity, changes, gateSec, bars, powerTable, forward,
     qaExemptions: ex.exemptions, qaExemptionsBad: ex.bad, instruments: parseInstruments(dataRow || text.slice(0, 4000)) };
@@ -195,7 +224,13 @@ export function parseResultsMd(md) {
 // ── results.json: blocks, verdict word, dates, controls, splits ────────────────────────────────────────────────────
 const SPLIT_KEY = /^(halves?|h1|h2|half_|by_year|years?(_pos)?$|oos|is_oos|out_of_sample|confirm|fit|holdout|heldout|is$|oos$|eras?$|period)/i;
 const CONTROL_KEY = /placebo|control|shuffle|benchmark|positive_control|mirror|permutation|random|null_dist|known_zero|planted/i;
+// Keys whose date is not a scored outcome date. The second group is how far a DATA FILE reaches, which says nothing about what was
+// scored: the sweep of 2026-12-13 found exit-on-fixed-entries flagged on events_covered_to (2026-11-11) while its scored span ends
+// 2026-08-17, inside the cut. Adding a key here narrows the lockbox check, so only add one whose meaning is coverage, not sample.
 const DATE_SKIP = /ran|run|generated|commit|created|updated|forward|prereg|registered|banked|^at$|At$|date$|first|start|from|begin|since|^fit$|^is$|available/i;
+// Anywhere in the path, these say the date is how far a DATA FILE reaches, not what was scored. Tested against the whole path, because
+// commodity-rules-heldout nests it two deep (cells.2.coverage.NG.1) and the lockbox check read it as a scored date to 2026-12-04.
+const COVERAGE_PATH = /(^|\.)([^.]*cover[^.]*|cache|cached|asof|as_of|fetched|built|vintage|vintages|feed|feeds|source|sources|stale|downloaded|fileEnd|file_end)(\.|$)/i;
 
 /** Every object in the results that looks like a scored block: has an n or an estimate with an interval or a verdict word. */
 export function collectBlocks(results) {
@@ -225,13 +260,17 @@ export function collectBlocks(results) {
 
 /** All keys and date strings in the results, for the control / split / lockbox checks. */
 export function scanResults(results) {
-  const keys = new Set(); const dates = [];
+  const keys = new Set(); const dates = []; const earliest = [];
   const walk = (o, p) => {
     if (!o || typeof o !== 'object') return;
     for (const [k, v] of Object.entries(o)) {
       keys.add(k);
-      if (typeof v === 'string' && dateOf(v) && !DATE_SKIP.test(k) && !DATE_SKIP.test(p[p.length - 1] ?? '')) dates.push({ key: [...p, k].join('.'), date: dateOf(v) });
-      if (Array.isArray(v) && v.length === 2 && typeof v[1] === 'string' && dateOf(v[1]) && !DATE_SKIP.test(k)) dates.push({ key: [...p, k, '1'].join('.'), date: dateOf(v[1]) });   // [from, to]
+      const scored = !DATE_SKIP.test(k) && !DATE_SKIP.test(p[p.length - 1] ?? '') && !COVERAGE_PATH.test([...p, k].join('.'));
+      if (typeof v === 'string' && dateOf(v) && scored) { dates.push({ key: [...p, k].join('.'), date: dateOf(v) }); earliest.push({ key: [...p, k].join('.'), date: dateOf(v) }); }
+      if (Array.isArray(v) && v.length === 2 && typeof v[1] === 'string' && dateOf(v[1]) && scored) {
+        dates.push({ key: [...p, k, '1'].join('.'), date: dateOf(v[1]) });   // [from, to]
+        if (dateOf(v[0])) earliest.push({ key: [...p, k, '0'].join('.'), date: dateOf(v[0]) });
+      }
       if (v && typeof v === 'object' && p.length < 6) walk(v, [...p, k]);
     }
   };
@@ -239,11 +278,13 @@ export function scanResults(results) {
   const controls = [...keys].filter(k => CONTROL_KEY.test(k));
   const splits = [...keys].filter(k => SPLIT_KEY.test(k));
   const latest = dates.sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null;
+  const first = earliest.sort((a, b) => (a.date < b.date ? -1 : 1))[0] ?? null;
+  const dateSpan = new Set(earliest.map(d => d.date)).size;
   const bar = ['bar', 'pass_bar', 'bar_uplift', 'null_bar_ic', 'sesoi'].map(k => num(results?.[k] ?? results?.meta?.[k])).find(v => v != null) ?? null;
   const gate = ['gate', 'min_n', 'minN', 'n_gate'].map(k => num(results?.[k] ?? results?.meta?.[k])).find(v => v != null) ?? null;
   const B = ['B', 'b', 'reps', 'boot', 'draws', 'n_boot', 'bootstrap'].map(k => num(results?.[k] ?? results?.meta?.[k])).find(v => v != null) ?? null;
   const seed = num(results?.seed ?? results?.meta?.seed) ?? null;
-  return { controls, splits, latest, bar, gate, B, seed };
+  return { controls, splits, latest, first, dateSpan, bar, gate, B, seed };
 }
 
 /** The study's verdict word: results.verdict, a verdicts map, a family verdict, else the RESULTS.md verdict heading. */
@@ -311,8 +352,10 @@ export function qaRules(inp) {
   for (const b of blocks) {
     const cellBar = b.bar ?? bar;
     if (b.verdict && nullish(b.verdict) && cellBar != null) {
-      if (b.lo != null && includes(b.lo, b.hi, cellBar))
+      // With a pass bar of zero, a null whose CI contains zero is exactly what null means; the check only says something when the bar is positive.
+      if (b.lo != null && cellBar > 0 && includes(b.lo, b.hi, cellBar))
         add('UNDERPOWERED', `${b.path}: verdict ${b.verdict} but the 95% CI still includes the pass bar`, { lo: r(b.lo), hi: r(b.hi), bar: cellBar, n: b.n });
+      else if (b.lo != null && cellBar === 0 && includes(b.lo, b.hi, 0)) notes.push(`${b.path}: pass bar is 0, so a null CI containing 0 is the verdict, not a contradiction; CI-vs-bar not checked`);
       if (b.mde != null && b.mde > cellBar) add('UNDERPOWERED', `${b.path}: MDE exceeds the pass bar`, { mde: r(b.mde), bar: cellBar, n: b.n });
     }
     const rm = regMdeFor(b);
@@ -329,14 +372,31 @@ export function qaRules(inp) {
   if (pr && inp.preregAdd) {
     if (inp.preregAdd.shallowRoot) notes.push(`prereg first commit sits at the shallow-clone root (${inp.preregAdd.date}); its true add date is unknown here, so the order check used the header date`);
     const preregDate = inp.preregAdd.shallowRoot ? pr.registered : inp.preregAdd.date;
-    if (ran && preregDate && new Date(ran) < new Date(inp.preregAdd.shallowRoot ? preregDate : preregDate))
-      add('MISALIGNED', `results ran (${ranSrc}) before the prereg was ${inp.preregAdd.shallowRoot ? 'dated' : 'first committed'}`, { ranAt: ran, prereg: preregDate });
+    if (ran && preregDate && new Date(ran) < new Date(preregDate)) {
+      // A prereg carries a date, a run carries a timestamp. Under 24 hours apart the two cannot be ordered: portfolio-book-validate ran
+      // 2026-10-24T23:40Z against a prereg dated 2026-10-25, and market-stats ran the same day it was committed. Report, do not block.
+      const hours = (new Date(preregDate) - new Date(ran)) / 3.6e6;
+      if (hours < 24) notes.push(`results ran ${r(hours, 1)}h before the prereg was ${inp.preregAdd.shallowRoot ? 'dated' : 'first committed'} (${ran} vs ${preregDate}); a date and a timestamp under a day apart cannot be ordered, so the order check did not fire`);
+      else add('MISALIGNED', `results ran (${ranSrc}) before the prereg was ${inp.preregAdd.shallowRoot ? 'dated' : 'first committed'}`, { ranAt: ran, prereg: preregDate, hoursBefore: r(hours, 1) });
+    }
   } else if (pr && !inp.preregAdd) notes.push('prereg has no git history here; order check skipped');
   if (!ran) notes.push('no ranAt in results.json and no usable results-file commit date; order check skipped');
-  const late = [scan.latest, ...(md?.dataDates ?? []).map(d => ({ key: 'RESULTS.md data line', date: d }))].filter(d => d && d.date > LOCKBOX_END).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const dated = [scan.latest, ...(md?.dataDates ?? []).map(d => ({ key: 'RESULTS.md data line', date: d }))].filter(d => d && d.date > LOCKBOX_END).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const late = dated.filter(d => d.date > LOCKBOX_EXCLUSIVE_END)[0];
+  if (!late && dated.length) notes.push(`scored dates reach ${dated[0].date} (${dated[0].key}), the exclusive end the data rules ask for; nothing is scored after the cut ${LOCKBOX_END}`);
   if (late) {
+    // A prereg that says in its Data row that this study is NOT cut at the lockbox has registered that choice before the run, which is
+    // what the check exists to protect. It still reports (the fact holds), with the prereg's own words, but it does not block.
+    const declared = pr && /no lockbox cut|not cut at|shows all data|all data|past the lockbox on purpose|lockbox does not apply/i.test(pr.dataRow) ? pr.dataRow.match(/[^.;]*(?:no lockbox cut|not cut at|shows all data|all data|on purpose|does not apply)[^.;]*/i)?.[0].trim() : null;
+    const says = pr && /lockbox/i.test(pr.dataRow) ? `; prereg Data row says: "${pr.dataRow.match(/[^.;]*lockbox[^.;]*/i)?.[0].trim()}"` : '';
+    // Data captured after the cut cannot leak across it: there was nothing to see at the cut. oi-wall-building-forward scores nightly
+    // captures that start 2026-10-19, well after 2026-08-21, so every date in its results postdates the cut by construction.
+    // Only when the results carry a real span of dates: a single end date with no start says nothing about where the sample began.
+    const allAfter = scan.first && scan.dateSpan > 1 && scan.first.date > LOCKBOX_END && scan.first.date !== late.date;
     if (pr?.forward) notes.push(`scored dates run to ${late.date}, after the lockbox cut; the prereg says forward, so exempt`);
-    else add('MISALIGNED', `scored data runs past the lockbox cut ${LOCKBOX_END} (${late.key})${pr && /lockbox/i.test(pr.dataRow) ? `; prereg Data row says: "${pr.dataRow.match(/[^.;]*lockbox[^.;]*/i)?.[0].trim()}"` : ''}`, { latest: late.date, lockbox: LOCKBOX_END });
+    else if (allAfter) notes.push(`every date in the results (${scan.first.date} to ${late.date}) is after the lockbox cut ${LOCKBOX_END}; this sample did not exist at the cut, so nothing could leak across it`);
+    else if (declared) out.push({ code: 'MISALIGNED', detail: `scored data runs to ${late.date}, past the lockbox cut ${LOCKBOX_END} (${late.key}), as the prereg registered`, numbers: { latest: late.date, lockbox: LOCKBOX_END }, kind: 'mechanical', blocks: [], exemption: `prereg Data row: "${declared}"` });
+    else add('MISALIGNED', `scored data runs past the lockbox cut ${LOCKBOX_END} (${late.key})${says}`, { latest: late.date, lockbox: LOCKBOX_END });
   }
 
   const prLate = pr ? [...pr.dataRow.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map(m => m[1]).sort().pop() : null;
@@ -354,7 +414,16 @@ export function qaRules(inp) {
   for (const b of blocks) if (b.verdict && validish(b.verdict) && b.lo != null) {
     const cellBar = b.bar ?? bar;
     if (includes(b.lo, b.hi, 0)) add('WRONG_TEST', `${b.path}: marked ${b.verdict} but the CI includes 0`, { lo: r(b.lo), hi: r(b.hi) });
-    else if (cellBar != null && (b.bar != null || b.mde != null) && includes(b.lo, b.hi, cellBar)) add('WRONG_TEST', `${b.path}: marked ${b.verdict} but the CI includes the pass bar`, { lo: r(b.lo), hi: r(b.hi), bar: cellBar });
+    else if (cellBar != null && (b.bar != null || b.mde != null) && includes(b.lo, b.hi, cellBar)) {
+      // Which rule did the prereg register? pre-release-ranging's gate is "(c2) estimate >= the pass bar", and its cell B passes it
+      // (est 0.104 vs bar 0.085) while the CI still reaches below the bar. Against the registered rule that is not a breach, so it is a
+      // question about how strong the pass is, not a block. A prereg that registers the INTERVAL clearing the bar is held to that.
+      const estRule = /\b(point )?estimate\s*(?:≥|>=|>|at or above|above|clears?|beats?|exceeds?)\s*(?:the\s*)?(?:pass\s*)?bar|\bestimate\b[^.\n]{0,40}\bbar\b/i.test(pr?.gateSec ?? '');
+      const ciRule = /\b(ci|interval|lower bound|lo\b)[^.\n]{0,60}\b(above|clears?|excludes?|does not include|>)\s*(?:the\s*)?(?:pass\s*)?bar/i.test(pr?.gateSec ?? '');
+      if (estRule && !ciRule && b.est != null && b.est >= cellBar)
+        out.push({ code: 'WRONG_TEST', detail: `${b.path}: marked ${b.verdict} on an estimate above the bar, but the CI still reaches below it; the prereg registered the ESTIMATE against the bar, so this asks how strong the pass is rather than breaking the rule`, numbers: { est: r(b.est), lo: r(b.lo), hi: r(b.hi), bar: cellBar }, kind: 'heuristic', blocks: [] });
+      else add('WRONG_TEST', `${b.path}: marked ${b.verdict} but the CI includes the pass bar`, { lo: r(b.lo), hi: r(b.hi), bar: cellBar, ...(b.est != null ? { est: r(b.est) } : {}) });
+    }
   }
 
   // NOT_REPLICATED

@@ -229,3 +229,43 @@ test('PASS never reads as a tick', () => {
   assert.deepEqual(codes(q), ['PASS']);
   assert.match(q.outcomes[0].detail, /NOT that the result is sound/);
 });
+
+// The sweep of 2026-12-13 (plans/RESEARCH_QA_SWEEP.md) ran the pass over 386 studies and a sample of what it stopped was read by
+// hand. Six classes of fire turned out to be the pass misreading the files, not a fault in the study. Each is pinned here.
+test('what the back-catalogue sweep found the pass reading wrongly', () => {
+  // 1. The data rules ask for end='2026-08-22' and London dates <= 2026-08-21, so a scored end of exactly 2026-08-22 is the bound itself.
+  const edge = Q.qaRules({ ...base, results: { ...good, data_end: '2026-08-22' } });
+  assert.ok(!codes(edge).includes('MISALIGNED'), 'the exclusive end is not data past the cut');
+  assert.ok(edge.notes.some(n => /exclusive end/.test(n)));
+
+  // 2. A date under a coverage key is how far a DATA FILE reaches, at any depth, and says nothing about what was scored.
+  const cov = Q.qaRules({ ...base, results: { ...good, events_covered_to: '2026-11-11', cells: [{ name: 'main', coverage: { NG: ['2004-01-05', '2026-12-04'] }, n: 400, est: 0.01, lo: -0.02, hi: 0.04, verdict: 'null' }] } });
+  assert.ok(!codes(cov).includes('MISALIGNED'), 'events_covered_to and cells.N.coverage.* are not scored dates');
+
+  // 3. A prereg that registers a holdout of post-cut sessions has registered scoring past the lockbox (the one-shot evaluation).
+  const hold = Q.parsePrereg(PREREG.replace('| Data |', '| Holdout | London sessions **2026-08-24 → 2026-11-18** |\n| Data |'));
+  assert.equal(hold.forward, true);
+  assert.ok(!codes(Q.qaRules({ ...base, prereg: hold, results: { ...good, data_end: '2026-11-18' } })).includes('MISALIGNED'));
+  const ends = Q.parsePrereg(PREREG.replace('| Data |', '| Note | Ends at the lockbox |\n| Data |'));
+  assert.equal(ends.forward, false, '"ends at the lockbox" must not read as a registered holdout');
+
+  // 4. With a pass bar of zero, a null whose CI contains zero is the verdict, not a contradiction.
+  const zero = Q.qaRules({ ...base, results: { ...good, bar: 0, cells: [{ name: 'main', n: 400, est: 0.01, lo: -0.11, hi: 0.13, verdict: 'NULL' }] } });
+  assert.ok(!codes(zero).includes('UNDERPOWERED'));
+  assert.ok(zero.notes.some(n => /pass bar is 0/.test(n)));
+
+  // 5. A prereg carries a date and a run a timestamp: under a day apart they cannot be ordered.
+  const sameDay = Q.qaRules({ ...base, preregAdd: { date: '2026-11-02T18:00:00Z', shallowRoot: false }, ranAt: '2026-11-02T10:00:00Z' });
+  assert.ok(!codes(sameDay).includes('MISALIGNED'));
+  assert.ok(sameDay.notes.some(n => /cannot be ordered/.test(n)));
+  const realOrder = Q.qaRules({ ...base, preregAdd: { date: '2026-11-05T09:00:00Z', shallowRoot: false }, ranAt: '2026-11-02T10:00:00Z' });
+  assert.ok(codes(realOrder).includes('MISALIGNED'), 'three days early still blocks');
+
+  // 6. When the prereg's gate registers the ESTIMATE against the bar, a CI that reaches below the bar asks a question, it does not break the rule.
+  const estGate = Q.parsePrereg(PREREG.replace('## 4.', '## 4. Gate\n\nTHE GATE (per cell): (c1) Holm p < 0.05; (c2) estimate ≥ the pass bar; (c3) positive in both halves\n\n## 4x.'));
+  const strong = { ...good, verdict: 'validated', cells: [{ name: 'main', n: 408, est: 0.104, lo: 0.0735, hi: 0.1338, bar: 0.085, mde: 0.054, verdict: 'validated' }] };
+  const asked = Q.qaRules({ ...base, prereg: estGate, results: strong }).outcomes.find(o => o.code === 'WRONG_TEST');
+  assert.ok(asked, 'the fact is still reported'); assert.deepEqual(asked.blocks, []); assert.match(asked.detail, /registered the ESTIMATE/);
+  const noGate = Q.qaRules({ ...base, results: strong }).outcomes.find(o => o.code === 'WRONG_TEST' && /CI includes the pass bar/.test(o.detail));
+  assert.ok(noGate && noGate.blocks.length, 'with no such rule registered, the CI reaching below the bar still blocks');
+});
