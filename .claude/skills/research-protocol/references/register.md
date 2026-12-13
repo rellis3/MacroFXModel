@@ -32,6 +32,7 @@ Keep the cells free of `|` characters.
 | `REGISTERED` | prereg committed and pushed; nothing run | RUNNING, PARKED |
 | `RUNNING` | scripts touching outcome data | RESULTS |
 | `RESULTS` | results file written; not yet in the Evidence Book | BANKED |
+| `FORWARD` | (2026-12-13) a frozen rule or shadow being scored on data that arrives after the freeze; nothing to do until the score date. Put the date in Next ("score on/after 2027-06-02", or "due 2027-06-02" to be explicit): the hub lists it under Forward records and flags it when the date has passed. Not stale while it waits | RESULTS (at the score date), PARKED, ABANDONED |
 | `BANKED` | ledger entry exists and the trial ledger was regenerated | (moves to Done) |
 | `PARKED` | stopped on purpose; the Next column says what would restart it | REGISTERED, ABANDONED |
 | `ABANDONED` | dropped after registration; **still bank it** (usually `underpowered` or a note) so the search remembers it | (moves to Done) |

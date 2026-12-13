@@ -129,7 +129,7 @@ import { createPaperRecord } from './js/paperRecordRoutes.js';
 import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidateToggle } from './js/agentSettings.js';   // Bot Config > Agents switches (KV agent_settings_v1); the env var is the fallback
 import * as _AGR from './js/agentRegistry.js';
 import { createBriefService as _createBriefService } from './js/researchBrief.js';   // the brief translator (one capped model call; KV research_brief_v1)
-import { CATALOGUE as _QT_CATALOGUE } from './js/quickTest.js';
+import { CATALOGUE as _QT_CATALOGUE, quality as _qtQuality } from './js/quickTest.js';
 import * as _ROE from './js/roeStore.js';   // Research Opportunity Engine P2: records the laptop scanner's runs (KV roe_registry_v1, R2 forward/roe/snapshots/); no model call
 import { buildAgentsPayload } from './js/agentsApi.js';   // every agent, flow and edge, for GET /api/agents
 import * as _LIX from './js/libraryIndex.js';   // Paper Library index + retrieval (LIBRARY_CONTEXT=1 puts the best papers' notes in the researchers' prompts)
@@ -7671,13 +7671,14 @@ async function _rmLibrary(query) {
   catch { return null; }
 }
 const _rmView = async c => {
-  const lib = await _rpGet(_RP.library, []), job = _rmJob(c.id);
-  return { ok: true, label: _RCS.LABEL, id: c.id, title: c.title, status: c.status, question: c.question, room: _RRM.roomOf(c), timeline: _RRM.timeline(c, lib), stages: _RRM.stages(c, job), seats: _RRM.seats(c, job),
-    waiting: _RRM.waitingOn(c, job), job, guests: Object.fromEntries(Object.entries(_RRM.GUESTS).map(([k, g]) => [k, { label: g.label, short: g.short }])), maxGuests: _RRM.MAX_GUESTS, talk: await _rmTalk.status(), plan: _RCS.planProposal(c) };
+  const [lib, links] = await Promise.all([_rpGet(_RP.library, []), _rmLinks(c)]), job = _rmJob(c.id);
+  return { ok: true, label: _RCS.LABEL, id: c.id, title: c.title, status: c.status, question: c.question, room: _RRM.roomOf(c), timeline: _RRM.timeline(c, lib, { links }), stages: _RRM.stages(c, job, { links }), seats: _RRM.seats(c, job), register: links,
+    waiting: _RRM.waitingOn(c, job), job, guests: Object.fromEntries(Object.entries(_RRM.GUESTS).map(([k, g]) => [k, { label: g.label, short: g.short }])), maxGuests: _RRM.MAX_GUESTS, standing: _RRM.STANDING_GUESTS, talk: await _rmTalk.status(), plan: _RCS.planProposal(c) };
 };
 // GET /api/research-room/list: every case as a room row (rooms first by update), sorted by who it waits on on the page.
 app.get('/api/research-room/list', _agentsGate, async (_req, res) => {
-  try { res.set('Cache-Control', 'no-store'); const st = await _rcStore(); res.json({ ok: true, rooms: st.cases.map(c => _RRM.roomSummary(c, _rmJob(c.id))), talk: await _rmTalk.status() }); }
+  try { res.set('Cache-Control', 'no-store'); const [st, sh] = await Promise.all([_rcStore(), _rhShelf().catch(() => null)]);
+    res.json({ ok: true, rooms: st.cases.map(c => _RRM.roomSummary(c, _rmJob(c.id), { links: sh ? _RRM.registerLinks(c, { cards: sh.cards ?? [], rows: sh.register ?? [] }) : [] })), talk: await _rmTalk.status() }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/research-room?id=: one room: the conversation, the table, the stage line, who it waits on, the running job.
@@ -7706,11 +7707,14 @@ app.post('/api/research-room/open', _agentsGate, _agentsSameOrigin, async (req, 
     }
     if (!brief && text.length < 12) return res.status(400).json({ ok: false, error: 'write the idea first, or translate it' });
     const query = [brief ? _RRM.briefQuestion(brief) : '', text, ...(brief?.searchTerms ?? [])].join(' ');
-    const [onFile, library] = await Promise.all([_rmOnFile(query), _rmLibrary(query)]);
-    const sh = _rhShelf(), reading = _RHUB.relatedReading(`${query} ${String(req.body?.fromCard ?? '')}`, { cards: sh.cards ?? [], intake: sh.intake ?? [] });
+    const [onFile, library, sh] = await Promise.all([_rmOnFile(query), _rmLibrary(query), _rhShelf()]);
+    const reading = _RHUB.relatedReading(`${query} ${String(req.body?.fromCard ?? '')}`, { cards: sh.cards ?? [], intake: sh.intake ?? [] });
+    // The power clerk (code, free): the daily history each held series gives, so the room knows the smallest effect a test could find before anyone speaks.
+    const seriesIds = [...new Set([dataCheck?.target?.have ? dataCheck.target.id : null, ...(dataCheck?.variables ?? []).flatMap(v => (v.components ?? []).filter(x => x.have).map(x => x.id))].filter(Boolean))].slice(0, 6);
+    const power = seriesIds.length ? _RRM.powerSeat(await Promise.all(seriesIds.map(async sid => { try { const q = _qtQuality(await Promise.race([_qtLoad(sid, _QT_CATALOGUE), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 20_000))])); return { id: sid, n: q.n, from: q.from, to: q.to }; } catch { return { id: sid, n: 0 }; } }))) : null;
     await _rcEnsure();
     const date = _dpLondonDate(Date.now()), id = `room-${date}-${Date.now().toString(36)}`;
-    const c = _RRM.newRoom({ id, date, brief, dataCheck, ownerText: text, shape, onFile, library, reading });
+    const c = _RRM.newRoom({ id, date, brief, dataCheck, ownerText: text, shape, onFile, library, reading, fromCard: req.body?.fromCard ?? null, power });
     await _rcLock(async () => { await _rcPut(c); });
     res.status(201).json({ ok: true, id, view: await _rmView(c) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -7763,32 +7767,46 @@ app.post('/api/research-room/talk', _agentsGate, _agentsSameOrigin, async (req, 
 //      PDFs do not come here: the page sends them to the library's own upload route (/api/research-pod/upload), so the Library keeps one store.
 // The learn-intake skill (a Claude session) empties the queue through the shared read route below.
 const _rhRepo = rel => { try { return fs.readFileSync(path.join(__dirname, rel), 'utf8'); } catch { return null; } };
-function _rhShelf() {
+// The shelf (2026-12-13): agendas joined to the register rows that cite their cards and to the Evidence Book verdicts (js/researchHub.js joinAgendas),
+// register rows with verdicts and the Research QA outcome (analysis/output/<slug>/QA.json, written by scripts/research_qa.mjs). Repo files only; cached a minute.
+let _rhShelfCache = { at: 0, data: null };
+async function _rhShelf() {
+  if (_rhShelfCache.data && Date.now() - _rhShelfCache.at < 60_000) return _rhShelfCache.data;
   let agendas = null;
   try { const dir = path.join(__dirname, _RHUB.AGENDA_DIR); agendas = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => _RHUB.parseAgenda(fs.readFileSync(path.join(dir, f), 'utf8'), f)); } catch { agendas = null; }
   const reg = _rhRepo(_RHUB.REGISTER_FILE), idx = _rhRepo(_RHUB.INTAKE_INDEX), les = _rhRepo(_RHUB.METHOD_LESSONS);
-  return { agendas, cards: agendas ? agendas.flatMap(a => a.cards.map(c => ({ ...c, agendaTitle: a.title }))) : null,
-    register: reg == null ? null : _RHUB.parseRegister(reg), intake: idx == null ? null : _RHUB.parseIntakeIndex(idx), lessons: les == null ? null : _RHUB.methodLessonCounts(les) };
+  const evidence = await import('./js/deskEvidence.js').then(m => m.DESK_EVIDENCE).catch(() => null);
+  const register = reg == null ? null : _RHUB.withVerdicts(_RHUB.parseRegister(reg), evidence).map(r => {
+    if (!_RHUB.REG_LIVE.includes(r.status) && r.status !== 'BANKED') return r;
+    const qa = _rhRepo(_RHUB.QA_FILE(r.id)); return qa == null ? r : { ...r, qa: _RHUB.qaSummary(qa) };
+  });
+  const joined = agendas && register ? _RHUB.joinAgendas(agendas, register, evidence) : agendas;
+  const data = { agendas: joined, cards: joined ? joined.flatMap(a => a.cards.map(c => ({ ...c, agendaTitle: a.title }))) : null,
+    register, intake: idx == null ? null : _RHUB.parseIntakeIndex(idx), lessons: les == null ? null : _RHUB.methodLessonCounts(les), evidence };
+  _rhShelfCache = { at: Date.now(), data };
+  return data;
 }
+/** The register rows that answer a room (js/researchRoom.js registerLinks): from the card it was opened on, or rows that name the room id. */
+async function _rmLinks(c) { const sh = await _rhShelf().catch(() => null); return sh ? _RRM.registerLinks(c, { cards: sh.cards ?? [], rows: sh.register ?? [] }) : []; }
 const _rhQueue = async (strict = false) => { const raw = strict ? await kv.getStrict(_RHUB.QUEUE_KEY) : await kv.get(_RHUB.QUEUE_KEY).catch(() => null); let q = null; try { q = raw ? JSON.parse(raw) : null; if (typeof q === 'string') q = JSON.parse(q); } catch { q = null; } return q?.items ? q : { v: 1, items: [] }; };
 const _rhIntakeKey = (id, ext) => `research/intake/${id}.${ext}`;
 app.get('/api/research-hub', _agentsGate, async (_req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const sh = _rhShelf(), safe = p => p.catch(() => null);
-    const [st, queue, lib, bq, concepts, roeReg, roeIdx, ev] = await Promise.all([
+    const sh = await _rhShelf(), safe = p => p.catch(() => null);
+    const [st, queue, lib, bq, concepts, roeReg, roeIdx] = await Promise.all([
       safe(_rcStore()), safe(_rhQueue()), safe(_rpGet(_LIT.papers, null)), safe(_rpGet(_RL.queue, null)), safe(_libApi.concepts.cards()),
-      safe(_ROE.readRegistry(kv)), _r2Ok() ? safe(_r2GetJSON(_ROE.QUESTIONS_INDEX_KEY)) : null, safe(import('./js/deskEvidence.js')),
+      safe(_ROE.readRegistry(kv)), _r2Ok() ? safe(_r2GetJSON(_ROE.QUESTIONS_INDEX_KEY)) : null,
     ]);
-    const rooms = st ? st.cases.map(c => _RRM.roomSummary(c, _rmJob(c.id))) : null;
+    const rooms = st ? st.cases.map(c => _RRM.roomSummary(c, _rmJob(c.id), { links: _RRM.registerLinks(c, { cards: sh.cards ?? [], rows: sh.register ?? [] }) })) : null;
     const roeGroups = roeIdx ? _ROE.boardGroups(roeIdx) : null;
     const roe = roeReg || roeGroups ? { questions: roeGroups ? roeGroups.reduce((n, g) => n + g.rows.length, 0) : null, status: roeReg ? _ROE.boardStatus(roeReg).message : '' } : null;
     const papers = Array.isArray(lib) ? { count: lib.length, read: lib.filter(p => p.notes?.claim).length } : null;
     const backlog = bq?.items ? { pending: bq.items.filter(x => x.status === 'pending').length } : null;
-    const evidence = ev?.DESK_EVIDENCE ?? null;
-    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null });
-    res.json({ ok: true, map, lanes: _RHUB.LANES,
-      agendas: sh.agendas, register: (sh.register ?? []).filter(r => ['CLAIMED', 'REGISTERED', 'RUNNING'].includes(r.status)),
+    const evidence = sh.evidence ?? null, today = _dpLondonDate(Date.now());
+    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, today });
+    res.json({ ok: true, map, lanes: _RHUB.LANES, today,
+      agendas: sh.agendas, register: (sh.register ?? []).filter(r => _RHUB.REG_LIVE.includes(r.status)), forward: (sh.register ?? []).filter(r => r.status === 'FORWARD'),
       intake: (sh.intake ?? []).slice(-40).reverse(), queue: queue.items.slice(0, 60), lessons: sh.lessons,
       rooms: (rooms ?? []).filter(r => r.status === 'open').slice(0, 8), shared: { configured: !!(process.env.RESEARCH_READ_TOKEN || process.env.ROE_PUSH_TOKEN) } });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }

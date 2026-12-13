@@ -113,6 +113,8 @@ const issues = [];
 let ev = [];
 try { ev = (await import(pathToFileURL(join(ROOT, 'js/deskEvidence.js')).href)).DESK_EVIDENCE; }
 catch (e) { issues.push(`could not load js/deskEvidence.js: ${e.message}`); }
+let dueDate = () => null;
+try { ({ dueDate } = await import(pathToFileURL(join(ROOT, 'js/researchHub.js')).href)); } catch { /* the FORWARD due check is then skipped */ }
 const ids = new Set(ev.map(e => e.id));
 const latestEv = ev.map(e => e.date).sort().at(-1) ?? '';
 const ledgerText = existsSync(join(ROOT, LEDGER_MD)) ? readFileSync(join(ROOT, LEDGER_MD), 'utf8') : '';
@@ -132,7 +134,12 @@ for (const r of localReg.values()) {
   if (/^BANKED/i.test(r.status) && !led.length) issues.push(`register \`${r.id}\`: BANKED with no ledger id`);
   for (const id of led) if (!ids.has(id)) issues.push(`register \`${r.id}\`: ledger id \`${id}\` is not in js/deskEvidence.js`);
   if (/^(CLAIMED|REGISTERED|RUNNING|RESULTS)/i.test(r.status) && r.updated && now - Date.parse(r.updated) > 14 * 864e5)
-    issues.push(`register \`${r.id}\`: ${r.status} and not updated since ${r.updated}; update it or mark it PARKED`);
+    issues.push(`register \`${r.id}\`: ${r.status} and not updated since ${r.updated}; update it or mark it PARKED (a forward record waiting for data is FORWARD, with its score date in Next)`);
+  if (/^FORWARD/i.test(r.status)) {   // 2026-12-13: a forward record is not stale while it waits, but it is due once its score date has passed
+    const due = dueDate(r.next);
+    if (!due) issues.push(`register \`${r.id}\`: FORWARD with no score date in Next (write "score on/after YYYY-MM-DD" or "due YYYY-MM-DD")`);
+    else if (Date.parse(due) <= now) issues.push(`register \`${r.id}\`: FORWARD record due to score since ${due}; run its score script and move the row to RESULTS`);
+  }
 }
 // Unbanked pre-registrations: same matching rule as scripts/build_trial_ledger.mjs.
 const docs = new Set(ev.flatMap(e => [e.doc, ...(e.also ?? [])]).map(d => String(d ?? '').split('#')[0].trim()).filter(Boolean));

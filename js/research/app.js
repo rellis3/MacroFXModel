@@ -41,7 +41,7 @@ function renderRoom(d) {
   $('rmTitle').textContent = d.title; document.title = `${d.title} · Research`;
   $('rmStages').innerHTML = stageLine(d.stages);
   $('rmTable').innerHTML = tableHtml(d.seats, { title: d.title, waiting: d.waiting });
-  $('rmGuests').innerHTML = guestsBox({ room: d.room, guests: d.guests, maxGuests: d.maxGuests, seats: d.seats });
+  $('rmGuests').innerHTML = guestsBox({ room: d.room, guests: d.guests, maxGuests: d.maxGuests, seats: d.seats, standing: d.standing });
   const tl = S.filter ? d.timeline.filter(m => m.who === S.filter || m.kind === 'system') : d.timeline;
   const conv = $('rmConv'), atEnd = conv.scrollHeight - conv.scrollTop - conv.clientHeight < 80;
   conv.innerHTML = (S.filter ? `<div class="filterbar">Showing only ${esc(LABEL[S.filter] ?? S.filter)} <button type="button" class="btn ghost" data-act="unfilter">Show everyone</button></div>` : '') + conversationHtml(tl);
@@ -166,7 +166,7 @@ async function loadHub(view = 'home', anchor = null) {
     const d = S.hub = await api('/api/research-hub');
     $('hubLoop').innerHTML = loopHtml(d.map);
     $('hubAgendas').innerHTML = agendasHtml(d.agendas);
-    $('hubReg').innerHTML = registerHtml(d.register);
+    $('hubReg').innerHTML = registerHtml(d.register, { forward: d.forward, today: d.today });
     $('hubLatest').innerHTML = latestHtml(d.map.find(s => s.id === 'known')?.latest);
     $('hubIntake').innerHTML = intakeHtml(d.intake?.slice(0, 6) ?? null);
     $('hubLessons').innerHTML = d.lessons ? `${d.lessons.total} method lessons from the teachers${d.lessons.proposed ? `, <b class="gold">${d.lessons.proposed} proposed edits to the research rules wait on you</b>` : ''} (education/RESEARCH_METHOD_LESSONS.md).` : '';

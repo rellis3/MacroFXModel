@@ -1,6 +1,6 @@
 // Research hub views (research.html Home and Drop in tabs): pure HTML builders, tested in js/research/hubView.test.mjs.
 // Data: GET /api/research-hub (js/researchHub.js hubMap). A null value means the source could not be read: the tile says so.
-import { esc, verdictChip } from './roomView.js';
+import { esc, verdictChip, statusChip } from './roomView.js';
 
 const val = v => (v == null ? '<span class="tv na" title="could not read this source">–</span>' : `<span class="tv">${esc(v)}</span>`);
 const tile = t => `<a class="tile${t.warn && t.value ? ' warn' : ''}" href="${esc(t.href)}">${t.link ? '<span class="tv go">→</span>' : val(t.value)}<span class="tl">${esc(t.label)}${t.lock ? ' 🔒' : ''}</span>${t.hint ? `<small>${esc(t.hint)}</small>` : ''}</a>`;
@@ -16,25 +16,33 @@ export function loopHtml(map) {
       + `<a class="tile" href="cog/hub.html"><span class="tv go">→</span><span class="tl">C.OG education</span><small>his course notes and lessons</small></a></div></section>` : '');
 }
 
-const STATUS_CHIP = { open: ['open', 'pur'], gated: ['gated', 'gold'], parked: ['parked', 'nul'], run: ['run', 'up'] };
-/** The Director's agendas: each open card with an "Open a room" button. Run and parked cards are folded away. */
+// Card status: from the heading (open, gated, parked, run) or, when a register row cites the card, from the row (js/researchHub.js joinAgendas, 2026-12-13).
+const STATUS_CHIP = { open: ['open', 'pur'], gated: ['gated', 'gold'], parked: ['parked', 'nul'], run: ['run', 'up'], claimed: ['claimed', 'gold'], running: ['running', 'up'], results: ['results', 'pur'], forward: ['forward record', 'pur'], banked: ['banked', ''], explored: ['explored', ''] };
+const LIVE = new Set(['open', 'gated']);
+/** The Director's agendas: each open card with an "Open a room" button. Cards the register has answered fold away with their row and verdict. */
 export function agendasHtml(agendas) {
   if (agendas == null) return '<p class="bad">Could not read the Director\'s agendas.</p>';
   if (!agendas.length) return '<p class="muted">No agendas yet. In a Claude session: "research director, set me the questions on …".</p>';
   return agendas.map(a => {
-    const live = a.cards.filter(c => c.status === 'open' || c.status === 'gated'), done = a.cards.filter(c => !live.includes(c));
-    const card = c => `<article class="qcard"><div class="qh"><span class="chip ${STATUS_CHIP[c.status]?.[1] ?? ''}">${esc(STATUS_CHIP[c.status]?.[0] ?? c.status)}</span>${c.score != null ? `<span class="score">${esc(c.score)}<small>/15</small></span>` : ''}<b>Q${esc(c.n)}. ${esc(c.title)}</b></div>`
-      + `${c.text ? `<p>${esc(c.text)}</p>` : ''}${c.statusText ? `<p class="muted">${esc(c.statusText)}</p>` : ''}`
-      + (c.status === 'run' ? '' : `<button type="button" class="btn" data-card="${esc(c.key)}">Open a room on this →</button>`) + '</article>';
+    const live = a.cards.filter(c => LIVE.has(c.status)), done = a.cards.filter(c => !live.includes(c));
+    const rows = c => ((c.rows ?? []).length ? `<p class="rows">${c.rows.map(r => `${statusChip(r.status)} ${r.verdict ? verdictChip(r.verdict) : ''} <b>${esc(r.id)}</b> <span class="muted">${esc(r.updated)}</span>${r.next ? `<br><small class="muted">${esc(r.next.slice(0, 200))}</small>` : ''}`).join('<br>')}</p>` : '');
+    const card = c => `<article class="qcard"><div class="qh"><span class="chip ${STATUS_CHIP[c.status]?.[1] ?? ''}">${esc(STATUS_CHIP[c.status]?.[0] ?? c.status)}</span>${c.verdict ? verdictChip(c.verdict) : ''}${c.score != null ? `<span class="score">${esc(c.score)}<small>/15</small></span>` : ''}<b>Q${esc(c.n)}. ${esc(c.title)}</b></div>`
+      + `${c.text ? `<p>${esc(c.text)}</p>` : ''}${c.statusText ? `<p class="muted">${esc(c.statusText)}</p>` : ''}${rows(c)}`
+      + (LIVE.has(c.status) ? `<button type="button" class="btn" data-card="${esc(c.key)}">Open a room on this →</button>` : '') + '</article>';
     return `<details class="agenda"${live.length ? ' open' : ''}><summary><span class="at">${esc(a.title)}</span><span class="muted">${live.length} open · ${a.cards.length} in all</span></summary>`
-      + `<div class="qgrid">${live.map(card).join('')}</div>${done.length ? `<details class="done"><summary>${done.length} run or parked</summary><div class="qgrid">${done.map(card).join('')}</div></details>` : ''}</details>`;
+      + `<div class="qgrid">${live.map(card).join('')}</div>${done.length ? `<details class="done"><summary>${done.length} run, answered or parked</summary><div class="qgrid">${done.map(card).join('')}</div></details>` : ''}</details>`;
   }).join('');
 }
 
-/** The register's live rows (claimed, registered, running). */
-export function registerHtml(rows) {
-  if (!rows?.length) return '<p class="muted">Nothing claimed or running.</p>';
-  return `<ul class="reg">${rows.map(r => `<li><span class="chip ${r.status === 'RUNNING' ? 'up' : 'gold'}">${esc(r.status.toLowerCase())}</span> <b>${esc(r.id)}</b> <span class="muted">${esc(r.updated)}</span><br><small>${esc(r.question)}</small>${r.next ? `<br><small class="muted">Next: ${esc(r.next.slice(0, 260))}</small>` : ''}</li>`).join('')}</ul>`;
+const QA_CLS = { PASS: 'up', UNDERPOWERED: 'gold', MISALIGNED: 'bad', WRONG_TEST: 'bad', MISSING_CONTROL: 'gold', NOT_REPLICATED: 'gold' };
+const qaChips = qa => (qa?.codes?.length ? ` <span class="qa" title="Research QA (scripts/research_qa.mjs), ${esc(qa.at ?? '')}">${qa.codes.map(c => `<span class="chip ${QA_CLS[c] ?? ''}">QA ${esc(c.toLowerCase().replace('_', ' '))}</span>`).join(' ')}</span>` : '');
+/** The register's live rows (claimed, registered, running, results) and, below them, the forward records with the date each is scored. */
+export function registerHtml(rows, { forward = [], today = new Date().toISOString().slice(0, 10) } = {}) {
+  const row = r => `<li>${statusChip(r.status)}${r.verdict ? ` ${verdictChip(r.verdict)}` : ''} <b>${esc(r.id)}</b> <span class="muted">${esc(r.updated)}</span>${qaChips(r.qa)}<br><small>${esc(r.question)}</small>${r.next ? `<br><small class="muted">Next: ${esc(r.next.slice(0, 260))}</small>` : ''}</li>`;
+  const live = rows?.length ? `<ul class="reg">${rows.map(row).join('')}</ul>` : '<p class="muted">Nothing claimed or running.</p>';
+  if (!forward?.length) return live;
+  const fw = r => `<li>${statusChip(r.status)} <b>${esc(r.id)}</b> ${r.due ? `<span class="chip ${r.due <= today ? 'gold' : ''}">${r.due <= today ? 'due to score' : 'score by'} ${esc(r.due)}</span>` : '<span class="muted">no score date in its Next column</span>'}<br><small>${esc(r.question)}</small></li>`;
+  return `${live}<details class="done"${forward.some(r => r.due && r.due <= today) ? ' open' : ''}><summary>${forward.length} forward records (frozen rules waiting for data)</summary><ul class="reg">${forward.map(fw).join('')}</ul></details>`;
 }
 
 /** The latest Evidence Book verdicts. */
