@@ -59,8 +59,8 @@ test('planned agents are drawn dashed and never spend; the edges to them are pla
   assert.ok(/class="ag-node ag-g-Library ag-planned"/.test(svg) && svg.includes('ag-e-planned'));
 });
 
-const BUILT_ROE = ['opportunity-scanner', 'question-writer'];   // P1-P3 built; the rest are drawn as planned
-test('the Research Opportunity Engine is drawn as built or planned: processing services make no model call, and nothing is built', () => {
+const BUILT_ROE = ['opportunity-scanner', 'question-writer', 'research-qa'];   // P1-P3 built; Research QA built 2026-12-13 as a script (not yet automatic); the rest are drawn as planned
+test('the Research Opportunity Engine is drawn as built or planned: processing services make no model call', () => {
   const roe = ['opportunity-scanner', 'question-writer', 'historical-evaluator', 'forward-tracker', 'research-qa', 'acceptance-check'];
   for (const id of roe) { const a = AGENTS.find(x => x.id === id); assert.ok(a, id); assert.equal(!!a.planned, !BUILT_ROE.includes(id), `${id} planned flag matches what is built`); assert.equal(a.kind, 'service', `${id} is a processing service`); assert.equal(a.modelTask, null, `${id}: no model call`); assert.equal(a.spends, false); assert.equal(a.job, null, `${id}: no scheduled job yet`); assert.equal(a.cap, null); assert.deepEqual(a.roles, []); assert.ok(a.links.some(l => l.href === 'plans/RESEARCH_OPPORTUNITY_ENGINE.md')); }
   for (const id of ['opportunity-scanner', 'question-writer', 'historical-evaluator', 'forward-tracker']) assert.equal(AGENTS.find(a => a.id === id).group, 'Data');

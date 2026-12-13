@@ -76,8 +76,8 @@ export const AGENTS = [
   A('theory-desk', 'Theory desk', 'Research', {
     purpose: 'Proposes testable theories about the desk\'s own output in the research-director\'s form. It proposes and designs; it never declares a result.',
     trigger: 'Saturdays from 09:00 London, or the owner\'s run button.', job: 'deskTheory',
-    reads: ['the Evidence Book', 'the research register', 'Theory Lab lessons', 'the desk\'s scored history'], writes: ['desk theory ideas (KV)'],
-    modelTask: 'desk-head', spends: true, roles: ['theory_desk'], links: [L('Desk Office', 'desk-office.html')],
+    reads: ['the Evidence Book', 'the research register', 'Theory Lab lessons', 'the desk\'s scored history', 'the desk\'s repeated end-of-day lessons (reflections that recurred on two or more days; anecdotes, not evidence; 2026-12-13)'], writes: ['desk theory ideas (KV desk_theory_latest; shown on the research hub\'s Ask step with an Open a room button)'],
+    modelTask: 'desk-head', spends: true, roles: ['theory_desk'], links: [L('Desk Office', 'desk-office.html'), L('Research hub', 'research.html#theory')],
   }),
   A('system-architect', 'System architect', 'Research', {
     purpose: 'Turns the chosen proposal into a system card and a draft pre-registration, with the data and rules it must respect.',
@@ -137,9 +137,14 @@ export const AGENTS = [
   }),
 
   A('research-qa', 'Research QA', 'Tests', {
-    purpose: 'Planned: says whether a test result can be interpreted at all, not whether the hypothesis is true. It checks the data, timestamp alignment, effective sample size (autocorrelation and overlap), the minimum detectable effect, controls and baseline, the test used and replication. It runs on every ROE result and before the Head accepts any null. Plain code, no model call.',
-    trigger: 'Not built. Planned: automatically on each ROE evaluation result, and before a Head review that leans on a null.', planned: true, kind: 'service',
-    reads: ['the Evaluation Store results', 'the researchers\' tests and datasets', 'quick-test results'], writes: ['an outcome per result: Pass, Underpowered, Misaligned, Missing control, Wrong test or Not replicated (several may apply), with the numbers'], links: [ROE],
+    purpose: 'Says whether a study\'s result can be interpreted at all, not whether the hypothesis is true: the lockbox and the prereg date (misaligned), the realised minimum detectable effect against the registered bar (underpowered), a placebo or control (missing control), bootstrap and verdict word (wrong test), replication. Plain code, no model call. Built 2026-12-13 as scripts/research_qa.mjs over the prereg and results.json; the research hub shows the outcomes on the row.',
+    trigger: 'A session runs node scripts/research_qa.mjs <slug> [--write] at research-protocol step 4.5 and commits QA.json with the results. Not yet automatic on ROE evaluation results.', planned: false, kind: 'service',
+    reads: ['forge/<STEM>_PREREG.md', 'analysis/output/<slug>/results.json and RESULTS.md', 'git dates'], writes: ['analysis/output/<slug>/QA.json: outcomes PASS, UNDERPOWERED, MISALIGNED, MISSING_CONTROL, WRONG_TEST, NOT_REPLICATED (several may apply), with the numbers'], links: [ROE, L('Research hub', 'research.html')],
+  }),
+  A('bank-draft', 'Bank draft', 'Tests', {
+    purpose: 'Drafts the Evidence Book entry and POWER row for a finished study from results.json, the prereg and RESULTS.md, every guessed field marked CHECK, and refuses when the id is banked already, the verdict word is missing or the slug has no register row. Plain code, no model call; a human reviews the draft before it is inserted.',
+    trigger: 'A session runs node scripts/bank_result.mjs <slug> [--write] at research-protocol step 5.', kind: 'service',
+    reads: ['analysis/output/<slug>/results.json and RESULTS.md', 'the prereg', 'plans/RESEARCH_REGISTER.md', 'js/deskEvidence.js'], writes: ['the draft entry; with --write, js/deskEvidence.js (after the Evidence Book test passes)'], links: [L('Research protocol', '.claude/skills/research-protocol/SKILL.md')],
   }),
   A('acceptance-check', 'Acceptance check', 'Tests', {
     purpose: 'Planned: checks a finished study against the acceptance criteria that were fixed in the system card and sets Validation approved when every required condition passes. It is the only thing that can set it, so a model never marks its own work validated. Plain code, no model call.',
@@ -191,6 +196,27 @@ export const AGENTS = [
     purpose: 'Turns a research idea written in loose words into the words a researcher would use, keeping its shape (a question stays a question, a test a test, a system idea a system idea) and your own doubts: the idea restated, one line, what may be underneath, 2 to 5 lenses the room could take, and variables only where the idea names something measurable. No fixed structure such as lags or regimes is added; where your idea has one it is written into the text. Plain code checks any series it names. It never states a result.',
     trigger: 'Runs only when you press Translate on the New idea tab of the Research Opportunities page (one small model call, capped).', reads: ['your idea in your own words', 'the quick-test series catalogue'], writes: ['R2 research/briefs/<id>.json (private)', 'research_brief_v1 (calls used)'],
     modelTask: 'research-brief', cap: CAP.brief, spends: true, links: [L('New idea tab', 'roe.html#idea')],
+  }),
+  A('power-clerk', 'Power clerk', 'Research', {
+    purpose: 'In a research room, a code seat: from the series the brief names it reports how many days are held, the effective sample at each horizon and the smallest effect that sample could find (2.8 standard errors), so the researchers and the Head talk about power before anything is run. No model call; never a result.',
+    trigger: 'When a room opens from a brief that names series (Research page, 2026-12-13).', kind: 'service', reads: ['the quick-test series catalogue and each series\' span'], writes: ['research_cases (room.power)'], links: [L('Research rooms', 'research.html')],
+  }),
+  A('register-seat', 'Register seat', 'Research', {
+    purpose: 'In a research room, a code seat: the register rows and Evidence Book verdicts that answer the room, through the agenda card it was opened on or a row that names the room, posted into the conversation so the Test and Verdict stages complete and a banked null closes the room\'s question. No model call.',
+    trigger: 'Whenever a room is read (Research page, 2026-12-13).', kind: 'service', reads: ['plans/RESEARCH_REGISTER.md', 'the Director\'s agenda cards', 'js/deskEvidence.js'], writes: ['nothing: shown in the room and on the hub'], links: [L('Research rooms', 'research.html')],
+  }),
+  A('room-clerk', 'Room clerk', 'Research', {
+    purpose: 'When the Head of Research in a room says preregister or architect, drafts forge/<STEM>_PREREG.md and the CLAIMED register row from the room (the Head\'s plan, the brief, the on-file evidence, the power seat, the skeptic\'s remarks) so nobody re-types the room. A skill run by a session; plain code writes the draft; it never states a result.',
+    trigger: 'A session runs the room-clerk skill (node .claude/skills/room-clerk/scripts/room_to_prereg.mjs <room-id>) when a room\'s next step is preregister or architect.', kind: 'service',
+    reads: ['GET /api/research-shared/room?id= (the raw case)'], writes: ['forge/<STEM>_PREREG.md (draft)', 'plans/RESEARCH_REGISTER.md (a CLAIMED row naming the room)'], links: [L('Room clerk skill', '.claude/skills/room-clerk/SKILL.md'), L('Research rooms', 'research.html')],
+  }),
+  A('agent-scorecard', 'Agent scorecard', 'Research', {
+    purpose: 'Counts what the rooms\' agents recommended against what the register later did: for the Head, each next step and how many rooms reached a row, a result or a banked verdict; for each seat, proposals, how many the Head built into a plan, peer-review flags and the verdicts of the rooms it was built into, split by the seats\' model. Counts, not a judgement; no model call.',
+    trigger: 'Every read of the research hub (Known step, 2026-12-13).', kind: 'service', reads: ['research_cases', 'plans/RESEARCH_REGISTER.md', 'js/deskEvidence.js'], writes: ['nothing: shown on the hub'], links: [L('Research hub', 'research.html')],
+  }),
+  A('evidence-week', 'Evidence week', 'Research', {
+    purpose: 'What the Evidence Book banked in the last days, with the book\'s own verdict words and a null said as a finding: the hub\'s Known step, the Desk Terminal\'s Insight board and the Sunday H.E.L.I.X. segment "What the desk learned". No model call.',
+    trigger: 'GET /api/evidence-week on every read; the weekly podcast fact pack (2026-12-13).', kind: 'service', reads: ['js/deskEvidence.js'], writes: ['nothing'], links: [L('Research hub', 'research.html'), L('Desk Terminal', 'desk-terminal.html#insight/evidence')],
   }),
   A('room-voices', 'Room voices', 'Research', {
     purpose: 'In a research room, gives one short remark per seat: a guest you accepted (vol and options, rates and curves, the skeptic, the theory desk), or each seat in turn when you press Let them discuss. Each may pass. It reads the conversation only, not the whole Evidence Book, so a remark is about a tenth of a researcher\'s answer.',
