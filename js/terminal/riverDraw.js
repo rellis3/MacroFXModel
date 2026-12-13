@@ -10,6 +10,8 @@
 // DESCRIPTION ONLY: symmetric by design (every session also enters mirrored), so it shows how far a market can still travel, never which way.
 // Pure layout and text helpers are exported for tests (riverDraw.test.mjs); drawRiver needs a 2D canvas context.
 
+import * as T from './riverTree.js';
+
 export const SLOTS = 88, SLOT_MIN = 15;
 export const KEY = 'threads = past London sessions like today, from now to 22:00 · bands = 50% and 90% of them · symmetric by design: how far, never which way';
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -106,9 +108,18 @@ export function drawRiver(ctx, box, d, opts = {}) {
   };
   poly(0, 4, 0.10); poly(1, 3, 0.16);
 
-  // the threads: additive glow
+  // the threads. opts.tree (owner 2026-12-13, the branching-timeline look): bundle the equally weighted sample paths and
+  // fork a bundle where its members stop agreeing, so trunk thickness = how many futures travel that way. riverTree.js.
   const paths = d.paths ?? [];
-  if (paths.length) {
+  if (paths.length && opts.tree) {
+    const scale = bands.length ? Math.abs(bands.at(-1).q[4] - bands.at(-1).q[0]) / 3.29 : (p1 - p0) / 6;
+    if (!d._tree || d._tree.n !== paths.length) d._tree = T.buildTree(paths, { scale, splitSd: 0.5, minLeaf: 5, maxDepth: 8 });
+    ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();
+    const dim = d.chosen && opts.chosen !== false ? 1 - 0.5 * Math.max(0, Math.min(1, opts.collapse ?? 1)) : 1;
+    T.drawTree(ctx, d._tree, (s, v) => (fin(v) ? { x: X(k + 1 + s), y: Y(v) } : null),
+      { maxWidth: compact ? 6 : 10, alpha: fade * dim, reveal, origin: { x: xNow, y: Y(d.price) }, C: { fil: C.acc, glow: C.acc } });
+    ctx.restore();
+  } else if (paths.length) {
     ctx.save(); ctx.beginPath(); ctx.rect(xNow, top - 2, right - xNow + 2, bot - top + 4); ctx.clip();   // tail sessions stay inside the plot
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = C.acc; ctx.lineWidth = compact ? 0.8 : 1;
     const a = Math.min(0.5, 6 / paths.length + 0.02) * (d.chosen && opts.chosen !== false ? 1 - 0.55 * Math.max(0, Math.min(1, opts.collapse ?? 1)) : 1);   // the chosen line: the other worlds dim

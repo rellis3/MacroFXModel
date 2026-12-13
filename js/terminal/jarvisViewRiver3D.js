@@ -16,6 +16,7 @@
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
 import { densityGrid, priceRange, fmtPrice, riverWords, chosenWords, SLOTS } from './riverDraw.js';
+import { buildTree } from './riverTree.js';
 
 const ID = 'multiverse', TTL = 60_000, LEN = 14, WID = 7, HU = 3.2, NZ = 72;
 const KEYS = ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GOLD', 'NQ', 'SPX500', 'DE30'];
@@ -65,13 +66,32 @@ function setup(L, H, api) {
     const gate = [[X(k), 0, -WID / 2, X(k), 0, WID / 2], [X(k), 0, -WID / 2, X(k), HU * 1.05, -WID / 2], [X(k), 0, WID / 2, X(k), HU * 1.05, WID / 2], [X(k), HU * 1.05, -WID / 2, X(k), HU * 1.05, WID / 2]];
     grp.add(kit.lineSegs(gate, C.tx, 1.4, 0.55));
     const now = kit.flare(C.tx, 0.5, 0.9); now.position.set(X(k), 0.05, Z(d.price)); grp.add(now);
-    // the threads: every past session on the floor
-    const segs = [];
-    for (const p of d.paths ?? []) {
-      let prev = [X(k), 0.02, Z(d.price)];
-      p.pts.forEach((v, i) => { const q = [X(k + i + 1), 0.02, Z(clamp(v, p0, p1))]; segs.push([...prev, ...q]); prev = q; });
+    // the futures, as a BRANCHING TIMELINE TREE (owner 2026-12-13): the equally weighted sample paths are bundled, and a
+    // bundle forks where its members stop agreeing (js/terminal/riverTree.js). A branch's HEIGHT and WIDTH are both its
+    // share of today's futures, so the trunk stands tall out of the NOW gate and the rare futures trail along the floor.
+    const scale = Math.abs((d.bands?.at(-1)?.q?.[4] ?? p1) - (d.bands?.at(-1)?.q?.[0] ?? p0)) / 3.29 || (p1 - p0) / 6;
+    const tree = buildTree(d.paths ?? [], { scale, splitSd: 0.5, minLeaf: 5, maxDepth: 8 });
+    geo.tree = tree;
+    const yOf = sh => 0.05 + Math.sqrt(sh) * HU * 0.92;
+    const RAMP = 6;                                                   // slots over which a branch eases from its parent's height to its own: a bough tapers, it does not step
+    const trunks = [];
+    for (const b of tree.branches) {
+      const pts = [];
+      const yA = b.parent < 0 ? yOf(1) : yOf(tree.branches[b.parent].share), yB = yOf(b.share);
+      if (b.parent < 0) pts.push([X(k), yA, Z(d.price)]);
+      else if (Number.isFinite(b.yJoin)) pts.push([X(k + 1 + b.s0), yA, Z(clamp(b.yJoin, p0, p1))]);
+      for (let i = (pts.length ? b.s0 + 1 : b.s0); i <= b.s1; i++) {
+        const v = b.y[i - b.s0];
+        const t = Math.min(1, (i - b.s0) / RAMP), ease = t * t * (3 - 2 * t);
+        if (Number.isFinite(v)) pts.push([X(k + 1 + i), yA + (yB - yA) * ease, Z(clamp(v, p0, p1))]);
+      }
+      if (pts.length < 2) continue;
+      const w = Math.max(0.8, Math.sqrt(b.share) * 9);
+      const glow = kit.line(pts, C.blue, w * 2.6, 0.16), core = kit.line(pts, C.blue, w, 0.40 + 0.5 * Math.sqrt(b.share));
+      glow.userData.a0 = 0.16; core.userData.a0 = 0.40 + 0.5 * Math.sqrt(b.share);
+      trunks.push(glow, core);
     }
-    if (segs.length) { threads = kit.lineSegs(segs, C.blue, 1, THREAD_A(d.paths.length)); grp.add(threads); }
+    if (trunks.length) { threads = new THREE.Group(); for (const t of trunks) threads.add(t); grp.add(threads); }
     // the ridge: density over price at each future quarter-hour
     const dg = densityGrid(d, NZ, [p0, p1]);
     if (dg) {
@@ -85,7 +105,7 @@ function setup(L, H, api) {
       const idx = [];
       for (let i = 0; i < nx - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j, b = a + NZ; idx.push(a, b, a + 1, b, b + 1, a + 1); }
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(col, 3)); sg.setIndex(idx); sg.computeVertexNormals();
-      surf = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+      surf = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false }));
       grp.add(surf);
       // contour ribs across the ridge every hour, and along it every few price cells: the hologram wireframe
       const ribs = [];
@@ -123,9 +143,10 @@ function setup(L, H, api) {
       if (st.sel === 'mv:prev' || st.sel === 'mv:next') { const l = S.list ?? KEYS, i = Math.max(0, l.indexOf(S.key)); st.sel = l[(i + (st.sel === 'mv:next' ? 1 : -1) + l.length) % l.length]; api.blip?.(780, 0.05); }
       // the ridge rises out of the NOW gate over 2.5 seconds
       const r = H.calm ? 1 : clamp((t - S.t0) / 2.5, 0, 1);
-      if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.22 * r; }
+      if (surf) { surf.scale.y = 0.02 + 0.98 * r; surf.material.opacity = 0.10 * r; }
       const cr = H.calm ? 1 : clamp((t - S.t0 - 2.7) / 2, 0, 1);              // every world first, then the one line draws through them
-      if (threads) threads.material.opacity = THREAD_A(S.d?.paths?.length) * r * (chLine ? 1 - 0.6 * cr : 1);
+      // threads is a Group of per-branch lines (the tree), so fade each child by its own base opacity
+      if (threads) { const f = r * (chLine ? 1 - 0.6 * cr : 1); for (const o of threads.children) if (o.material) o.material.opacity = (o.userData.a0 ?? 0.2) * f; }
       if (chLine && geo?.chosenPts) {
         const P = geo.chosenPts, n = Math.max(2, Math.round(P.length * cr)), part = P.slice(0, n);
         if (chLine.n !== n) {                                              // rebuilt as it grows: a fat line keeps the instance count it was first drawn with

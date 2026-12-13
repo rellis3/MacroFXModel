@@ -16,13 +16,13 @@ export function mountRiver({ doc = document, win = window, fetchJson = null } = 
   sec.innerHTML = `<div class="rv-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
 <label for="rv-inst">Market</label><select id="rv-inst"></select>
 <label for="rv-lv">Levels</label><input id="rv-lv" type="text" size="20" spellcheck="false" placeholder="e.g. 1.0850, 1.0900">
-<button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="Every open swing-book trade on the same past sessions: the book's rest of today in R and each stop's odds">Book</button><button type="button" class="btn" data-rv="score" aria-pressed="false" title="Is the multiverse honest? The five checks written down before any result, and the live record">Scorecard</button>
+<button type="button" class="btn" data-rv="live" aria-pressed="true">Live</button><button type="button" class="btn" data-rv="28" aria-pressed="false">From 07:00</button><button type="button" class="btn" data-rv="book" aria-pressed="false" title="Every open swing-book trade on the same past sessions: the book's rest of today in R and each stop's odds">Book</button><button type="button" class="btn" data-rv="score" aria-pressed="false" title="Is the multiverse honest? The five checks written down before any result, and the live record">Scorecard</button><button type="button" class="btn" data-rv="tree" aria-pressed="true" title="Draw the futures as a branching timeline: one trunk at now, forking where the futures stop agreeing. Trunk thickness = how many futures travel that way">Tree</button>
 ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide: true })}<span class="muted" id="rv-st" role="status" aria-live="polite"></span></div>
 <div style="position:relative;width:100%;height:min(58vh,560px)"><canvas id="rv-cv" style="width:100%;height:100%;display:block" aria-label="Probability river"></canvas></div>
 <p class="muted" id="rv-words" style="max-width:120ch"></p>
 <p class="muted" style="font-size:11px">The Multiverse cloud: past London sessions like today, weighted by volatility, calendar, weekday and the range used so far, laid from now to 22:00. Symmetric by design. Being scored against a clock every day (prereg Q5); not yet shown to be calibrated.</p>`;
   const $ = s => sec.querySelector(s);
-  let open = false, timer = null, mode = 'live', data = null, full = null;
+  let open = false, timer = null, mode = 'live', data = null, full = null, tree = true;
 
   const paint = () => {
     const cv = $('#rv-cv'), r = cv.getBoundingClientRect(); if (!r.width) return;
@@ -31,7 +31,7 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
     if (mode === 'score') { drawScorecard(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold'), up: tc('up'), dn: tc('dn') }).filter(([, v]) => v)), font: r.width < 700 ? 10 : 11, compact: r.width < 700 }); return; }
     if (mode === 'book') { drawBook(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold') }).filter(([, v]) => v)), font: r.width < 700 ? 10 : 11, compact: r.width < 700 }); return; }
     drawRiver(ctx, { x: 0, y: 0, w: r.width, h: r.height }, data, { C: Object.fromEntries(Object.entries({ tx: tc('tx'), tx2: tc('tx3') || tc('tx2'), acc: tc('blue2') || tc('blue'), gold: tc('gold'), up: tc('up'), dn: tc('dn') }).filter(([, v]) => v)),
-      font: r.width < 700 ? 10 : 11, compact: r.width < 700, replay: full?.ok ? { d: full, p: 1 } : null });
+      font: r.width < 700 ? 10 : 11, compact: r.width < 700, tree, replay: full?.ok ? { d: full, p: 1 } : null });
   };
   async function load() {
     if (!open) return;
@@ -65,7 +65,12 @@ ${ownerLink('multiverse.html', 'Full page', { cls: 'btn', target: '_blank', hide
   function leave() { open = false; clearInterval(timer); timer = null; }
   for (const b of doc.querySelectorAll('#tabs [data-t]')) b.addEventListener('click', e => { if ((e.currentTarget ?? e.target).dataset.t === 'river') win.setTimeout(enter, 0); else leave(); });
   $('#rv-inst').addEventListener('change', load); $('#rv-lv').addEventListener('change', load);
-  for (const b of sec.querySelectorAll('[data-rv]')) b.addEventListener('click', () => { mode = b.dataset.rv; for (const x of sec.querySelectorAll('[data-rv]')) x.setAttribute('aria-pressed', String(x === b)); load(); });
+  for (const b of sec.querySelectorAll('[data-rv]')) b.addEventListener('click', () => {
+    if (b.dataset.rv === 'tree') { tree = !tree; b.setAttribute('aria-pressed', String(tree)); paint(); return; }   // a view toggle, not a mode
+    mode = b.dataset.rv;
+    for (const x of sec.querySelectorAll('[data-rv]')) if (x.dataset.rv !== 'tree') x.setAttribute('aria-pressed', String(x === b));
+    load();
+  });
   win.addEventListener('resize', () => { if (open) paint(); });
   win.deskRiver = { show: inst => { if (inst) $('#rv-inst').value = inst; return load(); } };
   if (!sec.hidden) enter();
