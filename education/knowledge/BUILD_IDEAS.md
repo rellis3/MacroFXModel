@@ -20,3 +20,10 @@ On `rates.html`'s plumbing block, add the lines C.OG says matter more than reser
 shorts (basis-trade size), and SOFR 99th minus SOFR (dispersion) next to 99th minus IORB. Display only; both are context
 on the Evidence Book.
 Source: [note](../intake/cog/2026-12-12-vip-repo-stress-early-warning.md)
+
+### "What the market is reacting to" (2026-12-13, Marilee Cordova)
+1. Add credit (daily change in HY OAS, FRED BAMLH0A0HYM2) as a 5th factor in the Desk Terminal's Correlations factors,
+next to dollar, US 2y, S&P and oil (`js/terminal/corrMath.js` FACTORS). 2. Add one line per index: 20-day vs 126-day
+correlation to the 2y, labelled "growth-led" when it is positive and "inflation-led" when it is negative, with the
+`stock-bond-flip` duration base rate (median 5 sessions). Display only; CONTEXT.
+Source: [note](../intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md)

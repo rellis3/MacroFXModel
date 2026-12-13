@@ -39,3 +39,13 @@ probability × (1 − recovery), so 371 bp at 40% recovery is about a 6% a year 
 Status: PARTLY ON FILE at index level only: `credit-leads-equities` NULL (Baa spreads don't lead NAS100/SPX at 1–20
 sessions); `mv-creditstack-range` CONTEXT. Single-name CDS is UNTESTED (no data feed). Tags: mechanism, credit, equities.
 Source: [note](../intake/informational/jessinskip/2026-12-03-credit-default-swaps-explained.md)
+
+### Stocks up with yields means growth; stocks down with yields means inflation (2026-12-13, Marilee Cordova, informational)
+The sign of the rolling equity/2y-yield correlation is the read. Positive (stocks rise as yields rise) means yields are
+moving on growth or policy optimism. Negative means yields are moving on inflation, as in 2022. On 2026-12-10 the 20-day
+corr was SPX +0.52 and Nasdaq +0.54, against about +0.13 over 126 days. That reading is reached on 8 to 13% of days since 2015.
+The same clip: US indices track HY OAS closely on the same day (20-day corr -0.84 to -0.86). HY OAS widened from
+2.60% to 3.76% over the last six months.
+Status: PARTLY ON FILE: `stock-bond-flip` CONTEXT (negative episodes last a median of 5 sessions);
+`credit-leads-equities` NULL (widening does not lead equities at 1-20 sessions). Tags: mechanism, regime, credit.
+Source: [note](../intake/informational/marilee-cordova/2026-12-13-rates-up-stocks-up-growth-not-inflation.md)
