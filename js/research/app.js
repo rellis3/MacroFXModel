@@ -2,7 +2,7 @@
 // Server: /api/research-room* (js/researchRoom.js) for the rooms, the table and short remarks; /api/research-pod/brief for the translator;
 // /api/research-pod/case/{reply,review,status} for rounds, the Head and parking (the same case machinery the Desk Office uses).
 import { esc, roomsList, tableHtml, guestsBox, stageLine, conversationHtml, briefCard, SHAPES, LABEL, verdictChip } from './roomView.js';
-import { loopHtml, agendasHtml, theoryHtml, theoryRoomText, registerHtml, latestHtml, queueHtml, intakeHtml } from './hubView.js';
+import { loopHtml, agendasHtml, theoryHtml, theoryRoomText, registerHtml, latestHtml, scorecardHtml, queueHtml, intakeHtml } from './hubView.js';
 
 const $ = id => document.getElementById(id);
 const S = { view: null, id: null, poll: null, data: null, filter: null, to: 'all', shape: null, brief: null, lastCount: -1, pics: [], hub: null, lane: 'auto', fromCard: null };
@@ -169,6 +169,7 @@ async function loadHub(view = 'home', anchor = null) {
     $('hubTheory').innerHTML = theoryHtml(d.theory);
     $('hubReg').innerHTML = registerHtml(d.register, { forward: d.forward, today: d.today });
     $('hubLatest').innerHTML = latestHtml(d.map.find(s => s.id === 'known')?.latest);
+    $('hubScorecard').innerHTML = scorecardHtml(d.scorecard);
     $('hubIntake').innerHTML = intakeHtml(d.intake?.slice(0, 6) ?? null);
     $('hubLessons').innerHTML = d.lessons ? `${d.lessons.total} method lessons from the teachers${d.lessons.proposed ? `, <b class="gold">${d.lessons.proposed} proposed edits to the research rules wait on you</b>` : ''} (education/RESEARCH_METHOD_LESSONS.md).` : '';
     $('inQueue').innerHTML = queueHtml(d.queue, d.lanes);

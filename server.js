@@ -130,6 +130,7 @@ import { createToggleStore as _agCreateToggles, validateToggleBody as _agValidat
 import * as _AGR from './js/agentRegistry.js';
 import { createBriefService as _createBriefService } from './js/researchBrief.js';   // the brief translator (one capped model call; KV research_brief_v1)
 import { CATALOGUE as _QT_CATALOGUE, quality as _qtQuality } from './js/quickTest.js';
+import * as _RSC from './js/researchScorecard.js';   // the agent scorecard on the research hub (2026-12-13)
 import * as _ROE from './js/roeStore.js';   // Research Opportunity Engine P2: records the laptop scanner's runs (KV roe_registry_v1, R2 forward/roe/snapshots/); no model call
 import { buildAgentsPayload } from './js/agentsApi.js';   // every agent, flow and edge, for GET /api/agents
 import * as _LIX from './js/libraryIndex.js';   // Paper Library index + retrieval (LIBRARY_CONTEXT=1 puts the best papers' notes in the researchers' prompts)
@@ -7812,7 +7813,8 @@ app.get('/api/research-hub', _agentsGate, async (_req, res) => {
     const backlog = bq?.items ? { pending: bq.items.filter(x => x.status === 'pending').length } : null;
     const evidence = sh.evidence ?? null, today = _dpLondonDate(Date.now());
     const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, theory, today });
-    res.json({ ok: true, map, lanes: _RHUB.LANES, today, theory,
+    const scorecard = st ? _RSC.headScorecard(st.cases, { rows: sh.register ?? [], cards: sh.cards ?? [] }) : null;
+    res.json({ ok: true, map, lanes: _RHUB.LANES, today, theory, scorecard,
       agendas: sh.agendas, register: (sh.register ?? []).filter(r => _RHUB.REG_LIVE.includes(r.status)), forward: (sh.register ?? []).filter(r => r.status === 'FORWARD'),
       intake: (sh.intake ?? []).slice(-40).reverse(), queue: queue.items.slice(0, 60), lessons: sh.lessons,
       rooms: (rooms ?? []).filter(r => r.status === 'open').slice(0, 8), shared: { configured: !!(process.env.RESEARCH_READ_TOKEN || process.env.ROE_PUSH_TOKEN) } });

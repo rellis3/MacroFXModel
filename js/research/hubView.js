@@ -69,6 +69,20 @@ export function latestHtml(list) {
   return `<ul class="ef">${list.map(e => `<li>${verdictChip(e.verdict)} <b>${esc(e.id)}</b> <span class="muted">${esc(e.date)}</span> ${esc(e.claim)}</li>`).join('')}</ul>`;
 }
 
+/** The agent scorecard (js/researchScorecard.js): the Head's next steps against the register, each seat's proposals, builds and peer-review flags. Counts, not a judgement. */
+export function scorecardHtml(sc) {
+  if (!sc) return '<p class="muted">Could not read the rooms.</p>';
+  if (!sc.reviewed) return `<p class="muted">No room has a Head verdict yet (${esc(sc.rooms)} rooms).</p>`;
+  const vs = v => Object.entries(v).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ');
+  const steps = Object.entries(sc.head.byStep).filter(([, s]) => s.rooms).map(([step, s]) => `<tr><td>${esc(step)}</td><td>${esc(s.rooms)}</td><td>${esc(s.reachedRegister)}</td><td>${esc(s.banked)}</td><td>${esc(vs(s.verdicts)) || '–'}</td></tr>`).join('');
+  const seats = Object.entries(sc.seats).filter(([, s]) => s.rooms || s.reviewed).map(([l, s]) => `<tr><td>${esc(l)}</td><td>${esc(s.rooms)}</td><td>${esc(s.proposals)}</td><td>${esc(s.built)}</td><td>${esc(s.errors)} / ${esc(s.overclaims)} / ${esc(s.contradictions)}<small> over ${esc(s.reviewed)}</small></td><td>${s.builtBanked ? `${esc(s.builtBanked)}: ${esc(vs(s.verdicts))}` : '–'}</td></tr>`).join('');
+  const ag = sc.head.agreement, agLine = (ag.parkedThenValidated || ag.pushedThenNull) ? `<p class="muted">${ag.parkedThenValidated ? `Parked or dropped, later banked validated: <b>${esc(ag.parkedThenValidated)}</b>. ` : ''}${ag.pushedThenNull ? `Sent to preregister or architect, banked null: <b>${esc(ag.pushedThenNull)}</b>.` : ''}</p>` : '';
+  const models = Object.entries(sc.modelSplit ?? {}); const modelLine = models.length > 1 ? `<p class="muted">Peer-review flags by the seats' model: ${models.map(([m, x]) => `${esc(m)} ${esc(x.errors + x.overclaims + x.contradictions)} over ${esc(x.reviewed)} reviews`).join(' · ')}.</p>` : '';
+  return `<p class="muted">${esc(sc.reviewed)} of ${esc(sc.rooms)} rooms have a Head verdict. ${esc(sc.label)}.</p>`
+    + `<table class="pw sc"><thead><tr><th>Head said</th><th>rooms</th><th>reached register</th><th>banked</th><th>verdicts</th></tr></thead><tbody>${steps}</tbody></table>${agLine}`
+    + `<table class="pw sc"><thead><tr><th>seat</th><th>rooms</th><th>proposals</th><th>built into a plan</th><th>errors / overclaims / contradictions</th><th>built-into rooms banked</th></tr></thead><tbody>${seats}</tbody></table>${modelLine}`;
+}
+
 const KIND = { video: '🎬 video', link: '🔗 link', paper: '📄 paper link', image: '🖼 picture', text: '📝 text' };
 const QCHIP = { queued: 'gold', done: 'up', failed: 'bad', dropped: 'nul' };
 /** The drop-box queue. */
