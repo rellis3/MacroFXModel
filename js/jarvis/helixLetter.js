@@ -119,6 +119,7 @@ export async function mount(app, deps) {
     const e = buildWeekAheadEdition({ blk, items, sun: day, extras: { cot, charts } });
     const v = validEdition(e); if (!v.ok) return v;
     const old = await r2.getJSON(`helix/letter/${v.id}.json`).catch(() => null);
+    if (!e.calendar.length && old?.calendar?.length) { console.warn(`[helix-letter] week-ahead issue ${v.id}: this build had no calendar; the stored issue (${old.calendar.length} releases) is kept`); return { ok: false, error: 'no calendar in this build; the stored issue is kept' }; }
     if (old?.builtAt) e.builtAt = old.builtAt;
     await r2.putJSON(`helix/letter/${v.id}.json`, { ...e, id: v.id });
     const idx = (await r2.getJSON(INDEX_KEY).catch(() => null)) ?? { editions: [] };

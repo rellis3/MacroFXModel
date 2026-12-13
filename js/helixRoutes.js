@@ -169,9 +169,12 @@ export function mountHelixRoutes(app, deps) {
         barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(wk[0], -29), addD(wk[0], -2)).catch(() => ({}))]);
       const mv = st?.series?.MOVE, move = mv?.ok && Number.isFinite(+mv.last) ? { value: +mv.last } : null;
       const cotC = await cotCore(cookie);   // core cot (2026-12-03): the positioning block's numbers
-      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
+      // 13 Dec 2026: just after a restart the calendar's first fetch outran the 20 s wait and the block came out with no week; it is asked once more (by then the
+      // calendar module has its rows), and a block still without a calendar is not kept (below), so the next caller tries again
+      let evs = evList(ev); if (!evs.length) evs = evList(await self(cookie, '/api/events'));
+      return buildWeekAhead({ start: wk[0], now: now(), events: evs, core, cot, cotCore: cotC, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move,
         relRows: Array.isArray(rel?.rows) ? rel.rows : [], m15 });
-    });
+    }).then(v => { if (v?.missing?.includes('calendar')) weekCache.delete(`a|${wk[0]}`); return v; });
   }
 
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
