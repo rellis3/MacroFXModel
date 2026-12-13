@@ -103,6 +103,7 @@ export const INSIGHT_WORDS = {
   economies: ['ECONOMIES', ['ECONOMY', 'WORLD', 'COUNTRIES'], 'The eight economies side by side: growth, prices, jobs and spending, each with an arrow and a word.'],
   spreads: ['RATIOS', ['XY', 'RELATIVEVALUE', 'RV', 'SPREADSRATIOS'], 'Spreads and ratios: the X-versus-Y pairs the educators use (RSP/SPY, small against large caps, credit, the curve, VIX against its 3-month, copper/gold...) ranked by how stretched each is against its own history, with what they said beside what our tests found. Add a pair name to open it.'],
   roc: ['ROC', ['MOMENTUM', 'RATEOFCHANGE', 'STALL', 'ACCEL'], 'Momentum and rate of change: where the 50-session rate of change of each price series sits in its own history, which runs have stalled, what is decelerating hardest, and what we found when the educator idea was tested. Add a market name to open it.'],
+  evidence: ['EVIDENCEWEEK', ['EVIDENCE', 'BANKED', 'VERDICTS', 'WHATWELEARNED'], 'Evidence week: what the desk banked in its Evidence Book in the last 7 and 30 days, each with its verdict word, the claim as tested and how to use it.'],
   unusual: ['UNUSUAL', ['MOVERS', 'EXTREME', 'WHATSUNUSUAL'], 'What is unusual right now: every series ranked by how extreme it is against its own history, with the working and the odds it is just chance.'],
 };
 

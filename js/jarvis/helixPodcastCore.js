@@ -13,6 +13,7 @@
 // education/podcast_transcripts/HOW_THEY_THINK.md (story, weak link, data now, what is priced, price reaction, catalysts, horizon, what would change the picture);
 // for us "expression" is how the market is pricing and positioned, never what to do. Their named patterns are offered as "a way traders think", untested here.
 import { familyOf } from '../releasePlaybook.js';
+import { evidenceWeek, weekSay } from '../evidenceWeek.js';
 import { podcastDropIds } from '../terminal/helixFactCheckCore.js';
 
 export const KINDS = { daily: 'Daily', weekly: 'Weekly', flash: 'Release flash' };
@@ -38,11 +39,11 @@ const castLine = kind => `The cast, and the only speaker names you may use: ${ca
 export const WORDS = { daily: [1200, 1500], weekly: [3000, 3700], flash: [300, 550] };
 export const CHAPTERS = {
   intro: 'Welcome', lookback: 'Last week we said…', argument: "The week's argument", story: 'The story', news: 'News and how markets reacted', priced: 'What is priced', upcoming: 'What is coming up',
-  concept: 'The idea', scorecard: 'How did Helix do', change: 'What would change the picture', release: 'The release', signoff: 'Sign-off',
+  concept: 'The idea', scorecard: 'How did Helix do', research: 'What the desk learned', change: 'What would change the picture', release: 'The release', signoff: 'Sign-off',
 };
 export const PLAN = {
   daily: ['intro', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
-  weekly: ['intro', 'lookback', 'argument', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'change', 'signoff'],
+  weekly: ['intro', 'lookback', 'argument', 'story', 'news', 'priced', 'upcoming', 'concept', 'scorecard', 'research', 'change', 'signoff'],
   flash: ['intro', 'release', 'priced', 'upcoming', 'signoff'],
 };
 export const SIGNOFF = 'Everything in this programme was description and education: not a forecast, not advice, and not a trade call.';
@@ -573,6 +574,12 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
     if (ks.length >= 2) push('scorecard', 'score-kinds', `The best kind of claim was "${ks[0].label}", right ${ks[0].hits} of ${ks[0].n}; the weakest was "${ks.at(-1).label}", right ${ks.at(-1).hits} of ${ks.at(-1).n}. This is calibration of descriptions, not a trading record.`, 'R2 helix/scores/_summary.json', scorecard.to ?? null);
   } else if (!flash) missing.push('scorecard: no scored days yet');
 
+  // WHAT THE DESK LEARNED (weekly only, 2026-12-13): the studies banked in the Evidence Book in the last seven days, each with its own verdict word (js/evidenceWeek.js)
+  if (weekly) {
+    const w = evidenceWeek(evidence, { until: L.date, days: 7 });
+    weekSay(w, { max: 4 }).forEach((line, i) => push('research', `ev-week-${i}`, line, w.n ? `js/deskEvidence.js (${w.entries.slice(0, 4).map(e => e.id).join(', ')})` : 'js/deskEvidence.js', w.to));
+  }
+
   // FLASH: what printed
   if (flash && release) push('intro', 'release-name', `This is a release flash on ${CCY_NAME[release.ccy] ?? release.ccy ?? ''} ${clip(release.name, 80)}, which printed at ${london(release.ms).hm} London time.`.replace(/\s+/g, ' '), '/api/helix/special-due', new Date(release.ms).toISOString());
 
@@ -593,6 +600,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
 
 // ── the template dialogue (no model): the fact sentences, the glossary, and connective lines with no numbers in them ──
 const ASK = {
+  research: ['And what did the desk itself learn this week, from its own tests?'],
   story: ['So where do we start today?', 'Hang on, why does that matter?'],
   link: ['Hang on, why does that matter?', 'And what does that tell us?'],
   news: ['What was on the wire?', 'And how did markets actually take it?'],

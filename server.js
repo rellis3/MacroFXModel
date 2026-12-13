@@ -131,6 +131,7 @@ import * as _AGR from './js/agentRegistry.js';
 import { createBriefService as _createBriefService } from './js/researchBrief.js';   // the brief translator (one capped model call; KV research_brief_v1)
 import { CATALOGUE as _QT_CATALOGUE, quality as _qtQuality } from './js/quickTest.js';
 import * as _RSC from './js/researchScorecard.js';   // the agent scorecard on the research hub (2026-12-13)
+import { evidenceWeek as _evWeek } from './js/evidenceWeek.js';   // what the Evidence Book learned this week (2026-12-13)
 import * as _ROE from './js/roeStore.js';   // Research Opportunity Engine P2: records the laptop scanner's runs (KV roe_registry_v1, R2 forward/roe/snapshots/); no model call
 import { buildAgentsPayload } from './js/agentsApi.js';   // every agent, flow and edge, for GET /api/agents
 import * as _LIX from './js/libraryIndex.js';   // Paper Library index + retrieval (LIBRARY_CONTEXT=1 puts the best papers' notes in the researchers' prompts)
@@ -6229,6 +6230,14 @@ function _tdStart() {
     .catch(e => { job.status = 'error'; job.error = e.message; }).finally(() => { job.finishedAt = Date.now(); });
   return job;
 }
+// GET /api/evidence-week?days=7: what the Evidence Book banked in the last days (the research hub's Known step, the terminal's Insight board, the Sunday Helix). Layer 5.
+app.get('/api/evidence-week', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const days = Math.min(90, Math.max(1, Number(req.query.days) || 7)), { DESK_EVIDENCE } = await import('./js/deskEvidence.js');
+    res.json({ ok: true, ..._evWeek(DESK_EVIDENCE, { until: _dpLondonDate(Date.now()), days }) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 // GET /api/desk-theory: Phase 9, the latest week's proposals. POST /api/desk-theory/run: write them now.
 app.get('/api/desk-theory', async (_req, res) => {
   try { res.set('Cache-Control', 'no-store'); const raw = await kv.get(_TD_KEY).catch(() => null); res.json(raw ? { ...JSON.parse(raw), job: _tdJob } : { ok: false, error: 'no theories yet: the theory desk writes on Saturday mornings, or run it now', job: _tdJob }); }
@@ -7812,8 +7821,9 @@ app.get('/api/research-hub', _agentsGate, async (_req, res) => {
     const papers = Array.isArray(lib) ? { count: lib.length, read: lib.filter(p => p.notes?.claim).length } : null;
     const backlog = bq?.items ? { pending: bq.items.filter(x => x.status === 'pending').length } : null;
     const evidence = sh.evidence ?? null, today = _dpLondonDate(Date.now());
-    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, theory, today });
     const scorecard = st ? _RSC.headScorecard(st.cases, { rows: sh.register ?? [], cards: sh.cards ?? [] }) : null;
+    const week = evidence ? _evWeek(evidence, { until: today, days: 7 }) : null;
+    const map = _RHUB.hubMap({ rooms, roe, agendas: sh.agendas, register: sh.register, intake: sh.intake, queue, lessons: sh.lessons, evidence, papers, backlog, concepts: concepts?.count ?? null, theory, week, today });
     res.json({ ok: true, map, lanes: _RHUB.LANES, today, theory, scorecard,
       agendas: sh.agendas, register: (sh.register ?? []).filter(r => _RHUB.REG_LIVE.includes(r.status)), forward: (sh.register ?? []).filter(r => r.status === 'FORWARD'),
       intake: (sh.intake ?? []).slice(-40).reverse(), queue: queue.items.slice(0, 60), lessons: sh.lessons,

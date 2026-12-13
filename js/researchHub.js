@@ -285,7 +285,7 @@ export function theoryForHub(rec) {
  * The six steps of the loop with their live counts and links. Every input is optional: a source that could not be
  * read is null and its tile says "could not read" (never a silent zero).
  */
-export function hubMap({ rooms = null, roe = null, agendas = null, register = null, intake = null, queue = null, lessons = null, evidence = null, papers = null, backlog = null, concepts = null, theory = null, today = new Date().toISOString().slice(0, 10) } = {}) {
+export function hubMap({ rooms = null, roe = null, agendas = null, register = null, intake = null, queue = null, lessons = null, evidence = null, papers = null, backlog = null, concepts = null, theory = null, week = null, today = new Date().toISOString().slice(0, 10) } = {}) {
   const n = v => (v == null ? null : v);
   const cards = agendas ? agendas.flatMap(a => a.cards) : null;
   const openCards = cards ? cards.filter(c => LIVE_CARD.has(c.status)) : null;
@@ -321,6 +321,7 @@ export function hubMap({ rooms = null, roe = null, agendas = null, register = nu
     ] },
     { id: 'known', n: 5, title: 'Known', sub: 'the verdicts', tiles: [
       { label: 'Evidence Book entries', value: evidence ? evidence.length : null, href: 'evidence.html', hint: evCounts ? Object.entries(evCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${v} ${k}`).join(' · ') : '' },
+      { label: 'Banked in the last 7 days', value: week ? week.n : null, href: 'evidence.html', hint: week ? (week.n ? ['validated', 'null', 'underpowered', 'context'].filter(v => week.counts[v]).map(v => `${week.counts[v]} ${v}`).join(' · ') : 'no study banked this week') : '' },
       { label: 'Research Log', value: null, link: true, href: 'research-log.html', hint: 'what each study found, in plain words' },
       { label: 'Banked studies', value: register ? register.filter(r => r.status === 'BANKED').length : null, href: '#test', hint: 'closed rows in the register' },
     ], latest },

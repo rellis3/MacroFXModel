@@ -172,6 +172,7 @@ export const CATALOGUE = {
   "/api/desk-snapshots/index": 0,
   "/api/desk-snapshots/status": 0,
   "/api/desk-swing-track": 6,
+  "/api/evidence-week": 5,
   "/api/desk-theory": 5,
   "/api/desk-update": 5,
   "/api/desk-volcheck": 3,
