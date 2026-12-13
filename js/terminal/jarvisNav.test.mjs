@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { SECTIONS, COMPANION, ENGINE_TOOLS, labelOf, sectionOf, itemsFor, activeSection } from './jarvisNav.js';
 
 test('sections: six, unique ids, every item belongs to exactly one section, every section has a home that is one of its items', () => {
@@ -11,6 +12,25 @@ test('sections: six, unique ids, every item belongs to exactly one section, ever
     for (const [k, id, label] of s.items) { const key = `${k}:${id}`; assert.ok(!seen.has(key), `${key} appears in two sections`); seen.add(key); assert.ok(label && label === label.toUpperCase(), key); }
   }
 });
+// GUARD (2026-12-13): derived from the shipped module list, not hand-kept. A view registered in a file listed in
+// MODULE_FILES but absent from the menu is built and unreachable: that is how 'multiverse', 'mvscore', 'odds' and
+// 'expiries' all shipped with no way to open them. Covers the `const ID = '...'` convention, which is every current view.
+test('GUARD: every module the HUD loads is reachable from the menu (derived from MODULE_FILES, never a hand-kept list)', () => {
+  const dir = new URL('.', import.meta.url);
+  const nav = fs.readFileSync(new URL('jarvisNav.js', dir), 'utf8');
+  const mods = fs.readFileSync(new URL('jarvisModules.js', dir), 'utf8');
+  const stranded = [];
+  for (const [, f] of mods.matchAll(/'\.\/(jarvis[A-Za-z0-9]+\.js)'/g)) {
+    const p = new URL(f, dir);
+    if (!fs.existsSync(p)) continue;
+    const src = fs.readFileSync(p, 'utf8');
+    const m = src.match(/const ID = '([a-z0-9]+)'/);
+    if (!m || !src.includes('registerJarvisModule')) continue;
+    if (!nav.includes(`['view', '${m[1]}'`) && !nav.includes(`['tool', '${m[1]}'`)) stranded.push(`${f} registers '${m[1]}' but no menu item opens it`);
+  }
+  assert.deepEqual(stranded, [], stranded.join('; '));
+});
+
 test('every picture and panel the HUD ships is reachable from some section', () => {
   const views = ['globe', 'candles', 'bubbles', 'skyline', 'orbit', 'session', 'wx', 'net', 'chainfly', 'yields', 'ccy', 'vol', 'gamma', 'book'];
   const tools = ['broadcast', 'news', 'film', 'media', 'markets', 'radar', 'brief', 'precedent', 'ask', 'explain', 'papers', 'alerts', 'system'];
