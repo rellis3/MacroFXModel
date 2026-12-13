@@ -94,6 +94,44 @@ def expected_gap_h(triggers):
     return min(gaps) if gaps else None
 
 
+def prev_slot(triggers, now=None):
+    """The latest scheduled start at or before now (UTC ISO), from daily / weekly triggers that do not repeat within the day.
+    None when the task repeats, runs once, or has no clock trigger: the gap rule judges those."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    best = None
+    for g in triggers or []:
+        if g.get('enabled') is False or not g.get('start'):
+            continue
+        typ = g.get('type') or ''
+        if g.get('rep') or not ('Daily' in typ or 'Weekly' in typ):
+            if 'Daily' in typ or 'Weekly' in typ or 'Time' in typ:
+                return None          # a repeating clock: leave it to the gap rule
+            continue
+        try:
+            st = dt.datetime.fromisoformat(g['start'])
+        except ValueError:
+            continue
+        naive = st.tzinfo is None     # no offset: the laptop's local wall clock, whatever its offset that day (BST / GMT)
+        if naive:
+            st = st.astimezone()
+        loc = now.astimezone() if naive else now.astimezone(st.tzinfo)
+        for k in range(15):
+            d = (loc - dt.timedelta(days=k)).date()
+            c = dt.datetime.combine(d, st.time()).astimezone() if naive else dt.datetime.combine(d, st.timetz())
+            if c > loc or c < st:
+                continue
+            if 'Daily' in typ:
+                if (d - st.date()).days % (g.get('days') or 1):
+                    continue
+            else:
+                if not ((g.get('dow') or 0) >> ((d.weekday() + 1) % 7) & 1):   # bit 0 = Sunday
+                    continue
+            cu = c.astimezone(dt.timezone.utc)
+            best = cu if best is None or cu > best else best
+            break
+    return best.isoformat(timespec='seconds').replace('+00:00', 'Z') if best else None
+
+
 def read_verdict(name, last_iso):
     spec = VERDICTS.get(name)
     if not spec or not last_iso:
@@ -141,7 +179,7 @@ def snapshot():
         if isinstance(trig, dict):
             trig = [trig]
         jobs.append({'name': t['name'], 'state': t.get('state'), 'enabled': t.get('enabled'), 'last': t.get('last'), 'next': t.get('next'),
-                     'result': t.get('result'), 'missed': t.get('missed'), 'gapH': expected_gap_h(trig),
+                     'result': t.get('result'), 'missed': t.get('missed'), 'gapH': expected_gap_h(trig), 'prevSlot': prev_slot(trig),
                      'action': re.sub(r'C:\\Users\\[^\\]+\\', '~\\\\', (t.get('action') or ''))[:200],
                      'verdict': read_verdict(t['name'], t.get('last'))})
     jobs.sort(key=lambda j: j['name'].lower())

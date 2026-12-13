@@ -37,5 +37,13 @@ assert.equal(coreStore(null, { now, uptimeMin: 5 }).quality.status, 'warn');
 // a data job that exits 1 but wrote its store after it started only warns (the OI download's own compare)
 assert.equal(jobQuality(job('Download OI data', { result: 1, last: '2026-12-12T06:25:00Z', gapH: 48 }), now, { oi_store: Date.parse('2026-12-12T07:01:00Z') }).status, 'warn');
 assert.equal(jobQuality(job('Download OI data', { result: 1, last: '2026-12-12T06:25:00Z', gapH: 48 }), now, { oi_store: Date.parse('2026-12-11T07:01:00Z') }).status, 'fail');
+// missed slot: the Saturday OI run never happened (Sunday evening), so it fails; a Mon-Fri job on Sunday whose last slot was Friday's passes
+{ const sun = Date.parse('2026-12-13T19:00:00Z');
+  const m = jobQuality(job('Download OI data', { result: 0, last: '2026-12-11T05:25:24Z', gapH: 48, prevSlot: '2026-12-12T05:25:24Z' }), sun);
+  assert.equal(m.status, 'fail'); assert.match(m.issues[0].why, /missed its 2026-12-12 05:25 UTC run/);
+  assert.equal(jobQuality(job('download ZQ data', { result: 0, last: '2026-12-11T22:30:51Z', gapH: 72, prevSlot: '2026-12-11T22:30:51Z' }), sun).status, 'pass');
+  // a catch-up run after the slot clears it; a slot under an hour old is not yet missed
+  assert.equal(jobQuality(job('Download OI data', { result: 0, last: '2026-12-12T09:10:00Z', gapH: 48, prevSlot: '2026-12-12T05:25:24Z' }), sun).status, 'pass');
+  assert.equal(jobQuality(job('Download OI data', { result: 0, last: '2026-12-11T05:25:24Z', gapH: 48, prevSlot: '2026-12-13T18:30:00Z' }), sun).status, 'pass'); }
 assert.ok(QUALITY.every(q => q.id && q.what));
 console.log('core laptop-jobs: ok');

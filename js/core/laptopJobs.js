@@ -65,11 +65,15 @@ export function jobQuality(j, now, writeTimes = {}) {
   const wrote = lastOk && (meta.feeds ?? []).some(k => fin(writeTimes[k]) && writeTimes[k] >= last);
   const data = meta.tier === 'data' && !(wrote && !okCode);
   const lateBy = scheduled && lastOk ? (now - last) / 6e4 - (j.gapH * 1.25 * 60 + 60) : null;
+  // a missed slot (exact, so it replaces the gap rule when the triggers give one): the scheduler's latest start before now passed over an hour ago and the job has not run since (a weekday-only
+  // job is never late at the weekend: its last slot is Friday's)
+  const slot = ms(j.prevSlot), missed = lastOk && slot != null && j.state !== 'Running' && last < slot - 5 * 60_000 && now - slot > 60 * 60_000;
   return Q.item([
     !lastOk ? (scheduled ? Q.res('exit', 'warn', 'no run on record') : null)
       : code === NEVER_RUN ? Q.res('exit', 'warn', 'never run')
       : Q.rule('exit', okCode, data ? 'fail' : 'warn', `exit ${code}${code > 0xffff ? ` (0x${Number(code).toString(16).toUpperCase()})` : ''} at ${j.last.slice(0, 16).replace('T', ' ')} UTC${wrote ? ' (it wrote its stores after it started)' : ''}`),
-    lateBy == null ? null : Q.rule('on-time', lateBy <= 0, data ? 'fail' : 'warn', `last ran ${hm((now - last) / 6e4)} ago; it normally runs every ${hm(j.gapH * 60)}`),
+    missed ? Q.res('on-time', data ? 'fail' : 'warn', `missed its ${j.prevSlot.slice(0, 16).replace('T', ' ')} UTC run; last ran ${hm((now - last) / 6e4)} ago`)
+      : lateBy == null || slot != null ? null : Q.rule('on-time', lateBy <= 0, data ? 'fail' : 'warn', `last ran ${hm((now - last) / 6e4)} ago; it normally runs every ${hm(j.gapH * 60)}`),
     j.verdict && j.verdict.ok === false ? Q.res('verdict', 'warn', `its own verdict: ${j.verdict.text}`) : null,
   ]);
 }
@@ -87,7 +91,7 @@ export function coreStore(report, { writeTimes = {}, now = Date.now(), uptimeMin
     const meta = JOBS[j.name] ?? { tier: 'ops', feeds: [], what: null };
     const it = jobQuality(j, now, writeTimes); items[j.name] = it;
     return { name: j.name, what: meta.what ?? null, tier: meta.tier, ibkr: !!meta.ibkr, status: it.status, why: it.issues.map(x => x.why).join('; ') || null,
-      last: j.last ?? null, next: j.next ?? null, result: j.result ?? null, gapH: j.gapH ?? null, verdict: j.verdict ?? null,
+      last: j.last ?? null, next: j.next ?? null, prevSlot: j.prevSlot ?? null, result: j.result ?? null, gapH: j.gapH ?? null, verdict: j.verdict ?? null,
       feeds: (meta.feeds ?? []).map(k => ({ key: k, lastWrite: fin(writeTimes[k]) ? new Date(writeTimes[k]).toISOString() : null })) };
   });
   const ibkrJobs = jobs.filter(j => j.ibkr), ibkrFailing = ibkrJobs.filter(j => j.status === 'fail');
