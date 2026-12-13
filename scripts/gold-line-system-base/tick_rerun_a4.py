@@ -41,6 +41,21 @@ BANKED = dict(IS_R=0.04407005, OOS_R=0.10579976, OOS_lo=0.03194274, OOS_hi=0.160
 TOL = dict(R=5e-4, CI=1e-3, totR=0.5)
 PRIMARY = "S2|vwap+0.5s|BEoff"       # the banked arm: S2 rolling-MAE stop, VWAP +/- 0.5 sigma_v, BE off, 18 lines
 
+# A5 2026-12-13 (owner decision 1): the widths are rebuilt on the corrected bars and the `base` arm re-banked on that
+# corrected pair as the new ratio-1 reference. Nothing else changes: the arms, costs, seeds and pass marks are A4's.
+#   A5_WIDTHS  the widths parquet to read            (unset -> the pre-fix 2026-11-27 build, i.e. A4 as it ran)
+#   A5_REF     json with the reference numbers       (unset -> A4's withdrawn banked entry)
+#   A5_EQ      the reference run's equity.csv        (unset -> the banked GOLD/equity.csv)
+#   A5_MD      the markdown file to write            (unset -> a4_tick_rerun.md)
+WIDTHS = Path(os.environ.get("A5_WIDTHS") or ROOT / f"analysis/output/gold-rolling-mae-window/widths/F_{SYM}.parquet")
+PREREG = "A4 2026-12-13"
+_ref = os.environ.get("A5_REF")
+if _ref:
+    _r = json.load(open(_ref))
+    BANKED = {k: (int(_r[k]) if k == "OOS_n" else float(_r[k])) for k in BANKED}
+    PREREG = "A5 2026-12-13 (A4 arms, re-banked reference on the corrected bars + rebuilt widths)"
+MD = os.environ.get("A5_MD") or "a4_tick_rerun.md"
+
 
 def _imp(name, rel):
     sp = importlib.util.spec_from_file_location(name, ROOT / rel)
@@ -75,7 +90,7 @@ def engine(mode):
 
 # ------------------------------------------------------------------ data
 def setup():
-    W = pd.read_parquet(ROOT / f"analysis/output/gold-rolling-mae-window/widths/F_{SYM}.parquet")
+    W = pd.read_parquet(WIDTHS)
     W["date"] = pd.to_datetime(W["date"]); W = W.sort_values("date").reset_index(drop=True)
     DV, tick_raw = B.LT.sessions(SYM)
     W = W[W["date"].isin(DV.keys())].reset_index(drop=True)
@@ -261,7 +276,7 @@ def control(sess, stops, sstops, costs, floor):
                got={k: (int(a[k]) if k == "OOS_n" else float(a[k])) for k in BANKED}, diff=d, counts=cnt)
     # where it starts to differ, against the banked equity curve (stored rounded to 3 dp, so compare the cumulative
     # curve with a tolerance above that rounding, not the daily differences)
-    eq = ROOT / f"analysis/output/gold-line-system-base/{SYM}/equity.csv"
+    eq = Path(os.environ.get("A5_EQ") or ROOT / f"analysis/output/gold-line-system-base/{SYM}/equity.csv")
     if eq.exists():
         E = pd.read_csv(eq, parse_dates=["date"]).set_index("date")["S2"]
         mine = X.groupby("date").R.sum().cumsum()
@@ -350,6 +365,10 @@ def main():
 
     t0 = time.time()
     W, DV, Dold, tick, nsess, costs, floor, stops, sstops, sess = setup()
+    say(f"prereg {PREREG}")
+    say(f"widths {WIDTHS.relative_to(ROOT)}  mtime {pd.Timestamp(WIDTHS.stat().st_mtime, unit='s').date()}")
+    say(f"bars   {Path(B.LT.L.m1_paths(SYM, 'F', 'unadj')).relative_to(ROOT)}  mtime "
+        f"{pd.Timestamp(Path(B.LT.L.m1_paths(SYM, 'F', 'unadj')).stat().st_mtime, unit='s').date()}")
     say(f"{SYM}: {nsess} sessions with widths, {len(sess)} with VWAP history; tick {tick:g}; costs {costs}; "
         f"18 lines, S2 rolling-MAE stop, VWAP +/- 0.5 sigma_v, BE off  [{time.time() - t0:.0f}s]")
 
@@ -376,13 +395,12 @@ def main():
     if not rep["reproduced"]:
         say("\nCONTROL FAILED -> STOPPING. No arm is run and no number is reported from an unverified harness "
             "(A4: the base arm must be reproduced byte-for-byte before patching).")
-        inp = {"m1": str(B.LT.L.m1_paths(SYM, "F", "unadj")),
-               "widths": str(ROOT / f"analysis/output/gold-rolling-mae-window/widths/F_{SYM}.parquet")}
+        inp = {"m1": str(B.LT.L.m1_paths(SYM, "F", "unadj")), "widths": str(WIDTHS)}
         for k, v in inp.items():
             say(f"  input {k:7s} mtime {pd.Timestamp(Path(v).stat().st_mtime, unit='s').date()}  {v}")
-        json.dump({"prereg": "A4 2026-12-13", "status": "control_failed", "control": rep, "coverage": pre,
+        json.dump({"prereg": PREREG, "status": "control_failed", "control": rep, "coverage": pre,
                    "inputs": inp}, open(OUT / "a4_tick_rerun.json", "w"), indent=1, default=float)
-        (OUT / "a4_tick_rerun.md").write_text(CONTROL_FAILED_MD.format(log="\n".join(log)), encoding="utf-8")
+        (OUT / MD).write_text(CONTROL_FAILED_MD.format(log="\n".join(log)), encoding="utf-8")
         return 1
     say("  control reproduces the banked entry -> proceeding to the arms")
 
@@ -466,11 +484,12 @@ def main():
 
     for nm, X in keep.items():
         X.to_parquet(OUT / f"a4_trades_{nm}.parquet")
-    json.dump({"prereg": "A4 2026-12-13", "status": "ran", "seed": B.SEED, "n_fake": nfake, "control": rep,
-               "coverage": cov, "headline": headline, "arms": res, "fake_means": fake},
-              open(OUT / "a4_tick_rerun.json", "w"), indent=1, default=float)
-    (OUT / "a4_tick_rerun.md").write_text("# A4 honest-fill re-run of the 18-line gold base system\n\n```\n"
-                                          + "\n".join(log) + "\n```\n", encoding="utf-8")
+    json.dump({"prereg": PREREG, "status": "ran", "seed": B.SEED, "n_fake": nfake,
+               "inputs": {"m1": str(B.LT.L.m1_paths(SYM, "F", "unadj")), "widths": str(WIDTHS)},
+               "reference": BANKED, "control": rep, "coverage": cov, "headline": headline, "arms": res,
+               "fake_means": fake}, open(OUT / "a4_tick_rerun.json", "w"), indent=1, default=float)
+    (OUT / MD).write_text("# Honest-fill re-run of the 18-line gold base system (" + PREREG + ")\n\n```\n"
+                          + "\n".join(log) + "\n```\n", encoding="utf-8")
     return 0
 
 

@@ -1,0 +1,3 @@
+build_gold/
+reference_run/
+*.parquet

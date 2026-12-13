@@ -10,16 +10,16 @@ Generated 2026-12-13.
 
 | | n |
 |---|---|
-| claims tested (validated + null + underpowered) | **855** |
-| validated | 215 |
+| claims tested (validated + null + underpowered) | **854** |
+| validated | 214 |
 | null | 359 |
 | underpowered | 281 |
-| context (base rates, descriptions: not counted as tests) | 124 |
+| context (base rates, descriptions: not counted as tests) | 125 |
 | pre-registrations with no banked verdict (below) | 25 |
 
-**What the count says (Lesson 02 §05).** If none of the 855 claims were real, tests at the usual 5% size would still pass
-about **42.8** of them by luck. 215 passed, so most passes are unlikely to be luck alone, but
-**roughly 43 of the 215 could be**. Which ones cannot be told from the backtest.
+**What the count says (Lesson 02 §05).** If none of the 854 claims were real, tests at the usual 5% size would still pass
+about **42.7** of them by luck. 214 passed, so most passes are unlikely to be luck alone, but
+**roughly 43 of the 214 could be**. Which ones cannot be told from the backtest.
 An independent second test is what separates them: a confirmation on untouched data (as US-EXTRAS-CONFIRM did) or the
 forward record (the nightly forecast scorecard). Until then, treat a single-test pass as probable, not proven.
 
@@ -864,7 +864,6 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-11-27 | gold-band-fade-stop | volatility | null | forge/GOLD_BAND_FADE_STOP_PREREG.md |
 | 2026-11-27 | gold-line-system-base | volatility | underpowered | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
 | 2026-11-27 | gold-line-system-base-eur | volatility | null | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
-| 2026-11-27 | gold-line-system-base-mae | volatility | validated | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
 | 2026-11-27 | gold-line-system-base-nq | volatility | underpowered | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
 | 2026-11-27 | gold-line-system-jordan | volatility | underpowered | forge/GOLD_LINE_SYSTEM_JORDAN_PREREG.md |
 | 2026-11-27 | gold-line-target-stop | volatility | underpowered | forge/GOLD_LINE_TARGET_STOP_PREREG.md |
@@ -1004,6 +1003,7 @@ forward record (the nightly forecast scorecard). Until then, treat a single-test
 | 2026-12-12 | oi-touch-order | positioning | underpowered | oi_research_book/OI_TOUCH_ORDER_PREREG.md |
 | 2026-12-12 | river-stops | volatility | null | forge/RIVER_STOPS_PREREG.md |
 | 2026-12-13 | g10-carry-book-pre2005 | macro | validated | forge/G10_CARRY_BOOK_PRE2005_PREREG.md |
+| 2026-12-13 | gold-line-system-base-mae | volatility | context | forge/GOLD_LINE_SYSTEM_BASE_PREREG.md |
 | 2026-12-13 | variance-premium-direction | volatility | underpowered | forge/VARIANCE_PREMIUM_PREREG.md |
 | 2026-12-13 | variance-premium-timing | volatility | null | forge/VARIANCE_PREMIUM_PREREG.md |
 

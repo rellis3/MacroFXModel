@@ -4293,6 +4293,37 @@
     ]
    ],
    "from": []
+  },
+  {
+   "id": "gold-line-honest-fill",
+   "programme": "Builds",
+   "column": "done",
+   "verdict": "CONTEXT (retired as superseded)",
+   "title": "Gold line system: was the edge just the fill?",
+   "theory": "The 18-line gold line system filled in the arming minute only when that minute closed back through the line - a selection no real order can make",
+   "why": "It was banked VALIDATED and is the fourth instance of the same bias family that has misled this repo",
+   "objective": "Re-run all four fill rules on corrected bars, honest fill as the headline, pass marks fixed before the run",
+   "steps": [
+    "mechanics audit found it",
+    "A4 control failed: banked number not reproducible",
+    "A5: widths rebuilt, base re-banked, control passed exactly",
+    "four arms + tick fetch"
+   ],
+   "outcome": "The system WAS the fill: 44% of trades filled in the arming minute earn +0.356R, every other trade -0.058R. Honest fill +0.004R [-0.086,+0.072]; real tick order -0.130R [-0.224,-0.058]. Re-banked base went UP to +0.125R, so the nt8fix 'expect a downward shift' note is wrong for this study. Real lines still beat shuffled lines (98th pct)",
+   "next": "Retired as superseded by the nt8fix re-run (owner, 2026-12-13). The line placement survives and is the only part worth revisiting, under a new prereg with the fill fixed first",
+   "links": [
+    "forge/GOLD_LINE_SYSTEM_BASE_PREREG.md",
+    "analysis/output/gold-line-system-base/a5_rerun.md"
+   ],
+   "log": [
+    [
+     "2026-12-13",
+     "Found by the mechanics audit, re-run under A4/A5, retired as superseded."
+    ]
+   ],
+   "from": [
+    "mechanics-audit-2026-12"
+   ]
   }
  ],
  "cog_questions": {

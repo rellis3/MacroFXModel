@@ -141,6 +141,37 @@ Owner decisions, 2026-12-13, registered before the re-run:
 
 ## RESULTS
 
+### A4/A5 re-run, 2026-12-13 — RETIRED AS SUPERSEDED (owner's call); the pass marks implied NULL
+
+**Control passed exactly.** On corrected bars (`GC_1m_unadj` rebuilt 2026-12-07) with widths rebuilt through the nt8fix chain,
+the harness reproduced the new reference to 0.000000 on all six quantities (IS, OOS, both CI ends, n, total R) by two
+independent code paths — what A4 could not get on the stale pair. The rebuilt widths independently equal the nt8fix re-run's
+own corrected gold widths to 0.00% on all 16 columns and all 1,664 shared sessions.
+
+| Arm | OOS mean R | 95% CI | n | Total | Without best 1% | Same-minute fills |
+|---|---|---|---|---|---|---|
+| base (the banked rule) | +0.125 | [+0.029, +0.194] | 2,148 | +268.7R | **−11.5R** | 950 (44%) at **+0.356**, rest −0.058 |
+| **next — headline, honest fill** | **+0.004** | **[−0.086, +0.072]** | 2,105 | +9.1R | −250.2R | none |
+| tick — descriptive, 57% coverage | −0.130 | [−0.224, −0.058] | 2,330 | −302.0R | −594.6R | 1,303 (56%) at −0.094 |
+| pess — always take it | −0.181 | [−0.263, −0.135] | 2,785 | −505.3R | −831.8R | all |
+
+- **The system was the fill.** 44% of trades filled in the minute the line armed earn +0.356R; every other trade earns −0.058R.
+  Remove that fill and the system is flat; use the real tick order inside the minute and it loses money.
+- **The withdrawn number went UP, not down.** Re-banked base is +0.125R / +268.7R against the withdrawn +0.106R / +224R, so
+  `analysis/output/line-system-nt8fix-rerun/RESULTS.md`'s note that these gold-line studies should "expect the same small
+  downward shift" **does not hold for this study**. Other studies lean on that note; it should not be trusted without a re-run.
+- **Even the banked rule fails its own second clause** (trimmed total −11.5R), so on A4's two tests it reads UNDERPOWERED, not
+  VALIDATED, independently of the fill question.
+- **Coverage:** 57.0% (A4's clause needs 80%), so `next` is the headline and `tick` is descriptive, as registered. The free
+  Dukascopy feed answered ~95% of requests with HTTP 503; 502 hours were fetched, 4,073 remain. Only the descriptive tick arm
+  would move if they were fetched — `next` uses no tick data at all.
+- **The lines themselves are not the problem.** 100 fake-line permutations on the headline arm put the real lines at the 98th
+  percentile, with shuffled lines losing money. The line placement survives; the entry's result did not.
+- **Verdict:** the registered pass mark ("CI spanning 0 -> NULL") implies **NULL**. The owner chose on 2026-12-13 to retire the
+  entry as **superseded** by the nt8fix re-run rather than bank a null row. The Evidence Book entry is kept as the record with
+  verdict `context` (the book allows only validated / null / underpowered / context) and the retirement stated in its claim.
+
+
 `analysis/output/gold-line-system-base/RESULTS.md`: S2 (rolling-MAE stop) VALIDATED, OOS +0.106R [+0.032, +0.160], n 2,119,
 +224R, placebo p95 +0.090, p 0.008; S1 (0.15 × P90) UNDERPOWERED, +0.040R [−0.004, +0.085]. Edge concentrated in small
 stops and the top 1% of trades; needs tick data or a forward record.
