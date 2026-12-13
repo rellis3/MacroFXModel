@@ -7,7 +7,8 @@
 // `prereg`), plans/RESEARCH_REGISTER.md and js/deskEvidence.js. Prints the entry block (for the TOP of DESK_EVIDENCE) and
 // the POWER line, every guessed field marked `// CHECK: ...`. --write inserts both into js/deskEvidence.js and runs
 // node js/deskEvidence.test.mjs; if that fails the file is restored (the attempt is kept in the OS temp dir).
-// Refuses (exit 2) when the id is already banked, the verdict word is missing, or the slug has no register row.
+// Refuses (exit 2) when the id is already banked, the verdict word is missing, the slug has no register row, Research QA has not run on it,
+// or a mechanical QA outcome blocks the verdict it claims. A heuristic QA outcome is printed as a question, never a refusal.
 // Pure draft builder: js/bankResult.js (tested in js/bankResult.test.mjs).
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -29,6 +30,7 @@ if (!existsSync(rel(jsonRel)) && !existsSync(rel(mdRel))) { console.error(`no re
 let results = null;
 if (existsSync(rel(jsonRel))) { try { results = parseLooseJson(readFileSync(rel(jsonRel), 'utf8')); } catch (e) { console.error(`results.json did not parse: ${e.message}`); } }
 const preregPath = findPrereg(slug, { root: ROOT, results });
+const qaRel = `analysis/output/${slug}/QA.json`;   // the QA gate (2026-12-13): step 4.5 must have run, and nothing mechanical may stand against the verdict
 const EVIDENCE = 'js/deskEvidence.js';
 const d = buildDraft({
   slug, results, mdText: existsSync(rel(mdRel)) ? readFileSync(rel(mdRel), 'utf8') : null,
@@ -36,6 +38,7 @@ const d = buildDraft({
   resultsJsonPath: existsSync(rel(jsonRel)) ? jsonRel : null, resultsMdPath: existsSync(rel(mdRel)) ? mdRel : null,
   registerText: readFileSync(rel('plans/RESEARCH_REGISTER.md'), 'utf8'), evidenceSource: readFileSync(rel(EVIDENCE), 'utf8'),
   domain: flag('--domain'), instruments: flag('--instruments'), resultsFirstCommit: gitFirstAdd(existsSync(rel(jsonRel)) ? jsonRel : mdRel, ROOT),
+  qa: existsSync(rel(qaRel)) ? readFileSync(rel(qaRel), 'utf8') : null,
 });
 console.log(formatDraft(d, slug));
 if (!d.ok) process.exit(2);

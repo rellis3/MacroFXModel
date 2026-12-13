@@ -185,11 +185,28 @@ test('the register: every status parses, FORWARD rows carry a score date, the Do
   const fw = m.find(s => s.id === 'test').tiles.find(t => t.label === 'Forward records');
   assert.equal(fw.value, 3); assert.match(fw.hint, /1 due to score/); assert.equal(fw.warn, true);
   assert.equal(m.find(s => s.id === 'test').tiles[0].value, 1, 'RESULTS counts as live work');
+  // The confirmation stage sits in Known: a validated result is not finished until it is re-tested on data it never saw.
+  const ev = [{ id: 'a', verdict: 'validated', date: '2027-01-10', claim: 'x' }, { id: 'b', verdict: 'validated', date: '2026-01-10', claim: 'y' }];
+  const con = H.hubMap({ register: rows, evidence: ev, today: '2027-01-20' }).find(s => s.id === 'known').tiles.find(t => t.label === 'Validated, re-tested forward');
+  assert.equal(con.value, 0, 'neither has a forward record, so none is confirmed');
+  assert.match(con.hint, /2 validated/); assert.match(con.hint, /2 with no forward record/); assert.equal(con.warn, true);
+  const quiet = H.hubMap({ register: rows, today: '2027-01-20' }).find(s => s.id === 'known').tiles.find(t => t.label === 'Validated, re-tested forward');
+  assert.equal(quiet.value, null, 'with no Evidence Book it says nothing rather than a silent zero');
 });
 
-test('Research QA summary: codes from QA.json, PASS when none, banking blocked on misalignment or a wrong test', () => {
-  assert.deepEqual(H.qaSummary(JSON.stringify({ at: '2026-12-13T10:00:00Z', outcomes: [{ code: 'UNDERPOWERED', detail: 'x' }, { code: 'underpowered' }, { code: 'MISALIGNED' }] })), { codes: ['UNDERPOWERED', 'MISALIGNED'], at: '2026-12-13', blocksBanking: true });
-  assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', blocksBanking: false });
+test('Research QA summary: a mechanical outcome blocks only the verdict words it names, a heuristic one asks, an exempted one does neither', () => {
+  const q = H.qaSummary(JSON.stringify({ at: '2026-12-13T10:00:00Z', verdictWord: 'null', outcomes: [
+    { code: 'UNDERPOWERED', detail: 'x', kind: 'mechanical', blocks: ['validated', 'null'] }, { code: 'underpowered' },
+    { code: 'MISSING_CONTROL', kind: 'heuristic', blocks: [] }] }));
+  assert.deepEqual(q, { codes: ['UNDERPOWERED', 'MISSING_CONTROL'], at: '2026-12-13', verdict: 'null', blocksBanking: true, asks: ['MISSING_CONTROL'], exempt: [] });
+  const asUnder = H.qaSummary({ verdictWord: 'underpowered', outcomes: [{ code: 'UNDERPOWERED', blocks: ['validated', 'null'] }] });
+  assert.equal(asUnder.blocksBanking, false, 'banking it AS underpowered is what that verdict is for');
+  const exempt = H.qaSummary({ verdictWord: 'null', outcomes: [{ code: 'MISALIGNED', blocks: [], exemption: 'owner rule: all data on purpose' }] });
+  assert.deepEqual([exempt.blocksBanking, exempt.exempt, exempt.asks], [false, ['MISALIGNED'], []]);
+  // a QA.json written before the authority split (no `blocks` per outcome) falls back to the code map, and blocks when the verdict word is unknown
+  assert.equal(H.qaSummary({ outcomes: [{ code: 'MISALIGNED' }] }).blocksBanking, true);
+  assert.equal(H.qaSummary({ verdictWord: 'context', outcomes: [{ code: 'WRONG_TEST' }] }).blocksBanking, false);
+  assert.deepEqual(H.qaSummary({ outcomes: [] }), { codes: ['PASS'], at: '', verdict: null, blocksBanking: false, asks: [], exempt: [] });
   assert.equal(H.qaSummary('not json'), null); assert.equal(H.QA_FILE('x-y'), 'analysis/output/x-y/QA.json');
 });
 

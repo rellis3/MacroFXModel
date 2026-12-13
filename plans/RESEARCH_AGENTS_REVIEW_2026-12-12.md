@@ -38,9 +38,33 @@ room; and nothing measured whether the Head's recommendations or any lens were w
 | Model A/B | room.seatsModel; tasks `research-pod-claude`, `research-room-claude` | A room's researchers can answer on Claude; the scorecard compares. |
 | Evidence week | `js/evidenceWeek.js`, `/api/evidence-week`, Insight board `panel.insight.evidence`, Helix weekly segment "What the desk learned" | What the Evidence Book banked in the last 7 and 30 days, in the book's own words. |
 
+## Built on 2026-12-13, after the owner asked "is this a good idea?" of the QA pass
+
+Four things were asked for and all four are in: the authority split (mechanical outcomes gate a bank, keyword ones only ask,
+PASS reads as "no check fired"), prereg exemptions with a reason, a back-catalogue sweep with a hand adjudication of what it
+stopped, and the confirmation stage — a result banked as `validated` now opens a forward record on data it never saw.
+
+- `js/researchQa.js`: `OUTCOME_KIND`, `BLOCKS`, `qaGate`, `parseQaExemptions`. `scripts/bank_result.mjs` refuses with no QA.json
+  and when a mechanical outcome stands against the verdict word claimed.
+- `scripts/research_qa_sweep.mjs` over 386 studies → `plans/RESEARCH_QA_SWEEP.md`; the judgement is in
+  `plans/RESEARCH_QA_PRECISION.md`. Six classes of misreading were found by hand and fixed; banked results the gate would stop
+  fell 106 → 90, and banked studies with a contradiction 6 → 2, both of which are real.
+- `js/forwardRecord.js` + the hub's "Validated, re-tested forward" tile, research-protocol step 7, prereg template §7b.
+  The live state it reports: **214 validated results, 0 with a forward record joined to them, and 13 FORWARD rows on the
+  register that name no study.** Linking those 13 is the next piece of work, and it is a judgement about which study each one
+  confirms, so it needs the owner or a session reading each prereg — not a guess.
+
 ## Still open
 
 - Research QA is run by a session, not yet automatically on each ROE evaluation result or before a Head review that leans on a null.
+- The QA pass's **false-negative** rate is unmeasured: nothing says how many weak results it waves through. PASS says only that
+  six checks found nothing.
+- The 368 paperwork blocking lines in the sweep were not adjudicated one by one, and the two heuristic codes (62 and 43 fires)
+  have not been adjudicated at all.
+- The 13 FORWARD rows on the register carry no `confirms: <id>`, so no validated result is joined to a forward record yet.
+- `dbp-without-v1` (MDE 0.0526 vs bar 0.05) and `footprint-absorption` (CI [0.0278, 0.1627] vs bar 0.15) are banked as `null`
+  where the data cannot rule the bar out. Neither is retracted by the sweep; both want a decision on whether `underpowered` is
+  the honest word.
 - The bank draft's `--write` branch (insert, test, restore) was exercised on a scratch copy, not on the live `js/deskEvidence.js`.
 - The room still does not count the changes tried on an idea (RESEARCH_ROOMS.md item 4, second half).
 - QA outcomes are not yet fed to the claims checker.

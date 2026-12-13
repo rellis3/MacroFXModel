@@ -189,3 +189,83 @@ test('smoke: runQa over three real slugs does not throw and returns outcomes wit
   }
   assert.equal(Q.runQa('zzz-not-a-study', { root }), null);
 });
+
+test('authority: a mechanical outcome blocks only the verdict words it names; a heuristic one asks and never blocks', () => {
+  assert.equal(Q.AUTHORITY_OF('MISALIGNED'), 'blocks'); assert.equal(Q.AUTHORITY_OF('UNDERPOWERED'), 'blocks'); assert.equal(Q.AUTHORITY_OF('WRONG_TEST'), 'blocks');
+  assert.equal(Q.AUTHORITY_OF('MISSING_CONTROL'), 'asks'); assert.equal(Q.AUTHORITY_OF('NOT_REPLICATED'), 'asks'); assert.equal(Q.AUTHORITY_OF('PASS'), 'none');
+  assert.deepEqual(Q.BLOCKS.UNDERPOWERED, ['validated', 'null'], 'a study may still be banked AS underpowered: that verdict says what happened');
+  assert.deepEqual(Q.BLOCKS.MISSING_CONTROL, []);
+  const q = Q.qaRules({ ...base, md: { ...md, controlsSection: null, controlMentions: 0 }, results: { id: 'demo-study', verdict: 'null', ranAt: good.ranAt, seed: 1, B: 2000, bar: 0.05, cells: [{ name: 'main', n: 412, est: 0.01, lo: -0.06, hi: 0.08, verdict: 'null' }] } });
+  const by = c => q.outcomes.find(o => o.code === c);
+  assert.equal(by('UNDERPOWERED').kind, 'mechanical'); assert.deepEqual(by('UNDERPOWERED').blocks, ['validated', 'null']);
+  assert.equal(by('MISSING_CONTROL').kind, 'heuristic'); assert.deepEqual(by('MISSING_CONTROL').blocks, []);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: [], inputs: {} }), /BLOCKS\s+UNDERPOWERED/);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: [], inputs: {} }), /asks\s+MISSING_CONTROL/);
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'underpowered', outcomes: q.outcomes, notes: [], inputs: {} }), /noted\s+UNDERPOWERED/, 'banking it as underpowered is not blocked');
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'underpowered', outcomes: q.outcomes, notes: [], inputs: {} }), /nothing blocks the bank/);
+});
+
+test('a prereg exempts itself from a check with a reason: the outcome is still reported, carries the reason and stops blocking', () => {
+  const ex = Q.parseQaExemptions('**QA exemption:** LOCKBOX — owner rule: this study tracks live data past the cut on purpose');
+  assert.deepEqual(ex.exemptions, [{ code: 'MISALIGNED', reason: 'owner rule: this study tracks live data past the cut on purpose' }]);
+  assert.deepEqual(Q.parseQaExemptions('- QA exemptions: CONTROL - the benchmark is the clock itself, named in §4; REPLICATION - one market only, said in §6').exemptions.map(e => e.code), ['MISSING_CONTROL', 'NOT_REPLICATED']);
+  assert.deepEqual(Q.parseQaExemptions('QA exemption: MISALIGNED').bad, ['MISALIGNED (no reason given)'], 'a bare code is refused: a reason is the point');
+  assert.deepEqual(Q.parseQaExemptions('QA exemption: BANANA - because I say so').bad, ['BANANA']);
+  assert.deepEqual(Q.parseQaExemptions('nothing here'), { exemptions: [], bad: [] });
+  const prereg = Q.parsePrereg(`${PREREG}\n\n**QA exemption:** LOCKBOX — owner rule "analysis shows all data" (2026-12)\n`);
+  assert.deepEqual(prereg.qaExemptions, [{ code: 'MISALIGNED', reason: 'owner rule "analysis shows all data" (2026-12)' }]);
+  const q = Q.qaRules({ ...base, prereg, results: { ...good, data_end: '2026-12-03' } });
+  const m = q.outcomes.find(o => o.code === 'MISALIGNED');
+  assert.ok(m, 'the fact is still reported: hiding it would read as if the check never fired');
+  assert.deepEqual(m.blocks, []); assert.match(m.exemption, /analysis shows all data/);
+  assert.ok(q.notes.some(n => /MISALIGNED is exempted by the prereg/.test(n)));
+  assert.match(Q.formatQa({ id: 'x', verdictWord: 'null', outcomes: q.outcomes, notes: q.notes, inputs: {} }), /exempt\s+MISALIGNED/);
+  const bad = Q.qaRules({ ...base, prereg: Q.parsePrereg(`${PREREG}\n\nQA exemption: BANANA - no such code\n`), results: good });
+  assert.ok(bad.notes.some(n => /cannot read: BANANA/.test(n)));
+});
+
+test('PASS never reads as a tick', () => {
+  const q = Q.qaRules({ ...base, results: good });
+  assert.deepEqual(codes(q), ['PASS']);
+  assert.match(q.outcomes[0].detail, /NOT that the result is sound/);
+});
+
+// The sweep of 2026-12-13 (plans/RESEARCH_QA_SWEEP.md) ran the pass over 386 studies and a sample of what it stopped was read by
+// hand. Six classes of fire turned out to be the pass misreading the files, not a fault in the study. Each is pinned here.
+test('what the back-catalogue sweep found the pass reading wrongly', () => {
+  // 1. The data rules ask for end='2026-08-22' and London dates <= 2026-08-21, so a scored end of exactly 2026-08-22 is the bound itself.
+  const edge = Q.qaRules({ ...base, results: { ...good, data_end: '2026-08-22' } });
+  assert.ok(!codes(edge).includes('MISALIGNED'), 'the exclusive end is not data past the cut');
+  assert.ok(edge.notes.some(n => /exclusive end/.test(n)));
+
+  // 2. A date under a coverage key is how far a DATA FILE reaches, at any depth, and says nothing about what was scored.
+  const cov = Q.qaRules({ ...base, results: { ...good, events_covered_to: '2026-11-11', cells: [{ name: 'main', coverage: { NG: ['2004-01-05', '2026-12-04'] }, n: 400, est: 0.01, lo: -0.02, hi: 0.04, verdict: 'null' }] } });
+  assert.ok(!codes(cov).includes('MISALIGNED'), 'events_covered_to and cells.N.coverage.* are not scored dates');
+
+  // 3. A prereg that registers a holdout of post-cut sessions has registered scoring past the lockbox (the one-shot evaluation).
+  const hold = Q.parsePrereg(PREREG.replace('| Data |', '| Holdout | London sessions **2026-08-24 → 2026-11-18** |\n| Data |'));
+  assert.equal(hold.forward, true);
+  assert.ok(!codes(Q.qaRules({ ...base, prereg: hold, results: { ...good, data_end: '2026-11-18' } })).includes('MISALIGNED'));
+  const ends = Q.parsePrereg(PREREG.replace('| Data |', '| Note | Ends at the lockbox |\n| Data |'));
+  assert.equal(ends.forward, false, '"ends at the lockbox" must not read as a registered holdout');
+
+  // 4. With a pass bar of zero, a null whose CI contains zero is the verdict, not a contradiction.
+  const zero = Q.qaRules({ ...base, results: { ...good, bar: 0, cells: [{ name: 'main', n: 400, est: 0.01, lo: -0.11, hi: 0.13, verdict: 'NULL' }] } });
+  assert.ok(!codes(zero).includes('UNDERPOWERED'));
+  assert.ok(zero.notes.some(n => /pass bar is 0/.test(n)));
+
+  // 5. A prereg carries a date and a run a timestamp: under a day apart they cannot be ordered.
+  const sameDay = Q.qaRules({ ...base, preregAdd: { date: '2026-11-02T18:00:00Z', shallowRoot: false }, ranAt: '2026-11-02T10:00:00Z' });
+  assert.ok(!codes(sameDay).includes('MISALIGNED'));
+  assert.ok(sameDay.notes.some(n => /cannot be ordered/.test(n)));
+  const realOrder = Q.qaRules({ ...base, preregAdd: { date: '2026-11-05T09:00:00Z', shallowRoot: false }, ranAt: '2026-11-02T10:00:00Z' });
+  assert.ok(codes(realOrder).includes('MISALIGNED'), 'three days early still blocks');
+
+  // 6. When the prereg's gate registers the ESTIMATE against the bar, a CI that reaches below the bar asks a question, it does not break the rule.
+  const estGate = Q.parsePrereg(PREREG.replace('## 4.', '## 4. Gate\n\nTHE GATE (per cell): (c1) Holm p < 0.05; (c2) estimate ≥ the pass bar; (c3) positive in both halves\n\n## 4x.'));
+  const strong = { ...good, verdict: 'validated', cells: [{ name: 'main', n: 408, est: 0.104, lo: 0.0735, hi: 0.1338, bar: 0.085, mde: 0.054, verdict: 'validated' }] };
+  const asked = Q.qaRules({ ...base, prereg: estGate, results: strong }).outcomes.find(o => o.code === 'WRONG_TEST');
+  assert.ok(asked, 'the fact is still reported'); assert.deepEqual(asked.blocks, []); assert.match(asked.detail, /registered the ESTIMATE/);
+  const noGate = Q.qaRules({ ...base, results: strong }).outcomes.find(o => o.code === 'WRONG_TEST' && /CI includes the pass bar/.test(o.detail));
+  assert.ok(noGate && noGate.blocks.length, 'with no such rule registered, the CI reaching below the bar still blocks');
+});

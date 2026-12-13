@@ -56,7 +56,39 @@ Both read the same files: `analysis/output/<slug>/results.json` (+ `RESULTS.md`)
   block, use from prereg §8, instruments from the Data row. Every guessed field carries `// CHECK: why`. It prints the block for
   the TOP of `DESK_EVIDENCE` (newest first) and the `POWER` line; `--write` inserts both and runs `node js/deskEvidence.test.mjs`,
   restoring the file if that fails. It refuses (exit 2) when the id is already banked (a re-run updates the old entry), when the
-  verdict word is missing (MIXED included: split it), and when the slug has no register row.
+  verdict word is missing (MIXED included: split it), when the slug has no register row, when **Research QA has not run on it**
+  (`analysis/output/<slug>/QA.json` missing), and when a **mechanical** QA outcome stands against the verdict word claimed. A
+  heuristic outcome prints as a note to answer, never as a refusal, and an exempted one prints with the prereg's reason.
+
+### The QA gate (2026-12-13)
+
+The six outcomes do not carry the same weight, and the bank honours the difference (`BLOCKS` in `js/researchQa.js`, the table in
+the skill's "How much authority a QA outcome has"). In short: `MISALIGNED` blocks every verdict word; `UNDERPOWERED` and
+`WRONG_TEST` block `validated` and `null`, so an underpowered cell can still be banked **as** `underpowered`; `MISSING_CONTROL`
+and `NOT_REPLICATED` block nothing because they are keyword searches that misfire; `PASS` means no check fired, never a tick.
+
+A deliberate exception is registered in the prereg, before the run, with a reason:
+`**QA exemption:** MISALIGNED - owner rule "analysis shows all data" (2026-12)`. A bare code with no reason is refused. An
+exempted outcome is still printed, with the reason attached; it simply stops blocking.
+
+`node scripts/research_qa_sweep.mjs [--out plans/RESEARCH_QA_SWEEP.md] [--sample N] [--code CODE] [--banked-only]` runs the pass
+over every study with results on disk and counts what it blocks, asks and exempts, separating **paperwork** (no prereg found, no
+verdict word in the files, no seed, no B) from **contradiction** (the numbers or dates argue with the verdict). What a hand reading
+of those fires concluded, and what the pass was getting wrong, is in `plans/RESEARCH_QA_PRECISION.md`.
+
+### Step 7: the confirmation stage, for `validated` only
+
+Banking `validated` says the rule passed on the sample it was scored on. The claim that it **works** needs a second test on data
+that did not exist when the rule was frozen. So a validated bank opens a forward record instead of closing the study:
+
+- `scripts/bank_result.mjs` prints the `FORWARD` register row to paste, with `confirms: <slug>` in its Next column. That marker is
+  what joins a record to the study it confirms — a forward record is registered under a name of its own, so without it nothing
+  links the two. On 2026-12-13 the register carried 13 FORWARD rows and not one named a study.
+- Write the short prereg the row names: what is frozen (code, parameters, data path), the kill rules, and the one date it is read.
+  The discovery sample is the control. Nothing is refitted after the freeze; if it is, that is a new study with a new slug.
+- The research hub's Known step carries "Validated, re-tested forward" from `js/forwardRecord.js`: how many validated results are
+  confirmed, waiting, due to score, or have no record at all.
+- Until the record is scored, say "validated in sample". Not "it works".
 
 ## Verdict words: translate legacy terms
 

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as B from './bankResult.js';
-import { parseLooseJson, findPrereg } from './researchQa.js';
+import { parseLooseJson, findPrereg, runQa } from './researchQa.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
@@ -40,10 +40,15 @@ A rise in X is followed by a wider Y range over the next session. The source say
 `;
 const EVIDENCE = `import x from './y.js';\n\nexport const DESK_EVIDENCE = [\n  {\n    id: 'already-there', domain: 'misc', verdict: 'null', date: '2026-01-01', doc: 'forge/A_PREREG.md',\n  },\n];\n\nconst POWER = {\n  'already-there': { n: '1', note: 'x' },\n};\n`;
 const REGISTER = `| ID | Question | Status | Branch | Updated |\n|---|---|---|---|---|\n| demo-study | does X widen Y? | RESULTS | b | 2026-11-02 | p | r | — | bank |\n| already-there | q | BANKED | b | 2026-01-01 | p | r | already-there | — |\n`;
+// Research QA must have run before anything is banked (the gate, 2026-12-13). PASS = no check fired.
+const qaPass = JSON.stringify({ id: 'demo-study', at: '2026-11-02T12:00:00Z', verdictWord: 'null', notes: [],
+  outcomes: [{ code: 'PASS', detail: 'no check fired.', kind: 'none', blocks: [], numbers: {} }] });
+const qaWith = (...outcomes) => JSON.stringify({ id: 'demo-study', at: '2026-11-02T12:00:00Z', verdictWord: 'null', notes: [], outcomes });
+
 const results = { id: 'demo-study', verdict: 'null', ranAt: '2026-11-02T10:00:00Z', seed: 20261101, B: 2000, bar: 0.05,
   cells: [{ name: 'main', n: 412, est: 0.012, lo: -0.061, hi: 0.084, mde: 0.071, p: 0.4, verdict: 'null' }], placebo: { mean: 0 } };
 const ctx = { slug: 'demo-study', results, mdText: null, preregText: PREREG, preregPath: 'forge/DEMO_STUDY_PREREG.md', resultsJsonPath: 'analysis/output/demo-study/results.json',
-  resultsMdPath: 'analysis/output/demo-study/RESULTS.md', registerText: REGISTER, evidenceSource: EVIDENCE, domain: null, instruments: null, resultsFirstCommit: null };
+  resultsMdPath: 'analysis/output/demo-study/RESULTS.md', registerText: REGISTER, evidenceSource: EVIDENCE, domain: null, instruments: null, resultsFirstCommit: null, qa: qaPass };
 
 test('verdict translation follows the banking table', () => {
   assert.deepEqual(B.translateVerdict('NULL'), { word: 'null', translated: false, note: '' });
@@ -113,8 +118,35 @@ const realCtx = slug => {
   const results = fs.existsSync(path.join(root, jp)) ? parseLooseJson(read(jp)) : null;
   const preregPath = findPrereg(slug, { root, results });
   return { slug, results, mdText: fs.existsSync(path.join(root, mp)) ? read(mp) : null, preregText: preregPath ? read(preregPath) : null, preregPath,
-    resultsJsonPath: jp, resultsMdPath: fs.existsSync(path.join(root, mp)) ? mp : null, registerText: read('plans/RESEARCH_REGISTER.md'), evidenceSource: read('js/deskEvidence.js'), resultsFirstCommit: null };
+    resultsJsonPath: jp, resultsMdPath: fs.existsSync(path.join(root, mp)) ? mp : null, registerText: read('plans/RESEARCH_REGISTER.md'), evidenceSource: read('js/deskEvidence.js'), resultsFirstCommit: null,
+    qa: fs.existsSync(path.join(root, `analysis/output/${slug}/QA.json`)) ? read(`analysis/output/${slug}/QA.json`) : null };
 };
+
+test('the QA gate: no QA refuses, a mechanical outcome blocks the word it names, a heuristic one only asks', () => {
+  const none = B.buildDraft({ ...ctx, qa: null });
+  assert.equal(none.code, 'no-qa'); assert.match(none.refusal, /research_qa\.mjs demo-study --write/);
+  assert.equal(B.buildDraft({ ...ctx, qa: '{not json' }).code, 'no-qa');
+
+  // UNDERPOWERED blocks validated and null; the same cell may still be banked AS underpowered.
+  const up = qaWith({ code: 'UNDERPOWERED', detail: 'cells.0: MDE exceeds the pass bar', kind: 'mechanical', blocks: ['validated', 'null'], numbers: { mde: 0.071, bar: 0.05 } });
+  const blocked = B.buildDraft({ ...ctx, qa: up });
+  assert.equal(blocked.ok, false); assert.equal(blocked.code, 'qa-blocks');
+  assert.match(blocked.refusal, /UNDERPOWERED: cells\.0: MDE exceeds the pass bar/);
+  assert.match(blocked.refusal, /"mde":0\.071/); assert.match(blocked.refusal, /mechanical/); assert.match(blocked.refusal, /\*\*QA exemption:\*\*/);
+  const asUp = B.buildDraft({ ...ctx, qa: up, results: { ...results, verdict: 'underpowered' } });
+  assert.equal(asUp.ok, true, asUp.refusal); assert.equal(asUp.entry.verdict, 'underpowered');
+
+  // A heuristic outcome is a question in the notes, never a refusal.
+  const heur = B.buildDraft({ ...ctx, qa: qaWith({ code: 'MISSING_CONTROL', detail: 'no control or placebo named', kind: 'heuristic', blocks: [], numbers: {} }) });
+  assert.equal(heur.ok, true, heur.refusal);
+  assert.ok(heur.notes.some(n => /Research QA asks: MISSING_CONTROL/.test(n) && /misfire/.test(n)), heur.notes.join('|'));
+  assert.ok(!heur.checks.some(c => c.field === 'qa'));
+
+  // An exempted outcome stops blocking and is said in the notes.
+  const exempt = B.buildDraft({ ...ctx, qa: qaWith({ code: 'MISALIGNED', detail: 'scored past the lockbox cut', kind: 'mechanical', blocks: [], numbers: {}, exemption: 'owner rule: analysis shows all data' }) });
+  assert.equal(exempt.ok, true, exempt.refusal);
+  assert.ok(exempt.notes.some(n => /MISALIGNED is exempted by the prereg: owner rule/.test(n)), exempt.notes.join('|'));
+});
 
 test('dry run: two banked slugs are refused as already existing', () => {
   for (const slug of ['river-stops', 'swing-noise-stop']) {
@@ -124,9 +156,15 @@ test('dry run: two banked slugs are refused as already existing', () => {
 });
 
 test('dry run: a slug with results, a prereg and a register row but no entry drafts without throwing', () => {
-  const d = B.buildDraft(realCtx('g10-2y-gap-momentum'));
+  const base = realCtx('g10-2y-gap-momentum');
+  assert.equal(B.buildDraft({ ...base, qa: null }).code, 'no-qa', 'nothing is banked before Research QA has run');
+
+  // The real QA pass on this study: one mechanical UNDERPOWERED cell, so banking it as null is refused and as underpowered allowed.
+  const qa = runQa('g10-2y-gap-momentum', { root });
+  assert.equal(B.buildDraft({ ...base, qa }).code, 'qa-blocks');
+  const d = B.buildDraft({ ...base, qa, results: { ...base.results, verdict: 'underpowered' } });
   assert.equal(d.ok, true, d.refusal);
-  assert.equal(d.entry.verdict, 'null'); assert.equal(d.entry.doc, 'forge/G10_2Y_GAP_MOMENTUM_PREREG.md'); assert.equal(d.entry.date, '2026-11-28');
+  assert.equal(d.entry.verdict, 'underpowered'); assert.equal(d.entry.doc, 'forge/G10_2Y_GAP_MOMENTUM_PREREG.md'); assert.equal(d.entry.date, '2026-11-28');
   assert.match(d.entry.result, /g10-2y-gap-l20h5/); assert.ok(d.checks.length >= 3);
   assert.equal(typeof B.formatDraft(d, 'g10-2y-gap-momentum'), 'string');
 });

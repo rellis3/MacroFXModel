@@ -36,9 +36,15 @@ test('a card the register answered shows its row and verdict and no room button;
     { key: 'x#Q2', n: 2, title: 'Claimed', score: 9, status: 'claimed', verdict: null, text: 't', rows: [{ id: 'other', status: 'REGISTERED', verdict: null, updated: '2026-12-10', next: 'prereg written' }] }] };
   const h = V.agendasHtml([a]);
   assert.equal((h.match(/data-card=/g) ?? []).length, 0); assert.match(h, /the-study/); assert.match(h, /NULL/); assert.match(h, /2 run, answered or parked/); assert.match(h, /chip gold">claimed/);
-  const r = V.registerHtml([{ id: 'live', status: 'RUNNING', question: 'q', updated: '2026-12-12', next: 'n', qa: { codes: ['UNDERPOWERED', 'MISSING_CONTROL'], at: '2026-12-12' } }],
+  const r = V.registerHtml([{ id: 'live', status: 'RUNNING', question: 'q', updated: '2026-12-12', next: 'n', qa: { codes: ['UNDERPOWERED', 'MISSING_CONTROL'], at: '2026-12-12', blocksBanking: true, asks: ['MISSING_CONTROL'], exempt: [] } }],
     { forward: [{ id: 'fw-late', status: 'FORWARD', question: 'q', due: '2026-12-01' }, { id: 'fw-soon', status: 'FORWARD', question: 'q', due: '2027-06-02' }, { id: 'fw-none', status: 'FORWARD', question: 'q', due: null }], today: '2026-12-13' });
-  assert.match(r, /QA underpowered/); assert.match(r, /QA missing control/); assert.match(r, /3 forward records/); assert.match(r, /due to score 2026-12-01/); assert.match(r, /score by 2027-06-02/); assert.match(r, /no score date/);
+  assert.match(r, /chip bad">QA underpowered/, 'a mechanical outcome that blocks the bank is red');
+  assert.match(r, /chip gold">QA control not found/, 'a keyword search asks a question: gold, not red');
+  assert.match(r, /asks a question, does not block|blocks banking until answered/);
+  const pass = V.registerHtml([{ id: 'p', status: 'RESULTS', question: 'q', updated: '', next: '', qa: { codes: ['PASS'], at: '2026-12-13', blocksBanking: false, asks: [], exempt: [] } }]);
+  assert.match(pass, /QA no check fired/); assert.doesNotMatch(pass, /chip up">QA/, 'PASS is never a green tick');
+  const exempt = V.registerHtml([{ id: 'e', status: 'RESULTS', question: 'q', updated: '', next: '', qa: { codes: ['MISALIGNED'], at: '2026-12-13', blocksBanking: false, asks: [], exempt: ['MISALIGNED'] } }]);
+  assert.match(exempt, /chip nul">QA misaligned \(exempt\)/); assert.match(r, /3 forward records/); assert.match(r, /due to score 2026-12-01/); assert.match(r, /score by 2027-06-02/); assert.match(r, /no score date/);
   assert.match(r, /<details class="done" open>/, 'a due record opens the list');
   assert.doesNotMatch(V.registerHtml([{ id: 'live', status: 'RUNNING', question: 'q', updated: '', next: '' }]), /forward records/);
 });
